@@ -7,7 +7,7 @@ const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 type Revision={revision:number;previous_revision:number|null;state:string;actor_id:string|null;reason:string;performer_at_fault:boolean|null};
 async function requirePerformer(q:Queryable,actor:AuthUser) {
   if(!uuid.test(actor.id)||actor.status!=='active'||!actor.roles.some(r=>r==='master'||r==='tow'))throw forbidden();
-  if(!await q.one("select id from users where id=$1 and status='active' and deleted_at is null and roles && '{master,tow}'::text[] and admin_preview_until is null for share",[actor.id]))throw forbidden();
+  if(!await q.one("select id from users where id=$1 and status='active' and deleted_at is null and delete_requested_at is null and roles && '{master,tow}'::text[] and admin_preview_until is null for share",[actor.id]))throw forbidden();
 }
 
 /** Internal intake only, actor comes from the authenticated session.
