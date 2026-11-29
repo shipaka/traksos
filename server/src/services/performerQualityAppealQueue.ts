@@ -11,7 +11,7 @@ type QueueRow={
 };
 async function requireStaff(q:Queryable,actor:AuthUser) {
   if(!uuid.test(actor.id)||actor.status!=='active'||!actor.roles.some(r=>r==='admin'||r==='moderator'))throw forbidden();
-  if(!await q.one("select id from users where id=$1 and status='active' and deleted_at is null and roles && '{admin,moderator}'::text[] and admin_preview_until is null for share",[actor.id]))throw forbidden();
+  if(!await q.one("select id from users where id=$1 and status='active' and deleted_at is null and delete_requested_at is null and roles && '{admin,moderator}'::text[] and admin_preview_until is null for share",[actor.id]))throw forbidden();
 }
 
 /** Internal queue. Not a decision authorization, evidence clearance or frozen export.
