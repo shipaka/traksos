@@ -7,14 +7,14 @@ const components=['web','android','backend','orders','payments','payouts','refun
 type Component=typeof components[number];
 type Scope='open'|'history';
 type OperationRow={
-  correlation_id:string;component:Component;operation_kind:'financial'|'other';
+  correlation_id:string;component:Component;operation_kind:'financial'|'other';source_key:'diagnostics_cleanup'|null;
   started_at:Date;deadline_at:Date;updated_at:Date;outcome:string;disposition:string;
   retries_completed:number;retry_not_before:Date|null;
 };
 type EventRow={event_id:string;occurred_at:Date;event_kind:string;reason_code:string};
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const columns=`o.correlation_id,o.component,o.operation_kind,o.started_at,o.deadline_at,
-  o.updated_at,o.outcome,o.disposition,o.retries_completed,o.retry_not_before`;
+  o.updated_at,o.outcome,o.disposition,o.retries_completed,o.retry_not_before,o.source_key`;
 const open="o.disposition in ('manual_review','reconcile','schedule_retry')";
 const incident=`(${open} or exists(select 1 from incident_operation_events e
   where e.correlation_id=o.correlation_id and e.event_kind in
@@ -30,7 +30,7 @@ async function requireAdmin(q:Queryable,actor:AuthUser){
   if(!live)throw forbidden();
 }
 function project(r:OperationRow){
-  return {correlationId:r.correlation_id,component:r.component,operationKind:r.operation_kind,
+  return {correlationId:r.correlation_id,component:r.component,operationKind:r.operation_kind,sourceKey:r.source_key,
     startedAt:r.started_at.toISOString(),deadlineAt:r.deadline_at.toISOString(),
     updatedAt:r.updated_at.toISOString(),outcome:r.outcome,disposition:r.disposition,
     retriesCompleted:r.retries_completed,retryNotBefore:r.retry_not_before?.toISOString()??null};
