@@ -165,3 +165,17 @@ test('calendar training separates pending proposals, reservations and actual ava
   for(const role of ['insurer','service','inspection','courier','moderator','admin'] as const)
     assert.equal(allowedScenario(role,'calendar-reservation-conflict'),null);
 });
+
+test('owner and driver learn that monthly limits do not transfer between employers',()=>{
+  for(const role of ['owner','driver'] as const){
+    const item=allowedScenario(role,'driver-limit');
+    assert.ok(item);
+    const step=item.steps.find(s=>s.situation.includes('сменил автопарк'));
+    assert.ok(step);
+    const recommended=step.choices.filter(c=>c.recommended);
+    assert.equal(recommended.length,1);
+    assert.match(recommended[0]!.label,/только заявки за счёт нового владельца/);
+    assert.match(recommended[0]!.feedback,/исходного плательщика/);
+  }
+  assert.equal(allowedScenario('master','driver-limit'),null);
+});
