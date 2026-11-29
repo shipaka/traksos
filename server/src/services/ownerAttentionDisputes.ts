@@ -79,8 +79,7 @@ async function readSources(db:Db,actor:AuthUser,includeOperationalSources:boolea
           select 'create_'||payment_id::text,created_at from payment_create_intents
             where $2::boolean and status='needs_review'
           union all
-          select (case when status='pending_manual_refund' then 'refund_manual_' else 'refund_review_' end)
-            ||payment_id::text||'_'||id::text,created_at from payment_refund_requests
+          select 'refund_'||payment_id::text||'_'||id::text,created_at from payment_refund_requests
             where $2::boolean and status in ('needs_review','pending_manual_refund')
         ) review_intents order by created_at,id limit $1
       ) pay on true
