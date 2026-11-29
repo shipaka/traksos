@@ -96,6 +96,50 @@ export class StoRepairRevisions {
       return view((await this.latest(q,id))!);
     });
   }
+  private async finalCandidate(q: Queryable, id: string, version: number, booking: Booking) {
+    if (!Number.isSafeInteger(version) || version < 1) throw bad('sto_revision_version');
+    if (booking.status !== 'ready') throw conflict('sto_final_not_ready');
+    const last = await this.latest(q,id);
+    if (!last || Number(last.version) !== version || last.status !== 'accepted')
+      throw conflict('sto_final_revision_changed');
+    return view(last);
+  }
+
+  /** Explicit station attestation of the current completed work, not payment. */
+  async reportFinal(user: AuthUser, id: string, version: number) {
+    return this.db.tx(async q => {
+      const booking = await this.scope(q,user,id,'station',false);
+      const revision = await this.finalCandidate(q,id,version,booking);
+      await q.query(`insert into sto_repair_final_reports(booking_id,version,station_actor_id,ready_at,works)
+        select id,$2,$3,ready_at,works from service_bookings
+        where id=$1 and status='ready' and ready_at is not null and cardinality(works)>0
+        on conflict (booking_id,version) do nothing`, [id,version,user.id]);
+      const report = await q.one<{station_actor_id:string}>(`select f.station_actor_id from sto_repair_final_reports f
+        join service_bookings b on b.id=f.booking_id and b.ready_at=f.ready_at and b.works=f.works
+        where f.booking_id=$1 and f.version=$2`, [id,version]);
+      if (!report || report.station_actor_id !== user.id) throw conflict('sto_final_report_changed');
+      return { revision, reported:true };
+    });
+  }
+
+  /** Payer explicitly confirms the reported final work and amount; never
+   * infer this from prior estimate acceptance or issue an invoice here. */
+  async approveFinal(user: AuthUser, id: string, version: number) {
+    return this.db.tx(async q => {
+      const booking = await this.scope(q,user,id,'customer',false);
+      const revision = await this.finalCandidate(q,id,version,booking);
+      const report = await q.one(`select f.version from sto_repair_final_reports f
+        join service_bookings b on b.id=f.booking_id and b.ready_at=f.ready_at and b.works=f.works
+        where f.booking_id=$1 and f.version=$2`, [id,version]);
+      if (!report) throw conflict('sto_final_report_required');
+      await q.query(`insert into sto_repair_final_approvals(booking_id,version,payer_actor_id)
+        values ($1,$2,$3) on conflict (booking_id,version) do nothing`, [id,version,user.id]);
+      const approval = await q.one<{payer_actor_id:string}>('select payer_actor_id from sto_repair_final_approvals where booking_id=$1 and version=$2', [id,version]);
+      if (approval?.payer_actor_id !== user.id) throw conflict('sto_final_approval_changed');
+      return { revision, approved:true };
+    });
+  }
+
   async history(user: AuthUser, id: string, side: Side, before?: number) {
     if (before !== undefined && (!Number.isSafeInteger(before) || before < 1)) throw bad('sto_revision_version');
     return this.db.tx(async q => {
