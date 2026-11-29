@@ -5,11 +5,12 @@ import type { Db, Queryable } from '../db/index.ts';
 const components = ['web','android','backend','orders','payments','payouts','refunds','sms',
   'push','telephony','insurance','external_api','worker'] as const;
 type Component = typeof components[number];
+type SourceKey = 'diagnostics_cleanup';
 type Outcome = 'pending' | 'succeeded' | 'failed' | 'unknown';
 type Observation = Exclude<Outcome,'pending'>;
 type Result = 'recorded' | 'duplicate';
 type Operation = {
-  correlation_id: string; component: Component; operation_kind: 'financial' | 'other';
+  correlation_id: string; component: Component; operation_kind: 'financial' | 'other'; source_key:SourceKey|null;
   started_at: Date; deadline_at: Date; updated_at: Date; outcome: Outcome; disposition: string;
 };
 type Event = {correlation_id:string; occurred_at:Date; event_kind:string; reason_code:string};
@@ -46,20 +47,21 @@ export class IncidentOperationJournal {
 
   // IDs and observation times must be stable across delivery retries.
   async start(p:{correlationId:string; eventId:string; component:Component;
-    operationKind:'financial'|'other'; startedMs:number; deadlineMs:number}):Promise<Result> {
+    operationKind:'financial'|'other'; sourceKey?:SourceKey; startedMs:number; deadlineMs:number}):Promise<Result> {
     checkId(p.correlationId); checkId(p.eventId);
     const started=date(p.startedMs), deadline=date(p.deadlineMs);
     if (!components.includes(p.component) || !['financial','other'].includes(p.operationKind) ||
         (['payments','payouts','refunds'].includes(p.component) && p.operationKind!=='financial') ||
+        (p.sourceKey!==undefined && (p.sourceKey!=='diagnostics_cleanup'||p.component!=='worker'||p.operationKind!=='other')) ||
         p.deadlineMs<p.startedMs) throw new Error('incident_invalid_operation');
     return this.db.tx(async q=>{
       const inserted=await q.one<{correlation_id:string}>(`insert into incident_operations
-        (correlation_id,component,operation_kind,started_at,deadline_at,updated_at)
-        values ($1,$2,$3,$4,$5,$4) on conflict(correlation_id) do nothing returning correlation_id`,
-        [p.correlationId,p.component,p.operationKind,started,deadline]);
+        (correlation_id,component,operation_kind,started_at,deadline_at,updated_at,source_key)
+        values ($1,$2,$3,$4,$5,$4,$6) on conflict(correlation_id) do nothing returning correlation_id`,
+        [p.correlationId,p.component,p.operationKind,started,deadline,p.sourceKey??null]);
       const row=await get(q,p.correlationId);
       if (!row || row.component!==p.component || row.operation_kind!==p.operationKind ||
-          row.started_at.getTime()!==p.startedMs || row.deadline_at.getTime()!==p.deadlineMs)
+          row.source_key!==(p.sourceKey??null) || row.started_at.getTime()!==p.startedMs || row.deadline_at.getTime()!==p.deadlineMs)
         throw new Error('incident_operation_conflict');
       if (!inserted) {
         if (await existingEvent(q,p.eventId,p.correlationId,started,'started','started')) return 'duplicate';
