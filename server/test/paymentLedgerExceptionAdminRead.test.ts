@@ -20,7 +20,7 @@ test('financial exception reads are bounded, private and revalidate live admin r
     const ids:string[]=[];
     for(let i=0;i<2;i++){
       const p=await t.db.one<{id:string}>(`insert into payments(order_id,kind,method,amount,client_fee,total,status,provider,provider_payment_id,idempotency_key)
-        values($1,'consult','invoice',10000,500,10500,'captured','manual','secret-provider-ref',$2) returning id`,[order.id,'admin-read-fixture-'+i]);
+        values($1,'consult','invoice',10000,500,10500,'captured','manual',$2,$3) returning id`,[order.id,'secret-provider-ref-'+i,'admin-read-fixture-'+i]);
       assert.ok(p);ids.push(p.id);
       await t.db.query('insert into payment_ledger_exception_cases(payment_id) values($1)',[p.id]);
       await t.db.query(`insert into payment_ledger_exception_evidence(payment_id,reason,gross_recorded_minor,linked_balance_minor)
