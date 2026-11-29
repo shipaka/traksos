@@ -57,6 +57,7 @@ export function MasterWorkTemplates(){
 }
 function ForSession({token}:{token:string}){
   const [rows,setRows]=useState<Revision[]|null>(null);
+  const [archivePage,setArchivePage]=useState<{items:Revision[];next:string|null}|null>(null);
   const [form,setForm]=useState<Form>(emptyForm);
   const [edit,setEdit]=useState<Revision|null>(null);
   const [confirm,setConfirm]=useState<Revision|null>(null);
@@ -75,8 +76,27 @@ function ForSession({token}:{token:string}){
   async function load(){
     if(pending||!begin())return;
     try{await loadRows();if(valid()){reset();setHistory(null);}}
-    catch{if(valid()){setRows(null);setHistory(null);reset();setError('Не удалось загрузить шаблоны. Повторите запрос.');}}
+    catch{if(valid()){setRows(null);setArchivePage(null);setHistory(null);reset();setError('Не удалось загрузить шаблоны. Повторите запрос.');}}
     finally{end();}
+  }
+  async function loadArchive(after?:string){
+    if(pending||!begin())return;
+    try{
+      const data=await get<unknown>(path+'/archive'+(after?'?afterTemplateId='+encodeURIComponent(after):''));
+      if(!data||typeof data!=='object')throw Error('invalid response');
+      const x=data as {items?:unknown;nextAfter?:unknown};
+      if(!Array.isArray(x.items)||x.items.length>50||
+        (x.nextAfter!==null&&(typeof x.nextAfter!=='string'||!uuid.test(x.nextAfter))))throw Error('invalid response');
+      const items=x.items.map(row);
+      if(items.some((r,i)=>!r.archived||(i>0&&r.templateId.toLowerCase()<=items[i-1].templateId.toLowerCase())||
+        (after!==undefined&&r.templateId.toLowerCase()<=after.toLowerCase()))||
+        (x.nextAfter!==null&&(!items.length||x.nextAfter!==items[items.length-1].templateId)))throw Error('invalid response');
+      if(valid()){setArchivePage({items,next:x.nextAfter as string|null});setHistory(null);}
+    }catch(e){if(valid()){
+      setArchivePage(null);setHistory(null);
+      if(e instanceof ApiError&&[401,403].includes(e.status)){setRows(null);reset();}
+      setError('Не удалось загрузить архив. Повторите запрос.');
+    }}finally{end();}
   }
   async function readHistory(id:string,next?:number){
     if(pending||!begin())return;
@@ -89,7 +109,7 @@ function ForSession({token}:{token:string}){
       if(items.some((r,i)=>r.templateId!==id||(i>0&&r.revision>=items[i-1].revision)||(next!==undefined&&r.revision>=next))||
         (x.nextBefore!==null&&(!items.length||x.nextBefore!==items[items.length-1].revision)))throw Error('invalid response');
       if(valid())setHistory(old=>({id,items:next!==undefined&&old?.id===id?[...old.items,...items]:items,next:x.nextBefore as number|null}));
-    }catch{if(valid()){setHistory(null);setError('Не удалось загрузить историю.');}}finally{end();}
+    }catch(e){if(valid()){setHistory(null);if(e instanceof ApiError&&[401,403].includes(e.status)){setRows(null);setArchivePage(null);reset();}setError('Не удалось загрузить историю.');}}finally{end();}
   }
   async function send(m:Mutation){
     if(!begin())return;
@@ -104,13 +124,13 @@ function ForSession({token}:{token:string}){
       if(typeof x.replayed!=='boolean'||saved.templateId!==m.id||saved.revision!==(m.kind==='create'?1:m.expectedRevision+1)||saved.archived!==(m.kind==='archive'))throw Error('invalid response');
       if(m.kind!=='archive'&&(saved.title!==m.draft.title||saved.unit!==m.draft.unit||saved.quantityMilli!==m.draft.quantityMilli||saved.referenceUnitPriceKopecks!==m.draft.referenceUnitPriceKopecks))throw Error('invalid response');
       if(!valid())return;
-      setPending(null);reset();setHistory(null);setRows(null);
+      setPending(null);reset();setHistory(null);setRows(null);setArchivePage(null);
       setNotice(m.kind==='archive'?'Шаблон в архиве.':'Шаблон сохранён.');
       try{await loadRows();}catch{if(valid())setError('Изменение подтверждено, но список не обновился. Загрузите его снова.');}
     }catch(e){
       if(!valid())return;
       if(e instanceof ApiError&&[400,403,404,409].includes(e.status)&&e.code!=='session_changed'){
-        setPending(null);setRows(null);setHistory(null);reset();
+        setPending(null);setRows(null);setArchivePage(null);setHistory(null);reset();
         setError('Изменение отклонено. Обновите список перед новой попыткой.');
       }else setError('Ответ не подтверждён. Повторите именно этот запрос, не создавая новый шаблон.');
     }finally{end();}
@@ -125,6 +145,7 @@ function ForSession({token}:{token:string}){
       <b>Личные шаблоны работ</b>
       <p className="note">Черновики описаний работ. Справочная цена не меняет тариф, расчёт заявки или фактическую оплату.</p>
       <button type="button" className="btn" disabled={disabled} onClick={()=>void load()}>Загрузить шаблоны</button>
+      <button type="button" className="btn" disabled={disabled} onClick={()=>void loadArchive()}>Загрузить архив</button>
       {busy&&<span role="status">Обработка…</span>}
       {error&&<span role="alert">{error}</span>}
       {notice&&<span role="status">{notice}</span>}
@@ -151,6 +172,16 @@ function ForSession({token}:{token:string}){
         {edit&&<button type="button" className="btn" disabled={disabled} onClick={reset}>Отменить редактирование</button>}
       </form>
     </>}
+    {archivePage&&<section className="card stack" aria-label="Архив шаблонов">
+      <b>Архив шаблонов</b><p className="note">Архивные работы доступны только для просмотра. Чтобы увидеть недавно архивированные шаблоны, загрузите архив снова.</p>
+      {archivePage.items.length===0&&<span className="note">Архивных шаблонов на этой странице нет.</span>}
+      {archivePage.items.map(r=><div className="stack" key={r.templateId}>
+        <b>{r.title}</b><span className="note">{caption(r)} · архивная версия {r.revision}</span>
+        <button type="button" className="btn" disabled={disabled} onClick={()=>void readHistory(r.templateId)}>История архивного шаблона {r.title}</button>
+      </div>)}
+      {archivePage.next!==null&&<button type="button" className="btn" disabled={disabled} onClick={()=>void loadArchive(archivePage.next!)}>Следующая страница архива</button>}
+      <button type="button" className="btn" disabled={disabled} onClick={()=>{setArchivePage(null);setHistory(null);}}>Закрыть архив</button>
+    </section>}
     {history&&<div className="card stack"><b>История версий</b>
       {history.items.map(r=><div key={r.revision}><b>Версия {r.revision}{r.archived?' · архив':''}</b><div>{r.title}</div><span className="note">{caption(r)}</span></div>)}
       {history.next!==null&&<button type="button" className="btn" disabled={disabled} onClick={()=>void readHistory(history.id,history.next!)}>Ещё версии</button>}
