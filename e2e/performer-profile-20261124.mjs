@@ -108,6 +108,7 @@ try{
  await page.locator('a[href="#/order/'+id2+'"]').waitFor();
  check(await page.getByText('Операции без привязки к заявке',{exact:true}).count()===0,'Unallocated duplicated on next page');
  await page.setViewportSize({width:390,height:844});
+ await date('Сравнение: с').fill('');await date('Сравнение: по').fill('');
  await fillPeriod('2026-11-03','2026-11-04');
  await show.click();await waitRequest(4);
  await fillPeriod('2026-11-05','2026-11-06');
@@ -115,6 +116,7 @@ try{
  await settle(4,report('12345'));
  await page.getByText('123,45 ₽',{exact:true}).first().waitFor();
  await settle(3,report('999999'));
+ await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
  check(await page.getByText('9 999,99 ₽',{exact:true}).count()===0,'Late old date result rendered');
  await fillPeriod('2026-11-07','2026-11-08');
  await show.click();await waitRequest(6);
@@ -124,6 +126,7 @@ try{
  await render('MoneySection','first');
  await financeButton.waitFor();
  await settle(6,report('888888'));
+ await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
  await financeButton.click();
  await fillPeriod('2026-11-01','2026-11-02');await show.click();await waitRequest(8);
  check((await requests())[7].actor==='master-1','New account did not start clean');
