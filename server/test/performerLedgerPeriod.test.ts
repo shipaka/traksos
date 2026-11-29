@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { setup } from './helpers.ts';
-import { performerLedgerPeriod } from '../src/services/performerLedgerPeriod.ts';
+import { performerLedgerPeriod, performerLedgerComparison } from '../src/services/performerLedgerPeriod.ts';
 
 test('period totals use canonical ledger, exact amounts, MSK bounds and performer scope', {timeout:60000}, async()=>{
   const t=await setup();
@@ -52,5 +52,41 @@ test('invalid dates and revoked, blocked, deleted or non-performer actors fail c
     await assert.rejects(()=>report(master.id));
     await t.db.query("update users set deleted_at=null,roles=array['client']::text[] where id=$1",[master.id]);
     await assert.rejects(()=>report(master.id));
+  } finally { await t.close(); }
+});
+
+test('comparison uses two MSK periods, a single snapshot, exact strings and explicit overlap', {timeout:60000}, async()=>{
+  const t=await setup();
+  try {
+    const master=await t.login('+79996663421','master');
+    const other=await t.login('+79996663422','master');
+    const add=(id:string,kind:string,amount:number,at:string)=>t.db.query(
+      'insert into ledger_entries(account,performer_id,kind,amount,created_at) values (\'performer\',$1,$2,$3,$4)',[id,kind,amount,at]);
+    await add(master.id,'earning',2000000000,'2026-11-28T21:00:00Z');
+    await add(master.id,'earning',2000000000,'2026-11-29T20:59:59Z');
+    await add(master.id,'payout',-500,'2026-11-29T21:00:00Z');
+    await add(other.id,'earning',777,'2026-11-29T12:00:00Z');
+    const day={fromDate:'2026-11-29',untilDate:'2026-11-30'};
+    const next={fromDate:'2026-11-30',untilDate:'2026-12-01'};
+    let calls=0;
+    const snapshot={query: async <T>(sql:string,params?:unknown[])=>{calls++;return t.db.query<T>(sql,params);},
+      one:t.db.one.bind(t.db)};
+    const report=await performerLedgerComparison(snapshot,master.id,day,next);
+    assert.equal(calls,1);
+    assert.equal(report.current.movements.earnings,'4000000000');
+    assert.equal(report.reference.movements.payouts,'-500');
+    assert.equal(report.reference.movements.earnings,'0');
+    assert.equal(report.periodsOverlap,false);
+    assert.equal(report.current.bankReceiptConfirmed,false);
+    assert.equal(report.reference.expenseCoverage,'unknown');
+    assert.deepEqual(report.current,await performerLedgerPeriod(t.db,master.id,day.fromDate,day.untilDate));
+    const overlap=await performerLedgerComparison(t.db,master.id,day,{fromDate:day.fromDate,untilDate:next.untilDate});
+    assert.equal(overlap.periodsOverlap,true);
+    assert.equal(overlap.reference.movements.net,'3999999500');
+    const empty=await performerLedgerComparison(t.db,master.id,next,{fromDate:'2026-12-01',untilDate:'2026-12-02'});
+    assert.equal(empty.reference.movements.entries,'0');
+    await assert.rejects(()=>performerLedgerComparison(t.db,master.id,day,{fromDate:'2026-02-30',untilDate:'2026-03-02'}));
+    await t.db.query("update users set roles=array['client']::text[] where id=$1",[master.id]);
+    await assert.rejects(()=>performerLedgerComparison(t.db,master.id,day,next));
   } finally { await t.close(); }
 });

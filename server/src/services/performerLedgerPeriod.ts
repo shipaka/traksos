@@ -33,13 +33,25 @@ export interface PerformerLedgerPeriod {
   expenseCoverage: 'unknown';
 }
 
-export async function performerLedgerPeriod(db: Queryable, actorId: string, fromDate: string, untilDate: string): Promise<PerformerLedgerPeriod> {
-  const from = civilDate(fromDate), until = civilDate(untilDate);
-  // Half-open range in Moscow civil dates. Cap query size; no implicit today.
+type Period = { fromDate: string; untilDate: string };
+type PeriodRow = PerformerLedgerPeriod['movements'] & { slot: number };
+
+function validatePeriod(period: Period) {
+  const from = civilDate(period.fromDate), until = civilDate(period.untilDate);
+  // Half-open range in Moscow civil dates. Cap each query range.
   if (from === null || until === null || until <= from || (until - from) / 86_400_000 > 366)
     throw bad('bad_finance_period', 'Укажите корректный период от 1 до 366 календарных дней');
-  const result = await db.one<PerformerLedgerPeriod['movements']>(
-    `select coalesce(sum(l.amount) filter (where l.kind='earning'),0)::text as earnings,
+}
+
+async function readPeriods(db: Queryable, actorId: string, periods: [Period] | [Period, Period]): Promise<PerformerLedgerPeriod[]> {
+  for (const period of periods) validatePeriod(period);
+  // Fixed internal arity; all user values are bound parameters. One SQL
+  // statement gives both periods and the live ACL the same MVCC snapshot.
+  const values = periods.length === 1
+    ? '(0,$2::date,$3::date)'
+    : '(0,$2::date,$3::date),(1,$4::date,$5::date)';
+  const rows = await db.query<PeriodRow>(
+    `select p.slot, coalesce(sum(l.amount) filter (where l.kind='earning'),0)::text as earnings,
             coalesce(sum(l.amount) filter (where l.kind='payout'),0)::text as payouts,
             coalesce(sum(l.amount) filter (where l.kind='adjustment'),0)::text as adjustments,
             coalesce(sum(l.amount) filter (where l.kind='refund_charge'),0)::text as "refundCharges",
@@ -51,14 +63,33 @@ export async function performerLedgerPeriod(db: Queryable, actorId: string, from
             count(l.id)::text as entries,
             count(l.id) filter (where l.kind is null or l.kind not in ('earning','payout','adjustment','refund_charge','points','cash_commission','cash_commission_paid'))::text as "otherEntries"
        from users u
+       cross join (values ${values}) as p(slot, from_date, until_date)
        left join ledger_entries l on l.performer_id=u.id and l.account='performer'
-         and l.created_at >= ($2::date::timestamp at time zone 'Europe/Moscow')
-         and l.created_at < ($3::date::timestamp at time zone 'Europe/Moscow')
+         and l.created_at >= (p.from_date::timestamp at time zone 'Europe/Moscow')
+         and l.created_at < (p.until_date::timestamp at time zone 'Europe/Moscow')
       where u.id=$1::uuid and u.status='active' and u.deleted_at is null
         and ('master'=any(u.roles) or 'tow'=any(u.roles))
-      group by u.id`,
-    [actorId, fromDate, untilDate]);
-  if (!result) throw forbidden('Финансовая статистика доступна только действующему исполнителю');
-  return { fromDate, untilDate, timeZone: 'Europe/Moscow', currency: 'RUB', movements: result,
-    bankReceiptConfirmed: false, expenseCoverage: 'unknown' };
+      group by u.id, p.slot order by p.slot`,
+    [actorId, ...periods.flatMap(p=>[p.fromDate,p.untilDate])]);
+  if (rows.length !== periods.length || rows.some((row, i)=>row.slot !== i))
+    throw forbidden('Финансовая статистика доступна только действующему исполнителю');
+  return rows.map(({slot, ...movements})=>({ ...periods[slot]!, timeZone:'Europe/Moscow', currency:'RUB',
+    movements, bankReceiptConfirmed:false, expenseCoverage:'unknown' }));
+}
+
+export async function performerLedgerPeriod(db: Queryable, actorId: string, fromDate: string, untilDate: string): Promise<PerformerLedgerPeriod> {
+  return (await readPeriods(db,actorId,[{fromDate,untilDate}]))[0]!;
+}
+
+export interface PerformerLedgerComparison {
+  current: PerformerLedgerPeriod;
+  reference: PerformerLedgerPeriod;
+  periodsOverlap: boolean;
+}
+
+// Do not turn ledger movements into profit, bank receipts or inferred
+// percentage growth. Overlap is explicit; the two totals must not be added.
+export async function performerLedgerComparison(db: Queryable, actorId: string, current: Period, reference: Period): Promise<PerformerLedgerComparison> {
+  const [a,b] = await readPeriods(db,actorId,[current,reference]);
+  return {current:a!, reference:b!, periodsOverlap: current.fromDate < reference.untilDate && reference.fromDate < current.untilDate};
 }
