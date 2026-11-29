@@ -10,6 +10,16 @@ function civilDate(value: unknown): number | null {
   return Number.isFinite(ms) && new Date(ms).toISOString().slice(0, 10) === value ? ms : null;
 }
 
+export interface PerformerOrderActivity {
+  completedOrders: string;
+  completedCashOrders: string;
+  recordedOnlineSettlements: string;
+  recordedInvoiceSettlements: string;
+  recordedSettledOrders: string;
+  // Historic recorded settlements, not current unrefunded receipts.
+  coverage: 'partial';
+}
+
 export interface PerformerLedgerPeriod {
   fromDate: string;
   untilDate: string;
@@ -29,6 +39,7 @@ export interface PerformerLedgerPeriod {
     entries: string;
     otherEntries: string;
   };
+  orderActivity: PerformerOrderActivity;
   bankReceiptConfirmed: false;
   expenseCoverage: 'unknown';
 }
@@ -46,7 +57,7 @@ const movementAggregates = `coalesce(sum(l.amount) filter (where l.kind='earning
             count(l.id) filter (where l.kind is null or l.kind not in ('earning','payout','adjustment','refund_charge','points','cash_commission','cash_commission_paid'))::text as "otherEntries"`;
 
 type Period = { fromDate: string; untilDate: string };
-type PeriodRow = PerformerLedgerPeriod['movements'] & { slot: number };
+type PeriodRow = PerformerLedgerPeriod['movements'] & { slot: number; orderActivity: PerformerOrderActivity };
 
 function validatePeriod(period: Period) {
   const from = civilDate(period.fromDate), until = civilDate(period.untilDate);
@@ -63,20 +74,60 @@ async function readPeriods(db: Queryable, actorId: string, periods: [Period] | [
     ? '(0,$2::date,$3::date)'
     : '(0,$2::date,$3::date),(1,$4::date,$5::date)';
   const rows = await db.query<PeriodRow>(
-    `select p.slot, ${movementAggregates}
-       from users u
-       cross join (values ${values}) as p(slot, from_date, until_date)
-       left join ledger_entries l on l.performer_id=u.id and l.account='performer'
-         and l.created_at >= (p.from_date::timestamp at time zone 'Europe/Moscow')
-         and l.created_at < (p.until_date::timestamp at time zone 'Europe/Moscow')
-      where u.id=$1::uuid and u.status='active' and u.deleted_at is null
-        and ('master'=any(u.roles) or 'tow'=any(u.roles))
-      group by u.id, p.slot order by p.slot`,
+    `with actor as (
+       select id from users where id=$1::uuid and status='active' and deleted_at is null
+         and ('master'=any(roles) or 'tow'=any(roles))
+     ), periods(slot,from_date,until_date) as (values ${values}),
+     ranges as (
+       select slot, from_date::timestamp at time zone 'Europe/Moscow' as start_at,
+         until_date::timestamp at time zone 'Europe/Moscow' as end_at from periods
+     ), movements as (
+       select p.slot, ${movementAggregates}
+         from actor u cross join ranges p
+         left join ledger_entries l on l.performer_id=u.id and l.account='performer'
+           and l.created_at >= p.start_at and l.created_at < p.end_at
+        group by p.slot
+     ), owned as (
+       select o.id,o.performer_id,o.payment_method,o.completed_at
+         from actor u join orders o on o.performer_id=u.id
+        where o.status='completed'
+     ), activity as (
+       select o.*,
+         case when o.payment_method='online' and exists (
+           select 1 from ledger_entries l where l.order_id=o.id and l.performer_id=o.performer_id
+             and l.account='performer' and l.kind='earning'
+         ) then (select min(e.created_at) from order_events e
+           where e.order_id=o.id and e.type='paid' and e.actor_id is null)
+         when o.payment_method='invoice' then (
+           select min(a.created_at) from payments pay join audit_log a
+             on a.action='invoice.paid' and a.target=pay.id::text and a.actor_id is not null
+            where pay.order_id=o.id and pay.method='invoice' and pay.kind='work'
+              and pay.status in ('captured','partially_refunded','refunded')
+              and (select count(*) from payments other where other.order_id=o.id)=1
+              and exists (select 1 from ledger_entries l where l.order_id=o.id
+                and l.payment_id=pay.id and l.performer_id=o.performer_id
+                and l.account='performer' and l.kind='earning')
+         ) end as settled_at
+       from owned o
+     ), counts as (
+       select p.slot, jsonb_build_object(
+         'completedOrders',count(o.id) filter (where o.completed_at>=p.start_at and o.completed_at<p.end_at)::text,
+         'completedCashOrders',count(o.id) filter (where o.payment_method='cash' and o.completed_at>=p.start_at and o.completed_at<p.end_at)::text,
+         'recordedOnlineSettlements',count(o.id) filter (where o.payment_method='online' and o.settled_at>=p.start_at and o.settled_at<p.end_at)::text,
+         'recordedInvoiceSettlements',count(o.id) filter (where o.payment_method='invoice' and o.settled_at>=p.start_at and o.settled_at<p.end_at)::text,
+         'recordedSettledOrders',count(o.id) filter (where o.settled_at>=p.start_at and o.settled_at<p.end_at)::text,
+         'coverage','partial') as "orderActivity"
+       from ranges p cross join actor u left join activity o on
+         (o.completed_at>=p.start_at and o.completed_at<p.end_at)
+         or (o.settled_at>=p.start_at and o.settled_at<p.end_at)
+       group by p.slot
+     )
+     select m.*,c."orderActivity" from movements m join counts c on c.slot=m.slot order by m.slot`,
     [actorId, ...periods.flatMap(p=>[p.fromDate,p.untilDate])]);
   if (rows.length !== periods.length || rows.some((row, i)=>row.slot !== i))
     throw forbidden('Финансовая статистика доступна только действующему исполнителю');
-  return rows.map(({slot, ...movements})=>({ ...periods[slot]!, timeZone:'Europe/Moscow', currency:'RUB',
-    movements, bankReceiptConfirmed:false, expenseCoverage:'unknown' }));
+  return rows.map(({slot, orderActivity, ...movements})=>({ ...periods[slot]!, timeZone:'Europe/Moscow', currency:'RUB',
+    movements, orderActivity, bankReceiptConfirmed:false, expenseCoverage:'unknown' }));
 }
 
 export async function performerLedgerPeriod(db: Queryable, actorId: string, fromDate: string, untilDate: string): Promise<PerformerLedgerPeriod> {
