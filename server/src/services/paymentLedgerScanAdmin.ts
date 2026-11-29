@@ -1,6 +1,6 @@
 import type {Db,Queryable} from '../db/index.ts';
 import {forbidden,type AuthUser} from '../http/router.ts';
-import {createPaymentLedgerScanRunInTransaction,advancePaymentLedgerScanRunInTransaction,readPaymentLedgerScanRunInTransaction} from './paymentLedgerScanRuns.ts';
+import {createPaymentLedgerScanRunInTransaction,advancePaymentLedgerScanRunInTransaction,readPaymentLedgerScanRunInTransaction,listPaymentLedgerScanRunsInTransaction,type LedgerScanRegistryFilter} from './paymentLedgerScanRuns.ts';
 
 /** Operational review is restricted to real, permanent administrators.
  * Recheck authorization under the same transaction as the checkpoint/audit.
@@ -35,5 +35,12 @@ export async function readAdminLedgerScan(db:Db,actor:AuthUser,id:string){
   return db.tx(async q=>{
     await authorize(q,actor);
     return readPaymentLedgerScanRunInTransaction(q,id);
+  });
+}
+
+export async function listAdminLedgerScans(db:Db,actor:AuthUser,filter:LedgerScanRegistryFilter,limit:number,beforeRunId:string|null){
+  return db.tx(async q=>{
+    await authorize(q,actor);
+    return listPaymentLedgerScanRunsInTransaction(q,filter,limit,beforeRunId);
   });
 }
