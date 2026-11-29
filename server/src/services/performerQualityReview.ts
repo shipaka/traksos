@@ -13,7 +13,7 @@ const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 async function requireStaff(q:Queryable,actor:AuthUser) {
   if (!uuid.test(actor.id)||actor.status!=='active'||!actor.roles.some(r=>r==='admin'||r==='moderator')) throw forbidden();
-  if (!await q.one("select id from users where id=$1 and status='active' and deleted_at is null and roles && '{admin,moderator}'::text[] and admin_preview_until is null for share",[actor.id])) throw forbidden();
+  if (!await q.one("select id from users where id=$1 and status='active' and deleted_at is null and delete_requested_at is null and roles && '{admin,moderator}'::text[] and admin_preview_until is null for share",[actor.id])) throw forbidden();
 }
 
 async function linkedSources(q:Queryable,causeId:string,actorId:string|null) {
