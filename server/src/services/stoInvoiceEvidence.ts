@@ -15,14 +15,16 @@ export async function resolveStoInvoiceEvidence(q:Queryable, user:AuthUser, id:s
   if (!user.roles.includes('service')) throw forbidden();
   if (expectedVersion !== undefined && (!Number.isSafeInteger(expectedVersion) || expectedVersion<1))
     throw bad('sto_revision_version');
+  // Match the revision service's actor -> booking -> center lock order.
+  const actor = await q.one(`select id from users where id=$1 and 'service'=any(roles)
+    and status='active' and deleted_at is null and delete_requested_at is null
+    and admin_preview_until is null for share`,[user.id]);
+  if (!actor) throw forbidden();
   const booking = await q.one<{id:string;center_id:string;client_id:string;status:string}>(
     'select id,center_id,client_id,status from service_bookings where id=$1 for update',[id]);
   if (!booking) throw notFound();
-  const actor = await q.one(`select u.id from service_centers c join users u on u.id=c.owner_id
-    where c.id=$1 and u.id=$2 and 'service'=any(u.roles) and u.status='active'
-      and u.deleted_at is null and u.delete_requested_at is null and u.admin_preview_until is null
-    for share of c,u`,[booking.center_id,user.id]);
-  if (!actor) throw forbidden();
+  const center=await q.one<{owner_id:string}>('select owner_id from service_centers where id=$1 for share',[booking.center_id]);
+  if (!center || center.owner_id!==user.id) throw forbidden();
   if (booking.status!=='ready') throw conflict('sto_final_not_ready');
   const latest = await q.one<{version:string}>(`select version::text from sto_repair_revisions
     where booking_id=$1 order by version desc limit 1`,[id]);
