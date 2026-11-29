@@ -5,12 +5,12 @@ import { canDecideRepairRevision, repairTotals, type RepairAmounts, type RepairR
 type Side = 'station' | 'customer';
 type Decision = 'accepted' | 'rejected' | 'withdrawn' | 'superseded';
 type Booking = { id: string; client_id: string; center_id: string; status: string };
-type Stored = { booking_id: string; version: string; work_amount: string; parts_amount: string;
+type Stored = { booking_id: string; version: string; author_id: string; decision_actor_id: string | null; work_amount: string; parts_amount: string;
   work_discount: string; parts_discount: string; status: RepairRevision['status']; reason: string | null;
   submitted_at: Date; decided_at: Date | null };
 const active = new Set(['arrived','diagnostics','in_work','waiting_part','agreeing','ready']);
 const selectRevision = `select r.booking_id,r.version::text,r.work_amount::text,r.parts_amount::text,
-  r.work_discount::text,r.parts_discount::text,r.reason,r.submitted_at,d.decided_at,
+  r.work_discount::text,r.parts_discount::text,r.reason,r.submitted_at,d.decided_at,r.author_id,d.actor_id as decision_actor_id,
   coalesce(d.decision,'sent') as status
   from sto_repair_revisions r left join sto_repair_revision_decisions d
     on d.booking_id=r.booking_id and d.version=r.version`;
@@ -54,27 +54,42 @@ export class StoRepairRevisions {
     await q.query('insert into sto_repair_revision_decisions(booking_id,version,actor_id,decision) values ($1,$2,$3,$4)',
       [id,version,actor,decision]);
   }
-  async submit(user: AuthUser, id: string, expectedVersion: number, amounts: RepairAmounts, reason?: string) {
+  async submit(user: AuthUser, id: string, expectedVersion: number, amounts: RepairAmounts, requestKey: string, reason?: string) {
     try { repairTotals(amounts); } catch { throw bad('sto_revision_amount','Некорректная сумма расчёта'); }
     if (!Number.isSafeInteger(expectedVersion) || expectedVersion < 0 || expectedVersion === Number.MAX_SAFE_INTEGER)
       throw bad('sto_revision_version');
+    if (typeof requestKey !== 'string' || !/^[A-Za-z0-9_-]{16,100}$/.test(requestKey)) throw bad('sto_revision_request_key');
     const note = reason?.trim() || null;
     if (note && note.length > 500) throw bad('sto_revision_reason');
     return this.db.tx(async q => {
-      await this.scope(q,user,id,'station',true);
+      const booking = await this.scope(q,user,id,'station',false);
+      const prior = await q.one<Stored>(selectRevision + ' where r.booking_id=$1 and r.request_key=$2', [id,requestKey]);
+      if (prior) {
+        const old = view(prior);
+        if (prior.author_id !== user.id || old.version !== expectedVersion + 1 || old.reason !== note ||
+            old.amounts.work !== amounts.work || old.amounts.parts !== amounts.parts ||
+            old.amounts.workDiscount !== amounts.workDiscount || old.amounts.partsDiscount !== amounts.partsDiscount)
+          throw conflict('sto_revision_retry_mismatch');
+        // Replay identifies the original revision, with its CURRENT historical state.
+        return old;
+      }
+      if (!active.has(booking.status)) throw conflict('sto_revision_closed');
       const last = await this.latest(q,id);
       if (Number(last?.version ?? 0) !== expectedVersion) throw conflict('sto_revision_changed');
       if (last?.status === 'sent') await this.record(q,id,expectedVersion,user.id,'superseded');
       const version = expectedVersion + 1;
-      await q.query(`insert into sto_repair_revisions(booking_id,version,author_id,work_amount,parts_amount,work_discount,parts_discount,reason)
-        values ($1,$2,$3,$4,$5,$6,$7,$8)`, [id,version,user.id,amounts.work,amounts.parts,amounts.workDiscount,amounts.partsDiscount,note]);
+      await q.query(`insert into sto_repair_revisions(booking_id,version,author_id,work_amount,parts_amount,work_discount,parts_discount,reason,request_key)
+        values ($1,$2,$3,$4,$5,$6,$7,$8,$9)`, [id,version,user.id,amounts.work,amounts.parts,amounts.workDiscount,amounts.partsDiscount,note,requestKey]);
       return view((await this.latest(q,id))!);
     });
   }
   async decide(user: AuthUser, id: string, version: number, decision: 'accepted' | 'rejected' | 'withdrawn') {
     if (!Number.isSafeInteger(version) || version < 1 || !['accepted','rejected','withdrawn'].includes(decision)) throw bad('sto_revision_decision');
     return this.db.tx(async q => {
-      await this.scope(q,user,id,decision === 'withdrawn' ? 'station' : 'customer',true);
+      const booking = await this.scope(q,user,id,decision === 'withdrawn' ? 'station' : 'customer',false);
+      const prior = await q.one<Stored>(selectRevision + ' where r.booking_id=$1 and r.version=$2', [id,version]);
+      if (prior?.status === decision && prior.decision_actor_id === user.id) return view(prior);
+      if (!active.has(booking.status)) throw conflict('sto_revision_closed');
       const last = await this.latest(q,id);
       if (!last || !canDecideRepairRevision(view(last),id,version)) throw conflict('sto_revision_changed');
       await this.record(q,id,version,user.id,decision);
