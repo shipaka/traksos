@@ -7,6 +7,8 @@ test('expired call and missed counter commit together even if counter write fail
   try {
     const customer = await t.login('+79996733701');
     const master = await t.login('+79996733702', 'master');
+    // Login creates the account, not its performer profile. Use the real profile API.
+    ok(await t.api('PUT','/api/performer/profile',{kind:'master',specialties:['electric']},master.token));
     const order = ok(await t.api('POST', '/api/orders', { service: 'consult' }, customer.token)).order;
     assert.ok(await t.db.one('select user_id from performer_profiles where user_id=$1', [master.id]));
     // Synthetic dispatch fixture: isolate the timeout transition from
