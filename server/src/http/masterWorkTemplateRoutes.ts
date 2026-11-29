@@ -37,6 +37,12 @@ export function registerMasterWorkTemplateRoutes(router:Router,db:Db){
   router.get(path,roles,(c:AuthedCtx)=>{
     const a=actor(c);noQuery(c);return templates.list(a);
   });
+  router.get(path+'/archive',roles,(c:AuthedCtx)=>{
+    const a=actor(c);
+    if(c.query.size===0)return templates.archived(a);
+    if(c.query.size!==1||!c.query.has('afterTemplateId'))throw bad('template_invalid_query');
+    return templates.archived(a,parse(templateId,c.query.get('afterTemplateId')));
+  });
   router.get(path+'/:templateId/history',roles,(c:AuthedCtx)=>{
     const a=actor(c);return templates.history(a,parse(templateId,c.params.templateId),historyCursor(c.query));
   });
