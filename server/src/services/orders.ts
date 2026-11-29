@@ -541,19 +541,34 @@ export class OrdersService {
   /** Раз в пару секунд: истёкшие вызовы → пропущенные, звоним следующему */
   async tick() {
     const all = await this.settings.all();
-    const missed = await this.db.query<{ order_id: string; performer_id: string }>(
-      `update order_dispatch set status='missed', responded_at=$1 where status='ringing' and ring_until < $1 returning order_id, performer_id`,
-      [this.now()],
-    );
+    // Expiry and the missed-call counter must commit together. A concurrent
+    // tick only receives rows that it actually transitioned.
+    const missed = await this.db.tx(async q => {
+      const rows = await q.query<{ order_id: string; performer_id: string }>(
+        `update order_dispatch set status='missed', responded_at=$1 where status='ringing' and ring_until < $1 returning order_id, performer_id`,
+        [this.now()],
+      );
+      const results: { order_id: string; performer_id: string; missedInRow: number; released: Awaited<ReturnType<OrdersService['release']>> | null }[] = [];
+      for (const m of rows.sort((a,b) => a.performer_id.localeCompare(b.performer_id))) {
+        const p = await q.one<{ missed_in_row: number }>(
+          'update performer_profiles set missed_in_row = missed_in_row + 1 where user_id=$1 returning missed_in_row', [m.performer_id]);
+        let released: Awaited<ReturnType<OrdersService['release']>> | null = null;
+        if (p && p.missed_in_row >= all.dispatch.missedToOffline) {
+          const changed = await q.one(
+            `update performer_profiles set line_status='offline' where user_id=$1 and line_status in ('online','on_call') returning user_id`,
+            [m.performer_id]);
+          if (changed) released = await this.release(q, m.performer_id, null);
+        }
+        results.push({ ...m, missedInRow: p?.missed_in_row ?? 0, released });
+      }
+      return results;
+    });
     for (const m of missed) {
-      const p = await this.db.one<{ missed_in_row: number }>(
-        'update performer_profiles set missed_in_row = missed_in_row + 1 where user_id=$1 returning missed_in_row', [m.performer_id]);
       this.notifier.live([m.performer_id], { type: 'call_missed', orderId: m.order_id });
-      if (p && p.missed_in_row >= all.dispatch.missedToOffline) {
-        await this.db.query(`update performer_profiles set line_status='offline' where user_id=$1`, [m.performer_id]);
-        await this.afterRelease(await this.release(this.db, m.performer_id, null));
+      if (m.released) {
+        await this.afterRelease(m.released);
         await this.notifier.notify([m.performer_id], { type: 'line_status', lineStatus: 'offline' },
-          { kind: 'normal', title: 'Вы не на линии', body: `Пропущено ${p.missed_in_row} вызова подряд — заявки пока не приходят. Вернуться — одной кнопкой.`, data: {} });
+          { kind: 'normal', title: 'Вы не на линии', body: `Пропущено ${m.missedInRow} вызова подряд — заявки пока не приходят. Вернуться — одной кнопкой.`, data: {} });
       }
     }
     for (const orderId of new Set(missed.map((m) => m.order_id))) await this.ringNext(orderId);
@@ -575,8 +590,16 @@ export class OrdersService {
         where (schedule->>'on')::boolean and line_status in ('online','on_call')`);
     for (const p of scheduled) {
       if (slot(p.schedule, this.now(), p.off_schedule_until) !== 'off') continue;
-      await this.db.query(`update performer_profiles set line_status='offline', off_schedule_until=null where user_id=$1 and line_status in ('online','on_call')`, [p.user_id]);
-      await this.afterRelease(await this.release(this.db, p.user_id, null));
+      const released = await this.db.tx(async q => {
+        const current = await q.one<{ schedule: any; off_schedule_until: string | null }>(
+          `select schedule, off_schedule_until from performer_profiles
+             where user_id=$1 and (schedule->>'on')::boolean and line_status in ('online','on_call') for update`, [p.user_id]);
+        if (!current || slot(current.schedule, this.now(), current.off_schedule_until) !== 'off') return null;
+        await q.query(`update performer_profiles set line_status='offline', off_schedule_until=null where user_id=$1`, [p.user_id]);
+        return this.release(q, p.user_id, null);
+      });
+      if (!released) continue;
+      await this.afterRelease(released);
       await this.notifier.notify([p.user_id], { type: 'line_status', lineStatus: 'offline' },
         { kind: 'normal', title: 'Рабочее время закончилось', body: 'Вы не на линии — заявки не приходят. Нужно поработать ещё — выйдите на линию вручную.', data: {} });
     }
