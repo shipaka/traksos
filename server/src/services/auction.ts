@@ -52,7 +52,7 @@ export class AuctionService {
     return p?.hour_price ?? order.estimate.hour ?? null;
   }
 
-  async start(orderId: string, exclude: string[] = []) {
+  async start(orderId: string, exclude: string[] = [], recovery?: { eventId: string; stageIndex: number }) {
     const all = await this.settings.all();
     const loaded = await this.db.one('select * from orders where id=$1', [orderId]);
     if (!loaded || loaded.status !== 'searching') return;
@@ -62,6 +62,9 @@ export class AuctionService {
     const stages = this.stages(order,all.dispatch);
     const stageIndex=Number(order.sos_dispatch_stage??0);
     const stage=stages?.[stageIndex]??null;
+    // Recovery is authorized only by a persisted expansion for this exact wave.
+    // Never convert a pending staged SOS into the ordinary distance fallback.
+    if (recovery && (!stage || !this.roadEta || stageIndex!==recovery.stageIndex)) return;
     if (stages && !stage) return this.finishEmpty(order, all.dispatch);
     // Only one tick/HTTP worker claims a given wave. Cancellation wins if the
     // order has already left searching; a retry must clear auction_until first.
@@ -70,8 +73,17 @@ export class AuctionService {
       const claimed=await this.db.query<any>(
         `update orders set auction_until=$3,auto_pick=true,dispatch_started_at=coalesce(dispatch_started_at,$4)
           where id=$1 and status='searching' and sos_dispatch_stage=$2
-            and auction_until is null returning *`,
-        [orderId,stageIndex,deadline,this.now()]);
+            and auction_until is null
+            and ($5::bigint is null or exists (
+              select 1 from order_events e
+               where e.id=$5::bigint and e.order_id=orders.id and e.type='search_expanded'
+                 and e.data->>'wave'=($2::int+1)::text
+                 and e.data->'recoveryStage'=$6::jsonb
+                 and e.id>coalesce((select max(id) from order_events
+                   where order_id=orders.id and type in ('retry','performer_dropped')),0)
+                 and not exists(select 1 from bids b where b.order_id=orders.id and b.status='active')
+            )) returning *`,
+        [orderId,stageIndex,deadline,this.now(),recovery?.eventId??null,JSON.stringify(stage)]);
       if (!claimed.length) return;
       order=claimed[0];
     }
@@ -318,8 +330,32 @@ export class AuctionService {
     return rows.map((r: any) => ({ ...r, limits: this.limits(r, all.dispatch) }));
   }
 
+  /** Resume only a committed, explicitly marked expansion without a deadline. */
+  async resumeExpandedWaves(limit=50) {
+    if (!Number.isSafeInteger(limit)||limit<1||limit>100) throw new RangeError('Invalid recovery batch');
+    if (!this.roadEta) return;
+    const all=await this.settings.all();
+    if (!all.dispatch.sosProgressive?.enabled) return;
+    const rows=await this.db.query<{id:string;eventId:string;stageIndex:number}>(
+      `select o.id,e.id::text as "eventId",o.sos_dispatch_stage as "stageIndex"
+         from orders o join lateral (
+           select id,data from order_events where order_id=o.id and type='search_expanded'
+            and id>coalesce((select max(id) from order_events
+              where order_id=o.id and type in ('retry','performer_dropped')),0)
+            order by id desc limit 1
+         ) e on true
+        where o.status='searching' and o.is_sos and o.service<>'consult'
+          and o.sos_dispatch_stage>0 and o.auction_until is null
+          and e.data->>'wave'=(o.sos_dispatch_stage+1)::text
+          and e.data ? 'recoveryStage'
+          and not exists(select 1 from bids b where b.order_id=o.id and b.status='active')
+        order by e.id limit $1`,[limit]);
+    for (const row of rows) await this.start(row.id,[],{eventId:row.eventId,stageIndex:Number(row.stageIndex)});
+  }
+
   /** Время вышло: SOS с откликами — назначаем лучшего; без откликов — «никто не взял» */
   async tick() {
+    await this.resumeExpandedWaves();
     const all = await this.settings.all();
     const due = await this.db.query(
       `select o.* from orders o where o.status='searching' and o.auction_until < $1
@@ -334,15 +370,23 @@ export class AuctionService {
         if (stages && index+1 < stages.length) {
           // Atomic compare-and-set: concurrent timers advance a wave once.
           // A cancelled order or another tick must never restart dispatch.
-          const next=await this.db.query<{id:string}>(
-            `update orders set sos_dispatch_stage=sos_dispatch_stage+1,auction_until=null
-              where id=$1 and status='searching' and sos_dispatch_stage=$2
-                and auction_until<=$3 returning id`,[o.id,index,this.now()]);
-          if (next.length) {
-            await this.orders.event(this.db,o.id,null,'search_expanded',{
-              wave:index+2,waves:stages.length,maxRoadEtaMinutes:stages[index+1].maxRoadEtaMinutes,
-            });
-            await this.start(o.id);
+          const event=await this.db.tx(async q=>{
+            const next=await q.one<{id:string}>(
+              `update orders set sos_dispatch_stage=sos_dispatch_stage+1,auction_until=null
+                where id=$1 and status='searching' and sos_dispatch_stage=$2
+                  and auction_until=$4 and auction_until<=$3
+                  and not exists(select 1 from bids b where b.order_id=orders.id and b.status='active')
+                  returning id`,[o.id,index,this.now(),o.auction_until]);
+            if (!next) return null;
+            const recorded=await q.one<{id:string}>(
+              "insert into order_events(order_id,actor_id,type,data) values($1,null,'search_expanded',$2::jsonb) returning id::text as id",
+              [o.id,JSON.stringify({wave:index+2,waves:stages.length,maxRoadEtaMinutes:stages[index+1].maxRoadEtaMinutes,
+                recoveryStage:stages[index+1]})]);
+            if (!recorded) throw new Error('Search expansion event was not persisted');
+            return recorded;
+          });
+          if (event) {
+            await this.start(o.id,[],{eventId:event.id,stageIndex:index+1});
             n++;
           }
         } else {
