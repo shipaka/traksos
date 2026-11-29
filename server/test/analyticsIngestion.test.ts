@@ -56,7 +56,11 @@ test('rolling quota is shared by concurrent service instances',async()=>{
   try{
     const a=new AnalyticsIngestion(t.db,Buffer.alloc(32,3));
     const session=randomUUID();
-    for(let i=0;i<6;i++) assert.equal((await a.record(batch(session,20),ctx)).inserted,20);
+    for(let i=0;i<5;i++) assert.equal((await a.record(batch(session,20),ctx)).inserted,20);
+    const b=new AnalyticsIngestion(t.db,Buffer.alloc(32,3));
+    const outcomes=await Promise.all([a.record(batch(session,20),ctx),b.record(batch(session,20),ctx)]);
+    assert.deepEqual(outcomes.map(x=>x.status).sort(),['limited','stored']);
+    assert.equal(outcomes.reduce((n,x)=>n+x.inserted,0),20);
     assert.equal((await a.record(batch(session),ctx)).status,'limited');
     assert.equal((await a.record(batch(),ctx)).inserted,1);
     assert.equal((await t.db.one<{n:number}>('select count(*)::int as n from analytics_observations'))?.n,121);
