@@ -42,6 +42,8 @@ test('quality review checks live staff, source status, stale revision and indepe
     await t.db.query("update users set roles='{moderator}'::text[] where id=$1",[reviewer.id]);
     assert.equal((await service.append(b,cause,{expectedRevision:3,state:'reversed',reason:'Reversal after review'})).revision,4);
     await assert.rejects(service.append(b,cause,{...confirm,expectedRevision:4}),{code:'quality_invalid_transition'});
+    const notices=await t.db.query<{data:{revision:number;state:string}}>("select data from notifications where kind='performer_quality' and user_id=$1 order by id",[performer.id]);
+    assert.deepEqual(notices.map(n=>[n.data.revision,n.data.state]),[[2,'confirmed'],[3,'appealed'],[4,'reversed']]);
     assert.deepEqual((await t.db.query<{state:string}>('select state from performer_quality_revisions where cause_id=$1 order by revision',[cause])).map(r=>r.state),['pending','confirmed','appealed','reversed']);
   } finally {await t.close();}
 });

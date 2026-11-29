@@ -16,15 +16,22 @@ test('performer appeal is owner-only, versioned and concurrent-replay safe', {ti
     const cause=(await t.db.one<{id:string}>(
       'insert into performer_quality_causes(performer_id,root_order_id,occurred_at) values ($1,$2,now()) returning id',[performer.id,order]))!.id;
     await t.db.query("insert into performer_quality_revisions(cause_id,revision,state,reason,actor_id) values ($1,1,'pending','Synthetic review fixture',$2)",[cause,admin.id]);
+    await t.db.query("update users set roles='{moderator}'::text[] where id=$1",[other.id]);
     const service=new PerformerQualityAppeal(t.db);
     const input={expectedRevision:2,reason:'Disputed factual finding'};
     await assert.rejects(service.submit(a,cause,{...input,expectedRevision:1}),{code:'quality_appeal_unavailable'});
     await t.db.query("insert into performer_quality_revisions(cause_id,revision,previous_revision,state,severity,performer_at_fault,reason,actor_id) values ($1,2,1,'confirmed','serious',true,'Synthetic review decision',$2)",[cause,admin.id]);
+    await t.db.query("update users set roles='{master,moderator}'::text[] where id=$1",[other.id]);
     await assert.rejects(service.submit(b,cause,input),{status:404});
     await assert.rejects(service.submit(actor(client.id,['master']),cause,input),{status:403});
     const results=await Promise.all(Array.from({length:8},()=>service.submit(a,cause,input)));
     assert.ok(results.every(r=>r.revision===3&&r.state==='appealed'));
     assert.equal(results.filter(r=>!r.replayed).length,1);
+    const notices=await t.db.query<{user_id:string;data:Record<string,unknown>;body:string}>("select user_id,data,body from notifications where kind='performer_quality'");
+    assert.equal(notices.length,2);
+    assert.deepEqual(notices.find(n=>n.user_id===performer.id)?.data,{causeId:cause,revision:3,state:'appealed'});
+    assert.deepEqual(notices.find(n=>n.user_id===other.id)?.data,{});
+    assert.ok(!notices.some(n=>n.body.includes(input.reason)));
     await assert.rejects(service.submit(a,cause,{...input,reason:'A different explanation'}),{code:'quality_stale_revision'});
     await assert.rejects(service.submit(a,cause,{...input,expectedRevision:3}),{code:'quality_appeal_unavailable'});
     const revisions=await t.db.query<{state:string;actor_id:string}>(

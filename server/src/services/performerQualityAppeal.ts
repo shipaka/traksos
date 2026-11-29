@@ -1,6 +1,7 @@
 import type { Db, Queryable } from '../db/index.ts';
 import { bad, conflict, forbidden, notFound, type AuthUser } from '../http/router.ts';
 import { maskPhones } from '../util.ts';
+import { storeQualityAppealNotices } from './performerQualityNotices.ts';
 
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 type Revision={revision:number;previous_revision:number|null;state:string;actor_id:string|null;reason:string;performer_at_fault:boolean|null};
@@ -36,6 +37,7 @@ export class PerformerQualityAppeal {
       const revision=latest.revision+1;
       await q.query(`insert into performer_quality_revisions(cause_id,revision,previous_revision,state,reason,actor_id)
         values($1,$2,$3,'appealed',$4,$5)`,[causeId,revision,latest.revision,reason,actor.id]);
+      await storeQualityAppealNotices(q,actor.id,causeId,revision,latest.actor_id);
       return {causeId,revision,state:'appealed' as const,replayed:false};
     });
   }

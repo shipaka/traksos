@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import type { Db, Queryable } from '../db/index.ts';
 import { bad, conflict, forbidden, notFound, type AuthUser } from '../http/router.ts';
 import { maskPhones } from '../util.ts';
+import { storeQualityAppealNotices, storeQualityDecisionNotice } from './performerQualityNotices.ts';
 
 type State = 'pending'|'confirmed'|'appealed'|'reversed';
 type Severity = 'ordinary'|'serious'|'safety';
@@ -100,6 +101,9 @@ export class PerformerQualityReview {
       await q.query(`insert into performer_quality_revisions(cause_id,revision,previous_revision,state,severity,performer_at_fault,reason,actor_id,evidence_version)
         values ($1,$2,$3,$4,$5,$6,$7,$8,$9)`,[causeId,revision,previous.revision,input.state,
         confirmation?input.severity:null,confirmation?input.performerAtFault:null,reason,actor.id,version]);
+      if(input.state==='appealed') {
+        if(cause.performer_id)await storeQualityAppealNotices(q,cause.performer_id,causeId,revision,previous.actor_id);
+      } else await storeQualityDecisionNotice(q,cause.performer_id,causeId,revision,input.state);
       return {causeId,revision,state:input.state};
     });
   }
