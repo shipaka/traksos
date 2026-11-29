@@ -3,9 +3,9 @@ import { build } from 'esbuild';
 import { chromium } from 'playwright';
 // The exact production React screens are bundled, only external IO/notifications
 // are stubbed. No SMS, real payments or privileged production accounts.
-const stubs={"../api.ts":"export function get(path){return Promise.resolve({path});}\nexport function put(path,body){window.__saves.push({path,body});return Promise.resolve({ok:true});}\nexport function post(path,body){window.__saves.push({path,body});return Promise.resolve({id:'ticket-1'});}\nexport const rub=v=>String(v??0)+' ₽';\nexport const fmtTime=v=>String(v??'');\nexport const fmtPhone=v=>String(v??'');","../dict.ts":"export const BRANDS=['Scania','MAN','Прочие'];\nexport const BRAND_LEVELS=[{id:'good',name:'Хорошо'}];\nexport const SERVICES={};\nexport const FEE_PURPOSE='Агентский договор';","../ui.tsx":"export function useMe(){return {me:window.__mockMe,reload:async()=>{window.__reloads++;}};}\nexport function useAction(){return {busy:false,run:async(fn)=>fn()};}\nexport function useLoad(){return window.__loadError ? {data:null,error:'Сеть недоступна',reload:async()=>{}} : {data:{tiers:{eco:{callOut:100000,hour:100000}}},error:null,reload:async()=>{}};}\nexport function Field({label,children,hint}){return <label>{label}{children}{hint&&<small>{hint}</small>}</label>;}\nexport function RubInput({value,onChange,placeholder}){return <input type='number' value={value??''} placeholder={placeholder||''} onChange={e=>onChange(e.target.value===''?null:Number(e.target.value))}/>;}\nexport function Back(){return <a href='#/work/me'>Назад</a>;}\nexport function Loading({error}){return <p role='status'>{error||'Загрузка'}</p>;}\nexport function go(path){window.__goto=path;}"};
+const stubs={"../api.ts":"export function getToken(){return window.__mockMe?.id??null;}\nexport function get(path){\n if(!path.startsWith('/api/performer/ledger/period?')&&!path.startsWith('/api/performer/ledger/period/orders?'))return Promise.resolve({path});\n return new Promise((resolve,reject)=>window.__financeRequests.push({path,actor:getToken(),resolve,reject}));\n}\nexport function put(path,body){window.__saves.push({path,body});return Promise.resolve({ok:true});}\nexport function post(path,body){window.__saves.push({path,body});return Promise.resolve({id:'ticket-1'});}\nexport const rub=v=>String(v??0)+' ₽';\nexport const fmtTime=v=>String(v??'');\nexport const fmtPhone=v=>String(v??'');","../dict.ts":"export const BRANDS=['Scania','MAN','Прочие'];\nexport const BRAND_LEVELS=[{id:'good',name:'Хорошо'}];\nexport const SERVICES={};\nexport const FEE_PURPOSE='Агентский договор';","../ui.tsx":"export function useMe(){return {me:window.__mockMe,reload:async()=>{window.__reloads++;}};}\nexport function useAction(){return {busy:false,run:async(fn)=>fn()};}\nexport function useLoad(){return window.__loadError ? {data:null,error:'Сеть недоступна',reload:async()=>{}} : {data:{tiers:{eco:{callOut:100000,hour:100000}}},error:null,reload:async()=>{}};}\nexport function Field({label,children,hint}){return <label>{label}{children}{hint&&<small>{hint}</small>}</label>;}\nexport function RubInput({value,onChange,placeholder}){return <input type='number' value={value??''} placeholder={placeholder||''} onChange={e=>onChange(e.target.value===''?null:Number(e.target.value))}/>;}\nexport function Back(){return <a href='#/work/me'>Назад</a>;}\nexport function Loading({error}){return <p role='status'>{error||'Загрузка'}</p>;}\nexport function go(path){window.__goto=path;}"};
 const bundle=await build({
- stdin:{contents:"import React from 'react';\nimport {createRoot} from 'react-dom/client';\nimport {ScheduleSection,PhoneSection,MoneySection,FilterSection,CarsSection} from './web/src/screens/performerCabinet.tsx';\nconst root=createRoot(document.getElementById('root'));\nwindow.__saves=[];window.__reloads=0;\nconst schedule=(from,to,phoneTo)=>({on:true,days:{mon:true,tue:true,wed:true,thu:true,fri:true,sat:false,sun:false},from,to,phoneTo});\nwindow.__users={\n first:{id:'master-1',phone:'+79991234567',roles:['master'],name:'Мастер первый',performer:{kind:'master',specialties:['electric'],brands:{Scania:'good'},schedule:schedule('09:00','10:00','11:00'),cars:[{brand:'Scania',plate:'А111АА'}],car:{brand:'Scania',plate:'А111АА'},extras:{weekendPct:20}}},\n second:{id:'master-2',phone:'+79997654321',roles:['master'],name:'Мастер второй',performer:{kind:'master',specialties:['diag'],brands:{MAN:'good'},schedule:schedule('08:00','09:30','10:00'),cars:[{brand:'MAN',plate:'В222ВВ'}],car:{brand:'MAN',plate:'В222ВВ'},extras:{weekendPct:0}}}\n};\nwindow.__renderScreen=(name,user='first')=>{\n window.__mockMe=window.__users[user];\n const component={ScheduleSection,PhoneSection,MoneySection,FilterSection,CarsSection}[name];\n root.render(React.createElement(component));\n};\nwindow.__renderScreen('ScheduleSection');",resolveDir:process.cwd(),sourcefile:'performer-profile-test-entry.tsx',loader:'tsx'},
+ stdin:{contents:"import React from 'react';\nimport {createRoot} from 'react-dom/client';\nimport {ScheduleSection,PhoneSection,MoneySection,FilterSection,CarsSection} from './web/src/screens/performerCabinet.tsx';\nconst root=createRoot(document.getElementById('root'));\nwindow.__saves=[];window.__reloads=0;window.__financeRequests=[];\nconst schedule=(from,to,phoneTo)=>({on:true,days:{mon:true,tue:true,wed:true,thu:true,fri:true,sat:false,sun:false},from,to,phoneTo});\nwindow.__users={\n first:{id:'master-1',phone:'+79991234567',roles:['master'],name:'Мастер первый',performer:{kind:'master',specialties:['electric'],brands:{Scania:'good'},schedule:schedule('09:00','10:00','11:00'),cars:[{brand:'Scania',plate:'А111АА'}],car:{brand:'Scania',plate:'А111АА'},extras:{weekendPct:20}}},\n second:{id:'master-2',phone:'+79997654321',roles:['master'],name:'Мастер второй',performer:{kind:'master',specialties:['diag'],brands:{MAN:'good'},schedule:schedule('08:00','09:30','10:00'),cars:[{brand:'MAN',plate:'В222ВВ'}],car:{brand:'MAN',plate:'В222ВВ'},extras:{weekendPct:0}}}\n};\nwindow.__renderScreen=(name,user='first')=>{\n window.__mockMe=window.__users[user];\n const component={ScheduleSection,PhoneSection,MoneySection,FilterSection,CarsSection}[name];\n root.render(React.createElement(component));\n};\nwindow.__renderScreen('ScheduleSection');",resolveDir:process.cwd(),sourcefile:'performer-profile-test-entry.tsx',loader:'tsx'},
  bundle:true,write:false,platform:'browser',format:'iife',jsx:'automatic',
  plugins:[{name:'isolate-network',setup(b){
    b.onResolve({filter:/./},args=>{
@@ -64,6 +64,76 @@ try{
  await render('MoneySection','second');
  check(await page.getByText('Сеть недоступна').count()>0,
    'Finance error hidden as a successful zero balance');
+
+ // Exercise the production period component in the real cabinet. Only the
+ // transport is controlled; requests remain pending until explicitly settled.
+ const financeButton=page.getByRole('button',{name:'Статистика за период',exact:true});
+ const show=page.getByRole('button',{name:'Показать статистику',exact:true});
+ const date=(label)=>page.getByLabel(label,{exact:true});
+ const requests=()=>page.evaluate(()=>window.__financeRequests.map(({path,actor})=>({path,actor})));
+ const waitRequest=async(count)=>page.waitForFunction(n=>window.__financeRequests.length===n,count);
+ const settle=async(index,value)=>page.evaluate(([i,v])=>window.__financeRequests[i].resolve(v),[index,value]);
+ const movement=(earning)=>({earnings:earning,payouts:'-123',adjustments:'0',refundCharges:'0',points:'0',
+   legacyCashCommission:'0',legacyCashCommissionPaid:'0',other:'0',net:earning,entries:'2',otherEntries:'0'});
+ const report=(earning)=>({fromDate:'2026-11-01',untilDate:'2026-11-03',movements:movement(earning)});
+ const fillPeriod=async(from,to)=>{await date('С').fill(from);await date('По').fill(to);};
+ await financeButton.click();
+ check((await requests()).length===0,'Opening statistics must not load private data');
+ await fillPeriod('2026-11-01','2026-11-02');
+ await date('Сравнение: с').fill('2026-10-01');
+ check(await show.isDisabled(),'Incomplete reference range accepted');
+ await date('Сравнение: по').fill('2026-11-01');
+ await show.click();
+ await waitRequest(1);
+ const firstReq=(await requests())[0];
+ check(firstReq.actor==='master-2','Wrong actor');
+ const params=new URL(firstReq.path,'https://test.invalid').searchParams;
+ check(params.get('fromDate')==='2026-11-01'&&params.get('untilDate')==='2026-11-03'&&params.get('referenceUntilDate')==='2026-11-02','Inclusive date conversion failed');
+ await settle(0,{current:report('9007199254740993'),reference:report('100'),periodsOverlap:true});
+ await page.getByText('Период сравнения',{exact:true}).waitFor();
+ check(await page.getByText('90 071 992 547 409,93 ₽',{exact:true}).count()===2,'Exact amount lost');
+ check(await page.getByText('−1,23 ₽',{exact:true}).count()===2,'Negative amount lost');
+ await page.getByText(/Периоды пересекаются/).waitFor();
+ await page.getByText(/не подтверждение поступления в банк/).waitFor();
+ await page.getByRole('button',{name:'Проводки по заявкам выбранного периода'}).click();
+ await waitRequest(2);
+ const group=(id,earning)=>({...movement(earning),orderId:id});
+ const id1='11111111-1111-1111-1111-111111111111',id2='22222222-2222-2222-2222-222222222222';
+ await settle(1,{totalOrderGroups:'2',unallocated:group(null,'300'),groups:[group(id1,'100')],nextAfterOrderId:id1});
+ await page.getByText('Операции без привязки к заявке',{exact:true}).waitFor();
+ await page.getByRole('button',{name:'Следующая страница'}).click();
+ await waitRequest(3);
+ check((await requests())[2].path.includes('afterOrderId='+id1),'Wrong cursor');
+ await settle(2,{totalOrderGroups:'2',unallocated:group(null,'300'),groups:[group(id2,'200')],nextAfterOrderId:null});
+ await page.locator('a[href="#/order/'+id2+'"]').waitFor();
+ check(await page.getByText('Операции без привязки к заявке',{exact:true}).count()===0,'Unallocated duplicated on next page');
+ await page.setViewportSize({width:390,height:844});
+ await fillPeriod('2026-11-03','2026-11-04');
+ await show.click();await waitRequest(4);
+ await fillPeriod('2026-11-05','2026-11-06');
+ await show.click();await waitRequest(5);
+ await settle(4,report('12345'));
+ await page.getByText('123,45 ₽',{exact:true}).first().waitFor();
+ await settle(3,report('999999'));
+ check(await page.getByText('9 999,99 ₽',{exact:true}).count()===0,'Late old date result rendered');
+ await fillPeriod('2026-11-07','2026-11-08');
+ await show.click();await waitRequest(6);
+ await page.evaluate(()=>window.__financeRequests[5].reject(Error('offline')));
+ await page.getByText(/Не удалось загрузить статистику/).waitFor();
+ await page.getByRole('button',{name:'Повторить',exact:true}).click();await waitRequest(7);
+ await render('MoneySection','first');
+ await financeButton.waitFor();
+ await settle(6,report('888888'));
+ await financeButton.click();
+ await fillPeriod('2026-11-01','2026-11-02');await show.click();await waitRequest(8);
+ check((await requests())[7].actor==='master-1','New account did not start clean');
+ await settle(7,report('54321'));
+ await page.getByText('543,21 ₽',{exact:true}).first().waitFor();
+ check(await page.getByText('8 888,88 ₽',{exact:true}).count()===0,'Old account response leaked');
+ await page.evaluate(()=>{window.__users.service={...window.__users.first,id:'service-only',roles:['service']};});
+ await render('MoneySection','service');
+ await page.waitForFunction(()=>!document.body.textContent.includes('Статистика за период')&&!document.body.textContent.includes('Скрыть статистику'));
+ await page.setViewportSize({width:1440,height:900});
  await page.evaluate(()=>{window.__loadError=false;});
  await render('FilterSection','first');
  await page.getByRole('button',{name:'Цены',exact:true}).click();

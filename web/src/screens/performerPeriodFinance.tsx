@@ -40,10 +40,11 @@ function followingDay(date:string) {
 }
 function readQuery(from:string,to:string,refFrom:string,refTo:string) {
   const until=followingDay(to), refUntil=followingDay(refTo);
-  if (!followingDay(from)||!until||from>=until||(!!refFrom!==!!refTo)) return null;
+  const withinLimit=(start:string,end:string)=>Date.parse(end+'T00:00:00Z')-Date.parse(start+'T00:00:00Z')<=366*86400000;
+  if (!followingDay(from)||!until||from>=until||!withinLimit(from,until)||(!!refFrom!==!!refTo)) return null;
   const p=new URLSearchParams({fromDate:from,untilDate:until});
   if(refFrom && refTo) {
-    if (!followingDay(refFrom)||!refUntil||refFrom>=refUntil) return null;
+    if (!followingDay(refFrom)||!refUntil||refFrom>=refUntil||!withinLimit(refFrom,refUntil)) return null;
     p.set('referenceFromDate',refFrom);p.set('referenceUntilDate',refUntil);
   }
   return p.toString();
