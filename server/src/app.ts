@@ -6,6 +6,7 @@ import type { Db } from './db/index.ts';
 import { Router, parse, readBody, send, errorBody, forbidden, bad, notFound, HttpError, type Ctx, type AuthedCtx } from './http/router.ts';
 import { registerTechnicalAlertRoutes } from './http/technicalAlertRoutes.ts';
 import type { TechnicalHttpMetrics } from './services/technicalHttpMetrics.ts';
+import type { ProviderObserver } from './services/technicalProviderObserver.ts';
 import { Hub } from './realtime/hub.ts';
 import type { SmsProvider } from './providers/sms.ts';
 import type { PushProvider } from './providers/push.ts';
@@ -86,6 +87,8 @@ export interface Deps {
   technicalAlertMaxAgeMs?: number;
   /** Optional process-local aggregate observer. No request identity or DB I/O. */
   technicalHttpMetrics?: TechnicalHttpMetrics;
+  /** Optional aggregate observer for existing real provider lookups. */
+  technicalProviderObserver?: ProviderObserver;
 }
 
 const money = z.number().int().nonnegative();
@@ -111,7 +114,7 @@ export function createApp(d: Deps) {
     ? new TochkaInvoiceWorkflow(d.db, new TochkaInvoiceClient(
         config.tochkaInvoices.token,
         config.tochkaInvoices.customerCode,
-        config.tochkaInvoices.accountId))
+        config.tochkaInvoices.accountId, fetch, d.technicalProviderObserver))
     : null;
   const requireTochkaInvoice = () => {
     if (!tochkaInvoiceWorkflow)
