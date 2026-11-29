@@ -52,7 +52,7 @@ try{
   const r={orderId:booking,version:2,status:'accepted',amounts:{work:1500000,parts:3000000,workDiscount:100000,partsDiscount:0},
     totals:{work:1400000,parts:3000000,total:4400000},reason:'Согласованный ремонт',submittedAt:at,decidedAt:at};
   const old={...r,version:1,status:'superseded',reason:'Первичная смета'};
-  const work={readyAt:at,works:['Диагностика']};
+  const work={readyAt:at,works:['Диагностика'],generation:1};
   const approved={bookingStatus:'ready',revision:r,finalState:'approved',currentWork:work,
     recordedReport:{...work,reportedAt:at,matchesCurrentWork:true},recordedApprovalAt:at};
   await load.waitFor();assert.equal(await page.evaluate(()=>window.__mock.calls.length),0);
@@ -66,7 +66,7 @@ try{
   await resolve(2,{items:[old],nextBefore:null});
   await page.getByText(/Версия 1 · Заменена новой сметой/).waitFor();
   await load.click();await calls(4);
-  await resolve(3,{...approved,finalState:'report_changed',currentWork:{...work,works:['Новая работа']},
+  await resolve(3,{...approved,finalState:'report_changed',currentWork:{...work,works:['Новая работа'],generation:2},
     recordedReport:{...approved.recordedReport,matchesCurrentWork:false}});
   await calls(5);await resolve(4,{items:[r,old],nextBefore:null});
   await page.getByText('Работы или условия подтверждения изменились',{exact:true}).waitFor();
