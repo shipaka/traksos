@@ -121,7 +121,11 @@ test('owner and driver course teaches the real verified-only dispatch policy',()
     assert.match(teaching,/Только проверенные/);
     assert.match(teaching,/непроверенн/);
     assert.match(teaching,/сервер сохранит/);
-    assert.match(teaching,/существующую заявку/);
+    const reconnect=item.steps[3];
+    const recommended=reconnect.choices.filter(c=>c.recommended);
+    assert.equal(recommended.length,1);
+    assert.match(recommended[0].label,/существующую заявку/);
+    assert.match(recommended[0].label,/проверить статус/);
     assert.match(teaching,/Повторный заказ/);
   }
   assert.equal(allowedScenario('master','verified-only-search'),null);
