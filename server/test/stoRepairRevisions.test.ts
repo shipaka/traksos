@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { setup, ok } from './helpers.ts';
 import { StoRepairRevisions } from '../src/services/stoRepairRevisions.ts';
+import { resolveStoInvoiceEvidence } from '../src/services/stoInvoiceEvidence.ts';
 import type { AuthUser } from '../src/http/router.ts';
 
 test('submitted repair revisions retain history, serialize decisions and reject unrelated actors', async () => {
@@ -36,6 +37,9 @@ test('submitted repair revisions retain history, serialize decisions and reject 
     assert.equal((await service.decide(u,booking.id,2,'accepted')).status,'accepted');
     await assert.rejects(service.reportFinal(s,booking.id,2),{status:409});
     await t.db.query("update service_bookings set status='ready',ready_at=now(),works=array['Диагностика']::text[] where id=$1",[booking.id]);
+    const evidence = (version:number|undefined, amount=4500000, parts=3000000, actor=s) =>
+      t.db.tx(q=>resolveStoInvoiceEvidence(q,actor,booking.id,version,amount,parts));
+    await assert.rejects(evidence(2),{status:409});
     await assert.rejects(service.approveFinal(u,booking.id,2),{status:409});
     await assert.rejects(service.reportFinal(user(other.id,'service'),booking.id,2),{status:403});
     assert.equal((await service.reportFinal(s,booking.id,2)).reported,true);
@@ -43,7 +47,14 @@ test('submitted repair revisions retain history, serialize decisions and reject 
     await assert.rejects(service.approveFinal(user(outsider.id,'client'),booking.id,2),{status:403});
     assert.equal((await service.approveFinal(u,booking.id,2)).approved,true);
     assert.equal((await service.approveFinal(u,booking.id,2)).approved,true);
+    assert.deepEqual(await evidence(2),{kind:'revision',version:2,amount:4500000,partsAmount:3000000,feeBase:1500000});
+    await assert.rejects(evidence(undefined),{status:409});
+    await assert.rejects(evidence(1),{status:409});
+    await assert.rejects(evidence(2,4500001),{status:409});
+    await assert.rejects(evidence(2,4500000,2999999),{status:409});
+    await assert.rejects(evidence(2,4500000,3000000,user(other.id,'service')),{status:403});
     await t.db.query("update service_bookings set works=array['Другая работа']::text[] where id=$1",[booking.id]);
+    await assert.rejects(evidence(2),{status:409});
     await assert.rejects(service.approveFinal(u,booking.id,2),{status:409});
     await assert.rejects(service.reportFinal(s,booking.id,2),{status:409});
     await service.submit(s,booking.id,2,{...amounts,work:1700000},'third-request-0001');
@@ -51,7 +62,9 @@ test('submitted repair revisions retain history, serialize decisions and reject 
     assert.equal((await service.submit(s,booking.id,0,amounts,'first-request-0001')).status,'superseded');
     assert.equal((await service.decide(u,booking.id,2,'accepted')).version,2);
     await assert.rejects(service.decide(u,booking.id,2,'rejected'),{status:409});
+    await assert.rejects(evidence(2),{status:409});
     await service.decide(s,booking.id,3,'withdrawn');
+    await assert.rejects(evidence(3),{status:409});
     assert.equal((await service.decide(s,booking.id,3,'withdrawn')).status,'withdrawn');
     const history = await service.history(u,booking.id,'customer');
     assert.deepEqual(history.items.map(x=>[x.version,x.status]),[[3,'withdrawn'],[2,'accepted'],[1,'superseded']]);
