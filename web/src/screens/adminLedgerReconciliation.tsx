@@ -10,6 +10,10 @@ type Run={id:string;fromDate:string;untilDate:string;batchSize:number;state:'pen
 type Case={paymentId:string;firstSeenAt:string;lastSeenAt:string;distinctEvidence:string};
 type Detail=Case&{evidence:{id:string;reason:string;grossRecordedMinor:string|null;linkedBalanceMinor:string|null;lastSeenAt:string}[];truncated:boolean};
 type Cases={items:Case[];truncated:boolean};
+type RunFilter='all'|'pending'|'running'|'exhausted';
+type SavedRun=Omit<Run,'afterPaymentId'>&{createdAt:string;updatedAt:string};
+type Registry={items:SavedRun[];hasMore:boolean;nextRunId:string|null};
+const runLabels:Record<Run['state'],string>={pending:'Ожидает проверки',running:'Не завершён',exhausted:'Обход завершён'};
 function newId(){
   const b=crypto.getRandomValues(new Uint8Array(16));
   b[6]=(b[6]!&15)|64;b[8]=(b[8]!&63)|128;
@@ -48,6 +52,9 @@ function LedgerPanel(){
   const [pending,setPending]=useState<Start|null>(null);
   const [run,setRun]=useState<Run|null>(null);
   const [cases,setCases]=useState<Cases|null>(null);
+  const [filter,setFilter]=useState<RunFilter>('all');
+  const [registry,setRegistry]=useState<Registry|null>(null);
+  const [pageCursor,setPageCursor]=useState<string|null>(null);
   const [detail,setDetail]=useState<Detail|null>(null);
   const [busy,setBusy]=useState(false),[error,setError]=useState('');
   const [uncertain,setUncertain]=useState(false);
@@ -71,12 +78,12 @@ function LedgerPanel(){
     }
   }
   function start(){
-    if(flight.current||!validPeriod(from,until))return;
+    if(flight.current||uncertain||!validPeriod(from,until))return;
     let input:Start;
     try{input=pending??{runId:newId(),fromDate:from,untilDate:until,batchSize:25};}
     catch{setError('Не удалось создать идентификатор запуска.');return;}
     setPending(input);setResumeId(input.runId);
-    void request(()=>post<{run:Run}>(scans,input),r=>{setRun(r.run);setPending(null);setUncertain(false);});
+    void request(()=>post<{run:Run}>(scans,input),r=>{setRun(r.run);setPending(null);setUncertain(false);setRegistry(null);});
   }
   function read(id:string){
     if(!uuid.test(id))return;
@@ -85,7 +92,21 @@ function LedgerPanel(){
   function advance(){
     if(!run||run.state==='exhausted'||uncertain)return;
     const id=run.id,version=run.pageVersion;
-    void request(()=>post<{run:Run}>(scans+'/'+id+'/advance',{expectedPageVersion:version}),r=>{setRun(r.run);setUncertain(false);setCases(null);setDetail(null);},()=>setUncertain(true));
+    void request(()=>post<{run:Run}>(scans+'/'+id+'/advance',{expectedPageVersion:version}),r=>{setRun(r.run);setUncertain(false);setCases(null);setDetail(null);setRegistry(null);},()=>setUncertain(true));
+  }
+  function loadRegistry(state:RunFilter,before:string|null){
+    if(flight.current||pending)return;
+    setFilter(state);setPageCursor(before);setRegistry(null);
+    const query=new URLSearchParams({state,limit:'20'});
+    if(before)query.set('beforeRunId',before);
+    void request(()=>get<Registry>(scans+'?'+query.toString()),setRegistry);
+  }
+  function choose(saved:SavedRun){
+    if(flight.current||pending||!uuid.test(saved.id))return;
+    // A list is not a checkpoint: discard the selected snapshot until
+    // the server returns current progress for that specific run.
+    setRun(null);setUncertain(true);setResumeId(saved.id);
+    read(saved.id);
   }
   if(getToken()!==token.current)return null;
   return <div className="stack">
@@ -94,10 +115,37 @@ function LedgerPanel(){
       <label className="stack">С даты<input type="date" className="field" value={from} disabled={busy||!!pending||!!run} onChange={e=>setFrom(e.target.value)}/></label>
       <label className="stack">До даты (не включая)<input type="date" className="field" value={until} disabled={busy||!!pending||!!run} onChange={e=>setUntil(e.target.value)}/></label>
     </div>
-    <button type="button" className="btn small" disabled={busy||!!run||!validPeriod(from,until)} onClick={start}>{pending?'Повторить тот же запуск':'Создать запуск сверки'}</button>
+    <button type="button" className="btn small" disabled={busy||uncertain||!!run||!validPeriod(from,until)} onClick={start}>{pending?'Повторить тот же запуск':'Создать запуск сверки'}</button>
     <label className="stack">ID запуска для восстановления<input className="field" value={resumeId} disabled={busy||!!pending} onChange={e=>setResumeId(e.target.value)} placeholder="UUID запуска"/></label>
     <button type="button" className="btn ghost small" disabled={busy||!uuid.test(resumeId)} onClick={()=>read(resumeId)}>Получить сохранённый прогресс</button>
     {pending&&<p className="note">Ответ запуска не подтверждён. Сохраните ID и повторите тот же запуск или получите его состояние.</p>}
+    <div className="stack">
+      <b>Сохранённые запуски</b>
+      <label className="stack">Статус запуска
+        <select className="field" value={filter} disabled={busy||!!pending}
+          onChange={e=>{setFilter(e.target.value as RunFilter);setRegistry(null);setPageCursor(null);}}>
+          <option value="all">Все</option><option value="pending">Ожидающие</option>
+          <option value="running">Незавершённые</option><option value="exhausted">Обход завершён</option>
+        </select>
+      </label>
+      <button type="button" className="btn ghost small" disabled={busy||!!pending} onClick={()=>loadRegistry(filter,null)}>Загрузить сохранённые запуски</button>
+      {registry&&<>
+        <p className="note">Сохранённые состояния на момент загрузки. Для продолжения будет получен актуальный прогресс.</p>
+        {!registry.items.length&&<p className="note">Запусков с таким статусом нет.</p>}
+        {registry.items.map(saved=><button type="button" className="opt" key={saved.id} disabled={busy||!!pending}
+          onClick={()=>choose(saved)}>
+          <span>{saved.fromDate} — {saved.untilDate}</span>
+          <small>{runLabels[saved.state]} · Пакетов: {saved.pageVersion}</small>
+          <small style={{overflowWrap:'anywhere'}}>{saved.id}</small>
+        </button>)}
+        {registry.hasMore&&registry.nextRunId&&<button type="button" className="btn ghost small" disabled={busy||!!pending}
+          onClick={()=>loadRegistry(filter,registry.nextRunId)}>Следующая страница запусков</button>}
+      </>}
+      {pageCursor&&!registry&& !busy&&<button type="button" className="btn ghost small" disabled={!!pending}
+        onClick={()=>loadRegistry(filter,pageCursor)}>Повторить загрузку страницы</button>}
+      {pageCursor&&registry&&<button type="button" className="btn ghost small" disabled={busy||!!pending}
+        onClick={()=>loadRegistry(filter,null)}>К началу списка запусков</button>}
+    </div>
     {run&&<div className="stack">
       <b>Запуск {run.id}</b>
       <span className="note">{run.fromDate} — {run.untilDate} (до даты) · Пакетов: {run.pageVersion}</span>
