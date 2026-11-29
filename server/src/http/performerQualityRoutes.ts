@@ -4,6 +4,7 @@ import {bad,forbidden,parse,type AuthedCtx,type Router} from './router.ts';
 import {PerformerQualityIntake} from '../services/performerQualityIntake.ts';
 import {PerformerQualityReview} from '../services/performerQualityReview.ts';
 import {PerformerQualityAppeal} from '../services/performerQualityAppeal.ts';
+import {PerformerQualityOwnDetail} from '../services/performerQualityOwnDetail.ts';
 import {PerformerQualityAppealQueue} from '../services/performerQualityAppealQueue.ts';
 
 const id=z.string().uuid();
@@ -42,6 +43,16 @@ function queueQuery(q:URLSearchParams){
 export function registerPerformerQualityRoutes(router:Router,db:Db){
   const intake=new PerformerQualityIntake(db), review=new PerformerQualityReview(db);
   const appeal=new PerformerQualityAppeal(db), queue=new PerformerQualityAppealQueue(db);
+  const detail=new PerformerQualityOwnDetail(db);
+  router.get('/api/performer/quality/causes/:causeId',performers,(c:AuthedCtx)=>{
+    const a=actor(c,performers);
+    const values=new Map<string,number>();
+    for(const [key,value] of c.query){
+      if(!['limit','beforeRevision'].includes(key)||values.has(key)||!/^[1-9][0-9]{0,9}$/.test(value))throw bad('quality_invalid_history');
+      values.set(key,Number(value));
+    }
+    return detail.read(a,parse(id,c.params.causeId),{limit:values.get('limit'),beforeRevision:values.get('beforeRevision')});
+  });
   router.post('/api/staff/performer-quality/causes',staff,(c:AuthedCtx)=>{
     const a=actor(c,staff);noQuery(c);return intake.create(a,parse(intakeBody,c.body));
   });
