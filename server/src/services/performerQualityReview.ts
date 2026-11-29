@@ -45,6 +45,19 @@ function evidenceVersion(cause:Cause,sources:Awaited<ReturnType<typeof linkedSou
   return createHash('sha256').update(JSON.stringify([cause.performer_id,cause.root_order_id,links])).digest('hex');
 }
 
+/** Internal caller must supply its own transaction. */
+export async function readQualityConfirmationFreshness(q:Queryable,causeId:string):Promise<'current'|'stale'|'not_confirmed'> {
+  if(!uuid.test(causeId))throw bad('quality_invalid_review');
+  const cause=await q.one<Cause>('select performer_id,root_order_id from performer_quality_causes where id=$1 for share',[causeId]);
+  if(!cause)throw notFound();
+  const latest=await q.one<{state:State;evidence_version:string|null}>(
+    'select state,evidence_version from performer_quality_revisions where cause_id=$1 order by revision desc limit 1',[causeId]);
+  if(latest?.state!=='confirmed')return 'not_confirmed';
+  if(!latest.evidence_version)return 'stale';
+  const current=evidenceVersion(cause,await linkedSources(q,causeId,null));
+  return current===latest.evidence_version?'current':'stale';
+}
+
 /** Internal staff writer only. Future source-link writers must use the same
  * cause lock. A confirmation is not a financial action or ranking sanction.
  * Fingerprints cover linked case rows and warranty event watermark only;
@@ -54,17 +67,7 @@ export class PerformerQualityReview {
   constructor(private db:Db){}
   // Internal only: a current fingerprint is not proof of fault, coverage or eligibility.
   async confirmationFreshness(causeId:string):Promise<'current'|'stale'|'not_confirmed'> {
-    if(!uuid.test(causeId))throw bad('quality_invalid_review');
-    return this.db.tx(async q=>{
-      const cause=await q.one<Cause>('select performer_id,root_order_id from performer_quality_causes where id=$1 for share',[causeId]);
-      if(!cause)throw notFound();
-      const latest=await q.one<{state:State;evidence_version:string|null}>(
-        'select state,evidence_version from performer_quality_revisions where cause_id=$1 order by revision desc limit 1',[causeId]);
-      if(latest?.state!=='confirmed')return 'not_confirmed';
-      if(!latest.evidence_version)return 'stale';
-      const current=evidenceVersion(cause,await linkedSources(q,causeId,null));
-      return current===latest.evidence_version?'current':'stale';
-    });
+    return this.db.tx(q=>readQualityConfirmationFreshness(q,causeId));
   }
   async append(actor:AuthUser,causeId:string,input:{
     expectedRevision:number;state:'confirmed'|'appealed'|'reversed';
