@@ -26,10 +26,23 @@ test('quality route handlers enforce role, body, revision and ownership boundari
     const input={sources:[{kind:'dispute',id:d}],occurredAtMs:at,reason:'Investigate fixture dispute'};
     await assert.rejects(invoke('POST',intake,m,input),{status:403});
     await assert.rejects(invoke('POST',intake,a,{...input,actorId:admin.id}),{status:400});
+    for(const flag of ['delete_requested_at','admin_preview_until']){
+      await t.db.query("update users set "+flag+"=now()+interval '1 hour' where id=$1",[admin.id]);
+      await assert.rejects(invoke('POST',intake,a,input),{status:403});
+      await assert.rejects(invoke('GET',queue,a),{status:403});
+      await t.db.query("update users set "+flag+"=null where id=$1",[admin.id]);
+    }
+    assert.equal((await t.db.one<{n:string}>('select count(*)::text as n from performer_quality_causes'))!.n,'0');
     const created=await invoke('POST',intake,a,input) as {causeId:string};
     const review=intake+'/'+created.causeId+'/review',appeal='/api/performer/quality/causes/'+created.causeId+'/appeal';
     const decision={expectedRevision:1,state:'confirmed',severity:'serious',performerAtFault:true,reason:'Verified synthetic finding'};
     await assert.rejects(invoke('POST',review,a,{...decision,performerAtFault:'true'}),{status:400});
+    for(const flag of ['delete_requested_at','admin_preview_until']){
+      await t.db.query("update users set "+flag+"=now()+interval '1 hour' where id=$1",[admin.id]);
+      await assert.rejects(invoke('POST',review,a,decision),{status:403});
+      await t.db.query("update users set "+flag+"=null where id=$1",[admin.id]);
+    }
+    assert.equal((await t.db.one<{n:number}>('select max(revision) as n from performer_quality_revisions where cause_id=$1',[created.causeId]))!.n,1);
     await invoke('POST',review,a,decision);
     const detail='/api/performer/quality/causes/'+created.causeId;
     await assert.rejects(invoke('GET',detail,o),{status:404});
@@ -44,10 +57,14 @@ test('quality route handlers enforce role, body, revision and ownership boundari
     assert.ok(!JSON.stringify(confirmed).includes(decision.reason));
     assert.ok(!JSON.stringify(confirmed).includes(admin.id));
     assert.ok(!JSON.stringify(confirmed).includes(d));
-    await t.db.query("update users set delete_requested_at=now() where id=$1",[p.id]);
-    await assert.rejects(invoke('GET',detail,m),{status:403});
-    await t.db.query("update users set delete_requested_at=null where id=$1",[p.id]);
     const objection={expectedRevision:2,reason:'Contest synthetic finding'};
+    for(const flag of ['delete_requested_at','admin_preview_until']){
+      await t.db.query("update users set "+flag+"=now()+interval '1 hour' where id=$1",[p.id]);
+      await assert.rejects(invoke('GET',detail,m),{status:403});
+      await assert.rejects(invoke('POST',appeal,m,objection),{status:403});
+      await t.db.query("update users set "+flag+"=null where id=$1",[p.id]);
+    }
+    assert.equal((await t.db.one<{n:number}>('select max(revision) as n from performer_quality_revisions where cause_id=$1',[created.causeId]))!.n,2);
     await assert.rejects(invoke('POST',appeal,o,objection),{status:404});
     await assert.rejects(invoke('POST',appeal,m,objection,'force=true'),{status:400});
     await invoke('POST',appeal,m,objection);
