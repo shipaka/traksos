@@ -97,6 +97,35 @@ try {
       }
       if (await page.locator('.admin-command-hero').count() !== 0)
         throw Error(id + ': obsolete admin landing hero repeated above the actual section');
+      if(id==='diagnostics') {
+        // Existing journal navigation stays intact. Observe only synthetic
+        // local traffic, and exercise the new optional panel on demand.
+        let overviewCalls=0;
+        const endpoint='**/api/admin/technical-overview';
+        await page.route(endpoint,route=>{
+          overviewCalls++;
+          return route.fulfill({status:200,json:{
+            coverage:'partial_sources_only',overallHealth:'unknown',evaluatedAtMs:10000,
+            alerts:{coverage:'registered_series_only',truncated:false,items:[]},
+            http:{state:'not_configured',value:null},
+            httpHistoryWriter:{state:'not_configured',value:null},
+            providers:['sms_send','push_batch','payment_lookup','refund_lookup','invoice_lookup']
+              .map(operation=>({operation,state:'not_configured',value:null})),
+            otherSources:{queues:'unknown',backups:'unknown',certificates:'unknown',externalObserver:'unknown',hostResourceLimits:'unknown'}
+          }});
+        });
+        await page.getByText('Техническое состояние платформы',{exact:true}).click();
+        const overview=page.getByRole('region',{name:'Технический мониторинг'});
+        const refresh=overview.getByRole('button',{name:'Обновить технический обзор'});
+        await refresh.waitFor();
+        if(overviewCalls!==0)throw Error('Technical overview loaded without explicit action');
+        await refresh.click();
+        await overview.getByText('Нет зарегистрированных серий в выборке.',{exact:true}).waitFor();
+        if(overviewCalls!==1)throw Error('Technical overview did not perform exactly one GET');
+        await page.getByRole('button',{name:'Показать ошибки'}).waitFor();
+        await checkLayout('technical overview inside diagnostics');
+        await page.unroute(endpoint);
+      }
       if(id==='dispatch') {
         await page.getByRole('heading',{name:'Диспетчерская'}).waitFor();
         await page.getByRole('button',{name:'Обновить данные'}).waitFor();
