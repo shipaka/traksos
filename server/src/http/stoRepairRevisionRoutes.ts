@@ -13,6 +13,7 @@ const amounts=z.object({work:money,parts:money,workDiscount:money,partsDiscount:
 const submission=z.object({expectedVersion,amounts,requestKey:z.string().regex(/^[A-Za-z0-9_-]{16,100}$/),reason:z.string().trim().max(500).optional()}).strict();
 const decision=z.object({version,decision:z.enum(['accepted','rejected'])}).strict();
 const exactVersion=z.object({version}).strict();
+const exactWork=z.object({version,generation:z.number().int().min(0).max(Number.MAX_SAFE_INTEGER)}).strict();
 
 function actor(c:AuthedCtx,role:string){
   if(!c.user || c.user.status!=='active' || !c.user.roles.includes(role))throw forbidden();
@@ -58,11 +59,11 @@ export function registerStoRepairRevisionRoutes(router:Router,db:Db){
     return revisions.decide(a,id(c),b.version,'withdrawn');
   });
   router.post(base+'/station/report-final',station,(c:AuthedCtx)=>{
-    const a=actor(c,'service');noQuery(c);const b=parse(exactVersion,c.body);
-    return revisions.reportFinal(a,id(c),b.version);
+    const a=actor(c,'service');noQuery(c);const b=parse(exactWork,c.body);
+    return revisions.reportFinal(a,id(c),b.version,b.generation);
   });
   router.post(base+'/customer/approve-final',customer,(c:AuthedCtx)=>{
-    const a=actor(c,'client');noQuery(c);const b=parse(exactVersion,c.body);
-    return revisions.approveFinal(a,id(c),b.version);
+    const a=actor(c,'client');noQuery(c);const b=parse(exactWork,c.body);
+    return revisions.approveFinal(a,id(c),b.version,b.generation);
   });
 }
