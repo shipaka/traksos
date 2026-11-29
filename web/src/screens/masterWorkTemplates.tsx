@@ -52,7 +52,7 @@ function caption(r:Revision){return display(r.quantityMilli,3)+' '+r.unit+' · '
 export function MasterWorkTemplates(){
   const {me,mode}=useMe();
   const token=getToken();
-  if(mode!=='performer'||!me?.roles.includes('master')||me.performer?.kind!=='master'||!token)return null;
+  if(mode!=='performer'||!me?.roles.includes('master')||me.performer?.kind!=='master'||!token||!('masterWorkTemplatesEnabled' in me)||me.masterWorkTemplatesEnabled!==true)return null;
   return <ForSession key={me.id+':'+token} token={token}/>;
 }
 function ForSession({token}:{token:string}){
