@@ -6,13 +6,13 @@ const MAX_ROWS=200;
 // Presentation mapping only: existing moderation queue sorts ascending numeric priority.
 // Do not invent a critical flag or a deadline when the underlying case has none.
 const priorities:Readonly<Record<number,AttentionRecord['priority']>>={1:'high',2:'normal',3:'low'};
-type Source='disputes'|'partner_verification'|'order_sla'|'payment_reconciliation';
+type Source='disputes'|'partner_verification'|'order_sla'|'payment_reconciliation'|'payout_reconciliation';
 type SourceRow={source:Source;id:string|null;priority:number|null;created_at:Date|null;due_at:Date|null;observed_at:Date};
 
 function snapshot(source:Source,rows:SourceRow[],asOf:number):AttentionSnapshot{
   const cases=rows.filter(r=>r.source===source&&r.id!==null);
   const records:AttentionRecord[]=[];
-  let coverage:AttentionSnapshot['coverage']=source==='payment_reconciliation'||cases.length>MAX_ROWS?'partial':'complete';
+  let coverage:AttentionSnapshot['coverage']=source==='payment_reconciliation'||source==='payout_reconciliation'||cases.length>MAX_ROWS?'partial':'complete';
   for(const r of cases.slice(0,MAX_ROWS)){
     // Verification has no urgency/deadline in DocumentsService.queue.
     const priority=source!=='disputes'?'normal':r.priority===null?undefined:priorities[r.priority];
@@ -31,10 +31,11 @@ function snapshot(source:Source,rows:SourceRow[],asOf:number):AttentionSnapshot{
  * queue only, not other partner onboarding flows. SLA items are recorded
  * incidents awaiting review, not a live count of stalled orders. dueAt is the
  * original stage deadline, not an invented deadline for administrator review.
- * Payment review covers only explicit needs_review creation/capture/cancellation
- * intents; coverage is always partial. Typed ID suffixes match the source
- * endpoint identity (creation uses payment_id); created_at is intent creation,
- * not when review began. No bank call or money operation is performed.
+ * Financial review is partial: explicit needs_review payment/refund intents,
+ * manual invoice refunds awaiting confirmation, and failed service payouts.
+ * Pending/processing payouts are not classified as failed. Typed IDs identify
+ * the source record (refund includes payment ID and refund ID); created_at
+ * denotes creation, not review start. No bank calls or financial mutations.
  */
 async function readSources(db:Db,actor:AuthUser,includeOperationalSources:boolean){
   if(actor.status!=='active'||!actor.roles.includes('admin'))throw forbidden();
@@ -77,12 +78,22 @@ async function readSources(db:Db,actor:AuthUser,includeOperationalSources:boolea
           union all
           select 'create_'||payment_id::text,created_at from payment_create_intents
             where $2::boolean and status='needs_review'
+          union all
+          select (case when status='pending_manual_refund' then 'refund_manual_' else 'refund_review_' end)
+            ||payment_id::text||'_'||id::text,created_at from payment_refund_requests
+            where $2::boolean and status in ('needs_review','pending_manual_refund')
         ) review_intents order by created_at,id limit $1
       ) pay on true
+      union all
+      select 'payout_reconciliation' as source,po.id::text,null::int,po.created_at,null::timestamptz,statement_timestamp()
+      from (select 1 where $2::boolean) anchor left join lateral (
+        select id,created_at from payouts where $2::boolean and status='failed'
+        order by created_at,id limit $1
+      ) po on true
       order by source,priority,created_at,id`,[MAX_ROWS+1,includeOperationalSources]);
     const asOf=new Date(rows[0]!.observed_at).getTime();
     const snapshots=[snapshot('disputes',rows,asOf)];
-    if(includeOperationalSources)snapshots.push(snapshot('partner_verification',rows,asOf),snapshot('order_sla',rows,asOf),snapshot('payment_reconciliation',rows,asOf));
+    if(includeOperationalSources)snapshots.push(snapshot('partner_verification',rows,asOf),snapshot('order_sla',rows,asOf),snapshot('payment_reconciliation',rows,asOf),snapshot('payout_reconciliation',rows,asOf));
     return projectOwnerAttention(snapshots,asOf);
   });
 }
