@@ -26,8 +26,9 @@ const allowedServices=new Set(['electric','diag','air','autonomy','tyre','hydrau
 const consent=z.object({consent:z.literal(true),policyRevision:z.string().max(40)}).strict();
 const revoke=z.object({sessionId:z.string().uuid()}).strict();
 
-export function registerAnalyticsPublic(r:Router,db:Db,opts:PublicAnalyticsOptions|null){
-  if(!opts) return;
+export function registerAnalyticsPublic(r:Router,db:Db,options:PublicAnalyticsOptions|null){
+  if(!options) return;
+  const opts:PublicAnalyticsOptions=options;
   const intake=new AnalyticsIngestion(db,opts.secret);
   // Additional process-local admission cap. No raw IP or persistent fingerprint.
   // Reverse-proxy limits and distributed abuse controls remain deployment gates.
