@@ -58,7 +58,7 @@ function current(v:unknown,id:string){
   const x=object(v),finalState=labelKey(x.finalState,finalLabels);
   if(typeof x.bookingStatus!=='string'||!x.bookingStatus)throw Error('invalid status');
   const r=x.revision===null?null:revision(x.revision,id);
-  const currentWork=x.currentWork===null?null:workSnapshot(x.currentWork);
+  const currentWork=x.currentWork===null?null:{...workSnapshot(x.currentWork),generation:int(object(x.currentWork).generation)};
   let report:null|ReturnType<typeof workSnapshot>&{reportedAt:string;matchesCurrentWork:boolean}=null;
   if(x.recordedReport!==null){
     const y=object(x.recordedReport);
@@ -163,8 +163,8 @@ function ForBooking({token,side,id}:{token:string;side:Side;id:string}){
            r.reason!==(a.reason||null))throw Error('unexpected response');
       }else{
         if(r.version!==a.version)throw Error('unexpected version');
-        if(a.kind==='report'&&(raw.reported!==true||r.status!=='accepted')||
-           a.kind==='approve'&&(raw.approved!==true||r.status!=='accepted')||
+        if(a.kind==='report'&&(raw.reported!==true||r.status!=='accepted'||raw.generation!==a.generation)||
+           a.kind==='approve'&&(raw.approved!==true||r.status!=='accepted'||raw.generation!==a.generation)||
            a.kind==='accept'&&r.status!=='accepted'||a.kind==='reject'&&r.status!=='rejected'||
            a.kind==='withdraw'&&r.status!=='withdrawn')throw Error('unexpected response');
       }
@@ -221,10 +221,10 @@ function ForBooking({token,side,id}:{token:string;side:Side;id:string}){
         <button type="button" className="btn" disabled={disabled} onClick={()=>setConfirm({kind:'accept',version:latest.version})}>Принять смету</button>
         <button type="button" className="btn ghost" disabled={disabled} onClick={()=>setConfirm({kind:'reject',version:latest.version})}>Отклонить смету</button></>}
     </div>}
-    {latest&&side==='station'&&snapshot?.finalState==='awaiting_station_report'&&<button type="button" className="btn" disabled={disabled}
-      onClick={()=>setConfirm({kind:'report',version:latest.version})}>Подтвердить выполненные работы</button>}
-    {latest&&side==='customer'&&snapshot?.finalState==='awaiting_customer_approval'&&<button type="button" className="btn" disabled={disabled}
-      onClick={()=>setConfirm({kind:'approve',version:latest.version})}>Окончательно согласовать работы</button>}
+    {latest&&side==='station'&&snapshot?.finalState==='awaiting_station_report'&&snapshot.currentWork&&<button type="button" className="btn" disabled={disabled}
+      onClick={()=>setConfirm({kind:'report',version:latest.version,generation:snapshot.currentWork!.generation})}>Подтвердить выполненные работы</button>}
+    {latest&&side==='customer'&&snapshot?.finalState==='awaiting_customer_approval'&&snapshot.currentWork&&<button type="button" className="btn" disabled={disabled}
+      onClick={()=>setConfirm({kind:'approve',version:latest.version,generation:snapshot.currentWork!.generation})}>Окончательно согласовать работы</button>}
     {confirm&&<div className="card stack">
       <b>{actionText[confirm.kind]}?</b>
       <span>Версия {confirm.kind==='submit'?confirm.expectedVersion+1:confirm.version}</span>
