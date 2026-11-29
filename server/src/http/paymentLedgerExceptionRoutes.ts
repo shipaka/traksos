@@ -3,7 +3,7 @@ import type { Db } from '../db/index.ts';
 import { bad, parse, type Router, type AuthedCtx } from './router.ts';
 import { listPaymentLedgerExceptions, paymentLedgerExceptionDetail } from '../services/paymentLedgerExceptionAdminRead.ts';
 
-import { startAdminLedgerScan, advanceAdminLedgerScan, readAdminLedgerScan } from '../services/paymentLedgerScanAdmin.ts';
+import { startAdminLedgerScan, advanceAdminLedgerScan, readAdminLedgerScan, listAdminLedgerScans } from '../services/paymentLedgerScanAdmin.ts';
 
 function noQuery(query:URLSearchParams){
   if(query.toString()!=='')throw bad('invalid_query','Параметры запроса не поддерживаются');
@@ -25,6 +25,20 @@ function limitOf(query:URLSearchParams){
 /** Internal reconciliation review and bounded scan control. No payment actions. */
 export function registerPaymentLedgerExceptionRoutes(r:Router,db:Db){
   // These operations change internal review evidence only, never payment state.
+  r.get('/api/admin/payment-ledger-scans',['admin'],(c:AuthedCtx)=>{
+    const seen=new Set<string>();
+    c.query.forEach((_value,key)=>{
+      if(!['state','limit','beforeRunId'].includes(key)||seen.has(key))
+        throw bad('invalid_query','Недопустимый или повторный параметр');
+      seen.add(key);
+    });
+    const filter=parse(z.enum(['all','pending','running','exhausted']),c.query.get('state')??'all');
+    const raw=c.query.get('limit');
+    if(raw!==null&&(!/^[1-9][0-9]{0,2}$/.test(raw)||Number(raw)>100))
+      throw bad('invalid_scan_limit','Размер страницы от 1 до 100');
+    const before=c.query.get('beforeRunId');
+    return listAdminLedgerScans(db,c.user,filter,raw===null?50:Number(raw),before);
+  });
   r.post('/api/admin/payment-ledger-scans',['admin'],(c:AuthedCtx)=>{
     noQuery(c.query);
     const {runId,...input}=parse(startBody,c.body);
