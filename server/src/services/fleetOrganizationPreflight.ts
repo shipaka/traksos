@@ -31,13 +31,13 @@ export async function readFleetOrganizationPreflight(q:Queryable,limit:number,af
       group by id order by id limit $2
     )
     select p.id as user_id,p.as_owner,p.as_driver,
-      (u.status='active' and u.deleted_at is null and u.admin_preview_until is null) as active_account,
+      (u.status='active' and u.deleted_at is null and u.delete_requested_at is null and u.admin_preview_until is null) as active_account,
       (u.roles=array['client']::text[]) as owner_role,
       (u.roles=array['driver']::text[]) as driver_role,
       (u.owner_id is not null) as has_owner_link,
       own.n as owned_count,drv.n as linked_count,drv.matching as matching_count,
       drv.missing as missing_since,drv.future as future_since,
-      coalesce(e.status='active' and e.deleted_at is null and e.admin_preview_until is null
+      coalesce(e.status='active' and e.deleted_at is null and e.delete_requested_at is null and e.admin_preview_until is null
         and e.roles=array['client']::text[] and e.owner_id is null,false) as employer_eligible,
       (exists(select 1 from fleet_organizations o where o.created_by=e.id)
         or exists(select 1 from fleet_organization_memberships m where m.user_id=e.id)) as employer_existing_registry,

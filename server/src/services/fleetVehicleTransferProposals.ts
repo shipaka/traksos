@@ -76,7 +76,7 @@ export class FleetVehicleTransferProposals{
       const hint=await q.one<{vehicle_id:string}>('select vehicle_id from fleet_vehicle_transfer_proposals where id=$1 and $2 in (source_owner_id,target_owner_id)',[id,actor]);
       if(!hint)throw notFound();
       await vehicle(q,hint.vehicle_id);
-      const account=await q.one<{active:boolean}>(`select (status='active' and deleted_at is null and admin_preview_until is null) as active from users where id=$1 for share`,[actor]);
+      const account=await q.one<{active:boolean}>(`select (status='active' and deleted_at is null and delete_requested_at is null and admin_preview_until is null) as active from users where id=$1 for share`,[actor]);
       if(!account?.active)throw forbidden();
       const p=await proposal(q,id);
       if(!p||![p.source_owner_id,p.target_owner_id].includes(actor))throw notFound();

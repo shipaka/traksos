@@ -3,16 +3,16 @@
 import type { Db, Queryable } from '../db/index.ts';
 import { bad, conflict, forbidden, notFound } from '../http/router.ts';
 type EmployeeRole='driver'|'mechanic';
-type Account={id:string;roles:string[];status:string;owner_id:string|null;deleted_at:Date|null;admin_preview_until:Date|null};
+type Account={id:string;roles:string[];status:string;owner_id:string|null;deleted_at:Date|null;delete_requested_at:Date|null;admin_preview_until:Date|null};
 type Invite={id:string;organization_id:string;target_user_id:string;invited_by:string;member_role:EmployeeRole;accepted_membership_id:string|null;revoked_at:Date|null;expired:boolean};
 const uuid=(s:string)=>/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s);
 export function ids(...values:string[]){if(!values.every(uuid))throw bad('invalid_id');}
-export function active(a:Account|undefined):a is Account{return !!a&&a.status==='active'&&!a.deleted_at&&!a.admin_preview_until;}
+export function active(a:Account|undefined):a is Account{return !!a&&a.status==='active'&&!a.deleted_at&&!a.delete_requested_at&&!a.admin_preview_until;}
 export async function lockOrg(q:Queryable,org:string){
   if(!await q.one('select id from fleet_organizations where id=$1 for update',[org]))throw notFound();
 }
 export async function lockAccounts(q:Queryable,...users:string[]){
-  const rows=await q.query<Account>('select id,roles,status,owner_id,deleted_at,admin_preview_until from users where id=any($1::uuid[]) order by id for update',[users]);
+  const rows=await q.query<Account>('select id,roles,status,owner_id,deleted_at,delete_requested_at,admin_preview_until from users where id=any($1::uuid[]) order by id for update',[users]);
   return new Map(rows.map(x=>[x.id,x]));
 }
 export async function owner(q:Queryable,org:string,a:Account|undefined){
