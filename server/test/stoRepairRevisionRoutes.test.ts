@@ -22,7 +22,7 @@ test('opt-in STO revision routes enforce live role and booking scope with strict
     const router=new Router(),base='/api/sto-repair-revisions/'+booking.id;
     assert.equal(router.match('GET',base+'/station/history'),null);
     registerStoRepairRevisionRoutes(router,t.db);
-    const invoke=async(method:string,suffix:string,user:AuthUser|null,body?:unknown,query='',urlBase=base)=>{
+    const invoke=async(method:string,suffix:string,user:AuthUser|null,body?:unknown,query='',urlBase=base):Promise<any>=>{
       const match=router.match(method,urlBase+suffix);assert.ok(match);
       assert.deepEqual(match.route.auth,[suffix.startsWith('/station/')?'service':'client']);
       return match.route.handler({user,body,params:match.params,query:new URLSearchParams(query)});
@@ -59,19 +59,22 @@ test('opt-in STO revision routes enforce live role and booking scope with strict
     assert.equal((await invoke('POST','/customer/decide',client,accepted)).status,'accepted');
     assert.equal((await state('station',station)).finalState,'not_ready');
     await assert.rejects(invoke('POST','/station/withdraw',station,{version:1}),{status:409});
-    await assert.rejects(invoke('POST','/station/report-final',station,{version:1}),{status:409});
+    await assert.rejects(invoke('POST','/station/report-final',station,{version:1,generation:1}),{status:409});
     await t.db.query("update service_bookings set status='ready',ready_at=now(),works=array['Диагностика']::text[] where id=$1",[booking.id]);
     assert.equal((await state('customer',client)).finalState,'awaiting_station_report');
-    await assert.rejects(invoke('POST','/customer/approve-final',client,{version:1}),{status:409});
-    assert.equal((await invoke('POST','/station/report-final',station,{version:1})).reported,true);
+    assert.equal((await state('customer',client)).currentWork.generation,1);
+    await assert.rejects(invoke('POST','/station/report-final',station,{version:1}),{status:400});
+    await assert.rejects(invoke('POST','/station/report-final',station,{version:1,generation:0}),{status:409});
+    await assert.rejects(invoke('POST','/customer/approve-final',client,{version:1,generation:1}),{status:409});
+    assert.equal((await invoke('POST','/station/report-final',station,{version:1,generation:1})).reported,true);
     const reported=await state('customer',client);
     assert.equal(reported.finalState,'awaiting_customer_approval');
     assert.deepEqual(reported.recordedReport.works,['Диагностика']);
     assert.equal(reported.recordedReport.matchesCurrentWork,true);
     assert.equal(reported.recordedApprovalAt,null);
-    await assert.rejects(invoke('POST','/customer/approve-final',client,{version:1,paid:true}),{status:400});
-    assert.equal((await invoke('POST','/customer/approve-final',client,{version:1})).approved,true);
-    assert.equal((await invoke('POST','/customer/approve-final',client,{version:1})).approved,true);
+    await assert.rejects(invoke('POST','/customer/approve-final',client,{version:1,generation:1,paid:true}),{status:400});
+    assert.equal((await invoke('POST','/customer/approve-final',client,{version:1,generation:1})).approved,true);
+    assert.equal((await invoke('POST','/customer/approve-final',client,{version:1,generation:1})).approved,true);
     const approved=await state('station',station);
     assert.equal(approved.finalState,'approved');
     assert.ok(approved.recordedApprovalAt);
@@ -82,6 +85,14 @@ test('opt-in STO revision routes enforce live role and booking scope with strict
     assert.equal(changed.recordedReport.matchesCurrentWork,false);
     assert.deepEqual(changed.recordedReport.works,['Диагностика']);
     assert.ok(changed.recordedApprovalAt);
+    assert.equal(changed.currentWork.generation,2);
+    await t.db.query("update service_bookings set works=array['Диагностика']::text[] where id=$1",[booking.id]);
+    const restored=await state('customer',client);
+    assert.equal(restored.finalState,'report_changed');
+    assert.equal(restored.recordedReport.matchesCurrentWork,false);
+    assert.equal(restored.currentWork.generation,3);
+    await assert.rejects(invoke('POST','/customer/approve-final',client,{version:1,generation:1}),{status:409});
+    await assert.rejects(invoke('POST','/customer/approve-final',client,{version:1,generation:3}),{status:409});
     for(const q of ['beforeVersion=1&beforeVersion=2','beforeVersion=0','beforeVersion=1.0','beforeVersion=9007199254740992','ownerId='+s.id])
       await assert.rejects(invoke('GET','/customer/history',client,undefined,q),{status:400});
     const h=await invoke('GET','/customer/history',client);
@@ -91,7 +102,7 @@ test('opt-in STO revision routes enforce live role and booking scope with strict
     assert.equal((await state('station',station)).finalState,'participants_changed');
     await assert.rejects(state('customer',client),{status:403});
     await assert.rejects(invoke('GET','/customer/history',client),{status:403});
-    await assert.rejects(invoke('POST','/customer/approve-final',client,{version:1}),{status:403});
+    await assert.rejects(invoke('POST','/customer/approve-final',client,{version:1,generation:1}),{status:403});
     await t.db.query("update users set roles=array_remove(roles,'service') where id=$1",[s.id]);
     await assert.rejects(state('station',station),{status:403});
     await assert.rejects(invoke('POST','/station/submit',station,proposal),{status:403});
