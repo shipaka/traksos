@@ -71,6 +71,7 @@ import { assertRegionalTariff, CoverageError, REGIONAL_COVERAGE_NOTE } from './d
 import { defaultSettings } from './domain/defaults.ts';
 import { validStages, type VerifiedRoadEta } from './domain/progressiveSos.ts';
 import { diagnosticFilters } from './domain/diagnosticFilters.ts';
+import { diagnosticRouteProjection } from './http/diagnosticRouteProjection.ts';
 import { DiagnosticWriteBudget } from './services/diagnosticWriteBudget.ts';
 import { config, isProd } from './config.ts';
 
@@ -214,7 +215,7 @@ export function createApp(d: Deps) {
          and ($5::uuid is null or request_id=$5)
        order by occurred_at desc limit $6`,
       [status, category, since, until, requestId, limit]);
-    return { rows, retentionDays: 30 };
+    return { rows: rows.map(row => ({ ...row, ...diagnosticRouteProjection(r, row.method, row.path) })), retentionDays: 30 };
   });
 
   // Служебное ----------------------------------------------------------------
