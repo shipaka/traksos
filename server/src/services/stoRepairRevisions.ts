@@ -140,6 +140,57 @@ export class StoRepairRevisions {
     });
   }
 
+  /** Read-only snapshot for the two cabinets. Existing booking lock keeps
+   * revision/attestation reads coherent; counterpart validity is observational,
+   * never a substitute for the transactional invoice/decision authorization. */
+  async current(user: AuthUser, id: string, side: Side) {
+    return this.db.tx(async q => {
+      const booking=await this.scope(q,user,id,side,false);
+      const latest=await this.latest(q,id);
+      if(!latest)return {bookingStatus:booking.status,revision:null,finalState:'no_revision',
+        currentWork:null,recordedReport:null,recordedApprovalAt:null};
+      const revision=view(latest);
+      const row=await q.one<{
+        ready_at:Date|null;works:string[]|null;reported_at:Date|null;report_ready_at:Date|null;
+        report_works:string[]|null;approved_at:Date|null;work_matches:boolean|null;
+        participants_valid:boolean|null;report_actor_matches:boolean|null;approval_actor_matches:boolean|null;
+      }>(`
+        select b.ready_at,b.works,f.reported_at,f.ready_at as report_ready_at,f.works as report_works,
+          a.approved_at,(b.ready_at=f.ready_at and b.works=f.works) as work_matches,
+          (p.id is not null and p.owner_id is null and 'client'=any(p.roles) and p.status='active'
+           and p.deleted_at is null and p.delete_requested_at is null and p.admin_preview_until is null
+           and s.id is not null and 'service'=any(s.roles) and s.status='active'
+           and s.deleted_at is null and s.delete_requested_at is null and s.admin_preview_until is null
+           and d.actor_id=b.client_id) as participants_valid,
+          (f.station_actor_id=c.owner_id) as report_actor_matches,
+          (a.payer_actor_id=b.client_id) as approval_actor_matches
+        from service_bookings b
+        join service_centers c on c.id=b.center_id
+        left join users p on p.id=b.client_id
+        left join users s on s.id=c.owner_id
+        left join sto_repair_revision_decisions d on d.booking_id=b.id and d.version=$2
+        left join sto_repair_final_reports f on f.booking_id=b.id and f.version=$2
+        left join sto_repair_final_approvals a on a.booking_id=f.booking_id and a.version=f.version
+        where b.id=$1`,[id,revision.version]);
+      const currentWork=booking.status==='ready' && row?.ready_at && row.works?.length
+        ? {readyAt:row.ready_at,works:row.works} : null;
+      const recordedReport=row?.reported_at && row.report_ready_at && row.report_works
+        ? {reportedAt:row.reported_at,readyAt:row.report_ready_at,works:row.report_works,
+          matchesCurrentWork:row.work_matches===true} : null;
+      const recordedApprovalAt=row?.approved_at??null;
+      const finalState=revision.status!=='accepted' ? 'estimate_not_accepted'
+        : booking.status!=='ready' ? 'not_ready'
+        : !currentWork ? 'work_details_missing'
+        : row?.participants_valid!==true ? 'participants_changed'
+        : !recordedReport ? 'awaiting_station_report'
+        : !recordedReport.matchesCurrentWork || row?.report_actor_matches!==true ? 'report_changed'
+        : !recordedApprovalAt ? 'awaiting_customer_approval'
+        : row?.approval_actor_matches!==true ? 'approval_changed'
+        : 'approved';
+      return {bookingStatus:booking.status,revision,finalState,currentWork,recordedReport,recordedApprovalAt};
+    });
+  }
+
   async history(user: AuthUser, id: string, side: Side, before?: number) {
     if (before !== undefined && (!Number.isSafeInteger(before) || before < 1)) throw bad('sto_revision_version');
     return this.db.tx(async q => {
