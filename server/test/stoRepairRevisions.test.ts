@@ -34,7 +34,20 @@ test('submitted repair revisions retain history, serialize decisions and reject 
     await assert.rejects(service.decide(u,booking.id,1,'accepted'),{status:409});
     await service.decide(u,booking.id,2,'accepted');
     assert.equal((await service.decide(u,booking.id,2,'accepted')).status,'accepted');
+    await assert.rejects(service.reportFinal(s,booking.id,2),{status:409});
+    await t.db.query("update service_bookings set status='ready',ready_at=now(),works=array['Диагностика']::text[] where id=$1",[booking.id]);
+    await assert.rejects(service.approveFinal(u,booking.id,2),{status:409});
+    await assert.rejects(service.reportFinal(user(other.id,'service'),booking.id,2),{status:403});
+    assert.equal((await service.reportFinal(s,booking.id,2)).reported,true);
+    assert.equal((await service.reportFinal(s,booking.id,2)).reported,true);
+    await assert.rejects(service.approveFinal(user(outsider.id,'client'),booking.id,2),{status:403});
+    assert.equal((await service.approveFinal(u,booking.id,2)).approved,true);
+    assert.equal((await service.approveFinal(u,booking.id,2)).approved,true);
+    await t.db.query("update service_bookings set works=array['Другая работа']::text[] where id=$1",[booking.id]);
+    await assert.rejects(service.approveFinal(u,booking.id,2),{status:409});
+    await assert.rejects(service.reportFinal(s,booking.id,2),{status:409});
     await service.submit(s,booking.id,2,{...amounts,work:1700000},'third-request-0001');
+    await assert.rejects(service.approveFinal(u,booking.id,2),{status:409});
     assert.equal((await service.submit(s,booking.id,0,amounts,'first-request-0001')).status,'superseded');
     assert.equal((await service.decide(u,booking.id,2,'accepted')).version,2);
     await assert.rejects(service.decide(u,booking.id,2,'rejected'),{status:409});
@@ -55,5 +68,9 @@ test('submitted repair revisions retain history, serialize decisions and reject 
     assert.equal(decisionCount?.n,3);
     const stored = await t.db.one<{amount:number|null}>('select amount from service_bookings where id=$1',[booking.id]);
     assert.equal(stored?.amount,null);
+    const finalCounts = await t.db.one<{reports:number;approvals:number}>(`select
+      (select count(*)::int from sto_repair_final_reports where booking_id=$1) as reports,
+      (select count(*)::int from sto_repair_final_approvals where booking_id=$1) as approvals`,[booking.id]);
+    assert.deepEqual(finalCounts,{reports:1,approvals:1});
   } finally { await t.close(); }
 });
