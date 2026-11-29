@@ -10,6 +10,7 @@ const apiStub=`
     m.calls.push({method,path,body});
     return new Promise((resolve,reject)=>m.pending.push({method,path,body,resolve,reject}));
   }
+  export const getToken=()=>window.__financeToken??null;
   export const get=path=>request('GET',path);
   export const post=(path,body)=>request('POST',path,body);
   export const patch=(path,body)=>request('PATCH',path,body);
@@ -34,10 +35,12 @@ const bundle=await build({
   stdin:{contents:`
     import React,{useState} from 'react';
     import {createRoot} from 'react-dom/client';
+    import {flushSync} from 'react-dom';
     import {TestContext} from './web/src/ui.tsx';
     import {parseAdminRubles} from './web/src/adminFinanceKopecks20261124.ts';
     import {VehicleServicesQueue} from './web/src/screens/vehicleServicesAdmin.tsx';
     import {AdminServiceFinance} from './web/src/screens/adminServiceFinance.tsx';
+    import {AdminLedgerReconciliation} from './web/src/screens/adminLedgerReconciliation.tsx';
     import {InsuranceAccessAdmin} from './web/src/screens/insuranceAccessAdmin.tsx';
     window.__financeMock={calls:[],pending:[]};
     window.__parseAdminRubles=parseAdminRubles;
@@ -45,11 +48,13 @@ const bundle=await build({
     function App(){
       const [me,setMe]=useState({id:'admin-A',roles:['admin']});
       const [view,setView]=useState('service');
-      window.__setFinanceUser=setMe;
+      window.__financeToken=me?.id??null;
+      window.__setFinanceUser=next=>flushSync(()=>setMe(next));
       window.__setFinanceView=setView;
       return <TestContext.Provider value={{me}}>
+        <span hidden data-finance-account={me?.id??''}/>
         {view==='service'?<VehicleServicesQueue/>:
-          view==='bank'?<AdminServiceFinance/>:<InsuranceAccessAdmin/>}
+          view==='bank'?<AdminServiceFinance/>:view==='ledger'?<AdminLedgerReconciliation/>:<InsuranceAccessAdmin/>}
       </TestContext.Provider>;
     }
     createRoot(document.getElementById('root')).render(<App/>);
@@ -229,6 +234,114 @@ try{
   await page.getByText(/доступно только администратору/).waitFor();
   expect(await page.getByRole('button',{name:/Регистрация новых партнёров разрешена/}).count()===0,
     'Non-admin retained private registration toggle');
+  // Internal ledger scan: actual React controls with synthetic transport.
+  // Neither a bank operation nor a production account is used.
+  await page.setViewportSize({width:1280,height:900});
+  await page.evaluate(()=>{window.__setFinanceUser({id:'ledger-admin-A',roles:['admin']});window.__setFinanceView('ledger');});
+  const scans='/api/admin/payment-ledger-scans';
+  const history='/api/admin/payment-ledger-exceptions';
+  const button=name=>page.getByRole('button',{name,exact:true});
+  await button('Открыть сверку').waitFor();
+  expect(await count('POST',scans)===0&&await count('GET',history+'?limit=100')===0,'Eager ledger request');
+  await button('Открыть сверку').click();
+  const from=page.getByLabel('С даты',{exact:true}),until=page.getByLabel('До даты (не включая)',{exact:true});
+  await from.fill('2026-11-29');await until.fill('2026-11-29');
+  expect(await button('Создать запуск сверки').isDisabled(),'Empty date interval enabled');
+  await until.fill('2028-11-30');
+  expect(await button('Создать запуск сверки').isDisabled(),'Overlong interval enabled');
+  await until.fill('2026-11-30');
+  await button('Создать запуск сверки').click();
+  await wait('POST',scans,1);
+  const calls=(method,path)=>page.evaluate(({method,path})=>window.__financeMock.calls.filter(x=>x.method===method&&x.path===path),{method,path});
+  const initial=(await calls('POST',scans))[0].body;
+  expect(initial.fromDate==='2026-11-29'&&initial.untilDate==='2026-11-30'&&initial.batchSize===25,'Wrong date or bounded page size');
+  await finish('POST',scans,0,'reject','ambiguous start');
+  await page.getByRole('alert').filter({hasText:'ambiguous start'}).waitFor();
+  expect(await from.isDisabled()&&await until.isDisabled(),'Ambiguous start parameters editable');
+  expect(await page.getByLabel('ID запуска для восстановления').inputValue()===initial.runId,'Lost run ID');
+  await button('Повторить тот же запуск').click();
+  await wait('POST',scans,2);
+  expect(JSON.stringify((await calls('POST',scans))[1].body)===JSON.stringify(initial),'Ambiguous start created another ID');
+  const baseRun={id:initial.runId,fromDate:initial.fromDate,untilDate:initial.untilDate,batchSize:25,state:'pending',pageVersion:0,unknownCount:'0',inconsistentCount:'0',internallyLinkedCount:'0',coverage:'partial',bankOutcomeConfirmed:false};
+  await finish('POST',scans,1,'resolve',{created:false,run:baseRun});
+  await page.getByText('Запуск создан',{exact:true}).waitFor();
+  await page.setViewportSize({width:320,height:720});
+  const runPath=scans+'/'+initial.runId,advancePath=runPath+'/advance';
+  await button('Проверить следующий пакет').click();
+  await wait('POST',advancePath,1);
+  expect((await calls('POST',advancePath))[0].body.expectedPageVersion===0,'Wrong initial version');
+  await finish('POST',advancePath,0,'reject','lost page response');
+  await page.getByText(/Ответ пакета не подтверждён/).waitFor();
+  expect(await button('Проверить следующий пакет').isDisabled(),'Uncertain page can advance without reread');
+  await button('Получить сохранённый прогресс').click();
+  await wait('GET',runPath,1);
+  const saved={...baseRun,state:'running',pageVersion:1,inconsistentCount:'1',internallyLinkedCount:'24'};
+  await finish('GET',runPath,0,'resolve',saved);
+  await page.getByText('Обход не завершён',{exact:true}).waitFor();
+  await button('Проверить следующий пакет').click();
+  await wait('POST',advancePath,2);
+  expect((await calls('POST',advancePath))[1].body.expectedPageVersion===1,'Resume used obsolete version');
+  await finish('POST',advancePath,1,'resolve',{advanced:true,run:{...saved,state:'exhausted',pageVersion:2,unknownCount:'1'}});
+  await page.getByText('Обход завершён. Это не подтверждение банковских платежей.',{exact:true}).waitFor();
+  expect(await button('Проверить следующий пакет').isDisabled(),'Exhausted scan can advance');
+  await button('Загрузить историю расхождений').click();
+  const listPath=history+'?limit=100',caseId='00000000-0000-4000-8000-000000000091';
+  await wait('GET',listPath,1);
+  const item={paymentId:caseId,firstSeenAt:'2026-11-29T12:00:00Z',lastSeenAt:'2026-11-29T12:00:00Z',distinctEvidence:'1'};
+  await finish('GET',listPath,0,'resolve',{items:[item],truncated:true});
+  await page.getByText(/Показаны последние 100 случаев/).waitFor();
+  await page.getByRole('button',{name:new RegExp(caseId)}).click();
+  const detailPath=history+'/'+caseId+'?limit=100';
+  await wait('GET',detailPath,1);
+  await finish('GET',detailPath,0,'resolve',{...item,truncated:false,evidence:[{id:'1',reason:'linked_posting_mismatch',grossRecordedMinor:'900719925474099301',linkedBalanceMinor:'-1',lastSeenAt:item.lastSeenAt},{id:'2',reason:'invalid_recorded_total',grossRecordedMinor:null,linkedBalanceMinor:null,lastSeenAt:item.lastSeenAt}]});
+  await page.getByText('9007199254740993,01 ₽',{exact:true}).waitFor();
+  await page.getByText('−0,01 ₽',{exact:true}).waitFor();
+  expect(await page.getByText('Не установлено',{exact:true}).count()===2,'Unknown amount displayed as zero');
+  await button('Закрыть историю').click();
+  await page.getByRole('button',{name:new RegExp(caseId)}).click();
+  await wait('GET',detailPath,2);
+  await page.evaluate(()=>window.__setFinanceUser({id:'ledger-admin-B',roles:['admin']}));
+  await page.locator('[data-finance-account="ledger-admin-B"]').waitFor({state:'attached'});
+  expect(await page.getByLabel('ID запуска для восстановления').inputValue()==='','Run ID leaked across admin accounts');
+  await finish('GET',detailPath,1,'resolve',{...item,truncated:false,evidence:[{id:'3',reason:'linked_posting_mismatch',grossRecordedMinor:'123456789',linkedBalanceMinor:'1',lastSeenAt:item.lastSeenAt}]});
+  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+  expect(await page.getByText(caseId,{exact:true}).count()===0,'Delayed private detail leaked across accounts');
+  expect(await page.getByText('1234567,89 ₽',{exact:true}).count()===0,'Late private amount leaked across accounts');
+  // A saved run can be opened without manually copying its UUID.
+  await page.getByLabel('Статус запуска').selectOption('running');
+  await button('Загрузить сохранённые запуски').click();
+  const savedList=scans+'?state=running&limit=20';
+  await wait('GET',savedList,1);
+  const savedId='00000000-0000-4000-9000-000000000094';
+  const savedRow={...saved,id:savedId,createdAt:'2026-11-29T12:00:00Z',updatedAt:'2026-11-29T13:00:00Z'};
+  await finish('GET',savedList,0,'resolve',{items:[savedRow],hasMore:true,nextRunId:savedId});
+  await page.getByRole('button',{name:new RegExp(savedId)}).waitFor();
+  await button('Следующая страница запусков').click();
+  const page2=savedList+'&beforeRunId='+savedId;
+  await wait('GET',page2,1);
+  const nextId='00000000-0000-4000-9000-000000000093';
+  await finish('GET',page2,0,'resolve',{items:[{...savedRow,id:nextId}],hasMore:false,nextRunId:null});
+  await page.getByRole('button',{name:new RegExp(nextId)}).click();
+  const reopen=scans+'/'+nextId;
+  await wait('GET',reopen,1);
+  expect(await button('Проверить следующий пакет').count()===0,'Stale list enabled advance before fresh checkpoint');
+  await finish('GET',reopen,0,'resolve',{...saved,id:nextId,pageVersion:4});
+  await button('Проверить следующий пакет').waitFor();
+  expect(await page.getByText(/Пакетов: 4/).count()===1,'Registry selection failed to read latest checkpoint');
+  await page.getByLabel('Статус запуска').selectOption('exhausted');
+  expect(await page.getByRole('button',{name:new RegExp(nextId)}).count()===0,'Old filter retained list rows');
+  await button('Загрузить сохранённые запуски').click();
+  const completedList=scans+'?state=exhausted&limit=20';
+  await wait('GET',completedList,1);
+  await page.evaluate(()=>window.__setFinanceUser({id:'ledger-admin-C',roles:['admin']}));
+  await page.locator('[data-finance-account="ledger-admin-C"]').waitFor({state:'attached'});
+  expect(await page.getByLabel('Статус запуска').inputValue()==='all','Old filter retained across accounts');
+  await finish('GET',completedList,0,'resolve',{items:[{...savedRow,state:'exhausted'}],hasMore:false,nextRunId:null});
+  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+  expect(await page.getByRole('button',{name:new RegExp(savedId)}).count()===0,'Delayed registry leaked across accounts');
+  await page.evaluate(()=>window.__setFinanceUser({id:'ledger-client',roles:['client']}));
+  await page.getByText('Внутренняя сверка платежей',{exact:true}).waitFor({state:'detached'});
+  expect(await count('POST',scans)===2&&await count('POST',advancePath)===2,'Unexpected scan POST retry');
   expect(runtimeErrors.length===0,'React runtime errors: '+runtimeErrors.join('; '));
   console.log('PASS: exact financial kopecks, no old admin data, bank retry and insurer switch');
 }finally{await browser.close();}
