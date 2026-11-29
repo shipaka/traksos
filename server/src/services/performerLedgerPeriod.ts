@@ -33,6 +33,18 @@ export interface PerformerLedgerPeriod {
   expenseCoverage: 'unknown';
 }
 
+const movementAggregates = `coalesce(sum(l.amount) filter (where l.kind='earning'),0)::text as earnings,
+            coalesce(sum(l.amount) filter (where l.kind='payout'),0)::text as payouts,
+            coalesce(sum(l.amount) filter (where l.kind='adjustment'),0)::text as adjustments,
+            coalesce(sum(l.amount) filter (where l.kind='refund_charge'),0)::text as "refundCharges",
+            coalesce(sum(l.amount) filter (where l.kind='points'),0)::text as points,
+            coalesce(sum(l.amount) filter (where l.kind='cash_commission'),0)::text as "legacyCashCommission",
+            coalesce(sum(l.amount) filter (where l.kind='cash_commission_paid'),0)::text as "legacyCashCommissionPaid",
+            coalesce(sum(l.amount) filter (where l.kind is null or l.kind not in ('earning','payout','adjustment','refund_charge','points','cash_commission','cash_commission_paid')),0)::text as other,
+            coalesce(sum(l.amount),0)::text as net,
+            count(l.id)::text as entries,
+            count(l.id) filter (where l.kind is null or l.kind not in ('earning','payout','adjustment','refund_charge','points','cash_commission','cash_commission_paid'))::text as "otherEntries"`;
+
 type Period = { fromDate: string; untilDate: string };
 type PeriodRow = PerformerLedgerPeriod['movements'] & { slot: number };
 
@@ -51,17 +63,7 @@ async function readPeriods(db: Queryable, actorId: string, periods: [Period] | [
     ? '(0,$2::date,$3::date)'
     : '(0,$2::date,$3::date),(1,$4::date,$5::date)';
   const rows = await db.query<PeriodRow>(
-    `select p.slot, coalesce(sum(l.amount) filter (where l.kind='earning'),0)::text as earnings,
-            coalesce(sum(l.amount) filter (where l.kind='payout'),0)::text as payouts,
-            coalesce(sum(l.amount) filter (where l.kind='adjustment'),0)::text as adjustments,
-            coalesce(sum(l.amount) filter (where l.kind='refund_charge'),0)::text as "refundCharges",
-            coalesce(sum(l.amount) filter (where l.kind='points'),0)::text as points,
-            coalesce(sum(l.amount) filter (where l.kind='cash_commission'),0)::text as "legacyCashCommission",
-            coalesce(sum(l.amount) filter (where l.kind='cash_commission_paid'),0)::text as "legacyCashCommissionPaid",
-            coalesce(sum(l.amount) filter (where l.kind is null or l.kind not in ('earning','payout','adjustment','refund_charge','points','cash_commission','cash_commission_paid')),0)::text as other,
-            coalesce(sum(l.amount),0)::text as net,
-            count(l.id)::text as entries,
-            count(l.id) filter (where l.kind is null or l.kind not in ('earning','payout','adjustment','refund_charge','points','cash_commission','cash_commission_paid'))::text as "otherEntries"
+    `select p.slot, ${movementAggregates}
        from users u
        cross join (values ${values}) as p(slot, from_date, until_date)
        left join ledger_entries l on l.performer_id=u.id and l.account='performer'
@@ -92,4 +94,48 @@ export interface PerformerLedgerComparison {
 export async function performerLedgerComparison(db: Queryable, actorId: string, current: Period, reference: Period): Promise<PerformerLedgerComparison> {
   const [a,b] = await readPeriods(db,actorId,[current,reference]);
   return {current:a!, reference:b!, periodsOverlap: current.fromDate < reference.untilDate && reference.fromDate < current.untilDate};
+}
+
+type OrderMovementGroup = PerformerLedgerPeriod['movements'] & { orderId: string | null };
+interface OrderDetailSnapshot {
+  totalOrderGroups: string;
+  unallocated: OrderMovementGroup | null;
+  groups: OrderMovementGroup[];
+}
+const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+// Group only this performer's recorded postings by their explicit order ID.
+// No allocation of unlinked payouts, and no order/customer metadata exposure.
+export async function performerLedgerOrderDetail(db: Queryable, actorId: string, period: Period,
+  afterOrderId: string | null = null, limit = 50) {
+  validatePeriod(period);
+  if ((afterOrderId !== null && !uuid.test(afterOrderId)) || !Number.isInteger(limit) || limit < 1 || limit > 100)
+    throw bad('bad_finance_period','Некорректная страница финансовых операций');
+  const row = await db.one<OrderDetailSnapshot>(
+    `with actor as (
+       select id from users where id=$1::uuid and status='active' and deleted_at is null
+         and ('master'=any(roles) or 'tow'=any(roles))
+     ), grouped as (
+       select l.order_id as "orderId", ${movementAggregates}
+         from actor a join ledger_entries l on l.performer_id=a.id and l.account='performer'
+        where l.created_at >= ($2::date::timestamp at time zone 'Europe/Moscow')
+          and l.created_at < ($3::date::timestamp at time zone 'Europe/Moscow')
+        group by l.order_id
+     ), page as (
+       select * from grouped where "orderId" is not null
+         and ($4::uuid is null or "orderId" > $4::uuid)
+       order by "orderId" limit $5
+     )
+     select (select count(*)::text from grouped where "orderId" is not null) as "totalOrderGroups",
+       (select to_jsonb(g) from grouped g where "orderId" is null) as unallocated,
+       coalesce((select jsonb_agg(to_jsonb(p) order by p."orderId") from page p),'[]'::jsonb) as groups
+     from actor`,
+    [actorId,period.fromDate,period.untilDate,afterOrderId,limit+1]);
+  if (!row) throw forbidden('Финансовая статистика доступна только действующему исполнителю');
+  const groups=row.groups.slice(0,limit);
+  return { ...period, timeZone:'Europe/Moscow' as const, currency:'RUB' as const,
+    totalOrderGroups:row.totalOrderGroups, unallocated:row.unallocated, groups,
+    nextAfterOrderId:row.groups.length>limit ? groups[groups.length-1]!.orderId : null,
+    // Pages are current reads, not a frozen export across requests.
+    bankReceiptConfirmed:false as const, expenseCoverage:'unknown' as const };
 }
