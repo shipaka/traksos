@@ -4,6 +4,8 @@
 export type Row = Record<string, any>;
 
 export interface Queryable {
+  /** SQL batch on this exact transaction connection, when available. */
+  exec?(sql: string): Promise<void>;
   query<T = Row>(sql: string, params?: unknown[]): Promise<T[]>;
   one<T = Row>(sql: string, params?: unknown[]): Promise<T | null>;
 }
@@ -15,9 +17,10 @@ export interface Db extends Queryable {
   driver: 'pg' | 'mini';
 }
 
-function withOne(query: Queryable['query']): Queryable {
+function withOne(query: Queryable['query'], exec?: Queryable['exec']): Queryable {
   return {
     query,
+    exec,
     async one(sql, params) {
       const rows = await query(sql, params);
       return (rows[0] as any) ?? null;
@@ -43,7 +46,7 @@ export async function createDb(url: string): Promise<Db> {
     ...base,
     driver: 'mini',
     exec: (sql) => mini.exec(sql),
-    tx: (fn) => mini.transaction((raw) => fn(withOne(raw))),
+    tx: (fn) => mini.transaction((raw, exec) => fn(withOne(raw, exec))),
     close: () => mini.close(),
   };
 }
@@ -64,7 +67,8 @@ function createPgDb(pg: any, url: string): Db {
         const client = await pool.connect();
         try {
           await client.query('begin');
-          const r = await fn(withOne(async (sql, params) => (await client.query(sql, params)).rows));
+          const r = await fn(withOne(async (sql, params) => (await client.query(sql, params)).rows,
+            async sql => { await client.query(sql); }));
           await client.query('commit');
           return r;
         } catch (e: any) {
