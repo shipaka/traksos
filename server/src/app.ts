@@ -1,4 +1,5 @@
 import { registerAnalyticsAdmin } from './http/analyticsAdmin.ts';
+import { registerAnalyticsPublic,publicAnalyticsOptions } from './http/analyticsPublic.ts';
 import http from 'node:http';
 import { randomUUID } from 'node:crypto';
 import { isIP } from 'node:net';
@@ -172,6 +173,7 @@ export function createApp(d: Deps) {
 
   const r = new Router();
   registerAnalyticsAdmin(r,d.db,now);
+  registerAnalyticsPublic(r,d.db,publicAnalyticsOptions(process.env,config.publicUrl,config.sandboxInstance));
   // Public network coverage is opt-in, stationary-only and actually verified.
   // All existing entries default to private; no current mobile performer GPS.
   r.get('/api/public/partner-map', false, () => publicPartnerMap.list());
@@ -1857,7 +1859,7 @@ export function createApp(d: Deps) {
     try {
       const m = r.match(req.method ?? 'GET', url.pathname);
       if (!m) throw notFound('Нет такого адреса');
-      const limit = url.pathname === '/api/performer/documents' || /^\/api\/insurance\/requests\/[^/]+\/policy$/.test(url.pathname)
+      const limit = url.pathname.startsWith('/api/public/analytics/') ? 16_384 : url.pathname === '/api/performer/documents' || /^\/api\/insurance\/requests\/[^/]+\/policy$/.test(url.pathname)
         ? 8_000_000 : /^\/api\/orders\/[^/]+\/photos$/.test(url.pathname)
           ? 2_200_000 : 1_000_000;
       const rawBody = ['POST', 'PUT', 'PATCH'].includes(req.method!) ? await readBody(req, limit) : '';
