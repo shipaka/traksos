@@ -64,3 +64,29 @@ export async function readPaymentLedgerScanRunInTransaction(q:Queryable,id:strin
   checkId(id);
   return view(await locked(q,id));
 }
+
+export type LedgerScanRegistryFilter='all'|'pending'|'running'|'exhausted';
+/** Creation order is immutable; progress updates cannot reorder a page.
+ * Each page is a live read, not a frozen list. Newly matching runs or new
+ * runs ahead of the cursor may require refreshing the first page. */
+export async function listPaymentLedgerScanRunsInTransaction(q:Queryable,filter:LedgerScanRegistryFilter,limit:number,beforeRunId:string|null){
+  if(!['all','pending','running','exhausted'].includes(filter))throw bad('invalid_scan_filter','Некорректный статус запуска');
+  if(!Number.isInteger(limit)||limit<1||limit>100)throw bad('invalid_scan_limit','Размер страницы от 1 до 100');
+  if(beforeRunId!==null){
+    checkId(beforeRunId);
+    if(!await q.one('select id from payment_ledger_scan_runs where id=$1',[beforeRunId]))
+      throw bad('invalid_scan_cursor','Запуск для продолжения списка не найден');
+  }
+  const rows=await q.query<Run&{createdAt:Date;updatedAt:Date}>(`select ${fields},
+    created_at as "createdAt",updated_at as "updatedAt" from payment_ledger_scan_runs
+    where ($1='all' or state=$1) and ($2::uuid is null or (created_at,id)<
+      (select created_at,id from payment_ledger_scan_runs where id=$2::uuid))
+    order by created_at desc,id desc limit $3`,[filter,beforeRunId,limit+1]);
+  const items=rows.slice(0,limit).map(row=>{
+    const {afterPaymentId:_internalCursor,...summary}=view(row);
+    return summary;
+  });
+  const more=rows.length>limit;
+  return {items,hasMore:more,nextRunId:more?items[items.length-1]!.id:null,
+    coverage:'partial' as const,bankOutcomeConfirmed:false};
+}
