@@ -5,6 +5,8 @@ import { z } from 'zod';
 import type { Db } from './db/index.ts';
 import { Router, parse, readBody, send, errorBody, forbidden, bad, notFound, HttpError, type Ctx, type AuthedCtx } from './http/router.ts';
 import { registerTechnicalAlertRoutes } from './http/technicalAlertRoutes.ts';
+import { registerTechnicalOverviewRoutes } from './http/technicalOverviewRoutes.ts';
+import type { TechnicalOverviewOptions } from './services/technicalOverview.ts';
 import type { TechnicalHttpMetrics } from './services/technicalHttpMetrics.ts';
 import type { ProviderObserver } from './services/technicalProviderObserver.ts';
 import { Hub } from './realtime/hub.ts';
@@ -89,6 +91,8 @@ export interface Deps {
   technicalHttpMetrics?: TechnicalHttpMetrics;
   /** Optional aggregate observer for existing real provider lookups. */
   technicalProviderObserver?: ProviderObserver;
+  /** Explicit server-owned overview configuration; absent keeps route disabled. */
+  technicalOverview?: TechnicalOverviewOptions;
 }
 
 const money = z.number().int().nonnegative();
@@ -179,6 +183,8 @@ export function createApp(d: Deps) {
   centers.onDispute = (p) => moderation.open({ kind: 'dispute', title: p.title, text: p.text, openedBy: p.userId, targetId: p.targetId, bookingId: p.bookingId, ticketId: p.ticketId, priority: 1 });
 
   const r = new Router();
+  if (d.technicalOverview !== undefined)
+    registerTechnicalOverviewRoutes(r, d.db, now, d.technicalOverview);
   if (d.technicalAlertMaxAgeMs !== undefined)
     registerTechnicalAlertRoutes(r, d.db, now, d.technicalAlertMaxAgeMs);
   // Public network coverage is opt-in, stationary-only and actually verified.
