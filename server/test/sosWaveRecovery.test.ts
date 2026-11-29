@@ -26,6 +26,13 @@ test('a committed SOS expansion resumes once after an interruption before the ne
     assert.equal(pending?.auction_until,null);
     const events=()=>t.db.query("select id from order_events where order_id=$1 and type='search_expanded'",[order.id]);
     assert.equal((await events()).length,1);
+    // Changed timing cannot silently restart an already committed wave.
+    const changed=[stages[0],{...stages[1],waitSeconds:20}];
+    ok(await t.api('PUT','/api/admin/settings/dispatch',{priorityFirst:false,sosProgressive:{enabled:true,stages:changed}},admin.token));
+    await t.app.auction.resumeExpandedWaves();
+    assert.equal((await t.db.one('select auction_until from orders where id=$1',[order.id]))?.auction_until,null);
+    assert.equal((await t.db.query('select id from order_dispatch where order_id=$1',[order.id])).length,0);
+    ok(await t.api('PUT','/api/admin/settings/dispatch',{priorityFirst:false,sosProgressive:{enabled:true,stages}},admin.token));
     await Promise.all([t.app.auction.resumeExpandedWaves(),t.app.auction.resumeExpandedWaves()]);
     await t.app.auction.resumeExpandedWaves();
     const resumed=await t.db.one('select status,auction_until from orders where id=$1',[order.id]);
