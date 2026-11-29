@@ -42,7 +42,7 @@ export async function resolveStoInvoiceEvidence(q:Queryable, user:AuthUser, id:s
     join sto_repair_revision_decisions d on d.booking_id=r.booking_id and d.version=r.version and d.decision='accepted'
     join sto_repair_final_reports f on f.booking_id=r.booking_id and f.version=r.version
     join sto_repair_final_approvals a on a.booking_id=f.booking_id and a.version=f.version
-    join service_bookings b on b.id=r.booking_id and b.ready_at=f.ready_at and b.works=f.works
+    join service_bookings b on b.id=r.booking_id and b.ready_at=f.ready_at and b.works=f.works and b.sto_work_generation=f.work_generation
     join users p on p.id=b.client_id and p.id=a.payer_actor_id and p.id=d.actor_id
     where r.booking_id=$1 and r.version=$2 and f.station_actor_id=$3
       and p.owner_id is null and 'client'=any(p.roles) and p.status='active'
