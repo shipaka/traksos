@@ -1,8 +1,14 @@
 // #336: bounded process-local HTTP response aggregates, no request identity or
 // database I/O. This describes observed Node responses, not client-side latency.
 import { performance } from 'node:perf_hooks';
+import { randomUUID } from 'node:crypto';
 
 type Bucket={completed:number;serverErrors:number;abandoned:number;invalid:number;histogram:number[]};
+export type ClosedHttpBucket=Bucket & {index:number};
+export interface ClosedHttpBatch {
+  epochId:string; bucketMs:number; durationBoundsMs:number[];
+  firstRetainedIndex:number; nextIndex:number; buckets:ClosedHttpBucket[];
+}
 export interface HttpMetricPolicy {
   bucketMs:number;
   windowBuckets:number;
@@ -20,6 +26,7 @@ export class TechnicalHttpMetrics {
   private readonly policy:HttpMetricPolicy;
   private lastTime:number;
   private firstBucket:number;
+  private epochId=randomUUID();
   constructor(policy:HttpMetricPolicy,private readonly now:()=>number=()=>performance.now()){
     if(!safe(policy.bucketMs)||policy.bucketMs===0||!safe(policy.windowBuckets)||policy.windowBuckets<1||
        policy.windowBuckets>120||!safe(policy.minResponses)||policy.minResponses<1||
@@ -33,11 +40,12 @@ export class TechnicalHttpMetrics {
     this.firstBucket=Math.floor(this.lastTime/policy.bucketMs)+1; // first full interval
   }
   private advance(at:number):number|null{
-    if(!Number.isFinite(at)||at<0)return null;
     const index=Math.floor(at/this.policy.bucketMs);
-    if(!safe(index))return null;
-    if(at<this.lastTime){
-      this.buckets.clear();this.firstBucket=index+1;this.lastTime=at;return null;
+    if(!Number.isFinite(at)||at<0||!safe(index)||index===Number.MAX_SAFE_INTEGER){
+      this.buckets.clear();this.lastTime=NaN;return null;
+    }
+    if(!Number.isFinite(this.lastTime)||at<this.lastTime){
+      this.buckets.clear();this.epochId=randomUUID();this.firstBucket=index+1;this.lastTime=at;return null;
     }
     this.lastTime=at;
     for(const key of this.buckets.keys())if(key<index-this.policy.windowBuckets)this.buckets.delete(key);
@@ -60,6 +68,7 @@ export class TechnicalHttpMetrics {
   // 'finish' means written to Node transport, not received by the client.
   observeResponse(response:ResponseObservation):void{
     const started=this.now();
+    const startedIndex=this.advance(started),epochId=this.epochId;
     let done=false;
     const finish=()=>complete(response.statusCode);
     const close=()=>complete(response.writableFinished?response.statusCode:null);
@@ -67,9 +76,24 @@ export class TechnicalHttpMetrics {
       if(done)return;
       done=true;
       response.removeListener('finish',finish);response.removeListener('close',close);
-      this.record(this.now()-started,status);
+      const ended=this.now();
+      if(this.advance(ended)!==null&&startedIndex!==null&&epochId===this.epochId)
+        this.record(ended-started,status);
     };
     response.once('finish',finish);response.once('close',close);
+  }
+  // Export only full, closed, retained intervals. No current bucket, no wall
+  // clock inference, no synthetic zeros for periods already lost to retention.
+  closedBuckets():ClosedHttpBatch|null{
+    const index=this.advance(this.now());
+    if(index===null)return null;
+    const firstRetainedIndex=Math.min(index,Math.max(this.firstBucket,index-this.policy.windowBuckets));
+    const buckets:ClosedHttpBucket[]=[];
+    for(let i=firstRetainedIndex;i<index;i++){
+      const b=this.buckets.get(i)??{completed:0,serverErrors:0,abandoned:0,invalid:0,histogram:Array(this.bounds.length+1).fill(0)};
+      buckets.push({...b,index:i,histogram:[...b.histogram]});
+    }
+    return {epochId:this.epochId,bucketMs:this.policy.bucketMs,durationBoundsMs:[...this.bounds],firstRetainedIndex,nextIndex:index,buckets};
   }
   snapshot(){
     const index=this.advance(this.now());
