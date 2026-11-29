@@ -10,7 +10,7 @@ const allowed = new Set(['01', '10', '21']);
 
 // Keep leading zeroes; never parse product identifiers as numbers.
 function validGtin14(value: string) {
-  if (!/^\d{14}$/.test(value)) return false;
+  if (value.length !== 14 || /[^0-9]/.test(value)) return false;
   let sum = 0;
   for (let i = 0; i < 13; i++) sum += Number(value[i]) * (i % 2 === 0 ? 3 : 1);
   return (10 - sum % 10) % 10 === Number(value[13]);
@@ -53,7 +53,7 @@ export function parseWarehouseGs1(input: unknown): WarehouseGs1Result {
     }
     if (ai === '01') {
       if (!validGtin14(value)) return fail('invalid_gtin');
-    } else if (!/^[A-Za-z0-9._/-]{1,20}$/.test(value)) {
+    } else if (value.length < 1 || value.length > 20 || /[^A-Za-z0-9._/\-]/.test(value)) {
       return fail('invalid_value');
     }
     values.set(ai, value);
