@@ -71,6 +71,7 @@ import { assertRegionalTariff, CoverageError, REGIONAL_COVERAGE_NOTE } from './d
 import { defaultSettings } from './domain/defaults.ts';
 import { validStages, type VerifiedRoadEta } from './domain/progressiveSos.ts';
 import { diagnosticFilters } from './domain/diagnosticFilters.ts';
+import { DiagnosticWriteBudget } from './services/diagnosticWriteBudget.ts';
 import { config, isProd } from './config.ts';
 
 export interface Deps {
@@ -195,6 +196,8 @@ export function createApp(d: Deps) {
 
   // Privacy-minimal operational journal. Read/download is restricted to administrators.
   // Retention is enforced on each write and read (also when no separate cron is running).
+  // Provisional response budget; actual DB work is capped at two concurrent attempts.
+  const diagnosticWriteBudget = new DiagnosticWriteBudget(250, 2);
   const purgeDiagnostics = async () => {
     await d.db.query("delete from diagnostic_events where occurred_at < now() - interval '30 days'");
   };
@@ -1883,22 +1886,23 @@ export function createApp(d: Deps) {
       if (status >= 500 || authFailure) {
         const category = status >= 500 ? 'http_server_error'
           : diagnosticPath === '/api/auth/code' ? 'auth_sms_request_rejected' : 'auth_login_rejected';
-        // Do not block the HTTP response if the diagnostics store is unavailable.
-        try {
+        // Always emit the minimal fallback event before attempting storage.
+        console.error(JSON.stringify({
+          event: category,
+          requestId, at: new Date().toISOString(), method: diagnosticMethod,
+          path: diagnosticPath, status, code: typeof body?.error === 'string' ? body.error.slice(0, 100) : 'error',
+          ...(status >= 500 ? { errorType: e instanceof Error ? e.name : 'UnknownError' } : {}),
+        }));
+        const storage = await diagnosticWriteBudget.run(async () => {
           await d.db.query(
             'insert into diagnostic_events(request_id, category, method, path, status, code) values ($1,$2,$3,$4,$5,$6)',
             [requestId, category, diagnosticMethod, diagnosticPath, status,
              typeof body?.error === 'string' ? body.error.slice(0, 100) : 'error']);
           await purgeDiagnostics();
-        } catch (logError) {
-          console.error('[diagnostics_storage_unavailable]', logError instanceof Error ? logError.name : 'unknown');
+        });
+        if (storage !== 'stored') {
+          console.error(JSON.stringify({ event: 'diagnostics_storage_unavailable', requestId, outcome: storage }));
         }
-        console.error(JSON.stringify({
-          event: category,
-          requestId, at: new Date().toISOString(), method: diagnosticMethod,
-          path: diagnosticPath, status, code: typeof body?.error === 'string' ? body.error : 'error',
-          ...(status >= 500 ? { errorType: e instanceof Error ? e.name : 'UnknownError' } : {}),
-        }));
       }
       send(res, status, { ...body, requestId }, cors);
     }
