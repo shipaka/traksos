@@ -497,33 +497,40 @@ export class OrdersService {
   }
 
   /** Звоним следующему приоритетному; очередь кончилась — общие торги */
-  async ringNext(orderId: string) {
+  async ringNext(orderId: string, queuedOnly = false) {
     const all = await this.settings.all();
-    const order = await this.db.one('select * from orders where id=$1', [orderId]);
+    const claimed = await this.db.tx(async q => {
+    const order = await q.one('select * from orders where id=$1 for update', [orderId]);
     if (!order || order.status !== 'searching') return;
     if (order.auction_until) return; // уже на торгах — звонков приоритетным больше нет
     const parallel = order.is_sos ? all.dispatch.parallelSos : all.dispatch.parallel;
-    const ringing = await this.db.one<{ c: number }>(`select count(*)::int c from order_dispatch where order_id=$1 and status='ringing'`, [orderId]);
+    const ringing = await q.one<{ c: number }>(`select count(*)::int c from order_dispatch where order_id=$1 and status='ringing'`, [orderId]);
     const free = parallel - (ringing?.c ?? 0);
-    if (free <= 0) return;
+    if (free <= 0 || (queuedOnly && (ringing?.c ?? 0) !== 0)) return;
     const until = new Date(this.now().getTime() + all.dispatch.ringSeconds * 1000);
-    const next = await this.db.query<{ id: string; performer_id: string; distance_km: number | null }>(
+    const next = await q.query<{ id: string; performer_id: string; distance_km: number | null }>(
       `update order_dispatch set status='ringing', ring_until=$2, sent_at=$3
-        where id in (select d.id from order_dispatch d where d.order_id=$1 and d.status='queued'
+        where status='queued' and id in (select d.id from order_dispatch d where d.order_id=$1 and d.status='queued'
                        and not exists (select 1 from performer_time_reservations r where r.performer_id=d.performer_id
                          and r.status='confirmed' and r.ends_at>$3)
                        and not exists (select 1 from orders x where x.performer_id=d.performer_id and x.status in ('accepted','en_route','arrived','working','awaiting_confirmation') and not (x.status='awaiting_confirmation' and (
                    x.service='consult' or exists (
                      select 1 from order_unilateral_closures uc
                        where uc.order_id=x.id and uc.status in ('pending_client','disputed')))))
-                     order by d.rank limit $4)
+                     order by d.rank, d.id limit $4)
         returning id, performer_id, distance_km`,
       [orderId, until, this.now(), free],
     );
-    if (!next.length && (ringing?.c ?? 0) === 0) return this.auction.start(orderId);
+    for (const n of next) await this.event(q, orderId, null, 'ringing', { performerId: n.performer_id });
+    return { order, next, until, startAuction: !queuedOnly && !next.length && (ringing?.c ?? 0) === 0 };
+    });
+    if (!claimed) return;
+    const { order, next, until, startAuction } = claimed;
+    if (startAuction) return this.auction.start(orderId);
     const est = order.estimate;
     for (const n of next) {
-      await this.event(this.db, orderId, null, 'ringing', { performerId: n.performer_id });
+      // Do not send an invitation already cancelled by another foreground action.
+      if (!await this.db.one("select 1 from order_dispatch d join orders o on o.id=d.order_id where d.id=$1 and d.status='ringing' and d.ring_until>$2 and o.status='searching' and o.auction_until is null", [n.id,this.now()])) continue;
       await this.notifier.notify([n.performer_id], {
         type: 'incoming_call', orderId, number: order.number, service: order.service, sos: order.is_sos, problem: order.problem,
         address: order.address, road: order.site?.road ?? null, zone: est.zoneName, distanceKm: n.distance_km, brand: order.brand, callOut: est.callOut,
@@ -536,6 +543,19 @@ export class OrdersService {
         ttlSeconds: all.dispatch.ringSeconds,
       });
     }
+  }
+
+  /** Recover only persisted queued invitations; never recreate a search or restart an auction. */
+  async resumeQueuedDispatch(limit = 50) {
+    if (!Number.isSafeInteger(limit) || limit < 1 || limit > 100) throw new RangeError('Invalid recovery batch');
+    const rows = await this.db.query<{ id: string }>(
+      `select o.id from orders o
+         where o.status='searching' and o.auction_until is null and o.dispatch_started_at is not null
+           and exists(select 1 from order_dispatch d where d.order_id=o.id and d.status='queued')
+           and exists(select 1 from order_dispatch d where d.order_id=o.id and d.status in ('missed','declined','cancelled'))
+           and not exists(select 1 from order_dispatch d where d.order_id=o.id and d.status in ('ringing','bidding'))
+         order by o.dispatch_started_at,o.id limit $1`, [limit]);
+    for (const row of rows) await this.ringNext(row.id, true);
   }
 
   /** Раз в пару секунд: истёкшие вызовы → пропущенные, звоним следующему */
@@ -574,6 +594,7 @@ export class OrdersService {
     for (const orderId of new Set(missed.map((m) => m.order_id))) await this.ringNext(orderId);
     // A consultation cannot be accepted or billed just because the owner is silent.
     await this.applyLineTimers();
+    await this.resumeQueuedDispatch();
     return missed.length;
   }
 
