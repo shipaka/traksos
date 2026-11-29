@@ -103,6 +103,8 @@ try{
   await load.click();await calls(15);await resolve(14,[{...item,quantityMilli:'wrong'}]);
   await page.getByRole('alert').waitFor();
   assert.equal(await page.getByRole('button',{name:'Сохранить шаблон'}).count(),0);
+  await page.evaluate(()=>window.__identity({id:'B',roles:['master'],performer:{kind:'master'}},'performer','synthetic-B'));
+  assert.equal(await page.getByRole('region',{name:'Личные шаблоны работ'}).count(),0);
   await page.evaluate(()=>window.__identity({id:'B',roles:['client']},'client','synthetic-C'));
   assert.equal(await page.getByRole('region',{name:'Личные шаблоны работ'}).count(),0);
   assert.deepEqual(errors,[]);
