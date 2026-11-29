@@ -1,4 +1,4 @@
-import type { Db } from '../db/index.ts';
+import type { Db, Queryable } from '../db/index.ts';
 import { readPaymentLedgerEvidence } from './paymentLedgerEvidence.ts';
 
 /** Internal review only. The observation is produced from the canonical
@@ -6,7 +6,10 @@ import { readPaymentLedgerEvidence } from './paymentLedgerEvidence.ts';
  * inference, ledger correction, payment execution or automatic closure.
  */
 export async function observePaymentLedgerException(db:Db,paymentId:string) {
-  return db.tx(async q=>{
+  return db.tx(q=>observePaymentLedgerExceptionInTransaction(q,paymentId));
+}
+
+export async function observePaymentLedgerExceptionInTransaction(q:Queryable,paymentId:string) {
     const observed=await readPaymentLedgerEvidence(q,paymentId);
     if(observed.status!=='inconsistent')
       return {observation:observed.status,caseRecorded:false};
@@ -22,5 +25,4 @@ export async function observePaymentLedgerException(db:Db,paymentId:string) {
       do update set last_seen_at=greatest(payment_ledger_exception_evidence.last_seen_at,excluded.last_seen_at)`,
       [paymentId,observed.reason,observed.grossRecordedMinor??'',observed.linkedBalanceMinor??'']);
     return {observation:observed.status,caseRecorded:true};
-  });
 }
