@@ -9,9 +9,11 @@ test('order detail reconciles own period movements including unallocated rows an
     const client=await t.login('+79996663441');
     const a=await t.login('+79996663442','master');
     const b=await t.login('+79996663443','master');
+    const otherClient=await t.login('+79996663444');
     const v=ok(await t.api('POST','/api/vehicles',{brand:'DAF',model:'XF',plate:'А441АА178'},client.token));
-    const make=async()=>ok(await t.api('POST','/api/orders',{service:'consult',vehicleId:v.id},client.token)).order.id as string;
-    const first=await make(), second=await make();
+    const v2=ok(await t.api('POST','/api/vehicles',{brand:'DAF',model:'XF',plate:'А442АА178'},otherClient.token));
+    const first=ok(await t.api('POST','/api/orders',{service:'consult',vehicleId:v.id},client.token)).order.id as string;
+    const second=ok(await t.api('POST','/api/orders',{service:'consult',vehicleId:v2.id},otherClient.token)).order.id as string;
     const add=(actor:string,order:string|null,kind:string,amount:number,at='2026-11-29T12:00:00Z')=>t.db.query(
       "insert into ledger_entries(account,performer_id,order_id,kind,amount,created_at) values ('performer',$1,$2,$3,$4,$5)",[actor,order,kind,amount,at]);
     await add(a.id,first,'earning',2000000000);
@@ -35,6 +37,11 @@ test('order detail reconciles own period movements including unallocated rows an
     const total=await performerLedgerPeriod(t.db,a.id,period.fromDate,period.untilDate);
     assert.equal(all.reduce((s,x)=>s+BigInt(x.net),BigInt(page.unallocated!.net)).toString(),total.movements.net);
     const path='/api/performer/ledger/period/orders?fromDate=2026-11-29&untilDate=2026-11-30';
+    const httpPage=ok(await t.api('GET',path+'&limit=1',undefined,a.token));
+    assert.equal(httpPage.groups.length,1);
+    assert.ok(httpPage.nextAfterOrderId);
+    const httpNext=ok(await t.api('GET',path+'&limit=1&afterOrderId='+httpPage.nextAfterOrderId,undefined,a.token));
+    assert.equal(httpNext.nextAfterOrderId,null);
     const own=ok(await t.api('GET',path,undefined,b.token));
     assert.equal(own.totalOrderGroups,'1');
     assert.equal(own.groups[0].earnings,'888');
