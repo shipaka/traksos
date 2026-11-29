@@ -70,3 +70,26 @@ test('invalid timeouts are rejected explicitly', () => {
   for (const limit of [0, -1, Infinity, 1.5, 2_147_483_648])
     assert.throws(() => new BoundedInfrastructureProbe('postgres_roundtrip_ms', limit, async () => 1), RangeError);
 });
+
+test('sealed probe drains actual late I/O and rejects new samples without additional work', async () => {
+  let reject!: (e:Error)=>void;
+  let calls=0,drained=false;
+  const pending=new Promise<number>((_,r)=>{reject=r;});
+  const probe=new BoundedInfrastructureProbe('postgres_roundtrip_ms',10,()=>{
+    calls++;return pending;
+  });
+  assert.equal((await probe.sample()).status,'timeout');
+  const stop=probe.sealAndDrain().then(()=>{drained=true;});
+  await new Promise<void>(r=>setImmediate(r));
+  assert.equal(drained,false);
+  assert.equal(probe.inFlight,true);
+  assert.equal((await probe.sample()).status,'unavailable');
+  assert.equal(calls,1);
+  reject(new Error('synthetic late failure'));
+  await stop;
+  assert.equal(drained,true);
+  assert.equal(probe.inFlight,false);
+  await probe.sealAndDrain();
+  assert.equal((await probe.sample()).status,'unavailable');
+  assert.equal(calls,1);
+});
