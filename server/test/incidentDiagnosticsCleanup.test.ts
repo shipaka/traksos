@@ -52,3 +52,58 @@ test('journal outage does not suppress existing privacy cleanup', {timeout:60000
     assert.equal(deletes,1);assert.equal(result.outcome,'succeeded');assert.equal(result.journal,'unavailable');
   }finally{await t.close();}
 });
+
+test('a hung journal start cannot block cleanup or accumulate outstanding writes', {timeout:60000},async()=>{
+  const t=await setup();
+  let release!:()=>void;
+  const gate=new Promise<void>(r=>{release=r;});
+  let writes=0,deletes=0;
+  try{
+    const db:Db={...t.db,tx:async fn=>{writes++;await gate;throw Error('fixture unavailable');},
+      query:async(sql,params)=>{
+        if(sql.startsWith('delete from diagnostic_events'))deletes++;
+        return t.db.query(sql,params);
+      }};
+    const adapter=new IncidentDiagnosticsCleanup(db,60000,()=>at,10);
+    const first=await adapter.runOnce();
+    assert.equal(first.outcome,'succeeded');assert.equal(first.journalWrite,'timeout');
+    const second=await adapter.runOnce();
+    assert.equal(second.outcome,'succeeded');assert.equal(second.journalWrite,'saturated');
+    assert.equal(writes,1);assert.equal(deletes,2);
+  }finally{release();await t.close();}
+});
+
+test('a hung observation is reported as unknown journal persistence, not cleanup failure', {timeout:60000},async()=>{
+  const t=await setup();
+  let release!:()=>void;
+  const gate=new Promise<void>(r=>{release=r;});
+  let writes=0;
+  try{
+    const db:Db={...t.db,tx:async fn=>{
+      if(++writes===2){await gate;throw Error('fixture unavailable');}
+      return t.db.tx(fn);
+    }};
+    const result=await new IncidentDiagnosticsCleanup(db,60000,()=>at,1000).runOnce();
+    assert.equal(result.outcome,'succeeded');assert.equal(result.journal,'unavailable');
+    assert.equal(result.journalWrite,'timeout');
+    assert.equal((await t.db.one<{outcome:string}>('select outcome from incident_operations where correlation_id=$1',[result.correlationId]))?.outcome,'pending');
+  }finally{release();await t.close();}
+});
+
+test('concurrent cleanup callers share one actual deletion', {timeout:60000},async()=>{
+  const t=await setup();
+  let deletes=0,release!:()=>void;
+  const gate=new Promise<void>(r=>{release=r;});
+  try{
+    const db:Db={...t.db,query:async(sql,params)=>{
+      if(sql.startsWith('delete from diagnostic_events')){deletes++;await gate;}
+      return t.db.query(sql,params);
+    }};
+    const adapter=new IncidentDiagnosticsCleanup(db,60000,()=>at,1000);
+    const first=adapter.runOnce(),second=adapter.runOnce();
+    release();
+    const [a,b]=await Promise.all([first,second]);
+    assert.deepEqual(a,b);assert.equal(deletes,1);
+    assert.equal(a.outcome,'succeeded');
+  }finally{release();await t.close();}
+});
