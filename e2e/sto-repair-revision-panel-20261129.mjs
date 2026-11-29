@@ -28,8 +28,10 @@ const bundle=await build({
     });
     b.onLoad({filter:/./,namespace:'synthetic'},a=>({loader:'js',resolveDir:process.cwd(),
       contents:a.path==='api'?`
+        export class ApiError extends Error{constructor(status,code,message){super(message);this.status=status;this.code=code;}}
         export const getToken=()=>window.__mock.token;
-        export const get=path=>new Promise((resolve,reject)=>window.__mock.calls.push({path,resolve,reject}));
+        export const get=path=>new Promise((resolve,reject)=>window.__mock.calls.push({path,method:'GET',resolve,reject}));
+        export const post=(path,body)=>new Promise((resolve,reject)=>window.__mock.calls.push({path,method:'POST',body,resolve,reject}));
       `:`import {createContext,useContext} from 'react';
         export const TestContext=createContext(null);
         export const useMe=()=>useContext(TestContext);`}));
@@ -84,6 +86,50 @@ try{
   await resolve(8,{items:[{...r,version:3}],nextBefore:null});
   await page.getByRole('alert').waitFor();
   assert.equal(await page.getByText('Итоговые работы согласованы',{exact:true}).count(),0);
+  // A station can create a proposal, but a lost response must keep the exact key.
+  await page.evaluate(({booking})=>window.__identity({id:'C',roles:['service'],owner_id:null},'service','synthetic-C',booking),{booking});
+  await load.click();await calls(10);
+  const initial={bookingStatus:'diagnostics',revision:null,finalState:'no_revision',currentWork:null,recordedReport:null,recordedApprovalAt:null};
+  await resolve(9,initial);await calls(11);await resolve(10,{items:[],nextBefore:null});
+  await page.getByLabel('Работы, ₽',{exact:true}).fill('15000,01');
+  await page.getByLabel('Скидка на работы, ₽',{exact:true}).fill('15001');
+  await page.getByRole('button',{name:'Подготовить отправку сметы'}).click();
+  await page.getByRole('alert').waitFor();
+  assert.equal(await page.evaluate(()=>window.__mock.calls.length),11);
+  await page.getByLabel('Скидка на работы, ₽',{exact:true}).fill('1000');
+  await page.getByLabel('Запчасти, ₽',{exact:true}).fill('30000');
+  await page.getByRole('button',{name:'Подготовить отправку сметы'}).click();
+  const confirm=page.getByRole('button',{name:'Подтвердить действие'});
+  await confirm.waitFor();
+  assert.equal(await page.evaluate(()=>window.__mock.calls.length),11);
+  await confirm.click();await calls(12);
+  const payload=i=>page.evaluate(i=>{const {path,method,body}=window.__mock.calls[i];return {path,method,body};},i);
+  const first=await payload(11);
+  assert.equal(first.path,base+'/station/submit');
+  assert.equal(first.body.expectedVersion,0);
+  assert.deepEqual(first.body.amounts,{work:1500001,parts:3000000,workDiscount:100000,partsDiscount:0});
+  assert.match(first.body.requestKey,/^[a-f0-9]{32}$/);
+  await page.evaluate(()=>window.__mock.calls[11].reject(new Error('lost response')));
+  const retry=page.getByRole('button',{name:'Повторить тот же запрос'});
+  await retry.waitFor();
+  assert.equal(await load.isDisabled(),true);
+  await retry.click();await calls(13);assert.deepEqual(await payload(12),first);
+  const sent={...r,version:1,status:'sent',reason:null,decidedAt:null,amounts:first.body.amounts,totals:{work:1400001,parts:3000000,total:4400001}};
+  await resolve(12,sent);await calls(14);
+  const submitted={...initial,revision:sent,finalState:'estimate_not_accepted'};
+  await resolve(13,submitted);await calls(15);await resolve(14,{items:[sent],nextBefore:null});
+  await page.getByRole('button',{name:'Отозвать смету'}).waitFor();
+  assert.equal(await page.getByRole('button',{name:'Принять смету'}).count(),0);
+  await page.evaluate(({booking})=>window.__identity({id:'B',roles:['client'],owner_id:null},'client','synthetic-B',booking),{booking});
+  await load.click();await calls(16);await resolve(15,submitted);await calls(17);await resolve(16,{items:[sent],nextBefore:null});
+  await page.getByRole('button',{name:'Принять смету'}).click();
+  await confirm.click();await calls(18);
+  assert.deepEqual(await payload(17),{path:base+'/customer/decide',method:'POST',body:{version:1,decision:'accepted'}});
+  const accepted={...sent,status:'accepted',decidedAt:at};
+  await resolve(17,accepted);await calls(19);
+  await resolve(18,{...initial,revision:accepted,finalState:'not_ready'});await calls(20);
+  await resolve(19,{items:[accepted],nextBefore:null});
+  await page.getByText('Работы ещё не подтверждены как готовые',{exact:true}).waitFor();
   await page.evaluate(({booking})=>window.__identity({id:'B',roles:['client'],owner_id:'fleet'},'client','synthetic-B',booking),{booking});
   assert.equal(await page.getByRole('region',{name:'Согласование сметы СТО'}).count(),0);
   assert.deepEqual(errors,[]);
