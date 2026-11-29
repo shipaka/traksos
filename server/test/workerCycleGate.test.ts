@@ -1,5 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
+import pg from 'pg';
 import { WorkerCycleGate } from '../src/services/workerCycleGate.ts';
 
 const testDb = process.env.TEST_DATABASE_URL ?? 'postgres://postgres@127.0.0.1:5432/traksos_test';
@@ -69,4 +71,45 @@ test('invalid configuration and unregistered worker names fail closed', async ()
   const gate = new WorkerCycleGate(testDb, 1, 100);
   await assert.rejects(gate.run('constructor' as never, async () => assert.fail('unknown worker')), RangeError);
   assert.equal(gate.pending, 0);
+});
+
+test('lost lock session does not falsely complete old cycle; next owner can enter before it settles', { timeout: 15000 }, async () => {
+  // Terminate ONLY the unique dedicated connection created by this test.
+  // Never stop the database or any unrelated session.
+  const url = new URL(testDb);
+  assert.match(decodeURIComponent(url.pathname), /test/i, 'requires disposable test database');
+  const applicationName = 'traksos-gate-test-' + randomUUID();
+  url.searchParams.set('application_name', applicationName);
+  const a = new WorkerCycleGate(url.toString(), 1, 2000);
+  const b = new WorkerCycleGate(testDb, 1, 2000);
+  const control = new pg.Client({ connectionString: testDb, connectionTimeoutMillis: 2000, query_timeout: 4000 });
+  await control.connect();
+  const entered = barrier(), finish = barrier();
+  const first = a.run('orders', async () => {
+    entered.release();
+    await finish.wait;
+  });
+  try {
+    await Promise.race([entered.wait, first.then(() => assert.fail('first cycle did not enter'))]);
+    const sessions = await control.query<{ pid: number }>(
+      'select pid from pg_stat_activity where datname=current_database() and usename=current_user and application_name=$1 and pid<>pg_backend_pid()',
+      [applicationName]);
+    assert.equal(sessions.rows.length, 1);
+    const pid = sessions.rows[0].pid;
+    const stopped = await control.query<{ stopped: boolean }>(
+      'select pg_terminate_backend($1::int, 2000::bigint) as stopped', [pid]);
+    assert.equal(stopped.rows[0]?.stopped, true);
+    // The old operation is still in flight. Session locks cannot fence
+    // arbitrary external effects after connection loss.
+    assert.equal(a.pending, 1);
+    assert.deepEqual(await b.run('orders', async () => {}), { status: 'completed' });
+    assert.deepEqual(await a.run('orders', async () => assert.fail('local replay')), { status: 'skipped', reason: 'local_busy' });
+    finish.release();
+    assert.deepEqual(await first, { status: 'uncertain' });
+    assert.equal(a.pending, 0);
+  } finally {
+    finish.release();
+    await first;
+    await control.end();
+  }
 });
