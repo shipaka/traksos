@@ -64,6 +64,10 @@ export function createRegionalDemandScopeRegistry(db:Db,enabled:boolean,environm
       if(!id.safeParse(scopeId).success)throw bad('invalid_scope','Некорректный идентификатор области');
       const e=byId.get(scopeId);
       if(!e)throw notFound();
+      const step=e.cadenceSeconds*1000;
+      if(!(from instanceof Date)||!(until instanceof Date)||!Number.isFinite(+from)||!Number.isFinite(+until)||
+        +from%step!==0||+until%step!==0||+until<=+from||+until-+from>30*86400000)
+        throw bad('invalid_report_period','Период до 30 суток, границы кратны интервалу наблюдений');
       // Existing report independently rechecks admin ACL in its read snapshot.
       return {...await readRegionalDemandAdminReport(db,actorId,e as FixedSupplyScope,from,until,e.review,environment),
         configuration:publicScope(e)};
