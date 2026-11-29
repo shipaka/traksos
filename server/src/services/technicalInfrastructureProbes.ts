@@ -10,26 +10,34 @@ export type ProbeReading =
   | { metric: InfrastructureMetric; atMs: number; status: 'busy' | 'timeout' | 'unavailable'; value: null };
 
 export class BoundedInfrastructureProbe {
-  private active = false;
+  private active: Promise<ProbeReading> | null = null;
+  private sealed = false;
   constructor(private readonly metric: InfrastructureMetric, private readonly timeoutMs: number,
     private readonly read: () => Promise<number>, private readonly now = Date.now) {
     if (!Number.isSafeInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > 2_147_483_647)
       throw new RangeError('invalid probe timeout');
   }
-  get inFlight(): boolean { return this.active; }
+  get inFlight(): boolean { return this.active !== null; }
+
+  // Prevent new I/O, then await the actual operation, not its reporting deadline.
+  async sealAndDrain(): Promise<void> {
+    this.sealed = true;
+    await this.active;
+  }
 
   async sample(): Promise<ProbeReading> {
     const absent = (status: 'busy' | 'timeout' | 'unavailable'): ProbeReading =>
       ({ metric: this.metric, atMs: this.now(), status, value: null });
+    if (this.sealed) return absent('unavailable');
     if (this.active) return absent('busy');
-    this.active = true;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const actual = Promise.resolve().then(() => this.read()).then(
       (value): ProbeReading => Number.isFinite(value) && value >= 0
         ? { metric: this.metric, atMs: this.now(), status: 'observed', value }
         : absent('unavailable'),
       () => absent('unavailable')
-    ).finally(() => { this.active = false; });
+    ).finally(() => { this.active = null; });
+    this.active = actual;
     try {
       return await Promise.race([actual, new Promise<ProbeReading>(resolve => {
         timer = setTimeout(() => resolve(absent('timeout')), this.timeoutMs);
