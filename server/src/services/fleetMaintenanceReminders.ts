@@ -1,7 +1,7 @@
 import type { Db } from '../db/index.ts';
 import { bad, forbidden } from '../http/router.ts';
 
-const activeOwner = "status='active' and deleted_at is null and owner_id is null and 'client'=any(roles) and not ('driver'=any(roles))";
+const activeOwner = "status='active' and deleted_at is null and delete_requested_at is null and admin_preview_until is null and owner_id is null and 'client'=any(roles) and not ('driver'=any(roles))";
 const moscowToday = "(now() at time zone 'Europe/Moscow')::date";
 
 /** Owner identity comes from the authenticated session, never request data.
@@ -24,7 +24,7 @@ export async function setFleetReminderDays(db:Db, actorId:string, days:unknown) 
 export async function getFleetReminderDays(db:Db,actorId:string):Promise<number[]> {
   const row=await db.one<{lead_days:number[]}>(`select coalesce(p.lead_days,'{}'::int[]) as lead_days
     from users u left join fleet_maintenance_reminder_preferences p on p.owner_id=u.id
-    where u.id=$1 and u.status='active' and u.deleted_at is null and u.owner_id is null
+    where u.id=$1 and u.status='active' and u.deleted_at is null and u.delete_requested_at is null and u.admin_preview_until is null and u.owner_id is null
       and 'client'=any(u.roles) and not ('driver'=any(u.roles))`,[actorId]);
   if(!row)throw forbidden('Напоминания доступны владельцу автопарка');
   return row.lead_days;
@@ -49,6 +49,7 @@ export async function storeFleetReminderBatch(db:Db,ownerId:string,limit=100) {
       r.due_on::text as "dueOn",d.days as "leadDays"
     from latest r join fleet_maintenance_reminder_preferences p on p.owner_id=$1
     join users u on u.id=p.owner_id and u.status='active' and u.deleted_at is null
+      and u.delete_requested_at is null and u.admin_preview_until is null
       and u.owner_id is null and 'client'=any(u.roles) and not ('driver'=any(u.roles))
     cross join lateral unnest(p.lead_days) as d(days)
     where r.due_on=${moscowToday}+d.days

@@ -15,6 +15,7 @@ async function lockOwnedVehicle(q: Queryable, actorId: string, vehicleId: string
   const vehicle = await q.one('select id from vehicles where id=$1 and owner_id=$2 for update', [vehicleId, actorId]);
   if (!vehicle) throw notFound('Машина не найдена');
   const actor = await q.one(`select id from users where id=$1 and status='active' and deleted_at is null
+    and delete_requested_at is null and admin_preview_until is null
     and owner_id is null and 'client'=any(roles) and not ('driver'=any(roles)) for share`, [actorId]);
   if (!actor) throw forbidden('Сроки обслуживания подтверждает владелец автопарка');
 }
