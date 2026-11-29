@@ -1,6 +1,6 @@
 import type { Db } from '../db/index.ts';
 import type { SettingsService } from './settings.ts';
-import { bad, forbidden, notFound, type AuthUser } from '../http/router.ts';
+import { bad, conflict, forbidden, notFound, type AuthUser } from '../http/router.ts';
 import { slot, endOfMoscowDay, validSchedule, type Schedule } from '../domain/schedule.ts';
 import { normalizePhone } from '../util.ts';
 import { plausibleGpsStep } from '../domain/geo.ts';
@@ -336,6 +336,13 @@ export class ProfilesService {
       const car = await q.one<{ driver_id: string | null }>(
         'select driver_id from vehicles where id=$1 and owner_id=$2 for update', [id, user.id]);
       if (!car) throw notFound();
+      // Preserve consent and grant evidence until an explicit archival policy exists.
+      // The existing vehicle FOR UPDATE lock also serializes the staged writers.
+      const history = await q.one<{ retained: boolean }>(`select
+        exists(select 1 from fleet_organization_vehicle_scopes where vehicle_id=$1)
+        or exists(select 1 from fleet_vehicle_transfer_proposals where vehicle_id=$1) as retained`, [id]);
+      if (history?.retained)
+        throw conflict('vehicle_history_retained', 'Машину нельзя удалить: сохранена история полномочий или передачи. Обратитесь в поддержку.');
       await q.query('delete from vehicles where id=$1 and owner_id=$2', [id, user.id]);
       if (car.driver_id) {
         await q.query(`update users set owner_id=null where id=$1 and owner_id=$2
