@@ -29,7 +29,11 @@ test('quality review checks live staff, source status, stale revision and indepe
     const results=await Promise.allSettled([service.append(a,cause,confirm),service.append(a,cause,confirm)]);
     assert.equal(results.filter(r=>r.status==='fulfilled').length,1);
     assert.equal(results.filter(r=>r.status==='rejected'&&r.reason.code==='quality_stale_revision').length,1);
+    assert.equal(await service.confirmationFreshness(cause),'current');
+    await t.db.query("update mod_cases set decision_note='Updated evidence' where id=$1",[source]);
+    assert.equal(await service.confirmationFreshness(cause),'stale');
     await service.append(a,cause,{expectedRevision:2,state:'appealed',reason:'Appeal received for review'});
+    assert.equal(await service.confirmationFreshness(cause),'not_confirmed');
     await assert.rejects(service.append(a,cause,{expectedRevision:3,state:'reversed',reason:'Independent review required'}),{status:403});
     await t.db.query("update mod_cases set status='open',decision=null,decided_at=null where id=$1",[source]);
     await assert.rejects(service.append(b,cause,{...confirm,expectedRevision:3}),{code:'quality_evidence_unresolved'});
