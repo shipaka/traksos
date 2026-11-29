@@ -1,6 +1,6 @@
 // Guest-only analytics transport. Importing this module performs NO collection,
 // network request, persistent storage or DOM inspection.
-export const guestServiceIds=['electric','diag','air','autonomy','tyre','hydraulics','tow','consult','ecu'] as const;
+export const guestServiceIds=['electric','diag','air','autonomy','tyre','hydraulics','tow','consult','ecu','van','sto','parts','insurance','inspection','sos','driver_air'] as const;
 export type GuestServiceId=typeof guestServiceIds[number];
 export type GuestEventKind='view'|'click'|'search_start'|'card_open'|'form_start'|'call_attempt';
 const services=new Set<string>(guestServiceIds);
