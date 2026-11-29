@@ -346,7 +346,8 @@ export function createApp(d: Deps) {
   const profileWithTemplateCapability = async (c: AuthedCtx) => {
     const profile = await profiles.me(c.user);
     if (!masterWorkTemplatesEnabled || !c.user.roles.includes('master') || profile.performer?.kind !== 'master') return profile;
-    return {...profile,masterWorkTemplatesEnabled:true};
+    const eligible = await d.db.one("select id from users where id=$1 and status='active' and 'master'=any(roles) and deleted_at is null and delete_requested_at is null and admin_preview_until is null",[c.user.id]);
+    return eligible ? {...profile,masterWorkTemplatesEnabled:true} : profile;
   };
   r.get('/api/me', true, profileWithTemplateCapability);
   r.patch('/api/me', true, async (c: AuthedCtx) => {
