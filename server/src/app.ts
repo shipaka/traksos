@@ -72,6 +72,7 @@ import { defaultSettings } from './domain/defaults.ts';
 import { validStages, type VerifiedRoadEta } from './domain/progressiveSos.ts';
 import { diagnosticFilters } from './domain/diagnosticFilters.ts';
 import { DiagnosticWriteBudget } from './services/diagnosticWriteBudget.ts';
+import { registerIncidentAdminRoutes } from './http/incidentAdminRoutes.ts';
 import { config, isProd } from './config.ts';
 
 export interface Deps {
@@ -216,6 +217,8 @@ export function createApp(d: Deps) {
       [status, category, since, until, requestId, limit]);
     return { rows, retentionDays: 30 };
   });
+
+  registerIncidentAdminRoutes(r, d.db);
 
   // Служебное ----------------------------------------------------------------
   r.get('/api/health', false, async () => ({ ok: true, db: (await d.db.one('select 1 as ok'))?.ok === 1, time: now(), sandbox: config.sandboxInstance, buildRevision: config.buildRevision, sandboxHandoffVersion: SANDBOX_HANDOFF_PROTOCOL }));
