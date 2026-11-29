@@ -68,6 +68,17 @@ PY
 else
   echo "Существующий deploy/.env не изменён."
 fi
+# The first-run administrator prompt can take time; refuse a changed checkout.
+[[ "$(git -C "$BASE/.." branch --show-current)" == main ]] &&
+  [[ "$(git -C "$BASE/.." rev-parse HEAD)" == "$TRAKSOS_RELEASE_REV" ]] || {
+  echo "Checkout changed during launch preparation" >&2; exit 1;
+}
+checkout_status="$(git -C "$BASE/.." status --porcelain --untracked-files=no)" || {
+  echo "Cannot verify checkout status" >&2; exit 1;
+}
+[[ -z "$checkout_status" ]] || {
+  echo "Tracked checkout changed during launch preparation" >&2; exit 1;
+}
 echo "Точный релиз: ${TRAKSOS_RELEASE_REV:0:12} (mutable latest запрещён)"
 echo "Проверка Docker Compose..."
 docker compose config --quiet
