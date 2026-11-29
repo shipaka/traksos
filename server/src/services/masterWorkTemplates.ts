@@ -68,6 +68,18 @@ export class MasterWorkTemplates {
   async list(a:AuthUser){
     return this.db.tx(async q=>{await this.owner(q,a,false);return this.active(q,a.id);});
   }
+  /** Archive is read-only; UUID keyset provides a stable bounded page.
+   * Refresh from the start to discover items archived since the previous page. */
+  async archived(a:AuthUser,afterTemplateId?:string){
+    const after=afterTemplateId===undefined?null:id(afterTemplateId);
+    return this.db.tx(async q=>{
+      await this.owner(q,a,false);
+      const rows=await q.query<Revision>('select * from (select distinct on (template_id) '+columns+
+        ' from master_work_template_revisions where owner_id=$1 and ($2::uuid is null or template_id>$2::uuid) order by template_id,revision desc) t where archived order by "templateId" limit 51',[a.id,after]);
+      const items=rows.slice(0,50);
+      return {items,nextAfter:rows.length>50?items[items.length-1]!.templateId:null};
+    });
+  }
   async history(a:AuthUser,templateId:string,beforeRevision?:number){
     const key=id(templateId);
     if(beforeRevision!==undefined)version(beforeRevision);
