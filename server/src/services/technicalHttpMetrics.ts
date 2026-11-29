@@ -1,7 +1,6 @@
 // #336: bounded process-local HTTP response aggregates, no request identity or
 // database I/O. This describes observed Node responses, not client-side latency.
 import { performance } from 'node:perf_hooks';
-import type { ServerResponse } from 'node:http';
 
 type Bucket={completed:number;serverErrors:number;abandoned:number;invalid:number;histogram:number[]};
 export interface HttpMetricPolicy {
@@ -10,6 +9,9 @@ export interface HttpMetricPolicy {
   minResponses:number;
   durationBoundsMs:readonly number[];
 }
+type ResponseObservation={statusCode:number;writableFinished:boolean;
+  once(event:'finish'|'close',listener:()=>void):unknown;
+  removeListener(event:'finish'|'close',listener:()=>void):unknown};
 type Percentile={upperBoundMs:number|null;state:'observed'|'insufficient'|'overflow'|'invalid'};
 const safe=(n:number)=>Number.isSafeInteger(n)&&n>=0;
 export class TechnicalHttpMetrics {
@@ -56,7 +58,7 @@ export class TechnicalHttpMetrics {
   }
   // Attach only once per selected request, before the handler begins.
   // 'finish' means written to Node transport, not received by the client.
-  observeResponse(response:Pick<ServerResponse,'once'|'removeListener'|'statusCode'|'writableFinished'>):void{
+  observeResponse(response:ResponseObservation):void{
     const started=this.now();
     let done=false;
     const finish=()=>complete(response.statusCode);
