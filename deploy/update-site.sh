@@ -6,10 +6,16 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
 fail() { echo "ERROR: $*" >&2; exit 1; }
+# Cooperative, host-wide lock, acquired before any release checks or Docker writes.
+source "$ROOT/deploy/release-lock.sh" || fail "Release lock helper unavailable"
+umask 077
+acquire_release_lock /run/lock/traksos-release.lock ||
+  fail "Another release is running or host lock is unavailable. No deployment started."
 command -v docker >/dev/null || fail "Docker unavailable"
 docker compose version >/dev/null 2>&1 || fail "Docker Compose unavailable"
 [[ "$(git branch --show-current)" == main ]] || fail "Expected the main branch"
-[[ -z "$(git status --porcelain --untracked-files=no)" ]] || fail "Tracked local changes detected. Resolve them before release."
+checkout_status="$(git status --porcelain --untracked-files=no)" || fail "Cannot verify checkout status"
+[[ -z "$checkout_status" ]] || fail "Tracked local changes detected. Resolve them before release."
 # Fail BEFORE a database dump or container replacement if a stale main checkout
 # lacks the exact approved owner PC / Android sources and bundled photographs.
 # These are source-presence gates; full screenshot acceptance is still CI-only.
@@ -59,7 +65,8 @@ db="$(docker compose ps -q db)"
   fail "Database container is not running. Do not deploy."
 mkdir -p backups
 umask 077
-backup="backups/pre-release-$(date -u +%Y%m%d-%H%M%S).dump"
+backup="$(mktemp "backups/pre-release-$(date -u +%Y%m%d-%H%M%S)-XXXXXXXX.dump")" ||
+  fail "Cannot reserve a unique backup file. App has not been touched."
 # A pg_dump --custom archive is required before a release that has schema migrations.
 echo "Creating PostgreSQL backup (contents are never shown) ..."
 if ! docker compose exec -T db pg_dump -U traksos -Fc traksos > "$backup"; then
@@ -79,7 +86,7 @@ docker compose build app || fail "Build failed. Existing app still running."
 release_tag="ghcr.io/shipaka/traksos:$TRAKSOS_RELEASE_REV"
 release_image="$(docker image inspect -f '{{.Id}}' "$release_tag")" || fail "Built image unavailable"
 [[ "$release_image" =~ ^sha256:[0-9a-f]{64}$ ]] || fail "Invalid built image identity"
-# Compare against the operator-selected Git SHA, never the container\'s own environment.
+# Compare against the operator-selected Git SHA, never the container environment.
 release_health() {
   local mode="$1"; shift
   "$@" node -e 'fetch("http://127.0.0.1:8080/api/health",{redirect:"error",signal:AbortSignal.timeout(3000)}).then(async r=>{const j=await r.json();process.exit(r.ok&&j.db===true&&j.sandbox===(process.argv[2]==="sandbox")&&j.buildRevision===process.argv[1]?0:1)}).catch(()=>process.exit(1))' "$TRAKSOS_RELEASE_REV" "$mode"
@@ -135,7 +142,7 @@ sandbox_volume="$(docker inspect -f '{{range .Mounts}}{{if eq .Destination "/var
 [[ -n "$prod_volume" && -n "$sandbox_volume" && "$prod_volume" != "$sandbox_volume" ]] ||
   fail "Sandbox and production DB volumes are not isolated. Production unchanged."
 echo "Testing release image on isolated sandbox ..."
-"${sandbox_compose[@]}" up -d --no-deps sandbox-app ||
+"${sandbox_compose[@]}" up -d --no-deps --no-build --pull never sandbox-app ||
   fail "Sandbox update failed. Production unchanged."
 sandbox_ready=0
 for attempt in $(seq 1 30); do
@@ -150,9 +157,15 @@ done
 assert_release_image "$("${sandbox_compose[@]}" ps -q sandbox-app)"
 [[ "$(docker image inspect -f '{{.Id}}' "$release_tag")" == "$release_image" ]] ||
   fail "Release tag changed after sandbox verification. Production unchanged."
+[[ "$(git -C "$ROOT" rev-parse HEAD)" == "$TRAKSOS_RELEASE_REV" ]] ||
+  fail "Checkout revision changed during release. Production unchanged."
+[[ "$(git -C "$ROOT" branch --show-current)" == main ]] ||
+  fail "Checkout branch changed during release. Production unchanged."
+checkout_status="$(git -C "$ROOT" status --porcelain --untracked-files=no)" || fail "Cannot verify checkout status"
+[[ -z "$checkout_status" ]] || fail "Checkout changed during release. Production unchanged."
 echo "Sandbox release checks passed."
 echo "Replacing only the app service (no volume deletion, no compose down) ..."
-docker compose up -d --no-deps app || fail "App restart failed. Check docker compose logs app"
+docker compose up -d --no-deps --no-build --pull never app || fail "App restart failed. Check docker compose logs app"
 ready=0
 for attempt in $(seq 1 30); do
   if release_health production docker compose exec -T app >/dev/null 2>&1; then
