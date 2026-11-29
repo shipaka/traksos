@@ -4,7 +4,7 @@ import { canDecideRepairRevision, repairTotals, type RepairAmounts, type RepairR
 
 type Side = 'station' | 'customer';
 type Decision = 'accepted' | 'rejected' | 'withdrawn' | 'superseded';
-type Booking = { id: string; client_id: string; center_id: string; status: string };
+type Booking = { id: string; client_id: string; center_id: string; status: string; sto_work_generation: string };
 type Stored = { booking_id: string; version: string; author_id: string; decision_actor_id: string | null; work_amount: string; parts_amount: string;
   work_discount: string; parts_discount: string; status: RepairRevision['status']; reason: string | null;
   submitted_at: Date; decided_at: Date | null };
@@ -35,7 +35,7 @@ export class StoRepairRevisions {
        and delete_requested_at is null and admin_preview_until is null for share`, [user.id]);
     const role = side === 'station' ? 'service' : 'client';
     if (!actor || !actor.roles.includes(role) || !user.roles.includes(role)) throw forbidden();
-    const booking = await q.one<Booking>('select id,client_id,center_id,status from service_bookings where id=$1 for update', [id]);
+    const booking = await q.one<Booking>('select id,client_id,center_id,status,sto_work_generation::text from service_bookings where id=$1 for update', [id]);
     if (!booking) throw notFound();
     if (side === 'customer') {
       if (actor.owner_id || actor.id !== booking.client_id) throw forbidden();
@@ -96,9 +96,11 @@ export class StoRepairRevisions {
       return view((await this.latest(q,id))!);
     });
   }
-  private async finalCandidate(q: Queryable, id: string, version: number, booking: Booking) {
+  private async finalCandidate(q: Queryable, id: string, version: number, generation: number, booking: Booking) {
     if (!Number.isSafeInteger(version) || version < 1) throw bad('sto_revision_version');
     if (booking.status !== 'ready') throw conflict('sto_final_not_ready');
+    if (!Number.isSafeInteger(generation) || generation<0) throw bad('sto_work_generation');
+    if (Number(booking.sto_work_generation)!==generation) throw conflict('sto_final_work_changed');
     const last = await this.latest(q,id);
     if (!last || Number(last.version) !== version || last.status !== 'accepted')
       throw conflict('sto_final_revision_changed');
@@ -106,37 +108,37 @@ export class StoRepairRevisions {
   }
 
   /** Explicit station attestation of the current completed work, not payment. */
-  async reportFinal(user: AuthUser, id: string, version: number) {
+  async reportFinal(user: AuthUser, id: string, version: number, generation: number) {
     return this.db.tx(async q => {
       const booking = await this.scope(q,user,id,'station',false);
-      const revision = await this.finalCandidate(q,id,version,booking);
-      await q.query(`insert into sto_repair_final_reports(booking_id,version,station_actor_id,ready_at,works)
-        select id,$2,$3,ready_at,works from service_bookings
+      const revision = await this.finalCandidate(q,id,version,generation,booking);
+      await q.query(`insert into sto_repair_final_reports(booking_id,version,station_actor_id,ready_at,works,work_generation)
+        select id,$2,$3,ready_at,works,sto_work_generation from service_bookings
         where id=$1 and status='ready' and ready_at is not null and cardinality(works)>0
         on conflict (booking_id,version) do nothing`, [id,version,user.id]);
       const report = await q.one<{station_actor_id:string}>(`select f.station_actor_id from sto_repair_final_reports f
-        join service_bookings b on b.id=f.booking_id and b.ready_at=f.ready_at and b.works=f.works
+        join service_bookings b on b.id=f.booking_id and b.ready_at=f.ready_at and b.works=f.works and b.sto_work_generation=f.work_generation
         where f.booking_id=$1 and f.version=$2`, [id,version]);
       if (!report || report.station_actor_id !== user.id) throw conflict('sto_final_report_changed');
-      return { revision, reported:true };
+      return { revision, reported:true, generation };
     });
   }
 
   /** Payer explicitly confirms the reported final work and amount; never
    * infer this from prior estimate acceptance or issue an invoice here. */
-  async approveFinal(user: AuthUser, id: string, version: number) {
+  async approveFinal(user: AuthUser, id: string, version: number, generation: number) {
     return this.db.tx(async q => {
       const booking = await this.scope(q,user,id,'customer',false);
-      const revision = await this.finalCandidate(q,id,version,booking);
+      const revision = await this.finalCandidate(q,id,version,generation,booking);
       const report = await q.one(`select f.version from sto_repair_final_reports f
-        join service_bookings b on b.id=f.booking_id and b.ready_at=f.ready_at and b.works=f.works
+        join service_bookings b on b.id=f.booking_id and b.ready_at=f.ready_at and b.works=f.works and b.sto_work_generation=f.work_generation
         where f.booking_id=$1 and f.version=$2`, [id,version]);
       if (!report) throw conflict('sto_final_report_required');
       await q.query(`insert into sto_repair_final_approvals(booking_id,version,payer_actor_id)
         values ($1,$2,$3) on conflict (booking_id,version) do nothing`, [id,version,user.id]);
       const approval = await q.one<{payer_actor_id:string}>('select payer_actor_id from sto_repair_final_approvals where booking_id=$1 and version=$2', [id,version]);
       if (approval?.payer_actor_id !== user.id) throw conflict('sto_final_approval_changed');
-      return { revision, approved:true };
+      return { revision, approved:true, generation };
     });
   }
 
@@ -156,7 +158,7 @@ export class StoRepairRevisions {
         participants_valid:boolean|null;report_actor_matches:boolean|null;approval_actor_matches:boolean|null;
       }>(`
         select b.ready_at,b.works,f.reported_at,f.ready_at as report_ready_at,f.works as report_works,
-          a.approved_at,(b.ready_at=f.ready_at and b.works=f.works) as work_matches,
+          a.approved_at,(b.ready_at=f.ready_at and b.works=f.works and b.sto_work_generation=f.work_generation) as work_matches,
           (p.id is not null and p.owner_id is null and 'client'=any(p.roles) and p.status='active'
            and p.deleted_at is null and p.delete_requested_at is null and p.admin_preview_until is null
            and s.id is not null and 'service'=any(s.roles) and s.status='active'
@@ -173,7 +175,7 @@ export class StoRepairRevisions {
         left join sto_repair_final_approvals a on a.booking_id=f.booking_id and a.version=f.version
         where b.id=$1`,[id,revision.version]);
       const currentWork=booking.status==='ready' && row?.ready_at && row.works?.length
-        ? {readyAt:row.ready_at,works:row.works} : null;
+        ? {readyAt:row.ready_at,works:row.works,generation:Number(booking.sto_work_generation)} : null;
       const recordedReport=row?.reported_at && row.report_ready_at && row.report_works
         ? {reportedAt:row.reported_at,readyAt:row.report_ready_at,works:row.report_works,
           matchesCurrentWork:row.work_matches===true} : null;
