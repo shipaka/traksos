@@ -75,7 +75,7 @@ export function AdminDiagnostics() {
   return <section className="stack">
     <p className="note">Ошибки входа и сервера. Без паролей, SMS-кодов и номеров телефонов. Хранение — 30 дней, затем автоматическая очистка при обращении к журналу или записи нового события.</p>
     <div className="grid2">
-      <label>Категория<select className="field" value={category} onChange={e => setCategory(e.target.value)}><option value="">Все</option><option value="http_server_error">Ошибка сервера</option><option value="auth_login_rejected">Отказ во входе</option></select></label>
+      <label>Категория<select className="field" value={category} onChange={e => setCategory(e.target.value)}><option value="">Все</option><option value="http_server_error">Ошибка сервера</option><option value="auth_login_rejected">Отказ во входе</option><option value="auth_sms_request_rejected">Ошибка запроса SMS</option></select></label>
       <label>HTTP-код<input className="field" type="number" min="400" max="599" value={status} onChange={e => setStatus(e.target.value)} /></label>
       <label>С<input className="field" type="datetime-local" value={since} onChange={e => setSince(e.target.value)} /></label>
       <label>По<input className="field" type="datetime-local" value={until} onChange={e => setUntil(e.target.value)} /></label>
