@@ -22,7 +22,7 @@ export function publicAnalyticsOptions(env:NodeJS.ProcessEnv,publicUrl:string,sa
 }
 // Pilot scope: real existing on-demand service IDs only. Extend after
 // reconciling the actual UI taxonomy; not a replacement for that catalogue.
-const allowedServices=new Set(['electric','diag','air','autonomy','tyre','hydraulics','tow','consult','ecu']);
+const allowedServices=new Set(['electric','diag','air','autonomy','tyre','hydraulics','tow','consult','ecu','van','sto','parts','insurance','inspection','sos','driver_air']);
 const consent=z.object({consent:z.literal(true),policyRevision:z.string().max(40)}).strict();
 const revoke=z.object({sessionId:z.string().uuid()}).strict();
 
