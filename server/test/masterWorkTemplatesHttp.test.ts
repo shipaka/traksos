@@ -39,6 +39,7 @@ test('master template integration is opt-in and isolated on actual authenticated
     ok(await t.api('POST',path+'/'+key+'/archive',{expectedRevision:1},a.token));
     assert.equal(ok(await t.api('GET',path+'/archive',undefined,a.token)).items[0].templateId,key);
     await t.db.query('update users set delete_requested_at=now() where id=$1',[a.id]);
+    assert.equal(ok(await t.api('GET','/api/me',undefined,a.token)).masterWorkTemplatesEnabled,undefined);
     assert.equal((await t.api('GET',path,undefined,a.token)).status,403);
   }finally{
     if(old===undefined)delete process.env[flag];else process.env[flag]=old;
