@@ -29,9 +29,10 @@ export class StoRepairRevisions {
   constructor(private db: Db) {}
 
   private async scope(q: Queryable, user: AuthUser, id: string, side: Side, write: boolean): Promise<Booking> {
+    if (side !== 'station' && side !== 'customer') throw bad('sto_revision_side');
     const actor = await q.one<{ id: string; roles: string[]; owner_id: string | null }>(
       `select id,roles,owner_id from users where id=$1 and status='active' and deleted_at is null
-       and deletion_requested_at is null for share`, [user.id]);
+       and delete_requested_at is null and admin_preview_until is null for share`, [user.id]);
     const role = side === 'station' ? 'service' : 'client';
     if (!actor || !actor.roles.includes(role) || !user.roles.includes(role)) throw forbidden();
     const booking = await q.one<Booking>('select id,client_id,center_id,status from service_bookings where id=$1 for update', [id]);
