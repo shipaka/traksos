@@ -19,7 +19,7 @@ export async function fleetMaintenanceCalendar(db: Queryable, actorId: string, f
       from fleet_maintenance_date_revisions r
       join vehicles v on v.id=r.vehicle_id and v.owner_id=r.owner_id
       join users u on u.id=r.owner_id
-      where r.owner_id=$1 and u.status='active' and u.deleted_at is null
+      where r.owner_id=$1 and r.invalidated_at is null and u.status='active' and u.deleted_at is null
         and u.delete_requested_at is null and u.admin_preview_until is null
         and u.owner_id is null and 'client'=any(u.roles) and not ('driver'=any(u.roles))
       order by r.vehicle_id,r.kind,r.id desc

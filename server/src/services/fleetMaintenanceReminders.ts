@@ -43,7 +43,7 @@ export async function storeFleetReminderBatch(db:Db,ownerId:string,limit=100) {
       select distinct on (r.vehicle_id,r.kind) r.id,r.vehicle_id,r.kind,r.due_on
       from fleet_maintenance_date_revisions r
       join vehicles v on v.id=r.vehicle_id and v.owner_id=r.owner_id
-      where r.owner_id=$1 order by r.vehicle_id,r.kind,r.id desc
+      where r.owner_id=$1 and r.invalidated_at is null order by r.vehicle_id,r.kind,r.id desc
     )
     select r.id::text as "revisionId",r.vehicle_id as "vehicleId",r.kind,
       r.due_on::text as "dueOn",d.days as "leadDays"
@@ -64,9 +64,9 @@ export async function storeFleetReminderBatch(db:Db,ownerId:string,limit=100) {
       if(!actor)return false;
       const current=await q.one(`select r.id from fleet_maintenance_date_revisions r
         join fleet_maintenance_reminder_preferences p on p.owner_id=r.owner_id
-        where r.owner_id=$1 and r.vehicle_id=$2 and r.kind=$3
+        where r.owner_id=$1 and r.vehicle_id=$2 and r.kind=$3 and r.invalidated_at is null
           and r.id=(select max(id) from fleet_maintenance_date_revisions
-            where owner_id=$1 and vehicle_id=$2 and kind=$3)
+            where owner_id=$1 and vehicle_id=$2 and kind=$3 and invalidated_at is null)
           and r.id=$4::bigint and r.due_on=${moscowToday}+$5::int
           and $5::int=any(p.lead_days)`,[ownerId,c.vehicleId,c.kind,c.revisionId,c.leadDays]);
       if(!current)return false;

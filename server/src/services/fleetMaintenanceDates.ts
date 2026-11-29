@@ -27,7 +27,7 @@ export class FleetMaintenanceDates {
     return this.db.tx(async q => {
       await lockOwnedVehicle(q, actorId, vehicleId);
       return q.query<DateRevision>(`select distinct on (kind) ${columns}
-        from fleet_maintenance_date_revisions where owner_id=$1 and vehicle_id=$2
+        from fleet_maintenance_date_revisions where owner_id=$1 and vehicle_id=$2 and invalidated_at is null
         order by kind,id desc`, [actorId, vehicleId]);
     });
   }
@@ -41,7 +41,7 @@ export class FleetMaintenanceDates {
       // Serialize date changes with current vehicle ownership and live actor.
       await lockOwnedVehicle(q, actorId, vehicleId);
       const previous = await q.one<DateRevision>(`select ${columns} from fleet_maintenance_date_revisions
-        where owner_id=$1 and vehicle_id=$2 and kind=$3 order by id desc limit 1`, [actorId,vehicleId,kind]);
+        where owner_id=$1 and vehicle_id=$2 and kind=$3 and invalidated_at is null order by id desc limit 1`, [actorId,vehicleId,kind]);
       if (expectedRevisionId !== undefined && (previous?.id ?? null) !== expectedRevisionId)
         throw conflict('stale_maintenance_revision','Дата уже изменена. Обновите карточку машины.');
       if (previous && previous.dueOn === dueOn) return previous;
