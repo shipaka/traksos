@@ -347,9 +347,9 @@ export class AuctionService {
         where o.status='searching' and o.is_sos and o.service<>'consult'
           and o.sos_dispatch_stage>0 and o.auction_until is null
           and e.data->>'wave'=(o.sos_dispatch_stage+1)::text
-          and e.data ? 'recoveryStage'
+          and e.data->'recoveryStage'=($2::jsonb -> o.sos_dispatch_stage::int)
           and not exists(select 1 from bids b where b.order_id=o.id and b.status='active')
-        order by e.id limit $1`,[limit]);
+        order by e.id limit $1`,[limit,JSON.stringify(all.dispatch.sosProgressive.stages)]);
     for (const row of rows) await this.start(row.id,[],{eventId:row.eventId,stageIndex:Number(row.stageIndex)});
   }
 
