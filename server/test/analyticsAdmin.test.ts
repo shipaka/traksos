@@ -9,9 +9,12 @@ const ctx:ObservationContext={measurementAllowed:true,excludedTraffic:false,surf
 const endpoint='/api/admin/analytics/weekly';
 test('weekly analytics route enforces real server auth and suppresses small groups',async()=>{
   const t=await setup();
+  const {config}=await import('../src/config.ts');
+  const previousModerators=[...config.moderatorPhones];
   try{
+    config.moderatorPhones.splice(0,config.moderatorPhones.length,DEMO.moderator);
     await seed(t.db);
-    const admin=await t.login(DEMO.admin);
+    const admin=await t.login('+79990000001');
     const moderator=await t.login(DEMO.moderator);
     const client=await t.login(DEMO.client);
     const path=endpoint+'?week=2026-11-23';
@@ -46,5 +49,8 @@ test('weekly analytics route enforces real server auth and suppresses small grou
       '', '?week=2026-11-24','?week=2026-11-30','?week=2026-11-23&platform=android',
       '?week=2026-11-23&week=2026-11-16','?week=2026-02-30','?week=2026-01-05',
     ]) assert.equal((await t.api('GET',endpoint+invalid,undefined,admin.token)).status,400,invalid);
-  }finally{await t.close();}
+  }finally{
+    config.moderatorPhones.splice(0,config.moderatorPhones.length,...previousModerators);
+    await t.close();
+  }
 });
