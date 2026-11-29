@@ -12,7 +12,8 @@ test('explicit payment review appears without treating pending or abandoned crea
     const actor=(await t.db.one<AuthUser>('select * from users where id=$1',[admin.id]))!;
     const empty=await readOwnerOperationalSources(t.db,actor);
     assert.equal(empty.sources.find(s=>s.source==='payment_reconciliation')?.coverage,'partial');
-    assert.equal(empty.sources.find(s=>s.source==='payout_reconciliation')?.observed,null);
+    assert.equal(empty.sources.find(s=>s.source==='payout_reconciliation')?.coverage,'partial');
+    assert.deepEqual(empty.sources.find(s=>s.source==='payout_reconciliation')?.observed,{open:0,deferred:0,overdue:0});
     const ids:Record<string,string>={};
     for(const state of ['needs_review','prepared','sending','abandoned']){
       const order=(await t.db.one<{id:string}>(
