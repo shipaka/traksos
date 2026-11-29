@@ -11,7 +11,7 @@ const bundle=await build({
     import {MasterWorkTemplates} from './web/src/screens/masterWorkTemplates.tsx';
     window.__mock={token:'synthetic-A',calls:[]};
     function App(){
-      const [identity,setIdentity]=useState({me:{id:'A',roles:['master'],performer:{kind:'master'}},mode:'performer'});
+      const [identity,setIdentity]=useState({me:{id:'A',roles:['master'],performer:{kind:'master'},masterWorkTemplatesEnabled:true},mode:'performer'});
       window.__identity=(me,mode,token)=>flushSync(()=>{window.__mock.token=token;setIdentity({me,mode});});
       return <TestContext.Provider value={identity}><MasterWorkTemplates/></TestContext.Provider>;
     }
@@ -95,7 +95,7 @@ try{
   await page.getByRole('alert').waitFor();
   assert.equal(await archiveRegion.count(),0);
   await archived.click();await calls(14);
-  await page.evaluate(()=>window.__identity({id:'B',roles:['master'],performer:{kind:'master'}},'performer','synthetic-B'));
+  await page.evaluate(()=>window.__identity({id:'B',roles:['master'],performer:{kind:'master'},masterWorkTemplatesEnabled:true},'performer','synthetic-B'));
   await resolve(13,{items:[archivedItem],nextAfter:null});
   await load.waitFor();
   assert.equal(await archiveRegion.count(),0);
