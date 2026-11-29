@@ -23,25 +23,28 @@ async function locked(q:Queryable,id:string){
 }
 /** Caller supplies a stable run ID. An identical create retry never resets progress. */
 export async function createPaymentLedgerScanRun(db:Db,id:string,input:{fromDate:string;untilDate:string;batchSize:number}){
+  return db.tx(q=>createPaymentLedgerScanRunInTransaction(q,id,input)).then(r=>r.run);
+}
+export async function createPaymentLedgerScanRunInTransaction(q:Queryable,id:string,input:{fromDate:string;untilDate:string;batchSize:number}){
   checkId(id);
   const {limit}=validateLedgerScanInput({fromDate:input.fromDate,untilDate:input.untilDate,limit:input.batchSize});
-  return db.tx(async q=>{
-    await q.query(`insert into payment_ledger_scan_runs(id,from_date,until_date,batch_size)
-      values($1,$2::date,$3::date,$4) on conflict(id) do nothing`,[id,input.fromDate,input.untilDate,limit]);
+    const inserted=await q.one<{id:string}>(`insert into payment_ledger_scan_runs(id,from_date,until_date,batch_size)
+      values($1,$2::date,$3::date,$4) on conflict(id) do nothing returning id`,[id,input.fromDate,input.untilDate,limit]);
     const run=await locked(q,id);
     if(run.fromDate!==input.fromDate||run.untilDate!==input.untilDate||run.batchSize!==limit)
       throw conflict('scan_run_parameters_changed','Параметры существующего запуска неизменяемы');
-    return view(run);
-  });
+    return {created:!!inserted,run:view(run)};
 }
 /** Each bounded page and its checkpoint commit together. On lost acknowledgement,
  * retry with the SAME expected version; never silently advance another page.
  * Exhausted means traversal ended, not that every payment is reconciled. */
 export async function advancePaymentLedgerScanRun(db:Db,id:string,expectedPageVersion:number){
+  return db.tx(q=>advancePaymentLedgerScanRunInTransaction(q,id,expectedPageVersion));
+}
+export async function advancePaymentLedgerScanRunInTransaction(q:Queryable,id:string,expectedPageVersion:number){
   checkId(id);
   if(!Number.isInteger(expectedPageVersion)||expectedPageVersion<0||expectedPageVersion>2147483646)
     throw bad('invalid_page_version','Некорректная версия страницы');
-  return db.tx(async q=>{
     const run=await locked(q,id);
     if(run.pageVersion!==expectedPageVersion||run.state==='exhausted')
       return {advanced:false,run:view(run)};
@@ -55,5 +58,9 @@ export async function advancePaymentLedgerScanRun(db:Db,id:string,expectedPageVe
         page.counts.unknown,page.counts.inconsistent,page.counts.internally_linked]);
     if(!next)throw new Error('scan checkpoint missing');
     return {advanced:true,run:view(next)};
-  });
+}
+
+export async function readPaymentLedgerScanRunInTransaction(q:Queryable,id:string){
+  checkId(id);
+  return view(await locked(q,id));
 }
