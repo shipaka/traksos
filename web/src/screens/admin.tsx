@@ -12,6 +12,7 @@ import { AdminTechnicalOverview } from './adminTechnicalOverview.tsx';
 import { AdminAccountAccess } from './adminAccountAccess.tsx';
 import { AdminRegistry } from './adminRegistry.tsx';
 import { AdminServiceFinance } from './adminServiceFinance.tsx';
+import { AdminLedgerReconciliation } from './adminLedgerReconciliation.tsx';
 import { useState } from 'react';
 import { useEffect } from 'react';
 import { SupportQueue } from './support.tsx';
@@ -290,6 +291,7 @@ function Payments() {
         <b>Выплаты исполнителям</b>
         <div className="banner warn">Автоматические банковские выплаты ещё не подключены. Отправка заблокирована: тестовые суммы нельзя отмечать реальными переводами.</div>
       </div>
+      <AdminLedgerReconciliation />
       <div className="card">
         <b>Отчёт агента</b>
         <div className="compose">
