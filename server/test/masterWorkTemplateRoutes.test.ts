@@ -49,8 +49,31 @@ test('opt-in template routes isolate accounts, validate input and preserve retry
     assert.equal((await invoke('POST',archive,a,{expectedRevision:2})).revision.archived,true);
     assert.equal((await invoke('POST',archive,a,{expectedRevision:2})).replayed,true);
     assert.deepEqual(await invoke('GET',path,a),[]);
+    const archived=path+'/archive';
+    const firstPage=await invoke('GET',archived,a);
+    assert.deepEqual(firstPage.items.map((x:{templateId:string})=>x.templateId),[key]);
+    assert.equal(firstPage.items[0].revision,3);
+    assert.equal(firstPage.nextAfter,null);
+    assert.deepEqual(await invoke('GET',archived,b),{items:[],nextAfter:null});
+    await assert.rejects(invoke('GET',archived,client),{status:403});
+    for(const query of ['afterTemplateId=invalid','afterTemplateId='+key+'&afterTemplateId='+key,'ownerId='+m.id])
+      await assert.rejects(invoke('GET',archived,a,undefined,query),{status:400});
+    // Fixture adds 50 more historical templates plus an active one, then checks both pages.
+    const extra=Array.from({length:50},()=>randomUUID());
+    for(const id of extra)await t.db.query(
+      "insert into master_work_template_revisions(owner_id,template_id,revision,title,unit,quantity_milli,archived) values($1,$2,1,'Старый шаблон','работа',1000,false),($1,$2,2,'Старый шаблон','работа',1000,true)",[m.id,id]);
+    await invoke('POST',path,a,{templateId:randomUUID(),draft:{...draft,title:'Активный шаблон'}});
+    const page1=await invoke('GET',archived,a);
+    assert.equal(page1.items.length,50);
+    assert.equal(page1.nextAfter,page1.items[49].templateId);
+    const page2=await invoke('GET',archived,a,undefined,'afterTemplateId='+page1.nextAfter);
+    assert.equal(page2.items.length,1);
+    assert.equal(page2.nextAfter,null);
+    assert.deepEqual([...page1.items,...page2.items].map((x:{templateId:string})=>x.templateId),[key,...extra].sort());
+    assert.ok([...page1.items,...page2.items].every((x:{archived:boolean})=>x.archived));
     await t.db.query("update users set roles='{client}'::text[] where id=$1",[m.id]);
     await assert.rejects(invoke('GET',path,a),{status:403});
+    await assert.rejects(invoke('GET',archived,a),{status:403});
     await assert.rejects(invoke('GET',history,a),{status:403});
     await assert.rejects(invoke('POST',path,a,input),{status:403});
     await assert.rejects(invoke('PUT',url,a,change),{status:403});
