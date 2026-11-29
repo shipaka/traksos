@@ -1,5 +1,6 @@
 import {useEffect,useRef,useState} from 'react';
-import {get,getToken} from '../api.ts';
+import {ApiError,get,getToken,post} from '../api.ts';
+import {actionRequest,actionText,emptyEstimate,estimateAmounts,requestKey,type EstimateAction,type EstimateDraft} from './stoRepairRevisionActions.ts';
 import {useMe} from '../ui.tsx';
 
 type Side='station'|'customer';
@@ -95,8 +96,8 @@ function Breakdown({r}:{r:Revision}){
     <dt>Итого по смете</dt><dd><b>{rub(r.total)}</b></dd>
   </dl>;
 }
-/** Mount on the authorized booking detail only after the server feature
- * is enabled. This view is deliberately read-only, not an invoice panel. */
+/** Mount on the authorized booking detail only after coordinated feature
+ * activation. Versioned consent is separate from invoice or payment. */
 export function StoRepairRevisionPanel({bookingId}:{bookingId:string}){
   const {me,mode}=useMe(),token=getToken();
   const side:Side|null=mode==='service'&&me?.roles.includes('service')?'station':
@@ -109,27 +110,32 @@ function ForBooking({token,side,id}:{token:string;side:Side;id:string}){
   const [versions,setVersions]=useState<History|null>(null);
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState('');
+  const [notice,setNotice]=useState('');
+  const [draft,setDraft]=useState<EstimateDraft>(emptyEstimate);
+  const [confirm,setConfirm]=useState<EstimateAction|null>(null);
+  const [pending,setPending]=useState<EstimateAction|null>(null);
   const active=useRef(true),running=useRef(false);
   useEffect(()=>{active.current=true;return()=>{active.current=false;};},[]);
   const valid=()=>active.current&&getToken()===token;
   const path='/api/sto-repair-revisions/'+id+'/'+side;
+  async function readCurrent(){
+    const s=current(await get<unknown>(path+'/current'),id);
+    if(!valid())return;
+    const h=history(await get<unknown>(path+'/history'),id);
+    if(!valid())return;
+    const first=h.items[0];
+    if((s.revision===null)!==(!first)||s.revision&&first&&
+      (s.revision.version!==first.version||s.revision.status!==first.status||s.revision.total!==first.total))
+      throw Error('snapshot changed');
+    setSnapshot(s);setVersions(h);
+  }
   async function load(before?:number){
-    if(running.current||!valid())return;
-    running.current=true;setBusy(true);setError('');
+    if(running.current||!valid()||pending)return;
+    running.current=true;setBusy(true);setError('');setNotice('');setConfirm(null);
     try{
       if(before===undefined){
         setSnapshot(null);setVersions(null);
-        const s=current(await get<unknown>(path+'/current'),id);
-        if(!valid())return;
-        const h=history(await get<unknown>(path+'/history'),id);
-        if(!valid())return;
-        // Separate reads may race a new version or decision; request a refresh
-        // instead of combining a stale current revision with newer history.
-        const first=h.items[0];
-        if((s.revision===null)!==(!first)||s.revision&&first&&
-          (s.revision.version!==first.version||s.revision.status!==first.status||s.revision.total!==first.total))
-          throw Error('snapshot changed');
-        setSnapshot(s);setVersions(h);
+        await readCurrent();
       }else{
         const h=history(await get<unknown>(path+'/history?beforeVersion='+before),id,before);
         if(valid())setVersions(old=>old&&old.next===before?{items:[...old.items,...h.items],next:h.next}:old);
@@ -137,13 +143,58 @@ function ForBooking({token,side,id}:{token:string;side:Side;id:string}){
     }catch{if(valid()){setSnapshot(null);setVersions(null);setError('Не удалось получить актуальную смету. Обновите данные.');}}
     finally{running.current=false;if(valid())setBusy(false);}
   }
+  function prepareSubmission(){
+    if(!snapshot||busy||pending||confirm)return;
+    try{
+      const amounts=estimateAmounts(draft),reason=draft.reason.trim();
+      if(reason.length>500)throw Error('reason');
+      setError('');setConfirm({kind:'submit',expectedVersion:snapshot.revision?.version??0,amounts,requestKey:requestKey(),reason});
+    }catch{setError('Введите суммы в рублях с точностью до копеек. Скидка не может превышать стоимость.');}
+  }
+  async function send(a:EstimateAction){
+    if(running.current||!valid())return;
+    running.current=true;setBusy(true);setError('');setNotice('');setPending(a);setConfirm(null);
+    try{
+      const req=actionRequest(a),raw=object(await post<unknown>(path+req.suffix,req.body));
+      const r=revision(a.kind==='report'||a.kind==='approve'?raw.revision:raw,id);
+      if(a.kind==='submit'){
+        if(r.version!==a.expectedVersion+1||r.work!==a.amounts.work||r.parts!==a.amounts.parts||
+           r.workDiscount!==a.amounts.workDiscount||r.partsDiscount!==a.amounts.partsDiscount||
+           r.reason!==(a.reason||null))throw Error('unexpected response');
+      }else{
+        if(r.version!==a.version)throw Error('unexpected version');
+        if(a.kind==='report'&&(raw.reported!==true||r.status!=='accepted')||
+           a.kind==='approve'&&(raw.approved!==true||r.status!=='accepted')||
+           a.kind==='accept'&&r.status!=='accepted'||a.kind==='reject'&&r.status!=='rejected'||
+           a.kind==='withdraw'&&r.status!=='withdrawn')throw Error('unexpected response');
+      }
+      if(!valid())return;
+      setPending(null);setDraft(emptyEstimate());setSnapshot(null);setVersions(null);
+      setNotice('Действие подтверждено сервером.');
+      try{await readCurrent();}catch{if(valid())setError('Действие подтверждено, но смета не обновилась. Обновите данные.');}
+    }catch(e){
+      if(!valid())return;
+      if(e instanceof ApiError&&[400,401,403,404,409].includes(e.status)&&e.code!=='session_changed'){
+        setPending(null);setSnapshot(null);setVersions(null);
+        setError('Запрос отклонён. Обновите смету перед новой попыткой.');
+      }else{
+        setError('Результат запроса неизвестен. Повторите именно этот запрос, не создавая новый.');
+      }
+    }finally{running.current=false;if(valid())setBusy(false);}
+  }
+  const disabled=busy||!!pending||!!confirm;
+  const open=!!snapshot&&['arrived','diagnostics','in_work','waiting_part','agreeing','ready'].includes(snapshot.bookingStatus);
+  const latest=snapshot?.revision;
+  const fields:[keyof EstimateDraft,string][]=[['work','Работы, ₽'],['parts','Запчасти, ₽'],['workDiscount','Скидка на работы, ₽'],['partsDiscount','Скидка на запчасти, ₽']];
   return <section className="stack" aria-label="Согласование сметы СТО">
     <div className="card stack">
       <b>Смета и согласование ремонта</b>
       <p className="note">Смета не является счётом или подтверждением оплаты. Суммы не включают расчёт сбора платформы.</p>
-      <button type="button" className="btn" disabled={busy} onClick={()=>void load()}>Обновить смету</button>
+      <button type="button" className="btn" disabled={disabled} onClick={()=>void load()}>Обновить смету</button>
       {busy&&<span role="status">Загрузка…</span>}
       {error&&<span role="alert">{error}</span>}
+      {notice&&<span role="status">{notice}</span>}
+      {pending&&<button type="button" className="btn" disabled={busy} onClick={()=>void send(pending)}>Повторить тот же запрос</button>}
     </div>
     {snapshot&&<div className="card stack">
       <b>{finalLabels[snapshot.finalState as FinalState]}</b>
@@ -157,11 +208,39 @@ function ForBooking({token,side,id}:{token:string;side:Side;id:string}){
         <ul>{snapshot.report.works.map((w,i)=><li key={i}>{w}</li>)}</ul></div>}
       {snapshot.approval&&<p className="note">Подтверждение в истории: {time(snapshot.approval)}. {snapshot.finalState!=='approved'?'Не подтверждает актуальную смету.':''}</p>}
     </div>}
+    {open&&side==='station'&&<form className="card stack" onSubmit={e=>{e.preventDefault();prepareSubmission();}}>
+      <b>Новая версия сметы</b>
+      <p className="note">Новая версия требует отдельного согласования клиента.</p>
+      {fields.map(([key,label])=><label className="stack" key={key}>{label}<input className="field" inputMode="decimal" maxLength={17} disabled={disabled}
+        value={draft[key]} onChange={e=>setDraft({...draft,[key]:e.target.value})}/></label>)}
+      <label className="stack">Причина изменения<textarea className="field" maxLength={500} disabled={disabled} value={draft.reason} onChange={e=>setDraft({...draft,reason:e.target.value})}/></label>
+      <button type="submit" className="btn" disabled={disabled}>Подготовить отправку сметы</button>
+    </form>}
+    {open&&latest?.status==='sent'&&<div className="card stack">
+      {side==='station'?<button type="button" className="btn" disabled={disabled} onClick={()=>setConfirm({kind:'withdraw',version:latest.version})}>Отозвать смету</button>:<>
+        <button type="button" className="btn" disabled={disabled} onClick={()=>setConfirm({kind:'accept',version:latest.version})}>Принять смету</button>
+        <button type="button" className="btn ghost" disabled={disabled} onClick={()=>setConfirm({kind:'reject',version:latest.version})}>Отклонить смету</button></>}
+    </div>}
+    {latest&&side==='station'&&snapshot?.finalState==='awaiting_station_report'&&<button type="button" className="btn" disabled={disabled}
+      onClick={()=>setConfirm({kind:'report',version:latest.version})}>Подтвердить выполненные работы</button>}
+    {latest&&side==='customer'&&snapshot?.finalState==='awaiting_customer_approval'&&<button type="button" className="btn" disabled={disabled}
+      onClick={()=>setConfirm({kind:'approve',version:latest.version})}>Окончательно согласовать работы</button>}
+    {confirm&&<div className="card stack">
+      <b>{actionText[confirm.kind]}?</b>
+      <span>Версия {confirm.kind==='submit'?confirm.expectedVersion+1:confirm.version}</span>
+      <b>{rub(confirm.kind==='submit'?confirm.amounts.work-confirm.amounts.workDiscount+confirm.amounts.parts-confirm.amounts.partsDiscount:latest!.total)}</b>
+      {confirm.kind==='submit'&&<p className="note">Работы: {rub(confirm.amounts.work)} · скидка {rub(confirm.amounts.workDiscount)}. Запчасти: {rub(confirm.amounts.parts)} · скидка {rub(confirm.amounts.partsDiscount)}.</p>}
+      {confirm.kind==='submit'&&confirm.reason&&<p>{confirm.reason}</p>}
+      {(confirm.kind==='report'||confirm.kind==='approve')&&<ul>{(confirm.kind==='report'?snapshot?.currentWork?.works:snapshot?.report?.works)?.map((w,i)=><li key={i}>{w}</li>)}</ul>}
+      <p className="note">Действие не выставляет счёт и не подтверждает оплату.</p>
+      <button type="button" className="btn" disabled={busy} onClick={()=>void send(confirm)}>Подтвердить действие</button>
+      <button type="button" className="btn ghost" disabled={busy} onClick={()=>setConfirm(null)}>Отмена</button>
+    </div>}
     {versions&&<div className="card stack"><b>История смет</b>
       {!versions.items.length&&<span className="note">История пока пуста.</span>}
       {versions.items.map(r=><details key={r.version}><summary>Версия {r.version} · {revisionLabels[r.status]} · {rub(r.total)}</summary>
         <span className="note">{time(r.submittedAt)}</span><Breakdown r={r}/>{r.reason&&<p>{r.reason}</p>}</details>)}
-      {versions.next!==null&&<button type="button" className="btn" disabled={busy} onClick={()=>void load(versions.next!)}>Ещё версии</button>}
+      {versions.next!==null&&<button type="button" className="btn" disabled={disabled} onClick={()=>void load(versions.next!)}>Ещё версии</button>}
     </div>}
   </section>;
 }
