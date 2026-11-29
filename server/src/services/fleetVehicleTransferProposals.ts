@@ -63,8 +63,9 @@ export class FleetVehicleTransferProposals{
       // before any future execution, even if both parties consent.
       const check=await readFleetVehicleTransferPreflight(q,p.source_owner_id,p.vehicle_id);
       if(check.blockers.length)throw conflict('transfer_review_required');
-      const changed=await q.one<{id:string}>(`update fleet_vehicle_transfer_proposals set accepted_at=clock_timestamp()
-        where id=$1 and accepted_at is null and expires_at>clock_timestamp() returning id`,[id]);
+      const changed=await q.one<{id:string}>(`with stamp as (select clock_timestamp() as at)
+        update fleet_vehicle_transfer_proposals set accepted_at=stamp.at
+        from stamp where id=$1 and accepted_at is null and expires_at>stamp.at returning id`,[id]);
       if(!changed)throw conflict('proposal_inactive');
       return result((await proposal(q,id))!,false);
     });
