@@ -22,9 +22,10 @@ test('aggregate history replays one bucket, separates gaps and unavailable from 
     assert.equal(await captureFixedSupply(t.db,scope,'sandbox'),null);
     const results=await Promise.all([captureFixedSupply(t.db,scope,'production'),captureFixedSupply(t.db,scope,'production')]);
     assert.ok(results[0]&&results[1]);
-    const bucket=new Date(results[0].observation.bucket_start);
+    const first=+new Date(results[0].observation.bucket_start),second=+new Date(results[1].observation.bucket_start);
+    const bucket=new Date(Math.min(first,second));
     // Two invocations that happen to straddle a real hour belong to different buckets.
-    if(+bucket===+new Date(results[1].observation.bucket_start)){
+    if(first===second){
       assert.equal(results.filter(x=>x?.replayed).length,1);
       assert.deepEqual(results[0].observation,results[1].observation);
     }
