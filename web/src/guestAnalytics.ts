@@ -21,26 +21,35 @@ export function createGuestAnalytics(d:GuestAnalyticsDependencies){
   let starting=false;
   let pending:Observation[]=[];
   let sending=false;
-  const revoked=new Set<string>();
+  const pendingRevocations=new Set<string>();
   function active(){return !!grant&&Date.parse(grant.expiresAt)>d.now()&&d.eligible();}
   async function revoke(id:string){
-    if(revoked.has(id)) return true;
-    try{await d.post('revoke',{sessionId:id});revoked.add(id);return true;}
-    catch{return false;}
+    pendingRevocations.add(id);
+    try{
+      const result=await d.post('revoke',{sessionId:id}) as {ok?:boolean}|null;
+      if(result?.ok!==true)return false;
+      pendingRevocations.delete(id);return true;
+    }catch{return false;}
   }
   async function stop(){
     generation++;
     pending=[];
     const id=grant?.sessionId;
     grant=null;
-    return id?revoke(id):true;
+    if(id)pendingRevocations.add(id);
+    const results=await Promise.all([...pendingRevocations].map(revoke));
+    return results.every(Boolean);
   }
   async function consent(policyRevision:string){
     if(starting||!d.eligible()||!/^[a-z0-9][a-z0-9._-]{0,39}$/i.test(policyRevision))return false;
     starting=true;
     try{
-      if(grant){if(!await stop())return false;}
       const epoch=++generation;
+      pending=[];
+      if(grant)pendingRevocations.add(grant.sessionId);
+      grant=null;
+      const cleared=await Promise.all([...pendingRevocations].map(revoke));
+      if(epoch!==generation||!d.eligible()||!cleared.every(Boolean))return false;
       const value=await d.post('consent',{consent:true,policyRevision}) as Partial<Grant>|null;
       if(!value||typeof value.sessionId!=='string'||!uuid.test(value.sessionId))return false;
       if(epoch!==generation||!d.eligible()||value.policyRevision!==policyRevision||
@@ -52,7 +61,9 @@ export function createGuestAnalytics(d:GuestAnalyticsDependencies){
     }catch{return false;}finally{starting=false;}
   }
   function newChain():string|null{
-    return active()?d.randomId():null;
+    if(!active())return null;
+    const id=d.randomId();
+    return uuid.test(id)?id:null;
   }
   function observe(serviceId:GuestServiceId,kind:GuestEventKind,chainId:string){
     if(!active()||!services.has(serviceId)||!kinds.has(kind)||!uuid.test(chainId)||pending.length>=100)return false;
