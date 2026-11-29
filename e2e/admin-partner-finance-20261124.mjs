@@ -35,6 +35,7 @@ const bundle=await build({
   stdin:{contents:`
     import React,{useState} from 'react';
     import {createRoot} from 'react-dom/client';
+    import {flushSync} from 'react-dom';
     import {TestContext} from './web/src/ui.tsx';
     import {parseAdminRubles} from './web/src/adminFinanceKopecks20261124.ts';
     import {VehicleServicesQueue} from './web/src/screens/vehicleServicesAdmin.tsx';
@@ -48,9 +49,10 @@ const bundle=await build({
       const [me,setMe]=useState({id:'admin-A',roles:['admin']});
       const [view,setView]=useState('service');
       window.__financeToken=me?.id??null;
-      window.__setFinanceUser=setMe;
+      window.__setFinanceUser=next=>flushSync(()=>setMe(next));
       window.__setFinanceView=setView;
       return <TestContext.Provider value={{me}}>
+        <span hidden data-finance-account={me?.id??''}/>
         {view==='service'?<VehicleServicesQueue/>:
           view==='bank'?<AdminServiceFinance/>:view==='ledger'?<AdminLedgerReconciliation/>:<InsuranceAccessAdmin/>}
       </TestContext.Provider>;
@@ -299,10 +301,12 @@ try{
   await page.getByRole('button',{name:new RegExp(caseId)}).click();
   await wait('GET',detailPath,2);
   await page.evaluate(()=>window.__setFinanceUser({id:'ledger-admin-B',roles:['admin']}));
-  await page.getByLabel('ID запуска для восстановления').waitFor();
+  await page.locator('[data-finance-account="ledger-admin-B"]').waitFor({state:'attached'});
   expect(await page.getByLabel('ID запуска для восстановления').inputValue()==='','Run ID leaked across admin accounts');
   await finish('GET',detailPath,1,'resolve',{...item,truncated:false,evidence:[{id:'3',reason:'linked_posting_mismatch',grossRecordedMinor:'123456789',linkedBalanceMinor:'1',lastSeenAt:item.lastSeenAt}]});
+  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
   expect(await page.getByText(caseId,{exact:true}).count()===0,'Delayed private detail leaked across accounts');
+  expect(await page.getByText('1234567,89 ₽',{exact:true}).count()===0,'Late private amount leaked across accounts');
   // A saved run can be opened without manually copying its UUID.
   await page.getByLabel('Статус запуска').selectOption('running');
   await button('Загрузить сохранённые запуски').click();
@@ -330,8 +334,10 @@ try{
   const completedList=scans+'?state=exhausted&limit=20';
   await wait('GET',completedList,1);
   await page.evaluate(()=>window.__setFinanceUser({id:'ledger-admin-C',roles:['admin']}));
-  await page.getByLabel('Статус запуска').waitFor();
+  await page.locator('[data-finance-account="ledger-admin-C"]').waitFor({state:'attached'});
+  expect(await page.getByLabel('Статус запуска').inputValue()==='all','Old filter retained across accounts');
   await finish('GET',completedList,0,'resolve',{items:[{...savedRow,state:'exhausted'}],hasMore:false,nextRunId:null});
+  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
   expect(await page.getByRole('button',{name:new RegExp(savedId)}).count()===0,'Delayed registry leaked across accounts');
   await page.evaluate(()=>window.__setFinanceUser({id:'ledger-client',roles:['client']}));
   await page.getByText('Внутренняя сверка платежей',{exact:true}).waitFor({state:'detached'});
