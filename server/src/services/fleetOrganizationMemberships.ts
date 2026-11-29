@@ -31,7 +31,7 @@ export class FleetOrganizationMemberships {
         where organization_id=$1 and target_user_id=$2 and accepted_at is null and revoked_at is null`,
         [org,m.user_id,actor]);
       await q.query(`update fleet_organization_vehicle_scopes set revoked_at=clock_timestamp(),revoked_by=$2
-        where membership_id=$1 and revoked_at is null`,[m.id,actor]);
+        where membership_id=$1 and revoked_at is null and invalidated_at is null`,[m.id,actor]);
       return {membershipId:m.id,endedAt:ended.ended_at,replayed:false};
     });
   }
