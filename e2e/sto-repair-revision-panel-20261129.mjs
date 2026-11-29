@@ -130,6 +130,22 @@ try{
   await resolve(18,{...initial,revision:accepted,finalState:'not_ready'});await calls(20);
   await resolve(19,{items:[accepted],nextBefore:null});
   await page.getByText('Работы ещё не подтверждены как готовые',{exact:true}).waitFor();
+  // Final consent must carry the exact displayed generation, not just the estimate version.
+  await load.click();await calls(21);
+  const readyWork={...work,generation:7};
+  const awaiting={bookingStatus:'ready',revision:accepted,finalState:'awaiting_customer_approval',
+    currentWork:readyWork,recordedReport:{...readyWork,reportedAt:at,matchesCurrentWork:true},recordedApprovalAt:null};
+  await resolve(20,awaiting);await calls(22);await resolve(21,{items:[accepted],nextBefore:null});
+  await page.getByRole('button',{name:'Окончательно согласовать работы'}).click();
+  await confirm.click();await calls(23);
+  assert.deepEqual(await payload(22),{path:base+'/customer/approve-final',method:'POST',body:{version:1,generation:7}});
+  await page.evaluate(()=>window.__mock.calls[22].reject(Object.assign(new Error('lost response'),{status:0})));
+  await retry.waitFor();await retry.click();await calls(24);
+  assert.deepEqual(await payload(23),await payload(22));
+  await resolve(23,{revision:accepted,approved:true,generation:7});await calls(25);
+  await resolve(24,{...awaiting,finalState:'approved',recordedApprovalAt:at});await calls(26);
+  await resolve(25,{items:[accepted],nextBefore:null});
+  await page.getByText('Итоговые работы согласованы',{exact:true}).waitFor();
   await page.evaluate(({booking})=>window.__identity({id:'B',roles:['client'],owner_id:'fleet'},'client','synthetic-B',booking),{booking});
   assert.equal(await page.getByRole('region',{name:'Согласование сметы СТО'}).count(),0);
   assert.deepEqual(errors,[]);
