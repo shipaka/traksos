@@ -12,6 +12,7 @@ import { staticHandler } from './http/static.ts';
 import { PublicWeatherService } from './services/publicWeather.ts';
 import { attachRealtimeGateway } from './realtime/gateway.ts';
 import { ShutdownWork } from './http/shutdownWork.ts';
+import { ReleaseReadiness } from './http/releaseReadiness.ts';
 
 const db = await createDb(config.databaseUrl);
 const applied = await migrate(db);
@@ -30,8 +31,22 @@ const app = createApp({ db, sms: createSms(), push: createPush(), payments });
 const serveWeb = staticHandler(config.webRoot);
 const publicWeather = new PublicWeatherService();
 const work = new ShutdownWork();
+// Separate from the legacy /api/health contract; this is a necessary
+// preflight for a release candidate, not a substitute for smoke tests.
+const readiness = new ReleaseReadiness(work, config.buildRevision, config.sandboxInstance,
+  async () => (await db.one('select 1 as ok'))?.ok === 1, 2_000);
 async function handleHttp(req: http.IncomingMessage, res: http.ServerResponse) {
   const p = (req.url ?? '/').split('?')[0];
+  if (p === '/api/ready' && (req.method === 'GET' || req.method === 'HEAD')) {
+    const result = await readiness.check();
+    if (res.destroyed) return;
+    res.writeHead(result.ready ? 200 : 503, {
+      'content-type': 'application/json; charset=utf-8',
+      'cache-control': 'no-store', 'x-content-type-options': 'nosniff',
+    });
+    res.end(req.method === 'HEAD' ? undefined : JSON.stringify(result));
+    return;
+  }
   if (p === '/api/public/weather' && (req.method === 'GET' || req.method === 'HEAD')) {
     // Lightweight public endpoint: never expose the Yandex key, raw upstream response or device location.
     await publicWeather.current().then(observation => {
