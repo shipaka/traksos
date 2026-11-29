@@ -1,5 +1,6 @@
 import type { Db } from '../db/index.ts';
 import { bad, forbidden, type AuthUser } from '../http/router.ts';
+import { fleetMaintenanceCalendar } from './fleetMaintenanceCalendar.ts';
 
 const DAY = 86400_000;
 function dayValue(value: string | null): number {
@@ -68,7 +69,8 @@ export async function clientCalendar(db: Db, user: AuthUser, from: string | null
     ) calendar
     order by day, coalesce(confirmed_time, requested_time, ''), starts_at nulls first, kind, id
     limit 501`, [user.id, from, to]);
-  return { timezone: 'Europe/Moscow', from, to, items: items.slice(0, 500), truncated: items.length > 500 };
+  const maintenanceDates = await fleetMaintenanceCalendar(db, user.id, from!, to!);
+  return { timezone: 'Europe/Moscow', from, to, items: items.slice(0, 500), truncated: items.length > 500, maintenanceDates };
 }
 
 

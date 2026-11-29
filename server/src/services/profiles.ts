@@ -1,6 +1,6 @@
 import type { Db } from '../db/index.ts';
 import type { SettingsService } from './settings.ts';
-import { bad, forbidden, notFound, type AuthUser } from '../http/router.ts';
+import { bad, conflict, forbidden, notFound, type AuthUser } from '../http/router.ts';
 import { slot, endOfMoscowDay, validSchedule, type Schedule } from '../domain/schedule.ts';
 import { normalizePhone } from '../util.ts';
 import { plausibleGpsStep } from '../domain/geo.ts';
@@ -273,16 +273,16 @@ export class ProfilesService {
               coalesce(o.call_out_amount, 0) + coalesce(o.work_amount, 0) as amount,
               o.call_out_amount, o.work_amount, o.bill, o.client_fee_pct, o.discount_amount, o.discount_reason, o.points_fee
          from orders o left join users u on u.id = o.performer_id
-        where o.vehicle_id=$1 ${user.owner_id ? 'and o.created_by=$2' : ''}
+        where o.vehicle_id=$1 and o.client_id=$2 ${user.owner_id ? 'and o.created_by=$3' : ''}
         order by o.created_at desc limit 100`,
-      user.owner_id ? [id, user.id] : [id]);
+      user.owner_id ? [id, ownerId, user.id] : [id, ownerId]);
     // Записи в сервис-партнёр — в той же истории, с меткой «Ремонт на рембазе»
     const bookings = await this.db.query(
       `select b.id, b.number, b.status, b.need, b.works, b.created_at, b.closed_at, b.amount, b.discount, c.name as center_name
          from service_bookings b join service_centers c on c.id=b.center_id
-        where b.vehicle_id=$1 and b.status not in ('cancelled','declined') ${user.owner_id ? 'and b.created_by=$2' : ''}
+        where b.vehicle_id=$1 and b.client_id=$2 and b.status not in ('cancelled','declined') ${user.owner_id ? 'and b.created_by=$3' : ''}
         order by b.created_at desc limit 100`,
-      user.owner_id ? [id, user.id] : [id]);
+      user.owner_id ? [id, ownerId, user.id] : [id, ownerId]);
     for (const b of bookings) {
       rows.push({
         id: b.id, number: b.number, kind: 'service', service: 'service', status: b.status === 'closed' ? 'completed' : b.status,
@@ -336,6 +336,13 @@ export class ProfilesService {
       const car = await q.one<{ driver_id: string | null }>(
         'select driver_id from vehicles where id=$1 and owner_id=$2 for update', [id, user.id]);
       if (!car) throw notFound();
+      // Preserve consent and grant evidence until an explicit archival policy exists.
+      // The existing vehicle FOR UPDATE lock also serializes the staged writers.
+      const history = await q.one<{ retained: boolean }>(`select
+        exists(select 1 from fleet_organization_vehicle_scopes where vehicle_id=$1)
+        or exists(select 1 from fleet_vehicle_transfer_proposals where vehicle_id=$1) as retained`, [id]);
+      if (history?.retained)
+        throw conflict('vehicle_history_retained', 'Машину нельзя удалить: сохранена история полномочий или передачи. Обратитесь в поддержку.');
       await q.query('delete from vehicles where id=$1 and owner_id=$2', [id, user.id]);
       if (car.driver_id) {
         await q.query(`update users set owner_id=null where id=$1 and owner_id=$2
