@@ -1,6 +1,6 @@
-import type {Db} from '../db/index.ts';
+import type {Db,Queryable} from '../db/index.ts';
 import {bad} from '../http/router.ts';
-import {observePaymentLedgerException} from './paymentLedgerExceptions.ts';
+import {observePaymentLedgerExceptionInTransaction} from './paymentLedgerExceptions.ts';
 
 const dayMs=86400000;
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -17,14 +17,21 @@ function civilDate(value:string){
  * not settlement date. Independent pages are not a frozen snapshot.
  * A caller must retry the original page after a failure and rescan periods
  * for late changes; the evidence writer is idempotent. */
-export async function scanPaymentLedgerPage(db:Db,input:{
-  fromDate:string;untilDate:string;afterPaymentId?:string|null;limit?:number;
-}){
+export type LedgerScanInput={fromDate:string;untilDate:string;afterPaymentId?:string|null;limit?:number};
+export function validateLedgerScanInput(input:LedgerScanInput){
   const first=civilDate(input.fromDate),last=civilDate(input.untilDate);
   if(last<=first||last-first>366*dayMs)throw bad('invalid_scan_period','Период от 1 до 366 дней');
   const limit=input.limit??50,cursor=input.afterPaymentId??null;
   if(!Number.isInteger(limit)||limit<1||limit>100)throw bad('invalid_scan_limit','Размер пакета от 1 до 100');
   if(cursor!==null&&(typeof cursor!=='string'||!uuid.test(cursor)))throw bad('invalid_scan_cursor','Некорректный ID платежа');
+  return {limit,cursor};
+}
+
+export async function scanPaymentLedgerPage(db:Db,input:LedgerScanInput){
+  return db.tx(q=>scanPaymentLedgerPageInTransaction(q,input));
+}
+export async function scanPaymentLedgerPageInTransaction(db:Queryable,input:LedgerScanInput){
+  const {limit,cursor}=validateLedgerScanInput(input);
   const candidates=await db.query<{id:string}>(`select id from payments
     where status='captured' and refunded_amount=0
       and created_at>=($1::date::timestamp at time zone 'Europe/Moscow')
@@ -34,7 +41,7 @@ export async function scanPaymentLedgerPage(db:Db,input:{
   const page=candidates.slice(0,limit);
   const counts={unknown:0,inconsistent:0,internally_linked:0};
   for(const item of page){
-    const observed=await observePaymentLedgerException(db,item.id);
+    const observed=await observePaymentLedgerExceptionInTransaction(db,item.id);
     counts[observed.observation]++;
   }
   const more=candidates.length>limit;
