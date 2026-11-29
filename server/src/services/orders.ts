@@ -681,7 +681,12 @@ export class OrdersService {
       `select d.order_id, d.ring_until, d.distance_km, o.number, o.service, o.is_sos, o.problem, o.description, o.address,
               o.brand, o.estimate, o.night, o.group_trip, o.site->'road' as road
          from order_dispatch d join orders o on o.id = d.order_id
-        where d.performer_id=$1 and d.status='ringing' and d.ring_until >= $2 order by d.sent_at`,
+         join users u on u.id=d.performer_id
+        where d.performer_id=$1 and d.status='ringing' and d.ring_until >= $2
+          and o.status='searching' and o.auction_until is null
+          and u.status='active' and u.deleted_at is null
+          and u.roles && array['master','tow','service']::text[]
+        order by d.sent_at,d.id`,
       [user.id, this.now()],
     );
   }
