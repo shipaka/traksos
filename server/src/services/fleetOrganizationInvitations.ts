@@ -6,16 +6,16 @@ type EmployeeRole='driver'|'mechanic';
 type Account={id:string;roles:string[];status:string;owner_id:string|null;deleted_at:Date|null;admin_preview_until:Date|null};
 type Invite={id:string;organization_id:string;target_user_id:string;invited_by:string;member_role:EmployeeRole;accepted_membership_id:string|null;revoked_at:Date|null;expired:boolean};
 const uuid=(s:string)=>/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s);
-function ids(...values:string[]){if(!values.every(uuid))throw bad('invalid_id');}
-function active(a:Account|undefined):a is Account{return !!a&&a.status==='active'&&!a.deleted_at&&!a.admin_preview_until;}
-async function lockOrg(q:Queryable,org:string){
+export function ids(...values:string[]){if(!values.every(uuid))throw bad('invalid_id');}
+export function active(a:Account|undefined):a is Account{return !!a&&a.status==='active'&&!a.deleted_at&&!a.admin_preview_until;}
+export async function lockOrg(q:Queryable,org:string){
   if(!await q.one('select id from fleet_organizations where id=$1 for update',[org]))throw notFound();
 }
-async function lockAccounts(q:Queryable,...users:string[]){
+export async function lockAccounts(q:Queryable,...users:string[]){
   const rows=await q.query<Account>('select id,roles,status,owner_id,deleted_at,admin_preview_until from users where id=any($1::uuid[]) order by id for update',[users]);
   return new Map(rows.map(x=>[x.id,x]));
 }
-async function owner(q:Queryable,org:string,a:Account|undefined){
+export async function owner(q:Queryable,org:string,a:Account|undefined){
   if(!active(a)||a.owner_id||a.roles.length!==1||a.roles[0]!=='client')throw forbidden();
   if(!await q.one("select id from fleet_organization_memberships where organization_id=$1 and user_id=$2 and member_role='owner' and ended_at is null for share",[org,a.id]))throw forbidden();
 }
@@ -64,13 +64,23 @@ export class FleetOrganizationInvitations {
       if(i.revoked_at||i.expired)throw conflict('invitation_inactive');
       await owner(q,i.organization_id,accounts.get(i.invited_by));
       await eligible(q,a);
-      const m=(await q.one<{id:string}>(`insert into fleet_organization_memberships(organization_id,user_id,member_role,granted_by)
-        values ($1,$2,$3,$4) returning id`,[i.organization_id,actor,i.member_role,i.invited_by]))!;
+      // A departure invalidates every invitation created before that departure,
+      // including invitations from other organizations, without cross-org writes.
+      if(await q.one(`select m.id from fleet_organization_memberships m
+        join fleet_organization_invitations i on i.id=$2
+        where m.user_id=$1 and m.ended_at>=i.created_at limit 1`,[actor,id]))
+        throw conflict('invitation_stale');
+      const m=(await q.one<{id:string}>(`insert into fleet_organization_memberships(organization_id,user_id,member_role,granted_by,started_at)
+        values ($1,$2,$3,$4,clock_timestamp()) returning id`,[i.organization_id,actor,i.member_role,i.invited_by]))!;
       // Recheck expiry at the write, even if a lock was held for a long time.
       const done=await q.one(`with stamp as (select clock_timestamp() as at)
         update fleet_organization_invitations set accepted_at=stamp.at,accepted_membership_id=$2
         from stamp where id=$1 and stamp.at<expires_at returning id`,[id,m.id]);
       if(!done)throw conflict('invitation_inactive');
+      await q.query(`update fleet_organization_invitations
+        set revoked_at=clock_timestamp(),revoked_by=$3
+        where organization_id=$1 and target_user_id=$2
+          and accepted_at is null and revoked_at is null`,[i.organization_id,actor,i.invited_by]);
       return {membershipId:m.id,replayed:false};
     });
   }
