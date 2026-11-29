@@ -70,6 +70,7 @@ import { estimate, isNight } from './domain/pricing.ts';
 import { assertRegionalTariff, CoverageError, REGIONAL_COVERAGE_NOTE } from './domain/regionalCoverage.ts';
 import { defaultSettings } from './domain/defaults.ts';
 import { validStages, type VerifiedRoadEta } from './domain/progressiveSos.ts';
+import { diagnosticFilters } from './domain/diagnosticFilters.ts';
 import { config, isProd } from './config.ts';
 
 export interface Deps {
@@ -198,13 +199,8 @@ export function createApp(d: Deps) {
     await d.db.query("delete from diagnostic_events where occurred_at < now() - interval '30 days'");
   };
   r.get('/api/admin/diagnostics', ['admin'], async (c: AuthedCtx) => {
+    const { status, category, since, until, requestId, limit } = diagnosticFilters(c.query);
     await purgeDiagnostics();
-    const status = c.query.get('status');
-    const category = c.query.get('category');
-    const since = c.query.get('since');
-    const until = c.query.get('until');
-    const requestId = c.query.get('requestId');
-    const limit = Math.min(1000, Math.max(1, Number(c.query.get('limit')) || 200));
     const rows = await d.db.query(
       `select request_id, occurred_at, category, method, path, status, code
        from diagnostic_events
@@ -214,11 +210,7 @@ export function createApp(d: Deps) {
          and ($4::timestamptz is null or occurred_at <= $4)
          and ($5::uuid is null or request_id=$5)
        order by occurred_at desc limit $6`,
-      [status && /^\\d{3}$/.test(status) ? Number(status) : null,
-       category && ['http_server_error','auth_login_rejected'].includes(category) ? category : null,
-       since && !Number.isNaN(Date.parse(since)) ? since : null,
-       until && !Number.isNaN(Date.parse(until)) ? until : null,
-       requestId && /^[0-9a-f-]{36}$/i.test(requestId) ? requestId : null, limit]);
+      [status, category, since, until, requestId, limit]);
     return { rows, retentionDays: 30 };
   });
 
