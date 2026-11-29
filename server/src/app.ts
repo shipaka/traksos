@@ -5,6 +5,7 @@ import { z } from 'zod';
 import type { Db } from './db/index.ts';
 import { Router, parse, readBody, send, errorBody, forbidden, bad, notFound, HttpError, type Ctx, type AuthedCtx } from './http/router.ts';
 import { registerTechnicalAlertRoutes } from './http/technicalAlertRoutes.ts';
+import type { TechnicalHttpMetrics } from './services/technicalHttpMetrics.ts';
 import { Hub } from './realtime/hub.ts';
 import type { SmsProvider } from './providers/sms.ts';
 import type { PushProvider } from './providers/push.ts';
@@ -83,6 +84,8 @@ export interface Deps {
   verifiedRoadEta?: VerifiedRoadEta;
   /** Explicit trusted monitoring freshness policy; absent keeps read endpoints disabled. */
   technicalAlertMaxAgeMs?: number;
+  /** Optional process-local aggregate observer. No request identity or DB I/O. */
+  technicalHttpMetrics?: TechnicalHttpMetrics;
 }
 
 const money = z.number().int().nonnegative();
@@ -1856,6 +1859,11 @@ export function createApp(d: Deps) {
     }
     if (req.method === 'OPTIONS') return send(res, 204, undefined, cors);
     const url = new URL(req.url ?? '/', 'http://x');
+    if (d.technicalHttpMetrics && (url.pathname === '/api' || url.pathname.startsWith('/api/'))) {
+      // Observe completed Node responses only; never record URL or request data.
+      // A monitor attachment failure must not prevent the request from proceeding.
+      try { d.technicalHttpMetrics.observeResponse(res); } catch { /* telemetry unavailable */ }
+    }
     if (url.pathname === '/api/admin/users/primary-insurer-invite') cors['cache-control'] = 'no-store';
     try {
       const m = r.match(req.method ?? 'GET', url.pathname);
