@@ -116,11 +116,13 @@ test('owner and driver course teaches the real verified-only dispatch policy',()
   for(const role of ['owner','driver'] as const){
     const item=allowedScenario(role,'verified-only-search');
     assert.ok(item,role+' must receive verification choices');
-    assert.equal(item.steps.length,3);
+    assert.equal(item.steps.length,4);
     const teaching=item.steps.map(step=>step.situation+' '+step.where+' '+step.why+' '+step.choices.map(c=>c.feedback).join(' ')).join(' ');
     assert.match(teaching,/Только проверенные/);
     assert.match(teaching,/непроверенн/);
     assert.match(teaching,/сервер сохранит/);
+    assert.match(teaching,/существующую заявку/);
+    assert.match(teaching,/Повторный заказ/);
   }
   assert.equal(allowedScenario('master','verified-only-search'),null);
   assert.equal(allowedScenario('insurer','verified-only-search'),null);
