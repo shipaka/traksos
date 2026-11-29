@@ -21,6 +21,15 @@ export async function setFleetReminderDays(db:Db, actorId:string, days:unknown) 
   });
 }
 
+export async function getFleetReminderDays(db:Db,actorId:string):Promise<number[]> {
+  const row=await db.one<{lead_days:number[]}>(`select coalesce(p.lead_days,'{}'::int[]) as lead_days
+    from users u left join fleet_maintenance_reminder_preferences p on p.owner_id=u.id
+    where u.id=$1 and u.status='active' and u.deleted_at is null and u.owner_id is null
+      and 'client'=any(u.roles) and not ('driver'=any(u.roles))`,[actorId]);
+  if(!row)throw forbidden('Напоминания доступны владельцу автопарка');
+  return row.lead_days;
+}
+
 type Candidate={revisionId:string;vehicleId:string;kind:'maintenance'|'inspection';dueOn:string;leadDays:number};
 
 /** Internal bounded inbox batch, not a scheduled job or push delivery.
