@@ -1,0 +1,76 @@
+// Internal staged registry. Not connected to legacy routes or live permissions.
+import type { Db, Queryable } from '../db/index.ts';
+import { forbidden, notFound, conflict } from '../http/router.ts';
+import { active, ids, lockAccounts, lockOrg, owner } from './fleetOrganizationInvitations.ts';
+
+type Member={id:string;user_id:string;member_role:string;ended_at:Date|null};
+async function mechanic(q:Queryable,org:string,id:string){
+  const m=await q.one<Member>("select id,user_id,member_role,ended_at from fleet_organization_memberships where organization_id=$1 and id=$2 for update",[org,id]);
+  if(!m||m.member_role!=='mechanic')throw notFound();
+  return m;
+}
+async function creator(q:Queryable,org:string){
+  return (await q.one<{created_by:string}>('select created_by from fleet_organizations where id=$1',[org]))!.created_by;
+}
+async function vehicleOwned(q:Queryable,vehicle:string,actor:string){
+  if(!await q.one('select id from vehicles where id=$1 and owner_id=$2 for share',[vehicle,actor]))throw notFound();
+}
+
+export class FleetOrganizationVehicleScope {
+  constructor(private db:Db){}
+  async grant(actor:string,org:string,membership:string,vehicle:string){
+    ids(actor,org,membership,vehicle);
+    return this.db.tx(async q=>{
+      await lockOrg(q,org);
+      const hint=await q.one<{user_id:string}>('select user_id from fleet_organization_memberships where organization_id=$1 and id=$2',[org,membership]);
+      if(!hint)throw notFound();
+      const accounts=await lockAccounts(q,actor,hint.user_id);
+      await owner(q,org,accounts.get(actor));
+      if(await creator(q,org)!==actor)throw forbidden();
+      const m=await mechanic(q,org,membership);
+      const target=accounts.get(m.user_id);
+      if(m.ended_at||!active(target)||target.owner_id||target.roles.length!==1||!['client','driver'].includes(target.roles[0]))throw forbidden();
+      await vehicleOwned(q,vehicle,actor);
+      const existing=await q.one<{id:string}>('select id from fleet_organization_vehicle_scopes where membership_id=$1 and vehicle_id=$2 and revoked_at is null and invalidated_at is null',[membership,vehicle]);
+      if(existing)return {scopeId:existing.id,replayed:true};
+      const row=(await q.one<{id:string}>(`insert into fleet_organization_vehicle_scopes(membership_id,vehicle_id,legacy_owner_id,granted_by)
+        values ($1,$2,$3,$3) returning id`,[membership,vehicle,actor]))!;
+      return {scopeId:row.id,replayed:false};
+    });
+  }
+  async revoke(actor:string,org:string,scopeId:string){
+    ids(actor,org,scopeId);
+    return this.db.tx(async q=>{
+      await lockOrg(q,org);
+      const accounts=await lockAccounts(q,actor);
+      await owner(q,org,accounts.get(actor));
+      const s=await q.one<{id:string;revoked_at:Date|null;invalidated_at:Date|null;legacy_owner_id:string}>(`select s.id,s.revoked_at,s.invalidated_at,s.legacy_owner_id from fleet_organization_vehicle_scopes s
+        join fleet_organization_memberships m on m.id=s.membership_id
+        where s.id=$1 and m.organization_id=$2 for update of s`,[scopeId,org]);
+      if(!s)throw notFound();
+      if(s.legacy_owner_id!==actor||await creator(q,org)!==actor)throw forbidden();
+      if(s.invalidated_at)return {revoked:false,invalidated:true};
+      if(!s.revoked_at)await q.query('update fleet_organization_vehicle_scopes set revoked_at=clock_timestamp(),revoked_by=$2 where id=$1',[scopeId,actor]);
+      return {revoked:true};
+    });
+  }
+  // Deliberately execute the narrow read inside the same authorization transaction.
+  // Never return an ACL boolean to be reused after membership or ownership changes.
+  async readTechnicalVehicle(actor:string,org:string,vehicle:string){
+    ids(actor,org,vehicle);
+    return this.db.tx(async q=>{
+      await lockOrg(q,org);
+      const ownerId=await creator(q,org);
+      const accounts=await lockAccounts(q,actor,ownerId);
+      const a=accounts.get(actor);
+      if(!active(a)||a.owner_id||a.roles.length!==1||!['client','driver'].includes(a.roles[0]))throw forbidden();
+      await owner(q,org,accounts.get(ownerId));
+      const membership=await q.one<{id:string}>("select id from fleet_organization_memberships where organization_id=$1 and user_id=$2 and member_role='mechanic' and ended_at is null for share",[org,actor]);
+      if(!membership)throw forbidden();
+      const row=await q.one<{id:string;brand:string;model:string|null;year:number|null}>('select id,brand,model,year from vehicles where id=$1 and owner_id=$2 for share',[vehicle,ownerId]);
+      if(!row)throw conflict('vehicle_scope_changed');
+      if(!await q.one('select id from fleet_organization_vehicle_scopes where membership_id=$1 and vehicle_id=$2 and legacy_owner_id=$3 and revoked_at is null and invalidated_at is null for share',[membership.id,vehicle,ownerId]))throw forbidden();
+      return row;
+    });
+  }
+}
