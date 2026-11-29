@@ -9,6 +9,7 @@ import { registerTechnicalOverviewRoutes } from './http/technicalOverviewRoutes.
 import type { TechnicalOverviewOptions } from './services/technicalOverview.ts';
 import type { TechnicalHttpMetrics } from './services/technicalHttpMetrics.ts';
 import type { ProviderObserver } from './services/technicalProviderObserver.ts';
+import { registerPaymentLedgerExceptionRoutes } from './http/paymentLedgerExceptionRoutes.ts';
 import { Hub } from './realtime/hub.ts';
 import type { SmsProvider } from './providers/sms.ts';
 import type { PushProvider } from './providers/push.ts';
@@ -25,6 +26,7 @@ import { ReferralService } from './services/referral.ts';
 import { financeGuide, type FinanceRole } from './domain/economicsGuide.ts';
 import { techBaseAudience, techBaseForRoles } from './domain/techbase.ts';
 import { ProfilesService } from './services/profiles.ts';
+import { registerPerformerLedgerRoutes } from './http/performerLedgerRoutes.ts';
 import { OrdersService } from './services/orders.ts';
 import { OrderPhotosService } from './services/orderPhotos.ts';
 import { EcuHandoffService } from './services/ecuHandoff.ts';
@@ -75,6 +77,8 @@ import { estimate, isNight } from './domain/pricing.ts';
 import { assertRegionalTariff, CoverageError, REGIONAL_COVERAGE_NOTE } from './domain/regionalCoverage.ts';
 import { defaultSettings } from './domain/defaults.ts';
 import { validStages, type VerifiedRoadEta } from './domain/progressiveSos.ts';
+import { diagnosticFilters } from './domain/diagnosticFilters.ts';
+import { DiagnosticWriteBudget } from './services/diagnosticWriteBudget.ts';
 import { config, isProd } from './config.ts';
 
 export interface Deps {
@@ -211,17 +215,14 @@ export function createApp(d: Deps) {
 
   // Privacy-minimal operational journal. Read/download is restricted to administrators.
   // Retention is enforced on each write and read (also when no separate cron is running).
+  // Provisional response budget; actual DB work is capped at two concurrent attempts.
+  const diagnosticWriteBudget = new DiagnosticWriteBudget(250, 2);
   const purgeDiagnostics = async () => {
     await d.db.query("delete from diagnostic_events where occurred_at < now() - interval '30 days'");
   };
   r.get('/api/admin/diagnostics', ['admin'], async (c: AuthedCtx) => {
+    const { status, category, since, until, requestId, limit } = diagnosticFilters(c.query);
     await purgeDiagnostics();
-    const status = c.query.get('status');
-    const category = c.query.get('category');
-    const since = c.query.get('since');
-    const until = c.query.get('until');
-    const requestId = c.query.get('requestId');
-    const limit = Math.min(1000, Math.max(1, Number(c.query.get('limit')) || 200));
     const rows = await d.db.query(
       `select request_id, occurred_at, category, method, path, status, code
        from diagnostic_events
@@ -231,11 +232,7 @@ export function createApp(d: Deps) {
          and ($4::timestamptz is null or occurred_at <= $4)
          and ($5::uuid is null or request_id=$5)
        order by occurred_at desc limit $6`,
-      [status && /^\\d{3}$/.test(status) ? Number(status) : null,
-       category && ['http_server_error','auth_login_rejected'].includes(category) ? category : null,
-       since && !Number.isNaN(Date.parse(since)) ? since : null,
-       until && !Number.isNaN(Date.parse(until)) ? until : null,
-       requestId && /^[0-9a-f-]{36}$/i.test(requestId) ? requestId : null, limit]);
+      [status, category, since, until, requestId, limit]);
     return { rows, retentionDays: 30 };
   });
 
@@ -761,6 +758,7 @@ export function createApp(d: Deps) {
     }), c.body));
   });
   r.get('/api/performer/ledger', performerRoles, (c: AuthedCtx) => profiles.ledger(c.user.id));
+  registerPerformerLedgerRoutes(r, d.db);
   r.post('/api/performer/line', performerRoles, async (c: AuthedCtx) => {
     const b = parse(z.object({
       lineStatus: z.enum(['online', 'on_call', 'busy', 'offline']).optional(), busyUntil: z.string().datetime().nullish(), paused: z.boolean().optional(),
@@ -1733,6 +1731,7 @@ export function createApp(d: Deps) {
       }), c.body)));
   r.post('/api/admin/payments/:id/refunds/:refundId/reconcile', ['admin'],
     (c: AuthedCtx) => admin.reconcileRefund(c.user, c.params.id, c.params.refundId));
+  registerPaymentLedgerExceptionRoutes(r,d.db);
   // Read-only reconciliation of bank capture intents; no resend/refund/payment
   // can be initiated from these admin routes.
   r.get('/api/admin/payment-captures', ['admin'], () => d.db.query(
@@ -1874,9 +1873,14 @@ export function createApp(d: Deps) {
       try { d.technicalHttpMetrics.observeResponse(res); } catch { /* telemetry unavailable */ }
     }
     if (url.pathname === '/api/admin/users/primary-insurer-invite') cors['cache-control'] = 'no-store';
+    // Only registered route metadata may enter diagnostic storage/logs.
+    let diagnosticPath = '/unmatched';
+    let diagnosticMethod = 'UNKNOWN';
     try {
       const m = r.match(req.method ?? 'GET', url.pathname);
       if (!m) throw notFound('Нет такого адреса');
+      diagnosticPath = m.route.template;
+      diagnosticMethod = m.route.method;
       const limit = url.pathname === '/api/performer/documents' || /^\/api\/insurance\/requests\/[^/]+\/policy$/.test(url.pathname)
         ? 8_000_000 : /^\/api\/orders\/[^/]+\/photos$/.test(url.pathname)
           ? 2_200_000 : 1_000_000;
@@ -1904,26 +1908,27 @@ export function createApp(d: Deps) {
       // Registration failures are as important as login failures: a rejected
       // SMS request leaves users on the phone step. Record request ID/status
       // only; never the phone, message body, password or verification code.
-      const authFailure = (url.pathname === '/api/auth/login' || url.pathname === '/api/auth/code') && status >= 400;
+      const authFailure = (diagnosticPath === '/api/auth/login' || diagnosticPath === '/api/auth/code') && status >= 400;
       if (status >= 500 || authFailure) {
         const category = status >= 500 ? 'http_server_error'
-          : url.pathname === '/api/auth/code' ? 'auth_sms_request_rejected' : 'auth_login_rejected';
-        // Do not block the HTTP response if the diagnostics store is unavailable.
-        try {
-          await d.db.query(
-            'insert into diagnostic_events(request_id, category, method, path, status, code) values ($1,$2,$3,$4,$5,$6)',
-            [requestId, category, req.method ?? 'GET', url.pathname, status,
-             typeof body?.error === 'string' ? body.error.slice(0, 100) : 'error']);
-          await purgeDiagnostics();
-        } catch (logError) {
-          console.error('[diagnostics_storage_unavailable]', logError instanceof Error ? logError.name : 'unknown');
-        }
+          : diagnosticPath === '/api/auth/code' ? 'auth_sms_request_rejected' : 'auth_login_rejected';
+        // Always emit the minimal fallback event before attempting storage.
         console.error(JSON.stringify({
           event: category,
-          requestId, at: new Date().toISOString(), method: req.method,
-          path: url.pathname, status, code: typeof body?.error === 'string' ? body.error : 'error',
+          requestId, at: new Date().toISOString(), method: diagnosticMethod,
+          path: diagnosticPath, status, code: typeof body?.error === 'string' ? body.error.slice(0, 100) : 'error',
           ...(status >= 500 ? { errorType: e instanceof Error ? e.name : 'UnknownError' } : {}),
         }));
+        const storage = await diagnosticWriteBudget.run(async () => {
+          await d.db.query(
+            'insert into diagnostic_events(request_id, category, method, path, status, code) values ($1,$2,$3,$4,$5,$6)',
+            [requestId, category, diagnosticMethod, diagnosticPath, status,
+             typeof body?.error === 'string' ? body.error.slice(0, 100) : 'error']);
+          await purgeDiagnostics();
+        });
+        if (storage !== 'stored') {
+          console.error(JSON.stringify({ event: 'diagnostics_storage_unavailable', requestId, outcome: storage }));
+        }
       }
       send(res, status, { ...body, requestId }, cors);
     }
