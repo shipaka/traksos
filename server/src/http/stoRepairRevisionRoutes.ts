@@ -35,6 +35,12 @@ function id(c:AuthedCtx){return parse(bookingId,c.params.bookingId);}
  * No invoice creation, transfer, or payment is exposed here. */
 export function registerStoRepairRevisionRoutes(router:Router,db:Db){
   const revisions=new StoRepairRevisions(db);
+  router.get(base+'/station/current',station,(c:AuthedCtx)=>{
+    const a=actor(c,'service');noQuery(c);return revisions.current(a,id(c),'station');
+  });
+  router.get(base+'/customer/current',customer,(c:AuthedCtx)=>{
+    const a=actor(c,'client');noQuery(c);return revisions.current(a,id(c),'customer');
+  });
   router.get(base+'/station/history',station,(c:AuthedCtx)=>
     revisions.history(actor(c,'service'),id(c),'station',cursor(c.query)));
   router.get(base+'/customer/history',customer,(c:AuthedCtx)=>
