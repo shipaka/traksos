@@ -3,7 +3,8 @@ export const emptyEstimate=():EstimateDraft=>({work:'',parts:'0',workDiscount:'0
 export type EstimateAmounts={work:number;parts:number;workDiscount:number;partsDiscount:number};
 export type EstimateAction=
   | {kind:'submit';expectedVersion:number;amounts:EstimateAmounts;requestKey:string;reason?:string}
-  | {kind:'accept'|'reject'|'withdraw'|'report'|'approve';version:number};
+  | {kind:'accept'|'reject'|'withdraw';version:number}
+  | {kind:'report'|'approve';version:number;generation:number};
 
 export function parseKopecks(raw:string):number{
   const s=raw.trim().replace(',','.');
@@ -27,8 +28,8 @@ export function actionRequest(a:EstimateAction):{suffix:string;body:unknown}{
     case 'submit':return {suffix:'/submit',body:{expectedVersion:a.expectedVersion,amounts:a.amounts,requestKey:a.requestKey,...(a.reason?{reason:a.reason}:{})}};
     case 'accept':case 'reject':return {suffix:'/decide',body:{version:a.version,decision:a.kind==='accept'?'accepted':'rejected'}};
     case 'withdraw':return {suffix:'/withdraw',body:{version:a.version}};
-    case 'report':return {suffix:'/report-final',body:{version:a.version}};
-    case 'approve':return {suffix:'/approve-final',body:{version:a.version}};
+    case 'report':return {suffix:'/report-final',body:{version:a.version,generation:a.generation}};
+    case 'approve':return {suffix:'/approve-final',body:{version:a.version,generation:a.generation}};
   }
 }
 export const actionText={
