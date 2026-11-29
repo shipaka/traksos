@@ -8,6 +8,12 @@ create table performer_expenses (
   category text not null check (category in ('fuel','materials','tolls','parking','other')),
   amount_minor integer not null check (amount_minor > 0),
   created_at timestamptz not null default now(),
-  unique (performer_id,request_id)
+  voided_at timestamptz,
+  replaces_expense_id uuid,
+  unique (performer_id,id),
+  unique (performer_id,request_id),
+  unique (replaces_expense_id),
+  foreign key (performer_id,replaces_expense_id) references performer_expenses(performer_id,id) deferrable initially deferred,
+  check (replaces_expense_id is distinct from id)
 );
 create index performer_expenses_period on performer_expenses(performer_id,spent_on,id);

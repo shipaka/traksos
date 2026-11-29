@@ -4,7 +4,7 @@ import { bad, conflict, forbidden } from '../http/router.ts';
 const categories = ['fuel','materials','tolls','parking','other'] as const;
 export type ExpenseCategory = typeof categories[number];
 export type ExpenseInput = {requestId:string; spentOn:string; category:ExpenseCategory; amountMinor:number; orderId?:string|null};
-type ExpenseRow = {id:string; requestId:string; spentOn:string; category:ExpenseCategory; amountMinor:number; orderId:string|null};
+type ExpenseRow = {id:string; requestId:string; spentOn:string; category:ExpenseCategory; amountMinor:number; orderId:string|null; voided:boolean; replacesExpenseId:string|null};
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 function civilDate(value:unknown):number|null {
   if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(value)||value.startsWith('0000-')) return null;
@@ -12,33 +12,77 @@ function civilDate(value:unknown):number|null {
   return Number.isFinite(ms)&&new Date(ms).toISOString().slice(0,10)===value?ms:null;
 }
 const actorScope = "status='active' and deleted_at is null and delete_requested_at is null and admin_preview_until is null and ('master'=any(roles) or 'tow'=any(roles))";
-const fields = 'id,request_id as "requestId",spent_on::text as "spentOn",category,amount_minor as "amountMinor",order_id as "orderId"';
+const fields = 'id,request_id as "requestId",spent_on::text as "spentOn",category,amount_minor as "amountMinor",order_id as "orderId",voided_at is not null as voided,replaces_expense_id as "replacesExpenseId"';
 
-// Internal foundation: no route until correction and privacy lifecycle are reviewed.
-export async function recordPerformerExpense(db:Db,actorId:string,input:ExpenseInput):Promise<ExpenseRow> {
+function normalize(input:ExpenseInput) {
   if (!uuid.test(input.requestId)||civilDate(input.spentOn)===null||
       !categories.includes(input.category)||!Number.isInteger(input.amountMinor)||
       input.amountMinor<1||input.amountMinor>2147483647||
       (input.orderId!=null&&!uuid.test(input.orderId)))
     throw bad('bad_expense','Укажите фактическую дату, категорию и сумму расхода');
-  const orderId=input.orderId?.toLowerCase()??null;
+  return {...input,requestId:input.requestId.toLowerCase(),orderId:input.orderId?.toLowerCase()??null};
+}
+async function lockActor(q:Queryable,actorId:string) {
+  const actor=await q.one<{today:string}>(`select (now() at time zone 'Europe/Moscow')::date::text as today
+    from users where id=$1 and ${actorScope} for update`,[actorId]);
+  if(!actor)throw forbidden('Расходы доступны только действующему исполнителю');
+  return actor;
+}
+async function findReplay(q:Queryable,actorId:string,input:ReturnType<typeof normalize>,replaces:string|null) {
+  const existing=await q.one<ExpenseRow>(`select ${fields} from performer_expenses where performer_id=$1 and request_id=$2`,[actorId,input.requestId]);
+  if(existing&&(existing.spentOn!==input.spentOn||existing.category!==input.category||
+    existing.amountMinor!==input.amountMinor||existing.orderId!==input.orderId||existing.replacesExpenseId!==replaces))
+    throw conflict('expense_request_conflict','Этот идентификатор уже использован для других данных');
+  return existing;
+}
+async function insertExpense(q:Queryable,actorId:string,input:ReturnType<typeof normalize>,today:string,replaces:string|null) {
+  if(input.spentOn>today)throw bad('bad_expense_date','Нельзя записать будущий расход как фактический');
+  if(input.orderId&&!await q.one('select id from orders where id=$1 and performer_id=$2 for share',[input.orderId,actorId]))
+    throw forbidden('Заявка недоступна исполнителю');
+  return (await q.one<ExpenseRow>(`insert into performer_expenses(performer_id,request_id,order_id,spent_on,category,amount_minor,replaces_expense_id)
+    values ($1,$2,$3,$4,$5,$6,$7) returning ${fields}`,
+    [actorId,input.requestId,input.orderId,input.spentOn,input.category,input.amountMinor,replaces]))!;
+}
+async function ownExpense(q:Queryable,actorId:string,id:string) {
+  const row=await q.one<ExpenseRow>(`select ${fields} from performer_expenses where performer_id=$1 and id=$2 for update`,[actorId,id]);
+  if(!row)throw forbidden('Расход недоступен исполнителю');
+  return row;
+}
+// Internal foundation: original amounts are immutable; correction is a replacement,
+// not an update to financial ledger. Replays return stored status, never revive voids.
+export async function recordPerformerExpense(db:Db,actorId:string,input:ExpenseInput):Promise<ExpenseRow> {
+  const normalized=normalize(input);
   return db.tx(async q=>{
-    const actor=await q.one<{today:string}>(`select (now() at time zone 'Europe/Moscow')::date::text as today
-      from users where id=$1 and ${actorScope} for update`,[actorId]);
-    if(!actor) throw forbidden('Расходы доступны только действующему исполнителю');
-    const existing=await q.one<ExpenseRow>(`select ${fields} from performer_expenses where performer_id=$1 and request_id=$2`,[actorId,input.requestId]);
-    if(existing){
-      if(existing.spentOn!==input.spentOn||existing.category!==input.category||
-        existing.amountMinor!==input.amountMinor||existing.orderId!==orderId)
-        throw conflict('expense_request_conflict','Этот расход уже записан с другими данными');
-      return existing;
+    const actor=await lockActor(q,actorId);
+    return await findReplay(q,actorId,normalized,null)??await insertExpense(q,actorId,normalized,actor.today,null);
+  });
+}
+export async function correctPerformerExpense(db:Db,actorId:string,id:string,input:ExpenseInput):Promise<ExpenseRow> {
+  if(!uuid.test(id))throw bad('bad_expense','Некорректный идентификатор расхода');
+  const originalId=id.toLowerCase(),normalized=normalize(input);
+  return db.tx(async q=>{
+    const actor=await lockActor(q,actorId);
+    const original=await ownExpense(q,actorId,originalId);
+    const replay=await findReplay(q,actorId,normalized,originalId);
+    if(replay)return replay;
+    if(original.voided)throw conflict('expense_voided','Расход уже отменён или исправлен');
+    const replacement=await insertExpense(q,actorId,normalized,actor.today,originalId);
+    await q.query('update performer_expenses set voided_at=now() where performer_id=$1 and id=$2',[actorId,originalId]);
+    return replacement;
+  });
+}
+export async function voidPerformerExpense(db:Db,actorId:string,id:string):Promise<ExpenseRow> {
+  if(!uuid.test(id))throw bad('bad_expense','Некорректный идентификатор расхода');
+  return db.tx(async q=>{
+    await lockActor(q,actorId);
+    const row=await ownExpense(q,actorId,id);
+    if(row.voided){
+      if(await q.one('select id from performer_expenses where performer_id=$1 and replaces_expense_id=$2',[actorId,id]))
+        throw conflict('expense_replaced','Расход уже исправлен; выберите актуальную запись');
+      return row;
     }
-    if(input.spentOn>actor.today) throw bad('bad_expense_date','Нельзя записать будущий расход как фактический');
-    if(orderId && !await q.one('select id from orders where id=$1 and performer_id=$2 for share',[orderId,actorId]))
-      throw forbidden('Заявка недоступна исполнителю');
-    return (await q.one<ExpenseRow>(`insert into performer_expenses(performer_id,request_id,order_id,spent_on,category,amount_minor)
-      values ($1,$2,$3,$4,$5,$6) returning ${fields}`,
-      [actorId,input.requestId,orderId,input.spentOn,input.category,input.amountMinor]))!;
+    return (await q.one<ExpenseRow>(`update performer_expenses set voided_at=now()
+      where performer_id=$1 and id=$2 returning ${fields}`,[actorId,id]))!;
   });
 }
 
@@ -51,7 +95,7 @@ export async function performerExpensePeriod(db:Queryable,actorId:string,fromDat
      grouped as (
        select e.category,sum(e.amount_minor)::text as "amountMinor",count(*)::text as entries
        from actor a join performer_expenses e on e.performer_id=a.id
-       where e.spent_on >= $2::date and e.spent_on < $3::date group by e.category
+       where e.voided_at is null and e.spent_on >= $2::date and e.spent_on < $3::date group by e.category
      ) select (select sum("amountMinor"::numeric)::text from grouped) as "totalMinor",
        coalesce((select sum(entries::numeric)::text from grouped),'0') as entries,
        coalesce((select jsonb_agg(to_jsonb(g) order by g.category) from grouped g),'[]'::jsonb) as categories
