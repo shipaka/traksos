@@ -1,4 +1,4 @@
-import {useEffect,useRef,useState} from 'react';
+import {useLayoutEffect,useRef,useState} from 'react';
 import {get,getToken,post} from '../api.ts';
 import {useMe} from '../ui.tsx';
 
@@ -60,7 +60,7 @@ function LedgerPanel(){
   const [uncertain,setUncertain]=useState(false);
   const mounted=useRef(true),flight=useRef(false);
   const token=useRef(getToken());
-  useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;};},[]);
+  useLayoutEffect(()=>{mounted.current=true;return()=>{mounted.current=false;};},[]);
   async function request<T>(fn:()=>Promise<T>,accept:(value:T)=>void,onFailure?:()=>void){
     if(flight.current||!mounted.current||getToken()!==token.current)return;
     flight.current=true;setBusy(true);setError('');
