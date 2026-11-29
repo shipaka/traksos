@@ -1,5 +1,5 @@
 import type { Db, Queryable } from '../db/index.ts';
-import { bad, forbidden, notFound } from '../http/router.ts';
+import { bad, conflict, forbidden, notFound } from '../http/router.ts';
 import { classifyFleetDueDate } from '../domain/fleetDueDate.ts';
 
 export type ManualDateKind = 'maintenance' | 'inspection';
@@ -31,7 +31,7 @@ export class FleetMaintenanceDates {
     });
   }
 
-  async record(actorId: string, vehicleId: string, kind: ManualDateKind, dueOn: string | null) {
+  async record(actorId: string, vehicleId: string, kind: ManualDateKind, dueOn: string | null, expectedRevisionId?: string | null) {
     if (kind !== 'maintenance' && kind !== 'inspection')
       throw bad('bad_maintenance_kind','Укажите ТО или техосмотр');
     if (dueOn !== null && classifyFleetDueDate({dueDate:dueOn, today:dueOn, source:'owner_confirmed', leadDays:0}).status !== 'due_today')
@@ -41,6 +41,8 @@ export class FleetMaintenanceDates {
       await lockOwnedVehicle(q, actorId, vehicleId);
       const previous = await q.one<DateRevision>(`select ${columns} from fleet_maintenance_date_revisions
         where owner_id=$1 and vehicle_id=$2 and kind=$3 order by id desc limit 1`, [actorId,vehicleId,kind]);
+      if (expectedRevisionId !== undefined && (previous?.id ?? null) !== expectedRevisionId)
+        throw conflict('stale_maintenance_revision','Дата уже изменена. Обновите карточку машины.');
       if (previous && previous.dueOn === dueOn) return previous;
       const revision = await q.one<DateRevision>(`insert into fleet_maintenance_date_revisions
         (owner_id,vehicle_id,kind,due_on) values ($1,$2,$3,$4::date) returning ${columns}`, [actorId,vehicleId,kind,dueOn]);
