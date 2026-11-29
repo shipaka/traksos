@@ -3,7 +3,7 @@
 export type DiagnosticFilters = {
   category: string; status: string; since: string; until: string; requestId: string;
 };
-const categories = new Set(['', 'http_server_error', 'auth_login_rejected']);
+const categories = new Set(['', 'http_server_error', 'auth_login_rejected', 'auth_sms_request_rejected']);
 const canonicalId = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
 
 export function diagnosticsQuery(filters: DiagnosticFilters): string {
