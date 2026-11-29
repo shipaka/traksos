@@ -19,6 +19,13 @@ test('scan run checkpoints serialize pages and retry without counting twice', {t
     const input={fromDate:'2026-11-29',untilDate:'2026-11-30',batchSize:1};
     assert.equal((await createPaymentLedgerScanRun(t.db,id,input)).state,'pending');
     await assert.rejects(()=>createPaymentLedgerScanRun(t.db,id,{...input,batchSize:2}),{status:409});
+    // Reject the checkpoint after its observation writes. The transaction
+    // must roll back both the new case and progress, then permit retry.
+    await t.db.exec("alter table payment_ledger_scan_runs add constraint test_reject_checkpoint check(page_version=0)");
+    await assert.rejects(()=>advancePaymentLedgerScanRun(t.db,id,0));
+    assert.equal((await createPaymentLedgerScanRun(t.db,id,input)).pageVersion,0);
+    assert.equal((await t.db.one<{n:number}>('select count(*)::int as n from payment_ledger_exception_cases'))?.n,0);
+    await t.db.exec("alter table payment_ledger_scan_runs drop constraint test_reject_checkpoint");
     const pair=await Promise.all([advancePaymentLedgerScanRun(t.db,id,0),advancePaymentLedgerScanRun(t.db,id,0)]);
     assert.equal(pair.filter(x=>x.advanced).length,1);
     const saved=await createPaymentLedgerScanRun(t.db,id,input);
