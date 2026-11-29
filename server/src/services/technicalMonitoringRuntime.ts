@@ -99,9 +99,11 @@ export class TechnicalMonitoringRuntime {
     if(this.timer!==null)clearTimeout(this.timer);
     this.timer=null;
     // Stop scheduling before waiting. A reporting timeout is not cancellation.
-    // Underlying probes can outlive their reported result; supervisor/DB drain
-    // must handle those separately before closing the actual database pool.
-    this.draining=Promise.all([this.active,this.ingest.stop()]).then(()=>{
+    // A reporting timeout can precede actual I/O completion. Drain the
+    // cycle first, then seal probes and await their underlying operations.
+    // A supervisor must enforce the outer hard shutdown deadline.
+    this.draining=Promise.all([this.active,this.ingest.stop()]).then(async()=>{
+      await Promise.all([this.disk.sealAndDrain(),this.postgres.sealAndDrain()]);
       this.lifecycle='stopped';
     });
     return this.draining;
