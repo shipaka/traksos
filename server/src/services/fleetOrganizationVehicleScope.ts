@@ -13,7 +13,7 @@ async function creator(q:Queryable,org:string){
   return (await q.one<{created_by:string}>('select created_by from fleet_organizations where id=$1',[org]))!.created_by;
 }
 async function vehicleOwned(q:Queryable,vehicle:string,actor:string){
-  if(!await q.one('select id from vehicles where id=$1 and owner_id=$2 for share',[vehicle,actor]))throw notFound();
+  return q.one('select id from vehicles where id=$1 and owner_id=$2 for share',[vehicle,actor]);
 }
 
 export class FleetOrganizationVehicleScope {
@@ -24,13 +24,16 @@ export class FleetOrganizationVehicleScope {
       await lockOrg(q,org);
       const hint=await q.one<{user_id:string}>('select user_id from fleet_organization_memberships where organization_id=$1 and id=$2',[org,membership]);
       if(!hint)throw notFound();
+      // Match legacy vehicle assignment and maintenance: lock vehicle before accounts.
+      // Defer missing-vehicle error until the original authorization checks.
+      const vehicleRow=await vehicleOwned(q,vehicle,actor);
       const accounts=await lockAccounts(q,actor,hint.user_id);
       await owner(q,org,accounts.get(actor));
       if(await creator(q,org)!==actor)throw forbidden();
       const m=await mechanic(q,org,membership);
       const target=accounts.get(m.user_id);
       if(m.ended_at||!active(target)||target.owner_id||target.roles.length!==1||!['client','driver'].includes(target.roles[0]))throw forbidden();
-      await vehicleOwned(q,vehicle,actor);
+      if(!vehicleRow)throw notFound();
       const existing=await q.one<{id:string}>('select id from fleet_organization_vehicle_scopes where membership_id=$1 and vehicle_id=$2 and revoked_at is null and invalidated_at is null',[membership,vehicle]);
       if(existing)return {scopeId:existing.id,replayed:true};
       const row=(await q.one<{id:string}>(`insert into fleet_organization_vehicle_scopes(membership_id,vehicle_id,legacy_owner_id,granted_by)
@@ -61,13 +64,14 @@ export class FleetOrganizationVehicleScope {
     return this.db.tx(async q=>{
       await lockOrg(q,org);
       const ownerId=await creator(q,org);
+      // Keep the vehicle lock through authorization and technical read.
+      const row=await q.one<{id:string;brand:string;model:string|null;year:number|null}>('select id,brand,model,year from vehicles where id=$1 and owner_id=$2 for share',[vehicle,ownerId]);
       const accounts=await lockAccounts(q,actor,ownerId);
       const a=accounts.get(actor);
       if(!active(a)||a.owner_id||a.roles.length!==1||!['client','driver'].includes(a.roles[0]))throw forbidden();
       await owner(q,org,accounts.get(ownerId));
       const membership=await q.one<{id:string}>("select id from fleet_organization_memberships where organization_id=$1 and user_id=$2 and member_role='mechanic' and ended_at is null for share",[org,actor]);
       if(!membership)throw forbidden();
-      const row=await q.one<{id:string;brand:string;model:string|null;year:number|null}>('select id,brand,model,year from vehicles where id=$1 and owner_id=$2 for share',[vehicle,ownerId]);
       if(!row)throw conflict('vehicle_scope_changed');
       if(!await q.one('select id from fleet_organization_vehicle_scopes where membership_id=$1 and vehicle_id=$2 and legacy_owner_id=$3 and revoked_at is null and invalidated_at is null for share',[membership.id,vehicle,ownerId]))throw forbidden();
       return row;
