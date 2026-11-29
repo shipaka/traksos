@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { setup, ok } from './helpers.ts';
+import { setup } from './helpers.ts';
 import type { AuthUser } from '../src/http/router.ts';
 
 test('persisted live invitations are recovered without replaying expired or cancelled calls', {timeout:60000}, async()=>{
@@ -14,8 +14,8 @@ test('persisted live invitations are recovered without replaying expired or canc
     const earlier=new Date(now.getTime()-60_000);
     async function fixture(status:string,dispatch:string,until:Date,auction:Date|null,performer=master.id,auto=true){
       const row=await t.db.one<{id:string}>(
-        "insert into orders(client_id,created_by,service,zone_id,status,dispatch_started_at,auction_until,auto_pick) values($1,$1,'consult','spb',$2,$3,$4,$5) returning id",
-        [customer.id,status,now,auction,auto]);
+        "insert into orders(client_id,created_by,service,zone_id,status,dispatch_started_at,auction_until,auto_pick,estimate) values($1,$1,'consult','spb',$2,$3,$4,$5,$6::jsonb) returning id",
+        [customer.id,status,now,auction,auto,JSON.stringify({callOut:150000})]);
       assert.ok(row);
       await t.db.query("insert into order_dispatch(order_id,performer_id,rank,status,ring_until,sent_at) values($1,$2,1,$3,$4,$5)",[row.id,performer,dispatch,until,now]);
       return row.id;
