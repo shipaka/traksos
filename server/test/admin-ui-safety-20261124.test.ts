@@ -76,6 +76,7 @@ test('real UI uses scoped diagnostics and hides stale financial data after API f
   const summary=src('adminSummary.tsx');
   const launcher=src('adminTestCenter.tsx');
   assert.match(diagnostics,/diagnosticsQuery\(filters\)/);
+  assert.match(diagnostics,/value="auth_sms_request_rejected"/);
   assert.match(diagnostics,/generation\.current/);
   assert.match(diagnostics,/result\.filterKey === filterKey/);
   assert.match(diagnostics,/result\.ownerId === me\?\.id/);
@@ -86,4 +87,23 @@ test('real UI uses scoped diagnostics and hides stale financial data after API f
   assert.match(summary,/Повторить загрузку живых заявок/);
   assert.match(launcher,/checkedSandboxEntryUrl/);
   assert.match(launcher,/Повторить подключение к тестовому серверу/);
+});
+
+test('admin SMS filter round-trips from the UI helper to the real journal', {timeout:60000}, async () => {
+  const t=await setup();
+  try {
+    const admin=await t.login('+79990000001');
+    const client=await t.login('+79997774561','client');
+    const rejected=await t.api('POST','/api/auth/code',{});
+    const login=await t.api('POST','/api/auth/login',{});
+    assert.equal(rejected.status,400);
+    assert.equal(login.status,400);
+    const url='/api/admin/diagnostics?'+diagnosticsQuery(filters({category:'auth_sms_request_rejected'}));
+    assert.equal((await t.api('GET',url,undefined,client.token)).status,403);
+    const result=ok(await t.api('GET',url,undefined,admin.token));
+    assert.ok(result.rows.some((r:any)=>r.request_id===rejected.body.requestId));
+    assert.ok(result.rows.every((r:any)=>r.category==='auth_sms_request_rejected'));
+    assert.ok(!result.rows.some((r:any)=>r.request_id===login.body.requestId));
+    assert.equal((await t.api('GET','/api/admin/diagnostics?category=unknown',undefined,admin.token)).status,400);
+  } finally {await t.close();}
 });
