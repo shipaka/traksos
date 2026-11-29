@@ -31,7 +31,7 @@ export class FleetOrganizationVehicleScope {
       const target=accounts.get(m.user_id);
       if(m.ended_at||!active(target)||target.owner_id||target.roles.length!==1||!['client','driver'].includes(target.roles[0]))throw forbidden();
       await vehicleOwned(q,vehicle,actor);
-      const existing=await q.one<{id:string}>('select id from fleet_organization_vehicle_scopes where membership_id=$1 and vehicle_id=$2 and revoked_at is null',[membership,vehicle]);
+      const existing=await q.one<{id:string}>('select id from fleet_organization_vehicle_scopes where membership_id=$1 and vehicle_id=$2 and revoked_at is null and invalidated_at is null',[membership,vehicle]);
       if(existing)return {scopeId:existing.id,replayed:true};
       const row=(await q.one<{id:string}>(`insert into fleet_organization_vehicle_scopes(membership_id,vehicle_id,legacy_owner_id,granted_by)
         values ($1,$2,$3,$3) returning id`,[membership,vehicle,actor]))!;
@@ -44,11 +44,12 @@ export class FleetOrganizationVehicleScope {
       await lockOrg(q,org);
       const accounts=await lockAccounts(q,actor);
       await owner(q,org,accounts.get(actor));
-      const s=await q.one<{id:string;revoked_at:Date|null;legacy_owner_id:string}>(`select s.id,s.revoked_at,s.legacy_owner_id from fleet_organization_vehicle_scopes s
+      const s=await q.one<{id:string;revoked_at:Date|null;invalidated_at:Date|null;legacy_owner_id:string}>(`select s.id,s.revoked_at,s.invalidated_at,s.legacy_owner_id from fleet_organization_vehicle_scopes s
         join fleet_organization_memberships m on m.id=s.membership_id
         where s.id=$1 and m.organization_id=$2 for update of s`,[scopeId,org]);
       if(!s)throw notFound();
       if(s.legacy_owner_id!==actor||await creator(q,org)!==actor)throw forbidden();
+      if(s.invalidated_at)return {revoked:false,invalidated:true};
       if(!s.revoked_at)await q.query('update fleet_organization_vehicle_scopes set revoked_at=clock_timestamp(),revoked_by=$2 where id=$1',[scopeId,actor]);
       return {revoked:true};
     });
@@ -66,9 +67,9 @@ export class FleetOrganizationVehicleScope {
       await owner(q,org,accounts.get(ownerId));
       const membership=await q.one<{id:string}>("select id from fleet_organization_memberships where organization_id=$1 and user_id=$2 and member_role='mechanic' and ended_at is null for share",[org,actor]);
       if(!membership)throw forbidden();
-      if(!await q.one('select id from fleet_organization_vehicle_scopes where membership_id=$1 and vehicle_id=$2 and legacy_owner_id=$3 and revoked_at is null for share',[membership.id,vehicle,ownerId]))throw forbidden();
       const row=await q.one<{id:string;brand:string;model:string|null;year:number|null}>('select id,brand,model,year from vehicles where id=$1 and owner_id=$2 for share',[vehicle,ownerId]);
       if(!row)throw conflict('vehicle_scope_changed');
+      if(!await q.one('select id from fleet_organization_vehicle_scopes where membership_id=$1 and vehicle_id=$2 and legacy_owner_id=$3 and revoked_at is null and invalidated_at is null for share',[membership.id,vehicle,ownerId]))throw forbidden();
       return row;
     });
   }
