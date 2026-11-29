@@ -31,7 +31,7 @@ export function registerPerformerLedgerRoutes(r: Router, db: Queryable) {
     });
     const fromDate=c.query.get('fromDate'), untilDate=c.query.get('untilDate');
     const rawLimit=c.query.get('limit');
-    if (!fromDate || !untilDate || (rawLimit !== null && !/^[1-9]\\d{0,2}$/.test(rawLimit)))
+    if (!fromDate || !untilDate || (rawLimit !== null && !/^[1-9][0-9]{0,2}$/.test(rawLimit)))
       throw bad('bad_finance_period','Некорректный период или размер страницы');
     return performerLedgerOrderDetail(db,c.user.id,{fromDate,untilDate},c.query.get('afterOrderId'),
       rawLimit===null ? 50 : Number(rawLimit));
