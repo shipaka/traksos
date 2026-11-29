@@ -20,6 +20,7 @@ import { ReferralService } from './services/referral.ts';
 import { financeGuide, type FinanceRole } from './domain/economicsGuide.ts';
 import { techBaseAudience, techBaseForRoles } from './domain/techbase.ts';
 import { ProfilesService } from './services/profiles.ts';
+import { registerPerformerLedgerRoutes } from './http/performerLedgerRoutes.ts';
 import { OrdersService } from './services/orders.ts';
 import { OrderPhotosService } from './services/orderPhotos.ts';
 import { EcuHandoffService } from './services/ecuHandoff.ts';
@@ -744,6 +745,7 @@ export function createApp(d: Deps) {
     }), c.body));
   });
   r.get('/api/performer/ledger', performerRoles, (c: AuthedCtx) => profiles.ledger(c.user.id));
+  registerPerformerLedgerRoutes(r, d.db);
   r.post('/api/performer/line', performerRoles, async (c: AuthedCtx) => {
     const b = parse(z.object({
       lineStatus: z.enum(['online', 'on_call', 'busy', 'offline']).optional(), busyUntil: z.string().datetime().nullish(), paused: z.boolean().optional(),
