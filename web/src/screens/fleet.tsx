@@ -5,6 +5,7 @@ import { SERVICES } from '../dict.ts';
 import { useLoad, useAction, useMe, go, Loading, Field, Back, RubInput } from '../ui.tsx';
 import { qrSvg } from '../qr.ts';
 import { Login } from './login.tsx';
+import { FleetContractCard } from './fleetContractCard.tsx';
 import { VehicleModelPhoto, vehicleReferencePhoto } from '../vehicleVisual.tsx';
 
 const ALLOW: [string, string, string][] = [
@@ -205,6 +206,7 @@ function FleetVehicleDetails({ car }: { car:any }) {
       <div><span>Полуприцеп</span><b>{car.trailerPlate||'Не указан'}</b></div>
       <p className="note">Марку, модель и год выбирают в «Моём гараже». Важные технические сведения должны подтверждаться по документам автомобиля.</p>
       <a className="btn ghost small" href="#/garage">Мой гараж · изменить транспорт</a>
+      <FleetContractCard key={car.id} vehicleId={car.id}/>
     </div>}
     {tab==='history'&&<div className="fleet-repair-history stack">
       {!history.data?<Loading error={history.error}/>:history.data.items.length===0
