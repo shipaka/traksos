@@ -16,7 +16,7 @@ const bundle=await build({
       const [identity,setIdentity]=useState({me:{id:'A',roles:['service'],owner_id:null},mode:'service'});
       const [booking,setBooking]=useState('${booking}');
       window.__identity=(me,mode,token,id)=>flushSync(()=>{window.__mock.token=token;setIdentity({me,mode});setBooking(id);});
-      return <TestContext.Provider value={identity}><StoRepairRevisionPanel bookingId={booking}/></TestContext.Provider>;
+      return <TestContext.Provider value={identity}><StoRepairRevisionPanel bookingId={booking} renderInvoice={invoice=><output data-testid="invoice-handoff">{JSON.stringify(invoice)}</output>}/></TestContext.Provider>;
     }
     createRoot(document.getElementById('root')).render(<App/>);
   `,resolveDir:process.cwd(),sourcefile:'sto-panel-entry.tsx',loader:'tsx'},
@@ -55,12 +55,16 @@ try{
   const work={readyAt:at,works:['Диагностика'],generation:1};
   const approved={bookingStatus:'ready',revision:r,finalState:'approved',currentWork:work,
     recordedReport:{...work,reportedAt:at,matchesCurrentWork:true},recordedApprovalAt:at};
+  const invoice=page.getByTestId('invoice-handoff');
   await load.waitFor();assert.equal(await page.evaluate(()=>window.__mock.calls.length),0);
+  assert.equal(await invoice.count(),0);
   await load.click();await calls(1);assert.equal(await path(0),base+'/station/current');
   await resolve(0,approved);await calls(2);assert.equal(await path(1),base+'/station/history');
   await resolve(1,{items:[r],nextBefore:2});
   await page.getByText('Итоговые работы согласованы',{exact:true}).waitFor();
   await page.getByText('Зафиксированный отчёт СТО',{exact:true}).waitFor();
+  await invoice.waitFor();
+  assert.deepEqual(JSON.parse(await invoice.textContent()),{kind:'approved',expectedRevision:2,generation:1,amount:4400000,partsAmount:3000000,feeBase:1400000});
   await page.getByRole('button',{name:'Ещё версии'}).click();await calls(3);
   assert.equal(await path(2),base+'/station/history?beforeVersion=2');
   await resolve(2,{items:[old],nextBefore:null});
@@ -71,6 +75,7 @@ try{
   await calls(5);await resolve(4,{items:[r,old],nextBefore:null});
   await page.getByText('Работы или условия подтверждения изменились',{exact:true}).waitFor();
   await page.getByText(/Не подтверждает актуальную смету/).waitFor();
+  assert.equal(await invoice.count(),0);
   assert.equal(await page.getByText('Итоговые работы согласованы',{exact:true}).count(),0);
   await load.click();await calls(6);
   await page.evaluate(({booking})=>window.__identity({id:'B',roles:['client'],owner_id:null},'client','synthetic-B',booking),{booking});
@@ -146,7 +151,27 @@ try{
   await resolve(24,{...awaiting,finalState:'approved',recordedApprovalAt:at});await calls(26);
   await resolve(25,{items:[accepted],nextBefore:null});
   await page.getByText('Итоговые работы согласованы',{exact:true}).waitFor();
+  assert.equal(await invoice.count(),0,'client cannot issue invoice');
   await page.evaluate(({booking})=>window.__identity({id:'B',roles:['client'],owner_id:'fleet'},'client','synthetic-B',booking),{booking});
   assert.equal(await page.getByRole('region',{name:'Согласование сметы СТО'}).count(),0);
+  await page.evaluate(({booking})=>window.__identity({id:'D',roles:['service'],owner_id:null},'service','synthetic-D',booking),{booking});
+  await load.waitFor();
+  assert.equal(await invoice.count(),0);
+  // Legacy billing remains possible only after a consistent ready/no-revision read.
+  await load.click();await calls(27);await resolve(26,{...initial,bookingStatus:'ready'});
+  await calls(28);await resolve(27,{items:[],nextBefore:null});
+  await invoice.waitFor();assert.deepEqual(JSON.parse(await invoice.textContent()),{kind:'legacy'});
+  await load.click();await calls(29);assert.equal(await invoice.count(),0);
+  // A matching total with a different work/parts split is NOT the same snapshot.
+  await resolve(28,approved);await calls(30);
+  const mismatched={...r,amounts:{...r.amounts,work:1400000,parts:3100000},totals:{work:1300000,parts:3100000,total:4400000}};
+  await resolve(29,{items:[mismatched],nextBefore:null});
+  await page.getByRole('alert').waitFor();assert.equal(await invoice.count(),0);
+  // A zero-charge repair requires a different workflow; never project a paid invoice.
+  const free={...r,amounts:{work:0,parts:0,workDiscount:0,partsDiscount:0},totals:{work:0,parts:0,total:0}};
+  await load.click();await calls(31);await resolve(30,{...approved,revision:free});
+  await calls(32);await resolve(31,{items:[free],nextBefore:null});
+  await page.getByText(/Согласованная сумма вне допустимого диапазона счёта/).waitFor();
+  assert.equal(await invoice.count(),0);
   assert.deepEqual(errors,[]);
 }finally{await browser.close();}
