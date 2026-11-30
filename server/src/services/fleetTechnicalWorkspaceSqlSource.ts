@@ -1,6 +1,7 @@
 import type {Queryable} from '../db/index.ts';
 import {conflict,forbidden,type AuthUser} from '../http/router.ts';
 import type {FleetTechnicalWorkspaceSource,TechnicalWorkspaceRequest} from './fleetTechnicalWorkspaceReport.ts';
+import type {FleetReadinessEvidenceSource} from './fleetReadinessEvidence.ts';
 import type {WorkspaceInput} from '../domain/fleetTechnicalWorkspace.ts';
 import {decodeFleetDefectEvents,type DefectStoredEvent} from './fleetDefectStore.ts';
 import {decodeFleetProcurementEvents,type ProcurementStoredEvent} from './fleetProcurementStore.ts';
@@ -29,7 +30,7 @@ export interface FleetTechnicalWorkspaceGrants{
 // fleetOrganizationCabinet (not a fallback to owner_id or session roles).
 // Replace this staged query with the shared #345 projection when it lands.
 export class FleetTechnicalWorkspaceSqlSource implements FleetTechnicalWorkspaceSource{
-  constructor(private readonly grants?:FleetTechnicalWorkspaceGrants){}
+  constructor(private readonly grants?:FleetTechnicalWorkspaceGrants,private readonly readinessSource?:FleetReadinessEvidenceSource){}
   private async vehicles(q:Queryable,actor:AuthUser,req:TechnicalWorkspaceRequest){
     const access=await q.one<Access>(`
       with access as (
@@ -115,8 +116,12 @@ export class FleetTechnicalWorkspaceSqlSource implements FleetTechnicalWorkspace
       await this.defects(q,request,vehicles.items,vehicles.complete,asOfMs):null;
     const purchases=request.audience==='owner'&&await this.grants.procurementAggregate(q,actor,request.organizationId)?
       await this.purchases(q,request.organizationId,asOfMs):null;
+    // Historical membership/source has its own authorization contract;
+    // never synthesize exposure from the current vehicle list.
+    const readiness=request.audience==='owner'&&request.period&&this.readinessSource?
+      await this.readinessSource.read(q,actor,request.organizationId,request.period,asOfMs):null;
     const snapshot:WorkspaceInput={organizationId:request.organizationId,audience:request.audience,asOfMs,
-      vehicles,defects,purchases,demand:null,readiness:null};
+      vehicles,defects,purchases,demand:null,readiness};
     return {authorizedAudience:request.audience,snapshot};
   }
 }

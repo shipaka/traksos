@@ -41,10 +41,13 @@ function summarize(readyMs: number, downMs: number, unknownMs: number, conflictM
  * from repair events. Caller MUST scope both inputs to the authorized company.
  * Unconfirmed observations cannot establish ready or down time.
  */
-export function fleetTechnicalReadiness(
+type SpanState='ready'|'down'|'unknown'|'conflict'|'outside_fleet';
+export type ReadinessSpan=TimeWindow&{state:SpanState};
+function calculateReadiness(
   period: TimeWindow,
   members: readonly FleetMemberWindow[],
   evidence: readonly ReadinessEvidence[],
+  onSpan?: (vehicleId:string,span:ReadinessSpan)=>void,
 ) {
   if (!validWindow(period)) throw new RangeError('Invalid reporting period');
   type Event = { at: number; member: number; ready: number; down: number };
@@ -77,6 +80,8 @@ export function fleetTechnicalReadiness(
     let previous = period.fromMs;
     for (const event of list) {
       const duration = event.at - previous;
+      if(duration>0&&onSpan)onSpan(vehicleId,{fromMs:previous,toMs:event.at,state:member===0?'outside_fleet':
+        ready>0&&down===0?'ready':down>0&&ready===0?'down':ready>0&&down>0?'conflict':'unknown'});
       if (member > 0) {
         if (ready > 0 && down === 0) readyMs += duration;
         else if (down > 0 && ready === 0) downMs += duration;
@@ -90,6 +95,7 @@ export function fleetTechnicalReadiness(
       down += event.down;
       previous = event.at;
     }
+    if(previous<period.toMs&&onSpan)onSpan(vehicleId,{fromMs:previous,toMs:period.toMs,state:'outside_fleet'});
     const row = { vehicleId, ...summarize(readyMs, downMs, unknownMs, conflictMs) };
     if (row.exposureMs === 0) continue;
     rows.push(row);
@@ -101,4 +107,26 @@ export function fleetTechnicalReadiness(
   rows.sort((a, b) => a.vehicleId < b.vehicleId ? -1 : a.vehicleId > b.vehicleId ? 1 : 0);
   return { period: { ...period }, vehicleCount: rows.length, rows,
     ...summarize(totalReady, totalDown, totalUnknown, totalConflict) };
+}
+
+export function fleetTechnicalReadiness(period:TimeWindow,members:readonly FleetMemberWindow[],evidence:readonly ReadinessEvidence[]){
+  return calculateReadiness(period,members,evidence);
+}
+// Single-vehicle history uses EXACTLY the same sweep as the aggregate.
+// Adjacent identical spans are coalesced; conflicts are a subset of unknown.
+export function fleetVehicleReadinessTimeline(vehicleId:string,period:TimeWindow,
+  members:readonly FleetMemberWindow[],evidence:readonly ReadinessEvidence[]){
+  if(!vehicleId||members.some(m=>m.vehicleId!==vehicleId)||evidence.some(e=>e.vehicleId!==vehicleId))
+    throw new RangeError('Invalid vehicle timeline scope');
+  const spans:ReadinessSpan[]=[];
+  const report=calculateReadiness(period,members,evidence,(_id,s)=>{
+    const last=spans[spans.length-1];
+    if(last&&last.toMs===s.fromMs&&last.state===s.state)last.toMs=s.toMs;
+    else spans.push({...s});
+  });
+  if(!spans.length)spans.push({...period,state:'outside_fleet'});
+  return {vehicleId,period:{...period},spans,summary:{
+    exposureMs:report.exposureMs,readyMs:report.readyMs,downMs:report.downMs,unknownMs:report.unknownMs,
+    conflictMs:report.conflictMs,readinessPct:report.readinessPct,coveragePct:report.coveragePct},
+    roadworthinessAssessed:false as const};
 }
