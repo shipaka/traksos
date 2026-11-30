@@ -26,3 +26,18 @@ create table fleet_contract_revisions (
 );
 -- No document bytes or financial terms. Immutable through the application;
 -- restricted DB grants, retention and audit review are release prerequisites.
+
+-- Durable deduplication receipt, not a notification registry. Deleting an
+-- inbox message does not reset delivery eligibility. Requires retention review.
+create table fleet_contract_reminder_marks (
+  organization_id uuid not null,
+  vehicle_id uuid not null,
+  contract_id uuid not null,
+  revision integer not null,
+  recipient_id uuid not null references users(id),
+  lead_days integer not null check (lead_days between 0 and 366),
+  created_at timestamptz not null default clock_timestamp(),
+  primary key (organization_id,vehicle_id,contract_id,revision,recipient_id,lead_days),
+  foreign key (organization_id,vehicle_id,contract_id,revision)
+    references fleet_contract_revisions(organization_id,vehicle_id,contract_id,revision)
+);
