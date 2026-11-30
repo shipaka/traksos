@@ -141,6 +141,17 @@ try {
           await pick(name).click();
           await selected.getByRole('heading',{name,exact:true}).waitFor();
           assert.equal(await choices.count(),0,'other directions hidden');
+          const selectedUrl=page.url();
+          const historyLength=await page.evaluate(()=>history.length);
+          await sos.getByRole('button',{name:'← Назад',exact:true}).click();
+          await choices.waitFor();
+          assert.equal(page.url(),selectedUrl,'Back returns to SOS directions without leaving');
+          assert.equal(await page.evaluate(()=>history.length),historyLength,'local Back does not add history');
+          assert.equal(await choices.getByRole('button').count(),3);
+          assert.equal(await selected.count(),0);
+          // Both established return controls work independently.
+          await pick(name).click();
+          await selected.getByRole('heading',{name,exact:true}).waitFor();
           await selected.getByRole('button',{name:'Изменить',exact:true}).click();
           await choices.waitFor();
         }
