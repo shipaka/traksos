@@ -115,7 +115,7 @@ function SupportNewSession({ orderId,origin }: { orderId?: string;origin:Diagnos
           const payload=pending.current;
           const r = await run(() => useRetry && payload
             ? post('/api/support/technical-report',payload)
-            : post('/api/support',{topic,text:text.trim(),orderId}), 'Обращение зарегистрировано');
+            : post('/api/support',{topic,text:text.trim(),...(orderId ? {orderId} : {})}), 'Обращение зарегистрировано');
           if (!alive.current || getToken()!==sessionToken.current) return;
           if(r && typeof r.id==='string' && /^[0-9a-f-]{36}$/.test(r.id)){
             pending.current=null;
