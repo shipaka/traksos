@@ -2,7 +2,7 @@ package ru.traksos.minidiagnostic
 
 import java.util.Locale
 
-enum class PartEvidence(val title:String) { OEM("Каталог изготовителя"), SECONDARY("Вторичный источник — проверить") }
+enum class PartEvidence(val title:String) { OEM("Документация изготовителя"), SECONDARY("Вторичный источник — проверить") }
 enum class PartRole(val title:String) { ECU("Электронный блок"), ASSEMBLY("Модулятор / узел в сборе"), SLAVE("Ведомый узел"), KIT("Комплект") }
 data class EcuPartReference(val maker:String,val vehicle:VehicleKind,val part:String,val family:String,
     val role:PartRole,val variant:String,val source:String,val evidence:PartEvidence)
@@ -99,12 +99,12 @@ object MiniPartCatalog {
         row("Knorr-Bremse",VehicleKind.TRAILER,"K110619V06N50","TEBS G2.2",PartRole.ASSEMBLY,"Premium","https://www.ak24.se/sv/marken/knorr-bremse/k/",PartEvidence.SECONDARY),
         row("Knorr-Bremse",VehicleKind.TRAILER,"II39782PG","TEBS4",PartRole.ASSEMBLY,"ES2053","https://www.trucksystems.de/KNORR-EBS-Anhaengermodul-II39782PG-ES2053",PartEvidence.SECONDARY),
         row("SORL",VehicleKind.TRAILER,"35682030050","TEBS",PartRole.ECU,"2S/2M, 4S/2M — описание поставщика","https://optipart.ru/product/sorl/35682030050/",PartEvidence.SECONDARY)
-    ) + MiniBoschPartExtension.entries
+    ) + MiniBoschPartExtension.entries + MiniCommercialPartExtension.entries
     fun normalize(input:String):String? {
         if(input.length !in 1..96 || input.any { it.isISOControl() })return null
         // Printed spacing is ignored; leading zeros and all suffixes are retained.
         val key=input.trim().replace(" ","").uppercase(Locale.ROOT)
-        return key.takeIf { it.matches(Regex("[A-Z0-9]{5,32}")) }
+        return key.takeIf { it.matches(Regex("[A-Z0-9]{5,32}|[A-Z0-9]{2,16}-[A-Z0-9]{2,15}")) }
     }
     fun lookup(kind:VehicleKind,input:String):List<EcuPartReference> {
         val key=normalize(input)?:return emptyList()

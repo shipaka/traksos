@@ -6,7 +6,7 @@ import org.junit.Test
 class MiniPartCatalogTest {
     @Test fun uniqueAndSourceScoped() {
         val rows=MiniPartCatalog.entries
-        assertEquals(106,rows.size)
+        assertEquals(142,rows.size)
         assertEquals(rows.size,rows.map{it.part}.distinct().size)
         assertTrue(rows.all{it.source.startsWith("https://") && MiniPartCatalog.normalize(it.part)==it.part})
         assertEquals(60,rows.count{it.maker=="Haldex"})

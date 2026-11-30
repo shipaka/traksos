@@ -19,7 +19,12 @@ object MiniPartApplications {
         MiniPartApplication("0281020075","Weichai","","Поставщик указывает Euro III; точный двигатель не установлен.","https://www.sino-ctot.com/products/weichai-engine-ecu-612630080007.html"),
         MiniPartApplication("0281020074","FAW","","Вторичный перечень EDC7; модель и версия не установлены.","https://www.sino-ctot.com/products/weichai-engine-ecu-612630080007.html"),
         MiniPartApplication("0281020076","Yuchai","","Вторичный перечень EDC7; модель и версия не установлены.","https://www.sino-ctot.com/products/weichai-engine-ecu-612630080007.html"),
-        MiniPartApplication("0281020128","Dongfeng Cummins","","Вторичный перечень EDC7; точная применяемость не установлена.","https://www.sino-ctot.com/products/weichai-engine-ecu-612630080007.html")
+        MiniPartApplication("0281020128","Dongfeng Cummins","","Вторичный перечень EDC7; точная применяемость не установлена.","https://www.sino-ctot.com/products/weichai-engine-ecu-612630080007.html"),
+        MiniPartApplication("A2C90478000","Mercedes-Benz CPC4","A0034468802","Маркировка из каталога ремонтного центра; не подтверждает заменяемость.","https://ecu.de/nutzfahrzeuge/fahrantrieb-steuerung/electronic-cpc4-7427"),
+        MiniPartApplication("A2C90478002","Mercedes-Benz CPC4","A0034469002","Маркировка из каталога ремонтного центра; не подтверждает заменяемость.","https://ecu.de/nutzfahrzeuge/fahrantrieb-steuerung/electronic-cpc4-7427"),
+        MiniPartApplication("A2C90478003","Mercedes-Benz CPC4","A0034469102","Маркировка из каталога ремонтного центра; не подтверждает заменяемость.","https://ecu.de/nutzfahrzeuge/fahrantrieb-steuerung/electronic-cpc4-7427"),
+        MiniPartApplication("A2C90478004","Mercedes-Benz CPC4","A0034469202","Маркировка из каталога ремонтного центра; не подтверждает заменяемость.","https://ecu.de/nutzfahrzeuge/fahrantrieb-steuerung/electronic-cpc4-7427"),
+        MiniPartApplication("A2C90478005","Mercedes-Benz CPC4","A0034469302","Маркировка из каталога ремонтного центра; не подтверждает заменяемость.","https://ecu.de/nutzfahrzeuge/fahrantrieb-steuerung/electronic-cpc4-7427")
     )
     fun forPart(part:String)=entries.filter{it.part==part}
     fun byPrintedLabel(kind:VehicleKind,input:String):List<MiniPartApplication> {
