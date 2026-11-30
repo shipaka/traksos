@@ -578,7 +578,7 @@ export function createApp(d: Deps) {
   r.post('/api/support', true, (c: AuthedCtx) => support.open(c.user, parse(z.object({
     topic: z.string().min(2).max(80), text: z.string().min(1).max(2000), orderId: z.string().uuid().optional(), ledgerEntryId: z.number().int().positive().optional(),
   }), c.body)));
-  r.get('/api/support/:id', true, (c: AuthedCtx) => support.thread(c.user, c.params.id));
+  r.get('/api/support/:id', true, (c: AuthedCtx) => support.thread(c.user, c.params.id, d.supportDiagnosticsEnabled === true));
   r.post('/api/support/:id/messages', true, (c: AuthedCtx) => support.post(c.user, c.params.id, parse(z.object({ body: z.string().min(1).max(2000) }), c.body).body));
   r.post('/api/support/:id/close', true, (c: AuthedCtx) => support.close(c.user, c.params.id));
   r.get('/api/live', true, () => stats.live());
