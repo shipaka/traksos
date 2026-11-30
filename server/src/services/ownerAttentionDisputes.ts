@@ -28,7 +28,7 @@ function snapshot(source:Source,rows:SourceRow[],asOf:number):AttentionSnapshot{
 }
 
 /** Server-only; actor must be the authenticated request identity.
- * Source rows share one SQL statement snapshot. No document contents, phone,
+ * Source rows share one PostgreSQL transaction snapshot (including extra sources). No document contents, phone,
  * case text or mutations. Verification covers the existing submitted performer
  * queue only, not other partner onboarding flows. SLA items are recorded
  * incidents awaiting review, not a live count of stalled orders. dueAt is the
@@ -41,9 +41,12 @@ function snapshot(source:Source,rows:SourceRow[],asOf:number):AttentionSnapshot{
 async function readSources(db:Db,actor:AuthUser,includeOperationalSources:boolean,includeInvoiceDocuments=false,extra?:OwnerAttentionExtraOptions){
   if(actor.status!=='active'||!actor.roles.includes('admin'))throw forbidden();
   return db.tx(async q=>{
+    // All enabled source reads share one PostgreSQL MVCC snapshot. Keep the
+    // live administrator row lock; Db.tx retries serialization failures.
+    if(db.driver==='pg')await q.query('set transaction isolation level repeatable read');
     const live=await q.one<{id:string}>(
       "select id from users where id=$1 and status='active' and deleted_at is null"+
-      " and 'admin'=any(roles) and (admin_preview_until is null or admin_preview_until>now()) for share",[actor.id]);
+      " and 'admin'=any(roles) and admin_preview_until is null for share",[actor.id]);
     if(!live)throw forbidden();
     // Anchor rows preserve timestamp and distinguish a genuinely empty source.
     const rows=await q.query<SourceRow>(`
