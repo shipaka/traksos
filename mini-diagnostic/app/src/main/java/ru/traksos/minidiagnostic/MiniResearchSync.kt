@@ -30,8 +30,6 @@ object MiniResearchSync {
         if(BuildConfig.MINI_API_URL.isBlank()||!key.matches(Regex("[0-9a-f]{64}")))return false
         synchronized(MiniGapStore.lock){
             val p=prefs(c)
-            val previous=token(c)
-            if(previous.isNotEmpty()&&previous!=key&&pending(c)>0)return false
             val out=outbox(c)
             if(!p.getBoolean("researchEnrolled",false)){
                 val rows=MiniGapStore(c).read()
@@ -51,6 +49,9 @@ object MiniResearchSync {
     }
     fun schedule(c:Context){
         if(!enabled(c))return
+        runCatching { enqueue(c) }
+    }
+    private fun enqueue(c:Context){
         val constraints=Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
         val manager=WorkManager.getInstance(c)
         manager.enqueueUniqueWork(WORK,ExistingWorkPolicy.KEEP,OneTimeWorkRequestBuilder<MiniResearchWorker>()

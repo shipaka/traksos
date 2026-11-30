@@ -1,7 +1,7 @@
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import type { Db } from '../db/index.ts';
-import { bad, forbidden, conflict, parse, type Router, type Ctx } from '../http/router.ts';
+import { bad, forbidden, conflict, parse, HttpError, type Router, type Ctx } from '../http/router.ts';
 import { config } from '../config.ts';
 
 const field=z.string().max(48).regex(/^[\p{L}\p{N} .\-/+_()]*$/u);
@@ -26,8 +26,14 @@ export const miniEvent=z.object({
      (v.tokenKind==='KWP_SID'&&(v.format!=='KWP_TRACE'||! /^(TX|RX|NRC ДЛЯ SID) [0-9A-F]{2}$/.test(v.token))))
     ctx.addIssue({code:z.ZodIssueCode.custom,message:'Invalid route or diagnostic token'});
 });
+export function miniPublishedRelease(env:NodeJS.ProcessEnv=process.env){
+  const code=Number(env.MINI_RELEASE_VERSION_CODE??0),name=env.MINI_RELEASE_VERSION_NAME??'';
+  if(!Number.isSafeInteger(code)||code<1||code>2147483647||! /^[A-Za-z0-9._-]{1,48}$/.test(name)||env.MINI_RELEASE_PUBLISHED!=='true')return {available:false as const};
+  return {available:true as const,versionCode:code,versionName:name,packageName:'ru.traksos.minidiagnostic',url:'https://www.rustore.ru/catalog/app/ru.traksos.minidiagnostic'};
+}
 const hash=(v:string)=>createHash('sha256').update(v).digest('hex');
 export function registerMiniResearch(r:Router,db:Db){
+  r.get('/api/mini/release',false,()=>config.sandboxInstance?{available:false}:miniPublishedRelease());
   r.post('/api/admin/mini-research/keys',['admin'],async()=>{
     if(config.sandboxInstance)throw forbidden('Mini research disabled in sandbox');
     const token=randomBytes(32).toString('hex'),id=randomUUID();
@@ -50,10 +56,10 @@ export function registerMiniResearch(r:Router,db:Db){
       // Serializes uploads per credential, checks revocation and daily quota.
       const k=await q.one<{id:string}>('select id from mini_research_keys where secret_hash=$1 and revoked_at is null for update',[hash(token)]);
       if(!k)throw forbidden();
-      const old=await q.one<{same:boolean}>('select (key_id=$2 and payload=$3::jsonb) as same from mini_research_events where id=$1',[event.id,k.id,JSON.stringify(event)]);
+      const old=await q.one<{same:boolean}>('select (payload=$2::jsonb) as same from mini_research_events where id=$1',[event.id,JSON.stringify(event)]);
       if(old){if(!old.same)throw conflict('mini_event_conflict');return {accepted:event.id};}
       const count=await q.one<{n:string}>("select count(*) as n from mini_research_events where key_id=$1 and received_at>=now()-interval '24 hours'",[k.id]);
-      if(Number(count?.n??0)>=1000)throw new (await import('../http/router.ts')).HttpError(429,'mini_quota');
+      if(Number(count?.n??0)>=1000)throw new HttpError(429,'mini_quota');
       const inserted=await q.one<{id:string}>('insert into mini_research_events(id,key_id,payload) values ($1,$2,$3::jsonb) on conflict(id) do nothing returning id',[event.id,k.id,JSON.stringify(event)]);
       if(!inserted)throw conflict('mini_event_conflict');
       return {accepted:event.id};

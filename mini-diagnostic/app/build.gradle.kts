@@ -1,3 +1,5 @@
+import java.net.URI
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -12,7 +14,7 @@ require(hasReleaseSigning || signingValues.all { it == null }) {
     "Incomplete Mini Diagnostic release signing environment"
 }
 val miniResearchBase = providers.environmentVariable("TRAKSOS_MINI_API_URL").orNull.orEmpty().trimEnd('/')
-require(miniResearchBase.isEmpty() || (java.net.URI(miniResearchBase).let { it.scheme == "https" && it.host != null && it.userInfo == null && it.query == null && it.fragment == null && (it.path.isEmpty() || it.path == "/") })) { "Mini API must be an HTTPS origin" }
+require(miniResearchBase.isEmpty() || (URI(miniResearchBase).let { it.scheme == "https" && it.host != null && it.userInfo == null && it.query == null && it.fragment == null && (it.path.isEmpty() || it.path == "/") })) { "Mini API must be an HTTPS origin" }
 android {
     namespace = "ru.traksos.minidiagnostic"
     compileSdk = 35
@@ -20,8 +22,8 @@ android {
         applicationId = "ru.traksos.minidiagnostic"
         minSdk = 24
         targetSdk = 35
-        versionCode = 2
-        versionName = "0.2-demo"
+        versionCode = providers.environmentVariable("TRAKSOS_MINI_VERSION_CODE").orNull?.toInt() ?: 2
+        versionName = providers.environmentVariable("TRAKSOS_MINI_VERSION_NAME").orNull ?: "0.2-demo"
         buildConfigField("String", "MINI_API_URL", "\""+miniResearchBase+"\"")
     }
     signingConfigs {

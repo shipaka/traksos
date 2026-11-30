@@ -287,6 +287,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         OutlinedButton(onClick = { routeReviewOpen = true }, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
             Text("Разбор записи по маршруту")
         }
+        MiniReleaseButton(enabled=!busy)
         Button(onClick = {}, enabled = false, modifier = Modifier.fillMaxWidth()) { Text("Чтение ЭБУ — пока недоступно") }
         Text("Справочники и офлайн-разбор доступны без адаптера. Демо и стендовые проверки не являются реальной диагностикой.")
     }
