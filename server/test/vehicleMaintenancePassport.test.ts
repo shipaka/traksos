@@ -83,3 +83,41 @@ test('passport continuation preserves microseconds, equal-time ordering and live
     assert.deepEqual((await report.read(actor(b.id),{vehicleId:v.id,limit:1,cursor:initial.nextCursor})).items,[]);
   }finally{await t.close();}
 });
+
+test('passport detail separates recorded works, billed time and unknown installation evidence',{timeout:60000},async()=>{
+  const t=await setup();
+  try{
+    const a=await t.login('+79996542021'),b=await t.login('+79996542022'),sto=await t.login('+79996542023','service');
+    const v=ok(await t.api('POST','/api/vehicles',{brand:'DAF',model:'XF'},a.token));
+    const other=ok(await t.api('POST','/api/vehicles',{brand:'MAN',model:'TGX'},a.token));
+    const center=(await t.db.one<{id:string}>("insert into service_centers(owner_id,name,address) values ($1,'Fixture STO','Fixture address') returning id",[sto.id]))!.id;
+    const booking=(await t.db.one<{id:string}>(`
+      insert into service_bookings(center_id,client_id,created_by,vehicle_id,need,when_day,status,works,ready_at,invoiced_at,closed_at,amount)
+      values ($1,$2,$2,$3,'other',current_date,'closed',array['Диагностика','Тормоза','Тормоза','private fixture'],
+      '2026-11-20T10:00Z','2026-11-20T11:00Z','2026-11-20T12:00Z',67890) returning id`,[center,a.id,v.id]))!.id;
+    const order=(await t.db.one<{id:string}>(`
+      insert into orders(client_id,created_by,vehicle_id,service,status,result,bill,amount_confirmed_at,completed_at,result_note)
+      values ($1,$1,$2,'electric','completed','cause_found',$3,'2026-11-20T12:00Z','2026-11-20T12:00Z','private fixture') returning id`,
+      [a.id,v.id,JSON.stringify({step:30,units:3,hour:12345,extras:[{name:'private fixture',amount:12345}]})]))!.id;
+    const report=new VehicleMaintenancePassport(t.db);
+    const detail=(source:'order'|'booking',id:string)=>report.detail(actor(a.id),{vehicleId:v.id,source,id});
+    const service=await detail('booking',booking);
+    assert.deepEqual(service.recordedWorkCategories,['Диагностика','Тормоза']);
+    assert.equal(service.workEvidence,'recorded_categories_in_closed_booking');
+    assert.equal(service.categoriesMayBeIncomplete,true);
+    const master=await detail('order',order);
+    assert.equal(master.outcome,'cause_found');
+    assert.equal(master.billedMinutes,90);
+    assert.equal(master.installedPartsCoverage,'unavailable');
+    assert.doesNotMatch(JSON.stringify([service,master]),/private fixture|12345|67890/);
+    await t.db.query('update orders set amount_confirmed_at=null where id=$1',[order]);
+    assert.equal((await detail('order',order)).billedMinutes,null);
+    await t.db.query('update service_bookings set ready_at=null where id=$1',[booking]);
+    assert.deepEqual((await detail('booking',booking)).recordedWorkCategories,[]);
+    await assert.rejects(detail('booking',order),status(404));
+    await assert.rejects(report.detail(actor(a.id),{vehicleId:other.id,source:'order',id:order}),status(404));
+    await t.db.query('update vehicles set owner_id=$2 where id=$1',[v.id,b.id]);
+    await assert.rejects(report.detail(actor(b.id),{vehicleId:v.id,source:'order',id:order}),status(404));
+    await assert.rejects(detail('booking',booking),status(404));
+  }finally{await t.close();}
+});
