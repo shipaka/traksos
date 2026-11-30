@@ -234,7 +234,9 @@ function SosForAccount({userId}:{userId?:string}) {
   const chosen = options.find((item) => item.id === direction);
   return (
     <main className="client-sos-directions">
-      <Back to="" />
+      {direction ? (
+        <button type="button" className="note" style={{ textDecoration: 'none', background: 'transparent', border: 0, padding: 0, textAlign: 'left', font: 'inherit', alignSelf: 'flex-start' }} onClick={() => setDirection(null)}>← Назад</button>
+      ) : <Back to="" />}
       <div className="client-sos-intro">
         <span className="label">TRAKSOS · СРОЧНАЯ ПОМОЩЬ</span>
         <h1>Помощь в дороге</h1>
