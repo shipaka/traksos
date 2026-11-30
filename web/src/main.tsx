@@ -116,6 +116,7 @@ import { ModCase, Appeal, MyReviews } from './screens/moderation.tsx';
 import { ModeratorDesk } from './screens/moderatorDesk.tsx';
 import { AdminTestCenter } from './screens/adminTestCenter.tsx';
 import { SupportList, SupportNew, SupportThread, Notifications, useUnread } from './screens/support.tsx';
+import { classifyDiagnosticOrigin, diagnosticOriginQuery, type DiagnosticOrigin } from './screens/supportDiagnosticOrigin.ts';
 import { InsurerCabinet, InsurerChats } from './screens/insurer.tsx';
 import { CourierDesk, CourierDelivery } from './screens/courier.tsx';
 import { ApprovedPcDesk, type ApprovedPCRole } from './screens/approvedPcCabinets20261120.tsx';
@@ -685,7 +686,17 @@ function Shell({ mode, me, children }: { mode: Mode; me: Me | null; children: Re
        ['/services', 'СТО и запись'],
        ['/reviews', 'Мои отзывы'], ['/invite', 'Пригласить друга'],
        ['/shop', 'Магазин запчастей'], ['/profile', 'Профиль и настройки']];
+  // Remember only a coarse logical label while the existing mobile Menu is open.
+  const reportOriginRef=useRef<{account:string;mode:Mode;token:string|null;origin:DiagnosticOrigin}|null>(null);
+  const reportOrigin=route[0]==='menu'&&me&&reportOriginRef.current?.account===me.id&&
+    reportOriginRef.current.mode===mode&&reportOriginRef.current.token===getToken()
+    ? reportOriginRef.current.origin : classifyDiagnosticOrigin(route,mode,me?.performer?.kind);
+  useEffect(()=>{
+    if(!me){reportOriginRef.current=null;return;}
+    if(route[0]!=='menu')reportOriginRef.current={account:me.id,mode,token:getToken(),origin:reportOrigin};
+  },[me?.id,mode,route[0],reportOrigin]);
   const helpLinks: [string, string][] = [
+    ...(me ? [['/support/new'+diagnosticOriginQuery(reportOrigin),'Сообщить о проблеме'] as [string,string]] : []),
     ...(me?.roles.some(r => ['master','service','admin','moderator'].includes(r))
       ? [['/techbase/master','ТехБаза специалиста'] as [string,string]] : []),
     ...(me?.roles.some(r => ['client','driver','tow'].includes(r))

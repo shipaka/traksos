@@ -1,13 +1,15 @@
 // Поддержка: список обращений, переписка, новое обращение (по заявке или без). Для сотрудников — то же, плюс «Закрыть».
 
 import { useEffect, useRef, useState } from 'react';
-import { get, post, fmtTime, fmtPhone, onEvent, rub } from '../api.ts';
+import { get, post, fmtTime, fmtPhone, onEvent, rub, getToken } from '../api.ts';
 
 const ENTRY_KIND: Record<string, string> = {
   earning: 'Начислено за заявку', payout: 'Выплата', adjustment: 'Корректировка', refund_charge: 'Удержание за возврат',
   cash_commission: 'Комиссия с наличных', cash_commission_paid: 'Комиссия оплачена',
 };
 import { useLoad, useAction, useMe, Loading, Back, go } from '../ui.tsx';
+import {SupportDiagnosticThreadPanel} from './supportDiagnosticThreadPanel.tsx';
+import {readDiagnosticOrigin,diagnosticOriginQuery,type DiagnosticOrigin} from './supportDiagnosticOrigin.ts';
 
 /** A completed old-session request may not navigate or broadcast in a new one. */
 function useSupportSessionAlive() {
@@ -53,22 +55,31 @@ function SupportListSession() {
 }
 
 export function SupportNew() {
-  const { me } = useMe();
+  const { me, mode } = useMe();
   const orderId = new URLSearchParams(location.hash.split('?')[1] ?? '').get('order') ?? undefined;
   // Never carry a previous account's support draft into another identity.
-  return <SupportNewSession key={(me?.id ?? 'guest') + ':' + (orderId ?? '')} orderId={orderId} />;
+  const origin=orderId?null:readDiagnosticOrigin(location.hash);
+  return <SupportNewSession key={(me?.id ?? 'guest') + ':' + mode + ':' + (orderId ?? '') + ':' + (origin ?? '')} orderId={orderId} origin={origin} />;
 }
 
-function SupportNewSession({ orderId }: { orderId?: string }) {
+function SupportNewSession({ orderId,origin }: { orderId?: string;origin:DiagnosticOrigin|null }) {
   const alive = useSupportSessionAlive();
   const topics = useLoad(() => get('/api/support/topics'), []);
+  const capability = useLoad(() => orderId ? Promise.resolve({enabled:false}) :
+    get<{enabled:boolean}>('/api/support/technical-capability'), [orderId]);
+  const sessionToken = useRef(getToken());
+  const pending = useRef<{reportKey:string;text:string}|null>(null);
+  const [uncertain,setUncertain] = useState(false);
+  const [localError,setLocalError] = useState('');
   const { busy, run } = useAction();
   // Backend deduplicates order-linked tickets, but not standalone requests.
   // A synchronous lock prevents two near-simultaneous taps making two tickets
   // before React's busy state has had a chance to re-render the button.
   const sendingRef = useRef(false);
-  const [topic, setTopic] = useState('');
+  const [topic, setTopic] = useState(origin?'Не работает приложение':'');
   const [text, setText] = useState('');
+  const technical = !orderId && topic==='Не работает приложение';
+  const capabilityKnown = capability.data?.enabled===true || capability.data?.enabled===false;
   return (
     <main>
       <Back to={orderId ? `order/${orderId}` : 'support'} />
@@ -79,20 +90,40 @@ function SupportNewSession({ orderId }: { orderId?: string }) {
       </div>}
       {!topics.data && !topics.error && <span className="note" role="status">Получаем доступные темы поддержки…</span>}
       <div className="row" role="group" aria-label="Тема обращения">{(topics.data ?? []).map((t: string) =>
-        <button type="button" key={t} className="chip" disabled={busy} aria-pressed={topic === t} onClick={() => setTopic(t)}>{t}</button>)}</div>
-      <textarea className="field" aria-label="Описание проблемы" maxLength={2000} placeholder="Что случилось — коротко" value={text} onChange={(e) => setText(e.target.value)} />
-      <button type="button" className="btn" disabled={busy || !topics.data?.includes(topic) || text.trim().length < 3} onClick={async () => {
-        if (sendingRef.current) return;
+        <button type="button" key={t} className="chip" disabled={busy || uncertain} aria-pressed={topic === t} onClick={() => setTopic(t)}>{t}</button>)}</div>
+      <textarea className="field" aria-label="Описание проблемы" disabled={busy || uncertain} maxLength={2000} placeholder="Что случилось — коротко" value={text} onChange={(e) => setText(e.target.value)} />
+      {technical && !capabilityKnown && !uncertain && <div className="stack" role="status">
+        <span className="note">Проверяем доступность безопасной отправки.</span>
+        {capability.error && <button type="button" className="btn ghost small" onClick={()=>void capability.reload()}>Повторить проверку</button>}
+      </div>}
+      {uncertain && <p className="note" role="alert">Ответ не подтверждён. Повторите отправку этого обращения. Не создавайте новое, пока не проверите список обращений.</p>}
+      {localError && <p className="note" role="alert">{localError}</p>}
+      <button type="button" className="btn" disabled={busy || !topics.data?.includes(topic) || text.trim().length < 3 || (technical&&!capabilityKnown&&!uncertain)} onClick={async () => {
+        if (sendingRef.current || !sessionToken.current || getToken()!==sessionToken.current) return;
         sendingRef.current = true;
+        setLocalError('');
         try {
-          const r = await run(() => post('/api/support', {
-            topic, text: text.trim(), orderId
-          }), 'Обращение зарегистрировано');
-          if (r && alive.current) location.replace(`#/support/${r.id}`);
-          // If the mobile response was lost, do not erase the draft. The user
-          // can inspect the list before deliberately retrying a new ticket.
+          const useRetry = technical && (pending.current!==null || capability.data?.enabled===true);
+          if(technical&&!useRetry&&capability.data?.enabled!==false)return;
+          if(useRetry && !pending.current){
+            if(typeof globalThis.crypto?.randomUUID!=='function'){
+              setLocalError('Безопасная отправка недоступна в этом браузере.');
+              return;
+            }
+            pending.current={reportKey:globalThis.crypto.randomUUID(),text:text.trim()};
+          }
+          const payload=pending.current;
+          const r = await run(() => useRetry && payload
+            ? post('/api/support/technical-report',payload)
+            : post('/api/support',{topic,text:text.trim(),orderId}), 'Обращение зарегистрировано');
+          if (!alive.current || getToken()!==sessionToken.current) return;
+          if(r && typeof r.id==='string' && /^[0-9a-f-]{36}$/.test(r.id)){
+            pending.current=null;
+            setUncertain(false);
+            location.replace(`#/support/${r.id}`+(useRetry?diagnosticOriginQuery(origin):''));
+          }else if(useRetry)setUncertain(true);
         } finally { sendingRef.current = false; }
-      }}>Отправить</button>
+      }}>{uncertain?'Повторить отправку':'Отправить'}</button>
     </main>
   );
 }
@@ -178,6 +209,8 @@ function SupportThreadSession({ id }: { id: string }) {
           </form>
         )}
       </div>
+      {t.diagnosticCapability?.read === true && mode !== 'moderator' &&
+        <SupportDiagnosticThreadPanel key={readDiagnosticOrigin(location.hash)??'support'} id={id} origin={readDiagnosticOrigin(location.hash)??undefined} canAttach={t.diagnosticCapability.attach === true && t.status === 'open'}/>}
       {t.status === 'open' && <button type="button" className="btn ghost" disabled={busy} onClick={async () => {
         if (closingRef.current || sendingRef.current || busy) return;
         closingRef.current = true;

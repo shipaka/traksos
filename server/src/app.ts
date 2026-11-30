@@ -43,6 +43,9 @@ import { AdminRegistry } from './services/adminRegistry.ts';
 import { AdminAccessService, MANUAL_ROLES, REPORT_CATEGORIES } from './services/adminAccess.ts';
 import { DeveloperReportDelivery } from './services/developerReportDelivery.ts';
 import { SupportService, TOPICS } from './services/support.ts';
+import { registerSupportDiagnosticRoutes } from './http/supportDiagnosticRoutes.ts';
+import { registerRoadConnectivityRoutes } from './http/roadConnectivityRoutes.ts';
+import type { ConnectivityPolicy } from './services/roadConnectivityNotes.ts';
 import { StatsService } from './services/stats.ts';
 import { OpsService } from './services/ops.ts';
 import { OnsiteService } from './services/onsite.ts';
@@ -112,6 +115,9 @@ export interface Deps {
   performerExpensesEnabled?: boolean;
   /** Read-only local invoice review; explicit server opt-in only. */
   tochkaDocumentReviewEnabled?: boolean;
+  supportDiagnosticsEnabled?: boolean;
+  /** Default disabled: explicit operator-approved policy required. */
+  roadConnectivityPolicy?: ConnectivityPolicy;
 }
 
 const money = z.number().int().nonnegative();
@@ -202,6 +208,7 @@ export function createApp(d: Deps) {
   centers.onDispute = (p) => moderation.open({ kind: 'dispute', title: p.title, text: p.text, openedBy: p.userId, targetId: p.targetId, bookingId: p.bookingId, ticketId: p.ticketId, priority: 1 });
 
   const r = new Router();
+  registerRoadConnectivityRoutes(r,d.db,d.roadConnectivityPolicy,now);
   registerPerformerLedgerRoutes(r, d.db);
   registerPerformerExpenseRoutes(r, d.db, d.performerExpensesEnabled === true);
   registerTochkaDocumentReviewRoutes(r,d.db,d.tochkaDocumentReviewEnabled===true);
@@ -614,12 +621,26 @@ export function createApp(d: Deps) {
   });
   r.get('/api/tech/codes', ['master','service','admin','moderator'], (c: AuthedCtx) =>
     trakbot.expertLookup(c.user, c.query.get('q') ?? ''));
+  r.get('/api/support/technical-capability',true,async(c:AuthedCtx)=>{
+    if(c.query.toString()!=='')throw bad('invalid_technical_report_query');
+    if(d.supportDiagnosticsEnabled!==true||d.db.driver!=='pg'||c.user.status!=='active')return {enabled:false};
+    const live=await d.db.one(`select id from users where id=$1 and status='active'
+      and deleted_at is null and delete_requested_at is null and admin_preview_until is null`,[c.user.id]);
+    return {enabled:!!live};
+  });
+  if(d.supportDiagnosticsEnabled===true&&d.db.driver==='pg'){
+    registerSupportDiagnosticRoutes(r,d.db);
+    r.post('/api/support/technical-report',true,(c:AuthedCtx)=>{
+      if(c.query.toString()!=='')throw bad('invalid_technical_report_query');
+      return support.openTechnicalReport(c.user,c.body);
+    });
+  }
   r.get('/api/support/topics', false, () => TOPICS);
   r.get('/api/support', true, (c: AuthedCtx) => support.mine(c.user));
   r.post('/api/support', true, (c: AuthedCtx) => support.open(c.user, parse(z.object({
     topic: z.string().min(2).max(80), text: z.string().min(1).max(2000), orderId: z.string().uuid().optional(), ledgerEntryId: z.number().int().positive().optional(),
   }), c.body)));
-  r.get('/api/support/:id', true, (c: AuthedCtx) => support.thread(c.user, c.params.id));
+  r.get('/api/support/:id', true, (c: AuthedCtx) => support.thread(c.user, c.params.id, d.supportDiagnosticsEnabled === true));
   r.post('/api/support/:id/messages', true, (c: AuthedCtx) => support.post(c.user, c.params.id, parse(z.object({ body: z.string().min(1).max(2000) }), c.body).body));
   r.post('/api/support/:id/close', true, (c: AuthedCtx) => support.close(c.user, c.params.id));
   r.get('/api/live', true, () => stats.live());
