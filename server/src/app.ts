@@ -47,6 +47,11 @@ import { StatsService } from './services/stats.ts';
 import { OpsService } from './services/ops.ts';
 import { OnsiteService } from './services/onsite.ts';
 import { ServiceCenters } from './services/service.ts';
+import { TowServiceDisclosure } from './services/towServiceDisclosure.ts';
+import { TowServiceEta } from './services/towServiceEta.ts';
+import { registerTowServiceHandoffRoutes } from './http/towServiceHandoffRoutes.ts';
+import { registerTowServiceHandoffBindingRoutes } from './http/towServiceHandoffBindingRoutes.ts';
+import { registerStoRepairRevisionRoutes } from './http/stoRepairRevisionRoutes.ts';
 import { PublicPartnerMap } from './services/publicPartnerMap.ts';
 import { FleetService } from './services/fleet.ts';
 import { clientCalendar, performerCalendar } from './services/clientCalendar.ts';
@@ -66,6 +71,8 @@ import { WarrantyRecourseService } from './services/warrantyRecourse.ts';
 import { checkAppealToken } from './services/auth.ts';
 import { normalizePhone, sha256 } from './util.ts';
 import { Raw } from './http/router.ts';
+import { registerOrderPartsRecommendationRoutes } from './http/orderPartsRecommendationRoutes.ts';
+import { OrderPartsRecommendations } from './services/orderPartsRecommendations.ts';
 import { PaymentsService } from './payments/service.ts';
 import { TochkaInvoiceClient } from './payments/tochkaInvoices.ts';
 import { TochkaInvoiceWorkflow } from './payments/tochkaInvoiceWorkflow.ts';
@@ -89,6 +96,12 @@ export interface Deps {
   fleetCostComparisonEnabled?: boolean;
   /** Explicit staged opt-in; production composition leaves this absent. */
   insuranceGroupPolicy?: {maxVehicles:number};
+  /** Explicit server-side pilot opt-in; disabled in the existing runtime. */
+  orderPartsRecommendationsEnabled?: boolean;
+  /** Internal opt-in only; default false. */
+  towServiceHandoffEnabled?: boolean;
+  /** Explicit isolated application opt-in; production entrypoint remains disabled. */
+  stoRepairRevisionsEnabled?: boolean;
 }
 
 const money = z.number().int().nonnegative();
@@ -149,7 +162,7 @@ export function createApp(d: Deps) {
   const ops = new OpsService(d.db, now);
   const orderSla = new OrderSlaService(d.db, orders, notifier, now);
   orders.ops = ops;
-  const centers = new ServiceCenters(d.db, notifier, settings, support, now);
+  const centers = new ServiceCenters(d.db, notifier, settings, support, now, d.stoRepairRevisionsEnabled === true);
   const publicPartnerMap = new PublicPartnerMap(d.db);
   const referral = new ReferralService(d.db, settings, notifier, now);
   referral.ledger = payments.ledger.bind(payments);
@@ -179,6 +192,11 @@ export function createApp(d: Deps) {
   centers.onDispute = (p) => moderation.open({ kind: 'dispute', title: p.title, text: p.text, openedBy: p.userId, targetId: p.targetId, bookingId: p.bookingId, ticketId: p.ticketId, priority: 1 });
 
   const r = new Router();
+  if (d.towServiceHandoffEnabled === true && d.db.driver === 'pg') {
+    registerTowServiceHandoffRoutes(r, new TowServiceDisclosure(d.db,now), new TowServiceEta(d.db,now));
+    registerTowServiceHandoffBindingRoutes(r,d.db,true);
+  }
+  if (d.stoRepairRevisionsEnabled === true) registerStoRepairRevisionRoutes(r, d.db);
   const maintenancePassportRegistered=registerVehicleMaintenancePassportRoutes(r,d.db,{enabled:d.vehicleMaintenancePassportEnabled===true});
   registerFleetCostRoutes(r,d.db,{enabled:d.fleetCostComparisonEnabled===true});
   // Public network coverage is opt-in, stationary-only and actually verified.
@@ -1354,7 +1372,7 @@ export function createApp(d: Deps) {
   r.post('/api/base/bookings/:id/note', ['service'], (c: AuthedCtx) => centers.note(c.user, c.params.id, parse(z.object({ text: z.string().max(500).optional(), notesPublic: z.boolean().optional() }), c.body)));
   r.post('/api/base/bookings/:id/still-here', ['service'], (c: AuthedCtx) => centers.stillHere(c.user, c.params.id));
   r.post('/api/base/bookings/:id/ready', ['service'], (c: AuthedCtx) => centers.ready(c.user, c.params.id, parse(z.object({ works: z.array(z.string().max(80)).max(20) }), c.body).works));
-  r.post('/api/base/bookings/:id/invoice', ['service'], (c: AuthedCtx) => { const b = parse(z.object({ amount: z.number().int().min(100).max(100_000_000), partsAmount: z.number().int().min(0).max(100_000_000).optional(), points: money.optional() }).strict(), c.body); return centers.invoice(c.user, c.params.id, b.amount, b.points ?? 0, b.partsAmount ?? 0); });
+  r.post('/api/base/bookings/:id/invoice', ['service'], (c: AuthedCtx) => { const b = parse(z.object({ amount: z.number().int().min(100).max(100_000_000), partsAmount: z.number().int().min(0).max(100_000_000).optional(), points: money.optional(), expectedRevision: z.number().int().min(1).max(Number.MAX_SAFE_INTEGER).optional() }).strict(), c.body); return centers.invoice(c.user, c.params.id, b.amount, b.points ?? 0, b.partsAmount ?? 0, b.expectedRevision); });
   // Сколько баллов рембаза может погасить в счёте на сумму amount
   r.get('/api/base/points', ['service'], async (c: AuthedCtx) => { const fees = await settings.get('fees'); const amount = Number(c.query.get('amount') ?? 0) || 0; const commission = Math.min(Math.round(amount * Math.min(5,fees.serviceCommissionPct) / 100), fees.serviceCommissionMax ?? 500_000,500_000); return referral.available(c.user.id, commission); });
   r.get('/api/base/bookings/:id/company', ['service'], (c: AuthedCtx) => centers.companyCard(c.user, c.params.id));
@@ -1416,7 +1434,16 @@ export function createApp(d: Deps) {
   r.put('/api/my-performers/:id', true, (c: AuthedCtx) => orders.setPref(c.user, c.params.id, parse(z.object({ pref: z.enum(['fav', 'hide']).nullable() }), c.body).pref));
   r.get('/api/orders', true, (c: AuthedCtx) =>
     orders.list(c.user, c.query.get('as') === 'performer' ? 'performer' : 'client', c.query.get('status') ?? undefined));
-  r.get('/api/orders/:id', true, (c: AuthedCtx) => orders.view(c.user, c.params.id));
+  const orderPartsRecommendations = d.orderPartsRecommendationsEnabled === true && d.db.driver === 'pg'
+    ? new OrderPartsRecommendations(d.db) : null;
+  if (orderPartsRecommendations) registerOrderPartsRecommendationRoutes(r, orderPartsRecommendations);
+  r.get('/api/orders/:id', true, async (c: AuthedCtx) => {
+    const detail = await orders.view(c.user, c.params.id);
+    if (!orderPartsRecommendations) return detail;
+    const role = detail.you === 'client' ? 'payer' : detail.you === 'performer' ? 'master' : null;
+    const partsRecommendationsAvailable = role !== null && await orderPartsRecommendations.available(c.user, c.params.id, role);
+    return { ...detail, partsRecommendationsAvailable };
+  });
   // Order photographs are genuine repair evidence: encryption at rest,
   // actor-scoped reads, and writes only by the assigned active performer.
   r.get('/api/orders/:id/photos', true, (c: AuthedCtx) =>
@@ -1879,6 +1906,7 @@ export function createApp(d: Deps) {
     if (req.method === 'OPTIONS') return send(res, 204, undefined, cors);
     const url = new URL(req.url ?? '/', 'http://x');
     if (url.pathname === '/api/admin/users/primary-insurer-invite') cors['cache-control'] = 'no-store';
+    if (/^\/api\/orders\/[^/]+\/parts-recommendation(?:\/|$)/.test(url.pathname)) cors['cache-control'] = 'no-store';
     try {
       const m = r.match(req.method ?? 'GET', url.pathname);
       if (!m) throw notFound('Нет такого адреса');

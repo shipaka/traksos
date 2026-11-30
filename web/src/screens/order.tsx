@@ -14,12 +14,14 @@ import { Search, OfferForm } from './search.tsx';
 import { RoadsideMap } from './roadsideMap.tsx';
 import { AdminRouteMap } from './AdminRouteMap.tsx';
 import { EcuOrderPanel } from './ecuHandoffs.tsx';
+import { TowServiceHandoffBoundPanel } from './towServiceHandoffBoundPanel.tsx';
 import { OrderContinuations } from './continuations.tsx';
 import { OrderTimeline } from './OrderTimeline.tsx';
 import { LocationSharing } from './performer.tsx';
 import { RefundForm, payStatus } from './adminUser.tsx';
 import { VehiclePhotoLink } from '../vehicleVisual.tsx';
 import { OrderPhotoGallery } from './orderPhotos.tsx';
+import { OrderPartsRecommendationPanel } from './orderPartsRecommendationPanel.tsx';
 import { usePrivateRead } from './privateRead20261124.ts';
 
 type PerformerOrderTab = 'order' | 'client' | 'finance' | 'chat' | 'history' | 'vehicle';
@@ -129,6 +131,10 @@ function OrderForSession({id,initialTab,userId}:{
 
       {!isPerformer && ['arrived', 'working'].includes(d.status) && d.service !== 'consult' && <WorkInProgress d={d} />}
       {d.you !== 'candidate' && d.you !== 'admin' && d.service !== 'tow' && d.service !== 'consult' && ['arrived', 'working'].includes(d.status) && <PartPicker d={d} onDone={o.reload} performer={isPerformer} />}
+      {d.id===id && d.partsRecommendationsAvailable===true && (d.you==='client'||isPerformer)
+        && d.service!=='tow' && !isConsult && ['arrived','working','awaiting_confirmation'].includes(d.status) &&
+        <OrderPartsRecommendationPanel enabled={true} accountId={userId} role={isPerformer?'master':'client'}
+          orderId={id} vehicleId={d.vehicleId}/>}
       {!isPerformer && d.status === 'awaiting_confirmation' && (
         d.unilateralClosure
           ? <EmergencyClientResponse d={d} onDone={o.reload} />
@@ -149,6 +155,8 @@ function OrderForSession({id,initialTab,userId}:{
           <a className="btn ghost small" href={`#/new/tow?parallel=${d.id}`}>Согласовать отдельный выезд эвакуатора</a>
         </div>)}
       <OrderContinuations order={d} />
+      {d.service==='tow' && d.id===id && (d.you==='client'||d.you==='performer') &&
+        <TowServiceHandoffBoundPanel source="order" id={id} role={d.you==='client'?'client':'tow'}/> }
       <EcuOrderPanel order={d} />
       <OrderPhotoGallery orderId={id}/>
       {d.status === 'completed' && <Review id={id} you={d.you} />}

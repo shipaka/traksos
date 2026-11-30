@@ -112,6 +112,8 @@ jobs:
           node e2e/air-session-20261124.mjs
           # Real STO account, finance, search and booking React; isolated synthetic transport.
           node e2e/sto-workspace-reliability-20261124.mjs
+          node e2e/sto-repair-revision-panel-20261129.mjs
+          node e2e/sto-approved-invoice-cabinet-20261130.mjs
           # Admin payout queue must reconcile uncertain writes before another action.
           node e2e/station-payout-reconcile-20261124.mjs
           # Real React+Chromium; synthetic error responses, never private production media.
@@ -134,6 +136,7 @@ jobs:
           node e2e/client-private-read-20261124.mjs
           node e2e/client-account-switch-20261124.mjs
           node e2e/client-order-chat-20261124.mjs
+          node e2e/order-parts-recommendations-20261130.mjs
           node e2e/performer-request-settings.mjs e2e/shots
           # Real performer React profile: same-route account isolation, schedule/finance and form contracts.
           node e2e/performer-profile-20261124.mjs

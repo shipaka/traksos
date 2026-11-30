@@ -2,6 +2,7 @@
 // Клиент: сервисы на карте, запись, статус ремонта, сверка работ и отзыв. Записи попадают в историю машины.
 
 import type { Db } from '../db/index.ts';
+import { resolveStoInvoiceEvidence } from './stoInvoiceEvidence.ts';
 import { assertRoleExtension } from '../domain/roles.ts';
 import type { Notifier } from './notify.ts';
 import type { SettingsService } from './settings.ts';
@@ -53,7 +54,7 @@ export interface CenterInput {
 export class ServiceCenters {
   onDispute: ((p: { userId: string; bookingId: string; ticketId: string | null; text: string; targetId: string; title: string }) => Promise<unknown>) | null = null;
   referral: import('./referral.ts').ReferralService | null = null;
-  constructor(private db: Db, private notifier: Notifier, private settings: SettingsService, private support: SupportService, private now: () => Date) {}
+  constructor(private db: Db, private notifier: Notifier, private settings: SettingsService, private support: SupportService, private now: () => Date, private stoRepairRevisionsEnabled = false) {}
 
   // ——— Карточка сервиса ———
   async mine(user: AuthUser) {
@@ -274,6 +275,7 @@ export class ServiceCenters {
         ' order by created_at desc limit 1',[b.case_root_id])
       : null;
     return { ...v,
+      ...(this.stoRepairRevisionsEnabled && (asService || (!isStaff && user.id === b.client_id && !user.owner_id && user.roles.includes('client'))) ? {stoRepairRevisionsEnabled:true} : {}),
       handoff: b.continuation_summary ? {
         sourceNumber: b.continuation_source_number,
         suggestedBy: b.continuation_author_name || 'Предыдущий исполнитель',
@@ -410,7 +412,7 @@ export class ServiceCenters {
   }
 
   /** New invoices snapshot BOTH independent caps. Financial and points writes are atomic. */
-  async invoice(user: AuthUser, id: string, amount: number, points = 0, partsAmount = 0) {
+  async invoice(user: AuthUser, id: string, amount: number, points = 0, partsAmount = 0, expectedRevision?: number) {
     if(!Number.isSafeInteger(partsAmount) || partsAmount<0 || partsAmount>amount)
       throw bad('bad_parts_amount','Запчасти не могут стоить больше общей суммы счёта');
     const feeBase = amount - partsAmount;
@@ -419,9 +421,22 @@ export class ServiceCenters {
     const clientPct = Math.max(0, Math.min(5, fees.clientFeePct)); // approved ceiling: 5% and max 5,000 RUB.
     const clientFee = Math.min(Math.round(feeBase * clientPct / 100), 500_000);
     const b = await this.db.tx(async q => {
+      // Acquire the same actor lock as points spending before the booking lock.
+      // This also serializes invoices by the same station with revision writes.
+      if (this.db.driver === 'pg') await q.one('select id from users where id=$1 for update',[user.id]);
       const row = await q.one<any>('select * from service_bookings where id=$1 and center_id=$2 for update', [id, c.id]);
       if (!row) throw notFound('Запрос не найден');
       if (row.status !== 'ready') throw conflict('bad_status', 'Сначала «Машина готова»');
+      // Revision existence is checked inside the canonical booking transaction,
+      // including when the old client omits expectedRevision. No bypass via legacy API.
+      const hasRevision=await q.one('select version from sto_repair_revisions where booking_id=$1 order by version desc limit 1',[id]);
+      if (hasRevision || expectedRevision!==undefined) {
+        const evidence=await resolveStoInvoiceEvidence(q,user,id,expectedRevision,amount,partsAmount);
+        if(evidence.kind!=='revision')throw conflict('sto_final_revision_changed');
+        await q.query(`insert into sto_invoice_revision_snapshots(booking_id,version,work_generation,amount,parts_amount,fee_base)
+          select booking_id,version,work_generation,$3,$4,$5 from sto_repair_final_reports where booking_id=$1 and version=$2`,
+          [id,evidence.version,evidence.amount,evidence.partsAmount,evidence.feeBase]);
+      }
       let commission = Math.min(Math.round(feeBase * Math.max(0, Math.min(5,fees.serviceCommissionPct)) / 100), fees.serviceCommissionMax ?? 500_000, 500_000);
       const discount = row.from_order_id ? Math.min(commission, Math.round(feeBase * fees.serviceReferralDiscountPct / 100)) : 0;
       // Points and the new invoice must commit together; never spend points twice on a retry.
