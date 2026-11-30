@@ -25,6 +25,7 @@ public:
         if(!MiniCanEnvelope::encode(r,rows_[count_]))return fail(Failure::InvalidFrame);
         ++count_;last_=time;return true;
     }
+    bool writable()const{return !sealed_&&failure_==Failure::None;}
     bool seal(){sealed_=true;return ready();}
     bool ready()const{return sealed_&&failure_==Failure::None;}
     Failure failure()const{return failure_;}

@@ -18,7 +18,7 @@ export const privateReport=z.object({
   garageTrailerId:z.string().uuid().optional(),
   diagnosticOrderId:z.string().uuid().optional(),
   route:z.enum(['TRUCK_PORT','TRAILER_FRONT','TRAILER_SIDE','TRAILER_DIRECT','TRUCK_UNKNOWN','TRAILER_UNKNOWN']),
-  format:z.enum(['J1939_DM1','J1939_DM2','J1939_CAPTURE','CAN_ENVELOPE_J1939','CAN_ENVELOPE_UDS','CAN_WINDOW_J1939','CAN_WINDOW_UDS','J1939_INVENTORY','J1587','UDS','UDS_ISOTP','UDS_IDENTITY','KWP','KWP_TRACE','UNKNOWN']),
+  format:z.enum(['J1939_DM1','J1939_DM2','J1939_CAPTURE','CAN_ENVELOPE_J1939','CAN_ENVELOPE_UDS','CAN_WINDOW_J1939','CAN_WINDOW_UDS','J1939_INVENTORY','J1587','UDS','UDS_ISOTP','UDS_IDENTITY','KWP','KWP_TRACE','KWP_PASSIVE','UNKNOWN']),
   origin:z.enum(['UNKNOWN','TRAKSOS','AUTOCOM']),
   outcome:z.enum(['DECODED','PARTIAL','REJECTED','UNRECOGNIZED']),
   kind:z.literal('OFFLINE_IMPORT'),
@@ -28,7 +28,7 @@ export const privateReport=z.object({
     capturedAt:z.number().int().min(0).max(4102444800000),accuracyM:z.number().min(0).max(100000)}).strict().nullable()
 }).strict().superRefine((v,ctx)=>{
   const allowed=v.route==='TRUCK_PORT'||(v.route==='TRAILER_FRONT'&&['UDS','UDS_IDENTITY','UNKNOWN'].includes(v.format))||
-    (['TRAILER_SIDE','TRAILER_DIRECT'].includes(v.route)&&['UDS','UDS_IDENTITY','KWP','KWP_TRACE','UNKNOWN'].includes(v.format))||
+    (['TRAILER_SIDE','TRAILER_DIRECT'].includes(v.route)&&['UDS','UDS_IDENTITY','KWP','KWP_TRACE','KWP_PASSIVE','UNKNOWN'].includes(v.format))||
     (v.route.endsWith('_UNKNOWN')&&v.format==='UNKNOWN');
   if(!v.route.startsWith(v.vehicle+'_')||!allowed||Buffer.byteLength(JSON.stringify(v),'utf8')>480000)
     ctx.addIssue({code:z.ZodIssueCode.custom,message:'Invalid report scope or size'});

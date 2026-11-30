@@ -6,7 +6,7 @@ import { config } from '../config.ts';
 import { registerMiniReview } from './miniResearchReview.ts';
 
 const field=z.string().max(48).regex(/^[\p{L}\p{N} .\-/+_()]*$/u);
-const formats=['J1939_DM1','J1939_DM2','J1939_CAPTURE','CAN_ENVELOPE_J1939','CAN_ENVELOPE_UDS','CAN_WINDOW_J1939','CAN_WINDOW_UDS','J1939_INVENTORY','J1587','UDS','UDS_ISOTP','UDS_IDENTITY','KWP','KWP_TRACE','UNKNOWN'] as const;
+const formats=['J1939_DM1','J1939_DM2','J1939_CAPTURE','CAN_ENVELOPE_J1939','CAN_ENVELOPE_UDS','CAN_WINDOW_J1939','CAN_WINDOW_UDS','J1939_INVENTORY','J1587','UDS','UDS_ISOTP','UDS_IDENTITY','KWP','KWP_TRACE','KWP_PASSIVE','UNKNOWN'] as const;
 export const miniEvent=z.object({
   id:z.string().uuid(), vehicle:z.enum(['TRUCK','TRAILER']),
   route:z.enum(['TRUCK_PORT','TRAILER_FRONT','TRAILER_SIDE','TRAILER_DIRECT','TRUCK_UNKNOWN','TRAILER_UNKNOWN']),
@@ -18,7 +18,7 @@ export const miniEvent=z.object({
   apkVersion:z.number().int().min(1).max(2147483647)
 }).strict().superRefine((v,ctx)=>{
   const allowed=v.route==='TRUCK_PORT'?formats:
-    v.route==='TRAILER_SIDE'||v.route==='TRAILER_DIRECT'?['UDS','UDS_IDENTITY','KWP','KWP_TRACE','UNKNOWN']:
+    v.route==='TRAILER_SIDE'||v.route==='TRAILER_DIRECT'?['UDS','UDS_IDENTITY','KWP','KWP_TRACE','KWP_PASSIVE','UNKNOWN']:
     v.route==='TRAILER_FRONT'?['UDS','UDS_IDENTITY','UNKNOWN']:['UNKNOWN'];
   const j1939=/^SA (0|[1-9][0-9]{0,2}) (DM[12]) [0-9A-F]{6} CM [01]$/.exec(v.token);
   const j1587=/^MID ([1-9][0-9]{2}) DTC [0-9A-F]{4}$/.exec(v.token);

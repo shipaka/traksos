@@ -24,7 +24,7 @@ public:
     ~Receiver(){abort();}
     // Pins and timing deliberately have no defaults. No auto probing or path switching.
     bool start(gpio_num_t tx,gpio_num_t rx,const twai_timing_config_t& timing){
-        if(installed_||running_||tx==rx)return false;
+        if(installed_||running_||!buffer_.writable()||tx==rx)return false;
         twai_general_config_t general=TWAI_GENERAL_CONFIG_DEFAULT(tx,rx,TWAI_MODE_LISTEN_ONLY);
         general.tx_queue_len=0;general.rx_queue_len=64;
         twai_filter_config_t filter=TWAI_FILTER_CONFIG_ACCEPT_ALL();
@@ -32,19 +32,20 @@ public:
             return buffer_.fail(MiniCapture::Failure::DriverError);
         installed_=true;
         if(twai_start()!=ESP_OK){abort();return false;}
-        running_=true;return check();
+        running_=true;if(!check()){abort();return false;}return true;
     }
     // Timestamp represents software dequeue, not hardware arrival.
     // Caller owns one bounded observation window and must stop on any false return.
     bool poll(uint32_t elapsedMs) {
-        if(!running_||!check())return false;
+        if(!running_)return false;
+        if(!check()){abort();return false;}
         twai_message_t msg{};
         auto err=twai_receive(&msg,0);
-        if(err==ESP_ERR_TIMEOUT)return check();
-        if(err!=ESP_OK)return buffer_.fail(MiniCapture::Failure::DriverError);
+        if(err==ESP_ERR_TIMEOUT){if(!check()){abort();return false;}return true;}
+        if(err!=ESP_OK){buffer_.fail(MiniCapture::Failure::DriverError);abort();return false;}
         if(msg.rtr||msg.data_length_code<1||msg.data_length_code>8)
-            return buffer_.fail(MiniCapture::Failure::InvalidFrame);
-        return buffer_.push(elapsedMs,msg.identifier,msg.extd,msg.data,msg.data_length_code)&&check();
+            {buffer_.fail(MiniCapture::Failure::InvalidFrame);abort();return false;}
+        if(!buffer_.push(elapsedMs,msg.identifier,msg.extd,msg.data,msg.data_length_code)||!check()){abort();return false;}return true;
     }
     // A nonempty driver queue at cutoff means the finite capture is incomplete.
     bool finish(){

@@ -108,6 +108,7 @@ fun AutocomRecordedRouteDialog(kind: VehicleKind, vehicleLabel: String, onClose:
                 AutocomRecordedFormat.UDS_ISOTP -> "Одна шина Classical CAN, normal addressing. Время в мс, 3 или 8 HEX-цифр CAN ID, байты. Укажите адреса ответов из документации; Flow Control не проверяется."
                 AutocomRecordedFormat.J1939_INVENTORY -> "Импорт одной шины J1939: время в мс, 8 HEX-цифр CAN ID, байты. NAME и DM учитываются по адресам; модель блока не определяется автоматически."
                 AutocomRecordedFormat.J1939_CAPTURE -> "Время в мс, 8 HEX-цифр CAN ID, байты; одна шина."
+                AutocomRecordedFormat.KWP_PASSIVE -> "KLINE1 число_фрагментов потери ошибки незавершённость; затем строки время_мс HEX (до 32 байт). Начало на известной границе кадра, без TX/RX и без инициализации."
                 AutocomRecordedFormat.KWP_TRACE -> "Запись с известной границы кадра: время мс, TX/RX, слитный HEX. Физические адреса задаются вручную; без эха, инициализации и нативного формата Autocom."
                 AutocomRecordedFormat.KWP -> "Полный кадр с контрольной суммой; без интерпретации DTC."
                 AutocomRecordedFormat.UNKNOWN -> "Неизвестный формат не преобразуется в коды ошибок."
