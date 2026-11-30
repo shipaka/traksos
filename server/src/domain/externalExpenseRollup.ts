@@ -46,7 +46,7 @@ export function rollupExternalExpenses(period:ExpenseRollupPeriod,
     totalFacts+=entry.facts.length;
     if(totalFacts>MAX_FACTS)return unknown('source_limit');
     for(const fact of entry.facts){
-      if(!fact||!validKey(fact.operationKey))return unknown('incomplete_service',entry.serviceKey);
+      if(!fact||typeof fact.operationKey!=='string'||!fact.operationKey.length||fact.operationKey.length>128||fact.operationKey.trim()!==fact.operationKey)return unknown('incomplete_service',entry.serviceKey);
       // A repeated canonical operation must not be added under another service.
       // Even if an upstream import erroneously duplicated an estimate and fact,
       // refuse the aggregate instead of choosing one without source evidence.
