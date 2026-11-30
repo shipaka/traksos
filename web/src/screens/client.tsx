@@ -1,9 +1,10 @@
-import { useEffect, useState, type ReactNode } from 'react';
-import { get, post, postOrder, put, patch, del, rub, fmtTime, fmtPhone } from '../api.ts';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { get, getToken, post, postOrder, put, patch, del, rub, fmtTime, fmtPhone } from '../api.ts';
 import { SERVICES, SYMPTOMS, TIERS, STATUS, CONSULT_CONF, ON_SITE, seriesHint } from '../dict.ts';
 import { useLoad, useAction, useMe, go, Loading, Field, Chips, Back, VehicleFields, LiveStrip, type VehicleValue } from '../ui.tsx';
 import { BookingRows, BookingList, isOpenBooking } from './base.tsx';
 import { DriverRules } from './fleet.tsx';
+import { VehicleMaintenancePassportBoundPanel } from './vehicleMaintenancePassportBoundPanel.tsx';
 import { VehicleServiceApplication, VehicleServiceHistory } from './vehicleServices.tsx';
 import { native } from '../native.ts';
 import { saveNewOrderDraft, readNewOrderDraft, clearNewOrderDraft, type SavedNewOrderDraft } from '../orderDraft.ts';
@@ -1210,6 +1211,7 @@ function GarageForAccount({focusVehicleId,userId}:{
           <VehicleServiceApplication vehicleId={v.id} onCreated={() => setServiceHistoryVersion(v => v + 1)} />
           <VehicleServiceHistory id={v.id} isDriver={isDriver} refreshVersion={serviceHistoryVersion} />
           <VehicleHistory id={v.id} initialOpen={focusVehicleId===v.id} />
+          {v.maintenancePassportAvailable===true&&<GarageMaintenancePassport vehicleId={v.id} initialOpen={focusVehicleId===v.id}/>}
 
           {!isDriver && (driverFor === v.id ? (
             <div className="stack">
@@ -1246,6 +1248,40 @@ function GarageForAccount({focusVehicleId,userId}:{
       )}
     </main>
   );
+}
+
+// Optional history extension; the existing history and all navigation remain intact.
+function GarageMaintenancePassport({vehicleId,initialOpen}:{vehicleId:string;initialOpen:boolean}){
+  const {me,mode}=useMe();
+  const ownerId=me?.id??'';
+  const eligible=mode==='client'&&!!me&&me.owner_id===null&&me.roles.includes('client')&&!me.roles.includes('driver');
+  if(!eligible||!getToken())return null;
+  const sessionKey=JSON.stringify([ownerId,mode,[...me.roles].sort(),vehicleId]);
+  return <GarageMaintenancePassportSession key={sessionKey} ownerId={ownerId}
+    vehicleId={vehicleId} sessionKey={sessionKey} initialOpen={initialOpen}/>;
+}
+function GarageMaintenancePassportSession(p:{ownerId:string;vehicleId:string;sessionKey:string;initialOpen:boolean}){
+  const {me,mode}=useMe();
+  const token=useRef(getToken()),invalid=useRef(false);
+  const [open,setOpen]=useState(p.initialOpen),[hidden,setHidden]=useState(false);
+  const eligible=mode==='client'&&me?.id===p.ownerId&&me.owner_id===null&&
+    me.roles.includes('client')&&!me.roles.includes('driver');
+  const scope=useRef(eligible);scope.current=eligible;
+  useEffect(()=>{
+    const hide=()=>{invalid.current=true;setHidden(true);setOpen(false);};
+    window.addEventListener('traksos-auth-external-change',hide);
+    window.addEventListener('traksos-auth-expired',hide);
+    return()=>{window.removeEventListener('traksos-auth-external-change',hide);window.removeEventListener('traksos-auth-expired',hide);};
+  },[]);
+  useEffect(()=>{if(p.initialOpen)setOpen(true);},[p.initialOpen]);
+  if(hidden||invalid.current||!eligible||!token.current||token.current!==getToken())return null;
+  return <div className="stack">
+    <button type="button" className="linkrow" aria-expanded={open} onClick={()=>setOpen(x=>!x)}>
+      <span><b>Паспорт обслуживания</b><small>Записи о завершённых работах</small></span><span aria-hidden="true">{open?'˄':'˅'}</span>
+    </button>
+    {open&&<VehicleMaintenancePassportBoundPanel enabled={true} ownerId={p.ownerId} vehicleId={p.vehicleId}
+      sessionKey={p.sessionKey} isCurrent={()=>!invalid.current&&scope.current&&!!token.current&&token.current===getToken()}/>}
+  </div>;
 }
 
 /** More accurate spare-parts matching without making SOS registration onerous. */
