@@ -11,6 +11,7 @@ import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.provider.Settings
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -43,7 +44,7 @@ private class SppProbe(context: Context) {
         runCatching { active?.close() }
         active = null
     }
-    fun start(device: BluetoothDevice, result: (String) -> Unit) {
+    fun start(device: BluetoothDevice, listen: Boolean = false, result: (String) -> Unit) {
         stop()
         val token = epoch
         val socket = try {
@@ -57,14 +58,42 @@ private class SppProbe(context: Context) {
             stop()
             result(message)
         }
-        handler.postDelayed({ finish("Истекло время подключения SPP") }, 12000)
+        handler.postDelayed({ finish("Истекло время проверки SPP; сокет закрыт") }, if (listen) 16000L else 12000L)
         Thread {
-            val connected = runCatching { socket.connect(); socket.isConnected }.getOrDefault(false)
-            handler.post {
-                finish(if (connected) "SPP соединение проверено. Сокет закрыт; команды не отправлялись."
-                    else "SPP недоступен или соединение отклонено")
+            val message = try {
+                socket.connect()
+                if (!socket.isConnected) "SPP недоступен или соединение отклонено"
+                else if (!listen) "SPP соединение проверено. Сокет закрыт; команды не отправлялись."
+                else passiveReceive(socket)
+            } catch (_: Exception) {
+                "Ошибка соединения или чтения SPP; команды не отправлялись"
             }
+            handler.post { finish(message) }
         }.start()
+    }
+
+    // Runs only on the worker thread. Never accesses the output stream.
+    private fun passiveReceive(socket: BluetoothSocket): String {
+        val rx = AutocomPassiveRx()
+        val input = socket.inputStream
+        val buffer = ByteArray(256)
+        val until = SystemClock.elapsedRealtime() + 3000L
+        while (socket.isConnected && rx.remaining > 0 && SystemClock.elapsedRealtime() < until) {
+            val available = input.available()
+            if (available == 0) {
+                Thread.sleep(40)
+                continue
+            }
+            val count = input.read(buffer, 0, minOf(available, buffer.size, rx.remaining))
+            if (count < 0) break
+            if (count == 0) Thread.sleep(40)
+            else rx.accept(buffer, count)
+        }
+        val s = rx.summary()
+        return "Пассивный приём: ${s.bytes} байт, ${s.candidateFrames} ASCII-кадров-кандидатов." +
+            (if (s.limitReached) " Достигнут лимит." else "") +
+            (if (s.bytes == 0) " Отсутствие данных без запросов допустимо." else "") +
+            " Сокет закрыт; команды не отправлялись. Это не идентификация VCI и не чтение ЭБУ."
     }
 }
 
@@ -83,6 +112,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     var demo by remember { mutableStateOf(false) }
     var offlineOpen by remember { mutableStateOf(false) }
     var benchOpen by remember { mutableStateOf(false) }
+    var listenConfirm by remember { mutableStateOf(false) }
     fun refresh() {
         devices = runCatching { probe.paired() }.getOrDefault(emptyList())
         selected = null
@@ -94,6 +124,21 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     fun allowed() = Build.VERSION.SDK_INT < 31 ||
         context.checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED
     DisposableEffect(probe) { onDispose { probe.stop() } }
+    if (listenConfirm) AlertDialog(
+        onDismissRequest = { listenConfirm = false },
+        title = { Text("Пассивный приём на стенде") },
+        text = { Text("Используйте только изолированный Autocom со штатным стендовым питанием, без подключения к автомобилю, ЭБУ или конвертеру. Приложение не отправляет команды и не сохраняет полученные байты.") },
+        confirmButton = { TextButton(onClick = {
+            listenConfirm = false
+            val device = selected
+            if (device != null && !busy && allowed()) {
+                busy = true
+                status = "Пассивное ожидание данных…"
+                probe.start(device, listen = true) { status = it; busy = false }
+            }
+        }) { Text("Подтверждаю, начать") } },
+        dismissButton = { TextButton(onClick = { listenConfirm = false }) { Text("Отмена") } }
+    )
     if (benchOpen) AutocomBenchDialog { benchOpen = false }
     if (offlineOpen) TruckOfflineDialog(listOfNotNull(maker?.maker,family).joinToString(" · ").ifBlank { "Модель не выбрана" }) { offlineOpen=false }
     if (demo) {
@@ -129,6 +174,10 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             probe.start(device) { status = it; busy = false }
         }, enabled = selected != null && !busy && allowed(), modifier = Modifier.fillMaxWidth()) {
             Text("Проверить Bluetooth (без команд)")
+        }
+        OutlinedButton(onClick = { listenConfirm = true },
+            enabled = selected != null && !busy && allowed(), modifier = Modifier.fillMaxWidth()) {
+            Text("Пассивный приём на стенде")
         }
         if (busy) TextButton(onClick = { probe.stop(); busy = false; status = "Отменено" }) { Text("Отменить") }
         Text(status)
