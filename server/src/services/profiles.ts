@@ -1,6 +1,6 @@
 import type { Db } from '../db/index.ts';
 import type { SettingsService } from './settings.ts';
-import { bad, forbidden, notFound, type AuthUser } from '../http/router.ts';
+import { bad, conflict, forbidden, notFound, type AuthUser } from '../http/router.ts';
 import { slot, endOfMoscowDay, validSchedule, type Schedule } from '../domain/schedule.ts';
 import { normalizePhone } from '../util.ts';
 import { plausibleGpsStep } from '../domain/geo.ts';
@@ -343,6 +343,12 @@ export class ProfilesService {
       const car = await q.one<{ driver_id: string | null }>(
         'select driver_id from vehicles where id=$1 and owner_id=$2 for update', [id, user.id]);
       if (!car) throw notFound();
+      // Insurance and inspection requests retain a required vehicle reference.
+      // Preserve even terminal records until an explicit archival policy exists.
+      const serviceHistory = await q.one<{ id: string }>(
+        'select id from vehicle_service_requests where vehicle_id=$1 limit 1', [id]);
+      if (serviceHistory)
+        throw conflict('vehicle_service_history_retained', 'Машину нельзя удалить: сохранена история страхования или техосмотра. Обратитесь в поддержку.');
       await q.query('delete from vehicles where id=$1 and owner_id=$2', [id, user.id]);
       if (car.driver_id) {
         await q.query(`update users set owner_id=null where id=$1 and owner_id=$2

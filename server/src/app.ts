@@ -83,7 +83,10 @@ import { estimate, isNight } from './domain/pricing.ts';
 import { assertRegionalTariff, CoverageError, REGIONAL_COVERAGE_NOTE } from './domain/regionalCoverage.ts';
 import { defaultSettings } from './domain/defaults.ts';
 import { validStages, type VerifiedRoadEta } from './domain/progressiveSos.ts';
+import { diagnosticFilters } from './domain/diagnosticFilters.ts';
+import { DiagnosticWriteBudget } from './services/diagnosticWriteBudget.ts';
 import { config, isProd } from './config.ts';
+import { registerMasterWorkTemplateRoutes } from './http/masterWorkTemplateRoutes.ts';
 
 export interface Deps {
   db: Db;
@@ -209,6 +212,9 @@ export function createApp(d: Deps) {
   if (d.stoRepairRevisionsEnabled === true) registerStoRepairRevisionRoutes(r, d.db);
   const maintenancePassportRegistered=registerVehicleMaintenancePassportRoutes(r,d.db,{enabled:d.vehicleMaintenancePassportEnabled===true});
   registerFleetCostRoutes(r,d.db,{enabled:d.fleetCostComparisonEnabled===true});
+  // Explicit opt-in; absence or malformed configuration leaves the library unavailable.
+  const masterWorkTemplatesEnabled = d.db.driver === 'pg' && process.env.TRAKSOS_MASTER_WORK_TEMPLATES_ENABLED === 'true';
+  if (masterWorkTemplatesEnabled) registerMasterWorkTemplateRoutes(r,d.db);
   // Public network coverage is opt-in, stationary-only and actually verified.
   // All existing entries default to private; no current mobile performer GPS.
   r.get('/api/public/partner-map', false, () => publicPartnerMap.list());
@@ -233,17 +239,14 @@ export function createApp(d: Deps) {
 
   // Privacy-minimal operational journal. Read/download is restricted to administrators.
   // Retention is enforced on each write and read (also when no separate cron is running).
+  // Provisional response budget; actual DB work is capped at two concurrent attempts.
+  const diagnosticWriteBudget = new DiagnosticWriteBudget(250, 2);
   const purgeDiagnostics = async () => {
     await d.db.query("delete from diagnostic_events where occurred_at < now() - interval '30 days'");
   };
   r.get('/api/admin/diagnostics', ['admin'], async (c: AuthedCtx) => {
+    const { status, category, since, until, requestId, limit } = diagnosticFilters(c.query);
     await purgeDiagnostics();
-    const status = c.query.get('status');
-    const category = c.query.get('category');
-    const since = c.query.get('since');
-    const until = c.query.get('until');
-    const requestId = c.query.get('requestId');
-    const limit = Math.min(1000, Math.max(1, Number(c.query.get('limit')) || 200));
     const rows = await d.db.query(
       `select request_id, occurred_at, category, method, path, status, code
        from diagnostic_events
@@ -253,11 +256,7 @@ export function createApp(d: Deps) {
          and ($4::timestamptz is null or occurred_at <= $4)
          and ($5::uuid is null or request_id=$5)
        order by occurred_at desc limit $6`,
-      [status && /^\\d{3}$/.test(status) ? Number(status) : null,
-       category && ['http_server_error','auth_login_rejected'].includes(category) ? category : null,
-       since && !Number.isNaN(Date.parse(since)) ? since : null,
-       until && !Number.isNaN(Date.parse(until)) ? until : null,
-       requestId && /^[0-9a-f-]{36}$/i.test(requestId) ? requestId : null, limit]);
+      [status, category, since, until, requestId, limit]);
     return { rows, retentionDays: 30 };
   });
 
@@ -378,13 +377,19 @@ export function createApp(d: Deps) {
   });
 
   // Профиль ------------------------------------------------------------------
-  r.get('/api/me', true, (c: AuthedCtx) => profiles.me(c.user));
+  const profileWithTemplateCapability = async (c: AuthedCtx) => {
+    const profile = await profiles.me(c.user);
+    if (!masterWorkTemplatesEnabled || !c.user.roles.includes('master') || profile.performer?.kind !== 'master') return profile;
+    const eligible = await d.db.one("select id from users where id=$1 and status='active' and 'master'=any(roles) and deleted_at is null and delete_requested_at is null and admin_preview_until is null",[c.user.id]);
+    return eligible ? {...profile,masterWorkTemplatesEnabled:true} : profile;
+  };
+  r.get('/api/me', true, profileWithTemplateCapability);
   r.patch('/api/me', true, async (c: AuthedCtx) => {
     await profiles.updateMe(c.user.id, parse(z.object({
       name: z.string().min(1).max(100).optional(), companyName: z.string().max(200).nullish(), companyInn: z.string().nullish(),
       edoOperator: z.string().max(50).nullish(), edoId: z.string().max(100).nullish(),
     }), c.body));
-    return profiles.me(c.user);
+    return profileWithTemplateCapability(c);
   });
   r.post('/api/me/push-token', true, async (c: AuthedCtx) => {
     const b = parse(z.object({ provider: z.enum(['rustore', 'web']), token: z.string().min(10).max(4096) }), c.body);
@@ -1917,9 +1922,14 @@ export function createApp(d: Deps) {
     const url = new URL(req.url ?? '/', 'http://x');
     if (url.pathname === '/api/admin/users/primary-insurer-invite') cors['cache-control'] = 'no-store';
     if (/^\/api\/orders\/[^/]+\/parts-recommendation(?:\/|$)/.test(url.pathname)) cors['cache-control'] = 'no-store';
+    // Only registered route metadata may enter diagnostic storage/logs.
+    let diagnosticPath = '/unmatched';
+    let diagnosticMethod = 'UNKNOWN';
     try {
       const m = r.match(req.method ?? 'GET', url.pathname);
       if (!m) throw notFound('Нет такого адреса');
+      diagnosticPath = m.route.template;
+      diagnosticMethod = m.route.method;
       const limit = url.pathname === '/api/performer/documents' || /^\/api\/insurance\/requests\/[^/]+\/policy$/.test(url.pathname)
         ? 8_000_000 : /^\/api\/orders\/[^/]+\/photos$/.test(url.pathname)
           ? 2_200_000 : 1_000_000;
@@ -1947,26 +1957,27 @@ export function createApp(d: Deps) {
       // Registration failures are as important as login failures: a rejected
       // SMS request leaves users on the phone step. Record request ID/status
       // only; never the phone, message body, password or verification code.
-      const authFailure = (url.pathname === '/api/auth/login' || url.pathname === '/api/auth/code') && status >= 400;
+      const authFailure = (diagnosticPath === '/api/auth/login' || diagnosticPath === '/api/auth/code') && status >= 400;
       if (status >= 500 || authFailure) {
         const category = status >= 500 ? 'http_server_error'
-          : url.pathname === '/api/auth/code' ? 'auth_sms_request_rejected' : 'auth_login_rejected';
-        // Do not block the HTTP response if the diagnostics store is unavailable.
-        try {
-          await d.db.query(
-            'insert into diagnostic_events(request_id, category, method, path, status, code) values ($1,$2,$3,$4,$5,$6)',
-            [requestId, category, req.method ?? 'GET', url.pathname, status,
-             typeof body?.error === 'string' ? body.error.slice(0, 100) : 'error']);
-          await purgeDiagnostics();
-        } catch (logError) {
-          console.error('[diagnostics_storage_unavailable]', logError instanceof Error ? logError.name : 'unknown');
-        }
+          : diagnosticPath === '/api/auth/code' ? 'auth_sms_request_rejected' : 'auth_login_rejected';
+        // Always emit the minimal fallback event before attempting storage.
         console.error(JSON.stringify({
           event: category,
-          requestId, at: new Date().toISOString(), method: req.method,
-          path: url.pathname, status, code: typeof body?.error === 'string' ? body.error : 'error',
+          requestId, at: new Date().toISOString(), method: diagnosticMethod,
+          path: diagnosticPath, status, code: typeof body?.error === 'string' ? body.error.slice(0, 100) : 'error',
           ...(status >= 500 ? { errorType: e instanceof Error ? e.name : 'UnknownError' } : {}),
         }));
+        const storage = await diagnosticWriteBudget.run(async () => {
+          await d.db.query(
+            'insert into diagnostic_events(request_id, category, method, path, status, code) values ($1,$2,$3,$4,$5,$6)',
+            [requestId, category, diagnosticMethod, diagnosticPath, status,
+             typeof body?.error === 'string' ? body.error.slice(0, 100) : 'error']);
+          await purgeDiagnostics();
+        });
+        if (storage !== 'stored') {
+          console.error(JSON.stringify({ event: 'diagnostics_storage_unavailable', requestId, outcome: storage }));
+        }
       }
       send(res, status, { ...body, requestId }, cors);
     }

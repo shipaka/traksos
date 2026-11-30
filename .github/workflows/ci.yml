@@ -140,6 +140,7 @@ jobs:
           node e2e/performer-request-settings.mjs e2e/shots
           # Real performer React profile: same-route account isolation, schedule/finance and form contracts.
           node e2e/performer-profile-20261124.mjs
+          node e2e/master-work-templates-20261129.mjs
           # An unverified desktop master can work; old GPS sessions cannot leak.
           node e2e/performer-line-session-20261124.mjs
           node e2e/ws-ticket-url.mjs
