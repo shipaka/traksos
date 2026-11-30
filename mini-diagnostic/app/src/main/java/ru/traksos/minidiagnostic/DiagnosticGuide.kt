@@ -27,12 +27,12 @@ object DiagnosticGuide {
     )
     private const val WABCO = "https://www.wabco-customercentre.com/catalog/ru_RU/4463010230"
     private const val HALDEX = "https://www.haldex.com/en/europe/trailer-application-guide/cables/u-abs-cable---sov-socket-to-diagn/"
-    private const val HALDEX_TOOLS = "https://www.haldex.com/sv/europe/trailer-application-guide/ebs/diagnostic/diag-tools/"
+    private const val HALDEX_TOOLS = "https://www.haldex.com/en/europe/trailer-application-guide/ebs/diagnostic/diag-tools/"
     private val entries = listOf(
         GuideEntry(ConnectionPlace.FRONT,
             "Розетка ISO 7638 находится спереди прицепа. Через неё некоторые EBS и ABS поддерживают обмен CAN ISO 11992. Наличие розетки само по себе не доказывает доступность диагностики.",
             setOf(ElectricalPath.ISO11992),
-            "Пример: Haldex EB+ определённых версий; WABCO VCS II Premium / Separate ECU определённых версий.",
+            "Пример: Haldex EB+ — фирменная диагностика ISO 7638 CAN с мая 2005, начиная с ПО B337; старые версии требуют проверки через DIAG. WABCO VCS II Premium / Separate ECU — только определённые версии. Совместимость Autocom не установлена.",
             "Не использовать контакт предупреждения ABS как K-line. Не подключать обычный CAN-трансивер к ISO 11992 без подтверждённого согласования.",
             listOf(WABCO,HALDEX_TOOLS)),
         GuideEntry(ConnectionPlace.SIDE,
