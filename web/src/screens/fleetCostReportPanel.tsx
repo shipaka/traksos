@@ -4,7 +4,7 @@ import {decodeCostReport,formatCostKopecks,validCostRequest,type CostRequest,typ
 
 type Props={enabled:boolean;sessionKey:string;ownerId:string;isCurrent:()=>boolean;
   garage:readonly {id:string;label:string}[];request:CostRequest|null;
-  loadReport:(request:CostRequest)=>Promise<unknown>};
+  loadReport:(request:CostRequest)=>Promise<unknown>;loadOnMount?:boolean;onBusyChange?:(busy:boolean)=>void};
 const scope=(p:Props)=>JSON.stringify([p.sessionKey,p.ownerId,p.request,p.garage.map(v=>v.id)]);
 // Parent supplies live capability, current owner and selected request; no implicit
 // network calls, persistence or financial action.
@@ -29,7 +29,7 @@ function CostSession(p:Props&{request:CostRequest}){
   },[]);
   const load=async()=>{
     if(lock.current||!current())return;
-    lock.current=true;setBusy(true);setFailed(false);setReport(null);
+    lock.current=true;setBusy(true);latest.current.onBusyChange?.(true);setFailed(false);setReport(null);
     const request:CostRequest={vehicleIds:[...p.request.vehicleIds],
       periods:[{...p.request.periods[0]},{...p.request.periods[1]}]};
     try{
@@ -39,8 +39,11 @@ function CostSession(p:Props&{request:CostRequest}){
       if(!decoded)throw Error('invalid_cost_report');
       setReport(decoded);
     }catch{if(current())setFailed(true);}
-    finally{lock.current=false;if(current())setBusy(false);}
+    finally{lock.current=false;if(current()){setBusy(false);latest.current.onBusyChange?.(false);}}
   };
+  // Only an explicitly submitted parent selection opts in to initial loading.
+  // The synchronous lock prevents duplicate requests during StrictMode effect replay.
+  useEffect(()=>{if(p.loadOnMount)void load();},[]);
   if(hidden||invalid.current||!token.current||token.current!==getToken()||!p.isCurrent())return null;
   return <section className="card stack" aria-label="Сравнение расходов">
     <b>Сравнение расходов по машинам</b>
