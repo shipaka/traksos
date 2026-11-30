@@ -19,10 +19,10 @@ export function ShareMiniReport({id,details,shared,onChanged}:{id:string,details
 export function ReceivedMiniReports({vehicleId}:{vehicleId:string}){
  const [rows,setRows]=useState<Item[]>([]),[next,setNext]=useState<Cursor|null>(null),[busy,setBusy]=useState(false),[msg,setMsg]=useState('');
  async function load(cursor?:Cursor){setBusy(true);setMsg('');try{
-   const p=new URLSearchParams();if(vehicleId)p.set('vehicleId',vehicleId);if(cursor){p.set('beforeAt',cursor.beforeAt);p.set('beforeId',cursor.beforeId);}
+   const p=new URLSearchParams();if(vehicleId)p.set(vehicleId.startsWith('trailer-')?'trailerId':'vehicleId',vehicleId.startsWith('trailer-')?vehicleId.slice(8):vehicleId);if(cursor){p.set('beforeAt',cursor.beforeAt);p.set('beforeId',cursor.beforeId);}
    const r=await api<{items:Item[],next:Cursor|null}>('GET','/api/me/mini-shared-reports?'+p);
    setRows(old=>cursor?[...old,...r.items.filter(x=>!old.some(y=>y.id===x.id))]:r.items);setNext(r.next);
- }catch{setMsg('Не удалось загрузить полученные отчёты');}finally{setBusy(false);}}
+ }catch{setRows([]);setNext(null);setMsg('Не удалось загрузить полученные отчёты');}finally{setBusy(false);}}
  useEffect(()=>{void load();},[]);
  return <section><h2>Диагностики от мастеров</h2><button disabled={busy} onClick={()=>void load()}>Обновить</button>
   {!busy&&!rows.length&&!msg&&<p>Переданных отчётов пока нет.</p>}

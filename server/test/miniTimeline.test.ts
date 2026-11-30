@@ -27,3 +27,13 @@ test('owner receives only shares addressed to that owner and vehicle',async()=>{
  await diagnosticTimeline(q,owner,'truck','truck');
  assert.equal(sql.length,2);assert.ok(sql[1]?.includes('s.recipient_id=$1 and s.vehicle_id=$2'));assert.ok(sql[1]?.includes('v.owner_id::text=s.recipient_id'));
 });
+
+test('received trailer reports require recipient ownership and explicit order trailer identity',async()=>{
+ const sql:string[]=[];
+ const q={query:async(s:string)=>{sql.push(s);return [];}} as unknown as Queryable;
+ await diagnosticTimeline(q,owner,'trailer','trailer');
+ assert.equal(sql.length,2);
+ assert.ok(sql[1]?.includes('s.recipient_id=$1 and s.trailer_id=$2'));
+ assert.ok(sql[1]?.includes('t.owner_id=s.recipient_id'));
+ assert.ok(sql[1]?.includes('o.garage_trailer_id=t.id'));
+});

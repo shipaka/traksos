@@ -43,7 +43,7 @@ export function MiniCabinet({initialVehicleId=''}:{initialVehicleId?:string}){
     </details>)}
     {loaded&&rows.length===0&&<p>Пока нет синхронизированных записей.</p>}
     {next&&<button disabled={busy} onClick={()=>void run(()=>load(next))}>Показать ещё</button>}
-    {!vehicleId.startsWith('trailer-')&&<ReceivedMiniReports key={vehicleId} vehicleId={vehicleId}/>}
+    <ReceivedMiniReports key={vehicleId} vehicleId={vehicleId}/>
     {msg&&<p>{msg}</p>}
   </main>;
 }

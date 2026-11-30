@@ -13,13 +13,15 @@ export async function diagnosticTimeline(q:Queryable,user:AuthUser,id:string,sco
  concat_ws(' · ',payload->>'format',payload->>'outcome') as subtitle
  from mini_private_reports where owner_id=$1 and ${column}=$2
  order by observed_at desc,id desc limit 100`,[user.id,id]);
- if(scope!=='truck'||user.owner_id||!user.roles.includes('client'))return own;
+ if(user.owner_id||user.roles.includes('driver')||!user.roles.includes('client'))return own;
+ const assetJoin=scope==='truck'?'join vehicles v on v.id::text=s.vehicle_id and v.owner_id::text=s.recipient_id':'join garage_trailers t on t.id=s.trailer_id and t.owner_id=s.recipient_id and o.garage_trailer_id=t.id';
+ const assetColumn=scope==='truck'?'s.vehicle_id':'s.trailer_id';
  const received=await q.query<MiniTimelineEntry>(`select s.id::text as id,'received' as kind,s.shared_at as at,
  coalesce(nullif(s.summary->>'blockLabel',''),'Неизвестный блок') as title,
  concat_ws(' · ',s.summary->>'format',s.summary->>'outcome') as subtitle
  from mini_shared_reports s join orders o on o.id::text=s.order_id and o.client_id::text=s.recipient_id
- join vehicles v on v.id::text=s.vehicle_id and v.owner_id::text=s.recipient_id
- where s.recipient_id=$1 and s.vehicle_id=$2 order by s.shared_at desc,s.id desc limit 100`,[user.id,id]);
+ ${assetJoin}
+ where s.recipient_id=$1 and ${assetColumn}=$2 order by s.shared_at desc,s.id desc limit 100`,[user.id,id]);
  return sortTimeline([...own,...received]).slice(0,100);
 }
 export function sortTimeline<T extends {at:string|Date,id:string,kind:string}>(items:T[]):T[]{
