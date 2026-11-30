@@ -9,7 +9,7 @@ export type Evidence = {
   amountKopecks: string;
 };
 const day = (s: string): number => {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) throw Error('invalid calendar date');
+  if (typeof s !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s)) throw Error('invalid calendar date');
   const t = Date.parse(s + 'T00:00:00Z');
   if (!Number.isFinite(t) || new Date(t).toISOString().slice(0, 10) !== s) throw Error('invalid calendar date');
   return t / 86400000;
@@ -22,7 +22,11 @@ export function compareFleetCosts(input: {
   payerId: string; permittedVehicleIds: readonly string[];
   periods: readonly [Period, Period]; evidence: readonly Evidence[];
 }) {
+  if (!input || typeof input !== 'object') throw Error('invalid comparison input');
   const {payerId, permittedVehicleIds, periods, evidence} = input;
+  if (!Array.isArray(permittedVehicleIds) || !Array.isArray(periods) || periods.length !== 2 ||
+      !periods.every(p => p && typeof p === 'object' && !Array.isArray(p)) || !Array.isArray(evidence))
+    throw Error('invalid comparison input');
   const [a,b] = periods;
   if (!nonempty(payerId) || permittedVehicleIds.some(v => !nonempty(v)) ||
       new Set(permittedVehicleIds).size !== permittedVehicleIds.length) throw Error('invalid scope');
@@ -38,9 +42,14 @@ export function compareFleetCosts(input: {
   const downgrade = (i: number,k: Evidence['kind']) => {
     if(coverage[i][k]==='complete') coverage[i][k]='partial';
   };
+  const reject = () => {
+    rejectedRows++;
+    for(let j=0;j<2;j++) for(const k of ['actual','outstanding'] as const) downgrade(j,k);
+  };
   const seen=new Map<string,{row:Evidence; i:number; fingerprint:string; conflict:boolean}>();
   for(const row of evidence) {
     // A foreign/malformed record cannot be exposed as a detail or contribute to totals.
+    if (!row || typeof row !== 'object' || Array.isArray(row)) { reject(); continue; }
     const kind=row.kind;
     let i=-1;
     try {
@@ -49,10 +58,9 @@ export function compareFleetCosts(input: {
     } catch { /* invalid date is incomplete evidence */ }
     if (i<0 || (kind!=='actual'&&kind!=='outstanding') || row.payerId!==payerId ||
         !allowed.has(row.vehicleId) || !nonempty(row.source) || !nonempty(row.operationId) ||
-        !nonempty(row.category) || !/^(0|-?[1-9]\d{0,29})$/.test(row.amountKopecks) ||
+        !nonempty(row.category) || typeof row.amountKopecks !== 'string' || !/^(0|-?[1-9]\d{0,29})$/.test(row.amountKopecks) ||
         (kind==='outstanding'&&row.amountKopecks.startsWith('-'))) {
-      rejectedRows++;
-      for(let j=0;j<2;j++) for(const k of ['actual','outstanding'] as const) downgrade(j,k);
+      reject();
       continue;
     }
     // Actual movement IDs are globally unique per canonical source; an obligation
@@ -81,7 +89,7 @@ export function compareFleetCosts(input: {
       categories.set(r.category,totals);
     }
     const amount=(v:bigint,k:Evidence['kind'])=>coverage[i][k]==='complete'?v.toString():null;
-    return {period,coverage:coverage[i],vehicles:[...byVehicle].map(([vehicleId,categories])=>{
+    return {period:{from:period.from,toExclusive:period.toExclusive,actualCoverage:period.actualCoverage,outstandingCoverage:period.outstandingCoverage},coverage:coverage[i],vehicles:[...byVehicle].map(([vehicleId,categories])=>{
       let actual=0n,outstanding=0n;
       const breakdown=[...categories].sort(([x],[y])=>x<y?-1:x>y?1:0).map(([category,t])=>{
         actual+=t.actual; outstanding+=t.outstanding;
