@@ -14,6 +14,7 @@ import { Search, OfferForm } from './search.tsx';
 import { RoadsideMap } from './roadsideMap.tsx';
 import { AdminRouteMap } from './AdminRouteMap.tsx';
 import { EcuOrderPanel } from './ecuHandoffs.tsx';
+import { TowServiceHandoffBoundPanel } from './towServiceHandoffBoundPanel.tsx';
 import { OrderContinuations } from './continuations.tsx';
 import { OrderTimeline } from './OrderTimeline.tsx';
 import { LocationSharing } from './performer.tsx';
@@ -149,6 +150,8 @@ function OrderForSession({id,initialTab,userId}:{
           <a className="btn ghost small" href={`#/new/tow?parallel=${d.id}`}>Согласовать отдельный выезд эвакуатора</a>
         </div>)}
       <OrderContinuations order={d} />
+      {d.service==='tow' && d.id===id && (d.you==='client'||d.you==='performer') &&
+        <TowServiceHandoffBoundPanel source="order" id={id} role={d.you==='client'?'client':'tow'}/> }
       <EcuOrderPanel order={d} />
       <OrderPhotoGallery orderId={id}/>
       {d.status === 'completed' && <Review id={id} you={d.you} />}
