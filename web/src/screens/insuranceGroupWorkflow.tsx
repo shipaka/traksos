@@ -6,7 +6,7 @@ import {InsuranceGroupRecoveryPanel} from './insuranceGroupRecoveryPanel.tsx';
 import type {RecoveryGroup} from './insuranceGroupRecoveryView.ts';
 import {InsuranceGroupItemForm} from './insuranceGroupItemForm.tsx';
 import {scopedInsuranceProgress,canPrepareGroupVehicle,recoveredGroupScope,canPrepareRecoveredVehicle,type GarageVehicle} from './insuranceGroupWorkflowScope.ts';
-import type {DraftReply,DraftPayload} from './insuranceGroupDraftActions.ts';
+import {canLeaveInsuranceGroup,type DraftReply,type DraftPayload} from './insuranceGroupDraftActions.ts';
 import type {CommonInsurance,ItemPayload,ItemReply} from './insuranceGroupItemActions.ts';
 
 type Props={
@@ -87,6 +87,15 @@ function GroupSession(p:Props){
     readEpoch.current++;recoveryBusy.current=false;recoveryRef.current=null;setRecovery(null);
     invalidate();setLoading(false);setError(false);
   };
+  const resetGroup=()=>{
+    if(!current()||recoveryBusy.current||
+      !canLeaveInsuranceGroup(selectedRef.current,writing.current,loading,attemptedRef.current))return;
+    readEpoch.current++;draftRef.current=null;setDraft(null);
+    recoveryRef.current=null;setRecovery(null);recovered.current=false;
+    invalidate();setLoading(false);setError(false);setNotice('');
+    setCommon({agentId:'',firstName:'',lastName:'',middleName:''});
+    entryRef.current='choose';setEntry('choose');
+  };
   const choose=(next:'new'|'saved')=>{
     if(!current()||entryRef.current!=='choose')return;
     entryRef.current=next;setEntry(next);
@@ -148,13 +157,15 @@ function GroupSession(p:Props){
     </div>;
   }
   if(!draft)return <InsuranceGroupDraftPanel enabled={p.enabled} sessionKey={p.sessionKey}
-    maxVehicles={p.maxVehicles} garage={p.garage} isCurrent={current} createDraft={createDraft} onCreated={created}/>;
+    maxVehicles={p.maxVehicles} garage={p.garage} isCurrent={current} createDraft={createDraft} onCreated={created}
+    onBack={resetGroup}/>;
   const vehicle=p.garage.find(v=>v.id===selected);
   const view=scopedInsuranceProgress(draft,raw);
   const visible=!recovered.current||!!view&&!view.items.some(row=>row.vehicleId&&p.garage.filter(v=>v.id===row.vehicleId).length!==1);
   const recoveredReadOnly=recovered.current&&(!view||view.unavailable>0||
     draft.vehicleIds.some(id=>p.garage.filter(v=>v.id===id).length!==1));
   return <div className="stack">
+    {canLeaveInsuranceGroup(selected,false,loading,attempted)&&<button type="button" className="btn ghost" onClick={resetGroup}>К списку групп</button>}
     {notice&&<div className="note" role="status">{notice}</div>}
     <InsuranceGroupProgressPanel groupId={draft.id} response={visible?raw:null} loading={loading} error={error||(!loading&&!visible)}
       vehicleLabels={labels} onRefresh={()=>void refresh(draft)} onPrepare={selected||recoveredReadOnly?undefined:prepare}/>

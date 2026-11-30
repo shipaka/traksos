@@ -28,3 +28,11 @@ export function decodeDraftReply(value:unknown,payload:DraftPayload):DraftReply|
   return Object.freeze({id:row.id,state:'draft',replayed:row.replayed,createdAt:row.createdAt,
     vehicleIds:Object.freeze([...payload.vehicleIds])});
 }
+
+/** Returning to selection must not discard an unconfirmed POST's retry key. */
+export function canLeaveInsuranceDraft(busy:boolean,pending:DraftPayload|null,confirmed:boolean){
+  return !busy&&pending===null&&!confirmed;
+}
+export function canLeaveInsuranceGroup(selected:string|null,writing:boolean,loading:boolean,attempted:boolean){
+  return selected===null&&!writing&&!loading&&!attempted;
+}

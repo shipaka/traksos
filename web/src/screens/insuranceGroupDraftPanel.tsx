@@ -1,5 +1,5 @@
 import {useEffect,useRef,useState} from 'react';
-import {decodeDraftReply,freezeDraft,validDraftSelection,validGarageChoices,type DraftPayload,type DraftReply,type GarageChoice} from './insuranceGroupDraftActions.ts';
+import {decodeDraftReply,freezeDraft,validDraftSelection,validGarageChoices,canLeaveInsuranceDraft,type DraftPayload,type DraftReply,type GarageChoice} from './insuranceGroupDraftActions.ts';
 
 type Props={
   /** Parent changes sessionKey on every account/capability transition. */
@@ -7,6 +7,7 @@ type Props={
   isCurrent:()=>boolean;
   createDraft:(payload:DraftPayload)=>Promise<unknown>;
   onCreated:(draft:DraftReply)=>void;
+  onBack?:()=>void;
 };
 export function InsuranceGroupDraftPanel(p:Props){
   if(!p.enabled)return null;
@@ -62,9 +63,14 @@ function DraftSession(p:Props){
   };
   if(!validGarageChoices(p.garage,p.maxVehicles))
     return <section className="card stack" role="alert">Не удалось проверить список машин или доступный размер группы.</section>;
+  const back=()=>{
+    if(current()&&canLeaveInsuranceDraft(lock.current,pendingRef.current,confirmedRef.current))
+      latest.current.onBack?.();
+  };
   const frozen=!!pending||busy||!!confirmed;
   const canSubmit=!busy&&!confirmed&&validDraftSelection(p.garage,pending?.vehicleIds??selected,p.maxVehicles);
   return <section className="card stack" aria-label="Выбор машин для группового страхования">
+    {p.onBack&&<button type="button" className="btn ghost" disabled={!canLeaveInsuranceDraft(busy,pending,!!confirmed)} onClick={back}>Назад к группам</button>}
     <b>Выберите технику для страхования</b>
     <span className="note">Создаётся только общий черновик. Каждая анкета будет проверена и отправлена агенту отдельно с вашим согласием.</span>
     <div aria-live="polite">Выбрано: {selected.length} из {p.maxVehicles}</div>
