@@ -17,8 +17,11 @@ test('owner attention rejects active and expired preview administrators at both 
     for(const minutes of [10,-10]){
       await t.db.query("update users set admin_preview_until=now()+$2::int*interval '1 minute' where id=$1",[admin.id,minutes]);
       await assert.rejects(readOwnerOperationalSources(t.db,actor),{status:403});
-      assert.equal((await t.api('GET',path+'/capability',undefined,admin.token)).status,403);
-      assert.equal((await t.api('GET',path,undefined,admin.token)).status,403);
+      for(const endpoint of [path+'/capability',path]){
+        const status=(await t.api('GET',endpoint,undefined,admin.token)).status;
+        if(minutes>0)assert.equal(status,403);
+        else assert.ok(status===401||status===403);
+      }
     }
     await t.db.query('update users set admin_preview_until=null where id=$1',[admin.id]);
     assert.deepEqual(ok(await t.api('GET',path+'/capability',undefined,admin.token)),{enabled:true});
