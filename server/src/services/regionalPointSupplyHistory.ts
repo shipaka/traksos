@@ -21,8 +21,10 @@ const storedColumns='bucket_start,observed_at,coverage,nearby_count,unknown_posi
 export async function captureFixedSupply(db:Db,s:FixedSupplyScope,environment:Environment){
   const hash=supplyScopeHash(s);
   if(environment!=='production')return null;
-  // Source reads its own DB statement clock. A late job never backfills a prior slot.
-  return db.tx(async q=>{
+  return db.tx(q=>storeCurrentSupply(q,s,hash,environment));
+}
+async function storeCurrentSupply(q:Queryable,s:FixedSupplyScope,hash:string,environment:Environment){
+    // Source reads its own DB statement clock. A late job never backfills a prior slot.
     const observation=await readRegionalPointSupply(q,s.point,s.policy,environment);
     if(!observation.observedAt)throw new Error('Missing source observation timestamp');
     const at=new Date(observation.observedAt);
@@ -38,6 +40,26 @@ export async function captureFixedSupply(db:Db,s:FixedSupplyScope,environment:En
     const existing=await q.one<Stored>(`select ${storedColumns} from regional_point_supply_history where scope_hash=$1 and bucket_start=$2`,[hash,bucket]);
     if(!existing)throw new Error('Missing committed supply observation');
     return {scopeHash:hash,replayed:true,observation:existing};
+}
+
+// Internal scheduler entry. The lock is transaction-scoped and cooperative
+// across processes using this entry point; existing unique key is final protection.
+export async function captureCurrentSupplyIfMissing(db:Db,s:FixedSupplyScope,environment:Environment){
+  if(environment!=='production')return 'disabled' as const;
+  const hash=supplyScopeHash(s);
+  return db.tx(async q=>{
+    const locked=await q.one<{locked:boolean}>(
+      "select pg_try_advisory_xact_lock(hashtextextended($1,0)) as locked",
+      ['regional-supply:'+hash]);
+    if(!locked?.locked)return 'busy' as const;
+    const present=await q.one<{present:boolean}>(`select exists(
+      select 1 from regional_point_supply_history where scope_hash=$1
+      and bucket_start=to_timestamp(floor(extract(epoch from statement_timestamp())/$2::int)*$2::int)
+    ) as present`,[hash,s.cadenceSeconds]);
+    if(!present)throw Error('Missing current supply slot check');
+    if(present.present)return 'already_observed' as const;
+    const saved=await storeCurrentSupply(q,s,hash,environment);
+    return saved.replayed?'already_observed' as const:'captured' as const;
   });
 }
 export async function summarizeFixedSupply(db:Queryable,s:FixedSupplyScope,from:Date,until:Date,environment:Environment){
