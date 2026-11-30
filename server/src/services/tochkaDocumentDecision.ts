@@ -8,7 +8,7 @@ export type DecisionInput={
   requestId:string; evidenceVersion:string; expectedLastDecisionId:string|null; decision:InvoiceReviewDecision;
 };
 const action='tochka.invoice.review_observation.v1';
-const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const digest=/^[0-9a-f]{64}$/;
 const eventId=/^[1-9][0-9]{0,18}$/;
 const MAX_GROUP=200;
