@@ -44,6 +44,9 @@ import { StatsService } from './services/stats.ts';
 import { OpsService } from './services/ops.ts';
 import { OnsiteService } from './services/onsite.ts';
 import { ServiceCenters } from './services/service.ts';
+import { TowServiceDisclosure } from './services/towServiceDisclosure.ts';
+import { TowServiceEta } from './services/towServiceEta.ts';
+import { registerTowServiceHandoffRoutes } from './http/towServiceHandoffRoutes.ts';
 import { PublicPartnerMap } from './services/publicPartnerMap.ts';
 import { FleetService } from './services/fleet.ts';
 import { clientCalendar, performerCalendar } from './services/clientCalendar.ts';
@@ -80,6 +83,8 @@ export interface Deps {
   now?: () => Date;
   /** Server-controlled route ETA, never supplied by a performer or a client. */
   verifiedRoadEta?: VerifiedRoadEta;
+  /** Internal opt-in only; default false. */
+  towServiceHandoffEnabled?: boolean;
 }
 
 const money = z.number().int().nonnegative();
@@ -170,6 +175,9 @@ export function createApp(d: Deps) {
   centers.onDispute = (p) => moderation.open({ kind: 'dispute', title: p.title, text: p.text, openedBy: p.userId, targetId: p.targetId, bookingId: p.bookingId, ticketId: p.ticketId, priority: 1 });
 
   const r = new Router();
+  if (d.towServiceHandoffEnabled === true && d.db.driver === 'pg') {
+    registerTowServiceHandoffRoutes(r, new TowServiceDisclosure(d.db,now), new TowServiceEta(d.db,now));
+  }
   // Public network coverage is opt-in, stationary-only and actually verified.
   // All existing entries default to private; no current mobile performer GPS.
   r.get('/api/public/partner-map', false, () => publicPartnerMap.list());
