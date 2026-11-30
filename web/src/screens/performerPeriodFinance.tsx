@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { get, getToken } from '../api.ts';
 import { Field, Loading } from '../ui.tsx';
+import { PerformerExpenseCapability } from './performerExpenseCapability.tsx';
 
 type Movements = {
   earnings:string; payouts:string; adjustments:string; refundCharges:string; points:string;
@@ -122,7 +123,7 @@ function OrderGroupPage({query,first,next,isFirst,retry}:{query:string;first:()=
     {data.nextAfterOrderId&&<button className="btn ghost small" onClick={()=>next(data.nextAfterOrderId!)}>Следующая страница</button>}
   </div>;
 }
-function PeriodResult({query,retry}:{query:string;retry:()=>void}) {
+function PeriodResult({query,retry,expenseSessionKey}:{query:string;retry:()=>void;expenseSessionKey?:string}) {
   const {data,error}=usePrivateRead<Report|Comparison>('/api/performer/ledger/period?'+query);
   const [details,setDetails]=useState(false);
   if(!data)return <><Loading error={error}/>{error&&<button className="btn ghost small" onClick={retry}>Повторить</button>}</>;
@@ -135,17 +136,18 @@ function PeriodResult({query,retry}:{query:string;retry:()=>void}) {
     <span className="note">Это движения внутреннего реестра, не подтверждение поступления в банк, не баланс и не прибыль. Расходы не подтверждены.</span>
     <button className="btn ghost small" onClick={()=>setDetails(v=>!v)}>{details?'Скрыть детализацию':'Проводки по заявкам выбранного периода'}</button>
     {details&&<OrderGroups query={query}/>}
+    {expenseSessionKey&&main.fromDate===new URLSearchParams(query).get('fromDate')&&main.untilDate===new URLSearchParams(query).get('untilDate')&&<PerformerExpenseCapability sessionKey={expenseSessionKey} fromDate={main.fromDate} untilDate={main.untilDate}/>}
   </div>;
 }
 
-export function PerformerPeriodFinance() {
+export function PerformerPeriodFinance({expenseSessionKey}:{expenseSessionKey?:string}={}) {
   const [open,setOpen]=useState(false);
   return <div className="card">
     <button className="btn ghost" aria-expanded={open} onClick={()=>setOpen(v=>!v)}>{open?'Скрыть статистику':'Статистика за период'}</button>
-    {open&&<PeriodForm/>}
+    {open&&<PeriodForm expenseSessionKey={expenseSessionKey}/>}
   </div>;
 }
-function PeriodForm() {
+function PeriodForm({expenseSessionKey}:{expenseSessionKey?:string}) {
   const [today]=useState(moscowToday);
   const [from,setFrom]=useState(today.slice(0,8)+'01'),[to,setTo]=useState(today);
   const [refFrom,setRefFrom]=useState(''),[refTo,setRefTo]=useState('');
@@ -159,6 +161,6 @@ function PeriodForm() {
     <Field label="Сравнение: по"><input className="field" type="date" value={refTo} onChange={e=>setRefTo(e.target.value)}/></Field>
     <button className="btn small" disabled={!query} onClick={()=>query&&setSubmitted(s=>({query,revision:(s?.revision??0)+1}))}>Показать статистику</button>
     {submitted&&submitted.query===query&&<PeriodResult key={submitted.query+':'+submitted.revision}
-      query={submitted.query} retry={()=>setSubmitted(s=>s&&({...s,revision:s.revision+1}))}/>}
+      expenseSessionKey={expenseSessionKey} query={submitted.query} retry={()=>setSubmitted(s=>s&&({...s,revision:s.revision+1}))}/>}
   </div>;
 }
