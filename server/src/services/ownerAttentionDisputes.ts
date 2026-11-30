@@ -2,6 +2,8 @@ import type {Db} from '../db/index.ts';
 import {forbidden,type AuthUser} from '../http/router.ts';
 import {projectOwnerAttention,type AttentionRecord,type AttentionSnapshot} from '../domain/ownerAttention.ts';
 
+import {readOwnerAttentionExtraSources,type OwnerAttentionExtraOptions} from './ownerAttentionExtraSources.ts';
+
 const MAX_ROWS=200;
 // Presentation mapping only: existing moderation queue sorts ascending numeric priority.
 // Do not invent a critical flag or a deadline when the underlying case has none.
@@ -36,7 +38,7 @@ function snapshot(source:Source,rows:SourceRow[],asOf:number):AttentionSnapshot{
  * endpoint identity (creation uses payment_id); created_at is intent creation,
  * not when review began. No bank call or money operation is performed.
  */
-async function readSources(db:Db,actor:AuthUser,includeOperationalSources:boolean,includeInvoiceDocuments=false){
+async function readSources(db:Db,actor:AuthUser,includeOperationalSources:boolean,includeInvoiceDocuments=false,extra?:OwnerAttentionExtraOptions){
   if(actor.status!=='active'||!actor.roles.includes('admin'))throw forbidden();
   return db.tx(async q=>{
     const live=await q.one<{id:string}>(
@@ -94,6 +96,7 @@ async function readSources(db:Db,actor:AuthUser,includeOperationalSources:boolea
     const snapshots=[snapshot('disputes',rows,asOf)];
     if(includeOperationalSources)snapshots.push(snapshot('partner_verification',rows,asOf),snapshot('order_sla',rows,asOf),snapshot('payment_reconciliation',rows,asOf));
     if(includeOperationalSources&&includeInvoiceDocuments)snapshots.push(snapshot('invoice_document_review',rows,asOf));
+    if(includeOperationalSources&&extra)snapshots.push(...await readOwnerAttentionExtraSources(q,asOf,extra));
     return projectOwnerAttention(snapshots,asOf);
   });
 }
@@ -101,6 +104,6 @@ async function readSources(db:Db,actor:AuthUser,includeOperationalSources:boolea
 export function readOwnerDisputes(db:Db,actor:AuthUser){
   return readSources(db,actor,false);
 }
-export function readOwnerOperationalSources(db:Db,actor:AuthUser,options?:{includeInvoiceDocuments?:boolean}){
-  return readSources(db,actor,true,options?.includeInvoiceDocuments===true);
+export function readOwnerOperationalSources(db:Db,actor:AuthUser,options?:{includeInvoiceDocuments?:boolean}&OwnerAttentionExtraOptions){
+  return readSources(db,actor,true,options?.includeInvoiceDocuments===true,options);
 }
