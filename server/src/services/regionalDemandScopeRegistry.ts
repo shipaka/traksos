@@ -3,7 +3,7 @@ import type {Db} from '../db/index.ts';
 import {bad,forbidden,notFound} from '../http/router.ts';
 import {assertRegionalTariff} from '../domain/regionalCoverage.ts';
 import {readRegionalDemandAdminReport} from './regionalDemandAdminReport.ts';
-import {supplyScopeHash,type FixedSupplyScope} from './regionalPointSupplyHistory.ts';
+import {captureCurrentSupplyIfMissing,supplyScopeHash,type FixedSupplyScope} from './regionalPointSupplyHistory.ts';
 
 const id=z.string().regex(/^[a-zA-Z0-9_-]{1,64}$/);
 const positive=z.number().int().min(1).max(Number.MAX_SAFE_INTEGER);
@@ -54,7 +54,30 @@ export function createRegionalDemandScopeRegistry(db:Db,enabled:boolean,environm
     service:e.point.service,brand:e.point.brand,groupTrip:e.point.groupTrip,cargo:e.point.cargo,
     radiusKm:e.policy.radiusKm,maxLocationAgeMs:e.policy.maxLocationAgeMs,cashDebtLimit:e.policy.cashDebtLimit,
     cadenceSeconds:e.cadenceSeconds,review:{...e.review},scopeHash:supplyScopeHash(e)});
+  let captureRunning=false;
+  type CaptureStatus='captured'|'already_observed'|'busy'|'disabled'|'failed';
+  type TickResult={status:'completed'|'disabled'|'busy';scopes:{scopeId:string;status:CaptureStatus}[]};
   return {
+    // Internal only: never registered as an HTTP action. The host may call this
+    // periodically after explicit production activation; no timer is started here.
+    async captureTick():Promise<TickResult>{
+      if(!active)return {status:'disabled',scopes:[]};
+      if(captureRunning)return {status:'busy',scopes:[]};
+      captureRunning=true;
+      const scopes:TickResult['scopes']=[];
+      try{
+        // Bounded by the validated registry (at most 32); sequential to avoid
+        // consuming all DB pool connections. Failure cannot erase other slots.
+        for(const e of byId.values()){
+          try{
+            scopes.push({scopeId:e.scopeId,status:await captureCurrentSupplyIfMissing(db,e,environment)});
+          }catch{
+            scopes.push({scopeId:e.scopeId,status:'failed'});
+          }
+        }
+        return {status:'completed',scopes};
+      }finally{captureRunning=false;}
+    },
     async list(actorId:string){
       await authorize(actorId);
       return [...byId.values()].map(publicScope);
