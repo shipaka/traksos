@@ -28,6 +28,9 @@ const command = z.object({eventId:id,expectedVersion:z.number().int().min(0).max
 // A technical-read grant alone is not write authorization.
 export interface DefectAuthorization {
   read(q:Queryable, actor:AuthUser, scope:DefectScope):Promise<void>;
+  // Explicit grant to list ALL defects of this vehicle in this organization.
+  // Never infer this from a grant to read a single defect.
+  listVehicle?(q:Queryable,actor:AuthUser,scope:Omit<DefectScope,'defectId'>):Promise<void>;
   write(q:Queryable, actor:AuthUser, scope:DefectScope, value:DefectAction):Promise<void>;
 }
 type Stored={sequence:number;event_id:string;actor_id:string;at_ms:string|number;payload:unknown};
@@ -66,6 +69,30 @@ export class FleetDefectStore {
     return q.query<Stored>(`select sequence,event_id,actor_id,at_ms,payload from fleet_defect_events
       where organization_id=$1 and vehicle_id=$2 and defect_id=$3 order by sequence limit 1001`,
       [s.organizationId,s.vehicleId,s.defectId]);
+  }
+  async list(actor:AuthUser,input:unknown){
+    const acl=this.guard(actor);
+    if(!acl.listVehicle)throw forbidden();
+    const p=z.object({organizationId:id,vehicleId:id,after:id.nullable().default(null),
+      limit:z.number().int().min(1).max(20).default(20)}).strict().safeParse(input);
+    if(!p.success)throw bad('invalid_defect_list');
+    const {organizationId,vehicleId,after,limit}=p.data;
+    const scope={organizationId,vehicleId};
+    return this.db.tx(async q=>{
+      await acl.listVehicle!(q,actor,scope);
+      const rows=await q.query<{defect_id:string}>(`select defect_id from fleet_defects
+        where organization_id=$1 and vehicle_id=$2 and ($3::uuid is null or defect_id>$3::uuid)
+        order by defect_id limit $4 for share`,[organizationId,vehicleId,after,limit+1]);
+      const page=rows.slice(0,limit),now=this.clock(),items=[];
+      for(const row of page){
+        const s={...scope,defectId:row.defect_id};
+        await acl.read(q,actor,s);
+        const events=decode(await this.events(q,s));
+        const {history,...summary}=project(s,events,now);
+        items.push({...summary,version:events.length});
+      }
+      return {scope,after,items,nextAfter:rows.length>limit?page[page.length-1].defect_id:null};
+    });
   }
   async read(actor:AuthUser,input:unknown){
     const acl=this.guard(actor),s=this.scope(input);
