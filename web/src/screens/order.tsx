@@ -21,6 +21,7 @@ import { RefundForm, payStatus } from './adminUser.tsx';
 import { VehiclePhotoLink } from '../vehicleVisual.tsx';
 import { OrderPhotoGallery } from './orderPhotos.tsx';
 import { usePrivateRead } from './privateRead20261124.ts';
+import { RoadConnectivityEntry } from './RoadConnectivityEntry.tsx';
 
 type PerformerOrderTab = 'order' | 'client' | 'finance' | 'chat' | 'history' | 'vehicle';
 export function Order({id,initialTab='order'}:{id:string;initialTab?:PerformerOrderTab}) {
@@ -79,6 +80,8 @@ function OrderForSession({id,initialTab,userId}:{
           {d.statusLabel || STATUS[d.status]?.name}</span>
       </div>
 
+      {mode==='client' && d.you==='client' && !isConsult &&
+        <RoadConnectivityEntry accountId={userId} orderId={id}/>}
       {d.you === 'client' && d.vehicleId && <section aria-label="Автомобиль заявки и его история" className="order-vehicle-preview">
         <VehiclePhotoLink brand={d.vehicle?.brand ?? d.brand} model={d.vehicle?.model ?? d.model}
           year={d.vehicle?.year ?? d.year} plate={d.vehicle?.plate} href={`#/garage/${d.vehicleId}`} compact/>

@@ -77,6 +77,19 @@ export class RoadConnectivityNotes {
       return {enabled:ROAD.has(order.service)&&ACTIVE.has(order.status),maxAgeMs:this.policy.maxAgeMs};
     });
   }
+  async lookupReceipt(accountId:string,orderId:string,sessionHash:string,requestId:string) {
+    if(!uuid.test(requestId))throw bad('bad_road_note');
+    return this.db.tx(async q=>{
+      await this.authorize(q,accountId,orderId,sessionHash);
+      const row=await q.one<Stored>(`select observation,observed_at,recorded_at
+        from road_connectivity_notes where order_id=$1 and account_id=$2 and request_id=$3`,
+        [orderId,accountId,requestId]);
+      if(!row)return {status:'not_recorded' as const};
+      const note:RoadNote={schema:1,id:requestId,accountId,orderId,source:'user_report',
+        observation:row.observation,observedAt:new Date(row.observed_at).toISOString()};
+      return receipt(note,row);
+    });
+  }
   async record(accountId:string,orderId:string,sessionHash:string,raw:unknown):Promise<Receipt> {
     const note=decodeRoadNote(raw,accountId,orderId);
     // Return only after Db.tx commits. No order changes or dispatch side effects.

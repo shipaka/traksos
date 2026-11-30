@@ -17,6 +17,8 @@ export function registerRoadConnectivityRoutes(router:Router,db:Db,
   }
   router.get('/api/orders/:id/road-connectivity/capability',true,(c:AuthedCtx)=>
     notes.capability(c.user.id,c.params.id,session(c)));
+  router.get('/api/orders/:id/road-connectivity/receipt/:noteId',true,(c:AuthedCtx)=>
+    notes.lookupReceipt(c.user.id,c.params.id,session(c),c.params.noteId));
   router.post('/api/orders/:id/road-connectivity',true,(c:AuthedCtx)=>
     notes.record(c.user.id,c.params.id,session(c),c.body));
   return true;

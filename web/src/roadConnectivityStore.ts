@@ -40,10 +40,11 @@ export async function readPending(scope: NoteScope): Promise<ConnectivityNote | 
 }
 /** A single unresolved note per order and account. Never overwrite an uncertain
  * send or let concurrent tabs create different IDs for the same pending note. */
-export async function savePending(scope: NoteScope, note: ConnectivityNote): Promise<ConnectivityNote> {
+export async function savePending(scope: NoteScope, note: ConnectivityNote,
+  stillCurrent:()=>boolean=()=>true): Promise<ConnectivityNote> {
   const key = scopeKey(scope);
   const clean = parseNote(note, scope);
-  if (!clean) throw new Error('Invalid local note');
+  if (!clean || !stillCurrent()) throw new Error('Invalid local note or session');
   return transaction('readwrite', (store, result, abort) => {
     const req = store.get(key);
     req.onsuccess = () => {
@@ -54,7 +55,7 @@ export async function savePending(scope: NoteScope, note: ConnectivityNote): Pro
       }
       const count = store.count();
       count.onsuccess = () => {
-        if (count.result >= MAX_PENDING) { abort(); return; }
+        if (!stillCurrent() || count.result >= MAX_PENDING) { abort(); return; }
         store.add({ key, note: clean } satisfies Row);
         result(clean);
       };
