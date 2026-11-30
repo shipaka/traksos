@@ -44,10 +44,10 @@ test('private expense registrar is default off; explicit routes preserve scope, 
     assert.equal(first.items.length,1);assert.ok(first.next);
     const second=await invoke('GET',route,ua,undefined,p+'&limit=1&afterDate='+first.next.spentOn+'&afterId='+first.next.id);
     assert.equal(second.items.length,1);assert.equal(second.next,null);
-    const rows=[...first.items,...second.items];
+    const rows: {id:string;replaced:boolean;voided:boolean;requestId?:string}[]=[...first.items,...second.items];
     assert.deepEqual(new Set(rows.map(x=>x.id)),new Set([original.id,replacement.id]));
-    assert.equal(rows.find(x=>x.id===original.id).replaced,true);
-    assert.equal(rows.find(x=>x.id===original.id).voided,true);
+    assert.equal(rows.find(x=>x.id===original.id)!.replaced,true);
+    assert.equal(rows.find(x=>x.id===original.id)!.voided,true);
     assert.ok(rows.every(x=>x.requestId===undefined));
     assert.deepEqual((await invoke('GET',route,ub,undefined,p)).items,[]);
     const aggregate=await invoke('GET',route+'/period',ua,undefined,p);
