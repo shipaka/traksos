@@ -68,9 +68,11 @@ export function reviewCounterparty(
   snapshot: CounterpartySnapshot,
   observations: readonly AuthorityObservation[],
   policy: CounterpartyReviewPolicy,
-): { documentId: string; asOf: string; status: 'matched_evidence' | 'requires_review'; fields: FieldReview[] } {
+  coverage: 'complete' | 'partial' | 'unavailable',
+): { documentId: string; asOf: string; coverage: 'complete' | 'partial' | 'unavailable'; status: 'matched_evidence' | 'requires_review'; fields: FieldReview[] } {
   const now = time(policy.asOf);
   if (!validId(snapshot.scopeId) || !validId(snapshot.counterpartyId) || !validId(snapshot.documentId)
+      || !['complete', 'partial', 'unavailable'].includes(coverage)
       || !Number.isFinite(now) || !validFields(policy.requiredFields)
       || policy.sources.length > COUNTERPARTY_REVIEW_MAX_OBSERVATIONS
       || observations.length > COUNTERPARTY_REVIEW_MAX_OBSERVATIONS)
@@ -110,6 +112,6 @@ export function reviewCounterparty(
     else status = fresh[0].value === expected ? 'matched' : 'mismatch';
     return { field, status, evidence };
   });
-  return { documentId: snapshot.documentId, asOf: policy.asOf,
-    status: fields.every(f => f.status === 'matched') ? 'matched_evidence' : 'requires_review', fields };
+  return { documentId: snapshot.documentId, asOf: policy.asOf, coverage,
+    status: coverage === 'complete' && fields.every(f => f.status === 'matched') ? 'matched_evidence' : 'requires_review', fields };
 }
