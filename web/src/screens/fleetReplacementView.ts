@@ -12,7 +12,7 @@ export type ScenarioRequest = {vehicleId:string;periods:FleetCostSelection['peri
 }};
 const cap = 1_000_000_000_000;
 const obj = (x:unknown):Record<string,unknown>|null => x!==null && typeof x==='object' && !Array.isArray(x)?x as Record<string,unknown>:null;
-const exact = (x:Record<string,unknown>,keys:readonly string[]) => Object.keys(x).length===keys.length&&keys.every(k=>Object.hasOwn(x,k));
+const exact = (x:Record<string,unknown>,keys:readonly string[]) => Object.keys(x).length===keys.length&&keys.every(k=>Object.prototype.hasOwnProperty.call(x,k));
 export function rublesToKopecks(raw:string):number|null {
   if(!/^\d{1,11}([.,]\d{1,2})?$/.test(raw))return null;
   const [whole,fraction='']=raw.replace(',','.').split('.');
