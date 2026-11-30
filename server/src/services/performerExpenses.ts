@@ -106,3 +106,40 @@ export async function performerExpensePeriod(db:Queryable,actorId:string,fromDat
     // Missing entries never establish zero expenses or net profit.
     complete:false as const,bankReceiptConfirmed:false as const};
 }
+
+
+export type ExpenseListItem = Omit<ExpenseRow,'requestId'> & { replaced:boolean };
+export type ExpenseCursor = { spentOn:string; id:string };
+
+// A page is an owner-scoped current read, not a frozen export. Include voided
+// entries so corrections are visible; only the period aggregate counts active
+// entries. A cursor only sets a sort boundary, never grants access to a row.
+export async function listPerformerExpenses(db:Queryable,actorId:string,fromDate:string,untilDate:string,
+  after:ExpenseCursor|null=null,limit=30) {
+  const from=civilDate(fromDate),until=civilDate(untilDate);
+  if(from===null||until===null||until<=from||until-from>366*86400000||
+    !Number.isInteger(limit)||limit<1||limit>50||
+    (after!==null&&(civilDate(after.spentOn)===null||!uuid.test(after.id)||
+      after.spentOn<fromDate||after.spentOn>=untilDate)))
+    throw bad('bad_finance_period','Некорректный период или страница расходов');
+  const row=await db.one<{items:ExpenseListItem[]}>(`with actor as (
+    select id from users where id=$1 and ${actorScope}
+  ), page as (
+    select e.id,e.spent_on::text as "spentOn",e.category,e.amount_minor as "amountMinor",
+      e.order_id as "orderId",e.voided_at is not null as voided,
+      e.replaces_expense_id as "replacesExpenseId",
+      exists(select 1 from performer_expenses next where next.performer_id=e.performer_id
+        and next.replaces_expense_id=e.id) as replaced
+    from actor a join performer_expenses e on e.performer_id=a.id
+    where e.spent_on >= $2::date and e.spent_on < $3::date
+      and ($4::date is null or (e.spent_on,e.id)<($4::date,$5::uuid))
+    order by e.spent_on desc,e.id desc limit $6
+  ) select coalesce((select jsonb_agg(to_jsonb(p) order by p."spentOn" desc,p.id desc) from page p),'[]'::jsonb) as items
+    from actor`,[actorId,fromDate,untilDate,after?.spentOn??null,after?.id??null,limit+1]);
+  if(!row)throw forbidden('Расходы доступны только действующему исполнителю');
+  const items=row.items.slice(0,limit);
+  const last=items[items.length-1];
+  return {fromDate,untilDate,timeZone:'Europe/Moscow' as const,currency:'RUB' as const,items,
+    next:row.items.length>limit&&last?{spentOn:last.spentOn,id:last.id}:null,
+    coverage:'self_reported_partial' as const,complete:false as const};
+}
