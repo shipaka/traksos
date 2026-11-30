@@ -9,6 +9,7 @@ import type { Notifier } from './notify.ts';
 import type { OrdersService } from './orders.ts';
 import { bad, conflict, forbidden, notFound, type AuthUser } from '../http/router.ts';
 import { rankCandidates, performerKindFor, type Candidate } from '../domain/dispatch.ts';
+import { emptyWaveConstraints, type WaveEvidence } from '../domain/dispatchDelayConstraint.ts';
 import { offerLimits, sortOffers, etaMinutes, type Sort } from '../domain/offers.ts';
 import type { Settings } from '../domain/defaults.ts';
 import { rub } from '../util.ts';
@@ -17,7 +18,8 @@ import { classifyNoPerformerReason, type NoPerformerReason, type PartnerPresence
 
 export class AuctionService {
   constructor(private db: Db, private settings: SettingsService, private notifier: Notifier, private orders: OrdersService,
-    private now: () => Date, readonly roadEta?: VerifiedRoadEta) {}
+    private now: () => Date, readonly roadEta?: VerifiedRoadEta,
+    private readonly orderDelayAdvisoryEnabled = false) {}
 
   /** Disabled for real users until admin approves thresholds AND a trusted router is connected. */
   stages(order: any, dispatch: Settings['dispatch']): SosSearchStage[] | null {
@@ -91,11 +93,12 @@ export class AuctionService {
                         where uc.order_id=x.id and uc.status in ('pending_client','disputed')))))`, [kind, order.client_id, this.now()]);
     const already = await this.db.query<{ performer_id: string }>(
       `select performer_id from order_dispatch where order_id=$1 and status in ('declined','missed','bidding','lost')`, [orderId]);
-    const ranked = rankCandidates(order as any, list, {
+    const rankOptions = {
       radiusKm: stage?.radiusKm??all.dispatch.radiusKm,
       maxCandidates: all.dispatch.maxCandidates, cashDebtLimit: all.fees.cashDebtLimit, now: this.now(),
       exclude: new Set([order.created_by, ...exclude, ...already.map((a) => a.performer_id), ...(await this.orders.blockedBy(order.client_id))]),
-    });
+    };
+    const ranked = rankCandidates(order as any, list, rankOptions);
     const eligible=await this.stagedCandidates(order,list,ranked,stage);
     const ms = stage ? stage.waitSeconds*1000 :
       order.is_sos ? all.dispatch.sosAuctionSeconds * 1000 : all.dispatch.auctionMinutes * 60_000;
@@ -121,7 +124,23 @@ export class AuctionService {
           [orderId,r.user_id,100+i,r.distanceKm,until,this.now()],!!stage);
       if (ok) invited.push(r);
     }
-    await this.orders.event(this.db, orderId, null, 'auction_started', { candidates: invited.length, until, sos: !!order.is_sos, wave: stage?stageIndex+1:null, waves: stages?.length??null });
+    let delayConstraint: WaveEvidence | undefined;
+    // Only an empty, already claimed progressive wave can carry this advisory.
+    // Diagnostic failure must never interfere with invitations or state changes.
+    if (this.orderDelayAdvisoryEnabled && stage && !ranked.length && !invited.length) {
+      try {
+        const observedAtMs = rankOptions.now.getTime();
+        const attemptStartedAtMs = order.dispatch_started_at == null ? NaN : new Date(order.dispatch_started_at).getTime();
+        const untilMs = until.getTime();
+        if (Number.isSafeInteger(attemptStartedAtMs) && attemptStartedAtMs > 0 &&
+            observedAtMs >= attemptStartedAtMs && observedAtMs < untilMs &&
+            this.now().getTime() < untilMs) {
+          const reasons = emptyWaveConstraints(order as any, list, rankOptions, ranked);
+          if (reasons.length) delayConstraint = { attemptStartedAtMs, observedAtMs, untilMs, wave: stageIndex+1, reasons };
+        }
+      } catch { /* advisory only */ }
+    }
+    await this.orders.event(this.db, orderId, null, 'auction_started', { candidates: invited.length, until, sos: !!order.is_sos, wave: stage?stageIndex+1:null, waves: stages?.length??null, ...(delayConstraint ? { delayConstraint } : {}) });
     this.notifier.live(await this.orders.customerRecipientsForOrder(orderId), { type: 'order', orderId, status: 'searching', auction: true });
     if (!invited.length) return stage ? undefined : this.finishEmpty(order, all.dispatch);
 
