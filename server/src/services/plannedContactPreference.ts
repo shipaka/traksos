@@ -25,7 +25,7 @@ type Change = { expectedRevision: number; requestId: string; window: unknown };
  * No contact suppression, payment, dispatch, reservation or intent status changes. */
 export class PlannedContactPreferenceService {
   constructor(private db: Db, private now: () => Date = () => new Date()) {}
-  private async scoped(q: Queryable, actorId: string, intentId: string) {
+  private async scoped(q: Queryable, actorId: string, intentId: string, sessionHash?: string) {
     if (!uuid.test(actorId) || !uuid.test(intentId)) throw notFound();
     const initial = await q.one<Intent>('select * from planned_order_intents where id=$1 and (owner_id=$2 or created_by=$2)', [intentId,actorId]);
     if (!initial) throw notFound();
@@ -37,6 +37,11 @@ export class PlannedContactPreferenceService {
     if (!owner(o) || !active(a)) throw forbidden();
     if (actorId !== o.id && (actorId !== initial.created_by || !a.roles.includes('driver') ||
       a.owner_id !== o.id || v.driver_id !== a.id || o.fleet?.allow?.[initial.service === 'tow' ? 'tow' : 'repair'] === false)) throw forbidden();
+    if (sessionHash !== undefined) {
+      if (!/^[a-f0-9]{64}$/.test(sessionHash)) throw forbidden('Сессия больше не действует');
+      const session = await q.one('select 1 from sessions where token_hash=$1 and user_id=$2 and expires_at>now() for share',[sessionHash,actorId]);
+      if (!session) throw forbidden('Сессия больше не действует');
+    }
     const intent = await q.one<Intent>('select * from planned_order_intents where id=$1 for update', [intentId]);
     if (!intent || intent.owner_id !== initial.owner_id || intent.vehicle_id !== initial.vehicle_id ||
       intent.created_by !== initial.created_by || intent.service !== initial.service) throw conflict('contact_changed','Обновите обращение');
@@ -51,22 +56,22 @@ export class PlannedContactPreferenceService {
     // change a preference after it might have been relied upon by a partner.
     return !(await q.one('select 1 from performer_time_reservations where planned_intent_id=$1 limit 1',[intent.id]));
   }
-  async read(actorId: string, intentId: string) {
+  async read(actorId: string, intentId: string, sessionHash?: string) {
     if (this.db.driver !== 'pg') throw conflict('contact_unavailable','Функция недоступна');
     return this.db.tx(async q => {
-      const intent = await this.scoped(q,actorId,intentId);
+      const intent = await this.scoped(q,actorId,intentId,sessionHash);
       const current = await this.latest(q,intent.id), nowMs = this.now().getTime();
       return { revision: current?.revision ?? 0, editable: await this.editable(q,intent,nowMs),
         advice: contactAdvice(false,current,nowMs) };
     });
   }
-  async change(actorId: string, intentId: string, input: Change) {
+  async change(actorId: string, intentId: string, input: Change, sessionHash?: string) {
     if (this.db.driver !== 'pg') throw conflict('contact_unavailable','Функция недоступна');
     if (!input || typeof input !== 'object' || Object.keys(input).sort().join(',') !== 'expectedRevision,requestId,window' ||
       typeof input.requestId !== 'string' || !/^[A-Za-z0-9._:-]{8,100}$/.test(input.requestId) ||
       !Number.isSafeInteger(input.expectedRevision) || input.expectedRevision < 0) throw bad('contact_invalid','Проверьте поля');
     return this.db.tx(async q => {
-      const intent = await this.scoped(q,actorId,intentId);
+      const intent = await this.scoped(q,actorId,intentId,sessionHash);
       const nowMs = this.now().getTime(), current = await this.latest(q,intent.id);
       if (!await this.editable(q,intent,nowMs)) throw conflict('contact_closed','Изменение недоступно');
       const old = preference(await q.one<Revision>('select '+fields+' from planned_contact_preference_revisions where intent_id=$1 and actor_id=$2 and request_id=$3',[intent.id,actorId,input.requestId]));
