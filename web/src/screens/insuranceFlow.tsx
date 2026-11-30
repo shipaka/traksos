@@ -3,20 +3,7 @@ import {authedImage,fmtTime,get,post,rub} from '../api.ts';
 import {go,useAction,useLoad,useMe,Loading} from '../ui.tsx';
 import { INSURANCE_STAGES, insurancePresentation, insuranceStepIndex } from '../insurancePresentation.ts';
 
-const VEHICLE_FIELDS=[
-  ['brand','Марка *'],['model','Модель *'],['year','Год выпуска *'],
-  ['plate','Государственный номер *'],['vin','VIN / номер рамы *'],
-  ['category','Категория ТС'],['bodyType','Тип кузова / назначение'],
-  ['chassisNumber','Номер шасси'],['engineNumber','Номер двигателя'],
-  ['enginePower','Мощность двигателя (л. с.)'],
-  ['maximumMass','Разрешённая максимальная масса (кг)'],
-  ['emptyMass','Масса без нагрузки (кг)'],
-  ['registrationCertificate','Серия и номер СТС'],
-  ['registrationRegion','Регион регистрации'],
-  ['trailerPlate','Номер прицепа / полуприцепа'],
-  ['usage','Использование транспорта'],
-] as const;
-type VehicleKey=typeof VEHICLE_FIELDS[number][0];
+import {VEHICLE_FIELDS,type VehicleKey,emptyVehicle,prefillInsuranceVehicle} from '../insuranceVehicleFields.ts';
 type Offer={id:string;company:string;product:string;premium_kopecks:number;description:string;coverage:string};
 type CaseData={request:{id:string;owner_id:string;assigned_to:string;status:string;insurance_stage:string|null;insurance_details?:any;
   insurance_choice_id:string|null;brand:string;model:string;year:number;plate:string;agent_name:string;created_at:string;policy_expires_on:string|null},
@@ -27,7 +14,6 @@ const stepLabels:Record<string,string>={
   offers_sent:'Предложения отправлены',selected:'Клиент выбрал предложение',
   processing:'Принято в работу · оформление',policy_sent:'Полис отправлен'};
 const insuranceStatus=(key:string|null|undefined)=>stepLabels[key||'']??'На рассмотрении';
-const emptyVehicle=()=>Object.fromEntries(VEHICLE_FIELDS.map(([name])=>[name,''])) as Record<VehicleKey,string>;
 
 // The server accepts integer kopecks, between 1 and 1_000_000_000.
 // Reject scientific notation and extra decimals rather than silently rounding.
@@ -80,11 +66,7 @@ export function InsuranceApplication({vehicleId}:{vehicleId:string}){
   useEffect(()=>{
     // Switching vehicles must not leak fields from the previously selected truck.
     if(!vehicle){setTruck(emptyVehicle());return;}
-    setTruck({...emptyVehicle(),
-      brand:String(vehicle.brand??''),model:String(vehicle.model??''),
-      year:String(vehicle.year??''),plate:String(vehicle.plate??''),
-      vin:String(vehicle.vin??vehicle.vin_code??''),
-      trailerPlate:String(vehicle.trailer_plate??'')});
+    setTruck(prefillInsuranceVehicle(vehicle));
   },[vehicle?.id]);
   const fill=(key:VehicleKey,value:string)=>setTruck(prev=>({...prev,[key]:value}));
   const missingVehicleField=():VehicleKey|null=>{
