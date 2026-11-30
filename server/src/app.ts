@@ -74,6 +74,7 @@ import { config, isProd } from './config.ts';
 
 import { registerMasterWorkTimeRoutes } from './http/masterWorkTimeRoutes.ts';
 import { registerMasterWorkTimeCapability } from './http/masterWorkTimeCapability.ts';
+import { registerMasterOnsiteReportRoutes } from './http/masterOnsiteReportRoutes.ts';
 
 export interface Deps {
   db: Db;
@@ -85,6 +86,9 @@ export interface Deps {
   verifiedRoadEta?: VerifiedRoadEta;
   /** Explicit staged opt-in; production configuration does not set this. */
   masterWorkTimeEnabled?: boolean;
+  /** Test-only opt-in after verified schema, ACL and retention acceptance. */
+  masterOnsiteReportsEnabled?: boolean;
+  masterOnsiteReportsSchemaReady?: boolean;
 }
 
 const money = z.number().int().nonnegative();
@@ -784,7 +788,10 @@ export function createApp(d: Deps) {
   r.get('/api/performer/balance', performerRoles, (c: AuthedCtx) => payments.balance(c.user.id));
   const masterTimeEnabled = d.masterWorkTimeEnabled === true && d.db.driver === 'pg';
   registerMasterWorkTimeCapability(r,d.db,masterTimeEnabled);
-  registerMasterWorkTimeRoutes(r,d.db,masterTimeEnabled,false);
+  const onsiteReportsEnabled = masterTimeEnabled && d.masterOnsiteReportsEnabled === true &&
+    d.masterOnsiteReportsSchemaReady === true;
+  registerMasterWorkTimeRoutes(r,d.db,masterTimeEnabled,onsiteReportsEnabled);
+  registerMasterOnsiteReportRoutes(r,d.db,onsiteReportsEnabled);
 
   // Цены ---------------------------------------------------------------------
   r.get('/api/pricing', false, async () => {
