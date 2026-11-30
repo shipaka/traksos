@@ -1,9 +1,9 @@
 import type { Db, Queryable } from '../db/index.ts';
-import { bad, conflict, forbidden, notFound, type AuthUser } from '../http/router.ts';
+import { bad, conflict, forbidden, notFound, HttpError, type AuthUser } from '../http/router.ts';
 import { validatePartsRecommendation, validatePartsRecommendationReview, type PartsRecommendation, type PartsRecommendationReview } from '../domain/orderPartsRecommendation.ts';
 
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-type Scope = { id: string; client_id: string; performer_id: string; vehicle_id: string; assignment: string; status: string };
+type Scope = { id: string; client_id: string; performer_id: string; vehicle_id: string; assignment: string; status: string; service: string };
 type Stored = PartsRecommendation & { author: string; payer: string; vehicle: string; assignment: string };
 const columns = 'proposal_id as id, order_id as "orderId", revision, rows, author_id as author, payer_id as payer, vehicle_id as vehicle, assignment_at::text as assignment';
 
@@ -36,12 +36,12 @@ export class OrderPartsRecommendations {
     const user = await q.one<{roles:string[]}>(
       "select roles from users where id=$1 and status='active' and deleted_at is null and delete_requested_at is null and admin_preview_until is null for share", [actor.id]);
     if (!user) throw forbidden();
-    const o = await q.one<Scope>('select id,client_id,performer_id,vehicle_id,accepted_at::text as assignment,status from orders where id=$1 for update',[key]);
+    const o = await q.one<Scope>('select id,client_id,performer_id,vehicle_id,accepted_at::text as assignment,status,service from orders where id=$1 for update',[key]);
     if (!o) throw notFound();
     const master = o.performer_id === actor.id && actor.roles.includes('master') && user.roles.includes('master');
     const payer = o.client_id === actor.id && actor.roles.includes('client') && user.roles.includes('client');
     if (!(mode==='master'?master:mode==='payer'?payer:master||payer)) throw forbidden();
-    if (!o.performer_id || !o.vehicle_id || !o.assignment || !['arrived','working','awaiting_confirmation'].includes(o.status)) throw conflict('parts_order_unavailable');
+    if (['tow','consult'].includes(o.service) || !o.performer_id || !o.vehicle_id || !o.assignment || !['arrived','working','awaiting_confirmation'].includes(o.status)) throw conflict('parts_order_unavailable');
     if (!await q.one('select id from vehicles where id=$1 and owner_id=$2 for share',[o.vehicle_id,o.client_id])) throw conflict('parts_vehicle_unavailable');
     return o;
   }
@@ -52,6 +52,22 @@ export class OrderPartsRecommendations {
   }
   private async getReview(q: Queryable, current: Stored) {
     return q.one<{reviewer:string;decisions:PartsRecommendationReview['rows']}>('select reviewer_id as reviewer,decisions from order_parts_recommendation_reviews where order_id=$1 and revision=$2',[current.orderId,current.revision]);
+  }
+  /** Advisory capability only: every actual read/write repeats the live checks. */
+  async available(actor: AuthUser, orderId: string, mode: 'master'|'payer') {
+    try {
+      return await this.db.tx(async q=>{
+        const scope=await this.scope(q,actor,orderId,mode);
+        await this.latest(q,scope);
+        return true;
+      });
+    } catch(error) {
+      if (!(error instanceof HttpError && [400,403,404,409].includes(error.status))) {
+        // Optional module failure must not make the canonical order inaccessible.
+        console.warn('order parts recommendation capability unavailable');
+      }
+      return false;
+    }
   }
   async current(actor: AuthUser, orderId: string) {
     return this.db.tx(async q=>{
