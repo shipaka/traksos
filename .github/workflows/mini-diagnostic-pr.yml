@@ -120,6 +120,8 @@ jobs:
           /tmp/traksos-heartbeat-tests
           g++ -std=c++11 -Wall -Wextra -Werror -pedantic -Iinclude tools/test_mini_confirmed_heartbeat.cpp -o /tmp/traksos-confirmed-heartbeat-tests
           /tmp/traksos-confirmed-heartbeat-tests
+          g++ -std=c++11 -Wall -Wextra -Werror -pedantic -Iinclude tools/test_mini_auth_ble_framing.cpp -o /tmp/traksos-auth-framing-tests
+          /tmp/traksos-auth-framing-tests
       - name: Build USB-only BLE bench firmware
         working-directory: mini-diagnostic/firmware
         run: pio run -e esp32_bench_ble
