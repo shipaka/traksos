@@ -50,9 +50,11 @@ export function currentRoadObservation(actorId: string, order: RoadOrder,
   let assignment=-1;
   for (let i=0;i<events.length;i++) if (assignmentTypes.has(events[i].type)) assignment=i;
   if (assignment<0) return unknown;
+  // Assignment event is written inside a transaction: PostgreSQL now() can
+  // precede the application timestamp of accepted_at. Do not equate them.
   const assigned=events[assignment];
   if (assigned.assignedId!==actorId || !ms(assigned.atMs) ||
-      assigned.atMs<acceptedMs || assigned.atMs>departMs) return unknown;
+      assigned.atMs>departMs) return unknown;
   const after=events.slice(assignment+1);
   const road=after.filter(e=>e.type==='depart'||e.type==='arrive');
   if (road.length!==2 || road[0].type!=='depart'||road[1].type!=='arrive'||
@@ -100,7 +102,7 @@ export async function readMasterWorkTime(db: Db, actorId: string, fromDate:strin
       case when e.type='accepted' then e.actor_id else b.performer_id end as "assignedId",
       floor(extract(epoch from e.created_at)*1000)::float8 as "atMs"
       from order_events e
-      left join bids b on b.order_id=e.order_id and b.id::text=e.data->>'offerId'
+      left join bids b on b.order_id=e.order_id and b.id::text=(e.data->>'offerId')
         and e.type in ('offer_chosen','offer_autopicked')
       where e.order_id=any($1::uuid[])
         and e.type in ('accepted','offer_chosen','offer_autopicked','performer_dropped',
@@ -112,7 +114,7 @@ export async function readMasterWorkTime(db: Db, actorId: string, fromDate:strin
     const observations=orders.map(o=>currentRoadObservation(actorId,o,byOrder.get(o.orderId)??[]));
     // Road finished before the period is not a missing in-period observation.
     // Unknown intervals remain in the scoped denominator rather than hidden.
-    const relevant=observations.filter(o=>o.endMs===null||o.endMs>period.fromMs);
+    const relevant=observations.filter(o=>o.endMs===null||(o.endMs>period.fromMs && o.startMs!==null && o.startMs<period.toMs));
     const totals=summarizeMasterWorkTime({...period,
       orders:relevant.map(o=>({orderId:o.orderId,expectedPhases:['road']})),
       observations:relevant});
