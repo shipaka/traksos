@@ -13,7 +13,7 @@ object MiniAdapterAuth {
     const val TAG_SIZE=32
     const val TIMEOUT_MS=10000L
     private val domain="TRAKSOS-MINI-AUTH-V1\u0000".toByteArray(Charsets.US_ASCII)
-    enum class Role(val wire:Byte){ ADAPTER(1), PHONE(2), CONFIRM(3) }
+    enum class Role(val wire:Byte){ ADAPTER(1), PHONE(2), CONFIRM(3), SESSION_KEY(4) }
     fun nonce():ByteArray=ByteArray(NONCE_SIZE).also{SecureRandom().nextBytes(it)}
     fun proof(key:SecretKey,role:Role,id:ByteArray,phoneNonce:ByteArray,adapterNonce:ByteArray):ByteArray {
         require(id.size==ID_SIZE && phoneNonce.size==NONCE_SIZE && adapterNonce.size==NONCE_SIZE)
@@ -44,7 +44,9 @@ class MiniPhoneAuthAttempt(id:ByteArray,private val key:SecretKey,
     fun challenge():ByteArray=phoneNonce.copyOf()
     @Synchronized fun cancel(){consumed=true;phoneNonce.fill(0)}
     @Synchronized fun finish(now:Long,claimedId:ByteArray,adapterNonce:ByteArray,adapterProof:ByteArray):ByteArray? =
-        prepareConfirmation(now,claimedId,adapterNonce,adapterProof)?.phoneProof()
+        prepareConfirmation(now,claimedId,adapterNonce,adapterProof)?.let { pending ->
+            try { pending.phoneProof() } finally { pending.cancel() }
+        }
     @Synchronized fun prepareConfirmation(now:Long,claimedId:ByteArray,adapterNonce:ByteArray,adapterProof:ByteArray):MiniPhoneAuthConfirmation? {
         if(consumed)return null
         consumed=true
@@ -57,24 +59,35 @@ class MiniPhoneAuthAttempt(id:ByteArray,private val key:SecretKey,
             if(!MiniAdapterAuth.matches(expected,adapterProof))return null
             val proof=MiniAdapterAuth.proof(key,MiniAdapterAuth.Role.PHONE,deviceId,phoneNonce,adapterNonce)
             val confirmation=MiniAdapterAuth.proof(key,MiniAdapterAuth.Role.CONFIRM,deviceId,phoneNonce,adapterNonce)
-            return MiniPhoneAuthConfirmation(proof,confirmation,started)
+            val sessionKey=MiniAdapterAuth.proof(key,MiniAdapterAuth.Role.SESSION_KEY,deviceId,phoneNonce,adapterNonce)
+            try { return MiniPhoneAuthConfirmation(proof,confirmation,sessionKey,started,now) }
+            finally {sessionKey.fill(0)}
         } catch(_:java.security.GeneralSecurityException){return null}
         finally{phoneNonce.fill(0)}
     }
 }
 
 // A valid confirmation only proves completion of this transcript.
-// It is not a command-channel key, permission, or live session.
-class MiniPhoneAuthConfirmation internal constructor(proof:ByteArray,expected:ByteArray,private val started:Long) {
+// It can create only an offline heartbeat session, never live authorization.
+class MiniPhoneAuthConfirmation internal constructor(proof:ByteArray,expected:ByteArray,key:ByteArray,
+    private val started:Long,private val prepared:Long) {
+    private val sessionKey=key.copyOf()
     private val outgoing=proof.copyOf()
     private val expectedTag=expected.copyOf()
     private var consumed=false
     @Synchronized fun phoneProof():ByteArray=if(consumed)byteArrayOf() else outgoing.copyOf()
     @Synchronized fun verify(now:Long,received:ByteArray):Boolean {
         if(consumed)return false
-        val valid=now>=started && now-started<MiniAdapterAuth.TIMEOUT_MS && MiniAdapterAuth.matches(expectedTag,received)
+        val valid=validConfirmation(now,received)
         cancel()
         return valid
     }
-    @Synchronized fun cancel(){consumed=true;outgoing.fill(0);expectedTag.fill(0)}
+    private fun validConfirmation(now:Long,received:ByteArray)=
+        !consumed && now>=prepared && now-started<MiniAdapterAuth.TIMEOUT_MS && MiniAdapterAuth.matches(expectedTag,received)
+    @Synchronized internal fun openHeartbeat(now:Long,received:ByteArray):MiniHeartbeatSession? {
+        try {
+            return if(validConfirmation(now,received))MiniHeartbeatSession(sessionKey,true,now) else null
+        }finally{cancel()}
+    }
+    @Synchronized fun cancel(){consumed=true;outgoing.fill(0);expectedTag.fill(0);sessionKey.fill(0)}
 }
