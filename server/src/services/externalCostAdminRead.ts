@@ -43,7 +43,7 @@ function day(v: unknown): number | null {
   const ms = Date.parse(v + 'T00:00:00Z');
   return Number.isFinite(ms) && new Date(ms).toISOString().slice(0, 10) === v ? ms / 86400000 : null;
 }
-function validate(input: ExternalCostQuery, asOfDay: string) {
+export function validateExternalCostQuery(input: ExternalCostQuery, asOfDay: string) {
   if (!input || !identifier(input.accountingKey) || !identifier(input.serviceKey) ||
       typeof input.currency !== 'string' || !/^[A-Z]{3}$/.test(input.currency)) {
     throw bad('invalid_expense_scope', 'Укажите учётную область, сервис и валюту.');
@@ -55,7 +55,7 @@ function validate(input: ExternalCostQuery, asOfDay: string) {
     throw bad('invalid_expense_period', 'Нужны завершённые непересекающиеся периоды одинаковой длительности (до 366 дней).');
   }
 }
-function period(input: ExternalCostQuery, current: boolean): ExpensePeriod {
+export function externalCostPeriod(input: ExternalCostQuery, current: boolean): ExpensePeriod {
   return {
     accountingKey: input.accountingKey, serviceKey: input.serviceKey, currency: input.currency,
     startDay: current ? input.currentStartDay : input.baselineStartDay,
@@ -80,7 +80,7 @@ export async function readExternalCostAdmin(
   // Preview and sandbox accounts must never see real platform costs.
   if (config.sandboxInstance || !actor || actor.status !== 'active' || !actor.roles.includes('admin')) throw forbidden();
   const asOfDay = now().toISOString().slice(0, 10);
-  validate(input, asOfDay);
+  validateExternalCostQuery(input, asOfDay);
   // Only explicitly picked fields reach the trusted reader; no extra HTTP data.
   const request: ExternalCostQuery = {
     accountingKey: input.accountingKey, serviceKey: input.serviceKey, currency: input.currency,
@@ -99,8 +99,8 @@ export async function readExternalCostAdmin(
         snapshot.scope.serviceKey !== request.serviceKey || snapshot.scope.currency !== request.currency) {
       return { status: 'unknown' as const, reason: 'scope_mismatch' as const };
     }
-    const baseline = projectExternalCost(period(request, false), snapshot.baseline.facts, snapshot.baseline.coverage, asOfDay);
-    const current = projectExternalCost(period(request, true), snapshot.current.facts, snapshot.current.coverage, asOfDay);
+    const baseline = projectExternalCost(externalCostPeriod(request, false), snapshot.baseline.facts, snapshot.baseline.coverage, asOfDay);
+    const current = projectExternalCost(externalCostPeriod(request, true), snapshot.current.facts, snapshot.current.coverage, asOfDay);
     // A canonical posting cannot be attributed to two disjoint accounting periods.
     if (baseline.status === 'complete' && current.status === 'complete') {
       const earlier = new Set(snapshot.baseline.facts.map(f => f.operationKey));
