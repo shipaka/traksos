@@ -7,7 +7,12 @@ type Movements = {
   legacyCashCommission:string; legacyCashCommissionPaid:string; other:string; net:string;
   entries:string; otherEntries:string;
 };
-type Report = { fromDate:string; untilDate:string; movements:Movements };
+type ClientActivity = {
+  distinctPayers:string; firstObservedPayers:string; returningPayers:string;
+  multipleOrdersInPeriod:string; unclassifiedOrders:string;
+  basis:'observed_completed_orders'; historyCoverage:'unknown';
+};
+type Report = { fromDate:string; untilDate:string; movements:Movements; clientActivity?:ClientActivity };
 type Comparison = { current:Report; reference:Report; periodsOverlap:boolean };
 type Group = Movements & {orderId:string|null};
 type OrderPage = {totalOrderGroups:string; unallocated:Group|null; groups:Group[]; nextAfterOrderId:string|null};
@@ -71,6 +76,31 @@ function MovementRows({value}:{value:Movements}) {
   return <>{fields.map(([key,label])=><div className="sum" key={key}><span>{label}</span><b>{exactRub(value[key])}</b></div>)}
     <span className="note">Проводок: {value.entries}. Прочих: {value.otherEntries}.</span></>;
 }
+function ClientActivityRows({value}:{value?:ClientActivity}) {
+  if(!value || value.basis!=='observed_completed_orders' || value.historyCoverage!=='unknown')
+    return <span className="note">Статистика клиентов недоступна.</span>;
+  const raw=[value.distinctPayers,value.firstObservedPayers,value.returningPayers,
+    value.multipleOrdersInPeriod,value.unclassifiedOrders];
+  if(raw.some(v=>typeof v!=='string'||!/^\d{1,20}$/.test(v)))
+    return <span className="note">Статистика клиентов недоступна.</span>;
+  const [total,first,returning,multiple,unknown]=raw.map(v=>BigInt(v));
+  if(first+returning!==total||multiple>total)
+    return <span className="note">Статистика клиентов недоступна.</span>;
+  const percent=(n:bigint)=>{
+    if(total===0n)return '—';
+    const tenths=(n*1000n+total/2n)/total;
+    return (tenths/10n).toString()+','+(tenths%10n).toString()+'%';
+  };
+  return <div className="stack">
+    <b>Клиенты по завершённым заявкам</b>
+    <div className="sum"><span>Уникальных плательщиков</span><b>{total.toString()}</b></div>
+    <div className="sum"><span>Впервые в доступной истории</span><b>{first.toString()} · {percent(first)}</b></div>
+    <div className="sum"><span>Обращались ранее</span><b>{returning.toString()} · {percent(returning)}</b></div>
+    <div className="sum"><span>Более одной заявки за период</span><b>{multiple.toString()}</b></div>
+    {unknown>0n&&<span className="note">Заявок без определённого плательщика: {unknown.toString()}.</span>}
+    <span className="note">Учитываются завершённые заявки у вас, по исходному плательщику, а не водителю. Доступная история может быть неполной; это не подтверждение оплаты. Повторные заявки в периоде могут относиться к одному ремонту.</span>
+  </div>;
+}
 function OrderGroups({query}:{query:string}) {
   const [after,setAfter]=useState<string|null>(null);
   const [revision,setRevision]=useState(0);
@@ -99,8 +129,8 @@ function PeriodResult({query,retry}:{query:string;retry:()=>void}) {
   const comparison='current' in data;
   const main=comparison?data.current:data;
   return <div className="stack">
-    <b>Выбранный период</b><MovementRows value={main.movements}/>
-    {comparison&&<><b>Период сравнения</b><MovementRows value={data.reference.movements}/>
+    <b>Выбранный период</b><MovementRows value={main.movements}/><ClientActivityRows value={main.clientActivity}/>
+    {comparison&&<><b>Период сравнения</b><MovementRows value={data.reference.movements}/><ClientActivityRows value={data.reference.clientActivity}/>
       {data.periodsOverlap&&<span className="note">Периоды пересекаются: не складывайте их итоги.</span>}</>}
     <span className="note">Это движения внутреннего реестра, не подтверждение поступления в банк, не баланс и не прибыль. Расходы не подтверждены.</span>
     <button className="btn ghost small" onClick={()=>setDetails(v=>!v)}>{details?'Скрыть детализацию':'Проводки по заявкам выбранного периода'}</button>
