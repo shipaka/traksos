@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { isIP } from 'node:net';
 import { z } from 'zod';
 import type { Db } from './db/index.ts';
+import { registerVehicleMaintenancePassportRoutes } from './http/vehicleMaintenancePassportRoutes.ts';
 import { Router, parse, readBody, send, errorBody, forbidden, bad, notFound, HttpError, type Ctx, type AuthedCtx } from './http/router.ts';
 import { Hub } from './realtime/hub.ts';
 import type { SmsProvider } from './providers/sms.ts';
@@ -80,6 +81,8 @@ export interface Deps {
   now?: () => Date;
   /** Server-controlled route ETA, never supplied by a performer or a client. */
   verifiedRoadEta?: VerifiedRoadEta;
+  /** Explicit isolated acceptance opt-in; production composition leaves it unset. */
+  vehicleMaintenancePassportEnabled?: boolean;
 }
 
 const money = z.number().int().nonnegative();
@@ -170,6 +173,7 @@ export function createApp(d: Deps) {
   centers.onDispute = (p) => moderation.open({ kind: 'dispute', title: p.title, text: p.text, openedBy: p.userId, targetId: p.targetId, bookingId: p.bookingId, ticketId: p.ticketId, priority: 1 });
 
   const r = new Router();
+  const maintenancePassportRegistered=registerVehicleMaintenancePassportRoutes(r,d.db,{enabled:d.vehicleMaintenancePassportEnabled===true});
   // Public network coverage is opt-in, stationary-only and actually verified.
   // All existing entries default to private; no current mobile performer GPS.
   r.get('/api/public/partner-map', false, () => publicPartnerMap.list());
@@ -684,7 +688,14 @@ export function createApp(d: Deps) {
   // Гараж --------------------------------------------------------------------
   const vehicleSchema = z.object({ brand: z.string().min(1).max(50), model: z.string().max(50).optional(), year: z.number().int().min(1960).max(2100).optional(),
     plate: z.string().max(15).optional(), trailerPlate: z.string().max(15).optional() });
-  r.get('/api/vehicles', true, (c: AuthedCtx) => profiles.vehicles(c.user));
+  r.get('/api/vehicles', true, async (c: AuthedCtx) => {
+    const vehicles=await profiles.vehicles(c.user);
+    // Visibility hint only. The per-vehicle capability and every history read
+    // independently recheck the current owner. Preserve the old shape by default.
+    if(!maintenancePassportRegistered||c.user.status!=='active'||c.user.owner_id!==null||
+      !c.user.roles.includes('client')||c.user.roles.includes('driver'))return vehicles;
+    return vehicles.map(v=>({...v,maintenancePassportAvailable:true}));
+  });
   r.post('/api/vehicles', true, (c: AuthedCtx) => profiles.addVehicle(c.user, parse(vehicleSchema, c.body)));
   // These fields already exist in migration 032; never require them for SOS
   // or mutate a customer's registered vehicle as a driver.
