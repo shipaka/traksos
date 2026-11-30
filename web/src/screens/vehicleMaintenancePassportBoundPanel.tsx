@@ -3,7 +3,7 @@ import {get,getToken} from '../api.ts';
 import {VehicleMaintenancePassportPanel} from './vehicleMaintenancePassportPanel.tsx';
 import {passportCapabilityEnabled,passportCapabilityPath,passportCapabilityScope} from './vehicleMaintenancePassportCapabilityView.ts';
 
-type Props={enabled:boolean;sessionKey:string;ownerId:string;vehicleId:string;isCurrent:()=>boolean};
+type Props={enabled:boolean;sessionKey:string;ownerId:string;vehicleId:string;isCurrent:()=>boolean;showStatus?:boolean};
 export function VehicleMaintenancePassportBoundPanel(p:Props){
   const key=passportCapabilityScope(p.sessionKey,p.ownerId,p.vehicleId);
   if(!p.enabled||!key||!p.isCurrent()||!getToken())return null;
@@ -14,7 +14,7 @@ function BoundSession(p:Props){
   const token=useRef(getToken());
   const scope=useRef(passportCapabilityScope(p.sessionKey,p.ownerId,p.vehicleId));
   const alive=useRef(false),invalid=useRef(false),epoch=useRef(0);
-  const [allowed,setAllowed]=useState(false);
+  const [allowed,setAllowed]=useState(false),[checking,setChecking]=useState(true);
   const current=()=>alive.current&&!invalid.current&&!!token.current&&getToken()===token.current&&
     latest.current.enabled&&latest.current.isCurrent()&&
     passportCapabilityScope(latest.current.sessionKey,latest.current.ownerId,latest.current.vehicleId)===scope.current;
@@ -23,7 +23,7 @@ function BoundSession(p:Props){
     const hide=()=>{invalid.current=true;epoch.current++;setAllowed(false);};
     const check=async()=>{
       const generation=++epoch.current;
-      setAllowed(false);
+      setAllowed(false);setChecking(true);
       if(!current())return;
       const path=passportCapabilityPath(p.vehicleId);
       if(!path)return;
@@ -31,6 +31,7 @@ function BoundSession(p:Props){
         const result=await get<unknown>(path);
         if(current()&&generation===epoch.current)setAllowed(passportCapabilityEnabled(result));
       }catch{if(current()&&generation===epoch.current)setAllowed(false);}
+      finally{if(current()&&generation===epoch.current)setChecking(false);}
     };
     window.addEventListener('traksos-auth-external-change',hide);
     window.addEventListener('traksos-auth-expired',hide);
@@ -48,7 +49,8 @@ function BoundSession(p:Props){
   },[]);
   // Before the first effect, allowed is false; the existing history panel
   // independently verifies list/detail through the authenticated transport.
-  if(!allowed||!current())return null;
+  if(!current())return null;
+  if(!allowed)return p.showStatus?<span className="note" role="status">{checking?'Проверяем доступ к паспорту…':'Паспорт обслуживания сейчас недоступен. Закройте и откройте раздел для повторной проверки.'}</span>:null;
   return <VehicleMaintenancePassportPanel enabled={true} sessionKey={p.sessionKey}
     vehicleId={p.vehicleId} isCurrent={current}/>;
 }
