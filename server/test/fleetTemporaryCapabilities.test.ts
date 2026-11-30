@@ -1,0 +1,60 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {randomUUID} from 'node:crypto';
+import {setup,ok} from './helpers.ts';
+import type {AuthUser} from '../src/http/router.ts';
+import {FleetOrganizationInvitations} from '../src/services/fleetOrganizationInvitations.ts';
+import {FleetOrganizationMemberships} from '../src/services/fleetOrganizationMemberships.ts';
+import {FleetOrganizationVehicleScope} from '../src/services/fleetOrganizationVehicleScope.ts';
+import {FleetTemporaryCapabilities} from '../src/services/fleetTemporaryCapabilities.ts';
+import {config} from '../src/config.ts';
+const actor=(id:string,role:string):AuthUser=>({id,phone:'',name:null,roles:[role],status:'active',owner_id:null});
+test('PG temporary supplemental right never expands role, survives no scope or membership revocation, audited',{timeout:60000},async()=>{
+  if(config.sandboxInstance)return;
+  const t=await setup();
+  try{
+    const a=await t.login('+79996661901'),b=await t.login('+79996661902'),m=await t.login('+79996661903','driver');
+    const own=actor(a.id,'client'),stranger=actor(b.id,'client'),mechanic=actor(m.id,'driver');
+    const org=(await t.db.one<{id:string}>('insert into fleet_organizations(created_by) values ($1) returning id',[a.id]))!.id;
+    await t.db.query("insert into fleet_organization_memberships(organization_id,user_id,member_role,granted_by) values($1,$2,'owner',$2)",[org,a.id]);
+    const v=ok(await t.api('POST','/api/vehicles',{brand:'DAF',model:'XF'},a.token));
+    const i=await new FleetOrganizationInvitations(t.db).create(a.id,org,m.id,'mechanic',3600);
+    const {membershipId}=await new FleetOrganizationInvitations(t.db).accept(m.id,i.id);
+    const scopes=new FleetOrganizationVehicleScope(t.db),temporary=new FleetTemporaryCapabilities(t.db);
+    const {scopeId}=await scopes.grant(a.id,org,membershipId,v.id);
+    await t.db.query("insert into fleet_maintenance_date_revisions(owner_id,vehicle_id,kind,due_on) values($1,$2,'maintenance','2026-12-10')",[a.id,v.id]);
+    await assert.rejects(temporary.readMaintenanceDates(mechanic,org,v.id));
+    const reason='Temporary maintenance assignment',requestKey=randomUUID(),cap='maintenance_dates_read';
+    await assert.rejects(temporary.grant(mechanic,org,scopeId,requestKey,cap,3600,reason));
+    await assert.rejects(temporary.grant(stranger,org,scopeId,requestKey,cap,3600,reason));
+    await assert.rejects(temporary.grant(own,org,scopeId,requestKey,'payment_execute',3600,reason));
+    const g=await temporary.grant(own,org,scopeId,requestKey,cap,3600,reason);
+    const replay=await temporary.grant(own,org,scopeId,requestKey,cap,3600,reason);
+    assert.equal(g.id,replay.id);assert.deepEqual(g.expiresAt,replay.expiresAt);assert.equal(replay.replayed,true);
+    await assert.rejects(temporary.grant(own,org,scopeId,requestKey,cap,7200,reason));
+    await assert.rejects(temporary.grant(own,org,scopeId,randomUUID(),cap,3600,reason));
+    assert.deepEqual(await temporary.readMaintenanceDates(mechanic,org,v.id),{vehicleId:v.id,maintenanceDue:'2026-12-10',inspectionDue:null});
+    await assert.rejects(temporary.readMaintenanceDates(stranger,org,v.id));
+    await assert.rejects(t.db.query("update fleet_temporary_capabilities set expires_at=expires_at+interval '1 second' where id=$1",[g.id]));
+    await assert.rejects(t.db.query('delete from fleet_temporary_capabilities where id=$1',[g.id]));
+    await temporary.revoke(own,org,g.id,'Assignment has been completed');
+    await assert.rejects(temporary.readMaintenanceDates(mechanic,org,v.id));
+    assert.equal((await temporary.grant(own,org,scopeId,requestKey,cap,3600,reason)).replayed,true);
+    const next=await temporary.grant(own,org,scopeId,randomUUID(),cap,3600,reason);
+    await scopes.revoke(a.id,org,scopeId);
+    await assert.rejects(temporary.readMaintenanceDates(mechanic,org,v.id));
+    const fresh=await scopes.grant(a.id,org,membershipId,v.id);
+    assert.notEqual(fresh.scopeId,scopeId);
+    await assert.rejects(temporary.readMaintenanceDates(mechanic,org,v.id));
+    // Insert already expired synthetic grant directly; no test clock bypass in production.
+    await t.db.query(`insert into fleet_temporary_capabilities(vehicle_scope_id,capability,granted_by,request_key,duration_seconds,reason,granted_at,expires_at)
+      values($1,$2,$3,$4,60,$5,now()-interval '2 minutes',now()-interval '1 minute')`,[fresh.scopeId,cap,a.id,randomUUID(),reason]);
+    await assert.rejects(temporary.readMaintenanceDates(mechanic,org,v.id));
+    await temporary.grant(own,org,fresh.scopeId,randomUUID(),cap,3600,reason);
+    await new FleetOrganizationMemberships(t.db).end(a.id,org,membershipId,'Departure');
+    await assert.rejects(temporary.readMaintenanceDates(mechanic,org,v.id));
+    await temporary.revoke(own,org,next.id,'Historical grant explicitly revoked');
+    const logs=await t.db.query<{action:string}>("select action from audit_log where target=$1 and action like 'fleet.temporary_capability_%'",[g.id]);
+    assert.deepEqual(new Set(logs.map(x=>x.action)),new Set(['fleet.temporary_capability_granted','fleet.temporary_capability_used','fleet.temporary_capability_revoked']));
+  }finally{await t.close();}
+});
