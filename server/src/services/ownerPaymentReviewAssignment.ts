@@ -9,7 +9,9 @@ const permanent="status='active' and deleted_at is null and admin_preview_until 
 const sources={
   create:{table:'payment_create_intents',key:'payment_id'},
   capture:{table:'payment_capture_intents',key:'id'},
-  cancel:{table:'payment_cancel_intents',key:'id'}
+  cancel:{table:'payment_cancel_intents',key:'id'},
+  refund:{table:'payment_refund_requests',key:'id'},
+  payout:{table:'payouts',key:'id'}
 } as const;
 type Kind=keyof typeof sources;
 export type PaymentReviewAssignmentInput={requestId:string;sourceVersion:string;expectedLastAssignmentId:string|null;assigneeId:string|null};
@@ -22,12 +24,21 @@ const where='from audit_log where action=$1 and target=$2';
 // Fixed internal SQL fragments; no caller-controlled SQL identifiers.
 function sourceSql(kind:Kind){
   const s=sources[kind];
+  if(kind==='refund')return `select 'refund_'||r.id::text as "caseId",'refund' as kind,r.created_at as "createdAt",
+    md5(jsonb_build_array(r.id,extract(epoch from r.updated_at),r.status,r.provider_refund_id)::text) as "sourceVersion"
+    from payment_refund_requests r where r.status='needs_review'`;
+  if(kind==='payout')return `select 'payout_'||p.id::text as "caseId",'payout' as kind,p.created_at as "createdAt",
+    md5(jsonb_build_array(p.id,p.status,p.provider_payout_id,p.paid_at,a.event_id)::text) as "sourceVersion"
+    from payouts p
+    left join lateral (select max(id)::text as event_id from audit_log
+      where action='payout.unknown_status' and target=p.id::text) a on true
+    where (p.status='failed' or (p.status='processing' and a.event_id is not null))`;
   return `select '${kind}_'||${s.key}::text as "caseId",'${kind}' as kind,created_at as "createdAt",
     md5(id::text||':'||extract(epoch from updated_at)::text||':'||attempts::text) as "sourceVersion"
     from ${s.table} where status='needs_review'`;
 }
 function parseId(id:string){
-  const m=/^(create|capture|cancel)_(.+)$/.exec(id);
+  const m=/^(create|capture|cancel|refund|payout)_(.+)$/.exec(id);
   if(!m||!uuid.test(m[2]))throw bad('invalid_review_id','Некорректный ID финансовой проверки');
   return {kind:m[1] as Kind,id:m[2]};
 }
@@ -42,7 +53,8 @@ async function lockSource(q:Queryable,caseId:string,write:boolean){
   const {kind,id}=parseId(caseId),s=sources[kind];
   if(!await q.one('select id from '+s.table+' where '+s.key+'=$1 for '+(write?'update':'share'),[id]))
     throw notFound('Финансовая проверка не найдена');
-  return q.one<Source>(sourceSql(kind)+' and '+s.key+'=$1',[id]);
+  const key=kind==='payout'?'p.id':kind==='refund'?'r.id':s.key;
+  return q.one<Source>(sourceSql(kind)+' and '+key+'=$1',[id]);
 }
 async function latest(q:Queryable,id:string,v:string){
   return q.one<Event>('select '+columns+' '+where+" and data->>'sourceVersion'=$3 order by id desc limit 1",[ACTION,id,v]);
@@ -95,7 +107,7 @@ export async function readPaymentReviewQueue(db:Db,actor:AuthUser,scope:'mine'|'
   return db.tx(async q=>{
     if(!await live(q,actor.id))throw forbidden();
     const rows=await q.query<Source>(`
-      with source as (${sourceSql('create')} union all ${sourceSql('capture')} union all ${sourceSql('cancel')})
+      with source as (${sourceSql('create')} union all ${sourceSql('capture')} union all ${sourceSql('cancel')} union all ${sourceSql('refund')} union all ${sourceSql('payout')})
       select s.* from source s
       left join lateral (select data->>'assigneeId' as assignee from audit_log
         where action=$1 and target=s."caseId" and data->>'sourceVersion'=s."sourceVersion"
@@ -104,7 +116,7 @@ export async function readPaymentReviewQueue(db:Db,actor:AuthUser,scope:'mine'|'
         and u.admin_preview_until is null and 'admin'=any(u.roles)
       where (($2::boolean and u.id is null) or (not $2::boolean and u.id=$3::uuid))
       order by s."createdAt",s."caseId" limit $4`,[ACTION,scope==='admin_queue',actor.id,limit+1]);
-    return {scope,coverage:'explicit_payment_intent_review_only' as const,
+    return {scope,coverage:'registered_financial_review_only' as const,
       items:rows.slice(0,limit).map(r=>({caseId:r.caseId,kind:r.kind,createdAt:r.createdAt,sourceVersion:r.sourceVersion})),truncated:rows.length>limit};
   });
 }

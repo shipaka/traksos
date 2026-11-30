@@ -53,6 +53,6 @@ test('typed identity rejects invalid sources and ordinary pending intent cannot 
     assert.equal((await readPaymentReviewQueue(t.db,a,'admin_queue')).items.length,0);
     assert.equal((await readPaymentReviewAssignment(t.db,a,'create_'+payment.id)).routing,'source_not_in_review');
     await assert.rejects(setPaymentReviewAssignment(t.db,a,'create_'+payment.id,{requestId:randomUUID(),sourceVersion:'a'.repeat(32),expectedLastAssignmentId:null,assigneeId:admin.id}),{status:409});
-    await assert.rejects(readPaymentReviewAssignment(t.db,a,'payout_'+payment.id),{status:400});
+    await assert.rejects(readPaymentReviewAssignment(t.db,a,'ledger_'+payment.id),{status:400});
   }finally{await t.close();}
 });
