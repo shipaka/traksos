@@ -87,9 +87,7 @@ object MiniIdentityTrace {
                     // Values may be binary; no guessed character encoding or model lookup.
                     rows.add(id+" · "+did.titleRu+" · HEX "+value)
                     if(did==IdentityDid.PART && kind!=null && p.issues==0 && p.conflicts.isEmpty()) {
-                        MiniPartCatalog.asciiPartCandidate(kind,value).forEach { ref ->
-                            rows.add("Кандидат по ASCII-артикулу: "+ref.maker+" · "+ref.family+" · "+ref.part+" · "+ref.role.title+" · "+ref.evidence.title)
-                        }
+                        rows.addAll(MiniIdentityCandidates.fromDid(kind,value).reportLines())
                     }
                 }
             }

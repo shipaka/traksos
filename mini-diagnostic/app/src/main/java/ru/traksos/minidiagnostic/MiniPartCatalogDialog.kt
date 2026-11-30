@@ -16,6 +16,7 @@ fun MiniPartCatalogDialog(kind:VehicleKind,onClose:()->Unit) {
     val scoped=MiniPartCatalog.entries.filter{it.vehicle==kind}
     val hits=MiniPartCatalog.lookup(kind,input)
     val aliasHits=MiniPartApplications.byPrintedLabel(kind,input)
+    val familyHits=if(kind==VehicleKind.TRAILER) MiniIdentityCandidates.manualTrailerFamilies(input) else emptyList()
     AlertDialog(onDismissRequest=onClose,title={Text("Поиск по артикулу ЭБУ")},text={
         Column(Modifier.heightIn(max=530.dp).verticalScroll(rememberScrollState()),
             verticalArrangement=Arrangement.spacedBy(8.dp)) {
@@ -24,8 +25,16 @@ fun MiniPartCatalogDialog(kind:VehicleKind,onClose:()->Unit) {
             OutlinedTextField(input,{if(it.length<=96)input=it},label={Text("Артикул")},singleLine=true,
                 modifier=Modifier.fillMaxWidth())
             if(input.isNotBlank()) {
-                if(hits.isEmpty() && aliasHits.isEmpty())Text("Точного совпадения нет. Сверьте номер и сохраните неизвестный профиль для исследования.")
+                if(hits.isEmpty() && aliasHits.isEmpty() && familyHits.isEmpty())Text("Точного совпадения нет. Сверьте номер и сохраните неизвестный профиль для исследования.")
                 hits.forEach{PartReferenceContent(it)}
+                if(familyHits.isNotEmpty()) {
+                    Text("Дополнительные семейства по каталожному номеру (не точная модель)")
+                    if(familyHits.size>1)Text("Несколько вариантов — сверить производителя и ревизию.")
+                    familyHits.forEach { f ->
+                        Text(f.maker+" · "+f.model+" · "+f.variant)
+                        Text(f.source,style=MaterialTheme.typography.bodySmall)
+                    }
+                }
                 aliasHits.forEach { a ->
                     Text("Маркировка из отдельного источника: "+a.label+" → "+a.part)
                     Text(a.application+" · "+a.limitation)
