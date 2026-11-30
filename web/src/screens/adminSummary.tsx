@@ -1,5 +1,6 @@
 // Админ: сводка (сегодня, деньги, работа, качество) и живые заявки с лентой событий.
 import { useState } from 'react';
+import { AdminObservedLtv } from './adminObservedLtv.tsx';
 import { get, rub, fmtTime } from '../api.ts';
 import { SERVICES, STATUS } from '../dict.ts';
 import { useLoad, useMe, Loading } from '../ui.tsx';
@@ -74,6 +75,7 @@ export function AdminSummary() {
           <Tile label="Долги по наличным" value={rub(d.money.cashDebts)} tone={d.money.cashDebts ? 'warn' : undefined} />
         </div>
       )}
+      {tab === 'money' && <AdminObservedLtv />}
       {tab === 'work' && (
         <div className="tiles">
           <Tile label="Мастеров на линии" value={d.work.mastersOnline} hint={`эвакуаторщиков: ${d.work.towOnline}`} />
