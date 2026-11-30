@@ -1,21 +1,21 @@
 import type { Db, Queryable } from '../db/index.ts';
 import { bad, conflict, forbidden, HttpError, notFound } from '../http/router.ts';
 
-export type ConnectivityPolicy = Readonly<{maxAgeMs: number; maxNotesPerOrder: number}>;
+export type ConnectivityPolicy = Readonly<{maxAgeMs: number; maxNotesPerOrder: number; shareWithPerformer?: boolean}>;
 export type RoadNote = Readonly<{
   schema: 1; id: string; accountId: string; orderId: string;
   observation: 'weak'|'none'|'restored'; source: 'user_report'; observedAt: string;
 }>;
 type Receipt = {status:'recorded'; recordedAt:string; note:RoadNote};
 type Actor = {id:string; owner_id:string|null; roles:string[]; status:string};
-type Order = {client_id:string; created_by:string; vehicle_id:string|null; service:string; status:string};
+export type RoadCustomerOrder = {performer_id:string|null; client_id:string; created_by:string; vehicle_id:string|null; service:string; status:string};
 type Stored = {observation:RoadNote['observation']; observed_at:Date|string; recorded_at:Date|string};
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const ACTIVE = new Set(['awaiting_owner','searching','accepted','en_route','arrived','working','awaiting_confirmation','no_performer']);
 const ROAD = new Set(['electric','diag','air','autonomy','tyre','hydraulics','tow']);
 export function validConnectivityPolicy(p:ConnectivityPolicy):boolean {
   return !!p && Number.isSafeInteger(p.maxAgeMs) && p.maxAgeMs>0 &&
-    Number.isSafeInteger(p.maxNotesPerOrder) && p.maxNotesPerOrder>0 && p.maxNotesPerOrder<=1000;
+    Number.isSafeInteger(p.maxNotesPerOrder) && p.maxNotesPerOrder>0 && p.maxNotesPerOrder<=1000 && (p.shareWithPerformer===undefined||typeof p.shareWithPerformer==='boolean');
 }
 function validUtc(v:unknown):v is string {
   return typeof v==='string' && v.length===24 && Number.isFinite(Date.parse(v)) &&
@@ -44,19 +44,19 @@ export class RoadConnectivityNotes {
     if(db.driver!=='pg'||!validConnectivityPolicy(policy))throw new Error('Invalid road connectivity configuration');
     this.policy={...policy};
   }
-  private async authorize(q:Queryable,accountId:string,orderId:string,sessionHash:string):Promise<Order> {
+  async authorizeCustomer(q:Queryable,accountId:string,orderId:string,sessionHash:string):Promise<RoadCustomerOrder> {
     if(!uuid.test(orderId)||!uuid.test(accountId))throw notFound();
     if(!/^[a-f0-9]{64}$/.test(sessionHash))throw new HttpError(401,'unauthorized');
     // Keep order, live identity, membership and session stable until commit.
     // Order writes and fleet transfers acquire compatible row locks; Db.tx
     // retries PostgreSQL deadlocks without publishing a premature receipt.
-    const order=await q.one<Order>(
-      'select client_id,created_by,vehicle_id,service,status from orders where id=$1 for update',[orderId]);
+    const order=await q.one<RoadCustomerOrder>(
+      'select performer_id,client_id,created_by,vehicle_id,service,status from orders where id=$1 for update',[orderId]);
     if(!order)throw notFound();
     const actor=await q.one<Actor>(`select u.id,u.owner_id,u.roles,u.status
       from users u join sessions s on s.user_id=u.id
       where u.id=$1 and s.token_hash=$2 and s.expires_at>now()
-        and (u.admin_preview_until is null or u.admin_preview_until>now())
+        and u.deleted_at is null and (u.admin_preview_until is null or u.admin_preview_until>now())
       for share of u,s`,[accountId,sessionHash]);
     if(!actor||actor.status!=='active')throw new HttpError(401,'unauthorized');
     if(actor.roles.some(role=>['admin','moderator','insurer'].includes(role)))throw forbidden();
@@ -73,14 +73,14 @@ export class RoadConnectivityNotes {
   }
   async capability(accountId:string,orderId:string,sessionHash:string) {
     return this.db.tx(async q=>{
-      const order=await this.authorize(q,accountId,orderId,sessionHash);
+      const order=await this.authorizeCustomer(q,accountId,orderId,sessionHash);
       return {enabled:ROAD.has(order.service)&&ACTIVE.has(order.status),maxAgeMs:this.policy.maxAgeMs};
     });
   }
   async lookupReceipt(accountId:string,orderId:string,sessionHash:string,requestId:string) {
     if(!uuid.test(requestId))throw bad('bad_road_note');
     return this.db.tx(async q=>{
-      await this.authorize(q,accountId,orderId,sessionHash);
+      await this.authorizeCustomer(q,accountId,orderId,sessionHash);
       const row=await q.one<Stored>(`select observation,observed_at,recorded_at
         from road_connectivity_notes where order_id=$1 and account_id=$2 and request_id=$3`,
         [orderId,accountId,requestId]);
@@ -94,7 +94,7 @@ export class RoadConnectivityNotes {
     const note=decodeRoadNote(raw,accountId,orderId);
     // Return only after Db.tx commits. No order changes or dispatch side effects.
     return this.db.tx(async q=>{
-      const order=await this.authorize(q,accountId,orderId,sessionHash);
+      const order=await this.authorizeCustomer(q,accountId,orderId,sessionHash);
       const existing=await q.one<Stored>(`select observation,observed_at,recorded_at
         from road_connectivity_notes where order_id=$1 and account_id=$2 and request_id=$3`,
         [orderId,accountId,note.id]);

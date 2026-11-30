@@ -3,6 +3,7 @@ import {api,getToken} from '../api.ts';
 import {type ConnectivityNote,validScope,scopeKey,parseNote} from '../roadConnectivityNote.ts';
 import {type RoadCapability,decodeRoadCapability,syncRoadNote} from '../roadConnectivitySync.ts';
 import {RoadConnectivityNote} from './RoadConnectivityNote.tsx';
+import {RoadConnectivitySharing} from './RoadConnectivitySharing.tsx';
 
 export function RoadConnectivityEntry({accountId,orderId}:{accountId:string;orderId:string}){
   const scope={accountId,orderId};
@@ -35,6 +36,9 @@ function Bound({accountId,orderId}:{accountId:string;orderId:string}){
       ()=>api('GET',path+'/receipt/'+note.id,undefined,{signal}),
       ()=>api('POST',path,note,{signal}),active);
   }
-  return <RoadConnectivityNote enabled={true} allowNew={cap.enabled} maxAgeMs={cap.maxAgeMs}
-    scope={{accountId,orderId}} sessionGeneration="bound" isCurrent={current} send={send}/>;
+  return <>
+    <RoadConnectivityNote enabled={true} allowNew={cap.enabled} maxAgeMs={cap.maxAgeMs}
+      scope={{accountId,orderId}} sessionGeneration="bound" isCurrent={current} send={send}/>
+    <RoadConnectivitySharing accountId={accountId} orderId={orderId} recipient={false}/>
+  </>;
 }

@@ -1,6 +1,7 @@
 import type { Db } from '../db/index.ts';
 import { type Router, type AuthedCtx, HttpError } from './router.ts';
 import { sha256 } from '../util.ts';
+import { registerRoadConnectivitySharingRoutes } from './roadConnectivitySharingRoutes.ts';
 import { RoadConnectivityNotes, type ConnectivityPolicy } from '../services/roadConnectivityNotes.ts';
 
 // No registration on mini or without explicitly configured policy.
@@ -21,5 +22,6 @@ export function registerRoadConnectivityRoutes(router:Router,db:Db,
     notes.lookupReceipt(c.user.id,c.params.id,session(c),c.params.noteId));
   router.post('/api/orders/:id/road-connectivity',true,(c:AuthedCtx)=>
     notes.record(c.user.id,c.params.id,session(c),c.body));
+  if(policy.shareWithPerformer===true)registerRoadConnectivitySharingRoutes(router,db,notes,policy,now);
   return true;
 }
