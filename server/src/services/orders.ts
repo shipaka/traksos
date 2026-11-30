@@ -357,6 +357,7 @@ export class OrdersService {
 
   /** null — можно сразу; строка — почему нужно подтверждение владельца; запрещено — ошибка */
   async fleetGate(user: AuthUser, service: string, amount: number): Promise<string | null> {
+    if (!user.owner_id) throw forbidden('Нет действующей привязки к автопарку');
     const owner = await this.db.one<{ fleet: any }>('select fleet from users where id=$1', [user.owner_id]);
     const f = owner?.fleet ?? {};
     const kind = service === 'consult' ? 'consult' : service === 'tow' ? 'tow' : 'repair';
@@ -364,17 +365,18 @@ export class OrdersService {
     if (f.mode === 'approve') return 'всё через владельца';
     if (f.perOrder != null && amount > f.perOrder) return `дороже лимита на заказ ${(f.perOrder / 100).toLocaleString('ru-RU')} ₽`;
     if (f.perMonth != null) {
-      const spent = await this.monthSpent(user.id);
+      const spent = await this.monthSpent(user.id, user.owner_id);
       if (spent + amount > f.perMonth) return `сверх лимита на месяц ${(f.perMonth / 100).toLocaleString('ru-RU')} ₽`;
     }
     return null;
   }
 
-  async monthSpent(driverId: string) {
+  /** The payer stays on the original order even after the driver changes fleets. */
+  async monthSpent(driverId: string, ownerId: string) {
     const r = await this.db.one<{ s: number }>(
       `select coalesce(sum(coalesce(call_out_amount, (estimate->>'callOut')::int, 0) + coalesce(work_amount, 0)), 0)::int as s from orders
-        where created_by=$1 and status not in ('cancelled','no_performer','awaiting_owner')
-          and created_at >= date_trunc('month', now() at time zone 'Europe/Moscow') at time zone 'Europe/Moscow'`, [driverId]);
+        where created_by=$1 and client_id=$2 and status not in ('cancelled','no_performer','awaiting_owner')
+          and created_at >= date_trunc('month', now() at time zone 'Europe/Moscow') at time zone 'Europe/Moscow'`, [driverId, ownerId]);
     return r?.s ?? 0;
   }
 
