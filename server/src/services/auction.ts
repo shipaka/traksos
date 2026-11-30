@@ -127,7 +127,7 @@ export class AuctionService {
     let delayConstraint: WaveEvidence | undefined;
     // Only an empty, already claimed progressive wave can carry this advisory.
     // Diagnostic failure must never interfere with invitations or state changes.
-    if (this.orderDelayAdvisoryEnabled && stage && !ranked.length && !invited.length) {
+    if (this.orderDelayAdvisoryEnabled && stage && this.roadEta && !ranked.length && !invited.length) {
       try {
         const observedAtMs = rankOptions.now.getTime();
         const attemptStartedAtMs = order.dispatch_started_at == null ? NaN : new Date(order.dispatch_started_at).getTime();
