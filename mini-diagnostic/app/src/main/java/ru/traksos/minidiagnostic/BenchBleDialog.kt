@@ -36,7 +36,7 @@ fun BenchBleDialog(onStarted:()->Unit={},onResult:(MiniBenchResult)->Unit={},onD
     }
     AlertDialog(onDismissRequest = { probe.stop(); onDismiss() },
         title = { Text("Проверка Bluetooth") },
-        text = { Text(status + "\n\nПроверка версии и обмена виртуальными командами. Не управляет физическим освещением или EBS.") },
+        text = { Text(status + "\n\nПроверка версии, виртуального обмена и синтетических окон CAN/K-line (если поддерживаются прошивкой). Не управляет физическим освещением или EBS.") },
         confirmButton = {
             TextButton(onClick = {
                 if (probe.permitted()) { startCallback();probe.start() } else permissionLauncher.launch(BenchBleProbe.permissions())

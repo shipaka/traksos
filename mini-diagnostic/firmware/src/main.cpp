@@ -8,6 +8,7 @@
 #include "mini_can_fragments.h"
 #include "mini_can_batch.h"
 #include "mini_ble_window.h"
+#include "mini_ble_kline.h"
 
 static constexpr char SERVICE[] = "7e625a10-5721-4cde-a84b-9e5fd1287410";
 static constexpr char CAPABILITY[] = "7e625a11-5721-4cde-a84b-9e5fd1287410";
@@ -15,15 +16,18 @@ static constexpr char COMMAND[] = "7e625a12-5721-4cde-a84b-9e5fd1287410";
 static constexpr char RESPONSE[] = "7e625a13-5721-4cde-a84b-9e5fd1287410";
 static constexpr char SAMPLE_FIRST[] = "7e625a14-5721-4cde-a84b-9e5fd1287410";
 static constexpr char SAMPLE_SECOND[] = "7e625a15-5721-4cde-a84b-9e5fd1287410";
-static uint8_t caps[] = {0x54,0x53,0x4D,0x44,1,4,31,0};
+static uint8_t caps[] = {0x54,0x53,0x4D,0x44,1,5,63,0};
 static BenchEngine engine;
 static std::mutex guard;
 static BLECharacteristic* response=nullptr;
 static BLECharacteristic* windowPage=nullptr;
 static MiniBleWindow::Store windowStore;
+static MiniBleKline::Sample klineStore;
+static BLECharacteristic* klinePage=nullptr;
 static void resetWindowPage(){
     MiniBleWindow::Page empty{};
     if(windowPage)windowPage->setValue(empty.data(),empty.size());
+    if(klinePage)klinePage->setValue(empty.data(),empty.size());
 }
 
 static void publish(BenchEngine::Reply value) {
@@ -56,6 +60,16 @@ class WindowSelectEvents : public BLECharacteristicCallbacks {
         if(windowPage)windowPage->setValue(page.data(),page.size());
     }
 };
+class KlineSelectEvents : public BLECharacteristicCallbacks {
+    void onWrite(BLECharacteristic* characteristic) override {
+        const auto data=characteristic->getValue();
+        std::lock_guard<std::mutex> lock(guard);
+        MiniBleKline::Page page{};
+        klineStore.select(reinterpret_cast<const uint8_t*>(data.data()),data.size(),page);
+        if(klinePage)klinePage->setValue(page.data(),page.size());
+    }
+};
+static KlineSelectEvents klineSelectEvents;
 static WindowSelectEvents windowSelectEvents;
 static ServerEvents events;
 static CommandEvents commands;
@@ -91,12 +105,17 @@ void setup() {
     resetWindowPage();
     auto* windowSelect=service->createCharacteristic("7e625a1b-5721-4cde-a84b-9e5fd1287410",BLECharacteristic::PROPERTY_WRITE);
     windowSelect->setCallbacks(&windowSelectEvents);
+    if(!klineStore.load()){Serial.println("Synthetic K-line failed");return;}
+    klinePage=service->createCharacteristic("7e625a1e-5721-4cde-a84b-9e5fd1287410",BLECharacteristic::PROPERTY_READ);
+    auto* klineSelect=service->createCharacteristic("7e625a1d-5721-4cde-a84b-9e5fd1287410",BLECharacteristic::PROPERTY_WRITE);
+    klineSelect->setCallbacks(&klineSelectEvents);
+    resetWindowPage();
     service->start();
     auto* advertising=BLEDevice::getAdvertising();
     advertising->addServiceUUID(SERVICE);
     advertising->setScanResponse(true);
     BLEDevice::startAdvertising();
-    Serial.println("TrakSOS bench BLE v1.4: synthetic binary window, RAM only, no GPIO loads or CAN");
+    Serial.println("TrakSOS bench BLE v1.5: synthetic CAN/K-line windows, RAM only, no physical bus");
 }
 void loop() {
     // Clear virtual state on timeout. Do not overwrite a valid pending response before its read,

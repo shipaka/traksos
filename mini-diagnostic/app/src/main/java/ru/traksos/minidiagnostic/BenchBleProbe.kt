@@ -26,6 +26,9 @@ class BenchBleProbe(context: Context, private val onResult: (MiniBenchResult) ->
     private var canSample = false
     private var canBatch=false
     private var canWindow=false
+    private var klineWindow=false
+    private var klinePhase=false
+    private var klineReceiver=MiniBleKlineReceiver()
     private var windowReceiver=MiniBleWindowReceiver()
     private var awaitingWindowPage=false
     private var batchReceiver=MiniCanBatchReceiver()
@@ -49,6 +52,7 @@ class BenchBleProbe(context: Context, private val onResult: (MiniBenchResult) ->
         canSample=false
         canBatch=false
         canWindow=false
+        klineWindow=false;klinePhase=false;klineReceiver=MiniBleKlineReceiver()
         awaitingWindowPage=false
         windowReceiver=MiniBleWindowReceiver()
         batchReceiver=MiniCanBatchReceiver()
@@ -102,12 +106,13 @@ class BenchBleProbe(context: Context, private val onResult: (MiniBenchResult) ->
             onStatus("Поиск стендовой ESP32…")
             s.startScan(listOf(ScanFilter.Builder().setServiceUuid(ParcelUuid(serviceId)).build()),
                 ScanSettings.Builder().setScanMode(ScanSettings.SCAN_MODE_LOW_LATENCY).build(),cb)
-            handler.postDelayed({ if (token == epoch) finish("Адаптер не найден или не ответил") },15000)
+            handler.postDelayed({ if (token == epoch && scanCallback!=null) finish("Адаптер не найден") },15000)
         } catch (_: SecurityException) { finish("Разрешение Bluetooth отозвано") }
         catch (_: Exception) { finish("Не удалось запустить BLE") }
     }
     private fun connect(device: BluetoothDevice, token: Long) {
         onStatus("Устройство найдено. Чтение версии…")
+        handler.postDelayed({if(token==epoch)finish("Стендовый обмен не завершён за 30 секунд")},30000)
         val cb = object : BluetoothGattCallback() {
             private fun post(g: BluetoothGatt, action: () -> Unit) {
                 handler.post {
@@ -138,6 +143,7 @@ class BenchBleProbe(context: Context, private val onResult: (MiniBenchResult) ->
                             canSample=BenchCapabilities.hasCanSample(value)
                             canBatch=BenchCapabilities.hasCanBatch(value)
                             canWindow=BenchCapabilities.hasCanWindow(value)
+                            klineWindow=BenchCapabilities.hasKlineWindow(value)
                             roundTrip = true
                             step = 0
                             sendStep(g)
@@ -156,17 +162,25 @@ class BenchBleProbe(context: Context, private val onResult: (MiniBenchResult) ->
                         else if(canSample) readSample(g,MiniCanFragments.FIRST)
                         else finish("BLE: двусторонний тест пройден. Все виртуальные выходы выключены; CAN и GPIO не используются.",MiniBenchOutcome.BLE_ROUND_TRIP)
                     } else sendStep(g)
-                } else if(canWindow && roundTrip && step==BenchRoundTrip.requests.size && awaitingWindowPage && ch.uuid==UUID.fromString(MiniBleWindow.PAGE)) {
+                } else if(!klinePhase && canWindow && roundTrip && step==BenchRoundTrip.requests.size && awaitingWindowPage && ch.uuid==UUID.fromString(MiniBleWindow.PAGE)) {
                     awaitingWindowPage=false
                     when(windowReceiver.accept(value,SystemClock.elapsedRealtime())){
                         WindowPullState.MORE -> selectWindow(g)
                         WindowPullState.COMPLETE -> {
                             val expected=MiniCaptureBinary.read(java.io.ByteArrayInputStream(MiniBleWindow.sampleBytes()))
-                            if(expected!=null && windowReceiver.text==expected)
+                            if(expected!=null && windowReceiver.text==expected && klineWindow){klinePhase=true;selectWindow(g)}
+                            else if(expected!=null && windowReceiver.text==expected)
                                 finish("BLE v1.4: целое синтетическое окно из восьми кадров получено. ECU не подключён.",MiniBenchOutcome.BLE_CAN_WINDOW)
                             else finish("Синтетическое окно не совпало")
                         }
                         WindowPullState.FAILED -> finish("Нарушена целостность бинарного окна BLE")
+                    }
+                } else if(klinePhase && awaitingWindowPage && ch.uuid==UUID.fromString(MiniBleKline.PAGE)){
+                    awaitingWindowPage=false
+                    when(klineReceiver.accept(value,SystemClock.elapsedRealtime())){
+                        WindowPullState.MORE -> selectWindow(g)
+                        WindowPullState.COMPLETE -> finish("BLE v1.5: синтетические окна CAN и K-line получены и проверены. ECU не подключён.",MiniBenchOutcome.BLE_CAN_KLINE_WINDOW)
+                        WindowPullState.FAILED -> finish("Синтетическое окно K-line не совпало или повреждено")
                     }
                 } else if(canBatch && roundTrip && step==BenchRoundTrip.requests.size) {
                     when(batchReceiver.accept(ch.uuid.toString(),value,SystemClock.elapsedRealtime())) {
@@ -201,12 +215,13 @@ class BenchBleProbe(context: Context, private val onResult: (MiniBenchResult) ->
             }
             @Suppress("DEPRECATION")
             private fun selectWindow(g:BluetoothGatt){
-                val ch=g.getService(serviceId)?.getCharacteristic(UUID.fromString(MiniBleWindow.SELECT))
+                val ch=g.getService(serviceId)?.getCharacteristic(UUID.fromString(if(klinePhase)MiniBleKline.SELECT else MiniBleWindow.SELECT))
                 if(ch==null || ch.properties and BluetoothGattCharacteristic.PROPERTY_WRITE==0 || awaitingWindowPage){
                     finish("Селектор окна BLE недоступен");return
                 }
-                val bytes=MiniBleWindow.selector(windowReceiver.nextIndex)
-                onStatus("Чтение окна BLE · блок "+(windowReceiver.nextIndex+1))
+                val index=if(klinePhase)klineReceiver.nextIndex else windowReceiver.nextIndex
+                val bytes=if(klinePhase)MiniBleKline.selector(index) else MiniBleWindow.selector(index)
+                onStatus((if(klinePhase)"Синтетическое K-line" else "Синтетическое CAN")+" · блок "+(index+1))
                 val started=if(Build.VERSION.SDK_INT>=33)
                     g.writeCharacteristic(ch,bytes,BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT)==BluetoothStatusCodes.SUCCESS
                 else {
@@ -233,12 +248,12 @@ class BenchBleProbe(context: Context, private val onResult: (MiniBenchResult) ->
             }
             override fun onCharacteristicWrite(g: BluetoothGatt,ch: BluetoothGattCharacteristic,status: Int) = post(g) {
                 if(canWindow && roundTrip && step==BenchRoundTrip.requests.size &&
-                    ch.uuid==UUID.fromString(MiniBleWindow.SELECT)){
+                    ch.uuid==UUID.fromString(if(klinePhase)MiniBleKline.SELECT else MiniBleWindow.SELECT)){
                     if(status!=BluetoothGatt.GATT_SUCCESS||ch.service.uuid!=serviceId||awaitingWindowPage){
                         finish("Ошибка выбора блока окна");return@post
                     }
                     awaitingWindowPage=true
-                    readSample(g,MiniBleWindow.PAGE)
+                    readSample(g,if(klinePhase)MiniBleKline.PAGE else MiniBleWindow.PAGE)
                     return@post
                 }
                 if (!roundTrip || ch.uuid != UUID.fromString(BenchCapabilities.COMMAND) ||
