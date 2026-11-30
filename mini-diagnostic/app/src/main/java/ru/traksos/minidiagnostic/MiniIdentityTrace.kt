@@ -10,7 +10,7 @@ object MiniIdentityTrace {
     private data class Peer(var pending:Pending?=null,
         val values:MutableMap<IdentityDid,String> = linkedMapOf(),
         val conflicts:MutableSet<IdentityDid> = mutableSetOf(),
-        var negative:Int=0,var pendingReplies:Int=0,var issues:Int=0)
+        var negative:Int=0,var pendingReplies:Int=0,var issues:Int=0,var tainted:Boolean=false)
     private fun peerId(s:String):String? {
         if(!s.matches(Regex("([0-9A-Fa-f]{3}|[0-9A-Fa-f]{8})")))return null
         val n=s.toLongOrNull(16)?:return null
@@ -39,7 +39,7 @@ object MiniIdentityTrace {
             if(key !in peers && peers.size>=16)return bad("Слишком много адресов")
             val p=peers.getOrPut(key){Peer()}
             peers.values.forEach { node ->
-                if(node.pending?.let{now-it.started>=TIMEOUT}==true){node.pending=null;node.issues++}
+                if(node.pending?.let{now-it.started>=TIMEOUT}==true){node.pending=null;node.issues++;node.tainted=true}
             }
             when(t[2]) {
                 "TX" -> {
@@ -50,17 +50,18 @@ object MiniIdentityTrace {
                         // An overlapping request makes response attribution ambiguous.
                         return bad("Наложение запросов одного адреса")
                     }
+                    if(p.tainted){p.issues++;continue}
                     p.pending=Pending(did,now)
                 }
                 "RX" -> {
                     val req=p.pending
-                    if(req==null){p.issues++;continue}
+                    if(req==null || p.tainted){p.issues++;p.tainted=true;continue}
                     when(val r=UdsIdentityDecoder.decode(req.did,pdu)) {
                         is IdentityReply.Negative -> {
                             if(r.reason==0x78){p.pendingReplies++}
                             else {p.negative++;p.pending=null}
                         }
-                        is IdentityReply.Rejected -> {p.issues++;p.pending=null}
+                        is IdentityReply.Rejected -> {p.issues++;p.pending=null;p.tainted=true}
                         is IdentityReply.Value -> {
                             p.pending=null
                             val old=p.values.putIfAbsent(r.did,r.rawHex)
@@ -80,7 +81,7 @@ object MiniIdentityTrace {
             rows.add("Адрес "+key+" · точная модель не установлена")
             for((did,value) in p.values) {
                 val id=String.format(Locale.ROOT,"%04X",did.number)
-                if(did in p.conflicts)rows.add(id+" · "+did.titleRu+" · конфликт, значение не принято")
+                if(did in p.conflicts || p.tainted)rows.add(id+" · "+did.titleRu+" · конфликт или потеря сопоставления, значение не принято")
                 else {
                     valid++
                     // Values may be binary; no guessed character encoding or model lookup.

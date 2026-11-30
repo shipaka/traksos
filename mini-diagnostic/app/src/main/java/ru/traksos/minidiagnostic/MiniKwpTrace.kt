@@ -71,28 +71,22 @@ object MiniKwpTrace {
         if(frames.isEmpty())return reject("Нет полных кадров")
         fun hex(n:Int)=String.format(Locale.ROOT,"%02X",n)
         val rows=mutableListOf<String>()
-        var requests=0;var responses=0;var unmatched=0;var open:Int?=null
+        var requests=0;var responses=0
+        val exchange=MiniKwpExchange()
         for(f in frames){
             val sid=f.decoded.payload.first()
-            if(f.direction=="TX"){
-                requests++
-                if(open!=null)unmatched++
-                open=sid
-            } else {
-                responses++
-                val request=open
-                val negative=f.decoded.payload.size==3&&sid==0x7F&&f.decoded.payload[1]==request
-                val positive=request!=null&&request in 0..0x3E&&sid==request+0x40
-                if(!negative&&!positive){unmatched++;open=null}
-                else if(!(negative&&f.decoded.payload[2]==0x78))open=null
-            }
+            if(f.direction=="TX")requests++ else responses++
+            val observed=exchange.accept(f.direction,f.time,f.decoded.payload)
             // Only service and length. Avoid storing arbitrary payload/serial identifiers.
             rows.add(f.time.toString()+" мс · "+f.direction+" · "+hex(f.decoded.source!!)+" → "+hex(f.decoded.target!!)+
-                " · SID "+hex(sid)+" · "+f.decoded.payload.size+" байт")
+                " · SID "+hex(sid)+" · "+f.decoded.payload.size+" байт · "+observed.note)
         }
-        if(open!=null)unmatched++
+        exchange.finish()
+        val unknown=exchange.unknown.map{"Неизвестный сервис: "+it}
         return AutocomRecordedResult(AutocomRecordedOutcome.PARTIAL,
-            listOf("Кадров: "+frames.size+" · TX: "+requests+" · RX: "+responses+" · несопоставленных/незавершённых: "+unmatched,
-                "Адреса заданы вручную. Сопоставление SID предварительное; DTC и модель ЭБУ не определены. Паузы 200/2000 мс — условные.")+rows)
+            listOf("Кадров: "+frames.size+" · TX: "+requests+" · RX: "+responses+" · несопоставленных/незавершённых: "+exchange.unmatched,
+                "Совпавших SID: "+exchange.positives+" · отказов: "+exchange.negatives+" · ожиданий: "+exchange.pending,
+                "Адреса заданы вручную. Сопоставление SID предварительное; DTC и модель ЭБУ не определены. Паузы 200/2000/5000 мс — условные.",
+                "Справочник: ISO 14230-3:1999, таблицы 7–8 · "+MiniKwpServices.SOURCE)+unknown+rows)
     }
 }
