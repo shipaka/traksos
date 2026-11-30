@@ -4,6 +4,7 @@
 import type { Db, Queryable } from '../db/index.ts';
 import type { Notifier } from './notify.ts';
 import { conflict, type AuthUser } from '../http/router.ts';
+import {exportSupportDiagnosticContext} from './supportDiagnosticPrivacyExport.ts';
 
 const GRACE_DAYS = 30;
 
@@ -19,6 +20,7 @@ export class PrivacyService {
   /** Account-scoped export; bounded sections explicitly describe their coverage. */
   async export(user: AuthUser) {
     const id = user.id;
+    const diagnostics=await exportSupportDiagnosticContext(this.db,id);
     const q = (sql: string) => this.db.query(sql, [id]);
     // Counts and rows come from the same statement, including deterministic
     // ordering when several records have identical timestamps.
@@ -55,6 +57,7 @@ export class PrivacyService {
                 created_at, updated_at
            from vehicle_service_requests where owner_id=$1 or requested_by=$1 order by created_at`),
       support: await q('select t.number, t.topic, t.status, t.created_at from support_tickets t where t.user_id=$1'),
+      supportDiagnostics: diagnostics.rows,
       supportMessagesWritten: await q(`select t.number as ticket_number, m.body, m.created_at
            from support_messages m join support_tickets t on t.id=m.ticket_id
           where m.sender_id=$1 and t.user_id=$1 order by m.created_at`),
@@ -71,6 +74,7 @@ export class PrivacyService {
       exportLimits: {
         notifications: scope(notifications),
         driverAirMessages: scope(air),
+        supportDiagnostics:diagnostics.coverage,
       },
     };
   }
