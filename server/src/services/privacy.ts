@@ -34,6 +34,7 @@ export class PrivacyService {
     });
     return {
       exportedAt: this.now(),
+      garageCouplings: await q('select id,trailer_id,truck_id,started_at,ended_at from garage_couplings where owner_id=$1 order by started_at,id'),
       garageTrailers: await q('select id,brand,model,year,plate,created_at,archived_at from garage_trailers where owner_id=$1 order by created_at,id'),
       miniSubscription: await q('select account_id,expires_at,revoked_at from mini_subscriptions where owner_id=$1'),
       miniDiagnosticHistory: await q('select id,observed_at,received_at,payload from mini_private_reports where owner_id=$1 order by observed_at desc,id desc limit 500'),

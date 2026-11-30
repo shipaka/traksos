@@ -1,10 +1,13 @@
 import {useEffect,useState} from 'react';
 import {api} from '../api.ts';
-type Trailer={id:string,brand:string,model:string,year:number|null,plate:string,archived_at:string|null,revision:number};
+type Trailer={id:string,brand:string,model:string,year:number|null,plate:string,archived_at:string|null,revision:number,truck_id:string|null,truck_label:string|null};
+type Truck={id:string,brand:string,model?:string|null,plate?:string|null};
+type Coupling={id:string,truck_id:string,truck_label:string|null,started_at:string,ended_at:string|null};
 const blank={brand:'',model:'',year:'',plate:''};
-export function GarageTrailers(){
+export function GarageTrailers({trucks=[],readOnly=false}:{trucks?:Truck[],readOnly?:boolean}){
  const [rows,setRows]=useState<Trailer[]>([]),[loaded,setLoaded]=useState(false),[busy,setBusy]=useState(false),[msg,setMsg]=useState('');
  const [form,setForm]=useState(blank),[editing,setEditing]=useState<Trailer|null>(null),[archived,setArchived]=useState(false);
+ const [coupling,setCoupling]=useState<Trailer|null>(null),[truckId,setTruckId]=useState(''),[history,setHistory]=useState<Coupling[]>([]),[historyId,setHistoryId]=useState('');
  const endpoint='/api/me/mini-trailers';
  async function load(){const r=await api<{items:Trailer[]}>('GET',endpoint);setRows(r.items);setLoaded(true);}
  async function run(fn:()=>Promise<void>){setBusy(true);setMsg('');try{await fn();}catch{setMsg('Не удалось выполнить операцию. Обновите список.');}finally{setBusy(false);}}
@@ -12,14 +15,26 @@ export function GarageTrailers(){
  const valid=form.brand.trim().length>0&&(!form.year||(/^\d{4}$/.test(form.year)&&Number(form.year)>=1960&&Number(form.year)<=2100));
  function edit(t:Trailer){setEditing(t);setForm({brand:t.brand,model:t.model,year:t.year?.toString()??'',plate:t.plate});}
  return <section className="card stack"><h2>Прицепы и полуприцепы</h2><p className="note">Отдельные карточки, независимо от тягача и смены госномера.</p>
-  <div className="row"><button type="button" className="btn ghost small" disabled={busy} onClick={()=>void run(load)}>Обновить</button><label><input type="checkbox" checked={archived} onChange={e=>setArchived(e.target.checked)}/> Показать архив</label></div>
+  <div className="row"><button type="button" className="btn ghost small" disabled={busy} onClick={()=>void run(load)}>Обновить</button>{!readOnly&&<label><input type="checkbox" checked={archived} onChange={e=>setArchived(e.target.checked)}/> Показать архив</label>}</div>
   {loaded&&!rows.length&&<p>Прицепы ещё не добавлены.</p>}
   {rows.filter(t=>archived||!t.archived_at).map(t=><div key={t.id} className="card stack"><b>{t.brand} {t.model} {t.year??''}</b><span>{t.plate||'Без номера'} {t.archived_at?' · В архиве':''}</span>
     <a className="btn ghost small" href={'#/mini-diagnostic/trailer-'+encodeURIComponent(t.id)}>История диагностик прицепа</a>
+    <p>{t.truck_label?'Сцепка: '+t.truck_label:'Без сцепки'}</p>
+    {!readOnly&&<><div className="row">
+      {!t.archived_at&&<button type="button" className="btn ghost small" disabled={busy} onClick={()=>{setCoupling(t);setTruckId(t.truck_id??'');}}>Изменить сцепку</button>}
+      <button type="button" className="btn ghost small" disabled={busy} onClick={()=>void run(async()=>{
+        if(historyId===t.id){setHistoryId('');setHistory([]);return;}
+        const r=await api<{items:Coupling[]}>('GET',endpoint+'/'+t.id+'/couplings');setHistory(r.items);setHistoryId(t.id);
+      })}>История сцепок</button></div>
+      {coupling?.id===t.id&&<div className="stack"><label>Тягач<select className="field" value={truckId} disabled={busy} onChange={e=>setTruckId(e.target.value)}>
+       <option value="">Без сцепки</option>{trucks.map(v=><option key={v.id} value={v.id}>{[v.brand,v.model,v.plate].filter(Boolean).join(' · ')}</option>)}</select></label>
+       <button type="button" className="btn" disabled={busy} onClick={()=>void run(async()=>{await api('POST',endpoint+'/'+t.id+'/coupling',{truckId:truckId||null,revision:t.revision});setCoupling(null);setHistoryId('');setHistory([]);await load();})}>Сохранить сцепку</button>
+       <button type="button" className="btn ghost" onClick={()=>setCoupling(null)}>Отмена</button></div>}
+      {historyId===t.id&&<div>{history.length===0&&<p>Истории пока нет.</p>}{history.map(h=><p key={h.id}>{h.truck_label||'Тягач недоступен'} · {new Date(h.started_at).toLocaleString('ru-RU')} — {h.ended_at?new Date(h.ended_at).toLocaleString('ru-RU'):'сейчас'}</p>)}</div>}
     <div className="row">{!t.archived_at&&<button type="button" className="btn ghost small" disabled={busy} onClick={()=>edit(t)}>Изменить</button>}
-    <button type="button" className="btn ghost small" disabled={busy} onClick={()=>{if(confirm(t.archived_at?'Восстановить карточку?':'Перенести прицеп в архив? История сохранится.'))void run(async()=>{await api('POST',endpoint+'/'+t.id+'/archive',{revision:t.revision,archived:!t.archived_at});if(editing?.id===t.id){setEditing(null);setForm(blank);}await load();});}}>{t.archived_at?'Восстановить':'В архив'}</button></div>
+    <button type="button" className="btn ghost small" disabled={busy} onClick={()=>{if(confirm(t.archived_at?'Восстановить карточку?':'Перенести прицеп в архив? История сохранится.'))void run(async()=>{await api('POST',endpoint+'/'+t.id+'/archive',{revision:t.revision,archived:!t.archived_at});if(editing?.id===t.id){setEditing(null);setForm(blank);}await load();});}}>{t.archived_at?'Восстановить':'В архив'}</button></div></>}
   </div>)}
-  <form className="stack" onSubmit={e=>{e.preventDefault();if(!valid||busy)return;void run(async()=>{
+  {!readOnly&&<form className="stack" onSubmit={e=>{e.preventDefault();if(!valid||busy)return;void run(async()=>{
     const body={brand:form.brand.trim(),model:form.model.trim(),year:form.year?Number(form.year):null,plate:form.plate.trim()};
     if(editing)await api('PATCH',endpoint+'/'+editing.id,{...body,revision:editing.revision});else await api('POST',endpoint,body);
     setForm(blank);setEditing(null);await load();
@@ -30,6 +45,6 @@ export function GarageTrailers(){
    <label>Год<input className="field" inputMode="numeric" maxLength={4} value={form.year} onChange={e=>setForm({...form,year:e.target.value})} disabled={busy}/></label>
    <label>Госномер<input className="field" maxLength={15} value={form.plate} onChange={e=>setForm({...form,plate:e.target.value})} disabled={busy}/></label>
    <button className="btn" disabled={!valid||busy}>Сохранить</button>{editing&&<button type="button" className="btn ghost" onClick={()=>{setEditing(null);setForm(blank);}} disabled={busy}>Отмена</button>}
-  </form>{msg&&<p role="alert">{msg}</p>}
+  </form>}{msg&&<p role="alert">{msg}</p>}
  </section>;
 }

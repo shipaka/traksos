@@ -7,18 +7,23 @@ import {config} from '../config.ts';
 const field=(max:number)=>z.string().trim().max(max).refine(v=>!/[\u0000-\u001f\u007f]/.test(v));
 export const trailerFields=z.object({brand:field(80).refine(v=>v.length>0),model:field(80),year:z.number().int().min(1960).max(2100).nullable(),plate:field(15)}).strict();
 const editSchema=trailerFields.extend({revision:z.number().int().min(1).max(2147483646)}).strict();
-type Trailer={id:string,brand:string,model:string,year:number|null,plate:string,archived_at:Date|null,revision:number};
+type Trailer={id:string,brand:string,model:string,year:number|null,plate:string,archived_at:Date|null,revision:number,truck_id:string|null,truck_label:string|null};
+export const couplingInput=z.object({truckId:z.string().uuid().nullable(),revision:z.number().int().min(1).max(2147483646)}).strict();
+// Current driver access follows the active coupling and live assignment, not a copied driver ID.
+const scope=`((u.id::text=t.owner_id and u.owner_id is null and 'client'=any(u.roles) and not ('driver'=any(u.roles)))
+ or (t.archived_at is null and 'driver'=any(u.roles) and u.owner_id::text=t.owner_id and v.driver_id=u.id))`;
+const from=`from garage_trailers t join users u on u.id::text=$1
+ left join garage_couplings g on g.trailer_id=t.id and g.owner_id=t.owner_id and g.ended_at is null
+ left join vehicles v on v.id=g.truck_id and v.owner_id::text=t.owner_id`;
 export async function listTrailers(q:Queryable,id:string,includeArchived=false){
- return q.query<Trailer>(`select t.id,t.brand,t.model,t.year,t.plate,t.archived_at,t.revision from garage_trailers t
- join users u on u.id::text=t.owner_id where t.owner_id=$1 and u.status='active' and u.deleted_at is null
- and u.owner_id is null and 'client'=any(u.roles) and not ('driver'=any(u.roles))
+ return q.query<Trailer>(`select t.id,t.brand,t.model,t.year,t.plate,t.archived_at,t.revision,
+ v.id as truck_id,case when v.id is not null then concat_ws(' · ',v.brand,v.model,v.plate) end as truck_label
+ ${from} where u.status='active' and u.deleted_at is null and ${scope}
  and ($2::boolean or t.archived_at is null) order by t.archived_at nulls first,t.created_at,t.id limit 501`,[id,includeArchived]);
 }
 export async function accessibleTrailer(q:Queryable,id:string,trailerId:string,includeArchived=false){
- return !!await q.one(`select t.id from garage_trailers t join users u on u.id::text=t.owner_id
- where t.id=$2 and t.owner_id=$1 and u.status='active' and u.deleted_at is null
- and u.owner_id is null and 'client'=any(u.roles) and not ('driver'=any(u.roles))
- and ($3::boolean or t.archived_at is null)`,[id,trailerId,includeArchived]);
+ return !!await q.one(`select t.id ${from} where t.id=$2 and u.status='active' and u.deleted_at is null
+ and ${scope} and ($3::boolean or t.archived_at is null)`,[id,trailerId,includeArchived]);
 }
 async function owner(q:Queryable,id:string){
  if(config.sandboxInstance)throw forbidden('Trailer changes disabled in sandbox');
@@ -27,6 +32,36 @@ async function owner(q:Queryable,id:string){
  if(!u)throw forbidden('Прицепы добавляет владелец');
 }
 export function registerTrailers(r:Router,db:Db){
+ r.get('/api/me/mini-trailers/:id/couplings',true,async(c:AuthedCtx)=>{
+  const id=parse(z.string().uuid(),c.params.id);
+  // Past fleet movements are owner-only. Drivers receive current trailer only.
+  const t=await db.one('select id from garage_trailers where owner_id=$1 and id=$2',[c.user.id,id]);
+  if(!t||c.user.owner_id||!c.user.roles.includes('client')||c.user.roles.includes('driver'))throw notFound();
+  return {items:await db.query(`select g.id,g.truck_id,g.started_at,g.ended_at,
+    case when v.id is not null then concat_ws(' · ',v.brand,v.model,v.plate) end as truck_label
+    from garage_couplings g left join vehicles v on v.id=g.truck_id and v.owner_id::text=g.owner_id
+    where g.owner_id=$1 and g.trailer_id=$2 order by g.started_at desc,g.id desc limit 100`,[c.user.id,id])};
+ });
+ r.post('/api/me/mini-trailers/:id/coupling',true,async(c:AuthedCtx)=>{
+  const id=parse(z.string().uuid(),c.params.id),b=parse(couplingInput,c.body);
+  return db.tx(async(q)=>{
+   await owner(q,c.user.id);
+   const trailer=await q.one<{revision:number,archived_at:Date|null}>('select revision,archived_at from garage_trailers where owner_id=$1 and id=$2 for update',[c.user.id,id]);
+   if(!trailer||trailer.archived_at||trailer.revision!==b.revision)throw conflict('trailer_changed');
+   const current=await q.one<{truck_id:string}>('select truck_id from garage_couplings where trailer_id=$1 and ended_at is null for update',[id]);
+   if(b.truckId){
+    const truck=await q.one('select id from vehicles where id=$1 and owner_id::text=$2 for update',[b.truckId,c.user.id]);
+    if(!truck)throw notFound('Тягач недоступен');
+    const occupied=await q.one('select id from garage_couplings where truck_id=$1 and trailer_id<>$2 and ended_at is null',[b.truckId,id]);
+    if(occupied)throw conflict('truck_already_coupled','Сначала расцепите другой прицеп');
+   }
+   if((current?.truck_id??null)===b.truckId)return {ok:true,revision:trailer.revision};
+   await q.query('update garage_couplings set ended_at=greatest(now(),started_at) where trailer_id=$1 and ended_at is null',[id]);
+   if(b.truckId)await q.query('insert into garage_couplings(id,owner_id,trailer_id,truck_id) values($1,$2,$3,$4)',[randomUUID(),c.user.id,id,b.truckId]);
+   await q.query('update garage_trailers set revision=revision+1 where id=$1',[id]);
+   return {ok:true,revision:trailer.revision+1};
+  });
+ });
  r.get('/api/me/mini-trailers',true,async(c:AuthedCtx)=>({items:await listTrailers(db,c.user.id,true)}));
  r.post('/api/me/mini-trailers',true,async(c:AuthedCtx)=>{
   const data=parse(trailerFields,c.body);
@@ -56,6 +91,7 @@ export function registerTrailers(r:Router,db:Db){
    const saved=await q.one<Trailer>(`update garage_trailers set archived_at=case when $4 then coalesce(archived_at,now()) else null end,revision=revision+1
    where owner_id=$1 and id=$2 and revision=$3 returning id,brand,model,year,plate,archived_at,revision`,[c.user.id,id,b.revision,b.archived]);
    if(!saved)throw conflict('trailer_changed');
+   if(b.archived)await q.query('update garage_couplings set ended_at=greatest(now(),started_at) where trailer_id=$1 and ended_at is null',[id]);
    return saved;
   });
  });

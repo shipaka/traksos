@@ -336,6 +336,7 @@ export class ProfilesService {
       const car = await q.one<{ driver_id: string | null }>(
         'select driver_id from vehicles where id=$1 and owner_id=$2 for update', [id, user.id]);
       if (!car) throw notFound();
+      await q.query('update garage_couplings set ended_at=greatest(now(),started_at) where truck_id=$1 and owner_id=$2 and ended_at is null',[id,user.id]);
       await q.query('delete from vehicles where id=$1 and owner_id=$2', [id, user.id]);
       if (car.driver_id) {
         await q.query(`update users set owner_id=null where id=$1 and owner_id=$2

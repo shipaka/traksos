@@ -1174,7 +1174,7 @@ function GarageForAccount({focusVehicleId,userId}:{
           <span><b>Мой парк</b><small>водители и лимиты, QR-наклейки, подтверждение заказов, ЭДО</small></span><span aria-hidden="true">›</span>
         </button>
       )}
-      {!isDriver && me?.roles.includes("client") && !me.roles.includes("driver") && <GarageTrailers />}
+      {(isDriver || me?.roles.includes("client")) && <GarageTrailers trucks={list.data??[]} readOnly={isDriver||!!me?.roles.includes("driver")} />}
       {list.data?.length===0 && <section className="tr-approved-garage-compact" aria-label="Транспорт пока не добавлен" role="status">
         <span className="tr-approved-garage-compact-symbol" aria-hidden="true">▤</span>
         <div className="tr-approved-garage-compact-copy">
