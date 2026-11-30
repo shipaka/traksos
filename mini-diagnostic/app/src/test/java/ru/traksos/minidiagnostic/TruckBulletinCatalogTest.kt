@@ -4,9 +4,9 @@ import org.junit.Test
 class TruckBulletinCatalogTest {
     @Test fun entriesUniqueAndSourced() {
         val rows=TruckBulletinCatalog.entries
-        assertEquals(17,rows.size)
+        assertEquals(28,rows.size)
         assertEquals(rows.size,rows.map { it.family to it.code }.distinct().size)
-        assertTrue(rows.filter { it.family!=BulletinFamily.SCANIA_EMS_S6 }.all { it.source.startsWith("https://static.nhtsa.gov/") })
+        assertTrue(rows.filter { it.family!=BulletinFamily.SCANIA_EMS_S6 && it.family!=BulletinFamily.KAMAZ_EDC7_BLINK }.all { it.source.startsWith("https://static.nhtsa.gov/") })
         assertEquals(8,rows.count { it.family==BulletinFamily.SCANIA_EMS_S6 })
     }
     @Test fun scaniaOldCodesDoNotConvertAcrossFormats() {
@@ -22,6 +22,13 @@ class TruckBulletinCatalogTest {
         assertTrue(TruckOemSourceIndex.entries.all { r -> TruckCatalog.candidates.any { it.maker==r.maker } })
         assertNull(TruckOemSourceIndex.find("КамАЗ"))
         assertFalse(TruckCatalog.liveReadAllowed())
+    }
+    @Test fun kamazBlinkCodesPreserveSeparatorsAndAmbiguity() {
+        val c=TruckBulletinCatalog
+        assertEquals(11,c.entries.count { it.family==BulletinFamily.KAMAZ_EDC7_BLINK })
+        assertTrue(c.lookup(BulletinFamily.KAMAZ_EDC7_BLINK,"2-2-1")!!.description.contains("двух"))
+        assertNull(c.lookup(BulletinFamily.KAMAZ_EDC7_BLINK,"221"))
+        assertNull(c.lookup(BulletinFamily.SCANIA_EMS_S6,"2-2-1"))
     }
     @Test fun suffixRequired() {
         val c=TruckBulletinCatalog

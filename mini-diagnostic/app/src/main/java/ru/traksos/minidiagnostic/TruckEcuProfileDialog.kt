@@ -6,10 +6,17 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 
 @Composable
 fun TruckEcuProfileDialog(maker: String, family: String, onClose: () -> Unit) {
+    val context=LocalContext.current
+    val store=remember(context){TruckResearchStore(context)}
+    var gaps by remember { mutableStateOf(store.read()) }
+    var reason by remember { mutableStateOf(TruckResearchReason.NO_PROFILE) }
+    var saved by remember { mutableStateOf("") }
+    var history by remember { mutableStateOf(false) }
     var year by remember { mutableStateOf("") }
     var generation by remember { mutableStateOf("") }
     var system by remember { mutableStateOf(TruckSystem.UNKNOWN) }
@@ -70,7 +77,32 @@ fun TruckEcuProfileDialog(maker: String, family: String, onClose: () -> Unit) {
                 TruckProfileStatus.NO_EXACT_EVIDENCE -> "Нет подтверждённого профиля этой конфигурации."
                 TruckProfileStatus.REFERENCE_MATCH -> "Найдена справочная запись; допуск к диагностике не выдан."
             })
-            Text("Только локальная проверка заполненности. Ввод не сохраняется. Не вводите VIN, серийный номер VCI или персональные данные. Чтение ЭБУ выключено.")
+            Text("Не вводите VIN, серийный номер VCI или персональные данные. Чтение ЭБУ выключено.")
+            if(maker=="КамАЗ") Text("Справка по блинк-кодам Bosch EDC7UC31 Евро-3 доступна в разделе кодов из технических документов.")
+            if(maker in setOf("Shacman","FAW","HOWO","SITRAK","Foton"))
+                Text("Если двигатель действительно Weichai: каталог руководств WP10/WP12/WP13 — https://weichai.com.vn/en/maintenance-support. Не определяйте двигатель по марке автомобиля.")
+            HorizontalDivider()
+            Text("Журнал неизвестных конфигураций · ручная запись")
+            TruckResearchReason.entries.forEach { item ->
+                TextButton(onClick={reason=item;saved=""}) { Text((if(reason==item)"✓ " else "")+item.title) }
+            }
+            OutlinedButton(onClick={
+                saved=runCatching { if(store.save(key,reason)) "Добавлено в локальный журнал" else "Лимит хранения" }
+                    .getOrDefault("Некорректные поля")
+                gaps=store.read()
+            },enabled=status!=TruckProfileStatus.REFERENCE_MATCH,modifier=Modifier.fillMaxWidth()) { Text("Сохранить для исследования") }
+            if(saved.isNotEmpty()) Text(saved)
+            TextButton(onClick={history=!history}) { Text("Журнал ("+gaps.size+")") }
+            if(history) {
+                gaps.forEach { row ->
+                    val k=row.key
+                    Text(listOf(k.configuration.maker,k.configuration.family,k.configuration.system.title,k.ecuPart,
+                        k.ecuHardware,k.ecuSoftware,k.adapterModel,k.adapterFirmware,k.cableId,k.protocol.title).filter { it.isNotBlank() }.joinToString(" · "))
+                    Text(row.reason.title+" · записей: "+row.occurrences)
+                }
+                OutlinedButton(onClick={store.clear();gaps=emptyList();saved=""}) { Text("Очистить локальный журнал") }
+            }
+            Text("До 50 записей на телефоне. Не отправляются на сервер, не подтверждают фактический обмен с ЭБУ.")
         }
     },confirmButton={TextButton(onClick=onClose){Text("Закрыть")}})
 }
