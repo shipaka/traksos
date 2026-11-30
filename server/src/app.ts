@@ -81,6 +81,7 @@ import { validStages, type VerifiedRoadEta } from './domain/progressiveSos.ts';
 import { diagnosticFilters } from './domain/diagnosticFilters.ts';
 import { DiagnosticWriteBudget } from './services/diagnosticWriteBudget.ts';
 import { config, isProd } from './config.ts';
+import { registerMasterWorkTemplateRoutes } from './http/masterWorkTemplateRoutes.ts';
 
 export interface Deps {
   db: Db;
@@ -192,6 +193,9 @@ export function createApp(d: Deps) {
     registerTechnicalOverviewRoutes(r, d.db, now, d.technicalOverview);
   if (d.technicalAlertMaxAgeMs !== undefined)
     registerTechnicalAlertRoutes(r, d.db, now, d.technicalAlertMaxAgeMs);
+  // Explicit opt-in; absence or malformed configuration leaves the library unavailable.
+  const masterWorkTemplatesEnabled = d.db.driver === 'pg' && process.env.TRAKSOS_MASTER_WORK_TEMPLATES_ENABLED === 'true';
+  if (masterWorkTemplatesEnabled) registerMasterWorkTemplateRoutes(r,d.db);
   // Public network coverage is opt-in, stationary-only and actually verified.
   // All existing entries default to private; no current mobile performer GPS.
   r.get('/api/public/partner-map', false, () => publicPartnerMap.list());
@@ -354,13 +358,19 @@ export function createApp(d: Deps) {
   });
 
   // Профиль ------------------------------------------------------------------
-  r.get('/api/me', true, (c: AuthedCtx) => profiles.me(c.user));
+  const profileWithTemplateCapability = async (c: AuthedCtx) => {
+    const profile = await profiles.me(c.user);
+    if (!masterWorkTemplatesEnabled || !c.user.roles.includes('master') || profile.performer?.kind !== 'master') return profile;
+    const eligible = await d.db.one("select id from users where id=$1 and status='active' and 'master'=any(roles) and deleted_at is null and delete_requested_at is null and admin_preview_until is null",[c.user.id]);
+    return eligible ? {...profile,masterWorkTemplatesEnabled:true} : profile;
+  };
+  r.get('/api/me', true, profileWithTemplateCapability);
   r.patch('/api/me', true, async (c: AuthedCtx) => {
     await profiles.updateMe(c.user.id, parse(z.object({
       name: z.string().min(1).max(100).optional(), companyName: z.string().max(200).nullish(), companyInn: z.string().nullish(),
       edoOperator: z.string().max(50).nullish(), edoId: z.string().max(100).nullish(),
     }), c.body));
-    return profiles.me(c.user);
+    return profileWithTemplateCapability(c);
   });
   r.post('/api/me/push-token', true, async (c: AuthedCtx) => {
     const b = parse(z.object({ provider: z.enum(['rustore', 'web']), token: z.string().min(10).max(4096) }), c.body);
