@@ -46,8 +46,10 @@ function ScopedPanel({orderId}:{orderId:string}){
       if(expected){
         if(expected.assignmentEventId!==data.assignmentEventId){
           setPending(null);setNotice(null);setError('Назначение изменилось. Проверьте историю.');
+          return 'changed' as const;
         }else if(data.reports.some(r=>sameCommand(r,expected))){
           setPending(null);setStart('');setEnd('');setNotice('Запись сохранена.');
+          return 'saved' as const;
         }
       }
     }catch(err){
@@ -88,8 +90,8 @@ function ScopedPanel({orderId}:{orderId:string}){
         // Server rejection, not a network timeout. Reload before allowing edits.
         setPending(null);await load();if(valid())setError('Запись не принята. Проверьте актуальную историю и интервал.');
       }else{
-        await load(command);
-        if(valid())setError('Если запись не появилась в истории, повторите тот же запрос.');
+        const outcome=await load(command);
+        if(valid()&&outcome!=='saved'&&outcome!=='changed')setError('Если запись не появилась в истории, повторите тот же запрос.');
       }
     }finally{
       inFlight.current=false;
