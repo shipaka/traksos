@@ -16,7 +16,7 @@ const { MockProvider } = await import('../src/payments/provider.ts');
 
 export const TEST_DB = process.env.TEST_DATABASE_URL ?? 'postgres://postgres@127.0.0.1:5432/traksos_test';
 
-export async function setup(opts?: { verifiedRoadEta?: import('../src/domain/progressiveSos.ts').VerifiedRoadEta; vehicleMaintenancePassportEnabled?:boolean; fleetCostComparisonEnabled?:boolean; insuranceGroupPolicy?: {maxVehicles:number}; orderPartsRecommendationsEnabled?: boolean; towServiceHandoffEnabled?: boolean; stoRepairRevisionsEnabled?: boolean; performerExpensesEnabled?: boolean; tochkaDocumentReviewEnabled?: boolean; supportDiagnosticsEnabled?: boolean; roadConnectivityPolicy?: import('../src/services/roadConnectivityNotes.ts').ConnectivityPolicy }) {
+export async function setup(opts?: { verifiedRoadEta?: import('../src/domain/progressiveSos.ts').VerifiedRoadEta; vehicleMaintenancePassportEnabled?:boolean; fleetCostComparisonEnabled?:boolean; insuranceGroupPolicy?: {maxVehicles:number}; orderPartsRecommendationsEnabled?: boolean; towServiceHandoffEnabled?: boolean; stoRepairRevisionsEnabled?: boolean; performerExpensesEnabled?: boolean; tochkaDocumentReviewEnabled?: boolean; supportDiagnosticsEnabled?: boolean; roadConnectivityPolicy?: import('../src/services/roadConnectivityNotes.ts').ConnectivityPolicy; ownerAttention?: import('../src/http/ownerAttentionRoutes.ts').OwnerAttentionPolicy }) {
   const db = await createDb(TEST_DB);
   await db.exec('drop schema public cascade; create schema public;');
   await migrate(db);
@@ -25,7 +25,7 @@ export async function setup(opts?: { verifiedRoadEta?: import('../src/domain/pro
   const sms = new LogSms();
   const push = new LogPush();
   const payments = new MockProvider('http://test');
-  const app = createApp({ db, sms, push, payments, now: clock.now, verifiedRoadEta: opts?.verifiedRoadEta, vehicleMaintenancePassportEnabled:opts?.vehicleMaintenancePassportEnabled, fleetCostComparisonEnabled:opts?.fleetCostComparisonEnabled, insuranceGroupPolicy:opts?.insuranceGroupPolicy, orderPartsRecommendationsEnabled: opts?.orderPartsRecommendationsEnabled, towServiceHandoffEnabled: opts?.towServiceHandoffEnabled, stoRepairRevisionsEnabled: opts?.stoRepairRevisionsEnabled, performerExpensesEnabled: opts?.performerExpensesEnabled, tochkaDocumentReviewEnabled: opts?.tochkaDocumentReviewEnabled, supportDiagnosticsEnabled: opts?.supportDiagnosticsEnabled, roadConnectivityPolicy: opts?.roadConnectivityPolicy });
+  const app = createApp({ db, sms, push, payments, now: clock.now, verifiedRoadEta: opts?.verifiedRoadEta, vehicleMaintenancePassportEnabled:opts?.vehicleMaintenancePassportEnabled, fleetCostComparisonEnabled:opts?.fleetCostComparisonEnabled, insuranceGroupPolicy:opts?.insuranceGroupPolicy, orderPartsRecommendationsEnabled: opts?.orderPartsRecommendationsEnabled, towServiceHandoffEnabled: opts?.towServiceHandoffEnabled, stoRepairRevisionsEnabled: opts?.stoRepairRevisionsEnabled, performerExpensesEnabled: opts?.performerExpensesEnabled, tochkaDocumentReviewEnabled: opts?.tochkaDocumentReviewEnabled, supportDiagnosticsEnabled: opts?.supportDiagnosticsEnabled, roadConnectivityPolicy: opts?.roadConnectivityPolicy, ownerAttention: opts?.ownerAttention });
   app.hub.keepLog = true;
   // В тестах исполнителей одобряем без фото; проверка с фото — в documents.test.ts
   await app.settings.set('verification', { requireDocs: false }, null);

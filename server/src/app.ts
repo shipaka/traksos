@@ -77,6 +77,7 @@ import { Raw } from './http/router.ts';
 import { registerPerformerLedgerRoutes } from './http/performerLedgerRoutes.ts';
 import { registerPerformerExpenseRoutes } from './http/performerExpenseRoutes.ts';
 import { registerTochkaDocumentReviewRoutes } from './http/tochkaDocumentReviewRoutes.ts';
+import { registerOwnerAttentionRoutes, type OwnerAttentionPolicy } from './http/ownerAttentionRoutes.ts';
 import { registerOrderPartsRecommendationRoutes } from './http/orderPartsRecommendationRoutes.ts';
 import { OrderPartsRecommendations } from './services/orderPartsRecommendations.ts';
 import { PaymentsService } from './payments/service.ts';
@@ -118,6 +119,7 @@ export interface Deps {
   supportDiagnosticsEnabled?: boolean;
   /** Default disabled: explicit operator-approved policy required. */
   roadConnectivityPolicy?: ConnectivityPolicy;
+  ownerAttention?: OwnerAttentionPolicy;
 }
 
 const money = z.number().int().nonnegative();
@@ -212,6 +214,7 @@ export function createApp(d: Deps) {
   registerPerformerLedgerRoutes(r, d.db);
   registerPerformerExpenseRoutes(r, d.db, d.performerExpensesEnabled === true);
   registerTochkaDocumentReviewRoutes(r,d.db,d.tochkaDocumentReviewEnabled===true);
+  registerOwnerAttentionRoutes(r,d.db,d.ownerAttention,d.tochkaDocumentReviewEnabled===true);
   if (d.towServiceHandoffEnabled === true && d.db.driver === 'pg') {
     registerTowServiceHandoffRoutes(r, new TowServiceDisclosure(d.db,now), new TowServiceEta(d.db,now));
     registerTowServiceHandoffBindingRoutes(r,d.db,true);
