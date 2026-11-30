@@ -11,6 +11,7 @@ import androidx.compose.ui.unit.dp
 @Composable
 fun TruckVendorDtcDialog(onClose:()->Unit) {
     var family by remember { mutableStateOf<TruckVendorFamily?>(null) }
+    var bulletinOpen by remember { mutableStateOf(false) }
     var spn by remember { mutableStateOf("") }
     var fmi by remember { mutableStateOf("") }
     var sid by remember { mutableStateOf("") }
@@ -20,10 +21,15 @@ fun TruckVendorDtcDialog(onClose:()->Unit) {
     val m=fmi.toIntOrNull()?.takeIf { it in 0..31 }
     val s=sid.toIntOrNull()?.takeIf { it in 0..255 }
     val ready=selected!=null && n!=null && m!=null && (!needsSid || s!=null)
+    if(bulletinOpen) {
+        TruckBulletinDialog { bulletinOpen=false }
+        return
+    }
     AlertDialog(onDismissRequest=onClose,title={Text("Справочник конкретного блока")},text={
         Column(Modifier.heightIn(max=530.dp).verticalScroll(rememberScrollState()),
             verticalArrangement=Arrangement.spacedBy(8.dp)) {
             Text("Выбирайте семейство только по маркировке и документации. Справочник не устанавливает личность ЭБУ.")
+            OutlinedButton(onClick={bulletinOpen=true},modifier=Modifier.fillMaxWidth()) { Text("Коды из сервисных бюллетеней") }
             TruckVendorFamily.entries.forEach { option ->
                 OutlinedButton(onClick={family=option;spn="";fmi="";sid=""},modifier=Modifier.fillMaxWidth()) {
                     Text((if(selected==option) "✓ " else "")+option.title)
