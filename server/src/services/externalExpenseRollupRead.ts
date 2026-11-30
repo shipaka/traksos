@@ -1,3 +1,4 @@
+import {config} from '../config.ts';
 import type {Db} from '../db/index.ts';
 import {bad,forbidden,type AuthUser} from '../http/router.ts';
 import {rollupExternalExpenses,type ExpenseRollupPeriod,type ExpenseServiceEvidence} from '../domain/externalExpenseRollup.ts';
@@ -47,7 +48,7 @@ const sql=`with scopes as (
  */
 export async function readExternalExpenseRollup(db:Db,actor:AuthUser,
   period:ExpenseRollupPeriod,now:()=>Date=()=>new Date()){
-  if(!actor.roles.includes('admin')||actor.status!=='active')throw forbidden();
+  if(config.sandboxInstance||!actor.roles.includes('admin')||actor.status!=='active')throw forbidden();
   const expected=period.expectedServiceKeys;
   const asOf=now().toISOString().slice(0,10);
   const from=civilDay(period.startDay),to=civilDay(period.endDay);

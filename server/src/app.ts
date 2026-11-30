@@ -1,3 +1,4 @@
+import { registerExternalFinanceRoutes } from './http/externalFinanceRoutes.ts';
 import http from 'node:http';
 import { randomUUID } from 'node:crypto';
 import { isIP } from 'node:net';
@@ -582,6 +583,7 @@ export function createApp(d: Deps) {
   r.post('/api/support/:id/close', true, (c: AuthedCtx) => support.close(c.user, c.params.id));
   r.get('/api/live', true, () => stats.live());
   registerAdminBreakEven(r, new AdminBreakEvenService(d.db));
+  registerExternalFinanceRoutes(r,d.db,config.externalFinanceReadEnabled);
   r.get('/api/admin/stats', ['admin'], (c: AuthedCtx) => stats.overview(Math.min(365, Math.max(1, Number(c.query.get('days') ?? 30)))));
 
   // Stalled stages are incidents, not automatic fault findings or financial charges.
