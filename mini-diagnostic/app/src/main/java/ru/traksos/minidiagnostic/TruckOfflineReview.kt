@@ -38,7 +38,10 @@ object TruckOfflineReview {
                 val dm=TruckJ1939.decode(pgn,sa,data) ?: return invalid("Неполный или неверный ответ DM",raw,source)
                 val rows=dm.codes.map {
                     val id=it.spn?.let { n -> "SPN "+n } ?: "SPN старого формата (не определён)"
-                    id+" / FMI "+it.fmi+" / повторов: "+(it.occurrence?.toString()?:"неизвестно")+
+                    val parameter=it.spn?.let(TruckStandardReference::spn)
+                    val mode=TruckStandardReference.j1939Fmi(it.fmi)
+                    id+(parameter?.let { label -> " ("+label+")" }?:"")+" / FMI "+it.fmi+
+                        (mode?.let { label -> " ("+label+")" }?:"")+" / повторов: "+(it.occurrence?.toString()?:"неизвестно")+
                         " / "+hex(it.raw)
                 }
                 result(if(dm.explicitNoCodes) TruckReviewOutcome.EMPTY_OBSERVATION else TruckReviewOutcome.RECORDS,
@@ -52,7 +55,9 @@ object TruckOfflineReview {
                     "MID "+t.mid,t.codes.map {
                         val id=if(it.kind==LegacyIdKind.EXPANDED_UNRESOLVED) "Неизвестный расширенный ID "+it.identifier
                             else it.kind.name+" "+it.identifier
-                        id+" / FMI "+(it.fmi?.toString()?:"не определён")+" / "+
+                        val mode=it.fmi?.let(TruckStandardReference::j1587Fmi)
+                        id+" / FMI "+(it.fmi?.toString()?:"не определён")+
+                            (mode?.let { label -> " ("+label+")" }?:"")+" / "+
                             (if(it.active) "активная" else "неактивная")+" / повторов: "+
                             (it.occurrence?.toString()?:"неизвестно")+" / "+hex(it.raw)
                     },t.codes.size)
