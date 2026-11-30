@@ -53,11 +53,12 @@ fun AutocomRecordedRouteDialog(kind: VehicleKind, vehicleLabel: String, onClose:
                 OutlinedTextField(source,{if(it.length<=3){source=it;result=null}},
                     label={Text("Адрес источника SA, 0–253")},singleLine=true)
             }
-            if(format==AutocomRecordedFormat.UDS_ISOTP) {
+            if(format==AutocomRecordedFormat.UDS_ISOTP || format==AutocomRecordedFormat.CAN_ENVELOPE_UDS) {
                 OutlinedTextField(source,{if(it.length<=160){source=it;result=null}},label={Text("CAN ID ответов, через запятую")},singleLine=true)
             }
             Text(when(format) {
                 AutocomRecordedFormat.UDS_IDENTITY -> "Готовые UDS PDU: время в мс, заявленный CAN ID ответа (одинаковый в TX/RX), TX или RX, слитный HEX. Один DID из списка F187/F189/F18A/F191–F195. Не VIN и не серийный номер."
+                AutocomRecordedFormat.CAN_ENVELOPE_J1939, AutocomRecordedFormat.CAN_ENVELOPE_UDS -> "Внутренний формат CAN-записи TrakSOS: 28 байт / 56 HEX-символов на строку. Не нативный лог Autocom. Контроль CRC и непрерывности."
                 AutocomRecordedFormat.UDS_ISOTP -> "Одна шина Classical CAN, normal addressing. Время в мс, 3 или 8 HEX-цифр CAN ID, байты. Укажите адреса ответов из документации; Flow Control не проверяется."
                 AutocomRecordedFormat.J1939_INVENTORY -> "Импорт одной шины J1939: время в мс, 8 HEX-цифр CAN ID, байты. NAME и DM учитываются по адресам; модель блока не определяется автоматически."
                 AutocomRecordedFormat.J1939_CAPTURE -> "Время в мс, 8 HEX-цифр CAN ID, байты; одна шина."
