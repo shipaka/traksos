@@ -47,7 +47,7 @@ test('PG own expense source enforces grants, exact scope and canonical posting u
       await t.db.query(`insert into external_expense_facts(scope_id,accounting_key,operation_key,source_ref,accounting_day,state,category,kind,amount_minor)
         values($1,'org-a',$2,'synthetic-invoice',$3,'reconciled','variable','charge',$4)`,[scope.id,posting,date,amount]);
       await t.db.query(`insert into external_expense_day_coverage(scope_id,accounting_day,complete,reconciliation_ref,usage_unit,usage_count)
-        values($1,$2,true,'synthetic-reconciliation','message',100)`,[scope.id,date]);
+        values($1,$2,true,'synthetic-reconciliation','message',100) on conflict(scope_id,accounting_day) do update set complete=true,reconciliation_ref=excluded.reconciliation_ref,usage_unit=excluded.usage_unit,usage_count=excluded.usage_count`,[scope.id,date]);
     }
     await assert.rejects(t.db.query(`insert into external_expense_facts(scope_id,accounting_key,operation_key,source_ref,accounting_day,state,category,kind,amount_minor)
       values($1,'org-a','billing:p1','synthetic-invoice','2026-11-02','reconciled','fixed','charge',1)`,[other.id]));
