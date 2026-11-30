@@ -1169,6 +1169,7 @@ export class OrdersService {
     }
     return {
       id: o.id, number: o.number, status: o.status as OrderStatus,
+      ...(this.orderDelayAdvisoryEnabled && actor === 'client' ? { delayNoticeEnabled: true } : {}),
       ...(delayNotice ? { delayNotice } : {}),
       absenceReason: o.status === 'no_performer' && actor === 'client' ? absenceReason : undefined,
       statusLabel: unilateral?.status==='pending_client' ? 'Работа сдана · ожидаем клиента'
