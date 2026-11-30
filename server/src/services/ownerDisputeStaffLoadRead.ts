@@ -1,4 +1,4 @@
-import type {Db} from '../db/index.ts';
+import type {Db,Queryable} from '../db/index.ts';
 import {bad,forbidden,type AuthUser} from '../http/router.ts';
 import {projectStaffLoad,validateStaffRoster,type StaffRoster,type StaffLoadEvidence} from '../domain/ownerDisputeStaffLoad.ts';
 
@@ -14,37 +14,42 @@ export async function readDisputeStaffLoad(db:Db,actor:AuthUser,roster?:StaffRos
     const live=await q.one("select id from users where id=$1 and status='active' and deleted_at is null and 'admin'=any(roles) and admin_preview_until is null for share",[actor.id]);
     if(!live)throw forbidden();
     if(!config)return {coverage:'unavailable' as const,asOf:null,rosterVersion:null,items:[],recommendedStaffId:null,routing:'admin_queue' as const};
-    const rows=await q.query<Row>(`
-      with roster as (select unnest($1::uuid[]) as id),
-      eligible as (
-        select u.id from users u join roster r on r.id=u.id
-        where u.status='active' and u.deleted_at is null
-          and u.roles && array['admin','moderator']::text[] and u.admin_preview_until is null
-      ),
-      counts as (
-        select a.assignee,count(*)::text as n
-        from mod_cases c
-        left join lateral (select id from audit_log where action='mod.reopen' and target=c.id::text
-          order by id desc limit 1) g on true
-        join lateral (select data->>'assigneeId' as assignee from audit_log
-          where action='owner.dispute.assignment.v1' and target=c.id::text
-            and data->>'generation'=coalesce(g.id::text,'0')
-          order by id desc limit 1) a on true
-        join eligible e on e.id::text=a.assignee
-        where c.kind='dispute' and c.status='open'
-        group by a.assignee
-      )
-      select r.id::text as "staffId",e.id is not null as eligible,
-        case when e.id is null then null else coalesce(c.n,'0') end as "openDisputes",
-        statement_timestamp() as "asOf"
-      from roster r left join eligible e on e.id=r.id
-        left join counts c on c.assignee=r.id::text
-      order by r.id`,[config.staff.map(s=>s.staffId)]);
-    const clock=rows[0]?.asOf??(await q.one<{asOf:Date}>('select statement_timestamp() as "asOf"'))!.asOf;
-    const evidence:StaffLoadEvidence[]=rows.map(r=>{
-      const n=r.openDisputes!==null&&/^(0|[1-9][0-9]*)$/.test(r.openDisputes)?Number(r.openDisputes):NaN;
-      return {staffId:r.staffId,eligible:r.eligible,openDisputes:Number.isSafeInteger(n)&&n>=0?n:null};
-    });
-    return projectStaffLoad(config,evidence,new Date(clock).getTime());
+    return readStaffLoadInTransaction(q,config);
   });
+}
+
+/** Internal snapshot reader; caller owns ACL, validated config and transaction. */
+export async function readStaffLoadInTransaction(q:Queryable,config:StaffRoster){
+  const rows=await q.query<Row>(`
+    with roster as (select unnest($1::uuid[]) as id),
+    eligible as (
+      select u.id from users u join roster r on r.id=u.id
+      where u.status='active' and u.deleted_at is null
+        and u.roles && array['admin','moderator']::text[] and u.admin_preview_until is null
+    ),
+    counts as (
+      select a.assignee,count(*)::text as n
+      from mod_cases c
+      left join lateral (select id from audit_log where action='mod.reopen' and target=c.id::text
+        order by id desc limit 1) g on true
+      join lateral (select data->>'assigneeId' as assignee from audit_log
+        where action='owner.dispute.assignment.v1' and target=c.id::text
+          and data->>'generation'=coalesce(g.id::text,'0')
+        order by id desc limit 1) a on true
+      join eligible e on e.id::text=a.assignee
+      where c.kind='dispute' and c.status='open'
+      group by a.assignee
+    )
+    select r.id::text as "staffId",e.id is not null as eligible,
+      case when e.id is null then null else coalesce(c.n,'0') end as "openDisputes",
+      statement_timestamp() as "asOf"
+    from roster r left join eligible e on e.id=r.id
+      left join counts c on c.assignee=r.id::text
+    order by r.id`,[config.staff.map(s=>s.staffId)]);
+  const clock=rows[0]?.asOf??(await q.one<{asOf:Date}>('select statement_timestamp() as "asOf"'))!.asOf;
+  const evidence:StaffLoadEvidence[]=rows.map(r=>{
+    const n=r.openDisputes!==null&&/^(0|[1-9][0-9]*)$/.test(r.openDisputes)?Number(r.openDisputes):NaN;
+    return {staffId:r.staffId,eligible:r.eligible,openDisputes:Number.isSafeInteger(n)&&n>=0?n:null};
+  });
+  return projectStaffLoad(config,evidence,new Date(clock).getTime());
 }

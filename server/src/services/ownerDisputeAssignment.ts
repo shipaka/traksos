@@ -1,7 +1,15 @@
+import {randomUUID} from 'node:crypto';
 import type {Db,Queryable} from '../db/index.ts';
+import {validateStaffRoster,type StaffRoster} from '../domain/ownerDisputeStaffLoad.ts';
+import {readStaffLoadInTransaction} from './ownerDisputeStaffLoadRead.ts';
 import {bad,conflict,forbidden,notFound,type AuthUser} from '../http/router.ts';
 
 const ACTION='owner.dispute.assignment.v1';
+// Dedicated two-int PostgreSQL transaction advisory lock, shared by every
+// cooperating assignment writer. Always acquired before user/case row locks.
+async function lockAssignmentWriters(q:Queryable){
+  await q.query('select pg_advisory_xact_lock(338,20261130)');
+}
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const eventId=/^[1-9][0-9]{0,18}$/;
 const generationId=/^(0|[1-9][0-9]{0,18})$/;
@@ -64,6 +72,7 @@ export async function readDisputeAssignment(db:Db,actor:AuthUser,caseId:string){
 export async function setDisputeAssignment(db:Db,actor:AuthUser,caseId:string,input:AssignmentInput){
   guard(db,actor,caseId);validate(input);
   return db.tx(async q=>{
+    await lockAssignmentWriters(q);
     await permanentAdmin(q,actor);
     const c=await readCase(q,caseId,true);
     const previous=await q.one<AssignmentRow>('select '+columns+' '+where+" and data->>'requestId'=$3 order by id desc limit 1",[ACTION,caseId,input.requestId]);
@@ -87,5 +96,44 @@ export async function setDisputeAssignment(db:Db,actor:AuthUser,caseId:string,in
       [actor.id,ACTION,caseId,input]);
     if(!saved)throw Error('Missing assignment audit receipt');
     return {caseId,assignment:project({...saved,actorId:actor.id,...input}),replayed:false};
+  });
+}
+
+export type AutoAssignmentPolicy={enabled:boolean;roster:StaffRoster};
+/** Trusted internal operation with an explicit authenticated administrator.
+ * No HTTP input or scheduler supplies a synthetic actor. Never overwrites a
+ * prior manual or automatic assignment, including an explicit return to queue.
+ * Capacity limits only automatic writes, not the existing manual override.
+ */
+export async function autoAssignDispute(db:Db,actor:AuthUser,caseId:string,policy?:AutoAssignmentPolicy){
+  if(policy?.enabled!==true)return {status:'disabled' as const};
+  guard(db,actor,caseId);
+  const roster=validateStaffRoster(structuredClone(policy.roster));
+  return db.tx(async q=>{
+    await lockAssignmentWriters(q);
+    await permanentAdmin(q,actor);
+    const c=await readCase(q,caseId,true);
+    if(c.status!=='open')return {status:'source_resolved' as const};
+    if(await latest(q,caseId,c.generation))return {status:'already_routed' as const};
+    // Keep configured staff eligibility stable through the reservation. Role
+    // writers outside this transaction must still respect their own ACLs.
+    await q.query('select id from users where id=any($1::uuid[]) order by id for share',[roster.staff.map(s=>s.staffId)]);
+    const current=await readStaffLoadInTransaction(q,roster);
+    if(current.coverage==='partial')return {status:'load_unavailable' as const};
+    const assigneeId=current.recommendedStaffId;
+    if(!assigneeId)return {status:'admin_queue' as const};
+    const clock=await q.one<{now:Date}>('select clock_timestamp() as now');
+    const now=clock?new Date(clock.now).getTime():NaN;
+    const candidate=current.items.find(r=>r.staffId===assigneeId);
+    // Expired shift observations must not result in a new assignment.
+    if(!Number.isSafeInteger(now)||now<current.asOf||!candidate||candidate.shiftEndAt===null||now>=candidate.shiftEndAt)
+      return {status:'load_unavailable' as const};
+    if(!await eligible(q,assigneeId))return {status:'load_unavailable' as const};
+    const input:AssignmentInput={requestId:randomUUID(),generation:c.generation,expectedLastAssignmentId:null,assigneeId};
+    const saved=await q.one<{id:string;createdAt:Date}>(
+      'insert into audit_log(actor_id,action,target,data) values($1,$2,$3,$4) returning id::text as id,created_at as "createdAt"',
+      [actor.id,ACTION,caseId,{...input,mode:'automatic',rosterVersion:roster.version}]);
+    if(!saved)throw Error('Missing automatic assignment receipt');
+    return {status:'assigned' as const,assignment:project({...saved,actorId:actor.id,...input})};
   });
 }
