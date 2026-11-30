@@ -1,3 +1,4 @@
+import {AdminExternalAlerts} from './adminExternalAlerts.tsx';
 import {useLayoutEffect,useRef,useState} from 'react';
 import {get,getToken,post} from '../api.ts';
 type Scope={accountingKey:string;serviceKey:string;currency:string};
@@ -93,6 +94,7 @@ export function AdminExternalFinance(){
           </>}
         </fieldset>}
       </>}
+      {current&&scope&&compareKey&&<AdminExternalAlerts key={scope.accountingKey+'|'+scope.currency+'|'+compareKey} scope={{accountingKey:scope.accountingKey,currency:scope.currency,serviceKey:compareKey}}/>}
       {current&&busy&&<div className="note" role="status">Загрузка…</div>}
       {current&&error&&<div className="banner warn" role="alert">{error}</div>}
       {current&&scope&&rollup&&<div className="stack" aria-live="polite">
