@@ -10,7 +10,7 @@ enum class AutocomRecordedRoute(val kind: VehicleKind, val title: String) {
 }
 enum class AutocomRecordedFormat(val title: String) {
     J1939_DM1("J1939 DM1"), J1939_DM2("J1939 DM2"), J1939_CAPTURE("J1939 запись CAN"), J1939_INVENTORY("J1939 — поиск адресов и NAME"),
-    J1587("J1708/J1587"), UDS("Полный ответ UDS"), UDS_ISOTP("UDS — запись ISO-TP"), KWP("Полный кадр KWP"), UNKNOWN("Неопределённый формат")
+    J1587("J1708/J1587"), UDS("Полный ответ UDS"), UDS_ISOTP("UDS — запись ISO-TP"), UDS_IDENTITY("UDS — идентификация ЭБУ"), KWP("Полный кадр KWP"), UNKNOWN("Неопределённый формат")
 }
 enum class AutocomRecordedOutcome { DECODED, PARTIAL, REJECTED, UNRECOGNIZED }
 data class AutocomRecordedResult(val outcome: AutocomRecordedOutcome, val details: List<String>)
@@ -22,9 +22,9 @@ object AutocomRecordedRouter {
     fun formats(route: AutocomRecordedRoute): List<AutocomRecordedFormat> = when(route) {
         AutocomRecordedRoute.TRUCK_PORT -> AutocomRecordedFormat.entries.toList()
         AutocomRecordedRoute.TRAILER_SIDE, AutocomRecordedRoute.TRAILER_DIRECT ->
-            listOf(AutocomRecordedFormat.UDS, AutocomRecordedFormat.KWP, AutocomRecordedFormat.UNKNOWN)
+            listOf(AutocomRecordedFormat.UDS, AutocomRecordedFormat.UDS_IDENTITY, AutocomRecordedFormat.KWP, AutocomRecordedFormat.UNKNOWN)
         AutocomRecordedRoute.TRAILER_FRONT ->
-            listOf(AutocomRecordedFormat.UDS, AutocomRecordedFormat.UNKNOWN)
+            listOf(AutocomRecordedFormat.UDS, AutocomRecordedFormat.UDS_IDENTITY, AutocomRecordedFormat.UNKNOWN)
         AutocomRecordedRoute.TRUCK_UNKNOWN, AutocomRecordedRoute.TRAILER_UNKNOWN ->
             listOf(AutocomRecordedFormat.UNKNOWN)
     }
@@ -36,6 +36,7 @@ object AutocomRecordedRouter {
         if (format == AutocomRecordedFormat.UNKNOWN) return AutocomRecordedResult(
             AutocomRecordedOutcome.UNRECOGNIZED,listOf("Формат не установлен; диагноз не определён"))
         if (format == AutocomRecordedFormat.J1939_INVENTORY) return TruckJ1939Inventory.review(input)
+        if (format == AutocomRecordedFormat.UDS_IDENTITY) return MiniIdentityTrace.review(input)
         if (format == AutocomRecordedFormat.UDS_ISOTP) return TruckIsoTpCapture.review(input,source)
         if (format == AutocomRecordedFormat.KWP) {
             val r = OfflineKwpReview.parse(input)
