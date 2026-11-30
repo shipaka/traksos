@@ -1393,10 +1393,16 @@ export function createApp(d: Deps) {
   r.put('/api/my-performers/:id', true, (c: AuthedCtx) => orders.setPref(c.user, c.params.id, parse(z.object({ pref: z.enum(['fav', 'hide']).nullable() }), c.body).pref));
   r.get('/api/orders', true, (c: AuthedCtx) =>
     orders.list(c.user, c.query.get('as') === 'performer' ? 'performer' : 'client', c.query.get('status') ?? undefined));
-  if (d.orderPartsRecommendationsEnabled === true && d.db.driver === 'pg') {
-    registerOrderPartsRecommendationRoutes(r, new OrderPartsRecommendations(d.db));
-  }
-  r.get('/api/orders/:id', true, (c: AuthedCtx) => orders.view(c.user, c.params.id));
+  const orderPartsRecommendations = d.orderPartsRecommendationsEnabled === true && d.db.driver === 'pg'
+    ? new OrderPartsRecommendations(d.db) : null;
+  if (orderPartsRecommendations) registerOrderPartsRecommendationRoutes(r, orderPartsRecommendations);
+  r.get('/api/orders/:id', true, async (c: AuthedCtx) => {
+    const detail = await orders.view(c.user, c.params.id);
+    if (!orderPartsRecommendations) return detail;
+    const role = detail.you === 'client' ? 'payer' : detail.you === 'performer' ? 'master' : null;
+    const partsRecommendationsAvailable = role !== null && await orderPartsRecommendations.available(c.user, c.params.id, role);
+    return { ...detail, partsRecommendationsAvailable };
+  });
   // Order photographs are genuine repair evidence: encryption at rest,
   // actor-scoped reads, and writes only by the assigned active performer.
   r.get('/api/orders/:id/photos', true, (c: AuthedCtx) =>
