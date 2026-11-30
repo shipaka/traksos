@@ -220,9 +220,9 @@ export function Sos() {
 function SosForAccount({userId}:{userId?:string}) {
   const [direction, setDirection] = useState<'master' | 'tow' | 'service' | null>(null);
   const options = [
-    { id: 'master', name: 'Выездной мастер', icon: '⚡', detail: 'Электрик, диагност, пневматика, отопители, шиномонтаж' },
-    { id: 'tow', name: 'Эвакуатор', icon: '↗', detail: 'Тягач, прицеп или сцепка — перевозка и подача' },
-    { id: 'service', name: 'Грузовая СТО', icon: '▤', detail: 'Найти сервис, записаться, согласовать ремонт' },
+    { id: 'master', name: 'Выездной мастер', icon: '⚡', scene: 'repair', detail: 'Электрик, диагност, пневматика, отопители, шиномонтаж' },
+    { id: 'tow', name: 'Эвакуатор', icon: null, scene: 'tow', detail: 'Тягач, прицеп или сцепка — перевозка и подача' },
+    { id: 'service', name: 'Грузовая СТО', icon: '▤', scene: 'service', detail: 'Найти сервис, записаться, согласовать ремонт' },
   ] as const;
   const specialties = [
     { href: '#/new/electric?sos=light', icon: '⚡', name: 'Электрик', note: 'Проводка, запуск, освещение' },
@@ -244,16 +244,17 @@ function SosForAccount({userId}:{userId?:string}) {
         <section className="client-sos-choices" aria-label="Направление помощи">
           {options.map((item) => (
             <button key={item.id} type="button" className="client-sos-choice" onClick={() => setDirection(item.id)}>
-              <span className="client-sos-choice-icon" aria-hidden="true">{item.icon}</span>
+              <span className="client-sos-choice-icon" aria-hidden="true">{item.icon ?? (
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M2 17v-4h11V8h5l4 5v4h-3m-4 0H8m5-4h9M4 13V7l7-3v5" />
+                  <circle cx="6" cy="17" r="2" /><circle cx="17" cy="17" r="2" />
+                </svg>
+              )}</span>
               <span><b>{item.name}</b><small>{item.detail}</small></span>
-              <span aria-hidden="true">↗</span>
+              <span aria-hidden="true">›</span>
+              <ApprovedServiceIllustration kind={item.scene} />
             </button>
           ))}
-          <a href="#/new/consult" className="client-sos-consult-link">
-            <span className="client-sos-choice-icon" aria-hidden="true">☏</span>
-            <span><b>Консультация</b><small>Помощь специалиста по телефону, без выезда</small></span>
-            <span aria-hidden="true">↗</span>
-          </a>
         </section>
       ) : (
         <section className="client-sos-selected">
@@ -281,7 +282,7 @@ function SosForAccount({userId}:{userId?:string}) {
           </>}
         </section>
       )}
-      {direction && <div className="client-sos-secondary"><span>Не знаете, кто нужен?</span><a href="#/new/consult">Консультация по телефону →</a></div>}
+      <div className="client-sos-secondary"><span>Не знаете, кто нужен?</span><a href="#/new/consult">Консультация по телефону ›</a></div>
       <MyPlace userId={userId} />
     </main>
   );
