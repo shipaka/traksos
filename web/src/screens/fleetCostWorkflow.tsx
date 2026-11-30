@@ -18,8 +18,9 @@ function WorkflowSession(p:Props){
   const epoch=useRef(0),locked=useRef(false);
   const [hidden,setHidden]=useState(false),[busy,setBusy]=useState(false);
   const [active,setActive]=useState<{epoch:number;request:FleetCostSelection}|null>(null);
-  const current=()=>alive.current&&!invalid.current&&!!token.current&&token.current===getToken()&&
+  const inScope=()=>!invalid.current&&!!token.current&&token.current===getToken()&&
     latest.current.enabled&&latest.current.isCurrent()&&scope(latest.current)===initialScope.current;
+  const current=()=>alive.current&&inScope();
   useEffect(()=>{
     alive.current=true;
     const hide=()=>{invalid.current=true;epoch.current++;locked.current=false;setActive(null);setBusy(false);setHidden(true);};
@@ -36,7 +37,7 @@ function WorkflowSession(p:Props){
   };
   if(hidden||invalid.current||!token.current||token.current!==getToken()||!p.isCurrent())return null;
   return <div className="stack">
-    <FleetCostSelectionForm enabled={p.enabled} sessionKey={initialScope.current} isCurrent={current}
+    <FleetCostSelectionForm enabled={p.enabled} sessionKey={initialScope.current} isCurrent={inScope}
       vehicles={p.garage} busy={busy} onSubmit={submit}/>
     {active&&<FleetCostReportPanel key={active.epoch} enabled={p.enabled}
       sessionKey={initialScope.current+':'+active.epoch} ownerId={p.ownerId}
