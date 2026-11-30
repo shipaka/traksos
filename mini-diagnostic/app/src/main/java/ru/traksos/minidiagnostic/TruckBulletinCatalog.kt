@@ -13,6 +13,8 @@ enum class BulletinFamily(val title: String, val scope: String) {
     WEICHAI_EDC17("Weichai WP10/WP12/WP13 Bosch EDC17","Евро-4/5 по вторичной таблице Createk. Обязательны блинк-код, P-код и SPN/FMI; сверить точный ЭБУ."),
     WEICHAI_WISE15C("Weichai WP10/WP12/WP13 WISE15C","Евро-4/5 по вторичной таблице Createk. Обязательны P-код и SPN/FMI; не переносить с EDC17."),
     SINOTRUK_MC_CHINA_VI("SINOTRUK MC11/MC13 China VI","Сервисный материал дилера, не заводская таблица; не переносить на Euro V."),
+    EATON_FULLER_ADVANTAGE("Eaton Fuller Advantage · TRTS0980","Редакция 07.2024; ручной формат FC + FMI. Не считать FC номером SPN."),
+    EATON_ULTRASHIFT_PLUS("Eaton UltraShift PLUS · TRTS0940","Редакция 07.2024; ручной формат FC + FMI. Не переносить на FAST или ZF."),
     SCANIA_EMS_S6("Scania EMS-S6 — старый формат","Вторичная таблица EMS-S6; только коды в указанном буквенно-цифровом формате, не SPN и не мигающие коды. Требуется сверка по версии ЭБУ.")
 }
 data class TruckBulletinCode(val family: BulletinFamily,val code: String,val description: String,val source: String)
@@ -66,7 +68,15 @@ object TruckBulletinCatalog {
         TruckBulletinCode(BulletinFamily.WEICHAI_WISE15C,"P250B SPN 98 FMI 2","Недостоверное измерение уровня масла.",WEICHAI),
         TruckBulletinCode(BulletinFamily.WEICHAI_WISE15C,"P250D SPN 98 FMI 3","Высокий уровень сигнала датчика уровня масла.",WEICHAI),
         TruckBulletinCode(BulletinFamily.WEICHAI_WISE15C,"P250C SPN 98 FMI 4","Низкий уровень сигнала датчика уровня масла.",WEICHAI),
-        TruckBulletinCode(BulletinFamily.SINOTRUK_MC_CHINA_VI,"P20DD SPN 524003 FMI 1","Недостаточное давление топлива перед узлом HCI при активной регенерации; регенерация блокируется.",SINOTRUK)
+        TruckBulletinCode(BulletinFamily.SINOTRUK_MC_CHINA_VI,"P20DD SPN 524003 FMI 1","Недостаточное давление топлива перед узлом HCI при активной регенерации; регенерация блокируется.",SINOTRUK),
+        TruckBulletinCode(BulletinFamily.EATON_FULLER_ADVANTAGE,"FC 11 FMI 12","Самопроверка выявила внутренний сбой TECU.","https://productinfo.serviceranger4.com/books/TRTS0980/lang/en-us/section/TS4080FC11"),
+        TruckBulletinCode(BulletinFamily.EATON_FULLER_ADVANTAGE,"FC 12 FMI 13","Контроллер не определил корректную конфигурацию КПП.","https://productinfo.serviceranger4.com/books/TRTS0980/lang/en-us/section/TS4080FC12"),
+        TruckBulletinCode(BulletinFamily.EATON_ULTRASHIFT_PLUS,"FC 63 FMI 1","Переключение не завершилось; ток двигателя выбора передачи ниже ожидаемого.","https://productinfo.serviceranger4.com/books/TRTS0940/lang/en-us/section/TS4080FC63"),
+        TruckBulletinCode(BulletinFamily.EATON_ULTRASHIFT_PLUS,"FC 63 FMI 5","Переключение не завершилось; низкий ток и обнаружен обрыв либо замыкание на массу.","https://productinfo.serviceranger4.com/books/TRTS0940/lang/en-us/section/TS4080FC63"),
+        TruckBulletinCode(BulletinFamily.EATON_ULTRASHIFT_PLUS,"FC 63 FMI 6","Обнаружено замыкание цепи двигателя переключения на питание.","https://productinfo.serviceranger4.com/books/TRTS0940/lang/en-us/section/TS4080FC63"),
+        TruckBulletinCode(BulletinFamily.EATON_ULTRASHIFT_PLUS,"FC 63 FMI 12","Переключение не завершилось; выявлены колебания напряжения питания TECU.","https://productinfo.serviceranger4.com/books/TRTS0940/lang/en-us/section/TS4080FC63"),
+        TruckBulletinCode(BulletinFamily.EATON_ULTRASHIFT_PLUS,"FC 99 FMI 12","Фактическое положение пальца переключения не соответствует заданному.","https://productinfo.serviceranger4.com/books/TRTS0940/lang/en-us/section/TS4080FC99"),
+        TruckBulletinCode(BulletinFamily.EATON_ULTRASHIFT_PLUS,"FC 99 FMI 14","Запрошенная передача не соответствует текущему положению механизма.","https://productinfo.serviceranger4.com/books/TRTS0940/lang/en-us/section/TS4080FC99")
     )
     // Preserve all code components. No conversion of P-code suffixes or MID/PID to SPN.
     fun lookup(family: BulletinFamily,input: String): TruckBulletinCode? {
