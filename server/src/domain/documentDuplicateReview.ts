@@ -29,7 +29,7 @@ export interface DocumentReviewPair {
   reasons: DocumentReviewReason[];
 }
 
-const opaque = (s: unknown): s is string =>
+export const validDocumentIdentity = (s: unknown): s is string =>
   typeof s === 'string' && s.length > 0 && s.length <= 160 && s.trim() === s && !/[\x00-\x1f\x7f]/.test(s);
 const validDate = (s: unknown): s is string => {
   if (typeof s !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
@@ -39,24 +39,24 @@ const validDate = (s: unknown): s is string => {
 const exactAmount = (n: unknown): n is number => typeof n === 'number' && Number.isSafeInteger(n);
 const validCurrency = (s: unknown): s is string => typeof s === 'string' && /^[A-Z]{3}$/.test(s);
 const providerValid = (p: FinancialDocumentEvidence['provider']) =>
-  p !== null && opaque(p.namespace) && opaque(p.documentId);
-const same = (a: unknown, b: unknown) => opaque(a) && opaque(b) && a === b;
+  p !== null && validDocumentIdentity(p.namespace) && validDocumentIdentity(p.documentId);
+const same = (a: unknown, b: unknown) => validDocumentIdentity(a) && validDocumentIdentity(b) && a === b;
 const order = (a: string, b: string) => a < b ? -1 : a > b ? 1 : 0;
 
-function fieldValues(d: FinancialDocumentEvidence): (string | number | null)[] {
+export function documentFieldValues(d: FinancialDocumentEvidence): (string | number | null)[] {
   return [
-    opaque(d.issuerId) ? d.issuerId : null,
-    opaque(d.recipientId) ? d.recipientId : null,
-    opaque(d.kind) ? d.kind : null,
-    opaque(d.number) ? d.number : null,
+    validDocumentIdentity(d.issuerId) ? d.issuerId : null,
+    validDocumentIdentity(d.recipientId) ? d.recipientId : null,
+    validDocumentIdentity(d.kind) ? d.kind : null,
+    validDocumentIdentity(d.number) ? d.number : null,
     validDate(d.issuedOn) ? d.issuedOn : null,
     validCurrency(d.currency) ? d.currency : null,
     exactAmount(d.totalMinor) ? d.totalMinor : null,
   ];
 }
 
-function compare(a: FinancialDocumentEvidence, b: FinancialDocumentEvidence): DocumentReviewPair | null {
-  const x = fieldValues(a), y = fieldValues(b);
+export function compareDocumentEvidence(a: FinancialDocumentEvidence, b: FinancialDocumentEvidence): DocumentReviewPair | null {
+  const x = documentFieldValues(a), y = documentFieldValues(b);
   const sameProvider = providerValid(a.provider) && providerValid(b.provider)
     && a.provider!.namespace === b.provider!.namespace && a.provider!.documentId === b.provider!.documentId;
   const sameIssuer = same(a.issuerId, b.issuerId);
@@ -103,11 +103,11 @@ export interface DocumentReviewScan {
 // and repeated canonical IDs; neither is evidence of a duplicate document.
 // Results are deterministic and bounded; no mutation or automatic decision.
 export function scanDocumentDuplicates(scopeId: string, input: readonly FinancialDocumentEvidence[]): DocumentReviewScan {
-  if (!opaque(scopeId) || input.length > DOCUMENT_REVIEW_MAX_RECORDS)
+  if (!validDocumentIdentity(scopeId) || input.length > DOCUMENT_REVIEW_MAX_RECORDS)
     throw new Error('Invalid document review scope or batch size');
   const seen = new Set<string>();
   for (const row of input) {
-    if (row.scopeId !== scopeId || !opaque(row.recordId) || seen.has(row.recordId))
+    if (row.scopeId !== scopeId || !validDocumentIdentity(row.recordId) || seen.has(row.recordId))
       throw new Error('Invalid or repeated canonical document identity');
     seen.add(row.recordId);
   }
@@ -116,7 +116,7 @@ export function scanDocumentDuplicates(scopeId: string, input: readonly Financia
   let matchedPairs = 0;
   for (let i = 0; i < rows.length; i++) {
     for (let j = i + 1; j < rows.length; j++) {
-      const match = compare(rows[i], rows[j]);
+      const match = compareDocumentEvidence(rows[i], rows[j]);
       if (!match) continue;
       matchedPairs++;
       if (pairs.length < DOCUMENT_REVIEW_MAX_PAIRS) pairs.push(match);
@@ -124,7 +124,7 @@ export function scanDocumentDuplicates(scopeId: string, input: readonly Financia
   }
   return {
     scannedRecords: rows.length,
-    incompleteRecords: rows.filter(d => fieldValues(d).includes(null)).length,
+    incompleteRecords: rows.filter(d => documentFieldValues(d).includes(null)).length,
     pairs, matchedPairs, truncated: matchedPairs > pairs.length,
   };
 }
