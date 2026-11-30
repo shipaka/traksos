@@ -48,3 +48,11 @@ test('independent trailer identity only for trailer reports',()=>{
   assert.equal(r.match(m,p)?.route.auth,true);
  assert.equal(r.match('GET','/api/mini/trailers')?.route.auth,false);
 });
+
+ test('private trailer reports accept independently identified offline UDS CAN formats only on front/direct routes',()=>{
+  for(const format of ['UDS_ISOTP','CAN_ENVELOPE_UDS','CAN_WINDOW_UDS']){
+    const report={...base,vehicle:'TRAILER',format,garageTrailerId:id};
+    for(const route of ['TRAILER_FRONT','TRAILER_DIRECT']) assert.equal(privateReport.safeParse({...report,route}).success,true);
+    for(const route of ['TRAILER_SIDE','TRAILER_UNKNOWN','TRUCK_PORT']) assert.equal(privateReport.safeParse({...report,route}).success,false);
+  }
+});

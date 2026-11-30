@@ -68,3 +68,15 @@ test('structured decoder tokens are bounded and tied to the protocol',()=>{
   {format:'KWP_TRACE',tokenKind:'UDS_RECORD',token:'DTC 123456 ST 08'}])
   assert.equal(miniEvent.safeParse({...truck,...patch}).success,false);
 });
+
+ test('trailer offline UDS CAN imports retain route and token constraints',()=>{
+  const formats=['UDS_ISOTP','CAN_ENVELOPE_UDS','CAN_WINDOW_UDS'];
+  for(const format of formats) for(const route of ['TRAILER_FRONT','TRAILER_DIRECT']){
+    const event={...row,route,format,tokenKind:'UDS_RECORD',token:'DTC 123456 ST 01'};
+    assert.equal(miniEvent.safeParse(event).success,true);
+    assert.equal(miniEvent.safeParse({...event,tokenKind:'UDS_NRC',token:'NRC 31'}).success,true);
+    assert.equal(miniEvent.safeParse({...event,route:'TRAILER_SIDE'}).success,false);
+    assert.equal(miniEvent.safeParse({...event,route:'TRAILER_UNKNOWN'}).success,false);
+    assert.equal(miniEvent.safeParse({...event,tokenKind:'J1939_RECORD',token:'SA 3 DM1 9D0003 CM 0'}).success,false);
+  }
+});

@@ -18,8 +18,9 @@ export const miniEvent=z.object({
   apkVersion:z.number().int().min(1).max(2147483647)
 }).strict().superRefine((v,ctx)=>{
   const allowed=v.route==='TRUCK_PORT'?formats:
-    v.route==='TRAILER_SIDE'||v.route==='TRAILER_DIRECT'?['UDS','UDS_IDENTITY','KWP','KWP_TRACE','KWP_PASSIVE','UNKNOWN']:
-    v.route==='TRAILER_FRONT'?['UDS','UDS_IDENTITY','UNKNOWN']:['UNKNOWN'];
+    v.route==='TRAILER_SIDE'?['UDS','UDS_IDENTITY','KWP','KWP_TRACE','KWP_PASSIVE','UNKNOWN']:
+    v.route==='TRAILER_DIRECT'?['UDS','UDS_IDENTITY','UDS_ISOTP','CAN_ENVELOPE_UDS','CAN_WINDOW_UDS','KWP','KWP_TRACE','KWP_PASSIVE','UNKNOWN']:
+    v.route==='TRAILER_FRONT'?['UDS','UDS_IDENTITY','UDS_ISOTP','CAN_ENVELOPE_UDS','CAN_WINDOW_UDS','UNKNOWN']:['UNKNOWN'];
   const j1939=/^SA (0|[1-9][0-9]{0,2}) (DM[12]) [0-9A-F]{6} CM [01]$/.exec(v.token);
   const j1587=/^MID ([1-9][0-9]{2}) DTC [0-9A-F]{4}$/.exec(v.token);
   const udsFormats=['UDS','UDS_ISOTP','CAN_ENVELOPE_UDS','CAN_WINDOW_UDS'];

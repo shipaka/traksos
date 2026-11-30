@@ -22,10 +22,13 @@ object AutocomRecordedRouter {
     fun routes(kind: VehicleKind) = AutocomRecordedRoute.entries.filter { it.kind == kind }
     fun formats(route: AutocomRecordedRoute): List<AutocomRecordedFormat> = when(route) {
         AutocomRecordedRoute.TRUCK_PORT -> AutocomRecordedFormat.entries.toList()
-        AutocomRecordedRoute.TRAILER_SIDE, AutocomRecordedRoute.TRAILER_DIRECT ->
+        AutocomRecordedRoute.TRAILER_SIDE ->
             listOf(AutocomRecordedFormat.UDS, AutocomRecordedFormat.UDS_IDENTITY, AutocomRecordedFormat.KWP, AutocomRecordedFormat.KWP_TRACE, AutocomRecordedFormat.KWP_PASSIVE, AutocomRecordedFormat.UNKNOWN)
-        AutocomRecordedRoute.TRAILER_FRONT ->
-            listOf(AutocomRecordedFormat.UDS, AutocomRecordedFormat.UDS_IDENTITY, AutocomRecordedFormat.UNKNOWN)
+        AutocomRecordedRoute.TRAILER_FRONT, AutocomRecordedRoute.TRAILER_DIRECT ->
+            listOf(AutocomRecordedFormat.UDS, AutocomRecordedFormat.UDS_IDENTITY,
+                AutocomRecordedFormat.UDS_ISOTP, AutocomRecordedFormat.CAN_ENVELOPE_UDS, AutocomRecordedFormat.CAN_WINDOW_UDS) +
+                (if(route==AutocomRecordedRoute.TRAILER_DIRECT) listOf(AutocomRecordedFormat.KWP, AutocomRecordedFormat.KWP_TRACE, AutocomRecordedFormat.KWP_PASSIVE) else emptyList()) +
+                AutocomRecordedFormat.UNKNOWN
         AutocomRecordedRoute.TRUCK_UNKNOWN, AutocomRecordedRoute.TRAILER_UNKNOWN ->
             listOf(AutocomRecordedFormat.UNKNOWN)
     }

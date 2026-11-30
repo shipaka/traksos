@@ -27,8 +27,9 @@ export const privateReport=z.object({
   location:z.object({lat:z.number().min(-90).max(90),lon:z.number().min(-180).max(180),
     capturedAt:z.number().int().min(0).max(4102444800000),accuracyM:z.number().min(0).max(100000)}).strict().nullable()
 }).strict().superRefine((v,ctx)=>{
-  const allowed=v.route==='TRUCK_PORT'||(v.route==='TRAILER_FRONT'&&['UDS','UDS_IDENTITY','UNKNOWN'].includes(v.format))||
-    (['TRAILER_SIDE','TRAILER_DIRECT'].includes(v.route)&&['UDS','UDS_IDENTITY','KWP','KWP_TRACE','KWP_PASSIVE','UNKNOWN'].includes(v.format))||
+  const allowed=v.route==='TRUCK_PORT'||(v.route==='TRAILER_FRONT'&&['UDS','UDS_IDENTITY','UDS_ISOTP','CAN_ENVELOPE_UDS','CAN_WINDOW_UDS','UNKNOWN'].includes(v.format))||
+    (v.route==='TRAILER_DIRECT'&&['UDS','UDS_IDENTITY','UDS_ISOTP','CAN_ENVELOPE_UDS','CAN_WINDOW_UDS','KWP','KWP_TRACE','KWP_PASSIVE','UNKNOWN'].includes(v.format))||
+    (v.route==='TRAILER_SIDE'&&['UDS','UDS_IDENTITY','KWP','KWP_TRACE','KWP_PASSIVE','UNKNOWN'].includes(v.format))||
     (v.route.endsWith('_UNKNOWN')&&v.format==='UNKNOWN');
   if(!v.route.startsWith(v.vehicle+'_')||!allowed||Buffer.byteLength(JSON.stringify(v),'utf8')>480000)
     ctx.addIssue({code:z.ZodIssueCode.custom,message:'Invalid report scope or size'});

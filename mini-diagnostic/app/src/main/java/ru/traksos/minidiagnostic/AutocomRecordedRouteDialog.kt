@@ -77,7 +77,9 @@ fun AutocomRecordedRouteDialog(kind: VehicleKind, vehicleLabel: String, onClose:
                 },enabled=!fileBusy,modifier=Modifier.fillMaxWidth()) { Text((if(route==option) "✓ " else "")+option.title) }
             }
             if(route==AutocomRecordedRoute.TRAILER_FRONT)
-                Text("Для ISO 7638 требуется проверенный преобразователь ISO 11992; полный UDS PDU можно разобрать только если формат уже установлен независимо.")
+                Text("Для ISO 7638 требуется проверенный преобразователь ISO 11992. Импорт UDS/ISO-TP допустим только для готовой записи, формат которой установлен независимо; это не декодер ISO 11992 и не подтверждение совместимости.")
+            if(route==AutocomRecordedRoute.TRAILER_DIRECT)
+                Text("CAN и K-line — только готовые записи известного формата. Выбор сервисного порта не определяет распиновку или протокол.")
             Text("Происхождение импортируемой записи")
             MiniCaptureOrigin.entries.forEach { option ->
                 TextButton(onClick={origin=option;result=null;saved=false;saveMessage=""}) {
