@@ -81,6 +81,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     var maker by remember { mutableStateOf<TruckCandidate?>(null) }
     var family by remember { mutableStateOf<String?>(null) }
     var demo by remember { mutableStateOf(false) }
+    var offlineOpen by remember { mutableStateOf(false) }
     fun refresh() {
         devices = runCatching { probe.paired() }.getOrDefault(emptyList())
         selected = null
@@ -92,6 +93,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     fun allowed() = Build.VERSION.SDK_INT < 31 ||
         context.checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED
     DisposableEffect(probe) { onDispose { probe.stop() } }
+    if (offlineOpen) TruckOfflineDialog(listOfNotNull(maker?.maker,family).joinToString(" · ").ifBlank { "Модель не выбрана" }) { offlineOpen=false }
     if (demo) {
         BackHandler { demo = false }
         Column(Modifier.fillMaxSize()) {
@@ -149,6 +151,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 }
             }
             Text("Выбор модели не подтверждает совместимость. Профили ЭБУ ещё проверяются.")
+            OutlinedButton(onClick={offlineOpen=true},enabled=!busy,modifier=Modifier.fillMaxWidth()) { Text("Разбор записанных ответов и журнал") }
         } else {
             Text("ISO 7638 — через проверенный конвертер ISO 11992; боковой / прямой разъём — только по подтверждённому профилю.")
             OutlinedButton(onClick = { demo = true }, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
