@@ -1,0 +1,95 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { setup } from './helpers.ts';
+import { Router, type AuthUser } from '../src/http/router.ts';
+import { registerTochkaCounterpartyReviewRoutes } from '../src/http/tochkaCounterpartyReviewRoutes.ts';
+import { readTochkaCounterpartyReview, type TochkaCounterpartyReviewDeps } from '../src/services/tochkaCounterpartyReview.ts';
+
+const now = '2026-12-01T10:00:00.000Z';
+const deps = (): TochkaCounterpartyReviewDeps => ({
+  now: () => new Date(now), readTimeoutMs: 1000,
+  policy: { requiredFields: ['inn','kpp','legalName','bankDetails'],
+    sources: [{ sourceId: 'registry', fields: ['inn','kpp','legalName'], maxAgeMs: 60000 }] },
+  readEvidence: async ({ scopeId, counterpartyId, buyerInn }) => ({
+    coverage: 'complete',
+    observations: [{ scopeId, counterpartyId, sourceId: 'registry', evidenceId: 'synthetic-1',
+      observedAt: now, values: { inn: buyerInn, kpp: '770101001', legalName: 'Synthetic company' } }],
+  }),
+});
+async function fixture(t: Awaited<ReturnType<typeof setup>>) {
+  const admin = await t.login('+79990000001');
+  const customer = await t.login('+79996669991');
+  const worker = await t.login('+79996669992','master');
+  const actor = await t.db.one<AuthUser>('select id,phone,name,roles,status,owner_id from users where id=$1',[admin.id]);
+  assert.ok(actor);
+  const order = await t.db.one<{id:string}>(
+    "insert into orders(client_id,created_by,performer_id,service,zone_id,status) values ($1,$1,$2,'electric','spb','completed') returning id",
+    [customer.id,worker.id]); assert.ok(order);
+  const payment = await t.db.one<{id:string}>(
+    "insert into payments(order_id,kind,method,amount,client_fee,total,status,provider,idempotency_key) values ($1,'work','invoice',1000000,50000,1050000,'pending','invoice',$2) returning id",
+    [order.id,'counterparty-test-'+order.id]); assert.ok(payment);
+  await t.db.query(
+    "insert into tochka_invoice_documents(payment_id,order_id,invoice_number,buyer_inn,total_kopecks,status,created_by) values ($1,$2,$3,'7701234567',1050000,'sending',$4)",
+    [payment.id,order.id,'TS-'+payment.id,admin.id]);
+  return { actor, paymentId: payment.id, customerId: customer.id };
+}
+test('local historical INN can match but missing historical fields prevent a complete review', { timeout: 60000 }, async () => {
+  const t = await setup();
+  try {
+    const { actor, paymentId, customerId } = await fixture(t);
+    const options = deps();
+    const reader = options.readEvidence;
+    options.readEvidence = async (input, signal) => {
+      assert.equal(input.scopeId, customerId);
+      assert.equal(input.counterpartyId, 'tochka-invoice:'+paymentId);
+      assert.equal(input.buyerInn, '7701234567');
+      return reader(input, signal);
+    };
+    const result = await readTochkaCounterpartyReview(t.db, actor, paymentId, options);
+    assert.equal(result.status,'requires_review');
+    assert.equal(result.snapshotCoverage,'partial');
+    assert.equal(result.evidenceCoverage,'complete');
+    assert.equal(result.fields[0].status,'matched');
+    assert.ok(result.fields.slice(1).every(f=>f.status==='missing_document'));
+    assert.equal(result.paymentAuthorized,false);
+    assert.equal(JSON.stringify(result).includes('7701234567'),false);
+    assert.equal(JSON.stringify(result).includes('Synthetic company'),false);
+    assert.equal((await t.db.one<{status:string}>('select status from payments where id=$1',[paymentId]))?.status,'pending');
+    const router = new Router();
+    registerTochkaCounterpartyReviewRoutes(router,t.db);
+    const route = '/api/admin/payments/'+paymentId+'/counterparty-review';
+    assert.equal(router.match('GET',route),null);
+    registerTochkaCounterpartyReviewRoutes(router,t.db,{enabled:true,evidence:options});
+    assert.ok(router.match('GET',route));
+  } finally { await t.close(); }
+});
+test('source failure, wrong scope, snapshot change and revoked admin never yield a complete review', { timeout: 60000 }, async () => {
+  const t = await setup();
+  try {
+    const { actor, paymentId } = await fixture(t);
+    const options = deps();
+    let calls = 0;
+    const failure = { ...options, readEvidence: async () => { calls++; throw new Error('secret source error'); } };
+    await assert.rejects(readTochkaCounterpartyReview(t.db,{...actor,roles:['client']},paymentId,failure),/Нет доступа/);
+    assert.equal(calls,0);
+    const result = await readTochkaCounterpartyReview(t.db,actor,paymentId,failure);
+    assert.equal(result.evidenceCoverage,'unavailable');
+    assert.equal(result.fields[0].status,'missing_evidence');
+    assert.equal(JSON.stringify(result).includes('secret source error'),false);
+    const foreign = { ...options, readEvidence: async (input: Parameters<typeof options.readEvidence>[0], signal: AbortSignal) => {
+      const data = await options.readEvidence(input,signal);
+      return {...data, observations: data.observations.map(r=>({...r,scopeId:'foreign'}))};
+    }};
+    assert.equal((await readTochkaCounterpartyReview(t.db,actor,paymentId,foreign)).evidenceCoverage,'unavailable');
+    const changing = { ...options, readEvidence: async (input: Parameters<typeof options.readEvidence>[0], signal: AbortSignal) => {
+      await t.db.query("update tochka_invoice_documents set buyer_inn='7701234568' where payment_id=$1",[paymentId]);
+      return options.readEvidence(input,signal);
+    }};
+    await assert.rejects(readTochkaCounterpartyReview(t.db,actor,paymentId,changing),/Документ изменился/);
+    const revoked = { ...options, readEvidence: async (input: Parameters<typeof options.readEvidence>[0], signal: AbortSignal) => {
+      await t.db.query("update users set roles=array['client']::text[] where id=$1",[actor.id]);
+      return options.readEvidence(input,signal);
+    }};
+    await assert.rejects(readTochkaCounterpartyReview(t.db,actor,paymentId,revoked),/Нет доступа/);
+  } finally { await t.close(); }
+});
