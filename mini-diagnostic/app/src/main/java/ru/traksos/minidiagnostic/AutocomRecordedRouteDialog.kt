@@ -37,7 +37,11 @@ fun AutocomRecordedRouteDialog(kind: VehicleKind, vehicleLabel: String, onClose:
                 OutlinedTextField(source,{if(it.length<=3){source=it;result=null}},
                     label={Text("Адрес источника SA, 0–253")},singleLine=true)
             }
+            if(format==AutocomRecordedFormat.UDS_ISOTP) {
+                OutlinedTextField(source,{if(it.length<=160){source=it;result=null}},label={Text("CAN ID ответов, через запятую")},singleLine=true)
+            }
             Text(when(format) {
+                AutocomRecordedFormat.UDS_ISOTP -> "Одна шина Classical CAN, normal addressing. Время в мс, 3 или 8 HEX-цифр CAN ID, байты. Укажите адреса ответов из документации; Flow Control не проверяется."
                 AutocomRecordedFormat.J1939_CAPTURE -> "Время в мс, 8 HEX-цифр CAN ID, байты; одна шина."
                 AutocomRecordedFormat.KWP -> "Полный кадр с контрольной суммой; без интерпретации DTC."
                 AutocomRecordedFormat.UNKNOWN -> "Неизвестный формат не преобразуется в коды ошибок."
