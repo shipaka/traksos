@@ -26,16 +26,21 @@ export function SupportDiagnosticPreview({draft,approved,onApprovalChange,disabl
   return <fieldset disabled={disabled}>
     <legend>Технические сведения (необязательно)</legend>
     <p>Проверьте данные перед отправкой. Они помогут разобраться с проблемой, но не подтверждают причину сбоя.</p>
-    <dl>
+    <SupportDiagnosticDetails draft={safe}/>
+    <p>Адрес страницы, пароль, телефон, платёжные данные и скриншоты не включаются в это приложение к обращению.</p>
+    <label><input type="checkbox" checked={checked}
+      onChange={event=>onApprovalChange(event.currentTarget.checked?draft:null)}/> Приложить указанные технические сведения</label>
+  </fieldset>;
+}
+
+/** Read-only display of a validated coarse snapshot. */
+export function SupportDiagnosticDetails({draft:safe}:{draft:SupportDiagnosticDraft}) {
+  return <dl>
       <dt>Экран</dt><dd>{screenLabels[safe.screen]}</dd>
       <dt>Платформа</dt><dd>{safe.platform==='web'?'Веб':'Android'}</dd>
       <dt>Версия сборки</dt><dd style={{overflowWrap:'anywhere'}}>{safe.buildSha}</dd>
       <dt>Время (UTC)</dt><dd>{safe.capturedAt}</dd>
       <dt>Тип проблемы</dt><dd>{categoryLabels[safe.category]}</dd>
       {safe.requestId && <><dt>Идентификатор запроса</dt><dd style={{overflowWrap:'anywhere'}}>{safe.requestId}</dd></>}
-    </dl>
-    <p>Адрес страницы, пароль, телефон, платёжные данные и скриншоты не включаются в это приложение к обращению.</p>
-    <label><input type="checkbox" checked={checked}
-      onChange={event=>onApprovalChange(event.currentTarget.checked?draft:null)}/> Приложить указанные технические сведения</label>
-  </fieldset>;
+    </dl>;
 }
