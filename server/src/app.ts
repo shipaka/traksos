@@ -80,6 +80,8 @@ export interface Deps {
   now?: () => Date;
   /** Server-controlled route ETA, never supplied by a performer or a client. */
   verifiedRoadEta?: VerifiedRoadEta;
+  /** Opt-in candidate for client order delay advisory; disabled by default. */
+  orderDelayAdvisoryEnabled?: boolean;
 }
 
 const money = z.number().int().nonnegative();
@@ -93,7 +95,8 @@ export function createApp(d: Deps) {
   const auth = new AuthService(d.db, d.sms, now, settings);
   const operatorDemo = new OperatorDemoAccess(d.db, now);
   const profiles = new ProfilesService(d.db, settings, now);
-  const orders = new OrdersService(d.db, settings, notifier, now);
+  const orders = new OrdersService(d.db, settings, notifier, now,
+    d.orderDelayAdvisoryEnabled === true && !config.sandboxInstance);
   const orderPhotos = new OrderPhotosService(d.db, orders);
   const ecuHandoffs = new EcuHandoffService(d.db, notifier, now);
   const continuations = new OrderContinuationService(d.db, notifier, now);
