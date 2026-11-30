@@ -8,7 +8,7 @@ export type CustomerDelayNotice = { trigger: 'performer_reported' | 'control_int
   { trigger: 'search_constraints'; advisory: OrderDelayAdvisory; validForMs: number };
 type CurrentOrder = Parameters<typeof overdueOrderStage>[0] & { reported: boolean; wave: number; waveData: unknown; activeInvitations: boolean };
 type ExpectedOrder = Pick<CurrentOrder, 'id' | 'status' | 'service' | 'performer_id' |
-  'accepted_at' | 'en_route_at' | 'dispatch_started_at'>;
+  'accepted_at' | 'en_route_at' | 'dispatch_started_at' | 'auction_until'> & { sos_dispatch_stage?: number };
 const stamp = (value: string | Date | null) => value == null ? null : new Date(value).getTime();
 
 // Same SQL snapshot for live customer ACL, active stage and current assignment's report.
@@ -50,7 +50,8 @@ export async function readCustomerOrderDelay(db: Queryable, user: AuthUser,
       stamp(row.dispatch_started_at) !== stamp(expected.dispatch_started_at)) return null;
   // The latest current wave may explain an empty search before its deadline.
   // Never reuse earlier attempts, expired rounds or a round with live offers.
-  const wave = phase === 'search' && row.is_sos && row.dispatch_started_at && row.auction_until
+  const wave = phase === 'search' && row.is_sos && row.dispatch_started_at && row.auction_until &&
+      stamp(row.auction_until) === stamp(expected.auction_until) && row.wave === Number(expected.sos_dispatch_stage ?? 0)+1
     ? readWaveEvidence(row.waveData, { orderId: row.id,
       attemptStartedAtMs: stamp(row.dispatch_started_at)!, nowMs: now.getTime(),
       untilMs: stamp(row.auction_until)!, wave: row.wave, activeInvitations: row.activeInvitations !== false })
