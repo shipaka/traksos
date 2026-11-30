@@ -1,6 +1,7 @@
 import {z} from 'zod';
 import type {Db} from '../db/index.ts';
 import {bad,forbidden,parse,type AuthedCtx,type Router} from './router.ts';
+import {vehicleMaintenancePassportCapability} from '../services/vehicleMaintenancePassportCapability.ts';
 import {VehicleMaintenancePassport} from '../services/vehicleMaintenancePassport.ts';
 
 const uuid=z.string().uuid().transform(v=>v.toLowerCase());
@@ -22,6 +23,11 @@ function queryValues(query:URLSearchParams,allowed:ReadonlySet<string>){
 export function registerVehicleMaintenancePassportRoutes(r:Router,db:Db,options:{enabled?:boolean}={}){
   if(options.enabled!==true||db.driver!=='pg')return false;
   const passport=new VehicleMaintenancePassport(db);
+  r.get('/api/vehicles/:vehicleId/maintenance-passport/capability',true,async(c:AuthedCtx)=>{
+    queryValues(c.query,new Set());
+    const vehicleId=parse(uuid,c.params.vehicleId);
+    return vehicleMaintenancePassportCapability(db,true,c.user,vehicleId);
+  });
   const owner=(c:AuthedCtx)=>{
     if(!c.user||c.user.status!=='active'||c.user.owner_id!==null||
       !c.user.roles.includes('client')||c.user.roles.includes('driver'))
