@@ -56,10 +56,14 @@ function nextRevision(old:AlertCase){
  * a candidate supplied by a client. No automatic close or reopen.
  */
 export async function scanExternalCostAlert(db:Db,actor:AuthUser,input:ExternalCostQuery,now=()=>new Date()){
+  return db.tx(q=>scanExternalCostAlertInTransaction(q,actor,input,now));
+}
+
+/** Internal transaction composition for the scheduler; no HTTP entry point. */
+export async function scanExternalCostAlertInTransaction(q:Queryable,actor:AuthUser,input:ExternalCostQuery,now=()=>new Date()){
   checkActor(actor);
   const asOf=now().toISOString().slice(0,10);
   validateExternalCostQuery(input,asOf);
-  return db.tx(async q=>{
     const scopeId=await lockScope(q,actor,input);
     const snapshot=await source.readAuthorizedSnapshot(q,actor.id,input);
     if(snapshot.status==='denied')throw forbidden();
@@ -86,8 +90,19 @@ export async function scanExternalCostAlert(db:Db,actor:AuthUser,input:ExternalC
     }
     if(!updated)throw conflict('expense_alert_write','Не удалось сохранить наблюдение.');
     await history(q,actor,old?'changed':'observed','Сверенные расходы превысили заданный порог.',old,updated);
+    if(old&&updated.state!=='resolved')await notifyResponsible(q,scopeId,updated);
     return {status:old?'updated' as const:'created' as const,alert:updated};
-  });
+}
+
+/** Existing durable inbox, in the same transaction as the unique case revision.
+ * Generic content is safe even if a grant is subsequently revoked.
+ * No push attempt or raw financial payload. */
+async function notifyResponsible(q:Queryable,scopeId:string,row:AlertCase){
+  if(!row.responsibleId||row.state==='resolved')return;
+  await q.query(`insert into notifications(user_id,kind,title,body,data)
+    select u.id,'external_cost_review','Требуется проверка','Откройте административный раздел для проверки доступных задач.','{}'::jsonb
+    from users u join external_expense_read_grants g on g.user_id=u.id and g.scope_id=$1 and g.revoked_at is null
+    where u.id=$2 and u.status='active' and u.deleted_at is null and 'admin'=any(u.roles) and u.admin_preview_until is null`,[scopeId,row.responsibleId]);
 }
 
 /** Explicit human decisions, optimistic revision, no financial side effects.
@@ -129,6 +144,7 @@ export async function updateExternalCostAlert(db:Db,actor:AuthUser,scope:Expense
       [old.id,scopeId,state,responsibleId]);
     if(!updated)throw conflict('expense_alert_write','Не удалось сохранить действие.');
     await history(q,actor,cmd.action,cmd.reason.trim(),old,updated);
+    if(cmd.action==='assign'||cmd.action==='reopen')await notifyResponsible(q,scopeId,updated);
     return updated;
   });
 }

@@ -60,6 +60,9 @@ test('PG alert lifecycle deduplicates scans, requires explicit scope grants and 
     const reopened=await updateExternalCostAlert(t.db,actor,scope,{id,expectedRevision:5,action:'reopen',reason:'Further accounting review'});
     assert.equal(reopened.state,'open');
     assert.equal(reopened.revision,6);
+    const inbox=await t.db.query<{data:unknown;body:string}>("select data,body from notifications where user_id=$1 and kind='external_cost_review'",[b.id]);
+    assert.equal(inbox.length,3); // assignment, changed observation, reopen; not duplicate scan
+    assert.doesNotMatch(JSON.stringify(inbox),/synthetic-invoice|15000|billing:p1/);
     const audit=await t.db.query<{action:string}>('select action from external_expense_alert_history where alert_id=$1 order by revision',[id]);
     assert.deepEqual(audit.map(x=>x.action),['observed','assign','acknowledge','changed','resolve','reopen']);
     await assert.rejects(t.db.query('delete from external_expense_alert_history where alert_id=$1',[id]));
