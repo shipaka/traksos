@@ -8,17 +8,23 @@ type State={generation:number;token:string;status:'loading'|'error'|'ready';data
 // Only mount when the canonical order detail explicitly advertises availability.
 // This card is read-only; the server still independently authorizes each read.
 export function OrderPartsRecommendationPanel(props:Props){
-  const [,setAuthEpoch]=useState(0);
+  if(props.enabled!==true||!getToken()||!isPartsViewId(props.accountId)||!isPartsViewId(props.orderId)||
+      !isPartsViewId(props.vehicleId)||!['client','master'].includes(props.role))return null;
+  return <BoundPanel key={JSON.stringify([props.accountId,props.role,props.orderId,props.vehicleId])}
+    orderId={props.orderId} vehicleId={props.vehicleId}/>;
+}
+function BoundPanel({orderId,vehicleId}:{orderId:string;vehicleId:string}){
+  const [token]=useState(getToken);
+  const [revoked,setRevoked]=useState(false);
   useEffect(()=>{
-    const changed=()=>setAuthEpoch(value=>value+1);
+    const changed=()=>setRevoked(true);
     window.addEventListener('traksos-auth-external-change',changed);
     return ()=>window.removeEventListener('traksos-auth-external-change',changed);
   },[]);
-  const token=getToken();
-  if(props.enabled!==true||!token||!isPartsViewId(props.accountId)||!isPartsViewId(props.orderId)||
-      !isPartsViewId(props.vehicleId)||!['client','master'].includes(props.role))return null;
-  return <ReadPanel key={JSON.stringify([props.accountId,props.role,props.orderId,props.vehicleId,token])}
-    orderId={props.orderId} vehicleId={props.vehicleId} token={token}/>;
+  // Do not bind old order/account props to a newly installed bearer token.
+  // Reopen the order after a session change.
+  if(revoked||!token||getToken()!==token)return null;
+  return <ReadPanel orderId={orderId} vehicleId={vehicleId} token={token}/>;
 }
 function ReadPanel({orderId,vehicleId,token}:{orderId:string;vehicleId:string;token:string}){
   const [generation,setGeneration]=useState(0);
