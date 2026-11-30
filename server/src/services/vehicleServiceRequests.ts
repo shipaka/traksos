@@ -1,7 +1,8 @@
-import type { Db, Row } from '../db/index.ts';
+import type { Db, Row, Queryable } from '../db/index.ts';
 import type { AuthUser } from '../http/router.ts';
 import { forbidden, notFound, bad } from '../http/router.ts';
 
+export type ManualInsuranceInput = {agentId:string; details:{ applicant:{firstName:string;lastName:string;middleName?:string}; vehicle:Record<string,string>; consentAt?:string}};
 export type VehicleServiceKind = 'insurance' | 'inspection';
 export type VehicleServiceStatus = 'submitted' | 'in_review' | 'need_documents' | 'sent_to_partner' | 'completed' | 'rejected' | 'cancelled';
 
@@ -68,7 +69,12 @@ export class VehicleServiceRequests {
   }
 
   async create(user: AuthUser, vehicleId: string | undefined, kind: VehicleServiceKind, comment?: string,
-    insurance?: {agentId:string; details:{ applicant:{firstName:string;lastName:string;middleName?:string}; vehicle:Record<string,string>; consentAt?:string}}) {
+    insurance?: ManualInsuranceInput) {
+    return this.db.tx(q => this.createInTransaction(q,user,vehicleId,kind,comment,insurance));
+  }
+
+  /** Internal reuse only; caller owns the enclosing transaction. */
+  async createInTransaction(q:Queryable,user:AuthUser,vehicleId:string|undefined,kind:VehicleServiceKind,comment?:string,insurance?:ManualInsuranceInput) {
     // A logged-in staff or contractor account is not a customer. Enforce
     // the same customer boundary in the SERVICE, even if the UI is bypassed.
     if (!user.roles?.some(role => role === 'client' || role === 'driver'))
@@ -76,7 +82,6 @@ export class VehicleServiceRequests {
     const owner = user.owner_id ?? user.id;
     if (!vehicleId && (!insurance || kind !== 'insurance')) throw bad('bad_vehicle', 'Выберите автомобиль');
     // Lock the owner before duplicate lookup: simultaneous insurance submissions cannot create two identical cars.
-    return this.db.tx(async (q) => {
       let resolvedId = vehicleId;
       if (!resolvedId) {
         if (user.owner_id) throw forbidden('Добавить автомобиль в парк может только владелец');
@@ -159,7 +164,6 @@ export class VehicleServiceRequests {
       if(insurance)await q.query(`insert into insurance_thread_messages(request_id,sender_id,kind,body)
          values ($1,$2,'status','Заявка получена страховым агентом')`,[created.id,user.id]);
       return created;
-    });
   }
 
   async cancel(user: AuthUser, id: string) {

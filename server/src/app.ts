@@ -5,6 +5,7 @@ import { z } from 'zod';
 import type { Db } from './db/index.ts';
 import { registerVehicleMaintenancePassportRoutes } from './http/vehicleMaintenancePassportRoutes.ts';
 import { registerFleetCostRoutes } from './http/fleetCostRoutes.ts';
+import { registerInsuranceGroupRoutes } from './http/insuranceGroupRoutes.ts';
 import { Router, parse, readBody, send, errorBody, forbidden, bad, notFound, HttpError, type Ctx, type AuthedCtx } from './http/router.ts';
 import { Hub } from './realtime/hub.ts';
 import type { SmsProvider } from './providers/sms.ts';
@@ -86,6 +87,8 @@ export interface Deps {
   vehicleMaintenancePassportEnabled?: boolean;
   /** Explicit opt-in; production composition leaves this disabled. */
   fleetCostComparisonEnabled?: boolean;
+  /** Explicit staged opt-in; production composition leaves this absent. */
+  insuranceGroupPolicy?: {maxVehicles:number};
 }
 
 const money = z.number().int().nonnegative();
@@ -1126,18 +1129,27 @@ export function createApp(d: Deps) {
     engineNumber: z.string().trim().max(80), trailerPlate: z.string().trim().max(30),
     registrationRegion: z.string().trim().max(90), usage: z.string().trim().max(120),
   }).strict();
+  const manualInsuranceSchema = z.object({
+    agentId:z.string().uuid(),
+    consentToPartner:z.literal(true),
+    details:z.object({
+      applicant:z.object({firstName:z.string().trim().min(1).max(90),
+        lastName:z.string().trim().min(1).max(90), middleName:z.string().trim().max(90).optional()}),
+      vehicle:truckInsuranceFields,
+    }),
+  });
+  registerInsuranceGroupRoutes(r,d.db,{
+    enabled:d.insuranceGroupPolicy!==undefined,
+    maxVehicles:d.insuranceGroupPolicy?.maxVehicles,
+    parseManualInsurance:value=>parse(manualInsuranceSchema,value),
+    notifyCreated:({ownerId,agentId,vehicleId,requestId})=>{
+      notifier.live([ownerId,agentId],{type:'vehicle_service',vehicleId,requestId});
+    },
+  });
   r.post('/api/vehicle-service-requests', true, async (c: AuthedCtx) => {
     const b = parse(z.object({
       vehicleId: z.string().uuid().optional(), kind: vehicleRequestKind, comment: z.string().max(2000).optional(),
-      insurance: z.object({
-        agentId:z.string().uuid(),
-        consentToPartner:z.literal(true),
-        details:z.object({
-          applicant:z.object({firstName:z.string().trim().min(1).max(90),
-            lastName:z.string().trim().min(1).max(90), middleName:z.string().trim().max(90).optional()}),
-          vehicle:truckInsuranceFields,
-        }),
-      }).optional(),
+      insurance: manualInsuranceSchema.optional(),
     }), c.body);
     const created = await vehicleRequests.create(c.user,b.vehicleId,b.kind,b.comment,b.insurance ? {...b.insurance,details:{...b.insurance.details,consentAt:new Date().toISOString()}} : undefined);
     const recipients = await vehicleRequests.recipients(created!);
