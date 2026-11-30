@@ -10,6 +10,7 @@ import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.ParcelUuid
+import android.os.SystemClock
 import java.util.UUID
 
 // Foreground, explicitly initiated USB-only bench check. Writes only to the simulated bench service.
@@ -22,6 +23,8 @@ class BenchBleProbe(context: Context, private val onResult: (MiniBenchResult) ->
     private val characteristicId = UUID.fromString(BenchCapabilities.CHARACTERISTIC)
     private var step = 0
     private var roundTrip = false
+    private var canSample = false
+    private var sampleAssembler=MiniCanFragmentAssembler()
     private var scanner: BluetoothLeScanner? = null
     private var scanCallback: ScanCallback? = null
     private var gatt: BluetoothGatt? = null
@@ -38,6 +41,8 @@ class BenchBleProbe(context: Context, private val onResult: (MiniBenchResult) ->
         epoch++
         step = 0
         roundTrip = false
+        canSample=false
+        sampleAssembler=MiniCanFragmentAssembler()
         handler.removeCallbacksAndMessages(null)
         stopScan()
         val connection = gatt
@@ -119,7 +124,8 @@ class BenchBleProbe(context: Context, private val onResult: (MiniBenchResult) ->
                 }
                 if (ch.uuid == characteristicId && !roundTrip) {
                     when {
-                        BenchCapabilities.isRoundTrip(value) -> {
+                        BenchCapabilities.isRoundTrip(value) || BenchCapabilities.hasCanSample(value) -> {
+                            canSample=BenchCapabilities.hasCanSample(value)
                             roundTrip = true
                             step = 0
                             sendStep(g)
@@ -132,10 +138,30 @@ class BenchBleProbe(context: Context, private val onResult: (MiniBenchResult) ->
                         finish("Ответ ESP32 не соответствует тесту ${step+1}"); return@post
                     }
                     step++
-                    if (step == BenchRoundTrip.requests.size)
-                        finish("BLE: двусторонний тест пройден. Все виртуальные выходы выключены; CAN и GPIO не используются.",MiniBenchOutcome.BLE_ROUND_TRIP)
-                    else sendStep(g)
+                    if (step == BenchRoundTrip.requests.size) {
+                        if(canSample) readSample(g,MiniCanFragments.FIRST)
+                        else finish("BLE: двусторонний тест пройден. Все виртуальные выходы выключены; CAN и GPIO не используются.",MiniBenchOutcome.BLE_ROUND_TRIP)
+                    } else sendStep(g)
+                } else if(canSample && roundTrip && step==BenchRoundTrip.requests.size &&
+                    ch.uuid in listOf(UUID.fromString(MiniCanFragments.FIRST),UUID.fromString(MiniCanFragments.SECOND))) {
+                    val expected=if(sampleAssembler.state==FragmentState.WAIT_FIRST)MiniCanFragments.FIRST else MiniCanFragments.SECOND
+                    if(ch.uuid!=UUID.fromString(expected)) { finish("Неверная последовательность тестовых фрагментов");return@post }
+                    when(sampleAssembler.accept(value,SystemClock.elapsedRealtime())) {
+                        FragmentState.WAIT_SECOND -> readSample(g,MiniCanFragments.SECOND)
+                        FragmentState.COMPLETE -> {
+                            if(sampleAssembler.record==MiniCanFragments.sample)
+                                finish("BLE v1.2: виртуальный обмен и сборка синтетического CAN-кадра проверены. ECU не подключён.",MiniBenchOutcome.BLE_CAN_SAMPLE)
+                            else finish("Синтетический CAN-кадр не совпал")
+                        }
+                        else -> finish("Повреждённый или неполный тестовый CAN-кадр")
+                    }
                 } else finish("Неожиданный ответ BLE")
+            }
+            private fun readSample(g:BluetoothGatt,id:String) {
+                val ch=g.getService(serviceId)?.getCharacteristic(UUID.fromString(id))
+                onStatus("Чтение синтетического CAN-фрагмента")
+                if(ch==null || ch.properties and BluetoothGattCharacteristic.PROPERTY_READ==0 || !g.readCharacteristic(ch))
+                    finish("Тестовый CAN-фрагмент недоступен")
             }
             @Suppress("DEPRECATION")
             private fun sendStep(g: BluetoothGatt) {

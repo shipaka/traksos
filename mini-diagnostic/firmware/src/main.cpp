@@ -5,12 +5,15 @@
 #include <BLEUtils.h>
 #include <mutex>
 #include "bench_engine.h"
+#include "mini_can_fragments.h"
 
 static constexpr char SERVICE[] = "7e625a10-5721-4cde-a84b-9e5fd1287410";
 static constexpr char CAPABILITY[] = "7e625a11-5721-4cde-a84b-9e5fd1287410";
 static constexpr char COMMAND[] = "7e625a12-5721-4cde-a84b-9e5fd1287410";
 static constexpr char RESPONSE[] = "7e625a13-5721-4cde-a84b-9e5fd1287410";
-static uint8_t caps[] = {0x54,0x53,0x4D,0x44,1,1,3,0};
+static constexpr char SAMPLE_FIRST[] = "7e625a14-5721-4cde-a84b-9e5fd1287410";
+static constexpr char SAMPLE_SECOND[] = "7e625a15-5721-4cde-a84b-9e5fd1287410";
+static uint8_t caps[] = {0x54,0x53,0x4D,0x44,1,2,7,0};
 static BenchEngine engine;
 static std::mutex guard;
 static BLECharacteristic* response=nullptr;
@@ -50,12 +53,22 @@ void setup() {
     publish(engine.state());
     auto* command=service->createCharacteristic(COMMAND,BLECharacteristic::PROPERTY_WRITE);
     command->setCallbacks(&commands);
+    // Immutable synthetic data, independent of ECU, GPIO and virtual command state.
+    MiniCanFragments::Pair fragments;
+    if(!MiniCanFragments::split(MiniCanFragments::sample(),fragments)) {
+        Serial.println("Synthetic CAN sample encoding failed");
+        return;
+    }
+    auto* sampleFirst=service->createCharacteristic(SAMPLE_FIRST,BLECharacteristic::PROPERTY_READ);
+    auto* sampleSecond=service->createCharacteristic(SAMPLE_SECOND,BLECharacteristic::PROPERTY_READ);
+    sampleFirst->setValue(fragments[0].data(),fragments[0].size());
+    sampleSecond->setValue(fragments[1].data(),fragments[1].size());
     service->start();
     auto* advertising=BLEDevice::getAdvertising();
     advertising->addServiceUUID(SERVICE);
     advertising->setScanResponse(true);
     BLEDevice::startAdvertising();
-    Serial.println("TrakSOS bench BLE v1.1: RAM only, no GPIO loads or CAN");
+    Serial.println("TrakSOS bench BLE v1.2: synthetic CAN sample, RAM only, no GPIO loads or CAN");
 }
 void loop() {
     // Clear virtual state on timeout. Do not overwrite a valid pending response before its read,
