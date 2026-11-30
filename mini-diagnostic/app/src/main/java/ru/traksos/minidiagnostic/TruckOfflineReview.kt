@@ -9,7 +9,7 @@ enum class TruckOfflineProtocol(val title:String) {
 }
 enum class TruckReviewOutcome { RECORDS, EMPTY_OBSERVATION, COUNT_ONLY, NEGATIVE, UNSUPPORTED, INVALID, PARTIAL, NO_OBSERVATION }
 data class TruckReview(val protocol:TruckOfflineProtocol, val outcome:TruckReviewOutcome,
-    val source:String?, val rawHex:String?, val details:List<String>, val unknownCount:Int=0, val rawCapture:String?=null)
+    val source:String?, val rawHex:String?, val details:List<String>, val unknownCount:Int=0, val rawCapture:String?=null,val researchHints:List<MiniGapHint> = emptyList())
 object TruckOfflineReview {
     const val MAX_INPUT = 16384
     private fun hex(bytes:List<Int>)=bytes.joinToString("") { String.format(Locale.ROOT,"%02X",it) }
@@ -29,8 +29,8 @@ object TruckOfflineReview {
             return invalid("Некорректный HEX")
         val raw=compact.uppercase(Locale.ROOT)
         val data=raw.chunked(2).map { it.toInt(16).toByte() }.toByteArray()
-        fun result(outcome:TruckReviewOutcome,source:String?,details:List<String>,unknown:Int=0)=
-            TruckReview(protocol,outcome,source,raw,details,unknown)
+        fun result(outcome:TruckReviewOutcome,source:String?,details:List<String>,unknown:Int=0,hints:List<MiniGapHint> = emptyList())=
+            TruckReview(protocol,outcome,source,raw,details,unknown,researchHints=hints)
         return when(protocol) {
             TruckOfflineProtocol.CAN_CAPTURE -> error("Capture handled before HEX decoding")
             TruckOfflineProtocol.DM1,TruckOfflineProtocol.DM2 -> {
@@ -48,7 +48,7 @@ object TruckOfflineReview {
                         " / "+hex(it.raw)+(TruckSpnExtension.note(it.spn)?.let { note -> "\n"+note }?:"")
                 }
                 result(if(dm.explicitNoCodes) TruckReviewOutcome.EMPTY_OBSERVATION else TruckReviewOutcome.RECORDS,
-                    source,listOf("PGN "+pgn+"; лампы: "+hex(dm.lampBytes))+rows,dm.codes.size)
+                    source,listOf("PGN "+pgn+"; лампы: "+hex(dm.lampBytes))+rows,dm.codes.size,MiniDiagnosticHints.j1939(dm))
             }
             TruckOfflineProtocol.J1587 -> when(val t=TruckJ1587.decode(data)) {
                 is LegacyTruckCapture.Invalid -> invalid(t.reason,raw)
@@ -63,11 +63,11 @@ object TruckOfflineReview {
                             (mode?.let { label -> " ("+label+")" }?:"")+" / "+
                             (if(it.active) "активная" else "неактивная")+" / повторов: "+
                             (it.occurrence?.toString()?:"неизвестно")+" / "+hex(it.raw)
-                    },t.codes.size)
+                    },t.codes.size,MiniDiagnosticHints.j1587(t))
             }
             TruckOfflineProtocol.UDS -> when(val t=UdsDtcDecoder.decode(data)) {
                 is UdsDtcResponse.Invalid -> invalid(t.reason,raw)
-                is UdsDtcResponse.Negative -> result(TruckReviewOutcome.NEGATIVE,null,listOf("NRC "+hex(listOf(t.reason))))
+                is UdsDtcResponse.Negative -> result(TruckReviewOutcome.NEGATIVE,null,listOf("NRC "+hex(listOf(t.reason))),hints=MiniDiagnosticHints.nrc(t.reason))
                 is UdsDtcResponse.Count -> result(TruckReviewOutcome.COUNT_ONLY,null,
                     listOf("Количество: "+t.count,"Формат: "+hex(listOf(t.formatIdentifier)),"Маска: "+hex(listOf(t.availabilityMask))))
                 is UdsDtcResponse.Report -> result(
@@ -78,7 +78,7 @@ object TruckOfflineReview {
                             DtcStatus.STORED -> "сохранённая"
                             DtcStatus.UNKNOWN -> "статус неизвестен"
                         }+" / "+it.raw().rawHex
-                    },t.records.size)
+                    },t.records.size,MiniDiagnosticHints.bounded(t.records.mapNotNull{MiniDiagnosticHints.uds(it.raw().rawHex)}))
             }
         }
     }
@@ -112,6 +112,7 @@ object TruckOfflineReview {
         }
         events.addAll(receiver.finish())
         val details=mutableListOf<String>()
+        val hints=linkedSetOf<MiniGapHint>()
         var unknown=0
         var incomplete=0
         var complete=0
@@ -123,6 +124,7 @@ object TruckOfflineReview {
             is TruckCaptureEvent.Complete -> {
                 complete++
                 val report=event.report
+                MiniDiagnosticHints.j1939(report).forEach{if(hints.size<MiniDiagnosticHints.LIMIT)hints.add(it)}
                 details.add("SA "+report.sourceAddress+" / "+report.kind.name+" / "+event.transport+" / лампы: "+hex(report.lampBytes))
                 if(report.explicitNoCodes) details.add("Пустой ответ только этого источника")
                 for(code in report.codes) {
@@ -144,6 +146,6 @@ object TruckOfflineReview {
         }
         return TruckReview(protocol,outcome,null,null,
             listOf("Кадров: "+lines.size+"; полных ответов: "+complete+"; неполных: "+incomplete)+details,
-            unknown,normalized.joinToString("\n"))
+            unknown,normalized.joinToString("\n"),hints.toList())
     }
 }

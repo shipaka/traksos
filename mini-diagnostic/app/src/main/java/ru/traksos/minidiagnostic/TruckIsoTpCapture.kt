@@ -26,6 +26,7 @@ object TruckIsoTpCapture {
         if(lines.size !in 1..512)return reject("Нужно 1–512 кадров")
         val pending=mutableMapOf<Int,Pending>()
         val details=mutableListOf<String>()
+        val hints=linkedSetOf<MiniGapHint>()
         var previous=-1L
         var decoded=0
         var partial=0
@@ -34,6 +35,7 @@ object TruckIsoTpCapture {
             val r=TruckOfflineReview.decode(TruckOfflineProtocol.UDS,data.joinToString("") { String.format(Locale.ROOT,"%02X",it.toInt() and 255) })
             details.add("CAN "+label(key)+" · UDS PDU · "+data.size+" байт")
             details.addAll(r.details)
+            r.researchHints.forEach{if(hints.size<MiniDiagnosticHints.LIMIT)hints.add(it)}
             when(r.outcome) {
                 TruckReviewOutcome.RECORDS,TruckReviewOutcome.EMPTY_OBSERVATION -> decoded++
                 else -> partial++
@@ -99,6 +101,6 @@ object TruckIsoTpCapture {
             decoded>0 -> AutocomRecordedOutcome.DECODED
             else -> AutocomRecordedOutcome.UNRECOGNIZED
         },listOf("Полных списков UDS: "+decoded+"; неполных/иных результатов: "+partial,
-            "Сборка по CAN ID, не идентификация ЭБУ; Flow Control не проверен.")+details)
+            "Сборка по CAN ID, не идентификация ЭБУ; Flow Control не проверен.")+details,hints.toList())
     }
 }

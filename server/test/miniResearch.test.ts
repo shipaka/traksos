@@ -50,3 +50,21 @@ test('group list, decision and export are administrator-only',()=>{
   for(const [method,path] of [['GET','groups'],['POST','review'],['POST','group-export']])
     assert.deepEqual(r.match(method,'/api/admin/mini-research/'+path)?.route.auth,['admin']);
 });
+
+test('structured decoder tokens are bounded and tied to the protocol',()=>{
+ const truck={...row,vehicle:'TRUCK',route:'TRUCK_PORT'};
+ for(const patch of [
+  {format:'J1939_DM1',tokenKind:'J1939_RECORD',token:'SA 3 DM1 9D0003 CM 0'},
+  {format:'J1587',tokenKind:'J1587_RECORD',token:'MID 128 DTC A030'},
+  {format:'UDS_ISOTP',tokenKind:'UDS_RECORD',token:'DTC 123456 ST 08'},
+  {format:'UDS',tokenKind:'UDS_NRC',token:'NRC 31'}])
+  assert.equal(miniEvent.safeParse({...truck,...patch}).success,true);
+ for(const patch of [
+  {format:'J1939_DM1',tokenKind:'J1939_RECORD',token:'SA 254 DM1 9D0003 CM 0'},
+  {format:'J1939_DM1',tokenKind:'J1939_RECORD',token:'SA 3 DM2 9D0003 CM 0'},
+  {format:'J1587',tokenKind:'J1587_RECORD',token:'MID 127 DTC A030'},
+  {format:'UDS',tokenKind:'UDS_RECORD',token:'DTC 123456 ST 08 0102'},
+  {format:'UDS',tokenKind:'UDS_NRC',token:'NRC 78'},
+  {format:'KWP_TRACE',tokenKind:'UDS_RECORD',token:'DTC 123456 ST 08'}])
+  assert.equal(miniEvent.safeParse({...truck,...patch}).success,false);
+});

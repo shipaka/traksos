@@ -56,7 +56,12 @@ object AutocomRecordedRouter {
                 is CaptureResult.Negative, is CaptureResult.Count -> AutocomRecordedOutcome.PARTIAL
                 is CaptureResult.Report -> AutocomRecordedOutcome.DECODED
             }
-            return AutocomRecordedResult(outcome,listOf(OfflineCaptureReview.reportText(r)))
+            val hints=when(r){
+                is CaptureResult.Report -> MiniDiagnosticHints.bounded(r.records.mapNotNull{MiniDiagnosticHints.uds(it.raw.rawHex)})
+                is CaptureResult.Negative -> MiniDiagnosticHints.nrc(r.reason)
+                else -> emptyList()
+            }
+            return AutocomRecordedResult(outcome,listOf(OfflineCaptureReview.reportText(r)),hints)
         }
         val protocol = when(format) {
             AutocomRecordedFormat.J1939_DM1 -> TruckOfflineProtocol.DM1
@@ -73,6 +78,6 @@ object AutocomRecordedRouter {
             TruckReviewOutcome.PARTIAL, TruckReviewOutcome.COUNT_ONLY, TruckReviewOutcome.NEGATIVE -> AutocomRecordedOutcome.PARTIAL
             TruckReviewOutcome.RECORDS, TruckReviewOutcome.EMPTY_OBSERVATION -> AutocomRecordedOutcome.DECODED
         }
-        return AutocomRecordedResult(outcome,r.details)
+        return AutocomRecordedResult(outcome,r.details,r.researchHints)
     }
 }

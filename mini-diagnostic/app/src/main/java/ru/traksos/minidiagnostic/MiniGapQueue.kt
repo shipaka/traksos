@@ -8,7 +8,7 @@ enum class MiniGapReason(val title:String){
     UNKNOWN_ECU("Неизвестный блок / частичный ответ"),
     NO_DICTIONARY("Нет справочника для системы")
 }
-enum class MiniGapTokenKind(val title:String){ NONE("Без кода"), DTC("Код ошибки"), KWP_SID("Сервис KWP") }
+enum class MiniGapTokenKind(val title:String){ NONE("Без кода"), DTC("Код ошибки"), KWP_SID("Сервис KWP"), J1939_RECORD("Запись J1939"), J1587_RECORD("Запись J1587"), UDS_RECORD("Запись UDS"), UDS_NRC("Отказ UDS") }
 data class MiniGapHint(val kind:MiniGapTokenKind,val token:String)
 data class MiniGapKey(val vehicle:VehicleKind,val route:AutocomRecordedRoute,val format:AutocomRecordedFormat,
     val origin:MiniCaptureOrigin,val reason:MiniGapReason,val manufacturer:String,val part:String,
@@ -25,15 +25,39 @@ object MiniGapQueue {
         return when(kind){
             MiniGapTokenKind.NONE -> s.takeIf{it.isEmpty()}
             MiniGapTokenKind.KWP_SID -> s.takeIf{it.matches(Regex("(TX|RX|NRC ДЛЯ SID) [0-9A-F]{2}"))}
+            MiniGapTokenKind.J1939_RECORD -> s.takeIf{
+                val m=Regex("SA (0|[1-9][0-9]{0,2}) DM[12] [0-9A-F]{6} CM [01]").matchEntire(it)
+                m!=null&&m.groupValues[1].toInt() in 0..253
+            }
+            MiniGapTokenKind.J1587_RECORD -> s.takeIf{
+                val m=Regex("MID ([1-9][0-9]{2}) DTC [0-9A-F]{4}").matchEntire(it)
+                m!=null&&m.groupValues[1].toInt() in 128..255
+            }
+            MiniGapTokenKind.UDS_RECORD -> s.takeIf{it.matches(Regex("DTC [0-9A-F]{6} ST [0-9A-F]{2}"))}
+            MiniGapTokenKind.UDS_NRC -> s.takeIf{it.matches(Regex("NRC [0-9A-F]{2}"))&&it!="NRC 78"}
             // Printed DTC, legacy code or composite SPN/FMI; preserve punctuation and leading zeros.
             MiniGapTokenKind.DTC -> s.takeIf{it.length in 1..48 && it.matches(Regex("[A-Z0-9][A-Z0-9 ./_-]*"))}
         }
+    }
+    fun accepts(kind:MiniGapTokenKind,format:AutocomRecordedFormat):Boolean=when(kind){
+        MiniGapTokenKind.NONE,MiniGapTokenKind.DTC -> true
+        MiniGapTokenKind.KWP_SID -> format==AutocomRecordedFormat.KWP_TRACE
+        MiniGapTokenKind.J1939_RECORD -> format in setOf(AutocomRecordedFormat.J1939_DM1,AutocomRecordedFormat.J1939_DM2,
+            AutocomRecordedFormat.J1939_CAPTURE,AutocomRecordedFormat.CAN_ENVELOPE_J1939,AutocomRecordedFormat.CAN_WINDOW_J1939)
+        MiniGapTokenKind.J1587_RECORD -> format==AutocomRecordedFormat.J1587
+        MiniGapTokenKind.UDS_RECORD,MiniGapTokenKind.UDS_NRC -> format in setOf(AutocomRecordedFormat.UDS,AutocomRecordedFormat.UDS_ISOTP,
+            AutocomRecordedFormat.CAN_ENVELOPE_UDS,AutocomRecordedFormat.CAN_WINDOW_UDS)
     }
     fun valid(key:MiniGapKey):Boolean =
         key.route.kind==key.vehicle && key.format in AutocomRecordedRouter.formats(key.route) &&
         listOf(key.manufacturer,key.part,key.hardware,key.software).all(::field) &&
         normalizeToken(key.tokenKind,key.token)==key.token &&
-        (key.tokenKind!=MiniGapTokenKind.KWP_SID||key.format==AutocomRecordedFormat.KWP_TRACE) &&
+        accepts(key.tokenKind,key.format) &&
+        (key.tokenKind!=MiniGapTokenKind.J1939_RECORD || when(key.format){
+            AutocomRecordedFormat.J1939_DM1 -> key.token.contains(" DM1 ")
+            AutocomRecordedFormat.J1939_DM2 -> key.token.contains(" DM2 ")
+            else -> true
+        }) &&
         (key.reason!=MiniGapReason.UNKNOWN_CODE||key.tokenKind!=MiniGapTokenKind.NONE)
     fun valid(row:MiniGapEntry)=valid(row.key)&&row.firstSeen>=0&&row.lastSeen>=row.firstSeen&&row.occurrences>0
     // Do not silently evict unresolved cases. Existing keys may still accumulate at capacity.

@@ -85,13 +85,13 @@ fun MiniGapDialog(kind:VehicleKind,initialRoute:AutocomRecordedRoute?=null,
             GapField("Артикул",part,!busy){part=it}
             GapField("Ревизия HW",hw,!busy){hw=it}
             GapField("Версия SW",sw,!busy){sw=it}
-            if(format==AutocomRecordedFormat.KWP_TRACE && hints.isNotEmpty()){
-                Text("Неизвестные сервисы из разбора (выберите один)")
-                hints.take(128).forEach{hint->
-                    TextButton(onClick={tokenKind=hint.kind;token=hint.token;reason=MiniGapReason.NO_DICTIONARY},enabled=!busy){Text(hint.token)}
+            if(route==initialRoute&&format==initialFormat&&origin==initialOrigin&&hints.isNotEmpty()){
+                Text("Технические признаки из разбора (выберите один; расшифровка не подтверждена)")
+                hints.filter{MiniGapQueue.accepts(it.kind,format)}.take(128).forEach{hint->
+                    TextButton(onClick={tokenKind=hint.kind;token=hint.token;reason=if(hint.kind==MiniGapTokenKind.UDS_NRC)MiniGapReason.MEMORY_UNAVAILABLE else MiniGapReason.NO_DICTIONARY},enabled=!busy){Text(hint.token)}
                 }
             }
-            MiniGapTokenKind.entries.filter{it!=MiniGapTokenKind.KWP_SID||format==AutocomRecordedFormat.KWP_TRACE}.forEach{k->
+            MiniGapTokenKind.entries.filter{MiniGapQueue.accepts(it,format)}.forEach{k->
                 TextButton(onClick={tokenKind=k;token=""},enabled=!busy){Text((if(tokenKind==k)"✓ " else "")+k.title)}
             }
             if(tokenKind!=MiniGapTokenKind.NONE)GapField("Код / SID",token,!busy){token=it}

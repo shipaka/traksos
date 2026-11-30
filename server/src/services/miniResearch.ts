@@ -13,14 +13,23 @@ export const miniEvent=z.object({
   format:z.enum(formats), origin:z.enum(['UNKNOWN','TRAKSOS','AUTOCOM']),
   reason:z.enum(['UNKNOWN_CODE','MEMORY_UNAVAILABLE','UNKNOWN_ECU','NO_DICTIONARY']),
   maker:field,part:field,hw:field,sw:field,
-  tokenKind:z.enum(['NONE','DTC','KWP_SID']),token:z.string().max(48),
+  tokenKind:z.enum(['NONE','DTC','KWP_SID','J1939_RECORD','J1587_RECORD','UDS_RECORD','UDS_NRC']),token:z.string().max(48),
   occurrences:z.number().int().min(1).max(2147483647),
   apkVersion:z.number().int().min(1).max(2147483647)
 }).strict().superRefine((v,ctx)=>{
   const allowed=v.route==='TRUCK_PORT'?formats:
     v.route==='TRAILER_SIDE'||v.route==='TRAILER_DIRECT'?['UDS','UDS_IDENTITY','KWP','KWP_TRACE','UNKNOWN']:
     v.route==='TRAILER_FRONT'?['UDS','UDS_IDENTITY','UNKNOWN']:['UNKNOWN'];
-  if(!v.route.startsWith(v.vehicle+'_')||!allowed.includes(v.format)||
+  const j1939=/^SA (0|[1-9][0-9]{0,2}) (DM[12]) [0-9A-F]{6} CM [01]$/.exec(v.token);
+  const j1587=/^MID ([1-9][0-9]{2}) DTC [0-9A-F]{4}$/.exec(v.token);
+  const udsFormats=['UDS','UDS_ISOTP','CAN_ENVELOPE_UDS','CAN_WINDOW_UDS'];
+  const j1939Formats=['J1939_DM1','J1939_DM2','J1939_CAPTURE','CAN_ENVELOPE_J1939','CAN_WINDOW_J1939'];
+  const structuredValid= v.tokenKind==='J1939_RECORD'?!!j1939&&Number(j1939[1])<=253&&j1939Formats.includes(v.format)&&
+      (v.format!=='J1939_DM1'||j1939[2]==='DM1')&&(v.format!=='J1939_DM2'||j1939[2]==='DM2'):
+    v.tokenKind==='J1587_RECORD'?!!j1587&&Number(j1587[1])>=128&&Number(j1587[1])<=255&&v.format==='J1587':
+    v.tokenKind==='UDS_RECORD'?udsFormats.includes(v.format)&&/^DTC [0-9A-F]{6} ST [0-9A-F]{2}$/.test(v.token):
+    v.tokenKind==='UDS_NRC'?udsFormats.includes(v.format)&&/^NRC [0-9A-F]{2}$/.test(v.token)&&v.token!=='NRC 78':true;
+  if(!structuredValid||!v.route.startsWith(v.vehicle+'_')||!allowed.includes(v.format)||
      (v.tokenKind==='NONE'&&v.token!=='')||
      (v.reason==='UNKNOWN_CODE'&&v.tokenKind==='NONE')||
      (v.tokenKind==='DTC'&&!/^[A-Z0-9][A-Z0-9 ./_-]{0,47}$/.test(v.token))||
