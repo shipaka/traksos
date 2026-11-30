@@ -46,6 +46,28 @@ test('current point supply excludes busy, unverified, stale, unrelated and previ
     assert.deepEqual(deleted.counts,{nearbyVerifiedOnline:0,eligibleUnknownPosition:2,eligibleFreshOutsideRadius:1});
     await t.db.query("update users set deleted_at=null where id=$1",[good]);
     assert.deepEqual((await readRegionalPointSupply(t.db,scope,policy,'production')).counts,r.counts);
+    await t.db.query("update users set roles=array_remove(roles,'master') where id=$1",[good]);
+    assert.deepEqual((await readRegionalPointSupply(t.db,scope,policy,'production')).counts,
+      {nearbyVerifiedOnline:0,eligibleUnknownPosition:2,eligibleFreshOutsideRadius:1});
+    await t.db.query("update users set roles=array_append(roles,'master') where id=$1",[good]);
+    assert.deepEqual((await readRegionalPointSupply(t.db,scope,policy,'production')).counts,r.counts);
+  }finally{await t.close();}
+});
+test('tow observation requires live tow role rather than stale tow profile',{timeout:60000},async()=>{
+  const t=await setup();
+  try{
+    const worker=await t.login('+79996663680','tow');
+    await t.db.query(`insert into performer_profiles(user_id,kind,specialties,verification,line_status,lat,lng,location_at)
+      values($1,'tow',array['tow'],'approved','online',59.934,30.315,now())
+      on conflict(user_id) do update set verification='approved',line_status='online',
+        lat=excluded.lat,lng=excluded.lng,location_at=excluded.location_at,paused=false`,[worker.id]);
+    const towScope={...scope,service:'tow' as const};
+    const read=()=>readRegionalPointSupply(t.db,towScope,policy,'production');
+    assert.equal((await read()).counts?.nearbyVerifiedOnline,1);
+    await t.db.query("update users set roles=array_remove(roles,'tow') where id=$1",[worker.id]);
+    assert.deepEqual((await read()).counts,{nearbyVerifiedOnline:0,eligibleUnknownPosition:0,eligibleFreshOutsideRadius:0});
+    await t.db.query("update users set roles=array_append(roles,'tow') where id=$1",[worker.id]);
+    assert.equal((await read()).counts?.nearbyVerifiedOnline,1);
   }finally{await t.close();}
 });
 test('unknown environment and invalid policy never query; cap does not publish a truncated count',async()=>{
