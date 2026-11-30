@@ -12,7 +12,9 @@ test('support diagnostics API is explicitly opt-in and does not change legacy ti
     const url='/api/support/'+ticket.id+'/diagnostic';
     assert.equal((await t.api('GET',url,undefined,user.token)).status,404);
     assert.equal((await t.api('POST',url,context,user.token)).status,404);
-    assert.equal(ok(await t.api('GET','/api/support/'+ticket.id,undefined,user.token)).messages.length,1);
+    const thread=ok(await t.api('GET','/api/support/'+ticket.id,undefined,user.token));
+    assert.equal(thread.messages.length,1);
+    assert.equal(Object.hasOwn(thread,'diagnosticCapability'),false);
   }finally{await t.close();}
 });
 
@@ -22,6 +24,10 @@ test('enabled support diagnostics API enforces authentication, owner isolation, 
     const a=await t.login('+79996675302'),b=await t.login('+79996675303'),admin=await t.login('+79990000001');
     const ticket=ok(await t.api('POST','/api/support',{topic:'Не работает приложение',text:'Synthetic support report'},a.token));
     const url='/api/support/'+ticket.id+'/diagnostic';
+    const threadUrl='/api/support/'+ticket.id;
+    assert.deepEqual(ok(await t.api('GET',threadUrl,undefined,a.token)).diagnosticCapability,{read:true,attach:true});
+    assert.deepEqual(ok(await t.api('GET',threadUrl,undefined,admin.token)).diagnosticCapability,{read:true,attach:false});
+    assert.equal((await t.api('GET',threadUrl,undefined,b.token)).status,403);
     assert.equal((await t.api('GET',url)).status,401);
     assert.equal((await t.api('GET',url,undefined,b.token)).status,404);
     assert.equal((await t.api('POST',url,context,b.token)).status,404);
@@ -43,5 +49,10 @@ test('enabled support diagnostics API enforces authentication, owner isolation, 
     assert.equal((await t.db.one<{n:number}>('select count(*)::int n from support_tickets where user_id=$1',[a.id]))?.n,1);
     await t.db.query("update users set roles=array['client']::text[] where id=$1",[admin.id]);
     assert.equal((await t.api('GET',url,undefined,admin.token)).status,404);
+    const revoked=await t.api('GET',threadUrl,undefined,admin.token);
+    if(revoked.status===200)assert.equal(Object.hasOwn(ok(revoked),'diagnosticCapability'),false);
+    else assert.ok([401,403,404].includes(revoked.status));
+    ok(await t.api('POST',threadUrl+'/close',undefined,a.token));
+    assert.deepEqual(ok(await t.api('GET',threadUrl,undefined,a.token)).diagnosticCapability,{read:true,attach:false});
   }finally{await t.close();}
 });
