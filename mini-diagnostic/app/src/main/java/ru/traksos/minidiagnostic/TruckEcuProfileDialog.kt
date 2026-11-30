@@ -28,6 +28,11 @@ fun TruckEcuProfileDialog(maker: String, family: String, onClose: () -> Unit) {
             verticalArrangement=Arrangement.spacedBy(8.dp)) {
             Text("$maker · $family")
             Text("Заполняйте по документации и маркировке. Год и поколение не определяют протокол автоматически.")
+            TruckOemSourceIndex.find(maker)?.let { ref ->
+                Text("Заводская документация: "+ref.title)
+                Text(ref.url,style=MaterialTheme.typography.bodySmall)
+                Text(ref.note,style=MaterialTheme.typography.bodySmall)
+            }
             ProfileField("Год выпуска",year,{ if(it.length<=4 && it.all { c -> c in '0'..'9' }) year=it })
             ProfileField("Поколение / модификация",generation,{generation=it})
             Text("Система")

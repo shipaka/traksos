@@ -8,7 +8,8 @@ enum class BulletinFamily(val title: String, val scope: String) {
     PACCAR_MX_NA("PACCAR MX-11 / MX-13","Бюллетень Kenworth E153, 2016, североамериканская комплектация; не переносить автоматически на DAF."),
     DETROIT_ACM_EPA10("Detroit ACM EPA10","Североамериканское исполнение EPA10; не европейский Actros."),
     DETROIT_MCM_GHG17("Detroit MCM GHG17","Североамериканская тяжёлая платформа GHG17."),
-    DETROIT_CPC_GHG17("Detroit CPC GHG17","Североамериканская тяжёлая платформа GHG17.")
+    DETROIT_CPC_GHG17("Detroit CPC GHG17","Североамериканская тяжёлая платформа GHG17."),
+    SCANIA_EMS_S6("Scania EMS-S6 — старый формат","Вторичная таблица EMS-S6; только коды в указанном буквенно-цифровом формате, не SPN и не мигающие коды. Требуется сверка по версии ЭБУ.")
 }
 data class TruckBulletinCode(val family: BulletinFamily,val code: String,val description: String,val source: String)
 object TruckBulletinCatalog {
@@ -17,6 +18,7 @@ object TruckBulletinCatalog {
     private const val PACCAR="https://static.nhtsa.gov/odi/tsbs/2016/MC-10186173-9999.pdf"
     private const val DETROIT_EPA="https://static.nhtsa.gov/odi/tsbs/2014/MC-10126758-9999.pdf"
     private const val DETROIT_GHG="https://static.nhtsa.gov/odi/tsbs/2020/MC-10169699-0001.pdf"
+    private const val SCANIA_S6="https://www.truckfixdiagn.com/scania/scania-ems-s6/"
     val entries=listOf(
         TruckBulletinCode(BulletinFamily.VOLVO_US17_US20,"P207F-00","Контроль качества реагента DEF.",VOLVO_SCR),
         TruckBulletinCode(BulletinFamily.VOLVO_US17_US20,"P20EE-00","Недостаточная эффективность снижения NOx катализатором SCR, ряд 1.",VOLVO_SCR),
@@ -26,7 +28,15 @@ object TruckBulletinCatalog {
         TruckBulletinCode(BulletinFamily.DETROIT_ACM_EPA10,"SPN 3216 FMI 3","Цепь входного датчика NOx системы SCR: высокий уровень; возможен обрыв.",DETROIT_EPA),
         TruckBulletinCode(BulletinFamily.DETROIT_ACM_EPA10,"SPN 3216 FMI 4","Цепь входного датчика NOx системы SCR: низкий уровень; возможно замыкание на массу.",DETROIT_EPA),
         TruckBulletinCode(BulletinFamily.DETROIT_MCM_GHG17,"SPN 1231 FMI 9","Сообщения от ACM не поступают.",DETROIT_GHG),
-        TruckBulletinCode(BulletinFamily.DETROIT_CPC_GHG17,"SPN 625 FMI 9","Отсутствуют сообщения DM1 от ACM по PT-CAN.",DETROIT_GHG)
+        TruckBulletinCode(BulletinFamily.DETROIT_CPC_GHG17,"SPN 625 FMI 9","Отсутствуют сообщения DM1 от ACM по PT-CAN.",DETROIT_GHG),
+        TruckBulletinCode(BulletinFamily.SCANIA_EMS_S6,"3003","Одновременный сигнал педали акселератора и тормоза.",SCANIA_S6),
+        TruckBulletinCode(BulletinFamily.SCANIA_EMS_S6,"4000","Неисправность цепи CAN внутри ЭБУ.",SCANIA_S6),
+        TruckBulletinCode(BulletinFamily.SCANIA_EMS_S6,"3300","Некорректное или отсутствующее сообщение CAN от координатора.",SCANIA_S6),
+        TruckBulletinCode(BulletinFamily.SCANIA_EMS_S6,"3301","Некорректное или отсутствующее сообщение CAN от координатора.",SCANIA_S6),
+        TruckBulletinCode(BulletinFamily.SCANIA_EMS_S6,"3403","Несоответствие версии CAN между ЭБУ и координатором.",SCANIA_S6),
+        TruckBulletinCode(BulletinFamily.SCANIA_EMS_S6,"4100","Некорректное завершение работы ЭБУ.",SCANIA_S6),
+        TruckBulletinCode(BulletinFamily.SCANIA_EMS_S6,"4102","Неисправность цепи энергонезависимой памяти EEPROM.",SCANIA_S6),
+        TruckBulletinCode(BulletinFamily.SCANIA_EMS_S6,"4101","Прерван обмен данными с EEPROM ЭБУ.",SCANIA_S6)
     )
     // Preserve all code components. No conversion of P-code suffixes or MID/PID to SPN.
     fun lookup(family: BulletinFamily,input: String): TruckBulletinCode? {

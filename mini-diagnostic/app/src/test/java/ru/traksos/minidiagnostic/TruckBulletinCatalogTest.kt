@@ -4,9 +4,24 @@ import org.junit.Test
 class TruckBulletinCatalogTest {
     @Test fun entriesUniqueAndSourced() {
         val rows=TruckBulletinCatalog.entries
-        assertEquals(9,rows.size)
+        assertEquals(17,rows.size)
         assertEquals(rows.size,rows.map { it.family to it.code }.distinct().size)
-        assertTrue(rows.all { it.source.startsWith("https://static.nhtsa.gov/") })
+        assertTrue(rows.filter { it.family!=BulletinFamily.SCANIA_EMS_S6 }.all { it.source.startsWith("https://static.nhtsa.gov/") })
+        assertEquals(8,rows.count { it.family==BulletinFamily.SCANIA_EMS_S6 })
+    }
+    @Test fun scaniaOldCodesDoNotConvertAcrossFormats() {
+        val c=TruckBulletinCatalog
+        assertNotNull(c.lookup(BulletinFamily.SCANIA_EMS_S6,"4102"))
+        assertNull(c.lookup(BulletinFamily.SCANIA_EMS_S6,"83"))
+        assertNull(c.lookup(BulletinFamily.SCANIA_EMS_S6,"SPN 4102 FMI 0"))
+        assertNull(c.lookup(BulletinFamily.SCANIA_EMS_S6,"4103"))
+        assertNull(c.lookup(BulletinFamily.VOLVO_ISHIFT_CD,"4102"))
+    }
+    @Test fun oemIndexDoesNotClaimVehicleCoverage() {
+        assertEquals(6,TruckOemSourceIndex.entries.size)
+        assertTrue(TruckOemSourceIndex.entries.all { r -> TruckCatalog.candidates.any { it.maker==r.maker } })
+        assertNull(TruckOemSourceIndex.find("КамАЗ"))
+        assertFalse(TruckCatalog.liveReadAllowed())
     }
     @Test fun suffixRequired() {
         val c=TruckBulletinCatalog

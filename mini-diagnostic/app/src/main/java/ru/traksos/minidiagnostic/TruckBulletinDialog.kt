@@ -13,10 +13,10 @@ fun TruckBulletinDialog(onClose:()->Unit) {
     var family by remember { mutableStateOf<BulletinFamily?>(null) }
     var input by remember { mutableStateOf("") }
     val selected=family
-    AlertDialog(onDismissRequest=onClose,title={Text("Коды из сервисных бюллетеней")},text={
+    AlertDialog(onDismissRequest=onClose,title={Text("Коды из технических документов")},text={
         Column(Modifier.heightIn(max=530.dp).verticalScroll(rememberScrollState()),
             verticalArrangement=Arrangement.spacedBy(8.dp)) {
-            Text("Отдельные североамериканские исполнения. Выбор марки не подтверждает применимость к европейскому грузовику.")
+            Text("Справочные данные разделены по семейству, рынку и формату кода. Выбор марки не подтверждает применимость.")
             BulletinFamily.entries.forEach { option ->
                 OutlinedButton(onClick={family=option;input=""},modifier=Modifier.fillMaxWidth()) {
                     Text((if(selected==option) "✓ " else "")+option.title)
