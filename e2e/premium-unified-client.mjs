@@ -167,6 +167,32 @@ try {
       if (await page.locator('.client-sos-choice').count() !== 3)
         throw new Error(width + 'px SOS directions must be 3');
       await page.screenshot({path:OUT + '/sos-' + width + '.png',fullPage:true});
+      const scenes = await page.locator('.client-sos-choice > .tr-service-illustration').evaluateAll(async (elements) => {
+        return Promise.all(elements.map(async (element) => {
+          const style = getComputedStyle(element);
+          const bounds = element.getBoundingClientRect();
+          const source = /^url\("(.*)"\)$/.exec(style.backgroundImage)?.[1];
+          if (!source) return null;
+          const image = new Image();
+          image.src = source;
+          await image.decode();
+          return {
+            kind: Array.from(element.classList).find(name => name.startsWith('tr-service-illustration--')),
+            visible: bounds.width > 0 && bounds.height > 0 && Number(style.opacity) > 0 && image.naturalWidth > 0
+          };
+        }));
+      });
+      const expectedScenes = ['repair', 'tow', 'service'].map(kind => 'tr-service-illustration--' + kind);
+      if (scenes.length !== 3 || scenes.some((scene, index) => !scene?.visible || scene.kind !== expectedScenes[index]))
+        throw new Error(width + 'px wrong or missing SOS artwork: ' + JSON.stringify(scenes));
+      if (await page.locator('.client-sos-choices a[href="#/new/consult"]').count())
+        throw new Error(width + 'px consultation must be outside the SOS directions');
+      const consultation = page.locator('.client-sos-secondary').getByRole('link', {name:/Консультация по телефону/});
+      await consultation.click();
+      await page.waitForURL('**/#/new/consult');
+      await page.getByRole('heading', {name:'Консультация по телефону', exact:true}).waitFor();
+      await page.goBack();
+      await page.locator('.client-sos-choices').waitFor();
       await page.getByRole('button', {name:/Выездной мастер/}).click();
       if (await page.locator('.client-sos-specialty').count() !== 5)
         throw new Error(width + 'px expected 5 master specialties');
