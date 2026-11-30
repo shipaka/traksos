@@ -8,7 +8,7 @@ namespace MiniAuth {
 using Id=std::array<uint8_t,16>;
 using Nonce=std::array<uint8_t,32>;
 using Tag=std::array<uint8_t,32>;
-enum class Role:uint8_t { Adapter=1, Phone=2 };
+enum class Role:uint8_t { Adapter=1, Phone=2, Confirm=3 };
 static constexpr char domain[]="TRAKSOS-MINI-AUTH-V1";
 using Transcript=std::array<uint8_t,sizeof(domain)+1+16+32+32>;
 inline Transcript transcript(Role role,const Id& id,const Nonce& phone,const Nonce& adapter){

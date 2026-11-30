@@ -114,6 +114,8 @@ jobs:
           /tmp/traksos-interface-tests
           g++ -std=c++11 -Wall -Wextra -Werror -pedantic -Iinclude tools/test_mini_auth_transcript.cpp -o /tmp/traksos-auth-tests
           /tmp/traksos-auth-tests
+          g++ -std=c++11 -Wall -Wextra -Werror -pedantic -Iinclude tools/test_mini_auth_attempt.cpp -o /tmp/traksos-auth-attempt-tests
+          /tmp/traksos-auth-attempt-tests
       - name: Build USB-only BLE bench firmware
         working-directory: mini-diagnostic/firmware
         run: pio run -e esp32_bench_ble
