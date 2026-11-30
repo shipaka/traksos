@@ -54,7 +54,7 @@ export interface CenterInput {
 export class ServiceCenters {
   onDispute: ((p: { userId: string; bookingId: string; ticketId: string | null; text: string; targetId: string; title: string }) => Promise<unknown>) | null = null;
   referral: import('./referral.ts').ReferralService | null = null;
-  constructor(private db: Db, private notifier: Notifier, private settings: SettingsService, private support: SupportService, private now: () => Date) {}
+  constructor(private db: Db, private notifier: Notifier, private settings: SettingsService, private support: SupportService, private now: () => Date, private stoRepairRevisionsEnabled = false) {}
 
   // ——— Карточка сервиса ———
   async mine(user: AuthUser) {
@@ -275,6 +275,7 @@ export class ServiceCenters {
         ' order by created_at desc limit 1',[b.case_root_id])
       : null;
     return { ...v,
+      ...(this.stoRepairRevisionsEnabled && (asService || (!isStaff && user.id === b.client_id && !user.owner_id && user.roles.includes('client'))) ? {stoRepairRevisionsEnabled:true} : {}),
       handoff: b.continuation_summary ? {
         sourceNumber: b.continuation_source_number,
         suggestedBy: b.continuation_author_name || 'Предыдущий исполнитель',
