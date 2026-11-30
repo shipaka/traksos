@@ -1,5 +1,6 @@
 // Модератор: очередь споров, обжалований и отзывов, решения, журнал. Пользователь: оспорить нарушение, отзывы обо мне.
 import { useState } from 'react';
+import { OwnerStaffQueue } from './ownerStaffQueue.tsx';
 import { get, post, rub, fmtTime } from '../api.ts';
 import { SERVICES } from '../dict.ts';
 import { useLoad, useAction, useMe, go, Loading, Back } from '../ui.tsx';
@@ -16,6 +17,7 @@ export function ModQueue({initialKind='dispute'}:{initialKind?:'dispute'|'log'}=
   const urgent = log ? null : (q.data?.items ?? []).filter((c: any) => c.priority === 1).length;
   return (
     <div className="stack">
+      {kind==='dispute'&&<OwnerStaffQueue/>}
       <div className="grid2">
         <div className="card tile"><span className="label">В очереди</span><span className="tile-value">{total}</span></div>
         <div className="card tile"><span className="label">Срочно</span><span className="tile-value" style={{ color: urgent ? 'var(--bad)' : undefined }}>{urgent ?? '—'}</span><span className="note">в этой вкладке</span></div>
