@@ -1,0 +1,70 @@
+import {before,after,test} from 'node:test';
+import assert from 'node:assert/strict';
+import {setup,ok,type T} from './helpers.ts';
+import {sha256} from '../src/util.ts';
+import {Router} from '../src/http/router.ts';
+import {PlannedOrderIntentService} from '../src/services/plannedOrderIntent.ts';
+import {ReservationAgreement} from '../src/services/reservationAgreement.ts';
+import {PlannedIntentRead} from '../src/services/plannedIntentRead.ts';
+import {registerPlannedIntentReadRoutes} from '../src/http/plannedIntentReadRoutes.ts';
+
+let t:T,svc:PlannedOrderIntentService,agreement:ReservationAgreement,read:PlannedIntentRead;
+let owner:{id:string;token:string},driver:typeof owner,master:typeof owner,other:typeof owner,vehicle:string,qr:string;
+const auth=(a:typeof owner)=>({id:a.id,sessionHash:sha256(a.token)});
+const code=(c:string)=>(e:any)=>e?.code===c;
+before(async()=>{
+  t=await setup();
+  owner=await t.login('+79997814001');driver=await t.login('+79997814002');
+  master=await t.login('+79997814003','master');other=await t.login('+79997814004');
+  ok(await t.api('PUT','/api/performer/profile',{kind:'master',name:'Мастер',specialties:['electric']},master.token));
+  vehicle=ok(await t.api('POST','/api/vehicles',{brand:'DAF',model:'XF',plate:'А126АА178'},owner.token)).id;
+  qr=ok(await t.api('GET','/api/fleet',undefined,owner.token)).cars[0].qrCode;
+  ok(await t.api('POST',`/api/qr/${qr}/join`,{},driver.token));
+  svc=new PlannedOrderIntentService(t.db,t.clock.now);
+  agreement=new ReservationAgreement(t.db,t.app.orders,t.clock.now);
+  read=new PlannedIntentRead(t.db,t.clock.now);
+});
+after(()=>t?.close());
+const request=(key:string)=>svc.request(driver,{vehicleId:vehicle,service:'electric',requestKey:key,
+  startsAt:'2026-12-03T08:00:00Z',endsAt:'2026-12-03T10:00:00Z'});
+test('owner and current author-driver see a tentative intent, not a confirmed booking',async()=>{
+  const i=await request('intent_read_key_001');
+  const a=await read.detail(auth(driver),i.id);
+  assert.equal(a.state,'awaiting_owner');assert.equal(a.confirmed,false);assert.equal(a.orderCreated,false);
+  assert.equal(a.proposal,null);assert.equal(a.vehicle.id,vehicle);
+  assert.equal(Object.hasOwn(a,'request_key'),false);assert.equal(Object.hasOwn(a,'created_by'),false);
+  assert.equal((await read.detail(auth(owner),i.id)).id,i.id);
+  assert.deepEqual((await read.list(auth(other),'2026-12-03','2026-12-03')).items,[]);
+  await assert.rejects(read.detail(auth(other),i.id),code('not_found'));
+  await assert.rejects(read.detail(auth(master),i.id),code('forbidden'));
+  await assert.rejects(read.list(auth(owner),'2026-02-30','2026-03-01'),code('planned_read_range'));
+  await assert.rejects(read.list(auth(owner),'2026-12-01','2027-03-01'),code('planned_read_range'));
+});
+test('counteroffer on a different day is visible separately and does not create an order',async()=>{
+  const i=await request('intent_read_key_002');
+  await svc.decide(owner,i.id,1,true);
+  const a=await agreement.requestForIntent(owner,i.id,master.id,'intent_read_reserve_001');
+  assert.equal((await read.detail(auth(owner),i.id)).state,'awaiting_performer');
+  await agreement.select(master,a.id,1,{startsAt:'2026-12-04T08:00:00Z',endsAt:'2026-12-04T10:00:00Z'});
+  const data=await read.detail(auth(owner),i.id);
+  assert.equal(data.state,'performer_selected');assert.equal(data.confirmed,false);
+  assert.equal(data.requested.startsAt,'2026-12-03T08:00:00.000Z');
+  assert.equal(data.proposal?.startsAt,'2026-12-04T08:00:00.000Z');
+  assert.ok((await read.list(auth(owner),'2026-12-04','2026-12-04')).items.some(x=>x.id===i.id));
+  assert.equal((await t.db.one<{n:number}>('select count(*)::int as n from orders'))!.n,0);
+});
+test('lost vehicle access and revoked sessions deny reads; registration defaults off',async()=>{
+  const i=await request('intent_read_key_003');
+  const r=new Router();
+  assert.equal(registerPlannedIntentReadRoutes(r,{db:t.db,enabled:false,sandbox:false}),false);
+  assert.equal(r.match('GET','/api/planned-intents'),null);
+  assert.equal(registerPlannedIntentReadRoutes(r,{db:t.db,enabled:true,sandbox:true}),false);
+  assert.equal(registerPlannedIntentReadRoutes(r,{db:t.db,enabled:true,sandbox:false}),true);
+  assert.deepEqual(r.match('GET','/api/planned-intents')?.route.auth,['client','driver']);
+  ok(await t.api('POST',`/api/qr/${qr}/join`,{},other.token));
+  await assert.rejects(read.detail(auth(driver),i.id),code('not_found'));
+  await assert.rejects(read.detail(auth(other),i.id),code('not_found'));
+  assert.equal((await read.detail(auth(owner),i.id)).id,i.id);
+  await t.db.query('delete from sessions where token_hash=$1',[sha256(owner.token)]);
+  await assert.rejects(read.detail(auth(owner),i.id),code('forbidden'));
+});
