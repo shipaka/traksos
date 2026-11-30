@@ -9,6 +9,18 @@ data class BenchCaptureReview(val transport: BenchCaptureTransport, val observat
     val issues: List<String>, val ignored: Int, val rejected: Boolean)
 
 object AutocomBenchCapture {
+    private val numericReply = Regex("^\\*([01]) ([0-9]{1,12})$")
+    // Exact CR-stripped reply for an already-known request. Prefixes are observations,
+    // not universal success/failure flags.
+    internal fun parseObservation(key: BenchMetaKey, frame: String): BenchMetaObservation? {
+        if (key == BenchMetaKey.DEVICE)
+            return if (frame == "*CDP+") BenchMetaObservation(key,"CDP+",null) else null
+        val match = numericReply.matchEntire(frame) ?: return null
+        val (status,value) = match.destructured
+        if (key == BenchMetaKey.VOLTAGE &&
+            (value.length > 4 || (value.toIntOrNull() ?: -1) !in 0..6000)) return null
+        return BenchMetaObservation(key,value,status.toInt())
+    }
     // Strict manual transcript: one direction + one CR-stripped frame on each line.
     // No serial-port output, command generation, replay, or authenticated identity.
     fun review(input: String, transport: BenchCaptureTransport): BenchCaptureReview {
@@ -35,21 +47,11 @@ object AutocomBenchCapture {
                 val key = waiting
                 waiting = null
                 if (key == null) { ignored++; continue }
-                if (key == BenchMetaKey.DEVICE) {
-                    if (frame == "*CDP+") found.add(BenchMetaObservation(key,"CDP+",null))
-                    else issues.add("UNEXPECTED_DEVICE")
-                    continue
-                }
-                // Prefix 0 and 1 appear in published captures. Preserve rather than
-                // assume a universal status convention.
-                val numeric = Regex("^\\*([01]) ([0-9]{1,12})$").matchEntire(frame)
-                if (numeric == null) { issues.add("UNEXPECTED_REPLY"); continue }
-                val (status,value) = numeric.destructured
-                if (key == BenchMetaKey.VOLTAGE && (value.length > 4 || (value.toIntOrNull() ?: -1) !in 0..6000)) {
-                    issues.add("VOLTAGE_RANGE")
-                    continue
-                }
-                found.add(BenchMetaObservation(key,value,status.toInt()))
+                val observation = parseObservation(key, frame)
+                if (observation != null) found.add(observation)
+                else if (key == BenchMetaKey.DEVICE) issues.add("UNEXPECTED_DEVICE")
+                else if (key == BenchMetaKey.VOLTAGE && numericReply.matches(frame)) issues.add("VOLTAGE_RANGE")
+                else issues.add("UNEXPECTED_REPLY")
             }
         }
         if (waiting != null) issues.add("MISSING_REPLY")
