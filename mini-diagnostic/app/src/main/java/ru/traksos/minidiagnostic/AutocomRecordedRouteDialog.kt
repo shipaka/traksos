@@ -1,5 +1,11 @@
 package ru.traksos.minidiagnostic
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.CancellationException
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -24,6 +30,33 @@ fun AutocomRecordedRouteDialog(kind: VehicleKind, vehicleLabel: String, onClose:
     var input by remember(kind) { mutableStateOf("") }
     var source by remember(kind) { mutableStateOf("") }
     var result by remember(kind) { mutableStateOf<AutocomRecordedResult?>(null) }
+    val scope=rememberCoroutineScope()
+    var fileBusy by remember { mutableStateOf(false) }
+    var fileMessage by remember { mutableStateOf("") }
+    val binaryPicker=rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if(uri!=null && !fileBusy &&
+            format in listOf(AutocomRecordedFormat.CAN_WINDOW_J1939,AutocomRecordedFormat.CAN_WINDOW_UDS)){
+            val chosenRoute=route
+            val chosenFormat=format
+            fileBusy=true;fileMessage="";result=null
+            scope.launch {
+                try {
+                    val parsed=withContext(Dispatchers.IO){
+                        context.contentResolver.openInputStream(uri)?.use(MiniCaptureBinary::read)
+                    }
+                    if(route==chosenRoute && format==chosenFormat){
+                        if(parsed==null)fileMessage="Файл отклонён: размер, CRC, порядок или неполное окно"
+                        else {
+                            input=parsed;result=null;saved=false;saveMessage=""
+                            fileMessage="Контейнер разобран; источник не подтверждён"
+                        }
+                    }
+                } catch(e:CancellationException){throw e}
+                catch(_:Exception){fileMessage="Не удалось прочитать файл"}
+                finally{fileBusy=false}
+            }
+        }
+    }
     AlertDialog(onDismissRequest=onClose,title={ Text("Разбор по маршруту") },text={
         Column(Modifier.heightIn(max=530.dp).verticalScroll(rememberScrollState()),
             verticalArrangement=Arrangement.spacedBy(8.dp)) {
@@ -31,8 +64,8 @@ fun AutocomRecordedRouteDialog(kind: VehicleKind, vehicleLabel: String, onClose:
             Text("Ручной импорт. Выбор разъёма и формата не подтверждает совместимость. Не подключайте неподтверждённый кабель.")
             AutocomRecordedRouter.routes(kind).forEach { option ->
                 OutlinedButton(onClick={
-                    route=option;format=AutocomRecordedFormat.UNKNOWN;input="";source="";result=null
-                },modifier=Modifier.fillMaxWidth()) { Text((if(route==option) "✓ " else "")+option.title) }
+                    route=option;format=AutocomRecordedFormat.UNKNOWN;input="";source="";result=null;fileMessage=""
+                },enabled=!fileBusy,modifier=Modifier.fillMaxWidth()) { Text((if(route==option) "✓ " else "")+option.title) }
             }
             if(route==AutocomRecordedRoute.TRAILER_FRONT)
                 Text("Для ISO 7638 требуется проверенный преобразователь ISO 11992; полный UDS PDU можно разобрать только если формат уже установлен независимо.")
@@ -45,7 +78,7 @@ fun AutocomRecordedRouteDialog(kind: VehicleKind, vehicleLabel: String, onClose:
             Text("Выбор адаптера на главном экране не доказывает происхождение записи.")
             Text("Формат готовой записи")
             AutocomRecordedRouter.formats(route).forEach { option ->
-                TextButton(onClick={format=option;input="";source="";result=null}) {
+                TextButton(onClick={format=option;input="";source="";result=null;fileMessage=""},enabled=!fileBusy) {
                     Text((if(format==option) "✓ " else "")+option.title)
                 }
             }
@@ -67,10 +100,16 @@ fun AutocomRecordedRouteDialog(kind: VehicleKind, vehicleLabel: String, onClose:
                 AutocomRecordedFormat.UNKNOWN -> "Неизвестный формат не преобразуется в коды ошибок."
                 else -> "Полный собранный ответ в HEX, не исходный экспорт Autocom."
             })
+            if(format in listOf(AutocomRecordedFormat.CAN_WINDOW_J1939,AutocomRecordedFormat.CAN_WINDOW_UDS)){
+                OutlinedButton(onClick={binaryPicker.launch(arrayOf("application/octet-stream","*/*"))},
+                    enabled=!fileBusy,modifier=Modifier.fillMaxWidth()){Text("Открыть бинарный CAN-контейнер")}
+                if(fileBusy)Text("Чтение файла…")
+                if(fileMessage.isNotEmpty())Text(fileMessage)
+            }
             OutlinedTextField(input,{if(it.length<=TruckOfflineReview.MAX_INPUT){input=it;result=null}},
-                label={Text("Запись")},minLines=2,maxLines=5,modifier=Modifier.fillMaxWidth())
+                label={Text("Запись")},enabled=!fileBusy,minLines=2,maxLines=5,modifier=Modifier.fillMaxWidth())
             Button(onClick={result=AutocomRecordedRouter.review(kind,route,format,input,source);saved=false;saveMessage=""},
-                enabled=input.isNotBlank(),modifier=Modifier.fillMaxWidth()){Text("Разобрать")}
+                enabled=input.isNotBlank()&&!fileBusy,modifier=Modifier.fillMaxWidth()){Text("Разобрать")}
             result?.let { r ->
                 Text(when(r.outcome) {
                     AutocomRecordedOutcome.DECODED -> "Ответ разобран; исправность и источник не подтверждены"
