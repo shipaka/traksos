@@ -13,6 +13,7 @@ export const privateReport=z.object({
   observedAt:z.number().int().min(0).max(4102444800000),
   vehicle:z.enum(['TRUCK','TRAILER']),maker:label,model:label,blockLabel:label,part:label,
   garageVehicleId:z.string().uuid().optional(),
+  diagnosticOrderId:z.string().uuid().optional(),
   route:z.enum(['TRUCK_PORT','TRAILER_FRONT','TRAILER_SIDE','TRAILER_DIRECT','TRUCK_UNKNOWN','TRAILER_UNKNOWN']),
   format:z.enum(['J1939_DM1','J1939_DM2','J1939_CAPTURE','CAN_ENVELOPE_J1939','CAN_ENVELOPE_UDS','CAN_WINDOW_J1939','CAN_WINDOW_UDS','J1939_INVENTORY','J1587','UDS','UDS_ISOTP','UDS_IDENTITY','KWP','KWP_TRACE','UNKNOWN']),
   origin:z.enum(['UNKNOWN','TRAKSOS','AUTOCOM']),
@@ -28,6 +29,7 @@ export const privateReport=z.object({
     (v.route.endsWith('_UNKNOWN')&&v.format==='UNKNOWN');
   if(!v.route.startsWith(v.vehicle+'_')||!allowed||Buffer.byteLength(JSON.stringify(v),'utf8')>480000)
     ctx.addIssue({code:z.ZodIssueCode.custom,message:'Invalid report scope or size'});
+  if(v.garageVehicleId&&v.diagnosticOrderId)ctx.addIssue({code:z.ZodIssueCode.custom,message:'Choose one association'});
   if(v.garageVehicleId&&v.vehicle!=='TRUCK')ctx.addIssue({code:z.ZodIssueCode.custom,message:'Garage reference only for truck'});
   if(v.location&&Math.abs(v.location.capturedAt-v.observedAt)>30*60000)
     ctx.addIssue({code:z.ZodIssueCode.custom,message:'Location outside report time window'});
@@ -60,7 +62,26 @@ async function accessibleGarageVehicle(q:Queryable,userId:string,vehicleId:strin
     where v.id::text=$2 and u.status='active' and u.deleted_at is null and
       ((u.owner_id is null and v.owner_id=u.id) or (u.owner_id=v.owner_id and v.driver_id=u.id))`,[userId,vehicleId]);
 }
+type MiniOrder={id:string,number:string,brand:string|null,model:string|null,status:string};
+async function miniOrders(q:Queryable,userId:string):Promise<MiniOrder[]>{
+  return q.query<MiniOrder>(`select o.id,o.number::text as number,o.brand,o.model,o.status from orders o
+    join users u on u.id=o.performer_id
+    where u.id::text=$1 and u.status='active' and u.deleted_at is null and 'master'=any(u.roles)
+      and o.status in ('accepted','en_route','arrived','working','awaiting_confirmation')
+    order by o.created_at desc,o.id limit 100`,[userId]);
+}
+// Recheck current assignment at delayed upload. Completed work is allowed;
+// cancelled or reassigned orders are not. Never expose customer contact/location.
+async function accessibleMiniOrder(q:Queryable,userId:string,orderId:string):Promise<boolean>{
+  return !!await q.one(`select o.id from orders o join users u on u.id=o.performer_id
+    where o.id::text=$2 and u.id::text=$1 and u.status='active' and u.deleted_at is null
+      and 'master'=any(u.roles) and o.status in ('accepted','en_route','arrived','working','awaiting_confirmation','completed')`,[userId,orderId]);
+}
 export function registerMiniSubscriptions(r:Router,db:Db){
+  r.get('/api/mini/orders',false,async(c:Ctx)=>{
+    requireEnabled();
+    return db.tx(async(q)=>{const sub=await credential(q,c);if(!active(sub))throw forbidden('Нет действующей подписки');return {accountId:sub.account_id,items:await miniOrders(q,sub.owner_id)};});
+  });
   r.get('/api/me/mini-garage',true,async(c:AuthedCtx)=>({items:await miniGarage(db,c.user.id)}));
   r.get('/api/mini/garage',false,async(c:Ctx)=>{
     requireEnabled();
@@ -122,22 +143,27 @@ export function registerMiniSubscriptions(r:Router,db:Db){
       if(Number(count?.n??0)>=500)throw new HttpError(429,'mini_report_quota');
       // A stale or forged reference never drops the report or discloses another vehicle.
       const garageId=report.garageVehicleId&&await accessibleGarageVehicle(q,s.owner_id,report.garageVehicleId)?report.garageVehicleId:null;
-      await q.query('insert into mini_private_reports(owner_id,id,observed_at,payload,garage_vehicle_id) values($1,$2,$3,$4::jsonb,$5)',[s.owner_id,report.id,new Date(report.observedAt),JSON.stringify(report),garageId]);
+      const orderId=report.diagnosticOrderId&&await accessibleMiniOrder(q,s.owner_id,report.diagnosticOrderId)?report.diagnosticOrderId:null;
+      await q.query('insert into mini_private_reports(owner_id,id,observed_at,payload,garage_vehicle_id,diagnostic_order_id) values($1,$2,$3,$4::jsonb,$5,$6)',[s.owner_id,report.id,new Date(report.observedAt),JSON.stringify(report),garageId,orderId]);
       return {accepted:report.id};
     });
   });
   r.get('/api/me/mini-reports',true,async(c:AuthedCtx)=>{
     const at=c.query.get('beforeAt'),id=c.query.get('beforeId');
     const vehicleId=c.query.has('vehicleId')?parse(z.string().uuid(),c.query.get('vehicleId')):null;
+    const orderId=c.query.has('orderId')?parse(z.string().uuid(),c.query.get('orderId')):null;
+    if(vehicleId&&orderId)throw bad('mini_filter');
+    if(orderId&&!await accessibleMiniOrder(db,c.user.id,orderId))throw notFound('Заявка недоступна');
     if(vehicleId&&!await accessibleGarageVehicle(db,c.user.id,vehicleId))throw notFound('Машина недоступна');
     if((at===null)!==(id===null))throw bad('mini_cursor');
     const before=at===null?null:parse(z.string().datetime({offset:true}),at);
     const beforeId=id===null?null:parse(z.string().uuid(),id);
-    const rows=await db.query<{id:string,observed_at:Date|string,received_at:Date|string,payload:unknown,garage_vehicle_id:string|null}>(
-      `select id,observed_at,received_at,payload,garage_vehicle_id from mini_private_reports where owner_id=$1
+    const rows=await db.query<{id:string,observed_at:Date|string,received_at:Date|string,payload:unknown,garage_vehicle_id:string|null,diagnostic_order_id:string|null}>(
+      `select id,observed_at,received_at,payload,garage_vehicle_id,diagnostic_order_id from mini_private_reports where owner_id=$1
         and ($4::text is null or garage_vehicle_id=$4)
+        and ($5::text is null or diagnostic_order_id=$5)
         and ($2::timestamptz is null or (observed_at,id)<($2::timestamptz,$3::uuid))
-        order by observed_at desc,id desc limit 21`,[c.user.id,before,beforeId,vehicleId]);
+        order by observed_at desc,id desc limit 21`,[c.user.id,before,beforeId,vehicleId,orderId]);
     const items=rows.slice(0,20),last=items.at(-1);
     return {items,next:rows.length>20&&last?{beforeAt:new Date(last.observed_at).toISOString(),beforeId:last.id}:null};
   });

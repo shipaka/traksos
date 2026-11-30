@@ -103,6 +103,9 @@ fun MiniPrivateReportDialog(kind:VehicleKind,route:AutocomRecordedRoute,format:A
     val initial=choices.firstOrNull{initialVehicle.startsWith(it.maker+" ·")||initialVehicle==it.maker}
     var maker by remember{mutableStateOf(initial?.maker.orEmpty())}
     var model by remember{mutableStateOf(initial?.families?.firstOrNull{initialVehicle.endsWith(" · "+it)}.orEmpty())}
+    var orderRows by remember{mutableStateOf(emptyList<MiniAssignedOrder>())}
+    var orderOpen by remember{mutableStateOf(false)};var loadingOrders by remember{mutableStateOf(false)}
+    var order by remember{mutableStateOf<MiniAssignedOrder?>(null)}
     var garageRows by remember{mutableStateOf(emptyList<MiniGarageVehicle>())}
     var garageOpen by remember{mutableStateOf(false)};var loadingGarage by remember{mutableStateOf(false)}
     var garageVehicle by remember{mutableStateOf<MiniGarageVehicle?>(null)}
@@ -131,6 +134,25 @@ fun MiniPrivateReportDialog(kind:VehicleKind,route:AutocomRecordedRoute,format:A
         Column(Modifier.heightIn(max=530.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(8.dp)){
             Text(java.text.DateFormat.getDateTimeInstance().format(java.util.Date(observedAt))+" · "+kind.title)
             Text("Результат офлайн-разбора. Марка и блок указываются вручную; это не подтверждение идентификации.")
+            if(MiniPrivateHistory.linked(context)){
+                OutlinedButton(enabled=!busy&&!loadingOrders&&!loadingGarage,onClick={
+                    loadingOrders=true;msg="";scope.launch{
+                        try{
+                            orderRows=withContext(Dispatchers.IO){MiniPrivateHistory.orders(context)}
+                            orderOpen=true
+                            if(orderRows.isEmpty())msg="Нет доступных активных заявок мастера"
+                        }catch(e:CancellationException){throw e}
+                        catch(_:Exception){orderRows=emptyList();orderOpen=false;msg="Заявки недоступны. Можно сохранить отчёт без связи."}
+                        finally{loadingOrders=false}
+                    }
+                },modifier=Modifier.fillMaxWidth()){Text(if(loadingOrders)"Загрузка заявок…" else "Привязать к моей заявке")}
+                if(orderOpen)orderRows.forEach{item->TextButton(enabled=!busy,onClick={
+                    order=item;garageVehicle=null;orderOpen=false;garageOpen=false
+                    if(kind==VehicleKind.TRUCK){maker=item.brand;model=item.model;chooseMaker=false;chooseModel=false}
+                }){Text("№"+item.number+" · "+listOf(item.brand,item.model).filter{it.isNotBlank()}.joinToString(" "))}}
+                order?.let{item->Text("Заявка №"+item.number+" · отчёт остаётся личным")
+                    TextButton(enabled=!busy,onClick={order=null}){Text("Снять связь с заявкой")}}
+            }
             if(kind==VehicleKind.TRUCK&&MiniPrivateHistory.linked(context)){
                 OutlinedButton(enabled=!busy&&!loadingGarage,onClick={
                     loadingGarage=true;msg="";scope.launch{
@@ -144,7 +166,7 @@ fun MiniPrivateReportDialog(kind:VehicleKind,route:AutocomRecordedRoute,format:A
                     }
                 },modifier=Modifier.fillMaxWidth()){Text(if(loadingGarage)"Загрузка гаража…" else "Выбрать машину из моего гаража")}
                 if(garageOpen)garageRows.forEach{v->TextButton(enabled=!busy,onClick={
-                    garageVehicle=v;maker=v.brand;model=v.model;garageOpen=false;chooseMaker=false;chooseModel=false
+                    order=null;garageVehicle=v;maker=v.brand;model=v.model;garageOpen=false;chooseMaker=false;chooseModel=false
                 }){Text(listOf(v.brand,v.model,v.plate).filter{it.isNotBlank()}.joinToString(" · "))}}
                 garageVehicle?.let{v->Text("Выбрана машина: "+listOf(v.brand,v.model,v.plate).filter{it.isNotBlank()}.joinToString(" · "))
                     TextButton(enabled=!busy,onClick={garageVehicle=null;msg="Привязка снята"}){Text("Снять привязку")}}
@@ -162,7 +184,7 @@ fun MiniPrivateReportDialog(kind:VehicleKind,route:AutocomRecordedRoute,format:A
             OutlinedTextField(block,{if(it.length<=120)block=it},label={Text("Название ЭБУ (если известно)")},enabled=!busy,singleLine=true)
             OutlinedTextField(part,{if(it.length<=120)part=it},label={Text("Артикул ЭБУ (не серийный номер)")},enabled=!busy,singleLine=true)
             Text("Все сохранённые сведения будут доступны в вашей истории в личном кабинете TrakSOS после подключения к интернету. Место необязательно; в исследовательский журнал оно не передаётся.")
-            OutlinedButton(enabled=!busy&&!locating&&!loadingGarage,onClick={
+            OutlinedButton(enabled=!busy&&!locating&&!loadingGarage&&!loadingOrders,onClick={
                 if(context.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION)==PackageManager.PERMISSION_GRANTED)locate()
                 else permission.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
             },modifier=Modifier.fillMaxWidth()){Text(if(locating)"Определяем место…" else "Привязать место диагностики")}
@@ -177,7 +199,7 @@ fun MiniPrivateReportDialog(kind:VehicleKind,route:AutocomRecordedRoute,format:A
         busy=true
         scope.launch{
             try{
-                val saved=withContext(Dispatchers.IO){MiniPrivateHistory.save(context,id,observedAt,kind,route,format,origin,maker,model,block,part,result,point,garageVehicle?.id)}
+                val saved=withContext(Dispatchers.IO){MiniPrivateHistory.save(context,id,observedAt,kind,route,format,origin,maker,model,block,part,result,point,garageVehicle?.id,order?.id)}
                 when(saved){
                     MiniPrivateHistory.Saved.QUEUED->onSaved()
                     MiniPrivateHistory.Saved.NOT_LINKED->msg="Сначала подключите подписку в главном меню"

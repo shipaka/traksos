@@ -29,3 +29,11 @@ test('optional garage reference belongs to truck reports only',()=>{
  assert.equal(r.match('GET','/api/me/mini-garage')?.route.auth,true);
  assert.equal(r.match('GET','/api/mini/garage')?.route.auth,false); // dedicated subscription credential in handler
 });
+
+test('order association is optional and mutually exclusive with garage',()=>{
+ assert.equal(privateReport.safeParse({...base,diagnosticOrderId:id}).success,true);
+ assert.equal(privateReport.safeParse({...base,diagnosticOrderId:'bad'}).success,false);
+ assert.equal(privateReport.safeParse({...base,diagnosticOrderId:id,garageVehicleId:id}).success,false);
+ const r=new Router();registerMiniSubscriptions(r,{} as Db);
+ assert.equal(r.match('GET','/api/mini/orders')?.route.auth,false); // subscription credential checked in handler
+});
