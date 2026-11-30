@@ -24,6 +24,7 @@ type Stored={sequence:number;event_id:string;actor_id:string;at_ms:string|number
 const args=(s:ReadinessObservationScope)=>[s.organizationId,s.vehicleId,s.observationId];
 export interface ReadinessObservationAuthorization{
   read(q:Queryable,actor:AuthUser,s:ReadinessObservationScope):Promise<void>;
+  list?(q:Queryable,actor:AuthUser,s:{organizationId:string;vehicleId:string;fromMs:number;toMs:number}):Promise<void>;
   record(q:Queryable,actor:AuthUser,s:ReadinessObservationScope,o:Observation):Promise<void>;
   // Must independently validate the exact source record, observed state,
   // historical vehicle membership, time bounds and authority to confirm.
@@ -73,6 +74,33 @@ export class FleetReadinessEvidenceStore{
       await acl.read(q,actor,s);
       const rows=await this.rows(q,s);if(!rows.length)throw notFound();
       return {scope:s,...projectReadinessObservation(rows,this.clock())};
+    });
+  }
+  async list(actor:AuthUser,input:unknown){
+    if(!this.acl?.list||actor.status!=='active'||!id.safeParse(actor.id).success)throw forbidden();
+    const p=z.object({organizationId:id,vehicleId:id,fromMs:ms,toMs:ms,after:id.nullable().default(null)}).strict().safeParse(input);
+    const now=this.clock();
+    if(!p.success||p.data.toMs<=p.data.fromMs||p.data.toMs>now||p.data.toMs-p.data.fromMs>31*86400000)throw bad('invalid_observation_list');
+    const {after,...s}=p.data,acl=this.acl;
+    return this.db.tx(async q=>{
+      await q.query('set transaction isolation level repeatable read read only');
+      await acl.list!(q,actor,s);
+      const keys=await q.query<{observation_id:string;from_ms:string|number;to_ms:string|number;source_type:string;source_ref:string}>(`select observation_id,from_ms,to_ms,source_type,source_ref from fleet_readiness_observations
+        where organization_id=$1 and vehicle_id=$2 and from_ms<$4 and to_ms>$3
+          and ($5::uuid is null or observation_id>$5::uuid) order by observation_id limit 21`,
+        [s.organizationId,s.vehicleId,s.fromMs,s.toMs,after]);
+      const page=keys.slice(0,20),items=[];let previous=after;
+      for(const row of page){
+        if(!id.safeParse(row.observation_id).success||(previous!==null&&row.observation_id<=previous))throw conflict('invalid_readiness_scope');
+        previous=row.observation_id;
+        const k={organizationId:s.organizationId,vehicleId:s.vehicleId,observationId:row.observation_id};
+        await acl.read(q,actor,k);
+        const projected=projectReadinessObservation(await this.rows(q,k),now),o=projected.observation;
+        if(o.fromMs!==Number(row.from_ms)||o.toMs!==Number(row.to_ms)||o.sourceType!==row.source_type||o.sourceRef!==row.source_ref||
+          o.fromMs>=s.toMs||o.toMs<=s.fromMs)throw conflict('invalid_readiness_observation_index');
+        items.push({scope:k,...projected});
+      }
+      return {scope:s,after,items,nextAfter:keys.length>20?page[page.length-1].observation_id:null};
     });
   }
   async append(actor:AuthUser,input:unknown,raw:unknown){
