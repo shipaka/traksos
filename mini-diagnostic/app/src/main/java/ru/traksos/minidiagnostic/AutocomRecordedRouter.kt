@@ -9,7 +9,7 @@ enum class AutocomRecordedRoute(val kind: VehicleKind, val title: String) {
     TRAILER_UNKNOWN(VehicleKind.TRAILER, "Маршрут неизвестен")
 }
 enum class AutocomRecordedFormat(val title: String) {
-    J1939_DM1("J1939 DM1"), J1939_DM2("J1939 DM2"), J1939_CAPTURE("J1939 запись CAN"), CAN_ENVELOPE_J1939("CAN-пакеты TrakSOS — J1939"), CAN_ENVELOPE_UDS("CAN-пакеты TrakSOS — UDS"), J1939_INVENTORY("J1939 — поиск адресов и NAME"),
+    J1939_DM1("J1939 DM1"), J1939_DM2("J1939 DM2"), J1939_CAPTURE("J1939 запись CAN"), CAN_ENVELOPE_J1939("CAN-пакеты TrakSOS — J1939"), CAN_WINDOW_J1939("CAN-окно TrakSOS — J1939"), CAN_WINDOW_UDS("CAN-окно TrakSOS — UDS"), CAN_ENVELOPE_UDS("CAN-пакеты TrakSOS — UDS"), J1939_INVENTORY("J1939 — поиск адресов и NAME"),
     J1587("J1708/J1587"), UDS("Полный ответ UDS"), UDS_ISOTP("UDS — запись ISO-TP"), UDS_IDENTITY("UDS — идентификация ЭБУ"), KWP("Полный кадр KWP"), UNKNOWN("Неопределённый формат")
 }
 enum class AutocomRecordedOutcome { DECODED, PARTIAL, REJECTED, UNRECOGNIZED }
@@ -35,6 +35,8 @@ object AutocomRecordedRouter {
         if (input.isBlank() || input.length > TruckOfflineReview.MAX_INPUT) return rejected("Неверный размер записи")
         if (format == AutocomRecordedFormat.UNKNOWN) return AutocomRecordedResult(
             AutocomRecordedOutcome.UNRECOGNIZED,listOf("Формат не установлен; диагноз не определён"))
+        if (format == AutocomRecordedFormat.CAN_WINDOW_J1939 || format == AutocomRecordedFormat.CAN_WINDOW_UDS)
+            return MiniCaptureWindow.review(input,source,format==AutocomRecordedFormat.CAN_WINDOW_J1939)
         if (format == AutocomRecordedFormat.CAN_ENVELOPE_J1939 || format == AutocomRecordedFormat.CAN_ENVELOPE_UDS)
             return MiniCanEnvelope.review(input,source,format==AutocomRecordedFormat.CAN_ENVELOPE_J1939)
         if (format == AutocomRecordedFormat.J1939_INVENTORY) return TruckJ1939Inventory.review(input)
