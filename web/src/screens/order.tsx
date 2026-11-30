@@ -33,9 +33,11 @@ export function Order({id,initialTab='order'}:{id:string;initialTab?:PerformerOr
 function OrderForSession({id,initialTab,userId}:{
   id:string;initialTab:PerformerOrderTab;userId:string;
 }) {
+  const delayEnabled = useRef(false);
   const o=usePrivateRead<any>(()=>get(`/api/orders/${id}`),
     'order:'+userId+':'+id,
-    (e:any)=>e.orderId===id&&(e.type==='order'||e.type==='payment'||e.type==='order_sla'));
+    (e:any)=>e.orderId===id&&(e.type==='order'||e.type==='payment'||(e.type==='order_sla'&&delayEnabled.current)));
+  delayEnabled.current = o.data?.delayNoticeEnabled === true;
   const [perfPos, setPerfPos] = useState<{ lat: number; lng: number; at: number } | null>(null);
   useEffect(() => {
     setPerfPos(null); // Never display another order's last GPS position after switching the route.
