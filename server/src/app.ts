@@ -67,6 +67,7 @@ import { PaymentsService } from './payments/service.ts';
 import { TochkaInvoiceClient } from './payments/tochkaInvoices.ts';
 import { TochkaInvoiceWorkflow } from './payments/tochkaInvoiceWorkflow.ts';
 import { registerTochkaDocumentReviewRoutes } from './http/tochkaDocumentReviewRoutes.ts';
+import { registerOwnerAttentionRoutes, type OwnerAttentionPolicy } from './http/ownerAttentionRoutes.ts';
 import { estimate, isNight } from './domain/pricing.ts';
 import { assertRegionalTariff, CoverageError, REGIONAL_COVERAGE_NOTE } from './domain/regionalCoverage.ts';
 import { defaultSettings } from './domain/defaults.ts';
@@ -83,6 +84,7 @@ export interface Deps {
   verifiedRoadEta?: VerifiedRoadEta;
   /** Read-only local invoice review; explicit server opt-in only. */
   tochkaDocumentReviewEnabled?: boolean;
+  ownerAttention?: OwnerAttentionPolicy;
 }
 
 const money = z.number().int().nonnegative();
@@ -174,6 +176,7 @@ export function createApp(d: Deps) {
 
   const r = new Router();
   registerTochkaDocumentReviewRoutes(r,d.db,d.tochkaDocumentReviewEnabled===true);
+  registerOwnerAttentionRoutes(r,d.db,d.ownerAttention,d.tochkaDocumentReviewEnabled===true);
   // Public network coverage is opt-in, stationary-only and actually verified.
   // All existing entries default to private; no current mobile performer GPS.
   r.get('/api/public/partner-map', false, () => publicPartnerMap.list());

@@ -1,5 +1,6 @@
 // Админ: сводка (сегодня, деньги, работа, качество) и живые заявки с лентой событий.
 import { useState } from 'react';
+import { AdminOwnerAttention } from './adminOwnerAttention.tsx';
 import { get, rub, fmtTime } from '../api.ts';
 import { SERVICES, STATUS } from '../dict.ts';
 import { useLoad, useMe, Loading } from '../ui.tsx';
@@ -38,6 +39,7 @@ export function AdminSummary() {
   </div>;
   return (
     <div className="stack">
+      <AdminOwnerAttention />
       <span className="label">Сегодня · данные платформы</span>
       <div className="grid3">
         <Tile label="Заявок сегодня" value={d.today.orders} />
