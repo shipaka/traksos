@@ -2,6 +2,7 @@ import type { Db } from '../db/index.ts';
 import { bad, conflict, notFound, HttpError } from '../http/router.ts';
 import type { TochkaBuyer, TochkaVat } from './tochkaInvoices.ts';
 import { TochkaInvoiceClient } from './tochkaInvoices.ts';
+import { captureTochkaBuyer, sameTochkaBuyerSnapshot } from './tochkaBuyerSnapshot.ts';
 
 /**
  * Controls document creation only. Never updates payments.status or starts
@@ -15,25 +16,29 @@ export class TochkaInvoiceWorkflow {
     workVat: TochkaVat, serviceVat: TochkaVat) {
     const plan = await this.db.tx(async q => {
       const pay = await q.one<any>(
-        'select p.*, o.number as order_number from payments p join orders o on o.id=p.order_id where p.id=$1 for update of p',
+        'select p.*, o.number as order_number, o.client_id as payer_id from payments p join orders o on o.id=p.order_id where p.id=$1 for update of p',
         [paymentId]);
       if (!pay || pay.method !== 'invoice' || pay.kind !== 'work' || pay.status !== 'pending')
         throw bad('invoice_not_pending', 'Нужен подтверждённый заказ с неоплаченным счётом');
+      const captured = captureTochkaBuyer(buyer, workVat, serviceVat, pay.client_fee);
       const existing = await q.one<any>(
         'select * from tochka_invoice_documents where payment_id=$1 for update', [paymentId]);
       if (existing) {
         if (existing.buyer_inn !== buyer.taxCode || Number(existing.total_kopecks) !== pay.total)
           throw conflict('invoice_immutable', 'Нельзя изменить получателя или сумму уже созданного документа');
-        return { already: existing, pay };
+        if (existing.buyer_snapshot != null &&
+            (existing.snapshot_payer_id !== pay.payer_id || !sameTochkaBuyerSnapshot(existing.buyer_snapshot, captured)))
+          throw conflict('invoice_immutable', 'Нельзя изменить реквизиты или условия уже созданного документа');
+        return { already: existing, pay, captured };
       }
       if (!Number.isSafeInteger(pay.total) || pay.total <= 0 ||
           !Number.isSafeInteger(pay.client_fee) || pay.client_fee < 0 || pay.client_fee > pay.total)
         throw bad('invoice_amount', 'Неверная сумма счёта');
       const invoiceNumber = 'TS-' + paymentId.replaceAll('-', '');
       await q.query(
-        'insert into tochka_invoice_documents(payment_id,order_id,invoice_number,buyer_inn,total_kopecks,status,created_by) values ($1,$2,$3,$4,$5,\'sending\',$6)',
-        [paymentId,pay.order_id,invoiceNumber,buyer.taxCode,pay.total,actorId]);
-      return { already: null, pay, invoiceNumber };
+        'insert into tochka_invoice_documents(payment_id,order_id,invoice_number,buyer_inn,total_kopecks,status,created_by,buyer_snapshot,snapshot_payer_id) values ($1,$2,$3,$4,$5,\'sending\',$6,$7::jsonb,$8)',
+        [paymentId,pay.order_id,invoiceNumber,captured.buyer.taxCode,pay.total,actorId,JSON.stringify(captured),pay.payer_id]);
+      return { already: null, pay, invoiceNumber, captured };
     });
     if (plan.already) {
       if (plan.already.status !== 'issued')
@@ -46,16 +51,16 @@ export class TochkaInvoiceWorkflow {
     const work = plan.pay.total - plan.pay.client_fee;
     const lines = [
       ...(work > 0 ? [{ title: 'Услуги исполнителя по заявке TrakSOS №' + plan.pay.order_number,
-        kopecks: work, vat: workVat }] : []),
+        kopecks: work, vat: plan.captured.workVat }] : []),
       ...(plan.pay.client_fee > 0 ? [{ title: 'Сервисное вознаграждение TrakSOS по заявке №' + plan.pay.order_number,
-        kopecks: plan.pay.client_fee, vat: serviceVat }] : []),
+        kopecks: plan.pay.client_fee, vat: plan.captured.serviceVat }] : []),
     ];
     let documentId: string;
     try {
       documentId = await this.bank.createInvoice({
         number: plan.invoiceNumber,
         basedOn: 'Заявка TrakSOS №' + plan.pay.order_number,
-        buyer, lines,
+        buyer: plan.captured.buyer, lines,
         expectedTotalKopecks: plan.pay.total,
       });
     } catch {
