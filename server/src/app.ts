@@ -117,7 +117,8 @@ export function createApp(d: Deps) {
   };
 
   orders.payments = payments;
-  const auction = new AuctionService(d.db, settings, notifier, orders, now, d.verifiedRoadEta);
+  const auction = new AuctionService(d.db, settings, notifier, orders, now, d.verifiedRoadEta,
+    d.orderDelayAdvisoryEnabled === true && !config.sandboxInstance);
   orders.auction = auction;
   profiles.onUnavailable = async (userId) => {
     // Release both invitations and bids atomically; Db.tx retries a fully
