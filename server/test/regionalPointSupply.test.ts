@@ -39,6 +39,13 @@ test('current point supply excludes busy, unverified, stale, unrelated and previ
     assert.ok(!JSON.stringify(r).includes(good));
     const diag=await readRegionalPointSupply(t.db,{...scope,service:'diag'},policy,'production');
     assert.equal(diag.counts?.nearbyVerifiedOnline,1);
+    // A soft-deleted account cannot be counted as available, even if its
+    // profile remains online and the user's status flag is still active.
+    await t.db.query("update users set deleted_at=now() where id=$1",[good]);
+    const deleted=await readRegionalPointSupply(t.db,scope,policy,'production');
+    assert.deepEqual(deleted.counts,{nearbyVerifiedOnline:0,eligibleUnknownPosition:2,eligibleFreshOutsideRadius:1});
+    await t.db.query("update users set deleted_at=null where id=$1",[good]);
+    assert.deepEqual((await readRegionalPointSupply(t.db,scope,policy,'production')).counts,r.counts);
   }finally{await t.close();}
 });
 test('unknown environment and invalid policy never query; cap does not publish a truncated count',async()=>{
