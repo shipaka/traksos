@@ -1855,7 +1855,7 @@ export function createApp(d: Deps) {
     }
     if (req.method === 'OPTIONS') return send(res, 204, undefined, cors);
     const url = new URL(req.url ?? '/', 'http://x');
-    if (url.pathname.startsWith('/api/me/mini-') || url.pathname.startsWith('/api/admin/mini-subscriptions') || url.pathname.startsWith('/api/mini/subscription') || url.pathname==='/api/mini/garage' || url.pathname==='/api/mini/orders' || url.pathname.startsWith('/api/mini/private-reports')) cors['cache-control'] = 'no-store';
+    if (url.pathname.startsWith('/api/me/mini-') || url.pathname.startsWith('/api/admin/mini-subscriptions') || url.pathname.startsWith('/api/mini/subscription') || url.pathname==='/api/mini/garage' || url.pathname==='/api/mini/trailers' || url.pathname==='/api/mini/orders' || url.pathname.startsWith('/api/mini/private-reports')) cors['cache-control'] = 'no-store';
     if (url.pathname.startsWith('/api/admin/mini-research')) cors['cache-control'] = 'no-store';
     if (url.pathname === '/api/admin/users/primary-insurer-invite') cors['cache-control'] = 'no-store';
     try {

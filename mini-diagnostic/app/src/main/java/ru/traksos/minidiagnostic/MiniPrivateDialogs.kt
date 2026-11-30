@@ -153,18 +153,18 @@ fun MiniPrivateReportDialog(kind:VehicleKind,route:AutocomRecordedRoute,format:A
                 order?.let{item->Text("Заявка №"+item.number+" · отчёт остаётся личным")
                     TextButton(enabled=!busy,onClick={order=null}){Text("Снять связь с заявкой")}}
             }
-            if(kind==VehicleKind.TRUCK&&MiniPrivateHistory.linked(context)){
+            if(MiniPrivateHistory.linked(context)){
                 OutlinedButton(enabled=!busy&&!loadingGarage,onClick={
                     loadingGarage=true;msg="";scope.launch{
                         try{
-                            garageRows=withContext(Dispatchers.IO){MiniPrivateHistory.garage(context)}
+                            garageRows=withContext(Dispatchers.IO){MiniPrivateHistory.garage(context,kind)}
                             garageOpen=true
                             if(garageRows.isEmpty())msg="В вашем гараже нет доступных машин"
                         }catch(e:CancellationException){throw e}
                         catch(_:Exception){garageRows=emptyList();garageOpen=false;msg="Гараж недоступен. Выберите марку и модель вручную."}
                         finally{loadingGarage=false}
                     }
-                },modifier=Modifier.fillMaxWidth()){Text(if(loadingGarage)"Загрузка гаража…" else "Выбрать машину из моего гаража")}
+                },modifier=Modifier.fillMaxWidth()){Text(if(loadingGarage)"Загрузка гаража…" else if(kind==VehicleKind.TRAILER)"Выбрать прицеп из моего гаража" else "Выбрать машину из моего гаража")}
                 if(garageOpen)garageRows.forEach{v->TextButton(enabled=!busy,onClick={
                     order=null;garageVehicle=v;maker=v.brand;model=v.model;garageOpen=false;chooseMaker=false;chooseModel=false
                 }){Text(listOf(v.brand,v.model,v.plate).filter{it.isNotBlank()}.joinToString(" · "))}}
@@ -195,11 +195,11 @@ fun MiniPrivateReportDialog(kind:VehicleKind,route:AutocomRecordedRoute,format:A
             Text("Не вводите лишние персональные данные в описание ЭБУ.")
             if(msg.isNotEmpty())Text(msg)
         }
-    },confirmButton={Button(enabled=!busy&&!locating,onClick={
+    },confirmButton={Button(enabled=!busy&&!locating&&!loadingGarage&&!loadingOrders,onClick={
         busy=true
         scope.launch{
             try{
-                val saved=withContext(Dispatchers.IO){MiniPrivateHistory.save(context,id,observedAt,kind,route,format,origin,maker,model,block,part,result,point,garageVehicle?.id,order?.id)}
+                val saved=withContext(Dispatchers.IO){MiniPrivateHistory.save(context,id,observedAt,kind,route,format,origin,maker,model,block,part,result,point,garageVehicle?.id?.takeIf{kind==VehicleKind.TRUCK},order?.id,garageVehicle?.id?.takeIf{kind==VehicleKind.TRAILER})}
                 when(saved){
                     MiniPrivateHistory.Saved.QUEUED->onSaved()
                     MiniPrivateHistory.Saved.NOT_LINKED->msg="Сначала подключите подписку в главном меню"

@@ -1,3 +1,4 @@
+import { GarageTrailers } from './garageTrailers.tsx';
 import { useEffect, useState, type ReactNode } from 'react';
 import { get, post, postOrder, put, patch, del, rub, fmtTime, fmtPhone } from '../api.ts';
 import { SERVICES, SYMPTOMS, TIERS, STATUS, CONSULT_CONF, ON_SITE, seriesHint } from '../dict.ts';
@@ -1173,6 +1174,7 @@ function GarageForAccount({focusVehicleId,userId}:{
           <span><b>Мой парк</b><small>водители и лимиты, QR-наклейки, подтверждение заказов, ЭДО</small></span><span aria-hidden="true">›</span>
         </button>
       )}
+      {!isDriver && me?.roles.includes("client") && !me.roles.includes("driver") && <GarageTrailers />}
       {list.data?.length===0 && <section className="tr-approved-garage-compact" aria-label="Транспорт пока не добавлен" role="status">
         <span className="tr-approved-garage-compact-symbol" aria-hidden="true">▤</span>
         <div className="tr-approved-garage-compact-copy">

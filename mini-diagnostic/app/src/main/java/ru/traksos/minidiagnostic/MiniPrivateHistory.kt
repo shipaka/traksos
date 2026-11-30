@@ -42,10 +42,10 @@ object MiniPrivateHistory {
         }finally{conn.disconnect()}
     }
     // Fetch only on explicit action; do not retain other users' garage data on disk.
-    fun garage(c:Context):List<MiniGarageVehicle>{
+    fun garage(c:Context,kind:VehicleKind=VehicleKind.TRUCK):List<MiniGarageVehicle>{
         val credential=synchronized(lock){prefs(c).getString("key","").orEmpty() to prefs(c).getString("account","").orEmpty()}
         if(credential.first.isEmpty())return emptyList()
-        val r=request("/api/mini/garage",credential.first,maxResponse=100000)
+        val r=request(if(kind==VehicleKind.TRUCK)"/api/mini/garage" else "/api/mini/trailers",credential.first,maxResponse=100000)
         val items=r.getJSONArray("items")
         require(items.length()<=100 && r.optString("accountId")==credential.second)
         synchronized(lock){
@@ -90,7 +90,7 @@ object MiniPrivateHistory {
     }
     enum class Saved { QUEUED, NOT_LINKED, EXPIRED, FULL_OR_INVALID }
     fun save(c:Context,id:String,observedAt:Long,kind:VehicleKind,route:AutocomRecordedRoute,format:AutocomRecordedFormat,
-        origin:MiniCaptureOrigin,maker:String,model:String,block:String,part:String,result:AutocomRecordedResult,point:MiniReportPoint?,garageVehicleId:String?=null,diagnosticOrderId:String?=null):Saved {
+        origin:MiniCaptureOrigin,maker:String,model:String,block:String,part:String,result:AutocomRecordedResult,point:MiniReportPoint?,garageVehicleId:String?=null,diagnosticOrderId:String?=null,garageTrailerId:String?=null):Saved {
         val saved=synchronized(lock){
             val p=prefs(c);val account=p.getString("account","").orEmpty()
             if(account.isEmpty())return@synchronized Saved.NOT_LINKED
@@ -107,6 +107,11 @@ object MiniPrivateHistory {
                 .put("details",JSONArray(result.details))
                 .put("location",point?.let{JSONObject().put("lat",it.lat).put("lon",it.lon)
                     .put("capturedAt",it.capturedAt).put("accuracyM",it.accuracyM)}?:JSONObject.NULL)
+            if(listOf(garageVehicleId,diagnosticOrderId,garageTrailerId).count{it!=null}>1)return@synchronized Saved.FULL_OR_INVALID
+            if(garageTrailerId!=null){
+                if(kind!=VehicleKind.TRAILER||runCatching{UUID.fromString(garageTrailerId)}.isFailure)return@synchronized Saved.FULL_OR_INVALID
+                data.put("garageTrailerId",garageTrailerId)
+            }
             if(diagnosticOrderId!=null){
                 if(garageVehicleId!=null||runCatching{UUID.fromString(diagnosticOrderId)}.isFailure)return@synchronized Saved.FULL_OR_INVALID
                 data.put("diagnosticOrderId",diagnosticOrderId)

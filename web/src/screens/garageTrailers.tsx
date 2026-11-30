@@ -1,0 +1,35 @@
+import {useEffect,useState} from 'react';
+import {api} from '../api.ts';
+type Trailer={id:string,brand:string,model:string,year:number|null,plate:string,archived_at:string|null,revision:number};
+const blank={brand:'',model:'',year:'',plate:''};
+export function GarageTrailers(){
+ const [rows,setRows]=useState<Trailer[]>([]),[loaded,setLoaded]=useState(false),[busy,setBusy]=useState(false),[msg,setMsg]=useState('');
+ const [form,setForm]=useState(blank),[editing,setEditing]=useState<Trailer|null>(null),[archived,setArchived]=useState(false);
+ const endpoint='/api/me/mini-trailers';
+ async function load(){const r=await api<{items:Trailer[]}>('GET',endpoint);setRows(r.items);setLoaded(true);}
+ async function run(fn:()=>Promise<void>){setBusy(true);setMsg('');try{await fn();}catch{setMsg('Не удалось выполнить операцию. Обновите список.');}finally{setBusy(false);}}
+ useEffect(()=>{void run(load);},[]);
+ const valid=form.brand.trim().length>0&&(!form.year||(/^\d{4}$/.test(form.year)&&Number(form.year)>=1960&&Number(form.year)<=2100));
+ function edit(t:Trailer){setEditing(t);setForm({brand:t.brand,model:t.model,year:t.year?.toString()??'',plate:t.plate});}
+ return <section className="card stack"><h2>Прицепы и полуприцепы</h2><p className="note">Отдельные карточки, независимо от тягача и смены госномера.</p>
+  <div className="row"><button type="button" className="btn ghost small" disabled={busy} onClick={()=>void run(load)}>Обновить</button><label><input type="checkbox" checked={archived} onChange={e=>setArchived(e.target.checked)}/> Показать архив</label></div>
+  {loaded&&!rows.length&&<p>Прицепы ещё не добавлены.</p>}
+  {rows.filter(t=>archived||!t.archived_at).map(t=><div key={t.id} className="card stack"><b>{t.brand} {t.model} {t.year??''}</b><span>{t.plate||'Без номера'} {t.archived_at?' · В архиве':''}</span>
+    <a className="btn ghost small" href={'#/mini-diagnostic/trailer-'+encodeURIComponent(t.id)}>История диагностик прицепа</a>
+    <div className="row">{!t.archived_at&&<button type="button" className="btn ghost small" disabled={busy} onClick={()=>edit(t)}>Изменить</button>}
+    <button type="button" className="btn ghost small" disabled={busy} onClick={()=>{if(confirm(t.archived_at?'Восстановить карточку?':'Перенести прицеп в архив? История сохранится.'))void run(async()=>{await api('POST',endpoint+'/'+t.id+'/archive',{revision:t.revision,archived:!t.archived_at});if(editing?.id===t.id){setEditing(null);setForm(blank);}await load();});}}>{t.archived_at?'Восстановить':'В архив'}</button></div>
+  </div>)}
+  <form className="stack" onSubmit={e=>{e.preventDefault();if(!valid||busy)return;void run(async()=>{
+    const body={brand:form.brand.trim(),model:form.model.trim(),year:form.year?Number(form.year):null,plate:form.plate.trim()};
+    if(editing)await api('PATCH',endpoint+'/'+editing.id,{...body,revision:editing.revision});else await api('POST',endpoint,body);
+    setForm(blank);setEditing(null);await load();
+  });}}>
+   <b>{editing?'Редактировать прицеп':'Добавить прицеп'}</b>
+   <label>Марка<input className="field" maxLength={80} value={form.brand} onChange={e=>setForm({...form,brand:e.target.value})} required disabled={busy}/></label>
+   <label>Модель<input className="field" maxLength={80} value={form.model} onChange={e=>setForm({...form,model:e.target.value})} disabled={busy}/></label>
+   <label>Год<input className="field" inputMode="numeric" maxLength={4} value={form.year} onChange={e=>setForm({...form,year:e.target.value})} disabled={busy}/></label>
+   <label>Госномер<input className="field" maxLength={15} value={form.plate} onChange={e=>setForm({...form,plate:e.target.value})} disabled={busy}/></label>
+   <button className="btn" disabled={!valid||busy}>Сохранить</button>{editing&&<button type="button" className="btn ghost" onClick={()=>{setEditing(null);setForm(blank);}} disabled={busy}>Отмена</button>}
+  </form>{msg&&<p role="alert">{msg}</p>}
+ </section>;
+}

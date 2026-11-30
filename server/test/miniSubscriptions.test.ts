@@ -37,3 +37,14 @@ test('order association is optional and mutually exclusive with garage',()=>{
  const r=new Router();registerMiniSubscriptions(r,{} as Db);
  assert.equal(r.match('GET','/api/mini/orders')?.route.auth,false); // subscription credential checked in handler
 });
+
+test('independent trailer identity only for trailer reports',()=>{
+ const trailer={...base,vehicle:'TRAILER',route:'TRAILER_SIDE',garageTrailerId:id};
+ assert.equal(privateReport.safeParse(trailer).success,true);
+ assert.equal(privateReport.safeParse({...base,garageTrailerId:id}).success,false);
+ assert.equal(privateReport.safeParse({...trailer,diagnosticOrderId:id}).success,false);
+ const r=new Router();registerMiniSubscriptions(r,{} as Db);
+ for(const [m,p] of [['GET','/api/me/mini-trailers'],['POST','/api/me/mini-trailers'],['PATCH','/api/me/mini-trailers/'+id],['POST','/api/me/mini-trailers/'+id+'/archive']])
+  assert.equal(r.match(m,p)?.route.auth,true);
+ assert.equal(r.match('GET','/api/mini/trailers')?.route.auth,false);
+});

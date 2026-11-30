@@ -4,6 +4,7 @@ import type { Db, Queryable } from '../db/index.ts';
 import { bad, conflict, forbidden, notFound, parse, HttpError, type Router, type Ctx, type AuthedCtx } from '../http/router.ts';
 import { config } from '../config.ts';
 import { registerMiniSharing } from './miniSharing.ts';
+import { registerTrailers,listTrailers,accessibleTrailer } from './garageTrailers.ts';
 
 const digest=(token:string)=>createHash('sha256').update(token).digest('hex');
 const enabled=()=>!config.sandboxInstance&&process.env.MINI_SUBSCRIPTIONS_ENABLED==='true';
@@ -14,6 +15,7 @@ export const privateReport=z.object({
   observedAt:z.number().int().min(0).max(4102444800000),
   vehicle:z.enum(['TRUCK','TRAILER']),maker:label,model:label,blockLabel:label,part:label,
   garageVehicleId:z.string().uuid().optional(),
+  garageTrailerId:z.string().uuid().optional(),
   diagnosticOrderId:z.string().uuid().optional(),
   route:z.enum(['TRUCK_PORT','TRAILER_FRONT','TRAILER_SIDE','TRAILER_DIRECT','TRUCK_UNKNOWN','TRAILER_UNKNOWN']),
   format:z.enum(['J1939_DM1','J1939_DM2','J1939_CAPTURE','CAN_ENVELOPE_J1939','CAN_ENVELOPE_UDS','CAN_WINDOW_J1939','CAN_WINDOW_UDS','J1939_INVENTORY','J1587','UDS','UDS_ISOTP','UDS_IDENTITY','KWP','KWP_TRACE','UNKNOWN']),
@@ -30,7 +32,8 @@ export const privateReport=z.object({
     (v.route.endsWith('_UNKNOWN')&&v.format==='UNKNOWN');
   if(!v.route.startsWith(v.vehicle+'_')||!allowed||Buffer.byteLength(JSON.stringify(v),'utf8')>480000)
     ctx.addIssue({code:z.ZodIssueCode.custom,message:'Invalid report scope or size'});
-  if(v.garageVehicleId&&v.diagnosticOrderId)ctx.addIssue({code:z.ZodIssueCode.custom,message:'Choose one association'});
+  if([v.garageVehicleId,v.garageTrailerId,v.diagnosticOrderId].filter(Boolean).length>1)ctx.addIssue({code:z.ZodIssueCode.custom,message:'Choose one association'});
+  if(v.garageTrailerId&&v.vehicle!=='TRAILER')ctx.addIssue({code:z.ZodIssueCode.custom,message:'Trailer reference only for trailer'});
   if(v.garageVehicleId&&v.vehicle!=='TRUCK')ctx.addIssue({code:z.ZodIssueCode.custom,message:'Garage reference only for truck'});
   if(v.location&&Math.abs(v.location.capturedAt-v.observedAt)>30*60000)
     ctx.addIssue({code:z.ZodIssueCode.custom,message:'Location outside report time window'});
@@ -80,6 +83,11 @@ async function accessibleMiniOrder(q:Queryable,userId:string,orderId:string):Pro
 }
 export function registerMiniSubscriptions(r:Router,db:Db){
   registerMiniSharing(r,db,enabled);
+  registerTrailers(r,db);
+  r.get('/api/mini/trailers',false,async(c:Ctx)=>{
+    requireEnabled();
+    return db.tx(async(q)=>{const sub=await credential(q,c);if(!active(sub))throw forbidden('Нет действующей подписки');return {accountId:sub.account_id,items:(await listTrailers(q,sub.owner_id)).slice(0,100).map(t=>({id:t.id,brand:t.brand,model:t.model,plate:t.plate}))};});
+  });
   r.get('/api/mini/orders',false,async(c:Ctx)=>{
     requireEnabled();
     return db.tx(async(q)=>{const sub=await credential(q,c);if(!active(sub))throw forbidden('Нет действующей подписки');return {accountId:sub.account_id,items:await miniOrders(q,sub.owner_id)};});
@@ -146,7 +154,8 @@ export function registerMiniSubscriptions(r:Router,db:Db){
       // A stale or forged reference never drops the report or discloses another vehicle.
       const garageId=report.garageVehicleId&&await accessibleGarageVehicle(q,s.owner_id,report.garageVehicleId)?report.garageVehicleId:null;
       const orderId=report.diagnosticOrderId&&await accessibleMiniOrder(q,s.owner_id,report.diagnosticOrderId)?report.diagnosticOrderId:null;
-      await q.query('insert into mini_private_reports(owner_id,id,observed_at,payload,garage_vehicle_id,diagnostic_order_id) values($1,$2,$3,$4::jsonb,$5,$6)',[s.owner_id,report.id,new Date(report.observedAt),JSON.stringify(report),garageId,orderId]);
+      const trailerId=report.garageTrailerId&&await accessibleTrailer(q,s.owner_id,report.garageTrailerId)?report.garageTrailerId:null;
+      await q.query('insert into mini_private_reports(owner_id,id,observed_at,payload,garage_vehicle_id,diagnostic_order_id,garage_trailer_id) values($1,$2,$3,$4::jsonb,$5,$6,$7)',[s.owner_id,report.id,new Date(report.observedAt),JSON.stringify(report),garageId,orderId,trailerId]);
       return {accepted:report.id};
     });
   });
@@ -154,20 +163,23 @@ export function registerMiniSubscriptions(r:Router,db:Db){
     const at=c.query.get('beforeAt'),id=c.query.get('beforeId');
     const vehicleId=c.query.has('vehicleId')?parse(z.string().uuid(),c.query.get('vehicleId')):null;
     const orderId=c.query.has('orderId')?parse(z.string().uuid(),c.query.get('orderId')):null;
-    if(vehicleId&&orderId)throw bad('mini_filter');
+    const trailerId=c.query.has('trailerId')?parse(z.string().uuid(),c.query.get('trailerId')):null;
+    if([vehicleId,orderId,trailerId].filter(Boolean).length>1)throw bad('mini_filter');
+    if(trailerId&&!await accessibleTrailer(db,c.user.id,trailerId,true))throw notFound('Прицеп недоступен');
     if(orderId&&!await accessibleMiniOrder(db,c.user.id,orderId))throw notFound('Заявка недоступна');
     if(vehicleId&&!await accessibleGarageVehicle(db,c.user.id,vehicleId))throw notFound('Машина недоступна');
     if((at===null)!==(id===null))throw bad('mini_cursor');
     const before=at===null?null:parse(z.string().datetime({offset:true}),at);
     const beforeId=id===null?null:parse(z.string().uuid(),id);
-    const rows=await db.query<{id:string,observed_at:Date|string,received_at:Date|string,payload:unknown,garage_vehicle_id:string|null,diagnostic_order_id:string|null,shared:boolean}>(
-      `select id,observed_at,received_at,payload,garage_vehicle_id,diagnostic_order_id,
+    const rows=await db.query<{id:string,observed_at:Date|string,received_at:Date|string,payload:unknown,garage_vehicle_id:string|null,diagnostic_order_id:string|null,garage_trailer_id:string|null,shared:boolean}>(
+      `select id,observed_at,received_at,payload,garage_vehicle_id,diagnostic_order_id,garage_trailer_id,
         exists(select 1 from mini_shared_reports s where s.sender_id=mini_private_reports.owner_id and s.report_id=mini_private_reports.id) as shared
         from mini_private_reports where owner_id=$1
         and ($4::text is null or garage_vehicle_id=$4)
         and ($5::text is null or diagnostic_order_id=$5)
+        and ($6::uuid is null or garage_trailer_id=$6)
         and ($2::timestamptz is null or (observed_at,id)<($2::timestamptz,$3::uuid))
-        order by observed_at desc,id desc limit 21`,[c.user.id,before,beforeId,vehicleId,orderId]);
+        order by observed_at desc,id desc limit 21`,[c.user.id,before,beforeId,vehicleId,orderId,trailerId]);
     const items=rows.slice(0,20),last=items.at(-1);
     return {items,next:rows.length>20&&last?{beforeAt:new Date(last.observed_at).toISOString(),beforeId:last.id}:null};
   });
