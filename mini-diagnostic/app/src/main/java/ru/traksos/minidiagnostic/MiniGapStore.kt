@@ -42,13 +42,17 @@ class MiniGapStore(context:Context){
         if(outbox!=null)edit.putString("outbox",outbox.toString())
         return edit.commit()
     }
-    fun save(key:MiniGapKey):Boolean {
+    fun save(key:MiniGapKey):Boolean = saveBatch(listOf(key))
+    fun saveBatch(keys:List<MiniGapKey>):Boolean {
         val ok=synchronized(lock){
-            val rows=MiniGapQueue.add(read(),key,System.currentTimeMillis())?:return@synchronized false
+            val rows=MiniGapQueue.addBatch(read(),keys,System.currentTimeMillis())?:return@synchronized false
             if(!prefs.getBoolean("researchEnrolled",false))return@synchronized write(rows)
-            val out=MiniResearchSync.outbox(app)
-            if(out.length()>=1000)return@synchronized false
-            out.put(MiniResearchSync.event(rows.first(),1))
+            val out=runCatching{MiniResearchSync.outbox(app)}.getOrNull()?:return@synchronized false
+            val distinct=keys.distinct()
+            if(out.length()+distinct.size>1000)return@synchronized false
+            val byKey=rows.associateBy{it.key}
+            for(key in distinct)out.put(MiniResearchSync.event(byKey.getValue(key),1))
+            // Both the local journal and outbox are committed in the same preference edit.
             write(rows,out)
         }
         if(ok)MiniResearchSync.schedule(app)

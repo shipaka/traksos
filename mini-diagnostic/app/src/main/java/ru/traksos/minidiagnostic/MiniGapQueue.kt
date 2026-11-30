@@ -59,6 +59,24 @@ object MiniGapQueue {
             else -> true
         }) &&
         (key.reason!=MiniGapReason.UNKNOWN_CODE||key.tokenKind!=MiniGapTokenKind.NONE)
+    // Use only parser-produced structured tokens. Never infer ECU identity from a mixed capture.
+    fun batchKeys(vehicle:VehicleKind,route:AutocomRecordedRoute,format:AutocomRecordedFormat,
+        origin:MiniCaptureOrigin,hints:List<MiniGapHint>):List<MiniGapKey> =
+        hints.asSequence().take(MiniDiagnosticHints.LIMIT)
+            .filter{it.kind in setOf(MiniGapTokenKind.KWP_SID,MiniGapTokenKind.J1939_RECORD,
+                MiniGapTokenKind.J1587_RECORD,MiniGapTokenKind.UDS_RECORD,MiniGapTokenKind.UDS_NRC)}
+            .map{h->MiniGapKey(vehicle,route,format,origin,
+                if(h.kind==MiniGapTokenKind.UDS_NRC)MiniGapReason.MEMORY_UNAVAILABLE else MiniGapReason.NO_DICTIONARY,
+                "","","","",h.kind,h.token)}
+            .filter{valid(it)}.distinct().toList()
+    // Atomic planning: one increment per distinct technical observation in this batch.
+    // Return null rather than silently dropping a new key at capacity.
+    fun addBatch(existing:List<MiniGapEntry>,keys:List<MiniGapKey>,now:Long):List<MiniGapEntry>? {
+        if(keys.isEmpty()||keys.size>MiniDiagnosticHints.LIMIT||now<0||keys.any{!valid(it)})return null
+        var rows=existing
+        for(key in keys.distinct())rows=add(rows,key,now)?:return null
+        return rows
+    }
     fun valid(row:MiniGapEntry)=valid(row.key)&&row.firstSeen>=0&&row.lastSeen>=row.firstSeen&&row.occurrences>0
     // Do not silently evict unresolved cases. Existing keys may still accumulate at capacity.
     fun add(existing:List<MiniGapEntry>,key:MiniGapKey,now:Long):List<MiniGapEntry>? {

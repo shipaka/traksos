@@ -40,6 +40,26 @@ fun MiniGapDialog(kind:VehicleKind,initialRoute:AutocomRecordedRoute?=null,
     val normalized=MiniGapQueue.normalizeToken(tokenKind,token)
     val key=normalized?.let{MiniGapKey(kind,route,format,origin,reason,maker.trim(),part.trim(),hw.trim(),sw.trim(),tokenKind,it)}
     val valid=key?.let{MiniGapQueue.valid(it)}==true
+    var batchConfirm by remember{mutableStateOf(false)}
+    var batchSaved by remember{mutableStateOf(false)}
+    val batchKeys=if(route==initialRoute&&format==initialFormat&&origin==initialOrigin)
+        MiniGapQueue.batchKeys(kind,route,format,origin,hints) else emptyList()
+    if(batchConfirm) AlertDialog(onDismissRequest={batchConfirm=false},
+        title={Text("Сохранить технические признаки?")},
+        text={Text("Записей: "+batchKeys.size+". Без производителя, артикула, HW/SW и полного трафика. При включённой отправке записи попадут в очередь сервера. Повторное сохранение увеличивает счётчик.")},
+        confirmButton={TextButton(enabled=!busy&&batchKeys.isNotEmpty()&&!batchSaved,onClick={
+            val selected=batchKeys
+            batchConfirm=false;busy=true;message=""
+            scope.launch{
+                try{
+                    val ok=withContext(Dispatchers.IO){store.saveBatch(selected)}
+                    rows=withContext(Dispatchers.IO){store.read()}
+                    pending=MiniResearchSync.pending(context)
+                    batchSaved=ok
+                    message=if(ok)"Сохранено признаков: "+selected.size else "Не сохранено: лимит или ошибка записи; предыдущие случаи сохранены"
+                }finally{busy=false}
+            }
+        }){Text("Сохранить")}},dismissButton={TextButton(onClick={batchConfirm=false}){Text("Отмена")}})
     if(pendingRemove!=null) AlertDialog(onDismissRequest={pendingRemove=null},title={Text("Удалить запись?")},
         text={Text("Счётчик повторений также будет удалён.")},
         confirmButton={TextButton(onClick={
@@ -87,6 +107,10 @@ fun MiniGapDialog(kind:VehicleKind,initialRoute:AutocomRecordedRoute?=null,
             GapField("Версия SW",sw,!busy){sw=it}
             if(route==initialRoute&&format==initialFormat&&origin==initialOrigin&&hints.isNotEmpty()){
                 Text("Технические признаки из разбора (выберите один; расшифровка не подтверждена)")
+                if(batchKeys.isNotEmpty()) OutlinedButton(onClick={batchConfirm=true},
+                    enabled=!busy&&!batchSaved,modifier=Modifier.fillMaxWidth()){
+                    Text(if(batchSaved)"Список сохранён" else "Сохранить все признаки ("+batchKeys.size+")")
+                }
                 hints.filter{MiniGapQueue.accepts(it.kind,format)}.take(128).forEach{hint->
                     TextButton(onClick={tokenKind=hint.kind;token=hint.token;reason=if(hint.kind==MiniGapTokenKind.UDS_NRC)MiniGapReason.MEMORY_UNAVAILABLE else MiniGapReason.NO_DICTIONARY},enabled=!busy){Text(hint.token)}
                 }
