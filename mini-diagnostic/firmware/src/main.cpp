@@ -6,6 +6,7 @@
 #include <mutex>
 #include "bench_engine.h"
 #include "mini_can_fragments.h"
+#include "mini_can_batch.h"
 
 static constexpr char SERVICE[] = "7e625a10-5721-4cde-a84b-9e5fd1287410";
 static constexpr char CAPABILITY[] = "7e625a11-5721-4cde-a84b-9e5fd1287410";
@@ -13,7 +14,7 @@ static constexpr char COMMAND[] = "7e625a12-5721-4cde-a84b-9e5fd1287410";
 static constexpr char RESPONSE[] = "7e625a13-5721-4cde-a84b-9e5fd1287410";
 static constexpr char SAMPLE_FIRST[] = "7e625a14-5721-4cde-a84b-9e5fd1287410";
 static constexpr char SAMPLE_SECOND[] = "7e625a15-5721-4cde-a84b-9e5fd1287410";
-static uint8_t caps[] = {0x54,0x53,0x4D,0x44,1,2,7,0};
+static uint8_t caps[] = {0x54,0x53,0x4D,0x44,1,3,15,0};
 static BenchEngine engine;
 static std::mutex guard;
 static BLECharacteristic* response=nullptr;
@@ -46,29 +47,34 @@ void setup() {
     BLEDevice::init("TrakSOS Mini Bench");
     auto* server=BLEDevice::createServer();
     server->setCallbacks(&events);
-    auto* service=server->createService(SERVICE);
+    auto* service=server->createService(BLEUUID(SERVICE),48);
     auto* capability=service->createCharacteristic(CAPABILITY,BLECharacteristic::PROPERTY_READ);
     capability->setValue(caps,sizeof(caps));
     response=service->createCharacteristic(RESPONSE,BLECharacteristic::PROPERTY_READ);
     publish(engine.state());
     auto* command=service->createCharacteristic(COMMAND,BLECharacteristic::PROPERTY_WRITE);
     command->setCallbacks(&commands);
-    // Immutable synthetic data, independent of ECU, GPIO and virtual command state.
-    MiniCanFragments::Pair fragments;
-    if(!MiniCanFragments::split(MiniCanFragments::sample(),fragments)) {
-        Serial.println("Synthetic CAN sample encoding failed");
-        return;
+    // Immutable sealed synthetic batch; no physical bus or mutable GATT cursor.
+    const auto batch=MiniCanBatch::sample();
+    if(!batch.ready()){Serial.println("Synthetic batch failed");return;}
+    auto manifest=batch.manifest();
+    auto* manifestChar=service->createCharacteristic("7e625a16-5721-4cde-a84b-9e5fd1287410",BLECharacteristic::PROPERTY_READ);
+    manifestChar->setValue(manifest.data(),manifest.size());
+    const char* ids[]={SAMPLE_FIRST,SAMPLE_SECOND,
+        "7e625a17-5721-4cde-a84b-9e5fd1287410","7e625a18-5721-4cde-a84b-9e5fd1287410",
+        "7e625a19-5721-4cde-a84b-9e5fd1287410","7e625a1a-5721-4cde-a84b-9e5fd1287410"};
+    for(size_t i=0;i<6;++i){
+        MiniCanFragments::Fragment fragment;
+        if(!batch.fragment(i,fragment)){Serial.println("Synthetic fragment failed");return;}
+        auto* ch=service->createCharacteristic(ids[i],BLECharacteristic::PROPERTY_READ);
+        ch->setValue(fragment.data(),fragment.size());
     }
-    auto* sampleFirst=service->createCharacteristic(SAMPLE_FIRST,BLECharacteristic::PROPERTY_READ);
-    auto* sampleSecond=service->createCharacteristic(SAMPLE_SECOND,BLECharacteristic::PROPERTY_READ);
-    sampleFirst->setValue(fragments[0].data(),fragments[0].size());
-    sampleSecond->setValue(fragments[1].data(),fragments[1].size());
     service->start();
     auto* advertising=BLEDevice::getAdvertising();
     advertising->addServiceUUID(SERVICE);
     advertising->setScanResponse(true);
     BLEDevice::startAdvertising();
-    Serial.println("TrakSOS bench BLE v1.2: synthetic CAN sample, RAM only, no GPIO loads or CAN");
+    Serial.println("TrakSOS bench BLE v1.3: sealed synthetic CAN batch, RAM only, no GPIO loads or CAN");
 }
 void loop() {
     // Clear virtual state on timeout. Do not overwrite a valid pending response before its read,

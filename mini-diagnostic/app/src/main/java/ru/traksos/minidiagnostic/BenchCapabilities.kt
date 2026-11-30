@@ -9,6 +9,8 @@ object BenchCapabilities {
     private val legacy = byteArrayOf(0x54,0x53,0x4D,0x44,1,0,1,0)
     private val duplex = byteArrayOf(0x54,0x53,0x4D,0x44,1,1,3,0)
     private val fragmented = byteArrayOf(0x54,0x53,0x4D,0x44,1,2,7,0)
+    private val batch = byteArrayOf(0x54,0x53,0x4D,0x44,1,3,15,0)
+    fun hasCanBatch(bytes:ByteArray):Boolean=bytes.contentEquals(batch)
     fun hasCanSample(bytes:ByteArray):Boolean=bytes.contentEquals(fragmented)
     fun isCompatible(bytes: ByteArray): Boolean = bytes.contentEquals(legacy)
     fun isRoundTrip(bytes: ByteArray): Boolean = bytes.contentEquals(duplex)

@@ -24,6 +24,8 @@ class BenchBleProbe(context: Context, private val onResult: (MiniBenchResult) ->
     private var step = 0
     private var roundTrip = false
     private var canSample = false
+    private var canBatch=false
+    private var batchReceiver=MiniCanBatchReceiver()
     private var sampleAssembler=MiniCanFragmentAssembler()
     private var scanner: BluetoothLeScanner? = null
     private var scanCallback: ScanCallback? = null
@@ -42,6 +44,8 @@ class BenchBleProbe(context: Context, private val onResult: (MiniBenchResult) ->
         step = 0
         roundTrip = false
         canSample=false
+        canBatch=false
+        batchReceiver=MiniCanBatchReceiver()
         sampleAssembler=MiniCanFragmentAssembler()
         handler.removeCallbacksAndMessages(null)
         stopScan()
@@ -124,8 +128,9 @@ class BenchBleProbe(context: Context, private val onResult: (MiniBenchResult) ->
                 }
                 if (ch.uuid == characteristicId && !roundTrip) {
                     when {
-                        BenchCapabilities.isRoundTrip(value) || BenchCapabilities.hasCanSample(value) -> {
+                        BenchCapabilities.isRoundTrip(value) || BenchCapabilities.hasCanSample(value) || BenchCapabilities.hasCanBatch(value) -> {
                             canSample=BenchCapabilities.hasCanSample(value)
+                            canBatch=BenchCapabilities.hasCanBatch(value)
                             roundTrip = true
                             step = 0
                             sendStep(g)
@@ -139,9 +144,20 @@ class BenchBleProbe(context: Context, private val onResult: (MiniBenchResult) ->
                     }
                     step++
                     if (step == BenchRoundTrip.requests.size) {
-                        if(canSample) readSample(g,MiniCanFragments.FIRST)
+                        if(canBatch) readSample(g,MiniCanBenchBatch.MANIFEST)
+                        else if(canSample) readSample(g,MiniCanFragments.FIRST)
                         else finish("BLE: двусторонний тест пройден. Все виртуальные выходы выключены; CAN и GPIO не используются.",MiniBenchOutcome.BLE_ROUND_TRIP)
                     } else sendStep(g)
+                } else if(canBatch && roundTrip && step==BenchRoundTrip.requests.size) {
+                    when(batchReceiver.accept(ch.uuid.toString(),value,SystemClock.elapsedRealtime())) {
+                        BatchState.WAIT_FRAGMENT -> readSample(g,batchReceiver.nextCharacteristic!!)
+                        BatchState.COMPLETE -> {
+                            if(batchReceiver.completeRecords()==MiniCanBenchBatch.records)
+                                finish("BLE v1.3: три синтетических CAN-кадра получены полностью. Физическая шина не подключена.",MiniBenchOutcome.BLE_CAN_BATCH)
+                            else finish("Синтетический набор CAN не совпал")
+                        }
+                        else -> finish("Пакетный тест BLE: пропуск, повреждение или неверная последовательность")
+                    }
                 } else if(canSample && roundTrip && step==BenchRoundTrip.requests.size &&
                     ch.uuid in listOf(UUID.fromString(MiniCanFragments.FIRST),UUID.fromString(MiniCanFragments.SECOND))) {
                     val expected=if(sampleAssembler.state==FragmentState.WAIT_FIRST)MiniCanFragments.FIRST else MiniCanFragments.SECOND
