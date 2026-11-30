@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { miniEvent, miniPublishedRelease, registerMiniResearch } from '../src/services/miniResearch.ts';
 import { Router } from '../src/http/router.ts';
 import type { Db } from '../src/db/index.ts';
+import { groupFromEvent,reviewDecision,canTransition } from '../src/services/miniResearchReview.ts';
 
 const row={id:'12345678-1234-4234-8234-123456789abc',vehicle:'TRAILER',route:'TRAILER_SIDE',format:'KWP_TRACE',
   origin:'AUTOCOM',reason:'NO_DICTIONARY',maker:'ТСР',part:'ABC-001',hw:'1',sw:'2',tokenKind:'KWP_SID',token:'RX D9',occurrences:1,apkVersion:2};
@@ -24,4 +25,28 @@ test('admin endpoints protected and release endpoint public',()=>{
   for(const [method,path] of [['GET','/api/admin/mini-research/export'],['GET','/api/admin/mini-research/keys'],['POST','/api/admin/mini-research/keys'],['POST','/api/admin/mini-research/keys/123/revoke']])
     assert.deepEqual(r.match(method,path)?.route.auth,['admin']);
   assert.equal(r.match('GET','/api/mini/release')?.route.auth,false);
+});
+
+test('group preserves technical scope and ignores only event identity/count/APK',()=>{
+  const base=groupFromEvent(row);
+  assert.deepEqual(groupFromEvent({...row,id:'other',occurrences:3,apkVersion:4}),base);
+  for(const patch of [{hw:'3'},{origin:'TRAKSOS'},{route:'TRAILER_DIRECT'},{token:'RX 99'}])
+    assert.notDeepEqual(groupFromEvent({...row,...patch}),base);
+});
+test('review requires evidence, commit and release version',()=>{
+  const v={group:groupFromEvent(row),revision:0,status:'VERIFIED',evidence:'manual reference',commitSha:'a'.repeat(40),releaseCode:null};
+  assert.equal(reviewDecision.safeParse(v).success,true);
+  assert.equal(reviewDecision.safeParse({...v,evidence:''}).success,false);
+  assert.equal(reviewDecision.safeParse({...v,commitSha:''}).success,false);
+  assert.equal(reviewDecision.safeParse({...v,status:'RELEASED'}).success,false);
+  assert.equal(reviewDecision.safeParse({...v,status:'RELEASED',releaseCode:3}).success,true);
+  assert.equal(canTransition('NEW','RELEASED'),false);
+  assert.equal(canTransition('IN_REVIEW','VERIFIED'),true);
+  assert.equal(canTransition('VERIFIED','RELEASED'),true);
+  assert.equal(canTransition('RELEASED','IN_REVIEW'),true);
+});
+test('group list, decision and export are administrator-only',()=>{
+  const r=new Router();registerMiniResearch(r,{} as Db);
+  for(const [method,path] of [['GET','groups'],['POST','review'],['POST','group-export']])
+    assert.deepEqual(r.match(method,'/api/admin/mini-research/'+path)?.route.auth,['admin']);
 });

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { api } from '../api.ts';
+import { MiniResearchGroups } from './miniResearchGroups.tsx';
 
 export function MiniResearchAdmin(){
   const [message,setMessage]=useState(''),[token,setToken]=useState(''),[keys,setKeys]=useState<any[]>([]),[busy,setBusy]=useState(false);
@@ -24,5 +25,6 @@ export function MiniResearchAdmin(){
       }
       setMessage('Лимит выгрузки превышен; нужен серверный архив, неполный файл не создан.');
     })}>Скачать JSON для анализа</button>{message&&<p>{message}</p>}
+    <MiniResearchGroups />
     <p>Проверенные расшифровки вносятся в исходный каталог отдельно, затем выпускается подписанный APK. Метаданные опубликованной версии задаются на сервере после подтверждения публикации в RuStore.</p><a href="#/admin">Назад</a></main>;
 }
