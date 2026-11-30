@@ -6,10 +6,19 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 
 @Composable
 fun AutocomRecordedRouteDialog(kind: VehicleKind, vehicleLabel: String, onClose: () -> Unit) {
+    val context=LocalContext.current
+    val store=remember(context){MiniReportStore(context)}
+    var history by remember { mutableStateOf(store.read()) }
+    var historyOpen by remember { mutableStateOf(false) }
+    var expandedId by remember { mutableStateOf<String?>(null) }
+    var origin by remember(kind) { mutableStateOf(MiniCaptureOrigin.UNKNOWN) }
+    var saved by remember(kind) { mutableStateOf(false) }
+    var saveMessage by remember(kind) { mutableStateOf("") }
     var route by remember(kind) { mutableStateOf(AutocomRecordedRouter.routes(kind).last()) }
     var format by remember(kind) { mutableStateOf(AutocomRecordedFormat.UNKNOWN) }
     var input by remember(kind) { mutableStateOf("") }
@@ -27,6 +36,13 @@ fun AutocomRecordedRouteDialog(kind: VehicleKind, vehicleLabel: String, onClose:
             }
             if(route==AutocomRecordedRoute.TRAILER_FRONT)
                 Text("Для ISO 7638 требуется проверенный преобразователь ISO 11992; полный UDS PDU можно разобрать только если формат уже установлен независимо.")
+            Text("Происхождение импортируемой записи")
+            MiniCaptureOrigin.entries.forEach { option ->
+                TextButton(onClick={origin=option;result=null;saved=false;saveMessage=""}) {
+                    Text((if(origin==option)"✓ " else "")+option.title)
+                }
+            }
+            Text("Выбор адаптера на главном экране не доказывает происхождение записи.")
             Text("Формат готовой записи")
             AutocomRecordedRouter.formats(route).forEach { option ->
                 TextButton(onClick={format=option;input="";source="";result=null}) {
@@ -49,7 +65,7 @@ fun AutocomRecordedRouteDialog(kind: VehicleKind, vehicleLabel: String, onClose:
             })
             OutlinedTextField(input,{if(it.length<=TruckOfflineReview.MAX_INPUT){input=it;result=null}},
                 label={Text("Запись")},minLines=2,maxLines=5,modifier=Modifier.fillMaxWidth())
-            Button(onClick={result=AutocomRecordedRouter.review(kind,route,format,input,source)},
+            Button(onClick={result=AutocomRecordedRouter.review(kind,route,format,input,source);saved=false;saveMessage=""},
                 enabled=input.isNotBlank(),modifier=Modifier.fillMaxWidth()){Text("Разобрать")}
             result?.let { r ->
                 Text(when(r.outcome) {
@@ -60,8 +76,35 @@ fun AutocomRecordedRouteDialog(kind: VehicleKind, vehicleLabel: String, onClose:
                 })
                 r.details.take(80).forEach { Text(it) }
                 if(r.details.size>80) Text("Остальные данные находятся в исходной записи.")
+                OutlinedButton(onClick={
+                    val ok=runCatching {
+                        store.save(MiniReportHistory.create(java.util.UUID.randomUUID().toString(),
+                            System.currentTimeMillis(),kind,route,format,origin,input,source))
+                    }.getOrDefault(false)
+                    saved=ok;saveMessage=if(ok)"Сводка сохранена" else "Не удалось сохранить сводку"
+                    history=store.read()
+                },enabled=!saved,modifier=Modifier.fillMaxWidth()) { Text("Сохранить сводку в общую историю") }
+                if(saveMessage.isNotEmpty()) Text(saveMessage)
             }
-            Text("Данные этого окна не сохраняются. Никаких запросов к VCI или ЭБУ.")
+            HorizontalDivider()
+            OutlinedButton(onClick={historyOpen=!historyOpen},modifier=Modifier.fillMaxWidth()) {
+                Text("Общая история импорта ("+history.size+")")
+            }
+            if(historyOpen) {
+                history.forEach { row ->
+                    TextButton(onClick={expandedId=if(expandedId==row.id)null else row.id}) {
+                        Text(row.vehicle.title+" · "+row.format.title+" · "+row.outcome.name)
+                    }
+                    if(expandedId==row.id) {
+                        Text(java.text.DateFormat.getDateTimeInstance().format(java.util.Date(row.createdAt)))
+                        Text(row.origin.title+" · "+row.route.title)
+                        row.details.forEach { Text(it) }
+                        if(row.truncated)Text("Сводка сокращена; полный исходный файл не сохранялся.")
+                    }
+                }
+                OutlinedButton(onClick={store.clear();history=emptyList();expandedId=null}) { Text("Очистить общую историю импорта") }
+            }
+            Text("До 30 сводок сохраняются только вручную на телефоне. Не вводите персональные данные. Исходная запись целиком не сохраняется. Никаких запросов к VCI или ЭБУ.")
         }
     },confirmButton={TextButton(onClick=onClose){Text("Закрыть")}})
 }
