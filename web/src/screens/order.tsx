@@ -1,4 +1,5 @@
 import './orderCinematic.css';
+import { customerDelayNotice } from '../orderDelayView.ts';
 import './noPerformerApproved20261123.css';
 import { APPROVED_VISUALS } from '../approvedVisuals.ts';
 import { RecommendService } from './base.tsx';
@@ -34,7 +35,7 @@ function OrderForSession({id,initialTab,userId}:{
 }) {
   const o=usePrivateRead<any>(()=>get(`/api/orders/${id}`),
     'order:'+userId+':'+id,
-    (e:any)=>e.orderId===id&&(e.type==='order'||e.type==='payment'));
+    (e:any)=>e.orderId===id&&(e.type==='order'||e.type==='payment'||e.type==='order_sla'));
   const [perfPos, setPerfPos] = useState<{ lat: number; lng: number; at: number } | null>(null);
   useEffect(() => {
     setPerfPos(null); // Never display another order's last GPS position after switching the route.
@@ -66,6 +67,7 @@ function OrderForSession({id,initialTab,userId}:{
   const isPerformer = d.you === 'performer';
   const done = ['completed', 'cancelled'].includes(d.status);
   const isConsult = d.service === 'consult';
+  const delayNotice = d.you === 'client' && d.id === id ? customerDelayNotice(d.delayNotice, d.status, d.service) : null;
 
   return (
     <main>
@@ -101,6 +103,11 @@ function OrderForSession({id,initialTab,userId}:{
         : <>
       {d.status === 'awaiting_owner' && <OwnerApproval d={d} onDone={o.reload} />}
       {d.status === 'searching' && (d.you === 'client' || d.you === 'admin') && <Search d={d} onChosen={o.reload} />}
+      {delayNotice && <section className="card stack" aria-label={delayNotice.heading}>
+        <b>{delayNotice.heading}</b>
+        {delayNotice.details.map(detail => <div key={detail}>{detail}</div>)}
+        <small className="note">{delayNotice.note}</small>
+      </section>}
       {d.status === 'searching' && d.actions?.includes('cancel') && !isPerformer && <Cancel id={id} status={d.status} consult={isConsult} onDone={o.reload} />}
       {d.you === 'candidate' && <CandidateView d={d} onDone={o.reload} />}
 
