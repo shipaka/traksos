@@ -102,6 +102,8 @@ private class SppProbe(context: Context) {
 fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     val context = LocalContext.current
     val probe = remember { SppProbe(context) }
+    var adapterKind by remember { mutableStateOf<MiniAdapterKind?>(null) }
+    var ownBenchOpen by remember { mutableStateOf(false) }
     var devices by remember { mutableStateOf(emptyList<BluetoothDevice>()) }
     var selected by remember { mutableStateOf<BluetoothDevice?>(null) }
     var status by remember { mutableStateOf("Соединение не проверено") }
@@ -121,7 +123,9 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         status = if (devices.isEmpty()) "Нет сопряжённых устройств или Bluetooth выключен" else "Выберите именно ваш Autocom"
     }
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
-        if (it) refresh() else status = "Нет разрешения на Bluetooth"
+        if (adapterKind == MiniAdapterKind.AUTOCOM) {
+            if (it) refresh() else status = "Нет разрешения на Bluetooth"
+        }
     }
     fun allowed() = Build.VERSION.SDK_INT < 31 ||
         context.checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED
@@ -141,7 +145,8 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         }) { Text("Подтверждаю, начать") } },
         dismissButton = { TextButton(onClick = { listenConfirm = false }) { Text("Отмена") } }
     )
-    if (benchOpen) AutocomBenchDialog { benchOpen = false }
+    if (ownBenchOpen && adapterKind == MiniAdapterKind.TRAKSOS) BenchBleDialog { ownBenchOpen = false }
+    if (benchOpen && adapterKind == MiniAdapterKind.AUTOCOM) AutocomBenchDialog { benchOpen = false }
     if (profileOpen) TruckEcuProfileDialog(maker?.maker.orEmpty(),family.orEmpty()) { profileOpen = false }
     if (routeReviewOpen) AutocomRecordedRouteDialog(kind,
         listOfNotNull(maker?.maker,family).joinToString(" · ").ifBlank { "Модель не выбрана" }) { routeReviewOpen = false }
@@ -158,8 +163,23 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Image(painterResource(R.drawable.traksos_logo), "TrakSOS", Modifier.fillMaxWidth().height(42.dp))
         Text("Mini Diagnostic", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-        Text("Autocom / Delphi / OBDIICAT · Bluetooth Classic")
+        Text("Выберите адаптер",fontWeight = FontWeight.Bold)
+        MiniAdapterKind.entries.forEach { option ->
+            OutlinedButton(onClick={
+                if(adapterKind!=option) {
+                    probe.stop(); busy=false; selected=null; devices=emptyList(); status="Соединение не проверено"
+                    ownBenchOpen=false; benchOpen=false; listenConfirm=false; adapterKind=option
+                }
+            },enabled=!busy,modifier=Modifier.fillMaxWidth()) {
+                Text((if(adapterKind==option) "✓ " else "")+option.title+" · "+option.transport)
+            }
+        }
         Text("Экспериментальная проверка связи. Реальное чтение ЭБУ пока заблокировано.")
+        if(adapterKind==MiniAdapterKind.TRAKSOS) {
+            Text("Стендовая проверка собственного ESP32 без подключения к автомобилю.")
+            OutlinedButton(onClick={ownBenchOpen=true},modifier=Modifier.fillMaxWidth()) { Text("Проверить TrakSOS Mini (BLE)") }
+        }
+        if(adapterKind==MiniAdapterKind.AUTOCOM) {
         OutlinedButton(onClick = { context.startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS)) },
             enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text("Сопряжение в настройках Android") }
         Button(onClick = { if (allowed()) refresh() else permission.launch(Manifest.permission.BLUETOOTH_CONNECT) },
@@ -189,6 +209,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         OutlinedButton(onClick = { benchOpen = true }, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
             Text("Разбор записанного обмена Autocom")
         }
+        }
         HorizontalDivider()
         Text("Выберите тип техники", fontWeight = FontWeight.Bold)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -214,7 +235,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 modifier=Modifier.fillMaxWidth()) { Text("Профиль ЭБУ и системы") }
             OutlinedButton(onClick={offlineOpen=true},enabled=!busy,modifier=Modifier.fillMaxWidth()) { Text("Разбор записанных ответов и журнал") }
         } else {
-            Text("ISO 7638 — через проверенный конвертер ISO 11992; боковой / прямой разъём — только по подтверждённому профилю.")
+            Text("ISO 7638 — через проверенный интерфейс ISO 11992; боковой / прямой разъём — только по подтверждённому профилю выбранного адаптера.")
             OutlinedButton(onClick = { demo = true }, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
                 Text("База прицепов и демо-диагностика")
             }
@@ -223,5 +244,6 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             Text("Разбор записи по маршруту")
         }
         Button(onClick = {}, enabled = false, modifier = Modifier.fillMaxWidth()) { Text("Чтение ЭБУ — пока недоступно") }
+        Text("Справочники и офлайн-разбор доступны без адаптера. Демо и стендовые проверки не являются реальной диагностикой.")
     }
 }
