@@ -26,7 +26,7 @@ export type ProcurementAction=z.infer<typeof action>;
 const command=z.object({eventId:id,expectedVersion:z.number().int().min(0).max(1000),action}).strict();
 const approval=z.object({kind:z.literal('approved'),basis:note,limitKopecks:amount,approvedTotalKopecks:amount}).strict();
 const payload=z.union([approval,action.refine(a=>a.kind!=='approved')]);
-type Stored={sequence:number;event_id:string;actor_id:string;at_ms:number|string;payload:unknown};
+export type ProcurementStoredEvent={sequence:number;event_id:string;actor_id:string;at_ms:number|string;payload:unknown};
 type Projection=ReturnType<typeof projectFleetProcurement>;
 export interface ProcurementAuthorization{
   read(q:Queryable,actor:AuthUser,s:ProcurementScope):Promise<void>;
@@ -41,7 +41,7 @@ export interface ProcurementAuthorization{
   receipt(q:Queryable,actor:AuthUser,s:ProcurementScope,request:Projection,a:Extract<ProcurementAction,{kind:'receipt_linked'}>):Promise<void>;
 }
 const args=(s:ProcurementScope)=>[s.organizationId,s.requestId];
-function decode(rows:Stored[]):ProcurementEvent[]{
+export function decodeFleetProcurementEvents(rows:ProcurementStoredEvent[]):ProcurementEvent[]{
   if(rows.length>1000)throw conflict('purchase_history_limit');
   return rows.map((r,i)=>{
     const p=payload.safeParse(r.payload),at=Number(r.at_ms);
@@ -66,7 +66,7 @@ export class FleetProcurementStore{
     return {acl:this.acl,s:p.data};
   }
   private events(q:Queryable,s:ProcurementScope){
-    return q.query<Stored>(`select sequence,event_id,actor_id,at_ms,payload from fleet_procurement_events
+    return q.query<ProcurementStoredEvent>(`select sequence,event_id,actor_id,at_ms,payload from fleet_procurement_events
       where organization_id=$1 and request_id=$2 order by sequence limit 1001`,args(s));
   }
   async read(actor:AuthUser,input:unknown){
@@ -74,7 +74,7 @@ export class FleetProcurementStore{
     return this.db.tx(async q=>{
       await acl.read(q,actor,s);
       if(!await q.one('select request_id from fleet_procurement_requests where organization_id=$1 and request_id=$2 for share',args(s)))throw notFound();
-      return {scope:s,request:project(s,decode(await this.events(q,s)),this.clock())};
+      return {scope:s,request:project(s,decodeFleetProcurementEvents(await this.events(q,s)),this.clock())};
     });
   }
   async append(actor:AuthUser,input:unknown,raw:unknown){
@@ -87,7 +87,7 @@ export class FleetProcurementStore{
       if(c.action.kind==='drafted'&&c.expectedVersion===0)
         await q.query('insert into fleet_procurement_requests(organization_id,request_id) values($1,$2) on conflict do nothing',params);
       if(!await q.one('select request_id from fleet_procurement_requests where organization_id=$1 and request_id=$2 for update',params))throw notFound();
-      const events=decode(await this.events(q,s)),now=this.clock(),index=events.findIndex(e=>e.id===c.eventId);
+      const events=decodeFleetProcurementEvents(await this.events(q,s)),now=this.clock(),index=events.findIndex(e=>e.id===c.eventId);
       if(index>=0){
         const prev=events[index];
         if(prev.actorId!==actor.id.toLowerCase()||index!==c.expectedVersion||

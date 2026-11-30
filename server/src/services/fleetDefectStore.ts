@@ -33,12 +33,12 @@ export interface DefectAuthorization {
   listVehicle?(q:Queryable,actor:AuthUser,scope:Omit<DefectScope,'defectId'>):Promise<void>;
   write(q:Queryable, actor:AuthUser, scope:DefectScope, value:DefectAction):Promise<void>;
 }
-type Stored={sequence:number;event_id:string;actor_id:string;at_ms:string|number;payload:unknown};
+export type DefectStoredEvent={sequence:number;event_id:string;actor_id:string;at_ms:string|number;payload:unknown};
 const maxEvents=1000;
 const domainKey=(s:DefectScope)=>({ownerId:s.organizationId,vehicleId:s.vehicleId,defectId:s.defectId});
 const equalAction=(a:DefectAction,b:DefectAction)=>JSON.stringify(a)===JSON.stringify(b);
 
-function decode(rows:Stored[]):DefectEvent[]{
+export function decodeFleetDefectEvents(rows:DefectStoredEvent[]):DefectEvent[]{
   if(rows.length>maxEvents)throw conflict('defect_history_limit');
   return rows.map((r,index)=>{
     const payload=action.safeParse(r.payload);
@@ -66,7 +66,7 @@ export class FleetDefectStore {
     return p.data;
   }
   private async events(q:Queryable,s:DefectScope){
-    return q.query<Stored>(`select sequence,event_id,actor_id,at_ms,payload from fleet_defect_events
+    return q.query<DefectStoredEvent>(`select sequence,event_id,actor_id,at_ms,payload from fleet_defect_events
       where organization_id=$1 and vehicle_id=$2 and defect_id=$3 order by sequence limit 1001`,
       [s.organizationId,s.vehicleId,s.defectId]);
   }
@@ -87,7 +87,7 @@ export class FleetDefectStore {
       for(const row of page){
         const s={...scope,defectId:row.defect_id};
         await acl.read(q,actor,s);
-        const events=decode(await this.events(q,s));
+        const events=decodeFleetDefectEvents(await this.events(q,s));
         const {history,...summary}=project(s,events,now);
         items.push({...summary,version:events.length});
       }
@@ -102,7 +102,7 @@ export class FleetDefectStore {
       const exists=await q.one('select defect_id from fleet_defects where organization_id=$1 and vehicle_id=$2 and defect_id=$3 for share',
         [s.organizationId,s.vehicleId,s.defectId]);
       if(!exists)throw notFound();
-      const events=decode(await this.events(q,s));
+      const events=decodeFleetDefectEvents(await this.events(q,s));
       return {scope:s,version:events.length,defect:project(s,events,this.clock())};
     });
   }
@@ -120,7 +120,7 @@ export class FleetDefectStore {
           values ($1,$2,$3) on conflict do nothing`,args);
       const stream=await q.one('select defect_id from fleet_defects where organization_id=$1 and vehicle_id=$2 and defect_id=$3 for update',args);
       if(!stream)throw notFound();
-      const rows=await this.events(q,s),events=decode(rows);
+      const rows=await this.events(q,s),events=decodeFleetDefectEvents(rows);
       const existing=rows.find(r=>r.event_id===cmd.eventId);
       const now=this.clock();
       if(existing){
