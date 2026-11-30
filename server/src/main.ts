@@ -1,5 +1,6 @@
 import http from 'node:http';
-import { config } from './config.ts';
+import { config, isProd } from './config.ts';
+import { createRegionalDemandRuntime, createRegionalDemandHostCapture } from './services/regionalDemandRuntime.ts';
 import { createDb } from './db/index.ts';
 import { migrate } from './db/migrate.ts';
 import { createApp } from './app.ts';
@@ -26,7 +27,23 @@ const payments = config.sandboxInstance
   ? new PersistentSandboxMockProvider(db, config.publicUrl)
   : new MockProvider(config.publicUrl);
 
-const app = createApp({ db, sms: createSms(), push: createPush(), payments });
+const regionalDemand = createRegionalDemandRuntime(db, {
+  production: isProd, sandbox: config.sandboxInstance,
+  enabled: process.env.TRAKSOS_REGIONAL_DEMAND_ENABLED,
+  scopesJson: process.env.TRAKSOS_REGIONAL_DEMAND_SCOPES_JSON,
+});
+if (regionalDemand.status === 'invalid_configuration')
+  console.warn('[regional-demand] disabled: invalid deployment configuration');
+const regionalCapture = createRegionalDemandHostCapture(db, regionalDemand, {
+  enabled: process.env.TRAKSOS_REGIONAL_CAPTURE_ENABLED,
+  intervalMs: process.env.TRAKSOS_REGIONAL_CAPTURE_INTERVAL_MS,
+}, outcome => {
+  if (outcome.status === 'failed' || (outcome.failedScopes ?? 0) > 0)
+    console.warn('[regional-demand] capture failed', outcome);
+});
+if (regionalCapture.status === 'invalid_configuration')
+  console.warn('[regional-demand] capture disabled: invalid deployment configuration');
+const app = createApp({ db, sms: createSms(), push: createPush(), payments, regionalDemand: regionalDemand.registry });
 
 const serveWeb = staticHandler(config.webRoot);
 const publicWeather = new PublicWeatherService();
@@ -118,7 +135,10 @@ periodic('[cancellation-reconciliation]', 30_000, () => app.payments.reconcileCa
 periodic('[creation-reconciliation]', 30_000, () => app.payments.reconcileWorkCreations(), true);
 periodic('[hold-reconciliation]', 30_000, () => app.payments.reconcileCancelledHolds(), true);
 
-server.listen(config.port, () => console.log(`TrakSOS API: http://localhost:${config.port} (БД: ${db.driver})`));
+server.listen(config.port, () => {
+  console.log(`TrakSOS API: http://localhost:${config.port} (БД: ${db.driver})`);
+  if (!shuttingDown) regionalCapture.runtime?.start();
+});
 
 // Initial budget stays below Docker's usual 10s stop grace. Revisit after
 // measuring actual shutdown under load and configuring every deployment target.
@@ -141,7 +161,10 @@ async function shutdown() {
     for (const ws of wss.clients) ws.close(1012, 'Service restart');
     const wsClosed = new Promise<void>((resolve, reject) =>
       wss.close(err => err ? reject(err) : resolve()));
-    const [result] = await Promise.all([work.drain(shutdownBudgetMs), httpClosed, wsClosed]);
+    // The regional runtime owns its completion-relative timer and in-flight capture.
+    // Stop admission before waiting; drain it under the same hard process deadline.
+    const regionalStopped = regionalCapture.runtime?.stop();
+    const [result] = await Promise.all([work.drain(shutdownBudgetMs), httpClosed, wsClosed, regionalStopped]);
     if (!result.drained) throw new Error('Incomplete drain');
     await db.close();
     clearTimeout(deadline);

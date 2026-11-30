@@ -8,6 +8,7 @@ import { DispatcherDesk } from './DispatcherDesk.tsx';
 import { EcuAdminStations } from './ecuHandoffs.tsx';
 import { AdminSettings } from './adminSettings.tsx';
 import { AdminDiagnostics } from './adminDiagnostics.tsx';
+import { AdminRegionalDemand } from './adminRegionalDemand.tsx';
 import { AdminAccountAccess } from './adminAccountAccess.tsx';
 import { AdminRegistry } from './adminRegistry.tsx';
 import { AdminServiceFinance } from './adminServiceFinance.tsx';
@@ -22,7 +23,7 @@ import { STATUS, SERVICES, LINE } from '../dict.ts';
 import { useLoad, useAction, Loading } from '../ui.tsx';
 import { TRAKBOT_TERMS, type TrakBotOfferAudience } from '../trakbotTerms.ts';
 
-type AdminSection = 'ecu' | 'cases' | 'stats' | 'search' | 'support' | 'verify' | 'people' | 'access' | 'orders' | 'dispatch' | 'payments' | 'offers' | 'flagged' | 'bases' | 'queue' | 'summary' | 'settings' | 'demand' | 'announcements' | 'vehicleServices' | 'diagnostics' | 'serviceFinance' | 'registry';
+type AdminSection = 'ecu' | 'cases' | 'stats' | 'search' | 'support' | 'verify' | 'people' | 'access' | 'orders' | 'dispatch' | 'payments' | 'offers' | 'flagged' | 'bases' | 'queue' | 'summary' | 'settings' | 'demand' | 'announcements' | 'vehicleServices' | 'diagnostics' | 'serviceFinance' | 'registry' | 'regionalDemand';
 type AdminNavItem = { id: AdminSection; name: string; description: string; symbol: string };
 const ADMIN_GROUPS: { name: string; items: AdminNavItem[] }[] = [
   { name: 'Операционная работа', items: [
@@ -52,6 +53,7 @@ const ADMIN_GROUPS: { name: string; items: AdminNavItem[] }[] = [
   ] },
   { name: 'Контроль платформы', items: [
     { id: 'stats', name: 'Статистика', description: 'Реальные показатели сервиса', symbol: '15' },
+    { id: 'regionalDemand', name: 'Развитие регионов', description: 'Наблюдения спроса и доступности исполнителей', symbol: 'РЕГ' },
     { id: 'flagged', name: 'Подозрительное', description: 'Сигналы и проверки безопасности', symbol: '16' },
     { id: 'diagnostics', name: 'Журнал ошибок', description: 'Сбои, фильтры и выгрузка CSV', symbol: '18' },
     { id: 'settings', name: 'Настройки', description: 'Параметры системы, расчётов и реквизиты', symbol: '17' },
@@ -132,6 +134,7 @@ export function Admin({ initialSection }: { initialSection?: string }) {
           </header>
           <div className="admin-stage-content">
             {tab === 'stats' && <Stats />}
+            {tab === 'regionalDemand' && <AdminRegionalDemand />}
             {tab === 'demand' && <OpsDashboard />}
             {tab === 'announcements' && <WorkerCommunications />}
             {tab === 'registry' && <AdminRegistry />}

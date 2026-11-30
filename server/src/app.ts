@@ -71,6 +71,8 @@ import { assertRegionalTariff, CoverageError, REGIONAL_COVERAGE_NOTE } from './d
 import { defaultSettings } from './domain/defaults.ts';
 import { validStages, type VerifiedRoadEta } from './domain/progressiveSos.ts';
 import { config, isProd } from './config.ts';
+import { registerRegionalDemandRoutes } from './http/regionalDemandRoutes.ts';
+import type { RegionalDemandRegistry } from './services/regionalDemandRuntime.ts';
 
 export interface Deps {
   db: Db;
@@ -80,6 +82,8 @@ export interface Deps {
   now?: () => Date;
   /** Server-controlled route ETA, never supplied by a performer or a client. */
   verifiedRoadEta?: VerifiedRoadEta;
+  /** Optional deployment-authorized regional reports; never derived from HTTP input. */
+  regionalDemand?: RegionalDemandRegistry;
 }
 
 const money = z.number().int().nonnegative();
@@ -170,6 +174,7 @@ export function createApp(d: Deps) {
   centers.onDispute = (p) => moderation.open({ kind: 'dispute', title: p.title, text: p.text, openedBy: p.userId, targetId: p.targetId, bookingId: p.bookingId, ticketId: p.ticketId, priority: 1 });
 
   const r = new Router();
+  if (d.regionalDemand && !config.sandboxInstance) registerRegionalDemandRoutes(r, d.regionalDemand);
   // Public network coverage is opt-in, stationary-only and actually verified.
   // All existing entries default to private; no current mobile performer GPS.
   r.get('/api/public/partner-map', false, () => publicPartnerMap.list());
