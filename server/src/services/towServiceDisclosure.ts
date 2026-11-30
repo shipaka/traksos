@@ -111,8 +111,8 @@ export class TowServiceDisclosure {
  * endpoint. The advisory lock prevents concurrent revoke until transaction end.
  */
 export async function requireTowServiceDisclosure(q: Queryable, recipientId: string,
-  bookingId: string, towOrderId: string, authority: 'recipient' | 'tow' = 'recipient') {
-  if (authority !== 'recipient' && authority !== 'tow') throw new Error('invalid_handoff_authority');
+  bookingId: string, towOrderId: string, authority: 'recipient' | 'tow' | 'payer' = 'recipient') {
+  if (authority !== 'recipient' && authority !== 'tow' && authority !== 'payer') throw new Error('invalid_handoff_authority');
   const actor = uuid.parse(recipientId), booking = uuid.parse(bookingId), tow = uuid.parse(towOrderId);
   await lockBooking(q, booking);
   const { scope, hash } = await currentScope(q, actor, booking, tow, authority);
