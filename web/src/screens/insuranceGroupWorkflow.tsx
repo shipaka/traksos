@@ -2,8 +2,10 @@ import {useEffect,useRef,useState} from 'react';
 import {get,post,getToken} from '../api.ts';
 import {InsuranceGroupDraftPanel} from './insuranceGroupDraftPanel.tsx';
 import {InsuranceGroupProgressPanel} from './insuranceGroupProgressPanel.tsx';
+import {InsuranceGroupRecoveryPanel} from './insuranceGroupRecoveryPanel.tsx';
+import type {RecoveryGroup} from './insuranceGroupRecoveryView.ts';
 import {InsuranceGroupItemForm} from './insuranceGroupItemForm.tsx';
-import {scopedInsuranceProgress,canPrepareGroupVehicle,type GarageVehicle} from './insuranceGroupWorkflowScope.ts';
+import {scopedInsuranceProgress,canPrepareGroupVehicle,recoveredGroupScope,canPrepareRecoveredVehicle,type GarageVehicle} from './insuranceGroupWorkflowScope.ts';
 import type {DraftReply,DraftPayload} from './insuranceGroupDraftActions.ts';
 import type {CommonInsurance,ItemPayload,ItemReply} from './insuranceGroupItemActions.ts';
 
@@ -23,6 +25,11 @@ function GroupSession(p:Props){
   useEffect(()=>{alive.current=true;return()=>{alive.current=false;readEpoch.current++;};},[]);
   const current=()=>alive.current&&!!token.current&&getToken()===token.current&&
     latest.current.enabled&&latest.current.sessionKey===p.sessionKey&&latest.current.isCurrent();
+  const [entry,setEntry]=useState<'choose'|'new'|'saved'>('choose');
+  const entryRef=useRef<'choose'|'new'|'saved'>('choose');
+  const [recovery,setRecovery]=useState<RecoveryGroup|null>(null);
+  const recoveryRef=useRef<RecoveryGroup|null>(null),recoveryBusy=useRef(false);
+  const recovered=useRef(false);
   const [draft,setDraft]=useState<DraftReply|null>(null);
   const draftRef=useRef<DraftReply|null>(null);
   const [raw,setRaw]=useState<unknown>(null);
@@ -54,24 +61,53 @@ function GroupSession(p:Props){
       if(current()&&epoch===readEpoch.current)setLoading(false);
     }
   };
+  const canPrepare=(d:DraftReply,data:unknown,garage:readonly GarageVehicle[],vehicleId:string)=>
+    recovered.current?canPrepareRecoveredVehicle(d,data,garage,vehicleId):canPrepareGroupVehicle(d,data,garage,vehicleId);
+  const openSaved=async(group:RecoveryGroup)=>{
+    if(!current()||entryRef.current!=='saved'||draftRef.current||recoveryBusy.current||writing.current)return;
+    const seq=++readEpoch.current;
+    recoveryRef.current=group;setRecovery(group);recoveryBusy.current=true;
+    invalidate();setLoading(true);setError(false);
+    try{
+      const data=await get<unknown>('/api/insurance/groups/'+group.id);
+      if(!current()||seq!==readEpoch.current||recoveryRef.current!==group||draftRef.current)return;
+      const result=recoveredGroupScope(group,data,latest.current.garage);
+      if(!result)throw new Error('unconfirmed_recovery_scope');
+      if(result.draft){
+        recovered.current=true;draftRef.current=result.draft;setDraft(result.draft);
+        recoveryRef.current=null;setRecovery(null);
+      }
+      rawRef.current=data;setRaw(data);
+    }catch{if(current()&&seq===readEpoch.current)setError(true);}
+    finally{if(seq===readEpoch.current){recoveryBusy.current=false;if(current())setLoading(false);}}
+  };
+  const returnToSaved=()=>{
+    if(!current()||draftRef.current||writing.current)return;
+    readEpoch.current++;recoveryBusy.current=false;recoveryRef.current=null;setRecovery(null);
+    invalidate();setLoading(false);setError(false);
+  };
+  const choose=(next:'new'|'saved')=>{
+    if(!current()||entryRef.current!=='choose')return;
+    entryRef.current=next;setEntry(next);
+  };
   const createDraft=(payload:DraftPayload)=>{
-    if(!current()||draftRef.current)throw new Error('stale_group_session');
+    if(!current()||entryRef.current!=='new'||draftRef.current)throw new Error('stale_group_session');
     return post<unknown>('/api/insurance/groups',payload);
   };
   const created=(d:DraftReply)=>{
-    if(!current()||draftRef.current)return;
+    if(!current()||entryRef.current!=='new'||draftRef.current)return;
     draftRef.current=d;setDraft(d);void refresh(d);
   };
   const prepare=(vehicleId:string)=>{
     const d=draftRef.current;
     if(!current()||!d||selectedRef.current||writing.current||
-      !canPrepareGroupVehicle(d,rawRef.current,latest.current.garage,vehicleId))return;
+      !canPrepare(d,rawRef.current,latest.current.garage,vehicleId))return;
     selectedRef.current=vehicleId;setSelected(vehicleId);setNotice('');
   };
   const submit=async(groupId:string,vehicleId:string,payload:ItemPayload)=>{
     const d=draftRef.current;
     if(!current()||writing.current||!d||d.id!==groupId||selectedRef.current!==vehicleId||
-      !canPrepareGroupVehicle(d,rawRef.current,latest.current.garage,vehicleId))
+      !canPrepare(d,rawRef.current,latest.current.garage,vehicleId))
       throw new Error('stale_group_item');
     writing.current=true;attemptedRef.current=true;setAttempted(true);
     readEpoch.current++;invalidate();setLoading(false);setError(false);
@@ -86,10 +122,33 @@ function GroupSession(p:Props){
     setNotice(reply.notification==='unknown'?'Заявка зарегистрирована; доставка уведомления агенту не подтверждена.':'Заявка зарегистрирована. Проверьте актуальный статус.');
     void refresh(draftRef.current);
   };
+  const labels=Object.fromEntries(p.garage.map(v=>[v.id,v.label]));
+  if(!draft&&entry==='choose')return <section className="card stack">
+    <strong>Групповое страхование автопарка</strong>
+    <button type="button" className="btn" onClick={()=>choose('new')}>Создать новую группу</button>
+    <button type="button" className="btn ghost" onClick={()=>choose('saved')}>Открыть ранее созданную группу</button>
+  </section>;
+  if(!draft&&entry==='saved'){
+    if(recovery){
+      const valid=recoveredGroupScope(recovery,raw,p.garage);
+      return <div className="stack">
+        <button type="button" className="btn ghost" onClick={returnToSaved}>К списку групп</button>
+        <InsuranceGroupProgressPanel groupId={recovery.id} response={valid?raw:null} loading={loading}
+          error={error||(!loading&&!valid)} vehicleLabels={labels} onRefresh={()=>void openSaved(recovery)}/>
+        {valid&&!valid.draft&&<span className="note">Часть машин недоступна. Группа открыта только для просмотра; новые анкеты из неё не отправляются.</span>}
+      </div>;
+    }
+    return <div className="stack">
+      <button type="button" className="btn ghost" onClick={()=>{
+        if(current()&&!recoveryBusy.current&&!draftRef.current){entryRef.current='choose';setEntry('choose');}
+      }}>Назад</button>
+      <InsuranceGroupRecoveryPanel enabled={p.enabled} sessionKey={p.sessionKey} isCurrent={current}
+        onSelect={group=>void openSaved(group)}/>
+    </div>;
+  }
   if(!draft)return <InsuranceGroupDraftPanel enabled={p.enabled} sessionKey={p.sessionKey}
     maxVehicles={p.maxVehicles} garage={p.garage} isCurrent={current} createDraft={createDraft} onCreated={created}/>;
   const vehicle=p.garage.find(v=>v.id===selected);
-  const labels=Object.fromEntries(p.garage.map(v=>[v.id,v.label]));
   return <div className="stack">
     {notice&&<div className="note" role="status">{notice}</div>}
     <InsuranceGroupProgressPanel groupId={draft.id} response={raw} loading={loading} error={error}
@@ -97,7 +156,7 @@ function GroupSession(p:Props){
     {selected&&vehicle&&<InsuranceGroupItemForm sessionKey={p.sessionKey} groupId={draft.id} vehicleId={selected}
       vehicleLabel={vehicle.label} garageVehicle={vehicle.fields} agents={p.agents} common={common}
       onCommonChange={value=>{if(current())setCommon(value);}}
-      eligible={canPrepareGroupVehicle(draft,raw,p.garage,selected)}
+      eligible={canPrepare(draft,raw,p.garage,selected)}
       isCurrent={()=>current()&&selectedRef.current===selected&&latest.current.garage.some(v=>v.id===selected)}
       submitItem={submit} onConfirmed={confirmed} onReconcile={()=>void refresh(draft)}/>}
     {selected&&!vehicle&&<div role="alert" className="note">Машина недоступна. Не отправляйте анкету повторно.</div>}
