@@ -14,7 +14,7 @@ before(async()=>{
   t=await setup();
   await t.db.exec(await readFile(new URL('../../docs/sql/planned_contact_preference_candidate.sql',import.meta.url),'utf8'));
   actor=await t.login('+79997813001');other=await t.login('+79997813002');
-  const car=ok(await t.api('POST','/api/vehicles',{brand:'DAF',model:'XF'},actor.token));
+  const car=ok(await t.api('POST','/api/vehicles',{brand:'DAF',model:'XF',plate:'А125АА178'},actor.token));
   const service=new PlannedOrderIntentService(t.db,t.clock.now);
   intentId=(await service.request(actor,{vehicleId:car.id,service:'diag',startsAt:'2026-12-03T08:00:00Z',endsAt:'2026-12-03T10:00:00Z',requestKey:'contact_route_001'})).id;
 });
