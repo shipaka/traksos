@@ -1,5 +1,5 @@
 // P9-10: pure read model, not an order state machine or an attendance ledger.
-export const workPhases = ['road', 'diagnosis', 'repair'] as const;
+export const workPhases = ['road', 'diagnosis', 'repair', 'waiting_parts'] as const;
 export type WorkPhase = typeof workPhases[number];
 export type WorkEvidence = 'confirmed_event' | 'master_report';
 export interface WorkOrderScope {
@@ -51,7 +51,7 @@ export function summarizeMasterWorkTime(input: {
     throw new RangeError('work evidence limit exceeded');
   const scope = new Map<string, Set<WorkPhase>>();
   const phases: Record<WorkPhase, PhaseTotals> = {
-    road: empty(), diagnosis: empty(), repair: empty(),
+    road: empty(), diagnosis: empty(), repair: empty(), waiting_parts: empty(),
   };
   const expected = new Set<string>();
   const keyOf = (orderId: string, phase: WorkPhase) => JSON.stringify([orderId, phase]);
@@ -112,11 +112,14 @@ export function summarizeMasterWorkTime(input: {
   for (const [id, set] of scope) for (const p of set) {
     if (!usable.has(keyOf(id, p))) phases[p].ordersWithoutUsableEvidence++;
   }
-  const totalMs = workPhases.reduce((sum, p) => sum + phases[p].totalMs, 0);
+  const observedMs = workPhases.reduce((sum, p) => sum + phases[p].totalMs, 0);
+  const waitingMs = phases.waiting_parts.totalMs;
+  // Preserve totalMs as active time (road + diagnosis + repair), never waiting.
+  const totalMs = observedMs - waitingMs;
   return {
-    fromMs, toMs, phases, totalMs, conflictMs,
+    fromMs, toMs, phases, totalMs, waitingMs, observedMs, conflictMs,
     // Outside observed intervals is not necessarily downtime or missing work.
-    unclassifiedPeriodMs: toMs - fromMs - totalMs - conflictMs,
+    unclassifiedPeriodMs: toMs - fromMs - observedMs - conflictMs,
     expectedOrderPhases: expected.size,
     usableOrderPhases: usable.size,
     incompleteObservations, excludedEstimates, outsidePeriod,
