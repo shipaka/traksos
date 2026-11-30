@@ -572,6 +572,13 @@ export function createApp(d: Deps) {
   });
   r.get('/api/tech/codes', ['master','service','admin','moderator'], (c: AuthedCtx) =>
     trakbot.expertLookup(c.user, c.query.get('q') ?? ''));
+  r.get('/api/support/technical-capability',true,async(c:AuthedCtx)=>{
+    if(c.query.toString()!=='')throw bad('invalid_technical_report_query');
+    if(d.supportDiagnosticsEnabled!==true||d.db.driver!=='pg'||c.user.status!=='active')return {enabled:false};
+    const live=await d.db.one(`select id from users where id=$1 and status='active'
+      and deleted_at is null and delete_requested_at is null and admin_preview_until is null`,[c.user.id]);
+    return {enabled:!!live};
+  });
   if(d.supportDiagnosticsEnabled===true&&d.db.driver==='pg'){
     registerSupportDiagnosticRoutes(r,d.db);
     r.post('/api/support/technical-report',true,(c:AuthedCtx)=>{
