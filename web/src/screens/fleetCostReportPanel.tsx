@@ -2,6 +2,8 @@ import {useEffect,useRef,useState} from 'react';
 import {getToken} from '../api.ts';
 import {decodeCostReport,formatCostKopecks,validCostRequest,type CostRequest,type CostReport,type CostVehicle} from './fleetCostReportView.ts';
 
+import {fleetCostObservedDelta} from './fleetCostObservedDelta.ts';
+
 type Props={enabled:boolean;sessionKey:string;ownerId:string;isCurrent:()=>boolean;
   garage:readonly {id:string;label:string}[];request:CostRequest|null;
   loadReport:(request:CostRequest)=>Promise<unknown>;loadOnMount?:boolean;onBusyChange?:(busy:boolean)=>void};
@@ -57,9 +59,18 @@ function CostSession(p:Props&{request:CostRequest}){
         <span>{period.period.from} — до {period.period.toExclusive} (не включительно)</span>
         <CostMovementList value={period.vehicles.find(v=>v.vehicleId===id)!}/>
       </div>)}
+      <CostObservedDelta report={report} vehicleId={id}/>
       <span className="note">Полные расходы, обязательства и стоимость на километр недоступны. Вывод о надёжности машины по этим данным не делается.</span>
     </div>)}
   </section>;
+}
+function CostObservedDelta({report,vehicleId}:{report:CostReport;vehicleId:string}){
+  const delta=fleetCostObservedDelta(report,vehicleId);
+  return delta===null?<span className="note">Разница не рассчитана: недостаточно учтённых операций для сопоставления.</span>:
+    <div className="stack">
+      <b>Разница учтённых операций: {delta==='0'||delta.startsWith('-')?'':'+'}{formatCostKopecks(delta)}</b>
+      <span className="note">Второй период минус первый, только платежи и возвраты в реестре заказов. Не изменение общих расходов.</span>
+    </div>;
 }
 function CostMovementList({value}:{value:CostVehicle}){
   const [limit,setLimit]=useState(0);
