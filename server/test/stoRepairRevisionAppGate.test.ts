@@ -24,6 +24,11 @@ test('opt-in STO routes use real application authentication and booking scope', 
     const day = new Date(t.clock.now().getTime()+3*3600000).toISOString().slice(0,10);
     const booking = ok(await t.api('POST','/api/services/'+center.center.id+'/book',{need:'electric',day,arrival:'self'},client.token));
     await t.db.query("update service_bookings set status='arrived' where id=$1",[booking.id]);
+    const bookingUrl = '/api/bookings/'+booking.id;
+    assert.equal(ok(await t.api('GET',bookingUrl,undefined,station.token)).stoRepairRevisionsEnabled,true);
+    assert.equal(ok(await t.api('GET',bookingUrl,undefined,client.token)).stoRepairRevisionsEnabled,true);
+    assert.equal((await t.api('GET',bookingUrl,undefined,other.token)).status,403);
+    assert.equal(ok(await t.api('GET',bookingUrl,undefined,admin.token)).stoRepairRevisionsEnabled,undefined);
     const path = '/api/sto-repair-revisions/'+booking.id;
     const current = (side:string,token?:string) => t.api('GET',path+'/'+side+'/current',undefined,token);
     assert.equal((await current('customer')).status,401);
