@@ -7,7 +7,11 @@ test('parts recommendation routes are absent without explicit application opt-in
   const t=await setup();
   try {
     const payer=await t.login('+79991230101');
-    const path='/api/orders/'+randomUUID()+'/parts-recommendation';
+    const vehicle=(await t.db.one<{id:string}>("insert into vehicles(owner_id,brand) values($1,'MAN') returning id",[payer.id]))!.id;
+    const order=(await t.db.one<{id:string}>("insert into orders(client_id,created_by,vehicle_id,service,status) values($1,$1,$2,'electric','searching') returning id",[payer.id,vehicle]))!.id;
+    const detail=ok(await t.api('GET','/api/orders/'+order,undefined,payer.token));
+    assert.equal(detail.partsRecommendationsAvailable,undefined);
+    const path='/api/orders/'+order+'/parts-recommendation';
     assert.equal((await t.api('GET',path,undefined,payer.token)).status,404);
     assert.equal((await t.api('POST',path+'/decide',{},payer.token)).status,404);
   } finally {await t.close();}
@@ -43,5 +47,34 @@ test('opted-in parts API uses actual sessions, exact versions and no financial e
     assert.equal(ok(await t.api('GET',path,undefined,payer.token)).current.decisions,null);
     assert.deepEqual(await t.db.one('select status,work_amount from orders where id=$1',[order]),{status:'working',work_amount:null});
     assert.equal((await t.db.query('select id from payments where order_id=$1',[order])).length,0);
+  } finally {await t.close();}
+});
+
+test('order detail advertises parts capability only for live direct repair participants', {timeout:60000}, async()=>{
+  const t=await setup({orderPartsRecommendationsEnabled:true});
+  try {
+    const payer=await t.login('+79991230301'), master=await t.login('+79991230302','master');
+    const other=await t.login('+79991230303');
+    const vehicle=(await t.db.one<{id:string}>("insert into vehicles(owner_id,brand) values($1,'MAN') returning id",[payer.id]))!.id;
+    const order=(await t.db.one<{id:string}>("insert into orders(client_id,created_by,vehicle_id,service,performer_id,status,accepted_at) values($1,$1,$2,'electric',$3,'working',now()) returning id",[payer.id,vehicle,master.id]))!.id;
+    const path='/api/orders/'+order;
+    const available=async(token:string)=>ok(await t.api('GET',path,undefined,token)).partsRecommendationsAvailable;
+    assert.equal(await available(payer.token),true);
+    assert.equal(await available(master.token),true);
+    assert.equal((await t.api('GET',path,undefined,other.token)).status,403);
+    await t.db.query("update orders set service='tow' where id=$1",[order]);
+    assert.equal(await available(payer.token),false);
+    assert.equal((await t.api('GET',path+'/parts-recommendation',undefined,master.token)).status,409);
+    await t.db.query("update orders set service='consult' where id=$1",[order]);
+    assert.equal(await available(master.token),false);
+    assert.equal((await t.api('GET',path+'/parts-recommendation',undefined,payer.token)).status,409);
+    await t.db.query("update orders set service='electric',status='en_route' where id=$1",[order]);
+    assert.equal(await available(payer.token),false);
+    await t.db.query("update orders set status='arrived' where id=$1",[order]);
+    assert.equal(await available(payer.token),true);
+    await t.db.query("update vehicles set owner_id=$2 where id=$1",[vehicle,other.id]);
+    assert.equal(await available(payer.token),false);
+    assert.equal(await available(master.token),false);
+    assert.equal((await t.api('GET',path+'/parts-recommendation',undefined,payer.token)).status,409);
   } finally {await t.close();}
 });
