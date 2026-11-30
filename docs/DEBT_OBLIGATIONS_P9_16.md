@@ -11,3 +11,7 @@ Existing sources reviewed:
 - #359 paymentLedgerEvidence distinguishes internal linked postings from verified bank outcomes. Do not equate bank proof with payment status.
 
 Next: define a trusted adapter against canonical finance source, legal accounting identity, authorized scopes, historical cutoff and due-date policy; enforce bank-allocation conservation and canonical completeness; integrate financial ACL, existing Money UI and attention queue after approval. No new tables, API, real data or automatic operations in this stage. Tests authored, CI not yet verified.
+
+## Bank allocation conservation (second stage)
+
+The stronger projection requires independently certified bank coverage, exact canonical transfer keys, incoming/outgoing direction, accounting date and unique allocation IDs. Every confirmed cash event must be linked to one bank allocation; a canonical transfer can cover several obligations, but all allocated amounts plus separately reconciled other-purpose amounts must equal its exact total. No pending cash event may masquerade as bank-confirmed. Reversal of a settlement requires opposite cash flow and prior allocation linkage. No inferred matches, currency conversion, date tolerance or assumed revenue. Other-purpose allocation amount is not proof of income. Upstream must independently prove that the provided transfer inventory and other allocations are complete and not duplicated across snapshots or sources. The bank gate is not a real provider adapter; it has no access to bank statements. Five additional unit cases authored, not run.
