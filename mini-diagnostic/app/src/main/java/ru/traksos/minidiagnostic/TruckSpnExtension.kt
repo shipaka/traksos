@@ -15,6 +15,16 @@ object TruckSpnExtension {
     private fun trans(n: Int, label: String) = TruckSpnReference(n,label,TruckSystem.TRANSMISSION,EATON,TRANSMISSION_SCOPE)
     private fun brake(n: Int) = TruckSpnReference(n,"Датчик скорости колеса ABS (позицию уточнить)",TruckSystem.BRAKES,WABCO,BRAKE_SCOPE)
     private fun emissions(n: Int, label: String) = TruckSpnReference(n,label,TruckSystem.AFTERTREATMENT,DEERE,EMISSIONS_SCOPE)
+    private const val CONTINENTAL = "https://assets-7484b3de52.cdn.insitecloud.net/fc583fbfe88f5a2/A2C3983940001_PGN_List.pdf"
+    private const val CANBOAT = "https://canboat.github.io/canboat/canboat-j1939.html"
+    private const val FMS = "https://www.fms-standard.com/Bus/down_load/fms%20document_v_05_vers.24.11.2023.pdf"
+    private fun continental(n: Int, label: String, system: TruckSystem) =
+        TruckSpnReference(n,label,system,CONTINENTAL,"OceanLink 2017, стр. 30; обозначение J1939, не профиль грузового ЭБУ.")
+    private fun common(n: Int, label: String, system: TruckSystem) =
+        TruckSpnReference(n,label,system,CANBOAT,"Открытая справочная реализация J1939; сверить редакцию и документацию ЭБУ.")
+    private fun fms(n: Int, label: String, system: TruckSystem, page: Int) =
+        TruckSpnReference(n,label,system,FMS,"FMS v05 (24.11.2023), стр. "+page+
+            "; только обозначение сигнала, конфигурация зависит от изготовителя; доступность PDF требует перепроверки.")
     val entries = listOf(
         trans(161,"Частота вращения первичного вала КПП"),
         trans(162,"Запрошенный диапазон КПП"),
@@ -35,7 +45,25 @@ object TruckSpnExtension {
         emissions(4334,"Давление на выходе дозатора DEF"),
         emissions(4360,"Температура на входе SCR"),
         emissions(4363,"Температура на выходе SCR"),
-        emissions(4364,"Эффективность преобразования SCR")
+        emissions(4364,"Эффективность преобразования SCR"),
+        continental(92,"Нагрузка двигателя при текущей частоте вращения",TruckSystem.ENGINE),
+        continental(109,"Давление охлаждающей жидкости",TruckSystem.ENGINE),
+        continental(183,"Текущий расход топлива",TruckSystem.ENGINE),
+        continental(189,"Номинальная частота вращения двигателя",TruckSystem.ENGINE),
+        continental(247,"Наработка двигателя",TruckSystem.ENGINE),
+        continental(513,"Фактический крутящий момент двигателя, %",TruckSystem.ENGINE),
+        continental(167,"Напряжение системы зарядки",TruckSystem.BODY),
+        continental(127,"Давление масла КПП",TruckSystem.TRANSMISSION),
+        common(157,"Давление топлива в рампе 1",TruckSystem.ENGINE),
+        common(164,"Управляющее давление впрыска топлива",TruckSystem.ENGINE),
+        common(174,"Температура топлива 1",TruckSystem.ENGINE),
+        common(176,"Температура масла турбокомпрессора",TruckSystem.ENGINE),
+        fms(1087,"Давление воздуха в рабочем тормозном контуре 1",TruckSystem.BRAKES,25),
+        fms(1088,"Давление воздуха в рабочем тормозном контуре 2",TruckSystem.BRAKES,25),
+        fms(1725,"Давление в пневмобаллоне передней оси слева",TruckSystem.SUSPENSION,57),
+        fms(1726,"Давление в пневмобаллоне передней оси справа",TruckSystem.SUSPENSION,57),
+        fms(1727,"Давление в пневмобаллоне задней оси слева",TruckSystem.SUSPENSION,57),
+        fms(1728,"Давление в пневмобаллоне задней оси справа",TruckSystem.SUSPENSION,57)
     )
     private val bySpn = entries.associateBy { it.spn }
     fun find(spn: Int): TruckSpnReference? = bySpn[spn]

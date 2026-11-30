@@ -6,7 +6,7 @@ import org.junit.Test
 class TruckSpnExtensionTest {
     @Test fun referenceRowsAreUniqueAndSourced() {
         val rows=TruckSpnExtension.entries
-        assertEquals(23,rows.size)
+        assertEquals(41,rows.size)
         assertEquals(rows.size,rows.map { it.spn }.distinct().size)
         assertTrue(rows.all { it.source.startsWith("https://") && it.scope.isNotBlank() })
     }
@@ -27,6 +27,20 @@ class TruckSpnExtensionTest {
         assertEquals(TruckReviewOutcome.RECORDS,r.outcome)
         assertTrue(r.details.any { it.contains("Перепад давления на DPF") })
         assertTrue(r.details.any { it.contains("Источник:") })
+        assertEquals(1,r.unknownCount)
+    }
+    @Test fun engineAndSuspensionReferencesRemainDistinct() {
+        assertEquals(TruckSystem.ENGINE,TruckSpnExtension.find(157)?.system)
+        assertEquals(TruckSystem.BODY,TruckSpnExtension.find(167)?.system)
+        assertEquals(TruckSystem.BRAKES,TruckSpnExtension.find(1087)?.system)
+        assertEquals(TruckSystem.SUSPENSION,TruckSpnExtension.find(1725)?.system)
+        assertTrue(TruckSpnExtension.note(1728)!!.contains("доступность PDF"))
+        assertNull(TruckSpnExtension.find(1729))
+    }
+    @Test fun suspensionDmReportPreservesUnconfirmedDiagnosis() {
+        val r=TruckOfflineReview.decode(TruckOfflineProtocol.DM1,"00 FF BD 06 03 01","0")
+        assertEquals(TruckReviewOutcome.RECORDS,r.outcome)
+        assertTrue(r.details.any { it.contains("Давление в пневмобаллоне передней оси слева") })
         assertEquals(1,r.unknownCount)
     }
     @Test fun normalizedCaptureAlsoIncludesReference() {
