@@ -1,0 +1,61 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {setup} from './helpers.ts';
+import type {AuthUser} from '../src/http/router.ts';
+import type {Queryable} from '../src/db/index.ts';
+import {readOwnerAttentionExternalCosts} from '../src/services/ownerAttentionExternalCosts.ts';
+
+const status=(n:number)=>(e:unknown)=>typeof e==='object'&&e!==null&&'status' in e&&e.status===n;
+const alert=(x:string)=>'external_cost_'+x.repeat(64);
+
+test('PG attention source combines readable enabled scopes, excludes resolved and private data',async()=>{
+  const t=await setup();
+  try{
+    const u=await t.db.one<{id:string}>(`insert into users(phone,roles,status) values('+79991160001',array['admin']::text[],'active') returning id`);
+    assert.ok(u);
+    const actor:AuthUser={id:u.id,phone:'',name:null,roles:['admin'],status:'active',owner_id:null};
+    const ids:string[]=[];
+    for(const [key,enabled] of [['one',true],['two',true],['private',true],['disabled',false]] as const){
+      const s=await t.db.one<{id:string}>(`insert into external_expense_scopes(accounting_key,service_key,currency,enabled)
+        values($1,'sms','RUB',$2) returning id`,[key,enabled]);
+      assert.ok(s);ids.push(s.id);
+    }
+    const before=await readOwnerAttentionExternalCosts(t.db,actor);
+    assert.equal(before.coverage,'unavailable');
+    assert.deepEqual(before.records,[]);
+    for(const i of [0,1,3])await t.db.query('insert into external_expense_read_grants(scope_id,user_id,granted_by) values($1,$2,$2)',[ids[i],u.id]);
+    assert.equal((await readOwnerAttentionExternalCosts(t.db,actor)).coverage,'complete');
+    for(const [letter,idx,state] of [['a',0,'open'],['b',1,'acknowledged'],['c',0,'resolved'],['d',2,'open'],['e',3,'open']] as const){
+      await t.db.query(`insert into external_expense_alert_cases(id,scope_id,baseline_start,baseline_end,current_start,current_end,policy,observation,state,responsible_id)
+        values($1,$2,'2026-11-01','2026-11-02','2026-11-02','2026-11-03','{}','{"deltaMinor":5000,"private":"synthetic"}',$3,$4)`,
+        [alert(letter),ids[idx],state,u.id]);
+    }
+    const full=await readOwnerAttentionExternalCosts(t.db,actor);
+    assert.equal(full.coverage,'complete');
+    assert.deepEqual(full.records.map(x=>x.id).sort(),[alert('a'),alert('b')]);
+    assert.ok(full.records.every(x=>x.state==='open'&&x.priority==='normal'&&x.dueAt===null&&x.updatedAt<=full.asOf));
+    assert.doesNotMatch(JSON.stringify(full),/deltaMinor|responsibleId|scopeId|synthetic/);
+    const bounded=await readOwnerAttentionExternalCosts(t.db,actor,1);
+    assert.equal(bounded.coverage,'partial');
+    assert.equal(bounded.records.length,1);
+    await t.db.query('update external_expense_read_grants set revoked_at=now() where scope_id=$1 and user_id=$2',[ids[0],u.id]);
+    assert.deepEqual((await readOwnerAttentionExternalCosts(t.db,actor)).records.map(x=>x.id),[alert('b')]);
+    await t.db.query("update users set roles=array['client']::text[] where id=$1",[u.id]);
+    await assert.rejects(readOwnerAttentionExternalCosts(t.db,actor),status(403));
+  }finally{await t.close();}
+});
+
+test('malformed records do not become a complete empty queue',async()=>{
+  const actor:AuthUser={id:'x',phone:'',name:null,roles:['admin'],status:'active',owner_id:null};
+  const clock='2026-11-03T12:00:00Z';
+  const row={asOf:clock,hasScopes:true,items:[
+    {id:alert('a'),state:'open',appearedAt:clock,updatedAt:clock},
+    {id:alert('b'),state:'open',appearedAt:clock,updatedAt:'2026-11-04T00:00:00Z'},
+    {id:'invalid',state:'open',appearedAt:clock,updatedAt:clock},
+  ]};
+  const q={one:async()=>row} as unknown as Queryable;
+  const result=await readOwnerAttentionExternalCosts(q,actor);
+  assert.equal(result.coverage,'partial');
+  assert.deepEqual(result.records.map(x=>x.id),[alert('a')]);
+  await assert.rejects(readOwnerAttentionExternalCosts(q,actor,201),status(400));
+});
