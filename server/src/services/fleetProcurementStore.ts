@@ -84,10 +84,12 @@ export class FleetProcurementStore{
     return this.db.tx(async q=>{
       await lockFleetDemandMutation(q,s.organizationId);
       await acl.write(q,actor,s,c.action);await acl.read(q,actor,s);
-      if(c.action.kind==='drafted'&&c.expectedVersion===0)
-        await q.query('insert into fleet_procurement_requests(organization_id,request_id) values($1,$2) on conflict do nothing',params);
-      if(!await q.one('select request_id from fleet_procurement_requests where organization_id=$1 and request_id=$2 for update',params))throw notFound();
-      const events=decodeFleetProcurementEvents(await this.events(q,s)),now=this.clock(),index=events.findIndex(e=>e.id===c.eventId);
+      const exists=await q.one('select request_id from fleet_procurement_requests where organization_id=$1 and request_id=$2 for update',params);
+      if(!exists&&!(c.action.kind==='drafted'&&c.expectedVersion===0))throw notFound();
+      // The common organization lock serializes creation. Do not insert an
+      // empty stream before the demand gate scans ALL procurement histories.
+      const events=exists?decodeFleetProcurementEvents(await this.events(q,s)):[],now=this.clock(),index=events.findIndex(e=>e.id===c.eventId);
+      if(exists&&!events.length)throw conflict('purchase_history_invalid');
       if(index>=0){
         const prev=events[index];
         if(prev.actorId!==actor.id.toLowerCase()||index!==c.expectedVersion||
@@ -124,6 +126,7 @@ export class FleetProcurementStore{
           values($1,$2,$3,$4,$5) on conflict do nothing returning stock_event_id`,
           [s.organizationId,item.skuId,c.action.stockEventId,s.requestId,item.lineId]))throw conflict('purchase_receipt_already_linked');
       }
+      if(!exists)await q.query('insert into fleet_procurement_requests(organization_id,request_id) values($1,$2)',params);
       const {id:_id,actorId:_actor,atMs:_at,...body}=next;
       await q.query(`insert into fleet_procurement_events(organization_id,request_id,sequence,event_id,actor_id,at_ms,payload)
         values($1,$2,$3,$4,$5,$6,$7::jsonb)`,[...params,all.length,next.id,next.actorId,next.atMs,JSON.stringify(body)]);

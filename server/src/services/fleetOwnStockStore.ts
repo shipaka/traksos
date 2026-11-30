@@ -22,7 +22,7 @@ const action=z.discriminatedUnion('kind',[
 ]);
 export type StockAction=z.infer<typeof action>;
 const command=z.object({eventId:id,expectedVersion:z.number().int().min(0).max(10000),action}).strict();
-type Stored={sequence:number;event_id:string;actor_id:string;at_ms:number|string;payload:unknown};
+export type StockStoredEvent={sequence:number;event_id:string;actor_id:string;at_ms:number|string;payload:unknown};
 const args=(s:StockScope)=>[s.organizationId,s.skuId];
 const maxEvents=10000;
 
@@ -37,7 +37,7 @@ export interface OwnStockAuthorization{
   // Snapshot authorization must support repeatable-read read-only transactions.
   snapshot(q:Queryable,actor:AuthUser,organizationId:string,skuIds:readonly string[]):Promise<void>;
 }
-function decode(rows:Stored[]):StockEvent[]{
+export function decodeFleetStockEvents(rows:StockStoredEvent[]):StockEvent[]{
   if(rows.length>maxEvents)throw conflict('stock_history_limit');
   return rows.map((r,i)=>{
     const p=action.safeParse(r.payload),at=Number(r.at_ms);
@@ -60,7 +60,7 @@ export class FleetOwnStockStore{
     const p=scopeSchema.safeParse(input);if(!p.success)throw bad('invalid_stock_scope');return p.data;
   }
   private events(q:Queryable,s:StockScope){
-    return q.query<Stored>(`select sequence,event_id,actor_id,at_ms,payload from fleet_own_stock_events
+    return q.query<StockStoredEvent>(`select sequence,event_id,actor_id,at_ms,payload from fleet_own_stock_events
       where organization_id=$1 and sku_id=$2 order by sequence limit 10001`,args(s));
   }
   async read(actor:AuthUser,input:unknown){
@@ -68,7 +68,7 @@ export class FleetOwnStockStore{
     return this.db.tx(async q=>{
       await q.query('set transaction isolation level repeatable read read only');
       await acl.read(q,actor,s);
-      return {scope:s,stock:project(s,decode(await this.events(q,s)),this.clock())};
+      return {scope:s,stock:project(s,decodeFleetStockEvents(await this.events(q,s)),this.clock())};
     });
   }
   async history(actor:AuthUser,input:unknown){
@@ -79,7 +79,7 @@ export class FleetOwnStockStore{
     return this.db.tx(async q=>{
       await q.query('set transaction isolation level repeatable read read only');
       await acl.read(q,actor,s);
-      const events=decode(await this.events(q,s)),stock=project(s,events,this.clock());
+      const events=decodeFleetStockEvents(await this.events(q,s)),stock=project(s,events,this.clock());
       const rows=events.map((event,index)=>({sequence:index+1,event})).filter(r=>r.sequence<before).reverse();
       const items=rows.slice(0,30);
       return {scope:s,version:stock.version,before,items,nextBefore:rows.length>30?items[items.length-1].sequence:null};
@@ -98,7 +98,7 @@ export class FleetOwnStockStore{
       await q.query('insert into fleet_own_stock_streams(organization_id,sku_id) values($1,$2) on conflict do nothing',params);
       if(!await q.one('select sku_id from fleet_own_stock_streams where organization_id=$1 and sku_id=$2 for update',params))
         throw conflict('stock_stream_missing');
-      const rows=await this.events(q,s),events=decode(rows),now=this.clock();
+      const rows=await this.events(q,s),events=decodeFleetStockEvents(rows),now=this.clock();
       const previous=rows.find(r=>r.event_id===cmd.eventId);
       if(previous){
         if(previous.actor_id!==actor.id.toLowerCase()||previous.sequence!==cmd.expectedVersion+1||
@@ -129,7 +129,7 @@ export class FleetOwnStockStore{
     const now=this.clock(),balances:Extract<InventorySnapshot,{kind:'available'}>['balances'][number][]=[];
     for(const skuId of ids){
       const s={organizationId:org,skuId};
-      const stock=project(s,decode(await this.events(q,s)),now);
+      const stock=project(s,decodeFleetStockEvents(await this.events(q,s)),now);
       if(stock.onHand!==null&&stock.reserved!==null)balances.push({skuId,onHand:stock.onHand,reserved:stock.reserved,unit:'piece'});
     }
     const inventory:InventorySnapshot={kind:'available',observedAtMs:now,balances};
