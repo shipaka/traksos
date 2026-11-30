@@ -19,7 +19,7 @@ export function registerOwnerAttentionRoutes(r:Router,db:Db,policy?:OwnerAttenti
     if(!enabled)return {enabled:false};
     return db.tx(async q=>{
       const live=await q.one("select id from users where id=$1 and status='active' and deleted_at is null"+
-        " and 'admin'=any(roles) and (admin_preview_until is null or admin_preview_until>now()) for share",[c.user.id]);
+        " and 'admin'=any(roles) and admin_preview_until is null for share",[c.user.id]);
       if(!live)throw forbidden();
       return {enabled:true};
     });
