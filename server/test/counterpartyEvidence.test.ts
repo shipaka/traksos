@@ -20,7 +20,7 @@ const row = (sourceId: string, patch: Partial<AuthorityObservation> = {}): Autho
   scopeId: snapshot.scopeId, counterpartyId: snapshot.counterpartyId, sourceId,
   evidenceId: sourceId + '-1', observedAt: asOf, values: { ...snapshot.values }, ...patch,
 });
-const review = (...rows: AuthorityObservation[]) => reviewCounterparty(snapshot, rows, policy);
+const review = (...rows: AuthorityObservation[]) => reviewCounterparty(snapshot, rows, policy, 'complete');
 
 test('all required fields match fresh authorized evidence; output omits actual requisites', () => {
   const result = review(row('registry'), row('bank'));
@@ -47,8 +47,8 @@ test('fresh discrepancies and conflicting observations require review', () => {
 test('required missing values fail closed; explicit policy may omit a nonapplicable KPP', () => {
   const missing = { ...snapshot, values: { ...snapshot.values, kpp: null } };
   const observations = [row('registry'), row('bank')];
-  assert.equal(reviewCounterparty(missing, observations, policy).fields[1].status, 'missing_document');
-  assert.equal(reviewCounterparty(missing, observations, { ...policy, requiredFields: ['inn', 'legalName', 'bankDetails'] }).status, 'matched_evidence');
+  assert.equal(reviewCounterparty(missing, observations, policy, 'complete').fields[1].status, 'missing_document');
+  assert.equal(reviewCounterparty(missing, observations, { ...policy, requiredFields: ['inn', 'legalName', 'bankDetails'] }, 'complete').status, 'matched_evidence');
 });
 test('scope, counterparty, duplicate evidence, future timestamps and capacity are enforced', () => {
   for (const patch of [{ scopeId: 'company-b' }, { counterpartyId: 'party-b' },
@@ -57,11 +57,19 @@ test('scope, counterparty, duplicate evidence, future timestamps and capacity ar
   }
   assert.throws(() => review(row('registry'), row('registry')));
   assert.throws(() => review(...Array.from({ length: COUNTERPARTY_REVIEW_MAX_OBSERVATIONS + 1 }, (_, i) => row('registry', { evidenceId: String(i) }))));
-  assert.throws(() => reviewCounterparty(snapshot, [], { ...policy, requiredFields: [] }));
-  assert.throws(() => reviewCounterparty(snapshot, [], { ...policy, sources: [policy.sources[0], policy.sources[0]] }));
+  assert.throws(() => reviewCounterparty(snapshot, [], { ...policy, requiredFields: [] }, 'complete'));
+  assert.throws(() => reviewCounterparty(snapshot, [], { ...policy, sources: [policy.sources[0], policy.sources[0]] }, 'complete'));
 });
 test('bank pair cannot be assembled from incomplete observations', () => {
   const result = review(row('registry'), row('bank', { values: { bankDetails: { bik: '123456789', account: '' } } }),
     row('bank', { evidenceId: 'bank-2', values: { bankDetails: { bik: '', account: '12345678901234567890' } } }));
   assert.equal(result.fields[3].status, 'missing_evidence');
+});
+
+test('partial or unavailable collection never reports a matched review', () => {
+  for (const coverage of ['partial', 'unavailable'] as const) {
+    const result = reviewCounterparty(snapshot, [row('registry'), row('bank')], policy, coverage);
+    assert.equal(result.coverage, coverage);
+    assert.equal(result.status, 'requires_review');
+  }
 });
