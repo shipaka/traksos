@@ -7,6 +7,7 @@ enum class MiniBenchOutcome(val title:String) {
     BLE_ROUND_TRIP("Виртуальный обмен BLE проверен"),
     BLE_CAN_SAMPLE("Синтетический CAN-кадр собран через BLE"),
     BLE_CAN_BATCH("Три синтетических CAN-кадра получены через BLE"),
+    BLE_CAN_WINDOW("Бинарное синтетическое окно получено через BLE"),
     FAILED("Проверка не выполнена"),
     CANCELLED("Проверка отменена")
 }
@@ -24,7 +25,7 @@ data class MiniBenchState(val adapter:MiniAdapterKind?=null,val epoch:Long=0,
         if(token!=epoch || kind!=adapter || phase!=MiniBenchPhase.RUNNING)return this
         val valid=when(reply.outcome) {
             MiniBenchOutcome.SPP_CONNECTED,MiniBenchOutcome.SPP_PASSIVE -> kind==MiniAdapterKind.AUTOCOM
-            MiniBenchOutcome.BLE_VERSION,MiniBenchOutcome.BLE_ROUND_TRIP,MiniBenchOutcome.BLE_CAN_SAMPLE,MiniBenchOutcome.BLE_CAN_BATCH -> kind==MiniAdapterKind.TRAKSOS
+            MiniBenchOutcome.BLE_VERSION,MiniBenchOutcome.BLE_ROUND_TRIP,MiniBenchOutcome.BLE_CAN_SAMPLE,MiniBenchOutcome.BLE_CAN_BATCH,MiniBenchOutcome.BLE_CAN_WINDOW -> kind==MiniAdapterKind.TRAKSOS
             MiniBenchOutcome.FAILED,MiniBenchOutcome.CANCELLED -> true
         }
         if(!valid)return this

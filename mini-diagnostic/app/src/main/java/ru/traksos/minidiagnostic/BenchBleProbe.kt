@@ -25,6 +25,9 @@ class BenchBleProbe(context: Context, private val onResult: (MiniBenchResult) ->
     private var roundTrip = false
     private var canSample = false
     private var canBatch=false
+    private var canWindow=false
+    private var windowReceiver=MiniBleWindowReceiver()
+    private var awaitingWindowPage=false
     private var batchReceiver=MiniCanBatchReceiver()
     private var sampleAssembler=MiniCanFragmentAssembler()
     private var scanner: BluetoothLeScanner? = null
@@ -45,6 +48,9 @@ class BenchBleProbe(context: Context, private val onResult: (MiniBenchResult) ->
         roundTrip = false
         canSample=false
         canBatch=false
+        canWindow=false
+        awaitingWindowPage=false
+        windowReceiver=MiniBleWindowReceiver()
         batchReceiver=MiniCanBatchReceiver()
         sampleAssembler=MiniCanFragmentAssembler()
         handler.removeCallbacksAndMessages(null)
@@ -128,9 +134,10 @@ class BenchBleProbe(context: Context, private val onResult: (MiniBenchResult) ->
                 }
                 if (ch.uuid == characteristicId && !roundTrip) {
                     when {
-                        BenchCapabilities.isRoundTrip(value) || BenchCapabilities.hasCanSample(value) || BenchCapabilities.hasCanBatch(value) -> {
+                        BenchCapabilities.isRoundTrip(value) || BenchCapabilities.hasCanSample(value) || BenchCapabilities.hasCanBatch(value) || BenchCapabilities.hasCanWindow(value) -> {
                             canSample=BenchCapabilities.hasCanSample(value)
                             canBatch=BenchCapabilities.hasCanBatch(value)
+                            canWindow=BenchCapabilities.hasCanWindow(value)
                             roundTrip = true
                             step = 0
                             sendStep(g)
@@ -144,10 +151,23 @@ class BenchBleProbe(context: Context, private val onResult: (MiniBenchResult) ->
                     }
                     step++
                     if (step == BenchRoundTrip.requests.size) {
-                        if(canBatch) readSample(g,MiniCanBenchBatch.MANIFEST)
+                        if(canWindow) selectWindow(g)
+                        else if(canBatch) readSample(g,MiniCanBenchBatch.MANIFEST)
                         else if(canSample) readSample(g,MiniCanFragments.FIRST)
                         else finish("BLE: двусторонний тест пройден. Все виртуальные выходы выключены; CAN и GPIO не используются.",MiniBenchOutcome.BLE_ROUND_TRIP)
                     } else sendStep(g)
+                } else if(canWindow && roundTrip && step==BenchRoundTrip.requests.size && awaitingWindowPage && ch.uuid==UUID.fromString(MiniBleWindow.PAGE)) {
+                    awaitingWindowPage=false
+                    when(windowReceiver.accept(value,SystemClock.elapsedRealtime())){
+                        WindowPullState.MORE -> selectWindow(g)
+                        WindowPullState.COMPLETE -> {
+                            val expected=MiniCaptureBinary.read(java.io.ByteArrayInputStream(MiniBleWindow.sampleBytes()))
+                            if(expected!=null && windowReceiver.text==expected)
+                                finish("BLE v1.4: целое синтетическое окно из восьми кадров получено. ECU не подключён.",MiniBenchOutcome.BLE_CAN_WINDOW)
+                            else finish("Синтетическое окно не совпало")
+                        }
+                        WindowPullState.FAILED -> finish("Нарушена целостность бинарного окна BLE")
+                    }
                 } else if(canBatch && roundTrip && step==BenchRoundTrip.requests.size) {
                     when(batchReceiver.accept(ch.uuid.toString(),value,SystemClock.elapsedRealtime())) {
                         BatchState.WAIT_FRAGMENT -> readSample(g,batchReceiver.nextCharacteristic!!)
@@ -180,6 +200,21 @@ class BenchBleProbe(context: Context, private val onResult: (MiniBenchResult) ->
                     finish("Тестовый CAN-фрагмент недоступен")
             }
             @Suppress("DEPRECATION")
+            private fun selectWindow(g:BluetoothGatt){
+                val ch=g.getService(serviceId)?.getCharacteristic(UUID.fromString(MiniBleWindow.SELECT))
+                if(ch==null || ch.properties and BluetoothGattCharacteristic.PROPERTY_WRITE==0 || awaitingWindowPage){
+                    finish("Селектор окна BLE недоступен");return
+                }
+                val bytes=MiniBleWindow.selector(windowReceiver.nextIndex)
+                onStatus("Чтение окна BLE · блок "+(windowReceiver.nextIndex+1))
+                val started=if(Build.VERSION.SDK_INT>=33)
+                    g.writeCharacteristic(ch,bytes,BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT)==BluetoothStatusCodes.SUCCESS
+                else {
+                    ch.writeType=BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT;ch.value=bytes;g.writeCharacteristic(ch)
+                }
+                if(!started)finish("Не удалось выбрать блок окна")
+            }
+            @Suppress("DEPRECATION")
             private fun sendStep(g: BluetoothGatt) {
                 val command = g.getService(serviceId)?.getCharacteristic(UUID.fromString(BenchCapabilities.COMMAND))
                 if (command == null || command.properties and BluetoothGattCharacteristic.PROPERTY_WRITE == 0) {
@@ -197,6 +232,15 @@ class BenchBleProbe(context: Context, private val onResult: (MiniBenchResult) ->
                 if (!started) finish("Не удалось записать тестовую команду")
             }
             override fun onCharacteristicWrite(g: BluetoothGatt,ch: BluetoothGattCharacteristic,status: Int) = post(g) {
+                if(canWindow && roundTrip && step==BenchRoundTrip.requests.size &&
+                    ch.uuid==UUID.fromString(MiniBleWindow.SELECT)){
+                    if(status!=BluetoothGatt.GATT_SUCCESS||ch.service.uuid!=serviceId||awaitingWindowPage){
+                        finish("Ошибка выбора блока окна");return@post
+                    }
+                    awaitingWindowPage=true
+                    readSample(g,MiniBleWindow.PAGE)
+                    return@post
+                }
                 if (!roundTrip || ch.uuid != UUID.fromString(BenchCapabilities.COMMAND) ||
                     ch.service.uuid != serviceId || status != BluetoothGatt.GATT_SUCCESS) {
                     finish("Ошибка тестовой записи BLE"); return@post
