@@ -51,7 +51,8 @@ function GroupSession(p:Props){
       const next=await get<unknown>('/api/insurance/groups/'+d.id);
       if(!current()||epoch!==readEpoch.current||draftRef.current!==d)return;
       const view=scopedInsuranceProgress(d,next);
-      if(!view)throw new Error('unconfirmed_group_scope');
+      if(!view||(recovered.current&&view.items.some(row=>row.vehicleId&&latest.current.garage.filter(v=>v.id===row.vehicleId).length!==1)))
+        throw new Error('unconfirmed_group_scope');
       rawRef.current=next;setRaw(next);
       const active=view.items.find(row=>row.vehicleId===selectedRef.current);
       if(active?.state==='created')close();
@@ -149,10 +150,15 @@ function GroupSession(p:Props){
   if(!draft)return <InsuranceGroupDraftPanel enabled={p.enabled} sessionKey={p.sessionKey}
     maxVehicles={p.maxVehicles} garage={p.garage} isCurrent={current} createDraft={createDraft} onCreated={created}/>;
   const vehicle=p.garage.find(v=>v.id===selected);
+  const view=scopedInsuranceProgress(draft,raw);
+  const visible=!recovered.current||!!view&&!view.items.some(row=>row.vehicleId&&p.garage.filter(v=>v.id===row.vehicleId).length!==1);
+  const recoveredReadOnly=recovered.current&&(!view||view.unavailable>0||
+    draft.vehicleIds.some(id=>p.garage.filter(v=>v.id===id).length!==1));
   return <div className="stack">
     {notice&&<div className="note" role="status">{notice}</div>}
-    <InsuranceGroupProgressPanel groupId={draft.id} response={raw} loading={loading} error={error}
-      vehicleLabels={labels} onRefresh={()=>void refresh(draft)} onPrepare={selected?undefined:prepare}/>
+    <InsuranceGroupProgressPanel groupId={draft.id} response={visible?raw:null} loading={loading} error={error||(!loading&&!visible)}
+      vehicleLabels={labels} onRefresh={()=>void refresh(draft)} onPrepare={selected||recoveredReadOnly?undefined:prepare}/>
+    {recoveredReadOnly&&view&&<span className="note">Отправка недоступна, пока состав сохранённой группы не подтверждён полностью.</span>}
     {selected&&vehicle&&<InsuranceGroupItemForm sessionKey={p.sessionKey} groupId={draft.id} vehicleId={selected}
       vehicleLabel={vehicle.label} garageVehicle={vehicle.fields} agents={p.agents} common={common}
       onCommonChange={value=>{if(current())setCommon(value);}}
