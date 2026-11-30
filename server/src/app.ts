@@ -44,6 +44,11 @@ import { StatsService } from './services/stats.ts';
 import { OpsService } from './services/ops.ts';
 import { OnsiteService } from './services/onsite.ts';
 import { ServiceCenters } from './services/service.ts';
+import { TowServiceDisclosure } from './services/towServiceDisclosure.ts';
+import { TowServiceEta } from './services/towServiceEta.ts';
+import { registerTowServiceHandoffRoutes } from './http/towServiceHandoffRoutes.ts';
+import { registerTowServiceHandoffBindingRoutes } from './http/towServiceHandoffBindingRoutes.ts';
+import { registerStoRepairRevisionRoutes } from './http/stoRepairRevisionRoutes.ts';
 import { PublicPartnerMap } from './services/publicPartnerMap.ts';
 import { FleetService } from './services/fleet.ts';
 import { clientCalendar, performerCalendar } from './services/clientCalendar.ts';
@@ -84,6 +89,10 @@ export interface Deps {
   verifiedRoadEta?: VerifiedRoadEta;
   /** Explicit server-side pilot opt-in; disabled in the existing runtime. */
   orderPartsRecommendationsEnabled?: boolean;
+  /** Internal opt-in only; default false. */
+  towServiceHandoffEnabled?: boolean;
+  /** Explicit isolated application opt-in; production entrypoint remains disabled. */
+  stoRepairRevisionsEnabled?: boolean;
 }
 
 const money = z.number().int().nonnegative();
@@ -144,7 +153,7 @@ export function createApp(d: Deps) {
   const ops = new OpsService(d.db, now);
   const orderSla = new OrderSlaService(d.db, orders, notifier, now);
   orders.ops = ops;
-  const centers = new ServiceCenters(d.db, notifier, settings, support, now);
+  const centers = new ServiceCenters(d.db, notifier, settings, support, now, d.stoRepairRevisionsEnabled === true);
   const publicPartnerMap = new PublicPartnerMap(d.db);
   const referral = new ReferralService(d.db, settings, notifier, now);
   referral.ledger = payments.ledger.bind(payments);
@@ -174,6 +183,11 @@ export function createApp(d: Deps) {
   centers.onDispute = (p) => moderation.open({ kind: 'dispute', title: p.title, text: p.text, openedBy: p.userId, targetId: p.targetId, bookingId: p.bookingId, ticketId: p.ticketId, priority: 1 });
 
   const r = new Router();
+  if (d.towServiceHandoffEnabled === true && d.db.driver === 'pg') {
+    registerTowServiceHandoffRoutes(r, new TowServiceDisclosure(d.db,now), new TowServiceEta(d.db,now));
+    registerTowServiceHandoffBindingRoutes(r,d.db,true);
+  }
+  if (d.stoRepairRevisionsEnabled === true) registerStoRepairRevisionRoutes(r, d.db);
   // Public network coverage is opt-in, stationary-only and actually verified.
   // All existing entries default to private; no current mobile performer GPS.
   r.get('/api/public/partner-map', false, () => publicPartnerMap.list());
@@ -1331,7 +1345,7 @@ export function createApp(d: Deps) {
   r.post('/api/base/bookings/:id/note', ['service'], (c: AuthedCtx) => centers.note(c.user, c.params.id, parse(z.object({ text: z.string().max(500).optional(), notesPublic: z.boolean().optional() }), c.body)));
   r.post('/api/base/bookings/:id/still-here', ['service'], (c: AuthedCtx) => centers.stillHere(c.user, c.params.id));
   r.post('/api/base/bookings/:id/ready', ['service'], (c: AuthedCtx) => centers.ready(c.user, c.params.id, parse(z.object({ works: z.array(z.string().max(80)).max(20) }), c.body).works));
-  r.post('/api/base/bookings/:id/invoice', ['service'], (c: AuthedCtx) => { const b = parse(z.object({ amount: z.number().int().min(100).max(100_000_000), partsAmount: z.number().int().min(0).max(100_000_000).optional(), points: money.optional() }).strict(), c.body); return centers.invoice(c.user, c.params.id, b.amount, b.points ?? 0, b.partsAmount ?? 0); });
+  r.post('/api/base/bookings/:id/invoice', ['service'], (c: AuthedCtx) => { const b = parse(z.object({ amount: z.number().int().min(100).max(100_000_000), partsAmount: z.number().int().min(0).max(100_000_000).optional(), points: money.optional(), expectedRevision: z.number().int().min(1).max(Number.MAX_SAFE_INTEGER).optional() }).strict(), c.body); return centers.invoice(c.user, c.params.id, b.amount, b.points ?? 0, b.partsAmount ?? 0, b.expectedRevision); });
   // Сколько баллов рембаза может погасить в счёте на сумму amount
   r.get('/api/base/points', ['service'], async (c: AuthedCtx) => { const fees = await settings.get('fees'); const amount = Number(c.query.get('amount') ?? 0) || 0; const commission = Math.min(Math.round(amount * Math.min(5,fees.serviceCommissionPct) / 100), fees.serviceCommissionMax ?? 500_000,500_000); return referral.available(c.user.id, commission); });
   r.get('/api/base/bookings/:id/company', ['service'], (c: AuthedCtx) => centers.companyCard(c.user, c.params.id));

@@ -6,8 +6,11 @@ import { useAction, useMe, go, Loading, Field, Back, RubInput } from '../ui.tsx'
 import { WorkerNotices } from './ops.tsx';
 import { RoadsideMap } from './roadsideMap.tsx';
 import { DestinationCard } from './DestinationCard.tsx';
+import { TowServiceHandoffBoundPanel } from './towServiceHandoffBoundPanel.tsx';
 import { VerifiedBadge } from '../verifiedBadge.tsx';
 import { VehicleModelPhoto } from '../vehicleVisual.tsx';
+import { StoRepairRevisionPanel } from './stoRepairRevisionPanel.tsx';
+import type { StoInvoiceHandoff } from './stoRepairRevisionActions.ts';
 // The station workplace always calls the real API. Authorized sandbox accounts
 // use the same code on a separate origin and isolated database.
 const baseGet = get;
@@ -140,6 +143,31 @@ function InvoicePoints({ amount, value, onChange }: { amount: number | null; val
       {on && <Field label="Сколько баллов"><RubInput value={value} onChange={(v) => onChange(v == null ? null : Math.min(v, max))} /></Field>}
     </div>
   );
+}
+
+/** Uses the existing invoice route and points calculation, not a second billing system. */
+function ApprovedStoInvoice({invoice,busy,issue}:{invoice:Extract<StoInvoiceHandoff,{kind:'approved'}>;busy:boolean;issue:(body:{amount:number;partsAmount:number;points:number;expectedRevision:number})=>Promise<unknown>}) {
+  const [points,setPoints]=useState<number|null>(null);
+  const [sending,setSending]=useState(false);
+  const running=useRef(false);
+  const validPoints=points===null||(Number.isSafeInteger(points)&&points>=0&&(points===0||invoice.feeBase>0));
+  async function send(){
+    if(running.current||busy||!validPoints)return;
+    running.current=true;setSending(true);
+    try{await issue({amount:invoice.amount,partsAmount:invoice.partsAmount,points:points??0,expectedRevision:invoice.expectedRevision});}
+    finally{running.current=false;setSending(false);}
+  }
+  const exact=(n:number)=>(n/100).toLocaleString('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2})+' ₽';
+  return <div className="card stack">
+    <b>Выставить счёт по согласованной смете</b>
+    <span className="note">Версия {invoice.expectedRevision}. Суммы не редактируются; изменения требуют нового согласования.</span>
+    <dl className="kv"><dt>Работы после скидок</dt><dd>{exact(invoice.feeBase)}</dd>
+      <dt>Запчасти после скидок</dt><dd>{exact(invoice.partsAmount)}</dd>
+      <dt>Итого</dt><dd><b>{exact(invoice.amount)}</b></dd></dl>
+    <span className="note">Комиссия рассчитывается только по работам. Выставление счёта не подтверждает оплату.</span>
+    <InvoicePoints amount={invoice.feeBase} value={points} onChange={v=>{if(!sending&&!running.current)setPoints(v);}}/>
+    <button type="button" className="btn" disabled={busy||sending||!validPoints} onClick={()=>void send()}>Выставить счёт</button>
+  </div>;
 }
 
 type StationTab = 'req' | 'cars' | 'expected' | 'ready' | 'done';
@@ -390,6 +418,22 @@ function BaseCarPanel({ id }: { id: string }) {
     } finally { acting.current = false; }
   };
   const inRepair = REPAIR.some(([s]) => s === d.status);
+  const legacyInvoice = () => (
+        <div className="card">
+          <b>Выставить счёт</b>
+          <span className="note">Работы: {d.works.join(', ')}</span>
+          <Field label="Общая сумма работ и материалов"><RubInput value={amount} onChange={v => {setAmount(v);setInvPts(null);}} placeholder="например, 12 000 ₽" /></Field>
+          <Field label="Из неё запчасти и материалы (в рублях, если есть)">
+            <RubInput value={partsAmount} onChange={v => {setPartsAmount(v);setInvPts(null);}} placeholder="например, 3 000 ₽" />
+          </Field>
+          {amount!=null && <span className="note">База для комиссии — только работы: {rub(Math.max(0,amount-(partsAmount??0)))}. Запчасти в этот расчёт 5% не включаются. Клиент получит отдельную разбивку своего сбора.</span>}
+          {amount!=null && (partsAmount??0)>amount && <span className="err">Стоимость запчастей не может превышать общий счёт.</span>}
+          <span className="note">Счёт и акт с юридически корректными реквизитами требуют отдельного подключения платёжных и документооборотных сервисов. До этого админ сверяет платёж вручную.</span>
+          <InvoicePoints amount={amount == null ? null : Math.max(0,amount-(partsAmount??0))} value={invPts} onChange={setInvPts} />
+          <button className="btn" disabled={busy || !amount || (partsAmount??0)>amount || (invPts != null && (amount-(partsAmount??0)) <= 0)} onClick={() => act('invoice',
+            { amount, partsAmount:partsAmount??0, points: invPts ?? 0 }, 'Счёт выставлен — клиенту отправлен итог')}>Выставить счёт</button>
+        </div>
+  );
   return (
     <main>
       <Back to={baseRoutePath('base')} label="Рембаза" />
@@ -434,6 +478,8 @@ function BaseCarPanel({ id }: { id: string }) {
         <p>{d.handoff.summary}</p>
         <span className="note">Это рекомендации для подготовки ремонта, не согласование дополнительных работ и не подтверждение прибытия автомобиля.</span>
       </div>}
+      {d.arrival==='tow' && d.id===id && d.mine===true &&
+        <TowServiceHandoffBoundPanel source="booking" id={id} role="service"/>}
       {d.arrival==='tow' && d.transport && !d.arrivedAt && <div className="banner col">
         <b>Связанная эвакуация №{d.transport.orderNumber}</b>
         <span className="note">{d.transport.deliveryReported
@@ -484,22 +530,11 @@ function BaseCarPanel({ id }: { id: string }) {
           </div>
         </div>
       )}
-      {d.status === 'ready' && (
-        <div className="card">
-          <b>Выставить счёт</b>
-          <span className="note">Работы: {d.works.join(', ')}</span>
-          <Field label="Общая сумма работ и материалов"><RubInput value={amount} onChange={v => {setAmount(v);setInvPts(null);}} placeholder="например, 12 000 ₽" /></Field>
-          <Field label="Из неё запчасти и материалы (в рублях, если есть)">
-            <RubInput value={partsAmount} onChange={v => {setPartsAmount(v);setInvPts(null);}} placeholder="например, 3 000 ₽" />
-          </Field>
-          {amount!=null && <span className="note">База для комиссии — только работы: {rub(Math.max(0,amount-(partsAmount??0)))}. Запчасти в этот расчёт 5% не включаются. Клиент получит отдельную разбивку своего сбора.</span>}
-          {amount!=null && (partsAmount??0)>amount && <span className="err">Стоимость запчастей не может превышать общий счёт.</span>}
-          <span className="note">Счёт и акт с юридически корректными реквизитами требуют отдельного подключения платёжных и документооборотных сервисов. До этого админ сверяет платёж вручную.</span>
-          <InvoicePoints amount={amount == null ? null : Math.max(0,amount-(partsAmount??0))} value={invPts} onChange={setInvPts} />
-          <button className="btn" disabled={busy || !amount || (partsAmount??0)>amount || (invPts != null && (amount-(partsAmount??0)) <= 0)} onClick={() => act('invoice',
-            { amount, partsAmount:partsAmount??0, points: invPts ?? 0 }, 'Счёт выставлен — клиенту отправлен итог')}>Выставить счёт</button>
-        </div>
-      )}
+      {d.stoRepairRevisionsEnabled === true && <StoRepairRevisionPanel bookingId={id} key={d.status} renderInvoice={invoice =>
+        d.status !== 'ready' ? null : invoice.kind === 'legacy' ? legacyInvoice() :
+          <ApprovedStoInvoice invoice={invoice} busy={busy} issue={body => act('invoice',body,'Счёт выставлен — клиенту отправлен итог')} />
+      }/>}
+      {d.stoRepairRevisionsEnabled !== true && d.status === 'ready' && legacyInvoice()}
       {['invoiced', 'closed', 'disputed'].includes(d.status) && d.amount != null && (
         <div className="card">
           <b>{d.status === 'closed' ? 'Клиент подтвердил работы' : d.status === 'disputed' ? 'Клиент не согласен — модератор свяжется с обеими сторонами' : 'Агентский счёт сформирован · ждём сверки клиента'}</b>
@@ -1122,6 +1157,8 @@ function BookingPagePanel({ id }: { id: string }) {
           <button className="btn" disabled={busy || answer.trim().length < 2} onClick={async () => { if (await act('answer', { text: answer }, 'Ответ отправлен')) setAnswer(''); }}>Ответить</button>
         </div>
       )}
+      {d.arrival==='tow' && d.id===id && !d.mine &&
+        <TowServiceHandoffBoundPanel source="booking" id={id} role="client"/>}
       {d.status === 'expected' && d.center && <span className="note">Сервис ждёт вас. Опаздываете или передумали — отмените запись, чтобы место отдали другим.</span>}
       {d.notes.length > 0 && (
         <div className="card">
@@ -1129,7 +1166,8 @@ function BookingPagePanel({ id }: { id: string }) {
           {d.notes.map((n: any, i: number) => <div key={i} className="note" style={{ color: 'var(--fg)' }}>{fmtTime(n.at)} · {n.text}</div>)}
         </div>
       )}
-      {d.status === 'ready' && <div className="banner col"><b>Машина готова</b><span className="note">Сделано: {d.works.join(', ')}. Сервис выставит счёт — сверите перечень.</span></div>}
+      {d.stoRepairRevisionsEnabled === true && <StoRepairRevisionPanel bookingId={id} key={d.status}/>}
+      {d.status === 'ready' && <div className="banner col"><b>Машина готова</b><span className="note">Сделано: {d.works.join(', ')}. {d.stoRepairRevisionsEnabled === true ? 'Проверьте смету и окончательно согласуйте работы перед счётом.' : 'Сервис выставит счёт — сверите перечень.'}</span></div>}
       {d.status === 'invoiced' && (
         <div className="card hi">
           <b>Счёт за ремонт · сверьте работы</b>
