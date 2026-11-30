@@ -1,3 +1,5 @@
+import { registerDebtReportRoutes } from './http/debtReportRoutes.ts';
+import type { CanonicalDebtReportSource } from './services/debtReportRead.ts';
 import { registerExternalAlertAdminRoutes } from './http/externalAlertAdminRoutes.ts';
 import { registerExternalFinanceRoutes } from './http/externalFinanceRoutes.ts';
 import http from 'node:http';
@@ -84,6 +86,7 @@ export interface Deps {
   now?: () => Date;
   /** Server-controlled route ETA, never supplied by a performer or a client. */
   verifiedRoadEta?: VerifiedRoadEta;
+  canonicalDebtSource?: CanonicalDebtReportSource;
 }
 
 const money = z.number().int().nonnegative();
@@ -586,6 +589,7 @@ export function createApp(d: Deps) {
   registerAdminBreakEven(r, new AdminBreakEvenService(d.db));
   registerExternalFinanceRoutes(r,d.db,config.externalFinanceReadEnabled);
   registerExternalAlertAdminRoutes(r,d.db,config.externalFinanceReadEnabled,config.externalFinanceManageEnabled);
+  registerDebtReportRoutes(r,d.db,d.canonicalDebtSource,config.debtReportReadEnabled,now);
   r.get('/api/admin/stats', ['admin'], (c: AuthedCtx) => stats.overview(Math.min(365, Math.max(1, Number(c.query.get('days') ?? 30)))));
 
   // Stalled stages are incidents, not automatic fault findings or financial charges.

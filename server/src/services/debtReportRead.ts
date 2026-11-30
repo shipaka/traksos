@@ -1,3 +1,4 @@
+import {projectDebtCalendar} from '../domain/debtCalendar.ts';
 import type {Db,Queryable} from '../db/index.ts';
 import {bad,forbidden,type AuthUser} from '../http/router.ts';
 import {config} from '../config.ts';
@@ -31,8 +32,8 @@ function moscowDay(now:Date){
   const part=(type:string)=>parts.find(p=>p.type===type)?.value;
   return part('year')+'-'+part('month')+'-'+part('day');
 }
-const unknown=(reason:string)=>({status:'unknown' as const,reason,summary:null,liquidity:null});
-/** Internal read-only API contract, deliberately not mounted in app.ts.
+const unknown=(reason:string)=>({status:'unknown' as const,reason,summary:null,liquidity:null,calendar:null});
+/** Internal read-only API contract, gated by explicit source injection.
  * Until a canonical adapter with real scoped grants exists, do not instantiate
  * from existing internal payment status or manual accounting attestations.
  */
@@ -60,11 +61,14 @@ export async function readDebtReport(db:Db,source:CanonicalDebtReportSource,acto
       return unknown('scope_mismatch');
     const summary=summarizeDebtCounterparties(snapshot.debt,snapshot.bank);
     if(summary.status!=='complete')return unknown(summary.reason);
+    const calendar=projectDebtCalendar(snapshot.debt,snapshot.bank);
+    if(calendar.status!=='complete')return unknown(calendar.reason);
     const liquidity=a===undefined?null:snapshot.opening===null?
       {status:'unknown' as const,reason:'balance_coverage_gap',scenarios:null}:
       projectOwnLiquidity(snapshot.debt,snapshot.bank,snapshot.opening,a);
     // DTO includes authorized counterparty keys, not bank transfer keys,
     // contracts, raw evidence, source refs, or arbitrary source fields.
-    return {status:'report' as const,scope,cutoffTimezone:'Europe/Moscow' as const,summary,liquidity};
+    return {status:'report' as const,scope,cutoffTimezone:'Europe/Moscow' as const,summary:{...summary,scope},calendar,
+      liquidity:liquidity?.status==='scenario'?{...liquidity,scope}:liquidity};
   });
 }
