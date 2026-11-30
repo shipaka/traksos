@@ -2,6 +2,7 @@ import {useEffect,useRef,useState} from 'react';
 import {getToken,post} from '../api.ts';
 import {FleetCostSelectionForm} from './fleetCostSelectionForm.tsx';
 import {FleetCostReportPanel} from './fleetCostReportPanel.tsx';
+import {FleetReplacementPanel} from './fleetReplacementPanel.tsx';
 import type {FleetCostSelection,FleetCostVehicleOption} from './fleetCostSelection.ts';
 import {costWorkflowScope,costWorkflowRequest,sameCostWorkflowRequest,isOrderLedgerEnvelope} from './fleetCostWorkflowScope.ts';
 
@@ -55,5 +56,7 @@ function WorkflowSession(p:Props){
         if(!isOrderLedgerEnvelope(result))throw Error('invalid_cost_source');
         return result;
       }}/>}
+    {active&&<FleetReplacementPanel key={'replacement:'+active.epoch} sessionKey={initialScope.current+':'+active.epoch}
+      isCurrent={()=>current()&&epoch.current===active.epoch} garage={p.garage} selection={active.request}/>}
   </div>;
 }
