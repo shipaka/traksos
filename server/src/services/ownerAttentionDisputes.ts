@@ -6,13 +6,13 @@ const MAX_ROWS=200;
 // Presentation mapping only: existing moderation queue sorts ascending numeric priority.
 // Do not invent a critical flag or a deadline when the underlying case has none.
 const priorities:Readonly<Record<number,AttentionRecord['priority']>>={1:'high',2:'normal',3:'low'};
-type Source='disputes'|'partner_verification'|'order_sla'|'payment_reconciliation';
+type Source='disputes'|'partner_verification'|'order_sla'|'payment_reconciliation'|'invoice_document_review';
 type SourceRow={source:Source;id:string|null;priority:number|null;created_at:Date|null;due_at:Date|null;observed_at:Date};
 
 function snapshot(source:Source,rows:SourceRow[],asOf:number):AttentionSnapshot{
   const cases=rows.filter(r=>r.source===source&&r.id!==null);
   const records:AttentionRecord[]=[];
-  let coverage:AttentionSnapshot['coverage']=source==='payment_reconciliation'||cases.length>MAX_ROWS?'partial':'complete';
+  let coverage:AttentionSnapshot['coverage']=source==='payment_reconciliation'||source==='invoice_document_review'||cases.length>MAX_ROWS?'partial':'complete';
   for(const r of cases.slice(0,MAX_ROWS)){
     // Verification has no urgency/deadline in DocumentsService.queue.
     const priority=source!=='disputes'?'normal':r.priority===null?undefined:priorities[r.priority];
@@ -36,7 +36,7 @@ function snapshot(source:Source,rows:SourceRow[],asOf:number):AttentionSnapshot{
  * endpoint identity (creation uses payment_id); created_at is intent creation,
  * not when review began. No bank call or money operation is performed.
  */
-async function readSources(db:Db,actor:AuthUser,includeOperationalSources:boolean){
+async function readSources(db:Db,actor:AuthUser,includeOperationalSources:boolean,includeInvoiceDocuments=false){
   if(actor.status!=='active'||!actor.roles.includes('admin'))throw forbidden();
   return db.tx(async q=>{
     const live=await q.one<{id:string}>(
@@ -79,10 +79,21 @@ async function readSources(db:Db,actor:AuthUser,includeOperationalSources:boolea
             where $2::boolean and status='needs_review'
         ) review_intents order by created_at,id limit $1
       ) pay on true
-      order by source,priority,created_at,id`,[MAX_ROWS+1,includeOperationalSources]);
+      union all
+      select 'invoice_document_review' as source,doc.id,null::int,doc.created_at,null::timestamptz,statement_timestamp()
+      from (select 1 where $3::boolean) anchor left join lateral (
+        select payment_id::text as id,created_at from (
+          select payment_id,created_at,status,
+            count(*) over(partition by order_id,total_kopecks) as matching
+          from tochka_invoice_documents where $3::boolean
+        ) evidence where status in ('needs_review','sending') or matching>1
+        order by created_at,payment_id limit $1
+      ) doc on true
+      order by source,priority,created_at,id`,[MAX_ROWS+1,includeOperationalSources,includeOperationalSources&&includeInvoiceDocuments]);
     const asOf=new Date(rows[0]!.observed_at).getTime();
     const snapshots=[snapshot('disputes',rows,asOf)];
     if(includeOperationalSources)snapshots.push(snapshot('partner_verification',rows,asOf),snapshot('order_sla',rows,asOf),snapshot('payment_reconciliation',rows,asOf));
+    if(includeOperationalSources&&includeInvoiceDocuments)snapshots.push(snapshot('invoice_document_review',rows,asOf));
     return projectOwnerAttention(snapshots,asOf);
   });
 }
@@ -90,6 +101,6 @@ async function readSources(db:Db,actor:AuthUser,includeOperationalSources:boolea
 export function readOwnerDisputes(db:Db,actor:AuthUser){
   return readSources(db,actor,false);
 }
-export function readOwnerOperationalSources(db:Db,actor:AuthUser){
-  return readSources(db,actor,true);
+export function readOwnerOperationalSources(db:Db,actor:AuthUser,options?:{includeInvoiceDocuments?:boolean}){
+  return readSources(db,actor,true,options?.includeInvoiceDocuments===true);
 }

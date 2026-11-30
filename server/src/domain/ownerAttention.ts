@@ -1,7 +1,7 @@
 // #338: read-only projection of already authorized, normalized source records.
 // Internal use only; source adapters must verify identity, freshness and ACL.
 // No persistent queue, invented priority, cross-source merge, or side effects.
-export const attentionSources = ['disputes','order_sla','payment_reconciliation','payout_reconciliation','partner_verification','regional_shortage','technical_risk','manual_intervention'] as const;
+export const attentionSources = ['disputes','order_sla','payment_reconciliation','payout_reconciliation','partner_verification','regional_shortage','technical_risk','manual_intervention','invoice_document_review'] as const;
 export type AttentionSource = typeof attentionSources[number];
 type Priority = 'critical'|'high'|'normal'|'low';
 type Coverage = 'complete'|'partial'|'unavailable';
