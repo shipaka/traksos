@@ -4,6 +4,7 @@ import { isIP } from 'node:net';
 import { z } from 'zod';
 import type { Db } from './db/index.ts';
 import { registerVehicleMaintenancePassportRoutes } from './http/vehicleMaintenancePassportRoutes.ts';
+import { registerFleetCostRoutes } from './http/fleetCostRoutes.ts';
 import { Router, parse, readBody, send, errorBody, forbidden, bad, notFound, HttpError, type Ctx, type AuthedCtx } from './http/router.ts';
 import { Hub } from './realtime/hub.ts';
 import type { SmsProvider } from './providers/sms.ts';
@@ -83,6 +84,8 @@ export interface Deps {
   verifiedRoadEta?: VerifiedRoadEta;
   /** Explicit isolated acceptance opt-in; production composition leaves it unset. */
   vehicleMaintenancePassportEnabled?: boolean;
+  /** Explicit opt-in; production composition leaves this disabled. */
+  fleetCostComparisonEnabled?: boolean;
 }
 
 const money = z.number().int().nonnegative();
@@ -174,6 +177,7 @@ export function createApp(d: Deps) {
 
   const r = new Router();
   const maintenancePassportRegistered=registerVehicleMaintenancePassportRoutes(r,d.db,{enabled:d.vehicleMaintenancePassportEnabled===true});
+  registerFleetCostRoutes(r,d.db,{enabled:d.fleetCostComparisonEnabled===true});
   // Public network coverage is opt-in, stationary-only and actually verified.
   // All existing entries default to private; no current mobile performer GPS.
   r.get('/api/public/partner-map', false, () => publicPartnerMap.list());
