@@ -40,6 +40,7 @@ import { AdminRegistry } from './services/adminRegistry.ts';
 import { AdminAccessService, MANUAL_ROLES, REPORT_CATEGORIES } from './services/adminAccess.ts';
 import { DeveloperReportDelivery } from './services/developerReportDelivery.ts';
 import { SupportService, TOPICS } from './services/support.ts';
+import { registerSupportDiagnosticRoutes } from './http/supportDiagnosticRoutes.ts';
 import { StatsService } from './services/stats.ts';
 import { OpsService } from './services/ops.ts';
 import { OnsiteService } from './services/onsite.ts';
@@ -80,6 +81,7 @@ export interface Deps {
   now?: () => Date;
   /** Server-controlled route ETA, never supplied by a performer or a client. */
   verifiedRoadEta?: VerifiedRoadEta;
+  supportDiagnosticsEnabled?: boolean;
 }
 
 const money = z.number().int().nonnegative();
@@ -570,6 +572,7 @@ export function createApp(d: Deps) {
   });
   r.get('/api/tech/codes', ['master','service','admin','moderator'], (c: AuthedCtx) =>
     trakbot.expertLookup(c.user, c.query.get('q') ?? ''));
+  if(d.supportDiagnosticsEnabled===true)registerSupportDiagnosticRoutes(r,d.db);
   r.get('/api/support/topics', false, () => TOPICS);
   r.get('/api/support', true, (c: AuthedCtx) => support.mine(c.user));
   r.post('/api/support', true, (c: AuthedCtx) => support.open(c.user, parse(z.object({
