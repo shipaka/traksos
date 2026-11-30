@@ -1,3 +1,5 @@
+import { isDeepStrictEqual } from 'node:util';
+import { bad } from '../http/router.ts';
 import type { Db } from '../db/index.ts';
 import { legacyCashFixtureEnabled, shopFixtureEnabled, mockCheckoutFixtureEnabled, isolatedSandboxMockEnabled } from '../domain/paymentPolicy.ts';
 import { defaultSettings, type Settings, type SettingsKey } from '../domain/defaults.ts';
@@ -60,6 +62,9 @@ export class SettingsService {
       const current = (await q.one<{ value: any }>(
         'select value from settings where key=$1 for update', [key]))?.value ?? {};
       const stored = current !== null && typeof current === 'object' && !Array.isArray(current) ? current : {};
+      if (key === 'pricing' && Object.hasOwn(patch, 'consultSpecialtyTariff') &&
+          !isDeepStrictEqual((patch as Record<string, unknown>).consultSpecialtyTariff, stored.consultSpecialtyTariff))
+        throw bad('consult_tariff_dedicated_editor', 'Используйте отдельные настройки консультаций');
       const value = { ...stored, ...patch };
       if (key === 'legal') (value as { brand?: string }).brand = 'TrakSOS';
       if (key === 'payments') {
