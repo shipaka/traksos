@@ -1,0 +1,136 @@
+package ru.traksos.minidiagnostic
+
+import android.content.Context
+import androidx.work.*
+import org.json.JSONObject
+import org.json.JSONArray
+import java.net.HttpURLConnection
+import java.net.URL
+import java.util.UUID
+import java.util.concurrent.TimeUnit
+
+data class MiniReportPoint(val lat:Double,val lon:Double,val capturedAt:Long,val accuracyM:Double)
+object MiniPrivateHistory {
+    private val lock=Any()
+    private const val WORK="mini-private-history-upload"
+    private const val PERIODIC="mini-private-history-periodic"
+    private fun prefs(c:Context)=c.applicationContext.getSharedPreferences("mini_private_history_v1",Context.MODE_PRIVATE)
+    fun expiry(c:Context)=prefs(c).getLong("expiry",0)
+    fun linked(c:Context)=prefs(c).getString("account","").orEmpty().isNotEmpty()
+    fun pending(c:Context)=synchronized(lock){outbox(c).length()}
+    private fun outbox(c:Context)=JSONArray(prefs(c).getString("outbox","[]")?:"[]")
+    private fun request(path:String,key:String,body:JSONObject?=null):JSONObject {
+        check(BuildConfig.MINI_API_URL.isNotBlank())
+        val conn=URL(BuildConfig.MINI_API_URL+path).openConnection() as HttpURLConnection
+        try{
+            conn.instanceFollowRedirects=false;conn.connectTimeout=10000;conn.readTimeout=10000
+            conn.setRequestProperty("X-Mini-Subscription-Key",key)
+            if(body!=null){
+                conn.requestMethod="POST";conn.doOutput=true;conn.setRequestProperty("Content-Type","application/json")
+                val bytes=body.toString().toByteArray(Charsets.UTF_8)
+                conn.setFixedLengthStreamingMode(bytes.size)
+                conn.outputStream.use{it.write(bytes)}
+            }
+            if(conn.responseCode!=200)throw IllegalStateException("Mini subscription request failed")
+            return conn.inputStream.use{stream->
+                val out=java.io.ByteArrayOutputStream();val b=ByteArray(512)
+                while(true){val n=stream.read(b);if(n<0)break;if(n==0||out.size()+n>4096)throw IllegalArgumentException("response");out.write(b,0,n)}
+                JSONObject(out.toString("UTF-8"))
+            }
+        }finally{conn.disconnect()}
+    }
+    fun activate(c:Context,key:String):Boolean {
+        if(!key.matches(Regex("[0-9a-f]{64}")))return false
+        val r=request("/api/mini/subscription",key)
+        if(r.opt("active")!=true)return false
+        val account=r.getString("accountId");UUID.fromString(account)
+        val expiry=r.getLong("expiresAt")
+        synchronized(lock){
+            val p=prefs(c);val previous=p.getString("account","").orEmpty()
+            if(previous.isNotEmpty()&&previous!=account&&outbox(c).length()>0)return false
+            if(!p.edit().putString("account",account).putString("key",key).putLong("expiry",expiry).commit())return false
+        }
+        schedule(c);return true
+    }
+    // Never transfer unsent history to a different account.
+    fun unlink(c:Context):Boolean=synchronized(lock){
+        if(outbox(c).length()>0)return@synchronized false
+        prefs(c).edit().remove("account").remove("key").remove("expiry").commit()
+    }
+    enum class Saved { QUEUED, NOT_LINKED, EXPIRED, FULL_OR_INVALID }
+    fun save(c:Context,id:String,observedAt:Long,kind:VehicleKind,route:AutocomRecordedRoute,format:AutocomRecordedFormat,
+        origin:MiniCaptureOrigin,maker:String,model:String,block:String,part:String,result:AutocomRecordedResult,point:MiniReportPoint?):Saved {
+        val saved=synchronized(lock){
+            val p=prefs(c);val account=p.getString("account","").orEmpty()
+            if(account.isEmpty())return@synchronized Saved.NOT_LINKED
+            if(observedAt>expiry(c))return@synchronized Saved.EXPIRED
+            fun clean(v:String)=v.trim().take(120).filterNot{it.isISOControl()}
+            if(result.details.size>2048||result.details.any{it.length>8192}||route.kind!=kind||
+                format !in AutocomRecordedRouter.formats(route)||observedAt<0||
+                (point!=null&&kotlin.math.abs(point.capturedAt-observedAt)>30*60000L))return@synchronized Saved.FULL_OR_INVALID
+            val data=JSONObject().put("id",id).put("accountId",account)
+                .put("observedAt",observedAt).put("vehicle",kind.name).put("maker",clean(maker)).put("model",clean(model))
+                .put("blockLabel",clean(block).ifBlank{"Неизвестный блок"}).put("part",clean(part))
+                .put("route",route.name).put("format",format.name).put("origin",origin.name)
+                .put("outcome",result.outcome.name).put("kind","OFFLINE_IMPORT").put("apkVersion",BuildConfig.VERSION_CODE)
+                .put("details",JSONArray(result.details))
+                .put("location",point?.let{JSONObject().put("lat",it.lat).put("lon",it.lon)
+                    .put("capturedAt",it.capturedAt).put("accuracyM",it.accuracyM)}?:JSONObject.NULL)
+            if(data.toString().toByteArray(Charsets.UTF_8).size>470000)return@synchronized Saved.FULL_OR_INVALID
+            val out=outbox(c)
+            if((0 until out.length()).any{out.getJSONObject(it).optString("id")==id})return@synchronized Saved.QUEUED
+            if(out.length()>=100)return@synchronized Saved.FULL_OR_INVALID
+            out.put(data)
+            val encoded=out.toString()
+            if(encoded.toByteArray(Charsets.UTF_8).size>8_000_000||!p.edit().putString("outbox",encoded).commit())
+                return@synchronized Saved.FULL_OR_INVALID
+            Saved.QUEUED
+        }
+        if(saved==Saved.QUEUED)schedule(c)
+        return saved
+    }
+    fun schedule(c:Context){
+        if(!linked(c)||BuildConfig.MINI_API_URL.isBlank())return
+        runCatching{
+            val constraints=Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
+            val manager=WorkManager.getInstance(c)
+            manager.enqueueUniqueWork(WORK,ExistingWorkPolicy.KEEP,OneTimeWorkRequestBuilder<MiniPrivateWorker>()
+                .setConstraints(constraints).setBackoffCriteria(BackoffPolicy.EXPONENTIAL,30,TimeUnit.SECONDS).build())
+            manager.enqueueUniquePeriodicWork(PERIODIC,ExistingPeriodicWorkPolicy.KEEP,
+                PeriodicWorkRequestBuilder<MiniPrivateWorker>(15,TimeUnit.MINUTES).setConstraints(constraints).build())
+        }
+    }
+    fun transfer(c:Context,stopped:()->Boolean):Boolean {
+        val key=synchronized(lock){prefs(c).getString("key","").orEmpty()}
+        if(key.isEmpty())return true
+        val info=request("/api/mini/subscription",key)
+        synchronized(lock){
+            val p=prefs(c)
+            if(p.getString("key","")!=key||p.getString("account","")!=info.optString("accountId"))return false
+            if(!p.edit().putLong("expiry",info.getLong("expiresAt")).commit())return false
+        }
+        repeat(15){
+            if(stopped())return false
+            val event=synchronized(lock){
+                if(prefs(c).getString("key","")!=key)return false
+                outbox(c).optJSONObject(0)
+            }?:return true
+            val id=event.getString("id")
+            val reply=request("/api/mini/private-reports",key,event)
+            if(reply.optString("accepted")!=id)return false
+            synchronized(lock){
+                val p=prefs(c)
+                if(p.getString("account","")!=event.getString("accountId"))return false
+                val out=outbox(c);val next=JSONArray()
+                for(i in 0 until out.length()){val row=out.getJSONObject(i);if(row.optString("id")!=id)next.put(row)}
+                if(!p.edit().putString("outbox",next.toString()).commit())return false
+            }
+        }
+        return pending(c)==0
+    }
+}
+class MiniPrivateWorker(context:Context,params:WorkerParameters):Worker(context,params){
+    override fun doWork():Result=try{
+        if(MiniPrivateHistory.transfer(applicationContext){isStopped})Result.success() else Result.retry()
+    }catch(_:Exception){Result.retry()}
+}

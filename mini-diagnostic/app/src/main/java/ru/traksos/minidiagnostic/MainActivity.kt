@@ -41,6 +41,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         MiniResearchSync.schedule(applicationContext)
+        MiniPrivateHistory.schedule(applicationContext)
         setContent {
             MaterialTheme(colorScheme = darkColorScheme(primary = Orange, background = Graphite,
                 surface = Panel, onSurface = Color.White, onBackground = Color.White, error = Red)) {

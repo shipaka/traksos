@@ -1,0 +1,171 @@
+package ru.traksos.minidiagnostic
+
+import android.Manifest
+import android.annotation.SuppressLint
+import android.content.Context
+import android.content.pm.PackageManager
+import android.location.Location
+import android.location.LocationManager
+import android.os.Build
+import android.os.CancellationSignal
+import android.os.SystemClock
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.*
+import kotlin.coroutines.resume
+
+@Composable
+fun MiniAccountDialog(onClose:()->Unit){
+    val context=LocalContext.current;val scope=rememberCoroutineScope()
+    var key by remember{mutableStateOf("")};var busy by remember{mutableStateOf(false)}
+    var message by remember{mutableStateOf("")}
+    var expiry by remember{mutableLongStateOf(MiniPrivateHistory.expiry(context))}
+    var linked by remember{mutableStateOf(MiniPrivateHistory.linked(context))}
+    var count by remember{mutableIntStateOf(MiniPrivateHistory.pending(context))}
+    AlertDialog(onDismissRequest={if(!busy)onClose()},title={Text("Подписка Mini Diagnostic")},text={
+        Column(verticalArrangement=Arrangement.spacedBy(8.dp)){
+            Text(if(linked)"Личный кабинет подключён · до "+java.text.DateFormat.getDateTimeInstance().format(java.util.Date(expiry)) else "Получите ключ в личном кабинете TrakSOS.")
+            Text("Ожидают отправки: "+count)
+            OutlinedTextField(key,{if(it.length<=64)key=it},label={Text("Ключ подписки")},singleLine=true,visualTransformation=PasswordVisualTransformation(),enabled=!busy)
+            Button(enabled=!busy&&key.length==64,onClick={
+                busy=true;scope.launch{
+                    try{
+                        val ok=withContext(Dispatchers.IO){MiniPrivateHistory.activate(context,key.trim())}
+                        message=if(ok)"Кабинет подключён" else "Подписка неактивна или есть очередь другого аккаунта"
+                        if(ok){key="";linked=true;expiry=MiniPrivateHistory.expiry(context)}
+                    }catch(e:CancellationException){throw e}
+                    catch(_:Exception){message="Не удалось проверить ключ"}
+                    finally{busy=false;count=MiniPrivateHistory.pending(context)}
+                }
+            }){Text("Подключить личный кабинет")}
+            OutlinedButton(enabled=linked&&!busy,onClick={
+                MiniPrivateHistory.schedule(context);count=MiniPrivateHistory.pending(context);expiry=MiniPrivateHistory.expiry(context)
+                message="Синхронизация запрошена"
+            }){Text("Синхронизировать")}
+            OutlinedButton(enabled=linked&&!busy,onClick={
+                if(MiniPrivateHistory.unlink(context)){linked=false;expiry=0;message="Кабинет отключён"}
+                else message="Сначала отправьте накопленные отчёты"
+            }){Text("Отключить кабинет")}
+            if(message.isNotEmpty())Text(message)
+        }
+    },confirmButton={TextButton(enabled=!busy,onClick=onClose){Text("Закрыть")}})
+}
+private val trailerChoices=listOf(
+    TruckCandidate("Schmitz Cargobull",listOf("S.CS","S.KO","S.KI")),
+    TruckCandidate("Krone",listOf("Profi Liner","Cool Liner","Mega Liner")),
+    TruckCandidate("Kögel",listOf("Cargo","Mega","Cool")),
+    TruckCandidate("Wielton",listOf("Шторный","Самосвальный","Рефрижератор")),
+    TruckCandidate("Тонар",listOf("Шторный","Самосвальный","Рефрижератор")),
+    TruckCandidate("НЕФАЗ",listOf("Полуприцеп","Прицеп")),
+    TruckCandidate("МАЗ",listOf("Полуприцеп","Прицеп")),
+    TruckCandidate("Другой производитель",listOf("Модель неизвестна"))
+)
+@SuppressLint("MissingPermission")
+private suspend fun foregroundPoint(context:Context):MiniReportPoint? {
+    if(context.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION)!=PackageManager.PERMISSION_GRANTED)return null
+    val lm=context.getSystemService(Context.LOCATION_SERVICE) as? LocationManager?:return null
+    fun fresh(l:Location?):MiniReportPoint?{
+        if(l==null||!l.hasAccuracy()||l.accuracy !in 0f..100000f||
+            l.latitude !in -90.0..90.0||l.longitude !in -180.0..180.0)return null
+        val age=(SystemClock.elapsedRealtimeNanos()-l.elapsedRealtimeNanos)/1000000L
+        if(age !in 0L..120000L)return null
+        return MiniReportPoint(l.latitude,l.longitude,l.time,l.accuracy.toDouble())
+    }
+    // Coarse foreground location only. No background permission or continuous tracking.
+    if(Build.VERSION.SDK_INT>=30&&runCatching{lm.isProviderEnabled(LocationManager.NETWORK_PROVIDER)}.getOrDefault(false)){
+        val value=withTimeoutOrNull(12000L){
+            suspendCancellableCoroutine<Location?>{cont->
+                val signal=CancellationSignal()
+                cont.invokeOnCancellation{signal.cancel()}
+                try{lm.getCurrentLocation(LocationManager.NETWORK_PROVIDER,signal,context.mainExecutor){l->if(cont.isActive)cont.resume(l)}}
+                catch(_:Exception){if(cont.isActive)cont.resume(null)}
+            }
+        }
+        fresh(value)?.let{return it}
+    }
+    return fresh(runCatching{lm.getLastKnownLocation(LocationManager.NETWORK_PROVIDER)}.getOrNull())
+}
+@Composable
+fun MiniPrivateReportDialog(kind:VehicleKind,route:AutocomRecordedRoute,format:AutocomRecordedFormat,
+    origin:MiniCaptureOrigin,result:AutocomRecordedResult,observedAt:Long,initialVehicle:String,
+    onSaved:()->Unit,onClose:()->Unit){
+    val context=LocalContext.current;val scope=rememberCoroutineScope()
+    val choices=if(kind==VehicleKind.TRUCK)TruckCatalog.candidates else trailerChoices
+    val initial=choices.firstOrNull{initialVehicle.startsWith(it.maker+" ·")||initialVehicle==it.maker}
+    var maker by remember{mutableStateOf(initial?.maker.orEmpty())}
+    var model by remember{mutableStateOf(initial?.families?.firstOrNull{initialVehicle.endsWith(" · "+it)}.orEmpty())}
+    var chooseMaker by remember{mutableStateOf(false)};var chooseModel by remember{mutableStateOf(false)}
+    var block by remember{mutableStateOf("")};var part by remember{mutableStateOf("")}
+    var point by remember{mutableStateOf<MiniReportPoint?>(null)}
+    var busy by remember{mutableStateOf(false)};var locating by remember{mutableStateOf(false)}
+    var msg by remember{mutableStateOf("")}
+    val id=remember{java.util.UUID.randomUUID().toString()}
+    fun locate(){
+        locating=true;msg=""
+        scope.launch{
+            try{
+                val p=foregroundPoint(context)
+                point=p?.takeIf{kotlin.math.abs(it.capturedAt-observedAt)<=30*60000L}
+                msg=if(point!=null)"Место привязано" else "Свежая геопозиция недоступна. Можно сохранить без места."
+            }catch(e:CancellationException){throw e}
+            catch(_:Exception){msg="Не удалось получить геопозицию"}
+            finally{locating=false}
+        }
+    }
+    val permission=rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()){granted->
+        if(granted)locate() else msg="Разрешение не предоставлено. Сохранение без места доступно."
+    }
+    AlertDialog(onDismissRequest={if(!busy)onClose()},title={Text("Сохранить диагностику в личной истории")},text={
+        Column(Modifier.heightIn(max=530.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(8.dp)){
+            Text(java.text.DateFormat.getDateTimeInstance().format(java.util.Date(observedAt))+" · "+kind.title)
+            Text("Результат офлайн-разбора. Марка и блок указываются вручную; это не подтверждение идентификации.")
+            OutlinedButton(enabled=!busy,onClick={chooseMaker=!chooseMaker},modifier=Modifier.fillMaxWidth()){Text(maker.ifBlank{"Выбрать марку"})}
+            if(chooseMaker){
+                TextButton(onClick={maker="";model="";chooseMaker=false}){Text("Марка неизвестна")}
+                choices.forEach{item->TextButton(onClick={maker=item.maker;model="";chooseMaker=false}){Text(item.maker)}}
+            }
+            OutlinedButton(enabled=!busy&&maker.isNotBlank(),onClick={chooseModel=!chooseModel},modifier=Modifier.fillMaxWidth()){Text(model.ifBlank{"Выбрать модель / семейство"})}
+            if(chooseModel){
+                TextButton(onClick={model="";chooseModel=false}){Text("Модель неизвестна")}
+                choices.firstOrNull{it.maker==maker}?.families.orEmpty().forEach{m->TextButton(onClick={model=m;chooseModel=false}){Text(m)}}
+            }
+            OutlinedTextField(block,{if(it.length<=120)block=it},label={Text("Название ЭБУ (если известно)")},enabled=!busy,singleLine=true)
+            OutlinedTextField(part,{if(it.length<=120)part=it},label={Text("Артикул ЭБУ (не серийный номер)")},enabled=!busy,singleLine=true)
+            Text("Все сохранённые сведения будут доступны в вашей истории в личном кабинете TrakSOS после подключения к интернету. Место необязательно; в исследовательский журнал оно не передаётся.")
+            OutlinedButton(enabled=!busy&&!locating,onClick={
+                if(context.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION)==PackageManager.PERMISSION_GRANTED)locate()
+                else permission.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
+            },modifier=Modifier.fillMaxWidth()){Text(if(locating)"Определяем место…" else "Привязать место диагностики")}
+            point?.let{p->
+                Text("Место привязано · точность около "+p.accuracyM.toInt()+" м")
+                TextButton(enabled=!busy,onClick={point=null;msg="Место удалено из отчёта"}){Text("Убрать место")}
+            }
+            Text("Не вводите лишние персональные данные в описание ЭБУ.")
+            if(msg.isNotEmpty())Text(msg)
+        }
+    },confirmButton={Button(enabled=!busy&&!locating,onClick={
+        busy=true
+        scope.launch{
+            try{
+                val saved=withContext(Dispatchers.IO){MiniPrivateHistory.save(context,id,observedAt,kind,route,format,origin,maker,model,block,part,result,point)}
+                when(saved){
+                    MiniPrivateHistory.Saved.QUEUED->onSaved()
+                    MiniPrivateHistory.Saved.NOT_LINKED->msg="Сначала подключите подписку в главном меню"
+                    MiniPrivateHistory.Saved.EXPIRED->msg="Подписка истекла. Продлите её и проверьте ключ"
+                    MiniPrivateHistory.Saved.FULL_OR_INVALID->msg="Очередь заполнена или отчёт слишком большой. Данные не отправлены."
+                }
+            }catch(e:CancellationException){throw e}
+            catch(_:Exception){msg="Не удалось сохранить отчёт"}
+            finally{busy=false}
+        }
+    }){Text("Сохранить в мою историю")}},dismissButton={TextButton(enabled=!busy,onClick=onClose){Text("Отмена")}})
+}

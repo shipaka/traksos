@@ -123,6 +123,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     var profileOpen by remember { mutableStateOf(false) }
     var partCatalogOpen by remember { mutableStateOf(false) }
     var gapsOpen by remember { mutableStateOf(false) }
+    var miniAccountOpen by remember { mutableStateOf(false) }
     fun refresh() {
         benchState=benchState.select(benchState.adapter)
         devices = runCatching { probe.paired() }.getOrDefault(emptyList())
@@ -177,6 +178,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         }) { ownBenchOpen=false;benchState=benchState.cancel() }
     }
     if (benchOpen && adapterKind == MiniAdapterKind.AUTOCOM) AutocomBenchDialog { benchOpen = false }
+    if (miniAccountOpen) MiniAccountDialog { miniAccountOpen=false }
     if (gapsOpen) MiniGapDialog(kind){gapsOpen=false}
     if (partCatalogOpen) MiniPartCatalogDialog(kind) { partCatalogOpen=false }
     if (profileOpen) TruckEcuProfileDialog(maker?.maker.orEmpty(),family.orEmpty()) { profileOpen = false }
@@ -287,6 +289,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         OutlinedButton(onClick = { routeReviewOpen = true }, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
             Text("Разбор записи по маршруту")
         }
+        OutlinedButton(onClick={miniAccountOpen=true},enabled=!busy,modifier=Modifier.fillMaxWidth()){Text("Подписка и личный кабинет")}
         MiniReleaseButton(enabled=!busy)
         Button(onClick = {}, enabled = false, modifier = Modifier.fillMaxWidth()) { Text("Чтение ЭБУ — пока недоступно") }
         Text("Справочники и офлайн-разбор доступны без адаптера. Демо и стендовые проверки не являются реальной диагностикой.")

@@ -30,6 +30,13 @@ fun AutocomRecordedRouteDialog(kind: VehicleKind, vehicleLabel: String, onClose:
     var input by remember(kind) { mutableStateOf("") }
     var source by remember(kind) { mutableStateOf("") }
     var result by remember(kind) { mutableStateOf<AutocomRecordedResult?>(null) }
+    var privateOpen by remember { mutableStateOf(false) }
+    var privateSaved by remember { mutableStateOf(false) }
+    var resultTime by remember { mutableLongStateOf(0L) }
+    if(privateOpen) result?.let { current ->
+        MiniPrivateReportDialog(kind,route,format,origin,current,resultTime,vehicleLabel,
+            onSaved={privateOpen=false;privateSaved=true},onClose={privateOpen=false})
+    }
     var gapsOpen by remember { mutableStateOf(false) }
     if(gapsOpen) MiniGapDialog(kind,route,format,origin,result?.researchHints.orEmpty()){gapsOpen=false}
     val scope=rememberCoroutineScope()
@@ -114,7 +121,7 @@ fun AutocomRecordedRouteDialog(kind: VehicleKind, vehicleLabel: String, onClose:
             }
             OutlinedTextField(input,{if(it.length<=TruckOfflineReview.MAX_INPUT){input=it;result=null}},
                 label={Text("Запись")},enabled=!fileBusy,minLines=2,maxLines=5,modifier=Modifier.fillMaxWidth())
-            Button(onClick={result=AutocomRecordedRouter.review(kind,route,format,input,source);saved=false;saveMessage=""},
+            Button(onClick={result=AutocomRecordedRouter.review(kind,route,format,input,source);resultTime=System.currentTimeMillis();privateSaved=false;saved=false;saveMessage=""},
                 enabled=input.isNotBlank()&&!fileBusy,modifier=Modifier.fillMaxWidth()){Text("Разобрать")}
             result?.let { r ->
                 Text(when(r.outcome) {
@@ -134,6 +141,8 @@ fun AutocomRecordedRouteDialog(kind: VehicleKind, vehicleLabel: String, onClose:
                     history=store.read()
                 },enabled=!saved,modifier=Modifier.fillMaxWidth()) { Text("Сохранить сводку в общую историю") }
                 if(saveMessage.isNotEmpty()) Text(saveMessage)
+                OutlinedButton(onClick={privateOpen=true},enabled=!privateSaved,modifier=Modifier.fillMaxWidth()){Text("Сохранить в личном кабинете TrakSOS")}
+                if(privateSaved)Text("Отчёт сохранён в очередь личной истории; будет отправлен при наличии интернета.")
             }
             OutlinedButton(onClick={gapsOpen=true},enabled=!fileBusy,modifier=Modifier.fillMaxWidth()){Text("Журнал неизвестных ответов")}
             HorizontalDivider()
