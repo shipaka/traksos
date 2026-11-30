@@ -78,7 +78,7 @@ export function projectExternalCost(
   let usageComplete = true;
   let unit: string | null = null;
   let count = 0n;
-  for (const row of coverage) {
+  for (const row of coverage as readonly ExpenseCoverage[]) {
     if (!scopeValid(row)) return unknown('invalid_input');
     if (!sameScope(period, row)) return unknown('scope_mismatch');
     const d = day(row.day);
@@ -100,7 +100,7 @@ export function projectExternalCost(
   const references = new Set<string>();
   let charges = 0n, credits = 0n, estimateCount = 0;
   const categories = { fixed: 0n, variable: 0n, unclassified: 0n };
-  for (const row of facts) {
+  for (const row of facts as readonly ExpenseFact[]) {
     if (!scopeValid(row)) return unknown('invalid_input');
     if (!sameScope(period, row)) return unknown('scope_mismatch');
     const d = day(row.day);
