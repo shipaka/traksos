@@ -1,0 +1,91 @@
+import type {Db,Queryable} from '../db/index.ts';
+import {bad,conflict,forbidden,notFound,type AuthUser} from '../http/router.ts';
+
+const ACTION='owner.dispute.assignment.v1';
+const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+const eventId=/^[1-9][0-9]{0,18}$/;
+const generationId=/^(0|[1-9][0-9]{0,18})$/;
+export type AssignmentInput={requestId:string;generation:string;expectedLastAssignmentId:string|null;assigneeId:string|null};
+type AssignmentRow={id:string;actorId:string|null;createdAt:Date;requestId:string;generation:string;expectedLastAssignmentId:string|null;assigneeId:string|null};
+const columns=`id::text as id,actor_id::text as "actorId",created_at as "createdAt",
+  data->>'requestId' as "requestId",data->>'generation' as generation,
+  data->>'expectedLastAssignmentId' as "expectedLastAssignmentId",data->>'assigneeId' as "assigneeId"`;
+const where='from audit_log where action=$1 and target=$2';
+function guard(db:Db,actor:AuthUser,caseId:string){
+  if(actor.status!=='active'||!actor.roles.includes('admin'))throw forbidden();
+  if(db.driver!=='pg')throw bad('unsupported_driver','Назначение доступно только в PostgreSQL');
+  if(!uuid.test(caseId))throw bad('invalid_case_id','Некорректный ID дела');
+}
+async function permanentAdmin(q:Queryable,actor:AuthUser){
+  if(!await q.one("select id from users where id=$1 and status='active' and deleted_at is null and 'admin'=any(roles) and admin_preview_until is null for share",[actor.id]))
+    throw forbidden();
+}
+async function eligible(q:Queryable,id:string){
+  return !!await q.one("select id from users where id=$1 and status='active' and deleted_at is null and roles && array['admin','moderator']::text[] and admin_preview_until is null for share",[id]);
+}
+async function readCase(q:Queryable,caseId:string,write:boolean){
+  // Same row lock as ModerationService.decide/reopen; assignments never alter
+  // the source case. Source generation changes on an existing reopen event.
+  const row=await q.one<{status:'open'|'resolved'}>(
+    "select status from mod_cases where id=$1 and kind='dispute' for "+(write?'update':'share'),[caseId]);
+  if(!row)throw notFound('Спор не найден');
+  const g=await q.one<{id:string}>("select id::text as id from audit_log where action='mod.reopen' and target=$1 order by id desc limit 1",[caseId]);
+  return {status:row.status,generation:g?.id??'0'};
+}
+async function latest(q:Queryable,caseId:string,generation:string){
+  return q.one<AssignmentRow>('select '+columns+' '+where+" and data->>'generation'=$3 order by id desc limit 1",[ACTION,caseId,generation]);
+}
+function project(r:AssignmentRow){
+  return {id:r.id,actorId:r.actorId,createdAt:r.createdAt,requestId:r.requestId,generation:r.generation,assigneeId:r.assigneeId};
+}
+function validate(v:AssignmentInput){
+  if(!uuid.test(v.requestId)||!generationId.test(v.generation)||
+    (v.expectedLastAssignmentId!==null&&!eventId.test(v.expectedLastAssignmentId))||
+    (v.assigneeId!==null&&!uuid.test(v.assigneeId)))
+    throw bad('invalid_assignment','Некорректное назначение');
+}
+export async function readDisputeAssignment(db:Db,actor:AuthUser,caseId:string){
+  guard(db,actor,caseId);
+  return db.tx(async q=>{
+    await permanentAdmin(q,actor);
+    const c=await readCase(q,caseId,false);
+    const last=await latest(q,caseId,c.generation);
+    const history=await q.query<AssignmentRow>('select '+columns+' '+where+' order by id desc limit 101',[ACTION,caseId]);
+    const effectiveAssigneeId=c.status==='open'&&last?.assigneeId&&await eligible(q,last.assigneeId)?last.assigneeId:null;
+    return {caseId,...c,latestAssignmentId:last?.id??null,
+      recordedAssigneeId:last?.assigneeId??null,effectiveAssigneeId,
+      routing:c.status==='resolved'?'source_resolved':effectiveAssigneeId?'assigned':'admin_queue',
+      history:history.slice(0,100).map(project),historyTruncated:history.length>100};
+  });
+}
+
+/** Assignment is coordination metadata only. It never grants a role,
+ * creates financial authority, closes a source case or sends a notification. */
+export async function setDisputeAssignment(db:Db,actor:AuthUser,caseId:string,input:AssignmentInput){
+  guard(db,actor,caseId);validate(input);
+  return db.tx(async q=>{
+    await permanentAdmin(q,actor);
+    const c=await readCase(q,caseId,true);
+    const previous=await q.one<AssignmentRow>('select '+columns+' '+where+" and data->>'requestId'=$3 order by id desc limit 1",[ACTION,caseId,input.requestId]);
+    if(previous){
+      if(previous.actorId!==actor.id||previous.generation!==input.generation||previous.assigneeId!==input.assigneeId||
+        previous.expectedLastAssignmentId!==input.expectedLastAssignmentId)
+        throw conflict('assignment_request_conflict','Ключ назначения уже использован для другого запроса');
+      return {caseId,assignment:project(previous),replayed:true};
+    }
+    if(c.status!=='open'||c.generation!==input.generation)
+      throw conflict('assignment_source_changed','Состояние спора изменилось. Обновите карточку.');
+    const last=await latest(q,caseId,c.generation);
+    if((last?.id??null)!==input.expectedLastAssignmentId)
+      throw conflict('assignment_changed','Ответственный изменился. Обновите карточку.');
+    if(input.assigneeId!==null&&!await eligible(q,input.assigneeId))
+      throw conflict('assignment_ineligible','Сотрудник недоступен или не имеет действующего доступа к спорам');
+    if((last?.assigneeId??null)===input.assigneeId)
+      throw conflict('assignment_unchanged','Назначение не изменилось');
+    const saved=await q.one<{id:string;createdAt:Date}>(
+      'insert into audit_log(actor_id,action,target,data) values($1,$2,$3,$4) returning id::text as id,created_at as "createdAt"',
+      [actor.id,ACTION,caseId,input]);
+    if(!saved)throw Error('Missing assignment audit receipt');
+    return {caseId,assignment:project({...saved,actorId:actor.id,...input}),replayed:false};
+  });
+}
