@@ -284,17 +284,18 @@ export class ServiceCenters {
         deliveryReported:['awaiting_confirmation','completed'].includes(linkedTow.status),
       } : null,
       center: { id: b.center_id, name: b.center_name, address: b.center_address },
-      mine: asService, history: asService && b.vehicle_id ? await this.carHistory(b.vehicle_id, b.id) : [] };
+      mine: asService, history: asService && b.vehicle_id ? await this.carHistory(b.vehicle_id, b.client_id, b.id) : [] };
   }
 
-  /** Вся история машины на TrakSOS для сервиса — чужие работы тоже, без сумм */
-  private async carHistory(vehicleId: string, except: string) {
+  /** Technical history for this booking's historical payer only, without amounts.
+   * A vehicle transfer is not consent to disclose another fleet's repairs. */
+  private async carHistory(vehicleId: string, clientId: string, except: string) {
     const orders = await this.db.query(
       `select o.service, o.problem, o.description, o.result, o.completed_at as at, 'mobile' as src from orders o
-        where o.vehicle_id=$1 and o.status='completed' order by o.completed_at desc limit 30`, [vehicleId]);
+        where o.vehicle_id=$1 and o.client_id=$2 and o.status='completed' order by o.completed_at desc limit 30`, [vehicleId, clientId]);
     const bookings = await this.db.query(
       `select b.need, b.works, b.closed_at as at, c.name as center from service_bookings b join service_centers c on c.id=b.center_id
-        where b.vehicle_id=$1 and b.status='closed' and b.id<>$2 order by b.closed_at desc limit 30`, [vehicleId, except]);
+        where b.vehicle_id=$1 and b.client_id=$2 and b.status='closed' and b.id<>$3 order by b.closed_at desc limit 30`, [vehicleId, clientId, except]);
     return [
       ...orders.map((o: any) => ({ at: o.at, what: o.problem || o.description || o.service, who: 'Выездной мастер TrakSOS' })),
       ...bookings.map((b: any) => ({ at: b.at, what: (b.works?.length ? b.works.join(', ') : NEEDS[b.need]) as string, who: `Рембаза «${b.center}»` })),
