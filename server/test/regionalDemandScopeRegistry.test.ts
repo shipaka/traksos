@@ -44,6 +44,13 @@ test('configured report lookup is admin-only and external mutation cannot alter 
     assert.equal(report.configuration.review.minRecordedAbsences,2);
     assert.equal(report.coverage,'partial');
     assert.equal(report.supply.history?.missingBuckets,3);
+    // An otherwise active admin with a deletion marker must not read analytics.
+    await t.db.query("update users set deleted_at=now() where id=$1",[admin.id]);
+    await assert.rejects(registry.list(admin.id),(e:any)=>e.status===403);
+    await assert.rejects(registry.read(admin.id,config.scopeId,from,until),(e:any)=>e.status===403);
+    await t.db.query("update users set deleted_at=null where id=$1",[admin.id]);
+    assert.equal((await registry.list(admin.id)).length,1);
+    assert.equal((await registry.read(admin.id,config.scopeId,from,until)).coverage,'partial');
     await t.db.query("update users set admin_preview_until=now()+interval '1 day' where id=$1",[admin.id]);
     await assert.rejects(registry.list(admin.id),(e:any)=>e.status===403);
     await assert.rejects(registry.read(admin.id,config.scopeId,from,until),(e:any)=>e.status===403);
