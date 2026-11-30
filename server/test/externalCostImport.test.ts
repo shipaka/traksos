@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {setup} from './helpers.ts';
 import {importExternalExpenseDay,confirmExternalExpenseDay,type ImportInput} from '../src/services/externalCostImport.ts';
 import type {AuthUser} from '../src/http/router.ts';
+import {buildExpenseManifest} from '../src/domain/externalCostManifest.ts';
 
 const now=()=>new Date('2026-11-03T12:00:00Z');
 const base={accountingKey:'org-a',serviceKey:'sms',currency:'RUB',day:'2026-11-01',reason:'Synthetic source reconciliation'};
@@ -25,12 +26,15 @@ test('controlled import is atomic, scoped, idempotent and invalidates certified 
     assert.deepEqual(initial,{inserted:1,promoted:0,unchanged:0,revision:1,complete:false});
     assert.deepEqual(await importExternalExpenseDay(t.db,actor,first,now),initial);
     await assert.rejects(importExternalExpenseDay(t.db,actor,{...first,postings:[{...p,amountMinor:2}]},now),status(409));
-    const cert={...base,batchKey:'cert-1',expectedRevision:1,reconciliationRef:'synthetic-check',usage:null};
+    const manifest=buildExpenseManifest(base,[{...p,state:'reconciled'}]);
+    assert.ok(manifest);
+    const cert={...base,batchKey:'cert-1',expectedRevision:1,reconciliationRef:'synthetic-check',manifest,usage:null};
     await assert.rejects(confirmExternalExpenseDay(t.db,actor,cert,now),status(409));
     const promoted=await importExternalExpenseDay(t.db,actor,{...base,batchKey:'promote-1',postings:[{...p,state:'reconciled'}]},now);
     assert.equal(promoted.promoted,1);
     assert.equal(promoted.revision,2);
     await assert.rejects(confirmExternalExpenseDay(t.db,actor,cert,now),status(409));
+    await assert.rejects(confirmExternalExpenseDay(t.db,actor,{...cert,expectedRevision:2,manifest:{...manifest,chargesMinor:999}},now),status(409));
     const confirmed=await confirmExternalExpenseDay(t.db,actor,{...cert,expectedRevision:2},now);
     assert.deepEqual(confirmed,{revision:3,complete:true});
     await assert.rejects(importExternalExpenseDay(t.db,actor,{...base,batchKey:'bad-edit',postings:[{...p,state:'reconciled',amountMinor:5}]},now),status(409));
@@ -59,5 +63,5 @@ test('invalid input rejected without touching storage',async()=>{
   const db={} as import('../src/db/index.ts').Db;
   for(const postings of [[],[p,p],[{...p,amountMinor:-1}]])
     await assert.rejects(importExternalExpenseDay(db,actor,{...base,batchKey:'bad',postings},now),status(400));
-  await assert.rejects(confirmExternalExpenseDay(db,actor,{...base,batchKey:'bad',expectedRevision:0,reconciliationRef:'unverified:fake',usage:null},now),status(400));
+  await assert.rejects(confirmExternalExpenseDay(db,actor,{...base,batchKey:'bad',expectedRevision:0,reconciliationRef:'unverified:fake',manifest:buildExpenseManifest(base,[])!,usage:null},now),status(400));
 });

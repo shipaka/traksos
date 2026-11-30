@@ -3,6 +3,7 @@ import type {Db,Queryable} from '../db/index.ts';
 import {bad,conflict,forbidden,type AuthUser} from '../http/router.ts';
 import {config} from '../config.ts';
 import type {ExpenseFact,ExpenseScope} from '../domain/externalCostEvidence.ts';
+import {buildExpenseManifest,expenseManifestMatches,validExpenseManifest,type ExpenseManifest} from '../domain/externalCostManifest.ts';
 
 type Posting = Pick<ExpenseFact,'operationKey'|'sourceRef'|'state'|'category'|'kind'|'amountMinor'>;
 interface BaseInput extends ExpenseScope {
@@ -10,7 +11,7 @@ interface BaseInput extends ExpenseScope {
 }
 export interface ImportInput extends BaseInput { postings:readonly Posting[] }
 export interface ConfirmInput extends BaseInput {
-  expectedRevision:number; reconciliationRef:string; usage:{unit:string;count:number}|null;
+  expectedRevision:number; reconciliationRef:string; manifest:ExpenseManifest; usage:{unit:string;count:number}|null;
 }
 type ScopeRow={id:string;accountingKey:string};
 type StoredPosting=Posting & {scopeId:string;day:string};
@@ -134,10 +135,11 @@ export async function importExternalExpenseDay(db:Db,actor:AuthUser,input:Import
  */
 export async function confirmExternalExpenseDay(db:Db,actor:AuthUser,input:ConfirmInput,now=()=>new Date()){
   const b=base(input,now);
-  if(!safe(input.expectedRevision)||!key(input.reconciliationRef)||input.reconciliationRef.startsWith('unverified:')||
+  if(!safe(input.expectedRevision)||!validExpenseManifest(input.manifest)||!key(input.reconciliationRef)||input.reconciliationRef.startsWith('unverified:')||
      (input.usage!==null&&(!input.usage||!key(input.usage.unit)||!safe(input.usage.count))))
     throw bad('invalid_expense_confirmation','Некорректное подтверждение сверки.');
   const confirmation={expectedRevision:input.expectedRevision,reconciliationRef:input.reconciliationRef,
+    manifest:{count:input.manifest.count,chargesMinor:input.manifest.chargesMinor,creditsMinor:input.manifest.creditsMinor,digest:input.manifest.digest},
     usage:input.usage===null?null:{unit:input.usage.unit,count:input.usage.count}};
   return run<ConfirmResult>(db,actor,b,'confirm',hash({b,confirmation}),async(q,scope)=>{
     // Create a revision-zero incomplete anchor for a genuinely empty day.
@@ -148,6 +150,11 @@ export async function confirmExternalExpenseDay(db:Db,actor:AuthUser,input:Confi
       throw conflict('expense_revision_changed','Данные изменились, повторите сверку.');
     const pending=await q.one(`select 1 from external_expense_facts where scope_id=$1 and accounting_day=$2::date and state='pending' limit 1`,[scope.id,b.day]);
     if(pending)throw conflict('expense_unreconciled','Есть неподтверждённые операции.');
+    const stored=await q.query<Posting>(`select operation_key as "operationKey",source_ref as "sourceRef",state,category,kind,amount_minor::float8 as "amountMinor"
+      from external_expense_facts where scope_id=$1 and accounting_day=$2::date order by operation_key limit 100001`,[scope.id,b.day]);
+    const actual=buildExpenseManifest(b,stored);
+    if(!expenseManifestMatches(confirmation.manifest,actual))
+      throw conflict('expense_manifest_mismatch','Состав или суммы операций не совпадают с подтверждённой первичкой.');
     if(old.revision===Number.MAX_SAFE_INTEGER)throw conflict('expense_revision_limit','Исчерпан диапазон ревизий.');
     const updated=await q.one<{revision:number}>(`update external_expense_day_coverage set complete=true,
       reconciliation_ref=$3,usage_unit=$4,usage_count=$5,revision=revision+1,recorded_at=now()
