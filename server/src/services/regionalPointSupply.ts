@@ -35,6 +35,7 @@ export async function readRegionalPointSupply(db:Queryable,scope:Scope,policy:Po
          where l.performer_id=p.user_id and l.kind in ('cash_commission','cash_commission_paid')) as cash_debt
       from performer_profiles p join users u on u.id=p.user_id cross join clock
       where p.kind=$1 and u.status='active' and u.deleted_at is null and u.admin_preview_until is null
+        and ((p.kind='master' and 'master'=any(u.roles)) or (p.kind='tow' and 'tow'=any(u.roles)))
         and p.verification='approved' and p.line_status='online' and not p.paused
         and not exists (select 1 from performer_time_reservations r where r.performer_id=p.user_id
           and r.status='confirmed' and r.ends_at>clock.observed_at)
