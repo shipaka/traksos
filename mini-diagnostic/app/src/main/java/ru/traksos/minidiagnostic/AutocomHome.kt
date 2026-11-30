@@ -1,0 +1,160 @@
+package ru.traksos.minidiagnostic
+
+import android.Manifest
+import android.annotation.SuppressLint
+import android.bluetooth.BluetoothDevice
+import android.bluetooth.BluetoothManager
+import android.bluetooth.BluetoothSocket
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
+import android.os.Handler
+import android.os.Looper
+import android.provider.Settings
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import java.util.UUID
+
+// Transport-only probe. Never writes to the adapter or the vehicle.
+@SuppressLint("MissingPermission")
+private class SppProbe(context: Context) {
+    private val adapter = (context.applicationContext.getSystemService(Context.BLUETOOTH_SERVICE) as? BluetoothManager)?.adapter
+    private val handler = Handler(Looper.getMainLooper())
+    private var active: BluetoothSocket? = null
+    private var epoch = 0L
+    fun paired(): List<BluetoothDevice> = if (adapter?.isEnabled == true)
+        adapter.bondedDevices.orEmpty().sortedBy { it.name.orEmpty() } else emptyList()
+    fun stop() {
+        epoch++
+        handler.removeCallbacksAndMessages(null)
+        runCatching { active?.close() }
+        active = null
+    }
+    fun start(device: BluetoothDevice, result: (String) -> Unit) {
+        stop()
+        val token = epoch
+        val socket = try {
+            device.createRfcommSocketToServiceRecord(UUID.fromString("00001101-0000-1000-8000-00805F9B34FB"))
+        } catch (_: Exception) {
+            result("Не удалось открыть RFCOMM"); return
+        }
+        active = socket
+        fun finish(message: String) {
+            if (token != epoch) return
+            stop()
+            result(message)
+        }
+        handler.postDelayed({ finish("Истекло время подключения SPP") }, 12000)
+        Thread {
+            val connected = runCatching { socket.connect(); socket.isConnected }.getOrDefault(false)
+            handler.post {
+                finish(if (connected) "SPP соединение проверено. Сокет закрыт; команды не отправлялись."
+                    else "SPP недоступен или соединение отклонено")
+            }
+        }.start()
+    }
+}
+
+@SuppressLint("MissingPermission")
+@Composable
+fun AutocomHome(trailerDemo: @Composable () -> Unit) {
+    val context = LocalContext.current
+    val probe = remember { SppProbe(context) }
+    var devices by remember { mutableStateOf(emptyList<BluetoothDevice>()) }
+    var selected by remember { mutableStateOf<BluetoothDevice?>(null) }
+    var status by remember { mutableStateOf("Соединение не проверено") }
+    var busy by remember { mutableStateOf(false) }
+    var kind by remember { mutableStateOf(VehicleKind.TRUCK) }
+    var maker by remember { mutableStateOf<TruckCandidate?>(null) }
+    var family by remember { mutableStateOf<String?>(null) }
+    var demo by remember { mutableStateOf(false) }
+    fun refresh() {
+        devices = runCatching { probe.paired() }.getOrDefault(emptyList())
+        selected = null
+        status = if (devices.isEmpty()) "Нет сопряжённых устройств или Bluetooth выключен" else "Выберите именно ваш Autocom"
+    }
+    val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+        if (it) refresh() else status = "Нет разрешения на Bluetooth"
+    }
+    fun allowed() = Build.VERSION.SDK_INT < 31 ||
+        context.checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED
+    DisposableEffect(probe) { onDispose { probe.stop() } }
+    if (demo) {
+        BackHandler { demo = false }
+        Column(Modifier.fillMaxSize()) {
+            TextButton(onClick = { demo = false }, modifier = Modifier.statusBarsPadding()) { Text("‹ Тягач / прицеп") }
+            Box(Modifier.weight(1f)) { trailerDemo() }
+        }
+        return
+    }
+    Column(Modifier.fillMaxSize().systemBarsPadding().verticalScroll(rememberScrollState()).padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Image(painterResource(R.drawable.traksos_logo), "TrakSOS", Modifier.fillMaxWidth().height(42.dp))
+        Text("Mini Diagnostic", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+        Text("Autocom / Delphi / OBDIICAT · Bluetooth Classic")
+        Text("Экспериментальная проверка связи. Реальное чтение ЭБУ пока заблокировано.")
+        OutlinedButton(onClick = { context.startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS)) },
+            enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text("Сопряжение в настройках Android") }
+        Button(onClick = { if (allowed()) refresh() else permission.launch(Manifest.permission.BLUETOOTH_CONNECT) },
+            enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text("Найти сопряжённые адаптеры") }
+        devices.forEach { device ->
+            val label = if (allowed()) runCatching { (device.name ?: "Без имени") + " · " + device.address }
+                .getOrDefault("Устройство") else "Устройство"
+            OutlinedButton(onClick = { selected = device; status = "Соединение не проверено" },
+                enabled = !busy, modifier = Modifier.fillMaxWidth()) {
+                Text((if (selected == device) "✓ " else "") + label)
+            }
+        }
+        Button(onClick = {
+            val device = selected ?: return@Button
+            busy = true
+            status = "Проверка SPP…"
+            probe.start(device) { status = it; busy = false }
+        }, enabled = selected != null && !busy && allowed(), modifier = Modifier.fillMaxWidth()) {
+            Text("Проверить Bluetooth (без команд)")
+        }
+        if (busy) TextButton(onClick = { probe.stop(); busy = false; status = "Отменено" }) { Text("Отменить") }
+        Text(status)
+        HorizontalDivider()
+        Text("Выберите тип техники", fontWeight = FontWeight.Bold)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            VehicleKind.entries.forEach { option ->
+                OutlinedButton(onClick = { kind = option; maker = null; family = null },
+                    modifier = Modifier.weight(1f), enabled = !busy) {
+                    Text((if (kind == option) "✓ " else "") + option.title)
+                }
+            }
+        }
+        if (kind == VehicleKind.TRUCK) {
+            Text("Марка грузовика")
+            TruckCatalog.candidates.forEach { item ->
+                OutlinedButton(onClick = { maker = item; family = null }, modifier = Modifier.fillMaxWidth()) {
+                    Text((if (maker == item) "✓ " else "") + item.maker)
+                }
+                if (maker == item) item.families.forEach { model ->
+                    TextButton(onClick = { family = model }) { Text((if (family == model) "✓ " else "") + model) }
+                }
+            }
+            Text("Выбор модели не подтверждает совместимость. Профили ЭБУ ещё проверяются.")
+        } else {
+            Text("ISO 7638 — через проверенный конвертер ISO 11992; боковой / прямой разъём — только по подтверждённому профилю.")
+            OutlinedButton(onClick = { demo = true }, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
+                Text("База прицепов и демо-диагностика")
+            }
+        }
+        Button(onClick = {}, enabled = false, modifier = Modifier.fillMaxWidth()) { Text("Чтение ЭБУ — пока недоступно") }
+    }
+}

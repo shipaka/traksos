@@ -43,7 +43,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             MaterialTheme(colorScheme = darkColorScheme(primary = Orange, background = Graphite,
                 surface = Panel, onSurface = Color.White, onBackground = Color.White, error = Red)) {
-                Surface(color = Graphite, modifier = Modifier.fillMaxSize()) { MiniApp() }
+                Surface(color = Graphite, modifier = Modifier.fillMaxSize()) { AutocomHome { MiniApp() } }
             }
         }
     }
@@ -68,7 +68,7 @@ private fun MiniApp() {
     var ready by remember { mutableStateOf(false) }
     val session = remember { DemoSession(startedAt = SystemClock.elapsedRealtime()) }
     var state by remember { mutableStateOf(session.connect(0)) }
-    var tab by remember { mutableIntStateOf(0) }
+    var tab by remember { mutableIntStateOf(1) }
     var elapsed by remember { mutableLongStateOf(0L) }
     var message by remember { mutableStateOf("") }
     val prefs = remember { context.getSharedPreferences("mini_demo_history", 0) }
@@ -291,7 +291,6 @@ private fun MiniApp() {
         }
         HorizontalDivider(color = Line)
         Row(Modifier.fillMaxWidth().background(Panel).padding(6.dp),horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            NavTile("☼","Освещение",tab == 0,Modifier.weight(1f)) { if(tab != 0) { scanning = false; if(scan < 100) scan = 0; tab = 0 } }
             NavTile("◎","Диагностика",tab == 1,Modifier.weight(1f)) { if(tab != 1) { off(); tab = 1 } }
         }
     }
@@ -412,7 +411,7 @@ private fun Splash() {
             Spacer(Modifier.height(52.dp))
             Image(painterResource(R.drawable.traksos_logo),"TrakSOS",Modifier.fillMaxWidth().height(64.dp),contentScale = ContentScale.Fit)
             Text("Mini Диагностика",fontSize = 30.sp,fontWeight = FontWeight.Bold,color = Orange)
-            Text("Диагностика прицепов и полуприцепов",textAlign = TextAlign.Center)
+            Text("Диагностика прицепов и полуприцепов · демо",textAlign = TextAlign.Center)
         }
         Column(Modifier.align(Alignment.BottomCenter).padding(36.dp),horizontalAlignment = Alignment.CenterHorizontally) {
             CircularProgressIndicator(color = Orange)
