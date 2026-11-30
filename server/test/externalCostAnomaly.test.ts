@@ -22,7 +22,7 @@ test('volume growth and unit cost are separate facts', () => {
   });
   const result = compare(baseline, { ...current, usage: { unit: 'message', count: 100 } });
   assert.equal(result.status, 'increase');
-  if (result.status !== 'unknown') assert.equal(result.unitCostComparison, 'increased');
+  assert.equal(result.unitCostComparison, 'increased');
 });
 
 test('both absolute and relative thresholds must be met exactly', () => {
@@ -35,7 +35,7 @@ test('both absolute and relative thresholds must be met exactly', () => {
 test('zero baseline is not infinite percentage and missing data is not zero', () => {
   const result = compare({ ...baseline, amountMinor: 0 });
   assert.equal(result.status, 'new_spend');
-  if (result.status !== 'unknown') assert.equal(result.growthBps, null);
+  assert.equal(result.growthBps, null);
   assert.deepEqual(compare({ ...baseline, amountMinor: null }), { status: 'unknown', reason: 'incomplete_data' });
   assert.deepEqual(compare(baseline, { ...current, complete: false }), { status: 'unknown', reason: 'incomplete_data' });
 });
@@ -55,7 +55,7 @@ test('missing or incompatible usage never implies zero unit cost', () => {
   for (const usage of [null, { unit: 'call', count: 100 }, { unit: 'message', count: 0 }]) {
     const result = compare(baseline, { ...current, usage });
     assert.equal(result.status, 'increase');
-    if (result.status !== 'unknown') assert.equal(result.unitCostComparison, 'unknown');
+    assert.equal(result.unitCostComparison, 'unknown');
   }
 });
 
@@ -66,5 +66,5 @@ test('invalid input and unsafe monetary values rejected; extreme ratios never ov
   assert.equal(compareExternalCost(baseline, current, { ...policy, increaseBps: 0 }, asOf).status, 'unknown');
   const result = compare({ ...baseline, amountMinor: 1 }, { ...current, amountMinor: Number.MAX_SAFE_INTEGER });
   assert.equal(result.status, 'increase');
-  if (result.status !== 'unknown') assert.equal(result.growthBps, null);
+  assert.equal(result.growthBps, null);
 });
