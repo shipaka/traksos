@@ -25,3 +25,22 @@ export function orderDelayNotice(value: unknown): DelayNotice | null {
   return { heading, details: [...new Set(row.reasons as Reason[])].map(reason => labels[reason]),
     note: 'Это подтверждённые факторы ожидания, а не гарантия времени прибытия.' };
 }
+
+export function customerDelayNotice(value: unknown, status: string, service: string): DelayNotice | null {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+  const row = value as Record<string, unknown>;
+  if (row.trigger !== 'performer_reported' && row.trigger !== 'control_interval') return null;
+  const phase = status === 'searching' ? 'search' :
+    service !== 'consult' && ['accepted','en_route'].includes(status) ? 'arrival' : null;
+  if (!phase || (row.trigger === 'performer_reported' && phase !== 'arrival')) return null;
+  const advisory = row.advisory;
+  if (!advisory || typeof advisory !== 'object' || Array.isArray(advisory) ||
+      (advisory as Record<string, unknown>).phase !== phase) return null;
+  const notice = orderDelayNotice(advisory);
+  if (!notice) return null;
+  return { ...notice, details: [
+    row.trigger === 'performer_reported' ? 'Исполнитель сообщил о задержке.' :
+      'Превышен контрольный интервал текущего этапа.',
+    ...notice.details,
+  ] };
+}
