@@ -68,9 +68,11 @@ export function SupportDiagnosticThreadPanel({id,canAttach}:{id:string;canAttach
   const capture=()=>{
     if(!canAttach||busy||uncertain||read.kind!=='empty'||!active.current||!valid(active.current))return;
     setApproved(null);setNotice('');
-    setDraft(makeSupportDiagnosticDraft({screen:'support',platform:native.isApp?'android':'web',
+    const next=makeSupportDiagnosticDraft({screen:'support',platform:native.isApp?'android':'web',
       buildSha:typeof __TRAKSOS_BUILD_REV__==='string'?__TRAKSOS_BUILD_REV__:'',
-      capturedAt:new Date().toISOString(),category}));
+      capturedAt:new Date().toISOString(),category});
+    setDraft(next);
+    if(!next)setNotice('Версия сборки неизвестна. Обращение остаётся доступным без технических сведений.');
   };
   const send=async()=>{
     const session=active.current;
@@ -89,6 +91,7 @@ export function SupportDiagnosticThreadPanel({id,canAttach}:{id:string;canAttach
       if(valid(session)){inFlight.current=false;setBusy(false);}
     }
   };
+  if(active.current&&getToken()!==active.current.token)return null;
   return <section className="card flat">
     <b>Технические сведения обращения</b>
     <button type="button" className="btn ghost small" disabled={busy} onClick={()=>void readNow()}>
