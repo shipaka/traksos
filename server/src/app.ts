@@ -1,8 +1,12 @@
+import { registerExternalAlertAdminRoutes } from './http/externalAlertAdminRoutes.ts';
+import { registerExternalFinanceRoutes } from './http/externalFinanceRoutes.ts';
 import http from 'node:http';
 import { randomUUID } from 'node:crypto';
 import { isIP } from 'node:net';
 import { z } from 'zod';
 import type { Db } from './db/index.ts';
+import { AdminBreakEvenService } from './services/adminBreakEven.ts';
+import { registerAdminBreakEven } from './http/adminBreakEvenRoutes.ts';
 import { Router, parse, readBody, send, errorBody, forbidden, bad, notFound, HttpError, type Ctx, type AuthedCtx } from './http/router.ts';
 import { Hub } from './realtime/hub.ts';
 import type { SmsProvider } from './providers/sms.ts';
@@ -579,6 +583,9 @@ export function createApp(d: Deps) {
   r.post('/api/support/:id/messages', true, (c: AuthedCtx) => support.post(c.user, c.params.id, parse(z.object({ body: z.string().min(1).max(2000) }), c.body).body));
   r.post('/api/support/:id/close', true, (c: AuthedCtx) => support.close(c.user, c.params.id));
   r.get('/api/live', true, () => stats.live());
+  registerAdminBreakEven(r, new AdminBreakEvenService(d.db));
+  registerExternalFinanceRoutes(r,d.db,config.externalFinanceReadEnabled);
+  registerExternalAlertAdminRoutes(r,d.db,config.externalFinanceReadEnabled,config.externalFinanceManageEnabled);
   r.get('/api/admin/stats', ['admin'], (c: AuthedCtx) => stats.overview(Math.min(365, Math.max(1, Number(c.query.get('days') ?? 30)))));
 
   // Stalled stages are incidents, not automatic fault findings or financial charges.
