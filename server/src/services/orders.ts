@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { readCustomerOrderDelay, type CustomerDelayNotice } from './customerOrderDelay.ts';
 import type { Db, Queryable } from '../db/index.ts';
 import type { SettingsService } from './settings.ts';
 import type { Notifier } from './notify.ts';
@@ -97,7 +98,8 @@ export class OrdersService {
   auction!: AuctionService;
   continuations!: OrderContinuationService;
 
-  constructor(private db: Db, private settings: SettingsService, private notifier: Notifier, private now: () => Date = () => new Date()) {}
+  constructor(private db: Db, private settings: SettingsService, private notifier: Notifier, private now: () => Date = () => new Date(),
+    private readonly orderDelayAdvisoryEnabled = false) {}
 
   // Создание ---------------------------------------------------------------
 
@@ -1159,8 +1161,15 @@ export class OrdersService {
           `select (select count(*)::int from order_dispatch where order_id=$1 and status in ('bidding','ringing','queued')) as candidates,
                   (select count(*)::int from bids where order_id=$1 and status='active') as offers`, [orderId])
       : null;
+    let delayNotice: CustomerDelayNotice | null = null;
+    if (this.orderDelayAdvisoryEnabled && actor === 'client') {
+      // An explanatory read must not break order detail or ordinary dispatch.
+      try { delayNotice = await readCustomerOrderDelay(this.db, user, o, this.now()); }
+      catch { /* fail closed; no notice rather than an invented reason */ }
+    }
     return {
       id: o.id, number: o.number, status: o.status as OrderStatus,
+      ...(delayNotice ? { delayNotice } : {}),
       absenceReason: o.status === 'no_performer' && actor === 'client' ? absenceReason : undefined,
       statusLabel: unilateral?.status==='pending_client' ? 'Работа сдана · ожидаем клиента'
         : unilateral?.status==='disputed' ? 'Работа сдана · разбирательство'
