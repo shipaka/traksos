@@ -48,6 +48,7 @@ object ModuleSearch {
     fun find(query:String):List<ResearchTarget> {
         if(query.length>120) return emptyList()
         if(query.isBlank()) return CoverageRoadmap.targets
+        if(ChinaLabelResearch.unresolvedName(query) || ChinaLabelResearch.accessory(query)!=null) return emptyList()
         val catalogTargets=CatalogModuleParts.targetIds(query)
         val partMatches=WabcoPartReference.find(query)
         val allPartTargets=(catalogTargets+partMatches.map { it.targetId }).distinct()

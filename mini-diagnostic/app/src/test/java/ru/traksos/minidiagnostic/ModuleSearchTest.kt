@@ -3,9 +3,10 @@ import org.junit.Assert.*
 import org.junit.Test
 class ModuleSearchTest {
     @Test fun shorthandAndTransliteratedLabels() {
-        for(q in listOf("TEBS E","TEBSE","ТЭПСЕ","TEPSYE","вабка тэпсе","WABCO TEBS E")) {
+        for(q in listOf("TEBS E","TEBSE","TEPSYE","вабка тэпсе","WABCO TEBS E")) {
             assertEquals(q,"zf-tebs-e",ModuleSearch.find(q).firstOrNull()?.id)
         }
+        assertTrue(ModuleSearch.find("ТЭПСЕ").isEmpty())
         assertTrue(ModuleSearch.find("сорл").any { it.id=="sorl-research" })
         assertTrue(ModuleSearch.find("VCS 2").any { it.id=="zf-vcs-ii" })
         assertTrue(ModuleSearch.find("Экран ЭБП").any { it.id=="ekran-ebp" })

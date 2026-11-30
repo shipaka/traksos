@@ -112,7 +112,16 @@ fun ModulePickerDialog(currentId:String?,onSelect:(String?)->Unit,onClose:()->Un
                                     }
                                 }
                             }
-                            if(visible.isEmpty()) Text("Нет совпадений. Проверьте название или номер детали.")
+                            if(visible.isEmpty()) {
+                                val accessory=ChinaLabelResearch.accessory(query)
+                                if(accessory!=null) {
+                                    Text(accessory.description+" · не номер ЭБУ.")
+                                    Text(accessory.source,fontSize=12.sp)
+                                } else if(ChinaLabelResearch.unresolvedName(query)) {
+                                    Text(ChinaLabelResearch.UNRESOLVED_MESSAGE)
+                                } else Text("Нет совпадений. Проверьте название или номер детали.")
+                                TextButton(onClick={onSelect(null)}) { Text("Не в базе") }
+                            }
                             if(CatalogModuleParts.targetIds(query).size>1)
                                 Text("Номер встречается в нескольких семействах; уточните маркировку.",fontSize=12.sp)
                         }

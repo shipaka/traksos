@@ -98,6 +98,7 @@ object MiniPartCatalog {
         row("Knorr-Bremse",VehicleKind.TRAILER,"K055372V06N49","TEBS G2.2",PartRole.ASSEMBLY,"Сервисный вариант","https://www.ttcukltd.com/product/K055372V06N49/",PartEvidence.SECONDARY),
         row("Knorr-Bremse",VehicleKind.TRAILER,"K110619V06N50","TEBS G2.2",PartRole.ASSEMBLY,"Premium","https://www.ak24.se/sv/marken/knorr-bremse/k/",PartEvidence.SECONDARY),
         row("Knorr-Bremse",VehicleKind.TRAILER,"II39782PG","TEBS4",PartRole.ASSEMBLY,"ES2053","https://www.trucksystems.de/KNORR-EBS-Anhaengermodul-II39782PG-ES2053",PartEvidence.SECONDARY),
+        row("SORL",VehicleKind.TRAILER,"35503100090","TABS+RSS",PartRole.ASSEMBLY,"4S/2M; модулятор в сборе","https://sorl.ru/catalog/35503100090",PartEvidence.OEM),
         row("SORL",VehicleKind.TRAILER,"35682030050","TEBS",PartRole.ECU,"2S/2M, 4S/2M — описание поставщика","https://optipart.ru/product/sorl/35682030050/",PartEvidence.SECONDARY)
     ) + MiniBoschPartExtension.entries + MiniCommercialPartExtension.entries + MiniTransmissionPartExtension.entries
     fun normalize(input:String):String? {
