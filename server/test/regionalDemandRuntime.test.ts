@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import http from 'node:http';
 import type {AddressInfo} from 'node:net';
 import type {Db} from '../src/db/index.ts';
-import {createRegionalDemandRuntime} from '../src/services/regionalDemandRuntime.ts';
+import {createRegionalDemandRuntime,createRegionalDemandHostCapture} from '../src/services/regionalDemandRuntime.ts';
 import {setup} from './helpers.ts';
 
 const scope={scopeId:'spb-electric',pointId:'spb-reference',region:'spb',zone:'spb',cadenceSeconds:3600,
@@ -61,5 +61,33 @@ test('real HTTP registration is absent by default and injected fixture permits o
   }finally{
     if(server)await new Promise<void>(resolve=>server!.close(()=>resolve()));
     await t.close();
+  }
+});
+
+test('capture host has an independent explicit switch and canonical interval; invalid config preserves reports',async()=>{
+  const pg={driver:'pg',tx:()=>{throw Error('unexpected DB transaction')}} as unknown as Db;
+  const mini={...pg,driver:'mini'} as Db;
+  const demand=createRegionalDemandRuntime(pg,options);
+  assert.equal(demand.status,'enabled');
+  for(const enabled of [undefined,'false','1','TRUE']){
+    const result=createRegionalDemandHostCapture(pg,demand,{enabled,intervalMs:'1000'});
+    assert.equal(result.status,'disabled');assert.equal(result.runtime,undefined);
+  }
+  for(const intervalMs of [undefined,'',' 1000','1000 ','01000','1e3','1000.0','999','3600001','9999999','1000\n']){
+    const result=createRegionalDemandHostCapture(pg,demand,{enabled:'true',intervalMs});
+    assert.equal(result.status,'invalid_configuration');assert.equal(result.runtime,undefined);
+    assert.equal(demand.status,'enabled');assert.ok(demand.registry);
+  }
+  const opts={enabled:'true',intervalMs:'1000'};
+  assert.equal(createRegionalDemandHostCapture(mini,demand,opts).status,'disabled');
+  for(const patch of [{production:false},{sandbox:true},{enabled:undefined},{scopesJson:'[]'}]){
+    assert.equal(createRegionalDemandHostCapture(pg,createRegionalDemandRuntime(pg,{...options,...patch}),opts).status,'disabled');
+  }
+  for(const intervalMs of ['1000','3600000']){
+    const result=createRegionalDemandHostCapture(pg,demand,{enabled:'true',intervalMs});
+    assert.equal(result.status,'enabled');
+    assert.equal(result.runtime?.state(),'idle');
+    await result.runtime?.stop(); // no database access before explicit start
+    assert.equal(result.runtime?.start(),false);
   }
 });
