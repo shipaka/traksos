@@ -8,6 +8,7 @@ const ENTRY_KIND: Record<string, string> = {
   cash_commission: 'Комиссия с наличных', cash_commission_paid: 'Комиссия оплачена',
 };
 import { useLoad, useAction, useMe, Loading, Back, go } from '../ui.tsx';
+import {SupportDiagnosticThreadPanel} from './supportDiagnosticThreadPanel.tsx';
 
 /** A completed old-session request may not navigate or broadcast in a new one. */
 function useSupportSessionAlive() {
@@ -178,6 +179,8 @@ function SupportThreadSession({ id }: { id: string }) {
           </form>
         )}
       </div>
+      {t.diagnosticCapability?.read === true && mode !== 'moderator' &&
+        <SupportDiagnosticThreadPanel id={id} canAttach={t.diagnosticCapability.attach === true && t.status === 'open'}/>}
       {t.status === 'open' && <button type="button" className="btn ghost" disabled={busy} onClick={async () => {
         if (closingRef.current || sendingRef.current || busy) return;
         closingRef.current = true;
