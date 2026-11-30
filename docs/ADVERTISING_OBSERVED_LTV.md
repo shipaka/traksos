@@ -149,3 +149,35 @@ source records across repeated calls. The service remains unmounted.
 
 Four scenarios authored (three pure, one PostgreSQL including revocation);
 not run or typechecked. No live data, new financial authority or UI edits.
+
+
+## Reviewed immutable release boundary (fifth stage)
+
+The optional release registrar is unmounted and default-off. It accepts a
+single deployment-owned, explicitly reviewed restricted aggregate artifact,
+not an exact report or a live report callback. The artifact includes release
+ID, approval and expiry instants, fixed scope, and restricted report coverage.
+The parser rejects extra fields, invalid scope, inconsistent calculated values,
+duplicate buckets and a minimum visible group/complement smaller than two.
+The latter is only a structural floor, not the approved disclosure threshold;
+no approval or provenance is inferred from this check. A trusted human review
+must enforce the actual disclosure policy and verify source evidence before
+supplying the artifact. There is no HTTP approval or configuration operation.
+
+The validated artifact is serialized once; changes in source records or
+mutations of caller objects cannot change what repeated reads return.
+No output before approval or at/after expiry. No dynamic dates, thresholds,
+exports, raw identities, or exact fallback. A separate rollout must coordinate
+release versions, expiry, revocation and cross-release differencing across
+all processes; this in-memory boundary does not implement a durable approval
+registry or emergency revocation mechanism.
+
+The GET capability and report routes use existing admin router RBAC, current
+bearer authentication and permanent-admin database eligibility; the report
+rechecks after reading and verifies expiry again. This reduces but cannot
+eliminate the authorization race before HTTP transmission. No tokens or
+source rows are returned. Existing HTTP no-store behavior applies once
+mounted. No route registration in app.ts, UI, production configuration,
+real reviewed release, or actual financial data exists in this stage.
+Three regression scenarios authored (including PG-backed ACL with a
+synthetic auth verifier); execution/typecheck and cumulative CI pending.
