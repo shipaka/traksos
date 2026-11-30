@@ -500,6 +500,7 @@ function NewOrderForAccount({service}:{service:string}) {
   const scope=(me?.id??'guest')+':'+service;
   const pricing=usePrivateRead<any>(()=>get('/api/pricing'),'order-price:'+scope);
   const vehicles=usePrivateRead<any[]>(()=>get('/api/vehicles'),'order-vehicles:'+scope);
+  const trailers=usePrivateRead<{items:{id:string,brand:string,model:string,plate:string,archived_at:string|null,truck_id:string|null}[]}>(()=>get('/api/me/mini-trailers'),'order-trailers:'+scope);
   const pastPerformers=usePrivateRead<any[]>(()=>preferredPerformerId
     ?get('/api/my-performers'):Promise.resolve([]),
     'order-performers:'+scope+':'+preferredPerformerId);
@@ -523,6 +524,8 @@ function NewOrderForAccount({service}:{service:string}) {
   const [group, setGroup] = useState(false);
   const [verifiedOnly,setVerifiedOnly]=useState(false);
   const [vehicleId, setVehicleId] = useState<string>('');
+  const [garageTrailerId,setGarageTrailerId]=useState('');
+  const availableTrailers=(trailers.data?.items??[]).filter(t=>!t.archived_at&&(!me?.owner_id||!vehicleId||t.truck_id===vehicleId));
   const [car, setCar] = useState<VehicleValue>({ brand: '', model: '', year: '' });
   const [description, setDescription] = useState(sym ? sym.name : '');
   const [prefill] = useState(() => readOrderPrefill(me?.id));
@@ -558,6 +561,7 @@ function NewOrderForAccount({service}:{service:string}) {
     setRegionId(source.locationRegion??'');
     setZoneId(source.zoneId??'');
     if(source.vehicleId)setVehicleId(source.vehicleId);
+    setGarageTrailerId(source.garageTrailerId??'');
     else {setVehicleId('');setCar({brand:source.brand??'',model:source.model??'',
       year:source.year?String(source.year):''});}
     setDescription(parallelWith ? 'Эвакуация параллельно работам по заявке №'+source.number
@@ -568,6 +572,7 @@ function NewOrderForAccount({service}:{service:string}) {
     const c = consult.data;
     if (!c) return;
     if (c.description && !description) setDescription(c.description);
+    setGarageTrailerId(c.garageTrailerId??'');
     if (c.vehicleId) setVehicleId(c.vehicleId);
     else if (!c.vehicle && c.brand) { setVehicleId(''); setCar({ brand: c.brand, model: c.model ?? '', year: c.year ? String(c.year) : '' }); }
   }, [consult.data]); // eslint-disable-line
@@ -620,7 +625,7 @@ function NewOrderForAccount({service}:{service:string}) {
     const r = await run(() => postOrder( {
       service, isSos: !!sos, problem: sos?.id, description: description || undefined, address: address || undefined,
       lat: geo?.lat, lng: geo?.lng, regionId: regionId || undefined, zoneId: zoneId || 'phone',
-      tier: service === 'tow' ? undefined : tier, vehicleId: vehicleId || undefined,
+      tier: service === 'tow' ? undefined : tier, vehicleId: vehicleId || undefined, garageTrailerId:garageTrailerId||undefined,
       ...carBody(vehicleId, car), groupTrip: groupAllowed && group, night: night ?? undefined, paymentMethod: method,
       ...(isTow ? { destination: destination || undefined, cargo, loaded, driverOnSite } : {}),
       fromConsult: fromConsult || undefined,
@@ -659,7 +664,7 @@ function NewOrderForAccount({service}:{service:string}) {
   async function saveDraftOnDevice(){
     if(!me?.id)return;
     const saved=await run(()=>saveNewOrderDraft(me.id,{
-      service,regionId,zoneId,tier,night,group,vehicleId,car,description,address,
+      service,regionId,zoneId,tier,night,group,vehicleId,garageTrailerId,car,description,address,
       destination,cargo,loaded,driverOnSite,method,site,
       roadside,roadName,roadKm,roadDirection,roadSide,
     }),'Черновик зашифрован и сохранён только на устройстве');
@@ -669,7 +674,7 @@ function NewOrderForAccount({service}:{service:string}) {
     const d=savedDraft?.data;
     if(!d)return;
     setRegionId(d.regionId);setZoneId(d.zoneId);setTier(d.tier);
-    setNight(d.night);setGroup(d.group);setVehicleId(d.vehicleId);
+    setNight(d.night);setGroup(d.group);setVehicleId(d.vehicleId);setGarageTrailerId(d.garageTrailerId??'');
     setCar(d.car);setDescription(d.description);setAddress(d.address);
     setDestination(d.destination);setCargo(d.cargo);setLoaded(d.loaded);
     setDriverOnSite(d.driverOnSite);setMethod(d.method);setSite(d.site??{});
@@ -777,13 +782,21 @@ function NewOrderForAccount({service}:{service:string}) {
 
       <Step n={1} id="f-car" title="Машина" req done={need.car} missing={tried && !need.car}>
         {vehicles.data?.length ? (
-          <select className="field" value={vehicleId} onChange={(e) => setVehicleId(e.target.value)}>
+          <select className="field" value={vehicleId} onChange={(e) => {setVehicleId(e.target.value);if(!fromConsult&&!parallelWith&&!continueFrom)setGarageTrailerId('');}}>
             {vehicles.data.map((v: any) => <option key={v.id} value={v.id}>{v.brand} {v.model ?? ''} {v.year ?? ''} {v.plate ?? ''}</option>)}
             <option value="">Другая машина</option>
           </select>
         ) : null}
         {(() => { const v = vehicles.data?.find((x: any) => x.id === vehicleId); const h = v ? seriesHint(v.brand, v.year) : seriesHint(car.brand, car.year); return h ? <span className="note" style={{ color: 'var(--accent)' }}>{h}</span> : null; })()}
         {!vehicleId && <VehicleFields value={car} onChange={setCar} />}
+        <label>Обслуживаемый прицеп (необязательно)
+          <select className="field" value={garageTrailerId} disabled={!!(fromConsult||parallelWith||continueFrom)||trailers.loading} onChange={e=>setGarageTrailerId(e.target.value)}>
+            <option value="">Без привязки к прицепу</option>
+            {garageTrailerId&&!availableTrailers.some(t=>t.id===garageTrailerId)&&<option value={garageTrailerId}>Ранее выбранный прицеп — требуется проверка</option>}
+            {availableTrailers.map(t=><option key={t.id} value={t.id}>{[t.brand,t.model,t.plate].filter(Boolean).join(' · ')}</option>)}
+          </select></label>
+        <span className="note">Выбирайте только прицеп, к которому относится заявка. Это не меняет тариф и тип эвакуации.</span>
+        {trailers.error&&<button type="button" className="btn ghost small" onClick={()=>void trailers.reload()}>Повторить загрузку прицепов</button>}
         {!vehicleId && <span className="note">Марка — обязательно, модель и год — по желанию: так подберём мастера, который знает вашу машину.</span>}
       </Step>
 

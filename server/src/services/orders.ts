@@ -28,6 +28,7 @@ export interface CreateOrderInput {
   city?: string;
   tier?: Tier;
   vehicleId?: string;
+  garageTrailerId?: string;
   brand?: string;
   model?: string;
   year?: number;
@@ -191,7 +192,10 @@ export class OrdersService {
       if (existing) throw conflict('continuation_exists', 'Следующий этап этого обращения уже оформлен');
       if (previous.vehicle_id && i.vehicleId && previous.vehicle_id !== i.vehicleId)
         throw bad('different_vehicle', 'Продолжение относится к тому же грузовику');
+      if (i.garageTrailerId && i.garageTrailerId !== previous.garage_trailer_id)
+        throw bad('different_trailer','Продолжение относится к прицепу исходной заявки');
       i = { ...i, isSos: true, vehicleId: previous.vehicle_id ?? i.vehicleId,
+        garageTrailerId: previous.garage_trailer_id ?? undefined,
         brand: previous.brand ?? i.brand, model: previous.model ?? i.model, year: previous.year ?? i.year,
         address: i.parallelWith ? previous.address : i.address || previous.address,
         lat: i.parallelWith ? previous.lat : i.lat ?? previous.lat,
@@ -246,6 +250,9 @@ export class OrdersService {
       if (c.service !== 'consult' || c.client_id !== clientId ||
           this.actorOf(user, c) !== 'client')
         throw bad('bad_consult', 'Консультация не найдена');
+      if (i.garageTrailerId && i.garageTrailerId !== c.garage_trailer_id)
+        throw bad('different_trailer','Продолжение относится к прицепу исходной консультации');
+      i = {...i,garageTrailerId:c.garage_trailer_id??undefined};
       consultOf = c.id;
       // A phone consultation and the following visit are the same incident,
       // not two unrelated case timelines. Financial contracts stay separate.
@@ -275,19 +282,30 @@ export class OrdersService {
     const gate = user.owner_id && !i.isSos ? await this.fleetGate(user, i.service, est.callOut) : null;
     let reused = false;
     const order = await this.db.one(
-      `insert into orders(client_id, created_by, vehicle_id, service, is_sos, problem, description, address, lat, lng,
+      `with trailer_choice as (
+         select t.id,t.brand,t.model,t.year,t.plate from garage_trailers t
+         join users u on u.id=$2::uuid and u.status='active' and u.deleted_at is null
+         where t.id=$42::uuid and t.owner_id=$1::text and t.archived_at is null
+         and ((u.id=$1::uuid and u.owner_id is null and 'client'=any(u.roles) and not ('driver'=any(u.roles)))
+           or (u.owner_id=$1::uuid and 'driver'=any(u.roles) and exists(
+             select 1 from garage_couplings g join vehicles v on v.id=g.truck_id
+             where g.trailer_id=t.id and g.owner_id=t.owner_id and g.ended_at is null
+             and v.owner_id=$1::uuid and v.driver_id=u.id and ($3::uuid is null or v.id=$3))))
+         for share of t
+       ) insert into orders(client_id, created_by, vehicle_id, service, is_sos, problem, description, address, lat, lng,
           zone_id, night, group_trip, tier, brand, estimate, payment_method, client_fee_pct, destination, cargo, loaded, driver_on_site,
           consult_of, discount_amount, discount_reason, model, year, site, status, owner_note,
           commission_pct_override, commission_campaign_id, case_root_id, continuation_of,
-          create_request_key,create_request_hash,location_region,preferred_performer_id,parallel_consent,continuation_recommendation_id,verified_only)
-       select $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,$24,$25,$26,$27,$28,$29,$30,$31,$32,$33,$34,$35,$36,$37,$38,$39,$40,$41
-       where $1::uuid=$2::uuid or exists (
+          create_request_key,create_request_hash,location_region,preferred_performer_id,parallel_consent,continuation_recommendation_id,verified_only,garage_trailer_id,trailer_snapshot)
+       select $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,$24,$25,$26,$27,$28,$29,$30,$31,$32,$33,$34,$35,$36,$37,$38,$39,$40,$41,$42,
+         (select jsonb_build_object('brand',brand,'model',model,'year',year,'plate',plate) from trailer_choice)
+       where ($1::uuid=$2::uuid or exists (
          select 1 from users u join vehicles v
            on v.owner_id=u.owner_id and v.driver_id=u.id
          where u.id=$2 and u.owner_id=$1 and 'driver'=any(u.roles)
            and ($3::uuid is null or v.id=$3)
          limit 1 for share of v
-       ) returning *`,
+       )) and ($42::uuid is null or exists(select 1 from trailer_choice)) returning *`,
       [clientId, user.id, i.vehicleId ?? null, i.service, !!i.isSos, i.problem ?? null, i.description ?? null, isConsult ? null : i.address ?? null,
         isConsult ? null : i.lat ?? null, isConsult ? null : i.lng ?? null, est.zoneId, night, est.group, tier, brand, est, method, feePct,
         i.destination ?? null, i.cargo ?? null, i.loaded ?? null, i.driverOnSite ?? null,
@@ -297,7 +315,7 @@ export class OrdersService {
         requestKey,requestHash, isConsult ? null : i.regionId, preferredId,
         i.parallelWith ? {sourceOrderId:previous.id,sourceNumber:previous.number,
           actorId:user.id,approvedAt:this.now().toISOString(),secondCallOut:est.callOut,
-          paymentMethod:method,independentCharge:true} : null, i.recommendationId ?? null, !!i.verifiedOnly],
+          paymentMethod:method,independentCharge:true} : null, i.recommendationId ?? null, !!i.verifiedOnly,i.garageTrailerId??null],
     ).catch(async (e: any) => {
       if (e?.code === '23505' && e?.constraint === 'orders_create_key_unique') {
         const prior = await this.db.one<any>(
@@ -312,7 +330,7 @@ export class OrdersService {
       throw e;
     });
     if (reused) return reuse(order!);
-    if (!order) throw forbidden('Вы больше не закреплены за машиной этого автопарка');
+    if (!order) throw forbidden(i.garageTrailerId?'Прицеп недоступен или сцепка изменилась':'Вы больше не закреплены за машиной этого автопарка');
     await this.event(this.db, order.id, user.id, 'created', { estimate: est, sos: !!i.isSos,
       continuationOf: previous?.id ?? null, parallel:!!i.parallelWith });
     if (i.parallelWith) {
@@ -1174,7 +1192,7 @@ export class OrdersService {
       service: o.service, isSos: o.is_sos, problem: o.problem, description: o.description,
       address: o.address, lat: o.lat, lng: o.lng, zoneId: o.zone_id, locationRegion: o.location_region ?? null,
       night: o.night, groupTrip: o.group_trip, verifiedOnly: !!o.verified_only, tier: o.tier,
-      brand: o.brand, model: o.model, year: o.year, vehicleId: o.vehicle_id, vehicle, estimate: o.estimate, paymentMethod: o.payment_method,
+      brand: o.brand, model: o.model, year: o.year, vehicleId: o.vehicle_id, vehicle, garageTrailerId:o.garage_trailer_id??null, trailer:o.trailer_snapshot??null, estimate: o.estimate, paymentMethod: o.payment_method,
       auction: o.status === 'searching' && !!o.auction_until, auctionUntil: o.auction_until, autoPick: o.auto_pick, search, searchStage,
       limits: o.status === 'searching' ? this.auction.limits(o, (await this.settings.get('dispatch'))) : null,
       destination: o.destination, cargo: o.cargo, loaded: o.loaded, driverOnSite: o.driver_on_site,

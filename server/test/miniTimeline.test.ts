@@ -14,10 +14,12 @@ test('driver gets only personal report metadata',async()=>{
  const q={query:async(s:string,p?:unknown[])=>{sql.push({s,p});return [];}} as unknown as Queryable;
  await diagnosticTimeline(q,driver,'truck','truck');
  await trailerTimeline(q,driver,'trailer',true);
- assert.equal(sql.length,2);
- for(const r of sql){assert.equal(r.p?.[0],'driver');assert.ok(r.s.includes('owner_id=$1'));assert.ok(!r.s.includes("payload->'location'"));assert.ok(!r.s.includes('mini_shared_reports'));}
+ assert.equal(sql.length,3);
+ for(const r of sql.slice(0,2)){assert.equal(r.p?.[0],'driver');assert.ok(r.s.includes('owner_id=$1'));assert.ok(!r.s.includes("payload->'location'"));assert.ok(!r.s.includes('mini_shared_reports'));}
+ assert.deepEqual(sql[2]?.p,['owner','trailer','driver']);
+ assert.ok(sql[2]?.s.includes('created_by=$3'));
  await assert.rejects(trailerTimeline(q,driver,'trailer',false));
- assert.equal(sql.length,2);
+ assert.equal(sql.length,3);
 });
 test('owner receives only shares addressed to that owner and vehicle',async()=>{
  const sql:string[]=[];
