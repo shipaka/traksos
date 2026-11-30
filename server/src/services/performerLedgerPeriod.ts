@@ -20,6 +20,16 @@ export interface PerformerOrderActivity {
   coverage: 'partial';
 }
 
+export interface PerformerClientActivity {
+  distinctPayers: string;
+  firstObservedPayers: string;
+  returningPayers: string;
+  multipleOrdersInPeriod: string;
+  unclassifiedOrders: string;
+  basis: 'observed_completed_orders';
+  historyCoverage: 'unknown';
+}
+
 export interface PerformerLedgerPeriod {
   fromDate: string;
   untilDate: string;
@@ -40,6 +50,7 @@ export interface PerformerLedgerPeriod {
     otherEntries: string;
   };
   orderActivity: PerformerOrderActivity;
+  clientActivity: PerformerClientActivity;
   bankReceiptConfirmed: false;
   expenseCoverage: 'unknown';
 }
@@ -57,7 +68,7 @@ const movementAggregates = `coalesce(sum(l.amount) filter (where l.kind='earning
             count(l.id) filter (where l.kind is null or l.kind not in ('earning','payout','adjustment','refund_charge','points','cash_commission','cash_commission_paid'))::text as "otherEntries"`;
 
 type Period = { fromDate: string; untilDate: string };
-type PeriodRow = PerformerLedgerPeriod['movements'] & { slot: number; orderActivity: PerformerOrderActivity };
+type PeriodRow = PerformerLedgerPeriod['movements'] & { slot: number; orderActivity: PerformerOrderActivity; clientActivity: PerformerClientActivity };
 
 function validatePeriod(period: Period) {
   const from = civilDate(period.fromDate), until = civilDate(period.untilDate);
@@ -88,7 +99,7 @@ async function readPeriods(db: Queryable, actorId: string, periods: [Period] | [
            and l.created_at >= p.start_at and l.created_at < p.end_at
         group by p.slot
      ), owned as (
-       select o.id,o.performer_id,o.payment_method,o.completed_at
+       select o.id,o.performer_id,o.client_id,o.payment_method,o.completed_at
          from actor u join orders o on o.performer_id=u.id
         where o.status='completed'
      ), activity as (
@@ -121,13 +132,36 @@ async function readPeriods(db: Queryable, actorId: string, periods: [Period] | [
          (o.completed_at>=p.start_at and o.completed_at<p.end_at)
          or (o.settled_at>=p.start_at and o.settled_at<p.end_at)
        group by p.slot
+     ), payer_periods as (
+       -- Group only payers with a completed order in the selected range.
+       -- Historical identity is the original payer, not today's vehicle owner
+       -- or the driver who created the order. No identity leaves this query.
+       select p.slot,o.client_id,count(*)::bigint as orders_in_period,
+         exists (select 1 from owned prior where prior.client_id=o.client_id
+           and prior.completed_at<p.start_at) as seen_before
+       from ranges p cross join actor u join owned o
+         on o.completed_at>=p.start_at and o.completed_at<p.end_at
+       where o.client_id is not null
+       group by p.slot,p.start_at,o.client_id
+     ), cohorts as (
+       select p.slot,jsonb_build_object(
+         'distinctPayers',count(c.client_id)::text,
+         'firstObservedPayers',count(c.client_id) filter (where not c.seen_before)::text,
+         'returningPayers',count(c.client_id) filter (where c.seen_before)::text,
+         'multipleOrdersInPeriod',count(c.client_id) filter (where c.orders_in_period>1)::text,
+         'unclassifiedOrders',(select count(*)::text from owned o where o.client_id is null
+           and o.completed_at>=p.start_at and o.completed_at<p.end_at),
+         'basis','observed_completed_orders','historyCoverage','unknown') as "clientActivity"
+       from ranges p cross join actor u left join payer_periods c on c.slot=p.slot
+       group by p.slot,p.start_at,p.end_at
      )
-     select m.*,c."orderActivity" from movements m join counts c on c.slot=m.slot order by m.slot`,
+     select m.*,c."orderActivity",a."clientActivity" from movements m
+       join counts c on c.slot=m.slot join cohorts a on a.slot=m.slot order by m.slot`,
     [actorId, ...periods.flatMap(p=>[p.fromDate,p.untilDate])]);
   if (rows.length !== periods.length || rows.some((row, i)=>row.slot !== i))
     throw forbidden('Финансовая статистика доступна только действующему исполнителю');
-  return rows.map(({slot, orderActivity, ...movements})=>({ ...periods[slot]!, timeZone:'Europe/Moscow', currency:'RUB',
-    movements, orderActivity, bankReceiptConfirmed:false, expenseCoverage:'unknown' }));
+  return rows.map(({slot, orderActivity, clientActivity, ...movements})=>({ ...periods[slot]!, timeZone:'Europe/Moscow', currency:'RUB',
+    movements, orderActivity, clientActivity, bankReceiptConfirmed:false, expenseCoverage:'unknown' }));
 }
 
 export async function performerLedgerPeriod(db: Queryable, actorId: string, fromDate: string, untilDate: string): Promise<PerformerLedgerPeriod> {
