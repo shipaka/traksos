@@ -5,6 +5,7 @@ import type { Notifier } from './notify.ts';
 import type { OrdersService } from './orders.ts';
 import { bad, conflict, forbidden, notFound, type AuthUser } from '../http/router.ts';
 import { maskPhones } from '../util.ts';
+import { createSupportTechnicalReport } from './supportTechnicalReport.ts';
 
 export const TOPICS = ['Мастер не приехал', 'Не согласен с суммой', 'Проблема с оплатой', 'Отказ от оплаты', 'Вернуть деньги', 'Жалоба на исполнителя', 'Жалоба на клиента', 'Не работает приложение', 'Другое'];
 
@@ -73,6 +74,12 @@ export class SupportService {
     return overdue.length;
   }
 
+
+  async openTechnicalReport(user: AuthUser, input: unknown) {
+    return createSupportTechnicalReport(this.db,user,input,this.now,
+      q=>this.intakeStaffIds(q),
+      (ids,notice)=>this.notifier.deliverStored(ids,{type:'support',ticketId:notice.data.ticketId},notice));
+  }
 
   async open(user: AuthUser, p: { topic: string; text: string; orderId?: string; ledgerEntryId?: number }) {
     const text = p.text.trim();
