@@ -10,6 +10,9 @@ enum class BulletinFamily(val title: String, val scope: String) {
     DETROIT_MCM_GHG17("Detroit MCM GHG17","Североамериканская тяжёлая платформа GHG17."),
     DETROIT_CPC_GHG17("Detroit CPC GHG17","Североамериканская тяжёлая платформа GHG17."),
     KAMAZ_EDC7_BLINK("КАМАЗ Евро-3 / Bosch EDC7UC31 — блинк-коды","Таблица 1.4.8-1 опубликованной копии руководства двигателя. Только трёхчастный код лампы; не SPN/FMI, не К5."),
+    WEICHAI_EDC17("Weichai WP10/WP12/WP13 Bosch EDC17","Евро-4/5 по вторичной таблице Createk. Обязательны блинк-код, P-код и SPN/FMI; сверить точный ЭБУ."),
+    WEICHAI_WISE15C("Weichai WP10/WP12/WP13 WISE15C","Евро-4/5 по вторичной таблице Createk. Обязательны P-код и SPN/FMI; не переносить с EDC17."),
+    SINOTRUK_MC_CHINA_VI("SINOTRUK MC11/MC13 China VI","Сервисный материал дилера, не заводская таблица; не переносить на Euro V."),
     SCANIA_EMS_S6("Scania EMS-S6 — старый формат","Вторичная таблица EMS-S6; только коды в указанном буквенно-цифровом формате, не SPN и не мигающие коды. Требуется сверка по версии ЭБУ.")
 }
 data class TruckBulletinCode(val family: BulletinFamily,val code: String,val description: String,val source: String)
@@ -21,6 +24,8 @@ object TruckBulletinCatalog {
     private const val DETROIT_GHG="https://static.nhtsa.gov/odi/tsbs/2020/MC-10169699-0001.pdf"
     private const val SCANIA_S6="https://www.truckfixdiagn.com/scania/scania-ems-s6/"
     private const val KAMAZ_BLINK="https://zinref.ru/avtomobili/000_Kiiiaa-2026-02-04600_raznie_18/999-00-86_DVIGATELI_KAMAZ_EVRO_3_2022-1/005.htm"
+    private const val WEICHAI="https://createk-center.ru/skhemy/shacman/kody-dvigatel-weichai"
+    private const val SINOTRUK="https://www.cphtc.com/en/sys-nd/1585.html"
     val entries=listOf(
         TruckBulletinCode(BulletinFamily.VOLVO_US17_US20,"P207F-00","Контроль качества реагента DEF.",VOLVO_SCR),
         TruckBulletinCode(BulletinFamily.VOLVO_US17_US20,"P20EE-00","Недостаточная эффективность снижения NOx катализатором SCR, ряд 1.",VOLVO_SCR),
@@ -49,7 +54,19 @@ object TruckBulletinCatalog {
         TruckBulletinCode(BulletinFamily.KAMAZ_EDC7_BLINK,"2-2-3","Сбой цепи датчика педали тормоза.",KAMAZ_BLINK),
         TruckBulletinCode(BulletinFamily.KAMAZ_EDC7_BLINK,"3-3-2","Неполадка цепи индикатора холодного пуска.",KAMAZ_BLINK),
         TruckBulletinCode(BulletinFamily.KAMAZ_EDC7_BLINK,"2-4-1","Сбой цепи датчика температуры охлаждающей жидкости.",KAMAZ_BLINK),
-        TruckBulletinCode(BulletinFamily.KAMAZ_EDC7_BLINK,"3-1-2","Неполадка цепи измерения частоты вращения вентилятора.",KAMAZ_BLINK)
+        TruckBulletinCode(BulletinFamily.KAMAZ_EDC7_BLINK,"3-1-2","Неполадка цепи измерения частоты вращения вентилятора.",KAMAZ_BLINK),
+        TruckBulletinCode(BulletinFamily.WEICHAI_EDC17,"111 P0607 SPN 520201 FMI 19","Внутренний обмен данными Cy320 нарушен.",WEICHAI),
+        TruckBulletinCode(BulletinFamily.WEICHAI_EDC17,"111 P0607 SPN 522058 FMI 19","Сбой коммуникации Cy146 внутри контроллера.",WEICHAI),
+        TruckBulletinCode(BulletinFamily.WEICHAI_EDC17,"111 P060B SPN 520266 FMI 11","Погрешность АЦП контроллера вне допуска.",WEICHAI),
+        TruckBulletinCode(BulletinFamily.WEICHAI_EDC17,"112 P0643 SPN 3509 FMI 2","Неполадка первой линии питания датчиков.",WEICHAI),
+        TruckBulletinCode(BulletinFamily.WEICHAI_EDC17,"112 P0653 SPN 3510 FMI 2","Неполадка второй линии питания датчиков.",WEICHAI),
+        TruckBulletinCode(BulletinFamily.WEICHAI_EDC17,"112 P0699 SPN 3511 FMI 2","Неполадка третьей линии питания датчиков.",WEICHAI),
+        TruckBulletinCode(BulletinFamily.WEICHAI_WISE15C,"P0223 SPN 29 FMI 3","Высокий уровень сигнала второго канала акселератора.",WEICHAI),
+        TruckBulletinCode(BulletinFamily.WEICHAI_WISE15C,"P0222 SPN 29 FMI 4","Низкий уровень сигнала второго канала акселератора.",WEICHAI),
+        TruckBulletinCode(BulletinFamily.WEICHAI_WISE15C,"P250B SPN 98 FMI 2","Недостоверное измерение уровня масла.",WEICHAI),
+        TruckBulletinCode(BulletinFamily.WEICHAI_WISE15C,"P250D SPN 98 FMI 3","Высокий уровень сигнала датчика уровня масла.",WEICHAI),
+        TruckBulletinCode(BulletinFamily.WEICHAI_WISE15C,"P250C SPN 98 FMI 4","Низкий уровень сигнала датчика уровня масла.",WEICHAI),
+        TruckBulletinCode(BulletinFamily.SINOTRUK_MC_CHINA_VI,"P20DD SPN 524003 FMI 1","Недостаточное давление топлива перед узлом HCI при активной регенерации; регенерация блокируется.",SINOTRUK)
     )
     // Preserve all code components. No conversion of P-code suffixes or MID/PID to SPN.
     fun lookup(family: BulletinFamily,input: String): TruckBulletinCode? {

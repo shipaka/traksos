@@ -4,9 +4,9 @@ import org.junit.Test
 class TruckBulletinCatalogTest {
     @Test fun entriesUniqueAndSourced() {
         val rows=TruckBulletinCatalog.entries
-        assertEquals(28,rows.size)
+        assertEquals(40,rows.size)
         assertEquals(rows.size,rows.map { it.family to it.code }.distinct().size)
-        assertTrue(rows.filter { it.family!=BulletinFamily.SCANIA_EMS_S6 && it.family!=BulletinFamily.KAMAZ_EDC7_BLINK }.all { it.source.startsWith("https://static.nhtsa.gov/") })
+        assertTrue(rows.filter { it.family!=BulletinFamily.SCANIA_EMS_S6 && it.family!=BulletinFamily.KAMAZ_EDC7_BLINK && it.family!=BulletinFamily.WEICHAI_EDC17 && it.family!=BulletinFamily.WEICHAI_WISE15C && it.family!=BulletinFamily.SINOTRUK_MC_CHINA_VI }.all { it.source.startsWith("https://static.nhtsa.gov/") })
         assertEquals(8,rows.count { it.family==BulletinFamily.SCANIA_EMS_S6 })
     }
     @Test fun scaniaOldCodesDoNotConvertAcrossFormats() {
@@ -29,6 +29,18 @@ class TruckBulletinCatalogTest {
         assertTrue(c.lookup(BulletinFamily.KAMAZ_EDC7_BLINK,"2-2-1")!!.description.contains("двух"))
         assertNull(c.lookup(BulletinFamily.KAMAZ_EDC7_BLINK,"221"))
         assertNull(c.lookup(BulletinFamily.SCANIA_EMS_S6,"2-2-1"))
+    }
+    @Test fun chineseCompositeKeysKeepAllComponents() {
+        val c=TruckBulletinCatalog
+        val a=c.lookup(BulletinFamily.WEICHAI_EDC17,"111 P0607 SPN 520201 FMI 19")
+        val b=c.lookup(BulletinFamily.WEICHAI_EDC17,"111 P0607 SPN 522058 FMI 19")
+        assertNotNull(a);assertNotNull(b);assertNotEquals(a!!.description,b!!.description)
+        assertNull(c.lookup(BulletinFamily.WEICHAI_EDC17,"111 P0607"))
+        assertNull(c.lookup(BulletinFamily.WEICHAI_WISE15C,"111 P0607 SPN 520201 FMI 19"))
+        assertNotNull(c.lookup(BulletinFamily.WEICHAI_WISE15C,"P250C SPN 98 FMI 4"))
+        assertNull(c.lookup(BulletinFamily.WEICHAI_WISE15C,"P250C SPN 98 FMI 3"))
+        assertNotNull(c.lookup(BulletinFamily.SINOTRUK_MC_CHINA_VI,"P20DD SPN 524003 FMI 1"))
+        assertNull(c.lookup(BulletinFamily.SINOTRUK_MC_CHINA_VI,"P20DD"))
     }
     @Test fun suffixRequired() {
         val c=TruckBulletinCatalog
