@@ -1,10 +1,12 @@
 // «Мой парк» владельца и вход водителя по QR-наклейке в кабине.
-import { useEffect, useState } from 'react';
-import { get, post, put, patch, rub, fmtTime, API_URL } from '../api.ts';
+import { useEffect, useRef, useState } from 'react';
+import { get, getToken, post, put, patch, rub, fmtTime, API_URL } from '../api.ts';
 import { SERVICES } from '../dict.ts';
 import { useLoad, useAction, useMe, go, Loading, Field, Back, RubInput } from '../ui.tsx';
 import { qrSvg } from '../qr.ts';
 import { Login } from './login.tsx';
+import { FleetCostBoundWorkflow } from './fleetCostBoundWorkflow.tsx';
+import { fleetCostOwnerScope, fleetCostOwnerVehicles } from './fleetCostOwnerScope.ts';
 import { VehicleModelPhoto, vehicleReferencePhoto } from '../vehicleVisual.tsx';
 
 const ALLOW: [string, string, string][] = [
@@ -38,6 +40,19 @@ function InsuranceReminderSettings() {
 }
 
 export function Fleet() {
+  const {me,mode}=useMe();
+  const ownerScope=fleetCostOwnerScope(me,mode),token=getToken();
+  // Remount the existing data loader on an account, role or bearer change.
+  // Only an opaque generation is used as the React key, never the token.
+  const session=useRef({ownerScope,token,generation:0});
+  if(session.current.ownerScope!==ownerScope||session.current.token!==token)
+    session.current={ownerScope,token,generation:session.current.generation+1};
+  const generation=session.current.generation;
+  return <FleetForSession key={generation} costSessionKey={String(generation)}
+    ownerScope={ownerScope} isCurrent={()=>session.current.generation===generation&&getToken()===token&&!!token}/>;
+}
+
+function FleetForSession({costSessionKey,ownerScope,isCurrent}:{costSessionKey:string;ownerScope:string|null;isCurrent:()=>boolean}) {
   const f = useLoad(() => get('/api/fleet'), [], (e) => e.type === 'order' || e.type === 'fleet');
   const { me, reload } = useMe();
   const { busy, run } = useAction();
@@ -53,6 +68,7 @@ export function Fleet() {
   if (me?.owner_id) return <main><div className="empty">Парком управляет владелец машины.</div></main>;
   if (!f.data || !s) return <main><Back to="garage" label="Гараж" /><Loading error={f.error} /></main>;
   const d = f.data;
+  const costGarage=ownerScope&&!f.error&&isCurrent()?fleetCostOwnerVehicles(d.cars):null;
   const decide = async (id: string, approve: boolean) => { if (await run(() => post(`/api/orders/${id}/owner-decision`, { approve }), approve ? 'Подтверждено — ищем исполнителя' : 'Отклонено — водитель увидит в чате')) f.reload(); };
   async function save() {
     const r = await run(() => put('/api/fleet', { mode: s.mode, perOrder: s.perOrder ?? null, perMonth: s.perMonth ?? null, allow: s.allow, edoPdfOnly: d.company.pdfOnly }), 'Сохранено');
@@ -127,6 +143,9 @@ export function Fleet() {
         {qrFor===c.id&&<Sticker car={c}/>}
       </article>)}
     </section>
+    {me&&ownerScope&&costGarage?.length ? <FleetCostBoundWorkflow enabled={true}
+      sessionKey={costSessionKey} ownerId={me.id} garage={costGarage}
+      isCurrent={()=>isCurrent()&&!f.error&&!!ownerScope}/> : null}
     <details className="fleet-mobile-settings">
       <summary>Оплата и разрешения водителей <span aria-hidden="true">⌄</span></summary>
       <div className="fleet-mobile-settings-body">
