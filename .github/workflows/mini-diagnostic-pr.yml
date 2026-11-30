@@ -46,6 +46,9 @@ jobs:
       - name: Verify photographs packaged in debug APK
         working-directory: mini-diagnostic
         run: python tools/prepare_debug_module_photos.py --verify-apk app/build/outputs/apk/debug/app-debug.apk
+      - name: Verify source manifest in debug APK
+        working-directory: mini-diagnostic
+        run: python tools/verify_source_manifest.py app/build/outputs/apk/debug/app-debug.apk
       - uses: actions/upload-artifact@v4
         with:
           name: traksos-mini-diagnostic-demo
@@ -55,6 +58,16 @@ jobs:
       - name: Compile minified unsigned release (no publishing keys)
         working-directory: mini-diagnostic
         run: gradle --no-daemon :app:assembleRelease
+      - name: Verify source manifest in release APK
+        working-directory: mini-diagnostic
+        run: python tools/verify_source_manifest.py app/build/outputs/apk/release/app-release-unsigned.apk --output mini-source-review.json
+      - name: Preserve source manifest review
+        uses: actions/upload-artifact@v4
+        with:
+          name: traksos-mini-source-review
+          path: mini-diagnostic/mini-source-review.json
+          if-no-files-found: error
+          retention-days: 7
       - name: Inspect the actual release APK manifest
         working-directory: mini-diagnostic
         shell: bash

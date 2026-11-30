@@ -1,4 +1,6 @@
 import java.net.URI
+import java.security.MessageDigest
+import groovy.json.JsonOutput
 
 plugins {
     id("com.android.application")
@@ -57,3 +59,31 @@ dependencies {
     implementation("androidx.compose.foundation:foundation:1.7.5")
     testImplementation("junit:junit:4.13.2")
 }
+
+ // Fingerprint the complete handwritten Kotlin source bundle, including the
+ // compiled-in diagnostic dictionaries and their lookup logic. Not a signature.
+val miniSourceRoot = layout.projectDirectory.dir("src/main/java").asFile
+val miniSourceFiles = fileTree(miniSourceRoot) { include("**/*.kt") }
+val miniManifestDir = layout.buildDirectory.dir("generated/miniSourceManifest")
+val generateMiniSourceManifest = tasks.register("generateMiniSourceManifest") {
+    inputs.files(miniSourceFiles).withPathSensitivity(PathSensitivity.RELATIVE)
+    outputs.dir(miniManifestDir)
+    doLast {
+        fun sha(bytes: ByteArray) = MessageDigest.getInstance("SHA-256").digest(bytes)
+            .joinToString("") { "%02x".format(it.toInt() and 255) }
+        val rows = miniSourceFiles.files.map { source ->
+            val relative = source.relativeTo(miniSourceRoot).invariantSeparatorsPath
+            require(relative.matches(Regex("[A-Za-z0-9_./-]+"))) { "Unexpected Mini source path" }
+            mapOf("path" to relative, "sha256" to sha(source.readBytes()))
+        }.sortedBy { it.getValue("path") }
+        require(rows.isNotEmpty())
+        val canonical = rows.joinToString("") { it.getValue("path") + ":" + it.getValue("sha256") + "\n" }
+        val manifest = linkedMapOf("schema" to 1, "scope" to "main-kotlin-sources",
+            "algorithm" to "SHA-256", "bundleSha256" to sha(canonical.toByteArray(Charsets.UTF_8)), "files" to rows)
+        val output = miniManifestDir.get().file("mini-source-manifest.json").asFile
+        output.parentFile.mkdirs()
+        output.writeText(JsonOutput.prettyPrint(JsonOutput.toJson(manifest)) + "\n", Charsets.UTF_8)
+    }
+}
+android.sourceSets.getByName("main").assets.srcDir(miniManifestDir)
+tasks.named("preBuild").configure { dependsOn(generateMiniSourceManifest) }
