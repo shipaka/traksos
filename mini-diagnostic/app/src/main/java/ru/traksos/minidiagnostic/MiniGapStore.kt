@@ -6,6 +6,7 @@ import org.json.JSONObject
 
 // Separate local queue, not a confirmed ECU profile or raw capture archive.
 class MiniGapStore(context:Context){
+    private val app=context.applicationContext
     private val prefs=context.applicationContext.getSharedPreferences("mini_research_queue_v1",Context.MODE_PRIVATE)
     fun read():List<MiniGapEntry>{
         val raw=prefs.getString("rows","[]").orEmpty()
@@ -24,7 +25,7 @@ class MiniGapStore(context:Context){
             }.distinctBy{it.key}
         }.getOrDefault(emptyList())
     }
-    private fun write(rows:List<MiniGapEntry>):Boolean{
+    private fun write(rows:List<MiniGapEntry>,outbox:JSONArray?=null):Boolean{
         val a=JSONArray()
         rows.forEach{r->
             val k=r.key
@@ -37,12 +38,22 @@ class MiniGapStore(context:Context){
         val raw=a.toString()
         if(raw.length>250000)return false
         // Explicit disk result; call from IO dispatcher.
-        return prefs.edit().putString("rows",raw).commit()
+        val edit=prefs.edit().putString("rows",raw)
+        if(outbox!=null)edit.putString("outbox",outbox.toString())
+        return edit.commit()
     }
-    fun save(key:MiniGapKey):Boolean = synchronized(lock){
-        val rows=MiniGapQueue.add(read(),key,System.currentTimeMillis())?:return@synchronized false
-        write(rows)
+    fun save(key:MiniGapKey):Boolean {
+        val ok=synchronized(lock){
+            val rows=MiniGapQueue.add(read(),key,System.currentTimeMillis())?:return@synchronized false
+            if(!prefs.getBoolean("researchEnrolled",false))return@synchronized write(rows)
+            val out=MiniResearchSync.outbox(app)
+            if(out.length()>=1000)return@synchronized false
+            out.put(MiniResearchSync.event(rows.first(),1))
+            write(rows,out)
+        }
+        if(ok)MiniResearchSync.schedule(app)
+        return ok
     }
     fun remove(key:MiniGapKey):Boolean = synchronized(lock){write(read().filterNot{it.key==key})}
-    companion object{private val lock=Any()}
+    companion object{internal val lock=Any()}
 }

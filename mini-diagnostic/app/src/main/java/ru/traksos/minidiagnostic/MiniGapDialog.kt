@@ -31,6 +31,9 @@ fun MiniGapDialog(kind:VehicleKind,initialRoute:AutocomRecordedRoute?=null,
     var part by remember{mutableStateOf("")}
     var hw by remember{mutableStateOf("")}
     var sw by remember{mutableStateOf("")}
+    var syncKey by remember{mutableStateOf("")}
+    var syncEnabled by remember{mutableStateOf(MiniResearchSync.enabled(context))}
+    var pending by remember{mutableIntStateOf(MiniResearchSync.pending(context))}
     var busy by remember{mutableStateOf(false)}
     var message by remember{mutableStateOf("")}
     var pendingRemove by remember{mutableStateOf<MiniGapKey?>(null)}
@@ -53,6 +56,20 @@ fun MiniGapDialog(kind:VehicleKind,initialRoute:AutocomRecordedRoute?=null,
     AlertDialog(onDismissRequest={if(!busy)onClose()},title={Text("Журнал неизвестных ответов")},text={
         Column(Modifier.heightIn(max=530.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(6.dp)){
             Text(kind.title)
+            Text("Отправка на сервер TrakSOS: "+(if(syncEnabled)"включена" else "выключена")+" · ожидают: "+pending)
+            Text("При включении отправляются только поля исследовательского журнала, не весь трафик. Удаление на телефоне не удаляет серверную копию.")
+            if(!syncEnabled){
+                OutlinedTextField(syncKey,{if(it.length<=64)syncKey=it},label={Text("Ключ загрузки из админки")},singleLine=true,enabled=!busy,visualTransformation=androidx.compose.ui.text.input.PasswordVisualTransformation())
+                OutlinedButton(enabled=!busy&&syncKey.length==64,onClick={
+                    busy=true;scope.launch{try{
+                        val ok=withContext(Dispatchers.IO){MiniResearchSync.enable(context,syncKey.trim())}
+                        syncEnabled=MiniResearchSync.enabled(context);pending=MiniResearchSync.pending(context)
+                        message=if(ok)"Отправка включена" else "Ключ, адрес API или очередь требуют проверки"
+                        if(ok)syncKey=""
+                    }finally{busy=false}}
+                }){Text("Разрешаю передачу журнала на сервер")}
+            }else OutlinedButton(enabled=!busy,onClick={MiniResearchSync.disable(context);syncEnabled=false}){Text("Приостановить отправку")}
+            TextButton(onClick={MiniResearchSync.schedule(context);pending=MiniResearchSync.pending(context)}){Text("Обновить статус синхронизации")}
             Text("Отметьте проблему вручную. Не вводите VIN, госномер, серийный номер, персональные данные или весь HEX-ответ.")
             AutocomRecordedRouter.routes(kind).forEach{r->
                 TextButton(onClick={route=r;format=AutocomRecordedFormat.UNKNOWN;tokenKind=MiniGapTokenKind.NONE;token=""},enabled=!busy){
@@ -85,6 +102,7 @@ fun MiniGapDialog(kind:VehicleKind,initialRoute:AutocomRecordedRoute?=null,
                     try{
                         val ok=withContext(Dispatchers.IO){store.save(candidate)}
                         rows=withContext(Dispatchers.IO){store.read()}
+                        pending=MiniResearchSync.pending(context)
                         message=if(ok)"Запись сохранена" else "Лимит или ошибка записи; старые случаи не удалены"
                     }finally{busy=false}
                 }
@@ -100,7 +118,7 @@ fun MiniGapDialog(kind:VehicleKind,initialRoute:AutocomRecordedRoute?=null,
                 Text(k.route.title+" · "+k.format.title+" · "+k.origin.title,style=MaterialTheme.typography.bodySmall)
                 TextButton(onClick={pendingRemove=k},enabled=!busy){Text("Удалить случай")}
             }
-            Text("Локальная очередь. Запись не подтверждает совместимость, не сохраняет весь трафик и не отправляется автоматически.")
+            Text("Исследовательская очередь. Запись не подтверждает совместимость; полный трафик не сохраняется.")
         }
     },confirmButton={TextButton(onClick=onClose,enabled=!busy){Text("Закрыть")}})
 }

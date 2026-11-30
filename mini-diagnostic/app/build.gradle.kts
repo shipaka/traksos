@@ -11,6 +11,8 @@ val hasReleaseSigning = signingValues.all { it != null }
 require(hasReleaseSigning || signingValues.all { it == null }) {
     "Incomplete Mini Diagnostic release signing environment"
 }
+val miniResearchBase = providers.environmentVariable("TRAKSOS_MINI_API_URL").orNull.orEmpty().trimEnd('/')
+require(miniResearchBase.isEmpty() || (java.net.URI(miniResearchBase).let { it.scheme == "https" && it.host != null && it.userInfo == null && it.query == null && it.fragment == null && (it.path.isEmpty() || it.path == "/") })) { "Mini API must be an HTTPS origin" }
 android {
     namespace = "ru.traksos.minidiagnostic"
     compileSdk = 35
@@ -20,6 +22,7 @@ android {
         targetSdk = 35
         versionCode = 2
         versionName = "0.2-demo"
+        buildConfigField("String", "MINI_API_URL", "\""+miniResearchBase+"\"")
     }
     signingConfigs {
         if (hasReleaseSigning) create("privateRelease") {
@@ -38,7 +41,7 @@ android {
             if (hasReleaseSigning) signingConfig = signingConfigs.getByName("privateRelease")
         }
     }
-    buildFeatures { compose = true }
+    buildFeatures { compose = true; buildConfig = true }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -47,6 +50,7 @@ android {
 }
 dependencies {
     implementation("androidx.activity:activity-compose:1.9.3")
+    implementation("androidx.work:work-runtime-ktx:2.9.1")
     implementation("androidx.compose.material3:material3:1.3.1")
     implementation("androidx.compose.foundation:foundation:1.7.5")
     testImplementation("junit:junit:4.13.2")
