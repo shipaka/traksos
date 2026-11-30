@@ -72,3 +72,33 @@ test('PG: opt-in disabled by default even if a real late report exists', async (
     assert.equal(ok(await t.api('GET','/api/orders/'+id,undefined,owner.token)).delayNotice,undefined);
   } finally { await t.close(); }
 });
+
+test('PG: a confirmed empty progressive wave is scoped, redacted and expires', async () => {
+  const t=await setup({orderDelayAdvisoryEnabled:true});
+  try {
+    const owner=await t.login('+79991118891');
+    const master=await t.login('+79991118892','master');
+    const now=t.clock.now(), start=new Date(now.getTime()-2000), until=new Date(now.getTime()+30000);
+    const id=(await t.db.one<{id:string}>(
+      "insert into orders(client_id,created_by,service,zone_id,status,is_sos,estimate,created_at,dispatch_started_at,auction_until,sos_dispatch_stage)" +
+      " values($1,$1,'electric','spb','searching',true,$2,$3,$3,$4,1) returning id",
+      [owner.id,JSON.stringify({callOut:10000}),start,until]))!.id;
+    const evidence={candidates:0,wave:2,delayConstraint:{
+      attemptStartedAtMs:start.getTime(),observedAtMs:now.getTime()-1000,
+      untilMs:until.getTime(),wave:2,reasons:['distance']}};
+    await t.db.query("insert into order_events(order_id,type,data,created_at) values($1,'auction_started',$2,$3)",
+      [id,JSON.stringify(evidence),now]);
+    const path='/api/orders/'+id;
+    const detail=ok(await t.api('GET',path,undefined,owner.token));
+    assert.deepEqual(detail.delayNotice,{trigger:'search_constraints',advisory:{phase:'search',state:'confirmed',reasons:['distance']},validForMs:30000});
+    assert.ok(!JSON.stringify(detail.events).includes('delayConstraint'));
+    const snapshot=(await t.db.one<any>('select * from orders where id=$1',[id]))!;
+    const ownerUser=(await t.db.one<any>('select * from users where id=$1',[owner.id]))!;
+    assert.equal(await readCustomerOrderDelay(t.db,ownerUser,snapshot,until),null);
+    await t.db.query("insert into order_dispatch(order_id,performer_id,rank,status) values($1,$2,100,'bidding')",[id,master.id]);
+    assert.equal(await readCustomerOrderDelay(t.db,ownerUser,snapshot,now),null);
+    await t.db.query("delete from order_dispatch where order_id=$1",[id]);
+    await t.db.query("update orders set sos_dispatch_stage=2 where id=$1",[id]);
+    assert.equal(await readCustomerOrderDelay(t.db,ownerUser,snapshot,now),null);
+  } finally {await t.close();}
+});
