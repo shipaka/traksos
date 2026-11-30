@@ -1,6 +1,6 @@
-import {useEffect,useRef,useState} from 'react';
+import {useEffect,useRef,useState,type ReactNode} from 'react';
 import {ApiError,get,getToken,post} from '../api.ts';
-import {actionRequest,actionText,emptyEstimate,estimateAmounts,requestKey,type EstimateAction,type EstimateDraft} from './stoRepairRevisionActions.ts';
+import {actionRequest,actionText,emptyEstimate,estimateAmounts,requestKey,type EstimateAction,type EstimateDraft,invoiceHandoff,type StoInvoiceHandoff} from './stoRepairRevisionActions.ts';
 import {useMe} from '../ui.tsx';
 
 type Side='station'|'customer';
@@ -98,14 +98,15 @@ function Breakdown({r}:{r:Revision}){
 }
 /** Mount on the authorized booking detail only after coordinated feature
  * activation. Versioned consent is separate from invoice or payment. */
-export function StoRepairRevisionPanel({bookingId}:{bookingId:string}){
+type RenderInvoice=(invoice:StoInvoiceHandoff)=>ReactNode;
+export function StoRepairRevisionPanel({bookingId,renderInvoice}:{bookingId:string;renderInvoice?:RenderInvoice}){
   const {me,mode}=useMe(),token=getToken();
   const side:Side|null=mode==='service'&&me?.roles.includes('service')?'station':
     mode==='client'&&me?.roles.includes('client')&&!me.owner_id?'customer':null;
   if(!me||!token||!side||!uuid.test(bookingId))return null;
-  return <ForBooking key={me.id+':'+token+':'+side+':'+bookingId} token={token} side={side} id={bookingId}/>;
+  return <ForBooking key={me.id+':'+token+':'+side+':'+bookingId} token={token} side={side} id={bookingId} renderInvoice={renderInvoice}/>;
 }
-function ForBooking({token,side,id}:{token:string;side:Side;id:string}){
+function ForBooking({token,side,id,renderInvoice}:{token:string;side:Side;id:string;renderInvoice?:RenderInvoice}){
   const [snapshot,setSnapshot]=useState<Current|null>(null);
   const [versions,setVersions]=useState<History|null>(null);
   const [busy,setBusy]=useState(false);
@@ -125,7 +126,10 @@ function ForBooking({token,side,id}:{token:string;side:Side;id:string}){
     if(!valid())return;
     const first=h.items[0];
     if((s.revision===null)!==(!first)||s.revision&&first&&
-      (s.revision.version!==first.version||s.revision.status!==first.status||s.revision.total!==first.total))
+      (s.revision.version!==first.version||s.revision.status!==first.status||s.revision.total!==first.total||
+       s.revision.work!==first.work||s.revision.parts!==first.parts||s.revision.workDiscount!==first.workDiscount||
+       s.revision.partsDiscount!==first.partsDiscount||s.revision.reason!==first.reason||
+       s.revision.submittedAt!==first.submittedAt||s.revision.decidedAt!==first.decidedAt))
       throw Error('snapshot changed');
     setSnapshot(s);setVersions(h);
   }
@@ -185,6 +189,7 @@ function ForBooking({token,side,id}:{token:string;side:Side;id:string}){
   const disabled=busy||!!pending||!!confirm;
   const open=!!snapshot&&['arrived','diagnostics','in_work','waiting_part','agreeing','ready'].includes(snapshot.bookingStatus);
   const latest=snapshot?.revision;
+  const invoice=side==='station'&&snapshot&&!disabled&&valid()?invoiceHandoff(snapshot):null;
   const fields:[keyof EstimateDraft,string][]=[['work','Работы, ₽'],['parts','Запчасти, ₽'],['workDiscount','Скидка на работы, ₽'],['partsDiscount','Скидка на запчасти, ₽']];
   return <section className="stack" aria-label="Согласование сметы СТО">
     <div className="card stack">
@@ -236,6 +241,11 @@ function ForBooking({token,side,id}:{token:string;side:Side;id:string}){
       <button type="button" className="btn" disabled={busy} onClick={()=>void send(confirm)}>Подтвердить действие</button>
       <button type="button" className="btn ghost" disabled={busy} onClick={()=>setConfirm(null)}>Отмена</button>
     </div>}
+    {renderInvoice&&invoice&&<div key={invoice.kind==='legacy'?'legacy':invoice.expectedRevision+':'+invoice.generation}>
+      {renderInvoice(invoice)}
+    </div>}
+    {renderInvoice&&side==='station'&&!disabled&&snapshot?.bookingStatus==='ready'&&snapshot.finalState==='approved'&&!invoice&&
+      <p className="note" role="status">Согласованная сумма вне допустимого диапазона счёта. Требуется отдельное решение, счёт не выставлен.</p>}
     {versions&&<div className="card stack"><b>История смет</b>
       {!versions.items.length&&<span className="note">История пока пуста.</span>}
       {versions.items.map(r=><details key={r.version}><summary>Версия {r.version} · {revisionLabels[r.status]} · {rub(r.total)}</summary>
