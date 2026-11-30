@@ -30,3 +30,34 @@ class AutocomBenchCaptureTest {
         assertTrue(AutocomBenchCapture.review(List(129){"TX *200"}.joinToString("\n"),BenchCaptureTransport.USB).rejected)
     }
 }
+
+class AutocomBenchComparisonTest {
+    private val clean = "TX *20A\nRX *CDP+\nTX *200\nRX *1 100251\nTX *201\nRX *1 1622"
+    private fun compare(a: String, b: String) = AutocomBenchComparison.compare(
+        AutocomBenchCapture.review(a, BenchCaptureTransport.USB),
+        AutocomBenchCapture.review(b, BenchCaptureTransport.BLUETOOTH))
+    @Test fun matchingMetadataIsOnlyAnObservation() {
+        assertEquals(BenchComparisonOutcome.MATCHING_OBSERVATIONS, compare(clean,clean).outcome)
+        assertFalse(TruckCatalog.liveReadAllowed())
+    }
+    @Test fun differencesAndDuplicateConflictsAreDetected() {
+        assertEquals(BenchComparisonOutcome.CONFLICT,compare(clean,clean.replace("1622","1623")).outcome)
+        assertEquals(BenchComparisonOutcome.CONFLICT,compare(clean,clean+"\nTX *200\nRX *1 9").outcome)
+        assertEquals(BenchComparisonOutcome.CONFLICT,compare(clean,clean.replace("*1 1622","*0 1622")).outcome)
+    }
+    @Test fun missingOrUnmatchedDataCannotPass() {
+        assertEquals(BenchComparisonOutcome.INCOMPLETE,compare(clean,"TX *20A\nRX *CDP+").outcome)
+        assertEquals(BenchComparisonOutcome.INCOMPLETE,compare(clean,clean+"\nRX *1 1").outcome)
+        assertEquals(BenchComparisonOutcome.INCOMPLETE,compare(clean,clean+"\nbroken").outcome)
+        assertEquals(BenchComparisonOutcome.INCOMPLETE,compare(clean,"X".repeat(8193)).outcome)
+    }
+    @Test fun unknownTransportCannotPass() {
+        val r=AutocomBenchComparison.compare(AutocomBenchCapture.review(clean,BenchCaptureTransport.UNKNOWN),
+            AutocomBenchCapture.review(clean,BenchCaptureTransport.BLUETOOTH))
+        assertEquals(BenchComparisonOutcome.INCOMPLETE,r.outcome)
+    }
+    @Test fun voltageDifferencesDoNotIdentifyTheAdapter() {
+        assertEquals(BenchComparisonOutcome.MATCHING_OBSERVATIONS,
+            compare(clean+"\nTX *203\nRX *0 1362",clean+"\nTX *203\nRX *1 1366").outcome)
+    }
+}

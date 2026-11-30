@@ -56,3 +56,48 @@ object AutocomBenchCapture {
         return BenchCaptureReview(transport,found.toList(),issues.toList(),ignored,false)
     }
 }
+
+enum class BenchComparisonOutcome { INCOMPLETE, CONFLICT, MATCHING_OBSERVATIONS }
+data class BenchComparison(val outcome: BenchComparisonOutcome, val notes: List<String>)
+
+// Compare metadata-only excerpts, never authenticate a device or authorize ECU traffic.
+object AutocomBenchComparison {
+    private val required = listOf(BenchMetaKey.DEVICE, BenchMetaKey.SERIAL, BenchMetaKey.FIRMWARE)
+    fun compare(usb: BenchCaptureReview, bluetooth: BenchCaptureReview): BenchComparison {
+        val notes = mutableListOf<String>()
+        var incomplete = false
+        var conflict = false
+        if (usb.transport != BenchCaptureTransport.USB || bluetooth.transport != BenchCaptureTransport.BLUETOOTH)
+            return BenchComparison(BenchComparisonOutcome.INCOMPLETE, listOf("Нужны отдельные записи USB и Bluetooth"))
+        for ((label, review) in listOf("USB" to usb, "Bluetooth" to bluetooth)) {
+            if (review.rejected || review.issues.isNotEmpty() || review.ignored != 0) {
+                incomplete = true
+                notes.add("$label: нужны чистые фрагменты обмена метаданными без пропусков")
+            }
+        }
+        for (key in required) {
+            val a = usb.observations.filter { it.key == key }.map { it.value }.distinct()
+            val b = bluetooth.observations.filter { it.key == key }.map { it.value }.distinct()
+            if (a.size > 1 || b.size > 1 || (a.size == 1 && b.size == 1 && a != b)) {
+                conflict = true
+                notes.add(key.name + ": несовпадение значений")
+            } else if (a.isEmpty() || b.isEmpty()) {
+                incomplete = true
+                notes.add(key.name + ": нет наблюдения в одной или обеих записях")
+            } else {
+                notes.add(key.name + ": значения совпадают")
+                val ap = usb.observations.filter { it.key == key }.map { it.prefix }.toSet()
+                val bp = bluetooth.observations.filter { it.key == key }.map { it.prefix }.toSet()
+                if (ap != bp || ap.size > 1 || bp.size > 1) {
+                    conflict = true
+                    notes.add(key.name + ": различаются префиксы ответа")
+                }
+            }
+        }
+        return BenchComparison(when {
+            conflict -> BenchComparisonOutcome.CONFLICT
+            incomplete -> BenchComparisonOutcome.INCOMPLETE
+            else -> BenchComparisonOutcome.MATCHING_OBSERVATIONS
+        }, notes.toList())
+    }
+}

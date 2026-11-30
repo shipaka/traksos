@@ -13,6 +13,9 @@ fun AutocomBenchDialog(onClose: () -> Unit) {
     var capture by remember { mutableStateOf("") }
     var transport by remember { mutableStateOf(BenchCaptureTransport.UNKNOWN) }
     var review by remember { mutableStateOf<BenchCaptureReview?>(null) }
+    var usbCapture by remember { mutableStateOf("") }
+    var bluetoothCapture by remember { mutableStateOf("") }
+    var comparison by remember { mutableStateOf<BenchComparison?>(null) }
     AlertDialog(onDismissRequest=onClose,title={ Text("Записанный обмен Autocom") },
         text={
             Column(Modifier.heightIn(max=530.dp).verticalScroll(rememberScrollState()),
@@ -34,6 +37,29 @@ fun AutocomBenchDialog(onClose: () -> Unit) {
                 },label={ Text("Запись обмена") },minLines=4,maxLines=8,modifier=Modifier.fillMaxWidth())
                 Button(onClick={ review=AutocomBenchCapture.review(capture,transport) },
                     enabled=capture.isNotBlank(),modifier=Modifier.fillMaxWidth()) { Text("Разобрать") }
+                HorizontalDivider()
+                Text("Сверка USB и Bluetooth (один и тот же адаптер)")
+                Text("Вставьте два отдельных фрагмента с метаданными. Совпадение не подтверждает подлинность и не разрешает чтение ЭБУ.")
+                OutlinedTextField(value=usbCapture,onValueChange={
+                    if(it.length<=8192) { usbCapture=it; comparison=null }
+                },label={ Text("Фрагмент USB") },minLines=2,maxLines=5,modifier=Modifier.fillMaxWidth())
+                OutlinedTextField(value=bluetoothCapture,onValueChange={
+                    if(it.length<=8192) { bluetoothCapture=it; comparison=null }
+                },label={ Text("Фрагмент Bluetooth") },minLines=2,maxLines=5,modifier=Modifier.fillMaxWidth())
+                OutlinedButton(onClick={
+                    comparison=AutocomBenchComparison.compare(
+                        AutocomBenchCapture.review(usbCapture,BenchCaptureTransport.USB),
+                        AutocomBenchCapture.review(bluetoothCapture,BenchCaptureTransport.BLUETOOTH))
+                },enabled=usbCapture.isNotBlank() && bluetoothCapture.isNotBlank(),modifier=Modifier.fillMaxWidth()) { Text("Сопоставить записи") }
+                comparison?.let { compared ->
+                    Text(when(compared.outcome) {
+                        BenchComparisonOutcome.MATCHING_OBSERVATIONS -> "Метаданные совпадают; требуется стендовая проверка"
+                        BenchComparisonOutcome.CONFLICT -> "Обнаружено расхождение"
+                        BenchComparisonOutcome.INCOMPLETE -> "Недостаточно чистых данных"
+                    })
+                    compared.notes.forEach { Text(it) }
+                    Text("Транспорт и происхождение записей указываются вручную; живой обмен не подтверждён.")
+                }
                 review?.let { result ->
                     Text("Наблюдений: "+result.observations.size+" · пропущено: "+result.ignored)
                     result.observations.forEach { observation ->
