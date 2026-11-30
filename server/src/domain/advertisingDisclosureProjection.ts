@@ -54,6 +54,15 @@ export function projectAdvertisingDisclosure(report:unknown,evidence:unknown,pol
     if(!buckets.has(v.bucket)||coverage.has(v.bucket))throw Error('Invalid advertising disclosure evidence bucket');
     coverage.set(v.bucket,v);
   }
+  for(const v of verified){
+    const c=coverage.get(v.bucket);
+    if(!c)continue;
+    for(const k of ['visits','registrations','submittedOrders','paidOrders'] as const){
+      const subjects=c[k],events=v[k];
+      if(subjects!==null&&events!==null&&subjects>events)
+        throw Error('Invalid advertising disclosure subject count');
+    }
+  }
   const visible=verified.filter(v=>{
     const c=coverage.get(v.bucket);
     return !!c&&fields.some(k=>v[k]!==null)&&fields.every(k=>
