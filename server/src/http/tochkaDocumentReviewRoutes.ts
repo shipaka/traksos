@@ -1,8 +1,13 @@
+import {z} from 'zod';
 import type {Db} from '../db/index.ts';
-import {bad,forbidden,type Router,type AuthedCtx} from './router.ts';
+import {bad,forbidden,parse,type Router,type AuthedCtx} from './router.ts';
 import {readTochkaDocumentReview} from '../services/tochkaDocumentReview.ts';
 
+import {invoiceReviewDecisions,readTochkaDecisionHistory,recordTochkaDecision} from '../services/tochkaDocumentDecision.ts';
+
 const path='/api/admin/tochka-document-review';
+const decisionBody=z.object({requestId:z.string().uuid(),evidenceVersion:z.string().regex(/^[0-9a-f]{64}$/),
+  expectedLastDecisionId:z.string().regex(/^[1-9][0-9]{0,18}$/).nullable(),decision:z.enum(invoiceReviewDecisions)}).strict();
 function listLimit(query:URLSearchParams){
   let count=0;
   query.forEach((value,key)=>{
@@ -31,5 +36,15 @@ export function registerTochkaDocumentReviewRoutes(r:Router,db:Db,enabled=false)
   r.get(path,['admin'],(c:AuthedCtx)=>{
     if(!active)throw forbidden('Проверка счетов не подключена');
     return readTochkaDocumentReview(db,c.user,listLimit(c.query));
+  });
+  r.get(path+'/:paymentId/history',['admin'],(c:AuthedCtx)=>{
+    if(!active)throw forbidden('Проверка счетов не подключена');
+    const limit=c.query.toString()?listLimit(c.query):50;
+    return readTochkaDecisionHistory(db,c.user,c.params.paymentId,limit);
+  });
+  r.post(path+'/:paymentId/decision',['admin'],(c:AuthedCtx)=>{
+    if(!active)throw forbidden('Проверка счетов не подключена');
+    if(c.query.toString())throw bad('invalid_query','Параметры запроса не поддерживаются');
+    return recordTochkaDecision(db,c.user,c.params.paymentId,parse(decisionBody,c.body));
   });
 }
