@@ -21,6 +21,7 @@ import { RefundForm, payStatus } from './adminUser.tsx';
 import { VehiclePhotoLink } from '../vehicleVisual.tsx';
 import { OrderPhotoGallery } from './orderPhotos.tsx';
 import { usePrivateRead } from './privateRead20261124.ts';
+import { MasterOnsitePanel } from './masterOnsitePanel.tsx';
 
 type PerformerOrderTab = 'order' | 'client' | 'finance' | 'chat' | 'history' | 'vehicle';
 export function Order({id,initialTab='order'}:{id:string;initialTab?:PerformerOrderTab}) {
@@ -51,7 +52,7 @@ function OrderForSession({id,initialTab,userId}:{
     const timer = window.setTimeout(() => document.getElementById('order-chat')?.scrollIntoView({ behavior: 'auto', block: 'start' }), 60);
     return () => window.clearTimeout(timer);
   }, [id, !!o.data]); // eslint-disable-line
-  const { mode } = useMe();
+  const { mode, me } = useMe();
   const [ptab, setPtab] = useState<PerformerOrderTab>(initialTab);
   // Keep only the panel's open/closed preference across a same-order refresh.
   // Private data and drafts still unmount while authorization is rechecked.
@@ -106,6 +107,9 @@ function OrderForSession({id,initialTab,userId}:{
 
       {!isConsult && d.you !== 'candidate' && <Steps status={d.status} service={d.service} events={d.events} unilateralStatus={d.unilateralClosure?.status} />}
       {isPerformer && (isConsult ? <ConsultFinish d={d} onDone={o.reload} /> : <PerformerActions d={d} onDone={o.reload} />)}
+      {isPerformer && mode==='performer' && me?.roles.includes('master') &&
+        ['electric','diag','air','autonomy','tyre','hydraulics'].includes(d.service) &&
+        ['arrived','working'].includes(d.status) && <MasterOnsitePanel orderId={id}/> }
       {isConsult && !isPerformer && d.you !== 'candidate' && <ConsultClient d={d} />}
       {d.consultFrom?.hint && <ConsultHintCard from={d.consultFrom} />}
       {d.status === 'no_performer' && d.you === 'client' && <Retry id={id} reason={d.absenceReason} onDone={o.reload} />}
