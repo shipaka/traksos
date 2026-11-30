@@ -1,3 +1,4 @@
+import { AdminBreakEven } from './adminBreakEven.tsx';
 import '../adminExperience.css';
 import { ApprovedEmptyScene } from '../approvedEmptyScene.tsx';
 import { AdminServices } from './base.tsx';
@@ -283,6 +284,7 @@ function Payments() {
         <b>Выплаты исполнителям</b>
         <div className="banner warn">Автоматические банковские выплаты ещё не подключены. Отправка заблокирована: тестовые суммы нельзя отмечать реальными переводами.</div>
       </div>
+      <AdminBreakEven />
       <div className="card">
         <b>Отчёт агента</b>
         <div className="compose">
