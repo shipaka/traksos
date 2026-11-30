@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import type { Db } from '../db/index.ts';
-import { bad, parse, type Router, type AuthedCtx } from './router.ts';
+import { bad, forbidden, parse, type Router, type AuthedCtx } from './router.ts';
 import { listPerformerExpenses, performerExpensePeriod, recordPerformerExpense,
   correctPerformerExpense, voidPerformerExpense } from '../services/performerExpenses.ts';
 
@@ -36,6 +36,12 @@ function visible(row:Awaited<ReturnType<typeof recordPerformerExpense>>) {
 // registration here. Do not enable until account/privacy lifecycle is reviewed.
 export function registerPerformerExpenseRoutes(r:Router,db:Db,enabled=false) {
   if(enabled!==true||db.driver!=='pg')return;
+  r.get(path+'/capability',['master','tow'],async(c:AuthedCtx)=>{
+    query(c,[]);
+    const actor=await db.one("select id from users where id=$1 and status='active' and deleted_at is null and delete_requested_at is null and admin_preview_until is null and ('master'=any(roles) or 'tow'=any(roles))",[c.user.id]);
+    if(!actor)throw forbidden('Расходы доступны только действующему исполнителю');
+    return {enabled:true,version:1};
+  });
   r.get(path+'/period',['master','tow'],(c:AuthedCtx)=>{
     const p=period(query(c,['fromDate','untilDate']));
     return performerExpensePeriod(db,c.user.id,p.fromDate,p.untilDate);
