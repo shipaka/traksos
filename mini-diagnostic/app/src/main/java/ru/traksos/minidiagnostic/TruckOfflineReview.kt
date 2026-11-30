@@ -4,17 +4,19 @@ import java.util.Locale
 
 enum class TruckOfflineProtocol(val title:String) {
     DM1("J1939 DM1 — активные"), DM2("J1939 DM2 — сохранённые"),
-    J1587("J1708/J1587 PID 194"), UDS("UDS — готовый ответ")
+    J1587("J1708/J1587 PID 194"), UDS("UDS — готовый ответ"),
+    CAN_CAPTURE("J1939 — запись CAN (DM1/DM2)")
 }
-enum class TruckReviewOutcome { RECORDS, EMPTY_OBSERVATION, COUNT_ONLY, NEGATIVE, UNSUPPORTED, INVALID }
+enum class TruckReviewOutcome { RECORDS, EMPTY_OBSERVATION, COUNT_ONLY, NEGATIVE, UNSUPPORTED, INVALID, PARTIAL, NO_OBSERVATION }
 data class TruckReview(val protocol:TruckOfflineProtocol, val outcome:TruckReviewOutcome,
-    val source:String?, val rawHex:String?, val details:List<String>, val unknownCount:Int=0)
+    val source:String?, val rawHex:String?, val details:List<String>, val unknownCount:Int=0, val rawCapture:String?=null)
 object TruckOfflineReview {
     const val MAX_INPUT = 16384
     private fun hex(bytes:List<Int>)=bytes.joinToString("") { String.format(Locale.ROOT,"%02X",it) }
     fun decode(protocol:TruckOfflineProtocol, input:String, sourceText:String=""):TruckReview {
         fun invalid(reason:String,raw:String?=null,source:String?=null)=
             TruckReview(protocol,TruckReviewOutcome.INVALID,source,raw,listOf(reason))
+        if(protocol==TruckOfflineProtocol.CAN_CAPTURE) return decodeCapture(input)
         if(input.length>MAX_INPUT) return invalid("Слишком длинный ввод")
         val s=input.trim()
         val compact=if(s.any(Char::isWhitespace)) {
@@ -30,6 +32,7 @@ object TruckOfflineReview {
         fun result(outcome:TruckReviewOutcome,source:String?,details:List<String>,unknown:Int=0)=
             TruckReview(protocol,outcome,source,raw,details,unknown)
         return when(protocol) {
+            TruckOfflineProtocol.CAN_CAPTURE -> error("Capture handled before HEX decoding")
             TruckOfflineProtocol.DM1,TruckOfflineProtocol.DM2 -> {
                 val sa=sourceText.trim().toIntOrNull()?.takeIf { it in 0..253 }
                     ?: return invalid("Укажите адрес источника J1939 (0–253, десятичный)",raw)
@@ -78,5 +81,68 @@ object TruckOfflineReview {
                     },t.records.size)
             }
         }
+    }
+
+    // One capture / physical bus. Strict normalized text, not an Autocom native export.
+    // Each nonblank row: decimal milliseconds, eight hex CAN ID digits, 1..8 hex bytes.
+    private fun decodeCapture(input:String):TruckReview {
+        val protocol=TruckOfflineProtocol.CAN_CAPTURE
+        fun invalid(reason:String)=TruckReview(protocol,TruckReviewOutcome.INVALID,null,null,listOf(reason))
+        if(input.length>MAX_INPUT) return invalid("Слишком длинная запись CAN")
+        val lines=input.lineSequence().map { it.trim() }.filter { it.isNotEmpty() }.toList()
+        if(lines.isEmpty() || lines.size>512) return invalid("Нужно от 1 до 512 кадров")
+        val receiver=TruckJ1939Bam()
+        val events=mutableListOf<TruckCaptureEvent>()
+        var previous=-1L
+        val normalized=mutableListOf<String>()
+        for((index,line) in lines.withIndex()) {
+            val tokens=line.split(Regex("\\s+"))
+            fun bad()=invalid("Некорректный кадр CAN: строка "+(index+1))
+            if(tokens.size !in 3..10) return bad()
+            val timestamp=tokens[0].takeIf { it.matches(Regex("[0-9]{1,15}")) }?.toLongOrNull() ?: return bad()
+            if(timestamp<previous) return bad()
+            val id=tokens[1].takeIf { it.matches(Regex("[0-9A-Fa-f]{8}")) }?.toLongOrNull(16)
+                ?.takeIf { it<=0x1FFFFFFF }?.toInt() ?: return bad()
+            val bytes=tokens.drop(2)
+            if(bytes.any { !it.matches(Regex("[0-9A-Fa-f]{2}")) }) return bad()
+            val payload=bytes.map { it.toInt(16).toByte() }.toByteArray()
+            events.addAll(receiver.accept(id,true,true,payload,timestamp))
+            previous=timestamp
+            normalized.add(tokens.joinToString(" ").uppercase(Locale.ROOT))
+        }
+        events.addAll(receiver.finish())
+        val details=mutableListOf<String>()
+        var unknown=0
+        var incomplete=0
+        var complete=0
+        for(event in events) when(event) {
+            is TruckCaptureEvent.Incomplete -> {
+                incomplete++
+                details.add("SA "+event.sourceAddress+" / PGN "+event.pgn+" / неполный: "+event.reason)
+            }
+            is TruckCaptureEvent.Complete -> {
+                complete++
+                val report=event.report
+                details.add("SA "+report.sourceAddress+" / "+report.kind.name+" / "+event.transport+" / лампы: "+hex(report.lampBytes))
+                if(report.explicitNoCodes) details.add("Пустой ответ только этого источника")
+                for(code in report.codes) {
+                    unknown++
+                    val label=code.spn?.let { TruckStandardReference.spn(it) }
+                    details.add("SPN "+(code.spn?.toString()?:"старый формат")+
+                        (label?.let { " ("+it+")" }?:"")+" / FMI "+code.fmi+
+                        (TruckStandardReference.j1939Fmi(code.fmi)?.let { " ("+it+")" }?:"")+
+                        " / повторов: "+(code.occurrence?.toString()?:"неизвестно")+" / "+hex(code.raw))
+                }
+            }
+        }
+        val outcome=when {
+            incomplete>0 -> TruckReviewOutcome.PARTIAL
+            unknown>0 -> TruckReviewOutcome.RECORDS
+            complete>0 -> TruckReviewOutcome.EMPTY_OBSERVATION
+            else -> TruckReviewOutcome.NO_OBSERVATION
+        }
+        return TruckReview(protocol,outcome,null,null,
+            listOf("Кадров: "+lines.size+"; полных ответов: "+complete+"; неполных: "+incomplete)+details,
+            unknown,normalized.joinToString("\n"))
     }
 }
