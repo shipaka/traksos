@@ -25,7 +25,7 @@ function parseRead(value:unknown):ReadState {
 
 /** Existing ticket only. Capability is advisory; HTTP still authorizes every
  * read/write. No eager request, global capture, automatic retry or storage. */
-export function SupportDiagnosticThreadPanel({id,canAttach}:{id:string;canAttach:boolean}){
+export function SupportDiagnosticThreadPanel({id,canAttach,origin='support'}:{id:string;canAttach:boolean;origin?:SupportDiagnosticDraft['screen']}){
   const active=useRef<{key:object;token:string;submission:SupportDiagnosticSubmission}|null>(null);
   const inFlight=useRef(false);
   const [read,setRead]=useState<ReadState>({kind:'unloaded'});
@@ -47,7 +47,7 @@ export function SupportDiagnosticThreadPanel({id,canAttach}:{id:string;canAttach
     });
     active.current={key,token,submission};
     return ()=>{submission.dispose();active.current=null;inFlight.current=false;};
-  },[id]);
+  },[id,origin]);
   const valid=(session:NonNullable<typeof active.current>)=>active.current===session&&getToken()===session.token;
   const readNow=async()=>{
     const session=active.current;
@@ -68,7 +68,7 @@ export function SupportDiagnosticThreadPanel({id,canAttach}:{id:string;canAttach
   const capture=()=>{
     if(!canAttach||busy||uncertain||read.kind!=='empty'||!active.current||!valid(active.current))return;
     setApproved(null);setNotice('');
-    const next=makeSupportDiagnosticDraft({screen:'support',platform:native.isApp?'android':'web',
+    const next=makeSupportDiagnosticDraft({screen:origin,platform:native.isApp?'android':'web',
       buildSha:typeof __TRAKSOS_BUILD_REV__==='string'?__TRAKSOS_BUILD_REV__:'',
       capturedAt:new Date().toISOString(),category});
     setDraft(next);
