@@ -43,3 +43,43 @@ test('maintenance passport uses closed canonical records and historical payer bo
     await assert.rejects(read(b.id),status(403));
   }finally{await t.close();}
 });
+
+test('passport continuation preserves microseconds, equal-time ordering and live ownership',{timeout:60000},async()=>{
+  const t=await setup();
+  try{
+    const a=await t.login('+79996542011'),b=await t.login('+79996542012'),sto=await t.login('+79996542013','service');
+    const v=ok(await t.api('POST','/api/vehicles',{brand:'DAF',model:'XF'},a.token));
+    const center=(await t.db.one<{id:string}>("insert into service_centers(owner_id,name,address) values ($1,'Fixture STO','Fixture address') returning id",[sto.id]))!.id;
+    const insertOrder=async(at:string)=>(await t.db.one<{id:string}>(`
+      insert into orders(client_id,created_by,vehicle_id,service,status,completed_at)
+      values ($1,$1,$2,'consult','completed',$3) returning id`,[a.id,v.id,at]))!.id;
+    const same='2026-11-20T12:00:00.123456Z';
+    const first=await insertOrder('2026-11-20T12:00:00.123457Z');
+    const x=await insertOrder(same),y=await insertOrder(same);
+    const booking=(await t.db.one<{id:string}>(`
+      insert into service_bookings(center_id,client_id,created_by,vehicle_id,need,when_day,status,closed_at)
+      values ($1,$2,$2,$3,'other',current_date,'closed',$4) returning id`,[center,a.id,v.id,same]))!.id;
+    const last=await insertOrder('2026-11-20T12:00:00.123455Z');
+    const report=new VehicleMaintenancePassport(t.db);
+    const read=(cursor?:{at:string;source:'order'|'booking';id:string})=>report.read(actor(a.id),{vehicleId:v.id,limit:1,cursor});
+    const initial=await read();
+    assert.equal(initial.items[0].id,first);
+    assert.equal(initial.nextCursor?.at,'2026-11-20T12:00:00.123457Z');
+    await insertOrder('2026-11-21T00:00:00.000000Z');
+    const seen=[initial.items[0].id];
+    let page=initial;
+    for(let i=0;i<4;i++){
+      assert.ok(page.nextCursor);
+      page=await read(page.nextCursor);
+      assert.equal(page.items.length,1);
+      seen.push(page.items[0].id);
+    }
+    assert.deepEqual(seen,[first,booking,...[x,y].sort(),last]);
+    assert.equal(page.hasMore,false);
+    assert.equal(page.nextCursor,null);
+    await assert.rejects(read({...initial.nextCursor!,at:'2026-02-30T12:00:00.000000Z'}),status(400));
+    await t.db.query('update vehicles set owner_id=$2 where id=$1',[v.id,b.id]);
+    await assert.rejects(read(initial.nextCursor!),status(404));
+    assert.deepEqual((await report.read(actor(b.id),{vehicleId:v.id,limit:1,cursor:initial.nextCursor})).items,[]);
+  }finally{await t.close();}
+});
