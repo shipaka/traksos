@@ -1279,7 +1279,7 @@ function GarageMaintenancePassportSession(p:{ownerId:string;vehicleId:string;ses
     <button type="button" className="linkrow" aria-expanded={open} onClick={()=>setOpen(x=>!x)}>
       <span><b>Паспорт обслуживания</b><small>Записи о завершённых работах</small></span><span aria-hidden="true">{open?'˄':'˅'}</span>
     </button>
-    {open&&<VehicleMaintenancePassportBoundPanel enabled={true} ownerId={p.ownerId} vehicleId={p.vehicleId}
+    {open&&<VehicleMaintenancePassportBoundPanel enabled={true} showStatus={true} ownerId={p.ownerId} vehicleId={p.vehicleId}
       sessionKey={p.sessionKey} isCurrent={()=>!invalid.current&&scope.current&&!!token.current&&token.current===getToken()}/>}
   </div>;
 }
