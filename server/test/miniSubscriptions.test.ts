@@ -1,0 +1,22 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {privateReport,registerMiniSubscriptions} from '../src/services/miniSubscriptions.ts';
+import {Router} from '../src/http/router.ts';
+import type {Db} from '../src/db/index.ts';
+const id='12345678-1234-4234-8234-123456789abc';
+const base={id,accountId:id,observedAt:100000,vehicle:'TRUCK',maker:'Volvo',model:'FH',blockLabel:'Неизвестный блок',part:'',route:'TRUCK_PORT',format:'UNKNOWN',origin:'AUTOCOM',outcome:'UNRECOGNIZED',kind:'OFFLINE_IMPORT',details:['Неизвестный формат'],apkVersion:2,location:null};
+test('location is optional, bounded and linked to time',()=>{
+ assert.equal(privateReport.safeParse(base).success,true);
+ assert.equal(privateReport.safeParse({...base,location:{lat:59,lon:18,capturedAt:100000,accuracyM:300}}).success,true);
+ assert.equal(privateReport.safeParse({...base,location:{lat:100,lon:18,capturedAt:100000,accuracyM:10}}).success,false);
+ assert.equal(privateReport.safeParse({...base,location:{lat:59,lon:18,capturedAt:9000000,accuracyM:10}}).success,false);
+ assert.equal(privateReport.safeParse({...base,ownerId:'another'}).success,false);
+ assert.equal(privateReport.safeParse({...base,route:'TRAILER_SIDE'}).success,false);
+});
+test('account routes require session and grant requires admin',()=>{
+ const r=new Router();registerMiniSubscriptions(r,{} as Db);
+ assert.equal(r.match('GET','/api/me/mini-reports')?.route.auth,true);
+ assert.equal(r.match('POST','/api/me/mini-subscription/key')?.route.auth,true);
+ assert.deepEqual(r.match('POST','/api/admin/mini-subscriptions/123')?.route.auth,['admin']);
+ assert.equal(r.match('DELETE','/api/me/mini-reports/123')?.route.auth,true);
+});
