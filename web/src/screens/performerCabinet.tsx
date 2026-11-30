@@ -2,6 +2,7 @@
 // Каждый раздел — своя короткая страница со своей кнопкой «Сохранить», ничего не листается до конца.
 
 import { useState } from 'react';
+import { MasterWorkTimePanel } from './masterWorkTimePanel.tsx';
 import { get, put, post, rub, fmtTime, fmtPhone } from '../api.ts';
 import { BRANDS, BRAND_LEVELS, SERVICES } from '../dict.ts';
 import { FEE_PURPOSE } from '../dict.ts';
@@ -423,6 +424,7 @@ export function MoneySection() {
   return <MoneySectionForUser key={me?.id ?? 'signed-out'} />;
 }
 function MoneySectionForUser() {
+  const {me}=useMe();
   const balance = useLoad(() => get('/api/performer/balance'), [], (e) => e.type === 'balance' || e.type === 'order');
   const ledger = useLoad(() => get('/api/performer/ledger'), [], (e) => e.type === 'balance' || e.type === 'order');
   const [ask, setAsk] = useState<number | null>(null);
@@ -444,6 +446,7 @@ function MoneySectionForUser() {
           <a className="note" href="#/invite">Баллы за приглашения — правила и остаток →</a>
         </div>
       )}
+      {me?.roles.includes('master') && <MasterWorkTimePanel />}
       <PointsPref />
       <span className="label">Операции</span>
       {!ledger.data ? <Loading error={ledger.error} /> : !ledger.data.length ? <div className="empty">Операций пока нет — появятся после первой заявки</div> : (
