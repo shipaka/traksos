@@ -1,3 +1,4 @@
+import {createRegionalDemandCaptureRuntime} from './regionalDemandCaptureRuntime.ts';
 import type {Db} from '../db/index.ts';
 import {createRegionalDemandScopeRegistry} from './regionalDemandScopeRegistry.ts';
 
@@ -18,4 +19,25 @@ export function createRegionalDemandRuntime(db:Db,opts:RuntimeOptions):RuntimeRe
   }catch{
     return {status:'invalid_configuration',registry:undefined};
   }
+}
+
+type CaptureOptions={enabled?:string;intervalMs?:string};
+type CaptureRuntime=ReturnType<typeof createRegionalDemandCaptureRuntime>;
+type CaptureResult={status:'enabled';runtime:CaptureRuntime}|{status:'disabled'|'invalid_configuration';runtime:undefined};
+
+// Independent opt-in: read-only reports may be enabled without writing any
+// observations. A malformed capture configuration must not disable reports.
+export function createRegionalDemandHostCapture(db:Db,demand:RuntimeResult,opts:CaptureOptions,
+  onOutcome?:Parameters<typeof createRegionalDemandCaptureRuntime>[0]['onOutcome']):CaptureResult{
+  if(opts.enabled!=='true'||demand.status!=='enabled'||db.driver!=='pg')
+    return {status:'disabled',runtime:undefined};
+  const raw=opts.intervalMs;
+  if(typeof raw!=='string'||! /^[1-9][0-9]{3,6}$/.test(raw))
+    return {status:'invalid_configuration',runtime:undefined};
+  const intervalMs=Number(raw);
+  if(!Number.isSafeInteger(intervalMs)||intervalMs<1000||intervalMs>3600000)
+    return {status:'invalid_configuration',runtime:undefined};
+  return {status:'enabled',runtime:createRegionalDemandCaptureRuntime({
+    enabled:true,environment:'production',intervalMs,registry:demand.registry,onOutcome
+  })};
 }
