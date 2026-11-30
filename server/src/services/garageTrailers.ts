@@ -3,6 +3,7 @@ import {z} from 'zod';
 import type {Db,Queryable} from '../db/index.ts';
 import {bad,conflict,forbidden,notFound,parse,type Router,type AuthedCtx} from '../http/router.ts';
 import {config} from '../config.ts';
+import {trailerTimeline} from './miniTimeline.ts';
 
 const field=(max:number)=>z.string().trim().max(max).refine(v=>!/[\u0000-\u001f\u007f]/.test(v));
 export const trailerFields=z.object({brand:field(80).refine(v=>v.length>0),model:field(80),year:z.number().int().min(1960).max(2100).nullable(),plate:field(15)}).strict();
@@ -32,6 +33,10 @@ async function owner(q:Queryable,id:string){
  if(!u)throw forbidden('Прицепы добавляет владелец');
 }
 export function registerTrailers(r:Router,db:Db){
+ r.get('/api/me/mini-trailers/:id/timeline',true,async(c:AuthedCtx)=>{
+  const id=parse(z.string().uuid(),c.params.id);
+  return {items:await trailerTimeline(db,c.user,id,await accessibleTrailer(db,c.user.id,id,true))};
+ });
  r.get('/api/me/mini-trailers/:id/couplings',true,async(c:AuthedCtx)=>{
   const id=parse(z.string().uuid(),c.params.id);
   // Past fleet movements are owner-only. Drivers receive current trailer only.

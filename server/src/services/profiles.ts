@@ -1,3 +1,4 @@
+import { diagnosticTimeline } from './miniTimeline.ts';
 import type { Db } from '../db/index.ts';
 import type { SettingsService } from './settings.ts';
 import { bad, forbidden, notFound, type AuthUser } from '../http/router.ts';
@@ -318,7 +319,9 @@ export class ProfilesService {
     for (const r of rows as any[]) { delete r.bill; delete r.call_out_amount; delete r.work_amount; delete r.client_fee_pct; delete r.discount_amount; delete r.discount_reason; delete r.points_fee; }
     rows.sort((a: any, b: any) => +new Date(b.created_at) - +new Date(a.created_at));
     const done = rows.filter((r: any) => r.status === 'completed');
+    const diagnostics = await diagnosticTimeline(this.db,user,id,'truck');
     return {
+      diagnostics,
       vehicle: v,
       summary: {
         total: rows.length, completed: done.length,

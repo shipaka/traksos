@@ -1,0 +1,43 @@
+import type {Queryable} from '../db/index.ts';
+import {notFound,type AuthUser} from '../http/router.ts';
+
+export type MiniTimelineEntry={id:string,kind:'diagnostic'|'received'|'coupled'|'uncoupled',at:string|Date,title:string,subtitle:string|null};
+type VehicleScope='truck'|'trailer';
+
+// Return short allowlisted metadata; never return coordinates, full report, account ID,
+// private notes or a different user's report. Full details stay in the Mini cabinet.
+export async function diagnosticTimeline(q:Queryable,user:AuthUser,id:string,scope:VehicleScope):Promise<MiniTimelineEntry[]>{
+ const column=scope==='truck'?'garage_vehicle_id':'garage_trailer_id';
+ const own=await q.query<MiniTimelineEntry>(`select id::text as id,'diagnostic' as kind,observed_at as at,
+ coalesce(nullif(payload->>'blockLabel',''),'Неизвестный блок') as title,
+ concat_ws(' · ',payload->>'format',payload->>'outcome') as subtitle
+ from mini_private_reports where owner_id=$1 and ${column}=$2
+ order by observed_at desc,id desc limit 100`,[user.id,id]);
+ if(scope!=='truck'||user.owner_id||!user.roles.includes('client'))return own;
+ const received=await q.query<MiniTimelineEntry>(`select s.id::text as id,'received' as kind,s.shared_at as at,
+ coalesce(nullif(s.summary->>'blockLabel',''),'Неизвестный блок') as title,
+ concat_ws(' · ',s.summary->>'format',s.summary->>'outcome') as subtitle
+ from mini_shared_reports s join orders o on o.id::text=s.order_id and o.client_id::text=s.recipient_id
+ join vehicles v on v.id::text=s.vehicle_id and v.owner_id::text=s.recipient_id
+ where s.recipient_id=$1 and s.vehicle_id=$2 order by s.shared_at desc,s.id desc limit 100`,[user.id,id]);
+ return sortTimeline([...own,...received]).slice(0,100);
+}
+export function sortTimeline<T extends {at:string|Date,id:string,kind:string}>(items:T[]):T[]{
+ return [...items].sort((a,b)=>new Date(b.at).getTime()-new Date(a.at).getTime()||a.kind.localeCompare(b.kind)||a.id.localeCompare(b.id));
+}
+// Only the owning account sees past coupling intervals. Current driver gets
+// their personal diagnostic metadata, not fleet movements.
+export async function trailerTimeline(q:Queryable,user:AuthUser,id:string,authorized:boolean):Promise<MiniTimelineEntry[]>{
+ if(!authorized)throw notFound('Прицеп недоступен');
+ const rows=await diagnosticTimeline(q,user,id,'trailer');
+ if(user.owner_id||user.roles.includes('driver')||!user.roles.includes('client'))return rows;
+ const couplings=await q.query<{id:string,started_at:string|Date,ended_at:string|Date|null,label:string|null}>(`
+ select g.id,g.started_at,g.ended_at,case when v.id is not null then concat_ws(' · ',v.brand,v.model,v.plate) end as label
+ from garage_couplings g left join vehicles v on v.id=g.truck_id and v.owner_id::text=g.owner_id
+ where g.owner_id=$1 and g.trailer_id=$2 order by g.started_at desc,g.id desc limit 100`,[user.id,id]);
+ for(const g of couplings){
+  rows.push({id:g.id,kind:'coupled',at:g.started_at,title:'Сформирована сцепка',subtitle:g.label});
+  if(g.ended_at)rows.push({id:g.id,kind:'uncoupled',at:g.ended_at,title:'Сцепка завершена',subtitle:g.label});
+ }
+ return sortTimeline(rows).slice(0,100);
+}

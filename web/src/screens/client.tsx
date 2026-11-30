@@ -1,4 +1,5 @@
 import { GarageTrailers } from './garageTrailers.tsx';
+import { DiagnosticTimelineContent,type DiagnosticTimelineItem } from './miniTimeline.tsx';
 import { useEffect, useState, type ReactNode } from 'react';
 import { get, post, postOrder, put, patch, del, rub, fmtTime, fmtPhone } from '../api.ts';
 import { SERVICES, SYMPTOMS, TIERS, STATUS, CONSULT_CONF, ON_SITE, seriesHint } from '../dict.ts';
@@ -1319,19 +1320,23 @@ function VehicleHistory({ id,initialOpen=false }: { id: string; initialOpen?:boo
       Повторить загрузку истории
     </button>
   </div>:null;
-  if (!d.items.length) return <span className="note">История пока пустая — здесь будут все вызовы по этой машине и что делали мастера.</span>;
-  const last = d.summary.lastAt ? fmtTime(d.summary.lastAt) : '';
+  const diagnosticRows:DiagnosticTimelineItem[]=d.diagnostics??[];
+  const timeline=[...d.items.map((o:any)=>({type:'repair' as const,at:o.created_at,id:o.id,o})),...diagnosticRows.map(item=>({type:'diagnostic' as const,at:item.at,id:item.kind+':'+item.id,item}))].sort((a,b)=>+new Date(b.at)-+new Date(a.at)||a.id.localeCompare(b.id));
+  if (!timeline.length) return <span className="note">История пока пустая — здесь будут вызовы, ремонты и диагностики.</span>;
+  const last = fmtTime(timeline[0].at);
   return (
     <div className="stack" style={{ gap: 8 }}>
       <button type="button" className="linkrow" onClick={() => setOpen(!open)} aria-expanded={open}>
-        <span><b>История · {d.summary.total} {d.summary.total === 1 ? 'обращение' : d.summary.total < 5 ? 'обращения' : 'обращений'}</b>
+        <span><b>История · обращений {d.summary.total} · диагностик {diagnosticRows.length}</b>
           <small>последнее {last}{d.summary.spent != null && d.summary.spent > 0 ? ` · всего ${rub(d.summary.spent)}` : ''}</small></span>
         <span aria-hidden="true">{open ? '˄' : '˅'}</span>
       </button>
       {open && (
         <ol className="tl">
-          {d.items.map((o: any) => (
-            <li key={o.id}>
+          {timeline.map(entry => {
+            if(entry.type==='diagnostic')return <li key={entry.id}><i className="ok"/><DiagnosticTimelineContent item={entry.item} href={'#/mini-diagnostic/'+encodeURIComponent(id)}/></li>;
+            const o=entry.o;
+            return <li key={'repair:'+o.id}>
               <i className={o.status === 'completed' ? 'ok' : o.status === 'cancelled' || o.status === 'no_performer' ? 'off' : 'now'} />
               <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0, flex: 1 }}>
               <a href={o.kind === 'service' ? `#/booking/${o.id}` : `#/order/${o.id}`} style={{ textDecoration: 'none', color: 'inherit', display: 'flex', flexDirection: 'column' }}>
@@ -1351,8 +1356,8 @@ function VehicleHistory({ id,initialOpen=false }: { id: string; initialOpen?:boo
                 </details>
               )}
               </div>
-            </li>
-          ))}
+            </li>;
+          })}
         </ol>
       )}
     </div>

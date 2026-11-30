@@ -1,5 +1,6 @@
 import {useEffect,useState} from 'react';
 import {api} from '../api.ts';
+import {TrailerTimeline} from './miniTimeline.tsx';
 type Trailer={id:string,brand:string,model:string,year:number|null,plate:string,archived_at:string|null,revision:number,truck_id:string|null,truck_label:string|null};
 type Truck={id:string,brand:string,model?:string|null,plate?:string|null};
 type Coupling={id:string,truck_id:string,truck_label:string|null,started_at:string,ended_at:string|null};
@@ -19,6 +20,7 @@ export function GarageTrailers({trucks=[],readOnly=false}:{trucks?:Truck[],readO
   {loaded&&!rows.length&&<p>Прицепы ещё не добавлены.</p>}
   {rows.filter(t=>archived||!t.archived_at).map(t=><div key={t.id} className="card stack"><b>{t.brand} {t.model} {t.year??''}</b><span>{t.plate||'Без номера'} {t.archived_at?' · В архиве':''}</span>
     <a className="btn ghost small" href={'#/mini-diagnostic/trailer-'+encodeURIComponent(t.id)}>История диагностик прицепа</a>
+    <TrailerTimeline id={t.id}/>
     <p>{t.truck_label?'Сцепка: '+t.truck_label:'Без сцепки'}</p>
     {!readOnly&&<><div className="row">
       {!t.archived_at&&<button type="button" className="btn ghost small" disabled={busy} onClick={()=>{setCoupling(t);setTruckId(t.truck_id??'');}}>Изменить сцепку</button>}
