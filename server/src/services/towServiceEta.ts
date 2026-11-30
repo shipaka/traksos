@@ -75,11 +75,11 @@ export class TowServiceEta {
     });
   }
 
-  async read(recipientId: string, bookingId: string, towOrderId: string) {
+  async read(recipientId: string, bookingId: string, towOrderId: string, authority: 'recipient' | 'tow' = 'recipient') {
     this.pg();
     const actor = uuid.parse(recipientId), booking = uuid.parse(bookingId), tow = uuid.parse(towOrderId);
     return this.db.tx(async q => {
-      const { basisId } = await requireTowServiceDisclosure(q, actor, booking, tow);
+      const { basisId } = await requireTowServiceDisclosure(q, actor, booking, tow, authority);
       const state = await canonicalReceipt(q, booking, tow);
       const current = await latest(q, basisId);
       const now = this.now();
@@ -92,7 +92,7 @@ export class TowServiceEta {
             guaranteed: false as const, elapsed: new Date(current.estimated_arrival_at).getTime() < now.getTime() }
         : null;
       await q.query('insert into audit_log(actor_id,action,target,data) values($1,$2,$3,$4)',
-        [actor,'tow_service.eta_read',basisId,{revision:current?.revision ?? 0}]);
+        [actor,'tow_service.eta_read',basisId,{revision:current?.revision ?? 0,authority}]);
       return { bookingId: booking, towOrderId: tow, revision: current?.revision ?? 0, eta, receipt };
     });
   }
