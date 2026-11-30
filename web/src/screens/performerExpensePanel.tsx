@@ -6,7 +6,7 @@ import { expenseCategories, expenseAmount, expenseMinor, expenseDraftPayload, va
   type ExpenseAction,type ExpenseDraft,type ExpensePeriod,type ExpenseItem,type ExpenseCursor,type ExpensePage,type ExpenseSummary,type ExpenseCategory } from './performerExpenseView.ts';
 
 const endpoint='/api/performer/expenses';
-type Pending={token:string;action:ExpenseAction;busy:boolean};
+type Pending={token:string;sessionKey:string;action:ExpenseAction;busy:boolean};
 // Survive panel remount within the same tab, not a reload. Never persist
 // personal costs or replay a write automatically. Parent must rotate session
 // identity for role/account changes and must not mount unless authorized.
@@ -32,9 +32,9 @@ function actionPath(a:ExpenseAction){
 type Props=ExpensePeriod&{enabled:boolean;sessionKey:string};
 export function PerformerExpensePanel({enabled,sessionKey,fromDate,untilDate}:Props){
   if(!enabled||!sessionKey||!getToken()||!validExpensePeriod({fromDate,untilDate}))return null;
-  return <ExpensePanelForScope key={sessionKey+':'+fromDate+':'+untilDate} period={{fromDate,untilDate}}/>;
+  return <ExpensePanelForScope key={sessionKey+':'+fromDate+':'+untilDate} period={{fromDate,untilDate}} sessionKey={sessionKey}/>;
 }
-function ExpensePanelForScope({period}:{period:ExpensePeriod}){
+function ExpensePanelForScope({period,sessionKey}:{period:ExpensePeriod;sessionKey:string}){
   const [token]=useState(getToken);
   const mounted=useRef(false);
   const [cursor,setCursor]=useState<ExpenseCursor|null>(null);
@@ -53,8 +53,10 @@ function ExpensePanelForScope({period}:{period:ExpensePeriod}){
   useEffect(()=>{
     mounted.current=true;clearOtherSession();
     const update=()=>{clearOtherSession();refreshPending(n=>n+1);};
+    const committed=()=>{if(scope()){readEpoch.current++;setData(null);setReadError(false);setCursor(null);setRevision(n=>n+1);}};
     window.addEventListener('traksos-expense-pending',update);
-    return ()=>{mounted.current=false;readEpoch.current++;window.removeEventListener('traksos-expense-pending',update);};
+    window.addEventListener('traksos-expense-committed',committed);
+    return ()=>{mounted.current=false;readEpoch.current++;window.removeEventListener('traksos-expense-pending',update);window.removeEventListener('traksos-expense-committed',committed);};
   },[]);
   const refresh=()=>{
     readEpoch.current++;setData(null);setReadError(false);setCursor(null);setRevision(n=>n+1);
@@ -80,9 +82,9 @@ function ExpensePanelForScope({period}:{period:ExpensePeriod}){
     if(!scope()||!token)return;
     clearOtherSession();
     if(a&&pending)return;
-    if(a)pending={token,action:a,busy:false};
+    if(a)pending={token,sessionKey,action:a,busy:false};
     const request=pending;
-    if(!request||request.token!==token||request.busy)return;
+    if(!request||request.token!==token||request.sessionKey!==sessionKey||request.busy)return;
     request.busy=true;setBusy(true);setWriteError(false);setNotice('');
     window.dispatchEvent(new Event('traksos-expense-pending'));
     try{
@@ -92,8 +94,9 @@ function ExpensePanelForScope({period}:{period:ExpensePeriod}){
       if(pending===request)pending=null;
       if(scope()){
         setDraft(null);setEditId(null);setCancelId(null);
-        setNotice('Ответ получен. Обновляем историю и суммы.');refresh();
+        setNotice('Ответ получен. Обновляем историю и суммы.');
       }
+      if(getToken()===token)window.dispatchEvent(new Event('traksos-expense-committed'));
     }catch{
       if(scope()){setWriteError(true);setNotice('Операция не подтверждена. Повторите тот же запрос, не создавая новую запись.');}
     }finally{
@@ -116,7 +119,8 @@ function ExpensePanelForScope({period}:{period:ExpensePeriod}){
     {notice&&<span role="status" className="note">{notice}</span>}
     {retained&&<div className="stack">
       <span className="note">{retained.busy?'Отправляем операцию…':'Есть неподтверждённая операция. Повтор сохранит тот же запрос.'}</span>
-      <button className="btn small" disabled={retained.busy||busy} onClick={()=>void send()}>Повторить тот же запрос</button>
+      <button className="btn small" disabled={retained.busy||busy||retained.sessionKey!==sessionKey} onClick={()=>void send()}>Повторить тот же запрос</button>
+      {retained.sessionKey!==sessionKey&&<span className="note">Вернитесь в исходную сессию. Перед повторным внесением проверьте историю.</span>}
       {writeError&&<span className="note">Не добавляйте такой же расход заново после перезагрузки: сначала проверьте историю.</span>}
     </div>}
     {!data&&<><Loading error={readError?'Не удалось получить расходы':null}/>{readError&&<button className="btn ghost small" onClick={refresh}>Повторить загрузку</button>}</>}
