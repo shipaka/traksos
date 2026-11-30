@@ -37,7 +37,8 @@ export function reconcileFleetDemand(input:DemandExecutionInput){
       const gross=new Map<string,number>();
       for(const i of stock.issues){
         const r=all.get(i.reservationId);
-        if(!r||i.vehicleId!==r.vehicleId||!text(i.id)||issueIds.has(i.id)||!uint(i.quantity)||i.quantity<1||
+        if(!r)return fail();
+        if(i.vehicleId!==r.vehicleId||!text(i.id)||issueIds.has(i.id)||!uint(i.quantity)||i.quantity<1||
           !uint(i.returned)||i.returned>i.quantity)fail();
         issueIds.add(i.id);gross.set(r.id,plus(gross.get(r.id)??0,i.quantity));
         if(reservationIds.has(r.id))issued=plus(issued,i.quantity-i.returned);

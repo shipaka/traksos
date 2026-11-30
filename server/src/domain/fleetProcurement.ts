@@ -58,7 +58,8 @@ export function projectFleetProcurement(scope:ProcurementScope,events:readonly P
       case 'receipt_linked':{
         if(state!=='approved'&&state!=='partially_received')fail('purchase_not_receivable');
         const line=lines.find(l=>l.lineId===e.lineId);
-        if(!line||!text(e.stockEventId)||receiptIds.has(e.stockEventId)||!uint(e.quantity)||e.quantity<1)fail('invalid_purchase_receipt');
+        if(!line)return fail('invalid_purchase_receipt');
+        if(!text(e.stockEventId)||receiptIds.has(e.stockEventId)||!uint(e.quantity)||e.quantity<1)fail('invalid_purchase_receipt');
         const next=(received.get(e.lineId)??0)+e.quantity;
         if(!uint(next)||next>line.quantity)fail('purchase_overreceipt');
         receiptIds.add(e.stockEventId);received.set(e.lineId,next);

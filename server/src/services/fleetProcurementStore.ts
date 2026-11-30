@@ -114,8 +114,10 @@ export class FleetProcurementStore{
       }else next={...base,...c.action};
       const all=[...events,next],request=project(s,all,now);
       if(c.action.kind==='receipt_linked'){
-        await acl.receipt(q,actor,s,project(s,events,now),c.action);
-        const item=request.lines.find(l=>l.lineId===c.action.lineId)!;
+        const receiptAction=c.action;
+        await acl.receipt(q,actor,s,project(s,events,now),receiptAction);
+        const item=request.lines.find(l=>l.lineId===receiptAction.lineId);
+        if(!item)throw conflict('purchase_history_invalid');
         // A stock receipt movement can be attributed to only one purchase
         // line in this organization, including across requests.
         if(!await q.one(`insert into fleet_procurement_receipt_links(organization_id,sku_id,stock_event_id,request_id,line_id)
