@@ -32,9 +32,10 @@ test('HTTP/PG: sharing is explicit, recipient-bound and revocable',async()=>{
     await t.db.query('update orders set performer_id=$2 where id=$1',[o.id,b.id]);
     assert.deepEqual(ok(await t.api('GET',path+'/performer',undefined,b.token)),{reports:[]});
     assert.equal((await t.api('POST',share,{action:'grant',performerId:b.id},c.token)).status,409);
-    assert.deepEqual(ok(await t.api('POST',share,{action:'revoke'},c.token)),{id:note.id,shared:false});
     await t.db.query('update orders set performer_id=$2 where id=$1',[o.id,a.id]);
     assert.deepEqual(ok(await t.api('GET',path+'/performer',undefined,a.token)),{reports:[]});
+    assert.equal((await t.api('POST',share,{action:'grant',performerId:a.id},c.token)).status,409);
+    assert.deepEqual(ok(await t.api('POST',share,{action:'revoke'},c.token)),{id:note.id,shared:false});
   }finally{await t.close();}
 });
 test('HTTP/PG: sharing routes remain absent unless separately opted in',async()=>{
