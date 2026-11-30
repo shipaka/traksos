@@ -11,16 +11,22 @@ import androidx.compose.ui.unit.dp
 @Composable
 fun AutocomBenchDialog(onClose: () -> Unit) {
     var capture by remember { mutableStateOf("") }
+    var timedOpen by remember { mutableStateOf(false) }
     var transport by remember { mutableStateOf(BenchCaptureTransport.UNKNOWN) }
     var review by remember { mutableStateOf<BenchCaptureReview?>(null) }
     var usbCapture by remember { mutableStateOf("") }
     var bluetoothCapture by remember { mutableStateOf("") }
     var comparison by remember { mutableStateOf<BenchComparison?>(null) }
+    if(timedOpen) {
+        AutocomTimedTraceDialog { timedOpen=false }
+        return
+    }
     AlertDialog(onDismissRequest=onClose,title={ Text("Записанный обмен Autocom") },
         text={
             Column(Modifier.heightIn(max=530.dp).verticalScroll(rememberScrollState()),
                 verticalArrangement=Arrangement.spacedBy(8.dp)) {
                 Text("Только локальный разбор записанных строк. Никаких команд в адаптер. Для стендовой записи используйте отдельное питание без подключения к ЭБУ.")
+                OutlinedButton(onClick={timedOpen=true},modifier=Modifier.fillMaxWidth()) { Text("Стендовая запись с временем") }
                 BenchCaptureTransport.entries.forEach { option ->
                     OutlinedButton(onClick={ transport=option; review=null },modifier=Modifier.fillMaxWidth()) {
                         val label=when(option) {
