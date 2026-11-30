@@ -2,9 +2,11 @@ import type { Queryable } from '../db/index.ts';
 import type { AuthUser } from '../http/router.ts';
 import { delayPhase, projectOrderDelay, type OrderDelayAdvisory } from '../domain/orderDelayEvidence.ts';
 import { overdueOrderStage } from './orderSla.ts';
+import { readWaveEvidence } from '../domain/dispatchDelayConstraint.ts';
 
-export type CustomerDelayNotice = { trigger: 'performer_reported' | 'control_interval'; advisory: OrderDelayAdvisory };
-type CurrentOrder = Parameters<typeof overdueOrderStage>[0] & { reported: boolean };
+export type CustomerDelayNotice = { trigger: 'performer_reported' | 'control_interval'; advisory: OrderDelayAdvisory } |
+  { trigger: 'search_constraints'; advisory: OrderDelayAdvisory; validForMs: number };
+type CurrentOrder = Parameters<typeof overdueOrderStage>[0] & { reported: boolean; wave: number; waveData: unknown; activeInvitations: boolean };
 type ExpectedOrder = Pick<CurrentOrder, 'id' | 'status' | 'service' | 'performer_id' |
   'accepted_at' | 'en_route_at' | 'dispatch_started_at'>;
 const stamp = (value: string | Date | null) => value == null ? null : new Date(value).getTime();
@@ -19,6 +21,14 @@ export async function readCustomerOrderDelay(db: Queryable, user: AuthUser,
     `select o.id,o.number,o.service,o.status,o.is_sos,o.client_id,o.created_by,o.performer_id,
        o.created_at,o.dispatch_started_at,o.accepted_at,o.en_route_at,o.arrived_at,
        o.work_started_at,o.amount_proposed_at,o.auction_until,
+       o.sos_dispatch_stage+1 as wave,
+       (select e.data from order_events e where e.order_id=o.id and e.type='auction_started'
+         and e.actor_id is null and e.id>coalesce((select max(b.id) from order_events b
+           where b.order_id=o.id and b.type in ('retry','performer_dropped')),0)
+         order by e.id desc limit 1) as "waveData",
+       (exists(select 1 from order_dispatch d where d.order_id=o.id
+         and d.status in ('queued','ringing','bidding')) or
+        exists(select 1 from bids b where b.order_id=o.id and b.status='active')) as "activeInvitations",
        exists(select 1 from order_events e where e.order_id=o.id and e.type='late'
          and e.actor_id=o.performer_id and e.created_at>=o.accepted_at and e.created_at<=$3
          and e.id>coalesce((select max(b.id) from order_events b where b.order_id=o.id
@@ -38,6 +48,21 @@ export async function readCustomerOrderDelay(db: Queryable, user: AuthUser,
       stamp(row.accepted_at) !== stamp(expected.accepted_at) ||
       stamp(row.en_route_at) !== stamp(expected.en_route_at) ||
       stamp(row.dispatch_started_at) !== stamp(expected.dispatch_started_at)) return null;
+  // The latest current wave may explain an empty search before its deadline.
+  // Never reuse earlier attempts, expired rounds or a round with live offers.
+  const wave = phase === 'search' && row.is_sos && row.dispatch_started_at && row.auction_until
+    ? readWaveEvidence(row.waveData, { orderId: row.id,
+      attemptStartedAtMs: stamp(row.dispatch_started_at)!, nowMs: now.getTime(),
+      untilMs: stamp(row.auction_until)!, wave: row.wave, activeInvitations: row.activeInvitations !== false })
+    : null;
+  if (wave) {
+    const start = stamp(row.dispatch_started_at)!;
+    const advisory = projectOrderDelay({ orderId: row.id, scope: row.id + ':search:' + start,
+      status: row.status, service: row.service, scopeStartedAtMs: start, nowMs: now.getTime(),
+      policy: { maxAgeMs: { dispatch_availability: wave.maxAgeMs, dispatch_distance: wave.maxAgeMs, verified_road_provider: 0 } },
+      observations: wave.observations });
+    if (advisory.state === 'confirmed') return { trigger: 'search_constraints', advisory, validForMs: wave.validForMs };
+  }
   const reported = phase === 'arrival' && row.reported === true && !!row.performer_id;
   const overdue = overdueOrderStage(row, now);
   if (!reported && !overdue) return null;
