@@ -41,6 +41,10 @@ test('authorized report separates day/night demand and all-hour point samples, n
     assert.equal(r.review.regionalShortage,'not_confirmed');
     assert.ok(!JSON.stringify(r).includes(client.id));
     assert.throws(()=>buildRegionalReviewFlags(r.demand.day,r.demand.night,r.supply.history,{...policy,minRecordedAbsences:0}));
+    await t.db.query("update users set deleted_at=now() where id=$1",[admin.id]);
+    await assert.rejects(readRegionalDemandAdminReport(t.db,admin.id,scope,from,until,policy,'production'),(e:any)=>e.status===403);
+    await t.db.query("update users set deleted_at=null where id=$1",[admin.id]);
+    assert.equal((await readRegionalDemandAdminReport(t.db,admin.id,scope,from,until,policy,'production')).coverage,'partial');
     await t.db.query("update users set admin_preview_until=now()+interval '1 day' where id=$1",[admin.id]);
     await assert.rejects(readRegionalDemandAdminReport(t.db,admin.id,scope,from,until,policy,'production'));
   }finally{await t.close();}
