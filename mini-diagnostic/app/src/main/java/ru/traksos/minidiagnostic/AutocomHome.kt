@@ -114,6 +114,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     var benchOpen by remember { mutableStateOf(false) }
     var listenConfirm by remember { mutableStateOf(false) }
     var routeReviewOpen by remember { mutableStateOf(false) }
+    var profileOpen by remember { mutableStateOf(false) }
     fun refresh() {
         devices = runCatching { probe.paired() }.getOrDefault(emptyList())
         selected = null
@@ -141,6 +142,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         dismissButton = { TextButton(onClick = { listenConfirm = false }) { Text("Отмена") } }
     )
     if (benchOpen) AutocomBenchDialog { benchOpen = false }
+    if (profileOpen) TruckEcuProfileDialog(maker?.maker.orEmpty(),family.orEmpty()) { profileOpen = false }
     if (routeReviewOpen) AutocomRecordedRouteDialog(kind,
         listOfNotNull(maker?.maker,family).joinToString(" · ").ifBlank { "Модель не выбрана" }) { routeReviewOpen = false }
     if (offlineOpen) TruckOfflineDialog(listOfNotNull(maker?.maker,family).joinToString(" · ").ifBlank { "Модель не выбрана" }) { offlineOpen=false }
@@ -208,6 +210,8 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 }
             }
             Text("Выбор модели не подтверждает совместимость. Профили ЭБУ ещё проверяются.")
+            OutlinedButton(onClick={profileOpen=true},enabled=!busy && maker!=null && family!=null,
+                modifier=Modifier.fillMaxWidth()) { Text("Профиль ЭБУ и системы") }
             OutlinedButton(onClick={offlineOpen=true},enabled=!busy,modifier=Modifier.fillMaxWidth()) { Text("Разбор записанных ответов и журнал") }
         } else {
             Text("ISO 7638 — через проверенный конвертер ISO 11992; боковой / прямой разъём — только по подтверждённому профилю.")
