@@ -11,6 +11,7 @@ import { AdminDiagnostics } from './adminDiagnostics.tsx';
 import { AdminAccountAccess } from './adminAccountAccess.tsx';
 import { AdminRegistry } from './adminRegistry.tsx';
 import { AdminServiceFinance } from './adminServiceFinance.tsx';
+import { AdminDocumentReview } from './adminDocumentReview.tsx';
 import { useState } from 'react';
 import { useEffect } from 'react';
 import { SupportQueue } from './support.tsx';
@@ -159,7 +160,7 @@ export function Admin({ initialSection }: { initialSection?: string }) {
                 <Dispatch />
               </details>
             </div>}
-            {tab === 'payments' && <Payments />}
+            {tab === 'payments' && <><Payments /><AdminDocumentReview /></>}
             {tab === 'serviceFinance' && <AdminServiceFinance />}
             {tab === 'flagged' && <Flagged />}
             {tab === 'diagnostics' && <AdminDiagnostics />}
