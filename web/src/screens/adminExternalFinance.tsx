@@ -48,8 +48,10 @@ export function AdminExternalFinance(){
   }
   function load(){
     setOpen(true);setAvailable(null);setScopes([]);setGroup('');setSelected([]);setCompareKey('');invalidate();
+    const requestToken=getToken();
     void run(async()=>{
       const a=await get<{available:boolean}>('/api/admin/external-costs/availability');
+      if(requestToken!==getToken())throw Error('Сессия изменилась.');
       if(!a.available)return {available:false,scopes:[] as Scope[],unknown:false};
       const r=await get<{status:string;scopes:Scope[]}>('/api/admin/external-costs/scopes');
       return {available:true,scopes:r.scopes,unknown:r.status!=='available'};
