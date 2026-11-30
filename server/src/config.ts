@@ -17,6 +17,7 @@ export const config = {
   /** Full-fidelity role preview runs on another origin AND another PostgreSQL database. */
   sandboxInstance: env.SANDBOX_INSTANCE === 'true',
   externalFinanceReadEnabled: env.EXTERNAL_FINANCE_READ_ENABLED === 'true',
+  externalFinanceManageEnabled: env.EXTERNAL_FINANCE_MANAGE_ENABLED === 'true',
   sandboxUrl: (env.SANDBOX_URL ?? '').replace(/\/+$/, ''),
   sandboxSharedSecret: env.SANDBOX_SHARED_SECRET ?? '',
 
