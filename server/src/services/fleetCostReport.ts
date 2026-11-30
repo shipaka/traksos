@@ -2,6 +2,7 @@ import {z} from 'zod';
 import type {Db,Queryable} from '../db/index.ts';
 import {bad,forbidden,type AuthUser} from '../http/router.ts';
 import {compareFleetCosts,type Evidence,type Period} from '../domain/fleetCostComparison.ts';
+import {normalizeFleetCostByDistance} from '../domain/fleetCostDistance.ts';
 
 const date=z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(s=>{
   const t=Date.parse(s+'T00:00:00Z');
@@ -29,6 +30,10 @@ const sourceSchema=z.object({
     z.object({actual:coverage,outstanding:coverage}).strict()]),
   evidence:z.array(evidenceSchema).max(10000)
 }).strict();
+const distanceSchema=z.array(z.object({
+  payerId:uuid,vehicleId:uuid,from:date,toExclusive:date,coverage,
+  metres:z.string().regex(/^(0|[1-9]\d{0,29})$/).nullable()
+}).strict().refine(r=>r.coverage!=='complete'||r.metres!==null)).max(1000);
 export type FleetCostRequest=z.infer<typeof requestSchema>;
 export type FleetCostSourceContext=Readonly<{
   payerId:string;vehicleIds:readonly string[];
@@ -39,8 +44,11 @@ export type FleetCostSourceContext=Readonly<{
 // coverage honestly. No default source, inferred paid status or fallback zero.
 export type FleetCostSource=(q:Queryable,context:FleetCostSourceContext)=>Promise<unknown>;
 
+// Like the financial adapter, the optional distance adapter is trusted server
+// composition and must prove exact-period coverage; it cannot be HTTP input.
+export type FleetDistanceSource=(q:Queryable,context:FleetCostSourceContext)=>Promise<unknown>;
 export class FleetCostReport {
-  constructor(private db:Db,private source:FleetCostSource){}
+  constructor(private db:Db,private source:FleetCostSource,private distanceSource?:FleetDistanceSource){}
   async read(actor:AuthUser,input:unknown){
     if(!uuid.safeParse(actor.id).success||actor.status!=='active'||actor.owner_id||
         !actor.roles.includes('client')||actor.roles.includes('driver'))throw forbidden();
@@ -68,7 +76,11 @@ export class FleetCostReport {
         outstandingCoverage:raw.data.coverage[i].outstanding
       })) as [Period,Period];
       const evidence:Evidence[]=raw.data.evidence;
-      return compareFleetCosts({payerId:owner.id,permittedVehicleIds:request.vehicleIds,periods,evidence});
+      const report=compareFleetCosts({payerId:owner.id,permittedVehicleIds:request.vehicleIds,periods,evidence});
+      if(!this.distanceSource)return {...report,distance:null};
+      const distance=distanceSchema.safeParse(await this.distanceSource(q,context));
+      if(!distance.success)throw Error('Invalid canonical fleet distance evidence');
+      return {...report,distance:normalizeFleetCostByDistance(owner.id,report,distance.data)};
     });
   }
 }
