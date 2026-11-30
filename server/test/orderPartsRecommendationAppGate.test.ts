@@ -8,8 +8,13 @@ test('parts recommendation routes are absent without explicit application opt-in
   try {
     const payer=await t.login('+79991230101');
     const vehicle=(await t.db.one<{id:string}>("insert into vehicles(owner_id,brand) values($1,'MAN') returning id",[payer.id]))!.id;
-    const order=(await t.db.one<{id:string}>("insert into orders(client_id,created_by,vehicle_id,service,status) values($1,$1,$2,'electric','searching') returning id",[payer.id,vehicle]))!.id;
+    // A real searching order always has a frozen pricing estimate; the
+    // ordinary detail route reads it even when the optional module is off.
+    const estimate={callOut:500000,hour:200000};
+    const order=(await t.db.one<{id:string}>("insert into orders(client_id,created_by,vehicle_id,service,status,estimate) values($1,$1,$2,'electric','searching',$3::jsonb) returning id",[payer.id,vehicle,JSON.stringify(estimate)]))!.id;
     const detail=ok(await t.api('GET','/api/orders/'+order,undefined,payer.token));
+    assert.equal(detail.status,'searching');
+    assert.equal(detail.limits.usual,estimate.callOut);
     assert.equal(detail.partsRecommendationsAvailable,undefined);
     const path='/api/orders/'+order+'/parts-recommendation';
     assert.equal((await t.api('GET',path,undefined,payer.token)).status,404);
