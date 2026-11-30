@@ -23,6 +23,7 @@ const bundle=await build({
     b.onLoad({filter:/./,namespace:'parts-stub'},()=>({loader:'js',contents:`
       export const getToken=()=>window.__parts.token;
       export class ApiError extends Error{constructor(status,code,message){super(message);this.status=status;this.code=code;}}
+      window.__partsConflict=()=>new ApiError(409,'parts_stale_revision','stale');
       function call(method,path,body){
         return new Promise((resolve,reject)=>window.__parts.calls.push({method,path,body,token:getToken(),resolve,reject}));
       }
@@ -55,7 +56,7 @@ try{
       const settle=(n,value,kind='ok')=>page.evaluate(({n,value,kind})=>{
         const q=window.__parts.calls[n];
         if(kind==='offline')q.reject(Error('offline'));
-        else if(kind==='conflict')q.reject(Object.assign(Error('stale'),{status:409}));
+        else if(kind==='conflict')q.reject(window.__partsConflict());
         else q.resolve(value);
       },{n,value,kind});
       const button=name=>page.getByRole('button',{name,exact:true});
@@ -101,28 +102,33 @@ try{
       await settle(5,{review:{...review,revision:2},replayed:false});
       await page.getByRole('alert').waitFor();
       assert.equal(await button('Повторить тот же запрос').count(),1);
+      await button('Повторить тот же запрос').click();await wait(7);
+      assert.deepEqual(await request(6),await request(5));
+      await settle(6,null,'conflict');
+      await page.getByText('Сервер не принял отправку.',{exact:false}).waitFor();
+      assert.equal(await button('Повторить тот же запрос').count(),0);
       await button('Проверить актуальный список').click();
-      await wait(7);
+      await wait(8);
       const second={...first,revision:2,rows:first.rows.map(row=>({...row,quantity:3}))};
-      await settle(6,{current:{recommendation:second,decisions:null}});
+      await settle(7,{current:{recommendation:second,decisions:null}});
       await page.getByText('Редакция №2 · Ожидает решения клиента',{exact:true}).waitFor();
       await button('Согласовать позиции').click();
       assert.ok(await button('Отправить решения клиента').isDisabled());
       for(const select of await page.getByLabel('Решение',{exact:true}).all())await select.selectOption('accept');
       await button('Отправить решения клиента').click();
-      await wait(8);
-      assert.equal((await request(7)).body.revision,2);
-      await settle(7,{review:(await request(7)).body,replayed:false});
-      await wait(9);await settle(8,{current:{recommendation:second,decisions:(await request(7)).body.rows}});
+      await wait(9);
+      assert.equal((await request(8)).body.revision,2);
+      await settle(8,{review:(await request(8)).body,replayed:false});
+      await wait(10);await settle(9,{current:{recommendation:second,decisions:(await request(8)).body.rows}});
       await page.getByText('Редакция №2 · Решение клиента сохранено',{exact:true}).waitFor();
       assert.equal(await button('Согласовать позиции').count(),0);
 
-      await button('Обновить').click();await wait(10);
+      await button('Обновить').click();await wait(11);
       await page.evaluate(()=>{window.__parts.token='other-session';window.dispatchEvent(new Event('traksos-auth-external-change'));});
-      await settle(9,{current:{recommendation:{...second,rows:second.rows.map(row=>({...row,name:'PRIVATE OLD SESSION'}))},decisions:null}});
+      await settle(10,{current:{recommendation:{...second,rows:second.rows.map(row=>({...row,name:'PRIVATE OLD SESSION'}))},decisions:null}});
       await page.getByRole('region',{name:'Рекомендованные запчасти'}).waitFor({state:'detached'});
       assert.equal(await page.getByText('PRIVATE OLD SESSION').count(),0);
-      assert.equal(await page.evaluate(()=>window.__parts.calls.length),10);
+      assert.equal(await page.evaluate(()=>window.__parts.calls.length),11);
       assert.deepEqual(errors,[]);
       console.log('PASS recommendation panel/editor '+width+'px');
     }finally{await page.close();}
