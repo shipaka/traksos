@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { get, put, post, rub, fmtTime, fmtPhone } from '../api.ts';
 import { BRANDS, BRAND_LEVELS, SERVICES } from '../dict.ts';
 import { FEE_PURPOSE } from '../dict.ts';
+import { PerformerPeriodFinance } from './performerPeriodFinance.tsx';
 import { useLoad, useAction, useMe, go, Loading, Field, RubInput, Back } from '../ui.tsx';
 
 const SPECIALTIES: { id: string; name: string }[] = [
@@ -423,6 +424,7 @@ export function MoneySection() {
   return <MoneySectionForUser key={me?.id ?? 'signed-out'} />;
 }
 function MoneySectionForUser() {
+  const { me, mode } = useMe();
   const balance = useLoad(() => get('/api/performer/balance'), [], (e) => e.type === 'balance' || e.type === 'order');
   const ledger = useLoad(() => get('/api/performer/ledger'), [], (e) => e.type === 'balance' || e.type === 'order');
   const [ask, setAsk] = useState<number | null>(null);
@@ -444,6 +446,7 @@ function MoneySectionForUser() {
           <a className="note" href="#/invite">Баллы за приглашения — правила и остаток →</a>
         </div>
       )}
+      {(me?.roles.includes('master') || me?.roles.includes('tow')) && <PerformerPeriodFinance expenseSessionKey={mode==='performer'&&me?.id ? me.id+':performer:'+me.roles.slice().sort().join(',') : undefined} />}
       <PointsPref />
       <span className="label">Операции</span>
       {!ledger.data ? <Loading error={ledger.error} /> : !ledger.data.length ? <div className="empty">Операций пока нет — появятся после первой заявки</div> : (

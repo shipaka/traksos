@@ -71,6 +71,9 @@ import { WarrantyRecourseService } from './services/warrantyRecourse.ts';
 import { checkAppealToken } from './services/auth.ts';
 import { normalizePhone, sha256 } from './util.ts';
 import { Raw } from './http/router.ts';
+import { registerPerformerLedgerRoutes } from './http/performerLedgerRoutes.ts';
+import { registerPerformerExpenseRoutes } from './http/performerExpenseRoutes.ts';
+import { registerTochkaDocumentReviewRoutes } from './http/tochkaDocumentReviewRoutes.ts';
 import { registerOrderPartsRecommendationRoutes } from './http/orderPartsRecommendationRoutes.ts';
 import { OrderPartsRecommendations } from './services/orderPartsRecommendations.ts';
 import { PaymentsService } from './payments/service.ts';
@@ -102,6 +105,10 @@ export interface Deps {
   towServiceHandoffEnabled?: boolean;
   /** Explicit isolated application opt-in; production entrypoint remains disabled. */
   stoRepairRevisionsEnabled?: boolean;
+  /** Explicit experimental opt-in; production composition leaves this unset. */
+  performerExpensesEnabled?: boolean;
+  /** Read-only local invoice review; explicit server opt-in only. */
+  tochkaDocumentReviewEnabled?: boolean;
 }
 
 const money = z.number().int().nonnegative();
@@ -192,6 +199,9 @@ export function createApp(d: Deps) {
   centers.onDispute = (p) => moderation.open({ kind: 'dispute', title: p.title, text: p.text, openedBy: p.userId, targetId: p.targetId, bookingId: p.bookingId, ticketId: p.ticketId, priority: 1 });
 
   const r = new Router();
+  registerPerformerLedgerRoutes(r, d.db);
+  registerPerformerExpenseRoutes(r, d.db, d.performerExpensesEnabled === true);
+  registerTochkaDocumentReviewRoutes(r,d.db,d.tochkaDocumentReviewEnabled===true);
   if (d.towServiceHandoffEnabled === true && d.db.driver === 'pg') {
     registerTowServiceHandoffRoutes(r, new TowServiceDisclosure(d.db,now), new TowServiceEta(d.db,now));
     registerTowServiceHandoffBindingRoutes(r,d.db,true);
