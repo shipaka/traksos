@@ -101,7 +101,7 @@ export class FleetOwnStockStore{
       if(previous){
         if(previous.actor_id!==actor.id.toLowerCase()||previous.sequence!==cmd.expectedVersion+1||
           JSON.stringify(action.parse(previous.payload))!==JSON.stringify(cmd.action))throw conflict('stock_event_id_reused');
-        return {scope:s,stock:project(s,events,now),replayed:true};
+        return {scope:s,stock:project(s,events,now),eventId:cmd.eventId,replayed:true};
       }
       if(events.length!==cmd.expectedVersion)throw conflict('stock_version_changed');
       if(events.length>=maxEvents)throw conflict('stock_history_limit');
@@ -109,7 +109,7 @@ export class FleetOwnStockStore{
       const all=[...events,next],stock=project(s,all,now);
       await q.query(`insert into fleet_own_stock_events(organization_id,sku_id,sequence,event_id,actor_id,at_ms,payload)
         values($1,$2,$3,$4,$5,$6,$7::jsonb)`,[...params,all.length,next.id,next.actorId,next.atMs,JSON.stringify(cmd.action)]);
-      return {scope:s,stock,replayed:false};
+      return {scope:s,stock,eventId:cmd.eventId,replayed:false};
     });
   }
   // Internal adapter for FleetPartsDemandSource. Caller owns the read-only

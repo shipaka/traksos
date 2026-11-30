@@ -90,7 +90,7 @@ export class FleetProcurementStore{
         const prev=events[index];
         if(prev.actorId!==actor.id.toLowerCase()||index!==c.expectedVersion||
           JSON.stringify(action.parse(originalAction(prev)))!==JSON.stringify(c.action))throw conflict('purchase_event_id_reused');
-        return {scope:s,request:project(s,events,now),replayed:true};
+        return {scope:s,request:project(s,events,now),eventId:c.eventId,replayed:true};
       }
       if(events.length!==c.expectedVersion)throw conflict('purchase_version_changed');
       if(events.length>=1000)throw conflict('purchase_history_limit');
@@ -116,7 +116,7 @@ export class FleetProcurementStore{
       const {id:_id,actorId:_actor,atMs:_at,...body}=next;
       await q.query(`insert into fleet_procurement_events(organization_id,request_id,sequence,event_id,actor_id,at_ms,payload)
         values($1,$2,$3,$4,$5,$6,$7::jsonb)`,[...params,all.length,next.id,next.actorId,next.atMs,JSON.stringify(body)]);
-      return {scope:s,request,replayed:false};
+      return {scope:s,request,eventId:c.eventId,replayed:false};
     });
   }
 }
