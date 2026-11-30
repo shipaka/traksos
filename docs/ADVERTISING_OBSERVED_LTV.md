@@ -80,3 +80,39 @@ gates. Do not mount the exact report directly in the administrator UI or CSV.
 
 Three PostgreSQL regression scenarios authored; not executed/typechecked.
 No production data or financial operations have been accessed.
+
+
+## Canonical ledger posting evidence (third stage)
+
+The internal `readAdvertisingLtvLedgerEvidence` reads existing
+`ledger_entries` through the historical payer on `orders.client_id`, using
+only explicitly attributed cohort members supplied by a trusted acquisition
+reader. It does not derive acquisition from order dates, current role, or
+`commission_campaigns` (which are pricing promotions, not advertising sources).
+The query uses parameter-bound payer IDs and acquisition timestamps and an
+exclusive UTC observation cutoff in the existing read-only report snapshot.
+Input is capped at 10,000 cohort members and output at 10,000 postings;
+excess evidence fails instead of producing truncated sums.
+
+Only order-linked platform postings are examined. Fee and negative refund
+postings with a consistent linked payment, non-cash order and an order created
+after or at acquisition are isolated as *candidate posted amounts*. Known
+mock provider labels are excluded; absent payment links, mismatched order
+links, legacy cash, earlier orders and other posting kinds remain
+unclassified. A provider label and a local ledger posting are not proof of
+receipt, actual settlement, completeness, or valid revenue recognition.
+No payer/ledger IDs or raw notes are returned by the diagnostic calculation.
+No attempt is made to account for orderless postings or infer missing links.
+
+`createPartialLtvLedgerFinanceReader` connects this evidence scan to the
+existing finance slice contract, deliberately returning null net commission
+and null paying customer count with partial coverage. It must not be used
+as a final revenue source. Diagnostic totals are internal only; even an
+empty scan cannot establish zero confirmed income. A trusted reconciliation
+reader must verify bank/provider evidence, unlinked/grouped posting treatment,
+adjustments, test exclusions, coverage and distinct paid customers before
+publishing financial metrics. The historical cohort/consent reader and
+retention policy are still required. No new ledger or financial mutation.
+
+Three scenarios authored (two synthetic, one PostgreSQL); not executed or
+typechecked. No live data, actual provider request, app/UI or activation.
