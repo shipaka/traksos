@@ -3,6 +3,7 @@ import {authedImage,fmtTime,get,post,rub} from '../api.ts';
 import {go,useAction,useLoad,useMe,Loading} from '../ui.tsx';
 import { INSURANCE_STAGES, insurancePresentation, insuranceStepIndex } from '../insurancePresentation.ts';
 
+import {InsuranceGroupClientEntry} from './insuranceGroupClientEntry.tsx';
 import {VEHICLE_FIELDS,type VehicleKey,emptyVehicle,prefillInsuranceVehicle} from '../insuranceVehicleFields.ts';
 type Offer={id:string;company:string;product:string;premium_kopecks:number;description:string;coverage:string};
 type CaseData={request:{id:string;owner_id:string;assigned_to:string;status:string;insurance_stage:string|null;insurance_details?:any;
@@ -124,6 +125,7 @@ export function InsuranceApplication({vehicleId}:{vehicleId:string}){
       <p>Выберите агента, проверьте свои данные и сведения о технике. Предложения и готовый полис придут в переписку по этой заявке.</p>
     </section>
     <div className="banner" role="note">Страховой агент оформляет документы вручную. Расчёт и выпуск полиса через API страховой компании пока не подключены.</div>
+    <InsuranceGroupClientEntry/>
     {(!vehicles.data||!agents.data)?<section className="card stack" role="status">
       <Loading error={vehicles.error||agents.error}/>
       {(vehicles.error||agents.error)&&<button className="btn ghost" type="button"
