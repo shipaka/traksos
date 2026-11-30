@@ -6,10 +6,16 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
 fail() { echo "ERROR: $*" >&2; exit 1; }
+# Cooperative, host-wide lock, acquired before any release checks or Docker writes.
+source "$ROOT/deploy/release-lock.sh" || fail "Release lock helper unavailable"
+umask 077
+acquire_release_lock /run/lock/traksos-release.lock ||
+  fail "Another release is running or host lock is unavailable. No deployment started."
 command -v docker >/dev/null || fail "Docker unavailable"
 docker compose version >/dev/null 2>&1 || fail "Docker Compose unavailable"
 [[ "$(git branch --show-current)" == main ]] || fail "Expected the main branch"
-[[ -z "$(git status --porcelain --untracked-files=no)" ]] || fail "Tracked local changes detected. Resolve them before release."
+checkout_status="$(git status --porcelain --untracked-files=no)" || fail "Cannot verify checkout status"
+[[ -z "$checkout_status" ]] || fail "Tracked local changes detected. Resolve them before release."
 # Fail BEFORE a database dump or container replacement if a stale main checkout
 # lacks the exact approved owner PC / Android sources and bundled photographs.
 # These are source-presence gates; full screenshot acceptance is still CI-only.
@@ -49,6 +55,7 @@ grep -Fq 'icon-192.png?v=approved-20261120' web/index.html ||
 [[ -f deploy/docker-compose.yml ]] || fail "Compose file missing"
 # Baked into the same release image for both prod and isolated test instances.
 export TRAKSOS_RELEASE_REV="$(git rev-parse HEAD)"
+[[ "$TRAKSOS_RELEASE_REV" =~ ^[0-9a-f]{40}$ ]] || fail "Invalid expected Git revision"
 cd deploy
 docker compose config --quiet || fail "Invalid Compose configuration"
 # Release lock: refuse to update while the approved shop is unexpectedly open.
@@ -58,7 +65,8 @@ db="$(docker compose ps -q db)"
   fail "Database container is not running. Do not deploy."
 mkdir -p backups
 umask 077
-backup="backups/pre-release-$(date -u +%Y%m%d-%H%M%S).dump"
+backup="$(mktemp "backups/pre-release-$(date -u +%Y%m%d-%H%M%S)-XXXXXXXX.dump")" ||
+  fail "Cannot reserve a unique backup file. App has not been touched."
 # A pg_dump --custom archive is required before a release that has schema migrations.
 echo "Creating PostgreSQL backup (contents are never shown) ..."
 if ! docker compose exec -T db pg_dump -U traksos -Fc traksos > "$backup"; then
@@ -74,6 +82,21 @@ echo "Checked out revision: $(git -C "$ROOT" rev-parse --short HEAD)"
 # Building before recreating the app ensures a compile error cannot stop the old site.
 echo "Building new app image ..."
 docker compose build app || fail "Build failed. Existing app still running."
+# Pin the exact locally built image identity, not just a mutable tag.
+release_tag="ghcr.io/shipaka/traksos:$TRAKSOS_RELEASE_REV"
+release_image="$(docker image inspect -f '{{.Id}}' "$release_tag")" || fail "Built image unavailable"
+[[ "$release_image" =~ ^sha256:[0-9a-f]{64}$ ]] || fail "Invalid built image identity"
+# Compare against the operator-selected Git SHA, never the container environment.
+release_health() {
+  local mode="$1"; shift
+  "$@" node -e 'fetch("http://127.0.0.1:8080/api/health",{redirect:"error",signal:AbortSignal.timeout(3000)}).then(async r=>{const j=await r.json();process.exit(r.ok&&j.db===true&&j.sandbox===(process.argv[2]==="sandbox")&&j.buildRevision===process.argv[1]?0:1)}).catch(()=>process.exit(1))' "$TRAKSOS_RELEASE_REV" "$mode"
+}
+assert_release_image() {
+  local container="$1" actual
+  [[ -n "$container" ]] || fail "Release container not found"
+  actual="$(docker inspect -f '{{.Image}}' "$container")" || fail "Release container image unavailable"
+  [[ "$actual" == "$release_image" ]] || fail "Release container image differs from the locally built candidate"
+}
 # Validate the exact release image in sandbox BEFORE replacing production.
 # Optional existing standalone sandbox:
 #   TRAKSOS_SANDBOX_DIR=/root/traksos-sandbox/deploy
@@ -119,11 +142,11 @@ sandbox_volume="$(docker inspect -f '{{range .Mounts}}{{if eq .Destination "/var
 [[ -n "$prod_volume" && -n "$sandbox_volume" && "$prod_volume" != "$sandbox_volume" ]] ||
   fail "Sandbox and production DB volumes are not isolated. Production unchanged."
 echo "Testing release image on isolated sandbox ..."
-"${sandbox_compose[@]}" up -d --no-deps sandbox-app ||
+"${sandbox_compose[@]}" up -d --no-deps --no-build --pull never sandbox-app ||
   fail "Sandbox update failed. Production unchanged."
 sandbox_ready=0
 for attempt in $(seq 1 30); do
-  if "${sandbox_compose[@]}" exec -T sandbox-app node -e "fetch('http://127.0.0.1:8080/api/health').then(async r=>{const j=await r.json();process.exit(r.ok&&j.db&&j.sandbox&&j.buildRevision===process.env.TRAKSOS_BUILD_REV?0:1)}).catch(()=>process.exit(1))" >/dev/null 2>&1; then
+  if release_health sandbox "${sandbox_compose[@]}" exec -T sandbox-app >/dev/null 2>&1; then
     sandbox_ready=1
     break
   fi
@@ -131,12 +154,21 @@ for attempt in $(seq 1 30); do
 done
 [[ "$sandbox_ready" == 1 ]] ||
   fail "Sandbox health/revision mismatch. Production unchanged."
+assert_release_image "$("${sandbox_compose[@]}" ps -q sandbox-app)"
+[[ "$(docker image inspect -f '{{.Id}}' "$release_tag")" == "$release_image" ]] ||
+  fail "Release tag changed after sandbox verification. Production unchanged."
+[[ "$(git -C "$ROOT" rev-parse HEAD)" == "$TRAKSOS_RELEASE_REV" ]] ||
+  fail "Checkout revision changed during release. Production unchanged."
+[[ "$(git -C "$ROOT" branch --show-current)" == main ]] ||
+  fail "Checkout branch changed during release. Production unchanged."
+checkout_status="$(git -C "$ROOT" status --porcelain --untracked-files=no)" || fail "Cannot verify checkout status"
+[[ -z "$checkout_status" ]] || fail "Checkout changed during release. Production unchanged."
 echo "Sandbox release checks passed."
 echo "Replacing only the app service (no volume deletion, no compose down) ..."
-docker compose up -d --no-deps app || fail "App restart failed. Check docker compose logs app"
+docker compose up -d --no-deps --no-build --pull never app || fail "App restart failed. Check docker compose logs app"
 ready=0
 for attempt in $(seq 1 30); do
-  if docker compose exec -T app node -e "fetch('http://127.0.0.1:8080/api/health').then(async r=>{const j=await r.json();process.exit(r.ok&&j.db&&!j.sandbox&&j.buildRevision===process.env.TRAKSOS_BUILD_REV?0:1)}).catch(()=>process.exit(1))" >/dev/null 2>&1; then
+  if release_health production docker compose exec -T app >/dev/null 2>&1; then
     ready=1
     break
   fi
@@ -148,7 +180,8 @@ if [[ "$ready" != 1 ]]; then
   docker compose ps
   exit 1
 fi
-echo "OK: production database, non-sandbox mode and release revision verified."
+assert_release_image "$(docker compose ps -q app)"
+echo "OK: production database, non-sandbox mode, exact release revision and image verified."
 # Check the same immutable shop constraint after application migrations/startup.
 bash ./verify-shop-closed.sh || fail "Shop lock guard failed after deployment; investigate without restoring over live data"
 docker compose ps

@@ -91,6 +91,8 @@ import { diagnosticFilters } from './domain/diagnosticFilters.ts';
 import { DiagnosticWriteBudget } from './services/diagnosticWriteBudget.ts';
 import { config, isProd } from './config.ts';
 import { registerMasterWorkTemplateRoutes } from './http/masterWorkTemplateRoutes.ts';
+import { registerRegionalDemandRoutes } from './http/regionalDemandRoutes.ts';
+import type { RegionalDemandRegistry } from './services/regionalDemandRuntime.ts';
 
 export interface Deps {
   db: Db;
@@ -120,6 +122,8 @@ export interface Deps {
   /** Default disabled: explicit operator-approved policy required. */
   roadConnectivityPolicy?: ConnectivityPolicy;
   ownerAttention?: OwnerAttentionPolicy;
+  /** Optional deployment-authorized regional reports; never derived from HTTP input. */
+  regionalDemand?: RegionalDemandRegistry;
 }
 
 const money = z.number().int().nonnegative();
@@ -225,6 +229,7 @@ export function createApp(d: Deps) {
   // Explicit opt-in; absence or malformed configuration leaves the library unavailable.
   const masterWorkTemplatesEnabled = d.db.driver === 'pg' && process.env.TRAKSOS_MASTER_WORK_TEMPLATES_ENABLED === 'true';
   if (masterWorkTemplatesEnabled) registerMasterWorkTemplateRoutes(r,d.db);
+  if (d.regionalDemand && !config.sandboxInstance) registerRegionalDemandRoutes(r, d.regionalDemand);
   // Public network coverage is opt-in, stationary-only and actually verified.
   // All existing entries default to private; no current mobile performer GPS.
   r.get('/api/public/partner-map', false, () => publicPartnerMap.list());

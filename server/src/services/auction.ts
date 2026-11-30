@@ -52,7 +52,7 @@ export class AuctionService {
     return p?.hour_price ?? order.estimate.hour ?? null;
   }
 
-  async start(orderId: string, exclude: string[] = []) {
+  async start(orderId: string, exclude: string[] = [], recovery?: { eventId: string; stageIndex: number }) {
     const all = await this.settings.all();
     const loaded = await this.db.one('select * from orders where id=$1', [orderId]);
     if (!loaded || loaded.status !== 'searching') return;
@@ -62,6 +62,9 @@ export class AuctionService {
     const stages = this.stages(order,all.dispatch);
     const stageIndex=Number(order.sos_dispatch_stage??0);
     const stage=stages?.[stageIndex]??null;
+    // Recovery is authorized only by a persisted expansion for this exact wave.
+    // Never convert a pending staged SOS into the ordinary distance fallback.
+    if (recovery && (!stage || !this.roadEta || stageIndex!==recovery.stageIndex)) return;
     if (stages && !stage) return this.finishEmpty(order, all.dispatch);
     // Only one tick/HTTP worker claims a given wave. Cancellation wins if the
     // order has already left searching; a retry must clear auction_until first.
@@ -70,8 +73,17 @@ export class AuctionService {
       const claimed=await this.db.query<any>(
         `update orders set auction_until=$3,auto_pick=true,dispatch_started_at=coalesce(dispatch_started_at,$4)
           where id=$1 and status='searching' and sos_dispatch_stage=$2
-            and auction_until is null returning *`,
-        [orderId,stageIndex,deadline,this.now()]);
+            and auction_until is null
+            and ($5::bigint is null or exists (
+              select 1 from order_events e
+               where e.id=$5::bigint and e.order_id=orders.id and e.type='search_expanded'
+                 and e.data->>'wave'=($2::int+1)::text
+                 and e.data->'recoveryStage'=$6::jsonb
+                 and e.id>coalesce((select max(id) from order_events
+                   where order_id=orders.id and type in ('retry','performer_dropped')),0)
+                 and not exists(select 1 from bids b where b.order_id=orders.id and b.status='active')
+            )) returning *`,
+        [orderId,stageIndex,deadline,this.now(),recovery?.eventId??null,JSON.stringify(stage)]);
       if (!claimed.length) return;
       order=claimed[0];
     }
@@ -311,15 +323,42 @@ export class AuctionService {
       `select o.id as order_id, o.number, o.service, o.address, o.destination, o.cargo, o.brand, o.description, o.problem,
               o.estimate, o.auction_until, o.is_sos, o.auto_pick, d.distance_km::float as distance_km, f.price as my_price
          from order_dispatch d join orders o on o.id=d.order_id
+         join users u on u.id=d.performer_id
          left join bids f on f.order_id=o.id and f.performer_id=d.performer_id and f.status='active'
         where d.performer_id=$1 and d.status='bidding' and o.status='searching'
-          and (o.auction_until > $2 or not o.auto_pick)
-        order by o.is_sos desc, o.created_at desc`, [user.id, this.now()]);
+          and o.auction_until is not null and (o.auction_until > $2 or not o.auto_pick)
+          and u.status='active' and u.deleted_at is null
+          and u.roles && array['master','tow','service']::text[]
+        order by o.is_sos desc, o.created_at desc,o.id`, [user.id, this.now()]);
     return rows.map((r: any) => ({ ...r, limits: this.limits(r, all.dispatch) }));
+  }
+
+  /** Resume only a committed, explicitly marked expansion without a deadline. */
+  async resumeExpandedWaves(limit=50) {
+    if (!Number.isSafeInteger(limit)||limit<1||limit>100) throw new RangeError('Invalid recovery batch');
+    if (!this.roadEta) return;
+    const all=await this.settings.all();
+    if (!all.dispatch.sosProgressive?.enabled) return;
+    const rows=await this.db.query<{id:string;eventId:string;stageIndex:number}>(
+      `select o.id,e.id::text as "eventId",o.sos_dispatch_stage as "stageIndex"
+         from orders o join lateral (
+           select id,data from order_events where order_id=o.id and type='search_expanded'
+            and id>coalesce((select max(id) from order_events
+              where order_id=o.id and type in ('retry','performer_dropped')),0)
+            order by id desc limit 1
+         ) e on true
+        where o.status='searching' and o.is_sos and o.service<>'consult'
+          and o.sos_dispatch_stage>0 and o.auction_until is null
+          and e.data->>'wave'=(o.sos_dispatch_stage+1)::text
+          and e.data->'recoveryStage'=($2::jsonb -> o.sos_dispatch_stage::int)
+          and not exists(select 1 from bids b where b.order_id=o.id and b.status='active')
+        order by e.id limit $1`,[limit,JSON.stringify(all.dispatch.sosProgressive.stages)]);
+    for (const row of rows) await this.start(row.id,[],{eventId:row.eventId,stageIndex:Number(row.stageIndex)});
   }
 
   /** Время вышло: SOS с откликами — назначаем лучшего; без откликов — «никто не взял» */
   async tick() {
+    await this.resumeExpandedWaves();
     const all = await this.settings.all();
     const due = await this.db.query(
       `select o.* from orders o where o.status='searching' and o.auction_until < $1
@@ -334,15 +373,23 @@ export class AuctionService {
         if (stages && index+1 < stages.length) {
           // Atomic compare-and-set: concurrent timers advance a wave once.
           // A cancelled order or another tick must never restart dispatch.
-          const next=await this.db.query<{id:string}>(
-            `update orders set sos_dispatch_stage=sos_dispatch_stage+1,auction_until=null
-              where id=$1 and status='searching' and sos_dispatch_stage=$2
-                and auction_until<=$3 returning id`,[o.id,index,this.now()]);
-          if (next.length) {
-            await this.orders.event(this.db,o.id,null,'search_expanded',{
-              wave:index+2,waves:stages.length,maxRoadEtaMinutes:stages[index+1].maxRoadEtaMinutes,
-            });
-            await this.start(o.id);
+          const event=await this.db.tx(async q=>{
+            const next=await q.one<{id:string}>(
+              `update orders set sos_dispatch_stage=sos_dispatch_stage+1,auction_until=null
+                where id=$1 and status='searching' and sos_dispatch_stage=$2
+                  and auction_until=$4 and auction_until<=$3
+                  and not exists(select 1 from bids b where b.order_id=orders.id and b.status='active')
+                  returning id`,[o.id,index,this.now(),o.auction_until]);
+            if (!next) return null;
+            const recorded=await q.one<{id:string}>(
+              "insert into order_events(order_id,actor_id,type,data) values($1,null,'search_expanded',$2::jsonb) returning id::text as id",
+              [o.id,JSON.stringify({wave:index+2,waves:stages.length,maxRoadEtaMinutes:stages[index+1].maxRoadEtaMinutes,
+                recoveryStage:stages[index+1]})]);
+            if (!recorded) throw new Error('Search expansion event was not persisted');
+            return recorded;
+          });
+          if (event) {
+            await this.start(o.id,[],{eventId:event.id,stageIndex:index+1});
             n++;
           }
         } else {
@@ -398,7 +445,25 @@ export class AuctionService {
         // Never notify the requester about a superseded terminal search.
         const current = row.status === 'no_performer' &&
           row.latestEventId === row.eventId && row.stillRecipient === true;
-        if (current) {
+        // The durable intent may be older than an account block, deletion or
+        // fleet reassignment. Recheck the live recipient on this transaction's
+        // connection, with the order already locked by the batch query.
+        const liveUser = current ? await q.one<{ id: string }>(
+          "select id from users where id=$1 and status='active' and deleted_at is null for share",
+          [row.userId]) : null;
+        const liveRecipient = liveUser ? await q.one<{ id: string }>(
+          `select u.id from orders o join users u on u.id=$2
+             where o.id=$1 and u.id=o.client_id
+             union all
+             select u.id from orders o join users u on u.id=$2
+             where o.id=$1 and u.id=o.created_by and u.id<>o.client_id
+               and 'driver'=any(u.roles) and u.owner_id=o.client_id
+               and exists(select 1 from vehicles v where v.owner_id=u.owner_id
+                 and v.driver_id=u.id and (o.vehicle_id is null or v.id=o.vehicle_id)
+                 for share of v)`,
+          [row.orderId,row.userId]) : null;
+        const eligible = current && !!liveRecipient;
+        if (eligible) {
           const data = JSON.stringify({
             orderId: row.orderId, terminalEventId: row.eventId,
           });
@@ -414,7 +479,7 @@ export class AuctionService {
           `update order_no_performer_alerts
               set handled_at=now(),outcome=$3
             where event_id=$1::bigint and user_id=$2`,
-          [row.eventId,row.userId,current?'stored':'obsolete']);
+          [row.eventId,row.userId,eligible?'stored':'obsolete']);
       }
       return stored;
     });
