@@ -1,0 +1,130 @@
+// Actual recommendation card/editor, controlled synthetic network and identities.
+import assert from 'node:assert/strict';
+import {randomUUID} from 'node:crypto';
+import {build} from 'esbuild';
+import {chromium} from 'playwright';
+
+const bundle=await build({
+  stdin:{sourcefile:'parts-browser-entry.tsx',resolveDir:process.cwd(),loader:'tsx',contents:`
+    import React,{useState} from 'react';
+    import {createRoot} from 'react-dom/client';
+    import {OrderPartsRecommendationPanel} from './web/src/screens/orderPartsRecommendationPanel.tsx';
+    window.__parts={token:'master-session',calls:[]};
+    function App(){
+      const [scope,setScope]=useState(window.__initial);
+      window.__setScope=setScope;
+      return <OrderPartsRecommendationPanel {...scope}/>;
+    }
+    createRoot(document.getElementById('root')).render(<App/>);
+  `},
+  bundle:true,write:false,platform:'browser',format:'iife',jsx:'automatic',
+  plugins:[{name:'parts-controlled-transport',setup(b){
+    b.onResolve({filter:/^\.\.\/api\.ts$/},a=>({path:a.path,namespace:'parts-stub'}));
+    b.onLoad({filter:/./,namespace:'parts-stub'},()=>({loader:'js',contents:`
+      export const getToken=()=>window.__parts.token;
+      export class ApiError extends Error{constructor(status,code,message){super(message);this.status=status;this.code=code;}}
+      function call(method,path,body){
+        return new Promise((resolve,reject)=>window.__parts.calls.push({method,path,body,token:getToken(),resolve,reject}));
+      }
+      export const get=path=>call('GET',path);
+      export const post=(path,body)=>call('POST',path,body);
+    `}));
+  }}]
+});
+const js=bundle.outputFiles[0].text;
+const browser=await chromium.launch();
+try{
+  for(const width of [390,1440]){
+    const page=await browser.newPage({viewport:{width,height:900},locale:'ru-RU'});
+    const errors=[];page.on('pageerror',e=>errors.push(e.message));
+    try{
+      const initial={enabled:true,accountId:randomUUID(),role:'master',orderId:randomUUID(),vehicleId:randomUUID()};
+      const client={...initial,accountId:randomUUID(),role:'client'};
+      const base='/api/orders/'+initial.orderId+'/parts-recommendation';
+      await page.route('http://localhost:8765/',r=>r.fulfill({contentType:'text/html',body:'<!doctype html><html lang="ru"><body><div id="root"></div></body></html>'}));
+      await page.goto('http://localhost:8765/');
+      await page.evaluate(scope=>{window.__initial={...scope,enabled:false};},initial);
+      await page.addScriptTag({content:js});
+      await page.waitForFunction(()=>typeof window.__setScope==='function');
+      assert.equal(await page.evaluate(()=>window.__parts.calls.length),0);
+      const setScope=scope=>page.evaluate(scope=>window.__setScope(scope),scope);
+      const wait=async n=>page.waitForFunction(n=>window.__parts.calls.length>=n,n);
+      const request=async n=>page.evaluate(n=>{
+        const {method,path,body,token}=window.__parts.calls[n];return {method,path,body,token};
+      },n);
+      const settle=(n,value,kind='ok')=>page.evaluate(({n,value,kind})=>{
+        const q=window.__parts.calls[n];
+        if(kind==='offline')q.reject(Error('offline'));
+        else if(kind==='conflict')q.reject(Object.assign(Error('stale'),{status:409}));
+        else q.resolve(value);
+      },{n,value,kind});
+      const button=name=>page.getByRole('button',{name,exact:true});
+      await setScope(initial);await wait(1);
+      assert.equal((await request(0)).path,base);
+      await settle(0,{current:null});
+      await button('Составить список запчастей').click();
+      for(const [name,qty] of [['Фильтр',2],['Ремень',1]]){
+        await button('Добавить позицию').click();
+        await page.getByLabel('Название',{exact:true}).last().fill(name);
+        await page.getByLabel('Количество',{exact:true}).last().fill(String(qty));
+        await page.getByLabel('Назначение',{exact:true}).last().fill('Замена');
+      }
+      await button('Отправить список клиенту').evaluate(el=>{el.click();el.click();});
+      await wait(2);
+      assert.equal(await page.evaluate(()=>window.__parts.calls.length),2);
+      const first=(await request(1)).body;
+      assert.equal(first.revision,1);assert.equal(first.orderId,initial.orderId);
+      assert.equal(first.rows.length,2);assert.ok(first.rows.every(row=>row.vehicleId===initial.vehicleId));
+      assert.equal((await request(1)).path,base+'/submit');
+      await settle(1,null,'offline');
+      await button('Повторить тот же запрос').waitFor();
+      assert.ok(await page.getByLabel('Название',{exact:true}).first().isDisabled());
+      await button('Повторить тот же запрос').click();
+      await wait(3);assert.deepEqual(await request(2),await request(1));
+      await settle(2,{recommendation:first,replayed:true});
+      await wait(4);await settle(3,{current:{recommendation:first,decisions:null}});
+      await page.getByText('Редакция №1 · Ожидает решения клиента',{exact:true}).waitFor();
+
+      await page.evaluate(scope=>{window.__parts.token='client-session';window.__setScope(scope);},client);
+      await wait(5);await settle(4,{current:{recommendation:first,decisions:null}});
+      await button('Согласовать позиции').click();
+      assert.ok(await button('Отправить решения клиента').isDisabled());
+      await page.getByLabel('Решение',{exact:true}).first().selectOption('accept');
+      assert.ok(await button('Отправить решения клиента').isDisabled());
+      await page.getByLabel('Решение',{exact:true}).last().selectOption('reject');
+      await button('Отправить решения клиента').click();
+      await wait(6);
+      const review=(await request(5)).body;
+      assert.equal((await request(5)).path,base+'/decide');
+      assert.deepEqual(review,{proposalId:first.id,revision:1,rows:first.rows.map((row,i)=>({id:row.id,decision:i?'reject':'accept'}))});
+      // A different response cannot be represented as a confirmed decision.
+      await settle(5,{review:{...review,revision:2},replayed:false});
+      await page.getByRole('alert').waitFor();
+      assert.equal(await button('Повторить тот же запрос').count(),1);
+      await button('Проверить актуальный список').click();
+      await wait(7);
+      const second={...first,revision:2,rows:first.rows.map(row=>({...row,quantity:3}))};
+      await settle(6,{current:{recommendation:second,decisions:null}});
+      await page.getByText('Редакция №2 · Ожидает решения клиента',{exact:true}).waitFor();
+      await button('Согласовать позиции').click();
+      assert.ok(await button('Отправить решения клиента').isDisabled());
+      for(const select of await page.getByLabel('Решение',{exact:true}).all())await select.selectOption('accept');
+      await button('Отправить решения клиента').click();
+      await wait(8);
+      assert.equal((await request(7)).body.revision,2);
+      await settle(7,{review:(await request(7)).body,replayed:false});
+      await wait(9);await settle(8,{current:{recommendation:second,decisions:(await request(7)).body.rows}});
+      await page.getByText('Редакция №2 · Решение клиента сохранено',{exact:true}).waitFor();
+      assert.equal(await button('Согласовать позиции').count(),0);
+
+      await button('Обновить').click();await wait(10);
+      await page.evaluate(()=>{window.__parts.token='other-session';window.dispatchEvent(new Event('traksos-auth-external-change'));});
+      await settle(9,{current:{recommendation:{...second,rows:second.rows.map(row=>({...row,name:'PRIVATE OLD SESSION'}))},decisions:null}});
+      await page.getByRole('region',{name:'Рекомендованные запчасти'}).waitFor({state:'detached'});
+      assert.equal(await page.getByText('PRIVATE OLD SESSION').count(),0);
+      assert.equal(await page.evaluate(()=>window.__parts.calls.length),10);
+      assert.deepEqual(errors,[]);
+      console.log('PASS recommendation panel/editor '+width+'px');
+    }finally{await page.close();}
+  }
+}finally{await browser.close();}
