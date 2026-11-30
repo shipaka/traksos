@@ -4,6 +4,12 @@ import { isIP } from 'node:net';
 import { z } from 'zod';
 import type { Db } from './db/index.ts';
 import { Router, parse, readBody, send, errorBody, forbidden, bad, notFound, HttpError, type Ctx, type AuthedCtx } from './http/router.ts';
+import { registerTechnicalAlertRoutes } from './http/technicalAlertRoutes.ts';
+import { registerTechnicalOverviewRoutes } from './http/technicalOverviewRoutes.ts';
+import type { TechnicalOverviewOptions } from './services/technicalOverview.ts';
+import type { TechnicalHttpMetrics } from './services/technicalHttpMetrics.ts';
+import type { ProviderObserver } from './services/technicalProviderObserver.ts';
+import { registerPaymentLedgerExceptionRoutes } from './http/paymentLedgerExceptionRoutes.ts';
 import { Hub } from './realtime/hub.ts';
 import type { SmsProvider } from './providers/sms.ts';
 import type { PushProvider } from './providers/push.ts';
@@ -20,6 +26,7 @@ import { ReferralService } from './services/referral.ts';
 import { financeGuide, type FinanceRole } from './domain/economicsGuide.ts';
 import { techBaseAudience, techBaseForRoles } from './domain/techbase.ts';
 import { ProfilesService } from './services/profiles.ts';
+import { registerPerformerLedgerRoutes } from './http/performerLedgerRoutes.ts';
 import { OrdersService } from './services/orders.ts';
 import { OrderPhotosService } from './services/orderPhotos.ts';
 import { EcuHandoffService } from './services/ecuHandoff.ts';
@@ -47,6 +54,7 @@ import { ServiceCenters } from './services/service.ts';
 import { PublicPartnerMap } from './services/publicPartnerMap.ts';
 import { FleetService } from './services/fleet.ts';
 import { clientCalendar, performerCalendar } from './services/clientCalendar.ts';
+import { registerFleetMaintenanceRoutes } from './http/fleetMaintenanceRoutes.ts';
 import { VehicleServiceRequests } from './services/vehicleServiceRequests.ts';
 import { PartnerFinance } from './services/partnerFinance.ts';
 import { InsuranceQuoteFlow } from './services/insuranceQuoteFlow.ts';
@@ -70,7 +78,10 @@ import { estimate, isNight } from './domain/pricing.ts';
 import { assertRegionalTariff, CoverageError, REGIONAL_COVERAGE_NOTE } from './domain/regionalCoverage.ts';
 import { defaultSettings } from './domain/defaults.ts';
 import { validStages, type VerifiedRoadEta } from './domain/progressiveSos.ts';
+import { diagnosticFilters } from './domain/diagnosticFilters.ts';
+import { DiagnosticWriteBudget } from './services/diagnosticWriteBudget.ts';
 import { config, isProd } from './config.ts';
+import { registerMasterWorkTemplateRoutes } from './http/masterWorkTemplateRoutes.ts';
 
 export interface Deps {
   db: Db;
@@ -80,6 +91,14 @@ export interface Deps {
   now?: () => Date;
   /** Server-controlled route ETA, never supplied by a performer or a client. */
   verifiedRoadEta?: VerifiedRoadEta;
+  /** Explicit trusted monitoring freshness policy; absent keeps read endpoints disabled. */
+  technicalAlertMaxAgeMs?: number;
+  /** Optional process-local aggregate observer. No request identity or DB I/O. */
+  technicalHttpMetrics?: TechnicalHttpMetrics;
+  /** Optional aggregate observer for existing real provider lookups. */
+  technicalProviderObserver?: ProviderObserver;
+  /** Explicit server-owned overview configuration; absent keeps route disabled. */
+  technicalOverview?: TechnicalOverviewOptions;
 }
 
 const money = z.number().int().nonnegative();
@@ -105,7 +124,7 @@ export function createApp(d: Deps) {
     ? new TochkaInvoiceWorkflow(d.db, new TochkaInvoiceClient(
         config.tochkaInvoices.token,
         config.tochkaInvoices.customerCode,
-        config.tochkaInvoices.accountId))
+        config.tochkaInvoices.accountId, fetch, d.technicalProviderObserver))
     : null;
   const requireTochkaInvoice = () => {
     if (!tochkaInvoiceWorkflow)
@@ -170,6 +189,13 @@ export function createApp(d: Deps) {
   centers.onDispute = (p) => moderation.open({ kind: 'dispute', title: p.title, text: p.text, openedBy: p.userId, targetId: p.targetId, bookingId: p.bookingId, ticketId: p.ticketId, priority: 1 });
 
   const r = new Router();
+  if (d.technicalOverview !== undefined)
+    registerTechnicalOverviewRoutes(r, d.db, now, d.technicalOverview);
+  if (d.technicalAlertMaxAgeMs !== undefined)
+    registerTechnicalAlertRoutes(r, d.db, now, d.technicalAlertMaxAgeMs);
+  // Explicit opt-in; absence or malformed configuration leaves the library unavailable.
+  const masterWorkTemplatesEnabled = d.db.driver === 'pg' && process.env.TRAKSOS_MASTER_WORK_TEMPLATES_ENABLED === 'true';
+  if (masterWorkTemplatesEnabled) registerMasterWorkTemplateRoutes(r,d.db);
   // Public network coverage is opt-in, stationary-only and actually verified.
   // All existing entries default to private; no current mobile performer GPS.
   r.get('/api/public/partner-map', false, () => publicPartnerMap.list());
@@ -194,17 +220,14 @@ export function createApp(d: Deps) {
 
   // Privacy-minimal operational journal. Read/download is restricted to administrators.
   // Retention is enforced on each write and read (also when no separate cron is running).
+  // Provisional response budget; actual DB work is capped at two concurrent attempts.
+  const diagnosticWriteBudget = new DiagnosticWriteBudget(250, 2);
   const purgeDiagnostics = async () => {
     await d.db.query("delete from diagnostic_events where occurred_at < now() - interval '30 days'");
   };
   r.get('/api/admin/diagnostics', ['admin'], async (c: AuthedCtx) => {
+    const { status, category, since, until, requestId, limit } = diagnosticFilters(c.query);
     await purgeDiagnostics();
-    const status = c.query.get('status');
-    const category = c.query.get('category');
-    const since = c.query.get('since');
-    const until = c.query.get('until');
-    const requestId = c.query.get('requestId');
-    const limit = Math.min(1000, Math.max(1, Number(c.query.get('limit')) || 200));
     const rows = await d.db.query(
       `select request_id, occurred_at, category, method, path, status, code
        from diagnostic_events
@@ -214,11 +237,7 @@ export function createApp(d: Deps) {
          and ($4::timestamptz is null or occurred_at <= $4)
          and ($5::uuid is null or request_id=$5)
        order by occurred_at desc limit $6`,
-      [status && /^\\d{3}$/.test(status) ? Number(status) : null,
-       category && ['http_server_error','auth_login_rejected'].includes(category) ? category : null,
-       since && !Number.isNaN(Date.parse(since)) ? since : null,
-       until && !Number.isNaN(Date.parse(until)) ? until : null,
-       requestId && /^[0-9a-f-]{36}$/i.test(requestId) ? requestId : null, limit]);
+      [status, category, since, until, requestId, limit]);
     return { rows, retentionDays: 30 };
   });
 
@@ -339,13 +358,19 @@ export function createApp(d: Deps) {
   });
 
   // Профиль ------------------------------------------------------------------
-  r.get('/api/me', true, (c: AuthedCtx) => profiles.me(c.user));
+  const profileWithTemplateCapability = async (c: AuthedCtx) => {
+    const profile = await profiles.me(c.user);
+    if (!masterWorkTemplatesEnabled || !c.user.roles.includes('master') || profile.performer?.kind !== 'master') return profile;
+    const eligible = await d.db.one("select id from users where id=$1 and status='active' and 'master'=any(roles) and deleted_at is null and delete_requested_at is null and admin_preview_until is null",[c.user.id]);
+    return eligible ? {...profile,masterWorkTemplatesEnabled:true} : profile;
+  };
+  r.get('/api/me', true, profileWithTemplateCapability);
   r.patch('/api/me', true, async (c: AuthedCtx) => {
     await profiles.updateMe(c.user.id, parse(z.object({
       name: z.string().min(1).max(100).optional(), companyName: z.string().max(200).nullish(), companyInn: z.string().nullish(),
       edoOperator: z.string().max(50).nullish(), edoId: z.string().max(100).nullish(),
     }), c.body));
-    return profiles.me(c.user);
+    return profileWithTemplateCapability(c);
   });
   r.post('/api/me/push-token', true, async (c: AuthedCtx) => {
     const b = parse(z.object({ provider: z.enum(['rustore', 'web']), token: z.string().min(10).max(4096) }), c.body);
@@ -684,6 +709,7 @@ export function createApp(d: Deps) {
   // Гараж --------------------------------------------------------------------
   const vehicleSchema = z.object({ brand: z.string().min(1).max(50), model: z.string().max(50).optional(), year: z.number().int().min(1960).max(2100).optional(),
     plate: z.string().max(15).optional(), trailerPlate: z.string().max(15).optional() });
+  registerFleetMaintenanceRoutes(r,d.db);
   r.get('/api/vehicles', true, (c: AuthedCtx) => profiles.vehicles(c.user));
   r.post('/api/vehicles', true, (c: AuthedCtx) => profiles.addVehicle(c.user, parse(vehicleSchema, c.body)));
   // These fields already exist in migration 032; never require them for SOS
@@ -744,6 +770,7 @@ export function createApp(d: Deps) {
     }), c.body));
   });
   r.get('/api/performer/ledger', performerRoles, (c: AuthedCtx) => profiles.ledger(c.user.id));
+  registerPerformerLedgerRoutes(r, d.db);
   r.post('/api/performer/line', performerRoles, async (c: AuthedCtx) => {
     const b = parse(z.object({
       lineStatus: z.enum(['online', 'on_call', 'busy', 'offline']).optional(), busyUntil: z.string().datetime().nullish(), paused: z.boolean().optional(),
@@ -1716,6 +1743,7 @@ export function createApp(d: Deps) {
       }), c.body)));
   r.post('/api/admin/payments/:id/refunds/:refundId/reconcile', ['admin'],
     (c: AuthedCtx) => admin.reconcileRefund(c.user, c.params.id, c.params.refundId));
+  registerPaymentLedgerExceptionRoutes(r,d.db);
   // Read-only reconciliation of bank capture intents; no resend/refund/payment
   // can be initiated from these admin routes.
   r.get('/api/admin/payment-captures', ['admin'], () => d.db.query(
@@ -1851,10 +1879,20 @@ export function createApp(d: Deps) {
     }
     if (req.method === 'OPTIONS') return send(res, 204, undefined, cors);
     const url = new URL(req.url ?? '/', 'http://x');
+    if (d.technicalHttpMetrics && (url.pathname === '/api' || url.pathname.startsWith('/api/'))) {
+      // Observe completed Node responses only; never record URL or request data.
+      // A monitor attachment failure must not prevent the request from proceeding.
+      try { d.technicalHttpMetrics.observeResponse(res); } catch { /* telemetry unavailable */ }
+    }
     if (url.pathname === '/api/admin/users/primary-insurer-invite') cors['cache-control'] = 'no-store';
+    // Only registered route metadata may enter diagnostic storage/logs.
+    let diagnosticPath = '/unmatched';
+    let diagnosticMethod = 'UNKNOWN';
     try {
       const m = r.match(req.method ?? 'GET', url.pathname);
       if (!m) throw notFound('Нет такого адреса');
+      diagnosticPath = m.route.template;
+      diagnosticMethod = m.route.method;
       const limit = url.pathname === '/api/performer/documents' || /^\/api\/insurance\/requests\/[^/]+\/policy$/.test(url.pathname)
         ? 8_000_000 : /^\/api\/orders\/[^/]+\/photos$/.test(url.pathname)
           ? 2_200_000 : 1_000_000;
@@ -1882,26 +1920,27 @@ export function createApp(d: Deps) {
       // Registration failures are as important as login failures: a rejected
       // SMS request leaves users on the phone step. Record request ID/status
       // only; never the phone, message body, password or verification code.
-      const authFailure = (url.pathname === '/api/auth/login' || url.pathname === '/api/auth/code') && status >= 400;
+      const authFailure = (diagnosticPath === '/api/auth/login' || diagnosticPath === '/api/auth/code') && status >= 400;
       if (status >= 500 || authFailure) {
         const category = status >= 500 ? 'http_server_error'
-          : url.pathname === '/api/auth/code' ? 'auth_sms_request_rejected' : 'auth_login_rejected';
-        // Do not block the HTTP response if the diagnostics store is unavailable.
-        try {
-          await d.db.query(
-            'insert into diagnostic_events(request_id, category, method, path, status, code) values ($1,$2,$3,$4,$5,$6)',
-            [requestId, category, req.method ?? 'GET', url.pathname, status,
-             typeof body?.error === 'string' ? body.error.slice(0, 100) : 'error']);
-          await purgeDiagnostics();
-        } catch (logError) {
-          console.error('[diagnostics_storage_unavailable]', logError instanceof Error ? logError.name : 'unknown');
-        }
+          : diagnosticPath === '/api/auth/code' ? 'auth_sms_request_rejected' : 'auth_login_rejected';
+        // Always emit the minimal fallback event before attempting storage.
         console.error(JSON.stringify({
           event: category,
-          requestId, at: new Date().toISOString(), method: req.method,
-          path: url.pathname, status, code: typeof body?.error === 'string' ? body.error : 'error',
+          requestId, at: new Date().toISOString(), method: diagnosticMethod,
+          path: diagnosticPath, status, code: typeof body?.error === 'string' ? body.error.slice(0, 100) : 'error',
           ...(status >= 500 ? { errorType: e instanceof Error ? e.name : 'UnknownError' } : {}),
         }));
+        const storage = await diagnosticWriteBudget.run(async () => {
+          await d.db.query(
+            'insert into diagnostic_events(request_id, category, method, path, status, code) values ($1,$2,$3,$4,$5,$6)',
+            [requestId, category, diagnosticMethod, diagnosticPath, status,
+             typeof body?.error === 'string' ? body.error.slice(0, 100) : 'error']);
+          await purgeDiagnostics();
+        });
+        if (storage !== 'stored') {
+          console.error(JSON.stringify({ event: 'diagnostics_storage_unavailable', requestId, outcome: storage }));
+        }
       }
       send(res, status, { ...body, requestId }, cors);
     }

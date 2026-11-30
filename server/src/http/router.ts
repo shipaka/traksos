@@ -41,6 +41,7 @@ type Auth = false | true | string[];
 
 interface Route {
   method: string;
+  readonly template: string;
   re: RegExp;
   keys: string[];
   auth: Auth;
@@ -55,7 +56,7 @@ export class Router {
     const re = new RegExp(
       '^' + path.replace(/\/:([a-zA-Z]+)/g, (_, k) => (keys.push(k), '/([^/]+)')) + '/?$',
     );
-    this.routes.push({ method, re, keys, auth, handler });
+    this.routes.push({ method, template: path, re, keys, auth, handler });
     return this;
   }
   get(p: string, a: Auth, h: Handler) { return this.add('GET', p, a, h); }

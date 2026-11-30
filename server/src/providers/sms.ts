@@ -1,4 +1,5 @@
 import { config } from '../config.ts';
+import { observeProviderCall, classifyUnknownFailure, type ProviderObserver } from '../services/technicalProviderObserver.ts';
 
 export interface SmsProvider {
   name: string;
@@ -29,9 +30,13 @@ export class SmsRejectedError extends Error {
 export class SmsRu implements SmsProvider {
   name = 'smsru';
   exposesCode = false;
-  constructor(private apiId: string) {}
+  constructor(private apiId: string, private observer?: ProviderObserver) {}
   async send(phone: string, text: string) {
     if (!this.apiId) throw new Error('SMSRU_API_ID не задан');
+    return observeProviderCall(this.observer, 'sms_send', () => this.sendOnce(phone, text),
+      error => error instanceof SmsRejectedError ? 'rejected' : classifyUnknownFailure(error));
+  }
+  private async sendOnce(phone: string, text: string) {
     const to = phone.replace('+', '');
     const body = new URLSearchParams({ api_id: this.apiId, to, msg: text, json: '1' });
     const r = await fetch('https://sms.ru/sms/send', {
@@ -56,7 +61,7 @@ export class SmsRu implements SmsProvider {
   }
 }
 
-export function createSms(): SmsProvider {
-  if (config.sms.provider === 'smsru') return new SmsRu(config.sms.smsruApiId);
+export function createSms(observer?: ProviderObserver): SmsProvider {
+  if (config.sms.provider === 'smsru') return new SmsRu(config.sms.smsruApiId, observer);
   return new LogSms();
 }

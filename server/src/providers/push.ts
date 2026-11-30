@@ -1,4 +1,5 @@
 import { config } from '../config.ts';
+import { beginProviderObservation, observeProviderCall, type ProviderObserver } from '../services/technicalProviderObserver.ts';
 
 export interface PushMessage {
   /** call — входящая заявка: приложение показывает полноэкранный вызов на 30 секунд */
@@ -28,7 +29,7 @@ export class LogPush implements PushProvider {
  */
 export class RuStorePush implements PushProvider {
   name = 'rustore';
-  constructor(private projectId: string, private serviceToken: string) {}
+  constructor(private projectId: string, private serviceToken: string, private observer?: ProviderObserver) {}
   async send(tokens: { provider: string; token: string }[], msg: PushMessage) {
     const url = `https://vkpns.rustore.ru/v1/projects/${this.projectId}/messages:send`;
     // Duplicate device tokens must not receive duplicate requests. Devices
@@ -36,7 +37,13 @@ export class RuStorePush implements PushProvider {
     const devices = [...new Set(tokens
       .filter(t => t.provider === 'rustore' && t.token)
       .map(t => t.token))];
-    if (!devices.length) return;
+    if (!devices.length) {
+      beginProviderObservation(this.observer, 'push_batch')('no_recipient');
+      return;
+    }
+    return observeProviderCall(this.observer, 'push_batch', () => this.sendBatch(url, devices, msg));
+  }
+  private async sendBatch(url: string, devices: string[], msg: PushMessage) {
 
     // A single offline device cannot hang the whole request indefinitely or
     // prevent trying the remaining devices. The caller handles this transport
@@ -67,7 +74,7 @@ export class RuStorePush implements PushProvider {
   }
 }
 
-export function createPush(): PushProvider {
-  if (config.push.provider === 'rustore') return new RuStorePush(config.push.rustoreProjectId, config.push.rustoreServiceToken);
+export function createPush(observer?: ProviderObserver): PushProvider {
+  if (config.push.provider === 'rustore') return new RuStorePush(config.push.rustoreProjectId, config.push.rustoreServiceToken, observer);
   return new LogPush();
 }

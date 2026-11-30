@@ -4,6 +4,8 @@
  * Enable only after contractual approval of agent / principal invoice wording.
  * https://developers.tochka.com/docs/tochka-api/api/rabota-s-vystavleniem-schetov
  */
+import { observeProviderCall, type ProviderObserver } from '../services/technicalProviderObserver.ts';
+
 export type TochkaVat = 'without_nds' | 'nds_0' | 'nds_5' | 'nds_7' | 'nds_10' | 'nds_22';
 export interface TochkaBuyer {
   type: 'company' | 'ip';
@@ -40,6 +42,7 @@ export class TochkaInvoiceClient {
     private readonly customerCode: string,
     private readonly accountId: string,
     private readonly transport: typeof fetch = fetch,
+    private readonly observer?: ProviderObserver,
   ) {
     if (!token || !/^\d{9}$/.test(customerCode) || !/^\d{20}\/\d{9}$/.test(accountId))
       throw new Error('Tochka invoice API credentials/account identifiers are incomplete');
@@ -109,6 +112,10 @@ export class TochkaInvoiceClient {
   }
 
   async getPaymentStatus(documentId: string): Promise<TochkaInvoiceStatus> {
+    return observeProviderCall(this.observer, 'invoice_lookup', () => this.lookupPaymentStatus(documentId));
+  }
+
+  private async lookupPaymentStatus(documentId: string): Promise<TochkaInvoiceStatus> {
     const response = await this.request(
       '/invoice/v1.0/bills/' + pathId(this.customerCode) + '/' + pathId(documentId) + '/payment-status',
       'GET');
