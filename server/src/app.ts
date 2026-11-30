@@ -47,6 +47,7 @@ import { ServiceCenters } from './services/service.ts';
 import { TowServiceDisclosure } from './services/towServiceDisclosure.ts';
 import { TowServiceEta } from './services/towServiceEta.ts';
 import { registerTowServiceHandoffRoutes } from './http/towServiceHandoffRoutes.ts';
+import { registerTowServiceHandoffBindingRoutes } from './http/towServiceHandoffBindingRoutes.ts';
 import { PublicPartnerMap } from './services/publicPartnerMap.ts';
 import { FleetService } from './services/fleet.ts';
 import { clientCalendar, performerCalendar } from './services/clientCalendar.ts';
@@ -177,6 +178,7 @@ export function createApp(d: Deps) {
   const r = new Router();
   if (d.towServiceHandoffEnabled === true && d.db.driver === 'pg') {
     registerTowServiceHandoffRoutes(r, new TowServiceDisclosure(d.db,now), new TowServiceEta(d.db,now));
+    registerTowServiceHandoffBindingRoutes(r,d.db,true);
   }
   // Public network coverage is opt-in, stationary-only and actually verified.
   // All existing entries default to private; no current mobile performer GPS.
