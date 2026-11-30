@@ -1,0 +1,13 @@
+# P9-16 — projection of receivables and payables
+
+Read-only domain stage for #339 / #123 / #338 / #352, not a second accounting ledger. Legal accounting perimeter and counterparty identifiers are authoritative, not inferred from user IDs, phone numbers, order status, or payout labels. Currency is isolated. The cutoff is an inclusive accounting civil day under the future canonical source's approved time-zone policy. Source must provide the as-of inventory (including historic status and due date) and all relevant allocations through that cutoff; no client-supplied certification. An empty complete snapshot is zero; a missing/partial snapshot is unknown.
+
+Principal adjustments and cash settlement/return are distinct. A return must reference an earlier confirmed settlement allocation of the same obligation, and cumulative returns cannot exceed it. Canonical allocation IDs must be unique; upstream source must reconcile split bank operations and prevent total allocation in excess of the actual bank transaction, including across requests/snapshots. Pending/disputed events do not alter confirmed balance, pending/disputed obligations are excluded from confirmed totals. Overpayment is separate, not automatically a reverse obligation or offset. Own and transit, debit and credit remain separate; no recognized revenue, profit, automatic transfer or deduction. Aging: overdue, today, next 1–7 days, 8–30, later, missing due date; no automatic statutory deadline. All amounts are exact decimal minor-unit strings.
+
+Existing sources reviewed:
+- partner_finance_entries accrual/reversal/payout: internal confirmed partner accounting, request/partner IDs, but no authoritative legal-entity mapping, due date, or independent bank completeness in this table alone.
+- service_payment_events receipts/refunds: manual attestations with reference, not gateway confirmation; service_booking totals must be reconciled to source and contract scope before projection.
+- warranty_recourse_cases: proposed contestable claims, not enforceable debts; voluntary receipts alone do not prove an outstanding obligation.
+- #359 paymentLedgerEvidence distinguishes internal linked postings from verified bank outcomes. Do not equate bank proof with payment status.
+
+Next: define a trusted adapter against canonical finance source, legal accounting identity, authorized scopes, historical cutoff and due-date policy; enforce bank-allocation conservation and canonical completeness; integrate financial ACL, existing Money UI and attention queue after approval. No new tables, API, real data or automatic operations in this stage. Tests authored, CI not yet verified.
