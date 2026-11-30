@@ -69,6 +69,58 @@ try {
       els=>els.map(el=>({href:el.getAttribute('href'),text:(el.textContent??'').trim()}))
     );
     if(links.length < 6)throw Error(kind+': almost empty cabinet menu');
+    // Every live role uses the same quick-report destination; it must carry
+    // only the coarse screen label, never a user/order/vehicle identifier.
+    const expectedOrigin={owner:'client_home',driver:'client_home',master:'master_workspace',
+      moderator_master:'moderation',tow:'tow_workspace',service:'service_workspace',
+      master_service:'service_workspace',insurer:'insurance',admin:'admin_workspace'}[kind];
+    const expectedReport='#/support/new?diagnosticOrigin='+expectedOrigin;
+    const quickReport=links.filter(l=>l.text==='Сообщить о проблеме');
+    if(quickReport.length!==1||quickReport[0].href!==expectedReport)
+      throw Error(kind+': incorrect quick report origin '+JSON.stringify(quickReport));
+    const writes=[];
+    const watch=request=>{
+      if(request.method()==='POST'&&new URL(request.url()).pathname.startsWith('/api/support'))writes.push(request.url());
+    };
+    page.on('request',watch);
+    const reportForm=async()=>{
+      await page.getByRole('heading',{name:'Написать в поддержку',exact:true}).waitFor();
+      const selected=page.getByRole('button',{name:'Не работает приложение',exact:true});
+      await selected.waitFor();
+      if(await selected.getAttribute('aria-pressed')!=='true')
+        throw Error(kind+': quick report did not select technical topic');
+      if(new URL(page.url()).hash!==expectedReport)
+        throw Error(kind+': quick report route changed or exposed unexpected metadata');
+      if(await page.getByRole('textbox',{name:'Описание проблемы'}).inputValue()!=='')
+        throw Error(kind+': quick report unexpectedly populated private text');
+    };
+    await page.locator('.account-menu nav').getByRole('link',{name:'Сообщить о проблеме',exact:true}).click();
+    await reportForm();
+    await page.goto(BASE+'/'+initial,{waitUntil:'domcontentloaded'});
+    await page.locator('.account-menu > summary').waitFor();
+    await page.setViewportSize({width:1440,height:900});
+    await page.locator('.account-menu > summary').click();
+    const desktopReport=page.locator('.account-menu nav').getByRole('link',{name:'Сообщить о проблеме',exact:true});
+    if(await desktopReport.getAttribute('href')!==expectedReport)throw Error(kind+': desktop quick report origin mismatch');
+    await desktopReport.click();
+    await reportForm();
+    await page.goto(BASE+'/'+initial,{waitUntil:'domcontentloaded'});
+    await page.setViewportSize({width:390,height:844});
+    await page.locator('.account-menu > summary').waitFor();
+    const menu=page.locator('.tabbar a[href="#/menu"]');
+    if(await menu.count()){
+      await menu.click();
+      // Native details summary is an accessible disclosure, not a new button.
+      const summary=page.locator('main.tr-mobile-menu-page summary[aria-label="Помощь и документы"]');
+      await summary.waitFor();
+      await summary.click();
+      const mobileReport=page.locator('main.tr-mobile-menu-page').getByRole('link',{name:'Сообщить о проблеме',exact:true});
+      if(await mobileReport.getAttribute('href')!==expectedReport)throw Error(kind+': mobile Menu lost source screen');
+      await mobileReport.click();
+      await reportForm();
+    }
+    page.off('request',watch);
+    if(writes.length)throw Error(kind+': opening quick report performed a support write');
     // Each account has its own direct economic explanation, not a generic
     // performer pricing page or unapproved commission in the customer menu.
     const financeMenu=links.find(l=>l.href==='#/economics');
