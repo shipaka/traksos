@@ -72,6 +72,9 @@ import { defaultSettings } from './domain/defaults.ts';
 import { validStages, type VerifiedRoadEta } from './domain/progressiveSos.ts';
 import { config, isProd } from './config.ts';
 
+import { registerMasterWorkTimeRoutes } from './http/masterWorkTimeRoutes.ts';
+import { registerMasterWorkTimeCapability } from './http/masterWorkTimeCapability.ts';
+
 export interface Deps {
   db: Db;
   sms: SmsProvider;
@@ -80,6 +83,8 @@ export interface Deps {
   now?: () => Date;
   /** Server-controlled route ETA, never supplied by a performer or a client. */
   verifiedRoadEta?: VerifiedRoadEta;
+  /** Explicit staged opt-in; production configuration does not set this. */
+  masterWorkTimeEnabled?: boolean;
 }
 
 const money = z.number().int().nonnegative();
@@ -777,6 +782,9 @@ export function createApp(d: Deps) {
   });
   r.get('/api/performer/incoming', performerRoles, (c: AuthedCtx) => orders.incoming(c.user));
   r.get('/api/performer/balance', performerRoles, (c: AuthedCtx) => payments.balance(c.user.id));
+  const masterTimeEnabled = d.masterWorkTimeEnabled === true && d.db.driver === 'pg';
+  registerMasterWorkTimeCapability(r,d.db,masterTimeEnabled);
+  registerMasterWorkTimeRoutes(r,d.db,masterTimeEnabled,false);
 
   // Цены ---------------------------------------------------------------------
   r.get('/api/pricing', false, async () => {
