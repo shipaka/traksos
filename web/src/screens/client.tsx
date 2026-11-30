@@ -16,6 +16,8 @@ import { ApprovedOrderTruck } from '../approvedOrderTruck.tsx';
 import { AndroidClientWorkspace, useMobileWorkspace } from './androidWorkspaces.tsx';
 import { usePrivateRead } from './privateRead20261124.ts';
 import { ClientCalendar } from './clientCalendar.tsx';
+import { RoadsideSafetyPanel } from './roadsideSafetyPanel.tsx';
+import { roadsideSafetyPlacement } from './roadsideSafety.ts';
 import { readOrderPrefill, saveOrderPrefill, clearOrderPrefill } from '../orderPrefill.ts';
 
 // Главная: «Что случилось?» и услуги — как в демо --------------------------
@@ -240,6 +242,7 @@ function SosForAccount({userId}:{userId?:string}) {
         <h1>Помощь в дороге</h1>
         <p>Выберите направление. Затем укажете машину, местоположение и детали заявки.</p>
       </div>
+      {userId && <RoadsideSafetyPanel />}
       {!direction ? (
         <section className="client-sos-choices" aria-label="Направление помощи">
           {options.map((item) => (
@@ -495,6 +498,8 @@ function NewOrderForAccount({service}:{service:string}) {
   const recommendationId = params.get('recommendation');
   const preferredPerformerId = params.get('preferred') ?? '';
   const { me } = useMe();
+  const mobileWorkspace = useMobileWorkspace();
+  const inlineSafety = !!me?.id && roadsideSafetyPlacement('new', mobileWorkspace) === 'inline';
   const { busy, run } = useAction();
   const scope=(me?.id??'guest')+':'+service;
   const pricing=usePrivateRead<any>(()=>get('/api/pricing'),'order-price:'+scope);
@@ -709,6 +714,7 @@ function NewOrderForAccount({service}:{service:string}) {
 
   if (!pricing.data) return <main>
     <Back to="" />
+    {inlineSafety && <RoadsideSafetyPanel />}
     <div className="banner warn">{pricing.error ?? 'Проверяем тарифы и тарифные зоны. Без связи отправка новой заявки недоступна.'}</div>
     {pricing.error&&<button type="button" className="btn ghost small"
       onClick={()=>{void pricing.reload();}}>Повторить проверку тарифа</button>}
@@ -727,6 +733,7 @@ function NewOrderForAccount({service}:{service:string}) {
         <h1>{sym ? sym.name : s?.name ?? 'Заявка'}</h1>
         <div className="sub">{sos ? `${s?.name} · срочный вызов` : sym ? s?.name : s?.hint}</div>
       </div>
+      {inlineSafety && <RoadsideSafetyPanel />}
       <SelfOrderWarning me={me} />
       <DriverRules />
       <div className="card stack" aria-label="Локальный черновик для слабого интернета">

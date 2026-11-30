@@ -2,7 +2,7 @@
 import { useMe } from '../ui.tsx';
 import { trainingRole } from './training.tsx';
 import { RoadsideSafetyPanel } from './roadsideSafetyPanel.tsx';
-import { showRoadsideSafety } from './roadsideSafety.ts';
+import { showRoadsideSafety, roadsideSafetyPlacement } from './roadsideSafety.ts';
 const contexts: Record<string, [string,string]> = {
   '': ['Рабочий стол', 'Здесь ближайшие действия. История, деньги и документы находятся в Меню. Для срочной помощи используйте SOS.'],
   sos: ['Помощь в дороге', 'Выберите мастера, эвакуатор или СТО, затем укажите машину, место и проблему. До подтверждения проверьте полный расчёт.'],
@@ -39,7 +39,7 @@ export function ContextHelp({ page }: {page:string}) {
     <div className="tr-context-help-content"><strong>{title}</strong><p>{description}</p>
       <div className="row"><a href={'#/training/' + role}>Обучение</a><a href={'#/practice/' + role}>Практика</a>
         {roleHelp&&<a href={'#/offer/' + roleHelp}>Условия</a>}</div>
-      {showRoadsideSafety(role, page) && <RoadsideSafetyPanel />}
+      {showRoadsideSafety(role, page) && roadsideSafetyPlacement(page, false) === 'context' && <RoadsideSafetyPanel />}
     </div>
   </details>;
 }

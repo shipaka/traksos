@@ -3,6 +3,12 @@ const roadPages = new Set(['', 'sos', 'new', 'order', 'orders']);
 export function showRoadsideSafety(role: string, page: string): boolean {
   return ['owner', 'driver', 'client'].includes(role) && roadPages.has(page);
 }
+// SOS is shared across devices. Desktop keeps existing contextual help on
+// other routes, while mobile order forms need their own inline entry.
+export function roadsideSafetyPlacement(page: string, mobile: boolean): 'inline' | 'context' | null {
+  if (page === 'sos' || (page === 'new' && mobile)) return 'inline';
+  return !mobile && roadPages.has(page) ? 'context' : null;
+}
 export const roadsideEmergency = { region: 'Россия', number: '112', href: 'tel:112' } as const;
 export const roadsideSteps = [
   { title: 'Сначала безопасность', text: 'Если возможно безопасно остановиться, прекратите движение, включите аварийную сигнализацию. Не выходите на проезжую часть и не подвергайте себя опасности ради осмотра или фотографий.' },
