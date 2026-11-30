@@ -15,7 +15,7 @@ async function lockBooking(q: Queryable, bookingId: string) {
 }
 
 async function currentScope(q: Queryable, actor: string, booking: string, tow: string,
-  authority: 'payer' | 'recipient') {
+  authority: 'payer' | 'recipient' | 'tow') {
   const s = await resolveTowServiceHandoffScope(q, actor, booking, tow, authority);
   if (!s) throw new Error('handoff_scope_unavailable');
   // The preceding resolver holds share locks on both canonical rows.
@@ -107,13 +107,14 @@ export class TowServiceDisclosure {
  * endpoint. The advisory lock prevents concurrent revoke until transaction end.
  */
 export async function requireTowServiceDisclosure(q: Queryable, recipientId: string,
-  bookingId: string, towOrderId: string) {
-  const recipient = uuid.parse(recipientId), booking = uuid.parse(bookingId), tow = uuid.parse(towOrderId);
+  bookingId: string, towOrderId: string, authority: 'recipient' | 'tow' = 'recipient') {
+  if (authority !== 'recipient' && authority !== 'tow') throw new Error('invalid_handoff_authority');
+  const actor = uuid.parse(recipientId), booking = uuid.parse(bookingId), tow = uuid.parse(towOrderId);
   await lockBooking(q, booking);
-  const { scope, hash } = await currentScope(q, recipient, booking, tow, 'recipient');
+  const { scope, hash } = await currentScope(q, actor, booking, tow, authority);
   const row = await q.one<Decision>(
     'select * from tow_service_disclosures where booking_id=$1 and tow_order_id=$2 and payer_id=$3 and recipient_id=$4 and scope_hash=$5 and revoked_at is null for share',
-    [booking,tow,scope.payerId,recipient,hash]);
+    [booking,tow,scope.payerId,scope.recipientId,hash]);
   if (!row) throw new Error('handoff_disclosure_not_granted');
   return { scope, basisId: row.id };
 }
