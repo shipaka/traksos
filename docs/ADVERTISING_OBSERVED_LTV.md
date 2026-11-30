@@ -181,3 +181,36 @@ mounted. No route registration in app.ts, UI, production configuration,
 real reviewed release, or actual financial data exists in this stage.
 Three regression scenarios authored (including PG-backed ACL with a
 synthetic auth verifier); execution/typecheck and cumulative CI pending.
+
+
+## Existing administrator money summary (sixth stage)
+
+The application now registers the restricted release routes with an explicit
+server dependency, advertisingLtvRelease. Production composition does not
+supply this dependency; the capability is false without an enabled, reviewed
+artifact. No new environment flag, financial write, report generation or
+public route is introduced. Test composition can inject synthetic artifacts.
+
+The existing money tab in AdminSummary contains a capability-gated card.
+Only admin mode without an owner binding checks the capability. The operator
+explicitly loads or refreshes the report. The DTO decoder rejects unexpected
+fields, invalid scope/expiry, duplicate buckets, inconsistent coverage and
+unexpected monetary formats. The frontend displays server-calculated values
+without summing or recalculating them. Ruble formatting uses decimal strings
+rather than floating point, preserving sub-kopeck averages. Unknown coverage
+is explicit; zero is distinct from unknown. Campaign IDs are shown where no
+approved display-name registry is available. No totals, raw details, CSV,
+date picker or new navigation/styles are introduced.
+
+The component drops data on auth-session events, tab visibility changes,
+expiry and failed reload, and discards stale asynchronous responses.
+Local expiry enforcement is a defense-in-depth check using the device clock.
+This is not continuous same-tab server authorization or emergency revocation;
+an already displayed report cannot be recalled remotely by this feature.
+The component depends on successful loading of the existing admin summary.
+Real data, an approved release, verified attribution/settlement evidence,
+cross-release review and coordinated revocation remain missing. Browser
+and Android acceptance, PostgreSQL and cumulative CI remain gates.
+Three scenarios authored (two HTTP/PG and one pure decoder/formatting);
+not executed or typechecked. Reconcile app.ts, helpers.ts and adminSummary.tsx
+with the parallel cumulative owner/regional branches before integration.
