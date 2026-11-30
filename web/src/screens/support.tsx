@@ -9,6 +9,7 @@ const ENTRY_KIND: Record<string, string> = {
 };
 import { useLoad, useAction, useMe, Loading, Back, go } from '../ui.tsx';
 import {SupportDiagnosticThreadPanel} from './supportDiagnosticThreadPanel.tsx';
+import {readDiagnosticOrigin,diagnosticOriginQuery,type DiagnosticOrigin} from './supportDiagnosticOrigin.ts';
 
 /** A completed old-session request may not navigate or broadcast in a new one. */
 function useSupportSessionAlive() {
@@ -57,10 +58,11 @@ export function SupportNew() {
   const { me, mode } = useMe();
   const orderId = new URLSearchParams(location.hash.split('?')[1] ?? '').get('order') ?? undefined;
   // Never carry a previous account's support draft into another identity.
-  return <SupportNewSession key={(me?.id ?? 'guest') + ':' + mode + ':' + (orderId ?? '')} orderId={orderId} />;
+  const origin=orderId?null:readDiagnosticOrigin(location.hash);
+  return <SupportNewSession key={(me?.id ?? 'guest') + ':' + mode + ':' + (orderId ?? '') + ':' + (origin ?? '')} orderId={orderId} origin={origin} />;
 }
 
-function SupportNewSession({ orderId }: { orderId?: string }) {
+function SupportNewSession({ orderId,origin }: { orderId?: string;origin:DiagnosticOrigin|null }) {
   const alive = useSupportSessionAlive();
   const topics = useLoad(() => get('/api/support/topics'), []);
   const capability = useLoad(() => orderId ? Promise.resolve({enabled:false}) :
@@ -74,7 +76,7 @@ function SupportNewSession({ orderId }: { orderId?: string }) {
   // A synchronous lock prevents two near-simultaneous taps making two tickets
   // before React's busy state has had a chance to re-render the button.
   const sendingRef = useRef(false);
-  const [topic, setTopic] = useState('');
+  const [topic, setTopic] = useState(origin?'Не работает приложение':'');
   const [text, setText] = useState('');
   const technical = !orderId && topic==='Не работает приложение';
   const capabilityKnown = capability.data?.enabled===true || capability.data?.enabled===false;
@@ -118,7 +120,7 @@ function SupportNewSession({ orderId }: { orderId?: string }) {
           if(r && typeof r.id==='string' && /^[0-9a-f-]{36}$/.test(r.id)){
             pending.current=null;
             setUncertain(false);
-            location.replace(`#/support/${r.id}`);
+            location.replace(`#/support/${r.id}`+(useRetry?diagnosticOriginQuery(origin):''));
           }else if(useRetry)setUncertain(true);
         } finally { sendingRef.current = false; }
       }}>{uncertain?'Повторить отправку':'Отправить'}</button>
@@ -208,7 +210,7 @@ function SupportThreadSession({ id }: { id: string }) {
         )}
       </div>
       {t.diagnosticCapability?.read === true && mode !== 'moderator' &&
-        <SupportDiagnosticThreadPanel id={id} canAttach={t.diagnosticCapability.attach === true && t.status === 'open'}/>}
+        <SupportDiagnosticThreadPanel key={readDiagnosticOrigin(location.hash)??'support'} id={id} origin={readDiagnosticOrigin(location.hash)??undefined} canAttach={t.diagnosticCapability.attach === true && t.status === 'open'}/>}
       {t.status === 'open' && <button type="button" className="btn ghost" disabled={busy} onClick={async () => {
         if (closingRef.current || sendingRef.current || busy) return;
         closingRef.current = true;
