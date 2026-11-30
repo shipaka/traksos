@@ -1,0 +1,60 @@
+package ru.traksos.minidiagnostic
+
+import java.security.MessageDigest
+import java.security.SecureRandom
+import javax.crypto.Mac
+import javax.crypto.SecretKey
+
+// Reference protocol only: NOT connected to BLE, adapter policy or physical outputs.
+// Unique, randomly provisioned per-device HMAC key; never derive from name or MAC.
+object MiniAdapterAuth {
+    const val ID_SIZE=16
+    const val NONCE_SIZE=32
+    const val TAG_SIZE=32
+    const val TIMEOUT_MS=10000L
+    private val domain="TRAKSOS-MINI-AUTH-V1\u0000".toByteArray(Charsets.US_ASCII)
+    enum class Role(val wire:Byte){ ADAPTER(1), PHONE(2) }
+    fun nonce():ByteArray=ByteArray(NONCE_SIZE).also{SecureRandom().nextBytes(it)}
+    fun proof(key:SecretKey,role:Role,id:ByteArray,phoneNonce:ByteArray,adapterNonce:ByteArray):ByteArray {
+        require(id.size==ID_SIZE && phoneNonce.size==NONCE_SIZE && adapterNonce.size==NONCE_SIZE)
+        require(key.algorithm.equals("HmacSHA256",ignoreCase=true))
+        val mac=Mac.getInstance("HmacSHA256")
+        mac.init(key)
+        mac.update(domain)
+        mac.update(role.wire)
+        mac.update(id)
+        mac.update(phoneNonce)
+        mac.update(adapterNonce)
+        return mac.doFinal()
+    }
+    fun matches(expected:ByteArray,received:ByteArray):Boolean =
+        expected.size==TAG_SIZE && received.size==TAG_SIZE && MessageDigest.isEqual(expected,received)
+}
+
+// Single-use verifier. Accept only the enrolled identity, a fresh challenge, and
+// an adapter-role proof. Success returns a phone-role proof, NOT a live session.
+class MiniPhoneAuthAttempt(id:ByteArray,private val key:SecretKey,
+    private val started:Long,challenge:ByteArray=MiniAdapterAuth.nonce()) {
+    private val deviceId=id.copyOf()
+    private val phoneNonce=challenge.copyOf()
+    private var consumed=false
+    init {
+        require(deviceId.size==MiniAdapterAuth.ID_SIZE && phoneNonce.size==MiniAdapterAuth.NONCE_SIZE && started>=0)
+    }
+    fun challenge():ByteArray=phoneNonce.copyOf()
+    @Synchronized fun cancel(){consumed=true;phoneNonce.fill(0)}
+    @Synchronized fun finish(now:Long,claimedId:ByteArray,adapterNonce:ByteArray,adapterProof:ByteArray):ByteArray? {
+        if(consumed)return null
+        consumed=true
+        try {
+            if(now<started || now-started>=MiniAdapterAuth.TIMEOUT_MS ||
+                !MessageDigest.isEqual(deviceId,claimedId) ||
+                adapterNonce.size!=MiniAdapterAuth.NONCE_SIZE ||
+                adapterProof.size!=MiniAdapterAuth.TAG_SIZE)return null
+            val expected=MiniAdapterAuth.proof(key,MiniAdapterAuth.Role.ADAPTER,deviceId,phoneNonce,adapterNonce)
+            if(!MiniAdapterAuth.matches(expected,adapterProof))return null
+            return MiniAdapterAuth.proof(key,MiniAdapterAuth.Role.PHONE,deviceId,phoneNonce,adapterNonce)
+        } catch(_:java.security.GeneralSecurityException){return null}
+        finally{phoneNonce.fill(0)}
+    }
+}
