@@ -8,12 +8,48 @@ assert.ok(['127.0.0.1','localhost'].includes(BASE.hostname), 'local disposable s
 const OUT = process.argv[2] ?? 'e2e/shots/sos-tiles';
 await mkdir(OUT,{recursive:true});
 const password = 'TrakSOS-Test-2026!';
-const fixtures = [
-  ['owner', process.env.SOS_OWNER_PHONE ?? '+79991112233', process.env.SOS_OWNER_PASSWORD ?? password],
-  ['driver', process.env.SOS_DRIVER_PHONE, process.env.SOS_DRIVER_PASSWORD ?? password],
-];
-assert.ok(fixtures[1][1], 'provide a verified disposable driver fixture via SOS_DRIVER_PHONE');
-assert.notEqual(fixtures[0][1],fixtures[1][1], 'owner and driver must be different accounts');
+async function api(path, body, token) {
+  const response = await fetch(new URL(path,BASE),{
+    method:body===undefined?'GET':'POST',redirect:'error',
+    headers:{'content-type':'application/json',...(token?{authorization:'Bearer '+token}:{})},
+    ...(body===undefined?{}:{body:JSON.stringify(body)}),
+  });
+  assert.ok(response.ok,path+' returned '+response.status);
+  return response.json();
+}
+let fixtures;
+let expectedVehicle;
+// Explicit opt-in only. The caller MUST use a disposable CI database and mock SMS.
+if (process.env.SOS_CREATE_DISPOSABLE_FIXTURES === '1') {
+  const health=await api('/api/health');
+  assert.equal(health.db,true);
+  assert.equal(health.sandbox,false,'not the shared sandbox instance');
+  const ownerPhone='+79990000981',driverPhone='+79990000982';
+  const {randomUUID}=await import('node:crypto');
+  const pw='SyntheticA-'+randomUUID();
+  async function register(phone,accountType) {
+    const code=await api('/api/auth/code',{phone,accountType});
+    assert.match(code.devCode??'',/^\d{4,6}$/,'mock SMS required');
+    const account=await api('/api/auth/verify',{phone,code:code.devCode,accountType,password:pw,acceptOffers:true});
+    assert.ok(account.token && account.user?.id);
+    return account;
+  }
+  const owner=await register(ownerPhone,'owner');
+  const driver=await register(driverPhone,'driver');
+  const car=await api('/api/vehicles',{brand:'КАМАЗ',model:'5490',year:2020},owner.token);
+  assert.ok(car.id);
+  const assignment=await api('/api/vehicles/'+car.id+'/driver',{phone:driverPhone},owner.token);
+  assert.equal(assignment.driverId,driver.user.id);
+  expectedVehicle={id:car.id,owner:owner.user.id,driver:driver.user.id};
+  fixtures=[['owner',ownerPhone,pw],['driver',driverPhone,pw]];
+} else {
+  fixtures=[
+    ['owner',process.env.SOS_OWNER_PHONE??'+79991112233',process.env.SOS_OWNER_PASSWORD??password],
+    ['driver',process.env.SOS_DRIVER_PHONE,process.env.SOS_DRIVER_PASSWORD??password],
+  ];
+  assert.ok(fixtures[1][1],'provide disposable driver credentials or explicitly enable mock fixture creation');
+}
+assert.notEqual(fixtures[0][1],fixtures[1][1]);
 const browser = await chromium.launch();
 try {
   for (const [role, phone, pw] of fixtures) {
@@ -30,10 +66,18 @@ try {
     assert.ok(Array.isArray(me.roles),'actual account roles required');
     assert.ok(me.roles.includes('client') || me.roles.includes('driver'));
     assert.equal(Boolean(me.owner_id || me.roles.includes('driver')),role==='driver','actual owner/driver identity');
+    if (expectedVehicle) {
+      assert.equal(me.id,expectedVehicle[role]);
+      if (role==='driver') assert.equal(me.owner_id,expectedVehicle.owner);
+      const cars=await api('/api/vehicles',undefined,token);
+      const assigned=cars.find(car=>car.id===expectedVehicle.id);
+      assert.ok(assigned,'assigned vehicle visible to '+role);
+      assert.equal(assigned.driver_id,expectedVehicle.driver);
+    }
     for (const width of [390,1440]) {
       const context = await browser.newContext({viewport:{width,height:900},locale:'ru-RU'});
       try {
-        await context.addInitScript(t=>localStorage.setItem('traksos.token',t),token);
+        await context.addInitScript(t=>{localStorage.setItem('traksos.token',t);localStorage.setItem('traksos.mode','client');},token);
         const page = await context.newPage();
         const errors = [];
         const mutations = [];
@@ -107,6 +151,8 @@ try {
         await selected.getByRole('link',{name:/Выбрать СТО/}).click();
         await page.waitForURL('**/#/services');
         await sos.waitFor({state:'detached'});
+        await page.getByRole('heading',{name:'Найти рембазу',exact:true}).last().waitFor();
+        await page.getByText('Где машина',{exact:true}).last().waitFor();
         await openSOS();
         await consultation.click();
         await page.waitForURL('**/#/new/consult');
