@@ -45,7 +45,7 @@ object TruckOfflineReview {
                     val mode=TruckStandardReference.j1939Fmi(it.fmi)
                     id+(parameter?.let { label -> " ("+label+")" }?:"")+" / FMI "+it.fmi+
                         (mode?.let { label -> " ("+label+")" }?:"")+" / повторов: "+(it.occurrence?.toString()?:"неизвестно")+
-                        " / "+hex(it.raw)
+                        " / "+hex(it.raw)+(TruckSpnExtension.note(it.spn)?.let { note -> "\n"+note }?:"")
                 }
                 result(if(dm.explicitNoCodes) TruckReviewOutcome.EMPTY_OBSERVATION else TruckReviewOutcome.RECORDS,
                     source,listOf("PGN "+pgn+"; лампы: "+hex(dm.lampBytes))+rows,dm.codes.size)
@@ -132,6 +132,7 @@ object TruckOfflineReview {
                         (label?.let { " ("+it+")" }?:"")+" / FMI "+code.fmi+
                         (TruckStandardReference.j1939Fmi(code.fmi)?.let { " ("+it+")" }?:"")+
                         " / повторов: "+(code.occurrence?.toString()?:"неизвестно")+" / "+hex(code.raw))
+                    TruckSpnExtension.note(code.spn)?.let { details.add(it) }
                 }
             }
         }

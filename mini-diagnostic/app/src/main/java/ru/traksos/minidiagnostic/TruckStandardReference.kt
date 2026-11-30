@@ -74,5 +74,5 @@ object TruckStandardReference {
         3031 to "Температура реагента AdBlue (DEF)",
         3216 to "NOx на входе системы нейтрализации"
     )
-    fun spn(n: Int): String? = spnLabels[n]
+    fun spn(n: Int): String? = spnLabels[n] ?: TruckSpnExtension.find(n)?.label
 }
