@@ -56,7 +56,7 @@ function WorkflowSession(p:Props){
         if(!isOrderLedgerEnvelope(result))throw Error('invalid_cost_source');
         return result;
       }}/>}
-    {active&&<FleetReplacementPanel key={active.epoch} sessionKey={initialScope.current+':'+active.epoch}
+    {active&&<FleetReplacementPanel key={'replacement:'+active.epoch} sessionKey={initialScope.current+':'+active.epoch}
       isCurrent={()=>current()&&epoch.current===active.epoch} garage={p.garage} selection={active.request}/>}
   </div>;
 }
