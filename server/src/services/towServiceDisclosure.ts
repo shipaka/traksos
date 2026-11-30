@@ -51,7 +51,9 @@ export class TowServiceDisclosure {
     return this.db.tx(async q => {
       const { scope, hash } = await currentScope(q, uuid.parse(payerId),
         uuid.parse(bookingId), uuid.parse(towOrderId), 'payer');
-      return { bookingId: scope.serviceBookingId, towOrderId: scope.towOrderId,
+      const active = await q.one<Decision>('select * from tow_service_disclosures where booking_id=$1 and payer_id=$2 and revoked_at is null', [scope.serviceBookingId,scope.payerId]);
+      return { activeDecision: active ? { id: active.id, matchesScope: active.scope_hash === hash } : null,
+        bookingId: scope.serviceBookingId, towOrderId: scope.towOrderId,
         centerId: scope.centerId, recipientId: scope.recipientId, scopeHash: hash };
     });
   }
@@ -91,6 +93,8 @@ export class TowServiceDisclosure {
       const first = await q.one<Decision>('select * from tow_service_disclosures where id=$1 and payer_id=$2', [id,payer]);
       if (!first) throw new Error('handoff_decision_unavailable');
       await lockBooking(q, first.booking_id);
+      const owner = await q.one("select id from users where id=$1 and status='active' and 'client'=any(roles) and owner_id is null and admin_preview_until is null and deleted_at is null and delete_requested_at is null for share", [payer]);
+      if (!owner) throw new Error('handoff_decision_unavailable');
       const row = await q.one<Decision>('select * from tow_service_disclosures where id=$1 and payer_id=$2 for update', [id,payer]);
       if (!row) throw new Error('handoff_decision_unavailable');
       if (!row.revoked_at) {
