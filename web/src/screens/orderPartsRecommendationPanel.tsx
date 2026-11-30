@@ -1,19 +1,20 @@
 import { useEffect, useState } from 'react';
 import { get, getToken } from '../api.ts';
+import { OrderPartsRecommendationEditor } from './orderPartsRecommendationEditor.tsx';
 import { decodePartsView, isPartsViewId, type PartsView } from './orderPartsRecommendationView.ts';
 
 type Props={enabled:unknown;accountId:string;role:'client'|'master';orderId:string;vehicleId:string};
 type State={generation:number;token:string;status:'loading'|'error'|'ready';data:PartsView|null};
 
 // Only mount when the canonical order detail explicitly advertises availability.
-// This card is read-only; the server still independently authorizes each read.
+// The server independently authorizes all reads and writes.
 export function OrderPartsRecommendationPanel(props:Props){
   if(props.enabled!==true||!getToken()||!isPartsViewId(props.accountId)||!isPartsViewId(props.orderId)||
       !isPartsViewId(props.vehicleId)||!['client','master'].includes(props.role))return null;
   return <BoundPanel key={JSON.stringify([props.accountId,props.role,props.orderId,props.vehicleId])}
-    orderId={props.orderId} vehicleId={props.vehicleId}/>;
+    orderId={props.orderId} vehicleId={props.vehicleId} role={props.role}/>;
 }
-function BoundPanel({orderId,vehicleId}:{orderId:string;vehicleId:string}){
+function BoundPanel({orderId,vehicleId,role}:{orderId:string;vehicleId:string;role:'client'|'master'}){
   const [token]=useState(getToken);
   const [revoked,setRevoked]=useState(false);
   useEffect(()=>{
@@ -24,10 +25,12 @@ function BoundPanel({orderId,vehicleId}:{orderId:string;vehicleId:string}){
   // Do not bind old order/account props to a newly installed bearer token.
   // Reopen the order after a session change.
   if(revoked||!token||getToken()!==token)return null;
-  return <ReadPanel orderId={orderId} vehicleId={vehicleId} token={token}/>;
+  return <ReadPanel orderId={orderId} vehicleId={vehicleId} token={token} role={role}/>;
 }
-function ReadPanel({orderId,vehicleId,token}:{orderId:string;vehicleId:string;token:string}){
+function ReadPanel({orderId,vehicleId,token,role}:{orderId:string;vehicleId:string;token:string;role:'client'|'master'}){
   const [generation,setGeneration]=useState(0);
+  const [locked,setLocked]=useState(false);
+  const refresh=()=>{setLocked(false);setGeneration(n=>n+1);};
   const [state,setState]=useState<State|null>(null);
   useEffect(()=>{
     let alive=true;
@@ -51,8 +54,8 @@ function ReadPanel({orderId,vehicleId,token}:{orderId:string;vehicleId:string;to
   return <section className="card stack" aria-label="Рекомендованные запчасти">
     <div className="row">
       <b>Рекомендованные запчасти</b>
-      <button type="button" className="btn ghost small" onClick={()=>setGeneration(n=>n+1)}
-        disabled={!current||current.status==='loading'}>Обновить</button>
+      <button type="button" className="btn ghost small" onClick={refresh}
+        disabled={locked||!current||current.status==='loading'}>Обновить</button>
     </div>
     <span className="note">Список рекомендаций. Цена, наличие, применяемость, покупка и установка не подтверждены.</span>
     {!current||current.status==='loading'?<span role="status" className="note">Загружаем актуальный список…</span>:
@@ -68,5 +71,7 @@ function ReadPanel({orderId,vehicleId,token}:{orderId:string;vehicleId:string;to
           <span className="note">{decisions.get(row.id)==='accept'?'Согласовано клиентом':decisions.get(row.id)==='reject'?'Отклонено клиентом':'Решение не принято'}</span>
         </div>)}
       </>}
+    {current?.status==='ready'&&<OrderPartsRecommendationEditor key={generation} current={data??null}
+      role={role} orderId={orderId} vehicleId={vehicleId} token={token} onLock={setLocked} onRefresh={refresh}/>}
   </section>;
 }
