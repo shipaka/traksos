@@ -143,7 +143,7 @@ export function createApp(d: Deps) {
   const ops = new OpsService(d.db, now);
   const orderSla = new OrderSlaService(d.db, orders, notifier, now);
   orders.ops = ops;
-  const centers = new ServiceCenters(d.db, notifier, settings, support, now);
+  const centers = new ServiceCenters(d.db, notifier, settings, support, now, d.stoRepairRevisionsEnabled === true);
   const publicPartnerMap = new PublicPartnerMap(d.db);
   const referral = new ReferralService(d.db, settings, notifier, now);
   referral.ledger = payments.ledger.bind(payments);
