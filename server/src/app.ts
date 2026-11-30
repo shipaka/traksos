@@ -90,6 +90,7 @@ import { diagnosticFilters } from './domain/diagnosticFilters.ts';
 import { DiagnosticWriteBudget } from './services/diagnosticWriteBudget.ts';
 import { config, isProd } from './config.ts';
 import { registerMasterWorkTemplateRoutes } from './http/masterWorkTemplateRoutes.ts';
+import { registerAdvertisingLtvReleaseRoutes } from './http/advertisingLtvReleaseRoutes.ts';
 
 export interface Deps {
   db: Db;
@@ -118,6 +119,8 @@ export interface Deps {
   supportDiagnosticsEnabled?: boolean;
   /** Default disabled: explicit operator-approved policy required. */
   roadConnectivityPolicy?: ConnectivityPolicy;
+  /** Explicit approved artifact only; production composition leaves this unset. */
+  advertisingLtvRelease?: Readonly<{enabled:boolean;approvedRelease:unknown}>;
 }
 
 const money = z.number().int().nonnegative();
@@ -209,6 +212,7 @@ export function createApp(d: Deps) {
 
   const r = new Router();
   registerRoadConnectivityRoutes(r,d.db,d.roadConnectivityPolicy,now);
+  registerAdvertisingLtvReleaseRoutes(r,d.db,auth,d.advertisingLtvRelease,now);
   registerPerformerLedgerRoutes(r, d.db);
   registerPerformerExpenseRoutes(r, d.db, d.performerExpensesEnabled === true);
   registerTochkaDocumentReviewRoutes(r,d.db,d.tochkaDocumentReviewEnabled===true);
