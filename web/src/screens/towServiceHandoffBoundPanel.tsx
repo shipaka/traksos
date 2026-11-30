@@ -22,7 +22,7 @@ export function TowServiceHandoffBoundPanel(p:Props){
 function LiveBinding({scope,token}:{scope:DetailScope;token:string}){
   const [epoch,setEpoch]=useState(0);
   const [invalid,setInvalid]=useState(false);
-  const [snapshot,setSnapshot]=useState<{epoch:number;binding:HandoffBinding|null}|null>(null);
+  const [snapshot,setSnapshot]=useState<{epoch:number;token:string;binding:HandoffBinding|null}|null>(null);
   const path=bindingPath(scope);
   useEffect(()=>{
     const invalidate=()=>setInvalid(true);
@@ -49,13 +49,13 @@ function LiveBinding({scope,token}:{scope:DetailScope;token:string}){
     void (async()=>{
       try{
         const binding=decodeBinding(await get<unknown>(path),scope);
-        if(live&&getToken()===token)setSnapshot({epoch,binding});
+        if(live&&getToken()===token)setSnapshot({epoch,token,binding});
       }catch{
-        if(live&&getToken()===token)setSnapshot({epoch,binding:null});
+        if(live&&getToken()===token)setSnapshot({epoch,token,binding:null});
       }
     })();
     return ()=>{live=false;};
   },[path,scope.accountId,epoch,token,invalid]);
-  if(invalid||getToken()!==token||snapshot?.epoch!==epoch||!snapshot.binding)return null;
+  if(invalid||getToken()!==token||snapshot?.epoch!==epoch||snapshot.token!==token||!snapshot.binding)return null;
   return <TowServiceHandoffPanel enabled={true} accountId={scope.accountId} role={scope.role} {...snapshot.binding}/>;
 }
