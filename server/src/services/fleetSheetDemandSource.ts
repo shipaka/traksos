@@ -1,4 +1,5 @@
 import {randomUUID} from 'node:crypto';
+import {lockFleetDemandMutation} from './fleetDemandMutationGate.ts';
 import {z} from 'zod';
 import type {Db,Queryable} from '../db/index.ts';
 import {bad,conflict,forbidden,notFound,type AuthUser} from '../http/router.ts';
@@ -78,6 +79,7 @@ export class FleetSheetDemandSource implements FleetPartsDemandSource{
     if(!p.success)throw bad('invalid_sheet_part_binding');
     const s=p.data,params=args(s);
     return this.db.tx(async q=>{
+      await lockFleetDemandMutation(q,s.organizationId);
       await acl.beginBind(q,actor,s);await acl.read(q,actor,s);
       // Serialize bindings and sheet revision writes on the same stream.
       if(!await q.one('select sheet_id from fleet_inspection_sheets where organization_id=$1 and vehicle_id=$2 and sheet_id=$3 for update',params.slice(0,3)))

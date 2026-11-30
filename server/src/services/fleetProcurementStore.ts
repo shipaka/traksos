@@ -1,6 +1,7 @@
 import {z} from 'zod';
 import type {Db,Queryable} from '../db/index.ts';
 import {bad,conflict,forbidden,notFound,type AuthUser} from '../http/router.ts';
+import {lockFleetDemandMutation,type DemandMutationGuard} from './fleetDemandMutationGate.ts';
 import {projectFleetProcurement,ProcurementError,type ProcurementEvent,type ProcurementScope} from '../domain/fleetProcurement.ts';
 const id=z.string().uuid().transform(v=>v.toLowerCase());
 const note=z.string().trim().min(1).max(2000);
@@ -58,7 +59,7 @@ function originalAction(e:ProcurementEvent){
   return e.kind==='approved'?{kind:e.kind,basis:e.basis}:rest;
 }
 export class FleetProcurementStore{
-  constructor(private readonly db:Db,private readonly acl?:ProcurementAuthorization,private readonly clock:()=>number=Date.now){}
+  constructor(private readonly db:Db,private readonly acl?:ProcurementAuthorization,private readonly clock:()=>number=Date.now,private readonly demandGate?:DemandMutationGuard){}
   private guard(actor:AuthUser,input:unknown){
     if(!this.acl||actor.status!=='active'||!id.safeParse(actor.id).success)throw forbidden();
     const p=scopeSchema.safeParse(input);if(!p.success)throw bad('invalid_purchase_scope');
@@ -81,6 +82,7 @@ export class FleetProcurementStore{
     if(!p.success)throw bad('invalid_purchase_command');
     const c=p.data,params=args(s);
     return this.db.tx(async q=>{
+      await lockFleetDemandMutation(q,s.organizationId);
       await acl.write(q,actor,s,c.action);await acl.read(q,actor,s);
       if(c.action.kind==='drafted'&&c.expectedVersion===0)
         await q.query('insert into fleet_procurement_requests(organization_id,request_id) values($1,$2) on conflict do nothing',params);
@@ -95,6 +97,13 @@ export class FleetProcurementStore{
       if(events.length!==c.expectedVersion)throw conflict('purchase_version_changed');
       if(events.length>=1000)throw conflict('purchase_history_limit');
       const base={id:c.eventId,actorId:actor.id.toLowerCase(),atMs:now};
+      const previous=events.length?project(s,events,now):null;
+      if(['drafted','revised','submitted','approved'].includes(c.action.kind)){
+        if(!this.demandGate)throw forbidden('Проверка потребности не подключена');
+        const lines=c.action.kind==='drafted'||c.action.kind==='revised'?c.action.lines:previous?.lines;
+        if(!lines)throw conflict('purchase_history_invalid');
+        await this.demandGate.purchase(q,actor,s,previous,lines);
+      }
       let next:ProcurementEvent;
       if(c.action.kind==='approved'){
         const current=project(s,events,now);

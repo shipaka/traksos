@@ -24,6 +24,7 @@ function fixture(){
     },
     async one(sql:string,p:unknown[]){
       assert.equal(p[0],s.organizationId);
+      if(sql.includes('from fleet_organizations'))return {id:s.organizationId};
       if(sql.includes('from fleet_inspection_sheets'))return {sheet_id:s.sheetId};
       if(sql.includes('from fleet_inspection_sheet_revisions'))return {revision:rev,state:'confirmed',content};
       if(sql.includes('from fleet_own_catalog'))return p[1]===skuId?{sku_id:skuId,article_key:'001-A',brand:'Brand',article:'001-A',reference_id:id(8)}:null;

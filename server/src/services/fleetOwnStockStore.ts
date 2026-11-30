@@ -2,6 +2,7 @@ import {z} from 'zod';
 import type {Db,Queryable} from '../db/index.ts';
 import {bad,conflict,forbidden,type AuthUser} from '../http/router.ts';
 import {projectFleetOwnStock,StockHistoryError,type StockEvent,type StockScope} from '../domain/fleetOwnStock.ts';
+import {lockFleetDemandMutation,type DemandMutationGuard} from './fleetDemandMutationGate.ts';
 import type {InventorySnapshot} from '../domain/fleetPartsDemand.ts';
 
 const id=z.string().uuid().transform(v=>v.toLowerCase());
@@ -50,7 +51,7 @@ function project(s:StockScope,events:StockEvent[],now:number){
   catch(e){if(e instanceof StockHistoryError)throw conflict(e.code);throw e;}
 }
 export class FleetOwnStockStore{
-  constructor(private readonly db:Db,private readonly acl?:OwnStockAuthorization,private readonly clock:()=>number=Date.now){}
+  constructor(private readonly db:Db,private readonly acl?:OwnStockAuthorization,private readonly clock:()=>number=Date.now,private readonly demandGate?:DemandMutationGuard){}
   private guard(actor:AuthUser){
     if(!this.acl||actor.status!=='active'||!id.safeParse(actor.id).success)throw forbidden();
     return this.acl;
@@ -89,6 +90,7 @@ export class FleetOwnStockStore{
     if(!p.success)throw bad('invalid_stock_command');
     const cmd=p.data,params=args(s);
     return this.db.tx(async q=>{
+      await lockFleetDemandMutation(q,s.organizationId);
       await acl.write(q,actor,s,cmd.action);
       // The write guard must also establish read permission under its locks:
       // successful commands return the stock projection.
@@ -107,6 +109,10 @@ export class FleetOwnStockStore{
       if(events.length>=maxEvents)throw conflict('stock_history_limit');
       const next:StockEvent={...cmd.action,id:cmd.eventId,actorId:actor.id.toLowerCase(),atMs:now};
       const all=[...events,next],stock=project(s,all,now);
+      if(cmd.action.kind==='reserved'){
+        if(!this.demandGate)throw forbidden('Проверка потребности не подключена');
+        await this.demandGate.reserve(q,actor,s,cmd.action);
+      }
       await q.query(`insert into fleet_own_stock_events(organization_id,sku_id,sequence,event_id,actor_id,at_ms,payload)
         values($1,$2,$3,$4,$5,$6,$7::jsonb)`,[...params,all.length,next.id,next.actorId,next.atMs,JSON.stringify(cmd.action)]);
       return {scope:s,stock,eventId:cmd.eventId,replayed:false};

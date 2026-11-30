@@ -24,6 +24,7 @@ function fixture(){
       throw Error(sql);
     },
     async one(sql:string,p:unknown[]){
+      if(sql.includes('from fleet_organizations')){assert.deepEqual(p,[scope.organizationId]);return {id:scope.organizationId};}
       assert.match(sql,/for update/);assert.deepEqual(p,[scope.organizationId,scope.skuId]);return exists?{sku_id:scope.skuId}:null;
     },
   } as unknown as Queryable;
@@ -36,7 +37,7 @@ function fixture(){
     async write(tx,a,s){check(tx,a);assert.deepEqual(s,scope);},
     async snapshot(tx,a,org){check(tx,a);assert.equal(org,scope.organizationId);},
   };
-  return {q,db,store:new FleetOwnStockStore(db,acl,()=>100),revoke:()=>{allowed=false;},writes:()=>writes};
+  return {q,db,store:new FleetOwnStockStore(db,acl,()=>100,{async reserve(){},async purchase(){}}),revoke:()=>{allowed=false;},writes:()=>writes};
 }
 test('first count and reservation are persisted; stale version and reused event ID fail',async()=>{
   const f=fixture();assert.equal((await f.store.read(actor,scope)).stock.available,null);

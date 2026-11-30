@@ -34,6 +34,7 @@ function fixture(){
       throw Error(sql);
     },
     async one(sql:string,p:unknown[]){
+      if(sql.includes('from fleet_organizations')){assert.deepEqual(p,[scope.organizationId]);return {id:scope.organizationId};}
       assert.deepEqual(p.slice(0,2),[scope.organizationId,scope.vehicleId]);
       if(sql.includes('select sheet_id'))return exists?{sheet_id:scope.sheetId}:null;
       if(sql.includes('from fleet_defects'))return p[2]===defect.defectId?{defect_id:p[2]}:null;

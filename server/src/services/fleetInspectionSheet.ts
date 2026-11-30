@@ -1,4 +1,5 @@
 import {z} from 'zod';
+import {lockFleetDemandMutation} from './fleetDemandMutationGate.ts';
 import type {Db,Queryable} from '../db/index.ts';
 import {bad,conflict,forbidden,notFound,type AuthUser} from '../http/router.ts';
 
@@ -107,6 +108,7 @@ export class FleetInspectionSheet{
   async save(actor:AuthUser,input:unknown,raw:unknown){
     const {acl,s}=this.guard(actor,input),now=this.clock(),c=validateSheetCommand(raw,now);
     return this.db.tx(async q=>{
+      await lockFleetDemandMutation(q,s.organizationId);
       await acl.read(q,actor,s);await acl.edit(q,actor,s);
       if(c.state==='confirmed')await acl.confirm(q,actor,s,c.content);
       for(const p of c.content.parts)if(p.compatibility.status==='verified')await acl.verifyPart(q,actor,s,p);
