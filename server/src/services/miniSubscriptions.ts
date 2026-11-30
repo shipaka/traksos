@@ -3,6 +3,7 @@ import { z } from 'zod';
 import type { Db, Queryable } from '../db/index.ts';
 import { bad, conflict, forbidden, notFound, parse, HttpError, type Router, type Ctx, type AuthedCtx } from '../http/router.ts';
 import { config } from '../config.ts';
+import { registerMiniSharing } from './miniSharing.ts';
 
 const digest=(token:string)=>createHash('sha256').update(token).digest('hex');
 const enabled=()=>!config.sandboxInstance&&process.env.MINI_SUBSCRIPTIONS_ENABLED==='true';
@@ -78,6 +79,7 @@ async function accessibleMiniOrder(q:Queryable,userId:string,orderId:string):Pro
       and 'master'=any(u.roles) and o.status in ('accepted','en_route','arrived','working','awaiting_confirmation','completed')`,[userId,orderId]);
 }
 export function registerMiniSubscriptions(r:Router,db:Db){
+  registerMiniSharing(r,db,enabled);
   r.get('/api/mini/orders',false,async(c:Ctx)=>{
     requireEnabled();
     return db.tx(async(q)=>{const sub=await credential(q,c);if(!active(sub))throw forbidden('Нет действующей подписки');return {accountId:sub.account_id,items:await miniOrders(q,sub.owner_id)};});
@@ -158,8 +160,10 @@ export function registerMiniSubscriptions(r:Router,db:Db){
     if((at===null)!==(id===null))throw bad('mini_cursor');
     const before=at===null?null:parse(z.string().datetime({offset:true}),at);
     const beforeId=id===null?null:parse(z.string().uuid(),id);
-    const rows=await db.query<{id:string,observed_at:Date|string,received_at:Date|string,payload:unknown,garage_vehicle_id:string|null,diagnostic_order_id:string|null}>(
-      `select id,observed_at,received_at,payload,garage_vehicle_id,diagnostic_order_id from mini_private_reports where owner_id=$1
+    const rows=await db.query<{id:string,observed_at:Date|string,received_at:Date|string,payload:unknown,garage_vehicle_id:string|null,diagnostic_order_id:string|null,shared:boolean}>(
+      `select id,observed_at,received_at,payload,garage_vehicle_id,diagnostic_order_id,
+        exists(select 1 from mini_shared_reports s where s.sender_id=mini_private_reports.owner_id and s.report_id=mini_private_reports.id) as shared
+        from mini_private_reports where owner_id=$1
         and ($4::text is null or garage_vehicle_id=$4)
         and ($5::text is null or diagnostic_order_id=$5)
         and ($2::timestamptz is null or (observed_at,id)<($2::timestamptz,$3::uuid))
