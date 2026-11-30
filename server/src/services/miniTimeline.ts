@@ -1,7 +1,7 @@
 import type {Queryable} from '../db/index.ts';
 import {notFound,type AuthUser} from '../http/router.ts';
 
-export type MiniTimelineEntry={id:string,kind:'diagnostic'|'received'|'coupled'|'uncoupled'|'repair',at:string|Date,title:string,subtitle:string|null};
+export type MiniTimelineEntry={id:string,kind:'diagnostic'|'received'|'coupled'|'uncoupled'|'repair'|'parts',at:string|Date,title:string,subtitle:string|null};
 type VehicleScope='truck'|'trailer';
 
 // Return short allowlisted metadata; never return coordinates, full report, account ID,
@@ -38,6 +38,8 @@ export async function trailerTimeline(q:Queryable,user:AuthUser,id:string,author
  order by created_at desc,id desc limit 100`,[user.owner_id??user.id,id,user.owner_id?user.id:null]);
  rows.push(...repairs);
  if(user.owner_id||user.roles.includes('driver')||!user.roles.includes('client'))return sortTimeline(rows).slice(0,100);
+ const purchases=await q.query<MiniTimelineEntry>(`select id::text as id,'parts' as kind,created_at as at,concat('Запчасти · заказ №',number) as title,status as subtitle from shop_orders where client_id::text=$1 and garage_trailer_id=$2 order by created_at desc,id desc limit 100`,[user.id,id]);
+ rows.push(...purchases);
  const couplings=await q.query<{id:string,started_at:string|Date,ended_at:string|Date|null,label:string|null}>(`
  select g.id,g.started_at,g.ended_at,case when v.id is not null then concat_ws(' · ',v.brand,v.model,v.plate) end as label
  from garage_couplings g left join vehicles v on v.id=g.truck_id and v.owner_id::text=g.owner_id

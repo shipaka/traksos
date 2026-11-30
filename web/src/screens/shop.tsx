@@ -134,9 +134,9 @@ const DELIVERY: Record<string, string> = { pickup: 'Самовывоз', deliver
 // Navigation passes opaque IDs, never VIN, vehicle details or customer information.
 const partsContext = () => new URLSearchParams(location.hash.split('?')[1] ?? '');
 const partsContextSuffix = (params: URLSearchParams) => {
-  const bookingId = params.get('bookingId'), vehicleId = params.get('vehicleId');
+  const bookingId = params.get('bookingId'), vehicleId = params.get('vehicleId'),trailerId=params.get('trailerId');
   return bookingId ? '?bookingId=' + encodeURIComponent(bookingId)
-    : vehicleId ? '?vehicleId=' + encodeURIComponent(vehicleId) : '';
+    : trailerId ? '?trailerId='+encodeURIComponent(trailerId) : vehicleId ? '?vehicleId=' + encodeURIComponent(vehicleId) : '';
 };
 
 function Thumb({ p, size = 56 }: { p: any; size?: number }) {
@@ -149,14 +149,16 @@ export function Shop() {
   const params = partsContext();
   const contextBookingId = params.get('bookingId');
   const contextVehicleId = params.get('vehicleId');
+  const contextTrailerId=params.get('trailerId');
   const contextSuffix = partsContextSuffix(params);
   const contextualVehicle = useShopPrivateLoad<any>(() =>
     contextBookingId ? get('/api/bookings/' + encodeURIComponent(contextBookingId)).then((b:any) => b?.vehicle ?? null)
+      : contextTrailerId ? get('/api/me/mini-trailers').then((r:any)=>r.items?.find((t:any)=>t.id===contextTrailerId&&!t.archived_at)??null)
       : contextVehicleId ? get('/api/vehicles').then((fleet:any) =>
         Array.isArray(fleet) ? fleet.find((v:any) => v.id === contextVehicleId) ?? null : null)
-      : Promise.resolve(null), [contextBookingId, contextVehicleId]);
+      : Promise.resolve(null), [contextBookingId, contextVehicleId,contextTrailerId]);
   const vehicleLabel = [contextualVehicle.data?.brand, contextualVehicle.data?.model, contextualVehicle.data?.year].filter(Boolean).join(' ');
-  const contextualBanner = (contextBookingId || contextVehicleId) && (
+  const contextualBanner = (contextBookingId || contextVehicleId || contextTrailerId) && (
     <section className="card col" aria-label="Подбор запчастей для техники">
       <b>{contextBookingId ? 'Подбор для ремонтной заявки СТО' : 'Подбор для моей техники'}</b>
       <span className="note">{contextualVehicle.error
@@ -382,6 +384,7 @@ function MyShopOrders({ orders, reload, canOrder }: { orders: any[]; reload: () 
           <div className="between"><b>Заказ №{o.number} · {rub(o.total)}</b><span className={`pill ${STATUS_TONE[o.status]}`}>{o.statusName}</span></div>
           <span className="note">{fmtTime(o.createdAt)} · {DELIVERY[o.delivery]}{o.address ? `: ${o.address}` : ''}</span>
           {o.vehicle && <span className="note">Для: {[o.vehicle.brand, o.vehicle.model, o.vehicle.plate].filter(Boolean).join(' ')}</span>}
+          {o.trailer&&<span className="note">Для прицепа: {[o.trailer.brand,o.trailer.model,o.trailer.plate].filter(Boolean).join(' ')}</span>}
           {o.items.map((i: any) => <div key={i.productId} className="stack" style={{ gap: 6 }}>
             <span className="note">{i.name}{i.article ? ` · ${i.article}` : ''} × {i.qty}</span>
             {canOrder && o.status !== 'cancelled' && <div className="row" style={{ gap: 6 }}>
@@ -429,7 +432,7 @@ export function ShopHistory({ vehicleId }: { vehicleId?: string }) {
   const {me}=useMe();
   const [page, setPage] = useState(0);
   const c = useShopPrivateLoad(() => get('/api/shop?light=1'), []);
-  const history = useShopPrivateLoad(() => get(`/api/shop/history?page=${page}${vehicleId ? '&vehicleId=' + encodeURIComponent(vehicleId) : ''}`),
+  const history = useShopPrivateLoad(() => get(`/api/shop/history?page=${page}${vehicleId ? (vehicleId.startsWith('trailer-')?'&trailerId='+encodeURIComponent(vehicleId.slice(8)):'&vehicleId='+encodeURIComponent(vehicleId)) : ''}`),
     [page, vehicleId], (e) => e.type === 'shop');
   useEffect(()=>setPage(0),[vehicleId,me?.id]);
   return <main>
@@ -455,6 +458,7 @@ export function ShopCart() {
   const contextParams = partsContext();
   const contextSuffix = partsContextSuffix(contextParams);
   const selectedVehicleFromLink = contextParams.get('vehicleId');
+  const selectedTrailerFromLink=contextParams.get('trailerId');
   const fromServiceBooking = !!contextParams.get('bookingId');
   const { me } = useMe();
   const c = useShopPrivateLoad<any>(() => get('/api/shop?light=1'), []);
@@ -482,6 +486,11 @@ export function ShopCart() {
   const vehicles = useShopPrivateLoad<any[]>(() => c.data?.enabled && selectedIds
     ? get('/api/vehicles') : Promise.resolve([]), [c.data?.enabled, selectedIds]);
   const [vehicleId, setVehicleId] = useState('');
+  const [trailerId,setTrailerId]=useState('');
+  const mayChooseTrailer=!!me&&!me.owner_id&&me.roles.includes('client')&&!me.roles.includes('driver');
+  const trailers=useShopPrivateLoad<{items:any[]}>(()=>mayChooseTrailer&&c.data?.enabled&&selectedIds?get('/api/me/mini-trailers'):Promise.resolve({items:[]}),[mayChooseTrailer,c.data?.enabled,selectedIds]);
+  const activeTrailers=(trailers.data?.items??[]).filter(t=>!t.archived_at);
+  useEffect(()=>{if(selectedTrailerFromLink){setTrailerId(selectedTrailerFromLink);setVehicleId('');}},[selectedTrailerFromLink,me?.id]);
   useEffect(() => {
     if (selectedVehicleFromLink && ((vehicles.data ?? []) as any[]).some(v => v.id === selectedVehicleFromLink))
       setVehicleId(selectedVehicleFromLink);
@@ -499,7 +508,7 @@ export function ShopCart() {
   useEffect(()=>{
     // Form selections and free-text belong to one account and may not
     // leak into the next fleet owner's checkout in the same SPA session.
-    setVehicleId('');setOrderId('');setDelivery('');
+    setVehicleId('');setTrailerId(selectedTrailerFromLink??'');setOrderId('');setDelivery('');
     setAddress('');setComment('');setPayment('on_receipt');
     setOutcomeUnknown(false);
   },[me?.id]);
@@ -539,7 +548,8 @@ export function ShopCart() {
     delivery==='pickup'?!!dl.pickup:delivery==='delivery'?!!dl.delivery&&!!address.trim():false;
   const selectedVehicleValid=!vehicleId||
     (!!vehicles.data&&vehicles.data.some((v:any)=>v.id===vehicleId));
-  const maySubmit=fullyVerified&&orderValid&&selectedVehicleValid&&
+  const selectedTrailerValid=!trailerId||(mayChooseTrailer&&activeTrailers.some(t=>t.id===trailerId)&&!vehicleId);
+  const maySubmit=fullyVerified&&orderValid&&selectedVehicleValid&&selectedTrailerValid&&
     !busy&&!submitLock.current&&!outcomeUnknown;
   async function submit(){
     if(!maySubmit||!me?.id||!getToken()||submitLock.current)return;
@@ -547,7 +557,7 @@ export function ShopCart() {
     const payload={
       items:lines.map((item)=>({productId:item.p.id,qty:item.qty})),
       delivery,address:address.trim()||null,orderId:orderId||null,
-      payment,comment:comment.trim()||null,vehicleId:vehicleId||null,
+      payment,comment:comment.trim()||null,vehicleId:vehicleId||null,garageTrailerId:trailerId||null,
     };
     submitLock.current=true;
     try{
@@ -619,12 +629,13 @@ export function ShopCart() {
         </div>
         <div className="card">
           <Field label="Для какой машины / прицепа (необязательно)">
-            <select className="field" value={vehicleId} onChange={(e) => setVehicleId(e.target.value)}>
+            <select className="field" value={vehicleId} onChange={(e) => {setVehicleId(e.target.value);if(e.target.value)setTrailerId('');}}>
               <option value="">Без привязки к машине</option>
               {((vehicles.data ?? []) as any[]).map((v: any) =>
                 <option key={v.id} value={v.id}>{[v.brand, v.model, v.plate || v.trailer_plate].filter(Boolean).join(' ')}</option>)}
             </select>
           </Field>
+          {(mayChooseTrailer||trailerId)&&<Field label="Отдельный прицеп"><select className="field" value={trailerId} onChange={e=>{setTrailerId(e.target.value);if(e.target.value)setVehicleId('');}}><option value="">Без привязки к прицепу</option>{trailerId&&!activeTrailers.some(t=>t.id===trailerId)&&<option value={trailerId}>Прицеп недоступен — проверьте выбор</option>}{activeTrailers.map(t=><option key={t.id} value={t.id}>{[t.brand,t.model,t.plate].filter(Boolean).join(' · ')}</option>)}</select>{trailers.error&&<button type="button" className="btn ghost small" onClick={trailers.reload}>Обновить список</button>}</Field>}
           <span className="note">Покупка появится в истории выбранной техники. Для проверки совместимости могут потребоваться VIN и данные агрегата.</span>
         </div>
         <div className="card">

@@ -1002,14 +1002,16 @@ export function createApp(d: Deps) {
   r.get('/api/shop/history', true, (c: AuthedCtx) => {
     const vehicleId = c.query.get('vehicleId');
     if (vehicleId && !z.string().uuid().safeParse(vehicleId).success) throw bad('bad_vehicle', 'Неверная машина');
-    return shop.history(c.user, vehicleId, Number(c.query.get('page') ?? '0'));
+    const trailerId=c.query.get('trailerId');
+    if(trailerId&&!z.string().uuid().safeParse(trailerId).success)throw bad('bad_trailer');
+    return shop.history(c.user, vehicleId, Number(c.query.get('page') ?? '0'),trailerId);
   });
   r.get('/api/shop/products/:id/photo', false, async (c: Ctx) => { const f = await shop.photo(c.params.id); return new Raw(f.mime, f.body, { 'cache-control': 'public, max-age=86400' }); });
   r.post('/api/shop/orders', true, (c: AuthedCtx) => shop.order(c.user, parse(z.object({
     items: z.array(z.object({ productId: z.string().uuid(), qty: z.number().int().min(1).max(99) })).min(1).max(50),
     delivery: z.enum(['pickup', 'delivery', 'master']), address: z.string().max(300).nullable().optional(), orderId: z.string().uuid().nullable().optional(),
     payment: z.enum(['on_receipt', 'invoice']).optional(), comment: z.string().max(500).nullable().optional(),
-    vehicleId: z.string().uuid().nullable().optional(),
+    vehicleId: z.string().uuid().nullable().optional(),garageTrailerId:z.string().uuid().nullable().optional(),
   }), c.body)));
   r.get('/api/shop/orders', true, (c: AuthedCtx) => shop.myOrders(c.user));
   r.post('/api/shop/orders/:id/cancel', true, (c: AuthedCtx) => shop.cancelMine(c.user, c.params.id));

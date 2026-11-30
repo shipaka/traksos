@@ -20,6 +20,7 @@ export function GarageTrailers({trucks=[],readOnly=false}:{trucks?:Truck[],readO
   {loaded&&!rows.length&&<p>Прицепы ещё не добавлены.</p>}
   {rows.filter(t=>archived||!t.archived_at).map(t=><div key={t.id} className="card stack"><b>{t.brand} {t.model} {t.year??''}</b><span>{t.plate||'Без номера'} {t.archived_at?' · В архиве':''}</span>
     <a className="btn ghost small" href={'#/mini-diagnostic/trailer-'+encodeURIComponent(t.id)}>История диагностик прицепа</a>
+    {!readOnly&&<div className="row">{!t.archived_at&&<a className="btn ghost small" href={'#/shop?trailerId='+encodeURIComponent(t.id)}>Запчасти для прицепа</a>}<a className="btn ghost small" href={'#/shop/history/trailer-'+encodeURIComponent(t.id)}>История покупок</a></div>}
     <TrailerTimeline id={t.id}/>
     <p>{t.truck_label?'Сцепка: '+t.truck_label:'Без сцепки'}</p>
     {!readOnly&&<><div className="row">
