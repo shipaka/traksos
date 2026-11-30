@@ -14,7 +14,7 @@ async function lockBooking(q: Queryable, bookingId: string) {
   await q.query('select pg_advisory_xact_lock(hashtext($1))', ['tow-disclosure:' + bookingId]);
 }
 
-async function currentScope(q: Queryable, actor: string, booking: string, tow: string,
+export async function currentScope(q: Queryable, actor: string, booking: string, tow: string,
   authority: 'payer' | 'recipient' | 'tow') {
   const s = await resolveTowServiceHandoffScope(q, actor, booking, tow, authority);
   if (!s) throw new Error('handoff_scope_unavailable');
