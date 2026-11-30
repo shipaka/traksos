@@ -82,6 +82,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     var family by remember { mutableStateOf<String?>(null) }
     var demo by remember { mutableStateOf(false) }
     var offlineOpen by remember { mutableStateOf(false) }
+    var benchOpen by remember { mutableStateOf(false) }
     fun refresh() {
         devices = runCatching { probe.paired() }.getOrDefault(emptyList())
         selected = null
@@ -93,6 +94,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     fun allowed() = Build.VERSION.SDK_INT < 31 ||
         context.checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED
     DisposableEffect(probe) { onDispose { probe.stop() } }
+    if (benchOpen) AutocomBenchDialog { benchOpen = false }
     if (offlineOpen) TruckOfflineDialog(listOfNotNull(maker?.maker,family).joinToString(" · ").ifBlank { "Модель не выбрана" }) { offlineOpen=false }
     if (demo) {
         BackHandler { demo = false }
@@ -130,6 +132,9 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         }
         if (busy) TextButton(onClick = { probe.stop(); busy = false; status = "Отменено" }) { Text("Отменить") }
         Text(status)
+        OutlinedButton(onClick = { benchOpen = true }, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
+            Text("Разбор записанного обмена Autocom")
+        }
         HorizontalDivider()
         Text("Выберите тип техники", fontWeight = FontWeight.Bold)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {

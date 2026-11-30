@@ -1,0 +1,53 @@
+package ru.traksos.minidiagnostic
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+
+@Composable
+fun AutocomBenchDialog(onClose: () -> Unit) {
+    var capture by remember { mutableStateOf("") }
+    var transport by remember { mutableStateOf(BenchCaptureTransport.UNKNOWN) }
+    var review by remember { mutableStateOf<BenchCaptureReview?>(null) }
+    AlertDialog(onDismissRequest=onClose,title={ Text("Записанный обмен Autocom") },
+        text={
+            Column(Modifier.heightIn(max=530.dp).verticalScroll(rememberScrollState()),
+                verticalArrangement=Arrangement.spacedBy(8.dp)) {
+                Text("Только локальный разбор записанных строк. Никаких команд в адаптер. Для стендовой записи используйте отдельное питание без подключения к ЭБУ.")
+                BenchCaptureTransport.entries.forEach { option ->
+                    OutlinedButton(onClick={ transport=option; review=null },modifier=Modifier.fillMaxWidth()) {
+                        val label=when(option) {
+                            BenchCaptureTransport.USB -> "USB"
+                            BenchCaptureTransport.BLUETOOTH -> "Bluetooth (со слов пользователя)"
+                            BenchCaptureTransport.UNKNOWN -> "Источник неизвестен"
+                        }
+                        Text((if(transport==option) "✓ " else "")+label)
+                    }
+                }
+                Text("Формат: одна строка TX или RX, пробел, затем кадр без завершающего CR. Не вставляйте VIN, персональные данные или полные автомобильные сеансы.")
+                OutlinedTextField(value=capture,onValueChange={
+                    if(it.length<=8192) { capture=it; review=null }
+                },label={ Text("Запись обмена") },minLines=4,maxLines=8,modifier=Modifier.fillMaxWidth())
+                Button(onClick={ review=AutocomBenchCapture.review(capture,transport) },
+                    enabled=capture.isNotBlank(),modifier=Modifier.fillMaxWidth()) { Text("Разобрать") }
+                review?.let { result ->
+                    Text("Наблюдений: "+result.observations.size+" · пропущено: "+result.ignored)
+                    result.observations.forEach { observation ->
+                        val label=when(observation.key) {
+                            BenchMetaKey.DEVICE -> "Имя устройства"
+                            BenchMetaKey.SERIAL -> "Серийный номер (кандидат)"
+                            BenchMetaKey.FIRMWARE -> "Версия прошивки (кандидат)"
+                            BenchMetaKey.VOLTAGE -> "Напряжение (сотые доли В)"
+                        }
+                        Text(label+": "+observation.value+(observation.prefix?.let { " · префикс $it" } ?: ""))
+                    }
+                    result.issues.forEach { Text("Замечание: "+it) }
+                    Text("Результат не доказывает подлинность устройства, совместимость Bluetooth или возможность чтения ЭБУ. Данные не сохраняются после закрытия окна.")
+                }
+            }
+        },confirmButton={TextButton(onClick=onClose){Text("Закрыть")}})
+}
