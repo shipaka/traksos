@@ -34,6 +34,21 @@ fun TruckEcuProfileDialog(maker: String, family: String, onClose: () -> Unit) {
             TruckSystem.entries.forEach { s ->
                 TextButton(onClick={system=s}) { Text((if(system==s) "✓ " else "")+s.title) }
             }
+            val modelRefs = TruckFamilyReferenceCatalog.modelReferences(maker,family,system)
+            val generalRefs = TruckFamilyReferenceCatalog.manufacturerReferences(maker,system)
+            if (system != TruckSystem.UNKNOWN) {
+                Text("Справочные семейства / наименования (не подтверждённые профили)")
+                if (modelRefs.isEmpty() && generalRefs.isEmpty()) Text("Для выбранной системы пока нет справочных записей.")
+                modelRefs.forEach { ref ->
+                    Text(ref.name + " · " + ref.scope)
+                    Text(ref.source,style=MaterialTheme.typography.bodySmall)
+                }
+                if (generalRefs.isNotEmpty()) Text("Сведения по производителю, без привязки к выбранной модели:")
+                generalRefs.forEach { ref ->
+                    Text(ref.name + " · " + ref.scope)
+                    Text(ref.source,style=MaterialTheme.typography.bodySmall)
+                }
+            }
             ProfileField("Артикул ЭБУ",part,{part=it})
             ProfileField("Аппаратная ревизия ЭБУ",hardware,{hardware=it})
             ProfileField("Версия ПО ЭБУ",software,{software=it})
