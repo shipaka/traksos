@@ -2,6 +2,7 @@ import {useLayoutEffect,useRef,useState} from 'react';
 import {get,getToken} from '../api.ts';
 import {useMe} from '../ui.tsx';
 import {decodeStaffCapability,decodeStaffQueue,type StaffQueue} from './ownerStaffQueueView.ts';
+import {OwnerDisputeSlaPanel} from './ownerDisputeSlaPanel.tsx';
 const path='/api/mod/owner-attention/disputes';
 const date=(v:string)=>new Date(v).toLocaleString('ru-RU',{timeZone:'Europe/Moscow'})+' МСК';
 const labels:Record<number,string>={1:'Срочно',2:'Обычно',3:'Не горит'};
@@ -11,7 +12,7 @@ export function OwnerStaffQueue(){
   return <StaffCard key={me.id+':'+mode+':'+token} token={token} adminMode={mode==='admin'}/>;
 }
 function StaffCard({token,adminMode}:{token:string;adminMode:boolean}){
-  const [cap,setCap]=useState<{admin:boolean}|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState('');
+  const [cap,setCap]=useState<{admin:boolean;sla:boolean}|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState('');
   const [mine,setMine]=useState<StaffQueue|null>(null),[fallback,setFallback]=useState<StaffQueue|null>(null);
   const epoch=useRef(0),mounted=useRef(false),flight=useRef(false);
   const current=(n:number)=>mounted.current&&epoch.current===n&&getToken()===token&&document.visibilityState==='visible';
@@ -26,7 +27,7 @@ function StaffCard({token,adminMode}:{token:string;adminMode:boolean}){
       if(!current(n))return;
       void get<unknown>(path+'/capability').then(v=>{
         const c=decodeStaffCapability(v);
-        if(current(n)&&c.enabled)setCap({admin:adminMode&&c.admin});
+        if(current(n)&&c.enabled)setCap({admin:adminMode&&c.admin,sla:adminMode&&c.sla});
       }).catch(()=>{});
     }
     check();
@@ -45,7 +46,7 @@ function StaffCard({token,adminMode}:{token:string;adminMode:boolean}){
     try{
       const fresh=decodeStaffCapability(await get<unknown>(path+'/capability'));
       if(!current(n))return;
-      if(!fresh.enabled||cap.admin!==(adminMode&&fresh.admin)){setCap(null);return;}
+      if(!fresh.enabled||cap.admin!==(adminMode&&fresh.admin)||cap.sla!==(adminMode&&fresh.sla)){setCap(null);return;}
       const own=decodeStaffQueue(await get<unknown>(path+'/mine'),'mine');
       if(!current(n))return;
       const shared=cap.admin?decodeStaffQueue(await get<unknown>('/api/admin/owner-attention/disputes/unassigned'),'admin_queue'):null;
@@ -61,6 +62,7 @@ function StaffCard({token,adminMode}:{token:string;adminMode:boolean}){
     {busy&&<p role="status">Загрузка…</p>}{error&&<p role="alert" className="banner warn">{error}</p>}
     {mine&&<Queue title="Мои задачи" queue={mine}/>}
     {fallback&&<Queue title="Без действующего ответственного" queue={fallback}/>}
+    {cap.admin&&cap.sla&&<OwnerDisputeSlaPanel token={token}/>}
   </section>;
 }
 function Queue({title,queue}:{title:string;queue:StaffQueue}){

@@ -1,6 +1,7 @@
 // Модератор: очередь споров, обжалований и отзывов, решения, журнал. Пользователь: оспорить нарушение, отзывы обо мне.
 import { useState } from 'react';
 import { OwnerStaffQueue } from './ownerStaffQueue.tsx';
+import { OwnerAssignmentEditor } from './ownerAssignmentEditor.tsx';
 import { get, post, rub, fmtTime } from '../api.ts';
 import { SERVICES } from '../dict.ts';
 import { useLoad, useAction, useMe, go, Loading, Back } from '../ui.tsx';
@@ -60,6 +61,7 @@ export function ModCase({ id }: { id: string }) {
         <h1>{d.kindName} №{d.number}</h1>
         <div className="sub">{d.title} · {fmtTime(d.createdAt)}</div>
       </div>
+      {d.kind==='dispute'&&<OwnerAssignmentEditor caseId={id}/>}
       {d.text && <div className="card"><span className="label">Что пишут</span><span style={{ whiteSpace: 'pre-wrap' }}>{d.text}</span></div>}
       {d.status === 'open' && (
         <div className="scroll-x">
