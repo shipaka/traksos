@@ -1,8 +1,8 @@
 import {useEffect,useRef,useState} from 'react';
 import {get,getToken} from '../api.ts';
-import {decodeInsuranceRecoveryPage,type RecoveryPage} from './insuranceGroupRecoveryView.ts';
+import {decodeInsuranceRecoveryPage,type RecoveryPage,type RecoveryGroup} from './insuranceGroupRecoveryView.ts';
 
-type Props={enabled:boolean;sessionKey:string;isCurrent:()=>boolean;onSelect:(groupId:string)=>void};
+type Props={enabled:boolean;sessionKey:string;isCurrent:()=>boolean;onSelect:(group:RecoveryGroup)=>void};
 /** Only mount from the current owner workflow after a trusted capability.
  * Selection opens a read-only reconciliation step in the parent; it must
  * fetch current group progress before offering any explicit item action.
@@ -32,7 +32,8 @@ function RecoverySession(p:Props){
   };
   useEffect(()=>{alive.current=true;void load(null);return()=>{alive.current=false;epoch.current++;busy.current=false;};},[]);
   const select=(groupId:string)=>{
-    if(current()&&!busy.current&&page?.items.some(row=>row.id===groupId))latest.current.onSelect(groupId);
+    const group=page?.items.find(row=>row.id===groupId);
+    if(current()&&!busy.current&&group)latest.current.onSelect(group);
   };
   return <section className="card stack">
     <strong>Ранее созданные группы</strong>
