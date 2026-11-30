@@ -113,6 +113,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     var offlineOpen by remember { mutableStateOf(false) }
     var benchOpen by remember { mutableStateOf(false) }
     var listenConfirm by remember { mutableStateOf(false) }
+    var routeReviewOpen by remember { mutableStateOf(false) }
     fun refresh() {
         devices = runCatching { probe.paired() }.getOrDefault(emptyList())
         selected = null
@@ -140,6 +141,8 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         dismissButton = { TextButton(onClick = { listenConfirm = false }) { Text("Отмена") } }
     )
     if (benchOpen) AutocomBenchDialog { benchOpen = false }
+    if (routeReviewOpen) AutocomRecordedRouteDialog(kind,
+        listOfNotNull(maker?.maker,family).joinToString(" · ").ifBlank { "Модель не выбрана" }) { routeReviewOpen = false }
     if (offlineOpen) TruckOfflineDialog(listOfNotNull(maker?.maker,family).joinToString(" · ").ifBlank { "Модель не выбрана" }) { offlineOpen=false }
     if (demo) {
         BackHandler { demo = false }
@@ -211,6 +214,9 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             OutlinedButton(onClick = { demo = true }, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
                 Text("База прицепов и демо-диагностика")
             }
+        }
+        OutlinedButton(onClick = { routeReviewOpen = true }, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
+            Text("Разбор записи по маршруту")
         }
         Button(onClick = {}, enabled = false, modifier = Modifier.fillMaxWidth()) { Text("Чтение ЭБУ — пока недоступно") }
     }

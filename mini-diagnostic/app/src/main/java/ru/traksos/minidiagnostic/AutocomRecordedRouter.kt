@@ -1,0 +1,69 @@
+package ru.traksos.minidiagnostic
+
+enum class AutocomRecordedRoute(val kind: VehicleKind, val title: String) {
+    TRUCK_PORT(VehicleKind.TRUCK, "Штатный диагностический порт грузовика"),
+    TRAILER_FRONT(VehicleKind.TRAILER, "Передняя розетка ISO 7638"),
+    TRAILER_SIDE(VehicleKind.TRAILER, "Боковой диагностический порт"),
+    TRAILER_DIRECT(VehicleKind.TRAILER, "Сервисный порт блока"),
+    TRUCK_UNKNOWN(VehicleKind.TRUCK, "Маршрут неизвестен"),
+    TRAILER_UNKNOWN(VehicleKind.TRAILER, "Маршрут неизвестен")
+}
+enum class AutocomRecordedFormat(val title: String) {
+    J1939_DM1("J1939 DM1"), J1939_DM2("J1939 DM2"), J1939_CAPTURE("J1939 запись CAN"),
+    J1587("J1708/J1587"), UDS("Полный ответ UDS"), KWP("Полный кадр KWP"), UNKNOWN("Неопределённый формат")
+}
+enum class AutocomRecordedOutcome { DECODED, PARTIAL, REJECTED, UNRECOGNIZED }
+data class AutocomRecordedResult(val outcome: AutocomRecordedOutcome, val details: List<String>)
+
+// Routes describe user-reported capture origin. These are allowed offline parsers,
+// NOT ECU capabilities, wire protocols, adapter commands or electrical authorizations.
+object AutocomRecordedRouter {
+    fun routes(kind: VehicleKind) = AutocomRecordedRoute.entries.filter { it.kind == kind }
+    fun formats(route: AutocomRecordedRoute): List<AutocomRecordedFormat> = when(route) {
+        AutocomRecordedRoute.TRUCK_PORT -> AutocomRecordedFormat.entries.toList()
+        AutocomRecordedRoute.TRAILER_SIDE, AutocomRecordedRoute.TRAILER_DIRECT ->
+            listOf(AutocomRecordedFormat.UDS, AutocomRecordedFormat.KWP, AutocomRecordedFormat.UNKNOWN)
+        AutocomRecordedRoute.TRAILER_FRONT ->
+            listOf(AutocomRecordedFormat.UDS, AutocomRecordedFormat.UNKNOWN)
+        AutocomRecordedRoute.TRUCK_UNKNOWN, AutocomRecordedRoute.TRAILER_UNKNOWN ->
+            listOf(AutocomRecordedFormat.UNKNOWN)
+    }
+    fun review(kind: VehicleKind, route: AutocomRecordedRoute, format: AutocomRecordedFormat,
+        input: String, source: String = ""): AutocomRecordedResult {
+        fun rejected(reason: String) = AutocomRecordedResult(AutocomRecordedOutcome.REJECTED,listOf(reason))
+        if (route.kind != kind || format !in formats(route)) return rejected("Маршрут и формат не согласованы")
+        if (input.isBlank() || input.length > TruckOfflineReview.MAX_INPUT) return rejected("Неверный размер записи")
+        if (format == AutocomRecordedFormat.UNKNOWN) return AutocomRecordedResult(
+            AutocomRecordedOutcome.UNRECOGNIZED,listOf("Формат не установлен; диагноз не определён"))
+        if (format == AutocomRecordedFormat.KWP) {
+            val r = OfflineKwpReview.parse(input)
+            return AutocomRecordedResult(if(r is OfflineKwpResult.Accepted) AutocomRecordedOutcome.PARTIAL
+                else AutocomRecordedOutcome.REJECTED,listOf(OfflineKwpReview.reportText(r)))
+        }
+        if (format == AutocomRecordedFormat.UDS && kind == VehicleKind.TRAILER) {
+            val r = OfflineCaptureReview.parse(input,false,0L)
+            val outcome = when(r) {
+                is CaptureResult.Rejected -> AutocomRecordedOutcome.REJECTED
+                is CaptureResult.Negative, is CaptureResult.Count -> AutocomRecordedOutcome.PARTIAL
+                is CaptureResult.Report -> AutocomRecordedOutcome.DECODED
+            }
+            return AutocomRecordedResult(outcome,listOf(OfflineCaptureReview.reportText(r)))
+        }
+        val protocol = when(format) {
+            AutocomRecordedFormat.J1939_DM1 -> TruckOfflineProtocol.DM1
+            AutocomRecordedFormat.J1939_DM2 -> TruckOfflineProtocol.DM2
+            AutocomRecordedFormat.J1939_CAPTURE -> TruckOfflineProtocol.CAN_CAPTURE
+            AutocomRecordedFormat.J1587 -> TruckOfflineProtocol.J1587
+            AutocomRecordedFormat.UDS -> TruckOfflineProtocol.UDS
+            else -> return rejected("Неизвестный формат")
+        }
+        val r = TruckOfflineReview.decode(protocol,input,source)
+        val outcome = when(r.outcome) {
+            TruckReviewOutcome.INVALID -> AutocomRecordedOutcome.REJECTED
+            TruckReviewOutcome.UNSUPPORTED, TruckReviewOutcome.NO_OBSERVATION -> AutocomRecordedOutcome.UNRECOGNIZED
+            TruckReviewOutcome.PARTIAL, TruckReviewOutcome.COUNT_ONLY, TruckReviewOutcome.NEGATIVE -> AutocomRecordedOutcome.PARTIAL
+            TruckReviewOutcome.RECORDS, TruckReviewOutcome.EMPTY_OBSERVATION -> AutocomRecordedOutcome.DECODED
+        }
+        return AutocomRecordedResult(outcome,r.details)
+    }
+}
