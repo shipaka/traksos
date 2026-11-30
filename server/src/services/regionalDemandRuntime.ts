@@ -32,10 +32,10 @@ export function createRegionalDemandHostCapture(db:Db,demand:RuntimeResult,opts:
   if(opts.enabled!=='true'||demand.status!=='enabled'||db.driver!=='pg')
     return {status:'disabled',runtime:undefined};
   const raw=opts.intervalMs;
-  if(typeof raw!=='string'||! /^[1-9][0-9]{3,6}$/.test(raw))
+  if(typeof raw!=='string'||!/^[1-9][0-9]{3,6}$/.test(raw))
     return {status:'invalid_configuration',runtime:undefined};
   const intervalMs=Number(raw);
-  if(!Number.isSafeInteger(intervalMs)||intervalMs<1000||intervalMs>3600000)
+  if(String(intervalMs)!==raw||!Number.isSafeInteger(intervalMs)||intervalMs<1000||intervalMs>3600000)
     return {status:'invalid_configuration',runtime:undefined};
   return {status:'enabled',runtime:createRegionalDemandCaptureRuntime({
     enabled:true,environment:'production',intervalMs,registry:demand.registry,onOutcome
