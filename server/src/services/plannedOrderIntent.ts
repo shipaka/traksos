@@ -1,12 +1,12 @@
 import type {Db,Queryable} from '../db/index.ts';
 import {bad,conflict,forbidden,notFound} from '../http/router.ts';
 
-type Actor={id:string};
+type Actor={id:string;sessionHash?:string};
 type Input={vehicleId:string;service:string;startsAt:string;endsAt:string;requestKey:string};
 type Intent={id:string;owner_id:string;created_by:string;vehicle_id:string;service:string;
   starts_at:Date|string;ends_at:Date|string;request_key:string;version:number;
   status:'awaiting_owner'|'owner_allowed'|'rejected';decided_by:string|null};
-type User={id:string;roles:string[];owner_id:string|null;status:string;deleted_at:Date|null;fleet:any};
+type User={id:string;roles:string[];owner_id:string|null;status:string;deleted_at:Date|null;admin_preview_until:Date|null;fleet:any};
 type Vehicle={id:string;owner_id:string;driver_id:string|null};
 const allowedServices=new Set(['electric','diag','air','autonomy','tyre','hydraulics','tow']);
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -20,8 +20,8 @@ function instant(value:string){
   return d;
 }
 function validVersion(v:number){if(!Number.isSafeInteger(v)||v<1)throw bad('bad_planned_version','Обновите запрос');}
-function isOwner(u:User|null){return !!u&&u.status==='active'&&!u.deleted_at&&u.roles.includes('client')&&!u.roles.includes('driver')&&u.owner_id===null;}
-function isDriver(u:User|null,v:Vehicle){return !!u&&u.status==='active'&&!u.deleted_at&&u.roles.includes('driver')&&u.owner_id===v.owner_id&&v.driver_id===u.id;}
+function isOwner(u:User|null){return !!u&&u.status==='active'&&!u.deleted_at&&u.admin_preview_until===null&&u.roles.includes('client')&&!u.roles.includes('driver')&&u.owner_id===null;}
+function isDriver(u:User|null,v:Vehicle){return !!u&&u.status==='active'&&!u.deleted_at&&u.admin_preview_until===null&&u.roles.includes('driver')&&!u.roles.includes('client')&&u.owner_id===v.owner_id&&v.driver_id===u.id;}
 
 /**
  * Internal intent only, no HTTP routes. Owner permission here is not consent
@@ -36,7 +36,7 @@ export class PlannedOrderIntentService{
     return v;
   }
   private async lockUsers(q:Queryable,ids:string[]){
-    const rows=await q.query<User>('select id,roles,owner_id,status,deleted_at,fleet from users where id=any($1::uuid[]) order by id for share',[ids]);
+    const rows=await q.query<User>('select id,roles,owner_id,status,deleted_at,admin_preview_until,fleet from users where id=any($1::uuid[]) order by id for share',[ids]);
     return new Map(rows.map(u=>[u.id,u]));
   }
   private permitted(owner:User,actor:User,vehicle:Vehicle,service:string){
@@ -44,6 +44,13 @@ export class PlannedOrderIntentService{
        (actor.id!==owner.id&&!isDriver(actor,vehicle)))throw forbidden('Нет доступа к машине автопарка');
     if(actor.id!==owner.id&&owner.fleet?.allow?.[service==='tow'?'tow':'repair']===false)
       throw forbidden('Владелец не разрешил такой вид обращения');
+  }
+  // Trusted internal callers may omit a session. HTTP callers must supply it.
+  private async session(q:Queryable,actor:Actor){
+    if(actor.sessionHash===undefined)return;
+    if(!/^[a-f0-9]{64}$/.test(actor.sessionHash)||
+       !await q.one('select 1 from sessions where token_hash=$1 and user_id=$2 and expires_at>now() for share',[actor.sessionHash,actor.id]))
+      throw forbidden('Сессия больше не действует');
   }
   private async event(q:Queryable,row:Intent,actor:string,type:string){
     await q.query('insert into planned_order_intent_events(intent_id,actor_id,version,event_type) values($1,$2,$3,$4)',
@@ -62,6 +69,7 @@ export class PlannedOrderIntentService{
       const owner=users.get(v.owner_id),author=users.get(actor.id);
       if(!owner||!author)throw forbidden();
       this.permitted(owner,author,v,input.service);
+      await this.session(q,actor);
       const matches=(r:Intent)=>r.owner_id===v.owner_id&&r.vehicle_id===v.id&&r.service===input.service&&
         new Date(r.starts_at).getTime()===start.getTime()&&new Date(r.ends_at).getTime()===end.getTime();
       const existing=await q.one<Intent>('select * from planned_order_intents where created_by=$1 and request_key=$2',[actor.id,input.requestKey]);
@@ -93,13 +101,14 @@ export class PlannedOrderIntentService{
       const users=await this.lockUsers(q,[initial.owner_id,initial.created_by]);
       const owner=users.get(initial.owner_id),author=users.get(initial.created_by);
       if(!owner||!isOwner(owner)||v.owner_id!==owner.id)throw forbidden('Владелец машины изменился');
+      await this.session(q,actor);
       // Rejection can close an obsolete driver request. Permission cannot.
       if(allow){
         if(!author)throw forbidden();
         this.permitted(owner,author,v,initial.service);
       }
       const row=await q.one<Intent>('select * from planned_order_intents where id=$1 for update',[intentId]);
-      if(!row||row.owner_id!==initial.owner_id||row.vehicle_id!==initial.vehicle_id||row.created_by!==initial.created_by)
+      if(!row||row.owner_id!==initial.owner_id||row.vehicle_id!==initial.vehicle_id||row.created_by!==initial.created_by||row.service!==initial.service)
         throw conflict('planned_changed','Обновите обращение');
       const status=allow?'owner_allowed':'rejected';
       if(row.status===status&&row.version===expected+1&&row.decided_by===actor.id)return row;
