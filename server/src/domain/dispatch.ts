@@ -3,6 +3,7 @@
 // 2) по уровню марки: отлично → хорошо → в крайнем случае;
 // 3) внутри уровня — ближе, потом выше рейтинг.
 
+import { consultDispatchMode, remotePreferenceMatches } from './consultDispatch.ts';
 import { haversineKm } from './geo.ts';
 import { slot, type Schedule } from './schedule.ts';
 
@@ -23,10 +24,11 @@ export interface Candidate {
   rating: number | string | null;
   accepts_group: boolean;
   user_status: string;
+  user_roles?: string[];
   cash_debt?: number;
   schedule?: Schedule | null;
   /** Отпуск, что берёт эвакуатор и т. п. */
-  extras?: { vacation?: boolean; takes?: string[] } | null;
+  extras?: { vacation?: boolean; takes?: string[]; remoteConsultation?: unknown } | null;
   off_schedule_until?: string | Date | null;
 }
 
@@ -38,6 +40,7 @@ export interface DispatchOrder {
   group_trip: boolean;
   verified_only?: boolean;
   cargo?: string | null;
+  estimate?: unknown;
 }
 
 const brandRank: Record<BrandLevel, number> = { excellent: 0, good: 1, last_resort: 2, refuse: 99 };
@@ -75,9 +78,12 @@ export interface Ranked {
 export function rankCandidates(order: DispatchOrder, list: Candidate[], o: RankOptions): Ranked[] {
   const kind = performerKindFor(order.service);
   const now = o.now ?? new Date();
-  const orderLocated=knownPosition(order.lat,order.lng);
+  const mode=consultDispatchMode(order.service,order.estimate);
+  if(mode.kind==='invalid')return [];
+  const orderLocated=mode.kind!=='specialized' && knownPosition(order.lat,order.lng);
   const rows = list
     .filter((c) => c.kind === kind && c.user_status === 'active' && !c.paused)
+    .filter((c) => mode.kind!=='specialized'||remotePreferenceMatches(c.extras,c.user_roles,mode.specialty))
     // Owner/driver preference persists on the order and applies to EVERY dispatch stage.
     .filter((c) => !order.verified_only || c.verification === 'approved')
     .filter((c) => kind !== 'master' || order.service === 'consult' || (Array.isArray(c.specialties) && c.specialties.includes(order.service)))
