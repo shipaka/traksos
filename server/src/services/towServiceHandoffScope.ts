@@ -25,12 +25,12 @@ export type TowServiceHandoffScope = {
  */
 export async function resolveTowServiceHandoffScope(
   q: Queryable, actorId: string, bookingId: string, towOrderId: string,
-  authority: 'recipient' | 'payer' = 'recipient',
+  authority: 'recipient' | 'payer' | 'tow' = 'recipient',
 ): Promise<TowServiceHandoffScope | null> {
   const actor = uuid.parse(actorId);
   const booking = uuid.parse(bookingId);
   const tow = uuid.parse(towOrderId);
-  if (authority !== 'recipient' && authority !== 'payer') throw new Error('invalid_handoff_authority');
+  if (authority !== 'recipient' && authority !== 'payer' && authority !== 'tow') throw new Error('invalid_handoff_authority');
   return q.one<TowServiceHandoffScope>(
     `select root.id as "caseId", o.id as "towOrderId",
         b.id as "serviceBookingId", v.id as "vehicleId",
@@ -46,7 +46,7 @@ export async function resolveTowServiceHandoffScope(
       join vehicles v on v.id=b.vehicle_id
       join users payer on payer.id=b.client_id
       join users driver on driver.id=o.performer_id
-      where b.id=$1 and o.id=$2 and ${authority === 'payer' ? 'payer.id' : 'recipient.id'}=$3
+      where b.id=$1 and o.id=$2 and ${authority === 'payer' ? 'payer.id' : authority === 'tow' ? 'driver.id' : 'recipient.id'}=$3
         and b.id<>o.id and b.arrival='tow'
         and b.status in ('expected','arrived','diagnostics','in_work','waiting_part','agreeing','ready','invoiced')
         and c.verification='approved'
