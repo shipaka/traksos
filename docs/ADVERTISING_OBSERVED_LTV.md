@@ -116,3 +116,36 @@ retention policy are still required. No new ledger or financial mutation.
 
 Three scenarios authored (two synthetic, one PostgreSQL); not executed or
 typechecked. No live data, actual provider request, app/UI or activation.
+
+
+## Restricted LTV projection (fourth stage)
+
+The optional restricted reader uses a single explicitly server-configured
+period and minimum distinct-subject threshold, copied at construction. It
+does not take dates or thresholds from a caller. The exact internal report
+and independently counted eligible customer evidence share the same
+read-only repeatable-read PostgreSQL snapshot. Evidence must match the
+scope and bucket; invalid/missing evidence never falls back to exact
+aggregates. Permanent administrator eligibility is checked again after
+the transaction against the current database state.
+
+A bucket is omitted unless acquisition count is known and independently
+verified. Both paying and nonpaying groups, and both contributing and
+noncontributing groups for each known financial metric, must meet the
+configured minimum. Unknown financial coverage remains null. Neither
+suppressed IDs, counts of suppressed buckets, nor totals or evidence
+counts are returned. This deliberately suppresses even some valid zero
+amounts or fully paying cohorts. No production threshold is selected.
+
+This is a defense-in-depth projection, not a proof of anonymization.
+Dominance, repeated releases of the same or overlapping scopes, external
+knowledge, changed underlying records and differences against other
+reports can still reveal information. Before any presentation/CSV route:
+approve a release schedule and cross-report disclosure policy, implement
+a trusted distinct-subject evidence source and canonical attribution and
+settlement readers, define retention and session revalidation, and run
+the full PostgreSQL/CI checks. The fixed scope alone does not freeze
+source records across repeated calls. The service remains unmounted.
+
+Four scenarios authored (three pure, one PostgreSQL including revocation);
+not run or typechecked. No live data, new financial authority or UI edits.
