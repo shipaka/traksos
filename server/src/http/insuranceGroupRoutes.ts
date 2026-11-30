@@ -4,6 +4,7 @@ import {parse,forbidden,type AuthedCtx,type Router} from './router.ts';
 import {createInsuranceGroupDraft} from '../services/insuranceGroupDrafts.ts';
 import {createInsuranceGroupItem} from '../services/insuranceGroupItems.ts';
 import {readInsuranceGroup} from '../services/insuranceGroupRead.ts';
+import {insuranceGroupCapability,listInsuranceGroups} from '../services/insuranceGroupRecovery.ts';
 
 type ItemInput=Parameters<typeof createInsuranceGroupItem>[4];
 type Options={
@@ -33,6 +34,14 @@ export function registerInsuranceGroupRoutes(r:Router,db:Db,options:Options){
       !c.user.roles.includes('client')||c.user.roles.includes('driver'))
       throw forbidden('Групповая заявка доступна владельцу автопарка');
   };
+  r.get('/api/insurance/group-capability',true,(c:AuthedCtx)=>
+    insuranceGroupCapability(db,c.user,max));
+  r.get('/api/insurance/groups',true,async(c:AuthedCtx)=>{
+    owner(c);
+    const cursors=c.query.getAll('before');
+    const before=parse(z.array(id).max(1),cursors)[0]??null;
+    return listInsuranceGroups(db,c.user,before);
+  });
   r.post('/api/insurance/groups',true,async(c:AuthedCtx)=>{
     owner(c);
     const b=parse(draft,c.body);
