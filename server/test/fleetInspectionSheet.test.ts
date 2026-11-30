@@ -26,15 +26,22 @@ test('confirmation reason and identified verified parts required; no future insp
 });
 function fixture(){
   let exists=false,photo=true,allowConfirm=false,allowPart=false,rows:any[]=[];
+  let lockStage=0;
   const q={
-    async query(sql:string,p:unknown[]){
+    async query(sql:string,p:unknown[]=[]){
+      if(sql==='set transaction isolation level read committed'){
+        assert.equal(lockStage,0);assert.deepEqual(p,[]);lockStage=1;return [];
+      }
+      assert.equal(lockStage,2);
       assert.deepEqual(p.slice(0,2),[scope.organizationId,scope.vehicleId]);
       if(sql.includes('insert into fleet_inspection_sheets')){exists=true;return [];}
       if(sql.includes('fleet_defect_photos'))return photo?[{id:uuid(6)}]:[];
       throw Error(sql);
     },
     async one(sql:string,p:unknown[]){
-      if(sql.includes('from fleet_organizations')){assert.deepEqual(p,[scope.organizationId]);return {id:scope.organizationId};}
+      if(sql.includes('from fleet_organizations')){
+        assert.equal(lockStage,1);assert.match(sql,/for update$/);assert.deepEqual(p,[scope.organizationId]);lockStage=2;return {id:scope.organizationId};
+      }
       assert.deepEqual(p.slice(0,2),[scope.organizationId,scope.vehicleId]);
       if(sql.includes('select sheet_id'))return exists?{sheet_id:scope.sheetId}:null;
       if(sql.includes('from fleet_defects'))return p[2]===defect.defectId?{defect_id:p[2]}:null;
@@ -48,11 +55,11 @@ function fixture(){
     },
   } as unknown as Queryable;
   const db={tx:async<T>(fn:(q:Queryable)=>Promise<T>)=>{
-    const before=[...rows],was=exists;try{return await fn(q);}catch(e){rows=before;exists=was;throw e;}
+    lockStage=0;const before=[...rows],was=exists;try{return await fn(q);}catch(e){rows=before;exists=was;throw e;}
   }} as Db;
   const acl:InspectionSheetAuthorization={
     async read(tx,a,s){assert.equal(tx,q);assert.equal(a.id,actor.id);assert.deepEqual(s,scope);},
-    async edit(){},
+    async edit(){assert.equal(lockStage,2);},
     async confirm(){if(!allowConfirm)throw Object.assign(Error(),{code:'forbidden'});},
     async verifyPart(){if(!allowPart)throw Object.assign(Error(),{code:'forbidden'});},
   };
