@@ -36,7 +36,7 @@ object AutocomRecordedRouter {
         if (format == AutocomRecordedFormat.UNKNOWN) return AutocomRecordedResult(
             AutocomRecordedOutcome.UNRECOGNIZED,listOf("Формат не установлен; диагноз не определён"))
         if (format == AutocomRecordedFormat.J1939_INVENTORY) return TruckJ1939Inventory.review(input)
-        if (format == AutocomRecordedFormat.UDS_IDENTITY) return MiniIdentityTrace.review(input)
+        if (format == AutocomRecordedFormat.UDS_IDENTITY) return MiniIdentityTrace.review(input,kind)
         if (format == AutocomRecordedFormat.UDS_ISOTP) return TruckIsoTpCapture.review(input,source)
         if (format == AutocomRecordedFormat.KWP) {
             val r = OfflineKwpReview.parse(input)

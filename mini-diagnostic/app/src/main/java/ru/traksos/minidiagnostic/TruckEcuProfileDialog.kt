@@ -62,6 +62,11 @@ fun TruckEcuProfileDialog(maker: String, family: String, onClose: () -> Unit) {
                 }
             }
             ProfileField("Артикул ЭБУ",part,{part=it})
+            if(part.isNotBlank()) {
+                val matches=MiniPartCatalog.lookup(VehicleKind.TRUCK,part)
+                if(matches.isEmpty())Text("Артикул не найден в справочнике.")
+                else matches.forEach{PartReferenceContent(it)}
+            }
             ProfileField("Аппаратная ревизия ЭБУ",hardware,{hardware=it})
             ProfileField("Версия ПО ЭБУ",software,{software=it})
             ProfileField("Модель VCI",adapter,{adapter=it})

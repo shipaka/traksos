@@ -17,7 +17,7 @@ object MiniIdentityTrace {
         if(n>(if(s.length==3)0x7FFL else 0x1FFFFFFFL))return null
         return s.uppercase(Locale.ROOT)
     }
-    fun review(input:String):AutocomRecordedResult {
+    fun review(input:String,kind:VehicleKind?=null):AutocomRecordedResult {
         fun reject(reason:String)=AutocomRecordedResult(AutocomRecordedOutcome.REJECTED,listOf(reason))
         if(input.length>TruckOfflineReview.MAX_INPUT)return reject("Слишком длинная запись")
         val lines=input.lineSequence().map{it.trim()}.filter{it.isNotEmpty()}.toList()
@@ -85,6 +85,11 @@ object MiniIdentityTrace {
                     valid++
                     // Values may be binary; no guessed character encoding or model lookup.
                     rows.add(id+" · "+did.titleRu+" · HEX "+value)
+                    if(did==IdentityDid.PART && kind!=null && p.issues==0 && p.conflicts.isEmpty()) {
+                        MiniPartCatalog.asciiPartCandidate(kind,value).forEach { ref ->
+                            rows.add("Кандидат по ASCII-артикулу: "+ref.maker+" · "+ref.family+" · "+ref.part+" · "+ref.role.title+" · "+ref.evidence.title)
+                        }
+                    }
                 }
             }
             rows.add("Отрицательных ответов: "+p.negative+" · Response Pending: "+p.pendingReplies+
