@@ -36,7 +36,7 @@ function validate(input:DecisionInput){
     throw bad('invalid_review_decision','Некорректное решение проверки');
 }
 
-async function evidence(q:Queryable,paymentId:string){
+export async function evidence(q:Queryable,paymentId:string){
   // Exact local group membership and record versions from one SQL snapshot.
   // Never send amount, bank identifier, buyer INN, or other invoice data to UI.
   const rows=await q.query<EvidenceRow>(`
