@@ -48,3 +48,35 @@ cohort comparison design. Keep all existing tariff/payment and UI decisions.
 
 Six synthetic regression scenarios authored; execution/typecheck and cumulative
 CI are pending. No production data was accessed or changed.
+
+
+## Internal snapshot composition (second stage, 30 November)
+
+`AdvertisingObservedLtvReport` enforces server-configured policy ID, earliest
+cohort date, maximum cohort span and lookback, completed UTC observation days
+(no future cutoff), and a permanent active administrator at the start of
+a read-only repeatable-read PostgreSQL transaction. All source slices share
+that transaction and immutable scope. The service is internal and unmounted;
+the caller must authenticate the session, and a later presentation boundary
+must account for revocation during a read.
+
+`composeObservedLtvSource` accepts four trusted readers: campaign registry,
+acquisition, confirmed net commission with distinct paying customers, and
+optional attributable variable costs. Scope and schema are checked per slice.
+Only the acquisition slice may establish buckets; orphan finance or cost rows,
+duplicate buckets, unregistered campaigns and inconsistent coverage fail the
+report. Missing finance/cost rows remain unavailable, never zero. A missing
+cost provider does not prevent the net commission calculation. Partial
+acquisition prevents a paying-customer count or per-customer average.
+
+The source contract is not evidence that these readers exist in production.
+The earlier advertising channel aggregates are event-period aggregates, not
+cohort attribution, and cannot be reused as LTV inputs without verified
+customer-cohort linkage. No raw customer IDs are exposed by this layer.
+Implementation of trusted canonical ledger/cohort readers, consent and
+historical linkage, financial reconciliation, disclosure restrictions (including
+cross-period differencing), retention, and session revalidation remain release
+gates. Do not mount the exact report directly in the administrator UI or CSV.
+
+Three PostgreSQL regression scenarios authored; not executed/typechecked.
+No production data or financial operations have been accessed.
