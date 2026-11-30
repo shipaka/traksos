@@ -1227,8 +1227,12 @@ export class OrdersService {
       } : null,
       createdAt: o.created_at, acceptedAt: o.accepted_at, arrivedAt: o.arrived_at, completedAt: o.completed_at,
       performer, client,
-      events: actor === 'client' || actor === 'admin'
-        ? events : events.map((e: any) => ({ type: e.type, actor_id: e.actor_id, created_at: e.created_at })),
+      events: actor === 'admin' ? events : actor === 'client'
+        ? events.map((e: any) => {
+            if (e.type !== 'auction_started' || !e.data || !Object.hasOwn(e.data, 'delayConstraint')) return e;
+            const { delayConstraint: _internal, ...data } = e.data;
+            return { ...e, data };
+          }) : events.map((e: any) => ({ type: e.type, actor_id: e.actor_id, created_at: e.created_at })),
       you: actor ?? 'candidate',
       actions: unilateral && ['pending_client','disputed'].includes(unilateral.status)
         ? (actor==='client' && unilateral.status==='pending_client' ? ['confirm_amount'] : [])
