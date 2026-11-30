@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { miniEvent, miniPublishedRelease, registerMiniResearch } from '../src/services/miniResearch.ts';
 import { Router } from '../src/http/router.ts';
 import type { Db } from '../src/db/index.ts';
-import { groupFromEvent,reviewDecision,canTransition } from '../src/services/miniResearchReview.ts';
+import { groupFromEvent,reviewDecision,canTransition,groupFilters } from '../src/services/miniResearchReview.ts';
 
 const row={id:'12345678-1234-4234-8234-123456789abc',vehicle:'TRAILER',route:'TRAILER_SIDE',format:'KWP_TRACE',
   origin:'AUTOCOM',reason:'NO_DICTIONARY',maker:'ТСР',part:'ABC-001',hw:'1',sw:'2',tokenKind:'KWP_SID',token:'RX D9',occurrences:1,apkVersion:2};
@@ -47,7 +47,7 @@ test('review requires evidence, commit and release version',()=>{
 });
 test('group list, decision and export are administrator-only',()=>{
   const r=new Router();registerMiniResearch(r,{} as Db);
-  for(const [method,path] of [['GET','groups'],['POST','review'],['POST','group-export']])
+  for(const [method,path] of [['GET','groups'],['POST','review'],['POST','group-export'],['POST','group-history']])
     assert.deepEqual(r.match(method,'/api/admin/mini-research/'+path)?.route.auth,['admin']);
 });
 
@@ -79,4 +79,11 @@ test('structured decoder tokens are bounded and tied to the protocol',()=>{
     assert.equal(miniEvent.safeParse({...event,route:'TRAILER_UNKNOWN'}).success,false);
     assert.equal(miniEvent.safeParse({...event,tokenKind:'J1939_RECORD',token:'SA 3 DM1 9D0003 CM 0'}).success,false);
   }
+});
+
+ test('research filters accept only bounded scope and static sorting',()=>{
+  assert.equal(groupFilters.safeParse({vehicle:'TRAILER',reason:'UNKNOWN_ECU',search:'ТСР 4801020630',sort:'REPEATED',page:'2'}).success,true);
+  assert.equal(groupFilters.parse({}).sort,'RECENT');
+  for(const patch of [{vehicle:'CAR'},{reason:'OTHER'},{sort:'g.group_key; drop table'},{page:'-1'},{search:'a'.repeat(81)},{search:'a\\nb'.replace('\\n','\n')},{extra:'1'}])
+    assert.equal(groupFilters.safeParse(patch).success,false);
 });
