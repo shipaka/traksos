@@ -20,6 +20,7 @@ fun TruckOfflineDialog(vehicleLabel:String,onClose:()->Unit) {
     var source by remember { mutableStateOf("") }
     var result by remember { mutableStateOf<TruckReview?>(null) }
     var historyOpen by remember { mutableStateOf(false) }
+    var vendorOpen by remember { mutableStateOf(false) }
     var saveStatus by remember { mutableStateOf("") }
     var journal by remember {
         mutableStateOf(runCatching {
@@ -43,11 +44,13 @@ fun TruckOfflineDialog(vehicleLabel:String,onClose:()->Unit) {
         journal=next
         saveStatus="Запись добавлена в локальный журнал"
     }
+    if(vendorOpen) TruckVendorDtcDialog { vendorOpen=false }
     AlertDialog(onDismissRequest=onClose,title={ Text("Разбор записи грузовика") },
         text={
             Column(Modifier.heightIn(max=480.dp).verticalScroll(rememberScrollState()),
                 verticalArrangement=Arrangement.spacedBy(8.dp)) {
                 Text("Ручной импорт, не живая диагностика. "+vehicleLabel)
+                OutlinedButton(onClick={vendorOpen=true},modifier=Modifier.fillMaxWidth()) { Text("Справочник конкретного блока") }
                 TruckOfflineProtocol.entries.forEach { p ->
                     OutlinedButton(onClick={ protocol=p;result=null;saveStatus="" },modifier=Modifier.fillMaxWidth()) {
                         Text((if(protocol==p) "✓ " else "")+p.title)
