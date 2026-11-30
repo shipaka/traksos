@@ -1,5 +1,5 @@
 import './orderCinematic.css';
-import { customerDelayNotice } from '../orderDelayView.ts';
+import { customerDelayNotice, type DelayNotice } from '../orderDelayView.ts';
 import './noPerformerApproved20261123.css';
 import { APPROVED_VISUALS } from '../approvedVisuals.ts';
 import { RecommendService } from './base.tsx';
@@ -23,6 +23,27 @@ import { VehiclePhotoLink } from '../vehicleVisual.tsx';
 import { OrderPhotoGallery } from './orderPhotos.tsx';
 import { usePrivateRead } from './privateRead20261124.ts';
 
+// A bounded wave message expires even if the device receives no websocket event.
+function OrderDelayCard({notice,requestStartedAt}:{notice:DelayNotice;requestStartedAt:number}) {
+  const expiry = notice.validForMs === undefined ? null : requestStartedAt + notice.validForMs;
+  const [expired,setExpired] = useState(false);
+  useEffect(()=>{
+    if (expiry === null) return;
+    const check = () => {
+      if (document.hidden || !Number.isFinite(expiry) || Date.now() >= expiry) setExpired(true);
+    };
+    check();
+    const timer = window.setTimeout(check,Math.max(0,expiry-Date.now()));
+    document.addEventListener('visibilitychange',check);
+    return ()=>{window.clearTimeout(timer);document.removeEventListener('visibilitychange',check);};
+  },[expiry]);
+  if (expiry !== null && (expired || document.hidden || !Number.isFinite(expiry) || Date.now() >= expiry)) return null;
+  return <section className="card stack" aria-label={notice.heading}>
+    <b>{notice.heading}</b>
+    {notice.details.map(detail => <div key={detail}>{detail}</div>)}
+    <small className="note">{notice.note}</small>
+  </section>;
+}
 type PerformerOrderTab = 'order' | 'client' | 'finance' | 'chat' | 'history' | 'vehicle';
 export function Order({id,initialTab='order'}:{id:string;initialTab?:PerformerOrderTab}) {
   const {me}=useMe();
@@ -34,7 +55,11 @@ function OrderForSession({id,initialTab,userId}:{
   id:string;initialTab:PerformerOrderTab;userId:string;
 }) {
   const delayEnabled = useRef(false);
-  const o=usePrivateRead<any>(()=>get(`/api/orders/${id}`),
+  const o=usePrivateRead<any>(async()=>{
+    const requestStartedAt = Date.now();
+    const data = await get(`/api/orders/${id}`);
+    return { ...data, delayRequestStartedAt: requestStartedAt };
+  },
     'order:'+userId+':'+id,
     (e:any)=>e.orderId===id&&(e.type==='order'||e.type==='payment'||(e.type==='order_sla'&&delayEnabled.current)));
   delayEnabled.current = o.data?.delayNoticeEnabled === true;
@@ -105,11 +130,8 @@ function OrderForSession({id,initialTab,userId}:{
         : <>
       {d.status === 'awaiting_owner' && <OwnerApproval d={d} onDone={o.reload} />}
       {d.status === 'searching' && (d.you === 'client' || d.you === 'admin') && <Search d={d} onChosen={o.reload} />}
-      {delayNotice && <section className="card stack" aria-label={delayNotice.heading}>
-        <b>{delayNotice.heading}</b>
-        {delayNotice.details.map(detail => <div key={detail}>{detail}</div>)}
-        <small className="note">{delayNotice.note}</small>
-      </section>}
+      {delayNotice && <OrderDelayCard key={d.delayRequestStartedAt} notice={delayNotice}
+        requestStartedAt={d.delayRequestStartedAt} />}
       {d.status === 'searching' && d.actions?.includes('cancel') && !isPerformer && <Cancel id={id} status={d.status} consult={isConsult} onDone={o.reload} />}
       {d.you === 'candidate' && <CandidateView d={d} onDone={o.reload} />}
 
