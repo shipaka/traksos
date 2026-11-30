@@ -13,6 +13,9 @@ import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
 import android.provider.Settings
+import androidx.activity.ComponentActivity
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -44,29 +47,29 @@ private class SppProbe(context: Context) {
         runCatching { active?.close() }
         active = null
     }
-    fun start(device: BluetoothDevice, listen: Boolean = false, result: (String) -> Unit) {
+    fun start(device: BluetoothDevice, listen: Boolean = false, result: (MiniBenchResult) -> Unit) {
         stop()
         val token = epoch
         val socket = try {
             device.createRfcommSocketToServiceRecord(UUID.fromString("00001101-0000-1000-8000-00805F9B34FB"))
         } catch (_: Exception) {
-            result("Не удалось открыть RFCOMM"); return
+            result(MiniBenchResult(MiniBenchOutcome.FAILED,"Не удалось открыть RFCOMM")); return
         }
         active = socket
-        fun finish(message: String) {
+        fun finish(message: MiniBenchResult) {
             if (token != epoch) return
             stop()
             result(message)
         }
-        handler.postDelayed({ finish("Истекло время проверки SPP; сокет закрыт") }, if (listen) 16000L else 12000L)
+        handler.postDelayed({ finish(MiniBenchResult(MiniBenchOutcome.FAILED,"Истекло время проверки SPP; сокет закрыт")) }, if (listen) 16000L else 12000L)
         Thread {
             val message = try {
                 socket.connect()
-                if (!socket.isConnected) "SPP недоступен или соединение отклонено"
-                else if (!listen) "SPP соединение проверено. Сокет закрыт; команды не отправлялись."
-                else passiveReceive(socket)
+                if (!socket.isConnected) MiniBenchResult(MiniBenchOutcome.FAILED,"SPP недоступен или соединение отклонено")
+                else if (!listen) MiniBenchResult(MiniBenchOutcome.SPP_CONNECTED,"SPP соединение проверено. Сокет закрыт; команды не отправлялись.")
+                else MiniBenchResult(MiniBenchOutcome.SPP_PASSIVE,passiveReceive(socket))
             } catch (_: Exception) {
-                "Ошибка соединения или чтения SPP; команды не отправлялись"
+                MiniBenchResult(MiniBenchOutcome.FAILED,"Ошибка соединения или чтения SPP; команды не отправлялись")
             }
             handler.post { finish(message) }
         }.start()
@@ -102,7 +105,8 @@ private class SppProbe(context: Context) {
 fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     val context = LocalContext.current
     val probe = remember { SppProbe(context) }
-    var adapterKind by remember { mutableStateOf<MiniAdapterKind?>(null) }
+    var benchState by remember { mutableStateOf(MiniBenchState()) }
+    val adapterKind=benchState.adapter
     var ownBenchOpen by remember { mutableStateOf(false) }
     var devices by remember { mutableStateOf(emptyList<BluetoothDevice>()) }
     var selected by remember { mutableStateOf<BluetoothDevice?>(null) }
@@ -118,6 +122,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     var routeReviewOpen by remember { mutableStateOf(false) }
     var profileOpen by remember { mutableStateOf(false) }
     fun refresh() {
+        benchState=benchState.select(benchState.adapter)
         devices = runCatching { probe.paired() }.getOrDefault(emptyList())
         selected = null
         status = if (devices.isEmpty()) "Нет сопряжённых устройств или Bluetooth выключен" else "Выберите именно ваш Autocom"
@@ -129,7 +134,19 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     }
     fun allowed() = Build.VERSION.SDK_INT < 31 ||
         context.checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED
-    DisposableEffect(probe) { onDispose { probe.stop() } }
+    DisposableEffect(probe) {
+        val lifecycle=(context as? ComponentActivity)?.lifecycle
+        val observer=LifecycleEventObserver { _,event ->
+            if(event==Lifecycle.Event.ON_STOP){
+                probe.stop()
+                if(benchState.adapter==MiniAdapterKind.AUTOCOM && busy){
+                    benchState=benchState.cancel();busy=false;status="Проверка остановлена"
+                }
+            }
+        }
+        lifecycle?.addObserver(observer)
+        onDispose { lifecycle?.removeObserver(observer);probe.stop() }
+    }
     if (listenConfirm) AlertDialog(
         onDismissRequest = { listenConfirm = false },
         title = { Text("Пассивный приём на стенде") },
@@ -140,12 +157,23 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             if (device != null && !busy && allowed()) {
                 busy = true
                 status = "Пассивное ожидание данных…"
-                probe.start(device, listen = true) { status = it; busy = false }
+                benchState=benchState.begin()
+                val token=benchState.epoch
+                probe.start(device, listen = true) { reply ->
+                    val next=benchState.complete(token,MiniAdapterKind.AUTOCOM,reply)
+                    if(next!=benchState){benchState=next;status=reply.message;busy=false}
+                }
             }
         }) { Text("Подтверждаю, начать") } },
         dismissButton = { TextButton(onClick = { listenConfirm = false }) { Text("Отмена") } }
     )
-    if (ownBenchOpen && adapterKind == MiniAdapterKind.TRAKSOS) BenchBleDialog { ownBenchOpen = false }
+    if (ownBenchOpen && adapterKind == MiniAdapterKind.TRAKSOS) {
+        BenchBleDialog(onStarted={
+            benchState=benchState.cancel().begin()
+        },onResult={ reply ->
+            benchState=benchState.complete(benchState.epoch,MiniAdapterKind.TRAKSOS,reply)
+        }) { ownBenchOpen=false;benchState=benchState.cancel() }
+    }
     if (benchOpen && adapterKind == MiniAdapterKind.AUTOCOM) AutocomBenchDialog { benchOpen = false }
     if (profileOpen) TruckEcuProfileDialog(maker?.maker.orEmpty(),family.orEmpty()) { profileOpen = false }
     if (routeReviewOpen) AutocomRecordedRouteDialog(kind,
@@ -168,7 +196,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             OutlinedButton(onClick={
                 if(adapterKind!=option) {
                     probe.stop(); busy=false; selected=null; devices=emptyList(); status="Соединение не проверено"
-                    ownBenchOpen=false; benchOpen=false; listenConfirm=false; adapterKind=option
+                    ownBenchOpen=false; benchOpen=false; listenConfirm=false; benchState=benchState.select(option)
                 }
             },enabled=!busy,modifier=Modifier.fillMaxWidth()) {
                 Text((if(adapterKind==option) "✓ " else "")+option.title+" · "+option.transport)
@@ -187,7 +215,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         devices.forEach { device ->
             val label = if (allowed()) runCatching { (device.name ?: "Без имени") + " · " + device.address }
                 .getOrDefault("Устройство") else "Устройство"
-            OutlinedButton(onClick = { selected = device; status = "Соединение не проверено" },
+            OutlinedButton(onClick = { selected = device; benchState=benchState.select(adapterKind); status = "Соединение не проверено" },
                 enabled = !busy, modifier = Modifier.fillMaxWidth()) {
                 Text((if (selected == device) "✓ " else "") + label)
             }
@@ -196,7 +224,12 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             val device = selected ?: return@Button
             busy = true
             status = "Проверка SPP…"
-            probe.start(device) { status = it; busy = false }
+            benchState=benchState.begin()
+            val token=benchState.epoch
+            probe.start(device) { reply ->
+                val next=benchState.complete(token,MiniAdapterKind.AUTOCOM,reply)
+                if(next!=benchState){benchState=next;status=reply.message;busy=false}
+            }
         }, enabled = selected != null && !busy && allowed(), modifier = Modifier.fillMaxWidth()) {
             Text("Проверить Bluetooth (без команд)")
         }
@@ -204,11 +237,16 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             enabled = selected != null && !busy && allowed(), modifier = Modifier.fillMaxWidth()) {
             Text("Пассивный приём на стенде")
         }
-        if (busy) TextButton(onClick = { probe.stop(); busy = false; status = "Отменено" }) { Text("Отменить") }
+        if (busy) TextButton(onClick = { probe.stop(); benchState=benchState.cancel(); busy = false; status = "Отменено" }) { Text("Отменить") }
         Text(status)
         OutlinedButton(onClick = { benchOpen = true }, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
             Text("Разбор записанного обмена Autocom")
         }
+        }
+        benchState.result?.let { last ->
+            Text("Последняя стендовая проверка: "+last.outcome.title)
+            if(adapterKind==MiniAdapterKind.TRAKSOS) Text(last.message)
+            Text("Это не открытый сеанс и не подтверждение связи с ЭБУ.")
         }
         HorizontalDivider()
         Text("Выберите тип техники", fontWeight = FontWeight.Bold)

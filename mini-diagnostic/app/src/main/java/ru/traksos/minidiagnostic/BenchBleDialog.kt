@@ -10,12 +10,14 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 
 @Composable
-fun BenchBleDialog(onDismiss: () -> Unit) {
+fun BenchBleDialog(onStarted:()->Unit={},onResult:(MiniBenchResult)->Unit={},onDismiss: () -> Unit) {
     val context = LocalContext.current
     var status by remember { mutableStateOf("Подключите только ESP32 к USB, без прицепа и силовой платы.") }
-    val probe = remember { BenchBleProbe(context) { status = it } }
+    val resultCallback by rememberUpdatedState(onResult)
+    val startCallback by rememberUpdatedState(onStarted)
+    val probe = remember { BenchBleProbe(context,onResult={resultCallback(it)}) { status = it } }
     val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
-        if (probe.permitted()) probe.start() else status = "Доступ к Bluetooth не предоставлен"
+        if (probe.permitted()) { startCallback();probe.start() } else status = "Доступ к Bluetooth не предоставлен"
     }
     DisposableEffect(probe) {
         val lifecycle = (context as? ComponentActivity)?.lifecycle
@@ -23,6 +25,7 @@ fun BenchBleDialog(onDismiss: () -> Unit) {
             if (event == Lifecycle.Event.ON_STOP) {
                 probe.stop()
                 status = "Проверка остановлена"
+                resultCallback(MiniBenchResult(MiniBenchOutcome.CANCELLED,status))
             }
         }
         lifecycle?.addObserver(observer)
@@ -36,7 +39,7 @@ fun BenchBleDialog(onDismiss: () -> Unit) {
         text = { Text(status + "\n\nПроверка версии и обмена виртуальными командами. Не управляет физическим освещением или EBS.") },
         confirmButton = {
             TextButton(onClick = {
-                if (probe.permitted()) probe.start() else permissionLauncher.launch(BenchBleProbe.permissions())
+                if (probe.permitted()) { startCallback();probe.start() } else permissionLauncher.launch(BenchBleProbe.permissions())
             }) { Text("Найти ESP32") }
         },
         dismissButton = { TextButton(onClick = { probe.stop(); onDismiss() }) { Text("Закрыть") } })

@@ -14,7 +14,7 @@ import java.util.UUID
 
 // Foreground, explicitly initiated USB-only bench check. Writes only to the simulated bench service.
 @SuppressLint("MissingPermission")
-class BenchBleProbe(context: Context, private val onStatus: (String) -> Unit) {
+class BenchBleProbe(context: Context, private val onResult: (MiniBenchResult) -> Unit = {}, private val onStatus: (String) -> Unit) {
     private val app = context.applicationContext
     private val handler = Handler(Looper.getMainLooper())
     private val manager = app.getSystemService(Context.BLUETOOTH_SERVICE) as? BluetoothManager
@@ -54,21 +54,22 @@ class BenchBleProbe(context: Context, private val onStatus: (String) -> Unit) {
         scanner = null
         if (cb != null) runCatching { s?.stopScan(cb) }
     }
-    private fun finish(status: String) {
+    private fun finish(status: String, outcome:MiniBenchOutcome=MiniBenchOutcome.FAILED) {
         stop()
         onStatus(status)
+        onResult(MiniBenchResult(outcome,status))
     }
     fun start() {
         stop()
-        if (!permitted()) { onStatus("Нет разрешения Bluetooth"); return }
+        if (!permitted()) { finish("Нет разрешения Bluetooth"); return }
         val token = epoch
         try {
             val adapter = manager?.adapter
             if (adapter == null || !adapter.isEnabled) {
-                onStatus("Включите Bluetooth и повторите"); return
+                finish("Включите Bluetooth и повторите"); return
             }
             val s = adapter.bluetoothLeScanner
-            if (s == null) { onStatus("BLE недоступен"); return }
+            if (s == null) { finish("BLE недоступен"); return }
             scanner = s
             val cb = object : ScanCallback() {
                 override fun onScanResult(callbackType: Int, result: ScanResult) {
@@ -123,7 +124,7 @@ class BenchBleProbe(context: Context, private val onStatus: (String) -> Unit) {
                             step = 0
                             sendStep(g)
                         }
-                        BenchCapabilities.isCompatible(value) -> finish("BLE v1.0 прочитан. Для проверки обмена нужна прошивка v1.1.")
+                        BenchCapabilities.isCompatible(value) -> finish("BLE v1.0 прочитан. Для проверки обмена нужна прошивка v1.1.",MiniBenchOutcome.BLE_VERSION)
                         else -> finish("Версия или формат ответа не поддерживается")
                     }
                 } else if (ch.uuid == UUID.fromString(BenchCapabilities.REPLY) && roundTrip) {
@@ -132,7 +133,7 @@ class BenchBleProbe(context: Context, private val onStatus: (String) -> Unit) {
                     }
                     step++
                     if (step == BenchRoundTrip.requests.size)
-                        finish("BLE: двусторонний тест пройден. Все виртуальные выходы выключены; CAN и GPIO не используются.")
+                        finish("BLE: двусторонний тест пройден. Все виртуальные выходы выключены; CAN и GPIO не используются.",MiniBenchOutcome.BLE_ROUND_TRIP)
                     else sendStep(g)
                 } else finish("Неожиданный ответ BLE")
             }
