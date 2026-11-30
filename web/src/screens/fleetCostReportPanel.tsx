@@ -5,7 +5,7 @@ import {decodeCostReport,formatCostKopecks,validCostRequest,type CostRequest,typ
 type Props={enabled:boolean;sessionKey:string;ownerId:string;isCurrent:()=>boolean;
   garage:readonly {id:string;label:string}[];request:CostRequest|null;
   loadReport:(request:CostRequest)=>Promise<unknown>;loadOnMount?:boolean;onBusyChange?:(busy:boolean)=>void};
-const scope=(p:Props)=>JSON.stringify([p.sessionKey,p.ownerId,p.request,p.garage.map(v=>v.id)]);
+const scope=(p:Props)=>JSON.stringify([p.sessionKey,p.ownerId,p.request,p.garage.map(v=>v.id).sort()]);
 // Parent supplies live capability, current owner and selected request; no implicit
 // network calls, persistence or financial action.
 export function FleetCostReportPanel(p:Props){
