@@ -122,6 +122,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     var routeReviewOpen by remember { mutableStateOf(false) }
     var profileOpen by remember { mutableStateOf(false) }
     var partCatalogOpen by remember { mutableStateOf(false) }
+    var gapsOpen by remember { mutableStateOf(false) }
     fun refresh() {
         benchState=benchState.select(benchState.adapter)
         devices = runCatching { probe.paired() }.getOrDefault(emptyList())
@@ -176,6 +177,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         }) { ownBenchOpen=false;benchState=benchState.cancel() }
     }
     if (benchOpen && adapterKind == MiniAdapterKind.AUTOCOM) AutocomBenchDialog { benchOpen = false }
+    if (gapsOpen) MiniGapDialog(kind){gapsOpen=false}
     if (partCatalogOpen) MiniPartCatalogDialog(kind) { partCatalogOpen=false }
     if (profileOpen) TruckEcuProfileDialog(maker?.maker.orEmpty(),family.orEmpty()) { profileOpen = false }
     if (routeReviewOpen) AutocomRecordedRouteDialog(kind,
@@ -281,6 +283,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             }
         }
         OutlinedButton(onClick={partCatalogOpen=true},enabled=!busy,modifier=Modifier.fillMaxWidth()) { Text("Поиск ЭБУ по артикулу") }
+        OutlinedButton(onClick={gapsOpen=true},enabled=!busy,modifier=Modifier.fillMaxWidth()){Text("Журнал неизвестных ответов")}
         OutlinedButton(onClick = { routeReviewOpen = true }, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
             Text("Разбор записи по маршруту")
         }

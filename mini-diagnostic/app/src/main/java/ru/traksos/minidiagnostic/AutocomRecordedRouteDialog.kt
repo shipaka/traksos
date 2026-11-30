@@ -30,6 +30,8 @@ fun AutocomRecordedRouteDialog(kind: VehicleKind, vehicleLabel: String, onClose:
     var input by remember(kind) { mutableStateOf("") }
     var source by remember(kind) { mutableStateOf("") }
     var result by remember(kind) { mutableStateOf<AutocomRecordedResult?>(null) }
+    var gapsOpen by remember { mutableStateOf(false) }
+    if(gapsOpen) MiniGapDialog(kind,route,format,origin,result?.researchHints.orEmpty()){gapsOpen=false}
     val scope=rememberCoroutineScope()
     var fileBusy by remember { mutableStateOf(false) }
     var fileMessage by remember { mutableStateOf("") }
@@ -133,6 +135,7 @@ fun AutocomRecordedRouteDialog(kind: VehicleKind, vehicleLabel: String, onClose:
                 },enabled=!saved,modifier=Modifier.fillMaxWidth()) { Text("Сохранить сводку в общую историю") }
                 if(saveMessage.isNotEmpty()) Text(saveMessage)
             }
+            OutlinedButton(onClick={gapsOpen=true},enabled=!fileBusy,modifier=Modifier.fillMaxWidth()){Text("Журнал неизвестных ответов")}
             HorizontalDivider()
             OutlinedButton(onClick={historyOpen=!historyOpen},modifier=Modifier.fillMaxWidth()) {
                 Text("Общая история импорта ("+history.size+")")

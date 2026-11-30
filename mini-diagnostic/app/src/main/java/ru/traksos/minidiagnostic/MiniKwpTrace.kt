@@ -87,6 +87,7 @@ object MiniKwpTrace {
             listOf("Кадров: "+frames.size+" · TX: "+requests+" · RX: "+responses+" · несопоставленных/незавершённых: "+exchange.unmatched,
                 "Совпавших SID: "+exchange.positives+" · отказов: "+exchange.negatives+" · ожиданий: "+exchange.pending,
                 "Адреса заданы вручную. Сопоставление SID предварительное; DTC и модель ЭБУ не определены. Паузы 200/2000/5000 мс — условные.",
-                "Справочник: ISO 14230-3:1999, таблицы 7–8 · "+MiniKwpServices.SOURCE)+unknown+rows)
+                "Справочник: ISO 14230-3:1999, таблицы 7–8 · "+MiniKwpServices.SOURCE)+unknown+rows,
+                exchange.unknown.mapNotNull{MiniGapQueue.normalizeToken(MiniGapTokenKind.KWP_SID,it)?.let{v->MiniGapHint(MiniGapTokenKind.KWP_SID,v)}})
     }
 }

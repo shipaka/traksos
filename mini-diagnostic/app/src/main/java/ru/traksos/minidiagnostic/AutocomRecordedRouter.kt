@@ -13,7 +13,8 @@ enum class AutocomRecordedFormat(val title: String) {
     J1587("J1708/J1587"), UDS("Полный ответ UDS"), UDS_ISOTP("UDS — запись ISO-TP"), UDS_IDENTITY("UDS — идентификация ЭБУ"), KWP("Полный кадр KWP"), KWP_TRACE("KWP — запись последовательного обмена"), UNKNOWN("Неопределённый формат")
 }
 enum class AutocomRecordedOutcome { DECODED, PARTIAL, REJECTED, UNRECOGNIZED }
-data class AutocomRecordedResult(val outcome: AutocomRecordedOutcome, val details: List<String>)
+data class AutocomRecordedResult(val outcome: AutocomRecordedOutcome, val details: List<String>,
+    val researchHints:List<MiniGapHint> = emptyList())
 
 // Routes describe user-reported capture origin. These are allowed offline parsers,
 // NOT ECU capabilities, wire protocols, adapter commands or electrical authorizations.
