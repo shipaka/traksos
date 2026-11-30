@@ -89,6 +89,9 @@ fun AutocomRecordedRouteDialog(kind: VehicleKind, vehicleLabel: String, onClose:
             if(format==AutocomRecordedFormat.UDS_ISOTP || format==AutocomRecordedFormat.CAN_ENVELOPE_UDS || format==AutocomRecordedFormat.CAN_WINDOW_UDS) {
                 OutlinedTextField(source,{if(it.length<=160){source=it;result=null}},label={Text("CAN ID ответов, через запятую")},singleLine=true)
             }
+            if(format==AutocomRecordedFormat.KWP_TRACE) {
+                OutlinedTextField(source,{if(it.length<=16){source=it;result=null}},label={Text("Адрес тестера и ЭБУ: HEX HEX")},singleLine=true)
+            }
             Text(when(format) {
                 AutocomRecordedFormat.UDS_IDENTITY -> "Готовые UDS PDU: время в мс, заявленный CAN ID ответа (одинаковый в TX/RX), TX или RX, слитный HEX. Один DID из списка F187/F189/F18A/F191–F195. Не VIN и не серийный номер."
                 AutocomRecordedFormat.CAN_WINDOW_J1939, AutocomRecordedFormat.CAN_WINDOW_UDS -> "Заголовок TCWINDOW1: число кадров, потери, ошибки, незавершённость (через пробел). Далее TC v1 HEX по строкам. Только ручной импорт; счётчики не аутентифицированы."
@@ -96,6 +99,7 @@ fun AutocomRecordedRouteDialog(kind: VehicleKind, vehicleLabel: String, onClose:
                 AutocomRecordedFormat.UDS_ISOTP -> "Одна шина Classical CAN, normal addressing. Время в мс, 3 или 8 HEX-цифр CAN ID, байты. Укажите адреса ответов из документации; Flow Control не проверяется."
                 AutocomRecordedFormat.J1939_INVENTORY -> "Импорт одной шины J1939: время в мс, 8 HEX-цифр CAN ID, байты. NAME и DM учитываются по адресам; модель блока не определяется автоматически."
                 AutocomRecordedFormat.J1939_CAPTURE -> "Время в мс, 8 HEX-цифр CAN ID, байты; одна шина."
+                AutocomRecordedFormat.KWP_TRACE -> "Запись с известной границы кадра: время мс, TX/RX, слитный HEX. Физические адреса задаются вручную; без эха, инициализации и нативного формата Autocom."
                 AutocomRecordedFormat.KWP -> "Полный кадр с контрольной суммой; без интерпретации DTC."
                 AutocomRecordedFormat.UNKNOWN -> "Неизвестный формат не преобразуется в коды ошибок."
                 else -> "Полный собранный ответ в HEX, не исходный экспорт Autocom."
