@@ -34,7 +34,7 @@ export async function readRegionalDemandAdminReport(db:Db,actorId:string,scope:F
   return db.tx(async q=>{
     await q.query('set transaction isolation level repeatable read, read only');
     const admin=await q.one<{ok:boolean}>(`select exists(select 1 from users
-      where id=$1 and status='active' and 'admin'=any(roles) and admin_preview_until is null) as ok`,[actorId]);
+      where id=$1 and status='active' and deleted_at is null and 'admin'=any(roles) and admin_preview_until is null) as ok`,[actorId]);
     if(!admin?.ok)throw forbidden();
     const clock=await q.one<{as_of:Date}>('select transaction_timestamp() as as_of');
     if(!clock||!Number.isFinite(+new Date(clock.as_of))||!(until instanceof Date)||+until>+new Date(clock.as_of))
