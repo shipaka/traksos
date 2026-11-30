@@ -36,3 +36,26 @@ export const actionText={
   submit:'Отправить новую смету',accept:'Принять смету',reject:'Отклонить смету',
   withdraw:'Отозвать смету',report:'Подтвердить выполненные работы',approve:'Окончательно согласовать работы',
 } as const;
+
+/** Read-only handoff to the existing invoice form, never a payment or approval. */
+export type StoInvoiceHandoff =
+  | {kind:'legacy'}
+  | {kind:'approved';expectedRevision:number;generation:number;amount:number;partsAmount:number;feeBase:number};
+
+type InvoiceSnapshot = {
+  bookingStatus:string; finalState:string;
+  revision:null|{version:number;status:string;netWork:number;netParts:number;total:number};
+  currentWork:null|{generation:number};
+};
+
+/** Only a validated current/history snapshot may reach this projection. */
+export function invoiceHandoff(snapshot:InvoiceSnapshot):StoInvoiceHandoff|null {
+  if(snapshot.bookingStatus!=='ready')return null;
+  if(snapshot.finalState==='no_revision'&&snapshot.revision===null)return {kind:'legacy'};
+  const r=snapshot.revision,generation=snapshot.currentWork?.generation;
+  if(snapshot.finalState!=='approved'||!r||r.status!=='accepted'||generation===undefined)return null;
+  if(![r.version,generation,r.netWork,r.netParts,r.total].every(Number.isSafeInteger)||
+    r.version<1||generation<0||r.netWork<0||r.netParts<0||
+    r.total!==r.netWork+r.netParts||r.total<100||r.total>100_000_000)return null;
+  return {kind:'approved',expectedRevision:r.version,generation,amount:r.total,partsAmount:r.netParts,feeBase:r.netWork};
+}
