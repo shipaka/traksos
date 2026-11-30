@@ -1,3 +1,4 @@
+import { AdminDebtCabinet } from './adminDebtCabinet.tsx';
 import { AdminExternalFinance } from './adminExternalFinance.tsx';
 import { AdminBreakEven } from './adminBreakEven.tsx';
 import '../adminExperience.css';
@@ -285,6 +286,7 @@ function Payments() {
         <b>Выплаты исполнителям</b>
         <div className="banner warn">Автоматические банковские выплаты ещё не подключены. Отправка заблокирована: тестовые суммы нельзя отмечать реальными переводами.</div>
       </div>
+      <AdminDebtCabinet />
       <AdminExternalFinance />
       <AdminBreakEven />
       <div className="card">
