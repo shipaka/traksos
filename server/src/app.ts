@@ -572,7 +572,13 @@ export function createApp(d: Deps) {
   });
   r.get('/api/tech/codes', ['master','service','admin','moderator'], (c: AuthedCtx) =>
     trakbot.expertLookup(c.user, c.query.get('q') ?? ''));
-  if(d.supportDiagnosticsEnabled===true)registerSupportDiagnosticRoutes(r,d.db);
+  if(d.supportDiagnosticsEnabled===true&&d.db.driver==='pg'){
+    registerSupportDiagnosticRoutes(r,d.db);
+    r.post('/api/support/technical-report',true,(c:AuthedCtx)=>{
+      if(c.query.toString()!=='')throw bad('invalid_technical_report_query');
+      return support.openTechnicalReport(c.user,c.body);
+    });
+  }
   r.get('/api/support/topics', false, () => TOPICS);
   r.get('/api/support', true, (c: AuthedCtx) => support.mine(c.user));
   r.post('/api/support', true, (c: AuthedCtx) => support.open(c.user, parse(z.object({
