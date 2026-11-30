@@ -6,6 +6,7 @@ import { useAction, useMe, go, Loading, Field, Back, RubInput } from '../ui.tsx'
 import { WorkerNotices } from './ops.tsx';
 import { RoadsideMap } from './roadsideMap.tsx';
 import { DestinationCard } from './DestinationCard.tsx';
+import { TowServiceHandoffBoundPanel } from './towServiceHandoffBoundPanel.tsx';
 import { VerifiedBadge } from '../verifiedBadge.tsx';
 import { VehicleModelPhoto } from '../vehicleVisual.tsx';
 // The station workplace always calls the real API. Authorized sandbox accounts
@@ -434,6 +435,8 @@ function BaseCarPanel({ id }: { id: string }) {
         <p>{d.handoff.summary}</p>
         <span className="note">Это рекомендации для подготовки ремонта, не согласование дополнительных работ и не подтверждение прибытия автомобиля.</span>
       </div>}
+      {d.arrival==='tow' && d.id===id && d.mine===true &&
+        <TowServiceHandoffBoundPanel source="booking" id={id} role="service"/>}
       {d.arrival==='tow' && d.transport && !d.arrivedAt && <div className="banner col">
         <b>Связанная эвакуация №{d.transport.orderNumber}</b>
         <span className="note">{d.transport.deliveryReported
@@ -1122,6 +1125,8 @@ function BookingPagePanel({ id }: { id: string }) {
           <button className="btn" disabled={busy || answer.trim().length < 2} onClick={async () => { if (await act('answer', { text: answer }, 'Ответ отправлен')) setAnswer(''); }}>Ответить</button>
         </div>
       )}
+      {d.arrival==='tow' && d.id===id && !d.mine &&
+        <TowServiceHandoffBoundPanel source="booking" id={id} role="client"/>}
       {d.status === 'expected' && d.center && <span className="note">Сервис ждёт вас. Опаздываете или передумали — отмените запись, чтобы место отдали другим.</span>}
       {d.notes.length > 0 && (
         <div className="card">
