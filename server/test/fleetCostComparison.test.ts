@@ -40,3 +40,24 @@ test('calendar windows must be equal, disjoint and real dates',()=>{
   assert.throws(()=>run([],[first,{...first}]));
   assert.throws(()=>run([],[{...first,from:'2026-09-31'},second]));
 });
+
+test('malformed runtime rows and numeric money never become reliable totals',()=>{
+  const malformed=[null,undefined,42,[],row({amountKopecks:9007199254740993 as unknown as string}),
+    row({kind:'outstanding',date:first.toExclusive,amountKopecks:500 as unknown as string}),
+    row({amountKopecks:null as unknown as string}),row({date:20261001 as unknown as string})] as unknown as Evidence[];
+  const r=run([row({amountKopecks:'17'}),...malformed]);
+  assert.equal(r.rejectedRows,malformed.length);
+  assert.equal(r.periods[0].vehicles[0].actualObservedKopecks,'17');
+  assert.ok(r.periods.every(p=>p.coverage.actual==='partial'&&p.coverage.outstanding==='partial'));
+  assert.ok(r.periods.every(p=>p.vehicles.every(v=>v.actualTotalKopecks===null&&v.outstandingTotalKopecks===null)));
+});
+test('invalid runtime container shapes fail closed and period metadata is allowlisted',()=>{
+  const input={payerId:'owner1',permittedVehicleIds:['truck1'],periods:[first,second] as const,evidence:[]};
+  const invalid=[null,{...input,periods:[first]},{...input,periods:[first,second,second]},
+    {...input,periods:[first,null]},{...input,permittedVehicleIds:'truck1'},{...input,evidence:null}];
+  for(const x of invalid) assert.throws(()=>compareFleetCosts(x as unknown as Parameters<typeof compareFleetCosts>[0]),/invalid comparison input/);
+  const r=run([{...row(),secret:'foreign-row'} as Evidence],[{...first,secret:'private-period'} as Period,second]);
+  assert.ok(!JSON.stringify(r).includes('private-period'));
+  assert.ok(!JSON.stringify(r).includes('foreign-row'));
+  assert.deepEqual(r.periods[0].period,first);
+});
