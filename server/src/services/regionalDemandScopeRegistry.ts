@@ -47,7 +47,7 @@ export function createRegionalDemandScopeRegistry(db:Db,enabled:boolean,environm
   async function authorize(actorId:string){
     if(!active)throw forbidden();
     const actor=await db.one<{ok:boolean}>(`select exists(select 1 from users
-      where id=$1 and status='active' and 'admin'=any(roles) and admin_preview_until is null) as ok`,[actorId]);
+      where id=$1 and status='active' and deleted_at is null and 'admin'=any(roles) and admin_preview_until is null) as ok`,[actorId]);
     if(!actor?.ok)throw forbidden();
   }
   const publicScope=(e:Configured)=>({scopeId:e.scopeId,pointId:e.pointId,region:e.region,zone:e.zone,
