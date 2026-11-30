@@ -53,7 +53,7 @@ export function decodeCostReport(raw:unknown,request:CostRequest,ownerId:string)
           !money(category.actualObservedKopecks)||!Array.isArray(category.details)||
           category.details.length<1||category.details.length>10000-seen.size)return null;
         for(const d of category.details){
-          if(!obj(d)||d.source!=='ledger_entries'||!uuid(d.operationId)||seen.has(d.operationId)||
+          if(!obj(d)||d.source!=='ledger_entries'||typeof d.operationId!=='string'||!/^[a-zA-Z0-9_-]{1,160}$/.test(d.operationId)||seen.has(d.operationId)||
             d.payerId!==ownerId||d.vehicleId!==v.vehicleId||d.category!=='order_payment'||
             d.kind!=='actual'||typeof d.date!=='string'||!(day(d.date)>=day(expected.from)&&day(d.date)<day(expected.toExclusive))||
             !money(d.amountKopecks)||d.amountKopecks==='0')return null;
