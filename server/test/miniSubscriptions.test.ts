@@ -20,3 +20,12 @@ test('account routes require session and grant requires admin',()=>{
  assert.deepEqual(r.match('POST','/api/admin/mini-subscriptions/123')?.route.auth,['admin']);
  assert.equal(r.match('DELETE','/api/me/mini-reports/123')?.route.auth,true);
 });
+
+test('optional garage reference belongs to truck reports only',()=>{
+ assert.equal(privateReport.safeParse({...base,garageVehicleId:id}).success,true);
+ assert.equal(privateReport.safeParse({...base,garageVehicleId:'bad'}).success,false);
+ assert.equal(privateReport.safeParse({...base,vehicle:'TRAILER',route:'TRAILER_SIDE',garageVehicleId:id}).success,false);
+ const r=new Router();registerMiniSubscriptions(r,{} as Db);
+ assert.equal(r.match('GET','/api/me/mini-garage')?.route.auth,true);
+ assert.equal(r.match('GET','/api/mini/garage')?.route.auth,false); // dedicated subscription credential in handler
+});

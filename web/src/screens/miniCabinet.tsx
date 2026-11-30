@@ -2,18 +2,21 @@ import {useState,useEffect} from 'react';
 import {api} from '../api.ts';
 type Sub={accountId:string,expiresAt:number,active:boolean,hasKey:boolean}|null;
 type Point={lat:number,lon:number,capturedAt:number,accuracyM:number};
-type Report={id:string,observed_at:string,received_at:string,payload:{vehicle:string,maker:string,model:string,blockLabel:string,part:string,format:string,route:string,origin:string,outcome:string,details:string[],apkVersion:number,location:Point|null}};
+type GarageVehicle={id:string,brand:string,model:string|null,plate:string|null};
+type Report={id:string,observed_at:string,received_at:string,garage_vehicle_id:string|null,payload:{vehicle:string,maker:string,model:string,blockLabel:string,part:string,format:string,route:string,origin:string,outcome:string,details:string[],apkVersion:number,location:Point|null}};
 type Cursor={beforeAt:string,beforeId:string};
 const time=(x:string|number)=>new Date(x).toLocaleString('ru-RU');
-export function MiniCabinet(){
+export function MiniCabinet({initialVehicleId=''}:{initialVehicleId?:string}){
   const [sub,setSub]=useState<Sub>(null),[loaded,setLoaded]=useState(false),[token,setToken]=useState(''),[rows,setRows]=useState<Report[]>([]),[next,setNext]=useState<Cursor|null>(null),[busy,setBusy]=useState(false),[msg,setMsg]=useState('');
+  const [vehicles,setVehicles]=useState<GarageVehicle[]>([]),[vehicleId,setVehicleId]=useState(initialVehicleId);
   async function run(fn:()=>Promise<void>){setBusy(true);setMsg('');try{await fn();}catch{setMsg('Не удалось выполнить операцию');}finally{setBusy(false);}}
-  async function load(cursor?:Cursor){
-    const query=cursor?'?beforeAt='+encodeURIComponent(cursor.beforeAt)+'&beforeId='+encodeURIComponent(cursor.beforeId):'';
+  async function load(cursor?:Cursor,filter=vehicleId){
+    const params=new URLSearchParams();if(cursor){params.set('beforeAt',cursor.beforeAt);params.set('beforeId',cursor.beforeId);}if(filter)params.set('vehicleId',filter);
+    const query='?'+params.toString();
     const r=await api<{items:Report[],next:Cursor|null}>('GET','/api/me/mini-reports'+query);
     setRows(old=>cursor?[...old,...r.items.filter(x=>!old.some(y=>y.id===x.id))]:r.items);setNext(r.next);
   }
-  async function refresh(){setSub(await api<Sub>('GET','/api/me/mini-subscription'));await load();setLoaded(true);}
+  async function refresh(){setSub(await api<Sub>('GET','/api/me/mini-subscription'));const g=await api<{items:GarageVehicle[]}>('GET','/api/me/mini-garage');setVehicles(g.items);const filter=g.items.some(v=>v.id===vehicleId)?vehicleId:'';setVehicleId(filter);await load(undefined,filter);setLoaded(true);}
   useEffect(()=>{void run(refresh);},[]);
   return <main><h1>Mini Diagnostic — мои диагностики</h1>
     <button disabled={busy} onClick={()=>void run(refresh)}>Обновить подписку и историю</button>
@@ -23,8 +26,10 @@ export function MiniCabinet(){
       });}}> {sub.hasKey?'Перевыпустить ключ':'Получить ключ'}</button>}</>:<p>Подписка ещё не оформлена. Обратитесь в TrakSOS.</p>}
       {token&&<p>Ключ показывается один раз. Введите его в Mini Diagnostic: <code style={{overflowWrap:'anywhere'}}>{token}</code> <button onClick={()=>setToken('')}>Скрыть</button></p>}</div>}
     <h2>История диагностик</h2><p>Даты в часовом поясе устройства. Пока доступны записи офлайн-разбора, не подтверждённые реальные сканирования.</p>
+    <label>Машина из гаража <select value={vehicleId} disabled={busy} onChange={e=>{const v=e.target.value;setVehicleId(v);setRows([]);setNext(null);void run(()=>load(undefined,v));}}><option value="">Все диагностики</option>{vehicles.map(v=><option key={v.id} value={v.id}>{[v.brand,v.model,v.plate].filter(Boolean).join(' · ')}</option>)}</select></label>
     {rows.map(r=><details key={r.id} className="card"><summary>{time(r.observed_at)} · {r.payload.blockLabel||'Неизвестный блок'} · {[r.payload.maker,r.payload.model].filter(Boolean).join(' ')||'Техника не выбрана'}</summary>
       <p>Артикул: {r.payload.part||'неизвестен'} · {r.payload.vehicle} · {r.payload.format} · {r.payload.route} · {r.payload.origin}</p>
+      {r.garage_vehicle_id&&<p>Привязано к гаражу при загрузке.{vehicles.some(v=>v.id===r.garage_vehicle_id)&&<> <a href={'#/garage/'+encodeURIComponent(r.garage_vehicle_id)}>Карточка машины</a></>}</p>}
       <p>{r.payload.outcome} · APK {r.payload.apkVersion} · получено сервером {time(r.received_at)}</p>
       {r.payload.location&&<p>Место: {r.payload.location.lat.toFixed(5)}, {r.payload.location.lon.toFixed(5)} · точность около {Math.round(r.payload.location.accuracyM)} м · {time(r.payload.location.capturedAt)} <button onClick={()=>{if(confirm('Открыть карту? Координаты будут переданы сервису карт.'))window.open('https://yandex.ru/maps/?pt='+r.payload.location!.lon+','+r.payload.location!.lat+'&z=14&l=map','_blank','noopener,noreferrer');}}>Открыть карту</button></p>}
       {r.payload.details.map((d,i)=><p key={i} style={{overflowWrap:'anywhere',whiteSpace:'pre-wrap'}}>{d}</p>)}

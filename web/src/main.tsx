@@ -442,7 +442,7 @@ function App() {
     case 'orders': screen = isCustomer ? <Orders as="client" calendarDate={b==='calendar' ? (route[2]??'') : undefined} calendarPeriod={route[3]==='day'?'day':'week'} /> : <main><div className="empty">Нет доступа к клиентским заявкам</div></main>; break;
     case 'garage': screen = isCustomer ? <Garage focusVehicleId={b} /> : <main><div className="empty">Нет доступа к гаражу</div></main>; break;
     case 'profile': screen = <Profile />; break;
-    case 'mini-diagnostic': screen = <MiniCabinet key={me.id} />; break;
+    case 'mini-diagnostic': screen = <MiniCabinet key={me.id+':'+(b??'')} initialVehicleId={b??''} />; break;
     case 'menu': screen = <main className="tr-mobile-menu-route" />; break;
     case 'invite': screen = <Invite />; break;
     case 'r': screen = <Invite />; break;

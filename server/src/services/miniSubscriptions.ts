@@ -12,6 +12,7 @@ export const privateReport=z.object({
   id:z.string().uuid(),accountId:z.string().uuid(),
   observedAt:z.number().int().min(0).max(4102444800000),
   vehicle:z.enum(['TRUCK','TRAILER']),maker:label,model:label,blockLabel:label,part:label,
+  garageVehicleId:z.string().uuid().optional(),
   route:z.enum(['TRUCK_PORT','TRAILER_FRONT','TRAILER_SIDE','TRAILER_DIRECT','TRUCK_UNKNOWN','TRAILER_UNKNOWN']),
   format:z.enum(['J1939_DM1','J1939_DM2','J1939_CAPTURE','CAN_ENVELOPE_J1939','CAN_ENVELOPE_UDS','CAN_WINDOW_J1939','CAN_WINDOW_UDS','J1939_INVENTORY','J1587','UDS','UDS_ISOTP','UDS_IDENTITY','KWP','KWP_TRACE','UNKNOWN']),
   origin:z.enum(['UNKNOWN','TRAKSOS','AUTOCOM']),
@@ -27,6 +28,7 @@ export const privateReport=z.object({
     (v.route.endsWith('_UNKNOWN')&&v.format==='UNKNOWN');
   if(!v.route.startsWith(v.vehicle+'_')||!allowed||Buffer.byteLength(JSON.stringify(v),'utf8')>480000)
     ctx.addIssue({code:z.ZodIssueCode.custom,message:'Invalid report scope or size'});
+  if(v.garageVehicleId&&v.vehicle!=='TRUCK')ctx.addIssue({code:z.ZodIssueCode.custom,message:'Garage reference only for truck'});
   if(v.location&&Math.abs(v.location.capturedAt-v.observedAt)>30*60000)
     ctx.addIssue({code:z.ZodIssueCode.custom,message:'Location outside report time window'});
 });
@@ -45,7 +47,25 @@ async function credential(q:Queryable,c:Ctx):Promise<Subscription>{
   if(!s||s.revoked_at)throw forbidden();
   return s;
 }
+// Same scope as ProfilesService. Never grant a master broad access to customer fleets.
+type GarageVehicle={id:string,brand:string,model:string|null,plate:string|null};
+async function miniGarage(q:Queryable,userId:string):Promise<GarageVehicle[]>{
+  return q.query<GarageVehicle>(`select v.id,v.brand,v.model,v.plate from vehicles v join users u on u.id::text=$1
+    where u.status='active' and u.deleted_at is null and
+      ((u.owner_id is null and v.owner_id=u.id) or (u.owner_id=v.owner_id and v.driver_id=u.id))
+    order by v.created_at,v.id limit 100`,[userId]);
+}
+async function accessibleGarageVehicle(q:Queryable,userId:string,vehicleId:string):Promise<boolean>{
+  return !!await q.one(`select v.id from vehicles v join users u on u.id::text=$1
+    where v.id::text=$2 and u.status='active' and u.deleted_at is null and
+      ((u.owner_id is null and v.owner_id=u.id) or (u.owner_id=v.owner_id and v.driver_id=u.id))`,[userId,vehicleId]);
+}
 export function registerMiniSubscriptions(r:Router,db:Db){
+  r.get('/api/me/mini-garage',true,async(c:AuthedCtx)=>({items:await miniGarage(db,c.user.id)}));
+  r.get('/api/mini/garage',false,async(c:Ctx)=>{
+    requireEnabled();
+    return db.tx(async(q)=>{const sub=await credential(q,c);if(!active(sub))throw forbidden('Нет действующей подписки');return {accountId:sub.account_id,items:await miniGarage(q,sub.owner_id)};});
+  });
   r.get('/api/admin/mini-subscriptions/:id',['admin'],async(c:AuthedCtx)=>metadata(await db.one<Subscription>('select * from mini_subscriptions where owner_id=$1',[c.params.id])));
   // Explicit expiry, not an additive operation: a retried grant cannot double the term.
   r.post('/api/admin/mini-subscriptions/:id',['admin'],async(c:AuthedCtx)=>{
@@ -100,19 +120,24 @@ export function registerMiniSubscriptions(r:Router,db:Db){
       if(report.observedAt>new Date(s.expires_at).getTime())throw forbidden('Подписка истекла на момент записи');
       const count=await q.one<{n:string}>("select count(*) as n from mini_private_reports where owner_id=$1 and received_at>=now()-interval '24 hours'",[s.owner_id]);
       if(Number(count?.n??0)>=500)throw new HttpError(429,'mini_report_quota');
-      await q.query('insert into mini_private_reports(owner_id,id,observed_at,payload) values($1,$2,$3,$4::jsonb)',[s.owner_id,report.id,new Date(report.observedAt),JSON.stringify(report)]);
+      // A stale or forged reference never drops the report or discloses another vehicle.
+      const garageId=report.garageVehicleId&&await accessibleGarageVehicle(q,s.owner_id,report.garageVehicleId)?report.garageVehicleId:null;
+      await q.query('insert into mini_private_reports(owner_id,id,observed_at,payload,garage_vehicle_id) values($1,$2,$3,$4::jsonb,$5)',[s.owner_id,report.id,new Date(report.observedAt),JSON.stringify(report),garageId]);
       return {accepted:report.id};
     });
   });
   r.get('/api/me/mini-reports',true,async(c:AuthedCtx)=>{
     const at=c.query.get('beforeAt'),id=c.query.get('beforeId');
+    const vehicleId=c.query.has('vehicleId')?parse(z.string().uuid(),c.query.get('vehicleId')):null;
+    if(vehicleId&&!await accessibleGarageVehicle(db,c.user.id,vehicleId))throw notFound('Машина недоступна');
     if((at===null)!==(id===null))throw bad('mini_cursor');
     const before=at===null?null:parse(z.string().datetime({offset:true}),at);
     const beforeId=id===null?null:parse(z.string().uuid(),id);
-    const rows=await db.query<{id:string,observed_at:Date|string,received_at:Date|string,payload:unknown}>(
-      `select id,observed_at,received_at,payload from mini_private_reports where owner_id=$1
+    const rows=await db.query<{id:string,observed_at:Date|string,received_at:Date|string,payload:unknown,garage_vehicle_id:string|null}>(
+      `select id,observed_at,received_at,payload,garage_vehicle_id from mini_private_reports where owner_id=$1
+        and ($4::text is null or garage_vehicle_id=$4)
         and ($2::timestamptz is null or (observed_at,id)<($2::timestamptz,$3::uuid))
-        order by observed_at desc,id desc limit 21`,[c.user.id,before,beforeId]);
+        order by observed_at desc,id desc limit 21`,[c.user.id,before,beforeId,vehicleId]);
     const items=rows.slice(0,20),last=items.at(-1);
     return {items,next:rows.length>20&&last?{beforeAt:new Date(last.observed_at).toISOString(),beforeId:last.id}:null};
   });

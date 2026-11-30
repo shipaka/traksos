@@ -9,6 +9,7 @@ import java.net.URL
 import java.util.UUID
 import java.util.concurrent.TimeUnit
 
+data class MiniGarageVehicle(val id:String,val brand:String,val model:String,val plate:String)
 data class MiniReportPoint(val lat:Double,val lon:Double,val capturedAt:Long,val accuracyM:Double)
 object MiniPrivateHistory {
     private val lock=Any()
@@ -19,7 +20,7 @@ object MiniPrivateHistory {
     fun linked(c:Context)=prefs(c).getString("account","").orEmpty().isNotEmpty()
     fun pending(c:Context)=synchronized(lock){outbox(c).length()}
     private fun outbox(c:Context)=JSONArray(prefs(c).getString("outbox","[]")?:"[]")
-    private fun request(path:String,key:String,body:JSONObject?=null):JSONObject {
+    private fun request(path:String,key:String,body:JSONObject?=null,maxResponse:Int=4096):JSONObject {
         check(BuildConfig.MINI_API_URL.isNotBlank())
         val conn=URL(BuildConfig.MINI_API_URL+path).openConnection() as HttpURLConnection
         try{
@@ -34,10 +35,26 @@ object MiniPrivateHistory {
             if(conn.responseCode!=200)throw IllegalStateException("Mini subscription request failed")
             return conn.inputStream.use{stream->
                 val out=java.io.ByteArrayOutputStream();val b=ByteArray(512)
-                while(true){val n=stream.read(b);if(n<0)break;if(n==0||out.size()+n>4096)throw IllegalArgumentException("response");out.write(b,0,n)}
+                while(true){val n=stream.read(b);if(n<0)break;if(n==0||out.size()+n>maxResponse)throw IllegalArgumentException("response");out.write(b,0,n)}
                 JSONObject(out.toString("UTF-8"))
             }
         }finally{conn.disconnect()}
+    }
+    // Fetch only on explicit action; do not retain other users' garage data on disk.
+    fun garage(c:Context):List<MiniGarageVehicle>{
+        val credential=synchronized(lock){prefs(c).getString("key","").orEmpty() to prefs(c).getString("account","").orEmpty()}
+        if(credential.first.isEmpty())return emptyList()
+        val r=request("/api/mini/garage",credential.first,maxResponse=100000)
+        val items=r.getJSONArray("items")
+        require(items.length()<=100 && r.optString("accountId")==credential.second)
+        synchronized(lock){
+            require(prefs(c).getString("key","")==credential.first&&prefs(c).getString("account","")==credential.second)
+        }
+        return (0 until items.length()).map{i->
+            val o=items.getJSONObject(i);val id=o.getString("id");UUID.fromString(id)
+            fun value(k:String)=if(o.isNull(k))"" else o.getString(k).take(120)
+            MiniGarageVehicle(id,value("brand"),value("model"),value("plate"))
+        }
     }
     fun activate(c:Context,key:String):Boolean {
         if(!key.matches(Regex("[0-9a-f]{64}")))return false
@@ -59,7 +76,7 @@ object MiniPrivateHistory {
     }
     enum class Saved { QUEUED, NOT_LINKED, EXPIRED, FULL_OR_INVALID }
     fun save(c:Context,id:String,observedAt:Long,kind:VehicleKind,route:AutocomRecordedRoute,format:AutocomRecordedFormat,
-        origin:MiniCaptureOrigin,maker:String,model:String,block:String,part:String,result:AutocomRecordedResult,point:MiniReportPoint?):Saved {
+        origin:MiniCaptureOrigin,maker:String,model:String,block:String,part:String,result:AutocomRecordedResult,point:MiniReportPoint?,garageVehicleId:String?=null):Saved {
         val saved=synchronized(lock){
             val p=prefs(c);val account=p.getString("account","").orEmpty()
             if(account.isEmpty())return@synchronized Saved.NOT_LINKED
@@ -76,6 +93,10 @@ object MiniPrivateHistory {
                 .put("details",JSONArray(result.details))
                 .put("location",point?.let{JSONObject().put("lat",it.lat).put("lon",it.lon)
                     .put("capturedAt",it.capturedAt).put("accuracyM",it.accuracyM)}?:JSONObject.NULL)
+            if(garageVehicleId!=null){
+                if(kind!=VehicleKind.TRUCK||runCatching{UUID.fromString(garageVehicleId)}.isFailure)return@synchronized Saved.FULL_OR_INVALID
+                data.put("garageVehicleId",garageVehicleId)
+            }
             if(data.toString().toByteArray(Charsets.UTF_8).size>470000)return@synchronized Saved.FULL_OR_INVALID
             val out=outbox(c)
             if((0 until out.length()).any{out.getJSONObject(it).optString("id")==id})return@synchronized Saved.QUEUED
