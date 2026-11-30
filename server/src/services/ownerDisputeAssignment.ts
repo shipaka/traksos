@@ -14,10 +14,10 @@ const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const eventId=/^[1-9][0-9]{0,18}$/;
 const generationId=/^(0|[1-9][0-9]{0,18})$/;
 export type AssignmentInput={requestId:string;generation:string;expectedLastAssignmentId:string|null;assigneeId:string|null};
-type AssignmentRow={id:string;actorId:string|null;createdAt:Date;requestId:string;generation:string;expectedLastAssignmentId:string|null;assigneeId:string|null};
+type AssignmentRow={id:string;actorId:string|null;createdAt:Date;requestId:string;generation:string;expectedLastAssignmentId:string|null;assigneeId:string|null;mode:string|null};
 const columns=`id::text as id,actor_id::text as "actorId",created_at as "createdAt",
   data->>'requestId' as "requestId",data->>'generation' as generation,
-  data->>'expectedLastAssignmentId' as "expectedLastAssignmentId",data->>'assigneeId' as "assigneeId"`;
+  data->>'expectedLastAssignmentId' as "expectedLastAssignmentId",data->>'assigneeId' as "assigneeId",data->>'mode' as mode`;
 const where='from audit_log where action=$1 and target=$2';
 function guard(db:Db,actor:AuthUser,caseId:string){
   if(actor.status!=='active'||!actor.roles.includes('admin'))throw forbidden();
@@ -95,7 +95,7 @@ export async function setDisputeAssignment(db:Db,actor:AuthUser,caseId:string,in
       'insert into audit_log(actor_id,action,target,data) values($1,$2,$3,$4) returning id::text as id,created_at as "createdAt"',
       [actor.id,ACTION,caseId,input]);
     if(!saved)throw Error('Missing assignment audit receipt');
-    return {caseId,assignment:project({...saved,actorId:actor.id,...input}),replayed:false};
+    return {caseId,assignment:project({...saved,actorId:actor.id,...input,mode:null}),replayed:false};
   });
 }
 
@@ -134,6 +134,63 @@ export async function autoAssignDispute(db:Db,actor:AuthUser,caseId:string,polic
       'insert into audit_log(actor_id,action,target,data) values($1,$2,$3,$4) returning id::text as id,created_at as "createdAt"',
       [actor.id,ACTION,caseId,{...input,mode:'automatic',rosterVersion:roster.version}]);
     if(!saved)throw Error('Missing automatic assignment receipt');
-    return {status:'assigned' as const,assignment:project({...saved,actorId:actor.id,...input})};
+    return {status:'assigned' as const,assignment:project({...saved,actorId:actor.id,...input,mode:'automatic'})};
+  });
+}
+
+export type ShiftHandoffPolicy={enabled:boolean;roster:StaffRoster};
+export type ShiftHandoffInput={generation:string;expectedLastAssignmentId:string};
+/** An explicit, separate opt-in for existing automatic assignments. Only the
+ * last current-generation event determines whether a case may move; any
+ * manual assignment or manual return takes precedence. No source resolution.
+ * An automatic fallback is deliberately sticky until an administrator acts.
+ */
+export async function handoffDisputeShift(db:Db,actor:AuthUser,caseId:string,input:ShiftHandoffInput,policy?:ShiftHandoffPolicy){
+  if(policy?.enabled!==true)return {status:'disabled' as const};
+  guard(db,actor,caseId);
+  if(!generationId.test(input.generation)||!eventId.test(input.expectedLastAssignmentId))
+    throw bad('invalid_handoff','Некорректная версия назначения');
+  const expected={...input};
+  const roster=validateStaffRoster(structuredClone(policy.roster));
+  return db.tx(async q=>{
+    await lockAssignmentWriters(q);
+    await permanentAdmin(q,actor);
+    const c=await readCase(q,caseId,true);
+    if(c.status!=='open')return {status:'source_resolved' as const};
+    const last=await latest(q,caseId,c.generation);
+    if(c.generation!==expected.generation||last?.id!==expected.expectedLastAssignmentId)
+      return {status:'assignment_changed' as const};
+    if(!last||!last.assigneeId||!['automatic','automatic_handoff'].includes(last.mode??''))
+      return {status:'manual_or_fallback' as const};
+    // Lock both the outgoing user and the configured roster. An unlisted
+    // but still eligible outgoing user is unknown, not proved off shift.
+    const ids=[...new Set([...roster.staff.map(s=>s.staffId),last.assigneeId])].sort();
+    await q.query('select id from users where id=any($1::uuid[]) order by id for share',[ids]);
+    const outgoingEligible=await eligible(q,last.assigneeId);
+    const current=await readStaffLoadInTransaction(q,roster);
+    if(current.coverage==='partial')return {status:'load_unavailable' as const};
+    const outgoing=current.items.find(r=>r.staffId===last.assigneeId);
+    if(outgoingEligible&&!outgoing)return {status:'load_unavailable' as const};
+    if(outgoingEligible&&outgoing?.status!=='off_shift')return {status:'keep_current' as const};
+    const reason=outgoingEligible?'shift_ended':'assignee_ineligible';
+    const assigneeId=current.recommendedStaffId;
+    if(assigneeId===last.assigneeId)return {status:'load_unavailable' as const};
+    const clock=await q.one<{now:Date}>('select clock_timestamp() as now');
+    const now=clock?new Date(clock.now).getTime():NaN;
+    if(!Number.isSafeInteger(now)||now<current.asOf)return {status:'load_unavailable' as const};
+    if(outgoingEligible&&roster.staff.find(s=>s.staffId===last.assigneeId)?.shifts.some(s=>s.startAt<=now&&now<s.endAt))
+      return {status:'keep_current' as const};
+    if(assigneeId){
+      const candidate=current.items.find(r=>r.staffId===assigneeId);
+      if(!candidate||candidate.shiftEndAt===null||now>=candidate.shiftEndAt||!await eligible(q,assigneeId))
+        return {status:'load_unavailable' as const};
+    }
+    const change:AssignmentInput={requestId:randomUUID(),generation:c.generation,expectedLastAssignmentId:last.id,assigneeId};
+    const mode=assigneeId?'automatic_handoff':'automatic_fallback';
+    const saved=await q.one<{id:string;createdAt:Date}>(
+      'insert into audit_log(actor_id,action,target,data) values($1,$2,$3,$4) returning id::text as id,created_at as "createdAt"',
+      [actor.id,ACTION,caseId,{...change,mode,reason,rosterVersion:roster.version,previousAssigneeId:last.assigneeId}]);
+    if(!saved)throw Error('Missing shift handoff receipt');
+    return {status:assigneeId?'transferred' as const:'admin_queue' as const,assignment:project({...saved,actorId:actor.id,...change,mode})};
   });
 }
