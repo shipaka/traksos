@@ -1,9 +1,10 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {setup} from './helpers.ts';
-import type {AuthUser} from '../src/http/router.ts';
+import {Router,type AuthUser} from '../src/http/router.ts';
+import {registerOwnerAttentionExternalCostRoutes} from '../src/http/ownerAttentionExternalCostRoutes.ts';
 import type {Queryable} from '../src/db/index.ts';
-import {readOwnerAttentionExternalCosts} from '../src/services/ownerAttentionExternalCosts.ts';
+import {readOwnerAttentionExternalCosts,locateOwnerAttentionExternalCost} from '../src/services/ownerAttentionExternalCosts.ts';
 
 const status=(n:number)=>(e:unknown)=>typeof e==='object'&&e!==null&&'status' in e&&e.status===n;
 const alert=(x:string)=>'external_cost_'+x.repeat(64);
@@ -30,6 +31,10 @@ test('PG attention source combines readable enabled scopes, excludes resolved an
         values($1,$2,'2026-11-01','2026-11-02','2026-11-02','2026-11-03','{}','{"deltaMinor":5000,"private":"synthetic"}',$3,$4)`,
         [alert(letter),ids[idx],state,u.id]);
     }
+    const location=await locateOwnerAttentionExternalCost(t.db,actor,alert('a'));
+    assert.deepEqual(location,{id:alert('a'),scope:{accountingKey:'one',serviceKey:'sms',currency:'RUB'},state:'open'});
+    assert.equal((await locateOwnerAttentionExternalCost(t.db,actor,alert('c'))).state,'resolved');
+    for(const letter of ['d','e','f'])await assert.rejects(locateOwnerAttentionExternalCost(t.db,actor,alert(letter)),status(404));
     const full=await readOwnerAttentionExternalCosts(t.db,actor);
     assert.equal(full.coverage,'complete');
     assert.deepEqual(full.records.map(x=>x.id).sort(),[alert('a'),alert('b')]);
@@ -40,8 +45,10 @@ test('PG attention source combines readable enabled scopes, excludes resolved an
     assert.equal(bounded.records.length,1);
     await t.db.query('update external_expense_read_grants set revoked_at=now() where scope_id=$1 and user_id=$2',[ids[0],u.id]);
     assert.deepEqual((await readOwnerAttentionExternalCosts(t.db,actor)).records.map(x=>x.id),[alert('b')]);
+    await assert.rejects(locateOwnerAttentionExternalCost(t.db,actor,alert('a')),status(404));
     await t.db.query("update users set roles=array['client']::text[] where id=$1",[u.id]);
     await assert.rejects(readOwnerAttentionExternalCosts(t.db,actor),status(403));
+    await assert.rejects(locateOwnerAttentionExternalCost(t.db,actor,alert('b')),status(403));
   }finally{await t.close();}
 });
 
@@ -58,4 +65,29 @@ test('malformed records do not become a complete empty queue',async()=>{
   assert.equal(result.coverage,'partial');
   assert.deepEqual(result.records.map(x=>x.id),[alert('a')]);
   await assert.rejects(readOwnerAttentionExternalCosts(q,actor,201),status(400));
+});
+
+test('shared snapshot clock rejects later observations instead of shifting queue time',async()=>{
+  const actor:AuthUser={id:'x',phone:'',name:null,roles:['admin'],status:'active',owner_id:null};
+  const earlier='2026-11-03T12:00:00Z',later='2026-11-03T12:00:01Z';
+  const q={one:async()=>({asOf:later,hasScopes:true,items:[
+    {id:alert('a'),state:'open',appearedAt:earlier,updatedAt:earlier},
+    {id:alert('b'),state:'open',appearedAt:earlier,updatedAt:later},
+  ]})} as unknown as Queryable;
+  const r=await readOwnerAttentionExternalCosts(q,actor,200,Date.parse(earlier));
+  assert.equal(r.asOf,Date.parse(earlier));
+  assert.equal(r.coverage,'partial');
+  assert.deepEqual(r.records.map(x=>x.id),[alert('a')]);
+  await assert.rejects(readOwnerAttentionExternalCosts(q,actor,200,NaN),status(400));
+});
+
+test('queue locator registrar is opt-in and read-only',()=>{
+  const r=new Router();
+  registerOwnerAttentionExternalCostRoutes(r,{} as import('../src/db/index.ts').Db,()=>false);
+  const path='/api/admin/owner-attention/external-cost/'+alert('a');
+  const match=r.match('GET',path);
+  assert.deepEqual(match?.route.auth,['admin']);
+  assert.throws(()=>match?.route.handler({}),status(403));
+  assert.equal(r.match('POST',path),null);
+  assert.equal(r.match('DELETE',path),null);
 });

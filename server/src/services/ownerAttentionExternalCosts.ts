@@ -1,5 +1,5 @@
 import type {Queryable} from '../db/index.ts';
-import {bad,forbidden,type AuthUser} from '../http/router.ts';
+import {bad,forbidden,notFound,type AuthUser} from '../http/router.ts';
 import {config} from '../config.ts';
 
 type CostAttentionRecord={
@@ -29,10 +29,11 @@ const validTime=(v:number)=>Number.isSafeInteger(v)&&v>=0&&v<=8640000000000000;
  * not an approved escalation severity. No deadline is inferred.
  */
 export async function readOwnerAttentionExternalCosts(
-  q:Queryable,actor:AuthUser,limit=200,
+  q:Queryable,actor:AuthUser,limit=200,sharedAsOf?:number,
 ):Promise<CostAttentionSnapshot>{
   if(config.sandboxInstance||!actor||actor.status!=='active'||!actor.roles.includes('admin'))throw forbidden();
   if(!Number.isSafeInteger(limit)||limit<1||limit>200)throw bad('invalid_attention_limit','Допустимый лимит от 1 до 200.');
+  if(sharedAsOf!==undefined&&!validTime(sharedAsOf))throw bad('invalid_attention_clock');
   const row=await q.one<SnapshotRow>(`with live_actor as (
     select id from users where id=$1 and status='active' and deleted_at is null
       and 'admin'=any(roles) and admin_preview_until is null
@@ -51,8 +52,9 @@ export async function readOwnerAttentionExternalCosts(
     coalesce((select jsonb_agg(to_jsonb(c) order by c."appearedAt",c.id) from bounded_cases c),'[]'::jsonb) as items
   from live_actor`,[actor.id,limit+1]);
   if(!row)throw forbidden();
-  const asOf=time(row.asOf);
-  if(!validTime(asOf))throw Error('Invalid external expense attention snapshot clock');
+  const observedAt=time(row.asOf);
+  if(!validTime(observedAt)|| (sharedAsOf!==undefined&&sharedAsOf>observedAt))throw Error('Invalid external expense attention snapshot clock');
+  const asOf=sharedAsOf??observedAt;
   const snapshot=(coverage:CostAttentionSnapshot['coverage'],records:CostAttentionRecord[]=[]):CostAttentionSnapshot=>
     ({source:'external_cost',coverage,records,asOf});
   if(row.hasScopes!==true)return snapshot('unavailable');
@@ -73,4 +75,31 @@ export async function readOwnerAttentionExternalCosts(
     records.push({id:item.id,state:'open',priority:'normal',appearedAt,updatedAt,dueAt:null});
   }
   return snapshot(coverage,records);
+}
+
+/** Resolve only the minimal financial navigation context for an opaque queue ID.
+ * No existence oracle for foreign/disabled scopes or revoked grants.
+ * The destination must independently authorize its own detail/read/action.
+ * Resolved cases remain navigable for stale queue entries, not active tasks.
+ */
+export async function locateOwnerAttentionExternalCost(q:Queryable,actor:AuthUser,alertId:string){
+  if(config.sandboxInstance||!actor||actor.status!=='active'||!actor.roles.includes('admin'))throw forbidden();
+  if(typeof alertId!=='string'||!validId.test(alertId))throw bad('invalid_expense_alert_id');
+  const row=await q.one<{authorized:boolean;id:string|null;accountingKey:string|null;serviceKey:string|null;currency:string|null;state:string|null}>(`
+    with live_actor as (
+      select id from users where id=$1 and status='active' and deleted_at is null
+        and 'admin'=any(roles) and admin_preview_until is null
+    ), matching as (
+      select c.id,s.accounting_key as "accountingKey",s.service_key as "serviceKey",s.currency,c.state
+      from external_expense_alert_cases c join external_expense_scopes s on s.id=c.scope_id and s.enabled
+      join external_expense_read_grants g on g.scope_id=s.id and g.revoked_at is null
+      join live_actor u on u.id=g.user_id where c.id=$2
+    )
+    select exists(select 1 from live_actor) as authorized,m.id,m."accountingKey",m."serviceKey",m.currency,m.state
+      from (select 1) anchor left join matching m on true`,[actor.id,alertId]);
+  if(!row?.authorized)throw forbidden();
+  if(row.id!==alertId||row.accountingKey===null||row.serviceKey===null||row.currency===null||
+    !['open','acknowledged','resolved'].includes(row.state??''))throw notFound();
+  return {id:row.id,scope:{accountingKey:row.accountingKey,serviceKey:row.serviceKey,currency:row.currency},
+    state:row.state};
 }
