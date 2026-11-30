@@ -315,6 +315,7 @@ export function RequestCard({ b, onDone }: { b: any; onDone: () => void }) {
     <div className="card hi">
       <div className="between"><b>Новый запрос · {fmtTime(b.createdAt)}</b><span className={`pill ${TONE[b.status]}`}>{b.statusName}</span></div>
       <dl className="kv">
+        {b.trailer&&<><dt>Прицеп</dt><dd>{carName(b.trailer)} · {b.trailer.plate||'без номера'}</dd></>}
         <dt>Машина</dt><dd>{carName(b.vehicle)}{b.vehicle?.plate ? ` · ${b.vehicle.plate}` : ''}{b.vehicle?.trailerPlate ? ` · прицеп ${b.vehicle.trailerPlate}` : ''}</dd>
         <dt>Нужно</dt><dd>{b.needName}</dd>
         <dt>Когда</dt><dd>{fmtDay(b.whenDay)}{b.whenTime ? `, к ${b.whenTime}` : ''}</dd>
@@ -394,7 +395,8 @@ function BaseCarPanel({ id }: { id: string }) {
     <main>
       <Back to={baseRoutePath('base')} label="Рембаза" />
       <div>
-        <h1>{carName(d.vehicle)}</h1>
+        <h1>{d.trailer?'Прицеп · '+carName(d.trailer):carName(d.vehicle)}</h1>
+        {d.trailer&&<p className="note">Прицеп: {d.trailer.plate||'без номера'} · Тягач: {carName(d.vehicle)}</p>}
         <div className="sub">Госномер {d.vehicle?.plate ?? '—'}{d.vehicle?.trailerPlate ? ` · прицеп ${d.vehicle.trailerPlate}` : ''} · чтобы узнать машину на въезде</div>
       </div>
       <div className="card">
@@ -760,6 +762,7 @@ function ServicesListPanel() {
   if(from)linkQuery.set('from',from);
   if(caseOrderId)linkQuery.set('case',caseOrderId);
   if(recommendationId)linkQuery.set('recommendation',recommendationId);
+  const requestedTrailer=q.get('trailerId');if(requestedTrailer)linkQuery.set('trailerId',requestedTrailer);
   const linkSuffix=linkQuery.toString();
   const [s, setS0] = useState<Search>(() => {
     const previous=loadSearch(me?.id ?? null);
@@ -928,6 +931,7 @@ function CenterPagePanel({ id }: { id: string }) {
   if(from)nextQuery.set('from',from);
   if(caseOrderId)nextQuery.set('case',caseOrderId);
   if(recommendationId)nextQuery.set('recommendation',recommendationId);
+  const requestedTrailer=query().get('trailerId');if(requestedTrailer)nextQuery.set('trailerId',requestedTrailer);
   const nextSuffix=nextQuery.toString();
   const d = c.data;
   if (!d) return <main><Back to="services" label="Сервисы" /><StationLoading error={c.error} reload={c.reload} /></main>;
@@ -980,14 +984,19 @@ export function BookForm({ id }: { id: string }) {
 }
 function BookFormPanel({ id }: { id: string }) {
   const c = useBaseLoad(() => get(`/api/services/${id}`), [id]);
+  const {me}=useMe();
   const cars = useBaseLoad(() => get('/api/vehicles'), []);
+  const trailers=useBaseLoad(()=>get('/api/me/mini-trailers'),[]);
   const from = query().get('from');
   const caseOrderId=query().get('case');
   const recommendationId=query().get('recommendation');
-  const source=useBaseLoad(()=>caseOrderId ? get('/api/orders/'+caseOrderId) : Promise.resolve(null),[caseOrderId]);
+  const source=useBaseLoad(()=>(caseOrderId||from) ? get('/api/orders/'+(caseOrderId||from)) : Promise.resolve(null),[caseOrderId,from]);
   const { busy, run } = useAction();
   const submitting = useRef(false);
   const [vehicleId, setVehicle] = useState('');
+  const [trailerId,setTrailerId]=useState(query().get('trailerId')??'');
+  const availableTrailers=(trailers.data?.items??[]).filter((t:any)=>!t.archived_at&&(!me?.owner_id||t.truck_id===vehicleId));
+  const trailerValid=!trailerId||availableTrailers.some((t:any)=>t.id===trailerId);
   const [need, setNeed] = useState(query().get('need') ?? '');
   const [day, setDay] = useState(mskDay());
   const [time, setTime] = useState('');
@@ -996,17 +1005,18 @@ function BookFormPanel({ id }: { id: string }) {
   useEffect(() => { if (cars.data?.length && !vehicleId && !caseOrderId) setVehicle(cars.data[0].id); }, [cars.data,caseOrderId]);
   useEffect(()=>{if(source.data){
     setVehicle(source.data.vehicleId??'');
+    setTrailerId(source.data.garageTrailerId??'');
     if(source.data.service==='tow')setArrival('tow');
   }},[source.data]); // eslint-disable-line
   if (!c.data) return <main><Back to={`services/${id}`} label="Сервис" /><StationLoading error={c.error} reload={c.reload} /></main>;
   const d = c.data;
   const needs = Object.entries(NEEDS).filter(([k]) => k === 'other' || (d.staff?.[k] && d.staff[k] !== 'none'));
   async function send() {
-    if (submitting.current) return;
+    if (submitting.current||!trailerValid||((caseOrderId||from)&&!source.data)) return;
     submitting.current = true;
     try {
       const result = await run(() => post(`/api/services/${id}/book`, {
-        vehicleId: vehicleId || null, need, day, time: time || null, arrival,
+        vehicleId: vehicleId || null, garageTrailerId:trailerId||null, need, day, time: time || null, arrival,
         comment: comment || null, fromOrderId: from, caseOrderId, recommendationId
       }), 'Запрос отправлен — сервис ответит уведомлением');
       if (result) go(`booking/${result.id}`);
@@ -1029,13 +1039,22 @@ function BookFormPanel({ id }: { id: string }) {
             : cars.data.length ? (
             <div className="stack" style={{ gap: 6 }}>
               {cars.data.map((v: any) => (
-                <button key={v.id} type="button" className="opt" aria-pressed={vehicleId === v.id} onClick={() => setVehicle(v.id)}>
+                <button key={v.id} type="button" className="opt" aria-pressed={vehicleId === v.id} onClick={() => {setVehicle(v.id);if(!caseOrderId&&!from)setTrailerId('');}}>
                   <b>{vehicleId === v.id ? '✓ ' : ''}{carName(v)}</b><small>{v.plate ?? 'без номера'}{v.trailer_plate ? ` · прицеп ${v.trailer_plate}` : ''}</small>
                 </button>
               ))}
               <a className="note" href="#/garage">+ Добавить машину</a>
             </div>
           ) : <a className="note" href="#/garage">+ Добавить машину в гараж</a>}
+        </Field>
+        <Field label="Прицеп / полуприцеп (необязательно)">
+          <select className="field" value={trailerId} disabled={!!(caseOrderId||from)||!trailers.data} onChange={e=>setTrailerId(e.target.value)}>
+            <option value="">Без привязки к прицепу</option>
+            {trailerId&&!availableTrailers.some((t:any)=>t.id===trailerId)&&<option value={trailerId}>Выбранный прицеп недоступен — проверьте сцепку</option>}
+            {availableTrailers.map((t:any)=><option key={t.id} value={t.id}>{[t.brand,t.model,t.plate].filter(Boolean).join(' · ')}</option>)}
+          </select>
+          {trailers.error&&<button type="button" className="btn ghost small" onClick={trailers.reload}>Обновить список прицепов</button>}
+          <span className="note">Указывайте прицеп, который требует ремонта. СТО отдельно подтвердит готовность и стоимость.</span>
         </Field>
         <Field label="Что нужно" group>
           <div className="row">{needs.map(([k, n]) => <button key={k} type="button" className="chip" aria-pressed={need === k} onClick={() => setNeed(k)}>{n}</button>)}</div>
@@ -1063,7 +1082,7 @@ function BookFormPanel({ id }: { id: string }) {
           Повторить загрузку заявки
         </button>
       </div>}
-      <button className="btn" disabled={busy || !need || !day || !!cars.error || (!!caseOrderId && !source.data)} onClick={send}>Отправить запрос</button>
+      <button className="btn" disabled={busy || !need || !day || !!cars.error || !trailerValid || (!!(caseOrderId||from) && !source.data)} onClick={send}>Отправить запрос</button>
       <span className="note">Сервис подтвердит готовность или уточнит детали — придёт уведомление.</span>
     </main>
   );
@@ -1105,6 +1124,7 @@ function BookingPagePanel({ id }: { id: string }) {
       </div>
       <div className="card hi">
         <div className="between"><b>№{d.number} · {d.needName}</b><span className={`pill ${TONE[d.status]}`}>{d.statusName}</span></div>
+        {d.trailer&&<p className="note">Прицеп: {carName(d.trailer)} · {d.trailer.plate||'без номера'}</p>}
         <span className="note">{carName(d.vehicle)} · {d.vehicle?.plate ?? ''} · {fmtDay(d.whenDay)}{(d.acceptTime || d.whenTime) ? ` к ${d.acceptTime || d.whenTime}` : ''} · {d.arrival === 'tow' ? 'на эвакуаторе' : 'своим ходом'}</span>
         {at >= 0 && !['declined', 'cancelled'].includes(d.status) && (
           <ol className="tl">

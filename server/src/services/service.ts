@@ -183,7 +183,7 @@ export class ServiceCenters {
     return {
       id: b.id, number: b.number, status: b.status, statusName: STATUS_NAME[b.status], need: b.need, needName: NEEDS[b.need] ?? b.need,
       whenDay: b.when_day, whenTime: b.when_time, acceptTime: b.accept_time, arrival: b.arrival, comment: b.comment,
-      vehicle: b.vehicle, vehicleId: b.vehicle_id, clarifyQ: b.clarify_q, clientAnswer: b.client_answer, declineReason: b.decline_reason,
+      vehicle: b.vehicle, vehicleId: b.vehicle_id, garageTrailerId:b.garage_trailer_id??null,trailer:b.trailer_snapshot??null, clarifyQ: b.clarify_q, clientAnswer: b.client_answer, declineReason: b.decline_reason,
       partsAmount: b.amount == null ? null : Number(b.parts_amount ?? 0),
       feeBaseAmount: b.amount == null ? null : (b.payment_required ? Number(b.fee_base_amount ?? 0) : Number(b.amount)-Number(b.parts_amount ?? 0)),
       notes, notesPublic: b.notes_public, works: b.works, amount: b.amount, discount: b.discount,
@@ -578,7 +578,7 @@ export class ServiceCenters {
     return { ...c, reviews: reviews };
   }
 
-  async book(user: AuthUser, centerId: string, p: { vehicleId?: string | null; need: string; day: string; time?: string | null; arrival: 'self' | 'tow'; comment?: string | null; fromOrderId?: string | null; caseOrderId?: string | null; recommendationId?: string | null }) {
+  async book(user: AuthUser, centerId: string, p: { vehicleId?: string | null; garageTrailerId?:string|null; need: string; day: string; time?: string | null; arrival: 'self' | 'tow'; comment?: string | null; fromOrderId?: string | null; caseOrderId?: string | null; recommendationId?: string | null }) {
     if (!user.roles.some(role => role === 'client' || role === 'driver'))
       throw forbidden('Для записи в СТО нужен клиентский аккаунт');
     // A driver can book only their CURRENT assigned truck; a stale fleet
@@ -633,7 +633,7 @@ export class ServiceCenters {
     }
     let caseRootId: string | null = null;
     if (p.caseOrderId) {
-      const previous = await this.db.one<any>('select id, case_root_id, client_id, created_by, vehicle_id, brand, model, year, status, result, service from orders where id=$1', [p.caseOrderId]);
+      const previous = await this.db.one<any>('select id, case_root_id, client_id, created_by, vehicle_id, garage_trailer_id, brand, model, year, status, result, service from orders where id=$1', [p.caseOrderId]);
       if (!previous || previous.client_id !== clientId || (user.owner_id && previous.created_by !== user.id))
         throw forbidden('Продолжить можно только собственное обращение');
       const canPreBookTow=approvedRecommendation && previous.service==='tow' &&
@@ -667,12 +667,14 @@ export class ServiceCenters {
         // the brand/model/year snapshot in the following workshop booking.
         vehicle = { brand: previous.brand ?? null, model: previous.model ?? null, year: previous.year ?? null };
       }
+      if(p.garageTrailerId&&p.garageTrailerId!==previous.garage_trailer_id)throw bad('different_trailer','Продолжение относится к прицепу исходной заявки');
+      p={...p,garageTrailerId:previous.garage_trailer_id??null};
       caseRootId = previous.case_root_id ?? previous.id;
     }
     let fromOrderId: string | null = null;
     if (p.fromOrderId) {
       const o = await this.db.one<any>(
-        `select id,vehicle_id,created_by,recommended_center_id
+        `select id,vehicle_id,garage_trailer_id,created_by,recommended_center_id
           from orders where id=$1 and client_id=$2`, [p.fromOrderId, clientId]);
       if (!o || o.recommended_center_id !== centerId)
         throw forbidden('Скидка действует только для рекомендованного мастером сервиса');
@@ -691,12 +693,26 @@ export class ServiceCenters {
         vehicle={brand:sourceVehicle.brand,model:sourceVehicle.model,year:sourceVehicle.year,
           plate:sourceVehicle.plate,trailerPlate:sourceVehicle.trailer_plate};
       }
+      if(p.garageTrailerId&&p.garageTrailerId!==o.garage_trailer_id)throw bad('different_trailer','Рекомендация относится к другому прицепу');
+      p={...p,garageTrailerId:o.garage_trailer_id??null};
       fromOrderId = o.id;
     }
     const b = await this.db.one(
-      `insert into service_bookings(center_id, client_id, created_by, vehicle_id, vehicle, need, when_day, when_time, arrival, comment, from_order_id, case_root_id, continuation_recommendation_id)
-       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13) returning *`,
-      [centerId, clientId, user.id, p.vehicleId ?? null, vehicle, p.need, p.day, p.time?.trim() || null, p.arrival, p.comment?.trim() || null, fromOrderId, caseRootId, approvedRecommendation ? p.recommendationId : null]
+      `with trailer_choice as (
+         select t.id,t.brand,t.model,t.year,t.plate from garage_trailers t
+         join users u on u.id=$3::uuid and u.status='active' and u.deleted_at is null
+         where t.id=$14::uuid and t.owner_id=$2::text and t.archived_at is null
+           and ((u.id=$2::uuid and u.owner_id is null and 'client'=any(u.roles) and not ('driver'=any(u.roles)))
+             or (u.owner_id=$2::uuid and 'driver'=any(u.roles) and exists(
+               select 1 from garage_couplings g join vehicles v on v.id=g.truck_id
+               where g.trailer_id=t.id and g.owner_id=t.owner_id and g.ended_at is null
+               and v.id=$4::uuid and v.owner_id=$2::uuid and v.driver_id=u.id for share of v)))
+         for share of t
+       ) insert into service_bookings(center_id, client_id, created_by, vehicle_id, vehicle, need, when_day, when_time, arrival, comment, from_order_id, case_root_id, continuation_recommendation_id,garage_trailer_id,trailer_snapshot)
+       select $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,
+         (select jsonb_build_object('brand',brand,'model',model,'year',year,'plate',plate) from trailer_choice)
+       where $14::uuid is null or exists(select 1 from trailer_choice) returning *`,
+      [centerId, clientId, user.id, p.vehicleId ?? null, vehicle, p.need, p.day, p.time?.trim() || null, p.arrival, p.comment?.trim() || null, fromOrderId, caseRootId, approvedRecommendation ? p.recommendationId : null,p.garageTrailerId??null]
     ).catch((e: any) => {
       if(e?.code==='23505' && e?.constraint==='service_booking_recommendation_once')
         throw conflict('continuation_exists','Эта рекомендация уже оформлена как запись на СТО');
@@ -704,8 +720,10 @@ export class ServiceCenters {
         throw conflict('continuation_exists', 'В этом обращении уже есть незакрытая запись на СТО');
       throw e;
     }) as any;
+    if(!b)throw forbidden('Прицеп недоступен или сцепка изменилась');
+    const noticeVehicle=b.trailer_snapshot??vehicle;
     await this.notifier.notify([c.owner_id], { type: 'booking', bookingId: b.id, status: 'new' },
-      { kind: 'normal', title: 'Новый запрос в сервис', body: `${NEEDS[p.need]} · ${vehicle.brand ?? 'машина'} ${vehicle.plate ?? ''} · ${fmtDay(p.day)}${p.time ? `, к ${p.time}` : ''}`, data: { bookingId: b.id } });
+      { kind: 'normal', title: 'Новый запрос в сервис', body: `${NEEDS[p.need]} · ${noticeVehicle.brand ?? 'машина'} ${noticeVehicle.plate ?? ''} · ${fmtDay(p.day)}${p.time ? `, к ${p.time}` : ''}`, data: { bookingId: b.id } });
     return this.booking(user, b.id);
   }
 
