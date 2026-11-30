@@ -15,6 +15,7 @@ fun MiniPartCatalogDialog(kind:VehicleKind,onClose:()->Unit) {
     var showList by remember(kind){mutableStateOf(false)}
     val scoped=MiniPartCatalog.entries.filter{it.vehicle==kind}
     val hits=MiniPartCatalog.lookup(kind,input)
+    val aliasHits=MiniPartApplications.byPrintedLabel(kind,input)
     AlertDialog(onDismissRequest=onClose,title={Text("Поиск по артикулу ЭБУ")},text={
         Column(Modifier.heightIn(max=530.dp).verticalScroll(rememberScrollState()),
             verticalArrangement=Arrangement.spacedBy(8.dp)) {
@@ -23,8 +24,14 @@ fun MiniPartCatalogDialog(kind:VehicleKind,onClose:()->Unit) {
             OutlinedTextField(input,{if(it.length<=96)input=it},label={Text("Артикул")},singleLine=true,
                 modifier=Modifier.fillMaxWidth())
             if(input.isNotBlank()) {
-                if(hits.isEmpty())Text("Точного совпадения нет. Сверьте номер и сохраните неизвестный профиль для исследования.")
+                if(hits.isEmpty() && aliasHits.isEmpty())Text("Точного совпадения нет. Сверьте номер и сохраните неизвестный профиль для исследования.")
                 hits.forEach{PartReferenceContent(it)}
+                aliasHits.forEach { a ->
+                    Text("Маркировка из отдельного источника: "+a.label+" → "+a.part)
+                    Text(a.application+" · "+a.limitation)
+                    Text(a.source,style=MaterialTheme.typography.bodySmall)
+                    TextButton(onClick={input=a.part}){Text("Открыть справочную карточку "+a.part)}
+                }
             }
             HorizontalDivider()
             TextButton(onClick={showList=!showList}){Text(if(showList)"Скрыть каталог" else "Открыть каталог")}
@@ -48,4 +55,13 @@ fun PartReferenceContent(row:EcuPartReference) {
     Text(row.variant)
     Text(row.evidence.title,style=MaterialTheme.typography.bodySmall)
     Text(row.source,style=MaterialTheme.typography.bodySmall)
+    val applications=MiniPartApplications.forPart(row.part)
+    if(row.vehicle==VehicleKind.TRUCK && applications.isNotEmpty()) {
+        Text("Применяемость из отдельных источников (не подтверждённый профиль)")
+        applications.forEach { a ->
+            Text(a.application+(if(a.label.isNotEmpty())" · "+a.label else ""))
+            Text(a.limitation,style=MaterialTheme.typography.bodySmall)
+            Text(a.source,style=MaterialTheme.typography.bodySmall)
+        }
+    }
 }
