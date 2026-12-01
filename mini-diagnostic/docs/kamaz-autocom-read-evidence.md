@@ -51,3 +51,12 @@ After the previous filtering step, run locally:
     python tools/extract_autocom_ftdi.py private-review/autocom-private.pcapng --output private-frames
 
 This uses the FTDI dissector rather than treating modem status bytes as serial data. If no FTDI payload is recognized, inspect the capture in Wireshark and confirm device/dissector identification; do not infer missing bytes. It reconstructs CR-terminated ASCII frames independently by direction and records first/last fragment timestamps and completing packet number. It retains a private raw transcript, with a separate count-only summary. Neither a complete frame nor a successful extraction proves that the recording includes a complete diagnostic session. Never upload the raw transcript to GitHub. Review for sensitive data before private sharing. Do not replay extracted commands.
+
+
+## Index the lossless payload recording
+
+The extractor now also writes `private-payload-chunks.jsonl`, preserving the full observed FTDI payload of each packet, including non-ASCII bytes. Keep this file private. The ASCII transcript is a candidate view, not a complete binary protocol decoder.
+
+    python tools/review_autocom_payloads.py private-frames/private-payload-chunks.jsonl --output private-frames/payload-index.json
+
+The new index groups adjacent chunks by direction and records packet ranges, observed gaps, byte counts, binary flags and exact metadata-shape candidates. It excludes payload bytes and metadata values. The index is not proof of request/reply association, complete capture, adapter authentication or ECU compatibility. Keep it local; use the corresponding private raw packet ranges to investigate unknown exchanges. No commands are replayed or enabled.
