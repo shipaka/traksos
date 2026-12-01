@@ -144,6 +144,9 @@ jobs:
       - name: Compile separate auth-only USB bench firmware
         working-directory: mini-diagnostic/firmware
         run: pio run -e esp32_auth_bench
+      - name: Compile USB-only passive page BLE bench
+        working-directory: mini-diagnostic/firmware
+        run: pio run -e esp32_passive_usb_bench
       - name: Compile isolated passive driver interfaces (no runtime capture)
         working-directory: mini-diagnostic/firmware
         run: pio run -e esp32_passive_compile_check

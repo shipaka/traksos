@@ -42,6 +42,7 @@ public:
         return true;
     }
     void close(){store_.close();page_.fill(0);pending_=false;lastPage_=false;active_=false;used_=true;}
+    bool ready()const{return active_&&!pending_;}
     bool txAllowed()const{return false;}
 private:
     ObservationSource& source_;
