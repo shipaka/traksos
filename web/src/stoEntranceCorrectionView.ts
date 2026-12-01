@@ -16,6 +16,8 @@ export type EntranceReview=EntranceAck & {
 const object=(v:unknown):Obj|null=>v&&typeof v==='object'&&!Array.isArray(v)?v as Obj:null;
 const text=(v:unknown,max:number):v is string=>typeof v==='string'&&v.length<=max;
 export const entranceUuid=(v:unknown):v is string=>typeof v==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(v);
+export const directoryEntranceId=(v:unknown):v is string=>typeof v==='string'&&v.length<=120&&/^directory:[a-z0-9-]+$/.test(v);
+const targetId=(v:unknown):v is string=>entranceUuid(v)||directoryEntranceId(v);
 const date=(v:unknown):v is string=>text(v,80)&&Number.isFinite(Date.parse(v));
 const status=(v:unknown):v is EntranceStatus=>typeof v==='string'&&entranceStatuses.includes(v as EntranceStatus);
 const point=(v:unknown):EntrancePoint|null=>{
@@ -32,7 +34,7 @@ export function parseEntranceFields(lat:string,lng:string):EntrancePoint|null|un
 }
 export function decodeEntranceAck(v:unknown,centerId?:string):EntranceAck|null {
   const x=object(v);
-  if(!x||!entranceUuid(x.id)||!entranceUuid(x.centerId)||(centerId!==undefined&&x.centerId!==centerId)||
+  if(!x||!entranceUuid(x.id)||!targetId(x.centerId)||(centerId!==undefined&&x.centerId!==centerId)||
     !status(x.status)||!date(x.createdAt)||(x.status==='pending'?x.decidedAt!==null:!date(x.decidedAt)))return null;
   return {id:x.id,centerId:x.centerId,status:x.status,createdAt:x.createdAt,decidedAt:x.decidedAt as string|null};
 }
@@ -44,9 +46,9 @@ export function decodeEntranceMine(v:unknown,centerId:string):EntranceAck[] {
 }
 function decodeReview(v:unknown,filter:EntranceStatus):EntranceReview|null {
   const a=decodeEntranceAck(v),x=object(v);
-  if(!a||!x||a.status!==filter||!text(x.centerName,120))return null;
+  if(!a||!x||a.status!==filter||!text(x.centerName,200))return null;
   const b=object(x.base),p=object(x.proposal);
-  if(!b||!p||!text(b.name,120)||!text(b.address,300)||
+  if(!b||!p||!text(b.name,200)||!text(b.address,400)||
       !(b.lat===null||(typeof b.lat==='number'&&Number.isFinite(b.lat)&&Math.abs(b.lat)<=90))||
       !(b.lng===null||(typeof b.lng==='number'&&Number.isFinite(b.lng)&&Math.abs(b.lng)<=180))||
       !(p.landmark===null||text(p.landmark,300))||!text(p.source,40)||
