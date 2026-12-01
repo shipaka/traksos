@@ -1,3 +1,4 @@
+import {OpsOrderCohortCard} from './opsOrderCohortCard.tsx';
 // Operational control: historical unfilled orders, demand by Moscow hour,
 // targeted notices and commission campaigns. No fake metrics.
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -97,6 +98,7 @@ function AdminOpsDashboard({userId}:{userId:string}) {
   const incidents=(d?.incidents??[]).filter((x:any)=>
     (filter==='all'||x.service===filter) && (!onlyOpen||x.review_state!=='resolved'));
   return <div className="stack" style={{gap:14}}>
+    <OpsOrderCohortCard />
     <div className="card">
       <b>Контроль невыполненных заявок</b>
       <span className="note">История не удаляется: не нашёлся исполнитель, отмена до назначения, ожидание ответа и длительное принятие. Время по Москве; ожидание считается от создания заявки, а не от открытия экрана.</span>
