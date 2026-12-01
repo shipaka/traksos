@@ -218,16 +218,19 @@ export class StoRepairRevisions {
     });
   }
 
-  async currentCatalog(user:AuthUser,sessionHash:string,id:string,side:Side){
+  async currentCatalog(user:AuthUser,sessionHash:string,id:string,side:Side,expectedCenterId?:string){
     this.requireCatalog();
     return this.db.tx(async q=>{
       const booking=await this.scope(q,user,id,side,false);
+      if(expectedCenterId!==undefined&&booking.center_id!==expectedCenterId)throw forbidden();
       await this.catalogSession(q,user,sessionHash);
       const latest=await this.latest(q,id);
       const revision=latest?view(latest):null;
       const binding=revision?await readCatalogQuoteBinding(q,booking.center_id,revision):null;
       await this.catalogSession(q,user,sessionHash);
-      return {revision,binding};
+      return {centerId:booking.center_id,bookingId:booking.id,bookingStatus:booking.status,
+        decisionAvailable:side==='customer'&&active.has(booking.status)&&revision?.status==='sent'&&binding?.kind==='catalog',
+        revision,binding};
     });
   }
 
