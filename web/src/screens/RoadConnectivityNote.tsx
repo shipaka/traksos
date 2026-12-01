@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { type ConnectivityNote, type NoteScope, type SignalObservation,
   validScope, scopeKey, createNote, confirmsNote, canTransmit } from '../roadConnectivityNote.ts';
-import { readPending, savePending, clearConfirmed, prepareLocalRecovery, assertRoadLocalSession, type RoadLocalRecovery, type RoadStorageFence } from '../roadConnectivityStore.ts';
+import { readPending, savePending, clearConfirmed, discardUnavailablePending, prepareLocalRecovery, assertRoadLocalSession, type RoadLocalRecovery, type RoadStorageFence } from '../roadConnectivityStore.ts';
 import {localCurrent} from '../roadConnectivityLocalFence.ts';
 import {createRoadWakeCheck,subscribeRoadLocalWake} from '../roadConnectivityWake.ts';
 import type {RoadLocalSession} from '../roadConnectivitySession.ts';
 import type {RoadReceiptOutcome,RoadSendMode} from '../roadConnectivitySync.ts';
+import {ROAD_DISCARD_WARNING,type RoadDiscardDecision} from '../roadConnectivityDiscard.ts';
 type Props = {
   enabled: boolean; scope: NoteScope; sessionGeneration: string; storageKey: CryptoKey; session:RoadLocalSession;
   maxAgeMs: number;
@@ -14,6 +15,7 @@ type Props = {
   // Parent must enforce live role/order/capability at send time. Server must
   // authorize and commit idempotently; transport must honor the abort signal.
   send: (note: ConnectivityNote, signal: AbortSignal, mode:RoadSendMode) => Promise<RoadReceiptOutcome>;
+  inspectDiscard:(note:ConnectivityNote,signal:AbortSignal)=>Promise<RoadDiscardDecision>;
 };
 const labels: Record<SignalObservation, string> = {
   weak: 'Слабая связь', none: 'Нет связи', restored: 'Связь восстановилась',
@@ -23,7 +25,7 @@ export function RoadConnectivityNote(props: Props) {
       || !Number.isSafeInteger(props.maxAgeMs) || props.maxAgeMs <= 0) return null;
   return <NoteForScope key={scopeKey(props.scope)+':'+props.sessionGeneration} {...props}/>;
 }
-function NoteForScope({scope,allowNew,maxAgeMs,isCurrent,send,storageKey,session}: Props) {
+function NoteForScope({scope,allowNew,maxAgeMs,isCurrent,send,storageKey,session,inspectDiscard}: Props) {
   const [pending,setPending] = useState<ConnectivityNote|null>(null);
   const [ready,setReady] = useState(false);
   const [unavailable,setUnavailable] = useState(false);
@@ -131,6 +133,33 @@ function NoteForScope({scope,allowNew,maxAgeMs,isCurrent,send,storageKey,session
     } finally { lock.current = false;
       if(localCurrent(fence)) setBusy(false); }
   }
+  async function discardUnavailable(){
+    const fence=localFence.current;
+    const note=pending;
+    if(!ready||!note||lock.current||!fence||!localCurrent(fence))return;
+    if(!window.confirm(ROAD_DISCARD_WARNING)||!localCurrent(fence))return;
+    lock.current=true;setBusy(true);autoRef.current=false;setAuto(false);setMessage('');
+    const abort=new AbortController();controller.current=abort;
+    try{
+      const result=await discardUnavailablePending(currentScope.current,note,fence,
+        ()=>inspectDiscard(note,abort.signal));
+      if(!localCurrent(fence)||abort.signal.aborted)return;
+      const remaining=await readPending(currentScope.current,fence);
+      if(!localCurrent(fence)||abort.signal.aborted)return;
+      setPending(remaining);
+      setMessage(result==='confirmed'?'Сервер подтвердил прежнюю отметку.':result==='discarded'
+        ?'Удалена только локальная отметка. Её статус на сервере неизвестен.':result==='changed'
+        ?'Локальная запись изменилась. Удаление не выполнено.':'Удаление не разрешено по текущим данным. Отметка сохранена.');
+    }catch{
+      if(localCurrent(fence)){
+        setPending(null);setReady(false);
+        setMessage('Результат локальной проверки или удаления не подтверждён. Проверьте локальное восстановление.');
+      }
+    }finally{
+      if(controller.current===abort)controller.current=null;
+      lock.current=false;if(localCurrent(fence))setBusy(false);
+    }
+  }
   async function inspectRecovery(){
     const fence=localFence.current;
     if(ready||lock.current||!fence||!localCurrent(fence))return;
@@ -185,6 +214,7 @@ function NoteForScope({scope,allowNew,maxAgeMs,isCurrent,send,storageKey,session
       <button type="button" className="btn ghost small" disabled={!ready||busy}
         onClick={()=>void run(undefined,receiptOnly)}>{receiptOnly?'Проверить квитанцию':'Отправить / повторить отправку'}</button>
       {!receiptOnly&&<button type="button" className="btn ghost small" disabled={!ready||busy} onClick={()=>void run(undefined,true)}>Только проверить квитанцию</button>}
+      <button type="button" className="btn ghost small" disabled={!ready||busy} onClick={()=>void discardUnavailable()}>Проверить возможность локального удаления</button>
     </>}
     {!ready && !recovery && <button type="button" className="btn ghost small" disabled={busy}
       onClick={()=>void inspectRecovery()}>Проверить локальное восстановление</button>}
