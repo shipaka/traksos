@@ -19,16 +19,16 @@ const values = z.object({
   legalName: z.string().min(1).max(500).refine(s=>s.trim()===s && !/[\x00-\x1f\x7f]/.test(s)).nullish(),
   bankDetails:z.object({bik:z.string().regex(/^\d{9}$/),account:z.string().regex(/^\d{20}$/)}).strict().nullish(),
 }).strict();
-const observation = z.object({evidenceId:opaque,observedAt:z.string().datetime({precision:3}),values}).strict();
+export const counterpartySourceObservationSchema = z.object({evidenceId:opaque,observedAt:z.string().datetime({precision:3}),values}).strict();
 const response = z.object({
   lookup:lookupSchema, coverage:z.enum(['complete','partial','unavailable']),
-  observations:z.array(observation).max(COUNTERPARTY_REVIEW_MAX_OBSERVATIONS),
+  observations:z.array(counterpartySourceObservationSchema).max(COUNTERPARTY_REVIEW_MAX_OBSERVATIONS),
 }).strict();
 export const COUNTERPARTY_MAX_SOURCES=8;
 const unavailable=():LocalEvidenceResult=>({coverage:'unavailable',observations:[]});
 
 function project(rule: CounterpartyReviewPolicy['sources'][number], lookup: Lookup,
-  rows: z.infer<typeof observation>[]): AuthorityObservation[] {
+  rows: z.infer<typeof counterpartySourceObservationSchema>[]): AuthorityObservation[] {
   return rows.map(row=>{
     const v=row.values;
     return {scopeId:lookup.scopeId,counterpartyId:lookup.counterpartyId,

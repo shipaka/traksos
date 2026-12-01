@@ -1,7 +1,8 @@
-import { verify, type KeyObject } from 'node:crypto';
+import { createHash, verify, type KeyObject } from 'node:crypto';
 import { z } from 'zod';
 import { COUNTERPARTY_REVIEW_MAX_OBSERVATIONS } from '../domain/counterpartyEvidence.ts';
-import type { CounterpartyLocalSource } from './counterpartySourceCollection.ts';
+import { counterpartySourceObservationSchema, type CounterpartyLocalSource } from './counterpartySourceCollection.ts';
+import type { CounterpartyRevisionFence } from './counterpartyEvidenceRevision.ts';
 
 type Lookup = Parameters<CounterpartyLocalSource['read']>[0];
 const opaque = z.string().min(1).max(160).refine(s => s.trim() === s && !/[\x00-\x1f\x7f]/.test(s));
@@ -12,11 +13,12 @@ const timestamp = z.string().refine(s => {
 const lookupSchema = z.object({
   scopeId: opaque, counterpartyId: opaque, buyerInn: z.string().regex(/^(?:\d{10}|\d{12})$/),
 }).strict();
-// Detailed field validation remains with the existing source collector.
-const rowSchema = z.object({ evidenceId: opaque, observedAt: timestamp, values: z.unknown() }).strict();
+// Validate the full shared observation schema before advancing durable state.
+const rowSchema = counterpartySourceObservationSchema.extend({ observedAt: timestamp });
 const envelope = z.object({
-  format: z.literal('traksos-counterparty-evidence-v1'),
+  format: z.literal('traksos-counterparty-evidence-v2'),
   sourceId: opaque, keyId: opaque, generatedAt: timestamp,
+  revision: z.number().int().positive().max(Number.MAX_SAFE_INTEGER),
   lookup: lookupSchema, coverage: z.enum(['complete', 'partial', 'unavailable']),
   observations: z.array(rowSchema).max(COUNTERPARTY_REVIEW_MAX_OBSERVATIONS),
 }).strict();
@@ -33,6 +35,7 @@ export interface SignedCounterpartyConfig {
   publicKey: KeyObject;
   maxPackageAgeMs: number;
   now: () => Date;
+  revisionFence: CounterpartyRevisionFence;
   // Trusted server-side retrieval only, with transport limits and abort support.
   readPackage: (lookup: Readonly<Lookup>, signal: AbortSignal) => Promise<SignedCounterpartyPackage | null>;
 }
@@ -42,11 +45,11 @@ export interface SignedCounterpartyConfig {
  * An independently authorized source and field policy are still needed.
  */
 export function createSignedCounterpartySource(config: SignedCounterpartyConfig): CounterpartyLocalSource {
-  const { sourceId, scopeId, keyId, publicKey, maxPackageAgeMs, now, readPackage } = config;
+  const { sourceId, scopeId, keyId, publicKey, maxPackageAgeMs, now, readPackage, revisionFence } = config;
   if (![sourceId, scopeId, keyId].every(v => opaque.safeParse(v).success) ||
       publicKey.type !== 'public' || publicKey.asymmetricKeyType !== 'ed25519' ||
       !Number.isSafeInteger(maxPackageAgeMs) || maxPackageAgeMs <= 0 ||
-      typeof now !== 'function' || typeof readPackage !== 'function') {
+      typeof now !== 'function' || typeof readPackage !== 'function' || typeof revisionFence !== 'function') {
     throw new Error('Invalid counterparty signed source configuration');
   }
   return {
@@ -72,10 +75,15 @@ export function createSignedCounterpartySource(config: SignedCounterpartyConfig)
         if (!Number.isFinite(current) || generated > current || current - generated > maxPackageAgeMs ||
             e.sourceId !== sourceId || e.keyId !== keyId ||
             e.lookup.scopeId !== requested.scopeId || e.lookup.counterpartyId !== requested.counterpartyId ||
-            e.lookup.buyerInn !== requested.buyerInn || e.coverage === 'unavailable' ||
+            e.lookup.buyerInn !== requested.buyerInn || (e.coverage === 'unavailable' && e.observations.length !== 0) ||
             e.observations.some(r => Date.parse(r.observedAt) > generated) ||
             new Set(e.observations.map(r => r.evidenceId)).size !== e.observations.length) return unavailable();
-        // Downstream collector strictly validates values and source field permissions.
+        const accepted = await revisionFence({ sourceId, ...requested, revision: e.revision,
+          generatedAt: e.generatedAt, digest: createHash('sha256').update(payload).digest('hex') }, signal);
+        const finished = now().getTime();
+        if (accepted !== true || signal.aborted || !Number.isFinite(finished) || generated > finished ||
+            finished - generated > maxPackageAgeMs || e.coverage === 'unavailable') return unavailable();
+        // Downstream collector still projects the source's field permissions.
         return { lookup: e.lookup, coverage: e.coverage, observations: e.observations };
       } catch {
         return unavailable();
