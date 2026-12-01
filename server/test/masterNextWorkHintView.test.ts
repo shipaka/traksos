@@ -72,3 +72,10 @@ test('transport failure never retries or exposes error details',async()=>{
   const h=harness({fail:true});assert.equal(await h.svc.load(),'hidden');
   assert.equal(h.svc.state(),'hidden');assert.equal(h.calls.length,1);
 });
+
+test('fractional performance.now elapsed time is rounded down conservatively',async()=>{
+  const h=harness({defer:true});const pending=h.svc.load();h.setTime(1100,110.5);
+  h.finish({kind:'existing_invite',expiresAtMs:5000});assert.equal(await pending,'existing_invite');
+  h.setTime(1998,1008.5);assert.equal(h.svc.state(),'existing_invite');
+  h.setTime(1999,1009.5);assert.equal(h.svc.state(),'hidden');
+});
