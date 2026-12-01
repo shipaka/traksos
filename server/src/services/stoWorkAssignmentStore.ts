@@ -29,7 +29,7 @@ export class StoWorkAssignmentStore{
     if(!g||g.actorId!==actorId||g.organizationId!==scope.organizationId||g.centerId!==scope.centerId||
       g.periodId!==scope.periodId||!uuid.test(g.centerOwnerId)||!time(g.legalFrom)||
       (g.legalUntil!==null&&(!time(g.legalUntil)||g.legalUntil<=g.legalFrom)))throw forbidden();
-    const center=await q.one<{id:string}>('select id from service_centers where id=$1 and owner_id=$2 for share',[scope.centerId,g.centerOwnerId]);
+    const center=await q.one<{id:string}>('select id from service_centers where id=$1 and owner_id=$2 for update',[scope.centerId,g.centerOwnerId]);
     const actor=await q.one<{id:string}>(`select id from users where id=$1 and status='active'
       and deleted_at is null and delete_requested_at is null and admin_preview_until is null for share`,[actorId]);
     const clock=await q.one<{at:Date}>('select clock_timestamp() as at');
@@ -86,6 +86,7 @@ export class StoWorkAssignmentStore{
       const row=await q.one<AssignmentRow>(`select * from sto_work_assignments where id=$1 and organization_id=$2
         and center_id=$3 and legal_period_id=$4 for update`,[p.assignmentId,p.organizationId,p.centerId,p.periodId]);
       if(!row)throw notFound();
+      if(await q.one('select id from sto_joint_resource_plans where assignment_id=$1',[row.id]))throw conflict('joint_plan_required','Отмените совместное назначение целиком');
       if(row.cancelled_at){
         if(row.cancelled_by!==actorId||row.cancel_reason!==p.reason)throw conflict('already_cancelled');
         return {assignmentId:row.id,cancelledAt:row.cancelled_at.toISOString(),replayed:true};
