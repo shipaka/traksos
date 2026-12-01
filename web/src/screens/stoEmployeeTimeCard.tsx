@@ -2,6 +2,7 @@ import React,{useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {get,getToken} from '../api.ts';
 import {StoEmployeeTimeControls,type StoTimeWriteCapability} from './stoEmployeeTimeControls.tsx';
 import {StoEmployeeTimeCorrectionEditor,type StoTimeCorrectionCapability} from './stoEmployeeTimeCorrectionEditor.tsx';
+import {StoEmployeeTimeHistoryPanel,type StoTimeHistoryCapability} from './stoEmployeeTimeHistoryPanel.tsx';
 import {decodeStoTimeView,formatStoClosedTime,isStoTimeViewFresh,stoTimeLabels,stoTimeQuery,
   validStoTimeScope,STO_TIME_VIEW_MAX_AGE_MS,type StoTimeScope,type StoTimeView} from './stoEmployeeTimeView.ts';
 
@@ -17,6 +18,7 @@ type Props={
   isCurrent:(capability:StoTimeCardCapability)=>boolean;
   write?:StoTimeWriteCapability;
   correction?:StoTimeCorrectionCapability;
+  history?:StoTimeHistoryCapability;
 };
 type State={kind:'idle'|'loading'|'unavailable'}|
   {kind:'ready';value:StoTimeView;receivedAt:number};
@@ -28,13 +30,13 @@ function current(cap:StoTimeCardCapability,verify:Props['isCurrent']) {
       !!getToken()&&document.visibilityState==='visible'&&verify(cap)===true;
   }catch{return false;}
 }
-export function StoEmployeeTimeCard({capability:cap,isCurrent,write,correction}:Props) {
+export function StoEmployeeTimeCard({capability:cap,isCurrent,write,correction,history}:Props) {
   if(!cap||!current(cap,isCurrent))return null;
   const key=JSON.stringify([cap.scope.stationId,cap.scope.employeeId,cap.scope.bookingId,
     cap.authorityEpoch,cap.sessionEpoch,cap.expiresAtMonotonicMs]);
-  return <ScopedCard key={key} cap={cap} isCurrent={isCurrent} write={write} correction={correction}/>;
+  return <ScopedCard key={key} cap={cap} isCurrent={isCurrent} write={write} correction={correction} history={history}/>;
 }
-function ScopedCard({cap,isCurrent,write,correction}:{cap:StoTimeCardCapability;isCurrent:Props['isCurrent'];write?:StoTimeWriteCapability;correction?:StoTimeCorrectionCapability}) {
+function ScopedCard({cap,isCurrent,write,correction,history}:{cap:StoTimeCardCapability;isCurrent:Props['isCurrent'];write?:StoTimeWriteCapability;correction?:StoTimeCorrectionCapability;history?:StoTimeHistoryCapability}) {
   const [state,setState]=useState<State>({kind:'idle'});
   const generation=useRef(0),mounted=useRef(false),active=useRef(false);
   const verify=useRef(isCurrent),timer=useRef<ReturnType<typeof setTimeout>|null>(null);
@@ -128,6 +130,10 @@ function ScopedCard({cap,isCurrent,write,correction}:{cap:StoTimeCardCapability;
       snapshot={value&&state.kind==='ready'?{value,receivedAt:state.receivedAt}:null}
       isReadCurrent={()=>current(cap,verify.current)}
       invalidateRead={invalidate}/>}
+    {history&&<StoEmployeeTimeHistoryPanel key={history.ownerId} capability={history}
+      context={{...cap.scope,actorId:history.ownerId,sessionEpoch:cap.sessionEpoch,authorityEpoch:cap.authorityEpoch}}
+      snapshot={value&&state.kind==='ready'?{value,receivedAt:state.receivedAt}:null}
+      isReadCurrent={()=>current(cap,verify.current)}/>}
     <span className="note">Учёт интервалов, не расчёт зарплаты или стоимости ремонта.</span>
   </section>;
 }
