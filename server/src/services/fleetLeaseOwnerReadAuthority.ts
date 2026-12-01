@@ -1,3 +1,4 @@
+import {fleetLeaseRootOwnerPreflight as live,fleetLeaseOwnerMembership} from './fleetLeaseOrganizationBoundary.ts';
 import type {Queryable} from '../db/index.ts';
 import type {LeaseCalendarSession,LeaseCalendarScope,LeaseCalendarAuthority} from './fleetLeaseCalendar.ts';
 import {createFleetLeaseContractSnapshot,leaseContractManifestDigest,readFleetLeaseContractRows,
@@ -17,29 +18,17 @@ export interface LeaseOwnerReadPolicy {
 }
 const uuid=(v:unknown):v is string=>typeof v==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(v);
 const id=(v:unknown):v is string=>typeof v==='string'&&/^[A-Za-z0-9_-]{1,128}$/.test(v);
-const hash=(v:unknown):v is string=>typeof v==='string'&&/^[0-9a-f]{64}$/.test(v);
 const sameScope=(a:LeaseCalendarScope,b:LeaseCalendarScope)=>!!a&&!!b&&a.organizationId===b.organizationId&&
   a.authorityEpoch===b.authorityEpoch&&a.snapshotRevision===b.snapshotRevision;
-
-async function live(q:Queryable,c:LeaseCalendarSession):Promise<boolean>{
-  if(!c||!uuid(c.actorId)||!hash(c.sessionHash))return false;
-  const row=await q.one<{allowed:boolean}>(`
-    select exists(select 1 from sessions s join users u on u.id=s.user_id
-      where s.token_hash=$1 and s.user_id=$2::uuid and s.expires_at>clock_timestamp()
-        and u.status='active' and u.deleted_at is null and u.delete_requested_at is null
-        and u.admin_preview_until is null and u.owner_id is null
-        and u.roles @> array['client']::text[]
-        and not (u.roles && array['driver','admin','moderator']::text[])) as allowed
-  `,[c.sessionHash,c.actorId]);
-  return row?.allowed===true;
-}
 
 async function select(q:Queryable,c:LeaseCalendarSession,policy:LeaseOwnerReadPolicy):Promise<LeaseSnapshotGrant|null>{
   if(!await live(q,c))return null;
   const raw=await policy.selectOwner(q,c);
   if(!raw||raw.ownerId!==c.actorId||raw.coverage!=='complete'||!raw.scope||
-    !id(raw.scope.organizationId)||!id(raw.scope.authorityEpoch)||!id(raw.scope.snapshotRevision)||
+    !uuid(raw.scope.organizationId)||!id(raw.scope.authorityEpoch)||!id(raw.scope.snapshotRevision)||
     !Array.isArray(raw.vehicles)||raw.vehicles.length>5000)return null;
+  const membership=await fleetLeaseOwnerMembership(q,raw.scope.organizationId,c.actorId,false);
+  if(!membership)return null;
   const members=new Map<string,string>();
   for(const v of raw.vehicles){
     if(!v||!uuid(v.vehicleId)||!id(v.vehicleEpoch)||members.has(v.vehicleId))return null;
@@ -62,7 +51,8 @@ async function select(q:Queryable,c:LeaseCalendarSession,policy:LeaseOwnerReadPo
     }
   }
   const bound=await bindFleetLeasePublishedGrant(q,grant,(tx,p)=>policy.allowPublication(tx,c,grant,p));
-  return bound&&await live(q,c)?bound:null;
+  return bound&&await live(q,c)&&
+    await fleetLeaseOwnerMembership(q,scope.organizationId,c.actorId,false)===membership?bound:null;
 }
 
 /** Compose existing B/D adapters for the owner-only pilot. q must come
