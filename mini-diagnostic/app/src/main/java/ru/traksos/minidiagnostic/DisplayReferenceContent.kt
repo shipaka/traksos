@@ -14,6 +14,8 @@ fun DisplayReferenceContent(targetId:String?=null) {
     var showAll by remember(targetId) { mutableStateOf(target==null) }
     var edition by remember(targetId) { mutableStateOf<DisplayReferenceEdition?>(null) }
     var code by remember { mutableStateOf("") }
+    var batchMode by remember(targetId,edition) { mutableStateOf(false) }
+    var batchText by remember(targetId,edition) { mutableStateOf("") }
     Text("Ручная расшифровка",fontWeight=FontWeight.Bold)
     Text("Выберите точное семейство и редакцию справочника. Вводите только отображаемый код; это не чтение ECU и не проверка исправности.")
     if(target!=null) {
@@ -61,6 +63,41 @@ fun DisplayReferenceContent(targetId:String?=null) {
             DisplayReferenceEdition.HALDEX_GEN1_2005, DisplayReferenceEdition.HALDEX_GEN2_INFO1, DisplayReferenceEdition.HALDEX_GEN3_INFO1 -> "Например S1A CONT"
             else -> "Например 003/05"
         }
+        OutlinedButton(onClick={batchMode=!batchMode},modifier=Modifier.fillMaxWidth()){
+            Text(if(batchMode)"Одиночный код" else "Несколько кодов")
+        }
+        if(batchMode){
+            Text("Один отображаемый код на строку, до 64 строк. Только выбранная редакция.")
+            OutlinedTextField(value=batchText,onValueChange={if(it.length<=DisplayReferenceBatch.MAX_INPUT)batchText=it},
+                modifier=Modifier.fillMaxWidth(),label={Text("Список кодов")},minLines=3,maxLines=6)
+            val batch=remember(e,batchText,targetId){DisplayReferenceBatch.review(e,batchText,targetId)}
+            if(batchText.isNotBlank()){
+                if(batch==null)Text("Список не принят: проверьте число строк и длину кодов.",color=MaterialTheme.colorScheme.error)
+                else{
+                    when(batch.sourceClass){
+                        DisplayBatchSourceClass.PRELIMINARY->Text("Предварительный источник — требуется сверка.",color=MaterialTheme.colorScheme.error)
+                        DisplayBatchSourceClass.AUXILIARY->Text("Отдельный вспомогательный модуль, не общий справочник ABS/EBS.")
+                        DisplayBatchSourceClass.SCOPED_REFERENCE->Unit
+                    }
+                    if(batch.outsideSelectedFamily)Text("Редакция не относится к выбранному семейству автоматически.",color=MaterialTheme.colorScheme.error)
+                    Text("Точные совпадения: "+batch.exact+" · частичные: "+batch.partial+" · без совпадения: "+batch.unknown)
+                    batch.rows.forEach{row->
+                        Text(row.code+(if(row.occurrences>1)" ×"+row.occurrences else ""),fontWeight=FontWeight.Bold)
+                        when(row.status){
+                            DisplayBatchStatus.EXACT_REFERENCE->Text("Точное справочное совпадение")
+                            DisplayBatchStatus.PARTIAL_FIELDS->Text("Только отдельные поля")
+                            DisplayBatchStatus.NOT_FOUND->Text("Нет расшифровки в этой редакции",color=MaterialTheme.colorScheme.error)
+                        }
+                        row.lookup?.let{r->
+                            r.component?.let{Text(it)}
+                            r.condition?.let{Text(it)}
+                            r.source?.let{Text(it,style=MaterialTheme.typography.bodySmall)}
+                        }
+                    }
+                    Text("Ручной справочный результат; не подтверждает модель, статус неисправности или исправность тормозной системы.")
+                }
+            }
+        }else{
         OutlinedTextField(value=code,onValueChange={ code=it.take(64) },modifier=Modifier.fillMaxWidth(),
             label={ Text(placeholder) },singleLine=true)
         val r=DisplayReferenceLookup.find(e,code)
@@ -73,6 +110,7 @@ fun DisplayReferenceContent(targetId:String?=null) {
                 Text(r.source.orEmpty(),style=MaterialTheme.typography.bodySmall)
                 Text("Сверьте руководство именно вашего блока; ручной ввод не подтверждает текущее состояние системы. Не заменяйте детали и не допускайте прицеп к эксплуатации по одному коду.")
             }
+        }
         }
     }
 }
