@@ -15,6 +15,17 @@ object MiniAdapterKeyStore {
         require(id.size==MiniAdapterAuth.ID_SIZE)
         return PREFIX+id.joinToString(""){String.format(Locale.ROOT,"%02x",it.toInt() and 255)}
     }
+    internal fun bindingIds(aliases:List<String>):List<String> =
+        aliases.asSequence().filter{it.startsWith(PREFIX)}
+            .map{it.removePrefix(PREFIX)}.filter{it.matches(Regex("[0-9a-f]{32}"))&&it.any{c->c!='0'}}
+            .distinct().sorted().toList()
+    @Synchronized internal fun listIds():List<String> {
+        val ks=store()
+        return bindingIds(java.util.Collections.list(ks.aliases())).filter{hex->
+            val id=hex.chunked(2).map{it.toInt(16).toByte()}.toByteArray()
+            (ks.getKey(alias(id),null) as? SecretKey)?.algorithm?.equals(KeyProperties.KEY_ALGORITHM_HMAC_SHA256,true)==true
+        }
+    }
     private fun store()=KeyStore.getInstance("AndroidKeyStore").apply{load(null)}
     @Synchronized fun find(id:ByteArray):SecretKey? {
         val key=store().getKey(alias(id),null) as? SecretKey ?:return null

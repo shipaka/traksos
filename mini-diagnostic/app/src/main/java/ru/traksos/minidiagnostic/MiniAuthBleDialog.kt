@@ -4,6 +4,11 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalContext
@@ -13,7 +18,10 @@ import androidx.lifecycle.LifecycleEventObserver
 @Composable
 internal fun MiniAuthBleDialog(onClose:()->Unit){
     val context=LocalContext.current
-    var id by remember{mutableStateOf("")}
+    var bindings by remember{mutableStateOf(runCatching{MiniAdapterKeyStore.listIds()}.getOrDefault(emptyList()))}
+    var id by remember{mutableStateOf(bindings.singleOrNull().orEmpty())}
+    var expanded by remember{mutableStateOf(false)}
+    fun refreshBindings(){bindings=runCatching{MiniAdapterKeyStore.listIds()}.getOrDefault(emptyList())}
     var status by remember{mutableStateOf("Только ESP32 с USB, без автомобиля. Требуется ранее сохранённый индивидуальный ключ.")}
     var enrollment by remember{mutableStateOf<MiniBenchEnrollment?>(null)}
     var removeConfirm by remember{mutableStateOf(false)}
@@ -42,7 +50,7 @@ internal fun MiniAuthBleDialog(onClose:()->Unit){
             text={Text("ID: "+e.idHex()+"\nПодтвердите, что файл получен от вашего физического USB-стенда. Существующий ключ не будет заменён.")},
             confirmButton={TextButton(onClick={
                 val ok=runCatching{e.save()}.getOrDefault(false)
-                if(ok)id=e.idHex()
+                if(ok){id=e.idHex();refreshBindings()}
                 e.close();enrollment=null
                 status=if(ok)"Ключ сохранён. Удалите исходный секретный файл после завершения настройки." else "Ключ не сохранён: привязка уже существует или ошибка Keystore"
             }){Text("Сохранить")}},dismissButton={TextButton(onClick={e.close();enrollment=null}){Text("Отмена")}})
@@ -52,11 +60,20 @@ internal fun MiniAuthBleDialog(onClose:()->Unit){
         confirmButton={TextButton(onClick={
             probe.stop()
             val ok=parsed()?.let{runCatching{MiniAdapterKeyStore.remove(it)}.getOrDefault(false)}==true
+            if(ok){refreshBindings();id=""}
             removeConfirm=false;status=if(ok)"Локальная привязка удалена" else "Ключ не найден или ошибка Keystore"
         }){Text("Удалить")}},dismissButton={TextButton(onClick={removeConfirm=false}){Text("Отмена")}})
     AlertDialog(onDismissRequest={probe.stop();enrollment?.close();onClose()},title={Text("Защищённый стенд ESP32")},text={
-        Column{
+        Column(Modifier.heightIn(max=450.dp).verticalScroll(rememberScrollState())){
             Text(status)
+            Text("Сохранённые адаптеры: "+bindings.size)
+            TextButton(onClick={refreshBindings();expanded=true}){Text("Выбрать адаптер")}
+            DropdownMenu(expanded=expanded,onDismissRequest={expanded=false}){
+                if(bindings.isEmpty())DropdownMenuItem(text={Text("Нет сохранённых привязок")},onClick={expanded=false})
+                bindings.forEach{saved->
+                    DropdownMenuItem(text={Text(saved)},onClick={probe.stop();id=saved;expanded=false;status="Адаптер выбран. Для проверки нажмите «Проверить»"})
+                }
+            }
             OutlinedTextField(id,{if(it.length<=32){probe.stop();id=it}},label={Text("ID адаптера (32 HEX)")},singleLine=true)
             TextButton(onClick={probe.stop();pickEnrollment.launch("application/octet-stream")}){Text("Импорт локальной привязки")}
             TextButton(enabled=parsed()!=null,onClick={probe.stop();removeConfirm=true}){Text("Удалить локальную привязку")}

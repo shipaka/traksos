@@ -27,8 +27,14 @@ internal class MiniAuthBleProbe(context:Context,private val status:(String)->Uni
     private var scan:ScanCallback?=null
     private var gatt:BluetoothGatt?=null
     private var plan:MiniAuthGattPlan?=null
+    private var retry=MiniAuthRetryPolicy()
+    private var selectedId:ByteArray?=null
     private fun now()=SystemClock.elapsedRealtime()
     fun stop(){
+        retry.cancel();selectedId=null
+        resetLink()
+    }
+    private fun resetLink(){
         epoch++;handler.removeCallbacksAndMessages(null)
         plan?.close();plan=null
         stopScan()
@@ -42,6 +48,19 @@ internal class MiniAuthBleProbe(context:Context,private val status:(String)->Uni
     private fun finish(message:String){stop();status(message)}
     fun start(id:ByteArray){
         stop()
+        selectedId=id.copyOf()
+        retry=MiniAuthRetryPolicy()
+        attempt(id)
+    }
+    private fun retryLink(reason:String){
+        val id=selectedId?.copyOf()
+        if(id==null||!retry.allowRetry()){finish(reason);return}
+        resetLink()
+        val token=epoch
+        status(reason+". Повторный поиск один раз…")
+        handler.postDelayed({if(token==epoch)attempt(id)},1000)
+    }
+    private fun attempt(id:ByteArray){
         val key=runCatching{MiniAdapterKeyStore.find(id)}.getOrNull()
             ?:return finish("Нет сохранённого ключа для этого адаптера")
         val token=epoch
@@ -55,12 +74,12 @@ internal class MiniAuthBleProbe(context:Context,private val status:(String)->Uni
                     if(token!=epoch||scan!==this)return@post
                     stopScan();connect(result.device,id.copyOf(),key,token)
                 }}
-                override fun onScanFailed(errorCode:Int){handler.post{if(token==epoch&&scan===this)finish("Ошибка поиска BLE")}}
+                override fun onScanFailed(errorCode:Int){handler.post{if(token==epoch&&scan===this)retryLink("Ошибка поиска BLE")}}
             }
             scan=cb;status("Поиск защищённого стенда…")
             s.startScan(listOf(ScanFilter.Builder().setServiceUuid(ParcelUuid(serviceId)).build()),
                 ScanSettings.Builder().setScanMode(ScanSettings.SCAN_MODE_LOW_LATENCY).build(),cb)
-            handler.postDelayed({if(token==epoch&&scan!=null)finish("Защищённый стенд не найден")},15000)
+            handler.postDelayed({if(token==epoch&&scan!=null)retryLink("Защищённый стенд не найден")},15000)
         }catch(_:Exception){finish("Не удалось запустить Bluetooth")}
     }
     private fun connect(device:BluetoothDevice,id:ByteArray,key:javax.crypto.SecretKey,token:Long){
@@ -94,14 +113,15 @@ internal class MiniAuthBleProbe(context:Context,private val status:(String)->Uni
                 if(!started)finish("Операция BLE не начата")
             }
             override fun onConnectionStateChange(g:BluetoothGatt,status:Int,newState:Int)=post(g){
-                if(status!=BluetoothGatt.GATT_SUCCESS||newState==BluetoothProfile.STATE_DISCONNECTED)
-                    finish("Соединение прервано")
-                else if(newState==BluetoothProfile.STATE_CONNECTED&&!g.discoverServices())finish("Не удалось найти службы")
+                if(status!=BluetoothGatt.GATT_SUCCESS||newState==BluetoothProfile.STATE_DISCONNECTED){
+                    if(plan==null)retryLink("Соединение прервано до авторизации") else finish("Соединение прервано. Для новой проверки подключитесь вручную")
+                }else if(newState==BluetoothProfile.STATE_CONNECTED&&!g.discoverServices())finish("Не удалось найти службы")
             }
             override fun onServicesDiscovered(g:BluetoothGatt,status:Int)=post(g){
                 if(status!=BluetoothGatt.GATT_SUCCESS||plan!=null)return@post finish("Ошибка обнаружения служб")
                 val s=g.getService(serviceId)?:return@post finish("Защищённая служба отсутствует")
                 if(listOf(inputId,selectId,pageId).any{s.getCharacteristic(it)==null})return@post finish("Неполная служба")
+                retry.authStarted()
                 val t=now();val p=MiniAuthGattPlan(MiniAuthPhoneTransport(id,key,t));plan=p
                 this@MiniAuthBleProbe.status("Взаимная авторизация…")
                 dispatch(g,p.begin(t))
