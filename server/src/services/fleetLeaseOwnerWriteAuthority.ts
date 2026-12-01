@@ -1,3 +1,4 @@
+import {fleetLeaseRootOwnerPreflight,lockFleetLeaseOrganization,fleetLeaseOwnerMembership} from './fleetLeaseOrganizationBoundary.ts';
 import type {Queryable} from '../db/index.ts';
 import type {LeaseCalendarSession,LeaseCalendarScope} from './fleetLeaseCalendar.ts';
 import type {LeaseAppendAuthority,LeaseAppendCommand} from './fleetLeaseContractAppend.ts';
@@ -10,10 +11,12 @@ type WriteGrant=Omit<LeaseSnapshotGrant,'manifestDigest'> & {
   ownerId:string;coverage:'complete'|'partial';writeGrantId:string;nextSnapshotRevision:string;
 };
 export interface LeaseOwnerWritePolicy {
-  // After user/session lock, acquire canonical legal-org and authority locks.
-  // Return independent exact command/party write grant and complete member list.
-  // All other writers and invalidators MUST follow the reviewed same lock order.
-  lockScope(q:Queryable,c:LeaseCalendarSession,command:Readonly<LeaseAppendCommand>):Promise<WriteGrant|null>;
+  // Independently select the canonical organization from authenticated actor.
+  // Non-locking hint only: never trust the command's organization as selection.
+  selectOrganization(q:Queryable,c:LeaseCalendarSession):Promise<string|null>;
+  // After organization row lock, acquire compatible authority locks; do not
+  // lock vehicles/accounts/session here. Recheck all policy after final locks.
+  lockScope(q:Queryable,c:LeaseCalendarSession,command:Readonly<LeaseAppendCommand>,organizationId:string):Promise<WriteGrant|null>;
   allowCurrentPublication(q:Queryable,c:LeaseCalendarSession,grant:Readonly<WriteGrant>,
     publication:Readonly<LeasePublication>):Promise<boolean>;
   // Recheck exact command and grant, irreversible epochs, membership, party
@@ -26,7 +29,7 @@ export interface LeaseOwnerWritePolicy {
   publication:LeasePublicationPolicy;
 }
 type Context={caller:LeaseCalendarSession;command:Readonly<LeaseAppendCommand>;
-  grant:Readonly<WriteGrant>;oldManifest:string;publishedManifest?:string};
+  grant:Readonly<WriteGrant>;membershipId:string;oldManifest:string;publishedManifest?:string};
 const uuid=(v:unknown):v is string=>typeof v==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(v);
 const id=(v:unknown):v is string=>typeof v==='string'&&/^[A-Za-z0-9_-]{1,128}$/.test(v);
 const hash=(v:unknown):v is string=>typeof v==='string'&&/^[0-9a-f]{64}$/.test(v);
@@ -42,8 +45,7 @@ async function lockOwner(q:Queryable,c:LeaseCalendarSession):Promise<boolean>{
   const users=await q.query<{actor_id:string}>(
     "select id::text as actor_id from users where id=$1::uuid and status='active' "+
     "and deleted_at is null and delete_requested_at is null and admin_preview_until is null "+
-    "and owner_id is null and roles @> array['client']::text[] "+
-    "and not (roles && array['driver','admin','moderator']::text[]) for update",[c.actorId]);
+    "and owner_id is null and roles=array['client']::text[] for update",[c.actorId]);
   if(users.length!==1||users[0]?.actor_id!==c.actorId)return false;
   const sessions=await q.query<{actor_id:string}>(
     "select user_id::text as actor_id from sessions where token_hash=$1 and user_id=$2::uuid "+
@@ -68,7 +70,8 @@ export function createFleetLeaseOwnerWriteAuthority(policy:LeaseOwnerWritePolicy
   const nextScope=(x:Context)=>({...x.grant.scope,snapshotRevision:x.grant.nextSnapshotRevision});
   const get=(q:Queryable,c:LeaseCalendarSession)=>{const x=contexts.get(q);return x&&sameCaller(x.caller,c)?x:null;};
   async function live(q:Queryable,x:Context,scope:LeaseCalendarScope):Promise<boolean>{
-    return await lockOwner(q,x.caller)&&await lockVehicles(q,x.caller,x.grant)&&
+    return await lockVehicles(q,x.caller,x.grant)&&await lockOwner(q,x.caller)&&
+      await fleetLeaseOwnerMembership(q,scope.organizationId,x.caller.actorId,true)===x.membershipId&&
       await policy.stillAuthorized(q,x.caller,x.grant,x.command,scope)===true;
   }
   async function published(q:Queryable,x:Context,scope:LeaseCalendarScope,expected:string):Promise<boolean>{
@@ -83,10 +86,13 @@ export function createFleetLeaseOwnerWriteAuthority(policy:LeaseOwnerWritePolicy
     async lockAndAuthorize(q,c,command){
       contexts.delete(q);
       if(!command||!command.row||!uuid(command.requestId)||!uuid(command.row.vehicleId)||
-        !await lockOwner(q,c))return null;
+        !await fleetLeaseRootOwnerPreflight(q,c))return null;
       const caller=Object.freeze({...c});
       const frozen=Object.freeze({...command,row:Object.freeze({...command.row})});
-      const raw=await policy.lockScope(q,caller,frozen);
+      const organizationId=await policy.selectOrganization(q,caller);
+      if(!uuid(organizationId)||organizationId!==frozen.row.organizationId||
+        !await lockFleetLeaseOrganization(q,organizationId,caller.actorId))return null;
+      const raw=await policy.lockScope(q,caller,frozen,organizationId);
       if(!raw||raw.ownerId!==caller.actorId||raw.coverage!=='complete'||!id(raw.writeGrantId)||
         !raw.scope||!id(raw.scope.organizationId)||!id(raw.scope.authorityEpoch)||!id(raw.scope.snapshotRevision)||
         !id(raw.nextSnapshotRevision)||raw.nextSnapshotRevision===raw.scope.snapshotRevision||
@@ -101,10 +107,12 @@ export function createFleetLeaseOwnerWriteAuthority(policy:LeaseOwnerWritePolicy
       const grant=Object.freeze({ownerId:raw.ownerId,coverage:'complete' as const,writeGrantId:raw.writeGrantId,
         scope:Object.freeze({...raw.scope}),nextSnapshotRevision:raw.nextSnapshotRevision,
         vehicles:Object.freeze(Array.from(seen,([vehicleId,vehicleEpoch])=>Object.freeze({vehicleId,vehicleEpoch})))});
-      if(!await lockVehicles(q,caller,grant))return null;
+      if(!await lockVehicles(q,caller,grant)||!await lockOwner(q,caller))return null;
+      const membershipId=await fleetLeaseOwnerMembership(q,organizationId,caller.actorId,true);
+      if(!membershipId)return null;
       const bound=await bindFleetLeasePublishedGrant(q,grant,(tx,p)=>policy.allowCurrentPublication(tx,caller,grant,p));
       if(!bound)return null;
-      const x:Context={caller,command:frozen,grant,oldManifest:bound.manifestDigest};
+      const x:Context={caller,command:frozen,grant,membershipId,oldManifest:bound.manifestDigest};
       if(!await live(q,x,grant.scope))return null;
       contexts.set(q,x);
       return {...bound,nextSnapshotRevision:grant.nextSnapshotRevision};
