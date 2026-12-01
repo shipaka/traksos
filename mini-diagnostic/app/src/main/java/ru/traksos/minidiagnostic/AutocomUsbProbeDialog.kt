@@ -19,8 +19,12 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
+import androidx.activity.ComponentActivity
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 
-// No USB interface claim, controlTransfer, bulkTransfer, serial settings or vehicle I/O.
+// Descriptor/open probe plus optional bounded bulk-IN only on an isolated bench.
 private fun shapes(device:UsbDevice):List<UsbBulkShape> =
     (0 until device.interfaceCount).map { i ->
         val iface=device.getInterface(i)
@@ -41,6 +45,18 @@ fun AutocomUsbProbeDialog(onClose:()->Unit){
     var confirmed by remember{mutableStateOf(false)}
     var busy by remember{mutableStateOf(false)}
     var message by remember{mutableStateOf("")}
+    var work by remember{mutableStateOf<Job?>(null)}
+    DisposableEffect(context){
+        val lifecycle=(context as? ComponentActivity)?.lifecycle
+        val observer=LifecycleEventObserver{_,event->
+            if(event==Lifecycle.Event.ON_STOP){
+                work?.cancel()
+                confirmed=false
+            }
+        }
+        lifecycle?.addObserver(observer)
+        onDispose{lifecycle?.removeObserver(observer);work?.cancel()}
+    }
     fun refresh(){
         selected=null
         confirmed=false
@@ -53,7 +69,7 @@ fun AutocomUsbProbeDialog(onClose:()->Unit){
     AlertDialog(onDismissRequest={if(!busy)onClose()},title={Text("Autocom · USB OTG")},text={
         Column(Modifier.heightIn(max=530.dp).verticalScroll(rememberScrollState()),
             verticalArrangement=Arrangement.spacedBy(8.dp)){
-            Text("Проверка USB-хоста и открытия устройства. Только изолированный CDP+ со штатным стендовым питанием, без автомобиля. Телефон не питает сам VCI.")
+            Text("Проверка USB-хоста, открытия устройства и ограниченного приёма FTDI. Только изолированный CDP+ со штатным стендовым питанием, без автомобиля. Телефон не питает сам VCI.")
             if(!supported||manager==null)Text("USB host не поддерживается или недоступен.")
             else{
                 OutlinedButton(onClick={refresh()},enabled=!busy,modifier=Modifier.fillMaxWidth()){Text("Обновить USB")}
@@ -86,7 +102,7 @@ fun AutocomUsbProbeDialog(onClose:()->Unit){
                         },enabled=confirmed&&!busy,modifier=Modifier.fillMaxWidth()){Text("Разрешить доступ USB")}
                         Button(onClick={
                             busy=true
-                            scope.launch{
+                            work=scope.launch{
                                 try{
                                     message=withContext(Dispatchers.IO){
                                         val fresh=manager.deviceList[d.deviceName]
@@ -110,6 +126,20 @@ fun AutocomUsbProbeDialog(onClose:()->Unit){
                                 finally{busy=false;confirmed=false}
                             }
                         },enabled=confirmed&&!busy,modifier=Modifier.fillMaxWidth()){Text("Проверить открытие USB")}
+                        OutlinedButton(onClick={
+                            busy=true
+                            work=scope.launch{
+                                try{
+                                    message=withContext(Dispatchers.IO){
+                                        AutocomUsbPassiveProbe.run(manager,d)
+                                    }
+                                }catch(e:CancellationException){message="Приём остановлен";throw e}
+                                catch(_:Exception){message="Ошибка пассивного приёма"}
+                                finally{busy=false;confirmed=false}
+                            }
+                        },enabled=confirmed&&!busy,modifier=Modifier.fillMaxWidth()){Text("Пассивный приём FTDI (2 секунды)")}
+                        Text("Без настройки FTDI, без передачи команд. Отсутствие данных допустимо.")
+                        if(busy)TextButton(onClick={work?.cancel()}){Text("Остановить")}
                     }
                 }
                 if(busy)LinearProgressIndicator(modifier=Modifier.fillMaxWidth())
