@@ -97,6 +97,22 @@ export class StoTimeCommandCoordinator {
     const p=this.pending;
     if(p&&p.phase==='sending'&&p.attempt===attempt)this.set({...p,phase:'uncertain',ack:null});
   }
+  /** Called by durable receipt bridge only after exact sealed CAS cleanup.
+   * Neither a missing receipt nor a sending command may release pending. */
+  reconcileRecovered(context:StoTimeCommandContext,receipt:{requestId:string;state:'confirmed';revision:number;recordedAtMs:number},
+    s:StoTimeSnapshot,now:number){
+    const p=this.pending;
+    if(!p||p.phase==='sending'||!sameStoTimeContext(p.context,context)||
+       receipt.state!=='confirmed'||!isStoTimeViewFresh(s.receivedAt,now))return false;
+    try{
+      const ack=decodeStoTimeAck({requestId:receipt.requestId,revision:receipt.revision,
+        recordedAtMs:receipt.recordedAtMs,replayed:true},p.command);
+      if(p.ack&&(p.ack.revision!==ack.revision||p.ack.recordedAtMs!==ack.recordedAtMs))return false;
+      const view=decodeStoTimeView(s.value,context);
+      if(view.revision<ack.revision)return false;
+      this.set(null);return true;
+    }catch{return false;}
+  }
   /** An independently refreshed server projection must include the acknowledged
    * revision. An unknown outcome is never inferred from the visible status. */
   reconcile(context:StoTimeCommandContext,s:StoTimeSnapshot,now:number){
