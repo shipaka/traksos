@@ -68,6 +68,11 @@ fun TruckOfflineDialog(vehicleLabel:String,onClose:()->Unit) {
                 }
                 OutlinedTextField(input,{ if(it.length<=TruckOfflineReview.MAX_INPUT){input=it;result=null;saveStatus=""} },
                     label={Text(if(protocol==TruckOfflineProtocol.CAN_CAPTURE) "Строки записи CAN" else "HEX-данные ответа")},minLines=2,maxLines=5,modifier=Modifier.fillMaxWidth())
+                key(protocol) {
+                    MiniTextImportButton("Загрузить текстовую запись", TruckOfflineReview.MAX_INPUT) {
+                        input=it;result=null;saveStatus=""
+                    }
+                }
                 Button(onClick={result=TruckOfflineReview.decode(protocol,input,source);saveStatus=""},
                     enabled=input.isNotBlank(),modifier=Modifier.fillMaxWidth()){Text("Разобрать запись")}
                 result?.let { r ->
