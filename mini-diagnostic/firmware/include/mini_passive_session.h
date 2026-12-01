@@ -104,6 +104,21 @@ public:
     void disconnect(){fail();}
     bool txAllowed()const{return false;}
     FixtureFault fixtureFault()const{return fixture_.fault();}
+    // Separate authenticated handoff for a future receive-only transport.
+    // scratch and packet must be caller-owned, preallocated storage.
+    template<class Sign>
+    bool takeAuthenticated(LocalCapture& scratch,AuthenticatedWindow::Packet& packet,bool localApproval,Sign sign){
+        scratch.clear();packet.clear();
+        if(ended_||!complete_||!localApproval||!alive()||!exportBoundary())return fail();
+        const bool ok=route_==Route::Kline
+            ? LocalExport::kline(runner_.klineResult(),scratch)
+            : LocalExport::can(route_,runner_.canResult(),scratch);
+        if(!ok||!alive()||!exportBoundary()||
+            !auth_.sealPassive(source_.now(),scratch,sign,packet)||!alive()||!exportBoundary()){
+            scratch.clear();packet.clear();return fail();
+        }
+        scratch.clear();disconnect();return true;
+    }
     // Local one-shot handoff, never returns a pointer to session-owned rows.
     // Requires deliberate local approval and fresh independent all-off feedback
     // both before and after the bounded serialization. No network callback.

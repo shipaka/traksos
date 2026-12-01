@@ -96,6 +96,19 @@ int main(){
     }
     {
         Fake f;PassiveSession s(f,f,{100,200,20});
+        authenticate(s);assert(s.beginLocal(Route::Kline,true));
+        f.clock=100;assert(s.step());f.clock=101;assert(s.step());f.clock=102;assert(s.finishLocal());
+        LocalCapture scratch{};AuthenticatedWindow::Packet packet{};
+        auto signer=[](const MiniAuth::Tag& key,const uint8_t* bytes,std::size_t n,MiniAuth::Tag& out){
+            out=key;for(std::size_t i=0;i<n;++i)out[i%out.size()]^=bytes[i];return true;
+        };
+        assert(s.takeAuthenticated(scratch,packet,true,signer));
+        assert(scratch.size==0&&packet.size>AuthenticatedWindow::header+32);
+        assert(packet.bytes[0]==0x54&&packet.bytes[1]==0x50&&packet.bytes[3]==2&&packet.bytes[4]==2);
+        assert(!s.takeAuthenticated(scratch,packet,true,signer)&&packet.size==0);
+    }
+    {
+        Fake f;PassiveSession s(f,f,{100,200,20});
         assert(!s.beginLocal(Route::Kline,true)&&f.mask==0);
     }
 }

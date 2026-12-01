@@ -3,6 +3,7 @@
 #include "mini_auth_attempt.h"
 #include "mini_heartbeat_session.h"
 #include "mini_auth_capture.h"
+#include "mini_passive_authenticated.h"
 
 // Offline coordinator. Transport and provisioning are deliberately absent.
 // No physical interface or command authorization.
@@ -49,6 +50,16 @@ public:
         const bool ok=MiniAuthCapture::seal(kind,seq,[&](const uint8_t* bytes,std::size_t n,Tag& tag){
             return sign(key_,bytes,n,tag);
         },out,size);
+        if(!ok)close();
+        return ok;
+    }
+    template<class Sign>
+    bool sealPassive(uint32_t now,const MiniPassive::LocalCapture& raw,Sign sign,MiniPassive::AuthenticatedWindow::Packet& packet){
+        packet.clear();tick(now);
+        if(!open_)return false;
+        const bool ok=MiniPassive::AuthenticatedWindow::seal(raw,[&](const uint8_t* bytes,std::size_t n,Tag& tag){
+            return sign(key_,bytes,n,tag);
+        },packet);
         if(!ok)close();
         return ok;
     }

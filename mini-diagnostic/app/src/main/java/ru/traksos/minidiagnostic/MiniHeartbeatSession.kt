@@ -41,6 +41,12 @@ internal class MiniHeartbeatSession(key:ByteArray,private val phoneSide:Boolean,
         // Captures do not renew the heartbeat lease.
         return true
     }
+    // Separate final passive export. Never accepted by the synthetic capture path.
+    // Terminal on success or failure; no further heartbeat or packet can be used.
+    @Synchronized fun acceptPassive(now:Long,expected:MiniPassivePath,packet:ByteArray):MiniPassiveWindow?{
+        if(!phoneSide||received==0L||!tick(now)){close();return null}
+        return try{MiniPassiveAuthenticated.verify(secret,expected,packet)}finally{close()}
+    }
     @Synchronized fun next(now:Long):ByteArray? {
         if(!tick(now))return null
         if(sent>=0xffffffffL){close();return null}
