@@ -86,6 +86,8 @@ export class ConsultSpecialtyQuoteStore {
           quote.specialty !== stableConsent.specialty) return { status: 'requote' };
       const policy = await this.policy(q, stableScope, quote.specialty);
       if (!policy) return { status: 'requote' };
+      if (stableConsent.total !== quote.total || stableConsent.tariffRevision !== quote.tariffRevision)
+        return { status: 'requote' };
       if (row.order_id !== null) return { status: 'already_used' }; // no order ID disclosed or resend
       const now = await clock(q);
       if (validateConsultSpecialtyConsent({ quote, consent: stableConsent, scope: stableScope, ...policy, now }) !== 'accepted')
