@@ -1,5 +1,5 @@
 import {type LocalFence,localCurrent,requireLocalCurrent} from './roadConnectivityLocalFence.ts';
-import { type ConnectivityNote, type NoteScope, scopeKey, parseNote, sameNote } from './roadConnectivityNote.ts';
+import { type ConnectivityNote, type NoteScope, scopeKey, parseNote, sameNote, confirmsNote } from './roadConnectivityNote.ts';
 const DB_NAME = 'traksos-road-connectivity';
 const STORE = 'pending';
 const MAX_PENDING = 64; // device resource bound, not a retention policy
@@ -8,6 +8,7 @@ import {type RecoverySnapshot,recoverySnapshot,sameRecoverySnapshot,requiresLoca
 import {type RoadLocalSession,localSessionKey,belongsToRoadSession} from './roadConnectivitySession.ts';
 import {notifyRoadLocalWake} from './roadConnectivityWake.ts';
 import {boundedRoadOperation,ROAD_OPEN_MS,ROAD_TX_MS,ROAD_CRYPTO_MS} from './roadConnectivityDeadline.ts';
+import type {RoadDiscardDecision} from './roadConnectivityDiscard.ts';
 const REVOKED='revokedSessions';
 export type RoadStorageFence=LocalFence&Readonly<{storageKey:CryptoKey;session:RoadLocalSession}>;
 export type RoadLocalRecovery=Readonly<{discard:()=>Promise<boolean>}>;
@@ -173,6 +174,40 @@ export async function clearConfirmed(scope:NoteScope,note:ConnectivityNote,
       store.delete(key);result(true);
     };
   },fence);
+}
+export type RoadDiscardResult='discarded'|'confirmed'|'changed'|'blocked';
+/** Caller obtains informed consent before invoking. The exact readable row
+ * is captured BEFORE the read-only server check and compared again at commit.
+ * Neither absence of a receipt nor local deletion proves non-delivery. */
+export async function discardUnavailablePending(scope:NoteScope,note:ConnectivityNote,
+  fence:RoadStorageFence,inspect:()=>Promise<RoadDiscardDecision>):Promise<RoadDiscardResult>{
+  const fixedScope={accountId:scope.accountId,orderId:scope.orderId};
+  const key=scopedKey(fixedScope,fence);
+  const clean=parseNote(note,fixedScope);
+  if(!clean)throw Error('Invalid local note');
+  const snapshot=await readSealed(fixedScope,fence);
+  if(!snapshot)return 'changed';
+  const stored=await cryptoBound(fence,()=>openRoadNote(snapshot.sealed,fixedScope,fence.storageKey));
+  requireLocalCurrent(fence);
+  if(!sameNote(stored,clean))return 'changed';
+  await assertRoadLocalSession(fixedScope,fence);
+  const decision=await inspect();
+  requireLocalCurrent(fence);
+  if(decision.kind==='blocked')return 'blocked';
+  const confirmed=decision.kind==='recorded'&&confirmsNote(decision.receipt,clean);
+  const eligible=decision.kind==='eligible'&&(decision.reason==='expired'||decision.reason==='disabled');
+  if(!confirmed&&!eligible)throw Error('Invalid local discard decision');
+  const removed=await transaction<boolean>('readwrite',(store,result,abort,current)=>{
+    const req=store.get(key);
+    req.onsuccess=()=>{
+      if(!current()){abort();return;}
+      if(req.result===undefined){result(false);return;}
+      const latest=parseRow(req.result,fixedScope,fence);
+      if(!latest||!sameRecoverySnapshot(latest,snapshot)){result(false);return;}
+      store.delete(key);result(true);
+    };
+  },fence);
+  return confirmed?'confirmed':removed?'discarded':'changed';
 }
 /** Prepare a single-use, session-bound recovery action. No row or plaintext
  * leaves this module. Caller must obtain explicit, informed user confirmation
