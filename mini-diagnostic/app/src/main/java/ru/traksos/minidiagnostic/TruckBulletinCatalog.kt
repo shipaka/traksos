@@ -30,7 +30,11 @@ enum class BulletinFamily(val title: String, val scope: String) {
     DAF_DMCI_P_REFERENCE("DAF DMCI — P-коды","Вторичная англоязычная таблица DMCI, PDF стр. 1–3. Точная версия ЭБУ и двигатели требуют подтверждения. Не PACCAR MX универсально, не другие блоки DAF."),
     MAN_EDC7_SPN_PARTIAL("MAN EDC7 Common Rail — только узел SPN","Предварительный справочник техцентра. SPN без FMI определяет только узел/параметр, не полный DTC. Не переносить на EDC17 или иной ЭБУ."),
     MAN_EDC7_INJECTOR_PAIRS("MAN EDC7 Common Rail — форсунки","Вторичный справочник техцентра; пары SPN/FMI с собственной трактовкой FMI 1/4. Номер цилиндра зависит от двигателя. Сверить заводское руководство конкретной версии."),
-    MAN_FFR_DISPLAY_TYPE("MAN FFR — полный код панели","Вторичный справочник ВСЁЭБУ. Ввод FFR XXXXX YY, включая ведущие нули. YY — вид неисправности из источника, не универсальный SAE FMI. Не PTM.")
+    MAN_FFR_DISPLAY_TYPE("MAN FFR — полный код панели","Вторичный справочник ВСЁЭБУ. Ввод FFR XXXXX YY, включая ведущие нули. YY — вид неисправности из источника, не универсальный SAE FMI. Не PTM."),
+    IVECO_EDC_BLINK_MS62_REFERENCE("Iveco EDC MS6.2 SW 5.x — блинк-коды (предварительно)","Вторичная таблица EDC с заголовком MS6.2 SW 5.x; сверить точный ЭБУ и версию. Только код лампы с точкой, не SPN/FMI. Не переносить на EDC7 или EDC17."),
+    RENAULT_PREMIUM_DXI11_2009_ENGINE_OBS("Renault Premium DXi 11 2009 — MID 128","Наблюдавшиеся коды в опубликованном отчёте Delphi DS150E 2014R2, стр. 1–2. Не заводская полная таблица; точный ЭБУ и ПО неизвестны. Не переносить на другие модели."),
+    RENAULT_PREMIUM_2009_EBS_BASIC_OBS("Renault Premium 2009 — MID 136 EBS Basic+","Отчёт Delphi DS150E 2014R2, стр. 2–4; конфигурация Basic+ 4x2 rigid с помощью трогания на уклоне. Наблюдавшиеся коды; не универсальная таблица EBS."),
+    RENAULT_PREMIUM_2009_AIR_DRYER_OBS("Renault Premium 2009 — MID 185 осушитель","Отчёт Delphi DS150E 2014R2, стр. 4; электронный осушитель. Наблюдавшиеся коды; не универсальная таблица APM.")
 }
 data class TruckBulletinCode(val family: BulletinFamily,val code: String,val description: String,val source: String)
 object TruckBulletinCatalog {
@@ -574,7 +578,7 @@ object TruckBulletinCatalog {
         TruckBulletinCode(BulletinFamily.MB_LEGACY_GS,"4442","Ход сцепления: КЗ на плюс","https://procarmanuals.com/mercedes-actros-gs-fault-codes"),
         TruckBulletinCode(BulletinFamily.MB_LEGACY_GS,"4443","Ход сцепления: сбой датчика","https://procarmanuals.com/mercedes-actros-gs-fault-codes"),
         TruckBulletinCode(BulletinFamily.MB_LEGACY_GS,"4444","Ход сцепления: вне допуска","https://procarmanuals.com/mercedes-actros-gs-fault-codes")
-    ) + CumminsAllisonReference.bulletinEntries + DafLegacyZfReference.entries + ManDafBodyBrakeReference.entries + ManZbrDafDmciReference.entries + ManEdcFfrReference.entries
+    ) + CumminsAllisonReference.bulletinEntries + DafLegacyZfReference.entries + ManDafBodyBrakeReference.entries + ManZbrDafDmciReference.entries + ManEdcFfrReference.entries + IvecoRenaultReference.entries
     init { require(entries.distinctBy{it.family to it.code}.size==entries.size) }
     // Preserve all code components. No conversion of P-code suffixes or MID/PID to SPN.
     fun lookup(family: BulletinFamily,input: String): TruckBulletinCode? {

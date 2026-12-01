@@ -4,9 +4,9 @@ import org.junit.Test
 class TruckBulletinCatalogTest {
     @Test fun entriesUniqueAndSourced() {
         val rows=TruckBulletinCatalog.entries
-        assertEquals(1023,rows.size)
+        assertEquals(1081,rows.size)
         assertEquals(rows.size,rows.map { it.family to it.code }.distinct().size)
-        assertTrue(rows.filter { it.family!=BulletinFamily.SCANIA_EMS_S6 && it.family!=BulletinFamily.KAMAZ_EDC7_BLINK && it.family!=BulletinFamily.WEICHAI_EDC17 && it.family!=BulletinFamily.WEICHAI_WISE15C && it.family!=BulletinFamily.SINOTRUK_MC_CHINA_VI && it.family!=BulletinFamily.EATON_FULLER_ADVANTAGE && it.family!=BulletinFamily.EATON_ULTRASHIFT_PLUS && it.family!=BulletinFamily.YAMZ_EDC7_NO_OBD && it.family!=BulletinFamily.YAMZ_EDC17_CAN && it.family!=BulletinFamily.MB_LEGACY_GS && it.family!=BulletinFamily.ALLISON_3000_4000_GEN5_6 && it.family!=BulletinFamily.DAF_AS_TRONIC_DAVIE_XD && it.family!=BulletinFamily.DAF_ZF_INTARDER_EST42 && it.family!=BulletinFamily.MAN_STONERIDGE_BASELINE_HIGHLINE && it.family!=BulletinFamily.DAF_EBS2_DAVIE_XD && it.family!=BulletinFamily.MAN_ZBR_SOURCE_TYPE && it.family!=BulletinFamily.DAF_DMCI_P_REFERENCE && it.family!=BulletinFamily.MAN_EDC7_SPN_PARTIAL && it.family!=BulletinFamily.MAN_EDC7_INJECTOR_PAIRS && it.family!=BulletinFamily.MAN_FFR_DISPLAY_TYPE }.all { it.source.startsWith("https://static.nhtsa.gov/") })
+        assertTrue(rows.filter { it.family!=BulletinFamily.SCANIA_EMS_S6 && it.family!=BulletinFamily.KAMAZ_EDC7_BLINK && it.family!=BulletinFamily.WEICHAI_EDC17 && it.family!=BulletinFamily.WEICHAI_WISE15C && it.family!=BulletinFamily.SINOTRUK_MC_CHINA_VI && it.family!=BulletinFamily.EATON_FULLER_ADVANTAGE && it.family!=BulletinFamily.EATON_ULTRASHIFT_PLUS && it.family!=BulletinFamily.YAMZ_EDC7_NO_OBD && it.family!=BulletinFamily.YAMZ_EDC17_CAN && it.family!=BulletinFamily.MB_LEGACY_GS && it.family!=BulletinFamily.ALLISON_3000_4000_GEN5_6 && it.family!=BulletinFamily.DAF_AS_TRONIC_DAVIE_XD && it.family!=BulletinFamily.DAF_ZF_INTARDER_EST42 && it.family!=BulletinFamily.MAN_STONERIDGE_BASELINE_HIGHLINE && it.family!=BulletinFamily.DAF_EBS2_DAVIE_XD && it.family!=BulletinFamily.MAN_ZBR_SOURCE_TYPE && it.family!=BulletinFamily.DAF_DMCI_P_REFERENCE && it.family!=BulletinFamily.MAN_EDC7_SPN_PARTIAL && it.family!=BulletinFamily.MAN_EDC7_INJECTOR_PAIRS && it.family!=BulletinFamily.MAN_FFR_DISPLAY_TYPE && it.family!=BulletinFamily.IVECO_EDC_BLINK_MS62_REFERENCE && it.family!=BulletinFamily.RENAULT_PREMIUM_DXI11_2009_ENGINE_OBS && it.family!=BulletinFamily.RENAULT_PREMIUM_2009_EBS_BASIC_OBS && it.family!=BulletinFamily.RENAULT_PREMIUM_2009_AIR_DRYER_OBS }.all { it.source.startsWith("https://static.nhtsa.gov/") })
         assertEquals(146,rows.count { it.family==BulletinFamily.SCANIA_EMS_S6 })
     }
     @Test fun scaniaOldCodesDoNotConvertAcrossFormats() {
@@ -133,6 +133,30 @@ class TruckBulletinCatalogTest {
         assertNull(c.lookup(f,"SPN 33 FMI 3"))
         assertFalse(TruckCatalog.liveReadAllowed())
         assertTrue(TruckReferenceExport.rows().filter{it.family=="bulletin:MAN_EDC7_SPN_PARTIAL"}.all{it.format=="spn_component_only"})
+    }
+    @Test fun ivecoBlinkAndRenaultObservedCodeFormats(){
+        val c=TruckBulletinCatalog
+        val b=BulletinFamily.IVECO_EDC_BLINK_MS62_REFERENCE
+        val e=BulletinFamily.RENAULT_PREMIUM_DXI11_2009_ENGINE_OBS
+        val s=BulletinFamily.RENAULT_PREMIUM_2009_EBS_BASIC_OBS
+        val a=BulletinFamily.RENAULT_PREMIUM_2009_AIR_DRYER_OBS
+        assertEquals(40,c.entries.count{it.family==BulletinFamily.IVECO_EDC_BLINK_MS62_REFERENCE})
+        assertEquals(4,c.entries.count{it.family==BulletinFamily.RENAULT_PREMIUM_DXI11_2009_ENGINE_OBS})
+        assertEquals(12,c.entries.count{it.family==BulletinFamily.RENAULT_PREMIUM_2009_EBS_BASIC_OBS})
+        assertEquals(2,c.entries.count{it.family==BulletinFamily.RENAULT_PREMIUM_2009_AIR_DRYER_OBS})
+        assertNotNull(c.lookup(b,"5.6"))
+        assertNull(c.lookup(b,"7.7")) // source ambiguous 77
+        assertNull(c.lookup(b,"56"))
+        assertNotNull(c.lookup(e,"MID 128 PSID 162 FMI 2"))
+        assertNull(c.lookup(e,"MID 128 SID 162 FMI 2"))
+        assertNull(c.lookup(e,"MID 136 SID 231 FMI 2"))
+        assertNotNull(c.lookup(s,"MID 136 SID 231 FMI 2"))
+        assertNull(c.lookup(s,"MID 136 SID 67 FMI 2"))
+        assertTrue(c.lookup(s,"MID 136 SID 67 FMI 14")!!.description.contains("не уточнён"))
+        assertNotNull(c.lookup(a,"MID 185 PPID 306 FMI 0"))
+        assertNull(c.lookup(a,"MID 185 PID 306 FMI 0"))
+        assertNull(c.lookup(a,"MID 185 PPID 305 FMI 0")) // page image unavailable
+        assertTrue(TruckReferenceExport.rows().filter{it.family.startsWith("bulletin:RENAULT_PREMIUM_")}.all{it.format=="observed_report_mid_code"})
     }
     @Test fun oemIndexDoesNotClaimVehicleCoverage() {
         assertEquals(6,TruckOemSourceIndex.entries.size)
