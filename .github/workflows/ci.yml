@@ -18,7 +18,7 @@ concurrency:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 40
     services:
       postgres:
         image: postgres:16
@@ -75,12 +75,12 @@ jobs:
       - name: Сервер — тесты
         id: server_tests
         # GNU timeout fails the step and leaves time for always() diagnostics.
-        timeout-minutes: 22
+        timeout-minutes: 12
         run: |
           rc=0
-          timeout --signal=TERM --kill-after=15s 20m npm test || rc=$?
+          timeout --signal=TERM --kill-after=15s 10m npm test || rc=$?
           if [ "$rc" -eq 124 ] || [ "$rc" -eq 137 ]; then
-            echo '::error::Server tests exceeded the 20-minute budget or were killed; inspect the last test output.'
+            echo '::error::Server tests exceeded the 10-minute budget or were killed; inspect the last test output.'
           fi
           exit "$rc"
       - name: Инвентаризация активных модулей и CSS
@@ -218,7 +218,7 @@ jobs:
           echo '### TrakSOS — контроль версии' >> "$GITHUB_STEP_SUMMARY"
           echo "- Commit: \`$GITHUB_SHA\`" >> "$GITHUB_STEP_SUMMARY"
           echo '- Запланированные проверки: Docker Compose, бэкапы, типы, сервер, веб, дизайн, браузер и офлайн. Выполненные шаги см. в журнале CI.' >> "$GITHUB_STEP_SUMMARY"
-          echo '- Серверные тесты: ${{ steps.server_tests.outcome }} (лимит 20 минут; общий лимит задания 60 минут).' >> "$GITHUB_STEP_SUMMARY"
+          echo '- Серверные тесты: ${{ steps.server_tests.outcome }} (лимит 10 минут; общий лимит задания 40 минут).' >> "$GITHUB_STEP_SUMMARY"
           echo '- Любая ошибка в шагах выше запрещает считать сборку готовой.' >> "$GITHUB_STEP_SUMMARY"
           echo '- Скриншоты сохранены в screens, если браузер смог их создать.' >> "$GITHUB_STEP_SUMMARY"
           echo '- Ручные блокеры: VPS, SMS.ru, RuStore Push на физическом устройстве, юридические документы, платёжная схема.' >> "$GITHUB_STEP_SUMMARY"
