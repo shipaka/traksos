@@ -48,7 +48,7 @@ object TruckOfflineReview {
                         " / "+hex(it.raw)+(TruckSpnExtension.note(it.spn)?.let { note -> "\n"+note }?:"")
                 }
                 result(if(dm.explicitNoCodes) TruckReviewOutcome.EMPTY_OBSERVATION else TruckReviewOutcome.RECORDS,
-                    source,listOf("PGN "+pgn+"; лампы: "+hex(dm.lampBytes))+rows,dm.codes.size,MiniDiagnosticHints.j1939(dm))
+                    source,listOf("PGN "+pgn+"; лампы: "+hex(dm.lampBytes))+TruckStatusEvidence.lampLines(dm)+rows,dm.codes.size,MiniDiagnosticHints.j1939(dm))
             }
             TruckOfflineProtocol.J1587 -> when(val t=TruckJ1587.decode(data)) {
                 is LegacyTruckCapture.Invalid -> invalid(t.reason,raw)
@@ -61,13 +61,13 @@ object TruckOfflineReview {
                         val mode=it.fmi?.let(TruckStandardReference::j1587Fmi)
                         id+" / FMI "+(it.fmi?.toString()?:"не определён")+
                             (mode?.let { label -> " ("+label+")" }?:"")+" / "+
-                            (if(it.active) "активная" else "неактивная")+" / повторов: "+
+                            (if(it.active) "активная" else "неактивная по записи PID 194")+" / повторов: "+
                             (it.occurrence?.toString()?:"неизвестно")+" / "+hex(it.raw)
                     },t.codes.size,MiniDiagnosticHints.j1587(t))
             }
             TruckOfflineProtocol.UDS -> when(val t=UdsDtcDecoder.decode(data)) {
                 is UdsDtcResponse.Invalid -> invalid(t.reason,raw)
-                is UdsDtcResponse.Negative -> result(TruckReviewOutcome.NEGATIVE,null,listOf("NRC "+hex(listOf(t.reason))),hints=MiniDiagnosticHints.nrc(t.reason))
+                is UdsDtcResponse.Negative -> result(TruckReviewOutcome.NEGATIVE,null,listOf("NRC "+hex(listOf(t.reason)))+TruckStatusEvidence.negativeLines(t.reason),hints=MiniDiagnosticHints.nrc(t.reason))
                 is UdsDtcResponse.Count -> result(TruckReviewOutcome.COUNT_ONLY,null,
                     listOf("Количество: "+t.count,"Формат: "+hex(listOf(t.formatIdentifier)),"Маска: "+hex(listOf(t.availabilityMask))))
                 is UdsDtcResponse.Report -> result(
@@ -77,7 +77,7 @@ object TruckOfflineReview {
                             DtcStatus.ACTIVE -> "активная"
                             DtcStatus.STORED -> "сохранённая"
                             DtcStatus.UNKNOWN -> "статус неизвестен"
-                        }+" / "+it.raw().rawHex
+                        }+" / "+it.raw().rawHex+"\n"+TruckStatusEvidence.udsLines(it).joinToString("; ")
                     },t.records.size,MiniDiagnosticHints.bounded(t.records.mapNotNull{MiniDiagnosticHints.uds(it.raw().rawHex)}))
             }
         }
@@ -126,6 +126,7 @@ object TruckOfflineReview {
                 val report=event.report
                 MiniDiagnosticHints.j1939(report).forEach{if(hints.size<MiniDiagnosticHints.LIMIT)hints.add(it)}
                 details.add("SA "+report.sourceAddress+" / "+report.kind.name+" / "+event.transport+" / лампы: "+hex(report.lampBytes))
+                details.addAll(TruckStatusEvidence.lampLines(report))
                 if(report.explicitNoCodes) details.add("Пустой ответ только этого источника")
                 for(code in report.codes) {
                     unknown++
