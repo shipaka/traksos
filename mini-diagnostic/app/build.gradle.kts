@@ -87,3 +87,18 @@ val generateMiniSourceManifest = tasks.register("generateMiniSourceManifest") {
 }
 android.sourceSets.getByName("main").assets.srcDir(miniManifestDir)
 tasks.named("preBuild").configure { dependsOn(generateMiniSourceManifest) }
+
+
+// Opt-in research snapshot export from the same Kotlin data used by the app.
+// Run :app:testDebugUnitTest --tests '*TechBaseSnapshotJsonTest' -PminiReferenceExport=true
+if (providers.gradleProperty("miniReferenceExport").orNull == "true") {
+    val referenceOutput = layout.buildDirectory.file("exports/mini-reference-v1.json")
+    tasks.withType<org.gradle.api.tasks.testing.Test>().configureEach {
+        if (name == "testDebugUnitTest") {
+            systemProperty("traksos.mini.snapshot.output", referenceOutput.get().asFile.absolutePath)
+            outputs.file(referenceOutput)
+            outputs.file(layout.buildDirectory.file("exports/mini-reference-v1.json.sha256"))
+            outputs.upToDateWhen { false }
+        }
+    }
+}
