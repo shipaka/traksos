@@ -44,6 +44,8 @@ import { StatsService } from './services/stats.ts';
 import { OpsService } from './services/ops.ts';
 import { OnsiteService } from './services/onsite.ts';
 import { ServiceCenters } from './services/service.ts';
+import { StoEntranceCorrections } from './services/stoEntranceCorrections.ts';
+import { registerStoEntranceCorrectionRoutes } from './http/stoEntranceCorrectionRoutes.ts';
 import { PublicPartnerMap } from './services/publicPartnerMap.ts';
 import { FleetService } from './services/fleet.ts';
 import { clientCalendar, performerCalendar } from './services/clientCalendar.ts';
@@ -73,6 +75,8 @@ import { validStages, type VerifiedRoadEta } from './domain/progressiveSos.ts';
 import { config, isProd } from './config.ts';
 
 export interface Deps {
+  /** Explicit candidate only; requires separately applied and reviewed schema. */
+  stoEntranceCorrectionsEnabled?: boolean;
   db: Db;
   sms: SmsProvider;
   push: PushProvider;
@@ -170,6 +174,8 @@ export function createApp(d: Deps) {
   centers.onDispute = (p) => moderation.open({ kind: 'dispute', title: p.title, text: p.text, openedBy: p.userId, targetId: p.targetId, bookingId: p.bookingId, ticketId: p.ticketId, priority: 1 });
 
   const r = new Router();
+  const entranceEnabled = d.stoEntranceCorrectionsEnabled === true && !config.sandboxInstance;
+  registerStoEntranceCorrectionRoutes(r, new StoEntranceCorrections(d.db, entranceEnabled), entranceEnabled);
   // Public network coverage is opt-in, stationary-only and actually verified.
   // All existing entries default to private; no current mobile performer GPS.
   r.get('/api/public/partner-map', false, () => publicPartnerMap.list());
@@ -1337,7 +1343,12 @@ export function createApp(d: Deps) {
     const num = (x: string | null) => (x == null || x === '' || !Number.isFinite(Number(x)) ? undefined : Number(x));
     return centers.list(c.user, { lat: num(q.get('lat')), lng: num(q.get('lng')), need: q.get('need') ?? undefined, brand: q.get('brand') ?? undefined });
   });
-  r.get('/api/services/:id', true, (c: AuthedCtx) => centers.center(c.user, c.params.id));
+  r.get('/api/services/:id', true, async (c: AuthedCtx) => {
+    const center=await centers.center(c.user,c.params.id);
+    const allowed=entranceEnabled && c.user.roles.some(role=>role==='client'||role==='driver') &&
+      !c.user.roles.some(role=>role==='admin'||role==='moderator');
+    return allowed?{...center,entranceCorrectionsEnabled:true}:center;
+  });
   r.post('/api/services/:id/book', true, (c: AuthedCtx) => {
     if (!c.user.roles.some((r) => ['client','driver'].includes(r))) throw forbidden('Для записи в СТО нужен клиентский аккаунт');
     return centers.book(c.user, c.params.id, parse(z.object({
@@ -1355,7 +1366,10 @@ export function createApp(d: Deps) {
     agree: z.boolean(), stars: z.number().int().min(1).max(5).optional(), text: z.string().max(1000).optional(), why: z.string().max(1000).optional(),
   }), c.body)));
   r.post('/api/orders/:id/recommend-service', performerRoles, (c: AuthedCtx) => onsite.recommend(c.user, c.params.id, parse(z.object({ centerId: z.string().uuid().nullable() }), c.body).centerId));
-  r.get('/api/admin/services', staff, () => centers.pending());
+  r.get('/api/admin/services', staff, async () => {
+    const rows=await centers.pending();
+    return entranceEnabled?rows.map(row=>({...row,entranceCorrectionsEnabled:true})):rows;
+  });
   r.get('/api/admin/service-payouts', ['admin'], () => centers.payoutsDue());
   // This is manual bank/receipt evidence, not a gateway transaction.
   r.get('/api/admin/service-finance', ['admin'], (c: AuthedCtx) => centers.financialRegister(c.user));
