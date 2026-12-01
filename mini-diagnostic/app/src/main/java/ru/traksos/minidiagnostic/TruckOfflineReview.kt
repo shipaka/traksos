@@ -98,6 +98,7 @@ object TruckOfflineReview {
         val lines=input.lineSequence().map { it.trim() }.filter { it.isNotEmpty() }.toList()
         if(lines.isEmpty() || lines.size>512) return invalid("Нужно от 1 до 512 кадров")
         val receiver=TruckJ1939Bam()
+        val claimEvidence=TruckClaimEvidence()
         val events=mutableListOf<TruckCaptureEvent>()
         var previous=-1L
         val normalized=mutableListOf<String>()
@@ -112,6 +113,7 @@ object TruckOfflineReview {
             val bytes=tokens.drop(2)
             if(bytes.any { !it.matches(Regex("[0-9A-Fa-f]{2}")) }) return bad()
             val payload=bytes.map { it.toInt(16).toByte() }.toByteArray()
+            claimEvidence.accept(id,payload)
             events.addAll(receiver.accept(id,true,true,payload,timestamp))
             previous=timestamp
             normalized.add(tokens.joinToString(" ").uppercase(Locale.ROOT))
@@ -140,6 +142,7 @@ object TruckOfflineReview {
             details.add("Источник SA $sa — модель ЭБУ не подтверждена")
             details.add("DM1: сообщений ${active.size}, различных наблюдаемых кодов ${distinctCodes(active)}; DM2: сообщений ${previousReports.size}, различных наблюдаемых кодов ${distinctCodes(previousReports)}; неполных: " +
                 sourceEvents.count { it is TruckCaptureEvent.Incomplete })
+            details.addAll(claimEvidence.lines(sa))
             if (active.any { it.explicitNoCodes } && active.any { it.codes.isNotEmpty() })
                 details.add("В записи DM1 есть как пустые ответы, так и ошибки. Текущее состояние не установлено.")
             for(event in sourceEvents) when(event) {
@@ -174,7 +177,7 @@ object TruckOfflineReview {
         }
         return TruckReview(protocol,outcome,null,null,
             listOf("Кадров: "+lines.size+"; полных ответов: "+complete+"; неполных: "+incomplete+"; источников: "+bySource.size,
-                "Исторические наблюдения по адресам, не подтверждение моделей ЭБУ и не перечень всех неисправностей.")+details,
+                "Исторические наблюдения по адресам, не подтверждение моделей ЭБУ и не перечень всех неисправностей.")+claimEvidence.globalLines()+details,
             unknown,normalized.joinToString("\n"),hints.toList())
     }
 }
