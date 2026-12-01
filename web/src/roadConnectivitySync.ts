@@ -27,7 +27,7 @@ export type RoadSendMode='receipt_only'|'receipt_then_write';
 export type RoadReceiptOutcome=Readonly<
   {kind:'recorded';receipt:unknown}|
   {kind:'not_confirmed';reason:'receipt_only'|'policy'|'expired_or_future'}>;
-function explicitMissing(raw:unknown):boolean{
+export function explicitMissing(raw:unknown):boolean{
   return !!raw&&typeof raw==='object'&&!Array.isArray(raw)&&
     Object.keys(raw).length===1&&(raw as Record<string,unknown>).status==='not_recorded';
 }
