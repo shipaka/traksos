@@ -98,9 +98,12 @@ export class ConsultSpecialtyQuoteStore {
         "select id from orders where id=$1 and client_id=$2 and created_by=$3 and vehicle_id is not distinct from $4::uuid and service='consult' and client_fee_pct=0 and estimate->'callOut'=to_jsonb($5::integer) and estimate->'consult'='true'::jsonb for update",
         [orderId, stableScope.clientId, stableScope.actorId, stableScope.vehicleId, quote.total]);
       if (order?.id !== orderId) throw new Error('consult_quote_order_mismatch');
+      const finalPolicy = await this.policy(q, stableScope, quote.specialty);
       const consumedAt = await clock(q);
       // Any failure AFTER the order INSERT must throw, rolling back both writes.
       if (consumedAt < now || consumedAt >= quote.expiresAt) throw new Error('consult_quote_expired_during_insert');
+      if (!finalPolicy || validateConsultSpecialtyConsent({ quote, consent: stableConsent, scope: stableScope, ...finalPolicy, now: consumedAt }) !== 'accepted')
+        throw new Error('consult_quote_authority_changed_during_insert');
       const consumed = await q.one<{ id: string }>(
         'update consult_specialty_quotes set order_id=$2,consumed_ms=$3 where id=$1 and order_id is null returning id',
         [quote.id, orderId, consumedAt]);
