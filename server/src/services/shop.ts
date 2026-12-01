@@ -1,6 +1,7 @@
 // Магазин: товары добавляет админ вручную; клиент — корзина и заказ; админ ведёт заказы и может закрыть магазин одной кнопкой.
 
-import type { Db } from '../db/index.ts';
+import type { Db, Queryable } from '../db/index.ts';
+import { preferredBrandOrder, type BrandPreference } from '../domain/shopBrandPreference.ts';
 import type { Notifier } from './notify.ts';
 import type { SettingsService } from './settings.ts';
 import { bad, conflict, forbidden, notFound, type AuthUser } from '../http/router.ts';
@@ -228,7 +229,8 @@ export class ShopService {
   }
 
   /** Paginated live stock/price results. Never download the entire shop for a search. */
-  async search(q = '', category = '', page = 0, limit = 24) {
+  async search(q = '', category = '', page = 0, limit = 24,
+    ranking?: {preference:BrandPreference;queryable:Queryable}) {
     const setting = await this.settings.get('shop');
     if (!setting.enabled) return { items: [], total: 0, page: 0, limit: 24 };
     const safePage = Number.isFinite(page) ? Math.max(0, Math.min(1000, Math.floor(page))) : 0;
@@ -252,9 +254,13 @@ export class ShopService {
         or position(lower(${p}) in lower(coalesce(spec,'')))>0)`);
     }
     const where = filters.join(' and ');
-    const total = await this.db.one<{ n: number }>(`select count(*)::int as n from shop_products where ${where}`, params);
-    const rows = await this.db.query(`select ${this.cols} from shop_products where ${where}
-      order by sort, name, id limit $${params.length + 1} offset $${params.length + 2}`, [...params, take, safePage * take]);
+    const db=ranking?.queryable??this.db;
+    const total = await db.one<{ n: number }>(`select count(*)::int as n from shop_products where ${where}`, params);
+    // Keep typed/article search and original filter/count semantics unchanged.
+    const rank=ranking&&q.trim()===''&&category===ranking.preference.category
+      ?preferredBrandOrder(ranking.preference,params):null;
+    const rows = await db.query(`select ${this.cols} from shop_products where ${where}
+      order by ${rank?rank+', ':''}sort, name, id limit ${params.length + 1} offset ${params.length + 2}`, [...params, take, safePage * take]);
     return { items: rows.map(view), total: total?.n ?? 0, page: safePage, limit: take };
   }
 

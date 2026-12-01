@@ -1,6 +1,7 @@
 // Offline-friendly reference catalog for heavy trucks and trailers.
 // Records have no sale price. Bulk imports are never published automatically.
-import type { Db } from '../db/index.ts';
+import type { Db, Queryable } from '../db/index.ts';
+import { preferredBrandOrder, type BrandPreference } from '../domain/shopBrandPreference.ts';
 import type { SettingsService } from './settings.ts';
 import { bad, forbidden, notFound, type AuthUser } from '../http/router.ts';
 import { SHOP_CATEGORIES } from './shop.ts';
@@ -264,7 +265,8 @@ export class ShopCatalogService {
 
   /** Confirmed catalog-only results are informational, never directly purchasable.
    * Storefront closure still blocks public discovery. */
-  async search(query: string, category: string, page = 0) {
+  async search(query: string, category: string, page = 0,
+    ranking?: {preference:BrandPreference;queryable:Queryable}) {
     const setting = await this.settings.get('shop');
     if (!setting.enabled) return { enabled: false, items: [], total: 0, page: 0, limit: 24 };
     if (category && category !== 'all' && !Object.prototype.hasOwnProperty.call(SHOP_CATEGORIES, category))
@@ -286,12 +288,15 @@ export class ShopCatalogService {
     }
     const where = filters.join(' and ');
     const safePage = Number.isFinite(page) ? Math.min(1000, Math.max(0, Math.floor(page))) : 0;
-    const total = await this.db.one<{ n: number }>(
+    const db=ranking?.queryable??this.db;
+    const total = await db.one<{ n: number }>(
       `select count(*)::int as n from shop_catalog_entries where ${where}`, params);
-    const items = await this.db.query(
+    const rank=ranking&&query.trim()===''&&category===ranking.preference.category
+      ?preferredBrandOrder(ranking.preference,params):null;
+    const items = await db.query(
       `select id, brand, article, name, category from shop_catalog_entries
-       where ${where} order by name, brand, article, id limit $${params.length + 1}
-       offset $${params.length + 2}`, [...params, 24, safePage * 24]);
+       where ${where} order by ${rank?rank+', ':''}name, brand, article, id limit ${params.length + 1}
+       offset ${params.length + 2}`, [...params, 24, safePage * 24]);
     return { enabled: true, items, total: total?.n ?? 0, page: safePage, limit: 24 };
   }
 }

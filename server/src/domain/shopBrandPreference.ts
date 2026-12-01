@@ -35,3 +35,14 @@ export function preferredBrandOrder(preference:BrandPreference,parameters:unknow
   parameters.push(preference.category,[...preference.brands]);
   return `case when category=$${category} then coalesce(array_position($${brands}::text[],brand),2147483647) else 2147483647 end`;
 }
+
+const categoryKey=z.string().min(1).max(30);
+const pageIndex=z.number().int().min(0).max(1000);
+export const preferredBrowseInput=z.object({
+  category:categoryKey,preferenceVersion:z.number().int().min(0).max(2147483647),
+  productPage:pageIndex,referencePage:pageIndex,
+}).strict();
+export const brandChoiceInput=z.object({
+  category:categoryKey,page:pageIndex,query:z.string().max(80),
+}).strict();
+export type PreferredBrowseInput=z.infer<typeof preferredBrowseInput>;

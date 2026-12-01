@@ -2,7 +2,9 @@ import type {Db,Queryable} from '../db/index.ts';
 import {bad,conflict,forbidden,type AuthUser} from '../http/router.ts';
 import {sha256} from '../util.ts';
 import {SHOP_CATEGORIES} from './shop.ts';
-import {brandPreferenceCommand,brandPreferenceList,type BrandPreference} from '../domain/shopBrandPreference.ts';
+import {brandPreferenceCommand,brandPreferenceList,brandPreferenceLabel,preferredBrowseInput,brandChoiceInput,type BrandPreference} from '../domain/shopBrandPreference.ts';
+import type {ShopService} from './shop.ts';
+import type {ShopCatalogService} from './shopCatalog.ts';
 
 const eligibleRoles=['client','driver','master','tow','service'];
 type RevisionRow={category:string;revision:number;brands:unknown};
@@ -51,6 +53,59 @@ export class ShopBrandPreferences{
       return this.current(q,id,category);
     });
   }
+  /** Explicit opt-in category browse; never take a manufacturer list from HTTP.
+   * The version pin prevents crossing preference revisions between pages.
+   * Catalog stock and pages may still change between separate requests.
+   */
+  async browse(actor:AuthUser|null,authorization:string|undefined,input:unknown,
+    shop:ShopService,catalog:ShopCatalogService,shopEnabled:()=>Promise<boolean>){
+    const parsed=preferredBrowseInput.safeParse(input);
+    if(!parsed.success)throw bad('validation','Проверьте параметры просмотра');
+    const cmd=parsed.data;
+    this.category(cmd.category);
+    if(!await shopEnabled())throw bad('shop_closed','Магазин закрыт');
+    const result=await this.db.tx(async q=>{
+      await q.query('set transaction isolation level repeatable read');
+      const id=await this.account(q,actor,authorization);
+      const preference=await this.current(q,id,cmd.category);
+      if(preference.version!==cmd.preferenceVersion)throw conflict('stale_version','Настройки изменились. Обновите список.');
+      const ranking={preference,queryable:q};
+      const products=await shop.search('',cmd.category,cmd.productPage,24,ranking);
+      const references=await catalog.search('',cmd.category,cmd.referencePage,ranking);
+      if(!references.enabled)throw bad('shop_closed','Магазин закрыт');
+      return {category:cmd.category,preferenceVersion:preference.version,products,references};
+    });
+    if(!await shopEnabled())throw bad('shop_closed','Магазин закрыт');
+    return result;
+  }
+
+  /** Suggestions are existing catalog labels, not a new manufacturer registry.
+   * Offset is over raw labels; invalid legacy labels are omitted explicitly.
+   */
+  async choices(actor:AuthUser|null,authorization:string|undefined,input:unknown){
+    const parsed=brandChoiceInput.safeParse(input);
+    if(!parsed.success)throw bad('validation','Проверьте параметры списка производителей');
+    const cmd=parsed.data;
+    this.category(cmd.category);
+    return this.db.tx(async q=>{
+      await this.account(q,actor,authorization);
+      const rows=await q.query<{brand:string}>(`
+        select brand from (
+          select brand from shop_products where active and category=$1 and brand is not null
+          union
+          select brand from shop_catalog_entries where reviewed and category=$1
+        ) labels
+        where char_length(brand) between 1 and 80 and brand=btrim(brand)
+          and position(lower($2) in lower(brand))>0
+        order by brand collate "C" limit 51 offset $3
+      `,[cmd.category,cmd.query.trim(),cmd.page*50]);
+      const labels=rows.slice(0,50).map(r=>r.brand).filter(b=>brandPreferenceLabel.safeParse(b).success);
+      return {category:cmd.category,page:cmd.page,labels,
+        nextPage:rows.length>50&&cmd.page<1000?cmd.page+1:null,
+        capped:rows.length>50&&cmd.page===1000};
+    });
+  }
+
   async change(actor:AuthUser|null,authorization:string|undefined,input:unknown){
     const parsed=brandPreferenceCommand.safeParse(input);
     if(!parsed.success)throw bad('validation','Проверьте производителей, версию и идентификатор запроса');
