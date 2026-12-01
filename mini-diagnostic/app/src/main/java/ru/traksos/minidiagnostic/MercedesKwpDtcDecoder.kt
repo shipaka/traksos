@@ -80,9 +80,11 @@ fun MercedesKwpDtcDialog(onClose:()->Unit){
     var response by remember{mutableStateOf("")}
     var result by remember{mutableStateOf<MercedesKwpDtcResult?>(null)}
     var completeFrames by remember{mutableStateOf(true)}
+    var sessionOpen by remember{mutableStateOf(false)}
     var tester by remember{mutableStateOf("")}
     var ecu by remember{mutableStateOf("")}
-    AlertDialog(onDismissRequest=onClose,title={Text("KWP2000 · разбор записанного DTC")},text={
+    if(sessionOpen) MercedesKwpSessionDialog { sessionOpen=false }
+    else AlertDialog(onDismissRequest=onClose,title={Text("KWP2000 · разбор записанного DTC")},text={
         Column(Modifier.heightIn(max=530.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(8.dp)){
             Text("Формат DaimlerChrysler 2002, применимость к грузовым MR/FR не подтверждена. Ничего не отправляется.")
             Row { Checkbox(checked=completeFrames,onCheckedChange={completeFrames=it;result=null;request="";response=""}); Text("Полные записанные KWP-кадры (с заголовком и контрольной суммой)") }
@@ -94,6 +96,7 @@ fun MercedesKwpDtcDialog(onClose:()->Unit){
             OutlinedTextField(response,{if(it.length<=4096){response=it;result=null}},label={Text("Записанный ответ 58 / 7F")},modifier=Modifier.fillMaxWidth(),minLines=3)
             Button(onClick={result=if(completeFrames) MercedesKwpDtcDecoder.decodeFrames(request,response,tester,ecu) else MercedesKwpDtcDecoder.decode(request,response)},enabled=request.isNotBlank()&&response.isNotBlank()&&(!completeFrames||(tester.length==2&&ecu.length==2)),modifier=Modifier.fillMaxWidth()){Text("Разобрать коды")}
             result?.let{Text(MercedesKwpDtcDecoder.report(it))}
+            OutlinedButton(onClick={sessionOpen=true},modifier=Modifier.fillMaxWidth()){Text("Разобрать целую запись сеанса KWP")}
             Text("Не вводите VIN и идентификаторы. Нет автоматического сопоставления HEX с десятичными кодами панели Mercedes.")
         }
     },confirmButton={TextButton(onClick=onClose){Text("Закрыть")}})
