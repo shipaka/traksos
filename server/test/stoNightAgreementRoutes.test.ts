@@ -26,7 +26,9 @@ function fixture(enabled=true) {
   const call=async(method:string,body:unknown,authorization:string|undefined='Bearer '+token)=>{
     const m=r.match(method,path);
     if(!m)throw new Error('no_route');
-    return await m.route.handler({req:{headers:{authorization}},params:m.params,body});
+    return await m.route.handler({req:{headers:{authorization}},params:m.params,body}) as {
+      agreement:{proposedBy:string}|null;state:string|null;
+    };
   };
   return {r,call,reads:()=>reads};
 }
@@ -58,5 +60,5 @@ test('bearer is hashed and checked by live scoped store; stale binding maps to c
     (e:unknown)=>e instanceof HttpError&&e.status===409);
   const a=await f.call('POST',valid);
   assert.equal(a.state,'pending');
-  assert.equal(a.agreement.proposedBy,'customer');
+  assert.equal(a.agreement?.proposedBy,'customer');
 });
