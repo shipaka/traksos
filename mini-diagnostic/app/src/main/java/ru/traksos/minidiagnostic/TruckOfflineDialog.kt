@@ -64,6 +64,7 @@ fun TruckOfflineDialog(vehicleLabel:String,onClose:()->Unit) {
                 if(protocol==TruckOfflineProtocol.CAN_CAPTURE) {
                     Text("Нормализованная запись одной шины: время в мс, 8 HEX-цифр CAN ID (29 бит), затем байты. Не исходный формат Autocom.")
                     Text("Пример: 0 18FECA03 00 FF 9D 00 03 01 FF FF")
+                    Text("Также принимается классический candump -L с одной шины, например: (1000.020000) can0 18FECA03#00FF9D000301FFFF. CAN FD и RTR не поддерживаются.")
                 }
                 OutlinedTextField(input,{ if(it.length<=TruckOfflineReview.MAX_INPUT){input=it;result=null;saveStatus=""} },
                     label={Text(if(protocol==TruckOfflineProtocol.CAN_CAPTURE) "Строки записи CAN" else "HEX-данные ответа")},minLines=2,maxLines=5,modifier=Modifier.fillMaxWidth())
