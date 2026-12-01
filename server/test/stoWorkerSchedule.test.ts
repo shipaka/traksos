@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {moscowDay,shiftDayStart,parseShiftCommand,scheduleCoverage,shiftDayLoad,type ShiftDay} from '../src/domain/stoWorkerSchedule.ts';
 const id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
-const base={organizationId:id,centerId:id,periodId:id,workerId:id,requestId:id,expectedRevision:0,day:'2026-12-01'};
+const base={organizationId:id,centerId:id,periodId:id,workerId:id,requestId:id,expectedMembershipId:id,expectedRevision:0,day:'2026-12-01'};
 const stamp=(s:string)=>Date.parse(s+':00+03:00');
 test('strict revision, day, off and disjoint intervals',()=>{
   assert.equal(parseShiftCommand({...base,state:'off',intervals:[]}).state,'off');
