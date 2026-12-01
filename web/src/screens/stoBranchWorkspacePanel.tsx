@@ -1,14 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 import { get, getToken } from '../api.ts';
+import { StoResourceWorkspacePanel } from './stoResourceWorkspacePanel.tsx';
 import { branchStatuses, decodeStoBranchWorkspace, type StoBranchView } from './stoBranchWorkspaceView.ts';
 
 // Mount only with the verified organization from the parent session/capability.
 // This panel does NOT switch the legacy /api/base cabinet or its write actions.
-export function StoBranchWorkspacePanel(props:{enabled:boolean;organizationId:string|null;sessionScope:string}) {
+export function StoBranchWorkspacePanel(props:{enabled:boolean;organizationId:string|null;sessionScope:string;resourcesEnabled?:boolean}) {
   if(!props.enabled||!props.organizationId||!props.sessionScope)return null;
-  return <ScopedBranchPanel key={JSON.stringify([props.sessionScope,props.organizationId])} organizationId={props.organizationId}/>;
+  return <ScopedBranchPanel key={JSON.stringify([props.sessionScope,props.organizationId])} organizationId={props.organizationId} resourcesEnabled={props.resourcesEnabled===true}/>;
 }
-function ScopedBranchPanel({organizationId}:{organizationId:string}){
+function ScopedBranchPanel({organizationId,resourcesEnabled}:{organizationId:string;resourcesEnabled:boolean}){
   const [selected,setSelected]=useState<string|null>(null);
   const [generation,setGeneration]=useState(0);
   const [visible,setVisible]=useState(()=>document.visibilityState==='visible');
@@ -72,8 +73,9 @@ function ScopedBranchPanel({organizationId}:{organizationId:string}){
         {branchStatuses.map(([status,label])=><div className="row" key={status} style={{justifyContent:'space-between'}}>
           <span>{label}</span><b>{data.selected!.counts[status].toLocaleString('ru-RU')}</b>
         </div>)}
-        <span className="note">Снимок: {new Date(data.asOf).toLocaleString('ru-RU',{timeZone:'Europe/Moscow'})} МСК. Не учитывает загрузку ремонтных постов и финансы.</span>
+        <span className="note">Снимок: {new Date(data.asOf).toLocaleString('ru-RU',{timeZone:'Europe/Moscow'})} МСК. Эти счётчики не отражают загрузку постов и финансы.</span>
         <button type="button" className="btn ghost small" onClick={refresh}>Обновить показатели</button>
+        {resourcesEnabled&&<StoResourceWorkspacePanel key={organizationId+":"+data.selected.centerId} organizationId={organizationId} centerId={data.selected.centerId}/> }
       </>}
     </>}
   </section>;
