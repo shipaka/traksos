@@ -1,13 +1,15 @@
 package ru.traksos.minidiagnostic
 
 // Conservative offline subset of J1939-21 CMDT. No bus I/O.
-// One capture; independent sender/recipient pairs. Retransmission and zero-CTS
-// pause are deliberately unsupported; incomplete exchanges never become reports.
+// One capture; independent sender/recipient pairs. Supports CTS holds and
+// byte-identical retransmission at completed block boundaries only.
+// Incomplete exchanges never become reports. No full timing conformance claim.
 internal class TruckJ1939Cmdt {
     private data class Link(val sender: Int, val recipient: Int)
     private data class Pending(val pgn: Int, val length: Int, val packets: Int,
         val maxBlock: Int, val data: ByteArray, var last: Long,
-        var next: Int = 1, var granted: Int = 0)
+        var next: Int = 1, var granted: Int = 0, var highest: Int = 0,
+        var blockStart: Int = 1, var repeats: Int = 0, var held: Boolean = false)
     private val pending = linkedMapOf<Link, Pending>()
     private var lastTime = -1L
     private fun incomplete(link: Link, p: Pending, reason: String) =
@@ -16,7 +18,7 @@ internal class TruckJ1939Cmdt {
         require(now >= 0 && now >= lastTime)
         lastTime = now
         // Conservative offline capture-gap policy, not full J1939 timer conformance.
-        val expired = pending.filterValues { now - it.last > 1250L }
+        val expired = pending.filterValues { now - it.last > (if (it.held) 1050L else 1250L) }
         expired.keys.forEach { pending.remove(it) }
         return expired.map { (link,p) -> incomplete(link,p,"CMDT_CAPTURE_GAP") }
     }
@@ -49,7 +51,17 @@ internal class TruckJ1939Cmdt {
             if (b.drop(1+count).any { it != 255 }) {
                 fail(forward,"CMDT_PADDING"); return events
             }
-            payload.copyInto(p.data,offset,1,1+count)
+            if (p.next <= p.highest) {
+                if ((0 until count).any { p.data[offset+it] != payload[1+it] }) {
+                    fail(forward,"CMDT_RETRANSMIT_CONFLICT"); return events
+                }
+            } else {
+                if (p.next != p.highest+1) {
+                    fail(forward,"CMDT_SEQUENCE_OR_WINDOW"); return events
+                }
+                payload.copyInto(p.data,offset,1,1+count)
+                p.highest = p.next
+            }
             p.next++
             p.granted--
             p.last = now
@@ -74,15 +86,34 @@ internal class TruckJ1939Cmdt {
             }
             17 -> {
                 val p = pending[reverse] ?: return events
-                if (target != p.pgn || p.granted != 0 || b[1] !in 1..minOf(p.maxBlock,p.packets-p.next+1) ||
-                    b[2] != p.next || b[3] != 255 || b[4] != 255) {
+                if (target != p.pgn || p.granted != 0 || b[3] != 255 || b[4] != 255) {
                     fail(reverse,"CMDT_UNSUPPORTED_OR_INVALID_CTS"); return events
                 }
-                p.granted = b[1]; p.last = now
+                if (b[1] == 0) {
+                    // Hold has no data grant; only the reserved next-packet
+                    // field (FF) is supported by this conservative decoder.
+                    if (b[2] != 255 || p.highest == p.packets) {
+                        fail(reverse,"CMDT_INVALID_HOLD"); return events
+                    }
+                    p.held = true; p.last = now
+                    return events
+                }
+                val start = b[2]
+                if (start !in p.blockStart..minOf(p.packets,p.next) ||
+                    b[1] !in 1..minOf(p.maxBlock,p.packets-start+1)) {
+                    fail(reverse,"CMDT_UNSUPPORTED_OR_INVALID_CTS"); return events
+                }
+                if (start <= p.highest) {
+                    if (++p.repeats > 2) {
+                        fail(reverse,"CMDT_RETRANSMIT_LIMIT"); return events
+                    }
+                }
+                p.blockStart = start; p.next = start; p.granted = b[1]
+                p.held = false; p.last = now
             }
             19 -> {
                 val p = pending[reverse] ?: return events
-                if (target != p.pgn || p.next != p.packets+1 || p.granted != 0 ||
+                if (target != p.pgn || p.next != p.packets+1 || p.highest != p.packets || p.granted != 0 || p.held ||
                     (b[1] or (b[2] shl 8)) != p.length || b[3] != p.packets || b[4] != 255) {
                     fail(reverse,"CMDT_INVALID_ACK"); return events
                 }
