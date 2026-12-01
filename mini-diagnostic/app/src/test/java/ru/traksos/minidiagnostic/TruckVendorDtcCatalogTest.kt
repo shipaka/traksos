@@ -4,7 +4,7 @@ import org.junit.Test
 class TruckVendorDtcCatalogTest {
     @Test fun exactKeysAreUniqueAndSourced() {
         val rows=TruckVendorDtcCatalog.entries
-        assertEquals(294,rows.size)
+        assertEquals(416,rows.size)
         assertEquals(rows.size,rows.map { listOf(it.family,it.spn,it.fmi,it.sid) }.distinct().size)
         assertTrue(rows.all { it.family.source.startsWith("https://") })
     }
@@ -50,6 +50,17 @@ class TruckVendorDtcCatalogTest {
         assertNotNull(c.lookup(TruckVendorFamily.DETROIT_GHG14_THROTTLE,91,10,null))
         assertNull(c.lookup(TruckVendorFamily.VOLVO_MACK_EGR_NA,91,10,null))
         assertFalse(TruckCatalog.liveReadAllowed())
+    }
+    @Test fun fullerIsSeparateFromUltrashift() {
+        val c=TruckVendorDtcCatalog
+        val f=TruckVendorFamily.EATON_FULLER_ADVANTAGE
+        assertEquals(122,c.entries.count { it.family==f })
+        assertTrue(c.lookup(f,639,12,null)!!.description.startsWith("FC 74:"))
+        assertNotNull(c.lookup(f,629,12,null))
+        assertNull(c.lookup(f,629,1,null)) // no faults found
+        assertNull(c.lookup(f,770,7,null)) // splitter is not in this edition's index
+        assertNull(c.lookup(f,5052,3,null)) // Gen2 only, no generic profile
+        assertNull(c.lookup(f,639,12,231))
     }
     @Test fun ecasRequiresOriginalSid() {
         val c=TruckVendorDtcCatalog

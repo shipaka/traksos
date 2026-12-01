@@ -4,10 +4,10 @@ import org.junit.Test
 class TruckBulletinCatalogTest {
     @Test fun entriesUniqueAndSourced() {
         val rows=TruckBulletinCatalog.entries
-        assertEquals(60,rows.size)
+        assertEquals(198,rows.size)
         assertEquals(rows.size,rows.map { it.family to it.code }.distinct().size)
         assertTrue(rows.filter { it.family!=BulletinFamily.SCANIA_EMS_S6 && it.family!=BulletinFamily.KAMAZ_EDC7_BLINK && it.family!=BulletinFamily.WEICHAI_EDC17 && it.family!=BulletinFamily.WEICHAI_WISE15C && it.family!=BulletinFamily.SINOTRUK_MC_CHINA_VI && it.family!=BulletinFamily.EATON_FULLER_ADVANTAGE && it.family!=BulletinFamily.EATON_ULTRASHIFT_PLUS }.all { it.source.startsWith("https://static.nhtsa.gov/") })
-        assertEquals(8,rows.count { it.family==BulletinFamily.SCANIA_EMS_S6 })
+        assertEquals(146,rows.count { it.family==BulletinFamily.SCANIA_EMS_S6 })
     }
     @Test fun scaniaOldCodesDoNotConvertAcrossFormats() {
         val c=TruckBulletinCatalog
@@ -16,6 +16,17 @@ class TruckBulletinCatalogTest {
         assertNull(c.lookup(BulletinFamily.SCANIA_EMS_S6,"SPN 4102 FMI 0"))
         assertNull(c.lookup(BulletinFamily.SCANIA_EMS_S6,"4103"))
         assertNull(c.lookup(BulletinFamily.VOLVO_ISHIFT_CD,"4102"))
+    }
+    @Test fun scaniaRangesKeepScopeAndAmbiguity() {
+        val c=TruckBulletinCatalog
+        val f=BulletinFamily.SCANIA_EMS_S6
+        assertTrue(c.lookup(f,"1100")!!.description.contains("оба"))
+        assertTrue(c.lookup(f,"c706")!!.description.contains("16-литровое"))
+        assertNull(c.lookup(f,"C707"))
+        assertNull(c.lookup(f,"ES00")) // unclear transcription
+        assertNull(c.lookup(f,"0")) // no fault
+        assertNull(c.lookup(f,"58")) // flash code is not ECU DTC
+        assertNull(c.lookup(BulletinFamily.WEICHAI_EDC17,"C706"))
     }
     @Test fun oemIndexDoesNotClaimVehicleCoverage() {
         assertEquals(6,TruckOemSourceIndex.entries.size)
