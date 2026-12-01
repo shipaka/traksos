@@ -13,6 +13,11 @@ export function registerFleetMechanicDeskRoutes(r:Router,desk:FleetMechanicDesk)
   });
   r.get(root+'/:vehicleId/overview',true,(c:AuthedCtx)=>
     desk.overview(c.user,c.params.organizationId,c.params.vehicleId));
+  r.get(root+'/:vehicleId/maintenance',true,(c:AuthedCtx)=>
+    desk.maintenance(c.user,c.params.organizationId,c.params.vehicleId));
+  r.get(root+'/:vehicleId/repairs',true,(c:AuthedCtx)=>
+    desk.repairs(c.user,c.params.organizationId,c.params.vehicleId,
+      parse(z.enum(['all','active']),c.query.get('filter')??'all')));
   r.get(root+'/:vehicleId/tasks',true,(c:AuthedCtx)=>
     desk.tasks(c.user,c.params.organizationId,c.params.vehicleId,{
       after:c.query.get('after')??undefined,filter:c.query.get('filter')??undefined,

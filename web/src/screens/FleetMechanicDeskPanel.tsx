@@ -5,6 +5,8 @@ import {mechanicDeskApi as api,outcomeLabels,statusLabels,type Vehicle,type Revi
 
 import {MechanicTaskPanel} from './MechanicTaskPanel.tsx';
 
+import {MechanicServicePanels} from './MechanicServicePanels.tsx';
+
 const authEvents=['traksos-auth-external-change','traksos-auth-expired'];
 const date=(v:string)=>new Date(v).toLocaleString('ru-RU');
 
@@ -89,8 +91,8 @@ function VehicleDesk({org,vehicle,close}:{org:string;vehicle:Vehicle;close:()=>v
             {all&&<SheetList org={org} vehicleId={vehicle.id} open={setSheet}/>}
             {sheet&&<SheetHistory key={sheet} org={org} vehicleId={vehicle.id} sheet={sheet} close={()=>setSheet(null)}/>}
           </>}
-        <div className="card stack"><b>Активные ремонты</b><p className="note">Источник пока не подключён к правам механика.</p></div>
-        <div className="card stack"><b>Ближайшие ТО и техосмотр</b><p className="note">Источник пока не подключён к правам механика.</p></div>
+        <MechanicServicePanels org={org} vehicleId={vehicle.id}
+          maintenanceEnabled={data.data.maintenance.state==='separate_read'} repairsEnabled={data.data.repairs.state==='separate_read'}/>
         <MechanicTaskPanel org={org} vehicleId={vehicle.id} overview={data.data.tasks}/>
       </>}
   </section>;
