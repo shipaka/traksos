@@ -2,7 +2,7 @@ import {createHash,randomBytes,createCipheriv,createDecipheriv} from 'node:crypt
 import {z} from 'zod';
 import {config} from '../config.ts';
 import type {Db,Queryable} from '../db/index.ts';
-import {bad,conflict,forbidden,notFound,type AuthUser} from '../http/router.ts';
+import {bad,conflict,forbidden,notFound,HttpError,type AuthUser} from '../http/router.ts';
 import {odometerKm,projectOdometerWindow,type OdometerPoint,type OdometerWindow} from '../domain/fleetOdometerWindow.ts';
 
 const uuid=z.string().uuid().refine(v=>v===v.toLowerCase());
@@ -48,15 +48,25 @@ const iso=(v:Date|string)=>new Date(v).toISOString();
 type ReviewRow={id:string;status:string;observed_at:Date|string;input_value:number;input_unit:string;
   confirmed_km:number|null;continuity:string|null;review_note:string|null;reviewed_at:Date|string|null;
   segment_id:string|null;previous_id:string|null};
+// Production composition must provide a bounded full decoder/validator (not
+// merely MIME magic bytes). It must reject malformed or oversized dimensions.
+export type OdometerPhotoValidator=(mime:string,body:Buffer)=>Promise<void>;
 export class FleetOdometerEvidence {
-  constructor(private readonly db:Db){}
+  constructor(private readonly db:Db,private readonly validatePhoto:OdometerPhotoValidator){}
+  async capability(actor:AuthUser,vehicleId:string){
+    if(!uuid.safeParse(vehicleId).success)return {submit:false,review:false};
+    try{return await this.db.tx(async q=>{
+      const {owner}=await this.scope(q,actor,vehicleId,false);
+      return {submit:true,review:owner};
+    });}catch(e){if(e instanceof HttpError&&(e.status===403||e.status===404))return {submit:false,review:false};throw e;}
+  }
   private async scope(q:Queryable,actor:AuthUser,vehicleId:string,ownerOnly:boolean){
     if(this.db.driver!=='pg'||actor.status!=='active'||!uuid.safeParse(actor.id).success)throw forbidden();
     // Vehicle-first matches legacy assignment and organization scope locking.
     const v=await q.one<Vehicle>(`select id,owner_id,driver_id,
       fleet_odometer_scope_since::text as scope_since,driver_since::text as driver_since
       from vehicles where id=$1 for update`,[vehicleId]);
-    if(!v)throw notFound('Машина не найдена');
+    if(!v)throw forbidden();
     const users=await q.query<Account>(`select id,roles,status,owner_id,deleted_at,delete_requested_at,admin_preview_until
       from users where id=any($1::uuid[]) order by id for share`,[[...new Set([actor.id,v.owner_id])]]);
     const a=users.find(u=>u.id===actor.id),o=users.find(u=>u.id===v.owner_id);
@@ -70,6 +80,7 @@ export class FleetOdometerEvidence {
   async submit(actor:AuthUser,input:unknown){
     const p=submission.safeParse(input);if(!p.success)throw bad('validation','Проверьте пробег, дату и фото');
     const s=p.data,photo=parsePhoto(s.photo);
+    await this.validatePhoto(photo.mime,Buffer.from(photo.b));
     return this.db.tx(async q=>{
       const {v,owner}=await this.scope(q,actor,s.vehicleId,false);
       // Compare in PostgreSQL at full timestamp precision, not truncated JS dates.
@@ -78,15 +89,15 @@ export class FleetOdometerEvidence {
         and ($3::boolean or (driver_since is not null and $1::timestamptz>=driver_since))) as ok
         from vehicles where id=$2`,[s.observedAt,v.id,owner]);
       if(eligible?.ok!==true)throw conflict('odometer_observation_scope','Дата не относится к текущему периоду доступа');
-      const prior=await q.one<{id:string;observed_at:Date|string;input_value:number;input_unit:string;sha256:string}>(`select id,observed_at,input_value,input_unit,sha256
-        from fleet_odometer_evidence where vehicle_id=$1 and owner_id=$2 and submitted_by=$3 and request_key=$4
-        and invalidated_at is null`,[v.id,v.owner_id,actor.id,s.requestKey]);
+      const prior=await q.one<{id:string;observed_at:Date|string;input_value:number;input_unit:string;sha256:string;invalidated_at:Date|null}>(`select id,observed_at,input_value,input_unit,sha256,invalidated_at
+        from fleet_odometer_evidence where vehicle_id=$1 and owner_id=$2 and submitted_by=$3 and request_key=$4`,[v.id,v.owner_id,actor.id,s.requestKey]);
       if(prior){
+        if(prior.invalidated_at)throw conflict('odometer_request_reused');
         if(iso(prior.observed_at)!==s.observedAt||prior.input_value!==s.value||prior.input_unit!==s.unit||prior.sha256!==photo.sha)
           throw conflict('odometer_request_reused');
         return {id:prior.id,replayed:true};
       }
-      if(await q.one('select id from fleet_odometer_evidence where vehicle_id=$1 and owner_id=$2 and sha256=$3 and invalidated_at is null',[v.id,v.owner_id,photo.sha]))
+      if(await q.one('select id from fleet_odometer_evidence where vehicle_id=$1 and owner_id=$2 and sha256=$3',[v.id,v.owner_id,photo.sha]))
         throw conflict('odometer_photo_reused','Эта фотография уже зарегистрирована');
       const count=await q.one<{n:number}>(`select count(*)::int as n from fleet_odometer_evidence
         where vehicle_id=$1 and owner_id=$2 and invalidated_at is null and status='pending'`,[v.id,v.owner_id]);

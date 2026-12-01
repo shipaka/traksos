@@ -5,6 +5,7 @@ import { z } from 'zod';
 import type { Db } from './db/index.ts';
 import { registerVehicleMaintenancePassportRoutes } from './http/vehicleMaintenancePassportRoutes.ts';
 import { registerFleetCostRoutes } from './http/fleetCostRoutes.ts';
+import { registerFleetOdometerRoutes,isFleetOdometerUpload,FLEET_ODOMETER_UPLOAD_LIMIT,type FleetOdometerOptions } from './http/fleetOdometerRoutes.ts';
 import { Router, parse, readBody, send, errorBody, forbidden, bad, notFound, HttpError, type Ctx, type AuthedCtx } from './http/router.ts';
 import { Hub } from './realtime/hub.ts';
 import type { SmsProvider } from './providers/sms.ts';
@@ -86,6 +87,8 @@ export interface Deps {
   vehicleMaintenancePassportEnabled?: boolean;
   /** Explicit opt-in; production composition leaves this disabled. */
   fleetCostComparisonEnabled?: boolean;
+  /** Explicit staged opt-in requires durable budget and full photo validator. */
+  fleetOdometer?: FleetOdometerOptions;
 }
 
 const money = z.number().int().nonnegative();
@@ -178,6 +181,7 @@ export function createApp(d: Deps) {
   const r = new Router();
   const maintenancePassportRegistered=registerVehicleMaintenancePassportRoutes(r,d.db,{enabled:d.vehicleMaintenancePassportEnabled===true});
   registerFleetCostRoutes(r,d.db,{enabled:d.fleetCostComparisonEnabled===true});
+  const odometerRegistered=registerFleetOdometerRoutes(r,d.db,d.fleetOdometer);
   // Public network coverage is opt-in, stationary-only and actually verified.
   // All existing entries default to private; no current mobile performer GPS.
   r.get('/api/public/partner-map', false, () => publicPartnerMap.list());
@@ -1870,7 +1874,15 @@ export function createApp(d: Deps) {
     try {
       const m = r.match(req.method ?? 'GET', url.pathname);
       if (!m) throw notFound('Нет такого адреса');
-      const limit = url.pathname === '/api/performer/documents' || /^\/api\/insurance\/requests\/[^/]+\/policy$/.test(url.pathname)
+      const odometerUpload=odometerRegistered&&isFleetOdometerUpload(req.method??'GET',url.pathname);
+      // Do not increase the anonymous body allowance. Authenticate this new
+      // large upload before reading its body; other routes retain their flow.
+      const uploadUser=odometerUpload?await auth.authenticate(bearer(req)):null;
+      if(odometerUpload&&!uploadUser)return send(res,401,{error:'unauthorized',message:'Войдите по номеру телефона'},cors);
+      if(odometerUpload&&uploadUser&&(uploadUser.status!=='active'||
+        !((uploadUser.owner_id===null&&uploadUser.roles.includes('client')&&!uploadUser.roles.includes('driver'))||
+          (uploadUser.owner_id!==null&&uploadUser.roles.includes('driver')))))throw forbidden();
+      const limit = odometerUpload?FLEET_ODOMETER_UPLOAD_LIMIT:url.pathname === '/api/performer/documents' || /^\/api\/insurance\/requests\/[^/]+\/policy$/.test(url.pathname)
         ? 8_000_000 : /^\/api\/orders\/[^/]+\/photos$/.test(url.pathname)
           ? 2_200_000 : 1_000_000;
       const rawBody = ['POST', 'PUT', 'PATCH'].includes(req.method!) ? await readBody(req, limit) : '';
@@ -1878,7 +1890,7 @@ export function createApp(d: Deps) {
       if (rawBody) {
         try { body = JSON.parse(rawBody); } catch { throw bad('bad_json', 'Тело запроса — JSON'); }
       }
-      const user = await auth.authenticate(bearer(req));
+      const user = odometerUpload?uploadUser:await auth.authenticate(bearer(req));
       if (user?.roles.includes('insurer') && !user.roles.some((r) => r === 'admin' || r === 'moderator') &&
           /^\/api\/(orders|vehicles|fleet|performer|base|services|bookings|qr)(?:\/|$)/.test(url.pathname))
         throw forbidden('Страховой аккаунт не является клиентским или рабочим кабинетом');
