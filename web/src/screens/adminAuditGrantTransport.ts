@@ -19,7 +19,7 @@ type Pending={signal:AbortSignal;session:string;bearer:string;started:number;exp
 function decode(x:unknown){
   if(!x||typeof x!=='object'||Array.isArray(x)||Object.getPrototypeOf(x)!==Object.prototype)return null;
   const r=x as Record<string,unknown>,keys=['status','fromMs','toMs','proof','ttlMs'];
-  if(Object.keys(r).length!==keys.length||!keys.every(k=>Object.hasOwn(r,k))||r.status!=='available'||r.ttlMs!==TTL||
+  if(Object.keys(r).length!==keys.length||!keys.every(k=>Object.prototype.hasOwnProperty.call(r,k))||r.status!=='available'||r.ttlMs!==TTL||
     !time(r.fromMs)||!time(r.toMs)||r.toMs<=r.fromMs||r.toMs-r.fromMs>31*86400000||r.fromMs%(r.toMs-r.fromMs)!==0||
     typeof r.proof!=='string'||!/^g1\.(0|[1-9][0-9]{0,15})\.[0-9a-f]{32}\.[0-9a-f]{64}$/.test(r.proof))return null;
   return {fromMs:r.fromMs,toMs:r.toMs,proof:r.proof};
