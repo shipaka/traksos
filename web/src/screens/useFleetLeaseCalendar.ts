@@ -52,7 +52,7 @@ export function useFleetLeaseCalendar(grant:LeaseCalendarContext|null,read:Lease
       window.removeEventListener('traksos-auth-external-change',invalidate);
       window.removeEventListener('traksos-auth-expired',invalidate);
       window.removeEventListener('traksos-connection',connection);
-      invalidate();
+      controller.suspend();
     };
   },[controller]);
 
