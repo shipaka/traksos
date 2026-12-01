@@ -3,6 +3,7 @@ import { type ConnectivityNote, type NoteScope, type SignalObservation,
   validScope, scopeKey, createNote, confirmsNote } from '../roadConnectivityNote.ts';
 import { readPending, savePending, clearConfirmed, prepareLocalRecovery, assertRoadLocalSession, type RoadLocalRecovery, type RoadStorageFence } from '../roadConnectivityStore.ts';
 import {localCurrent} from '../roadConnectivityLocalFence.ts';
+import {createRoadWakeCheck,subscribeRoadLocalWake} from '../roadConnectivityWake.ts';
 import type {RoadLocalSession} from '../roadConnectivitySession.ts';
 type Props = {
   enabled: boolean; scope: NoteScope; sessionGeneration: string; storageKey: CryptoKey; session:RoadLocalSession;
@@ -24,6 +25,7 @@ export function RoadConnectivityNote(props: Props) {
 function NoteForScope({scope,allowNew,isCurrent,send,storageKey,session}: Props) {
   const [pending,setPending] = useState<ConnectivityNote|null>(null);
   const [ready,setReady] = useState(false);
+  const [unavailable,setUnavailable] = useState(false);
   const [recovery,setRecovery] = useState<RoadLocalRecovery|null>(null);
   const [confirmedDiscard,setConfirmedDiscard] = useState(false);
   const [busy,setBusy] = useState(false);
@@ -45,15 +47,17 @@ function NoteForScope({scope,allowNew,isCurrent,send,storageKey,session}: Props)
     const fence:RoadStorageFence={storageKey,session,signal:lifetime.signal,current:()=>live.current&&generation.current===epoch&&currentRef.current()};
     localFence.current=fence;
     const invalidate=()=>{
-      lifetime.abort(); controller.current?.abort(); autoRef.current=false;
+      lifetime.abort(); controller.current?.abort(); autoRef.current=false; setUnavailable(true);
       setAuto(false); setPending(null); setReady(false); setBusy(false); setRecovery(null); setConfirmedDiscard(false); setMessage('');
     };
+    const watcher=createRoadWakeCheck(()=>assertRoadLocalSession(currentScope.current,fence),()=>localCurrent(fence),invalidate);
+    const unsubscribe=subscribeRoadLocalWake(watcher.wake);
     window.addEventListener('traksos-auth-session-change',invalidate);
     void readPending(currentScope.current,fence).then(note => {
       if(localCurrent(fence)){setPending(note);setReady(true);}
     }).catch(()=>{if(localCurrent(fence))
       setMessage('Не удалось прочитать локальную отметку. Отправка недоступна.');});
-    return ()=>{live.current=false;generation.current++;lifetime.abort();
+    return ()=>{live.current=false;generation.current++;watcher.stop();unsubscribe();lifetime.abort();
       controller.current?.abort();localFence.current=null;
       window.removeEventListener('traksos-auth-session-change',invalidate);};
   }, []);
@@ -146,6 +150,7 @@ function NoteForScope({scope,allowNew,isCurrent,send,storageKey,session}: Props)
     window.addEventListener('online',reconnect);
     return ()=>window.removeEventListener('online',reconnect);
   },[]);
+  if(unavailable)return <section className="card stack" aria-label="Связь в районе поломки"><b>Локальные отметки недоступны</b><div className="sub" role="status">Не удалось подтвердить текущий локальный контекст. Откройте заявку заново.</div></section>;
   if(!allowNew && ready && !pending)return null;
   return <section className="card stack" aria-label="Связь в районе поломки">
     <b>Связь в районе поломки</b>
