@@ -8,6 +8,7 @@ type Attempt={command:Command;attempt:number};
 export type StoDurableCapability={recovery:StoTimeRecovery;fence:(context:StoTimeCommandContext)=>StoRecoveryFence};
 type Current=()=>boolean;
 type Send=(command:Command)=>Promise<unknown>;
+const dispatched=new WeakMap<StoTimeCommandCoordinator,number>();
 type ReceiptLookup=(lookup:StoRecoveryEnvelope['lookup'])=>Promise<unknown>;
 function current(check:Current){try{return check()===true;}catch{return false;}}
 function exactFence(cap:StoDurableCapability,context:StoTimeCommandContext,check:Current){
@@ -25,6 +26,9 @@ export async function dispatchStoDurableAttempt(coordinator:StoTimeCommandCoordi
     return !!p&&p.phase==='sending'&&p.attempt===attempt.attempt&&p.command===attempt.command&&
       sameStoTimeContext(p.context,context)&&current(check);
   };
+  if((dispatched.get(coordinator)??0)>=attempt.attempt)return false;
+  if(!active())return false;
+  dispatched.set(coordinator,attempt.attempt);
   try{
     if(!active()||!current(freshBeforeSend))throw Error('command no longer current');
     const f=exactFence(cap,context,active);
