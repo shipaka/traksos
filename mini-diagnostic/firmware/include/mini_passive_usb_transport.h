@@ -39,8 +39,8 @@ public:
         }
         Frame f{};for(std::size_t i=0;i<f.size();++i)f[i]=bytes[i];
         const auto state=receiver_.accept(f,now);
-        if(state==State::Failed){close();return false;}
-        if(state==State::More)return true;
+        if(state==MiniAuthBle::State::Failed){close();return false;}
+        if(state==MiniAuthBle::State::More)return true;
         Body in{};std::size_t size=0;
         if(!receiver_.take(now,in,size)){close();return false;}
         receiving_=false;bool ok=false;
