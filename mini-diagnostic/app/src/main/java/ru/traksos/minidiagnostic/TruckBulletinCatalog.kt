@@ -35,7 +35,10 @@ enum class BulletinFamily(val title: String, val scope: String) {
     RENAULT_PREMIUM_DXI11_2009_ENGINE_OBS("Renault Premium DXi 11 2009 — MID 128","Наблюдавшиеся коды в опубликованном отчёте Delphi DS150E 2014R2, стр. 1–2. Не заводская полная таблица; точный ЭБУ и ПО неизвестны. Не переносить на другие модели."),
     RENAULT_PREMIUM_2009_EBS_BASIC_OBS("Renault Premium 2009 — MID 136 EBS Basic+","Отчёт Delphi DS150E 2014R2, стр. 2–4; конфигурация Basic+ 4x2 rigid с помощью трогания на уклоне. Наблюдавшиеся коды; не универсальная таблица EBS."),
     RENAULT_PREMIUM_2009_AIR_DRYER_OBS("Renault Premium 2009 — MID 185 осушитель","Отчёт Delphi DS150E 2014R2, стр. 4; электронный осушитель. Наблюдавшиеся коды; не универсальная таблица APM."),
-    DONGFENG_D310_CUMMINS_CHINA_IV("Dongfeng D310 / Cummins China IV","Dongfeng D310.K20R.H1108, стр. 171–178, Cummins China IV. Полный код FC + SPN/FMI по данной таблице. Русский перевод содержит противоречия; конкретный ЭБУ и версию сверить по заводской документации. Не универсальный Cummins.")
+    DONGFENG_D310_CUMMINS_CHINA_IV("Dongfeng D310 / Cummins China IV","Dongfeng D310.K20R.H1108, стр. 171–178, Cummins China IV. Полный код FC + SPN/FMI по данной таблице. Русский перевод содержит противоречия; конкретный ЭБУ и версию сверить по заводской документации. Не универсальный Cummins."),
+    WEICHAI_WISE10_EXTENDED("Weichai WISE10 — расширенные DTC","Предварительная таблица дилера «Техника Востока», стр. 1–2. Полный семисимвольный DTC и SPN/FMI. Точное поколение, экологический класс и ПО требуют сверки; не переносить на WISE10A/B или WISE13A."),
+    WEICHAI_WISE13A_EXTENDED("Weichai WISE13A — расширенные DTC","Предварительный справочник НБР, стр. 1–2. Полный семисимвольный DTC и SPN/FMI; перевод и применимость конкретной версии требуют заводской сверки."),
+    FAST_AMT_EXTENDED("FAST AMT — расширенные DTC","Предварительный справочник НБР, стр. 1. Полный семисимвольный DTC и SPN/FMI; точная модель КПП/TCU не установлена. Не переносить на другие FAST или Eaton/ZF.")
 }
 data class TruckBulletinCode(val family: BulletinFamily,val code: String,val description: String,val source: String)
 object TruckBulletinCatalog {
@@ -579,7 +582,7 @@ object TruckBulletinCatalog {
         TruckBulletinCode(BulletinFamily.MB_LEGACY_GS,"4442","Ход сцепления: КЗ на плюс","https://procarmanuals.com/mercedes-actros-gs-fault-codes"),
         TruckBulletinCode(BulletinFamily.MB_LEGACY_GS,"4443","Ход сцепления: сбой датчика","https://procarmanuals.com/mercedes-actros-gs-fault-codes"),
         TruckBulletinCode(BulletinFamily.MB_LEGACY_GS,"4444","Ход сцепления: вне допуска","https://procarmanuals.com/mercedes-actros-gs-fault-codes")
-    ) + CumminsAllisonReference.bulletinEntries + DafLegacyZfReference.entries + ManDafBodyBrakeReference.entries + ManZbrDafDmciReference.entries + ManEdcFfrReference.entries + IvecoRenaultReference.entries + DongfengCumminsChinaIvReference.entries + WeichaiReferenceExpansion.entries
+    ) + CumminsAllisonReference.bulletinEntries + DafLegacyZfReference.entries + ManDafBodyBrakeReference.entries + ManZbrDafDmciReference.entries + ManEdcFfrReference.entries + IvecoRenaultReference.entries + DongfengCumminsChinaIvReference.entries + WeichaiReferenceExpansion.entries + ChineseExtendedDtcReference.entries
     init { require(entries.distinctBy{it.family to it.code}.size==entries.size) }
     // Preserve all code components. No conversion of P-code suffixes or MID/PID to SPN.
     fun lookup(family: BulletinFamily,input: String): TruckBulletinCode? {

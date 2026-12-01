@@ -21,6 +21,9 @@ object TruckReferenceExport {
                 BulletinFamily.RENAULT_PREMIUM_2009_EBS_BASIC_OBS,
                 BulletinFamily.RENAULT_PREMIUM_2009_AIR_DRYER_OBS -> "observed_report_mid_code"
                 BulletinFamily.DONGFENG_D310_CUMMINS_CHINA_IV -> "manufacturer_fc_spn_fmi"
+                BulletinFamily.WEICHAI_WISE10_EXTENDED,
+                BulletinFamily.WEICHAI_WISE13A_EXTENDED,
+                BulletinFamily.FAST_AMT_EXTENDED -> "extended_dtc_spn_fmi"
                 else -> "literal"
             }, it.code,
                 it.description, it.source, it.family.scope)
