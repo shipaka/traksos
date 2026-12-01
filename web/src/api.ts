@@ -9,9 +9,16 @@ const store = {
 };
 
 let token: string | null = store.get('traksos.token');
+// A bearer may return to its previous value after an intervening sign-out.
+// A request belongs to one in-memory session epoch, not just its bearer.
+let sessionEpoch = 0;
+const isCurrentSession = (bearer: string | null, epoch: number) =>
+  token === bearer && sessionEpoch === epoch;
 export const getToken = () => token;
 export function setToken(t: string | null) {
-  if (token !== t) {
+  const changed=token!==t;
+  if (changed) {
+    sessionEpoch++;
     disconnectWs();
     // A failed POST retains its idempotency key in module memory as well as
     // sessionStorage. NEVER reuse that key for another signed-in account.
@@ -23,6 +30,7 @@ export function setToken(t: string | null) {
   }
   token = t;
   store.set('traksos.token', t);
+  if(changed)window.dispatchEvent(new Event('traksos-auth-session-change'));
 }
 
 // Different browser tabs share localStorage but each JS bundle keeps its own
@@ -57,16 +65,21 @@ function assertSandboxOrigin() {
     throw new ApiError(403, 'sandbox_wrong_origin', 'Тестовые запросы не могут обращаться к другому серверу');
 }
 
-export async function api<T = any>(method: string, path: string, body?: unknown, options?: { idempotencyKey?: string }): Promise<T> {
+export async function api<T = any>(method: string, path: string, body?: unknown, options?: { idempotencyKey?: string; signal?: AbortSignal }): Promise<T> {
   assertSandboxOrigin();
+  const caller=options?.signal;
+  if(caller?.aborted)throw new ApiError(409,'request_aborted','Запрос отменён');
   // Bind authentication to THIS request, not to a token that may have been
   // replaced by a successful login while its response was in flight.
   const requestToken = token;
+  const requestEpoch = sessionEpoch;
   let r: Response, j: any;
   // The deadline includes both headers AND the complete response body.
   // A peer can send headers promptly and then stop transmitting JSON.
   const timeout = new AbortController();
   const timer = setTimeout(() => timeout.abort(), method === 'GET' ? 12_000 : 30_000);
+  const abortCaller=()=>timeout.abort();
+  caller?.addEventListener('abort',abortCaller,{once:true});
   try {
     r = await fetch(API_URL + path, {
       method,
@@ -86,21 +99,26 @@ export async function api<T = any>(method: string, path: string, body?: unknown,
   } catch {
     // A request that failed after another login is an obsolete request, NOT
     // proof that the newly signed-in account is offline.
-    if (token !== requestToken)
+    if (!isCurrentSession(requestToken, requestEpoch))
       throw new ApiError(409, 'session_changed', 'Сессия изменилась. Откройте раздел снова.');
+    if(caller?.aborted)throw new ApiError(409,'request_aborted','Запрос отменён');
     window.dispatchEvent(new CustomEvent('traksos-connection', { detail: { online: false } }));
     throw new ApiError(0, 'network', 'Нет связи с сервером. Проверьте интернет.');
   } finally {
     clearTimeout(timer);
+    caller?.removeEventListener('abort',abortCaller);
   }
-  if (token === requestToken)
+  if (!isCurrentSession(requestToken, requestEpoch))
+    throw new ApiError(409, 'session_changed', 'Сессия изменилась. Откройте раздел снова.');
+  if(caller?.aborted)throw new ApiError(409,'request_aborted','Запрос отменён');
+  if (isCurrentSession(requestToken, requestEpoch))
     window.dispatchEvent(new CustomEvent('traksos-connection', { detail: { online: true } }));
   // Response payloads belong to the account that sent the request. Even a
   // successful 200 from an old session must not populate the new account's
   // shared React views after logout or a different sign-in.
-  if (token !== requestToken)
+  if (!isCurrentSession(requestToken, requestEpoch))
     throw new ApiError(409, 'session_changed', 'Сессия изменилась. Откройте раздел снова.');
-  if (r.status === 401 && requestToken && token === requestToken) {
+  if (r.status === 401 && requestToken && isCurrentSession(requestToken, requestEpoch)) {
     setToken(null);
     // The app must drop the cached workspace immediately; a hash redirect
     // alone leaves the old React identity mounted until a manual reload.
@@ -153,8 +171,9 @@ export async function postOrder<T = any>(body: unknown): Promise<T> {
   // Hashing the request is async on mobile WebView. If another tab logs in
   // while it runs, never submit THIS user's unfinished form as the new user.
   const orderToken = token;
+  const orderEpoch = sessionEpoch;
   const fingerprint = await fingerprintOrder(body);
-  if (orderToken !== token)
+  if (!isCurrentSession(orderToken, orderEpoch))
     throw new ApiError(409, 'session_changed', 'Сессия изменилась. Проверьте заявку перед отправкой.');
   const now = Date.now();
   let saved = fallbackPending;
@@ -174,6 +193,8 @@ export async function postOrder<T = any>(body: unknown): Promise<T> {
   // A timeout can mean the server already created the order. Keep the key on
   // *every* error until the user retries this exact unchanged form.
   const result = await api<T>('POST', '/api/orders', body, { idempotencyKey: pending.key });
+  if (!isCurrentSession(orderToken, orderEpoch))
+    throw new ApiError(409, 'session_changed', 'Сессия изменилась. Откройте раздел снова.');
   if (fallbackPending?.key === pending.key) fallbackPending = null;
   try {
     const item = sessionStorage.getItem('traksos.pendingOrder');
@@ -301,6 +322,7 @@ export async function authedImage(
 ) {
   assertSandboxOrigin();
   const requestToken = token;
+  const requestEpoch = sessionEpoch;
   // Keep cancellation active until the last byte is read. A photo request
   // without a component signal must also have a finite network deadline.
   const controller = new AbortController();
@@ -317,7 +339,7 @@ export async function authedImage(
       signal: controller.signal,
     });
     // Private images can finish downloading after sign-out or account switch.
-    if (token !== requestToken)
+    if (!isCurrentSession(requestToken, requestEpoch))
       throw new ApiError(409, 'session_changed', 'Сессия изменилась. Откройте фото снова.');
     if (r.status === 401 && requestToken) {
       setToken(null);
@@ -326,7 +348,7 @@ export async function authedImage(
     }
     if (!r.ok) throw new ApiError(r.status, 'image', 'Не удалось загрузить фото');
     const data = await r.blob();
-    if (token !== requestToken)
+    if (!isCurrentSession(requestToken, requestEpoch))
       throw new ApiError(409, 'session_changed', 'Сессия изменилась. Откройте фото снова.');
     if (caller?.aborted)
       throw new ApiError(0, 'aborted', 'Загрузка фотографии отменена');
@@ -339,7 +361,7 @@ export async function authedImage(
     // Preserve the original HTTP error (including the current session's
     // 401, which intentionally clears its token above).
     if (error instanceof ApiError) throw error;
-    if (token !== requestToken)
+    if (!isCurrentSession(requestToken, requestEpoch))
       throw new ApiError(409, 'session_changed', 'Сессия изменилась. Откройте фото снова.');
     if (caller?.aborted)
       throw new ApiError(0, 'aborted', 'Загрузка фотографии отменена');

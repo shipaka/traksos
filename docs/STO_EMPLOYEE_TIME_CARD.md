@@ -1,0 +1,9 @@
+# P12-11 / T9 — Employee time card candidate
+
+Standalone read-only React card for an existing STO booking view. Reuses card/stack/btn/note classes from BaseHome; no changes to approved screens, routes, CSS or shared API. No employee selection or directory is fabricated.
+
+- Parent supplies an exact current capability (station, employee, booking, nonsecret irreversible authority/session epochs, local monotonic lease expiry) and live isCurrent verifier. Card is absent without it. Parent must update on scope, assignment, role, owner, session and feature changes, and reconcile focus/visibility. Do not derive a grant from cached identity or a route parameter.
+- Manual GET via existing authenticated no-store transport. Strict T8 DTO keys, exact IDs, bounds, lifecycle/closed-duration invariants. No fallback to zero on error; distinguish not started from unavailable. No auto polling, no local storage, no mutation or payroll.
+- Invalidates on lease expiry, local 30-second freshness, blur, hidden tab, pagehide, offline and existing auth events; in-flight generation and bearer check before disclosure. Scope/epoch changes remount. Parent must supply irreversible epochs to close same-token ABA; existing transport cannot abort this GET directly. Do not claim atomic response authorization or offline data retention.
+- UI shows only booking state, closed duration and correction count. Active interval explicitly excluded from recorded duration. Future work: canonical live capability/disclosure provider, actual parent mount in permitted STO view, UI/Android accessibility/device regressions and full CI. Local TTL is a provisional presentation choice, not a server grant or retention policy.
+- Seven new pure decoder/format/freshness regression cases authored, not executed or typechecked. Browser lifecycle and component behavior tests remain. No app, active migration, main, VPS, PR or manual CI changes.
