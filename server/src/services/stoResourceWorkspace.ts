@@ -20,6 +20,7 @@ export class StoResourceWorkspace{
     if(![actor,organizationId,centerId].every(v=>uuid.test(v)))throw forbidden();
     if(this.db.driver!=='pg'||!Number.isSafeInteger(this.observationMaxAgeMs)||this.observationMaxAgeMs<1)throw unavailable();
     return this.db.tx(async q=>{
+      await q.query('set transaction isolation level repeatable read');
       const periodId=await this.authority.resolvePeriod(q,actor,organizationId,centerId);
       if(!periodId||!uuid.test(periodId))throw forbidden();
       const scope={organizationId,centerId,periodId};
