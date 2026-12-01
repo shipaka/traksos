@@ -22,7 +22,7 @@ export function ecuRequest(form:EcuForm) {
 export function decodeEcuResult(value:unknown, form:EcuForm, docs:readonly EcuDisplayDocument[]):EcuDisplayResult|null {
   const q=ecuRequest(form);
   if(!q || !record(value) || !statuses.includes(value.status as typeof statuses[number]) ||
-    value.compatibility !== 'unknown' || !['partial','unavailable'].includes(String(value.coverage)) ||
+    value.compatibility !== 'unknown' || (value.coverage!=='partial' && value.coverage!=='unavailable') ||
     !Array.isArray(value.candidates) || value.candidates.length>50) return null;
   const status=value.status as EcuDisplayResult['status'];
   const positive=status==='identifier_match'||status==='revision_required';
@@ -34,7 +34,8 @@ export function decodeEcuResult(value:unknown, form:EcuForm, docs:readonly EcuDi
   let identity:string|undefined;
   for(const item of value.candidates) {
     if(!record(item)||!record(item.document)||typeof item.document.id!=='string') return null;
-    const doc=docs.find(d=>d.id===item.document.id);
+    const docId=item.document.id;
+    const doc=docs.find(d=>d.id===docId);
     const number=identifier(item.partNumber),rev=identifier(item.revision);
     if(!doc||seen.has(doc.id)||doc.audience!=='master'||doc.kind!=='component'||
       identifier(doc.componentMake)!==q.manufacturer||identifier(item.manufacturer)!==q.manufacturer||
