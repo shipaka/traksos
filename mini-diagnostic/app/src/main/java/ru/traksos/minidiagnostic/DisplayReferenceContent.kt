@@ -44,7 +44,7 @@ fun DisplayReferenceContent(targetId:String?=null) {
         if(scope.isNotBlank()) Text(scope)
         val placeholder=when(e) {
             DisplayReferenceEdition.THERMO_KING_ALARMS_NA -> "Например 02 или P2E"
-            DisplayReferenceEdition.CARRIER_ADVANCE_REV_D -> "Например 00011"
+            DisplayReferenceEdition.CARRIER_ADVANCE_REV_D, DisplayReferenceEdition.CARRIER_APX_REV_D -> "Например 00011"
             DisplayReferenceEdition.BENDIX_ADV_SINGLE -> "BLINK 2/1, SID 1/0 или SPN 789/0"
             DisplayReferenceEdition.BENDIX_ADV_MC2 -> "BLINK 2/1, SID 1/0 или 0x002A00"
             DisplayReferenceEdition.HALDEX_UABS_INFO2 -> "Например Power Low Voltage"

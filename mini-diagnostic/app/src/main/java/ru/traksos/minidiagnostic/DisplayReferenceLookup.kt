@@ -34,13 +34,14 @@ enum class DisplayReferenceEdition(val title:String) {
     BENDIX_ADV_MC2("Bendix TABS-6 Advanced MC Gen2"),
     THERMO_KING_ALARMS_NA("Thermo King · общий индекс тревог (NA)"),
     CARRIER_ADVANCE_REV_D("Carrier Advance · тревоги 62-12130 D"),
+    CARRIER_APX_REV_D("Carrier APX · тревоги 62-12130 D"),
 }
 data class DisplayLookup(val component:String?,val condition:String?,val source:String?,val exactPair:Boolean)
 object DisplayReferenceLookup {
     // Manual display-only lookup: no automatic identification, status inference or bus access.
     fun find(edition:DisplayReferenceEdition,code:String):DisplayLookup? {
         if(edition==DisplayReferenceEdition.BENDIX_ADV_SINGLE || edition==DisplayReferenceEdition.BENDIX_ADV_MC2) return BendixAdvancedTrailerReference.lookup(edition,code)
-        if(edition==DisplayReferenceEdition.THERMO_KING_ALARMS_NA || edition==DisplayReferenceEdition.CARRIER_ADVANCE_REV_D) return ReeferAlarmReference.lookup(edition,code)
+        if(edition==DisplayReferenceEdition.THERMO_KING_ALARMS_NA || edition==DisplayReferenceEdition.CARRIER_ADVANCE_REV_D || edition==DisplayReferenceEdition.CARRIER_APX_REV_D) return ReeferAlarmReference.lookup(edition,code)
         val s=code.trim()
         if(edition in setOf(DisplayReferenceEdition.WABCO_VCS2_READER,DisplayReferenceEdition.WABCO_D_READER,DisplayReferenceEdition.WABCO_E_READER)) return WabcoCodeReaderReference.lookup(edition,s)
         if(edition==DisplayReferenceEdition.SORL_ABS_TESTER_36302900020) return SorlTrailerTesterReference.lookup(s)
