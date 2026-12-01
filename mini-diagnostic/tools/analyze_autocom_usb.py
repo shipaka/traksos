@@ -25,7 +25,7 @@ def tshark_args(exe, capture, bus, device):
             "-E", "separator=/t", "-E", "occurrence=a", "-E", "aggregator=,"] + [
                 item for field in FIELDS for item in ("-e", field)]
 
-def analyze(rows):
+def analyze(rows, on_frame=None):
     pending = {"TX": bytearray(), "RX": bytearray()}
     frames = Counter()
     unknown = Counter()
@@ -77,6 +77,8 @@ def analyze(rows):
                         body = buf[1:].decode("ascii")
                         buf.clear()
                         frames[direction] += 1
+                        if on_frame is not None:
+                            on_frame(direction, "*"+body, now)
                         if direction == "TX":
                             match = re.fullmatch(r"([0-9a-fA-F]{3})(?:_[ -~]*)?", body)
                             if match:
@@ -111,12 +113,53 @@ def analyze(rows):
             "evidence_complete": False,
             "note": "Check raw capture privately. USB evidence does not establish Bluetooth support."}
 
+class MetadataExcerpt:
+    """Strict standalone metadata capture. Any other traffic rejects the excerpt."""
+    COMMANDS = {"*20A", "*200", "*201", "*203"}
+    REQUIRED = {"*20A", "*200", "*201"}
+
+    def __init__(self):
+        self.pending = None
+        self.seen = set()
+        self.rows = []
+        self.started = None
+
+    def accept(self, direction, frame, now):
+        if direction == "TX":
+            if self.pending is not None or frame not in self.COMMANDS or frame in self.seen:
+                raise ValueError("Not a clean metadata-only session")
+            self.pending = frame
+            self.started = now
+        else:
+            if self.pending is None or now-self.started >= Decimal("2.2"):
+                raise ValueError("Unassociated or late metadata response")
+            if self.pending == "*20A":
+                valid = frame == "*CDP+"
+            elif self.pending == "*203":
+                match = re.fullmatch(r"\*[01] ([0-9]{1,4})", frame)
+                valid = bool(match and int(match.group(1)) <= 6000)
+            else:
+                valid = bool(re.fullmatch(r"\*(?:[01] )?[0-9]{1,12}", frame))
+            if not valid:
+                raise ValueError("Unrecognized metadata response")
+            self.seen.add(self.pending)
+            self.pending = None
+        self.rows.append(direction+" "+frame)
+
+    def finish(self, report):
+        if self.pending is not None or report["issues"] or not self.REQUIRED <= self.seen:
+            raise ValueError("Incomplete or ambiguous USB metadata")
+        return "\n".join(self.rows)+"\n"
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("capture", type=Path)
     parser.add_argument("--bus", required=True, type=int)
     parser.add_argument("--device", required=True, type=int)
+    parser.add_argument("--private-metadata-output", type=Path, help="New .txt file: isolated metadata only; includes adapter serial, keep private")
     args = parser.parse_args()
+    if args.private_metadata_output is not None and (args.private_metadata_output.suffix.lower()!=".txt" or args.private_metadata_output.exists()):
+        parser.error("Choose a new private .txt file")
     exe = shutil.which("tshark")
     if not exe:
         parser.error("TShark not found")
@@ -131,9 +174,17 @@ def main():
             if output.tell() > MAX_TEXT:
                 raise ValueError("Dissected output exceeds limit")
             output.seek(0)
-            report = analyze(line.decode("ascii") for line in output)
+            excerpt = MetadataExcerpt() if args.private_metadata_output is not None else None
+            report = analyze((line.decode("ascii") for line in output), excerpt.accept if excerpt else None)
         if not report["frames"]:
             raise ValueError("No complete FTDI envelopes. Check device, Decode As FTDI, and capture.")
+        if excerpt is not None:
+            private_text = excerpt.finish(report)
+            # Restrictive permissions where supported; no overwrite, no stdout serial.
+            import os
+            fd = os.open(args.private_metadata_output, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+            with os.fdopen(fd, "w", encoding="ascii", newline="\n") as out:
+                out.write(private_text)
         print(json.dumps(report, indent=2, ensure_ascii=False))
     except (ValueError, UnicodeError, OSError, subprocess.SubprocessError) as exc:
         parser.error(f"Analysis failed: {type(exc).__name__}. Check capture and FTDI dissection.")

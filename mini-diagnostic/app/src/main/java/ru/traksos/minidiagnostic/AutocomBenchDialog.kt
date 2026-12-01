@@ -1,6 +1,12 @@
 package ru.traksos.minidiagnostic
 
 import androidx.compose.foundation.layout.*
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.ui.platform.LocalContext
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
@@ -15,8 +21,33 @@ fun AutocomBenchDialog(liveMetadata:BenchCaptureReview?=null,onClose: () -> Unit
     var transport by remember { mutableStateOf(BenchCaptureTransport.UNKNOWN) }
     var review by remember { mutableStateOf<BenchCaptureReview?>(null) }
     var usbCapture by remember { mutableStateOf("") }
+    var importedUsb by remember { mutableStateOf<BenchCaptureReview?>(null) }
+    var importStatus by remember { mutableStateOf("") }
+    var importing by remember { mutableStateOf(false) }
+    var comparison by remember(liveMetadata,importedUsb) { mutableStateOf<BenchComparison?>(null) }
+    val context=LocalContext.current
+    val scope=rememberCoroutineScope()
+    val picker=rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()){uri->
+        if(uri!=null&&!importing){
+            importing=true
+            importedUsb=null
+            usbCapture=""
+            comparison=null
+            importStatus=""
+            scope.launch {
+                try{
+                    val r=withContext(Dispatchers.IO){
+                        context.contentResolver.openInputStream(uri)?.use(AutocomUsbMetadataImport::read)
+                    }
+                    importedUsb=r
+                    importStatus=if(r==null)"Файл отклонён: нужен отдельный чистый журнал метаданных USB" else "Импортировано наблюдений: "+r.observations.size+". Серийный номер не отображается."
+                }catch(e:kotlinx.coroutines.CancellationException){throw e}
+                catch(_:Exception){importStatus="Не удалось открыть файл"}
+                finally{importing=false}
+            }
+        }
+    }
     var bluetoothCapture by remember { mutableStateOf("") }
-    var comparison by remember(liveMetadata) { mutableStateOf<BenchComparison?>(null) }
     var useLive by remember(liveMetadata){mutableStateOf(liveMetadata!=null)}
     if(timedOpen) {
         AutocomTimedTraceDialog { timedOpen=false }
@@ -47,7 +78,11 @@ fun AutocomBenchDialog(liveMetadata:BenchCaptureReview?=null,onClose: () -> Unit
                 HorizontalDivider()
                 Text("Сверка USB и Bluetooth (один и тот же адаптер)")
                 Text("Вставьте два отдельных фрагмента с метаданными. Совпадение не подтверждает подлинность и не разрешает чтение ЭБУ.")
-                OutlinedTextField(value=usbCapture,onValueChange={
+                OutlinedButton(onClick={picker.launch(arrayOf("text/plain","application/octet-stream"))},enabled=!importing,modifier=Modifier.fillMaxWidth()){Text("Открыть файл метаданных USB")}
+                if(importing)LinearProgressIndicator(modifier=Modifier.fillMaxWidth())
+                if(importStatus.isNotBlank())Text(importStatus)
+                if(importedUsb!=null)TextButton(onClick={importedUsb=null;comparison=null;importStatus=""}){Text("Удалить импорт из памяти")}
+                if(importedUsb==null) OutlinedTextField(value=usbCapture,onValueChange={
                     if(it.length<=8192) { usbCapture=it; comparison=null }
                 },label={ Text("Фрагмент USB") },minLines=2,maxLines=5,modifier=Modifier.fillMaxWidth())
                 if(liveMetadata!=null) {
@@ -62,10 +97,10 @@ fun AutocomBenchDialog(liveMetadata:BenchCaptureReview?=null,onClose: () -> Unit
                 },label={ Text("Фрагмент Bluetooth") },minLines=2,maxLines=5,modifier=Modifier.fillMaxWidth())
                 OutlinedButton(onClick={
                     comparison=AutocomBenchComparison.compare(
-                        AutocomBenchCapture.review(usbCapture,BenchCaptureTransport.USB),
+                        importedUsb ?: AutocomBenchCapture.review(usbCapture,BenchCaptureTransport.USB),
                         if(useLive) liveMetadata ?: AutocomBenchCapture.review("",BenchCaptureTransport.BLUETOOTH)
                         else AutocomBenchCapture.review(bluetoothCapture,BenchCaptureTransport.BLUETOOTH))
-                },enabled=usbCapture.isNotBlank() && (if(useLive)liveMetadata!=null else bluetoothCapture.isNotBlank()),modifier=Modifier.fillMaxWidth()) { Text("Сопоставить записи") }
+                },enabled=!importing && (importedUsb!=null || usbCapture.isNotBlank()) && (if(useLive)liveMetadata!=null else bluetoothCapture.isNotBlank()),modifier=Modifier.fillMaxWidth()) { Text("Сопоставить записи") }
                 comparison?.let { compared ->
                     Text(when(compared.outcome) {
                         BenchComparisonOutcome.MATCHING_OBSERVATIONS -> "Метаданные совпадают; требуется стендовая проверка"
