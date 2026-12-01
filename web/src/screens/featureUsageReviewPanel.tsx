@@ -10,13 +10,14 @@ export interface FeatureReviewCapability {
 }
 export function FeatureUsageReviewPanel({ capability }: { capability?: FeatureReviewCapability | null }) {
   if (!capability?.scopeKey || !capability.sessionToken || capability.sessionToken !== getToken()) return null;
-  return <BoundFeatureReview key={capability.scopeKey + ':' + capability.sessionToken} capability={capability}/>;
+  return <BoundFeatureReview key={capability.scopeKey} capability={capability}/>;
 }
 type State = { kind: 'idle' | 'loading' | 'unavailable' | 'denied' | 'limited' | 'error' } |
   { kind: 'report'; report: FeatureReviewView };
 
 function BoundFeatureReview({ capability }: { capability: FeatureReviewCapability }) {
   const [state, setState] = useState<State>({ kind: 'idle' });
+  const initialToken = useRef(capability.sessionToken);
   const generation = useRef(0);
   const busy = useRef(false);
   const invalidSession = useRef(false);
@@ -59,11 +60,12 @@ function BoundFeatureReview({ capability }: { capability: FeatureReviewCapabilit
       window.removeEventListener('traksos-connection', connection);
     };
   }, []);
-  const allowed = () => !invalidSession.current && capability.sessionToken === getToken() &&
+  const allowed = () => !invalidSession.current && initialToken.current === capability.sessionToken && capability.sessionToken === getToken() &&
     document.visibilityState === 'visible' && navigator.onLine;
   const refresh = async () => {
     if (busy.current || !allowed()) return;
     busy.current = true;
+    setForeground(true);
     const requestGeneration = ++generation.current;
     const requestToken = getToken();
     setState({ kind: 'loading' });
@@ -88,7 +90,7 @@ function BoundFeatureReview({ capability }: { capability: FeatureReviewCapabilit
       if (requestGeneration === generation.current) busy.current = false;
     }
   };
-  if (capability.sessionToken !== getToken()) return null;
+  if (initialToken.current !== capability.sessionToken || capability.sessionToken !== getToken()) return null;
   if (invalidSession.current && state.kind !== 'denied') return null;
   const report = foreground && allowed() && state.kind === 'report' ? state.report : null;
   return <section className="card stack" aria-label="Использование функций">
