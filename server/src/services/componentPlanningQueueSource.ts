@@ -8,15 +8,15 @@ type Row=Parameters<typeof decodeComponentTaskEvents>[0][number]&{vehicle_id:str
 export interface ComponentPlanningGrants{
   // Must independently verify access to the complete current task inventory,
   // historical component evidence and exact task scope in the same snapshot.
-  inventory(q:Queryable,actor:AuthUser,req:TechnicalWorkspaceRequest,vehicles:readonly PlanningVehicle[]):Promise<boolean>;
+  inventory(q:Queryable,actor:AuthUser,req:TechnicalWorkspaceRequest,vehicles:readonly PlanningVehicle[],asOfMs:number):Promise<boolean>;
   // Null = no verified currently applicable task/label. Not a permission
   // from mere membership. Verify current mount/policy and historical scope.
-  taskLabel(q:Queryable,actor:AuthUser,req:TechnicalWorkspaceRequest,task:PlanningTask['task']):Promise<string|null>;
+  taskLabel(q:Queryable,actor:AuthUser,req:TechnicalWorkspaceRequest,task:PlanningTask['task'],asOfMs:number):Promise<string|null>;
 }
 export class ComponentPlanningQueueSource{
   constructor(private readonly grants?:ComponentPlanningGrants){}
   async read(q:Queryable,actor:AuthUser,req:TechnicalWorkspaceRequest,vehicles:{complete:boolean;items:readonly PlanningVehicle[]},now:number){
-    if(!this.grants||!await this.grants.inventory(q,actor,req,vehicles.items))return null;
+    if(!this.grants||!await this.grants.inventory(q,actor,req,vehicles.items,now))return null;
     const membership=await q.one<{id:string}>(`select id from fleet_organization_memberships where organization_id=$1
       and user_id=$2 and member_role=$3 and ended_at is null`,[req.organizationId,actor.id,req.audience]);
     if(!membership)throw forbidden();
@@ -41,7 +41,7 @@ export class ComponentPlanningQueueSource{
       catch{throw conflict('invalid_component_task_history');}
       if(task.state==='completed'||task.state==='cancelled')continue;
       if(req.audience==='mechanic'&&(task.assignee?.userId!==actor.id||task.assignee?.membershipId!==membership.id))continue;
-      const label=await this.grants.taskLabel(q,actor,req,task);
+      const label=await this.grants.taskLabel(q,actor,req,task,now);
       if(label===null){complete=false;continue;}
       items.push({task,componentLabel:label});
     }

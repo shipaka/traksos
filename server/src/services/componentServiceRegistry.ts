@@ -88,7 +88,7 @@ export function decodeServiceRegistry(s:ComponentScope,events:readonly Component
   const active=[...chains.values()].filter(c=>c.active);
   return {chains,active,policies:active.map(c=>c.policy),cycles:active.flatMap(c=>c.cycles)};
 }
-async function rows(q:Queryable,s:ComponentScope){
+export async function readServiceRegistryRows(q:Queryable,s:ComponentScope){
   return q.query<Row>(`select component_id,installation_event_id,revision_id,previous_revision_id,sequence,actor_id,recorded_at_ms,command,proof
     from fleet_component_service_revisions where organization_id=$1 and vehicle_id=$2
     order by component_id,installation_event_id,sequence limit 10001`,[s.organizationId,s.vehicleId]);
@@ -102,7 +102,7 @@ export class ComponentServiceRegistry implements ComponentServiceAuthority{
   async evidence(q:Queryable,actor:AuthUser,s:ComponentScope,events:readonly ComponentEvent[],asOfMs:number):Promise<ComponentServiceEvidence|null>{
     await this.read(q,actor,s);
     if(!await this.authority.inventory(q,actor,s,events,asOfMs))return null;
-    const r=decodeServiceRegistry(s,events,await rows(q,s),asOfMs);
+    const r=decodeServiceRegistry(s,events,await readServiceRegistryRows(q,s),asOfMs);
     return {scope:s,coverage:'complete',policies:r.policies,cycleHistory:{coverage:'complete',cycles:r.cycles},
       odometer:await this.authority.odometer(q,actor,s,events,asOfMs)};
   }
@@ -122,7 +122,7 @@ export class ComponentServiceRegistry implements ComponentServiceAuthority{
       const events=decodeFleetComponentEvents(await q.query<Physical>(`select sequence,event_id,actor_id,recorded_at_ms,payload
         from fleet_component_events where organization_id=$1 and vehicle_id=$2 order by sequence limit 10001`,[s.organizationId,s.vehicleId]));
       if(!events.length||!await this.authority.inventory(q,actor,s,events,now))throw conflict('component_service_evidence_unavailable');
-      const all=await rows(q,s),r=decodeServiceRegistry(s,events,all,now),k=key(m.componentId,m.installationEventId);
+      const all=await readServiceRegistryRows(q,s),r=decodeServiceRegistry(s,events,all,now),k=key(m.componentId,m.installationEventId);
       const old=all.find(x=>x.revision_id===c.revisionId);
       if(old){
         if(old.component_id!==m.componentId||old.installation_event_id!==m.installationEventId||old.actor_id!==actor.id||
