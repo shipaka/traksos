@@ -50,12 +50,39 @@ const signedRange=(x:unknown):Range|null=>{
     Math.abs(a.low)>14*cap||Math.abs(a.high)>14*cap)return null;
   return {low:a.low,high:a.high};
 };
+// Recompute exact bounds from the echoed, request-bound assumptions. A
+// coherent but forged pair of net totals and delta is not a valid response.
+function netFromAssumptions(expected:Running|Replacement,keys:readonly string[]):Range|null {
+  let low=0,high=0;
+  for(const key of keys){
+    const value=(expected as Record<string,Range|null>)[key];
+    if(!value)return null;
+    const credit=key==='residualSale'||key==='immediateSale';
+    low+=credit?-value.high:value.low;
+    high+=credit?-value.low:value.high;
+  }
+  return {low,high};
+}
+
+/** Signed purchase prices at which the two nominal scenarios can be equal.
+ * Exclude purchase itself; a missing purchase quote does not prevent this
+ * calculation. Negative thresholds are mathematical, not feasible prices.
+ * Independent input bounds, no probability, financing or market appraisal.
+ */
+export function replacementPurchaseThreshold(s:ScenarioRequest['scenario']):Range|null {
+  const keep=netFromAssumptions(s.keep,replacementFields);
+  const nonPurchase=netFromAssumptions(s.replace,replaceFields.filter(k=>k!=='purchase'));
+  if(!keep||!nonPurchase)return null;
+  return {low:keep.low-nonPurchase.high,high:keep.high-nonPurchase.low};
+}
+
 function readAlternative(x:unknown,expected:Running|Replacement,keys:readonly string[]){
   const a=obj(x),missing=keys.filter(k=>(expected as Record<string,Range|null>)[k]===null);
   if(!a||!exact(a,['netCost','missing'])||!Array.isArray(a.missing)||a.missing.length!==missing.length||
       !missing.every(k=>(a.missing as unknown[]).includes(k)))return null;
   const net=signedRange(a.netCost);
   if(missing.length?a.netCost!==null:!net)return null;
+  if(!sameRange(a.netCost,netFromAssumptions(expected,keys)))return null;
   return {netCost:net,missing};
 }
 export function decodeReplacement(raw:unknown,request:ScenarioRequest){
@@ -84,5 +111,5 @@ export function decodeReplacement(raw:unknown,request:ScenarioRequest){
       (p.observedKopecks!==null&&(p.coverage!=='partial'||typeof p.observedKopecks!=='string'||!/^(0|-?[1-9]\d{0,34})$/.test(p.observedKopecks))))return null;
     history.push({...expected,observedKopecks:p.observedKopecks as string|null});
   }
-  return {keep,replace,delta,comparison,history};
+  return {keep,replace,delta,comparison,history,purchaseThreshold:replacementPurchaseThreshold(s)};
 }

@@ -85,6 +85,13 @@ function ReplacementSession(p:Props){
         <b>Заменить: {format(result.replace.netCost)}</b>
         <b>Разница (заменить минус оставить): {format(result.delta)}</b>
         <span>{comparisons[result.comparison]}</span>
+        {result.purchaseThreshold ? <div className="stack">
+          <b>Расчётная граница цены покупки: {format(result.purchaseThreshold)}</b>
+          {result.purchaseThreshold.high<0
+            ? <span className="note">Даже бесплатная замена дороже содержания по всем заданным диапазонам; неотрицательной цены равенства нет.</span>
+            : <span className="note">При цене строго ниже нижней границы замена дешевле во всех заданных сочетаниях; строго выше верхней — содержание дешевле. Внутри или на границах диапазона однозначного преимущества нет. Отрицательные границы — математический результат, не возможная цена покупки.</span>}
+          <span className="note">Граница рассчитана без цены покупки, при неизменных остальных допущениях и за тот же срок. Это не рыночная оценка и не рекомендация к покупке.</span>
+        </div> : <span className="note">Граница цены покупки не рассчитана: не заполнены остальные статьи обоих сценариев.</span>}
         {result.keep.missing.length>0&&<span className="note">Не указано (оставить): {result.keep.missing.map(k=>labels[k]).join(', ')}</span>}
         {result.replace.missing.length>0&&<span className="note">Не указано (заменить): {result.replace.missing.map(k=>labels[k]).join(', ')}</span>}
         <span className="note">История отдельно, не прибавляется к прогнозу. Только частичные учтённые платежи и возвраты по заказам, не общие расходы и не банковская сверка.</span>
