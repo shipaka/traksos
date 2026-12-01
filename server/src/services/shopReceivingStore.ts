@@ -1,0 +1,196 @@
+import {createHash} from 'node:crypto';
+import {z} from 'zod';
+import type {Db,Queryable} from '../db/index.ts';
+import {bad,conflict,forbidden,notFound,type AuthUser} from '../http/router.ts';
+import {sha256} from '../util.ts';
+import {receivingEvent,reconcileShopReceiving,type ReceivingEvent} from '../domain/shopReceivingReconciliation.ts';
+
+const uuid=z.string().uuid().refine(s=>s===s.toLowerCase());
+const key=z.string().min(1).max(128).regex(/^[A-Za-z0-9._:-]+$/);
+const digest=z.string().regex(/^[0-9a-f]{64}$/);
+const omit={eventId:true,orderId:true,sequence:true,actorId:true} as const;
+const action=z.discriminatedUnion('kind',[
+  receivingEvent.options[0].omit(omit),receivingEvent.options[1].omit(omit),receivingEvent.options[2].omit(omit),
+]);
+export const receivingAppendInput=z.object({
+  orderId:uuid,requestId:uuid,expectedVersion:z.number().int().min(0).max(199),
+  legalScope:key,authorityRevision:key,observation:action,
+}).strict();
+const readInput=z.object({orderId:uuid}).strict();
+type Order={id:string;client_id:string;created_by:string;vehicle_id:string|null;status:string;items:unknown;created_at:Date|string};
+type Operation='read'|'append';
+type Grant={orderId:string;clientId:string;actorId:string;operation:Operation;legalScope:string;authorityRevision:string;permitted:true};
+type AuthorityInput={orderId:string;clientId:string;createdBy:string;vehicleId:string|null;actorId:string;operation:Operation};
+// Mandatory canonical authorization, not a second role registry. Provider
+// checks and locks historical order-party/legal identity, current receiver
+// membership and explicit operation grant in this very transaction. Never
+// treat knowledge of order ID, courier code or admin role as entitlement.
+export type ReceivingAuthority=(q:Queryable,input:Readonly<AuthorityInput>)=>Promise<Grant|null>;
+export type ReceivingEvidence=(q:Queryable,input:Readonly<{
+  orderId:string;clientId:string;actorId:string;legalScope:string;authorityRevision:string;
+  event:ReceivingEvent;eventDigest:string;references:readonly string[];
+}>)=>Promise<{
+  orderId:string;actorId:string;legalScope:string;eventDigest:string;references:string[];
+  attestationId:string;verified:true;
+}|null>;
+type Row={sequence:number;event_id:string;actor_id:string;legal_scope:string;authority_revision:string;
+  snapshot_hash:string;request_hash:string;event_hash:string;payload:unknown;attestation_id:string};
+const grantSchema=z.object({orderId:uuid,clientId:uuid,actorId:uuid,operation:z.enum(['read','append']),
+  legalScope:key,authorityRevision:key,permitted:z.literal(true)}).strict();
+const evidenceSchema=z.object({orderId:uuid,actorId:uuid,legalScope:key,eventDigest:digest,
+  references:z.array(uuid).max(4020),attestationId:uuid,verified:z.literal(true)}).strict();
+function stable(value:unknown):string{
+  if(value===null||typeof value==='boolean'||typeof value==='string'||typeof value==='number')return JSON.stringify(value);
+  if(Array.isArray(value))return '['+value.map(stable).join(',')+']';
+  if(typeof value==='object'&&value!==null){
+    const row=value as Record<string,unknown>;
+    return '{'+Object.keys(row).sort().map(k=>JSON.stringify(k)+':'+stable(row[k])).join(',')+'}';
+  }
+  throw Error('Invalid canonical receiving value');
+}
+export const receivingDigest=(value:unknown)=>createHash('sha256').update(stable(value)).digest('hex');
+const evidenceRefs=(e:ReceivingEvent)=>[...new Set([...e.evidenceRefs,...(e.kind==='batch'?e.lines.flatMap(x=>x.evidenceRefs):[])])].sort();
+export function validateReceivingGrant(value:unknown,expected:AuthorityInput):Grant|null{
+  const result=grantSchema.safeParse(value);
+  if(!result.success)return null;
+  const g=result.data;
+  return g.orderId===expected.orderId&&g.clientId===expected.clientId&&g.actorId===expected.actorId&&g.operation===expected.operation?g:null;
+}
+export function validateReceivingEvidence(value:unknown,expected:{orderId:string;actorId:string;legalScope:string;eventDigest:string;references:readonly string[]}){
+  const result=evidenceSchema.safeParse(value);
+  if(!result.success)return null;
+  const e=result.data;
+  return e.orderId===expected.orderId&&e.actorId===expected.actorId&&e.legalScope===expected.legalScope&&
+    e.eventDigest===expected.eventDigest&&e.references.length===expected.references.length&&
+    new Set(e.references).size===e.references.length&&
+    [...e.references].sort().every((r,i)=>r===expected.references[i])?e.attestationId:null;
+}
+const publicEvent=(e:ReceivingEvent)=>{
+  const {evidenceRefs:refs,...rest}=e;
+  if(e.kind==='batch'){
+    const {lines,...base}=e;
+    const {evidenceRefs:_,...safe}=base;
+    return {...safe,evidenceCount:refs.length,lines:lines.map(({evidenceRefs,...line})=>({...line,evidenceCount:evidenceRefs.length}))};
+  }
+  return {...rest,evidenceCount:refs.length};
+};
+
+export class ShopReceivingStore{
+  constructor(private readonly db:Db,private readonly authority:ReceivingAuthority,private readonly evidence:ReceivingEvidence){}
+  private async authorize(q:Queryable,actor:AuthUser|null,authorization:string|undefined,orderId:string,operation:Operation){
+    if(this.db.driver!=='pg'||!actor||actor.status!=='active'||!uuid.safeParse(actor.id).success||
+      typeof authorization!=='string'||!authorization.startsWith('Bearer ')||authorization.length<=7||authorization.length>519)throw forbidden();
+    const account=await q.one<{id:string}>(`
+      select u.id from users u join sessions s on s.user_id=u.id
+      where u.id=$1 and s.token_hash=$2 and s.expires_at>clock_timestamp()
+        and u.status='active' and u.deleted_at is null and u.delete_requested_at is null
+        and u.admin_preview_until is null and u.phone=$3 and u.roles=$4::text[]
+        and u.owner_id is not distinct from $5::uuid for update of u for share of s
+    `,[actor.id,sha256(authorization.slice(7)),actor.phone,[...actor.roles],actor.owner_id]);
+    if(account?.id!==actor.id)throw forbidden();
+    const order=await q.one<Order>(`
+      select id,client_id,created_by,vehicle_id,status,items,created_at from shop_orders
+      where id=$1 for update
+    `,[orderId]);
+    if(!order)throw notFound('Заказ не найден');
+    const expected={orderId,clientId:order.client_id,createdBy:order.created_by,
+      vehicleId:order.vehicle_id,actorId:actor.id,operation};
+    const grant=validateReceivingGrant(await this.authority(q,expected),expected);
+    if(!grant)throw notFound('Заказ не найден');
+    return {order,grant};
+  }
+  private snapshot(o:Order){
+    return {orderId:o.id,items:o.items};
+  }
+  private snapshotHash(o:Order){
+    return receivingDigest({orderId:o.id,clientId:o.client_id,createdBy:o.created_by,vehicleId:o.vehicle_id,
+      createdAt:new Date(o.created_at).toISOString(),items:o.items});
+  }
+  private async history(q:Queryable,order:Order,grant:Grant){
+    const hash=this.snapshotHash(order);
+    const rows=await q.query<Row>(`
+      select sequence,event_id,actor_id,legal_scope,authority_revision,snapshot_hash,request_hash,event_hash,payload,attestation_id
+      from shop_receiving_events where order_id=$1 order by sequence limit 201
+    `,[order.id]);
+    if(rows.length>200)throw Error('Receiving history limit exceeded');
+    const events:ReceivingEvent[]=[];
+    for(const row of rows){
+      const parsed=receivingEvent.safeParse(row.payload);
+      if(!parsed.success||row.sequence!==events.length+1||parsed.data.sequence!==row.sequence||
+        parsed.data.eventId!==row.event_id||parsed.data.actorId!==row.actor_id||parsed.data.orderId!==order.id||
+        row.legal_scope!==grant.legalScope||row.snapshot_hash!==hash||
+        !digest.safeParse(row.request_hash).success||!uuid.safeParse(row.attestation_id).success||
+        receivingDigest(parsed.data)!==row.event_hash)throw conflict('receiving_history_changed','История или область заказа изменилась');
+      events.push(parsed.data);
+    }
+    const report=reconcileShopReceiving(this.snapshot(order),events);
+    return {rows,events,report,hash};
+  }
+  async read(actor:AuthUser|null,authorization:string|undefined,input:unknown){
+    const cmd=readInput.safeParse(input);
+    if(!cmd.success)throw bad('validation','Укажите заказ');
+    return this.db.tx(async q=>{
+      const {order,grant}=await this.authorize(q,actor,authorization,cmd.data.orderId,'read');
+      const history=await this.history(q,order,grant);
+      return {orderId:order.id,legalScope:grant.legalScope,authorityRevision:grant.authorityRevision,
+        version:history.events.length,report:history.report,events:history.events.map(publicEvent)};
+    });
+  }
+  async append(actor:AuthUser|null,authorization:string|undefined,input:unknown){
+    const parsed=receivingAppendInput.safeParse(input);
+    if(!parsed.success)throw bad('validation','Проверьте данные приёмки');
+    const cmd=parsed.data;
+    const requestHash=receivingDigest(cmd);
+    return this.db.tx(async q=>{
+      const {order,grant}=await this.authorize(q,actor,authorization,cmd.orderId,'append');
+      const readExpected={orderId:order.id,clientId:order.client_id,createdBy:order.created_by,
+        vehicleId:order.vehicle_id,actorId:actor!.id,operation:'read' as const};
+      const readGrant=validateReceivingGrant(await this.authority(q,readExpected),readExpected);
+      if(!readGrant||grant.legalScope!==cmd.legalScope||grant.authorityRevision!==cmd.authorityRevision||
+        readGrant.legalScope!==grant.legalScope||readGrant.authorityRevision!==grant.authorityRevision)
+        throw conflict('receiving_scope_changed','Полномочия изменились. Обновите заказ.');
+      const history=await this.history(q,order,grant);
+      const old=history.rows.find(r=>r.event_id===cmd.requestId);
+      const response=(appliedVersion:number,events:ReceivingEvent[],report:ReturnType<typeof reconcileShopReceiving>)=>({
+        orderId:order.id,legalScope:grant.legalScope,authorityRevision:grant.authorityRevision,
+        appliedVersion,version:events.length,report,events:events.map(publicEvent),
+      });
+      if(old){
+        if(old.actor_id!==actor!.id||old.authority_revision!==grant.authorityRevision||
+          old.request_hash!==requestHash||old.sequence!==cmd.expectedVersion+1)
+          throw conflict('request_reused','Идентификатор запроса уже использован');
+        return response(old.sequence,history.events,history.report);
+      }
+      if(!['ready','shipped','done'].includes(order.status))throw conflict('receiving_order_status','Приёмка недоступна на текущем этапе заказа');
+      if(history.events.length!==cmd.expectedVersion)throw conflict('stale_version','История изменилась. Обновите заказ.');
+      const event=receivingEvent.parse({...cmd.observation,eventId:cmd.requestId,orderId:order.id,
+        sequence:cmd.expectedVersion+1,actorId:actor!.id});
+      const stamp=await q.one<{at:Date|string}>('select clock_timestamp() as at');
+      const observed=Date.parse(event.observedAt),now=stamp?new Date(stamp.at).getTime():NaN;
+      const created=new Date(order.created_at).getTime();
+      if(!Number.isFinite(now)||!Number.isFinite(created)||observed<created||observed>now)
+        throw bad('receiving_observation_time','Время наблюдения должно быть в пределах существования заказа');
+      const events=[...history.events,event];
+      const lineCount=events.reduce((n,e)=>n+(e.kind==='batch'?e.lines.length:0),0);
+      const refCount=events.reduce((n,e)=>n+evidenceRefs(e).length,0);
+      if(lineCount>2000||refCount>4000)throw conflict('receiving_history_limit','Достигнут предел истории приёмки');
+      let report:ReturnType<typeof reconcileShopReceiving>;
+      try{report=reconcileShopReceiving(this.snapshot(order),events);}
+      catch(e){if(e instanceof Error&&e.message.startsWith('receiving:'))throw bad('receiving_conflict','Наблюдение не согласуется с историей приёмки');throw e;}
+      const eventHash=receivingDigest(event),references=evidenceRefs(event);
+      // The provider independently attests the exact physical observation
+      // and checks every reference. Merely providing UUIDs never suffices.
+      const evidenceInput={orderId:order.id,clientId:order.client_id,actorId:actor!.id,
+        legalScope:grant.legalScope,authorityRevision:grant.authorityRevision,event,eventDigest:eventHash,references};
+      const attestationId=validateReceivingEvidence(await this.evidence(q,evidenceInput),evidenceInput);
+      if(!attestationId)throw forbidden('Наблюдение или вложения не подтверждены');
+      await q.query(`
+        insert into shop_receiving_events
+          (order_id,sequence,event_id,actor_id,legal_scope,authority_revision,snapshot_hash,request_hash,event_hash,payload,attestation_id)
+        values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10::jsonb,$11)
+      `,[order.id,event.sequence,event.eventId,event.actorId,grant.legalScope,grant.authorityRevision,
+        history.hash,requestHash,eventHash,JSON.stringify(event),attestationId]);
+      return response(event.sequence,events,report);
+    });
+  }
+}
