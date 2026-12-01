@@ -68,20 +68,49 @@ internal fun MiniDisplayGapJournal(){
     }
     Text("Неизвестные отображаемые коды — локально")
     Text("Отдельно от электронных DTC; передача только вручную через администратора.")
+    var pendingOnly by remember{mutableStateOf(false)}
+    val fingerprint=remember(context){MiniInstalledSourceVersion.fingerprint(context)}
+    Text("Установленный APK: "+BuildConfig.VERSION_NAME+" ("+BuildConfig.VERSION_CODE+")")
+    Text("SHA-256 комплекта Kotlin: "+(fingerprint?:"недоступен"),style=MaterialTheme.typography.bodySmall)
     val current=rows
     if(current==null)Text("Журнал повреждён или недоступен. Автоматическая перезапись запрещена.")
     else{
         Text("Записей: "+current.size+" / "+MiniDisplayGapQueue.LIMIT)
-        OutlinedButton(enabled=!busy&&current.isNotEmpty(),onClick={
-            val data=MiniDisplayGapExport.json(current)
+        val recheck=remember(current){MiniDisplayGapRecheck.review(current)}
+        Text("По установленному справочнику: точных "+recheck.exact+" · частичных "+recheck.partial+" · неизвестных "+recheck.unknown+" · вне области "+recheck.outside)
+        Text("Справочное совпадение не означает устранение неисправности. Исходный журнал сохраняется.")
+        Row{
+            Checkbox(checked=pendingOnly,onCheckedChange={pendingOnly=it},enabled=!busy)
+            Text("Экспортировать только без точной расшифровки")
+        }
+        val snapshot=if(pendingOnly)recheck.pendingSnapshot() else current
+        OutlinedButton(enabled=!busy&&snapshot.isNotEmpty(),onClick={
+            val data=MiniDisplayGapExport.json(snapshot)
             if(data!=null){exportText=data;exportPicker.launch("traksos-display-gaps.json")}
             else message="Нет корректных записей для выгрузки"
         }){Text("Экспорт JSON для администратора")}
-        current.forEach{row->
+        recheck.rows.forEach{checked->
+            val row=checked.original
             Text(row.key.edition.title+" · "+row.key.code)
             Text((row.key.targetId?:"Семейство не установлено")+" · "+
                 (if(row.key.status==DisplayBatchStatus.PARTIAL_FIELDS)"Частичные поля" else "Нет совпадения")+
                 " · сохранений: "+row.observations)
+            Text(when(checked.current){
+                DisplayGapCurrentState.EXACT_REFERENCE->"Сейчас: точное справочное совпадение"
+                DisplayGapCurrentState.PARTIAL_FIELDS->"Сейчас: только отдельные поля"
+                DisplayGapCurrentState.NOT_FOUND->"Сейчас: нет расшифровки"
+                DisplayGapCurrentState.OUTSIDE_SCOPE->"Сейчас: вне области редакции"
+            })
+            when(checked.sourceClass){
+                DisplayBatchSourceClass.PRELIMINARY->Text("Предварительный источник — требуется сверка")
+                DisplayBatchSourceClass.AUXILIARY->Text("Вспомогательный модуль")
+                DisplayBatchSourceClass.SCOPED_REFERENCE->Unit
+            }
+            checked.lookup?.let{match->
+                match.component?.let{Text(it)}
+                match.condition?.let{Text(it)}
+                match.source?.let{Text(it,style=MaterialTheme.typography.bodySmall)}
+            }
             TextButton(onClick={remove=row.key},enabled=!busy){Text("Удалить")}
         }
     }
