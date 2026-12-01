@@ -32,6 +32,8 @@ import { providerReady } from './services/trakbotProvider.ts';
 import { TechnicalCasesService } from './services/technicalCases.ts';
 import { ReviewsService, REVIEW_TAGS } from './services/reviews.ts';
 import { OffersService } from './services/offers.ts';
+import { TariffReferenceAuditService } from './services/tariffReferenceAudit.ts';
+import { registerTariffReferenceAdmin, type TariffReferenceSource } from './http/tariffReferenceAdmin.ts';
 import { AuctionService } from './services/auction.ts';
 import { DocumentsService } from './services/documents.ts';
 import { AdminService } from './services/admin.ts';
@@ -80,6 +82,8 @@ export interface Deps {
   now?: () => Date;
   /** Server-controlled route ETA, never supplied by a performer or a client. */
   verifiedRoadEta?: VerifiedRoadEta;
+  /** Optional trusted, independently provisioned reference; disabled without composition. */
+  tariffReferenceSource?: TariffReferenceSource;
 }
 
 const money = z.number().int().nonnegative();
@@ -1826,6 +1830,7 @@ export function createApp(d: Deps) {
   }), c.body)));
   r.get('/api/admin/offers', ['admin'], () => offers.history());
   r.get('/api/admin/offers/economics-audit', ['admin'], () => offers.economicsAudit());
+  registerTariffReferenceAdmin(r,new TariffReferenceAuditService(d.db,settings,now),d.tariffReferenceSource);
   r.post('/api/admin/payouts/run', ['admin'], (c: AuthedCtx) => payments.runPayouts(c.user));
   r.post('/api/admin/payments/:id/invoice-paid', ['admin'], (c: AuthedCtx) => payments.markInvoicePaid(c.user, c.params.id));
   r.post('/api/admin/performers/:id/cash-debt-paid', ['admin'], (c: AuthedCtx) =>
