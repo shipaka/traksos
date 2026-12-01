@@ -98,3 +98,13 @@ test('persisted order mismatch or failed link causes rollback',async()=>{
     assert.equal(f.order,null);
   }
 });
+
+test('authority or approved price changes after insert cause rollback',async()=>{
+  for(const change of ['deny','changePrice'] as const) {
+    const f=fixture(), consent=await issued(f);
+    await assert.rejects(f.store.consume(scope,consent,async(q,id,quote)=>{
+      await f.insert(q,id,quote); f[change]();
+    }),/consult_quote_authority_changed_during_insert/);
+    assert.equal(f.order,null);
+  }
+});
