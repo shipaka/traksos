@@ -4,7 +4,7 @@ import org.junit.Test
 class TruckBulletinCatalogTest {
     @Test fun entriesUniqueAndSourced() {
         val rows=TruckBulletinCatalog.entries
-        assertEquals(198,rows.size)
+        assertEquals(376,rows.size)
         assertEquals(rows.size,rows.map { it.family to it.code }.distinct().size)
         assertTrue(rows.filter { it.family!=BulletinFamily.SCANIA_EMS_S6 && it.family!=BulletinFamily.KAMAZ_EDC7_BLINK && it.family!=BulletinFamily.WEICHAI_EDC17 && it.family!=BulletinFamily.WEICHAI_WISE15C && it.family!=BulletinFamily.SINOTRUK_MC_CHINA_VI && it.family!=BulletinFamily.EATON_FULLER_ADVANTAGE && it.family!=BulletinFamily.EATON_ULTRASHIFT_PLUS }.all { it.source.startsWith("https://static.nhtsa.gov/") })
         assertEquals(146,rows.count { it.family==BulletinFamily.SCANIA_EMS_S6 })
@@ -36,10 +36,28 @@ class TruckBulletinCatalogTest {
     }
     @Test fun kamazBlinkCodesPreserveSeparatorsAndAmbiguity() {
         val c=TruckBulletinCatalog
-        assertEquals(11,c.entries.count { it.family==BulletinFamily.KAMAZ_EDC7_BLINK })
+        assertEquals(120,c.entries.count { it.family==BulletinFamily.KAMAZ_EDC7_BLINK })
         assertTrue(c.lookup(BulletinFamily.KAMAZ_EDC7_BLINK,"2-2-1")!!.description.contains("двух"))
         assertNull(c.lookup(BulletinFamily.KAMAZ_EDC7_BLINK,"221"))
         assertNull(c.lookup(BulletinFamily.SCANIA_EMS_S6,"2-2-1"))
+    }
+    @Test fun expandedKamazAndWeichaiKeysStayScoped() {
+        val c=TruckBulletinCatalog
+        val kam=BulletinFamily.KAMAZ_EDC7_BLINK
+        val edc=BulletinFamily.WEICHAI_EDC17
+        val wise=BulletinFamily.WEICHAI_WISE15C
+        assertEquals(48,c.entries.count { it.family==edc })
+        assertEquals(32,c.entries.count { it.family==wise })
+        assertTrue(c.lookup(kam,"1-1-4")!!.description.contains("либо"))
+        assertTrue(c.lookup(kam,"5-3-1")!!.description.contains("4"))
+        assertNull(c.lookup(kam,"5-2-1")) // test activity, not fault
+        assertNull(c.lookup(kam,"1-4-9"))
+        assertNotNull(c.lookup(edc,"122 P0335 SPN 4203 FMI 12"))
+        assertNull(c.lookup(edc,"P0335 SPN 4203 FMI 12"))
+        assertNotNull(c.lookup(wise,"P0524 SPN 100 FMI 17"))
+        assertNull(c.lookup(wise,"P0524 SPN 100 FMI 18"))
+        assertNull(c.lookup(edc,"P0524 SPN 100 FMI 17"))
+        assertFalse(TruckCatalog.liveReadAllowed())
     }
     @Test fun chineseCompositeKeysKeepAllComponents() {
         val c=TruckBulletinCatalog
