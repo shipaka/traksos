@@ -24,11 +24,12 @@ export function receivingOrderLines(raw:unknown):OrderLine[]|null{
 type Summary={productId:string;name:string;brand:string|null;article:string|null;ordered:number;observed:number;exactAccepted:number;
   acceptedReturned:number;acceptedNet:number;held:number;rejected:number;heldRemaining:number;rejectedRemaining:number;
   differentIdentity:number;unknownIdentity:number;damaged:number;unknownCondition:number;returned:number;outstanding:number;overage:number;deliveryShortage:number|null};
-type Receipt={productId:string|null;quantity:number;returned:number;identity:'exact'|'different'|'unknown'|'unallocated';
+type Receipt={productId:string|null;brand:string|null;article:string|null;sequence:number;quantity:number;returned:number;identity:'exact'|'different'|'unknown'|'unallocated';
   condition:'intact'|'damaged'|'unknown';decision:'accepted'|'held'|'rejected'};
 type EventView={sequence:number;kind:'batch'|'return'|'delivery_closed';observedAt:string;evidenceCount:number;quantity:number|null};
+export type ReturnChoice={lineId:string;productId:string|null;brand:string|null;article:string|null;sequence:number;remaining:number};
 export type ReceivingView={orderId:string;legalScope:string;authorityRevision:string;version:number;deliveriesClosed:boolean;
-  lines:Summary[];unallocated:{observed:number;returned:number;remaining:number};hasOpenDiscrepancy:boolean;events:EventView[]};
+  lines:Summary[];unallocated:{observed:number;returned:number;remaining:number};hasOpenDiscrepancy:boolean;events:EventView[];returnChoices:ReturnChoice[]};
 
 export function readReceivingView(raw:unknown,orderId:string,expected:readonly OrderLine[]):ReceivingView|null{
   if(!obj(raw)||!exact(raw,['orderId','legalScope','authorityRevision','version','report','events'])||
@@ -63,7 +64,7 @@ export function readReceivingView(raw:unknown,orderId:string,expected:readonly O
         const identity=!line?'unallocated':!line.brand||!line.article||!x.brand||!x.article?'unknown':
           line.brand===x.brand&&line.article===x.article?'exact':'different';
         if(x.decision==='accepted'&&(identity!=='exact'||x.condition!=='intact'))return null;
-        receipts.set(x.lineId,{productId:x.orderProductId,quantity:x.quantity,returned:0,identity,condition:x.condition,decision:x.decision});
+        receipts.set(x.lineId,{productId:x.orderProductId,brand:x.brand,article:x.article,sequence:events.length+1,quantity:x.quantity,returned:0,identity,condition:x.condition,decision:x.decision});
         if(receipts.size>2000)return null;
         quantity+=x.quantity;
       }
@@ -102,5 +103,6 @@ export function readReceivingView(raw:unknown,orderId:string,expected:readonly O
   if(report.deliveriesClosed!==closed||report.hasOpenDiscrepancy!==discrepancy||!equal(report.unallocated,unallocated)||
     report.lines.some((x,i)=>!obj(x)||!equal(x,rows[i])))return null;
   return {orderId,legalScope:raw.legalScope,authorityRevision:raw.authorityRevision,version:raw.version,
-    deliveriesClosed:closed,lines:rows,unallocated,hasOpenDiscrepancy:discrepancy,events};
+    deliveriesClosed:closed,lines:rows,unallocated,hasOpenDiscrepancy:discrepancy,events,
+    returnChoices:[...receipts].filter(([,r])=>r.quantity>r.returned).map(([lineId,r])=>({lineId,productId:r.productId,brand:r.brand,article:r.article,sequence:r.sequence,remaining:r.quantity-r.returned}))};
 }

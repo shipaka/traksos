@@ -370,7 +370,7 @@ function CustomerCourierReceipt({orderId,reload}:{orderId:string;reload:()=>void
   </section>;
 }
 
-function MyShopOrders({ orders, reload, canOrder, receivingEnabled }: { orders: any[]; reload: () => void; canOrder: boolean; receivingEnabled?:boolean }) {
+function MyShopOrders({ orders, reload, canOrder, receivingEnabled, receivingEditorEnabled }: { orders: any[]; reload: () => void; canOrder: boolean; receivingEnabled?:boolean; receivingEditorEnabled?:boolean }) {
   const { busy, run } = useAction();
   const [cart, setCart] = useCart();
   const [openAnalog, setOpenAnalog] = useState<string | null>(null);
@@ -391,7 +391,7 @@ function MyShopOrders({ orders, reload, canOrder, receivingEnabled }: { orders: 
             </div>}
             {openAnalog === i.productId && <HistoryAnalogs productId={i.productId} add={addItem} />}
           </div>)}
-          {receivingEnabled===true&&<ShopReceivingPanel orderId={o.id} items={o.items} enabled={receivingEnabled}/>}
+          {receivingEnabled===true&&<ShopReceivingPanel orderId={o.id} items={o.items} enabled={receivingEnabled} editorEnabled={receivingEditorEnabled}/>}
           {o.adminNote && <span>{o.adminNote}</span>}
           {o.delivery==='delivery' && o.canConfirmCourierReceipt &&
             ['arrived','code_verified'].includes(o.courierStatus) && o.status==='shipped' &&
@@ -427,7 +427,7 @@ function HistoryAnalogs({ productId, add }: { productId: string; add: (id: strin
 }
 
 /** Purchase history is loaded only when the customer opens this page, never for all fleet vehicles. */
-export function ShopHistory({ vehicleId, receivingEnabled }: { vehicleId?: string; receivingEnabled?: boolean }) {
+export function ShopHistory({ vehicleId, receivingEnabled, receivingEditorEnabled }: { vehicleId?: string; receivingEnabled?: boolean; receivingEditorEnabled?:boolean }) {
   const {me}=useMe();
   const [page, setPage] = useState(0);
   const c = useShopPrivateLoad(() => get('/api/shop?light=1'), []);
@@ -443,7 +443,7 @@ export function ShopHistory({ vehicleId, receivingEnabled }: { vehicleId?: strin
         Повторить загрузку истории</button>}
     </div> : <>
       {history.data.items.length === 0 ? <div className="empty">Покупок пока нет</div> :
-        <MyShopOrders orders={history.data.items} reload={history.reload} canOrder={!!c.data?.enabled} receivingEnabled={receivingEnabled} />}
+        <MyShopOrders orders={history.data.items} reload={history.reload} canOrder={!!c.data?.enabled} receivingEnabled={receivingEnabled} receivingEditorEnabled={receivingEditorEnabled} />}
       {(page > 0 || history.data.hasMore) && <div className="between">
         <button className="btn ghost small" disabled={page === 0} onClick={() => setPage((n) => Math.max(0, n - 1))}>Назад</button>
         <span className="note">Страница {page + 1}</span>

@@ -33,6 +33,15 @@ export type ReceivingEvidence=(q:Queryable,input:Readonly<{
   orderId:string;actorId:string;legalScope:string;eventDigest:string;references:string[];
   attestationId:string;verified:true;
 }|null>;
+// Canonical evidence metadata only, never raw file contents. Provider must
+// establish authorization for EACH reference under the supplied transaction.
+export type ReceivingEvidenceChoices=(q:Queryable,input:Readonly<{
+  orderId:string;clientId:string;actorId:string;legalScope:string;authorityRevision:string;version:number;
+}>)=>Promise<unknown>;
+const choiceInput=z.object({orderId:uuid,legalScope:key,authorityRevision:key,version:z.number().int().min(0).max(200)}).strict();
+const choiceResult=choiceInput.extend({actorId:uuid,clientId:uuid,choices:z.array(z.object({
+  referenceId:uuid,kind:z.enum(['photo','document']),label:z.string().min(1).max(120).refine(s=>s===s.trim()&&!/[\p{C}]/u.test(s)),
+}).strict()).max(100)}).strict();
 type Row={sequence:number;event_id:string;actor_id:string;legal_scope:string;authority_revision:string;
   snapshot_hash:string;request_hash:string;event_hash:string;payload:unknown;attestation_id:string};
 const grantSchema=z.object({orderId:uuid,clientId:uuid,actorId:uuid,operation:z.enum(['read','append']),
@@ -134,6 +143,29 @@ export class ShopReceivingStore{
       const history=await this.history(q,order,grant);
       return {orderId:order.id,legalScope:grant.legalScope,authorityRevision:grant.authorityRevision,
         version:history.events.length,report:history.report,events:history.events.map(publicEvent)};
+    });
+  }
+  async editorOptions(actor:AuthUser|null,authorization:string|undefined,input:unknown,choices:ReceivingEvidenceChoices){
+    const parsed=choiceInput.safeParse(input);
+    if(!parsed.success)throw bad('validation','Проверьте область приёмки');
+    const cmd=parsed.data;
+    return this.db.tx(async q=>{
+      const {order,grant}=await this.authorize(q,actor,authorization,cmd.orderId,'append');
+      const readExpected={orderId:order.id,clientId:order.client_id,createdBy:order.created_by,
+        vehicleId:order.vehicle_id,actorId:actor!.id,operation:'read' as const};
+      const readGrant=validateReceivingGrant(await this.authority(q,readExpected),readExpected);
+      if(!readGrant||grant.legalScope!==cmd.legalScope||grant.authorityRevision!==cmd.authorityRevision||
+        readGrant.legalScope!==grant.legalScope||readGrant.authorityRevision!==grant.authorityRevision)
+        throw conflict('receiving_scope_changed','Полномочия изменились');
+      const history=await this.history(q,order,grant);
+      if(history.events.length!==cmd.version||cmd.version>=200)throw conflict('stale_version','Обновите историю');
+      if(!['ready','shipped','done'].includes(order.status))throw conflict('receiving_order_status','Приёмка недоступна');
+      const expected={...cmd,actorId:actor!.id,clientId:order.client_id};
+      const result=choiceResult.safeParse(await choices(q,expected));
+      if(!result.success||Object.entries(expected).some(([k,v])=>result.data[k as keyof typeof expected]!==v)||
+        new Set(result.data.choices.map(x=>x.referenceId)).size!==result.data.choices.length)
+        throw forbidden('Вложения не подтверждены');
+      return {...cmd,choices:result.data.choices};
     });
   }
   async append(actor:AuthUser|null,authorization:string|undefined,input:unknown){
