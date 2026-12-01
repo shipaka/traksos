@@ -6,6 +6,7 @@ import {localCurrent} from '../roadConnectivityLocalFence.ts';
 import {subscribeRoadLocalWake} from '../roadConnectivityWake.ts';
 import {createRoadRefreshGate,matchesDisplayedPending,samePending} from '../roadConnectivityRefresh.ts';
 import {withRoadCommandLock} from '../roadConnectivityCommandLock.ts';
+import {createRoadAutoConsent,type RoadAutoAttempt} from '../roadConnectivityAutoConsent.ts';
 import {probeRoadLock,inspectReadOnlyRoadReceipt,type RoadLockSupport} from '../roadConnectivityLockSupport.ts';
 import type {RoadLocalSession} from '../roadConnectivitySession.ts';
 import type {RoadReceiptOutcome,RoadSendMode} from '../roadConnectivitySync.ts';
@@ -52,7 +53,9 @@ function NoteForScope({scope,allowNew,maxAgeMs,isCurrent,send,storageKey,session
     window.addEventListener('focus',refresh);
     return ()=>{clearInterval(timer);window.removeEventListener('focus',refresh);};
   },[]);
-  const autoRef=useRef(false);
+  const autoConsent=useRef(createRoadAutoConsent());
+  const revokeAuto=()=>{autoConsent.current.revoke();setAuto(false);};
+  const policyRef=useRef({allowNew,maxAgeMs});policyRef.current={allowNew,maxAgeMs};
   const gateRef=useRef<ReturnType<typeof createRoadRefreshGate>|null>(null);
   const live = useRef(false);
   const controller = useRef<AbortController|null>(null);
@@ -61,6 +64,19 @@ function NoteForScope({scope,allowNew,maxAgeMs,isCurrent,send,storageKey,session
   const localFence=useRef<RoadStorageFence|null>(null);
   const currentRef=useRef(isCurrent); currentRef.current=isCurrent;
   const sendRef = useRef(send); sendRef.current = send;
+  const autoAllowed=(note:ConnectivityNote|null)=>!!note&&!!localFence.current&&localCurrent(localFence.current)&&
+    lockSupportRef.current==='available'&&!document.hidden&&policyRef.current.allowNew&&
+    canTransmit(note,Date.now(),policyRef.current.maxAgeMs)&&samePending(note,pendingRef.current);
+  useEffect(()=>{
+    const hide=()=>{if(autoConsent.current.inFlight())setMessage('Автоотправка прервана. Статус доставки уточните по квитанции.');revokeAuto();};
+    const visibility=()=>{if(document.hidden)hide();};
+    document.addEventListener('visibilitychange',visibility);
+    window.addEventListener('pagehide',hide);
+    return ()=>{document.removeEventListener('visibilitychange',visibility);window.removeEventListener('pagehide',hide);autoConsent.current.revoke();};
+  },[]);
+  useEffect(()=>{
+    if(!autoConsent.current.validate(pending,autoAllowed(pending)))setAuto(false);
+  },[pending,clock,allowNew,maxAgeMs,lockSupport]);
   useEffect(() => {
     live.current = true;
     const epoch = ++generation.current;
@@ -68,8 +84,8 @@ function NoteForScope({scope,allowNew,maxAgeMs,isCurrent,send,storageKey,session
     const fence:RoadStorageFence={storageKey,session,signal:lifetime.signal,current:()=>live.current&&generation.current===epoch&&currentRef.current()};
     localFence.current=fence;
     const invalidate=()=>{
-      lifetime.abort(); controller.current?.abort(); autoRef.current=false; setUnavailable(true);
-      setAuto(false); setPending(null); setReady(false); setBusy(false); setRecovery(null); setConfirmedDiscard(false); setMessage('');
+      lifetime.abort(); controller.current?.abort(); revokeAuto(); setUnavailable(true);
+      setPending(null); setReady(false); setBusy(false); setRecovery(null); setConfirmedDiscard(false); setMessage('');
     };
     const gate=createRoadRefreshGate(()=>localCurrent(fence),async()=>{
       if(!localCurrent(fence))return;
@@ -81,7 +97,7 @@ function NoteForScope({scope,allowNew,maxAgeMs,isCurrent,send,storageKey,session
         const note=await readPending(currentScope.current,fence);
         if(!localCurrent(fence))return;
         if(!samePending(pendingRef.current,note)){
-          autoRef.current=false;setAuto(false);setRecovery(null);setConfirmedDiscard(false);
+          revokeAuto();setRecovery(null);setConfirmedDiscard(false);
           setPending(note);
           setMessage('Локальные данные обновились. Статус доставки проверяется только по квитанции.');
         }
@@ -89,7 +105,7 @@ function NoteForScope({scope,allowNew,maxAgeMs,isCurrent,send,storageKey,session
       }finally{if(localCurrent(fence))setBusy(false);}
     },()=>{
       if(!localCurrent(fence))return;
-      autoRef.current=false;setAuto(false);setPending(null);setReady(false);
+      revokeAuto();setPending(null);setReady(false);
       setRecovery(null);setConfirmedDiscard(false);
       setMessage('Не удалось прочитать локальную отметку. Отправка недоступна.');
     });
@@ -102,14 +118,14 @@ function NoteForScope({scope,allowNew,maxAgeMs,isCurrent,send,storageKey,session
       if(localCurrent(fence)&&result)setLockSupport(result);
     }).catch(()=>{if(localCurrent(fence))setLockSupport('readonly');});
     return ()=>{live.current=false;generation.current++;gate.stop();unsubscribe();lifetime.abort();
-      controller.current?.abort();gateRef.current=null;localFence.current=null;
+      controller.current?.abort();autoConsent.current.revoke();gateRef.current=null;localFence.current=null;
       window.removeEventListener('traksos-auth-session-change',invalidate);};
   }, []);
   async function withScopeCommand(fence:RoadStorageFence,work:()=>Promise<void>){
     if(lockSupportRef.current!=='available')return;
     const result=await withRoadCommandLock(currentScope.current,fence,work);
     if(!localCurrent(fence)||result==='completed'||result==='cancelled')return;
-    autoRef.current=false;setAuto(false);
+    revokeAuto();
     setMessage(result==='busy'?'С отметкой работает другая вкладка. Проверьте состояние и повторите действие вручную.':
       'Безопасная межвкладочная блокировка недоступна. Изменения и отправка отключены; локальные данные не удалены.');
     if(result==='busy')gateRef.current?.wake();
@@ -119,7 +135,7 @@ function NoteForScope({scope,allowNew,maxAgeMs,isCurrent,send,storageKey,session
     const fence=localFence.current;
     if(!fence||!localCurrent(fence)||lockSupportRef.current==='checking')return;
     const release=gateRef.current?.begin();if(!release)return;
-    autoRef.current=false;setAuto(false);setLockSupport('checking');setBusy(true);
+    revokeAuto();setLockSupport('checking');setBusy(true);
     try{
       const result=await probeRoadLock(currentScope.current,fence);
       if(localCurrent(fence)&&result)setLockSupport(result);
@@ -131,7 +147,7 @@ function NoteForScope({scope,allowNew,maxAgeMs,isCurrent,send,storageKey,session
     const displayed=pending;
     if(lockSupportRef.current!=='readonly'||!ready||!displayed||!fence||!localCurrent(fence))return;
     const release=gateRef.current?.begin();if(!release)return;
-    autoRef.current=false;setAuto(false);setBusy(true);setMessage('');
+    revokeAuto();setBusy(true);setMessage('');
     const abort=new AbortController();controller.current=abort;
     try{
       const result=await inspectReadOnlyRoadReceipt(currentScope.current,displayed,fence,
@@ -149,18 +165,21 @@ function NoteForScope({scope,allowNew,maxAgeMs,isCurrent,send,storageKey,session
       if(localCurrent(fence))setBusy(false);release();
     }
   }
-  async function transmit(note: ConnectivityNote, fence:RoadStorageFence, explicitReceiptOnly=false) {
-    if(!localCurrent(fence))return;
+  async function transmit(note: ConnectivityNote, fence:RoadStorageFence, explicitReceiptOnly=false, attempt?:RoadAutoAttempt) {
+    if(!localCurrent(fence)||attempt&&(attempt.signal.aborted||!autoAllowed(note)))return;
     const abort = new AbortController(); controller.current = abort;
+    const stopAuto=()=>abort.abort();
+    attempt?.signal.addEventListener('abort',stopAuto,{once:true});
+    if(attempt?.signal.aborted)abort.abort();
     let acknowledged=false;
     try {
       await assertRoadLocalSession(currentScope.current,fence);
-      if(!localCurrent(fence)||abort.signal.aborted)return;
+      if(!localCurrent(fence)||abort.signal.aborted||attempt&&!autoAllowed(note))return;
       const mode:RoadSendMode=explicitReceiptOnly||!allowNew||!canTransmit(note,Date.now(),maxAgeMs)?'receipt_only':'receipt_then_write';
       const outcome=await sendRef.current(note,abort.signal,mode);
       if(!localCurrent(fence)||abort.signal.aborted)return;
       if(outcome.kind==='not_confirmed'){
-        autoRef.current=false;setAuto(false);
+        revokeAuto();
         setMessage('Квитанция пока не найдена. Новая отправка не выполнена; прежняя отметка могла поступить на сервер. Локальная запись сохранена.');
         return;
       }
@@ -169,21 +188,24 @@ function NoteForScope({scope,allowNew,maxAgeMs,isCurrent,send,storageKey,session
       await clearConfirmed(currentScope.current,note,fence);
       const remaining=await readPending(currentScope.current,fence);
       if(localCurrent(fence)) {
-        autoRef.current=false;setAuto(false);
+        revokeAuto();
         setPending(remaining);
         setMessage('Сервер подтвердил запись отметки.');
       }
     } catch {
       if(localCurrent(fence)){
-        autoRef.current=false;setAuto(false);setPending(null);setReady(false);
+        revokeAuto();setPending(null);setReady(false);
         setMessage(acknowledged?'Сервер подтвердил отметку, но локальное состояние не подтверждено. Проверьте локальное восстановление.':'Результат отправки или локального сохранения не подтверждён. Проверьте локальное восстановление перед повтором.');
       }
-    } finally { if (controller.current === abort) controller.current = null; }
+    } finally { attempt?.signal.removeEventListener('abort',stopAuto);if (controller.current === abort) controller.current = null; }
   }
   async function run(observation?: SignalObservation, explicitReceiptOnly=false, automatic=false) {
     const fence=localFence.current;
-    if(lockSupportRef.current!=='available'||!ready||!fence||!localCurrent(fence))return;
-    const release=gateRef.current?.begin();if(!release)return;
+    const ticket=automatic?autoConsent.current.peek():null;
+    if(automatic&&!ticket)return;
+    if(!automatic)revokeAuto();
+    if(lockSupportRef.current!=='available'||!ready||!fence||!localCurrent(fence)){if(automatic)revokeAuto();return;}
+    const release=gateRef.current?.begin();if(!release){if(automatic)revokeAuto();return;}
     const displayed=pending;
     setBusy(true); setMessage('');
     try {
@@ -191,7 +213,7 @@ function NoteForScope({scope,allowNew,maxAgeMs,isCurrent,send,storageKey,session
       let note=await readPending(currentScope.current,fence);
       if(!localCurrent(fence))return;
       if(!matchesDisplayedPending(displayed,note)){
-        autoRef.current=false;setAuto(false);setPending(note);
+        revokeAuto();setPending(note);
         setMessage('Локальная отметка изменилась. Выберите действие заново.');return;
       }
       if (!note && observation && allowNew&&!explicitReceiptOnly) {
@@ -203,19 +225,20 @@ function NoteForScope({scope,allowNew,maxAgeMs,isCurrent,send,storageKey,session
       if (note) {
         if (observation) {
           setMessage('Отметка сохранена на устройстве. Сервер ещё не подтвердил запись.');
-          if(autoRef.current && navigator.onLine!==false && !document.hidden)
-            await transmit(note,fence);
-        } else if(!automatic||allowNew&&canTransmit(note,Date.now(),maxAgeMs)) await transmit(note,fence,explicitReceiptOnly);
-        else {autoRef.current=false;setAuto(false);}
+        } else if(automatic){
+          const attempt=ticket?autoConsent.current.take(ticket,note,autoAllowed(note)&&navigator.onLine!==false):null;
+          setAuto(false);
+          if(attempt){try{await transmit(note,fence,false,attempt);}finally{attempt.finish();}}
+        }else await transmit(note,fence,explicitReceiptOnly);
       }
       });
     } catch {
       if(localCurrent(fence)) {
-        autoRef.current=false;setAuto(false);setPending(null);setRecovery(null);setConfirmedDiscard(false);
+        revokeAuto();setPending(null);setRecovery(null);setConfirmedDiscard(false);
         setMessage('Локальное сохранение не подтверждено. Проверьте локальное восстановление перед повтором.');
         setReady(false);
       }
-    } finally { if(localCurrent(fence)) setBusy(false);release(); }
+    } finally { if(localCurrent(fence)){if(automatic)revokeAuto();setBusy(false);}release(); }
   }
   async function discardUnavailable(){
     const fence=localFence.current;
@@ -223,7 +246,7 @@ function NoteForScope({scope,allowNew,maxAgeMs,isCurrent,send,storageKey,session
     if(lockSupportRef.current!=='available'||!ready||!note||!fence||!localCurrent(fence))return;
     if(!window.confirm(ROAD_DISCARD_WARNING)||!localCurrent(fence))return;
     const release=gateRef.current?.begin();if(!release)return;
-    setBusy(true);autoRef.current=false;setAuto(false);setMessage('');
+    setBusy(true);revokeAuto();setMessage('');
     const abort=new AbortController();controller.current=abort;
     try{
       await withScopeCommand(fence,async()=>{
@@ -268,7 +291,7 @@ function NoteForScope({scope,allowNew,maxAgeMs,isCurrent,send,storageKey,session
     if(lockSupportRef.current!=='available'||!recovery||!confirmedDiscard||!fence||!localCurrent(fence))return;
     const release=gateRef.current?.begin();if(!release)return;
     setBusy(true);setRecovery(null);setConfirmedDiscard(false);
-    autoRef.current=false;setAuto(false);
+    revokeAuto();
     try{
       await withScopeCommand(fence,async()=>{
       const removed=await recovery.discard();
@@ -284,7 +307,7 @@ function NoteForScope({scope,allowNew,maxAgeMs,isCurrent,send,storageKey,session
   }
   const runRef=useRef(run);runRef.current=run;
   useEffect(()=>{
-    const reconnect=()=>{if(autoRef.current && !document.hidden && navigator.onLine!==false)
+    const reconnect=()=>{if(autoConsent.current.peek() && !document.hidden && navigator.onLine!==false)
       void runRef.current(undefined,false,true);};
     window.addEventListener('online',reconnect);
     return ()=>window.removeEventListener('online',reconnect);
@@ -297,7 +320,7 @@ function NoteForScope({scope,allowNew,maxAgeMs,isCurrent,send,storageKey,session
     <div className="sub">Отметка шифруется для текущей сессии и хранится на этом устройстве до подтверждения. Не используйте на общем устройстве без согласия.</div>
     {lockSupport==='checking'&&<div className="sub" role="status">Проверяем возможность безопасной работы с отметками.</div>}
     {lockSupport==='readonly'&&<div className="stack"><div className="sub" role="status">Режим чтения: безопасная блокировка недоступна на этом устройстве. Отправка и удаление отключены; квитанцию можно проверить без изменения записи.</div><button type="button" className="btn ghost small" disabled={busy} onClick={()=>void recheckLock()}>Проверить совместимость снова</button></div>}
-    <label><input type="checkbox" checked={auto&&commandsAvailable&&!receiptOnly&&allowNew} disabled={!commandsAvailable||!ready||busy||receiptOnly||!allowNew} onChange={e=>{autoRef.current=e.target.checked;setAuto(e.target.checked);}}/> Отправлять эту отметку автоматически при восстановлении связи, пока заявка открыта на экране</label>
+    <label><input type="checkbox" checked={auto&&commandsAvailable&&!receiptOnly&&allowNew} disabled={!pending||!commandsAvailable||!ready||busy||receiptOnly||!allowNew} onChange={e=>{if(e.target.checked)setAuto(autoConsent.current.arm(pending,autoAllowed(pending)));else revokeAuto();}}/> Один раз автоматически отправить эту сохранённую отметку при восстановлении связи, пока заявка открыта</label>
     {!pending && allowNew && (Object.keys(labels) as SignalObservation[]).map(observation =>
       <button key={observation} type="button" className="btn ghost small" disabled={!commandsAvailable||!ready||busy}
         onClick={()=>void run(observation)}>{labels[observation]}</button>)}
