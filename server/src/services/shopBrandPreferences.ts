@@ -25,7 +25,7 @@ export class ShopBrandPreferences{
     // Same exact live session and account; lock serializes all personal edits.
     const active=await q.one<{id:string}>(`
       select u.id from users u join sessions s on s.user_id=u.id
-      where u.id=$1 and s.token_hash=$2 and s.expires_at>now()
+      where u.id=$1 and s.token_hash=$2 and s.expires_at>clock_timestamp()
         and u.status='active' and u.deleted_at is null and u.delete_requested_at is null
         and u.admin_preview_until is null and u.phone=$3 and u.roles=$4::text[]
         and u.owner_id is not distinct from $5::uuid

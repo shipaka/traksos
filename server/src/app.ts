@@ -55,6 +55,8 @@ import { StandingService } from './services/standing.ts';
 import { ShopService } from './services/shop.ts';
 import { ShopCourierDeliveries } from './services/shopCourierDeliveries.ts';
 import { ShopCatalogService } from './services/shopCatalog.ts';
+import { registerShopBrandPreferenceRoutes } from './http/shopBrandPreferenceRoutes.ts';
+import { shopFixtureEnabled } from './domain/paymentPolicy.ts';
 import { ModerationService } from './services/moderation.ts';
 import { UnilateralClosures } from './services/unilateralClosures.ts';
 import { WarrantyClaimsService } from './services/warranty.ts';
@@ -80,6 +82,8 @@ export interface Deps {
   now?: () => Date;
   /** Server-controlled route ETA, never supplied by a performer or a client. */
   verifiedRoadEta?: VerifiedRoadEta;
+  /** Disposable non-production shop fixtures only; never opens the shop. */
+  shopBrandPreferenceFixtures?: boolean;
 }
 
 const money = z.number().int().nonnegative();
@@ -921,6 +925,22 @@ export function createApp(d: Deps) {
   r.get('/api/legal', false, () => settings.get('legal'));
   // The legacy full catalog endpoint remains for older APK versions. New clients
   // request light configuration then load only one page of products at a time.
+  // P11-13: personal preferences only. Production remains closed by
+  // the existing shopFixtureEnabled policy, regardless of either opt-in.
+  const preferenceFixtureOptIn=d.shopBrandPreferenceFixtures??(process.env.TRAKSOS_SHOP_BRAND_PREFERENCES_FIXTURES==='1');
+  const personalPreferenceShopOpen=async()=>{
+    if(!shopFixtureEnabled())return false;
+    // Do not rely on the five-second settings cache for this sensitive
+    // feature gate. The default shop setting is closed.
+    const stored=await d.db.one<{value:unknown}>("select value from settings where key='shop'");
+    const value=stored?.value;
+    return !!value&&typeof value==='object'&&!Array.isArray(value)&&
+      (value as Record<string,unknown>).enabled===true;
+  };
+  registerShopBrandPreferenceRoutes(r,d.db,{
+    enabled:preferenceFixtureOptIn===true&&shopFixtureEnabled(),
+    shopEnabled:personalPreferenceShopOpen,browse:{shop,catalog:partCatalog},
+  });
   r.get('/api/shop', true, (c: AuthedCtx) => shop.catalog(c.query.get('light') === '1'));
   r.get('/api/shop/search', true, (c: AuthedCtx) => shop.search(
     c.query.get('q') ?? '', c.query.get('category') ?? '',

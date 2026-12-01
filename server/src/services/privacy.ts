@@ -28,6 +28,10 @@ export class PrivacyService {
       `select body, created_at, hidden_at is not null as hidden, (count(*) over ())::int as total
          from driver_air_messages where user_id=$1 and origin='human'
          order by created_at desc, id desc limit 500`, [id]);
+    const brandPreferences=await this.db.query<{category:string;revision:number;brands:string[];created_at:Date;total:number}>(
+      `select category,revision,brands,created_at,(count(*) over ())::int as total
+         from shop_brand_preference_revisions where user_id=$1
+         order by created_at desc,category,revision desc limit 500`,[id]);
     const scope = (rows: {total: number}[]) => ({
       total: rows[0]?.total ?? 0, included: rows.length, limit: 500,
       truncated: (rows[0]?.total ?? 0) > rows.length,
@@ -68,9 +72,11 @@ export class PrivacyService {
       // Never include other authors, bot replies or the moderator's identity.
       driverAirMessages: air.map(({ total: _total, ...row }) => row),
       notifications: notifications.map(({ total: _total, ...row }) => row),
+      shopBrandPreferences: brandPreferences.map(({total:_total,...row})=>row),
       exportLimits: {
         notifications: scope(notifications),
         driverAirMessages: scope(air),
+        shopBrandPreferences: scope(brandPreferences),
       },
     };
   }
@@ -213,6 +219,8 @@ export class PrivacyService {
         await q.query('delete from push_tokens where user_id=$1', [id]);
         await q.query('update vehicles set driver_id=null where driver_id=$1', [id]);
         await q.query('delete from notifications where user_id=$1', [id]);
+        // Account is soft-deleted; ON DELETE CASCADE alone is insufficient.
+        await q.query('delete from shop_brand_preference_revisions where user_id=$1',[id]);
         await q.query(`update performer_profiles set inn=null, cars='[]', car=null, paused=true where user_id=$1`, [id]);
         await q.query('insert into audit_log(actor_id, action, target, data) values (null,$1,$2,$3)', ['privacy.deleted', id, {}]);
         return true;

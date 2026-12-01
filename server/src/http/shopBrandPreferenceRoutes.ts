@@ -8,7 +8,7 @@ export const SHOP_BRAND_PREFERENCE_PATH='/api/shop/brand-preferences';
 export const SHOP_PREFERRED_BROWSE_PATH='/api/shop/preferred-browse';
 export const SHOP_BRAND_CHOICES_PATH='/api/shop/brand-choices';
 
-// Do not register until the candidate schema and feature gate are approved.
+// Registered only for explicitly enabled disposable shop fixtures in createApp.
 // Only personal preferences; no caller-provided user or organization ID.
 export function registerShopBrandPreferenceRoutes(r:Router,db:Db,options:{enabled?:boolean;shopEnabled:()=>Promise<boolean>;browse?:{shop:ShopService;catalog:ShopCatalogService}}){
   if(options.enabled!==true||db.driver!=='pg')return false;
@@ -17,7 +17,9 @@ export function registerShopBrandPreferenceRoutes(r:Router,db:Db,options:{enable
     if(!await options.shopEnabled())throw bad('shop_closed','Магазин закрыт');
     const values=c.query.getAll('category');
     if(values.length!==1||[...c.query.keys()].some(k=>k!=='category'))throw bad('validation','Выберите одну категорию');
-    return preferences.read(c.user,c.headers.authorization,values[0]);
+    const result=await preferences.read(c.user,c.headers.authorization,values[0]);
+    if(!await options.shopEnabled())throw bad('shop_closed','Магазин закрыт');
+    return result;
   });
   r.put(SHOP_BRAND_PREFERENCE_PATH,true,async(c:Ctx)=>{
     if(!await options.shopEnabled())throw bad('shop_closed','Магазин закрыт');

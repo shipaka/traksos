@@ -1,6 +1,5 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {readFile} from 'node:fs/promises';
 import {setup} from './helpers.ts';
 import {HttpError,type AuthUser,Router} from '../src/http/router.ts';
 import {ShopBrandPreferences} from '../src/services/shopBrandPreferences.ts';
@@ -23,7 +22,6 @@ test('explicit category browse rejects query, brand list, arbitrary actor and in
 test('PG category priority precedes pagination; all alternatives and ordinary order survive',{timeout:60000},async()=>{
   const t=await setup();
   try{
-    await t.db.exec(await readFile(new URL('../../docs/sql/shop_brand_preferences_candidate.sql',import.meta.url),'utf8'));
     const a=await t.login('+79996541061');
     const actor=(await t.db.one<AuthUser>('select id,phone,name,roles,status,owner_id from users where id=$1',[a.id]))!;
     await t.db.query(`insert into shop_products(category,name,price,brand,active,sort)

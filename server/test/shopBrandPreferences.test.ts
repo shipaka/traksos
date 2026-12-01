@@ -1,6 +1,5 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {readFile} from 'node:fs/promises';
 import {setup} from './helpers.ts';
 import {HttpError,Router,type AuthUser} from '../src/http/router.ts';
 import {ShopBrandPreferences} from '../src/services/shopBrandPreferences.ts';
@@ -44,7 +43,6 @@ test('route is off by default and requires explicit gate',{timeout:60000},async(
 test('personal stream, canonical category, version, replay and revoked session',{timeout:60000},async()=>{
   const t=await setup();
   try{
-    await t.db.exec(await readFile(new URL('../../docs/sql/shop_brand_preferences_candidate.sql',import.meta.url),'utf8'));
     const a=await t.login('+79996541051'),b=await t.login('+79996541052');
     const actor=(await t.db.one<AuthUser>('select id,phone,name,roles,status,owner_id from users where id=$1',[a.id]))!;
     const other=(await t.db.one<AuthUser>('select id,phone,name,roles,status,owner_id from users where id=$1',[b.id]))!;
