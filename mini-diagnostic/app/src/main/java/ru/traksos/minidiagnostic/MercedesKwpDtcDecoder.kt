@@ -48,6 +48,23 @@ object MercedesKwpDtcDecoder {
         if(codes.map{it.rawCode}.distinct().size!=codes.size)return bad("Повтор кода в одном ответе")
         return MercedesKwpDtcResult.Records(q[1],codes)
     }
+    // Full recorded frames: reject unverified headers, mismatched physical addresses
+    // and checksums before interpreting service payloads. This does not establish
+    // the source, timing, direction or truck-specific implementation.
+    fun decodeFrames(request:String,response:String,testerText:String,ecuText:String):MercedesKwpDtcResult {
+        fun invalid(reason:String)=MercedesKwpDtcResult.Invalid(reason)
+        fun address(text:String)=text.trim().takeIf { it.matches(Regex("[0-9A-Fa-f]{2}")) }?.toInt(16)
+        val tester=address(testerText)?:return invalid("Нужен адрес тестера из записи")
+        val ecu=address(ecuText)?:return invalid("Нужен адрес ЭБУ из записи")
+        if(tester==ecu)return invalid("Адреса совпадают")
+        val q=parse(request)?.map{it.toByte()}?.toByteArray()?:return invalid("Неверный HEX запроса")
+        val r=parse(response)?.map{it.toByte()}?.toByteArray()?:return invalid("Неверный HEX ответа")
+        val tx=KwpFrameDecoder.decode(q) as? KwpFrameResult.Frame?:return invalid("Запрос: ошибка длины, заголовка или контрольной суммы")
+        val rx=KwpFrameDecoder.decode(r) as? KwpFrameResult.Frame?:return invalid("Ответ: ошибка длины, заголовка или контрольной суммы")
+        if(!KwpResponseAddress.matches(tx,ecu,tester)||!KwpResponseAddress.matches(rx,tester,ecu))
+            return invalid("Адреса физического запроса и ответа не совпадают с указанными")
+        return decode(tx.payload.joinToString(" "){hex(it)},rx.payload.joinToString(" "){hex(it)})
+    }
     fun report(result:MercedesKwpDtcResult):String=when(result){
         is MercedesKwpDtcResult.Invalid -> "Не разобрано: "+result.reason
         is MercedesKwpDtcResult.Negative -> "Отказ 7F 18 "+hex(result.reason)+"; память ошибок не прочитана"
@@ -62,12 +79,20 @@ fun MercedesKwpDtcDialog(onClose:()->Unit){
     var request by remember{mutableStateOf("")}
     var response by remember{mutableStateOf("")}
     var result by remember{mutableStateOf<MercedesKwpDtcResult?>(null)}
+    var completeFrames by remember{mutableStateOf(true)}
+    var tester by remember{mutableStateOf("")}
+    var ecu by remember{mutableStateOf("")}
     AlertDialog(onDismissRequest=onClose,title={Text("KWP2000 · разбор записанного DTC")},text={
         Column(Modifier.heightIn(max=530.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(8.dp)){
-            Text("Формат DaimlerChrysler 2002, применимость к грузовым MR/FR не подтверждена. Вводите только полезные данные уже записанного запроса и ответа, без заголовков и контрольной суммы. Ничего не отправляется.")
+            Text("Формат DaimlerChrysler 2002, применимость к грузовым MR/FR не подтверждена. Ничего не отправляется.")
+            Row { Checkbox(checked=completeFrames,onCheckedChange={completeFrames=it;result=null;request="";response=""}); Text("Полные записанные KWP-кадры (с заголовком и контрольной суммой)") }
+            if(completeFrames){
+                OutlinedTextField(tester,{if(it.length<=2){tester=it;result=null}},label={Text("Адрес тестера HEX из записи")},modifier=Modifier.fillMaxWidth(),singleLine=true)
+                OutlinedTextField(ecu,{if(it.length<=2){ecu=it;result=null}},label={Text("Адрес ЭБУ HEX из записи")},modifier=Modifier.fillMaxWidth(),singleLine=true)
+            } else Text("Только полезные данные запроса и ответа. Целостность и адреса не проверяются.")
             OutlinedTextField(request,{if(it.length<=4096){request=it;result=null}},label={Text("Записанный запрос 18")},modifier=Modifier.fillMaxWidth())
             OutlinedTextField(response,{if(it.length<=4096){response=it;result=null}},label={Text("Записанный ответ 58 / 7F")},modifier=Modifier.fillMaxWidth(),minLines=3)
-            Button(onClick={result=MercedesKwpDtcDecoder.decode(request,response)},enabled=request.isNotBlank()&&response.isNotBlank(),modifier=Modifier.fillMaxWidth()){Text("Разобрать коды")}
+            Button(onClick={result=if(completeFrames) MercedesKwpDtcDecoder.decodeFrames(request,response,tester,ecu) else MercedesKwpDtcDecoder.decode(request,response)},enabled=request.isNotBlank()&&response.isNotBlank()&&(!completeFrames||(tester.length==2&&ecu.length==2)),modifier=Modifier.fillMaxWidth()){Text("Разобрать коды")}
             result?.let{Text(MercedesKwpDtcDecoder.report(it))}
             Text("Не вводите VIN и идентификаторы. Нет автоматического сопоставления HEX с десятичными кодами панели Mercedes.")
         }
