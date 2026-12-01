@@ -232,6 +232,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     var makerMenu by remember { mutableStateOf(false) }
     var familyMenu by remember { mutableStateOf(false) }
     var liveInfo by remember { mutableStateOf(false) }
+    var kamazReadOpen by remember { mutableStateOf(false) }
     fun allowed() = Build.VERSION.SDK_INT < 31 ||
         context.checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED
     fun refresh() {
@@ -307,6 +308,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         lifecycle?.addObserver(observer)
         onDispose { lifecycle?.removeObserver(observer);probe.stop() }
     }
+    if (kamazReadOpen) KamazEngineReadDialog(onRawCapture = { kamazReadOpen = false; offlineOpen = true }, onClose = { kamazReadOpen = false })
     if (liveInfo) AlertDialog(
         onDismissRequest = { liveInfo = false },
         title = { Text("Чтение ошибок автомобиля") },
@@ -495,7 +497,10 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         }
         OutlinedButton(onClick={miniAccountOpen=true},enabled=!busy,modifier=Modifier.fillMaxWidth()){Text("Подписка и личный кабинет")}
         MiniReleaseButton(enabled=!busy)
-        OutlinedButton(onClick = { liveInfo = true }, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text("Чтение ЭБУ — статус готовности") }
+        if (kind == VehicleKind.TRUCK && maker?.maker == "КамАЗ") {
+            Button(onClick = { kamazReadOpen = true }, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text("КамАЗ: ошибки двигателя (импорт)") }
+        }
+        OutlinedButton(onClick = { liveInfo = true }, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text("Прямое чтение ЭБУ — статус готовности") }
         Text("Справочники и офлайн-разбор доступны без адаптера. Демо и стендовые проверки не являются реальной диагностикой.")
     }
 }
