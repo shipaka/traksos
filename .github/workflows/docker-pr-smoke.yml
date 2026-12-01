@@ -11,6 +11,11 @@ on:
 permissions:
   contents: read
 
+# Superseded checks must not consume runners; independent PRs remain isolated.
+concurrency:
+  group: docker-pr-smoke-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   container-smoke:
     runs-on: ubuntu-latest
