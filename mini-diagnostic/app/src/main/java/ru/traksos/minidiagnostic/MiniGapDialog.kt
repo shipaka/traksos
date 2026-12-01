@@ -143,6 +143,7 @@ fun MiniGapDialog(kind:VehicleKind,initialRoute:AutocomRecordedRoute?=null,
                 TextButton(onClick={pendingRemove=k},enabled=!busy){Text("Удалить случай")}
             }
             Text("Исследовательская очередь. Запись не подтверждает совместимость; полный трафик не сохраняется.")
+            if(kind==VehicleKind.TRAILER){HorizontalDivider();MiniDisplayGapJournal()}
         }
     },confirmButton={TextButton(onClick=onClose,enabled=!busy){Text("Закрыть")}})
 }

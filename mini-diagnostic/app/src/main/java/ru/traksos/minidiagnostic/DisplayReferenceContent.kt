@@ -95,6 +95,7 @@ fun DisplayReferenceContent(targetId:String?=null) {
                         }
                     }
                     Text("Ручной справочный результат; не подтверждает модель, статус неисправности или исправность тормозной системы.")
+                    MiniDisplayGapSave(batch,targetId)
                 }
             }
         }else{
