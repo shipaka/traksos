@@ -66,8 +66,8 @@ export async function storeNightAgreementInbox(q:Queryable, input:{
   const budget=await q.one<{n:number}>(
     `select count(*)::int as n from sto_night_inbox_marks
        where booking_id=$1 and outcome='stored'
-         and recorded_at >= date_trunc('day', clock_timestamp() at time zone 'UTC') at time zone 'UTC'
-         and recorded_at < (date_trunc('day', clock_timestamp() at time zone 'UTC') + interval '1 day') at time zone 'UTC'`,
+         and recorded_at >= date_trunc('day', statement_timestamp() at time zone 'UTC') at time zone 'UTC'
+         and recorded_at < (date_trunc('day', statement_timestamp() at time zone 'UTC') + interval '1 day') at time zone 'UTC'`,
     [b.id]);
   if(!budget || !Number.isSafeInteger(budget.n) || budget.n<0)throw new Error('night_inbox_budget_unavailable');
   const outcome=budget.n>=input.maxDaily?'limited':'stored';
