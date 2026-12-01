@@ -14,12 +14,13 @@ internal class MiniAuthPhoneTransport(id:ByteArray,key:SecretKey,private val sta
     private var heartbeat:MiniHeartbeatSession?=null
     private var receiver:MiniAuthFrameReceiver?=null
     private var captureKind:MiniCaptureKind?=null
+    private val captures=MiniBenchCaptureReview()
     private var last=started
     var phase=Phase.READY
         private set
     fun close(){
         attempt.cancel();pending?.cancel();pending=null;heartbeat?.close();heartbeat=null
-        receiver?.cancel();receiver=null;phase=Phase.CLOSED
+        receiver?.cancel();receiver=null;captures.clear();captureKind=null;phase=Phase.CLOSED
     }
     fun tick(now:Long):Boolean {
         if(phase==Phase.CLOSED)return false
@@ -66,11 +67,16 @@ internal class MiniAuthPhoneTransport(id:ByteArray,key:SecretKey,private val sta
                 Phase.CAPTURE_REPLY->{
                     val kind=captureKind?:run{close();return null}
                     if(heartbeat?.acceptCapture(now,kind,body)!=true){close();return null}
+                    if(!captures.record(kind,body)){close();return null}
                     captureKind=null;phase=Phase.HEARTBEAT_READY;emptyList()
                 }
                 else->{close();null}
             }
         }finally{body.fill(0)}
+    }
+    fun finishCaptureReview():MiniBenchCaptureReport? {
+        if(phase!=Phase.HEARTBEAT_READY)return null
+        return captures.finish()
     }
     fun expectCapture(now:Long,kind:MiniCaptureKind):Boolean {
         if(phase!=Phase.HEARTBEAT_READY||!tick(now)){close();return false}

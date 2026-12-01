@@ -14,11 +14,13 @@ internal class MiniAuthGattPlan(private val transport:MiniAuthPhoneTransport,pri
     private var pending:MiniAuthGattOp?=null
     private var beats=0
     private var captures=0
+    var report:MiniBenchCaptureReport?=null
+        private set
     var failed=false
         private set
-    val complete get()=beats==3&&(!includeCaptures||captures==2)&&!failed
+    val complete get()=beats==3&&(!includeCaptures||(captures==2&&report!=null))&&!failed
     fun close(){transport.close();outgoing.forEach{it.fill(0)};outgoing=emptyList();pending=null;pullKind=null}
-    private fun fail():MiniAuthGattOp?{failed=true;close();return null}
+    private fun fail():MiniAuthGattOp?{failed=true;report=null;close();return null}
     fun tick(now:Long):Boolean{
         if(failed)return false
         if(complete)return true
@@ -73,7 +75,13 @@ internal class MiniAuthGattPlan(private val transport:MiniAuthPhoneTransport,pri
                     pullKind=if(kind==MiniCaptureKind.CAN)MiniAuthMessage.CAN_CAPTURE else MiniAuthMessage.KLINE_CAPTURE
                     pullIndex=0;select()
                 }
-                else if(complete){close();null}
+                else if(beats==3){
+                    if(includeCaptures){
+                        if(captures!=2)return fail()
+                        report=transport.finishCaptureReview()?:return fail()
+                    }
+                    close();null
+                }
                 else send(transport.nextHeartbeat(now)?:return fail(),MiniAuthMessage.ADAPTER_HEARTBEAT)
             }
             MiniAuthMessage.CAN_CAPTURE,MiniAuthMessage.KLINE_CAPTURE->{

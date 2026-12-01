@@ -38,5 +38,9 @@ class MiniAuthCaptureFlowTest {
         assertFalse(plan.complete)
         drain();deliver(MiniAuthMessage.ADAPTER_HEARTBEAT,peer.next(++now)!!)
         assertNull(op);assertTrue(plan.complete)
+        val report=plan.report!!
+        assertEquals(2,report.sections.size)
+        assertTrue(report.sections[0].lines.any{it.contains("Кадров: 8")})
+        assertTrue(report.sections[1].lines.any{it.contains("Кадров KWP: 2")})
     }
 }

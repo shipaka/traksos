@@ -14,7 +14,7 @@ import java.util.UUID
 // Explicit foreground USB-only test. Three authenticated heartbeat round trips,
 // then disconnect. Never a live ECU session. No fallback to legacy BLE.
 @SuppressLint("MissingPermission")
-internal class MiniAuthBleProbe(context:Context,private val status:(String)->Unit) {
+internal class MiniAuthBleProbe(context:Context,private val onReport:(MiniBenchCaptureReport?)->Unit={},private val status:(String)->Unit) {
     private val app=context.applicationContext
     private val handler=Handler(Looper.getMainLooper())
     private val manager=app.getSystemService(Context.BLUETOOTH_SERVICE) as? BluetoothManager
@@ -31,7 +31,7 @@ internal class MiniAuthBleProbe(context:Context,private val status:(String)->Uni
     private var selectedId:ByteArray?=null
     private fun now()=SystemClock.elapsedRealtime()
     fun stop(){
-        retry.cancel();selectedId=null
+        retry.cancel();selectedId=null;onReport(null)
         resetLink()
     }
     private fun resetLink(){
@@ -93,8 +93,10 @@ internal class MiniAuthBleProbe(context:Context,private val status:(String)->Uni
             private fun dispatch(g:BluetoothGatt,op:MiniAuthGattOp?){
                 val p=plan?:return finish("Сеанс отсутствует")
                 if(op==null){
-                    finish(if(p.complete)"Авторизация, 3 контрольных обмена и синтетические окна CAN/K-line подтверждены. Соединение закрыто."
+                    val report=p.report.takeIf{p.complete}
+                    finish(if(report!=null)"Авторизация, контрольный обмен и разбор синтетических окон подтверждены. Соединение закрыто."
                         else "Проверка защищённого обмена не пройдена")
+                    if(report!=null)onReport(report)
                     return
                 }
                 val service=g.getService(serviceId)?:return finish("Служба отсутствует")

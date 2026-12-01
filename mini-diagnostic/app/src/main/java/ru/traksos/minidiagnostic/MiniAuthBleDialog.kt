@@ -25,7 +25,8 @@ internal fun MiniAuthBleDialog(onClose:()->Unit){
     var status by remember{mutableStateOf("Только ESP32 с USB, без автомобиля. Требуется ранее сохранённый индивидуальный ключ.")}
     var enrollment by remember{mutableStateOf<MiniBenchEnrollment?>(null)}
     var removeConfirm by remember{mutableStateOf(false)}
-    val probe=remember{MiniAuthBleProbe(context){status=it}}
+    var report by remember{mutableStateOf<MiniBenchCaptureReport?>(null)}
+    val probe=remember{MiniAuthBleProbe(context,onReport={report=it}){status=it}}
     fun parsed():ByteArray?=id.takeIf{it.matches(Regex("[0-9A-Fa-f]{32}"))}?.chunked(2)?.map{it.toInt(16).toByte()}?.toByteArray()
     fun launch(){parsed()?.let{probe.start(it)}}
     val pickEnrollment=rememberLauncherForActivityResult(ActivityResultContracts.GetContent()){uri->
@@ -78,6 +79,14 @@ internal fun MiniAuthBleDialog(onClose:()->Unit){
             TextButton(onClick={probe.stop();pickEnrollment.launch("application/octet-stream")}){Text("Импорт локальной привязки")}
             TextButton(enabled=parsed()!=null,onClick={probe.stop();removeConfirm=true}){Text("Удалить локальную привязку")}
             Text("Проверяются авторизация, три контрольных обмена и синтетические окна CAN/K-line. Диагностика ЭБУ не запускается.")
+            report?.let{result->
+                Text("Стендовый отчёт — синтетические данные",style=MaterialTheme.typography.titleSmall)
+                Text("Не является диагнозом автомобиля. В историю и журнал неизвестных ошибок не сохраняется.")
+                result.sections.forEach{section->
+                    Text(section.title,style=MaterialTheme.typography.titleSmall)
+                    section.lines.forEach{Text(it,style=MaterialTheme.typography.bodySmall)}
+                }
+            }
         }
     },confirmButton={TextButton(enabled=parsed()!=null,onClick={
         if(BenchBleProbe.permissions().all{context.checkSelfPermission(it)==android.content.pm.PackageManager.PERMISSION_GRANTED})launch()
