@@ -8,6 +8,12 @@ export function fleetCostCapabilityScope(sessionKey:string,ownerId:string,garage
   return costWorkflowScope(sessionKey,ownerId,garage);
 }
 export function fleetCostCapabilityEnabled(raw:unknown):boolean{
-  return !!raw&&typeof raw==='object'&&!Array.isArray(raw)&&
-    Object.keys(raw).length===1&&(raw as Record<string,unknown>).enabled===true;
+  if(!raw||typeof raw!=='object'||Array.isArray(raw))return false;
+  const r=raw as Record<string,unknown>;
+  return r.enabled===true&&(Object.keys(r).length===1||
+    (Object.keys(r).length===2&&r.repairMileage===true));
+}
+
+export function fleetCostMileageEnabled(raw:unknown):boolean{
+  return fleetCostCapabilityEnabled(raw)&&(raw as Record<string,unknown>).repairMileage===true;
 }
