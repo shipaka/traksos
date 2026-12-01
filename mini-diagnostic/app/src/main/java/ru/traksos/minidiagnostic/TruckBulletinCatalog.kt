@@ -21,7 +21,9 @@ enum class BulletinFamily(val title: String, val scope: String) {
     YAMZ_EDC17_CAN("ЯМЗ-534 — EDC17, сеть CAN","Вторичный справочник; сверить ПО и точную комплектацию. U-код + SPN/FMI, не EDC7."),
     MB_LEGACY_GS("Mercedes-Benz GS/EPS — старый формат","Предварительная таблица Actros/Axor/Atego; только четырёхзначный код блока GS. Не переносить на PowerShift/TСM новых поколений без заводской сверки."),
     CUMMINS_J1939_IK1200101("Cummins B6.7 / L9 / X15 / ISX — IK1200101","Ред. 19, 03.07.2024, перечисленные исполнения EPA 2010/2013/2017/2021/2024 и Euro 4/5. Требуется SA 0, полный SPN/FMI."),
-    ALLISON_3000_4000_GEN5_6("Allison 3000/4000 — 5/6 поколения","OM8491EN, таблица 6-2, стр. 119–124; P/C-коды. Проверять комплектацию и поколение управления, не переносить на WTEC III или 1000/2000.")
+    ALLISON_3000_4000_GEN5_6("Allison 3000/4000 — 5/6 поколения","OM8491EN, таблица 6-2, стр. 119–124; P/C-коды. Проверять комплектацию и поколение управления, не переносить на WTEC III или 1000/2000."),
+    DAF_AS_TRONIC_DAVIE_XD("DAF / ZF AS Tronic — DAVIE XD","Копия DAVIE XD, © 200438, раздел AS Tronic, стр. 1-2–1-13. Только исходные номера из таблицы; не SPN/FMI без подтверждения. Не TraXon или MAN."),
+    DAF_ZF_INTARDER_EST42("DAF / ZF Intarder EST42 — DAVIE XD","Копия DAVIE XD, © 200438, раздел 15, стр. 1-2–1-6. Полный составной код с дефисом; не универсальный SPN/FMI.")
 }
 data class TruckBulletinCode(val family: BulletinFamily,val code: String,val description: String,val source: String)
 object TruckBulletinCatalog {
@@ -565,7 +567,7 @@ object TruckBulletinCatalog {
         TruckBulletinCode(BulletinFamily.MB_LEGACY_GS,"4442","Ход сцепления: КЗ на плюс","https://procarmanuals.com/mercedes-actros-gs-fault-codes"),
         TruckBulletinCode(BulletinFamily.MB_LEGACY_GS,"4443","Ход сцепления: сбой датчика","https://procarmanuals.com/mercedes-actros-gs-fault-codes"),
         TruckBulletinCode(BulletinFamily.MB_LEGACY_GS,"4444","Ход сцепления: вне допуска","https://procarmanuals.com/mercedes-actros-gs-fault-codes")
-    ) + CumminsAllisonReference.bulletinEntries
+    ) + CumminsAllisonReference.bulletinEntries + DafLegacyZfReference.entries
     init { require(entries.distinctBy{it.family to it.code}.size==entries.size) }
     // Preserve all code components. No conversion of P-code suffixes or MID/PID to SPN.
     fun lookup(family: BulletinFamily,input: String): TruckBulletinCode? {

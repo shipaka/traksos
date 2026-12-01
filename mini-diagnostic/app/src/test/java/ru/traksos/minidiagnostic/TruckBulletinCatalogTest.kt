@@ -4,9 +4,9 @@ import org.junit.Test
 class TruckBulletinCatalogTest {
     @Test fun entriesUniqueAndSourced() {
         val rows=TruckBulletinCatalog.entries
-        assertEquals(608,rows.size)
+        assertEquals(705,rows.size)
         assertEquals(rows.size,rows.map { it.family to it.code }.distinct().size)
-        assertTrue(rows.filter { it.family!=BulletinFamily.SCANIA_EMS_S6 && it.family!=BulletinFamily.KAMAZ_EDC7_BLINK && it.family!=BulletinFamily.WEICHAI_EDC17 && it.family!=BulletinFamily.WEICHAI_WISE15C && it.family!=BulletinFamily.SINOTRUK_MC_CHINA_VI && it.family!=BulletinFamily.EATON_FULLER_ADVANTAGE && it.family!=BulletinFamily.EATON_ULTRASHIFT_PLUS && it.family!=BulletinFamily.YAMZ_EDC7_NO_OBD && it.family!=BulletinFamily.YAMZ_EDC17_CAN && it.family!=BulletinFamily.MB_LEGACY_GS && it.family!=BulletinFamily.ALLISON_3000_4000_GEN5_6 }.all { it.source.startsWith("https://static.nhtsa.gov/") })
+        assertTrue(rows.filter { it.family!=BulletinFamily.SCANIA_EMS_S6 && it.family!=BulletinFamily.KAMAZ_EDC7_BLINK && it.family!=BulletinFamily.WEICHAI_EDC17 && it.family!=BulletinFamily.WEICHAI_WISE15C && it.family!=BulletinFamily.SINOTRUK_MC_CHINA_VI && it.family!=BulletinFamily.EATON_FULLER_ADVANTAGE && it.family!=BulletinFamily.EATON_ULTRASHIFT_PLUS && it.family!=BulletinFamily.YAMZ_EDC7_NO_OBD && it.family!=BulletinFamily.YAMZ_EDC17_CAN && it.family!=BulletinFamily.MB_LEGACY_GS && it.family!=BulletinFamily.ALLISON_3000_4000_GEN5_6 && it.family!=BulletinFamily.DAF_AS_TRONIC_DAVIE_XD && it.family!=BulletinFamily.DAF_ZF_INTARDER_EST42 }.all { it.source.startsWith("https://static.nhtsa.gov/") })
         assertEquals(146,rows.count { it.family==BulletinFamily.SCANIA_EMS_S6 })
     }
     @Test fun scaniaOldCodesDoNotConvertAcrossFormats() {
@@ -62,6 +62,22 @@ class TruckBulletinCatalogTest {
         assertNull(c.lookup(allison,"P077E"))
         assertNull(c.lookup(allison,"P077F-00"))
         assertNull(c.lookup(BulletinFamily.MB_LEGACY_GS,"P077F"))
+    }
+    @Test fun dafLegacyZfCodesStayInTheirOwnNamespace(){
+        val c=TruckBulletinCatalog
+        val a=BulletinFamily.DAF_AS_TRONIC_DAVIE_XD
+        val i=BulletinFamily.DAF_ZF_INTARDER_EST42
+        assertEquals(60,c.entries.count{it.family==a})
+        assertEquals(37,c.entries.count{it.family==i})
+        assertTrue(c.lookup(a,"3117")!!.description.contains("обучение"))
+        assertTrue(c.lookup(i,"72-16")!!.description.contains("Перенапряжение"))
+        assertNull(c.lookup(a,"SPN 190 FMI 0"))
+        assertNull(c.lookup(i,"7216"))
+        assertNull(c.lookup(i,"SPN 72 FMI 16"))
+        assertNull(c.lookup(i,"3117"))
+        assertNull(c.lookup(a,"72-16"))
+        assertNull(c.lookup(a,"3099")) // text extraction groups adjacent rows; deferred
+        assertFalse(TruckCatalog.liveReadAllowed())
     }
     @Test fun oemIndexDoesNotClaimVehicleCoverage() {
         assertEquals(6,TruckOemSourceIndex.entries.size)
