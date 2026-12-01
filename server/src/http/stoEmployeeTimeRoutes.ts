@@ -7,10 +7,10 @@ import { StoEmployeeWorkTimeStore, parseStoTimeCommand, type StoTimeActor } from
 import { StoEmployeeWorkTimeAuthority } from '../services/stoEmployeeWorkTimeAuthority.ts';
 import { readStoTimeProposals, type ProposalScope } from '../services/stoEmployeeTimeProposalRead.ts';
 
-import { StoEmployeeTimeBookingRead, parseStoBookingTimeScope } from '../services/stoEmployeeTimeBookingRead.ts';
+import { StoEmployeeTimeBookingRead, parseStoBookingTimeScope, type StoTimeCorrectionEvidencePolicy } from '../services/stoEmployeeTimeBookingRead.ts';
 import { StoEmployeeTimeBookingReadAuthority, type StoBookingTimeDisclosurePolicy } from '../services/stoEmployeeTimeBookingReadAuthority.ts';
 
-type Operation='proposal-read'|'proposal-write'|'time-write'|'time-read';
+type Operation='proposal-read'|'proposal-write'|'time-write'|'time-read'|'correction-read';
 /** Mandatory shared durable actor/global/target budget. Do not retain tokens,
  * request bodies or arbitrary unverified target identifiers as metrics. */
 export interface StoTimeHttpBudget {
@@ -65,6 +65,7 @@ async function liveSession(db:Db,a:StoTimeActor) {
 export function registerStoEmployeeTimeRoutes(r:Router,db:Db,options:{
   enabled?:boolean;target?:StoGrantTargetAuthority;budget?:StoTimeHttpBudget;
   bookingRead?:{enabled?:boolean;policy?:StoBookingTimeDisclosurePolicy};
+  correctionEvidence?:{enabled?:boolean;policy?:StoTimeCorrectionEvidencePolicy};
 }={}) {
   if(options.enabled!==true)return;
   if(db.driver!=='pg'||typeof options.target?.allowProposal!=='function'||
@@ -75,6 +76,10 @@ export function registerStoEmployeeTimeRoutes(r:Router,db:Db,options:{
     throw Error('STO booking time read disclosure policy unavailable');
   const bookingRead=readOptions?.enabled===true&&readOptions.policy
     ?new StoEmployeeTimeBookingRead(db,new StoEmployeeTimeBookingReadAuthority(readOptions.policy)):null;
+  const correction=options.correctionEvidence;
+  if(correction?.enabled===true&&(!bookingRead||typeof correction.policy?.allow!=='function'))
+    throw Error('STO correction evidence dependencies unavailable');
+  const correctionPolicy=correction?.enabled===true?correction.policy:undefined;
   const budget=options.budget;
   const grants=new StoEmployeeTimeGrantLifecycle(db,options.target);
   const time=new StoEmployeeWorkTimeStore(db,new StoEmployeeWorkTimeAuthority());
@@ -91,6 +96,15 @@ export function registerStoEmployeeTimeRoutes(r:Router,db:Db,options:{
     await liveSession(db,a);
     if(result.stationId!==scope.stationId||result.employeeId!==scope.employeeId||
         result.bookingId!==scope.bookingId)throw Error('unexpected STO booking scope');
+    return result;
+  });
+  if(bookingRead&&correctionPolicy)r.get('/api/sto-employee-time/correction-evidence',true,async(c:Ctx)=>{
+    const a=await begin(c,'correction-read');
+    const scope=parseStoBookingTimeQuery(c.query);
+    const result=await bookingRead.readCorrectionEvidence(a,scope,correctionPolicy);
+    await liveSession(db,a);
+    if(result.stationId!==scope.stationId||result.employeeId!==scope.employeeId||
+        result.bookingId!==scope.bookingId)throw Error('unexpected STO correction scope');
     return result;
   });
   r.get('/api/sto-employee-time/proposals',true,async(c:Ctx)=>{
