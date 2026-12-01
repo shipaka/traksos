@@ -60,3 +60,14 @@ The extractor now also writes `private-payload-chunks.jsonl`, preserving the ful
     python tools/review_autocom_payloads.py private-frames/private-payload-chunks.jsonl --output private-frames/payload-index.json
 
 The new index groups adjacent chunks by direction and records packet ranges, observed gaps, byte counts, binary flags and exact metadata-shape candidates. It excludes payload bytes and metadata values. The index is not proof of request/reply association, complete capture, adapter authentication or ECU compatibility. Keep it local; use the corresponding private raw packet ranges to investigate unknown exchanges. No commands are replayed or enabled.
+
+
+## Compare isolated USB and Bluetooth metadata
+
+Keep both files private. Select a USB metadata-only excerpt from the isolated adapter capture, preserving complete observed requests and replies, packet order and timestamps. Save the Android application's complete timed Bluetooth report as UTF-8 text. Do not mix multiple sessions or include vehicle traffic.
+
+    python tools/compare_autocom_transports.py private-usb-meta.jsonl private-bluetooth-report.txt --output private-comparison.json
+
+The comparator checks exact observed device, serial and firmware reply values and formats without including those values in its output. Voltage is excluded from identity comparison. Unknown, incomplete or unexpected exchanges prevent a matching conclusion. USB uses a 10-second offline observation limit; Bluetooth uses the application's 2200-ms probe limit. These limits are not measured device specifications.
+
+Matching observations do not authenticate the device, establish equivalence of USB and Bluetooth transports or authorize any ECU command. No physical compatibility is inferred. Keep the existing ECU-read gate closed.
