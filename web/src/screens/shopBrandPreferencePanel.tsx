@@ -3,33 +3,64 @@ import {get,post,put,getToken,ApiError,rub} from '../api.ts';
 import {useMe} from '../ui.tsx';
 import {readPreference,readSave,readChoices,readBrowse,moveBrand,newPreferenceRequestId,type Preference,type SaveCommand,type BrowseCommand} from './shopBrandPreferenceView.ts';
 
-type Props={category:string;categoryName:string;eligible:boolean;add:(id:string)=>void;cart:Record<string,number>;children:ReactNode};
+import {validOrganizationContext,readOrganizationCapability,readOrganizationSave,readOrganizationChoices,readOrganizationBrowse,type ShopOrganizationContext,type OrganizationScope} from './shopOrganizationBrandView.ts';
+
+type Props={organizationContext?:ShopOrganizationContext;category:string;categoryName:string;eligible:boolean;add:(id:string)=>void;cart:Record<string,number>;children:ReactNode};
 const path='/api/shop/brand-preferences';
 export function ShopBrandPreferencePanel(p:Props){
   const {me}=useMe(),token=getToken();
   if(!p.eligible||!me?.id||!token)return <>{p.children}</>;
-  return <Session key={JSON.stringify([me.id,token,p.category])} {...p} token={token}/>;
+  const host=validOrganizationContext(p.organizationContext)?p.organizationContext:undefined;
+  return <Mode key={JSON.stringify([me.id,token,p.category,host])} {...p} organizationContext={host} token={token}/>;
 }
-function Session(p:Props&{token:string}){
+function Mode(p:Props&{token:string}){
+  const [corporate,setCorporate]=useState(false);
+  const host=p.organizationContext;
+  return <>
+    {host&&<section className="card stack">
+      <b>Настройки каталога</b>
+      <span className="note">{host.displayName} · выберите область настроек</span>
+      <div className="row">
+        <button type="button" className="chip" aria-pressed={!corporate} onClick={()=>setCorporate(false)}>Личные</button>
+        <button type="button" className="chip" aria-pressed={corporate} onClick={()=>setCorporate(true)}>Автопарк</button>
+      </div>
+    </section>}
+    <Session key={corporate?'corporate':'personal'} {...p} host={corporate?host:undefined}/>
+  </>;
+}
+function Session(p:Props&{token:string;host?:ShopOrganizationContext}){
   const [pref,setPref]=useState<Preference|null>(null),[draft,setDraft]=useState<string[]>([]);
+  const [org,setOrg]=useState<{scope:OrganizationScope;canEdit:boolean;canBrowse:boolean}|null>(null);
+  const [checked,setChecked]=useState(false);
+  const canEdit=!p.host||org?.canEdit===true,canBrowse=!p.host||org?.canBrowse===true;
   const [editing,setEditing]=useState(false),[ranked,setRanked]=useState(false);
   const [busy,setBusy]=useState(false),[message,setMessage]=useState('');
   const [query,setQuery]=useState(''),[choiceQuery,setChoiceQuery]=useState(''),[choices,setChoices]=useState<ReturnType<typeof readChoices>>(null);
   const [result,setResult]=useState<ReturnType<typeof readBrowse>>(null);
-  const [pending,setPending]=useState<SaveCommand|null>(null);
+  const [pending,setPending]=useState<(SaveCommand&{scope?:OrganizationScope})|null>(null);
   const alive=useRef(false),epoch=useRef(0),lock=useRef(false),invalid=useRef(false);
   const live=()=>alive.current&&!invalid.current&&getToken()===p.token&&document.visibilityState!=='hidden'&&navigator.onLine!==false;
   const reset=()=>{
-    epoch.current++;lock.current=false;setBusy(false);setPref(null);setDraft([]);setEditing(false);
+    epoch.current++;lock.current=false;setBusy(false);setPref(null);setOrg(null);setChecked(false);setDraft([]);setEditing(false);
     setRanked(false);setResult(null);setChoices(null);setPending(null);setQuery('');setChoiceQuery('');setMessage('');
   };
   const load=async()=>{
     reset();if(!live())return;
     const g=epoch.current;
     try{
-      const data=readPreference(await get<unknown>(path+'?category='+encodeURIComponent(p.category)),p.category);
-      if(live()&&g===epoch.current&&data){setPref(data);setDraft([...data.brands]);}
-    }catch{/* disabled, denied or offline: ordinary catalog stays visible */}
+      if(p.host){
+        const data=readOrganizationCapability(await post<unknown>(path.replace('brand-preferences','organization-brand-preferences')+'/capability',
+          {organizationId:p.host.organizationId,category:p.category}),p.host,p.category);
+        if(live()&&g===epoch.current&&data){
+          setOrg({scope:data.scope,canEdit:data.canEdit,canBrowse:data.canBrowse});
+          setPref(data.preference);setDraft([...data.preference.brands]);
+        }
+      }else{
+        const data=readPreference(await get<unknown>(path+'?category='+encodeURIComponent(p.category)),p.category);
+        if(live()&&g===epoch.current&&data){setPref(data);setDraft([...data.brands]);}
+      }
+    }catch{/* disabled or denied: never infer a permission */}
+    finally{if(live()&&g===epoch.current)setChecked(true);}
   };
   useEffect(()=>{
     alive.current=true;
@@ -53,20 +84,26 @@ function Session(p:Props&{token:string}){
     finally{if(live()&&g===epoch.current){lock.current=false;setBusy(false);}}
   };
   const loadChoices=(q:string,page:number)=>{
+    if(!canEdit||!live()||lock.current)return;
+    const scoped=org?.scope;
+    if(p.host&&!scoped)return;
     setChoices(null);setChoiceQuery(q);
     void run(async()=>{
-      const v=readChoices(await post<unknown>('/api/shop/brand-choices',{category:p.category,query:q,page}),p.category,page);
+      const input={category:p.category,query:q,page};
+      const v=scoped?readOrganizationChoices(await post<unknown>('/api/shop/organization-brand-choices',{...input,scope:scoped}),scoped,p.category,page)
+        :readChoices(await post<unknown>('/api/shop/brand-choices',input),p.category,page);
       if(!v)throw Error('invalid choices');return v;
     },setChoices,()=>setMessage('Не удалось получить список производителей.'));
   };
   const save=()=>{
-    if(!pref||!live()||lock.current)return;
+    if(!pref||!canEdit||!live()||lock.current||(p.host&&!org))return;
     let cmd=pending;
-    if(!cmd){try{cmd={category:p.category,expectedVersion:pref.version,requestId:newPreferenceRequestId(),brands:[...draft]};}
+    if(!cmd){try{cmd={category:p.category,expectedVersion:pref.version,requestId:newPreferenceRequestId(),brands:[...draft],...(org?{scope:org.scope}:{})};}
       catch{setMessage('Не удалось создать защищённый идентификатор запроса.');return;}}
     const submitted=cmd;setPending(submitted);setRanked(false);setResult(null);
     void run(async()=>{
-      const data=readSave(await put<unknown>(path,submitted),submitted);
+      const data=submitted.scope?readOrganizationSave(await put<unknown>('/api/shop/organization-brand-preferences',submitted),{...submitted,scope:submitted.scope})
+        :readSave(await put<unknown>(path,submitted),submitted);
       if(!data)throw Error('invalid acknowledgement');return data;
     },data=>{setPref(data);setDraft([...data.brands]);setPending(null);setMessage('Настройки подтверждены сервером.');},
     e=>{
@@ -76,17 +113,19 @@ function Session(p:Props&{token:string}){
     });
   };
   const browse=(productPage:number,referencePage:number)=>{
-    if(!pref||!pref.brands.length||pending||!live()||lock.current)return;
+    if(!pref||!canBrowse||!pref.brands.length||pending||!live()||lock.current||(p.host&&!org))return;
     const cmd:BrowseCommand={category:p.category,preferenceVersion:pref.version,productPage,referencePage};
     setRanked(true);setResult(null);setEditing(false);
     void run(async()=>{
-      const data=readBrowse(await post<unknown>('/api/shop/preferred-browse',cmd),cmd);
+      const scoped=org?.scope;
+      const data=scoped?readOrganizationBrowse(await post<unknown>('/api/shop/organization-preferred-browse',{...cmd,scope:scoped}),{...cmd,scope:scoped})
+        :readBrowse(await post<unknown>('/api/shop/preferred-browse',cmd),cmd);
       if(!data)throw Error('invalid browse');return data;
-    },setResult,()=>{setRanked(false);setMessage('Приоритетная выдача недоступна. Показан обычный каталог; обновите настройки.');});
+    },setResult,()=>{setRanked(false);setResult(null);setMessage(p.host?'Корпоративная выдача недоступна. Обновите права и настройки.':'Приоритетная выдача недоступна. Показан обычный каталог; обновите настройки.');});
   };
-  if(!pref||!live())return <>{p.children}</>;
+  if(!pref||!live())return p.host?<div className="card note" role="status">{checked?'Настройки автопарка недоступны. Выберите личный режим или обновите контекст компании.':'Проверяем права автопарка…'}</div>:<>{p.children}</>;
   const dirty=JSON.stringify(pref.brands)!==JSON.stringify(draft);
-  const edit=(next:string[])=>{if(!pending&&!lock.current){setDraft(next);setMessage('');}};
+  const edit=(next:string[])=>{if(canEdit&&!pending&&!lock.current){setDraft(next);setMessage('');}};
   const pager=(page:number,total:number,change:(n:number)=>void)=><div className="between">
     <button type="button" className="btn ghost small" disabled={busy||page===0} onClick={()=>change(page-1)}>Назад</button>
     <span className="note">Страница {page+1} · всего {total}</span>
@@ -95,16 +134,18 @@ function Session(p:Props&{token:string}){
   return <>
     <section className="card stack" aria-label="Предпочтительные производители">
       <b>Предпочтительные производители · {p.categoryName}</b>
-      <span className="note">Личные настройки. Приоритет не подтверждает совместимость и не исключает другие марки.</span>
+      <span className="note">{p.host?'Настройки автопарка · '+p.host.displayName:'Личные настройки'}. Приоритет не подтверждает совместимость и не исключает другие марки.</span>
+      {p.host&&!canEdit&&<span className="note">Только чтение настроек.</span>}
+      {p.host&&!canBrowse&&<span className="note">Нет подтверждённого права на корпоративную выдачу с ценами.</span>}
       <span>{pref.brands.length?pref.brands.join(' → '):'Предпочтения не заданы'}</span>
       <div className="row">
-        <button type="button" className="btn ghost small" disabled={busy} onClick={()=>{setEditing(!editing);setRanked(false);setResult(null);}}>Настроить</button>
-        <button type="button" className="btn ghost small" disabled={busy||!!pending||(!ranked&&!pref.brands.length)}
-          onClick={()=>{if(ranked){setRanked(false);setResult(null);}else browse(0,0);}}>{ranked?'Обычная выдача':'Сначала мои производители'}</button>
+        <button type="button" className="btn ghost small" disabled={busy||!canEdit} onClick={()=>{setEditing(!editing);setRanked(false);setResult(null);}}>Настроить</button>
+        <button type="button" className="btn ghost small" disabled={busy||!canBrowse||!!pending||(!ranked&&!pref.brands.length)}
+          onClick={()=>{if(ranked){setRanked(false);setResult(null);}else browse(0,0);}}>{ranked?'Закрыть приоритетную выдачу':p.host?'Сначала производители автопарка':'Сначала мои производители'}</button>
         <button type="button" className="btn ghost small" disabled={busy} onClick={()=>void load()}>Обновить</button>
       </div>
       {message&&<span className="note" role="status">{message}</span>}
-      {editing&&<div className="stack">
+      {editing&&canEdit&&<div className="stack">
         <span className="note">Порядок от первого до последнего. До 12 производителей.</span>
         {draft.map((b,i)=><div className="between" key={b}>
           <span>{i+1}. {b}</span><div className="row">
@@ -125,7 +166,7 @@ function Session(p:Props&{token:string}){
         <button type="button" className="btn" disabled={busy||(!pending&&!dirty)} onClick={save}>{pending?'Повторить сохранение':'Сохранить предпочтения'}</button>
       </div>}
     </section>
-    {!ranked?p.children:!result?<div className="card note" role="status">Загружаем приоритетную выдачу…</div>:<div className="stack">
+    {!ranked?(p.host?<span className="note">Корпоративный просмотр включается отдельно. Заказы и оплата здесь недоступны.</span>:p.children):!result?<div className="card note" role="status">Загружаем приоритетную выдачу…</div>:<div className="stack">
       <span className="note">Сначала выбранные марки, затем остальные. Наличие и цены могут изменяться между страницами.</span>
       <b>Товары</b>
       {!result.products.items.length&&<span className="note">На странице нет товаров.</span>}
@@ -133,7 +174,7 @@ function Session(p:Props&{token:string}){
         <b>{x.name}</b><span className="note">{[x.brand,x.article,x.spec].filter(Boolean).join(' · ')}</span>
         {x.brand&&pref.brands.includes(x.brand)&&<span className="note">Предпочтительный производитель</span>}
         <div className="between"><b>{rub(x.price)}</b><span>{x.inStock?'В наличии':`Под заказ · от ${x.leadDays} дн.`}</span>
-          <button type="button" className="btn small" disabled={busy} onClick={()=>{if(live())p.add(x.id);}}>{p.cart[x.id]?`В корзине · ${p.cart[x.id]}`:'В корзину'}</button></div>
+          {!p.host&&<button type="button" className="btn small" disabled={busy} onClick={()=>{if(live())p.add(x.id);}}>{p.cart[x.id]?`В корзине · ${p.cart[x.id]}`:'В корзину'}</button>}</div>
       </div>)}
       {pager(result.products.page,result.products.total,n=>browse(n,result.references.page))}
       <b>Справочные позиции</b><span className="note">Цена и наличие не подтверждены. Не добавляются в корзину.</span>

@@ -6,6 +6,7 @@ import { syncOfflineParts, searchOfflineParts } from '../shopOffline.ts';
 import { syncOfflineReferences, searchOfflineReferences } from '../shopReferenceOffline.ts';
 import { AdminShopCatalog } from './shopCatalogAdmin.tsx';
 import { ShopBrandPreferencePanel } from './shopBrandPreferencePanel.tsx';
+import type { ShopOrganizationContext } from './shopOrganizationBrandView.ts';
 import { cartStorageKey, normalizeCart, readCartFor, writeCartFor, type Cart } from '../shopCartStore.ts';
 
 /**
@@ -146,7 +147,7 @@ function Thumb({ p, size = 56 }: { p: any; size?: number }) {
     : <div aria-hidden="true" style={{ width: size, height: size, borderRadius: 12, background: 'var(--bg-2)', display: 'grid', placeItems: 'center', flex: 'none', fontSize: 22 }}>🔧</div>;
 }
 
-export function Shop() {
+export function Shop({organizationContext}: {organizationContext?:ShopOrganizationContext} = {}) {
   const params = partsContext();
   const contextBookingId = params.get('bookingId');
   const contextVehicleId = params.get('vehicleId');
@@ -274,7 +275,7 @@ export function Shop() {
           </details>
         ))}
       </div>
-      <ShopBrandPreferencePanel category={cat} eligible={cat!=='all'&&!term.trim()&&!debouncedTerm.trim()}
+      <ShopBrandPreferencePanel organizationContext={organizationContext} category={cat} eligible={cat!=='all'&&!term.trim()&&!debouncedTerm.trim()}
         categoryName={d.categories[cat]??cat} add={add} cart={cart}>
       {!search.data && search.error && ((local.data?.length ?? 0) + (localRefs.data?.length ?? 0)) > 0 ? (
         <div className="stack">

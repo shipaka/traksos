@@ -1,10 +1,10 @@
 import {z} from 'zod';
 import type {Db,Queryable} from '../db/index.ts';
-import {bad,conflict,forbidden,type AuthUser} from '../http/router.ts';
+import {bad,conflict,forbidden,HttpError,type AuthUser} from '../http/router.ts';
 import {sha256} from '../util.ts';
 import {SHOP_CATEGORIES,type ShopService} from './shop.ts';
 import type {ShopCatalogService} from './shopCatalog.ts';
-import {brandPreferenceCommand,brandPreferenceList,preferredBrowseInput,type BrandPreference} from '../domain/shopBrandPreference.ts';
+import {brandPreferenceCommand,brandPreferenceList,brandPreferenceLabel,brandChoiceInput,preferredBrowseInput,type BrandPreference} from '../domain/shopBrandPreference.ts';
 
 const uuid=z.string().uuid().refine(s=>s===s.toLowerCase());
 const epoch=z.string().min(1).max(128).regex(/^[A-Za-z0-9._:-]+$/);
@@ -12,6 +12,7 @@ const scope=z.object({organizationId:uuid,legalEpoch:epoch,membershipId:uuid,aut
 const readInput=z.object({organizationId:uuid,category:z.string().min(1).max(30)}).strict();
 export const orgBrandChangeInput=brandPreferenceCommand.extend({scope}).strict();
 export const orgBrandBrowseInput=preferredBrowseInput.extend({scope}).strict();
+const orgChoiceInput=brandChoiceInput.extend({scope}).strict();
 type Scope=z.infer<typeof scope>;
 type Operation='read'|'edit'|'browse';
 type Membership={id:string;member_role:'owner'|'driver'|'mechanic'};
@@ -93,6 +94,46 @@ export class ShopOrganizationBrandPreferences{
       const s=await this.authorize(q,actor,authorization,organizationId,'read');
       const preference=await this.current(q,s,category);
       return {scope:s,preference};
+    });
+  }
+  // Capability is only a display hint. Every mutation and browse independently
+  // repeats the authoritative checks. No discovery of arbitrary organizations.
+  async capability(actor:AuthUser|null,authorization:string|undefined,input:unknown){
+    const cmd=readInput.safeParse(input);
+    if(!cmd.success)throw bad('validation','Выберите организацию и категорию');
+    const {organizationId,category}=cmd.data;
+    this.category(category);
+    return this.db.tx(async q=>{
+      const s=await this.authorize(q,actor,authorization,organizationId,'read');
+      const permits=async(op:'edit'|'browse')=>{
+        try{return sameScope(s,await this.authorize(q,actor,authorization,organizationId,op));}
+        catch(e){if(e instanceof HttpError&&e.status===403)return false;throw e;}
+      };
+      const canEdit=await permits('edit'),canBrowse=await permits('browse');
+      return {scope:s,preference:await this.current(q,s,category),canEdit,canBrowse};
+    });
+  }
+  async choices(actor:AuthUser|null,authorization:string|undefined,input:unknown){
+    const parsed=orgChoiceInput.safeParse(input);
+    if(!parsed.success)throw bad('validation','Проверьте параметры производителей');
+    const cmd=parsed.data;
+    this.category(cmd.category);
+    return this.db.tx(async q=>{
+      const s=await this.authorize(q,actor,authorization,cmd.scope.organizationId,'edit');
+      const readable=await this.authorize(q,actor,authorization,s.organizationId,'read');
+      if(!sameScope(s,cmd.scope)||!sameScope(s,readable))throw conflict('scope_changed','Полномочия изменились.');
+      const rows=await q.query<{brand:string}>(`
+        select brand from (
+          select brand from shop_products where active and category=$1 and brand is not null
+          union select brand from shop_catalog_entries where reviewed and category=$1
+        ) labels
+        where char_length(brand) between 1 and 80 and brand=btrim(brand)
+          and position(lower($2) in lower(brand))>0
+        order by brand collate "C" limit 51 offset $3
+      `,[cmd.category,cmd.query.trim(),cmd.page*50]);
+      const labels=rows.slice(0,50).map(r=>r.brand).filter(b=>brandPreferenceLabel.safeParse(b).success);
+      return {scope:s,category:cmd.category,page:cmd.page,labels,
+        nextPage:rows.length>50&&cmd.page<1000?cmd.page+1:null,capped:rows.length>50&&cmd.page===1000};
     });
   }
   async change(actor:AuthUser|null,authorization:string|undefined,input:unknown){
