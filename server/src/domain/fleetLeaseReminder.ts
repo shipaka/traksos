@@ -30,7 +30,7 @@ function plus(day:string,n:number):string{
 }
 // Deduplication survives preference edits and scope epochs; contract revision
 // is immutable in the canonical source. Never recycle contract identities.
-function receipt(c:Omit<LeaseReminderCandidate,'receiptKey'>):string{
+export function fleetLeaseReminderReceiptKey(c:Omit<LeaseReminderCandidate,'receiptKey'>):string{
   return createHash('sha256').update(JSON.stringify(['fleet_lease_due_v1',
     c.organizationId,c.recipientId,c.contractId,c.revision,c.dueOn,c.leadDays])).digest('hex');
 }
@@ -58,7 +58,7 @@ export function planFleetLeaseReminders(input:LeaseReminderSnapshot):LeaseRemind
       organizationId:s.organizationId,authorityEpoch:s.authorityEpoch,recipientId:p.recipientId,
       policyRevision:p.revision,contractId:item.contractId,vehicleId:item.vehicleId,kind:item.kind,
       revision:item.revision,dueOn:item.day,onDay:s.asOf,leadDays};
-    candidates.push({...c,receiptKey:receipt(c)});
+    candidates.push({...c,receiptKey:fleetLeaseReminderReceiptKey(c)});
   }
   return {status:'complete',candidates};
 }
