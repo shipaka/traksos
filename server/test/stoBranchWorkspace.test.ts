@@ -10,7 +10,7 @@ const actor = id(1), org = id(2), center = id(3), owner = id(4), other = id(5);
 const at = new Date('2026-12-01T05:00:00Z');
 const since = new Date('2026-11-01T00:00:00Z');
 const grant: StoBranchGrant = { actorId:actor, organizationId:org, centerId:center, centerOwnerId:owner, legalPeriodFrom:since, validUntil:null };
-function fixture(grants: StoBranchGrant[] = [grant], opts: { inactive?:boolean; changedOwner?:boolean; badRows?:boolean } = {}) {
+function fixture(grants: StoBranchGrant[] = [grant], opts: { inactive?:boolean; changedOwner?:boolean; badRows?:boolean; revokeDuringRead?:boolean } = {}) {
   const calls: { sql:string; args:unknown[] }[] = [];
   const query = async (sql:string, args:unknown[] = []): Promise<any[]> => {
     calls.push({sql,args});
@@ -23,8 +23,9 @@ function fixture(grants: StoBranchGrant[] = [grant], opts: { inactive?:boolean; 
   };
   const q = { query, one:async (sql:string,args?:unknown[]) => (await query(sql,args))[0]??null } as Queryable;
   const db = {driver:'pg',tx:async (fn:(q:Queryable)=>Promise<unknown>)=>fn(q)} as Db;
+  let grantReads=0;
   const workspace = new StoBranchWorkspace(db,{grants:async (tx,a,o,t)=>{
-    assert.equal(tx,q); assert.equal(a,actor); assert.equal(o,org); assert.equal(t,at); return grants;
+    assert.equal(tx,q); assert.equal(a,actor); assert.equal(o,org); assert.equal(t,at); return opts.revokeDuringRead && ++grantReads > 1 ? [] : grants;
   }});
   return {workspace,calls};
 }
@@ -67,4 +68,11 @@ test('route is absent by default; enabled route rejects duplicate or unexpected 
   assert.equal(route.auth,true);
   assert.throws(()=>route.handler({user:{id:actor},query:new URLSearchParams('organizationId='+org+'&organizationId='+other)}),{status:400});
   assert.throws(()=>route.handler({user:{id:actor},query:new URLSearchParams('organizationId='+org+'&actorId='+other)}),{status:400});
+});
+
+test('fresh authorization fence rejects revocation after initial snapshot',async()=>{
+  const {workspace,calls}=fixture([grant],{revokeDuringRead:true});
+  await assert.rejects(workspace.read(actor,org,center),{status:403});
+  assert.equal(calls.filter(c=>c.sql.startsWith('set transaction')).length,2);
+  assert.ok(calls.filter(c=>c.sql.includes('from users')).every(c=>c.sql.includes('delete_requested_at is null') && c.sql.includes('admin_preview_until is null')));
 });
