@@ -159,31 +159,39 @@ export class OffersService {
     return result.offer;
   }
 
-  /** Read-only advisory comparison; never changes legal text or effective settings. */
+  /** Compare immutable editions using fresh effective settings and a common read snapshot. */
   async economicsAudit() {
-    if(!this.settings) return [];
-    const cfg=await this.settings.all();
-    const at=this.now();
-    const out=[];
-    for(const audience of ['client','performer','insurer','inspection'] as const){
-      const current=await this.current(audience,this.db,at);
-      const upcoming=await this.db.one(
-        'select version, body, effective_at from offers where audience=$1 and effective_at > $2 order by effective_at asc, published_at desc limit 1',
-        [audience,at]);
-      const edition=(row: typeof current)=>row?{version:String(row.version),body:row.body,effective_at:row.effective_at}:null;
-      const audit=auditEconomicEdition(cfg,audience,edition(current));
-      out.push({
-        audience,
-        published:!!current,
-        ...audit,
-        asOf:at.toISOString(),
-        upcoming:upcoming?auditEconomicEdition(cfg,audience,edition(upcoming)):null,
-        // Existing cached settings and per-audience queries are not a single DB snapshot.
-        consistency:'advisory_non_atomic' as const,
-        explanation:'Сравнение только сформированного финансового приложения с текущими настройками, не юридическое заключение и не проверка всех тарифов. Если есть расхождение, нужна проверка и при необходимости новая редакция. Старый документ не изменяем. Будущая редакция сравнивается с настройками сейчас, а не с прогнозом.',
-      });
-    }
-    return out;
+    const settings=this.settings;
+    if(!settings) return [];
+    const read=async(q:Queryable, consistency:'repeatable_read'|'advisory_non_atomic')=>{
+      const at=this.now();
+      const cfg=await settings.readUncached(q);
+      const out=[];
+      for(const audience of ['client','performer','insurer','inspection'] as const){
+        const current=await this.current(audience,q,at);
+        const upcoming=await q.one(
+          'select version, body, effective_at from offers where audience=$1 and effective_at > $2 order by effective_at asc, published_at desc limit 1',
+          [audience,at]);
+        const edition=(row: typeof current)=>row?{version:String(row.version),body:row.body,effective_at:row.effective_at}:null;
+        const audit=auditEconomicEdition(cfg,audience,edition(current),at);
+        out.push({
+          audience,
+          published:!!current,
+          ...audit,
+          asOf:at.toISOString(),
+          upcoming:upcoming?auditEconomicEdition(cfg,audience,edition(upcoming),at):null,
+          consistency,
+          explanation:'Сравнение только сформированного финансового приложения с настройками на момент сверки, не юридическое заключение и не проверка всех тарифов. Если есть расхождение, нужна проверка и при необходимости новая редакция. Старый документ не изменяем. Будущая редакция сравнивается с настройками сейчас, а не с прогнозом.',
+        });
+      }
+      return out;
+    };
+    if(this.db.driver!=='pg') return read(this.db,'advisory_non_atomic');
+    return this.db.tx(async q=>{
+      // Must be the first statement in the transaction. No writes or shared cache.
+      await q.query('set transaction isolation level repeatable read, read only');
+      return read(q,'repeatable_read');
+    });
   }
 
   async history() {
