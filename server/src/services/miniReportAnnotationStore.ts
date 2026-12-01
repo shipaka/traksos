@@ -53,7 +53,7 @@ export function reportDigest(row:ReportRow, grant:Grant):string|null {
   return createHash('sha256').update('mini-report-pg-jsonb-v1\0')
     .update(row.payload_text,'utf8').digest('hex');
 }
-async function clock(q:Queryable):Promise<number|null>{
+export async function clock(q:Queryable):Promise<number|null>{
   const r=await q.one<{ms:string}>(
     'select floor(extract(epoch from clock_timestamp()) * 1000)::bigint::text as ms');
   if(typeof r?.ms!=='string'||!/^\d{1,15}$/.test(r.ms))return null;

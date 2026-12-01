@@ -24,7 +24,7 @@ export const miniAnnotationRequestSchema = z.object({
   if (new Set(v.photoIds).size !== v.photoIds.length)
     ctx.addIssue({code: 'custom', message: 'Duplicate photo'});
 });
-const eventSchema = binding.extend({
+export const miniAnnotationEventSchema = binding.extend({
   operationId: uuid, actorId: uuid, comment: comment.optional(),
   photoIds: z.array(uuid).max(5), observedAt: instant, acceptedAt: instant,
 }).strict();
@@ -36,7 +36,7 @@ const photoSchema = binding.extend({
   mediaType: z.enum(['image/jpeg', 'image/png', 'image/webp']),
 }).strict();
 
-export type MiniAnnotationEvent = z.infer<typeof eventSchema>;
+export type MiniAnnotationEvent = z.infer<typeof miniAnnotationEventSchema>;
 export type MiniAnnotationDecision =
   | { kind: 'append'; event: MiniAnnotationEvent }
   | { kind: 'replay'; operationId: string }
@@ -67,7 +67,7 @@ export function planMiniReportAnnotation(input: {
   // Bounds are conservative candidate defaults; no silent truncation.
   if (!Array.isArray(input.history) || input.history.length > 500)
     return {kind: 'unavailable'};
-  const history = z.array(eventSchema).safeParse(input.history);
+  const history = z.array(miniAnnotationEventSchema).safeParse(input.history);
   if (!history.success) return {kind: 'unavailable'};
   const ids = new Set<string>();
   for (const e of history.data) {
