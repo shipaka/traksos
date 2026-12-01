@@ -5,20 +5,22 @@ import { registerTechbaseEcuAdminRoutes } from './techbaseEcuAdminRoutes.ts';
 import { registerTechbaseEcuIndependentReviewRoutes } from './techbaseEcuIndependentReviewRoutes.ts';
 import { registerTechbaseEcuAtomicRoutes } from './techbaseEcuAtomicRoutes.ts';
 import { TechbaseEcuIndexAdmin } from '../services/techbaseEcuIndexAdmin.ts';
-import { TechbaseEcuIndependentReview,type QualifyReviewer } from '../services/techbaseEcuIndependentReview.ts';
+import { TechbaseEcuIndependentReview } from '../services/techbaseEcuIndependentReview.ts';
+import { TechbaseEcuQualifications,type VerifyQualificationEvidence } from '../services/techbaseEcuQualifications.ts';
+import { registerTechbaseEcuQualificationRoutes } from './techbaseEcuQualificationRoutes.ts';
 import { TechbaseEcuAtomicSearch,type EcuSearchBudget } from '../services/techbaseEcuAtomicSearch.ts';
 import { TechbaseEcuSourceReviews,type VerifySourceDecision } from '../services/techbaseEcuSourceReviews.ts';
 import type { EcuRowAccess } from '../domain/techbaseEcuAccess.ts';
 export type UnifiedEcuDependencies={
   schemaReady:true;
-  qualify:QualifyReviewer;
+  verifyQualification:VerifyQualificationEvidence;
   allowedRows:EcuRowAccess;
   admitSearch:EcuSearchBudget;
   verifySource:VerifySourceDecision;
 };
 export function ecuCompositionEnabled(d:UnifiedEcuDependencies|undefined,driver:Db['driver'],sandbox:boolean):d is UnifiedEcuDependencies{
   return !sandbox&&driver==='pg'&&d?.schemaReady===true&&
-    typeof d.qualify==='function'&&typeof d.allowedRows==='function'&&
+    typeof d.verifyQualification==='function'&&typeof d.allowedRows==='function'&&
     typeof d.admitSearch==='function'&&typeof d.verifySource==='function';
 }
 /** A runtime presence check supplements, never replaces, approved migrations. */
@@ -29,7 +31,8 @@ export async function ecuSchemaPresent(q:Queryable):Promise<boolean>{
     to_regclass('techbase_ecu_index_events') is not null and
     to_regclass('techbase_ecu_source_reviews') is not null and
     to_regclass('techbase_ecu_review_tasks') is not null and
-    to_regclass('techbase_ecu_review_events') is not null as ready`);
+    to_regclass('techbase_ecu_review_events') is not null and
+    to_regclass('techbase_ecu_qualification_events') is not null as ready`);
   return row?.ready===true;
 }
 /** Single composition point. Never mounts the split lookup or two-admin
@@ -40,7 +43,8 @@ export function registerUnifiedEcuContour(r:Router,db:Db,d:UnifiedEcuDependencie
     r.get('/api/admin/techbase/ecu-capability',['admin'],()=>({enabled:false,independentReview:false}));
     return null;
   }
-  const admin=new TechbaseEcuIndexAdmin(db,now),review=new TechbaseEcuIndependentReview(db,d.qualify,now);
+  const qualifications=new TechbaseEcuQualifications(db,d.verifyQualification,now);
+  const admin=new TechbaseEcuIndexAdmin(db,now),review=new TechbaseEcuIndependentReview(db,(q,id)=>qualifications.qualify(q,id),now);
   const search=new TechbaseEcuAtomicSearch(db,d.admitSearch,(q,id,digest,generation)=>review.mayServe(q,id,digest,generation),d.allowedRows,ecuSchemaPresent,now);
   const sources=new TechbaseEcuSourceReviews(db,d.verifySource,now);
   r.get('/api/admin/techbase/ecu-capability',['admin'],async(c:AuthedCtx)=>{
@@ -50,6 +54,7 @@ export function registerUnifiedEcuContour(r:Router,db:Db,d:UnifiedEcuDependencie
     return {enabled:available,independentReview:available};
   });
   registerTechbaseEcuAdminRoutes(r,admin);
+  registerTechbaseEcuQualificationRoutes(r,qualifications);
   registerTechbaseEcuIndependentReviewRoutes(r,review);
   registerTechbaseEcuAtomicRoutes(r,search);
   return {search,sources};

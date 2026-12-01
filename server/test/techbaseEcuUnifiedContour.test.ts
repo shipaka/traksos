@@ -4,7 +4,7 @@ import { ecuCompositionEnabled,type UnifiedEcuDependencies } from '../src/http/t
 import { buildEcuSnapshot } from '../src/domain/techbaseEcuIndex.ts';
 import { ecuRowDigest } from '../src/domain/techbaseEcuSourceRights.ts';
 import { restrictEcuSnapshot } from '../src/domain/techbaseEcuAccess.ts';
-const deps:UnifiedEcuDependencies={schemaReady:true,qualify:async()=>null,allowedRows:async()=>[],admitSearch:async()=>false,verifySource:async()=>null};
+const deps:UnifiedEcuDependencies={schemaReady:true,verifyQualification:async()=>null,allowedRows:async()=>[],admitSearch:async()=>false,verifySource:async()=>null};
 test('unified contour requires all dependencies and is disabled in sandbox/non-PG',()=>{
   assert.equal(ecuCompositionEnabled(undefined,'pg',false),false);
   assert.equal(ecuCompositionEnabled(deps,'pg',true),false);
