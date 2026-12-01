@@ -1,0 +1,69 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {StoServiceCatalogSave,catalogSaveMatches} from '../../web/src/screens/stoServiceCatalogSave.ts';
+import {decodeCatalogView,catalogDraft,upsertCatalogDraft,type CatalogOwnerScope} from '../../web/src/screens/stoServiceCatalogEditorModel.ts';
+
+const scope:CatalogOwnerScope={actorId:'12345678-1234-4234-8234-123456789abc',
+  centerId:'22345678-1234-4234-8234-123456789abc',sessionEpoch:'s1',authorityEpoch:'a1'};
+const item={id:'32345678-1234-4234-8234-123456789abc',name:'Диагностика',unit:'час',category:'work' as const,
+  grossUnitKopecks:12000,tax:{kind:'included' as const,unitTaxKopecks:2000},active:true};
+const view=decodeCatalogView({centerId:scope.centerId,kind:'catalog',revision:'1',fingerprint:'a'.repeat(64),
+  items:[{...item,revision:'1'}]},scope,100);
+const draft=()=>upsertCatalogDraft(catalogDraft(view),{...item,grossUnitKopecks:15000});
+const requestKey='catalog-request-001';
+const ack={centerId:scope.centerId,revision:'2',requestKey,fingerprint:'b'.repeat(64)};
+const current=()=>decodeCatalogView({centerId:scope.centerId,kind:'catalog',revision:'2',fingerprint:ack.fingerprint,
+  items:[{...item,grossUnitKopecks:15000,revision:'2'}]},scope,200);
+const begin=(c:StoServiceCatalogSave)=>c.begin(scope,view,101,draft(),requestKey,true);
+
+test('one pending save with exact immutable body and nested tax',()=>{
+  const c=new StoServiceCatalogSave(),p=begin(c);
+  assert.equal(p.body.expectedVersion,1);assert.equal(p.body.requestKey,requestKey);
+  assert.ok(Object.isFrozen(p.body)&&Object.isFrozen(p.body.items)&&Object.isFrozen(p.body.items[0].tax));
+  assert.throws(()=>begin(c));
+});
+test('stale or unconfirmed draft cannot begin',()=>{
+  const c=new StoServiceCatalogSave();
+  assert.throws(()=>c.begin(scope,view,30100,draft(),requestKey,true));
+  assert.throws(()=>c.begin(scope,view,101,draft(),requestKey,false));
+  assert.equal(c.snapshot(),null);
+});
+test('exact explicit retry only within same owner and epochs',()=>{
+  const c=new StoServiceCatalogSave(),p=begin(c);
+  c.uncertain(p.attempt);
+  assert.throws(()=>c.retry(scope,false));
+  assert.throws(()=>c.retry({...scope,sessionEpoch:'s2'},true));
+  const next=c.retry(scope,true);assert.equal(next.body,p.body);
+  assert.notEqual(next.attempt,p.attempt);
+  assert.equal(c.settle(p.attempt,ack,150),false);
+  c.uncertain(p.attempt);assert.equal(c.snapshot()?.phase,'sending');
+});
+test('wrong request, scope, revision or fingerprint cannot confirm save',()=>{
+  for(const a of [{...ack,requestKey:'other'},{...ack,centerId:scope.actorId},{...ack,revision:'3'},
+    {...ack,fingerprint:'invalid'},null]){
+    const c=new StoServiceCatalogSave(),p=begin(c);
+    assert.equal(c.settle(p.attempt,a,150),false);assert.equal(c.snapshot()?.phase,'uncertain');
+  }
+});
+test('confirmed save needs exact later fresh catalog including all item content',()=>{
+  const c=new StoServiceCatalogSave(),p=begin(c);
+  assert.equal(c.settle(p.attempt,ack,150),true);
+  const v=current();
+  assert.equal(c.reconcile(scope,{...v,receivedAt:149},201),false);
+  assert.equal(c.reconcile(scope,{...v,version:3},201),false);
+  assert.equal(c.reconcile(scope,{...v,items:[]},201),false);
+  assert.equal(c.reconcile(scope,{...v,items:[{...v.items[0],grossUnitKopecks:16000}]},201),false);
+  assert.equal(c.reconcile(scope,v,30200),false);
+  assert.equal(c.reconcile(scope,v,201),true);assert.equal(c.snapshot(),null);
+});
+test('unknown outcome not cleared by matching GET alone or changed scope',()=>{
+  const c=new StoServiceCatalogSave(),p=begin(c);c.uncertain(p.attempt);
+  assert.equal(c.reconcile(scope,current(),201),false);
+  const next=c.retry(scope,true);c.settle(next.attempt,ack,150);
+  assert.equal(catalogSaveMatches(c.snapshot()!,{...scope,authorityEpoch:'a2'},current(),201),false);
+});
+test('subscription reflects save transitions',()=>{
+  const c=new StoServiceCatalogSave();let count=0;
+  const off=c.subscribe(()=>count++);const p=begin(c);c.uncertain(p.attempt);
+  off();c.retry(scope,true);assert.equal(count,2);
+});
