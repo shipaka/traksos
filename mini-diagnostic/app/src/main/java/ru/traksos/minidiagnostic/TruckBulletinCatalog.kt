@@ -25,7 +25,9 @@ enum class BulletinFamily(val title: String, val scope: String) {
     DAF_AS_TRONIC_DAVIE_XD("DAF / ZF AS Tronic — DAVIE XD","Копия DAVIE XD, © 200438, раздел AS Tronic, стр. 1-2–1-13. Только исходные номера из таблицы; не SPN/FMI без подтверждения. Не TraXon или MAN."),
     DAF_ZF_INTARDER_EST42("DAF / ZF Intarder EST42 — DAVIE XD","Копия DAVIE XD, © 200438, раздел 15, стр. 1-2–1-6. Полный составной код с дефисом; не универсальный SPN/FMI."),
     MAN_STONERIDGE_BASELINE_HIGHLINE("MAN Stoneridge Baseline/Highline","Вторичный справочник техцентра. SPN на панели в пятизначном формате + FMI; не переносить значения FMI на другие ЭБУ или версии ПО."),
-    DAF_EBS2_DAVIE_XD("DAF CF65/75/85 — EBS-2 DAVIE XD","Опубликованная HTML-копия руководства, раздел 12, стр. 1-3–1-10. Только составной код EBS-2; не SPN/FMI, не EBS-3 или прицепной блок.")
+    DAF_EBS2_DAVIE_XD("DAF CF65/75/85 — EBS-2 DAVIE XD","Опубликованная HTML-копия руководства, раздел 12, стр. 1-3–1-10. Только составной код EBS-2; не SPN/FMI, не EBS-3 или прицепной блок."),
+    MAN_ZBR_SOURCE_TYPE("MAN ZBR — SPN / вид неисправности","Вторичный справочник ACU, точное поколение блока не установлено. Ввод SPN XXXXX TYPE N: TYPE — номер вида неисправности из источника, не SAE FMI. Не считать применимым ко всем ZBR."),
+    DAF_DMCI_P_REFERENCE("DAF DMCI — P-коды","Вторичная англоязычная таблица DMCI, PDF стр. 1–3. Точная версия ЭБУ и двигатели требуют подтверждения. Не PACCAR MX универсально, не другие блоки DAF.")
 }
 data class TruckBulletinCode(val family: BulletinFamily,val code: String,val description: String,val source: String)
 object TruckBulletinCatalog {
@@ -569,7 +571,7 @@ object TruckBulletinCatalog {
         TruckBulletinCode(BulletinFamily.MB_LEGACY_GS,"4442","Ход сцепления: КЗ на плюс","https://procarmanuals.com/mercedes-actros-gs-fault-codes"),
         TruckBulletinCode(BulletinFamily.MB_LEGACY_GS,"4443","Ход сцепления: сбой датчика","https://procarmanuals.com/mercedes-actros-gs-fault-codes"),
         TruckBulletinCode(BulletinFamily.MB_LEGACY_GS,"4444","Ход сцепления: вне допуска","https://procarmanuals.com/mercedes-actros-gs-fault-codes")
-    ) + CumminsAllisonReference.bulletinEntries + DafLegacyZfReference.entries + ManDafBodyBrakeReference.entries
+    ) + CumminsAllisonReference.bulletinEntries + DafLegacyZfReference.entries + ManDafBodyBrakeReference.entries + ManZbrDafDmciReference.entries
     init { require(entries.distinctBy{it.family to it.code}.size==entries.size) }
     // Preserve all code components. No conversion of P-code suffixes or MID/PID to SPN.
     fun lookup(family: BulletinFamily,input: String): TruckBulletinCode? {

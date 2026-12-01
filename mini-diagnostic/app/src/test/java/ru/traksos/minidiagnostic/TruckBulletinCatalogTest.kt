@@ -4,9 +4,9 @@ import org.junit.Test
 class TruckBulletinCatalogTest {
     @Test fun entriesUniqueAndSourced() {
         val rows=TruckBulletinCatalog.entries
-        assertEquals(821,rows.size)
+        assertEquals(915,rows.size)
         assertEquals(rows.size,rows.map { it.family to it.code }.distinct().size)
-        assertTrue(rows.filter { it.family!=BulletinFamily.SCANIA_EMS_S6 && it.family!=BulletinFamily.KAMAZ_EDC7_BLINK && it.family!=BulletinFamily.WEICHAI_EDC17 && it.family!=BulletinFamily.WEICHAI_WISE15C && it.family!=BulletinFamily.SINOTRUK_MC_CHINA_VI && it.family!=BulletinFamily.EATON_FULLER_ADVANTAGE && it.family!=BulletinFamily.EATON_ULTRASHIFT_PLUS && it.family!=BulletinFamily.YAMZ_EDC7_NO_OBD && it.family!=BulletinFamily.YAMZ_EDC17_CAN && it.family!=BulletinFamily.MB_LEGACY_GS && it.family!=BulletinFamily.ALLISON_3000_4000_GEN5_6 && it.family!=BulletinFamily.DAF_AS_TRONIC_DAVIE_XD && it.family!=BulletinFamily.DAF_ZF_INTARDER_EST42 && it.family!=BulletinFamily.MAN_STONERIDGE_BASELINE_HIGHLINE && it.family!=BulletinFamily.DAF_EBS2_DAVIE_XD }.all { it.source.startsWith("https://static.nhtsa.gov/") })
+        assertTrue(rows.filter { it.family!=BulletinFamily.SCANIA_EMS_S6 && it.family!=BulletinFamily.KAMAZ_EDC7_BLINK && it.family!=BulletinFamily.WEICHAI_EDC17 && it.family!=BulletinFamily.WEICHAI_WISE15C && it.family!=BulletinFamily.SINOTRUK_MC_CHINA_VI && it.family!=BulletinFamily.EATON_FULLER_ADVANTAGE && it.family!=BulletinFamily.EATON_ULTRASHIFT_PLUS && it.family!=BulletinFamily.YAMZ_EDC7_NO_OBD && it.family!=BulletinFamily.YAMZ_EDC17_CAN && it.family!=BulletinFamily.MB_LEGACY_GS && it.family!=BulletinFamily.ALLISON_3000_4000_GEN5_6 && it.family!=BulletinFamily.DAF_AS_TRONIC_DAVIE_XD && it.family!=BulletinFamily.DAF_ZF_INTARDER_EST42 && it.family!=BulletinFamily.MAN_STONERIDGE_BASELINE_HIGHLINE && it.family!=BulletinFamily.DAF_EBS2_DAVIE_XD && it.family!=BulletinFamily.MAN_ZBR_SOURCE_TYPE && it.family!=BulletinFamily.DAF_DMCI_P_REFERENCE }.all { it.source.startsWith("https://static.nhtsa.gov/") })
         assertEquals(146,rows.count { it.family==BulletinFamily.SCANIA_EMS_S6 })
     }
     @Test fun scaniaOldCodesDoNotConvertAcrossFormats() {
@@ -95,6 +95,23 @@ class TruckBulletinCatalogTest {
         assertNull(c.lookup(d,"24-43"))
         assertNull(c.lookup(d,"SPN 24 FMI 48"))
         assertNull(c.lookup(m,"24-48"))
+        assertFalse(TruckCatalog.liveReadAllowed())
+    }
+    @Test fun zbrTypeAndDmciPCodesAreNotGenericFmi(){
+        val c=TruckBulletinCatalog
+        val z=BulletinFamily.MAN_ZBR_SOURCE_TYPE
+        val d=BulletinFamily.DAF_DMCI_P_REFERENCE
+        assertEquals(69,c.entries.count{it.family==z})
+        assertEquals(25,c.entries.count{it.family==d})
+        assertTrue(c.lookup(z,"SPN 04400 TYPE 6")!!.description.contains("питание"))
+        assertNull(c.lookup(z,"SPN 04400 FMI 6"))
+        assertNull(c.lookup(z,"SPN 4400 TYPE 6"))
+        assertNull(c.lookup(z,"SPN 06027 TYPE 8")) // no type in source row
+        assertNull(c.lookup(z,"SPN 05600 TYPE 0")) // ambiguous no-fault/control-unit status
+        assertNotNull(c.lookup(z,"SPN 06022 TYPE 4"))
+        assertNotNull(c.lookup(d,"P0087"))
+        assertNull(c.lookup(d,"P0087-00"))
+        assertNull(c.lookup(BulletinFamily.DAF_EBS2_DAVIE_XD,"P0087"))
         assertFalse(TruckCatalog.liveReadAllowed())
     }
     @Test fun oemIndexDoesNotClaimVehicleCoverage() {
