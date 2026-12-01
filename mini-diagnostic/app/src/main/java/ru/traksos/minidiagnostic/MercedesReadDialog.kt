@@ -25,7 +25,9 @@ object MercedesReadCandidates {
 @Composable
 fun MercedesReadDialog(family:String,onKwp:()->Unit,onCan:()->Unit,onClose:()->Unit) {
     var system by remember(family) { mutableStateOf("") }
-    AlertDialog(onDismissRequest=onClose,title={Text("Mercedes · "+family)},text={
+    var dtcOpen by remember { mutableStateOf(false) }
+    if (dtcOpen) MercedesKwpDtcDialog(onClose={dtcOpen=false})
+    else AlertDialog(onDismissRequest=onClose,title={Text("Mercedes · "+family)},text={
         Column(Modifier.heightIn(max=530.dp).verticalScroll(rememberScrollState()),
             verticalArrangement=Arrangement.spacedBy(8.dp)) {
             Text("Выберите блок для подготовки испытания. Это список кандидатов, не результат сканирования.")
@@ -38,6 +40,7 @@ fun MercedesReadDialog(family:String,onKwp:()->Unit,onCan:()->Unit,onClose:()->U
             Text("Axor/Atego с MR/PLD: диагностическая линия либо маршрут через шлюз. ADM3-FR и PLD/MR2 могут выдавать DM1/DM2 по J1939. Наличие этого маршрута зависит от исполнения.")
             Text("Прямой обмен CDP+ не подтверждён. Для испытания прочитайте только ошибки штатным Autocom на ПК, без очистки, кодирования и исполнительных тестов. Запишите модель/прошивку VCI, кабель, артикул ЭБУ и обмен от подключения до отключения.")
             Button(onClick=onKwp,enabled=system.isNotBlank(),modifier=Modifier.fillMaxWidth()){Text("Разбор записи K-Line / KWP / UDS")}
+            OutlinedButton(onClick={dtcOpen=true},enabled=system.isNotBlank(),modifier=Modifier.fillMaxWidth()){Text("Коды KWP2000: ответ 58 (экспериментально)")}
             OutlinedButton(onClick=onCan,enabled=system.isNotBlank(),modifier=Modifier.fillMaxWidth()){Text("Разбор J1939 / CAN")}
             Text("Для захвата USB: mini-diagnostic/tools/record_autocom_usb.py (ПК с Wireshark/TShark и USBPcap либо usbmon). Это запись работы штатной программы, а не диагностика с телефона. Выбранный блок не доказывает источник кадра.")
         }
