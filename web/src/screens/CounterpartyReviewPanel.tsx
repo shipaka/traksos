@@ -4,15 +4,15 @@ const coverageLabels={complete:'Полное',partial:'Частичное',unava
 /** Parent owns live session/grant, time ticks, request lifecycle and refresh.
  * No raw provider errors, document IDs, requisites or payment actions here.
  */
-export function CounterpartyReviewPanel({context,envelope,nowMs,pending,onRefresh}:{
+export function CounterpartyReviewPanel({context,envelope,nowMs,pending,busy=pending,onRefresh}:{
   context:CounterpartyReviewContext;envelope:CounterpartyReviewEnvelope|null;nowMs:number;
-  pending:boolean;onRefresh:()=>void;
+  pending:boolean;busy?:boolean;onRefresh:()=>void;
 }){
   if(!counterpartyContextValid(context,nowMs))return null;
   const data=pending?null:decodeCounterpartyReview(context,envelope,nowMs);
   return <section className="card stack" aria-label="Проверка реквизитов контрагента">
     <div className="between"><b>Проверка реквизитов контрагента</b>
-      <button type="button" className="btn ghost small" disabled={pending} onClick={onRefresh}>Обновить проверку</button>
+      <button type="button" className="btn ghost small" disabled={busy} onClick={onRefresh}>Обновить проверку</button>
     </div>
     <p className="note">Сравнение с подтверждёнными сведениями. Не разрешает оплату и не изменяет реквизиты.</p>
     {!data?<p role="status">{pending?'Проверяем реквизиты…':'Нет актуального результата. Обновите проверку.'}</p>:<>
