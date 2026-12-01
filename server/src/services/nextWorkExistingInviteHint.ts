@@ -81,8 +81,16 @@ export class NextWorkExistingInviteHint {
       if(!Number.isFinite(latest)||!Number.isFinite(lastUntil)||latest<observed||
         lastUntil!==until||lastUntil<=latest)return hidden();
       if(await this.authority.mayShow(q,x,first.dispatch_id,first.order_id)!==true)return hidden();
-      // No claim of atomic authorization through later rendering; a parent must
-      // invalidate on session/availability change and enforce expiresAtMs.
+      // The final authorization callback can consume the remaining deadline.
+      // Re-read the same invite after it; a different or extended invite is
+      // not a substitute for the one authorized above.
+      const final=await read(first.dispatch_id);
+      if(!final||final.dispatch_id!==first.dispatch_id||final.order_id!==first.order_id)return hidden();
+      const finalObserved=integer(final.observed_ms),finalUntil=integer(final.expires_ms);
+      if(!Number.isFinite(finalObserved)||!Number.isFinite(finalUntil)||finalObserved<latest||
+        finalUntil!==until||finalUntil<=finalObserved)return hidden();
+      // This bounds evidence at the last DB read, not at delivery/rendering.
+      // Parent must invalidate on session/availability change and expiry.
       return {kind:'existing_invite',expiresAtMs:until};
     });
   }
