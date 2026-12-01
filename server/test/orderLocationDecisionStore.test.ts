@@ -17,7 +17,7 @@ const scope:LocationDecisionScope={orderId,proposalId,actorId:ownerId,sessionHas
 const cmd={requestId:'request-01',proposalDigest:p.digest,action:'approve'} as const;
 
 function fixture(options:{enabled?:boolean;driver?:'pg'|'mini';foreign?:boolean;epoch?:string;deny?:boolean;
-  clock?:string[];count?:number;applied?:string;failCount?:boolean}={}){
+  clock?:string[];count?:number;applied?:string;retired?:string;failCount?:boolean}={}){
   const calls:string[]=[];
   let events:Record<string,unknown>[]=[];
   let count=options.count??0;
@@ -27,7 +27,7 @@ function fixture(options:{enabled?:boolean;driver?:'pg'|'mini';foreign?:boolean;
       if(sql.startsWith('select id,client_id')){calls.push('order_lock');return options.foreign?null:{id:orderId,client_id:ownerId,performer_id:performerId};}
       if(sql.startsWith('select proposal_id')){calls.push('proposal_lock');return {order_id:orderId,proposal_id:proposalId,
         proposal_digest:p.digest,order_revision:o.revision,authority_epoch:'epoch-1',proposal:structuredClone(p),
-        event_count:count,applied_ms:options.applied??null};}
+        event_count:count,retired_ms:options.retired??null,applied_ms:options.applied??null};}
       if(sql.includes('clock_timestamp()')){calls.push('clock');return {ms:options.clock?.[time++]??'400'};}
       if(sql.startsWith('insert into order_location_decisions')){
         calls.push('insert');
@@ -89,7 +89,7 @@ test('second party consents and a subsequent cancellation is recorded, never app
   assert.equal(f.events().length,3);
 });
 test('foreign order, revoked policy, changed epoch, applied proposal and missing tail block without append',async()=>{
-  for(const opts of [{foreign:true},{deny:true},{epoch:'new-epoch'},{applied:'350'},{count:1}]){
+  for(const opts of [{foreign:true},{deny:true},{epoch:'new-epoch'},{applied:'350'},{retired:'1000'},{count:1}]){
     const f=fixture(opts);assert.equal((await f.store.record(scope,cmd)).kind,'blocked');
     assert.ok(!f.calls.includes('insert'));
   }
