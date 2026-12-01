@@ -1,3 +1,4 @@
+import {requireScheduledWorker} from './stoWorkerSchedule.ts';
 import type {Db,Queryable} from '../db/index.ts';
 import {bad,conflict,forbidden,HttpError,notFound} from '../http/router.ts';
 import {coversWorkPlan,parseWorkPlan,parseWorkCancel,sameWorkPlan,type WorkScope,type WorkPlan,type WorkerAuthority} from '../domain/stoWorkAssignments.ts';
@@ -61,6 +62,10 @@ export class StoWorkAssignmentStore{
       if(!planningStatuses.includes(booking.status)||Date.parse(p.from)<now.getTime()||
         Date.parse(p.until)>now.getTime()+31*86400000||Date.parse(p.from)<booking.created_at.getTime()||
         (g.legalUntil!==null&&Date.parse(p.until)>g.legalUntil.getTime()))throw conflict('invalid_planning_window');
+      await requireScheduledWorker(q,p,worker,p.from,p.until);
+      const finalClock=await q.one<{at:Date}>('select clock_timestamp() as at');
+      if(!finalClock||!time(finalClock.at)||Date.parse(p.from)<finalClock.at.getTime()||
+        (g.legalUntil!==null&&g.legalUntil<=finalClock.at))throw conflict('invalid_planning_window');
       const inserted=await q.one<AssignmentRow>(`insert into sto_work_assignments
         (organization_id,center_id,legal_period_id,request_id,booking_id,worker_id,membership_id,kind,starts_at,ends_at,created_by)
         values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)
