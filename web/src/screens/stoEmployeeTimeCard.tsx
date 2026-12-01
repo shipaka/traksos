@@ -1,6 +1,7 @@
 import React,{useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {get,getToken} from '../api.ts';
 import {StoEmployeeTimeControls,type StoTimeWriteCapability} from './stoEmployeeTimeControls.tsx';
+import {StoEmployeeTimeCorrectionEditor,type StoTimeCorrectionCapability} from './stoEmployeeTimeCorrectionEditor.tsx';
 import {decodeStoTimeView,formatStoClosedTime,isStoTimeViewFresh,stoTimeLabels,stoTimeQuery,
   validStoTimeScope,STO_TIME_VIEW_MAX_AGE_MS,type StoTimeScope,type StoTimeView} from './stoEmployeeTimeView.ts';
 
@@ -15,6 +16,7 @@ type Props={
   capability:StoTimeCardCapability|null;
   isCurrent:(capability:StoTimeCardCapability)=>boolean;
   write?:StoTimeWriteCapability;
+  correction?:StoTimeCorrectionCapability;
 };
 type State={kind:'idle'|'loading'|'unavailable'}|
   {kind:'ready';value:StoTimeView;receivedAt:number};
@@ -26,13 +28,13 @@ function current(cap:StoTimeCardCapability,verify:Props['isCurrent']) {
       !!getToken()&&document.visibilityState==='visible'&&verify(cap)===true;
   }catch{return false;}
 }
-export function StoEmployeeTimeCard({capability:cap,isCurrent,write}:Props) {
+export function StoEmployeeTimeCard({capability:cap,isCurrent,write,correction}:Props) {
   if(!cap||!current(cap,isCurrent))return null;
   const key=JSON.stringify([cap.scope.stationId,cap.scope.employeeId,cap.scope.bookingId,
     cap.authorityEpoch,cap.sessionEpoch,cap.expiresAtMonotonicMs]);
-  return <ScopedCard key={key} cap={cap} isCurrent={isCurrent} write={write}/>;
+  return <ScopedCard key={key} cap={cap} isCurrent={isCurrent} write={write} correction={correction}/>;
 }
-function ScopedCard({cap,isCurrent,write}:{cap:StoTimeCardCapability;isCurrent:Props['isCurrent'];write?:StoTimeWriteCapability}) {
+function ScopedCard({cap,isCurrent,write,correction}:{cap:StoTimeCardCapability;isCurrent:Props['isCurrent'];write?:StoTimeWriteCapability;correction?:StoTimeCorrectionCapability}) {
   const [state,setState]=useState<State>({kind:'idle'});
   const generation=useRef(0),mounted=useRef(false),active=useRef(false);
   const verify=useRef(isCurrent),timer=useRef<ReturnType<typeof setTimeout>|null>(null);
@@ -117,6 +119,12 @@ function ScopedCard({cap,isCurrent,write}:{cap:StoTimeCardCapability;isCurrent:P
     </button>
     {write&&<StoEmployeeTimeControls write={write}
       context={{...cap.scope,actorId:write.actorId,sessionEpoch:cap.sessionEpoch,authorityEpoch:cap.authorityEpoch}}
+      snapshot={value&&state.kind==='ready'?{value,receivedAt:state.receivedAt}:null}
+      isReadCurrent={()=>current(cap,verify.current)}
+      invalidateRead={invalidate}/>}
+    {correction&&(!write||write.coordinator===correction.coordinator)&&<StoEmployeeTimeCorrectionEditor
+      key={correction.ownerId} capability={correction}
+      context={{...cap.scope,actorId:correction.ownerId,sessionEpoch:cap.sessionEpoch,authorityEpoch:cap.authorityEpoch,mode:'owner-correction'}}
       snapshot={value&&state.kind==='ready'?{value,receivedAt:state.receivedAt}:null}
       isReadCurrent={()=>current(cap,verify.current)}
       invalidateRead={invalidate}/>}
