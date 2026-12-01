@@ -59,7 +59,7 @@ function HintCard(props:Props&{grant:MasterHintGrant;token:string;actorId:string
   useLayoutEffect(()=>{
     latest.current=props;
     if(!props.online)connection.current=false;
-    if(!allowed())invalidate();
+    if(alive.current&&!allowed())invalidate();
   });
   useLayoutEffect(()=>{
     alive.current=true;
@@ -77,6 +77,7 @@ function HintCard(props:Props&{grant:MasterHintGrant;token:string;actorId:string
     window.addEventListener('traksos-connection',network);
     // Local presentation check only. No HTTP polling.
     const timer=setInterval(()=>{
+      if(blocked.current)return;
       if(!allowed()){invalidate();return;}
       setView(svc.state());
     },100);
