@@ -1,11 +1,13 @@
 import type { Db, Queryable } from '../db/index.ts';
 import type { NightAgreement, NightPolicy } from '../domain/stoNightAgreement.ts';
+import { storeNightAgreementInbox } from './stoNightAgreementInbox.ts';
 import type { NightAgreementStore, NightAgreementTx, NightScope } from './stoNightAgreement.ts';
 
 type UserRow = {id:string;roles:string[];status:string;owner_id:string|null};
 type BookingRow = {id:string;center_id:string;client_id:string;created_by:string|null;
   vehicle_id:string|null;status:string;revision:string};
 type CenterRow = {id:string;owner_id:string;paused:boolean;revision:string};
+export type NightInboxOptions = {schemaReady:true;maxDailyPerBooking:number};
 export type VersionedNightPolicy = NightPolicy & { version:string; allowDriver?:boolean };
 
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -14,22 +16,27 @@ const hash = /^[0-9a-f]{64}$/;
 /** Inactive candidate: requires candidate SQL and approved deployment policy. */
 export class PgNightAgreementStore implements NightAgreementStore {
   private readonly policy: Readonly<VersionedNightPolicy>;
-  constructor(private readonly db: Db, policy: VersionedNightPolicy) {
+  private readonly inbox: Readonly<NightInboxOptions>|undefined;
+  constructor(private readonly db: Db, policy: VersionedNightPolicy, inbox?:NightInboxOptions) {
     if (!/^[a-zA-Z0-9_-]{1,48}$/.test(policy.version)||
         ![policy.startMinute,policy.endMinute,policy.maxDurationMinutes].every(Number.isSafeInteger)||
         policy.startMinute<0||policy.startMinute>=1440||policy.endMinute<0||policy.endMinute>=policy.startMinute||
         policy.maxDurationMinutes<=0||policy.maxDurationMinutes>1440||
         (policy.allowDriver!==undefined&&typeof policy.allowDriver!=='boolean')) throw new Error('invalid_policy_version');
     this.policy = Object.freeze({...policy});
+    if(inbox!==undefined && (inbox.schemaReady!==true || !Number.isSafeInteger(inbox.maxDailyPerBooking) ||
+      inbox.maxDailyPerBooking<1 || inbox.maxDailyPerBooking>100))throw new Error('invalid_night_inbox_options');
+    this.inbox=inbox?Object.freeze({...inbox}):undefined;
   }
   transaction<T>(work:(tx:NightAgreementTx)=>Promise<T>):Promise<T> {
-    return this.db.tx(q=>work(new PgNightTx(q,this.policy)));
+    return this.db.tx(q=>work(new PgNightTx(q,this.policy,this.inbox)));
   }
 }
 
 class PgNightTx implements NightAgreementTx {
   private locked: {hash:string;actor:string;scope:NightScope}|null = null;
-  constructor(private readonly q:Queryable,private readonly policy:Readonly<VersionedNightPolicy>) {}
+  constructor(private readonly q:Queryable,private readonly policy:Readonly<VersionedNightPolicy>,
+    private readonly inbox?:Readonly<NightInboxOptions>) {}
   async lockAuthorizedScope(sessionHash:string,bookingId:string):Promise<NightScope|null> {
     this.locked=null;
     if (!hash.test(sessionHash) || !uuid.test(bookingId)) return null;
@@ -98,6 +105,9 @@ class PgNightTx implements NightAgreementTx {
        where coalesce((select max(revision) from sto_night_agreement_revisions where booking_id=$1),0)=$6::bigint
        on conflict (booking_id,revision) do nothing returning revision`,
       [next.bookingId,next.centerId,next.revision,l.actor,JSON.stringify(next),expectedRevision]);
-    return !!row;
+    if(!row)return false;
+    if(this.inbox)await storeNightAgreementInbox(this.q,{bookingId:next.bookingId,revision:next.revision,
+      policyVersion:this.policy.version,maxDaily:this.inbox.maxDailyPerBooking});
+    return true;
   }
 }
