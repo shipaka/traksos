@@ -26,7 +26,7 @@ function fixture(){
     if(sql.includes('from service_bookings'))return b as T;
     if(sql.includes('from service_centers'))return c as T;
     if(sql.includes('from sto_night_agreement_revisions'))return event as T;
-    if(sql.includes('select count(*)::int as n'))return {n:deliveredToday} as T;
+    if(sql.includes('select count(*)::int as n'))return {n:deliveredToday,at:'2026-12-01T10:00:00Z'} as T;
     if(sql.includes('insert into sto_night_inbox_marks')){
       if(marked)return null;
       marked=true;marks.push(_params??[]);return {revision:2} as T;
