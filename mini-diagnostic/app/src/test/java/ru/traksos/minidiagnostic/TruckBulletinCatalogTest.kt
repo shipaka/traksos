@@ -4,9 +4,9 @@ import org.junit.Test
 class TruckBulletinCatalogTest {
     @Test fun entriesUniqueAndSourced() {
         val rows=TruckBulletinCatalog.entries
-        assertEquals(376,rows.size)
+        assertEquals(529,rows.size)
         assertEquals(rows.size,rows.map { it.family to it.code }.distinct().size)
-        assertTrue(rows.filter { it.family!=BulletinFamily.SCANIA_EMS_S6 && it.family!=BulletinFamily.KAMAZ_EDC7_BLINK && it.family!=BulletinFamily.WEICHAI_EDC17 && it.family!=BulletinFamily.WEICHAI_WISE15C && it.family!=BulletinFamily.SINOTRUK_MC_CHINA_VI && it.family!=BulletinFamily.EATON_FULLER_ADVANTAGE && it.family!=BulletinFamily.EATON_ULTRASHIFT_PLUS }.all { it.source.startsWith("https://static.nhtsa.gov/") })
+        assertTrue(rows.filter { it.family!=BulletinFamily.SCANIA_EMS_S6 && it.family!=BulletinFamily.KAMAZ_EDC7_BLINK && it.family!=BulletinFamily.WEICHAI_EDC17 && it.family!=BulletinFamily.WEICHAI_WISE15C && it.family!=BulletinFamily.SINOTRUK_MC_CHINA_VI && it.family!=BulletinFamily.EATON_FULLER_ADVANTAGE && it.family!=BulletinFamily.EATON_ULTRASHIFT_PLUS && it.family!=BulletinFamily.YAMZ_EDC7_NO_OBD && it.family!=BulletinFamily.YAMZ_EDC17_CAN && it.family!=BulletinFamily.MB_LEGACY_GS }.all { it.source.startsWith("https://static.nhtsa.gov/") })
         assertEquals(146,rows.count { it.family==BulletinFamily.SCANIA_EMS_S6 })
     }
     @Test fun scaniaOldCodesDoNotConvertAcrossFormats() {
@@ -27,6 +27,26 @@ class TruckBulletinCatalogTest {
         assertNull(c.lookup(f,"0")) // no fault
         assertNull(c.lookup(f,"58")) // flash code is not ECU DTC
         assertNull(c.lookup(BulletinFamily.WEICHAI_EDC17,"C706"))
+    }
+    @Test fun yamzAndMercedesKeepOriginalCodeFormat() {
+        val c=TruckBulletinCatalog
+        val y=BulletinFamily.YAMZ_EDC7_NO_OBD
+        val e=BulletinFamily.YAMZ_EDC17_CAN
+        val m=BulletinFamily.MB_LEGACY_GS
+        assertEquals(45,c.entries.count { it.family==y })
+        assertEquals(8,c.entries.count { it.family==e })
+        assertEquals(100,c.entries.count { it.family==m })
+        assertNotNull(c.lookup(y,"1-1-2 SPN 190 FMI 12"))
+        assertNull(c.lookup(y,"SPN 190 FMI 12"))
+        assertNull(c.lookup(y,"1-1-2"))
+        assertTrue(c.lookup(y,"1-1-6 SPN 970 FMI 4")!!.description.contains("превышение"))
+        assertNotNull(c.lookup(e,"U0076 SPN 522003 FMI 12"))
+        assertNull(c.lookup(e,"U0076"))
+        assertNotNull(c.lookup(m,"0160"))
+        assertNull(c.lookup(m,"160"))
+        assertNull(c.lookup(m,"GS 05"))
+        assertNull(c.lookup(m,"1080"))
+        assertFalse(TruckCatalog.liveReadAllowed())
     }
     @Test fun oemIndexDoesNotClaimVehicleCoverage() {
         assertEquals(6,TruckOemSourceIndex.entries.size)
