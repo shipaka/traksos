@@ -100,7 +100,10 @@ export class FleetDriverReports{
           and ($8::uuid is null or t.id>$8::uuid)
         order by t.id limit 21`,[...params(a),a.role!=='driver',a.actorId,a.membershipId,status,after]);
       const items=rows.slice(0,20).map(r=>reportProjection(r.snapshot));
-      return {items,nextAfter:rows.length>20?items[items.length-1].id:null};
+      return {items,nextAfter:rows.length>20?items[items.length-1].id:null,
+        capabilities:{role:a.role,canSubmit:a.role==='driver'&&a.canSubmit===true,
+          canReview:a.role==='mechanic'&&a.canReview===true,canDecide:a.role==='owner'&&a.canDecide===true,
+          canReadHistory:a.role==='owner'}};
     });
   }
   async history(actor:AuthUser,organizationId:string,vehicleId:string,id:string,before=10001){

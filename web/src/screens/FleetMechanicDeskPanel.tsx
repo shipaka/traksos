@@ -7,18 +7,20 @@ import {MechanicTaskPanel} from './MechanicTaskPanel.tsx';
 
 import {MechanicServicePanels} from './MechanicServicePanels.tsx';
 
+import {FleetDriverReportPanel} from './FleetDriverReportPanel.tsx';
+
 const authEvents=['traksos-auth-external-change','traksos-auth-expired'];
 const date=(v:string)=>new Date(v).toLocaleString('ru-RU');
 
 // Separate staged desk, not a new global role or route. The parent must derive
 // enabled and organizationId from the approved authenticated organization context.
-export function FleetMechanicDeskPanel({accountId,organizationId,enabled=false}:{
-  accountId:string;organizationId:string;enabled?:boolean;
+export function FleetMechanicDeskPanel({accountId,organizationId,enabled=false,driverReportsEnabled=false}:{
+  accountId:string;organizationId:string;enabled?:boolean;driverReportsEnabled?:boolean;
 }){
   if(!enabled)return null;
-  return <SessionDesk key={accountId+':'+organizationId} organizationId={organizationId}/>;
+  return <SessionDesk key={accountId+':'+organizationId} organizationId={organizationId} accountId={accountId} driverReportsEnabled={driverReportsEnabled}/>;
 }
-function SessionDesk({organizationId}:{organizationId:string}){
+function SessionDesk({organizationId,accountId,driverReportsEnabled}:{organizationId:string;accountId:string;driverReportsEnabled:boolean}){
   const [token]=useState(getToken),[revoked,setRevoked]=useState(false);
   const [refresh,setRefresh]=useState(0);
   useLayoutEffect(()=>{
@@ -39,10 +41,10 @@ function SessionDesk({organizationId}:{organizationId:string}){
     <h1>Рабочий стол механика</h1>
     <p className="note">Техника, назначенная в выбранной организации. Доступ только к разрешённым техническим данным.</p>
     <button className="btn ghost" type="button" onClick={()=>setRefresh(v=>v+1)}>Обновить рабочий стол</button>
-    <Desk key={refresh} org={organizationId}/>
+    <Desk key={refresh} org={organizationId} accountId={accountId} driverReportsEnabled={driverReportsEnabled}/>
   </main>;
 }
-function Desk({org}:{org:string}){
+function Desk({org,accountId,driverReportsEnabled}:{org:string;accountId:string;driverReportsEnabled:boolean}){
   const [after,setAfter]=useState<string|null>(null),[selected,setSelected]=useState<Vehicle|null>(null);
   const read=usePrivateRead(()=>api.vehicles(org,after),org+':'+(after??'first'));
   return <section className="stack">
@@ -62,11 +64,11 @@ function Desk({org}:{org:string}){
             onClick={()=>{setSelected(null);setAfter(read.data!.nextCursor)}}>Следующая страница</button>}
         </div>
         {selected&&read.data.vehicles.some(v=>v.id===selected.id)&&
-          <VehicleDesk key={selected.id} org={org} vehicle={selected} close={()=>setSelected(null)}/>}
+          <VehicleDesk key={selected.id} org={org} vehicle={selected} accountId={accountId} driverReportsEnabled={driverReportsEnabled} close={()=>setSelected(null)}/>}
       </>}
   </section>;
 }
-function VehicleDesk({org,vehicle,close}:{org:string;vehicle:Vehicle;close:()=>void}){
+function VehicleDesk({org,vehicle,close,accountId,driverReportsEnabled}:{org:string;vehicle:Vehicle;close:()=>void;accountId:string;driverReportsEnabled:boolean}){
   const [sheet,setSheet]=useState<string|null>(null),[all,setAll]=useState(false);
   const data=usePrivateRead(()=>api.overview(org,vehicle.id),org+':'+vehicle.id);
   return <section className="card stack">
@@ -94,6 +96,8 @@ function VehicleDesk({org,vehicle,close}:{org:string;vehicle:Vehicle;close:()=>v
         <MechanicServicePanels org={org} vehicleId={vehicle.id}
           maintenanceEnabled={data.data.maintenance.state==='separate_read'} repairsEnabled={data.data.repairs.state==='separate_read'}/>
         <MechanicTaskPanel org={org} vehicleId={vehicle.id} overview={data.data.tasks}/>
+        <FleetDriverReportPanel accountId={accountId} organizationId={org} vehicleId={vehicle.id}
+          enabled={driverReportsEnabled} expectedRole="mechanic"/>
       </>}
   </section>;
 }
