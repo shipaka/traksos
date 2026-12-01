@@ -14,7 +14,7 @@ const binding = z.object({
 }).strict();
 const comment = z.string().trim().min(1).max(2000)
   .refine(v => !/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/.test(v));
-const requestSchema = z.object({
+export const miniAnnotationRequestSchema = z.object({
   operationId: uuid, reportId: uuid, comment: comment.optional(),
   photoIds: z.array(uuid).max(5).default([]),
   observedAt: instant,
@@ -57,7 +57,7 @@ export function planMiniReportAnnotation(input: {
   historyComplete: boolean;
   verifiedPhotos: unknown;
 }): MiniAnnotationDecision {
-  const request = requestSchema.safeParse(input.request);
+  const request = miniAnnotationRequestSchema.safeParse(input.request);
   if (!request.success) return {kind: 'invalid'};
   const a = authoritySchema.safeParse(input.authority);
   if (!a.success || a.data.reportId !== request.data.reportId ||
