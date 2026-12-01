@@ -50,6 +50,20 @@ function vehicleMap(vehicles:readonly VehicleEpoch[]):Map<string,string>|null{
   return result;
 }
 
+/** Shared bounded canonical row read. Caller must establish scope and transaction. */
+export async function readFleetLeaseContractRows(q:Queryable,scope:LeaseCalendarScope):Promise<LeaseContractEvidence[]>{
+  return q.query<LeaseContractEvidence>(`
+          select organization_id as "organizationId", authority_epoch as "authorityEpoch",
+            contract_id as "contractId", vehicle_id::text as "vehicleId", vehicle_epoch as "vehicleEpoch",
+            kind, revision, state, to_char(start_on,'YYYY-MM-DD') as "startOn",
+            to_char(end_on,'YYYY-MM-DD') as "endOn", asset_owner_party_id as "assetOwnerPartyId",
+            fleet_party_id as "fleetPartyId", document_revision_id as "documentRevisionId",
+            maintenance, repair
+          from fleet_lease_contract_revisions
+          where organization_id=$1 and authority_epoch=$2
+          order by contract_id, revision limit 5001`,[scope.organizationId,scope.authorityEpoch]);
+}
+
 /** Internal adapter for the existing D calendar authority; q must be the same
  * bounded PostgreSQL snapshot transaction. Not an HTTP or standalone ACL.
  * The injected canonical source is mandatory, including for an empty result.
@@ -66,16 +80,7 @@ export function createFleetLeaseContractSnapshot(source:LeaseSnapshotSource):Lea
         const members=vehicleMap(grant.vehicles);
         if(!members)return null;
         const vehicles=Array.from(members,([vehicleId,vehicleEpoch])=>({vehicleId,vehicleEpoch}));
-        const raw=await q.query<LeaseContractEvidence>(`
-          select organization_id as "organizationId", authority_epoch as "authorityEpoch",
-            contract_id as "contractId", vehicle_id::text as "vehicleId", vehicle_epoch as "vehicleEpoch",
-            kind, revision, state, to_char(start_on,'YYYY-MM-DD') as "startOn",
-            to_char(end_on,'YYYY-MM-DD') as "endOn", asset_owner_party_id as "assetOwnerPartyId",
-            fleet_party_id as "fleetPartyId", document_revision_id as "documentRevisionId",
-            maintenance, repair
-          from fleet_lease_contract_revisions
-          where organization_id=$1 and authority_epoch=$2
-          order by contract_id, revision limit 5001`,[scope.organizationId,scope.authorityEpoch]);
+        const raw=await readFleetLeaseContractRows(q,scope);
         if(!Array.isArray(raw)||raw.length>MAX)return null;
         const rows=raw.map(r=>Object.freeze({...r}));
         // Validate structural history first; the placeholder is NOT returned as proof.
