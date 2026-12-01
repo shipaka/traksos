@@ -4,6 +4,7 @@ import { fleetCostCapabilityEnabled } from './fleetCostCapabilityView.ts';
 import type { FleetCostSelection, FleetCostVehicleOption } from './fleetCostSelection.ts';
 import { formatCostKopecks } from './fleetCostReportView.ts';
 import { buildReplacementRequest, decodeReplacement, replacementFields, replaceFields, type Draft } from './fleetReplacementView.ts';
+import { nominalMonthlyAverage, replacementCostBreakdown } from './fleetReplacementBreakdown.ts';
 
 type Props = {sessionKey:string; isCurrent:()=>boolean; garage:readonly FleetCostVehicleOption[]; selection:FleetCostSelection};
 const labels:Record<string,string> = {maintenance:'Обслуживание и ремонт',operation:'Эксплуатация',downtime:'Простой',
@@ -55,6 +56,7 @@ function ReplacementSession(p:Props){
       document.removeEventListener('visibilitychange',visibility);};
   },[]);
   const request=buildReplacementRequest(p.selection,p.garage.map(v=>v.id),months,keep,replace);
+  const breakdown=result&&request?replacementCostBreakdown(request.scenario):null;
   const submit=async()=>{
     if(!current()||!allowedRef.current||lock.current||!request)return;
     const g=++generation.current;lock.current=true;setBusy(true);setFailed(false);setResult(null);
@@ -85,6 +87,18 @@ function ReplacementSession(p:Props){
         <b>Заменить: {format(result.replace.netCost)}</b>
         <b>Разница (заменить минус оставить): {format(result.delta)}</b>
         <span>{comparisons[result.comparison]}</span>
+        {breakdown&&request&&<details className="stack">
+          <summary>Из чего складывается разница</summary>
+          <span className="note">Заменить минус оставить: отрицательная величина уменьшает затраты на замену, положительная увеличивает. Пустая статья не считается нулём.</span>
+          {breakdown.rows.map(row=><div key={row.key}>{labels[row.key]}: {format(row.difference)}</div>)}
+          <b>Покупка минус продажа текущего ТС: {format(breakdown.acquisitionNet)}</b>
+          <span className="note">Это разница двух предполагаемых сумм, а не необходимый денежный резерв: сроки поступления денег, кредит и остаток средств не учтены.</span>
+          <b>Средние расчётные затраты в месяц</b>
+          <div>Оставить: {format(nominalMonthlyAverage(result.keep.netCost,request.scenario.horizonMonths))}</div>
+          <div>Заменить: {format(nominalMonthlyAverage(result.replace.netCost,request.scenario.horizonMonths))}</div>
+          <div>Разница: {format(nominalMonthlyAverage(result.delta,request.scenario.horizonMonths))}</div>
+          <span className="note">Среднее за весь срок с учётом разовых покупок и продаж, не ежемесячный платёж или график денежных потоков.</span>
+        </details>}
         {result.purchaseThreshold ? <div className="stack">
           <b>Расчётная граница цены покупки: {format(result.purchaseThreshold)}</b>
           {result.purchaseThreshold.high<0
