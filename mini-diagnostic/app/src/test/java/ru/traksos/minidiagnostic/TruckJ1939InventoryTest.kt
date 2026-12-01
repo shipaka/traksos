@@ -33,6 +33,37 @@ class TruckJ1939InventoryTest {
         assertEquals(AutocomRecordedOutcome.PARTIAL,TruckJ1939Inventory.review(dm).outcome)
         assertEquals(AutocomRecordedOutcome.PARTIAL,TruckJ1939Inventory.review(claim.replace("FF03","FFFE")).outcome)
     }
+    @Test fun addressedDm2CountsOnlyAfterAcknowledgement() {
+        val frames = listOf(
+            claim,
+            "10 18ECE503 10 0A 00 02 02 CB FE 00",
+            "20 18EC03E5 11 02 01 FF FF CB FE 00",
+            "30 18EBE503 01 00 FF 9D 00 03 01 A0",
+            "40 18EBE503 02 00 04 02 FF FF FF FF",
+            "50 18EC03E5 13 0A 00 02 FF CB FE 00"
+        )
+        val complete = TruckJ1939Inventory.review(frames.joinToString("\n"))
+        assertEquals(AutocomRecordedOutcome.DECODED,complete.outcome)
+        assertTrue(complete.details.any { it.contains("DM2: 1 · неполных: 0") })
+        val incomplete = TruckJ1939Inventory.review(frames.dropLast(1).joinToString("\n"))
+        assertEquals(AutocomRecordedOutcome.PARTIAL,incomplete.outcome)
+        assertTrue(incomplete.details.any { it.contains("DM2: 0 · неполных: 1") })
+    }
+    @Test fun inventoryAcceptsCandumpWithoutMixingBuses() {
+        val capture = "(1000.000) can0 18EEFF03#0100602411050891\n" +
+            "(1000.002) can0 18FECA03#00FF9D000301FFFF"
+        val r = TruckJ1939Inventory.review(capture)
+        assertEquals(AutocomRecordedOutcome.DECODED,r.outcome)
+        assertTrue(r.details.any { it.contains("DM1: 1") })
+        assertEquals(AutocomRecordedOutcome.REJECTED,TruckJ1939Inventory.review(
+            capture.replace("can0 18FECA03","can1 18FECA03")).outcome)
+    }
+    @Test fun sameNameCannotClaimMakesEarlierAddressAmbiguous() {
+        val r = TruckJ1939Inventory.review(claim+"\n"+claim.replace("0 18EEFF03","1 18EEFFFE"))
+        assertEquals(AutocomRecordedOutcome.PARTIAL,r.outcome)
+        assertFalse(r.details.any { it.contains("Код производителя") })
+        assertTrue(r.details.any { it.contains("Неоднозначный NAME") })
+    }
     @Test fun repeatedSameClaimIsNotConflict() {
         assertEquals(AutocomRecordedOutcome.DECODED,TruckJ1939Inventory.review(claim+"\n"+claim.replace("0 18","1 18")).outcome)
         assertEquals(AutocomRecordedOutcome.REJECTED,TruckJ1939Inventory.review("0 18EEFF03 ZZ").outcome)
