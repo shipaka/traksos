@@ -1,6 +1,6 @@
 import type { Queryable } from '../db/index.ts';
 import { defaultSettings, type Settings } from '../domain/defaults.ts';
-import type { ConsultTariff } from '../domain/consultSpecialtyQuote.ts';
+import type { ConsultTariff, ConsultScope } from '../domain/consultSpecialtyQuote.ts';
 import type { ConsultQuotePolicy } from './consultSpecialtyQuoteStore.ts';
 import { config } from '../config.ts';
 
@@ -11,6 +11,48 @@ const record = (v: unknown): v is JsonRecord => v !== null && typeof v === 'obje
 const role = (u: UserRow, name: string) => Array.isArray(u.roles) && u.roles.length === 1 && u.roles[0] === name;
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
+/** Historical receipt access deliberately ignores current purchasing permission.
+ * Scope, session, role, owner and exact assigned vehicle remain mandatory. */
+export async function lockedConsultScope(q:Queryable, sessionHash:string, scope:ConsultScope, forPurchase:boolean):Promise<boolean>{
+    if (!/^[0-9a-f]{64}$/.test(sessionHash) || !uuid.test(scope.actorId) ||
+        !uuid.test(scope.clientId) || (scope.vehicleId !== null && !uuid.test(scope.vehicleId))) return false;
+
+    // Canonical identity rows locked in deterministic order.
+    const ids = [...new Set([scope.actorId, scope.clientId])].sort();
+    const users = await q.query<UserRow>(
+      "select id,roles,owner_id,fleet,phone from users where id=any($1::uuid[]) and status='active' and admin_preview_until is null and delete_requested_at is null and deleted_at is null order by id for share",
+      [ids]);
+    const actor = users.find(u => u.id === scope.actorId);
+    const owner = users.find(u => u.id === scope.clientId);
+    if (!actor || !owner || users.length !== ids.length || !role(owner, 'client') || owner.owner_id !== null) return false;
+    if (config.insurerPrimaryPhone && users.some(u => u.phone === config.insurerPrimaryPhone)) return false;
+
+    const driver = actor.id !== owner.id;
+    if (driver) {
+      // Deliberately narrower candidate: require exact assigned vehicle, never
+      // infer membership from a different vehicle in the fleet.
+      if (!role(actor, 'driver') || actor.owner_id !== owner.id || !scope.vehicleId) return false;
+      const fleet = owner.fleet;
+      if (forPurchase && fleet != null && !record(fleet)) return false;
+      const allow = record(fleet) ? fleet.allow : undefined;
+      if (forPurchase && allow != null && (!record(allow) || (allow.consult !== undefined && allow.consult !== true))) return false;
+    }
+    const session = await q.one<{ ok: number }>(
+      'select 1 as ok from sessions where token_hash=$1 and user_id=$2 and expires_at>clock_timestamp() for share',
+      [sessionHash, actor.id]);
+    if (session?.ok !== 1) return false;
+
+    if (scope.vehicleId) {
+      const vehicle = await q.one<VehicleRow>(
+        'select id,owner_id,driver_id from vehicles where id=$1 and owner_id=$2 for share',
+        [scope.vehicleId, owner.id]);
+      if (!vehicle || vehicle.id !== scope.vehicleId || vehicle.owner_id !== owner.id ||
+          (driver && vehicle.driver_id !== actor.id)) return false;
+    }
+
+    return true;
+}
+
 /** Must independently verify an approved, immutable specialty tariff revision,
  * using the SAME transaction and canonical pricing snapshot. Lock its authority
  * until commit. Never infer approval from a settings row or a client request. */
@@ -20,42 +62,7 @@ export type ApprovedConsultTariff = (q: Queryable, pricingSnapshot: Readonly<Jso
  * bearer handling, never from a public DTO. No spending authorization here. */
 export function lockedConsultQuotePolicy(sessionHash: string, resolveApproved: ApprovedConsultTariff): ConsultQuotePolicy {
   return async (q, scope, specialty) => {
-    if (!/^[0-9a-f]{64}$/.test(sessionHash) || !uuid.test(scope.actorId) ||
-        !uuid.test(scope.clientId) || (scope.vehicleId !== null && !uuid.test(scope.vehicleId)) ||
-        !/^[a-z][a-z0-9_-]{0,63}$/.test(specialty)) return null;
-
-    // Canonical identity rows locked in deterministic order.
-    const ids = [...new Set([scope.actorId, scope.clientId])].sort();
-    const users = await q.query<UserRow>(
-      "select id,roles,owner_id,fleet,phone from users where id=any($1::uuid[]) and status='active' and admin_preview_until is null and delete_requested_at is null and deleted_at is null order by id for share",
-      [ids]);
-    const actor = users.find(u => u.id === scope.actorId);
-    const owner = users.find(u => u.id === scope.clientId);
-    if (!actor || !owner || users.length !== ids.length || !role(owner, 'client') || owner.owner_id !== null) return null;
-    if (config.insurerPrimaryPhone && users.some(u => u.phone === config.insurerPrimaryPhone)) return null;
-
-    const driver = actor.id !== owner.id;
-    if (driver) {
-      // Deliberately narrower candidate: require exact assigned vehicle, never
-      // infer membership from a different vehicle in the fleet.
-      if (!role(actor, 'driver') || actor.owner_id !== owner.id || !scope.vehicleId) return null;
-      const fleet = owner.fleet;
-      if (fleet != null && !record(fleet)) return null;
-      const allow = record(fleet) ? fleet.allow : undefined;
-      if (allow != null && (!record(allow) || (allow.consult !== undefined && allow.consult !== true))) return null;
-    }
-    const session = await q.one<{ ok: number }>(
-      'select 1 as ok from sessions where token_hash=$1 and user_id=$2 and expires_at>clock_timestamp() for share',
-      [sessionHash, actor.id]);
-    if (session?.ok !== 1) return null;
-
-    if (scope.vehicleId) {
-      const vehicle = await q.one<VehicleRow>(
-        'select id,owner_id,driver_id from vehicles where id=$1 and owner_id=$2 for share',
-        [scope.vehicleId, owner.id]);
-      if (!vehicle || vehicle.id !== scope.vehicleId || vehicle.owner_id !== owner.id ||
-          (driver && vehicle.driver_id !== actor.id)) return null;
-    }
+    if (!/^[a-z][a-z0-9_-]{0,63}$/.test(specialty) || !await lockedConsultScope(q,sessionHash,scope,true)) return null;
 
     // Same lock key as SettingsService.set; also covers a missing settings row.
     await q.query('select pg_advisory_xact_lock(hashtext($1))', ['traksos-settings:pricing']);
@@ -71,7 +78,7 @@ export function lockedConsultQuotePolicy(sessionHash: string, resolveApproved: A
     const pricing = { ...structuredClone(defaultSettings.pricing), ...raw } as Settings['pricing'];
     const currentSession = await q.one<{ ok: number }>(
       'select 1 as ok from sessions where token_hash=$1 and user_id=$2 and expires_at>clock_timestamp() for share',
-      [sessionHash, actor.id]);
+      [sessionHash, scope.actorId]);
     return currentSession?.ok === 1 ? { pricing, tariff: structuredClone(tariff) } : null;
   };
 }
