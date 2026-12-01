@@ -159,7 +159,7 @@ export async function clearConfirmed(scope:NoteScope,note:ConnectivityNote,
   const sealed=await readSealed(scope,fence);
   requireLocalCurrent(fence);
   if(!sealed)return false;
-  const stored=await openRoadNote(sealed,scope,fence.storageKey);
+  const stored=await cryptoBound(fence,()=>openRoadNote(sealed.sealed,scope,fence.storageKey));
   requireLocalCurrent(fence);
   if(!sameNote(stored,clean))return false;
   return transaction<boolean>('readwrite',(store,result,abort,current)=>{
