@@ -4,6 +4,7 @@ import type {Queryable} from '../db/index.ts';
 import {bad,conflict,forbidden,notFound,type AuthUser} from '../http/router.ts';
 import {driverReportCommand,submitReport,advanceReport,reportProjection,DriverReportError,
   type DriverReport,type ReportAccess} from '../domain/fleetDriverReport.ts';
+import {projectReportAttention,attentionStates} from '../domain/fleetReportAttention.ts';
 const uuid=z.string().uuid().transform(v=>v.toLowerCase());
 const write=z.object({requestId:uuid,reportId:uuid.nullable(),expectedRevision:z.number().int().min(0).max(10000),
   command:driverReportCommand}).strict();
@@ -104,6 +105,59 @@ export class FleetDriverReports{
         capabilities:{role:a.role,canSubmit:a.role==='driver'&&a.canSubmit===true,
           canReview:a.role==='mechanic'&&a.canReview===true,canDecide:a.role==='owner'&&a.canDecide===true,
           canReadHistory:a.role==='owner'}};
+    });
+  }
+  // A scoped, current read projection, NOT a durable per-user notification.
+  // Never publish aggregate counts from a cached ACL or previous employer.
+  async attention(actor:AuthUser,organizationId:string,vehicleId:string){
+    const s=scope(actor,organizationId,vehicleId);
+    return this.acl.withAccess(s,false,async(q,a)=>{
+      validate(s,a);
+      if(a.role==='driver')throw forbidden();
+      const allowed=a.role==='owner'?a.canDecide===true:a.canReview===true;
+      const actionable=a.role==='owner'?['awaiting_owner']:['submitted','reviewing'];
+      const now=this.now();
+      type CountRow={status:string;n:string;urgent:string;actionable:string};
+      type AttentionRow={counts:CountRow[];items:DriverReport[]};
+      // Count all authorized open reports and retrieve a bounded preview in
+      // one SQL snapshot. The current revision precedes ALL status filtering.
+      const result=await q.one<AttentionRow>(`
+        with latest as (
+          select t.id,r.snapshot,r.status,r.changed_at
+          from fleet_driver_reports t
+          join lateral (select snapshot,status,changed_at from fleet_driver_report_revisions
+            where report_id=t.id order by revision desc limit 1) r on true
+          where t.organization_id=$1 and t.vehicle_id=$2 and t.ownership_period_id=$3
+        ), open as (
+          select * from latest where status=any($4::text[])
+        ), counts as (
+          select status,count(*)::text as n,
+            count(*) filter(where snapshot->>'urgency'='urgent')::text as urgent,
+            count(*) filter(where $5::boolean and status=any($6::text[]))::text as actionable
+          from open group by status
+        ), preview as (
+          select * from open order by
+            case when $5::boolean and status=any($6::text[]) then 0 else 1 end,
+            case when snapshot->>'urgency'='urgent' then 0 else 1 end,
+            changed_at,id limit 21
+        )
+        select coalesce((select jsonb_agg(to_jsonb(counts)) from counts),'[]'::jsonb) as counts,
+          coalesce((select jsonb_agg(snapshot order by
+            case when $5::boolean and status=any($6::text[]) then 0 else 1 end,
+            case when snapshot->>'urgency'='urgent' then 0 else 1 end,
+            changed_at,id) from preview),'[]'::jsonb) as items`,
+        [...params(a),[...attentionStates],allowed,actionable]);
+      if(!result)throw new Error('attention projection missing');
+      const count=(status:string,field:'n'|'urgent'|'actionable')=>{
+        const raw=result.counts.find(r=>r.status===status)?.[field]??'0';
+        const value=Number(raw);
+        if(!Number.isSafeInteger(value)||value<0)throw new Error('invalid attention count');
+        return value;
+      };
+      const counts=attentionStates.map(status=>({status,total:count(status,'n'),
+        urgent:count(status,'urgent'),needsAction:count(status,'actionable')}));
+      return {asOf:now.toISOString(),counts,items:result.items.slice(0,20).map(r=>
+        projectReportAttention(r,a.role,allowed,now)),truncated:result.items.length>20};
     });
   }
   async history(actor:AuthUser,organizationId:string,vehicleId:string,id:string,before=10001){

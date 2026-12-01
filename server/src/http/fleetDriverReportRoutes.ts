@@ -8,6 +8,8 @@ export function registerFleetDriverReportRoutes(r:Router,reports:FleetDriverRepo
   const root='/api/fleet/organizations/:organizationId/vehicles/:vehicleId/driver-reports';
   r.get(root,true,(c:AuthedCtx)=>reports.list(c.user,c.params.organizationId,c.params.vehicleId,
     {after:c.query.get('after')??undefined,status:c.query.get('status')??undefined}));
+  r.get(root+'/attention',true,(c:AuthedCtx)=>
+    reports.attention(c.user,c.params.organizationId,c.params.vehicleId));
   r.post(root,true,(c:AuthedCtx)=>reports.mutate(c.user,c.params.organizationId,c.params.vehicleId,c.body));
   r.get(root+'/:reportId/history',true,(c:AuthedCtx)=>{
     const before=c.query.get('before');

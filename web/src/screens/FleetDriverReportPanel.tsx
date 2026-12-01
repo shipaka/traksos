@@ -6,6 +6,8 @@ import {actionsFor,actionCommand,submitCommand,makeReportRequest,localDateTime,u
   statusLabels,urgencyLabels,actionLabels,type ReportRole,type ReportFilter,type Report,type ActionKind,
   type SubmitForm,type Pending,type Command,type Capabilities} from './fleetDriverReportModel.ts';
 
+import {FleetReportAttentionPanel} from './FleetReportAttentionPanel.tsx';
+
 const authEvents=['traksos-auth-external-change','traksos-auth-expired'];
 const date=(v:string)=>new Date(v).toLocaleString('ru-RU');
 const message=(e:unknown)=>e instanceof Error?e.message:'Не удалось выполнить операцию';
@@ -45,6 +47,9 @@ function Workspace({org,vehicle,expectedRole,token}:{org:string;vehicle:string;e
         <button className="btn ghost" type="button" onClick={refresh}>Повторить загрузку</button></div>:
       !valid?<p role="alert">Роль или разрешение изменились. Откройте актуальный кабинет.</p>:
       read.data&&<>
+        {!edit&&expectedRole!=='driver'&&<FleetReportAttentionPanel
+          org={org} vehicle={vehicle} refreshKey={JSON.stringify([filter,after,read.data.items.map(x=>[x.id,x.revision])])}
+          select={status=>{setHistory(null);setAfter(null);setFilter(status)}}/>}
         {!edit&&<div className="stack">
           <label className="stack"><span>Состояние сообщения</span><select className="field" value={filter}
             onChange={e=>{setHistory(null);setAfter(null);setFilter(e.target.value as ReportFilter)}}>
