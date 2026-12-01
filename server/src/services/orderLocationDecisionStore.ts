@@ -14,7 +14,7 @@ export type LocationDecisionPolicy=(q:Queryable,scope:Readonly<LocationDecisionS
   proposal:LocationChangeProposal)=>Promise<LocationDecisionPolicyEvidence|null>;
 type OrderRow={id:string;client_id:string;performer_id:string|null};
 type ProposalRow={proposal_id:string;order_id:string;proposal_digest:string;order_revision:string;
-  authority_epoch:string;proposal:LocationChangeProposal;event_count:number;applied_ms:string|null};
+  authority_epoch:string;proposal:LocationChangeProposal;event_count:number;retired_ms:string|null;applied_ms:string|null};
 type EventRow={sequence:number;request_id:string;actor_id:string;role:LocationDecisionEvent['role'];
   action:LocationDecisionEvent['action'];proposal_digest:string;at_ms:string};
 export type StoredLocationDecision=
@@ -55,14 +55,14 @@ export class OrderLocationDecisionStore {
       const o=await q.one<OrderRow>('select id,client_id,performer_id from orders where id=$1 and (client_id=$2 or performer_id=$2) for update',[s.orderId,s.actorId]);
       if(!o||o.id!==s.orderId||!uuid(o.client_id)||!uuid(o.performer_id)||o.client_id===o.performer_id||
         (s.actorId!==o.client_id&&s.actorId!==o.performer_id))return blocked;
-      const row=await q.one<ProposalRow>(`select proposal_id,order_id,proposal_digest,order_revision,authority_epoch,proposal,event_count,applied_ms::text
+      const row=await q.one<ProposalRow>(`select proposal_id,order_id,proposal_digest,order_revision,authority_epoch,proposal,event_count,retired_ms::text,applied_ms::text
         from order_location_proposals where order_id=$1 and proposal_id=$2 for update`,[s.orderId,s.proposalId]);
       const p=row?.proposal;
       if(!row||!p||typeof p!=='object'||row.order_id!==s.orderId||row.proposal_id!==s.proposalId||
         p.orderId!==s.orderId||p.proposalId!==s.proposalId||p.ownerId!==o.client_id||p.performerId!==o.performer_id||
         row.proposal_digest!==c.proposalDigest||p.digest!==row.proposal_digest||
         !revision(row.order_revision)||p.orderRevision!==row.order_revision||!revision(row.authority_epoch)||
-        row.applied_ms!==null||!Number.isInteger(row.event_count)||row.event_count<0||row.event_count>3)return blocked;
+        row.retired_ms!==null||row.applied_ms!==null||!Number.isInteger(row.event_count)||row.event_count<0||row.event_count>3)return blocked;
       const live=await this.policy(q,s,structuredClone(p));
       const role=s.actorId===o.client_id?'owner':'performer';
       if(!live||live.epoch!==row.authority_epoch||live.authority?.actorId!==s.actorId||
@@ -84,7 +84,7 @@ export class OrderLocationDecisionStore {
         [s.orderId,s.proposalId,e.sequence,e.requestId,e.actorId,e.role,e.action,e.proposalDigest,e.atMs]);
       if(inserted?.sequence!==e.sequence)throw new Error('location_decision_insert_failed');
       const counted=await q.one<{event_count:number}>(`update order_location_proposals set event_count=event_count+1
-        where order_id=$1 and proposal_id=$2 and event_count=$3 and applied_ms is null returning event_count`,
+        where order_id=$1 and proposal_id=$2 and event_count=$3 and retired_ms is null and applied_ms is null returning event_count`,
         [s.orderId,s.proposalId,row.event_count]);
       if(counted?.event_count!==e.sequence)throw new Error('location_decision_count_conflict');
       const after=await clock(q);
