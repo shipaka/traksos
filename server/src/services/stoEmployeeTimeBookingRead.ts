@@ -2,6 +2,7 @@ import { z } from 'zod';
 import type { Db, Queryable } from '../db/index.ts';
 import { bad, conflict, forbidden } from '../http/router.ts';
 import { projectStoEmployeeWorkTime, type StoWorkEvent } from '../domain/stoEmployeeWorkTime.ts';
+import { projectStoCorrectionHistory } from '../domain/stoEmployeeTimeCorrectionHistory.ts';
 import { parseStoTimeCommand, type StoTimeActor } from './stoEmployeeWorkTimeStore.ts';
 
 const id=z.string().uuid().refine(v=>v===v.toLowerCase());
@@ -23,6 +24,12 @@ export interface StoBookingTimeReadAuthority {
  * summary grant never implies permission to inspect detailed work intervals. */
 export interface StoTimeCorrectionEvidencePolicy {
   allow(q:Queryable,input:{actor:StoTimeActor;scope:StoBookingTimeScope;grant:Readonly<StoBookingTimeReadGrant>}):Promise<boolean>;
+}
+/** History includes sensitive historical author identities and reason text.
+ * Must independently authorize disclosure of ALL such records under the
+ * locked ownership/assignment epoch. Never reuse interval-only policy. */
+export interface StoTimeCorrectionHistoryPolicy {
+  allowHistory(q:Queryable,input:{actor:StoTimeActor;scope:StoBookingTimeScope;grant:Readonly<StoBookingTimeReadGrant>}):Promise<boolean>;
 }
 function validGrant(g:StoBookingTimeReadGrant|null):g is StoBookingTimeReadGrant {
   return !!g && id.safeParse(g.ownerId).success && time.safeParse(g.fromMs).success &&
@@ -87,7 +94,14 @@ export class StoEmployeeTimeBookingRead {
     if(!result.evidence)throw forbidden();
     return result.evidence;
   }
-  private async readLocked(actor:StoTimeActor,raw:unknown,detail?:StoTimeCorrectionEvidencePolicy) {
+  async readCorrectionHistory(actor:StoTimeActor,raw:unknown,policy:StoTimeCorrectionHistoryPolicy) {
+    if(typeof policy?.allowHistory!=='function')throw forbidden();
+    const result=await this.readLocked(actor,raw,undefined,policy);
+    if(!result.history)throw forbidden();
+    return result.history;
+  }
+  private async readLocked(actor:StoTimeActor,raw:unknown,detail?:StoTimeCorrectionEvidencePolicy,
+    historyPolicy?:StoTimeCorrectionHistoryPolicy) {
     const scope=parseStoBookingTimeScope(raw);
     if(!id.safeParse(actor?.user?.id).success || actor.user.status!=='active' ||
         !/^[0-9a-f]{64}$/.test(actor.sessionId))throw forbidden();
@@ -111,10 +125,12 @@ export class StoEmployeeTimeBookingRead {
         if(live?.ok!==true)throw forbidden();
         const grant=await this.authority.authorize(q,actor,scope);
         if(!validGrant(grant))throw forbidden();
-        if(detail){
+        if(detail||historyPolicy){
           if(actor.user.id===scope.employeeId||actor.user.id!==grant.ownerId||
               !actor.user.roles.includes('service')||
-              await detail.allow(q,{actor,scope,grant:Object.freeze({...grant})})!==true)throw forbidden();
+              (detail&&await detail.allow(q,{actor,scope,grant:Object.freeze({...grant})})!==true)||
+              (historyPolicy&&await historyPolicy.allowHistory(q,{actor,scope,grant:Object.freeze({...grant})})!==true))
+            throw forbidden();
           // A slow interval policy may outlive the accepted grant or session.
           // Recheck the locked scope and current DB clock before proceeding.
           const checked=await this.authority.authorize(q,actor,scope);
@@ -151,11 +167,14 @@ export class StoEmployeeTimeBookingRead {
               e.intervals.some(i=>i.startMs<grant.fromMs||i.endMs>grant.observedAtMs||i.endMs>grant.toMs)))
           throw forbidden();
       }
+      // Derive the journal under the same lock, before final authorization.
+      // No history payload is produced for summary or interval-only requests.
+      const history=historyPolicy?projectStoCorrectionHistory(scope,checkedEvents(scope,rows)):null;
       // Recheck current read authority and database-clock session after projection.
       const finalGrant=await allowed();
       if(finalGrant.ownerId!==grant.ownerId||finalGrant.fromMs!==grant.fromMs||
           finalGrant.toMs!==grant.toMs||finalGrant.observedAtMs<grant.observedAtMs)throw forbidden();
-      if(!detail)return {summary,evidence:null};
+      if(!detail)return {summary,evidence:null,history};
       if(!booking||booking.state!=='finished'||booking.finishedAtMs===null)
         throw conflict('sto_time_correction_not_finished');
       // The write contract accepts at most 256 replacement intervals.
@@ -167,7 +186,7 @@ export class StoEmployeeTimeBookingRead {
         intervals:booking.intervals.map(i=>({startMs:i.startMs,endMs:i.endMs})),
         allowedFromMs:grant.fromMs,
       };
-      return {summary,evidence};
+      return {summary,evidence,history};
     });
   }
 }
