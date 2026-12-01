@@ -111,9 +111,18 @@ export class StoEmployeeTimeBookingRead {
         if(live?.ok!==true)throw forbidden();
         const grant=await this.authority.authorize(q,actor,scope);
         if(!validGrant(grant))throw forbidden();
-        if(detail&&(actor.user.id===scope.employeeId||actor.user.id!==grant.ownerId||
-            !actor.user.roles.includes('service')||
-            await detail.allow(q,{actor,scope,grant:Object.freeze({...grant})})!==true))throw forbidden();
+        if(detail){
+          if(actor.user.id===scope.employeeId||actor.user.id!==grant.ownerId||
+              !actor.user.roles.includes('service')||
+              await detail.allow(q,{actor,scope,grant:Object.freeze({...grant})})!==true)throw forbidden();
+          // A slow interval policy may outlive the accepted grant or session.
+          // Recheck the locked scope and current DB clock before proceeding.
+          const checked=await this.authority.authorize(q,actor,scope);
+          if(!validGrant(checked)||checked.ownerId!==grant.ownerId||
+              checked.fromMs!==grant.fromMs||checked.toMs!==grant.toMs||
+              checked.observedAtMs<grant.observedAtMs)throw forbidden();
+          return checked;
+        }
         return grant;
       };
       // Authorize before probing history, even for an empty stream.
