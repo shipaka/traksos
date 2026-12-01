@@ -40,12 +40,20 @@ test('PG staff temporary access is narrow, auditable, revocable and cannot reviv
     assert.equal(replay.id,g.id);assert.deepEqual(replay.expiresAt,g.expiresAt);assert.equal(replay.replayed,true);
     await assert.rejects(api.issue(a,s,m.id,key,cap,7200,reason));await assert.rejects(issue());
     assert.deepEqual(await api.readAlertSummary(m,g.id),{coverage:'authorized_scope_only',counts:{open:'1',acknowledged:'0',resolved:'1'},financialDetailsIncluded:false});
+    const mine=await api.listMine(m);
+    assert.deepEqual(mine.items.map(x=>x.id),[g.id]);
+    assert.deepEqual(Object.keys(mine.items[0]).sort(),['capability','expiresAt','id']);
+    assert.equal((await api.listMine(stranger)).items.length,0);
+    assert.equal((await api.listIssued(a)).items[0].state,'issued');
+    await assert.rejects(api.listIssued(m));
     await assert.rejects(api.readAlertSummary(stranger,g.id));
     await assert.rejects(t.db.query("update platform_staff_temporary_grants set expires_at=expires_at+interval '1 second' where id=$1",[g.id]));
     await assert.rejects(t.db.query('delete from platform_staff_temporary_grants where id=$1',[g.id]));
     await api.revoke(a,g.id,'Review has been completed');
     await assert.rejects(api.readAlertSummary(m,g.id));
     assert.equal((await api.issue(a,s,m.id,key,cap,3600,reason)).replayed,true);
+    assert.equal((await api.listMine(m)).items.length,0);
+    assert.equal((await api.listIssued(a)).items[0].state,'ended');
     const g2=await issue();
     await t.db.query("update users set status='blocked' where id=$1",[m.id]);
     await t.db.query("update users set status='active' where id=$1",[m.id]);
@@ -62,6 +70,10 @@ test('PG staff temporary access is narrow, auditable, revocable and cannot reviv
       duration_seconds,reason,issued_at,expires_at) values($1,$2,$3,$4,$5,60,$6,now()-interval '2 minutes',now()-interval '1 minute') returning id`,
       [s,m.id,a.id,randomUUID(),cap,reason]))!.id;
     await assert.rejects(api.readAlertSummary(m,expired));
+    assert.equal((await api.listMine(m)).items.length,0);
+    const first=await api.listIssued(a,1);
+    assert.equal(first.items.length,1);assert.ok(first.nextCursor);
+    assert.notEqual((await api.listIssued(a,1,first.nextCursor!)).items[0].id,first.items[0].id);
     const logs=await t.db.query<{action:string}>("select action from audit_log where target=$1 and action like 'platform.staff_temporary_%'",[g.id]);
     assert.deepEqual(new Set(logs.map(x=>x.action)),new Set(['platform.staff_temporary_issued','platform.staff_temporary_used','platform.staff_temporary_revoked']));
   }finally{

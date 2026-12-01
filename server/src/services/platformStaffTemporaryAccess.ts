@@ -99,6 +99,50 @@ export class PlatformStaffTemporaryAccess {
       return {...publicGrant(next),replayed:false};
     });
   }
+  /** Owner history includes only grants they issued. A target sees only their
+   * own current grants; no cross-employee search or access to audit reasons.
+   * Candidate rows are not reusable authorization tokens: read rechecks live
+   * source grants, account policy and expiry under locks on every request.
+   */
+  async listIssued(actor:AuthUser,limit=50,after?:string){
+    guard(this.db,actor,'admin');
+    if(!Number.isSafeInteger(limit)||limit<1||limit>100)throw bad('invalid_limit');
+    if(after!==undefined)ids(after);
+    return this.db.tx(async q=>{
+      const users=await accounts(q,actor.id);
+      if(!admin(users.get(actor.id)))throw forbidden();
+      const rows=await q.query<Grant&{expired:boolean}>(`select ${columns},expires_at<=clock_timestamp() as expired
+        from platform_staff_temporary_grants where issuer_id=$1
+        and ($2::uuid is null or id>$2::uuid) order by id limit $3`,[actor.id,after??null,limit+1]);
+      const items=rows.slice(0,limit).map(g=>({...publicGrant(g),state:g.ended_at?'ended':g.expired?'expired':'issued',
+        reason:g.reason}));
+      return {items,nextCursor:rows.length>limit?items[items.length-1].id:null};
+    });
+  }
+  async listMine(actor:AuthUser,limit=50,after?:string){
+    guard(this.db,actor,'moderator');
+    if(!Number.isSafeInteger(limit)||limit<1||limit>100)throw bad('invalid_limit');
+    if(after!==undefined)ids(after);
+    return this.db.tx(async q=>{
+      const users=await accounts(q,actor.id);
+      if(!moderator(users.get(actor.id)))throw forbidden();
+      // Single statement checks live grantor, source scope, both grants and
+      // protected allowlist. No source names, scope IDs or issuer identifiers.
+      const rows=await q.query<{id:string;capability:string;expiresAt:Date}>(`select t.id,t.capability,t.expires_at as "expiresAt"
+        from platform_staff_temporary_grants t
+        join users u on u.id=t.issuer_id and u.status='active' and u.deleted_at is null
+          and u.delete_requested_at is null and u.admin_preview_until is null and u.owner_id is null
+          and 'admin'=any(u.roles) and not ('moderator'=any(u.roles)) and u.phone=$2
+        join external_expense_scopes s on s.id=t.scope_id and s.enabled
+        join external_expense_read_grants r on r.scope_id=s.id and r.user_id=u.id and r.revoked_at is null
+        join external_expense_alert_grants a on a.scope_id=s.id and a.user_id=u.id and a.revoked_at is null
+        where t.subject_id=$1 and t.capability=$3 and t.ended_at is null and t.issued_at<=clock_timestamp()
+          and t.expires_at>clock_timestamp() and ($4::uuid is null or t.id>$4::uuid)
+        order by t.id limit $5`,[actor.id,config.adminPhones.length===1?config.adminPhones[0]:null,CAPABILITY,after??null,limit+1]);
+      const items=rows.slice(0,limit);
+      return {items,nextCursor:rows.length>limit?items[items.length-1].id:null};
+    });
+  }
   async readAlertSummary(actor:AuthUser,grantId:string){
     guard(this.db,actor,'moderator');ids(grantId);
     return this.db.tx(async q=>{
