@@ -21,3 +21,21 @@ Observed VCI metadata has both bare-number and flag-prefixed variants; these are
 A reviewed profile must match the adapter, firmware, physical cable and ECU configuration; the session setup, channel selection, read-only request and teardown must be established, including transport errors. Test first on an isolated representative bench with electrical measurements. Do not copy a passenger-car initialization sequence or infer relay/pin behavior from an ASCII command name. Only then add a specific bounded read implementation; never expose arbitrary TX, replay of imported commands, automatic ECU scan, or DTC clearing in this stage. Compare real results with the supported original tool. Until that is done, keep the direct ECU read gate closed.
 
 The stand-alone metadata probe is limited to an isolated powered CDP+ without an attached ECU or vehicle. It is not a substitute for this validation.
+
+
+## Practical USB capture on Windows
+
+Use Wireshark with USBPcap installed (see https://wiki.wireshark.org/CaptureSetup/USB and https://desowin.org/usbpcap/tour.html). Use a dedicated capture interface and select only the Autocom device; avoid unrelated keyboard, phone or storage traffic. On a stationary vehicle with the correct manufacturer cable and a trained technician, use the supported original program for one read-only engine fault session. Capture before connecting and through the normal end of the session. Save locally as pcapng; record the bus and device address from the USB packet details. A device address can change on reconnect.
+
+The new offline helper requires Python 3 and tshark from Wireshark. From mini-diagnostic:
+
+    python tools/review_autocom_usb.py capture.pcapng --bus 1 --device 25 --output private-review
+
+The numbers are placeholders, not actual adapter addresses. If tshark is not on PATH, use --tshark with its executable path. The output folder must not exist. The script filters a local copy, counts endpoints and packet truncation, and computes a SHA-256 digest. It does not expose payloads in the summary, decode the manufacturer's relay setup or establish Bluetooth compatibility. Inspect the summary, then review the filtered capture for sensitive information before any private transfer. Never commit either capture to the public repository.
+
+## Additional sources reviewed
+
+- https://autocom.se/en/passthru — official PassThru support describes ICON, not evidence of CDP+ compatibility.
+- https://auto-scaner.com/kamaz.html — independent reference for different KamAZ diagnostic connector and Cummins CM2150C/Bosch MS6.1 configurations; verify against the exact vehicle before connection.
+
+No public, validated CDP+ Bluetooth engine-read driver for these KamAZ ECU configurations was established during this review.
