@@ -40,29 +40,29 @@ object MercedesKwpSession {
             val raw=p[2].chunked(2).map{it.toInt(16).toByte()}.toByteArray()
             val frame=KwpFrameDecoder.decode(raw) as? KwpFrameResult.Frame?:return bad("Длина или контрольная сумма")
             if(!(if(tx)KwpResponseAddress.matches(frame,ecu,tester)else KwpResponseAddress.matches(frame,tester,ecu)))return bad("Не совпадают физические адреса")
-            if(pending!=null&&time-started>5000){notes.add("Истёк предел анализа ответа 18");pending=null}
+            if(pending!=null&&time-started>5000)return bad("Истёк предел ожидания; поздний ответ нельзя надёжно сопоставить. Нужна отдельная запись сеанса.")
             val sid=frame.payload.first()
             if(tx){
-                if(pending!=null){notes.add("Запрос 18 без окончательного ответа");pending=null}
+                if(pending!=null)return bad("Новый запрос до окончательного ответа 18; сопоставление неоднозначно")
                 if(sid==0x18){pending=p[2];started=time}
                 continue
             }
             if(sid!=0x58&&(sid!=0x7F||frame.payload.getOrNull(1)!=0x18)){
-                if(pending!=null){notes.add("Посторонний ответ при ожидании 18");pending=null}
+                if(pending!=null)return bad("Посторонний ответ при ожидании 18; сопоставление неоднозначно")
                 continue
             }
             val q=pending
-            if(q==null){notes.add("Ответ 18 без сопоставленного запроса");continue}
+            if(q==null)return bad("Ответ 18 без сопоставленного запроса")
             val r=MercedesKwpDtcDecoder.decodeFrames(q,p[2],testerText,ecuText)
             if(r is MercedesKwpDtcResult.Negative&&r.reason==0x78){
                 notes.add("ЭБУ сообщил ожидание 7F 18 78")
                 continue
             }
-            if(r is MercedesKwpDtcResult.Invalid)notes.add("Неподдерживаемый ответ: "+r.reason)
-            else results.add(r)
+            if(r is MercedesKwpDtcResult.Invalid)return bad("Неподдерживаемый ответ: "+r.reason)
+            results.add(r)
             pending=null
         }
-        if(pending!=null)notes.add("Запись заканчивается без окончательного ответа")
+        if(pending!=null)return fail("Запись заканчивается без окончательного ответа; результаты не подтверждены")
         return MercedesKwpSessionReview(results.toList(),notes.toList(),false)
     }
 }

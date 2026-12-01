@@ -16,10 +16,11 @@ class MercedesKwpSessionTest {
         assertEquals(1,r.notes.size)
     }
     @Test fun unsolicitedAndTimeout(){
-        val r=MercedesKwpSession.review("0 RX $rx\n1 TX $tx\n6000 RX $rx","F1","11")
-        assertTrue(r.results.isEmpty())
-        assertFalse(r.invalid)
-        assertEquals(3,r.notes.size)
+        for(trace in listOf("0 RX $rx", "0 TX $tx\n6000 RX $rx")) {
+            val r=MercedesKwpSession.review(trace,"F1","11")
+            assertTrue(r.results.isEmpty())
+            assertTrue(r.invalid)
+        }
     }
     @Test fun rejectMismatchedAddress(){
         assertTrue(MercedesKwpSession.review("0 TX $tx\n1 RX $rx","F1","12").invalid)
@@ -29,7 +30,14 @@ class MercedesKwpSessionTest {
     }
     @Test fun overlappingRequests(){
         val r=MercedesKwpSession.review("0 TX $tx\n1 TX $tx\n2 RX $rx","F1","11")
-        assertEquals(1,r.results.size)
-        assertEquals(1,r.notes.size)
+        assertTrue(r.invalid)
+        assertTrue(r.results.isEmpty())
+    }
+    @Test fun incompleteAndLaterAmbiguousRejectAll(){
+        for(trace in listOf("0 TX $tx", "0 TX $tx\n1 RX $rx\n2 TX $tx", "0 TX $tx\n1 RX $rx\n2 RX $rx")) {
+            val r=MercedesKwpSession.review(trace,"F1","11")
+            assertTrue(r.invalid)
+            assertTrue(r.results.isEmpty())
+        }
     }
 }
