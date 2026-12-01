@@ -6,6 +6,7 @@ import { useAction, useMe, go, Loading, Field, Back, RubInput } from '../ui.tsx'
 import { WorkerNotices } from './ops.tsx';
 import { RoadsideMap } from './roadsideMap.tsx';
 import { DestinationCard } from './DestinationCard.tsx';
+import { EntranceReportPanel, EntranceModerationPanel } from './stoEntranceCorrections.tsx';
 import { VerifiedBadge } from '../verifiedBadge.tsx';
 import { VehicleModelPhoto } from '../vehicleVisual.tsx';
 // The station workplace always calls the real API. Authorized sandbox accounts
@@ -920,6 +921,7 @@ export function CenterPage({ id }: { id: string }) {
   return <CenterPagePanel key={(me?.id ?? 'guest')+':'+id} id={id} />;
 }
 function CenterPagePanel({ id }: { id: string }) {
+  const {me,mode}=useMe();
   const c = useBaseLoad(() => get(`/api/services/${id}`), [id]);
   const from = query().get('from');
   const caseOrderId=query().get('case');
@@ -960,6 +962,8 @@ function CenterPagePanel({ id }: { id: string }) {
         <button className="btn ghost" onClick={() => prefillOrder('electric', { address: `${d.name}, ${d.address}` })}>Вызвать мастера сюда</button>
       </div>
       <DestinationCard point={{ lat: d.lat, lng: d.lng, name: d.name, address: d.address }} title="Как добраться до СТО" />
+      {d.id===id && d.entranceCorrectionsEnabled===true && mode==='client' && me &&
+        <EntranceReportPanel key={me.id+':'+id} centerId={id} userId={me.id}/> }
       <div className="stack">
         <span className="label">Отзывы · сначала подробные</span>
         {d.reviews.length ? d.reviews.map((r: any, i: number) => (
@@ -1296,12 +1300,15 @@ export function AdminServices() {
   return <AdminServicesPanel key={me?.id ?? 'guest'} />;
 }
 function AdminServicesPanel() {
+  const {me,mode}=useMe();
   const l = useBaseLoad(() => get('/api/admin/services'), []);
   const { busy, run } = useAction();
   if (!l.data) return <StationLoading error={l.error} reload={l.reload} />;
   if (!l.data.length) return <div className="empty">Рембаз пока нет</div>;
   return (
     <div className="stack">
+      {me && (mode==='admin'||mode==='moderator') && l.data.some((row:any)=>row.entranceCorrectionsEnabled===true) &&
+        <EntranceModerationPanel key={me.id} userId={me.id} onChanged={()=>{void l.reload();}}/>}
       <details className="card"><summary><b>Выплаты рембазам</b></summary><div style={{ marginTop: 8 }}><AdminServicePayouts /></div></details>
       {l.data.map((c: any) => (
         <div key={c.id} className="card">
