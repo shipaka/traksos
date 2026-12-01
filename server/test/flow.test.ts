@@ -114,7 +114,23 @@ test('полный путь: SOS → приоритетный отказался
 
   // Статусы по порядку; нельзя перепрыгнуть
   assert.equal((await t.api('POST', `/api/orders/${id}/amount`, { extras: [{ name: 'Расходники', amount: 1 }]}, master.token)).body.error, 'bad_status');
-  ok(await t.api('POST', `/api/orders/${id}/step`, { action: 'depart' }, master.token));
+  // A failure writing the audit must roll back the status and timestamp.
+  await t.db.exec(`create function test_fail_depart_audit() returns trigger language plpgsql as $
+    begin if NEW.type = 'depart' then raise exception 'test audit unavailable'; end if; return NEW; end $;
+    create trigger test_fail_depart_audit before insert on order_events
+    for each row execute function test_fail_depart_audit();`);
+  try {
+    assert.equal((await t.api('POST', `/api/orders/${id}/step`, { action: 'depart' }, master.token)).status, 500);
+    const unchanged = await t.db.one<{status:string; en_route_at:unknown}>('select status,en_route_at from orders where id=$1',[id]);
+    assert.equal(unchanged?.status,'accepted');
+    assert.equal(unchanged?.en_route_at,null);
+  } finally {
+    await t.db.exec('drop trigger test_fail_depart_audit on order_events; drop function test_fail_depart_audit();');
+  }
+  const departures = await Promise.all([1,2].map(()=>t.api('POST', `/api/orders/${id}/step`, { action: 'depart' }, master.token)));
+  assert.deepEqual(departures.map(r=>r.status).sort(),[200,409]);
+  assert.equal((await t.db.one<{n:number}>("select count(*)::int as n from order_events where order_id=$1 and type='depart'",[id]))?.n,1);
+  assert.equal((await t.db.one<{n:number}>("select count(*)::int as n from chat_messages where order_id=$1 and kind='system' and body='Исполнитель выехал'",[id]))?.n,1);
   ok(await t.api('POST', `/api/orders/${id}/step`, { action: 'arrive' }, master.token));
   ok(await t.api('POST', `/api/orders/${id}/step`, { action: 'start_work' }, master.token));
   const prop = ok(await t.api('POST', `/api/orders/${id}/amount`, { extras: [{ name: 'Расходники', amount: 210_000 }], result: 'solved', note: 'Клемма массы' }, master.token));
