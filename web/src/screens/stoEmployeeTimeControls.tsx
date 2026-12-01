@@ -1,12 +1,15 @@
-import React,{useSyncExternalStore} from 'react';
-import {getToken,post} from '../api.ts';
-import {isStoTimeViewFresh} from './stoEmployeeTimeView.ts';
+import React,{useLayoutEffect,useRef,useState,useSyncExternalStore} from 'react';
+import {get,getToken,post} from '../api.ts';
+import {decodeStoTimeView,isStoTimeViewFresh,stoTimeQuery} from './stoEmployeeTimeView.ts';
 import {StoTimeCommandCoordinator,sameStoTimeContext,stoTimeActions,
   type StoTimeAction,type StoTimeCommandContext,type StoTimeSnapshot} from './stoEmployeeTimeCommand.ts';
+
+import {dispatchStoDurableAttempt,reconcileStoDurable,type StoDurableCapability,type StoDurableRecoveryResult} from './stoEmployeeTimeDurableDispatch.ts';
 
 export type StoTimeWriteCapability={
   actorId:string;
   coordinator:StoTimeCommandCoordinator;
+  durable:StoDurableCapability;
   // Actual live parent write permission; read capability alone is insufficient.
   isCurrent:(context:StoTimeCommandContext)=>boolean;
 };
@@ -21,62 +24,72 @@ const labels:Record<StoTimeAction,string>={start:'Начать работу',pau
 function allowed(p:Props){
   try{
     return p.context.actorId===p.context.employeeId&&p.write.actorId===p.context.actorId&&
-      !!getToken()&&navigator.onLine&&document.visibilityState==='visible'&&
+      !!p.write.durable&&!!getToken()&&navigator.onLine&&document.visibilityState==='visible'&&
       p.isReadCurrent()===true&&p.write.isCurrent(p.context)===true;
   }catch{return false;}
 }
 export function StoEmployeeTimeControls(p:Props){
   const coordinator=p.write.coordinator;
   const pending=useSyncExternalStore(coordinator.subscribe,coordinator.snapshot,()=>null);
+  const latest=useRef(p),mounted=useRef(false),recovering=useRef(false);
+  const [recoveryResult,setRecoveryResult]=useState<StoDurableRecoveryResult|null>(null);
+  const [busy,setBusy]=useState(false);
+  useLayoutEffect(()=>{latest.current=p;},[p]);
+  useLayoutEffect(()=>{mounted.current=true;return()=>{mounted.current=false;};},[]);
+  const stillCurrent=(bearer:string|null)=>mounted.current&&bearer!==null&&getToken()===bearer&&
+    allowed(latest.current)&&latest.current.write.coordinator===coordinator&&
+    latest.current.write.durable===p.write.durable&&sameStoTimeContext(p.context,latest.current.context);
   if(!allowed(p))return null;
   const own=!!pending&&sameStoTimeContext(pending.context,p.context);
   const fresh=p.snapshot&&isStoTimeViewFresh(p.snapshot.receivedAt,performance.now())?p.snapshot:null;
-  async function send(action:StoTimeAction|null){
-    if(!allowed(p))return;
-    const bearer=getToken();
+  async function send(action:StoTimeAction){
+    if(!allowed(p)||recovering.current||!p.snapshot)return;
+    const bearer=getToken(),snapshot=p.snapshot;
     let attempt;
     try{
-      if(action===null)attempt=coordinator.retry(p.context);
-      else{
-        if(!p.snapshot||typeof crypto.randomUUID!=='function')return;
-        attempt=coordinator.begin(p.context,p.snapshot,performance.now(),action,crypto.randomUUID());
-      }
+      if(typeof crypto.randomUUID!=='function')return;
+      attempt=coordinator.begin(p.context,snapshot,performance.now(),action,crypto.randomUUID());
     }catch{return;}
-    // No stale view may serve as proof of successful mutation.
-    p.invalidateRead();
-    try{
-      if(!allowed(p)||getToken()!==bearer||!bearer){
-        coordinator.uncertain(attempt.attempt);return;
-      }
-      const ack=await post<unknown>('/api/sto-employee-time/events/command',attempt.command);
-      // The old session's coordinator must never be reused in a new session.
-      if(getToken()!==bearer||!allowed(p)){
-        coordinator.uncertain(attempt.attempt);return;
-      }
-      coordinator.settle(attempt.attempt,ack);
-    }catch{coordinator.uncertain(attempt.attempt);}
+    setRecoveryResult(null);
+    await dispatchStoDurableAttempt(coordinator,p.context,attempt,p.write.durable,
+      ()=>stillCurrent(bearer),()=>latest.current.snapshot?.receivedAt===snapshot.receivedAt&&
+        latest.current.snapshot?.value.revision===snapshot.value.revision&&isStoTimeViewFresh(snapshot.receivedAt,performance.now()),
+      command=>{latest.current.invalidateRead();return post<unknown>('/api/sto-employee-time/events/command',command);});
   }
+  async function recover(){
+    if(!allowed(p)||recovering.current)return;
+    const bearer=getToken();
+    recovering.current=true;setBusy(true);setRecoveryResult(null);
+    try{
+      const result=await reconcileStoDurable(coordinator,p.context,p.write.durable,()=>stillCurrent(bearer),
+        lookup=>post<unknown>('/api/sto-employee-time/events/receipt',lookup),
+        async()=>{latest.current.invalidateRead();
+          const raw=await get<unknown>('/api/sto-employee-time/booking-state?'+stoTimeQuery(p.context));
+          return {value:decodeStoTimeView(raw,p.context),receivedAt:performance.now()};},()=>performance.now());
+      if(stillCurrent(bearer))setRecoveryResult(result);
+    }finally{recovering.current=false;if(mounted.current)setBusy(false);}
+  }
+  const recoveryButton=<><button className="btn ghost small" type="button" disabled={busy}
+    onClick={recover}>{busy?'Проверяем…':'Проверить незавершённую операцию'}</button>
+    {recoveryResult&&<span className="note" role="status">{{
+      empty:'Сохранённой операции нет.',unconfirmed:'Результат не подтверждён. Повторная отправка заблокирована.',
+      confirmed:'Операция подтверждена. Обновите состояние.',blocked:'Восстановление недоступно. Операция не сброшена.'
+    }[recoveryResult]}</span>}</>;
   if(pending&&!own)return <span className="note">Сначала разрешите незавершённую операцию учёта времени.</span>;
   if(pending&&own){
     if(pending.phase==='sending')return <span className="note" role="status">Ожидаем подтверждение сервера…</span>;
-    if(pending.phase==='uncertain')return <div className="stack">
-      <span className="note" role="alert">Результат не подтверждён. Повтор той же команды может выполнить её сейчас, если первый запрос не был принят. Новая команда заблокирована.</span>
-      <button className="btn ghost small" type="button" onClick={()=>send(null)}>Повторить ту же команду</button>
-    </div>;
     return <div className="stack">
-      <span className="note" role="status">Команда подтверждена сервером. Обновите состояние работ.</span>
-      <button className="btn ghost small" type="button"
-        disabled={!fresh||!pending.ack||fresh.value.revision<pending.ack.revision}
-        onClick={()=>{if(allowed(p)&&p.snapshot)coordinator.reconcile(p.context,p.snapshot,performance.now());}}>
-        Подтвердить обновлённое состояние
-      </button>
+      <span className="note" role="status">{pending.phase==='confirmed'?'Команда подтверждена. Проверьте квитанцию и новое состояние.':
+        'Результат не подтверждён. Новая команда заблокирована.'}</span>
+      {recoveryButton}
     </div>;
   }
-  if(!fresh)return <span className="note">Обновите данные перед изменением состояния.</span>;
+  if(!fresh)return <div className="stack"><span className="note">Обновите данные перед изменением состояния.</span>{recoveryButton}</div>;
   const actions=stoTimeActions(fresh.value);
-  if(!actions.length)return null;
+  if(!actions.length)return recoveryButton;
   return <div className="stack" aria-label="Управление рабочим временем">
-    {actions.map(action=><button key={action} type="button" className="btn ghost small"
+    {actions.map(action=><button key={action} type="button" className="btn ghost small" disabled={busy}
       onClick={()=>send(action)}>{labels[action]}</button>)}
+    {recoveryButton}
   </div>;
 }
