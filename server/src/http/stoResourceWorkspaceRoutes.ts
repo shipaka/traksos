@@ -2,8 +2,9 @@ import {bad,type AuthedCtx,type Router} from './router.ts';
 import type {StoResourceWorkspace} from '../services/stoResourceWorkspace.ts';
 import type {StoBayOperations} from '../services/stoBayOperations.ts';
 import type {StoWorkAssignmentStore} from '../services/stoWorkAssignmentStore.ts';
+import type {StoJointResourcePlan} from '../services/stoJointResourcePlan.ts';
 const base='/api/service/branch-resources';
-export function registerStoResourceWorkspaceRoutes(r:Router,options:{enabled:boolean;read:StoResourceWorkspace;bay:StoBayOperations;work:StoWorkAssignmentStore}){
+export function registerStoResourceWorkspaceRoutes(r:Router,options:{enabled:boolean;read:StoResourceWorkspace;bay:StoBayOperations;work:StoWorkAssignmentStore;joint?:StoJointResourcePlan}){
   if(options.enabled!==true)return;
   r.get(base,true,(c:AuthedCtx)=>{
     const o=c.query.getAll('organizationId'),s=c.query.getAll('centerId');
@@ -14,4 +15,6 @@ export function registerStoResourceWorkspaceRoutes(r:Router,options:{enabled:boo
   r.post(base+'/bay',true,(c:AuthedCtx)=>{clean(c);return options.bay.change(c.user.id,c.body);});
   r.post(base+'/worker/plan',true,(c:AuthedCtx)=>{clean(c);return options.work.plan(c.user.id,c.body);});
   r.post(base+'/worker/cancel',true,(c:AuthedCtx)=>{clean(c);return options.work.cancel(c.user.id,c.body);});
+  const joint=options.joint;
+  if(joint)r.post(base+'/joint',true,(c:AuthedCtx)=>{clean(c);return joint.change(c.user.id,c.body);});
 }
