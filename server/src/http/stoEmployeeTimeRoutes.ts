@@ -7,7 +7,10 @@ import { StoEmployeeWorkTimeStore, parseStoTimeCommand, type StoTimeActor } from
 import { StoEmployeeWorkTimeAuthority } from '../services/stoEmployeeWorkTimeAuthority.ts';
 import { readStoTimeProposals, type ProposalScope } from '../services/stoEmployeeTimeProposalRead.ts';
 
-type Operation='proposal-read'|'proposal-write'|'time-write';
+import { StoEmployeeTimeBookingRead, parseStoBookingTimeScope } from '../services/stoEmployeeTimeBookingRead.ts';
+import { StoEmployeeTimeBookingReadAuthority, type StoBookingTimeDisclosurePolicy } from '../services/stoEmployeeTimeBookingReadAuthority.ts';
+
+type Operation='proposal-read'|'proposal-write'|'time-write'|'time-read';
 /** Mandatory shared durable actor/global/target budget. Do not retain tokens,
  * request bodies or arbitrary unverified target identifiers as metrics. */
 export interface StoTimeHttpBudget {
@@ -33,6 +36,18 @@ export function parseStoProposalScope(query:URLSearchParams):ProposalScope {
   if(side==='owner'&&stationId.success)return {side,stationId:stationId.data};
   throw bad('sto_time_query');
 }
+export function parseStoBookingTimeQuery(query:URLSearchParams) {
+  const values:Record<string,string>={};
+  const keys=new Set<string>();
+  query.forEach((value,key)=>{
+    if(!['stationId','employeeId','bookingId'].includes(key)||keys.has(key))
+      throw bad('sto_time_read_query');
+    keys.add(key);
+    values[key]=value;
+  });
+  if(keys.size!==3)throw bad('sto_time_read_query');
+  return parseStoBookingTimeScope(values);
+}
 function commandBody(c:Ctx) {
   if(c.query.toString()!=='' || typeof c.rawBody!=='string' ||
       Buffer.byteLength(c.rawBody)>32_768)throw bad('sto_time_command_size_or_query');
@@ -49,10 +64,17 @@ async function liveSession(db:Db,a:StoTimeActor) {
  * verified target provider, shared lock order, ingress limits and CI. */
 export function registerStoEmployeeTimeRoutes(r:Router,db:Db,options:{
   enabled?:boolean;target?:StoGrantTargetAuthority;budget?:StoTimeHttpBudget;
+  bookingRead?:{enabled?:boolean;policy?:StoBookingTimeDisclosurePolicy};
 }={}) {
   if(options.enabled!==true)return;
   if(db.driver!=='pg'||typeof options.target?.allowProposal!=='function'||
       typeof options.budget?.consume!=='function')throw Error('STO time HTTP dependencies unavailable');
+  const readOptions=options.bookingRead;
+  // Validate before registering anything: no half-configured endpoint.
+  if(readOptions?.enabled===true&&typeof readOptions.policy?.allow!=='function')
+    throw Error('STO booking time read disclosure policy unavailable');
+  const bookingRead=readOptions?.enabled===true&&readOptions.policy
+    ?new StoEmployeeTimeBookingRead(db,new StoEmployeeTimeBookingReadAuthority(readOptions.policy)):null;
   const budget=options.budget;
   const grants=new StoEmployeeTimeGrantLifecycle(db,options.target);
   const time=new StoEmployeeWorkTimeStore(db,new StoEmployeeWorkTimeAuthority());
@@ -62,6 +84,15 @@ export function registerStoEmployeeTimeRoutes(r:Router,db:Db,options:{
     if(await budget.consume(a.user.id,op)!==true)throw new HttpError(429,'sto_time_budget');
     return a;
   }
+  if(bookingRead)r.get('/api/sto-employee-time/booking-state',true,async(c:Ctx)=>{
+    const a=await begin(c,'time-read');
+    const scope=parseStoBookingTimeQuery(c.query);
+    const result=await bookingRead.read(a,scope);
+    await liveSession(db,a);
+    if(result.stationId!==scope.stationId||result.employeeId!==scope.employeeId||
+        result.bookingId!==scope.bookingId)throw Error('unexpected STO booking scope');
+    return result;
+  });
   r.get('/api/sto-employee-time/proposals',true,async(c:Ctx)=>{
     const a=await begin(c,'proposal-read');
     const scope=parseStoProposalScope(c.query);
