@@ -63,6 +63,27 @@ export class FleetOrganizationDefectRead {
     });
   }
 
+  // Recent observations, NOT a list of active or unresolved mechanical faults.
+  // Choose the latest revision per sheet before ordering by inspection date.
+  async recent(raw: DefectOrganizationRequest) {
+    const request = scope(raw);
+    return this.authorizer.withAccess(request, async (q, grant) => {
+      validate(request, grant);
+      const rows = await q.query<Row>(
+        `select r.snapshot from fleet_defect_sheets s
+          join lateral (select snapshot from fleet_defect_sheet_revisions
+            where sheet_id=s.id order by revision desc limit 1) r on true
+          where s.organization_id=$1 and s.vehicle_id=$2 and s.owner_id=$3
+          order by (r.snapshot->'observation'->>'observedAt')::timestamptz desc,s.id
+          limit 6`, [grant.organizationId, grant.vehicleId, grant.legacyOwnerId]);
+      return { items:rows.slice(0,5).map(({snapshot:r})=>({
+        sheetId:r.sheetId,revision:r.revision,status:r.status,
+        observedAt:r.observation.observedAt,changedAt:r.changedAt,
+        outcome:r.observation.outcome,defectCount:r.observation.defects.length,
+      })), hasMore:rows.length>5 };
+    });
+  }
+
   async history(raw: DefectOrganizationRequest, rawSheetId: string, rawBefore?: number) {
     const request = scope(raw), sheetId = uuid.parse(rawSheetId);
     const before = rawBefore === undefined ? 10001 : z.number().int().min(1).max(10001).parse(rawBefore);
