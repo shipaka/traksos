@@ -22,7 +22,7 @@ const time=(v:unknown):v is number=>typeof v==='number'&&Number.isSafeInteger(v)
 const uuid=(v:unknown):v is string=>typeof v==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(v);
 const auditId=(v:unknown):v is string=>typeof v==='string'&&/^[1-9][0-9]{0,18}$/.test(v)&&BigInt(v)<=9223372036854775807n;
 const copy=(r:OrderReviewEvidenceRequest):OrderReviewEvidenceRequest=>({...r,scope:{...r.scope}});
-type EvidenceRow={event_id:unknown;order_id:unknown;started_ms:unknown;occurred_ms:unknown;review_state:unknown;actor_present:unknown};
+type EvidenceRow={event_id:unknown;order_id:unknown;started_ms:unknown;occurred_ms:unknown;audit_action:unknown;review_state:unknown;resolution_action:unknown;actor_present:unknown};
 function millis(v:unknown):number|null{
   if(typeof v!=='string'||! /^(0|[1-9][0-9]{0,15})$/.test(v))return null;
   const n=Number(v);return time(n)?n:null;
@@ -44,9 +44,12 @@ export async function readManualInterventionOrderReviewEvidence(
         select a.id::text as event_id,o.id::text as order_id,
           floor(extract(epoch from o.created_at)*1000)::bigint::text as started_ms,
           floor(extract(epoch from a.created_at)*1000)::bigint::text as occurred_ms,
-          a.data->>'state' as review_state,(a.actor_id is not null) as actor_present
+          a.action as audit_action,
+          case when a.action='ops.review' then a.data->>'state' end as review_state,
+          case when a.action='order.resolve' then a.data->>'action' end as resolution_action,
+          (a.actor_id is not null) as actor_present
         from audit_log a join orders o on a.target=o.id::text
-        where a.action='ops.review'
+        where a.action in ('ops.review','order.resolve')
           and a.created_at >= $1::timestamptz and a.created_at < $2::timestamptz
           and o.created_at >= $1::timestamptz and o.created_at < $2::timestamptz
         order by a.created_at,a.id limit $3
@@ -57,13 +60,17 @@ export async function readManualInterventionOrderReviewEvidence(
         const started=millis(row?.started_ms),occurred=millis(row?.occurred_ms);
         if(!row||!auditId(row.event_id)||!uuid(row.order_id)||seen.has(row.event_id)||started===null||occurred===null||
           started<r.scope.fromMs||occurred<started||occurred>=r.scope.toMs||row.actor_present!==true||
-          !['open','investigating','resolved'].includes(String(row.review_state))||typeof row.review_state!=='string')
+          !(row.audit_action==='ops.review'&&typeof row.review_state==='string'&&
+            ['open','investigating','resolved'].includes(row.review_state)&&row.resolution_action===null||
+            row.audit_action==='order.resolve'&&row.review_state===null&&
+            (row.resolution_action==='complete'||row.resolution_action==='cancel')))
           return unavailable();
         seen.add(row.event_id);
-        // Review closure is not proof of successful recovery. The audit timestamp
-        // does not measure employee effort. Keep source IDs internal only.
+        // Review closure and administrative order resolution do not prove successful
+        // automation or settled money. Do not count mirrored order_events again.
+        // Audit timestamps do not measure staff effort; keep source IDs internal.
         events.push({source:'orders',operationId:row.order_id,eventId:'audit:'+row.event_id,
-          occurredAtMs:occurred,reason:'manual_review',result:'unknown',measuredMinutes:null});
+          occurredAtMs:occurred,reason:row.audit_action==='ops.review'?'manual_review':'exception',result:'unknown',measuredMinutes:null});
       }
       if(await authority.authorize(q,copy(r))!==true)return unavailable();
       return {coverage:'partial',events} as const;
