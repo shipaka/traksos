@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Router, type Ctx, type AuthUser } from '../src/http/router.ts';
-import { issueConsultQuoteHttp, consentConsultQuoteHttp, registerConsultSpecialtyQuoteRoutes, CONSULT_QUOTE_PATH, CONSULT_CONSENT_PATH, type ConsultQuoteHttpDeps } from '../src/http/consultSpecialtyQuoteRoutes.ts';
+import { issueConsultQuoteHttp, consentConsultQuoteHttp, receiptConsultQuoteHttp, CONSULT_RECEIPT_PATH, registerConsultSpecialtyQuoteRoutes, CONSULT_QUOTE_PATH, CONSULT_CONSENT_PATH, type ConsultQuoteHttpDeps } from '../src/http/consultSpecialtyQuoteRoutes.ts';
 import type { ConsultQuote, ConsultScope } from '../src/domain/consultSpecialtyQuote.ts';
 import type { ConsumeResult } from '../src/services/consultSpecialtyQuoteStore.ts';
 const owner='00000000-0000-4000-8000-000000000001',driver='00000000-0000-4000-8000-000000000002',vehicle='00000000-0000-4000-8000-000000000003',quoteId='00000000-0000-4000-8000-000000000004',orderId='00000000-0000-4000-8000-000000000005';
@@ -78,4 +78,22 @@ test('already-used, requote and uncertain commit never authorize automatic repla
 });
 test('post-commit revocation hides order ID without asserting noncommit',async()=>{
   const f=fixture();f.revokeAt(3);assert.deepEqual(await consentConsultQuoteHttp(context(consent),f.d),{kind:'unknown'});assert.equal(f.consumed,1);
+});
+
+test('receipt is separately enabled and reads without consuming',async()=>{
+  const f=fixture(),r=new Router();
+  f.d.receipt=async(binding,c)=>{assert.equal(binding.scope.actorId,driver);assert.equal(c.quoteId,quoteId);return {kind:'recorded',orderId};};
+  registerConsultSpecialtyQuoteRoutes(r,f.d,{enabled:true,receiptEnabled:true,production:true,sandbox:false,pg:true});
+  assert.ok(r.match('POST',CONSULT_RECEIPT_PATH));assert.equal(r.match('POST',CONSULT_CONSENT_PATH),null);
+  assert.deepEqual(await receiptConsultQuoteHttp(context(consent),f.d),{kind:'recorded',orderId});
+  assert.deepEqual(f.lanes,['receipt']);assert.equal(f.consumed,0);
+});
+test('receipt revocation, absence and exhausted admission all leave outcome unknown',async()=>{
+  const f=fixture();f.d.receipt=async()=>({kind:'recorded',orderId});f.revokeAt(2);
+  assert.deepEqual(await receiptConsultQuoteHttp(context(consent),f.d),{kind:'unknown'});
+  const g=fixture();g.d.receipt=async()=>({kind:'unknown'});
+  assert.deepEqual(await receiptConsultQuoteHttp(context(consent),g.d),{kind:'unknown'});
+  const h=fixture();h.d.receipt=async()=>{throw new Error('must not read');};h.denyBudget();
+  assert.deepEqual(await receiptConsultQuoteHttp(context(consent),h.d),{kind:'unknown'});
+  assert.equal(f.consumed+g.consumed+h.consumed,0);
 });
