@@ -71,7 +71,13 @@ export class StoWorkerSchedule{
         if(from<until&&scheduleCoverage([c],from,until)!=='covered')throw conflict('schedule_has_assignments','Сначала перенесите или отмените конфликтующие назначения');
       }
       const stamp=await q.one<{at:Date}>('select clock_timestamp() as at');
-      if(!stamp||ms(stamp.at)>=Math.min(legalEnd,workerEnd)||moscowDay(ms(stamp.at))>c.day)throw forbidden();
+      if(!stamp||ms(stamp.at)<now||ms(stamp.at)>=Math.min(legalEnd,workerEnd)||moscowDay(ms(stamp.at))>c.day)throw forbidden();
+      // Waiting on row locks must not silently turn a future edit into a past edit.
+      if(current){
+        const elapsed=(d:ShiftDay)=>d.intervals.flatMap(i=>day+i.fromMinute*60000<ms(stamp.at)?
+          [[i.fromMinute,Math.min(i.untilMinute,(ms(stamp.at)-day)/60000)]]:[]);
+        if(JSON.stringify(elapsed(current))!==JSON.stringify(elapsed(c)))throw conflict('elapsed_schedule_changed');
+      }
       const row=await q.one<Row>(`insert into sto_worker_schedule_revisions
         (organization_id,center_id,legal_period_id,worker_id,membership_id,local_day,revision,request_id,created_by,state,intervals)
         values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11::jsonb)
