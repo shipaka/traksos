@@ -43,10 +43,41 @@ int main(){
     pull(Kind::AdapterHeartbeat,60,out);
     for(std::size_t i=0;i<reply.size();++i)reply[i]=out[i];
     assert(phone.accept(71,reply,signer));
-    assert(!send(Kind::PhoneHeartbeat,heartbeat.data(),heartbeat.size(),72));
+    auto captureMac=[](const Tag& k,const uint8_t* bytes,std::size_t n,Tag& tag){
+        tag=k;
+        for(std::size_t i=0;i<n;++i)tag[i%tag.size()]^=bytes[i];
+        return true;
+    };
+    auto pullCapture=[&](Kind kind,uint32_t now,MiniAuthCapture::Kind sampleKind,uint32_t sequence){
+        Receiver r(kind,now);Body received{};
+        const auto count=(length(kind)+15)/16;
+        for(std::size_t i=0;i<count;++i){
+            Frame f{};const auto at=now+static_cast<uint32_t>(i);
+            assert(t.pullCapture(at,static_cast<uint8_t>(kind),static_cast<uint8_t>(i),captureMac,f));
+            assert(r.accept(f,at)==(i+1==count?State::Complete:State::More));
+        }
+        std::size_t n=0;assert(r.take(now+static_cast<uint32_t>(count),received,n));
+        MiniAuthCapture::Packet expected{};std::size_t expectedSize=0;
+        assert(MiniAuthCapture::seal(sampleKind,sequence,[&](const uint8_t* p,std::size_t size,Tag& tag){
+            return captureMac(key,p,size,tag);
+        },expected,expectedSize));
+        assert(n==expectedSize&&n==length(kind));
+        for(std::size_t i=0;i<n;++i)assert(received[i]==expected[i]);
+    };
+    pullCapture(Kind::CanCapture,72,MiniAuthCapture::Kind::Can,1);
+    assert(phone.next(95,signer,heartbeat));assert(send(Kind::PhoneHeartbeat,heartbeat.data(),heartbeat.size(),96));
+    pull(Kind::AdapterHeartbeat,100,out);
+    for(std::size_t i=0;i<reply.size();++i)reply[i]=out[i];
+    assert(phone.accept(111,reply,signer));
+    pullCapture(Kind::KlineCapture,112,MiniAuthCapture::Kind::Kline,2);
+    assert(phone.next(125,signer,heartbeat));assert(send(Kind::PhoneHeartbeat,heartbeat.data(),heartbeat.size(),126));
+    pull(Kind::AdapterHeartbeat,130,out);
+    for(std::size_t i=0;i<reply.size();++i)reply[i]=out[i];
+    assert(phone.accept(141,reply,signer));
+    assert(!send(Kind::PhoneHeartbeat,heartbeat.data(),heartbeat.size(),142));
     assert(t.phase()==AdapterTransport::Phase::Closed);
-    t.start(100,id);assert(send(Kind::Hello,hello.data(),48,101));
-    Frame f{};assert(!t.pull(110,2,1,f));assert(t.phase()==AdapterTransport::Phase::Closed);
+    t.start(160,id);assert(send(Kind::Hello,hello.data(),48,161));
+    Frame f{};assert(!t.pull(170,2,1,f));assert(t.phase()==AdapterTransport::Phase::Closed);
     t.start(200,id);assert(send(Kind::Hello,hello.data(),48,201));
     assert(!send(Kind::PhoneProof,proof.data(),proof.size(),205));
     t.start(300,id);assert(!t.tick(10300));

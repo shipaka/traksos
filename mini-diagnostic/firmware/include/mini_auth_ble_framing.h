@@ -2,6 +2,7 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include "mini_auth_capture.h"
 
 namespace MiniAuthBle {
 enum class Kind:uint8_t { Hello=1, AdapterProof=2, PhoneProof=3, Confirm=4, PhoneHeartbeat=5, AdapterHeartbeat=6, CanCapture=7, KlineCapture=8 };
@@ -11,13 +12,14 @@ inline std::size_t length(Kind k){
         case Kind::AdapterProof:return 80;
         case Kind::PhoneProof:case Kind::Confirm:return 32;
         case Kind::PhoneHeartbeat:case Kind::AdapterHeartbeat:return 39;
-        case Kind::CanCapture:return 266;
+        case Kind::CanCapture:return MiniAuthCapture::maxPacket;
         case Kind::KlineCapture:return 92;
     }
     return 0;
 }
 using Frame=std::array<uint8_t,20>;
-using Body=std::array<uint8_t,266>;
+using Body=std::array<uint8_t,MiniAuthCapture::maxPacket>;
+static_assert(MiniAuthCapture::maxPacket==276,"CAN bench wire size changed");
 inline bool encode(Kind k,const uint8_t* body,std::size_t size,std::size_t index,Frame& out){
     out.fill(0);
     if(!body||size==0||size!=length(k)||index>=(size+15)/16)return false;

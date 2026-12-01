@@ -14,6 +14,24 @@ class MiniAuthenticatedCaptureTest {
         assertFalse(v.accept(MiniCaptureKind.KLINE,kline))
         assertFalse(v.accept(MiniCaptureKind.CAN,MiniAuthenticatedCapture.seal(key,MiniCaptureKind.CAN,3)))
     }
+    @Test fun wireSizesMatchSealedPayloadsAndFragmentCounts(){
+        for((kind,message,expectedSize,expectedPages) in listOf(
+            CaptureSize(MiniCaptureKind.CAN,MiniAuthMessage.CAN_CAPTURE,276,18),
+            CaptureSize(MiniCaptureKind.KLINE,MiniAuthMessage.KLINE_CAPTURE,92,6))){
+            val packet=MiniAuthenticatedCapture.seal(key,kind,1)
+            assertEquals(expectedSize,packet.size)
+            assertEquals(packet.size,message.size)
+            val pages=MiniAuthBleFraming.encode(message,packet)
+            assertEquals(expectedPages,pages.size)
+            val receiver=MiniAuthFrameReceiver(message,0)
+            pages.forEachIndexed{i,page->
+                assertEquals(if(i==pages.lastIndex)MiniAuthFrameState.COMPLETE else MiniAuthFrameState.MORE,
+                    receiver.accept(page,i.toLong()))
+            }
+            assertArrayEquals(packet,receiver.take(pages.size.toLong()))
+        }
+    }
+    private data class CaptureSize(val kind:MiniCaptureKind,val message:MiniAuthMessage,val expectedSize:Int,val expectedPages:Int)
     @Test fun anyTamperingOrPartialPacketFailsClosed(){
         val p=MiniAuthenticatedCapture.seal(key,MiniCaptureKind.CAN,1)
         for(i in listOf(0,3,7,9,10,p.lastIndex)){

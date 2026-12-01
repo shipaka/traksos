@@ -2,7 +2,7 @@
 #include <cassert>
 int main(){
     using namespace MiniAuthBle;
-    for(uint8_t kind=1;kind<=6;++kind){
+    for(uint8_t kind=1;kind<=8;++kind){
         const auto k=static_cast<Kind>(kind);
         Body source{},out{};
         for(std::size_t i=0;i<length(k);++i)source[i]=static_cast<uint8_t>(i);
@@ -13,8 +13,8 @@ int main(){
             assert(encode(k,source.data(),length(k),i,f));
             assert(r.accept(f,static_cast<uint32_t>(i))==(i+1==count?State::Complete:State::More));
         }
-        std::size_t n=0;assert(r.take(10,out,n)&&n==length(k)&&out==source);
-        assert(!r.take(11,out,n));
+        std::size_t n=0;assert(r.take(static_cast<uint32_t>(count),out,n)&&n==length(k)&&out==source);
+        assert(!r.take(static_cast<uint32_t>(count+1),out,n));
     }
     Body b{};Frame f{};
     assert(encode(Kind::PhoneHeartbeat,b.data(),39,1,f));
