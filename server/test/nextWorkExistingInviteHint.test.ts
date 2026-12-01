@@ -7,7 +7,7 @@ const id=(n:number)=>'00000000-0000-4000-8000-'+String(n).padStart(12,'0');
 const scope={performerId:id(1),completedOrderId:id(2),sessionId:id(3)};
 const row={dispatch_id:id(4),order_id:id(5),observed_ms:'1000',expires_ms:'2000'};
 function harness(opts:{enabled?:boolean;driver?:Db['driver'];window?:number;rows?:Array<typeof row|null>;authority?:boolean[]}={}){
-  const rows=[...(opts.rows??[row,{...row,observed_ms:'1100'}])];
+  const rows=[...(opts.rows??[row,{...row,observed_ms:'1100'},{...row,observed_ms:'1200'}])];
   const decisions=[...(opts.authority??[true,true])];
   const calls:{sql:string;params?:unknown[]}[]=[];
   const authCalls:unknown[][]=[];
@@ -36,7 +36,7 @@ test('default-off, unsupported storage and invalid scope never query',async()=>{
 test('existing invite yields only a generic bounded hint and no write',async()=>{
   const h=harness();assert.deepEqual(await h.svc.read(scope),{kind:'existing_invite',expiresAtMs:2000});
   assert.equal(h.transactions(),1);
-  assert.deepEqual(h.calls.map(x=>x.params),[[id(1),id(2),60000,null],[id(1),id(2),60000,id(4)]]);
+  assert.deepEqual(h.calls.map(x=>x.params),[[id(1),id(2),60000,null],[id(1),id(2),60000,id(4)],[id(1),id(2),60000,id(4)]]);
   assert.deepEqual(h.authCalls,[[scope,id(4),id(5)],[scope,id(4),id(5)]]);
   const sql=h.calls[0]!.sql;
   assert.match(sql,/d.status='ringing' and d.sent_at is not null/);
@@ -66,4 +66,29 @@ test('changed or expired invitation cannot be replaced by another',async()=>{
     assert.deepEqual(await h.svc.read(scope),{kind:'hidden'});
     assert.equal(h.authCalls.length,1);
   }
+});
+
+test('final authority may outlast expiry: missing or expired final row hides hint',async()=>{
+  for(const final of [null,{...row,observed_ms:'2000'},{...row,observed_ms:'2001'}]){
+    const h=harness({rows:[row,{...row,observed_ms:'1100'},final]});
+    assert.deepEqual(await h.svc.read(scope),{kind:'hidden'});
+    assert.equal(h.authCalls.length,2);
+    assert.equal(h.calls.length,3);
+  }
+});
+test('final reread rejects changed identity, deadline, malformed time or clock rollback',async()=>{
+  for(const final of [{...row,dispatch_id:id(6)},{...row,order_id:id(6)},
+    {...row,expires_ms:'3000'},{...row,expires_ms:'1900'},
+    {...row,observed_ms:'1099'},{...row,observed_ms:'NaN'},{...row,expires_ms:'NaN'}]){
+    const h=harness({rows:[row,{...row,observed_ms:'1100'},final]});
+    assert.deepEqual(await h.svc.read(scope),{kind:'hidden'});
+    assert.equal(h.authCalls.length,2);
+    assert.equal(h.calls.length,3);
+  }
+});
+test('last millisecond before exact deadline remains a bounded hint, not delivery proof',async()=>{
+  const h=harness({rows:[row,{...row,observed_ms:'1100'},{...row,observed_ms:'1999'}]});
+  assert.deepEqual(await h.svc.read(scope),{kind:'existing_invite',expiresAtMs:2000});
+  assert.equal(h.authCalls.length,2);
+  assert.equal(h.calls.length,3);
 });
