@@ -33,4 +33,5 @@ object SorlTrailerTesterReference {
             " · тестер 36302900020"+(if(code in screenKeys) "; вариант экрана стр.7" else ""),true)
     }
     val count get()=rows.size
+    internal fun exportKeys()=(rows.keys+screenKeys.keys).distinct()
 }

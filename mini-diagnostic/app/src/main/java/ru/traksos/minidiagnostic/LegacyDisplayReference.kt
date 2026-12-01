@@ -19,4 +19,5 @@ object LegacyDisplayReference {
     }
     fun haldexInfo1(code:String):Pair<String,String>?=haldex[code] ?: HaldexExpandedReference.gen3(code)
     val haldexCount:Int get()=haldex.size+HaldexExpandedReference.gen3Count
+    internal fun exportKeys()=(haldex.keys+HaldexExpandedReference.gen3ExportKeys()).distinct()
 }

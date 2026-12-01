@@ -47,4 +47,5 @@ object HaldexUabsReference {
         val r=rows[normalized] ?: return null
         return DisplayLookup(r.component,r.condition,SOURCE+"\n"+SOURCE_EN,!r.grouped)
     }
+    internal fun exportKeys()=rows.keys.toList()
 }

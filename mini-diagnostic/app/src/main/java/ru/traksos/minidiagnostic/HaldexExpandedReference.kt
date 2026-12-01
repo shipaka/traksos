@@ -87,4 +87,6 @@ object HaldexExpandedReference {
     fun gen2(code:String)=edition2[code]
     val gen3Count get()=extra3.size
     val gen2Count get()=edition2.size
+    internal fun gen3ExportKeys()=extra3.keys.toList()
+    internal fun gen2ExportKeys()=edition2.keys.toList()
 }

@@ -53,4 +53,5 @@ object HaldexGen3DiagReference {
             (if(code=="ECU shutdown FET") " · дополнительно "+HaldexAuxReference.HUB_SOURCE else ""),true)
     }
     val count get()=rows.size
+    internal fun exportKeys()=(rows.keys+aliases.keys).distinct()
 }

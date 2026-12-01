@@ -89,4 +89,5 @@ object HaldexEarlyReference {
         return input.filter { it in '0'..'9' } in parts
     }
     val partCount get()=parts.size
+    internal fun exportKeys()=rows.keys.toList()
 }

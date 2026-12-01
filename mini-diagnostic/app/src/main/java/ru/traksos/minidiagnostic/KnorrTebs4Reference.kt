@@ -134,4 +134,5 @@ object KnorrTebs4Reference {
     )
     fun lookup(code:String):Pair<String,String>?=rows[code]
     val count get()=rows.size
+    internal fun exportKeys()=rows.keys.toList()
 }
