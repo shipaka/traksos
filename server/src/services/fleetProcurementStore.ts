@@ -120,6 +120,12 @@ export class FleetProcurementStore{
         await acl.receipt(q,actor,s,project(s,events,now),receiptAction);
         const item=request.lines.find(l=>l.lineId===receiptAction.lineId);
         if(!item)throw conflict('purchase_history_invalid');
+        // Same first organization lock as stock append: a returned receipt
+        // cannot later be attributed as a full incoming procurement line.
+        if(await q.one(`select event_id from fleet_own_stock_events
+          where organization_id=$1 and sku_id=$2 and payload->>'kind'='supplier_returned'
+          and payload->>'stockReceiptEventId'=$3 limit 1`,[s.organizationId,item.skuId,receiptAction.stockEventId]))
+          throw conflict('purchase_receipt_supplier_returned','Приход содержит возврат поставщику; требуется разбирательство');
         // A stock receipt movement can be attributed to only one purchase
         // line in this organization, including across requests.
         if(!await q.one(`insert into fleet_procurement_receipt_links(organization_id,sku_id,stock_event_id,request_id,line_id)

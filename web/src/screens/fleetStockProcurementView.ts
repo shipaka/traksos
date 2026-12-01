@@ -17,7 +17,7 @@ export function decodeStock(raw:unknown,s:StockScope){
     available:r.available as number|null,quarantine:r.quarantine as number|null};
 }
 export const movementLabels={received:'Приход',reserved:'Резерв',released:'Освобождение резерва',issued:'Выдача',
-  returned:'Возврат',written_off:'Списание',counted:'Инвентаризация'} as const;
+  returned:'Возврат из ремонта',supplier_returned:'Возврат поставщику',written_off:'Списание',counted:'Инвентаризация'} as const;
 export type Movement={sequence:number;kind:keyof typeof movementLabels;quantity:number;atMs:number;reason:string;actorId:string};
 export function decodeStockHistory(raw:unknown,s:StockScope,before:number,version:number){
   if(!rec(raw)||!scopeMatches(raw.scope,s)||raw.version!==version||raw.before!==before||

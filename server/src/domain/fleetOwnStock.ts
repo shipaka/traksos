@@ -10,6 +10,7 @@ export type StockEvent=Base&(
   |{kind:'released';reservationId:string}
   |{kind:'issued';reservationId:string;issueId:string}
   |{kind:'returned';issueId:string;condition:'serviceable'|'quarantine'}
+  |{kind:'supplier_returned';stockReceiptEventId:string;returnRef:string}
   |{kind:'written_off';source:'available'|'quarantine'}
   |{kind:'counted';countedOnHand:number;countedQuarantine:number;inventoryRef:string}
 );
@@ -30,6 +31,7 @@ export function projectFleetOwnStock(scope:StockScope,events:readonly StockEvent
   // One receipt reference is one SKU movement. A split receipt must have
   // separate canonical receipt-line IDs, verified by the caller.
   const receipts=new Set<string>(),counts=new Set<string>();
+  const receiptBalances=new Map<string,{received:number;returned:number}>(),supplierReturns=new Set<string>();
   const getReservation=(id:string)=>reservations.get(id)??fail('reservation_missing');
   const getIssue=(id:string)=>issues.get(id)??fail('issue_missing');
   for(const e of events){
@@ -39,7 +41,7 @@ export function projectFleetOwnStock(scope:StockScope,events:readonly StockEvent
     switch(e.kind){
       case 'received':
         if(!text(e.receiptRef)||receipts.has(e.receiptRef))fail('receipt_reused');
-        receipts.add(e.receiptRef);onHand=sum(onHand,e.quantity);break;
+        receipts.add(e.receiptRef);receiptBalances.set(e.id,{received:e.quantity,returned:0});onHand=sum(onHand,e.quantity);break;
       case 'reserved':
         if(!initialized)fail('stock_not_initialized');
         if(!text(e.reservationId)||!text(e.vehicleId)||!text(e.demandRef)||reservations.has(e.reservationId))fail('invalid_reservation');
@@ -66,6 +68,18 @@ export function projectFleetOwnStock(scope:StockScope,events:readonly StockEvent
         if(e.condition==='serviceable')onHand=sum(onHand,e.quantity);
         else quarantine=sum(quarantine,e.quantity);
         break;
+      }
+      case 'supplier_returned':{
+        if(!initialized)fail('stock_not_initialized');
+        if(!text(e.returnRef)||supplierReturns.has(e.returnRef))fail('supplier_return_reused');
+        const receipt=receiptBalances.get(e.stockReceiptEventId);
+        if(!receipt)return fail('supplier_receipt_missing');
+        if(e.quantity>receipt.received-receipt.returned)fail('supplier_return_exceeds_receipt');
+        if(e.quantity>onHand-reserved)fail('insufficient_stock');
+        // Aggregate bounds are not proof of identity/custody. The canonical
+        // write adapter must verify the exact physical line independently.
+        receipt.returned=sum(receipt.returned,e.quantity);
+        supplierReturns.add(e.returnRef);onHand-=e.quantity;break;
       }
       case 'written_off':
         if(!initialized)fail('stock_not_initialized');

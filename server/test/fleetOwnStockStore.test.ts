@@ -10,10 +10,11 @@ const count={eventId:uuid(4),expectedVersion:0,action:{kind:'counted',quantity:0
 const reserve={eventId:uuid(6),expectedVersion:1,action:{kind:'reserved',quantity:4,reason:'Ремонт',reservationId:uuid(7),vehicleId:uuid(8),demandRef:uuid(9)}};
 const code=(c:string)=>(e:unknown)=>typeof e==='object'&&e!==null&&'code' in e&&e.code===c;
 function fixture(){
-  let exists=false,allowed=true,writes=0,rows:any[]=[];
+  let exists=false,allowed=true,writes=0,rows:any[]=[],linked=false;
   const q={
     async query(sql:string,p:unknown[]=[]){
       if(sql.startsWith('set transaction'))return [];
+      if(sql.includes("payload->>'returnRef'"))return rows.filter(r=>r.payload.kind==='supplier_returned'&&r.payload.returnRef===p[0]).map(r=>({organization_id:scope.organizationId,sku_id:scope.skuId,event_id:r.event_id}));
       assert.equal(p[0],scope.organizationId);
       if(sql.includes('select sequence'))return p[1]===scope.skuId?rows:[];
       assert.equal(p[1],scope.skuId);
@@ -25,10 +26,11 @@ function fixture(){
     },
     async one(sql:string,p:unknown[]){
       if(sql.includes('from fleet_organizations')){assert.deepEqual(p,[scope.organizationId]);return {id:scope.organizationId};}
+      if(sql.includes('fleet_procurement_receipt_links'))return linked?{stock_event_id:p[2]}:null;
       assert.match(sql,/for update/);assert.deepEqual(p,[scope.organizationId,scope.skuId]);return exists?{sku_id:scope.skuId}:null;
     },
   } as unknown as Queryable;
-  const db={tx:async<T>(fn:(q:Queryable)=>Promise<T>)=>{
+  const db={driver:'pg',tx:async<T>(fn:(q:Queryable)=>Promise<T>)=>{
     const old=[...rows],was=exists;try{return await fn(q);}catch(e){rows=old;exists=was;throw e;}
   }} as Db;
   const check=(tx:Queryable,a:AuthUser)=>{assert.equal(tx,q);assert.equal(a.id,actor.id);if(!allowed)throw forbidden();};
@@ -37,7 +39,7 @@ function fixture(){
     async write(tx,a,s){check(tx,a);assert.deepEqual(s,scope);},
     async snapshot(tx,a,org){check(tx,a);assert.equal(org,scope.organizationId);},
   };
-  return {q,db,store:new FleetOwnStockStore(db,acl,()=>100,{async reserve(){},async purchase(){}}),revoke:()=>{allowed=false;},writes:()=>writes};
+  return {q,db,acl,link:()=>{linked=true;},store:new FleetOwnStockStore(db,acl,()=>100,{async reserve(){},async purchase(){}}),revoke:()=>{allowed=false;},writes:()=>writes};
 }
 test('first count and reservation are persisted; stale version and reused event ID fail',async()=>{
   const f=fixture();assert.equal((await f.store.read(actor,scope)).stock.available,null);
@@ -62,4 +64,25 @@ test('snapshot omits uninitialized SKU instead of inventing zero; revoke blocks 
   await assert.rejects(f.store.readOwnStock(f.q,actor,scope.organizationId,[scope.skuId]),code('forbidden'));
   await assert.rejects(f.store.append(actor,scope,count),code('forbidden'));
   await assert.rejects(new FleetOwnStockStore(f.db).read(actor,scope),code('forbidden'));
+});
+
+test('supplier return is default off; explicit guard confirms exact operation and replay',async()=>{
+  const f=fixture();
+  const receipt={eventId:uuid(20),expectedVersion:1,action:{kind:'received',receiptRef:uuid(21),quantity:3,reason:'Приход'}};
+  const ret={eventId:uuid(22),expectedVersion:2,action:{kind:'supplier_returned',stockReceiptEventId:receipt.eventId,returnRef:uuid(23),quantity:2,reason:'Возврат поставщику'}};
+  await f.store.append(actor,scope,count);await f.store.append(actor,scope,receipt);
+  await assert.rejects(f.store.append(actor,scope,ret),code('forbidden'));
+  let attempts:string[]=[];
+  const guarded=new FleetOwnStockStore(f.db,f.acl,()=>100,undefined,{async reconcile(tx,a,s,input){
+    assert.equal(tx,f.q);attempts.push(input.mode);
+    return {...s,actorId:a.id,eventId:input.eventId,expectedVersion:input.expectedVersion,
+      stockReceiptEventId:input.action.stockReceiptEventId,returnRef:input.action.returnRef,
+      quantity:input.action.quantity,mode:input.mode,verified:true};
+  }});
+  assert.equal((await guarded.append(actor,scope,ret)).stock.available,6);
+  assert.equal((await guarded.append(actor,scope,ret)).replayed,true);
+  assert.deepEqual(attempts,['append','replay']);assert.equal(f.writes(),3);
+  f.link();
+  await assert.rejects(guarded.append(actor,scope,{...ret,eventId:uuid(24),expectedVersion:3,action:{...ret.action,returnRef:uuid(25),quantity:1}}),code('supplier_return_procurement_linked'));
+  assert.equal(f.writes(),3);
 });
