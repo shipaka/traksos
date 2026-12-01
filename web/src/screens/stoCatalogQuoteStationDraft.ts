@@ -50,7 +50,7 @@ export function previewStoStationQuote(scope:StoQuoteScope,catalog:StoStationCat
     if(i.category==='work')work+=BigInt(grossKopecks);else parts+=BigInt(grossKopecks);
     if(taxKopecks===null)complete=false;else tax+=BigInt(taxKopecks);
     return Object.freeze({itemId:i.id,itemRevision:i.revision,name:i.name,unit:i.unit,category:i.category,
-      quantityMilli,grossUnitKopecks,grossKopecks,taxKind:i.tax.kind,taxKopecks});
+      quantityMilli,grossUnitKopecks:i.grossUnitKopecks,grossKopecks,taxKind:i.tax.kind,taxKopecks});
   });
   return Object.freeze({lines:Object.freeze(lines),work:integer(work),parts:integer(parts),total:integer(work+parts),
     knownTax:integer(tax),taxComplete:complete});

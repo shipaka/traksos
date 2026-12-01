@@ -61,7 +61,8 @@ test('partial evidence and final revocation suppress counts',async()=>{
   let checks=0;assert.deepEqual(await get({...deps,stillAuthorized:async()=>++checks===1}),hidden);assert.equal(checks,2);
 });
 test('zero mapped signals is scoped, provider failure is generic',async()=>{
-  const {deps}=fixture([]);const r=await get(deps);assert.equal(r.coverage,'mapped_actions_only');
-  assert.equal(r.counts.role_change.warning,0);
+  const {deps}=fixture([]);const r=await get(deps);
+  assert.deepEqual(r,{status:'available',coverage:'mapped_actions_only',fromMs:100,toMs:200,
+    counts:{role_change:{warning:0,critical:0},financial_adjustment:{warning:0,critical:0},sensitive_settings:{warning:0,critical:0}},unattributedEvents:0});
   assert.deepEqual(await get({...deps,resolve:async()=>{throw new Error('private details');}}),hidden);
 });

@@ -37,25 +37,30 @@ function fixture(){
   const router=new Router();register(router,deps,true);
   const grant=(c=ctx())=>router.match('GET',grantPath)!.route.handler(c);
   const read=(proof:unknown,c:Partial<Ctx>={})=>router.match('POST',readPath)!.route.handler(ctx({body:{proof},rawBody:JSON.stringify({proof}),...c}));
-  return {deps,grant,read,setNow:(n:number)=>{now=n;},setScope:(s:OwnerScope)=>{liveScope=s;},counts:()=>[issueBudget,readBudget,readCalls]};
+  const availableGrant=async()=>{const value=await grant();
+    assert.ok(value&&typeof value==='object'&&'status' in value&&value.status==='available'&&
+      'ttlMs' in value&&typeof value.ttlMs==='number'&&'proof' in value&&typeof value.proof==='string');
+    return value;
+  };
+  return {deps,grant,availableGrant,read,setNow:(n:number)=>{now=n;},setScope:(s:OwnerScope)=>{liveScope=s;},counts:()=>[issueBudget,readBudget,readCalls]};
 }
 test('pair disabled by default and invalid key never registers',()=>{
   const f=fixture(),r=new Router();register(r,f.deps);register(r,{...f.deps,grantKey:Buffer.alloc(1)},true);
   assert.equal(r.match('GET',grantPath),null);assert.equal(r.match('POST',readPath),null);
 });
 test('successful grant reads exact mapped summary with separate budgets',async()=>{
-  const f=fixture(),g=await f.grant();assert.equal(g.status,'available');assert.equal(g.ttlMs,ttl);
+  const f=fixture(),g=await f.availableGrant();assert.equal(g.status,'available');assert.equal(g.ttlMs,ttl);
   assert.deepEqual(f.counts(),[1,0,0]);const a=await f.read(g.proof);
-  assert.equal(a.status,'available');assert.deepEqual(f.counts(),[1,1,1]);
+  assert.ok(a&&typeof a==='object'&&'status' in a);assert.equal(a.status,'available');assert.deepEqual(f.counts(),[1,1,1]);
   assert.equal(JSON.stringify(a).includes(g.proof),false);
 });
 test('invalid proof or changed authority does not consume read budget or query audit',async()=>{
-  const f=fixture(),g=await f.grant();assert.deepEqual(await f.read('wrong'),hidden);
+  const f=fixture(),g=await f.availableGrant();assert.deepEqual(await f.read('wrong'),hidden);
   f.setScope({...scope,authorityEpoch:'new'});assert.deepEqual(await f.read(g.proof),hidden);
   assert.deepEqual(f.counts(),[1,0,0]);
 });
 test('expired proof and extra caller filters are denied',async()=>{
-  const f=fixture(),g=await f.grant();
+  const f=fixture(),g=await f.availableGrant();
   assert.deepEqual(await f.read(g.proof,{body:{proof:g.proof,actor:'any'}}),hidden);
   assert.deepEqual(await f.read(g.proof,{query:new URLSearchParams('actor=any')}),hidden);
   f.setNow(200+ttl);assert.deepEqual(await f.read(g.proof),hidden);
@@ -67,7 +72,7 @@ test('unverified owner and issue budget denial expose no grant',async()=>{
   assert.deepEqual(await f.grant(ctx({headers:{}})),hidden);
 });
 test('expiry after audit read suppresses result',async()=>{
-  const f=fixture(),g=await f.grant();let checks=0;
+  const f=fixture(),g=await f.availableGrant();let checks=0;
   f.deps.stillAuthorized=async()=>{if(++checks===2)f.setNow(200+ttl);return true;};
   assert.deepEqual(await f.read(g.proof),hidden);assert.deepEqual(f.counts(),[1,1,1]);
 });

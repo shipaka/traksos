@@ -10,7 +10,7 @@ const target:CounterpartyInvoiceGrantRequest={actorId:id(1),sessionHash:'a'.repe
 const command:InvoiceGrantCommand={target,expectedEpoch:'0',action:'issue',expiresAt:'2026-12-01T10:10:00.000Z',approvalId:id(5)};
 const approve:InvoiceGrantApproval=async(_q,c)=>({approvalId:c.approvalId,commandDigest:invoiceGrantCommandDigest(c)});
 function fake(one:(sql:string,p:unknown[])=>Promise<unknown>,driver:Db['driver']='pg'){
-  const q={one} as Queryable;
+  const q={one} as unknown as Queryable;
   return {driver,tx:async<T>(fn:(q:Queryable)=>Promise<T>)=>fn(q)} as Db;
 }
 test('snapshot digest changes for any historical identity field',()=>{
@@ -26,10 +26,10 @@ test('read exact grant under share lock and DB expiry; absent or mismatched row 
     assert.match(sql,/active and expires_at>clock_timestamp\(\) for share/);
     assert.deepEqual(p,[target.actorId,target.sessionHash,target.paymentId,target.orderId,target.scopeId,target.snapshotDigest]);
     return {...target,epoch:'2'};
-  }} as Queryable;
+  }} as unknown as Queryable;
   assert.equal((await readPgCounterpartyInvoiceGrant(q,target))?.epoch,'2');
   for(const row of [null,{...target,snapshotDigest:'c'.repeat(64),epoch:'2'},{...target,epoch:'0'}]){
-    assert.equal(await readPgCounterpartyInvoiceGrant({one:async()=>row} as Queryable,target),null);
+    assert.equal(await readPgCounterpartyInvoiceGrant({one:async()=>row} as unknown as Queryable,target),null);
   }
   assert.equal(await readPgCounterpartyInvoiceGrant(q,{...target,counterpartyId:'other'}),null);
 });

@@ -18,6 +18,8 @@ test('exact canonical snapshot preserves submitted fields and distinguishes chan
 });
 
 async function fixture(t:Awaited<ReturnType<typeof setup>>) {
+  // Session authorization uses PostgreSQL's live clock; keep fixture clock aligned.
+  t.clock.set(new Date().toISOString());
   const admin=await t.login('+79990000001');
   const customer=await t.login('+79996669991');
   const worker=await t.login('+79996669992','master');
@@ -26,13 +28,13 @@ async function fixture(t:Awaited<ReturnType<typeof setup>>) {
   const payment=await t.db.one<{id:string}>(
     "insert into payments(order_id,kind,method,amount,client_fee,total,status,provider,idempotency_key) values ($1,'work','invoice',1000000,50000,1050000,'pending','invoice',$2) returning id",[order.id,'snapshot-'+order.id]); assert.ok(payment);
   const actor=await t.db.one<AuthUser>('select id,phone,name,roles,status,owner_id from users where id=$1',[admin.id]); assert.ok(actor);
-  return {actor,paymentId:payment.id,orderId:order.id,payerId:customer.id};
+  return {actor,adminToken:admin.token,paymentId:payment.id,orderId:order.id,payerId:customer.id};
 }
 
 test('snapshot commits before the bank request and stays immutable on replay', {timeout:60000},async()=>{
   const t=await setup();
   try{
-    const {actor,paymentId,payerId}=await fixture(t);
+    const {actor,adminToken,paymentId,orderId,payerId}=await fixture(t);
     let calls=0;
     const transport=(async (_input:unknown,init?:RequestInit)=>{
       calls++;
@@ -56,11 +58,18 @@ test('snapshot commits before the bank request and stays immutable on replay', {
     const now='2026-12-01T10:00:00.000Z';
     const result=await readTochkaCounterpartyReview(t.db,actor,paymentId,{
       now:()=>new Date(now),readTimeoutMs:1000,
+      // Synthetic independent grant provider for this historical snapshot test only.
+      readGrant:async(_q,request)=>{
+        assert.equal(request.actorId,actor.id);assert.equal(request.paymentId,paymentId);
+        assert.equal(request.orderId,orderId);assert.equal(request.scopeId,payerId);
+        assert.equal(request.counterpartyId,'tochka-invoice:'+paymentId);
+        return {...request,epoch:'1'};
+      },
       policy:{requiredFields:['inn','kpp','legalName','bankDetails'],sources:[{sourceId:'registry',fields:['inn','kpp','legalName'],maxAgeMs:1000}]},
       readEvidence:async ({scopeId,counterpartyId})=>({coverage:'complete',observations:[{
         scopeId,counterpartyId,sourceId:'registry',evidenceId:'synthetic',observedAt:now,
         values:{inn:buyer.taxCode,kpp:buyer.kpp,legalName:buyer.secondSideName}}]}),
-    });
+    },adminToken);
     assert.equal(result.status,'requires_review');
     assert.deepEqual(result.missingHistoricalFields,['bankDetails']);
     assert.equal(result.fields[2].status,'matched');

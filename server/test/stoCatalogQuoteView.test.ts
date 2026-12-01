@@ -33,7 +33,7 @@ test('outer and inner scope mismatch denied',()=>{
 });
 test('line amount and totals cannot disagree',()=>{
   const a=payload();a.quote.lines[0].grossKopecks++;
-  const b=payload();b.quote.totals.total++;
+  const original=payload();const b={...original,quote:{...original.quote,totals:{...original.quote.totals,total:original.quote.totals.total+1}}};
   const c=payload();c.quote.lines.push(c.quote.lines[0]);
   for(const p of [a,b,c])assert.throws(()=>decodeStoQuoteView(p,scope));
 });

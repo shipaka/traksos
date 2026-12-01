@@ -9,7 +9,7 @@ import type { TechRevisionCommand } from '../src/services/techRevisionStore.ts';
 
 const actor={userId:'12345678-1234-1234-1234-123456789abc',sessionId:'a'.repeat(64)};
 const doc=TECHBASE_CATALOG.find(d=>d.id==='scania-driver')!;
-const command:TechRevisionCommand={documentId:doc.id,eventId:'e1',revisionId:'r1',expectedSequence:0,
+const command:Extract<TechRevisionCommand,{kind:'submit'}>={documentId:doc.id,eventId:'e1',revisionId:'r1',expectedSequence:0,
   kind:'submit',predecessorId:null,change:'initial',sourceRef:'source-1',sourceEdition:'edition 1',
   sourceReviewedOn:doc.reviewedOn,metadataDigest:techLinkDigest(doc),rightsMode:'link_only',
   rightsEvidenceRef:'rights-1',severity:'editorial',summary:'Reviewed source'};
@@ -36,7 +36,7 @@ function approvedHistory():TechRevisionEvent[]{
   const {expectedSequence,...fields}=command;
   const base={documentId:doc.id,revisionId:'r1',atMs:1796140800000};
   return [
-    {...fields,actorId:actor.userId,sequence:1},
+    {...fields,atMs:base.atMs,actorId:actor.userId,sequence:1},
     {...base,kind:'review',reviewType:'technical',decision:'approve',evidenceRef:'technical-proof',
       eventId:'e2',sequence:2,actorId:'tech-reviewer'},
     {...base,kind:'review',reviewType:'rights',decision:'approve',evidenceRef:'rights-proof',

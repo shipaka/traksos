@@ -8,7 +8,7 @@ import {StoEmployeeTimeCommandReceipt,parseStoTimeReceiptLookup} from '../src/se
 import {stoTimeCommandKey,type StoTimeActor,type StoTimeCommand} from '../src/services/stoEmployeeWorkTimeStore.ts';
 const id=(n:number)=>'00000000-0000-4000-8000-'+String(n).padStart(12,'0');
 const scope={stationId:id(1),employeeId:id(2),bookingId:id(3)};
-const actor={user:{id:scope.employeeId,status:'active',roles:[]},sessionId:'a'.repeat(64)} as StoTimeActor;
+const actor:StoTimeActor={user:{id:scope.employeeId,phone:'',name:null,status:'active',roles:[],owner_id:null},sessionId:'a'.repeat(64)};
 const command:StoTimeCommand={...scope,action:'start',requestId:id(4),expectedRevision:0};
 const lookup={...scope,requestId:command.requestId,fingerprint:sha256(stoTimeCommandKey(command))};
 const row={revision:1,command,event:{...scope,id:command.requestId,action:'start',actorId:actor.user.id,

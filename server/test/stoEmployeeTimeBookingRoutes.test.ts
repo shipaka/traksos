@@ -60,7 +60,7 @@ function fixture(){
       state.policyCalls++;assert.deepEqual(input.scope,scope);
       return state.policy;
     }}}});
-  return {r,state,handler:r.match('GET',endpoint)!.route.handler};
+  return {r,state,handler:async(c:Ctx)=>r.match('GET',endpoint)!.route.handler(c)};
 }
 test('authenticated GET returns exact minimal booking projection through real reader',async()=>{
   const f=fixture();

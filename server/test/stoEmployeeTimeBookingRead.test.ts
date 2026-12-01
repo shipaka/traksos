@@ -7,7 +7,7 @@ import { projectStoBookingTime, StoEmployeeTimeBookingRead } from '../src/servic
 
 const id=(n:number)=>'00000000-0000-4000-8000-'+String(n).padStart(12,'0');
 const scope={stationId:id(1),employeeId:id(2),bookingId:id(3)};
-const actor={user:{id:scope.employeeId,status:'active',roles:[]},sessionId:'a'.repeat(64)} as StoTimeActor;
+const actor:StoTimeActor={user:{id:scope.employeeId,phone:'',name:null,status:'active',roles:[],owner_id:null},sessionId:'a'.repeat(64)};
 const make=(index:number,bookingId:string,action:'start'|'pause'|'resume'|'finish',at:number)=>{
   const command={...scope,bookingId,requestId:id(100+index),expectedRevision:index,action};
   const event:StoWorkEvent={...scope,bookingId,id:command.requestId,expectedRevision:index,

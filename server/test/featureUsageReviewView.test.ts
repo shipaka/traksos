@@ -15,7 +15,6 @@ function fixture() {
 test('exact released report and inclusive UTC date labels', () => {
   const view = decodeFeatureReview(fixture(), now);
   assert.equal(view.status, 'visible_groups');
-  if (view.status === 'unavailable') throw new Error('expected report');
   assert.equal(featureReviewPeriodLabel(view.current), '01.11.2026 — 30.11.2026 (UTC)');
   assert.deepEqual(view.rows, fixture().rows);
 });

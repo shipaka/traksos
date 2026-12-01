@@ -8,7 +8,6 @@ const create={...scope,action:'create',bookingId:id,bayId:id,workerId:other,work
 test('joint plan has exactly one canonical booking and exact shared interval',()=>{
   const c=parseJointCommand(create);
   assert.equal(c.action,'create');
-  if(c.action==='cancel')throw Error('wrong command');
   assert.deepEqual(jointWorkPlan(c),{...scope,bookingId:id,workerId:other,kind:'electric',from:create.from,until:create.until});
   assert.throws(()=>parseJointCommand({...create,workerUntil:'2026-12-01T13:00:00.000Z'}));
   assert.throws(()=>parseJointCommand({...create,actorId:id}));

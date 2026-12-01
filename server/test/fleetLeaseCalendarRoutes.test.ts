@@ -44,6 +44,7 @@ test('default off and missing dependency never mount a route',()=>{
 });
 test('exact authenticated owner reads redacted existing projection',async()=>{
   const m=fixture();m.mount();const result=await m.call();
+  assert.ok(result&&typeof result==='object'&&'status' in result&&'items' in result&&Array.isArray(result.items));
   assert.equal(result.status,'complete');assert.equal(result.items.length,1);
   assert.equal(result.items[0].vehicle_id,vehicleId);
   assert.doesNotMatch(JSON.stringify(result),/contract-a|org-a|epoch-a|rev-a|test-bearer/);

@@ -9,7 +9,7 @@ const step = (revision: number, bookingId: string, action: Action, recordedAtMs:
   bookingId, action, recordedAtMs,
 });
 const correction = (revision: number, bookingId: string, recordedAtMs: number,
-  intervals: { startMs: number; endMs: number }[]): StoWorkEvent => ({
+  intervals: { startMs: number; endMs: number }[]): Extract<StoWorkEvent,{action:'correct'}> => ({
   ...scope, id: 'event-' + revision, expectedRevision: revision, actorId: 'supervisor-1',
   bookingId, action: 'correct', recordedAtMs, intervals, reason: 'Correct recorded intervals',
 });

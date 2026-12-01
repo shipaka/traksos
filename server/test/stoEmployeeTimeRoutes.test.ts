@@ -68,10 +68,10 @@ test('registered routes require authentication and budget before reading or writ
   const match=f.r.match('GET','/api/sto-employee-time/proposals')!;
   assert.equal(match.route.auth,true);
   f.state.budget=false;
-  await assert.rejects(match.route.handler(ctx('side=recipient')),/sto_time_budget/);
+  await assert.rejects(async()=>match.route.handler(ctx('side=recipient')),/sto_time_budget/);
   assert.equal(f.state.queries.length,1);assert.equal(f.state.budgetCalls,1);
   f.state.live=false;
-  await assert.rejects(match.route.handler(ctx('side=recipient')),/Нет доступа/);
+  await assert.rejects(async()=>match.route.handler(ctx('side=recipient')),/Нет доступа/);
   assert.equal(f.state.budgetCalls,1);
   for(const path of ['proposals/command','events/command'])
     assert.equal(f.r.match('POST','/api/sto-employee-time/'+path)?.route.auth,true);

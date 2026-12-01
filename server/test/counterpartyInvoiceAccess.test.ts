@@ -8,7 +8,7 @@ import { config } from '../src/config.ts';
 
 const request:CounterpartyInvoiceGrantRequest={actorId:'staff',sessionHash:'a'.repeat(64),paymentId:'p',
   orderId:'o',scopeId:'s',counterpartyId:'tochka-invoice:p',snapshotDigest:'b'.repeat(64)};
-const q={} as Queryable;
+const q={} as unknown as Queryable;
 test('exact canonical grant and bounded epoch required',async()=>{
   assert.equal(await requireCounterpartyInvoiceGrant(q,async(tx,r)=>{
     assert.equal(tx,q);assert.ok(Object.isFrozen(r));return {...r,epoch:'5'};
@@ -28,7 +28,7 @@ test('grant denial or provider error is generic forbidden',async()=>{
 const actor:AuthUser={id:'staff',phone:'+79990000001',name:null,roles:['admin'],status:'active',owner_id:null};
 test('missing bearer and nonadmin actor never read database',async()=>{
   let calls=0;
-  const db={one:async()=>{calls++;return null;}} as Queryable;
+  const db={one:async()=>{calls++;return null;}} as unknown as Queryable;
   await assert.rejects(requireCounterpartyInvoiceSession(db,actor,''),/Нет доступа/);
   await assert.rejects(requireCounterpartyInvoiceSession(db,{...actor,roles:['client']},'x'.repeat(43)),/Нет доступа/);
   assert.equal(calls,0);
@@ -39,14 +39,14 @@ test('database user allowlist and exact live bearer lock, never raw token in SQL
     const token='x'.repeat(43); const calls:{sql:string;params:unknown[]}[]=[];
     const db={one:async(sql:string,params:unknown[])=>{
       calls.push({sql,params});return calls.length===1?{phone:actor.phone,roles:['admin']}:{ok:1};
-    }} as Queryable;
+    }} as unknown as Queryable;
     const hash=await requireCounterpartyInvoiceSession(db,actor,token);
     assert.match(hash,/^[a-f0-9]{64}$/);
     assert.match(calls[0]!.sql,/admin_preview_until is null for share/);
     assert.match(calls[1]!.sql,/expires_at>clock_timestamp\(\) for share/);
     assert.deepEqual(calls[1]!.params,[actor.id,hash]);
     assert.ok(!JSON.stringify(calls).includes(token));
-    const denied={one:async()=>({phone:'other',roles:['admin']})} as Queryable;
+    const denied={one:async()=>({phone:'other',roles:['admin']})} as unknown as Queryable;
     await assert.rejects(requireCounterpartyInvoiceSession(denied,actor,token),/Нет доступа/);
   } finally {config.adminPhones.splice(0,config.adminPhones.length,...old);}
 });
