@@ -14,6 +14,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -37,6 +39,7 @@ private fun shapes(device:UsbDevice):List<UsbBulkShape> =
 @Composable
 fun AutocomUsbProbeDialog(onClose:()->Unit){
     val context=LocalContext.current
+    val clipboard=LocalClipboardManager.current
     val manager=remember(context){context.getSystemService(Context.USB_SERVICE) as? UsbManager}
     val supported=remember(context){context.packageManager.hasSystemFeature(PackageManager.FEATURE_USB_HOST)}
     val scope=rememberCoroutineScope()
@@ -84,7 +87,7 @@ fun AutocomUsbProbeDialog(onClose:()->Unit){
                     val pipes=runCatching{shapes(d)}.getOrDefault(emptyList())
                     val candidate=AutocomUsbIdentity.classify(d.vendorId,d.productId)==UsbVciCandidate.DOCUMENTED_CDP
                     val shape=AutocomUsbIdentity.hasCandidatePipe(pipes)
-                    Text("Интерфейсов: "+pipes.size+"; пара bulk IN/OUT: "+if(shape)"есть" else "не найдена")
+                    Text("Интерфейсов: "+pipes.size+"; однозначная пара bulk IN/OUT: "+if(shape)"есть" else "не найдена или неоднозначна")
                     if(!candidate)Text("Неизвестный FTDI: только отображение дескрипторов.")
                     else if(!shape)Text("Неожиданная USB-конфигурация; открытие отключено.")
                     else {
@@ -144,6 +147,13 @@ fun AutocomUsbProbeDialog(onClose:()->Unit){
                 }
                 if(busy)LinearProgressIndicator(modifier=Modifier.fillMaxWidth())
                 if(message.isNotBlank())Text(message)
+                selected?.let{d->
+                    OutlinedButton(onClick={
+                        val info=runCatching{AutocomUsbIdentity.report(d.vendorId,d.productId,shapes(d))}
+                            .getOrDefault("USB-дескрипторы недоступны")
+                        clipboard.setText(AnnotatedString("TrakSOS · USB OTG (стенд)\n"+info+"\n"+message))
+                    },enabled=!busy,modifier=Modifier.fillMaxWidth()){Text("Скопировать отчёт USB")}
+                }
             }
             Text("VID/PID и открытие USB не подтверждают модель, последовательный обмен или диагностику автомобиля.")
         }

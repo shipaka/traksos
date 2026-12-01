@@ -10,6 +10,13 @@ object AutocomUsbIdentity {
         else->UsbVciCandidate.OTHER
     }
     fun hasCandidatePipe(interfaces:List<UsbBulkShape>):Boolean =
-        interfaces.any{it.incoming==1&&it.outgoing==1}
+        interfaces.count{it.incoming==1&&it.outgoing==1}==1
+    // Descriptor report only: no serial, device path, manufacturer strings, or ECU data.
+    fun report(vid:Int,pid:Int,interfaces:List<UsbBulkShape>):String {
+        val shape=interfaces.joinToString("; "){ "IN="+it.incoming+", OUT="+it.outgoing }
+        return "USB "+hex(vid)+":"+hex(pid)+"; "+classify(vid,pid).name+
+            "; интерфейсов="+interfaces.size+"; "+shape+
+            "; однозначная пара="+hasCandidatePipe(interfaces)
+    }
     fun hex(value:Int):String=value.toString(16).uppercase(java.util.Locale.ROOT).padStart(4,'0')
 }
