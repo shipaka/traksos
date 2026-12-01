@@ -5,19 +5,21 @@ import type { ConsumeResult } from '../services/consultSpecialtyQuoteStore.ts';
 
 export const CONSULT_QUOTE_PATH='/api/consult/specialty/quote';
 export const CONSULT_CONSENT_PATH='/api/consult/specialty/consent';
+export const CONSULT_RECEIPT_PATH='/api/consult/specialty/receipt';
 type Binding=Readonly<{scope:ConsultScope;sessionHash:string}>;
 type QuoteResponse={kind:'unavailable'}|{kind:'quote';quoteId:string;vehicleId:string|null;specialty:string;tariffRevision:string;total:number;issuedAt:number;expiresAt:number};
 type ConsentResponse={kind:'unavailable'|'unknown'}|{kind:'recorded';orderId:string};
 export interface ConsultQuoteHttpDeps {
   auth:{authenticate(token:string):Promise<AuthUser|null>};
   /** Shared persistent global/actor/session limits, separate operation lanes. */
-  reserve(binding:Binding,operation:'issue'|'consent'):Promise<boolean>;
+  reserve(binding:Binding,operation:'issue'|'consent'|'receipt'):Promise<boolean>;
   issue(binding:Binding,specialty:string):Promise<ConsultQuote|null>;
   /** Must compose B–E with the real canonical order path, including payment
    * method, separately approved exact order terms bound to the quote, idempotency,
    * and durable post-commit handoff.
    * Do not enable until all those integration gates are implemented. */
   consume?: (binding:Binding,consent:ConsultConsent)=>Promise<ConsumeResult>;
+  receipt?: (binding:Binding,consent:ConsultConsent)=>Promise<import('../services/consultSpecialtyReceipt.ts').ConsultReceipt>;
   now:()=>number;
 }
 const uuid=(x:unknown):x is string=>typeof x==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(x);
@@ -105,13 +107,35 @@ export async function consentConsultQuoteHttp(c:Ctx,d:ConsultQuoteHttpDeps):Prom
   }catch{return attempted?unknown():unavailable();}
 }
 
+/** Explicit read only; never invokes consume or interprets absence as rollback. */
+export async function receiptConsultQuoteHttp(c:Ctx,d:ConsultQuoteHttpDeps):Promise<ConsentResponse>{
+  const b:unknown=c.body;
+  if(!d.receipt||!record(b)||!exact(b,['vehicleId','quoteId','specialty','tariffRevision','total','accepted'])||
+      !(b.vehicleId===null||uuid(b.vehicleId))||!uuid(b.quoteId)||!specialty(b.specialty)||
+      !revision(b.tariffRevision)||!amount(b.total)||b.accepted!==true)return unknown();
+  try{
+    const started=d.now();
+    if(!time(started))return unknown();
+    const session=await bindingFor(c,d,b.vehicleId);
+    if(!session||await d.reserve(session.binding,'receipt')!==true)return unknown();
+    const result=await d.receipt(session.binding,Object.freeze({quoteId:b.quoteId,specialty:b.specialty,
+      tariffRevision:b.tariffRevision,total:b.total,accepted:true}));
+    if(result?.kind!=='recorded'||!uuid(result.orderId)||!await live(d,session.token,session.binding.scope))return unknown();
+    const finished=d.now();
+    if(!time(finished)||finished<started)return unknown();
+    return {kind:'recorded',orderId:result.orderId};
+  }catch{return unknown();}
+}
+
 /** Unmounted candidate. Explicit independent enable switches; the canonical
  * router handles no-store responses. Do not mount until parent dependencies
  * actually implement their documented gates. */
 export function registerConsultSpecialtyQuoteRoutes(r:Router,d:ConsultQuoteHttpDeps,
-  config:{enabled?:boolean;consentEnabled?:boolean;production:boolean;sandbox:boolean;pg:boolean}){
+  config:{enabled?:boolean;consentEnabled?:boolean;receiptEnabled?:boolean;production:boolean;sandbox:boolean;pg:boolean}){
   if(config.enabled!==true||config.production!==true||config.sandbox!==false||config.pg!==true)return;
   r.post(CONSULT_QUOTE_PATH,['client','driver'],(c:Ctx)=>issueConsultQuoteHttp(c,d));
   if(config.consentEnabled===true&&d.consume)
     r.post(CONSULT_CONSENT_PATH,['client','driver'],(c:Ctx)=>consentConsultQuoteHttp(c,d));
+  if(config.receiptEnabled===true&&d.receipt)
+    r.post(CONSULT_RECEIPT_PATH,['client','driver'],(c:Ctx)=>receiptConsultQuoteHttp(c,d));
 }
