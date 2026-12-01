@@ -1,4 +1,4 @@
-import type { Db } from '../db/index.ts';
+import type { Db, Queryable } from '../db/index.ts';
 import { legacyCashFixtureEnabled, shopFixtureEnabled, mockCheckoutFixtureEnabled, isolatedSandboxMockEnabled } from '../domain/paymentPolicy.ts';
 import { defaultSettings, type Settings, type SettingsKey } from '../domain/defaults.ts';
 
@@ -23,11 +23,9 @@ export class SettingsService {
     merged.shop.enabled = shopFixtureEnabled() && !!merged.shop.enabled;
   }
 
-  async all(): Promise<Settings> {
-    const age = this.cache ? Date.now() - this.cache.at : Infinity;
-    if (this.cache && age >= 0 && age < 5_000) return structuredClone(this.cache.value);
-    const version = this.cacheVersion;
-    const rows = await this.db.query<{ key: string; value: any }>('select key, value from settings');
+  /** Same effective settings projection, using a caller-owned transaction and no shared cache. */
+  async readUncached(q: Queryable): Promise<Settings> {
+    const rows = await q.query<{ key: string; value: any }>('select key, value from settings');
     const merged: any = structuredClone(defaultSettings);
     for (const r of rows) {
       if (Object.hasOwn(defaultSettings, r.key) && r.value !== null &&
@@ -37,6 +35,14 @@ export class SettingsService {
       }
     }
     this.applyPolicy(merged);
+    return merged;
+  }
+
+  async all(): Promise<Settings> {
+    const age = this.cache ? Date.now() - this.cache.at : Infinity;
+    if (this.cache && age >= 0 && age < 5_000) return structuredClone(this.cache.value);
+    const version = this.cacheVersion;
+    const merged = await this.readUncached(this.db);
     // An in-flight SELECT from before a completed admin write must not
     // repopulate the cache with a stale snapshot after set() invalidates it.
     if (version === this.cacheVersion)
