@@ -20,7 +20,11 @@ internal object DisplayReferenceBatch {
         DisplayReferenceEdition.HALDEX_TPMS2->DisplayBatchSourceClass.PRELIMINARY
         DisplayReferenceEdition.WABCO_CAN_ROUTER,DisplayReferenceEdition.WABCO_ELEX,
         DisplayReferenceEdition.HALDEX_SOFT_DOCKING_GEN3,DisplayReferenceEdition.HALDEX_CAN_HUB,
-        DisplayReferenceEdition.THERMO_KING_ALARMS_NA,DisplayReferenceEdition.CARRIER_ADVANCE_REV_D,DisplayReferenceEdition.CARRIER_APX_REV_D->DisplayBatchSourceClass.AUXILIARY
+        DisplayReferenceEdition.THERMO_KING_ALARMS_NA,DisplayReferenceEdition.CARRIER_ADVANCE_REV_D,DisplayReferenceEdition.CARRIER_APX_REV_D,
+        DisplayReferenceEdition.WEBASTO_AT2000STC_F,
+        DisplayReferenceEdition.WEBASTO_AT2000STC_HEX,
+        DisplayReferenceEdition.EBERSPACHER_AIRTRONIC2_CAN,
+        DisplayReferenceEdition.EBERSPACHER_AIRTRONIC2_LIN->DisplayBatchSourceClass.AUXILIARY
         else->DisplayBatchSourceClass.SCOPED_REFERENCE
     }
     fun review(edition:DisplayReferenceEdition,input:String,targetId:String?=null):DisplayBatchReport?{

@@ -35,6 +35,10 @@ enum class DisplayReferenceEdition(val title:String) {
     THERMO_KING_ALARMS_NA("Thermo King · общий индекс тревог (NA)"),
     CARRIER_ADVANCE_REV_D("Carrier Advance · тревоги 62-12130 D"),
     CARRIER_APX_REV_D("Carrier APX · тревоги 62-12130 D"),
+    WEBASTO_AT2000STC_F("Webasto Air Top 2000 STC · F-коды"),
+    WEBASTO_AT2000STC_HEX("Webasto Air Top 2000 STC · Thermo Test HEX"),
+    EBERSPACHER_AIRTRONIC2_CAN("Eberspächer Airtronic 2 · EasyScan CAN"),
+    EBERSPACHER_AIRTRONIC2_LIN("Eberspächer Airtronic 2 · TP7 LIN"),
 }
 data class DisplayLookup(val component:String?,val condition:String?,val source:String?,val exactPair:Boolean)
 object DisplayReferenceLookup {
@@ -42,6 +46,7 @@ object DisplayReferenceLookup {
     fun find(edition:DisplayReferenceEdition,code:String):DisplayLookup? {
         if(edition==DisplayReferenceEdition.BENDIX_ADV_SINGLE || edition==DisplayReferenceEdition.BENDIX_ADV_MC2) return BendixAdvancedTrailerReference.lookup(edition,code)
         if(edition==DisplayReferenceEdition.THERMO_KING_ALARMS_NA || edition==DisplayReferenceEdition.CARRIER_ADVANCE_REV_D || edition==DisplayReferenceEdition.CARRIER_APX_REV_D) return ReeferAlarmReference.lookup(edition,code)
+        if(HeaterReference.supports(edition)) return HeaterReference.lookup(edition,code)
         val s=code.trim()
         if(edition in setOf(DisplayReferenceEdition.WABCO_VCS2_READER,DisplayReferenceEdition.WABCO_D_READER,DisplayReferenceEdition.WABCO_E_READER)) return WabcoCodeReaderReference.lookup(edition,s)
         if(edition==DisplayReferenceEdition.SORL_ABS_TESTER_36302900020) return SorlTrailerTesterReference.lookup(s)
