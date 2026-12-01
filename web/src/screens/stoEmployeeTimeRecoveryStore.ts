@@ -2,35 +2,47 @@ import {checkedSealed,type StoRecoverySealed,type StoRecoveryStorage} from './st
 
 const DB='traksos-sto-receipt-candidate',STORE='sessions',VERSION=1;
 const DEADLINE=5000,MAX_SLOTS=128;
-type Row={version:1;slot:string;state:'active'|'revoked';pending:StoRecoverySealed|null};
-type Operation={kind:'initialize'}|{kind:'revoke'}|{kind:'read'}|
+type Row={version:2;slot:string;binding:string;state:'active'|'revoked';pending:StoRecoverySealed|null;key:CryptoKey|null};
+type Operation={kind:'initialize';key:CryptoKey}|{kind:'revoke';discardPending:boolean}|{kind:'read'}|{kind:'key'}|
   {kind:'reserve';sealed:StoRecoverySealed}|{kind:'remove';sealed:StoRecoverySealed};
-type Decision={row?:Row;value:StoRecoverySealed|null|boolean};
+type Decision={row?:Row;value:StoRecoverySealed|CryptoKey|null|boolean};
 const validSlot=(s:string)=>typeof s==='string'&&/^[a-zA-Z0-9_-]{16,128}$/.test(s);
-function checkedRow(raw:unknown,slot:string):Row{
-  if(!raw||typeof raw!=='object'||Array.isArray(raw)||Object.keys(raw).sort().join(',')!=='pending,slot,state,version')
+const validBinding=(s:string)=>typeof s==='string'&&/^[0-9a-f]{64}$/.test(s);
+export function checkedStoRecoveryKey(raw:unknown):CryptoKey{
+  // A real structured-cloned CryptoKey; reject exportable/incorrect keys.
+  if(typeof CryptoKey==='undefined'||!(raw instanceof CryptoKey)||raw.type!=='secret'||raw.extractable||
+    raw.algorithm.name!=='AES-GCM'||(raw.algorithm as AesKeyAlgorithm).length!==256||
+    raw.usages.length!==2||!raw.usages.includes('encrypt')||!raw.usages.includes('decrypt'))
+    throw Error('recovery key unavailable');
+  return raw;
+}
+function checkedRow(raw:unknown,slot:string,binding:string):Row{
+  if(!raw||typeof raw!=='object'||Array.isArray(raw)||Object.keys(raw).sort().join(',')!=='binding,key,pending,slot,state,version')
     throw Error('recovery row invalid');
   const r=raw as Row;
-  if(r.version!==1||r.slot!==slot||!['active','revoked'].includes(r.state)||
-    (r.state==='revoked'&&r.pending!==null))throw Error('recovery row invalid');
-  return {...r,pending:r.pending===null?null:checkedSealed(r.pending)};
+  if(r.version!==2||r.slot!==slot||r.binding!==binding||!['active','revoked'].includes(r.state)||
+    (r.state==='revoked'&&(r.pending!==null||r.key!==null)))throw Error('recovery row invalid');
+  return {...r,key:r.state==='active'?checkedStoRecoveryKey(r.key):null,
+    pending:r.pending===null?null:checkedSealed(r.pending)};
 }
 const same=(a:StoRecoverySealed,b:StoRecoverySealed)=>a.version===b.version&&a.iv===b.iv&&a.ciphertext===b.ciphertext;
-/** Pure transition executed inside one IDB transaction; missing is not an
- * empty active session. Revoked slots cannot be initialized again. */
-export function planStoRecoveryStorage(slot:string,raw:unknown,op:Operation):Decision{
-  if(!validSlot(slot))throw Error('invalid recovery slot');
-  const existing=raw===undefined?null:checkedRow(raw,slot);
+/** Single transaction for key and ciphertext. Version 1 was never activated:
+ * an old row is deliberately blocked, not automatically replaced/migrated. */
+export function planStoRecoveryStorage(slot:string,binding:string,raw:unknown,op:Operation):Decision{
+  if(!validSlot(slot)||!validBinding(binding))throw Error('invalid recovery slot');
+  const existing=raw===undefined?null:checkedRow(raw,slot,binding);
   if(op.kind==='initialize'){
     if(existing)throw Error('recovery slot already exists');
-    return {row:{version:1,slot,state:'active',pending:null},value:true};
+    return {row:{version:2,slot,binding,state:'active',pending:null,key:checkedStoRecoveryKey(op.key)},value:true};
   }
   if(op.kind==='revoke'){
     if(!existing)throw Error('recovery session missing');
     if(existing.state==='revoked')return {value:true};
-    return {row:{version:1,slot,state:'revoked',pending:null},value:true};
+    if(existing.pending&&op.discardPending!==true)throw Error('unresolved recovery record');
+    return {row:{version:2,slot,binding,state:'revoked',pending:null,key:null},value:true};
   }
   if(!existing||existing.state!=='active')throw Error('recovery session unavailable');
+  if(op.kind==='key')return {value:existing.key};
   if(op.kind==='read')return {value:existing.pending};
   const sealed=checkedSealed(op.sealed);
   if(op.kind==='reserve'){
@@ -40,9 +52,10 @@ export function planStoRecoveryStorage(slot:string,raw:unknown,op:Operation):Dec
   if(!existing.pending||!same(existing.pending,sealed))return {value:false};
   return {row:{...existing,pending:null},value:true};
 }
-type Fence={slot:string;isCurrent:()=>boolean};
+export type StoRecoveryStorageFence={slot:string;binding:string;isCurrent:()=>boolean};
+type Fence=StoRecoveryStorageFence;
 function current(f:Fence){
-  try{return validSlot(f.slot)&&f.isCurrent()===true;}catch{return false;}
+  try{return validSlot(f.slot)&&validBinding(f.binding)&&f.isCurrent()===true;}catch{return false;}
 }
 function open(factory:IDBFactory,f:Fence,create:boolean):Promise<IDBDatabase>{
   return new Promise((resolve,reject)=>{
@@ -81,7 +94,7 @@ async function run(factory:IDBFactory,f:Fence,op:Operation):Promise<Decision['va
   try{
     if(!current(f))throw Error('recovery session changed');
     const result=await new Promise<Decision['value']>((resolve,reject)=>{
-      const tx=db.transaction(STORE,op.kind==='read'?'readonly':'readwrite');
+      const tx=db.transaction(STORE,op.kind==='read'||op.kind==='key'?'readonly':'readwrite');
       const store=tx.objectStore(STORE);
       let ended=false,selected:Decision|undefined;
       const finish=(error?:unknown)=>{
@@ -101,7 +114,7 @@ async function run(factory:IDBFactory,f:Fence,op:Operation):Promise<Decision['va
       read.onsuccess=()=>{
         try{
           if(ended||!current(f))throw Error('recovery session changed');
-          selected=planStoRecoveryStorage(f.slot,read.result,op);
+          selected=planStoRecoveryStorage(f.slot,f.binding,read.result,op);
           if(!selected.row)return;
           if(op.kind==='initialize'){
             const count=store.count();
@@ -123,14 +136,17 @@ async function run(factory:IDBFactory,f:Fence,op:Operation):Promise<Decision['va
 /** Explicit trusted lifecycle call ONLY for a newly issued, never-used slot.
  * Existing/missing recovery records must never be repaired by auto-init.
  * The caller owns stable opaque slot issuance and key lifecycle. */
-export async function initializeStoRecoverySession(factory:IDBFactory,f:Fence){
-  return await run(factory,f,{kind:'initialize'})===true;
+export async function initializeStoRecoverySession(factory:IDBFactory,f:Fence,key:CryptoKey){
+  return await run(factory,f,{kind:'initialize',key:checkedStoRecoveryKey(key)})===true;
+}
+export async function readStoRecoverySessionKey(factory:IDBFactory,f:Fence){
+  return checkedStoRecoveryKey(await run(factory,f,{kind:'key'}));
 }
 /** Trusted exact-session logout fence; erases ciphertext and leaves tombstone.
  * A local revoke does not cancel any server command. Requires user-facing
  * disclosure and confirmed logout; fence must remain valid during this call. */
-export async function revokeStoRecoverySession(factory:IDBFactory,f:Fence){
-  return await run(factory,f,{kind:'revoke'})===true;
+export async function revokeStoRecoverySession(factory:IDBFactory,f:Fence,discardPending:boolean){
+  return await run(factory,f,{kind:'revoke',discardPending:discardPending===true})===true;
 }
 export class StoIndexedRecoveryStore implements StoRecoveryStorage{
   constructor(private factory:IDBFactory,private fence:Fence){}
