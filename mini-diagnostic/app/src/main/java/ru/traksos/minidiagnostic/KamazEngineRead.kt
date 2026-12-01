@@ -46,6 +46,7 @@ fun KamazEngineReadDialog(onRawCapture: () -> Unit, onClose: () -> Unit) {
     var input by remember { mutableStateOf("") }
     var report by remember { mutableStateOf<ImportedEngineReport?>(null) }
     var copied by remember { mutableStateOf(false) }
+    var m240Confirmed by remember { mutableStateOf(false) }
     AlertDialog(
         onDismissRequest = onClose,
         title = { Text("КамАЗ · ошибки двигателя") },
@@ -60,11 +61,19 @@ fun KamazEngineReadDialog(onRawCapture: () -> Unit, onClose: () -> Unit) {
                     modifier = Modifier.fillMaxWidth())
                 Button(onClick = { report = KamazEngineReport.parse(input); copied = false },
                     enabled = input.isNotBlank(), modifier = Modifier.fillMaxWidth()) { Text("Расшифровать ошибки") }
+                Row {
+                    Checkbox(checked = m240Confirmed, onCheckedChange = { m240Confirmed = it; copied = false })
+                    Text("Сверена версия М240 AEC 07.05.119 (11.04.2018). Показать справочные соответствия.")
+                }
                 report?.let { result ->
                     Text("Импортировано кодов: " + result.codes.size + "; непринятых строк: " + result.rejectedLines)
                     if (result.codes.isEmpty()) Text("Нет распознанных кодов. Состояние ЭБУ неизвестно.")
                     val output = "Ручной импорт. Статус активности и источник не подтверждены.\n" +
-                        result.codes.joinToString("\n\n", transform = KamazEngineReport::describe) +
+                        result.codes.joinToString("\n\n") { code ->
+                            KamazEngineReport.describe(code) + if (m240Confirmed) {
+                                KamazM240Reference.lookup(code.spn, code.fmi)?.let { "\nМ240: " + it.pCode + " — " + it.label + " (справочник, стр. " + it.page + ")" } ?: "\nМ240: нет проверенного соответствия в текущей выборке"
+                            } else ""
+                        } +
                         "\nНепринятых строк: " + result.rejectedLines
                     SelectionContainer { Text(output) }
                     if (result.codes.isNotEmpty()) OutlinedButton(onClick = {
