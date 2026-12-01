@@ -1,0 +1,6 @@
+# One-command CDP+ USB evidence review
+Record two independent isolated Windows USBPcap >=1.5 sessions from before licensed Autocom software connects. Select the actual USB bus/address for each. Run:
+```
+python tools/autocom_usb_evidence_review.py first.pcapng second.pcapng --first-bus 1 --first-device 25 --second-bus 1 --second-device 26
+```
+Addresses above are examples. TShark and FTDI channel A dissection required. No manual TSV export. Compares setup arguments/order in memory, checks observed USB completion statuses and FTDI envelope counts. Duplicate or changed source files rejected. The JSON is counts and observation status only; no raw payload, setup values, IRP IDs or serial. Candidate for manual review requires matching clean setup observations, matching counts of successful completion and clean nonempty TX/RX envelope sets in both captures. This is intentionally conservative: legitimate unsolicited traffic or multiple replies may cause a rejection. It does not associate individual application commands with ECU responses, verify independent capture origin or cold start, identify vehicle support or authorize replay. No new vehicle commands. Synthetic tests only; actual tshark capture and CI pending.

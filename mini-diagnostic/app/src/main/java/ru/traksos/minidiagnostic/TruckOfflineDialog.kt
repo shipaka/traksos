@@ -1,6 +1,11 @@
 package ru.traksos.minidiagnostic
 
 import androidx.compose.foundation.layout.*
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
@@ -22,6 +27,33 @@ fun TruckOfflineDialog(vehicleLabel:String,onClose:()->Unit) {
     var historyOpen by remember { mutableStateOf(false) }
     var vendorOpen by remember { mutableStateOf(false) }
     var saveStatus by remember { mutableStateOf("") }
+    var importing by remember { mutableStateOf(false) }
+    var importStatus by remember { mutableStateOf("") }
+    val scope = rememberCoroutineScope()
+    val filePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null && !importing) {
+            importing = true
+            importStatus = ""
+            scope.launch {
+                try {
+                    val imported = withContext(Dispatchers.IO) {
+                        context.contentResolver.openInputStream(uri)?.use { TruckCanFileImport.read(it) }
+                    }
+                    if (imported == null) importStatus = "Файл отклонён: нужен ограниченный текстовый журнал CAN"
+                    else {
+                        protocol = TruckOfflineProtocol.CAN_CAPTURE
+                        input = imported
+                        source = ""
+                        result = TruckOfflineReview.decode(protocol, input)
+                        saveStatus = ""
+                        importStatus = "Файл разобран. Источник и полнота записи не подтверждены."
+                    }
+                } catch (e: kotlinx.coroutines.CancellationException) { throw e }
+                catch (_: Exception) { importStatus = "Не удалось открыть журнал CAN" }
+                finally { importing = false }
+            }
+        }
+    }
     var journal by remember {
         mutableStateOf(runCatching {
             val stored=prefs.getString("entries","[]").orEmpty()
@@ -50,9 +82,12 @@ fun TruckOfflineDialog(vehicleLabel:String,onClose:()->Unit) {
             Column(Modifier.heightIn(max=480.dp).verticalScroll(rememberScrollState()),
                 verticalArrangement=Arrangement.spacedBy(8.dp)) {
                 Text("Ручной импорт, не живая диагностика. "+vehicleLabel)
+                OutlinedButton(onClick={filePicker.launch(arrayOf("text/plain", "application/octet-stream"))},enabled=!importing,modifier=Modifier.fillMaxWidth()) { Text("Открыть файл записи CAN") }
+                if(importing) LinearProgressIndicator(modifier=Modifier.fillMaxWidth())
+                if(importStatus.isNotBlank()) Text(importStatus)
                 OutlinedButton(onClick={vendorOpen=true},modifier=Modifier.fillMaxWidth()) { Text("Справочник конкретного блока") }
                 TruckOfflineProtocol.entries.forEach { p ->
-                    OutlinedButton(onClick={ protocol=p;result=null;saveStatus="" },modifier=Modifier.fillMaxWidth()) {
+                    OutlinedButton(onClick={ protocol=p;result=null;saveStatus="" },enabled=!importing,modifier=Modifier.fillMaxWidth()) {
                         Text((if(protocol==p) "✓ " else "")+p.title)
                     }
                 }
@@ -68,7 +103,7 @@ fun TruckOfflineDialog(vehicleLabel:String,onClose:()->Unit) {
                 OutlinedTextField(input,{ if(it.length<=TruckOfflineReview.MAX_INPUT){input=it;result=null;saveStatus=""} },
                     label={Text(if(protocol==TruckOfflineProtocol.CAN_CAPTURE) "Строки записи CAN" else "HEX-данные ответа")},minLines=2,maxLines=5,modifier=Modifier.fillMaxWidth())
                 Button(onClick={result=TruckOfflineReview.decode(protocol,input,source);saveStatus=""},
-                    enabled=input.isNotBlank(),modifier=Modifier.fillMaxWidth()){Text("Разобрать запись")}
+                    enabled=input.isNotBlank()&&!importing,modifier=Modifier.fillMaxWidth()){Text("Разобрать запись")}
                 result?.let { r ->
                     Text(when(r.outcome) {
                         TruckReviewOutcome.RECORDS -> "Получены коды; расшифровка производителя не подтверждена"
