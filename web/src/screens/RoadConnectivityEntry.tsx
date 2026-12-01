@@ -1,7 +1,7 @@
 import {useEffect,useRef,useState} from 'react';
 import {api,getToken} from '../api.ts';
 import {type ConnectivityNote,validScope,scopeKey,parseNote} from '../roadConnectivityNote.ts';
-import {type RoadCapability,decodeRoadCapability,syncRoadNote} from '../roadConnectivitySync.ts';
+import {type RoadCapability,type RoadSendMode,decodeRoadCapability,resolveRoadReceipt} from '../roadConnectivitySync.ts';
 import {deriveRoadNoteKey} from '../roadConnectivityCipher.ts';
 import {deriveRoadLocalSession,type RoadLocalSession} from '../roadConnectivitySession.ts';
 import {RoadConnectivityNote} from './RoadConnectivityNote.tsx';
@@ -39,11 +39,12 @@ function Bound({accountId,orderId}:{accountId:string;orderId:string}){
   },[path]);
   if(!bound||!current())return null;
   const {cap,storageKey,session}=bound;
-  async function send(note:ConnectivityNote,signal:AbortSignal){
+  async function send(note:ConnectivityNote,signal:AbortSignal,mode:RoadSendMode){
     if(!parseNote(note,{accountId,orderId}))throw new Error('Wrong note scope');
     const active=()=>current()&&!signal.aborted&&!document.hidden;
-    return syncRoadNote(note,cap!,
+    return resolveRoadReceipt(note,mode,
       ()=>api('GET',path+'/receipt/'+note.id,undefined,{signal}),
+      ()=>api('GET',path+'/capability',undefined,{signal}),
       ()=>api('POST',path,note,{signal}),active);
   }
   return <>
