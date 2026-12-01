@@ -47,7 +47,7 @@ function expiry(x:unknown):number|null{
 export class MasterNextWorkHintView {
   private epoch=0;
   private pending:{grant:MasterHintGrant;epoch:number}|null=null;
-  private visible:{grant:MasterHintGrant;epoch:number;wallStart:number;monoStart:number;wallEnd:number;monoEnd:number}|null=null;
+  private visible:{grant:MasterHintGrant;epoch:number;wallStart:number;monoStart:number;wallEnd:number;monoEnd:number;skew:number;maxVisible:number}|null=null;
   constructor(private readonly d:MasterHintViewDeps,private readonly policy:MasterHintViewPolicy){}
   /** Call on logout, foreground loss, connection loss, role/presence/order
    * change and unmount. An old request still occupies the single-flight slot. */
@@ -66,7 +66,8 @@ export class MasterNextWorkHintView {
       const v=this.visible;
       if(v){
         const w=this.d.wallNow(),m=this.d.monotonicNow();
-        if(v.epoch===this.epoch&&same(v.grant,g)&&safe(w)&&mono(m)&&
+        if(v.epoch===this.epoch&&same(v.grant,g)&&v.skew===this.policy.clockSkewBoundMs&&
+          v.maxVisible===this.policy.maxVisibleMs&&safe(w)&&mono(m)&&
           w>=v.wallStart&&m>=v.monoStart&&w<v.wallEnd&&m<v.monoEnd)return 'existing_invite';
         this.invalidate();
       }
@@ -93,9 +94,9 @@ export class MasterNextWorkHintView {
         if(p.epoch!==this.epoch||!current||!same(g,current)||!safe(w)||!mono(m)||
           w<w0||m<m0||end===null||this.policy.clockSkewBoundMs!==skew||
           this.policy.maxVisibleMs!==maxVisible)return 'hidden';
-        const remaining=Math.min(end-skew-w,maxVisible-(m-m0),maxVisible-(w-w0));
+        const remaining=Math.floor(Math.min(end-skew-w,maxVisible-(m-m0),maxVisible-(w-w0)));
         if(!safe(remaining)||remaining<=0||!safe(w+remaining)||!mono(m+remaining))return 'hidden';
-        this.visible={grant:g,epoch:p.epoch,wallStart:w,monoStart:m,wallEnd:w+remaining,monoEnd:m+remaining};
+        this.visible={grant:g,epoch:p.epoch,wallStart:w,monoStart:m,wallEnd:w+remaining,monoEnd:m+remaining,skew,maxVisible};
         return this.state();
       }catch{this.visible=null;return 'hidden';}
       finally{if(this.pending===p)this.pending=null;}
