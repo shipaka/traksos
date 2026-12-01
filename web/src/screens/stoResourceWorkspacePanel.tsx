@@ -2,6 +2,7 @@ import {useEffect,useRef,useState} from 'react';
 import {get,getToken,post} from '../api.ts';
 import {decodeResources,moscowIso,bayLabels,workLabels,type ResourceView} from './stoResourceWorkspaceView.ts';
 import {StoResourceCalendarPanel} from './stoResourceCalendarPanel.tsx';
+import {StoWorkerSchedulePanel} from './stoWorkerSchedulePanel.tsx';
 import {localInput} from './stoResourceCalendar.ts';
 const base='/api/service/branch-resources';
 const fmt=(s:string)=>new Date(s).toLocaleString('ru-RU',{timeZone:'Europe/Moscow'});
@@ -70,6 +71,10 @@ export function StoResourceWorkspacePanel({organizationId,centerId}:{organizatio
         path=base+'/worker/cancel';body={...scope,assignmentId:cancelId,reason};
       }
     }catch{setError('Проверьте выбранные ресурсы, время и обязательные поля.');return;}
+    await submit(path,body);
+  }
+  async function submit(path:string,body:unknown){
+    if(!data||working.current||!token||token!==getToken()||document.hidden)return;
     working.current=true;setBusy(true);setError('');const n=++epoch.current;
     try{await post(path,body);if(valid(n)){clear();setData(null);await load(n);}}
     catch{if(valid(n)){clear();setData(null);await load(n);if(valid(n))setError('Результат не подтверждён. Проверьте обновлённый список; автоматического повтора нет.');}}
@@ -89,6 +94,7 @@ export function StoResourceWorkspacePanel({organizationId,centerId}:{organizatio
       {data.bays.map(b=><div key={b.id} className="row" style={{justifyContent:'space-between'}}><span>{b.label}</span><b>{bayLabels[b.state]}</b></div>)}
       {!data.bays.length&&<span className="note">Нет активных постов в реестре.</span>}
       <StoResourceCalendarPanel data={data}/>
+      <StoWorkerSchedulePanel key={data.periodId+':'+data.asOf} data={data} busy={busy} submit={submit}/>
       <b>Совместные назначения</b>{data.jointPlans.map(p=><div key={p.id} className="stack"><b>{bayName(p.bayId)} · {workerName(p.workerId)}</b><span className="note">№{bookingName(p.bookingId)} · {workLabels[p.kind]} · {fmt(p.from)} — {fmt(p.until)}</span><span className="note">{p.canChange?'План можно изменить до начала':'Интервал начался; изменение недоступно'}</span></div>)}
       {!data.jointPlans.length&&<span className="note">Нет текущих и будущих совместных назначений.</span>}
       <b>Отдельные планы постов</b>{data.plans.filter(p=>!data.jointPlans.some(j=>j.bayPlanId===p.id)).map(p=><div key={p.id} className="note">{bayName(p.bayId)} · №{bookingName(p.bookingId)} · {fmt(p.from)} — {fmt(p.until)}</div>)}
