@@ -20,6 +20,7 @@ fun DisplayReferenceContent(targetId:String?=null) {
     Text("Выберите точное семейство и редакцию справочника. Вводите только отображаемый код; это не чтение ECU и не проверка исправности.")
     if(target!=null) {
         Text("Выбранный блок: "+target.maker+" · "+target.model,fontWeight=FontWeight.Bold)
+        SorlDiagnosticEvidence.notes(targetId).forEach{Text(it,style=MaterialTheme.typography.bodySmall)}
         if(suggested.isEmpty()) Text("Для выбранного блока собственного справочника пока нет. Не используйте коды похожего поколения.",color=MaterialTheme.colorScheme.error)
         else Text("Доступные справочники выбранного семейства. Уточните редакцию по источнику кода.")
         OutlinedButton(onClick={ showAll=!showAll; edition=null; code="" },modifier=Modifier.fillMaxWidth()) {

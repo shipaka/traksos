@@ -68,6 +68,7 @@ fun PartReferenceContent(row:EcuPartReference) {
     Text(row.variant)
     Text(row.evidence.title,style=MaterialTheme.typography.bodySmall)
     Text(row.source,style=MaterialTheme.typography.bodySmall)
+    SorlDiagnosticEvidence.truckNotes(row).forEach{Text(it,style=MaterialTheme.typography.bodySmall)}
     val applications=MiniPartApplications.forPart(row.part)
     if(row.vehicle==VehicleKind.TRUCK && applications.isNotEmpty()) {
         Text("Применяемость из отдельных источников (не подтверждённый профиль)")

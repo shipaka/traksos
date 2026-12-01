@@ -6,7 +6,7 @@ import org.junit.Test
 class MiniPartCatalogTest {
     @Test fun uniqueAndSourceScoped() {
         val rows=MiniPartCatalog.entries
-        assertEquals(155,rows.size)
+        assertEquals(159,rows.size)
         assertEquals(rows.size,rows.map{it.part}.distinct().size)
         assertTrue(rows.all{it.source.startsWith("https://") && MiniPartCatalog.normalize(it.part)==it.part})
         assertEquals(60,rows.count{it.maker=="Haldex"})
@@ -23,6 +23,19 @@ class MiniPartCatalogTest {
         assertEquals(PartRole.SLAVE,MiniPartCatalog.lookup(VehicleKind.TRAILER,"810011001").single().role)
         assertEquals(PartRole.ECU,MiniPartCatalog.lookup(VehicleKind.TRAILER,"812001101").single().role)
         assertEquals(PartEvidence.SECONDARY,MiniPartCatalog.lookup(VehicleKind.TRAILER,"35682030050").single().evidence)
+    }
+    @Test fun sorlTruckBrakeControllersStaySeparateFromTrailer(){
+        for(part in listOf("36362010020","CM4XL-13VI EDB","CM4XL-25VI EDB","CM4XL-31VI EDB")){
+            val row=MiniPartCatalog.lookup(VehicleKind.TRUCK,part).single()
+            assertEquals("SORL",row.maker)
+            assertEquals(PartRole.ECU,row.role)
+            assertEquals(PartEvidence.OEM,row.evidence)
+            assertTrue(MiniPartCatalog.lookup(VehicleKind.TRAILER,part).isEmpty())
+        }
+        assertTrue(MiniPartCatalog.lookup(VehicleKind.TRUCK,"CM4XL-13VI").isEmpty())
+        assertTrue(MiniPartCatalog.lookup(VehicleKind.TRUCK,"CM4XL-23VI EDB").isEmpty())
+        val raw="CM4XL-25VI EDB".toByteArray(Charsets.US_ASCII).joinToString(""){String.format(java.util.Locale.ROOT,"%02X",it.toInt() and 255)}
+        assertEquals("ABS / ASR CM4XL",MiniIdentityCandidates.fromDid(VehicleKind.TRUCK,raw).exactParts.single().family)
     }
     @Test fun noPartialOrUnlistedMatch() {
         assertTrue(MiniPartCatalog.lookup(VehicleKind.TRAILER,"823008999").isEmpty())
