@@ -26,9 +26,19 @@ class ApkReviewTest(unittest.TestCase):
         self.assertIn("EXPORTED_COMPONENT:receiver:androidx.profileinstaller.ProfileInstallReceiver", result)
         self.assertIn("EXPORTED_COMPONENTS", inspect_manifest(BASE.replace('android:exported="true"', 'android:exported="false"')))
     def test_unexpected_permission_and_sdk(self):
-        self.assertIn("UNEXPECTED_PERMISSION:android.permission.INTERNET", inspect_manifest(BASE.replace("BLUETOOTH_CONNECT", "INTERNET")))
+        self.assertEqual([], inspect_manifest(BASE.replace("BLUETOOTH_CONNECT", "INTERNET")))
+        self.assertIn("UNEXPECTED_PERMISSION:android.permission.MANAGE_EXTERNAL_STORAGE", inspect_manifest(BASE.replace("BLUETOOTH_CONNECT", "MANAGE_EXTERNAL_STORAGE")))
         self.assertIn("SDK_POLICY", inspect_manifest(BASE.replace('targetSdkVersion="35"', 'targetSdkVersion="34"')))
         self.assertIn("LEGACY_PERMISSION_SCOPE:android.permission.BLUETOOTH", inspect_manifest(BASE.replace("BLUETOOTH_CONNECT", "BLUETOOTH")))
+    def test_job_service_requires_exact_name_and_signature_permission(self):
+        service = '<service android:name="androidx.work.impl.background.systemjob.SystemJobService" android:exported="true" android:permission="android.permission.BIND_JOB_SERVICE"/>'
+        self.assertEqual([], inspect_manifest(BASE.replace("</application>", service + "</application>")))
+        unprotected = service.replace(' android:permission="android.permission.BIND_JOB_SERVICE"', "")
+        self.assertIn("EXPORTED_COMPONENTS", inspect_manifest(BASE.replace("</application>", unprotected + "</application>")))
+        other = service.replace("androidx.work.impl.background.systemjob.SystemJobService", "example.OtherService")
+        self.assertIn("EXPORTED_COMPONENTS", inspect_manifest(BASE.replace("</application>", other + "</application>")))
+        self.assertIn("DUPLICATE_JOB_SERVICE", inspect_manifest(BASE.replace("</application>", service + service + "</application>")))
+
     def test_exact_one_trusted_signer(self):
         pin = "a"*64
         line = "Signer #1 certificate SHA-256 digest: " + pin
