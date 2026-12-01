@@ -3,7 +3,9 @@ import {get,getToken} from '../api.ts';
 import {decodeStoQuoteView,formatStoQuoteMoney,formatStoQuoteQuantity,isStoQuoteFresh,
   sameStoQuoteScope,validStoQuoteScope,STO_QUOTE_MAX_AGE_MS,type StoQuoteScope,type StoQuoteView} from './stoCatalogQuoteView.ts';
 
-type Props={scope:StoQuoteScope;isCurrent:(scope:StoQuoteScope)=>boolean};
+import {StoCatalogQuoteDecisionControls,type StoQuoteDecisionCapability} from './stoCatalogQuoteDecisionControls.tsx';
+
+type Props={scope:StoQuoteScope;isCurrent:(scope:StoQuoteScope)=>boolean;decisionCapability?:StoQuoteDecisionCapability};
 type Snapshot={scope:StoQuoteScope;value:StoQuoteView;receivedAt:number;bearer:string};
 const statuses={sent:'Отправлена на согласование',accepted:'Предварительная смета согласована',
   rejected:'Отклонена',withdrawn:'Отозвана',superseded:'Заменена новой версией'};
@@ -13,7 +15,7 @@ function allowed(p:Props){
   catch{return false;}
 }
 /** Optional card; parent must supply current scope and irreversible epochs.
- * No storage, automatic fetch, mutation, or inferred consent. */
+ * No storage, automatic fetch, or inferred consent; writes need separate capability. */
 export function StoCatalogQuoteCard(p:Props){
   const [snapshot,setSnapshot]=useState<Snapshot|null>(null);
   const [phase,setPhase]=useState<'idle'|'loading'|'unavailable'>('idle');
@@ -85,5 +87,9 @@ export function StoCatalogQuoteCard(p:Props){
           {formatStoQuoteMoney(value.knownTax)}{!value.taxComplete&&'. Разбивка неполная.'}</span>
         <span className="note">Это предварительная смета, не счёт и не подтверждение оплаты.</span>
       </>}
+    {p.scope.side==='customer'&&p.decisionCapability&&
+      <StoCatalogQuoteDecisionControls scope={p.scope} capability={p.decisionCapability}
+        basis={value&&snapshot?snapshot:null} isReadCurrent={()=>allowed(latest.current)}
+        invalidateRead={clear}/>}
   </section>;
 }
