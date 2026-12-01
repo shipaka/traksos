@@ -63,18 +63,18 @@ export async function storeNightAgreementInbox(q:Queryable, input:{
   // The key excludes recipient: changing owner cannot replay an old event.
   // Count successful deliveries for the current UTC day under the booking lock.
   // Suppressed events receive their own permanent mark; no delayed replay.
-  const budget=await q.one<{n:number}>(
-    `select count(*)::int as n from sto_night_inbox_marks
+  const budget=await q.one<{n:number;at:string}>(
+    `select count(*)::int as n, statement_timestamp()::text as at from sto_night_inbox_marks
        where booking_id=$1 and outcome='stored'
          and recorded_at >= date_trunc('day', statement_timestamp() at time zone 'UTC') at time zone 'UTC'
          and recorded_at < (date_trunc('day', statement_timestamp() at time zone 'UTC') + interval '1 day') at time zone 'UTC'`,
     [b.id]);
-  if(!budget || !Number.isSafeInteger(budget.n) || budget.n<0)throw new Error('night_inbox_budget_unavailable');
+  if(!budget || !Number.isSafeInteger(budget.n) || budget.n<0 || typeof budget.at!=='string' || !budget.at)throw new Error('night_inbox_budget_unavailable');
   const outcome=budget.n>=input.maxDaily?'limited':'stored';
   const mark=await q.one(
-    `insert into sto_night_inbox_marks(booking_id,revision,outcome)
-       values($1,$2,$3) on conflict (booking_id,revision) do nothing returning revision`,
-    [b.id,input.revision,outcome]);
+    `insert into sto_night_inbox_marks(booking_id,revision,outcome,recorded_at)
+       values($1,$2,$3,$4::timestamptz) on conflict (booking_id,revision) do nothing returning revision`,
+    [b.id,input.revision,outcome,budget.at]);
   if(!mark)return 'duplicate';
   if(outcome==='limited')return 'limited';
   await q.query(
