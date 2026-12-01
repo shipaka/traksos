@@ -2,7 +2,25 @@ import type { Db, Queryable } from '../db/index.ts';
 import { bad, conflict, forbidden, notFound, type AuthUser } from '../http/router.ts';
 import { canDecideRepairRevision, repairTotals, type RepairAmounts, type RepairRevision } from '../domain/stoRepairRevision.ts';
 
+import {buildStoCatalogQuote,type CatalogQuoteSnapshot,type QuoteRequest} from '../domain/stoCatalogQuote.ts';
+import {canDecideCatalogQuote,type CatalogQuoteDecisionRequest} from '../domain/stoCatalogQuoteDecision.ts';
+import {prepareCatalogQuoteBinding,readCatalogQuoteBinding} from './stoCatalogQuoteBinding.ts';
+import {z} from 'zod';
+
 type Side = 'station' | 'customer';
+/** The provider must lock and validate the actual station catalog revision,
+ * quantity units, full prices and applicable tax policy in this transaction.
+ * No external network or client-provided price snapshot. */
+export type StoCatalogProvider = (q:Queryable,request:QuoteRequest)=>Promise<CatalogQuoteSnapshot>;
+const idText=z.string().min(1).max(128).refine(s=>s.trim()===s);
+const catalogRequest=z.object({centerId:z.string().uuid(),bookingId:z.string().uuid(),
+  version:z.number().int().min(1).max(Number.MAX_SAFE_INTEGER),catalogRevision:idText,
+  lines:z.array(z.object({itemId:idText,itemRevision:idText,quantityMilli:z.number().int().min(1).max(1000000000)}).strict()).min(1).max(100)
+}).strict();
+const catalogDecision=z.object({centerId:z.string().uuid(),bookingId:z.string().uuid(),
+  version:z.number().int().min(1).max(Number.MAX_SAFE_INTEGER),fingerprint:z.string().regex(/^[a-f0-9]{64}$/),
+  decision:z.enum(['accepted','rejected'])}).strict();
+
 type Decision = 'accepted' | 'rejected' | 'withdrawn' | 'superseded';
 type Booking = { id: string; client_id: string; center_id: string; status: string; sto_work_generation: string };
 type Stored = { booking_id: string; version: string; author_id: string; decision_actor_id: string | null; work_amount: string; parts_amount: string;
@@ -26,7 +44,7 @@ function view(row: Stored) {
 /** Not registered in HTTP. Explicit owner-only consent until fleet financial
  * delegation and canonical invoice checks have been implemented and reviewed. */
 export class StoRepairRevisions {
-  constructor(private db: Db) {}
+  constructor(private db: Db, private catalogProvider?: StoCatalogProvider) {}
 
   private async scope(q: Queryable, user: AuthUser, id: string, side: Side, write: boolean): Promise<Booking> {
     if (side !== 'station' && side !== 'customer') throw bad('sto_revision_side');
@@ -66,6 +84,8 @@ export class StoRepairRevisions {
       const prior = await q.one<Stored>(selectRevision + ' where r.booking_id=$1 and r.request_key=$2', [id,requestKey]);
       if (prior) {
         const old = view(prior);
+        if(this.catalogProvider&&(await readCatalogQuoteBinding(q,booking.center_id,old)).kind==='catalog')
+          throw conflict('sto_catalog_command_required');
         if (prior.author_id !== user.id || old.version !== expectedVersion + 1 || old.reason !== note ||
             old.amounts.work !== amounts.work || old.amounts.parts !== amounts.parts ||
             old.amounts.workDiscount !== amounts.workDiscount || old.amounts.partsDiscount !== amounts.partsDiscount)
@@ -76,6 +96,8 @@ export class StoRepairRevisions {
       if (!active.has(booking.status)) throw conflict('sto_revision_closed');
       const last = await this.latest(q,id);
       if (Number(last?.version ?? 0) !== expectedVersion) throw conflict('sto_revision_changed');
+      if(this.catalogProvider&&last&&(await readCatalogQuoteBinding(q,booking.center_id,view(last))).kind==='catalog')
+        throw conflict('sto_catalog_command_required');
       if (last?.status === 'sent') await this.record(q,id,expectedVersion,user.id,'superseded');
       const version = expectedVersion + 1;
       await q.query(`insert into sto_repair_revisions(booking_id,version,author_id,work_amount,parts_amount,work_discount,parts_discount,reason,request_key)
@@ -88,6 +110,9 @@ export class StoRepairRevisions {
     return this.db.tx(async q => {
       const booking = await this.scope(q,user,id,decision === 'withdrawn' ? 'station' : 'customer',false);
       const prior = await q.one<Stored>(selectRevision + ' where r.booking_id=$1 and r.version=$2', [id,version]);
+      if(this.catalogProvider&&prior&&decision!=='withdrawn'&&
+        (await readCatalogQuoteBinding(q,booking.center_id,view(prior))).kind==='catalog')
+        throw conflict('sto_catalog_command_required');
       if (prior?.status === decision && prior.decision_actor_id === user.id) return view(prior);
       if (!active.has(booking.status)) throw conflict('sto_revision_closed');
       const last = await this.latest(q,id);
@@ -96,6 +121,116 @@ export class StoRepairRevisions {
       return view((await this.latest(q,id))!);
     });
   }
+  private requireCatalog():StoCatalogProvider{
+    if(this.db.driver!=='pg'||!this.catalogProvider)throw conflict('sto_catalog_disabled');
+    return this.catalogProvider;
+  }
+
+  private async catalogSession(q:Queryable,user:AuthUser,sessionHash:string){
+    if(typeof sessionHash!=='string'||!/^[a-f0-9]{64}$/.test(sessionHash))throw forbidden();
+    // Caller derives hash from the authenticated bearer. User row already
+    // locked by scope(); session deletion/rotation must serialize with this.
+    const session=await q.one(`select 1 from sessions where token_hash=$1 and user_id=$2
+      and expires_at>clock_timestamp() for share`,[sessionHash,user.id]);
+    if(!session)throw forbidden();
+  }
+
+  async submitCatalog(user:AuthUser,sessionHash:string,input:QuoteRequest,requestKey:string,reason?:string){
+    const provider=this.requireCatalog();
+    const parsed=catalogRequest.safeParse(input);
+    if(!parsed.success||typeof requestKey!=='string'||!/^[A-Za-z0-9_-]{16,100}$/.test(requestKey)||
+      (reason!==undefined&&typeof reason!=='string'))throw bad('sto_catalog_request');
+    const request=parsed.data, note=reason?.trim()||null;
+    if(note&&note.length>500)throw bad('sto_revision_reason');
+    return this.db.tx(async q=>{
+      const booking=await this.scope(q,user,request.bookingId,'station',false);
+      if(booking.center_id!==request.centerId)throw forbidden();
+      await this.catalogSession(q,user,sessionHash);
+      const prior=await q.one<Stored>(selectRevision+' where r.booking_id=$1 and r.request_key=$2',[booking.id,requestKey]);
+      if(prior){
+        const revision=view(prior);
+        const binding=await readCatalogQuoteBinding(q,booking.center_id,revision);
+        if(prior.author_id!==user.id||revision.version!==request.version||revision.reason!==note||
+          binding.kind!=='catalog'||binding.quote.catalogRevision!==request.catalogRevision||
+          binding.quote.lines.length!==request.lines.length||
+          !binding.quote.lines.every((line,i)=>line.itemId===request.lines[i].itemId&&
+            line.itemRevision===request.lines[i].itemRevision&&line.quantityMilli===request.lines[i].quantityMilli))
+          throw conflict('sto_revision_retry_mismatch');
+        await this.catalogSession(q,user,sessionHash);
+        return {revision,fingerprint:binding.fingerprint};
+      }
+      if(!active.has(booking.status))throw conflict('sto_revision_closed');
+      const last=await this.latest(q,booking.id);
+      if(Number(last?.version??0)!==request.version-1)throw conflict('sto_revision_changed');
+      const snapshot=await provider(q,request);
+      const quote=buildStoCatalogQuote(snapshot,request);
+      const revision:RepairRevision={orderId:booking.id,version:request.version,status:'sent',amounts:quote.amounts};
+      const binding=prepareCatalogQuoteBinding(snapshot,request,revision);
+      await this.catalogSession(q,user,sessionHash);
+      if(last?.status==='sent')await this.record(q,booking.id,request.version-1,user.id,'superseded');
+      await q.query(`insert into sto_repair_revisions(booking_id,version,author_id,work_amount,parts_amount,
+        work_discount,parts_discount,reason,request_key,catalog_quote_payload,catalog_quote_fingerprint)
+        values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)`,
+        [booking.id,request.version,user.id,quote.amounts.work,quote.amounts.parts,
+          quote.amounts.workDiscount,quote.amounts.partsDiscount,note,requestKey,binding.payload,binding.fingerprint]);
+      const written=await this.latest(q,booking.id);
+      if(!written||Number(written.version)!==request.version||written.status!=='sent')throw conflict('sto_revision_changed');
+      await this.catalogSession(q,user,sessionHash);
+      return {revision:view(written),fingerprint:binding.fingerprint};
+    });
+  }
+
+  async decideCatalog(user:AuthUser,sessionHash:string,input:CatalogQuoteDecisionRequest){
+    this.requireCatalog();
+    const parsed=catalogDecision.safeParse(input);
+    if(!parsed.success)throw bad('sto_catalog_decision');
+    const request=parsed.data;
+    return this.db.tx(async q=>{
+      const booking=await this.scope(q,user,request.bookingId,'customer',false);
+      if(booking.center_id!==request.centerId)throw forbidden();
+      await this.catalogSession(q,user,sessionHash);
+      const prior=await q.one<Stored>(selectRevision+' where r.booking_id=$1 and r.version=$2',[booking.id,request.version]);
+      if(!prior)throw conflict('sto_revision_changed');
+      const revision=view(prior), binding=await readCatalogQuoteBinding(q,booking.center_id,revision);
+      if(binding.kind!=='catalog'||binding.fingerprint!==request.fingerprint)throw conflict('sto_catalog_binding_changed');
+      if(prior.status===request.decision&&prior.decision_actor_id===user.id){
+        const ack=await q.one<{catalog_quote_fingerprint:string}>(`select catalog_quote_fingerprint
+          from sto_repair_revision_decisions where booking_id=$1 and version=$2`,[booking.id,request.version]);
+        if(ack?.catalog_quote_fingerprint!==request.fingerprint)throw conflict('sto_catalog_binding_changed');
+        await this.catalogSession(q,user,sessionHash);
+        return {revision,fingerprint:binding.fingerprint};
+      }
+      if(!active.has(booking.status))throw conflict('sto_revision_closed');
+      const last=await this.latest(q,booking.id);
+      if(!last||Number(last.version)!==request.version||
+        !canDecideCatalogQuote(user.id,{centerId:booking.center_id,bookingId:booking.id,revision:view(last),
+          quote:binding.quote,persistedFingerprint:binding.fingerprint,authority:{actorId:user.id,
+            centerId:booking.center_id,bookingId:booking.id,version:request.version,canDecide:true}},request))
+        throw conflict('sto_revision_changed');
+      await this.catalogSession(q,user,sessionHash);
+      await q.query(`insert into sto_repair_revision_decisions(booking_id,version,actor_id,decision,catalog_quote_fingerprint)
+        values ($1,$2,$3,$4,$5)`,[booking.id,request.version,user.id,request.decision,binding.fingerprint]);
+      const written=await this.latest(q,booking.id);
+      if(!written||Number(written.version)!==request.version||written.status!==request.decision||
+        written.decision_actor_id!==user.id)throw conflict('sto_revision_changed');
+      await this.catalogSession(q,user,sessionHash);
+      return {revision:view(written),fingerprint:binding.fingerprint};
+    });
+  }
+
+  async currentCatalog(user:AuthUser,sessionHash:string,id:string,side:Side){
+    this.requireCatalog();
+    return this.db.tx(async q=>{
+      const booking=await this.scope(q,user,id,side,false);
+      await this.catalogSession(q,user,sessionHash);
+      const latest=await this.latest(q,id);
+      const revision=latest?view(latest):null;
+      const binding=revision?await readCatalogQuoteBinding(q,booking.center_id,revision):null;
+      await this.catalogSession(q,user,sessionHash);
+      return {revision,binding};
+    });
+  }
+
   private async finalCandidate(q: Queryable, id: string, version: number, generation: number, booking: Booking) {
     if (!Number.isSafeInteger(version) || version < 1) throw bad('sto_revision_version');
     if (booking.status !== 'ready') throw conflict('sto_final_not_ready');
@@ -104,6 +239,8 @@ export class StoRepairRevisions {
     const last = await this.latest(q,id);
     if (!last || Number(last.version) !== version || last.status !== 'accepted')
       throw conflict('sto_final_revision_changed');
+    if(this.catalogProvider&&(await readCatalogQuoteBinding(q,booking.center_id,view(last))).kind==='catalog')
+      throw conflict('sto_catalog_final_not_enabled');
     return view(last);
   }
 
