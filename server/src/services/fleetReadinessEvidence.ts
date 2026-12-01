@@ -148,6 +148,7 @@ type MemberSnapshot={complete:boolean;organizationId:string;members:readonly Fle
 export interface HistoricalFleetMembership{
   read(q:Queryable,actor:AuthUser,organizationId:string,period:TimeWindow):Promise<MemberSnapshot|null>;
 }
+export type ConfirmedObservation=ReadinessEvidence&{observationId:string;sourceType:Observation['sourceType'];sourceRef:string};
 type EvidenceRow=Stored&{vehicle_id:string;observation_id:string;from_ms:number|string;to_ms:number|string;source_type:string;source_ref:string};
 export class FleetReadinessEvidenceSource{
   constructor(private readonly membership?:HistoricalFleetMembership){}
@@ -162,7 +163,7 @@ export class FleetReadinessEvidenceSource{
     const ids=[...new Set(m.members.map(v=>v.vehicleId))];
     if(m.members.some(v=>!id.safeParse(v.vehicleId).success||!Number.isSafeInteger(v.fromMs)||
       !Number.isSafeInteger(v.toMs)||v.fromMs<0||v.toMs<=v.fromMs))throw conflict('invalid_historical_membership');
-    if(!ids.length)return {period,members:m.members,evidence:[] as ReadinessEvidence[]};
+    if(!ids.length)return {period,members:m.members,evidence:[] as ConfirmedObservation[]};
     // Left join detects empty/orphan observation streams instead of silently
     // treating them as no evidence. Scope to authorized historical vehicle IDs.
     const rows=await q.query<EvidenceRow>(`select o.vehicle_id,o.observation_id,o.from_ms,o.to_ms,o.source_type,o.source_ref,
@@ -177,12 +178,12 @@ export class FleetReadinessEvidenceSource{
       if(!allowed.has(r.vehicle_id)||!id.safeParse(r.observation_id).success)throw conflict('invalid_readiness_scope');
       const k=JSON.stringify([r.vehicle_id,r.observation_id]),g=groups.get(k)??[];g.push(r);groups.set(k,g);
     }
-    const evidence:ReadinessEvidence[]=[];
+    const evidence:ConfirmedObservation[]=[];
     for(const g of groups.values()){
       const p=projectReadinessObservation(g,asOfMs),o=p.observation,first=g[0];
       if(g.some(r=>Number(r.from_ms)!==o.fromMs||Number(r.to_ms)!==o.toMs||r.source_type!==o.sourceType||r.source_ref!==o.sourceRef)||
         o.fromMs>=period.toMs||o.toMs<=period.fromMs)throw conflict('invalid_readiness_observation_index');
-      if(p.state==='confirmed')evidence.push({vehicleId:first.vehicle_id,fromMs:o.fromMs,toMs:o.toMs,state:o.state,confirmed:true});
+      if(p.state==='confirmed')evidence.push({vehicleId:first.vehicle_id,observationId:first.observation_id,sourceType:o.sourceType,sourceRef:o.sourceRef,fromMs:o.fromMs,toMs:o.toMs,state:o.state,confirmed:true});
     }
     return {period,members:m.members,evidence};
   }
