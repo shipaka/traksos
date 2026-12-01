@@ -26,6 +26,7 @@ type Row={sequence:number;event_id:string;actor_id:string;at_ms:string|number;pa
 type Projection=ReturnType<typeof projectFleetInternalRepair>;
 export interface FleetInternalRepairAuthorization{
   read(q:Queryable,actor:AuthUser,s:InternalRepairScope):Promise<void>;
+  listVehicle?(q:Queryable,actor:AuthUser,s:Omit<InternalRepairScope,'repairId'>):Promise<void>;
   // Must verify vehicle ownership, exact defect links, own personnel,
   // actual work/time and source documents. Reject any disguised external
   // service. Confirmation is independent of the reporter and requires a
@@ -83,7 +84,33 @@ export class FleetInternalRepairStore{
       await q.query('set transaction isolation level repeatable read read only');
       await acl.read(q,actor,s);
       const rows=await this.rows(q,s);if(!rows.length)throw notFound();
-      return {scope:s,repair:project(s,decodeFleetInternalRepairEvents(rows),this.clock())};
+      const events=decodeFleetInternalRepairEvents(rows);
+      return {scope:s,repair:project(s,events,this.clock()),events};
+    });
+  }
+  async list(actor:AuthUser,input:unknown){
+    if(!this.acl?.listVehicle||actor.status!=='active'||!id.safeParse(actor.id).success)throw forbidden();
+    const p=z.object({organizationId:id,vehicleId:id,after:id.nullable().default(null)}).strict().safeParse(input);
+    if(!p.success)throw bad('invalid_internal_repair_list');
+    const {after,...s}=p.data,acl=this.acl;
+    return this.db.tx(async q=>{
+      await q.query('set transaction isolation level repeatable read read only');
+      await acl.listVehicle!(q,actor,s);
+      const keys=await q.query<{repair_id:string}>(`select repair_id from fleet_internal_repairs
+        where organization_id=$1 and vehicle_id=$2 and ($3::uuid is null or repair_id>$3::uuid)
+        order by repair_id limit 21`,[s.organizationId,s.vehicleId,after]);
+      const page=keys.slice(0,20),now=this.clock(),items=[];let previous=after;
+      for(const row of page){
+        if(!id.safeParse(row.repair_id).success||(previous!==null&&row.repair_id<=previous))throw conflict('invalid_internal_repair_scope');
+        previous=row.repair_id;
+        const k={...s,repairId:row.repair_id};
+        await acl.read(q,actor,k);
+        const r=project(k,decodeFleetInternalRepairEvents(await this.rows(q,k)),now);
+        items.push({scope:k,recordType:r.recordType,state:r.state,version:r.version,description:r.description,
+          plannedEndMs:r.plannedEndMs,startedAtMs:r.startedAtMs,confirmedAtMs:r.confirmedAtMs,lastEventAtMs:r.lastEventAtMs,
+          overdue:r.overdue,defectCount:r.defectIds.length,roadworthinessAssessed:false});
+      }
+      return {scope:s,after,items,nextAfter:keys.length>20?page[page.length-1].repair_id:null};
     });
   }
   async append(actor:AuthUser,input:unknown,raw:unknown){
