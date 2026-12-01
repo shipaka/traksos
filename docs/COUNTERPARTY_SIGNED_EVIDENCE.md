@@ -1,0 +1,8 @@
+# P12-16 — authenticated internal counterparty evidence package
+
+Additive candidate for #339/#355/#330/#123, built on the existing source collection. No additional ledger, database migration, API or payment action.
+
+- The configured internal exporter signs the exact UTF-8 JSON bytes using Ed25519. The server pins a public key, source ID, key ID and organization scope; it never trusts these from a request. Format traksos-counterparty-evidence-v1 includes generatedAt, exact lookup (scopeId, counterpartyId, buyerInn), explicit coverage and at most 100 observations. The adapter verifies the signature before decoding/parsing, rejects mismatches, stale/future envelopes, duplicate evidence IDs, oversized payloads (>256 KiB) and observations dated after the envelope.
+- The existing source collector remains the strict field and authority boundary. Its independent per-field freshness policy still applies. No missing data is promoted to complete. Matching a signed package is not proof of account ownership, tax status or authorization to pay.
+- This is a proposed internal wire contract, not an FNS/Tochka API. No real key, exporter, bank or registry is configured. The retrieval provider must enforce size limits before allocation, transport authenticity, authorization, abort and retention. The adapter permits replay within the explicitly configured freshness window; revocation, key rotation and durable monotonic source revisions remain to be designed before production. Scope binding is to a single configured organization per adapter instance; multi-organization composition requires a reviewed scope registry.
+- Tests use synthetic data and generated keys. CI, typecheck and live integration have not been run. No change to production or document issuance.

@@ -1,0 +1,85 @@
+import { verify, type KeyObject } from 'node:crypto';
+import { z } from 'zod';
+import { COUNTERPARTY_REVIEW_MAX_OBSERVATIONS } from '../domain/counterpartyEvidence.ts';
+import type { CounterpartyLocalSource } from './counterpartySourceCollection.ts';
+
+type Lookup = Parameters<CounterpartyLocalSource['read']>[0];
+const opaque = z.string().min(1).max(160).refine(s => s.trim() === s && !/[\x00-\x1f\x7f]/.test(s));
+const timestamp = z.string().refine(s => {
+  const ms = Date.parse(s);
+  return Number.isFinite(ms) && new Date(ms).toISOString() === s;
+});
+const lookupSchema = z.object({
+  scopeId: opaque, counterpartyId: opaque, buyerInn: z.string().regex(/^(?:\d{10}|\d{12})$/),
+}).strict();
+// Detailed field validation remains with the existing source collector.
+const rowSchema = z.object({ evidenceId: opaque, observedAt: timestamp, values: z.unknown() }).strict();
+const envelope = z.object({
+  format: z.literal('traksos-counterparty-evidence-v1'),
+  sourceId: opaque, keyId: opaque, generatedAt: timestamp,
+  lookup: lookupSchema, coverage: z.enum(['complete', 'partial', 'unavailable']),
+  observations: z.array(rowSchema).max(COUNTERPARTY_REVIEW_MAX_OBSERVATIONS),
+}).strict();
+
+export const MAX_COUNTERPARTY_SIGNED_BYTES = 256 * 1024;
+export interface SignedCounterpartyPackage {
+  payload: Uint8Array;
+  signature: Uint8Array;
+}
+export interface SignedCounterpartyConfig {
+  sourceId: string;
+  scopeId: string;
+  keyId: string;
+  publicKey: KeyObject;
+  maxPackageAgeMs: number;
+  now: () => Date;
+  // Trusted server-side retrieval only, with transport limits and abort support.
+  readPackage: (lookup: Readonly<Lookup>, signal: AbortSignal) => Promise<SignedCounterpartyPackage | null>;
+}
+
+/** Internal adapter for authenticated stored packages. The signature proves
+ * possession of a pinned exporter key, NOT the authority or truth of records.
+ * An independently authorized source and field policy are still needed.
+ */
+export function createSignedCounterpartySource(config: SignedCounterpartyConfig): CounterpartyLocalSource {
+  const { sourceId, scopeId, keyId, publicKey, maxPackageAgeMs, now, readPackage } = config;
+  if (![sourceId, scopeId, keyId].every(v => opaque.safeParse(v).success) ||
+      publicKey.type !== 'public' || publicKey.asymmetricKeyType !== 'ed25519' ||
+      !Number.isSafeInteger(maxPackageAgeMs) || maxPackageAgeMs <= 0 ||
+      typeof now !== 'function' || typeof readPackage !== 'function') {
+    throw new Error('Invalid counterparty signed source configuration');
+  }
+  return {
+    sourceId,
+    async read(lookup, signal) {
+      const unavailable = () => ({ lookup: { ...lookup }, coverage: 'unavailable', observations: [] });
+      if (signal.aborted || !lookupSchema.safeParse(lookup).success || lookup.scopeId !== scopeId) return unavailable();
+      const requested = Object.freeze({ ...lookup });
+      try {
+        const pkg = await readPackage(requested, signal);
+        if (signal.aborted || !pkg || !(pkg.payload instanceof Uint8Array) ||
+            !(pkg.signature instanceof Uint8Array) || pkg.payload.byteLength === 0 ||
+            pkg.payload.byteLength > MAX_COUNTERPARTY_SIGNED_BYTES || pkg.signature.byteLength !== 64) return unavailable();
+        const payload = Buffer.from(pkg.payload);
+        const signature = Buffer.from(pkg.signature);
+        if (!verify(null, payload, publicKey, signature)) return unavailable();
+        const raw = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(payload);
+        const parsed = envelope.safeParse(JSON.parse(raw));
+        if (!parsed.success || signal.aborted) return unavailable();
+        const e = parsed.data;
+        const current = now().getTime();
+        const generated = Date.parse(e.generatedAt);
+        if (!Number.isFinite(current) || generated > current || current - generated > maxPackageAgeMs ||
+            e.sourceId !== sourceId || e.keyId !== keyId ||
+            e.lookup.scopeId !== requested.scopeId || e.lookup.counterpartyId !== requested.counterpartyId ||
+            e.lookup.buyerInn !== requested.buyerInn || e.coverage === 'unavailable' ||
+            e.observations.some(r => Date.parse(r.observedAt) > generated) ||
+            new Set(e.observations.map(r => r.evidenceId)).size !== e.observations.length) return unavailable();
+        // Downstream collector strictly validates values and source field permissions.
+        return { lookup: e.lookup, coverage: e.coverage, observations: e.observations };
+      } catch {
+        return unavailable();
+      }
+    },
+  };
+}
