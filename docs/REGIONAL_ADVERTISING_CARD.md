@@ -1,0 +1,9 @@
+# Regional advertising advisory card — P11-18 stage 4
+
+Standalone candidate for the existing regional demand workspace, using existing card/button styles and the optional T3 GET. Not mounted; no navigation, shared API, styling or current report changes. No automatic fetch, campaign action, export, storage or region/period filters. The fixed release is explicitly independent of the currently selected control point.
+
+The parent must supply a current server-authorized capability containing a session token, permission generation (scopeKey), exact approved release ID and region/service/period descriptor. No provider or capability endpoint is invented here; role-name inference and localStorage flags are insufficient. Change scopeKey on every authority change and remount on descriptor/token changes. The descriptor must itself be approved for disclosure. Server authorization remains mandatory for every read.
+
+The card strictly validates the closed DTO and rejects extra fields, mismatched release/scope, unfinished or expired periods, and unknown recommendations. It displays the coarse recommendation only, separately from any point report. Negative signal is not proof of sufficient supply. Results are memory-only; foreground, connectivity, page lifecycle, auth events and generation checks invalidate old replies. An expiry timer removes stale output. Existing transport has no request cancellation and same-token ABA protection is being handled separately; parent authority changes, actual native lifecycle and cross-tab races still require integrated verification.
+
+Six pure client regression scenarios authored, not run or typechecked. No browser/Android acceptance claim. Actual canonical data, immutable publication, disclosure approval, durable budget, live permission provider, capability discovery and parent mount are prerequisites. Do not mount until these are reviewed and exact-head CI succeeds. No main/VPS changes or manual CI.
