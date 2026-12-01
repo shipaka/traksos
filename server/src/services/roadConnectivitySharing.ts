@@ -5,7 +5,7 @@ import {type RoadCustomerOrder,RoadConnectivityNotes,type ConnectivityPolicy} fr
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const ACTIVE=new Set(['accepted','en_route','arrived','working','awaiting_confirmation']);
 const ROAD=new Set(['electric','diag','air','autonomy','tyre','hydraulics','tow']);
-type NoteRow={request_id:string;observation:'weak'|'none'|'restored';observed_at:Date|string;recorded_at:Date|string};
+type NoteRow={request_id:string;observation:'weak'|'none'|'restored';observed_at:Date|string;recorded_at:Date|string;share_blocked:boolean};
 type Grant={performer_id:string;revoked_at:Date|string|null};
 type Order=RoadCustomerOrder;
 function open(o:Order){return ROAD.has(o.service)&&ACTIVE.has(o.status)&&!!o.performer_id;}
@@ -29,7 +29,7 @@ export class RoadConnectivitySharing{
       and (u.admin_preview_until is null or u.admin_preview_until>now()) for share of p,u`,[id,kind]);
   }
   private latest(q:Queryable,account:string,order:string){
-    return q.one<NoteRow>(`select request_id,observation,observed_at,recorded_at from road_connectivity_notes
+    return q.one<NoteRow>(`select request_id,observation,observed_at,recorded_at,share_blocked from road_connectivity_notes
       where order_id=$1 and account_id=$2 order by observed_at desc,recorded_at desc,request_id desc limit 1`,[order,account]);
   }
   private grant(q:Queryable,account:string,order:string,note:string){
@@ -42,7 +42,8 @@ export class RoadConnectivitySharing{
       const n=await this.latest(q,account,orderId);
       if(!n)return {latest:null};
       const g=await this.grant(q,account,orderId,n.request_id);
-      const target=open(o)&&this.fresh(n)&&o.performer_id&&await this.eligible(q,o.performer_id,o.service)?o.performer_id:null;
+      const target=open(o)&&!n.share_blocked&&this.fresh(n)&&o.performer_id&&
+        await this.notes.currentVehicleScope(q,o)&&await this.eligible(q,o.performer_id,o.service)?o.performer_id:null;
       return {latest:{id:n.request_id,...observation(n),target,
         shared:!!g&&!g.revoked_at,canGrant:!g&&!!target}};
     });
@@ -55,7 +56,7 @@ export class RoadConnectivitySharing{
     if(!revoke&&!grant)throw bad('bad_road_share');
     return this.db.tx(async q=>{
       const o=await this.notes.authorizeCustomer(q,account,orderId,session);
-      const n=await q.one<NoteRow>(`select request_id,observation,observed_at,recorded_at from road_connectivity_notes
+      const n=await q.one<NoteRow>(`select request_id,observation,observed_at,recorded_at,share_blocked from road_connectivity_notes
         where order_id=$1 and account_id=$2 and request_id=$3`,[orderId,account,noteId]);
       if(!n)throw notFound();
       const g=await this.grant(q,account,orderId,noteId);
@@ -65,7 +66,7 @@ export class RoadConnectivitySharing{
         return {id:noteId,shared:false};
       }
       if(!open(o)||o.performer_id!==v.performerId||!o.performer_id||
-        !this.fresh(n)||!await this.eligible(q,o.performer_id,o.service))throw conflict('road_share_unavailable');
+        n.share_blocked||!this.fresh(n)||!await this.notes.currentVehicleScope(q,o)||!await this.eligible(q,o.performer_id,o.service))throw conflict('road_share_unavailable');
       if((await this.latest(q,account,orderId))?.request_id!==noteId)throw conflict('road_share_not_latest');
       if(g){
         if(g.revoked_at||g.performer_id!==o.performer_id)throw conflict('road_share_previous_decision');
@@ -88,6 +89,7 @@ export class RoadConnectivitySharing{
       if(!s)throw new HttpError(401,'unauthorized');
       // At most the two canonical customer actors. A new assignee never sees an
       // earlier grant; a former driver must still satisfy current assignment.
+      if(!await this.notes.currentVehicleScope(q,o))return {reports:[]};
       const ids=[...new Set([o.client_id,o.created_by])];
       const out:ReturnType<typeof observation>[]=[];
       for(const author of ids){
@@ -104,7 +106,7 @@ export class RoadConnectivitySharing{
             and ($3::uuid is null or id=$3::uuid) limit 1 for share`,[o.client_id,author,o.vehicle_id]))continue;
         }
         const n=await this.latest(q,author,orderId);
-        if(!n||!this.fresh(n))continue;
+        if(!n||n.share_blocked||!this.fresh(n))continue;
         const g=await this.grant(q,author,orderId,n.request_id);
         if(g&&!g.revoked_at&&g.performer_id===account)out.push(observation(n));
       }
