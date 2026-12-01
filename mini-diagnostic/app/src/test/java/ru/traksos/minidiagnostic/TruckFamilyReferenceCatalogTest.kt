@@ -6,7 +6,7 @@ import org.junit.Test
 class TruckFamilyReferenceCatalogTest {
     @Test fun allRowsAreUniqueAndSourced() {
         val all=TruckFamilyReferenceCatalog.entries+TruckFamilyReferenceCatalog.northAmericaVolvoExamples
-        assertEquals(27,all.size)
+        assertEquals(37,all.size)
         assertEquals(all.size,all.map { it.id }.distinct().size)
         assertTrue(all.all { it.source.startsWith("https://") && it.scope.isNotBlank() })
     }
@@ -32,15 +32,27 @@ class TruckFamilyReferenceCatalogTest {
         val c=TruckFamilyReferenceCatalog
         assertEquals(listOf("КАМАЗ-910"),c.modelReferences("КамАЗ","К5",TruckSystem.ENGINE).map { it.name })
         assertTrue(c.modelReferences("КамАЗ","К3",TruckSystem.ENGINE).isEmpty())
-        assertEquals(2,c.modelReferences("FAW","J6",TruckSystem.ENGINE).size)
+        assertEquals(3,c.modelReferences("FAW","J6",TruckSystem.ENGINE).size)
         assertTrue(c.modelReferences("FAW","J7",TruckSystem.ENGINE).isEmpty())
         assertTrue(c.modelReferences("SITRAK","C9H",TruckSystem.ENGINE).isEmpty())
         assertTrue(c.modelReferences("Shacman","X3000",TruckSystem.BRAKES).isEmpty())
     }
+    @Test fun chinesePowertrainVariantsStayModelScoped(){
+        val c=TruckFamilyReferenceCatalog
+        assertEquals(setOf("CA12TAX160M","CA12TAX210M","CA12TAX230M"),
+            c.modelReferences("FAW","J6",TruckSystem.TRANSMISSION).map{it.name}.toSet())
+        assertTrue(c.modelReferences("FAW","J7",TruckSystem.TRANSMISSION).isEmpty())
+        for(f in listOf("F3000","X5000","X6000")){
+            assertEquals("Weichai / Cummins",c.modelReferences("Shacman",f,TruckSystem.ENGINE).single().name)
+            assertTrue(c.modelReferences("Shacman",f,TruckSystem.BRAKES).isEmpty())
+        }
+        assertEquals("FAST MT (10/12)",c.modelReferences("Shacman","F3000",TruckSystem.TRANSMISSION).single().name)
+        assertFalse(TruckCatalog.liveReadAllowed())
+    }
     @Test fun newMarketReferencesAreNotEcuSignatures() {
         val ids=setOf("КамАЗ","МАЗ","IVECO","SITRAK","HOWO","FAW","Shacman")
         val rows=TruckFamilyReferenceCatalog.entries.filter { it.maker in ids }
-        assertEquals(13,rows.size)
+        assertEquals(23,rows.size)
         assertTrue(rows.all { it.type==TruckReferenceType.POWERTRAIN_FAMILY })
         assertFalse(TruckCatalog.liveReadAllowed())
     }

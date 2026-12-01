@@ -67,7 +67,27 @@ object TruckFamilyReferenceCatalog {
         TruckFamilyReference("shacman-x3000-weichai","Shacman",setOf("X3000"),TruckSystem.ENGINE,
             "Weichai / Cummins",TruckReferenceType.POWERTRAIN_FAMILY,"Варианты поставщиков двигателя X3000; конкретный двигатель и ECU не установлены.","https://shacman.com/product/3000-series/x3000/"),
         TruckFamilyReference("shacman-x3000-fast-zf","Shacman",setOf("X3000"),TruckSystem.TRANSMISSION,
-            "FAST / ZF",TruckReferenceType.POWERTRAIN_FAMILY,"Варианты поставщиков КПП X3000; наличие контроллера и тип коробки проверить.","https://shacman.com/product/3000-series/x3000/")
+            "FAST / ZF",TruckReferenceType.POWERTRAIN_FAMILY,"Варианты поставщиков КПП X3000; наличие контроллера и тип коробки проверить.","https://shacman.com/product/3000-series/x3000/"),
+        TruckFamilyReference("faw-j6-ca6dl3","FAW",setOf("J6"),TruckSystem.ENGINE,
+            "CA6DL3-37E5",TruckReferenceType.POWERTRAIN_FAMILY,"Экспортный CA4250 6×4, 9 л; конкретный вариант, не идентификация ЭБУ.","https://www.faw.com/fawen/ppycp7968/467313/467307/627746/index.html"),
+        TruckFamilyReference("faw-j6-ca12tax160m","FAW",setOf("J6"),TruckSystem.TRANSMISSION,
+            "CA12TAX160M",TruckReferenceType.POWERTRAIN_FAMILY,"Экспортный CA4250 6×4, 9 л; наличие отдельного TCU не установлено.","https://www.faw.com/fawen/ppycp7968/467313/467307/627746/index.html"),
+        TruckFamilyReference("faw-j6-ca12tax210m","FAW",setOf("J6"),TruckSystem.TRANSMISSION,
+            "CA12TAX210M",TruckReferenceType.POWERTRAIN_FAMILY,"Экспортный CA4250 6×2R, 11 л; наличие отдельного TCU не установлено.","https://www.faw.com/fawen/ppycp7968/467313/467307/627753/index.html"),
+        TruckFamilyReference("faw-j6-ca12tax230m","FAW",setOf("J6"),TruckSystem.TRANSMISSION,
+            "CA12TAX230M",TruckReferenceType.POWERTRAIN_FAMILY,"Экспортный CA4250 6×4, 13 л; наличие отдельного TCU не установлено.","https://www.faw.com/fawen/ppycp7968/467313/467307/627759/index.html"),
+        TruckFamilyReference("shacman-f3000-engines","Shacman",setOf("F3000"),TruckSystem.ENGINE,
+            "Weichai / Cummins",TruckReferenceType.POWERTRAIN_FAMILY,"Варианты двигателей по спецификации F3000; конкретный ЭБУ зависит от комплектации.","https://www.shacman.com/product/3000-series/f3000/"),
+        TruckFamilyReference("shacman-f3000-transmission","Shacman",setOf("F3000"),TruckSystem.TRANSMISSION,
+            "FAST MT (10/12)",TruckReferenceType.POWERTRAIN_FAMILY,"Механическая КПП по спецификации; наличие TCU не предполагается.","https://www.shacman.com/product/3000-series/f3000/"),
+        TruckFamilyReference("shacman-x5000-engines","Shacman",setOf("X5000"),TruckSystem.ENGINE,
+            "Weichai / Cummins",TruckReferenceType.POWERTRAIN_FAMILY,"Варианты двигателей по спецификации X5000; конкретный ЭБУ зависит от комплектации.","https://www.shacman.com/product/5000-series/x5000/"),
+        TruckFamilyReference("shacman-x5000-transmission","Shacman",setOf("X5000"),TruckSystem.TRANSMISSION,
+            "FAST / Eaton / ZF",TruckReferenceType.POWERTRAIN_FAMILY,"Варианты механических и автоматизированных КПП; конкретный контроллер не установлен.","https://www.shacman.com/product/5000-series/x5000/"),
+        TruckFamilyReference("shacman-x6000-engines","Shacman",setOf("X6000"),TruckSystem.ENGINE,
+            "Weichai / Cummins",TruckReferenceType.POWERTRAIN_FAMILY,"Варианты двигателей по спецификации X6000; конкретный ЭБУ зависит от комплектации.","https://www.shacman.com/product/6000-series/x6000/"),
+        TruckFamilyReference("shacman-x6000-transmission","Shacman",setOf("X6000"),TruckSystem.TRANSMISSION,
+            "FAST / Eaton / ZF",TruckReferenceType.POWERTRAIN_FAMILY,"Варианты механических и автоматизированных КПП; конкретный контроллер не установлен.","https://www.shacman.com/product/6000-series/x6000/")
     )
     fun modelReferences(maker: String, family: String, system: TruckSystem) =
         entries.filter { it.maker==maker && family in it.families && it.system==system }
