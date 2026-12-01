@@ -90,3 +90,26 @@ test('oversized command and unsupported payment endpoints are rejected',async()=
   assert.equal(r.match('POST',prefix+'/station/invoice'),null);
   assert.deepEqual(calls,[]);
 });
+
+test('none snapshot is scope-bound and post-transaction revocation suppresses response',async()=>{
+  let reads=0,revoked=false;
+  const q={
+    async one(sql:string){
+      if(sql.includes('from users'))return {id:actorId,roles:['client'],owner_id:null};
+      if(sql.includes('from service_bookings where'))return {id:bookingId,client_id:actorId,center_id:centerId,status:'diagnostics'};
+      if(sql.includes('from sessions'))return {ok:1};
+      if(sql.includes('from sto_repair_revisions'))return null;
+      throw Error('unexpected query '+sql);
+    },
+  } as unknown as Queryable;
+  const db={driver:'pg',async one(){reads++;return {ok:!revoked||reads===1};},
+    async tx<T>(fn:(q:Queryable)=>Promise<T>){return fn(q);}} as unknown as Db;
+  const r=new Router();
+  registerStoCatalogQuoteRoutes(r,db,{enabled:true,provider,budget:{async consume(){return true;}}});
+  assert.deepEqual(await invoke(r,'GET','/customer/current',ctx('client',{},'centerId='+centerId)),
+    {centerId,bookingId,bookingStatus:'diagnostics',kind:'none'});
+  assert.equal(reads,2);
+  reads=0;revoked=true;
+  await assert.rejects(invoke(r,'GET','/customer/current',ctx('client',{},'centerId='+centerId)),{status:403});
+  assert.equal(reads,2);
+});
