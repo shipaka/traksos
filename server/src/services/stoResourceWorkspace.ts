@@ -97,7 +97,7 @@ export class StoResourceWorkspace{
       for(const w of workers){
         const recorded=await readWorkerSchedule(q,scope,w.id,w.membershipId,days[0],days[31]);
         const own=work.filter(a=>a.workerId===w.id).map(a=>({from:Date.parse(a.from),until:Date.parse(a.until)}));
-        schedules.push({workerId:w.id,days:days.map(day=>{
+        schedules.push({workerId:w.id,membershipId:w.membershipId,days:days.map(day=>{
           const start=shiftDayStart(day),candidate=recorded.find(d=>d.day===day);
           // A shortened current membership cannot revive old schedule evidence.
           const current=candidate&&start+dayMs>Math.max(w.from,since)&&(w.until===null||start<w.until)&&
