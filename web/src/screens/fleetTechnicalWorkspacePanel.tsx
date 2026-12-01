@@ -55,7 +55,8 @@ function Session(p:Props){
     else latest.current.openSheets?.(scope);
   };
   const rows=filterTechnicalQueue(report?.defects?.queue??[],{query,priority,status,overdue,unassigned});
-  const d=report?.defects,r=report?.readiness,s=report?.stock,b=report?.purchases;
+  const d=report?.defects,r=report?.readiness,s=report?.stock,b=report?.purchases,plan=report?.planning;
+  const taskLabels={planned:'Запланирована',assigned:'Назначена',accepted:'Принята'};
   return <section className="card stack" aria-label="Технический рабочий стол">
     <b>{p.request.audience==='mechanic'?'Рабочий стол механика':'Техническое состояние автопарка'}</b>
     <button className="btn ghost small" type="button" disabled={busy} onClick={()=>void load()}>{report?'Обновить сводку':'Показать сводку'}</button>
@@ -86,6 +87,17 @@ function Session(p:Props){
         </article>)}
         {d.more&&<span className="note">Есть другие неисправности. Полный реестр открывается отдельно.</span>}
       </>:<span>Реестр неисправностей недоступен.</span>}
+      {report.planningEnabled&&<><b>Плановое обслуживание</b>{plan?<>
+        <Coverage complete={plan.complete}/><Metric label="Активные плановые задачи" value={plan.observedOpen}/>
+        <Metric label="Просроченные задачи" value={plan.observedOverdue}/><Metric label="Принятые задачи" value={plan.observedAccepted}/>
+        {report.audience==='owner'&&<Metric label="Без ответственного" value={plan.observedUnassigned}/>}
+        {!plan.queue.length&&<span className="note">{plan.complete?'Активных доступных задач нет.':'В доступной выборке задач нет.'}</span>}
+        {plan.queue.map(t=><article key={t.key} className="card stack"><b>{t.vehicleLabel} · {t.componentLabel}</b>
+          <span>{taskLabels[t.state]}{t.overdue?' · Просрочена':''}</span>
+          <span className="note">{t.plannedAtMs===null?'Плановая дата не указана':'План: '+date(t.plannedAtMs)+' (МСК)'}</span>
+          {p.openVehicle&&<button type="button" className="btn ghost small" onClick={()=>{if(current()&&report.planning?.queue.some(x=>x.key===t.key))latest.current.openVehicle?.({organizationId:p.request.organizationId,vehicleId:t.vehicleId});}}>Автомобиль</button>}
+        </article>)}{plan.more&&<span className="note">Показаны первые 50 задач.</span>}
+      </>:<span>Плановые задачи сейчас недоступны.</span>}</>}
       {report.audience==='owner'&&<>
         <b>Техническая готовность</b>
         {r?<><span className="note">{date(r.period.fromMs)} — {date(r.period.toMs)} (МСК). Готовность рассчитана по известному времени; покрытие показано отдельно.</span>

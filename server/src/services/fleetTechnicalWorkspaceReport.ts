@@ -1,3 +1,4 @@
+import type {buildComponentPlanningQueue} from '../domain/componentPlanningQueue.ts';
 import {z} from 'zod';
 import type {Db,Queryable} from '../db/index.ts';
 import {bad,conflict,forbidden,type AuthUser} from '../http/router.ts';
@@ -15,7 +16,7 @@ export type TechnicalWorkspaceRequest=z.infer<typeof request>;
 // asOfMs; unavailable data is null, partial data complete:false.
 export interface FleetTechnicalWorkspaceSource{
   read(q:Queryable,actor:AuthUser,request:TechnicalWorkspaceRequest,asOfMs:number):Promise<{
-    authorizedAudience:WorkspaceAudience;snapshot:WorkspaceInput}>;
+    authorizedAudience:WorkspaceAudience;snapshot:WorkspaceInput;planning?:ReturnType<typeof buildComponentPlanningQueue>|null}>;
 }
 export class FleetTechnicalWorkspaceReport{
   constructor(private readonly db:Db,private readonly source?:FleetTechnicalWorkspaceSource,private readonly clock:()=>number=Date.now){}
@@ -33,7 +34,11 @@ export class FleetTechnicalWorkspaceReport{
       if(result.authorizedAudience!==req.audience||s.audience!==req.audience||s.organizationId!==req.organizationId)throw forbidden();
       if(s.asOfMs!==now||(s.readiness!==null&&(!req.period||s.readiness.period.fromMs!==req.period.fromMs||s.readiness.period.toMs!==req.period.toMs)))
         throw conflict('invalid_technical_workspace_snapshot');
-      try{return buildFleetTechnicalWorkspace(s);}
+      try{
+        const summary=buildFleetTechnicalWorkspace(s),p=result.planning;
+        if(p&&(p.organizationId!==req.organizationId||p.audience!==req.audience||p.asOfMs!==now))throw new Error('planning_scope');
+        return {...summary,...(p===undefined?{}:{planning:p})};
+      }
       catch{throw conflict('invalid_technical_workspace_snapshot');}
     });
   }

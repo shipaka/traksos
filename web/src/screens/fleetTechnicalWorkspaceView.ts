@@ -1,3 +1,4 @@
+import {decodeComponentPlanning} from './componentPlanningView.ts';
 import {statuses,priorities,type Status,type Priority} from './fleetDefectView.ts';
 export type TechnicalRequest={organizationId:string;audience:'mechanic'|'owner';period:{fromMs:number;toMs:number}|null};
 export type QueueItem={vehicleId:string;vehicleLabel:string;defectId:string;description:string;
@@ -59,7 +60,9 @@ export function decodeTechnicalWorkspace(raw:unknown,req:TechnicalRequest){
   }
   if(stock&&(stock.observedShortageSkuCount+stock.observedUnknownSkuCount>stock.observedSkuCount||
     (stock.complete&&stock.observedUnknownSkuCount!==0)))return null;
-  return {organizationId:req.organizationId,audience:req.audience,asOfMs:raw.asOfMs,vehicles,defects,purchases,stock,readiness:ready};
+  const planning=raw.planning===undefined||raw.planning===null?null:decodeComponentPlanning(raw.planning,req,raw.asOfMs);
+  if(raw.planning!==undefined&&raw.planning!==null&&!planning)return null;
+  return {organizationId:req.organizationId,audience:req.audience,asOfMs:raw.asOfMs,vehicles,defects,purchases,stock,readiness:ready,planning,planningEnabled:raw.planning!==undefined};
 }
 export function filterTechnicalQueue(items:readonly QueueItem[],f:{query:string;priority:Priority|'all';status:QueueItem['status']|'all';overdue:boolean;unassigned:boolean}){
   const q=f.query.trim().toLocaleLowerCase('ru-RU');
