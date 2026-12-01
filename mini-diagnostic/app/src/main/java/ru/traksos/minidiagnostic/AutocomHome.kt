@@ -484,8 +484,9 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 if (!busy && benchState.result != null) {
                     val bt=liveMetadata
                     val usb=usbMetadata
-                    if(bt!=null&&usb!=null){
-                        val compared=remember(usb,bt){AutocomBenchComparison.compare(usb,bt)}
+                    val comparison=remember(usb,bt){if(usb!=null&&bt!=null)AutocomBenchComparison.compare(usb,bt)else null}
+                    if(comparison!=null){
+                        val compared=comparison
                         Text(when(compared.outcome){
                             BenchComparisonOutcome.MATCHING_OBSERVATIONS -> "USB и Bluetooth: метаданные совпадают"
                             BenchComparisonOutcome.CONFLICT -> "USB и Bluetooth: расхождение"
@@ -500,12 +501,17 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                             when (lastMode) { "metadata" -> metadataConfirm = true; "passive" -> listenConfirm = true; else -> runProbe("link") }
                         }, modifier = Modifier.fillMaxWidth()) { Text("Повторить проверку") }
                     }
-                    var copied by remember(status) { mutableStateOf(false) }
+                    var copied by remember(status,comparison) { mutableStateOf(false) }
                     TextButton(onClick = {
                         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
                         if (clipboard != null) {
-                            clipboard.setPrimaryClip(ClipData.newPlainText("TrakSOS Autocom", lastReport.ifBlank { status }))
-                            copied = true
+                            val outcome=benchState.result?.outcome
+                            if(outcome!=null){
+                                val report=AutocomSupportReport.render(BuildConfig.VERSION_CODE,lastMode,outcome,
+                                    bt,usb,comparison,lastReport.ifBlank { status })
+                                clipboard.setPrimaryClip(ClipData.newPlainText("TrakSOS Autocom",report))
+                                copied = true
+                            }
                         }
                     }) { Text(if (copied) "Отчёт скопирован" else "Скопировать отчёт") }
                 }
