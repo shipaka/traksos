@@ -1,4 +1,4 @@
-import {type LocalFence,localCurrent,requireLocalCurrent,watchLocalFence} from './roadConnectivityLocalFence.ts';
+import {type LocalFence,localCurrent,requireLocalCurrent} from './roadConnectivityLocalFence.ts';
 import { type ConnectivityNote, type NoteScope, scopeKey, parseNote, sameNote } from './roadConnectivityNote.ts';
 const DB_NAME = 'traksos-road-connectivity';
 const STORE = 'pending';
@@ -7,6 +7,7 @@ import {type SealedRoadNote,sealRoadNote,openRoadNote} from './roadConnectivityC
 import {type RecoverySnapshot,recoverySnapshot,sameRecoverySnapshot,requiresLocalRecovery} from './roadConnectivityRecovery.ts';
 import {type RoadLocalSession,localSessionKey,belongsToRoadSession} from './roadConnectivitySession.ts';
 import {notifyRoadLocalWake} from './roadConnectivityWake.ts';
+import {boundedRoadOperation,ROAD_OPEN_MS,ROAD_TX_MS,ROAD_CRYPTO_MS} from './roadConnectivityDeadline.ts';
 const REVOKED='revokedSessions';
 export type RoadStorageFence=LocalFence&Readonly<{storageKey:CryptoKey;session:RoadLocalSession}>;
 export type RoadLocalRecovery=Readonly<{discard:()=>Promise<boolean>}>;
@@ -22,51 +23,71 @@ function parseRow(raw:unknown,scope:NoteScope,fence:RoadStorageFence):SealedSnap
   const snapshot=recoverySnapshot(raw,scope);
   return snapshot?.kind==='sealed'&&(!snapshot.sessionTag||snapshot.sessionTag===fence.session.sessionTag)?snapshot:null;
 }
-function open(): Promise<IDBDatabase> {
-  return new Promise((resolve, reject) => {
+function open(fence?:RoadStorageFence): Promise<IDBDatabase> {
+  return boundedRoadOperation('open',ROAD_OPEN_MS,guard=>new Promise<IDBDatabase>((resolve,reject)=>{
     let blocked=false;
-    const req = indexedDB.open(DB_NAME, 2);
-    req.onupgradeneeded = () => {
+    const req=indexedDB.open(DB_NAME,2);
+    req.onupgradeneeded=()=>{
+      if(!guard.active()||blocked||(fence&&!localCurrent(fence))){
+        try{req.transaction?.abort();}catch{/* upgrade already ended */}
+        return;
+      }
       if(!req.result.objectStoreNames.contains(STORE))req.result.createObjectStore(STORE,{keyPath:'key'});
       if(!req.result.objectStoreNames.contains(REVOKED))req.result.createObjectStore(REVOKED,{keyPath:'key'});
     };
-    req.onsuccess = () => {
+    req.onsuccess=()=>{
       const db=req.result;
-      if(blocked){db.close();return;}
+      if(!guard.active()||blocked||(fence&&!localCurrent(fence))){
+        db.close();reject(Error('Local note context changed'));return;
+      }
       db.onversionchange=()=>db.close();
       resolve(db);
     };
-    req.onerror = () => reject(req.error);
-    req.onblocked = () => {blocked=true;reject(new Error('Local note store blocked'));};
-  });
+    req.onerror=()=>reject(req.error??Error('Local note store unavailable'));
+    req.onblocked=()=>{blocked=true;reject(Error('Local note store blocked'));};
+  }),fence?.signal);
 }
-async function transaction<T>(mode: IDBTransactionMode,
-  work: (store: IDBObjectStore, result: (value: T) => void, abort: () => void, current:()=>boolean, revoked:IDBObjectStore) => void,
-  fence?:RoadStorageFence): Promise<T> {
+async function transaction<T>(mode:IDBTransactionMode,
+  work:(store:IDBObjectStore,result:(value:T)=>void,abort:()=>void,current:()=>boolean,revoked:IDBObjectStore)=>void,
+  fence?:RoadStorageFence):Promise<T>{
   if(fence)requireLocalCurrent(fence);
-  const db = await open();
-  try {
+  const db=await open(fence);
+  try{
     if(fence)requireLocalCurrent(fence);
-    const result=await new Promise<T>((resolve, reject) => {
-      const tx = db.transaction([STORE,REVOKED], mode);
-      let value: T;
-      const current=()=>!fence||localCurrent(fence);
-      const abort=()=>{try{tx.abort();}catch{/* already finished */}};
-      const stop=fence?watchLocalFence(fence,abort):()=>{};
-      tx.oncomplete = () => {stop();resolve(value);};
-      tx.onerror = tx.onabort = () => {stop();reject(tx.error ?? new Error('Local note operation failed'));};
-      try {
+    const result=await boundedRoadOperation<T>(mode==='readonly'?'read':'write',ROAD_TX_MS,guard=>new Promise<T>((resolve,reject)=>{
+      const tx=db.transaction([STORE,REVOKED],mode);
+      let value:T,hasValue=false;
+      const current=()=>guard.active()&&(!fence||localCurrent(fence));
+      const abort=()=>{try{tx.abort();}catch{/* commit may already have occurred */}};
+      guard.onCancel(abort);
+      tx.oncomplete=()=>{
+        if(!guard.active())return;
+        if(!hasValue){reject(Error('Local note result unavailable'));return;}
+        resolve(value);
+      };
+      tx.onabort=()=>reject(tx.error??Error('Local note operation aborted'));
+      // IDB request error normally aborts the transaction; do not resolve
+      // merely on an individual request's success or failure.
+      tx.onerror=()=>{};
+      try{
         const revoked=tx.objectStore(REVOKED);
-        const run=()=>{if(!current()){abort();return;}work(tx.objectStore(STORE),next=>{value=next;},abort,current,revoked);};
+        const run=()=>{
+          if(!current()){abort();return;}
+          try{work(tx.objectStore(STORE),next=>{if(current()){value=next;hasValue=true;}else abort();},abort,current,revoked);}
+          catch(err){abort();reject(err);}
+        };
         if(!fence){run();return;}
         const check=revoked.get(localSessionKey(fence.session));
-        check.onsuccess=()=>{if(check.result!==undefined||!current()){abort();return;}try{run();}catch(err){stop();abort();reject(err);}};
-      }
-      catch (err) { stop();abort();reject(err); }
-    });
+        check.onsuccess=()=>{if(check.result!==undefined||!current()){abort();return;}run();};
+      }catch(err){abort();reject(err);}
+    }),fence?.signal);
     if(fence)requireLocalCurrent(fence);
     return result;
-  } finally { db.close(); }
+  }finally{db.close();}
+}
+function cryptoBound<T>(fence:RoadStorageFence,work:()=>Promise<T>):Promise<T>{
+  requireLocalCurrent(fence);
+  return boundedRoadOperation('crypto',ROAD_CRYPTO_MS,()=>work(),fence.signal);
 }
 /** Fresh durable check, also used after asynchronous crypto and before send.
  * A later revocation can still race with a network request; server ACL is mandatory. */
@@ -92,7 +113,7 @@ export async function readPending(scope:NoteScope,fence:RoadStorageFence):Promis
   const sealed=await readSealed(scope,fence);
   requireLocalCurrent(fence);
   if(!sealed)return null;
-  const note=await openRoadNote(sealed.sealed,scope,fence.storageKey);
+  const note=await cryptoBound(fence,()=>openRoadNote(sealed.sealed,scope,fence.storageKey));
   await assertRoadLocalSession(scope,fence);
   return note;
 }
@@ -103,7 +124,7 @@ export async function savePending(scope:NoteScope,note:ConnectivityNote,
   const clean=parseNote(note,scope);
   if(!clean||!localCurrent(fence))throw Error('Invalid local note or session');
   const key=scopedKey(scope,fence);
-  const candidate=await sealRoadNote(clean,scope,fence.storageKey);
+  const candidate=await cryptoBound(fence,()=>sealRoadNote(clean,scope,fence.storageKey));
   requireLocalCurrent(fence);
   const selected=await transaction<SealedSnapshot>('readwrite',(store,result,abort,current)=>{
     const req=store.get(key);
@@ -123,7 +144,7 @@ export async function savePending(scope:NoteScope,note:ConnectivityNote,
     };
   },fence);
   requireLocalCurrent(fence);
-  const stored=await openRoadNote(selected.sealed,scope,fence.storageKey);
+  const stored=await cryptoBound(fence,()=>openRoadNote(selected.sealed,scope,fence.storageKey));
   await assertRoadLocalSession(scope,fence);
   if(!sameNote(stored,clean))throw Error('Different unresolved note already exists');
   return stored;
@@ -169,7 +190,7 @@ export async function prepareLocalRecovery(scope:NoteScope,fence:RoadStorageFenc
   },fence);
   requireLocalCurrent(fence);
   if(!snapshot)return null;
-  const needsRecovery=await requiresLocalRecovery(snapshot,fixedScope,fence.storageKey);
+  const needsRecovery=await cryptoBound(fence,()=>requiresLocalRecovery(snapshot,fixedScope,fence.storageKey));
   requireLocalCurrent(fence);
   if(!needsRecovery)return null;
   let used=false;
@@ -200,6 +221,7 @@ export async function revokeRoadLocalSession(session:RoadLocalSession):Promise<n
     let removed=0;
     const cursor=store.openCursor();
     cursor.onsuccess=()=>{
+      if(!_current()){_abort();return;}
       const c=cursor.result;
       if(!c){result(removed);return;}
       if(belongsToRoadSession(c.value,c.primaryKey,fixed)){c.delete();removed++;}
