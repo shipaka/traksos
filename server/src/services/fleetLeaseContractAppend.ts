@@ -88,7 +88,8 @@ export async function appendFleetLeaseContract(db:Db,caller:LeaseCalendarSession
         if(last?.state==='confirmed'&&candidate.state==='unconfirmed'||
           candidate.state==='ended'&&last?.state!=='confirmed')reject();
       }
-      const nextRows=replay?rows:[...rows,candidate];
+      // Validate the replay payload itself, including null vs missing fields.
+      const nextRows=replay?rows.map(r=>r.contractId===candidate.contractId&&r.revision===candidate.revision?candidate:r):[...rows,candidate];
       if(projectLeaseContractEvidence({...input,rows:nextRows},()=>true).status!=='complete')reject();
       // Conservative single non-ended contract per vehicle for the pilot.
       const latest=new Map<string,LeaseContractEvidence>();
