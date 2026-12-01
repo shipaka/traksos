@@ -4,6 +4,23 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class AutocomMetadataExchangeTest {
+    @Test fun bareIdentityNumbersAreAcceptedOnlyForMetadata() {
+        val serial = AutocomMetadataExchange()
+        serial.begin(BenchMetaKey.SERIAL, 0)
+        assertEquals(BenchMetaObservation(BenchMetaKey.SERIAL,"100251",null),
+            serial.feed("*100251\r".toByteArray(),1).observation)
+        val fw = AutocomMetadataExchange()
+        fw.begin(BenchMetaKey.FIRMWARE, 0)
+        assertEquals(BenchMetaObservation(BenchMetaKey.FIRMWARE,"1622",null),
+            fw.feed("*1622\r".toByteArray(),1).observation)
+        val voltage = AutocomMetadataExchange()
+        voltage.begin(BenchMetaKey.VOLTAGE, 0)
+        assertEquals(ExchangeFailure.UNEXPECTED_REPLY,voltage.feed("*1362\r".toByteArray(),1).failure)
+        val flagged = AutocomMetadataExchange()
+        flagged.begin(BenchMetaKey.VOLTAGE, 0)
+        assertEquals(BenchMetaObservation(BenchMetaKey.VOLTAGE,"1366",1),
+            flagged.feed("*1 1366\r".toByteArray(),1).observation)
+    }
     @Test fun fragmentsCompleteOnlyOnCr() {
         val x = AutocomMetadataExchange()
         assertEquals(ExchangeState.WAITING,x.begin(BenchMetaKey.DEVICE,100).state)
