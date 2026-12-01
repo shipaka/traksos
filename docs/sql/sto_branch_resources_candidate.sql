@@ -63,7 +63,7 @@ create table sto_branch_bay_plans (
   cancelled_by uuid references users(id),
   check (starts_at < ends_at),
   check ((cancelled_at is null and cancelled_by is null) or
-         (cancelled_at >= created_at and cancelled_by is not null)),
+         (cancelled_at is not null and cancelled_at >= created_at and cancelled_by is not null)),
   foreign key (bay_id,center_id,legal_period_id,organization_id)
     references sto_branch_bays(id,center_id,legal_period_id,organization_id),
   foreign key (booking_id,center_id) references service_bookings(id,center_id),
