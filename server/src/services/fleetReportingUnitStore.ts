@@ -74,14 +74,14 @@ export class FleetReportingUnitStore{
       if(old){
         if(old.actor_id!==actor.id.toLowerCase()||old.sequence!==c.expectedVersion+1||
           JSON.stringify(action.parse(old.payload))!==JSON.stringify(c.action))throw conflict('reporting_unit_event_reused');
-        return {scope:s,registry:previous,eventId:c.eventId,replayed:true};
+        return {scope:s,registry:previous,event:events[old.sequence-1],eventId:c.eventId,replayed:true};
       }
       if(events.length!==c.expectedVersion)throw conflict('reporting_unit_version_changed');
       const next:UnitEvent={...c.action,id:c.eventId,actorId:actor.id.toLowerCase(),atMs:now};
       const registry=project(org,[...events,next],now);
       await q.query(`insert into fleet_reporting_unit_events(organization_id,sequence,event_id,actor_id,at_ms,payload)
         values($1,$2,$3,$4,$5,$6::jsonb)`,[org,registry.version,c.eventId,next.actorId,now,JSON.stringify(c.action)]);
-      return {scope:s,registry,eventId:c.eventId,replayed:false};
+      return {scope:s,registry,event:next,eventId:c.eventId,replayed:false};
     });
   }
 }
