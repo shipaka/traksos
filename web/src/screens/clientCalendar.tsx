@@ -78,7 +78,7 @@ export function ClientCalendar({userId,date,as='client',period='week'}:{userId:s
   const componentStates:Record<string,string>={not_configured:'Не настроено',unknown:'Недостаточно данных',scheduled:'Запланировано',upcoming:'Приближается срок',due:'Срок наступил',overdue:'Просрочено'};
   const componentRow=(item:typeof dated[number])=><a key={item.key} href={'#/garage/'+item.vehicleId} className="list-item">
     <div className="stack"><b>Обслуживание: {item.label}</b>
-      <span className="note">{item.day?dateLabel(item.day):'Дата не определена'} · не запись на СТО</span>
+      <span className="note">{item.vehicleLabel} · {item.day?dateLabel(item.day):'Дата не определена'} · не запись на СТО</span>
       <span>По дате: {componentStates[item.timeStatus]} · по пробегу: {componentStates[item.kmStatus]}</span>
       {item.remainingKm!==null&&<span>{item.remainingKm<0?'Превышение интервала: '+(-item.remainingKm):'До интервала: '+item.remainingKm} км</span>}
     </div><span className="pill">{componentStates[item.status]}</span></a>;
@@ -115,8 +115,8 @@ export function ClientCalendar({userId,date,as='client',period='week'}:{userId:s
         {!performer&&calendar.data.maintenanceDates?.truncated&&<p role="status" className="note">Показаны первые 500 сроков обслуживания. Сузьте период или откройте гараж.</p>}
         {componentRaw!==undefined&&(!components||components.status==='unavailable')&&<p role="status" className="note">История плановых сроков компонентов недоступна.</p>}
         {components?.status==='available'&&components.truncated&&<p role="status" className="note">Часть сроков компонентов не вошла в список. Откройте карточку машины.</p>}
-        {attention.length>0&&<section className="stack" aria-label="Компоненты, требующие внимания"><h3>Компоненты, требующие внимания</h3><span className="note">Без даты в выбранном периоде. Не подтверждает необходимость замены или допуск к эксплуатации.</span><div className="rows">{attention.map(componentRow)}</div></section>}
-        {!groups.length?<div className="empty">На этот период датированных записей нет</div>:groups.map(day=><section className="stack" key={day} aria-label={dateLabel(day)}>
+        {attention.length>0&&<section className="stack" aria-label="Компоненты, требующие внимания"><h3>Компоненты, требующие внимания</h3><span className="note">Без даты в выбранном периоде. Не подтверждает необходимость замены или допуск к эксплуатации.</span>{Array.from(new Set(attention.map(item=>item.vehicleId))).map(vehicleId=><div key={vehicleId} className="stack"><b>{attention.find(item=>item.vehicleId===vehicleId)?.vehicleLabel}</b><div className="rows">{attention.filter(item=>item.vehicleId===vehicleId).map(componentRow)}</div></div>)}</section>}
+        {!groups.length?<div className="empty">{componentRaw===undefined?'На этот период записей нет':'На этот период датированных записей нет'}</div>:groups.map(day=><section className="stack" key={day} aria-label={dateLabel(day)}>
           <h3>{dateLabel(day)}</h3>
           <div className="rows">{items.filter(item=>item.day===day).map(item=><a key={item.kind+':'+item.id}
             href={item.kind==='service'?'#/booking/'+item.id:'#/order/'+item.order_id}

@@ -6,11 +6,11 @@ export interface CalendarComponentItem{
   dueAtMs:number|null;time:Axis;km:Axis;status:ComponentAxisStatus;
 }
 export interface VehicleComponentPlan{
-  organizationId:string;vehicleId:string;asOfMs:number;
+  organizationId:string;vehicleId:string;vehicleLabel:string;asOfMs:number;
   items:readonly CalendarComponentItem[];
 }
 export interface ComponentCalendarRow{
-  key:string;vehicleId:string;componentId:string;label:string;day:string|null;
+  key:string;vehicleId:string;vehicleLabel:string;componentId:string;label:string;day:string|null;
   status:ComponentAxisStatus;timeStatus:ComponentAxisStatus;kmStatus:ComponentAxisStatus;
   remainingKm:number|null;dueAtMs:number|null;
 }
@@ -55,7 +55,7 @@ export function projectComponentMaintenanceCalendar(input:{
   let total=0;
   for(const plan of plans){
     if(!plan||plan.organizationId!==organizationId||!uuid(plan.vehicleId)||plan.asOfMs!==asOfMs||
-      vehicles.has(plan.vehicleId)||!Array.isArray(plan.items)||plan.items.length>10000)
+      vehicles.has(plan.vehicleId)||typeof plan.vehicleLabel!=='string'||!plan.vehicleLabel.trim()||plan.vehicleLabel.length>200||!Array.isArray(plan.items)||plan.items.length>10000)
       throw new Error('invalid_component_calendar_plan');
     vehicles.add(plan.vehicleId);
     for(const c of plan.items){
@@ -72,7 +72,7 @@ export function projectComponentMaintenanceCalendar(input:{
         throw new Error('inconsistent_component_calendar_item');
       const d=c.dueAtMs===null?null:componentMoscowDay(c.dueAtMs);
       const row:ComponentCalendarRow={key:JSON.stringify([organizationId,plan.vehicleId,c.componentId,c.installationEventId,c.policyRevisionId]),
-        vehicleId:plan.vehicleId,componentId:c.componentId,label:c.label,day:d,status:c.status,
+        vehicleId:plan.vehicleId,vehicleLabel:plan.vehicleLabel,componentId:c.componentId,label:c.label,day:d,status:c.status,
         timeStatus:c.time.status,kmStatus:c.km.status,remainingKm:c.km.remaining,dueAtMs:c.dueAtMs};
       if(d!==null&&d>=from&&d<=to)dated.push(row);
       else if(attention(c.status)||attention(c.km.status)||attention(c.time.status))needsAttention.push(row);

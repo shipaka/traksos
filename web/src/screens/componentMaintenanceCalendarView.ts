@@ -1,5 +1,5 @@
 type Status='not_configured'|'unknown'|'scheduled'|'upcoming'|'due'|'overdue';
-type Row={key:string;vehicleId:string;componentId:string;label:string;day:string|null;status:Status;
+type Row={key:string;vehicleId:string;vehicleLabel:string;componentId:string;label:string;day:string|null;status:Status;
   timeStatus:Status;kmStatus:Status;remainingKm:number|null;dueAtMs:number|null};
 export type ComponentCalendarView={status:'unavailable'}|{status:'available';dated:Row[];attention:Row[];truncated:boolean};
 const obj=(v:unknown):v is Record<string,unknown>=>!!v&&typeof v==='object'&&!Array.isArray(v);
@@ -14,7 +14,7 @@ const ms=(v:unknown):v is number=>typeof v==='number'&&Number.isSafeInteger(v)&&
 const formatter=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Moscow',year:'numeric',month:'2-digit',day:'2-digit'});
 function moscowDay(n:number){const p=formatter.formatToParts(new Date(n));const g=(k:string)=>p.find(x=>x.type===k)?.value??'';return g('year').padStart(4,'0')+'-'+g('month')+'-'+g('day');}
 function decodeRow(v:unknown,org:string):Row|null{
-  if(!obj(v)||typeof v.key!=='string'||v.key.length>250||!uuid(v.vehicleId)||!uuid(v.componentId)||
+  if(!obj(v)||typeof v.key!=='string'||v.key.length>250||!uuid(v.vehicleId)||!uuid(v.componentId)||typeof v.vehicleLabel!=='string'||!v.vehicleLabel.trim()||v.vehicleLabel.length>200||
     typeof v.label!=='string'||!v.label.trim()||v.label.length>200||
     (v.day!==null&&!date(v.day))||!status(v.status)||!status(v.timeStatus)||!status(v.kmStatus)||
     (v.remainingKm!==null&&(typeof v.remainingKm!=='number'||!Number.isSafeInteger(v.remainingKm)))||
@@ -29,7 +29,7 @@ function decodeRow(v:unknown,org:string):Row|null{
   }catch{return null;}
   if(v.kmStatus==='unknown'||v.kmStatus==='not_configured'){if(v.remainingKm!==null)return null;}
   else if(v.remainingKm===null||(v.kmStatus==='overdue'?v.remainingKm>=0:v.kmStatus==='due'?v.remainingKm!==0:v.remainingKm<=0))return null;
-  return {key:v.key,vehicleId:v.vehicleId,componentId:v.componentId,label:v.label,day:v.day,status:v.status,
+  return {key:v.key,vehicleId:v.vehicleId,vehicleLabel:v.vehicleLabel,componentId:v.componentId,label:v.label,day:v.day,status:v.status,
     timeStatus:v.timeStatus,kmStatus:v.kmStatus,remainingKm:v.remainingKm,dueAtMs:v.dueAtMs};
 }
 export function decodeComponentCalendar(v:unknown,from:string,to:string):ComponentCalendarView|null{

@@ -10,7 +10,7 @@ const now=Date.parse('2026-12-01T10:00:00Z'),due=Date.parse('2026-12-02T22:00:00
 const axis={status:'not_configured' as const,remaining:null};
 const item:CalendarComponentItem={componentId:id(3),installationEventId:id(4),policyRevisionId:id(5),label:'Шина',
   dueAtMs:due,time:{status:'upcoming',remaining:due-now},km:axis,status:'upcoming'};
-const plan=(items:CalendarComponentItem[]):VehicleComponentPlan=>({organizationId:id(1),vehicleId:id(2),asOfMs:now,items});
+const plan=(items:CalendarComponentItem[]):VehicleComponentPlan=>({organizationId:id(1),vehicleId:id(2),vehicleLabel:'Тягач 1',asOfMs:now,items});
 const project=(items:CalendarComponentItem[])=>projectComponentMaintenanceCalendar({organizationId:id(1),from:'2026-12-01',to:'2026-12-07',asOfMs:now,plans:[plan(items)]});
 test('date is Moscow civil date and same row is never duplicated into attention',()=>{
   const r=project([item]);assert.equal(r.dated[0].day,'2026-12-03');assert.equal(r.attention.length,0);
