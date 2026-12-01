@@ -18,7 +18,6 @@ export function decodeRegionalAdvertising(raw:unknown,cap:Pick<RegionalAdvertisi
   const s=raw.scope;
   if(!exact(s,['regionId','service','from','to'])||!id(s.regionId)||!id(s.service)||!utc(s.from)||!utc(s.to)||
     Date.parse(s.to)<=Date.parse(s.from)||Date.parse(s.to)>now||Date.parse(s.to)-Date.parse(s.from)>30*86400000||
-    Date.parse(raw.expiresAt)-Date.parse(s.to)>31*86400000||
     s.regionId!==cap.scope.regionId||s.service!==cap.scope.service||s.from!==cap.scope.from||s.to!==cap.scope.to)
     throw Error('Invalid regional advisory scope');
   return {methodology:raw.methodology,releaseId:raw.releaseId,scope:{regionId:s.regionId,service:s.service,from:s.from,to:s.to},
