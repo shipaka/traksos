@@ -1,3 +1,4 @@
+import {LocalCommissionPreviewCard} from './localCommissionPreviewCard.tsx';
 import {OpsOrderCohortCard} from './opsOrderCohortCard.tsx';
 // Operational control: historical unfilled orders, demand by Moscow hour,
 // targeted notices and commission campaigns. No fake metrics.
@@ -313,6 +314,7 @@ function AdminWorkerCommunications({userId}:{userId:string}){
       <label className="row"><input type="checkbox" checked={published} onChange={e=>setPublished(e.target.checked)}/> Опубликовать после наступления даты</label>
       <button className="btn" disabled={busy||title.trim().length<3||body.trim().length<3||!announcementDatesOk} onClick={a}>Сохранить объявление</button>
     </div>
+    <LocalCommissionPreviewCard />
     <div className="card stack">
       <b>Временная комиссия площадки</b>
       <span className="note">Ставка применяется только к новым заявкам в интервале, фиксируется в заявке и сохраняется до расчёта. Клиентский сервисный сбор, цены мастеров и старые заявки не изменяются. Наложение акций запрещено.</span>
