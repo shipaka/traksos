@@ -86,10 +86,14 @@ object MiniIdentityTrace {
                     valid++
                     // Values may be binary; no guessed character encoding or model lookup.
                     rows.add(id+" · "+did.titleRu+" · HEX "+value)
-                    if(did==IdentityDid.PART && kind!=null && p.issues==0 && p.conflicts.isEmpty()) {
-                        rows.addAll(MiniIdentityCandidates.fromDid(kind,value).reportLines())
-                    }
+
                 }
+            }
+            if(kind!=null){
+                val assessment=MiniIdentityPeerAssessments.assess(kind,p.values,p.issues==0&&!p.tainted&&p.conflicts.isEmpty())
+                if(assessment.state!=MiniIdentityEvidenceState.INCONSISTENT&&IdentityDid.PART in p.values)
+                    rows.addAll(assessment.candidates.reportLines())
+                rows.addAll(assessment.reportLines())
             }
             rows.add("Отрицательных ответов: "+p.negative+" · Response Pending: "+p.pendingReplies+
                 " · нарушений/пропусков: "+p.issues)
