@@ -11,6 +11,7 @@ import { AdminDiagnostics } from './adminDiagnostics.tsx';
 import { AdminAccountAccess } from './adminAccountAccess.tsx';
 import { AdminRegistry } from './adminRegistry.tsx';
 import { AdminServiceFinance } from './adminServiceFinance.tsx';
+import { decodeOfferAudit, AUDIT_STATUS } from './offerAuditModel.ts';
 import { useState } from 'react';
 import { useEffect } from 'react';
 import { SupportQueue } from './support.tsx';
@@ -508,6 +509,8 @@ const AUD: Record<string, string> = { client: 'Оферта для клиент�
 function Offers() {
   const list = useLoad(() => get('/api/admin/offers'), []);
   const economicsAudit = useLoad(() => get('/api/admin/offers/economics-audit'), []);
+  const auditRows = decodeOfferAudit(economicsAudit.data);
+  const auditDate = (value:string) => new Date(value).toLocaleString('ru-RU',{timeZone:'Europe/Moscow'});
   const { busy, run } = useAction();
   const [f, setF] = useState({ audience: 'client', version: '', summary: '', body: '', effectiveAt: '' });
   const [loaded, setLoaded] = useState(false);
@@ -520,15 +523,30 @@ function Offers() {
   return (
     <div className="stack">
       <div className="card stack" aria-label="Сверка экономики с офертами">
-        <b>Контроль: тарифы и действующие редакции</b>
-        <p className="note">Цифры справки обновляются из настроек автоматически. Юридически принятые редакции неизменны: новые ставки, бонусы и рефералы необходимо утвердить новой версией оферты. Финансовый раздел приложения к ней при публикации формируется из действующих настроек.</p>
-        {(economicsAudit.data as any[]|undefined)?.map((record:any)=><div className="between" style={{gap:10,flexWrap:'wrap'}} key={record.audience}>
-          <span>{AUD[record.audience] ?? record.audience} · {record.version??'не опубликована'}</span>
-          <strong style={{color:record.requiresReview?'var(--warn, #bc6020)':'var(--accent, #2f84df)'}}>
-            {record.requiresReview?'Нужна новая редакция':'Расчёты совпадают'}
-          </strong>
-        </div>)}
-        {economicsAudit.error && <span className="note">Не удалось проверить соответствие экономических условий опубликованным редакциям.</span>}
+        <div className="between" style={{gap:10,flexWrap:'wrap'}}>
+          <b>Контроль: тарифы и действующие редакции</b>
+          <button type="button" className="btn ghost small" onClick={()=>economicsAudit.reload()}>Обновить сверку</button>
+        </div>
+        <p className="note">Сравнивается только сформированное финансовое приложение. Совпадение не подтверждает юридическую силу документа, все тарифы, лимиты или НДС. Снимок справочный: настройки и редакции могут измениться независимо.</p>
+        {economicsAudit.error ? <span role="alert" className="note">Не удалось обновить сверку. Повторите запрос.</span> :
+          economicsAudit.data==null ? <Loading /> :
+          !auditRows ? <span role="alert" className="note">Нет полного отчёта поддерживаемой версии. Совпадение условий не подтверждено.</span> :
+          <>
+            <span className="note">Дата сверки: {auditDate(auditRows[0].asOf)} (МСК)</span>
+            {auditRows.map(record=><div className="card flat stack" key={record.audience}>
+              <b>{AUD[record.audience]}</b>
+              <span>{record.version?'Редакция '+record.version:'Редакция отсутствует'}{record.effectiveAt?' · с '+auditDate(record.effectiveAt)+' МСК':''}</span>
+              <strong style={{color:record.status==='matching'?'var(--accent)':'var(--warn, #bc6020)'}}>{AUDIT_STATUS[record.status]}</strong>
+              {record.changedSections.length>0&&<span className="note">Разделы для проверки: {record.changedSections.join('; ')}</span>}
+              {record.upcoming&&<div className="stack">
+                <b>Следующая редакция: {record.upcoming.version}</b>
+                {record.upcoming.effectiveAt&&<span className="note">Вступление: {auditDate(record.upcoming.effectiveAt)} (МСК)</span>}
+                <span>{AUDIT_STATUS[record.upcoming.status]}</span>
+                {record.upcoming.changedSections.length>0&&<span className="note">Разделы для проверки: {record.upcoming.changedSections.join('; ')}</span>}
+                <span className="note">Сравнение с настройками на момент сверки, не прогноз на дату вступления.</span>
+              </div>}
+            </div>)}
+          </>}
       </div>
       <div className="card">
         <b>Новая редакция</b>
