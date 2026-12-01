@@ -27,7 +27,16 @@ enum class TruckVendorFamily(val title: String, val source: String, val scope: S
         "TRTS0980 EN-US, 07.2024-A; отдельное семейство КПП. Описание уровня FC, не установленная причина. Коды только Gen2 не включены до уточнения ревизии."),
     EATON_ENDURANT_HD("Eaton Cummins Endurant HD — TRTS0950",
         "https://productinfo.serviceranger4.com/books/TRTS0950/lang/en-us/section/TS0950FCIndex",
-        "TRTS0950 EN-US, 11.2026-B, индекс; только подтверждённое Endurant HD. Описание уровня FC, не точная причина. Не переносить на XD, UltraShift или Fuller.")
+        "TRTS0950 EN-US, 11.2026-B, индекс; только подтверждённое Endurant HD. Описание уровня FC, не точная причина. Не переносить на XD, UltraShift или Fuller."),
+    CUMMINS_ISX_PROSTAR_COOLANT("Cummins ISX / ProStar — IK1201102",
+        "https://static.nhtsa.gov/odi/tsbs/2017/MC-10129181-9999.pdf",
+        "IK1201102, ред. 3, 11.01.2017, ProStar с ISX; проверять конфигурацию датчика уровня."),
+    CUMMINS_ISX15_CM2350_AFI("Cummins ISX15 CM2350 X101 — IK0700072",
+        "https://static.nhtsa.gov/odi/tsbs/2015/MC-10115497-9999.pdf",
+        "IK0700072, ред. 2, 03.11.2015; ISX15 CM2350 X101 с SCR до февраля 2014. Код не подтверждает отказ форсунки."),
+    CUMMINS_ISX15_2013_ECM("Cummins ISX15 / International 2013 — IK0800426",
+        "https://static.nhtsa.gov/odi/tsbs/2014/SB-10052398-9623.pdf",
+        "IK0800426, ред. 2, 02.06.2014; 2013 LoneStar, ProStar, TranStar и 9900i с ISX15. При множественных кодах возможна общая проблема питания ECM.")
 }
 data class TruckVendorDtc(val family: TruckVendorFamily,val spn:Int,val fmi:Int,val sid:Int?,val description:String)
 
@@ -383,7 +392,7 @@ object TruckVendorDtcCatalog {
         TruckVendorDtc(TruckVendorFamily.EATON_FULLER_ADVANTAGE,751,12,null,"FC 85: Несовместимый селектор."),
         TruckVendorDtc(TruckVendorFamily.EATON_FULLER_ADVANTAGE,781,12,null,"FC 99: Несоответствие направления движения."),
         TruckVendorDtc(TruckVendorFamily.EATON_FULLER_ADVANTAGE,781,14,null,"FC 99: Несоответствие направления движения.")
-    ) + EndurantHdReference.entries
+    ) + EndurantHdReference.entries + CumminsAllisonReference.vendorEntries
     fun lookup(family:TruckVendorFamily,spn:Int,fmi:Int,sid:Int?):TruckVendorDtc? =
         entries.singleOrNull { it.family==family && it.spn==spn && it.fmi==fmi && it.sid==sid }
 }
