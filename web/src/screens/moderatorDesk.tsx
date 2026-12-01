@@ -1,3 +1,4 @@
+import {ModeratorTemporaryStaffAccess} from './staffTemporaryAccess.tsx';
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { ModQueue } from './moderation.tsx';
 import { SupportQueue } from './support.tsx';
@@ -57,6 +58,7 @@ export function ModeratorDesk({initialTab='cases'}:{initialTab?:DeskTab}={}) {
         onKeyDown={event=>onTabKey(event,key)}
         onClick={()=>setTab(key)}>{label}</button>)}
     </div>
+    <ModeratorTemporaryStaffAccess />
     <div id="moderator-desk-panel" role="tabpanel" aria-label={`Рабочий раздел · ${activeLabel}`}
       aria-labelledby={`moderator-desk-tab-${tab}`} tabIndex={0}>
       {tab === 'cases' && <ModQueue />}

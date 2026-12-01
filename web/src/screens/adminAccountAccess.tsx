@@ -1,3 +1,4 @@
+import {AdminTemporaryStaffAccess} from './staffTemporaryAccess.tsx';
 import { useEffect, useRef, useState } from 'react';
 import { post, fmtPhone } from '../api.ts';
 import { useAction, useMe, useToast } from '../ui.tsx';
@@ -128,6 +129,7 @@ export function AdminAccountAccess() {
     <p role="alert">Регистрация пользователей и технические обращения доступны только администратору.</p>
   </div>;
   return <div className="stack">
+    <AdminTemporaryStaffAccess />
     {error&&<div className="banner warn" role="alert">{error}</div>}
     <div className="card stack">
       <div>
