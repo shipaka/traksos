@@ -52,3 +52,20 @@ begin
 end $$;
 create trigger sto_catalog_decision_guard
   before insert or update on sto_repair_revision_decisions for each row execute function sto_catalog_decision_guard();
+
+-- Until an explicit itemized final-work approval is implemented, a catalog
+-- revision must not enter the legacy final-report or final-approval path.
+-- Install together with the columns, even when old workers still exist.
+create function sto_catalog_final_disabled() returns trigger language plpgsql as $$
+begin
+  if exists(select 1 from sto_repair_revisions
+    where booking_id=new.booking_id and version=new.version
+      and catalog_quote_fingerprint is not null) then
+    raise exception 'catalog estimate final approval not enabled';
+  end if;
+  return new;
+end $$;
+create trigger sto_catalog_final_report_disabled
+  before insert or update on sto_repair_final_reports for each row execute function sto_catalog_final_disabled();
+create trigger sto_catalog_final_approval_disabled
+  before insert or update on sto_repair_final_approvals for each row execute function sto_catalog_final_disabled();
