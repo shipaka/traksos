@@ -4,7 +4,7 @@ import org.junit.Test
 class TruckBulletinCatalogTest {
     @Test fun entriesUniqueAndSourced() {
         val rows=TruckBulletinCatalog.entries
-        assertEquals(1234,rows.size)
+        assertEquals(1421,rows.size)
         assertEquals(rows.size,rows.map { it.family to it.code }.distinct().size)
         assertTrue(rows.filter { it.family!=BulletinFamily.SCANIA_EMS_S6 && it.family!=BulletinFamily.KAMAZ_EDC7_BLINK && it.family!=BulletinFamily.WEICHAI_EDC17 && it.family!=BulletinFamily.WEICHAI_WISE15C && it.family!=BulletinFamily.SINOTRUK_MC_CHINA_VI && it.family!=BulletinFamily.EATON_FULLER_ADVANTAGE && it.family!=BulletinFamily.EATON_ULTRASHIFT_PLUS && it.family!=BulletinFamily.YAMZ_EDC7_NO_OBD && it.family!=BulletinFamily.YAMZ_EDC17_CAN && it.family!=BulletinFamily.MB_LEGACY_GS && it.family!=BulletinFamily.ALLISON_3000_4000_GEN5_6 && it.family!=BulletinFamily.DAF_AS_TRONIC_DAVIE_XD && it.family!=BulletinFamily.DAF_ZF_INTARDER_EST42 && it.family!=BulletinFamily.MAN_STONERIDGE_BASELINE_HIGHLINE && it.family!=BulletinFamily.DAF_EBS2_DAVIE_XD && it.family!=BulletinFamily.MAN_ZBR_SOURCE_TYPE && it.family!=BulletinFamily.DAF_DMCI_P_REFERENCE && it.family!=BulletinFamily.MAN_EDC7_SPN_PARTIAL && it.family!=BulletinFamily.MAN_EDC7_INJECTOR_PAIRS && it.family!=BulletinFamily.MAN_FFR_DISPLAY_TYPE && it.family!=BulletinFamily.IVECO_EDC_BLINK_MS62_REFERENCE && it.family!=BulletinFamily.RENAULT_PREMIUM_DXI11_2009_ENGINE_OBS && it.family!=BulletinFamily.RENAULT_PREMIUM_2009_EBS_BASIC_OBS && it.family!=BulletinFamily.RENAULT_PREMIUM_2009_AIR_DRYER_OBS && it.family!=BulletinFamily.DONGFENG_D310_CUMMINS_CHINA_IV }.all { it.source.startsWith("https://static.nhtsa.gov/") })
         assertEquals(146,rows.count { it.family==BulletinFamily.SCANIA_EMS_S6 })
@@ -190,8 +190,8 @@ class TruckBulletinCatalogTest {
         val kam=BulletinFamily.KAMAZ_EDC7_BLINK
         val edc=BulletinFamily.WEICHAI_EDC17
         val wise=BulletinFamily.WEICHAI_WISE15C
-        assertEquals(48,c.entries.count { it.family==edc })
-        assertEquals(32,c.entries.count { it.family==wise })
+        assertEquals(165,c.entries.count { it.family==edc })
+        assertEquals(102,c.entries.count { it.family==wise })
         assertTrue(c.lookup(kam,"1-1-4")!!.description.contains("либо"))
         assertTrue(c.lookup(kam,"5-3-1")!!.description.contains("4"))
         assertNull(c.lookup(kam,"5-2-1")) // test activity, not fault
@@ -202,6 +202,21 @@ class TruckBulletinCatalogTest {
         assertNull(c.lookup(wise,"P0524 SPN 100 FMI 18"))
         assertNull(c.lookup(edc,"P0524 SPN 100 FMI 17"))
         assertFalse(TruckCatalog.liveReadAllowed())
+    }
+    @Test fun weichaiExpansionPreservesContradictionsAndCompositeKeys(){
+        val c=TruckBulletinCatalog
+        val e=BulletinFamily.WEICHAI_EDC17
+        val w=BulletinFamily.WEICHAI_WISE15C
+        assertTrue(c.lookup(e,"142 P0202 SPN 1414 FMI 5")!!.description.contains("порядок работы 5"))
+        assertTrue(c.lookup(e,"212 P1047 SPN 520289 FMI 4")!!.description.contains("противоречие"))
+        assertNull(c.lookup(e,"223 SPN 597 FMI 7")) // missing P-code in source, not a complete composite key
+        assertTrue(c.lookup(w,"P0192 SPN 157 FMI 18")!!.description.contains("прерывании"))
+        assertTrue(c.lookup(w,"P0562 SPN 168 FMI 0")!!.description.contains("противоречие"))
+        assertNull(c.lookup(w,"P0192 SPN 157 FMI 4"))
+        assertNull(c.lookup(w,"P0202 SPN 1414 FMI 5"))
+        assertNull(c.lookup(e,"P0192 SPN 157 FMI 18"))
+        assertNotNull(c.lookup(e,"234 P0101 SPN 1694 FMI 18"))
+        assertNull(c.lookup(e,"234 P0101 SPN 1694 FMI 19"))
     }
     @Test fun chineseCompositeKeysKeepAllComponents() {
         val c=TruckBulletinCatalog
