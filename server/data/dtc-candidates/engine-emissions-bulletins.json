@@ -1,0 +1,347 @@
+{
+  "schema": 1,
+  "origin": "TrakSOS editorial / engine and emissions service bulletins",
+  "records": [
+    {
+      "protocol": "J1939",
+      "make": "DETROIT DIESEL",
+      "ecu": "ACM",
+      "variant": "DD PLATFORM EPA10",
+      "code": "4364:1",
+      "description": "Эффективность снижения NOx в SCR значительно ниже заданного порога.",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2014/MC-10124180-9999.pdf",
+      "locator": "DDC-SVC-MAN-0084; 8 08-14, PDF p.2, table 1",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "J1939",
+      "make": "DETROIT DIESEL",
+      "ecu": "ACM",
+      "variant": "DD PLATFORM EPA10",
+      "code": "4364:18",
+      "description": "Эффективность снижения NOx в SCR ниже установленного порога.",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2014/MC-10124180-9999.pdf",
+      "locator": "DDC-SVC-MAN-0084; 8 08-14, PDF p.5, table 2",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "J1939",
+      "make": "DETROIT DIESEL",
+      "ecu": "ACM",
+      "variant": "DD PLATFORM EPA10",
+      "code": "3361:1",
+      "description": "Недостаточный коэффициент рабочего цикла регулирования давления DEF (AdBlue).",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2015/SB-10058862-9015.pdf",
+      "locator": "DDC-SVC-MAN-0084; 5 05-15, PDF p.2, table 1",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "J1939",
+      "make": "DETROIT DIESEL",
+      "ecu": "AFTERTREATMENT (ECU UNSPECIFIED)",
+      "variant": "DD PLATFORM GHG14",
+      "code": "3364:18",
+      "description": "Предупреждение о возможном несоответствии качества DEF (AdBlue). Сам код не доказывает загрязнение жидкости.",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2013/MC-10140881-9999.pdf",
+      "locator": "DDC-SVC-MAN-0084; 1 08-13, PDF p.2",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "J1939",
+      "make": "DETROIT DIESEL",
+      "ecu": "MCM",
+      "variant": "DD PLATFORM GHG14",
+      "code": "3216:2",
+      "description": "Измеренная концентрация NOx перед SCR не соответствует ожидаемой.",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2014/SB-10056593-5991.pdf",
+      "locator": "DDC-SVC-MAN-0084; 7 09-14, PDF p.2, table 1",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "J1939",
+      "make": "DETROIT DIESEL",
+      "ecu": "MCM",
+      "variant": "DD PLATFORM EURO V",
+      "code": "100:0",
+      "description": "Показание давления масла выше калиброванного значения для текущих оборотов двигателя.",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2019/MC-10163490-9999.pdf",
+      "locator": "DDC-SVC-MAN-0203; 03 07-19, PDF p.2, table 1",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "J1939",
+      "make": "NAVISTAR",
+      "ecu": "ENGINE / AFTERTREATMENT (ECU UNSPECIFIED)",
+      "variant": "A26",
+      "code": "4364:18",
+      "description": "Система диагностики зафиксировала низкую эффективность SCR.",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2020/MC-10172047-0001.pdf",
+      "locator": "IK1201446 rev.2, 18.02.2020, PDF p.1",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "J1939",
+      "make": "VOLVO",
+      "ecu": "ENGINE ECM",
+      "variant": "11L / 13L / 16L (NORTH AMERICA)",
+      "code": "412:0",
+      "description": "Температура рециркулируемых выхлопных газов выше допустимой.",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2018/MC-10148618-9999.pdf",
+      "locator": "K86900043, 01.11.2018, PDF p.1, ECM table; US10/US13 OBD/US14-US17/OBD2017/2018; source scope only",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "J1939",
+      "make": "VOLVO",
+      "ecu": "ENGINE ECM",
+      "variant": "11L / 13L / 16L (NORTH AMERICA)",
+      "code": "412:2",
+      "description": "Показания датчика температуры EGR не согласуются с ожидаемыми значениями.",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2018/MC-10148618-9999.pdf",
+      "locator": "K86900043, 01.11.2018, PDF p.1, ECM table; US10/US13 OBD/US14-US17/OBD2017/2018; source scope only",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "J1939",
+      "make": "VOLVO",
+      "ecu": "ENGINE ECM",
+      "variant": "11L / 13L / 16L (NORTH AMERICA)",
+      "code": "412:5",
+      "description": "Обрыв цепи датчика температуры EGR.",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2018/MC-10148618-9999.pdf",
+      "locator": "K86900043, 01.11.2018, PDF p.1, ECM table; US10/US13 OBD/US14-US17/OBD2017/2018; source scope only",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "J1939",
+      "make": "VOLVO",
+      "ecu": "ENGINE ECM",
+      "variant": "11L / 13L / 16L (NORTH AMERICA)",
+      "code": "2659:18",
+      "description": "Зафиксирован недостаточный поток рециркулируемых выхлопных газов.",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2018/MC-10148618-9999.pdf",
+      "locator": "K86900043, 01.11.2018, PDF p.1, ECM table; US10/US13 OBD/US14-US17/OBD2017/2018; source scope only",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "J1939",
+      "make": "VOLVO",
+      "ecu": "ENGINE ECM",
+      "variant": "11L / 13L / 16L (NORTH AMERICA)",
+      "code": "4752:7",
+      "description": "Эффективность охладителя EGR ниже допустимой.",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2018/MC-10148618-9999.pdf",
+      "locator": "K86900043, 01.11.2018, PDF p.1, ECM table; US10/US13 OBD/US14-US17/OBD2017/2018; source scope only",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "OEM",
+      "make": "VOLVO",
+      "ecu": "ENGINE ECM",
+      "variant": "11L / 13L / 16L (NORTH AMERICA)",
+      "code": "P04D9",
+      "description": "Регулирование EGR достигло предела, но поток остаётся недостаточным.",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2018/MC-10148618-9999.pdf",
+      "locator": "K86900043, 01.11.2018, PDF p.1, ECM table; US10/US13 OBD/US14-US17/OBD2017/2018; source scope only",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "J1939",
+      "make": "MACK",
+      "ecu": "ENGINE ECM",
+      "variant": "MP7 / MP8 / MP10 (NORTH AMERICA)",
+      "code": "412:0",
+      "description": "Температура рециркулируемых выхлопных газов выше допустимой.",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2018/MC-10148618-9999.pdf",
+      "locator": "K86900043, 01.11.2018, PDF p.1, ECM table; US10/US13 OBD/US14-US17/OBD2017/2018; source scope only",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "J1939",
+      "make": "MACK",
+      "ecu": "ENGINE ECM",
+      "variant": "MP7 / MP8 / MP10 (NORTH AMERICA)",
+      "code": "412:2",
+      "description": "Показания датчика температуры EGR не согласуются с ожидаемыми значениями.",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2018/MC-10148618-9999.pdf",
+      "locator": "K86900043, 01.11.2018, PDF p.1, ECM table; US10/US13 OBD/US14-US17/OBD2017/2018; source scope only",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "J1939",
+      "make": "MACK",
+      "ecu": "ENGINE ECM",
+      "variant": "MP7 / MP8 / MP10 (NORTH AMERICA)",
+      "code": "412:5",
+      "description": "Обрыв цепи датчика температуры EGR.",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2018/MC-10148618-9999.pdf",
+      "locator": "K86900043, 01.11.2018, PDF p.1, ECM table; US10/US13 OBD/US14-US17/OBD2017/2018; source scope only",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "J1939",
+      "make": "MACK",
+      "ecu": "ENGINE ECM",
+      "variant": "MP7 / MP8 / MP10 (NORTH AMERICA)",
+      "code": "2659:18",
+      "description": "Зафиксирован недостаточный поток рециркулируемых выхлопных газов.",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2018/MC-10148618-9999.pdf",
+      "locator": "K86900043, 01.11.2018, PDF p.1, ECM table; US10/US13 OBD/US14-US17/OBD2017/2018; source scope only",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "J1939",
+      "make": "MACK",
+      "ecu": "ENGINE ECM",
+      "variant": "MP7 / MP8 / MP10 (NORTH AMERICA)",
+      "code": "4752:7",
+      "description": "Эффективность охладителя EGR ниже допустимой.",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2018/MC-10148618-9999.pdf",
+      "locator": "K86900043, 01.11.2018, PDF p.1, ECM table; US10/US13 OBD/US14-US17/OBD2017/2018; source scope only",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "OEM",
+      "make": "MACK",
+      "ecu": "ENGINE ECM",
+      "variant": "MP7 / MP8 / MP10 (NORTH AMERICA)",
+      "code": "P04D9",
+      "description": "Регулирование EGR достигло предела, но поток остаётся недостаточным.",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2018/MC-10148618-9999.pdf",
+      "locator": "K86900043, 01.11.2018, PDF p.1, ECM table; US10/US13 OBD/US14-US17/OBD2017/2018; source scope only",
+      "evidence": "candidate"
+    }
+  ],
+  "aliases": [
+    {
+      "target": {
+        "protocol": "J1939",
+        "make": "VOLVO",
+        "ecu": "ENGINE ECM",
+        "variant": "11L / 13L / 16L (NORTH AMERICA)",
+        "code": "412:0"
+      },
+      "protocol": "OEM",
+      "code": "P1121",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2018/MC-10148618-9999.pdf",
+      "locator": "K86900043, 01.11.2018, PDF p.1, ECM table; US10/US13 OBD/US14-US17/OBD2017/2018; source scope only"
+    },
+    {
+      "target": {
+        "protocol": "J1939",
+        "make": "VOLVO",
+        "ecu": "ENGINE ECM",
+        "variant": "11L / 13L / 16L (NORTH AMERICA)",
+        "code": "412:2"
+      },
+      "protocol": "OEM",
+      "code": "P040B",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2018/MC-10148618-9999.pdf",
+      "locator": "K86900043, 01.11.2018, PDF p.1, ECM table; US10/US13 OBD/US14-US17/OBD2017/2018; source scope only"
+    },
+    {
+      "target": {
+        "protocol": "J1939",
+        "make": "VOLVO",
+        "ecu": "ENGINE ECM",
+        "variant": "11L / 13L / 16L (NORTH AMERICA)",
+        "code": "412:5"
+      },
+      "protocol": "OEM",
+      "code": "P040A",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2018/MC-10148618-9999.pdf",
+      "locator": "K86900043, 01.11.2018, PDF p.1, ECM table; US10/US13 OBD/US14-US17/OBD2017/2018; source scope only"
+    },
+    {
+      "target": {
+        "protocol": "J1939",
+        "make": "VOLVO",
+        "ecu": "ENGINE ECM",
+        "variant": "11L / 13L / 16L (NORTH AMERICA)",
+        "code": "2659:18"
+      },
+      "protocol": "OEM",
+      "code": "P0401",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2018/MC-10148618-9999.pdf",
+      "locator": "K86900043, 01.11.2018, PDF p.1, ECM table; US10/US13 OBD/US14-US17/OBD2017/2018; source scope only"
+    },
+    {
+      "target": {
+        "protocol": "J1939",
+        "make": "VOLVO",
+        "ecu": "ENGINE ECM",
+        "variant": "11L / 13L / 16L (NORTH AMERICA)",
+        "code": "4752:7"
+      },
+      "protocol": "OEM",
+      "code": "P2457",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2018/MC-10148618-9999.pdf",
+      "locator": "K86900043, 01.11.2018, PDF p.1, ECM table; US10/US13 OBD/US14-US17/OBD2017/2018; source scope only"
+    },
+    {
+      "target": {
+        "protocol": "J1939",
+        "make": "MACK",
+        "ecu": "ENGINE ECM",
+        "variant": "MP7 / MP8 / MP10 (NORTH AMERICA)",
+        "code": "412:0"
+      },
+      "protocol": "OEM",
+      "code": "P1121",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2018/MC-10148618-9999.pdf",
+      "locator": "K86900043, 01.11.2018, PDF p.1, ECM table; US10/US13 OBD/US14-US17/OBD2017/2018; source scope only"
+    },
+    {
+      "target": {
+        "protocol": "J1939",
+        "make": "MACK",
+        "ecu": "ENGINE ECM",
+        "variant": "MP7 / MP8 / MP10 (NORTH AMERICA)",
+        "code": "412:2"
+      },
+      "protocol": "OEM",
+      "code": "P040B",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2018/MC-10148618-9999.pdf",
+      "locator": "K86900043, 01.11.2018, PDF p.1, ECM table; US10/US13 OBD/US14-US17/OBD2017/2018; source scope only"
+    },
+    {
+      "target": {
+        "protocol": "J1939",
+        "make": "MACK",
+        "ecu": "ENGINE ECM",
+        "variant": "MP7 / MP8 / MP10 (NORTH AMERICA)",
+        "code": "412:5"
+      },
+      "protocol": "OEM",
+      "code": "P040A",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2018/MC-10148618-9999.pdf",
+      "locator": "K86900043, 01.11.2018, PDF p.1, ECM table; US10/US13 OBD/US14-US17/OBD2017/2018; source scope only"
+    },
+    {
+      "target": {
+        "protocol": "J1939",
+        "make": "MACK",
+        "ecu": "ENGINE ECM",
+        "variant": "MP7 / MP8 / MP10 (NORTH AMERICA)",
+        "code": "2659:18"
+      },
+      "protocol": "OEM",
+      "code": "P0401",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2018/MC-10148618-9999.pdf",
+      "locator": "K86900043, 01.11.2018, PDF p.1, ECM table; US10/US13 OBD/US14-US17/OBD2017/2018; source scope only"
+    },
+    {
+      "target": {
+        "protocol": "J1939",
+        "make": "MACK",
+        "ecu": "ENGINE ECM",
+        "variant": "MP7 / MP8 / MP10 (NORTH AMERICA)",
+        "code": "4752:7"
+      },
+      "protocol": "OEM",
+      "code": "P2457",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2018/MC-10148618-9999.pdf",
+      "locator": "K86900043, 01.11.2018, PDF p.1, ECM table; US10/US13 OBD/US14-US17/OBD2017/2018; source scope only"
+    }
+  ]
+}
