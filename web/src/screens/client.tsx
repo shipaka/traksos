@@ -560,8 +560,8 @@ function NewOrderForAccount({service}:{service:string}) {
     setAddress(source.address??'');
     setRegionId(source.locationRegion??'');
     setZoneId(source.zoneId??'');
-    if(source.vehicleId)setVehicleId(source.vehicleId);
     setGarageTrailerId(source.garageTrailerId??'');
+    if(source.vehicleId)setVehicleId(source.vehicleId);
     else {setVehicleId('');setCar({brand:source.brand??'',model:source.model??'',
       year:source.year?String(source.year):''});}
     setDescription(parallelWith ? 'Эвакуация параллельно работам по заявке №'+source.number
