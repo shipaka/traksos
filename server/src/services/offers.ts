@@ -7,6 +7,7 @@
 import type { Db, Queryable } from '../db/index.ts';
 import type { SettingsService } from './settings.ts';
 import { contractEconomyAnnex } from '../domain/economicsGuide.ts';
+import { auditEconomicEdition, ECONOMICS_MARKER } from '../domain/offerEconomicsAudit.ts';
 import type { Notifier } from './notify.ts';
 import { HttpError, bad, conflict, forbidden, notFound, type AuthUser } from '../http/router.ts';
 
@@ -114,7 +115,7 @@ export class OffersService {
   async publish(admin: AuthUser, p: { audience: 'client' | 'performer' | 'insurer' | 'inspection' | 'privacy'; version: string; body: string; summary?: string; effectiveAt?: string }) {
     // Resolve the existing immutable annex outside the transaction: this
     // avoids taking another pooled connection while holding the audience lock.
-    const marker='\n\n<!-- TRAKSOS-ECONOMICS-ANNEX:V1 -->';
+    const marker=ECONOMICS_MARKER;
     const baseBody=p.body.split(marker)[0].trimEnd();
     const body=this.settings && p.audience!=='privacy'
       ? baseBody+marker+contractEconomyAnnex(await this.settings.all(),p.audience)
@@ -158,22 +159,27 @@ export class OffersService {
     return result.offer;
   }
 
-  /** Audit against settings without mutating a previously accepted legal text. */
+  /** Read-only advisory comparison; never changes legal text or effective settings. */
   async economicsAudit() {
     if(!this.settings) return [];
     const cfg=await this.settings.all();
-    const marker='\n\n<!-- TRAKSOS-ECONOMICS-ANNEX:V1 -->';
+    const at=this.now();
     const out=[];
     for(const audience of ['client','performer','insurer','inspection'] as const){
-      const current=await this.current(audience);
-      const expected=marker+contractEconomyAnnex(cfg,audience);
+      const current=await this.current(audience,this.db,at);
+      const upcoming=await this.db.one(
+        'select version, body, effective_at from offers where audience=$1 and effective_at > $2 order by effective_at asc, published_at desc limit 1',
+        [audience,at]);
+      const audit=auditEconomicEdition(cfg,audience,current);
       out.push({
         audience,
         published:!!current,
-        version:current?.version??null,
-        upToDate:!!current&&String(current.body??'').endsWith(expected),
-        requiresReview:!current||!String(current.body??'').endsWith(expected),
-        explanation:'Если экономические настройки отличаются от опубликованной редакции, требуется юридическая проверка, выпуск новой версии и согласие соответствующих пользователей. Старый документ не изменяем.',
+        ...audit,
+        asOf:at.toISOString(),
+        upcoming:upcoming?auditEconomicEdition(cfg,audience,upcoming):null,
+        // Existing cached settings and per-audience queries are not a single DB snapshot.
+        consistency:'advisory_non_atomic' as const,
+        explanation:'Сравнение только сформированного финансового приложения с текущими настройками, не юридическое заключение и не проверка всех тарифов. Если есть расхождение, нужна проверка и при необходимости новая редакция. Старый документ не изменяем. Будущая редакция сравнивается с настройками сейчас, а не с прогнозом.',
       });
     }
     return out;
