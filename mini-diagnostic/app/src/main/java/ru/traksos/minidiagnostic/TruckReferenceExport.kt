@@ -26,7 +26,12 @@ object TruckReferenceExport {
                 BulletinFamily.FAST_AMT_EXTENDED,
                 BulletinFamily.SHACMAN_ECAS_NBR_REFERENCE,
                 BulletinFamily.SHACMAN_ABS_NBR_REFERENCE,
-                BulletinFamily.SHACMAN_EBS_NBR_REFERENCE -> "extended_dtc_spn_fmi"
+                BulletinFamily.SHACMAN_EBS_NBR_REFERENCE,
+                BulletinFamily.SHACMAN_GATEWAY_NBR_REFERENCE,
+                BulletinFamily.SHACMAN_IC_NBR_REFERENCE,
+                BulletinFamily.SHACMAN_VCU_NBR_REFERENCE,
+                BulletinFamily.SHACMAN_BRAKE_BOOSTER_NBR_REFERENCE,
+                BulletinFamily.SHACMAN_DMS_NBR_REFERENCE -> "extended_dtc_spn_fmi"
                 BulletinFamily.YUCHAI_CE108_REFERENCE,
                 BulletinFamily.YUCHAI_DELPHI_REFERENCE,
                 BulletinFamily.YUCHAI_ECI_REFERENCE -> "manufacturer_dtc_spn_fmi"
