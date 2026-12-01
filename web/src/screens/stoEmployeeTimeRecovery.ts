@@ -8,7 +8,9 @@ export type StoRecoveryEnvelope={version:1;context:StoTimeCommandContext;lookup:
 export type StoRecoverySealed={version:1;iv:string;ciphertext:string};
 export type StoRecoveryReceipt={requestId:string;state:'unconfirmed'}|
   {requestId:string;state:'confirmed';revision:number;recordedAtMs:number};
+export type StoRecoverySessionFence={slot:string;actorId:string;sessionEpoch:string;key:CryptoKey;isCurrent:()=>boolean};
 export type StoRecoveryFence={slot:string;context:StoTimeCommandContext;key:CryptoKey;isCurrent:()=>boolean};
+export type StoRecoveryDiscoveryGrant=(context:Readonly<StoTimeCommandContext>)=>Promise<StoRecoveryFence|null>;
 /** A trusted device storage adapter: one slot per authenticated session, not
  * per booking; reserve atomically returns existing or inserts candidate.
  * All operations check durable non-revocation of that exact session in the
@@ -26,11 +28,20 @@ const revision=(n:unknown):n is number=>typeof n==='number'&&Number.isSafeIntege
 const time=(n:unknown):n is number=>typeof n==='number'&&Number.isSafeInteger(n)&&n>=0&&n<=8640000000000000;
 const toHex=(v:Uint8Array)=>Array.from(v,x=>x.toString(16).padStart(2,'0')).join('');
 function fromHex(v:string){return Uint8Array.from(v.match(/../g)??[],x=>parseInt(x,16));}
-function requireCurrent(f:StoRecoveryFence){
-  if(!/^[a-zA-Z0-9_-]{16,128}$/.test(f.slot)||!sameStoTimeContext(f.context,f.context)||
+function requireSession(f:StoRecoverySessionFence){
+  if(!/^[a-zA-Z0-9_-]{16,128}$/.test(f.slot)||
+    !validStoTimeScope({stationId:f.actorId,employeeId:f.actorId,bookingId:f.actorId})||
+    typeof f.sessionEpoch!=='string'||!f.sessionEpoch.trim()||f.sessionEpoch.length>256||
     f.isCurrent()!==true||f.key.type!=='secret'||f.key.extractable||
     f.key.algorithm.name!=='AES-GCM'||(f.key.algorithm as AesKeyAlgorithm).length!==256||
     !f.key.usages.includes('encrypt')||!f.key.usages.includes('decrypt'))throw Error('recovery unavailable');
+}
+function sessionOf(f:StoRecoveryFence):StoRecoverySessionFence{
+  return {slot:f.slot,actorId:f.context.actorId,sessionEpoch:f.context.sessionEpoch,key:f.key,isCurrent:f.isCurrent};
+}
+function requireCurrent(f:StoRecoveryFence){
+  if(!sameStoTimeContext(f.context,f.context))throw Error('recovery unavailable');
+  requireSession(sessionOf(f));
 }
 const scope=(c:StoTimeCommandContext)=>({stationId:c.stationId,employeeId:c.employeeId,bookingId:c.bookingId});
 function normalizeContext(c:StoTimeCommandContext):StoTimeCommandContext{
@@ -71,7 +82,7 @@ export function decodeStoRecoveryEnvelope(raw:unknown,context:StoTimeCommandCont
   return {version:1,context:normalizeContext(e.context),lookup:{...e.lookup},expectedRevision:e.expectedRevision};
 }
 // AAD binds ciphertext to the opaque session slot and protocol purpose.
-const aad=(f:StoRecoveryFence)=>new TextEncoder().encode(JSON.stringify(['traksos-sto-receipt-v1',f.slot]));
+const aad=(f:{slot:string})=>new TextEncoder().encode(JSON.stringify(['traksos-sto-receipt-v1',f.slot]));
 export function checkedSealed(raw:unknown):StoRecoverySealed{
   if(!keys(raw,'ciphertext,iv,version'))throw Error('invalid sealed record');
   const s=raw as StoRecoverySealed;
@@ -88,12 +99,25 @@ export async function sealStoRecovery(e:StoRecoveryEnvelope,f:StoRecoveryFence):
   requireCurrent(f);
   return checkedSealed({version:1,iv:toHex(iv),ciphertext:toHex(new Uint8Array(ciphertext))});
 }
-export async function openStoRecovery(raw:unknown,f:StoRecoveryFence):Promise<StoRecoveryEnvelope>{
-  requireCurrent(f);
+// Session-only decryption is private. Scope is never returned before an
+// independent, current booking-level recovery grant has been obtained.
+async function openSessionEnvelope(raw:unknown,f:StoRecoverySessionFence):Promise<StoRecoveryEnvelope>{
+  requireSession(f);
   const s=checkedSealed(raw);
   const bytes=await crypto.subtle.decrypt({name:'AES-GCM',iv:fromHex(s.iv),additionalData:aad(f),tagLength:128},f.key,fromHex(s.ciphertext));
+  requireSession(f);
+  const parsed:unknown=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
+  if(!keys(parsed,'context,expectedRevision,lookup,version'))throw Error('invalid envelope');
+  const ctx=(parsed as StoRecoveryEnvelope).context;
+  if(!ctx||ctx.actorId!==f.actorId||ctx.sessionEpoch!==f.sessionEpoch)
+    throw Error('recovery session mismatch');
+  return decodeStoRecoveryEnvelope(parsed,ctx);
+}
+export async function openStoRecovery(raw:unknown,f:StoRecoveryFence):Promise<StoRecoveryEnvelope>{
   requireCurrent(f);
-  return decodeStoRecoveryEnvelope(JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes)),f.context);
+  const envelope=await openSessionEnvelope(raw,sessionOf(f));
+  requireCurrent(f);
+  return decodeStoRecoveryEnvelope(envelope,f.context);
 }
 export function decodeStoRecoveryReceipt(raw:unknown,e:StoRecoveryEnvelope):StoRecoveryReceipt{
   if(keys(raw,'requestId,state')){
@@ -119,6 +143,27 @@ export class StoTimeRecovery {
     const stored=await openStoRecovery(actual,f);
     if(JSON.stringify(stored)!==JSON.stringify(envelope))throw Error('unresolved operation already exists');
     return stored;
+  }
+  /** Trusted session controller only. The grant callback sees the minimum
+   * decrypted context, never the command fingerprint or receipt identity.
+   * It must resolve current authority independently of the stored hint. */
+  async discover(f:StoRecoverySessionFence,authorize:StoRecoveryDiscoveryGrant){
+    requireSession(f);
+    const raw=await this.store.read(f.slot);
+    requireSession(f);
+    if(raw===null)return null;
+    const sealed=checkedSealed(raw),envelope=await openSessionEnvelope(sealed,f);
+    const hint=Object.freeze({...envelope.context});
+    const grant=await authorize(hint);
+    requireSession(f);
+    if(!grant||grant.slot!==f.slot||grant.key!==f.key||
+      !sameStoTimeContext(grant.context,hint))throw Error('recovery grant unavailable');
+    requireCurrent(grant);
+    const latest=await this.store.read(f.slot);
+    requireSession(f);requireCurrent(grant);
+    if(!latest||!sameSealed(checkedSealed(latest),sealed))throw Error('recovery record changed');
+    // No command, digest, request ID, key or fence is exposed to navigation.
+    return Object.freeze({...hint});
   }
   async inspect(f:StoRecoveryFence,lookupReceipt:(lookup:Lookup)=>Promise<unknown>,now:()=>number){
     requireCurrent(f);
