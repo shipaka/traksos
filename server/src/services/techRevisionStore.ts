@@ -30,7 +30,7 @@ export interface TechRevisionAuthority {
    * For replay still require current access, not historical authority.
    * No delivery or irreversible external effect inside retriable Db.tx. */
   authorize(q:Queryable,input:{ actor:TechRevisionActor;command:TechRevisionCommand;
-    mode:'append'|'replay';history:readonly TechRevisionEvent[];atMs:number }):Promise<boolean>;
+    mode:'preflight'|'append'|'replay';history:readonly TechRevisionEvent[];atMs:number }):Promise<boolean>;
 }
 export function parseTechRevisionCommand(raw:unknown):TechRevisionCommand {
   const r=commandSchema.safeParse(raw);
@@ -89,7 +89,7 @@ export class TechRevisionStore {
       const atMs=Number(clock?.ms);
       if(!Number.isSafeInteger(atMs)||atMs<0||atMs>8_640_000_000_000_000) throw new Error('invalid database clock');
       // Gate before probing stored IDs; authority must not infer permissions from the command.
-      if(await this.authority.authorize(q,{actor,command,mode:'replay',history:[],atMs})!==true) throw forbidden();
+      if(await this.authority.authorize(q,{actor,command,mode:'preflight',history:[],atMs})!==true) throw forbidden();
       const {rows,history,n,bytes}=await readTechRevisionHistory(q,command.documentId);
       const prior=rows.find(r=>r.event.eventId===command.eventId);
       if(prior) {
