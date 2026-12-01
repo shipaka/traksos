@@ -1,20 +1,25 @@
 import {decodeStoTimeView,isStoTimeViewFresh,validStoTimeScope,type StoTimeScope,type StoTimeView} from './stoEmployeeTimeView.ts';
 
+import {makeStoCorrectionCommand,type StoCorrectionCommand,type StoCorrectionSnapshot,type StoCorrectionDraftRow} from './stoEmployeeTimeCorrection.ts';
+
 export type StoTimeAction='start'|'pause'|'resume'|'finish';
 export type StoTimeCommand=StoTimeScope&{action:StoTimeAction;requestId:string;expectedRevision:number};
-export type StoTimeCommandContext=StoTimeScope&{actorId:string;sessionEpoch:string;authorityEpoch:string};
+export type StoTimeCommandContext=StoTimeScope&{actorId:string;sessionEpoch:string;authorityEpoch:string;mode?:'self'|'owner-correction'};
 export type StoTimeAck={requestId:string;revision:number;recordedAtMs:number;replayed:boolean};
 export type StoTimeSnapshot={value:StoTimeView;receivedAt:number};
-type Pending={context:StoTimeCommandContext;command:Readonly<StoTimeCommand>;
+type Pending={context:StoTimeCommandContext;command:Readonly<StoTimeCommand|StoCorrectionCommand>;
   phase:'sending'|'uncertain'|'confirmed';attempt:number;ack:StoTimeAck|null};
 const v4=/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 const epoch=(v:unknown)=>typeof v==='string'&&v.length>0&&v.length<=128;
-const validContext=(c:StoTimeCommandContext)=>validStoTimeScope(c)&&c.actorId===c.employeeId&&
+const mode=(c:StoTimeCommandContext)=>c.mode??'self';
+const validContext=(c:StoTimeCommandContext)=>validStoTimeScope(c)&&
+  (mode(c)==='self'?c.actorId===c.employeeId:mode(c)==='owner-correction'&&
+    c.actorId!==c.employeeId&&validStoTimeScope({...c,employeeId:c.actorId}))&&
   epoch(c.sessionEpoch)&&epoch(c.authorityEpoch);
 const sameScope=(a:StoTimeScope,b:StoTimeScope)=>a.stationId===b.stationId&&a.employeeId===b.employeeId&&a.bookingId===b.bookingId;
 export const sameStoTimeContext=(a:StoTimeCommandContext,b:StoTimeCommandContext)=>
   validContext(a)&&validContext(b)&&sameScope(a,b)&&a.actorId===b.actorId&&
-  a.sessionEpoch===b.sessionEpoch&&a.authorityEpoch===b.authorityEpoch;
+  a.sessionEpoch===b.sessionEpoch&&a.authorityEpoch===b.authorityEpoch&&mode(a)===mode(b);
 export function stoTimeActions(view:StoTimeView):readonly StoTimeAction[]{
   if(view.revision>=10000)return [];
   switch(view.state){
@@ -26,14 +31,14 @@ export function stoTimeActions(view:StoTimeView):readonly StoTimeAction[]{
 }
 export function makeStoTimeCommand(c:StoTimeCommandContext,s:StoTimeSnapshot,now:number,
   action:StoTimeAction,requestId:string):Readonly<StoTimeCommand>{
-  if(!validContext(c)||!isStoTimeViewFresh(s.receivedAt,now)||!v4.test(requestId))
+  if(!validContext(c)||mode(c)!=='self'||!isStoTimeViewFresh(s.receivedAt,now)||!v4.test(requestId))
     throw Error('STO time command unavailable');
   const view=decodeStoTimeView(s.value,c);
   if(!stoTimeActions(view).includes(action))throw Error('STO time action unavailable');
   return Object.freeze({stationId:c.stationId,employeeId:c.employeeId,bookingId:c.bookingId,
     action,requestId,expectedRevision:view.revision});
 }
-export function decodeStoTimeAck(raw:unknown,cmd:StoTimeCommand):StoTimeAck{
+export function decodeStoTimeAck(raw:unknown,cmd:StoTimeCommand|StoCorrectionCommand):StoTimeAck{
   if(!raw||typeof raw!=='object'||Array.isArray(raw)||
       Object.keys(raw).sort().join(',')!=='recordedAtMs,replayed,requestId,revision')
     throw Error('invalid STO time acknowledgement');
@@ -59,6 +64,15 @@ export class StoTimeCommandCoordinator {
   begin(context:StoTimeCommandContext,s:StoTimeSnapshot,now:number,action:StoTimeAction,requestId:string){
     if(this.pending)throw Error('unresolved STO time command');
     const command=makeStoTimeCommand(context,s,now,action,requestId);
+    const attempt=++this.sequence;
+    this.set({context:Object.freeze({...context}),command,phase:'sending',attempt,ack:null});
+    return {command,attempt};
+  }
+  beginCorrection(context:StoTimeCommandContext,s:StoCorrectionSnapshot,now:number,
+    draft:readonly StoCorrectionDraftRow[],reason:string,confirmed:boolean,requestId:string){
+    if(this.pending||!validContext(context)||mode(context)!=='owner-correction')
+      throw Error('unresolved or unauthorized STO correction');
+    const command=makeStoCorrectionCommand(context,s,now,draft,reason,confirmed,requestId);
     const attempt=++this.sequence;
     this.set({context:Object.freeze({...context}),command,phase:'sending',attempt,ack:null});
     return {command,attempt};
