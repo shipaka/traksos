@@ -18,6 +18,13 @@ export function parseGrantCommand(raw:unknown):GrantCommand {
   if(r.data.action==='propose' && r.data.fromMs>=r.data.toMs)throw bad('sto_grant_window');
   return r.data;
 }
+export interface StoGrantTargetAuthority {
+  /** Canonical, consent-aware discovery/assignment proof. Must validate and
+   * lock the exact actor, station, employee, booking and proposal window in
+   * this transaction. No arbitrary account search, no unconditional grant.
+   * Replays also require current authorization. */
+  allowProposal(q:Queryable,actor:StoTimeActor,command:Extract<GrantCommand,{action:'propose'}>):Promise<boolean>;
+}
 type Proposal={
   id:string; station_id:string; employee_id:string; booking_id:string|null; owner_id:string;
   from_ms:string;to_ms:string;state:'pending'|'accepted'|'revoked';accepted_at_ms:string|null;
@@ -50,8 +57,8 @@ async function membership(q:Queryable,c:GrantCommand,owner:string,at:number,from
  * constraints and review lock ordering and privileges before enabling it.
  */
 export class StoEmployeeTimeGrantLifecycle {
-  constructor(private db:Db){
-    if(db.driver!=='pg')throw Error('STO grants require PostgreSQL');
+  constructor(private db:Db,private target:StoGrantTargetAuthority){
+    if(db.driver!=='pg' || typeof target?.allowProposal!=='function')throw Error('STO grants require PostgreSQL and verified target authority');
   }
   async execute(actor:StoTimeActor,raw:unknown){
     const c=parseGrantCommand(raw);
@@ -76,6 +83,7 @@ export class StoEmployeeTimeGrantLifecycle {
       const isEmployee=actor.user.id===c.employeeId;
       if(c.action==='propose'?!isOwner:c.action==='accept'?!isEmployee||!live.owner_roles.includes('service'):!isOwner&&!isEmployee)
         throw forbidden();
+      if(c.action==='propose' && await this.target.allowProposal(q,actor,c)!==true)throw forbidden();
       if(c.bookingId!==null && c.action!=='revoke'){
         const b=await q.one<{id:string}>(`select id from service_bookings where id=$1 and center_id=$2
           and status not in ('closed','cancelled','declined','invoiced','disputed','ready') for share`,[c.bookingId,c.stationId]);
