@@ -43,6 +43,7 @@ test('canonical catalog revision submit, exact replay, decision and legacy fence
     assert.equal(calls,1);
     await assert.rejects(service.submitCatalog(s,hash(station.token),{...request,lines:[{...request.lines[0],quantityMilli:2000}]},'catalog-request-001'),{status:409});
     await assert.rejects(service.submit(s,booking.id,1,first.revision.amounts,'legacy-request-001'),{status:409});
+    await assert.rejects(legacy.submit(s,booking.id,1,first.revision.amounts,'legacy-request-002')); // database fence
     const current=await service.currentCatalog(u,hash(client.token),booking.id,'customer');
     assert.equal(current.binding?.kind,'catalog');
     if(current.binding?.kind==='catalog')assert.equal(current.binding.quote.lines[0].grossUnitKopecks,10000);
