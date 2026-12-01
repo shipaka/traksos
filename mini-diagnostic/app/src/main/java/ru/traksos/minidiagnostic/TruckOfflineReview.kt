@@ -122,7 +122,27 @@ object TruckOfflineReview {
         var unknown=0
         var incomplete=0
         var complete=0
-        for(event in events) when(event) {
+        // Keep observations from each source together, but retain their original
+        // order within that source. An address is not proof of ECU identity.
+        val bySource = events.groupBy { event -> when(event) {
+            is TruckCaptureEvent.Complete -> event.report.sourceAddress
+            is TruckCaptureEvent.Incomplete -> event.sourceAddress
+        } }.toSortedMap()
+        for ((sa, sourceEvents) in bySource) {
+            val reports = sourceEvents.filterIsInstance<TruckCaptureEvent.Complete>().map { it.report }
+            val active = reports.filter { it.kind == TruckDmKind.ACTIVE }
+            val previousReports = reports.filter { it.kind == TruckDmKind.PREVIOUS }
+            fun distinctCodes(observations: List<TruckDm>): Int =
+                observations.flatMap { it.codes }.map { code ->
+                    if (code.spn != null) "SPN:${code.spn}:${code.fmi}"
+                    else "LEGACY:" + hex(code.raw.take(3)) + ":" + code.fmi
+                }.distinct().size
+            details.add("Источник SA $sa — модель ЭБУ не подтверждена")
+            details.add("DM1: сообщений ${active.size}, различных наблюдаемых кодов ${distinctCodes(active)}; DM2: сообщений ${previousReports.size}, различных наблюдаемых кодов ${distinctCodes(previousReports)}; неполных: " +
+                sourceEvents.count { it is TruckCaptureEvent.Incomplete })
+            if (active.any { it.explicitNoCodes } && active.any { it.codes.isNotEmpty() })
+                details.add("В записи DM1 есть как пустые ответы, так и ошибки. Текущее состояние не установлено.")
+            for(event in sourceEvents) when(event) {
             is TruckCaptureEvent.Incomplete -> {
                 incomplete++
                 details.add("SA "+event.sourceAddress+" / PGN "+event.pgn+" / неполный: "+event.reason)
@@ -145,6 +165,7 @@ object TruckOfflineReview {
                 }
             }
         }
+        }
         val outcome=when {
             incomplete>0 -> TruckReviewOutcome.PARTIAL
             unknown>0 -> TruckReviewOutcome.RECORDS
@@ -152,7 +173,8 @@ object TruckOfflineReview {
             else -> TruckReviewOutcome.NO_OBSERVATION
         }
         return TruckReview(protocol,outcome,null,null,
-            listOf("Кадров: "+lines.size+"; полных ответов: "+complete+"; неполных: "+incomplete)+details,
+            listOf("Кадров: "+lines.size+"; полных ответов: "+complete+"; неполных: "+incomplete+"; источников: "+bySource.size,
+                "Исторические наблюдения по адресам, не подтверждение моделей ЭБУ и не перечень всех неисправностей.")+details,
             unknown,normalized.joinToString("\n"),hints.toList())
     }
 }
