@@ -1,5 +1,5 @@
 import unittest
-from live_j1939_dm1 import validate_link, decode, FRAME, EFF, RTR
+from live_j1939_dm1 import validate_link, decode, FRAME, EFF, RTR, normalized_row
 
 class LiveDm1Tests(unittest.TestCase):
     def link(self):
@@ -23,3 +23,8 @@ class LiveDm1Tests(unittest.TestCase):
         self.assertIsNone(decode(FRAME.pack(EFF|0x18FECA00|RTR,8,raw)))
         self.assertIsNone(decode(FRAME.pack(EFF|0x18FECB00,8,raw)))
         self.assertIsNone(decode(FRAME.pack(EFF|0x18FECA00,8,raw))["spn"])
+
+    def test_android_row(self):
+        raw=FRAME.pack(EFF|0x18FECA00,8,bytes.fromhex("00FF64000102FFFF"))
+        self.assertEqual(normalized_row(raw,15),"15 18FECA00 00 FF 64 00 01 02 FF FF")
+        self.assertIsNone(normalized_row(FRAME.pack(EFF|0x18FECB00,8,bytes.fromhex("00FF64000102FFFF")),15))

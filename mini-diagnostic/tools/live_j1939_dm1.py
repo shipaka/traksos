@@ -6,6 +6,7 @@ import socket
 import struct
 import subprocess
 import time
+from pathlib import Path
 
 EFF = 0x80000000
 RTR = 0x40000000
@@ -57,7 +58,14 @@ def decode(raw):
                 fmi=c&31, occurrence=None if d&127==127 else d&127,
                 legacy_conversion=bool(d&128))
 
-def monitor(interface, seconds):
+def normalized_row(raw, elapsed_ms):
+    report = decode(raw)
+    if report is None:
+        return None
+    ident, dlc, data = FRAME.unpack(raw)
+    return f'{elapsed_ms} {ident & 0x1FFFFFFF:08X} ' + ' '.join(f'{b:02X}' for b in data[:dlc])
+
+def monitor(interface, seconds, output=None):
     bitrate = check_link(interface)
     if bitrate not in (250000, 500000):
         raise ValueError("Expected verified J1939 bitrate 250 or 500 kbit/s")
@@ -67,7 +75,10 @@ def monitor(interface, seconds):
                         struct.pack("=II", EFF | DM1, EFF | RTR | ERR | 0x03FFFF00))
         sock.bind((interface,))
         sock.settimeout(0.5)
-        deadline = time.monotonic() + seconds
+        started = time.monotonic()
+        deadline = started + seconds
+        export_rows = []
+        export_bytes = 0
         last_check = time.monotonic()
         latest = {}
         total = 0
@@ -90,9 +101,21 @@ def monitor(interface, seconds):
             if latest.get(source) != report:
                 latest[source] = report
                 print(json.dumps(report), flush=True)
+                if output is not None:
+                    row = normalized_row(raw, int((time.monotonic()-started)*1000))
+                    if row is not None:
+                        export_bytes += len(row)+1
+                        if len(export_rows)>=512 or export_bytes>16384:
+                            raise ValueError("Android export limit exceeded; no file written")
+                        export_rows.append(row)
         print(json.dumps({"observed_sources": len(latest), "received_frames": total,
                           "scope": "single-frame DM1 only; multi-packet DM1, DM2 and other ECUs not assessed",
                           "vehicle_health": "unknown", "bitrate": bitrate}), flush=True)
+        if output is not None:
+            if not export_rows:
+                raise ValueError("No decoded DM1 observations; no file written")
+            with output.open("x", encoding="ascii", newline="\\n") as file:
+                file.write("\\n".join(export_rows)+"\\n")
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
@@ -100,11 +123,14 @@ def main():
     parser.add_argument("--seconds", type=int, default=20)
     parser.add_argument("--confirmed-stationary-wiring", action="store_true",
                         help="Confirm stationary setup, verified pinout and rated CAN adapter")
+    parser.add_argument("--android-output", type=Path, help="New .txt file of selected changed single-frame DM1 observations")
     args = parser.parse_args()
+    if args.android_output is not None and (args.android_output.suffix.lower()!=".txt" or args.android_output.exists()):
+        parser.error("Choose a new .txt file")
     if not args.confirmed_stationary_wiring or not 1 <= args.seconds <= 60:
         parser.error("Confirm safe setup; duration 1–60 seconds")
     try:
-        monitor(args.interface, args.seconds)
+        monitor(args.interface, args.seconds, args.android_output)
     except (ValueError, OSError, subprocess.SubprocessError) as exc:
         parser.error(str(exc))
 
