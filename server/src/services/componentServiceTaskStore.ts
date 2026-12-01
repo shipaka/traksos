@@ -1,4 +1,5 @@
 import {validateComponentTaskOptions,selectedTaskAction} from '../domain/componentTaskOptions.ts';
+import {active,lockAccounts} from './fleetOrganizationInvitations.ts';
 import {z} from 'zod';
 import type {Db,Queryable} from '../db/index.ts';
 import {bad,conflict,forbidden,notFound,type AuthUser} from '../http/router.ts';
@@ -35,7 +36,7 @@ export interface ComponentTaskAuthority{
    * For all other actions verify current installation/policy; stale task
    * can be cancelled but not completed without valid evidence.
    * No new permissions or external requests. */
-  mutate(q:Queryable,actor:AuthUser,scope:ComponentTaskScope,previous:Task|null,action:ComponentTaskAction):Promise<void>;
+  mutate(q:Queryable,actor:AuthUser,scope:ComponentTaskScope,previous:Task|null,action:ComponentTaskAction,now:number):Promise<void>;
 }
 export function decodeComponentTaskEvents(rows:readonly Row[]):ComponentTaskEvent[]{
   if(rows.length>1000)throw conflict('component_task_history_limit');
@@ -59,13 +60,15 @@ export class ComponentServiceTaskStore{
   private rows(q:Queryable,s:ComponentTaskScope){return q.query<Row>(`select sequence,event_id,actor_id,at_ms,payload
     from fleet_component_task_events where organization_id=$1 and vehicle_id=$2 and component_id=$3
       and installation_event_id=$4 and policy_revision_id=$5 order by sequence limit 1001`,this.args(s));}
-  private async lock(q:Queryable,actor:AuthUser,s:ComponentTaskScope){
-    // Same first lock as #345 and fleetDemandMutationGate.
+  private async lock(q:Queryable,actor:AuthUser,s:ComponentTaskScope,target?:string){
     await q.query('set transaction isolation level read committed');
-    if(!await q.one('select id from fleet_organizations where id=$1 for update',[s.organizationId]))throw notFound();
-    const active=await q.one<{id:string}>(`select id from users where id=$1 and status='active'
-      and deleted_at is null and delete_requested_at is null and admin_preview_until is null for share`,[actor.id]);
-    if(!active||active.id!==actor.id.toLowerCase())throw forbidden();
+    const org=await q.one<{created_by:string}>('select created_by from fleet_organizations where id=$1 for update',[s.organizationId]);
+    if(!org)throw notFound();
+    // #345 order: organization -> vehicle -> sorted accounts. Assignment
+    // target included up front; legacy vehicle transfer cannot race the write.
+    if(!await q.one('select id from vehicles where id=$1 and owner_id=$2 for share',[s.vehicleId,org.created_by]))throw forbidden();
+    const accounts=await lockAccounts(q,...new Set([actor.id,org.created_by,...(target?[target]:[])]));
+    if(!active(accounts.get(actor.id))||!active(accounts.get(org.created_by))||(target&&!active(accounts.get(target))))throw forbidden();
   }
   async read(actor:AuthUser,input:unknown){
     const {s,acl}=this.guard(actor,input);
@@ -96,7 +99,7 @@ export class ComponentServiceTaskStore{
     if(requireOptions&&!acl.options)throw forbidden();
     const c=p.data,actorId=actor.id.toLowerCase();
     return this.db.tx(async q=>{
-      await this.lock(q,actor,s);
+      await this.lock(q,actor,s,c.action.kind==='assigned'?c.action.assignee.userId:undefined);
       await acl.read(q,actor,s,null);
       const events=decodeComponentTaskEvents(await this.rows(q,s)),now=this.clock();
       const previous=events.length?project(s,events,now):null;
@@ -117,7 +120,7 @@ export class ComponentServiceTaskStore{
         const options=validateComponentTaskOptions(await acl.options!(q,actor,s,previous,now),s,previous,actorId,now);
         if(!selectedTaskAction(options,c.action))throw forbidden();
       }
-      await acl.mutate(q,actor,s,previous,c.action);
+      await acl.mutate(q,actor,s,previous,c.action,now);
       const next:ComponentTaskEvent={...c.action,eventId:c.eventId,actorId,atMs:now};
       const task=project(s,[...events,next],now);
       await q.query(`insert into fleet_component_task_events
