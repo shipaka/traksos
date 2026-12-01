@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import type { Db } from '../db/index.ts';
 import { bad, conflict, forbidden, parse, type Router, type AuthedCtx } from '../http/router.ts';
@@ -94,7 +95,7 @@ export function makeDisplayProposal(v:z.infer<typeof displayProposal>,evidence:s
 export function registerMiniDisplayResearch(r:Router,db:Db,disabled:()=>boolean){
   r.post('/api/admin/mini-display-research/import',['admin'],async(c:AuthedCtx)=>{
     if(disabled())throw forbidden();
-    if(c.rawBody.length>40000)throw bad('mini_display_size');
+    if(Buffer.byteLength(c.rawBody,'utf8')>40000)throw bad('mini_display_size');
     const data=parse(displayImport,c.body);
     // Counts are cumulative local snapshots, not unique devices or events.
     // Re-imports only update the maximum, never add or reopen reviewed groups.
@@ -114,17 +115,25 @@ export function registerMiniDisplayResearch(r:Router,db:Db,disabled:()=>boolean)
   });
   r.post('/api/admin/mini-display-research/proposal',['admin'],async(c:AuthedCtx)=>{
     if(disabled())throw forbidden();
-    if(c.rawBody.length>8000)throw bad('mini_display_proposal_size');
+    if(Buffer.byteLength(c.rawBody,'utf8')>8000)throw bad('mini_display_proposal_size');
     const v=parse(displayProposal,c.body);
     return db.tx(async(q)=>{
       const row=await q.one<{status:string,revision:number,evidence:string}>(
         'select status,revision,evidence from mini_display_research where group_key=$1::jsonb for update',[JSON.stringify(v.group)]);
       if(!row||row.status!=='DOCUMENTED'||row.revision!==v.revision||!row.evidence.trim())throw conflict('mini_display_proposal_stale');
       const proposal=makeDisplayProposal(v,row.evidence);
-      await q.query('insert into audit_log(actor_id,action,target,data) values($1,$2,$3,$4)',
-        [c.user.id,'mini.display.proposal',JSON.stringify(v.group),{baseCommit:v.baseCommit,revision:v.revision}]);
+      await q.query('insert into mini_display_research_history(id,group_key,actor_id,action,revision,decision) values($1,$2::jsonb,$3,$4,$5,$6::jsonb)',
+        [randomUUID(),JSON.stringify(v.group),c.user.id,'PROPOSAL',v.revision,JSON.stringify({baseCommit:v.baseCommit})]);
       return proposal;
     });
+  });
+  r.post('/api/admin/mini-display-research/history',['admin'],async(c:AuthedCtx)=>{
+    if(disabled())throw forbidden();
+    const v=parse(z.object({group:displayGroup,page:z.number().int().min(0).max(10000).default(0)}).strict(),c.body);
+    const rows=await db.query(
+      'select action,revision,decision,created_at from mini_display_research_history where group_key=$1::jsonb order by created_at desc,id desc limit 51 offset $2',
+      [JSON.stringify(v.group),v.page*50]);
+    return {items:rows.slice(0,50),more:rows.length>50};
   });
   r.post('/api/admin/mini-display-research/review',['admin'],async(c:AuthedCtx)=>{
     if(disabled())throw forbidden();
@@ -133,8 +142,8 @@ export function registerMiniDisplayResearch(r:Router,db:Db,disabled:()=>boolean)
       const row=await q.one<{revision:number}>(`update mini_display_research set status=$2,evidence=$3,revision=revision+1
         where group_key=$1::jsonb and revision=$4 returning revision`,[JSON.stringify(v.group),v.status,v.evidence,v.revision]);
       if(!row)throw conflict('mini_display_review_changed');
-      await q.query('insert into audit_log(actor_id,action,target,data) values($1,$2,$3,$4)',
-        [c.user.id,'mini.display.review',JSON.stringify(v.group),{status:v.status,evidence:v.evidence,revision:row.revision}]);
+      await q.query('insert into mini_display_research_history(id,group_key,actor_id,action,revision,decision) values($1,$2::jsonb,$3,$4,$5,$6::jsonb)',
+        [randomUUID(),JSON.stringify(v.group),c.user.id,'REVIEW',row.revision,JSON.stringify({status:v.status,evidence:v.evidence})]);
       return row;
     });
   });

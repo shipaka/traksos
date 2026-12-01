@@ -15,7 +15,7 @@ test('display snapshots stay separate and edition scoped',()=>{
 });
 test('display research is administrator only',()=>{
   const r=new Router();registerMiniDisplayResearch(r,{} as Db,()=>false);
-  for(const [method,path] of [['POST','import'],['GET','groups'],['POST','review'],['POST','proposal']])
+  for(const [method,path] of [['POST','import'],['GET','groups'],['POST','review'],['POST','proposal'],['POST','history']])
     assert.deepEqual(r.match(method,'/api/admin/mini-display-research/'+path)?.route.auth,['admin']);
 });
 
@@ -31,4 +31,27 @@ test('proposals pin the reviewed scope and base revision but never publish',()=>
     {sourceUrl:'http://example.org/manual'},{sourceUrl:'https://user:pass@example.org/manual'},
     {condition:group.code},{publish:true}])
     assert.equal(displayProposal.safeParse({...input,...patch}).success,false);
+});
+
+test('review and proposal use the dedicated audit table in their transaction',async()=>{
+  const statements:string[]=[];
+  const q={
+    one:async(sql:string)=>{statements.push(sql);return sql.includes('update ')?{revision:2}:{status:'DOCUMENTED',revision:2,evidence:'Source checked'};},
+    query:async(sql:string)=>{statements.push(sql);return [];}
+  };
+  const db={tx:async(fn:(q:unknown)=>Promise<unknown>)=>fn(q)} as unknown as Db;
+  const r=new Router();registerMiniDisplayResearch(r,db,()=>false);
+  const ctx={user:{id:'admin-test'},rawBody:'{}'};
+  const review=r.match('POST','/api/admin/mini-display-research/review')!.route.handler;
+  await review({...ctx,body:{group,revision:1,status:'DOCUMENTED',evidence:'Source checked'}});
+  const proposal=r.match('POST','/api/admin/mini-display-research/proposal')!.route.handler;
+  await proposal({...ctx,body:{group,revision:2,baseCommit:'a'.repeat(40),component:'Test component',
+    condition:'Test condition',sourceUrl:'https://example.org/manual',document:'Example',locator:'Table 1'}});
+  assert.equal(statements.filter(s=>s.includes('insert into mini_display_research_history')).length,2);
+  assert.equal(statements.some(s=>s.includes('insert into audit_log')),false);
+});
+test('history remains disabled in sandbox',async()=>{
+  const r=new Router();registerMiniDisplayResearch(r,{} as Db,()=>true);
+  const h=r.match('POST','/api/admin/mini-display-research/history')!.route.handler;
+  await assert.rejects(async()=>h({body:{group}}),{status:403});
 });

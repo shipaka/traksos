@@ -2,12 +2,18 @@ import { useState } from 'react';
 import { api } from '../api.ts';
 
 type Group={edition:string,target:string|null,code:string,status:string};
+type HistoryRow={action:string,revision:number,decision:Record<string,unknown>,created_at:string};
 type Row={group_key:Group,reported_max:number,status:string,evidence:string,revision:number};
 export function MiniDisplayResearch(){
   const [rows,setRows]=useState<Row[]>([]),[page,setPage]=useState(0),[more,setMore]=useState(false);
   const [busy,setBusy]=useState(false),[message,setMessage]=useState('');
   const [edit,setEdit]=useState<Row|null>(null);
   const [proposal,setProposal]=useState<{row:Row,baseCommit:string,component:string,condition:string,sourceUrl:string,document:string,locator:string}|null>(null);
+  const [history,setHistory]=useState<{group:Group,items:HistoryRow[],page:number,more:boolean}|null>(null);
+  async function loadHistory(group:Group,page:number){
+    const data=await api<{items:HistoryRow[],more:boolean}>('POST','/api/admin/mini-display-research/history',{group,page});
+    setHistory({group,page,...data});
+  }
   async function load(p:number){
     const r=await api<{items:Row[],more:boolean}>('GET','/api/admin/mini-display-research/groups?page='+p);
     setRows(r.items);setPage(p);setMore(r.more);
@@ -28,11 +34,24 @@ export function MiniDisplayResearch(){
       <p>{row.group_key.target??'Семейство не указано'} · {row.group_key.status} · максимум: {row.reported_max} · {row.status}</p>
       {row.evidence&&<p>{row.evidence}</p>}
       <button disabled={busy} onClick={()=>setEdit({...row})}>Рассмотреть</button>
+      <button disabled={busy} onClick={()=>void run(()=>loadHistory(row.group_key,0))}>История решений</button>
       {row.status==='DOCUMENTED'&&<button disabled={busy} onClick={()=>setProposal({row,baseCommit:'',component:'',condition:'',sourceUrl:'',document:'',locator:''})}>Подготовить дополнение</button>}
     </div>)}
     <button disabled={busy||page===0} onClick={()=>void run(()=>load(page-1))}>Назад</button>
     <span> Страница {page+1} </span>
     <button disabled={busy||!more} onClick={()=>void run(()=>load(page+1))}>Далее</button>
+    {history&&<div className="card">
+      <strong>История: {history.group.edition} · {history.group.code}</strong>
+      {history.items.length===0&&<p>Записей аудита нет.</p>}
+      {history.items.map((row,i)=><div key={i}>
+        <p>{row.action==='REVIEW'?'Решение':'Выгрузка проекта'} · ревизия {row.revision} · {row.created_at}</p>
+        <p>{typeof row.decision.status==='string'?row.decision.status:''} {typeof row.decision.evidence==='string'?row.decision.evidence:''}</p>
+        {typeof row.decision.baseCommit==='string'&&<p>База: {row.decision.baseCommit}</p>}
+      </div>)}
+      <button disabled={busy||history.page===0} onClick={()=>void run(()=>loadHistory(history.group,history.page-1))}>Назад</button>
+      <button disabled={busy||!history.more} onClick={()=>void run(()=>loadHistory(history.group,history.page+1))}>Далее</button>
+      <button disabled={busy} onClick={()=>setHistory(null)}>Закрыть историю</button>
+    </div>}
     {proposal&&<div className="card">
       <strong>Предложение: {proposal.row.group_key.edition} · {proposal.row.group_key.code}</strong>
       <p>Только проект для проверки в репозитории. Не изменяет справочник или приложение.</p>

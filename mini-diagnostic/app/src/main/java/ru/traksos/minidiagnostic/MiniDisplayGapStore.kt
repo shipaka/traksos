@@ -9,9 +9,9 @@ internal class MiniDisplayGapStore(context:Context){
     private val prefs=context.applicationContext.getSharedPreferences("mini_display_gap_v1",Context.MODE_PRIVATE)
     fun read():List<MiniDisplayGapEntry>?=synchronized(lock){readLocked()}
     private fun readLocked():List<MiniDisplayGapEntry>?{
-        val raw=prefs.getString("rows","[]")?:return null
-        if(raw.length>100000)return null
         return runCatching{
+            val raw=prefs.getString("rows","[]")?:error("Missing journal")
+            require(raw.length<=100000)
             val a=JSONArray(raw)
             require(a.length()<=MiniDisplayGapQueue.LIMIT)
             val rows=(0 until a.length()).map{i->
