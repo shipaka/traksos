@@ -1,0 +1,109 @@
+import { z } from 'zod';
+import type { Db, Queryable } from '../db/index.ts';
+import { bad, conflict, forbidden } from '../http/router.ts';
+import { projectStoEmployeeWorkTime, type StoWorkEvent } from '../domain/stoEmployeeWorkTime.ts';
+import { parseStoTimeCommand, type StoTimeActor } from './stoEmployeeWorkTimeStore.ts';
+
+const id=z.string().uuid().refine(v=>v===v.toLowerCase());
+const scopeSchema=z.object({stationId:id,employeeId:id,bookingId:id}).strict();
+export type StoBookingTimeScope=z.infer<typeof scopeSchema>;
+type Stored={revision:number;request_id:string;event:StoWorkEvent;command:unknown};
+const time=z.number().int().min(0).max(8_640_000_000_000_000);
+const maximumEvents=10_000, maximumBytes=4_000_000;
+
+/** The real provider must lock and verify current membership, assignment,
+ * owner epoch, session and the permitted disclosure of historical time and
+ * employee stream revision. This is a read permission, not a write grant.
+ * No fallback or implicit permission from a booking ID. */
+export interface StoBookingTimeReadAuthority {
+  authorize(q:Queryable,actor:StoTimeActor,scope:StoBookingTimeScope):Promise<boolean>;
+}
+export function parseStoBookingTimeScope(raw:unknown):StoBookingTimeScope {
+  const result=scopeSchema.safeParse(raw);
+  if(!result.success)throw bad('sto_time_read_scope');
+  return result.data;
+}
+function checkedEvents(scope:StoBookingTimeScope,rows:readonly Stored[]):StoWorkEvent[] {
+  return rows.map((row,index)=>{
+    const event=row.event, c=parseStoTimeCommand(row.command);
+    if(!event || row.revision!==index+1 || c.expectedRevision!==index ||
+        row.request_id!==c.requestId || event.id!==c.requestId ||
+        c.stationId!==scope.stationId || c.employeeId!==scope.employeeId ||
+        event.stationId!==c.stationId || event.employeeId!==c.employeeId ||
+        event.bookingId!==c.bookingId || event.expectedRevision!==c.expectedRevision ||
+        event.action!==c.action || !id.safeParse(event.actorId).success ||
+        !time.safeParse(event.recordedAtMs).success ||
+        (c.action==='correct' && (event.action!=='correct' || event.reason!==c.reason ||
+          !Array.isArray(event.intervals) ||
+          JSON.stringify(event.intervals.map(i=>[i.startMs,i.endMs]))!==
+          JSON.stringify(c.intervals.map(i=>[i.startMs,i.endMs])))))
+      throw new Error('invalid STO time history');
+    return event;
+  });
+}
+/** Pure projection for one booking. Never returns other booking identities,
+ * employee-wide totals, actor IDs, correction reasons or raw event data. */
+export function projectStoBookingTime(scope:StoBookingTimeScope,rows:readonly Stored[]) {
+  if(rows.length>maximumEvents)throw conflict('sto_time_stream_limit');
+  const projected=projectStoEmployeeWorkTime({...scope,events:checkedEvents(scope,rows)});
+  const row=projected.bookings.find(b=>b.bookingId===scope.bookingId);
+  return {
+    ...scope, revision:projected.revision,
+    state:row?.state??'not_started' as const,
+    recordedClosedMs:row?.recordedClosedMs??0,
+    activeSinceMs:row?.activeSinceMs??null,
+    startedAtMs:row?.startedAtMs??null,
+    finishedAtMs:row?.finishedAtMs??null,
+    corrections:row?.corrections??0,
+  };
+}
+export class StoEmployeeTimeBookingRead {
+  constructor(private db:Db,private authority:StoBookingTimeReadAuthority) {
+    if(db.driver!=='pg'||typeof authority?.authorize!=='function')
+      throw new Error('STO time read requires PostgreSQL and canonical authority');
+  }
+  async read(actor:StoTimeActor,raw:unknown) {
+    const scope=parseStoBookingTimeScope(raw);
+    if(!id.safeParse(actor?.user?.id).success || actor.user.status!=='active' ||
+        !/^[0-9a-f]{64}$/.test(actor.sessionId))throw forbidden();
+    return this.db.tx(async q=>{
+      await q.query('select pg_advisory_xact_lock(hashtextextended($1, 0))',
+        ['sto-time:'+scope.stationId+':'+scope.employeeId]);
+      const allowed=async()=>{
+        const live=await q.one<{ok:boolean}>(`select true as ok from service_centers sc
+          join service_bookings b on b.center_id=sc.id
+          join users owner on owner.id=sc.owner_id
+          join users a on a.id=$3
+          join users employee on employee.id=$4
+          join sessions s on s.user_id=a.id and s.token_hash=$5
+          where sc.id=$1 and b.id=$2 and s.expires_at>clock_timestamp()
+          and (a.id=employee.id or (a.id=owner.id and 'service'=any(a.roles)))
+          and owner.status='active' and owner.deleted_at is null and owner.delete_requested_at is null and owner.admin_preview_until is null
+          and a.status='active' and a.deleted_at is null and a.delete_requested_at is null and a.admin_preview_until is null
+          and employee.status='active' and employee.deleted_at is null and employee.delete_requested_at is null and employee.admin_preview_until is null
+          for share of sc,b,owner,a,employee,s`,
+          [scope.stationId,scope.bookingId,actor.user.id,scope.employeeId,actor.sessionId]);
+        if(live?.ok!==true||await this.authority.authorize(q,actor,scope)!==true)throw forbidden();
+      };
+      // Authorize before probing history, even for an empty stream.
+      await allowed();
+      const keys=[scope.stationId,scope.employeeId];
+      const stats=await q.one<{n:string;bytes:string}>(`select count(*)::text as n,
+        coalesce(sum(octet_length(event::text)+octet_length(command::text)),0)::text as bytes
+        from sto_employee_work_time_events where station_id=$1 and employee_id=$2`,keys);
+      const n=Number(stats?.n), bytes=Number(stats?.bytes);
+      if(!stats||!/^\\d+$/.test(stats.n)||!/^\\d+$/.test(stats.bytes)||
+          !Number.isSafeInteger(n)||n<0||n>maximumEvents||
+          !Number.isSafeInteger(bytes)||bytes<0||bytes>maximumBytes)
+        throw conflict('sto_time_stream_limit');
+      const rows=await q.query<Stored>(`select revision,request_id,event,command
+        from sto_employee_work_time_events where station_id=$1 and employee_id=$2
+        order by revision limit 10001`,keys);
+      if(rows.length!==n)throw new Error('incomplete STO time history');
+      const result=projectStoBookingTime(scope,rows);
+      // Recheck current read authority and database-clock session after projection.
+      await allowed();
+      return result;
+    });
+  }
+}
