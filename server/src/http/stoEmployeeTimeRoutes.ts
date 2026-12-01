@@ -10,7 +10,9 @@ import { readStoTimeProposals, type ProposalScope } from '../services/stoEmploye
 import { StoEmployeeTimeBookingRead, parseStoBookingTimeScope, type StoTimeCorrectionEvidencePolicy, type StoTimeCorrectionHistoryPolicy } from '../services/stoEmployeeTimeBookingRead.ts';
 import { StoEmployeeTimeBookingReadAuthority, type StoBookingTimeDisclosurePolicy } from '../services/stoEmployeeTimeBookingReadAuthority.ts';
 
-type Operation='proposal-read'|'proposal-write'|'time-write'|'time-read'|'correction-read'|'correction-history-read';
+import {StoEmployeeTimeCommandReceipt,parseStoTimeReceiptLookup,type StoTimeReceiptPolicy} from '../services/stoEmployeeTimeCommandReceipt.ts';
+
+type Operation='proposal-read'|'proposal-write'|'time-write'|'time-read'|'correction-read'|'correction-history-read'|'receipt-read';
 /** Mandatory shared durable actor/global/target budget. Do not retain tokens,
  * request bodies or arbitrary unverified target identifiers as metrics. */
 export interface StoTimeHttpBudget {
@@ -67,6 +69,7 @@ export function registerStoEmployeeTimeRoutes(r:Router,db:Db,options:{
   bookingRead?:{enabled?:boolean;policy?:StoBookingTimeDisclosurePolicy};
   correctionEvidence?:{enabled?:boolean;policy?:StoTimeCorrectionEvidencePolicy};
   correctionHistory?:{enabled?:boolean;policy?:StoTimeCorrectionHistoryPolicy};
+  commandReceipt?:{enabled?:boolean;policy?:StoTimeReceiptPolicy};
 }={}) {
   if(options.enabled!==true)return;
   if(db.driver!=='pg'||typeof options.target?.allowProposal!=='function'||
@@ -85,6 +88,11 @@ export function registerStoEmployeeTimeRoutes(r:Router,db:Db,options:{
   if(history?.enabled===true&&(!bookingRead||typeof history.policy?.allowHistory!=='function'))
     throw Error('STO correction history dependencies unavailable');
   const historyPolicy=history?.enabled===true?history.policy:undefined;
+  const receiptOptions=options.commandReceipt;
+  if(receiptOptions?.enabled===true&&typeof receiptOptions.policy?.allowReceipt!=='function')
+    throw Error('STO time receipt dependencies unavailable');
+  const receipt=receiptOptions?.enabled===true&&receiptOptions.policy
+    ?new StoEmployeeTimeCommandReceipt(db,new StoEmployeeWorkTimeAuthority(),receiptOptions.policy):null;
   const budget=options.budget;
   const grants=new StoEmployeeTimeGrantLifecycle(db,options.target);
   const time=new StoEmployeeWorkTimeStore(db,new StoEmployeeWorkTimeAuthority());
@@ -134,6 +142,14 @@ export function registerStoEmployeeTimeRoutes(r:Router,db:Db,options:{
     const result=await grants.execute(a,cmd);
     await liveSession(db,a);
     if(result.proposalId!==cmd.proposalId)throw Error('unexpected STO grant acknowledgement');
+    return result;
+  });
+  if(receipt)r.post('/api/sto-employee-time/events/receipt',true,async(c:Ctx)=>{
+    const a=await begin(c,'receipt-read');
+    const lookup=parseStoTimeReceiptLookup(commandBody(c));
+    const result=await receipt.lookup(a,lookup);
+    await liveSession(db,a);
+    if(result.requestId!==lookup.requestId)throw Error('unexpected STO receipt identity');
     return result;
   });
   r.post('/api/sto-employee-time/events/command',true,async(c:Ctx)=>{
