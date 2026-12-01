@@ -72,7 +72,7 @@ export function decodeStoRecoveryEnvelope(raw:unknown,context:StoTimeCommandCont
 }
 // AAD binds ciphertext to the opaque session slot and protocol purpose.
 const aad=(f:StoRecoveryFence)=>new TextEncoder().encode(JSON.stringify(['traksos-sto-receipt-v1',f.slot]));
-function checkedSealed(raw:unknown):StoRecoverySealed{
+export function checkedSealed(raw:unknown):StoRecoverySealed{
   if(!keys(raw,'ciphertext,iv,version'))throw Error('invalid sealed record');
   const s=raw as StoRecoverySealed;
   if(s.version!==1||typeof s.iv!=='string'||s.iv.length!==24||!hex.test(s.iv)||
