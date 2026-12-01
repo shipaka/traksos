@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { get } from '../api.ts';
 import { useMe } from '../ui.tsx';
+import { TechBaseDtc } from './techBaseDtc.tsx';
 
 type Audience = 'driver' | 'master';
 type TechDoc = {
@@ -168,6 +169,7 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
         </div>
       </section>)}
     </div>}
+    {payload?.audiences.includes(audience) && <TechBaseDtc key={(me?.id||'anonymous')+':'+audience+':'+vehicleId} audience={audience} initialMake={chosen?.brand||''} initialModel={selectedModel} />}
     <div className="techbase-footer-note">TrakSOS показывает ссылки на публикации производителей, не хранит копии без разрешения и не подтверждает применимость автоматически. Инструкции по критически важным тормозным и электрическим системам предназначены для квалифицированных специалистов.</div>
   </main>;
 }

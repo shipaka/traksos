@@ -1,0 +1,68 @@
+import { useEffect, useState } from 'react';
+import { get } from '../api.ts';
+type Audience='driver'|'master';
+type Kind='truck'|'trailer'|'component';
+type Association={id:string;vehicle_kind:Kind;vehicle_make:string;vehicle_model:string;generation:string;year_from:number|null;year_to:number|null;component_variant:string;system_name:string};
+type Entry={id:string;revision:string;protocol:string;make:string;ecu:string;code:string;title_en:string;title_ru:string|null;detail_en:string|null;detail_ru:string|null;source_url:string;applicability:Association[]};
+type Result={records:Entry[];page:number;total:number;hasMore:boolean};
+export function TechBaseDtc({audience,initialMake,initialModel}:{audience:Audience;initialMake:string;initialModel:string}){
+  const [code,setCode]=useState('');
+  const [kind,setKind]=useState<Kind>('truck');
+  const [make,setMake]=useState(initialMake);
+  const [model,setModel]=useState(initialModel);
+  const [filterVehicle,setFilterVehicle]=useState(!!initialMake&&!!initialModel);
+  const [search,setSearch]=useState<{query:string;page:number;attempt:number}|null>(null);
+  const [data,setData]=useState<Result|null>(null);
+  const [error,setError]=useState('');
+  const [loading,setLoading]=useState(false);
+  useEffect(()=>{
+    if(!search)return;
+    let active=true;
+    const params=new URLSearchParams(search.query);params.set('page',String(search.page));
+    setLoading(true);setError('');setData(null);
+    get('/api/techbase/dtc?'+params.toString()).then((r:Result)=>{
+      if(!r||!Array.isArray(r.records)||!Number.isInteger(r.total)||!Number.isInteger(r.page)||typeof r.hasMore!=='boolean'||r.records.some(x=>!x||!Array.isArray(x.applicability)||typeof x.id!=='string'))throw Error('invalid_dtc');
+      if(active)setData(r);
+    }).catch(()=>{if(active)setError('Не удалось получить расшифровки. Повторите поиск.');})
+      .finally(()=>{if(active)setLoading(false);});
+    return()=>{active=false;};
+  },[search]);
+  function submit(){
+    const p=new URLSearchParams({audience});
+    if(code.trim())p.set('code',code.trim());
+    if(filterVehicle){p.set('kind',kind);p.set('make',make.trim());p.set('model',model.trim());}
+    setSearch(old=>({query:p.toString(),page:1,attempt:(old?.attempt??0)+1}));
+  }
+  function page(n:number){setSearch(old=>old?{...old,page:n}:null);}
+  const valid=filterVehicle?!!(make.trim()&&model.trim()):!!code.trim();
+  return <section className="card stack techbase-filter" aria-label="Коды неисправностей">
+    <h2>Коды неисправностей</h2>
+    <p className="note">Единая ТехБаза. Поиск по точному коду или модели. Для совместимости проверьте установленный ЭБУ.</p>
+    <form className="stack" onSubmit={e=>{e.preventDefault();if(valid)submit();}}>
+      <label className="stack"><b>Код ошибки</b><input className="field" maxLength={120} value={code} onChange={e=>setCode(e.target.value)} placeholder="P0087, 110:0 или код ЭБУ"/></label>
+      <label><input type="checkbox" checked={filterVehicle} onChange={e=>setFilterVehicle(e.target.checked)}/> Поиск по модели техники</label>
+      {filterVehicle&&<div className="grid2">
+        <label className="stack"><b>Тип техники</b><select className="field" value={kind} onChange={e=>setKind(e.target.value as Kind)}><option value="truck">Грузовик</option><option value="trailer">Прицеп</option><option value="component">Агрегат</option></select></label>
+        <label className="stack"><b>Марка</b><input className="field" maxLength={120} value={make} onChange={e=>setMake(e.target.value)}/></label>
+        <label className="stack"><b>Модель</b><input className="field" maxLength={120} value={model} onChange={e=>setModel(e.target.value)}/></label>
+      </div>}
+      <button type="submit" className="btn" disabled={!valid||loading}>Найти расшифровку</button>
+    </form>
+    {loading&&<p role="status">Ищем в ТехБазе…</p>}
+    {error&&<p role="alert" className="banner warn">{error}</p>}
+    {data&&<div className="stack">
+      <div className="between"><b>Найдено: {data.total}</b><span className="note">Страница {data.page}</span></div>
+      {!data.records.length&&<p>Опубликованных расшифровок для этого запроса пока нет. Это не означает отсутствие неисправности.</p>}
+      {data.records.map(r=><article key={r.id} className="card stack techbase-document">
+        <h3>{r.code} — {r.title_ru||r.title_en}</h3>
+        <span className="note">{r.protocol} · {r.make} · {r.ecu||'Общий код'}</span>
+        {(r.detail_ru||r.detail_en)&&<p>{r.detail_ru||r.detail_en}</p>}
+        {r.applicability.length>0?<details><summary>Применимость по источнику ({r.applicability.length})</summary>
+          {r.applicability.map(a=><p key={a.id}>{a.vehicle_make} {a.vehicle_model} · {a.system_name}{a.generation?' · '+a.generation:''}{a.component_variant?' · ЭБУ '+a.component_variant:''}{a.year_from!==null||a.year_to!==null?' · '+(a.year_from??'?')+'–'+(a.year_to??'?'):''}</p>)}
+        </details>:<p className="note">Привязка к конкретной модели не подтверждена.</p>}
+        <span className="note">Источник: {r.source_url}</span>
+      </article>)}
+      <div className="between"><button className="btn ghost small" disabled={data.page<=1} onClick={()=>page(data.page-1)}>Назад</button><button className="btn ghost small" disabled={!data.hasMore} onClick={()=>page(data.page+1)}>Далее</button></div>
+    </div>}
+  </section>;
+}
