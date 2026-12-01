@@ -1,8 +1,9 @@
 import {type NoteScope,type ConnectivityNote,parseNote,scopeKey,sameNote} from './roadConnectivityNote.ts';
 import {type SealedRoadNote,parseSealedRoadNote,sameSealedRoadNote,openRoadNote} from './roadConnectivityCipher.ts';
+import {validRoadAttempt,type RoadAttemptState} from './roadConnectivityAttempt.ts';
 import {validSessionTag} from './roadConnectivitySession.ts';
 export type RecoverySnapshot=Readonly<
-  {kind:'sealed';key:string;sealed:SealedRoadNote;sessionTag?:string}|
+  {kind:'sealed';key:string;sealed:SealedRoadNote;sessionTag?:string;attempt?:RoadAttemptState}|
   {kind:'legacy';key:string;note:ConnectivityNote}>;
 /** Only two known row formats. Unknown/corrupt structures cannot be safely
  * compared for removal; leave them blocked for a separate cleanup procedure. */
@@ -15,6 +16,7 @@ export function recoverySnapshot(raw:unknown,scope:NoteScope):RecoverySnapshot|n
   if(sealed){
     if(Object.keys(row).length===2)return {kind:'sealed',key,sealed};
     if(Object.keys(row).length===3&&validSessionTag(row.sessionTag))return {kind:'sealed',key,sealed,sessionTag:row.sessionTag};
+    if(Object.keys(row).length===4&&validSessionTag(row.sessionTag)&&validRoadAttempt(row.attempt))return {kind:'sealed',key,sealed,sessionTag:row.sessionTag,attempt:row.attempt};
     return null;
   }
   if(Object.keys(row).length!==2)return null;
@@ -23,7 +25,7 @@ export function recoverySnapshot(raw:unknown,scope:NoteScope):RecoverySnapshot|n
 }
 export function sameRecoverySnapshot(a:RecoverySnapshot,b:RecoverySnapshot):boolean{
   if(a.key!==b.key)return false;
-  if(a.kind==='sealed'&&b.kind==='sealed')return a.sessionTag===b.sessionTag&&sameSealedRoadNote(a.sealed,b.sealed);
+  if(a.kind==='sealed'&&b.kind==='sealed')return a.sessionTag===b.sessionTag&&a.attempt===b.attempt&&sameSealedRoadNote(a.sealed,b.sealed);
   if(a.kind==='legacy'&&b.kind==='legacy')return sameNote(a.note,b.note);
   return false;
 }
