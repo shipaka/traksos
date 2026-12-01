@@ -69,7 +69,7 @@ export class ShopBrandPreferences{
       const id=await this.account(q,actor,authorization);
       const preference=await this.current(q,id,cmd.category);
       if(preference.version!==cmd.preferenceVersion)throw conflict('stale_version','Настройки изменились. Обновите список.');
-      const ranking={preference,queryable:q};
+      const ranking={preference,queryable:q,shopEnabled:true as const};
       const products=await shop.search('',cmd.category,cmd.productPage,24,ranking);
       const references=await catalog.search('',cmd.category,cmd.referencePage,ranking);
       if(!references.enabled)throw bad('shop_closed','Магазин закрыт');

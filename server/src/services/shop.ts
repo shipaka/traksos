@@ -230,8 +230,11 @@ export class ShopService {
 
   /** Paginated live stock/price results. Never download the entire shop for a search. */
   async search(q = '', category = '', page = 0, limit = 24,
-    ranking?: {preference:BrandPreference;queryable:Queryable}) {
-    const setting = await this.settings.get('shop');
+    ranking?: {preference:BrandPreference;queryable:Queryable;shopEnabled:true}) {
+    // Ranked browsing is an internal server call with the shop gate already
+    // checked outside the transaction. Never borrow another pool connection
+    // while holding the account/snapshot lock.
+    const setting = ranking?.shopEnabled===true?{enabled:true}:await this.settings.get('shop');
     if (!setting.enabled) return { items: [], total: 0, page: 0, limit: 24 };
     const safePage = Number.isFinite(page) ? Math.max(0, Math.min(1000, Math.floor(page))) : 0;
     const take = Number.isFinite(limit) ? Math.max(1, Math.min(48, Math.floor(limit))) : 24;

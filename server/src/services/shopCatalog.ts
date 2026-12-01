@@ -266,8 +266,11 @@ export class ShopCatalogService {
   /** Confirmed catalog-only results are informational, never directly purchasable.
    * Storefront closure still blocks public discovery. */
   async search(query: string, category: string, page = 0,
-    ranking?: {preference:BrandPreference;queryable:Queryable}) {
-    const setting = await this.settings.get('shop');
+    ranking?: {preference:BrandPreference;queryable:Queryable;shopEnabled:true}) {
+    // Ranked browsing is an internal server call with the shop gate already
+    // checked outside the transaction. Never borrow another pool connection
+    // while holding the account/snapshot lock.
+    const setting = ranking?.shopEnabled===true?{enabled:true}:await this.settings.get('shop');
     if (!setting.enabled) return { enabled: false, items: [], total: 0, page: 0, limit: 24 };
     if (category && category !== 'all' && !Object.prototype.hasOwnProperty.call(SHOP_CATEGORIES, category))
       throw bad('bad_category', 'Неизвестный раздел каталога');
