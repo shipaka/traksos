@@ -1,3 +1,4 @@
+import {requireScheduledWorker} from './stoWorkerSchedule.ts';
 import type {Db,Queryable} from '../db/index.ts';
 import {bad,conflict,forbidden,HttpError,notFound} from '../http/router.ts';
 import {parseJointCommand,jointWorkPlan,type JointCommand} from '../domain/stoJointResourcePlan.ts';
@@ -61,6 +62,7 @@ export class StoJointResourcePlan{
         const plan=jointWorkPlan(c),worker=await this.authority.lockWorker(q,c,c.workerId);
         if(!worker||!coversWorkPlan(plan,worker))throw forbidden();
         workerMembership=worker.membershipId;
+        await requireScheduledWorker(q,c,worker,c.from,c.until);
         const account=await q.one(`select id from users where id=$1 and status='active' and deleted_at is null
           and delete_requested_at is null and admin_preview_until is null for share`,[c.workerId]);
         if(!account)throw forbidden();
