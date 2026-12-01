@@ -42,7 +42,7 @@ export class FleetDefectSheetService {
       [vehicleId, ownerId]);
     if (!car) throw notFound('ТС не найдено');
     const current = await q.one<{ roles: string[]; owner_id: string | null }>(
-      "select roles,owner_id from users where id=$1 and status='active' and deleted_at is null and delete_requested_at is null for share",
+      "select roles,owner_id from users where id=$1 and status='active' and deleted_at is null and delete_requested_at is null and admin_preview_until is null for share",
       [ownerId]);
     if (!current || current.owner_id || !current.roles.includes('client') ||
         current.roles.includes('driver')) throw forbidden();
@@ -51,7 +51,9 @@ export class FleetDefectSheetService {
 
   private async latest(q: Queryable, a: DefectAccess, sheetId: string) {
     const row = await q.one<SnapshotRow>(
-      'select snapshot from fleet_defect_sheet_revisions where sheet_id=$1 and owner_id=$2 and vehicle_id=$3 order by revision desc limit 1',
+      `select r.snapshot from fleet_defect_sheet_revisions r join fleet_defect_sheets s on s.id=r.sheet_id
+        where r.sheet_id=$1 and r.owner_id=$2 and r.vehicle_id=$3 and s.organization_id is null
+        order by r.revision desc limit 1`,
       [sheetId, a.ownerId, a.vehicleId]);
     if (!row) throw notFound('Ведомость не найдена');
     return row.snapshot;
@@ -67,7 +69,8 @@ export class FleetDefectSheetService {
     return this.db.tx(async q => {
       const a = await this.scope(q, user, vehicleId, true);
       const replay = await q.one<ReplayRow>(
-        'select snapshot,request_hash from fleet_defect_sheet_revisions where owner_id=$1 and vehicle_id=$2 and request_id=$3',
+        `select r.snapshot,r.request_hash from fleet_defect_sheet_revisions r join fleet_defect_sheets s on s.id=r.sheet_id
+          where r.owner_id=$1 and r.vehicle_id=$2 and r.request_id=$3 and s.organization_id is null`,
         [a.ownerId, a.vehicleId, requestId]);
       if (replay) {
         if (replay.request_hash !== hash) throw conflict('request_reused', 'Ключ запроса уже использован');
@@ -178,6 +181,7 @@ export class FleetDefectSheetService {
     const vehicleId = uuid.parse(rawVehicleId), sheetId = uuid.parse(rawSheetId), photoId = uuid.parse(rawPhotoId);
     return this.db.tx(async q => {
       const a = await this.scope(q, user, vehicleId, false);
+      await this.latest(q, a, sheetId);
       const photo = await q.one<EncryptedPhoto>(
         'select id,sheet_id,owner_id,vehicle_id,mime,size_bytes,sha256,iv,tag,ciphertext from fleet_defect_photos where id=$1 and sheet_id=$2 and owner_id=$3 and vehicle_id=$4',
         [photoId, sheetId, a.ownerId, a.vehicleId]);
@@ -197,7 +201,8 @@ export class FleetDefectSheetService {
            from fleet_defect_sheets s
            join lateral (select revision,snapshot,changed_at from fleet_defect_sheet_revisions
                          where sheet_id=s.id order by revision desc limit 1) r on true
-          where s.owner_id=$1 and s.vehicle_id=$2 and ($3::uuid is null or s.id>$3::uuid)
+          where s.owner_id=$1 and s.vehicle_id=$2 and s.organization_id is null
+            and ($3::uuid is null or s.id>$3::uuid)
           order by s.id limit $4`, [a.ownerId, a.vehicleId, after, pageSize + 1]);
       const items = rows.slice(0, pageSize);
       return { items, nextAfter: rows.length > pageSize ? items[items.length - 1].id : null };
