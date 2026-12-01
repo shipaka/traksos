@@ -25,7 +25,7 @@ function ctx(p:Partial<Ctx>={}):Ctx{
     body,rawBody:JSON.stringify(body),headers:{},ip:'',...p};
 }
 function fixture(){
-  const state={enabled:true,live:true,budget:true,allowed:true,postAllowed:true,resolution:command as LeaseAppendCommand|null,
+  const state={enabled:true,live:true,budget:true,allowed:true,postAllowed:true,lockedAllowed:true,resolution:command as LeaseAppendCommand|null,
     ack:true,replay:false,committed:false};
   const calls:string[]=[];
   let checks=0;
@@ -58,7 +58,8 @@ function fixture(){
     budget:{async consume(id,op){assert.equal(id,actorId);assert.equal(op,'lease-contract-append');calls.push('budget');return state.budget;}},
     resolver:{async resolve(c,intent){assert.equal(c.actorId,actorId);assert.equal(intent.intentId,intentId);
       calls.push('resolve');return state.resolution;},
-      async stillAllowed(){checks++;calls.push('allowed');return checks===1?state.allowed:state.postAllowed;}}};
+      async stillAllowed(){checks++;calls.push('allowed');return checks===1?state.allowed:state.postAllowed;},
+      async stillAllowedLocked(){calls.push('locked-intent');return state.lockedAllowed;}}};
   const router=new Router();registerFleetLeaseContractRoutes(router,db,options);
   const run=(c=ctx())=>router.match('POST',path)!.route.handler(c);
   return {state,calls,db,options,run,router};
@@ -117,4 +118,10 @@ test('post-commit revocation hides acknowledgment without claiming rollback',asy
   const f=fixture();f.state.postAllowed=false;
   await assert.rejects(async()=>f.run(),status(503));assert.equal(f.state.committed,true);
   assert.equal(f.calls.includes('publish'),true);
+});
+
+test('locked intent revocation prevents append even after successful HTTP preflight',async()=>{
+  const f=fixture();f.state.lockedAllowed=false;
+  await assert.rejects(async()=>f.run(),status(503));assert.equal(f.calls.includes('locked-intent'),true);
+  assert.equal(f.calls.includes('insert'),false);
 });
