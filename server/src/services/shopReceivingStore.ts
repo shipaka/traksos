@@ -108,6 +108,32 @@ export class ShopReceivingStore{
     if(!grant)throw notFound('Заказ не найден');
     return {order,grant};
   }
+  // Reuse the exact current session, original order and canonical receiving
+  // authority in the same transaction. The caller must additionally enforce
+  // independent file permissions; read/append alone cannot authorize files.
+  async withAttachmentScope<T>(actor:AuthUser|null,authorization:string|undefined,input:unknown,
+    operation:Operation,work:(q:Queryable,scope:Readonly<{orderId:string;clientId:string;actorId:string;legalScope:string;authorityRevision:string;version:number}>)=>Promise<T>){
+    const parsed=choiceInput.safeParse(input);
+    if(!parsed.success)throw bad('validation','Проверьте область вложения');
+    const cmd=parsed.data;
+    return this.db.tx(async q=>{
+      const {order,grant}=await this.authorize(q,actor,authorization,cmd.orderId,operation);
+      if(grant.legalScope!==cmd.legalScope||grant.authorityRevision!==cmd.authorityRevision)
+        throw conflict('receiving_scope_changed','Полномочия изменились');
+      const history=await this.history(q,order,grant);
+      if(history.events.length!==cmd.version)throw conflict('stale_version','Обновите историю');
+      if(operation==='append'){
+        const expected={orderId:order.id,clientId:order.client_id,createdBy:order.created_by,
+          vehicleId:order.vehicle_id,actorId:actor!.id,operation:'read' as const};
+        const readGrant=validateReceivingGrant(await this.authority(q,expected),expected);
+        if(!readGrant||readGrant.legalScope!==grant.legalScope||readGrant.authorityRevision!==grant.authorityRevision)
+          throw forbidden();
+        if(!['ready','shipped','done'].includes(order.status)||cmd.version>=200)
+          throw conflict('receiving_order_status','Приёмка недоступна');
+      }
+      return work(q,{...cmd,clientId:order.client_id,actorId:actor!.id});
+    });
+  }
   private snapshot(o:Order){
     return {orderId:o.id,items:o.items};
   }
