@@ -5,6 +5,7 @@ import { useLoad, useAction, useMe, go, Loading, Field, Back, RubInput } from '.
 import { syncOfflineParts, searchOfflineParts } from '../shopOffline.ts';
 import { syncOfflineReferences, searchOfflineReferences } from '../shopReferenceOffline.ts';
 import { AdminShopCatalog } from './shopCatalogAdmin.tsx';
+import { ShopBrandPreferencePanel } from './shopBrandPreferencePanel.tsx';
 import { cartStorageKey, normalizeCart, readCartFor, writeCartFor, type Cart } from '../shopCartStore.ts';
 
 /**
@@ -273,6 +274,8 @@ export function Shop() {
           </details>
         ))}
       </div>
+      <ShopBrandPreferencePanel category={cat} eligible={cat!=='all'&&!term.trim()&&!debouncedTerm.trim()}
+        categoryName={d.categories[cat]??cat} add={add} cart={cart}>
       {!search.data && search.error && ((local.data?.length ?? 0) + (localRefs.data?.length ?? 0)) > 0 ? (
         <div className="stack">
           <span className="note">Нет связи с каталогом. Показываем сохранённые названия и артикулы без цен и наличия. Для заказа нужен интернет.</span>
@@ -321,6 +324,7 @@ export function Shop() {
             onClick={() => setPage((n) => n + 1)}>Дальше</button>
         </div>
       )}
+      </ShopBrandPreferencePanel>
       {count > 0 && <button className="btn" onClick={() => go('shop/cart' + contextSuffix)}>Корзина · {count} шт.</button>}
       <a className="linkrow" href="#/shop/history"><span><b>Мои покупки</b><small>Повторить заказ или подобрать аналоги</small></span><span aria-hidden="true">›</span></a>
     </main>
