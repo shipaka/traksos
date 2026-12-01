@@ -1,3 +1,4 @@
+import {FleetOwnerOverviewPanel} from './fleetOwnerOverviewPanel.tsx';
 import {ComponentTaskActions} from './componentTaskActions.tsx';
 import {useEffect,useRef,useState} from 'react';
 import {getToken} from '../api.ts';
@@ -9,6 +10,7 @@ type Props={enabled:boolean;sessionKey:string;request:TechnicalRequest;isCurrent
   openDefect?:(scope:{organizationId:string;vehicleId:string;defectId:string})=>void;
   openSheets?:(scope:{organizationId:string;vehicleId:string})=>void;
   taskActionsEnabled?:boolean;
+  openCosts?:(organizationId:string)=>void;
   openStock?:(organizationId:string)=>void;openPurchases?:(organizationId:string)=>void};
 const identity=(p:Props)=>JSON.stringify([p.sessionKey,p.request]);
 const date=(v:number)=>new Date(v).toLocaleString('ru-RU',{timeZone:'Europe/Moscow'});
@@ -65,6 +67,7 @@ function Session(p:Props){
     {busy&&<span role="status">Загрузка…</span>}{failed&&<span role="alert">Сводка не подтверждена. Проверьте доступ и обновите данные.</span>}
     {report&&<>
       <span className="note">Снимок на {date(report.asOfMs)} (МСК). Не является допуском транспорта к эксплуатации.</span>
+      {report.audience==='owner'&&report.ownerOverview&&<FleetOwnerOverviewPanel report={report} openCosts={p.openCosts?()=>{if(current())latest.current.openCosts?.(p.request.organizationId);}:undefined}/>}
       {report.vehicles?<><Coverage complete={report.vehicles.complete}/><Metric label="ТС в доступном составе" value={report.vehicles.observedCount}/></>:<span>Состав ТС недоступен.</span>}
       {d?<><Coverage complete={d.complete}/>
         <Metric label="Открытые неисправности" value={d.observedUnresolved}/>

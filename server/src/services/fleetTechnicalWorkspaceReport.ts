@@ -1,3 +1,4 @@
+import type {buildFleetOwnerOperatingOverview} from '../domain/fleetOwnerOperatingOverview.ts';
 import type {buildComponentPlanningQueue} from '../domain/componentPlanningQueue.ts';
 import {z} from 'zod';
 import type {Db,Queryable} from '../db/index.ts';
@@ -16,7 +17,7 @@ export type TechnicalWorkspaceRequest=z.infer<typeof request>;
 // asOfMs; unavailable data is null, partial data complete:false.
 export interface FleetTechnicalWorkspaceSource{
   read(q:Queryable,actor:AuthUser,request:TechnicalWorkspaceRequest,asOfMs:number):Promise<{
-    authorizedAudience:WorkspaceAudience;snapshot:WorkspaceInput;planning?:ReturnType<typeof buildComponentPlanningQueue>|null}>;
+    authorizedAudience:WorkspaceAudience;snapshot:WorkspaceInput;planning?:ReturnType<typeof buildComponentPlanningQueue>|null;ownerOverview?:ReturnType<typeof buildFleetOwnerOperatingOverview>|null}>;
 }
 export class FleetTechnicalWorkspaceReport{
   constructor(private readonly db:Db,private readonly source?:FleetTechnicalWorkspaceSource,private readonly clock:()=>number=Date.now){}
@@ -37,7 +38,11 @@ export class FleetTechnicalWorkspaceReport{
       try{
         const summary=buildFleetTechnicalWorkspace(s),p=result.planning;
         if(p&&(p.organizationId!==req.organizationId||p.audience!==req.audience||p.asOfMs!==now))throw new Error('planning_scope');
-        return {...summary,...(p===undefined?{}:{planning:p})};
+        const o=result.ownerOverview;
+        if(req.audience!=='owner'&&o!==undefined)throw new Error('owner_overview_scope');
+        if(o&&(o.organizationId!==req.organizationId||o.asOfMs!==now||JSON.stringify(o.period)!==JSON.stringify(req.period)||
+          (o.downtime&&(!summary.readiness||o.downtime.confirmedDownMs!==summary.readiness.downMs))))throw new Error('owner_overview_scope');
+        return {...summary,...(p===undefined?{}:{planning:p}),...(o===undefined?{}:{ownerOverview:o})};
       }
       catch{throw conflict('invalid_technical_workspace_snapshot');}
     });

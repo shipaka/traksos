@@ -1,3 +1,4 @@
+import {decodeOwnerOverview} from './fleetOwnerOverviewView.ts';
 import {decodeComponentPlanning} from './componentPlanningView.ts';
 import {statuses,priorities,type Status,type Priority} from './fleetDefectView.ts';
 export type TechnicalRequest={organizationId:string;audience:'mechanic'|'owner';period:{fromMs:number;toMs:number}|null};
@@ -62,7 +63,11 @@ export function decodeTechnicalWorkspace(raw:unknown,req:TechnicalRequest){
     (stock.complete&&stock.observedUnknownSkuCount!==0)))return null;
   const planning=raw.planning===undefined||raw.planning===null?null:decodeComponentPlanning(raw.planning,req,raw.asOfMs);
   if(raw.planning!==undefined&&raw.planning!==null&&!planning)return null;
-  return {organizationId:req.organizationId,audience:req.audience,asOfMs:raw.asOfMs,vehicles,defects,purchases,stock,readiness:ready,planning,planningEnabled:raw.planning!==undefined};
+  if(req.audience!=='owner'&&raw.ownerOverview!==undefined)return null;
+  const ownerOverview=raw.ownerOverview===undefined||raw.ownerOverview===null?null:decodeOwnerOverview(raw.ownerOverview,req,raw.asOfMs,vehicles?.observedCount??null);
+  if(raw.ownerOverview!==undefined&&raw.ownerOverview!==null&&!ownerOverview)return null;
+  if(ownerOverview?.downtime&&(!ready||ownerOverview.downtime.confirmedDownMs!==ready.downMs))return null;
+  return {organizationId:req.organizationId,audience:req.audience,asOfMs:raw.asOfMs,vehicles,defects,purchases,stock,readiness:ready,planning,planningEnabled:raw.planning!==undefined,ownerOverview};
 }
 export function filterTechnicalQueue(items:readonly QueueItem[],f:{query:string;priority:Priority|'all';status:QueueItem['status']|'all';overdue:boolean;unassigned:boolean}){
   const q=f.query.trim().toLocaleLowerCase('ru-RU');

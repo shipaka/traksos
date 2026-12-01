@@ -1,3 +1,4 @@
+import type {FleetOwnerOverviewSource} from './fleetOwnerOverviewSource.ts';
 import type {ComponentPlanningQueueSource} from './componentPlanningQueueSource.ts';
 import type {Queryable} from '../db/index.ts';
 import {conflict,forbidden,type AuthUser} from '../http/router.ts';
@@ -71,7 +72,7 @@ export async function readFleetTechnicalVehicleCohort(q:Queryable,actor:AuthUser
 // fleetOrganizationCabinet (not a fallback to owner_id or session roles).
 // Replace this staged query with the shared #345 projection when it lands.
 export class FleetTechnicalWorkspaceSqlSource implements FleetTechnicalWorkspaceSource{
-  constructor(private readonly grants?:FleetTechnicalWorkspaceGrants,private readonly readinessSource?:FleetReadinessEvidenceSource,private readonly planningSource?:ComponentPlanningQueueSource){}
+  constructor(private readonly grants?:FleetTechnicalWorkspaceGrants,private readonly readinessSource?:FleetReadinessEvidenceSource,private readonly planningSource?:ComponentPlanningQueueSource,private readonly ownerOverviewSource?:FleetOwnerOverviewSource){}
   private async defects(q:Queryable,req:TechnicalWorkspaceRequest,vehicles:readonly Vehicle[],complete:boolean,now:number){
     const ids=vehicles.map(v=>v.vehicleId);
     if(!ids.length)return {complete,items:[]};
@@ -126,6 +127,7 @@ export class FleetTechnicalWorkspaceSqlSource implements FleetTechnicalWorkspace
     const snapshot:WorkspaceInput={organizationId:request.organizationId,audience:request.audience,asOfMs,
       vehicles,defects,purchases,demand:null,readiness};
     const planning=this.planningSource?await this.planningSource.read(q,actor,request,vehicles,asOfMs):undefined;
-    return {authorizedAudience:request.audience,snapshot,planning};
+    const ownerOverview=request.audience==='owner'&&this.ownerOverviewSource?await this.ownerOverviewSource.read(q,actor,request,vehicles,asOfMs):undefined;
+    return {authorizedAudience:request.audience,snapshot,planning,ownerOverview};
   }
 }
