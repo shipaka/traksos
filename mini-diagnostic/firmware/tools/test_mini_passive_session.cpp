@@ -6,15 +6,16 @@ public:
     uint32_t clock=0,seq=0;
     uint8_t mask=0;
     bool inhibit=true;
+    bool canMode=false;
     unsigned offs=0;
     uint32_t now()override{return clock;}
     bool sample(FixtureSample& s)override{s={++seq,clock,150,true,true,inhibit,true,false,mask};return true;}
     bool cableVerified(Route)override{return true;}
     bool phyReviewed(Route)override{return true;}
     bool evidence(Evidence&)override{return false;} // must not bypass independent source
-    bool startReceive(Route r,Counters& c)override{mask=r==Route::Kline?2:4;c=Counters{};return true;}
+    bool startReceive(Route r,Counters& c)override{mask=r==Route::Kline?2:r==Route::Iso11992?1:4;c=Counters{};return true;}
     bool counters(Counters& c)override{c=Counters{};return true;}
-    bool poll(Read& r)override{r=Read{};r.kind=ReadKind::Kline;r.count=1;r.bytes[0]=1;return true;}
+    bool poll(Read& r)override{r=Read{};r.kind=canMode?ReadKind::Can:ReadKind::Kline;r.identifier=0x18FECA03;r.extended=true;r.count=1;r.bytes[0]=1;return true;}
     bool stopReceive(StopEvidence& s)override{mask=0;s=StopEvidence{};s.driverStopped=true;s.cutoffVerified=true;return true;}
     void emergencyOff()override{mask=0;++offs;}
 };
@@ -46,21 +47,52 @@ int main(){
         f.clock=100;assert(s.step());
         f.clock=101;assert(s.step());
         f.clock=102;assert(s.finishLocal());
-        assert(s.klineResult()&&s.klineResult()->count()==1&&!s.txAllowed());
-        s.disconnect();assert(!s.klineResult()&&f.mask==0);
+        LocalCapture out{};
+        assert(s.takeLocal(out,true)&&!s.txAllowed()&&f.mask==0);
+        const char expected[]="KLINE1 1 0 0 0\n1 01\n";
+        assert(out.route==Route::Kline&&out.format==LocalFormat::KlineText&&out.size==sizeof(expected)-1);
+        for(std::size_t i=0;i<out.size;++i)assert(out.bytes[i]==static_cast<uint8_t>(expected[i]));
+        assert(!s.takeLocal(out,true)&&out.size==0&&out.route==Route::Off);
     }
     {
         Fake f;PassiveSession s(f,f,{100,200,20});
         authenticate(s);assert(s.beginLocal(Route::Kline,true));
         f.clock=100;assert(s.step());f.inhibit=false;
         f.clock=101;assert(!s.step()&&f.mask==0);
-        assert(s.fixtureFault()==FixtureFault::TxInhibit&&!s.klineResult());
+        LocalCapture out{};assert(s.fixtureFault()==FixtureFault::TxInhibit&&!s.takeLocal(out,true));
     }
     {
         Fake f;PassiveSession s(f,f,{100,200,20});
         authenticate(s);assert(s.beginLocal(Route::Kline,true));
         f.clock=100;assert(s.step());f.clock=2000;
-        assert(!s.tick()&&f.mask==0&&!s.klineResult());
+        LocalCapture out{};assert(!s.tick()&&f.mask==0&&!s.takeLocal(out,true));
+    }
+    {
+        Fake f;f.canMode=true;PassiveSession s(f,f,{100,200,20});
+        authenticate(s);assert(s.beginLocal(Route::Iso11898,true));
+        f.clock=100;assert(s.step());f.clock=101;assert(s.step());
+        f.clock=102;assert(s.finishLocal());
+        LocalCapture out{};
+        assert(s.takeLocal(out,true)&&out.route==Route::Iso11898&&out.format==LocalFormat::CanBinary);
+        assert(out.size==MiniCaptureBinary::headerSize+MiniCanEnvelope::size);
+        assert(out.bytes[0]==0x54&&out.bytes[1]==0x57&&out.bytes[4]==1);
+        MiniCanEnvelope::Record decoded{};
+        assert(MiniCanEnvelope::decode(out.bytes.data()+MiniCaptureBinary::headerSize,MiniCanEnvelope::size,decoded));
+        assert(decoded.identifier==0x18FECA03&&decoded.sequence==1&&decoded.millis==1);
+    }
+    {
+        Fake f;PassiveSession s(f,f,{100,200,20});
+        authenticate(s);assert(s.beginLocal(Route::Kline,true));
+        f.clock=100;assert(s.step());f.clock=101;assert(s.step());f.clock=102;assert(s.finishLocal());
+        f.inhibit=false;LocalCapture out{};out.bytes.fill(0xff);out.size=10;
+        assert(!s.takeLocal(out,true)&&out.size==0&&f.mask==0);
+        for(auto byte:out.bytes)assert(byte==0);
+    }
+    {
+        Fake f;PassiveSession s(f,f,{100,200,20});
+        MiniAuth::Id id{};id[0]=1;MiniAuth::Nonce p{},a{};p[0]=1;a[0]=2;MiniAuth::Tag tag{};
+        assert(s.beginAuth(id,p,a,auth,tag));
+        f.clock=100;assert(s.tick());f.clock=10000;assert(!s.tick()&&f.mask==0);
     }
     {
         Fake f;PassiveSession s(f,f,{100,200,20});

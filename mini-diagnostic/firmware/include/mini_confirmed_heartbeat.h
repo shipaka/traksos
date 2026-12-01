@@ -59,6 +59,7 @@ public:
         for(std::size_t i=0;i<key_.size();++i)p[i]=0;
     }
     bool open()const{return open_;}
+    bool pending()const{return attempt_.pending();}
 private:
     AdapterAttempt attempt_;
     MiniHeartbeat::Session session_{false,0};

@@ -2,6 +2,7 @@
 #include "mini_confirmed_heartbeat.h"
 #include "mini_passive_runner.h"
 #include "mini_fixture_evidence.h"
+#include "mini_passive_export.h"
 
 // Integration model only. Not connected to GATT or a concrete board.
 // A single owner serializes all calls. Local initiation, never a BLE bus command.
@@ -67,7 +68,7 @@ public:
     bool confirm(const MiniAuth::Tag& proof,Sign sign,MiniAuth::Tag& confirmation){
         confirmation.fill(0);
         if(ended_||!authStarted_||!auth_.confirm(source_.now(),proof,sign,confirmation))return fail();
-        return true;
+        confirmed_=true;return true;
     }
     template<class Sign>
     bool heartbeat(const MiniHeartbeat::Frame& input,Sign sign,MiniHeartbeat::Frame& reply){
@@ -94,20 +95,37 @@ public:
         complete_=true;return true;
     }
     bool tick(){
-        if(ended_||!alive())return fail();
+        if(ended_||!authStarted_)return fail();
+        auth_.tick(source_.now());
+        if(!confirmed_)return auth_.pending()?true:fail();
+        if(!auth_.open())return fail();
         return true;
     }
     void disconnect(){fail();}
     bool txAllowed()const{return false;}
     FixtureFault fixtureFault()const{return fixture_.fault();}
-    // Export is local-only, bounded to this session and its lifetime.
-    const MiniCapture::Buffer* canResult(){
-        return complete_&&!ended_&&alive()?runner_.canResult():nullptr;
-    }
-    const MiniKline::Buffer* klineResult(){
-        return complete_&&!ended_&&alive()?runner_.klineResult():nullptr;
+    // Local one-shot handoff, never returns a pointer to session-owned rows.
+    // Requires deliberate local approval and fresh independent all-off feedback
+    // both before and after the bounded serialization. No network callback.
+    bool takeLocal(LocalCapture& out,bool localApproval){
+        out.clear();
+        if(ended_||!complete_||!localApproval||!alive()||!exportBoundary())return fail();
+        const bool ok=route_==Route::Kline
+            ? LocalExport::kline(runner_.klineResult(),out)
+            : LocalExport::can(route_,runner_.canResult(),out);
+        if(!ok||!alive()||!exportBoundary()){
+            out.clear();return fail();
+        }
+        // Serialization completed with routes isolated. Revoke session now;
+        // the caller owns the local copy, which is not an authenticated file.
+        disconnect();return true;
     }
 private:
+    bool exportBoundary(){
+        Evidence e{};
+        return guarded_.evidence(e)&&e.authenticated&&e.cableVerified&&e.phyReviewed&&
+            e.supplyOk&&e.txPhysicallyBlocked&&e.allPathsOff&&e.observedPath==Route::Off;
+    }
     bool alive(){
         auth_.tick(source_.now());
         return auth_.open();
@@ -126,6 +144,6 @@ private:
     GuardedBackend guarded_;
     Runner runner_;
     Route route_=Route::Off;
-    bool authStarted_=false,hasHeartbeat_=false,started_=false,complete_=false,ended_=false;
+    bool authStarted_=false,confirmed_=false,hasHeartbeat_=false,started_=false,complete_=false,ended_=false;
 };
 }
