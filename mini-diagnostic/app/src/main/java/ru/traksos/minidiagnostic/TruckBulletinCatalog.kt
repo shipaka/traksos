@@ -38,7 +38,11 @@ enum class BulletinFamily(val title: String, val scope: String) {
     DONGFENG_D310_CUMMINS_CHINA_IV("Dongfeng D310 / Cummins China IV","Dongfeng D310.K20R.H1108, стр. 171–178, Cummins China IV. Полный код FC + SPN/FMI по данной таблице. Русский перевод содержит противоречия; конкретный ЭБУ и версию сверить по заводской документации. Не универсальный Cummins."),
     WEICHAI_WISE10_EXTENDED("Weichai WISE10 — расширенные DTC","Предварительная таблица дилера «Техника Востока», стр. 1–2. Полный семисимвольный DTC и SPN/FMI. Точное поколение, экологический класс и ПО требуют сверки; не переносить на WISE10A/B или WISE13A."),
     WEICHAI_WISE13A_EXTENDED("Weichai WISE13A — расширенные DTC","Предварительный справочник НБР, стр. 1–2. Полный семисимвольный DTC и SPN/FMI; перевод и применимость конкретной версии требуют заводской сверки."),
-    FAST_AMT_EXTENDED("FAST AMT — расширенные DTC","Предварительный справочник НБР, стр. 1. Полный семисимвольный DTC и SPN/FMI; точная модель КПП/TCU не установлена. Не переносить на другие FAST или Eaton/ZF.")
+    FAST_AMT_EXTENDED("FAST AMT — расширенные DTC","Предварительный справочник НБР, стр. 1. Полный семисимвольный DTC и SPN/FMI; точная модель КПП/TCU не установлена. Не переносить на другие FAST или Eaton/ZF."),
+    YUCHAI_CE108_REFERENCE("Yuchai CE108 — DTC/SPN/FMI","Предварительная сервисная таблица НБР, стр. 1–2. Полный DTC и SPN/FMI; точные исполнение, производитель ЭБУ и ПО требуют заводской сверки. Не применять универсальные значения FMI вместо описания источника."),
+    YUCHAI_DELPHI_REFERENCE("Yuchai DELPHI — DTC/SPN/FMI","Предварительная сервисная таблица НБР, стр. 1. Полный DTC и SPN/FMI; точные исполнение, производитель ЭБУ и ПО требуют заводской сверки. Не применять универсальные значения FMI вместо описания источника."),
+    YUCHAI_ECI_REFERENCE("Yuchai ECI — DTC/SPN/FMI","Предварительная сервисная таблица НБР, стр. 1. Полный DTC и SPN/FMI; точные исполнение, производитель ЭБУ и ПО требуют заводской сверки. Не применять универсальные значения FMI вместо описания источника."),
+    SHACMAN_ECAS_NBR_REFERENCE("SHACMAN ECAS — расширенные DTC","Предварительная сервисная таблица НБР, стр. 1–2. Полный DTC и SPN/FMI; точные исполнение, производитель ЭБУ и ПО требуют заводской сверки. Не применять универсальные значения FMI вместо описания источника.")
 }
 data class TruckBulletinCode(val family: BulletinFamily,val code: String,val description: String,val source: String)
 object TruckBulletinCatalog {
@@ -582,7 +586,7 @@ object TruckBulletinCatalog {
         TruckBulletinCode(BulletinFamily.MB_LEGACY_GS,"4442","Ход сцепления: КЗ на плюс","https://procarmanuals.com/mercedes-actros-gs-fault-codes"),
         TruckBulletinCode(BulletinFamily.MB_LEGACY_GS,"4443","Ход сцепления: сбой датчика","https://procarmanuals.com/mercedes-actros-gs-fault-codes"),
         TruckBulletinCode(BulletinFamily.MB_LEGACY_GS,"4444","Ход сцепления: вне допуска","https://procarmanuals.com/mercedes-actros-gs-fault-codes")
-    ) + CumminsAllisonReference.bulletinEntries + DafLegacyZfReference.entries + ManDafBodyBrakeReference.entries + ManZbrDafDmciReference.entries + ManEdcFfrReference.entries + IvecoRenaultReference.entries + DongfengCumminsChinaIvReference.entries + WeichaiReferenceExpansion.entries + ChineseExtendedDtcReference.entries
+    ) + CumminsAllisonReference.bulletinEntries + DafLegacyZfReference.entries + ManDafBodyBrakeReference.entries + ManZbrDafDmciReference.entries + ManEdcFfrReference.entries + IvecoRenaultReference.entries + DongfengCumminsChinaIvReference.entries + WeichaiReferenceExpansion.entries + ChineseExtendedDtcReference.entries + ChineseYuchaiEcasFastReference.entries
     init { require(entries.distinctBy{it.family to it.code}.size==entries.size) }
     // Preserve all code components. No conversion of P-code suffixes or MID/PID to SPN.
     fun lookup(family: BulletinFamily,input: String): TruckBulletinCode? {

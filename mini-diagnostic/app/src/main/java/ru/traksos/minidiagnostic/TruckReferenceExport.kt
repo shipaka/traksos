@@ -23,7 +23,11 @@ object TruckReferenceExport {
                 BulletinFamily.DONGFENG_D310_CUMMINS_CHINA_IV -> "manufacturer_fc_spn_fmi"
                 BulletinFamily.WEICHAI_WISE10_EXTENDED,
                 BulletinFamily.WEICHAI_WISE13A_EXTENDED,
-                BulletinFamily.FAST_AMT_EXTENDED -> "extended_dtc_spn_fmi"
+                BulletinFamily.FAST_AMT_EXTENDED,
+                BulletinFamily.SHACMAN_ECAS_NBR_REFERENCE -> "extended_dtc_spn_fmi"
+                BulletinFamily.YUCHAI_CE108_REFERENCE,
+                BulletinFamily.YUCHAI_DELPHI_REFERENCE,
+                BulletinFamily.YUCHAI_ECI_REFERENCE -> "manufacturer_dtc_spn_fmi"
                 else -> "literal"
             }, it.code,
                 it.description, it.source, it.family.scope)
