@@ -113,6 +113,23 @@ export class FleetOwnStockStore{
         if(!this.demandGate)throw forbidden('Проверка потребности не подключена');
         await this.demandGate.reserve(q,actor,s,cmd.action);
       }
+      if(cmd.action.kind==='issued'){
+        if(!this.demandGate?.issue)throw forbidden('Проверка выдачи не подключена');
+        // Pre-mutation projection: a reservation is already included in the
+        // demand commitment. Issuance must not create another commitment.
+        const before=project(s,events,now);
+        const reservationId=cmd.action.reservationId;
+        const reservation=before.reservations.find(r=>r.id===reservationId);
+        if(!reservation)throw conflict('reservation_missing');
+        await this.demandGate.issue(q,actor,s,cmd.action,reservation);
+      }
+      if(cmd.action.kind==='returned'){
+        // A confirmed repair attribution and the stock mutation use the same
+        // organization lock. No uncoordinated historical quantity correction.
+        const link=await q.one('select issue_id from fleet_internal_repair_material_links where organization_id=$1 and sku_id=$2 and issue_id=$3',
+          [...params,cmd.action.issueId]);
+        if(link)throw conflict('repair_material_correction_required','Выдача уже учтена в подтверждённом ремонте. Нужна отдельная корректировка.');
+      }
       await q.query(`insert into fleet_own_stock_events(organization_id,sku_id,sequence,event_id,actor_id,at_ms,payload)
         values($1,$2,$3,$4,$5,$6,$7::jsonb)`,[...params,all.length,next.id,next.actorId,next.atMs,JSON.stringify(cmd.action)]);
       return {scope:s,stock,eventId:cmd.eventId,replayed:false};

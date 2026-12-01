@@ -22,7 +22,9 @@ export interface DemandMutationSource{
   // aggregate access and business-specific rights. No remote calls.
   readByRef(q:Queryable,actor:AuthUser,organizationId:string,skuId:string,demandRef:string):Promise<DemandExecutionInput>;
 }
+export type IssuingReservation={id:string;vehicleId:string;demandRef:string;remaining:number;issued:number;released:number};
 export interface DemandMutationGuard{
+  issue?(q:Queryable,actor:AuthUser,s:StockScope,a:Extract<StockAction,{kind:'issued'}>,reservation:IssuingReservation):Promise<void>;
   reserve(q:Queryable,actor:AuthUser,s:StockScope,a:Extract<StockAction,{kind:'reserved'}>):Promise<void>;
   purchase(q:Queryable,actor:AuthUser,s:ProcurementScope,previous:Projection|null,lines:readonly PurchaseLine[]):Promise<void>;
 }
@@ -50,6 +52,20 @@ export class FleetDemandMutationGate implements DemandMutationGuard{
     // Drafts alone are not stock reservations; their submission rechecks.
     const cap=Math.min(r.freeStock,Math.max(0,r.remaining-r.pendingApproval-r.approvedIncoming));
     if(!Number.isSafeInteger(a.quantity)||a.quantity<1||a.quantity>cap)throw conflict('demand_reservation_not_available');
+  }
+  async issue(q:Queryable,actor:AuthUser,s:StockScope,a:Extract<StockAction,{kind:'issued'}>,reservation:IssuingReservation){
+    const snapshot=await this.input(q,actor,s.organizationId,s.skuId,reservation.demandRef);
+    if(snapshot.scope.vehicleId!==reservation.vehicleId||reservation.id!==a.reservationId)throw forbidden();
+    const r=this.report(snapshot),live=snapshot.stock!.reservations.find(v=>v.id===reservation.id);
+    if(!live||live.vehicleId!==reservation.vehicleId||live.demandRef!==reservation.demandRef||
+      live.remaining!==reservation.remaining||live.issued!==reservation.issued||live.released!==reservation.released)
+      throw conflict('demand_issue_snapshot_changed');
+    if(['stale_revision','predecessor_unreconciled','unknown','overcommitted'].includes(r.status)||
+      r.netIssued===null||r.reservedForDemand===null||!Number.isSafeInteger(a.quantity)||
+      a.quantity<1||a.quantity>live.remaining||r.netIssued+a.quantity>r.required)
+      throw conflict('demand_issue_not_available');
+    // No new reserve, purchase, or accounting entry. Only move the existing
+    // reservation from reserved to issued using the caller's single stream.
   }
   async purchase(q:Queryable,actor:AuthUser,s:ProcurementScope,previous:Projection|null,lines:readonly PurchaseLine[]){
     if(!lines.length||lines.length>100||new Set(lines.map(l=>l.skuId)).size!==lines.length||

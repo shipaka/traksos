@@ -4,6 +4,7 @@ import {bad,conflict,forbidden,notFound,type AuthUser} from '../http/router.ts';
 import {lockFleetDemandMutation} from './fleetDemandMutationGate.ts';
 import {decodeFleetStockEvents,type StockStoredEvent} from './fleetOwnStockStore.ts';
 import {projectFleetOwnStock} from '../domain/fleetOwnStock.ts';
+import {verifyRepairMaterialDemand,assertIssueAttribution} from './fleetRepairMaterialEvidence.ts';
 import {projectFleetInternalRepair,InternalRepairError,type InternalRepairEvent,type InternalRepairScope,type RepairReport} from '../domain/fleetInternalRepair.ts';
 const id=z.string().uuid().transform(v=>v.toLowerCase()),ms=z.number().int().safe().nonnegative();
 const note=z.string().trim().min(1).max(2000),description=z.string().trim().min(1).max(4000);
@@ -49,21 +50,24 @@ function project(s:InternalRepairScope,e:InternalRepairEvent[],now:number){
 // Attribute a whole, previously issued net quantity to this repair. A
 // stock issue is not created here and cannot be shared between repairs.
 // Partial material use requires a distinct issue/return before confirmation.
-export async function verifyInternalRepairMaterials(q:Queryable,s:InternalRepairScope,r:RepairReport,now:number){
+export async function verifyInternalRepairMaterials(q:Queryable,s:InternalRepairScope,r:RepairReport,now:number,defectIds:readonly string[]=[]){
   const groups=new Map<string,RepairReport['materials'][number][]>();
   for(const m of r.materials){const a=groups.get(m.skuId)??[];a.push(m);groups.set(m.skuId,a);}
   for(const skuId of [...groups.keys()].sort()){
     const rows=await q.query<StockStoredEvent>(`select sequence,event_id,actor_id,at_ms,payload from fleet_own_stock_events
       where organization_id=$1 and sku_id=$2 order by sequence limit 10001`,[s.organizationId,skuId]);
-    let stock;
-    try{stock=projectFleetOwnStock({organizationId:s.organizationId,skuId},decodeFleetStockEvents(rows),now);}
+    let stock,events;
+    try{events=decodeFleetStockEvents(rows);stock=projectFleetOwnStock({organizationId:s.organizationId,skuId},events,now);}
     catch{throw conflict('invalid_repair_stock_history');}
     if(!stock.initialized)throw conflict('repair_material_stock_unknown');
     for(const m of groups.get(skuId)!){
-      const issue=stock.issues.find(i=>i.id===m.issueId);
-      if(!issue||issue.vehicleId!==s.vehicleId||issue.quantity-issue.returned!==m.quantity)throw conflict('repair_material_issue_mismatch');
-      // Linking is not an inventory movement. Historical attribution is
-      // retained; later physical removals/returns need explicit reconciliation.
+      const reservation=assertIssueAttribution(s,r,m,stock,events);
+      await verifyRepairMaterialDemand(q,s,skuId,reservation.demandRef,defectIds);
+      const existing=await q.one('select issue_id from fleet_internal_repair_material_links where organization_id=$1 and sku_id=$2 and issue_id=$3',
+        [s.organizationId,skuId,m.issueId]);
+      if(existing)throw conflict('repair_material_already_attributed');
+      // Linking is not an inventory movement. A later return is blocked
+      // until a separate reviewed correction procedure is implemented.
     }
   }
 }
@@ -152,10 +156,10 @@ export class FleetInternalRepairStore{
       if(events.length!==c.expectedVersion)throw conflict('internal_repair_version_changed');
       const next:InternalRepairEvent={...c.action,id:c.eventId,actorId:actor.id.toLowerCase(),atMs:now};
       const all=[...events,next],repair=project(s,all,now);
-      if(c.action.kind==='reported')await verifyInternalRepairMaterials(q,s,c.action.report,now);
+      if(c.action.kind==='reported')await verifyInternalRepairMaterials(q,s,c.action.report,now,repair.defectIds);
       if(c.action.kind==='confirmed'){
         const r=repair.report!;
-        await verifyInternalRepairMaterials(q,s,r,now);
+        await verifyInternalRepairMaterials(q,s,r,now,repair.defectIds);
         await attributeConfirmedLabor(q,s,r);
         for(const m of [...r.materials].sort((a,b)=>a.skuId.localeCompare(b.skuId)||a.issueId.localeCompare(b.issueId))){
           if(!await q.one(`insert into fleet_internal_repair_material_links(organization_id,sku_id,issue_id,vehicle_id,repair_id,line_id,quantity)
