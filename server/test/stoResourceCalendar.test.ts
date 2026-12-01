@@ -7,7 +7,7 @@ const from='2026-12-01T20:30:00.000Z',until='2026-12-01T22:30:00.000Z';
 const base={organizationId:id,centerId:b,periodId:id,asOf:'2026-12-01T20:45:00.000Z',canAutoBook:false,bays:[],workers:[],bookings:[],
   plans:[{id:b,bookingId:id,bayId:b,from,until}],
   assignments:[{id:w,bookingId:id,workerId:null,kind:'electric',from,until}],
-  jointPlans:[{id,bookingId:id,bayPlanId:b,assignmentId:w,canChange:false}]};
+  jointPlans:[{id,bookingId:id,bayPlanId:b,assignmentId:w,canChange:false}],schedules:[]};
 test('same snapshot requires exact linked children, interval and booking',()=>{
   const v=decodeResources(base,id,b);
   assert.equal(v.jointPlans[0].workerId,null);
