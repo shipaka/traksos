@@ -57,24 +57,37 @@ export class FleetOrganizationVehicleScope {
       return {revoked:true};
     });
   }
-  // Deliberately execute the narrow read inside the same authorization transaction.
-  // Never return an ACL boolean to be reused after membership or ownership changes.
   async readTechnicalVehicle(actor:string,org:string,vehicle:string){
-    ids(actor,org,vehicle);
-    return this.db.tx(async q=>{
-      await lockOrg(q,org);
-      const ownerId=await creator(q,org);
-      // Keep the vehicle lock through authorization and technical read.
-      const row=await q.one<{id:string;brand:string;model:string|null;year:number|null}>('select id,brand,model,year from vehicles where id=$1 and owner_id=$2 for share',[vehicle,ownerId]);
-      const accounts=await lockAccounts(q,actor,ownerId);
-      const a=accounts.get(actor);
-      if(!active(a)||a.owner_id||a.roles.length!==1||!['client','driver'].includes(a.roles[0]))throw forbidden();
-      await owner(q,org,accounts.get(ownerId));
-      const membership=await q.one<{id:string}>("select id from fleet_organization_memberships where organization_id=$1 and user_id=$2 and member_role='mechanic' and ended_at is null for share",[org,actor]);
-      if(!membership)throw forbidden();
-      if(!row)throw conflict('vehicle_scope_changed');
-      if(!await q.one('select id from fleet_organization_vehicle_scopes where membership_id=$1 and vehicle_id=$2 and legacy_owner_id=$3 and revoked_at is null and invalidated_at is null for share',[membership.id,vehicle,ownerId]))throw forbidden();
-      return row;
-    });
+    return this.db.tx(q=>withMechanicVehicleAccess(q,actor,org,vehicle,async(_q,access)=>access.vehicle));
   }
+}
+
+export type MechanicVehicleAccess = Readonly<{
+  actorId:string; organizationId:string; legacyOwnerId:string;
+  membershipId:string; vehicleScopeId:string;
+  vehicle:{id:string;brand:string;model:string|null;year:number|null};
+}>;
+
+// Same lock order as #345. The callback executes while access remains locked.
+// Technical vehicle access alone is not a permission for other data.
+export async function withMechanicVehicleAccess<T>(q:Queryable,actor:string,org:string,vehicle:string,
+  run:(q:Queryable,access:MechanicVehicleAccess)=>Promise<T>):Promise<T>{
+  ids(actor,org,vehicle);
+  await lockOrg(q,org);
+  const ownerId=await creator(q,org);
+  const row=await q.one<{id:string;brand:string;model:string|null;year:number|null}>(
+    'select id,brand,model,year from vehicles where id=$1 and owner_id=$2 for share',[vehicle,ownerId]);
+  const accounts=await lockAccounts(q,actor,ownerId);
+  const a=accounts.get(actor);
+  if(!active(a)||a.owner_id||a.roles.length!==1||!['client','driver'].includes(a.roles[0]))throw forbidden();
+  await owner(q,org,accounts.get(ownerId));
+  const membership=await q.one<{id:string}>(
+    "select id from fleet_organization_memberships where organization_id=$1 and user_id=$2 and member_role='mechanic' and ended_at is null for share",[org,actor]);
+  if(!membership)throw forbidden();
+  if(!row)throw conflict('vehicle_scope_changed');
+  const scope=await q.one<{id:string}>(
+    'select id from fleet_organization_vehicle_scopes where membership_id=$1 and vehicle_id=$2 and legacy_owner_id=$3 and revoked_at is null and invalidated_at is null for share',[membership.id,vehicle,ownerId]);
+  if(!scope)throw forbidden();
+  return run(q,{actorId:actor,organizationId:org,legacyOwnerId:ownerId,
+    membershipId:membership.id,vehicleScopeId:scope.id,vehicle:row});
 }

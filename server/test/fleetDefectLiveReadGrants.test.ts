@@ -1,0 +1,64 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { setup,ok } from './helpers.ts';
+import { FleetOrganizationInvitations } from '../src/services/fleetOrganizationInvitations.ts';
+import { FleetOrganizationMemberships } from '../src/services/fleetOrganizationMemberships.ts';
+import { FleetOrganizationVehicleScope } from '../src/services/fleetOrganizationVehicleScope.ts';
+import { FleetDefectReadGrants,FleetDefectLiveReadAuthorizer } from '../src/services/fleetDefectReadGrants.ts';
+import { FleetOrganizationDefectRead } from '../src/services/fleetOrganizationDefectRead.ts';
+import type { AuthUser } from '../src/http/router.ts';
+
+const actor=(id:string):AuthUser=>({id,roles:['driver'],status:'active',owner_id:null,phone:'',name:null});
+test('explicit defect read grant follows real #345 assignment and revocation',{timeout:60000},async()=>{
+  const t=await setup();
+  try{
+    const a=await t.login('+79996665301'),b=await t.login('+79996665302');
+    const m=await t.login('+79996665303','driver');
+    const org=(await t.db.one<{id:string}>('insert into fleet_organizations(created_by) values($1) returning id',[a.id]))!.id;
+    await t.db.query("insert into fleet_organization_memberships(organization_id,user_id,member_role,granted_by) values($1,$2,'owner',$2)",[org,a.id]);
+    const v=ok(await t.api('POST','/api/vehicles',{brand:'DAF',model:'XF'},a.token));
+    const i=new FleetOrganizationInvitations(t.db),s=new FleetOrganizationVehicleScope(t.db);
+    const inv=await i.create(a.id,org,m.id,'mechanic',3600);
+    const {membershipId}=await i.accept(m.id,inv.id);
+    const {scopeId}=await s.grant(a.id,org,membershipId,v.id);
+    let verified=false;
+    // Synthetic legal binding. No production cutover implementation exists.
+    const binding=async()=>verified;
+    const grants=new FleetDefectReadGrants(t.db,binding);
+    const reader=new FleetOrganizationDefectRead(new FleetDefectLiveReadAuthorizer(t.db,binding));
+    const req={actor:actor(m.id),organizationId:org,vehicleId:v.id};
+    assert.equal((await s.readTechnicalVehicle(m.id,org,v.id)).id,v.id);
+    await assert.rejects(reader.list(req));
+    await assert.rejects(grants.grant(a.id,org,scopeId));
+    verified=true;
+    await assert.rejects(reader.list(req));
+    await assert.rejects(grants.grant(b.id,org,scopeId));
+    const [g,h]=await Promise.all([grants.grant(a.id,org,scopeId),grants.grant(a.id,org,scopeId)]);
+    assert.equal(g.grantId,h.grantId);
+    assert.deepEqual(await reader.list(req),{items:[],nextAfter:null});
+    await assert.rejects(reader.list({...req,actor:actor(b.id)}));
+    await assert.rejects(grants.revoke(b.id,org,g.grantId));
+    verified=false;
+    await assert.rejects(reader.list(req));
+    verified=true;
+    await grants.revoke(a.id,org,g.grantId);
+    await assert.rejects(reader.list(req));
+    const fresh=await grants.grant(a.id,org,scopeId);
+    assert.notEqual(fresh.grantId,g.grantId);
+    await s.revoke(a.id,org,scopeId);
+    await assert.rejects(reader.list(req));
+    const next=await s.grant(a.id,org,membershipId,v.id);
+    assert.notEqual(next.scopeId,scopeId);
+    await assert.rejects(reader.list(req));
+    await grants.grant(a.id,org,next.scopeId);
+    await t.db.query('update vehicles set owner_id=$2 where id=$1',[v.id,b.id]);
+    await assert.rejects(reader.list(req));
+    await t.db.query('update vehicles set owner_id=$2 where id=$1',[v.id,a.id]);
+    await assert.rejects(reader.list(req));
+    const last=await s.grant(a.id,org,membershipId,v.id);
+    await grants.grant(a.id,org,last.scopeId);
+    await new FleetOrganizationMemberships(t.db).end(a.id,org,membershipId,'departure');
+    await assert.rejects(reader.list(req));
+    await assert.rejects(grants.grant(a.id,org,last.scopeId));
+  }finally{await t.close()}
+});
