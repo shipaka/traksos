@@ -1,9 +1,10 @@
 import {useEffect,useRef,useState} from 'react';
 import {get,getToken} from '../api.ts';
+import {VehicleTechnicalHistoryPanel,type TechnicalHistoryCapability} from './vehicleTechnicalHistoryPanel.tsx';
 import {FleetComponentReplacementPanel} from './fleetComponentReplacementPanel.tsx';
 import {decodePassportPage,decodePassportDetail,passportKey,passportListPath,type PassportCursor,type PassportRow,type PassportDetail} from './vehicleMaintenancePassportView.ts';
 
-type Props={enabled:boolean;sessionKey:string;vehicleId:string;isCurrent:()=>boolean;componentHistory?:{enabled:boolean;organizationId:string;isCurrent:()=>boolean}};
+type Props={enabled:boolean;sessionKey:string;vehicleId:string;isCurrent:()=>boolean;technicalHistory?:TechnicalHistoryCapability;componentHistory?:{enabled:boolean;organizationId:string;isCurrent:()=>boolean}};
 const names:Record<string,string>={service:'Грузовое СТО',electric:'Электрика',diag:'Диагностика',air:'Пневматика',autonomy:'Автономка',tyre:'Шины',hydraulics:'Гидравлика',tow:'Эвакуация',consult:'Консультация',ecu:'ЭБУ'};
 const results:Record<string,string>={solved:'Неисправность устранена',cause_found:'Причина найдена',not_found:'Причина не установлена',unknown:'Результат не указан',not_applicable:'Услуга завершена',booking_closed:'Запись СТО закрыта'};
 const limit=25;
@@ -79,7 +80,9 @@ function PassportSession(p:Props){
       </div>}
     </div>)}
     {cursor&&<button type="button" className="btn ghost small" disabled={busy} onClick={()=>void load(true)}>Показать ещё</button>}
-    {p.componentHistory?.enabled&&<FleetComponentReplacementPanel enabled={true} organizationId={p.componentHistory.organizationId}
+    {p.technicalHistory?.enabled&&<VehicleTechnicalHistoryPanel {...p.technicalHistory} sessionKey={p.sessionKey} vehicleId={p.vehicleId}
+      isCurrent={()=>p.isCurrent()&&p.technicalHistory?.isCurrent()===true}/>}
+    {!p.technicalHistory?.enabled&&p.componentHistory?.enabled&&<FleetComponentReplacementPanel enabled={true} organizationId={p.componentHistory.organizationId}
       sessionKey={p.sessionKey} vehicleId={p.vehicleId} isCurrent={()=>p.isCurrent()&&p.componentHistory?.isCurrent()===true}/>}
   </section>;
 }
