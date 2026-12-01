@@ -113,9 +113,26 @@ private class SppProbe(context: Context) {
     // No handshake, relay, bus configuration, arbitrary TX, ECU request or retry.
     private fun metadataReceive(socket: BluetoothSocket, current: () -> Boolean, report: (String) -> Unit): MiniBenchResult {
         val log = mutableListOf("Стенд Autocom: SPP подключён")
+        val trace = mutableListOf<String>()
+        val traceStart = SystemClock.elapsedRealtime()
+        var traceOverflow = false
+        fun record(at: Long, direction: String, bytes: ByteArray) {
+            if (trace.size >= 128) {
+                traceOverflow = true
+                return
+            }
+            val hex = bytes.joinToString(" ") { (it.toInt() and 255).toString(16).padStart(2, '0').uppercase() }
+            trace.add("${at - traceStart} $direction $hex")
+        }
+        fun traceReport(): String =
+            if (trace.isEmpty()) "" else "\n\nBluetooth TX/RX · время от начала, мс · тайм-аут 2200 мс\n" +
+                trace.joinToString("\n") +
+                (if (traceOverflow) "\nЗапись ограничена: не все фрагменты включены." else "") +
+                "\nКонец записи. Метки отражают время обработки на телефоне, не время CAN-кадров."
+        fun reportProgress() = report(log.joinToString("\n") + traceReport())
         fun finish(reason: String, complete: Boolean = false) = MiniBenchResult(
             if (complete) MiniBenchOutcome.SPP_CONNECTED else MiniBenchOutcome.FAILED,
-            (log + reason + "Сокет закрыт. Это данные адаптера, не диагностика ЭБУ.").joinToString("\n"))
+            (log + reason + "Сокет закрыт. Это данные адаптера, не диагностика ЭБУ.").joinToString("\n") + traceReport())
         try {
             val input = socket.inputStream
             val output = socket.outputStream
@@ -124,12 +141,15 @@ private class SppProbe(context: Context) {
                 if (!current() || !socket.isConnected || input.available() != 0)
                     return finish("Остановлено: соединение закрыто или есть неожиданные данные")
                 val exchange = AutocomMetadataExchange(2200L)
-                exchange.begin(key, SystemClock.elapsedRealtime())
-                val request = key.command + "\r"
-                log.add("TX " + key.command)
-                report(log.joinToString("\n"))
+                val request = (key.command + "\r").toByteArray(Charsets.US_ASCII)
+                log.add("Попытка TX " + key.command)
+                reportProgress()
                 if (!current()) return finish("Проверка отменена")
-                output.write(request.toByteArray(Charsets.US_ASCII))
+                val sentAt = SystemClock.elapsedRealtime()
+                exchange.begin(key, sentAt)
+                output.write(request)
+                record(sentAt, "TX", request)
+                reportProgress()
                 output.flush()
                 val raw = mutableListOf<Byte>()
                 while (exchange.snapshot().state == ExchangeState.WAITING) {
@@ -142,7 +162,10 @@ private class SppProbe(context: Context) {
                     if (n <= 0) return finish("Чтение прервано")
                     val chunk = buffer.copyOf(n)
                     raw.addAll(chunk.toList())
-                    exchange.feed(chunk, SystemClock.elapsedRealtime())
+                    val receivedAt = SystemClock.elapsedRealtime()
+                    record(receivedAt, "RX", chunk)
+                    exchange.feed(chunk, receivedAt)
+                    reportProgress()
                     if (raw.size >= 65 && exchange.snapshot().state == ExchangeState.WAITING)
                         return finish("Ответ превышает допустимую длину")
                 }
@@ -165,7 +188,7 @@ private class SppProbe(context: Context) {
                     } else "Не подтверждён формат напряжения"
                 }
                 log.add(label)
-                report(log.joinToString("\n"))
+                reportProgress()
                 Thread.sleep(100)
                 if (input.available() != 0) return finish("Остановлено: дополнительные данные после ответа")
             }
