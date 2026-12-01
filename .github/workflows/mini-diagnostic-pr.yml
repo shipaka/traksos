@@ -122,9 +122,14 @@ jobs:
           /tmp/traksos-confirmed-heartbeat-tests
           g++ -std=c++11 -Wall -Wextra -Werror -pedantic -Iinclude tools/test_mini_auth_ble_framing.cpp -o /tmp/traksos-auth-framing-tests
           /tmp/traksos-auth-framing-tests
+          g++ -std=c++11 -Wall -Wextra -Werror -pedantic -Iinclude tools/test_mini_auth_adapter_transport.cpp -o /tmp/traksos-auth-adapter-tests
+          /tmp/traksos-auth-adapter-tests
       - name: Build USB-only BLE bench firmware
         working-directory: mini-diagnostic/firmware
         run: pio run -e esp32_bench_ble
+      - name: Compile separate auth-only USB bench firmware
+        working-directory: mini-diagnostic/firmware
+        run: pio run -e esp32_auth_bench
       - name: Package full factory image and Windows flash helper
         working-directory: mini-diagnostic/firmware
         run: |
