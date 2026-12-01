@@ -4,6 +4,7 @@ import type {Db,Queryable} from '../db/index.ts';
 import {bad,conflict,forbidden,notFound,type AuthUser} from '../http/router.ts';
 import {sha256} from '../util.ts';
 import {receivingEvent,reconcileShopReceiving,type ReceivingEvent} from '../domain/shopReceivingReconciliation.ts';
+import {planSupplierReturn,supplierReturnLine,type SupplierReturnContext} from '../domain/shopSupplierReturn.ts';
 
 const uuid=z.string().uuid().refine(s=>s===s.toLowerCase());
 const key=z.string().min(1).max(128).regex(/^[A-Za-z0-9._:-]+$/);
@@ -35,6 +36,11 @@ export type ReceivingEvidence=(q:Queryable,input:Readonly<{
 }|null>;
 // Canonical evidence metadata only, never raw file contents. Provider must
 // establish authorization for EACH reference under the supplied transaction.
+// Mandatory on new supplier returns. Canonical provider must independently
+// verify custody/physical handback, current allocation and operation rights,
+// and serialize against every stock intake path in this same transaction.
+// No external I/O or side effects. Existing stocked returns remain blocked.
+export type SupplierReturnAuthority=(q:Queryable,input:Readonly<SupplierReturnContext>)=>Promise<unknown>;
 export type ReceivingEvidenceChoices=(q:Queryable,input:Readonly<{
   orderId:string;clientId:string;actorId:string;legalScope:string;authorityRevision:string;version:number;
 }>)=>Promise<unknown>;
@@ -85,7 +91,7 @@ const publicEvent=(e:ReceivingEvent)=>{
 };
 
 export class ShopReceivingStore{
-  constructor(private readonly db:Db,private readonly authority:ReceivingAuthority,private readonly evidence:ReceivingEvidence){}
+  constructor(private readonly db:Db,private readonly authority:ReceivingAuthority,private readonly evidence:ReceivingEvidence,private readonly supplierReturn?:SupplierReturnAuthority){}
   private async authorize(q:Queryable,actor:AuthUser|null,authorization:string|undefined,orderId:string,operation:Operation){
     if(this.db.driver!=='pg'||!actor||actor.status!=='active'||!uuid.safeParse(actor.id).success||
       typeof authorization!=='string'||!authorization.startsWith('Bearer ')||authorization.length<=7||authorization.length>519)throw forbidden();
@@ -236,6 +242,21 @@ export class ShopReceivingStore{
       try{report=reconcileShopReceiving(this.snapshot(order),events);}
       catch(e){if(e instanceof Error&&e.message.startsWith('receiving:'))throw bad('receiving_conflict','Наблюдение не согласуется с историей приёмки');throw e;}
       const eventHash=receivingDigest(event),references=evidenceRefs(event);
+      if(event.kind==='return'){
+        if(!this.supplierReturn)throw forbidden('Проверка возврата поставщику не подключена');
+        const line=supplierReturnLine(history.events,event);
+        const row=history.rows[line.source.sequence-1];
+        const context:SupplierReturnContext={
+          orderId:order.id,clientId:order.client_id,actorId:actor!.id,legalScope:grant.legalScope,
+          authorityRevision:grant.authorityRevision,receiptLineId:event.receiptLineId,
+          sourceEventId:line.source.eventId,sourceEventHash:row.event_hash,sourceAttestationId:row.attestation_id,
+          returnEventId:event.eventId,returnEventHash:eventHash,receivingVersion:history.events.length,
+          observedQuantity:line.observedQuantity,priorSupplierReturns:line.priorSupplierReturns,requestedQuantity:event.quantity,
+        };
+        const plan=planSupplierReturn(context,await this.supplierReturn(q,context));
+        if(!plan.canRecordWithoutStockMovement)
+          throw conflict('supplier_return_blocked','Возврат требует подтверждения наличия и отдельного складского оформления');
+      }
       // The provider independently attests the exact physical observation
       // and checks every reference. Merely providing UUIDs never suffices.
       const evidenceInput={orderId:order.id,clientId:order.client_id,actorId:actor!.id,

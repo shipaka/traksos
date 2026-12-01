@@ -1,15 +1,15 @@
 import type {Db} from '../db/index.ts';
 import {bad,conflict,forbidden,type Ctx,type Router} from './router.ts';
-import {ShopReceivingStore,receivingAppendInput,receivingDigest,type ReceivingAuthority,type ReceivingEvidence,type ReceivingEvidenceChoices} from '../services/shopReceivingStore.ts';
+import {ShopReceivingStore,receivingAppendInput,receivingDigest,type ReceivingAuthority,type ReceivingEvidence,type ReceivingEvidenceChoices,type SupplierReturnAuthority} from '../services/shopReceivingStore.ts';
 
 export const SHOP_RECEIVING_READ='/api/shop/receiving/read';
 export const SHOP_RECEIVING_APPEND='/api/shop/receiving/append';
 export const SHOP_RECEIVING_EDITOR_OPTIONS='/api/shop/receiving/editor-options';
 export function registerShopReceivingRoutes(router:Router,db:Db,options:{
-  enabled?:boolean;available:()=>Promise<boolean>;authority?:ReceivingAuthority;evidence?:ReceivingEvidence;choices?:ReceivingEvidenceChoices;
+  enabled?:boolean;available:()=>Promise<boolean>;authority?:ReceivingAuthority;evidence?:ReceivingEvidence;choices?:ReceivingEvidenceChoices;supplierReturn?:SupplierReturnAuthority;
 }){
   if(options.enabled!==true||db.driver!=='pg'||typeof options.authority!=='function'||typeof options.evidence!=='function')return false;
-  const store=new ShopReceivingStore(db,options.authority,options.evidence);
+  const store=new ShopReceivingStore(db,options.authority,options.evidence,options.supplierReturn);
   const guard=async(c:Ctx)=>{
     if(c.query.toString()!=='')throw bad('validation','Передайте параметры в теле запроса');
     if(!await options.available())throw forbidden('Сверка приёмки недоступна');
