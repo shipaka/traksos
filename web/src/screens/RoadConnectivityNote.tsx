@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { type ConnectivityNote, type NoteScope, type SignalObservation,
   validScope, scopeKey, createNote, confirmsNote, canTransmit } from '../roadConnectivityNote.ts';
-import { readPending, savePending, clearConfirmed, discardUnavailablePending, prepareLocalRecovery, assertRoadLocalSession, type RoadLocalRecovery, type RoadStorageFence } from '../roadConnectivityStore.ts';
+import { readPending, readPendingState, markRoadAttempt, savePending, clearConfirmed, discardUnavailablePending, prepareLocalRecovery, assertRoadLocalSession, type RoadLocalRecovery, type RoadStorageFence } from '../roadConnectivityStore.ts';
 import {localCurrent} from '../roadConnectivityLocalFence.ts';
 import {subscribeRoadLocalWake} from '../roadConnectivityWake.ts';
 import {createRoadRefreshGate,matchesDisplayedPending,samePending} from '../roadConnectivityRefresh.ts';
 import {withRoadCommandLock} from '../roadConnectivityCommandLock.ts';
 import {RoadNetworkError} from '../roadConnectivityNetworkBudget.ts';
+import type {RoadAttemptState} from '../roadConnectivityAttempt.ts';
 import {createRoadAutoConsent,type RoadAutoAttempt} from '../roadConnectivityAutoConsent.ts';
 import {probeRoadLock,inspectReadOnlyRoadReceipt,type RoadLockSupport} from '../roadConnectivityLockSupport.ts';
 import type {RoadLocalSession} from '../roadConnectivitySession.ts';
@@ -32,6 +33,9 @@ export function RoadConnectivityNote(props: Props) {
 }
 function NoteForScope({scope,allowNew,maxAgeMs,isCurrent,send,storageKey,session,inspectDiscard}: Props) {
   const [pending,setPendingState] = useState<ConnectivityNote|null>(null);
+  const [attemptState,setAttemptState]=useState<RoadAttemptState>('uncertain');
+  const attemptRef=useRef<RoadAttemptState>('uncertain');
+  const setAttempt=(value:RoadAttemptState)=>{attemptRef.current=value;setAttemptState(value);};
   const pendingRef=useRef<ConnectivityNote|null>(null);
   const setPending=(note:ConnectivityNote|null)=>{pendingRef.current=note;setPendingState(note);};
   const [ready,setReady] = useState(false);
@@ -95,11 +99,13 @@ function NoteForScope({scope,allowNew,maxAgeMs,isCurrent,send,storageKey,session
         // Distinguish invalid local session from an unreadable pending row.
         try{await assertRoadLocalSession(currentScope.current,fence);}
         catch{if(localCurrent(fence))invalidate();return;}
-        const note=await readPending(currentScope.current,fence);
+        const state=await readPendingState(currentScope.current,fence);
         if(!localCurrent(fence))return;
-        if(!samePending(pendingRef.current,note)){
+        const note=state?.note??null;
+        const nextAttempt=state?.attempt??'uncertain';
+        if(!samePending(pendingRef.current,note)||attemptRef.current!==nextAttempt){
           revokeAuto();setRecovery(null);setConfirmedDiscard(false);
-          setPending(note);
+          setPending(note);setAttempt(nextAttempt);
           setMessage('Локальные данные обновились. Статус доставки проверяется только по квитанции.');
         }
         setReady(true);
@@ -177,6 +183,13 @@ function NoteForScope({scope,allowNew,maxAgeMs,isCurrent,send,storageKey,session
       await assertRoadLocalSession(currentScope.current,fence);
       if(!localCurrent(fence)||abort.signal.aborted||attempt&&!autoAllowed(note))return;
       const mode:RoadSendMode=explicitReceiptOnly||!allowNew||!canTransmit(note,Date.now(),maxAgeMs)?'receipt_only':'receipt_then_write';
+      if(mode==='receipt_then_write'){
+        const marked=await markRoadAttempt(currentScope.current,note,fence,!!attempt);
+        if(!localCurrent(fence))return;
+        if(!marked){revokeAuto();setMessage('Локальная отметка или её состояние изменились. Проверьте квитанцию.');gateRef.current?.wake();return;}
+        setAttempt('uncertain');
+        if(abort.signal.aborted||attempt&&!autoAllowed(note))return;
+      }
       const outcome=await sendRef.current(note,abort.signal,mode);
       if(!localCurrent(fence)||abort.signal.aborted)return;
       if(outcome.kind==='not_confirmed'){
@@ -216,8 +229,11 @@ function NoteForScope({scope,allowNew,maxAgeMs,isCurrent,send,storageKey,session
     setBusy(true); setMessage('');
     try {
       await withScopeCommand(fence,async()=>{
-      let note=await readPending(currentScope.current,fence);
+      const actual=await readPendingState(currentScope.current,fence);
+      let note=actual?.note??null;
       if(!localCurrent(fence))return;
+      setAttempt(actual?.attempt??'uncertain');
+      if(automatic&&actual?.attempt!=='fresh'){revokeAuto();gateRef.current?.wake();return;}
       if(!matchesDisplayedPending(displayed,note)){
         revokeAuto();setPending(note);
         setMessage('Локальная отметка изменилась. Выберите действие заново.');return;
@@ -225,6 +241,7 @@ function NoteForScope({scope,allowNew,maxAgeMs,isCurrent,send,storageKey,session
       if (!note && observation && allowNew&&!explicitReceiptOnly) {
         note = createNote(currentScope.current, observation, crypto.randomUUID(), new Date().toISOString());
         note = await savePending(currentScope.current,note,fence);
+        if(localCurrent(fence))setAttempt('fresh');
       }
       if(!localCurrent(fence))return;
       setPending(note);
@@ -326,16 +343,17 @@ function NoteForScope({scope,allowNew,maxAgeMs,isCurrent,send,storageKey,session
     <div className="sub">Отметка шифруется для текущей сессии и хранится на этом устройстве до подтверждения. Не используйте на общем устройстве без согласия.</div>
     {lockSupport==='checking'&&<div className="sub" role="status">Проверяем возможность безопасной работы с отметками.</div>}
     {lockSupport==='readonly'&&<div className="stack"><div className="sub" role="status">Режим чтения: безопасная блокировка недоступна на этом устройстве. Отправка и удаление отключены; квитанцию можно проверить без изменения записи.</div><button type="button" className="btn ghost small" disabled={busy} onClick={()=>void recheckLock()}>Проверить совместимость снова</button></div>}
-    <label><input type="checkbox" checked={auto&&commandsAvailable&&!receiptOnly&&allowNew} disabled={!pending||!commandsAvailable||!ready||busy||receiptOnly||!allowNew} onChange={e=>{if(e.target.checked)setAuto(autoConsent.current.arm(pending,autoAllowed(pending)));else revokeAuto();}}/> Один раз автоматически отправить эту сохранённую отметку при восстановлении связи, пока заявка открыта</label>
+    <label><input type="checkbox" checked={auto&&attemptState==='fresh'&&commandsAvailable&&!receiptOnly&&allowNew} disabled={!pending||attemptState!=='fresh'||!commandsAvailable||!ready||busy||receiptOnly||!allowNew} onChange={e=>{if(e.target.checked)setAuto(autoConsent.current.arm(pending,attemptRef.current==='fresh'&&autoAllowed(pending)));else revokeAuto();}}/> Один раз автоматически отправить эту сохранённую отметку при восстановлении связи, пока заявка открыта</label>
     {!pending && allowNew && (Object.keys(labels) as SignalObservation[]).map(observation =>
       <button key={observation} type="button" className="btn ghost small" disabled={!commandsAvailable||!ready||busy}
         onClick={()=>void run(observation)}>{labels[observation]}</button>)}
     {pending && <>
       <div>{labels[pending.observation]} · {new Date(pending.observedAt).toLocaleString('ru-RU')}</div>
-      <div className="sub">{receiptOnly?'Новая отправка недоступна по сроку или правилам. Можно проверить только квитанцию.':'Ожидает подтверждения сервера'}</div>
+      <div className="sub">{receiptOnly?'Новая отправка недоступна по сроку или правилам. Можно проверить только квитанцию.':attemptState==='uncertain'?'Отметка могла быть отправлена ранее. Автоотправка отключена; сначала проверьте квитанцию.':'Ожидает подтверждения сервера'}</div>
       {commandsAvailable&&<><button type="button" className="btn ghost small" disabled={!ready||busy}
-        onClick={()=>void run(undefined,receiptOnly)}>{receiptOnly?'Проверить квитанцию':'Отправить / повторить отправку'}</button>
-      {!receiptOnly&&<button type="button" className="btn ghost small" disabled={!ready||busy} onClick={()=>void run(undefined,true)}>Только проверить квитанцию</button>}
+        onClick={()=>void run(undefined,receiptOnly||attemptState==='uncertain')}>{receiptOnly||attemptState==='uncertain'?'Проверить квитанцию':'Отправить отметку'}</button>
+      {!receiptOnly&&attemptState==='fresh'&&<button type="button" className="btn ghost small" disabled={!ready||busy} onClick={()=>void run(undefined,true)}>Только проверить квитанцию</button>}
+      {!receiptOnly&&attemptState==='uncertain'&&<button type="button" className="btn ghost small" disabled={!ready||busy} onClick={()=>{if(window.confirm('Повторить отправку именно этой отметки? Сначала будет проверена квитанция.'))void run();}}>Проверить и повторить вручную</button>}
       <button type="button" className="btn ghost small" disabled={!ready||busy} onClick={()=>void discardUnavailable()}>Проверить возможность локального удаления</button></>}
       {lockSupport==='readonly'&&<button type="button" className="btn ghost small" disabled={!ready||busy} onClick={()=>void checkReceiptReadOnly()}>Проверить квитанцию без удаления</button>}
     </>}
