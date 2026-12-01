@@ -24,3 +24,10 @@ test('offer admin report rejects old, incomplete and inconsistent data',()=>{
   invalidDate[0].upcoming={...edition};
   assert.equal(decodeOfferAudit(invalidDate),null);
 });
+
+test('offer admin report accepts a consistent database snapshot but not mixed provenance',()=>{
+  const data=report().map(row=>({...row,consistency:'repeatable_read'}));
+  assert.equal(decodeOfferAudit(data)?.[0].consistency,'repeatable_read');
+  data[0].consistency='advisory_non_atomic';
+  assert.equal(decodeOfferAudit(data),null);
+});
