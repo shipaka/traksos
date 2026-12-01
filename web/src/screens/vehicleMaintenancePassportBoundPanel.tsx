@@ -3,7 +3,7 @@ import {get,getToken} from '../api.ts';
 import {VehicleMaintenancePassportPanel} from './vehicleMaintenancePassportPanel.tsx';
 import {passportCapabilityEnabled,passportCapabilityPath,passportCapabilityScope} from './vehicleMaintenancePassportCapabilityView.ts';
 
-type Props={enabled:boolean;sessionKey:string;ownerId:string;vehicleId:string;isCurrent:()=>boolean;showStatus?:boolean};
+type Props={enabled:boolean;sessionKey:string;ownerId:string;vehicleId:string;isCurrent:()=>boolean;showStatus?:boolean;componentHistory?:{enabled:boolean;organizationId:string;isCurrent:()=>boolean}};
 export function VehicleMaintenancePassportBoundPanel(p:Props){
   const key=passportCapabilityScope(p.sessionKey,p.ownerId,p.vehicleId);
   if(!p.enabled||!key||!p.isCurrent()||!getToken())return null;
@@ -52,5 +52,5 @@ function BoundSession(p:Props){
   if(!current())return null;
   if(!allowed)return p.showStatus?<span className="note" role="status">{checking?'Проверяем доступ к паспорту…':'Паспорт обслуживания сейчас недоступен. Закройте и откройте раздел для повторной проверки.'}</span>:null;
   return <VehicleMaintenancePassportPanel enabled={true} sessionKey={p.sessionKey}
-    vehicleId={p.vehicleId} isCurrent={current}/>;
+    vehicleId={p.vehicleId} isCurrent={current} componentHistory={p.componentHistory}/>;
 }
