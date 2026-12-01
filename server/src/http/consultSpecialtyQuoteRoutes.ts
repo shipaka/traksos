@@ -7,14 +7,15 @@ export const CONSULT_QUOTE_PATH='/api/consult/specialty/quote';
 export const CONSULT_CONSENT_PATH='/api/consult/specialty/consent';
 type Binding=Readonly<{scope:ConsultScope;sessionHash:string}>;
 type QuoteResponse={kind:'unavailable'}|{kind:'quote';quoteId:string;vehicleId:string|null;specialty:string;tariffRevision:string;total:number;issuedAt:number;expiresAt:number};
-type ConsentResponse={kind:'unavailable'|'requote'|'unknown'}|{kind:'recorded';orderId:string};
+type ConsentResponse={kind:'unavailable'|'unknown'}|{kind:'recorded';orderId:string};
 export interface ConsultQuoteHttpDeps {
   auth:{authenticate(token:string):Promise<AuthUser|null>};
   /** Shared persistent global/actor/session limits, separate operation lanes. */
   reserve(binding:Binding,operation:'issue'|'consent'):Promise<boolean>;
   issue(binding:Binding,specialty:string):Promise<ConsultQuote|null>;
   /** Must compose B–E with the real canonical order path, including payment
-   * method, explicit terms, idempotency, and durable post-commit handoff.
+   * method, separately approved exact order terms bound to the quote, idempotency,
+   * and durable post-commit handoff.
    * Do not enable until all those integration gates are implemented. */
   consume?: (binding:Binding,consent:ConsultConsent)=>Promise<ConsumeResult>;
   now:()=>number;
@@ -96,8 +97,8 @@ export async function consentConsultQuoteHttp(c:Ctx,d:ConsultQuoteHttpDeps):Prom
     if(!await live(d,session.token,session.binding.scope))return unknown();
     const finished=d.now();
     if(!time(finished)||finished<started)return unknown();
-    if(result?.status==='requote')return {kind:'requote'};
     if(result?.status==='created'&&uuid(result.orderId))return {kind:'recorded',orderId:result.orderId};
+    // requote may also mask a previously consumed quote after revocation.
     // already_used, malformed response or lost acknowledgement: never imply
     // absence of an order; a separate authorized receipt recovery is needed.
     return unknown();
