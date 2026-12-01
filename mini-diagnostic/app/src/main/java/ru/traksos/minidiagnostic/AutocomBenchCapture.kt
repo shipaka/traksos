@@ -15,6 +15,12 @@ object AutocomBenchCapture {
     internal fun parseObservation(key: BenchMetaKey, frame: String): BenchMetaObservation? {
         if (key == BenchMetaKey.DEVICE)
             return if (frame == "*CDP+") BenchMetaObservation(key,"CDP+",null) else null
+        // Published USB captures contain both bare numeric and flag-prefixed
+        // serial/firmware replies. Accept bare numbers only for these exact requests.
+        if (key == BenchMetaKey.SERIAL || key == BenchMetaKey.FIRMWARE) {
+            val bare = Regex("^\\*([0-9]{1,12})$").matchEntire(frame)
+            if (bare != null) return BenchMetaObservation(key, bare.groupValues[1], null)
+        }
         val match = numericReply.matchEntire(frame) ?: return null
         val (status,value) = match.destructured
         if (key == BenchMetaKey.VOLTAGE &&
