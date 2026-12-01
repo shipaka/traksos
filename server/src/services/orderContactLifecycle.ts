@@ -109,7 +109,7 @@ export class OrderContactLifecycle {
         const occupied=await q.one<{occupied:boolean}>(`select exists(select 1 from
           (select distinct on (assignment_id) action, expires_ms from order_contact_events
            where order_id=$1 and scope_epoch=$2 and role=$3 order by assignment_id, revision desc) x
-           where action<>'revoke' and expires_ms>$4) as occupied`,[c.orderId,s.scopeEpoch,c.role,now]);
+           where action<>'revoke') as occupied`,[c.orderId,s.scopeEpoch,c.role]);
         if(occupied?.occupied!==false)throw conflict('contact_slot_occupied');
         expiresAt=c.expiresAt;
       }else{
