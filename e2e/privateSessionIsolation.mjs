@@ -141,6 +141,93 @@ try {
     });
     assert.deepEqual(result, { code: 401, expired: 1, token: null, identity: null, hash: '#/login' });
   });
+
+  await scenario('A to B to A rejects JSON and does not publish connection success', async page => {
+    const result = await page.evaluate(async () => {
+      const a = window.transport;
+      let release, connections = 0;
+      window.addEventListener('traksos-connection', () => connections++);
+      window.fetch = () => new Promise(resolve => { release = resolve; });
+      const pending = a.get('/api/orders/old').then(() => 'unexpected-success', err => err.code);
+      a.setToken('synthetic-B');
+      a.setToken('synthetic-A');
+      release(new Response('{"private":"old"}', { status: 200 }));
+      return { result: await pending, connections, token: a.getToken() };
+    });
+    assert.deepEqual(result, { result: 'session_changed', connections: 0, token: 'synthetic-A' });
+  });
+
+  await scenario('A to null to A rejects stale 401 without clearing restored token', async page => {
+    const result = await page.evaluate(async () => {
+      const a = window.transport;
+      let release, expired = 0;
+      window.addEventListener('traksos-auth-expired', () => expired++);
+      window.fetch = () => new Promise(resolve => { release = resolve; });
+      const pending = a.get('/api/me').then(() => 'unexpected-success', err => err.code);
+      a.setToken(null);
+      a.setToken('synthetic-A');
+      release(new Response('{"error":"unauthorized"}', { status: 401 }));
+      return { result: await pending, expired, token: a.getToken(), hash: location.hash };
+    });
+    assert.deepEqual(result, { result: 'session_changed', expired: 0, token: 'synthetic-A', hash: '' });
+  });
+
+  await scenario('A to B to A during image body cannot create stale object URL', async page => {
+    const result = await page.evaluate(async () => {
+      const a = window.transport;
+      let release, start, created = 0;
+      const reading = new Promise(resolve => { start = resolve; });
+      const original = URL.createObjectURL;
+      URL.createObjectURL = blob => { created++; return original(blob); };
+      window.fetch = async () => ({
+        ok: true, status: 200,
+        blob: () => { start(); return new Promise(resolve => { release = resolve; }); },
+      });
+      const pending = a.authedImage('/api/documents/old/file').then(
+        url => { URL.revokeObjectURL(url); return 'unexpected-success'; }, err => err.code);
+      await reading;
+      a.setToken('synthetic-B');
+      a.setToken('synthetic-A');
+      release(new Blob(['old'], { type: 'image/jpeg' }));
+      return { result: await pending, created };
+    });
+    assert.deepEqual(result, { result: 'session_changed', created: 0 });
+  });
+
+  await scenario('A to null to A during order fingerprint never submits old draft', async page => {
+    const result = await page.evaluate(async () => {
+      const a = window.transport;
+      let release, submitted = 0;
+      Object.defineProperty(crypto.subtle, 'digest', {
+        configurable: true, value: () => new Promise(resolve => { release = resolve; }),
+      });
+      window.fetch = async () => {
+        submitted++;
+        return new Response('{"order":{"id":"unexpected"}}', { status: 200 });
+      };
+      const pending = a.postOrder({ description: 'old synthetic draft' }).then(
+        () => 'unexpected-success', err => err.code);
+      a.setToken(null);
+      a.setToken('synthetic-A');
+      release(new Uint8Array(32).buffer);
+      return { result: await pending, submitted, key: sessionStorage.getItem('traksos.pendingOrder') };
+    });
+    assert.deepEqual(result, { result: 'session_changed', submitted: 0, key: null });
+  });
+
+  await scenario('idempotent assignment of unchanged token does not interrupt current request', async page => {
+    const result = await page.evaluate(async () => {
+      const a = window.transport;
+      let release;
+      window.fetch = () => new Promise(resolve => { release = resolve; });
+      const pending = a.get('/api/me');
+      a.setToken('synthetic-A');
+      release(new Response('{"id":"current"}', { status: 200 }));
+      return await pending;
+    });
+    assert.deepEqual(result, { id: 'current' });
+  });
+
 } finally { await browser.close(); }
 
 // Exercise the real service-worker template's fetch handler in an isolated VM.
