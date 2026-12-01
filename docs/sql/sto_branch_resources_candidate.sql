@@ -11,6 +11,8 @@ create table sto_branch_bays (
   created_at timestamptz not null default now(),
   retired_at timestamptz,
   created_by uuid not null references users(id),
+  request_id uuid not null,
+  unique (organization_id,center_id,legal_period_id,created_by,request_id),
   check (retired_at is null or retired_at >= created_at),
   unique (id,center_id,legal_period_id,organization_id)
 );
@@ -35,6 +37,9 @@ create table sto_branch_bay_observations (
   observed_at timestamptz not null,
   recorded_at timestamptz not null default now(),
   recorded_by uuid not null references users(id),
+  request_id uuid not null,
+  expected_observation_id uuid references sto_branch_bay_observations(id),
+  unique (organization_id,center_id,legal_period_id,recorded_by,request_id),
   check (observed_at <= recorded_at),
   check (state='occupied' or booking_id is null),
   foreign key (bay_id,center_id,legal_period_id,organization_id)
@@ -59,8 +64,13 @@ create table sto_branch_bay_plans (
   ends_at timestamptz not null,
   created_at timestamptz not null default now(),
   created_by uuid not null references users(id),
+  request_id uuid not null,
+  unique (organization_id,center_id,legal_period_id,created_by,request_id),
   cancelled_at timestamptz,
   cancelled_by uuid references users(id),
+  cancel_reason text,
+  check ((cancelled_at is null and cancel_reason is null) or
+         (cancelled_at is not null and length(btrim(cancel_reason)) between 1 and 500 and cancel_reason is not null)),
   check (starts_at < ends_at),
   check ((cancelled_at is null and cancelled_by is null) or
          (cancelled_at is not null and cancelled_at >= created_at and cancelled_by is not null)),
