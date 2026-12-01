@@ -165,3 +165,29 @@ test('calendar training separates pending proposals, reservations and actual ava
   for(const role of ['insurer','service','inspection','courier','moderator','admin'] as const)
     assert.equal(allowedScenario(role,'calendar-reservation-conflict'),null);
 });
+
+test('road status reconnect and regional location training remain role scoped',()=>{
+  for(const role of ['owner','driver','master','tow'] as const){
+    const road=allowedScenario(role,'road-step-reconnect');
+    assert.ok(road);
+    assert.equal(road.steps.length,3);
+    assert.match(road.steps[0].choices[0].feedback,/сохранённый статус/i);
+    assert.match(road.steps[1].choices[0].feedback,/не отменяет сохранённый переход/);
+    assert.match(road.steps[2].choices[0].feedback,/погрузки блокируется/);
+    assert.equal(chooseScenarioOption(road,2,1).finished,false);
+  }
+  for(const role of ['service','insurer','inspection','courier','moderator','admin'] as const)
+    assert.equal(allowedScenario(role,'road-step-reconnect'),null);
+  for(const role of ['owner','driver'] as const){
+    const region=allowedScenario(role,'regional-zone-consistency');
+    assert.ok(region);
+    assert.equal(region.steps.length,3);
+    assert.match(region.steps[0].choices[0].feedback,/Усть-Луга не считается городом Лугой/);
+    assert.match(region.steps[1].choices[2].feedback,/координаты не отменяют/i);
+    assert.match(region.steps[2].choices[0].feedback,/стоимость и доступность уточняются отдельно/);
+    assert.equal(chooseScenarioOption(region,1,2).nextStage,1);
+    assert.equal(chooseScenarioOption(region,2,2).finished,false);
+  }
+  for(const role of ['master','tow','service','insurer','inspection','courier','moderator','admin'] as const)
+    assert.equal(allowedScenario(role,'regional-zone-consistency'),null);
+});

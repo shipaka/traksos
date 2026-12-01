@@ -691,14 +691,33 @@ export class OrdersService {
         throw conflict('vehicle_still_in_work', 'Машина ещё у мастера. Эвакуатор может прибыть и ожидать, но не начинать погрузку');
     }
     const col = { depart: 'en_route_at', arrive: 'arrived_at', start_work: 'work_started_at' }[action];
-    await this.guarded(this.db, `update orders set status=$2${col ? `, ${col}=$5` : ''} where id=$1 and status=$3 and performer_id=$4${action === 'start_work' && o.service === 'tow' && o.continuation_of ?
-      ` and not exists(select 1 from orders source where source.id='${o.continuation_of}'::uuid and source.status not in ('completed','cancelled','no_performer'))` : ''}`,
-      col ? [orderId, to, o.status, user.id, this.now()] : [orderId, to, o.status, user.id]);
-    await this.event(this.db, orderId, user.id, action, {});
     const text = { depart: 'Исполнитель выехал', arrive: 'Исполнитель на месте', start_work: 'Исполнитель начал работу' }[action];
-    await this.systemMessage(orderId, text);
-    await this.notifier.notify(await this.customerRecipients(o), { type: 'order', orderId, status: to },
-      { kind: 'normal', title: text, body: `Заявка №${o.number}`, data: { orderId } });
+    const checkSource = action === 'start_work' && o.service === 'tow' && !!o.continuation_of;
+    const message = await this.db.tx(async q => {
+      const params = [orderId, to, o.status, user.id, this.now()];
+      await this.guarded(q, `update orders set status=$2, ${col}=$5
+        where id=$1 and status=$3 and performer_id=$4${checkSource ?
+          " and not exists(select 1 from orders source where source.id=$6::uuid and source.status not in ('completed','cancelled','no_performer'))" : ''}`,
+        checkSource ? [...params, o.continuation_of] : params);
+      await this.event(q, orderId, user.id, action, {});
+      return q.one(
+        `insert into chat_messages(order_id, sender_id, kind, body) values ($1, null, 'system', $2)
+          returning id, order_id, sender_id, kind, body, created_at`, [orderId, text]);
+    });
+    // The durable state, audit and chat agree even if realtime delivery fails.
+    // A reconnect can read the stored state and message; do not report a
+    // committed transition as failed just because a transport was unavailable.
+    try {
+      this.notifier.live(await this.participants(orderId), { type: 'chat', message });
+    } catch (e) {
+      console.warn('[order-step chat delivery]', (e as Error).message);
+    }
+    try {
+      await this.notifier.notify(await this.customerRecipients(o), { type: 'order', orderId, status: to },
+        { kind: 'normal', title: text, body: `Заявка №${o.number}`, data: { orderId } });
+    } catch (e) {
+      console.warn('[order-step notify]', (e as Error).message);
+    }
     return this.view(user, orderId);
   }
 
