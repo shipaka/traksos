@@ -8,7 +8,7 @@ export const AUDIT_STATUS:Record<Status,string>={
   different:'Обнаружено расхождение',matching:'Финансовое приложение совпадает',
 };
 interface Edition {version:string|null; effectiveAt:string|null; status:Status; changedSections:string[]}
-interface AuditRow extends Edition {audience:Audience; asOf:string; upcoming:Edition|null}
+interface AuditRow extends Edition {audience:Audience; asOf:string; consistency:'repeatable_read'|'advisory_non_atomic'; upcoming:Edition|null}
 const obj=(x:unknown):x is Record<string,unknown>=>!!x&&typeof x==='object'&&!Array.isArray(x);
 const date=(x:unknown):x is string=>typeof x==='string'&&Number.isFinite(Date.parse(x));
 function edition(x:unknown):Edition|null{
@@ -28,15 +28,15 @@ export function decodeOfferAudit(x:unknown):AuditRow[]|null{
   for(const item of x){
     if(!obj(item)||!AUDIT_AUDIENCES.includes(item.audience as Audience)||
       rows.some(r=>r.audience===item.audience)||!date(item.asOf)||
-      item.consistency!=='advisory_non_atomic')return null;
+      (item.consistency!=='advisory_non_atomic'&&item.consistency!=='repeatable_read'))return null;
     const cur=edition(item);
     const upcoming=item.upcoming===null?null:edition(item.upcoming);
     if(!cur||(item.upcoming!==null&&!upcoming)||
       item.published!==(cur.status!=='missing')||
       (cur.effectiveAt!==null&&Date.parse(cur.effectiveAt)>Date.parse(item.asOf))||
       (upcoming&&(!upcoming.effectiveAt||Date.parse(upcoming.effectiveAt)<=Date.parse(item.asOf))))return null;
-    rows.push({...cur,audience:item.audience as Audience,asOf:item.asOf,upcoming});
+    rows.push({...cur,audience:item.audience as Audience,asOf:item.asOf,consistency:item.consistency,upcoming});
   }
-  if(rows.some(r=>r.asOf!==rows[0].asOf))return null;
+  if(rows.some(r=>r.asOf!==rows[0].asOf||r.consistency!==rows[0].consistency))return null;
   return rows;
 }
