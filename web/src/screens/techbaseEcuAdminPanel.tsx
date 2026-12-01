@@ -1,5 +1,6 @@
 import { useEffect,useRef,useState } from 'react';
 import { get,post,getToken } from '../api.ts';
+import { EcuAdminReviewActions } from './techbaseEcuReviewWorkspace.tsx';
 import { importRows,readIndexList,readIndexPreview,readIndexDetail,indexDecision,readIndexAck,readIndexTransition,
   type IndexList,type IndexPreview,type IndexDetail,type IndexRow } from './techbaseEcuAdminView.ts';
 const root='/api/admin/techbase/ecu-index';
@@ -21,6 +22,7 @@ function Rows({rows}:{rows:IndexRow[]}){
 }
 export function EcuIndexAdminPanel({actorId}:{actorId:string}){
   const [enabled,setEnabled]=useState(false),[opened,setOpened]=useState(false);
+  const [independent,setIndependent]=useState(false);
   const [list,setList]=useState<IndexList|null>(null),[offset,setOffset]=useState(0);
   const [text,setText]=useState(''),[preview,setPreview]=useState<IndexPreview|null>(null);
   const [detail,setDetail]=useState<IndexDetail|null>(null),[reason,setReason]=useState('');
@@ -29,7 +31,7 @@ export function EcuIndexAdminPanel({actorId}:{actorId:string}){
   const serial=useRef(0),working=useRef(false);
   const retry=useRef<{text:string;digest:string;requestId:string}|null>(null);
   function reset(){
-    serial.current++;working.current=false;retry.current=null;setEnabled(false);setOpened(false);
+    serial.current++;working.current=false;retry.current=null;setEnabled(false);setIndependent(false);setOpened(false);
     setList(null);setOffset(0);setText('');setPreview(null);setDetail(null);setReason('');
     setConfirm(false);setBusy(false);setError('');setNotice('');
   }
@@ -40,7 +42,10 @@ export function EcuIndexAdminPanel({actorId}:{actorId:string}){
   async function capability(){
     const live=ticket();
     try{const data=await get<unknown>('/api/admin/techbase/ecu-capability');
-      if(live())setEnabled(!!data&&typeof data==='object'&&'enabled' in data&&data.enabled===true);
+      if(live()){
+        setEnabled(!!data&&typeof data==='object'&&'enabled' in data&&data.enabled===true);
+        setIndependent(!!data&&typeof data==='object'&&'independentReview' in data&&data.independentReview===true);
+      }
     }catch{if(live())setEnabled(false);}
   }
   useEffect(()=>{
@@ -139,9 +144,10 @@ export function EcuIndexAdminPanel({actorId}:{actorId:string}){
         {detail.events.map(e=><p key={e.generation} className="note">{e.action==='publish'?'Публикация / замена':'Отзыв'} · {e.created_at} · {e.reason}</p>)}
         <label className="stack">Основание решения<textarea className="field" maxLength={500} disabled={busy} value={reason} onChange={e=>{setReason(e.target.value);setConfirm(false);}}/></label>
         <label><input type="checkbox" checked={confirm} disabled={busy} onChange={e=>setConfirm(e.target.checked)}/> Подтверждаю полную проверку и последствия замены или отзыва снимка</label>
-        <button className="btn" disabled={busy||!confirm||!indexDecision(detail,actorId,'publish',reason)} onClick={()=>void decide('publish')}>Опубликовать вместо прежнего</button>
+        {!independent&&<button className="btn" disabled={busy||!confirm||!indexDecision(detail,actorId,'publish',reason)} onClick={()=>void decide('publish')}>Опубликовать вместо прежнего</button>}
+        {independent&&<EcuAdminReviewActions key={detail.id+':'+detail.generation} detail={detail} parentBusy={busy} onChanged={()=>{setDetail(null);setConfirm(false);setReason('');setList(null);void run(live=>load(live,0));}} />}
         <button className="btn ghost" disabled={busy||!confirm||!indexDecision(detail,actorId,'revoke',reason)} onClick={()=>void decide('revoke')}>Отозвать активный индекс</button>
-        {detail.authorId===actorId&&<p className="note">Собственный черновик публикует другой администратор.</p>}
+        {!independent&&detail.authorId===actorId&&<p className="note">Собственный черновик публикует другой администратор.</p>}
       </section>}
       {busy&&<p role="status">Выполняется запрос…</p>}
       {error&&<p className="banner warn" role="alert">{error}</p>}

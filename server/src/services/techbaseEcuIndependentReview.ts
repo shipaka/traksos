@@ -94,27 +94,52 @@ export class TechbaseEcuIndependentReview{
       return {id:t.id,state:t.state,revision:t.revision,expiresAt:t.expires_at};
     });
   }
+  async available(actor:AuthUser,token:string):Promise<boolean>{
+    try{return await this.db.tx(async q=>{
+      const u=await this.live(q,actor,token);await this.pointer(q,false);await this.reviewer(q,u.id);return true;
+    });}catch{return false;}
+  }
+  async adminStatus(actor:AuthUser,token:string,snapshotId:string){
+    return this.db.tx(async q=>{
+      const admin=await this.admin(q,actor,token),p=await this.pointer(q,false);
+      const {s,value}=await this.snapshot(q,snapshotId);
+      const t=await q.one<EcuReviewTask>('select * from techbase_ecu_review_tasks where snapshot_id=$1',[s.id]);
+      const published=!!await q.one("select 1 from techbase_ecu_index_events where snapshot_id=$1 and action='publish'",[s.id]);
+      const rights=projectReviewedEcuRows(value,await latestSourceReviews(q,value.rows.map(ecuRowDigest)),this.today());
+      let qualified=false;
+      if(t){try{await this.reviewer(q,t.reviewer_id,t.qualification_ref);qualified=true;}catch{/* fail closed */}}
+      const canPublish=!!t&&qualified&&!published&&t.author_id===s.author_id&&
+        reviewCanPublish(t,admin.id,s.id,s.payload_digest,p.generation,this.now())&&
+        rights.counts.eligible===value.rows.length&&rights.index.coverage==='partial';
+      return {snapshotId:s.id,digest:s.payload_digest,generation:p.generation,activeId:p.active_id,
+        task:t?{id:t.id,reviewerId:t.reviewer_id,state:t.state,revision:t.revision,expiresAt:t.expires_at}:null,
+        eligibleRows:rights.counts.eligible,totalRows:value.rows.length,canAssign:!t&&!published,canPublish};
+    });
+  }
   async queue(actor:AuthUser,token:string,offset:number){
     if(!Number.isSafeInteger(offset)||offset<0||offset>10000)throw bad('invalid_offset');
     return this.db.tx(async q=>{
       const u=await this.live(q,actor,token),p=await this.pointer(q,false);
-      await this.reviewer(q,u.id);
+      const grant=await this.reviewer(q,u.id);
       const items=await q.query<EcuReviewTask>(`select * from techbase_ecu_review_tasks
-        where reviewer_id=$1 and state='pending' and expires_at>now() and base_generation=$2
-        order by created_at,id limit 51 offset $3`,[u.id,p.generation,offset]);
+        where reviewer_id=$1 and qualification_ref=$4 and expires_at>now() and
+          ((state='pending' and base_generation=$2) or (state='approved' and (base_generation=$2 or snapshot_id=$5)))
+        order by created_at,id limit 51 offset $3`,[u.id,p.generation,offset,grant.reference,p.active_id]);
       return {items:items.slice(0,50).map(t=>({id:t.id,snapshotId:t.snapshot_id,digest:t.snapshot_digest,
-        expiresAt:t.expires_at,revision:t.revision})),nextOffset:items.length>50?offset+50:null};
+        expiresAt:t.expires_at,revision:t.revision,state:t.state})),nextOffset:items.length>50?offset+50:null};
     });
   }
   async detail(actor:AuthUser,token:string,id:string){
     return this.db.tx(async q=>{
       const u=await this.live(q,actor,token),p=await this.pointer(q,false),t=await this.task(q,id);
       // Do not leak whether other reviewers' assignments exist.
-      if(t.reviewer_id!==u.id||!reviewCanDecide(t,u.id,p.generation,t.revision,this.now()))throw notFound();
+      if(t.reviewer_id!==u.id||!reviewIsCurrent(t,this.now())||
+        !(reviewCanDecide(t,u.id,p.generation,t.revision,this.now())||
+          (t.state==='approved'&&(t.base_generation===p.generation||p.active_id===t.snapshot_id))))throw notFound();
       await this.reviewer(q,u.id,t.qualification_ref);
       const {s,value}=await this.snapshot(q,t.snapshot_id);
       if(s.payload_digest!==t.snapshot_digest||s.author_id!==t.author_id)throw conflict('snapshot_changed');
-      return {id:t.id,digest:t.snapshot_digest,revision:t.revision,expiresAt:t.expires_at,snapshot:value};
+      return {id:t.id,digest:t.snapshot_digest,revision:t.revision,expiresAt:t.expires_at,state:t.state,snapshot:value};
     });
   }
   async decide(actor:AuthUser,token:string,input:{id:string;digest:string;expectedRevision:number;approve:boolean;reason:string}){

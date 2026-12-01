@@ -22,6 +22,8 @@ import { techBaseAudience, techBaseForRoles } from './domain/techbase.ts';
 import { registerTechbaseEcuRoutes, ecuLookupAvailable, type EcuLookupDeps } from './http/techbaseEcuRoutes.ts';
 import { registerTechbaseEcuAdminRoutes } from './http/techbaseEcuAdminRoutes.ts';
 import { TechbaseEcuIndexAdmin } from './services/techbaseEcuIndexAdmin.ts';
+import { TechbaseEcuIndependentReview, type QualifyReviewer } from './services/techbaseEcuIndependentReview.ts';
+import { registerTechbaseEcuIndependentReviewRoutes } from './http/techbaseEcuIndependentReviewRoutes.ts';
 import { ProfilesService } from './services/profiles.ts';
 import { OrdersService } from './services/orders.ts';
 import { OrderPhotosService } from './services/orderPhotos.ts';
@@ -87,6 +89,8 @@ export interface Deps {
   techbaseEcuLookup?: EcuLookupDeps;
   /** Explicit candidate schema-readiness attestation, never from a request. */
   techbaseEcuAdminSchemaReady?: boolean;
+  /** Separate explicit qualification/schema attestation; main.ts does not supply it. */
+  techbaseEcuReview?: {schemaReady:true;qualify:QualifyReviewer};
 }
 
 const money = z.number().int().nonnegative();
@@ -179,9 +183,14 @@ export function createApp(d: Deps) {
   const r = new Router();
   const ecuAdmin = d.techbaseEcuAdminSchemaReady === true && !config.sandboxInstance && d.db.driver === 'pg'
     ? new TechbaseEcuIndexAdmin(d.db, now) : null;
-  r.get('/api/admin/techbase/ecu-capability', ['admin'], async (c: AuthedCtx) =>
-    ({ enabled: ecuAdmin ? await ecuAdmin.available(c.user) : false }));
-  if (ecuAdmin) registerTechbaseEcuAdminRoutes(r,ecuAdmin);
+  const ecuReview = ecuAdmin && d.techbaseEcuReview?.schemaReady === true
+    ? new TechbaseEcuIndependentReview(d.db,d.techbaseEcuReview.qualify,now) : null;
+  r.get('/api/admin/techbase/ecu-capability', ['admin'], async (c: AuthedCtx) => {
+    const enabled=ecuAdmin ? await ecuAdmin.available(c.user) : false;
+    return {enabled,independentReview:enabled&&!!ecuReview};
+  });
+  if (ecuAdmin) registerTechbaseEcuAdminRoutes(r,ecuAdmin,{independentReview:!!ecuReview});
+  if (ecuReview) registerTechbaseEcuIndependentReviewRoutes(r,ecuReview);
   // Public network coverage is opt-in, stationary-only and actually verified.
   // All existing entries default to private; no current mobile performer GPS.
   r.get('/api/public/partner-map', false, () => publicPartnerMap.list());
@@ -191,7 +200,9 @@ export function createApp(d: Deps) {
   });
   // Curated official source links only. No specialist documents are returned
   // to a client even when the caller changes ?audience=master manually.
-  const ecuLookup = !config.sandboxInstance ? d.techbaseEcuLookup : undefined;
+  // Do not expose the earlier split lookup when the independent review mode is active.
+  // Atomic search with review gate is a separate release prerequisite.
+  const ecuLookup = !config.sandboxInstance && !ecuReview ? d.techbaseEcuLookup : undefined;
   if (ecuLookup) registerTechbaseEcuRoutes(r, ecuLookup);
   r.get('/api/techbase', true, async (c: AuthedCtx) => {
     const allowed = techBaseAudience(c.user.roles);

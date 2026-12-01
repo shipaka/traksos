@@ -17,7 +17,7 @@ export type IndexDetail=IndexState&{id:string;authorId:string;digest:string;rows
 function state(x:Obj):IndexState|null{
   return int(x.generation)&&(x.activeId===null||uuid(x.activeId))?{generation:x.generation,activeId:x.activeId}:null;
 }
-function snapshot(x:unknown):IndexRow[]|null{
+export function readSnapshotRows(x:unknown):IndexRow[]|null{
   if(!obj(x)||x.version!==1||!Array.isArray(x.rows)||!x.rows.length||x.rows.length>1000)return null;
   const seen=new Set<string>(),out:IndexRow[]=[];
   for(const row of x.rows){
@@ -50,12 +50,12 @@ export function readIndexList(x:unknown,offset:number):IndexList|null{
   return {...s,items,nextOffset:x.nextOffset as number|null};
 }
 export function readIndexPreview(x:unknown):IndexPreview|null{
-  if(!obj(x)||!hash(x.digest))return null;const s=state(x),rows=snapshot(x.snapshot);
+  if(!obj(x)||!hash(x.digest))return null;const s=state(x),rows=readSnapshotRows(x.snapshot);
   return s&&rows?{...s,digest:x.digest,rows}:null;
 }
 export function readIndexDetail(x:unknown,wanted:string):IndexDetail|null{
   if(!obj(x)||x.id!==wanted||!uuid(x.id)||!uuid(x.authorId)||!hash(x.digest)||!Array.isArray(x.events)||x.events.length>2)return null;
-  const s=state(x),rows=x.snapshot===null?null:snapshot(x.snapshot);
+  const s=state(x),rows=x.snapshot===null?null:readSnapshotRows(x.snapshot);
   if(!s||(x.snapshot!==null&&!rows))return null;
   const events:IndexEvent[]=[];let last=0;
   for(const e of x.events){

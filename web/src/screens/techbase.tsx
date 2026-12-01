@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { get } from '../api.ts';
 import { TechbaseEcuPanel } from './techbaseEcuPanel.tsx';
+import { EcuReviewerWorkspace } from './techbaseEcuReviewerWorkspace.tsx';
 import { useMe } from '../ui.tsx';
 
 type Audience = 'driver' | 'master';
@@ -149,6 +150,7 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
         Документы по отдельным агрегатам требуют проверки маркировки блока — привязка к машине не доказывает их совместимость.</div>}
       {isMaster && <div className="techbase-context">Для электросхем и распиновок дополнительно проверьте номер блока, ревизию, двигатель и комплектацию. Без этого материалы являются справочными.</div>}
     </section>
+    {isMaster && me?.id && canSeeMaster && <EcuReviewerWorkspace key={scope} />}
     {isMaster && me?.id && canSeeMaster && payload?.ecuSearch === true &&
       <TechbaseEcuPanel key={scope} documents={payload.documents} />}
     {error && <div className="banner warn" role="alert">{error}

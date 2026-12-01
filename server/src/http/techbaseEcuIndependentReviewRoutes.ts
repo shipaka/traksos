@@ -15,6 +15,8 @@ function bearer(c:AuthedCtx){
 /** Candidate only. Publish endpoint replaces, never coexists with old
  * two-admin publication route. No new role or general admin access. */
 export function registerTechbaseEcuIndependentReviewRoutes(r:Router,s:TechbaseEcuIndependentReview){
+  r.get('/api/techbase/ecu-review/capability',true,async(c:AuthedCtx)=>({enabled:await s.available(c.user,bearer(c))}));
+  r.get('/api/admin/techbase/ecu-review/status/:id',['admin'],(c:AuthedCtx)=>s.adminStatus(c.user,bearer(c),parse(id,c.params.id)));
   r.post('/api/admin/techbase/ecu-review/assign',['admin'],(c:AuthedCtx)=>s.assign(c.user,bearer(c),parse(assign,c.body)));
   r.get('/api/techbase/ecu-review/queue',true,(c:AuthedCtx)=>s.queue(c.user,bearer(c),
     parse(z.coerce.number().int().min(0).max(10000),c.query.get('offset')??'0')));
