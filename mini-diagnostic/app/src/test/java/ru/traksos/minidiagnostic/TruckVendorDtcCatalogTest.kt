@@ -4,7 +4,7 @@ import org.junit.Test
 class TruckVendorDtcCatalogTest {
     @Test fun exactKeysAreUniqueAndSourced() {
         val rows=TruckVendorDtcCatalog.entries
-        assertEquals(162,rows.size)
+        assertEquals(294,rows.size)
         assertEquals(rows.size,rows.map { listOf(it.family,it.spn,it.fmi,it.sid) }.distinct().size)
         assertTrue(rows.all { it.family.source.startsWith("https://") })
     }
@@ -26,6 +26,29 @@ class TruckVendorDtcCatalogTest {
         assertNull(c.lookup(family,5052,3,null)) // Gen2-specific entries not generalized
         assertNull(c.lookup(family,773,5,40)) // J1939 key, not J1587 SID
         assertNull(c.lookup(TruckVendorFamily.WABCO_MBSP,773,5,null))
+        assertFalse(TruckCatalog.liveReadAllowed())
+    }
+    @Test fun bendixPreservesAmbiguityAndDocumentedWheelAsymmetry() {
+        val c=TruckVendorDtcCatalog
+        val family=TruckVendorFamily.BENDIX_EC80_ABS_ATC
+        assertEquals(125,c.entries.count { it.family==family })
+        assertTrue(c.lookup(family,789,2,null)!!.description.contains("2-3"))
+        assertTrue(c.lookup(family,794,14,null)!!.description.contains("15-2"))
+        assertNull(c.lookup(family,794,9,null))
+        assertNull(c.lookup(family,793,13,null))
+        assertTrue(c.lookup(family,639,2,null)!!.description.contains("11-16"))
+        assertTrue(c.lookup(family,2622,3,null)!!.description.contains("12-31"))
+        assertNull(c.lookup(family,789,2,23))
+        assertNull(c.lookup(TruckVendorFamily.WABCO_MBSP,789,2,null))
+    }
+    @Test fun engineBulletinsAreScoped() {
+        val c=TruckVendorDtcCatalog
+        assertEquals(5,c.entries.count { it.family==TruckVendorFamily.VOLVO_MACK_EGR_NA })
+        assertTrue(c.lookup(TruckVendorFamily.VOLVO_MACK_EGR_NA,412,5,null)!!.description.contains("P040A"))
+        assertNull(c.lookup(TruckVendorFamily.VOLVO_MACK_EGR_NA,412,4,null))
+        assertEquals(2,c.entries.count { it.family==TruckVendorFamily.DETROIT_GHG14_THROTTLE })
+        assertNotNull(c.lookup(TruckVendorFamily.DETROIT_GHG14_THROTTLE,91,10,null))
+        assertNull(c.lookup(TruckVendorFamily.VOLVO_MACK_EGR_NA,91,10,null))
         assertFalse(TruckCatalog.liveReadAllowed())
     }
     @Test fun ecasRequiresOriginalSid() {
