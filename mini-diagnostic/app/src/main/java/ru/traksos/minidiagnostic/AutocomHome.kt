@@ -112,7 +112,7 @@ private class SppProbe(context: Context) {
     // Experimental USB-observed metadata requests over SPP. Isolated VCI only.
     // No handshake, relay, bus configuration, arbitrary TX, ECU request or retry.
     private fun metadataReceive(socket: BluetoothSocket, current: () -> Boolean, report: (String) -> Unit): MiniBenchResult {
-        val log = mutableListOf("Стенд Autocom: SPP подключён")
+        val log = mutableListOf("Стенд Autocom: SPP подключён", "Тайм-аут ответа: 2200 мс; данные ECU не запрашиваются.")
         fun finish(reason: String, complete: Boolean = false) = MiniBenchResult(
             if (complete) MiniBenchOutcome.SPP_CONNECTED else MiniBenchOutcome.FAILED,
             (log + reason + "Сокет закрыт. Это данные адаптера, не диагностика ЭБУ.").joinToString("\n"))
@@ -124,7 +124,8 @@ private class SppProbe(context: Context) {
                 if (!current() || !socket.isConnected || input.available() != 0)
                     return finish("Остановлено: соединение закрыто или есть неожиданные данные")
                 val exchange = AutocomMetadataExchange(2200L)
-                exchange.begin(key, SystemClock.elapsedRealtime())
+                val started = SystemClock.elapsedRealtime()
+                exchange.begin(key, started)
                 val request = key.command + "\r"
                 log.add("TX " + key.command)
                 report(log.joinToString("\n"))
@@ -147,25 +148,12 @@ private class SppProbe(context: Context) {
                         return finish("Ответ превышает допустимую длину")
                 }
                 val snap = exchange.snapshot()
-                val printable = raw.map { b ->
-                    val n = b.toInt() and 255
-                    if (n in 32..126) n.toChar().toString() else if (n == 13) "\\r" else "\\x" + n.toString(16).padStart(2,'0')
-                }.joinToString("")
-                log.add("RX " + printable.ifEmpty { "(нет данных)" })
+                val elapsed = SystemClock.elapsedRealtime() - started
                 val observation = snap.observation
+                log.add(AutocomProbeReport.line(key, snap, raw.size, elapsed))
+                report(log.joinToString("\n"))
                 if (snap.state != ExchangeState.COMPLETE || observation == null)
                     return finish("Остановлено: " + (snap.failure?.name ?: "неизвестный ответ"))
-                val label = when (key) {
-                    BenchMetaKey.DEVICE -> "Модель VCI: " + observation.value
-                    BenchMetaKey.SERIAL -> "Серийный номер (кандидат): " + observation.value
-                    BenchMetaKey.FIRMWARE -> "Версия прошивки (кандидат): " + observation.value
-                    BenchMetaKey.VOLTAGE -> if (observation.prefix == 0 || observation.prefix == 1) {
-                        val cv = observation.value.toInt()
-                        "Напряжение на входе VCI (кандидат): " + (cv / 100) + "." + (cv % 100).toString().padStart(2, '0') + " В (префикс " + observation.prefix + ")"
-                    } else "Не подтверждён формат напряжения"
-                }
-                log.add(label)
-                report(log.joinToString("\n"))
                 Thread.sleep(100)
                 if (input.available() != 0) return finish("Остановлено: дополнительные данные после ответа")
             }
@@ -313,7 +301,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     if (liveInfo) AlertDialog(
         onDismissRequest = { liveInfo = false },
         title = { Text("Чтение ошибок автомобиля") },
-        text = { Text("Активное чтение ЭБУ ещё не подтверждено и недоступно. Сейчас можно проверить Bluetooth и данные изолированного Autocom, либо разобрать ранее записанный диагностический ответ. Данные стенда не являются ошибками КамАЗа.") },
+        text = { Text("Активное чтение ЭБУ ещё не подтверждено и недоступно. Сейчас можно проверить Bluetooth и данные изолированного Autocom, либо разобрать ранее записанный диагностический ответ. Данные стенда не являются ошибками автомобиля.") },
         confirmButton = { TextButton(onClick = { liveInfo = false; if (kind == VehicleKind.TRUCK) offlineOpen = true else routeReviewOpen = true }) { Text("Разобрать запись") } },
         dismissButton = { TextButton(onClick = { liveInfo = false }) { Text("Закрыть") } }
     )
