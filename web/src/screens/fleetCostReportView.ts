@@ -1,10 +1,11 @@
+import {decodeCostDistance,type CostDistanceView} from './fleetCostVehicleAnalytics.ts';
 // View contract for the currently supported order-ledger-only report.
 export type CostWindow={from:string;toExclusive:string};
 export type CostRequest={vehicleIds:string[];periods:[CostWindow,CostWindow]};
 export type PostedMovement={operationId:string;date:string;amountKopecks:string};
 export type CostVehicle={vehicleId:string;observedKopecks:string;movements:PostedMovement[]};
 export type CostPeriod={period:CostWindow;vehicles:CostVehicle[]};
-export type CostReport={periods:[CostPeriod,CostPeriod]};
+export type CostReport={periods:[CostPeriod,CostPeriod];distance?:CostDistanceView};
 const obj=(x:unknown):x is Record<string,unknown>=>!!x&&typeof x==='object'&&!Array.isArray(x);
 const uuid=(x:unknown):x is string=>typeof x==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(x);
 const money=(x:unknown):x is string=>typeof x==='string'&&/^(0|-?[1-9]\d{0,39})$/.test(x);
@@ -30,7 +31,7 @@ export function formatCostKopecks(x:string){
 // separately reviewed. Never display raw upstream records or an unknown scope.
 export function decodeCostReport(raw:unknown,request:CostRequest,ownerId:string):CostReport|null{
   if(!uuid(ownerId)||!validCostRequest(request,request.vehicleIds)||!obj(raw)||
-     raw.distance!==null||raw.rejectedRows!==0||raw.conflictingOperations!==0||
+     raw.rejectedRows!==0||raw.conflictingOperations!==0||
      !Array.isArray(raw.periods)||raw.periods.length!==2)return null;
   const seen=new Set<string>();const periods:CostPeriod[]=[];
   for(let i=0;i<2;i++){
@@ -67,5 +68,7 @@ export function decodeCostReport(raw:unknown,request:CostRequest,ownerId:string)
     }
     periods.push({period:{...expected},vehicles});
   }
-  return {periods:[periods[0],periods[1]]};
+  if(raw.distance===null)return {periods:[periods[0],periods[1]]};
+  const distance=decodeCostDistance(raw.distance,request);if(!distance)return null;
+  return {periods:[periods[0],periods[1]],distance};
 }

@@ -1,3 +1,4 @@
+import {FleetCostVehicleAnalytics,FleetCostVehicleDistance} from './fleetCostVehicleAnalyticsPanel.tsx';
 import {useEffect,useRef,useState} from 'react';
 import {getToken} from '../api.ts';
 import {decodeCostReport,formatCostKopecks,validCostRequest,type CostRequest,type CostReport,type CostVehicle} from './fleetCostReportView.ts';
@@ -53,6 +54,7 @@ function CostSession(p:Props&{request:CostRequest}){
     <button className="btn ghost small" type="button" disabled={busy} onClick={()=>void load()}>{report?'Обновить отчёт':'Показать отчёт'}</button>
     {busy&&<span role="status">Загрузка…</span>}
     {failed&&<span role="alert">Не удалось проверить отчёт. Проверьте доступ и повторите запрос.</span>}
+    {report&&<FleetCostVehicleAnalytics report={report} garage={p.garage}/>}
     {report&&p.request.vehicleIds.map(id=><div className="stack" key={id}>
       <b>{p.garage.find(v=>v.id===id)?.label||'Машина'}</b>
       {report.periods.map((period,i)=><div className="stack" key={i}>
@@ -60,7 +62,8 @@ function CostSession(p:Props&{request:CostRequest}){
         <CostMovementList value={period.vehicles.find(v=>v.vehicleId===id)!}/>
       </div>)}
       <CostObservedDelta report={report} vehicleId={id}/>
-      <span className="note">Полные расходы, обязательства и стоимость на километр недоступны. Вывод о надёжности машины по этим данным не делается.</span>
+      {report.distance&&<FleetCostVehicleDistance report={report} vehicleId={id}/>}
+      <span className="note">Полные расходы и обязательства недоступны. Вывод о надёжности машины по этим данным не делается.</span>
     </div>)}
   </section>;
 }
