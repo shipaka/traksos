@@ -6,7 +6,7 @@ type UserRow = {id:string;roles:string[];status:string;owner_id:string|null};
 type BookingRow = {id:string;center_id:string;client_id:string;created_by:string|null;
   vehicle_id:string|null;status:string;revision:string};
 type CenterRow = {id:string;owner_id:string;paused:boolean;revision:string};
-export type VersionedNightPolicy = NightPolicy & { version:string };
+export type VersionedNightPolicy = NightPolicy & { version:string; allowDriver?:boolean };
 
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const hash = /^[0-9a-f]{64}$/;
@@ -15,7 +15,11 @@ const hash = /^[0-9a-f]{64}$/;
 export class PgNightAgreementStore implements NightAgreementStore {
   private readonly policy: Readonly<VersionedNightPolicy>;
   constructor(private readonly db: Db, policy: VersionedNightPolicy) {
-    if (!/^[a-zA-Z0-9_-]{1,48}$/.test(policy.version)) throw new Error('invalid_policy_version');
+    if (!/^[a-zA-Z0-9_-]{1,48}$/.test(policy.version)||
+        ![policy.startMinute,policy.endMinute,policy.maxDurationMinutes].every(Number.isSafeInteger)||
+        policy.startMinute<0||policy.startMinute>=1440||policy.endMinute<0||policy.endMinute>=policy.startMinute||
+        policy.maxDurationMinutes<=0||policy.maxDurationMinutes>1440||
+        (policy.allowDriver!==undefined&&typeof policy.allowDriver!=='boolean')) throw new Error('invalid_policy_version');
     this.policy = Object.freeze({...policy});
   }
   transaction<T>(work:(tx:NightAgreementTx)=>Promise<T>):Promise<T> {
@@ -34,7 +38,7 @@ class PgNightTx implements NightAgreementTx {
     const u = await this.q.one<UserRow>(
       `select u.id,u.roles,u.status,u.owner_id from sessions s join users u on u.id=s.user_id
          where s.token_hash=$1 and s.expires_at>clock_timestamp()
-           and (u.admin_preview_until is null or u.admin_preview_until>clock_timestamp())
+           and u.admin_preview_until is null and u.deleted_at is null and u.delete_requested_at is null
          for update of u,s`,[sessionHash]);
     if (!u || u.status!=='active' || u.roles.some(r=>r==='admin'||r==='moderator')) return null;
     const b = await this.q.one<BookingRow>(
@@ -46,8 +50,8 @@ class PgNightTx implements NightAgreementTx {
          from service_centers where id=$1 for update`,[b.center_id]);
     if (!c) return null;
     const station = u.roles.includes('service') && c.owner_id===u.id;
-    let customer = u.roles.some(r=>r==='client'||r==='driver') && !u.owner_id && b.client_id===u.id;
-    if (!customer && u.roles.includes('driver') && u.owner_id===b.client_id &&
+    let customer = (u.roles.includes('client')||(this.policy.allowDriver===true&&u.roles.includes('driver'))) && !u.owner_id && b.client_id===u.id;
+    if (!customer && this.policy.allowDriver===true && u.roles.includes('driver') && u.owner_id===b.client_id &&
         b.created_by===u.id && b.vehicle_id) {
       customer = !!await this.q.one(
         'select id from vehicles where id=$1 and owner_id=$2 and driver_id=$3 for update',
@@ -68,7 +72,7 @@ class PgNightTx implements NightAgreementTx {
   private sessionLive(sessionHash:string,actor:string) {
     return this.q.one(`select 1 from sessions s join users u on u.id=s.user_id
        where s.token_hash=$1 and s.user_id=$2 and s.expires_at>clock_timestamp()
-         and u.status='active' and (u.admin_preview_until is null or u.admin_preview_until>clock_timestamp())`,
+         and u.status='active' and u.admin_preview_until is null and u.deleted_at is null and u.delete_requested_at is null`,
       [sessionHash,actor]);
   }
   async latest(bookingId:string):Promise<NightAgreement|null> {
