@@ -1,3 +1,4 @@
+import { registerPlatformStaffTemporaryRoutes } from './http/platformStaffTemporaryRoutes.ts';
 import http from 'node:http';
 import { randomUUID } from 'node:crypto';
 import { isIP } from 'node:net';
@@ -80,6 +81,8 @@ export interface Deps {
   now?: () => Date;
   /** Server-controlled route ETA, never supplied by a performer or a client. */
   verifiedRoadEta?: VerifiedRoadEta;
+  /** Explicit approved server composition; absent by default. */
+  platformStaffTemporaryEnabled?: boolean;
 }
 
 const money = z.number().int().nonnegative();
@@ -170,6 +173,7 @@ export function createApp(d: Deps) {
   centers.onDispute = (p) => moderation.open({ kind: 'dispute', title: p.title, text: p.text, openedBy: p.userId, targetId: p.targetId, bookingId: p.bookingId, ticketId: p.ticketId, priority: 1 });
 
   const r = new Router();
+  registerPlatformStaffTemporaryRoutes(r,d.db,d.platformStaffTemporaryEnabled===true);
   // Public network coverage is opt-in, stationary-only and actually verified.
   // All existing entries default to private; no current mobile performer GPS.
   r.get('/api/public/partner-map', false, () => publicPartnerMap.list());

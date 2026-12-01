@@ -104,6 +104,25 @@ export class PlatformStaffTemporaryAccess {
    * Candidate rows are not reusable authorization tokens: read rechecks live
    * source grants, account policy and expiry under locks on every request.
    */
+  async issueOptions(actor:AuthUser){
+    guard(this.db,actor,'admin');
+    return this.db.tx(async q=>{
+      const users=await accounts(q,actor.id);
+      if(!admin(users.get(actor.id)))throw forbidden();
+      const scopes=await q.query<{id:string;accountingKey:string;serviceKey:string;currency:string}>(`
+        select s.id,s.accounting_key as "accountingKey",s.service_key as "serviceKey",s.currency
+        from external_expense_scopes s join external_expense_read_grants r on r.scope_id=s.id
+          and r.user_id=$1 and r.revoked_at is null
+        join external_expense_alert_grants a on a.scope_id=s.id and a.user_id=$1 and a.revoked_at is null
+        where s.enabled order by s.accounting_key,s.service_key,s.currency,s.id limit 101`,[actor.id]);
+      const staff=await q.query<{id:string;name:string|null}>(`select id,name from users where
+        status='active' and deleted_at is null and delete_requested_at is null and owner_id is null
+        and admin_preview_until is null and roles=array['moderator']::text[]
+        and phone=any($1::text[]) and id<>$2 order by id limit 101`,[config.moderatorPhones,actor.id]);
+      if(scopes.length>100||staff.length>100)return {status:'unavailable' as const,scopes:[],staff:[]};
+      return {status:'available' as const,scopes,staff};
+    });
+  }
   async listIssued(actor:AuthUser,limit=50,after?:string){
     guard(this.db,actor,'admin');
     if(!Number.isSafeInteger(limit)||limit<1||limit>100)throw bad('invalid_limit');

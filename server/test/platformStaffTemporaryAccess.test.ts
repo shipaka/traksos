@@ -30,6 +30,12 @@ test('PG staff temporary access is narrow, auditable, revocable and cannot reviv
       '{"secret":"never return 999999"}'::jsonb,$3)`,['external_cost_'+ch.repeat(64),scopeId,state]);
     await seed(s,'a','open');await seed(s,'b','resolved');await seed(otherScope,'c','open');
     const api=new PlatformStaffTemporaryAccess(t.db);
+    const options=await api.issueOptions(a);
+    assert.equal(options.status,'available');
+    assert.deepEqual(options.scopes.map(x=>x.id),[s]);
+    assert.deepEqual(new Set(options.staff.map(x=>x.id)),new Set([m.id,stranger.id]));
+    assert.doesNotMatch(JSON.stringify(options),/799911500/);
+    await assert.rejects(api.issueOptions(m));
     const issue=()=>api.issue(a,s,m.id,randomUUID(),cap,3600,reason);
     await assert.rejects(api.issue(m,s,m.id,randomUUID(),cap,3600,reason));
     await assert.rejects(api.issue(a,s,a.id,randomUUID(),cap,3600,reason));
