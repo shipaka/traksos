@@ -23,14 +23,20 @@ function parseRow(raw:unknown,scope:NoteScope,fence:RoadStorageFence):SealedSnap
 }
 function open(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
+    let blocked=false;
     const req = indexedDB.open(DB_NAME, 2);
     req.onupgradeneeded = () => {
       if(!req.result.objectStoreNames.contains(STORE))req.result.createObjectStore(STORE,{keyPath:'key'});
       if(!req.result.objectStoreNames.contains(REVOKED))req.result.createObjectStore(REVOKED,{keyPath:'key'});
     };
-    req.onsuccess = () => resolve(req.result);
+    req.onsuccess = () => {
+      const db=req.result;
+      if(blocked){db.close();return;}
+      db.onversionchange=()=>db.close();
+      resolve(db);
+    };
     req.onerror = () => reject(req.error);
-    req.onblocked = () => reject(new Error('Local note store blocked'));
+    req.onblocked = () => {blocked=true;reject(new Error('Local note store blocked'));};
   });
 }
 async function transaction<T>(mode: IDBTransactionMode,
@@ -53,13 +59,19 @@ async function transaction<T>(mode: IDBTransactionMode,
         const run=()=>{if(!current()){abort();return;}work(tx.objectStore(STORE),next=>{value=next;},abort,current,revoked);};
         if(!fence){run();return;}
         const check=revoked.get(localSessionKey(fence.session));
-        check.onsuccess=()=>{if(check.result!==undefined||!current()){abort();return;}run();};
+        check.onsuccess=()=>{if(check.result!==undefined||!current()){abort();return;}try{run();}catch(err){stop();abort();reject(err);}};
       }
       catch (err) { stop();abort();reject(err); }
     });
     if(fence)requireLocalCurrent(fence);
     return result;
   } finally { db.close(); }
+}
+/** Fresh durable check, also used after asynchronous crypto and before send.
+ * A later revocation can still race with a network request; server ACL is mandatory. */
+export async function assertRoadLocalSession(scope:NoteScope,fence:RoadStorageFence):Promise<void>{
+  scopedKey(scope,fence);
+  await transaction<void>('readonly',(_store,result)=>result(undefined),fence);
 }
 async function readSealed(scope:NoteScope,fence:RoadStorageFence):Promise<SealedSnapshot|null>{
   const key=scopedKey(scope,fence);
@@ -80,7 +92,7 @@ export async function readPending(scope:NoteScope,fence:RoadStorageFence):Promis
   requireLocalCurrent(fence);
   if(!sealed)return null;
   const note=await openRoadNote(sealed.sealed,scope,fence.storageKey);
-  requireLocalCurrent(fence);
+  await assertRoadLocalSession(scope,fence);
   return note;
 }
 /** Single unresolved note. Encrypt outside IDB transaction; the transaction
@@ -111,7 +123,7 @@ export async function savePending(scope:NoteScope,note:ConnectivityNote,
   },fence);
   requireLocalCurrent(fence);
   const stored=await openRoadNote(selected.sealed,scope,fence.storageKey);
-  requireLocalCurrent(fence);
+  await assertRoadLocalSession(scope,fence);
   if(!sameNote(stored,clean))throw Error('Different unresolved note already exists');
   return stored;
 }
