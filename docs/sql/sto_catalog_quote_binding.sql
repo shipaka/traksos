@@ -69,3 +69,19 @@ create trigger sto_catalog_final_report_disabled
   before insert or update on sto_repair_final_reports for each row execute function sto_catalog_final_disabled();
 create trigger sto_catalog_final_approval_disabled
   before insert or update on sto_repair_final_approvals for each row execute function sto_catalog_final_disabled();
+
+-- Provisional policy: a catalog-backed stream cannot silently revert to
+-- a totals-only estimate. Existing booking lock serializes with submit().
+create function sto_catalog_no_legacy_successor() returns trigger language plpgsql as $$
+declare previous_fingerprint text;
+begin
+  perform id from service_bookings where id=new.booking_id for update;
+  select catalog_quote_fingerprint into previous_fingerprint
+    from sto_repair_revisions where booking_id=new.booking_id order by version desc limit 1;
+  if previous_fingerprint is not null and new.catalog_quote_fingerprint is null then
+    raise exception 'catalog estimate requires catalog successor';
+  end if;
+  return new;
+end $$;
+create trigger sto_catalog_no_legacy_successor
+  before insert on sto_repair_revisions for each row execute function sto_catalog_no_legacy_successor();
