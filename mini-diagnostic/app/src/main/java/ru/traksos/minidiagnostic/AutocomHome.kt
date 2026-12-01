@@ -196,7 +196,9 @@ private class SppProbe(context: Context) {
         return "Пассивный приём: ${s.bytes} байт, ${s.candidateFrames} ASCII-кадров-кандидатов." +
             (if (s.limitReached) " Достигнут лимит." else "") +
             (if (s.bytes == 0) " Отсутствие данных без запросов допустимо." else "") +
-            " Сокет закрыт; команды не отправлялись. Это не идентификация VCI и не чтение ЭБУ."
+            " Сокет закрыт; команды не отправлялись. Это не идентификация VCI и не чтение ЭБУ." +
+            (if (s.bytes > 0) "\nRX HEX (первые до ${AutocomPassiveRx.PREVIEW_BYTES} байт):\n${rx.hexPreview()}" +
+                (if (rx.previewTruncated()) "\nПредпросмотр ограничен." else "") else "")
     }
 }
 
@@ -328,7 +330,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     if (listenConfirm) AlertDialog(
         onDismissRequest = { listenConfirm = false },
         title = { Text("Пассивный приём на стенде") },
-        text = { Text("Используйте только изолированный Autocom со штатным стендовым питанием, без подключения к автомобилю, ЭБУ или конвертеру. Приложение не отправляет команды и не сохраняет полученные байты.") },
+        text = { Text("Используйте только изолированный Autocom со штатным стендовым питанием, без подключения к автомобилю, ЭБУ или конвертеру. Приложение не отправляет команды. Первые 256 байт отображаются временно в отчёте; автоматической отправки и записи в журнал нет. Копируйте отчёт только после проверки, что он не содержит личных данных.") },
         confirmButton = { TextButton(onClick = {
             listenConfirm = false
             runProbe("passive")
