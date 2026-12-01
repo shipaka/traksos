@@ -115,6 +115,7 @@ function NoteForScope({scope,allowNew,maxAgeMs,isCurrent,send,storageKey,session
       await clearConfirmed(currentScope.current,note,fence);
       const remaining=await readPending(currentScope.current,fence);
       if(localCurrent(fence)) {
+        autoRef.current=false;setAuto(false);
         setPending(remaining);
         setMessage('Сервер подтвердил запись отметки.');
       }
