@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { get, post, fmtTime } from '../api.ts';
 import { usePrivateRead } from './privateRead20261124.ts';
 import { decodeEntranceAck, decodeEntranceMine, decodeEntranceQueue, entranceStatusLabel,
-  entranceStatuses, parseEntranceFields, type EntranceStatus, type EntranceCursor, type EntranceReview } from '../stoEntranceCorrectionView.ts';
+  entranceStatuses, parseEntranceFields, directoryEntranceId, type EntranceStatus, type EntranceCursor, type EntranceReview } from '../stoEntranceCorrectionView.ts';
 
 const sourceLabels:Record<string,string>={site_visit:'Личный осмотр',public_map:'Публичная карта',
   center_information:'Информация от СТО',other:'Другой источник',official_registry:'Официальный реестр',
@@ -29,7 +29,7 @@ export function EntranceReportPanel({centerId,userId}:{centerId:string;userId:st
 }
 type Submission={requestId:string;proposal:{point:{lat:number;lng:number}|null;landmark:string|null;source:string;reference:string}};
 function ReportForm({centerId,userId}:{centerId:string;userId:string}){
-  const path='/api/services/'+encodeURIComponent(centerId)+'/entrance-corrections';
+  const path=(directoryEntranceId(centerId)?'/api/sto-directory/':'/api/services/')+encodeURIComponent(centerId)+'/entrance-corrections';
   const history=usePrivateRead(async()=>decodeEntranceMine(await get<unknown>(path),centerId),
     'entrance:'+userId+':'+centerId);
   const [lat,setLat]=useState(''),[lng,setLng]=useState(''),[landmark,setLandmark]=useState('');
@@ -39,7 +39,7 @@ function ReportForm({centerId,userId}:{centerId:string;userId:string}){
   const lock=useRef(false);
   const point=parseEntranceFields(lat,lng);
   const pending=history.data?.some(row=>row.status==='pending')===true;
-  const valid=point!==undefined&&(point!==null||landmark.trim().length>=3)&&
+  const valid=point!==undefined&&(!directoryEntranceId(centerId)||point===null||Math.abs(point.lat)<=85)&&(point!==null||landmark.trim().length>=3)&&
     (!landmark.trim()||landmark.trim().length>=3)&&reference.trim().length>=5;
   async function send(){
     if(lock.current||!history.data||(!retry&&(!valid||pending)))return;
@@ -112,7 +112,7 @@ function ReviewCard({row,onChanged}:{row:EntranceReview;onChanged:()=>void}){
   const [confirmed,setConfirmed]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState('');
   const lock=useRef(false);
   const point=parseEntranceFields(lat,lng);
-  const valid=note.trim().length>=10&&(action==='reject'||(!!point&&reference.trim().length>=8&&
+  const valid=note.trim().length>=10&&(action==='reject'||(!!point&&(!directoryEntranceId(row.centerId)||Math.abs(point.lat)<=85)&&reference.trim().length>=8&&
     reference.trim()!==row.proposal.reference&&confirmed));
   async function decide(){
     if(lock.current||!valid||row.status!=='pending')return;
@@ -129,6 +129,7 @@ function ReviewCard({row,onChanged}:{row:EntranceReview;onChanged:()=>void}){
   }
   return <div className="card stack">
     <b>{row.centerName}</b>
+    <span className="note">{directoryEntranceId(row.centerId)?'Сторонняя организация':'Партнёрская СТО'}</span>
     <span className="note">{fmtTime(row.createdAt)} · {entranceStatusLabel[row.status]}</span>
     <div>Исходный адрес: {row.base.address}</div>
     <div>Исходная точка: {coord(row.base.lat,row.base.lng)}</div>
@@ -147,7 +148,7 @@ function ReviewCard({row,onChanged}:{row:EntranceReview;onChanged:()=>void}){
           {['site_visit','official_registry','verified_document'].map(s=><option key={s} value={s}>{sourceLabels[s]}</option>)}</select></label>
         <label className="stack">Документ / основание проверки<input className="field" maxLength={500} value={reference} disabled={busy} onChange={e=>{setReference(e.target.value);setConfirmed(false);}}/></label>
         <label className="row"><input type="checkbox" checked={confirmed} disabled={busy} onChange={e=>setConfirmed(e.target.checked)}/>Я независимо проверил фактический въезд и координаты.</label>
-        <span className="note">Согласие на публикацию публичной точки потребуется заново.</span>
+        <span className="note">{directoryEntranceId(row.centerId)?'Исправляется только ранее опубликованная серая точка; статус партнёра не меняется.':'Согласие на публикацию публичной точки потребуется заново.'}</span>
       </>}
       <label className="stack">Причина решения<textarea className="field" maxLength={500} value={note} disabled={busy} onChange={e=>setNote(e.target.value)}/></label>
       <button className="btn" type="button" disabled={busy||!valid} onClick={()=>void decide()}>{busy?'Сохраняем…':'Записать решение'}</button>
