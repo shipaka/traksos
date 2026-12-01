@@ -32,12 +32,12 @@ function decodeRow(v:unknown,org:string):Row|null{
   return {key:v.key,vehicleId:v.vehicleId,vehicleLabel:v.vehicleLabel,componentId:v.componentId,label:v.label,day:v.day,status:v.status,
     timeStatus:v.timeStatus,kmStatus:v.kmStatus,remainingKm:v.remainingKm,dueAtMs:v.dueAtMs};
 }
-export function decodeComponentCalendar(v:unknown,from:string,to:string):ComponentCalendarView|null{
+export function decodeComponentCalendar(v:unknown,from:string,to:string,organizationId?:string):ComponentCalendarView|null{
   if(!obj(v))return null;
   if(v.status==='unavailable')return v.report===null?{status:'unavailable'}:null;
   if(v.status!=='available'||!obj(v.report))return null;
   const r=v.report;
-  if(!uuid(r.organizationId)||r.from!==from||r.to!==to||r.timezone!=='Europe/Moscow'||r.advisoryOnly!==true||
+  if(!uuid(r.organizationId)||(organizationId!==undefined&&r.organizationId!==organizationId)||r.from!==from||r.to!==to||r.timezone!=='Europe/Moscow'||r.advisoryOnly!==true||
     !ms(r.asOfMs)||typeof r.truncated!=='boolean'||!Array.isArray(r.dated)||!Array.isArray(r.attention)||
     r.dated.length>500||r.attention.length>500)return null;
   const seen=new Set<string>(),dated:Row[]=[],attention:Row[]=[];

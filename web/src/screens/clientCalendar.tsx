@@ -76,12 +76,13 @@ export function ClientCalendar({userId,date,as='client',period='week',componentA
   const select=(day:string)=>{if(validDay(day))go(pathFor(day));};
   const items=calendar.data?.items??[];
   const maintenance=performer?[]:(calendar.data?.maintenanceDates?.items??[]);
-  const componentRaw=performer?undefined:calendar.data?.componentDates;
-  const components=componentRaw===undefined?null:decodeComponentCalendar(componentRaw,from,to);
+  const actions=!performer&&resolvedActions?.enabled&&resolvedActions.isCurrent()?resolvedActions:null;
+  // Technical records are private to the verified current organization.
+  const componentRaw=actions?calendar.data?.componentDates:undefined;
+  const components=componentRaw===undefined?null:decodeComponentCalendar(componentRaw,from,to,actions!.organizationId);
   const dated=components?.status==='available'?components.dated:[];
   const attention=components?.status==='available'?components.attention:[];
   const componentStates:Record<string,string>={not_configured:'Не настроено',unknown:'Недостаточно данных',scheduled:'Запланировано',upcoming:'Приближается срок',due:'Срок наступил',overdue:'Просрочено'};
-  const actions=!performer&&resolvedActions?.enabled&&resolvedActions.isCurrent()?resolvedActions:null;
   const componentRow=(item:typeof dated[number])=><div key={item.key} className="stack"><a href={'#/garage/'+item.vehicleId} className="list-item">
     <div className="stack"><b>Обслуживание: {item.label}</b>
       <span className="note">{item.vehicleLabel} · {item.day?dateLabel(item.day):'Дата не определена'} · не запись на СТО</span>
@@ -113,7 +114,7 @@ export function ClientCalendar({userId,date,as='client',period='week',componentA
         <button className="btn ghost small" type="button" onClick={()=>select(today())}>Сегодня</button>
         <button className="btn ghost small" type="button" disabled={!validDay(shift(from,days))} onClick={()=>select(shift(from,days))}>{single?'День →':'7 дней →'}</button>
       </div>
-      {actions&&<CalendarReminderSettings key={actions.sessionKey+':'+actions.organizationId+':'+actions.membershipId} cap={actions}/>}
+      {actions?.reminderSettingsEnabled===true&&<CalendarReminderSettings key={actions.sessionKey+':'+actions.organizationId+':'+actions.membershipId} cap={actions}/>}
       <p className="note">{dateLabel(from)}{!single?' — '+dateLabel(to):''}</p>
       <button className="btn ghost small" type="button" onClick={()=>{void calendar.reload();}}>Обновить календарь</button>
       {calendar.error?<div role="alert" className="stack"><b>Не удалось загрузить календарь</b>

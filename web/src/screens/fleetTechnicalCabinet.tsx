@@ -42,7 +42,7 @@ export function calendarCapability(binding:Binding|null):CalendarCapability|unde
   if(!binding||!binding.cap.features.calendar||binding.cap.audience!=='owner')return undefined;
   const {cap,isCurrent,sessionKey}=binding;
   return {organizationId:cap.organizationId,membershipId:cap.membershipId,sessionKey,enabled:true,
-    canOpenTask:cap.features.tasks,isCurrent};
+    canOpenTask:cap.features.tasks,reminderSettingsEnabled:cap.features.reminders,isCurrent};
 }
 export function FleetTechnicalCabinet({binding}:{binding:Binding}){
   const {cap,isCurrent,sessionKey}=binding,[days,setDays]=useState(30),[end,setEnd]=useState(()=>Date.now());

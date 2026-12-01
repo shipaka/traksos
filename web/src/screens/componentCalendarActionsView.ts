@@ -1,5 +1,5 @@
 import type {ComponentTaskScope} from '../../../server/src/domain/componentServiceTask.ts';
-export type CalendarCapability={organizationId:string;membershipId:string;sessionKey:string;enabled:boolean;canOpenTask:boolean;isCurrent:()=>boolean};
+export type CalendarCapability={organizationId:string;membershipId:string;sessionKey:string;enabled:boolean;canOpenTask:boolean;reminderSettingsEnabled?:boolean;isCurrent:()=>boolean};
 export type Preferences={inboxEnabled:boolean;dateLeadDays:number[];mileageUpcoming:boolean;mileageReached:boolean};
 export type PreferenceSnapshot={organizationId:string;membershipId:string;revision:number;preferences:Preferences};
 const uuid=(v:unknown):v is string=>typeof v==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(v);
