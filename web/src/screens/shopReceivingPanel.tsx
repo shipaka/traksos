@@ -4,12 +4,12 @@ import {useMe} from '../ui.tsx';
 import {ShopReceivingEditor} from './shopReceivingEditor.tsx';
 import {receivingOrderLines,readReceivingView,type OrderLine,type ReceivingView} from './shopReceivingView.ts';
 
-export function ShopReceivingPanel({orderId,items,enabled,editorEnabled}:{orderId:string;items:unknown;enabled?:boolean;editorEnabled?:boolean}){
+export function ShopReceivingPanel({orderId,items,enabled,editorEnabled,attachmentsEnabled}:{orderId:string;items:unknown;enabled?:boolean;editorEnabled?:boolean;attachmentsEnabled?:boolean}){
   const {me}=useMe(),token=getToken(),expected=receivingOrderLines(items);
   if(enabled!==true||!me?.id||!token||!expected)return null;
-  return <Session key={JSON.stringify([me.id,token,orderId,expected])} orderId={orderId} expected={expected} token={token} actorId={me.id} editorEnabled={editorEnabled===true}/>;
+  return <Session key={JSON.stringify([me.id,token,orderId,expected,editorEnabled===true,attachmentsEnabled===true])} orderId={orderId} expected={expected} token={token} actorId={me.id} editorEnabled={editorEnabled===true} attachmentsEnabled={attachmentsEnabled===true}/>;
 }
-function Session({orderId,expected,token,actorId,editorEnabled}:{orderId:string;expected:OrderLine[];token:string;actorId:string;editorEnabled:boolean}){
+function Session({orderId,expected,token,actorId,editorEnabled,attachmentsEnabled}:{orderId:string;expected:OrderLine[];token:string;actorId:string;editorEnabled:boolean;attachmentsEnabled:boolean}){
   const [open,setOpen]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState(false);
   const [data,setData]=useState<ReceivingView|null>(null),[saved,setSaved]=useState(false);
   const alive=useRef(false),epoch=useRef(0),invalid=useRef(false),lock=useRef(false);
@@ -67,7 +67,7 @@ function Session({orderId,expected,token,actorId,editorEnabled}:{orderId:string;
           </div>)}
         </details>
         {saved&&<span className="note" role="status">Наблюдение подтверждено сервером.</span>}
-        {editorEnabled&&<ShopReceivingEditor key={JSON.stringify([data.legalScope,data.authorityRevision,data.version])} view={data} expected={expected} actorId={actorId} token={token} live={live}
+        {editorEnabled&&<ShopReceivingEditor key={JSON.stringify([data.legalScope,data.authorityRevision,data.version])} view={data} expected={expected} actorId={actorId} token={token} live={live} attachmentsEnabled={attachmentsEnabled}
           onSaved={next=>{if(live()){setData(next);setSaved(true);}}}/>}
         <span className="note">Сверка не подтверждает совместимость, не закрывает претензию и не меняет остатки, оплату или статус заказа.</span>
       </div>}

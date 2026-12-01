@@ -80,7 +80,7 @@ export class ShopReceivingAttachments{
       decoded.width<1||decoded.height<1||decoded.width>6000||decoded.height>6000||decoded.width*decoded.height>16_000_000)
       throw bad('bad_image','Изображение не прошло проверку');
     const sha256=hash(bytes);
-    return this.store.withAttachmentScope(actor,auth,scope,'append',async(q,s)=>{
+    const saved=await this.store.withAttachmentScope(actor,auth,scope,'append',async(q,s)=>{
       await this.permitted(q,s,'upload');
       const prior=await q.one<Row>(`select ${metadataColumns} from shop_receiving_attachments
         where order_id=$1 and uploader_id=$2 and request_id=$3`,[s.orderId,s.actorId,requestId]);
@@ -102,6 +102,18 @@ export class ShopReceivingAttachments{
         values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15)`,
         [id,s.orderId,s.clientId,s.actorId,s.legalScope,s.authorityRevision,requestId,kind,mime,sha256,bytes.length,keyId,sealed.iv,sealed.tag,sealed.ciphertext]);
       return {referenceId:id,kind,duplicate:false};
+    });
+    // The insertion already committed. Recheck the same session, scope,
+    // revision, permission and exact stored identity before acknowledging.
+    return this.store.withAttachmentScope(actor,auth,scope,'append',async(q,s)=>{
+      await this.permitted(q,s,'upload');
+      const current=await q.one<Row>(`select ${metadataColumns} from shop_receiving_attachments
+        where id=$1 and order_id=$2 and uploader_id=$3 and request_id=$4 for share`,
+        [saved.referenceId,s.orderId,s.actorId,requestId]);
+      if(!current||!matches(current,s)||current.kind!==kind||current.mime!==mime||
+        current.sha256!==sha256||current.size_bytes!==bytes.length)
+        throw conflict('attachment_changed','Загрузка могла сохраниться. Обновите список вложений.');
+      return {...scope,requestId,...saved};
     });
   }
   readonly choices:ReceivingEvidenceChoices=async(q,s)=>{
