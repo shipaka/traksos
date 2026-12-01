@@ -46,6 +46,8 @@ import { OnsiteService } from './services/onsite.ts';
 import { ServiceCenters } from './services/service.ts';
 import { PublicPartnerMap } from './services/publicPartnerMap.ts';
 import { FleetService } from './services/fleet.ts';
+import {registerFleetTechnicalModuleRoutes} from './http/fleetTechnicalModuleRoutes.ts';
+import {readTechnicalFixtureCapability,disabledTechnicalCapability,requireFixtureRoute,type FleetTechnicalFixture} from './services/fleetTechnicalFixtureCapability.ts';
 import { clientCalendar, performerCalendar } from './services/clientCalendar.ts';
 import { VehicleServiceRequests } from './services/vehicleServiceRequests.ts';
 import { PartnerFinance } from './services/partnerFinance.ts';
@@ -80,6 +82,8 @@ export interface Deps {
   now?: () => Date;
   /** Server-controlled route ETA, never supplied by a performer or a client. */
   verifiedRoadEta?: VerifiedRoadEta;
+  /** Explicit dependency for isolated sandbox fixtures only. */
+  fleetTechnicalFixture?:FleetTechnicalFixture;
 }
 
 const money = z.number().int().nonnegative();
@@ -170,6 +174,10 @@ export function createApp(d: Deps) {
   centers.onDispute = (p) => moderation.open({ kind: 'dispute', title: p.title, text: p.text, openedBy: p.userId, targetId: p.targetId, bookingId: p.bookingId, ticketId: p.ticketId, priority: 1 });
 
   const r = new Router();
+  const fixtureCandidate=!isProd&&config.sandboxInstance&&d.db.driver==='pg'?d.fleetTechnicalFixture:undefined;
+  const technicalFixture=fixtureCandidate&&registerFleetTechnicalModuleRoutes(r,d.db,fixtureCandidate.routes)?fixtureCandidate:undefined;
+  const technicalCapability=(c:AuthedCtx)=>technicalFixture&&bearer(c.req)?readTechnicalFixtureCapability(d.db,technicalFixture,c.user,sha256(bearer(c.req)!)):Promise.resolve(disabledTechnicalCapability);
+  r.get('/api/fleet/technical-capability',true,technicalCapability);
   // Public network coverage is opt-in, stationary-only and actually verified.
   // All existing entries default to private; no current mobile performer GPS.
   r.get('/api/public/partner-map', false, () => publicPartnerMap.list());
@@ -1285,8 +1293,16 @@ export function createApp(d: Deps) {
     await d.db.query('update users set insurance_reminders_enabled=$2 where id=$1', [c.user.id, enabled]);
     return { enabled };
   });
-  r.get('/api/client/calendar', ['client', 'driver'], (c: AuthedCtx) =>
-    clientCalendar(d.db, c.user, c.query.get('from'), c.query.get('to')));
+  r.get('/api/client/calendar', ['client', 'driver'], async (c: AuthedCtx) => {
+    const cap=await technicalCapability(c);
+    const result=await clientCalendar(d.db,c.user,c.query.get('from'),c.query.get('to'),cap.enabled&&cap.features.calendar?technicalFixture?.calendar:undefined);
+    if(cap.enabled&&cap.features.calendar){
+      const again=await technicalCapability(c);
+      if(!again.enabled||again.organizationId!==cap.organizationId||again.membershipId!==cap.membershipId||!again.features.calendar||
+        (result.componentDates?.status==='available'&&result.componentDates.report.organizationId!==cap.organizationId))throw forbidden();
+    }
+    return result;
+  });
   r.get('/api/performer/calendar', ['master','tow'], (c: AuthedCtx) =>
     performerCalendar(d.db, c.user, c.query.get('from'), c.query.get('to')));
   r.get('/api/fleet', true, (c: AuthedCtx) => fleet.get(c.user));
@@ -1873,7 +1889,19 @@ export function createApp(d: Deps) {
         if (Array.isArray(a) && !a.some((role) => user.roles.includes(role)) && !user.roles.includes('admin')) throw forbidden();
       }
       const ctx: Ctx = { req, params: m.params, query: url.searchParams, body, user, ip: clientIp(req), rawBody, headers: req.headers };
+      const technicalRequest=technicalFixture&&url.pathname.startsWith('/api/fleet/organizations/');
+      const before=technicalRequest&&ctx.user?await technicalCapability(ctx as AuthedCtx):null;
+      if(technicalRequest){
+        if(!before||!ctx.user)throw forbidden();
+        requireFixtureRoute(before,m.params.organizationId,url.pathname.replace(/\/$/,''),req.method??'GET');
+        if(url.pathname.replace(/\/$/,'').endsWith('/technical-workspace')&&(!before.enabled||ctx.query.get('audience')!==before.audience))throw forbidden();
+      }
       const out = await m.route.handler(ctx);
+      if(technicalRequest){
+        const after=await technicalCapability(ctx as AuthedCtx);
+        if(!before?.enabled||!after.enabled||before.membershipId!==after.membershipId||before.audience!==after.audience)throw forbidden();
+        requireFixtureRoute(after,m.params.organizationId,url.pathname.replace(/\/$/,''),req.method??'GET');
+      }
       send(res, 200, out === undefined ? { ok: true } : out, cors);
     } catch (e) {
       const { status, body } = errorBody(e);

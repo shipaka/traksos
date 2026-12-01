@@ -1,4 +1,5 @@
 // «Мой парк» владельца и вход водителя по QR-наклейке в кабине.
+import {useFleetTechnicalCapability,FleetTechnicalCabinet} from './fleetTechnicalCabinet.tsx';
 import { useEffect, useState } from 'react';
 import { get, post, put, patch, rub, fmtTime, API_URL } from '../api.ts';
 import { SERVICES } from '../dict.ts';
@@ -40,6 +41,7 @@ function InsuranceReminderSettings() {
 export function Fleet() {
   const f = useLoad(() => get('/api/fleet'), [], (e) => e.type === 'order' || e.type === 'fleet');
   const { me, reload } = useMe();
+  const technical=useFleetTechnicalCapability(me?.id??'guest',!!me&&!me.owner_id);
   const { busy, run } = useAction();
   const [s, setS] = useState<any>(null);
   const [edo, setEdo] = useState({ edoOperator: '', edoId: '' });
@@ -73,6 +75,7 @@ export function Fleet() {
       <div><strong>{d.cars.filter((c:any)=>!!c.driver).length}</strong><small>С водителем</small></div>
       <div><strong>{d.pending.length}</strong><small>Ждут решения</small></div>
     </div>
+    {technical?.cap.audience==='owner'&&technical.cap.features.workspace&&<FleetTechnicalCabinet key={technical.sessionKey} binding={technical}/>}
     {d.pending.length>0&&<section className="fleet-mobile-block">
       <h2>Ожидают подтверждения</h2>
       {d.pending.map((o:any)=><article key={o.id} className="fleet-mobile-pending">

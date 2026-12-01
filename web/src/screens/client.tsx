@@ -15,6 +15,7 @@ import { ApprovedServiceIllustration } from '../approvedServiceIllustration.tsx'
 import { ApprovedOrderTruck } from '../approvedOrderTruck.tsx';
 import { AndroidClientWorkspace, useMobileWorkspace } from './androidWorkspaces.tsx';
 import { usePrivateRead } from './privateRead20261124.ts';
+import {useFleetTechnicalCapability,FleetTechnicalCabinet,FleetTechnicalVehicleHistory} from './fleetTechnicalCabinet.tsx';
 import { ClientCalendar } from './clientCalendar.tsx';
 import { readOrderPrefill, saveOrderPrefill, clearOrderPrefill } from '../orderPrefill.ts';
 
@@ -1147,6 +1148,7 @@ function GarageForAccount({focusVehicleId,userId}:{
   focusVehicleId?:string;userId:string;
 }) {
   const {me}=useMe();
+  const technical=useFleetTechnicalCapability(userId,!!me&&!me.owner_id);
   const list=usePrivateRead<any[]>(()=>get('/api/vehicles'),'garage:'+userId);
   const { busy, run } = useAction();
   const [form, setForm] = useState({ brand: '', model: '', year: '', plate: '', trailerPlate: '' });
@@ -1175,6 +1177,7 @@ function GarageForAccount({focusVehicleId,userId}:{
         <h1>Мой гараж</h1>
         <div className="sub">Машина сохраняется один раз и выбирается одним нажатием во всех заявках.</div>
       </div>
+      {technical?.cap.audience==='mechanic'&&technical.cap.features.workspace&&<FleetTechnicalCabinet key={technical.sessionKey} binding={technical}/>}
       {!isDriver && (
         <button className="linkrow" onClick={() => go('fleet')}>
           <span><b>Мой парк</b><small>водители и лимиты, QR-наклейки, подтверждение заказов, ЭДО</small></span><span aria-hidden="true">›</span>
@@ -1210,6 +1213,7 @@ function GarageForAccount({focusVehicleId,userId}:{
           <VehicleServiceApplication vehicleId={v.id} onCreated={() => setServiceHistoryVersion(v => v + 1)} />
           <VehicleServiceHistory id={v.id} isDriver={isDriver} refreshVersion={serviceHistoryVersion} />
           <VehicleHistory id={v.id} initialOpen={focusVehicleId===v.id} />
+          {technical?.cap.audience==='owner'&&technical.cap.features.history&&focusVehicleId===v.id&&<FleetTechnicalVehicleHistory key={technical.sessionKey+':'+v.id} binding={technical} vehicleId={v.id}/>}
 
           {!isDriver && (driverFor === v.id ? (
             <div className="stack">

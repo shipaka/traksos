@@ -1,3 +1,4 @@
+import {useFleetTechnicalCapability,calendarCapability} from './fleetTechnicalCabinet.tsx';
 import {CalendarComponentOpenTask,CalendarReminderSettings} from './componentCalendarActions.tsx';
 import type {CalendarCapability} from './componentCalendarActionsView.ts';
 import { useEffect } from 'react';
@@ -54,6 +55,8 @@ function timeLabel(item:CalendarItem){
 
 export function ClientCalendar({userId,date,as='client',period='week',componentActions}:{userId:string;date:string;as?:'client'|'performer';period?:'day'|'week';componentActions?:CalendarCapability}){
   const performer=as==='performer';
+  const technical=useFleetTechnicalCapability(userId,!performer);
+  const resolvedActions=componentActions??calendarCapability(technical);
   const root=performer?'work/jobs':'orders';
   const route=root+'/calendar';
   const from=validDay(date)?date:today();
@@ -78,7 +81,7 @@ export function ClientCalendar({userId,date,as='client',period='week',componentA
   const dated=components?.status==='available'?components.dated:[];
   const attention=components?.status==='available'?components.attention:[];
   const componentStates:Record<string,string>={not_configured:'Не настроено',unknown:'Недостаточно данных',scheduled:'Запланировано',upcoming:'Приближается срок',due:'Срок наступил',overdue:'Просрочено'};
-  const actions=!performer&&componentActions?.enabled&&componentActions.isCurrent()?componentActions:null;
+  const actions=!performer&&resolvedActions?.enabled&&resolvedActions.isCurrent()?resolvedActions:null;
   const componentRow=(item:typeof dated[number])=><div key={item.key} className="stack"><a href={'#/garage/'+item.vehicleId} className="list-item">
     <div className="stack"><b>Обслуживание: {item.label}</b>
       <span className="note">{item.vehicleLabel} · {item.day?dateLabel(item.day):'Дата не определена'} · не запись на СТО</span>
