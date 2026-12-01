@@ -29,8 +29,8 @@ function changedSections(actual:string, expected:string):string[] {
   if(a.length!==e.length) changed.push('Структура приложения');
   return changed;
 }
-export function auditEconomicEdition(cfg:Settings,audience:EconomicAudience,offer:AuditOffer|null) {
-  const expected=contractEconomyAnnex(cfg,audience);
+export function auditEconomicEdition(cfg:Settings,audience:EconomicAudience,offer:AuditOffer|null,at?:Date) {
+  const expected=contractEconomyAnnex(cfg,audience,at);
   let status:Status='missing';
   let changes:string[]=[];
   if(offer) {
