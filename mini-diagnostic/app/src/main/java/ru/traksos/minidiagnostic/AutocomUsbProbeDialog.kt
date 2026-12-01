@@ -36,6 +36,17 @@ private fun shapes(device:UsbDevice):List<UsbBulkShape> =
             ep.count{it.direction==UsbConstants.USB_DIR_OUT})
     }
 
+// Standard USB descriptors only; no serial strings, device paths or raw payload.
+private fun topology(device:UsbDevice):String = AutocomUsbTopology.render(
+    (0 until device.interfaceCount).map { i ->
+        val iface=device.getInterface(i)
+        UsbInterfaceDescriptor(iface.id,iface.alternateSetting,iface.interfaceClass,
+            (0 until iface.endpointCount).map { j ->
+                val ep=iface.getEndpoint(j)
+                UsbEndpointDescriptor(ep.address,ep.type,ep.maxPacketSize)
+            })
+    })
+
 @Composable
 fun AutocomUsbProbeDialog(onClose:()->Unit){
     val context=LocalContext.current
@@ -88,6 +99,7 @@ fun AutocomUsbProbeDialog(onClose:()->Unit){
                     val candidate=AutocomUsbIdentity.classify(d.vendorId,d.productId)==UsbVciCandidate.DOCUMENTED_CDP
                     val shape=AutocomUsbIdentity.hasCandidatePipe(pipes)
                     Text("Интерфейсов: "+pipes.size+"; однозначная пара bulk IN/OUT: "+if(shape)"есть" else "не найдена или неоднозначна")
+                    Text(runCatching{topology(d)}.getOrDefault("USB-топология недоступна"))
                     if(!candidate)Text("Неизвестный FTDI: только отображение дескрипторов.")
                     else if(!shape)Text("Неожиданная USB-конфигурация; открытие отключено.")
                     else {
@@ -149,7 +161,7 @@ fun AutocomUsbProbeDialog(onClose:()->Unit){
                 if(message.isNotBlank())Text(message)
                 selected?.let{d->
                     OutlinedButton(onClick={
-                        val info=runCatching{AutocomUsbIdentity.report(d.vendorId,d.productId,shapes(d))}
+                        val info=runCatching{AutocomUsbIdentity.report(d.vendorId,d.productId,shapes(d))+"\n"+topology(d)}
                             .getOrDefault("USB-дескрипторы недоступны")
                         clipboard.setText(AnnotatedString("TrakSOS · USB OTG (стенд)\n"+info+"\n"+message))
                     },enabled=!busy,modifier=Modifier.fillMaxWidth()){Text("Скопировать отчёт USB")}
