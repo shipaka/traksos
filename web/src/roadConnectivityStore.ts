@@ -3,7 +3,14 @@ import { type ConnectivityNote, type NoteScope, scopeKey, parseNote, sameNote } 
 const DB_NAME = 'traksos-road-connectivity';
 const STORE = 'pending';
 const MAX_PENDING = 64; // device resource bound, not a retention policy
-type Row = { key: string; note: ConnectivityNote };
+import {type SealedRoadNote,parseSealedRoadNote,sameSealedRoadNote,sealRoadNote,openRoadNote} from './roadConnectivityCipher.ts';
+export type RoadStorageFence=LocalFence&Readonly<{storageKey:CryptoKey}>;
+type Row={key:string;sealed:SealedRoadNote};
+function parseRow(raw:unknown,key:string):SealedRoadNote|null{
+  if(!raw||typeof raw!=='object')return null;
+  const row=raw as Record<string,unknown>;
+  return Object.keys(row).length===2&&row.key===key?parseSealedRoadNote(row.sealed):null;
+}
 function open(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
     const req = indexedDB.open(DB_NAME, 1);
@@ -35,60 +42,84 @@ async function transaction<T>(mode: IDBTransactionMode,
     return result;
   } finally { db.close(); }
 }
-export async function readPending(scope: NoteScope,fence:LocalFence): Promise<ConnectivityNote | null> {
+async function readSealed(scope:NoteScope,fence:RoadStorageFence):Promise<SealedRoadNote|null>{
   requireLocalCurrent(fence);
-  const key = scopeKey(scope);
-  return transaction('readonly', (store, result, abort, current) => {
-    const req = store.get(key);
-    req.onsuccess = () => {
+  const key=scopeKey(scope);
+  return transaction<SealedRoadNote|null>('readonly',(store,result,abort,current)=>{
+    const req=store.get(key);
+    req.onsuccess=()=>{
       if(!current()){abort();return;}
-      if (req.result === undefined) { result(null); return; }
-      const note = parseNote(req.result.note, scope);
-      if (!note) { abort(); return; }
-      result(note);
+      if(req.result===undefined){result(null);return;}
+      const sealed=parseRow(req.result,key);
+      // Legacy plaintext or corrupted rows are NOT silently deleted or replaced.
+      if(!sealed){abort();return;}
+      result(sealed);
     };
   },fence);
 }
-/** A single unresolved note per order and account. Never overwrite an uncertain
- * send or let concurrent tabs create different IDs for the same pending note. */
-export async function savePending(scope: NoteScope, note: ConnectivityNote,
-  fence:LocalFence): Promise<ConnectivityNote> {
-  const key = scopeKey(scope);
-  const clean = parseNote(note, scope);
-  if (!clean || !localCurrent(fence)) throw new Error('Invalid local note or session');
-  return transaction('readwrite', (store, result, abort, current) => {
-    const req = store.get(key);
-    req.onsuccess = () => {
+export async function readPending(scope:NoteScope,fence:RoadStorageFence):Promise<ConnectivityNote|null>{
+  const sealed=await readSealed(scope,fence);
+  requireLocalCurrent(fence);
+  if(!sealed)return null;
+  const note=await openRoadNote(sealed,scope,fence.storageKey);
+  requireLocalCurrent(fence);
+  return note;
+}
+/** Single unresolved note. Encrypt outside IDB transaction; the transaction
+ * atomically chooses existing ciphertext or inserts a new immutable row. */
+export async function savePending(scope:NoteScope,note:ConnectivityNote,
+  fence:RoadStorageFence):Promise<ConnectivityNote>{
+  const key=scopeKey(scope);
+  const clean=parseNote(note,scope);
+  if(!clean||!localCurrent(fence))throw Error('Invalid local note or session');
+  const candidate=await sealRoadNote(clean,scope,fence.storageKey);
+  requireLocalCurrent(fence);
+  const selected=await transaction<SealedRoadNote>('readwrite',(store,result,abort,current)=>{
+    const req=store.get(key);
+    req.onsuccess=()=>{
       if(!current()){abort();return;}
-      if (req.result !== undefined) {
-        const previous = parseNote(req.result.note, scope);
-        if (!previous || !sameNote(previous, clean)) { abort(); return; }
-        result(previous); return;
+      if(req.result!==undefined){
+        const previous=parseRow(req.result,key);
+        if(!previous){abort();return;}
+        result(previous);return;
       }
-      const count = store.count();
-      count.onsuccess = () => {
-        if (!current() || count.result >= MAX_PENDING) { abort(); return; }
-        store.add({ key, note: clean } satisfies Row);
-        result(clean);
+      const count=store.count();
+      count.onsuccess=()=>{
+        if(!current()||count.result>=MAX_PENDING){abort();return;}
+        store.add({key,sealed:candidate} satisfies Row);
+        result(candidate);
       };
     };
   },fence);
-}
-/** CAS removal: a late response from another tab cannot erase a newer note.
- * Caller must first verify the authenticated server acknowledgement. */
-export async function clearConfirmed(scope: NoteScope, note: ConnectivityNote,fence:LocalFence): Promise<boolean> {
   requireLocalCurrent(fence);
-  const key = scopeKey(scope);
-  if (!parseNote(note, scope)) throw new Error('Invalid local note');
-  return transaction('readwrite', (store, result, abort, current) => {
-    const req = store.get(key);
-    req.onsuccess = () => {
+  const stored=await openRoadNote(selected,scope,fence.storageKey);
+  requireLocalCurrent(fence);
+  if(!sameNote(stored,clean))throw Error('Different unresolved note already exists');
+  return stored;
+}
+/** Read/decrypt then compare exact ciphertext in a fresh write transaction.
+ * Caller must first verify the authenticated server acknowledgement. */
+export async function clearConfirmed(scope:NoteScope,note:ConnectivityNote,
+  fence:RoadStorageFence):Promise<boolean>{
+  requireLocalCurrent(fence);
+  const key=scopeKey(scope);
+  const clean=parseNote(note,scope);
+  if(!clean)throw Error('Invalid local note');
+  const sealed=await readSealed(scope,fence);
+  requireLocalCurrent(fence);
+  if(!sealed)return false;
+  const stored=await openRoadNote(sealed,scope,fence.storageKey);
+  requireLocalCurrent(fence);
+  if(!sameNote(stored,clean))return false;
+  return transaction<boolean>('readwrite',(store,result,abort,current)=>{
+    const req=store.get(key);
+    req.onsuccess=()=>{
       if(!current()){abort();return;}
-      if (req.result === undefined) { result(false); return; }
-      const stored = parseNote(req.result.note, scope);
-      if (!stored) { abort(); return; }
-      if (!sameNote(stored, note)) { result(false); return; }
-      store.delete(key); result(true);
+      if(req.result===undefined){result(false);return;}
+      const latest=parseRow(req.result,key);
+      if(!latest){abort();return;}
+      if(!sameSealedRoadNote(latest,sealed)){result(false);return;}
+      store.delete(key);result(true);
     };
   },fence);
 }
