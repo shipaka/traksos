@@ -21,14 +21,18 @@ export function StoCatalogQuoteDecisionControls(p:Props){
   const [choice,setChoice]=useState<StoQuoteDecision|null>(null);
   const [confirmed,setConfirmed]=useState(false);
   const latest=useRef(p),mounted=useRef(false),generation=useRef(0);
+  function resetChoice(){
+    if(mounted.current){setChoice(null);setConfirmed(false);}
+  }
   function reset(){
     generation.current++;
-    if(mounted.current){setChoice(null);setConfirmed(false);}
+    resetChoice();
   }
   useLayoutEffect(()=>{
     const old=latest.current;latest.current=p;
-    if(!sameStoQuoteScope(old.scope,p.scope)||old.basis!==p.basis||
+    if(!sameStoQuoteScope(old.scope,p.scope)||
       old.capability.coordinator!==coordinator||!allowed(p))reset();
+    else if(old.basis!==p.basis)resetChoice(); // own invalidation must not invalidate an in-flight ACK
   },[p]);
   useLayoutEffect(()=>{
     mounted.current=true;
