@@ -4,6 +4,7 @@ import type { Db } from '../db/index.ts';
 import { bad, forbidden, conflict, parse, HttpError, type Router, type Ctx } from '../http/router.ts';
 import { config } from '../config.ts';
 import { registerMiniReview } from './miniResearchReview.ts';
+import { registerMiniDisplayResearch } from './miniDisplayResearch.ts';
 
 const field=z.string().max(48).regex(/^[\p{L}\p{N} .\-/+_()]*$/u);
 const formats=['J1939_DM1','J1939_DM2','J1939_CAPTURE','CAN_ENVELOPE_J1939','CAN_ENVELOPE_UDS','CAN_WINDOW_J1939','CAN_WINDOW_UDS','J1939_INVENTORY','J1587','UDS','UDS_ISOTP','UDS_IDENTITY','KWP','KWP_TRACE','KWP_PASSIVE','UNKNOWN'] as const;
@@ -44,6 +45,7 @@ export function miniPublishedRelease(env:NodeJS.ProcessEnv=process.env){
 }
 const hash=(v:string)=>createHash('sha256').update(v).digest('hex');
 export function registerMiniResearch(r:Router,db:Db){
+  registerMiniDisplayResearch(r,db,()=>config.sandboxInstance);
   registerMiniReview(r,db,v=>parse(miniEvent,v),()=>miniPublishedRelease(),()=>config.sandboxInstance);
   r.get('/api/mini/release',false,()=>config.sandboxInstance?{available:false}:miniPublishedRelease());
   r.post('/api/admin/mini-research/keys',['admin'],async()=>{

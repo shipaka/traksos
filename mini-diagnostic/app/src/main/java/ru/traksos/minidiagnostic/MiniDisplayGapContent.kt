@@ -1,5 +1,7 @@
 package ru.traksos.minidiagnostic
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.foundation.layout.*
@@ -49,12 +51,32 @@ internal fun MiniDisplayGapJournal(){
     var remove by remember{mutableStateOf<MiniDisplayGapKey?>(null)}
     var busy by remember{mutableStateOf(false)}
     var message by remember{mutableStateOf("")}
+    var exportText by remember{mutableStateOf<String?>(null)}
+    val exportPicker=rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")){uri->
+        val data=exportText;exportText=null
+        if(uri!=null&&data!=null){
+            busy=true
+            scope.launch{
+                try{
+                    val ok=withContext(Dispatchers.IO){
+                        runCatching{context.contentResolver.openOutputStream(uri,"wt")?.use{it.write(data.toByteArray(Charsets.UTF_8));true}==true}.getOrDefault(false)
+                    }
+                    message=if(ok)"Файл сохранён. Передайте его администратору после проверки содержания." else "Не удалось записать файл"
+                }finally{busy=false}
+            }
+        }
+    }
     Text("Неизвестные отображаемые коды — локально")
-    Text("Отдельно от электронных DTC; серверу не отправляются.")
+    Text("Отдельно от электронных DTC; передача только вручную через администратора.")
     val current=rows
     if(current==null)Text("Журнал повреждён или недоступен. Автоматическая перезапись запрещена.")
     else{
         Text("Записей: "+current.size+" / "+MiniDisplayGapQueue.LIMIT)
+        OutlinedButton(enabled=!busy&&current.isNotEmpty(),onClick={
+            val data=MiniDisplayGapExport.json(current)
+            if(data!=null){exportText=data;exportPicker.launch("traksos-display-gaps.json")}
+            else message="Нет корректных записей для выгрузки"
+        }){Text("Экспорт JSON для администратора")}
         current.forEach{row->
             Text(row.key.edition.title+" · "+row.key.code)
             Text((row.key.targetId?:"Семейство не установлено")+" · "+
