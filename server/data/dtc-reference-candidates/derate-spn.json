@@ -1,0 +1,328 @@
+{
+  "schema": 1,
+  "kind": "spn-reference-candidates",
+  "source": "https://derate.app/data",
+  "credit": "DERATE / VARGER Group LLC, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/; RU translation/editorial",
+  "records": [
+    {
+      "spn": 3242,
+      "system": "DPF",
+      "title_ru": "Температура на входе сажевого фильтра",
+      "evidence": "candidate",
+      "source": "https://derate.app/data",
+      "locator": "SPN 3242; DERATE / VARGER Group LLC, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/; RU translation/editorial"
+    },
+    {
+      "spn": 3246,
+      "system": "DPF",
+      "title_ru": "Температура на выходе сажевого фильтра",
+      "evidence": "candidate",
+      "source": "https://derate.app/data",
+      "locator": "SPN 3246; DERATE / VARGER Group LLC, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/; RU translation/editorial"
+    },
+    {
+      "spn": 3719,
+      "system": "DPF",
+      "title_ru": "Расчётное накопление сажи в DPF",
+      "evidence": "candidate",
+      "source": "https://derate.app/data",
+      "locator": "SPN 3719; DERATE / VARGER Group LLC, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/; RU translation/editorial"
+    },
+    {
+      "spn": 105,
+      "system": "INTAKE",
+      "title_ru": "Температура во впускном коллекторе",
+      "evidence": "candidate",
+      "source": "https://derate.app/data",
+      "locator": "SPN 105; DERATE / VARGER Group LLC, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/; RU translation/editorial"
+    },
+    {
+      "spn": 641,
+      "system": "TURBO",
+      "title_ru": "Привод турбокомпрессора с изменяемой геометрией",
+      "evidence": "candidate",
+      "source": "https://derate.app/data",
+      "locator": "SPN 641; DERATE / VARGER Group LLC, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/; RU translation/editorial"
+    },
+    {
+      "spn": 171,
+      "system": "AMBIENT",
+      "title_ru": "Температура окружающего воздуха",
+      "evidence": "candidate",
+      "source": "https://derate.app/data",
+      "locator": "SPN 171; DERATE / VARGER Group LLC, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/; RU translation/editorial"
+    },
+    {
+      "spn": 441,
+      "system": "AUXILIARY",
+      "title_ru": "Вспомогательный параметр температуры",
+      "evidence": "candidate",
+      "source": "https://derate.app/data",
+      "locator": "SPN 441; DERATE / VARGER Group LLC, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/; RU translation/editorial"
+    },
+    {
+      "spn": 597,
+      "system": "BRAKES",
+      "title_ru": "Выключатель тормоза",
+      "evidence": "candidate",
+      "source": "https://derate.app/data",
+      "locator": "SPN 597; DERATE / VARGER Group LLC, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/; RU translation/editorial"
+    },
+    {
+      "spn": 598,
+      "system": "CLUTCH",
+      "title_ru": "Выключатель сцепления",
+      "evidence": "candidate",
+      "source": "https://derate.app/data",
+      "locator": "SPN 598; DERATE / VARGER Group LLC, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/; RU translation/editorial"
+    },
+    {
+      "spn": 1067,
+      "system": "ABS",
+      "title_ru": "Параметр системы ABS (уточнить точное определение)",
+      "evidence": "candidate",
+      "source": "https://derate.app/data",
+      "locator": "SPN 1067; DERATE / VARGER Group LLC, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/; RU translation/editorial"
+    },
+    {
+      "spn": 84,
+      "system": "CHASSIS",
+      "title_ru": "Скорость автомобиля по колёсам",
+      "evidence": "candidate",
+      "source": "https://derate.app/data",
+      "locator": "SPN 84; DERATE / VARGER Group LLC, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/; RU translation/editorial"
+    },
+    {
+      "spn": 111,
+      "system": "COOLING",
+      "title_ru": "Уровень охлаждающей жидкости",
+      "evidence": "candidate",
+      "source": "https://derate.app/data",
+      "locator": "SPN 111; DERATE / VARGER Group LLC, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/; RU translation/editorial"
+    },
+    {
+      "spn": 27,
+      "system": "EGR",
+      "title_ru": "Положение клапана EGR",
+      "evidence": "candidate",
+      "source": "https://derate.app/data",
+      "locator": "SPN 27; DERATE / VARGER Group LLC, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/; RU translation/editorial"
+    },
+    {
+      "spn": 411,
+      "system": "EGR",
+      "title_ru": "Перепад давления EGR",
+      "evidence": "candidate",
+      "source": "https://derate.app/data",
+      "locator": "SPN 411; DERATE / VARGER Group LLC, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/; RU translation/editorial"
+    },
+    {
+      "spn": 412,
+      "system": "EGR",
+      "title_ru": "Температура EGR",
+      "evidence": "candidate",
+      "source": "https://derate.app/data",
+      "locator": "SPN 412; DERATE / VARGER Group LLC, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/; RU translation/editorial"
+    },
+    {
+      "spn": 2791,
+      "system": "EGR",
+      "title_ru": "Управление клапаном EGR",
+      "evidence": "candidate",
+      "source": "https://derate.app/data",
+      "locator": "SPN 2791; DERATE / VARGER Group LLC, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/; RU translation/editorial"
+    },
+    {
+      "spn": 168,
+      "system": "ELECTRICAL",
+      "title_ru": "Напряжение аккумуляторного питания",
+      "evidence": "candidate",
+      "source": "https://derate.app/data",
+      "locator": "SPN 168; DERATE / VARGER Group LLC, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/; RU translation/editorial"
+    },
+    {
+      "spn": 620,
+      "system": "ELECTRICAL",
+      "title_ru": "Питание датчиков (5 В по источнику)",
+      "evidence": "candidate",
+      "source": "https://derate.app/data",
+      "locator": "SPN 620; DERATE / VARGER Group LLC, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/; RU translation/editorial"
+    },
+    {
+      "spn": 627,
+      "system": "ELECTRICAL",
+      "title_ru": "Питание ЭБУ",
+      "evidence": "candidate",
+      "source": "https://derate.app/data",
+      "locator": "SPN 627; DERATE / VARGER Group LLC, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/; RU translation/editorial"
+    },
+    {
+      "spn": 1231,
+      "system": "NETWORK",
+      "title_ru": "Канал связи J1939-1",
+      "evidence": "candidate",
+      "source": "https://derate.app/data",
+      "locator": "SPN 1231; DERATE / VARGER Group LLC, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/; RU translation/editorial"
+    },
+    {
+      "spn": 2003,
+      "system": "NETWORK",
+      "title_ru": "Связь с трансмиссией",
+      "evidence": "candidate",
+      "source": "https://derate.app/data",
+      "locator": "SPN 2003; DERATE / VARGER Group LLC, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/; RU translation/editorial"
+    },
+    {
+      "spn": 51,
+      "system": "ENGINE",
+      "title_ru": "Положение дросселя",
+      "evidence": "candidate",
+      "source": "https://derate.app/data",
+      "locator": "SPN 51; DERATE / VARGER Group LLC, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/; RU translation/editorial"
+    },
+    {
+      "spn": 91,
+      "system": "ENGINE",
+      "title_ru": "Положение педали акселератора",
+      "evidence": "candidate",
+      "source": "https://derate.app/data",
+      "locator": "SPN 91; DERATE / VARGER Group LLC, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/; RU translation/editorial"
+    },
+    {
+      "spn": 98,
+      "system": "ENGINE",
+      "title_ru": "Уровень моторного масла",
+      "evidence": "candidate",
+      "source": "https://derate.app/data",
+      "locator": "SPN 98; DERATE / VARGER Group LLC, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/; RU translation/editorial"
+    },
+    {
+      "spn": 190,
+      "system": "ENGINE",
+      "title_ru": "Частота вращения двигателя",
+      "evidence": "candidate",
+      "source": "https://derate.app/data",
+      "locator": "SPN 190; DERATE / VARGER Group LLC, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/; RU translation/editorial"
+    },
+    {
+      "spn": 512,
+      "system": "ENGINE",
+      "title_ru": "Запрашиваемый водителем крутящий момент",
+      "evidence": "candidate",
+      "source": "https://derate.app/data",
+      "locator": "SPN 512; DERATE / VARGER Group LLC, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/; RU translation/editorial"
+    },
+    {
+      "spn": 94,
+      "system": "FUEL",
+      "title_ru": "Давление подачи топлива",
+      "evidence": "candidate",
+      "source": "https://derate.app/data",
+      "locator": "SPN 94; DERATE / VARGER Group LLC, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/; RU translation/editorial"
+    },
+    {
+      "spn": 97,
+      "system": "FUEL",
+      "title_ru": "Наличие воды в топливе",
+      "evidence": "candidate",
+      "source": "https://derate.app/data",
+      "locator": "SPN 97; DERATE / VARGER Group LLC, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/; RU translation/editorial"
+    },
+    {
+      "spn": 157,
+      "system": "FUEL",
+      "title_ru": "Давление в топливной рампе",
+      "evidence": "candidate",
+      "source": "https://derate.app/data",
+      "locator": "SPN 157; DERATE / VARGER Group LLC, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/; RU translation/editorial"
+    },
+    {
+      "spn": 651,
+      "system": "FUEL",
+      "title_ru": "Форсунка первого цилиндра",
+      "evidence": "candidate",
+      "source": "https://derate.app/data",
+      "locator": "SPN 651; DERATE / VARGER Group LLC, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/; RU translation/editorial"
+    },
+    {
+      "spn": 3055,
+      "system": "SCR",
+      "title_ru": "Параметр NOx на входе системы очистки (определение требует сверки)",
+      "evidence": "candidate",
+      "source": "https://derate.app/data",
+      "locator": "SPN 3055; DERATE / VARGER Group LLC, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/; RU translation/editorial"
+    },
+    {
+      "spn": 3216,
+      "system": "SCR",
+      "title_ru": "Датчик NOx на входе системы нейтрализации",
+      "evidence": "candidate",
+      "source": "https://derate.app/data",
+      "locator": "SPN 3216; DERATE / VARGER Group LLC, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/; RU translation/editorial"
+    },
+    {
+      "spn": 3226,
+      "system": "SCR",
+      "title_ru": "Датчик NOx на выходе системы нейтрализации",
+      "evidence": "candidate",
+      "source": "https://derate.app/data",
+      "locator": "SPN 3226; DERATE / VARGER Group LLC, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/; RU translation/editorial"
+    },
+    {
+      "spn": 3361,
+      "system": "SCR",
+      "title_ru": "Узел дозирования DEF (точный параметр требует сверки)",
+      "evidence": "candidate",
+      "source": "https://derate.app/data",
+      "locator": "SPN 3361; DERATE / VARGER Group LLC, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/; RU translation/editorial"
+    },
+    {
+      "spn": 3516,
+      "system": "SCR",
+      "title_ru": "Концентрация DEF",
+      "evidence": "candidate",
+      "source": "https://derate.app/data",
+      "locator": "SPN 3516; DERATE / VARGER Group LLC, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/; RU translation/editorial"
+    },
+    {
+      "spn": 4094,
+      "system": "SCR",
+      "title_ru": "Превышение предела NOx (контекст требует сверки)",
+      "evidence": "candidate",
+      "source": "https://derate.app/data",
+      "locator": "SPN 4094; DERATE / VARGER Group LLC, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/; RU translation/editorial"
+    },
+    {
+      "spn": 4364,
+      "system": "SCR",
+      "title_ru": "Эффективность преобразования NOx в SCR",
+      "evidence": "candidate",
+      "source": "https://derate.app/data",
+      "locator": "SPN 4364; DERATE / VARGER Group LLC, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/; RU translation/editorial"
+    },
+    {
+      "spn": 5394,
+      "system": "SCR",
+      "title_ru": "Клапан дозирования DEF",
+      "evidence": "candidate",
+      "source": "https://derate.app/data",
+      "locator": "SPN 5394; DERATE / VARGER Group LLC, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/; RU translation/editorial"
+    },
+    {
+      "spn": 5571,
+      "system": "SCR",
+      "title_ru": "Параметр сброса давления DEF (точное определение требует сверки)",
+      "evidence": "candidate",
+      "source": "https://derate.app/data",
+      "locator": "SPN 5571; DERATE / VARGER Group LLC, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/; RU translation/editorial"
+    },
+    {
+      "spn": 560,
+      "system": "TRANSMISSION",
+      "title_ru": "Состояние соединения трансмиссии с приводом",
+      "evidence": "candidate",
+      "source": "https://derate.app/data",
+      "locator": "SPN 560; DERATE / VARGER Group LLC, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/; RU translation/editorial"
+    }
+  ]
+}
