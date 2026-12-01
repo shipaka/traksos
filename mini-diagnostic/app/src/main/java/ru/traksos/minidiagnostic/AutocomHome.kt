@@ -246,6 +246,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     var demo by remember { mutableStateOf(false) }
     var offlineOpen by remember { mutableStateOf(false) }
     var benchOpen by remember { mutableStateOf(false) }
+    var usbProbeOpen by remember { mutableStateOf(false) }
     var listenConfirm by remember { mutableStateOf(false) }
     var metadataConfirm by remember { mutableStateOf(false) }
     var routeReviewOpen by remember { mutableStateOf(false) }
@@ -401,6 +402,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             benchState=benchState.complete(benchState.epoch,MiniAdapterKind.TRAKSOS,reply)
         }) { ownBenchOpen=false;benchState=benchState.cancel() }
     }
+    if (usbProbeOpen && adapterKind == MiniAdapterKind.AUTOCOM) AutocomUsbProbeDialog { usbProbeOpen=false }
     if (benchOpen && adapterKind == MiniAdapterKind.AUTOCOM) AutocomBenchDialog(liveMetadata=liveMetadata) { benchOpen = false }
     if (miniAccountOpen) MiniAccountDialog { miniAccountOpen=false }
     if (gapsOpen) MiniGapDialog(kind){gapsOpen=false}
@@ -426,7 +428,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             OutlinedButton(onClick={
                 if(adapterKind!=option) {
                     probe.stop(); liveMetadata=null; clearUsb(); busy=false; selected=null; devices=emptyList(); status="Соединение не проверено"
-                    ownBenchOpen=false; benchOpen=false; listenConfirm=false; metadataConfirm=false; benchState=benchState.select(option)
+                    ownBenchOpen=false; benchOpen=false; usbProbeOpen=false; listenConfirm=false; metadataConfirm=false; benchState=benchState.select(option)
                 }
             },enabled=!busy,modifier=Modifier.fillMaxWidth()) {
                 Text((if(adapterKind==option) "✓ " else "")+option.title+" · "+option.transport)
@@ -438,6 +440,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             OutlinedButton(onClick={ownBenchOpen=true},modifier=Modifier.fillMaxWidth()) { Text("Проверить TrakSOS Mini (BLE)") }
         }
         if(adapterKind==MiniAdapterKind.AUTOCOM) {
+        OutlinedButton(onClick={usbProbeOpen=true},enabled=!busy&&!usbImporting,modifier=Modifier.fillMaxWidth()){Text("Проверить Autocom через USB OTG")}
         Text("2. Подключение Bluetooth", fontWeight = FontWeight.Bold)
         OutlinedButton(onClick = {
             runCatching { settings.launch(Intent(Settings.ACTION_BLUETOOTH_SETTINGS)) }
