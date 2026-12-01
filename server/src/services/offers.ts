@@ -170,13 +170,14 @@ export class OffersService {
       const upcoming=await this.db.one(
         'select version, body, effective_at from offers where audience=$1 and effective_at > $2 order by effective_at asc, published_at desc limit 1',
         [audience,at]);
-      const audit=auditEconomicEdition(cfg,audience,current);
+      const edition=(row: typeof current)=>row?{version:String(row.version),body:row.body,effective_at:row.effective_at}:null;
+      const audit=auditEconomicEdition(cfg,audience,edition(current));
       out.push({
         audience,
         published:!!current,
         ...audit,
         asOf:at.toISOString(),
-        upcoming:upcoming?auditEconomicEdition(cfg,audience,upcoming):null,
+        upcoming:upcoming?auditEconomicEdition(cfg,audience,edition(upcoming)):null,
         // Existing cached settings and per-audience queries are not a single DB snapshot.
         consistency:'advisory_non_atomic' as const,
         explanation:'Сравнение только сформированного финансового приложения с текущими настройками, не юридическое заключение и не проверка всех тарифов. Если есть расхождение, нужна проверка и при необходимости новая редакция. Старый документ не изменяем. Будущая редакция сравнивается с настройками сейчас, а не с прогнозом.',
