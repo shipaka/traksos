@@ -6,6 +6,7 @@ import type { Db } from './db/index.ts';
 import { registerVehicleMaintenancePassportRoutes } from './http/vehicleMaintenancePassportRoutes.ts';
 import { registerFleetCostRoutes } from './http/fleetCostRoutes.ts';
 import { registerFleetReplacementRoutes } from './http/fleetReplacementRoutes.ts';
+import { registerFleetRepairCostCabinetRoutes, type RepairCostCabinetDeps } from './http/fleetRepairCostRoutes.ts';
 import { registerInsuranceGroupRoutes } from './http/insuranceGroupRoutes.ts';
 import { Router, parse, readBody, send, errorBody, forbidden, bad, notFound, HttpError, type Ctx, type AuthedCtx } from './http/router.ts';
 import { Hub } from './realtime/hub.ts';
@@ -109,6 +110,8 @@ export interface Deps {
   fleetCostComparisonEnabled?: boolean;
   /** Separate acceptance-only scenario capability; no production default. */
   fleetReplacementEnabled?: boolean;
+  /** Optional acceptance composition; unset in production. */
+  fleetRepairCostCabinet?: RepairCostCabinetDeps;
   /** Explicit staged opt-in; production composition leaves this absent. */
   insuranceGroupPolicy?: {maxVehicles:number};
   /** Explicit server-side pilot opt-in; disabled in the existing runtime. */
@@ -230,6 +233,7 @@ export function createApp(d: Deps) {
   const maintenancePassportRegistered=registerVehicleMaintenancePassportRoutes(r,d.db,{enabled:d.vehicleMaintenancePassportEnabled===true});
   registerFleetCostRoutes(r,d.db,{enabled:d.fleetCostComparisonEnabled===true});
   registerFleetReplacementRoutes(r,d.db,{enabled:d.fleetReplacementEnabled===true});
+  if (!config.sandboxInstance) registerFleetRepairCostCabinetRoutes(r,d.db,d.fleetRepairCostCabinet);
   // Explicit opt-in; absence or malformed configuration leaves the library unavailable.
   const masterWorkTemplatesEnabled = d.db.driver === 'pg' && process.env.TRAKSOS_MASTER_WORK_TEMPLATES_ENABLED === 'true';
   if (masterWorkTemplatesEnabled) registerMasterWorkTemplateRoutes(r,d.db);

@@ -3,6 +3,7 @@ import {getToken,post} from '../api.ts';
 import {FleetCostSelectionForm} from './fleetCostSelectionForm.tsx';
 import {FleetCostReportPanel} from './fleetCostReportPanel.tsx';
 import {FleetReplacementPanel} from './fleetReplacementPanel.tsx';
+import {FleetRepairCostBoundPanel} from './fleetRepairCostBoundPanel.tsx';
 import type {FleetCostSelection,FleetCostVehicleOption} from './fleetCostSelection.ts';
 import {costWorkflowScope,costWorkflowRequest,sameCostWorkflowRequest,isOrderLedgerEnvelope} from './fleetCostWorkflowScope.ts';
 
@@ -58,5 +59,7 @@ function WorkflowSession(p:Props){
       }}/>}
     {active&&<FleetReplacementPanel key={'replacement:'+active.epoch} sessionKey={initialScope.current+':'+active.epoch}
       isCurrent={()=>current()&&epoch.current===active.epoch} garage={p.garage} selection={active.request}/>}
+    <FleetRepairCostBoundPanel enabled={p.enabled} sessionKey={initialScope.current}
+      ownerId={p.ownerId} isCurrent={inScope}/>
   </div>;
 }
