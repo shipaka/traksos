@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { type ConnectivityNote, type NoteScope, type SignalObservation,
   validScope, scopeKey, createNote, confirmsNote } from '../roadConnectivityNote.ts';
-import { readPending, savePending, clearConfirmed } from '../roadConnectivityStore.ts';
-import {type LocalFence,localCurrent} from '../roadConnectivityLocalFence.ts';
+import { readPending, savePending, clearConfirmed, type RoadStorageFence } from '../roadConnectivityStore.ts';
+import {localCurrent} from '../roadConnectivityLocalFence.ts';
 type Props = {
   enabled: boolean; scope: NoteScope; sessionGeneration: string;
   maxAgeMs: number;
@@ -20,7 +20,7 @@ export function RoadConnectivityNote(props: Props) {
       || !Number.isSafeInteger(props.maxAgeMs) || props.maxAgeMs <= 0) return null;
   return <NoteForScope key={scopeKey(props.scope)+':'+props.sessionGeneration} {...props}/>;
 }
-function NoteForScope({scope,allowNew,isCurrent,send}: Props) {
+function NoteForScope({scope,allowNew,isCurrent,send,storageKey}: Props) {
   const [pending,setPending] = useState<ConnectivityNote|null>(null);
   const [ready,setReady] = useState(false);
   const [busy,setBusy] = useState(false);
@@ -32,14 +32,14 @@ function NoteForScope({scope,allowNew,isCurrent,send}: Props) {
   const controller = useRef<AbortController|null>(null);
   const generation = useRef(0);
   const currentScope = useRef(scope);
-  const localFence=useRef<LocalFence|null>(null);
+  const localFence=useRef<RoadStorageFence|null>(null);
   const currentRef=useRef(isCurrent); currentRef.current=isCurrent;
   const sendRef = useRef(send); sendRef.current = send;
   useEffect(() => {
     live.current = true;
     const epoch = ++generation.current;
     const lifetime=new AbortController();
-    const fence:LocalFence={signal:lifetime.signal,current:()=>live.current&&generation.current===epoch&&currentRef.current()};
+    const fence:RoadStorageFence={storageKey,signal:lifetime.signal,current:()=>live.current&&generation.current===epoch&&currentRef.current()};
     localFence.current=fence;
     const invalidate=()=>{
       lifetime.abort(); controller.current?.abort(); autoRef.current=false;
@@ -114,7 +114,7 @@ function NoteForScope({scope,allowNew,isCurrent,send}: Props) {
   return <section className="card stack" aria-label="Связь в районе поломки">
     <b>Связь в районе поломки</b>
     <div className="sub">Отметка со слов пользователя, не измерение покрытия. Сообщения и обновления заявки могут задерживаться.</div>
-    <div className="sub">Отметка хранится на этом устройстве до подтверждения. Не используйте на общем устройстве без согласия.</div>
+    <div className="sub">Отметка шифруется для текущей сессии и хранится на этом устройстве до подтверждения. Не используйте на общем устройстве без согласия.</div>
     <label><input type="checkbox" checked={auto} onChange={e=>{autoRef.current=e.target.checked;setAuto(e.target.checked);}}/> Отправлять эту отметку автоматически при восстановлении связи, пока заявка открыта на экране</label>
     {!pending && allowNew && (Object.keys(labels) as SignalObservation[]).map(observation =>
       <button key={observation} type="button" className="btn ghost small" disabled={!ready||busy}
