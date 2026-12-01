@@ -25,7 +25,7 @@ export function validShiftDay(d:ShiftDay){
   return d;
 }
 const command=z.object({organizationId:uuid,centerId:uuid,periodId:uuid,workerId:uuid,
-  requestId:uuid,expectedRevision:z.number().int().min(0).max(2147483646),
+  requestId:uuid,expectedMembershipId:uuid,expectedRevision:z.number().int().min(0).max(2147483646),
   day:z.string(),state:z.enum(['work','off']),intervals:z.array(shiftInterval).max(8)}).strict();
 export type ShiftCommand=z.infer<typeof command>;
 export function parseShiftCommand(x:unknown):ShiftCommand{return validShiftDay(command.parse(x)) as ShiftCommand;}
