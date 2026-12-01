@@ -2,6 +2,7 @@ import { createHash, verify, type KeyObject } from 'node:crypto';
 import { z } from 'zod';
 import { COUNTERPARTY_REVIEW_MAX_OBSERVATIONS } from '../domain/counterpartyEvidence.ts';
 import { counterpartySourceObservationSchema, type CounterpartyLocalSource } from './counterpartySourceCollection.ts';
+import { counterpartyKeyFingerprint, type CounterpartyCurrentCheck } from './counterpartyCurrentAuthority.ts';
 import type { CounterpartyRevisionFence } from './counterpartyEvidenceRevision.ts';
 
 type Lookup = Parameters<CounterpartyLocalSource['read']>[0];
@@ -36,6 +37,7 @@ export interface SignedCounterpartyConfig {
   maxPackageAgeMs: number;
   now: () => Date;
   revisionFence: CounterpartyRevisionFence;
+  currentAuthority: CounterpartyCurrentCheck;
   // Trusted server-side retrieval only, with transport limits and abort support.
   readPackage: (lookup: Readonly<Lookup>, signal: AbortSignal) => Promise<SignedCounterpartyPackage | null>;
 }
@@ -45,13 +47,14 @@ export interface SignedCounterpartyConfig {
  * An independently authorized source and field policy are still needed.
  */
 export function createSignedCounterpartySource(config: SignedCounterpartyConfig): CounterpartyLocalSource {
-  const { sourceId, scopeId, keyId, publicKey, maxPackageAgeMs, now, readPackage, revisionFence } = config;
+  const { sourceId, scopeId, keyId, publicKey, maxPackageAgeMs, now, readPackage, revisionFence, currentAuthority } = config;
   if (![sourceId, scopeId, keyId].every(v => opaque.safeParse(v).success) ||
       publicKey.type !== 'public' || publicKey.asymmetricKeyType !== 'ed25519' ||
       !Number.isSafeInteger(maxPackageAgeMs) || maxPackageAgeMs <= 0 ||
-      typeof now !== 'function' || typeof readPackage !== 'function' || typeof revisionFence !== 'function') {
+      typeof now !== 'function' || typeof readPackage !== 'function' || typeof revisionFence !== 'function' || typeof currentAuthority !== 'function') {
     throw new Error('Invalid counterparty signed source configuration');
   }
+  const keyFingerprint = counterpartyKeyFingerprint(publicKey);
   return {
     sourceId,
     async read(lookup, signal) {
@@ -78,8 +81,15 @@ export function createSignedCounterpartySource(config: SignedCounterpartyConfig)
             e.lookup.buyerInn !== requested.buyerInn || (e.coverage === 'unavailable' && e.observations.length !== 0) ||
             e.observations.some(r => Date.parse(r.observedAt) > generated) ||
             new Set(e.observations.map(r => r.evidenceId)).size !== e.observations.length) return unavailable();
-        const accepted = await revisionFence({ sourceId, ...requested, revision: e.revision,
-          generatedAt: e.generatedAt, digest: createHash('sha256').update(payload).digest('hex') }, signal);
+        const revision = Object.freeze({ sourceId, ...requested, revision: e.revision,
+          generatedAt: e.generatedAt, digest: createHash('sha256').update(payload).digest('hex') });
+        const candidate = Object.freeze({ ...revision, keyId, keyFingerprint });
+        // A valid historical signature is not proof of current source authority.
+        if (await currentAuthority(candidate, signal) !== true || signal.aborted) return unavailable();
+        const accepted = await revisionFence(revision, signal);
+        if (accepted !== true || signal.aborted) return unavailable();
+        // Fresh independent challenge after durable acknowledgement.
+        if (await currentAuthority(candidate, signal) !== true || signal.aborted) return unavailable();
         const finished = now().getTime();
         if (accepted !== true || signal.aborted || !Number.isFinite(finished) || generated > finished ||
             finished - generated > maxPackageAgeMs || e.coverage === 'unavailable') return unavailable();
