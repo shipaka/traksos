@@ -1,5 +1,5 @@
 import {createHash} from 'node:crypto';
-import type {Db} from '../db/index.ts';
+import type {Db,Queryable} from '../db/index.ts';
 import {bad,forbidden,HttpError,type Router,type Ctx} from './router.ts';
 import {appendFleetLeaseContract,type LeaseAppendAuthority,type LeaseAppendCommand} from '../services/fleetLeaseContractAppend.ts';
 import {fleetLeaseRootOwnerPreflight} from '../services/fleetLeaseOrganizationBoundary.ts';
@@ -17,6 +17,9 @@ export interface LeaseContractIntentResolver {
   // after the transaction, including exact command and current authority.
   // A committed write may exist even when this final check denies disclosure.
   stillAllowed(c:LeaseCalendarSession,intent:Readonly<LeaseRevisionIntent>,
+    command:Readonly<LeaseAppendCommand>):Promise<boolean>;
+  // Recheck the immutable intent under the canonical F transaction locks.
+  stillAllowedLocked(q:Queryable,c:LeaseCalendarSession,intent:Readonly<LeaseRevisionIntent>,
     command:Readonly<LeaseAppendCommand>):Promise<boolean>;
 }
 export type LeaseContractRouteOptions={
@@ -54,6 +57,7 @@ export function registerFleetLeaseContractRoutes(r:Router,db:Db,options:LeaseCon
   if(options.enabled!==true)return;
   if(db.driver!=='pg'||typeof options.allowProductionWrite!=='function'||
     typeof options.resolver?.resolve!=='function'||typeof options.resolver?.stillAllowed!=='function'||
+    typeof options.resolver?.stillAllowedLocked!=='function'||
     typeof options.budget?.consume!=='function'||typeof options.authority?.lockAndAuthorize!=='function'||
     typeof options.authority?.verifiedDocuments!=='function'||typeof options.authority?.approveChange!=='function'||
     typeof options.authority?.stillCurrent!=='function'||typeof options.authority?.publish!=='function')
@@ -84,7 +88,22 @@ export function registerFleetLeaseContractRoutes(r:Router,db:Db,options:LeaseCon
     await live(identity);gate();
     // Existing C writer performs independent exact proof/authorization and
     // transaction-scoped F lock checks. No request-derived scope or actor.
-    const result=await appendFleetLeaseContract(db,identity,command,authority);
+    const lockedAuthority:LeaseAppendAuthority={
+      ...authority,
+      async lockAndAuthorize(q,c,cmd){
+        const grant=await authority.lockAndAuthorize(q,c,cmd);
+        return grant&&await resolver.stillAllowedLocked(q,c,intent,command)===true?grant:null;
+      },
+      async stillCurrent(q,c,scope){
+        return await authority.stillCurrent(q,c,scope)===true&&
+          await resolver.stillAllowedLocked(q,c,intent,command)===true;
+      },
+      // Preserve receiver binding even for class-based injected dependencies.
+      verifiedDocuments:(q,c,scope,rows)=>authority.verifiedDocuments(q,c,scope,rows),
+      approveChange:(q,c,scope,cmd)=>authority.approveChange(q,c,scope,cmd),
+      publish:(q,c,previous,next,digest)=>authority.publish(q,c,previous,next,digest)
+    };
+    const result=await appendFleetLeaseContract(db,identity,command,lockedAuthority);
     if(result.status==='unavailable')unavailable();
     try{
       gate();await live(identity);
