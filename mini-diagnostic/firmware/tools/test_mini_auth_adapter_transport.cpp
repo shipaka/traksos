@@ -74,11 +74,28 @@ int main(){
     pull(Kind::AdapterHeartbeat,130,out);
     for(std::size_t i=0;i<reply.size();++i)reply[i]=out[i];
     assert(phone.accept(141,reply,signer));
-    assert(!send(Kind::PhoneHeartbeat,heartbeat.data(),heartbeat.size(),142));
+    assert(t.phase()==AdapterTransport::Phase::Finished);
+    assert(t.tick(141));
+    // Even a fresh valid fourth heartbeat must be rejected.
+    assert(phone.next(142,signer,heartbeat));
+    assert(!send(Kind::PhoneHeartbeat,heartbeat.data(),heartbeat.size(),143));
     assert(t.phase()==AdapterTransport::Phase::Closed);
     t.start(160,id);assert(send(Kind::Hello,hello.data(),48,161));
     Frame f{};assert(!t.pull(170,2,1,f));assert(t.phase()==AdapterTransport::Phase::Closed);
     t.start(200,id);assert(send(Kind::Hello,hello.data(),48,201));
     assert(!send(Kind::PhoneProof,proof.data(),proof.size(),205));
     t.start(300,id);assert(!t.tick(10300));
+    // A client cannot skip the CAN capture even with a valid second heartbeat.
+    t.start(11000,id);assert(send(Kind::Hello,hello.data(),48,11001));
+    pull(Kind::AdapterProof,11010,out);
+    assert(send(Kind::PhoneProof,proof.data(),proof.size(),11030));pull(Kind::Confirm,11040,out);
+    MiniHeartbeat::Session skipped(true,11051);
+    assert(skipped.next(11052,signer,heartbeat));
+    assert(send(Kind::PhoneHeartbeat,heartbeat.data(),heartbeat.size(),11053));
+    pull(Kind::AdapterHeartbeat,11060,out);
+    for(std::size_t i=0;i<reply.size();++i)reply[i]=out[i];
+    assert(skipped.accept(11071,reply,signer));
+    assert(skipped.next(11072,signer,heartbeat));
+    assert(!send(Kind::PhoneHeartbeat,heartbeat.data(),heartbeat.size(),11073));
+    assert(t.phase()==AdapterTransport::Phase::Closed);
 }

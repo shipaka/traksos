@@ -14,7 +14,7 @@ class MiniAuthBleFramingTest {
                 assertEquals(20,f.size)
                 assertEquals(if(i==frames.lastIndex)MiniAuthFrameState.COMPLETE else MiniAuthFrameState.MORE,r.accept(f,i.toLong()))
             }
-            assertArrayEquals(bytes,r.take(10));assertNull(r.take(11))
+            assertArrayEquals(bytes,r.take(frames.size.toLong()));assertNull(r.take(frames.size.toLong()+1))
         }
     }
     @Test fun orderingPaddingAndTimeoutFail(){

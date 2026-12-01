@@ -10,7 +10,8 @@ class MiniAuthCaptureFlowTest {
         val id=ByteArray(16){it.toByte()};val p=ByteArray(32){(it+32).toByte()};val a=ByteArray(32){(it+64).toByte()}
         fun tag(role:MiniAdapterAuth.Role)=MiniAdapterAuth.proof(key,role,id,p,a)
         val sessionKey=tag(MiniAdapterAuth.Role.SESSION_KEY)
-        val plan=MiniAuthGattPlan(MiniAuthPhoneTransport(id,key,0,p),includeCaptures=true)
+        val transport=MiniAuthPhoneTransport(id,key,0,p)
+        val plan=MiniAuthGattPlan(transport,includeCaptures=true)
         var now=1L
         var op=plan.begin(now)
         fun drain(){
@@ -36,6 +37,7 @@ class MiniAuthCaptureFlowTest {
         drain();deliver(MiniAuthMessage.ADAPTER_HEARTBEAT,peer.next(++now)!!)
         deliver(MiniAuthMessage.KLINE_CAPTURE,MiniAuthenticatedCapture.seal(sessionKey,MiniCaptureKind.KLINE,2))
         assertFalse(plan.complete)
+        assertNull(transport.finishCaptureReview())
         drain();deliver(MiniAuthMessage.ADAPTER_HEARTBEAT,peer.next(++now)!!)
         assertNull(op);assertTrue(plan.complete)
         val report=plan.report!!

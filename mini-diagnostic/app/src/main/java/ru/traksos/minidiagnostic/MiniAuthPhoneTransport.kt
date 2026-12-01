@@ -16,6 +16,8 @@ internal class MiniAuthPhoneTransport(id:ByteArray,key:SecretKey,private val sta
     private var captureKind:MiniCaptureKind?=null
     private val captures=MiniBenchCaptureReview()
     private var last=started
+    private var beats=0
+    private var captureCount=0
     var phase=Phase.READY
         private set
     fun close(){
@@ -61,31 +63,36 @@ internal class MiniAuthPhoneTransport(id:ByteArray,key:SecretKey,private val sta
                     pending=null;heartbeat=h;phase=Phase.HEARTBEAT_READY;emptyList()
                 }
                 Phase.HEARTBEAT_REPLY->{
-                    if(heartbeat?.accept(now,body)!=true){close();return null}
+                    if(heartbeat?.accept(now,body)!=true||beats>=3){close();return null}
+                    beats++
                     phase=Phase.HEARTBEAT_READY;emptyList()
                 }
                 Phase.CAPTURE_REPLY->{
                     val kind=captureKind?:run{close();return null}
                     if(heartbeat?.acceptCapture(now,kind,body)!=true){close();return null}
                     if(!captures.record(kind,body)){close();return null}
-                    captureKind=null;phase=Phase.HEARTBEAT_READY;emptyList()
+                    captureCount++;captureKind=null;phase=Phase.HEARTBEAT_READY;emptyList()
                 }
                 else->{close();null}
             }
         }finally{body.fill(0)}
     }
     fun finishCaptureReview():MiniBenchCaptureReport? {
-        if(phase!=Phase.HEARTBEAT_READY)return null
+        if(phase!=Phase.HEARTBEAT_READY||beats!=3||captureCount!=2)return null
         return captures.finish()
     }
     fun expectCapture(now:Long,kind:MiniCaptureKind):Boolean {
         if(phase!=Phase.HEARTBEAT_READY||!tick(now)){close();return false}
+        if(captureCount>=2||beats!=captureCount+1||kind!=(if(captureCount==0)MiniCaptureKind.CAN else MiniCaptureKind.KLINE)){
+            close();return false
+        }
         captureKind=kind
         expect(if(kind==MiniCaptureKind.CAN)MiniAuthMessage.CAN_CAPTURE else MiniAuthMessage.KLINE_CAPTURE,Phase.CAPTURE_REPLY,now)
         return true
     }
     fun nextHeartbeat(now:Long):List<ByteArray>? {
         if(phase!=Phase.HEARTBEAT_READY||!tick(now)){close();return null}
+        if(beats>=3||(captureCount>0&&beats!=captureCount)){close();return null}
         val bytes=heartbeat?.next(now)?:run{close();return null}
         expect(MiniAuthMessage.ADAPTER_HEARTBEAT,Phase.HEARTBEAT_REPLY,now)
         return MiniAuthBleFraming.encode(MiniAuthMessage.PHONE_HEARTBEAT,bytes)

@@ -7,7 +7,7 @@ namespace MiniAuthBle {
 // completely before accepting another request. No ECU operations.
 class AdapterTransport {
 public:
-    enum class Phase { Closed, Hello, PhoneProof, Heartbeat };
+    enum class Phase { Closed, Hello, PhoneProof, Heartbeat, Finished };
     AdapterTransport()=default;
     AdapterTransport(const AdapterTransport&)=delete;
     AdapterTransport& operator=(const AdapterTransport&)=delete;
@@ -22,6 +22,11 @@ public:
     Phase phase()const{return phase_;}
     bool tick(uint32_t now){
         if(phase_==Phase::Closed)return false;
+        // Final page remains readable briefly after session key erasure. No more requests.
+        if(phase_==Phase::Finished){
+            if(uint32_t(now-last_)>=2000u){close();return false;}
+            return true;
+        }
         if(uint32_t(now-last_)>=0x80000000u||
            (phase_!=Phase::Heartbeat&&uint32_t(now-started_)>=10000u)||
            (outSize_&&uint32_t(now-outStarted_)>=2000u)||
@@ -33,7 +38,9 @@ public:
     }
     template<class Fresh,class AuthSign,class HeartbeatSign>
     bool accept(uint32_t now,const uint8_t* bytes,std::size_t count,Fresh fresh,AuthSign auth,HeartbeatSign mac){
-        if(!tick(now)||outSize_||!bytes||count!=20){close();return false;}
+        if(!tick(now)||phase_==Phase::Finished||outSize_||!bytes||count!=20){close();return false;}
+        // Each of the first two heartbeats must be followed by its full capture.
+        if(phase_==Phase::Heartbeat&&(beats_>=3||beats_!=captures_)){close();return false;}
         if(!receiving_){
             receiver_=Receiver(expected(),now);
             receiving_=true;
@@ -101,7 +108,11 @@ public:
         if(!tick(now)||!outSize_||kind!=static_cast<uint8_t>(outKind_)||index!=outIndex_||
            !encode(outKind_,out_.data(),outSize_,outIndex_,frame)){close();return false;}
         ++outIndex_;
-        if(outIndex_==(outSize_+15)/16){out_.fill(0);outSize_=0;outIndex_=0;}
+        if(outIndex_==(outSize_+15)/16){
+            const bool finished=outKind_==Kind::AdapterHeartbeat&&beats_==3&&captures_==2;
+            out_.fill(0);outSize_=0;outIndex_=0;
+            if(finished){session_.close();phase_=Phase::Finished;last_=now;}
+        }
         return true;
     }
 private:
