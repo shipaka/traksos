@@ -1,3 +1,4 @@
+import {OwnerDisputeRoutingCard} from './ownerDisputeRoutingCard.tsx';
 import {useLayoutEffect,useRef,useState} from 'react';
 import {ApiError,get,getToken,post} from '../api.ts';
 import {useMe} from '../ui.tsx';
@@ -15,7 +16,7 @@ function requestId(){
 export function OwnerAssignmentEditor({caseId}:{caseId:string}){
   const {me,mode}=useMe(),token=getToken();
   if(!me||mode!=='admin'||!me.roles.includes('admin')||!token)return null;
-  return <Editor key={me.id+':'+token+':'+caseId} actorId={me.id} token={token} caseId={caseId}/>;
+  return <><Editor key={me.id+':'+token+':'+caseId} actorId={me.id} token={token} caseId={caseId}/><OwnerDisputeRoutingCard key={'routing:'+me.id+':'+token+':'+caseId} token={token} caseId={caseId}/></>;
 }
 function Editor({actorId,token,caseId}:{actorId:string;token:string;caseId:string}){
   const [enabled,setEnabled]=useState(false),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
