@@ -108,8 +108,10 @@ export class PgFeatureUsageReleaseStore implements FeatureReviewProvider {
     if (this.db.driver !== 'pg') return null;
     const selected = await this.db.one<Approval>(selectedApprovalSql);
     if (!validApproval(selected)) return null;
-    const release = await this.source.readFrozen(selected.release_id);
-    if (!release || release.plan.releaseId !== selected.release_id) return null;
+    const sourceRelease = await this.source.readFrozen(selected.release_id);
+    if (!sourceRelease || sourceRelease.plan.releaseId !== selected.release_id) return null;
+    // Detach the checked snapshot from mutable source caches before returning it.
+    const release = structuredClone(sourceRelease);
     const commitments = featureReleaseCommitments(release, this.now());
     if (commitments.sourceSha256 !== selected.source_sha256 ||
         commitments.reportSha256 !== selected.report_sha256) return null;
