@@ -1,4 +1,5 @@
 import {validScope} from './roadConnectivityNote.ts';
+import {validRoadAttempt} from './roadConnectivityAttempt.ts';
 import {parseSealedRoadNote} from './roadConnectivityCipher.ts';
 export type RoadLocalSession=Readonly<{accountId:string;sessionTag:string}>;
 const enc=new TextEncoder();
@@ -27,6 +28,6 @@ export function belongsToRoadSession(raw:unknown,key:unknown,session:RoadLocalSe
   localSessionKey(session);
   if(typeof key!=='string'||!key.startsWith(session.accountId+':')||!raw||typeof raw!=='object')return false;
   const row=raw as Record<string,unknown>;
-  return Object.keys(row).length===3&&row.key===key&&row.sessionTag===session.sessionTag&&!!parseSealedRoadNote(row.sealed)&&
+  return (Object.keys(row).length===3||Object.keys(row).length===4&&validRoadAttempt(row.attempt))&&row.key===key&&row.sessionTag===session.sessionTag&&!!parseSealedRoadNote(row.sealed)&&
     validScope({accountId:session.accountId,orderId:key.slice(session.accountId.length+1)});
 }
