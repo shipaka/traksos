@@ -62,3 +62,15 @@ test('exact scope, sequence, duplicate lines and closure are fail closed',()=>{
   assert.throws(()=>reconcileShopReceiving(order,[close(1),batch(2,[line(10,1)])]),/batch_after_closure/);
   assert.throws(()=>reconcileShopReceiving(order,[{...close(1),evidenceRefs:[]}]),/invalid_closure/);
 });
+
+test('return of accepted stock cannot hide a separate held intact line',()=>{
+  const held={...line(11,1),decision:'held'};
+  const r=reconcileShopReceiving(order,[batch(1,[line(10,5),held]),ret(2,id(10),1)]);
+  assert.equal(r.lines[0].acceptedReturned,1);
+  assert.equal(r.lines[0].heldRemaining,1);
+  assert.equal(r.hasOpenDiscrepancy,true);
+  const resolved=reconcileShopReceiving(order,[batch(1,[line(10,5),held]),ret(2,id(11),1)]);
+  assert.equal(resolved.lines[0].heldRemaining,0);
+  assert.equal(resolved.lines[0].acceptedNet,5);
+  assert.equal(resolved.hasOpenDiscrepancy,false);
+});

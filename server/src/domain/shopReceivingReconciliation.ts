@@ -41,7 +41,7 @@ const exactIdentity=(e:Expected|undefined,o:Observation):Identity=>{
 export type ReconciliationLine={
   productId:string;name:string;brand:string|null;article:string|null;ordered:number;
   observed:number;exactAccepted:number;acceptedReturned:number;acceptedNet:number;
-  held:number;rejected:number;differentIdentity:number;unknownIdentity:number;
+  held:number;rejected:number;heldRemaining:number;rejectedRemaining:number;differentIdentity:number;unknownIdentity:number;
   damaged:number;unknownCondition:number;returned:number;
   outstanding:number;overage:number;deliveryShortage:number|null;
 };
@@ -90,7 +90,7 @@ export function reconcileShopReceiving(order:unknown,events:unknown):ReceivingRe
   const lines=items.map((e):ReconciliationLine=>({
     productId:e.productId,name:e.name,brand:e.brand??null,article:e.article??null,ordered:e.qty,
     observed:0,exactAccepted:0,acceptedReturned:0,acceptedNet:0,
-    held:0,rejected:0,differentIdentity:0,unknownIdentity:0,
+    held:0,rejected:0,heldRemaining:0,rejectedRemaining:0,differentIdentity:0,unknownIdentity:0,
     damaged:0,unknownCondition:0,returned:0,outstanding:0,overage:0,deliveryShortage:null,
   }));
   const counts=new Map(lines.map(x=>[x.productId,x]));
@@ -101,8 +101,8 @@ export function reconcileShopReceiving(order:unknown,events:unknown):ReceivingRe
     if(!line){unallocated.observed+=o.quantity;unallocated.returned+=r.returned;continue;}
     line.observed+=o.quantity;line.returned+=r.returned;
     if(o.decision==='accepted'){line.exactAccepted+=o.quantity;line.acceptedReturned+=r.returned;}
-    else if(o.decision==='held')line.held+=o.quantity;
-    else line.rejected+=o.quantity;
+    else if(o.decision==='held'){line.held+=o.quantity;line.heldRemaining+=o.quantity-r.returned;}
+    else{line.rejected+=o.quantity;line.rejectedRemaining+=o.quantity-r.returned;}
     if(r.identity==='different')line.differentIdentity+=o.quantity;
     if(r.identity==='unknown')line.unknownIdentity+=o.quantity;
     if(o.condition==='damaged')line.damaged+=o.quantity;
@@ -118,7 +118,7 @@ export function reconcileShopReceiving(order:unknown,events:unknown):ReceivingRe
   }
   unallocated.remaining=unallocated.observed-unallocated.returned;
   const hasOpenDiscrepancy=unallocated.remaining>0||lines.some(l=>
-    l.overage>0||l.held+l.rejected>l.returned||
+    l.overage>0||l.heldRemaining>0||l.rejectedRemaining>0||
     l.differentIdentity>0||l.unknownIdentity>0||l.damaged>0||l.unknownCondition>0||
     (deliveriesClosed&&l.outstanding>0));
   return {orderId,eventCount:history.data.length,deliveriesClosed,lines,unallocated,hasOpenDiscrepancy,financialOrStockEffect:'none'};
