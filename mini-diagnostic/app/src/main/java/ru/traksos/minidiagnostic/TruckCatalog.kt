@@ -21,7 +21,7 @@ object TruckCatalog {
         TruckCandidate("HOWO", listOf("TX", "TH7", "T7H")),
         TruckCandidate("FAW", listOf("J6", "J7")),
         TruckCandidate("Shacman", listOf("F3000", "X3000", "X5000", "X6000")),
-        TruckCandidate("Dongfeng", listOf("KL", "KC", "GX")),
+        TruckCandidate("Dongfeng", listOf("KL", "KC", "GX", "DFL")),
         TruckCandidate("Foton", listOf("Auman")),
         TruckCandidate("JAC", listOf("K7", "N series")),
         TruckCandidate("Ford Trucks", listOf("F-MAX", "Cargo")),
