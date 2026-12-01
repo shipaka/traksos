@@ -4,7 +4,9 @@ const DB_NAME = 'traksos-road-connectivity';
 const STORE = 'pending';
 const MAX_PENDING = 64; // device resource bound, not a retention policy
 import {type SealedRoadNote,parseSealedRoadNote,sameSealedRoadNote,sealRoadNote,openRoadNote} from './roadConnectivityCipher.ts';
+import {type RecoverySnapshot,recoverySnapshot,sameRecoverySnapshot,requiresLocalRecovery} from './roadConnectivityRecovery.ts';
 export type RoadStorageFence=LocalFence&Readonly<{storageKey:CryptoKey}>;
+export type RoadLocalRecovery=Readonly<{discard:()=>Promise<boolean>}>;
 type Row={key:string;sealed:SealedRoadNote};
 function parseRow(raw:unknown,key:string):SealedRoadNote|null{
   if(!raw||typeof raw!=='object')return null;
@@ -122,6 +124,41 @@ export async function clearConfirmed(scope:NoteScope,note:ConnectivityNote,
       store.delete(key);result(true);
     };
   },fence);
+}
+/** Prepare a single-use, session-bound recovery action. No row or plaintext
+ * leaves this module. Caller must obtain explicit, informed user confirmation
+ * before invoking discard. Do not equate this local action with a server ACK. */
+export async function prepareLocalRecovery(scope:NoteScope,fence:RoadStorageFence):Promise<RoadLocalRecovery|null>{
+  requireLocalCurrent(fence);
+  const fixedScope={accountId:scope.accountId,orderId:scope.orderId};
+  const key=scopeKey(fixedScope);
+  const snapshot=await transaction<RecoverySnapshot|null>('readonly',(store,result,abort,current)=>{
+    const req=store.get(key);
+    req.onsuccess=()=>{
+      if(!current()){abort();return;}
+      result(recoverySnapshot(req.result,fixedScope));
+    };
+  },fence);
+  requireLocalCurrent(fence);
+  if(!snapshot)return null;
+  const needsRecovery=await requiresLocalRecovery(snapshot,fixedScope,fence.storageKey);
+  requireLocalCurrent(fence);
+  if(!needsRecovery)return null;
+  let used=false;
+  return {discard:async()=>{
+    requireLocalCurrent(fence);
+    if(used)throw Error('Recovery action already used');
+    used=true;
+    return transaction<boolean>('readwrite',(store,result,abort,current)=>{
+      const req=store.get(key);
+      req.onsuccess=()=>{
+        if(!current()){abort();return;}
+        const latest=recoverySnapshot(req.result,fixedScope);
+        if(!latest||!sameRecoverySnapshot(latest,snapshot)){result(false);return;}
+        store.delete(key);result(true);
+      };
+    },fence);
+  }};
 }
 /** Required account logout/withdrawal cleanup hook; parent must invoke it.
  * Only matching account keys are removed, without reading note contents. */
