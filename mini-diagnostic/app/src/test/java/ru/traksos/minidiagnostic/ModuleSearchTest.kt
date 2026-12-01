@@ -17,7 +17,10 @@ class ModuleSearchTest {
         assertTrue(tebs.any { it.id=="zf-tebs-d" })
         assertTrue(tebs.any { it.id=="zf-tebs-e" })
         assertTrue(tebs.any { it.id=="vie-tebs" })
-        assertEquals(36,ModuleSearch.find("").size)
+        assertEquals(38,ModuleSearch.find("").size)
+        assertEquals(CoverageRoadmap.targets,ModuleSearch.find(""))
+        assertTrue(ModuleSearch.find("").any { it.id=="bendix-adv-single" })
+        assertTrue(ModuleSearch.find("").any { it.id=="bendix-adv-mc2" })
         assertTrue(ModuleSearch.find("?!").isEmpty())
         assertTrue(ModuleSearch.find("unlisted-module-1234567").isEmpty())
     }
