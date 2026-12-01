@@ -1,3 +1,4 @@
+import { registerOwnerDisputeRouting, type OwnerDisputeRoutingPolicy } from './http/ownerDisputeRoutingRoutes.ts';
 import { registerOwnerUnifiedStaffOverview } from './http/ownerUnifiedStaffOverviewRoutes.ts';
 import type { StaffOverviewPolicy } from './services/ownerUnifiedStaffOverview.ts';
 import http from 'node:http';
@@ -127,6 +128,7 @@ export interface Deps {
   ownerAttention?: OwnerAttentionPolicy;
   ownerDisputeStaff?: OwnerDisputeStaffPolicy;
   ownerUnifiedStaffOverview?: StaffOverviewPolicy;
+  ownerDisputeRouting?: OwnerDisputeRoutingPolicy;
   /** Optional deployment-authorized regional reports; never derived from HTTP input. */
   regionalDemand?: RegionalDemandRegistry;
 }
@@ -226,6 +228,7 @@ export function createApp(d: Deps) {
   registerOwnerAttentionRoutes(r,d.db,d.ownerAttention,d.tochkaDocumentReviewEnabled===true);
   registerOwnerDisputeAssignmentRoutes(r,d.db,d.ownerDisputeStaff?.enabled===true,d.ownerDisputeStaff?.sla);
   registerOwnerUnifiedStaffOverview(r,d.db,d.ownerUnifiedStaffOverview);
+  registerOwnerDisputeRouting(r,d.db,d.ownerDisputeStaff?.enabled===true?d.ownerDisputeRouting:undefined);
   if (d.towServiceHandoffEnabled === true && d.db.driver === 'pg') {
     registerTowServiceHandoffRoutes(r, new TowServiceDisclosure(d.db,now), new TowServiceEta(d.db,now));
     registerTowServiceHandoffBindingRoutes(r,d.db,true);

@@ -1,3 +1,4 @@
+import {config} from '../config.ts';
 import {randomUUID} from 'node:crypto';
 import type {Db,Queryable} from '../db/index.ts';
 import {validateStaffRoster,type StaffRoster} from '../domain/ownerDisputeStaffLoad.ts';
@@ -24,12 +25,17 @@ function guard(db:Db,actor:AuthUser,caseId:string){
   if(db.driver!=='pg')throw bad('unsupported_driver','Назначение доступно только в PostgreSQL');
   if(!uuid.test(caseId))throw bad('invalid_case_id','Некорректный ID дела');
 }
-async function permanentAdmin(q:Queryable,actor:AuthUser){
-  if(!await q.one("select id from users where id=$1 and status='active' and deleted_at is null and 'admin'=any(roles) and admin_preview_until is null for share",[actor.id]))
+async function permanentAdmin(q:Queryable,actor:AuthUser,protectedStaff=false){
+  if(protectedStaff&&(config.sandboxInstance||config.adminPhones.length!==1))throw forbidden();
+  if(!await q.one("select id from users where id=$1 and status='active' and deleted_at is null and 'admin'=any(roles) and admin_preview_until is null"+
+    (protectedStaff?" and delete_requested_at is null and owner_id is null and roles=array['admin']::text[] and phone=any($2::text[])":"")+" for share",
+    protectedStaff?[actor.id,config.adminPhones]:[actor.id]))
     throw forbidden();
 }
-async function eligible(q:Queryable,id:string){
-  return !!await q.one("select id from users where id=$1 and status='active' and deleted_at is null and roles && array['admin','moderator']::text[] and admin_preview_until is null for share",[id]);
+async function eligible(q:Queryable,id:string,protectedStaff=false){
+  return !!await q.one("select id from users where id=$1 and status='active' and deleted_at is null and roles && array['admin','moderator']::text[] and admin_preview_until is null"+
+    (protectedStaff?" and delete_requested_at is null and owner_id is null and ((roles=array['admin']::text[] and phone=any($2::text[])) or (roles=array['moderator']::text[] and phone=any($3::text[])))":"")+" for share",
+    protectedStaff?[id,config.adminPhones.length===1?config.adminPhones:[],config.moderatorPhones]:[id]);
 }
 async function readCase(q:Queryable,caseId:string,write:boolean){
   // Same row lock as ModerationService.decide/reopen; assignments never alter
@@ -99,26 +105,30 @@ export async function setDisputeAssignment(db:Db,actor:AuthUser,caseId:string,in
   });
 }
 
-export type AutoAssignmentPolicy={enabled:boolean;roster:StaffRoster};
+export type AutoAssignmentPolicy={enabled:boolean;roster:StaffRoster;protectedStaff?:boolean};
 /** Trusted internal operation with an explicit authenticated administrator.
  * No HTTP input or scheduler supplies a synthetic actor. Never overwrites a
  * prior manual or automatic assignment, including an explicit return to queue.
  * Capacity limits only automatic writes, not the existing manual override.
  */
-export async function autoAssignDispute(db:Db,actor:AuthUser,caseId:string,policy?:AutoAssignmentPolicy){
+export async function autoAssignDispute(db:Db,actor:AuthUser,caseId:string,policy?:AutoAssignmentPolicy,expectedGeneration?:string){
   if(policy?.enabled!==true)return {status:'disabled' as const};
   guard(db,actor,caseId);
   const roster=validateStaffRoster(structuredClone(policy.roster));
+  const protectedStaff=policy.protectedStaff===true;
+  if((protectedStaff&&expectedGeneration===undefined)||(expectedGeneration!==undefined&&!generationId.test(expectedGeneration)))
+    throw bad('invalid_assignment_generation');
   return db.tx(async q=>{
     await lockAssignmentWriters(q);
-    await permanentAdmin(q,actor);
+    await permanentAdmin(q,actor,protectedStaff);
     const c=await readCase(q,caseId,true);
     if(c.status!=='open')return {status:'source_resolved' as const};
+    if(expectedGeneration!==undefined&&c.generation!==expectedGeneration)return {status:'assignment_changed' as const};
     if(await latest(q,caseId,c.generation))return {status:'already_routed' as const};
     // Keep configured staff eligibility stable through the reservation. Role
     // writers outside this transaction must still respect their own ACLs.
     await q.query('select id from users where id=any($1::uuid[]) order by id for share',[roster.staff.map(s=>s.staffId)]);
-    const current=await readStaffLoadInTransaction(q,roster);
+    const current=await readStaffLoadInTransaction(q,roster,protectedStaff);
     if(current.coverage==='partial')return {status:'load_unavailable' as const};
     const assigneeId=current.recommendedStaffId;
     if(!assigneeId)return {status:'admin_queue' as const};
@@ -128,7 +138,7 @@ export async function autoAssignDispute(db:Db,actor:AuthUser,caseId:string,polic
     // Expired shift observations must not result in a new assignment.
     if(!Number.isSafeInteger(now)||now<current.asOf||!candidate||candidate.shiftEndAt===null||now>=candidate.shiftEndAt)
       return {status:'load_unavailable' as const};
-    if(!await eligible(q,assigneeId))return {status:'load_unavailable' as const};
+    if(!await eligible(q,assigneeId,protectedStaff))return {status:'load_unavailable' as const};
     const input:AssignmentInput={requestId:randomUUID(),generation:c.generation,expectedLastAssignmentId:null,assigneeId};
     const saved=await q.one<{id:string;createdAt:Date}>(
       'insert into audit_log(actor_id,action,target,data) values($1,$2,$3,$4) returning id::text as id,created_at as "createdAt"',
@@ -138,7 +148,7 @@ export async function autoAssignDispute(db:Db,actor:AuthUser,caseId:string,polic
   });
 }
 
-export type ShiftHandoffPolicy={enabled:boolean;roster:StaffRoster};
+export type ShiftHandoffPolicy={enabled:boolean;roster:StaffRoster;protectedStaff?:boolean};
 export type ShiftHandoffInput={generation:string;expectedLastAssignmentId:string};
 /** An explicit, separate opt-in for existing automatic assignments. Only the
  * last current-generation event determines whether a case may move; any
@@ -152,9 +162,10 @@ export async function handoffDisputeShift(db:Db,actor:AuthUser,caseId:string,inp
     throw bad('invalid_handoff','Некорректная версия назначения');
   const expected={...input};
   const roster=validateStaffRoster(structuredClone(policy.roster));
+  const protectedStaff=policy.protectedStaff===true;
   return db.tx(async q=>{
     await lockAssignmentWriters(q);
-    await permanentAdmin(q,actor);
+    await permanentAdmin(q,actor,protectedStaff);
     const c=await readCase(q,caseId,true);
     if(c.status!=='open')return {status:'source_resolved' as const};
     const last=await latest(q,caseId,c.generation);
@@ -166,8 +177,8 @@ export async function handoffDisputeShift(db:Db,actor:AuthUser,caseId:string,inp
     // but still eligible outgoing user is unknown, not proved off shift.
     const ids=[...new Set([...roster.staff.map(s=>s.staffId),last.assigneeId])].sort();
     await q.query('select id from users where id=any($1::uuid[]) order by id for share',[ids]);
-    const outgoingEligible=await eligible(q,last.assigneeId);
-    const current=await readStaffLoadInTransaction(q,roster);
+    const outgoingEligible=await eligible(q,last.assigneeId,protectedStaff);
+    const current=await readStaffLoadInTransaction(q,roster,protectedStaff);
     if(current.coverage==='partial')return {status:'load_unavailable' as const};
     const outgoing=current.items.find(r=>r.staffId===last.assigneeId);
     if(outgoingEligible&&!outgoing)return {status:'load_unavailable' as const};
@@ -182,7 +193,7 @@ export async function handoffDisputeShift(db:Db,actor:AuthUser,caseId:string,inp
       return {status:'keep_current' as const};
     if(assigneeId){
       const candidate=current.items.find(r=>r.staffId===assigneeId);
-      if(!candidate||candidate.shiftEndAt===null||now>=candidate.shiftEndAt||!await eligible(q,assigneeId))
+      if(!candidate||candidate.shiftEndAt===null||now>=candidate.shiftEndAt||!await eligible(q,assigneeId,protectedStaff))
         return {status:'load_unavailable' as const};
     }
     const change:AssignmentInput={requestId:randomUUID(),generation:c.generation,expectedLastAssignmentId:last.id,assigneeId};
@@ -192,5 +203,20 @@ export async function handoffDisputeShift(db:Db,actor:AuthUser,caseId:string,inp
       [actor.id,ACTION,caseId,{...change,mode,reason,rosterVersion:roster.version,previousAssigneeId:last.assigneeId}]);
     if(!saved)throw Error('Missing shift handoff receipt');
     return {status:assigneeId?'transferred' as const:'admin_queue' as const,assignment:project({...saved,actorId:actor.id,...change,mode})};
+  });
+}
+
+/** Owner-facing action snapshot. An observation does not reserve a place or
+ * authorize a write; the canonical writer rechecks generation and event. */
+export async function readDisputeRoutingState(db:Db,actor:AuthUser,caseId:string){
+  guard(db,actor,caseId);
+  return db.tx(async q=>{
+    await permanentAdmin(q,actor,true);
+    const c=await readCase(q,caseId,false),last=await latest(q,caseId,c.generation);
+    const action=c.status!=='open'?'none':!last?'first':
+      last.assigneeId&&['automatic','automatic_handoff'].includes(last.mode??'')?'handoff':'none';
+    return {caseId,generation:c.generation,latestAssignmentId:last?.id??null,
+      action,sourceStatus:c.status,assignmentMode:!last?'none':
+        last.mode==='automatic'||last.mode==='automatic_handoff'||last.mode==='automatic_fallback'?last.mode:'manual'};
   });
 }
