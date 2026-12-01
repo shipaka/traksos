@@ -57,6 +57,31 @@ def record(exe,interface,path):
                     proc.kill()
                     proc.wait()
 
+def review_recordings(exe,folder):
+    # All data stays local; run the offline tool using the same Python.
+    script=Path(__file__).with_name("autocom_usb_evidence_review.py")
+    output=folder/"usb-evidence-summary.json"
+    command=[sys.executable,str(script),str(folder/"startup-1.pcapng"),
+             str(folder/"startup-2.pcapng"),"--auto","--tshark",exe]
+    try:
+        # Capture up to eight 90-second dissections, plus local file reads.
+        # Errors intentionally not copied into a shareable report.
+        result=subprocess.run(command,capture_output=True,timeout=780,check=True)
+        if len(result.stdout)>1024*1024:
+            raise ValueError("Review summary too large")
+        report=json.loads(result.stdout)
+        if (not isinstance(report,dict) or report.get("schema")!=1
+                or report.get("replay_authorized") is not False
+                or report.get("ecu_read_verified") is not False
+                or report.get("result") not in ("CANDIDATE_FOR_MANUAL_REVIEW","NEEDS_MORE_EVIDENCE")):
+            raise ValueError("Unexpected review result")
+        with output.open("x",encoding="utf-8") as f:
+            json.dump(report,f,indent=2)
+            f.write("\n")
+        return output
+    except (OSError,ValueError,subprocess.SubprocessError):
+        return None
+
 def main():
     if os.name!="nt":
         print("This two-session wizard requires Windows USBPcap.")
@@ -99,8 +124,15 @@ def main():
             notes["sessions"].append({"file":name,"operator_confirmed_isolation":True})
         (folder/"session-notes.json").write_text(json.dumps(notes,indent=2)+"\n",encoding="utf-8")
         print(f"Two recordings saved locally: {folder}")
-        print("Determine the actual USB bus/address of the adapter separately in each recording.")
-        print("Run autocom_usb_evidence_review.py; never publish the raw captures.")
+        print("Reviewing both recordings locally. No commands are sent to the adapter.")
+        summary=review_recordings(exe,folder)
+        if summary is None:
+            print("Automatic review unavailable. Recordings were saved; inspect USB descriptors privately.")
+            print("Run autocom_usb_evidence_review.py with explicit bus/device pairs if needed.")
+            return 2
+        print(f"Counts-only technical report: {summary}")
+        print("Review the summary before sharing. Never publish raw captures.")
+        print("The report does not establish vehicle communication.")
         return 0
     except (OSError,ValueError,subprocess.SubprocessError,EOFError,KeyboardInterrupt) as exc:
         print(f"Stopped: {type(exc).__name__}. Keep any partial files private.")

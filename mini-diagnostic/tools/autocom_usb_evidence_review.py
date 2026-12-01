@@ -59,7 +59,7 @@ def discover(rows):
     for i,line in enumerate(rows):
         if i>=100000:
             raise ValueError("Descriptor row limit")
-        parts=line.rstrip("\\r\\n").split("\\t")
+        parts=line.rstrip("\r\n").split("\t")
         if len(parts)!=6:
             raise ValueError("Ambiguous descriptor row")
         bus,address,vid,pid,cap,original=[number(x,m) for x,m in zip(
