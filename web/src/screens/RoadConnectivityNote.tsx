@@ -3,8 +3,9 @@ import { type ConnectivityNote, type NoteScope, type SignalObservation,
   validScope, scopeKey, createNote, confirmsNote } from '../roadConnectivityNote.ts';
 import { readPending, savePending, clearConfirmed, prepareLocalRecovery, type RoadLocalRecovery, type RoadStorageFence } from '../roadConnectivityStore.ts';
 import {localCurrent} from '../roadConnectivityLocalFence.ts';
+import type {RoadLocalSession} from '../roadConnectivitySession.ts';
 type Props = {
-  enabled: boolean; scope: NoteScope; sessionGeneration: string; storageKey: CryptoKey;
+  enabled: boolean; scope: NoteScope; sessionGeneration: string; storageKey: CryptoKey; session:RoadLocalSession;
   maxAgeMs: number;
   allowNew: boolean;
   isCurrent: ()=>boolean;
@@ -20,7 +21,7 @@ export function RoadConnectivityNote(props: Props) {
       || !Number.isSafeInteger(props.maxAgeMs) || props.maxAgeMs <= 0) return null;
   return <NoteForScope key={scopeKey(props.scope)+':'+props.sessionGeneration} {...props}/>;
 }
-function NoteForScope({scope,allowNew,isCurrent,send,storageKey}: Props) {
+function NoteForScope({scope,allowNew,isCurrent,send,storageKey,session}: Props) {
   const [pending,setPending] = useState<ConnectivityNote|null>(null);
   const [ready,setReady] = useState(false);
   const [recovery,setRecovery] = useState<RoadLocalRecovery|null>(null);
@@ -41,7 +42,7 @@ function NoteForScope({scope,allowNew,isCurrent,send,storageKey}: Props) {
     live.current = true;
     const epoch = ++generation.current;
     const lifetime=new AbortController();
-    const fence:RoadStorageFence={storageKey,signal:lifetime.signal,current:()=>live.current&&generation.current===epoch&&currentRef.current()};
+    const fence:RoadStorageFence={storageKey,session,signal:lifetime.signal,current:()=>live.current&&generation.current===epoch&&currentRef.current()};
     localFence.current=fence;
     const invalidate=()=>{
       lifetime.abort(); controller.current?.abort(); autoRef.current=false;
