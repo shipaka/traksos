@@ -63,6 +63,9 @@ fun KamazEngineReadDialog(onRawCapture: () -> Unit, onClose: () -> Unit) {
                     if (it.length <= 16384) { input = it; report = null; copied = false }
                 }, label = { Text("Коды из отчёта Autocom") }, minLines = 3, maxLines = 6,
                     modifier = Modifier.fillMaxWidth())
+                MiniTextImportButton("Загрузить файл SPN/FMI", 16384) {
+                    input = it; report = null; copied = false
+                }
                 Button(onClick = { report = KamazEngineReport.parse(input); copied = false },
                     enabled = input.isNotBlank(), modifier = Modifier.fillMaxWidth()) { Text("Расшифровать ошибки") }
                 report?.let { result ->
@@ -106,6 +109,7 @@ private fun KamazReferenceCompareDialog(referenceText: String, onClose: () -> Un
                 OutlinedTextField(reference, { if(it.length <= 16384) { reference = it; result = null } },
                     enabled = !empty, label = { Text("SPN/FMI из штатного прибора") },
                     minLines = 2, maxLines = 4, modifier = Modifier.fillMaxWidth())
+                MiniTextImportButton("Загрузить эталонный список", 16384, enabled = !empty) { reference = it; result = null }
                 Row { Checkbox(checked = empty, onCheckedChange = { empty = it; result = null })
                     Text("Штатный прибор явно показал отсутствие кодов выбранного типа") }
                 OutlinedTextField(source, { if(it.length <= 3) { source = it; result = null } },
@@ -118,6 +122,7 @@ private fun KamazReferenceCompareDialog(referenceText: String, onClose: () -> Un
                 }
                 OutlinedTextField(capture, { if(it.length <= TruckOfflineReview.MAX_INPUT) { capture = it; result = null } },
                     label = { Text("Запись CAN / candump") }, minLines = 3, maxLines = 6, modifier = Modifier.fillMaxWidth())
+                MiniTextImportButton("Загрузить файл CAN / candump", TruckOfflineReview.MAX_INPUT) { capture = it; result = null }
                 Button(onClick = {
                     result = KamazReferenceCompare.compare(if(empty) "" else reference,empty,capture,
                         source.toIntOrNull() ?: -1,kind)
