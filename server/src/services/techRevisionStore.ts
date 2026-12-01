@@ -51,6 +51,28 @@ const key=(value:unknown)=>JSON.stringify(ordered(value));
 const MAX_BYTES=4_000_000;
 const MAX_EVENTS=10_000;
 
+/** Caller holds the transaction-scoped document lock. Shared by writes and gated reads. */
+export async function readTechRevisionHistory(q:Queryable,documentId:string) {
+  const scope=[documentId];
+  const stats=await q.one<{n:string;bytes:string}>(`select count(*)::text n,
+    coalesce(sum(octet_length(event::text)+octet_length(command::text)),0)::text bytes
+    from tech_revision_events where document_id=$1`,scope);
+  const n=Number(stats?.n),bytes=Number(stats?.bytes);
+  if(!Number.isSafeInteger(n)||n<0||n>MAX_EVENTS||!Number.isSafeInteger(bytes)||bytes<0||bytes>MAX_BYTES)
+    throw conflict('tech_revision_stream_limit');
+  const rows=await q.query<Stored>(`select sequence,event,command from tech_revision_events
+    where document_id=$1 order by sequence limit 10001`,scope);
+  if(rows.length!==n||rows.some((r,i)=>{
+    const parsed=commandSchema.safeParse(r.command);
+    return !parsed.success||r.sequence!==i+1||parsed.data.documentId!==documentId||
+      parsed.data.expectedSequence!==i||!r.event||
+      key(r.event)!==key(eventFor(parsed.data,r.event.actorId,r.event.atMs));
+  })) throw new Error('invalid revision storage');
+  const history=rows.map(r=>r.event);
+  if(!projectTechRevisions(documentId,history).ok) throw new Error('invalid revision history');
+  return {rows,history,n,bytes};
+}
+
 export class TechRevisionStore {
   constructor(private db:Db,private authority:TechRevisionAuthority) {
     if(db.driver!=='pg'||typeof authority?.authorize!=='function')
@@ -69,22 +91,7 @@ export class TechRevisionStore {
       if(!Number.isSafeInteger(atMs)||atMs<0||atMs>8_640_000_000_000_000) throw new Error('invalid database clock');
       // Gate before probing stored IDs; authority must not infer permissions from the command.
       if(await this.authority.authorize(q,{actor,command,mode:'replay',history:[],atMs})!==true) throw forbidden();
-      const stats=await q.one<{n:string;bytes:string}>(`select count(*)::text n,
-        coalesce(sum(octet_length(event::text)+octet_length(command::text)),0)::text bytes
-        from tech_revision_events where document_id=$1`,scope);
-      const n=Number(stats?.n),bytes=Number(stats?.bytes);
-      if(!Number.isSafeInteger(n)||n<0||n>MAX_EVENTS||!Number.isSafeInteger(bytes)||bytes<0||bytes>MAX_BYTES)
-        throw conflict('tech_revision_stream_limit');
-      const rows=await q.query<Stored>(`select sequence,event,command from tech_revision_events
-        where document_id=$1 order by sequence limit 10001`,scope);
-      if(rows.length!==n||rows.some((r,i)=>{
-        const parsed=commandSchema.safeParse(r.command);
-        return !parsed.success||r.sequence!==i+1||parsed.data.documentId!==command.documentId||
-          parsed.data.expectedSequence!==i||!r.event||
-          key(r.event)!==key(eventFor(parsed.data,r.event.actorId,r.event.atMs));
-      })) throw new Error('invalid revision storage');
-      const history=rows.map(r=>r.event);
-      if(!projectTechRevisions(command.documentId,history).ok) throw new Error('invalid revision history');
+      const {rows,history,n,bytes}=await readTechRevisionHistory(q,command.documentId);
       const prior=rows.find(r=>r.event.eventId===command.eventId);
       if(prior) {
         if(await this.authority.authorize(q,{actor,command,mode:'replay',history,atMs})!==true) throw forbidden();
