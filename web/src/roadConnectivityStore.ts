@@ -36,6 +36,7 @@ async function transaction<T>(mode: IDBTransactionMode,
   } finally { db.close(); }
 }
 export async function readPending(scope: NoteScope,fence:LocalFence): Promise<ConnectivityNote | null> {
+  requireLocalCurrent(fence);
   const key = scopeKey(scope);
   return transaction('readonly', (store, result, abort, current) => {
     const req = store.get(key);
@@ -76,6 +77,7 @@ export async function savePending(scope: NoteScope, note: ConnectivityNote,
 /** CAS removal: a late response from another tab cannot erase a newer note.
  * Caller must first verify the authenticated server acknowledgement. */
 export async function clearConfirmed(scope: NoteScope, note: ConnectivityNote,fence:LocalFence): Promise<boolean> {
+  requireLocalCurrent(fence);
   const key = scopeKey(scope);
   if (!parseNote(note, scope)) throw new Error('Invalid local note');
   return transaction('readwrite', (store, result, abort, current) => {
@@ -83,9 +85,9 @@ export async function clearConfirmed(scope: NoteScope, note: ConnectivityNote,fe
     req.onsuccess = () => {
       if(!current()){abort();return;}
       if (req.result === undefined) { result(false); return; }
-      const current = parseNote(req.result.note, scope);
-      if (!current) { abort(); return; }
-      if (!sameNote(current, note)) { result(false); return; }
+      const stored = parseNote(req.result.note, scope);
+      if (!stored) { abort(); return; }
+      if (!sameNote(stored, note)) { result(false); return; }
       store.delete(key); result(true);
     };
   },fence);
