@@ -39,3 +39,15 @@ The numbers are placeholders, not actual adapter addresses. If tshark is not on 
 - https://auto-scaner.com/kamaz.html — independent reference for different KamAZ diagnostic connector and Cummins CM2150C/Bosch MS6.1 configurations; verify against the exact vehicle before connection.
 
 No public, validated CDP+ Bluetooth engine-read driver for these KamAZ ECU configurations was established during this review.
+
+
+## Extract actual CDP+ frames from the filtered recording
+
+Wireshark documents the separate FTDI interface A TX/RX payload fields:
+https://www.wireshark.org/docs/dfref/f/ftdi-ft.html
+
+After the previous filtering step, run locally:
+
+    python tools/extract_autocom_ftdi.py private-review/autocom-private.pcapng --output private-frames
+
+This uses the FTDI dissector rather than treating modem status bytes as serial data. If no FTDI payload is recognized, inspect the capture in Wireshark and confirm device/dissector identification; do not infer missing bytes. It reconstructs CR-terminated ASCII frames independently by direction and records first/last fragment timestamps and completing packet number. It retains a private raw transcript, with a separate count-only summary. Neither a complete frame nor a successful extraction proves that the recording includes a complete diagnostic session. Never upload the raw transcript to GitHub. Review for sensitive data before private sharing. Do not replay extracted commands.
