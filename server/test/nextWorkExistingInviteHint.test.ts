@@ -4,7 +4,8 @@ import type {Db,Queryable} from '../src/db/index.ts';
 import {NextWorkExistingInviteHint} from '../src/services/nextWorkExistingInviteHint.ts';
 
 const id=(n:number)=>'00000000-0000-4000-8000-'+String(n).padStart(12,'0');
-const scope={performerId:id(1),completedOrderId:id(2),sessionId:id(3)};
+const sessionHash='ab'.repeat(32);
+const scope={performerId:id(1),completedOrderId:id(2),sessionHash};
 const row={dispatch_id:id(4),order_id:id(5),observed_ms:'1000',expires_ms:'2000'};
 function harness(opts:{enabled?:boolean;driver?:Db['driver'];window?:number;rows?:Array<typeof row|null>;authority?:boolean[]}={}){
   const rows=[...(opts.rows??[row,{...row,observed_ms:'1100'},{...row,observed_ms:'1200'}])];
@@ -30,13 +31,13 @@ test('default-off, unsupported storage and invalid scope never query',async()=>{
   for(const opts of [{enabled:false},{driver:'mini' as const},{window:0}]){
     const h=harness(opts);assert.deepEqual(await h.svc.read(scope),{kind:'hidden'});assert.equal(h.transactions(),0);
   }
-  const h=harness();assert.deepEqual(await h.svc.read({...scope,sessionId:'untrusted'}),{kind:'hidden'});
+  const h=harness();assert.deepEqual(await h.svc.read({...scope,sessionHash:'untrusted'}),{kind:'hidden'});
   assert.equal(h.transactions(),0);
 });
 test('existing invite yields only a generic bounded hint and no write',async()=>{
   const h=harness();assert.deepEqual(await h.svc.read(scope),{kind:'existing_invite',expiresAtMs:2000});
   assert.equal(h.transactions(),1);
-  assert.deepEqual(h.calls.map(x=>x.params),[[id(1),id(2),60000,null],[id(1),id(2),60000,id(4)],[id(1),id(2),60000,id(4)]]);
+  assert.deepEqual(h.calls.map(x=>x.params),[[id(1),id(2),60000,null,sessionHash],[id(1),id(2),60000,id(4),sessionHash],[id(1),id(2),60000,id(4),sessionHash]]);
   assert.deepEqual(h.authCalls,[[scope,id(4),id(5)],[scope,id(4),id(5)]]);
   const sql=h.calls[0]!.sql;
   assert.match(sql,/d.status='ringing' and d.sent_at is not null/);
@@ -91,4 +92,29 @@ test('last millisecond before exact deadline remains a bounded hint, not deliver
   assert.deepEqual(await h.svc.read(scope),{kind:'existing_invite',expiresAtMs:2000});
   assert.equal(h.authCalls.length,2);
   assert.equal(h.calls.length,3);
+});
+
+test('only canonical internal SHA-256 session binding may reach the database',async()=>{
+  for(const sessionHash of [id(3),'a'.repeat(63),'a'.repeat(65),'A'.repeat(64),'g'.repeat(64),' '+scope.sessionHash]){
+    const h=harness();
+    assert.deepEqual(await h.svc.read({...scope,sessionHash}),{kind:'hidden'});
+    assert.equal(h.transactions(),0);
+  }
+});
+test('all three reads require exact live master session and exclude preview accounts',async()=>{
+  const h=harness();await h.svc.read(scope);
+  assert.equal(h.calls.length,3);
+  for(const call of h.calls){
+    assert.match(call.sql,/join sessions s on s.user_id=u.id and s.token_hash=\$5/);
+    assert.match(call.sql,/s.expires_at>clock_timestamp\(\) and u.status='active'/);
+    assert.match(call.sql,/'master'=any\(u.roles\) and u.admin_preview_until is null/);
+    assert.equal(call.params?.[4],sessionHash);
+  }
+});
+test('session unavailable on first or later evidence read hides hint',async()=>{
+  for(const rows of [[null],[row,null],[row,{...row,observed_ms:'1100'},null]]){
+    const h=harness({rows});
+    assert.deepEqual(await h.svc.read(scope),{kind:'hidden'});
+    assert.equal(h.authCalls.length,rows.length-1);
+  }
 });
