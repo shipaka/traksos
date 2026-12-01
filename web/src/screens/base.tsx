@@ -6,7 +6,7 @@ import { useAction, useMe, go, Loading, Field, Back, RubInput } from '../ui.tsx'
 import { WorkerNotices } from './ops.tsx';
 import { RoadsideMap } from './roadsideMap.tsx';
 import { DestinationCard } from './DestinationCard.tsx';
-import { EntranceReportPanel, EntranceModerationPanel } from './stoEntranceCorrections.tsx';
+import { EntranceReportPanel, EntranceModerationCapabilityPanel } from './stoEntranceCorrections.tsx';
 import { VerifiedBadge } from '../verifiedBadge.tsx';
 import { VehicleModelPhoto } from '../vehicleVisual.tsx';
 // The station workplace always calls the real API. Authorized sandbox accounts
@@ -1304,11 +1304,14 @@ function AdminServicesPanel() {
   const l = useBaseLoad(() => get('/api/admin/services'), []);
   const { busy, run } = useAction();
   if (!l.data) return <StationLoading error={l.error} reload={l.reload} />;
-  if (!l.data.length) return <div className="empty">Рембаз пока нет</div>;
+  if (!l.data.length) return <div className="stack">
+    {me&&(mode==='admin'||mode==='moderator')&&<EntranceModerationCapabilityPanel key={me.id} userId={me.id} onChanged={()=>{void l.reload();}}/>}
+    <div className="empty">Рембаз пока нет</div>
+  </div>;
   return (
     <div className="stack">
-      {me && (mode==='admin'||mode==='moderator') && l.data.some((row:any)=>row.entranceCorrectionsEnabled===true) &&
-        <EntranceModerationPanel key={me.id} userId={me.id} onChanged={()=>{void l.reload();}}/>}
+      {me && (mode==='admin'||mode==='moderator') &&
+        <EntranceModerationCapabilityPanel key={me.id} userId={me.id} onChanged={()=>{void l.reload();}}/>}
       <details className="card"><summary><b>Выплаты рембазам</b></summary><div style={{ marginTop: 8 }}><AdminServicePayouts /></div></details>
       {l.data.map((c: any) => (
         <div key={c.id} className="card">
