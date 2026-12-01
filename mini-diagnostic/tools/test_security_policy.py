@@ -16,8 +16,21 @@ class SecurityPolicyTest(unittest.TestCase):
         self.assertEqual("false", app.attrib[ANDROID+"usesCleartextTraffic"])
         self.assertEqual("@xml/data_extraction_rules", app.attrib[ANDROID+"dataExtractionRules"])
         permissions = {p.attrib[ANDROID+"name"] for p in manifest.findall("uses-permission")}
-        self.assertNotIn("android.permission.INTERNET", permissions)
-        self.assertNotIn("android.permission.MANAGE_EXTERNAL_STORAGE", permissions)
+        expected = {"android.permission.INTERNET", "android.permission.ACCESS_NETWORK_STATE",
+                    "android.permission.ACCESS_COARSE_LOCATION", "android.permission.ACCESS_FINE_LOCATION",
+                    "android.permission.BLUETOOTH", "android.permission.BLUETOOTH_ADMIN",
+                    "android.permission.BLUETOOTH_SCAN", "android.permission.BLUETOOTH_CONNECT"}
+        self.assertEqual(expected, permissions)
+        for permission in manifest.findall("uses-permission"):
+            if permission.attrib[ANDROID+"name"] in {"android.permission.BLUETOOTH",
+                    "android.permission.BLUETOOTH_ADMIN", "android.permission.ACCESS_FINE_LOCATION"}:
+                self.assertEqual("30", permission.attrib[ANDROID+"maxSdkVersion"])
+        tools = "{http://schemas.android.com/tools}"
+        for receiver in ("androidx.work.impl.diagnostics.DiagnosticsReceiver",
+                         "androidx.profileinstaller.ProfileInstallReceiver"):
+            element = next((e for e in app.findall("receiver") if e.get(ANDROID+"name") == receiver), None)
+            self.assertIsNotNone(element)
+            self.assertEqual("remove", element.get(tools+"node"))
         for component in app:
             if component.tag in ("activity","activity-alias","service","receiver","provider"):
                 if component.attrib.get(ANDROID+"exported") == "true":

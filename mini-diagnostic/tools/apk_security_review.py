@@ -19,6 +19,12 @@ ALLOWED_PERMISSIONS = {
     "android.permission.ACCESS_FINE_LOCATION", "android.permission.BLUETOOTH_SCAN",
     "android.permission.BLUETOOTH_CONNECT",
     PACKAGE + ".DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
+    # Optional HTTPS account/research sync and coarse location chosen by the user.
+    "android.permission.INTERNET", "android.permission.ACCESS_NETWORK_STATE",
+    "android.permission.ACCESS_COARSE_LOCATION",
+    # WorkManager scheduler and OS-managed job execution.
+    "android.permission.WAKE_LOCK", "android.permission.RECEIVE_BOOT_COMPLETED",
+    "android.permission.FOREGROUND_SERVICE",
 }
 COMPONENTS = {"activity", "activity-alias", "service", "receiver", "provider"}
 CERT_LINE = re.compile(r"^Signer #([0-9]+) certificate SHA-256 digest: ([a-fA-F0-9]{64})$", re.M)
@@ -52,16 +58,25 @@ def inspect_manifest(xml):
                     "android.permission.ACCESS_FINE_LOCATION"} and perm.get(A + "maxSdkVersion") != "30":
             errors.append("LEGACY_PERMISSION_SCOPE:" + name)
     exported = []
+    job_service = "androidx.work.impl.background.systemjob.SystemJobService"
+    protected_job_services = 0
     for component in app:
         if component.tag not in COMPONENTS:
             continue
         name = component.get(A + "name", "")
         flag = component.get(A + "exported")
-        # Require explicit non-exported for everything except the launcher.
+        # Require explicit export status; only launcher and protected OS job service allowed.
         if flag not in ("true", "false"):
             errors.append("IMPLICIT_EXPORTED:" + name)
         if flag == "true":
-            exported.append((component.tag, name))
+            # The only non-launcher exception is the exact OS job service,
+            # protected by the signature-level BIND_JOB_SERVICE permission.
+            if component.tag == "service" and name == job_service and component.get(A + "permission") == "android.permission.BIND_JOB_SERVICE":
+                protected_job_services += 1
+                if protected_job_services > 1:
+                    errors.append("DUPLICATE_JOB_SERVICE")
+            else:
+                exported.append((component.tag, name))
         if component.get(A + "grantUriPermissions", "false") != "false":
             errors.append("URI_GRANTS:" + name)
         if component.find("grant-uri-permission") is not None:

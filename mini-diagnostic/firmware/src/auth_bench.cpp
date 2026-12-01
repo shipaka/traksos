@@ -13,7 +13,7 @@
 
 namespace {
 constexpr char SERVICE[]="7e625a30-5721-4cde-a84b-9e5fd1287410";
-constexpr char INPUT[]="7e625a31-5721-4cde-a84b-9e5fd1287410";
+constexpr char AUTH_INPUT_UUID[]="7e625a31-5721-4cde-a84b-9e5fd1287410";
 constexpr char SELECT[]="7e625a32-5721-4cde-a84b-9e5fd1287410";
 constexpr char PAGE[]="7e625a33-5721-4cde-a84b-9e5fd1287410";
 MiniAuth::Id id{};
@@ -99,7 +99,7 @@ void setup(){
     BLEDevice::init("TrakSOS Mini Auth Bench");
     auto* server=BLEDevice::createServer();server->setCallbacks(&events);
     auto* service=server->createService(BLEUUID(SERVICE),16);
-    auto* input=service->createCharacteristic(INPUT,BLECharacteristic::PROPERTY_WRITE);input->setCallbacks(&inputEvents);
+    auto* input=service->createCharacteristic(AUTH_INPUT_UUID,BLECharacteristic::PROPERTY_WRITE);input->setCallbacks(&inputEvents);
     auto* select=service->createCharacteristic(SELECT,BLECharacteristic::PROPERTY_WRITE);select->setCallbacks(&selectEvents);
     page=service->createCharacteristic(PAGE,BLECharacteristic::PROPERTY_READ);invalidate();
     service->start();

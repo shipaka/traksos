@@ -5,6 +5,21 @@ class AutocomTimedTraceTest {
     private val tx="0 TX 2A 32 30 41 0D"
     private val rx="12 RX 2A 43 44 50 2B 0D"
     private fun review(s:String)=AutocomTimedTrace.review(s,BenchCaptureTransport.BLUETOOTH)
+    private fun report(body: String) = listOf("Стенд Autocom: SPP подключён", AutocomTimedTrace.PROBE_HEADER, body, AutocomTimedTrace.PROBE_FOOTER).joinToString("\n")
+    @Test fun probeReportUsesItsOwnTimeout() {
+        val body = tx+"\n2000 RX 2A 43 44 50 2B 0D"
+        assertEquals("TIMEOUT",review(body).issue)
+        val r = AutocomTimedTrace.reviewProbeReport(report(body))
+        assertNull(r.issue)
+        assertEquals(2000L,r.observations.single().elapsedMs)
+        assertEquals(BenchCaptureTransport.BLUETOOTH,r.transport)
+    }
+    @Test fun rejectsTruncatedAndAmbiguousProbeReports() {
+        assertEquals("TRUNCATED_REPORT",AutocomTimedTrace.reviewProbeReport(report(tx+"\nЗапись ограничена: не все фрагменты включены.")).issue)
+        assertEquals("INVALID_REPORT_BOUNDARY",AutocomTimedTrace.reviewProbeReport(report(tx)+"\n"+report(rx)).issue)
+        assertEquals("INVALID_REPORT_BOUNDARY",AutocomTimedTrace.reviewProbeReport(AutocomTimedTrace.PROBE_HEADER+"\n"+tx).issue)
+        assertEquals("INCOMPLETE_TRACE",AutocomTimedTrace.reviewProbeReport(report(tx)).issue)
+    }
     @Test fun fragmentedResponseMeasuresFinalByte() {
         val r=review(tx+"\n12 RX 2A 43 44\n15 RX 50 2B 0D")
         assertNull(r.issue)

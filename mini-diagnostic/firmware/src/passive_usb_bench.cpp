@@ -15,7 +15,7 @@
 namespace {
 using namespace MiniPassive;
 constexpr char SERVICE[]="7e625a50-5721-4cde-a84b-9e5fd1287410";
-constexpr char INPUT[]="7e625a51-5721-4cde-a84b-9e5fd1287410";
+constexpr char PASSIVE_INPUT_UUID[]="7e625a51-5721-4cde-a84b-9e5fd1287410";
 constexpr char AUTH_SELECT[]="7e625a52-5721-4cde-a84b-9e5fd1287410";
 constexpr char AUTH_PAGE[]="7e625a53-5721-4cde-a84b-9e5fd1287410";
 constexpr char READY[]="7e625a54-5721-4cde-a84b-9e5fd1287410";
@@ -127,7 +127,7 @@ void setup(){
     BLEDevice::init("TrakSOS Passive USB Bench");
     auto* server=BLEDevice::createServer();server->setCallbacks(&events);
     auto* service=server->createService(BLEUUID(SERVICE),24);
-    service->createCharacteristic(INPUT,BLECharacteristic::PROPERTY_WRITE)->setCallbacks(&input);
+    service->createCharacteristic(PASSIVE_INPUT_UUID,BLECharacteristic::PROPERTY_WRITE)->setCallbacks(&input);
     service->createCharacteristic(AUTH_SELECT,BLECharacteristic::PROPERTY_WRITE)->setCallbacks(&authSelect);
     service->createCharacteristic(AUTH_PAGE,BLECharacteristic::PROPERTY_READ)->setCallbacks(&authRead);
     service->createCharacteristic(READY,BLECharacteristic::PROPERTY_READ)->setCallbacks(&readyRead);

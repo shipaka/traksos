@@ -19,7 +19,10 @@ public:
         size_t pos=6;
         if(!MiniKline::writeText(b,[&](const char* p,size_t n){
             if(n>bytes_.size()-2-pos)return false;
-            for(size_t i=0;i<n;++i)bytes_[pos++]=uint8_t(p[i]);return true;
+            for(size_t i=0;i<n;++i) {
+                bytes_[pos++]=uint8_t(p[i]);
+            }
+            return true;
         }))return false;
         bytes_[0]=0x4b;bytes_[1]=0x4c;bytes_[2]=1;bytes_[3]=0;
         const size_t n=pos-6;bytes_[4]=uint8_t(n);bytes_[5]=uint8_t(n>>8);

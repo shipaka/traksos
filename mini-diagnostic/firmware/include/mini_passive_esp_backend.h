@@ -49,9 +49,9 @@ public:
         if(route==Route::Iso11992||route==Route::Iso11898){
             CanConfig config{};
             if(!fixture_.canConfig(route,config)||config.disconnectedTx==config.rx)return false;
-            auto general=TWAI_GENERAL_CONFIG_DEFAULT(config.disconnectedTx,config.rx,TWAI_MODE_LISTEN_ONLY);
+            twai_general_config_t general=TWAI_GENERAL_CONFIG_DEFAULT(config.disconnectedTx,config.rx,TWAI_MODE_LISTEN_ONLY);
             general.tx_queue_len=0;general.rx_queue_len=64;
-            auto filter=TWAI_FILTER_CONFIG_ACCEPT_ALL();
+            twai_filter_config_t filter=TWAI_FILTER_CONFIG_ACCEPT_ALL();
             if(twai_driver_install(&general,&config.timing,&filter)!=ESP_OK)return false;
             canInstalled_=true;
             if(twai_start()==ESP_OK){canRunning_=true;ok=true;}
