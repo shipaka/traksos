@@ -103,3 +103,18 @@ export function formatRepairMean(value:Mean|Delta|null){
   const rounded=(abs+d/2n)/d;
   return (abs%d===0n?'':'≈ ')+formatRepairKopecks((n<0n?-rounded:rounded).toString());
 }
+
+export type RepairCostCapabilityView={accessRevision:string;options:RepairCostOption[]};
+export function decodeRepairCostCapability(raw:unknown,ownerId:string):RepairCostCapabilityView|null{
+  if(!obj(raw)||raw.enabled!==true||raw.organizationId!==ownerId||!key(raw.accessRevision)||
+    !Array.isArray(raw.options)||raw.options.length===0||raw.options.length>100)return null;
+  const options:RepairCostOption[]=[];
+  for(const item of raw.options){
+    if(!obj(item)||!key(item.cohortKey)||!key(item.label)||!key(item.workScopeId)||!key(item.vehicleClassId)||
+      !count(item.minimumSample)||item.minimumSample===0)return null;
+    options.push({cohortKey:item.cohortKey,label:item.label,workScopeId:item.workScopeId,
+      vehicleClassId:item.vehicleClassId,minimumSample:item.minimumSample});
+  }
+  if(!validRepairCostOptions(options))return null;
+  return {accessRevision:raw.accessRevision,options};
+}
