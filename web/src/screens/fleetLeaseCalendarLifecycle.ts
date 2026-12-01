@@ -9,7 +9,7 @@ export type LeaseCalendarRead=(context:LeaseCalendarContext)=>Promise<unknown>;
 const sameGrantEpoch=(a:LeaseCalendarContext,b:LeaseCalendarContext)=>
   a.actorId===b.actorId&&a.sessionEpoch===b.sessionEpoch&&a.scopeEpoch===b.scopeEpoch;
 const safeTime=(n:number)=>Number.isSafeInteger(n)&&n>=0;
-const REQUEST_MAX_MS=12_000;
+export const LEASE_CALENDAR_REQUEST_MAX_MS=12_000;
 
 /** Memory-only candidate. Parent owns live capability issuance and transport.
  * Parent generation is a monotonic grant revision; request generation below
@@ -49,6 +49,9 @@ export class FleetLeaseCalendarLifecycle {
   }
   expire(){
     const s=this.snapshot,now=this.clock();
+    if(s.loading&&(!safeTime(now)||now<s.nowMs||now-s.nowMs>=LEASE_CALENDAR_REQUEST_MAX_MS)){
+      this.clear(s.grant,false);return;
+    }
     if(s.envelope&&(!safeTime(now)||now<s.envelope.receivedAtMs||
       now-s.envelope.receivedAtMs>=LEASE_CALENDAR_MAX_AGE_MS))this.clear(s.grant,false);
   }
@@ -64,7 +67,7 @@ export class FleetLeaseCalendarLifecycle {
       const payload=await read({...context});
       if(serial!==this.serial)return;
       const now=this.clock();
-      if(!safeTime(now)||now<start||now-start>=REQUEST_MAX_MS){this.clear(grant,false);return;}
+      if(!safeTime(now)||now<start||now-start>=LEASE_CALENDAR_REQUEST_MAX_MS){this.clear(grant,false);return;}
       const envelope={context:{...context},receivedAtMs:now,payload};
       const decoded=leaseCalendarView(context,envelope,now,true);
       // Retain only validated, reconstructed fields; do not retain raw extras.
