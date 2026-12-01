@@ -34,7 +34,8 @@ enum class BulletinFamily(val title: String, val scope: String) {
     IVECO_EDC_BLINK_MS62_REFERENCE("Iveco EDC MS6.2 SW 5.x — блинк-коды (предварительно)","Вторичная таблица EDC с заголовком MS6.2 SW 5.x; сверить точный ЭБУ и версию. Только код лампы с точкой, не SPN/FMI. Не переносить на EDC7 или EDC17."),
     RENAULT_PREMIUM_DXI11_2009_ENGINE_OBS("Renault Premium DXi 11 2009 — MID 128","Наблюдавшиеся коды в опубликованном отчёте Delphi DS150E 2014R2, стр. 1–2. Не заводская полная таблица; точный ЭБУ и ПО неизвестны. Не переносить на другие модели."),
     RENAULT_PREMIUM_2009_EBS_BASIC_OBS("Renault Premium 2009 — MID 136 EBS Basic+","Отчёт Delphi DS150E 2014R2, стр. 2–4; конфигурация Basic+ 4x2 rigid с помощью трогания на уклоне. Наблюдавшиеся коды; не универсальная таблица EBS."),
-    RENAULT_PREMIUM_2009_AIR_DRYER_OBS("Renault Premium 2009 — MID 185 осушитель","Отчёт Delphi DS150E 2014R2, стр. 4; электронный осушитель. Наблюдавшиеся коды; не универсальная таблица APM.")
+    RENAULT_PREMIUM_2009_AIR_DRYER_OBS("Renault Premium 2009 — MID 185 осушитель","Отчёт Delphi DS150E 2014R2, стр. 4; электронный осушитель. Наблюдавшиеся коды; не универсальная таблица APM."),
+    DONGFENG_D310_CUMMINS_CHINA_IV("Dongfeng D310 / Cummins China IV","Dongfeng D310.K20R.H1108, стр. 171–178, Cummins China IV. Полный код FC + SPN/FMI по данной таблице. Русский перевод содержит противоречия; конкретный ЭБУ и версию сверить по заводской документации. Не универсальный Cummins.")
 }
 data class TruckBulletinCode(val family: BulletinFamily,val code: String,val description: String,val source: String)
 object TruckBulletinCatalog {
@@ -578,7 +579,7 @@ object TruckBulletinCatalog {
         TruckBulletinCode(BulletinFamily.MB_LEGACY_GS,"4442","Ход сцепления: КЗ на плюс","https://procarmanuals.com/mercedes-actros-gs-fault-codes"),
         TruckBulletinCode(BulletinFamily.MB_LEGACY_GS,"4443","Ход сцепления: сбой датчика","https://procarmanuals.com/mercedes-actros-gs-fault-codes"),
         TruckBulletinCode(BulletinFamily.MB_LEGACY_GS,"4444","Ход сцепления: вне допуска","https://procarmanuals.com/mercedes-actros-gs-fault-codes")
-    ) + CumminsAllisonReference.bulletinEntries + DafLegacyZfReference.entries + ManDafBodyBrakeReference.entries + ManZbrDafDmciReference.entries + ManEdcFfrReference.entries + IvecoRenaultReference.entries
+    ) + CumminsAllisonReference.bulletinEntries + DafLegacyZfReference.entries + ManDafBodyBrakeReference.entries + ManZbrDafDmciReference.entries + ManEdcFfrReference.entries + IvecoRenaultReference.entries + DongfengCumminsChinaIvReference.entries
     init { require(entries.distinctBy{it.family to it.code}.size==entries.size) }
     // Preserve all code components. No conversion of P-code suffixes or MID/PID to SPN.
     fun lookup(family: BulletinFamily,input: String): TruckBulletinCode? {

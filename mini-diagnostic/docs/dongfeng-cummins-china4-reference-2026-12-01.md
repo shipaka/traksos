@@ -1,0 +1,5 @@
+# Dongfeng D310 / Cummins China IV — 2026-12-01
+
+All 153 rows of D310.K20R.H1108 printed pp.171–178 (PDF indices 176–183) visually checked: https://xn--80aa9af6bk.xn--p1ai/dfmanual.pdf. Store literal FC/SPN/FMI triples. Source Russian translation contains inconsistent polarity/direction and unclear labels; use neutral short subsystem descriptions with uncertainty where needed. FC197 SPN111 FMI18 in this table differs from another application; do not generalize. Service event FC649 is not a physical fault. China IV not equated to Euro IV, no vehicle model/software inference. Source copy and publication rights require review.
+
+Added 153 qualified lookup keys, expected combined snapshot 3149 based on previous expected 2996. Specialist TechBase source link, distinct export format, regression tests. No server ingestion, active I/O, CI execution claim or merge. Stacked on #408. FAW/Foton/JAC and remaining Weichai expansion still pending.
