@@ -44,6 +44,9 @@ import { StatsService } from './services/stats.ts';
 import { OpsService } from './services/ops.ts';
 import { OnsiteService } from './services/onsite.ts';
 import { ServiceCenters } from './services/service.ts';
+import { NightAgreementService } from './services/stoNightAgreement.ts';
+import { PgNightAgreementStore, type VersionedNightPolicy } from './services/stoNightAgreementPg.ts';
+import { registerStoNightAgreementRoutes } from './http/stoNightAgreementRoutes.ts';
 import { PublicPartnerMap } from './services/publicPartnerMap.ts';
 import { FleetService } from './services/fleet.ts';
 import { clientCalendar, performerCalendar } from './services/clientCalendar.ts';
@@ -80,6 +83,8 @@ export interface Deps {
   now?: () => Date;
   /** Server-controlled route ETA, never supplied by a performer or a client. */
   verifiedRoadEta?: VerifiedRoadEta;
+  /** Explicit approved policy and schema attestation; absent by default. */
+  stoNightAgreement?: {schemaReady:true; policy:VersionedNightPolicy};
 }
 
 const money = z.number().int().nonnegative();
@@ -170,6 +175,9 @@ export function createApp(d: Deps) {
   centers.onDispute = (p) => moderation.open({ kind: 'dispute', title: p.title, text: p.text, openedBy: p.userId, targetId: p.targetId, bookingId: p.bookingId, ticketId: p.ticketId, priority: 1 });
 
   const r = new Router();
+  const stoNightAgreement=!config.sandboxInstance&&d.db.driver==='pg'&&d.stoNightAgreement?.schemaReady===true
+    ?new NightAgreementService(new PgNightAgreementStore(d.db,d.stoNightAgreement.policy)):null;
+  if(stoNightAgreement)registerStoNightAgreementRoutes(r,{enabled:true,service:stoNightAgreement});
   // Public network coverage is opt-in, stationary-only and actually verified.
   // All existing entries default to private; no current mobile performer GPS.
   r.get('/api/public/partner-map', false, () => publicPartnerMap.list());
@@ -1348,7 +1356,15 @@ export function createApp(d: Deps) {
   }), c.body));
   });
   r.get('/api/bookings', true, (c: AuthedCtx) => centers.myBookings(c.user));
-  r.get('/api/bookings/:id', true, (c: AuthedCtx) => centers.booking(c.user, c.params.id));
+  r.get('/api/bookings/:id', true, async (c: AuthedCtx) => {
+    const booking=await centers.booking(c.user,c.params.id);
+    if(!stoNightAgreement)return booking;
+    const token=bearer(c.req);
+    if(!token)return booking;
+    const scope=await stoNightAgreement.read(sha256(token),c.params.id).catch(()=>null);
+    if(!scope||scope.party!==(booking.mine?'station':'customer'))return booking;
+    return {...booking,stoNightAgreementEnabled:true};
+  });
   r.post('/api/bookings/:id/answer', true, (c: AuthedCtx) => centers.answer(c.user, c.params.id, parse(z.object({ text: z.string().min(2).max(500) }), c.body).text));
   r.post('/api/bookings/:id/cancel', true, (c: AuthedCtx) => centers.cancel(c.user, c.params.id));
   r.post('/api/bookings/:id/confirm', true, (c: AuthedCtx) => centers.confirm(c.user, c.params.id, parse(z.object({
