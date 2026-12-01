@@ -1,5 +1,7 @@
 import type { Db } from '../db/index.ts';
 import { bad, forbidden, type AuthUser } from '../http/router.ts';
+import { fleetMaintenanceCalendar } from './fleetMaintenanceCalendar.ts';
+import { componentMaintenanceCalendar, type ComponentCalendarSource } from './componentMaintenanceCalendar.ts';
 
 const DAY = 86400_000;
 function dayValue(value: string | null): number {
@@ -19,7 +21,7 @@ function calendarRange(from:string|null,to:string|null){
  * Days are Moscow civil dates; the last requested day is inclusive.
  * Use the same live fleet linkage as the existing customer booking/order lists.
  */
-export async function clientCalendar(db: Db, user: AuthUser, from: string | null, to: string | null) {
+export async function clientCalendar(db: Db, user: AuthUser, from: string | null, to: string | null, componentSource?:ComponentCalendarSource, manualMaintenanceEnabled=false) {
   if (!user.roles.some(role => role === 'client' || role === 'driver')) throw forbidden();
   calendarRange(from,to);
   // One statement/snapshot: a revoked driver assignment cannot authorize a subsequent read.
@@ -68,7 +70,10 @@ export async function clientCalendar(db: Db, user: AuthUser, from: string | null
     ) calendar
     order by day, coalesce(confirmed_time, requested_time, ''), starts_at nulls first, kind, id
     limit 501`, [user.id, from, to]);
-  return { timezone: 'Europe/Moscow', from, to, items: items.slice(0, 500), truncated: items.length > 500 };
+  const maintenanceDates = manualMaintenanceEnabled ? await fleetMaintenanceCalendar(db, user.id, from!, to!) : undefined;
+  const componentDates=await componentMaintenanceCalendar(db,user,from!,to!,componentSource);
+  return { timezone: 'Europe/Moscow', from, to, items: items.slice(0, 500), truncated: items.length > 500, ...(maintenanceDates===undefined?{}:{maintenanceDates}),
+    ...(componentDates===undefined?{}:{componentDates}) };
 }
 
 
