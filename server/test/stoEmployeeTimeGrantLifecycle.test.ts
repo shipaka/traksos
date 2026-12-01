@@ -10,7 +10,7 @@ const scope={stationId:station,employeeId:employee,proposalId:proposal,bookingId
 const invite={...scope,action:'propose',fromMs:100,toMs:1000};
 type Proposal={id:string;station_id:string;employee_id:string;booking_id:string|null;owner_id:string;from_ms:string;to_ms:string;state:string;accepted_at_ms:string|null};
 function fixture(){
-  const state={now:200,live:true,session:true,owner,booking:true,p:null as Proposal|null,grants:0,revocations:0,
+  const state={now:200,live:true,session:true,target:true,owner,booking:true,p:null as Proposal|null,grants:0,revocations:0,
     membership:null as null|{owner_id:string;from_ms:string;to_ms:string;accepted_at_ms:string;revoked_at_ms:null}};
   const q={
     async query(sql:string){if(sql.includes('pg_advisory'))return [];
@@ -32,7 +32,7 @@ function fixture(){
     },
   } as unknown as Queryable;
   const db={driver:'pg',tx:async<T>(f:(q:Queryable)=>Promise<T>)=>f(q)} as unknown as Db;
-  const service=new StoEmployeeTimeGrantLifecycle(db);
+  const service=new StoEmployeeTimeGrantLifecycle(db,{allowProposal:async()=>state.target});
   return {state,run:(who:string,c:unknown)=>service.execute(actor(who),c)};
 }
 test('only strict proposal commands, no injected owner or session',()=>{
@@ -86,4 +86,13 @@ test('booking assignment requires current accepted membership and exact booking'
 test('owner change prevents previous invitation acceptance',async()=>{
   const f=fixture();await f.run(owner,invite);f.state.owner=id(9);
   await assert.rejects(f.run(employee,{...scope,action:'accept'}),/Нет доступа/);
+});
+
+test('unverified or withdrawn target authority denies new proposals and exact replay',async()=>{
+  const f=fixture();f.state.target=false;
+  await assert.rejects(f.run(owner,invite),/Нет доступа/);
+  assert.equal(f.state.p,null);
+  f.state.target=true;await f.run(owner,invite);
+  f.state.target=false;await assert.rejects(f.run(owner,invite),/Нет доступа/);
+  assert.equal(f.state.grants,0);
 });
