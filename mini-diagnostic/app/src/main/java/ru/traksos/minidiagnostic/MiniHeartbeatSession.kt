@@ -47,6 +47,12 @@ internal class MiniHeartbeatSession(key:ByteArray,private val phoneSide:Boolean,
         if(!phoneSide||received==0L||!tick(now)){close();return null}
         return try{MiniPassiveAuthenticated.verify(secret,expected,packet)}finally{close()}
     }
+    // Final download only: transfer the verification key to a bounded one-use
+    // receiver and revoke heartbeat immediately. No capture or command authority.
+    @Synchronized fun beginPassiveTransfer(now:Long,expected:MiniPassivePath):MiniPassivePageReceiver?{
+        if(!phoneSide||received==0L||!tick(now)){close();return null}
+        return MiniPassivePageReceiver(secret,expected,now).also{close()}
+    }
     @Synchronized fun next(now:Long):ByteArray? {
         if(!tick(now))return null
         if(sent>=0xffffffffL){close();return null}
