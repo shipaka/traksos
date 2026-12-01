@@ -3,8 +3,8 @@ import type {Db, Queryable} from '../db/index.ts';
 export interface InviteHintScope {
   readonly performerId:string;
   readonly completedOrderId:string;
-  /** Server-side session identifier, never taken from an arbitrary client body. */
-  readonly sessionId:string;
+  /** Internal SHA-256 of the authenticated bearer, never a body/query field. */
+  readonly sessionHash:string;
 }
 export interface InviteHintPolicy {
   enabled:boolean;
@@ -42,7 +42,8 @@ export class NextWorkExistingInviteHint {
     if(this.policy.enabled!==true||this.db.driver!=='pg')return hidden();
     const window=this.policy.completionWindowMs;
     if(!Number.isSafeInteger(window)||window<=0||!uuid(scope.performerId)||
-      !uuid(scope.completedOrderId)||!uuid(scope.sessionId))return hidden();
+      !uuid(scope.completedOrderId)||typeof scope.sessionHash!=='string'||
+      !/^[0-9a-f]{64}$/.test(scope.sessionHash))return hidden();
     const x=Object.freeze({...scope});
     return this.db.tx(async q=>{
       const read=async(dispatchId:string|null)=>q.one<Evidence>(`
@@ -54,7 +55,11 @@ export class NextWorkExistingInviteHint {
         join orders o on o.id=d.order_id
         join orders c on c.id=$2
         join performer_profiles p on p.user_id=d.performer_id
+        join users u on u.id=d.performer_id
+        join sessions s on s.user_id=u.id and s.token_hash=$5
         where d.performer_id=$1 and c.performer_id=$1
+          and s.expires_at>clock_timestamp() and u.status='active'
+          and 'master'=any(u.roles) and u.admin_preview_until is null
           and c.status='completed' and c.completed_at is not null
           and c.completed_at<=clock_timestamp()
           and c.completed_at+$3::bigint*interval '1 millisecond'>clock_timestamp()
@@ -67,7 +72,7 @@ export class NextWorkExistingInviteHint {
             and busy.status in ('accepted','en_route','arrived','working','awaiting_confirmation'))
           and not exists(select 1 from performer_time_reservations r where r.performer_id=$1
             and r.status='confirmed' and r.ends_at>clock_timestamp())
-        order by d.sent_at,d.id limit 1`,[x.performerId,x.completedOrderId,window,dispatchId]);
+        order by d.sent_at,d.id limit 1`,[x.performerId,x.completedOrderId,window,dispatchId,x.sessionHash]);
       const first=await read(null);
       if(!first||!uuid(first.dispatch_id)||!uuid(first.order_id)||
         first.order_id===x.completedOrderId)return hidden();
