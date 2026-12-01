@@ -18,6 +18,60 @@ concurrency:
   # Only the newest source revision should build.
   cancel-in-progress: true
 jobs:
+  autocom-windows-kit:
+    runs-on: windows-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Test capture and evidence helpers on Windows
+        working-directory: mini-diagnostic
+        run: |
+          python -m unittest discover -s tools -p 'test_autocom*.py'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m unittest discover -s tools -p 'test_analyze_autocom_usb.py'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m unittest discover -s tools -p 'test_*autocom_usb*.py'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Check standalone kit dependencies
+        working-directory: mini-diagnostic
+        run: |
+          $files = @(
+            "record_autocom_startup.cmd",
+            "autocom_startup_wizard.py",
+            "autocom_capture_wizard.py",
+            "record_autocom_usb.py",
+            "autocom_usb_evidence_review.py",
+            "review_autocom_usb_setup.py",
+            "audit_autocom_usb_completion.py",
+            "compare_autocom_usb_setup.py",
+            "analyze_autocom_usb.py",
+            "README_AUTOCOM_STARTUP_RU.txt"
+          )
+          New-Item -ItemType Directory -Path autocom-windows-kit -ErrorAction Stop | Out-Null
+          foreach ($file in $files) {
+            Copy-Item (Join-Path tools $file) autocom-windows-kit -ErrorAction Stop
+          }
+          Push-Location autocom-windows-kit
+          try {
+            python -B autocom_usb_evidence_review.py --help
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            python -B record_autocom_usb.py --help
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          } finally {
+            Pop-Location
+          }
+      - name: Upload standalone Windows capture kit
+        uses: actions/upload-artifact@v4
+        with:
+          name: traksos-autocom-windows-kit
+          path: mini-diagnostic/autocom-windows-kit/
+          if-no-files-found: error
+          retention-days: 7
   demo:
     runs-on: ubuntu-latest
     timeout-minutes: 25
