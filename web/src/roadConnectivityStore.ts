@@ -1,3 +1,4 @@
+import {type LocalFence,localCurrent,requireLocalCurrent,watchLocalFence} from './roadConnectivityLocalFence.ts';
 import { type ConnectivityNote, type NoteScope, scopeKey, parseNote, sameNote } from './roadConnectivityNote.ts';
 const DB_NAME = 'traksos-road-connectivity';
 const STORE = 'pending';
@@ -13,41 +14,51 @@ function open(): Promise<IDBDatabase> {
   });
 }
 async function transaction<T>(mode: IDBTransactionMode,
-  work: (store: IDBObjectStore, result: (value: T) => void, abort: () => void) => void): Promise<T> {
+  work: (store: IDBObjectStore, result: (value: T) => void, abort: () => void, current:()=>boolean) => void,
+  fence?:LocalFence): Promise<T> {
+  if(fence)requireLocalCurrent(fence);
   const db = await open();
   try {
-    return await new Promise<T>((resolve, reject) => {
+    if(fence)requireLocalCurrent(fence);
+    const result=await new Promise<T>((resolve, reject) => {
       const tx = db.transaction(STORE, mode);
       let value: T;
-      tx.oncomplete = () => resolve(value);
-      tx.onerror = tx.onabort = () => reject(tx.error ?? new Error('Local note operation failed'));
-      try { work(tx.objectStore(STORE), next => { value = next; }, () => tx.abort()); }
-      catch (err) { tx.abort(); reject(err); }
+      const current=()=>!fence||localCurrent(fence);
+      const abort=()=>{try{tx.abort();}catch{/* already finished */}};
+      const stop=fence?watchLocalFence(fence,abort):()=>{};
+      tx.oncomplete = () => {stop();resolve(value);};
+      tx.onerror = tx.onabort = () => {stop();reject(tx.error ?? new Error('Local note operation failed'));};
+      try { if(!current()){abort();return;} work(tx.objectStore(STORE), next => { value = next; }, abort,current); }
+      catch (err) { stop();abort();reject(err); }
     });
+    if(fence)requireLocalCurrent(fence);
+    return result;
   } finally { db.close(); }
 }
-export async function readPending(scope: NoteScope): Promise<ConnectivityNote | null> {
+export async function readPending(scope: NoteScope,fence:LocalFence): Promise<ConnectivityNote | null> {
   const key = scopeKey(scope);
-  return transaction('readonly', (store, result, abort) => {
+  return transaction('readonly', (store, result, abort, current) => {
     const req = store.get(key);
     req.onsuccess = () => {
+      if(!current()){abort();return;}
       if (req.result === undefined) { result(null); return; }
       const note = parseNote(req.result.note, scope);
       if (!note) { abort(); return; }
       result(note);
     };
-  });
+  },fence);
 }
 /** A single unresolved note per order and account. Never overwrite an uncertain
  * send or let concurrent tabs create different IDs for the same pending note. */
 export async function savePending(scope: NoteScope, note: ConnectivityNote,
-  stillCurrent:()=>boolean=()=>true): Promise<ConnectivityNote> {
+  fence:LocalFence): Promise<ConnectivityNote> {
   const key = scopeKey(scope);
   const clean = parseNote(note, scope);
-  if (!clean || !stillCurrent()) throw new Error('Invalid local note or session');
-  return transaction('readwrite', (store, result, abort) => {
+  if (!clean || !localCurrent(fence)) throw new Error('Invalid local note or session');
+  return transaction('readwrite', (store, result, abort, current) => {
     const req = store.get(key);
     req.onsuccess = () => {
+      if(!current()){abort();return;}
       if (req.result !== undefined) {
         const previous = parseNote(req.result.note, scope);
         if (!previous || !sameNote(previous, clean)) { abort(); return; }
@@ -55,28 +66,29 @@ export async function savePending(scope: NoteScope, note: ConnectivityNote,
       }
       const count = store.count();
       count.onsuccess = () => {
-        if (!stillCurrent() || count.result >= MAX_PENDING) { abort(); return; }
+        if (!current() || count.result >= MAX_PENDING) { abort(); return; }
         store.add({ key, note: clean } satisfies Row);
         result(clean);
       };
     };
-  });
+  },fence);
 }
 /** CAS removal: a late response from another tab cannot erase a newer note.
  * Caller must first verify the authenticated server acknowledgement. */
-export async function clearConfirmed(scope: NoteScope, note: ConnectivityNote): Promise<boolean> {
+export async function clearConfirmed(scope: NoteScope, note: ConnectivityNote,fence:LocalFence): Promise<boolean> {
   const key = scopeKey(scope);
   if (!parseNote(note, scope)) throw new Error('Invalid local note');
-  return transaction('readwrite', (store, result, abort) => {
+  return transaction('readwrite', (store, result, abort, current) => {
     const req = store.get(key);
     req.onsuccess = () => {
+      if(!current()){abort();return;}
       if (req.result === undefined) { result(false); return; }
       const current = parseNote(req.result.note, scope);
       if (!current) { abort(); return; }
       if (!sameNote(current, note)) { result(false); return; }
       store.delete(key); result(true);
     };
-  });
+  },fence);
 }
 /** Required account logout/withdrawal cleanup hook; parent must invoke it.
  * Only matching account keys are removed, without reading note contents. */
