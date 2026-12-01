@@ -178,7 +178,9 @@ export function createApp(d: Deps) {
   const r = new Router();
   const entranceEnabled = d.stoEntranceCorrectionsEnabled === true && !config.sandboxInstance;
   const directoryEntranceEnabled=entranceEnabled && d.stoDirectoryEntranceCorrectionsEnabled===true;
-  registerStoEntranceCorrectionRoutes(r, new StoEntranceCorrections(d.db, entranceEnabled,directoryEntranceEnabled), entranceEnabled,directoryEntranceEnabled);
+  const entranceCorrections=new StoEntranceCorrections(d.db, entranceEnabled,directoryEntranceEnabled);
+  r.get('/api/admin/service-entrance-correction-capability',['admin','moderator'],(c:AuthedCtx)=>entranceCorrections.staffCapability(c.user));
+  registerStoEntranceCorrectionRoutes(r, entranceCorrections, entranceEnabled,directoryEntranceEnabled);
   // Public network coverage is opt-in, stationary-only and actually verified.
   // All existing entries default to private; no current mobile performer GPS.
   r.get('/api/public/partner-map', false, () => publicPartnerMap.list());
