@@ -62,6 +62,8 @@ async function transaction<T>(mode:IDBTransactionMode,
       const abort=()=>{try{tx.abort();}catch{/* commit may already have occurred */}};
       guard.onCancel(abort);
       tx.oncomplete=()=>{
+        // A committed write may have changed state even if the caller timed out.
+        if(mode==='readwrite')notifyRoadLocalWake();
         if(!guard.active())return;
         if(!hasValue){reject(Error('Local note result unavailable'));return;}
         resolve(value);
@@ -263,6 +265,5 @@ export async function revokeRoadLocalSession(session:RoadLocalSession):Promise<n
       c.continue();
     };
   });
-  notifyRoadLocalWake();
   return removedCount;
 }
