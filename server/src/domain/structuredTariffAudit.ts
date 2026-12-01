@@ -4,7 +4,8 @@ import {PER_SIDE_FEE_CAP} from './money.ts';
 // Proposed internal comparison contract. No approval or tariff authority is implied.
 // Values are copied from the canonical effective settings; never set from this module.
 export const STRUCTURED_TARIFF_EDITION='traksos-tariff-rules-v1';
-type Scalar=number|boolean|string|null;
+export type TariffScalar=number|boolean|string|null;
+type Scalar=TariffScalar;
 const rules={
   'client.feePct':(s:Settings)=>s.fees.clientFeePct,
   'performer.commissionPct':(s:Settings)=>s.fees.performerCommissionPct,
@@ -58,7 +59,8 @@ const rules={
 } satisfies Record<string,(s:Settings)=>Scalar|undefined>;
 export type TariffRuleId=keyof typeof rules;
 const ids=Object.keys(rules) as TariffRuleId[];
-function valid(id:TariffRuleId,v:unknown):v is Scalar {
+export const isTariffRuleId=(id:string):id is TariffRuleId=>Object.hasOwn(rules,id);
+export function validTariffRule(id:TariffRuleId,v:unknown):v is Scalar {
   if(id==='performer.freeUntil'){
     if(v===null)return true;
     if(typeof v!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(v))return false;
@@ -77,7 +79,7 @@ export function projectTariffRules(s:Settings):Partial<Record<TariffRuleId,Scala
   for(const id of ids){
     let value:unknown;
     try{value=rules[id](s);}catch{continue;}
-    if(valid(id,value))values[id]=value;
+    if(validTariffRule(id,value))values[id]=value;
   }
   return values;
 }
@@ -99,7 +101,7 @@ export function compareTariffCandidate(s:Settings,candidate:ApprovedTariffCandid
   const rows=ids.map(id=>{
     const now=current[id];
     const expected=usable&&Object.hasOwn(candidate!.values,id)?candidate!.values[id]:undefined;
-    const status=!valid(id,now)?'current_unknown':!valid(id,expected)?'reference_unknown':now===expected?'matching':'different';
+    const status=!validTariffRule(id,now)?'current_unknown':!validTariffRule(id,expected)?'reference_unknown':now===expected?'matching':'different';
     return {id,status};
   });
   return {rows,referenceAvailable:usable,
