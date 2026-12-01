@@ -77,6 +77,8 @@ import { config, isProd } from './config.ts';
 export interface Deps {
   /** Explicit candidate only; requires separately applied and reviewed schema. */
   stoEntranceCorrectionsEnabled?: boolean;
+  /** Requires the canonical directory migrations AND shared correction extension. */
+  stoDirectoryEntranceCorrectionsEnabled?: boolean;
   db: Db;
   sms: SmsProvider;
   push: PushProvider;
@@ -175,7 +177,8 @@ export function createApp(d: Deps) {
 
   const r = new Router();
   const entranceEnabled = d.stoEntranceCorrectionsEnabled === true && !config.sandboxInstance;
-  registerStoEntranceCorrectionRoutes(r, new StoEntranceCorrections(d.db, entranceEnabled), entranceEnabled);
+  const directoryEntranceEnabled=entranceEnabled && d.stoDirectoryEntranceCorrectionsEnabled===true;
+  registerStoEntranceCorrectionRoutes(r, new StoEntranceCorrections(d.db, entranceEnabled,directoryEntranceEnabled), entranceEnabled,directoryEntranceEnabled);
   // Public network coverage is opt-in, stationary-only and actually verified.
   // All existing entries default to private; no current mobile performer GPS.
   r.get('/api/public/partner-map', false, () => publicPartnerMap.list());
