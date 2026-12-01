@@ -12,18 +12,27 @@ const instant = z.string().refine(v => {
 });
 const coverage = z.enum(['complete','partial','unavailable']);
 const safeKm = z.number().int().safe().nonnegative();
-const scope = z.object({
+export const repairMileageScopeSchema = z.object({
   payerId: uuid, period: z.object({from:instant,to:instant}).strict(), asOf: instant,
   vehicles: z.array(z.object({vehicleId:uuid,ownershipEpoch:key}).strict()).max(5000),
 }).strict();
 const boundary = z.object({
   at:instant, km:safeKm, continuityId:key, confirmedAt:instant,
 }).strict();
+// Observed posting registers are deliberately separate from canonical repair allocations.
+// A null total means no matching posting, not zero spend. Do not combine registers.
+const register = z.object({count:z.number().int().min(0).max(10000),
+  grossKopecks:z.string().regex(/^(0|[1-9]\\d{0,29})$/).nullable(),
+  refundKopecks:z.string().regex(/^(0|[1-9]\\d{0,29})$/).nullable(),
+}).strict().refine(v=>v.count===0?v.grossKopecks===null&&v.refundKopecks===null:
+  v.grossKopecks!==null&&v.refundKopecks!==null&&BigInt(v.grossKopecks)+BigInt(v.refundKopecks)>0n);
+const postedRegisters = z.object({technicalOrders:register,workshop:register}).strict();
 const vehicleEvidence = z.object({
   payerId:uuid, vehicleId:uuid, ownershipEpoch:key,
   from:instant, to:instant,
   distanceCoverage:coverage, expenseCoverage:coverage,
   start:boundary.nullable(), end:boundary.nullable(),
+  posted:postedRegisters.optional(),
 }).strict();
 const allocation = z.object({
   canonicalLineId:key, payerId:uuid, vehicleId:uuid, ownershipEpoch:key,
@@ -35,7 +44,7 @@ const snapshot = z.object({
   vehicles:z.array(vehicleEvidence).max(5000),
   allocations:z.array(allocation).max(100000),
 }).strict();
-export type RepairMileageScope = z.infer<typeof scope>;
+export type RepairMileageScope = z.infer<typeof repairMileageScopeSchema>;
 export type RepairMileageSnapshot = z.infer<typeof snapshot>;
 const invalid = (): never => { throw Error('invalid_repair_mileage_evidence'); };
 
@@ -53,7 +62,7 @@ function safeMoney(s: string): number {
 // Complete distance requires verified uninterrupted odometer history.
 // A missing vehicle evidence row means missing coverage, never zero cost.
 export function projectFleetRepairMileage(granted: RepairMileageScope, raw: unknown) {
-  const g = scope.safeParse(granted), s = snapshot.safeParse(raw);
+  const g = repairMileageScopeSchema.safeParse(granted), s = snapshot.safeParse(raw);
   if (!g.success || !s.success) return invalid();
   const {payerId,period,asOf,vehicles} = g.data;
   if (period.from >= period.to || period.to > asOf ||
@@ -72,6 +81,8 @@ export function projectFleetRepairMileage(granted: RepairMileageScope, raw: unkn
           b.at < period.from || b.at > period.to)) return invalid();
     }
     if (v.distanceCoverage === 'unavailable' && (v.start || v.end)) return invalid();
+    // This adapter's observed-only mode cannot assert a complete repair ledger.
+    if(v.posted&&v.expenseCoverage!=='partial')return invalid();
     records.set(v.vehicleId,v);
   }
   const lines = new Map<string,VehicleRepairSlice['allocations'][number][]>();
@@ -95,10 +106,14 @@ export function projectFleetRepairMileage(granted: RepairMileageScope, raw: unkn
     const end = trusted && v.end ? {at:v.end.at,km:v.end.km,continuityId:v.end.continuityId,confirmed:true} : null;
     return {vehicleId,start,end,expensesComplete:v?.expenseCoverage === 'complete',allocations:lines.get(vehicleId) ?? []};
   });
+  const hasPosted=[...records.values()].some(v=>v.posted!==undefined);
+  if(hasPosted&&(records.size!==vehicles.length||[...records.values()].some(v=>!v.posted)||s.data.allocations.length))return invalid();
   const result = fleetRepairCostPerKm(period satisfies ReportPeriod,slices);
   // Only projected aggregate/vehicle results cross the service boundary. Never
   // serialize raw lines, evidence identities, payer or ownership epoch.
-  return {...result,asOf,sourceCoverage:vehicles.map(({vehicleId})=>({
+  return {...result,asOf,...(hasPosted?{postedObservations:{coverage:'partial' as const,bankVerified:false as const,
+    combinedTotalKopecks:null,vehicles:vehicles.map(({vehicleId})=>({vehicleId,...records.get(vehicleId)!.posted!}))}}:{}),
+    sourceCoverage:vehicles.map(({vehicleId})=>({
     vehicleId,
     distance:records.get(vehicleId)?.distanceCoverage ?? 'unavailable',
     expenses:records.get(vehicleId)?.expenseCoverage ?? 'unavailable',

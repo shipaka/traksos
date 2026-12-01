@@ -17,7 +17,9 @@ const reasonLabels={
 } as const;
 type Reason=keyof typeof reasonLabels;
 type Coverage='complete'|'partial'|'unavailable';
-type Row={vehicleId:string;distanceKm:number|null;repairCostKopecks:number|null;
+type PostedRegister={count:number;grossKopecks:string|null;refundKopecks:string|null};
+export type PostedObservation={technicalOrders:PostedRegister;workshop:PostedRegister};
+type Row={vehicleId:string;posted?:PostedObservation;distanceKm:number|null;repairCostKopecks:number|null;
   kopecksPer1000Km:number|null;included:boolean;reasons:Reason[];distance:Coverage;expenses:Coverage};
 type Period={calendar:MileageWindow;rows:Row[];complete:boolean;includedCount:number;
   selectedCount:number;includedCostKopecks:number;includedDistanceKm:number;kopecksPer1000Km:number|null};
@@ -26,6 +28,17 @@ const obj=(x:unknown):x is Record<string,unknown>=>x!==null&&typeof x==='object'
 const uuid=(x:unknown):x is string=>typeof x==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(x);
 const nat=(x:unknown):x is number=>typeof x==='number'&&Number.isSafeInteger(x)&&x>=0;
 const nullable=(x:unknown):x is number|null=>x===null||nat(x);
+const moneyText=(x:unknown):x is string=>typeof x==='string'&&/^(0|[1-9]\\d{0,29})$/.test(x);
+function decodeRegister(x:unknown):PostedRegister|null{
+  if(!obj(x)||Object.keys(x).length!==3||!nat(x.count)||x.count>10000)return null;
+  if(x.count===0)return x.grossKopecks===null&&x.refundKopecks===null?{count:0,grossKopecks:null,refundKopecks:null}:null;
+  if(!moneyText(x.grossKopecks)||!moneyText(x.refundKopecks)||BigInt(x.grossKopecks)+BigInt(x.refundKopecks)===0n)return null;
+  return {count:x.count,grossKopecks:x.grossKopecks,refundKopecks:x.refundKopecks};
+}
+export function formatPostedMoney(s:string){
+  if(!moneyText(s))throw Error('invalid posted money');const n=BigInt(s);
+  return (n/100n).toString().replace(/\\B(?=(\\d{3})+(?!\\d))/g,' ')+','+(n%100n).toString().padStart(2,'0')+' ₽';
+}
 const coverage=(x:unknown):x is Coverage=>x==='complete'||x==='partial'||x==='unavailable';
 const reason=(x:unknown):x is Reason=>typeof x==='string'&&Object.hasOwn(reasonLabels,x);
 const instant=(x:unknown):x is string=>typeof x==='string'&&Number.isFinite(Date.parse(x))&&new Date(Date.parse(x)).toISOString()===x;
@@ -71,6 +84,19 @@ export function decodeMileageReport(raw:unknown,r:MileageRequest,ownerId:string)
         !coverage(c.distance)||!coverage(c.expenses))return null;
       scopes.set(c.vehicleId,{distance:c.distance,expenses:c.expenses});
     }
+    const posted=new Map<string,PostedObservation>();
+    if(t.postedObservations!==undefined){
+      const p=t.postedObservations;
+      if(!obj(p)||Object.keys(p).length!==4||p.coverage!=='partial'||p.bankVerified!==false||p.combinedTotalKopecks!==null||
+        !Array.isArray(p.vehicles)||p.vehicles.length!==r.vehicleIds.length)return null;
+      for(const row of p.vehicles){
+        if(!obj(row)||Object.keys(row).length!==3||!uuid(row.vehicleId)||!scopes.has(row.vehicleId)||posted.has(row.vehicleId)||
+          scopes.get(row.vehicleId)!.expenses!=='partial')return null;
+        const technicalOrders=decodeRegister(row.technicalOrders),workshop=decodeRegister(row.workshop);
+        if(!technicalOrders||!workshop)return null;
+        posted.set(row.vehicleId,{technicalOrders,workshop});
+      }
+    }
     const rows:Row[]=[],seen=new Set<string>();
     let km=0n,cost=0n,count=0;
     for(const v of t.rows){
@@ -87,7 +113,8 @@ export function decodeMileageReport(raw:unknown,r:MileageRequest,ownerId:string)
       }else if(!v.reasons.length||v.kopecksPer1000Km!==null||(v.distanceKm!==null&&v.repairCostKopecks!==null))return null;
       seen.add(v.vehicleId);
       rows.push({vehicleId:v.vehicleId,distanceKm:v.distanceKm,repairCostKopecks:v.repairCostKopecks,
-        kopecksPer1000Km:v.kopecksPer1000Km,included:v.included,reasons:[...v.reasons] as Reason[],...c});
+        kopecksPer1000Km:v.kopecksPer1000Km,included:v.included,reasons:[...v.reasons] as Reason[],...c,
+        ...(posted.has(v.vehicleId)?{posted:posted.get(v.vehicleId)!}:{})});
     }
     const f=t.fleet,complete=count===rows.length;
     if(f.selectedCount!==rows.length||f.includedCount!==count||f.excludedCount!==rows.length-count||

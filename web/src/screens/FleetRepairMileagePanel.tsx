@@ -1,5 +1,5 @@
 import {decodeMileageReport,formatMileageMoney,mileageDelta,mileageReasonLabel,
-  mileageRequestKey,validMileageRequest,type MileageRequest} from './fleetRepairMileageView.ts';
+  mileageRequestKey,validMileageRequest,formatPostedMoney,type MileageRequest,type PostedObservation} from './fleetRepairMileageView.ts';
 
 type Props={enabled:boolean;sessionKey:string;ownerId:string;isCurrent:()=>boolean;
   garage:readonly {id:string;label:string}[];request:MileageRequest|null;
@@ -8,6 +8,21 @@ type Props={enabled:boolean;sessionKey:string;ownerId:string;isCurrent:()=>boole
 const distance=(km:number|null)=>km===null?'Нет данных':km.toLocaleString('ru-RU')+' км';
 const money=(n:number|null)=>n===null?'Нет данных':formatMileageMoney(n);
 const date=(s:string)=>s.split('-').reverse().join('.');
+function PostedRegisters({posted}:{posted:PostedObservation}){
+  return <div className="stack">
+    <span className="note">Наблюдаемые проводки, не полная стоимость ремонта. Без банковской сверки; реестры не складываются.</span>
+    {(['technicalOrders','workshop'] as const).map(key=>{
+      const r=posted[key];return <div key={key} className="stack">
+        <b>{key==='technicalOrders'?'Выездные технические услуги':'СТО — все услуги'}</b>
+        {r.count===0?<span className="note">Нет наблюдаемых проводок за период.</span>:<>
+          <span>Поступления по учёту: {formatPostedMoney(r.grossKopecks!)}</span>
+          <span>Возвраты: {formatPostedMoney(r.refundKopecks!)}</span>
+          <span className="note">Учётных движений: {r.count}</span>
+        </>}
+      </div>;
+    })}
+  </div>;
+}
 export function FleetRepairMileagePanel(p:Props){
   if(!p.enabled||!p.isCurrent()||!p.sessionKey||!p.request||
     !validMileageRequest(p.request,p.garage.map(v=>v.id)))return null;
@@ -34,6 +49,7 @@ export function FleetRepairMileagePanel(p:Props){
         <span>Расходы: {money(v.repairCostKopecks)}</span>
         <span>На 1000 км: {money(v.kopecksPer1000Km)}</span>
         {!v.included&&<span className="note">Не включено: {v.reasons.map(mileageReasonLabel).join('; ')}</span>}
+        {v.posted&&<PostedRegisters posted={v.posted}/>}
       </div>)}
     </div>)}
     <span className="note">{delta===null?'Сравнение динамики недоступно: нужна полная выборка в обоих периодах.':
