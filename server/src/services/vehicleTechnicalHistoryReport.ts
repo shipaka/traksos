@@ -1,3 +1,4 @@
+import {readVehicleHistoryPostingDetails} from './vehicleHistoryPostingDetails.ts';
 import {z} from 'zod';
 import type {Db,Queryable} from '../db/index.ts';
 import {bad,conflict,forbidden,type AuthUser} from '../http/router.ts';
@@ -17,7 +18,7 @@ export interface VehicleTechnicalHistorySource{
   verifyCurrent(q:Queryable,actor:AuthUser,request:VehicleTechnicalHistoryRequest,input:TechnicalHistoryInput):Promise<boolean>;
 }
 export class VehicleTechnicalHistoryReport{
-  constructor(private readonly db:Db,private readonly source?:VehicleTechnicalHistorySource,private readonly clock:()=>number=Date.now){}
+  constructor(private readonly db:Db,private readonly source?:VehicleTechnicalHistorySource,private readonly clock:()=>number=Date.now,private readonly readPostingDetails=false){}
   async read(actor:AuthUser,input:unknown){
     if(!this.source||this.db.driver!=='pg'||actor.status!=='active'||actor.owner_id!==null||
       !actor.roles.includes('client')||actor.roles.includes('driver')||!id.safeParse(actor.id).success)throw forbidden();
@@ -35,7 +36,12 @@ export class VehicleTechnicalHistoryReport{
       if(snapshot.scope.organizationId!==req.organizationId||snapshot.scope.vehicleId!==req.vehicleId||
         snapshot.payerId!==owner.id||snapshot.asOfMs!==now||snapshot.fromMs!==req.fromMs||snapshot.toMs!==req.toMs)throw forbidden();
       if(await source.verifyCurrent(q,actor,req,snapshot)!==true)return {status:'unavailable' as const,report:null};
-      try{return {status:'available' as const,report:buildVehicleTechnicalHistory(snapshot)};}
+      try{
+        const report=buildVehicleTechnicalHistory(snapshot);
+        if(!this.readPostingDetails)return {status:'available' as const,report};
+        const postingDetails=await readVehicleHistoryPostingDetails(q,report,owner.id);
+        return {status:'available' as const,report:{...report,postingDetails}};
+      }
       catch{throw conflict('invalid_vehicle_technical_history');}
     });
   }
