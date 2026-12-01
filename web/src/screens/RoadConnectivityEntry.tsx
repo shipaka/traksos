@@ -5,6 +5,7 @@ import {type RoadCapability,type RoadSendMode,decodeRoadCapability,resolveRoadRe
 import {deriveRoadNoteKey} from '../roadConnectivityCipher.ts';
 import {deriveRoadLocalSession,type RoadLocalSession} from '../roadConnectivitySession.ts';
 import {inspectRoadDiscard} from '../roadConnectivityDiscard.ts';
+import {withRoadNetworkBudget} from '../roadConnectivityNetworkBudget.ts';
 import {RoadConnectivityNote} from './RoadConnectivityNote.tsx';
 import {RoadConnectivitySharing} from './RoadConnectivitySharing.tsx';
 
@@ -43,17 +44,17 @@ function Bound({accountId,orderId}:{accountId:string;orderId:string}){
   async function send(note:ConnectivityNote,signal:AbortSignal,mode:RoadSendMode){
     if(!parseNote(note,{accountId,orderId}))throw new Error('Wrong note scope');
     const active=()=>current()&&!signal.aborted&&!document.hidden;
-    return resolveRoadReceipt(note,mode,
-      ()=>api('GET',path+'/receipt/'+note.id,undefined,{signal}),
-      ()=>api('GET',path+'/capability',undefined,{signal}),
-      ()=>api('POST',path,note,{signal}),active);
+    return withRoadNetworkBudget(signal,active,guard=>resolveRoadReceipt(note,mode,
+      ()=>guard.read(child=>api('GET',path+'/receipt/'+note.id,undefined,{signal:child})),
+      ()=>guard.read(child=>api('GET',path+'/capability',undefined,{signal:child})),
+      ()=>guard.write(child=>api('POST',path,note,{signal:child})),guard.active));
   }
   async function inspectDiscard(note:ConnectivityNote,signal:AbortSignal){
     if(!parseNote(note,{accountId,orderId}))throw Error('Wrong note scope');
     const active=()=>current()&&!signal.aborted&&!document.hidden;
-    return inspectRoadDiscard(note,
-      ()=>api('GET',path+'/receipt/'+note.id,undefined,{signal}),
-      ()=>api('GET',path+'/capability',undefined,{signal}),active);
+    return withRoadNetworkBudget(signal,active,guard=>inspectRoadDiscard(note,
+      ()=>guard.read(child=>api('GET',path+'/receipt/'+note.id,undefined,{signal:child})),
+      ()=>guard.read(child=>api('GET',path+'/capability',undefined,{signal:child})),guard.active));
   }
   return <>
     <RoadConnectivityNote enabled={true} allowNew={cap.enabled} maxAgeMs={cap.maxAgeMs}
