@@ -527,12 +527,13 @@ function Offers() {
           <b>Контроль: тарифы и действующие редакции</b>
           <button type="button" className="btn ghost small" onClick={()=>economicsAudit.reload()}>Обновить сверку</button>
         </div>
-        <p className="note">Сравнивается только сформированное финансовое приложение. Совпадение не подтверждает юридическую силу документа, все тарифы, лимиты или НДС. Снимок справочный: настройки и редакции могут измениться независимо.</p>
+        <p className="note">Сравнивается только сформированное финансовое приложение. Совпадение не подтверждает юридическую силу документа, все тарифы, лимиты или НДС. Сверка справочная: условия могут измениться после формирования отчёта.</p>
         {economicsAudit.error ? <span role="alert" className="note">Не удалось обновить сверку. Повторите запрос.</span> :
           economicsAudit.data==null ? <Loading /> :
           !auditRows ? <span role="alert" className="note">Нет полного отчёта поддерживаемой версии. Совпадение условий не подтверждено.</span> :
           <>
             <span className="note">Дата сверки: {auditDate(auditRows[0].asOf)} (МСК)</span>
+            <span className="note">{auditRows[0].consistency==='repeatable_read'?'Настройки и редакции прочитаны в одном снимке базы.':'Настройки и редакции прочитаны без единого снимка базы; возможны расхождения при одновременных изменениях.'}</span>
             {auditRows.map(record=><div className="card flat stack" key={record.audience}>
               <b>{AUD[record.audience]}</b>
               <span>{record.version?'Редакция '+record.version:'Редакция отсутствует'}{record.effectiveAt?' · с '+auditDate(record.effectiveAt)+' МСК':''}</span>
