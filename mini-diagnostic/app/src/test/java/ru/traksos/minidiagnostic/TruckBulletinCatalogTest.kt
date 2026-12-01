@@ -4,9 +4,9 @@ import org.junit.Test
 class TruckBulletinCatalogTest {
     @Test fun entriesUniqueAndSourced() {
         val rows=TruckBulletinCatalog.entries
-        assertEquals(1679,rows.size)
+        assertEquals(1807,rows.size)
         assertEquals(rows.size,rows.map { it.family to it.code }.distinct().size)
-        assertTrue(rows.filter { it.family!=BulletinFamily.SCANIA_EMS_S6 && it.family!=BulletinFamily.KAMAZ_EDC7_BLINK && it.family!=BulletinFamily.WEICHAI_EDC17 && it.family!=BulletinFamily.WEICHAI_WISE15C && it.family!=BulletinFamily.SINOTRUK_MC_CHINA_VI && it.family!=BulletinFamily.EATON_FULLER_ADVANTAGE && it.family!=BulletinFamily.EATON_ULTRASHIFT_PLUS && it.family!=BulletinFamily.YAMZ_EDC7_NO_OBD && it.family!=BulletinFamily.YAMZ_EDC17_CAN && it.family!=BulletinFamily.MB_LEGACY_GS && it.family!=BulletinFamily.ALLISON_3000_4000_GEN5_6 && it.family!=BulletinFamily.DAF_AS_TRONIC_DAVIE_XD && it.family!=BulletinFamily.DAF_ZF_INTARDER_EST42 && it.family!=BulletinFamily.MAN_STONERIDGE_BASELINE_HIGHLINE && it.family!=BulletinFamily.DAF_EBS2_DAVIE_XD && it.family!=BulletinFamily.MAN_ZBR_SOURCE_TYPE && it.family!=BulletinFamily.DAF_DMCI_P_REFERENCE && it.family!=BulletinFamily.MAN_EDC7_SPN_PARTIAL && it.family!=BulletinFamily.MAN_EDC7_INJECTOR_PAIRS && it.family!=BulletinFamily.MAN_FFR_DISPLAY_TYPE && it.family!=BulletinFamily.IVECO_EDC_BLINK_MS62_REFERENCE && it.family!=BulletinFamily.RENAULT_PREMIUM_DXI11_2009_ENGINE_OBS && it.family!=BulletinFamily.RENAULT_PREMIUM_2009_EBS_BASIC_OBS && it.family!=BulletinFamily.RENAULT_PREMIUM_2009_AIR_DRYER_OBS && it.family!=BulletinFamily.DONGFENG_D310_CUMMINS_CHINA_IV && it.family!=BulletinFamily.WEICHAI_WISE10_EXTENDED && it.family!=BulletinFamily.WEICHAI_WISE13A_EXTENDED && it.family!=BulletinFamily.FAST_AMT_EXTENDED && it.family!=BulletinFamily.YUCHAI_CE108_REFERENCE && it.family!=BulletinFamily.YUCHAI_DELPHI_REFERENCE && it.family!=BulletinFamily.YUCHAI_ECI_REFERENCE && it.family!=BulletinFamily.SHACMAN_ECAS_NBR_REFERENCE }.all { it.source.startsWith("https://static.nhtsa.gov/") })
+        assertTrue(rows.filter { it.family!=BulletinFamily.SCANIA_EMS_S6 && it.family!=BulletinFamily.KAMAZ_EDC7_BLINK && it.family!=BulletinFamily.WEICHAI_EDC17 && it.family!=BulletinFamily.WEICHAI_WISE15C && it.family!=BulletinFamily.SINOTRUK_MC_CHINA_VI && it.family!=BulletinFamily.EATON_FULLER_ADVANTAGE && it.family!=BulletinFamily.EATON_ULTRASHIFT_PLUS && it.family!=BulletinFamily.YAMZ_EDC7_NO_OBD && it.family!=BulletinFamily.YAMZ_EDC17_CAN && it.family!=BulletinFamily.MB_LEGACY_GS && it.family!=BulletinFamily.ALLISON_3000_4000_GEN5_6 && it.family!=BulletinFamily.DAF_AS_TRONIC_DAVIE_XD && it.family!=BulletinFamily.DAF_ZF_INTARDER_EST42 && it.family!=BulletinFamily.MAN_STONERIDGE_BASELINE_HIGHLINE && it.family!=BulletinFamily.DAF_EBS2_DAVIE_XD && it.family!=BulletinFamily.MAN_ZBR_SOURCE_TYPE && it.family!=BulletinFamily.DAF_DMCI_P_REFERENCE && it.family!=BulletinFamily.MAN_EDC7_SPN_PARTIAL && it.family!=BulletinFamily.MAN_EDC7_INJECTOR_PAIRS && it.family!=BulletinFamily.MAN_FFR_DISPLAY_TYPE && it.family!=BulletinFamily.IVECO_EDC_BLINK_MS62_REFERENCE && it.family!=BulletinFamily.RENAULT_PREMIUM_DXI11_2009_ENGINE_OBS && it.family!=BulletinFamily.RENAULT_PREMIUM_2009_EBS_BASIC_OBS && it.family!=BulletinFamily.RENAULT_PREMIUM_2009_AIR_DRYER_OBS && it.family!=BulletinFamily.DONGFENG_D310_CUMMINS_CHINA_IV && it.family!=BulletinFamily.WEICHAI_WISE10_EXTENDED && it.family!=BulletinFamily.WEICHAI_WISE13A_EXTENDED && it.family!=BulletinFamily.FAST_AMT_EXTENDED && it.family!=BulletinFamily.YUCHAI_CE108_REFERENCE && it.family!=BulletinFamily.YUCHAI_DELPHI_REFERENCE && it.family!=BulletinFamily.YUCHAI_ECI_REFERENCE && it.family!=BulletinFamily.SHACMAN_ECAS_NBR_REFERENCE && it.family!=BulletinFamily.SHACMAN_ABS_NBR_REFERENCE && it.family!=BulletinFamily.SHACMAN_EBS_NBR_REFERENCE }.all { it.source.startsWith("https://static.nhtsa.gov/") })
         assertEquals(146,rows.count { it.family==BulletinFamily.SCANIA_EMS_S6 })
     }
     @Test fun scaniaOldCodesDoNotConvertAcrossFormats() {
@@ -214,6 +214,23 @@ class TruckBulletinCatalogTest {
         assertNotNull(c.lookup(f,"P1A0326 SPN 522329 FMI 22"))
         assertNull(c.lookup(f,"P1A0326 SPN 522329 FMI 5"))
         assertTrue(TruckReferenceExport.rows().filter{it.family=="bulletin:YUCHAI_CE108_REFERENCE"}.all{it.format=="manufacturer_dtc_spn_fmi"})
+    }
+    @Test fun shacmanBrakeFamiliesPreserveFullCodeAndSource(){
+        val c=TruckBulletinCatalog
+        val abs=BulletinFamily.SHACMAN_ABS_NBR_REFERENCE
+        val ebs=BulletinFamily.SHACMAN_EBS_NBR_REFERENCE
+        assertEquals(74,c.entries.count{it.family==abs})
+        assertEquals(54,c.entries.count{it.family==ebs})
+        assertNotNull(c.lookup(abs,"C101011 SPN 795 FMI 6"))
+        assertNull(c.lookup(abs,"C101011 SPN 795 FMI 4"))
+        assertNull(c.lookup(abs,"C1010 SPN 795 FMI 6"))
+        assertTrue(c.lookup(abs,"C103A1A SPN 792 FMI 6")!!.description.contains("сверки"))
+        assertNotNull(c.lookup(abs,"U300617 SPN 627 FMI 3"))
+        assertNotNull(c.lookup(ebs,"B1C0100 SPN 412 FMI 0"))
+        assertNull(c.lookup(abs,"B1C0100 SPN 412 FMI 0"))
+        assertNull(c.lookup(ebs,"B1C8A00 SPN 35484 FMI 0"))
+        assertTrue(c.lookup(ebs,"B178B00 SPN 35735 FMI 0")!!.source.endsWith("?pg=2"))
+        assertTrue(TruckReferenceExport.rows().filter{it.family in setOf("bulletin:SHACMAN_ABS_NBR_REFERENCE","bulletin:SHACMAN_EBS_NBR_REFERENCE")}.all{it.format=="extended_dtc_spn_fmi"})
     }
     @Test fun oemIndexDoesNotClaimVehicleCoverage() {
         assertEquals(6,TruckOemSourceIndex.entries.size)

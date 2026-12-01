@@ -24,7 +24,9 @@ object TruckReferenceExport {
                 BulletinFamily.WEICHAI_WISE10_EXTENDED,
                 BulletinFamily.WEICHAI_WISE13A_EXTENDED,
                 BulletinFamily.FAST_AMT_EXTENDED,
-                BulletinFamily.SHACMAN_ECAS_NBR_REFERENCE -> "extended_dtc_spn_fmi"
+                BulletinFamily.SHACMAN_ECAS_NBR_REFERENCE,
+                BulletinFamily.SHACMAN_ABS_NBR_REFERENCE,
+                BulletinFamily.SHACMAN_EBS_NBR_REFERENCE -> "extended_dtc_spn_fmi"
                 BulletinFamily.YUCHAI_CE108_REFERENCE,
                 BulletinFamily.YUCHAI_DELPHI_REFERENCE,
                 BulletinFamily.YUCHAI_ECI_REFERENCE -> "manufacturer_dtc_spn_fmi"

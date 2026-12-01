@@ -42,7 +42,9 @@ enum class BulletinFamily(val title: String, val scope: String) {
     YUCHAI_CE108_REFERENCE("Yuchai CE108 — DTC/SPN/FMI","Предварительная сервисная таблица НБР, стр. 1–2. Полный DTC и SPN/FMI; точные исполнение, производитель ЭБУ и ПО требуют заводской сверки. Не применять универсальные значения FMI вместо описания источника."),
     YUCHAI_DELPHI_REFERENCE("Yuchai DELPHI — DTC/SPN/FMI","Предварительная сервисная таблица НБР, стр. 1. Полный DTC и SPN/FMI; точные исполнение, производитель ЭБУ и ПО требуют заводской сверки. Не применять универсальные значения FMI вместо описания источника."),
     YUCHAI_ECI_REFERENCE("Yuchai ECI — DTC/SPN/FMI","Предварительная сервисная таблица НБР, стр. 1. Полный DTC и SPN/FMI; точные исполнение, производитель ЭБУ и ПО требуют заводской сверки. Не применять универсальные значения FMI вместо описания источника."),
-    SHACMAN_ECAS_NBR_REFERENCE("SHACMAN ECAS — расширенные DTC","Предварительная сервисная таблица НБР, стр. 1–2. Полный DTC и SPN/FMI; точные исполнение, производитель ЭБУ и ПО требуют заводской сверки. Не применять универсальные значения FMI вместо описания источника.")
+    SHACMAN_ECAS_NBR_REFERENCE("SHACMAN ECAS — расширенные DTC","Предварительная сервисная таблица НБР, стр. 1–2. Полный DTC и SPN/FMI; точные исполнение, производитель ЭБУ и ПО требуют заводской сверки. Не применять универсальные значения FMI вместо описания источника."),
+    SHACMAN_ABS_NBR_REFERENCE("SHACMAN ABS — расширенные DTC","Предварительный справочник НБР, стр. 1–5. Полный DTC и SPN/FMI по источнику. Производитель, аппаратная версия и ПО контроллера требуют сверки; не переносить на другие ABS/EBS и прицепные блоки. Расшифровка не подтверждает исправность тормозов."),
+    SHACMAN_EBS_NBR_REFERENCE("SHACMAN EBS — расширенные DTC","Предварительный справочник НБР, стр. 1–3. Полный DTC и SPN/FMI по источнику. Производитель, аппаратная версия и ПО контроллера требуют сверки; не переносить на другие ABS/EBS и прицепные блоки. Расшифровка не подтверждает исправность тормозов.")
 }
 data class TruckBulletinCode(val family: BulletinFamily,val code: String,val description: String,val source: String)
 object TruckBulletinCatalog {
@@ -586,7 +588,7 @@ object TruckBulletinCatalog {
         TruckBulletinCode(BulletinFamily.MB_LEGACY_GS,"4442","Ход сцепления: КЗ на плюс","https://procarmanuals.com/mercedes-actros-gs-fault-codes"),
         TruckBulletinCode(BulletinFamily.MB_LEGACY_GS,"4443","Ход сцепления: сбой датчика","https://procarmanuals.com/mercedes-actros-gs-fault-codes"),
         TruckBulletinCode(BulletinFamily.MB_LEGACY_GS,"4444","Ход сцепления: вне допуска","https://procarmanuals.com/mercedes-actros-gs-fault-codes")
-    ) + CumminsAllisonReference.bulletinEntries + DafLegacyZfReference.entries + ManDafBodyBrakeReference.entries + ManZbrDafDmciReference.entries + ManEdcFfrReference.entries + IvecoRenaultReference.entries + DongfengCumminsChinaIvReference.entries + WeichaiReferenceExpansion.entries + ChineseExtendedDtcReference.entries + ChineseYuchaiEcasFastReference.entries
+    ) + CumminsAllisonReference.bulletinEntries + DafLegacyZfReference.entries + ManDafBodyBrakeReference.entries + ManZbrDafDmciReference.entries + ManEdcFfrReference.entries + IvecoRenaultReference.entries + DongfengCumminsChinaIvReference.entries + WeichaiReferenceExpansion.entries + ChineseExtendedDtcReference.entries + ChineseYuchaiEcasFastReference.entries + ChineseShacmanBrakeReference.entries
     init { require(entries.distinctBy{it.family to it.code}.size==entries.size) }
     // Preserve all code components. No conversion of P-code suffixes or MID/PID to SPN.
     fun lookup(family: BulletinFamily,input: String): TruckBulletinCode? {
