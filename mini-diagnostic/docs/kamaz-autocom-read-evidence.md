@@ -71,3 +71,12 @@ Keep both files private. Select a USB metadata-only excerpt from the isolated ad
 The comparator checks exact observed device, serial and firmware reply values and formats without including those values in its output. Voltage is excluded from identity comparison. Unknown, incomplete or unexpected exchanges prevent a matching conclusion. USB uses a 10-second offline observation limit; Bluetooth uses the application's 2200-ms probe limit. These limits are not measured device specifications.
 
 Matching observations do not authenticate the device, establish equivalence of USB and Bluetooth transports or authorize any ECU command. No physical compatibility is inferred. Keep the existing ECU-read gate closed.
+
+
+## Prepare larger classic CAN recordings for Android
+
+The Android import accepts at most 512 frames and 16384 characters. For a larger private candump recording, select a single known bus and an explicit time interval containing the complete observed diagnostic exchange, including setup and end acknowledgement:
+
+    python tools/prepare_candump.py private-can.log --bus can0 --start 0 --end 10 --output private-android-can.txt
+
+The times are illustrative decimal seconds relative to the first recorded frame on the selected interface. Choose boundaries from the actual recording. The tool retains DM1/DM2, address claims and all classic transport-control and transport-data frames. It refuses to truncate an oversized excerpt. Unsupported frame formats within the selected window are rejected. The result is a normalized Android text import, not an Autocom-native log. Keep the original recording for independent comparison; filtering and window selection do not establish completeness. No vehicle commands are sent.
