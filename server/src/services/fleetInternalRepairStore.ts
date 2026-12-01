@@ -67,6 +67,21 @@ export async function verifyInternalRepairMaterials(q:Queryable,s:InternalRepair
     }
   }
 }
+// Caller holds the common organization lock. This index contains only
+// confirmed labor, never schedules or draft reports. No payroll operation.
+export async function attributeConfirmedLabor(q:Queryable,s:InternalRepairScope,r:RepairReport){
+  for(const l of [...r.labor].sort((a,b)=>a.workerId.localeCompare(b.workerId)||a.fromMs-b.fromMs||a.lineId.localeCompare(b.lineId))){
+    const overlap=await q.one(`select line_id from fleet_internal_repair_labor_links
+      where organization_id=$1 and worker_id=$2 and from_ms<$4 and to_ms>$3 limit 1`,
+      [s.organizationId,l.workerId,l.fromMs,l.toMs]);
+    if(overlap)throw conflict('repair_worker_time_already_attributed');
+    if(!await q.one(`insert into fleet_internal_repair_labor_links
+      (organization_id,vehicle_id,repair_id,line_id,worker_id,from_ms,to_ms)
+      values($1,$2,$3,$4,$5,$6,$7) on conflict do nothing returning line_id`,
+      [s.organizationId,s.vehicleId,s.repairId,l.lineId,l.workerId,l.fromMs,l.toMs]))
+      throw conflict('repair_labor_already_attributed');
+  }
+}
 export class FleetInternalRepairStore{
   constructor(private readonly db:Db,private readonly acl?:FleetInternalRepairAuthorization,private readonly clock:()=>number=Date.now){}
   private guard(actor:AuthUser,input:unknown){
@@ -132,7 +147,7 @@ export class FleetInternalRepairStore{
       if(old){
         if(old.actor_id!==actor.id.toLowerCase()||old.sequence!==c.expectedVersion+1||
           JSON.stringify(action.parse(old.payload))!==JSON.stringify(c.action))throw conflict('internal_repair_event_reused');
-        return {scope:s,repair:previous!,eventId:c.eventId,replayed:true};
+        return {scope:s,repair:previous!,events,eventId:c.eventId,replayed:true};
       }
       if(events.length!==c.expectedVersion)throw conflict('internal_repair_version_changed');
       const next:InternalRepairEvent={...c.action,id:c.eventId,actorId:actor.id.toLowerCase(),atMs:now};
@@ -141,6 +156,7 @@ export class FleetInternalRepairStore{
       if(c.action.kind==='confirmed'){
         const r=repair.report!;
         await verifyInternalRepairMaterials(q,s,r,now);
+        await attributeConfirmedLabor(q,s,r);
         for(const m of [...r.materials].sort((a,b)=>a.skuId.localeCompare(b.skuId)||a.issueId.localeCompare(b.issueId))){
           if(!await q.one(`insert into fleet_internal_repair_material_links(organization_id,sku_id,issue_id,vehicle_id,repair_id,line_id,quantity)
             values($1,$2,$3,$4,$5,$6,$7) on conflict do nothing returning issue_id`,
@@ -151,7 +167,7 @@ export class FleetInternalRepairStore{
       if(!exists)await q.query('insert into fleet_internal_repairs(organization_id,vehicle_id,repair_id) values($1,$2,$3)',params);
       await q.query(`insert into fleet_internal_repair_events(organization_id,vehicle_id,repair_id,sequence,event_id,actor_id,at_ms,payload)
         values($1,$2,$3,$4,$5,$6,$7,$8::jsonb)`,[...params,all.length,c.eventId,next.actorId,now,JSON.stringify(c.action)]);
-      return {scope:s,repair,eventId:c.eventId,replayed:false};
+      return {scope:s,repair,events:all,eventId:c.eventId,replayed:false};
     });
   }
 }
