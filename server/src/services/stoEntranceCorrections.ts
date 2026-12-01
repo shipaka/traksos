@@ -46,6 +46,16 @@ export class StoEntranceCorrections {
     const c=await q.one<CenterSnapshot>('select '+centerFields+' from service_centers where id=$1 for update',[id]);
     return c?{kind,site:c,visible:isVisible(c),fingerprint:centerLocationFingerprint(c),ownerId:c.owner_id}:null;
   }
+  async directoryCapability(user:AuthUser,id:string){
+    this.guard();if(!this.directoryEnabled||!isDirectoryEntranceId(id))throw notFound();
+    return this.db.tx(async q=>{
+      await actor(q,user,false);
+      const site=await q.one<DirectoryEntranceSnapshot>(
+        'select id,name,address,lat,lng,state,revision,source_reuse_checked,location_checked from sto_directory_sites where id=$1 for share',[id]);
+      if(!site||!directoryEntranceVisible(site))throw notFound();
+      return {id,enabled:true as const};
+    });
+  }
   async submit(user:AuthUser,centerId:string,requestId:string,input:unknown){
     this.guard();const kind=this.target(centerId);validateId(requestId);
     const proposal=normalizeEntranceProposal(input);
