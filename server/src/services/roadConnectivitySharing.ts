@@ -66,11 +66,11 @@ export class RoadConnectivitySharing{
       }
       if(!open(o)||o.performer_id!==v.performerId||!o.performer_id||
         !this.fresh(n)||!await this.eligible(q,o.performer_id,o.service))throw conflict('road_share_unavailable');
+      if((await this.latest(q,account,orderId))?.request_id!==noteId)throw conflict('road_share_not_latest');
       if(g){
         if(g.revoked_at||g.performer_id!==o.performer_id)throw conflict('road_share_previous_decision');
         return {id:noteId,shared:true};
       }
-      if((await this.latest(q,account,orderId))?.request_id!==noteId)throw conflict('road_share_not_latest');
       await q.query(`insert into road_connectivity_sharing(order_id,account_id,request_id,performer_id,granted_at)
         values($1,$2,$3,$4,$5)`,[orderId,account,noteId,o.performer_id,this.now()]);
       return {id:noteId,shared:true};
@@ -93,7 +93,8 @@ export class RoadConnectivitySharing{
       for(const author of ids){
         const u=await q.one<{roles:string[];owner_id:string|null}>(`select roles,owner_id from users
           where id=$1 and status='active' and deleted_at is null
-          and not (roles && array['admin','moderator','insurer']::text[]) for share`,[author]);
+          and not (roles && array['admin','moderator','insurer']::text[])
+          and (admin_preview_until is null or admin_preview_until>now()) for share`,[author]);
         if(!u)continue;
         if(author===o.client_id){
           if(!u.roles.includes('client')||u.roles.includes('driver')||u.owner_id)continue;
