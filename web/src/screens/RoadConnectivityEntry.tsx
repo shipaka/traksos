@@ -3,6 +3,7 @@ import {api,getToken} from '../api.ts';
 import {type ConnectivityNote,validScope,scopeKey,parseNote} from '../roadConnectivityNote.ts';
 import {type RoadCapability,decodeRoadCapability,syncRoadNote} from '../roadConnectivitySync.ts';
 import {deriveRoadNoteKey} from '../roadConnectivityCipher.ts';
+import {deriveRoadLocalSession,type RoadLocalSession} from '../roadConnectivitySession.ts';
 import {RoadConnectivityNote} from './RoadConnectivityNote.tsx';
 import {RoadConnectivitySharing} from './RoadConnectivitySharing.tsx';
 
@@ -15,7 +16,7 @@ function Bound({accountId,orderId}:{accountId:string;orderId:string}){
   const token=useRef(getToken());
   const live=useRef(false);
   const revoked=useRef(false);
-  const [bound,setBound]=useState<{cap:RoadCapability;storageKey:CryptoKey}|null>(null);
+  const [bound,setBound]=useState<{cap:RoadCapability;storageKey:CryptoKey;session:RoadLocalSession}|null>(null);
   const path='/api/orders/'+orderId+'/road-connectivity';
   const current=()=>live.current&&!revoked.current&&!!token.current&&getToken()===token.current;
   useEffect(()=>{
@@ -25,18 +26,19 @@ function Bound({accountId,orderId}:{accountId:string;orderId:string}){
     window.addEventListener('traksos-auth-session-change',invalidate);
     if(current()&&token.current)void Promise.all([
       api('GET',path+'/capability',undefined,{signal:controller.signal}),
-      deriveRoadNoteKey(token.current,{accountId,orderId})
-    ]).then(([raw,storageKey])=>{
+      deriveRoadNoteKey(token.current,{accountId,orderId}),
+      deriveRoadLocalSession(token.current,accountId)
+    ]).then(([raw,storageKey,session])=>{
       if(!current()||controller.signal.aborted)return;
       const cap=decodeRoadCapability(raw);
-      setBound(cap?{cap,storageKey}:null);
+      setBound(cap?{cap,storageKey,session}:null);
     })
       .catch(()=>{if(current())setBound(null);});
     return ()=>{live.current=false;controller.abort();
       window.removeEventListener('traksos-auth-session-change',invalidate);};
   },[path]);
   if(!bound||!current())return null;
-  const {cap,storageKey}=bound;
+  const {cap,storageKey,session}=bound;
   async function send(note:ConnectivityNote,signal:AbortSignal){
     if(!parseNote(note,{accountId,orderId}))throw new Error('Wrong note scope');
     const active=()=>current()&&!signal.aborted&&!document.hidden;
@@ -46,7 +48,7 @@ function Bound({accountId,orderId}:{accountId:string;orderId:string}){
   }
   return <>
     <RoadConnectivityNote enabled={true} allowNew={cap.enabled} maxAgeMs={cap.maxAgeMs}
-      scope={{accountId,orderId}} sessionGeneration="bound" storageKey={storageKey} isCurrent={current} send={send}/>
+      scope={{accountId,orderId}} sessionGeneration="bound" storageKey={storageKey} session={session} isCurrent={current} send={send}/>
     <RoadConnectivitySharing accountId={accountId} orderId={orderId} recipient={false}/>
   </>;
 }
