@@ -71,10 +71,18 @@ export class RoadConnectivityNotes {
     }
     throw forbidden('Нет доступа к этой заявке');
   }
+  /** Lock the exact current vehicle/owner link for new observations and
+   * disclosure. Legacy orders without a vehicle retain their existing ACL.
+   * Historical private receipt recovery deliberately does not use this gate. */
+  async currentVehicleScope(q:Queryable,order:RoadCustomerOrder):Promise<boolean>{
+    if(!order.vehicle_id)return true;
+    return !!await q.one('select id from vehicles where id=$1 and owner_id=$2 for share',
+      [order.vehicle_id,order.client_id]);
+  }
   async capability(accountId:string,orderId:string,sessionHash:string) {
     return this.db.tx(async q=>{
       const order=await this.authorizeCustomer(q,accountId,orderId,sessionHash);
-      return {enabled:ROAD.has(order.service)&&ACTIVE.has(order.status),maxAgeMs:this.policy.maxAgeMs};
+      return {enabled:ROAD.has(order.service)&&ACTIVE.has(order.status)&&await this.currentVehicleScope(q,order),maxAgeMs:this.policy.maxAgeMs};
     });
   }
   async lookupReceipt(accountId:string,orderId:string,sessionHash:string,requestId:string) {
@@ -101,7 +109,7 @@ export class RoadConnectivityNotes {
       // Exact replay remains possible after order completion or expiry, but
       // never after revocation of the authenticated user's current access.
       if(existing)return receipt(note,existing);
-      if(!ROAD.has(order.service)||!ACTIVE.has(order.status))
+      if(!ROAD.has(order.service)||!ACTIVE.has(order.status)||!await this.currentVehicleScope(q,order))
         throw conflict('road_note_order_closed','Для этой заявки новые отметки недоступны');
       const now=this.now();
       const age=now.getTime()-Date.parse(note.observedAt);
