@@ -93,4 +93,5 @@ object HaldexEb4DiagReference {
     }
     val count get()=rows.size+named.size
     val numericCount get()=rows.size
+    internal fun exportKeys()=(byCode.keys+byLabel.keys+fullNames.keys+named.keys).distinct()
 }

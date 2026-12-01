@@ -18,4 +18,5 @@ object KnorrG22PressureReference {
             false)
     }
     val count get()=rows.size
+    internal fun exportKeys()=rows.keys.toList()
 }

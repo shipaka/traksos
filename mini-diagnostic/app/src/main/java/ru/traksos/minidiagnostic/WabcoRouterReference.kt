@@ -30,4 +30,5 @@ object WabcoRouterReference {
         return DisplayLookup("CAN Router / Repeater · "+r.first,r.second,SOURCE,code !in limited)
     }
     val count get()=rows.size
+    internal fun exportKeys()=rows.keys.toList()
 }

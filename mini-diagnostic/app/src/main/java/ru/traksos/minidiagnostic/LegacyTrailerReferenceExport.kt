@@ -29,6 +29,16 @@ object LegacyTrailerReferenceExport {
         addAll(lookupRows(DisplayReferenceEdition.SORL_ABS_TESTER_36302900020,SorlTrailerTesterReference.exportKeys()))
         addAll(lookupRows(DisplayReferenceEdition.WABCO_E_OEM_EXACT,listOf("002/05","001/07")))
         addAll(lookupRows(DisplayReferenceEdition.WABCO_E_HUMBAUR,listOf("251/05")))
+        addAll(lookupRows(DisplayReferenceEdition.HALDEX_EB4_DIAG_EXAMPLE,HaldexEb4DiagReference.exportKeys()))
+        addAll(lookupRows(DisplayReferenceEdition.HALDEX_SOFT_DOCKING_GEN3,HaldexAuxReference.softExportKeys()))
+        addAll(lookupRows(DisplayReferenceEdition.HALDEX_CAN_HUB,HaldexAuxReference.hubExportKeys()))
+        addAll(lookupRows(DisplayReferenceEdition.HALDEX_TPMS2,HaldexTpms2Reference.exportKeys()))
+        addAll(lookupRows(DisplayReferenceEdition.KNORR_G2_TD2077,KnorrG2Td2077Reference.exportKeys()))
+        addAll(lookupRows(DisplayReferenceEdition.KNORR_G2_EXAMPLE,KnorrG2ExampleReference.exportKeys()))
+        addAll(lookupRows(DisplayReferenceEdition.KNORR_G22_PRESSURE,KnorrG22PressureReference.exportKeys()))
+        addAll(lookupRows(DisplayReferenceEdition.WABCO_CD_BULLETIN,WabcoCdBulletinReference.exportKeys()))
+        addAll(lookupRows(DisplayReferenceEdition.WABCO_CAN_ROUTER,WabcoRouterReference.exportKeys()))
+        addAll(lookupRows(DisplayReferenceEdition.WABCO_ELEX,WabcoElexReference.exportKeys()))
     }.sortedWith(compareBy({it.family},{it.format},{it.code})).also { rows ->
         require(rows.distinctBy{Triple(it.family,it.format,it.code)}.size==rows.size)
     }

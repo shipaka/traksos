@@ -19,4 +19,5 @@ object HaldexTpms2Reference {
         val r=rows[key] ?: return null
         return DisplayLookup(r.first,"Справочный пример (визуальная сверка ожидается): "+r.second,if(key=="81F5FF") REPORT_SOURCE else SOURCE,false)
     }
+    internal fun exportKeys()=rows.keys.toList()
 }

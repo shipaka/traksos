@@ -215,4 +215,5 @@ object WabcoElexReference {
             (if(row.page<=31) OEM+" · раздел 11; сверено с " else "WABCO 8150101383, 12.2018 · ")+COPY+"#page="+row.page+" · "+row.display+" / "+row.diagnostic,true)
     }
     val count get()=rows.size
+    internal fun exportKeys()=(byDisplay.keys+byDiagnostic.keys).distinct()
 }

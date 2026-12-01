@@ -154,4 +154,5 @@ object KnorrG2Td2077Reference {
                 (if(code in originalTextMatched) " · совпадает с индексированным текстом оригинала (не визуальная сверка)" else ""),false)
     }
     val count get()=rows.size
+    internal fun exportKeys()=rows.keys.toList()
 }

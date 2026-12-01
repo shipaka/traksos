@@ -23,4 +23,5 @@ object WabcoCdBulletinReference {
         val r=rows[spn.padStart(3,'0')+"/"+fmi] ?: return null
         return DisplayLookup(r.first,"Предварительно: "+r.second+". Сверить оригинал бюллетеня и версию ПО C1–D.",SOURCE,false)
     }
+    internal fun exportKeys()=rows.keys.toList()
 }

@@ -17,4 +17,6 @@ object HaldexAuxReference {
     fun canHub(code:String):DisplayLookup? = if(code in hubLabels)
         DisplayLookup("EB+ CAN Hub","Известен дефект передачи ISO CAN у деталей периода 25.09.2024–09.04.2025. Сверить маркировку и применимость бюллетеня у Haldex; сообщение само по себе не доказывает причину.",HUB_SOURCE+" · PB0268M, 17.11.2025",false) else null
     val count get()=soft.size+1
+    internal fun softExportKeys()=soft.keys.toList()
+    internal fun hubExportKeys()=hubLabels.toList()
 }

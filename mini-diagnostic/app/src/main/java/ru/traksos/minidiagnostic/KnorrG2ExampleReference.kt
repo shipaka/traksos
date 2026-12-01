@@ -14,4 +14,5 @@ object KnorrG2ExampleReference {
     )
     fun lookup(code:String):DisplayLookup? = rows[code]
     val count get()=rows.size
+    internal fun exportKeys()=rows.keys.toList()
 }
