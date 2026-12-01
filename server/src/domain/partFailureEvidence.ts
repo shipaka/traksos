@@ -57,7 +57,7 @@ export function adaptPartHistory(row:InstalledPartHistory, asOf:string, metric:F
   }
   const events=[...row.events].filter(e=>e.on<=asOf).sort((a,b)=>a.on.localeCompare(b.on));
   let last:PartHistoryEvent|undefined;
-  let previousKm=base.installedKm;
+  let previousKm=base.installedKm??null;
   const epoch=validMileage(row.mileage)?row.mileage.epochId:null;
   if(metric==='km'&&epoch===null)return base;
   for(let i=0;i<events.length;){
