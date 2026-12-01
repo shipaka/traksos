@@ -18,6 +18,18 @@ function CoordinateFields({lat,lng,setLat,setLng,disabled}:{
     <label className="stack">Долгота<input className="field" inputMode="decimal" maxLength={24} value={lng} disabled={disabled} onChange={e=>setLng(e.target.value)}/></label>
   </div>;
 }
+// Intended for the existing independent map's selected site card, never guests.
+export function DirectoryEntranceReportPanel({siteId,userId}:{siteId:string;userId:string}){
+  if(!directoryEntranceId(siteId)||!userId)return null;
+  return <DirectoryEntranceCapability key={userId+':'+siteId} siteId={siteId} userId={userId}/>;
+}
+function DirectoryEntranceCapability({siteId,userId}:{siteId:string;userId:string}){
+  const capability=usePrivateRead(async()=>{
+    const result=await get<unknown>('/api/sto-directory/'+encodeURIComponent(siteId)+'/entrance-correction-capability');
+    return !!result&&typeof result==='object'&&'id' in result&&result.id===siteId&&'enabled' in result&&result.enabled===true;
+  },'directory-entrance-capability:'+userId+':'+siteId);
+  return capability.data===true?<EntranceReportPanel centerId={siteId} userId={userId}/>:null;
+}
 export function EntranceReportPanel({centerId,userId}:{centerId:string;userId:string}){
   const [open,setOpen]=useState(false);
   return <section className="card stack">
@@ -78,6 +90,13 @@ function ReportForm({centerId,userId}:{centerId:string;userId:string}){
   </div>;
 }
 
+export function EntranceModerationCapabilityPanel({userId,onChanged}:{userId:string;onChanged:()=>void}){
+  const capability=usePrivateRead(async()=>{
+    const result=await get<unknown>('/api/admin/service-entrance-correction-capability');
+    return !!result&&typeof result==='object'&&'enabled' in result&&result.enabled===true;
+  },'entrance-staff-capability:'+userId);
+  return capability.data===true?<EntranceModerationPanel key={userId} userId={userId} onChanged={onChanged}/>:null;
+}
 export function EntranceModerationPanel({userId,onChanged}:{userId:string;onChanged:()=>void}){
   const [open,setOpen]=useState(false);
   return <details className="card" open={open} onToggle={e=>setOpen(e.currentTarget.open)}>
