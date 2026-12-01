@@ -1,0 +1,81 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { Router, type Ctx, type AuthUser } from '../src/http/router.ts';
+import { issueConsultQuoteHttp, consentConsultQuoteHttp, registerConsultSpecialtyQuoteRoutes, CONSULT_QUOTE_PATH, CONSULT_CONSENT_PATH, type ConsultQuoteHttpDeps } from '../src/http/consultSpecialtyQuoteRoutes.ts';
+import type { ConsultQuote, ConsultScope } from '../src/domain/consultSpecialtyQuote.ts';
+import type { ConsumeResult } from '../src/services/consultSpecialtyQuoteStore.ts';
+const owner='00000000-0000-4000-8000-000000000001',driver='00000000-0000-4000-8000-000000000002',vehicle='00000000-0000-4000-8000-000000000003',quoteId='00000000-0000-4000-8000-000000000004',orderId='00000000-0000-4000-8000-000000000005';
+const token=Buffer.alloc(32,7).toString('base64url');
+const user:AuthUser={id:driver,owner_id:owner,status:'active',roles:['driver'],phone:'+70000000000',name:null};
+const request={vehicleId:vehicle,specialty:'electric'};
+const consent={...request,quoteId,tariffRevision:'r1',total:95000,accepted:true};
+function context(body:unknown,override:Partial<Ctx>={}):Ctx{
+  return {user,body,req:{headers:{authorization:'Bearer '+token}},query:new URLSearchParams(),rawBody:JSON.stringify(body),...override} as Ctx;
+}
+function fixture(){
+  let current:AuthUser|null=user,authCalls=0,denyAt=Infinity,allowed=true,now=1000,issueCount=0,consumeCount=0;
+  let result:ConsumeResult={status:'created',orderId},fail=false;
+  let patch:Partial<ConsultQuote>={};
+  const scopes:ConsultScope[]=[], lanes:string[]=[];
+  const d:ConsultQuoteHttpDeps={
+    auth:{async authenticate(t){assert.equal(t,token);return ++authCalls>=denyAt?null:current;}},
+    async reserve(binding,op){scopes.push(binding.scope);lanes.push(op);assert.match(binding.sessionHash,/^[a-f0-9]{64}$/);assert.notEqual(binding.sessionHash,token);return allowed;},
+    async issue(binding,specialty){issueCount++;return {id:quoteId,scope:binding.scope,specialty,tariffRevision:'r1',total:95000,issuedAt:1000,expiresAt:2000,...patch};},
+    async consume(binding,c){consumeCount++;assert.equal(binding.scope.actorId,driver);assert.equal(c.quoteId,quoteId);assert.equal(c.total,95000);if(fail)throw new Error('private db detail');return result;},
+    now:()=>now,
+  };
+  return {d,scopes,lanes,get issued(){return issueCount;},get consumed(){return consumeCount;},
+    revokeAt:(n:number)=>{denyAt=n;},setUser:(v:AuthUser|null)=>{current=v;},denyBudget:()=>{allowed=false;},
+    setNow:(v:number)=>{now=v;},patchQuote:(v:Partial<ConsultQuote>)=>{patch=v;},setResult:(v:ConsumeResult)=>{result=v;},fail:()=>{fail=true;}};
+}
+test('route registrar defaults off and requires explicit production PG configuration',()=>{
+  const f=fixture(),r=new Router();
+  registerConsultSpecialtyQuoteRoutes(r,f.d,{production:true,sandbox:false,pg:true});
+  assert.equal(r.match('POST',CONSULT_QUOTE_PATH),null);
+  registerConsultSpecialtyQuoteRoutes(r,f.d,{enabled:true,production:true,sandbox:false,pg:true});
+  assert.ok(r.match('POST',CONSULT_QUOTE_PATH));assert.equal(r.match('POST',CONSULT_CONSENT_PATH),null);
+  const s=new Router();registerConsultSpecialtyQuoteRoutes(s,f.d,{enabled:true,consentEnabled:true,production:true,sandbox:true,pg:true});
+  assert.equal(s.match('POST',CONSULT_QUOTE_PATH),null);
+});
+test('quote returns exact price and expiry without owner identity or session material',async()=>{
+  const f=fixture();
+  assert.deepEqual(await issueConsultQuoteHttp(context(request),f.d),{kind:'quote',quoteId,vehicleId:vehicle,specialty:'electric',tariffRevision:'r1',total:95000,issuedAt:1000,expiresAt:2000});
+  assert.deepEqual(f.scopes,[{clientId:owner,actorId:driver,vehicleId:vehicle}]);assert.deepEqual(f.lanes,['issue']);
+});
+test('client cannot supply owner, actor, session, price or arbitrary fields in quote request',async()=>{
+  for(const extra of [{clientId:owner},{actorId:driver},{sessionHash:'x'},{total:1}]){
+    const f=fixture();assert.deepEqual(await issueConsultQuoteHttp(context({...request,...extra}),f.d),{kind:'unavailable'});assert.equal(f.issued,0);
+  }
+  const f=fixture();assert.deepEqual(await issueConsultQuoteHttp(context({...request,vehicleId:null}),f.d),{kind:'unavailable'});
+});
+test('query token, mixed staff role, revoked auth and exhausted budget do not issue quote',async()=>{
+  const f=fixture();assert.deepEqual(await issueConsultQuoteHttp(context(request,{query:new URLSearchParams('token=x')}),f.d),{kind:'unavailable'});
+  const g=fixture();g.setUser({...user,roles:['driver','admin']});assert.deepEqual(await issueConsultQuoteHttp(context(request),g.d),{kind:'unavailable'});
+  const h=fixture();h.denyBudget();assert.deepEqual(await issueConsultQuoteHttp(context(request),h.d),{kind:'unavailable'});assert.equal(h.issued,0);
+});
+test('changed employer, expired quote and revoked session suppress disclosure',async()=>{
+  const f=fixture();f.setUser({...user,owner_id:vehicle});assert.deepEqual(await issueConsultQuoteHttp(context(request),f.d),{kind:'unavailable'});
+  const g=fixture();g.setNow(2000);assert.deepEqual(await issueConsultQuoteHttp(context(request),g.d),{kind:'unavailable'});
+  const h=fixture();h.revokeAt(2);assert.deepEqual(await issueConsultQuoteHttp(context(request),h.d),{kind:'unavailable'});
+  const i=fixture();i.patchQuote({specialty:'air'});assert.deepEqual(await issueConsultQuoteHttp(context(request),i.d),{kind:'unavailable'});
+});
+test('explicit consent invokes one canonical operation with server-derived scope',async()=>{
+  const f=fixture();
+  assert.deepEqual(await consentConsultQuoteHttp(context(consent),f.d),{kind:'recorded',orderId});
+  assert.equal(f.consumed,1);assert.deepEqual(f.lanes,['consent']);
+});
+test('invalid consent and revoked authority before invocation are rejected',async()=>{
+  for(const body of [{...consent,accepted:false},{...consent,total:0},{...consent,clientId:owner}]){
+    const f=fixture();assert.deepEqual(await consentConsultQuoteHttp(context(body),f.d),{kind:'unavailable'});assert.equal(f.consumed,0);
+  }
+  const f=fixture();f.revokeAt(2);assert.deepEqual(await consentConsultQuoteHttp(context(consent),f.d),{kind:'unavailable'});assert.equal(f.consumed,0);
+});
+test('already-used, requote and uncertain commit never authorize automatic replacement',async()=>{
+  for(const status of ['already_used','requote'] as const){
+    const f=fixture();f.setResult({status});assert.deepEqual(await consentConsultQuoteHttp(context(consent),f.d),{kind:'unknown'});assert.equal(f.consumed,1);
+  }
+  const f=fixture();f.fail();assert.deepEqual(await consentConsultQuoteHttp(context(consent),f.d),{kind:'unknown'});assert.equal(f.consumed,1);
+});
+test('post-commit revocation hides order ID without asserting noncommit',async()=>{
+  const f=fixture();f.revokeAt(3);assert.deepEqual(await consentConsultQuoteHttp(context(consent),f.d),{kind:'unknown'});assert.equal(f.consumed,1);
+});
