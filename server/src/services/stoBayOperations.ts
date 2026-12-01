@@ -48,6 +48,7 @@ export class StoBayOperations{
       if(c.kind==='cancel'){
         const row=await q.one<PlanRow>(`select * from sto_branch_bay_plans where ${scoped} and id=$4 for update`,[...args,c.planId]);
         if(!row)throw notFound();
+        if(await q.one('select id from sto_joint_resource_plans where bay_plan_id=$1',[row.id]))throw conflict('joint_plan_required','Отмените совместное назначение целиком');
         if(row.cancelled_at){
           if(row.cancelled_by!==actor||row.cancel_reason!==c.reason)throw conflict('already_cancelled');
           return {kind:c.kind,id:row.id,replayed:true};
