@@ -1,3 +1,4 @@
+import { registerLocalCommissionPreview } from './http/localCommissionPreviewRoutes.ts';
 import type {ReviewPolicy as OpsAdvicePolicy} from './domain/opsReviewAdvice.ts';
 import { registerOpsOrderCohort } from './http/opsOrderCohortRoutes.ts';
 import http from 'node:http';
@@ -84,6 +85,7 @@ export interface Deps {
   verifiedRoadEta?: VerifiedRoadEta;
   opsOrderCohortEnabled?: boolean;
   opsReviewAdvicePolicy?: OpsAdvicePolicy;
+  localCommissionPreviewEnabled?: boolean;
 }
 
 const money = z.number().int().nonnegative();
@@ -175,6 +177,7 @@ export function createApp(d: Deps) {
 
   const r = new Router();
   registerOpsOrderCohort(r,d.db,d.opsOrderCohortEnabled===true,now,d.opsReviewAdvicePolicy);
+  registerLocalCommissionPreview(r,d.db,d.localCommissionPreviewEnabled===true,now);
   // Public network coverage is opt-in, stationary-only and actually verified.
   // All existing entries default to private; no current mobile performer GPS.
   r.get('/api/public/partner-map', false, () => publicPartnerMap.list());
