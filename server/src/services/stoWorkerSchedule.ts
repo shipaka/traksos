@@ -40,6 +40,7 @@ export class StoWorkerSchedule{
       const w=await this.authority.lockWorker(q,c,c.workerId);
       if(!center||!user||!w||w.organizationId!==c.organizationId||w.centerId!==c.centerId||w.periodId!==c.periodId||
         w.workerId!==c.workerId||!uuid.test(w.membershipId))throw forbidden();
+      if(w.membershipId!==c.expectedMembershipId)throw conflict('worker_membership_changed');
       const account=await q.one(`select id from users where id=$1 and status='active' and deleted_at is null and delete_requested_at is null and admin_preview_until is null for share`,[c.workerId]);
       const clock=await q.one<{at:Date}>('select clock_timestamp() as at');
       if(!clock||!account)throw forbidden();
