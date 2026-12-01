@@ -4,6 +4,7 @@ import {type ConnectivityNote,validScope,scopeKey,parseNote} from '../roadConnec
 import {type RoadCapability,type RoadSendMode,decodeRoadCapability,resolveRoadReceipt} from '../roadConnectivitySync.ts';
 import {deriveRoadNoteKey} from '../roadConnectivityCipher.ts';
 import {deriveRoadLocalSession,type RoadLocalSession} from '../roadConnectivitySession.ts';
+import {inspectRoadDiscard} from '../roadConnectivityDiscard.ts';
 import {RoadConnectivityNote} from './RoadConnectivityNote.tsx';
 import {RoadConnectivitySharing} from './RoadConnectivitySharing.tsx';
 
@@ -47,9 +48,16 @@ function Bound({accountId,orderId}:{accountId:string;orderId:string}){
       ()=>api('GET',path+'/capability',undefined,{signal}),
       ()=>api('POST',path,note,{signal}),active);
   }
+  async function inspectDiscard(note:ConnectivityNote,signal:AbortSignal){
+    if(!parseNote(note,{accountId,orderId}))throw Error('Wrong note scope');
+    const active=()=>current()&&!signal.aborted&&!document.hidden;
+    return inspectRoadDiscard(note,
+      ()=>api('GET',path+'/receipt/'+note.id,undefined,{signal}),
+      ()=>api('GET',path+'/capability',undefined,{signal}),active);
+  }
   return <>
     <RoadConnectivityNote enabled={true} allowNew={cap.enabled} maxAgeMs={cap.maxAgeMs}
-      scope={{accountId,orderId}} sessionGeneration="bound" storageKey={storageKey} session={session} isCurrent={current} send={send}/>
+      scope={{accountId,orderId}} sessionGeneration="bound" storageKey={storageKey} session={session} isCurrent={current} send={send} inspectDiscard={inspectDiscard}/>
     <RoadConnectivitySharing accountId={accountId} orderId={orderId} recipient={false}/>
   </>;
 }
