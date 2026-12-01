@@ -1,0 +1,43 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {randomUUID} from 'node:crypto';
+import {driverReportCommand,submitReport,advanceReport,reportProjection,DriverReportError,type ReportAccess} from '../src/domain/fleetDriverReport.ts';
+const at='2026-12-01T10:00:00Z';
+const common={organizationId:randomUUID(),vehicleId:randomUUID(),ownershipPeriodId:randomUUID()};
+const driver:ReportAccess={...common,actorId:randomUUID(),membershipId:randomUUID(),role:'driver',canSubmit:true,canReview:false,canDecide:false};
+const mechanic:ReportAccess={...driver,actorId:randomUUID(),membershipId:randomUUID(),role:'mechanic',canSubmit:false,canReview:true};
+const owner:ReportAccess={...driver,actorId:randomUUID(),membershipId:randomUUID(),role:'owner',canSubmit:false,canDecide:true};
+const input=driverReportCommand.parse({kind:'submit',component:'Пневмосистема',symptoms:'Падение давления',
+  observedAt:'2026-12-01T09:00:00Z',odometerKm:0,urgency:'urgent'});
+const error=(code:string)=>(e:unknown)=>e instanceof DriverReportError&&e.code===code;
+test('driver report is a versioned observation with separate review and owner decision',()=>{
+  const first=submitReport(randomUUID(),input,driver,at);
+  const ack=driverReportCommand.parse({kind:'acknowledge'});
+  const rec=driverReportCommand.parse({kind:'recommend',note:'Организовать проверку'});
+  const close=driverReportCommand.parse({kind:'resolve',note:'Рекомендация рассмотрена'});
+  assert.throws(()=>advanceReport(first,1,ack,driver,at),error('forbidden'));
+  assert.throws(()=>advanceReport(first,1,rec,mechanic,at),error('invalid_transition'));
+  const reviewing=advanceReport(first,1,ack,mechanic,at);
+  const recommendation=advanceReport(reviewing,2,rec,mechanic,at);
+  assert.throws(()=>advanceReport(recommendation,3,close,mechanic,at),error('forbidden'));
+  assert.throws(()=>advanceReport(recommendation,2,close,owner,at),error('stale_revision'));
+  assert.throws(()=>advanceReport(recommendation,3,close,{...owner,ownershipPeriodId:randomUUID()},at),error('forbidden'));
+  const closed=advanceReport(recommendation,3,close,owner,at);
+  assert.equal(closed.status,'closed');assert.equal(closed.reporterId,driver.actorId);
+  assert.equal(closed.changedBy,owner.actorId);assert.equal(closed.odometerKm,0);
+  assert.equal(first.status,'submitted');
+  assert.equal(reportProjection(closed).reportedUrgency,'urgent');
+  assert.equal('reporterId' in reportProjection(closed),false);
+  assert.equal('eventNote' in reportProjection(closed),false);
+  assert.equal('ownershipPeriodId' in reportProjection(closed),false);
+});
+test('owner can return recommendation for review; no automatic repair or financial action',()=>{
+  const first=submitReport(randomUUID(),input,driver,at);
+  const ack=advanceReport(first,1,driverReportCommand.parse({kind:'acknowledge'}),mechanic,at);
+  const rec=advanceReport(ack,2,driverReportCommand.parse({kind:'recommend',note:'Проверить'}),mechanic,at);
+  const next=advanceReport(rec,3,driverReportCommand.parse({kind:'return_for_review',note:'Уточнить'}),owner,at);
+  assert.equal(next.status,'reviewing');assert.equal(next.recommendation,null);assert.equal(rec.recommendation,'Проверить');
+  assert.throws(()=>submitReport(randomUUID(),input,mechanic,at),error('forbidden'));
+  assert.throws(()=>submitReport(randomUUID(),driverReportCommand.parse({...input,observedAt:'2026-12-02T00:00:00Z'}),driver,at),error('invalid_time'));
+  assert.throws(()=>driverReportCommand.parse({...input,price:1000}));
+});
