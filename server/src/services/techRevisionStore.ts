@@ -84,7 +84,6 @@ export class TechRevisionStore {
       !actor.sessionId||actor.sessionId.length>256) throw forbidden();
     if(!TECHBASE_CATALOG.some(d=>d.id===command.documentId)) throw forbidden();
     return this.db.tx(async q=>{
-      const scope=[command.documentId];
       await q.query('select pg_advisory_xact_lock(hashtextextended($1,0))',['tech-revision:'+command.documentId]);
       const clock=await q.one<{ms:string}>('select floor(extract(epoch from clock_timestamp())*1000)::bigint::text as ms');
       const atMs=Number(clock?.ms);
