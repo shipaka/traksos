@@ -5,8 +5,15 @@ export type Vehicle={id:string;brand:string;model:string|null;year:number|null};
 export type VehiclePage={vehicles:Vehicle[];nextCursor:string|null};
 export type RecentSheet={sheetId:string;revision:number;status:'draft'|'confirmed';
   observedAt:string;changedAt:string;outcome:Outcome;defectCount:number};
+export type TaskStatus='proposed'|'approved'|'in_progress'|'reported'|'closed'|'rejected';
+export type TaskDeadline='awaiting_decision'|'reported'|'closed'|'overdue'|'due_today'|'scheduled'|'no_date';
+export type TaskFilter='all'|'active'|TaskDeadline;
+export type TaskItem={taskId:string;revision:number;work:string;status:TaskStatus;dueOn:string|null;
+  changedAt:string;deadline:TaskDeadline};
+export type TaskPage={items:TaskItem[];today:string;timeZone:string;nextAfter:string|null};
+export type TaskOverview={state:'not_enabled'|'unavailable'|'calendar_unavailable'}|({state:'available'}&TaskPage);
 export type Overview={defects:{state:'unavailable'}|{state:'available';items:RecentSheet[];hasMore:boolean};
-  repairs:{state:'not_enabled'};maintenance:{state:'not_enabled'};tasks:{state:'not_enabled'}};
+  repairs:{state:'not_enabled'};maintenance:{state:'not_enabled'};tasks:TaskOverview};
 export type Summary={id:string;revision:number;status:'draft'|'confirmed';observed_at:string};
 export type SheetPage={items:Summary[];nextAfter:string|null};
 export type Revision={sheetId:string;revision:number;previousRevision:number|null;
@@ -22,6 +29,8 @@ const cursor=(after:string|null)=>after?'?after='+encodeURIComponent(after):'';
 export const mechanicDeskApi={
   vehicles:(org:string,after:string|null)=>get<VehiclePage>(root(org)+cursor(after)),
   overview:(org:string,id:string)=>get<Overview>(vehicle(org,id)+'/overview'),
+  tasks:(org:string,id:string,filter:TaskFilter,after:string|null,day:string)=>
+    get<TaskPage>(vehicle(org,id)+'/tasks?'+new URLSearchParams({filter,...(after?{after}:{}),...(day?{day}:{})}).toString()),
   sheets:(org:string,id:string,after:string|null)=>get<SheetPage>(vehicle(org,id)+'/defect-sheets'+cursor(after)),
   history:(org:string,id:string,sheet:string,before:number|null)=>
     get<HistoryPage>(vehicle(org,id)+'/defect-sheets/'+encodeURIComponent(sheet)+(before?'?before='+before:'')),

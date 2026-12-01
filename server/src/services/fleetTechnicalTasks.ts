@@ -5,11 +5,16 @@ import {bad,conflict,forbidden,notFound,type AuthUser} from '../http/router.ts';
 import {taskCommand,proposeTask,advanceTask,TaskError,type TaskAccess,type TaskRevision} from '../domain/fleetTechnicalTask.ts';
 import type {DefectSheetRevision} from '../domain/fleetDefectSheet.ts';
 
+import {taskCalendarAt,taskFilter,validateTaskDay,projectMechanicTask} from '../domain/fleetTaskCalendar.ts';
+
 const uuid=z.string().uuid().transform(v=>v.toLowerCase());
 const write=z.object({requestId:uuid,taskId:uuid.nullable(),expectedRevision:z.number().int().min(0).max(10000),command:taskCommand}).strict();
 type Scope={actor:AuthUser;organizationId:string;vehicleId:string};
 type Access=TaskAccess&{canRead:boolean;legacyOwnerId:string};
 type TaskRow={snapshot:TaskRevision};
+// Timezone source must be scoped to the authorized organization and must
+// never derive from a browser header or implicit server timezone.
+export type TaskTimeZoneSource=(q:Queryable,organizationId:string)=>Promise<string|null>;
 export interface TechnicalTaskAuthorizer{
   // MUST use canonical organization ownership period and live memberships,
   // serialize writes under org/vehicle locks, validate requested target scope
@@ -116,6 +121,50 @@ export class FleetTechnicalTasks{
         order by t.id limit 21`,[a.organizationId,a.vehicleId,a.role==='owner',a.actorAssignment,after]);
       const items=rows.slice(0,20).map(r=>r.snapshot);
       return {items,nextAfter:rows.length>20?items[items.length-1].taskId:null};
+    });
+  }
+  // A deliberately narrower read surface than the owner/task history.
+  // Authorization and the timezone read run in one transaction.
+  async mechanicPage(actor:AuthUser,organizationId:string,vehicleId:string,
+    input:{after?:string;filter?:unknown;day?:string},timeZone:TaskTimeZoneSource){
+    const s=scope(actor,organizationId,vehicleId);
+    const after=input.after===undefined?null:uuid.parse(input.after);
+    const filter=taskFilter.parse(input.filter??'all');
+    const day=input.day===undefined?null:validateTaskDay(input.day);
+    return this.acl.withAccess(s,false,undefined,async(q,a)=>{
+      validate(s,a);
+      if(a.role!=='mechanic'||!a.actorAssignment||!uuid.safeParse(a.actorAssignment).success)throw forbidden();
+      const zone=await timeZone(q,a.organizationId);
+      if(!zone)throw bad('calendar_unavailable','Календарь организации не настроен');
+      const calendar=taskCalendarAt(this.now(),zone);
+      // Select the latest state before assignment, dates or status filtering.
+      // Compare canonical ISO civil dates, not timestamps or client offsets.
+      const rows=await q.query<TaskRow>(`
+        with latest as (
+          select t.id,r.snapshot,r.status,r.assignment_id,r.snapshot->>'dueOn' as due_on
+          from fleet_technical_tasks t
+          join lateral (select snapshot,status,assignment_id from fleet_technical_task_revisions
+            where task_id=t.id order by revision desc limit 1) r on true
+          where t.organization_id=$1 and t.vehicle_id=$2
+        ), scoped as (
+          select *,case
+            when status='proposed' then 'awaiting_decision'
+            when status='reported' then 'reported'
+            when status in ('closed','rejected') then 'closed'
+            when due_on is null then 'no_date'
+            when due_on<$4 then 'overdue'
+            when due_on=$4 then 'due_today'
+            else 'scheduled' end as deadline
+          from latest where assignment_id=$3
+        )
+        select snapshot from scoped
+        where ($5='all' or ($5='active' and status in ('approved','in_progress')) or deadline=$5)
+          and ($6::text is null or (status in ('approved','in_progress') and due_on=$6))
+          and ($7::uuid is null or id>$7::uuid)
+        order by id limit 21`,
+        [a.organizationId,a.vehicleId,a.actorAssignment,calendar.today,filter,day,after]);
+      const items=rows.slice(0,20).map(r=>projectMechanicTask(r.snapshot,calendar.today));
+      return {...calendar,items,nextAfter:rows.length>20?items[items.length-1].taskId:null};
     });
   }
   // Full immutable decision history is restricted to the owner; a new

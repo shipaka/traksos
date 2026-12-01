@@ -3,6 +3,8 @@ import {getToken} from '../api.ts';
 import {usePrivateRead} from './privateRead20261124.ts';
 import {mechanicDeskApi as api,outcomeLabels,statusLabels,type Vehicle,type Revision} from './fleetMechanicDeskApi.ts';
 
+import {MechanicTaskPanel} from './MechanicTaskPanel.tsx';
+
 const authEvents=['traksos-auth-external-change','traksos-auth-expired'];
 const date=(v:string)=>new Date(v).toLocaleString('ru-RU');
 
@@ -89,7 +91,7 @@ function VehicleDesk({org,vehicle,close}:{org:string;vehicle:Vehicle;close:()=>v
           </>}
         <div className="card stack"><b>Активные ремонты</b><p className="note">Источник пока не подключён к правам механика.</p></div>
         <div className="card stack"><b>Ближайшие ТО и техосмотр</b><p className="note">Источник пока не подключён к правам механика.</p></div>
-        <div className="card stack"><b>Задачи</b><p className="note">Раздел ожидает согласования полномочий.</p></div>
+        <MechanicTaskPanel org={org} vehicleId={vehicle.id} overview={data.data.tasks}/>
       </>}
   </section>;
 }
