@@ -1,4 +1,5 @@
 import { requireCounterpartyInvoiceSession, requireCounterpartyInvoiceGrant, type CounterpartyInvoiceGrantReader } from './counterpartyInvoiceAccess.ts';
+import { invoiceReviewSnapshotDigest } from './counterpartyInvoiceGrantStore.ts';
 import type { Db } from '../db/index.ts';
 import { bad, conflict, forbidden, notFound, type AuthUser } from '../http/router.ts';
 import { reviewCounterparty, COUNTERPARTY_REVIEW_MAX_OBSERVATIONS,
@@ -41,12 +42,13 @@ async function readLocal(db: Db, actor: AuthUser, paymentId: string, sessionToke
       join payments p on p.id=d.payment_id and p.order_id=d.order_id
       join orders o on o.id=d.order_id
       where d.payment_id=$1 for share of d,p,o`, [paymentId]);
-    if (!row) throw notFound('Счёт Точки не создавался');
-    const doc = snapshot(row);
+    if (!row) throw forbidden();
     const grantEpoch = await requireCounterpartyInvoiceGrant(q, readGrant, {
       actorId: actor.id, sessionHash, paymentId: row.paymentId, orderId: row.orderId,
-      scopeId: doc.scopeId, counterpartyId: doc.counterpartyId,
+      scopeId: row.historicalPayerId ?? row.payerId, counterpartyId: 'tochka-invoice:'+row.paymentId,
+      snapshotDigest: invoiceReviewSnapshotDigest(row),
     });
+    snapshot(row); // validate only after exact document grant
     // Recheck the session clock after the independent grant lookup.
     await requireCounterpartyInvoiceSession(q, actor, sessionToken);
     return { ...row, grantEpoch };

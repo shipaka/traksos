@@ -7,7 +7,7 @@ import { requireCounterpartyInvoiceGrant, requireCounterpartyInvoiceSession,
 import { config } from '../src/config.ts';
 
 const request:CounterpartyInvoiceGrantRequest={actorId:'staff',sessionHash:'a'.repeat(64),paymentId:'p',
-  orderId:'o',scopeId:'s',counterpartyId:'tochka-invoice:p'};
+  orderId:'o',scopeId:'s',counterpartyId:'tochka-invoice:p',snapshotDigest:'b'.repeat(64)};
 const q={} as Queryable;
 test('exact canonical grant and bounded epoch required',async()=>{
   assert.equal(await requireCounterpartyInvoiceGrant(q,async(tx,r)=>{

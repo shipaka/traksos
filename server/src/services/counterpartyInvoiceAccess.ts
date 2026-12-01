@@ -10,6 +10,7 @@ export interface CounterpartyInvoiceGrantRequest {
   orderId: string;
   scopeId: string;
   counterpartyId: string;
+  snapshotDigest: string;
 }
 export interface CounterpartyInvoiceGrant extends CounterpartyInvoiceGrantRequest {
   // Durable, non-reused generation, independently advanced on any grant change.
@@ -52,6 +53,7 @@ export async function requireCounterpartyInvoiceGrant(q: Queryable, reader: Coun
   if (!grant || grant.actorId!==expected.actorId || grant.sessionHash!==expected.sessionHash ||
       grant.paymentId!==expected.paymentId || grant.orderId!==expected.orderId ||
       grant.scopeId!==expected.scopeId || grant.counterpartyId!==expected.counterpartyId ||
+      grant.snapshotDigest!==expected.snapshotDigest || !/^[a-f0-9]{64}$/.test(expected.snapshotDigest) ||
       typeof grant.epoch!=='string' || !/^[1-9][0-9]{0,18}$/.test(grant.epoch) ||
       BigInt(grant.epoch)>9223372036854775807n) throw forbidden();
   return grant.epoch;
