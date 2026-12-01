@@ -6,7 +6,7 @@ internal sealed interface MiniAuthGattOp {
     data object ReadPage:MiniAuthGattOp
     enum class Target { INPUT, SELECT }
 }
-internal class MiniAuthGattPlan(private val transport:MiniAuthPhoneTransport,private val includeCaptures:Boolean=false) {
+internal class MiniAuthGattPlan(private val transport:MiniAuthPhoneTransport,private val includeCaptures:Boolean=false,private val passiveBench:Boolean=false) {
     private var outgoing=emptyList<ByteArray>()
     private var writeIndex=0
     private var pullKind:MiniAuthMessage?=null
@@ -18,7 +18,13 @@ internal class MiniAuthGattPlan(private val transport:MiniAuthPhoneTransport,pri
         private set
     var failed=false
         private set
-    val complete get()=beats==3&&(!includeCaptures||(captures==2&&report!=null))&&!failed
+    init{require(!passiveBench||!includeCaptures)}
+    val readyForDownload get()=passiveBench&&beats==1&&pending==null&&transport.phase==MiniAuthPhoneTransport.Phase.HEARTBEAT_READY&&!failed
+    fun beginDownload(now:Long):MiniPassiveGattPlan?{
+        if(!readyForDownload||!tick(now)){fail();return null}
+        return transport.beginPassiveDownload(now,MiniPassivePath.KLINE).also{if(it==null)fail()}
+    }
+    val complete get()=!passiveBench&&beats==3&&(!includeCaptures||(captures==2&&report!=null))&&!failed
     fun close(){transport.close();outgoing.forEach{it.fill(0)};outgoing=emptyList();pending=null;pullKind=null}
     private fun fail():MiniAuthGattOp?{failed=true;report=null;close();return null}
     fun tick(now:Long):Boolean{
@@ -69,6 +75,7 @@ internal class MiniAuthGattPlan(private val transport:MiniAuthPhoneTransport,pri
             MiniAuthMessage.CONFIRM,MiniAuthMessage.ADAPTER_HEARTBEAT->{
                 if(out.isNotEmpty()||transport.phase!=MiniAuthPhoneTransport.Phase.HEARTBEAT_READY)return fail()
                 if(k==MiniAuthMessage.ADAPTER_HEARTBEAT)beats++
+                if(passiveBench&&k==MiniAuthMessage.ADAPTER_HEARTBEAT&&beats==1)return null
                 if(includeCaptures&&k==MiniAuthMessage.ADAPTER_HEARTBEAT&&beats in 1..2){
                     val kind=if(beats==1)MiniCaptureKind.CAN else MiniCaptureKind.KLINE
                     if(!transport.expectCapture(now,kind))return fail()

@@ -26,11 +26,15 @@ internal fun MiniAuthBleDialog(onClose:()->Unit){
     var enrollment by remember{mutableStateOf<MiniBenchEnrollment?>(null)}
     var removeConfirm by remember{mutableStateOf(false)}
     var report by remember{mutableStateOf<MiniBenchCaptureReport?>(null)}
-    val probe=remember{MiniAuthBleProbe(context,onReport={report=it}){status=it}}
+    var passiveMode by remember{mutableStateOf(false)}
+    val legacyProbe=remember{MiniAuthBleProbe(context,onReport={report=it}){status=it}}
+    val passiveProbe=remember{MiniAuthBleProbe(context,onReport={report=it},passiveBench=true){status=it}}
+    val probe=if(passiveMode)passiveProbe else legacyProbe
+    fun stopBoth(){legacyProbe.stop();passiveProbe.stop()}
     fun parsed():ByteArray?=id.takeIf{it.matches(Regex("[0-9A-Fa-f]{32}"))}?.chunked(2)?.map{it.toInt(16).toByte()}?.toByteArray()
-    fun launch(){parsed()?.let{probe.start(it)}}
+    fun launch(){parsed()?.let{stopBoth();if(passiveMode)passiveProbe.start(it) else legacyProbe.start(it)}}
     val pickEnrollment=rememberLauncherForActivityResult(ActivityResultContracts.GetContent()){uri->
-        probe.stop();enrollment?.close();enrollment=null
+        stopBoth();enrollment?.close();enrollment=null
         if(uri!=null){
             enrollment=runCatching{context.contentResolver.openInputStream(uri)?.use{MiniBenchEnrollment.read(it)}}.getOrNull()
             status=if(enrollment==null)"Неверный файл привязки" else "Проверьте ID и физический стенд перед сохранением"
@@ -40,11 +44,11 @@ internal fun MiniAuthBleDialog(onClose:()->Unit){
         if(BenchBleProbe.permissions().all{p->context.checkSelfPermission(p)==android.content.pm.PackageManager.PERMISSION_GRANTED})launch()
         else status="Bluetooth недоступен без разрешения"
     }
-    DisposableEffect(probe){
+    DisposableEffect(legacyProbe,passiveProbe){
         val lifecycle=(context as? ComponentActivity)?.lifecycle
-        val observer=LifecycleEventObserver{_,event->if(event==Lifecycle.Event.ON_STOP){probe.stop();enrollment?.close();enrollment=null;removeConfirm=false;status="Проверка остановлена"}}
+        val observer=LifecycleEventObserver{_,event->if(event==Lifecycle.Event.ON_STOP){stopBoth();enrollment?.close();enrollment=null;removeConfirm=false;status="Проверка остановлена"}}
         lifecycle?.addObserver(observer)
-        onDispose{lifecycle?.removeObserver(observer);probe.stop();enrollment?.close()}
+        onDispose{lifecycle?.removeObserver(observer);stopBoth();enrollment?.close()}
     }
     enrollment?.let{e->
         AlertDialog(onDismissRequest={e.close();enrollment=null},title={Text("Подтвердить локальную привязку?")},
@@ -64,7 +68,7 @@ internal fun MiniAuthBleDialog(onClose:()->Unit){
             if(ok){refreshBindings();id=""}
             removeConfirm=false;status=if(ok)"Локальная привязка удалена" else "Ключ не найден или ошибка Keystore"
         }){Text("Удалить")}},dismissButton={TextButton(onClick={removeConfirm=false}){Text("Отмена")}})
-    AlertDialog(onDismissRequest={probe.stop();enrollment?.close();onClose()},title={Text("Защищённый стенд ESP32")},text={
+    AlertDialog(onDismissRequest={stopBoth();enrollment?.close();onClose()},title={Text("Защищённый стенд ESP32")},text={
         Column(Modifier.heightIn(max=450.dp).verticalScroll(rememberScrollState())){
             Text(status)
             Text("Сохранённые адаптеры: "+bindings.size)
@@ -72,13 +76,17 @@ internal fun MiniAuthBleDialog(onClose:()->Unit){
             DropdownMenu(expanded=expanded,onDismissRequest={expanded=false}){
                 if(bindings.isEmpty())DropdownMenuItem(text={Text("Нет сохранённых привязок")},onClick={expanded=false})
                 bindings.forEach{saved->
-                    DropdownMenuItem(text={Text(saved)},onClick={probe.stop();id=saved;expanded=false;status="Адаптер выбран. Для проверки нажмите «Проверить»"})
+                    DropdownMenuItem(text={Text(saved)},onClick={stopBoth();id=saved;expanded=false;status="Адаптер выбран. Для проверки нажмите «Проверить»"})
                 }
             }
-            OutlinedTextField(id,{if(it.length<=32){probe.stop();id=it}},label={Text("ID адаптера (32 HEX)")},singleLine=true)
-            TextButton(onClick={probe.stop();pickEnrollment.launch("application/octet-stream")}){Text("Импорт локальной привязки")}
-            TextButton(enabled=parsed()!=null,onClick={probe.stop();removeConfirm=true}){Text("Удалить локальную привязку")}
-            Text("Проверяются авторизация, три контрольных обмена и синтетические окна CAN/K-line. Диагностика ЭБУ не запускается.")
+            OutlinedTextField(id,{if(it.length<=32){stopBoth();id=it}},label={Text("ID адаптера (32 HEX)")},singleLine=true)
+            TextButton(onClick={stopBoth();pickEnrollment.launch("application/octet-stream")}){Text("Импорт локальной привязки")}
+            TextButton(enabled=parsed()!=null,onClick={stopBoth();removeConfirm=true}){Text("Удалить локальную привязку")}
+            TextButton(onClick={stopBoth();passiveMode=!passiveMode;status="Режим стенда изменён"}){
+                Text(if(passiveMode)"Режим: пассивная BLE-выгрузка (USB)" else "Режим: защищённый обмен CAN/K-line")
+            }
+            Text(if(passiveMode)"Прошивка esp32_passive_usb_bench. Отправьте A через USB serial перед подключением. Только синтетический K-line, без автомобиля."
+                else "Проверяются авторизация, три контрольных обмена и синтетические окна CAN/K-line. Диагностика ЭБУ не запускается.")
             report?.let{result->
                 Text("Стендовый отчёт — синтетические данные",style=MaterialTheme.typography.titleSmall)
                 Text("Не является диагнозом автомобиля. В историю и журнал неизвестных ошибок не сохраняется.")
@@ -91,5 +99,5 @@ internal fun MiniAuthBleDialog(onClose:()->Unit){
     },confirmButton={TextButton(enabled=parsed()!=null,onClick={
         if(BenchBleProbe.permissions().all{context.checkSelfPermission(it)==android.content.pm.PackageManager.PERMISSION_GRANTED})launch()
         else permission.launch(BenchBleProbe.permissions())
-    }){Text("Проверить")}},dismissButton={TextButton(onClick={probe.stop();enrollment?.close();onClose()}){Text("Закрыть")}})
+    }){Text("Проверить")}},dismissButton={TextButton(onClick={stopBoth();enrollment?.close();onClose()}){Text("Закрыть")}})
 }
