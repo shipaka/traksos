@@ -6,16 +6,17 @@ internal sealed interface MiniAuthGattOp {
     data object ReadPage:MiniAuthGattOp
     enum class Target { INPUT, SELECT }
 }
-internal class MiniAuthGattPlan(private val transport:MiniAuthPhoneTransport) {
+internal class MiniAuthGattPlan(private val transport:MiniAuthPhoneTransport,private val includeCaptures:Boolean=false) {
     private var outgoing=emptyList<ByteArray>()
     private var writeIndex=0
     private var pullKind:MiniAuthMessage?=null
     private var pullIndex=0
     private var pending:MiniAuthGattOp?=null
     private var beats=0
+    private var captures=0
     var failed=false
         private set
-    val complete get()=beats==3&&!failed
+    val complete get()=beats==3&&(!includeCaptures||captures==2)&&!failed
     fun close(){transport.close();outgoing.forEach{it.fill(0)};outgoing=emptyList();pending=null;pullKind=null}
     private fun fail():MiniAuthGattOp?{failed=true;close();return null}
     fun tick(now:Long):Boolean{
@@ -66,8 +67,20 @@ internal class MiniAuthGattPlan(private val transport:MiniAuthPhoneTransport) {
             MiniAuthMessage.CONFIRM,MiniAuthMessage.ADAPTER_HEARTBEAT->{
                 if(out.isNotEmpty()||transport.phase!=MiniAuthPhoneTransport.Phase.HEARTBEAT_READY)return fail()
                 if(k==MiniAuthMessage.ADAPTER_HEARTBEAT)beats++
-                if(complete){close();null}
+                if(includeCaptures&&k==MiniAuthMessage.ADAPTER_HEARTBEAT&&beats in 1..2){
+                    val kind=if(beats==1)MiniCaptureKind.CAN else MiniCaptureKind.KLINE
+                    if(!transport.expectCapture(now,kind))return fail()
+                    pullKind=if(kind==MiniCaptureKind.CAN)MiniAuthMessage.CAN_CAPTURE else MiniAuthMessage.KLINE_CAPTURE
+                    pullIndex=0;select()
+                }
+                else if(complete){close();null}
                 else send(transport.nextHeartbeat(now)?:return fail(),MiniAuthMessage.ADAPTER_HEARTBEAT)
+            }
+            MiniAuthMessage.CAN_CAPTURE,MiniAuthMessage.KLINE_CAPTURE->{
+                if(!includeCaptures||out.isNotEmpty()||transport.phase!=MiniAuthPhoneTransport.Phase.HEARTBEAT_READY||
+                    (k==MiniAuthMessage.CAN_CAPTURE&&captures!=0)||(k==MiniAuthMessage.KLINE_CAPTURE&&captures!=1))return fail()
+                captures++
+                send(transport.nextHeartbeat(now)?:return fail(),MiniAuthMessage.ADAPTER_HEARTBEAT)
             }
             else->fail()
         }

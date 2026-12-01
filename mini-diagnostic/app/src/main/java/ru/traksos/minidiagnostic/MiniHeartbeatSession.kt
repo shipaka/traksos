@@ -16,10 +16,11 @@ internal class MiniHeartbeatSession(key:ByteArray,private val phoneSide:Boolean,
     private var active=true
     private var lastRx=started
     private var lastClock=started
+    private val captures=MiniCaptureVerifier(key)
     private var sent=0L
     private var received=0L
     init { require(key.size==32 && started>=0) }
-    @Synchronized fun close(){active=false;secret.fill(0)}
+    @Synchronized fun close(){active=false;secret.fill(0);captures.close()}
     @Synchronized fun tick(now:Long):Boolean {
         if(!active)return false
         if(now<lastClock || now-started>=MAX_MS || now-lastRx>=IDLE_MS){close();return false}
@@ -33,6 +34,12 @@ internal class MiniHeartbeatSession(key:ByteArray,private val phoneSide:Boolean,
         mac.init(SecretKeySpec(secret,"HmacSHA256"))
         mac.update(DOMAIN)
         return mac.doFinal(header)
+    }
+    @Synchronized fun acceptCapture(now:Long,kind:MiniCaptureKind,packet:ByteArray):Boolean {
+        if(!tick(now))return false
+        if(!captures.accept(kind,packet)){close();return false}
+        // Captures do not renew the heartbeat lease.
+        return true
     }
     @Synchronized fun next(now:Long):ByteArray? {
         if(!tick(now))return null

@@ -4,7 +4,7 @@ package ru.traksos.minidiagnostic
 // Framing is not authentication; the assembled messages still require HMAC checks.
 internal enum class MiniAuthMessage(val wire:Int,val size:Int) {
     HELLO(1,48), ADAPTER_PROOF(2,80), PHONE_PROOF(3,32), CONFIRM(4,32),
-    PHONE_HEARTBEAT(5,39), ADAPTER_HEARTBEAT(6,39)
+    PHONE_HEARTBEAT(5,39), ADAPTER_HEARTBEAT(6,39), CAN_CAPTURE(7,266), KLINE_CAPTURE(8,92)
 }
 internal object MiniAuthBleFraming {
     const val SIZE=20

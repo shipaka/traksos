@@ -7,7 +7,7 @@
 // A complete packet is produced or nothing; no vehicle I/O.
 namespace MiniAuthCapture {
 enum class Kind:uint8_t { Can=1,Kline=2 };
-constexpr std::size_t header=10,tagSize=32,maxPayload=MiniBleWindow::maxBytes,maxPacket=header+maxPayload+tagSize;
+constexpr std::size_t header=10,tagSize=32,maxPayload=MiniCaptureBinary::headerSize+8*MiniCanEnvelope::size,maxPacket=header+maxPayload+tagSize;
 static constexpr char domain[]="TRAKSOS-MINI-CAPTURE-V1";
 using Packet=std::array<uint8_t,maxPacket>;
 template<class Store>
@@ -30,7 +30,17 @@ inline bool seal(Kind kind,uint32_t sequence,Sign sign,Packet& out,std::size_t& 
     if(!sequence)return false;
     std::size_t n=0;
     bool ok=false;
-    if(kind==Kind::Can){MiniBleWindow::Store s;ok=MiniBleWindow::loadSample(s)&&copyPages(s,0x57,out,n);}
+    if(kind==Kind::Can){
+        const auto h=MiniCaptureBinary::header(8);
+        for(auto byte:h)out[header+n++]=byte;
+        ok=true;
+        for(uint32_t i=1;i<=8;++i){
+            auto record=MiniCanFragments::sample();record.sequence=i;record.millis=i*10;
+            MiniCanEnvelope::Wire wire{};
+            if(!MiniCanEnvelope::encode(record,wire)){ok=false;break;}
+            for(auto byte:wire)out[header+n++]=byte;
+        }
+    }
     else if(kind==Kind::Kline){MiniBleKline::Sample s;ok=s.load()&&copyPages(s,0x4b,out,n);}
     if(!ok||!n||n>maxPayload){out.fill(0);return false;}
     out[0]=0x54;out[1]=0x41;out[2]=1;out[3]=static_cast<uint8_t>(kind);

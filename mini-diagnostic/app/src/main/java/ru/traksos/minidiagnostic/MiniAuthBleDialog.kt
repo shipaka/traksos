@@ -77,7 +77,7 @@ internal fun MiniAuthBleDialog(onClose:()->Unit){
             OutlinedTextField(id,{if(it.length<=32){probe.stop();id=it}},label={Text("ID адаптера (32 HEX)")},singleLine=true)
             TextButton(onClick={probe.stop();pickEnrollment.launch("application/octet-stream")}){Text("Импорт локальной привязки")}
             TextButton(enabled=parsed()!=null,onClick={probe.stop();removeConfirm=true}){Text("Удалить локальную привязку")}
-            Text("Проверяется авторизация и три контрольных сообщения. Диагностика ЭБУ не запускается.")
+            Text("Проверяются авторизация, три контрольных обмена и синтетические окна CAN/K-line. Диагностика ЭБУ не запускается.")
         }
     },confirmButton={TextButton(enabled=parsed()!=null,onClick={
         if(BenchBleProbe.permissions().all{context.checkSelfPermission(it)==android.content.pm.PackageManager.PERMISSION_GRANTED})launch()

@@ -9,6 +9,7 @@
 #include "mini_auth_adapter_transport.h"
 #include "mini_auth_esp.h"
 #include "mini_heartbeat_esp.h"
+#include "mini_auth_capture_esp.h"
 
 namespace {
 constexpr char SERVICE[]="7e625a30-5721-4cde-a84b-9e5fd1287410";
@@ -78,7 +79,12 @@ class SelectEvents:public BLECharacteristicCallbacks {
         invalidate();
         if(links!=1||failed)return;
         MiniAuthBle::Frame frame{};
-        if(data.size()!=2||!transport.pull(millis(),static_cast<uint8_t>(data[0]),static_cast<uint8_t>(data[1]),frame)){stop();return;}
+        if(data.size()!=2){stop();return;}
+        const auto kind=static_cast<uint8_t>(data[0]),index=static_cast<uint8_t>(data[1]);
+        const bool ok=(kind==7||kind==8)
+            ?transport.pullCapture(millis(),kind,index,MiniAuthCapture::sign,frame)
+            :transport.pull(millis(),kind,index,frame);
+        if(!ok){stop();return;}
         page->setValue(frame.data(),frame.size());
     }
 };

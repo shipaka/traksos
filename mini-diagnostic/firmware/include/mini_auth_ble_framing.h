@@ -4,18 +4,20 @@
 #include <cstdint>
 
 namespace MiniAuthBle {
-enum class Kind:uint8_t { Hello=1, AdapterProof=2, PhoneProof=3, Confirm=4, PhoneHeartbeat=5, AdapterHeartbeat=6 };
+enum class Kind:uint8_t { Hello=1, AdapterProof=2, PhoneProof=3, Confirm=4, PhoneHeartbeat=5, AdapterHeartbeat=6, CanCapture=7, KlineCapture=8 };
 inline std::size_t length(Kind k){
     switch(k){
         case Kind::Hello:return 48;
         case Kind::AdapterProof:return 80;
         case Kind::PhoneProof:case Kind::Confirm:return 32;
         case Kind::PhoneHeartbeat:case Kind::AdapterHeartbeat:return 39;
+        case Kind::CanCapture:return 266;
+        case Kind::KlineCapture:return 92;
     }
     return 0;
 }
 using Frame=std::array<uint8_t,20>;
-using Body=std::array<uint8_t,80>;
+using Body=std::array<uint8_t,266>;
 inline bool encode(Kind k,const uint8_t* body,std::size_t size,std::size_t index,Frame& out){
     out.fill(0);
     if(!body||size==0||size!=length(k)||index>=(size+15)/16)return false;

@@ -7,12 +7,13 @@ import javax.crypto.SecretKey
 // No permissions or real commands are exposed.
 internal class MiniAuthPhoneTransport(id:ByteArray,key:SecretKey,private val started:Long,
     nonce:ByteArray=MiniAdapterAuth.nonce()) {
-    enum class Phase { READY, ADAPTER_PROOF, CONFIRM, HEARTBEAT_READY, HEARTBEAT_REPLY, CLOSED }
+    enum class Phase { READY, ADAPTER_PROOF, CONFIRM, HEARTBEAT_READY, HEARTBEAT_REPLY, CAPTURE_REPLY, CLOSED }
     private val deviceId=id.copyOf()
     private val attempt=MiniPhoneAuthAttempt(id,key,started,nonce)
     private var pending:MiniPhoneAuthConfirmation?=null
     private var heartbeat:MiniHeartbeatSession?=null
     private var receiver:MiniAuthFrameReceiver?=null
+    private var captureKind:MiniCaptureKind?=null
     private var last=started
     var phase=Phase.READY
         private set
@@ -62,9 +63,20 @@ internal class MiniAuthPhoneTransport(id:ByteArray,key:SecretKey,private val sta
                     if(heartbeat?.accept(now,body)!=true){close();return null}
                     phase=Phase.HEARTBEAT_READY;emptyList()
                 }
+                Phase.CAPTURE_REPLY->{
+                    val kind=captureKind?:run{close();return null}
+                    if(heartbeat?.acceptCapture(now,kind,body)!=true){close();return null}
+                    captureKind=null;phase=Phase.HEARTBEAT_READY;emptyList()
+                }
                 else->{close();null}
             }
         }finally{body.fill(0)}
+    }
+    fun expectCapture(now:Long,kind:MiniCaptureKind):Boolean {
+        if(phase!=Phase.HEARTBEAT_READY||!tick(now)){close();return false}
+        captureKind=kind
+        expect(if(kind==MiniCaptureKind.CAN)MiniAuthMessage.CAN_CAPTURE else MiniAuthMessage.KLINE_CAPTURE,Phase.CAPTURE_REPLY,now)
+        return true
     }
     fun nextHeartbeat(now:Long):List<ByteArray>? {
         if(phase!=Phase.HEARTBEAT_READY||!tick(now)){close();return null}

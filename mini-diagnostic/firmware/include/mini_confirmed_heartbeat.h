@@ -2,6 +2,7 @@
 #include <new>
 #include "mini_auth_attempt.h"
 #include "mini_heartbeat_session.h"
+#include "mini_auth_capture.h"
 
 // Offline coordinator. Transport and provisioning are deliberately absent.
 // No physical interface or command authorization.
@@ -38,6 +39,16 @@ public:
         frame.fill(0);
         if(!open_)return false;
         const bool ok=session_.next(now,[&](const MiniHeartbeat::Header& h,Tag& tag){return sign(key_,h,tag);},frame);
+        if(!ok)close();
+        return ok;
+    }
+    template<class Sign>
+    bool capture(uint32_t now,MiniAuthCapture::Kind kind,uint32_t seq,Sign sign,MiniAuthCapture::Packet& out,std::size_t& size){
+        tick(now);
+        if(!open_){out.fill(0);size=0;return false;}
+        const bool ok=MiniAuthCapture::seal(kind,seq,[&](const uint8_t* bytes,std::size_t n,Tag& tag){
+            return sign(key_,bytes,n,tag);
+        },out,size);
         if(!ok)close();
         return ok;
     }

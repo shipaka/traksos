@@ -93,7 +93,7 @@ internal class MiniAuthBleProbe(context:Context,private val status:(String)->Uni
             private fun dispatch(g:BluetoothGatt,op:MiniAuthGattOp?){
                 val p=plan?:return finish("Сеанс отсутствует")
                 if(op==null){
-                    finish(if(p.complete)"Взаимная авторизация и 3 контрольных обмена подтверждены. Соединение закрыто."
+                    finish(if(p.complete)"Авторизация, 3 контрольных обмена и синтетические окна CAN/K-line подтверждены. Соединение закрыто."
                         else "Проверка защищённого обмена не пройдена")
                     return
                 }
@@ -122,7 +122,7 @@ internal class MiniAuthBleProbe(context:Context,private val status:(String)->Uni
                 val s=g.getService(serviceId)?:return@post finish("Защищённая служба отсутствует")
                 if(listOf(inputId,selectId,pageId).any{s.getCharacteristic(it)==null})return@post finish("Неполная служба")
                 retry.authStarted()
-                val t=now();val p=MiniAuthGattPlan(MiniAuthPhoneTransport(id,key,t));plan=p
+                val t=now();val p=MiniAuthGattPlan(MiniAuthPhoneTransport(id,key,t),includeCaptures=true);plan=p
                 this@MiniAuthBleProbe.status("Взаимная авторизация…")
                 dispatch(g,p.begin(t))
                 if(token==epoch)watch(token)

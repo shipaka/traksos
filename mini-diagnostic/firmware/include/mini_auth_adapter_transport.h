@@ -17,7 +17,7 @@ public:
     }
     void close(){
         session_.close();receiver_.cancel();out_.fill(0);
-        outSize_=0;outIndex_=0;receiving_=false;phase_=Phase::Closed;
+        outSize_=0;outIndex_=0;receiving_=false;phase_=Phase::Closed;beats_=0;captures_=0;
     }
     Phase phase()const{return phase_;}
     bool tick(uint32_t now){
@@ -68,12 +68,31 @@ public:
             for(std::size_t i=0;i<39;++i)request[i]=body[i];
             if(session_.accept(now,request,mac)&&session_.next(now,mac,reply)){
                 for(std::size_t i=0;i<39;++i)out_[i]=reply[i];
-                publish(Kind::AdapterHeartbeat,now);ok=true;
+                publish(Kind::AdapterHeartbeat,now);++beats_;ok=true;
             }
         }
         body.fill(0);
         if(!ok)close();
         return ok;
+    }
+    template<class Sign>
+    bool pullCapture(uint32_t now,uint8_t kind,uint8_t index,Sign sign,Frame& frame){
+        frame.fill(0);
+        if(!tick(now)||phase_!=Phase::Heartbeat||receiving_){close();return false;}
+        if(!outSize_){
+            const auto expectedKind=captures_==0?Kind::CanCapture:Kind::KlineCapture;
+            if(index!=0||captures_>=2||beats_!=captures_+1||kind!=static_cast<uint8_t>(expectedKind)){
+                close();return false;
+            }
+            MiniAuthCapture::Packet packet{};std::size_t size=0;
+            const auto captureKind=captures_==0?MiniAuthCapture::Kind::Can:MiniAuthCapture::Kind::Kline;
+            if(!session_.capture(now,captureKind,captures_+1,sign,packet,size)||size!=length(expectedKind)||size>out_.size()){
+                close();return false;
+            }
+            for(std::size_t i=0;i<size;++i)out_[i]=packet[i];
+            publish(expectedKind,now);++captures_;
+        }
+        return pull(now,kind,index,frame);
     }
     // A selector identifies exactly the next outbound page. A duplicate,
     // premature or wrong-type selector closes the entire session.
@@ -101,5 +120,6 @@ private:
     uint32_t started_=0,last_=0,outStarted_=0;
     Phase phase_=Phase::Closed;
     bool receiving_=false;
+    uint32_t beats_=0,captures_=0;
 };
 }
