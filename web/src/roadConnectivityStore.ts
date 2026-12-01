@@ -6,6 +6,7 @@ const MAX_PENDING = 64; // device resource bound, not a retention policy
 import {type SealedRoadNote,sealRoadNote,openRoadNote} from './roadConnectivityCipher.ts';
 import {type RecoverySnapshot,recoverySnapshot,sameRecoverySnapshot,requiresLocalRecovery} from './roadConnectivityRecovery.ts';
 import {type RoadLocalSession,localSessionKey,belongsToRoadSession} from './roadConnectivitySession.ts';
+import {notifyRoadLocalWake} from './roadConnectivityWake.ts';
 const REVOKED='revokedSessions';
 export type RoadStorageFence=LocalFence&Readonly<{storageKey:CryptoKey;session:RoadLocalSession}>;
 export type RoadLocalRecovery=Readonly<{discard:()=>Promise<boolean>}>;
@@ -194,7 +195,7 @@ export async function prepareLocalRecovery(scope:NoteScope,fence:RoadStorageFenc
 export async function revokeRoadLocalSession(session:RoadLocalSession):Promise<number>{
   const fixed={accountId:session.accountId,sessionTag:session.sessionTag};
   const key=localSessionKey(fixed);
-  return transaction<number>('readwrite',(store,result,_abort,_current,revoked)=>{
+  const removedCount=await transaction<number>('readwrite',(store,result,_abort,_current,revoked)=>{
     revoked.put({key});
     let removed=0;
     const cursor=store.openCursor();
@@ -205,4 +206,6 @@ export async function revokeRoadLocalSession(session:RoadLocalSession):Promise<n
       c.continue();
     };
   });
+  notifyRoadLocalWake();
+  return removedCount;
 }
