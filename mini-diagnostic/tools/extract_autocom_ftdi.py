@@ -3,7 +3,8 @@
 
 The input must be a private capture of one selected device and one session.
 Requires Wireshark/tshark with the FTDI dissector. No hardware access or replay.
-All raw decoded frames remain in the local private output directory.
+The local private output directory contains lossless dissector payload chunks
+and a separate, non-authoritative ASCII frame candidate transcript.
 """
 import argparse
 from collections import Counter
@@ -76,7 +77,7 @@ def decode_hex(text):
         result.extend(bytes.fromhex(compact))
     return bytes(result)
 
-def extract(rows, output):
+def extract(rows, output, raw_output=None):
     streams = {d: Framer() for d in ("TX", "RX")}
     counts = Counter()
     total_bytes = previous_frame = 0
@@ -104,6 +105,14 @@ def extract(rows, output):
         if total_bytes > MAX_TOTAL:
             raise ValueError("Payload size limit exceeded")
         counts[direction + "_packets"] += 1
+        if any(b < 32 or b > 126 for b in data if b != 13):
+            counts[direction + "_non_ascii_chunks"] += 1
+        if raw_output is not None:
+            # Preserve the entire observed payload, not just CR-delimited text.
+            # No assumption about binary headers or embedded CAN frames.
+            raw_output.write(json.dumps({"direction": direction,
+                "time_s": time, "packet": number, "hex": data.hex()},
+                separators=(",", ":")) + "\n")
         for start, end, packet, frame in streams[direction].feed(data, time, number):
             counts[direction + "_frames"] += 1
             if counts["TX_frames"] + counts["RX_frames"] > MAX_FRAMES:
@@ -116,6 +125,8 @@ def extract(rows, output):
         for issue, count in stream.issues.items():
             counts[direction + "_" + issue] += count
     return {"counts": dict(counts), "bytes": total_bytes,
+            "raw_chunks_preserved": raw_output is not None,
+            "ascii_frames_are_candidates": True,
             "complete_session_proven": False, "ecu_read_verified": False}
 
 def run(args):
@@ -133,18 +144,20 @@ def run(args):
                "-T", "fields", "-E", "occurrence=a", "-E", "aggregator=,",
                "-e", "frame.number", "-e", "frame.time_relative", "-e", tx, "-e", rx]
     transcript = out / "private-transcript.jsonl"
+    raw_chunks = out / "private-payload-chunks.jsonl"
     try:
         with tempfile.TemporaryFile(mode="w+t", encoding="utf-8") as rows:
             subprocess.run(command, check=True, stdout=rows, timeout=120)
             rows.seek(0)
-            with transcript.open("x", encoding="utf-8") as output:
-                result = extract(rows, output)
+            with transcript.open("x", encoding="utf-8") as output, raw_chunks.open("x", encoding="utf-8") as raw:
+                result = extract(rows, output, raw)
         if result["bytes"] == 0:
             raise ValueError("No FTDI channel A payload; check capture and Decode As")
         result["warning"] = "Private raw frames may contain vehicle identifiers. Do not publish. No replay or ECU compatibility inferred."
         (out / "summary.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     except Exception:
         transcript.unlink(missing_ok=True)
+        raw_chunks.unlink(missing_ok=True)
         raise
     print(out / "summary.json")
 
