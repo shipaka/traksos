@@ -1,8 +1,10 @@
+import {VehicleHistoryFinancialCard,PostingAmount} from './vehicleHistoryFinancialCard.tsx';
 import {useEffect,useRef,useState} from 'react';
 import {get,getToken} from '../api.ts';
 import {componentHistorySessionKey} from './fleetComponentReplacementView.ts';
 import {decodeTechnicalHistory,technicalHistoryPath,historyRows,type TechnicalHistoryView,type HistoryFilter,type HistoryRow,type TechnicalReport} from './vehicleTechnicalHistoryView.ts';
 export type TechnicalHistoryCapability={enabled:boolean;organizationId:string;isCurrent:()=>boolean;
+  openCostComparison?:(scope:{organizationId:string;vehicleId:string})=>void;
   openPosting?:(scope:{organizationId:string;vehicleId:string;source:'ledger_entries'|'service_payment_events';operationId:string})=>void};
 type Props=TechnicalHistoryCapability&{vehicleId:string;sessionKey:string};
 const periods=[30,90,365] as const;
@@ -67,6 +69,9 @@ function Session(p:Props){
     {report&&<>
       <span className="note">Срез: {date(report.asOfMs)} (МСК).</span>
       {Object.entries(report.coverage).map(([k,v])=><span className="note" key={k}>{sectionLabels[k as keyof typeof sectionLabels]}: {coverageLabels[v]}</span>)}
+      {report.postingDetails&&<VehicleHistoryFinancialCard details={report.postingDetails} report={report}
+        openPosting={p.openPosting?(key,ref)=>{const w=report.works.find(w=>w.workKey===key);if(w)openPosting(w,{source:ref.source,operationId:ref.operationId});}:undefined}
+        compare={p.openCostComparison?()=>{if(current())latest.current.openCostComparison?.({organizationId:p.organizationId,vehicleId:p.vehicleId});}:undefined}/>}
       <label>Тип записи <select value={filter} onChange={e=>{setFilter(e.target.value as HistoryFilter);setShown(25);setExpanded(null);}}>
         {Object.entries(filters).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label>
       <label>Поиск в загруженной истории<input value={query} maxLength={200} onChange={e=>{setQuery(e.target.value);setShown(25);setExpanded(null);}}/></label>
@@ -94,9 +99,10 @@ function Detail({row,report,canOpen,openPosting}:{row:HistoryRow;report:Technica
       <b>Связанные финансовые операции</b>
       {w.postingRefs.length?w.postingRefs.map(r=><div key={r.source+':'+r.operationId} className="stack">
         <span>{r.source==='ledger_entries'?'Операция по заказу':'Операция СТО'} · {r.operationId}</span>
+        {report.postingDetails?.works.find(x=>x.workKey===w.workKey)?.operations.filter(o=>o.source===r.source&&o.operationId===r.operationId).map(o=><PostingAmount key={o.source+':'+o.operationId} operation={o}/>)}
         {canOpen&&<button className="btn ghost small" type="button" onClick={()=>openPosting(w,r)}>Открыть операцию</button>}
       </div>):<span>Подтверждённых связей в выборке нет.</span>}
-      <span className="note">Ссылки на операции не подтверждают полную оплату. Суммы — в действующем учёте расходов.</span>
+      <span className="note">Проводки не подтверждают полную оплату. Распределение по работам и деталям недоступно.</span>
     </div>;
   }
   if(row.type==='component'){

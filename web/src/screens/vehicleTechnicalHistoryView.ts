@@ -1,3 +1,4 @@
+import {decodeHistoryPostingDetails,type PostingDetails} from './vehicleHistoryPostingView.ts';
 import {componentHistoryPath,type ComponentReportScope} from './fleetComponentReplacementView.ts';
 type Coverage='complete'|'partial'|'unavailable';
 type WorkKind='internal_repair'|'external_repair';
@@ -9,7 +10,7 @@ type Change={eventId:string;componentId:string;label:string;article:string|null;
   sourceType:WorkKind|'inspection';workKey:string|null};
 type Cycle={componentId:string;label:string;installationEventId:string;revisionId:string;finishedAtMs:number;
   confirmedAtMs:number;baselineKm:number|null;workKey:string};
-export type TechnicalReport={asOfMs:number;coverage:Record<'internal'|'external'|'components'|'cycles'|'postings',Coverage>;
+export type TechnicalReport={asOfMs:number;postingDetails?:PostingDetails;coverage:Record<'internal'|'external'|'components'|'cycles'|'postings',Coverage>;
   works:Work[];componentChanges:Change[];serviceCycles:Cycle[]};
 export type TechnicalHistoryView={status:'unavailable'}|{status:'available';report:TechnicalReport};
 export type HistoryFilter='all'|'work'|'components'|'service'|'materials'|'expenses';
@@ -94,8 +95,10 @@ export function decodeTechnicalHistory(v:unknown,s:ComponentReportScope):Technic
     revisionIds.add(x.revisionId);cycles.push({componentId:x.componentId,label:x.label,installationEventId:x.installationEventId,
       revisionId:x.revisionId,finishedAtMs:x.finishedAtMs,confirmedAtMs:x.confirmedAtMs,baselineKm:x.baselineKm,workKey:x.workKey});
   }
-  return {status:'available',report:{asOfMs,coverage:{internal:c.internal,external:c.external,components:c.components,cycles:c.cycles,postings:c.postings},
-    works,componentChanges:changes,serviceCycles:cycles}};
+  const report:TechnicalReport={asOfMs,coverage:{internal:c.internal,external:c.external,components:c.components,cycles:c.cycles,postings:c.postings},
+    works,componentChanges:changes,serviceCycles:cycles};
+  if(r.postingDetails!==undefined){const details=decodeHistoryPostingDetails(r.postingDetails,report,s.fromMs,s.toMs);if(!details)return null;report.postingDetails=details;}
+  return {status:'available',report};
 }
 export function historyRows(r:TechnicalReport,filter:HistoryFilter,query:string):HistoryRow[]{
   const q=query.trim().toLocaleLowerCase('ru-RU'),match=(s:string)=>!q||s.toLocaleLowerCase('ru-RU').includes(q);
