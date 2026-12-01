@@ -19,7 +19,8 @@ internal object DisplayReferenceBatch {
         DisplayReferenceEdition.KNORR_G2_TD2077,DisplayReferenceEdition.WABCO_CD_BULLETIN,
         DisplayReferenceEdition.HALDEX_TPMS2->DisplayBatchSourceClass.PRELIMINARY
         DisplayReferenceEdition.WABCO_CAN_ROUTER,DisplayReferenceEdition.WABCO_ELEX,
-        DisplayReferenceEdition.HALDEX_SOFT_DOCKING_GEN3,DisplayReferenceEdition.HALDEX_CAN_HUB->DisplayBatchSourceClass.AUXILIARY
+        DisplayReferenceEdition.HALDEX_SOFT_DOCKING_GEN3,DisplayReferenceEdition.HALDEX_CAN_HUB,
+        DisplayReferenceEdition.THERMO_KING_ALARMS_NA,DisplayReferenceEdition.CARRIER_ADVANCE_REV_D->DisplayBatchSourceClass.AUXILIARY
         else->DisplayBatchSourceClass.SCOPED_REFERENCE
     }
     fun review(edition:DisplayReferenceEdition,input:String,targetId:String?=null):DisplayBatchReport?{

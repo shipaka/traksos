@@ -40,7 +40,11 @@ fun DisplayReferenceContent(targetId:String?=null) {
             Text("U-ABS Standard и Premium имеют CAN-диагностику по руководству производителя. U-ABS Basic не имеет электронной CAN-диагностики.",color=MaterialTheme.colorScheme.error)
             Text("Для полного набора функций Info Centre 2 производитель указывает ПО U-ABS A650 или новее. Это не подтверждение совместимости адаптера TrakSOS.")
         }
+        val scope=ReeferAlarmReference.scope(e)
+        if(scope.isNotBlank()) Text(scope)
         val placeholder=when(e) {
+            DisplayReferenceEdition.THERMO_KING_ALARMS_NA -> "Например 02 или P2E"
+            DisplayReferenceEdition.CARRIER_ADVANCE_REV_D -> "Например 00011"
             DisplayReferenceEdition.BENDIX_ADV_SINGLE -> "BLINK 2/1, SID 1/0 или SPN 789/0"
             DisplayReferenceEdition.BENDIX_ADV_MC2 -> "BLINK 2/1, SID 1/0 или 0x002A00"
             DisplayReferenceEdition.HALDEX_UABS_INFO2 -> "Например Power Low Voltage"
