@@ -7,7 +7,8 @@ import { techLinkDigest, TechRevisionReadGate } from '../src/services/techRevisi
 const actor={userId:'reader-1',sessionId:'session-1'};
 const doc=TECHBASE_CATALOG.find(d=>d.id==='scania-driver')!;
 const master=TECHBASE_CATALOG.find(d=>d.audience==='master')!;
-function history(document=doc,digest=techLinkDigest(document)){
+type FixtureRow={sequence:number;command:Record<string,unknown>;event:Record<string,unknown>};
+function history(document=doc,digest=techLinkDigest(document)):FixtureRow[]{
   const base={documentId:document.id,revisionId:'r1'};
   const commands=[
     {...base,eventId:'e1',expectedSequence:0,kind:'submit',predecessorId:null,change:'initial',
@@ -84,7 +85,7 @@ test('current rights must be explicitly confirmed; corrupt history fails closed'
   await assert.rejects(fixture(rows).gate.read(actor,doc.id));
 });
 test('session revoked during current-rights check cannot receive result',async()=>{
-  const rows=history();const f=fixture(rows);
+  const rows=history();
   let calls=0;
   const q={one:async()=>({n:'4',bytes:'1000'}),query:async(sql:string)=>sql.includes('order by sequence')?rows:[]} as unknown as Queryable;
   const db={driver:'pg',tx:async(fn:(q:Queryable)=>Promise<unknown>)=>fn(q)} as unknown as Db;
