@@ -124,6 +124,21 @@ fun AutocomRecordedRouteDialog(kind: VehicleKind, vehicleLabel: String, onClose:
             }
             OutlinedTextField(input,{if(it.length<=TruckOfflineReview.MAX_INPUT){input=it;result=null}},
                 label={Text("Запись")},enabled=!fileBusy,minLines=2,maxLines=5,modifier=Modifier.fillMaxWidth())
+            var inspected by remember(kind,route,input){mutableStateOf<MiniCaptureInspectionResult?>(null)}
+            OutlinedButton(onClick={inspected=MiniCaptureInspection.inspect(kind,route,input)},
+                enabled=input.isNotBlank()&&!fileBusy,modifier=Modifier.fillMaxWidth()){Text("Проверить контейнер и адреса")}
+            inspected?.let{check->
+                Text(if(check.valid)"Контейнер проверен" else "Контейнер не принят")
+                check.details.forEach{Text(it)}
+                if(check.candidates.isNotEmpty()){
+                    Text("Возможные форматы — подтвердите по источнику записи:")
+                    check.candidates.forEach{candidate->
+                        TextButton(onClick={format=candidate;source="";result=null;fileMessage="";saved=false;privateSaved=false}){
+                            Text(candidate.title)
+                        }
+                    }
+                }
+            }
             Button(onClick={result=AutocomRecordedRouter.review(kind,route,format,input,source);resultTime=System.currentTimeMillis();privateSaved=false;saved=false;saveMessage=""},
                 enabled=input.isNotBlank()&&!fileBusy,modifier=Modifier.fillMaxWidth()){Text("Разобрать")}
             result?.let { r ->
