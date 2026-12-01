@@ -4,9 +4,9 @@ import org.junit.Test
 class TruckBulletinCatalogTest {
     @Test fun entriesUniqueAndSourced() {
         val rows=TruckBulletinCatalog.entries
-        assertEquals(705,rows.size)
+        assertEquals(821,rows.size)
         assertEquals(rows.size,rows.map { it.family to it.code }.distinct().size)
-        assertTrue(rows.filter { it.family!=BulletinFamily.SCANIA_EMS_S6 && it.family!=BulletinFamily.KAMAZ_EDC7_BLINK && it.family!=BulletinFamily.WEICHAI_EDC17 && it.family!=BulletinFamily.WEICHAI_WISE15C && it.family!=BulletinFamily.SINOTRUK_MC_CHINA_VI && it.family!=BulletinFamily.EATON_FULLER_ADVANTAGE && it.family!=BulletinFamily.EATON_ULTRASHIFT_PLUS && it.family!=BulletinFamily.YAMZ_EDC7_NO_OBD && it.family!=BulletinFamily.YAMZ_EDC17_CAN && it.family!=BulletinFamily.MB_LEGACY_GS && it.family!=BulletinFamily.ALLISON_3000_4000_GEN5_6 && it.family!=BulletinFamily.DAF_AS_TRONIC_DAVIE_XD && it.family!=BulletinFamily.DAF_ZF_INTARDER_EST42 }.all { it.source.startsWith("https://static.nhtsa.gov/") })
+        assertTrue(rows.filter { it.family!=BulletinFamily.SCANIA_EMS_S6 && it.family!=BulletinFamily.KAMAZ_EDC7_BLINK && it.family!=BulletinFamily.WEICHAI_EDC17 && it.family!=BulletinFamily.WEICHAI_WISE15C && it.family!=BulletinFamily.SINOTRUK_MC_CHINA_VI && it.family!=BulletinFamily.EATON_FULLER_ADVANTAGE && it.family!=BulletinFamily.EATON_ULTRASHIFT_PLUS && it.family!=BulletinFamily.YAMZ_EDC7_NO_OBD && it.family!=BulletinFamily.YAMZ_EDC17_CAN && it.family!=BulletinFamily.MB_LEGACY_GS && it.family!=BulletinFamily.ALLISON_3000_4000_GEN5_6 && it.family!=BulletinFamily.DAF_AS_TRONIC_DAVIE_XD && it.family!=BulletinFamily.DAF_ZF_INTARDER_EST42 && it.family!=BulletinFamily.MAN_STONERIDGE_BASELINE_HIGHLINE && it.family!=BulletinFamily.DAF_EBS2_DAVIE_XD }.all { it.source.startsWith("https://static.nhtsa.gov/") })
         assertEquals(146,rows.count { it.family==BulletinFamily.SCANIA_EMS_S6 })
     }
     @Test fun scaniaOldCodesDoNotConvertAcrossFormats() {
@@ -77,6 +77,24 @@ class TruckBulletinCatalogTest {
         assertNull(c.lookup(i,"3117"))
         assertNull(c.lookup(a,"72-16"))
         assertNull(c.lookup(a,"3099")) // text extraction groups adjacent rows; deferred
+        assertFalse(TruckCatalog.liveReadAllowed())
+    }
+    @Test fun manPanelAndDafBrakeStaySeparate(){
+        val c=TruckBulletinCatalog
+        val m=BulletinFamily.MAN_STONERIDGE_BASELINE_HIGHLINE
+        val d=BulletinFamily.DAF_EBS2_DAVIE_XD
+        assertEquals(32,c.entries.count{it.family==m})
+        assertEquals(84,c.entries.count{it.family==d})
+        assertTrue(c.lookup(m,"SPN 00168 FMI 1")!!.description.contains("Повышенное"))
+        assertTrue(c.lookup(m,"SPN 00168 FMI 2")!!.description.contains("Пониженное"))
+        assertNull(c.lookup(m,"SPN 168 FMI 1"))
+        assertNull(c.lookup(m,"SPN 00168 FMI 0"))
+        assertNull(c.lookup(m,"SPN 08125 FMI 4"))
+        assertTrue(c.lookup(d,"24-48")!!.description.contains("Задний левый"))
+        assertTrue(c.lookup(d,"43-75")!!.description.contains("прицепом"))
+        assertNull(c.lookup(d,"24-43"))
+        assertNull(c.lookup(d,"SPN 24 FMI 48"))
+        assertNull(c.lookup(m,"24-48"))
         assertFalse(TruckCatalog.liveReadAllowed())
     }
     @Test fun oemIndexDoesNotClaimVehicleCoverage() {
