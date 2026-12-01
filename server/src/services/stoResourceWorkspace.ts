@@ -100,10 +100,11 @@ export class StoResourceWorkspace{
         schedules.push({workerId:w.id,days:days.map(day=>{
           const start=shiftDayStart(day),candidate=recorded.find(d=>d.day===day);
           // A shortened current membership cannot revive old schedule evidence.
-          const current=candidate&&start+dayMs>w.from&&(w.until===null||start<w.until)&&
-            candidate.intervals.every(i=>start+i.fromMinute*60000>=w.from&&
-              (w.until===null||start+i.untilMinute*60000<=w.until))?candidate:null;
-          return {day,revision:current?.revision??0,state:current?.state??'unknown',
+          const current=candidate&&start+dayMs>Math.max(w.from,since)&&(w.until===null||start<w.until)&&
+            candidate.intervals.every(i=>start+i.fromMinute*60000>=Math.max(w.from,since)&&
+              start+i.untilMinute*60000<=Math.min(w.until??Infinity,g.legalUntil===null?Infinity:ms(g.legalUntil)))?candidate:null;
+          return {day,revision:candidate?.revision??0,state:current?.state??'unknown',
+            canEdit:(!candidate||!!current)&&start<Math.min(w.until??Infinity,g.legalUntil===null?Infinity:ms(g.legalUntil)),
             intervals:current?.intervals??[],...shiftDayLoad(current,own,day,asOf)};
         })});
       }
