@@ -22,6 +22,11 @@ internal object MiniAnnotationVault {
         val dir=c.applicationContext.noBackupFilesDir
         return listOf(NAME,"$NAME.bak","$NAME.new").any{File(dir,it).exists()}
     }
+    // Key-only or file-only state may be a failed enrollment; never treat
+    // either as safe to discard or silently migrate to another account.
+    fun hasLocalState(c:Context):Boolean=synchronized(lock){
+        artifacts(c)||keystore().containsAlias(ALIAS)
+    }
     private fun keystore()=KeyStore.getInstance("AndroidKeyStore").apply{load(null)}
     private fun key():SecretKey {
         return (keystore().getKey(ALIAS,null) as? SecretKey)
