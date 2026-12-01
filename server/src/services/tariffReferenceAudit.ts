@@ -1,6 +1,7 @@
 import type {Db,Queryable} from '../db/index.ts';
 import type {SettingsService} from './settings.ts';
 import {compareTariffCandidate} from '../domain/structuredTariffAudit.ts';
+import {ECONOMIC_AUDIENCES,compareOfferBinding,type StoredOffer} from '../domain/tariffOfferBinding.ts';
 import {verifyTariffReference,type TariffReferenceTrust} from '../domain/signedTariffReference.ts';
 
 // Server-internal, intentionally not mounted. The caller must enforce live admin
@@ -14,13 +15,22 @@ export class TariffReferenceAuditService {
       if(verified.status!=='verified')return {referenceStatus:verified.status,comparison:null,consistency};
       const current=await this.settings.readUncached(q);
       const comparison=compareTariffCandidate(current,verified.reference,at);
+      const offerBindings=[];
+      for(const audience of ECONOMIC_AUDIENCES){
+        const row=await q.one<StoredOffer>(
+          'select id, audience, version, effective_at, published_at, body, url, summary from offers where audience=$1 and effective_at <= $2 order by effective_at desc, published_at desc limit 1',
+          [audience,at]);
+        offerBindings.push(compareOfferBinding(audience,row,verified.offerBindings?.find(x=>x.audience===audience)));
+      }
+      const bindingStatus=offerBindings.some(x=>x.status==='different')?'different':offerBindings.every(x=>x.status==='matching_stored_record'&&x.externalContent==='not_referenced')?'matching_stored_records':'incomplete';
       return {
         referenceStatus:verified.status,
         approvalRef:verified.reference.approvalRef,
         effectiveAt:verified.reference.effectiveAt,
         expiresAt:verified.expiresAt,
         digest:verified.digest,
-        asOf:at.toISOString(),consistency,comparison,
+        asOf:at.toISOString(),consistency,comparison,offerBindings,bindingStatus,
+        taxCoverage:'not_assessed' as const,
         // A signature proves integrity under the configured key, not legal validity.
         legalValidity:'not_assessed' as const,
       };
