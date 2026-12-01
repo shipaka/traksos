@@ -1,0 +1,9 @@
+# P12-11 / T13 — Correction history
+
+Separate read-only audit projection over existing append-only employee events. No second journal or mutable history table. Complete canonical stream validated against persisted commands and projected with existing domain rules under the employee lock.
+
+- Each correction of the exact booking records immutable event revision, historical actor ID, server timestamp, reason, previous and replacement interval lists and exact respective closed durations. Consecutive replacements and an explicit empty replacement are preserved. Other booking identities, raw event/command IDs and reasons never returned. No corrections is explicitly empty, not unavailable.
+- History includes sensitive actor identities and free-text reasons. Separate mandatory allowHistory policy, current station owner only (not the employee), full historical ownership/assignment and reason/actor disclosure rights under the same lock. No reuse of summary or correction-basis permission. Before/after checks and repeated live grant fences; deny rather than partially expose history. Real policy not implemented.
+- Optional GET /api/sto-employee-time/correction-history, exact three scope IDs and existing bearer/session verification, separate durable correction-history-read budget; independently default-off. No write operation or change to approved UI.
+- Provisional complete-response limits: 100 corrections and 4096 total before/after intervals, in addition to existing employee stream limits. Over limit fails closed, not truncated. Review limits and possible authorized pagination before release. Actor labels must be resolved only through permitted directory; never infer names.
+- Seven new synthetic scenarios authored, not run/typechecked. Actual independent history disclosure provider, durable budget, epoch/locks/DDL and response revocation race, UI, retention/privacy and CI remain mandatory. No production activation, main, VPS or manual CI.
