@@ -16,7 +16,7 @@ function integer(x:unknown):number{
   const n=Number(x);return Number.isSafeInteger(n)&&n>=0?n:NaN;
 }
 const cap=(x:number)=>Number.isSafeInteger(x)&&x>0&&x<=100000;
-const lockName='traksos:next-work-invite-hint:budget:v1';
+export const INVITE_HINT_BUDGET_LOCK='traksos:next-work-invite-hint:budget:v1';
 
 /** Candidate shared admission. All instances MUST use this same lock and table.
  * Deliberately denies on contention instead of blocking the connection pool.
@@ -42,7 +42,7 @@ export class NextWorkInviteHintBudget {
     ];
     try{
       return await this.db.tx(async q=>{
-        const lock=await q.one<{ok:boolean}>('select pg_try_advisory_xact_lock(hashtext($1)) as ok',[lockName]);
+        const lock=await q.one<{ok:boolean}>('select pg_try_advisory_xact_lock(hashtext($1)) as ok',[INVITE_HINT_BUDGET_LOCK]);
         if(lock?.ok!==true)return false;
         const auth=await q.one<{minute:string|number}>(`
           select floor(extract(epoch from clock_timestamp())/60)::bigint as minute
