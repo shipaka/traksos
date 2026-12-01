@@ -7,11 +7,13 @@ import { readTochkaCounterpartyReview, type TochkaCounterpartyReviewDeps } from 
 export function registerTochkaCounterpartyReviewRoutes(
   router: Router, db: Db, options?: { enabled: boolean; evidence: TochkaCounterpartyReviewDeps },
 ) {
-  if (options?.enabled !== true || db.driver !== 'pg') return;
+  if (options?.enabled !== true || db.driver !== 'pg' || typeof options.evidence?.readGrant !== 'function') return;
   const deps = options.evidence;
   router.get('/api/admin/payments/:id/counterparty-review', ['admin'], (c: AuthedCtx) => {
     if (c.query.size || c.body != null && Object.keys(c.body).length)
       throw bad('invalid_review_request', 'Проверка использует только существующий документ');
-    return readTochkaCounterpartyReview(db, c.user, c.params.id, deps);
+    const header = c.req.headers.authorization;
+    const token = typeof header === 'string' && header.startsWith('Bearer ') ? header.slice(7) : '';
+    return readTochkaCounterpartyReview(db, c.user, c.params.id, deps, token);
   });
 }

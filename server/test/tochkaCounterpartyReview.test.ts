@@ -8,6 +8,7 @@ import { readTochkaCounterpartyReview, type TochkaCounterpartyReviewDeps } from 
 const now = '2026-12-01T10:00:00.000Z';
 const deps = (): TochkaCounterpartyReviewDeps => ({
   now: () => new Date(now), readTimeoutMs: 1000,
+  readGrant: async (_q, request) => ({ ...request, epoch: '1' }), // synthetic grant only
   policy: { requiredFields: ['inn','kpp','legalName','bankDetails'],
     sources: [{ sourceId: 'registry', fields: ['inn','kpp','legalName'], maxAgeMs: 60000 }] },
   readEvidence: async ({ scopeId, counterpartyId, buyerInn }) => ({
@@ -31,12 +32,12 @@ async function fixture(t: Awaited<ReturnType<typeof setup>>) {
   await t.db.query(
     "insert into tochka_invoice_documents(payment_id,order_id,invoice_number,buyer_inn,total_kopecks,status,created_by) values ($1,$2,$3,'7701234567',1050000,'sending',$4)",
     [payment.id,order.id,'TS-'+payment.id,admin.id]);
-  return { actor, paymentId: payment.id, customerId: customer.id };
+  return { actor, paymentId: payment.id, customerId: customer.id, token: admin.token };
 }
 test('local historical INN can match but missing historical fields prevent a complete review', { timeout: 60000 }, async () => {
   const t = await setup();
   try {
-    const { actor, paymentId, customerId } = await fixture(t);
+    const { actor, paymentId, customerId, token } = await fixture(t);
     const options = deps();
     const reader = options.readEvidence;
     options.readEvidence = async (input, signal) => {
@@ -45,7 +46,7 @@ test('local historical INN can match but missing historical fields prevent a com
       assert.equal(input.buyerInn, '7701234567');
       return reader(input, signal);
     };
-    const result = await readTochkaCounterpartyReview(t.db, actor, paymentId, options);
+    const result = await readTochkaCounterpartyReview(t.db, actor, paymentId, options, token);
     assert.equal(result.status,'requires_review');
     assert.equal(result.snapshotCoverage,'partial');
     assert.equal(result.evidenceCoverage,'complete');
@@ -66,13 +67,13 @@ test('local historical INN can match but missing historical fields prevent a com
 test('source failure, wrong scope, snapshot change and revoked admin never yield a complete review', { timeout: 60000 }, async () => {
   const t = await setup();
   try {
-    const { actor, paymentId } = await fixture(t);
+    const { actor, paymentId, token } = await fixture(t);
     const options = deps();
     let calls = 0;
     const failure = { ...options, readEvidence: async () => { calls++; throw new Error('secret source error'); } };
-    await assert.rejects(readTochkaCounterpartyReview(t.db,{...actor,roles:['client']},paymentId,failure),/Нет доступа/);
+    await assert.rejects(readTochkaCounterpartyReview(t.db,{...actor,roles:['client']},paymentId,failure,token),/Нет доступа/);
     assert.equal(calls,0);
-    const result = await readTochkaCounterpartyReview(t.db,actor,paymentId,failure);
+    const result = await readTochkaCounterpartyReview(t.db,actor,paymentId,failure,token);
     assert.equal(result.evidenceCoverage,'unavailable');
     assert.equal(result.fields[0].status,'missing_evidence');
     assert.equal(JSON.stringify(result).includes('secret source error'),false);
@@ -80,16 +81,43 @@ test('source failure, wrong scope, snapshot change and revoked admin never yield
       const data = await options.readEvidence(input,signal);
       return {...data, observations: data.observations.map(r=>({...r,scopeId:'foreign'}))};
     }};
-    assert.equal((await readTochkaCounterpartyReview(t.db,actor,paymentId,foreign)).evidenceCoverage,'unavailable');
+    assert.equal((await readTochkaCounterpartyReview(t.db,actor,paymentId,foreign,token)).evidenceCoverage,'unavailable');
     const changing = { ...options, readEvidence: async (input: Parameters<typeof options.readEvidence>[0], signal: AbortSignal) => {
       await t.db.query("update tochka_invoice_documents set buyer_inn='7701234568' where payment_id=$1",[paymentId]);
       return options.readEvidence(input,signal);
     }};
-    await assert.rejects(readTochkaCounterpartyReview(t.db,actor,paymentId,changing),/Документ изменился/);
+    await assert.rejects(readTochkaCounterpartyReview(t.db,actor,paymentId,changing,token),/Документ изменился/);
     const revoked = { ...options, readEvidence: async (input: Parameters<typeof options.readEvidence>[0], signal: AbortSignal) => {
       await t.db.query("update users set roles=array['client']::text[] where id=$1",[actor.id]);
       return options.readEvidence(input,signal);
     }};
-    await assert.rejects(readTochkaCounterpartyReview(t.db,actor,paymentId,revoked),/Нет доступа/);
+    await assert.rejects(readTochkaCounterpartyReview(t.db,actor,paymentId,revoked,token),/Нет доступа/);
+  } finally { await t.close(); }
+});
+
+test('session revocation and changed document grant during evidence collection deny response', { timeout: 60000 }, async () => {
+  const t = await setup();
+  try {
+    const { actor, paymentId, token } = await fixture(t);
+    const options = deps();
+    let reads = 0;
+    const guarded = { ...options, readEvidence: async (input: Parameters<typeof options.readEvidence>[0], signal: AbortSignal) => {
+      reads++; return options.readEvidence(input, signal);
+    }};
+    await assert.rejects(readTochkaCounterpartyReview(t.db, actor, paymentId, guarded, ''), /Нет доступа/);
+    await assert.rejects(readTochkaCounterpartyReview(t.db, actor, paymentId, {...guarded, readGrant:async()=>null}, token), /Нет доступа/);
+    assert.equal(reads, 0);
+    let epoch = '1';
+    const changed = {...guarded, readGrant:async (_q: import('../src/db/index.ts').Queryable,
+      request: Parameters<TochkaCounterpartyReviewDeps['readGrant']>[1]) => ({...request, epoch}),
+      readEvidence: async (input: Parameters<typeof options.readEvidence>[0], signal: AbortSignal) => {
+        epoch='2'; return guarded.readEvidence(input,signal);
+      }};
+    await assert.rejects(readTochkaCounterpartyReview(t.db,actor,paymentId,changed,token), /Нет доступа/);
+    const revoked = {...guarded, readEvidence:async (input: Parameters<typeof options.readEvidence>[0], signal:AbortSignal) => {
+      await t.db.query('delete from sessions where user_id=$1',[actor.id]);
+      return guarded.readEvidence(input,signal);
+    }};
+    await assert.rejects(readTochkaCounterpartyReview(t.db,actor,paymentId,revoked,token), /Нет доступа/);
   } finally { await t.close(); }
 });

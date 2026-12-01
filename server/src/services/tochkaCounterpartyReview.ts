@@ -1,3 +1,4 @@
+import { requireCounterpartyInvoiceSession, requireCounterpartyInvoiceGrant, type CounterpartyInvoiceGrantReader } from './counterpartyInvoiceAccess.ts';
 import type { Db } from '../db/index.ts';
 import { bad, conflict, forbidden, notFound, type AuthUser } from '../http/router.ts';
 import { reviewCounterparty, COUNTERPARTY_REVIEW_MAX_OBSERVATIONS,
@@ -21,18 +22,17 @@ export interface TochkaCounterpartyReviewDeps {
   readEvidence(input: { scopeId: string; counterpartyId: string; buyerInn: string },
     signal: AbortSignal): Promise<LocalEvidenceResult>;
   readTimeoutMs: number;
+  readGrant: CounterpartyInvoiceGrantReader;
 }
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-async function readLocal(db: Db, actor: AuthUser, paymentId: string): Promise<LocalRow> {
+async function readLocal(db: Db, actor: AuthUser, paymentId: string, sessionToken: string,
+  readGrant: CounterpartyInvoiceGrantReader): Promise<LocalRow & { grantEpoch: string }> {
   if (actor.status !== 'active' || !actor.roles.includes('admin')) throw forbidden();
   if (db.driver !== 'pg') throw bad('unsupported_driver', 'Проверка доступна только в PostgreSQL');
   if (!uuid.test(paymentId)) throw notFound();
   return db.tx(async q => {
-    const admin = await q.one(
-      "select id from users where id=$1 and status='active' and deleted_at is null"+
-      " and 'admin'=any(roles) and (admin_preview_until is null or admin_preview_until>now()) for share", [actor.id]);
-    if (!admin) throw forbidden();
+    const sessionHash = await requireCounterpartyInvoiceSession(q, actor, sessionToken);
     const row = await q.one<LocalRow>(`
       select d.payment_id::text as "paymentId", d.order_id::text as "orderId",
         o.client_id::text as "payerId", d.buyer_inn as "buyerInn", d.invoice_number as "invoiceNumber", d.snapshot_payer_id::text as "historicalPayerId",
@@ -42,7 +42,14 @@ async function readLocal(db: Db, actor: AuthUser, paymentId: string): Promise<Lo
       join orders o on o.id=d.order_id
       where d.payment_id=$1 for share of d,p,o`, [paymentId]);
     if (!row) throw notFound('Счёт Точки не создавался');
-    return row;
+    const doc = snapshot(row);
+    const grantEpoch = await requireCounterpartyInvoiceGrant(q, readGrant, {
+      actorId: actor.id, sessionHash, paymentId: row.paymentId, orderId: row.orderId,
+      scopeId: doc.scopeId, counterpartyId: doc.counterpartyId,
+    });
+    // Recheck the session clock after the independent grant lookup.
+    await requireCounterpartyInvoiceSession(q, actor, sessionToken);
+    return { ...row, grantEpoch };
   });
 }
 function snapshot(row: LocalRow): CounterpartySnapshot {
@@ -84,16 +91,17 @@ async function collect(deps: TochkaCounterpartyReviewDeps, doc: CounterpartySnap
 }
 
 export async function readTochkaCounterpartyReview(db: Db, actor: AuthUser, paymentId: string,
-  deps: TochkaCounterpartyReviewDeps) {
+  deps: TochkaCounterpartyReviewDeps, sessionToken: string) {
   if (!Number.isInteger(deps.readTimeoutMs) || deps.readTimeoutMs < 1 || deps.readTimeoutMs > 10000
-      || !deps.policy.requiredFields.includes('inn'))
+      || !deps.policy.requiredFields.includes('inn') || typeof deps.readGrant !== 'function')
     throw new Error('Invalid counterparty review configuration');
-  const before = await readLocal(db, actor, paymentId);
+  const before = await readLocal(db, actor, paymentId, sessionToken, deps.readGrant);
   const doc = snapshot(before);
   const data = await collect(deps, doc);
   // No DB locks held across evidence collection. Recheck live role and the
   // same historical document before releasing even the redacted projection.
-  const after = await readLocal(db, actor, paymentId);
+  const after = await readLocal(db, actor, paymentId, sessionToken, deps.readGrant);
+  if (before.grantEpoch !== after.grantEpoch) throw forbidden();
   if (before.payerId !== after.payerId || before.orderId !== after.orderId
       || before.buyerInn !== after.buyerInn || before.invoiceNumber !== after.invoiceNumber
       || before.historicalPayerId !== after.historicalPayerId || before.snapshotIdentity !== after.snapshotIdentity)
