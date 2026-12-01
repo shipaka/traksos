@@ -5,6 +5,9 @@ import { bad, conflict, forbidden, notFound, type AuthUser } from '../http/route
 import { createDefectSheet, reviseDefectSheet, confirmDefectSheet, DefectSheetError,
   type DefectAccess, type DefectSheetRevision } from '../domain/fleetDefectSheet.ts';
 
+import { parseDefectPhoto, encryptDefectPhoto, decryptDefectPhoto, DEFECT_PHOTO_MAX_PER_SHEET,
+  DEFECT_PHOTO_MAX_PER_OWNER, type EncryptedPhoto } from './fleetDefectPhotoCrypto.ts';
+
 const uuid = z.string().uuid().transform(v => v.toLowerCase());
 const pageSize = 20;
 type Command = { kind: 'create'; observation: unknown } |
@@ -82,10 +85,20 @@ export class FleetDefectSheetService {
             : confirmDefectSheet(previous, cmd.expectedRevision, cmd.note, a, at);
         }
       } catch (error) { translate(error); }
-      // Order photo ACL is not a fleet photo ACL. Reject references until
-      // the approved private inspection-photo storage/read policy exists.
-      if (item.observation.defects.some(d => d.photoIds.length > 0))
-        throw bad('defect_photos_unavailable', 'Прикрепление фото пока недоступно');
+      const photoIds = [...new Set(item.observation.defects.flatMap(d => d.photoIds))];
+      if (photoIds.length > DEFECT_PHOTO_MAX_PER_SHEET ||
+          photoIds.some(id => !uuid.safeParse(id).success || id !== id.toLowerCase()))
+        throw bad('invalid_photo_refs', 'Проверьте фотографии ведомости');
+      // Uploads require an existing draft. No cross-sheet, cross-fleet or
+      // caller-supplied photo IDs may enter a saved revision.
+      if (photoIds.length > 0) {
+        if (cmd.kind === 'create') throw bad('photo_before_sheet', 'Сначала сохраните черновик');
+        const found = await q.query<{ id: string }>(
+          'select id from fleet_defect_photos where sheet_id=$1 and owner_id=$2 and vehicle_id=$3 and id=any($4::uuid[])',
+          [item.sheetId, a.ownerId, a.vehicleId, photoIds]);
+        if (found.length !== photoIds.length)
+          throw bad('invalid_photo_refs', 'Фотография не принадлежит ведомости');
+      }
       if (cmd.kind === 'create') {
         await q.query('insert into fleet_defect_sheets(id,owner_id,vehicle_id,created_at) values($1,$2,$3,$4)',
           [item.sheetId, a.ownerId, a.vehicleId, at]);
@@ -93,10 +106,83 @@ export class FleetDefectSheetService {
       await q.query(
         'insert into fleet_defect_sheet_revisions(sheet_id,owner_id,vehicle_id,revision,request_id,request_hash,snapshot,changed_at) values($1,$2,$3,$4,$5,$6,$7,$8)',
         [item.sheetId, a.ownerId, a.vehicleId, item.revision, requestId, hash, item, at]);
+      for (const photoId of photoIds) {
+        await q.query('insert into fleet_defect_revision_photos(sheet_id,revision,photo_id) values($1,$2,$3)',
+          [item.sheetId, item.revision, photoId]);
+      }
       await q.query('insert into audit_log(actor_id,action,target,data) values($1,$2,$3,$4)',
         [a.actorId, 'fleet.defect_sheet.' + cmd.kind, item.sheetId,
           { vehicleId, revision: item.revision }]);
       return { item, replayed: false };
+    });
+  }
+
+  async uploadPhoto(user: AuthUser, rawVehicleId: string, rawSheetId: string,
+                    expectedRevision: number, dataUrl: string) {
+    const vehicleId = uuid.parse(rawVehicleId), sheetId = uuid.parse(rawSheetId);
+    const expected = z.number().int().min(1).max(10000).parse(expectedRevision);
+    return this.db.tx(async q => {
+      const a = await this.scope(q, user, vehicleId, true);
+      const current = await this.latest(q, a, sheetId);
+      if (current.revision !== expected || current.status !== 'draft')
+        throw conflict('revision_conflict', 'Откройте актуальный черновик');
+      const parsed = parseDefectPhoto(dataUrl);
+      const duplicate = await q.one<{ id: string; mime: string; size_bytes: number }>(
+        'select id,mime,size_bytes from fleet_defect_photos where sheet_id=$1 and owner_id=$2 and vehicle_id=$3 and sha256=$4',
+        [sheetId, a.ownerId, a.vehicleId, parsed.sha256]);
+      if (duplicate) return { ...duplicate, duplicate: true };
+      const count = await q.one<{ n: number }>(
+        'select count(*)::int as n from fleet_defect_photos where sheet_id=$1', [sheetId]);
+      if ((count?.n ?? 0) >= DEFECT_PHOTO_MAX_PER_SHEET)
+        throw conflict('photos_limit', 'Достигнут лимит фотографий ведомости');
+      // An owner-level advisory lock serializes quota checks across vehicles;
+      // vehicle/user lock order remains the same as all other sheet operations.
+      await q.query('select pg_advisory_xact_lock(hashtextextended($1, 0))',
+        ['fleet-defect-photo-quota:' + a.ownerId]);
+      const total = await q.one<{ n: number }>(
+        'select count(*)::int as n from fleet_defect_photos where owner_id=$1', [a.ownerId]);
+      if ((total?.n ?? 0) >= DEFECT_PHOTO_MAX_PER_OWNER)
+        throw conflict('fleet_photos_limit', 'Достигнут лимит фотографий автопарка');
+      const encrypted = encryptDefectPhoto({ id: randomUUID(), sheet_id: sheetId,
+        owner_id: a.ownerId, vehicle_id: a.vehicleId }, parsed);
+      await q.query(`insert into fleet_defect_photos(id,sheet_id,owner_id,vehicle_id,uploader_id,
+        uploaded_revision,mime,size_bytes,sha256,iv,tag,ciphertext,created_at)
+        values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)`,
+        [encrypted.id, sheetId, a.ownerId, a.vehicleId, a.actorId, expected,
+          encrypted.mime, encrypted.size_bytes, encrypted.sha256,
+          encrypted.iv, encrypted.tag, encrypted.ciphertext, this.now().toISOString()]);
+      await q.query('insert into audit_log(actor_id,action,target,data) values($1,$2,$3,$4)',
+        [a.actorId, 'fleet.defect_sheet.photo_uploaded', sheetId,
+          { vehicleId, revision: expected, photoId: encrypted.id }]);
+      return { id: encrypted.id, mime: encrypted.mime, size_bytes: encrypted.size_bytes, duplicate: false };
+    });
+  }
+
+  async listPhotos(user: AuthUser, rawVehicleId: string, rawSheetId: string) {
+    const vehicleId = uuid.parse(rawVehicleId), sheetId = uuid.parse(rawSheetId);
+    return this.db.tx(async q => {
+      const a = await this.scope(q, user, vehicleId, false);
+      const current = await this.latest(q, a, sheetId);
+      const items = await q.query(
+        `select p.id,p.mime,p.size_bytes,p.uploaded_revision,p.created_at,
+          exists(select 1 from fleet_defect_revision_photos r
+            where r.sheet_id=p.sheet_id and r.photo_id=p.id and r.revision=$4) as in_current_revision
+          from fleet_defect_photos p where p.sheet_id=$1 and p.owner_id=$2 and p.vehicle_id=$3
+          order by p.created_at,p.id limit $5`,
+        [sheetId, a.ownerId, a.vehicleId, current.revision, DEFECT_PHOTO_MAX_PER_SHEET]);
+      return { items, latestRevision: current.revision };
+    });
+  }
+
+  async photoFile(user: AuthUser, rawVehicleId: string, rawSheetId: string, rawPhotoId: string) {
+    const vehicleId = uuid.parse(rawVehicleId), sheetId = uuid.parse(rawSheetId), photoId = uuid.parse(rawPhotoId);
+    return this.db.tx(async q => {
+      const a = await this.scope(q, user, vehicleId, false);
+      const photo = await q.one<EncryptedPhoto>(
+        'select id,sheet_id,owner_id,vehicle_id,mime,size_bytes,sha256,iv,tag,ciphertext from fleet_defect_photos where id=$1 and sheet_id=$2 and owner_id=$3 and vehicle_id=$4',
+        [photoId, sheetId, a.ownerId, a.vehicleId]);
+      if (!photo) throw notFound('Фотография не найдена');
+      return decryptDefectPhoto(photo);
     });
   }
 

@@ -1,5 +1,6 @@
 import { z } from 'zod';
-import { parse, type Router, type AuthedCtx } from './router.ts';
+import { DEFECT_PHOTO_MAX_DATA_URL } from '../services/fleetDefectPhotoCrypto.ts';
+import { Raw, parse, type Router, type AuthedCtx } from './router.ts';
 import type { FleetDefectSheetService } from '../services/fleetDefectSheet.ts';
 
 const requestId = z.string().uuid();
@@ -26,6 +27,16 @@ export function registerFleetDefectSheetRoutes(r: Router, service: FleetDefectSh
     const p = parse(revise, c.body);
     return service.mutate(c.user, c.params.id, p.requestId,
       { kind: 'revise', sheetId: c.params.sheetId, expectedRevision: p.expectedRevision, observation: p.observation });
+  });
+  r.get(root + '/:sheetId/photos', true, (c: AuthedCtx) =>
+    service.listPhotos(c.user, c.params.id, c.params.sheetId));
+  r.post(root + '/:sheetId/photos', true, (c: AuthedCtx) => {
+    const p = parse(z.object({ expectedRevision, dataUrl: z.string().max(DEFECT_PHOTO_MAX_DATA_URL) }).strict(), c.body);
+    return service.uploadPhoto(c.user, c.params.id, c.params.sheetId, p.expectedRevision, p.dataUrl);
+  });
+  r.get(root + '/:sheetId/photos/:photoId', true, async (c: AuthedCtx) => {
+    const f = await service.photoFile(c.user, c.params.id, c.params.sheetId, c.params.photoId);
+    return new Raw(f.mime, f.body, { 'content-security-policy': "default-src 'none'; sandbox" });
   });
   r.post(root + '/:sheetId/confirm', true, (c: AuthedCtx) => {
     const p = parse(confirm, c.body);

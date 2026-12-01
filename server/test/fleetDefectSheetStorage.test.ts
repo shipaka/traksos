@@ -65,7 +65,8 @@ test('P9-04 route registrar exposes only authenticated routes, with explicit mou
     registerFleetDefectSheetRoutes(r, {} as FleetDefectSheetService);
     const root = '/api/fleet/vehicles/car/defect-sheets';
     for (const [method,path] of [['GET',root],['POST',root],['GET',root+'/sheet'],
-      ['PUT',root+'/sheet'],['POST',root+'/sheet/confirm']]) {
+      ['PUT',root+'/sheet'],['POST',root+'/sheet/confirm'],
+      ['GET',root+'/sheet/photos'],['POST',root+'/sheet/photos'],['GET',root+'/sheet/photos/photo']]) {
       assert.equal(r.match(method,path)?.route.auth,true);
     }
     assert.equal(r.match('DELETE',root+'/sheet'),null);
