@@ -1,3 +1,4 @@
+import {ComponentTaskActions} from './componentTaskActions.tsx';
 import {useEffect,useRef,useState} from 'react';
 import {getToken} from '../api.ts';
 import {priorities,statuses,type Priority} from './fleetDefectView.ts';
@@ -7,6 +8,7 @@ type Props={enabled:boolean;sessionKey:string;request:TechnicalRequest;isCurrent
   openVehicle?:(scope:{organizationId:string;vehicleId:string})=>void;
   openDefect?:(scope:{organizationId:string;vehicleId:string;defectId:string})=>void;
   openSheets?:(scope:{organizationId:string;vehicleId:string})=>void;
+  taskActionsEnabled?:boolean;
   openStock?:(organizationId:string)=>void;openPurchases?:(organizationId:string)=>void};
 const identity=(p:Props)=>JSON.stringify([p.sessionKey,p.request]);
 const date=(v:number)=>new Date(v).toLocaleString('ru-RU',{timeZone:'Europe/Moscow'});
@@ -96,6 +98,9 @@ function Session(p:Props){
           <span>{taskLabels[t.state]}{t.overdue?' · Просрочена':''}</span>
           <span className="note">{t.plannedAtMs===null?'Плановая дата не указана':'План: '+date(t.plannedAtMs)+' (МСК)'}</span>
           {p.openVehicle&&<button type="button" className="btn ghost small" onClick={()=>{if(current()&&report.planning?.queue.some(x=>x.key===t.key))latest.current.openVehicle?.({organizationId:p.request.organizationId,vehicleId:t.vehicleId});}}>Автомобиль</button>}
+          {p.taskActionsEnabled&&<ComponentTaskActions key={t.key+':'+t.version} scope={{organizationId:p.request.organizationId,vehicleId:t.vehicleId,componentId:t.componentId,installationEventId:t.installationEventId,policyRevisionId:t.policyRevisionId}}
+            row={{key:t.key,version:t.version,state:t.state}} audience={p.request.audience}
+            isCurrent={()=>current()&&latest.current.taskActionsEnabled===true&&report.planning?.queue.some(x=>x.key===t.key&&x.version===t.version)===true} refresh={()=>void load()}/>}
         </article>)}{plan.more&&<span className="note">Показаны первые 50 задач.</span>}
       </>:<span>Плановые задачи сейчас недоступны.</span>}</>}
       {report.audience==='owner'&&<>

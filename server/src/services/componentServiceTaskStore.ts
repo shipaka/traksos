@@ -1,3 +1,4 @@
+import {validateComponentTaskOptions,selectedTaskAction} from '../domain/componentTaskOptions.ts';
 import {z} from 'zod';
 import type {Db,Queryable} from '../db/index.ts';
 import {bad,conflict,forbidden,notFound,type AuthUser} from '../http/router.ts';
@@ -20,6 +21,8 @@ const command=z.object({eventId:id,expectedVersion:z.number().int().min(0).max(1
 type Task=ReturnType<typeof projectComponentServiceTask>;
 type Row={sequence:number;event_id:string;actor_id:string;at_ms:string|number;payload:unknown};
 export interface ComponentTaskAuthority{
+  /** Optional server-only, currently authorized choices for exact task/version. */
+  options?(q:Queryable,actor:AuthUser,scope:ComponentTaskScope,task:Task,now:number):Promise<unknown>;
   /** Check live historical scope and whether actor can read this task,
    * including exact current membership for employee access. */
   read(q:Queryable,actor:AuthUser,scope:ComponentTaskScope,task:Task|null):Promise<void>;
@@ -75,9 +78,22 @@ export class ComponentServiceTaskStore{
       return {task};
     });
   }
-  async append(actor:AuthUser,input:unknown,raw:unknown){
+  async options(actor:AuthUser,input:unknown){
+    const {s,acl}=this.guard(actor,input);
+    if(!acl.options)throw forbidden();
+    return this.db.tx(async q=>{
+      await this.lock(q,actor,s);await acl.read(q,actor,s,null);
+      const events=decodeComponentTaskEvents(await this.rows(q,s)),now=this.clock();
+      if(!events.length)throw notFound();const task=project(s,events,now);
+      await acl.read(q,actor,s,task);
+      return validateComponentTaskOptions(await acl.options!(q,actor,s,task,now),s,task,actor.id.toLowerCase(),now);
+    });
+  }
+  async appendFromOptions(actor:AuthUser,input:unknown,raw:unknown){return this.append(actor,input,raw,true);}
+  async append(actor:AuthUser,input:unknown,raw:unknown,requireOptions=false){
     const {s,acl}=this.guard(actor,input),p=command.safeParse(raw);
     if(!p.success)throw bad('invalid_component_task_command');
+    if(requireOptions&&!acl.options)throw forbidden();
     const c=p.data,actorId=actor.id.toLowerCase();
     return this.db.tx(async q=>{
       await this.lock(q,actor,s);
@@ -96,6 +112,11 @@ export class ComponentServiceTaskStore{
       if(events.length!==c.expectedVersion)throw conflict('component_task_version_changed');
       // Trusted authorizer checks independent confirmation, exact work scope
       // and current assignee. Client evidence is only a reference.
+      if(requireOptions){
+        if(!previous)throw notFound();
+        const options=validateComponentTaskOptions(await acl.options!(q,actor,s,previous,now),s,previous,actorId,now);
+        if(!selectedTaskAction(options,c.action))throw forbidden();
+      }
       await acl.mutate(q,actor,s,previous,c.action);
       const next:ComponentTaskEvent={...c.action,eventId:c.eventId,actorId,atMs:now};
       const task=project(s,[...events,next],now);
