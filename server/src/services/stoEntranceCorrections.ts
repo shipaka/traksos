@@ -46,6 +46,10 @@ export class StoEntranceCorrections {
     const c=await q.one<CenterSnapshot>('select '+centerFields+' from service_centers where id=$1 for update',[id]);
     return c?{kind,site:c,visible:isVisible(c),fingerprint:centerLocationFingerprint(c),ownerId:c.owner_id}:null;
   }
+  async staffCapability(user:AuthUser){
+    if(!this.enabled)return {enabled:false as const};
+    return this.db.tx(async q=>{await actor(q,user,true);return {enabled:true as const};});
+  }
   async directoryCapability(user:AuthUser,id:string){
     this.guard();if(!this.directoryEnabled||!isDirectoryEntranceId(id))throw notFound();
     return this.db.tx(async q=>{
