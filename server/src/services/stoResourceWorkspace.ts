@@ -1,3 +1,5 @@
+import {moscowDay,shiftDayStart,shiftDayLoad} from '../domain/stoWorkerSchedule.ts';
+import {readWorkerSchedule} from './stoWorkerSchedule.ts';
 import type {Db,Queryable} from '../db/index.ts';
 import {forbidden,HttpError} from '../http/router.ts';
 import {projectStoBranchCapacity,type Observation,type Reservation} from '../domain/stoBranchCapacity.ts';
@@ -89,6 +91,22 @@ export class StoResourceWorkspace{
         return {id:p.id,bookingId:p.booking_id,bayPlanId:b.id,assignmentId:w.id,
           canChange:ms(b.starts_at)>asOf};
       });
+      const first=moscowDay(asOf),dayMs=86400000;
+      const days=Array.from({length:32},(_,i)=>moscowDay(shiftDayStart(first)+i*dayMs));
+      const schedules=[];
+      for(const w of workers){
+        const recorded=await readWorkerSchedule(q,scope,w.id,w.membershipId,days[0],days[31]);
+        const own=work.filter(a=>a.workerId===w.id).map(a=>({from:Date.parse(a.from),until:Date.parse(a.until)}));
+        schedules.push({workerId:w.id,days:days.map(day=>{
+          const start=shiftDayStart(day),candidate=recorded.find(d=>d.day===day);
+          // A shortened current membership cannot revive old schedule evidence.
+          const current=candidate&&start+dayMs>w.from&&(w.until===null||start<w.until)&&
+            candidate.intervals.every(i=>start+i.fromMinute*60000>=w.from&&
+              (w.until===null||start+i.untilMinute*60000<=w.until))?candidate:null;
+          return {day,revision:current?.revision??0,state:current?.state??'unknown',
+            intervals:current?.intervals??[],...shiftDayLoad(current,own,day,asOf)};
+        })});
+      }
       const end=await q.one<{at:Date}>('select clock_timestamp() as at');
       if(!end||(g.legalUntil!==null&&ms(end.at)>=ms(g.legalUntil)))throw forbidden();
       const choices=bookings.filter(b=>['expected','arrived','diagnostics','in_work','waiting_part','agreeing','ready'].includes(b.status));
@@ -98,7 +116,7 @@ export class StoResourceWorkspace{
         workers:workers.map(({id,name,kinds})=>({id,name,kinds})),
         bookings:choices.map(b=>({id:b.id,number:String(b.number),status:b.status})),
         plans:plans.map(p=>({id:p.id,bayId:p.bay_id,bookingId:p.booking_id,from:p.starts_at.toISOString(),until:p.ends_at.toISOString()})),
-        assignments:work,jointPlans};
+        assignments:work,jointPlans,schedules};
     });
   }
 }
