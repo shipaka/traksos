@@ -1,3 +1,4 @@
+import {OpsReviewAdvice} from './opsReviewAdvice.tsx';
 import {useLayoutEffect,useRef,useState} from 'react';
 import {get,getToken,post} from '../api.ts';
 import {SERVICES} from '../dict.ts';
@@ -9,7 +10,7 @@ type Counts={total:number;completed:number;currentNoPerformer:number;cancelled:n
   hadRecordedAbsence:number;acceptedAfterRecordedAbsence:number;waitingNow:number;dispatched:number;absence:Record<Reason,number>};
 type Report={status:'unknown';reason:string}|{status:'observed';summary:Counts;byService:(Counts&{service:string})[];
   byHour:(Counts&{hour:number})[];byZone:(Counts&{service:string;zone:string;night:boolean})[];
-  asOf:string;unknownZone:number;unknownService:number};
+  asOf:string;unknownZone:number;unknownService:number;advice?:unknown};
 const mskDay=(n:number)=>new Date(n+3*3600000).toISOString().slice(0,10);
 const object=(x:unknown):x is Record<string,unknown>=>!!x&&typeof x==='object'&&!Array.isArray(x);
 const count=(n:unknown):n is number=>typeof n==='number'&&Number.isInteger(n)&&n>=0&&n<=10000;
@@ -110,6 +111,7 @@ function Card({token}:{token:string}){
           <td>{v.data.currentNoPerformer}</td><td>{v.data.completed}</td><td>{v.data.acceptedAfterRecordedAbsence}</td><td>{v.data.waitingNow}</td></tr>)}</tbody></table></div>
       {rows.length>20&&<div className="sum"><button className="btn ghost" disabled={page===0} onClick={()=>setPage(p=>p-1)}>Назад</button>
         <span>{page+1} / {Math.ceil(rows.length/20)}</span><button className="btn ghost" disabled={(page+1)*20>=rows.length} onClick={()=>setPage(p=>p+1)}>Далее</button></div>}
+      <OpsReviewAdvice key={r.asOf} raw={r.advice} groups={r.byZone}/>
       <button className="btn ghost" onClick={()=>setReport(null)}>Скрыть отчёт</button>
     </>}
   </section>;
