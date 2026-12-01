@@ -46,6 +46,8 @@ test('legacy and explicit organization histories never cross even for one owner 
     const service=new FleetDefectSheetService(t.db,()=>new Date(at));
     const legacy=(await service.mutate(u,car.id,randomUUID(),{kind:'create',observation})).item;
     const org=randomUUID(), otherOrg=randomUUID();
+    // The combined snapshot includes #345 and a real organization FK.
+    await t.db.query('insert into fleet_organizations(id,created_by) values($1,$3),($2,$3)',[org,otherOrg,owner.id]);
     // Synthetic organization rows, NOT a permission grant or migration of legacy sheets.
     const seed=async(orgId:string)=>{
       const item=createDefectSheet(randomUUID(),observation,{actorId:owner.id,ownerId:owner.id,
