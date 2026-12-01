@@ -45,7 +45,7 @@ import { OpsService } from './services/ops.ts';
 import { OnsiteService } from './services/onsite.ts';
 import { ServiceCenters } from './services/service.ts';
 import { NightAgreementService } from './services/stoNightAgreement.ts';
-import { PgNightAgreementStore, type VersionedNightPolicy } from './services/stoNightAgreementPg.ts';
+import { PgNightAgreementStore, type VersionedNightPolicy, type NightInboxOptions } from './services/stoNightAgreementPg.ts';
 import { registerStoNightAgreementRoutes } from './http/stoNightAgreementRoutes.ts';
 import { PublicPartnerMap } from './services/publicPartnerMap.ts';
 import { FleetService } from './services/fleet.ts';
@@ -84,7 +84,7 @@ export interface Deps {
   /** Server-controlled route ETA, never supplied by a performer or a client. */
   verifiedRoadEta?: VerifiedRoadEta;
   /** Explicit approved policy and schema attestation; absent by default. */
-  stoNightAgreement?: {schemaReady:true; policy:VersionedNightPolicy};
+  stoNightAgreement?: {schemaReady:true; policy:VersionedNightPolicy; inbox?:NightInboxOptions};
 }
 
 const money = z.number().int().nonnegative();
@@ -176,7 +176,7 @@ export function createApp(d: Deps) {
 
   const r = new Router();
   const stoNightAgreement=!config.sandboxInstance&&d.db.driver==='pg'&&d.stoNightAgreement?.schemaReady===true
-    ?new NightAgreementService(new PgNightAgreementStore(d.db,d.stoNightAgreement.policy)):null;
+    ?new NightAgreementService(new PgNightAgreementStore(d.db,d.stoNightAgreement.policy,d.stoNightAgreement.inbox)):null;
   if(stoNightAgreement)registerStoNightAgreementRoutes(r,{enabled:true,service:stoNightAgreement});
   // Public network coverage is opt-in, stationary-only and actually verified.
   // All existing entries default to private; no current mobile performer GPS.
