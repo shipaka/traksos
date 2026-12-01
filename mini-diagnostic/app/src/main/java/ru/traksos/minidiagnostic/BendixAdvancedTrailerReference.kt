@@ -7,7 +7,7 @@ object BendixAdvancedTrailerReference {
     const val SINGLE_SOURCE = "https://static.nhtsa.gov/odi/tsbs/2025/MC-11021806-0001.pdf"
     const val MULTI_SOURCE = "https://static.nhtsa.gov/odi/tsbs/2021/MC-10201880-0001.pdf"
     private const val SINGLE_SCOPE = "SD-13-47671, стр. 13–17, TABS-6 Advanced Single-Channel 2S/1M; не Standard/Premium и не MC."
-    private const val MULTI_SCOPE = "SD-13-47672A, стр. 17–19, TABS-6 Advanced MC Gen2 4S/2M; частичный справочник."
+    private const val MULTI_SCOPE = "SD-13-47672A, стр. 17–27, TABS-6 Advanced MC Gen2 4S/2M; ручной справочник раздела 22."
     private data class Entry(val blink:String,val description:String,val sid:List<String>,val spn:List<String>,val hex:List<String>)
     private val single = listOf(
         Entry("2/1","Датчик C: увеличенный зазор",listOf("1/0"),listOf("789/0"),listOf()),
@@ -75,7 +75,34 @@ object BendixAdvancedTrailerReference {
         Entry("7/2","Давление P42 вне допуска",listOf("69/12"),listOf(),listOf("0x00F000")),
         Entry("7/3","Давление P21 вне допуска",listOf("59/12"),listOf(),listOf("0x00F200")),
         Entry("7/4","Давление P22 вне допуска",listOf("62/12"),listOf(),listOf("0x00F400")),
-        Entry("7/5","Давление P1 вне допуска",listOf("151/12"),listOf(),listOf("0x00EC00"))
+        Entry("7/5","Давление P1 вне допуска",listOf("151/12"),listOf(),listOf("0x00EC00")),
+        Entry("8/1","Неверная ориентация датчика поперечного ускорения",listOf("99/14"),listOf(),listOf("0x014D00")),
+        Entry("8/3","Смещение нуля внутреннего акселерометра",listOf("99/14"),listOf(),listOf("0x014E00")),
+        Entry("8/4","Отсутствует сигнал акселерометра",listOf("99/14"),listOf(),listOf("0x015000")),
+        Entry("8/5","Недоступен сигнал внешнего акселерометра",listOf("99/14"),listOf(),listOf("0x01B000")),
+        Entry("9/1","Длительное включение тормозов; несогласованность клапана",listOf("57/7"),listOf(),listOf("0x012D00")),
+        Entry("9/2","Чрезмерная активность ABS",listOf("57/7"),listOf(),listOf("0x018E00")),
+        Entry("9/3","Чрезмерная активность системы TRSP",listOf("57/7"),listOf(),listOf("0x015100")),
+        Entry("10/1","Внутренняя ошибка ЭБУ; конкретный HEX уточняется диагностическим прибором",listOf("254/12"),listOf(),listOf()),
+        Entry("10/2","Несоответствие конфигурации ЭБУ; конкретный HEX уточняется диагностическим прибором",listOf("254/13"),listOf(),listOf()),
+        Entry("10/3","Сбой энергонезависимой памяти",listOf("254/13"),listOf(),listOf("0x018A00","0x018F00")),
+        Entry("10/4","Не задана конфигурация ЭБУ",listOf("254/13"),listOf(),listOf("0x019900")),
+        Entry("10/5","Не завершена проверка после установки",listOf("254/14"),listOf(),listOf("0x019A00")),
+        Entry("11/1","Неполадка выхода контрольной лампы AUX7",listOf("152/12"),listOf(),listOf("0x01AF00")),
+        Entry("11/2","Неполадка канала AUX1",listOf("152/12"),listOf(),listOf("0x006300")),
+        Entry("11/3","Неполадка канала AUX2",listOf("152/12"),listOf(),listOf("0x006B00")),
+        Entry("11/4","Электрическая неисправность дополнительного канала 4",listOf("152/12"),listOf(),listOf("0x01BA00")),
+        Entry("11/6","Неполадка канала AUX3",listOf("152/12"),listOf(),listOf("0x007300")),
+        Entry("11/9","Сбой программы дополнительных функций ADL",listOf("152/12"),listOf(),listOf("0x017E00","0x017F00")),
+        Entry("11/10","Недостаточное давление питания",listOf("152/1","254/11","254/1"),listOf(),listOf("0x01A900","0x01AD00","0x01CD00")),
+        Entry("11/11","Информационный сигнал контрольной лампы ADL",listOf("152/14"),listOf(),listOf("0x017C00","0x017D00")),
+        Entry("12/1","Наступил срок обслуживания по дате или пробегу",listOf("153/0"),listOf(),listOf("0x019500","0x019700")),
+        Entry("12/2","Измеренная нагрузка прицепа вне диапазона",listOf("69/13"),listOf(),listOf("0x012700")),
+        Entry("12/3","Предупреждение об износе тормозных колодок",listOf("70/1"),listOf(),listOf("0x017B00")),
+        Entry("12/4","Недостаточное давление P1; HEX 012400 относится к стоянке, 012500 к движению",listOf("254/11"),listOf(),listOf("0x012400","0x012500")),
+        Entry("","Избыточное давление системы; поле блинк-кода в таблице неоднозначно",listOf("254/11"),listOf(),listOf("0x004800")),
+        Entry("12/8","Не обнаружен информационный модуль TIM",listOf("254/11"),listOf(),listOf("0x01AA00")),
+        Entry("13/4","Ошибка механического датчика нагрузки",listOf("69/13"),listOf(),listOf("0x01C200"))
     )
     val singleCount get()=single.size
     val multiCount get()=multi.size
@@ -86,7 +113,7 @@ object BendixAdvancedTrailerReference {
     }
     private fun source(edition:DisplayReferenceEdition)=if(edition==DisplayReferenceEdition.BENDIX_ADV_SINGLE) SINGLE_SOURCE else MULTI_SOURCE
     private fun scope(edition:DisplayReferenceEdition)=if(edition==DisplayReferenceEdition.BENDIX_ADV_SINGLE) SINGLE_SCOPE else MULTI_SCOPE
-    private fun keys(e:Entry)=listOf("BLINK "+e.blink)+e.sid.map{"SID "+it}+e.spn.map{"SPN "+it}+e.hex.map{it.uppercase(Locale.ROOT)}
+    private fun keys(e:Entry)=listOfNotNull(e.blink.takeIf { it.isNotBlank() }?.let { "BLINK "+it })+e.sid.map{"SID "+it}+e.spn.map{"SPN "+it}+e.hex.map{it.uppercase(Locale.ROOT)}
     private fun canonical(input:String):String? {
         if(input.length>64||input.any{it.isISOControl()})return null
         val s=input.trim().uppercase(Locale.ROOT)
@@ -100,7 +127,7 @@ object BendixAdvancedTrailerReference {
         val key=canonical(input)?:return null
         val found=rows(edition).filter{key in keys(it)}
         if(found.isEmpty())return null
-        val alternatives=found.joinToString(" / "){it.blink+": "+it.description}
+        val alternatives=found.joinToString(" / "){(it.blink.takeIf { b -> b.isNotBlank() } ?: "Блинк не уточнён")+": "+it.description}
         return DisplayLookup(edition.title, alternatives+(if(found.size>1) " — несколько вариантов; уточните исходный блинк/HEX." else ""),
             source(edition),true)
     }
