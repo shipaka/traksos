@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { displayImport,displayDecision,registerMiniDisplayResearch } from '../src/services/miniDisplayResearch.ts';
+import { displayImport,displayDecision,displayProposal,makeDisplayProposal,registerMiniDisplayResearch } from '../src/services/miniDisplayResearch.ts';
 import { Router } from '../src/http/router.ts';
 import type { Db } from '../src/db/index.ts';
 const group={edition:'VIE_101',target:'vie-tebs',code:'999/99',status:'NOT_FOUND'};
@@ -15,6 +15,20 @@ test('display snapshots stay separate and edition scoped',()=>{
 });
 test('display research is administrator only',()=>{
   const r=new Router();registerMiniDisplayResearch(r,{} as Db,()=>false);
-  for(const [method,path] of [['POST','import'],['GET','groups'],['POST','review']])
+  for(const [method,path] of [['POST','import'],['GET','groups'],['POST','review'],['POST','proposal']])
     assert.deepEqual(r.match(method,'/api/admin/mini-display-research/'+path)?.route.auth,['admin']);
+});
+
+test('proposals pin the reviewed scope and base revision but never publish',()=>{
+  const input={group,revision:1,baseCommit:'a'.repeat(40),component:'Test component',condition:'Test condition',
+    sourceUrl:'https://example.org/manual',document:'Synthetic example',locator:'Table 1'};
+  const valid=displayProposal.parse(input);
+  const draft=makeDisplayProposal(valid,'Synthetic test evidence');
+  assert.equal(draft.publication,'REVIEW_ONLY');
+  assert.equal(draft.reviewRevision,1);
+  assert.deepEqual(draft.group,group);
+  for(const patch of [{revision:0},{baseCommit:'main'},{baseCommit:'0'.repeat(40)},{locator:''},
+    {sourceUrl:'http://example.org/manual'},{sourceUrl:'https://user:pass@example.org/manual'},
+    {condition:group.code},{publish:true}])
+    assert.equal(displayProposal.safeParse({...input,...patch}).success,false);
 });
