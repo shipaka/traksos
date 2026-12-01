@@ -80,6 +80,7 @@ import { GuestCompany, GuestOffers } from './screens/guestInfo.tsx';
 import { SiteQuickSearch } from './screens/siteQuickSearch.tsx';
 import { Invite } from './screens/invite.tsx';
 import { PerformerHub, ScheduleSection, AboutSection, PhoneSection, CarsSection, TaxSection, MoneySection, FilterSection, LevelSection } from './screens/performerCabinet.tsx';
+import { MasterWorkTemplates } from './screens/masterWorkTemplates.tsx';
 import { Consult, Home, Sos, NewOrder, Orders, Garage, Profile, logout } from './screens/client.tsx';
 import { Order } from './screens/order.tsx';
 import { EcuHandoffPage } from './screens/ecuHandoffs.tsx';
@@ -449,6 +450,12 @@ function App() {
         // existing real performer onboarding; no fake ninth UI shell.
         screen = isService && (b === 'profile' || b === 'me')
           ? <PerformerHub /> : <UnavailableRole label="Кабинет выездного мастера недоступен" />;
+        break;
+      }
+      if (b === 'me' && route[2] === 'work-templates') {
+        screen = me.roles.includes('master') && me.performer?.kind === 'master' && 'masterWorkTemplatesEnabled' in me && me.masterWorkTemplatesEnabled === true
+          ? <main className="performer-workspace stack"><a className="note" href="#/work/me">← Профиль</a><MasterWorkTemplates /></main>
+          : <UnavailableRole label="Личные шаблоны работ пока недоступны" />;
         break;
       }
       screen = !me.performer || b === 'profile' || (b === 'me' && !route[2]) ? <PerformerHub />
