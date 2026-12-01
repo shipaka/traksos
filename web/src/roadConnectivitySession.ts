@@ -1,4 +1,5 @@
 import {validScope} from './roadConnectivityNote.ts';
+import {parseSealedRoadNote} from './roadConnectivityCipher.ts';
 export type RoadLocalSession=Readonly<{accountId:string;sessionTag:string}>;
 const enc=new TextEncoder();
 const domain='TrakSOS-road-connectivity-local-session-v1';
@@ -26,6 +27,6 @@ export function belongsToRoadSession(raw:unknown,key:unknown,session:RoadLocalSe
   localSessionKey(session);
   if(typeof key!=='string'||!key.startsWith(session.accountId+':')||!raw||typeof raw!=='object')return false;
   const row=raw as Record<string,unknown>;
-  return row.key===key&&row.sessionTag===session.sessionTag&&
+  return Object.keys(row).length===3&&row.key===key&&row.sessionTag===session.sessionTag&&!!parseSealedRoadNote(row.sealed)&&
     validScope({accountId:session.accountId,orderId:key.slice(session.accountId.length+1)});
 }
