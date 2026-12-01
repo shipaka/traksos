@@ -1,0 +1,5 @@
+# Bendix trailer Advanced reference — 2026-12-01
+
+Visually checked [SD-13-47671](https://static.nhtsa.gov/odi/tsbs/2025/MC-11021806-0001.pdf) printed pp.13–17: 39 diagnostic/maintenance/information source rows; no-fault 1/1 excluded. [SD-13-47672A](https://static.nhtsa.gov/odi/tsbs/2021/MC-10201880-0001.pdf) pp.17–19: 25 source rows, partial Gen2 table, remainder pending. J1587 and J1939 aliases are independent; MC lists internal HEX rather than J1939 in reviewed pages. Aliases grouped and ambiguity retained; no assumed equivalence between formats beyond the cited row. Source rows include warnings and service notices, not all unique physical faults.
+
+Manual lookup via explicit edition in existing trailer screen; no new layout. 196 distinct edition-qualified lookup keys including aliases, separate trailer export adapter using same typed row format as truck export. Two master-only source links in TechBase; server ingestion not yet implemented. No active ECU reads, clearing, or wiring changes. Market/interface research only, voltage range does not establish hardware or connector compatibility. CI and distribution-rights review pending. Stacked on #398.

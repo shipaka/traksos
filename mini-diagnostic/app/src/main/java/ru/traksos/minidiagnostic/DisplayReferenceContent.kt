@@ -41,6 +41,8 @@ fun DisplayReferenceContent(targetId:String?=null) {
             Text("Для полного набора функций Info Centre 2 производитель указывает ПО U-ABS A650 или новее. Это не подтверждение совместимости адаптера TrakSOS.")
         }
         val placeholder=when(e) {
+            DisplayReferenceEdition.BENDIX_ADV_SINGLE -> "BLINK 2/1, SID 1/0 или SPN 789/0"
+            DisplayReferenceEdition.BENDIX_ADV_MC2 -> "BLINK 2/1, SID 1/0 или 0x002A00"
             DisplayReferenceEdition.HALDEX_UABS_INFO2 -> "Например Power Low Voltage"
             DisplayReferenceEdition.HALDEX_GEN3_DIAG -> "Например ECU shutdown FET"
             DisplayReferenceEdition.SORL_ABS_TESTER_36302900020 -> "Номер с текстом, например 3.1 Нет Д №1"

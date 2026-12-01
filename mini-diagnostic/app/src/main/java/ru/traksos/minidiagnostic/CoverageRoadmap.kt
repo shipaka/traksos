@@ -60,6 +60,8 @@ object CoverageRoadmap {
         target("ekran-ebpv","Экран (Беларусь)","ЭБП-В АДЮИ.453633.024",
             "https://b24truck.ru/files/catalog/%D0%90%D0%B2%D1%82%D0%BE%D0%BA%D0%BE%D0%BC%D0%BF%D0%BE%D0%BD%D0%B5%D0%BD%D1%82%D1%8B/ekran.pdf",ScopeGroup.INTERFACE_REVIEW,ResearchStage.SYSTEM_DOCUMENTED),
         target("bendix-tabs6","Bendix","TABS-6 Standard/Premium","https://n0c357rmy1njbuit2friqwu.blob.core.windows.net/documents/hdTZdpMPI0EBhB_SD-13-4767_US_004.pdf",ScopeGroup.FUTURE_MARKET),
+        target("bendix-adv-single","Bendix","TABS-6 Advanced Single-Channel",BendixAdvancedTrailerReference.SINGLE_SOURCE,ScopeGroup.FUTURE_MARKET,ResearchStage.DISPLAY_REFERENCE_PARTIAL),
+        target("bendix-adv-mc2","Bendix","TABS-6 Advanced MC Gen2",BendixAdvancedTrailerReference.MULTI_SOURCE,ScopeGroup.FUTURE_MARKET,ResearchStage.DISPLAY_REFERENCE_PARTIAL),
         target("haldex-plc","Haldex","PLC Select / PLC Plus","https://manualzz.com/doc/6303407/haldex-l30030-installation-and-service-manual",ScopeGroup.FUTURE_MARKET)
     )
     fun byId(id:String):ResearchTarget? = targets.firstOrNull { it.id==id }

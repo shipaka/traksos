@@ -30,11 +30,14 @@ enum class DisplayReferenceEdition(val title:String) {
     KNORR_G2_TD2077("Knorr TEBS G2 · TD-2077 (предварительная сверка)"),
     KNORR_G22_PRESSURE("Knorr TEBS G2.2 · давление, бюллетень 2019"),
     KNORR_G2_EXAMPLE("Knorr TEBS G2 · заводские примеры ECUtalk / TIM G2"),
+    BENDIX_ADV_SINGLE("Bendix TABS-6 Advanced Single-Channel"),
+    BENDIX_ADV_MC2("Bendix TABS-6 Advanced MC Gen2"),
 }
 data class DisplayLookup(val component:String?,val condition:String?,val source:String?,val exactPair:Boolean)
 object DisplayReferenceLookup {
     // Manual display-only lookup: no automatic identification, status inference or bus access.
     fun find(edition:DisplayReferenceEdition,code:String):DisplayLookup? {
+        if(edition==DisplayReferenceEdition.BENDIX_ADV_SINGLE || edition==DisplayReferenceEdition.BENDIX_ADV_MC2) return BendixAdvancedTrailerReference.lookup(edition,code)
         val s=code.trim()
         if(edition in setOf(DisplayReferenceEdition.WABCO_VCS2_READER,DisplayReferenceEdition.WABCO_D_READER,DisplayReferenceEdition.WABCO_E_READER)) return WabcoCodeReaderReference.lookup(edition,s)
         if(edition==DisplayReferenceEdition.SORL_ABS_TESTER_36302900020) return SorlTrailerTesterReference.lookup(s)

@@ -16,6 +16,8 @@ object ReferenceSelection {
         "haldex-modal" to listOf(DisplayReferenceEdition.HALDEX_MODAL_MODULAR),
         "haldex-modular" to listOf(DisplayReferenceEdition.HALDEX_MODAL_MODULAR),
         "sorl-trailer-abs" to listOf(DisplayReferenceEdition.SORL_ABS_TESTER_36302900020),
+        "bendix-adv-single" to listOf(DisplayReferenceEdition.BENDIX_ADV_SINGLE),
+        "bendix-adv-mc2" to listOf(DisplayReferenceEdition.BENDIX_ADV_MC2),
         "vie-tebs" to listOf(DisplayReferenceEdition.VIE_101),
         "vie-tebs-subsystem" to listOf(DisplayReferenceEdition.VIE_101),
     )
