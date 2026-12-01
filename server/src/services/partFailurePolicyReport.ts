@@ -7,6 +7,11 @@ export interface ApprovedFailureReport {
   id: string;
   policy: FailureCohortPolicy;
 }
+export type FailureReportResult = Awaited<ReturnType<PartFailureReport['read']>>;
+export interface FailurePublication {
+  publish(actor:AuthUser, scopeId:string, report:ApprovedFailureReport,
+    compute:()=>Promise<FailureReportResult>):Promise<FailureReportResult>;
+}
 export interface FailureDisclosureBudget {
   /**
    * Trusted, durable, atomic reservation; check current owner and historical
@@ -37,7 +42,7 @@ export class PartFailurePolicyReport {
   constructor(
     reports: readonly ApprovedFailureReport[],
     private readonly reportReader: Pick<PartFailureReport, 'read'>,
-    private readonly budget: FailureDisclosureBudget,
+    private readonly budget: FailureDisclosureBudget | FailurePublication,
   ) {
     if (!Array.isArray(reports) || reports.length === 0 || reports.length > 500)
       throw new Error('invalid_failure_report_catalog');
@@ -64,6 +69,11 @@ export class PartFailurePolicyReport {
     if (!report) throw forbidden();
     // Independent copy prevents the budget adapter from mutating the policy
     // later used by the report reader.
+    if ('publish' in this.budget) {
+      const result = await this.budget.publish(actor, scopeId, copyReport(report),
+        () => this.reportReader.read(actor, scopeId, copyReport(report).policy));
+      return {reportId, ...result};
+    }
     if (await this.budget.reserve(actor, scopeId, copyReport(report)) !== true)
       throw forbidden();
     const result = await this.reportReader.read(actor, scopeId, copyReport(report).policy);
