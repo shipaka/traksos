@@ -5,7 +5,7 @@ import {readManualInterventionOrderReviewEvidence as read,type OrderReviewEviden
 
 const actorId='11111111-1111-4111-8111-111111111111',orderId='22222222-2222-4222-8222-222222222222';
 const request:OrderReviewEvidenceRequest={actorId,sessionHash:'a'.repeat(64),authorityEpoch:'epoch1',scope:{scopeId:'owner-global',fromMs:100,toMs:200}};
-const row={event_id:'9007199254740993',order_id:orderId,started_ms:'100',occurred_ms:'150',review_state:'resolved',actor_present:true};
+const row={event_id:'9007199254740993',order_id:orderId,started_ms:'100',occurred_ms:'150',audit_action:'ops.review',review_state:'resolved',resolution_action:null,actor_present:true};
 const hidden={coverage:'unavailable',events:[]};
 const authority=(overrides:Partial<OrderReviewEvidenceAuthority>={}):OrderReviewEvidenceAuthority=>({
   authorize:async()=>true,stillAuthorized:async()=>true,...overrides
@@ -27,7 +27,7 @@ test('real source query projects only explicit review evidence, no recovery or e
     source:'orders',operationId:orderId,eventId:'audit:9007199254740993',occurredAtMs:150,reason:'manual_review',result:'unknown',measuredMinutes:null
   }]});
   assert.equal(queries[0]?.sql,'set transaction isolation level repeatable read read only');
-  assert.match(queries[2]!.sql,/a\.action='ops\.review'/);
+  assert.match(queries[2]!.sql,/a\.action in \('ops\.review','order\.resolve'\)/);
   assert.match(queries[2]!.sql,/join orders/);
   assert.doesNotMatch(queries[2]!.sql,/note|a\.data\s+as|select\s+\*/i);
   assert.deepEqual(queries[2]!.params,[new Date(100).toISOString(),new Date(200).toISOString(),2001]);
@@ -61,4 +61,27 @@ test('transaction and live authority exceptions do not leak data or errors',asyn
   const db={...fixture().db,tx:async()=>{throw Error('private data');}};
   assert.deepEqual(await read(db,request,authority()),hidden);
   assert.deepEqual(await read(fixture().db,request,authority({stillAuthorized:async()=>{throw Error('private data');}})),hidden);
+});
+
+test('explicit admin close and cancel are exceptions, not confirmed recovery or payment',async()=>{
+  const rows=[row,{...row,event_id:'9007199254740994',audit_action:'order.resolve',review_state:null,resolution_action:'complete'},
+    {...row,event_id:'9007199254740995',audit_action:'order.resolve',review_state:null,resolution_action:'cancel'}];
+  const {db,queries}=fixture(rows);
+  const result=await read(db,request,authority());
+  assert.equal(result.coverage,'partial');
+  assert.deepEqual(result.events.map(e=>[e.eventId,e.reason,e.result,e.measuredMinutes]),[
+    ['audit:9007199254740993','manual_review','unknown',null],
+    ['audit:9007199254740994','exception','unknown',null],
+    ['audit:9007199254740995','exception','unknown',null]]);
+  assert.doesNotMatch(queries[2]!.sql,/order_events|payments|workAmount|bank/i);
+});
+test('unknown or conflicting action metadata cannot be classified',async()=>{
+  for(const r of [{...row,audit_action:'admin.case_view'},
+    {...row,audit_action:'order.resolve',review_state:null,resolution_action:'refund'},
+    {...row,audit_action:'order.resolve',review_state:'resolved',resolution_action:'complete'},
+    {...row,resolution_action:'cancel'}])
+    assert.deepEqual(await read(fixture([r]).db,request,authority()),hidden);
+});
+test('same canonical audit id across action categories fails closed',async()=>{
+  assert.deepEqual(await read(fixture([row,{...row,audit_action:'order.resolve',review_state:null,resolution_action:'complete'}]).db,request,authority()),hidden);
 });
