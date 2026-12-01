@@ -26,12 +26,8 @@ export interface FleetTechnicalWorkspaceGrants{
   procurementAggregate(q:Queryable,actor:AuthUser,organizationId:string):Promise<boolean>;
 }
 
-// Mirrors the live membership and ownership predicates of #345
-// fleetOrganizationCabinet (not a fallback to owner_id or session roles).
-// Replace this staged query with the shared #345 projection when it lands.
-export class FleetTechnicalWorkspaceSqlSource implements FleetTechnicalWorkspaceSource{
-  constructor(private readonly grants?:FleetTechnicalWorkspaceGrants,private readonly readinessSource?:FleetReadinessEvidenceSource){}
-  private async vehicles(q:Queryable,actor:AuthUser,req:TechnicalWorkspaceRequest){
+export async function readFleetTechnicalVehicleCohort(q:Queryable,actor:AuthUser,req:Pick<TechnicalWorkspaceRequest,'organizationId'|'audience'>){
+    if(actor.status!=='active'||!uuid(actor.id)||!uuid(req.organizationId)||!['mechanic','owner'].includes(req.audience))throw forbidden();
     const access=await q.one<Access>(`
       with access as (
         select m.id as membership_id,o.created_by as owner_id
@@ -69,6 +65,12 @@ export class FleetTechnicalWorkspaceSqlSource implements FleetTechnicalWorkspace
       new Set(access.vehicles.map(v=>v.vehicleId)).size!==access.vehicles.length)invalid();
     return {complete:access.vehicles.length<=MAX_VEHICLES,items:access.vehicles.slice(0,MAX_VEHICLES)};
   }
+
+// Mirrors the live membership and ownership predicates of #345
+// fleetOrganizationCabinet (not a fallback to owner_id or session roles).
+// Replace this staged query with the shared #345 projection when it lands.
+export class FleetTechnicalWorkspaceSqlSource implements FleetTechnicalWorkspaceSource{
+  constructor(private readonly grants?:FleetTechnicalWorkspaceGrants,private readonly readinessSource?:FleetReadinessEvidenceSource){}
   private async defects(q:Queryable,req:TechnicalWorkspaceRequest,vehicles:readonly Vehicle[],complete:boolean,now:number){
     const ids=vehicles.map(v=>v.vehicleId);
     if(!ids.length)return {complete,items:[]};
@@ -111,7 +113,7 @@ export class FleetTechnicalWorkspaceSqlSource implements FleetTechnicalWorkspace
   async read(q:Queryable,actor:AuthUser,request:TechnicalWorkspaceRequest,asOfMs:number){
     if(actor.status!=='active'||!uuid(actor.id)||!uuid(request.organizationId)||
       !['mechanic','owner'].includes(request.audience)||!this.grants)throw forbidden();
-    const vehicles=await this.vehicles(q,actor,request);
+    const vehicles=await readFleetTechnicalVehicleCohort(q,actor,request);
     const defects=await this.grants.defectRegistry(q,actor,request,vehicles.items.map(v=>v.vehicleId))?
       await this.defects(q,request,vehicles.items,vehicles.complete,asOfMs):null;
     const purchases=request.audience==='owner'&&await this.grants.procurementAggregate(q,actor,request.organizationId)?
