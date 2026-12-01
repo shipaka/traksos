@@ -85,3 +85,24 @@ export async function saveLeaseReminderPreferences(db:Db,caller:LeaseCalendarSes
     });
   }catch{return unavailable;}
 }
+
+/** Internal read for authenticated owner settings. Scope never comes from
+ * request parameters. The provider must lock canonical scope/account first.
+ * Scope is returned only to trusted composition, not the public response.
+ */
+export async function readLeaseReminderPreferences(db:Db,caller:LeaseCalendarSession,
+  authority:LeasePreferenceAuthority):Promise<{scope:LeasePreferenceScope;value:LeasePreferenceView}|null>{
+  if(db.driver!=='pg'||!caller||!uuid(caller.actorId)||! /^[0-9a-f]{64}$/.test(caller.sessionHash))return null;
+  const c={...caller};
+  try{
+    return await db.tx(async q=>{
+      await q.query("set local statement_timeout = '3000ms'");
+      await q.query("set local lock_timeout = '1000ms'");
+      const s=await authority.lock(q,{...c});
+      if(!s||!validScope(s)||s.recipientId!==c.actorId)return null;
+      const scope={...s},value=visible(await load(q,scope,true),scope);
+      if(await authority.stillCurrent(q,{...c},{...scope})!==true)return null;
+      return {scope,value};
+    });
+  }catch{return null;}
+}
