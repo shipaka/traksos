@@ -1,11 +1,15 @@
 import type {Db,Queryable} from '../db/index.ts';
 import {bad,conflict,forbidden,HttpError,notFound,type AuthUser} from '../http/router.ts';
 import {currentWaitState,isWaitId,parseWaitDetails,waitDuration,type WaitDetails,type WaitReason} from '../domain/stoPartsWait.ts';
-type Booking={id:string;center_id:string;client_id:string;status:string};
+export type Booking={id:string;center_id:string;client_id:string;status:string};
 // Mandatory trusted source must lock verified legal/ownership epochs and historical access.
 // Current station ownership alone does not grant historical access after a transfer.
 export interface StoWaitAuthority {
   lockWholeBookingHistory(q:Queryable,actorId:string,booking:Readonly<Booking>):Promise<boolean>;
+}
+// Separate direct-customer historical access; never infer it from driver membership.
+export interface StoWaitCustomerAuthority {
+  lockWholeCustomerHistory(q:Queryable,actorId:string,booking:Readonly<Booking>):Promise<boolean>;
 }
 type Interval={id:string;started_at:Date;ended_at:Date|null;exit_status:string|null};
 type Details={revision:number;request_id:string;actor_id:string;reason:WaitReason;forecast_at:Date|null;recorded_at:Date};
@@ -13,7 +17,7 @@ const unavailable=()=>new HttpError(503,'sto_wait_unavailable','Данные о�
 const view=(d:Details|null)=>d?{revision:d.revision,reason:d.reason,forecastAt:d.forecast_at?.toISOString()??null,
   recordedAt:d.recorded_at.toISOString(),recordedBy:d.actor_id}:null;
 export class StoPartsWait {
-  constructor(private db:Db,private authority:StoWaitAuthority){}
+  constructor(private db:Db,private authority:StoWaitAuthority,private customerAuthority?:StoWaitCustomerAuthority){}
   private async scope(q:Queryable,user:AuthUser,id:string):Promise<Booking>{
     if(!isWaitId(id)||!isWaitId(user.id)||!user.roles.includes('service'))throw forbidden();
     const u=await q.one<{id:string}>(`select id from users where id=$1 and status='active'
@@ -25,10 +29,26 @@ export class StoPartsWait {
     if(!c||!await this.authority.lockWholeBookingHistory(q,user.id,b))throw forbidden();
     return b;
   }
-  async read(user:AuthUser,id:string){
+  private async customerScope(q:Queryable,user:AuthUser,id:string):Promise<Booking>{
+    if(!this.customerAuthority||!isWaitId(id)||!isWaitId(user.id)||!user.roles.includes('client')||user.owner_id)throw forbidden();
+    const u=await q.one<{id:string}>(`select id from users where id=$1 and status='active'
+      and 'client'=any(roles) and owner_id is null and deleted_at is null and delete_requested_at is null and admin_preview_until is null for share`,[user.id]);
+    if(!u)throw forbidden();
+    const b=await q.one<Booking>('select id,center_id,client_id,status from service_bookings where id=$1 for update',[id]);
+    if(!b||b.client_id!==user.id||!await this.customerAuthority.lockWholeCustomerHistory(q,user.id,b))throw notFound();
+    return b;
+  }
+  async capability(user:AuthUser,id:string,side:'station'|'customer'){
+    if(this.db.driver!=='pg')return false;
+    try{return await this.db.tx(async q=>{
+      await (side==='station'?this.scope(q,user,id):this.customerScope(q,user,id));
+      return true;
+    });}catch(e){if(e instanceof HttpError&&(e.status===403||e.status===404))return false;throw e;}
+  }
+  async read(user:AuthUser,id:string,side:'station'|'customer'='station'){
     if(this.db.driver!=='pg')throw unavailable();
     return this.db.tx(async q=>{
-      const b=await this.scope(q,user,id);
+      const b=await (side==='station'?this.scope(q,user,id):this.customerScope(q,user,id));
       const clock=await q.one<{at:Date}>('select clock_timestamp() as at');
       if(!clock)throw unavailable();
       const rows=await q.query<Interval>(`select id,started_at,ended_at,exit_status from sto_parts_wait_intervals
@@ -38,7 +58,7 @@ export class StoPartsWait {
       const items=await Promise.all(rows.slice(0,100).map(async i=>{
         const d=await q.one<Details>('select * from sto_parts_wait_details where interval_id=$1 order by revision desc limit 1',[i.id]);
         return {id:i.id,startedAt:i.started_at.toISOString(),endedAt:i.ended_at?.toISOString()??null,exitStatus:i.exit_status,
-          observedDurationMs:waitDuration(i.started_at,i.ended_at,clock.at),details:view(d)};
+          observedDurationMs:waitDuration(i.started_at,i.ended_at,clock.at),details:d&&side==='customer'?{reason:d.reason,forecastAt:d.forecast_at?.toISOString()??null,recordedAt:d.recorded_at.toISOString()}:view(d)};
       }));
       return {bookingId:id,observedAt:clock.at.toISOString(),currentState:state,currentIntervalId:open[0]?.id??null,
         items,truncated:rows.length>100,coverage:'recorded_only' as const};
