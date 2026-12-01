@@ -88,6 +88,6 @@ export class AdminAuditSignalLifecycle{
     const e=this.envelope;
     const requestStart=e?.startedAtMs??this.active?.startedAtMs;
     const deadlineMs=Math.min(this.grant.expiresAtMs,requestStart===undefined?Infinity:requestStart+AUDIT_CARD_MAX_AGE_MS);
-    return {current,envelope:e?structuredClone(e):null,deadlineMs};
+    return {current,envelope:e?JSON.parse(JSON.stringify(e)) as AuditCardEnvelope:null,deadlineMs};
   }
 }
