@@ -19,6 +19,7 @@ import { SANDBOX_HANDOFF_PROTOCOL, assessSandboxPeerHealth } from './services/sa
 import { ReferralService } from './services/referral.ts';
 import { financeGuide, type FinanceRole } from './domain/economicsGuide.ts';
 import { techBaseAudience, techBaseForRoles } from './domain/techbase.ts';
+import { registerTechBaseDtcRoutes } from './http/techBaseDtcRoutes.ts';
 import { ProfilesService } from './services/profiles.ts';
 import { OrdersService } from './services/orders.ts';
 import { OrderPhotosService } from './services/orderPhotos.ts';
@@ -189,6 +190,7 @@ export function createApp(d: Deps) {
       throw forbidden();
     return { audiences: allowed, documents: techBaseForRoles(c.user.roles, requested ?? undefined) };
   });
+  registerTechBaseDtcRoutes(r,d.db);
   const staff = ['admin', 'moderator'];
   const performerRoles = ['master', 'tow', 'service'];
 
