@@ -8,11 +8,12 @@ import {type RecoverySnapshot,recoverySnapshot,sameRecoverySnapshot,requiresLoca
 import {type RoadLocalSession,localSessionKey,belongsToRoadSession} from './roadConnectivitySession.ts';
 import {notifyRoadLocalWake} from './roadConnectivityWake.ts';
 import {boundedRoadOperation,ROAD_OPEN_MS,ROAD_TX_MS,ROAD_CRYPTO_MS} from './roadConnectivityDeadline.ts';
+import {roadAttemptState,allowsRoadAttempt,type RoadAttemptState} from './roadConnectivityAttempt.ts';
 import type {RoadDiscardDecision} from './roadConnectivityDiscard.ts';
 const REVOKED='revokedSessions';
 export type RoadStorageFence=LocalFence&Readonly<{storageKey:CryptoKey;session:RoadLocalSession}>;
 export type RoadLocalRecovery=Readonly<{discard:()=>Promise<boolean>}>;
-type Row={key:string;sealed:SealedRoadNote;sessionTag:string};
+type Row={key:string;sealed:SealedRoadNote;sessionTag:string;attempt:RoadAttemptState};
 type SealedSnapshot=Extract<RecoverySnapshot,{kind:'sealed'}>;
 function scopedKey(scope:NoteScope,fence:RoadStorageFence):string{
   requireLocalCurrent(fence);
@@ -112,13 +113,17 @@ async function readSealed(scope:NoteScope,fence:RoadStorageFence):Promise<Sealed
     };
   },fence);
 }
-export async function readPending(scope:NoteScope,fence:RoadStorageFence):Promise<ConnectivityNote|null>{
+export type RoadPendingState=Readonly<{note:ConnectivityNote;attempt:RoadAttemptState}>;
+export async function readPendingState(scope:NoteScope,fence:RoadStorageFence):Promise<RoadPendingState|null>{
   const sealed=await readSealed(scope,fence);
   requireLocalCurrent(fence);
   if(!sealed)return null;
   const note=await cryptoBound(fence,()=>openRoadNote(sealed.sealed,scope,fence.storageKey));
   await assertRoadLocalSession(scope,fence);
-  return note;
+  return {note,attempt:roadAttemptState(sealed.attempt)};
+}
+export async function readPending(scope:NoteScope,fence:RoadStorageFence):Promise<ConnectivityNote|null>{
+  return (await readPendingState(scope,fence))?.note??null;
 }
 /** Single unresolved note. Encrypt outside IDB transaction; the transaction
  * atomically chooses existing ciphertext or inserts a new immutable row. */
@@ -141,8 +146,8 @@ export async function savePending(scope:NoteScope,note:ConnectivityNote,
       const count=store.count();
       count.onsuccess=()=>{
         if(!current()||count.result>=MAX_PENDING){abort();return;}
-        store.add({key,sealed:candidate,sessionTag:fence.session.sessionTag} satisfies Row);
-        result({kind:'sealed',key,sealed:candidate,sessionTag:fence.session.sessionTag});
+        store.add({key,sealed:candidate,sessionTag:fence.session.sessionTag,attempt:'fresh'} satisfies Row);
+        result({kind:'sealed',key,sealed:candidate,sessionTag:fence.session.sessionTag,attempt:'fresh'});
       };
     };
   },fence);
@@ -151,6 +156,32 @@ export async function savePending(scope:NoteScope,note:ConnectivityNote,
   await assertRoadLocalSession(scope,fence);
   if(!sameNote(stored,clean))throw Error('Different unresolved note already exists');
   return stored;
+}
+/** Persist possible transmission before entering a potentially writing
+ * network sequence. A failed or unconfirmed transaction authorizes no POST.
+ * Conservative false positives are intentional if no POST ultimately starts. */
+export async function markRoadAttempt(scope:NoteScope,note:ConnectivityNote,
+  fence:RoadStorageFence,automatic:boolean):Promise<boolean>{
+  const key=scopedKey(scope,fence);
+  const clean=parseNote(note,scope);
+  if(!clean)throw Error('Invalid local note');
+  const snapshot=await readSealed(scope,fence);
+  if(!snapshot||!allowsRoadAttempt(snapshot.attempt,automatic))return false;
+  const stored=await cryptoBound(fence,()=>openRoadNote(snapshot.sealed,scope,fence.storageKey));
+  requireLocalCurrent(fence);
+  if(!sameNote(stored,clean))return false;
+  return transaction<boolean>('readwrite',(store,result,abort,current)=>{
+    const req=store.get(key);
+    req.onsuccess=()=>{
+      if(!current()){abort();return;}
+      const latest=parseRow(req.result,scope,fence);
+      if(!latest||!sameRecoverySnapshot(latest,snapshot)||!allowsRoadAttempt(latest.attempt,automatic)){
+        result(false);return;
+      }
+      store.put({key,sealed:latest.sealed,sessionTag:fence.session.sessionTag,attempt:'uncertain'} satisfies Row);
+      result(true);
+    };
+  },fence);
 }
 /** Read/decrypt then compare exact ciphertext in a fresh write transaction.
  * Caller must first verify the authenticated server acknowledgement. */
