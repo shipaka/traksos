@@ -58,6 +58,21 @@ test('no federal SPb/KAD tariff by IP, city spoof or GPS: Moscow Kaliningrad Vla
   },true));
 });
 
+test('city-only declarations and conflicting tariff towns cannot bypass coverage',()=>{
+  const gps = {...spb,address:'',lat:59.94,lng:30.32};
+  for (const city of ['Москва','Калининград','Владивосток']) {
+    deny({...gps,city},'address_region_mismatch');
+    deny({...spb,address:'',city},'address_region_mismatch',false);
+  }
+  deny({...lo,city:'Гатчина',address:'Гатчина, Тосно, улица Ленина'},'address_zone_mismatch');
+  deny({...lo,zoneId:'ust',city:'Луга',address:'Усть-Луга, улица Ленина'},'address_zone_mismatch');
+  for (const city of ['Усть-Луга','Усть Луга','Усть-Луге']) {
+    assert.doesNotThrow(()=>assertRegionalTariff({...lo,zoneId:'ust',city,address:city+', улица Ленина'},true));
+  }
+  assert.doesNotThrow(()=>assertRegionalTariff({...lo,zoneId:'lug',address:'Луга, улица Ленина'},true));
+  assert.doesNotThrow(()=>assertRegionalTariff({...gps,city:'Санкт-Петербург'},true));
+});
+
 test('pricing API and order API reject forged location before inserting order or asking bank for hold',
   {timeout:60000},async()=>{
   const t=await setup();
@@ -86,6 +101,9 @@ test('pricing API and order API reject forged location before inserting order or
     result=await raw({...base,regionId:'spb',city:'Москва'});
     assert.equal(result.status,400);
     assert.equal(result.body.error,'address_region_mismatch');
+    result=await raw({...base,regionId:'spb',city:'Москва',address:'',lat:59.94,lng:30.32});
+    assert.equal(result.status,400);
+    assert.equal(result.body.error,'address_region_mismatch');
     result=await raw({...base,regionId:'spb',zoneId:'gat'});
     assert.equal(result.status,400);
     assert.equal(result.body.error,'region_zone_mismatch');
@@ -101,6 +119,11 @@ test('pricing API and order API reject forged location before inserting order or
     });
     assert.equal(noRegionEstimate.status,400);
     assert.equal((await noRegionEstimate.json()).error,'region_required');
+    const conflictingEstimate=await t.api('POST','/api/pricing/estimate',{
+      service:'electric',regionId:'spb',zoneId:'spb',city:'Москва',lat:59.94,lng:30.32,
+    });
+    assert.equal(conflictingEstimate.status,400);
+    assert.equal(conflictingEstimate.body.error,'address_region_mismatch');
     const coveredEstimate=ok(await t.api('POST','/api/pricing/estimate',{
       service:'electric',regionId:'spb',zoneId:'spb',address:'Санкт-Петербург, Невский проспект',
     }));
