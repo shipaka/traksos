@@ -6,7 +6,7 @@ import org.junit.Test
 class TruckSpnExtensionTest {
     @Test fun referenceRowsAreUniqueAndSourced() {
         val rows=TruckSpnExtension.entries
-        assertEquals(41,rows.size)
+        assertEquals(69,rows.size)
         assertEquals(rows.size,rows.map { it.spn }.distinct().size)
         assertTrue(rows.all { it.source.startsWith("https://") && it.scope.isNotBlank() })
     }
@@ -42,6 +42,26 @@ class TruckSpnExtensionTest {
         assertEquals(TruckReviewOutcome.RECORDS,r.outcome)
         assertTrue(r.details.any { it.contains("Давление в пневмобаллоне передней оси слева") })
         assertEquals(1,r.unknownCount)
+    }
+    @Test fun sourcedTruckSignalsAndDefParametersAreSeparate(){
+        assertEquals(TruckSystem.BRAKES,TruckSpnExtension.find(597)?.system)
+        assertEquals(TruckSystem.TRANSMISSION,TruckSpnExtension.find(598)?.system)
+        assertEquals(TruckSystem.SUSPENSION,TruckSpnExtension.find(582)?.system)
+        assertEquals(TruckSystem.AFTERTREATMENT,TruckSpnExtension.find(3516)?.system)
+        assertTrue(TruckSpnExtension.find(1760)!!.source.endsWith("#page=73"))
+        assertTrue(TruckSpnExtension.find(3364)!!.scope.contains("Не переносить"))
+        assertNull(TruckSpnExtension.find(3411)) // bus-only door status not imported
+        assertNull(TruckStandardReference.j1939Fmi(20))
+        assertNull(TruckStandardReference.j1939Fmi(21))
+    }
+    @Test fun newParametersRemainUnconfirmedManufacturerFaults(){
+        // 3364 decimal = 0x0D24; no manufacturer fault inferred.
+        val r=TruckOfflineReview.decode(TruckOfflineProtocol.DM1,"00 FF 24 0D 04 01 FF FF","3")
+        assertEquals(TruckReviewOutcome.RECORDS,r.outcome)
+        assertEquals(1,r.unknownCount)
+        assertTrue(r.details.any{it.contains("Качество реагента DEF")})
+        assertTrue(r.details.any{it.contains("IK0700079")})
+        assertEquals("SA 3 DM1 240D04 CM 0",r.researchHints.single().token)
     }
     @Test fun normalizedCaptureAlsoIncludesReference() {
         val r=TruckOfflineReview.decode(TruckOfflineProtocol.CAN_CAPTURE,"0 18FECA00 00 FF B3 0C 03 01 FF FF")
