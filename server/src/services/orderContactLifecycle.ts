@@ -30,15 +30,15 @@ export interface ContactLifecycleAuthority {
   } | null>;
 }
 type Action = OrderContactCommand['action'];
-type Event = {
+export type OrderContactEvent = {
   order_id: string; client_id: string; vehicle_id: string; scope_epoch: string;
   assignment_id: string; request_id: string; contact_id: string; role: ContactRole;
   actor_id: string; action: Action; revision: number; expires_ms: string; at_ms: string;
 };
-const fields = 'order_id,client_id,vehicle_id,scope_epoch,assignment_id,request_id,contact_id,role,actor_id,action,revision,expires_ms::text,at_ms::text';
+export const orderContactEventFields = 'order_id,client_id,vehicle_id,scope_epoch,assignment_id,request_id,contact_id,role,actor_id,action,revision,expires_ms::text,at_ms::text';
 const purpose: Record<ContactRole, ContactPurpose> = {driver:'arrival',mechanic:'technical',payer:'payment_notice'};
 const maxLifetime = 30 * 86_400_000; // provisional policy, not an entitlement
-function exact(e: Event, s: OrderContactScope, c: OrderContactCommand) {
+function exact(e: OrderContactEvent, s: OrderContactScope, c: OrderContactCommand) {
   return e.order_id===s.orderId && e.client_id===s.clientId && e.vehicle_id===s.vehicleId &&
     e.scope_epoch===s.scopeEpoch && e.assignment_id===c.assignmentId &&
     e.contact_id===c.contactId && e.role===c.role;
@@ -53,7 +53,7 @@ async function clock(q: Queryable) {
   return numeric(r.ms);
 }
 // An acknowledgement is historical, not a current authorization or delivery receipt.
-const ack = (e: Event) => ({ assignmentId:e.assignment_id, requestId:e.request_id,
+const ack = (e: OrderContactEvent) => ({ assignmentId:e.assignment_id, requestId:e.request_id,
   recordedRevision:e.revision, recordedAction:e.action });
 export function parseOrderContactCommand(raw: unknown): OrderContactCommand {
   const p=command.safeParse(raw);
@@ -63,7 +63,7 @@ export function parseOrderContactCommand(raw: unknown): OrderContactCommand {
 /** Projection of latest events in the exact current epoch. Never an ACL.
  * The caller must supply a complete bounded read and recheck canonical rights.
  */
-export function projectOrderContactEvent(e: Event): ContactAssignment {
+export function projectOrderContactEvent(e: OrderContactEvent): ContactAssignment {
   const at=numeric(e.at_ms), expiresAt=numeric(e.expires_ms);
   if(!['driver','mechanic','payer'].includes(e.role) ||
      (e.action==='propose'?e.revision!==1:e.action==='accept'?e.revision!==2:
@@ -92,7 +92,7 @@ export class OrderContactLifecycle {
       const owner=actor.userId===s.clientId, target=actor.userId===c.contactId;
       if(c.action==='propose'?!owner:c.action==='accept'?!target:!owner&&!target)throw forbidden();
 
-      const prior=await q.one<Event>('select '+fields+' from order_contact_events where order_id=$1 and request_id=$2',
+      const prior=await q.one<OrderContactEvent>('select '+orderContactEventFields+' from order_contact_events where order_id=$1 and request_id=$2',
         [c.orderId,c.requestId]);
       if(prior){
         if(!exact(prior,s,c) || prior.actor_id!==actor.userId || prior.action!==c.action ||
@@ -100,7 +100,7 @@ export class OrderContactLifecycle {
            (c.action==='propose' && numeric(prior.expires_ms)!==c.expiresAt))throw conflict('contact_request_conflict');
         return ack(prior);
       }
-      const latest=await q.one<Event>('select '+fields+' from order_contact_events where order_id=$1 and assignment_id=$2 order by revision desc limit 1',
+      const latest=await q.one<OrderContactEvent>('select '+orderContactEventFields+' from order_contact_events where order_id=$1 and assignment_id=$2 order by revision desc limit 1',
         [c.orderId,c.assignmentId]);
       const now=await clock(q);
       let expiresAt: number;
@@ -126,9 +126,9 @@ export class OrderContactLifecycle {
          last.scope.scopeEpoch!==s.scopeEpoch)throw forbidden();
       const at=await clock(q);
       if(at<now || (c.action!=='revoke' && at>=expiresAt))throw conflict('contact_clock_or_expiry');
-      const e=await q.one<Event>(`insert into order_contact_events
+      const e=await q.one<OrderContactEvent>(`insert into order_contact_events
         (order_id,client_id,vehicle_id,scope_epoch,assignment_id,request_id,contact_id,role,actor_id,action,revision,expires_ms,at_ms)
-        values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13) returning `+fields,
+        values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13) returning `+orderContactEventFields,
         [s.orderId,s.clientId,s.vehicleId,s.scopeEpoch,c.assignmentId,c.requestId,c.contactId,c.role,
           actor.userId,c.action,c.expectedRevision+1,expiresAt,at]);
       if(!e)throw Error('contact event not recorded');
