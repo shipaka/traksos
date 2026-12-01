@@ -1,3 +1,4 @@
+import {decodeWorkerSchedules} from './stoWorkerScheduleView.ts';
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const fail=():never=>{throw Error('Некорректные данные ресурсов');};
 const obj=(x:unknown):Record<string,unknown>=>x!==null&&typeof x==='object'&&!Array.isArray(x)?x as Record<string,unknown>:fail();
@@ -54,7 +55,8 @@ export function decodeResources(raw:unknown,organizationId:string,centerId:strin
     return {id:id(p.id),bookingId,bayPlanId,assignmentId,canChange:b.from>asOf,
       bayId:b.bayId,workerId:w.workerId,kind:w.kind,from:b.from,until:b.until};
   }));
-  return {organizationId,centerId,periodId,asOf,bays,workers,bookings,plans,assignments,jointPlans};
+  const schedules=decodeWorkerSchedules(x.schedules,workers,assignments,asOf);
+  return {organizationId,centerId,periodId,asOf,bays,workers,bookings,plans,assignments,jointPlans,schedules};
 }
 export type ResourceView=ReturnType<typeof decodeResources>;
 export function moscowIso(v:string){
