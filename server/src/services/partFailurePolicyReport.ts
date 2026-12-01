@@ -8,6 +8,11 @@ export interface ApprovedFailureReport {
   policy: FailureCohortPolicy;
 }
 export type FailureReportResult = Awaited<ReturnType<PartFailureReport['read']>>;
+/** Trusted discovery checks live owner/session, scope and approved policy rights.
+ * Never compute, reserve or reveal the existence of unauthorized reports. */
+export interface FailureCatalogAuthority {
+  visibleReportIds(actor:AuthUser,scopeId:string,reports:readonly ApprovedFailureReport[]):Promise<readonly string[]|null>;
+}
 export interface FailurePublication {
   publish(actor:AuthUser, scopeId:string, report:ApprovedFailureReport,
     compute:()=>Promise<FailureReportResult>):Promise<FailureReportResult>;
@@ -59,6 +64,16 @@ export class PartFailurePolicyReport {
       }
       this.catalog.set(report.id, report);
     }
+  }
+
+  async discover(actor:AuthUser,scopeId:string,authority:FailureCatalogAuthority) {
+    if(actor.status!=='active'||actor.owner_id!==null||actor.roles.length!==1||
+      actor.roles[0]!=='client'||!identifier(scopeId))throw forbidden();
+    const ids=await authority.visibleReportIds(actor,scopeId,[...this.catalog.values()].map(copyReport));
+    if(!Array.isArray(ids)||ids.length>this.catalog.size||new Set(ids).size!==ids.length||
+      ids.some(id=>!identifier(id)||!this.catalog.has(id)))throw forbidden();
+    const allowed=new Set(ids);
+    return {scopeId,reports:[...this.catalog.values()].filter(r=>allowed.has(r.id)).map(copyReport)};
   }
 
   async read(actor: AuthUser, scopeId: string, reportId: string) {
