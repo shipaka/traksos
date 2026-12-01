@@ -66,13 +66,18 @@ private class SppProbe(context: Context) {
         } catch (_: SecurityException) {
             fail("Нет разрешения на Bluetooth. Разрешите доступ к ближайшим устройствам."); return
         }
-        var latestProgress = ""
+        // Cached UUIDs are advisory; RFCOMM performs the actual service lookup.
+        val before = AutocomSppInfo.describe(
+            runCatching { device.type }.getOrDefault(0),
+            runCatching { device.uuids?.map { it.uuid.toString() } }.getOrNull())
+        val started = SystemClock.elapsedRealtime()
+        var latestProgress = before
         fun report(message: String) { handler.post { if (token == epoch) { latestProgress = message; progress(message) } } }
-        report("Открываем Bluetooth SPP…")
+        report(before + "\nОткрываем Bluetooth SPP…")
         val socket = try {
-            device.createRfcommSocketToServiceRecord(UUID.fromString("00001101-0000-1000-8000-00805F9B34FB"))
+            device.createRfcommSocketToServiceRecord(UUID.fromString(AutocomSppInfo.SPP_UUID))
         } catch (_: Exception) {
-            result(MiniBenchResult(MiniBenchOutcome.FAILED,"Не удалось открыть RFCOMM")); return
+            finishSocketCreationFailure(result, before); return
         }
         active = socket
         fun finish(message: MiniBenchResult) {
@@ -86,8 +91,16 @@ private class SppProbe(context: Context) {
         }
         handler.postDelayed(timeout, 15000L)
         Thread {
+            var connected = false
+            var connectionInfo = before
             val message = try {
                 socket.connect()
+                connected = socket.isConnected
+                val elapsed = SystemClock.elapsedRealtime() - started
+                val after = AutocomSppInfo.describe(
+                    runCatching { device.type }.getOrDefault(0),
+                    runCatching { device.uuids?.map { it.uuid.toString() } }.getOrNull())
+                connectionInfo = before + "\n" + AutocomSppInfo.connected(elapsed, after)
                 if (token != epoch) return@Thread
                 handler.post {
                     if (token == epoch) {
@@ -95,18 +108,23 @@ private class SppProbe(context: Context) {
                         handler.postDelayed(timeout, if (metadata) 12000L else 5000L)
                     }
                 }
-                report("Bluetooth SPP подключён.")
+                report(connectionInfo)
                 if (!socket.isConnected) MiniBenchResult(MiniBenchOutcome.FAILED,"SPP недоступен или соединение отклонено")
-                else if (metadata) metadataReceive(socket, { token == epoch }, ::report)
+                else if (metadata) metadataReceive(socket, { token == epoch }) { report(connectionInfo + "\n" + it) }
                 else if (!listen) MiniBenchResult(MiniBenchOutcome.SPP_CONNECTED,"SPP соединение проверено. Сокет закрыт; команды не отправлялись.")
                 else MiniBenchResult(MiniBenchOutcome.SPP_PASSIVE,passiveReceive(socket))
             } catch (_: SecurityException) {
                 MiniBenchResult(MiniBenchOutcome.FAILED,"Разрешение Bluetooth отозвано. Сокет закрыт.")
             } catch (_: Exception) {
-                MiniBenchResult(MiniBenchOutcome.FAILED,if (metadata) "Ошибка SPP; запрос метаданных мог быть отправлен. Сокет закрыт." else "Ошибка соединения или чтения SPP; команды не отправлялись")
+                MiniBenchResult(MiniBenchOutcome.FAILED,AutocomSppInfo.failure(connected,metadata))
             }
-            handler.post { finish(message) }
+            handler.post { finish(message.copy(message = connectionInfo + "\n" + message.message)) }
         }.start()
+    }
+
+    private fun finishSocketCreationFailure(result:(MiniBenchResult)->Unit, info:String) {
+        stop()
+        result(MiniBenchResult(MiniBenchOutcome.FAILED,info+"\nНе удалось создать защищённый RFCOMM-сокет; команды не отправлялись."))
     }
 
     // Experimental USB-observed metadata requests over SPP. Isolated VCI only.
