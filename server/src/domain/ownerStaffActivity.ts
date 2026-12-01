@@ -33,7 +33,7 @@ export function projectStaffActivity(w:StaffActivityWindow,e:StaffActivityEviden
   let invalidReplies=0,unattributedReplies=0,invalidDecisions=0,unattributedDecisions=0;
   let observedReopens=0;
   const inside=(x:number)=>x>=w.startMs&&x<w.endMs;
-  for(const r of e.replies){
+  for(const r of e.replies as readonly ReplyEvidence[]){
     if(!r||!uuid.test(r.ticketId)||tickets.has(r.ticketId))throw Error('Duplicate or invalid ticket identity');
     tickets.add(r.ticketId);
     if(!stamp(r.openedAt)||!stamp(r.replyAt)||!inside(r.replyAt)||r.replyAt<r.openedAt||
@@ -47,7 +47,7 @@ export function projectStaffActivity(w:StaffActivityWindow,e:StaffActivityEviden
     const b=byActor(r.actorId);b.replies.push(r.replyAt-r.openedAt);
     if(r.deadlineAt!==null){b.deadlineKnown++;if(r.replyAt>r.deadlineAt)b.replyLate++;}
   }
-  for(const r of e.decisions){
+  for(const r of e.decisions as readonly DecisionEvidence[]){
     if(!r||typeof r.eventId!=='string'||!/^[1-9][0-9]{0,18}$/.test(r.eventId)||events.has(r.eventId)||!uuid.test(r.caseId))
       throw Error('Duplicate or invalid decision identity');
     events.add(r.eventId);

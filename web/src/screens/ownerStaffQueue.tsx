@@ -1,3 +1,4 @@
+import {OwnerStaffActivityCard} from './ownerStaffActivityCard.tsx';
 import {OwnerUnifiedStaffOverview} from './ownerUnifiedStaffOverview.tsx';
 import {useLayoutEffect,useRef,useState} from 'react';
 import {get,getToken} from '../api.ts';
@@ -10,7 +11,7 @@ const labels:Record<number,string>={1:'Срочно',2:'Обычно',3:'Не г
 export function OwnerStaffQueue(){
   const {me,mode}=useMe(),token=getToken();
   if(!token||!me||(mode!=='admin'&&mode!=='moderator')||!me.roles.includes(mode))return null;
-  return <><OwnerUnifiedStaffOverview key={'overview:'+me.id+':'+mode+':'+token} token={token} role={mode}/><StaffCard key={me.id+':'+mode+':'+token} token={token} adminMode={mode==='admin'}/></>;
+  return <><OwnerUnifiedStaffOverview key={'overview:'+me.id+':'+mode+':'+token} token={token} role={mode}/>{mode==='admin'&&<OwnerStaffActivityCard key={'activity:'+me.id+':'+token} token={token}/>}<StaffCard key={me.id+':'+mode+':'+token} token={token} adminMode={mode==='admin'}/></>;
 }
 function StaffCard({token,adminMode}:{token:string;adminMode:boolean}){
   const [cap,setCap]=useState<{admin:boolean;sla:boolean}|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState('');
