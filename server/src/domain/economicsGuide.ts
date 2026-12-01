@@ -21,7 +21,7 @@ export interface FinanceGuide {
 const show=(k:number)=>new Intl.NumberFormat('ru-RU',{style:'currency',currency:'RUB',maximumFractionDigits:2}).format(k/100);
 const examples=[1_000_000,20_000_000]; // 10 000 and 200 000 rubles
 export const FINANCE_EDITION='traksos-economics-v1';
-export function financeGuide(s:Settings,role:FinanceRole):FinanceGuide {
+export function financeGuide(s:Settings,role:FinanceRole,at?:Date):FinanceGuide {
   const f=s.fees, r=s.referral;
   const base={role,title:'Как считаются деньги',cap:PER_SIDE_FEE_CAP,
     referralHistoryNote:'В личном разделе приглашений счётчик отражает общее количество; до 100 записей на странице. Новые регистрации могут сдвигать страницы. История баллов показывает последние 50 операций. Количество и роли приглашённых не гарантируют начисление.',
@@ -55,7 +55,7 @@ export function financeGuide(s:Settings,role:FinanceRole):FinanceGuide {
       ]};
   }
   if(role==='master'||role==='tow'){
-    const rate=commissionPct(f,{isPriority:false});
+    const rate=commissionPct(f,{isPriority:false,at});
     const demoAmount=examples[0];
     const demoCommission=cappedPct(demoAmount,rate);
     const demoPointsCap=Math.floor(demoCommission*r.spendCapPct/100);
@@ -104,10 +104,10 @@ export function financeGuide(s:Settings,role:FinanceRole):FinanceGuide {
       {title:'Изменение условий',text:'Любая смена действующих тарифов, бонусов и реферальных правил требует синхронного обновления справки, учебных сценариев и НОВОЙ версии применимой оферты. Уже принятые редакции не редактируются задним числом.'},
     ]};
 }
-export function contractEconomyAnnex(s:Settings,audience:'client'|'performer'|'insurer'|'inspection'):string {
+export function contractEconomyAnnex(s:Settings,audience:'client'|'performer'|'insurer'|'inspection',at?:Date):string {
   const roles:FinanceRole[]=audience==='client'?['owner','driver']:audience==='performer'?['master','tow','service']:audience==='insurer'?['insurer']:['inspection'];
   const parts=roles.map(role=>{
-    const g=financeGuide(s,role);
+    const g=financeGuide(s,role,at);
     return '### '+g.title+'\n\n'+g.paragraphs.map(p=>'**'+p.title+'.** '+p.text).join('\n\n')+
       '\n\n'+g.examples.map(e=>'- '+e.formula).join('\n');
   });
