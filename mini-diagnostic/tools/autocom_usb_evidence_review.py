@@ -7,7 +7,7 @@ import json
 from pathlib import Path
 import subprocess
 import tempfile
-from review_autocom_usb_setup import FIELDS as SETUP_FIELDS
+from review_autocom_usb_setup import FIELDS as SETUP_FIELDS, number
 from audit_autocom_usb_completion import FIELDS as COMPLETION_FIELDS, audit
 from compare_autocom_usb_setup import compare
 from analyze_autocom_usb import analyze, tshark_args
@@ -50,6 +50,36 @@ def read_rows(cmd):
         output.seek(0)
         return output.read(MAX_OUTPUT+1).decode("ascii").splitlines()
 
+DESCRIPTOR_FIELDS=("usb.bus_id","usb.device_address","usb.idVendor","usb.idProduct","frame.cap_len","frame.len")
+
+def discover(rows):
+    # Report candidate addresses, never serials or other descriptor strings.
+    # Require actual descriptor observations; never infer identity from FTDI traffic alone.
+    observed={}
+    for i,line in enumerate(rows):
+        if i>=100000:
+            raise ValueError("Descriptor row limit")
+        parts=line.rstrip("\\r\\n").split("\\t")
+        if len(parts)!=6:
+            raise ValueError("Ambiguous descriptor row")
+        bus,address,vid,pid,cap,original=[number(x,m) for x,m in zip(
+            parts,(65535,127,65535,65535,2**32-1,2**32-1))]
+        if cap!=original:
+            raise ValueError("Truncated device descriptor")
+        if address==0:
+            continue
+        observed.setdefault((bus,address),set()).add((vid,pid))
+    exact=[addr for addr,ids in observed.items() if (0x0403,0xD6DA) in ids]
+    if len(exact)!=1 or len(observed[exact[0]])!=1:
+        raise ValueError("No unique CDP+ descriptor candidate; supply explicit bus/device after private review")
+    return exact[0]
+
+def discover_address(exe,path):
+    cmd=[exe,"-n","-r",str(path),"-Y","usb.idVendor && usb.idProduct",
+         "-T","fields","-E","occurrence=a","-E","aggregator=,"]+[
+             v for field in DESCRIPTOR_FIELDS for v in ("-e",field)]
+    return discover(read_rows(cmd))
+
 def collect(exe,path,bus,device):
     setup=read_rows(command(exe,path,bus,device,SETUP_FIELDS,"usb.setup.bRequest"))
     completion=audit(read_rows(command(exe,path,bus,device,COMPLETION_FIELDS,
@@ -83,26 +113,42 @@ def main():
     p.add_argument("first",type=Path)
     p.add_argument("second",type=Path)
     for label in ("first","second"):
-        p.add_argument("--"+label+"-bus",required=True,type=int)
-        p.add_argument("--"+label+"-device",required=True,type=int)
+        p.add_argument("--"+label+"-bus",type=int)
+        p.add_argument("--"+label+"-device",type=int)
+    p.add_argument("--auto",action="store_true",help="Require one unambiguous CDP+ VID/PID descriptor candidate per capture")
     p.add_argument("--tshark")
     a=p.parse_args()
     try:
         exe=a.tshark or find_tshark()
         if not exe:
             raise ValueError("TShark unavailable")
-        selector(a.first_bus,a.first_device)
-        selector(a.second_bus,a.second_device)
         x,y=digest(a.first),digest(a.second)
         if a.first.samefile(a.second) or x==y:
             raise ValueError("Duplicate capture; record two independent sessions")
-        first=collect(exe,a.first,a.first_bus,a.first_device)
-        second=collect(exe,a.second,a.second_bus,a.second_device)
+        if a.auto:
+            if any(v is not None for v in (a.first_bus,a.first_device,a.second_bus,a.second_device)):
+                raise ValueError("Choose automatic or explicit selection, not both")
+            first_address=discover_address(exe,a.first)
+            second_address=discover_address(exe,a.second)
+        else:
+            if any(v is None for v in (a.first_bus,a.first_device,a.second_bus,a.second_device)):
+                raise ValueError("Specify both bus/device pairs or --auto")
+            first_address=(a.first_bus,a.first_device)
+            second_address=(a.second_bus,a.second_device)
+            selector(*first_address)
+            selector(*second_address)
+        first=collect(exe,a.first,*first_address)
+        second=collect(exe,a.second,*second_address)
         if digest(a.first)!=x or digest(a.second)!=y:
             raise ValueError("Capture changed during review")
-        print(json.dumps(report(first,second),indent=2))
+        result=report(first,second)
+        result["selection"]={"mode":"descriptor_candidate" if a.auto else "operator_selected",
+            "first":{"bus":first_address[0],"address":first_address[1]},
+            "second":{"bus":second_address[0],"address":second_address[1]},
+            "identity_verified":False}
+        print(json.dumps(result,indent=2))
     except (OSError,ValueError,UnicodeError,subprocess.SubprocessError) as e:
-        p.error("Review stopped: "+type(e).__name__)
+        p.error("Review stopped: "+type(e).__name__+". Check complete descriptor capture, or specify both bus/device pairs after private review.")
 
 if __name__=="__main__":
     main()
