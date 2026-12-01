@@ -24,12 +24,12 @@ function day(v:unknown):v is string{
   return Number.isFinite(ms)&&new Date(ms).toISOString().slice(0,10)===v;
 }
 const ms=(v:unknown):v is number=>typeof v==='number'&&Number.isSafeInteger(v)&&v>=0;
-function validContext(c:LeaseCalendarContext|null|undefined):c is LeaseCalendarContext{
+export function validLeaseCalendarContext(c:LeaseCalendarContext|null|undefined):c is LeaseCalendarContext{
   return !!c&&c.capability==='fleet_lease_calendar_owner'&&uuid(c.actorId)&&
     token(c.sessionEpoch)&&token(c.scopeEpoch)&&ms(c.generation)&&day(c.from)&&day(c.to)&&
     c.from<=c.to&&Date.parse(c.to)-Date.parse(c.from)<62*86400000;
 }
-function same(a:LeaseCalendarContext,b:LeaseCalendarContext):boolean{
+export function sameLeaseCalendarContext(a:LeaseCalendarContext,b:LeaseCalendarContext):boolean{
   return a.capability===b.capability&&a.actorId===b.actorId&&a.sessionEpoch===b.sessionEpoch&&
     a.scopeEpoch===b.scopeEpoch&&a.generation===b.generation&&a.from===b.from&&a.to===b.to;
 }
@@ -42,8 +42,8 @@ function exact(v:Record<string,unknown>,keys:string[]):boolean{
 export const LEASE_CALENDAR_MAX_AGE_MS=30_000; // provisional; parent must invalidate at expiry
 export function leaseCalendarView(current:LeaseCalendarContext|null,envelope:LeaseCalendarEnvelope|null,
   nowMs:number,foreground:boolean):LeaseCalendarView{
-  if(!validContext(current)||foreground!==true)return closed('hidden');
-  if(!envelope||!validContext(envelope.context)||!same(current,envelope.context)||
+  if(!validLeaseCalendarContext(current)||foreground!==true)return closed('hidden');
+  if(!envelope||!validLeaseCalendarContext(envelope.context)||!sameLeaseCalendarContext(current,envelope.context)||
     !ms(nowMs)||!ms(envelope.receivedAtMs)||nowMs<envelope.receivedAtMs||
     nowMs-envelope.receivedAtMs>=LEASE_CALENDAR_MAX_AGE_MS)return closed('unavailable');
   const p=envelope.payload;
