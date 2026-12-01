@@ -46,6 +46,15 @@ export class StoResourceWorkspace{
         where ${scopeWhere} and cancelled_at is null and ends_at>$4 order by starts_at,id limit 10001`,[...args,clock.at]),10000);
       const assignments=limited(await q.query<{id:string;worker_id:string;membership_id:string;booking_id:string;kind:WorkKind;starts_at:Date;ends_at:Date}>(`select id,worker_id,membership_id,booking_id,kind,starts_at,ends_at from sto_work_assignments
         where ${scopeWhere} and cancelled_at is null and ends_at>$4 order by starts_at,id limit 10001`,[...args,clock.at]),10000);
+      // Both child tables and their linkage are read under the same snapshot.
+      // Include a pair if EITHER child is active and future, so a partially
+      // cancelled or mismatched pair cannot be silently shown as standalone.
+      const pairs=limited(await q.query<{id:string;booking_id:string;bay_plan_id:string;assignment_id:string;cancelled_at:Date|null}>(`select p.id,p.booking_id,p.bay_plan_id,p.assignment_id,p.cancelled_at
+        from sto_joint_resource_plans p
+        where p.organization_id=$1 and p.center_id=$2 and p.legal_period_id=$3
+          and (exists(select 1 from sto_branch_bay_plans b where b.id=p.bay_plan_id and b.cancelled_at is null and b.ends_at>$4)
+            or exists(select 1 from sto_work_assignments w where w.id=p.assignment_id and w.cancelled_at is null and w.ends_at>$4))
+        order by p.id limit 501`,[...args,clock.at]),500);
       const candidates=await this.authority.workerCandidates(q,scope);
       if(!Array.isArray(candidates)||candidates.length>200||new Set(candidates).size!==candidates.length||candidates.some(v=>!uuid.test(v)))throw unavailable();
       const workers:{id:string;name:string;kinds:WorkKind[];membershipId:string;from:number;until:number|null}[]=[];
@@ -70,6 +79,16 @@ export class StoResourceWorkspace{
           w.from<=ms(a.starts_at)&&(w.until===null||w.until>=ms(a.ends_at)));
         return {id:a.id,workerId:worker?.id??null,bookingId:a.booking_id,kind:a.kind,from:a.starts_at.toISOString(),until:a.ends_at.toISOString()};
       });
+      const linked=new Set<string>(),linkedWork=new Set<string>();
+      const jointPlans=pairs.map(p=>{
+        const b=plans.find(x=>x.id===p.bay_plan_id),w=work.find(x=>x.id===p.assignment_id);
+        if(p.cancelled_at||!b||!w||linked.has(b.id)||linkedWork.has(w.id)||p.booking_id!==b.booking_id||
+          p.booking_id!==w.bookingId||b.starts_at.toISOString()!==w.from||b.ends_at.toISOString()!==w.until)
+          throw unavailable();
+        linked.add(b.id);linkedWork.add(w.id);
+        return {id:p.id,bookingId:p.booking_id,bayPlanId:b.id,assignmentId:w.id,
+          canChange:ms(b.starts_at)>asOf};
+      });
       const end=await q.one<{at:Date}>('select clock_timestamp() as at');
       if(!end||(g.legalUntil!==null&&ms(end.at)>=ms(g.legalUntil)))throw forbidden();
       const choices=bookings.filter(b=>['expected','arrived','diagnostics','in_work','waiting_part','agreeing','ready'].includes(b.status));
@@ -79,7 +98,7 @@ export class StoResourceWorkspace{
         workers:workers.map(({id,name,kinds})=>({id,name,kinds})),
         bookings:choices.map(b=>({id:b.id,number:String(b.number),status:b.status})),
         plans:plans.map(p=>({id:p.id,bayId:p.bay_id,bookingId:p.booking_id,from:p.starts_at.toISOString(),until:p.ends_at.toISOString()})),
-        assignments:work};
+        assignments:work,jointPlans};
     });
   }
 }
