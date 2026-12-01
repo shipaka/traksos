@@ -1,3 +1,4 @@
+import {buildOpsReviewAdvice,validateOpsAdvicePolicy,type ReviewPolicy} from '../domain/opsReviewAdvice.ts';
 import {z} from 'zod';
 import type {Db} from '../db/index.ts';
 import {bad,parse,type Router,type AuthedCtx} from './router.ts';
@@ -11,13 +12,16 @@ function day(s:string){
   if(!Number.isFinite(n)||new Date(n).toISOString().slice(0,10)!==s)throw bad('invalid_cohort_day');
   return new Date(n-3*3600000);
 }
-export function registerOpsOrderCohort(r:Router,db:Db,enabled=false,now=()=>new Date()){
+export function registerOpsOrderCohort(r:Router,db:Db,enabled=false,now=()=>new Date(),policy?:ReviewPolicy){
   const available=enabled===true&&db.driver==='pg'&&!config.sandboxInstance;
   r.get(base+'/availability',['admin'],()=>({available}));
   if(!available)return;
-  r.post(base,['admin'],(c:AuthedCtx)=>{
+  const approved=policy===undefined?undefined:structuredClone(policy);
+  if(approved)validateOpsAdvicePolicy(approved);
+  r.post(base,['admin'],async(c:AuthedCtx)=>{
     if(c.query.toString())throw bad('invalid_query');
     const p=parse(request,c.body);
-    return readOpsOrderCohort(db,c.user,day(p.startDay),day(p.endDayExclusive),p.waitMinutes,now);
+    const report=await readOpsOrderCohort(db,c.user,day(p.startDay),day(p.endDayExclusive),p.waitMinutes,now);
+    return {...report,advice:buildOpsReviewAdvice(report,approved)};
   });
 }

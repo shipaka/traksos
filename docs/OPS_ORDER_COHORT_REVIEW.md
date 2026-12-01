@@ -3,3 +3,7 @@ Additive review of original roadside orders, not a second order ledger or a repl
 
 ## Existing demand workspace
 Optional card in OpsDashboard; completed Moscow period, waiting threshold, separate summary/status and reason counts, service/hour/zone-shift rows and pagination. Unknown source is not zero. Strict bounded response shape, period and status checks, session/visibility invalidation. Existing demand/incident/campaign controls unchanged. No export or auto recruitment, no production opt-in. Browser and CI not run.
+
+## Review recommendations
+
+Independent server-approved versioned review thresholds (minimum created orders, minimum cases, minimum share in basis points); absent policy disables recommendations. No default thresholds or request override. Only known service and region-zone with stored shift; current recorded reasons produce distinct partner, shift, response, offer and evidence-review actions. Historical successful retry and unknown geography cannot create recruitment advice. These are review counts, not shortage confirmation or headcount estimates; no automated messages, tariffs or recruitment. Commission planning requires independent verified production history, matching shift supply, unit economics, approved budget/scope, verified enforcement and comparison/stop criteria. Existing service-wide commission campaign cannot be represented as a zone/shift-specific action. No rate or campaign created. Five tests authored, not run.
