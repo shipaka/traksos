@@ -46,6 +46,11 @@ fun KamazEngineReadDialog(onRawCapture: () -> Unit, onClose: () -> Unit) {
     var input by remember { mutableStateOf("") }
     var report by remember { mutableStateOf<ImportedEngineReport?>(null) }
     var copied by remember { mutableStateOf(false) }
+    var comparing by remember { mutableStateOf(false) }
+    if (comparing) {
+        KamazReferenceCompareDialog(input) { comparing = false }
+        return
+    }
     AlertDialog(
         onDismissRequest = onClose,
         title = { Text("КамАЗ · ошибки двигателя") },
@@ -58,6 +63,9 @@ fun KamazEngineReadDialog(onRawCapture: () -> Unit, onClose: () -> Unit) {
                     if (it.length <= 16384) { input = it; report = null; copied = false }
                 }, label = { Text("Коды из отчёта Autocom") }, minLines = 3, maxLines = 6,
                     modifier = Modifier.fillMaxWidth())
+                MiniTextImportButton("Загрузить файл SPN/FMI", 16384) {
+                    input = it; report = null; copied = false
+                }
                 Button(onClick = { report = KamazEngineReport.parse(input); copied = false },
                     enabled = input.isNotBlank(), modifier = Modifier.fillMaxWidth()) { Text("Расшифровать ошибки") }
                 report?.let { result ->
@@ -75,10 +83,60 @@ fun KamazEngineReadDialog(onRawCapture: () -> Unit, onClose: () -> Unit) {
                     }, modifier = Modifier.fillMaxWidth()) { Text(if (copied) "Скопировано" else "Скопировать результат") }
                 }
                 HorizontalDivider()
+                OutlinedButton(onClick = { comparing = true }, modifier = Modifier.fillMaxWidth()) { Text("Сравнить со снимком CAN") }
                 OutlinedButton(onClick = onRawCapture, modifier = Modifier.fillMaxWidth()) { Text("Импорт J1939 DM1/DM2, CAN или UDS") }
                 Text("Расшифровка стандартных полей не заменяет заводскую диагностику. Не вводите VIN и персональные данные.")
             }
         },
         confirmButton = { TextButton(onClick = onClose) { Text("Закрыть") } }
     )
+}
+
+
+@Composable
+private fun KamazReferenceCompareDialog(referenceText: String, onClose: () -> Unit) {
+    var reference by remember { mutableStateOf(referenceText) }
+    var empty by remember { mutableStateOf(false) }
+    var capture by remember { mutableStateOf("") }
+    var source by remember { mutableStateOf("") }
+    var kind by remember { mutableStateOf(TruckDmKind.ACTIVE) }
+    var result by remember { mutableStateOf<KamazCompareResult?>(null) }
+    AlertDialog(onDismissRequest = onClose, title = { Text("КамАЗ · сравнение записей") },
+        text = {
+            Column(Modifier.heightIn(max = 470.dp).verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("Только записи одного сопоставимого сеанса. Адрес ЭБУ и тип ошибок должны быть известны из исходных данных; приложение их не угадывает.")
+                OutlinedTextField(reference, { if(it.length <= 16384) { reference = it; result = null } },
+                    enabled = !empty, label = { Text("SPN/FMI из штатного прибора") },
+                    minLines = 2, maxLines = 4, modifier = Modifier.fillMaxWidth())
+                MiniTextImportButton("Загрузить эталонный список", 16384, enabled = !empty) { reference = it; result = null }
+                Row { Checkbox(checked = empty, onCheckedChange = { empty = it; result = null })
+                    Text("Штатный прибор явно показал отсутствие кодов выбранного типа") }
+                OutlinedTextField(source, { if(it.length <= 3) { source = it; result = null } },
+                    label = { Text("Адрес SA (0–253)") }, singleLine = true)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    TruckDmKind.entries.forEach { option ->
+                        FilterChip(selected = kind == option, onClick = { kind = option; result = null },
+                            label = { Text(if(option == TruckDmKind.ACTIVE) "DM1" else "DM2") })
+                    }
+                }
+                OutlinedTextField(capture, { if(it.length <= TruckOfflineReview.MAX_INPUT) { capture = it; result = null } },
+                    label = { Text("Запись CAN / candump") }, minLines = 3, maxLines = 6, modifier = Modifier.fillMaxWidth())
+                MiniTextImportButton("Загрузить файл CAN / candump", TruckOfflineReview.MAX_INPUT) { capture = it; result = null }
+                Button(onClick = {
+                    result = KamazReferenceCompare.compare(if(empty) "" else reference,empty,capture,
+                        source.toIntOrNull() ?: -1,kind)
+                }, enabled = capture.isNotBlank() && source.isNotBlank() && (empty || reference.isNotBlank()),
+                    modifier = Modifier.fillMaxWidth()) { Text("Сравнить") }
+                result?.let { compared ->
+                    Text(when(compared.outcome) {
+                        KamazCompareOutcome.MATCHING_OBSERVATIONS -> "Наблюдаемые пары SPN/FMI совпадают"
+                        KamazCompareOutcome.DIFFERENT -> "Обнаружены расхождения"
+                        KamazCompareOutcome.INCOMPLETE -> "Недостаточно данных для сравнения"
+                    })
+                    SelectionContainer { Text(compared.details.joinToString("\n")) }
+                }
+                Text("Не сохраняет записи и не отправляет команды адаптеру.")
+            }
+        }, confirmButton = { TextButton(onClick = onClose) { Text("Назад") } })
 }

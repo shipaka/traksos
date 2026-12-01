@@ -9,14 +9,20 @@ enum class TruckOfflineProtocol(val title:String) {
 }
 enum class TruckReviewOutcome { RECORDS, EMPTY_OBSERVATION, COUNT_ONLY, NEGATIVE, UNSUPPORTED, INVALID, PARTIAL, NO_OBSERVATION }
 data class TruckReview(val protocol:TruckOfflineProtocol, val outcome:TruckReviewOutcome,
-    val source:String?, val rawHex:String?, val details:List<String>, val unknownCount:Int=0, val rawCapture:String?=null,val researchHints:List<MiniGapHint> = emptyList())
+    val source:String?, val rawHex:String?, val details:List<String>, val unknownCount:Int=0, val rawCapture:String?=null,val researchHints:List<MiniGapHint> = emptyList(), val dmEvents:List<TruckCaptureEvent> = emptyList())
 object TruckOfflineReview {
     const val MAX_INPUT = 16384
     private fun hex(bytes:List<Int>)=bytes.joinToString("") { String.format(Locale.ROOT,"%02X",it) }
     fun decode(protocol:TruckOfflineProtocol, input:String, sourceText:String=""):TruckReview {
         fun invalid(reason:String,raw:String?=null,source:String?=null)=
             TruckReview(protocol,TruckReviewOutcome.INVALID,source,raw,listOf(reason))
-        if(protocol==TruckOfflineProtocol.CAN_CAPTURE) return decodeCapture(input)
+        if(protocol==TruckOfflineProtocol.CAN_CAPTURE) {
+            if (!input.trimStart().startsWith("(")) return decodeCapture(input)
+            val converted = TruckCandumpImport.normalize(input)
+            val normalized = converted.normalized ?: return invalid(converted.issue ?: "Некорректная запись candump")
+            val reviewed = decodeCapture(normalized)
+            return reviewed.copy(details = listOf("Импорт candump: одна шина; время приведено к мс; пропущено 11-битных кадров: " + converted.skippedStandard) + reviewed.details)
+        }
         if(input.length>MAX_INPUT) return invalid("Слишком длинный ввод")
         val s=input.trim()
         val compact=if(s.any(Char::isWhitespace)) {
@@ -92,6 +98,8 @@ object TruckOfflineReview {
         val lines=input.lineSequence().map { it.trim() }.filter { it.isNotEmpty() }.toList()
         if(lines.isEmpty() || lines.size>512) return invalid("Нужно от 1 до 512 кадров")
         val receiver=TruckJ1939Bam()
+        val addressed=TruckJ1939Cmdt()
+        val claimEvidence=TruckClaimEvidence()
         val events=mutableListOf<TruckCaptureEvent>()
         var previous=-1L
         val normalized=mutableListOf<String>()
@@ -106,17 +114,41 @@ object TruckOfflineReview {
             val bytes=tokens.drop(2)
             if(bytes.any { !it.matches(Regex("[0-9A-Fa-f]{2}")) }) return bad()
             val payload=bytes.map { it.toInt(16).toByte() }.toByteArray()
+            claimEvidence.accept(id,payload)
             events.addAll(receiver.accept(id,true,true,payload,timestamp))
+            events.addAll(addressed.accept(id,true,true,payload,timestamp))
             previous=timestamp
             normalized.add(tokens.joinToString(" ").uppercase(Locale.ROOT))
         }
         events.addAll(receiver.finish())
+        events.addAll(addressed.finish())
         val details=mutableListOf<String>()
         val hints=linkedSetOf<MiniGapHint>()
         var unknown=0
         var incomplete=0
         var complete=0
-        for(event in events) when(event) {
+        // Keep observations from each source together, but retain their original
+        // order within that source. An address is not proof of ECU identity.
+        val bySource = events.groupBy { event -> when(event) {
+            is TruckCaptureEvent.Complete -> event.report.sourceAddress
+            is TruckCaptureEvent.Incomplete -> event.sourceAddress
+        } }.toSortedMap()
+        for ((sa, sourceEvents) in bySource) {
+            val reports = sourceEvents.filterIsInstance<TruckCaptureEvent.Complete>().map { it.report }
+            val active = reports.filter { it.kind == TruckDmKind.ACTIVE }
+            val previousReports = reports.filter { it.kind == TruckDmKind.PREVIOUS }
+            fun distinctCodes(observations: List<TruckDm>): Int =
+                observations.flatMap { it.codes }.map { code ->
+                    if (code.spn != null) "SPN:${code.spn}:${code.fmi}"
+                    else "LEGACY:" + hex(code.raw.take(3)) + ":" + code.fmi
+                }.distinct().size
+            details.add("Источник SA $sa — модель ЭБУ не подтверждена")
+            details.add("DM1: сообщений ${active.size}, различных наблюдаемых кодов ${distinctCodes(active)}; DM2: сообщений ${previousReports.size}, различных наблюдаемых кодов ${distinctCodes(previousReports)}; неполных: " +
+                sourceEvents.count { it is TruckCaptureEvent.Incomplete })
+            details.addAll(claimEvidence.lines(sa))
+            if (active.any { it.explicitNoCodes } && active.any { it.codes.isNotEmpty() })
+                details.add("В записи DM1 есть как пустые ответы, так и ошибки. Текущее состояние не установлено.")
+            for(event in sourceEvents) when(event) {
             is TruckCaptureEvent.Incomplete -> {
                 incomplete++
                 details.add("SA "+event.sourceAddress+" / PGN "+event.pgn+" / неполный: "+event.reason)
@@ -139,6 +171,7 @@ object TruckOfflineReview {
                 }
             }
         }
+        }
         val outcome=when {
             incomplete>0 -> TruckReviewOutcome.PARTIAL
             unknown>0 -> TruckReviewOutcome.RECORDS
@@ -146,7 +179,8 @@ object TruckOfflineReview {
             else -> TruckReviewOutcome.NO_OBSERVATION
         }
         return TruckReview(protocol,outcome,null,null,
-            listOf("Кадров: "+lines.size+"; полных ответов: "+complete+"; неполных: "+incomplete)+details,
-            unknown,normalized.joinToString("\n"),hints.toList())
+            listOf("Кадров: "+lines.size+"; полных ответов: "+complete+"; неполных: "+incomplete+"; источников: "+bySource.size,
+                "Исторические наблюдения по адресам, не подтверждение моделей ЭБУ и не перечень всех неисправностей.")+claimEvidence.globalLines()+details,
+            unknown,normalized.joinToString("\n"),hints.toList(),events.toList())
     }
 }
