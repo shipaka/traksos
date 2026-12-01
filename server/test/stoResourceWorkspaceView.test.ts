@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {decodeResources,moscowIso} from '../../web/src/screens/stoResourceWorkspaceView.ts';
 const id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',other='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
-const snapshot={organizationId:id,centerId:other,periodId:id,asOf:'2026-12-01T10:00:00.000Z',canAutoBook:false,bays:[],workers:[],bookings:[],plans:[],assignments:[]};
+const snapshot={organizationId:id,centerId:other,periodId:id,asOf:'2026-12-01T10:00:00.000Z',canAutoBook:false,bays:[],workers:[],bookings:[],plans:[],assignments:[],jointPlans:[]};
 test('resource data cannot switch organization or branch or imply automatic booking',()=>{
   assert.equal(decodeResources(snapshot,id,other).periodId,id);
   assert.throws(()=>decodeResources(snapshot,id,id));
