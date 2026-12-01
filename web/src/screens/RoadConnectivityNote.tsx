@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { type ConnectivityNote, type NoteScope, type SignalObservation,
   validScope, scopeKey, createNote, confirmsNote } from '../roadConnectivityNote.ts';
 import { readPending, savePending, clearConfirmed } from '../roadConnectivityStore.ts';
+import {type LocalFence,localCurrent} from '../roadConnectivityLocalFence.ts';
 type Props = {
   enabled: boolean; scope: NoteScope; sessionGeneration: string;
   maxAgeMs: number;
@@ -31,65 +32,76 @@ function NoteForScope({scope,allowNew,isCurrent,send}: Props) {
   const controller = useRef<AbortController|null>(null);
   const generation = useRef(0);
   const currentScope = useRef(scope);
+  const localFence=useRef<LocalFence|null>(null);
+  const currentRef=useRef(isCurrent); currentRef.current=isCurrent;
   const sendRef = useRef(send); sendRef.current = send;
   useEffect(() => {
     live.current = true;
     const epoch = ++generation.current;
-    void readPending(currentScope.current).then(note => {
-      if (live.current && generation.current === epoch) { setPending(note); setReady(true); }
-    }).catch(() => { if (live.current && generation.current === epoch)
-      setMessage('Не удалось прочитать локальную отметку. Отправка недоступна.'); });
-    return () => { live.current = false; generation.current++;
-      controller.current?.abort(); };
+    const lifetime=new AbortController();
+    const fence:LocalFence={signal:lifetime.signal,current:()=>live.current&&generation.current===epoch&&currentRef.current()};
+    localFence.current=fence;
+    const invalidate=()=>{
+      lifetime.abort(); controller.current?.abort(); autoRef.current=false;
+      setAuto(false); setPending(null); setReady(false); setBusy(false); setMessage('');
+    };
+    window.addEventListener('traksos-auth-session-change',invalidate);
+    void readPending(currentScope.current,fence).then(note => {
+      if(localCurrent(fence)){setPending(note);setReady(true);}
+    }).catch(()=>{if(localCurrent(fence))
+      setMessage('Не удалось прочитать локальную отметку. Отправка недоступна.');});
+    return ()=>{live.current=false;generation.current++;lifetime.abort();
+      controller.current?.abort();localFence.current=null;
+      window.removeEventListener('traksos-auth-session-change',invalidate);};
   }, []);
-  async function transmit(note: ConnectivityNote, epoch: number) {
-    if (!live.current || generation.current !== epoch || !isCurrent()) return;
+  async function transmit(note: ConnectivityNote, fence:LocalFence) {
+    if(!localCurrent(fence))return;
     const abort = new AbortController(); controller.current = abort;
     try {
       const ack = await sendRef.current(note, abort.signal);
-      if (!live.current || generation.current !== epoch || abort.signal.aborted) return;
+      if(!localCurrent(fence)||abort.signal.aborted)return;
       if (!confirmsNote(ack, note)) {
         setMessage('Отправка не подтверждена сервером. Отметка сохранена для повтора.');
         return;
       }
-      await clearConfirmed(currentScope.current, note);
-      const remaining = await readPending(currentScope.current);
-      if (live.current && generation.current === epoch) {
+      await clearConfirmed(currentScope.current,note,fence);
+      const remaining=await readPending(currentScope.current,fence);
+      if(localCurrent(fence)) {
         setPending(remaining);
         setMessage('Сервер подтвердил запись отметки.');
       }
     } catch {
-      if (live.current && generation.current === epoch)
+      if(localCurrent(fence))
         setMessage('Нет подтверждения записи. Отметка сохранена для повтора.');
     } finally { if (controller.current === abort) controller.current = null; }
   }
   async function run(observation?: SignalObservation) {
-    if (!ready || lock.current || !live.current || !isCurrent()) return;
+    const fence=localFence.current;
+    if(!ready||lock.current||!fence||!localCurrent(fence))return;
     lock.current = true; setBusy(true); setMessage('');
-    const epoch = generation.current;
     try {
-      let note = await readPending(currentScope.current);
-      if (!live.current || generation.current !== epoch) return;
+      let note=await readPending(currentScope.current,fence);
+      if(!localCurrent(fence))return;
       if (!note && observation && allowNew) {
         note = createNote(currentScope.current, observation, crypto.randomUUID(), new Date().toISOString());
-        note = await savePending(currentScope.current, note,()=>live.current && generation.current===epoch && isCurrent());
+        note = await savePending(currentScope.current,note,fence);
       }
-      if (!live.current || generation.current !== epoch) return;
+      if(!localCurrent(fence))return;
       setPending(note);
       if (note) {
         if (observation) {
           setMessage('Отметка сохранена на устройстве. Сервер ещё не подтвердил запись.');
           if(autoRef.current && navigator.onLine!==false && !document.hidden)
-            await transmit(note,epoch);
-        } else await transmit(note, epoch);
+            await transmit(note,fence);
+        } else await transmit(note,fence);
       }
     } catch {
-      if (live.current && generation.current === epoch) {
+      if(localCurrent(fence)) {
         setMessage('Не удалось подтвердить локальное сохранение. Обновите заявку перед повтором.');
         setReady(false);
       }
     } finally { lock.current = false;
-      if (live.current && generation.current === epoch) setBusy(false); }
+      if(localCurrent(fence)) setBusy(false); }
   }
   const runRef=useRef(run);runRef.current=run;
   useEffect(()=>{
