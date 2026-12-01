@@ -12,6 +12,7 @@ import { AdminAccountAccess } from './adminAccountAccess.tsx';
 import { AdminRegistry } from './adminRegistry.tsx';
 import { AdminServiceFinance } from './adminServiceFinance.tsx';
 import { decodeOfferAudit, AUDIT_STATUS } from './offerAuditModel.ts';
+import { decodeReferenceView, REFERENCE_STATUS, BINDING_STATUS, RULE_STATUS } from './tariffReferenceModel.ts';
 import { useState } from 'react';
 import { useEffect } from 'react';
 import { SupportQueue } from './support.tsx';
@@ -510,6 +511,8 @@ function Offers() {
   const list = useLoad(() => get('/api/admin/offers'), []);
   const economicsAudit = useLoad(() => get('/api/admin/offers/economics-audit'), []);
   const auditRows = decodeOfferAudit(economicsAudit.data);
+  const referenceAudit = useLoad(() => get('/api/admin/offers/reference-audit'), []);
+  const referenceView = decodeReferenceView(referenceAudit.data);
   const auditDate = (value:string) => new Date(value).toLocaleString('ru-RU',{timeZone:'Europe/Moscow'});
   const { busy, run } = useAction();
   const [f, setF] = useState({ audience: 'client', version: '', summary: '', body: '', effectiveAt: '' });
@@ -525,7 +528,7 @@ function Offers() {
       <div className="card stack" aria-label="Сверка экономики с офертами">
         <div className="between" style={{gap:10,flexWrap:'wrap'}}>
           <b>Контроль: тарифы и действующие редакции</b>
-          <button type="button" className="btn ghost small" onClick={()=>economicsAudit.reload()}>Обновить сверку</button>
+          <button type="button" className="btn ghost small" onClick={()=>{economicsAudit.reload();referenceAudit.reload();}}>Обновить сверку</button>
         </div>
         <p className="note">Сравнивается только сформированное финансовое приложение. Совпадение не подтверждает юридическую силу документа, все тарифы, лимиты или НДС. Сверка справочная: условия могут измениться после формирования отчёта.</p>
         {economicsAudit.error ? <span role="alert" className="note">Не удалось обновить сверку. Повторите запрос.</span> :
@@ -548,6 +551,18 @@ function Offers() {
               </div>}
             </div>)}
           </>}
+      </div>
+      <div className="card stack" aria-label="Сверка с подписанным эталоном">
+        <b>Контроль подписанного эталона</b>
+        <p className="note">Отдельная сверка выбранных тарифных правил и записей оферт. Налоги, юридическая сила и внешние документы не подтверждены. Отчёт не изменяет настройки и не публикует документы.</p>
+        {referenceAudit.error ? <span role="alert" className="note">Эталон недоступен. Совпадение не подтверждено.</span> : referenceAudit.data==null ? <Loading /> : !referenceView ? <span role="alert" className="note">Некорректный отчёт. Совпадение не подтверждено.</span> : referenceView.state!=='verified' ? <span className="note">{REFERENCE_STATUS[referenceView.state]}</span> : <>
+          <span className="note">Отдельный снимок: {auditDate(referenceView.asOf)} МСК · действителен до {auditDate(referenceView.expiresAt)} МСК</span>
+          <span className="note">{referenceView.consistency==='repeatable_read'?'Единый снимок базы для этой сверки':'Нет единого снимка базы; результат справочный'}</span>
+          <div className="stack">{Object.entries(referenceView.counts).map(([state,count])=><div className="between" key={state}><span>{RULE_STATUS[state as keyof typeof RULE_STATUS]}</span><b>{count}</b></div>)}</div>
+          {referenceView.differences.length>0&&<details><summary>Параметры, требующие проверки ({referenceView.differences.length})</summary><div className="stack">{referenceView.differences.map(row=><span className="note" key={row.id}>{row.id} · {RULE_STATUS[row.status]}</span>)}</div></details>}
+          {referenceView.offerBindings.map(row=><div key={row.audience} className="stack"><span>{AUD[row.audience]} · {BINDING_STATUS[row.status]}</span>{row.externalContent==='not_checked'&&<span className="note">Внешний документ не проверен.</span>}</div>)}
+          <span className="note">Налоговые правила и юридическая сила: не проверены.</span>
+        </>}
       </div>
       <div className="card">
         <b>Новая редакция</b>
@@ -578,7 +593,7 @@ function Offers() {
             <button className="btn" disabled={busy || !f.version || f.body.length < 50} onClick={() => run(() => post('/api/admin/offers', {
               audience: f.audience, version: f.version, summary: f.summary || undefined, body: f.body,
               effectiveAt: f.effectiveAt ? new Date(f.effectiveAt + 'T00:00:00+03:00').toISOString() : undefined,
-            }), 'Опубликовано — всем придёт уведомление').then((r) => { if (r) { setLoaded(false); list.reload(); economicsAudit.reload(); } })}>Опубликовать</button>
+            }), 'Опубликовано — всем придёт уведомление').then((r) => { if (r) { setLoaded(false); list.reload(); economicsAudit.reload(); referenceAudit.reload(); } })}>Опубликовать</button>
           </>
         )}
       </div>
