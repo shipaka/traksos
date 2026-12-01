@@ -2,6 +2,7 @@ import type { Queryable } from '../db/index.ts';
 import { techBaseAudience } from '../domain/techbase.ts';
 import { readPublishedDtc, type DtcSearchScope } from '../domain/sharedDtcCatalog.ts';
 import { bad, forbidden, type Router, type AuthedCtx } from './router.ts';
+import { groupDtc, type DtcGroup } from '../domain/sharedDtcGroups.ts';
 function value(q:URLSearchParams,k:string,max:number):string {
   const values=q.getAll(k);
   if(values.length>1)throw bad('validation','Повтор параметра '+k);
@@ -24,18 +25,24 @@ export function parseDtcSearch(q:URLSearchParams,roles:string[]) {
   if(!scope.code&&!scope.vehicle)throw bad('validation','Введите код ошибки или выберите модель');
   const p=value(q,'page',6)||'1',page=Number(p);
   if(!/^\d+$/.test(p)||!Number.isSafeInteger(page)||page<1||page>10000)throw bad('validation','Неверная страница');
-  return {scope,page};
+  const group=value(q,'group',2000);
+  return {scope,page,group};
 }
 export async function searchTechBaseDtc(db:Queryable,roles:string[],q:URLSearchParams){
-  const {scope,page}=parseDtcSearch(q,roles);
+  const {scope,page,group}=parseDtcSearch(q,roles);
   const rows=await readPublishedDtc(db,roles,scope);
   const matches=rows.filter(r=>r.audience===scope.audience &&
     (!scope.code||r.code.toUpperCase()===scope.code.toUpperCase()) &&
     (!scope.vehicle||r.applicability.some(a=>a.vehicle_kind===scope.vehicle!.kind &&
       a.vehicle_make.toLowerCase()===scope.vehicle!.make.toLowerCase() &&
       a.vehicle_model.toLowerCase()===scope.vehicle!.model.toLowerCase())));
+  const catalog=groupDtc(matches,scope.vehicle);
+  const selected=group?catalog.find(g=>g.group.id===group):undefined;
+  const filtered=group?(selected?.records??[]):matches;
+  const groups:DtcGroup[]=catalog.map(g=>g.group);
   const size=50;
-  return {page,pageSize:size,total:matches.length,hasMore:page*size<matches.length,records:matches.slice((page-1)*size,page*size)};
+  return {page,pageSize:size,total:filtered.length,unfilteredTotal:matches.length,groups,
+    hasMore:page*size<filtered.length,records:filtered.slice((page-1)*size,page*size)};
 }
 export function registerTechBaseDtcRoutes(r:Router,db:Queryable){
   r.get('/api/techbase/dtc',true,(c:AuthedCtx)=>searchTechBaseDtc(db,c.user.roles,c.query));

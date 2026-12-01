@@ -4,24 +4,25 @@ type Audience='driver'|'master';
 type Kind='truck'|'trailer'|'component';
 type Association={id:string;vehicle_kind:Kind;vehicle_make:string;vehicle_model:string;generation:string;year_from:number|null;year_to:number|null;component_variant:string;system_name:string};
 type Entry={id:string;revision:string;protocol:string;make:string;ecu:string;code:string;title_en:string;title_ru:string|null;detail_en:string|null;detail_ru:string|null;source_url:string;applicability:Association[]};
-type Result={records:Entry[];page:number;total:number;hasMore:boolean};
+type Group={id:string;system:string|null;make:string;ecu:string;variant:string|null;protocol:string;count:number};
+type Result={records:Entry[];page:number;total:number;unfilteredTotal:number;groups:Group[];hasMore:boolean};
 export function TechBaseDtc({audience,initialMake,initialModel}:{audience:Audience;initialMake:string;initialModel:string}){
   const [code,setCode]=useState('');
   const [kind,setKind]=useState<Kind>('truck');
   const [make,setMake]=useState(initialMake);
   const [model,setModel]=useState(initialModel);
   const [filterVehicle,setFilterVehicle]=useState(!!initialMake&&!!initialModel);
-  const [search,setSearch]=useState<{query:string;page:number;attempt:number}|null>(null);
+  const [search,setSearch]=useState<{query:string;page:number;attempt:number;group:string}|null>(null);
   const [data,setData]=useState<Result|null>(null);
   const [error,setError]=useState('');
   const [loading,setLoading]=useState(false);
   useEffect(()=>{
     if(!search)return;
     let active=true;
-    const params=new URLSearchParams(search.query);params.set('page',String(search.page));
+    const params=new URLSearchParams(search.query);params.set('page',String(search.page));if(search.group)params.set('group',search.group);
     setLoading(true);setError('');setData(null);
     get('/api/techbase/dtc?'+params.toString()).then((r:Result)=>{
-      if(!r||!Array.isArray(r.records)||!Number.isInteger(r.total)||!Number.isInteger(r.page)||typeof r.hasMore!=='boolean'||r.records.some(x=>!x||!Array.isArray(x.applicability)||typeof x.id!=='string'))throw Error('invalid_dtc');
+      if(!r||!Array.isArray(r.records)||!Number.isInteger(r.total)||!Number.isInteger(r.page)||!Number.isInteger(r.unfilteredTotal)||!Array.isArray(r.groups)||r.groups.some(g=>!g||typeof g.id!=='string'||!Number.isInteger(g.count))||typeof r.hasMore!=='boolean'||r.records.some(x=>!x||!Array.isArray(x.applicability)||typeof x.id!=='string'))throw Error('invalid_dtc');
       if(active)setData(r);
     }).catch(()=>{if(active)setError('Не удалось получить расшифровки. Повторите поиск.');})
       .finally(()=>{if(active)setLoading(false);});
@@ -31,9 +32,10 @@ export function TechBaseDtc({audience,initialMake,initialModel}:{audience:Audien
     const p=new URLSearchParams({audience});
     if(code.trim())p.set('code',code.trim());
     if(filterVehicle){p.set('kind',kind);p.set('make',make.trim());p.set('model',model.trim());}
-    setSearch(old=>({query:p.toString(),page:1,attempt:(old?.attempt??0)+1}));
+    setSearch(old=>({query:p.toString(),page:1,attempt:(old?.attempt??0)+1,group:''}));
   }
   function page(n:number){setSearch(old=>old?{...old,page:n}:null);}
+  function selectGroup(group:string){setSearch(old=>old?{...old,group,page:1}:null);}
   const valid=filterVehicle?!!(make.trim()&&model.trim()):!!code.trim();
   return <section className="card stack techbase-filter" aria-label="Коды неисправностей">
     <h2>Коды неисправностей</h2>
@@ -52,6 +54,14 @@ export function TechBaseDtc({audience,initialMake,initialModel}:{audience:Audien
     {error&&<p role="alert" className="banner warn">{error}</p>}
     {data&&<div className="stack">
       <div className="between"><b>Найдено: {data.total}</b><span className="note">Страница {data.page}</span></div>
+      {(data.groups.length>0||!!search?.group)&&<label className="stack"><b>Система / электронный блок</b>
+        <select className="field" value={search?.group||''} onChange={e=>selectGroup(e.target.value)}>
+          <option value="">Все коды ({data.unfilteredTotal})</option>
+          {data.groups.map(g=><option key={g.id} value={g.id}>{g.system||'Система не подтверждена'} · {g.make} · {g.ecu||'Общий код'}{g.variant?' / '+g.variant:''} · {g.protocol} ({g.count})</option>)}
+          {!!search?.group&&!data.groups.some(g=>g.id===search.group)&&<option value={search.group}>Группа больше недоступна</option>}
+        </select>
+        <span className="note">Одна ошибка может относиться к нескольким системам. Сумма групп не равна количеству уникальных кодов.</span>
+      </label>}
       {!data.records.length&&<p>Опубликованных расшифровок для этого запроса пока нет. Это не означает отсутствие неисправности.</p>}
       {data.records.map(r=><article key={r.id} className="card stack techbase-document">
         <h3>{r.code} — {r.title_ru||r.title_en}</h3>
