@@ -20,6 +20,7 @@ const item=z.object({id:uuid,name:label,unit:label,category:z.enum(['work','part
 const storedItem=item.extend({revision:z.string().regex(/^[1-9][0-9]{0,15}$/)}).strict();
 const command=z.object({expectedVersion:version,requestKey:z.string().regex(/^[A-Za-z0-9_-]{16,100}$/),
   items:z.array(item).max(maxItems)}).strict();
+export const stoCatalogChangeSchema=command;
 export type StoCatalogInput=z.infer<typeof item>;
 export type StoCatalogChange=z.infer<typeof command>;
 type Row={center_id:string;version:string;author_id:string;request_key:string;payload:string;fingerprint:string};
@@ -112,7 +113,7 @@ export class StoServiceCatalog{
       const row=await latest(q,centerId);
       const snapshot=row?decodeStoServiceCatalog(row,centerId):null;
       await this.session(q,user,hash);
-      return {centerId,snapshot};
+      return {centerId,snapshot,fingerprint:row?.fingerprint??null};
     });
   }
   async replace(user:AuthUser,hash:string,centerId:string,raw:unknown){
