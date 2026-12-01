@@ -7,14 +7,14 @@ import {leaseContractManifestDigest,leaseContractRevisionDigest} from '../src/se
 const actorId='00000000-0000-4000-8000-000000000001';
 const vehicleId='00000000-0000-4000-8000-000000000002';
 const caller={actorId,sessionHash:'a'.repeat(64)};
-const scope={organizationId:'legal-org',authorityEpoch:'e1',snapshotRevision:'s1'};
+const scope={organizationId:'00000000-0000-4000-8000-000000000004',authorityEpoch:'e1',snapshotRevision:'s1'};
 const vehicles=[{vehicleId,vehicleEpoch:'v1'}];
 const row:LeaseContractEvidence={organizationId:scope.organizationId,authorityEpoch:scope.authorityEpoch,
   contractId:'contract',vehicleId,vehicleEpoch:'v1',kind:'leasing',revision:1,state:'confirmed',
   startOn:'2026-01-01',endOn:'2027-01-01',assetOwnerPartyId:'lessor',fleetPartyId:'fleet',
   documentRevisionId:'doc',maintenance:'fleet',repair:'shared'};
 function fixture(){
-  const state={live:true,owned:true,coverage:'complete' as 'complete'|'partial',ownerId:actorId,
+  const state={membership:true,live:true,owned:true,coverage:'complete' as 'complete'|'partial',ownerId:actorId,
     vehicles:[...vehicles],rows:[row],publishedDigest:leaseContractManifestDigest(scope,vehicles,[row]),
     publishedRevision:'s1',allowed:true,proof:true};
   const calls:string[]=[];
@@ -25,6 +25,7 @@ function fixture(){
       return {allowed:state.live} as T;
     },
     async query<T>(sql:string,params?:unknown[]):Promise<T[]>{
+      if(sql.includes('from fleet_organization_memberships')){calls.push('membership');return (state.membership?[{membership_id:'00000000-0000-4000-8000-000000000005'}]:[]) as unknown as T[];}
       if(sql.includes('from vehicles')){
         calls.push('vehicles');assert.equal(params?.[0],actorId);
         return (state.owned?state.vehicles.map(v=>({vehicle_id:v.vehicleId})):[]) as unknown as T[];
@@ -62,7 +63,7 @@ test('inactive session denied before organization or data query',async()=>{
   assert.equal(await f.authority.read(f.q,caller),null);assert.deepEqual(f.calls,['live']);
 });
 test('wrong owner or incomplete independent grant never reads contract rows',async()=>{
-  for(const change of [{ownerId:vehicleId},{coverage:'partial' as const}]){
+  for(const change of [{ownerId:vehicleId},{coverage:'partial' as const},{membership:false}]){
     const f=fixture();Object.assign(f.state,change);
     assert.equal(await f.authority.read(f.q,caller),null);assert.equal(f.calls.includes('rows'),false);
   }
@@ -80,7 +81,7 @@ test('publication approval, matching version and independent document proof mand
   }
 });
 test('fresh scope fence rejects membership/epoch or row change even with reused version',async()=>{
-  for(const change of [{vehicles:[{vehicleId,vehicleEpoch:'v2'}]},{rows:[{...row,endOn:'2028-01-01'}]},{allowed:false},{live:false}]){
+  for(const change of [{membership:false},{vehicles:[{vehicleId,vehicleEpoch:'v2'}]},{rows:[{...row,endOn:'2028-01-01'}]},{allowed:false},{live:false}]){
     const f=fixture();assert.equal(await f.authority.stillCurrent(f.q,caller,scope),true);
     Object.assign(f.state,change);
     assert.equal(await f.authority.stillCurrent(f.q,caller,scope),false);
