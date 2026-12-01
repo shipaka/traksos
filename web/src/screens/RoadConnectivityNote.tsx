@@ -64,6 +64,7 @@ function NoteForScope({scope,allowNew,isCurrent,send,storageKey,session}: Props)
   async function transmit(note: ConnectivityNote, fence:RoadStorageFence) {
     if(!localCurrent(fence))return;
     const abort = new AbortController(); controller.current = abort;
+    let acknowledged=false;
     try {
       await assertRoadLocalSession(currentScope.current,fence);
       if(!localCurrent(fence)||abort.signal.aborted)return;
@@ -73,6 +74,7 @@ function NoteForScope({scope,allowNew,isCurrent,send,storageKey,session}: Props)
         setMessage('Отправка не подтверждена сервером. Отметка сохранена для повтора.');
         return;
       }
+      acknowledged=true;
       await clearConfirmed(currentScope.current,note,fence);
       const remaining=await readPending(currentScope.current,fence);
       if(localCurrent(fence)) {
@@ -80,8 +82,10 @@ function NoteForScope({scope,allowNew,isCurrent,send,storageKey,session}: Props)
         setMessage('Сервер подтвердил запись отметки.');
       }
     } catch {
-      if(localCurrent(fence))
-        setMessage('Нет подтверждения записи. Отметка сохранена для повтора.');
+      if(localCurrent(fence)){
+        autoRef.current=false;setAuto(false);setPending(null);setReady(false);
+        setMessage(acknowledged?'Сервер подтвердил отметку, но локальное состояние не подтверждено. Проверьте локальное восстановление.':'Результат отправки или локального сохранения не подтверждён. Проверьте локальное восстановление перед повтором.');
+      }
     } finally { if (controller.current === abort) controller.current = null; }
   }
   async function run(observation?: SignalObservation) {
@@ -106,7 +110,8 @@ function NoteForScope({scope,allowNew,isCurrent,send,storageKey,session}: Props)
       }
     } catch {
       if(localCurrent(fence)) {
-        setMessage('Не удалось подтвердить локальное сохранение. Обновите заявку перед повтором.');
+        autoRef.current=false;setAuto(false);setPending(null);setRecovery(null);setConfirmedDiscard(false);
+        setMessage('Локальное сохранение не подтверждено. Проверьте локальное восстановление перед повтором.');
         setReady(false);
       }
     } finally { lock.current = false;
