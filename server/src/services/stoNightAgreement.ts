@@ -41,10 +41,15 @@ export class NightAgreementService {
       const current = await tx.latest(bookingId);
       if (current && (current.bookingId !== bookingId || current.centerId !== scope.binding.centerId))
         throw new Error('binding_conflict');
-      return { binding: scope.binding, canNegotiate: scope.canNegotiate,
-        agreement: current, state: current
-          ? (scope.canNegotiate ? nightState(current, scope.binding, this.clock().getTime()) : 'stale')
-          : null };
+      const now=this.clock().getTime();
+      const state=current?(scope.canNegotiate?nightState(current,scope.binding,now):'stale'):null;
+      // Do not disclose a prior participant's slot after any canonical rebind,
+      // including withdrawn history (nightState checks withdrawal first).
+      const same=current&&current.bookingRevision===scope.binding.bookingRevision&&
+        current.scheduleRevision===scope.binding.scheduleRevision;
+      return {binding:scope.binding,party:scope.party,canNegotiate:scope.canNegotiate,
+        latestRevision:current?.revision??0, observedAtMs:now, policy:{startMinute:scope.policy.startMinute,endMinute:scope.policy.endMinute,maxDurationMinutes:scope.policy.maxDurationMinutes},
+        agreement:same&&state!=='stale'?current:null,state:current&&!same?'stale':state};
     });
   }
 
