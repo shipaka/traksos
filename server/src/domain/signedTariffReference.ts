@@ -1,7 +1,10 @@
 import {createHash,verify,type KeyObject} from 'node:crypto';
 import {STRUCTURED_TARIFF_EDITION,isTariffRuleId,validTariffRule,type ApprovedTariffCandidate,type TariffRuleId,type TariffScalar} from './structuredTariffAudit.ts';
 
+import {decodeOfferBindings,type OfferBinding} from './tariffOfferBinding.ts';
+
 const SCHEMA='traksos-signed-tariff-reference-v1';
+const BOUND_SCHEMA='traksos-signed-tariff-reference-v2';
 const MAX_BYTES=32_768;
 export interface TariffReferenceTrust {
   // Provisioned independently of the payload by trusted server composition.
@@ -12,7 +15,7 @@ export interface TariffReferenceTrust {
 }
 export interface SignedTariffEnvelope {payload:string; signature:string}
 type Failure='unconfigured'|'invalid_envelope'|'digest_mismatch'|'signature_invalid'|'invalid_reference'|'outside_validity';
-type Verified={status:'verified';reference:ApprovedTariffCandidate;expiresAt:string;digest:string};
+type Verified={status:'verified';reference:ApprovedTariffCandidate;expiresAt:string;digest:string;offerBindings:OfferBinding[]|null};
 type Result=Verified|{status:Failure};
 const object=(x:unknown):x is Record<string,unknown>=>!!x&&typeof x==='object'&&!Array.isArray(x);
 const exact=(x:Record<string,unknown>,keys:string[])=>Object.keys(x).length===keys.length&&keys.every(k=>Object.hasOwn(x,k));
@@ -36,10 +39,15 @@ export function verifyTariffReference(envelope:unknown,trust:TariffReferenceTrus
   catch{return {status:'signature_invalid'};}
   let p:unknown;
   try{p=JSON.parse(envelope.payload);}catch{return {status:'invalid_reference'};}
-  if(!object(p)||!exact(p,['schema','scope','keyId','approvalRef','approvedAt','effectiveAt','expiresAt','rulesSchema','values'])||
-    p.schema!==SCHEMA||p.scope!==trust.scope||p.keyId!==trust.keyId||!token(p.approvalRef)||
+  if(!object(p))return {status:'invalid_reference'};
+  const bound=p.schema===BOUND_SCHEMA;
+  const keys=['schema','scope','keyId','approvalRef','approvedAt','effectiveAt','expiresAt','rulesSchema','values'];
+  if(bound)keys.push('offerBindings');
+  if(!exact(p,keys)||(p.schema!==SCHEMA&&!bound)||p.scope!==trust.scope||p.keyId!==trust.keyId||!token(p.approvalRef)||
     p.rulesSchema!==STRUCTURED_TARIFF_EDITION||!timestamp(p.approvedAt)||!timestamp(p.effectiveAt)||!timestamp(p.expiresAt)||
     !object(p.values)||Object.keys(p.values).length===0)return {status:'invalid_reference'};
+  const offerBindings=bound?decodeOfferBindings(p.offerBindings):null;
+  if(bound&&!offerBindings)return {status:'invalid_reference'};
   const values:Partial<Record<TariffRuleId,TariffScalar>>={};
   for(const [id,value] of Object.entries(p.values)){
     if(!isTariffRuleId(id)||!validTariffRule(id,value))return {status:'invalid_reference'};
@@ -48,7 +56,7 @@ export function verifyTariffReference(envelope:unknown,trust:TariffReferenceTrus
   const now=at.getTime(), approved=Date.parse(p.approvedAt),effective=Date.parse(p.effectiveAt),expires=Date.parse(p.expiresAt);
   if(approved>effective||effective>=expires)return {status:'invalid_reference'};
   if(!Number.isFinite(now)||now<effective||now>=expires)return {status:'outside_validity'};
-  return {status:'verified',digest,expiresAt:p.expiresAt,reference:{
+  return {status:'verified',digest,expiresAt:p.expiresAt,offerBindings,reference:{
     schema:STRUCTURED_TARIFF_EDITION,approvalRef:p.approvalRef,effectiveAt:p.effectiveAt,values,
   }};
 }
