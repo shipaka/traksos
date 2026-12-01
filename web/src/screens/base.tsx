@@ -8,6 +8,7 @@ import { RoadsideMap } from './roadsideMap.tsx';
 import { DestinationCard } from './DestinationCard.tsx';
 import { VerifiedBadge } from '../verifiedBadge.tsx';
 import { VehicleModelPhoto } from '../vehicleVisual.tsx';
+import { StoNightAgreementPanel } from './stoNightAgreementPanel.tsx';
 // The station workplace always calls the real API. Authorized sandbox accounts
 // use the same code on a separate origin and isolated database.
 const baseGet = get;
@@ -428,6 +429,7 @@ function BaseCarPanel({ id }: { id: string }) {
           <a className="btn ghost small" href={'#/shop?bookingId=' + encodeURIComponent(id)}>Подобрать запчасти ›</a>
         </div>
       )}
+      {d.stoNightAgreementEnabled===true&&<StoNightAgreementPanel bookingId={id} party="station" status={d.status}/>}
       {d.handoff && <div className="card stack">
         <b>Техническое заключение предыдущего исполнителя</b>
         <span className="note">Из заявки №{d.handoff.sourceNumber} · {d.handoff.suggestedBy}</span>
@@ -1123,6 +1125,7 @@ function BookingPagePanel({ id }: { id: string }) {
         </div>
       )}
       {d.status === 'expected' && d.center && <span className="note">Сервис ждёт вас. Опаздываете или передумали — отмените запись, чтобы место отдали другим.</span>}
+      {d.stoNightAgreementEnabled===true&&<StoNightAgreementPanel bookingId={id} party="customer" status={d.status}/>}
       {d.notes.length > 0 && (
         <div className="card">
           <span className="label">Заметки сервиса</span>
