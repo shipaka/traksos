@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { type ConnectivityNote, type NoteScope, type SignalObservation,
   validScope, scopeKey, createNote, confirmsNote } from '../roadConnectivityNote.ts';
-import { readPending, savePending, clearConfirmed, type RoadStorageFence } from '../roadConnectivityStore.ts';
+import { readPending, savePending, clearConfirmed, prepareLocalRecovery, type RoadLocalRecovery, type RoadStorageFence } from '../roadConnectivityStore.ts';
 import {localCurrent} from '../roadConnectivityLocalFence.ts';
 type Props = {
-  enabled: boolean; scope: NoteScope; sessionGeneration: string;
+  enabled: boolean; scope: NoteScope; sessionGeneration: string; storageKey: CryptoKey;
   maxAgeMs: number;
   allowNew: boolean;
   isCurrent: ()=>boolean;
@@ -23,6 +23,8 @@ export function RoadConnectivityNote(props: Props) {
 function NoteForScope({scope,allowNew,isCurrent,send,storageKey}: Props) {
   const [pending,setPending] = useState<ConnectivityNote|null>(null);
   const [ready,setReady] = useState(false);
+  const [recovery,setRecovery] = useState<RoadLocalRecovery|null>(null);
+  const [confirmedDiscard,setConfirmedDiscard] = useState(false);
   const [busy,setBusy] = useState(false);
   const [message,setMessage] = useState('');
   const [auto,setAuto] = useState(false);
@@ -43,7 +45,7 @@ function NoteForScope({scope,allowNew,isCurrent,send,storageKey}: Props) {
     localFence.current=fence;
     const invalidate=()=>{
       lifetime.abort(); controller.current?.abort(); autoRef.current=false;
-      setAuto(false); setPending(null); setReady(false); setBusy(false); setMessage('');
+      setAuto(false); setPending(null); setReady(false); setBusy(false); setRecovery(null); setConfirmedDiscard(false); setMessage('');
     };
     window.addEventListener('traksos-auth-session-change',invalidate);
     void readPending(currentScope.current,fence).then(note => {
@@ -54,7 +56,7 @@ function NoteForScope({scope,allowNew,isCurrent,send,storageKey}: Props) {
       controller.current?.abort();localFence.current=null;
       window.removeEventListener('traksos-auth-session-change',invalidate);};
   }, []);
-  async function transmit(note: ConnectivityNote, fence:LocalFence) {
+  async function transmit(note: ConnectivityNote, fence:RoadStorageFence) {
     if(!localCurrent(fence))return;
     const abort = new AbortController(); controller.current = abort;
     try {
@@ -103,6 +105,37 @@ function NoteForScope({scope,allowNew,isCurrent,send,storageKey}: Props) {
     } finally { lock.current = false;
       if(localCurrent(fence)) setBusy(false); }
   }
+  async function inspectRecovery(){
+    const fence=localFence.current;
+    if(ready||lock.current||!fence||!localCurrent(fence))return;
+    lock.current=true;setBusy(true);setRecovery(null);setConfirmedDiscard(false);
+    try{
+      const action=await prepareLocalRecovery(currentScope.current,fence);
+      if(!localCurrent(fence))return;
+      if(action){setRecovery(action);setMessage('Найдена локальная отметка, которую нельзя открыть в текущей сессии.');}
+      else{
+        const note=await readPending(currentScope.current,fence);
+        if(localCurrent(fence)){setPending(note);setReady(true);setMessage('Локальные данные доступны.');}
+      }
+    }catch{if(localCurrent(fence))setMessage('Безопасное восстановление недоступно. Данные не удалены.');}
+    finally{lock.current=false;if(localCurrent(fence))setBusy(false);}
+  }
+  async function discardRecovery(){
+    const fence=localFence.current;
+    if(!recovery||!confirmedDiscard||lock.current||!fence||!localCurrent(fence))return;
+    lock.current=true;setBusy(true);setRecovery(null);setConfirmedDiscard(false);
+    autoRef.current=false;setAuto(false);
+    try{
+      const removed=await recovery.discard();
+      if(!localCurrent(fence))return;
+      const note=await readPending(currentScope.current,fence);
+      if(localCurrent(fence)){
+        setPending(note);setReady(true);
+        setMessage(removed?'Удалена только локальная отметка. Её статус на сервере неизвестен.':'Локальная запись изменилась. Удаление не выполнено.');
+      }
+    }catch{if(localCurrent(fence))setMessage('Не удалось подтвердить результат локальной очистки. Проверьте запись повторно.');}
+    finally{lock.current=false;if(localCurrent(fence))setBusy(false);}
+  }
   const runRef=useRef(run);runRef.current=run;
   useEffect(()=>{
     const reconnect=()=>{if(autoRef.current && !document.hidden && navigator.onLine!==false)
@@ -125,6 +158,17 @@ function NoteForScope({scope,allowNew,isCurrent,send,storageKey}: Props) {
       <button type="button" className="btn ghost small" disabled={!ready||busy}
         onClick={()=>void run()}>Отправить / повторить отправку</button>
     </>}
+    {!ready && !recovery && <button type="button" className="btn ghost small" disabled={busy}
+      onClick={()=>void inspectRecovery()}>Проверить локальное восстановление</button>}
+    {recovery && <div className="stack">
+      <div className="sub">Отметка могла уже поступить на сервер. Удаление с устройства не отменяет её на сервере, не подтверждает доставку и не создаёт новую заявку. Несохранённые на сервере сведения будут потеряны.</div>
+      <label><input type="checkbox" checked={confirmedDiscard} disabled={busy}
+        onChange={e=>setConfirmedDiscard(e.target.checked)}/> Понимаю последствия удаления локальной отметки</label>
+      <button type="button" className="btn ghost small" disabled={busy||!confirmedDiscard}
+        onClick={()=>void discardRecovery()}>Удалить только локальную отметку</button>
+      <button type="button" className="btn ghost small" disabled={busy}
+        onClick={()=>{setRecovery(null);setConfirmedDiscard(false);}}>Отмена</button>
+    </div>}
     {message && <div role="status">{message}</div>}
   </section>;
 }
