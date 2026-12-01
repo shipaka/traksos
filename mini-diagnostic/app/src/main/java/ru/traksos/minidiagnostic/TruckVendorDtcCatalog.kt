@@ -24,7 +24,10 @@ enum class TruckVendorFamily(val title: String, val source: String, val scope: S
         "Бюллетень 01.03.2013; только GHG14. Код не доказывает неисправность самой педали."),
     EATON_FULLER_ADVANTAGE("Eaton Fuller Advantage — TRTS0980",
         "https://productinfo.serviceranger4.com/books/TRTS0980/lang/en-us/section/TS4080FaultIsolation",
-        "TRTS0980 EN-US, 07.2024-A; отдельное семейство КПП. Описание уровня FC, не установленная причина. Коды только Gen2 не включены до уточнения ревизии.")
+        "TRTS0980 EN-US, 07.2024-A; отдельное семейство КПП. Описание уровня FC, не установленная причина. Коды только Gen2 не включены до уточнения ревизии."),
+    EATON_ENDURANT_HD("Eaton Cummins Endurant HD — TRTS0950",
+        "https://productinfo.serviceranger4.com/books/TRTS0950/lang/en-us/section/TS0950FCIndex",
+        "TRTS0950 EN-US, 11.2026-B, индекс; только подтверждённое Endurant HD. Описание уровня FC, не точная причина. Не переносить на XD, UltraShift или Fuller.")
 }
 data class TruckVendorDtc(val family: TruckVendorFamily,val spn:Int,val fmi:Int,val sid:Int?,val description:String)
 
@@ -380,7 +383,7 @@ object TruckVendorDtcCatalog {
         TruckVendorDtc(TruckVendorFamily.EATON_FULLER_ADVANTAGE,751,12,null,"FC 85: Несовместимый селектор."),
         TruckVendorDtc(TruckVendorFamily.EATON_FULLER_ADVANTAGE,781,12,null,"FC 99: Несоответствие направления движения."),
         TruckVendorDtc(TruckVendorFamily.EATON_FULLER_ADVANTAGE,781,14,null,"FC 99: Несоответствие направления движения.")
-    )
+    ) + EndurantHdReference.entries
     fun lookup(family:TruckVendorFamily,spn:Int,fmi:Int,sid:Int?):TruckVendorDtc? =
         entries.singleOrNull { it.family==family && it.spn==spn && it.fmi==fmi && it.sid==sid }
 }

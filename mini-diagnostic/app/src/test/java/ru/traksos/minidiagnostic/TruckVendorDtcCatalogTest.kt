@@ -4,7 +4,7 @@ import org.junit.Test
 class TruckVendorDtcCatalogTest {
     @Test fun exactKeysAreUniqueAndSourced() {
         val rows=TruckVendorDtcCatalog.entries
-        assertEquals(416,rows.size)
+        assertEquals(1179,rows.size)
         assertEquals(rows.size,rows.map { listOf(it.family,it.spn,it.fmi,it.sid) }.distinct().size)
         assertTrue(rows.all { it.family.source.startsWith("https://") })
     }
@@ -61,6 +61,22 @@ class TruckVendorDtcCatalogTest {
         assertNull(c.lookup(f,770,7,null)) // splitter is not in this edition's index
         assertNull(c.lookup(f,5052,3,null)) // Gen2 only, no generic profile
         assertNull(c.lookup(f,639,12,231))
+    }
+    @Test fun endurantIndexKeepsExactMembership() {
+        val c=TruckVendorDtcCatalog
+        val f=TruckVendorFamily.EATON_ENDURANT_HD
+        val rows=c.entries.filter { it.family==f }
+        assertEquals(763,rows.size)
+        assertEquals(126,rows.map { it.description.substringBefore(":") }.distinct().size)
+        assertTrue(c.lookup(f,33,20,null)!!.description.startsWith("FC 250:"))
+        assertNull(c.lookup(f,33,31,null)) // index omits FMI 31; separate chapter review pending
+        assertTrue(c.lookup(f,629,21,null)!!.description.startsWith("FC 200:"))
+        assertNull(c.lookup(f,629,2,null))
+        assertTrue(c.lookup(f,5399,19,null)!!.description.startsWith("FC 990:"))
+        assertNull(c.lookup(f,5399,18,null))
+        assertNull(c.lookup(f,5399,19,254))
+        assertNull(c.lookup(TruckVendorFamily.EATON_ULTRASHIFT_PLUS,5399,19,null))
+        assertFalse(TruckCatalog.liveReadAllowed())
     }
     @Test fun ecasRequiresOriginalSid() {
         val c=TruckVendorDtcCatalog
