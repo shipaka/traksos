@@ -66,7 +66,8 @@ private class SppProbe(context: Context) {
         } catch (_: SecurityException) {
             fail("Нет разрешения на Bluetooth. Разрешите доступ к ближайшим устройствам."); return
         }
-        fun report(message: String) { handler.post { if (token == epoch) progress(message) } }
+        var latestProgress = ""
+        fun report(message: String) { handler.post { if (token == epoch) { latestProgress = message; progress(message) } } }
         report("Открываем Bluetooth SPP…")
         val socket = try {
             device.createRfcommSocketToServiceRecord(UUID.fromString("00001101-0000-1000-8000-00805F9B34FB"))
@@ -81,7 +82,7 @@ private class SppProbe(context: Context) {
         }
         val timeout = Runnable {
             finish(MiniBenchResult(MiniBenchOutcome.FAILED,
-                "Истекло время проверки SPP. Сокет закрыт. Проверьте питание, сопряжение и отсутствие другого активного клиента."))
+                listOf(latestProgress, "Истекло время проверки SPP. Сокет закрыт. Проверьте питание, сопряжение и отсутствие другого активного клиента.").filter { it.isNotBlank() }.joinToString("\n")))
         }
         handler.postDelayed(timeout, 15000L)
         Thread {
@@ -112,9 +113,8 @@ private class SppProbe(context: Context) {
     // No handshake, relay, bus configuration, arbitrary TX, ECU request or retry.
     private fun metadataReceive(socket: BluetoothSocket, current: () -> Boolean, report: (String) -> Unit): MiniBenchResult {
         val log = mutableListOf("Стенд Autocom: SPP подключён")
-        var identity = false
-        fun finish(reason: String) = MiniBenchResult(
-            if (identity) MiniBenchOutcome.SPP_CONNECTED else MiniBenchOutcome.FAILED,
+        fun finish(reason: String, complete: Boolean = false) = MiniBenchResult(
+            if (complete) MiniBenchOutcome.SPP_CONNECTED else MiniBenchOutcome.FAILED,
             (log + reason + "Сокет закрыт. Это данные адаптера, не диагностика ЭБУ.").joinToString("\n"))
         try {
             val input = socket.inputStream
@@ -155,14 +155,13 @@ private class SppProbe(context: Context) {
                 val observation = snap.observation
                 if (snap.state != ExchangeState.COMPLETE || observation == null)
                     return finish("Остановлено: " + (snap.failure?.name ?: "неизвестный ответ"))
-                if (key == BenchMetaKey.DEVICE) identity = true
                 val label = when (key) {
                     BenchMetaKey.DEVICE -> "Модель VCI: " + observation.value
                     BenchMetaKey.SERIAL -> "Серийный номер (кандидат): " + observation.value
                     BenchMetaKey.FIRMWARE -> "Версия прошивки (кандидат): " + observation.value
-                    BenchMetaKey.VOLTAGE -> if (observation.prefix == 0) {
+                    BenchMetaKey.VOLTAGE -> if (observation.prefix == 0 || observation.prefix == 1) {
                         val cv = observation.value.toInt()
-                        "Напряжение на входе VCI (кандидат): " + (cv / 100) + "." + (cv % 100).toString().padStart(2, '0') + " В"
+                        "Напряжение на входе VCI (кандидат): " + (cv / 100) + "." + (cv % 100).toString().padStart(2, '0') + " В (префикс " + observation.prefix + ")"
                     } else "Не подтверждён формат напряжения"
                 }
                 log.add(label)
@@ -170,7 +169,7 @@ private class SppProbe(context: Context) {
                 Thread.sleep(100)
                 if (input.available() != 0) return finish("Остановлено: дополнительные данные после ответа")
             }
-            return finish("Запросы метаданных завершены.")
+            return finish("Все четыре ответа метаданных получены.", complete = true)
         } catch (_: Exception) {
             return finish("Обмен прерван; автоматического повтора нет.")
         }
