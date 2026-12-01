@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { type ConnectivityNote, type NoteScope, type SignalObservation,
-  validScope, scopeKey, createNote, confirmsNote } from '../roadConnectivityNote.ts';
+  validScope, scopeKey, createNote, confirmsNote, canTransmit } from '../roadConnectivityNote.ts';
 import { readPending, savePending, clearConfirmed, prepareLocalRecovery, assertRoadLocalSession, type RoadLocalRecovery, type RoadStorageFence } from '../roadConnectivityStore.ts';
 import {localCurrent} from '../roadConnectivityLocalFence.ts';
 import {createRoadWakeCheck,subscribeRoadLocalWake} from '../roadConnectivityWake.ts';
 import type {RoadLocalSession} from '../roadConnectivitySession.ts';
+import type {RoadReceiptOutcome,RoadSendMode} from '../roadConnectivitySync.ts';
 type Props = {
   enabled: boolean; scope: NoteScope; sessionGeneration: string; storageKey: CryptoKey; session:RoadLocalSession;
   maxAgeMs: number;
@@ -12,7 +13,7 @@ type Props = {
   isCurrent: ()=>boolean;
   // Parent must enforce live role/order/capability at send time. Server must
   // authorize and commit idempotently; transport must honor the abort signal.
-  send: (note: ConnectivityNote, signal: AbortSignal) => Promise<unknown>;
+  send: (note: ConnectivityNote, signal: AbortSignal, mode:RoadSendMode) => Promise<RoadReceiptOutcome>;
 };
 const labels: Record<SignalObservation, string> = {
   weak: 'Слабая связь', none: 'Нет связи', restored: 'Связь восстановилась',
@@ -22,7 +23,7 @@ export function RoadConnectivityNote(props: Props) {
       || !Number.isSafeInteger(props.maxAgeMs) || props.maxAgeMs <= 0) return null;
   return <NoteForScope key={scopeKey(props.scope)+':'+props.sessionGeneration} {...props}/>;
 }
-function NoteForScope({scope,allowNew,isCurrent,send,storageKey,session}: Props) {
+function NoteForScope({scope,allowNew,maxAgeMs,isCurrent,send,storageKey,session}: Props) {
   const [pending,setPending] = useState<ConnectivityNote|null>(null);
   const [ready,setReady] = useState(false);
   const [unavailable,setUnavailable] = useState(false);
@@ -31,6 +32,15 @@ function NoteForScope({scope,allowNew,isCurrent,send,storageKey,session}: Props)
   const [busy,setBusy] = useState(false);
   const [message,setMessage] = useState('');
   const [auto,setAuto] = useState(false);
+  const [clock,setClock]=useState(Date.now);
+  const receiptOnly=!!pending&&(!allowNew||!canTransmit(pending,clock,maxAgeMs));
+  useEffect(()=>{
+    const refresh=()=>setClock(Date.now());
+    refresh();
+    const timer=setInterval(refresh,1000);
+    window.addEventListener('focus',refresh);
+    return ()=>{clearInterval(timer);window.removeEventListener('focus',refresh);};
+  },[]);
   const autoRef=useRef(false);
   const lock = useRef(false);
   const live = useRef(false);
@@ -61,19 +71,22 @@ function NoteForScope({scope,allowNew,isCurrent,send,storageKey,session}: Props)
       controller.current?.abort();localFence.current=null;
       window.removeEventListener('traksos-auth-session-change',invalidate);};
   }, []);
-  async function transmit(note: ConnectivityNote, fence:RoadStorageFence) {
+  async function transmit(note: ConnectivityNote, fence:RoadStorageFence, explicitReceiptOnly=false) {
     if(!localCurrent(fence))return;
     const abort = new AbortController(); controller.current = abort;
     let acknowledged=false;
     try {
       await assertRoadLocalSession(currentScope.current,fence);
       if(!localCurrent(fence)||abort.signal.aborted)return;
-      const ack = await sendRef.current(note, abort.signal);
+      const mode:RoadSendMode=explicitReceiptOnly||!allowNew||!canTransmit(note,Date.now(),maxAgeMs)?'receipt_only':'receipt_then_write';
+      const outcome=await sendRef.current(note,abort.signal,mode);
       if(!localCurrent(fence)||abort.signal.aborted)return;
-      if (!confirmsNote(ack, note)) {
-        setMessage('Отправка не подтверждена сервером. Отметка сохранена для повтора.');
+      if(outcome.kind==='not_confirmed'){
+        autoRef.current=false;setAuto(false);
+        setMessage('Квитанция пока не найдена. Новая отправка не выполнена; прежняя отметка могла поступить на сервер. Локальная запись сохранена.');
         return;
       }
+      if(!confirmsNote(outcome.receipt,note))throw Error('Unconfirmed receipt');
       acknowledged=true;
       await clearConfirmed(currentScope.current,note,fence);
       const remaining=await readPending(currentScope.current,fence);
@@ -88,14 +101,14 @@ function NoteForScope({scope,allowNew,isCurrent,send,storageKey,session}: Props)
       }
     } finally { if (controller.current === abort) controller.current = null; }
   }
-  async function run(observation?: SignalObservation) {
+  async function run(observation?: SignalObservation, explicitReceiptOnly=false, automatic=false) {
     const fence=localFence.current;
     if(!ready||lock.current||!fence||!localCurrent(fence))return;
     lock.current = true; setBusy(true); setMessage('');
     try {
       let note=await readPending(currentScope.current,fence);
       if(!localCurrent(fence))return;
-      if (!note && observation && allowNew) {
+      if (!note && observation && allowNew&&!explicitReceiptOnly) {
         note = createNote(currentScope.current, observation, crypto.randomUUID(), new Date().toISOString());
         note = await savePending(currentScope.current,note,fence);
       }
@@ -106,7 +119,8 @@ function NoteForScope({scope,allowNew,isCurrent,send,storageKey,session}: Props)
           setMessage('Отметка сохранена на устройстве. Сервер ещё не подтвердил запись.');
           if(autoRef.current && navigator.onLine!==false && !document.hidden)
             await transmit(note,fence);
-        } else await transmit(note,fence);
+        } else if(!automatic||allowNew&&canTransmit(note,Date.now(),maxAgeMs)) await transmit(note,fence,explicitReceiptOnly);
+        else {autoRef.current=false;setAuto(false);}
       }
     } catch {
       if(localCurrent(fence)) {
@@ -151,7 +165,7 @@ function NoteForScope({scope,allowNew,isCurrent,send,storageKey,session}: Props)
   const runRef=useRef(run);runRef.current=run;
   useEffect(()=>{
     const reconnect=()=>{if(autoRef.current && !document.hidden && navigator.onLine!==false)
-      void runRef.current();};
+      void runRef.current(undefined,false,true);};
     window.addEventListener('online',reconnect);
     return ()=>window.removeEventListener('online',reconnect);
   },[]);
@@ -161,15 +175,16 @@ function NoteForScope({scope,allowNew,isCurrent,send,storageKey,session}: Props)
     <b>Связь в районе поломки</b>
     <div className="sub">Отметка со слов пользователя, не измерение покрытия. Сообщения и обновления заявки могут задерживаться.</div>
     <div className="sub">Отметка шифруется для текущей сессии и хранится на этом устройстве до подтверждения. Не используйте на общем устройстве без согласия.</div>
-    <label><input type="checkbox" checked={auto} onChange={e=>{autoRef.current=e.target.checked;setAuto(e.target.checked);}}/> Отправлять эту отметку автоматически при восстановлении связи, пока заявка открыта на экране</label>
+    <label><input type="checkbox" checked={auto&&!receiptOnly&&allowNew} disabled={!ready||busy||receiptOnly||!allowNew} onChange={e=>{autoRef.current=e.target.checked;setAuto(e.target.checked);}}/> Отправлять эту отметку автоматически при восстановлении связи, пока заявка открыта на экране</label>
     {!pending && allowNew && (Object.keys(labels) as SignalObservation[]).map(observation =>
       <button key={observation} type="button" className="btn ghost small" disabled={!ready||busy}
         onClick={()=>void run(observation)}>{labels[observation]}</button>)}
     {pending && <>
       <div>{labels[pending.observation]} · {new Date(pending.observedAt).toLocaleString('ru-RU')}</div>
-      <div className="sub">Ожидает подтверждения сервера</div>
+      <div className="sub">{receiptOnly?'Новая отправка недоступна по сроку или правилам. Можно проверить только квитанцию.':'Ожидает подтверждения сервера'}</div>
       <button type="button" className="btn ghost small" disabled={!ready||busy}
-        onClick={()=>void run()}>Отправить / повторить отправку</button>
+        onClick={()=>void run(undefined,receiptOnly)}>{receiptOnly?'Проверить квитанцию':'Отправить / повторить отправку'}</button>
+      {!receiptOnly&&<button type="button" className="btn ghost small" disabled={!ready||busy} onClick={()=>void run(undefined,true)}>Только проверить квитанцию</button>}
     </>}
     {!ready && !recovery && <button type="button" className="btn ghost small" disabled={busy}
       onClick={()=>void inspectRecovery()}>Проверить локальное восстановление</button>}
