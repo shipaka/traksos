@@ -1,7 +1,8 @@
 import type {Queryable} from '../db/index.ts';
+import {readLockedComponentReminderConsent} from './componentReminderPreferenceStore.ts';
 import {active,lockAccounts} from './fleetOrganizationInvitations.ts';
 import type {ComponentReminderSource} from './componentReminderInbox.ts';
-import {componentReminderKey,parseComponentReminderCursor,type ComponentReminderIdentity,type CurrentComponentReminder,type ComponentReminderPreferences} from '../domain/componentReminderPolicy.ts';
+import {componentReminderKey,parseComponentReminderCursor,type ComponentReminderIdentity,type CurrentComponentReminder} from '../domain/componentReminderPolicy.ts';
 import {decodeComponentTaskEvents} from './componentServiceTaskStore.ts';
 import {projectComponentServiceTask,type ComponentTaskScope} from '../domain/componentServiceTask.ts';
 import {decodeFleetComponentEvents} from './fleetComponentStore.ts';
@@ -17,7 +18,7 @@ export interface ReminderDeliveryProof{
    * their canonical writers; null means no delivery. */
   lockEvidence(q:Queryable,identity:ComponentReminderIdentity,context:{ownerId:string;membershipId:string;
     recipientRole:'owner'|'mechanic';vehicleScopeId:string|null;events:readonly ComponentEvent[];asOfMs:number}):
-    Promise<{preferences:ComponentReminderPreferences;odometer:VerifiedComponentOdometer|null}|null>;
+    Promise<{odometer:VerifiedComponentOdometer|null}|null>;
 }
 export class OrganizationComponentReminderSource implements ComponentReminderSource{
   constructor(private readonly proof:ReminderDeliveryProof,private readonly maxReadingAgeMs:number){
@@ -85,13 +86,15 @@ export class OrganizationComponentReminderSource implements ComponentReminderSou
     if(!rows.length||rows.length>10000)return null;
     const events=decodeFleetComponentEvents(rows);
     const evidence=await this.proof.lockEvidence(q,i,{ownerId:org.created_by,membershipId,vehicleScopeId,recipientRole,events,asOfMs:now});
-    if(!evidence||evidence.preferences.inboxEnabled!==true)return null;
+    if(!evidence)return null;
+    const preferences=await readLockedComponentReminderConsent(q,i.organizationId,membershipId,i.recipientId);
+    if(!preferences.inboxEnabled)return null;
     const registry=decodeServiceRegistry(s,events,await readServiceRegistryRows(q,s),now);
     const plan=projectComponentServicePlan({scope:s,events,asOfMs:now,policies:registry.policies,cycles:registry.cycles,
       odometer:evidence.odometer,maxReadingAgeMs:this.maxReadingAgeMs});
     const item=plan.items.find(x=>x.componentId===i.componentId&&x.installationEventId===i.installationEventId&&x.policyRevisionId===i.policyRevisionId);
     if(!item)return null;
-    return {identity:i,asOfMs:now,recipientRole,responsibilityVerified:true,preferences:evidence.preferences,
+    return {identity:i,asOfMs:now,recipientRole,responsibilityVerified:true,preferences,
       item:{componentId:item.componentId,installationEventId:item.installationEventId,policyRevisionId:item.policyRevisionId,label:item.label,
         dueAtMs:item.dueAtMs,time:item.time,km:item.km,status:item.status}};
   }

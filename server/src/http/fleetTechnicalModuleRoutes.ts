@@ -1,4 +1,6 @@
 import type {Router,AuthedCtx} from './router.ts';
+import {registerComponentReminderPreferenceRoutes} from './componentReminderPreferenceRoutes.ts';
+import type {ComponentReminderPreferenceStore} from '../services/componentReminderPreferenceStore.ts';
 import {bad} from './router.ts';
 import type {Db} from '../db/index.ts';
 import {FleetComponentServiceReport} from '../services/fleetComponentServiceReport.ts';
@@ -15,6 +17,7 @@ import {registerFleetComponentReplacementRoutes} from './fleetComponentReplaceme
  * registrars. Deployment owner must verify schema and trusted authority. */
 export function registerFleetTechnicalModuleRoutes(router:Router,db:Db,options:{
   enabled:boolean;schemaVerified:boolean;registry?:ComponentServiceRegistry;maxReadingAgeMs?:number;
+  reminderPreferences?:ComponentReminderPreferenceStore;
   taskStore?:ComponentServiceTaskStore;workspace?:FleetTechnicalWorkspaceReport;
   history?:VehicleTechnicalHistoryReport;replacements?:FleetComponentReplacementReport;
 }){
@@ -31,6 +34,7 @@ export function registerFleetTechnicalModuleRoutes(router:Router,db:Db,options:{
     return registry.append(c.user,{organizationId:c.params.organizationId,vehicleId:c.params.vehicleId,
       componentId:c.params.componentId,installationEventId:c.params.installationEventId},c.body);
   });
+  if(options.reminderPreferences)registerComponentReminderPreferenceRoutes(router,options.reminderPreferences);
   if(options.taskStore)registerComponentServiceTaskRoutes(router,options.taskStore);
   if(options.workspace)registerFleetTechnicalWorkspaceRoutes(router,options.workspace);
   if(options.history)registerVehicleTechnicalHistoryRoutes(router,options.history);
