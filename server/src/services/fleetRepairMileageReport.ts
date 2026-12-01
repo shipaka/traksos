@@ -106,7 +106,7 @@ export class FleetRepairMileageReport {
     });
     if(current.some((g,i)=>fingerprint(g)!==fingerprint(result.grants[i])))
       throw conflict('repair_mileage_scope_changed','Область доступа изменилась. Повторите запрос.');
-    return {asOf,currency:'RUB' as const,periods:r.periods.map((calendar,i)=>({
+    return {ownerId:actor.id,asOf,currency:'RUB' as const,periods:r.periods.map((calendar,i)=>({
       calendar:{...calendar},report:result.reports[i],
     }))};
   }
