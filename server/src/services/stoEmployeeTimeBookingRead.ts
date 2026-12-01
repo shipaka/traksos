@@ -19,6 +19,11 @@ export type StoBookingTimeReadGrant={ownerId:string;fromMs:number;toMs:number;ob
 export interface StoBookingTimeReadAuthority {
   authorize(q:Queryable,actor:StoTimeActor,scope:StoBookingTimeScope):Promise<StoBookingTimeReadGrant|null>;
 }
+/** Interval disclosure is a distinct, owner-only permission. A booking
+ * summary grant never implies permission to inspect detailed work intervals. */
+export interface StoTimeCorrectionEvidencePolicy {
+  allow(q:Queryable,input:{actor:StoTimeActor;scope:StoBookingTimeScope;grant:Readonly<StoBookingTimeReadGrant>}):Promise<boolean>;
+}
 function validGrant(g:StoBookingTimeReadGrant|null):g is StoBookingTimeReadGrant {
   return !!g && id.safeParse(g.ownerId).success && time.safeParse(g.fromMs).success &&
     time.safeParse(g.toMs).success && time.safeParse(g.observedAtMs).success &&
@@ -51,9 +56,13 @@ function checkedEvents(scope:StoBookingTimeScope,rows:readonly Stored[]):StoWork
  * employee-wide totals, actor IDs, correction reasons or raw event data. */
 export function projectStoBookingTime(scope:StoBookingTimeScope,rows:readonly Stored[]) {
   if(rows.length>maximumEvents)throw conflict('sto_time_stream_limit');
+  return bookingProjection(scope,rows).summary;
+}
+function bookingProjection(scope:StoBookingTimeScope,rows:readonly Stored[]) {
+  if(rows.length>maximumEvents)throw conflict('sto_time_stream_limit');
   const projected=projectStoEmployeeWorkTime({...scope,events:checkedEvents(scope,rows)});
   const row=projected.bookings.find(b=>b.bookingId===scope.bookingId);
-  return {
+  const summary={
     ...scope, revision:projected.revision,
     state:row?.state??'not_started' as const,
     recordedClosedMs:row?.recordedClosedMs??0,
@@ -62,6 +71,7 @@ export function projectStoBookingTime(scope:StoBookingTimeScope,rows:readonly St
     finishedAtMs:row?.finishedAtMs??null,
     corrections:row?.corrections??0,
   };
+  return {summary,row};
 }
 export class StoEmployeeTimeBookingRead {
   constructor(private db:Db,private authority:StoBookingTimeReadAuthority) {
@@ -69,6 +79,15 @@ export class StoEmployeeTimeBookingRead {
       throw new Error('STO time read requires PostgreSQL and canonical authority');
   }
   async read(actor:StoTimeActor,raw:unknown) {
+    return (await this.readLocked(actor,raw)).summary;
+  }
+  async readCorrectionEvidence(actor:StoTimeActor,raw:unknown,policy:StoTimeCorrectionEvidencePolicy) {
+    if(typeof policy?.allow!=='function')throw forbidden();
+    const result=await this.readLocked(actor,raw,policy);
+    if(!result.evidence)throw forbidden();
+    return result.evidence;
+  }
+  private async readLocked(actor:StoTimeActor,raw:unknown,detail?:StoTimeCorrectionEvidencePolicy) {
     const scope=parseStoBookingTimeScope(raw);
     if(!id.safeParse(actor?.user?.id).success || actor.user.status!=='active' ||
         !/^[0-9a-f]{64}$/.test(actor.sessionId))throw forbidden();
@@ -92,6 +111,9 @@ export class StoEmployeeTimeBookingRead {
         if(live?.ok!==true)throw forbidden();
         const grant=await this.authority.authorize(q,actor,scope);
         if(!validGrant(grant))throw forbidden();
+        if(detail&&(actor.user.id===scope.employeeId||actor.user.id!==grant.ownerId||
+            !actor.user.roles.includes('service')||
+            await detail.allow(q,{actor,scope,grant:Object.freeze({...grant})})!==true))throw forbidden();
         return grant;
       };
       // Authorize before probing history, even for an empty stream.
@@ -109,7 +131,7 @@ export class StoEmployeeTimeBookingRead {
         from sto_employee_work_time_events where station_id=$1 and employee_id=$2
         order by revision limit 10001`,keys);
       if(rows.length!==n)throw new Error('incomplete STO time history');
-      const result=projectStoBookingTime(scope,rows);
+      const {summary,row:booking}=bookingProjection(scope,rows);
       // Do not disclose work outside the exact accepted historical window.
       // Check even superseded correction evidence, not just projected intervals.
       for(const row of rows) {
@@ -124,7 +146,19 @@ export class StoEmployeeTimeBookingRead {
       const finalGrant=await allowed();
       if(finalGrant.ownerId!==grant.ownerId||finalGrant.fromMs!==grant.fromMs||
           finalGrant.toMs!==grant.toMs||finalGrant.observedAtMs<grant.observedAtMs)throw forbidden();
-      return result;
+      if(!detail)return {summary,evidence:null};
+      if(!booking||booking.state!=='finished'||booking.finishedAtMs===null)
+        throw conflict('sto_time_correction_not_finished');
+      // The write contract accepts at most 256 replacement intervals.
+      // Never truncate the current basis to make it fit.
+      if(booking.intervals.length>256)throw conflict('sto_time_correction_basis_limit');
+      const evidence={
+        ...scope,revision:summary.revision,finishedAtMs:booking.finishedAtMs,
+        recordedClosedMs:booking.recordedClosedMs,corrections:booking.corrections,
+        intervals:booking.intervals.map(i=>({startMs:i.startMs,endMs:i.endMs})),
+        allowedFromMs:grant.fromMs,
+      };
+      return {summary,evidence};
     });
   }
 }
