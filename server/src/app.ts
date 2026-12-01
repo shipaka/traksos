@@ -44,6 +44,8 @@ import { StatsService } from './services/stats.ts';
 import { OpsService } from './services/ops.ts';
 import { OnsiteService } from './services/onsite.ts';
 import { ServiceCenters } from './services/service.ts';
+import { StoPartsWait, type StoWaitAuthority, type StoWaitCustomerAuthority } from './services/stoPartsWait.ts';
+import { registerStoPartsWaitRoutes } from './http/stoPartsWaitRoutes.ts';
 import { PublicPartnerMap } from './services/publicPartnerMap.ts';
 import { FleetService } from './services/fleet.ts';
 import { clientCalendar, performerCalendar } from './services/clientCalendar.ts';
@@ -80,6 +82,8 @@ export interface Deps {
   now?: () => Date;
   /** Server-controlled route ETA, never supplied by a performer or a client. */
   verifiedRoadEta?: VerifiedRoadEta;
+  /** Explicit schema/ACL acceptance; omitted in production composition until approved. */
+  stoPartsWait?: { schemaReady: true; station: StoWaitAuthority; customer: StoWaitCustomerAuthority };
 }
 
 const money = z.number().int().nonnegative();
@@ -170,6 +174,9 @@ export function createApp(d: Deps) {
   centers.onDispute = (p) => moderation.open({ kind: 'dispute', title: p.title, text: p.text, openedBy: p.userId, targetId: p.targetId, bookingId: p.bookingId, ticketId: p.ticketId, priority: 1 });
 
   const r = new Router();
+  const stoPartsWait = !config.sandboxInstance && d.db.driver==='pg' && d.stoPartsWait?.schemaReady===true
+    ? new StoPartsWait(d.db,d.stoPartsWait.station,d.stoPartsWait.customer) : null;
+  if(stoPartsWait) registerStoPartsWaitRoutes(r,stoPartsWait);
   // Public network coverage is opt-in, stationary-only and actually verified.
   // All existing entries default to private; no current mobile performer GPS.
   r.get('/api/public/partner-map', false, () => publicPartnerMap.list());
@@ -1348,7 +1355,14 @@ export function createApp(d: Deps) {
   }), c.body));
   });
   r.get('/api/bookings', true, (c: AuthedCtx) => centers.myBookings(c.user));
-  r.get('/api/bookings/:id', true, (c: AuthedCtx) => centers.booking(c.user, c.params.id));
+  r.get('/api/bookings/:id', true, async (c: AuthedCtx) => {
+    const booking=await centers.booking(c.user,c.params.id);
+    if(!stoPartsWait)return booking;
+    // A failure in this optional source must not break the existing booking card.
+    const side=booking.mine?'station':'customer';
+    const allowed=await stoPartsWait.capability(c.user,c.params.id,side).catch(()=>false);
+    return allowed?{...booking,stoPartsWaitEnabled:true}:booking;
+  });
   r.post('/api/bookings/:id/answer', true, (c: AuthedCtx) => centers.answer(c.user, c.params.id, parse(z.object({ text: z.string().min(2).max(500) }), c.body).text));
   r.post('/api/bookings/:id/cancel', true, (c: AuthedCtx) => centers.cancel(c.user, c.params.id));
   r.post('/api/bookings/:id/confirm', true, (c: AuthedCtx) => centers.confirm(c.user, c.params.id, parse(z.object({
