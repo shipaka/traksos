@@ -2,6 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {localCurrent,requireLocalCurrent,watchLocalFence} from '../../web/src/roadConnectivityLocalFence.ts';
 import {readPending,savePending,clearConfirmed} from '../../web/src/roadConnectivityStore.ts';
+import {deriveRoadNoteKey} from '../../web/src/roadConnectivityCipher.ts';
 import {createNote} from '../../web/src/roadConnectivityNote.ts';
 const scope={accountId:'11111111-1111-4111-8111-111111111111',orderId:'22222222-2222-4222-8222-222222222222'};
 const note=createNote(scope,'weak','33333333-3333-4333-8333-333333333333','2026-11-30T12:00:00.000Z');
@@ -44,7 +45,8 @@ test('a late callback cannot reuse a previous generation after remount',()=>{
 });
 test('all store entrypoints reject revoked context before opening IndexedDB',async()=>{
   const controller=new AbortController();controller.abort();
-  const fence={signal:controller.signal,current:()=>true};
+  const storageKey=await deriveRoadNoteKey('synthetic-session-bearer-0123456789abcdef',scope);
+  const fence={signal:controller.signal,current:()=>true,storageKey};
   await assert.rejects(readPending(scope,fence),/context changed/);
   await assert.rejects(savePending(scope,note,fence),/Invalid local note or session/);
   await assert.rejects(clearConfirmed(scope,note,fence),/context changed/);
