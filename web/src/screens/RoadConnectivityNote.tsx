@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { type ConnectivityNote, type NoteScope, type SignalObservation,
   validScope, scopeKey, createNote, confirmsNote } from '../roadConnectivityNote.ts';
-import { readPending, savePending, clearConfirmed, prepareLocalRecovery, type RoadLocalRecovery, type RoadStorageFence } from '../roadConnectivityStore.ts';
+import { readPending, savePending, clearConfirmed, prepareLocalRecovery, assertRoadLocalSession, type RoadLocalRecovery, type RoadStorageFence } from '../roadConnectivityStore.ts';
 import {localCurrent} from '../roadConnectivityLocalFence.ts';
 import type {RoadLocalSession} from '../roadConnectivitySession.ts';
 type Props = {
@@ -61,6 +61,8 @@ function NoteForScope({scope,allowNew,isCurrent,send,storageKey,session}: Props)
     if(!localCurrent(fence))return;
     const abort = new AbortController(); controller.current = abort;
     try {
+      await assertRoadLocalSession(currentScope.current,fence);
+      if(!localCurrent(fence)||abort.signal.aborted)return;
       const ack = await sendRef.current(note, abort.signal);
       if(!localCurrent(fence)||abort.signal.aborted)return;
       if (!confirmsNote(ack, note)) {
