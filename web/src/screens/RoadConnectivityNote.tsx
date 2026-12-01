@@ -6,6 +6,7 @@ import {localCurrent} from '../roadConnectivityLocalFence.ts';
 import {subscribeRoadLocalWake} from '../roadConnectivityWake.ts';
 import {createRoadRefreshGate,matchesDisplayedPending,samePending} from '../roadConnectivityRefresh.ts';
 import {withRoadCommandLock} from '../roadConnectivityCommandLock.ts';
+import {RoadNetworkError} from '../roadConnectivityNetworkBudget.ts';
 import {createRoadAutoConsent,type RoadAutoAttempt} from '../roadConnectivityAutoConsent.ts';
 import {probeRoadLock,inspectReadOnlyRoadReceipt,type RoadLockSupport} from '../roadConnectivityLockSupport.ts';
 import type {RoadLocalSession} from '../roadConnectivitySession.ts';
@@ -192,9 +193,14 @@ function NoteForScope({scope,allowNew,maxAgeMs,isCurrent,send,storageKey,session
         setPending(remaining);
         setMessage('Сервер подтвердил запись отметки.');
       }
-    } catch {
+    } catch (error) {
       if(localCurrent(fence)){
-        revokeAuto();setPending(null);setReady(false);
+        revokeAuto();
+        if(error instanceof RoadNetworkError&&!acknowledged){
+          setMessage(error.outcomeUnknown?'Результат отправки неизвестен. Проверьте квитанцию по прежней отметке перед повтором.':'Не удалось проверить квитанцию или разрешение сервера. Новая отправка в этой попытке не начата.');
+          gateRef.current?.wake();return;
+        }
+        setPending(null);setReady(false);
         setMessage(acknowledged?'Сервер подтвердил отметку, но локальное состояние не подтверждено. Проверьте локальное восстановление.':'Результат отправки или локального сохранения не подтверждён. Проверьте локальное восстановление перед повтором.');
       }
     } finally { attempt?.signal.removeEventListener('abort',stopAuto);if (controller.current === abort) controller.current = null; }
