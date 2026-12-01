@@ -31,12 +31,12 @@ export class StoBranchWorkspace {
       throw bad('validation', 'Выберите организацию и филиал');
     if (this.db.driver !== 'pg') throw unavailable();
 
-    return this.db.tx(async q => {
+    const snapshot = await this.db.tx(async q => {
       await q.query('set transaction isolation level repeatable read read only');
       const clock = await q.one<{ at: Date }>('select transaction_timestamp() as at');
       const asOf = clock?.at;
       if (!(asOf instanceof Date) || !Number.isFinite(asOf.getTime())) throw unavailable();
-      const actor = await q.one<{ status: string }>('select status from users where id=$1', [actorId]);
+      const actor = await q.one<{ status: string }>(`select status from users where id=$1\n        and deleted_at is null and delete_requested_at is null and admin_preview_until is null`, [actorId]);
       if (actor?.status !== 'active') throw forbidden();
 
       const grants = await this.authority.grants(q, actorId, organizationId, asOf);
@@ -55,6 +55,7 @@ export class StoBranchWorkspace {
 
       // Recheck the authoritative binding against the canonical center; never infer
       // organizational membership from an INN, center name or matching owner alone.
+      const grantFingerprint = this.fingerprint(grants);
       const branches: { centerId: string; name: string; address: string }[] = [];
       for (const grant of grants) {
         const center = await q.one<{ id: string; name: string; address: string }>(
@@ -65,7 +66,7 @@ export class StoBranchWorkspace {
       }
       branches.sort((a,b) => a.centerId.localeCompare(b.centerId));
       if (selectedCenterId === undefined)
-        return { organizationId, asOf: asOf.toISOString(), branches, selected: null };
+        return { grantFingerprint, result: { organizationId, asOf: asOf.toISOString(), branches, selected: null } };
       const grant = grants.find(g => g.centerId === selectedCenterId)!;
       const rows = await q.query<{ status: string; n: string }>(
         `select b.status,count(*)::text as n from service_bookings b
@@ -84,9 +85,38 @@ export class StoBranchWorkspace {
         seen.add(row.status);
         counts[row.status as OperationalStatus] = n;
       }
-      return { organizationId, asOf: asOf.toISOString(), branches,
+      return { grantFingerprint, result: { organizationId, asOf: asOf.toISOString(), branches,
         selected: { centerId: grant.centerId, since: grant.legalPeriodFrom.toISOString(),
-          coverage: 'current_legal_period_operational_only' as const, counts } };
+          coverage: 'current_legal_period_operational_only' as const, counts } } };
     });
+    // Fresh transaction: the first snapshot cannot see a concurrent revocation.
+    // Compare the entire authorized scope, not just the selected branch.
+    await this.db.tx(async q => {
+      await q.query('set transaction isolation level repeatable read read only');
+      const clock = await q.one<{ at: Date }>('select transaction_timestamp() as at');
+      const asOf = clock?.at;
+      if (!(asOf instanceof Date) || !Number.isFinite(asOf.getTime())) throw unavailable();
+      const actor = await q.one<{status:string}>(`select status from users where id=$1
+        and deleted_at is null and delete_requested_at is null and admin_preview_until is null`,[actorId]);
+      if (actor?.status !== 'active') throw forbidden();
+      const current = await this.authority.grants(q,actorId,organizationId,asOf);
+      if (!Array.isArray(current) || current.length > 50 ||
+          current.some(g => g.validUntil !== null && (!(g.validUntil instanceof Date) || g.validUntil <= asOf)) ||
+          this.fingerprint(current) !== snapshot.grantFingerprint) throw forbidden();
+      for (const grant of current) {
+        const binding = await q.one<{id:string}>('select id from service_centers where id=$1 and owner_id=$2',
+          [grant.centerId,grant.centerOwnerId]);
+        if (binding?.id !== grant.centerId) throw forbidden();
+      }
+    });
+    return snapshot.result;
+  }
+
+  private fingerprint(grants:readonly StoBranchGrant[]) {
+    return JSON.stringify(grants.map(g => [
+      g.actorId,g.organizationId,g.centerId,g.centerOwnerId,
+      g.legalPeriodFrom instanceof Date ? g.legalPeriodFrom.toISOString() : null,
+      g.validUntil instanceof Date ? g.validUntil.toISOString() : g.validUntil,
+    ]).sort((a,b)=>String(a[2]).localeCompare(String(b[2]))));
   }
 }
