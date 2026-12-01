@@ -136,6 +136,8 @@ jobs:
           /tmp/traksos-passive-session-tests
           g++ -std=c++11 -Wall -Wextra -Werror -pedantic -Iinclude tools/test_mini_passive_pages.cpp -o /tmp/traksos-passive-pages-tests
           /tmp/traksos-passive-pages-tests
+          g++ -std=c++11 -Wall -Wextra -Werror -pedantic -Iinclude tools/test_mini_passive_page_channel.cpp -o /tmp/traksos-passive-channel-tests
+          /tmp/traksos-passive-channel-tests
       - name: Build USB-only BLE bench firmware
         working-directory: mini-diagnostic/firmware
         run: pio run -e esp32_bench_ble

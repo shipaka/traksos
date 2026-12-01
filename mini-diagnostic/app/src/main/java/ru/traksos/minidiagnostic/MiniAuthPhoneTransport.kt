@@ -77,6 +77,16 @@ internal class MiniAuthPhoneTransport(id:ByteArray,key:SecretKey,private val sta
             }
         }finally{body.fill(0)}
     }
+    // Called only by a separate passive connection owner after local fixture
+    // approval and isolation. Never called by the existing USB bench GATT plan.
+    fun beginPassiveDownload(now:Long,path:MiniPassivePath):MiniPassiveGattPlan?{
+        if(phase!=Phase.HEARTBEAT_READY||beats==0||captureCount!=0||!tick(now)){
+            close();return null
+        }
+        val download=heartbeat?.beginPassiveTransfer(now,path)?:run{close();return null}
+        close()
+        return MiniPassiveGattPlan(download)
+    }
     fun finishCaptureReview():MiniBenchCaptureReport? {
         if(phase!=Phase.HEARTBEAT_READY||beats!=3||captureCount!=2)return null
         return captures.finish()
