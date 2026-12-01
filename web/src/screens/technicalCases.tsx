@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { get, post } from '../api.ts';
 import { Back, useMe } from '../ui.tsx';
+import { EcuIndexAdminPanel } from './techbaseEcuAdminPanel.tsx';
 
 interface RepairCase {
   id: string; make: string; model: string; production_year: number|null;
@@ -198,6 +199,7 @@ export function TechnicalCasesReview() {
   return <main>
     <Back to="tech/codes" />
     <h1>Модерация технических кейсов</h1>
+    {me?.id && <EcuIndexAdminPanel key={identity} actorId={me.id} />}
     <p className="sub">Проверяй фактическую применяемость и происхождение информации. Отклоняй неподтверждённые решения, чужие документы и персональные данные.</p>
     {error&&<div className="banner warn" role="alert">{error}
       <button type="button" className="btn ghost small" disabled={loading||!!reviewingId}

@@ -27,12 +27,27 @@ export class TechbaseEcuIndexAdmin {
     const s=await q.one<State>('select generation,active_id from techbase_ecu_index_state where singleton=true'+(lock?' for update':''));
     if(!s)throw Error('ecu_index_state_missing');return s;
   }
-  async submit(actor:AuthUser,requestId:string,raw:unknown){
+  async available(actor:AuthUser):Promise<boolean>{
+    try{return await this.db.tx(async q=>{await this.staff(q,actor);await this.state(q);return true;});}
+    catch{return false;}
+  }
+  async preview(actor:AuthUser,raw:unknown){
+    return this.db.tx(async q=>{
+      await this.staff(q,actor);
+      const state=await this.state(q);
+      try{
+        const snapshot=buildEcuSnapshot(raw,this.today());
+        return {snapshot,digest:snapshotDigest(snapshot),generation:state.generation,activeId:state.active_id};
+      }catch{throw bad('invalid_ecu_snapshot','Проверьте номера, источники и права на материалы');}
+    });
+  }
+  async submit(actor:AuthUser,requestId:string,raw:unknown,expectedDigest:string){
     return this.db.tx(async q=>{
       await this.staff(q,actor);
       let snapshot;
       try{snapshot=buildEcuSnapshot(raw,this.today());}catch{throw bad('invalid_ecu_snapshot','Проверьте номера, источники и права на материалы');}
       const hash=snapshotDigest(snapshot),request=id(requestId),candidate=randomUUID();
+      if(hash!==expectedDigest)throw conflict('preview_changed','Повторите предпросмотр');
       const saved=await q.one<{id:string;payload_digest:string}>(
         'insert into techbase_ecu_snapshots(id,request_id,author_id,payload,payload_digest) values($1,$2,$3,$4::jsonb,$5) on conflict(author_id,request_id) do nothing returning id,payload_digest',
         [candidate,request,actor.id,JSON.stringify(snapshot),hash]);

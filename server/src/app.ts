@@ -20,6 +20,8 @@ import { ReferralService } from './services/referral.ts';
 import { financeGuide, type FinanceRole } from './domain/economicsGuide.ts';
 import { techBaseAudience, techBaseForRoles } from './domain/techbase.ts';
 import { registerTechbaseEcuRoutes, ecuLookupAvailable, type EcuLookupDeps } from './http/techbaseEcuRoutes.ts';
+import { registerTechbaseEcuAdminRoutes } from './http/techbaseEcuAdminRoutes.ts';
+import { TechbaseEcuIndexAdmin } from './services/techbaseEcuIndexAdmin.ts';
 import { ProfilesService } from './services/profiles.ts';
 import { OrdersService } from './services/orders.ts';
 import { OrderPhotosService } from './services/orderPhotos.ts';
@@ -83,6 +85,8 @@ export interface Deps {
   verifiedRoadEta?: VerifiedRoadEta;
   /** Optional, server-composed approved ECU index and live rights. Default off. */
   techbaseEcuLookup?: EcuLookupDeps;
+  /** Explicit candidate schema-readiness attestation, never from a request. */
+  techbaseEcuAdminSchemaReady?: boolean;
 }
 
 const money = z.number().int().nonnegative();
@@ -173,6 +177,11 @@ export function createApp(d: Deps) {
   centers.onDispute = (p) => moderation.open({ kind: 'dispute', title: p.title, text: p.text, openedBy: p.userId, targetId: p.targetId, bookingId: p.bookingId, ticketId: p.ticketId, priority: 1 });
 
   const r = new Router();
+  const ecuAdmin = d.techbaseEcuAdminSchemaReady === true && !config.sandboxInstance && d.db.driver === 'pg'
+    ? new TechbaseEcuIndexAdmin(d.db, now) : null;
+  r.get('/api/admin/techbase/ecu-capability', ['admin'], async (c: AuthedCtx) =>
+    ({ enabled: ecuAdmin ? await ecuAdmin.available(c.user) : false }));
+  if (ecuAdmin) registerTechbaseEcuAdminRoutes(r,ecuAdmin);
   // Public network coverage is opt-in, stationary-only and actually verified.
   // All existing entries default to private; no current mobile performer GPS.
   r.get('/api/public/partner-map', false, () => publicPartnerMap.list());
