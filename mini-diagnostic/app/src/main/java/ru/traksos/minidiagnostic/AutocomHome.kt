@@ -6,6 +6,8 @@ import android.bluetooth.BluetoothDevice
 import android.bluetooth.BluetoothManager
 import android.bluetooth.BluetoothSocket
 import android.content.Context
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
@@ -172,7 +174,7 @@ private class SppProbe(context: Context) {
 fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     val context = LocalContext.current
     val probe = remember { SppProbe(context) }
-    var benchState by remember { mutableStateOf(MiniBenchState()) }
+    var benchState by remember { mutableStateOf(MiniBenchState().select(MiniAdapterKind.AUTOCOM)) }
     val adapterKind=benchState.adapter
     var ownBenchOpen by remember { mutableStateOf(false) }
     var devices by remember { mutableStateOf(emptyList<BluetoothDevice>()) }
@@ -192,19 +194,46 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     var partCatalogOpen by remember { mutableStateOf(false) }
     var gapsOpen by remember { mutableStateOf(false) }
     var miniAccountOpen by remember { mutableStateOf(false) }
-    fun refresh() {
-        benchState=benchState.select(benchState.adapter)
-        devices = runCatching { probe.paired() }.getOrDefault(emptyList())
-        selected = null
-        status = if (devices.isEmpty()) "Нет сопряжённых устройств или Bluetooth выключен" else "Выберите именно ваш Autocom"
-    }
-    val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
-        if (adapterKind == MiniAdapterKind.AUTOCOM) {
-            if (it) refresh() else status = "Нет разрешения на Bluetooth"
-        }
-    }
+    var advanced by remember { mutableStateOf(false) }
+    var makerMenu by remember { mutableStateOf(false) }
+    var familyMenu by remember { mutableStateOf(false) }
+    var liveInfo by remember { mutableStateOf(false) }
     fun allowed() = Build.VERSION.SDK_INT < 31 ||
         context.checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED
+    fun refresh() {
+        if (busy || benchState.adapter != MiniAdapterKind.AUTOCOM) return
+        benchState=benchState.select(benchState.adapter)
+        val old = selected
+        selected = null
+        devices = emptyList()
+        if (!allowed()) { status = "Разрешите доступ к ближайшим устройствам"; return }
+        val found = runCatching { probe.paired() }
+        devices = found.getOrDefault(emptyList())
+        selected = devices.firstOrNull { it == old }
+        status = when {
+            found.isFailure -> "Не удалось получить устройства Bluetooth. Проверьте разрешение и повторите."
+            devices.isEmpty() -> "Нет сопряжённых устройств. Включите Bluetooth и выполните сопряжение в настройках."
+            selected != null -> "Адаптер выбран. Выполните проверку связи."
+            else -> "Выберите свой Autocom в списке ниже."
+        }
+    }
+    val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+        if (benchState.adapter == MiniAdapterKind.AUTOCOM) {
+            if (it) refresh() else { devices = emptyList(); selected = null; status = "Доступ к Bluetooth не разрешён. Разрешите «Ближайшие устройства» в настройках приложения." }
+        }
+    }
+    val settings = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        if (benchState.adapter == MiniAdapterKind.AUTOCOM && !busy) {
+            if (allowed()) refresh() else permission.launch(Manifest.permission.BLUETOOTH_CONNECT)
+        }
+    }
+    LaunchedEffect(adapterKind) {
+        if (adapterKind == MiniAdapterKind.AUTOCOM && allowed()) refresh()
+    }
+    fun cancelProbe() {
+        probe.stop(); benchState=benchState.cancel(); busy=false; status="Проверка отменена. Сокет закрыт."
+    }
+    BackHandler(enabled = busy) { cancelProbe() }
     DisposableEffect(probe) {
         val lifecycle=(context as? ComponentActivity)?.lifecycle
         val observer=LifecycleEventObserver { _,event ->
@@ -218,6 +247,13 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         lifecycle?.addObserver(observer)
         onDispose { lifecycle?.removeObserver(observer);probe.stop() }
     }
+    if (liveInfo) AlertDialog(
+        onDismissRequest = { liveInfo = false },
+        title = { Text("Чтение ошибок автомобиля") },
+        text = { Text("Активное чтение ЭБУ ещё не подтверждено и недоступно. Сейчас можно проверить Bluetooth и данные изолированного Autocom, либо разобрать ранее записанный диагностический ответ. Данные стенда не являются ошибками КамАЗа.") },
+        confirmButton = { TextButton(onClick = { liveInfo = false; if (kind == VehicleKind.TRUCK) offlineOpen = true else routeReviewOpen = true }) { Text("Разобрать запись") } },
+        dismissButton = { TextButton(onClick = { liveInfo = false }) { Text("Закрыть") } }
+    )
     if (metadataConfirm) AlertDialog(
         onDismissRequest = { metadataConfirm = false },
         title = { Text("Активная проверка Autocom на стенде") },
@@ -285,7 +321,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Image(painterResource(R.drawable.traksos_logo), "TrakSOS", Modifier.fillMaxWidth().height(42.dp))
         Text("Mini Diagnostic", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-        Text("Выберите адаптер",fontWeight = FontWeight.Bold)
+        Text("1. Выберите адаптер",fontWeight = FontWeight.Bold)
         MiniAdapterKind.entries.forEach { option ->
             OutlinedButton(onClick={
                 if(adapterKind!=option) {
@@ -296,16 +332,20 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 Text((if(adapterKind==option) "✓ " else "")+option.title+" · "+option.transport)
             }
         }
-        Text("Экспериментальная проверка связи. Реальное чтение ЭБУ пока заблокировано.")
+        Text("Тестовая версия · проверка связи на стенде", style = MaterialTheme.typography.bodyMedium)
         if(adapterKind==MiniAdapterKind.TRAKSOS) {
             Text("Стендовая проверка собственного ESP32 без подключения к автомобилю.")
             OutlinedButton(onClick={ownBenchOpen=true},modifier=Modifier.fillMaxWidth()) { Text("Проверить TrakSOS Mini (BLE)") }
         }
         if(adapterKind==MiniAdapterKind.AUTOCOM) {
-        OutlinedButton(onClick = { context.startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS)) },
-            enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text("Сопряжение в настройках Android") }
+        Text("2. Подключение Bluetooth", fontWeight = FontWeight.Bold)
+        OutlinedButton(onClick = {
+            runCatching { settings.launch(Intent(Settings.ACTION_BLUETOOTH_SETTINGS)) }
+                .onFailure { status = "Не удалось открыть настройки. Откройте Bluetooth вручную." }
+        }, enabled = !busy, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Открыть настройки Bluetooth") }
         Button(onClick = { if (allowed()) refresh() else permission.launch(Manifest.permission.BLUETOOTH_CONNECT) },
-            enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text("Найти сопряжённые адаптеры") }
+            enabled = !busy, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Обновить список адаптеров") }
+        if (devices.isEmpty()) Text("После сопряжения вернитесь сюда и обновите список.", style = MaterialTheme.typography.bodySmall)
         devices.forEach { device ->
             val label = if (allowed()) runCatching { (device.name ?: "Без имени") + " · " + device.address }
                 .getOrDefault("Устройство") else "Устройство"
@@ -314,8 +354,10 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 Text((if (selected == device) "✓ " else "") + label)
             }
         }
-        Button(onClick = {
-            val device = selected ?: return@Button
+        Text("3. Проверка адаптера", fontWeight = FontWeight.Bold)
+        if (selected == null) Text("Сначала выберите сопряжённый Autocom.", style = MaterialTheme.typography.bodySmall)
+        OutlinedButton(onClick = {
+            val device = selected ?: return@OutlinedButton
             busy = true
             status = "Проверка SPP…"
             benchState=benchState.begin()
@@ -327,18 +369,35 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         }, enabled = selected != null && !busy && allowed(), modifier = Modifier.fillMaxWidth()) {
             Text("Проверить Bluetooth (без команд)")
         }
-        OutlinedButton(onClick = { listenConfirm = true },
-            enabled = selected != null && !busy && allowed(), modifier = Modifier.fillMaxWidth()) {
-            Text("Пассивный приём на стенде")
-        }
-        OutlinedButton(onClick = { metadataConfirm = true },
-            enabled = selected != null && !busy && allowed(), modifier = Modifier.fillMaxWidth()) {
+        Button(onClick = { metadataConfirm = true },
+            enabled = selected != null && !busy && allowed(), modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
             Text("Прочитать данные Autocom (стенд)")
         }
-        if (busy) TextButton(onClick = { probe.stop(); benchState=benchState.cancel(); busy = false; status = "Отменено" }) { Text("Отменить") }
-        SelectionContainer { Text(status) }
-        OutlinedButton(onClick = { benchOpen = true }, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
-            Text("Разбор записанного обмена Autocom")
+        Card(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("Результат проверки", fontWeight = FontWeight.Bold)
+                if (busy) LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                SelectionContainer { Text(status) }
+                if (busy) OutlinedButton(onClick = { cancelProbe() }, modifier = Modifier.fillMaxWidth()) { Text("Отменить проверку") }
+                if (!busy && benchState.result != null) {
+                    var copied by remember(status) { mutableStateOf(false) }
+                    TextButton(onClick = {
+                        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+                        if (clipboard != null) {
+                            clipboard.setPrimaryClip(ClipData.newPlainText("TrakSOS Autocom", status))
+                            copied = true
+                        }
+                    }) { Text(if (copied) "Отчёт скопирован" else "Скопировать отчёт") }
+                }
+            }
+        }
+        TextButton(onClick = { advanced = !advanced }, enabled = !busy) {
+            Text(if (advanced) "Скрыть дополнительные проверки" else "Дополнительные проверки")
+        }
+        if (advanced) {
+            OutlinedButton(onClick = { listenConfirm = true },
+                enabled = selected != null && !busy && allowed(), modifier = Modifier.fillMaxWidth()) { Text("Пассивный приём на стенде") }
+            OutlinedButton(onClick = { benchOpen = true }, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text("Разбор записанного обмена Autocom") }
         }
         }
         benchState.result?.let { last ->
@@ -347,7 +406,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             Text("Это не открытый сеанс и не подтверждение связи с ЭБУ.")
         }
         HorizontalDivider()
-        Text("Выберите тип техники", fontWeight = FontWeight.Bold)
+        Text("4. Выберите технику", fontWeight = FontWeight.Bold)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             VehicleKind.entries.forEach { option ->
                 OutlinedButton(onClick = { kind = option; maker = null; family = null },
@@ -358,12 +417,28 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         }
         if (kind == VehicleKind.TRUCK) {
             Text("Марка грузовика")
-            TruckCatalog.candidates.forEach { item ->
-                OutlinedButton(onClick = { maker = item; family = null }, modifier = Modifier.fillMaxWidth()) {
-                    Text((if (maker == item) "✓ " else "") + item.maker)
+            Box(Modifier.fillMaxWidth()) {
+                OutlinedButton(onClick = { makerMenu = true }, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
+                    Text((maker?.maker ?: "Выбрать марку") + " ▾")
                 }
-                if (maker == item) item.families.forEach { model ->
-                    TextButton(onClick = { family = model }) { Text((if (family == model) "✓ " else "") + model) }
+                DropdownMenu(expanded = makerMenu, onDismissRequest = { makerMenu = false }, modifier = Modifier.heightIn(max = 360.dp)) {
+                    TruckCatalog.candidates.forEach { item ->
+                        DropdownMenuItem(text = { Text(item.maker) }, onClick = {
+                            maker = item; family = null; makerMenu = false
+                        })
+                    }
+                }
+            }
+            maker?.let { item ->
+                Box(Modifier.fillMaxWidth()) {
+                    OutlinedButton(onClick = { familyMenu = true }, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
+                        Text((family ?: "Выбрать семейство") + " ▾")
+                    }
+                    DropdownMenu(expanded = familyMenu, onDismissRequest = { familyMenu = false }, modifier = Modifier.heightIn(max = 360.dp)) {
+                        item.families.forEach { model ->
+                            DropdownMenuItem(text = { Text(model) }, onClick = { family = model; familyMenu = false })
+                        }
+                    }
                 }
             }
             Text("Выбор модели не подтверждает совместимость. Профили ЭБУ ещё проверяются.")
@@ -383,7 +458,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         }
         OutlinedButton(onClick={miniAccountOpen=true},enabled=!busy,modifier=Modifier.fillMaxWidth()){Text("Подписка и личный кабинет")}
         MiniReleaseButton(enabled=!busy)
-        Button(onClick = {}, enabled = false, modifier = Modifier.fillMaxWidth()) { Text("Чтение ЭБУ — пока недоступно") }
+        OutlinedButton(onClick = { liveInfo = true }, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text("Чтение ЭБУ — статус готовности") }
         Text("Справочники и офлайн-разбор доступны без адаптера. Демо и стендовые проверки не являются реальной диагностикой.")
     }
 }
