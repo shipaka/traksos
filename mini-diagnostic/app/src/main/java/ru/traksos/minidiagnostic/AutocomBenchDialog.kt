@@ -9,14 +9,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
 @Composable
-fun AutocomBenchDialog(onClose: () -> Unit) {
+fun AutocomBenchDialog(liveMetadata:BenchCaptureReview?=null,onClose: () -> Unit) {
     var capture by remember { mutableStateOf("") }
     var timedOpen by remember { mutableStateOf(false) }
     var transport by remember { mutableStateOf(BenchCaptureTransport.UNKNOWN) }
     var review by remember { mutableStateOf<BenchCaptureReview?>(null) }
     var usbCapture by remember { mutableStateOf("") }
     var bluetoothCapture by remember { mutableStateOf("") }
-    var comparison by remember { mutableStateOf<BenchComparison?>(null) }
+    var comparison by remember(liveMetadata) { mutableStateOf<BenchComparison?>(null) }
+    var useLive by remember(liveMetadata){mutableStateOf(liveMetadata!=null)}
     if(timedOpen) {
         AutocomTimedTraceDialog { timedOpen=false }
         return
@@ -49,14 +50,22 @@ fun AutocomBenchDialog(onClose: () -> Unit) {
                 OutlinedTextField(value=usbCapture,onValueChange={
                     if(it.length<=8192) { usbCapture=it; comparison=null }
                 },label={ Text("Фрагмент USB") },minLines=2,maxLines=5,modifier=Modifier.fillMaxWidth())
-                OutlinedTextField(value=bluetoothCapture,onValueChange={
+                if(liveMetadata!=null) {
+                    Row {
+                        Checkbox(checked=useLive,onCheckedChange={useLive=it;comparison=null})
+                        Text("Использовать результат последней полной Bluetooth-проверки")
+                    }
+                    if(useLive)Text("Данные адаптера находятся только в памяти. Серийный номер в результате сверки не выводится.")
+                }
+                if(!useLive) OutlinedTextField(value=bluetoothCapture,onValueChange={
                     if(it.length<=8192) { bluetoothCapture=it; comparison=null }
                 },label={ Text("Фрагмент Bluetooth") },minLines=2,maxLines=5,modifier=Modifier.fillMaxWidth())
                 OutlinedButton(onClick={
                     comparison=AutocomBenchComparison.compare(
                         AutocomBenchCapture.review(usbCapture,BenchCaptureTransport.USB),
-                        AutocomBenchCapture.review(bluetoothCapture,BenchCaptureTransport.BLUETOOTH))
-                },enabled=usbCapture.isNotBlank() && bluetoothCapture.isNotBlank(),modifier=Modifier.fillMaxWidth()) { Text("Сопоставить записи") }
+                        if(useLive) liveMetadata ?: AutocomBenchCapture.review("",BenchCaptureTransport.BLUETOOTH)
+                        else AutocomBenchCapture.review(bluetoothCapture,BenchCaptureTransport.BLUETOOTH))
+                },enabled=usbCapture.isNotBlank() && (if(useLive)liveMetadata!=null else bluetoothCapture.isNotBlank()),modifier=Modifier.fillMaxWidth()) { Text("Сопоставить записи") }
                 comparison?.let { compared ->
                     Text(when(compared.outcome) {
                         BenchComparisonOutcome.MATCHING_OBSERVATIONS -> "Метаданные совпадают; требуется стендовая проверка"
@@ -64,7 +73,7 @@ fun AutocomBenchDialog(onClose: () -> Unit) {
                         BenchComparisonOutcome.INCOMPLETE -> "Недостаточно чистых данных"
                     })
                     compared.notes.forEach { Text(it) }
-                    Text("Транспорт и происхождение записей указываются вручную; живой обмен не подтверждён.")
+                    Text(if(useLive) "Bluetooth получен в текущей стендовой проверке; источник USB указан вручную. Связь с ЭБУ не подтверждена." else "Транспорт и происхождение записей указываются вручную; живой обмен не подтверждён.")
                 }
                 review?.let { result ->
                     Text("Наблюдений: "+result.observations.size+" · пропущено: "+result.ignored)
@@ -75,7 +84,7 @@ fun AutocomBenchDialog(onClose: () -> Unit) {
                             BenchMetaKey.FIRMWARE -> "Версия прошивки (кандидат)"
                             BenchMetaKey.VOLTAGE -> "Напряжение (сотые доли В)"
                         }
-                        Text(label+": "+observation.value+(observation.prefix?.let { " · префикс $it" } ?: ""))
+                        Text(label+": "+(if(observation.key==BenchMetaKey.SERIAL)"скрыт" else observation.value)+(observation.prefix?.let { " · префикс $it" } ?: ""))
                     }
                     result.issues.forEach { Text("Замечание: "+it) }
                     Text("Результат не доказывает подлинность устройства, совместимость Bluetooth или возможность чтения ЭБУ. Данные не сохраняются после закрытия окна.")

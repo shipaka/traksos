@@ -52,7 +52,7 @@ private class SppProbe(context: Context) {
         runCatching { active?.close() }
         active = null
     }
-    fun start(device: BluetoothDevice, listen: Boolean = false, metadata: Boolean = false, progress: (String) -> Unit = {}, result: (MiniBenchResult) -> Unit) {
+    fun start(device: BluetoothDevice, listen: Boolean = false, metadata: Boolean = false, progress: (String) -> Unit = {}, onMetadata: (BenchCaptureReview) -> Unit = {}, result: (MiniBenchResult) -> Unit) {
         require(!(listen && metadata))
         stop()
         val token = epoch
@@ -91,6 +91,7 @@ private class SppProbe(context: Context) {
         }
         handler.postDelayed(timeout, 15000L)
         Thread {
+            var observed: BenchCaptureReview? = null
             var connected = false
             var connectionInfo = before
             val message = try {
@@ -110,7 +111,7 @@ private class SppProbe(context: Context) {
                 }
                 report(connectionInfo)
                 if (!socket.isConnected) MiniBenchResult(MiniBenchOutcome.FAILED,"SPP недоступен или соединение отклонено")
-                else if (metadata) metadataReceive(socket, { token == epoch }) { report(connectionInfo + "\n" + it) }
+                else if (metadata) metadataReceive(socket, { token == epoch }, { observed=it }) { report(connectionInfo + "\n" + it) }
                 else if (!listen) MiniBenchResult(MiniBenchOutcome.SPP_CONNECTED,"SPP соединение проверено. Сокет закрыт; команды не отправлялись.")
                 else MiniBenchResult(MiniBenchOutcome.SPP_PASSIVE,passiveReceive(socket))
             } catch (_: SecurityException) {
@@ -118,7 +119,11 @@ private class SppProbe(context: Context) {
             } catch (_: Exception) {
                 MiniBenchResult(MiniBenchOutcome.FAILED,AutocomSppInfo.failure(connected,metadata))
             }
-            handler.post { finish(message.copy(message = connectionInfo + "\n" + message.message)) }
+            handler.post {
+                if(token==epoch && message.outcome==MiniBenchOutcome.SPP_CONNECTED)
+                    observed?.let(onMetadata)
+                finish(message.copy(message = connectionInfo + "\n" + message.message))
+            }
         }.start()
     }
 
@@ -129,7 +134,8 @@ private class SppProbe(context: Context) {
 
     // Experimental USB-observed metadata requests over SPP. Isolated VCI only.
     // No handshake, relay, bus configuration, arbitrary TX, ECU request or retry.
-    private fun metadataReceive(socket: BluetoothSocket, current: () -> Boolean, report: (String) -> Unit): MiniBenchResult {
+    private fun metadataReceive(socket: BluetoothSocket, current: () -> Boolean, onComplete: (BenchCaptureReview) -> Unit, report: (String) -> Unit): MiniBenchResult {
+        val observations=mutableListOf<BenchMetaObservation>()
         val log = mutableListOf("Стенд Autocom: SPP подключён", "Тайм-аут ответа: 2200 мс; данные ECU не запрашиваются.")
         fun finish(reason: String, complete: Boolean = false) = MiniBenchResult(
             if (complete) MiniBenchOutcome.SPP_CONNECTED else MiniBenchOutcome.FAILED,
@@ -174,7 +180,12 @@ private class SppProbe(context: Context) {
                     return finish("Остановлено: " + (snap.failure?.name ?: "неизвестный ответ"))
                 Thread.sleep(100)
                 if (input.available() != 0) return finish("Остановлено: дополнительные данные после ответа")
+                observations.add(observation)
             }
+            if(!current()||!socket.isConnected)return finish("Проверка прервана")
+            val verified=AutocomLiveComparison.complete(observations)
+                ?:return finish("Неполный набор метаданных")
+            onComplete(verified)
             return finish("Все четыре ответа метаданных получены.", complete = true)
         } catch (_: Exception) {
             return finish("Обмен прерван; автоматического повтора нет.")
@@ -219,6 +230,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     var status by remember { mutableStateOf("Соединение не проверено") }
     var lastMode by remember { mutableStateOf("link") }
     var lastReport by remember { mutableStateOf("") }
+    var liveMetadata by remember { mutableStateOf<BenchCaptureReview?>(null) }
     var busy by remember { mutableStateOf(false) }
     var kind by remember { mutableStateOf(VehicleKind.TRUCK) }
     var maker by remember { mutableStateOf<TruckCandidate?>(null) }
@@ -244,6 +256,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     fun refresh() {
         if (busy || benchState.adapter != MiniAdapterKind.AUTOCOM) return
         benchState=benchState.select(benchState.adapter)
+        liveMetadata = null
         val old = selected
         selected = null
         devices = emptyList()
@@ -264,7 +277,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     }
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
         if (benchState.adapter == MiniAdapterKind.AUTOCOM) {
-            if (it) refresh() else { devices = emptyList(); selected = null; status = "Доступ к Bluetooth не разрешён. Разрешите «Ближайшие устройства» в настройках приложения." }
+            if (it) refresh() else { liveMetadata=null; devices = emptyList(); selected = null; status = "Доступ к Bluetooth не разрешён. Разрешите «Ближайшие устройства» в настройках приложения." }
         }
     }
     val settings = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
@@ -276,7 +289,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         if (adapterKind == MiniAdapterKind.AUTOCOM && allowed()) refresh()
     }
     fun cancelProbe() {
-        probe.stop(); benchState=benchState.cancel(); busy=false
+        probe.stop(); liveMetadata=null; benchState=benchState.cancel(); busy=false
         lastReport = status + "\nПроверка отменена. Сокет закрыт."
         status = lastReport
     }
@@ -284,6 +297,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         if (busy) return
         val device = selected ?: run { status = "Выберите сопряжённый Autocom."; return }
         if (!allowed()) { status = "Разрешите доступ к Bluetooth."; return }
+        liveMetadata = null
         lastMode = mode
         lastReport = ""
         busy = true
@@ -293,6 +307,8 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         probe.start(device, listen = mode == "passive", metadata = mode == "metadata",
             progress = { message ->
                 if (busy && benchState.epoch == token) status = message
+            }, onMetadata={ review ->
+                if (busy && benchState.epoch==token && selected==device && mode=="metadata") liveMetadata=review
             }) { reply ->
             val next = benchState.complete(token, MiniAdapterKind.AUTOCOM, reply)
             if (next != benchState) {
@@ -306,6 +322,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         val observer=LifecycleEventObserver { _,event ->
             if(event==Lifecycle.Event.ON_STOP){
                 probe.stop()
+                liveMetadata=null
                 if(benchState.adapter==MiniAdapterKind.AUTOCOM && busy){
                     benchState=benchState.cancel();busy=false;lastReport=status+"\nПроверка остановлена: приложение свёрнуто.";status=lastReport
                 }
@@ -350,7 +367,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             benchState=benchState.complete(benchState.epoch,MiniAdapterKind.TRAKSOS,reply)
         }) { ownBenchOpen=false;benchState=benchState.cancel() }
     }
-    if (benchOpen && adapterKind == MiniAdapterKind.AUTOCOM) AutocomBenchDialog { benchOpen = false }
+    if (benchOpen && adapterKind == MiniAdapterKind.AUTOCOM) AutocomBenchDialog(liveMetadata=liveMetadata) { benchOpen = false }
     if (miniAccountOpen) MiniAccountDialog { miniAccountOpen=false }
     if (gapsOpen) MiniGapDialog(kind){gapsOpen=false}
     if (partCatalogOpen) MiniPartCatalogDialog(kind) { partCatalogOpen=false }
@@ -374,7 +391,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         MiniAdapterKind.entries.forEach { option ->
             OutlinedButton(onClick={
                 if(adapterKind!=option) {
-                    probe.stop(); busy=false; selected=null; devices=emptyList(); status="Соединение не проверено"
+                    probe.stop(); liveMetadata=null; busy=false; selected=null; devices=emptyList(); status="Соединение не проверено"
                     ownBenchOpen=false; benchOpen=false; listenConfirm=false; metadataConfirm=false; benchState=benchState.select(option)
                 }
             },enabled=!busy,modifier=Modifier.fillMaxWidth()) {
@@ -398,7 +415,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         devices.forEach { device ->
             val label = if (allowed()) runCatching { (device.name ?: "Без имени") + " · " + device.address }
                 .getOrDefault("Устройство") else "Устройство"
-            OutlinedButton(onClick = { selected = device; benchState=benchState.select(adapterKind); status = "Адаптер выбран. Выполните проверку связи."; lastReport = "" },
+            OutlinedButton(onClick = { selected = device; liveMetadata=null; benchState=benchState.select(adapterKind); status = "Адаптер выбран. Выполните проверку связи."; lastReport = "" },
                 enabled = !busy, modifier = Modifier.fillMaxWidth()) {
                 Text((if (selected == device) "✓ " else "") + label)
             }
@@ -421,6 +438,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 SelectionContainer { Text(status) }
                 if (busy) OutlinedButton(onClick = { cancelProbe() }, modifier = Modifier.fillMaxWidth()) { Text("Отменить проверку") }
                 if (!busy && benchState.result != null) {
+                    if(liveMetadata!=null) OutlinedButton(onClick={benchOpen=true},modifier=Modifier.fillMaxWidth()){Text("Сравнить полученные данные с USB")}
                     if (selected != null && allowed() && benchState.result?.outcome in listOf(MiniBenchOutcome.FAILED, MiniBenchOutcome.CANCELLED)) {
                         OutlinedButton(onClick = {
                             when (lastMode) { "metadata" -> metadataConfirm = true; "passive" -> listenConfirm = true; else -> runProbe("link") }
