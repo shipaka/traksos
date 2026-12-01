@@ -3,7 +3,8 @@ import { type ConnectivityNote, type NoteScope, type SignalObservation,
   validScope, scopeKey, createNote, confirmsNote, canTransmit } from '../roadConnectivityNote.ts';
 import { readPending, savePending, clearConfirmed, discardUnavailablePending, prepareLocalRecovery, assertRoadLocalSession, type RoadLocalRecovery, type RoadStorageFence } from '../roadConnectivityStore.ts';
 import {localCurrent} from '../roadConnectivityLocalFence.ts';
-import {createRoadWakeCheck,subscribeRoadLocalWake} from '../roadConnectivityWake.ts';
+import {subscribeRoadLocalWake} from '../roadConnectivityWake.ts';
+import {createRoadRefreshGate,matchesDisplayedPending,samePending} from '../roadConnectivityRefresh.ts';
 import type {RoadLocalSession} from '../roadConnectivitySession.ts';
 import type {RoadReceiptOutcome,RoadSendMode} from '../roadConnectivitySync.ts';
 import {ROAD_DISCARD_WARNING,type RoadDiscardDecision} from '../roadConnectivityDiscard.ts';
@@ -26,7 +27,9 @@ export function RoadConnectivityNote(props: Props) {
   return <NoteForScope key={scopeKey(props.scope)+':'+props.sessionGeneration} {...props}/>;
 }
 function NoteForScope({scope,allowNew,maxAgeMs,isCurrent,send,storageKey,session,inspectDiscard}: Props) {
-  const [pending,setPending] = useState<ConnectivityNote|null>(null);
+  const [pending,setPendingState] = useState<ConnectivityNote|null>(null);
+  const pendingRef=useRef<ConnectivityNote|null>(null);
+  const setPending=(note:ConnectivityNote|null)=>{pendingRef.current=note;setPendingState(note);};
   const [ready,setReady] = useState(false);
   const [unavailable,setUnavailable] = useState(false);
   const [recovery,setRecovery] = useState<RoadLocalRecovery|null>(null);
@@ -44,7 +47,7 @@ function NoteForScope({scope,allowNew,maxAgeMs,isCurrent,send,storageKey,session
     return ()=>{clearInterval(timer);window.removeEventListener('focus',refresh);};
   },[]);
   const autoRef=useRef(false);
-  const lock = useRef(false);
+  const gateRef=useRef<ReturnType<typeof createRoadRefreshGate>|null>(null);
   const live = useRef(false);
   const controller = useRef<AbortController|null>(null);
   const generation = useRef(0);
@@ -62,15 +65,34 @@ function NoteForScope({scope,allowNew,maxAgeMs,isCurrent,send,storageKey,session
       lifetime.abort(); controller.current?.abort(); autoRef.current=false; setUnavailable(true);
       setAuto(false); setPending(null); setReady(false); setBusy(false); setRecovery(null); setConfirmedDiscard(false); setMessage('');
     };
-    const watcher=createRoadWakeCheck(()=>assertRoadLocalSession(currentScope.current,fence),()=>localCurrent(fence),invalidate);
-    const unsubscribe=subscribeRoadLocalWake(watcher.wake);
+    const gate=createRoadRefreshGate(()=>localCurrent(fence),async()=>{
+      if(!localCurrent(fence))return;
+      setBusy(true);
+      try{
+        // Distinguish invalid local session from an unreadable pending row.
+        try{await assertRoadLocalSession(currentScope.current,fence);}
+        catch{if(localCurrent(fence))invalidate();return;}
+        const note=await readPending(currentScope.current,fence);
+        if(!localCurrent(fence))return;
+        if(!samePending(pendingRef.current,note)){
+          autoRef.current=false;setAuto(false);setRecovery(null);setConfirmedDiscard(false);
+          setPending(note);
+          setMessage('Локальные данные обновились. Статус доставки проверяется только по квитанции.');
+        }
+        setReady(true);
+      }finally{if(localCurrent(fence))setBusy(false);}
+    },()=>{
+      if(!localCurrent(fence))return;
+      autoRef.current=false;setAuto(false);setPending(null);setReady(false);
+      setRecovery(null);setConfirmedDiscard(false);
+      setMessage('Не удалось прочитать локальную отметку. Отправка недоступна.');
+    });
+    gateRef.current=gate;
+    const unsubscribe=subscribeRoadLocalWake(gate.wake);
     window.addEventListener('traksos-auth-session-change',invalidate);
-    void readPending(currentScope.current,fence).then(note => {
-      if(localCurrent(fence)){setPending(note);setReady(true);}
-    }).catch(()=>{if(localCurrent(fence))
-      setMessage('Не удалось прочитать локальную отметку. Отправка недоступна.');});
-    return ()=>{live.current=false;generation.current++;watcher.stop();unsubscribe();lifetime.abort();
-      controller.current?.abort();localFence.current=null;
+    gate.wake();
+    return ()=>{live.current=false;generation.current++;gate.stop();unsubscribe();lifetime.abort();
+      controller.current?.abort();gateRef.current=null;localFence.current=null;
       window.removeEventListener('traksos-auth-session-change',invalidate);};
   }, []);
   async function transmit(note: ConnectivityNote, fence:RoadStorageFence, explicitReceiptOnly=false) {
@@ -105,11 +127,17 @@ function NoteForScope({scope,allowNew,maxAgeMs,isCurrent,send,storageKey,session
   }
   async function run(observation?: SignalObservation, explicitReceiptOnly=false, automatic=false) {
     const fence=localFence.current;
-    if(!ready||lock.current||!fence||!localCurrent(fence))return;
-    lock.current = true; setBusy(true); setMessage('');
+    if(!ready||!fence||!localCurrent(fence))return;
+    const release=gateRef.current?.begin();if(!release)return;
+    const displayed=pending;
+    setBusy(true); setMessage('');
     try {
       let note=await readPending(currentScope.current,fence);
       if(!localCurrent(fence))return;
+      if(!matchesDisplayedPending(displayed,note)){
+        autoRef.current=false;setAuto(false);setPending(note);
+        setMessage('Локальная отметка изменилась. Выберите действие заново.');return;
+      }
       if (!note && observation && allowNew&&!explicitReceiptOnly) {
         note = createNote(currentScope.current, observation, crypto.randomUUID(), new Date().toISOString());
         note = await savePending(currentScope.current,note,fence);
@@ -130,15 +158,15 @@ function NoteForScope({scope,allowNew,maxAgeMs,isCurrent,send,storageKey,session
         setMessage('Локальное сохранение не подтверждено. Проверьте локальное восстановление перед повтором.');
         setReady(false);
       }
-    } finally { lock.current = false;
-      if(localCurrent(fence)) setBusy(false); }
+    } finally { if(localCurrent(fence)) setBusy(false);release(); }
   }
   async function discardUnavailable(){
     const fence=localFence.current;
     const note=pending;
-    if(!ready||!note||lock.current||!fence||!localCurrent(fence))return;
+    if(!ready||!note||!fence||!localCurrent(fence))return;
     if(!window.confirm(ROAD_DISCARD_WARNING)||!localCurrent(fence))return;
-    lock.current=true;setBusy(true);autoRef.current=false;setAuto(false);setMessage('');
+    const release=gateRef.current?.begin();if(!release)return;
+    setBusy(true);autoRef.current=false;setAuto(false);setMessage('');
     const abort=new AbortController();controller.current=abort;
     try{
       const result=await discardUnavailablePending(currentScope.current,note,fence,
@@ -157,13 +185,14 @@ function NoteForScope({scope,allowNew,maxAgeMs,isCurrent,send,storageKey,session
       }
     }finally{
       if(controller.current===abort)controller.current=null;
-      lock.current=false;if(localCurrent(fence))setBusy(false);
+      if(localCurrent(fence))setBusy(false);release();
     }
   }
   async function inspectRecovery(){
     const fence=localFence.current;
-    if(ready||lock.current||!fence||!localCurrent(fence))return;
-    lock.current=true;setBusy(true);setRecovery(null);setConfirmedDiscard(false);
+    if(ready||!fence||!localCurrent(fence))return;
+    const release=gateRef.current?.begin();if(!release)return;
+    setBusy(true);setRecovery(null);setConfirmedDiscard(false);
     try{
       const action=await prepareLocalRecovery(currentScope.current,fence);
       if(!localCurrent(fence))return;
@@ -173,12 +202,13 @@ function NoteForScope({scope,allowNew,maxAgeMs,isCurrent,send,storageKey,session
         if(localCurrent(fence)){setPending(note);setReady(true);setMessage('Локальные данные доступны.');}
       }
     }catch{if(localCurrent(fence))setMessage('Безопасное восстановление недоступно. Данные не удалены.');}
-    finally{lock.current=false;if(localCurrent(fence))setBusy(false);}
+    finally{if(localCurrent(fence))setBusy(false);release();}
   }
   async function discardRecovery(){
     const fence=localFence.current;
-    if(!recovery||!confirmedDiscard||lock.current||!fence||!localCurrent(fence))return;
-    lock.current=true;setBusy(true);setRecovery(null);setConfirmedDiscard(false);
+    if(!recovery||!confirmedDiscard||!fence||!localCurrent(fence))return;
+    const release=gateRef.current?.begin();if(!release)return;
+    setBusy(true);setRecovery(null);setConfirmedDiscard(false);
     autoRef.current=false;setAuto(false);
     try{
       const removed=await recovery.discard();
@@ -189,7 +219,7 @@ function NoteForScope({scope,allowNew,maxAgeMs,isCurrent,send,storageKey,session
         setMessage(removed?'Удалена только локальная отметка. Её статус на сервере неизвестен.':'Локальная запись изменилась. Удаление не выполнено.');
       }
     }catch{if(localCurrent(fence))setMessage('Не удалось подтвердить результат локальной очистки. Проверьте запись повторно.');}
-    finally{lock.current=false;if(localCurrent(fence))setBusy(false);}
+    finally{if(localCurrent(fence))setBusy(false);release();}
   }
   const runRef=useRef(run);runRef.current=run;
   useEffect(()=>{
