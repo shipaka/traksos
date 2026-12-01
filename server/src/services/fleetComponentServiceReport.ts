@@ -1,3 +1,4 @@
+import type {VerifiedServiceCycle} from '../domain/fleetComponentServiceCycles.ts';
 import {z} from 'zod';
 import type {Db,Queryable} from '../db/index.ts';
 import {bad,conflict,forbidden,type AuthUser} from '../http/router.ts';
@@ -13,6 +14,8 @@ export interface ComponentServiceEvidence {
   coverage:'complete'|'partial'|'unavailable';
   policies:readonly ComponentServicePolicy[];
   odometer:VerifiedComponentOdometer|null;
+  /** Omitted only for legacy mount-only source. Enabled sources must supply complete chains. */
+  cycleHistory?:{coverage:'complete'|'partial'|'unavailable';cycles:readonly VerifiedServiceCycle[]};
 }
 export interface ComponentServiceAuthority {
   read(q:Queryable,actor:AuthUser,scope:ComponentScope):Promise<void>;
@@ -23,7 +26,8 @@ export interface ComponentServiceAuthority {
 }
 export class FleetComponentServiceReport {
   constructor(private readonly db:Db,private readonly authority?:ComponentServiceAuthority,
-    private readonly maxReadingAgeMs?:number,private readonly clock:()=>number=Date.now){}
+    private readonly maxReadingAgeMs?:number,private readonly clock:()=>number=Date.now,
+    private readonly requireVerifiedCycles=false){}
   async read(actor:AuthUser,input:unknown){
     if(!this.authority||this.maxReadingAgeMs===undefined||actor.status!=='active'||
       !id.safeParse(actor.id).success||actor.roles.includes('driver'))throw forbidden();
@@ -47,9 +51,10 @@ export class FleetComponentServiceReport {
       const evidence=await authority.evidence(q,actor,scope,events,now);
       if(!evidence)return unavailable('evidence_unavailable');
       if(evidence.scope.organizationId!==scope.organizationId||evidence.scope.vehicleId!==scope.vehicleId)throw forbidden();
-      if(evidence.coverage!=='complete')return unavailable('evidence_unavailable');
+      if(evidence.coverage!=='complete'||(this.requireVerifiedCycles&&!evidence.cycleHistory)||
+        (evidence.cycleHistory&&evidence.cycleHistory.coverage!=='complete'))return unavailable('evidence_unavailable');
       try{
-        const report=projectComponentServicePlan({scope,events,asOfMs:now,policies:evidence.policies,odometer:evidence.odometer,maxReadingAgeMs});
+        const report=projectComponentServicePlan({scope,events,asOfMs:now,policies:evidence.policies,odometer:evidence.odometer,maxReadingAgeMs,cycles:evidence.cycleHistory?.cycles});
         return {status:'available' as const,reason:null,report};
       }catch{throw conflict('invalid_component_service_evidence');}
     });

@@ -1,3 +1,4 @@
+import {projectVerifiedServiceCycles,type VerifiedServiceCycle} from './fleetComponentServiceCycles.ts';
 import {projectFleetComponents,type ComponentScope,type ComponentEvent} from './fleetComponentLifecycle.ts';
 
 export interface ComponentServicePolicy {
@@ -19,6 +20,8 @@ export interface VerifiedComponentOdometer {
   /** Exact installation event IDs for which the source proved the same
    * odometer epoch/continuity from mounting to this reading. */
   continuousFromInstallationIds:readonly string[];
+  /** Separate proof from confirmed service baseline to current reading. */
+  continuousFromCycleRevisionIds?:readonly string[];
 }
 type AxisStatus='not_configured'|'unknown'|'scheduled'|'upcoming'|'due'|'overdue';
 type Axis={status:AxisStatus;remaining:number|null};
@@ -39,6 +42,8 @@ export function projectComponentServicePlan(input:{
   scope:ComponentScope;events:readonly ComponentEvent[];asOfMs:number;
   policies:readonly ComponentServicePolicy[];odometer:VerifiedComponentOdometer|null;
   maxReadingAgeMs:number;
+  /** Complete, verified chains for applicable current mounting policies. */
+  cycles?:readonly VerifiedServiceCycle[];
 }){
   const {scope,events,asOfMs,policies,odometer,maxReadingAgeMs}=input;
   if(!uint(asOfMs)||asOfMs>MAX_DATE||!positive(maxReadingAgeMs)||
@@ -56,6 +61,13 @@ export function projectComponentServicePlan(input:{
       policyById.has(p.componentId))throw new Error('invalid_component_service_policy');
     policyById.set(p.componentId,p);
   }
+  const cycles=input.cycles??[];
+  if(!Array.isArray(cycles)||cycles.length>10000)throw new Error('invalid_component_service_cycle_history');
+  const cycleByComponent=new Map<string,VerifiedServiceCycle[]>(),allRevisions=new Set(policies.map(p=>p.revisionId));
+  for(const c of cycles){
+    if(!c||!text(c.componentId)||!text(c.revisionId)||allRevisions.has(c.revisionId))throw new Error('invalid_component_service_cycle_history');
+    allRevisions.add(c.revisionId);const chain=cycleByComponent.get(c.componentId)??[];chain.push(c);cycleByComponent.set(c.componentId,chain);
+  }
   const lastEvent=events[events.length-1];
   const readingValid=!!odometer&&odometer.verified===true&&odometer.vehicleId===scope.vehicleId&&
     uint(odometer.atMs)&&odometer.atMs<=asOfMs&&asOfMs-odometer.atMs<=maxReadingAgeMs&&
@@ -64,6 +76,8 @@ export function projectComponentServicePlan(input:{
     Array.isArray(odometer.continuousFromInstallationIds)&&odometer.continuousFromInstallationIds.length<=10000&&
     odometer.continuousFromInstallationIds.every(text);
   const continuity=new Set(readingValid?odometer!.continuousFromInstallationIds:[]);
+  const cycleProof=odometer?.continuousFromCycleRevisionIds;
+  const continuousCycles=new Set(readingValid&&Array.isArray(cycleProof)&&cycleProof.length<=10000&&cycleProof.every(text)?cycleProof:[]);
   const items=lifecycle.items.filter(c=>c.state==='installed').map(c=>{
     // The latest position episode may be a reposition. Walk back through
     // atomic moves to the actual mount; a real remove/reinstall is a new run.
@@ -76,37 +90,46 @@ export function projectComponentServicePlan(input:{
     }
     const mount=c.episodes[index],policy=policyById.get(c.componentId);
     const validPolicy=policy?.installationEventId===mount.installedEventId?policy:null;
+    const chain=cycleByComponent.get(c.componentId)??[];
+    if(chain.length&&(!validPolicy||chain.some(x=>x.installationEventId!==mount.installedEventId)))throw new Error('invalid_component_service_cycle_scope');
+    cycleByComponent.delete(c.componentId);
+    const cycle=validPolicy?projectVerifiedServiceCycles(scope,validPolicy,mount,chain,asOfMs):null;
+    const revisionId=cycle?.revisionId??null;
+    const baselineAtMs=cycle?.baselineAtMs??null,baselineKm=cycle?.baselineKm??null;
     let time:Axis=missing(false),km:Axis=missing(false);
     let dueAtMs:number|null=null,usedKm:number|null=null;
     if(validPolicy){
       time=missing(validPolicy.intervalDays!==null);km=missing(validPolicy.intervalKm!==null);
       if(validPolicy.intervalDays!==null){
-        const deadline=mount.installedAtMs+validPolicy.intervalDays*DAY;
+        const deadline=cycle!.baselineAtMs+validPolicy.intervalDays*DAY;
         if(!uint(deadline)||deadline>MAX_DATE)throw new Error('invalid_component_service_deadline');
         dueAtMs=deadline;
         // Exact elapsed 24h intervals, not a local civil-date legal deadline.
         const remaining=deadline-asOfMs;
         time=axis(remaining,validPolicy.leadDays*DAY);
       }
-      if(validPolicy.intervalKm!==null&&readingValid&&continuity.has(mount.installedEventId)&&
-        mount.installedOdometerKm!==null&&odometer!.km>=mount.installedOdometerKm){
-        usedKm=odometer!.km-mount.installedOdometerKm;
+      if(validPolicy.intervalKm!==null&&readingValid&&cycle&&
+        (chain.length?continuousCycles.has(cycle.revisionId):continuity.has(mount.installedEventId))&&
+        odometer!.atMs>=cycle.baselineAtMs&&baselineKm!==null&&odometer!.km>=baselineKm){
+        usedKm=odometer!.km-baselineKm;
         km=axis(validPolicy.intervalKm-usedKm,validPolicy.leadKm);
       }
     }
     const status:AxisStatus=validPolicy?(priority[time.status]>=priority[km.status]?time.status:km.status):'unknown';
     const candidate=validPolicy&&(attention(time)||attention(km))?{
-      key:JSON.stringify([scope.organizationId,scope.vehicleId,c.componentId,mount.installedEventId,validPolicy.revisionId]),
+      key:JSON.stringify([scope.organizationId,scope.vehicleId,c.componentId,mount.installedEventId,revisionId]),
       kind:'component_service_review' as const,status,triggerTime:attention(time),triggerKm:attention(km),
     }:null;
     return {componentId:c.componentId,label:c.label,kind:c.kind,article:c.article,serial:c.serial,
       currentPosition:c.currentPosition,installationEventId:mount.installedEventId,installedAtMs:mount.installedAtMs,
-      policyRevisionId:validPolicy?.revisionId??null,policySource:validPolicy?.source??null,
+      policyRevisionId:revisionId,rootPolicyRevisionId:validPolicy?.revisionId??null,
+      serviceBaselineAtMs:baselineAtMs,serviceBaselineKm:baselineKm,serviceHistory:cycle?.history??[],policySource:validPolicy?.source??null,
       policyState:validPolicy?'configured' as const:policy?'stale_installation' as const:'unconfigured' as const,
       dueAtMs,time,km,usedKm,odometerAtMs:usedKm!==null?odometer!.atMs:null,status,candidate,
       roadworthinessAssessed:false as const};
   });
-  return {...scope,asOfMs,streamVersion:lifecycle.version,items,
+  if(cycleByComponent.size)throw new Error('invalid_component_service_cycle_scope');
+  return {...scope,asOfMs,streamVersion:lifecycle.version,cycleHistoryMode:input.cycles===undefined?'legacy_mount_only' as const:'verified_cycles' as const,items,
     reminderCandidates:items.flatMap(c=>c.candidate?[{componentId:c.componentId,...c.candidate}]:[]),
     notificationSent:false as const,maintenanceCompleted:false as const};
 }
