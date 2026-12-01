@@ -16,7 +16,13 @@ object TruckOfflineReview {
     fun decode(protocol:TruckOfflineProtocol, input:String, sourceText:String=""):TruckReview {
         fun invalid(reason:String,raw:String?=null,source:String?=null)=
             TruckReview(protocol,TruckReviewOutcome.INVALID,source,raw,listOf(reason))
-        if(protocol==TruckOfflineProtocol.CAN_CAPTURE) return decodeCapture(input)
+        if(protocol==TruckOfflineProtocol.CAN_CAPTURE) {
+            if (!input.trimStart().startsWith("(")) return decodeCapture(input)
+            val converted = TruckCandumpImport.normalize(input)
+            val normalized = converted.normalized ?: return invalid(converted.issue ?: "Некорректная запись candump")
+            val reviewed = decodeCapture(normalized)
+            return reviewed.copy(details = listOf("Импорт candump: одна шина; время приведено к мс; пропущено 11-битных кадров: " + converted.skippedStandard) + reviewed.details)
+        }
         if(input.length>MAX_INPUT) return invalid("Слишком длинный ввод")
         val s=input.trim()
         val compact=if(s.any(Char::isWhitespace)) {
