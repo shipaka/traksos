@@ -44,7 +44,17 @@ export function decodeResources(raw:unknown,organizationId:string,centerId:strin
     if(workerId&&!workers.some(w=>w.id===workerId))return fail();
     return {...a,workerId,kind:enumValue(p.kind,kinds)};
   }));
-  return {organizationId,centerId,periodId,asOf,bays,workers,bookings,plans,assignments};
+  const usedBays=new Set<string>(),usedWorkers=new Set<string>();
+  const jointPlans=unique(array(x.jointPlans,500).map(v=>{
+    const p=obj(v),bookingId=id(p.bookingId),bayPlanId=id(p.bayPlanId),assignmentId=id(p.assignmentId);
+    const b=plans.find(x=>x.id===bayPlanId),w=assignments.find(x=>x.id===assignmentId);
+    if(!b||!w||usedBays.has(bayPlanId)||usedWorkers.has(assignmentId)||b.bookingId!==bookingId||
+      w.bookingId!==bookingId||b.from!==w.from||b.until!==w.until||p.canChange!==(b.from>asOf))return fail();
+    usedBays.add(bayPlanId);usedWorkers.add(assignmentId);
+    return {id:id(p.id),bookingId,bayPlanId,assignmentId,canChange:b.from>asOf,
+      bayId:b.bayId,workerId:w.workerId,kind:w.kind,from:b.from,until:b.until};
+  }));
+  return {organizationId,centerId,periodId,asOf,bays,workers,bookings,plans,assignments,jointPlans};
 }
 export type ResourceView=ReturnType<typeof decodeResources>;
 export function moscowIso(v:string){
