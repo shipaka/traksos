@@ -232,6 +232,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     var familyMenu by remember { mutableStateOf(false) }
     var liveInfo by remember { mutableStateOf(false) }
     var kamazReadOpen by remember { mutableStateOf(false) }
+    var mercedesReadOpen by remember { mutableStateOf(false) }
     fun allowed() = Build.VERSION.SDK_INT < 31 ||
         context.checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED
     fun refresh() {
@@ -308,6 +309,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         onDispose { lifecycle?.removeObserver(observer);probe.stop() }
     }
     if (kamazReadOpen) KamazEngineReadDialog(onRawCapture = { kamazReadOpen = false; offlineOpen = true }, onClose = { kamazReadOpen = false })
+    if (mercedesReadOpen) MercedesReadDialog(family.orEmpty(), onKwp = { mercedesReadOpen = false; routeReviewOpen = true }, onCan = { mercedesReadOpen = false; offlineOpen = true }, onClose = { mercedesReadOpen = false })
     if (liveInfo) AlertDialog(
         onDismissRequest = { liveInfo = false },
         title = { Text("Чтение ошибок автомобиля") },
@@ -498,6 +500,9 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         MiniReleaseButton(enabled=!busy)
         if (kind == VehicleKind.TRUCK && maker?.maker == "КамАЗ") {
             Button(onClick = { kamazReadOpen = true }, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text("КамАЗ: ошибки двигателя (импорт)") }
+        }
+        if (kind == VehicleKind.TRUCK && maker?.maker == "Mercedes-Benz" && family != null) {
+            Button(onClick = { mercedesReadOpen = true }, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text("Mercedes: диагностика блоков") }
         }
         OutlinedButton(onClick = { liveInfo = true }, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text("Прямое чтение ЭБУ — статус готовности") }
         Text("Справочники и офлайн-разбор доступны без адаптера. Демо и стендовые проверки не являются реальной диагностикой.")
