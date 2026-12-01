@@ -2,6 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {createNote,scopeKey} from '../../web/src/roadConnectivityNote.ts';
 import {deriveRoadNoteKey,sealRoadNote} from '../../web/src/roadConnectivityCipher.ts';
+import {deriveRoadLocalSession} from '../../web/src/roadConnectivitySession.ts';
 import {recoverySnapshot,sameRecoverySnapshot,requiresLocalRecovery} from '../../web/src/roadConnectivityRecovery.ts';
 import {prepareLocalRecovery} from '../../web/src/roadConnectivityStore.ts';
 const scope={accountId:'11111111-1111-4111-8111-111111111111',orderId:'22222222-2222-4222-8222-222222222222'};
@@ -47,5 +48,5 @@ test('snapshot copies recognized fields instead of retaining mutable row',()=>{
 test('revoked session cannot prepare recovery before opening IndexedDB',async()=>{
   const storageKey=await deriveRoadNoteKey(bearer,scope);
   const abort=new AbortController();abort.abort();
-  await assert.rejects(prepareLocalRecovery(scope,{storageKey,signal:abort.signal,current:()=>true}),/context changed/);
+  await assert.rejects(prepareLocalRecovery(scope,{storageKey,session:await deriveRoadLocalSession(bearer,scope.accountId),signal:abort.signal,current:()=>true}),/context changed/);
 });
