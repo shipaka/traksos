@@ -5,13 +5,18 @@ on:
     paths:
       - 'mini-diagnostic/**'
       - '.github/workflows/mini-diagnostic-pr.yml'
+  push:
+    branches: ['mini-diagnostic/foundation']
+    paths:
+      - 'mini-diagnostic/**'
+      - '.github/workflows/mini-diagnostic-pr.yml'
   workflow_dispatch:
 permissions:
   contents: read
 concurrency:
-  group: mini-diagnostic-${{ github.ref }}
-  # Let the running Android test finish; GitHub retains only the newest pending run.
-  cancel-in-progress: false
+  group: mini-diagnostic-${{ github.head_ref || github.ref_name }}
+  # Only the newest source revision should build.
+  cancel-in-progress: true
 jobs:
   demo:
     runs-on: ubuntu-latest
