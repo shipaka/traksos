@@ -37,10 +37,10 @@ export type NextWorkNotificationResult =
   | {kind:'stored'; delivery:'attempted'|'suppressed'|'failed'};
 
 const validId=(x:string)=>typeof x==='string' && /^[a-zA-Z0-9_-]{1,128}$/.test(x);
-const message=():PushMessage=>({
+const message=(ttlSeconds=60):PushMessage=>({
   kind:'normal',title:'Следующая заявка',
   body:'Проверьте доступные предложения в кабинете мастера. Наличие заявки могло измениться.',
-  data:{type:'next_work_advisory'},ttlSeconds:60,
+  data:{type:'next_work_advisory'},ttlSeconds,
 });
 
 /** Explicitly composed, default-off service; no caller or scheduler is installed
@@ -68,8 +68,14 @@ export class NextWorkNotificationService {
          s.completion.performerId!==expected.performerId||
          s.completion.orderId!==expected.completedOrderId)
         return {kind:'skipped',reason:'unverified_trigger'} as const;
-      const decision=decideNextWorkAdvisory(s,this.policy,this.now());
+      const decisionAtMs=this.now();
+      const decision=decideNextWorkAdvisory(s,this.policy,decisionAtMs);
       if(decision.kind==='skip') return {kind:'skipped',reason:decision.reason} as const;
+      // Copy the exact selected deadline before awaiting the reservation provider.
+      const selected=s.offers.find(o=>o.offerId===decision.offerId&&o.orderId===decision.orderId&&o.performerId===decision.performerId);
+      const deadlineMs=selected?.validUntilMs;
+      if(deadlineMs===undefined||!Number.isSafeInteger(deadlineMs)||deadlineMs<=decisionAtMs)
+        return {kind:'skipped',reason:'invalid_offer_deadline'} as const;
       const reservation:AdvisoryReservation=Object.freeze({
         ...expected,offerId:decision.offerId,suggestedOrderId:decision.orderId,
         offerKey:decision.dedupKey,
@@ -82,15 +88,24 @@ export class NextWorkNotificationService {
         'insert into notifications(user_id,kind,title,body,data) values ($1,$2,$3,$4,$5::jsonb)',
         [expected.performerId,'next_work_advisory',msg.title,msg.body,JSON.stringify(msg.data)],
       );
-      return {kind:'committed_candidate',reservation} as const;
+      return {kind:'committed_candidate',reservation,deadlineMs,decisionAtMs} as const;
     });
     if(result.kind==='skipped') return result;
     // Do not call provider or notifier inside the retryable database callback.
     try{
+      const before=this.now();
+      if(!Number.isSafeInteger(before)||before<result.decisionAtMs||result.deadlineMs-before<1000)
+        return {kind:'stored',delivery:'suppressed'};
       if(await this.authority.mayDeliver(result.reservation)!==true)
         return {kind:'stored',delivery:'suppressed'};
+      // Never round up remaining validity, or extend the original offer deadline.
+      // The final transport race remains possible; this is a generic reminder.
+      const after=this.now();
+      if(!Number.isSafeInteger(after)||after<before||result.deadlineMs-after<1000)
+        return {kind:'stored',delivery:'suppressed'};
+      const ttlSeconds=Math.min(60,Math.floor((result.deadlineMs-after)/1000));
       await this.notifier.deliverStored([result.reservation.performerId],
-        {type:'next_work_advisory'},message());
+        {type:'next_work_advisory'},message(ttlSeconds));
       // The existing notifier may internally swallow push transport failures.
       return {kind:'stored',delivery:'attempted'};
     }catch{
