@@ -8,6 +8,22 @@ type Input={organizationId:string;period:TimeWindow;level:ReportingLevel;registr
 const fail=():never=>{throw Error('invalid_unit_readiness_snapshot');};
 const add=(a:number,b:number)=>{const n=a+b;if(!Number.isSafeInteger(n)||n<0)fail();return n;};
 const pct=(n:number,d:number)=>d===0?null:Math.round(n/d*10000)/100;
+export function resolveReportingUnitBucket(units:ReadonlyMap<string,ReportingUnitProjection['units'][number]>,level:ReportingLevel,w:ReturnType<typeof reportingUnitWindows>[number],from:number,to:number){
+    if(w.state==='unknown')return {bucket:'unknown' as const,unitId:null,label:'Принадлежность неизвестна'};
+    if(w.state==='unassigned')return {bucket:'unassigned' as const,unitId:null,label:'Без подразделения'};
+    let u=w.unitId===null?undefined:units.get(w.unitId);
+    if(!u||u.createdAtMs>from||(u.archivedAtMs!==null&&u.archivedAtMs<to))return fail();
+    let depth=0;
+    while(level!=='primary'&&u.kind!==level&&u.parentId!==null){
+      if(++depth>3)return fail();
+      const p=units.get(u.parentId);
+      if(!p||p.createdAtMs>from||(p.archivedAtMs!==null&&p.archivedAtMs<to))return fail();
+      u=p;
+    }
+    if(level!=='primary'&&u.kind!==level)return {bucket:'no_matching_ancestor' as const,unitId:null,label:'Нет подразделения выбранного уровня'};
+    return {bucket:'unit' as const,unitId:u.unitId,label:u.label};
+  }
+
 // Every exposed vehicle-millisecond goes into ONE bucket at the requested
 // level. Never add child and parent totals together. Historical membership
 // and transfer-aware assignment validity must be verified by the caller.
@@ -24,21 +40,6 @@ export function summarizeReportingUnitReadiness(i:Input){
   if(byVehicle.size>5000)fail();
   for(const e of evidence){if(!byVehicle.has(e.vehicleId))fail();const a=observed.get(e.vehicleId)??[];a.push(e);observed.set(e.vehicleId,a);}
   const rows=new Map<string,{row:Row;vehicles:Set<string>}>();
-  function target(w:ReturnType<typeof reportingUnitWindows>[number],from:number,to:number){
-    if(w.state==='unknown')return {bucket:'unknown' as const,unitId:null,label:'Принадлежность неизвестна'};
-    if(w.state==='unassigned')return {bucket:'unassigned' as const,unitId:null,label:'Без подразделения'};
-    let u=w.unitId===null?undefined:units.get(w.unitId);
-    if(!u||u.createdAtMs>from||(u.archivedAtMs!==null&&u.archivedAtMs<to))return fail();
-    let depth=0;
-    while(level!=='primary'&&u.kind!==level&&u.parentId!==null){
-      if(++depth>3)return fail();
-      const p=units.get(u.parentId);
-      if(!p||p.createdAtMs>from||(p.archivedAtMs!==null&&p.archivedAtMs<to))return fail();
-      u=p;
-    }
-    if(level!=='primary'&&u.kind!==level)return {bucket:'no_matching_ancestor' as const,unitId:null,label:'Нет подразделения выбранного уровня'};
-    return {bucket:'unit' as const,unitId:u.unitId,label:u.label};
-  }
   for(const [vehicleId,cohort] of byVehicle){
     const t=fleetVehicleReadinessTimeline(vehicleId,period,cohort,observed.get(vehicleId)??[]);
     const windows=reportingUnitWindows(registry,vehicleId,period.fromMs,period.toMs);
@@ -46,7 +47,7 @@ export function summarizeReportingUnitReadiness(i:Input){
     while(a<t.spans.length&&b<windows.length){
       const s=t.spans[a],w=windows[b],from=Math.max(s.fromMs,w.fromMs),to=Math.min(s.toMs,w.toMs);
       if(to>from&&s.state!=='outside_fleet'){
-        const k=target(w,from,to),id=JSON.stringify([k.bucket,k.unitId]),duration=to-from;
+        const k=resolveReportingUnitBucket(units,level,w,from,to),id=JSON.stringify([k.bucket,k.unitId]),duration=to-from;
         const x=rows.get(id)??{row:{...k,vehicleCount:0,exposureMs:0,readyMs:0,downMs:0,unknownMs:0,conflictMs:0},vehicles:new Set<string>()};
         x.vehicles.add(vehicleId);x.row.exposureMs=add(x.row.exposureMs,duration);
         if(s.state==='ready')x.row.readyMs=add(x.row.readyMs,duration);
