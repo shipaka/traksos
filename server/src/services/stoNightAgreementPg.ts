@@ -66,7 +66,9 @@ class PgNightTx implements NightAgreementTx {
     return scope;
   }
   private sessionLive(sessionHash:string,actor:string) {
-    return this.q.one('select 1 from sessions where token_hash=$1 and user_id=$2 and expires_at>clock_timestamp()',
+    return this.q.one(`select 1 from sessions s join users u on u.id=s.user_id
+       where s.token_hash=$1 and s.user_id=$2 and s.expires_at>clock_timestamp()
+         and u.status='active' and (u.admin_preview_until is null or u.admin_preview_until>clock_timestamp())`,
       [sessionHash,actor]);
   }
   async latest(bookingId:string):Promise<NightAgreement|null> {
