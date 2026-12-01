@@ -41,25 +41,25 @@ export class TechRevisionReadGate {
       const doc=techBaseForRoles(roles).find(d=>d.id===documentId);
       if(!doc) return null;
       const candidate=await this.current(q,actor,doc);
-      if(!candidate)return null;
+      if(!candidate.value)return null;
       const finalRoles=await this.authority.roles(q,actor);
       if(!finalRoles||!techBaseForRoles(finalRoles).some(d=>d.id===documentId)) return null;
       // Do not return actor/reviewer/evidence identifiers or earlier editions.
-      return candidate.result;
+      return candidate.value.result;
     });
   }
 
   private async current(q:Queryable,actor:TechRevisionActor,doc:TechDocument) {
     const {history,bytes}=await readTechRevisionHistory(q,doc.id);
     const projection=projectTechRevisions(doc.id,history);
-    if(!projection.ok||!projection.currentRevisionId)return null;
+    if(!projection.ok||!projection.currentRevisionId)return {bytes,value:null};
     const record=projection.history.find(r=>r.submission.revisionId===projection.currentRevisionId);
     const digest=techLinkDigest(doc);
     if(!record||record.state!=='published'||record.submission.rightsMode!=='link_only'||
-      record.submission.metadataDigest!==digest||record.submission.sourceReviewedOn!==doc.reviewedOn)return null;
-    if(await this.authority.authorizeCurrent(q,{actor,document:doc,record,digest})!==true)return null;
-    return {result:{document:{...doc,models:[...doc.models]},revisionId:record.submission.revisionId,
-      sequence:projection.lastSequence},bytes,record,digest};
+      record.submission.metadataDigest!==digest||record.submission.sourceReviewedOn!==doc.reviewedOn)return {bytes,value:null};
+    if(await this.authority.authorizeCurrent(q,{actor,document:doc,record,digest})!==true)return {bytes,value:null};
+    return {bytes,value:{result:{document:{...doc,models:[...doc.models]},revisionId:record.submission.revisionId,
+      sequence:projection.lastSequence},record,digest}};
   }
   async list(actor:TechRevisionActor,requested?:TechAudience):Promise<TechLinkCatalog|null>{
     if(requested!==undefined&&requested!=='driver'&&requested!=='master')return null;
@@ -75,15 +75,13 @@ export class TechRevisionReadGate {
       if(!roles)return null;
       const allowed=techBaseAudience(roles);
       if(!allowed.length||(requested&&!allowed.includes(requested)))return null;
-      const candidates:NonNullable<Awaited<ReturnType<TechRevisionReadGate['current']>>>[]=[];
+      const candidates:NonNullable<Awaited<ReturnType<TechRevisionReadGate['current']>>['value']>[]=[];
       let bytes=0;
       for(const doc of techBaseForRoles(roles,requested)){
         const candidate=await this.current(q,actor,doc);
-        if(candidate){
-          bytes+=candidate.bytes;
-          if(bytes>8_000_000)throw Error('TechBase catalog history limit');
-          candidates.push(candidate);
-        }
+        bytes+=candidate.bytes;
+        if(bytes>8_000_000)throw Error('TechBase catalog history limit');
+        if(candidate.value)candidates.push(candidate.value);
       }
       const documents:TechDocument[]=[];
       // Check rights again close to response construction, including time-limited evidence.
