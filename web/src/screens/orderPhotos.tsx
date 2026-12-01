@@ -13,7 +13,7 @@ import './orderPhotos.css';
 type PhotoMeta={id:string;mime:string;size_bytes:number;created_at:string;uploader_name:string|null};
 const MAX_UPLOAD=1_400_000;
 
-async function safeJpeg(file:File):Promise<string>{
+export async function safeJpeg(file:File):Promise<string>{
   if(!file.type.startsWith('image/') || file.size>18_000_000)
     throw new Error('Нужна фотография до 18 МБ');
   const bitmap=await createImageBitmap(file);

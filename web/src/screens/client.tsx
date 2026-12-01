@@ -5,6 +5,7 @@ import { useLoad, useAction, useMe, go, Loading, Field, Chips, Back, VehicleFiel
 import { BookingRows, BookingList, isOpenBooking } from './base.tsx';
 import { DriverRules } from './fleet.tsx';
 import { VehicleMaintenancePassportBoundPanel } from './vehicleMaintenancePassportBoundPanel.tsx';
+import { FleetOdometerPanel } from './fleetOdometerPanel.tsx';
 import { VehicleServiceApplication, VehicleServiceHistory } from './vehicleServices.tsx';
 import { native } from '../native.ts';
 import { saveNewOrderDraft, readNewOrderDraft, clearNewOrderDraft, type SavedNewOrderDraft } from '../orderDraft.ts';
@@ -1212,6 +1213,7 @@ function GarageForAccount({focusVehicleId,userId}:{
           <VehicleServiceHistory id={v.id} isDriver={isDriver} refreshVersion={serviceHistoryVersion} />
           <VehicleHistory id={v.id} initialOpen={focusVehicleId===v.id} />
           {v.maintenancePassportAvailable===true&&<GarageMaintenancePassport vehicleId={v.id} initialOpen={focusVehicleId===v.id}/>}
+          {v.odometerAvailable===true&&!list.error&&<FleetOdometerPanel vehicleId={v.id}/>}
 
           {!isDriver && (driverFor === v.id ? (
             <div className="stack">

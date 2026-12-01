@@ -700,9 +700,12 @@ export function createApp(d: Deps) {
     const vehicles=await profiles.vehicles(c.user);
     // Visibility hint only. The per-vehicle capability and every history read
     // independently recheck the current owner. Preserve the old shape by default.
-    if(!maintenancePassportRegistered||c.user.status!=='active'||c.user.owner_id!==null||
-      !c.user.roles.includes('client')||c.user.roles.includes('driver'))return vehicles;
-    return vehicles.map(v=>({...v,maintenancePassportAvailable:true}));
+    const owner=c.user.status==='active'&&c.user.owner_id===null&&c.user.roles.includes('client')&&!c.user.roles.includes('driver');
+    const driver=c.user.status==='active'&&c.user.owner_id!==null&&c.user.roles.includes('driver');
+    const passport=maintenancePassportRegistered&&owner,odometer=odometerRegistered&&(owner||driver);
+    // Do not expose the new internal scope lower bound through select *.
+    return vehicles.map(v=>{const {fleet_odometer_scope_since:_internal,...visible}=v;
+      return {...visible,...(passport?{maintenancePassportAvailable:true}:{}),...(odometer?{odometerAvailable:true}:{})};});
   });
   r.post('/api/vehicles', true, (c: AuthedCtx) => profiles.addVehicle(c.user, parse(vehicleSchema, c.body)));
   // These fields already exist in migration 032; never require them for SOS
