@@ -15,27 +15,55 @@ internal fun MiniAuthBleDialog(onClose:()->Unit){
     val context=LocalContext.current
     var id by remember{mutableStateOf("")}
     var status by remember{mutableStateOf("Только ESP32 с USB, без автомобиля. Требуется ранее сохранённый индивидуальный ключ.")}
+    var enrollment by remember{mutableStateOf<MiniBenchEnrollment?>(null)}
+    var removeConfirm by remember{mutableStateOf(false)}
     val probe=remember{MiniAuthBleProbe(context){status=it}}
     fun parsed():ByteArray?=id.takeIf{it.matches(Regex("[0-9A-Fa-f]{32}"))}?.chunked(2)?.map{it.toInt(16).toByte()}?.toByteArray()
     fun launch(){parsed()?.let{probe.start(it)}}
+    val pickEnrollment=rememberLauncherForActivityResult(ActivityResultContracts.GetContent()){uri->
+        probe.stop();enrollment?.close();enrollment=null
+        if(uri!=null){
+            enrollment=runCatching{context.contentResolver.openInputStream(uri)?.use{MiniBenchEnrollment.read(it)}}.getOrNull()
+            status=if(enrollment==null)"Неверный файл привязки" else "Проверьте ID и физический стенд перед сохранением"
+        }
+    }
     val permission=rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()){
         if(BenchBleProbe.permissions().all{p->context.checkSelfPermission(p)==android.content.pm.PackageManager.PERMISSION_GRANTED})launch()
         else status="Bluetooth недоступен без разрешения"
     }
     DisposableEffect(probe){
         val lifecycle=(context as? ComponentActivity)?.lifecycle
-        val observer=LifecycleEventObserver{_,event->if(event==Lifecycle.Event.ON_STOP){probe.stop();status="Проверка остановлена"}}
+        val observer=LifecycleEventObserver{_,event->if(event==Lifecycle.Event.ON_STOP){probe.stop();enrollment?.close();enrollment=null;removeConfirm=false;status="Проверка остановлена"}}
         lifecycle?.addObserver(observer)
-        onDispose{lifecycle?.removeObserver(observer);probe.stop()}
+        onDispose{lifecycle?.removeObserver(observer);probe.stop();enrollment?.close()}
     }
-    AlertDialog(onDismissRequest={probe.stop();onClose()},title={Text("Защищённый стенд ESP32")},text={
+    enrollment?.let{e->
+        AlertDialog(onDismissRequest={e.close();enrollment=null},title={Text("Подтвердить локальную привязку?")},
+            text={Text("ID: "+e.idHex()+"\nПодтвердите, что файл получен от вашего физического USB-стенда. Существующий ключ не будет заменён.")},
+            confirmButton={TextButton(onClick={
+                val ok=runCatching{e.save()}.getOrDefault(false)
+                if(ok)id=e.idHex()
+                e.close();enrollment=null
+                status=if(ok)"Ключ сохранён. Удалите исходный секретный файл после завершения настройки." else "Ключ не сохранён: привязка уже существует или ошибка Keystore"
+            }){Text("Сохранить")}},dismissButton={TextButton(onClick={e.close();enrollment=null}){Text("Отмена")}})
+    }
+    if(removeConfirm)AlertDialog(onDismissRequest={removeConfirm=false},title={Text("Удалить локальную привязку?")},
+        text={Text("Ключ на ESP32 не изменится. Для повторной привязки потребуется доверенный исходный файл.")},
+        confirmButton={TextButton(onClick={
+            probe.stop()
+            val ok=parsed()?.let{runCatching{MiniAdapterKeyStore.remove(it)}.getOrDefault(false)}==true
+            removeConfirm=false;status=if(ok)"Локальная привязка удалена" else "Ключ не найден или ошибка Keystore"
+        }){Text("Удалить")}},dismissButton={TextButton(onClick={removeConfirm=false}){Text("Отмена")}})
+    AlertDialog(onDismissRequest={probe.stop();enrollment?.close();onClose()},title={Text("Защищённый стенд ESP32")},text={
         Column{
             Text(status)
             OutlinedTextField(id,{if(it.length<=32){probe.stop();id=it}},label={Text("ID адаптера (32 HEX)")},singleLine=true)
+            TextButton(onClick={probe.stop();pickEnrollment.launch("application/octet-stream")}){Text("Импорт локальной привязки")}
+            TextButton(enabled=parsed()!=null,onClick={probe.stop();removeConfirm=true}){Text("Удалить локальную привязку")}
             Text("Проверяется авторизация и три контрольных сообщения. Диагностика ЭБУ не запускается.")
         }
     },confirmButton={TextButton(enabled=parsed()!=null,onClick={
         if(BenchBleProbe.permissions().all{context.checkSelfPermission(it)==android.content.pm.PackageManager.PERMISSION_GRANTED})launch()
         else permission.launch(BenchBleProbe.permissions())
-    }){Text("Проверить")}},dismissButton={TextButton(onClick={probe.stop();onClose()}){Text("Закрыть")}})
+    }){Text("Проверить")}},dismissButton={TextButton(onClick={probe.stop();enrollment?.close();onClose()}){Text("Закрыть")}})
 }
