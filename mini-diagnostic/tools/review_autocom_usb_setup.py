@@ -21,7 +21,7 @@ def number(value,maximum):
         raise ValueError("USB setup field out of range")
     return result
 
-def summarize(rows):
+def summarize(rows, on_setup=None):
     counts=Counter()
     issues=Counter()
     previous=0
@@ -49,6 +49,8 @@ def summarize(rows):
         category={0:"standard",1:"class",2:"vendor",3:"reserved"}[(kind>>5)&3]
         direction="IN" if kind&128 else "OUT"
         counts[f"{category}/{direction}/0x{request:02X}"]+=1
+        if on_setup is not None:
+            on_setup((kind,request,value,index,length))
     return {"setup_rows":total,"request_counts":dict(sorted(counts.items())),
             "issues":dict(issues),"cold_start_proven":False,"response_success_proven":False,
             "replay_authorized":False}
