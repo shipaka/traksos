@@ -40,12 +40,34 @@ test('registrar rechecks live authorization after index read and rejects unknown
   let loads = 0;
   registerTechbaseEcuRoutes(router, {
     authorize: async () => ++calls === 1 ? ['master'] : null,
-    loadApprovedIndex: async () => { loads++; return index; }
+    loadApprovedIndex: async () => { loads++; return index; },
+    admitSearch: async () => true,
+    allowedDocumentIds: async (_user, ids) => ids
   });
   const handler = router.match('POST','/api/techbase/ecu-search')!.route.handler;
   await assert.rejects(async () => handler({user:{},body:q}), {status:403});
   assert.equal(loads,1);
   calls = 0;
   await assert.rejects(async () => handler({user:{},body:{...q,documentId:'fake'}}), {status:400});
+  assert.equal(loads,1);
+});
+
+test('optional route filters revoked documents before ambiguity and honors search budget', async () => {
+  const router = new Router();
+  let allowed = true;
+  let loads = 0;
+  registerTechbaseEcuRoutes(router, {
+    authorize: async () => ['master'],
+    admitSearch: async () => allowed,
+    loadApprovedIndex: async () => { loads++; return { coverage:'partial', references:[ref,
+      {...ref, documentId:'haldex-gen3-install-pdf', partNumber:'SYN-002', aliases:['SYN-001']} ] }; },
+    allowedDocumentIds: async () => ['haldex-gen3']
+  });
+  const handler = router.match('POST','/api/techbase/ecu-search')!.route.handler;
+  const response = await handler({user:{},body:q,ip:'test'});
+  assert.equal(response.status,'identifier_match');
+  assert.equal(response.candidates.length,1);
+  allowed = false;
+  await assert.rejects(async () => handler({user:{},body:q,ip:'test'}), {status:403});
   assert.equal(loads,1);
 });

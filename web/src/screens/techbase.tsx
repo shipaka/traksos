@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { get } from '../api.ts';
+import { TechbaseEcuPanel } from './techbaseEcuPanel.tsx';
 import { useMe } from '../ui.tsx';
 
 type Audience = 'driver' | 'master';
@@ -10,7 +11,7 @@ type TechDoc = {
   access:'open'|'portal'; applicability:'brand'|'model'|'component'|'vin';
   warning:string; reviewedOn:string;
 };
-type Payload = { audiences: Audience[]; documents: TechDoc[] };
+type Payload = { audiences: Audience[]; documents: TechDoc[]; ecuSearch?: boolean };
 type GarageVehicle = { id:string; brand:string; model?:string|null; year?:number|null; plate?:string|null };
 const KIND_LABELS = { all:'Все типы', truck:'Грузовики', trailer:'Прицепы', component:'Узлы и агрегаты' };
 const TYPE_LABELS: Record<string,string> = { operation:'Эксплуатация',maintenance:'ТО',diagnostics:'Диагностика',wiring:'Схемы',parts:'Запчасти',service:'Ремонт' };
@@ -19,7 +20,8 @@ const normalize = (s:string) => s.toLowerCase().replace(/[^a-zа-яё0-9]+/gi,''
 export function TechBase({ audience, initialVehicleId = '' }: { audience:Audience; initialVehicleId?:string }) {
   const { me } = useMe();
   const isMaster = audience === 'master';
-  const [payload,setPayload] = useState<Payload|null>(null);
+  const [loaded,setLoaded] = useState<{scope:string; data:Payload}|null>(null);
+  const scope = JSON.stringify([me?.id ?? null, audience]);
   const [vehicles,setVehicles] = useState<GarageVehicle[]>([]);
   const [vehicleId,setVehicleId] = useState(initialVehicleId);
   const [kind,setKind] = useState<'all'|'truck'|'trailer'|'component'>('all');
@@ -31,20 +33,21 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
   const [vehicleError,setVehicleError] = useState('');
   const [catalogRetry,setCatalogRetry] = useState(0);
   const [vehiclesRetry,setVehiclesRetry] = useState(0);
+  const payload = loaded?.scope === scope ? loaded.data : null;
   useEffect(() => {
     let active = true;
-    setPayload(null); setError('');
+    setLoaded(null); setError('');
     get('/api/techbase?audience='+audience)
       .then((data:Payload) => { if(active) {
         // An HTTP 200 with a malformed response must not look like an empty,
         // verified manufacturer catalog.
         if(!data || !Array.isArray(data.documents) || !Array.isArray(data.audiences))
           throw new Error('invalid_techbase');
-        setPayload(data);
+        setLoaded({scope,data});
       }})
       .catch(() => { if(active) setError('Не удалось получить каталог. Проверьте подключение и права доступа.'); });
     return () => { active = false; };
-  }, [audience, me?.id, catalogRetry]);
+  }, [audience, me?.id, catalogRetry, scope]);
   useEffect(() => {
     // Garage vehicle names and plates belong to the current account. Clear
     // the old user's options before a new authenticated GET can complete.
@@ -146,6 +149,8 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
         Документы по отдельным агрегатам требуют проверки маркировки блока — привязка к машине не доказывает их совместимость.</div>}
       {isMaster && <div className="techbase-context">Для электросхем и распиновок дополнительно проверьте номер блока, ревизию, двигатель и комплектацию. Без этого материалы являются справочными.</div>}
     </section>
+    {isMaster && me?.id && canSeeMaster && payload?.ecuSearch === true &&
+      <TechbaseEcuPanel key={scope} documents={payload.documents} />}
     {error && <div className="banner warn" role="alert">{error}
       <button type="button" className="btn ghost small" onClick={()=>setCatalogRetry(n=>n+1)}>
         Повторить загрузку каталога

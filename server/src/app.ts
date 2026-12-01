@@ -19,6 +19,7 @@ import { SANDBOX_HANDOFF_PROTOCOL, assessSandboxPeerHealth } from './services/sa
 import { ReferralService } from './services/referral.ts';
 import { financeGuide, type FinanceRole } from './domain/economicsGuide.ts';
 import { techBaseAudience, techBaseForRoles } from './domain/techbase.ts';
+import { registerTechbaseEcuRoutes, ecuLookupAvailable, type EcuLookupDeps } from './http/techbaseEcuRoutes.ts';
 import { ProfilesService } from './services/profiles.ts';
 import { OrdersService } from './services/orders.ts';
 import { OrderPhotosService } from './services/orderPhotos.ts';
@@ -80,6 +81,8 @@ export interface Deps {
   now?: () => Date;
   /** Server-controlled route ETA, never supplied by a performer or a client. */
   verifiedRoadEta?: VerifiedRoadEta;
+  /** Optional, server-composed approved ECU index and live rights. Default off. */
+  techbaseEcuLookup?: EcuLookupDeps;
 }
 
 const money = z.number().int().nonnegative();
@@ -179,7 +182,9 @@ export function createApp(d: Deps) {
   });
   // Curated official source links only. No specialist documents are returned
   // to a client even when the caller changes ?audience=master manually.
-  r.get('/api/techbase', true, (c: AuthedCtx) => {
+  const ecuLookup = !config.sandboxInstance ? d.techbaseEcuLookup : undefined;
+  if (ecuLookup) registerTechbaseEcuRoutes(r, ecuLookup);
+  r.get('/api/techbase', true, async (c: AuthedCtx) => {
     const allowed = techBaseAudience(c.user.roles);
     if (!allowed.length) throw forbidden();
     const requested = c.query.get('audience');
@@ -187,7 +192,8 @@ export function createApp(d: Deps) {
       throw bad('audience', 'Неизвестный раздел ТехБазы');
     if (requested && !allowed.includes(requested as 'driver' | 'master'))
       throw forbidden();
-    return { audiences: allowed, documents: techBaseForRoles(c.user.roles, requested ?? undefined) };
+    const ecuSearch = requested === 'master' && !!ecuLookup && await ecuLookupAvailable(ecuLookup, c.user);
+    return { audiences: allowed, documents: techBaseForRoles(c.user.roles, requested ?? undefined), ecuSearch };
   });
   const staff = ['admin', 'moderator'];
   const performerRoles = ['master', 'tow', 'service'];
