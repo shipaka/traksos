@@ -13,11 +13,11 @@ const binding=z.object({
   scope:z.object({kind:z.enum(['truck','trailer','order']),id}).strict(),
   authorityEpoch:token,reportDigest:sha,mediaType:mime,
 }).strict();
-const meta=binding.extend({sizeBytes:z.number().int().min(MIN_BYTES).max(MAX_BYTES),
+export const miniPhotoMetadataSchema=binding.extend({sizeBytes:z.number().int().min(MIN_BYTES).max(MAX_BYTES),
   contentDigest:sha,keyVersion:token,processorRevision:token}).strict();
 const evidence=z.object({contentDigest:sha,mediaType:mime,processorRevision:token,
   reencoded:z.literal(true),metadataStripped:z.literal(true),malwareCleared:z.literal(true)}).strict();
-type Meta=z.infer<typeof meta>;
+type Meta=z.infer<typeof miniPhotoMetadataSchema>;
 export type MiniPhotoKeyring=(version:string)=>Buffer|null;
 export type MiniPhotoEnvelope={metadata:Meta;iv:Buffer;tag:Buffer;ciphertext:Buffer};
 const digest=(bytes:Buffer)=>createHash('sha256').update(bytes).digest('hex');
@@ -47,7 +47,7 @@ export function sealMiniReportPhoto(rawBinding:unknown,bytes:Buffer,
     bytes.length<MIN_BYTES||bytes.length>MAX_BYTES||
     e.data.mediaType!==b.data.mediaType||!recognizable(b.data.mediaType,bytes)||
     digest(bytes)!==e.data.contentDigest)return null;
-  const m=meta.safeParse({...b.data,sizeBytes:bytes.length,contentDigest:e.data.contentDigest,
+  const m=miniPhotoMetadataSchema.safeParse({...b.data,sizeBytes:bytes.length,contentDigest:e.data.contentDigest,
     processorRevision:e.data.processorRevision,keyVersion});
   if(!m.success)return null;
   const key=keyFor(keys,m.data.keyVersion);
@@ -61,7 +61,7 @@ export function sealMiniReportPhoto(rawBinding:unknown,bytes:Buffer,
 // Internal integrity verification, not a read ACL or a public download route.
 export function openMiniReportPhoto(raw:unknown,keys:MiniPhotoKeyring):Buffer|null{
   if(!raw||typeof raw!=='object')return null;
-  const env=raw as Partial<MiniPhotoEnvelope>,m=meta.safeParse(env.metadata);
+  const env=raw as Partial<MiniPhotoEnvelope>,m=miniPhotoMetadataSchema.safeParse(env.metadata);
   if(!m.success||!Buffer.isBuffer(env.iv)||env.iv.length!==12||
     !Buffer.isBuffer(env.tag)||env.tag.length!==16||
     !Buffer.isBuffer(env.ciphertext)||env.ciphertext.length!==m.data.sizeBytes)return null;
@@ -89,7 +89,7 @@ export function miniReportLockedPhotos(keys:MiniPhotoKeyring):MiniAnnotationProv
         where report_owner_id=$1 and report_id=$2::uuid and id=$3::uuid
         for update`,[target.reportOwnerId,target.reportId,photoId]);
       if(!row||row.state!=='protected_verified')return null;
-      const m=meta.safeParse(row.metadata);
+      const m=miniPhotoMetadataSchema.safeParse(row.metadata);
       if(!m.success||m.data.id!==photoId||m.data.reportOwnerId!==target.reportOwnerId||
         m.data.reportId!==target.reportId||m.data.uploadedBy!==target.actorId||
         m.data.reportDigest!==reportDigest)return null;
