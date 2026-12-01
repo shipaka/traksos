@@ -33,7 +33,8 @@ test('failed retry cleanup rolls back status and event before re-dispatch', asyn
     assert.equal(order.status, 'no_performer', 'fixture must be a genuinely exhausted search');
     // The previous unsuccessful search may be hours old. Its SLA clock
     // must never be carried into a fresh retry and trigger false incidents.
-    await t.db.query("update orders set dispatch_started_at=now()-interval '6 hours' where id=$1",[id]);
+    await t.db.query('update orders set dispatch_started_at=$2 where id=$1',
+      [id, new Date(t.clock.now().getTime()-6*60*60_000)]);
     const priorStart=await t.db.one<{dispatch_started_at:string}>(
       'select dispatch_started_at from orders where id=$1',[id]);
     assert.ok(priorStart?.dispatch_started_at);

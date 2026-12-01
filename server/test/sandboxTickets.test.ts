@@ -14,7 +14,9 @@ test('sandbox ticket: real isolated DB account, single-use, expiry and no role e
       'insert into users(phone,name,roles) values ($1,$2,$3::text[])',
       [phone,'Вымышленный клиент',['client']],
     );
-    const at = new Date('2026-12-01T09:00:00.000Z').getTime();
+    // Align the real database session expiry with the injected API clock.
+    const at = Date.now();
+    t.clock.set(new Date(at).toISOString());
     const ticket = issueSandboxTicket('client',SHARED_SECRET,at,'https://traksos.example/#/admin/test-center');
     await assert.rejects(
       () => exchangeSandboxTicket(ticket.replace(/.$/,'x'), SHARED_SECRET, t.db, at+500),
