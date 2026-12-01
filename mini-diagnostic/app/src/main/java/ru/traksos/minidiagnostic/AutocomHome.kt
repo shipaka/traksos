@@ -34,6 +34,9 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import java.util.UUID
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 // SPP transport probe. Only explicit isolated-bench metadata mode writes to the VCI; no ECU commands.
 @SuppressLint("MissingPermission")
@@ -231,6 +234,11 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     var lastMode by remember { mutableStateOf("link") }
     var lastReport by remember { mutableStateOf("") }
     var liveMetadata by remember { mutableStateOf<BenchCaptureReview?>(null) }
+    var usbMetadata by remember { mutableStateOf<BenchCaptureReview?>(null) }
+    var usbImporting by remember { mutableStateOf(false) }
+    var usbImportStatus by remember { mutableStateOf("") }
+    var usbEpoch by remember { mutableStateOf(0L) }
+    val importScope = rememberCoroutineScope()
     var busy by remember { mutableStateOf(false) }
     var kind by remember { mutableStateOf(VehicleKind.TRUCK) }
     var maker by remember { mutableStateOf<TruckCandidate?>(null) }
@@ -253,10 +261,12 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     var mercedesReadOpen by remember { mutableStateOf(false) }
     fun allowed() = Build.VERSION.SDK_INT < 31 ||
         context.checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED
+    fun clearUsb() { usbEpoch++; usbMetadata=null; usbImportStatus="" }
     fun refresh() {
         if (busy || benchState.adapter != MiniAdapterKind.AUTOCOM) return
         benchState=benchState.select(benchState.adapter)
         liveMetadata = null
+        clearUsb()
         val old = selected
         selected = null
         devices = emptyList()
@@ -277,7 +287,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     }
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
         if (benchState.adapter == MiniAdapterKind.AUTOCOM) {
-            if (it) refresh() else { liveMetadata=null; devices = emptyList(); selected = null; status = "Доступ к Bluetooth не разрешён. Разрешите «Ближайшие устройства» в настройках приложения." }
+            if (it) refresh() else { liveMetadata=null; clearUsb(); devices = emptyList(); selected = null; status = "Доступ к Bluetooth не разрешён. Разрешите «Ближайшие устройства» в настройках приложения." }
         }
     }
     val settings = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
@@ -285,16 +295,39 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             if (allowed()) refresh() else permission.launch(Manifest.permission.BLUETOOTH_CONNECT)
         }
     }
+    // Import before the probe: the Android system picker may stop this Activity.
+    // No exemption from the rule that a stopped Activity closes all sockets.
+    val usbPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        val device=selected
+        if(uri!=null && device!=null && !busy && !usbImporting && benchState.adapter==MiniAdapterKind.AUTOCOM){
+            clearUsb()
+            val token=usbEpoch
+            usbImporting=true
+            importScope.launch {
+                try {
+                    val imported=withContext(Dispatchers.IO){
+                        context.contentResolver.openInputStream(uri)?.use(AutocomUsbMetadataImport::read)
+                    }
+                    if(token==usbEpoch && selected==device && benchState.adapter==MiniAdapterKind.AUTOCOM && !busy){
+                        usbMetadata=imported
+                        usbImportStatus=if(imported==null)"Файл метаданных USB отклонён" else "USB загружен. Теперь выполните изолированную Bluetooth-проверку."
+                    }
+                } catch(e:kotlinx.coroutines.CancellationException){throw e}
+                catch(_:Exception){if(token==usbEpoch)usbImportStatus="Не удалось открыть файл USB"}
+                finally{usbImporting=false}
+            }
+        }
+    }
     LaunchedEffect(adapterKind) {
         if (adapterKind == MiniAdapterKind.AUTOCOM && allowed()) refresh()
     }
     fun cancelProbe() {
-        probe.stop(); liveMetadata=null; benchState=benchState.cancel(); busy=false
+        probe.stop(); liveMetadata=null; clearUsb(); benchState=benchState.cancel(); busy=false
         lastReport = status + "\nПроверка отменена. Сокет закрыт."
         status = lastReport
     }
     fun runProbe(mode: String) {
-        if (busy) return
+        if (busy || usbImporting) return
         val device = selected ?: run { status = "Выберите сопряжённый Autocom."; return }
         if (!allowed()) { status = "Разрешите доступ к Bluetooth."; return }
         liveMetadata = null
@@ -323,6 +356,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             if(event==Lifecycle.Event.ON_STOP){
                 probe.stop()
                 liveMetadata=null
+                clearUsb()
                 if(benchState.adapter==MiniAdapterKind.AUTOCOM && busy){
                     benchState=benchState.cancel();busy=false;lastReport=status+"\nПроверка остановлена: приложение свёрнуто.";status=lastReport
                 }
@@ -391,7 +425,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         MiniAdapterKind.entries.forEach { option ->
             OutlinedButton(onClick={
                 if(adapterKind!=option) {
-                    probe.stop(); liveMetadata=null; busy=false; selected=null; devices=emptyList(); status="Соединение не проверено"
+                    probe.stop(); liveMetadata=null; clearUsb(); busy=false; selected=null; devices=emptyList(); status="Соединение не проверено"
                     ownBenchOpen=false; benchOpen=false; listenConfirm=false; metadataConfirm=false; benchState=benchState.select(option)
                 }
             },enabled=!busy,modifier=Modifier.fillMaxWidth()) {
@@ -415,12 +449,22 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         devices.forEach { device ->
             val label = if (allowed()) runCatching { (device.name ?: "Без имени") + " · " + device.address }
                 .getOrDefault("Устройство") else "Устройство"
-            OutlinedButton(onClick = { selected = device; liveMetadata=null; benchState=benchState.select(adapterKind); status = "Адаптер выбран. Выполните проверку связи."; lastReport = "" },
+            OutlinedButton(onClick = { selected = device; liveMetadata=null; clearUsb(); benchState=benchState.select(adapterKind); status = "Адаптер выбран. Выполните проверку связи."; lastReport = "" },
                 enabled = !busy, modifier = Modifier.fillMaxWidth()) {
                 Text((if (selected == device) "✓ " else "") + label)
             }
         }
         Text("3. Проверка адаптера", fontWeight = FontWeight.Bold)
+        OutlinedButton(onClick={
+            liveMetadata=null
+            clearUsb()
+            usbPicker.launch(arrayOf("text/plain","application/octet-stream"))
+        },enabled=selected!=null&&!busy&&!usbImporting&&allowed(),modifier=Modifier.fillMaxWidth()){
+            Text("Загрузить USB перед проверкой Bluetooth")
+        }
+        if(usbImporting)LinearProgressIndicator(modifier=Modifier.fillMaxWidth())
+        if(usbImportStatus.isNotBlank())Text(usbImportStatus)
+        if(usbMetadata!=null&&!busy)TextButton(onClick={clearUsb()}){Text("Удалить данные USB из памяти")}
         if (selected == null) Text("Сначала выберите сопряжённый Autocom.", style = MaterialTheme.typography.bodySmall)
         OutlinedButton(onClick = {
             runProbe("link")
@@ -428,7 +472,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             Text("Проверить Bluetooth (без команд)")
         }
         Button(onClick = { metadataConfirm = true },
-            enabled = selected != null && !busy && allowed(), modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
+            enabled = selected != null && !busy && !usbImporting && allowed(), modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
             Text("Прочитать данные Autocom (стенд)")
         }
         Card(Modifier.fillMaxWidth()) {
@@ -438,7 +482,19 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 SelectionContainer { Text(status) }
                 if (busy) OutlinedButton(onClick = { cancelProbe() }, modifier = Modifier.fillMaxWidth()) { Text("Отменить проверку") }
                 if (!busy && benchState.result != null) {
-                    if(liveMetadata!=null) OutlinedButton(onClick={benchOpen=true},modifier=Modifier.fillMaxWidth()){Text("Сравнить полученные данные с USB")}
+                    val bt=liveMetadata
+                    val usb=usbMetadata
+                    if(bt!=null&&usb!=null){
+                        val compared=remember(usb,bt){AutocomBenchComparison.compare(usb,bt)}
+                        Text(when(compared.outcome){
+                            BenchComparisonOutcome.MATCHING_OBSERVATIONS -> "USB и Bluetooth: метаданные совпадают"
+                            BenchComparisonOutcome.CONFLICT -> "USB и Bluetooth: расхождение"
+                            BenchComparisonOutcome.INCOMPLETE -> "USB и Bluetooth: недостаточно данных"
+                        },fontWeight=FontWeight.Bold)
+                        compared.notes.forEach{Text(it)}
+                        Text("Это проверка метаданных адаптера, не чтение ЭБУ.")
+                    }
+                    if(bt!=null) OutlinedButton(onClick={benchOpen=true},modifier=Modifier.fillMaxWidth()){Text("Сравнить с текстовой записью USB")}
                     if (selected != null && allowed() && benchState.result?.outcome in listOf(MiniBenchOutcome.FAILED, MiniBenchOutcome.CANCELLED)) {
                         OutlinedButton(onClick = {
                             when (lastMode) { "metadata" -> metadataConfirm = true; "passive" -> listenConfirm = true; else -> runProbe("link") }

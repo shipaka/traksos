@@ -78,7 +78,8 @@ fun AutocomBenchDialog(liveMetadata:BenchCaptureReview?=null,onClose: () -> Unit
                 HorizontalDivider()
                 Text("Сверка USB и Bluetooth (один и тот же адаптер)")
                 Text("Вставьте два отдельных фрагмента с метаданными. Совпадение не подтверждает подлинность и не разрешает чтение ЭБУ.")
-                OutlinedButton(onClick={picker.launch(arrayOf("text/plain","application/octet-stream"))},enabled=!importing,modifier=Modifier.fillMaxWidth()){Text("Открыть файл метаданных USB")}
+                if(liveMetadata==null) OutlinedButton(onClick={picker.launch(arrayOf("text/plain","application/octet-stream"))},enabled=!importing,modifier=Modifier.fillMaxWidth()){Text("Открыть файл метаданных USB")}
+                else Text("Для сверки файла с живой проверкой загрузите USB на главном экране до запуска Bluetooth. Выбор файла сбрасывает предыдущую проверку.")
                 if(importing)LinearProgressIndicator(modifier=Modifier.fillMaxWidth())
                 if(importStatus.isNotBlank())Text(importStatus)
                 if(importedUsb!=null)TextButton(onClick={importedUsb=null;comparison=null;importStatus=""}){Text("Удалить импорт из памяти")}
