@@ -1,0 +1,263 @@
+import { useEffect, useRef, useState } from 'react';
+import { type ConnectivityNote, type NoteScope, type SignalObservation,
+  validScope, scopeKey, createNote, confirmsNote, canTransmit } from '../roadConnectivityNote.ts';
+import { readPending, savePending, clearConfirmed, discardUnavailablePending, prepareLocalRecovery, assertRoadLocalSession, type RoadLocalRecovery, type RoadStorageFence } from '../roadConnectivityStore.ts';
+import {localCurrent} from '../roadConnectivityLocalFence.ts';
+import {subscribeRoadLocalWake} from '../roadConnectivityWake.ts';
+import {createRoadRefreshGate,matchesDisplayedPending,samePending} from '../roadConnectivityRefresh.ts';
+import type {RoadLocalSession} from '../roadConnectivitySession.ts';
+import type {RoadReceiptOutcome,RoadSendMode} from '../roadConnectivitySync.ts';
+import {ROAD_DISCARD_WARNING,type RoadDiscardDecision} from '../roadConnectivityDiscard.ts';
+type Props = {
+  enabled: boolean; scope: NoteScope; sessionGeneration: string; storageKey: CryptoKey; session:RoadLocalSession;
+  maxAgeMs: number;
+  allowNew: boolean;
+  isCurrent: ()=>boolean;
+  // Parent must enforce live role/order/capability at send time. Server must
+  // authorize and commit idempotently; transport must honor the abort signal.
+  send: (note: ConnectivityNote, signal: AbortSignal, mode:RoadSendMode) => Promise<RoadReceiptOutcome>;
+  inspectDiscard:(note:ConnectivityNote,signal:AbortSignal)=>Promise<RoadDiscardDecision>;
+};
+const labels: Record<SignalObservation, string> = {
+  weak: 'Слабая связь', none: 'Нет связи', restored: 'Связь восстановилась',
+};
+export function RoadConnectivityNote(props: Props) {
+  if (!props.enabled || !validScope(props.scope) || !props.sessionGeneration
+      || !Number.isSafeInteger(props.maxAgeMs) || props.maxAgeMs <= 0) return null;
+  return <NoteForScope key={scopeKey(props.scope)+':'+props.sessionGeneration} {...props}/>;
+}
+function NoteForScope({scope,allowNew,maxAgeMs,isCurrent,send,storageKey,session,inspectDiscard}: Props) {
+  const [pending,setPendingState] = useState<ConnectivityNote|null>(null);
+  const pendingRef=useRef<ConnectivityNote|null>(null);
+  const setPending=(note:ConnectivityNote|null)=>{pendingRef.current=note;setPendingState(note);};
+  const [ready,setReady] = useState(false);
+  const [unavailable,setUnavailable] = useState(false);
+  const [recovery,setRecovery] = useState<RoadLocalRecovery|null>(null);
+  const [confirmedDiscard,setConfirmedDiscard] = useState(false);
+  const [busy,setBusy] = useState(false);
+  const [message,setMessage] = useState('');
+  const [auto,setAuto] = useState(false);
+  const [clock,setClock]=useState(Date.now);
+  const receiptOnly=!!pending&&(!allowNew||!canTransmit(pending,clock,maxAgeMs));
+  useEffect(()=>{
+    const refresh=()=>setClock(Date.now());
+    refresh();
+    const timer=setInterval(refresh,1000);
+    window.addEventListener('focus',refresh);
+    return ()=>{clearInterval(timer);window.removeEventListener('focus',refresh);};
+  },[]);
+  const autoRef=useRef(false);
+  const gateRef=useRef<ReturnType<typeof createRoadRefreshGate>|null>(null);
+  const live = useRef(false);
+  const controller = useRef<AbortController|null>(null);
+  const generation = useRef(0);
+  const currentScope = useRef(scope);
+  const localFence=useRef<RoadStorageFence|null>(null);
+  const currentRef=useRef(isCurrent); currentRef.current=isCurrent;
+  const sendRef = useRef(send); sendRef.current = send;
+  useEffect(() => {
+    live.current = true;
+    const epoch = ++generation.current;
+    const lifetime=new AbortController();
+    const fence:RoadStorageFence={storageKey,session,signal:lifetime.signal,current:()=>live.current&&generation.current===epoch&&currentRef.current()};
+    localFence.current=fence;
+    const invalidate=()=>{
+      lifetime.abort(); controller.current?.abort(); autoRef.current=false; setUnavailable(true);
+      setAuto(false); setPending(null); setReady(false); setBusy(false); setRecovery(null); setConfirmedDiscard(false); setMessage('');
+    };
+    const gate=createRoadRefreshGate(()=>localCurrent(fence),async()=>{
+      if(!localCurrent(fence))return;
+      setBusy(true);
+      try{
+        // Distinguish invalid local session from an unreadable pending row.
+        try{await assertRoadLocalSession(currentScope.current,fence);}
+        catch{if(localCurrent(fence))invalidate();return;}
+        const note=await readPending(currentScope.current,fence);
+        if(!localCurrent(fence))return;
+        if(!samePending(pendingRef.current,note)){
+          autoRef.current=false;setAuto(false);setRecovery(null);setConfirmedDiscard(false);
+          setPending(note);
+          setMessage('Локальные данные обновились. Статус доставки проверяется только по квитанции.');
+        }
+        setReady(true);
+      }finally{if(localCurrent(fence))setBusy(false);}
+    },()=>{
+      if(!localCurrent(fence))return;
+      autoRef.current=false;setAuto(false);setPending(null);setReady(false);
+      setRecovery(null);setConfirmedDiscard(false);
+      setMessage('Не удалось прочитать локальную отметку. Отправка недоступна.');
+    });
+    gateRef.current=gate;
+    const unsubscribe=subscribeRoadLocalWake(gate.wake);
+    window.addEventListener('traksos-auth-session-change',invalidate);
+    gate.wake();
+    return ()=>{live.current=false;generation.current++;gate.stop();unsubscribe();lifetime.abort();
+      controller.current?.abort();gateRef.current=null;localFence.current=null;
+      window.removeEventListener('traksos-auth-session-change',invalidate);};
+  }, []);
+  async function transmit(note: ConnectivityNote, fence:RoadStorageFence, explicitReceiptOnly=false) {
+    if(!localCurrent(fence))return;
+    const abort = new AbortController(); controller.current = abort;
+    let acknowledged=false;
+    try {
+      await assertRoadLocalSession(currentScope.current,fence);
+      if(!localCurrent(fence)||abort.signal.aborted)return;
+      const mode:RoadSendMode=explicitReceiptOnly||!allowNew||!canTransmit(note,Date.now(),maxAgeMs)?'receipt_only':'receipt_then_write';
+      const outcome=await sendRef.current(note,abort.signal,mode);
+      if(!localCurrent(fence)||abort.signal.aborted)return;
+      if(outcome.kind==='not_confirmed'){
+        autoRef.current=false;setAuto(false);
+        setMessage('Квитанция пока не найдена. Новая отправка не выполнена; прежняя отметка могла поступить на сервер. Локальная запись сохранена.');
+        return;
+      }
+      if(!confirmsNote(outcome.receipt,note))throw Error('Unconfirmed receipt');
+      acknowledged=true;
+      await clearConfirmed(currentScope.current,note,fence);
+      const remaining=await readPending(currentScope.current,fence);
+      if(localCurrent(fence)) {
+        autoRef.current=false;setAuto(false);
+        setPending(remaining);
+        setMessage('Сервер подтвердил запись отметки.');
+      }
+    } catch {
+      if(localCurrent(fence)){
+        autoRef.current=false;setAuto(false);setPending(null);setReady(false);
+        setMessage(acknowledged?'Сервер подтвердил отметку, но локальное состояние не подтверждено. Проверьте локальное восстановление.':'Результат отправки или локального сохранения не подтверждён. Проверьте локальное восстановление перед повтором.');
+      }
+    } finally { if (controller.current === abort) controller.current = null; }
+  }
+  async function run(observation?: SignalObservation, explicitReceiptOnly=false, automatic=false) {
+    const fence=localFence.current;
+    if(!ready||!fence||!localCurrent(fence))return;
+    const release=gateRef.current?.begin();if(!release)return;
+    const displayed=pending;
+    setBusy(true); setMessage('');
+    try {
+      let note=await readPending(currentScope.current,fence);
+      if(!localCurrent(fence))return;
+      if(!matchesDisplayedPending(displayed,note)){
+        autoRef.current=false;setAuto(false);setPending(note);
+        setMessage('Локальная отметка изменилась. Выберите действие заново.');return;
+      }
+      if (!note && observation && allowNew&&!explicitReceiptOnly) {
+        note = createNote(currentScope.current, observation, crypto.randomUUID(), new Date().toISOString());
+        note = await savePending(currentScope.current,note,fence);
+      }
+      if(!localCurrent(fence))return;
+      setPending(note);
+      if (note) {
+        if (observation) {
+          setMessage('Отметка сохранена на устройстве. Сервер ещё не подтвердил запись.');
+          if(autoRef.current && navigator.onLine!==false && !document.hidden)
+            await transmit(note,fence);
+        } else if(!automatic||allowNew&&canTransmit(note,Date.now(),maxAgeMs)) await transmit(note,fence,explicitReceiptOnly);
+        else {autoRef.current=false;setAuto(false);}
+      }
+    } catch {
+      if(localCurrent(fence)) {
+        autoRef.current=false;setAuto(false);setPending(null);setRecovery(null);setConfirmedDiscard(false);
+        setMessage('Локальное сохранение не подтверждено. Проверьте локальное восстановление перед повтором.');
+        setReady(false);
+      }
+    } finally { if(localCurrent(fence)) setBusy(false);release(); }
+  }
+  async function discardUnavailable(){
+    const fence=localFence.current;
+    const note=pending;
+    if(!ready||!note||!fence||!localCurrent(fence))return;
+    if(!window.confirm(ROAD_DISCARD_WARNING)||!localCurrent(fence))return;
+    const release=gateRef.current?.begin();if(!release)return;
+    setBusy(true);autoRef.current=false;setAuto(false);setMessage('');
+    const abort=new AbortController();controller.current=abort;
+    try{
+      const result=await discardUnavailablePending(currentScope.current,note,fence,
+        ()=>inspectDiscard(note,abort.signal));
+      if(!localCurrent(fence)||abort.signal.aborted)return;
+      const remaining=await readPending(currentScope.current,fence);
+      if(!localCurrent(fence)||abort.signal.aborted)return;
+      setPending(remaining);
+      setMessage(result==='confirmed'?'Сервер подтвердил прежнюю отметку.':result==='discarded'
+        ?'Удалена только локальная отметка. Её статус на сервере неизвестен.':result==='changed'
+        ?'Локальная запись изменилась. Удаление не выполнено.':'Удаление не разрешено по текущим данным. Отметка сохранена.');
+    }catch{
+      if(localCurrent(fence)){
+        setPending(null);setReady(false);
+        setMessage('Результат локальной проверки или удаления не подтверждён. Проверьте локальное восстановление.');
+      }
+    }finally{
+      if(controller.current===abort)controller.current=null;
+      if(localCurrent(fence))setBusy(false);release();
+    }
+  }
+  async function inspectRecovery(){
+    const fence=localFence.current;
+    if(ready||!fence||!localCurrent(fence))return;
+    const release=gateRef.current?.begin();if(!release)return;
+    setBusy(true);setRecovery(null);setConfirmedDiscard(false);
+    try{
+      const action=await prepareLocalRecovery(currentScope.current,fence);
+      if(!localCurrent(fence))return;
+      if(action){setRecovery(action);setMessage('Найдена локальная отметка, которую нельзя открыть в текущей сессии.');}
+      else{
+        const note=await readPending(currentScope.current,fence);
+        if(localCurrent(fence)){setPending(note);setReady(true);setMessage('Локальные данные доступны.');}
+      }
+    }catch{if(localCurrent(fence))setMessage('Безопасное восстановление недоступно. Данные не удалены.');}
+    finally{if(localCurrent(fence))setBusy(false);release();}
+  }
+  async function discardRecovery(){
+    const fence=localFence.current;
+    if(!recovery||!confirmedDiscard||!fence||!localCurrent(fence))return;
+    const release=gateRef.current?.begin();if(!release)return;
+    setBusy(true);setRecovery(null);setConfirmedDiscard(false);
+    autoRef.current=false;setAuto(false);
+    try{
+      const removed=await recovery.discard();
+      if(!localCurrent(fence))return;
+      const note=await readPending(currentScope.current,fence);
+      if(localCurrent(fence)){
+        setPending(note);setReady(true);
+        setMessage(removed?'Удалена только локальная отметка. Её статус на сервере неизвестен.':'Локальная запись изменилась. Удаление не выполнено.');
+      }
+    }catch{if(localCurrent(fence))setMessage('Не удалось подтвердить результат локальной очистки. Проверьте запись повторно.');}
+    finally{if(localCurrent(fence))setBusy(false);release();}
+  }
+  const runRef=useRef(run);runRef.current=run;
+  useEffect(()=>{
+    const reconnect=()=>{if(autoRef.current && !document.hidden && navigator.onLine!==false)
+      void runRef.current(undefined,false,true);};
+    window.addEventListener('online',reconnect);
+    return ()=>window.removeEventListener('online',reconnect);
+  },[]);
+  if(unavailable)return <section className="card stack" aria-label="Связь в районе поломки"><b>Локальные отметки недоступны</b><div className="sub" role="status">Не удалось подтвердить текущий локальный контекст. Откройте заявку заново.</div></section>;
+  if(!allowNew && ready && !pending)return null;
+  return <section className="card stack" aria-label="Связь в районе поломки">
+    <b>Связь в районе поломки</b>
+    <div className="sub">Отметка со слов пользователя, не измерение покрытия. Сообщения и обновления заявки могут задерживаться.</div>
+    <div className="sub">Отметка шифруется для текущей сессии и хранится на этом устройстве до подтверждения. Не используйте на общем устройстве без согласия.</div>
+    <label><input type="checkbox" checked={auto&&!receiptOnly&&allowNew} disabled={!ready||busy||receiptOnly||!allowNew} onChange={e=>{autoRef.current=e.target.checked;setAuto(e.target.checked);}}/> Отправлять эту отметку автоматически при восстановлении связи, пока заявка открыта на экране</label>
+    {!pending && allowNew && (Object.keys(labels) as SignalObservation[]).map(observation =>
+      <button key={observation} type="button" className="btn ghost small" disabled={!ready||busy}
+        onClick={()=>void run(observation)}>{labels[observation]}</button>)}
+    {pending && <>
+      <div>{labels[pending.observation]} · {new Date(pending.observedAt).toLocaleString('ru-RU')}</div>
+      <div className="sub">{receiptOnly?'Новая отправка недоступна по сроку или правилам. Можно проверить только квитанцию.':'Ожидает подтверждения сервера'}</div>
+      <button type="button" className="btn ghost small" disabled={!ready||busy}
+        onClick={()=>void run(undefined,receiptOnly)}>{receiptOnly?'Проверить квитанцию':'Отправить / повторить отправку'}</button>
+      {!receiptOnly&&<button type="button" className="btn ghost small" disabled={!ready||busy} onClick={()=>void run(undefined,true)}>Только проверить квитанцию</button>}
+      <button type="button" className="btn ghost small" disabled={!ready||busy} onClick={()=>void discardUnavailable()}>Проверить возможность локального удаления</button>
+    </>}
+    {!ready && !recovery && <button type="button" className="btn ghost small" disabled={busy}
+      onClick={()=>void inspectRecovery()}>Проверить локальное восстановление</button>}
+    {recovery && <div className="stack">
+      <div className="sub">Отметка могла уже поступить на сервер. Удаление с устройства не отменяет её на сервере, не подтверждает доставку и не создаёт новую заявку. Несохранённые на сервере сведения будут потеряны.</div>
+      <label><input type="checkbox" checked={confirmedDiscard} disabled={busy}
+        onChange={e=>setConfirmedDiscard(e.target.checked)}/> Понимаю последствия удаления локальной отметки</label>
+      <button type="button" className="btn ghost small" disabled={busy||!confirmedDiscard}
+        onClick={()=>void discardRecovery()}>Удалить только локальную отметку</button>
+      <button type="button" className="btn ghost small" disabled={busy}
+        onClick={()=>{setRecovery(null);setConfirmedDiscard(false);}}>Отмена</button>
+    </div>}
+    {message && <div role="status">{message}</div>}
+  </section>;
+}

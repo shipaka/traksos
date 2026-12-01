@@ -72,7 +72,12 @@ import { defaultSettings } from './domain/defaults.ts';
 import { validStages, type VerifiedRoadEta } from './domain/progressiveSos.ts';
 import { config, isProd } from './config.ts';
 
+import { registerRoadConnectivityRoutes } from './http/roadConnectivityRoutes.ts';
+import type { ConnectivityPolicy } from './services/roadConnectivityNotes.ts';
+
 export interface Deps {
+  /** Default disabled: explicit operator-approved policy required. */
+  roadConnectivityPolicy?: ConnectivityPolicy;
   db: Db;
   sms: SmsProvider;
   push: PushProvider;
@@ -170,6 +175,7 @@ export function createApp(d: Deps) {
   centers.onDispute = (p) => moderation.open({ kind: 'dispute', title: p.title, text: p.text, openedBy: p.userId, targetId: p.targetId, bookingId: p.bookingId, ticketId: p.ticketId, priority: 1 });
 
   const r = new Router();
+  registerRoadConnectivityRoutes(r,d.db,d.roadConnectivityPolicy,now);
   // Public network coverage is opt-in, stationary-only and actually verified.
   // All existing entries default to private; no current mobile performer GPS.
   r.get('/api/public/partner-map', false, () => publicPartnerMap.list());

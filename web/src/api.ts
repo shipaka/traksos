@@ -11,7 +11,8 @@ const store = {
 let token: string | null = store.get('traksos.token');
 export const getToken = () => token;
 export function setToken(t: string | null) {
-  if (token !== t) {
+  const changed=token!==t;
+  if (changed) {
     disconnectWs();
     // A failed POST retains its idempotency key in module memory as well as
     // sessionStorage. NEVER reuse that key for another signed-in account.
@@ -23,6 +24,7 @@ export function setToken(t: string | null) {
   }
   token = t;
   store.set('traksos.token', t);
+  if(changed)window.dispatchEvent(new Event('traksos-auth-session-change'));
 }
 
 // Different browser tabs share localStorage but each JS bundle keeps its own
@@ -57,8 +59,10 @@ function assertSandboxOrigin() {
     throw new ApiError(403, 'sandbox_wrong_origin', 'Тестовые запросы не могут обращаться к другому серверу');
 }
 
-export async function api<T = any>(method: string, path: string, body?: unknown, options?: { idempotencyKey?: string }): Promise<T> {
+export async function api<T = any>(method: string, path: string, body?: unknown, options?: { idempotencyKey?: string; signal?: AbortSignal }): Promise<T> {
   assertSandboxOrigin();
+  const caller=options?.signal;
+  if(caller?.aborted)throw new ApiError(409,'request_aborted','Запрос отменён');
   // Bind authentication to THIS request, not to a token that may have been
   // replaced by a successful login while its response was in flight.
   const requestToken = token;
@@ -67,6 +71,8 @@ export async function api<T = any>(method: string, path: string, body?: unknown,
   // A peer can send headers promptly and then stop transmitting JSON.
   const timeout = new AbortController();
   const timer = setTimeout(() => timeout.abort(), method === 'GET' ? 12_000 : 30_000);
+  const abortCaller=()=>timeout.abort();
+  caller?.addEventListener('abort',abortCaller,{once:true});
   try {
     r = await fetch(API_URL + path, {
       method,
@@ -84,6 +90,7 @@ export async function api<T = any>(method: string, path: string, body?: unknown,
     }
     if (timeout.signal.aborted) throw new Error('Response deadline exceeded');
   } catch {
+    if(caller?.aborted)throw new ApiError(409,'request_aborted','Запрос отменён');
     // A request that failed after another login is an obsolete request, NOT
     // proof that the newly signed-in account is offline.
     if (token !== requestToken)
@@ -92,7 +99,9 @@ export async function api<T = any>(method: string, path: string, body?: unknown,
     throw new ApiError(0, 'network', 'Нет связи с сервером. Проверьте интернет.');
   } finally {
     clearTimeout(timer);
+    caller?.removeEventListener('abort',abortCaller);
   }
+  if(caller?.aborted)throw new ApiError(409,'request_aborted','Запрос отменён');
   if (token === requestToken)
     window.dispatchEvent(new CustomEvent('traksos-connection', { detail: { online: true } }));
   // Response payloads belong to the account that sent the request. Even a
