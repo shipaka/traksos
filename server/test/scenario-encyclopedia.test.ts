@@ -165,3 +165,30 @@ test('calendar training separates pending proposals, reservations and actual ava
   for(const role of ['insurer','service','inspection','courier','moderator','admin'] as const)
     assert.equal(allowedScenario(role,'calendar-reservation-conflict'),null);
 });
+
+test('road status reconnect and versioned STO invoice training remain role scoped and fail closed',()=>{
+  for(const role of ['owner','driver','master','tow'] as const){
+    const road=allowedScenario(role,'road-step-reconnect');
+    assert.ok(road);
+    assert.equal(road.steps.length,3);
+    assert.match(road.steps[0].choices[0].feedback,/сохранённый статус/i);
+    assert.match(road.steps[1].choices[0].feedback,/не отменяет сохранённый переход/);
+    assert.match(road.steps[2].choices[0].feedback,/погрузки блокируется/);
+    assert.equal(chooseScenarioOption(road,2,1).finished,false);
+  }
+  for(const role of ['service','insurer','inspection','courier','moderator','admin'] as const)
+    assert.equal(allowedScenario(role,'road-step-reconnect'),null);
+  for(const role of ['owner','driver','service'] as const){
+    const sto=allowedScenario(role,'sto-versioned-invoice');
+    assert.ok(sto);
+    assert.equal(sto.steps.length,3);
+    assert.match(sto.summary,/пилота/);
+    assert.match(sto.steps[0].choices[0].feedback,/уполномоченным плательщиком/);
+    assert.match(sto.steps[1].choices[2].feedback,/даже при отсутствии номера/);
+    assert.match(sto.steps[2].choices[0].feedback,/без редакции сохраняется прежний порядок/);
+    assert.equal(chooseScenarioOption(sto,1,2).nextStage,1);
+    assert.equal(chooseScenarioOption(sto,2,2).finished,false);
+  }
+  for(const role of ['master','tow','insurer','inspection','courier','moderator','admin'] as const)
+    assert.equal(allowedScenario(role,'sto-versioned-invoice'),null);
+});
