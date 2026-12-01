@@ -1,3 +1,5 @@
+import {FleetPartFailurePanel} from './fleetPartFailurePanel.tsx';
+import {partFailureCapabilityMatches,type PartFailureCapability} from './fleetPartFailureCapability.ts';
 import {FleetOwnerOverviewPanel} from './fleetOwnerOverviewPanel.tsx';
 import {ComponentTaskActions} from './componentTaskActions.tsx';
 import {useEffect,useRef,useState} from 'react';
@@ -10,6 +12,7 @@ type Props={enabled:boolean;sessionKey:string;request:TechnicalRequest;isCurrent
   openDefect?:(scope:{organizationId:string;vehicleId:string;defectId:string})=>void;
   openSheets?:(scope:{organizationId:string;vehicleId:string})=>void;
   taskActionsEnabled?:boolean;
+  partFailureCapability?:PartFailureCapability;
   openCosts?:(organizationId:string)=>void;
   openStock?:(organizationId:string)=>void;openPurchases?:(organizationId:string)=>void};
 const identity=(p:Props)=>JSON.stringify([p.sessionKey,p.request]);
@@ -60,6 +63,8 @@ function Session(p:Props){
   };
   const rows=filterTechnicalQueue(report?.defects?.queue??[],{query,priority,status,overdue,unassigned});
   const d=report?.defects,r=report?.readiness,s=report?.stock,b=report?.purchases,plan=report?.planning;
+  const failureCapability=p.partFailureCapability;
+  const failureVisible=report?.audience==='owner'&&partFailureCapabilityMatches(failureCapability,p.request,p.sessionKey);
   const taskLabels={planned:'Запланирована',assigned:'Назначена',accepted:'Принята'};
   return <section className="card stack" aria-label="Технический рабочий стол">
     <b>{p.request.audience==='mechanic'?'Рабочий стол механика':'Техническое состояние автопарка'}</b>
@@ -107,6 +112,11 @@ function Session(p:Props){
         </article>)}{plan.more&&<span className="note">Показаны первые 50 задач.</span>}
       </>:<span>Плановые задачи сейчас недоступны.</span>}</>}
       {report.audience==='owner'&&<>
+        {failureVisible&&failureCapability&&<FleetPartFailurePanel key={failureCapability.revision}
+          enabled={true} audience="owner" organizationId={p.request.organizationId}
+          sessionKey={JSON.stringify([p.sessionKey,failureCapability.revision])}
+          isCurrent={()=>current()&&latest.current.partFailureCapability?.revision===failureCapability.revision&&
+            partFailureCapabilityMatches(latest.current.partFailureCapability,latest.current.request,latest.current.sessionKey)}/>}
         <b>Техническая готовность</b>
         {r?<><span className="note">{date(r.period.fromMs)} — {date(r.period.toMs)} (МСК). Готовность рассчитана по известному времени; покрытие показано отдельно.</span>
           <Metric label="Готовность" value={r.readinessPct===null?'Нет данных':r.readinessPct+'%'}/>
