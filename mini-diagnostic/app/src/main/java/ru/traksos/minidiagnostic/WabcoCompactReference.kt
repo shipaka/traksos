@@ -32,6 +32,8 @@ object WabcoCompactReference {
         return DisplayLookup(path,"$type; число регистраций по дисплею: $count",SOURCE,false)
     }
     val fieldCount get()=paths.size+types.size
+    internal fun exportPaths()=paths.toMap()
+    internal fun exportTypes()=types.toMap()
 }
 data class PartRange(val targetId:String,val first:Long,val last:Long,val linkLayer:String)
 object WabcoPartReference {

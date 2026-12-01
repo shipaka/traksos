@@ -280,4 +280,7 @@ object SmartBoardSystemReference {
     }
     val systemComponentCount get()=oldD.size+oldE.size
     val driverExtraCount get()=driverD.size+driverE.size
+    internal fun exportComponents(d:Boolean)=(if(d)oldD else oldE).toMap()
+    internal fun exportTypes(d:Boolean):Map<String,String> = (0..15).map { it.toString().padStart(2,'0') }
+        .mapNotNull { code -> find(d,"",code)?.condition?.let { code to it } }.toMap()
 }

@@ -8,7 +8,7 @@ const FORMATS = new Set([
   'spn_fmi','literal','spn_component_only','manufacturer_spn_fmi','manufacturer_display_code',
   'blink','observed_report_mid_code','manufacturer_fc_spn_fmi','extended_dtc_spn_fmi',
   'manufacturer_dtc_spn_fmi','sid_fmi','internal_hex','display_alarm','heater_can_code','heater_lin_code',
-  'display_reference','display_reference_partial',
+  'display_reference','display_reference_partial','display_component_only','display_fault_type_only',
 ]);
 export type MiniReferenceRow = Readonly<{
   family: string; format: string; code: string; description: string; source: string; scope: string;

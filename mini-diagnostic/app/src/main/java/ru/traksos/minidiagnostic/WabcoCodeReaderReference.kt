@@ -152,4 +152,15 @@ object WabcoCodeReaderReference {
         }
         return DisplayLookup(component,condition,listOf(componentPage,typePage).distinct().joinToString("\n") { SOURCE+"#page="+(it+1) },false)
     }
+    internal fun exportComponents(edition:DisplayReferenceEdition):Map<Int,String> = when(edition) {
+        DisplayReferenceEdition.WABCO_VCS2_READER -> vcs
+        DisplayReferenceEdition.WABCO_D_READER -> d
+        DisplayReferenceEdition.WABCO_E_READER -> e
+        else -> error("Not an electronic reader edition")
+    }.toMap()
+    internal fun exportTypes(edition:DisplayReferenceEdition):List<String> = when(edition) {
+        DisplayReferenceEdition.WABCO_VCS2_READER -> vcsTypes
+        DisplayReferenceEdition.WABCO_D_READER, DisplayReferenceEdition.WABCO_E_READER -> tebsTypes
+        else -> error("Not an electronic reader edition")
+    }.toList()
 }

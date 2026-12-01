@@ -40,3 +40,12 @@ test('reject invalid format, provenance, malformed text and wrong digest',()=>{
   assert.throws(()=>parseMiniReferenceSnapshot(encode([row]),'0'.repeat(64)),/checksum/);
   assert.throws(()=>parseMiniReferenceSnapshot(Uint8Array.from([0xff])));
 });
+
+test('legacy trailer independent fields never become combined DTCs',()=>{
+  const component={...row,family:'trailer:WABCO_D',format:'display_component_only',code:'001'};
+  const type={...component,format:'display_fault_type_only',code:'07'};
+  const index=createMiniReferenceIndex(parseMiniReferenceSnapshot(encode([component,type])));
+  assert.deepEqual(index.lookup(component.family,component.format,'001'),component);
+  assert.deepEqual(index.lookup(type.family,type.format,'07'),type);
+  assert.equal(index.lookup(component.family,'display_reference','001/07'),undefined);
+});

@@ -83,4 +83,5 @@ object SmartBoardReference {
         if(index(family).isEmpty()) return SmartBoardMessage(null,null)
         return SmartBoardMessage(lookup(family,displayComponent),types[displayType])
     }
+    internal fun exportTypes()=types.values.toList()
 }
