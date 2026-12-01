@@ -12,6 +12,7 @@ import androidx.lifecycle.LifecycleEventObserver
 @Composable
 fun BenchBleDialog(onStarted:()->Unit={},onResult:(MiniBenchResult)->Unit={},onDismiss: () -> Unit) {
     val context = LocalContext.current
+    var authOpen by remember { mutableStateOf(false) }
     var status by remember { mutableStateOf("Подключите только ESP32 к USB, без прицепа и силовой платы.") }
     val resultCallback by rememberUpdatedState(onResult)
     val startCallback by rememberUpdatedState(onStarted)
@@ -34,9 +35,13 @@ fun BenchBleDialog(onStarted:()->Unit={},onResult:(MiniBenchResult)->Unit={},onD
             probe.stop()
         }
     }
+    if(authOpen){MiniAuthBleDialog{authOpen=false};return}
     AlertDialog(onDismissRequest = { probe.stop(); onDismiss() },
         title = { Text("Проверка Bluetooth") },
-        text = { Text(status + "\n\nПроверка версии, виртуального обмена и синтетических окон CAN/K-line (если поддерживаются прошивкой). Не управляет физическим освещением или EBS.") },
+        text = { androidx.compose.foundation.layout.Column {
+            Text(status + "\n\nПроверка версии, виртуального обмена и синтетических окон CAN/K-line (если поддерживаются прошивкой). Не управляет физическим освещением или EBS.")
+            TextButton(onClick={probe.stop();resultCallback(MiniBenchResult(MiniBenchOutcome.CANCELLED,"Стендовая проверка остановлена"));authOpen=true}){Text("Защищённый стенд ESP32")}
+        } },
         confirmButton = {
             TextButton(onClick = {
                 if (probe.permitted()) { startCallback();probe.start() } else permissionLauncher.launch(BenchBleProbe.permissions())

@@ -1,0 +1,75 @@
+package ru.traksos.minidiagnostic
+
+// Exactly one GATT operation outstanding. No general characteristic access.
+internal sealed interface MiniAuthGattOp {
+    data class Write(val target:Target,val bytes:ByteArray):MiniAuthGattOp
+    data object ReadPage:MiniAuthGattOp
+    enum class Target { INPUT, SELECT }
+}
+internal class MiniAuthGattPlan(private val transport:MiniAuthPhoneTransport) {
+    private var outgoing=emptyList<ByteArray>()
+    private var writeIndex=0
+    private var pullKind:MiniAuthMessage?=null
+    private var pullIndex=0
+    private var pending:MiniAuthGattOp?=null
+    private var beats=0
+    var failed=false
+        private set
+    val complete get()=beats==3&&!failed
+    fun close(){transport.close();outgoing.forEach{it.fill(0)};outgoing=emptyList();pending=null;pullKind=null}
+    private fun fail():MiniAuthGattOp?{failed=true;close();return null}
+    fun tick(now:Long):Boolean{
+        if(failed)return false
+        if(complete)return true
+        if(!transport.tick(now)){fail();return false}
+        return true
+    }
+    private fun emit(op:MiniAuthGattOp):MiniAuthGattOp{pending=op;return op}
+    private fun send(frames:List<ByteArray>,expected:MiniAuthMessage):MiniAuthGattOp?{
+        if(frames.isEmpty()||pending!=null)return fail()
+        outgoing=frames;writeIndex=0;pullKind=expected;pullIndex=0
+        return emit(MiniAuthGattOp.Write(MiniAuthGattOp.Target.INPUT,outgoing.first()))
+    }
+    fun begin(now:Long):MiniAuthGattOp?{
+        if(pending!=null||transport.phase!=MiniAuthPhoneTransport.Phase.READY)return fail()
+        return send(transport.start(now)?:return fail(),MiniAuthMessage.ADAPTER_PROOF)
+    }
+    fun writeDone(now:Long,target:MiniAuthGattOp.Target):MiniAuthGattOp?{
+        if(!tick(now))return null
+        val op=pending as? MiniAuthGattOp.Write?:return fail()
+        if(op.target!=target)return fail()
+        pending=null
+        if(target==MiniAuthGattOp.Target.SELECT)return emit(MiniAuthGattOp.ReadPage)
+        writeIndex++
+        if(writeIndex<outgoing.size)return emit(MiniAuthGattOp.Write(target,outgoing[writeIndex]))
+        outgoing.forEach{it.fill(0)};outgoing=emptyList()
+        return select()
+    }
+    private fun select():MiniAuthGattOp?{
+        val k=pullKind?:return fail()
+        return emit(MiniAuthGattOp.Write(MiniAuthGattOp.Target.SELECT,byteArrayOf(k.wire.toByte(),pullIndex.toByte())))
+    }
+    fun readDone(now:Long,bytes:ByteArray):MiniAuthGattOp?{
+        if(!tick(now))return null
+        if(pending!=MiniAuthGattOp.ReadPage)return fail()
+        pending=null
+        val k=pullKind?:return fail()
+        val out=transport.receive(now,bytes)?:return fail()
+        pullIndex++
+        if(pullIndex<MiniAuthBleFraming.count(k)){
+            if(out.isNotEmpty())return fail()
+            return select()
+        }
+        pullKind=null
+        return when(k){
+            MiniAuthMessage.ADAPTER_PROOF->send(out,MiniAuthMessage.CONFIRM)
+            MiniAuthMessage.CONFIRM,MiniAuthMessage.ADAPTER_HEARTBEAT->{
+                if(out.isNotEmpty()||transport.phase!=MiniAuthPhoneTransport.Phase.HEARTBEAT_READY)return fail()
+                if(k==MiniAuthMessage.ADAPTER_HEARTBEAT)beats++
+                if(complete){close();null}
+                else send(transport.nextHeartbeat(now)?:return fail(),MiniAuthMessage.ADAPTER_HEARTBEAT)
+            }
+            else->fail()
+        }
+    }
+}
