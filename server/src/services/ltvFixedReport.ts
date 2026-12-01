@@ -39,7 +39,11 @@ export interface LtvFixedProvider {
   authorizeDisclosure(input:Readonly<{scopeId:string;releaseId:string;manifestDigest:string;
     policyRevision:string;outputDigest:string}>):Promise<boolean>;
 }
-export type LtvFixedRead={status:"ok";report:LtvFixedReport}|
+export interface LtvPresentationCapability {
+  status:"available"; scopeKey:string; generation:string; releaseId:string;
+  cohortStart:string; cohortEnd:string; observedThrough:string; validUntilMs:number;
+}
+export type LtvFixedRead={status:"ok";report:LtvFixedReport;presentation:LtvPresentationCapability}|
   {status:"unavailable"|"denied"|"limited"};
 const key=(s:string)=>typeof s==="string"&&/^[A-Za-z0-9_.:-]{1,128}$/.test(s);
 const hash=(s:string)=>typeof s==="string"&&/^[0-9a-f]{64}$/.test(s);
@@ -127,5 +131,14 @@ export async function readLtvFixedReport(provider:LtvFixedProvider,
   if(!await stillAuthorized())return {status:"denied"};
   const finished=now();
   if(finished<started||!validPlan(p,a.scopeId,finished))return {status:"unavailable"};
-  return {status:"ok",report};
+  // Internal metadata, never added to the existing report response. Separate
+  // discovery route emits it only after the same exact disclosure decision.
+  const presentation:LtvPresentationCapability={
+    status:"available",
+    scopeKey:digest(["ltv-view-scope-v1",a.actorId,a.sessionId,a.scopeId]),
+    generation:digest(["ltv-view-generation-v1",identity,pinned]),
+    releaseId:report.releaseId,cohortStart:report.cohortStart,cohortEnd:report.cohortEnd,
+    observedThrough:report.observedThrough,validUntilMs:Math.min(p.validUntilMs,finished+60_000),
+  };
+  return {status:"ok",report,presentation};
 }
