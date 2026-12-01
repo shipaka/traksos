@@ -126,7 +126,7 @@ export class StoTimeRecovery {
     requireCurrent(f);
     if(raw===null)return null;
     const sealed=checkedSealed(raw),envelope=await openStoRecovery(sealed,f);
-    const receipt=decodeStoRecoveryReceipt(await lookupReceipt({...envelope.lookup}),envelope);
+    const receipt=Object.freeze(decodeStoRecoveryReceipt(await lookupReceipt({...envelope.lookup}),envelope));
     requireCurrent(f);
     const receivedAt=now();
     if(!Number.isFinite(receivedAt)||receivedAt<0)throw Error('invalid local clock');
@@ -135,7 +135,7 @@ export class StoTimeRecovery {
     if(!latest||!sameSealed(checkedSealed(latest),sealed))throw Error('recovery record changed');
     // No raw correction data, no blind replay. A confirmed receipt may clear
     // only after a new fresh independent summary observed after this receipt.
-    return {receipt,reconcile:async(s:StoTimeSnapshot,at:number)=>{
+    return Object.freeze({receipt,reconcile:async(s:StoTimeSnapshot,at:number)=>{
       requireCurrent(f);
       if(receipt.state!=='confirmed'||s.receivedAt<receivedAt||
         !isStoTimeViewFresh(receivedAt,at)||!isStoTimeViewFresh(s.receivedAt,at))return false;
@@ -144,6 +144,6 @@ export class StoTimeRecovery {
       const removed=await this.store.removeExact(f.slot,sealed);
       requireCurrent(f);
       return removed;
-    }};
+    }});
   }
 }
