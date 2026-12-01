@@ -43,11 +43,11 @@ type GrantInput = {
 export interface StoTimeAuthority {
   authorize(q: Queryable, input: GrantInput): Promise<boolean>;
 }
-type Stored = { revision: number; event: StoWorkEvent; command: StoTimeCommand };
+export type StoTimeStored = { revision: number; event: StoWorkEvent; command: StoTimeCommand };
 const streamLimit = 10_000;
 const maxStreamBytes = 4_000_000;
 const active = new Set(['arrived','diagnostics','in_work','waiting_part','agreeing']);
-function commandKey(c: StoTimeCommand) {
+export function stoTimeCommandKey(c: StoTimeCommand) {
   return JSON.stringify([c.stationId,c.employeeId,c.bookingId,c.requestId,c.expectedRevision,c.action,
     c.action === 'correct' ? [c.reason,c.intervals.map(i => [i.startMs,i.endMs])] : null]);
 }
@@ -58,12 +58,12 @@ function buildEvent(c: StoTimeCommand, actorId: string, recordedAtMs: number): S
     ? { ...base, action:'correct', reason:c.reason, intervals:c.intervals }
     : { ...base, action:c.action };
 }
-function exactStored(row: Stored, c: StoTimeCommand, actorId: string) {
+export function exactStoTimeStored(row: StoTimeStored, c: StoTimeCommand, actorId: string) {
   try {
     const old = parseStoTimeCommand(row.command);
     const e = row.event;
     if (row.revision !== c.expectedRevision + 1 || e.actorId !== actorId ||
-        commandKey(old) !== commandKey(c) || !Number.isSafeInteger(e.recordedAtMs)) return false;
+        stoTimeCommandKey(old) !== stoTimeCommandKey(c) || !Number.isSafeInteger(e.recordedAtMs)) return false;
     const rebuilt = buildEvent(old, actorId, e.recordedAtMs);
     // Compare canonical fields, not JSONB key order.
     return e.id === rebuilt.id && e.stationId === rebuilt.stationId &&
@@ -104,10 +104,10 @@ export class StoEmployeeWorkTimeStore {
       if (await this.authority.authorize(q,{actor,command,bookingStatus:booking.status,
         mode:'replay',recordedAtMs}) !== true) throw forbidden();
       const scope = [command.stationId,command.employeeId];
-      const prior = await q.one<Stored>(`select revision,event,command from sto_employee_work_time_events
+      const prior = await q.one<StoTimeStored>(`select revision,event,command from sto_employee_work_time_events
         where station_id=$1 and employee_id=$2 and request_id=$3`,[...scope,command.requestId]);
       if (prior) {
-        if (!exactStored(prior,command,actorId.data)) throw conflict('sto_time_retry_mismatch');
+        if (!exactStoTimeStored(prior,command,actorId.data)) throw conflict('sto_time_retry_mismatch');
         return { requestId:command.requestId, revision:prior.revision,
           recordedAtMs:prior.event.recordedAtMs, replayed:true };
       }
@@ -122,10 +122,10 @@ export class StoEmployeeWorkTimeStore {
       if (!Number.isSafeInteger(n) || n < 0 || !Number.isSafeInteger(bytes) || bytes < 0 ||
           n >= streamLimit || bytes > maxStreamBytes) throw conflict('sto_time_stream_limit');
       if (n !== command.expectedRevision) throw conflict('sto_time_revision_changed');
-      const rows = await q.query<Stored>(`select revision,event,command from sto_employee_work_time_events
+      const rows = await q.query<StoTimeStored>(`select revision,event,command from sto_employee_work_time_events
         where station_id=$1 and employee_id=$2 order by revision limit 10001`,scope);
       if (rows.length !== n || rows.some((r,i) => r.revision !== i+1 ||
-        !exactStored(r,r.command,r.event.actorId))) throw new Error('invalid STO time history');
+        !exactStoTimeStored(r,r.command,r.event.actorId))) throw new Error('invalid STO time history');
       const event = buildEvent(command,actorId.data,recordedAtMs);
       // Conservative UTF-8 upper estimate for PG JSONB whitespace/escaping.
       if (bytes + 2 * Buffer.byteLength(JSON.stringify([event,command])) + 1024 > maxStreamBytes)
