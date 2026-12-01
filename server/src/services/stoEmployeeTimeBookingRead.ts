@@ -15,8 +15,14 @@ const maximumEvents=10_000, maximumBytes=4_000_000;
  * owner epoch, session and the permitted disclosure of historical time and
  * employee stream revision. This is a read permission, not a write grant.
  * No fallback or implicit permission from a booking ID. */
+export type StoBookingTimeReadGrant={ownerId:string;fromMs:number;toMs:number;observedAtMs:number};
 export interface StoBookingTimeReadAuthority {
-  authorize(q:Queryable,actor:StoTimeActor,scope:StoBookingTimeScope):Promise<boolean>;
+  authorize(q:Queryable,actor:StoTimeActor,scope:StoBookingTimeScope):Promise<StoBookingTimeReadGrant|null>;
+}
+function validGrant(g:StoBookingTimeReadGrant|null):g is StoBookingTimeReadGrant {
+  return !!g && id.safeParse(g.ownerId).success && time.safeParse(g.fromMs).success &&
+    time.safeParse(g.toMs).success && time.safeParse(g.observedAtMs).success &&
+    g.fromMs<=g.observedAtMs && g.observedAtMs<g.toMs;
 }
 export function parseStoBookingTimeScope(raw:unknown):StoBookingTimeScope {
   const result=scopeSchema.safeParse(raw);
@@ -83,16 +89,19 @@ export class StoEmployeeTimeBookingRead {
           and employee.status='active' and employee.deleted_at is null and employee.delete_requested_at is null and employee.admin_preview_until is null
           for share of sc,b,owner,a,employee,s`,
           [scope.stationId,scope.bookingId,actor.user.id,scope.employeeId,actor.sessionId]);
-        if(live?.ok!==true||await this.authority.authorize(q,actor,scope)!==true)throw forbidden();
+        if(live?.ok!==true)throw forbidden();
+        const grant=await this.authority.authorize(q,actor,scope);
+        if(!validGrant(grant))throw forbidden();
+        return grant;
       };
       // Authorize before probing history, even for an empty stream.
-      await allowed();
+      const grant=await allowed();
       const keys=[scope.stationId,scope.employeeId];
       const stats=await q.one<{n:string;bytes:string}>(`select count(*)::text as n,
         coalesce(sum(octet_length(event::text)+octet_length(command::text)),0)::text as bytes
         from sto_employee_work_time_events where station_id=$1 and employee_id=$2`,keys);
       const n=Number(stats?.n), bytes=Number(stats?.bytes);
-      if(!stats||!/^\\d+$/.test(stats.n)||!/^\\d+$/.test(stats.bytes)||
+      if(!stats||!/^\d+$/.test(stats.n)||!/^\d+$/.test(stats.bytes)||
           !Number.isSafeInteger(n)||n<0||n>maximumEvents||
           !Number.isSafeInteger(bytes)||bytes<0||bytes>maximumBytes)
         throw conflict('sto_time_stream_limit');
@@ -101,8 +110,20 @@ export class StoEmployeeTimeBookingRead {
         order by revision limit 10001`,keys);
       if(rows.length!==n)throw new Error('incomplete STO time history');
       const result=projectStoBookingTime(scope,rows);
+      // Do not disclose work outside the exact accepted historical window.
+      // Check even superseded correction evidence, not just projected intervals.
+      for(const row of rows) {
+        const e=row.event;
+        if(e.bookingId!==scope.bookingId)continue;
+        if(e.recordedAtMs<grant.fromMs||e.recordedAtMs>grant.observedAtMs||
+            e.recordedAtMs>=grant.toMs|| (e.action==='correct' &&
+              e.intervals.some(i=>i.startMs<grant.fromMs||i.endMs>grant.observedAtMs||i.endMs>grant.toMs)))
+          throw forbidden();
+      }
       // Recheck current read authority and database-clock session after projection.
-      await allowed();
+      const finalGrant=await allowed();
+      if(finalGrant.ownerId!==grant.ownerId||finalGrant.fromMs!==grant.fromMs||
+          finalGrant.toMs!==grant.toMs||finalGrant.observedAtMs<grant.observedAtMs)throw forbidden();
       return result;
     });
   }
