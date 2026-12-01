@@ -104,7 +104,7 @@ export class StoResourceWorkspace{
             candidate.intervals.every(i=>start+i.fromMinute*60000>=Math.max(w.from,since)&&
               start+i.untilMinute*60000<=Math.min(w.until??Infinity,g.legalUntil===null?Infinity:ms(g.legalUntil)))?candidate:null;
           return {day,revision:candidate?.revision??0,state:current?.state??'unknown',
-            canEdit:(!candidate||!!current)&&start<Math.min(w.until??Infinity,g.legalUntil===null?Infinity:ms(g.legalUntil)),
+            canEdit:(candidate?.revision??0)<2147483647&&(!candidate||!!current)&&start<Math.min(w.until??Infinity,g.legalUntil===null?Infinity:ms(g.legalUntil)),
             intervals:current?.intervals??[],...shiftDayLoad(current,own,day,asOf)};
         })});
       }
