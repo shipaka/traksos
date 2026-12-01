@@ -28,16 +28,16 @@ function day(v:unknown):v is string{
   const ms=Date.parse(v+'T00:00:00Z');
   return Number.isFinite(ms)&&new Date(ms).toISOString().slice(0,10)===v;
 }
-const range=(from:unknown,to:unknown):from is string=>day(from)&&day(to)&&
+export const validLeaseCalendarRange=(from:unknown,to:unknown):from is string=>day(from)&&day(to)&&
   from<=to&&Date.parse(to)-Date.parse(from)<62*86400000;
 function validScope(s:LeaseCalendarScope):boolean{
   return !!s&&id(s.organizationId)&&id(s.authorityEpoch)&&id(s.snapshotRevision);
 }
-async function liveOwner(q:Queryable,c:LeaseCalendarSession):Promise<string|null>{
+export async function liveLeaseCalendarOwner(q:Queryable,c:LeaseCalendarSession):Promise<string|null>{
   const row=await q.one<{allowed:boolean;today:string}>(`
     select exists(select 1 from sessions s join users u on u.id=s.user_id
       where s.token_hash=$1 and s.user_id=$2::uuid and s.expires_at>clock_timestamp()
-        and u.status='active' and u.deleted_at is null and u.admin_preview_until is null
+        and u.status='active' and u.deleted_at is null and u.delete_requested_at is null and u.admin_preview_until is null
         and u.owner_id is null and u.roles @> array['client']::text[]
         and not (u.roles && array['driver','admin','moderator']::text[])) as allowed,
       to_char(clock_timestamp() at time zone 'Europe/Moscow','YYYY-MM-DD') as today
@@ -59,12 +59,12 @@ export async function fleetLeaseCalendar(db:Db,caller:LeaseCalendarSession,
   from:string,to:string,authority:LeaseCalendarAuthority):Promise<LeaseCalendarResult>{
   if(db.driver!=='pg'||!caller||!uuid(caller.actorId)||
     typeof caller.sessionHash!=='string'||! /^[0-9a-f]{64}$/.test(caller.sessionHash)||
-    !range(from,to))return hidden();
+    !validLeaseCalendarRange(from,to))return hidden();
   const identity={...caller};
   try{
     const first=await db.tx(async q=>{
       await boundedRead(q);
-      const today=await liveOwner(q,identity);
+      const today=await liveLeaseCalendarOwner(q,identity);
       if(!today)return null;
       const evidence=await authority.read(q,{...identity});
       if(!evidence||!validScope(evidence.scope))return null;
@@ -85,9 +85,9 @@ export async function fleetLeaseCalendar(db:Db,caller:LeaseCalendarSession,
     if(!first)return hidden();
     const current=await db.tx(async q=>{
       await boundedRead(q);
-      if(await liveOwner(q,identity)!==first.today)return false;
+      if(await liveLeaseCalendarOwner(q,identity)!==first.today)return false;
       if(await authority.stillCurrent(q,{...identity},{...first.scope})!==true)return false;
-      return await liveOwner(q,identity)===first.today;
+      return await liveLeaseCalendarOwner(q,identity)===first.today;
     });
     return current?first.result:hidden();
   }catch{return hidden();}

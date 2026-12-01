@@ -1,0 +1,9 @@
+# P12-11 / T15 — Read-only command receipt
+
+Independent default-off POST /api/sto-employee-time/events/receipt. POST avoids putting lookup identifiers/fingerprint in the URL; it never appends or replays an event. Exact body: stationId, employeeId, bookingId, requestId, fingerprint (lowercase SHA-256). Separate receipt-read budget and mandatory current receipt policy; no new ledger.
+
+- Fingerprint is SHA-256 over UTF-8 JSON.stringify([stationId,employeeId,bookingId,requestId,expectedRevision,action,action==='correct'?[trimmedReason,intervals.map(i=>[i.startMs,i.endMs])]:null]); canonical parsed command only. Hash is not anonymous or a credential.
+- Under existing employee lock, verify exact active scope and session, independent live receipt policy before probing, original actor, canonical stored event/command identity and digest, database clock and current replay authorization. Recheck policy/live scope and replay authority before returning. Actual policy must enforce irreversible current ownership/assignment epoch and historical receipt disclosure, including absent/mismatched IDs.
+- Confirmed returns only requestId, state, original revision and recordedAtMs. Missing, foreign/mismatched key returns unconfirmed, never cancelled/failed or permission to resend. No reason, raw body, other actor or booking data. A late commit after lookup is possible; no automatic retry or inferred outcome. Invalid/corrupt data and revoked authority fail closed.
+- Next: local recovery envelope with no raw correction reason or tokens, approved storage/erasure and session isolation, exact fingerprint parity and reconciliation UI. No claim that reboot recovery is complete. Actual policy, durable budget, reviewed locks/DDL, PG integration and final response fence remain mandatory.
+- Seven synthetic scenarios authored, not run/typechecked. No writes, shared UI/app/DDL/main/VPS/PR/manual CI changes.

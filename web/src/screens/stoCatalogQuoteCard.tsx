@@ -5,7 +5,10 @@ import {decodeStoQuoteView,formatStoQuoteMoney,formatStoQuoteQuantity,isStoQuote
 
 import {StoCatalogQuoteDecisionControls,type StoQuoteDecisionCapability} from './stoCatalogQuoteDecisionControls.tsx';
 
-type Props={scope:StoQuoteScope;isCurrent:(scope:StoQuoteScope)=>boolean;decisionCapability?:StoQuoteDecisionCapability};
+import {StoCatalogQuoteStationEditor,type StoStationQuoteCapability} from './stoCatalogQuoteStationEditor.tsx';
+
+type Props={scope:StoQuoteScope;isCurrent:(scope:StoQuoteScope)=>boolean;decisionCapability?:StoQuoteDecisionCapability;
+  stationCapability?:StoStationQuoteCapability};
 type Snapshot={scope:StoQuoteScope;value:StoQuoteView;receivedAt:number;bearer:string};
 const statuses={sent:'Отправлена на согласование',accepted:'Предварительная смета согласована',
   rejected:'Отклонена',withdrawn:'Отозвана',superseded:'Заменена новой версией'};
@@ -89,6 +92,10 @@ export function StoCatalogQuoteCard(p:Props){
       </>}
     {p.scope.side==='customer'&&p.decisionCapability&&
       <StoCatalogQuoteDecisionControls scope={p.scope} capability={p.decisionCapability}
+        basis={value&&snapshot?snapshot:null} isReadCurrent={()=>allowed(latest.current)}
+        invalidateRead={clear}/>}
+    {p.scope.side==='station'&&p.stationCapability&&
+      <StoCatalogQuoteStationEditor scope={p.scope} capability={p.stationCapability}
         basis={value&&snapshot?snapshot:null} isReadCurrent={()=>allowed(latest.current)}
         invalidateRead={clear}/>}
   </section>;

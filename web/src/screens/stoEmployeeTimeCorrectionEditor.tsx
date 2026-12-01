@@ -1,12 +1,14 @@
 import React,{useEffect,useLayoutEffect,useRef,useState,useSyncExternalStore} from 'react';
 import {get,getToken,post} from '../api.ts';
-import {formatStoClosedTime,isStoTimeViewFresh,stoTimeQuery,STO_TIME_VIEW_MAX_AGE_MS} from './stoEmployeeTimeView.ts';
+import {decodeStoTimeView,formatStoClosedTime,isStoTimeViewFresh,stoTimeQuery,STO_TIME_VIEW_MAX_AGE_MS} from './stoEmployeeTimeView.ts';
 import {StoTimeCommandCoordinator,sameStoTimeContext,type StoTimeCommandContext,type StoTimeSnapshot} from './stoEmployeeTimeCommand.ts';
 import {decodeStoCorrectionBasis,makeStoCorrectionCommand,stoCorrectionDraft,
   type StoCorrectionSnapshot,type StoCorrectionDraftRow} from './stoEmployeeTimeCorrection.ts';
 
+import {dispatchStoDurableAttempt,reconcileStoDurable,type StoDurableCapability,type StoDurableRecoveryResult} from './stoEmployeeTimeDurableDispatch.ts';
+
 export type StoTimeCorrectionCapability={
-  ownerId:string;coordinator:StoTimeCommandCoordinator;
+  ownerId:string;coordinator:StoTimeCommandCoordinator;durable:StoDurableCapability;
   // Actual live owner and detail/write permission, not inferred from read role.
   isCurrent:(context:StoTimeCommandContext)=>boolean;
 };
@@ -16,7 +18,7 @@ type Props={
 };
 function allowed(p:Props){
   try{return p.context.mode==='owner-correction'&&p.context.actorId===p.capability.ownerId&&
-    p.context.actorId!==p.context.employeeId&&!!getToken()&&navigator.onLine&&
+    p.context.actorId!==p.context.employeeId&&!!p.capability.durable&&!!getToken()&&navigator.onLine&&
     document.visibilityState==='visible'&&p.isReadCurrent()===true&&p.capability.isCurrent(p.context)===true;}
   catch{return false;}
 }
@@ -27,6 +29,7 @@ export function StoEmployeeTimeCorrectionEditor(p:Props){
   const [draft,setDraft]=useState<StoCorrectionDraftRow[]>([]);
   const [reason,setReason]=useState(''),[confirmed,setConfirmed]=useState(false);
   const [status,setStatus]=useState<'idle'|'loading'|'unavailable'>('idle');
+  const recovering=useRef(false),[busy,setBusy]=useState(false),[recoveryResult,setRecoveryResult]=useState<StoDurableRecoveryResult|null>(null);
   const generation=useRef(0),mounted=useRef(false),loading=useRef(false);
   const latest=useRef(p);
   const timer=useRef<ReturnType<typeof setTimeout>|null>(null);
@@ -49,7 +52,8 @@ export function StoEmployeeTimeCorrectionEditor(p:Props){
   },[basis,p.snapshot?.value.revision]);
   const current=(request:Props,bearer:string|null)=>mounted.current&&bearer!==null&&getToken()===bearer&&
     sameStoTimeContext(request.context,latest.current.context)&&allowed(latest.current)&&
-    request.capability.coordinator===latest.current.capability.coordinator;
+    request.capability.coordinator===latest.current.capability.coordinator&&
+    request.capability.durable===latest.current.capability.durable;
   async function load(){
     if(!allowed(p)||loading.current||coordinator.snapshot()||!p.snapshot||
       p.snapshot.value.state!=='finished'||!isStoTimeViewFresh(p.snapshot.receivedAt,performance.now()))return;
@@ -71,42 +75,51 @@ export function StoEmployeeTimeCorrectionEditor(p:Props){
     }catch{if(generation.current===request&&current(p,bearer))setStatus('unavailable');}
     finally{if(generation.current===request){loading.current=false;if(!current(p,bearer))clear();}}
   }
-  async function send(retry:boolean){
-    if(!allowed(p))return;
-    const bearer=getToken();let attempt;
+  async function send(){
+    if(!allowed(p)||recovering.current||!basis||!p.snapshot)return;
+    const bearer=getToken(),snapshot=p.snapshot,basisSnapshot=basis;
+    let attempt;
     try{
-      if(retry)attempt=coordinator.retry(p.context);
-      else{
-        if(!basis||!p.snapshot||p.snapshot.value.revision!==basis.value.revision||
-          !isStoTimeViewFresh(p.snapshot.receivedAt,performance.now())||typeof crypto.randomUUID!=='function')return;
-        attempt=coordinator.beginCorrection(p.context,basis,performance.now(),draft,reason,confirmed,crypto.randomUUID());
-      }
+      if(snapshot.value.revision!==basisSnapshot.value.revision||
+        !isStoTimeViewFresh(snapshot.receivedAt,performance.now())||typeof crypto.randomUUID!=='function')return;
+      attempt=coordinator.beginCorrection(p.context,basisSnapshot,performance.now(),draft,reason,confirmed,crypto.randomUUID());
     }catch{return;}
-    clear();p.invalidateRead();
-    try{
-      if(!current(p,bearer)){coordinator.uncertain(attempt.attempt);return;}
-      const ack=await post<unknown>('/api/sto-employee-time/events/command',attempt.command);
-      if(!current(p,bearer)){coordinator.uncertain(attempt.attempt);return;}
-      coordinator.settle(attempt.attempt,ack);
-    }catch{coordinator.uncertain(attempt.attempt);}
+    setRecoveryResult(null);
+    await dispatchStoDurableAttempt(coordinator,p.context,attempt,p.capability.durable,
+      ()=>current(p,bearer),()=>latest.current.snapshot?.receivedAt===snapshot.receivedAt&&
+        latest.current.snapshot?.value.revision===snapshot.value.revision&&
+        isStoTimeViewFresh(snapshot.receivedAt,performance.now())&&isStoTimeViewFresh(basisSnapshot.receivedAt,performance.now()),
+      command=>{clear();latest.current.invalidateRead();return post<unknown>('/api/sto-employee-time/events/command',command);});
   }
+  async function recover(){
+    if(!allowed(p)||recovering.current)return;
+    const bearer=getToken();
+    recovering.current=true;setBusy(true);setRecoveryResult(null);
+    try{
+      const result=await reconcileStoDurable(coordinator,p.context,p.capability.durable,()=>current(p,bearer),
+        lookup=>post<unknown>('/api/sto-employee-time/events/receipt',lookup),
+        async()=>{clear();latest.current.invalidateRead();
+          const raw=await get<unknown>('/api/sto-employee-time/booking-state?'+stoTimeQuery(p.context));
+          return {value:decodeStoTimeView(raw,p.context),receivedAt:performance.now()};},()=>performance.now());
+      if(current(p,bearer))setRecoveryResult(result);
+    }finally{recovering.current=false;if(mounted.current)setBusy(false);}
+  }
+  const recoveryButton=<><button className="btn ghost small" type="button" disabled={busy}
+    onClick={recover}>{busy?'Проверяем…':'Проверить незавершённое исправление'}</button>
+    {recoveryResult&&<span className="note" role="status">{{
+      empty:'Сохранённой операции нет.',unconfirmed:'Результат не подтверждён. Повторная отправка заблокирована.',
+      confirmed:'Исправление подтверждено. Обновите состояние.',blocked:'Восстановление недоступно. Операция не сброшена.'
+    }[recoveryResult]}</span>}</>;
   if(!allowed(p))return null;
   if(pending&&!sameStoTimeContext(pending.context,p.context))
     return <span className="note">Сначала разрешите незавершённую операцию учёта времени.</span>;
   if(pending){
     if(pending.phase==='sending')return <span role="status">Ожидаем подтверждение исправления…</span>;
-    if(pending.phase==='uncertain')return <div className="stack">
-      <span role="alert" className="note">Результат не подтверждён. Повтор той же команды может выполнить её сейчас. Новое исправление заблокировано.</span>
-      <button className="btn ghost small" type="button" onClick={()=>send(true)}>Повторить то же исправление</button>
-    </div>;
-    return <div className="stack"><span role="status">Исправление подтверждено сервером. Обновите состояние работ.</span>
-      <button className="btn ghost small" type="button" disabled={!p.snapshot||!pending.ack||
-        p.snapshot.value.revision<pending.ack.revision||!isStoTimeViewFresh(p.snapshot.receivedAt,performance.now())}
-        onClick={()=>{if(allowed(p)&&p.snapshot)coordinator.reconcile(p.context,p.snapshot,performance.now());}}>
-        Подтвердить обновлённое состояние
-      </button></div>;
+    return <div className="stack"><span className="note" role="status">
+      {pending.phase==='confirmed'?'Исправление подтверждено. Проверьте квитанцию и новое состояние.':
+        'Результат не подтверждён. Новое исправление заблокировано.'}</span>{recoveryButton}</div>;
   }
-  if(!p.snapshot||p.snapshot.value.state!=='finished'||!isStoTimeViewFresh(p.snapshot.receivedAt,performance.now()))return null;
+  if(!p.snapshot||p.snapshot.value.state!=='finished'||!isStoTimeViewFresh(p.snapshot.receivedAt,performance.now()))return recoveryButton;
   const usable=basis&&basis.value.revision===p.snapshot.value.revision&&isStoTimeViewFresh(basis.receivedAt,performance.now());
   let preview:number|null=null,valid=false;
   if(usable){
@@ -119,7 +132,7 @@ export function StoEmployeeTimeCorrectionEditor(p:Props){
   function change(rows:StoCorrectionDraftRow[]){setDraft(rows);setConfirmed(false);}
   return <section className="stack" aria-label="Исправление рабочего времени">
     <b>Корректировка завершённой работы</b>
-    {!usable?<><button className="btn ghost small" type="button" disabled={status==='loading'||p.snapshot.value.revision>=10000}
+    {!usable?<><button className="btn ghost small" type="button" disabled={busy||status==='loading'||p.snapshot.value.revision>=10000}
       onClick={load}>{status==='loading'?'Загрузка…':'Загрузить интервалы'}</button>
       {status==='unavailable'&&<span role="alert" className="note">Интервалы недоступны. Обновите состояние заявки.</span>}</>:
       <>
@@ -137,8 +150,9 @@ export function StoEmployeeTimeCorrectionEditor(p:Props){
           Подтверждаю полную замену интервалов (пустой список обнуляет время), исходные записи остаются в истории.</label>
         {preview!==null?<span>Новое время: {formatStoClosedTime(preview)}</span>:
           <span className="note">Измените интервалы, укажите причину и подтвердите замену.</span>}
-        <button className="btn" type="button" disabled={!valid} onClick={()=>send(false)}>Сохранить исправление</button>
+        <button className="btn" type="button" disabled={busy||!valid} onClick={send}>Сохранить исправление</button>
         <button className="btn ghost small" type="button" onClick={clear}>Отменить редактирование</button>
       </>}
+    {recoveryButton}
   </section>;
 }
