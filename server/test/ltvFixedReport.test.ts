@@ -6,6 +6,7 @@ import { readLtvFixedReport,ltvManifestCommitment,ltvOutputCommitment,projectLtv
   type LtvFixedPlan,type LtvFixedProvider,type LtvReadAuthority } from "../src/services/ltvFixedReport.ts";
 import { registerLtvFixedReport } from "../src/http/ltvFixedReportRoutes.ts";
 import { Router,type Ctx } from "../src/http/router.ts";
+import { registerLtvCapabilityRoute } from "../src/http/ltvCapabilityRoutes.ts";
 
 const time=Date.parse("2026-12-01T10:00:00Z");
 const authority:LtvReadAuthority={actorId:"owner",sessionId:"session",authorityEpoch:"epoch1",scopeId:"scope",
@@ -121,4 +122,35 @@ test("route default off, rejects filters, and binds live authority to authentica
   await assert.rejects(async()=>route.route.handler({...c,query:new URLSearchParams("scope=other")}),/Отчёт не принимает параметры/);
   await assert.rejects(async()=>route.route.handler(c),/Нет доступа/);
   assert.deepEqual(f.calls,[]);
+});
+
+test("discovery is default off and returns metadata only after the same disclosure gate",async()=>{
+  const r=new Router(),path="/api/admin/analytics/observed-ltv/capability";
+  registerLtvCapabilityRoute(r);assert.equal(r.match("GET",path),null);
+  const f=fixture();
+  registerLtvCapabilityRoute(r,{provider:f.provider,authorize:async()=>authority,now});
+  const route=r.match("GET",path);assert.ok(route);
+  const c={user:{id:"owner",roles:["admin"]},query:new URLSearchParams(),rawBody:"",
+    headers:{authorization:"Bearer opaque-token"}} as unknown as Ctx;
+  const result=await route.route.handler(c) as Record<string,unknown>;
+  assert.deepEqual(Object.keys(result).sort(),["status","scopeKey","generation","releaseId","cohortStart","cohortEnd",
+    "observedThrough","validUntilMs"].sort());
+  assert.equal(result.status,"available");assert.equal(result.releaseId,"release");
+  assert.equal(result.validUntilMs,time+60000);
+  assert.equal(f.calls[0],"budget");assert.equal(f.calls.includes("disclosure"),true);
+  assert.match(String(result.scopeKey),/^[0-9a-f]{64}$/);
+  assert.match(String(result.generation),/^[0-9a-f]{64}$/);
+  f.provider.authorizeDisclosure=async()=>false;
+  assert.deepEqual(await route.route.handler(c),{status:"unavailable"});
+  await assert.rejects(async()=>route.route.handler({...c,query:new URLSearchParams("scope=other")}),/Отчёт не принимает параметры/);
+});
+test("presentation generation binds session, irreversible epoch and fixed release",async()=>{
+  const f=fixture();
+  const first=await readLtvFixedReport(f.provider,auth,now);
+  const second=await readLtvFixedReport(f.provider,async()=>({...authority,authorityEpoch:"new"}),now);
+  const third=await readLtvFixedReport(f.provider,async()=>({...authority,sessionId:"new"}),now);
+  if(first.status!=="ok"||second.status!=="ok"||third.status!=="ok")throw new Error("not ok");
+  assert.notEqual(first.presentation.generation,second.presentation.generation);
+  assert.notEqual(first.presentation.generation,third.presentation.generation);
+  assert.notEqual(first.presentation.scopeKey,third.presentation.scopeKey);
 });
