@@ -4,7 +4,7 @@ import org.junit.Test
 class TruckBulletinCatalogTest {
     @Test fun entriesUniqueAndSourced() {
         val rows=TruckBulletinCatalog.entries
-        assertEquals(48,rows.size)
+        assertEquals(60,rows.size)
         assertEquals(rows.size,rows.map { it.family to it.code }.distinct().size)
         assertTrue(rows.filter { it.family!=BulletinFamily.SCANIA_EMS_S6 && it.family!=BulletinFamily.KAMAZ_EDC7_BLINK && it.family!=BulletinFamily.WEICHAI_EDC17 && it.family!=BulletinFamily.WEICHAI_WISE15C && it.family!=BulletinFamily.SINOTRUK_MC_CHINA_VI && it.family!=BulletinFamily.EATON_FULLER_ADVANTAGE && it.family!=BulletinFamily.EATON_ULTRASHIFT_PLUS }.all { it.source.startsWith("https://static.nhtsa.gov/") })
         assertEquals(8,rows.count { it.family==BulletinFamily.SCANIA_EMS_S6 })
@@ -41,6 +41,29 @@ class TruckBulletinCatalogTest {
         assertNull(c.lookup(BulletinFamily.WEICHAI_WISE15C,"P250C SPN 98 FMI 3"))
         assertNotNull(c.lookup(BulletinFamily.SINOTRUK_MC_CHINA_VI,"P20DD SPN 524003 FMI 1"))
         assertNull(c.lookup(BulletinFamily.SINOTRUK_MC_CHINA_VI,"P20DD"))
+    }
+    @Test fun scrBulletinKeepsExactPairAndFcAsReferenceOnly(){
+        val c=TruckBulletinCatalog
+        val e=BulletinFamily.NAVISTAR_SCR_IK0700079
+        assertEquals(8,c.entries.count{it.family==e})
+        assertTrue(c.lookup(e,"SPN 3364 FMI 10")!!.description.contains("4277"))
+        assertTrue(c.lookup(e,"SPN 3363 FMI 16")!!.description.contains("1713"))
+        assertTrue(c.lookup(e,"SPN 3364 FMI 18")!!.description.contains("3867"))
+        assertTrue(c.lookup(e,"SPN 3364 FMI 4")!!.description.contains("1685"))
+        assertFalse(c.lookup(e,"SPN 3516 FMI 10")!!.description.contains("4277"))
+        assertNull(c.lookup(e,"FC 4277"))
+        assertNull(c.lookup(e,"SPN 3364 FMI 11"))
+        assertNull(c.lookup(BulletinFamily.VOLVO_US17_US20,"SPN 3364 FMI 10"))
+    }
+    @Test fun eatonFc13UsesSeparateManualEditions(){
+        val c=TruckBulletinCatalog
+        for(f in listOf(BulletinFamily.EATON_FULLER_ADVANTAGE,BulletinFamily.EATON_ULTRASHIFT_PLUS)){
+            assertTrue(c.lookup(f,"FC 13 FMI 8")!!.description.contains("нейтрали"))
+            assertTrue(c.lookup(f,"FC 13 FMI 11")!!.description.contains("не получает"))
+            assertNull(c.lookup(f,"FC 13 FMI 9"))
+            assertNull(c.lookup(f,"SPN 751 FMI 8"))
+        }
+        assertNull(c.lookup(BulletinFamily.WEICHAI_EDC17,"FC 13 FMI 8"))
     }
     @Test fun suffixRequired() {
         val c=TruckBulletinCatalog

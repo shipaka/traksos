@@ -15,6 +15,7 @@ enum class BulletinFamily(val title: String, val scope: String) {
     SINOTRUK_MC_CHINA_VI("SINOTRUK MC11/MC13 China VI","Сервисный материал дилера, не заводская таблица; не переносить на Euro V."),
     EATON_FULLER_ADVANTAGE("Eaton Fuller Advantage · TRTS0980","Редакция 07.2024; ручной формат FC + FMI. Не считать FC номером SPN."),
     EATON_ULTRASHIFT_PLUS("Eaton UltraShift PLUS · TRTS0940","Редакция 07.2024; ручной формат FC + FMI. Не переносить на FAST или ZF."),
+    NAVISTAR_SCR_IK0700079("Navistar SCR / Cummins · IK0700079","Бюллетень Navistar, ред. 14 от 20.06.2019; только указанные сочетания SPN/FMI. Номер Cummins FC приведён лишь как справочное соответствие из таблицы; не универсальная база Cummins."),
     SCANIA_EMS_S6("Scania EMS-S6 — старый формат","Вторичная таблица EMS-S6; только коды в указанном буквенно-цифровом формате, не SPN и не мигающие коды. Требуется сверка по версии ЭБУ.")
 }
 data class TruckBulletinCode(val family: BulletinFamily,val code: String,val description: String,val source: String)
@@ -77,7 +78,21 @@ object TruckBulletinCatalog {
         TruckBulletinCode(BulletinFamily.EATON_ULTRASHIFT_PLUS,"FC 63 FMI 12","Переключение не завершилось; выявлены колебания напряжения питания TECU.","https://productinfo.serviceranger4.com/books/TRTS0940/lang/en-us/section/TS4080FC63"),
         TruckBulletinCode(BulletinFamily.EATON_ULTRASHIFT_PLUS,"FC 99 FMI 12","Фактическое положение пальца переключения не соответствует заданному.","https://productinfo.serviceranger4.com/books/TRTS0940/lang/en-us/section/TS4080FC99"),
         TruckBulletinCode(BulletinFamily.EATON_ULTRASHIFT_PLUS,"FC 99 FMI 14","Запрошенная передача не соответствует текущему положению механизма.","https://productinfo.serviceranger4.com/books/TRTS0940/lang/en-us/section/TS4080FC99")
+,
+        TruckBulletinCode(BulletinFamily.NAVISTAR_SCR_IK0700079,"SPN 3363 FMI 16","Подогрев бака DEF: параметр выше нормы, средняя степень. В таблице Cummins FC 1713.","https://static.nhtsa.gov/odi/tsbs/2019/MC-10162033-0001.pdf#page=1"),
+        TruckBulletinCode(BulletinFamily.NAVISTAR_SCR_IK0700079,"SPN 3364 FMI 10","Качество DEF: ненормальная скорость изменения показаний. В таблице Cummins FC 4277.","https://static.nhtsa.gov/odi/tsbs/2019/MC-10162033-0001.pdf#page=1"),
+        TruckBulletinCode(BulletinFamily.NAVISTAR_SCR_IK0700079,"SPN 3364 FMI 18","Качество DEF ниже допустимого диапазона, средняя степень. В таблице Cummins FC 3867.","https://static.nhtsa.gov/odi/tsbs/2019/MC-10162033-0001.pdf#page=1"),
+        TruckBulletinCode(BulletinFamily.NAVISTAR_SCR_IK0700079,"SPN 3516 FMI 10","Датчик качества DEF: ненормальная скорость изменения показаний.","https://static.nhtsa.gov/odi/tsbs/2019/MC-10162033-0001.pdf#page=1"),
+        TruckBulletinCode(BulletinFamily.NAVISTAR_SCR_IK0700079,"SPN 3516 FMI 18","Качество DEF ниже нормы, средняя степень.","https://static.nhtsa.gov/odi/tsbs/2019/MC-10162033-0001.pdf#page=1"),
+        TruckBulletinCode(BulletinFamily.NAVISTAR_SCR_IK0700079,"SPN 4094 FMI 31","Зафиксировано превышение предела NOx, связанное с качеством DEF.","https://static.nhtsa.gov/odi/tsbs/2019/MC-10162033-0001.pdf#page=1"),
+        TruckBulletinCode(BulletinFamily.NAVISTAR_SCR_IK0700079,"SPN 3364 FMI 4","Цепь датчика качества DEF: низкое напряжение или замыкание на низкий потенциал. В таблице Cummins FC 1685.","https://static.nhtsa.gov/odi/tsbs/2019/MC-10162033-0001.pdf#page=1"),
+        TruckBulletinCode(BulletinFamily.NAVISTAR_SCR_IK0700079,"SPN 3516 FMI 4","Цепь датчика качества DEF: низкое напряжение или замыкание на низкий потенциал.","https://static.nhtsa.gov/odi/tsbs/2019/MC-10162033-0001.pdf#page=1"),
+        TruckBulletinCode(BulletinFamily.EATON_FULLER_ADVANTAGE,"FC 13 FMI 8","Несоответствие запроса нейтрали по J1939 и отдельному сигнальному проводу.","https://productinfo.serviceranger4.com/books/TRTS0980/lang/en-us/section/TS4080FC13"),
+        TruckBulletinCode(BulletinFamily.EATON_FULLER_ADVANTAGE,"FC 13 FMI 11","TECU не получает сообщения от устройства выбора передач, связь с другими блоками сохраняется.","https://productinfo.serviceranger4.com/books/TRTS0980/lang/en-us/section/TS4080FC13"),
+        TruckBulletinCode(BulletinFamily.EATON_ULTRASHIFT_PLUS,"FC 13 FMI 8","Несоответствие запроса нейтрали по J1939 и отдельному сигнальному проводу.","https://productinfo.serviceranger4.com/books/TRTS0940/lang/en-us/section/TS4080FC13"),
+        TruckBulletinCode(BulletinFamily.EATON_ULTRASHIFT_PLUS,"FC 13 FMI 11","TECU не получает сообщения от устройства выбора передач, связь с другими блоками сохраняется.","https://productinfo.serviceranger4.com/books/TRTS0940/lang/en-us/section/TS4080FC13")
     )
+    init { require(entries.distinctBy{it.family to it.code}.size==entries.size) }
     // Preserve all code components. No conversion of P-code suffixes or MID/PID to SPN.
     fun lookup(family: BulletinFamily,input: String): TruckBulletinCode? {
         if(input.length>64 || input.any { it.isISOControl() }) return null
