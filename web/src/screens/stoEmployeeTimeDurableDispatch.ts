@@ -53,6 +53,8 @@ export async function reconcileStoDurable(coordinator:StoTimeCommandCoordinator,
     if(!result)return pending?'blocked':'empty';
     if(pending&&result.receipt.requestId!==pending.command.requestId)return 'blocked';
     if(result.receipt.state!=='confirmed')return 'unconfirmed';
+    if(pending&&(result.receipt.revision!==pending.command.expectedRevision+1||
+      (pending.ack&&(pending.ack.revision!==result.receipt.revision||pending.ack.recordedAtMs!==result.receipt.recordedAtMs))))return 'blocked';
     const summary=await readSummary();
     if(!current(fence.isCurrent))return 'blocked';
     if(!await result.reconcile(summary,now()))return 'blocked';
