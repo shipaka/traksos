@@ -130,6 +130,8 @@ jobs:
           /tmp/traksos-passive-supervisor-tests
           g++ -std=c++11 -Wall -Wextra -Werror -pedantic -Iinclude tools/test_mini_passive_runner.cpp -o /tmp/traksos-passive-runner-tests
           /tmp/traksos-passive-runner-tests
+          g++ -std=c++11 -Wall -Wextra -Werror -pedantic -Iinclude tools/test_mini_fixture_evidence.cpp -o /tmp/traksos-fixture-evidence-tests
+          /tmp/traksos-fixture-evidence-tests
       - name: Build USB-only BLE bench firmware
         working-directory: mini-diagnostic/firmware
         run: pio run -e esp32_bench_ble
