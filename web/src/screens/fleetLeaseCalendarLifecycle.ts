@@ -30,7 +30,7 @@ export class FleetLeaseCalendarLifecycle {
   }
   private clear(grant:LeaseCalendarContext|null,requiresGrant:boolean){
     ++this.serial;
-    this.publish({grant:grant?{...grant}:null,current:null,envelope:null,
+    this.publish({grant:grant?{...grant}:null,current:grant?{...grant,generation:this.serial}:null,envelope:null,
       nowMs:this.clock(),loading:false,requiresGrant});
   }
   setGrant(grant:LeaseCalendarContext|null){
@@ -47,6 +47,9 @@ export class FleetLeaseCalendarLifecycle {
     if(this.snapshot.grant)this.lastGrant={...this.snapshot.grant};
     this.blocked=true;this.clear(null,true);
   }
+  // Cancel pending data on component cleanup without reviving a blocked grant.
+  // React development effect replay can reuse the same controller instance.
+  suspend(){this.clear(this.snapshot.grant,this.snapshot.requiresGrant);}
   expire(){
     const s=this.snapshot,now=this.clock();
     if(s.loading&&(!safeTime(now)||now<s.nowMs||now-s.nowMs>=LEASE_CALENDAR_REQUEST_MAX_MS)){
