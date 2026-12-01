@@ -13,7 +13,7 @@ type Props={
   getLiveGeneration:()=>string|null;
 };
 type Published={snapshot:AuditLifecycleSnapshot;now:number;foreground:boolean;connected:boolean};
-type Handle={refresh:()=>Promise<boolean>;generation:string};
+type Handle={refresh:()=>Promise<boolean>;generation:string;running:boolean};
 const clock=()=>Math.floor(performance.now());
 /** Candidate slot, not mounted in the approved admin workspace yet. */
 export function AdminAuditOwnerPanel({enabled,generation,getLiveGeneration}:Props){
@@ -22,14 +22,16 @@ export function AdminAuditOwnerPanel({enabled,generation,getLiveGeneration}:Prop
   const [attempted,setAttempted]=useState(false);
   const data=useRef<HTMLDivElement|null>(null);
   const handle=useRef<Handle|null>(null);
+  const capturedSession=useRef<ReturnType<typeof captureOwnerPanelSession>>(null);
   const parent=useRef({enabled,generation,getLiveGeneration});
   // Refresh committed parent props before the next browser paint.
   useLayoutEffect(()=>{parent.current={enabled,generation,getLiveGeneration};});
   const current=()=>liveOwnerPanelSession(
-    captureOwnerPanelSession(enabled,generation,getToken()),enabled,getLiveGeneration(),getToken());
+    capturedSession.current,enabled&&generation===capturedSession.current?.generation,getLiveGeneration(),getToken());
   useLayoutEffect(()=>{
     let closed=false;
     const captured=captureOwnerPanelSession(enabled,generation,getToken());
+    capturedSession.current=captured;
     const live=()=>{
       const p=parent.current;
       return liveOwnerPanelSession(captured,p.enabled,p.getLiveGeneration(),getToken());
@@ -51,9 +53,9 @@ export function AdminAuditOwnerPanel({enabled,generation,getLiveGeneration}:Prop
       }
     });
     const unbind=bindAdminAuditBrowserEvents(bridge,window,document);
-    const h:Handle={refresh:bridge.refresh,generation:captured.generation};handle.current=h;
+    const h:Handle={refresh:bridge.refresh,generation:captured.generation,running:false};handle.current=h;
     return ()=>{
-      closed=true;handle.current=null;
+      closed=true;handle.current=null;capturedSession.current=null;
       if(data.current)data.current.style.visibility='hidden';
       unbind();transport.clear();
     };
@@ -70,11 +72,12 @@ export function AdminAuditOwnerPanel({enabled,generation,getLiveGeneration}:Prop
   });
   async function refresh(){
     const h=handle.current;
-    if(!h||busy||h.generation!==current())return;
+    if(!h||h.running||h.generation!==current())return;
+    h.running=true;
     if(data.current)data.current.style.visibility='hidden';
     setBusy(true);setAttempted(true);
     try{await h.refresh();}
-    finally{if(handle.current===h)setBusy(false);}
+    finally{h.running=false;if(handle.current===h)setBusy(false);}
   }
   if(!enabled||!generation||!live)return null;
   return <section className="stack" aria-label="Контроль административных действий">
