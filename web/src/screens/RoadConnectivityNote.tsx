@@ -5,6 +5,7 @@ import { readPending, savePending, clearConfirmed, discardUnavailablePending, pr
 import {localCurrent} from '../roadConnectivityLocalFence.ts';
 import {subscribeRoadLocalWake} from '../roadConnectivityWake.ts';
 import {createRoadRefreshGate,matchesDisplayedPending,samePending} from '../roadConnectivityRefresh.ts';
+import {withRoadCommandLock} from '../roadConnectivityCommandLock.ts';
 import type {RoadLocalSession} from '../roadConnectivitySession.ts';
 import type {RoadReceiptOutcome,RoadSendMode} from '../roadConnectivitySync.ts';
 import {ROAD_DISCARD_WARNING,type RoadDiscardDecision} from '../roadConnectivityDiscard.ts';
@@ -95,6 +96,14 @@ function NoteForScope({scope,allowNew,maxAgeMs,isCurrent,send,storageKey,session
       controller.current?.abort();gateRef.current=null;localFence.current=null;
       window.removeEventListener('traksos-auth-session-change',invalidate);};
   }, []);
+  async function withScopeCommand(fence:RoadStorageFence,work:()=>Promise<void>){
+    const result=await withRoadCommandLock(currentScope.current,fence,work);
+    if(!localCurrent(fence)||result==='completed'||result==='cancelled')return;
+    autoRef.current=false;setAuto(false);
+    setMessage(result==='busy'?'С отметкой работает другая вкладка. Проверьте состояние и повторите действие вручную.':
+      'Безопасная межвкладочная блокировка недоступна. Изменения и отправка отключены; локальные данные не удалены.');
+    if(result==='busy')gateRef.current?.wake();
+  }
   async function transmit(note: ConnectivityNote, fence:RoadStorageFence, explicitReceiptOnly=false) {
     if(!localCurrent(fence))return;
     const abort = new AbortController(); controller.current = abort;
@@ -133,6 +142,7 @@ function NoteForScope({scope,allowNew,maxAgeMs,isCurrent,send,storageKey,session
     const displayed=pending;
     setBusy(true); setMessage('');
     try {
+      await withScopeCommand(fence,async()=>{
       let note=await readPending(currentScope.current,fence);
       if(!localCurrent(fence))return;
       if(!matchesDisplayedPending(displayed,note)){
@@ -153,6 +163,7 @@ function NoteForScope({scope,allowNew,maxAgeMs,isCurrent,send,storageKey,session
         } else if(!automatic||allowNew&&canTransmit(note,Date.now(),maxAgeMs)) await transmit(note,fence,explicitReceiptOnly);
         else {autoRef.current=false;setAuto(false);}
       }
+      });
     } catch {
       if(localCurrent(fence)) {
         autoRef.current=false;setAuto(false);setPending(null);setRecovery(null);setConfirmedDiscard(false);
@@ -170,6 +181,7 @@ function NoteForScope({scope,allowNew,maxAgeMs,isCurrent,send,storageKey,session
     setBusy(true);autoRef.current=false;setAuto(false);setMessage('');
     const abort=new AbortController();controller.current=abort;
     try{
+      await withScopeCommand(fence,async()=>{
       const result=await discardUnavailablePending(currentScope.current,note,fence,
         ()=>inspectDiscard(note,abort.signal));
       if(!localCurrent(fence)||abort.signal.aborted)return;
@@ -179,6 +191,7 @@ function NoteForScope({scope,allowNew,maxAgeMs,isCurrent,send,storageKey,session
       setMessage(result==='confirmed'?'Сервер подтвердил прежнюю отметку.':result==='discarded'
         ?'Удалена только локальная отметка. Её статус на сервере неизвестен.':result==='changed'
         ?'Локальная запись изменилась. Удаление не выполнено.':'Удаление не разрешено по текущим данным. Отметка сохранена.');
+      });
     }catch{
       if(localCurrent(fence)){
         setPending(null);setReady(false);
@@ -212,6 +225,7 @@ function NoteForScope({scope,allowNew,maxAgeMs,isCurrent,send,storageKey,session
     setBusy(true);setRecovery(null);setConfirmedDiscard(false);
     autoRef.current=false;setAuto(false);
     try{
+      await withScopeCommand(fence,async()=>{
       const removed=await recovery.discard();
       if(!localCurrent(fence))return;
       const note=await readPending(currentScope.current,fence);
@@ -219,6 +233,7 @@ function NoteForScope({scope,allowNew,maxAgeMs,isCurrent,send,storageKey,session
         setPending(note);setReady(true);
         setMessage(removed?'Удалена только локальная отметка. Её статус на сервере неизвестен.':'Локальная запись изменилась. Удаление не выполнено.');
       }
+      });
     }catch{if(localCurrent(fence))setMessage('Не удалось подтвердить результат локальной очистки. Проверьте запись повторно.');}
     finally{if(localCurrent(fence))setBusy(false);release();}
   }
