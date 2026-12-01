@@ -34,7 +34,7 @@ test('reject incomplete, foreign and inconsistent persisted event evidence',()=>
   assert.throws(()=>projectStoBookingTime(scope,[{...history[0],event:{...history[0].event,stationId:id(6)}}]));
   assert.throws(()=>projectStoBookingTime(scope,[{...history[0],event:{...history[0].event,action:'finish'}}]));
 });
-function fixture(options:{allow?:boolean[];live?:boolean[];count?:string;bytes?:string}={}) {
+function fixture(options:{allow?:boolean[];live?:boolean[];count?:string;bytes?:string;from?:number;finalOwner?:string;observed?:number}={}) {
   const calls:string[]=[];
   let authIndex=0,liveIndex=0;
   const q={
@@ -54,7 +54,9 @@ function fixture(options:{allow?:boolean[];live?:boolean[];count?:string;bytes?:
   };
   const db={driver:'pg',tx:async(fn:(v:typeof q)=>Promise<unknown>)=>fn(q)} as unknown as Db;
   const service=new StoEmployeeTimeBookingRead(db,{authorize:async()=>{
-    calls.push('grant');return options.allow?.[authIndex++]??true;
+    calls.push('grant');const i=authIndex++;
+    if(options.allow?.[i]===false)return null;
+    return {ownerId:i===1&&options.finalOwner?options.finalOwner:id(8),fromMs:options.from??0,toMs:1000,observedAtMs:options.observed??500};
   }});
   return {service,calls};
 }
@@ -88,4 +90,12 @@ test('reject oversized or incomplete snapshot and untrusted input before returni
   await assert.rejects(invalid.service.read(actor,{...scope,actorId:id(9)}));
   await assert.rejects(invalid.service.read({...actor,sessionId:'raw-token'},scope));
   assert.deepEqual(invalid.calls,[]);
+});
+
+test('historical window denies pre-grant work and future event evidence',async()=>{
+  await assert.rejects(fixture({from:120}).service.read(actor,scope));
+  await assert.rejects(fixture({observed:200}).service.read(actor,scope));
+});
+test('owner change at final grant fence suppresses booking result',async()=>{
+  await assert.rejects(fixture({finalOwner:id(10)}).service.read(actor,scope));
 });
