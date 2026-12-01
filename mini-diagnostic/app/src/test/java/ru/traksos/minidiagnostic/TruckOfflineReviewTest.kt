@@ -64,6 +64,25 @@ class TruckOfflineReviewTest {
         assertEquals(TruckReviewOutcome.INVALID,
             TruckOfflineReview.decode(protocol,"0 38FECA03 00").outcome)
     }
+    @Test fun sourceSummaryKeepsActiveAndHistoricalCodesSeparate() {
+        val input = """0 18FECA00 00 FF 9D 00 03 01 FF FF
+1 18FECA03 00 FF 9D 00 03 01 FF FF
+2 18FECA00 00 FF 9D 00 03 02 FF FF
+3 18FECB00 00 FF 9D 00 03 01 FF FF
+4 18FECA00 00 00 00 00 00 00 FF FF"""
+        val r = TruckOfflineReview.decode(TruckOfflineProtocol.CAN_CAPTURE, input)
+        assertEquals(TruckReviewOutcome.RECORDS, r.outcome)
+        val a = r.details.indexOf("Источник SA 0 — модель ЭБУ не подтверждена")
+        val b = r.details.indexOf("Источник SA 3 — модель ЭБУ не подтверждена")
+        assertTrue(a >= 0 && b > a)
+        assertTrue(r.details[a+1].contains("DM1: сообщений 3, различных наблюдаемых кодов 1"))
+        assertTrue(r.details[a+1].contains("DM2: сообщений 1, различных наблюдаемых кодов 1"))
+        assertTrue(r.details[b+1].contains("DM1: сообщений 1, различных наблюдаемых кодов 1"))
+        assertTrue(r.details.subList(a,b).any { it.contains("Текущее состояние не установлено") })
+        assertFalse(r.details.drop(b).any { it.contains("Текущее состояние не установлено") })
+        assertEquals(input,r.rawCapture)
+    }
+
     @Test fun completeAndIncompleteSourcesStaySeparate() {
         val r=TruckOfflineReview.decode(TruckOfflineProtocol.CAN_CAPTURE,
             """0 18FECA03 00 FF 9D 00 03 01 FF FF
