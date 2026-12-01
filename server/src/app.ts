@@ -19,11 +19,7 @@ import { SANDBOX_HANDOFF_PROTOCOL, assessSandboxPeerHealth } from './services/sa
 import { ReferralService } from './services/referral.ts';
 import { financeGuide, type FinanceRole } from './domain/economicsGuide.ts';
 import { techBaseAudience, techBaseForRoles } from './domain/techbase.ts';
-import { registerTechbaseEcuRoutes, ecuLookupAvailable, type EcuLookupDeps } from './http/techbaseEcuRoutes.ts';
-import { registerTechbaseEcuAdminRoutes } from './http/techbaseEcuAdminRoutes.ts';
-import { TechbaseEcuIndexAdmin } from './services/techbaseEcuIndexAdmin.ts';
-import { TechbaseEcuIndependentReview, type QualifyReviewer } from './services/techbaseEcuIndependentReview.ts';
-import { registerTechbaseEcuIndependentReviewRoutes } from './http/techbaseEcuIndependentReviewRoutes.ts';
+import { registerUnifiedEcuContour, type UnifiedEcuDependencies } from './http/techbaseEcuContour.ts';
 import { ProfilesService } from './services/profiles.ts';
 import { OrdersService } from './services/orders.ts';
 import { OrderPhotosService } from './services/orderPhotos.ts';
@@ -85,12 +81,8 @@ export interface Deps {
   now?: () => Date;
   /** Server-controlled route ETA, never supplied by a performer or a client. */
   verifiedRoadEta?: VerifiedRoadEta;
-  /** Optional, server-composed approved ECU index and live rights. Default off. */
-  techbaseEcuLookup?: EcuLookupDeps;
-  /** Explicit candidate schema-readiness attestation, never from a request. */
-  techbaseEcuAdminSchemaReady?: boolean;
-  /** Separate explicit qualification/schema attestation; main.ts does not supply it. */
-  techbaseEcuReview?: {schemaReady:true;qualify:QualifyReviewer};
+  /** Unified ECU contour, server-only and default off. No partial activation. */
+  techbaseEcu?: UnifiedEcuDependencies;
 }
 
 const money = z.number().int().nonnegative();
@@ -181,16 +173,7 @@ export function createApp(d: Deps) {
   centers.onDispute = (p) => moderation.open({ kind: 'dispute', title: p.title, text: p.text, openedBy: p.userId, targetId: p.targetId, bookingId: p.bookingId, ticketId: p.ticketId, priority: 1 });
 
   const r = new Router();
-  const ecuAdmin = d.techbaseEcuAdminSchemaReady === true && !config.sandboxInstance && d.db.driver === 'pg'
-    ? new TechbaseEcuIndexAdmin(d.db, now) : null;
-  const ecuReview = ecuAdmin && d.techbaseEcuReview?.schemaReady === true
-    ? new TechbaseEcuIndependentReview(d.db,d.techbaseEcuReview.qualify,now) : null;
-  r.get('/api/admin/techbase/ecu-capability', ['admin'], async (c: AuthedCtx) => {
-    const enabled=ecuAdmin ? await ecuAdmin.available(c.user) : false;
-    return {enabled,independentReview:enabled&&!!ecuReview};
-  });
-  if (ecuAdmin) registerTechbaseEcuAdminRoutes(r,ecuAdmin,{independentReview:!!ecuReview});
-  if (ecuReview) registerTechbaseEcuIndependentReviewRoutes(r,ecuReview);
+  const ecuContour = registerUnifiedEcuContour(r,d.db,d.techbaseEcu,now);
   // Public network coverage is opt-in, stationary-only and actually verified.
   // All existing entries default to private; no current mobile performer GPS.
   r.get('/api/public/partner-map', false, () => publicPartnerMap.list());
@@ -200,10 +183,6 @@ export function createApp(d: Deps) {
   });
   // Curated official source links only. No specialist documents are returned
   // to a client even when the caller changes ?audience=master manually.
-  // Do not expose the earlier split lookup when the independent review mode is active.
-  // Atomic search with review gate is a separate release prerequisite.
-  const ecuLookup = !config.sandboxInstance && !ecuReview ? d.techbaseEcuLookup : undefined;
-  if (ecuLookup) registerTechbaseEcuRoutes(r, ecuLookup);
   r.get('/api/techbase', true, async (c: AuthedCtx) => {
     const allowed = techBaseAudience(c.user.roles);
     if (!allowed.length) throw forbidden();
@@ -212,7 +191,7 @@ export function createApp(d: Deps) {
       throw bad('audience', 'Неизвестный раздел ТехБазы');
     if (requested && !allowed.includes(requested as 'driver' | 'master'))
       throw forbidden();
-    const ecuSearch = requested === 'master' && !!ecuLookup && await ecuLookupAvailable(ecuLookup, c.user);
+    const ecuSearch = requested === 'master' && !!ecuContour && await ecuContour.search.available(c.user,bearer(c.req)??'');
     return { audiences: allowed, documents: techBaseForRoles(c.user.roles, requested ?? undefined), ecuSearch };
   });
   const staff = ['admin', 'moderator'];
