@@ -1,0 +1,72 @@
+import type { AuthUser } from '../http/router.ts';
+import { forbidden } from '../http/router.ts';
+import { partFailureCohort, type FailureCohortPolicy } from '../domain/partFailureCohort.ts';
+import type { PartFailureReport } from './partFailureReport.ts';
+
+export interface ApprovedFailureReport {
+  id: string;
+  policy: FailureCohortPolicy;
+}
+export interface FailureDisclosureBudget {
+  /**
+   * Trusted, durable, atomic reservation; check current owner and historical
+   * scope authorization, approved disclosure policy and linked scopes/actors,
+   * not just an IP or a per-account counter. No local-memory fallback.
+   * For this initial contract a reservation is consumed even if the source
+   * subsequently fails. Repeated publication of revised cohorts is forbidden.
+   * The adapter must account for prior publications across deployments and
+   * policy revisions, and deny when privacy cannot be established.
+   */
+  reserve(actor: AuthUser, scopeId: string, report: ApprovedFailureReport): Promise<boolean>;
+}
+
+const identifier = (v: unknown): v is string =>
+  typeof v === 'string' && v.length > 0 && v.length <= 160 &&
+  v === v.trim() && !/[\x00-\x1f\x7f]/.test(v);
+function copyReport(report: ApprovedFailureReport): ApprovedFailureReport {
+  return {id: report.id, policy: {...report.policy, part: {...report.policy.part}}};
+}
+const samePart = (a: FailureCohortPolicy, b: FailureCohortPolicy) =>
+  a.part.manufacturerId === b.part.manufacturerId &&
+  a.part.articleId === b.part.articleId && a.part.variantId === b.part.variantId;
+
+/** A static publication catalog, not a user-configurable analytics query. */
+export class PartFailurePolicyReport {
+  private readonly catalog = new Map<string, ApprovedFailureReport>();
+
+  constructor(
+    reports: readonly ApprovedFailureReport[],
+    private readonly reportReader: Pick<PartFailureReport, 'read'>,
+    private readonly budget: FailureDisclosureBudget,
+  ) {
+    if (!Array.isArray(reports) || reports.length === 0 || reports.length > 500)
+      throw new Error('invalid_failure_report_catalog');
+    for (const supplied of reports) {
+      if (!supplied || !identifier(supplied.id) || this.catalog.has(supplied.id))
+        throw new Error('invalid_failure_report_id');
+      const report = copyReport(supplied);
+      partFailureCohort(report.policy, []);
+      for (const prior of this.catalog.values()) {
+        const a = prior.policy, b = report.policy;
+        if (samePart(a, b) && a.installedFrom < b.installedBefore &&
+          b.installedFrom < a.installedBefore)
+          throw new Error('overlapping_failure_report_windows');
+      }
+      this.catalog.set(report.id, report);
+    }
+  }
+
+  async read(actor: AuthUser, scopeId: string, reportId: string) {
+    if (actor.status !== 'active' || !actor.roles.includes('client') ||
+      actor.roles.includes('driver') || actor.owner_id ||
+      !identifier(scopeId) || !identifier(reportId)) throw forbidden();
+    const report = this.catalog.get(reportId);
+    if (!report) throw forbidden();
+    // Independent copy prevents the budget adapter from mutating the policy
+    // later used by the report reader.
+    if (await this.budget.reserve(actor, scopeId, copyReport(report)) !== true)
+      throw forbidden();
+    const result = await this.reportReader.read(actor, scopeId, copyReport(report).policy);
+    return {reportId, ...result};
+  }
+}
