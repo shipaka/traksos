@@ -3,12 +3,12 @@ import type { Queryable } from '../db/index.ts';
 type Booking = {id:string;center_id:string;client_id:string;status:string;revision:string};
 type Center = {id:string;owner_id:string;paused:boolean;revision:string};
 type Account = {id:string;roles:string[];status:string;owner_id:string|null;
-  deleted_at:unknown;preview_valid:boolean};
+  deleted_at:unknown;delete_requested_at:unknown;preview_valid:boolean};
 type Revision = {revision:string;actor_id:string;snapshot:Record<string,unknown>};
-export type NightInboxResult = 'stored'|'duplicate'|'ineligible'|'stale';
+export type NightInboxResult = 'stored'|'duplicate'|'ineligible'|'stale'|'limited';
 
 const allowed = (u:Account|undefined) => !!u && u.status==='active' &&
-  u.deleted_at===null && u.preview_valid===true &&
+  u.deleted_at===null && u.delete_requested_at===null && u.preview_valid===true &&
   !u.roles.some(r=>r==='admin'||r==='moderator');
 const customer = (u:Account|undefined) => allowed(u) && !u!.owner_id &&
   u!.roles.includes('client');
@@ -21,9 +21,10 @@ const station = (u:Account|undefined) => allowed(u) && u!.roles.includes('servic
  * No driver notification or push until separately approved.
  */
 export async function storeNightAgreementInbox(q:Queryable, input:{
-  bookingId:string; revision:number; policyVersion:string;
+  bookingId:string; revision:number; policyVersion:string; maxDaily:number;
 }):Promise<NightInboxResult> {
-  if (!Number.isSafeInteger(input.revision) || input.revision<=0 ||
+  if (!Number.isSafeInteger(input.maxDaily) || input.maxDaily<1 || input.maxDaily>100 ||
+      !Number.isSafeInteger(input.revision) || input.revision<=0 ||
       !/^[a-zA-Z0-9_-]{1,48}$/.test(input.policyVersion))
     throw new Error('invalid_night_inbox_input');
   const b=await q.one<Booking>(
@@ -50,8 +51,8 @@ export async function storeNightAgreementInbox(q:Queryable, input:{
   if(!fromCustomer && event.actor_id!==c.owner_id)return 'ineligible';
   const ids=[b.client_id,c.owner_id].sort();
   const accounts=await q.query<Account>(
-    `select id,roles,status,owner_id,deleted_at,
-       (admin_preview_until is null or admin_preview_until>clock_timestamp()) as preview_valid
+    `select id,roles,status,owner_id,deleted_at,delete_requested_at,
+       (admin_preview_until is null) as preview_valid
        from users where id=any($1::uuid[]) order by id for update`,[ids]);
   const payer=accounts.find(a=>a.id===b.client_id);
   const partner=accounts.find(a=>a.id===c.owner_id);
@@ -60,11 +61,22 @@ export async function storeNightAgreementInbox(q:Queryable, input:{
 
   // Durable mark and ordinary inbox row are part of the caller's transaction.
   // The key excludes recipient: changing owner cannot replay an old event.
+  // Count successful deliveries for the current UTC day under the booking lock.
+  // Suppressed events receive their own permanent mark; no delayed replay.
+  const budget=await q.one<{n:number}>(
+    `select count(*)::int as n from sto_night_inbox_marks
+       where booking_id=$1 and outcome='stored'
+         and recorded_at >= date_trunc('day', clock_timestamp() at time zone 'UTC') at time zone 'UTC'
+         and recorded_at < (date_trunc('day', clock_timestamp() at time zone 'UTC') + interval '1 day') at time zone 'UTC'`,
+    [b.id]);
+  if(!budget || !Number.isSafeInteger(budget.n) || budget.n<0)throw new Error('night_inbox_budget_unavailable');
+  const outcome=budget.n>=input.maxDaily?'limited':'stored';
   const mark=await q.one(
-    `insert into sto_night_inbox_marks(booking_id,revision)
-       values($1,$2) on conflict (booking_id,revision) do nothing returning revision`,
-    [b.id,input.revision]);
+    `insert into sto_night_inbox_marks(booking_id,revision,outcome)
+       values($1,$2,$3) on conflict (booking_id,revision) do nothing returning revision`,
+    [b.id,input.revision,outcome]);
   if(!mark)return 'duplicate';
+  if(outcome==='limited')return 'limited';
   await q.query(
     'insert into notifications(user_id,kind,title,body,data) values($1,$2,$3,$4,$5)',
     [recipient,'sto_night_agreement','Обновление записи',
