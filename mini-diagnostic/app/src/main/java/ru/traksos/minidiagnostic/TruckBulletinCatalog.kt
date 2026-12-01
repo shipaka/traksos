@@ -27,7 +27,10 @@ enum class BulletinFamily(val title: String, val scope: String) {
     MAN_STONERIDGE_BASELINE_HIGHLINE("MAN Stoneridge Baseline/Highline","Вторичный справочник техцентра. SPN на панели в пятизначном формате + FMI; не переносить значения FMI на другие ЭБУ или версии ПО."),
     DAF_EBS2_DAVIE_XD("DAF CF65/75/85 — EBS-2 DAVIE XD","Опубликованная HTML-копия руководства, раздел 12, стр. 1-3–1-10. Только составной код EBS-2; не SPN/FMI, не EBS-3 или прицепной блок."),
     MAN_ZBR_SOURCE_TYPE("MAN ZBR — SPN / вид неисправности","Вторичный справочник ACU, точное поколение блока не установлено. Ввод SPN XXXXX TYPE N: TYPE — номер вида неисправности из источника, не SAE FMI. Не считать применимым ко всем ZBR."),
-    DAF_DMCI_P_REFERENCE("DAF DMCI — P-коды","Вторичная англоязычная таблица DMCI, PDF стр. 1–3. Точная версия ЭБУ и двигатели требуют подтверждения. Не PACCAR MX универсально, не другие блоки DAF.")
+    DAF_DMCI_P_REFERENCE("DAF DMCI — P-коды","Вторичная англоязычная таблица DMCI, PDF стр. 1–3. Точная версия ЭБУ и двигатели требуют подтверждения. Не PACCAR MX универсально, не другие блоки DAF."),
+    MAN_EDC7_SPN_PARTIAL("MAN EDC7 Common Rail — только узел SPN","Предварительный справочник техцентра. SPN без FMI определяет только узел/параметр, не полный DTC. Не переносить на EDC17 или иной ЭБУ."),
+    MAN_EDC7_INJECTOR_PAIRS("MAN EDC7 Common Rail — форсунки","Вторичный справочник техцентра; пары SPN/FMI с собственной трактовкой FMI 1/4. Номер цилиндра зависит от двигателя. Сверить заводское руководство конкретной версии."),
+    MAN_FFR_DISPLAY_TYPE("MAN FFR — полный код панели","Вторичный справочник ВСЁЭБУ. Ввод FFR XXXXX YY, включая ведущие нули. YY — вид неисправности из источника, не универсальный SAE FMI. Не PTM.")
 }
 data class TruckBulletinCode(val family: BulletinFamily,val code: String,val description: String,val source: String)
 object TruckBulletinCatalog {
@@ -571,7 +574,7 @@ object TruckBulletinCatalog {
         TruckBulletinCode(BulletinFamily.MB_LEGACY_GS,"4442","Ход сцепления: КЗ на плюс","https://procarmanuals.com/mercedes-actros-gs-fault-codes"),
         TruckBulletinCode(BulletinFamily.MB_LEGACY_GS,"4443","Ход сцепления: сбой датчика","https://procarmanuals.com/mercedes-actros-gs-fault-codes"),
         TruckBulletinCode(BulletinFamily.MB_LEGACY_GS,"4444","Ход сцепления: вне допуска","https://procarmanuals.com/mercedes-actros-gs-fault-codes")
-    ) + CumminsAllisonReference.bulletinEntries + DafLegacyZfReference.entries + ManDafBodyBrakeReference.entries + ManZbrDafDmciReference.entries
+    ) + CumminsAllisonReference.bulletinEntries + DafLegacyZfReference.entries + ManDafBodyBrakeReference.entries + ManZbrDafDmciReference.entries + ManEdcFfrReference.entries
     init { require(entries.distinctBy{it.family to it.code}.size==entries.size) }
     // Preserve all code components. No conversion of P-code suffixes or MID/PID to SPN.
     fun lookup(family: BulletinFamily,input: String): TruckBulletinCode? {
