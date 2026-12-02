@@ -15,7 +15,7 @@ type Cursor={consumedAtMs:number;correlationId:string};
 type Candidate={correlation_id:string;attempt_id:string;consumed_at:Date};
 type Row={id:string;appeared_at:Date;updated_at:Date;due_ms:string|null;priority:AttentionRecord['priority']};
 type Counts={notified:number;alreadyNotified:number;notDue:number;stale:number;unavailable:number;uncertain:number};
-type BatchResult={status:'unavailable'}|{status:'partial'|'complete_page';observed:number;counts:Counts;next:Cursor|null};
+type BatchResult={status:'unavailable'}|{status:'partial'|'complete_page';observed:number;counts:Counts;next:Cursor|null;scanExhausted:boolean};
 const zero=():Counts=>({notified:0,alreadyNotified:0,notDue:0,stale:0,unavailable:0,uncertain:0});
 const validQueue=(p:IncidentQueuePriorityPolicy)=>duration(p.reviewWithinMs)&&duration(p.criticalAfterMs);
 
@@ -108,22 +108,28 @@ export async function processIncidentRecoveryBatch(db:Db,p:BatchPolicy|undefined
       [cursor===null?null:new Date(cursor.consumedAtMs),cursor?.correlationId??null,limit+1]);
   });}catch{return {status:'unavailable'};}
   if(rows===null)return {status:'unavailable'};
-  const counts=zero(),page=rows.slice(0,limit);
-  let next:Cursor|null=null;
+  // Validate the entire discovery result, including lookahead, before any
+  // independently committing notice call. Never advance on an invalid key.
+  if(!Array.isArray(rows)||rows.length>limit+1)return {status:'unavailable'};
+  const refs:IncidentRecoveryTriageRef[]=[];
   let previous=cursor;
-  for(const row of page){
-    const consumedAtMs=row.consumed_at?.getTime();
-    if(!time(consumedAtMs)||!uuid.test(row.correlation_id)||
+  for(const row of rows){
+    const consumedAtMs=row?.consumed_at instanceof Date?row.consumed_at.getTime():NaN;
+    if(!time(consumedAtMs)||typeof row?.correlation_id!=='string'||!uuid.test(row.correlation_id)||
       (previous!==null&&(consumedAtMs<previous.consumedAtMs||
-        (consumedAtMs===previous.consumedAtMs&&row.correlation_id<=previous.correlationId)))){
-      // Cannot safely advance a broken cursor. Report partial, not complete.
-      counts.unavailable++;return {status:'partial',observed:page.length,counts,next};
-    }
-    const ref:IncidentRecoveryTriageRef={correlationId:row.correlation_id,attemptEventId:row.attempt_id,consumedAtMs};
-    next={correlationId:ref.correlationId,consumedAtMs};
-    previous=next;
-    if(!uuid.test(ref.attemptEventId)||ref.attemptEventId===ref.correlationId){counts.unavailable++;continue;}
-    const v=await notifyIncidentRecoveryEscalation(db,p.notice,identity,ref);
+        (consumedAtMs===previous.consumedAtMs&&row.correlation_id<=previous.correlationId))))
+      return {status:'unavailable'};
+    refs.push({correlationId:row.correlation_id,attemptEventId:row.attempt_id,consumedAtMs});
+    previous={correlationId:row.correlation_id,consumedAtMs};
+  }
+  const counts=zero(),page=refs.slice(0,limit);
+  let next:Cursor|null=null;
+  for(const ref of page){
+    next={correlationId:ref.correlationId,consumedAtMs:ref.consumedAtMs};
+    if(typeof ref.attemptEventId!=='string'||!uuid.test(ref.attemptEventId)||ref.attemptEventId===ref.correlationId){counts.unavailable++;continue;}
+    let v:Awaited<ReturnType<typeof notifyIncidentRecoveryEscalation>>;
+    try{v=await notifyIncidentRecoveryEscalation(db,p.notice,identity,ref);}
+    catch{counts.uncertain++;continue;}
     switch(v.status){
       case 'notified':counts.notified++;break;
       case 'already_notified':counts.alreadyNotified++;break;
@@ -133,6 +139,7 @@ export async function processIncidentRecoveryBatch(db:Db,p:BatchPolicy|undefined
       case 'uncertain':counts.uncertain++;break;
     }
   }
-  return {status:rows.length>limit||counts.unavailable>0||counts.uncertain>0?'partial':'complete_page',
-    observed:page.length,counts,next:rows.length>limit?next:null};
+  const scanExhausted=refs.length<=limit;
+  return {status:!scanExhausted||counts.unavailable>0||counts.uncertain>0||counts.stale>0?'partial':'complete_page',
+    observed:page.length,counts,next:scanExhausted?null:next,scanExhausted};
 }

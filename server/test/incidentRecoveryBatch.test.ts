@@ -117,3 +117,43 @@ test('existing extra source chooses exactly one prioritized snapshot, or schema-
     assert.equal(calls.filter(s=>s.includes('with base as')).length,ready?1:0);
   }
 });
+
+test('invalid lookahead or duplicate key rejects discovery before any notice writes',async()=>{
+  if(config.sandboxInstance)return;
+  for(const rows of [
+    [candidates[0]!,candidates[1]!,{...candidates[2]!,consumed_at:new Date(NaN)}],
+    [candidates[0]!,candidates[1]!,candidates[1]!],
+    [candidates[1]!,candidates[0]!,candidates[2]!]
+  ]){
+    const f=fixture({rows});
+    assert.deepEqual(await processIncidentRecoveryBatch(f.db,policy,identity,2),{status:'unavailable'});
+    assert.equal(f.transactions(),1);
+    assert.deepEqual(f.notices,[]);
+  }
+});
+test('invalid attempt is counted but a valid scan key still advances',async()=>{
+  if(config.sandboxInstance)return;
+  const f=fixture({rows:[{...candidates[0]!,attempt_id:'bad'},candidates[1]!,candidates[2]!]});
+  const v=await processIncidentRecoveryBatch(f.db,policy,identity,2);
+  if(v.status==='unavailable')throw Error('expected page');
+  assert.equal(v.status,'partial');assert.equal(v.scanExhausted,false);
+  assert.equal(v.counts.unavailable,1);assert.equal(v.counts.notified,1);
+  assert.deepEqual(v.next,{correlationId:id(3),consumedAtMs:1000});
+});
+test('exhausted discovery is not a successful pass if an item became stale',async()=>{
+  if(config.sandboxInstance)return;
+  const f=fixture({rows:[candidates[0]!],failItem:id(2)});
+  const v=await processIncidentRecoveryBatch(f.db,policy,identity,2);
+  if(v.status==='unavailable')throw Error('expected page');
+  assert.equal(v.status,'partial');assert.equal(v.scanExhausted,true);
+  assert.equal(v.counts.stale,1);assert.equal(v.next,null);
+  assert.equal(f.notices.length,0);
+});
+test('empty authorized discovery explicitly reports exhaustion without side effects',async()=>{
+  if(config.sandboxInstance)return;
+  const f=fixture({rows:[]});
+  const v=await processIncidentRecoveryBatch(f.db,policy,identity,2);
+  if(v.status==='unavailable')throw Error('expected page');
+  assert.equal(v.status,'complete_page');assert.equal(v.scanExhausted,true);
+  assert.equal(v.observed,0);assert.equal(v.next,null);assert.equal(f.transactions(),1);
+});
