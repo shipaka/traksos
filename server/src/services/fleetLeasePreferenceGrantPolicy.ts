@@ -1,6 +1,6 @@
 import type {Queryable} from '../db/index.ts';
 import type {LeaseCalendarSession} from './fleetLeaseCalendar.ts';
-import type {LeasePreferenceOwnerGrant,LeasePreferenceOwnerPolicy} from './fleetLeasePreferenceOwnerAuthority.ts';
+import type {LeasePreferenceOwnerGrant,LeasePreferenceOwnerPolicy,LeasePreferenceOrganizationBoundary} from './fleetLeasePreferenceOwnerAuthority.ts';
 
 type Vehicle={vehicleId:string;vehicleEpoch:string};
 export type LeasePreferenceApproval=Readonly<LeasePreferenceOwnerGrant & {
@@ -58,9 +58,9 @@ type Locked={caller:LeaseCalendarSession;approval:LeasePreferenceApproval};
 /** Read-only provider for the explicitly approved grant ledger candidate.
  * Must run through the T authority; no direct permission implied by lockScope.
  * No owner_id inference, implicit approval, grant creation or reactivation. */
-export function createFleetLeasePreferenceGrantPolicy(verifier:LeasePreferenceApprovalVerifier,
-  allow:()=>boolean):LeasePreferenceOwnerPolicy{
-  if(typeof verifier?.current!=='function'||typeof allow!=='function')throw Error('lease preference grant policy dependencies');
+export function createFleetLeasePreferenceGrantPolicy(boundary:Pick<LeasePreferenceOrganizationBoundary,'membership'>,
+  verifier:LeasePreferenceApprovalVerifier,allow:()=>boolean):LeasePreferenceOwnerPolicy{
+  if(typeof boundary?.membership!=='function'||typeof verifier?.current!=='function'||typeof allow!=='function')throw Error('lease preference grant policy dependencies');
   const held=new WeakMap<Queryable,Locked>();
   const gate=()=>allow()===true;
   return {
@@ -88,12 +88,7 @@ export function createFleetLeasePreferenceGrantPolicy(verifier:LeasePreferenceAp
       if(!a||!equal(a,h.approval)||!gate())return false;
       // The exact approved membership must still be the sole live owner
       // membership. T already holds its canonical shared lock.
-      const rows=await q.query<{membership_id:string}>(
-        "select m.id::text as membership_id from fleet_organization_memberships m "+
-        "join fleet_organizations o on o.id=m.organization_id where o.id=$1::uuid and o.created_by=$2::uuid "+
-        "and m.user_id=$2::uuid and m.member_role='owner' and m.ended_at is null order by m.id limit 2",
-        [a.organizationId,c.actorId]);
-      if(!Array.isArray(rows)||rows.length!==1||rows[0]?.membership_id!==a.membershipId||!gate())return false;
+      if(await boundary.membership(q,a.organizationId,c.actorId,true)!==a.membershipId||!gate())return false;
       if(await verifier.current(q,h.caller,a)!==true||!gate())return false;
       const final=await load(q,c,a.organizationId,false);
       return !!final&&equal(final,a)&&gate();
