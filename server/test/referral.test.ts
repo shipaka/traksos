@@ -75,7 +75,10 @@ test('пригласил клиента: ему подарок, рефереру
 });
 
 test('мастер гасит баллами до половины комиссии — по наличным уменьшается долг', async () => {
-  await t.db.query(`insert into points_entries(user_id, amount, kind, note, expires_at) values ($1, 100_000, 'admin', 'тест', now() + interval '30 days')`, [master.id]);
+  const creditedAt = t.clock.now();
+  await t.db.query(`insert into points_entries(user_id, amount, kind, note, expires_at, created_at)
+    values ($1, 100_000, 'admin', 'тест', $2, $3)`,
+    [master.id, new Date(creditedAt.getTime()+30*86_400_000), creditedAt]);
   const c = await t.login('+79995550011');
   const o = ok(await t.api('POST', '/api/orders', { service: 'electric', zoneId: 'spb', description: 'Стартер' }, c.token)).order;
   ok(await t.api('POST', `/api/orders/${o.id}/offers`, {}, master.token));
