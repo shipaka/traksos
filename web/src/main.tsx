@@ -59,7 +59,7 @@ import './trakServicePremium20261123.css';
 import './mobileCookieSafeArea20261123.css';
 import { createRoot } from 'react-dom/client';
 import { Component, useCallback, useEffect, useRef, useState } from 'react';
-import { get, post, getToken, connectWs, API_URL, onEvent, ApiError, setRealtimeProfileScope } from './api.ts';
+import { get, post, getToken, connectWs, API_URL, onEvent, ApiError, setRealtimeProfileScope, getRealtimeProfileEpoch } from './api.ts';
 import { realtimeProfileScope } from './realtimeProfileScope.ts';
 import { MeCtx, ToastProvider, useRoute, useToast, type Me } from './ui.tsx';
 import { native } from './native.ts';
@@ -169,14 +169,15 @@ function App() {
   const route = useRoute();
   const toast = useToast();
   const [me, setMeState] = useState<Me | null>(null);
-  const realtimeBinding = useRef<{ profile: Me; scope: string; token: string } | null>(null);
+  const realtimeBinding = useRef<{ profile: Me; scope: string; token: string; epoch: number } | null>(null);
   const setMe = useCallback((profile: Me | null, confirmed = true) => {
     const scope = realtimeProfileScope(profile, confirmed);
     const token = getToken();
+    const epoch = getRealtimeProfileEpoch();
     const previous = realtimeBinding.current;
-    const next = profile && scope && token ? { profile, scope, token } : null;
+    const next = profile && scope && token ? { profile, scope, token, epoch } : null;
     // Invalidate before publishing new React state, not after a later effect.
-    if (!next || !previous || next.scope !== previous.scope || next.token !== previous.token)
+    if (!next || !previous || next.scope !== previous.scope || next.token !== previous.token || next.epoch !== previous.epoch)
       setRealtimeProfileScope(null);
     realtimeBinding.current = next;
     setMeState(profile);
@@ -218,6 +219,7 @@ function App() {
     // offline navigation identity; earlier responses may contain old roles.
     const requestSequence = ++reloadSequence.current;
     const requestToken = getToken();
+    const requestEpoch = getRealtimeProfileEpoch();
     if (!requestToken) {
       try { localStorage.removeItem('traksos.offlineIdentity'); } catch { /* */ }
       setMe(null); setReady(true); return;
@@ -226,7 +228,7 @@ function App() {
       const m = await get<Me>('/api/me');
       // An old /api/me may finish after logout, expiration or another login.
       // Never resurrect the previous identity or cache it for offline mode.
-      if (getToken() !== requestToken || requestSequence !== reloadSequence.current) return;
+      if (getToken() !== requestToken || requestEpoch !== getRealtimeProfileEpoch() || requestSequence !== reloadSequence.current) return;
       setMe(m);
       // Store only a minimal identity for read-only UI navigation without a network;
       // NEVER persist orders, chat, document images or the user's personal profile.
@@ -241,7 +243,7 @@ function App() {
     } catch (error) {
       // A failed request from a previous session must not clear or overwrite
       // the current account, including its read-only offline identity.
-      if (getToken() !== requestToken || requestSequence !== reloadSequence.current) return;
+      if (getToken() !== requestToken || requestEpoch !== getRealtimeProfileEpoch() || requestSequence !== reloadSequence.current) return;
       if (error instanceof ApiError && error.code === 'network' && getToken()) {
         try {
           const identity = JSON.parse(localStorage.getItem('traksos.offlineIdentity') ?? 'null');
@@ -359,7 +361,8 @@ function App() {
   }, [ready, me?.id]); // eslint-disable-line
   useEffect(() => {
     const binding = realtimeBinding.current;
-    if (!ready || !me || !binding || binding.profile !== me || binding.token !== getToken()) return;
+    if (!ready || !me || !binding || !navigator.onLine || binding.profile !== me ||
+        binding.token !== getToken() || binding.epoch !== getRealtimeProfileEpoch()) return;
     setRealtimeProfileScope(binding.scope);
     connectWs();
   }, [ready, me]);
