@@ -548,6 +548,9 @@ export function createApp(d: Deps) {
         make: z.string().max(60).optional(),
         model: z.string().max(60).optional(),
         ecu: z.string().max(60).optional(),
+        kind: z.enum(['truck','trailer']).optional(),
+        variant: z.string().max(180).optional(),
+        generation: z.string().max(120).optional(),
         year: z.number().int().min(1980).max(2100).optional(),
       }).optional().default({}),
     }), c.body);
