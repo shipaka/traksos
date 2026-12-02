@@ -87,54 +87,7 @@ export async function readPublishedDtc(db: Queryable, roles: string[], scope?:Dt
     if(!techBaseAudience(roles).includes(scope.audience))return [];
     params.push(scope.audience);filters.push('p.audience=$'+params.length);
     if(scope.code){params.push(scope.code.toUpperCase());filters.push('upper(d.code)=$'+params.length);}
-    if(scope.protocol){params.push(scope.protocol.toUpperCase());filters.push('upper(d.protocol)=
-      const n=params.length;
-      params.push(scope.vehicle.kind,scope.vehicle.make.toLowerCase(),scope.vehicle.model.toLowerCase());
-      filters.push('exists (select 1 from diagnostic_code_applicability v where v.protocol=d.protocol and v.make=d.make and v.ecu=d.ecu and v.code=d.code and v.vehicle_kind=$'+(n+1)+' and lower(v.vehicle_make)=$'+(n+2)+' and lower(v.vehicle_model)=$'+(n+3)+')');
-    }
-  }
-  // One SQL statement: publication, description and applicability are from one DB snapshot.
-  const rows = await db.query<JoinedRow>(`
-    select d.protocol,d.make,d.ecu,d.code,d.title_en,d.title_ru,d.detail_en,d.detail_ru,
-      d.source_url,d.source_license,d.review_state,p.content_sha256,p.audience,p.permission_basis,
-      a.id as applicability_id,a.vehicle_kind,a.vehicle_make,a.vehicle_model,a.generation,
-      a.year_from,a.year_to,a.component_variant,a.system_name,a.evidence_url
-    from diagnostic_codes d
-    join diagnostic_code_publication p on p.protocol=d.protocol and p.make=d.make and p.ecu=d.ecu and p.code=d.code
-    left join diagnostic_code_applicability a on a.protocol=d.protocol and a.make=d.make and a.ecu=d.ecu and a.code=d.code
-    where d.review_state='approved' ${filters.length?'and '+filters.join(' and '):''}
-  `,params);
-  const grouped = new Map<string,{ content:DtcContent; approval:Approval }>();
-  for (const r of rows) {
-    const id = dtcIdentity(r);
-    let g = grouped.get(id);
-    if (!g) {
-      g = { content:canonicalDtc({...r,applicability:[]}), approval:r };
-      grouped.set(id,g);
-    }
-    if (r.applicability_id !== null) {
-      g.content.applicability.push({
-        id:r.applicability_id, vehicle_kind:r.vehicle_kind!, vehicle_make:r.vehicle_make!,
-        vehicle_model:r.vehicle_model!, generation:r.generation!, year_from:r.year_from,
-        year_to:r.year_to, component_variant:r.component_variant!, system_name:r.system_name!,
-        evidence_url:r.evidence_url!,
-      });
-    }
-  }
-  const records: PublishedDtc[] = [];
-  for (const g of grouped.values()) {
-    const d = publishedDtc(g.content,g.approval,roles);
-    if (d) records.push(d);
-  }
-  return records.sort((a,b) => compare(a.id,b.id));
-}
-// Content-addressed deterministic full export. No VINs, account IDs or case history.
-// SHA-256 is integrity only, NOT a signature or authorization.
-export function buildDriverDtcSnapshot(records: PublishedDtc[]) {
-  const payload = JSON.stringify({schema:1,records:records.filter(r=>r.audience==='driver'&&!isDeferredScopedDtc(r)&&r.review_state==='approved'&&r.id===dtcIdentity(r)&&r.revision===dtcRevision(r)).sort((a,b)=>compare(a.id,b.id))});
-  return { schema:1, sha256:hash(payload), payload };
-}
-+params.length);}
+    if(scope.protocol){params.push(scope.protocol.toUpperCase());filters.push('upper(d.protocol)=$'+params.length);}
     if(scope.vehicle){
       const n=params.length;
       params.push(scope.vehicle.kind,scope.vehicle.make.toLowerCase(),scope.vehicle.model.toLowerCase());
