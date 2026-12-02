@@ -2,7 +2,7 @@ import type {Db,Queryable} from '../db/index.ts';
 import {config} from '../config.ts';
 import type {AttentionSnapshot,AttentionRecord} from '../domain/ownerAttention.ts';
 import {notifyIncidentRecoveryEscalation} from './incidentRecoveryEscalation.ts';
-import {validIncidentRecoveryTriage,type IncidentRecoveryTriageIdentity,type IncidentRecoveryTriageRef} from './incidentRecoveryTriage.ts';
+import {type IncidentRecoveryTriageIdentity,type IncidentRecoveryTriageRef} from './incidentRecoveryTriage.ts';
 
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const time=(n:unknown):n is number=>typeof n==='number'&&Number.isSafeInteger(n)&&n>=0&&n<=253402300799999;
@@ -81,9 +81,9 @@ export async function processIncidentRecoveryBatch(db:Db,p:BatchPolicy|undefined
     typeof p.authorizeDiscoveryLocked!=='function'||typeof p.notice.authorizeNoticeLocked!=='function'||
     !duration(p.notice.criticalAfterMs)||!Number.isInteger(limit)||limit<1||limit>25||
     (cursor!==null&&(!time(cursor.consumedAtMs)||!uuid.test(cursor.correlationId)))||
-    !validIncidentRecoveryTriage(db,p.notice.triage,i,{
-      correlationId:'11111111-1111-1111-1111-111111111111',attemptEventId:'22222222-2222-2222-2222-222222222222',consumedAtMs:0
-    }))return {status:'unavailable'};
+    p.notice.triage?.enabled!==true||i.actorId!==p.notice.triage.permanentOwnerId||
+    !uuid.test(i.actorId)||!(/^[a-f0-9]{64}$/).test(i.sessionHash)||!duration(p.notice.triage.reviewWithinMs)||
+    typeof p.notice.triage.authorizeLocked!=='function')return {status:'unavailable'};
   const identity={actorId:i.actorId,sessionHash:i.sessionHash};
   let rows:Candidate[]|null;
   try{rows=await db.tx(async q=>{
@@ -110,15 +110,19 @@ export async function processIncidentRecoveryBatch(db:Db,p:BatchPolicy|undefined
   if(rows===null)return {status:'unavailable'};
   const counts=zero(),page=rows.slice(0,limit);
   let next:Cursor|null=null;
+  let previous=cursor;
   for(const row of page){
     const consumedAtMs=row.consumed_at?.getTime();
-    if(!time(consumedAtMs)||!uuid.test(row.correlation_id)){
+    if(!time(consumedAtMs)||!uuid.test(row.correlation_id)||
+      (previous!==null&&(consumedAtMs<previous.consumedAtMs||
+        (consumedAtMs===previous.consumedAtMs&&row.correlation_id<=previous.correlationId)))){
       // Cannot safely advance a broken cursor. Report partial, not complete.
       counts.unavailable++;return {status:'partial',observed:page.length,counts,next};
     }
     const ref:IncidentRecoveryTriageRef={correlationId:row.correlation_id,attemptEventId:row.attempt_id,consumedAtMs};
     next={correlationId:ref.correlationId,consumedAtMs};
-    if(!uuid.test(ref.attemptEventId)){counts.unavailable++;continue;}
+    previous=next;
+    if(!uuid.test(ref.attemptEventId)||ref.attemptEventId===ref.correlationId){counts.unavailable++;continue;}
     const v=await notifyIncidentRecoveryEscalation(db,p.notice,identity,ref);
     switch(v.status){
       case 'notified':counts.notified++;break;
