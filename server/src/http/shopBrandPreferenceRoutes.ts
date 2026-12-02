@@ -1,6 +1,7 @@
 import type {Db} from '../db/index.ts';
 import {bad,type Ctx,type Router} from './router.ts';
 import {ShopBrandPreferences} from '../services/shopBrandPreferences.ts';
+import {assertShopBrandPreferenceGate} from '../services/shopBrandPreferenceGate.ts';
 import type {ShopService} from '../services/shop.ts';
 import type {ShopCatalogService} from '../services/shopCatalog.ts';
 
@@ -12,7 +13,7 @@ export const SHOP_BRAND_CHOICES_PATH='/api/shop/brand-choices';
 // Only personal preferences; no caller-provided user or organization ID.
 export function registerShopBrandPreferenceRoutes(r:Router,db:Db,options:{enabled?:boolean;shopEnabled:()=>Promise<boolean>;browse?:{shop:ShopService;catalog:ShopCatalogService}}){
   if(options.enabled!==true||db.driver!=='pg')return false;
-  const preferences=new ShopBrandPreferences(db);
+  const preferences=new ShopBrandPreferences(db,assertShopBrandPreferenceGate);
   r.get(SHOP_BRAND_PREFERENCE_PATH,true,async(c:Ctx)=>{
     if(!await options.shopEnabled())throw bad('shop_closed','Магазин закрыт');
     const values=c.query.getAll('category');

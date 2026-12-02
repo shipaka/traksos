@@ -11,7 +11,10 @@ type RevisionRow={category:string;revision:number;brands:unknown};
 const same=(a:readonly string[],b:readonly string[])=>a.length===b.length&&a.every((v,i)=>v===b[i]);
 
 export class ShopBrandPreferences{
-  constructor(private readonly db:Db){}
+  constructor(private readonly db:Db,private readonly transactionGate?:(q:Queryable)=>Promise<void>){}
+  private async checkGate(q:Queryable){
+    if(this.transactionGate)await this.transactionGate(q);
+  }
   private category(value:string){
     if(!Object.prototype.hasOwnProperty.call(SHOP_CATEGORIES,value))throw bad('bad_category','Неизвестный раздел каталога');
     return value;
@@ -49,6 +52,7 @@ export class ShopBrandPreferences{
   async read(actor:AuthUser|null,authorization:string|undefined,category:string){
     this.category(category);
     return this.db.tx(async q=>{
+      await this.checkGate(q);
       const id=await this.account(q,actor,authorization);
       return this.current(q,id,category);
     });
@@ -66,6 +70,7 @@ export class ShopBrandPreferences{
     if(!await shopEnabled())throw bad('shop_closed','Магазин закрыт');
     const result=await this.db.tx(async q=>{
       await q.query('set transaction isolation level repeatable read');
+      await this.checkGate(q);
       const id=await this.account(q,actor,authorization);
       const preference=await this.current(q,id,cmd.category);
       if(preference.version!==cmd.preferenceVersion)throw conflict('stale_version','Настройки изменились. Обновите список.');
@@ -88,6 +93,7 @@ export class ShopBrandPreferences{
     const cmd=parsed.data;
     this.category(cmd.category);
     return this.db.tx(async q=>{
+      await this.checkGate(q);
       await this.account(q,actor,authorization);
       const rows=await q.query<{brand:string}>(`
         select brand from (
@@ -112,6 +118,7 @@ export class ShopBrandPreferences{
     const cmd=parsed.data;
     this.category(cmd.category);
     return this.db.tx(async q=>{
+      await this.checkGate(q);
       const id=await this.account(q,actor,authorization);
       const old=await q.one<RevisionRow>(`
         select category,revision,brands from shop_brand_preference_revisions
