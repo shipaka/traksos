@@ -30,21 +30,16 @@ export function createAdminAuditControlReceipt(db:Db,o:AuditControlRevocationOpt
         await q.query("set local lock_timeout = '1000ms'");
         const caller=await q.one<{login:string;effective:string}>('select session_user::text as login,current_user::text as effective');
         if(!caller||caller.login!==controlRole||caller.effective!==controlRole)return unavailable();
-        // One statement gives a consistent snapshot of receipt and current generation.
-        const row=await q.one<{
-          operation_id:string;owner_id:string;previous_generation:string;new_generation:string;
-          action:string;control_role:string;current_generation:string;
-        }>(`select r.operation_id::text,r.owner_id::text,r.previous_generation::text,
-            r.new_generation::text,r.action,r.control_role,c.generation::text as current_generation
-          from admin_audit_control_receipt r
-          join admin_audit_control c on c.deployment=r.deployment and c.owner_id=r.owner_id
-          where r.deployment=$1 and r.owner_id=$2::uuid and r.operation_id=$3::uuid`,
-          [deployment,ownerId,operationId]);
-        if(!row)return {status:'unresolved'};
-        if(row.operation_id!==operationId||row.owner_id!==ownerId||
-           row.control_role!==controlRole||row.action!==action||
-           row.previous_generation!==expectedGeneration||row.new_generation!==next)return {status:'conflict'};
-        if(!generation(row.current_generation)||BigInt(row.current_generation)<BigInt(next))return unavailable();
+        // T19: no direct SELECT on control or receipt tables. The protected
+        // function checks the same T18 binding and refuses standby servers.
+        const row=await q.one<{status:string;generation:string|null}>(
+          'select status,generation from public.admin_audit_reconcile($1,$2::uuid,$3::uuid,$4::bigint,$5)',
+          [deployment,ownerId,operationId,expectedGeneration,action]);
+        if(!row)return unavailable();
+        if(row.status==='unresolved'||row.status==='conflict'||row.status==='unavailable'){
+          return row.generation===null?{status:row.status}:unavailable();
+        }
+        if(row.status!=='confirmed'||row.generation!==next)return unavailable();
         return {status:'confirmed',generation:next};
       });
     }catch{return unavailable();}
