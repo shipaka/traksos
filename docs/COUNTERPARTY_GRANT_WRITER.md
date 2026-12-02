@@ -1,0 +1,7 @@
+# P12-16 — protected grant writer AD
+
+Candidate only. The existing grant reader, receipt consumption and CAS adapter now use fixed schema-qualified SECURITY DEFINER functions, with no direct DML fallback. The read function rechecks expiry after locking. Receipt consumption locks and rechecks the exact Z/AB policy in the same transaction. The writer preserves the AC exact receipt trigger, bounded epoch and issue/revoke CAS rules. Runtime direct access to all three tables is rejected by the proposed ACL script; writer EXECUTE is separate from ordinary reader EXECUTE.
+
+The writer role is a proposed separate trusted process identity, not provisioned. The current AA composition accepts one DB instance: a separate read-only process/pool and privileged writer process/pool wiring still needs implementation before enabling; never give the ordinary web/API login writer rights. This SQL boundary cannot cryptographically verify an Ed25519 signature or authenticate a caller-provided session hash; a compromised writer can fabricate a receipt or skip the existing Node canonical target check. Do not expose these functions through generic SQL or HTTP. The existing signed Node verifier, canonical target validation and independent signer remain mandatory; actual independent control-plane and ownership/role review remain gates.
+
+One extra TS no-fallback scenario and updated mock contracts authored, not run/typechecked. Real PG privilege, concurrency, rollback, restore and live integration checks remain. No active migration, actual roles, payments, grants or deployment.
