@@ -3,13 +3,14 @@ import assert from "node:assert/strict";
 import type {Db,Queryable} from "../src/db/index.ts";
 import {pinLtvReceiptLane,createRolePinnedLtvReceiptExecution,type LtvReceiptRoleConfig} from "../src/services/ltvComparisonReceiptRolePin.ts";
 const cfg:LtvReceiptRoleConfig={database:"traksos",owner:"ltv_owner",app:"app_runtime",
-  reader:"receipt_reader",budget:"receipt_budget",guard:"receipt_guard"};
+  reader:"receipt_reader",budget:"receipt_budget",guard:"receipt_guard",
+  systemIdentifier:"7654321098765432100",databaseOid:"16384",postmasterStartedUs:"1796220000123456"};
 const read="select ltv_security.read_ltv_comparison_receipt($1,$2::bigint,$3,$4) as generation";
 const reserve="select ltv_security.reserve_ltv_receipt_budget($1,$2::integer) as reserved";
 const acquire="select ltv_security.acquire_ltv_receipt_slot($1) as slot, pg_backend_pid() as backend";
 const holds="select pg_backend_pid()=$3::integer and ltv_security.holds_ltv_receipt_slot($1,$2::integer) as ok";
 function fixture(){
-  let valid:unknown=true;
+  let valid:unknown=true,primaryMatch:unknown=true;
   const calls:{sql:string;params:unknown[]}[]=[];
   const q={
     async query<T>(sql:string,params:unknown[]=[]):Promise<T[]>{
@@ -22,11 +23,11 @@ function fixture(){
       return [];
     },
     async one<T>(sql:string,params:unknown[]=[]):Promise<T|null>{
-      calls.push({sql,params});return {ok:valid} as T;
+      calls.push({sql,params});return {ok:sql.includes("matches_ltv_receipt_primary")?primaryMatch:valid} as T;
     }
   } as Queryable;
   const db={driver:"pg",tx:async<T>(fn:(q:Queryable)=>Promise<T>)=>fn(q)} as Db;
-  return {db,q,calls,setValid:(v:unknown)=>{valid=v;}};
+  return {db,q,calls,setValid:(v:unknown)=>{valid=v;},setPrimary:(v:unknown)=>{primaryMatch=v;}};
 }
 test("reader sets read-only before catalog reads and pins exact role twice",async()=>{
   const f=fixture(),db=pinLtvReceiptLane(f.db,"reader",cfg);
@@ -39,7 +40,8 @@ test("reader sets read-only before catalog reads and pins exact role twice",asyn
   const pins=f.calls.filter(c=>c.sql.includes("role_state"));
   assert.equal(pins.length,2);
   assert.deepEqual(pins[0].params.slice(0,3),["traksos","receipt_reader","ltv_owner"]);
-  assert.deepEqual(pins[0].params[5],["ltv_security.read_ltv_comparison_receipt(text,bigint,text,text)"]);
+  assert.deepEqual(pins[0].params[5],["ltv_security.read_ltv_comparison_receipt(text,bigint,text,text)",
+    "ltv_security.matches_ltv_receipt_primary(text,text,text)"]);
 });
 test("wrong identity, replica or effective privilege denial prevents callback",async()=>{
   const f=fixture(),db=pinLtvReceiptLane(f.db,"reader",cfg);let entered=0;
@@ -95,4 +97,40 @@ test("role-pinned composition uses actual three protected receipt services",asyn
   }
   assert.ok(r.calls.some(c=>c.sql===read));assert.ok(b.calls.some(c=>c.sql===reserve));
   assert.ok(g.calls.some(c=>c.sql===acquire));assert.ok(g.calls.some(c=>c.sql===holds));
+});
+
+test("each transaction pins system identifier, database OID and exact startup time twice",async()=>{
+  const f=fixture(),db=pinLtvReceiptLane(f.db,"reader",cfg);
+  await db.tx(async()=>true);
+  const checks=f.calls.filter(c=>c.sql.includes("matches_ltv_receipt_primary")&&!c.sql.includes("role_state"));
+  assert.equal(checks.length,2);
+  for(const c of checks)assert.deepEqual(c.params,[cfg.systemIdentifier,cfg.databaseOid,cfg.postmasterStartedUs]);
+});
+test("different primary, restart or ambiguous identity reply prevents work",async()=>{
+  const f=fixture(),db=pinLtvReceiptLane(f.db,"budget",cfg);let entered=0;
+  for(const v of [false,null,"true",1]){
+    f.setPrimary(v);await assert.rejects(db.tx(async()=>++entered));
+  }
+  assert.equal(entered,0);
+});
+test("identity mismatch before commit discards earlier result",async()=>{
+  const f=fixture(),db=pinLtvReceiptLane(f.db,"reader",cfg);
+  await assert.rejects(db.tx(async q=>{
+    const row=await q.one(read,["scope","7","b8","r8"]);f.setPrimary(false);return row;
+  }));
+});
+test("malformed numeric identity rejected before opening a transaction",()=>{
+  const f=fixture();
+  for(const invalid of [{systemIdentifier:"0"},{systemIdentifier:"9223372036854775808"},
+    {databaseOid:"4294967296"},{databaseOid:"01"},{postmasterStartedUs:"1e15"},
+    {postmasterStartedUs:"-1"},{systemIdentifier:"-9223372036854775809"}])
+    assert.throws(()=>pinLtvReceiptLane(f.db,"reader",{...cfg,...invalid}));
+  assert.equal(f.calls.length,0);
+});
+test("caller cannot silently rotate pinned identity after composition",async()=>{
+  const f=fixture(),mutable={...cfg},db=pinLtvReceiptLane(f.db,"reader",mutable);
+  mutable.postmasterStartedUs="1796220000999999";mutable.databaseOid="16385";
+  await db.tx(async()=>true);
+  const check=f.calls.find(c=>c.sql==="select ltv_security.matches_ltv_receipt_primary($1,$2,$3) as ok");
+  assert.deepEqual(check?.params,[cfg.systemIdentifier,cfg.databaseOid,cfg.postmasterStartedUs]);
 });
