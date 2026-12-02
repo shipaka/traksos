@@ -94,6 +94,62 @@
       "blockedBy": "Immutable release, disclosure budget, live analytics capability and lifecycle."
     },
     {
+      "path": "screens/fleetDefectActionForm.tsx",
+      "blob": "d127182f5bfc74f3d8f7e3c419d0c39cf4498adb",
+      "group": "fleet-defect-workspace",
+      "evidence": "docs/FLEET_DEFECT_WORKSPACE.md",
+      "blockedBy": "Canonical organization and historical ACL, approved data sources/schema and parent capability, UI placement and PG/browser/Android acceptance; no activation."
+    },
+    {
+      "path": "screens/fleetDefectCommands.ts",
+      "blob": "6c1b0c92f35be6e61a3980f2e09a075487777fc1",
+      "group": "fleet-defect-workspace",
+      "evidence": "docs/FLEET_DEFECT_WORKSPACE.md",
+      "blockedBy": "Canonical organization and historical ACL, approved data sources/schema and parent capability, UI placement and PG/browser/Android acceptance; no activation."
+    },
+    {
+      "path": "screens/fleetDefectView.ts",
+      "blob": "2fbed18c07d33348fe521f394663773d6a764cd9",
+      "group": "fleet-defect-workspace",
+      "evidence": "docs/FLEET_DEFECT_WORKSPACE.md",
+      "blockedBy": "Canonical organization and historical ACL, approved data sources/schema and parent capability, UI placement and PG/browser/Android acceptance; no activation."
+    },
+    {
+      "path": "screens/fleetDefectWorkspace.tsx",
+      "blob": "a12cc04f5e19fc770b6e3f49ff6212d458795cfc",
+      "group": "fleet-defect-workspace",
+      "evidence": "docs/FLEET_DEFECT_WORKSPACE.md",
+      "blockedBy": "Canonical organization and historical ACL, approved data sources/schema and parent capability, UI placement and PG/browser/Android acceptance; no activation."
+    },
+    {
+      "path": "screens/fleetInternalRepairActionForm.tsx",
+      "blob": "7d21c667ab5ef9ecab61da9b2def9b59c15f6a17",
+      "group": "fleet-internal-repair",
+      "evidence": "docs/FLEET_INTERNAL_REPAIR_WORKSPACE.md",
+      "blockedBy": "Canonical organization and historical ACL, approved data sources/schema and parent capability, UI placement and PG/browser/Android acceptance; no activation."
+    },
+    {
+      "path": "screens/fleetInternalRepairCommands.ts",
+      "blob": "57ed265158997d636ba8df2270bdff748c976236",
+      "group": "fleet-internal-repair",
+      "evidence": "docs/FLEET_INTERNAL_REPAIR_WORKSPACE.md",
+      "blockedBy": "Canonical organization and historical ACL, approved data sources/schema and parent capability, UI placement and PG/browser/Android acceptance; no activation."
+    },
+    {
+      "path": "screens/fleetInternalRepairView.ts",
+      "blob": "0395eae253c16357b4290f8e75313fb6ffeb82d0",
+      "group": "fleet-internal-repair",
+      "evidence": "docs/FLEET_INTERNAL_REPAIR_WORKSPACE.md",
+      "blockedBy": "Canonical organization and historical ACL, approved data sources/schema and parent capability, UI placement and PG/browser/Android acceptance; no activation."
+    },
+    {
+      "path": "screens/fleetInternalRepairWorkspace.tsx",
+      "blob": "ff2379094d41ad010ab35e5a01ca2e1ddc4b8e0f",
+      "group": "fleet-internal-repair",
+      "evidence": "docs/FLEET_INTERNAL_REPAIR_WORKSPACE.md",
+      "blockedBy": "Canonical organization and historical ACL, approved data sources/schema and parent capability, UI placement and PG/browser/Android acceptance; no activation."
+    },
+    {
       "path": "screens/fleetLeaseCalendarLifecycle.ts",
       "blob": "ed87e15e6cfa23863a85a175c120a6515a5f5469",
       "group": "fleet-lease",
@@ -115,6 +171,34 @@
       "blockedBy": "Canonical organization owner grant, fresh revision and parent calendar lifecycle."
     },
     {
+      "path": "screens/fleetReadinessObservationCommands.ts",
+      "blob": "45e4b273c01787d55dc4afdde7c25ca5e8003f6f",
+      "group": "fleet-readiness-observation",
+      "evidence": "docs/FLEET_READINESS_OBSERVATION_UI.md",
+      "blockedBy": "Canonical organization and historical ACL, approved data sources/schema and parent capability, UI placement and PG/browser/Android acceptance; no activation."
+    },
+    {
+      "path": "screens/fleetReadinessObservationForm.tsx",
+      "blob": "d5864718682ad5521419e103191a234219f6c742",
+      "group": "fleet-readiness-observation",
+      "evidence": "docs/FLEET_READINESS_OBSERVATION_UI.md",
+      "blockedBy": "Canonical organization and historical ACL, approved data sources/schema and parent capability, UI placement and PG/browser/Android acceptance; no activation."
+    },
+    {
+      "path": "screens/fleetReadinessTimelinePanel.tsx",
+      "blob": "d53dfd4ba000f6da7f8461045aced88111900c10",
+      "group": "fleet-readiness-timeline",
+      "evidence": "docs/FLEET_READINESS_TIMELINE.md",
+      "blockedBy": "Canonical organization and historical ACL, approved data sources/schema and parent capability, UI placement and PG/browser/Android acceptance; no activation."
+    },
+    {
+      "path": "screens/fleetReadinessTimelineView.ts",
+      "blob": "83a163ef12deb8b4f0306ca47bb24a83a8631d0b",
+      "group": "fleet-readiness-timeline",
+      "evidence": "docs/FLEET_READINESS_TIMELINE.md",
+      "blockedBy": "Canonical organization and historical ACL, approved data sources/schema and parent capability, UI placement and PG/browser/Android acceptance; no activation."
+    },
+    {
       "path": "screens/fleetRepairCostBoundPanel.tsx",
       "blob": "426b2adc26d7326dec999405c86e2365c48c9cc6",
       "group": "fleet-repair-cost",
@@ -134,6 +218,62 @@
       "group": "fleet-repair-cost",
       "evidence": "docs/FLEET_REPAIR_COST_CABINET.md",
       "blockedBy": "Historical ACL, verified cost source, cohort policy and durable budget."
+    },
+    {
+      "path": "screens/fleetReportingUnitView.ts",
+      "blob": "c63678c2f29fb906dc27d1f41ff251e5b5e1e47d",
+      "group": "fleet-reporting-unit",
+      "evidence": "docs/FLEET_REPORTING_UNIT_WORKSPACE.md",
+      "blockedBy": "Canonical organization and historical ACL, approved data sources/schema and parent capability, UI placement and PG/browser/Android acceptance; no activation."
+    },
+    {
+      "path": "screens/fleetReportingUnitWorkspace.tsx",
+      "blob": "eb7b9d29e530e6f78a2a5aefadeb6835d579d86a",
+      "group": "fleet-reporting-unit",
+      "evidence": "docs/FLEET_REPORTING_UNIT_WORKSPACE.md",
+      "blockedBy": "Canonical organization and historical ACL, approved data sources/schema and parent capability, UI placement and PG/browser/Android acceptance; no activation."
+    },
+    {
+      "path": "screens/fleetStockProcurementActions.tsx",
+      "blob": "1ecb8a16e3584ae66526257ce5cd5223b6b515d4",
+      "group": "fleet-stock-procurement",
+      "evidence": "docs/FLEET_STOCK_PROCUREMENT_WORKSPACE.md",
+      "blockedBy": "Canonical organization and historical ACL, approved data sources/schema and parent capability, UI placement and PG/browser/Android acceptance; no activation."
+    },
+    {
+      "path": "screens/fleetStockProcurementCommands.ts",
+      "blob": "c09f3d9f6efa2bd58e8fcb980a5bc4ed481545d5",
+      "group": "fleet-stock-procurement",
+      "evidence": "docs/FLEET_STOCK_PROCUREMENT_WORKSPACE.md",
+      "blockedBy": "Canonical organization and historical ACL, approved data sources/schema and parent capability, UI placement and PG/browser/Android acceptance; no activation."
+    },
+    {
+      "path": "screens/fleetStockProcurementView.ts",
+      "blob": "8224cf320a729816c5b2200053eebd65c6d88aa1",
+      "group": "fleet-stock-procurement",
+      "evidence": "docs/FLEET_STOCK_PROCUREMENT_WORKSPACE.md",
+      "blockedBy": "Canonical organization and historical ACL, approved data sources/schema and parent capability, UI placement and PG/browser/Android acceptance; no activation."
+    },
+    {
+      "path": "screens/fleetStockProcurementWorkspace.tsx",
+      "blob": "7f3d92e33fd8f4e90b896eeddafb5792c65e0093",
+      "group": "fleet-stock-procurement",
+      "evidence": "docs/FLEET_STOCK_PROCUREMENT_WORKSPACE.md",
+      "blockedBy": "Canonical organization and historical ACL, approved data sources/schema and parent capability, UI placement and PG/browser/Android acceptance; no activation."
+    },
+    {
+      "path": "screens/fleetTechnicalWorkspacePanel.tsx",
+      "blob": "07238adeb1aefaff844e2027676ce17eb25131f6",
+      "group": "fleet-technical-workspace",
+      "evidence": "docs/FLEET_TECHNICAL_WORKSPACE_PANEL.md",
+      "blockedBy": "Canonical organization and historical ACL, approved data sources/schema and parent capability, UI placement and PG/browser/Android acceptance; no activation."
+    },
+    {
+      "path": "screens/fleetTechnicalWorkspaceView.ts",
+      "blob": "30511215d0c4ecd146ae1adb847a3ec9c85ee8eb",
+      "group": "fleet-technical-workspace",
+      "evidence": "docs/FLEET_TECHNICAL_WORKSPACE_PANEL.md",
+      "blockedBy": "Canonical organization and historical ACL, approved data sources/schema and parent capability, UI placement and PG/browser/Android acceptance; no activation."
     },
     {
       "path": "screens/regionalAdvertisingReviewCard.tsx",

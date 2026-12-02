@@ -1,0 +1,7 @@
+# Fleet technical readiness — integration HOLD
+
+Frozen source #375 37bb6f3c9e8fe9fcc6cecdfad68d0cc05bc4f097. Previous CI typecheck reported 15 nullable/undefined diagnostics in fleetMechanicWorkload and fleetReportingUnitRepairs. Explicit never-returning function declarations preserve the original error behavior and allow TypeScript control-flow narrowing; no non-null casts or disabled checks were added. Fresh CI must verify this correction.
+
+Critical schema conflict with #433 (source #382): its active migration defines fleet_defect_photos keyed by sheet/owner/vehicle, while #375's inactive docs/sql/fleet_defect_photos_candidate.sql defines the same table with organization/vehicle/defect and different constraints. Both also add different docs/FLEET_DEFECT_PHOTOS.md and server/test/fleetDefectPhotos.test.ts. Do not combine by overwriting either test or document. Do not activate candidate SQL or either new photo API. Canonical evidence/storage model, migration compatibility, retention, privacy, independent ACL, and coordinated source reconciliation are mandatory before merge. A green test alone cannot release this hold.
+
+20 UI candidates deliberately unmounted; exact blobs and source documents recorded in existing staged inventory. No active migrations added by this branch, no production permission grants, no payroll or roadworthiness certification. Technical readiness formula remains provisional, historical source/ACL and real PG/browser/Android acceptance outstanding. No deployment configuration changes.
