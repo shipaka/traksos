@@ -70,7 +70,7 @@ test('changed stream or revoked evidence denies release',async()=>{
 });
 test('composition forwards exact canonical decoder output and organization key',()=>{
   const decoded=[{id:'event'}];
-  const decode=(r:typeof rows)=>{assert.deepEqual(r,rows);return decoded;};
+  const decode=(r:Parameters<InternalRepairProjector['project']>[1])=>{assert.deepEqual(r,rows);return decoded;};
   const repair=canonicalRepairProjector(decode,(s,e,n)=>{assert.equal(e,decoded);return {s,n};});
   const scope={organizationId:c.scope.organizationId,vehicleId:c.scope.vehicleId,repairId:c.repairRef};
   assert.deepEqual(repair.project(scope,rows,2000),{s:scope,n:2000});
