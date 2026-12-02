@@ -55,11 +55,12 @@ export class MasterNextWorkWorkspaceGate{
     return this.run(()=>e===this.hintEpoch&&this.hintAllowed(h)&&live()===true,task);
   }
   /** Explicit discovery cannot install a grant across a concurrent revocation. */
-  async discoverHint(g:ConsentGrant,live:()=>boolean,task:()=>Promise<unknown>,
+  async discoverHint(g:ConsentGrant,live:()=>boolean,task:(still:()=>boolean)=>Promise<unknown>,
     project:(result:unknown)=>{grant:MasterHintGrant;lease:()=>boolean}|null):Promise<MasterHintGrant|null>{
     const e=this.hintEpoch;
     try{
-      const result=await this.run(()=>e===this.hintEpoch&&this.consentAllowed(g)&&live()===true,task);
+      const still=()=>e===this.hintEpoch&&this.consentAllowed(g)&&live()===true;
+      const result=await this.run(still,()=>task(still));
       if(e!==this.hintEpoch||!this.consentAllowed(g)||live()!==true)return null;
       const p=project(result);
       if(!p||p.lease()!==true||!this.installHint(g,p.grant,p.lease))return null;
