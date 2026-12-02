@@ -1,0 +1,9 @@
+# P12-16 — scoped server composition
+
+Candidate default-off PostgreSQL-only factory combines the existing document-grant reader, scoped signed evidence, independent current authority, durable observed-revision fence and field projection. One instance per server, not per request. No application mount or live provider configuration.
+
+- Explicit protected server bindings for source + exact historical payer UUID, evidence key, independent authority key and retrieval callbacks. No wildcard, fallback or trust on first use; unconfigured scope makes no retrieval. Duplicate source/scope entries and any evidence/authority key fingerprint overlap rejected. Key changes require rebuilding a reviewed configuration; no automatic enrollment.
+- Field authorities, freshness windows and required fields are copied/frozen and validated before use. Missing configured sources remain partial/unavailable, never silently complete. Provisional maximum 256 bindings, 8 sources, 32 active reads, existing 10-second service timeout. Shared collector limits across all scopes; aborted non-cooperative reads keep slots until they actually settle.
+- Real PostgreSQL adapters are fixed, not overridable by request. No grant creation, payment authorization or automatic correction. Historical payer scope is not a verified legal organization. Independent provider callbacks must read authoritative current data, authenticate and enforce transport limits, not echo challenges.
+
+Still required: approved scope mapping, real key custody, authority/provider and approval issuer, coordinated DDL/privileges and retention, final transaction/response-delivery review, integration with current main and real PostgreSQL CI. Config limits are proposed, not agreed production policy. Synthetic/mock scenarios authored, not run or typechecked.

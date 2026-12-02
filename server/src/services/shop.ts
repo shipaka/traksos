@@ -365,7 +365,13 @@ export class ShopService {
     return r;
   }
 
-  async history(user: AuthUser, vehicleId: string | null, page = 0) {
+  async history(user: AuthUser, vehicleId: string | null, page = 0, trailerId: string | null = null) {
+    if(vehicleId&&trailerId)throw bad('shop_asset','Выберите одну карточку техники');
+    if(trailerId){
+      if(user.owner_id||!user.roles.includes('client')||user.roles.includes('driver'))throw forbidden();
+      const trailer=await this.db.one('select id from garage_trailers where owner_id=$1 and id=$2',[user.id,trailerId]);
+      if(!trailer)throw forbidden('Прицеп недоступен');
+    }
     await this.allowedVehicle(user, vehicleId);
     const ownerId = user.owner_id ?? user.id;
     const safePage = Math.max(0, Math.min(1000, Math.floor(page)));
@@ -375,6 +381,7 @@ export class ShopService {
       params.push(vehicleId);
       filters.push(`s.vehicle_id=$${params.length}`);
     }
+    if(trailerId){params.push(trailerId);filters.push(`s.garage_trailer_id=${params.length}`);}
     const where = filters.join(' and ');
     const take = 20;
     const rows = await this.db.query<any>(
@@ -391,7 +398,7 @@ export class ShopService {
   }
 
   // ——— Клиент: заказ ———
-  async order(user: AuthUser, p: { items: { productId: string; qty: number }[]; delivery: 'pickup' | 'delivery' | 'master'; address?: string | null; orderId?: string | null; payment?: 'on_receipt' | 'invoice'; comment?: string | null; vehicleId?: string | null }) {
+  async order(user: AuthUser, p: { items: { productId: string; qty: number }[]; delivery: 'pickup' | 'delivery' | 'master'; address?: string | null; orderId?: string | null; payment?: 'on_receipt' | 'invoice'; comment?: string | null; vehicleId?: string | null; garageTrailerId?: string | null }) {
     if (!user.roles.some(r=>['client','driver','master','tow','service'].includes(r)))
       throw forbidden('Покупки доступны только в кабинете клиента или исполнителя ремонта');
     const s = await this.settings.get('shop');
@@ -406,6 +413,8 @@ export class ShopService {
     if ((p.delivery === 'pickup' && !s.pickup) || (p.delivery === 'delivery' && !s.delivery) || (p.delivery === 'master' && !s.withMaster)) throw bad('bad_delivery', 'Такой способ получения сейчас недоступен');
     if (p.delivery === 'delivery' && !p.address?.trim()) throw bad('need_address', 'Куда привезти?');
     const clientId = user.owner_id ?? user.id;
+    if(p.vehicleId&&p.garageTrailerId)throw bad('shop_asset','Выберите одну карточку техники');
+    if(p.garageTrailerId&&(user.owner_id||!user.roles.includes('client')||user.roles.includes('driver')))throw forbidden('Покупки для отдельного прицепа оформляет владелец');
     const vehicle = await this.allowedVehicle(user, p.vehicleId);
     if (p.payment === 'invoice') {
       const u = await this.db.one<{ company_inn: string | null }>('select company_inn from users where id=$1', [clientId]);
@@ -435,12 +444,15 @@ export class ShopService {
           user.owner_id?[vehicle.id,clientId,user.id]:[vehicle.id,clientId]);
         if(!owned)throw forbidden('Машина больше не назначена этому пользователю');
       }
+      const trailer=p.garageTrailerId?await q.one<{id:string,brand:string,model:string,year:number|null,plate:string}>(
+        'select id,brand,model,year,plate from garage_trailers where id=$1 and owner_id=$2 and archived_at is null for update',[p.garageTrailerId,user.id]):null;
+      if(p.garageTrailerId&&(!trailer||currentUser.owner_id||!currentUser.roles.includes('client')||currentUser.roles.includes('driver')))throw forbidden('Прицеп недоступен');
       // Link to a repair job only while it remains open. A fleet driver may
       // never attach parts to another driver's work order by knowing its UUID.
       let linkOrder: string | null = null;
       if (p.delivery === 'master') {
-        const o = await q.one<{ id: string }>(
-          `select id from orders where id=$1 and
+        const o = await q.one<{ id: string;garage_trailer_id:string|null }>(
+          `select id,garage_trailer_id from orders where id=$1 and
              (client_id=$2 or created_by=$3) and
              ($4::boolean=false or created_by=$3) and
              status in ('accepted','en_route','arrived','working')
@@ -448,6 +460,7 @@ export class ShopService {
           [p.orderId ?? null, clientId, user.id, !!user.owner_id]);
         if (!o) throw bad('need_order',
           'Передать с мастером можно только по своей открытой заявке');
+        if(trailer&&o.garage_trailer_id!==trailer.id)throw bad('shop_trailer_order','Заявка относится к другой технике');
         linkOrder = o.id;
       }
       const rows = await q.query<any>(`select id, name, brand, article, price, stock, active, lead_days from shop_products where id = any($1::uuid[]) for update`, [[...want.keys()]]);
@@ -462,9 +475,9 @@ export class ShopService {
       const goods = items.reduce((a, it) => a + it.price * it.qty, 0);
       const dprice = p.delivery === 'delivery' ? s.deliveryPrice : 0;
       const [row] = await q.query<any>(
-        `insert into shop_orders(client_id, created_by, items, goods_total, delivery, delivery_price, total, address, order_id, payment, comment, vehicle_id, vehicle_snapshot)
-         values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13) returning *`,
-        [clientId, user.id, JSON.stringify(items), goods, p.delivery, dprice, goods + dprice, p.address?.trim() || null, linkOrder, p.payment ?? 'on_receipt', p.comment?.trim() || null, vehicle?.id ?? null, vehicle ? JSON.stringify({ brand: vehicle.brand, model: vehicle.model, plate: vehicle.plate, trailerPlate: vehicle.trailer_plate }) : null]);
+        `insert into shop_orders(client_id, created_by, items, goods_total, delivery, delivery_price, total, address, order_id, payment, comment, vehicle_id, vehicle_snapshot,garage_trailer_id,trailer_snapshot)
+         values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15) returning *`,
+        [clientId, user.id, JSON.stringify(items), goods, p.delivery, dprice, goods + dprice, p.address?.trim() || null, linkOrder, p.payment ?? 'on_receipt', p.comment?.trim() || null, vehicle?.id ?? null, vehicle ? JSON.stringify({ brand: vehicle.brand, model: vehicle.model, plate: vehicle.plate, trailerPlate: vehicle.trailer_plate }) : null,trailer?.id??null,trailer?JSON.stringify({brand:trailer.brand,model:trailer.model,year:trailer.year,plate:trailer.plate}):null]);
       return row;
     }).then(async (row: any) => {
       try {
@@ -484,7 +497,7 @@ export class ShopService {
     return {
       id: o.id, number: o.number, status: o.status, statusName: SHOP_STATUS[o.status], items: o.items, goodsTotal: o.goods_total, delivery: o.delivery,
       deliveryPrice: o.delivery_price, total: o.total, address: o.address, orderId: o.order_id, payment: o.payment, comment: o.comment,
-      adminNote: o.admin_note, cancelReason: o.cancel_reason, vehicleId: o.vehicle_id ?? null, vehicle: o.vehicle_snapshot ?? null, createdAt: o.created_at, updatedAt: o.updated_at,
+      adminNote: o.admin_note, cancelReason: o.cancel_reason, vehicleId: o.vehicle_id ?? null, vehicle: o.vehicle_snapshot ?? null, garageTrailerId:o.garage_trailer_id??null,trailer:o.trailer_snapshot??null, createdAt: o.created_at, updatedAt: o.updated_at,
     };
   }
 

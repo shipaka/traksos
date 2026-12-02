@@ -1,3 +1,4 @@
+import { diagnosticTimeline } from './miniTimeline.ts';
 import type { Db } from '../db/index.ts';
 import type { SettingsService } from './settings.ts';
 import { bad, conflict, forbidden, notFound, type AuthUser } from '../http/router.ts';
@@ -318,7 +319,9 @@ export class ProfilesService {
     for (const r of rows as any[]) { delete r.bill; delete r.call_out_amount; delete r.work_amount; delete r.client_fee_pct; delete r.discount_amount; delete r.discount_reason; delete r.points_fee; }
     rows.sort((a: any, b: any) => +new Date(b.created_at) - +new Date(a.created_at));
     const done = rows.filter((r: any) => r.status === 'completed');
+    const diagnostics = await diagnosticTimeline(this.db,user,id,'truck');
     return {
+      diagnostics,
       vehicle: v,
       summary: {
         total: rows.length, completed: done.length,
@@ -342,6 +345,7 @@ export class ProfilesService {
         'select id from vehicle_service_requests where vehicle_id=$1 limit 1', [id]);
       if (serviceHistory)
         throw conflict('vehicle_service_history_retained', 'Машину нельзя удалить: сохранена история страхования или техосмотра. Обратитесь в поддержку.');
+      await q.query('update garage_couplings set ended_at=greatest(now(),started_at) where truck_id=$1 and owner_id=$2 and ended_at is null',[id,user.id]);
       await q.query('delete from vehicles where id=$1 and owner_id=$2', [id, user.id]);
       if (car.driver_id) {
         await q.query(`update users set owner_id=null where id=$1 and owner_id=$2

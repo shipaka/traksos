@@ -15,6 +15,7 @@ concurrency:
 jobs:
   screenshots:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     services:
       postgres:
         image: postgres:16
@@ -37,9 +38,12 @@ jobs:
         with:
           node-version: 22
       - run: npm install
+        timeout-minutes: 10
       - name: Сборка реального веб-приложения
+        timeout-minutes: 15
         run: npm -w web run build
       - name: Установка Chromium
+        timeout-minutes: 10
         run: npx playwright install --with-deps chromium
       - name: Контроль обнаружения поздней JavaScript-ошибки в Chromium
         run: node e2e/visual-page-errors.test.mjs

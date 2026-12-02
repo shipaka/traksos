@@ -11,6 +11,7 @@ export type NewOrderDraft = {
   night: boolean|null;
   group: boolean;
   vehicleId: string;
+  garageTrailerId?:string;
   car: {brand:string;model:string;year:string};
   description: string;
   address: string;
