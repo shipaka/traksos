@@ -21,6 +21,10 @@ const storedItem=item.extend({revision:z.string().regex(/^[1-9][0-9]{0,15}$/)}).
 const command=z.object({expectedVersion:version,requestKey:z.string().regex(/^[A-Za-z0-9_-]{16,100}$/),
   items:z.array(item).max(maxItems)}).strict();
 export const stoCatalogChangeSchema=command;
+export const stoCatalogDigestReceiptSchema=z.object({
+  expectedVersion:version,requestKey:z.string().regex(/^[A-Za-z0-9_-]{16,100}$/),
+  commandDigest:z.string().regex(/^[0-9a-f]{64}$/),
+}).strict();
 export type StoCatalogInput=z.infer<typeof item>;
 export type StoCatalogChange=z.infer<typeof command>;
 type Row={center_id:string;version:string;author_id:string;request_key:string;payload:string;fingerprint:string};
@@ -43,6 +47,15 @@ function normalized(raw:unknown){
   const parsed=z.array(item).max(maxItems).safeParse(raw);
   if(!parsed.success)throw bad('sto_catalog_item_invalid');
   return validateItems(parsed.data);
+}
+/** Domain-separated exact original input digest, excluding server item revision. */
+export function stoCatalogCommandDigest(centerId:string,raw:unknown){
+  if(!uuid.safeParse(centerId).success)throw bad('sto_catalog_scope');
+  const c=command.parse(raw);
+  const items=normalized(c.items);
+  return digest(JSON.stringify(['traksos-sto-catalog-command-v1',centerId,c.expectedVersion,c.requestKey,
+    items.map(i=>[i.id,i.name,i.unit,i.category,i.grossUnitKopecks,i.tax.kind,
+      i.tax.kind==='included'?i.tax.unitTaxKopecks:null,i.active])]));
 }
 export function nextStoCatalogItems(previous:readonly CatalogQuoteItem[],raw:unknown,nextVersion:number):CatalogQuoteItem[]{
   if(!Number.isSafeInteger(nextVersion)||nextVersion<1)throw bad('sto_catalog_version');
@@ -133,6 +146,19 @@ export class StoServiceCatalog{
   async receipt(user:AuthUser,hash:string,centerId:string,raw:unknown,authority:StoCatalogReceiptAuthority):Promise<StoCatalogReceipt>{
     const p=command.safeParse(raw);if(!p.success)throw bad('sto_catalog_change');
     const c=p.data,inputs=normalized(c.items);
+    return this.lookupReceipt(user,hash,centerId,c,authority,snapshot=>
+      JSON.stringify(snapshot.items.map(inputOf))===JSON.stringify(inputs));
+  }
+  async receiptByDigest(user:AuthUser,hash:string,centerId:string,raw:unknown,authority:StoCatalogReceiptAuthority):Promise<StoCatalogReceipt>{
+    const p=stoCatalogDigestReceiptSchema.safeParse(raw);if(!p.success)throw bad('sto_catalog_receipt');
+    const c=p.data;
+    return this.lookupReceipt(user,hash,centerId,c,authority,snapshot=>
+      stoCatalogCommandDigest(centerId,{expectedVersion:c.expectedVersion,requestKey:c.requestKey,
+        items:snapshot.items.map(inputOf)})===c.commandDigest);
+  }
+  private async lookupReceipt(user:AuthUser,hash:string,centerId:string,
+    c:{requestKey:string;expectedVersion:number},authority:StoCatalogReceiptAuthority,
+    matches:(snapshot:CatalogQuoteSnapshot)=>boolean):Promise<StoCatalogReceipt>{
     const scope=Object.freeze({actorId:user.id,sessionHash:hash,centerId,requestKey:c.requestKey,expectedVersion:c.expectedVersion});
     if(typeof authority?.authorize!=='function')throw forbidden();
     return this.db.tx(async q=>{
@@ -142,7 +168,7 @@ export class StoServiceCatalog{
       let receipt:StoCatalogReceipt={kind:'not_observed',centerId};
       if(prior&&prior.author_id===user.id&&prior.request_key===c.requestKey&&prior.version===String(c.expectedVersion+1)){
         const snapshot=decodeStoServiceCatalog(prior,centerId);
-        if(JSON.stringify(snapshot.items.map(inputOf))===JSON.stringify(inputs))
+        if(matches(snapshot))
           receipt={kind:'observed',centerId,requestKey:c.requestKey,revision:snapshot.revision,fingerprint:prior.fingerprint};
       }
       if(await authority.authorize(q,scope)!==true)throw forbidden();
