@@ -12,13 +12,13 @@ const scope=(i=0):RepairMileageScope=>({payerId,asOf:'2026-12-01T10:00:00.000Z',
 const post=(id:string,kind:string,amountKopecks:string)=>({id,kind,amountKopecks,payerId,vehicleId});
 function fixture(){
   const state={owned:true,orders:[post('order-1','payment','100000'),post('order-2','refund','20000')],
-    sto:[post('order-1','receipt','100000')],sql:[] as string[]};
+    sto:[post('order-1','receipt','100000')],sql:[] as string[],overrideAt:undefined as string|undefined};
   const q:Queryable={
     async query<T>(sql:string,params?:unknown[]){
       state.sql.push(sql);
       if(sql.includes('select id from vehicles'))return (state.owned?[{id:vehicleId}]:[]) as T[];
-      if(sql.includes('from ledger_entries l')){assert.equal(params?.[0],payerId);assert.ok(sql.includes("o.service in ('electric','diag','air','autonomy','tyre')"));return state.orders as T[];}
-      if(sql.includes('from service_payment_events e')){assert.equal(params?.[0],payerId);return state.sto as T[];}
+      if(sql.includes('from ledger_entries l')){assert.equal(params?.[0],payerId);assert.ok(sql.includes("o.service in ('electric','diag','air','autonomy','tyre')"));assert.ok(sql.includes('as "postedAt"'));return state.orders.map(row=>({...row,postedAt:state.overrideAt??params![2]})) as T[];}
+      if(sql.includes('from service_payment_events e')){assert.equal(params?.[0],payerId);assert.ok(sql.includes('as "postedAt"'));return state.sto.map(row=>({...row,postedAt:state.overrideAt??params![2]})) as T[];}
       if(sql.includes('from fleet_odometer_evidence')){
         const from=params![2] as string,to=params![3] as string;
         return [{id:'a',observed_at:from,status:'confirmed',reviewed_at:from,confirmed_km:1000,continuity:'baseline',previous_id:null,segment_id:'a'},
@@ -81,4 +81,24 @@ test('observed registers cannot assert reconciled completeness or carry canonica
   raw.allocations.push({canonicalLineId:'x',payerId,vehicleId,ownershipEpoch:'epoch',currency:'RUB',purpose:'repair',
     attributedAt:s.period.from,reconciledAt:s.period.to,netKopecks:'100'});
   assert.throws(()=>projectFleetRepairMileage(s,raw));
+});
+
+ test('posted attribution must belong to exact half-open UTC window',async()=>{
+  const f=fixture(),s=scope();
+  for(const at of [new Date(Date.parse(s.period.from)-1).toISOString(),s.period.to,'2026-10-01','2026-10-01T00:00:00+03:00','not-a-date']){
+    f.state.overrideAt=at;
+    await assert.rejects(fleetRepairMileagePostedSource(f.q,s),/invalid_posted_repair_evidence/);
+  }
+  f.state.overrideAt=new Date(Date.parse(s.period.to)-1).toISOString();
+  const report=projectFleetRepairMileage(s,await fleetRepairMileagePostedSource(f.q,s));
+  assert.equal(report.postedObservations?.vehicles[0].technicalOrders.grossKopecks,'100000');
+  assert.equal(report.fleet.kopecksPer1000Km,null);
+});
+test('multi-digit posting totals decode; malformed numeric text rejected',async()=>{
+  const f=fixture(),s=scope(),raw=await fleetRepairMileagePostedSource(f.q,s) as RepairMileageSnapshot;
+  assert.equal(projectFleetRepairMileage(s,raw).postedObservations?.vehicles[0].workshop.grossKopecks,'100000');
+  for(const value of ['01','1e3','1.0','-1','1\\d','9'.repeat(31)]){
+    const changed=structuredClone(raw);changed.vehicles[0].posted!.workshop.grossKopecks=value;
+    assert.throws(()=>projectFleetRepairMileage(s,changed));
+  }
 });
