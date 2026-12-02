@@ -11,8 +11,8 @@ const uuid=z.string().uuid().refine(v=>v===v.toLowerCase());
 const sheet=z.object({revision:z.number().int().min(1).max(10000),snapshot_text:z.string().nullable()}).strict();
 const event=z.object({id:uuid,sequence:z.string().regex(/^[1-9][0-9]{0,18}$/)}).strict();
 const snapshot=z.object({sheetId:uuid,ownerId:uuid,vehicleId:uuid,revision:z.number().int(),
-  status:z.literal('confirmed'),confirmation:z.object({}).passthrough(),observation:z.object({
-    outcome:z.enum(['defects_recorded','no_defects'])}).passthrough()}).passthrough();
+  status:z.literal('confirmed'),confirmation:z.object({by:uuid,at:z.string().datetime({offset:true}),note:z.string()}).passthrough(),observation:z.object({
+    outcome:z.enum(['defects_recorded','no_defects_observed'])}).passthrough()}).passthrough();
 const LIMIT=2000;
 const digest=(v:unknown)=>createHash('sha256').update(JSON.stringify(v)).digest('hex');
 
