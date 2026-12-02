@@ -7,16 +7,24 @@ import {readFleetOdometerWindow} from './fleetOdometerEvidence.ts';
 // Existing financial registers only. No new ledger, accounting assertion,
 // estimate, booking total or inferred bank settlement. These are broad
 // technical-service postings, not a pure repair cost classification.
-type Posting={id:string;vehicleId:string;payerId:string;kind:string;amountKopecks:string};
+type Posting={id:string;vehicleId:string;payerId:string;kind:string;amountKopecks:string;postedAt:string};
 type Register={count:number;grossKopecks:string|null;refundKopecks:string|null};
 const empty=():Register=>({count:0,grossKopecks:null,refundKopecks:null});
 const MAX=10000;
+// SQL emits UTC milliseconds. Truncation preserves half-open membership
+// because the report's two boundaries are themselves millisecond-aligned.
+function canonicalInstant(v:unknown):v is string{
+  if(typeof v!=='string')return false;
+  const ms=Date.parse(v);
+  return Number.isFinite(ms)&&new Date(ms).toISOString()===v;
+}
 function aggregate(rows:Posting[],scope:RepairMileageScope,paymentKind:string){
   if(rows.length>MAX)throw Error('posted_repair_evidence_limit');
   const vehicles=new Set(scope.vehicles.map(v=>v.vehicleId)),seen=new Set<string>();
   const totals=new Map<string,{count:number;gross:bigint;refund:bigint}>();
   for(const row of rows){
-    if(row.payerId!==scope.payerId||!vehicles.has(row.vehicleId)||typeof row.id!=='string'||
+    if(!row||!canonicalInstant(row.postedAt)||row.postedAt<scope.period.from||row.postedAt>=scope.period.to||
+      row.payerId!==scope.payerId||!vehicles.has(row.vehicleId)||typeof row.id!=='string'||
       !row.id||seen.has(row.id)||typeof row.amountKopecks!=='string'||
       !/^[1-9][0-9]{0,15}$/.test(row.amountKopecks)||!['refund',paymentKind].includes(row.kind))
       throw Error('invalid_posted_repair_evidence');
@@ -33,6 +41,7 @@ async function orders(q:Queryable,s:RepairMileageScope){
   // callout and customer fee may be included: never label as repair-only.
   return q.query<Posting>(`select l.id::text as id,o.vehicle_id::text as "vehicleId",
     o.client_id::text as "payerId",l.kind,
+    to_char(l.created_at at time zone 'UTC','YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') as "postedAt",
     (case when l.kind='payment' then -l.amount::bigint else l.amount::bigint end)::text as "amountKopecks"
     from ledger_entries l join orders o on o.id=l.order_id
     join vehicles v on v.id=o.vehicle_id and v.owner_id=o.client_id
@@ -46,7 +55,8 @@ async function workshop(q:Queryable,s:RepairMileageScope){
   // All recorded STO receipts and refunds. Some are maintenance, not repair.
   // Reference text, counterparties and provider IDs are never selected.
   return q.query<Posting>(`select e.id::text as id,b.vehicle_id::text as "vehicleId",
-    b.client_id::text as "payerId",e.kind,e.amount::bigint::text as "amountKopecks"
+    b.client_id::text as "payerId",e.kind,e.amount::bigint::text as "amountKopecks",
+    to_char(e.created_at at time zone 'UTC','YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') as "postedAt"
     from service_payment_events e join service_bookings b on b.id=e.booking_id
     join vehicles v on v.id=b.vehicle_id and v.owner_id=b.client_id
     where b.client_id=$1 and b.vehicle_id=any($2::uuid[]) and e.kind in ('receipt','refund') and e.amount>0
