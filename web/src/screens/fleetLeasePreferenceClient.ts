@@ -24,6 +24,8 @@ export class FleetLeasePreferenceClient{
   private readonly editor=new FleetLeaseReminderPreferenceEditor();
   private key:string|null=null;
   private busy=false;
+  private actionVersion=0;
+  private scopeVersion=0;
   private disposed=false;
   private readonly listeners=new Set<()=>void>();
   constructor(private readonly d:LeasePreferenceClientDependencies){}
@@ -32,7 +34,7 @@ export class FleetLeasePreferenceClient{
     this.listeners.add(fn);return ()=>{this.listeners.delete(fn);};
   }
   private emit(){for(const fn of [...this.listeners]){try{fn();}catch{/* presentation only */}}}
-  invalidate(){this.key=null;this.editor.invalidate();this.emit();}
+  invalidate(){this.key=null;++this.actionVersion;++this.scopeVersion;this.editor.invalidate();this.emit();}
   dispose(){this.disposed=true;this.invalidate();this.listeners.clear();}
   /** Parent must call invalidate on every grant/session/lifecycle transition,
    * even when a value later returns to its former state. */
@@ -43,7 +45,7 @@ export class FleetLeasePreferenceClient{
       n=this.d.now();
     }catch{c=null;}}
     const key=Number.isSafeInteger(n)&&n>=0?contextKey(c):null;
-    if(key!==this.key){this.key=key;this.editor.invalidate();}
+    if(key!==this.key){this.key=key;++this.actionVersion;++this.scopeVersion;this.editor.invalidate();}
     return key&&c?.grant?{grant:c.grant,now:n,key}:null;
   }
   view():PreferenceEditorView{
@@ -51,15 +53,39 @@ export class FleetLeasePreferenceClient{
     const v=this.editor.view(s.grant,s.now,true);
     return v.status==='hidden'?{status:this.busy?'loading':'unavailable'}:v;
   }
+  /** Capture the exact rendered action generation, not a mutable draft or
+   * private identifier. The host must additionally fence its own unmount.
+   * Recheck the live view (including expiry) at each explicit user action. */
+  bindPanel(){
+    const view=this.view(),version=this.actionVersion,scope=this.scopeVersion;
+    const current=()=>{
+      const latest=this.view();
+      return this.actionVersion===version&&this.scopeVersion===scope&&latest.status===view.status?latest:null;
+    };
+    return {view,scopeVersion:scope,
+      reload:async()=>{
+        const latest=current();
+        return latest&&(latest.status==='unavailable'||latest.status==='refresh_required')?this.reload():false;
+      },
+      edit:(draft:PreferenceDraft)=>{
+        const latest=current();
+        return latest?.status==='ready'&&latest.canEdit?this.edit(draft):false;
+      },
+      save:async()=>{
+        const latest=current();
+        return latest?.status==='ready'&&latest.canSave?this.save(true):false;
+      }
+    };
+  }
   refreshView(){this.sync();this.emit();}
   edit(draft:PreferenceDraft):boolean{
     const s=this.sync();if(!s||this.busy)return false;
-    const ok=this.editor.edit(s.grant,s.now,true,draft);if(ok)this.emit();return ok;
+    const ok=this.editor.edit(s.grant,s.now,true,draft);if(ok){++this.actionVersion;this.emit();}return ok;
   }
   async reload():Promise<boolean>{
     const s=this.sync();if(!s||this.busy)return false;
     const ticket=this.editor.beginRead(s.grant,true);if(!ticket)return false;
-    this.busy=true;
+    this.busy=true;++this.actionVersion;
     try{
       // Dispatch before notifying presentation listeners, which may change scope.
       const result=this.d.read();this.emit();
@@ -69,12 +95,12 @@ export class FleetLeasePreferenceClient{
       const latest=this.sync();
       if(latest&&latest.key===s.key)this.editor.failRead(ticket,latest.grant,true);
       return false;
-    }finally{this.busy=false;this.emit();}
+    }finally{this.busy=false;++this.actionVersion;this.emit();}
   }
   async save(confirmed:boolean):Promise<boolean>{
     const s=this.sync();if(!s||this.busy)return false;
     const attempt=this.editor.beginSave(s.grant,s.now,true,confirmed===true);if(!attempt)return false;
-    this.busy=true;
+    this.busy=true;++this.actionVersion;
     try{
       const result=this.d.save(attempt.body);this.emit();
       const ack=await result,latest=this.sync();
@@ -83,6 +109,6 @@ export class FleetLeasePreferenceClient{
       const latest=this.sync();
       if(latest&&latest.key===s.key)this.editor.finishSave(attempt.ticket,latest.grant,true,null);
       return false;
-    }finally{this.busy=false;this.emit();}
+    }finally{this.busy=false;++this.actionVersion;this.emit();}
   }
 }
