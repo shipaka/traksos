@@ -37,7 +37,7 @@ test('snapshot digest changes for any historical identity field',()=>{
 });
 test('read exact grant under share lock and DB expiry; absent or mismatched row denied',async()=>{
   const q={one:async(sql:string,p:unknown[])=>{
-    assert.match(sql,/active and expires_at>clock_timestamp\(\) for share/);
+    assert.match(sql,/traksos_finance_guard\.read_invoice_grant\(/);
     assert.deepEqual(p,[target.actorId,target.sessionHash,target.paymentId,target.orderId,target.scopeId,target.snapshotDigest]);
     return {...target,epoch:'2'};
   }} as Queryable;
@@ -50,8 +50,8 @@ test('read exact grant under share lock and DB expiry; absent or mismatched row 
 test('initial issue requires exact independent approval and no overwrite',async()=>{
   let reads=0;
   const db=fake(async(sql,p)=>{
-    reads++;assert.match(sql,/on conflict \(actor_id,session_hash,payment_id\) do nothing/);
-    assert.match(sql,/interval '15 minutes'/);assert.equal(p[9],'1');return {epoch:'1'};
+    reads++;assert.match(sql,/traksos_finance_guard\.apply_invoice_grant\(/);
+    assert.equal(p[8],'0');assert.equal(p[9],'1');assert.equal(p[10],true);return {epoch:'1'};
   });
   await assert.rejects(applyPgInvoiceGrant(db,command,async()=>null),/approval required/);
   await assert.rejects(applyPgInvoiceGrant(db,command,async()=>({approvalId:command.approvalId,commandDigest:'wrong'})),/approval required/);
@@ -60,7 +60,7 @@ test('initial issue requires exact independent approval and no overwrite',async(
 });
 test('revocation and reissue use monotonic CAS and exact target',async()=>{
   const db=fake(async(sql,p)=>{
-    assert.match(sql,/epoch=\$9::bigint/);assert.match(sql,/snapshot_sha256=\$6/);
+    assert.match(sql,/traksos_finance_guard\.apply_invoice_grant\(/);assert.equal(p[5],target.snapshotDigest);
     assert.equal(p[8],'2');assert.equal(p[9],'3');assert.equal(p[10],false);return {epoch:'3'};
   });
   assert.equal(await applyPgInvoiceGrant(db,{...command,expectedEpoch:'2',action:'revoke',expiresAt:null},approve),'3');
@@ -125,4 +125,14 @@ test('canonical issue and revoke command digest match PostgreSQL AC golden vecto
   assert.equal(invoiceGrantCommandDigest(base),'26567fb7d8397ae1c1cb730fdd88e8827fa0246e94f18ee2d35b92ed19a1d591');
   assert.equal(invoiceGrantCommandDigest({...base,expectedEpoch:'1',action:'revoke',expiresAt:null,approvalId:id(6)}),
     '0d85553e2be90024818ab314d1ec4f8011cae5b6f462731552da209d6c540274');
+});
+
+test('protected grant function errors never fall back to direct table writes',async()=>{
+  let calls=0;
+  const db=fake(async(sql)=>{
+    calls++;assert.match(sql,/traksos_finance_guard\.apply_invoice_grant\(/);
+    throw Error('permission denied for function');
+  });
+  await assert.rejects(applyPgInvoiceGrant(db,command,approve),/permission denied/);
+  assert.equal(calls,1);
 });
