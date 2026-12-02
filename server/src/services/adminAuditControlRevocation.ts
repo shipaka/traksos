@@ -35,22 +35,13 @@ export function createAdminAuditControlRevocation(db:Db,o:AuditControlRevocation
         await q.query("set local lock_timeout = '1000ms'");
         const caller=await q.one<{login:string;effective:string}>('select session_user::text as login,current_user::text as effective');
         if(!caller||caller.login!==controlRole||caller.effective!==controlRole)return unavailable();
-        const current=await q.one<{generation:string;enabled:boolean}>(
-          'select generation::text,enabled from admin_audit_control where deployment=$1 and owner_id=$2::uuid for update',
-          [deployment,ownerId]);
-        if(!current||current.generation!==expectedGeneration||typeof current.enabled!=='boolean')return conflict();
-        // Existing disabled state may be invalidated but never enabled here.
-        const enabled=action==='disable_audit'?false:current.enabled;
-        const updated=await q.one<{generation:string;enabled:boolean}>(
-          `update admin_audit_control set generation=generation+1,enabled=$4
-           where deployment=$1 and owner_id=$2::uuid and generation=$3::bigint
-           returning generation::text,enabled`,[deployment,ownerId,expectedGeneration,enabled]);
-        if(!updated||updated.generation!==next||updated.enabled!==enabled)throw Error('control update rejected');
-        const receipt=await q.one<{operation_id:string}>(
-          `insert into admin_audit_control_receipt(deployment,operation_id,owner_id,previous_generation,new_generation,action,control_role)
-            values ($1,$2::uuid,$3::uuid,$4::bigint,$5::bigint,$6,session_user::text)
-            returning operation_id::text`,[deployment,operationId,ownerId,expectedGeneration,next,action]);
-        if(!receipt||receipt.operation_id!==operationId)throw Error('control receipt rejected');
+        // T18: no direct write grants on control or receipt tables. The
+        // protected function independently binds session_user to owner/deployment.
+        const updated=await q.one<{generation:string;operation_id:string}>(
+          'select generation,operation_id from public.admin_audit_revoke($1,$2::uuid,$3::uuid,$4::bigint,$5)',
+          [deployment,ownerId,operationId,expectedGeneration,action]);
+        if(!updated)return conflict();
+        if(updated.generation!==next||updated.operation_id!==operationId)throw Error('control receipt rejected');
         return {status:'applied',generation:next};
       });
     }catch{return unavailable();}
