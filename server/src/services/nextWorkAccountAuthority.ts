@@ -35,24 +35,35 @@ export class NextWorkAccountAuthority implements InviteConsentAuthority,InviteCo
     }catch{return false;}
   }
 }
-type VehicleProof={vehicle_id:string;client_id:string;created_by:string;brand:string;model:string|null;year:number|null};
+type VehicleProof={vehicle_id:string;client_id:string;created_by:string;brand:string;model:string|null;year:number|null;
+  driver_id:string|null;creator_owner_id:string|null;relation:'owner'|'driver'};
 async function vehicle(q:Queryable,s:InviteHintScope,d:string,o:string){
   const r=await q.one<VehicleProof>(`
-    select v.id as vehicle_id,o.client_id,o.created_by,v.brand,v.model,v.year
+    select v.id as vehicle_id,o.client_id,o.created_by,v.brand,v.model,v.year,
+      v.driver_id,a.owner_id as creator_owner_id,
+      case when o.created_by=o.client_id then 'owner' else 'driver' end as relation
       from orders o join order_dispatch d on d.order_id=o.id
       join vehicles v on v.id=o.vehicle_id and v.owner_id=o.client_id
-      join users c on c.id=o.client_id
+      join users c on c.id=o.client_id join users a on a.id=o.created_by
       where o.id=$1 and d.id=$2 and d.performer_id=$3 and o.status='searching'
         and o.performer_id is null and d.status='ringing' and d.sent_at is not null
-        and d.ring_until>clock_timestamp() and o.created_by=o.client_id
+        and d.ring_until>clock_timestamp()
+        and a.status='active' and a.deleted_at is null and a.delete_requested_at is null
+        and a.admin_preview_until is null and a.id<>$3
+        and ( (a.id=c.id and a.owner_id is null) or
+          (a.id<>c.id and a.owner_id=c.id and 'driver'=any(a.roles) and v.driver_id=a.id) )
         and c.status='active' and c.deleted_at is null and c.delete_requested_at is null
         and c.owner_id is null and o.client_id<>$3
         and o.brand=v.brand`,[o,d,s.performerId]);
-  return r&&uuid(r.vehicle_id)&&uuid(r.client_id)&&r.created_by===r.client_id&&
+  return r&&uuid(r.vehicle_id)&&uuid(r.client_id)&&uuid(r.created_by)&&r.created_by!==s.performerId&&r.client_id!==s.performerId&&
+    (r.driver_id===null||uuid(r.driver_id))&&
+    ((r.relation==='owner'&&r.created_by===r.client_id&&r.creator_owner_id===null)||
+     (r.relation==='driver'&&r.created_by!==r.client_id&&r.creator_owner_id===r.client_id&&r.driver_id===r.created_by))&&
     typeof r.brand==='string'&&r.brand.trim()!==''?JSON.stringify(r):null;
 }
-/** Conservative direct-owner orders only. Driver-created, linked and other
- * cases require their own canonical policy. Do not treat this as the full ACL. */
+/** Exact owner or currently assigned driver of the order vehicle. Reuse the
+ * existing order-creation relationship; linked/parallel order, service area
+ * and remaining canonical policy are independent. Not the full ACL. */
 export class NextWorkVehicleAuthority implements InviteHintResidualPolicy{
   constructor(private readonly independent:InviteHintResidualPolicy){}
   async permits(q:Queryable,s:InviteHintScope,d:string,o:string):Promise<boolean>{
