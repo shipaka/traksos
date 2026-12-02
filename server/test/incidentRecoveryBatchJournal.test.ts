@@ -94,3 +94,14 @@ test('corrupt chain cannot authorize dispatch or positive receipt',async()=>{
   assert.deepEqual(await grantIncidentBatchDispatch(f.db,policy,identity,input),{status:'blocked'});
   assert.deepEqual(await readIncidentBatchReceipt(f.db,policy,identity,input),{status:'blocked'});
 });
+
+test('new session or generation cannot consume or cancel an old reservation',async()=>{
+  if(config.sandboxInstance)return;
+  const f=fixture();await reserveIncidentBatch(f.db,policy,identity,input);
+  for(const otherIdentity of [{...identity,epoch:'e2'},{...identity,sessionHash:'c'.repeat(64)}]){
+    assert.deepEqual(await grantIncidentBatchDispatch(f.db,policy,otherIdentity,input),{status:'blocked'});
+    assert.deepEqual(await settleIncidentBatch(f.db,policy,otherIdentity,input,{kind:'not_dispatched'}),{status:'blocked'});
+  }
+  assert.deepEqual(await grantIncidentBatchDispatch(f.db,policy,identity,input),{status:'dispatch_granted'});
+  assert.equal(f.rows.length,2);
+});

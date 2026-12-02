@@ -13,7 +13,7 @@ export type BatchJournalIdentity={actorId:string;sessionHash:string;epoch:string
 export type BatchJournalInput={requestId:string;limit:number;cursor:{correlationId:string;consumedAtMs:number}|null};
 type Phase='reserved'|'dispatched'|'not_dispatched'|'confirmed';
 type Mode='reserve'|'dispatch'|'settle'|'receipt';
-type Marker={requestId:string;digest:string;phase:Phase;resultDigest:string|null};
+type Marker={requestId:string;digest:string;authorityDigest:string;phase:Phase;resultDigest:string|null};
 type Row={id:string;actor_id:string;target:string;data:unknown};
 export type BatchJournalPolicy={enabled:boolean;permanentOwnerId:string;
   // Must independently pin live session and epoch under a revocation lock.
@@ -35,13 +35,13 @@ export function batchJournalDigest(input:BatchJournalInput):string|null{
 }
 function decode(row:Row,owner:string):Marker|null{
   const d=row.data;
-  if(!obj(d)||!exact(d,['requestId','digest','phase','resultDigest'])||row.actor_id!==owner||
+  if(!obj(d)||!exact(d,['requestId','digest','authorityDigest','phase','resultDigest'])||row.actor_id!==owner||
     typeof row.id!=='string'||!/^[1-9][0-9]{0,18}$/.test(row.id)||
     typeof d.requestId!=='string'||!uuid.test(d.requestId)||row.target!==d.requestId||
-    typeof d.digest!=='string'||!hex.test(d.digest)||
+    typeof d.digest!=='string'||!hex.test(d.digest)||typeof d.authorityDigest!=='string'||!hex.test(d.authorityDigest)||
     (d.phase!=='reserved'&&d.phase!=='dispatched'&&d.phase!=='not_dispatched'&&d.phase!=='confirmed')||
     (d.phase==='confirmed'?(typeof d.resultDigest!=='string'||!hex.test(d.resultDigest)):d.resultDigest!==null))return null;
-  return {requestId:d.requestId,digest:d.digest,phase:d.phase,resultDigest:d.resultDigest as string|null};
+  return {requestId:d.requestId,digest:d.digest,authorityDigest:d.authorityDigest,phase:d.phase,resultDigest:d.resultDigest as string|null};
 }
 const terminal=(m:Marker)=>m.phase==='confirmed'||m.phase==='not_dispatched';
 async function append(q:Queryable,owner:string,m:Marker){
@@ -58,6 +58,7 @@ async function run(db:Db,p:BatchJournalPolicy|undefined,i:BatchJournalIdentity,i
     !uuid.test(p.permanentOwnerId)||i.actorId!==p.permanentOwnerId||!hex.test(i.sessionHash)||
     !epoch.test(i.epoch)||hash===null)return unavailable();
   const identity={...i},requestId=input.requestId,owner=p.permanentOwnerId;
+  const authorityDigest=digest(['incident-batch-authority-v1',owner,identity.sessionHash,identity.epoch]);
   const requested=settlement?{...settlement}:undefined;
   if(mode==='settle'&&(!requested||(requested.kind==='confirmed'&&!hex.test(requested.resultDigest))))return unavailable();
   try{return await db.tx<Result>(async q=>{
@@ -74,7 +75,7 @@ async function run(db:Db,p:BatchJournalPolicy|undefined,i:BatchJournalIdentity,i
       where action=$1 and target=$2 order by id limit 4`,[ACTION,requestId]);
     const markers:Marker[]=[];
     for(const row of history){
-      const m=decode(row,owner);if(!m||m.digest!==hash||m.requestId!==requestId)return {status:'blocked'};
+      const m=decode(row,owner);if(!m||m.digest!==hash||m.requestId!==requestId||(markers.length>0&&m.authorityDigest!==markers[0]!.authorityDigest))return {status:'blocked'};
       markers.push(m);
     }
     const sequence=markers.map(m=>m.phase).join(',');
@@ -95,22 +96,22 @@ async function run(db:Db,p:BatchJournalPolicy|undefined,i:BatchJournalIdentity,i
     if(mode==='reserve'){
       // Even exact replay is not a new authorization. Recover via receipt.
       if(last||(lane&&!terminal(lane)))return {status:'blocked'};
-      await append(q,owner,{requestId,digest:hash,phase:'reserved',resultDigest:null});
+      await append(q,owner,{requestId,digest:hash,authorityDigest,phase:'reserved',resultDigest:null});
       return {status:'reserved'};
     }
-    if(!last||!lane||lane.requestId!==requestId||lane.digest!==hash||lane.phase!==last.phase)
+    if(!last||!lane||lane.requestId!==requestId||lane.digest!==hash||lane.phase!==last.phase||lane.authorityDigest!==last.authorityDigest)
       return {status:'blocked'};
-    if(mode==='dispatch'&&last.phase==='reserved'){
-      await append(q,owner,{requestId,digest:hash,phase:'dispatched',resultDigest:null});
+    if(mode==='dispatch'&&last.phase==='reserved'&&last.authorityDigest===authorityDigest){
+      await append(q,owner,{requestId,digest:hash,authorityDigest,phase:'dispatched',resultDigest:null});
       return {status:'dispatch_granted'};
     }
-    if(mode==='settle'&&requested?.kind==='not_dispatched'&&last.phase==='reserved'){
-      await append(q,owner,{requestId,digest:hash,phase:'not_dispatched',resultDigest:null});
+    if(mode==='settle'&&requested?.kind==='not_dispatched'&&last.phase==='reserved'&&last.authorityDigest===authorityDigest){
+      await append(q,owner,{requestId,digest:hash,authorityDigest,phase:'not_dispatched',resultDigest:null});
       return {status:'not_dispatched'};
     }
     if(mode==='settle'&&requested?.kind==='confirmed'&&last.phase==='dispatched'&&
       await p.verifyTerminalLocked(q,{...identity},requestId,hash,requested.resultDigest)===true){
-      await append(q,owner,{requestId,digest:hash,phase:'confirmed',resultDigest:requested.resultDigest});
+      await append(q,owner,{requestId,digest:hash,authorityDigest:last.authorityDigest,phase:'confirmed',resultDigest:requested.resultDigest});
       return {status:'confirmed',resultDigest:requested.resultDigest};
     }
     return {status:'blocked'};
