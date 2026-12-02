@@ -34,7 +34,8 @@ export class MasterNextWorkCompletionSource{
   }
   isCurrent(c:CurrentCompletion):boolean{
     const a=this.active;
-    if(!a||!sameCompletion(a.completion,c)||!this.live(a.grant,c.completedOrderId))return false;
+    if(!a||!sameCompletion(a.completion,c))return false;
+    if(!this.live(a.grant,c.completedOrderId)){this.invalidate();return false;}
     try{
       const w=this.d.wall(),m=this.d.mono();
       if(clock(w)&&clock(m)&&w>=a.wall&&m>=a.mono&&w-a.wall<this.maxAgeMs&&m-a.mono<this.maxAgeMs)return true;
