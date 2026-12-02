@@ -42,7 +42,12 @@ export function canonicalDtc(d: DtcContent): DtcContent {
   };
 }
 export function dtcRevision(d: DtcContent): string { return hash(JSON.stringify(canonicalDtc(d))); }
+// Scoped candidates require a future exact-ECU publication gate, not generic approval.
+export function isDeferredScopedDtc(d:Pick<DtcKey,'ecu'>):boolean {
+  return d.ecu.toUpperCase().includes('SCOPE-SHA256:');
+}
 export function publishedDtc(d: DtcContent, p: Approval, roles: string[]) {
+  if(isDeferredScopedDtc(d))return null;
   if (d.review_state !== 'approved' || !d.source_url.trim() || !d.source_license.trim()
       || !p.permission_basis.trim() || p.content_sha256 !== dtcRevision(d)
       || !techBaseAudience(roles).includes(p.audience)) return null;
@@ -125,6 +130,6 @@ export async function readPublishedDtc(db: Queryable, roles: string[], scope?:Dt
 // Content-addressed deterministic full export. No VINs, account IDs or case history.
 // SHA-256 is integrity only, NOT a signature or authorization.
 export function buildDriverDtcSnapshot(records: PublishedDtc[]) {
-  const payload = JSON.stringify({schema:1,records:records.filter(r=>r.audience==='driver').sort((a,b)=>compare(a.id,b.id))});
+  const payload = JSON.stringify({schema:1,records:records.filter(r=>r.audience==='driver'&&!isDeferredScopedDtc(r)).sort((a,b)=>compare(a.id,b.id))});
   return { schema:1, sha256:hash(payload), payload };
 }
