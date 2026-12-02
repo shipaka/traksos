@@ -2,6 +2,8 @@ import {useLayoutEffect,useRef,useState} from 'react';
 import {get,getToken,post} from '../api.ts';
 import {useMe} from '../ui.tsx';
 import {MasterNextWorkRoot} from './masterNextWorkRoot.ts';
+import {MasterNextWorkCompletionSource} from './masterNextWorkCompletionSource.ts';
+import {MasterNextWorkDiscovery,sameSelection,validSelection,type SelectedCompletion} from './masterNextWorkDiscovery.ts';
 import {MasterNextWorkConsentPanel} from './masterNextWorkConsentPanel.tsx';
 import type {ConsentGrant} from './masterNextWorkConsentView.ts';
 import type {MasterHintGrant} from './masterNextWorkHintView.ts';
@@ -21,11 +23,30 @@ export function createBrowserNextWorkRoot(live:(actorId:string,sessionMarker:str
     wall:Date.now,mono:()=>performance.now()
   },policy);
 }
+/** Keep the controller with the same retained authenticated root. The caller
+ * supplies the canonical live selection, with a new generation for every
+ * selection/authority transition. GET is the existing no-store transport. */
+export function createBrowserNextWorkDiscovery(root:MasterNextWorkRoot,
+  isSelected:(g:ConsentGrant,id:string)=>boolean,maxAgeMs:number){
+  return new MasterNextWorkDiscovery(root,new MasterNextWorkCompletionSource({
+    live:(g,id)=>!!getToken()&&foreground()&&navigator.onLine&&outsideSandbox()&&
+      root.isConsentCurrent(g)&&isSelected(g,id)===true,
+    readOrder:id=>get<unknown>('/api/orders/'+encodeURIComponent(id)),
+    wall:Date.now,mono:()=>performance.now()
+  },maxAgeMs));
+}
+interface FreshDiscovery{
+  controller:MasterNextWorkDiscovery;
+  selection:SelectedCompletion|null;
+  isSelected:(s:SelectedCompletion)=>boolean;
+}
 interface Props{
   root:MasterNextWorkRoot;grant:ConsentGrant|null;
   managementEnabled:boolean;hintsEnabled:boolean;production:boolean;online:boolean;
   terms:{version:string;text:string}|null;consentMaxAgeMs:number;
   completion:CurrentCompletion|null;
+  /** Optional T20 path replaces, rather than supplements, T18 discovery. */
+  freshDiscovery?:FreshDiscovery;
   /** Parent must prove the selected own completion from live canonical data. */
   isCompletionCurrent:(c:CurrentCompletion)=>boolean;
   /** Existing incoming view, never an accept or dispatch callback. */
@@ -57,18 +78,33 @@ function Cabinet(p:Props&{grant:ConsentGrant;token:string;actorId:string|null;ma
     return allowed()&&x.hintsEnabled===true&&sameCompletion(c,x.completion)&&
       completionAllowed(x.grant,c,x.isCompletionCurrent);
   }
+  function freshLive(controller:MasterNextWorkDiscovery,s:SelectedCompletion){
+    const x=latest.current,f=x.freshDiscovery;
+    if(!allowed()||x.hintsEnabled!==true||!f||f.controller!==controller||
+      controller.root!==x.root||!sameSelection(s,f.selection))return false;
+    try{return f.isSelected(s)===true;}catch{return false;}
+  }
   function revoke(){
-    initialRoot.current.workspace.revokeHint();
+    const f=latest.current.freshDiscovery;
+    if(f?.controller.root===initialRoot.current)f.controller.invalidate();
+    else initialRoot.current.workspace.revokeHint();
     if(alive.current){setHint(null);setChecked(false);}
   }
   function hintLive(h:MasterHintGrant){
     const x=latest.current,c=x.completion;
+    const f=x.freshDiscovery;
+    if(f)return validSelection(f.selection)&&freshLive(f.controller,f.selection)&&
+      h.completedOrderId===f.selection.orderId&&f.controller.isCurrent(h);
     return !!c&&completionLive(c)&&hintMatches(h,x.grant,c)&&x.root.isHintCurrent(h);
   }
   useLayoutEffect(()=>{
-    const before=latest.current.completion;
+    const before=latest.current.completion,old=latest.current.freshDiscovery,next=p.freshDiscovery;
+    const freshChanged=!!old!==!!next||!!old&&!!next&&
+      (old.controller!==next.controller||
+        !(old.selection===null&&next.selection===null)&&!sameSelection(old.selection,next.selection));
     latest.current=p;
-    if((before&&!sameCompletion(before,p.completion))||!p.hintsEnabled)revoke();
+    if(freshChanged&&old?.controller.root===initialRoot.current)old.controller.invalidate();
+    if(freshChanged||(!next&&before&&!sameCompletion(before,p.completion))||!p.hintsEnabled)revoke();
     if(!allowed()&&host.current)host.current.hidden=true;
     else if(host.current)host.current.hidden=false;
   });
@@ -87,14 +123,30 @@ function Cabinet(p:Props&{grant:ConsentGrant;token:string;actorId:string|null;ma
       setHint(h=>h&&hintLive(h)?h:null);
     },100);
     return ()=>{
-      alive.current=false;initialRoot.current.workspace.revokeHint();clearInterval(timer);
+      alive.current=false;
+      const f=latest.current.freshDiscovery;
+      if(f?.controller.root===initialRoot.current)f.controller.invalidate();
+      else initialRoot.current.workspace.revokeHint();
+      clearInterval(timer);
       names.forEach(n=>window.removeEventListener(n,lost));document.removeEventListener('visibilitychange',visibility);
       window.removeEventListener('traksos-connection',network);
     };
   },[]);
   async function discover(){
-    const x=latest.current,c=x.completion;
-    if(!c||!completionLive(c)||flight.current)return;
+    const x=latest.current,c=x.completion,f=x.freshDiscovery;
+    if(flight.current)return;
+    if(f){
+      if(!validSelection(f.selection)||!freshLive(f.controller,f.selection))return;
+      const selected=Object.freeze({...f.selection}),controller=f.controller;
+      const live=()=>freshLive(controller,selected);
+      flight.current=true;setBusy(true);setChecked(false);setHint(null);
+      try{
+        const h=await controller.discover(x.grant,selected,live);
+        if(alive.current&&live()){setHint(h&&hintLive(h)?h:null);setChecked(true);}
+      }finally{flight.current=false;if(alive.current)setBusy(false);}
+      return;
+    }
+    if(!c||!completionLive(c))return;
     const captured=Object.freeze({...c});
     flight.current=true;setBusy(true);setChecked(false);setHint(null);
     try{
@@ -107,7 +159,14 @@ function Cabinet(p:Props&{grant:ConsentGrant;token:string;actorId:string|null;ma
   function open(h:MasterHintGrant){
     consumeCabinetHint(()=>hintLive(h),revoke,()=>latest.current.openIncoming());
   }
-  const eligible=p.hintsEnabled&&completionAllowed(p.grant,p.completion,p.isCompletionCurrent);
+  const fresh=p.freshDiscovery;
+  let eligible=false;
+  if(p.hintsEnabled){
+    if(fresh){
+      try{eligible=fresh.controller.root===p.root&&validSelection(fresh.selection)&&fresh.isSelected(fresh.selection)===true;}
+      catch{/* deny */}
+    }else eligible=completionAllowed(p.grant,p.completion,p.isCompletionCurrent);
+  }
   return <div ref={host} className="stack">
     <MasterNextWorkConsentPanel workspace={p.root.workspace} managementEnabled={p.managementEnabled}
       production={p.production} online={p.online} grant={p.grant} isCurrent={g=>p.root.isConsentCurrent(g)}
