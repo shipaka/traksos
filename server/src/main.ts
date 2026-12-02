@@ -1,5 +1,6 @@
 import http from 'node:http';
-import { config } from './config.ts';
+import { config, isProd } from './config.ts';
+import { createRegionalDemandRuntime, createRegionalDemandHostCapture } from './services/regionalDemandRuntime.ts';
 import { createDb } from './db/index.ts';
 import { migrate } from './db/migrate.ts';
 import { createApp } from './app.ts';
@@ -24,7 +25,23 @@ const payments = config.sandboxInstance
   ? new PersistentSandboxMockProvider(db, config.publicUrl)
   : new MockProvider(config.publicUrl);
 
-const app = createApp({ db, sms: createSms(), push: createPush(), payments });
+const regionalDemand = createRegionalDemandRuntime(db, {
+  production: isProd, sandbox: config.sandboxInstance,
+  enabled: process.env.TRAKSOS_REGIONAL_DEMAND_ENABLED,
+  scopesJson: process.env.TRAKSOS_REGIONAL_DEMAND_SCOPES_JSON,
+});
+if (regionalDemand.status === 'invalid_configuration')
+  console.warn('[regional-demand] disabled: invalid deployment configuration');
+const regionalCapture = createRegionalDemandHostCapture(db, regionalDemand, {
+  enabled: process.env.TRAKSOS_REGIONAL_CAPTURE_ENABLED,
+  intervalMs: process.env.TRAKSOS_REGIONAL_CAPTURE_INTERVAL_MS,
+}, outcome => {
+  if (outcome.status === 'failed' || (outcome.failedScopes ?? 0) > 0)
+    console.warn('[regional-demand] capture failed', outcome);
+});
+if (regionalCapture.status === 'invalid_configuration')
+  console.warn('[regional-demand] capture disabled: invalid deployment configuration');
+const app = createApp({ db, sms: createSms(), push: createPush(), payments, regionalDemand: regionalDemand.registry });
 
 const serveWeb = staticHandler(config.webRoot);
 const publicWeather = new PublicWeatherService();
@@ -124,10 +141,16 @@ const captureReconcile = () => Promise.all([
 const captureTimer = setInterval(() => { void captureReconcile(); }, 30_000);
 void captureReconcile();
 
-server.listen(config.port, () => console.log(`TrakSOS API: http://localhost:${config.port} (БД: ${db.driver})`));
+let shuttingDown = false;
+server.listen(config.port, () => {
+  console.log(`TrakSOS API: http://localhost:${config.port} (БД: ${db.driver})`);
+  if (!shuttingDown) regionalCapture.runtime?.start();
+});
 
 for (const sig of ['SIGINT', 'SIGTERM'] as const) {
   process.on(sig, async () => {
+    if (shuttingDown) return;
+    shuttingDown = true;
     clearInterval(timer);
     clearInterval(hourly);
     clearInterval(captureTimer);
@@ -137,6 +160,7 @@ for (const sig of ['SIGINT', 'SIGTERM'] as const) {
     clearInterval(unilateralSlaTimer);
     clearInterval(developerDeliveryTimer);
     server.close();
+    await regionalCapture.runtime?.stop();
     await db.close();
     process.exit(0);
   });

@@ -1,3 +1,5 @@
+import { registerAnalyticsAdmin } from './http/analyticsAdmin.ts';
+import { registerAnalyticsPublic,publicAnalyticsOptions } from './http/analyticsPublic.ts';
 import http from 'node:http';
 import { randomUUID } from 'node:crypto';
 import { isIP } from 'node:net';
@@ -76,6 +78,8 @@ import { assertRegionalTariff, CoverageError, REGIONAL_COVERAGE_NOTE } from './d
 import { defaultSettings } from './domain/defaults.ts';
 import { validStages, type VerifiedRoadEta } from './domain/progressiveSos.ts';
 import { config, isProd } from './config.ts';
+import { registerRegionalDemandRoutes } from './http/regionalDemandRoutes.ts';
+import type { RegionalDemandRegistry } from './services/regionalDemandRuntime.ts';
 import { registerMiniResearch } from './services/miniResearch.ts';
 import { registerMiniSubscriptions } from './services/miniSubscriptions.ts';
 
@@ -92,6 +96,8 @@ export interface Deps {
   now?: () => Date;
   /** Server-controlled route ETA, never supplied by a performer or a client. */
   verifiedRoadEta?: VerifiedRoadEta;
+  /** Optional deployment-authorized regional reports; never derived from HTTP input. */
+  regionalDemand?: RegionalDemandRegistry;
   /** Explicit isolated application opt-in; production entrypoint remains disabled. */
   stoRepairRevisionsEnabled?: boolean;
   /** Explicit approved policy and schema attestation; absent by default. */
@@ -186,6 +192,9 @@ export function createApp(d: Deps) {
   centers.onDispute = (p) => moderation.open({ kind: 'dispute', title: p.title, text: p.text, openedBy: p.userId, targetId: p.targetId, bookingId: p.bookingId, ticketId: p.ticketId, priority: 1 });
 
   const r = new Router();
+  registerAnalyticsAdmin(r,d.db,now);
+  registerAnalyticsPublic(r,d.db,publicAnalyticsOptions(process.env,config.publicUrl,config.sandboxInstance));
+  if (d.regionalDemand && !config.sandboxInstance) registerRegionalDemandRoutes(r, d.regionalDemand);
   const roadConnectivityRegistered=registerRoadConnectivityRoutes(r,d.db,d.roadConnectivityPolicy,now);
   const roadConnectivitySharingRegistered=roadConnectivityRegistered&&d.roadConnectivityPolicy?.shareWithPerformer===true;
   if (d.stoRepairRevisionsEnabled === true) registerStoRepairRevisionRoutes(r, d.db);
@@ -1898,7 +1907,7 @@ export function createApp(d: Deps) {
     try {
       const m = r.match(req.method ?? 'GET', url.pathname);
       if (!m) throw notFound('Нет такого адреса');
-      const limit = url.pathname === '/api/mini/private-reports' ? 500000 : url.pathname === '/api/mini/research/events' ? 4096 : url.pathname === '/api/performer/documents' || /^\/api\/insurance\/requests\/[^/]+\/policy$/.test(url.pathname)
+      const limit = url.pathname.startsWith('/api/public/analytics/') ? 16_384 : url.pathname === '/api/mini/private-reports' ? 500000 : url.pathname === '/api/mini/research/events' ? 4096 : url.pathname === '/api/performer/documents' || /^\/api\/insurance\/requests\/[^/]+\/policy$/.test(url.pathname)
         ? 8_000_000 : /^\/api\/orders\/[^/]+\/photos$/.test(url.pathname)
           ? 2_200_000 : 1_000_000;
       const rawBody = ['POST', 'PUT', 'PATCH'].includes(req.method!) ? await readBody(req, limit) : '';
