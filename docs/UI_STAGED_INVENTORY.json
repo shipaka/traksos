@@ -3,6 +3,20 @@
   "policy": "Inactive candidates only. No UI, API or permission activation; exact bytes recorded for inventory classification, not feature approval.",
   "entries": [
     {
+      "path": "guestAnalytics.ts",
+      "blob": "be0a08bfcc85465771074d953a60cfafd26bb9e3",
+      "group": "guest-analytics",
+      "evidence": "docs/GUEST_ANALYTICS_STAGED.md",
+      "blockedBy": "Approved explicit consent UI and policy, consent/identity lifecycle, revocation, retention and privacy controls; no active guest collection."
+    },
+    {
+      "path": "guestAnalyticsRoutes.ts",
+      "blob": "31fc48125ee0de943c3d6555afaa5a8d18d4af50",
+      "group": "guest-analytics",
+      "evidence": "docs/GUEST_ANALYTICS_STAGED.md",
+      "blockedBy": "Approved explicit consent UI and policy, consent/identity lifecycle, revocation, retention and privacy controls; no active guest collection."
+    },
+    {
       "path": "roadConnectivityLogout.ts",
       "blob": "22b0bade596919321d2bae3078eb3e491f6b4911",
       "group": "road-logout",

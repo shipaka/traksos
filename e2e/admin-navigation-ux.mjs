@@ -14,7 +14,7 @@ const sections = [
   ['access','Регистрация и доступы'],
   ['verify','Проверка'],['bases','Рембазы'],['ecu','Стационарные ЭБУ'],['vehicleServices','Страхование и ТО'],
   ['serviceFinance','Счета и выплаты СТО'],['payments','Деньги'],['offers','Оферты'],
-  ['announcements','Объявления и комиссии'],['stats','Статистика'],
+  ['announcements','Объявления и комиссии'],['stats','Статистика'],['regionalDemand','Развитие регионов'],
   ['flagged','Подозрительное'],['diagnostics','Журнал ошибок'],['settings','Настройки'],
 ];
 const login = await fetch(BASE+'/api/auth/login',{
@@ -64,9 +64,16 @@ try {
     await checkLayout('dashboard');
     await page.screenshot({path:'e2e/shots/admin-ux/initial-'+width+'.png',fullPage:true});
     await openNav();
-    if(await navigation.locator('.admin-nav-item').count()!==sections.length)
-      throw Error(width+'px: missing navigation section(s)');
+    const actualSections = await navigation.locator('.admin-nav-item').evaluateAll(items =>
+      items.map(item => item.getAttribute('aria-label')).sort());
+    const expectedSections = sections.map(([,name])=>name).sort();
+    if(JSON.stringify(actualSections)!==JSON.stringify(expectedSections))
+      throw Error(width+'px: navigation inventory mismatch '+JSON.stringify({expected:expectedSections,actual:actualSections}));
     const search = navigation.getByRole('searchbox',{name:'Поиск раздела администрации'});
+    await search.fill('развитие регионов');
+    if(await navigation.locator('.admin-nav-item').count()!==1)
+      throw Error(width+'px: regional section filtering does not work');
+    await navigation.getByRole('button',{name:'Развитие регионов',exact:true}).waitFor();
     await search.fill('страхование');
     if(await navigation.locator('.admin-nav-item').count()!==1)
       throw Error(width+'px: section filtering does not work');
@@ -97,6 +104,21 @@ try {
       }
       if (await page.locator('.admin-command-hero').count() !== 0)
         throw Error(id + ': obsolete admin landing hero repeated above the actual section');
+      if(id==='regionalDemand') {
+        // Default-off local deployment must expose an honest unavailable state,
+        // never invent observations or silently open another admin section.
+        await page.getByText('Отчёты по настроенным контрольным точкам.',{exact:false}).waitFor();
+        const load = page.getByRole('button',{name:'Загрузить области',exact:true});
+        const response = page.waitForResponse(r =>
+          new URL(r.url()).pathname==='/api/admin/regional-demand/scopes' && r.request().method()==='GET');
+        await load.click();
+        const result = await response;
+        if(result.status()!==404)throw Error(width+'px: default-off regional scopes endpoint must be absent: '+result.status());
+        await page.getByRole('alert').getByText('Раздел или область недоступны. Обновите список областей.',{exact:true}).waitFor();
+        await page.reload({waitUntil:'domcontentloaded'});
+        await page.locator('.admin-stage-head h2').getByText(name,{exact:true}).waitFor();
+        await page.getByRole('button',{name:'Загрузить области',exact:true}).waitFor();
+      }
       if(id==='dispatch') {
         await page.getByRole('heading',{name:'Диспетчерская'}).waitFor();
         await page.getByRole('button',{name:'Обновить данные'}).waitFor();
