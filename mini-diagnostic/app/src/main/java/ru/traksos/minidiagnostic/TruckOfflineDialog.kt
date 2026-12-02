@@ -89,6 +89,7 @@ fun TruckOfflineDialog(vehicleLabel:String,onClose:()->Unit) {
                     }
                     if(saveStatus.isNotEmpty()) Text(saveStatus)
                 }
+                MiniPublishedReviewPanel(protocol,input,source,result)
                 HorizontalDivider()
                 OutlinedButton(onClick={historyOpen=!historyOpen},modifier=Modifier.fillMaxWidth()){
                     Text("Локальный журнал ("+journal.size+")")
