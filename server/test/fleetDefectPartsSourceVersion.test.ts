@@ -9,7 +9,7 @@ function fixture(){
     membershipId:randomUUID(),vehicleScopeId:randomUUID(),sheetId:randomUUID(),revision:2,canPlan:true as const};
   const args=[s.organizationId,s.ownerId,s.vehicleId,s.sheetId,2],hash='a'.repeat(64);
   const snapshot={sheetId:s.sheetId,ownerId:s.ownerId,vehicleId:s.vehicleId,revision:2,
-    status:'confirmed',confirmation:{at:'2026-12-01T10:00:00Z'},observation:{outcome:'defects_recorded'}};
+    status:'confirmed',confirmation:{by:s.actorId,at:'2026-12-01T10:00:00Z',note:'Осмотр'},observation:{outcome:'defects_recorded'}};
   const events=[{id:randomUUID(),sequence:'9007199254740993'}];
   const state={checks:0,reads:0,allowed:true,version:'v1',review:true,stale:false,change:false,scopeMismatch:false};
   const q={
@@ -48,6 +48,9 @@ test('L stale revision blocks planning, not independently authorized historical 
   const f=fixture();f.state.stale=true;assert.equal(await f.read(),null);
   assert.equal(await f.policy.check(f.q,f.s,f.hash,'append'),null);
   assert.ok(await f.policy.check(f.q,f.s,f.hash,'receipt'));
+});
+test('L accepts the canonical confirmed no-defects outcome',async()=>{
+  const f=fixture();f.snapshot.observation.outcome='no_defects_observed';assert.ok(await f.read());
 });
 test('L source change within check is denied',async()=>{
   const f=fixture();f.state.change=true;assert.equal(await f.read(),null);
