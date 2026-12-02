@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import type {Db,Queryable} from '../src/db/index.ts';
 import type {AuthUser} from '../src/http/router.ts';
 import {ShopStockReturnComposition,type ReturnStockHost,type ReturnSourceAuthority,type ReturnStockAcl} from '../src/services/shopStockReturnComposition.ts';
-import type {ShopReceivingStore} from '../src/services/shopReceivingStore.ts';
+import {receivingDigest,type ShopReceivingStore} from '../src/services/shopReceivingStore.ts';
 import type {SupplierReturnContext} from '../src/domain/shopSupplierReturn.ts';
 const id=(n:number)=>'10000000-0000-4000-8000-'+String(n).padStart(12,'0');
 const actor:AuthUser={id:id(1),phone:'fixture',name:null,roles:['client'],status:'active',owner_id:null};
@@ -19,20 +19,33 @@ const context:SupplierReturnContext={orderId:receiving.orderId,clientId:actor.id
   observedQuantity:2,priorSupplierReturns:0,requestedQuantity:1};
 const before={...scope,version:2,initialized:true,onHand:2,reserved:0,quarantine:0,available:2};
 const after={...before,version:3,onHand:1,available:1};
-type Mode='ok'|'stock-fails'|'skip-guard'|'bad-ack'|'wrong-q'|'replay'|'retry'|'bad-source'|'bad-totals'|'denied-lock';
+type Mode='ok'|'stock-fails'|'skip-guard'|'bad-ack'|'wrong-q'|'replay'|'retry'|'bad-source'|'bad-totals'|'denied-lock'|'seal-fails'|'missing-stock-row';
 function fixture(mode:Mode='ok',enabled=true){
-  const trace:string[]=[];let receipts=0,movements=0,attempts=0;
+  const trace:string[]=[];let receipts=0,movements=0,attempts=0;let seal:string|null=null;
   let active:Queryable|null=null;
   const db={driver:'pg',tx:async<T>(work:(q:Queryable)=>Promise<T>)=>{
     for(;;){
-      attempts++;const old=[receipts,movements];const q={one:async()=>({event_id:id(5),
-        payload:{kind:'received',receiptRef:mode==='bad-source'?id(99):id(13),quantity:2,reason:'Приход'}})} as unknown as Queryable;
+      attempts++;const old=[receipts,movements] as const,oldSeal=seal;
+      const original={sequence:2,event_id:id(5),actor_id:actor.id,at_ms:'100',
+        payload:{kind:'received',receiptRef:mode==='bad-source'?id(99):id(13),quantity:2,reason:'Приход'}};
+      const returned={sequence:3,event_id:stock.eventId,actor_id:actor.id,at_ms:'200',payload:stock.action};
+      const q={one:async(sql:string)=>sql.includes('stock_return_pair_state')?
+        {stock_return_pair_state:seal?'sealed':'pending',stock_return_pair_digest:seal}:original,
+        query:async(sql:string,params:unknown[])=>{
+          if(sql.includes('event_id in'))return movements&&mode!=='missing-stock-row'?[original,returned]:[original];
+          if(sql.includes("payload->>'returnRef'"))return [{organization_id:scope.organizationId,sku_id:scope.skuId,event_id:stock.eventId}];
+          if(sql.includes('update shop_receiving_events')){
+            trace.push('seal');if(mode==='seal-fails'||seal)return [];
+            seal=String(params[0]);return [{stock_return_pair_digest:seal}];
+          }
+          throw Error('unexpected query');
+        }} as unknown as Queryable;
       active=q;
       try{
         const result=await work(q);
         if(mode==='retry'&&attempts===1)throw Error('retry');
         trace.push('commit');return result;
-      }catch(e){[receipts,movements]=old;trace.push('rollback');
+      }catch(e){[receipts,movements]=old;seal=oldSeal;trace.push('rollback');
         if(mode==='retry'&&attempts===1)continue;throw e;
       }finally{active=null;}
     }
@@ -41,7 +54,10 @@ function fixture(mode:Mode='ok',enabled=true){
     assert.equal(q,active);trace.push('prepare');
     return {context,append:async()=>{assert.equal(q,active);trace.push('receive');receipts++;
       return {orderId:receiving.orderId,appliedVersion:2,version:2};}};
-  }} as unknown as Pick<ShopReceivingStore,'prepareStockedReturn'>;
+  },inspectStockedReturn:async(q:Queryable)=>{
+    assert.equal(q,active);return receipts?{...context,returnAttestationId:id(16),
+      requestHash:receivingDigest(receiving),snapshotHash:'c'.repeat(64)}:null;
+  }} as unknown as Pick<ShopReceivingStore,'prepareStockedReturn'|'inspectStockedReturn'>;
   const acl:ReturnStockAcl={write:async(q)=>{assert.equal(q,active);trace.push('write-acl');},
     read:async(q)=>{assert.equal(q,active);trace.push('read-acl');},snapshot:async()=>{throw Error('unexpected');}};
   const authority:ReturnSourceAuthority={lock:async(q)=>{assert.equal(q,active);trace.push('source-lock');return mode!=='denied-lock';},
@@ -56,13 +72,13 @@ function fixture(mode:Mode='ok',enabled=true){
     return {scope:s,eventId:c.eventId,replayed:false,stock:mode==='bad-ack'?before:after};
   })};
   return {service:new ShopStockReturnComposition(db,rec,acl,authority,host,enabled),trace,
-    counts:()=>({receipts,movements,attempts})};
+    counts:()=>({receipts,movements,attempts}),seal:()=>seal};
 }
 const input={scope,stock,receiving};
 test('one transaction: existing ACL, receiving preparation, source lock, stock guard, both acknowledgements',async()=>{
   const f=fixture();assert.deepEqual(await f.service.append(actor,'Bearer token',input),
     {orderId:receiving.orderId,receivingEventId:receiving.requestId,receivingVersion:2,stockEventId:stock.eventId,stockVersion:3});
-  assert.deepEqual(f.trace,['org-lock','write-acl','prepare','source-lock','read-acl','sku-lock','proof','receive','stock','commit']);
+  assert.deepEqual(f.trace,['org-lock','write-acl','prepare','source-lock','read-acl','sku-lock','proof','receive','stock','seal','commit']);
   assert.deepEqual(f.counts(),{receipts:1,movements:1,attempts:1});
 });
 test('stock insert failure rolls back receiving and stock in the mock transaction',async()=>{
@@ -90,4 +106,17 @@ test('default off and mismatched quantities never enter transaction',async()=>{
   const f=fixture('ok',false);await assert.rejects(f.service.append(actor,'Bearer token',input));
   const g=fixture();await assert.rejects(g.service.append(actor,'Bearer token',{...input,stock:{...stock,action:{...stock.action,quantity:2}}}));
   assert.equal(f.counts().attempts,0);assert.equal(g.counts().attempts,0);
+});
+
+test('missing persisted stock row or failed seal rolls back both movements',async()=>{
+  for(const mode of ['seal-fails','missing-stock-row'] as const){
+    const f=fixture(mode);await assert.rejects(f.service.append(actor,'Bearer token',input));
+    assert.deepEqual(f.counts(),{receipts:0,movements:0,attempts:1});assert.equal(f.seal(),null);
+  }
+});
+test('successful transaction seals exact pair; retry does not retain prior seal',async()=>{
+  for(const mode of ['ok','retry'] as const){
+    const f=fixture(mode);await f.service.append(actor,'Bearer token',input);
+    assert.match(f.seal()??'',/^[0-9a-f]{64}$/);assert.equal(f.counts().receipts,1);
+  }
 });
