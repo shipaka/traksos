@@ -22,7 +22,7 @@ function fixture(){
   const proof:DefectPartReview={...item,ownerId:s.ownerId,vehicleId:s.vehicleId,
     sheetId:s.sheetId,revision:2,compatibility:'compatible',compatibilityEvidenceId:'e1',
     mechanicConfirmation:{actorId:s.actorId,evidenceId:'m1'}};
-  const state={allowed:true,valid:true,revision:2,review:proof as DefectPartReview|null,resolveCalls:0,wrongAck:false};
+  const state={allowed:true,valid:true,revision:2,review:proof as DefectPartReview|null,resolveCalls:0,wrongAck:false,writeConflict:false};
   const rows:Row[]=[];
   const scopeValues=[s.organizationId,s.ownerId,s.vehicleId,s.sheetId,s.revision];
   const q={
@@ -32,6 +32,11 @@ function fixture(){
       }
       if(sql.startsWith('insert')){
         assert.deepEqual(p.slice(1,6),scopeValues);
+        assert.deepEqual(p.slice(14),[s.membershipId,s.vehicleScopeId]);
+        assert.match(sql,/i.expires_at>clock_timestamp\(\)/);
+        assert.match(sql,/used.intent_id=i.id/);assert.match(sql,/is not distinct from \$11::uuid/);
+        assert.match(sql,/on conflict do nothing returning id/);
+        if(state.writeConflict)return null;
         const row:Row={id:p[0] as string,requestId:p[8] as string,request_hash:p[9] as string,
           previous_id:p[10] as string|null,selection:structuredClone(p[12]) as DefectPartSelection,
           review:structuredClone(p[13]) as DefectPartReview|null};
@@ -106,4 +111,15 @@ test('C invalid review authority or unconfirmed database ACK fails closed',async
   f.state.valid=true;f.state.wrongAck=true;
   // Caller must roll back the real transaction; fixture does not model rollback.
   await assert.rejects(f.append(),/evidence_insert_unconfirmed/);
+});
+
+test('P conditional final insert rejects expiry, consumption or concurrent head without success',async()=>{
+  const f=fixture();f.state.writeConflict=true;
+  await assert.rejects(f.append(),status(409));assert.equal(f.rows.length,0);
+  assert.equal(f.state.resolveCalls,1);
+});
+test('P conflict preserves original request key for explicit exact retry',async()=>{
+  const f=fixture();f.state.writeConflict=true;await assert.rejects(f.append(),status(409));
+  f.state.writeConflict=false;const a=await f.append(),b=await f.append();
+  assert.equal(a.eventId,b.eventId);assert.equal(b.replayed,true);assert.equal(f.rows.length,1);
 });
