@@ -19,4 +19,4 @@ delete, canonical lock order, durable session/ACL and catalog/demand invalidator
 read isolation and anti-ABA rules remain prerequisites. Query/index cost and
 large revision handling need real PostgreSQL review. Source metadata and digest
 are internal only. No policy thresholds or production activation approved.
-Six mock scenarios authored, not run.
+Seven mock scenarios authored, not run.
