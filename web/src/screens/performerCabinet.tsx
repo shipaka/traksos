@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { get, put, post, rub, fmtTime, fmtPhone } from '../api.ts';
 import { BRANDS, BRAND_LEVELS, SERVICES } from '../dict.ts';
 import { FEE_PURPOSE } from '../dict.ts';
+import { PerformerPeriodFinance } from './performerPeriodFinance.tsx';
 import { useLoad, useAction, useMe, go, Loading, Field, RubInput, Back } from '../ui.tsx';
 
 const SPECIALTIES: { id: string; name: string }[] = [
@@ -39,6 +40,8 @@ export function PerformerHub() {
     ['work/me/schedule', 'Распорядок', p.schedule?.on ? `${dayList(p.schedule.days)} · выезды ${p.schedule.from}–${p.schedule.to} · телефон до ${p.schedule.phoneTo}` : 'не задан — заявки идут, пока вы на линии'],
     ['work/me/tax', 'Налоговый статус', p.tax_status ? `${p.tax_status === 'ip' ? 'ИП' : 'Самозанятый'} · ИНН ${p.inn ?? '—'}` : 'не указан'],
     ['work/me/money', 'Финансы', 'баланс, начисления, списания, выплаты'],
+    ...(me && me.roles.includes('master') && p.kind==='master' && 'masterWorkTemplatesEnabled' in me && me.masterWorkTemplatesEnabled===true
+      ? [['work/me/work-templates','Личные шаблоны работ','черновики типовых работ и история']] as [string,string,string][] : []),
     ['invite', 'Пригласить и получать баллы', 'баллы используются по действующим правилам программы'],
     ['work/me/level', 'Мой уровень и точность', 'Новичок · Проверенный · Лучший, точность подсказок по телефону'],
     ['work/docs', 'Проверка и фото', p.verification === 'approved' ? 'пройдена' : p.submitted_at ? 'на проверке' : 'нужно пройти'],
@@ -423,6 +426,7 @@ export function MoneySection() {
   return <MoneySectionForUser key={me?.id ?? 'signed-out'} />;
 }
 function MoneySectionForUser() {
+  const { me } = useMe();
   const balance = useLoad(() => get('/api/performer/balance'), [], (e) => e.type === 'balance' || e.type === 'order');
   const ledger = useLoad(() => get('/api/performer/ledger'), [], (e) => e.type === 'balance' || e.type === 'order');
   const [ask, setAsk] = useState<number | null>(null);
@@ -444,6 +448,7 @@ function MoneySectionForUser() {
           <a className="note" href="#/invite">Баллы за приглашения — правила и остаток →</a>
         </div>
       )}
+      {(me?.roles.includes('master') || me?.roles.includes('tow')) && <PerformerPeriodFinance />}
       <PointsPref />
       <span className="label">Операции</span>
       {!ledger.data ? <Loading error={ledger.error} /> : !ledger.data.length ? <div className="empty">Операций пока нет — появятся после первой заявки</div> : (
