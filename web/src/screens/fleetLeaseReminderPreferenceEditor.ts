@@ -5,7 +5,7 @@ export type PreferenceDraft={enabled:boolean;leadDays:number[]};
 export type PreferenceEdit={intent:string;expectedRevision:string|null;enabled:boolean;leadDays:number[]};
 export type PreferenceTicket={grant:PreferenceGrant;serial:number};
 export type PreferenceEditorView=
-  | {status:'hidden'|'unavailable'|'loading'|'saving'|'refresh_required';notice?:'saved'|'conflict'|'unconfirmed'}
+  | {status:'hidden'|'unavailable'|'loading'|'saving'|'refresh_required';notice?:'saved'|'conflict'|'unconfirmed'|'draft_lost'}
   | {status:'ready';value:PreferenceValue;draft:PreferenceDraft;canSave:boolean;canEdit:boolean};
 const uuid=(v:unknown):v is string=>typeof v==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(v);
 const token=(v:unknown):v is string=>typeof v==='string'&&/^[A-Za-z0-9_-]{1,128}$/.test(v);
@@ -58,13 +58,18 @@ export class FleetLeaseReminderPreferenceEditor{
   private ticket(t:PreferenceTicket,g:PreferenceGrant|null,foreground:boolean){
     return this.matches(g,foreground)&&t.serial===this.serial&&sameGrant(t.grant,this.grant!);
   }
+  lossNotice():'draft_lost'|'unconfirmed'|undefined{
+    if(this.status==='saving'||this.notice==='unconfirmed')return 'unconfirmed';
+    if(this.ready&&!sameDraft(this.ready.value,this.ready.draft))return 'draft_lost';
+    return undefined;
+  }
   private fresh(now:number){
     return !!this.ready&&time(now)&&now>=this.ready.receivedAt&&now-this.ready.receivedAt<LEASE_PREFERENCE_FRESH_MS;
   }
   view(g:PreferenceGrant|null,now:number,foreground:boolean):PreferenceEditorView{
     if(!this.matches(g,foreground))return {status:'hidden'};
     if(this.status!=='ready'||!this.ready)return {status:this.status as Exclude<PreferenceEditorView['status'],'ready'>,notice:this.notice};
-    if(!this.fresh(now))return {status:'refresh_required'};
+    if(!this.fresh(now))return {status:'refresh_required',...(this.lossNotice()==='draft_lost'?{notice:'draft_lost' as const}:{})};
     const {value,draft}=this.ready;
     return {status:'ready',value:{...value,leadDays:[...value.leadDays]},draft:copyDraft(draft),
       canEdit:g!.canEdit,canSave:g!.canEdit&&normalize(draft.leadDays,draft.enabled)!==null&&!sameDraft(value,draft)};
