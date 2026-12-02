@@ -1,5 +1,5 @@
 import {createHash} from 'node:crypto';
-import type {Db} from '../db/index.ts';
+import type {Db,Queryable} from '../db/index.ts';
 
 // Exact bodies from candidate SQL at 40034087bd84fdee41b01b79d1c8b9656cfdff4c.
 // Changing the SQL requires independent review and a new pinned manifest.
@@ -92,6 +92,22 @@ function matches(row:CatalogRow,expected:typeof manifest[number]):boolean{
     row.returns_set===expected.returnsSet&&row.strict===false&&row.leakproof===false&&
     row.parallel==='u'&&pathMatches(row.config,expected.searchPath);
 }
+/** Internal catalog reader. Caller must establish dedicated offline authority,
+ * primary connection and a read-only transaction before invoking this function.
+ */
+export async function readAdminAuditFunctionCatalog(q:Queryable):Promise<AuditFunctionIntegrityResult>{
+  const rows=await q.query<CatalogRow>(catalogSql,[manifest.map(m=>m.signature)]);
+  if(!Array.isArray(rows)||rows.length!==manifest.length)return unavailable();
+  const bySignature=new Map<string,CatalogRow>();
+  for(const row of rows){
+    if(!row||typeof row.signature!=='string'||!manifest.some(m=>m.signature===row.signature)||bySignature.has(row.signature))
+      return unavailable();
+    bySignature.set(row.signature,row);
+  }
+  const blocked=manifest.filter(m=>{const row=bySignature.get(m.signature);return !row||!matches(row,m);}).map(m=>m.name);
+  return blocked.length?{status:'blocked',functions:blocked}:{status:'checks_passed'};
+}
+
 /** Offline, read-only supplementary evidence. Never grants access or activation.
  * Exact source bytes, not a whitespace-normalized or semantic equivalence check.
  */
@@ -109,16 +125,7 @@ export function createAdminAuditFunctionIntegrity(db:Db,options:AuditFunctionInt
         const caller=await q.one<{login:string;effective:string;primary:boolean}>(
           'select session_user::text as login,current_user::text as effective,not pg_is_in_recovery() as primary');
         if(!caller||caller.login!==login||caller.effective!==login||caller.primary!==true)return unavailable();
-        const rows=await q.query<CatalogRow>(catalogSql,[manifest.map(m=>m.signature)]);
-        if(!Array.isArray(rows)||rows.length!==manifest.length)return unavailable();
-        const bySignature=new Map<string,CatalogRow>();
-        for(const row of rows){
-          if(!row||typeof row.signature!=='string'||!manifest.some(m=>m.signature===row.signature)||bySignature.has(row.signature))
-            return unavailable();
-          bySignature.set(row.signature,row);
-        }
-        const blocked=manifest.filter(m=>{const row=bySignature.get(m.signature);return !row||!matches(row,m);}).map(m=>m.name);
-        return blocked.length?{status:'blocked',functions:blocked}:{status:'checks_passed'};
+        return await readAdminAuditFunctionCatalog(q);
       });
     }catch{return unavailable();}
   };
