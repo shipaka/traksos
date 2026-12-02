@@ -6,6 +6,7 @@ import { maskPhones } from '../util.ts';
 import { resolveGuideDestination } from './trakbotGuide.ts';
 import { canUseGroundedAi, groundedAiAnswer, neutralAiAnswer } from './trakbotAi.ts';
 import { offlineSmallTalk } from './trakbotOfflineTalk.ts';
+import { isDeferredScopedDtc } from '../domain/sharedDtcCatalog.ts';
 
 export interface VehicleContext {
   make?: string;
@@ -295,19 +296,20 @@ export class TrakBotService {
     if (q.length < 2 || !/[\p{L}\p{N}]/u.test(q)) return { items: [] };
     // Literal substring matching, not caller-supplied SQL LIKE wildcards:
     // % / _ from a technician's query cannot enumerate an unrelated catalogue.
-    const items = await this.db.query(
+    const items = await this.db.query<{ecu:string;[key:string]:unknown}>(
       `select protocol,make,ecu,code,title_en,title_ru,detail_en,detail_ru,
               causes,symptoms,source_url,source_license,review_state,updated_at
          from diagnostic_codes d
         where (left(upper(code),length($1))=upper($1)
            or position(lower($2) in lower(title_en))>0
            or position(lower($2) in lower(coalesce(title_ru,'')))>0)
+          and position('SCOPE-SHA256:' in upper(d.ecu))=0
           and not exists (select 1 from diagnostic_code_review_log l
             where l.canonical_protocol=d.protocol and l.canonical_make=d.make
               and l.canonical_ecu=d.ecu and l.canonical_code=d.code)
         order by case when code = upper($3) then 0 else 1 end, code limit 30`,
       [q, q, q],
     );
-    return { items };
+    return { items:items.filter(row=>!isDeferredScopedDtc(row)) };
   }
 }
