@@ -15,26 +15,26 @@ function harness(opts:{consent?:unknown;hint?:unknown;defer?:boolean}={}){
     finish:(x:unknown)=>{assert.ok(resolve);resolve(x);}};
 }
 test('explicit authenticated discovery and bounded local lease',async()=>{
-  const h=harness();assert.equal(await h.root.discover(id(2)),null);
+  const h=harness();assert.equal(await h.root.discover(id(2),()=>true),null);
   const g=h.root.bind(id(1),'local');assert.ok(g);assert.equal(h.root.isConsentCurrent(g),true);
-  const grant=await h.root.discover(id(2));assert.ok(grant);
+  const grant=await h.root.discover(id(2),()=>true);assert.ok(grant);
   assert.deepEqual(h.calls,['consent',{completedOrderId:id(2)}]);assert.equal(h.root.isHintCurrent(grant),true);
   h.setTime(1500,510);assert.equal(h.root.isHintCurrent(grant),false);
 });
 test('inactive consent or malformed hint never issues local grant',async()=>{
   for(const opts of [{consent:{...consent,effective:false,canEnable:false}},{hint:{...hint,orderId:id(3)}},
     {hint:{kind:'existing_invite',expiresAtMs:1100}}]){
-    const h=harness(opts);h.root.bind(id(1),'local');assert.equal(await h.root.discover(id(2)),null);
+    const h=harness(opts);h.root.bind(id(1),'local');assert.equal(await h.root.discover(id(2),()=>true),null);
   }
 });
 test('scope invalidation prevents late discovery and preserves in-flight fence',async()=>{
   const h=harness({defer:true});const g=h.root.bind(id(1),'local');assert.ok(g);
-  const task=h.root.discover(id(2));h.root.invalidate();const next=h.root.bind(id(1),'local');assert.ok(next);
-  assert.equal(h.root.isConsentCurrent(g),false);assert.equal(await h.root.discover(id(2)),null);
+  const task=h.root.discover(id(2),()=>true);h.root.invalidate();const next=h.root.bind(id(1),'local');assert.ok(next);
+  assert.equal(h.root.isConsentCurrent(g),false);assert.equal(await h.root.discover(id(2),()=>true),null);
   h.finish(consent);assert.equal(await task,null);assert.deepEqual(h.calls,['consent']);
 });
 test('hint revocation during discovery cannot restore grant',async()=>{
-  const h=harness({defer:true});h.root.bind(id(1),'local');const task=h.root.discover(id(2));
+  const h=harness({defer:true});h.root.bind(id(1),'local');const task=h.root.discover(id(2),()=>true);
   h.root.workspace.revokeHint();h.finish(consent);assert.equal(await task,null);
   assert.deepEqual(h.calls,['consent']);
 });
