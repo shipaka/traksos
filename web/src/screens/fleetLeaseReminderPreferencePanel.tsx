@@ -57,6 +57,7 @@ export function FleetLeaseReminderPreferencePanel({view,onReload,onEdit,onConfir
         <p role="status" className="note">{view.notice==='saved'?'Сервер подтвердил сохранение. Загрузите актуальные настройки.':
           view.notice==='conflict'?'Настройки уже изменились. Загрузите их перед новым редактированием.':
           view.notice==='unconfirmed'?'Результат сохранения не подтверждён. Проверьте текущие настройки; не повторяйте отправку автоматически.':
+          view.notice==='draft_lost'?'Несохранённые изменения больше недоступны. Загрузите настройки и выберите сроки заново.':
           'Настройки недоступны или устарели. Загрузите их снова.'}</p>}
       {view.status!=='loading'&&view.status!=='saving'&&<button type="button" className="btn ghost small" onClick={onReload}>Загрузить настройки</button>}
     </>}
