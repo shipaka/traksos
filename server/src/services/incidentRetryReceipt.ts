@@ -12,7 +12,9 @@ type Policy={
   authorizeLocked:(q:Queryable,ref:IncidentRetryReceiptRef)=>Promise<boolean>;
 };
 type Operation={correlation_id:string;component:string;operation_kind:string;source_key:string|null;
-  started_at:Date;updated_at:Date;retry_not_before:Date|null;outcome:string;disposition:string;retries_completed:number};
+  started_at:Date;updated_at:Date;retry_not_before:Date|null;outcome:string;disposition:string;retries_completed:number;
+  retry_ref_failure_id:string|null;retry_ref_schedule_id:string|null;retry_ref_attempt_id:string|null;
+  retry_ref_result_id:string|null;retry_ref_reserved_at:Date|null;retry_ref_consumed_at:Date|null};
 type Event={event_id:string;correlation_id:string;occurred_at:Date;event_kind:string;reason_code:string};
 type Receipt={status:'unavailable'|'unconfirmed'}|{
   status:'committed';correlationId:string;attemptEventId:string;resultEventId:string;completedAtMs:number;
@@ -43,7 +45,9 @@ export async function readIncidentRetryReceipt(db:Db,policy:Policy|undefined,p:I
       if(lock?.acquired!==true)return unavailable();
       const row=await q.one<Operation>(`select correlation_id::text,component,operation_kind,
         to_jsonb(o)->>'source_key' as source_key,started_at,updated_at,retry_not_before,
-        outcome,disposition,retries_completed from incident_operations o
+        outcome,disposition,retries_completed,retry_ref_failure_id::text,retry_ref_schedule_id::text,
+        retry_ref_attempt_id::text,retry_ref_result_id::text,retry_ref_reserved_at,retry_ref_consumed_at
+        from incident_operations o
         where correlation_id=$1 for share of o`,[ref.correlationId]);
       // Do not distinguish a missing row from a denied or unrelated reference.
       if(await policy.authorizeLocked(q,{...ref})!==true)return unavailable();
@@ -51,6 +55,10 @@ export async function readIncidentRetryReceipt(db:Db,policy:Policy|undefined,p:I
         row.operation_kind!=='other'||row.source_key!=='diagnostics_cleanup')return unconfirmed();
       if(row.outcome!=='succeeded'||row.disposition!=='none'||row.retries_completed!==1||
         row.retry_not_before!==null)return unconfirmed();
+      if(row.retry_ref_failure_id!==ref.failureEventId||row.retry_ref_schedule_id!==ref.scheduleEventId||
+        row.retry_ref_attempt_id!==ref.attemptEventId||row.retry_ref_result_id!==ref.resultEventId)return unconfirmed();
+      const reserved=row.retry_ref_reserved_at?.getTime(),consumed=row.retry_ref_consumed_at?.getTime();
+      if(!time(reserved)||!time(consumed)||consumed<reserved)return unconfirmed();
       const started=row.started_at?.getTime(),completed=row.updated_at?.getTime();
       if(!time(started)||!time(completed)||completed<started)return unconfirmed();
       // Bounded positive proof, with exact IDs rather than guessing event order
@@ -70,7 +78,7 @@ export async function readIncidentRetryReceipt(db:Db,policy:Policy|undefined,p:I
       const attempt=exact(ref.attemptEventId,'retry_attempted','verified_safe_transient_failure');
       const result=exact(ref.resultEventId,'confirmed_success','confirmed_success');
       if(!time(failure)||!time(schedule)||!time(attempt)||!time(result)||started>failure||
-        failure>=schedule||schedule>=attempt||attempt>result||result!==completed)return unconfirmed();
+        failure>=schedule||schedule>=reserved||consumed>attempt||attempt>result||result!==completed)return unconfirmed();
       // Reject any additional event since the selected failure, except the
       // exact four events in this receipt. Absence of such events is only
       // evidence under the canonical append-only writer/locking contract.
