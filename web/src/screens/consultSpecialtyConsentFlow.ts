@@ -1,6 +1,7 @@
 import { decodeQuoteView, visibleQuote, sameQuoteContext, type QuoteContext, type QuoteLease, type QuoteView } from './consultSpecialtyQuoteView.ts';
 
 export type ConsentBody=Readonly<{vehicleId:string|null;quoteId:string;specialty:string;tariffRevision:string;total:number;accepted:true}>;
+export type ReservedConsentBody=Readonly<ConsentBody & {termsRevision:string}>;
 export type ReceiptScope=Readonly<{actorId:string;clientId:string}>;
 export type PendingConsent=Readonly<{scope:ReceiptScope;body:ConsentBody}>;
 export type RecordedConsent=Readonly<{kind:'recorded';orderId:string}>;
@@ -16,7 +17,7 @@ export type ReviewedTerms=Readonly<{context:QuoteContext;scope:ReceiptScope;quot
  * proof and authorized scope. No timeout/negative lookup may clear it.
  * A positive receipt can be cleared only by a separate canonical handoff. */
 export interface PendingConsultJournal {
-  reserve(p:PendingConsent):Promise<boolean>;
+  reserve(p:PendingConsent,termsRevision:string):Promise<boolean>;
   read(scope:ReceiptScope):Promise<unknown>;
 }
 export interface ConsentFlowDeps {
@@ -28,7 +29,7 @@ export interface ConsentFlowDeps {
   active:()=>boolean;
   wallNow:()=>number;
   monoNow:()=>number;
-  post:(path:string,body:ConsentBody)=>Promise<unknown>;
+  post:(path:string,body:ConsentBody|ReservedConsentBody)=>Promise<unknown>;
 }
 const uuid=(x:unknown):x is string=>typeof x==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(x);
 const record=(x:unknown):x is Record<string,unknown>=>x!==null&&typeof x==='object'&&!Array.isArray(x);
@@ -79,12 +80,12 @@ export class ConsultSpecialtyConsentFlow{
       const pending=decodePendingConsent({scope:t.scope,body:consentBody(q)},t.scope);
       if(!pending)return blocked();
       attemptedReservation=true;
-      reserved=await d.journal.reserve(pending)===true;
+      reserved=await d.journal.reserve(pending,t.termsRevision)===true;
       if(!reserved)return blocked();
       // An interrupted reserve/send leaves the fence in place, even when
       // no request was actually sent. No client-side negative proof.
       if(!live())return unknown();
-      const raw=await d.post('/api/consult/specialty/consent',pending.body);
+      const raw=await d.post('/api/consult/specialty/consent',Object.freeze({...pending.body,termsRevision:t.termsRevision}));
       if(!d.active()||d.sessionMarker()!==session||!sameScope(d.currentReceiptScope(),t.scope)||!sameTerms(d.currentTerms(),t))return unknown();
       return decodeRecordedConsent(raw)??unknown();
     }catch{return attemptedReservation||reserved?unknown():blocked();}

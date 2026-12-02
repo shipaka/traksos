@@ -15,7 +15,7 @@ function fixture(){
   let afterReserve=()=>{},afterPost=()=>{};
   const posts:{path:string;body:unknown}[]=[];
   const d:ConsentFlowDeps={
-    journal:{async reserve(p){if(pending)return false;pending=structuredClone(p);afterReserve();if(reserveFail)throw new Error('ambiguous reserve');return true;},async read(){return structuredClone(pending);}},
+    journal:{async reserve(p,revision){assert.equal(revision,terms.termsRevision);if(pending)return false;pending=structuredClone(p);afterReserve();if(reserveFail)throw new Error('ambiguous reserve');return true;},async read(){return structuredClone(pending);}},
     currentTerms:()=>current,currentReceiptScope:()=>liveScope,sessionMarker:()=>session,active:()=>active,wallNow:()=>wall,monoNow:()=>mono,
     async post(path,body){posts.push({path,body});afterPost();if(fail)throw new Error('network');return reply;}
   };
@@ -37,7 +37,7 @@ test('exact quote proof is reserved before one explicit consent POST',async()=>{
   const f=fixture();
   f.onPost(()=>assert.equal(f.pending?.body.quoteId,quoteId));
   assert.deepEqual(await f.flow.submit(lease,terms,true,200),{kind:'recorded',orderId});
-  assert.deepEqual(f.posts,[{path:'/api/consult/specialty/consent',body:{vehicleId:vehicle,quoteId,specialty:'electric',tariffRevision:'r1',total:95000,accepted:true}}]);
+  assert.deepEqual(f.posts,[{path:'/api/consult/specialty/consent',body:{vehicleId:vehicle,quoteId,specialty:'electric',tariffRevision:'r1',total:95000,accepted:true,termsRevision:'full-terms-r1'}}]);
   assert.deepEqual(await f.flow.submit(lease,terms,true,200),{kind:'blocked'});
   assert.equal(f.posts.length,1);assert.ok(f.pending);
 });
@@ -48,7 +48,7 @@ test('failed or unknown consent never submits again and only receipt recovers',a
   assert.deepEqual(await f.flow.submit(lease,terms,true,200),{kind:'blocked'});
   assert.deepEqual(await f.flow.recover(),{kind:'recorded',orderId});
   assert.deepEqual(f.posts.map(x=>x.path),['/api/consult/specialty/consent','/api/consult/specialty/receipt']);
-  assert.deepEqual(f.posts[0].body,f.posts[1].body);
+  assert.deepEqual(f.posts[0].body,{...(f.posts[1].body as object),termsRevision:'full-terms-r1'});
 });
 test('unavailable, malformed or unknown results retain the unresolved fence',async()=>{
   for(const reply of [{kind:'unavailable'},{kind:'unknown'},{kind:'recorded',orderId:'invalid'},{kind:'recorded',orderId,paid:true}]){
