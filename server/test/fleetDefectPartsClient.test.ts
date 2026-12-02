@@ -8,12 +8,12 @@ function fixture(){
   const grant:PartsGrant={accountId:randomUUID(),organizationId:randomUUID(),vehicleId:randomUUID(),
     sheetId:randomUUID(),revision:2,sessionEpoch:'session1',generation:1,canRead:true,canRequestReview:true};
   const selection={lineId:'l1',defectId:'d1',catalogPartId:'p1',article:'001',quantity:2};
-  const intent:EvidenceIntent={grant,intentId:randomUUID(),previousId:null,selection};
+  const intent:EvidenceIntent={grant,intentId:randomUUID(),requestId:randomUUID(),previousId:null,selection};
   const posts:{path:string;body:any}[]=[];
-  const state={online:true,current:grant,fail:false,wrongReceipt:false,wrongPreview:false};
+  const state={online:true,current:grant,fail:false,wrongReceipt:false,wrongPreview:false,generated:0};
   const client=new FleetDefectPartsClient({
     isCurrent:g=>JSON.stringify(g)===JSON.stringify(state.current),online:()=>state.online,
-    now:()=>100,newId:randomUUID,
+    now:()=>100,newId:()=>{state.generated++;return randomUUID();},
     async post(path,body){
       posts.push({path,body:structuredClone(body)});
       if(state.fail)throw Object.assign(Error('unknown result'),{status:403});
@@ -51,6 +51,7 @@ test('G ambiguous 403 retains identical body and prevents a new write',async()=>
   await assert.rejects(f.client.preview(f.grant,[f.selection]));
   f.state.fail=false;const receipt=await f.client.retry(f.grant);
   assert.deepEqual(f.posts[0],f.posts[1]);assert.equal(receipt.requestId,f.posts[0].body.requestId);
+  assert.equal(receipt.requestId,f.intent.requestId);assert.equal(f.state.generated,0);
   assert.equal(f.client.hasUnresolvedEvidence,false);
 });
 test('G malformed receipt cannot clear unresolved evidence',async()=>{
@@ -79,4 +80,37 @@ test('G concurrent retry is blocked and obsolete ACK preserves original key',asy
   f.client.invalidate();await assert.rejects(pending,/obsolete_receipt/);
   assert.equal(f.client.hasUnresolvedEvidence,true);
   await f.client.retry(f.grant);assert.deepEqual(f.posts[0],f.posts[1]);
+});
+
+test('R issuance and append share one immutable original request key',async()=>{
+  const f=fixture(),p=f.client.prepareIntent(f.grant,f.selection,null,'review',true);
+  assert.equal(f.state.generated,1);assert.equal(f.posts.length,0);
+  assert.ok(Object.isFrozen(p.body)&&Object.isFrozen(p.body.selection));
+  const intentId=randomUUID(),intent=f.client.bindIntent(f.grant,p,{intentId,requestId:p.body.requestId});
+  const result=await f.client.submit(f.grant,intent,true);
+  assert.equal(result.requestId,p.body.requestId);
+  assert.deepEqual(f.posts[0].body,{expectedRevision:2,requestId:p.body.requestId,previousId:null,intentId,selection:f.selection});
+  assert.equal(f.state.generated,1);
+});
+test('R mismatched response or extra approval fields cannot bind',()=>{
+  const f=fixture(),p=f.client.prepareIntent(f.grant,f.selection,null,'review',true);
+  assert.throws(()=>f.client.bindIntent(f.grant,p,{intentId:randomUUID(),requestId:randomUUID()}),/invalid_intent_response/);
+  assert.throws(()=>f.client.bindIntent(f.grant,p,{intentId:randomUUID(),requestId:p.body.requestId,approval:true}),/invalid_intent_response/);
+});
+test('R late issuance reply after invalidation or new preparation cannot bind',()=>{
+  const f=fixture(),p=f.client.prepareIntent(f.grant,f.selection,null,'review',true);
+  f.client.invalidate();
+  assert.throws(()=>f.client.bindIntent(f.grant,p,{intentId:randomUUID(),requestId:p.body.requestId}),/obsolete_intent/);
+  const a=f.client.prepareIntent(f.grant,f.selection,null,'review',true);
+  f.client.prepareIntent(f.grant,f.selection,null,'review',true);
+  assert.throws(()=>f.client.bindIntent(f.grant,a,{intentId:randomUUID(),requestId:a.body.requestId}),/obsolete_intent/);
+});
+test('R no issuance preparation without explicit confirmation or live grant',()=>{
+  const f=fixture();assert.throws(()=>f.client.prepareIntent(f.grant,f.selection,null,'review',false));
+  f.state.online=false;assert.throws(()=>f.client.prepareIntent(f.grant,f.selection,null,'review',true));
+  assert.equal(f.state.generated,0);
+});
+test('R missing issued request key rejects append without generating a replacement',async()=>{
+  const f=fixture();await assert.rejects(f.client.submit(f.grant,{...f.intent,requestId:''},true),/invalid_intent/);
+  assert.equal(f.state.generated,0);assert.equal(f.posts.length,0);
 });
