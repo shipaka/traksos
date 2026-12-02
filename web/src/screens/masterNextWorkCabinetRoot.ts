@@ -111,13 +111,13 @@ export class MasterNextWorkCabinetRoot{
   /** Fresh canonical identity read: offline identity cannot bind a grant. */
   async activate():Promise<boolean>{
     if(!this.canActivate())return false;
-    this.invalidate();
-    const epoch=this.epoch,selectionEpoch=this.selectionGeneration;
-    const current=this.d.scope(),token=this.d.token();
-    if(!validScope(current)||!token||!Number.isSafeInteger(epoch))return false;
-    const parent=Object.freeze({...current});
-    this.busy=true;this.notify();
+    this.busy=true;
     try{
+      this.invalidate();
+      const epoch=this.epoch,selectionEpoch=this.selectionGeneration,selectedOrder=this.d.selectedOrder();
+      const current=this.d.scope(),token=this.d.token();
+      if(!validScope(current)||!token||!Number.isSafeInteger(epoch))return false;
+      const parent=Object.freeze({...current});
       const raw=await this.d.readMe();
       if(epoch!==this.epoch||!this.matches(parent,token)||!confirmedMaster(raw,parent.actorId))return false;
       const marker='next-work-'+epoch;
@@ -125,9 +125,9 @@ export class MasterNextWorkCabinetRoot{
       const g=this.root.bind(parent.actorId,marker);
       if(!g||!this.liveScope(parent.actorId,marker)){this.invalidate();return false;}
       this.grant=Object.freeze({...g});
-      if(selectionEpoch===this.selectionGeneration)this.selectCurrent();else this.notify();
+      if(selectionEpoch===this.selectionGeneration&&selectedOrder===this.d.selectedOrder())this.selectCurrent();else this.notify();
       return true;
-    }catch{if(epoch===this.epoch)this.invalidate();return false;}
+    }catch{this.invalidate();return false;}
     finally{this.busy=false;this.notify();}
   }
   /** Existing realtime events invalidate; they never trigger network reads.
