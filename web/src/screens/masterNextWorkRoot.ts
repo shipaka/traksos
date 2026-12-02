@@ -59,9 +59,9 @@ export class MasterNextWorkRoot{
       !Number.isSafeInteger(p.clockSkewBoundMs)||p.clockSkewBoundMs<0||p.clockSkewBoundMs>60000)return null;
     const w0=this.d.wall(),m0=this.d.mono();
     if(!clock(w0)||!clock(m0))return null;
-    return this.workspace.discoverHint(g,()=>this.live(g),async()=>{
+    return this.workspace.discoverHint(g,()=>this.live(g),async still=>{
       const c=decodeConsent(await this.d.readConsent());
-      if(!c?.effective||!this.live(g))return null;
+      if(!c?.effective||!still())return null;
       return this.d.readHint(Object.freeze({completedOrderId}));
     },result=>{
       const end=expiry(result),w=this.d.wall(),m=this.d.mono();
