@@ -6,7 +6,7 @@ import {FleetDefectPartsSessionAuthority} from '../src/services/fleetDefectParts
 
 function fixture(){
   const s={actorId:randomUUID(),ownerId:randomUUID(),organizationId:randomUUID(),vehicleId:randomUUID(),
-    membershipId:randomUUID(),vehicleScopeId:randomUUID(),sheetId:randomUUID(),revision:2,canPlan:true};
+    membershipId:randomUUID(),vehicleScopeId:randomUUID(),sheetId:randomUUID(),revision:2,canPlan:true as const};
   const bearer='a'.repeat(43),hash=createHash('sha256').update(bearer).digest('hex');
   const state={reads:0,checks:0,active:true,revoke:false,other:false,version:'v1',review:true,
     expiry:'2026-12-03 00:00:00+00',extend:false,malformed:false};
