@@ -32,7 +32,22 @@ export function createFleetLeasePreferenceIntent(db:Db,authority:LeasePreference
       .update(h).update(JSON.stringify([deployment,c.actorId,c.sessionHash,s.organizationId,s.authorityEpoch,s.recipientId,r])).digest();
   }
   function fresh(issued:number,t:number){return issued<=t&&t-issued<ttl;}
+  function parse(intent:string){
+    if(typeof intent!=='string'||!/^[A-Za-z0-9_-]{76}$/.test(intent))return null;
+    const raw=Buffer.from(intent,'base64url');
+    if(raw.length!==TOTAL||raw[0]!==1||raw.toString('base64url')!==intent)return null;
+    const issued=Number(raw.readBigUInt64BE(1));
+    return Number.isSafeInteger(issued)&&fresh(issued,now())?raw:null;
+  }
+  function verifyBound(c:LeaseCalendarSession,s:LeasePreferenceScope,intent:string,r:string|null):boolean{
+    try{
+      if(allow()!==true||!validCaller(c)||!validScope(s,c)||!validRevision(r))return false;
+      const raw=parse(intent);
+      return !!raw&&timingSafeEqual(raw.subarray(HEADER),mac(raw.subarray(0,HEADER),c,s,r));
+    }catch{return false;}
+  }
   return {
+    verifyBound,
     async issue(caller,scope,revision){
       try{
         if(allow()!==true||!validCaller(caller)||!validScope(scope,caller)||!validRevision(revision))return null;
@@ -46,16 +61,9 @@ export function createFleetLeasePreferenceIntent(db:Db,authority:LeasePreference
     },
     async resolve(caller,intent,revision){
       try{
-        if(allow()!==true||!validCaller(caller)||!validRevision(revision)||
-          typeof intent!=='string'||!/^[A-Za-z0-9_-]{76}$/.test(intent))return null;
-        const c={...caller},raw=Buffer.from(intent,'base64url');
-        if(raw.length!==TOTAL||raw[0]!==1||raw.toString('base64url')!==intent)return null;
-        const issued=Number(raw.readBigUInt64BE(1));
-        if(!Number.isSafeInteger(issued)||!fresh(issued,now()))return null;
-        const current=await readLeaseReminderPreferences(db,c,authority);
-        if(!current||!validScope(current.scope,c)||current.value.revision!==revision||
-          !timingSafeEqual(raw.subarray(HEADER),mac(raw.subarray(0,HEADER),c,current.scope,revision))||
-          !fresh(issued,now())||allow()!==true)return null;
+        if(allow()!==true||!validCaller(caller)||!validRevision(revision)||!parse(intent))return null;
+        const c={...caller},current=await readLeaseReminderPreferences(db,c,authority);
+        if(!current||current.value.revision!==revision||!verifyBound(c,current.scope,intent,revision))return null;
         return {...current.scope};
       }catch{return null;}
     },
