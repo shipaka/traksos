@@ -311,8 +311,10 @@ window.addEventListener('online',()=>{
   if(token)connectWs();
 });
 window.addEventListener('offline',()=>{
-  // Invalidate pending ticket requests as well as an already-open socket.
-  // A later online event may start a new generation with the same bearer.
+  // Invalidate pending ticket requests and the old socket. The managed
+  // root must publish a fresh profile after reconnect; offline identity
+  // is navigation-only and cannot resume realtime.
+  if(wsProfileScope!==undefined)wsProfileScope=null;
   invalidateWs(false);
 });
 
