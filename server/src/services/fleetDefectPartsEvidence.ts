@@ -86,9 +86,26 @@ export class FleetDefectPartsEvidence {
     const eventId=randomUUID();
     const row=await q.one<{id:string}>(`insert into fleet_defect_part_evidence
       (id,organization_id,owner_id,vehicle_id,sheet_id,revision,line_id,actor_id,request_id,request_hash,previous_id,intent_id,selection,review)
-      values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14)
-      returning id`,[eventId,...params(s),c.selection.lineId,s.actorId,c.requestId,hash,c.previousId,c.intentId,c.selection,review]);
-    if(row?.id!==eventId)throw new Error('evidence_insert_unconfirmed');
+      select $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13::jsonb,$14::jsonb
+      from fleet_defect_part_review_intents i
+      where i.id=$12 and i.organization_id=$2 and i.owner_id=$3 and i.vehicle_id=$4
+        and i.sheet_id=$5 and i.revision=$6 and i.actor_id=$8 and i.request_id=$9
+        and i.membership_id=$15 and i.vehicle_scope_id=$16
+        and i.expires_at>clock_timestamp()
+        and i.approval->'review'=coalesce($14::jsonb,'null'::jsonb)
+        and i.action=case when $14::jsonb is null then 'withdraw' else 'review' end
+        and not exists(select 1 from fleet_defect_part_evidence used where used.intent_id=i.id)
+        and (select h.id from fleet_defect_part_evidence h
+          where h.organization_id=$2 and h.owner_id=$3 and h.vehicle_id=$4 and h.sheet_id=$5
+            and h.revision=$6 and h.line_id=$7 order by h.sequence desc limit 1)
+          is not distinct from $11::uuid
+      on conflict do nothing returning id`,
+      [eventId,...params(s),c.selection.lineId,s.actorId,c.requestId,hash,c.previousId,c.intentId,
+        c.selection,review,s.membershipId,s.vehicleScopeId]);
+    // No ambiguous success: a collision, expiry or stale predecessor returns
+    // a conflict. The caller retains the original request key for exact replay.
+    if(!row)throw conflict('evidence_write_conflict','Подтверждение изменилось или истекло');
+    if(row.id!==eventId)throw new Error('evidence_insert_unconfirmed');
     if(await this.policy.authorize(q,s,'append')!==true)throw forbidden();
     return {eventId,replayed:false};
   }
