@@ -54,11 +54,37 @@ test('post-confirmation return and invalid link reject the entire trace',async()
   await assert.rejects(f.read());
   const g=fixture();g.links[0].quantity=1;await assert.rejects(g.read());
 });
-test('unknown newer stock movement is not silently discarded',async()=>{
+test('malformed supplier movement is not silently discarded',async()=>{
   const f=fixture();f.stock.push(row(f.stock.length+1,7,{kind:'supplier_returned',quantity:1,reason:'Возврат поставщику',returnRef:id(2000)}));
   await assert.rejects(f.read());
 });
 test('authorization before source and before return is mandatory',async()=>{
   const f=fixture();f.state.denied=true;await assert.rejects(f.read(),/denied/);assert.equal(f.state.queries,0);
   const g=fixture();g.state.denyFinal=true;await assert.rejects(g.read(),/denied/);assert.equal(g.state.queries,3);
+});
+
+test('valid supplier return after confirmation does not change original repair consumption',async()=>{
+  const f=fixture(),receipt=f.stock[1].event_id;
+  f.stock.push(row(f.stock.length+1,7,{kind:'supplier_returned',quantity:1,reason:'Поставщик',
+    stockReceiptEventId:receipt,returnRef:id(2000)}));
+  const result=await f.read(),t=result.traces[0],h=t.receiptHistory.supplierReturnHistory;
+  assert.equal(t.consumedQuantity,2);assert.equal(t.returnedQuantity,1);
+  assert.equal(h.observedCount,1);assert.equal(h.returns[0].stockReceiptEventId,receipt);
+  assert.equal(h.returns[0].timing,'after_confirmation');assert.equal(h.refundVerified,false);
+  assert.equal(result.financialCoverage,'unavailable');
+});
+test('valid supplier return before issue is shown separately from repair returns',async()=>{
+  const f=fixture(),receipt=f.stock[1].event_id;
+  f.stock.splice(2,0,row(3,1,{kind:'supplier_returned',quantity:2,reason:'Поставщик',stockReceiptEventId:receipt,returnRef:id(2000)}));
+  for(let i=2;i<f.stock.length;i++){f.stock[i].sequence=i+1;f.stock[i].event_id=id(101+i);}
+  const t=(await f.read()).traces[0];
+  assert.equal(t.receiptHistory.supplierReturnHistory.returns[0].timing,'before_issue');
+  assert.equal(t.consumedQuantity,2);assert.equal(t.receiptAllocation,'unproven');
+});
+test('receipt over-return and duplicate supplier return reference fail canonical projection',async()=>{
+  const f=fixture(),receipt=f.stock[1].event_id;
+  const payload={kind:'supplier_returned',quantity:6,reason:'Поставщик',stockReceiptEventId:receipt,returnRef:id(2000)};
+  f.stock.push(row(f.stock.length+1,7,payload));await assert.rejects(f.read());
+  f.stock.pop();f.stock.push(row(f.stock.length+1,7,{...payload,quantity:1}));
+  f.stock.push(row(f.stock.length+1,8,{...payload,quantity:1}));await assert.rejects(f.read());
 });
