@@ -5,7 +5,7 @@ import {planLocationDecision,type LocationDecisionAuthority,type LocationDecisio
 
 export interface LocationDecisionScope {orderId:string;proposalId:string;actorId:string;sessionHash:string}
 export interface LocationDecisionPolicyEvidence {
-  authority:LocationDecisionAuthority;order:LocationOrderSnapshot;quote:LocationTariffEvidence;epoch:string;
+  authority:LocationDecisionAuthority;order:LocationOrderSnapshot;quote:LocationTariffEvidence;epoch:string;sessionExpiresAtMs:number;
 }
 /** Trusted server policy must lock live session, roles, membership, monotonic
  * authority epoch and canonical order/tariff evidence until commit. No external
@@ -73,6 +73,7 @@ export class OrderLocationDecisionStore {
       const events:LocationDecisionEvent[]=[];
       for(const entry of rows){const e=decode(entry);if(!e)return blocked;events.push(e);}
       const now=await clock(q);
+      if(!Number.isSafeInteger(live.sessionExpiresAtMs)||now>=live.sessionExpiresAtMs)return blocked;
       const result=planLocationDecision(p,live.order,live.quote,{complete:true,proposalId:p.proposalId,
         proposalDigest:p.digest,events},live.authority,c,now);
       if(result.kind==='blocked')return blocked;
@@ -89,7 +90,7 @@ export class OrderLocationDecisionStore {
       if(counted?.event_count!==e.sequence)throw new Error('location_decision_count_conflict');
       const after=await clock(q);
       // Throw after mutation so BOTH writes are rolled back, including on expiry.
-      if(after<now||after>=p.expiresAtMs)throw new Error('location_decision_expired_during_write');
+      if(after<now||after>=p.expiresAtMs||after>=live.sessionExpiresAtMs)throw new Error('location_decision_expired_during_write');
       return {kind:'recorded',state:result.state,sequence:e.sequence};
     });
   }
