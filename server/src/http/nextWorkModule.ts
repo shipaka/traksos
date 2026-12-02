@@ -3,6 +3,8 @@ import type {AuthService} from '../services/auth.ts';
 import type {Router} from './router.ts';
 import {NextWorkExistingInviteHint} from '../services/nextWorkExistingInviteHint.ts';
 import {NextWorkInviteEligibility,type InviteHintResidualPolicy} from '../services/nextWorkInviteEligibility.ts';
+import {NextWorkAccountAuthority,NextWorkVehicleAuthority} from '../services/nextWorkAccountAuthority.ts';
+import {NextWorkConsentBudgetRetention,type ConsentRetentionPolicy} from '../services/nextWorkConsentBudgetRetention.ts';
 import {NextWorkRegionalAuthority} from '../services/nextWorkRegionalAuthority.ts';
 import {NextWorkInviteConsent,NextWorkInviteConsentRead,NextWorkInviteConsentGate,
   type InviteConsentAuthority,type InviteConsentReadAuthority} from '../services/nextWorkInviteConsent.ts';
@@ -17,6 +19,7 @@ export interface NextWorkModuleConfig{
   termsVersion:string;completionWindowMs:number;
   hintBudget:InviteHintBudgetPolicy;consentBudget:ConsentBudgetPolicy;
   retention:InviteHintBudgetRetentionPolicy;
+  consentRetention?:ConsentRetentionPolicy;
 }
 export interface NextWorkModuleDeps{
   db:Db;auth:Pick<AuthService,'authenticate'>;
@@ -46,16 +49,18 @@ export function registerNextWorkModule(r:Router,d:NextWorkModuleDeps,raw:NextWor
     r.match('POST',NEXT_WORK_HINT_PATH))return {kind:'disabled'} as const;
   const consentPolicy=Object.freeze({enabled:hints,termsVersion:raw.termsVersion});
   const consentBudget=new NextWorkConsentBudget(d.db,structuredClone(raw.consentBudget));
+  const account=new NextWorkAccountAuthority(d.consentAuthority);
+  const consentRetention=new NextWorkConsentBudgetRetention(d.db,raw.consentRetention??{enabled:false,retentionMinutes:0,batchSize:0});
   registerNextWorkInviteConsentRoutes(r,{
-    auth:d.auth,reader:new NextWorkInviteConsentRead(d.db,d.consentAuthority,consentPolicy),
-    writer:new NextWorkInviteConsent(d.db,d.consentAuthority,consentPolicy),budget:consentBudget
+    auth:d.auth,reader:new NextWorkInviteConsentRead(d.db,account,consentPolicy),
+    writer:new NextWorkInviteConsent(d.db,account,consentPolicy),budget:consentBudget
   },{enabled:true,schemaReady:true,production:true,sandbox:false});
-  if(!hints)return {kind:'management_only'} as const;
-  const region=new NextWorkRegionalAuthority(d.remaining);
+  if(!hints)return {kind:'management_only',consentRetention} as const;
+  const region=new NextWorkRegionalAuthority(new NextWorkVehicleAuthority(d.remaining));
   const authority=new NextWorkInviteEligibility(new NextWorkInviteConsentGate(consentPolicy,region));
   const reader=new NextWorkExistingInviteHint(d.db,authority,{enabled:true,completionWindowMs:raw.completionWindowMs});
   registerNextWorkExistingInviteHintRoutes(r,{auth:d.auth,reader,
     budget:new NextWorkInviteHintBudget(d.db,{...raw.hintBudget}),now:d.now},
     {enabled:true,production:true,sandbox:false});
-  return {kind:'ready',retention:new NextWorkInviteHintBudgetRetention(d.db,{...raw.retention})} as const;
+  return {kind:'ready',consentRetention,retention:new NextWorkInviteHintBudgetRetention(d.db,{...raw.retention})} as const;
 }
