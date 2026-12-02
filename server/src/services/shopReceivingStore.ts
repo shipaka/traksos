@@ -202,6 +202,35 @@ export class ShopReceivingStore{
       return {...cmd,choices:result.data.choices};
     });
   }
+  // Internal historical observation only; never proof of a paired stock
+  // movement. Caller holds the canonical organization lock in the same tx.
+  async inspectStockedReturn(q:Queryable,actor:AuthUser|null,authorization:string|undefined,input:unknown){
+    if(!this.stockedReturnEnabled||this.db.driver!=='pg')throw forbidden();
+    const p=receivingAppendInput.safeParse(input);
+    if(!p.success||p.data.observation.kind!=='return')throw bad('validation');
+    const cmd=p.data,{order,grant}=await this.authorize(q,actor,authorization,cmd.orderId,'read');
+    if(grant.legalScope!==cmd.legalScope||grant.authorityRevision!==cmd.authorityRevision)throw forbidden();
+    const history=await this.history(q,order,grant);
+    const i=history.rows.findIndex(r=>r.event_id===cmd.requestId);
+    const row=history.rows[i],event=history.events[i];
+    if(!row||!event||event.kind!=='return'||i!==cmd.expectedVersion||
+      row.actor_id!==actor!.id||row.authority_revision!==grant.authorityRevision||
+      row.request_hash!==receivingDigest(cmd))return null;
+    const exact=receivingEvent.parse({...cmd.observation,eventId:cmd.requestId,orderId:order.id,
+      sequence:cmd.expectedVersion+1,actorId:actor!.id});
+    if(receivingDigest(exact)!==row.event_hash)return null;
+    const line=supplierReturnLine(history.events.slice(0,i),event);
+    const original=history.rows[line.source.sequence-1];
+    const observed=line.source.lines.find(x=>x.lineId===event.receiptLineId);
+    if(!original||!observed||observed.decision!=='accepted'||observed.condition!=='intact')return null;
+    return Object.freeze({orderId:order.id,clientId:order.client_id,actorId:actor!.id,
+      legalScope:grant.legalScope,authorityRevision:grant.authorityRevision,
+      receiptLineId:event.receiptLineId,sourceEventId:line.source.eventId,
+      sourceEventHash:original.event_hash,sourceAttestationId:original.attestation_id,
+      returnEventId:event.eventId,returnEventHash:row.event_hash,returnAttestationId:row.attestation_id,
+      receivingVersion:i,observedQuantity:line.observedQuantity,requestedQuantity:event.quantity,
+      priorSupplierReturns:line.priorSupplierReturns,requestHash:row.request_hash,snapshotHash:history.hash});
+  }
   async append(actor:AuthUser|null,authorization:string|undefined,input:unknown){
     return this.db.tx(async q=>(await this.prepareAppend(q,actor,authorization,input,false)).commit());
   }
