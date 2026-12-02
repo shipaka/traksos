@@ -1,0 +1,7 @@
+# P12-09 W — admin composition candidate
+
+Server composition uses one explicit copied tariff configuration, one T confirmation service for issue/redemption, Q/R writer/review and P resolver. Requires default-off production PostgreSQL release gates plus injected canonical auth, persistent admission and trusted ingress. The gate booleans are external release assertions, not evidence that privileges, log redaction or ingress have been validated. No routes are mounted and no SQL runs during composition.
+
+Unmounted workspace connects R panel, S transport and V password prompt. All three endpoints share fixed-path same-origin HTTPS bearer transport, redirect error, no cookies/cache/retry, and fail closed on changed token/origin. Transport epoch invalidates pending response and decision transmission after cancellation/lifecycle changes; parent must still supply canonical capability and generation. No existing root, layout or agreed tariff changes.
+
+Six additional mock scenarios authored, not run/typechecked. Actual persistent admission provider, trusted ingress implementation, audit/DDL privileges and redaction, root capability/approved placement, complete client terms/order providers and real PG/browser/Android/CI remain. Existing shared db.tx automatically retries known serialization/deadlock rollbacks; validate transactional grant semantics and never retry ambiguous commits before release. No active mount, migration, real tariff/credential action or production activation.

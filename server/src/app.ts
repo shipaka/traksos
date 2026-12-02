@@ -77,6 +77,7 @@ import { assertRegionalTariff, CoverageError, REGIONAL_COVERAGE_NOTE } from './d
 import { defaultSettings } from './domain/defaults.ts';
 import { validStages, type VerifiedRoadEta } from './domain/progressiveSos.ts';
 import { config, isProd } from './config.ts';
+import { createConsultTariffAdminRoot, type ConsultTariffAdminRootConfig } from './http/consultTariffAdminRoot.ts';
 import { registerMiniResearch } from './services/miniResearch.ts';
 import { registerMiniSubscriptions } from './services/miniSubscriptions.ts';
 
@@ -84,6 +85,8 @@ import { registerRoadConnectivityRoutes } from './http/roadConnectivityRoutes.ts
 import type { ConnectivityPolicy } from './services/roadConnectivityNotes.ts';
 
 export interface Deps {
+  /** Explicit isolated consultation admin opt-in; production entrypoint never supplies this. */
+  consultTariffAdmin?: ConsultTariffAdminRootConfig;
   /** Default disabled: explicit operator-approved policy required. */
   roadConnectivityPolicy?: ConnectivityPolicy;
   db: Db;
@@ -1885,9 +1888,14 @@ export function createApp(d: Deps) {
     await d.db.query('insert into audit_log(actor_id, action, target, data) values ($1,$2,$3,$4)', [actorId, action, target, data]);
   }
 
+  const consultTariffAdmin = createConsultTariffAdminRoot(r, {db:d.db,auth},
+    {production:isProd,sandbox:config.sandboxInstance}, d.consultTariffAdmin);
+
   // Обработчик HTTP ------------------------------------------------------------
   async function handle(req: http.IncomingMessage, res: http.ServerResponse) {
     const requestId = randomUUID();
+    const url = new URL(req.url ?? '/', 'http://x');
+    if (consultTariffAdmin.owns(req,url.pathname)) return consultTariffAdmin.handle(req,res,url,requestId);
     const origin = req.headers.origin;
     const cors: Record<string, string> = { 'x-request-id': requestId };
     if (origin && (config.corsOrigins.includes('*') || config.corsOrigins.includes(origin))) {
@@ -1898,7 +1906,6 @@ export function createApp(d: Deps) {
       cors['vary'] = 'origin';
     }
     if (req.method === 'OPTIONS') return send(res, 204, undefined, cors);
-    const url = new URL(req.url ?? '/', 'http://x');
     if (url.pathname.startsWith('/api/me/mini-') || url.pathname.startsWith('/api/admin/mini-subscriptions') || url.pathname.startsWith('/api/mini/subscription') || url.pathname==='/api/mini/garage' || url.pathname==='/api/mini/trailers' || url.pathname==='/api/mini/orders' || url.pathname.startsWith('/api/mini/private-reports')) cors['cache-control'] = 'no-store';
     if (url.pathname.startsWith('/api/admin/mini-research')) cors['cache-control'] = 'no-store';
     if (url.pathname === '/api/admin/users/primary-insurer-invite') cors['cache-control'] = 'no-store';
