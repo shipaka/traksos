@@ -71,6 +71,7 @@ import { assertRegionalTariff, CoverageError, REGIONAL_COVERAGE_NOTE } from './d
 import { defaultSettings } from './domain/defaults.ts';
 import { validStages, type VerifiedRoadEta } from './domain/progressiveSos.ts';
 import { config, isProd } from './config.ts';
+import { createConsultTariffAdminRoot, type ConsultTariffAdminRootConfig } from './http/consultTariffAdminRoot.ts';
 
 export interface Deps {
   db: Db;
@@ -80,6 +81,8 @@ export interface Deps {
   now?: () => Date;
   /** Server-controlled route ETA, never supplied by a performer or a client. */
   verifiedRoadEta?: VerifiedRoadEta;
+  /** Explicit server-side candidate only. No environment or public setting enables it. */
+  consultTariffAdmin?: ConsultTariffAdminRootConfig;
 }
 
 const money = z.number().int().nonnegative();
@@ -1837,9 +1840,16 @@ export function createApp(d: Deps) {
     await d.db.query('insert into audit_log(actor_id, action, target, data) values ($1,$2,$3,$4)', [actorId, action, target, data]);
   }
 
+  // Register only after the existing routes, and reserve the isolated namespace.
+  const consultTariffAdmin = createConsultTariffAdminRoot(r, {db:d.db,auth},
+    {production:isProd,sandbox:config.sandboxInstance}, d.consultTariffAdmin);
+
   // Обработчик HTTP ------------------------------------------------------------
   async function handle(req: http.IncomingMessage, res: http.ServerResponse) {
     const requestId = randomUUID();
+    const url = new URL(req.url ?? '/', 'http://x');
+    if (consultTariffAdmin.owns(req,url.pathname))
+      return consultTariffAdmin.handle(req,res,url,requestId);
     const origin = req.headers.origin;
     const cors: Record<string, string> = { 'x-request-id': requestId };
     if (origin && (config.corsOrigins.includes('*') || config.corsOrigins.includes(origin))) {
@@ -1850,7 +1860,6 @@ export function createApp(d: Deps) {
       cors['vary'] = 'origin';
     }
     if (req.method === 'OPTIONS') return send(res, 204, undefined, cors);
-    const url = new URL(req.url ?? '/', 'http://x');
     if (url.pathname === '/api/admin/users/primary-insurer-invite') cors['cache-control'] = 'no-store';
     try {
       const m = r.match(req.method ?? 'GET', url.pathname);
