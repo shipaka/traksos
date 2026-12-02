@@ -38,11 +38,11 @@ function fixture(opts:{authority?:boolean;cas?:boolean;wait?:Promise<void>}={}){
         calls.push('authority');await opts.wait;
         return opts.authority===false?null:{deployment:p[0],scopeId:p[1],action:p[2],authorityId:p[3],keyFingerprint:p[4],epoch:p[5]};
       }
-      if(sql.includes('insert into counterparty_grant_approval_consumptions')){
+      if(sql.includes('from traksos_finance_guard.consume_invoice_approval')){
         calls.push('consume');if(consumed||pending)return null;
         pending=true;return {approvalId:p[0],commandDigest:p[6]};
       }
-      if(sql.includes('update counterparty_invoice_review_grants')){
+      if(sql.includes('from traksos_finance_guard.apply_invoice_grant')){
         calls.push('cas');return opts.cas===false?null:{epoch:p[9]};
       }
       throw Error('Unexpected SQL');
