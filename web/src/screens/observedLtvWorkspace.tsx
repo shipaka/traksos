@@ -1,8 +1,10 @@
 import {useEffect,useRef,useState} from "react";
-import {ApiError,get,getToken} from "../api.ts";
+import {ApiError,get,getToken,onEvent} from "../api.ts";
 import {ObservedLtvPanel} from "./observedLtvPanel.tsx";
-import {decodeLtvCapability,ltvDiscoveryApplicable,ltvLeaseApplicable,LTV_DISCOVERY_PATH,
+import {decodeLtvCapability,ltvDiscoveryApplicable,ltvLeaseApplicable,
   type LtvCapabilityLease,type LtvDiscoveryFence} from "./observedLtvCapability.ts";
+
+import {observedLtvPaths} from "./observedLtvStaffPaths.ts";
 
 export interface LtvWorkspaceContext {
   // Host must change this on every authenticated workspace/session change,
@@ -17,11 +19,12 @@ const online=()=>navigator.onLine;
 /** Integration candidate only. Mount in the authenticated admin workspace
  * after the host enables the complete server feature; no role-derived grant.
  */
-export function ObservedLtvWorkspace({enabled,context}:{enabled?:boolean;context?:LtvWorkspaceContext|null}){
+export function ObservedLtvWorkspace({enabled,context,staffAssignmentId}:{enabled?:boolean;context?:LtvWorkspaceContext|null;staffAssignmentId?:string}){
   if(enabled!==true||!context?.sessionEpoch||!context.sessionToken||context.sessionToken!==getToken())return null;
-  return <BoundWorkspace key={context.sessionEpoch} context={context}/>;
+  if(!observedLtvPaths(staffAssignmentId))return null;
+  return <BoundWorkspace key={JSON.stringify([context.sessionEpoch,staffAssignmentId])} context={context} staffAssignmentId={staffAssignmentId}/>;
 }
-function BoundWorkspace({context}:{context:LtvWorkspaceContext}){
+function BoundWorkspace({context,staffAssignmentId}:{context:LtvWorkspaceContext;staffAssignmentId?:string}){
   const [state,setState]=useState<State>({kind:"idle"});
   const [connected,setConnected]=useState(()=>foreground()&&online());
   const initial=useRef({...context});
@@ -39,6 +42,8 @@ function BoundWorkspace({context}:{context:LtvWorkspaceContext}){
     const network=(e:Event)=>{
       if((e as CustomEvent<{online?:boolean}>).detail?.online===false){clear();setConnected(false);}
     };
+    const off=onEvent(e=>{if(staffAssignmentId!==undefined&&e.type==="platform_staff_cabinet")auth();});
+    window.addEventListener("traksos-auth-session-change",auth);
     document.addEventListener("visibilitychange",clear);
     window.addEventListener("online",clear);window.addEventListener("offline",clear);
     window.addEventListener("pagehide",clear);window.addEventListener("pageshow",clear);
@@ -47,6 +52,7 @@ function BoundWorkspace({context}:{context:LtvWorkspaceContext}){
     window.addEventListener("traksos-connection",network);
     return ()=>{
       ++generation.current;busy.current=false;cancelTimer();
+      off();window.removeEventListener("traksos-auth-session-change",auth);
       document.removeEventListener("visibilitychange",clear);
       window.removeEventListener("online",clear);window.removeEventListener("offline",clear);
       window.removeEventListener("pagehide",clear);window.removeEventListener("pageshow",clear);
@@ -70,7 +76,9 @@ function BoundWorkspace({context}:{context:LtvWorkspaceContext}){
     const applicable=()=>allowed()&&ltvDiscoveryApplicable(fence());
     setState({kind:"loading"});
     try{
-      const payload=await get<unknown>(LTV_DISCOVERY_PATH);
+      const paths=observedLtvPaths(staffAssignmentId);
+      if(!paths)return;
+      const payload=await get<unknown>(paths.discovery);
       if(!applicable())return;
       const lease=decodeLtvCapability(payload,fence());
       if(!applicable())return;
@@ -111,6 +119,6 @@ function BoundWorkspace({context}:{context:LtvWorkspaceContext}){
       {connected&&state.kind==="limited"&&<p className="note">Лимит запросов. Повторите позже.</p>}
       {connected&&state.kind==="error"&&<p className="note">Не удалось проверить доступ.</p>}
     </div>
-    {lease&&<ObservedLtvPanel capability={lease.capability}/>}
+    {lease&&<ObservedLtvPanel capability={lease.capability} staffAssignmentId={staffAssignmentId}/>}
   </section>;
 }

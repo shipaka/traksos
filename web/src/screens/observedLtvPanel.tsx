@@ -1,7 +1,9 @@
 import { useEffect,useRef,useState } from 'react';
-import { ApiError,post,getToken } from '../api.ts';
+import { ApiError,post,getToken,onEvent } from '../api.ts';
 import { decodeObservedLtv,formatLtvRub,formatObservedAverage,ltvCapabilityValid,ltvResultApplicable,
   type ObservedLtvCapability,type ObservedLtvView } from './observedLtvView.ts';
+
+import {observedLtvPaths} from "./observedLtvStaffPaths.ts";
 
 type State={kind:'idle'|'loading'|'unavailable'|'denied'|'limited'|'error'}|
   {kind:'report';report:ObservedLtvView;shownAt:number;monotonicAt:number;deadline:number};
@@ -12,13 +14,13 @@ const ru=(s:string)=>s.split('-').reverse().join('.');
  * irreversible generation, never infer authority from a cached role.
  * This candidate is intentionally unmounted.
  */
-export function ObservedLtvPanel({capability}:{capability?:ObservedLtvCapability|null}){
-  if(!capability||!ltvCapabilityValid(capability,getToken(),Date.now()))return null;
-  const identity=JSON.stringify([capability.scopeKey,capability.generation,capability.releaseId,
+export function ObservedLtvPanel({capability,staffAssignmentId}:{capability?:ObservedLtvCapability|null;staffAssignmentId?:string}){
+  if(!observedLtvPaths(staffAssignmentId)||!capability||!ltvCapabilityValid(capability,getToken(),Date.now()))return null;
+  const identity=JSON.stringify([staffAssignmentId,capability.scopeKey,capability.generation,capability.releaseId,
     capability.cohortStart,capability.cohortEnd,capability.observedThrough,capability.validUntilMs]);
-  return <BoundLtvPanel key={identity} capability={capability}/>;
+  return <BoundLtvPanel key={identity} capability={capability} staffAssignmentId={staffAssignmentId}/>;
 }
-function BoundLtvPanel({capability}:{capability:ObservedLtvCapability}){
+function BoundLtvPanel({capability,staffAssignmentId}:{capability:ObservedLtvCapability;staffAssignmentId?:string}){
   const [state,setState]=useState<State>({kind:'idle'});
   const [foreground,setForeground]=useState(online);
   const initialToken=useRef(capability.sessionToken);
@@ -38,6 +40,8 @@ function BoundLtvPanel({capability}:{capability:ObservedLtvCapability}){
     const connection=(e:Event)=>{
       if((e as CustomEvent<{online?:boolean}>).detail?.online===false){clear();setForeground(false);}
     };
+    const off=onEvent(e=>{if(staffAssignmentId!==undefined&&e.type==='platform_staff_cabinet')auth();});
+    window.addEventListener('traksos-auth-session-change',auth);
     document.addEventListener('visibilitychange',clear);
     window.addEventListener('online',clear);window.addEventListener('offline',clear);
     window.addEventListener('pagehide',clear);window.addEventListener('pageshow',clear);
@@ -48,6 +52,7 @@ function BoundLtvPanel({capability}:{capability:ObservedLtvCapability}){
     const expiry=setTimeout(auth,Math.min(2_147_483_647,Math.max(0,capability.validUntilMs-Date.now())));
     return ()=>{
       generation.current++;busy.current=false;cancelTimer();clearTimeout(expiry);
+      off();window.removeEventListener('traksos-auth-session-change',auth);
       document.removeEventListener('visibilitychange',clear);
       window.removeEventListener('online',clear);window.removeEventListener('offline',clear);
       window.removeEventListener('pagehide',clear);window.removeEventListener('pageshow',clear);
@@ -69,7 +74,9 @@ function BoundLtvPanel({capability}:{capability:ObservedLtvCapability}){
       startedMs,nowMs:Date.now(),deadlineMs:capability.validUntilMs})&&
       performance.now()>=monotonicStart&&performance.now()-monotonicStart<DISPLAY_MS;
     try{
-      const payload=await post<unknown>('/api/admin/analytics/observed-ltv',{
+      const paths=observedLtvPaths(staffAssignmentId);
+      if(!paths)return;
+      const payload=await post<unknown>(paths.report,{
         scopeKey:capability.scopeKey,generation:capability.generation,
       });
       if(!applicable())return;

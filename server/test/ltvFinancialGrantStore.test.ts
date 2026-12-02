@@ -20,6 +20,7 @@ test("reads only the latest actor revision and binds exact session and permissio
   assert.match(f.calls[0].sql,/where actor_id=\$1\s+order by revision desc\s+limit 1/);
   assert.match(f.calls[0].sql,/valid_until>clock_timestamp\(\)/);
   assert.match(f.calls[0].sql,/recorded_at<=clock_timestamp\(\)/);
+  assert.match(f.calls[0].sql,/not exists\(select 1 from ltv_security.financial_staff_grant_bindings/);
 });
 test("latest revoke, expiry or missing record cannot fall back to an old grant",async()=>{
   for(const row of [null,{...grant,revision:"2",action:"revoke",sessionId:null,scopeId:null,active:false},

@@ -30,7 +30,9 @@ export class LtvFinancialGrantStore implements LtvFinancialPermissionSource {
         where actor_id=$1
         order by revision desc
         limit 1
-      ) latest`,[actorId]);
+      ) latest
+      where not exists(select 1 from ltv_security.financial_staff_grant_bindings b
+        where b.actor_id=latest.actor_id and b.revision=latest.revision)`,[actorId]);
     if(!row||row.actorId!==actorId||!revision(row.revision)||row.action!=="grant"||
       row.active!==true||row.sessionId!==sessionId||!key(row.scopeId))return null;
     return {actorId,sessionId,scopeId:row.scopeId,
