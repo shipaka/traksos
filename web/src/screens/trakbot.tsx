@@ -58,6 +58,9 @@ function TrakBotChatSession({ compact = false, onNavigate, onComposerSubmit }: {
   const [ecu, setEcu] = useState('');
   const [model, setModel] = useState('');
   const [year, setYear] = useState('');
+  const [kind, setKind] = useState<'truck'|'trailer'>('truck');
+  const [variant, setVariant] = useState('');
+  const [generation, setGeneration] = useState('');
   const [aiAvailable, setAiAvailable] = useState(false);
   const [aiTransport, setAiTransport] = useState<'api'|'local'>('api');
   const [aiConsent, setAiConsent] = useState(false);
@@ -128,7 +131,8 @@ function TrakBotChatSession({ compact = false, onNavigate, onComposerSubmit }: {
       const result = await post<{ userMessage: BotMessage; message: BotMessage; freePilot: true; handoffSuggested?: boolean }>('/api/trakbot/answer', {
         message: body, allowAiProcessing: aiAvailable && aiConsent,
         vehicle: { ...(make.trim() && { make: make.trim() }), ...(model.trim() && { model: model.trim() }),
-          ...(year.length === 4 && { year: Number(year) }), ...(ecu.trim() && { ecu: ecu.trim() }) },
+          ...(year.length === 4 && { year: Number(year) }), ...(ecu.trim() && { ecu: ecu.trim() }),
+          kind, ...(variant.trim() && { variant: variant.trim() }), ...(generation.trim() && { generation: generation.trim() }) },
       });
       setMessages((old) => [...old, result.userMessage, result.message]);
       setJustAnsweredId(result.message.id);
@@ -186,6 +190,15 @@ function TrakBotChatSession({ compact = false, onNavigate, onComposerSubmit }: {
         <input className="field" inputMode="numeric" maxLength={4} value={year} onChange={(e) => setYear(e.target.value.replace(/\D/g, '').slice(0, 4))} placeholder="Год выпуска" aria-label="Год выпуска" />
         <input className="field" maxLength={60} value={ecu} onChange={(e) => setEcu(e.target.value)} placeholder="Блок, например EDC" aria-label="Блок управления" />
       </div>
+      <details className="stack">
+        <summary>Дополнительные данные для J1939</summary>
+        <div className="grid2">
+          <select className="field" value={kind} aria-label="Тип техники" onChange={e=>setKind(e.target.value==='trailer'?'trailer':'truck')}><option value="truck">Грузовик</option><option value="trailer">Прицеп</option></select>
+          <input className="field" maxLength={180} value={variant} onChange={e=>setVariant(e.target.value)} placeholder="Точный вариант ЭБУ" aria-label="Точный вариант ЭБУ" />
+          <input className="field" maxLength={120} value={generation} onChange={e=>setGeneration(e.target.value)} placeholder="Поколение техники" aria-label="Поколение техники" />
+        </div>
+        <span className="note">Для SPN/FMI используются только опубликованные карточки ТехБазы с совпадающей применимостью. Не угадывайте вариант блока.</span>
+      </details>
       <span className="note">Общий OBD-II справочник — не заводская диагностика. Если кода или достоверных данных нет, TrakBot скажет об этом прямо.</span>
       {aiAvailable && <label className="note" style={{ display: 'flex', alignItems: 'flex-start', gap: 8 }}>
         <input type="checkbox" checked={aiConsent} onChange={(e) => setAiConsent(e.target.checked)} />
