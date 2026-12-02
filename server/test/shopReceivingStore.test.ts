@@ -11,7 +11,7 @@ const cmd={orderId:order.id,requestId:id(4),expectedVersion:0,legalScope:'legal-
   observation:{kind:'batch',observedAt:'2026-12-01T10:00:00Z',evidenceRefs:[id(5)],lines:[
     {lineId:id(6),orderProductId:id(3),brand:'A',article:'123',quantity:2,condition:'intact',decision:'accepted',evidenceRefs:[id(7)]}]}};
 const status=(n:number)=>(e:unknown)=>e instanceof HttpError&&e.status===n;
-function fixture(){
+function fixture(stocked=false){
   const o=structuredClone(order);let allowed=true,verified=true,revision='acl-1',legal='legal-1',session=true;
   const rows:Record<string,unknown>[]=[];
   const one=async(sql:string,p:unknown[]=[])=>{
@@ -42,7 +42,7 @@ function fixture(){
     return verified?{orderId:r.orderId,actorId:r.actorId,legalScope:r.legalScope,eventDigest:r.eventDigest,
       references:[...r.references],attestationId:r.event.eventId,verified:true}:null;
   };
-  return {store:new ShopReceivingStore(db,authority,evidence),rows,o,
+  return {store:new ShopReceivingStore(db,authority,evidence,undefined,stocked),rows,o,q,
     deny:()=>{allowed=false;},revoke:()=>{session=false;},unverified:()=>{verified=false;},
     newRevision:()=>{revision='acl-2';},newLegal:()=>{legal='legal-2';}};
 }
@@ -92,4 +92,67 @@ test('changed legal scope, authority revision or original order cannot reuse acc
   await assert.rejects(f.store.read(actor,h,{orderId:order.id}),status(409));
   const g=fixture();await g.store.append(actor,h,cmd);g.o.items[0].qty=6;
   await assert.rejects(g.store.read(actor,h,{orderId:order.id}),status(409));
+});
+
+const returnCmd={orderId:order.id,requestId:id(20),expectedVersion:1,legalScope:'legal-1',authorityRevision:'acl-1',
+  observation:{kind:'return',observedAt:'2026-12-01T10:30:00Z',evidenceRefs:[id(21)],receiptLineId:id(6),quantity:1}};
+function pair(c:Readonly<import('../src/domain/shopSupplierReturn.ts').SupplierReturnContext>){
+  const scope={organizationId:id(30),skuId:id(31)};
+  const custody={...c,...scope,verified:true,custody:'stocked',stockReceiptRef:id(32),stockEventId:id(33),
+    stockVersion:2,stockInitialized:true,stockOnHand:2,stockReserved:0,stockQuarantine:0,
+    lineFree:2,lineReserved:0,lineIssued:0,lineQuarantine:0,lineUnavailable:0,procurement:'not_linked'};
+  const command={eventId:id(34),expectedVersion:2,action:{kind:'supplier_returned',stockReceiptEventId:id(33),
+    returnRef:id(35),quantity:1,reason:'Возврат поставщику'}};
+  const binding={...scope,verified:true,actorId:c.actorId,orderId:c.orderId,clientId:c.clientId,
+    legalScope:c.legalScope,authorityRevision:c.authorityRevision,receiptLineId:c.receiptLineId,
+    sourceEventId:c.sourceEventId,sourceEventHash:c.sourceEventHash,sourceAttestationId:c.sourceAttestationId,
+    stockReceiptRef:id(32),stockReceiptEventId:id(33),stockReturnEventId:id(34),returnRef:id(35),
+    receivingReturnEventId:c.returnEventId,receivingReturnEventHash:c.returnEventHash,
+    receivingVersion:c.receivingVersion,stockVersion:2,quantity:1,stockReason:command.action.reason,procurement:'not_linked'};
+  return {custody,scope,command,binding};
+}
+test('stocked preparation default off; ordinary append cannot use stocked path',async()=>{
+  const f=fixture(),h='Bearer token';await f.store.append(actor,h,cmd);
+  await assert.rejects(f.store.prepareStockedReturn(f.q,actor,h,returnCmd),status(403));
+  const g=fixture(true);await g.store.append(actor,h,cmd);
+  await assert.rejects(g.store.append(actor,h,returnCmd),status(403));
+  await assert.rejects(g.store.prepareStockedReturn(g.q,actor,h,cmd),status(400));
+  assert.equal(g.rows.length,1);
+});
+test('prepared receiving append writes only after exact pair; capability one shot',async()=>{
+  const f=fixture(true),h='Bearer token';await f.store.append(actor,h,cmd);
+  const p=await f.store.prepareStockedReturn(f.q,actor,h,returnCmd),x=pair(p.context);
+  assert.equal(f.rows.length,1);assert.equal(p.context.sourceEventId,cmd.requestId);
+  assert.equal(p.context.returnEventId,returnCmd.requestId);assert.ok(Object.isFrozen(p.context));
+  const result=await p.append(x.custody,x.scope,x.command,x.binding);
+  assert.equal(result.appliedVersion,2);assert.equal(result.report.lines[0].acceptedNet,1);
+  assert.equal(f.rows.length,2);
+  await assert.rejects(p.append(x.custody,x.scope,x.command,x.binding),status(409));
+  await assert.rejects(f.store.prepareStockedReturn(f.q,actor,h,returnCmd),status(409));
+});
+test('mismatched pair consumes capability without writing',async()=>{
+  const f=fixture(true),h='Bearer token';await f.store.append(actor,h,cmd);
+  const p=await f.store.prepareStockedReturn(f.q,actor,h,returnCmd),x=pair(p.context);
+  await assert.rejects(p.append(x.custody,x.scope,x.command,{...x.binding,stockReason:'other'}),status(409));
+  await assert.rejects(p.append(x.custody,x.scope,x.command,x.binding),status(409));
+  assert.equal(f.rows.length,1);
+});
+test('fresh session, authority and attestation remain mandatory after preparation',async()=>{
+  const h='Bearer token';
+  for(const revoke of [(f:ReturnType<typeof fixture>)=>f.revoke(),(f:ReturnType<typeof fixture>)=>f.newRevision(),
+    (f:ReturnType<typeof fixture>)=>f.unverified()]){
+    const f=fixture(true);await f.store.append(actor,h,cmd);
+    const p=await f.store.prepareStockedReturn(f.q,actor,h,returnCmd),x=pair(p.context);
+    revoke(f);
+    await assert.rejects(p.append(x.custody,x.scope,x.command,x.binding));
+    assert.equal(f.rows.length,1);
+  }
+});
+test('intervening receiving history change rejects prepared write',async()=>{
+  const f=fixture(true),h='Bearer token';await f.store.append(actor,h,cmd);
+  const p=await f.store.prepareStockedReturn(f.q,actor,h,returnCmd),x=pair(p.context);
+  await f.store.append(actor,h,{...cmd,requestId:id(40),expectedVersion:1,
+    observation:{...cmd.observation,lines:[{...cmd.observation.lines[0],lineId:id(41)}]}});
+  await assert.rejects(p.append(x.custody,x.scope,x.command,x.binding),status(409));
+  assert.equal(f.rows.length,2);
 });
