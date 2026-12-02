@@ -6,6 +6,7 @@ import { get, getToken, post, onEvent, ApiError } from '../api.ts';
 import { useAction, useMe } from '../ui.tsx';
 import { Markdown } from '../markdown.tsx';
 import { EconomicsGuide } from './economicsGuide.tsx';
+import './offerGateApproved.css';
 
 /** Любой ответ сервера «offer_required» открывает окно согласия */
 export const offerRequired = new EventTarget();
@@ -82,7 +83,7 @@ function OfferModal({ item, left, onDone, token }: { item: any; left: number; on
   }, [item.current.id, item.current.version, item.audience, retry]);
   const canAccept = !!full && !loadError && !busy;
   return (
-    <div className="call" role="dialog" aria-modal="true" aria-label={item.name} style={{ justifyContent: 'flex-start', gap: 14, overflowY: 'auto' }}>
+    <div className="call tr-offer-consent" role="dialog" aria-modal="true" aria-label={item.name}>
       <span className="label" style={{ color: 'var(--accent)' }}>Условия изменились{left > 1 ? ` · ещё ${left - 1}` : ''}</span>
       <h1>{item.name}</h1>
       <span className="note">Редакция {item.current.version} · с {new Date(item.current.effective_at).toLocaleDateString('ru-RU')}</span>
@@ -180,6 +181,7 @@ function OfferPageEdition({audience}:{audience:string}) {
             <Markdown text={o.body ?? ''} />
           </div>
           {audience !== 'privacy' && <EconomicsGuide inOffer />}
+          {(audience === 'client' || audience === 'performer') && <p className="note" role="note">Количество приглашённых и записи личной истории баллов — информационные сведения кабинета, а не самостоятельное основание для вознаграждения. Применяются условия действующей редакции договора.</p>}
           {audience === 'performer' && <p className="note" role="note">Информация для исполнителя: в конкретном выездном заказе ставка комиссии сохраняется при его создании; временная акция от 0 до 5% не меняет старые заказы. При 0% удержание и списание баллов в счёт комиссии отсутствуют. Это пояснение к текущему расчёту, а не изменение текста опубликованной редакции договора выше.</p>}
           {String(o.version).toLowerCase().includes('черновик')
             ? <p className="note" role="note">Тестовый черновик. Не является окончательной юридической редакцией. До публикации реального согласия или оферты требуется проверенный текст.</p>
