@@ -5,6 +5,7 @@ import type { OrdersService } from './orders.ts';
 import { bad, conflict, forbidden, notFound, type AuthUser } from '../http/router.ts';
 import { maskPhones } from '../util.ts';
 import { chatActorScope, type ChatAccount } from '../domain/chatActorScope.ts';
+import { assertChatLiveSession, requireChatSessionHash } from './chatLiveSession.ts';
 
 // Text-only shortcuts. «Я на месте» changes the order status; it must never be
 // offered as a chat message (especially after completion).
@@ -61,7 +62,8 @@ export class ChatService {
     return assignment ? 'client' : null;
   }
 
-  async list(user: AuthUser, orderId: string, afterId = 0) {
+  async list(user: AuthUser, orderId: string, afterId: number, sessionHash: string) {
+    requireChatSessionHash(sessionHash);
     if (!Number.isSafeInteger(afterId) || afterId < 0) throw bad('bad_cursor', 'Некорректная позиция переписки');
     return this.db.tx(async q => {
       const order = await q.one<{
@@ -72,6 +74,7 @@ export class ChatService {
       // Invitation grants a redacted order preview, never private history.
       const role = await this.liveActor(q,user,order);
       if (!role) throw forbidden('Переписка доступна только участникам заявки');
+      await assertChatLiveSession(q,user.id,sessionHash);
       const msgs = await q.query(
         `select m.id::int as id, m.sender_id, u.name as sender_name, m.kind, m.body, m.masked, m.created_at,
                 case when m.sender_id is null then 'system'
@@ -113,11 +116,13 @@ export class ChatService {
       const participants = people.filter(p => activePeople.has(p.id))
         .map(p => ({ who: p.who, name: p.name, you: p.id === user.id }));
       if ((support?.n ?? 0) > 0 || ticket) participants.push({ who: 'support', name: 'Поддержка TrakSOS', you: false });
+      await assertChatLiveSession(q,user.id,sessionHash);
       return { messages: visibleMessages, participants, quickReplies: quickRepliesFor(order.service, order.status, role) };
     });
   }
 
-  async post(user: AuthUser, orderId: string, body: string, kind: 'text' | 'quick' = 'text') {
+  async post(user: AuthUser, orderId: string, body: string, kind: 'text' | 'quick', sessionHash: string) {
+    requireChatSessionHash(sessionHash);
     // This initial check preserves the existing useful "not found/forbidden"
     // contract for outsiders and invited performers. The real write authority
     // is re-evaluated under the order row lock below.
@@ -142,6 +147,7 @@ export class ChatService {
       if (!o) throw forbidden('Заявка недоступна');
       const actor = await this.liveActor(q,user,o);
       if (!actor) throw forbidden('Переписка доступна только участникам заявки');
+      await assertChatLiveSession(q,user.id,sessionHash);
       if (['completed', 'cancelled', 'no_performer'].includes(o.status))
         throw conflict('chat_closed', 'Диалог завершён. История доступна для просмотра, новое сообщение отправить нельзя');
       // A quick reply is not a stale action: its eligibility is checked against
@@ -155,6 +161,9 @@ export class ChatService {
           values ($1,$2,$3,$4,$5,$6)
           returning id::int as id,order_id,sender_id,kind,body,masked,created_at`,
         [orderId, user.id, kind, safe, masked, flagged]);
+      // A failure here rolls back the insert; never turn a committed send
+      // into an auth error that would encourage duplicate POST retries.
+      await assertChatLiveSession(q,user.id,sessionHash);
       return { message: m!, number: o.number };
     });
 
