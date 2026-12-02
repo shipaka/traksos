@@ -14,6 +14,7 @@ const unknown=()=>({kind:'unknown'} as const);
 export class MasterNextWorkWorkspaceGate{
   private scope:ConsentGrant|null=null;
   private hint:MasterHintGrant|null=null;
+  private hintLease:(()=>boolean)|null=null;
   private highestScope=-1;
   private highestHint=-1;
   private epoch=0;
@@ -31,17 +32,18 @@ export class MasterNextWorkWorkspaceGate{
     this.epoch++;this.scope=null;this.revokeHint();
     // Never clear flight before the underlying request actually settles.
   }
-  revokeHint(){this.hintEpoch++;this.hint=null;}
+  revokeHint(){this.hintEpoch++;this.hint=null;this.hintLease=null;}
   consentAllowed(g:ConsentGrant):boolean{return !!this.scope&&validConsentGrant(g)&&same(this.scope,g);}
-  installHint(g:ConsentGrant,h:MasterHintGrant):boolean{
+  installHint(g:ConsentGrant,h:MasterHintGrant,lease?:()=>boolean):boolean{
     if(!this.consentAllowed(g)||h.enabled!==true||h.masterId!==g.actorId||
       h.sessionMarker!==g.sessionMarker||!uuid(h.completedOrderId)||!safe(h.generation)||
       h.generation<=this.highestHint||this.flight)return false;
     this.revokeHint();
-    this.hint=Object.freeze({...h});this.highestHint=h.generation;
+    this.hint=Object.freeze({...h});this.highestHint=h.generation;this.hintLease=lease??null;
     return true;
   }
   hintAllowed(h:MasterHintGrant):boolean{
+    try{if(this.hintLease&&this.hintLease()!==true){this.revokeHint();return false;}}catch{this.revokeHint();return false;}
     return !!this.scope&&!!this.hint&&h.enabled===true&&sameHint(this.hint,h)&&
       h.masterId===this.scope.actorId&&h.sessionMarker===this.scope.sessionMarker;
   }
@@ -51,6 +53,18 @@ export class MasterNextWorkWorkspaceGate{
   async runHint(h:MasterHintGrant,live:()=>boolean,task:()=>Promise<unknown>):Promise<unknown>{
     const e=this.hintEpoch;
     return this.run(()=>e===this.hintEpoch&&this.hintAllowed(h)&&live()===true,task);
+  }
+  /** Explicit discovery cannot install a grant across a concurrent revocation. */
+  async discoverHint(g:ConsentGrant,live:()=>boolean,task:()=>Promise<unknown>,
+    project:(result:unknown)=>{grant:MasterHintGrant;lease:()=>boolean}|null):Promise<MasterHintGrant|null>{
+    const e=this.hintEpoch;
+    try{
+      const result=await this.run(()=>e===this.hintEpoch&&this.consentAllowed(g)&&live()===true,task);
+      if(e!==this.hintEpoch||!this.consentAllowed(g)||live()!==true)return null;
+      const p=project(result);
+      if(!p||p.lease()!==true||!this.installHint(g,p.grant,p.lease))return null;
+      return {...p.grant};
+    }catch{return null;}
   }
   private async run(allowed:()=>boolean,task:()=>Promise<unknown>):Promise<unknown>{
     try{
