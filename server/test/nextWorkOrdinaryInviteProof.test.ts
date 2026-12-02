@@ -18,7 +18,7 @@ function fixture(rows:unknown[],permit=true,policy={enabled:true,maxLocationAgeM
 }
 test('exact fresh ordinary invite and independent policy required',async()=>{
   const f=fixture([row,{...row,observed_ms:'1001'}]);assert.equal(await f.run(),true);
-  assert.equal(f.checked(),1);assert.deepEqual(f.calls[0]?.params,[id(1),id(2),id(3),id(4),scope.sessionHash,500]);
+  assert.equal(f.checked(),1);assert.deepEqual(f.calls[0]?.params,[id(1),id(2),id(3),id(4),scope.sessionHash,500,null,null]);
   assert.match(f.calls[0]!.sql,/p.location_at/);
   assert.match(f.calls[0]!.sql,/o.continuation_of is null/);
   assert.match(f.calls[0]!.sql,/o.consult_of is null/);
