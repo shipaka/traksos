@@ -11,7 +11,6 @@ on:
 permissions:
   contents: read
 
-# Superseded checks must not consume runners; independent PRs remain isolated.
 concurrency:
   group: docker-pr-smoke-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
@@ -19,9 +18,11 @@ concurrency:
 jobs:
   container-smoke:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - name: Build isolated candidate image (never publish)
+        timeout-minutes: 15
         run: docker build -t traksos-pr-smoke .
       - name: Verify runtime inputs, migration loader, and absence of tests
         run: |
