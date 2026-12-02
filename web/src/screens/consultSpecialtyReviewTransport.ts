@@ -1,5 +1,5 @@
 import {consultTariffOriginAllowed} from './consultTariffSecurePost.ts';
-const paths=new Set(['/api/consult/specialty/quote','/api/consult/specialty/terms']);
+const paths=new Set(['/api/consult/specialty/quote','/api/consult/specialty/terms','/api/consult/specialty/capability']);
 type Env=Readonly<{origin:()=>string;apiBase:()=>string;sandbox:()=>boolean;token:()=>string|null;active:()=>boolean;
   fetch:(url:string,init:RequestInit)=>Promise<Response>}>;
 /** Only review endpoints. No generic POST, checkout, retries or redirects. */

@@ -3,11 +3,13 @@ import type {IncomingMessage} from 'node:http';
 import type {TLSSocket} from 'node:tls';
 import type {Ctx} from './router.ts';
 import {TARIFF_ADMIN_CONFIRM_PATH,TARIFF_ADMIN_DECISION_PATH,TARIFF_ADMIN_REVIEW_PATH} from './consultTariffAdminRoutes.ts';
+import {CONSULT_QUOTE_PATH,CONSULT_CAPABILITY_PATH} from './consultSpecialtyQuoteRoutes.ts';
 
 export type ConsultTariffAdminIngressPolicy=Readonly<{enabled?:boolean;origin:string;transport:'direct-tls'|'isolated-proxy';proxyPeer?:string}>;
 export const CONSULT_TARIFF_ADMIN_BODY_LIMIT=2048;
 export type ConsultTariffAdminIngress=((c:Ctx)=>boolean)&Readonly<{preflight:(req:IncomingMessage)=>boolean}>;
-const paths=new Set([TARIFF_ADMIN_REVIEW_PATH,TARIFF_ADMIN_CONFIRM_PATH,TARIFF_ADMIN_DECISION_PATH]);
+const adminPaths=new Set([TARIFF_ADMIN_REVIEW_PATH,TARIFF_ADMIN_CONFIRM_PATH,TARIFF_ADMIN_DECISION_PATH]);
+const clientPaths=new Set([CONSULT_QUOTE_PATH,CONSULT_CAPABILITY_PATH]);
 const guarded=new Set(['host','origin','content-type','authorization','content-length','transfer-encoding',
   'content-encoding','cookie','forwarded','x-forwarded-proto','x-forwarded-host','sec-fetch-site']);
 
@@ -30,6 +32,12 @@ function headers(req:IncomingMessage):Map<string,string>|null{
  * is isolated from untrusted clients and always strips/replaces scheme and
  * host metadata. A loopback address alone is NOT proof of isolation. */
 export function createConsultTariffAdminIngress(p:ConsultTariffAdminIngressPolicy):ConsultTariffAdminIngress|null{
+  return createIngress(p,adminPaths);
+}
+export function createConsultSpecialtyClientIngress(p:ConsultTariffAdminIngressPolicy):ConsultTariffAdminIngress|null{
+  return createIngress(p,clientPaths);
+}
+function createIngress(p:ConsultTariffAdminIngressPolicy,paths:ReadonlySet<string>):ConsultTariffAdminIngress|null{
   if(!p||p.enabled!==true||typeof p.origin!=='string')return null;
   let u:URL;
   try{u=new URL(p.origin);}catch{return null;}

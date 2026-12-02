@@ -7,6 +7,7 @@ import {decodeConsultTermsDraft,decodeConsultTermsSnapshot,type ConsultTermsDraf
 
 export const CONSULT_QUOTE_PATH='/api/consult/specialty/quote';
 export const CONSULT_TERMS_PATH='/api/consult/specialty/terms';
+export const CONSULT_CAPABILITY_PATH='/api/consult/specialty/capability';
 export const CONSULT_CONSENT_PATH='/api/consult/specialty/consent';
 export const CONSULT_RECEIPT_PATH='/api/consult/specialty/receipt';
 export const CONSULT_PENDING_RESERVE_PATH='/api/consult/specialty/pending/reserve';
@@ -23,6 +24,7 @@ export interface ConsultQuoteHttpDeps {
   issue(binding:Binding,specialty:string):Promise<ConsultQuote|null>;
   /** Review only; no pending reservation, order or payment creation. Shares issue admission. */
   prepareTerms?:(binding:Binding,quoteId:string,draft:ConsultTermsDraft)=>Promise<ConsultTermsReview|null>;
+  capability?:(binding:Binding)=>Promise<{specialties:readonly string[];clientOfferId:string;privacyOfferId:string}|null>;
   /** Must compose B–E with the real canonical order path, including payment
    * method, separately approved exact order terms bound to the quote, idempotency,
    * and durable post-commit handoff.
@@ -81,6 +83,21 @@ async function bindingFor(c:Ctx,d:ConsultQuoteHttpDeps,vehicleId:string|null):Pr
 }
 async function live(d:ConsultQuoteHttpDeps,token:string,scope:ConsultScope){
   return same(scopeFor(await d.auth.authenticate(token),scope.vehicleId),scope);
+}
+
+export async function readConsultCapabilityHttp(c:Ctx,d:ConsultQuoteHttpDeps){
+  const b:unknown=c.body;
+  if(!d.capability||!record(b)||!exact(b,['vehicleId'])||!(b.vehicleId===null||uuid(b.vehicleId)))return unavailable();
+  try{
+    const s=await bindingFor(c,d,b.vehicleId);
+    if(!s||await d.reserve(s.binding,'issue')!==true)return unavailable();
+    const result=await d.capability(s.binding);
+    if(!result||!Array.isArray(result.specialties)||!result.specialties.length||result.specialties.length>100||
+       !result.specialties.every(specialty)||new Set(result.specialties).size!==result.specialties.length||
+       !uuid(result.clientOfferId)||!uuid(result.privacyOfferId)||result.clientOfferId===result.privacyOfferId||
+       !await live(d,s.token,s.binding.scope))return unavailable();
+    return {kind:'preview' as const,vehicleId:b.vehicleId,specialties:[...result.specialties],clientOfferId:result.clientOfferId,privacyOfferId:result.privacyOfferId};
+  }catch{return unavailable();}
 }
 
 export async function issueConsultQuoteHttp(c:Ctx,d:ConsultQuoteHttpDeps):Promise<QuoteResponse>{

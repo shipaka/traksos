@@ -78,6 +78,7 @@ import { defaultSettings } from './domain/defaults.ts';
 import { validStages, type VerifiedRoadEta } from './domain/progressiveSos.ts';
 import { config, isProd } from './config.ts';
 import { createConsultTariffAdminRoot, type ConsultTariffAdminRootConfig } from './http/consultTariffAdminRoot.ts';
+import { createConsultSpecialtyClientRoot, type ConsultSpecialtyClientConfig } from './http/consultSpecialtyClientRoot.ts';
 import { registerMiniResearch } from './services/miniResearch.ts';
 import { registerMiniSubscriptions } from './services/miniSubscriptions.ts';
 
@@ -87,6 +88,8 @@ import type { ConnectivityPolicy } from './services/roadConnectivityNotes.ts';
 export interface Deps {
   /** Explicit isolated consultation admin opt-in; production entrypoint never supplies this. */
   consultTariffAdmin?: ConsultTariffAdminRootConfig;
+  /** Separate quote-preview pilot; absent from production entrypoint. */
+  consultSpecialtyClient?: ConsultSpecialtyClientConfig;
   /** Default disabled: explicit operator-approved policy required. */
   roadConnectivityPolicy?: ConnectivityPolicy;
   db: Db;
@@ -819,7 +822,8 @@ export function createApp(d: Deps) {
     return { zones: all.pricing.zones, tiers: all.pricing.tiers, consult: all.pricing.consult, towBase: all.pricing.towBase, nightNow: isNight(all.pricing, now()), payments: await payments.methods(),
       clientFeePct: all.fees.clientFeePct, reviewTags: REVIEW_TAGS, cancelScale: all.cancel.scale,
       serviceReferralDiscountPct: all.fees.serviceReferralDiscountPct,
-      billingStep: Number(all.pricing.billingStepMinutes ?? 60) };
+      billingStep: Number(all.pricing.billingStepMinutes ?? 60),
+      ...(consultSpecialtyClient.enabled ? {consultSpecialtyPreview:true} : {}) };
   });
   r.post('/api/pricing/estimate', false, async (c: Ctx) => {
     const b = parse(z.object({ service: z.string(), tier: z.enum(['eco', 'comfort', 'pro']).default('eco'), zoneId: z.string(),
@@ -1891,11 +1895,15 @@ export function createApp(d: Deps) {
   const consultTariffAdmin = createConsultTariffAdminRoot(r, {db:d.db,auth},
     {production:isProd,sandbox:config.sandboxInstance}, d.consultTariffAdmin);
 
+  const consultSpecialtyClient=createConsultSpecialtyClientRoot(r,{db:d.db,auth},
+    {production:isProd,sandbox:config.sandboxInstance},d.consultSpecialtyClient);
+
   // Обработчик HTTP ------------------------------------------------------------
   async function handle(req: http.IncomingMessage, res: http.ServerResponse) {
     const requestId = randomUUID();
     const url = new URL(req.url ?? '/', 'http://x');
     if (consultTariffAdmin.owns(req,url.pathname)) return consultTariffAdmin.handle(req,res,url,requestId);
+    if (consultSpecialtyClient.owns(req,url.pathname)) return consultSpecialtyClient.handle(req,res,url,requestId);
     const origin = req.headers.origin;
     const cors: Record<string, string> = { 'x-request-id': requestId };
     if (origin && (config.corsOrigins.includes('*') || config.corsOrigins.includes(origin))) {

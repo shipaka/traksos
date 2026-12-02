@@ -1,4 +1,5 @@
 import { GarageTrailers } from './garageTrailers.tsx';
+import {ConsultSpecialtyPricePreview} from './ConsultSpecialtyPricePreview.tsx';
 import { DiagnosticTimelineContent,type DiagnosticTimelineItem } from './miniTimeline.tsx';
 import { useEffect, useState, type ReactNode } from 'react';
 import { get, post, postOrder, put, patch, del, rub, fmtTime, fmtPhone } from '../api.ts';
@@ -404,6 +405,8 @@ function ConsultForAccount() {
         {!vehicleId && <VehicleFields value={car} onChange={setCar} />}
         <span className="note">Нужна только марка: ответит мастер, который хорошо её знает. Откуда вы звоните — не важно, консультация работает по всей России.</span>
       </Step>
+
+      {pricing.consultSpecialtyPreview===true&&<ConsultSpecialtyPricePreview vehicleId={vehicleId||null}/>}
 
       <Step n={2} id="f-what" title="Что случилось · по желанию">
         <textarea className="field" value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Можно не писать — расскажете мастеру по телефону. Код ошибки, если есть." />
