@@ -59,9 +59,11 @@ fun MiniPublishedReviewPanel(protocol:TruckOfflineProtocol,raw:String,sourceText
     }
     LaunchedEffect(open){
         if(!open)return@LaunchedEffect
+        busy=true;display=null
         try{catalog=withContext(Dispatchers.IO){store.current(System.currentTimeMillis()/1000)}}
         catch(e:CancellationException){throw e}
         catch(_:Exception){catalog=null;message="Действующий каталог недоступен"}
+        finally{busy=false}
     }
     val picker=rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()){uri->
         if(uri!=null&&!busy){
@@ -89,7 +91,7 @@ fun MiniPublishedReviewPanel(protocol:TruckOfflineProtocol,raw:String,sourceText
     val current=catalog?.takeIf{it.currentAt(now)}
     Text(current?.let{"Версия "+it.sequence+" · записей: "+it.rowCount}?: "Нет действующего подписанного каталога")
     Text("Выберите подписанный файл, полученный через разрешённый канал TrakSOS. Встроенный справочник не заменяется.")
-    OutlinedButton(enabled=!busy,onClick={picker.launch(arrayOf("application/octet-stream","application/vnd.traksos.dtc","*/*"))},modifier=Modifier.fillMaxWidth()){
+    OutlinedButton(enabled=!busy,onClick={picker.launch(arrayOf("*/*"))},modifier=Modifier.fillMaxWidth()){
         Text(if(busy)"Проверка…" else "Установить обновление из файла")
     }
     if(message.isNotEmpty())Text(message)
