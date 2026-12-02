@@ -39,3 +39,50 @@ test('live predicate checked before and after without leaking errors',async()=>{
   assert.deepEqual(await root.runConsent(g,()=>true,async()=>{throw Error('private');}),{kind:'unknown'});
   assert.equal(await root.runConsent(g,()=>true,async()=>42),42);
 });
+
+const snapshot={kind:'current',enabled:false,effective:false,revision:0,termsVersion:'v1',acceptedTermsVersion:null,canEnable:true};
+test('write revokes existing hint and blocks new hint until explicit strict readback',async()=>{
+  const root=new MasterNextWorkWorkspaceGate();root.bind(g);root.installHint(g,h);
+  const old=root.captureHintFence();
+  await root.runConsentWrite(g,()=>true,async()=>({kind:'saved'}));
+  assert.equal(root.needsConsentReadback(),true);assert.equal(root.hintAllowed(h),false);assert.equal(old(),false);
+  assert.equal(root.installHint(g,{...h,generation:2}),false);
+  let discovery=0;
+  assert.equal(await root.discoverHint(g,()=>true,async()=>{discovery++;return 1;},()=>null),null);
+  assert.equal(discovery,0);
+  await root.runConsent(g,()=>true,async()=>snapshot);assert.equal(root.needsConsentReadback(),true);
+  await root.runConsentRead(g,()=>true,async()=>({...snapshot,extra:true}));assert.equal(root.needsConsentReadback(),true);
+  assert.deepEqual(await root.runConsentRead(g,()=>true,async()=>snapshot),snapshot);
+  assert.equal(root.needsConsentReadback(),false);assert.equal(old(),false);
+  assert.equal(root.installHint(g,{...h,generation:2}),true);
+});
+test('uncertain write cannot be retried before readback',async()=>{
+  const root=new MasterNextWorkWorkspaceGate();root.bind(g);let calls=0;
+  await root.runConsentWrite(g,()=>true,async()=>{calls++;throw Error('network');});
+  await root.runConsentWrite(g,()=>true,async()=>{calls++;return true;});
+  assert.equal(calls,1);assert.equal(root.needsConsentReadback(),true);
+});
+test('readback fence survives scope replacement and rejects late old response',async()=>{
+  const root=new MasterNextWorkWorkspaceGate();root.bind(g);
+  await root.runConsentWrite(g,()=>true,async()=>({kind:'conflict'}));
+  let finish!:(x:unknown)=>void;
+  const read=root.runConsentRead(g,()=>true,()=>new Promise(r=>{finish=r;}));
+  root.invalidate();const next={...g,generation:2};root.bind(next);finish(snapshot);
+  assert.deepEqual(await read,{kind:'unknown'});assert.equal(root.needsConsentReadback(),true);
+  await root.runConsentRead(next,()=>true,async()=>snapshot);assert.equal(root.needsConsentReadback(),false);
+});
+test('write attempt during earlier read prevents stale readback from clearing fence',async()=>{
+  const root=new MasterNextWorkWorkspaceGate();root.bind(g);
+  let finish!:(x:unknown)=>void,calls=0;
+  const read=root.runConsentRead(g,()=>true,()=>new Promise(r=>{finish=r;}));
+  await root.runConsentWrite(g,()=>true,async()=>{calls++;return true;});
+  finish(snapshot);assert.deepEqual(await read,{kind:'unknown'});assert.equal(calls,0);
+  assert.equal(root.needsConsentReadback(),true);
+  await root.runConsentRead(g,()=>true,async()=>snapshot);assert.equal(root.needsConsentReadback(),false);
+});
+test('late readback beyond caller freshness or live scope cannot release barrier',async()=>{
+  const root=new MasterNextWorkWorkspaceGate();root.bind(g);
+  await root.runConsentWrite(g,()=>true,async()=>({kind:'unknown'}));let live=true;
+  await root.runConsentRead(g,()=>live,async()=>{live=false;return snapshot;});
+  assert.equal(root.needsConsentReadback(),true);
+});
