@@ -4,7 +4,7 @@ import type {ApprovedConsultTariff} from './consultSpecialtyQuotePolicy.ts';
 const record=(x:unknown):x is Record<string,unknown>=>x!==null&&typeof x==='object'&&!Array.isArray(x)&&
   (Object.getPrototypeOf(x)===Object.prototype||Object.getPrototypeOf(x)===null);
 const uuid=(x:unknown):x is string=>typeof x==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(x);
-const auditId=(x:unknown):x is string=>typeof x==='string'&&/^[1-9][0-9]{0,18}$/.test(x)&&BigInt(x)<=9223372036854775807n;
+export const consultTariffAuditId=(x:unknown):x is string=>typeof x==='string'&&/^[1-9][0-9]{0,18}$/.test(x)&&BigInt(x)<=9223372036854775807n;
 const specialty=(x:unknown):x is string=>typeof x==='string'&&/^[a-z][a-z0-9_-]{0,63}$/.test(x)&&!['constructor','prototype','__proto__','consult','tow'].includes(x);
 const amount=(x:unknown):x is number=>typeof x==='number'&&Number.isSafeInteger(x)&&x>0&&x<=2147483647;
 const exact=(x:Record<string,unknown>,keys:string[])=>Object.keys(x).length===keys.length&&keys.every(k=>Object.hasOwn(x,k));
@@ -44,6 +44,21 @@ export type ConsultTariffApprovalConfig=Readonly<{
   /** Explicitly authorized release approvers, not all admin accounts. */
   approvers:readonly string[];
 }>;
+export function consultTariffApprovalConfig(c:ConsultTariffApprovalConfig):{registry:Set<string>;approvers:Set<string>}|null{
+  if(c.enabled!==true||!Array.isArray(c.specialties)||!c.specialties.length||c.specialties.length>128||
+    !c.specialties.every(specialty)||new Set(c.specialties).size!==c.specialties.length||
+    !Array.isArray(c.approvers)||!c.approvers.length||c.approvers.length>128||
+    !c.approvers.every(uuid)||new Set(c.approvers).size!==c.approvers.length)return null;
+  return {registry:new Set(c.specialties),approvers:new Set(c.approvers)};
+}
+export function consultSpecialtyPrices(snapshot:unknown,registry:ReadonlySet<string>):Record<string,number>|null{
+  if(!record(snapshot)||!record(snapshot.consult))return null;
+  const consult=snapshot.consult;
+  if(consult.specialtyEnabled!==true||!record(consult.specialtyPrices))return null;
+  const entries=Object.entries(consult.specialtyPrices);
+  if(!entries.length||entries.length>registry.size||entries.some(([k,v])=>!registry.has(k)||!amount(v)))return null;
+  return Object.fromEntries(entries) as Record<string,number>;
+}
 type AuditRow={id:string;action:string;actor_id:string|null;data:unknown};
 const noTariff:ApprovedConsultTariff=async()=>null;
 
@@ -54,28 +69,21 @@ const noTariff:ApprovedConsultTariff=async()=>null;
  * namespace, and bind to the latest settings.update and exact snapshot digest.
  * Do not enable until audit immutability and writer privileges are enforced. */
 export function approvedConsultTariffFromSettings(c:ConsultTariffApprovalConfig):ApprovedConsultTariff{
-  if(c.enabled!==true||!Array.isArray(c.specialties)||!c.specialties.length||c.specialties.length>128||
-    !c.specialties.every(specialty)||new Set(c.specialties).size!==c.specialties.length||
-    !Array.isArray(c.approvers)||!c.approvers.length||c.approvers.length>128||
-    !c.approvers.every(uuid)||new Set(c.approvers).size!==c.approvers.length)return noTariff;
-  const registry=new Set(c.specialties),approvers=new Set(c.approvers);
+  const config=consultTariffApprovalConfig(c);
+  if(!config)return noTariff;
+  const {registry,approvers}=config;
   return async(q,snapshot,requested)=>{
-    if(!registry.has(requested)||!record(snapshot)||!record(snapshot.consult))return null;
-    const consult=snapshot.consult;
-    if(consult.specialtyEnabled!==true||!record(consult.specialtyPrices))return null;
-    const entries=Object.entries(consult.specialtyPrices);
-    if(!entries.length||entries.length>registry.size||entries.some(([k,v])=>!registry.has(k)||!amount(v))||
-      !Object.hasOwn(consult.specialtyPrices,requested))return null;
-    const prices=Object.fromEntries(entries) as Record<string,number>;
+    const prices=consultSpecialtyPrices(snapshot,registry);
+    if(!prices||!registry.has(requested)||!Object.hasOwn(prices,requested))return null;
     const digest=consultPricingDigest(snapshot);
     if(!digest)return null;
     await q.query('select pg_advisory_xact_lock(hashtext($1))',['traksos-settings:pricing']);
     const stored=await q.one<{value:unknown}>("select value from settings where key='pricing' for share");
     if(!stored||consultPricingDigest(stored.value)!==digest)return null;
     const update=await q.one<{id:string}>("select id::text from audit_log where action='settings.update' and target='pricing' order by id desc limit 1 for share");
-    if(!update||!auditId(update.id))return null;
+    if(!update||!consultTariffAuditId(update.id))return null;
     const approval=await q.one<AuditRow>("select id::text,action,actor_id,data from audit_log where action in ('consult.tariff.approved','consult.tariff.revoked') and target='pricing' order by id desc limit 1 for share");
-    if(!approval||!auditId(approval.id)||BigInt(approval.id)<=BigInt(update.id)||
+    if(!approval||!consultTariffAuditId(approval.id)||BigInt(approval.id)<=BigInt(update.id)||
        approval.action!=='consult.tariff.approved'||!uuid(approval.actor_id)||!approvers.has(approval.actor_id)||
        !record(approval.data)||!exact(approval.data,['settingsAuditId','pricingDigest'])||
        approval.data.settingsAuditId!==update.id||approval.data.pricingDigest!==digest)return null;
