@@ -42,7 +42,7 @@ function fixture(sessions:boolean[]){
     },
     async query(){reads++;return [];},
   };
-  const db={tx:async(fn:any)=>{
+  const db={query:async()=>[{id:'owner',audience:'client'},{id:'worker',audience:'performer'}],tx:async(fn:any)=>{
     try{const result=await fn(q);committed+=staged;return result;}
     finally{staged=0;}
   }} as unknown as Db;
@@ -62,7 +62,7 @@ test('session expires during list: no history returned',async()=>{
   const f=fixture([true,false]);
   await assert.rejects(f.service.list(owner,'order',0,digest),denied);
   assert.equal(f.counts().checks,2);
-  assert.equal(f.counts().reads,2);
+  assert.equal(f.counts().reads,3);
 });
 
 test('revoked session denies send before insertion',async()=>{
