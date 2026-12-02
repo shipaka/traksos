@@ -165,3 +165,19 @@ test('calendar training separates pending proposals, reservations and actual ava
   for(const role of ['insurer','service','inspection','courier','moderator','admin'] as const)
     assert.equal(allowedScenario(role,'calendar-reservation-conflict'),null);
 });
+
+
+test('technical support course explains consent and uncertainty without pretending the feature is always enabled',()=>{
+  for(const role of roles){
+    const item=allowedScenario(role,'app-not-working');
+    assert.ok(item,role+' needs a technical support course');
+    assert.equal(item.steps.length,3);
+    const text=item.steps.map(step=>[step.situation,step.where,step.why,...step.choices.map(c=>c.label+' '+c.feedback)].join(' ')).join(' ');
+    assert.match(text,/Сообщить о проблеме/);
+    assert.match(text,/явное согласие/);
+    assert.match(text,/только при включённой функции/);
+    assert.match(text,/после перезагрузки проверить список обращений/);
+    assert.match(text,/Не меняйте текст/);
+    assert.equal(item.link,'/support/new');
+  }
+});
