@@ -3,16 +3,13 @@ import type {Db,Queryable} from '../db/index.ts';
 import {bad,forbidden,type AuthUser} from '../http/router.ts';
 import {receivingDigest,type ShopReceivingStore} from './shopReceivingStore.ts';
 import {stockReturnPairInput} from './shopStockReturnComposition.ts';
+import {inspectStock,stockReturnPairDigest,hasStockReturnSeal} from './shopStockReturnCommitment.ts';
 
 type Input=z.infer<typeof stockReturnPairInput>;
 type Observation=NonNullable<Awaited<ReturnType<ShopReceivingStore['inspectStockedReturn']>>>;
 const id=z.string().uuid().refine(v=>v===v.toLowerCase());
 const hash=z.string().regex(/^[0-9a-f]{64}$/);
 const revision=z.string().regex(/^[A-Za-z0-9._:-]{1,128}$/);
-const source=z.object({kind:z.literal('received'),receiptRef:id,
-  quantity:z.number().int().min(1).max(9999),reason:z.string().min(1).max(2000)}).strict();
-const rowSchema=z.object({sequence:z.number().int().min(1).max(10000),event_id:id,actor_id:id,
-  at_ms:z.string().regex(/^(0|[1-9][0-9]{0,15})$/).refine(v=>Number.isSafeInteger(Number(v))),payload:z.unknown()}).strict();
 const disclosure=z.object({actorId:id,requestDigest:hash,generation:revision,permitted:z.literal(true)}).strict();
 const confirmation=disclosure.extend({pairDigest:hash,commitmentId:id}).strict();
 type Disclosure=z.infer<typeof disclosure>;
@@ -30,29 +27,6 @@ export interface HistoricalReturnAuthority{
 function exactGrant(raw:unknown,actorId:string,requestDigest:string){
   const g=disclosure.safeParse(raw);
   return g.success&&g.data.actorId===actorId&&g.data.requestDigest===requestDigest?g.data:null;
-}
-async function inspectStock(q:Queryable,input:Input,actorId:string,observation:Observation){
-  const s=input.scope,c=input.stock;
-  const rows=await q.query(`select sequence,event_id,actor_id,at_ms::text as at_ms,payload
-    from fleet_own_stock_events where organization_id=$1 and sku_id=$2 and event_id in ($3,$4)
-    order by sequence limit 3 for share`,[s.organizationId,s.skuId,c.action.stockReceiptEventId,c.eventId]);
-  const p=z.array(rowSchema).length(2).safeParse(rows);
-  if(!p.success)return null;
-  const [original,returned]=p.data;
-  const received=source.safeParse(original.payload);
-  if(!received.success||original.event_id!==c.action.stockReceiptEventId||
-    returned.event_id!==c.eventId||returned.actor_id!==actorId||returned.sequence!==c.expectedVersion+1||
-    original.sequence>=returned.sequence||Number(original.at_ms)>Number(returned.at_ms)||
-    received.data.quantity!==observation.observedQuantity||
-    receivingDigest(returned.payload)!==receivingDigest(c.action))return null;
-  // Canonical source authority must have serialized this reference across all
-  // writers. The query detects inconsistent duplicates but is not a lock.
-  const refs=await q.query<{organization_id:string;sku_id:string;event_id:string}>(`
-    select organization_id,sku_id,event_id from fleet_own_stock_events
-    where payload->>'kind'='supplier_returned' and payload->>'returnRef'=$1 limit 2`,[c.action.returnRef]);
-  if(refs.length!==1||refs[0].organization_id!==s.organizationId||
-    refs[0].sku_id!==s.skuId||refs[0].event_id!==c.eventId)return null;
-  return {original,returned};
 }
 export class ShopStockReturnReceipt{
   constructor(private readonly db:Db,private readonly receiving:Pick<ShopReceivingStore,'inspectStockedReturn'>,
@@ -77,7 +51,8 @@ export class ShopStockReturnReceipt{
       if(!grant)return unresolved;
       const stock=await inspectStock(q,input,actor.id,observed);
       if(!stock)return unresolved;
-      const pairDigest=receivingDigest({format:'shop-stock-return-pair-v1',requestDigest,observed,stock});
+      const pairDigest=stockReturnPairDigest(input,observed,stock);
+      if(!await hasStockReturnSeal(q,observed,pairDigest))return unresolved;
       const proof=confirmation.safeParse(await this.authority.confirm(q,actor,input,observed,grant,pairDigest));
       if(!proof.success||proof.data.actorId!==actor.id||proof.data.requestDigest!==requestDigest||
         proof.data.generation!==grant.generation||proof.data.pairDigest!==pairDigest)return unresolved;
@@ -86,7 +61,8 @@ export class ShopStockReturnReceipt{
       const finalGrant=exactGrant(await this.authority.authorize(q,actor,authorization,input,latest),actor.id,requestDigest);
       if(!finalGrant||finalGrant.generation!==grant.generation)return unresolved;
       const finalStock=await inspectStock(q,input,actor.id,latest);
-      if(!finalStock||receivingDigest(finalStock)!==receivingDigest(stock))return unresolved;
+      if(!finalStock||receivingDigest(finalStock)!==receivingDigest(stock)||
+        !await hasStockReturnSeal(q,latest,pairDigest))return unresolved;
       const finalProof=confirmation.safeParse(await this.authority.confirm(q,actor,input,latest,finalGrant,pairDigest));
       if(!finalProof.success||receivingDigest(finalProof.data)!==receivingDigest(proof.data))return unresolved;
       return {status:'confirmed',orderId:observed.orderId,receivingEventId:observed.returnEventId,
