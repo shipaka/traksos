@@ -3,6 +3,7 @@ import {get,post,put,getToken,ApiError,rub} from '../api.ts';
 import {useMe} from '../ui.tsx';
 import {readPreference,readSave,readPreferenceReceipt,readChoices,readBrowse,moveBrand,newPreferenceRequestId,type Preference,type SaveCommand,type BrowseCommand} from './shopBrandPreferenceView.ts';
 
+import {PersonalPreferencePending,canRetryPersonalPreference} from './shopBrandPreferencePending.ts';
 import {validOrganizationContext,readOrganizationCapability,readOrganizationSave,readOrganizationChoices,readOrganizationBrowse,type ShopOrganizationContext,type OrganizationScope} from './shopOrganizationBrandView.ts';
 
 type Props={organizationContext?:ShopOrganizationContext;category:string;categoryName:string;eligible:boolean;add:(id:string)=>void;cart:Record<string,number>;children:ReactNode};
@@ -38,14 +39,16 @@ function Session(p:Props&{token:string;host?:ShopOrganizationContext}){
   const [query,setQuery]=useState(''),[choiceQuery,setChoiceQuery]=useState(''),[choices,setChoices]=useState<ReturnType<typeof readChoices>>(null);
   const [result,setResult]=useState<ReturnType<typeof readBrowse>>(null);
   const [pending,setPending]=useState<(SaveCommand&{scope?:OrganizationScope})|null>(null);
+  const personalPending=useRef(new PersonalPreferencePending(p.category));
   const alive=useRef(false),epoch=useRef(0),lock=useRef(false),invalid=useRef(false);
   const live=()=>alive.current&&!invalid.current&&getToken()===p.token&&document.visibilityState!=='hidden'&&navigator.onLine!==false;
-  const reset=()=>{
+  const reset=(keepPersonal=false)=>{
+    if(!keepPersonal||p.host||invalid.current||getToken()!==p.token)personalPending.current.clear();
     epoch.current++;lock.current=false;setBusy(false);setPref(null);setOrg(null);setChecked(false);setDraft([]);setEditing(false);
     setRanked(false);setResult(null);setChoices(null);setPending(null);setQuery('');setChoiceQuery('');setMessage('');
   };
   const load=async()=>{
-    reset();if(!live())return;
+    reset(true);if(!live())return;
     const g=epoch.current;
     try{
       if(p.host){
@@ -57,22 +60,33 @@ function Session(p:Props&{token:string;host?:ShopOrganizationContext}){
         }
       }else{
         const data=readPreference(await get<unknown>(path+'?category='+encodeURIComponent(p.category)),p.category);
-        if(live()&&g===epoch.current&&data){setPref(data);setDraft([...data.brands]);}
+        if(live()&&g===epoch.current&&data){
+          setPref(data);
+          const retained=personalPending.current.recover(data);
+          if(retained){
+            setPending(retained);setDraft([...retained.brands]);setEditing(true);
+            setMessage('Есть сохранение без подтверждения. Проверьте его результат перед новыми изменениями.');
+          }else setDraft([...data.brands]);
+        }
       }
-    }catch{/* disabled or denied: never infer a permission */}
+    }catch(e){
+      // Never restore a pending command without a fresh authorized read.
+      if(live()&&g===epoch.current&&e instanceof ApiError&&(e.status===401||e.status===403))
+        personalPending.current.clear();
+    }
     finally{if(live()&&g===epoch.current)setChecked(true);}
   };
   useEffect(()=>{
     alive.current=true;
     const auth=()=>{invalid.current=true;reset();};
-    const visibility=()=>{if(document.visibilityState==='hidden')reset();else void load();};
-    const offline=()=>reset(),online=()=>void load();
+    const visibility=()=>{if(document.visibilityState==='hidden')reset(true);else void load();};
+    const offline=()=>reset(true),online=()=>void load();
     window.addEventListener('traksos-auth-external-change',auth);
     window.addEventListener('traksos-auth-expired',auth);
     window.addEventListener('offline',offline);window.addEventListener('online',online);
     document.addEventListener('visibilitychange',visibility);
     void load();
-    return()=>{alive.current=false;epoch.current++;window.removeEventListener('traksos-auth-external-change',auth);
+    return()=>{alive.current=false;epoch.current++;personalPending.current.clear();window.removeEventListener('traksos-auth-external-change',auth);
       window.removeEventListener('traksos-auth-expired',auth);window.removeEventListener('offline',offline);window.removeEventListener('online',online);
       document.removeEventListener('visibilitychange',visibility);};
   },[]);
@@ -97,16 +111,30 @@ function Session(p:Props&{token:string;host?:ShopOrganizationContext}){
   };
   const save=()=>{
     if(!pref||!canEdit||!live()||lock.current||(p.host&&!org))return;
+    if(!p.host&&pending&&!canRetryPersonalPreference(pref,pending))return;
     let cmd=pending;
     if(!cmd){try{cmd={category:p.category,expectedVersion:pref.version,requestId:newPreferenceRequestId(),brands:[...draft],...(org?{scope:org.scope}:{})};}
       catch{setMessage('Не удалось создать защищённый идентификатор запроса.');return;}}
-    const submitted=cmd;setPending(submitted);setRanked(false);setResult(null);
+    const submitted=cmd;
+    if(!p.host&&!personalPending.current.remember(submitted)){
+      setMessage('Предыдущий запрос ещё не подтверждён.');return;
+    }
+    setPending(submitted);setRanked(false);setResult(null);
     void run(async()=>{
       const data=submitted.scope?readOrganizationSave(await put<unknown>('/api/shop/organization-brand-preferences',submitted),{...submitted,scope:submitted.scope})
         :readSave(await put<unknown>(path,submitted),submitted);
       if(!data)throw Error('invalid acknowledgement');return data;
-    },data=>{setPref(data);setDraft([...data.brands]);setPending(null);setMessage('Настройки подтверждены сервером.');},
+    },data=>{
+      if(!p.host)personalPending.current.clear();
+      setPref(data);setDraft([...data.brands]);setPending(null);setMessage('Настройки подтверждены сервером.');
+    },
     e=>{
+      if(!p.host){
+        // A later rejection need not settle the outcome of an earlier request.
+        // Keep the exact command until a receipt, confirmed response or explicit discard.
+        setMessage('Сохранение не подтверждено. Проверьте его результат или обновите текущие настройки.');
+        return;
+      }
       if(e instanceof ApiError&&e.status===409){setPending(null);setMessage('Настройки изменились. Обновите список перед сохранением.');}
       else if(e instanceof ApiError&&e.status>0&&e.status<500){setPending(null);setMessage('Не удалось сохранить настройки. Проверьте список или обновите его.');}
       else setMessage('Сохранение не подтверждено. Повторите тот же запрос или обновите настройки.');
@@ -124,9 +152,15 @@ function Session(p:Props&{token:string;host?:ShopOrganizationContext}){
         setMessage('Сохранение пока не подтверждено. Это не означает, что оно не выполнено. Можно проверить снова.');
         return;
       }
+      personalPending.current.clear();
       setPref(data.current);setDraft([...data.current.brands]);setPending(null);
       setMessage('Сервер подтвердил сохранение. Показаны текущие настройки.');
     },()=>setMessage('Не удалось проверить сохранение. Результат остаётся неизвестным.'));
+  };
+  const discardPersonalSave=()=>{
+    if(!pending||p.host||!live()||lock.current)return;
+    personalPending.current.clear();
+    void load();
   };
   const browse=(productPage:number,referencePage:number)=>{
     if(!pref||!canBrowse||!pref.brands.length||pending||!live()||lock.current||(p.host&&!org))return;
@@ -139,7 +173,13 @@ function Session(p:Props&{token:string;host?:ShopOrganizationContext}){
       if(!data)throw Error('invalid browse');return data;
     },setResult,()=>{setRanked(false);setResult(null);setMessage(p.host?'Корпоративная выдача недоступна. Обновите права и настройки.':'Приоритетная выдача недоступна. Показан обычный каталог; обновите настройки.');});
   };
-  if(!pref||!live())return p.host?<div className="card note" role="status">{checked?'Настройки автопарка недоступны. Выберите личный режим или обновите контекст компании.':'Проверяем права автопарка…'}</div>:<>{p.children}</>;
+  if(!pref||!live())return p.host?<div className="card note" role="status">{checked?'Настройки автопарка недоступны. Выберите личный режим или обновите контекст компании.':'Проверяем права автопарка…'}</div>:<>
+    {checked&&live()&&personalPending.current.hasPending()&&<section className="card stack">
+      <span className="note" role="status">Не удалось обновить настройки каталога.</span>
+      <button type="button" className="btn ghost small" onClick={()=>void load()}>Повторить загрузку</button>
+    </section>}
+    {p.children}
+  </>;
   const dirty=JSON.stringify(pref.brands)!==JSON.stringify(draft);
   const edit=(next:string[])=>{if(canEdit&&!pending&&!lock.current){setDraft(next);setMessage('');}};
   const pager=(page:number,total:number,change:(n:number)=>void)=><div className="between">
@@ -161,6 +201,12 @@ function Session(p:Props&{token:string;host?:ShopOrganizationContext}){
         <button type="button" className="btn ghost small" disabled={busy} onClick={()=>void load()}>Обновить</button>
       </div>
       {message&&<span className="note" role="status">{message}</span>}
+      {pending&&!p.host&&<div className="stack">
+        <span className="note">Запрос мог быть выполнен. Сброс локальной проверки не отменяет изменение на сервере.</span>
+        {!canRetryPersonalPreference(pref,pending)&&<span className="note">Текущая версия изменилась: доступна проверка результата, но не повторная запись.</span>}
+        <button type="button" className="btn ghost small" disabled={busy} onClick={verifySave}>Проверить сохранение</button>
+        <button type="button" className="btn ghost small" disabled={busy} onClick={discardPersonalSave}>Сбросить локальную проверку и обновить</button>
+      </div>}
       {editing&&canEdit&&<div className="stack">
         <span className="note">Порядок от первого до последнего. До 12 производителей.</span>
         {draft.map((b,i)=><div className="between" key={b}>
@@ -179,8 +225,7 @@ function Session(p:Props&{token:string;host?:ShopOrganizationContext}){
           {choices.capped&&<span className="note">Уточните название для продолжения поиска.</span>}
         </div>}
         <button type="button" className="btn ghost small" disabled={busy||!!pending||!draft.length} onClick={()=>edit([])}>Очистить список</button>
-        {pending&&!p.host&&<button type="button" className="btn ghost small" disabled={busy} onClick={verifySave}>Проверить сохранение</button>}
-        <button type="button" className="btn" disabled={busy||(!pending&&!dirty)} onClick={save}>{pending?'Повторить сохранение':'Сохранить предпочтения'}</button>
+        <button type="button" className="btn" disabled={busy||(!pending&&!dirty)||(!p.host&&!!pending&&!canRetryPersonalPreference(pref,pending))} onClick={save}>{pending?'Повторить сохранение':'Сохранить предпочтения'}</button>
       </div>}
     </section>
     {!ranked?(p.host?<span className="note">Корпоративный просмотр включается отдельно. Заказы и оплата здесь недоступны.</span>:p.children):!result?<div className="card note" role="status">Загружаем приоритетную выдачу…</div>:<div className="stack">
