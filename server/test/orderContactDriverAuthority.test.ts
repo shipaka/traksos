@@ -93,3 +93,23 @@ test('revoked or expiring session, inactive driver and invalid actor deny',async
   assert.equal(await h.read.authorize(h.q,owner,orderId,'arrival',1000),null);
   assert.equal(await h.lifecycle.authorize(h.q,{...owner,sessionHash:'bad'},propose),null);
 });
+
+test('view authority admits exact current owner and driver independently of write or delivery authority',async()=>{
+  const f=fixture();
+  assert.equal((await f.view.authorize(f.q,owner,orderId))?.viewer,'owner');
+  assert.equal((await f.view.authorize(f.q,driver,orderId))?.viewer,'driver');
+  assert.equal(await f.view.authorize(f.q,{...driver,userId:id(99)},orderId),null);
+  assert.equal(await f.view.authorize(f.q,driver,id(99)),null);
+});
+test('view authority denies reassigned driver, inactive arrival, unavailable epoch and final session expiry',async()=>{
+  const f=fixture();f.o.driver_id=id(99);
+  assert.equal(await f.view.authorize(f.q,driver,orderId),null);
+  const g=fixture();g.o.status='completed';
+  assert.equal(await g.view.authorize(g.q,owner,orderId),null);
+  const h=fixture();h.disableEpoch();
+  assert.equal(await h.view.authorize(h.q,owner,orderId),null);
+  const j=fixture();j.dropFinal();
+  assert.equal(await j.view.authorize(j.q,driver,orderId),null);
+  const k=fixture();k.dropDriver();
+  assert.equal(await k.view.authorize(k.q,driver,orderId),null);
+});
