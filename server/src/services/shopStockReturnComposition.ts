@@ -2,6 +2,7 @@ import {z} from 'zod';
 import type {Db,Queryable} from '../db/index.ts';
 import {bad,conflict,forbidden,type AuthUser} from '../http/router.ts';
 import {receivingAppendInput, type ShopReceivingStore} from './shopReceivingStore.ts';
+import {sealStockReturnPair} from './shopStockReturnCommitment.ts';
 import type {SupplierReturnContext} from '../domain/shopSupplierReturn.ts';
 
 const id=z.string().uuid().refine(v=>v===v.toLowerCase());
@@ -73,7 +74,7 @@ function confirmResult(raw:unknown,input:Input,attempt:Attempt):Receipt{
 }
 
 export class ShopStockReturnComposition{
-  constructor(private readonly db:Db,private readonly receiving:Pick<ShopReceivingStore,'prepareStockedReturn'>,
+  constructor(private readonly db:Db,private readonly receiving:Pick<ShopReceivingStore,'prepareStockedReturn'|'inspectStockedReturn'>,
     private readonly acl:ReturnStockAcl,private readonly authority:ReturnSourceAuthority,
     private readonly host:ReturnStockHost,private readonly enabled=false){}
   async append(actor:AuthUser,authorization:string|undefined,raw:unknown):Promise<Receipt>{
@@ -100,7 +101,13 @@ export class ShopStockReturnComposition{
             const value=await work(q);
             // Throw BEFORE the real Db.tx commits if the canonical guard
             // was skipped or either acknowledgement disagrees.
-            return {value,receipt:confirmResult(value,input,attempt)};
+            const receipt=confirmResult(value,input,attempt);
+            const observed=await this.receiving.inspectStockedReturn(q,actor,authorization,input.receiving);
+            const context=attempt.prepared?.context;
+            if(!observed||!context||Object.entries(context).some(([k,v])=>observed[k as keyof typeof context]!==v))
+              throw conflict('supplier_return_pair_incomplete');
+            await sealStockReturnPair(q,input,observed);
+            return {value,receipt};
           }finally{active=undefined;}
         });
         committed.receipt=result.receipt;return result.value;
