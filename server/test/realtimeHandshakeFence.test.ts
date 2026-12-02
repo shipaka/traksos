@@ -20,6 +20,8 @@ type Options = {
   reauthEveryMs?: number;
   handshakeDeadlineMs?: number;
   reauthDeadlineMs?: number;
+  handshakeCapacity?: number;
+  reauthCapacity?: number;
 };
 
 async function fixture(options: Options = {}) {
@@ -47,6 +49,8 @@ async function fixture(options: Options = {}) {
     reauthEveryMs: options.reauthEveryMs ?? 60_000, pingEveryMs: 60_000,
     handshakeDeadlineMs: options.handshakeDeadlineMs,
     reauthDeadlineMs: options.reauthDeadlineMs,
+    handshakeCapacity: options.handshakeCapacity,
+    reauthCapacity: options.reauthCapacity,
   });
   const clients = new Set<WebSocket>();
   await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve));
@@ -241,4 +245,55 @@ test('healthy periodic auth continues without removing an active connection', { 
     assert.equal(f.hub.online(f.initial.id), true);
     assert.ok(checks >= 3);
   } finally { await f.close(); }
+});
+
+test('handshake admission rejects excess work before ticket use and retains timed-out leases', { timeout: 5000 }, async () => {
+  const pending = deferred<AuthUser | null>();
+  const started = deferred<void>();
+  let checks = 0;
+  const f = await fixture({ handshakeCapacity: 1, handshakeDeadlineMs: 200,
+    revalidate: () => {
+      if (++checks === 1) { started.resolve(); return pending.promise; }
+      return Promise.resolve(makeUser());
+    } });
+  try {
+    const first = f.connect('ticket=' + ticket);
+    await started.promise;
+    assert.equal(await f.connect('ticket=' + ticket).outcome, 'closed');
+    assert.equal(f.counts.consume, 1, 'overload cannot consume another ticket');
+    assert.equal(await first.outcome, 'closed');
+    assert.equal(await f.connect('ticket=' + ticket).outcome, 'closed');
+    assert.equal(f.counts.consume, 1, 'timeout is not completion of auth work');
+    pending.resolve(makeUser());
+    await turn();
+    assert.equal(await f.connect('ticket=' + ticket).outcome, 'hello');
+    assert.equal(f.counts.consume, 2);
+    assert.equal(first.sawHello(), false);
+  } finally { pending.resolve(null); await f.close(); }
+});
+
+test('stalled periodic work cannot consume the separate handshake admission lane', { timeout: 5000 }, async () => {
+  const pending = deferred<AuthUser | null>();
+  const started = deferred<void>();
+  let checks = 0;
+  const f = await fixture({ handshakeCapacity: 1, reauthCapacity: 1,
+    reauthEveryMs: 100, reauthDeadlineMs: 1500,
+    revalidate: () => {
+      if (++checks === 2) { started.resolve(); return pending.promise; }
+      return Promise.resolve(makeUser());
+    } });
+  try {
+    const first = f.connect('ticket=' + ticket);
+    assert.equal(await first.outcome, 'hello');
+    await started.promise;
+    const second = f.connect('ticket=' + ticket);
+    assert.equal(await second.outcome, 'hello');
+    const closed = new Promise<number>(resolve => second.ws.once('close', resolve));
+    assert.equal(await closed, 1013, 'busy periodic admission must fail closed');
+    assert.equal(checks, 3, 'excess periodic check must not start');
+    assert.equal(f.hub.online(f.initial.id), true);
+    pending.resolve(makeUser());
+    await turn();
+    assert.equal(first.ws.readyState, WebSocket.OPEN);
+  } finally { pending.resolve(null); await f.close(); }
 });
