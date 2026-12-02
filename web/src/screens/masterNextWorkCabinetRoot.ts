@@ -112,7 +112,7 @@ export class MasterNextWorkCabinetRoot{
   async activate():Promise<boolean>{
     if(!this.canActivate())return false;
     this.invalidate();
-    const epoch=this.epoch;
+    const epoch=this.epoch,selectionEpoch=this.selectionGeneration;
     const current=this.d.scope(),token=this.d.token();
     if(!validScope(current)||!token||!Number.isSafeInteger(epoch))return false;
     const parent=Object.freeze({...current});
@@ -124,7 +124,9 @@ export class MasterNextWorkCabinetRoot{
       this.scope={parent,token,marker};
       const g=this.root.bind(parent.actorId,marker);
       if(!g||!this.liveScope(parent.actorId,marker)){this.invalidate();return false;}
-      this.grant=Object.freeze({...g});this.selectCurrent();return true;
+      this.grant=Object.freeze({...g});
+      if(selectionEpoch===this.selectionGeneration)this.selectCurrent();else this.notify();
+      return true;
     }catch{if(epoch===this.epoch)this.invalidate();return false;}
     finally{this.busy=false;this.notify();}
   }
