@@ -6,7 +6,7 @@ import {decodeObservedLtv,formatLtvRub,formatObservedAverage,ltvCapabilityValid,
 const now=Date.parse('2026-12-01T10:00:00Z');
 const cap:ObservedLtvCapability={scopeKey:'scope',generation:'epoch',sessionToken:'token',releaseId:'release',
   cohortStart:'2026-10-01',cohortEnd:'2026-11-01',observedThrough:'2026-11-30',validUntilMs:now+60_000};
-const dto={status:'observed',methodology:'observed-ltv-v1',releaseId:cap.releaseId,currency:'RUB',
+const dto={status:'observed',methodology:'observed-ltv-v1',releaseId:cap.releaseId,currency:'RUB',scopeKey:cap.scopeKey,generation:cap.generation,
   cohortStart:cap.cohortStart,cohortEnd:cap.cohortEnd,observedThrough:cap.observedThrough,customers:10,
   confirmedFeesMinor:'1201',confirmedRefundsMinor:'200',netRevenueMinor:'1001',
   observedLtv:{numeratorMinor:'1001',denominator:10},attributableCostsMinor:'2000',contributionMinor:'-999'};
@@ -65,4 +65,15 @@ test('late response blocked by session, generation, connection, expiry or rollba
     {foreground:false},{online:false},{nowMs:now+1},{nowMs:now-2}]){
     assert.equal(ltvResultApplicable({...input,...patch}),false);
   }
+});
+
+test('reject a response from another authority generation even for the same report period',()=>{
+  assert.throws(()=>decode({...dto,generation:'other'}),/wrong LTV release/);
+  assert.throws(()=>decode({...dto,scopeKey:'other'}),/wrong LTV release/);
+  const {generation:_removed,...unbound}=dto;
+  assert.throws(()=>decode(unbound),/unexpected LTV fields/);
+  const result=decode();
+  if(result.status!=='observed')throw new Error('not observed');
+  assert.equal(Object.prototype.hasOwnProperty.call(result,'scopeKey'),false);
+  assert.equal(Object.prototype.hasOwnProperty.call(result,'generation'),false);
 });
