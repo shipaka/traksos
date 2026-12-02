@@ -178,10 +178,10 @@ export function StoServiceCatalogEditor(p:Props){
           {canReceipt?<button type="button" className="btn ghost small" disabled={phase==='loading'} onClick={checkReceipt}>Проверить сохранение без повторной записи</button>:
             <span className="note">Проверка квитанции недоступна. Требуется восстановление доступа или помощь ответственного.</span>}
         </div>:<div className="stack"><span role="status">Сервер подтвердил сохранение версии {pending.body.expectedVersion+1}. Обновите каталог для сверки.</span>
-          <button type="button" className="btn ghost small" disabled={!editable||!visible||!catalogSaveMatches(pending,p.scope,visible,performance.now())}
-            onClick={()=>{if(visible&&usable())coordinator.reconcile(p.scope,visible,performance.now());}}>Подтвердить обновлённый каталог</button>
+          <button type="button" className="btn ghost small" disabled={!editable||!visible||(pending.confirmation==='receipt'&&!canReceipt)||!catalogSaveMatches(pending,p.scope,visible,performance.now())}
+            onClick={()=>{if(visible&&usable()&&(pending.confirmation!=='receipt'||receiptAllowed(latest.current)))coordinator.reconcile(p.scope,visible,performance.now());}}>Подтвердить обновлённый каталог</button>
           {visible&&visible.version>pending.body.expectedVersion+1&&<>
-            <span className="note">Уже существует более новая версия {visible.version}. Прежняя версия не будет восстановлена.</span>
+            <span className="note">Уже существует более новая версия {visible.version} · {visible.items.length} позиций. Прежняя версия не будет восстановлена.</span>
             {pending.confirmation!=='receipt'&&canReceipt&&<button type="button" className="btn ghost small" disabled={phase==='loading'} onClick={checkReceipt}>Проверить историческую квитанцию</button>}
             {pending.confirmation==='receipt'&&canReceipt&&editable&&catalogSaveNewerMatches(pending,p.scope,visible,performance.now())&&<>
               <label><input type="checkbox" checked={confirmed} onChange={e=>setConfirmed(e.target.checked)}/>Подтверждаю переход к текущей версии без отката прежних изменений.</label>
