@@ -1,0 +1,284 @@
+{
+  "schema": "traksos.dtc.research-hold.v1",
+  "reviewedAt": "2026-12-02",
+  "sources": {
+    "bhm": {
+      "issuer": "DTNA",
+      "document": "SS 1032728",
+      "dateOnCopy": "2021-05-28",
+      "url": "https://static.nhtsa.gov/odi/tsbs/2017/MC-10195640-0001.pdf",
+      "page": 1,
+      "scope": "BHM production change from April 2016, exact affected software not specified"
+    },
+    "ev": {
+      "issuer": "International / Navistar",
+      "document": "IK2300024 rev.9",
+      "lastModified": "2026-05-18",
+      "url": "https://static.nhtsa.gov/odi/tsbs/2026/MC-11033378-0001.pdf",
+      "scope": "eCE / eMV VCU calibration release notes; not all releases listed as deployed on eMV"
+    },
+    "eac": {
+      "issuer": "Bendix",
+      "document": "SD-08-12000 rev.001",
+      "url": "https://static.nhtsa.gov/odi/tsbs/2024/MC-11009842-0001.pdf",
+      "page": 7
+    }
+  },
+  "rows": [
+    {
+      "source": "bhm",
+      "page": 1,
+      "raw": {
+        "spn": 524280,
+        "fmi": 7
+      },
+      "relatedSpn": [
+        6985
+      ],
+      "topic": "Несогласованное состояние зажигания BHM/CHM",
+      "reason": "software_specific_correction_not_universal_alias",
+      "canonicalKey": null,
+      "publicationAllowed": false
+    },
+    {
+      "source": "bhm",
+      "page": 1,
+      "raw": {
+        "spn": 524281,
+        "fmi": 7
+      },
+      "relatedSpn": [
+        6922
+      ],
+      "topic": "Аппаратный сбой пробуждения",
+      "reason": "software_specific_correction_not_universal_alias",
+      "canonicalKey": null,
+      "publicationAllowed": false
+    },
+    {
+      "source": "bhm",
+      "page": 1,
+      "raw": {
+        "spn": 524282,
+        "fmi": 7
+      },
+      "relatedSpn": [
+        6918
+      ],
+      "topic": "Не обнаружен интеллектуальный переключатель",
+      "reason": "software_specific_correction_not_universal_alias",
+      "canonicalKey": null,
+      "publicationAllowed": false
+    },
+    {
+      "source": "bhm",
+      "page": 1,
+      "raw": {
+        "spn": 524283,
+        "fmi": 7
+      },
+      "relatedSpn": [
+        6919
+      ],
+      "topic": "Дублирующий переключатель",
+      "reason": "software_specific_correction_not_universal_alias",
+      "canonicalKey": null,
+      "publicationAllowed": false
+    },
+    {
+      "source": "bhm",
+      "page": 1,
+      "raw": {
+        "spn": 524284,
+        "fmi": 7
+      },
+      "relatedSpn": [
+        6920
+      ],
+      "topic": "Лишний переключатель",
+      "reason": "software_specific_correction_not_universal_alias",
+      "canonicalKey": null,
+      "publicationAllowed": false
+    },
+    {
+      "source": "bhm",
+      "page": 1,
+      "raw": {
+        "spn": 524285,
+        "fmi": 7
+      },
+      "relatedSpn": [
+        6921
+      ],
+      "topic": "Неопределённая ошибка удержания активного состояния",
+      "reason": "software_specific_correction_not_universal_alias",
+      "canonicalKey": null,
+      "publicationAllowed": false
+    },
+    {
+      "source": "bhm",
+      "page": 1,
+      "raw": {
+        "spn": 524286,
+        "fmi": 7
+      },
+      "relatedSpn": [
+        6955,
+        6954
+      ],
+      "topic": "Два варианта обратной связи EOF; однозначной расшифровки нет",
+      "reason": "ambiguous_service_mapping",
+      "canonicalKey": null,
+      "publicationAllowed": false
+    },
+    {
+      "source": "ev",
+      "page": 2,
+      "raw": {
+        "spn": 523650,
+        "fmi": 7
+      },
+      "release": "V17001",
+      "topic": "Отклонение работы DC/DC 1",
+      "reason": "calibration_release_context_requires_exact_scope_and_code_definition",
+      "canonicalKey": null,
+      "publicationAllowed": false
+    },
+    {
+      "source": "ev",
+      "page": 2,
+      "raw": {
+        "spn": 523651,
+        "fmi": 7
+      },
+      "release": "V17001",
+      "topic": "Отклонение работы DC/DC 2",
+      "reason": "calibration_release_context_requires_exact_scope_and_code_definition",
+      "canonicalKey": null,
+      "publicationAllowed": false
+    },
+    {
+      "source": "ev",
+      "page": 2,
+      "raw": {
+        "spn": 629,
+        "fmi": 14
+      },
+      "release": "V16001",
+      "topic": "В бюллетене отмечено пять дополнительных ошибок, без отдельных соответствий",
+      "reason": "calibration_release_context_requires_exact_scope_and_code_definition",
+      "canonicalKey": null,
+      "publicationAllowed": false
+    },
+    {
+      "source": "ev",
+      "page": 2,
+      "raw": {
+        "spn": 523521,
+        "fmi": 15
+      },
+      "release": "V15001/15002",
+      "topic": "Импульсный зарядный ток HVESS",
+      "reason": "calibration_release_context_requires_exact_scope_and_code_definition",
+      "canonicalKey": null,
+      "publicationAllowed": false
+    },
+    {
+      "source": "ev",
+      "page": 2,
+      "raw": {
+        "spn": 523522,
+        "fmi": 15
+      },
+      "release": "V15001/15002",
+      "topic": "Продолжительный ток рекуперативной зарядки HVESS",
+      "reason": "calibration_release_context_requires_exact_scope_and_code_definition",
+      "canonicalKey": null,
+      "publicationAllowed": false
+    },
+    {
+      "source": "ev",
+      "page": 2,
+      "raw": {
+        "spn": 523580,
+        "fmi": 31
+      },
+      "release": "V14001",
+      "topic": "Неисправность насоса охлаждения",
+      "reason": "calibration_release_context_requires_exact_scope_and_code_definition",
+      "canonicalKey": null,
+      "publicationAllowed": false
+    },
+    {
+      "source": "ev",
+      "page": 2,
+      "raw": {
+        "spn": 523538,
+        "fmi": 13
+      },
+      "release": "V14001",
+      "topic": "Нарушение калибровки тяговой системы",
+      "reason": "calibration_release_context_requires_exact_scope_and_code_definition",
+      "canonicalKey": null,
+      "publicationAllowed": false
+    },
+    {
+      "source": "ev",
+      "page": 2,
+      "raw": {
+        "spn": 523585,
+        "fmi": 9
+      },
+      "release": "V11000",
+      "topic": "Нарушение периодичности обмена BMS по A-CAN",
+      "reason": "calibration_release_context_requires_exact_scope_and_code_definition",
+      "canonicalKey": null,
+      "publicationAllowed": false
+    },
+    {
+      "source": "ev",
+      "page": 1,
+      "raw": {
+        "spn": 5919,
+        "fmi": 1
+      },
+      "release": "V18002",
+      "topic": "Указано исправление ложного срабатывания при HV-зарядке, название ошибки отсутствует",
+      "reason": "calibration_release_context_requires_exact_scope_and_code_definition",
+      "canonicalKey": null,
+      "publicationAllowed": false
+    },
+    {
+      "source": "ev",
+      "page": 1,
+      "raw": {
+        "spn": 5919,
+        "fmi": 2
+      },
+      "release": "V18002",
+      "topic": "Указано исправление ложного срабатывания при HV-зарядке, название ошибки отсутствует",
+      "reason": "calibration_release_context_requires_exact_scope_and_code_definition",
+      "canonicalKey": null,
+      "publicationAllowed": false
+    },
+    {
+      "source": "eac",
+      "page": 7,
+      "raw": {
+        "spn": "521611u",
+        "fmi": 15
+      },
+      "topic": "Длительная работа компрессора, возможна влага в ресиверах",
+      "reason": "non_numeric_spn_as_printed_requires_confirmation",
+      "canonicalKey": null,
+      "publicationAllowed": false
+    }
+  ],
+  "summary": {
+    "rows": 18,
+    "bhm": 7,
+    "ev": 10,
+    "eac": 1,
+    "publicationAllowed": 0
+  }
+}
