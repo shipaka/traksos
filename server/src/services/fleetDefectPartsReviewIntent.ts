@@ -56,8 +56,9 @@ export class FleetDefectPartsReviewIntent{
     const intentId=randomUUID();
     const result=await q.one<{id:string}>(`insert into fleet_defect_part_review_intents
       (id,organization_id,owner_id,vehicle_id,sheet_id,revision,actor_id,membership_id,vehicle_scope_id,
-       session_hash,request_id,command_hash,action,approval,expires_at)
-      values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,clock_timestamp()+interval '5 minutes')
+       session_hash,request_id,command_hash,action,approval,created_at,expires_at)
+      select $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,stamp.at,stamp.at+interval '5 minutes'
+      from (select clock_timestamp() as at) stamp
       returning id`,[intentId,...keys(s),sessionHash,c.requestId,commandHash(s,sessionHash,c,c.action),c.action,a]);
     if(result?.id!==intentId)throw new Error('intent_insert_unconfirmed');
     if(!await this.allowed(q,s,sessionHash,'append'))throw forbidden();
