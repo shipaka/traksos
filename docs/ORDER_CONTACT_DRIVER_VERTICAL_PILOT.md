@@ -61,7 +61,7 @@ It builds independent expected function-source hash from candidate SQL and inser
 a fresh random marker. It creates a second actual createApp handler with explicit
 pilot config. It checks full invitation/accept/revoke/retry, owner/driver controls,
 no generic order access, foreign scope and role denial, duplicate-key rejection,
-assignment transfer/return and gate invalidation. Existing HTTP routes retain ACL.
+assignment transfer/return and gate invalidation. It also exercises simultaneous competing proposals, exact concurrent replay, durable atomic withdrawal reservation and session revocation. Existing HTTP routes retain ACL. Separate inbox fixtures cover complete/expired/old history, overflow, role and final scope denial, and atomic counter rollback.
 
 Candidate DDL is NOT in server/migrations. Readiness is an isolated catalog and
 identity check, not production schema/ACL/restore certification. Disposable test

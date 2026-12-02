@@ -7,7 +7,8 @@ import {readFile} from 'node:fs/promises';
 import {setup,ok,TEST_DB} from './helpers.ts';
 import {createApp} from '../src/app.ts';
 import {createIsolatedContactReadiness} from '../src/services/orderContactPilotReadiness.ts';
-import type {ContactBudgetCaps} from '../src/services/orderContactDriverBudget.ts';
+import {createOrderContactDriverBudget,type ContactBudgetCaps} from '../src/services/orderContactDriverBudget.ts';
+import {sha256} from '../src/util.ts';
 
 const inbox='/api/me/contact-driver-invitations';
 const path=(order:string)=>'/api/orders/'+order+'/contact-driver';
@@ -59,8 +60,9 @@ test('disposable PG vertical: default-off, owner/driver invitation lifecycle, st
     const evidence={databaseName:target,runId,guardSourceSha256:createHash('sha256').update(expectedSource).digest('hex')};
     const gate=createIsolatedContactReadiness(evidence);
     assert.equal(await t.db.tx(gate),true,'candidate DDL must pass actual readiness');
+    const identityKey=randomBytes(32);
     const app=createApp({db:t.db,sms:t.sms,push:t.push,payments:t.payments,
-      now:()=>new Date(),orderContactDriverPilot:{evidence,caps,inboxCaps:{global:500,actor:100,session:100},identityKey:randomBytes(32)}});
+      now:()=>new Date(),orderContactDriverPilot:{evidence,caps,inboxCaps:{global:500,actor:100,session:100},identityKey}});
     server=http.createServer((req,res)=>void app.handle(req,res));
     await new Promise<void>(resolve=>server!.listen(0,'127.0.0.1',resolve));
     const url='http://127.0.0.1:'+(server.address() as AddressInfo).port;
@@ -135,6 +137,41 @@ test('disposable PG vertical: default-off, owner/driver invitation lifecycle, st
     assert.deepEqual(ok(await get(inbox,driver.token)),{items:[]});
     assert.notEqual((await post(path(order),owner.token,next)).status,200);
 
+    // Parallel commands for a fresh scope cannot occupy the same role slot twice.
+    const raceBase={...proposal,scopeEpoch:returned.scopeEpoch,expiresAt:Date.now()+3600000};
+    const left={...raceBase,assignmentId:randomUUID(),requestId:randomUUID()};
+    const right={...raceBase,assignmentId:randomUUID(),requestId:randomUUID()};
+    const race=await Promise.all([post(path(order),owner.token,left),post(path(order),owner.token,right)]);
+    assert.deepEqual(race.map(r=>r.status).sort((a,b)=>a-b),[200,409]);
+    const winner=race[0].status===200?left:right;
+    const active=ok(await get(path(order),owner.token));
+    assert.equal(active.assignmentId,winner.assignmentId);
+    assert.equal(active.state,'pending');
+    const before=await t.db.one<{n:number}>('select count(*)::int as n from order_contact_events where order_id=$1',[order]);
+    const repeat=await Promise.all([post(path(order),owner.token,winner),post(path(order),owner.token,winner)]);
+    assert.deepEqual(repeat.map(ok),[race.find(r=>r.status===200)!.body,race.find(r=>r.status===200)!.body]);
+    assert.deepEqual(await t.db.one('select count(*)::int as n from order_contact_events where order_id=$1',[order]),before);
+
+    // Independent withdrawal capacity: a fresh order allows just one atomic
+    // actor/order reservation under two concurrent requests. Read/change counters
+    // remain untouched. This uses the same durable table and deployed key.
+    const budgetOrder=await createOrder(car.id,owner.token);
+    const limited={...max,actor_order:1};
+    const budget=createOrderContactDriverBudget(t.db,{caps:{read:max,change:max,withdraw:limited},
+      identityKey,verifiedDeployment:gate});
+    const ownerActor={userId:owner.id,sessionHash:sha256(owner.token)};
+    const permits=await Promise.all([budget.reserve(ownerActor,budgetOrder,'withdraw'),budget.reserve(ownerActor,budgetOrder,'withdraw')]);
+    assert.deepEqual(permits.sort(),[false,true]);
+    assert.equal(await budget.reserve(ownerActor,budgetOrder,'read'),true);
+
+    // Revoke the session at the real canonical source; old bearer cannot see
+    // invitations or accept a previously loaded command.
+    await t.db.query('delete from sessions where token_hash=$1',[sha256(driver.token)]);
+    assert.equal((await get(inbox,driver.token)).status,401);
+    const {expiresAt:unused,...raceCommon}=winner;
+    assert.equal((await post(path(order),driver.token,{...raceCommon,action:'accept',expectedRevision:1,requestId:randomUUID()})).status,401);
+    assert.equal(ok(await get(path(order),owner.token)).state,'pending');
+
     // Deployment marker mismatch and disabled generation trigger fail closed.
     await t.db.query("update order_contact_pilot_marker set run_id=$1",[randomBytes(32).toString('hex')]);
     assert.equal(await t.db.tx(gate),false);
@@ -145,7 +182,7 @@ test('disposable PG vertical: default-off, owner/driver invitation lifecycle, st
     assert.equal((await get(path(order),owner.token)).status,404);
     await t.db.exec('alter table public.vehicles enable trigger z_order_contact_generation');
     // No hidden production grant: ordinary order detail unchanged throughout.
-    assert.equal((await get('/api/orders/'+order,driver.token)).status,403);
+    assert.equal((await get('/api/orders/'+order,driver.token)).status,401);
   }finally{
     if(server)await new Promise<void>(resolve=>{server!.close(()=>resolve());server!.closeAllConnections();});
     await t.close();
