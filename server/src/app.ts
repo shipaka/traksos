@@ -378,7 +378,8 @@ export function createApp(d: Deps) {
   r.get('/api/me', true, async (c: AuthedCtx) => {
     const profile=await profiles.me(c.user);
     return {...profile,...(fleetStaffPilotEnabled?{fleetStaffPilotEnabled:true}:{}),
-      ...(leaseOwnerPilot?{fleetLeaseOwnerPilotEnabled:true}:{})};
+      ...(leaseOwnerPilot&&!leaseOwnerPilot.status().closed&&c.user.owner_id===null&&
+        c.user.roles.length===1&&c.user.roles[0]==='client'?{fleetLeaseOwnerPilotEnabled:true}:{})};
   });
   r.patch('/api/me', true, async (c: AuthedCtx) => {
     await profiles.updateMe(c.user.id, parse(z.object({

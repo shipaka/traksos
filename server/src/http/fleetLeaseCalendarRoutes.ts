@@ -55,7 +55,7 @@ export function registerFleetLeaseCalendarRoutes(r:Router,db:Db,options:LeaseCal
     // No actor, organization, revision or policy accepted from the request.
     if(c.rawBody!==''||c.body!=null&&Object.keys(c.body).length>0)throw bad('lease_calendar_query');
     const {from,to}=parseLeaseCalendarQuery(c.query);
-    const binding=capability?.bind(identity,c.req.headers['x-traksos-lease-binding'],authority);
+    const binding=capability?.bind(identity,c.req.headers['x-traksos-lease-binding']);
     if(capability&&!binding)throw forbidden();
     await live(identity);
     gate();

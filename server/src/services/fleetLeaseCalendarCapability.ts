@@ -26,9 +26,10 @@ export function createFleetLeaseCalendarCapability(db:Db,authority:LeaseCalendar
     typeof o.now!=='function'||typeof o.allow!=='function')throw Error('lease calendar capability configuration');
   const key=Buffer.from(o.key),deployment=o.deploymentId,ttl=o.ttlMs,clock=o.now,allow=o.allow;
   function gate(){try{return allow()===true;}catch{return false;}}
+  const digest=(domain:string,parts:string[])=>createHmac('sha256',key).update(JSON.stringify([domain,deployment,...parts])).digest('hex');
+  const sessionDigest=(c:LeaseCalendarSession)=>digest('calendar-session-v1',[c.actorId,c.sessionHash]);
   function derive(c:LeaseCalendarSession,s:LeaseCalendarScope){
-    const digest=(domain:string,parts:string[])=>createHmac('sha256',key).update(JSON.stringify([domain,deployment,...parts])).digest('hex');
-    return {sessionEpoch:digest('calendar-session-v1',[c.actorId,c.sessionHash]),
+    return {sessionEpoch:sessionDigest(c),
       scopeEpoch:digest('calendar-scope-v1',[c.actorId,c.sessionHash,s.organizationId,s.authorityEpoch,s.snapshotRevision])};
   }
   return {
@@ -57,9 +58,10 @@ export function createFleetLeaseCalendarCapability(db:Db,authority:LeaseCalendar
           today:first.today,validForMs:ttl-(end-start)};
       }catch{return null;}
     },
-    bind(caller:LeaseCalendarSession,raw:unknown,a:LeaseCalendarAuthority):LeaseCalendarAuthority|null{
+    bind(caller:LeaseCalendarSession,raw:unknown):LeaseCalendarAuthority|null{
       if(!valid(caller)||!gate()||typeof raw!=='string'||! /^[0-9a-f]{64}\.[0-9a-f]{64}$/.test(raw))return null;
       const c=Object.freeze({...caller}),[session,scope]=raw.split('.');
+      if(!eq(sessionDigest(c),session))return null;
       function matches(s:LeaseCalendarScope){
         if(!gate()||!scopeValid(s))return false;
         const d=derive(c,s);return eq(d.sessionEpoch,session)&&eq(d.scopeEpoch,scope);
@@ -67,8 +69,8 @@ export function createFleetLeaseCalendarCapability(db:Db,authority:LeaseCalendar
       function same(who:LeaseCalendarSession){return who.actorId===c.actorId&&who.sessionHash===c.sessionHash;}
       return {
         async read(q,who){if(!same(who)||!gate())return null;
-          const e=await a.read(q,c);return e&&matches(e.scope)?e:null;},
-        async stillCurrent(q,who,s){return same(who)&&matches(s)&&await a.stillCurrent(q,c,s)===true&&matches(s);}
+          const e=await authority.read(q,c);return e&&matches(e.scope)?e:null;},
+        async stillCurrent(q,who,s){return same(who)&&matches(s)&&await authority.stillCurrent(q,c,s)===true&&matches(s);}
       };
     }
   };
