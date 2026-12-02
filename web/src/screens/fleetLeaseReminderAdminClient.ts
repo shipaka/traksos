@@ -12,7 +12,7 @@ function day(v:unknown):v is string{
 export function decodeLeaseReminderHealth(raw:unknown):LeaseReminderHealth|null{
   if(!raw||typeof raw!=='object'||Array.isArray(raw))return null;
   const r=raw as Record<string,unknown>;
-  if(Object.keys(r).length!==8||!day(r.businessDay)||!fields.every(f=>Object.hasOwn(r,f)&&count(r[f])))return null;
+  if(Object.keys(r).length!==8||!day(r.businessDay)||!fields.every(f=>Object.prototype.hasOwnProperty.call(r,f)&&count(r[f])))return null;
   const v={businessDay:r.businessDay,total:r.total as number,pending:r.pending as number,running:r.running as number,
     done:r.done as number,exhausted:r.exhausted as number,ready:r.ready as number,expired:r.expired as number};
   return v.total===v.pending+v.running+v.done+v.exhausted&&v.ready<=v.pending&&v.expired<=v.running?v:null;
@@ -44,7 +44,8 @@ export class FleetLeaseReminderAdminClient{
     try{const p=this.d.identity();if(!this.disposed&&this.d.available()===true&&valid(p))next={...p};}catch{/* deny */}
     if(!same(this.current,next)&&(this.current!==null||next!==null)){this.clear();this.current=next;}
     if(this.value){
-      const t=this.d.now();if(!Number.isFinite(t)||t>=this.expiresAt||t<this.expiresAt-30_000)this.value=null;
+      try{const t=this.d.now();if(!Number.isFinite(t)||t>=this.expiresAt||t<this.expiresAt-30_000)this.value=null;}
+      catch{this.value=null;}
     }
     return next;
   }
@@ -62,7 +63,7 @@ export class FleetLeaseReminderAdminClient{
   bind(){
     const view=this.view(),generation=this.generation;
     return {view,refresh:async()=>view.status!=='hidden'&&view.status!=='loading'&&
-      generation===this.generation?this.refresh():false};
+      !!this.observe()&&generation===this.generation?this.refresh():false};
   }
   async refresh():Promise<boolean>{
     const expected=this.observe();
@@ -74,7 +75,8 @@ export class FleetLeaseReminderAdminClient{
     try{
       const origin=new URL(this.d.origin),base=new URL(this.d.apiBase||this.d.origin,this.d.origin);
       if(origin.protocol!=='https:'||origin.origin!==this.d.origin||base.origin!==origin.origin||
-        base.username||base.password||base.pathname!=='/'||base.search||base.hash||!guard())return false;
+        base.username||base.password||base.pathname!=='/'||base.search||base.hash)throw Error('health unavailable');
+      if(!guard())return false;
       this.emit();if(!guard())return false;
       const response=await this.d.fetch(origin.origin+path,{method:'GET',headers:{authorization:'Bearer '+expected.token,
         accept:'application/json'},cache:'no-store',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal:abort.signal});
@@ -84,7 +86,7 @@ export class FleetLeaseReminderAdminClient{
       const v=decodeLeaseReminderHealth(JSON.parse(raw)),now=this.d.now();
       if(!v||!Number.isFinite(now)||!guard())throw Error('health unavailable');
       this.value=v;this.expiresAt=now+30_000;return true;
-    }catch{if(this.generation===generation&&same(expected,this.observe()))this.failed=true;return false;}
+    }catch{if(same(expected,this.observe())&&this.generation===generation)this.failed=true;return false;}
     finally{clearTimeout(timer);this.abort=null;this.busy=false;this.emit();}
   }
 }
