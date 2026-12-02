@@ -17,7 +17,7 @@ const scope:LocationDecisionScope={orderId,proposalId,actorId:ownerId,sessionHas
 const cmd={requestId:'request-01',proposalDigest:p.digest,action:'approve'} as const;
 
 function fixture(options:{enabled?:boolean;driver?:'pg'|'mini';foreign?:boolean;epoch?:string;deny?:boolean;
-  clock?:string[];count?:number;applied?:string;retired?:string;failCount?:boolean}={}){
+  clock?:string[];count?:number;applied?:string;retired?:string;failCount?:boolean;sessionExpiry?:number}={}){
   const calls:string[]=[];
   let events:Record<string,unknown>[]=[];
   let count=options.count??0;
@@ -50,7 +50,7 @@ function fixture(options:{enabled?:boolean;driver?:'pg'|'mini';foreign?:boolean;
   }} as Db;
   const policy:LocationDecisionPolicy=async(_,s)=>{
     calls.push('policy');if(options.deny)return null;
-    return {epoch:options.epoch??'epoch-1',order:structuredClone(o),quote:structuredClone(quote),
+    return {sessionExpiresAtMs:options.sessionExpiry??999999,epoch:options.epoch??'epoch-1',order:structuredClone(o),quote:structuredClone(quote),
       authority:{verified:true,actorId:s.actorId,role:s.actorId===ownerId?'owner':'performer',
         orderId,orderRevision:o.revision,proposalDigest:p.digest}};
   };
@@ -104,4 +104,10 @@ test('bad DB clock and expired proposal never append',async()=>{
   const f=fixture({clock:['bad']});await assert.rejects(f.store.record(scope,cmd),/clock_invalid/);
   const expired=fixture({clock:['1000']});assert.equal((await expired.store.record(scope,cmd)).kind,'blocked');
   assert.ok(!expired.calls.includes('insert'));
+});
+
+test('session expiry during decision write rolls back both rows',async()=>{
+  const f=fixture({sessionExpiry:500,clock:['400','500']});
+  await assert.rejects(f.store.record(scope,cmd),/expired_during_write/);
+  assert.equal(f.count(),0);assert.equal(f.events().length,0);
 });
