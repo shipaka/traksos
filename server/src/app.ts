@@ -189,7 +189,7 @@ export function createApp(d: Deps) {
   centers.onDispute = (p) => moderation.open({ kind: 'dispute', title: p.title, text: p.text, openedBy: p.userId, targetId: p.targetId, bookingId: p.bookingId, ticketId: p.ticketId, priority: 1 });
 
   const r = new Router();
-  registerFleetStaffPilotRoutes(r,d.db,d.fleetStaffPilotEnabled===true,notifier);
+  const fleetStaffPilotEnabled=registerFleetStaffPilotRoutes(r,d.db,d.fleetStaffPilotEnabled===true,notifier);
   const roadConnectivityRegistered=registerRoadConnectivityRoutes(r,d.db,d.roadConnectivityPolicy,now);
   const roadConnectivitySharingRegistered=roadConnectivityRegistered&&d.roadConnectivityPolicy?.shareWithPerformer===true;
   if (d.stoRepairRevisionsEnabled === true) registerStoRepairRevisionRoutes(r, d.db);
@@ -368,7 +368,10 @@ export function createApp(d: Deps) {
   });
 
   // Профиль ------------------------------------------------------------------
-  r.get('/api/me', true, (c: AuthedCtx) => profiles.me(c.user));
+  r.get('/api/me', true, async (c: AuthedCtx) => {
+    const profile=await profiles.me(c.user);
+    return fleetStaffPilotEnabled ? {...profile,fleetStaffPilotEnabled:true} : profile;
+  });
   r.patch('/api/me', true, async (c: AuthedCtx) => {
     await profiles.updateMe(c.user.id, parse(z.object({
       name: z.string().min(1).max(100).optional(), companyName: z.string().max(200).nullish(), companyInn: z.string().nullish(),

@@ -21,6 +21,7 @@ test('staff pilot: ordinary login, addressed invitation, real assigned vehicles,
     assert.equal((await api('GET',pa+'/vehicles',mechanic)).status,403);
     assert.equal((await api('GET',pa+'/manage',stranger)).status,403);
     assert.equal((await t.api('GET',root)).status,401);
+    assert.equal(ok(await api('GET','/api/me',mechanic)).fleetStaffPilotEnabled,true);
     const invite=ok(await api('POST',pa+'/invite',a,{phone:'+79996664603'}));
     assert.equal((await api('POST',root+'/invitations/'+invite.id+'/accept',stranger,{})).status,404);
     assert.equal(ok(await api('GET',root,mechanic)).invitations[0].id,invite.id);
@@ -55,6 +56,7 @@ test('staff pilot default off: discovery hidden, no privileged routes',{timeout:
   const t=await setup();
   try{
     const a=await t.login('+79996664611');
+    assert.equal(ok(await t.api('GET','/api/me',undefined,a.token)).fleetStaffPilotEnabled,undefined);
     assert.deepEqual(ok(await t.api('GET','/api/fleet/staff',undefined,a.token)),{enabled:false,contexts:[],invitations:[]});
     assert.equal((await t.api('POST','/api/fleet/staff/invitations/00000000-0000-0000-0000-000000000001/accept',{},a.token)).status,404);
   }finally{await t.close();}

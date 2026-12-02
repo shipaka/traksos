@@ -20,6 +20,7 @@ export function useFleetStaffLink(accountId:string|null){
   const key=accountId&&token?accountId+':'+token:'';
   const [state,setState]=useState<{key:string;show:boolean}>({key:'',show:false});
   useEffect(()=>{
+    if(!key)return;
     let alive=true,seq=0;
     const hide=()=>{seq++;if(alive)setState({key,show:false});};
     const refresh=async()=>{
