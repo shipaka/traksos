@@ -1,16 +1,30 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import type { Db, Queryable } from '../src/db/index.ts';
+import { config } from '../src/config.ts';
 import type { CounterpartyInvoiceGrantRequest } from '../src/services/counterpartyInvoiceAccess.ts';
 import { invoiceReviewSnapshotDigest, readPgCounterpartyInvoiceGrant, applyPgInvoiceGrant,
   invoiceGrantCommandDigest, type InvoiceGrantCommand, type InvoiceGrantApproval } from '../src/services/counterpartyInvoiceGrantStore.ts';
 const id=(n:number)=>'00000000-0000-4000-8000-'+String(n).padStart(12,'0');
+const canonical={paymentId:id(2),orderId:id(3),payerId:id(4),buyerInn:'1234567890',
+  invoiceNumber:'TS-1',historicalPayerId:null,buyerSnapshot:null,snapshotIdentity:null};
 const target:CounterpartyInvoiceGrantRequest={actorId:id(1),sessionHash:'a'.repeat(64),paymentId:id(2),
-  orderId:id(3),scopeId:id(4),counterpartyId:'tochka-invoice:'+id(2),snapshotDigest:'b'.repeat(64)};
+  orderId:id(3),scopeId:id(4),counterpartyId:'tochka-invoice:'+id(2),snapshotDigest:invoiceReviewSnapshotDigest(canonical)};
+const phone='+79990000001';
+const originalPhones=[...config.adminPhones];
+test.before(()=>{config.adminPhones.splice(0,config.adminPhones.length,phone);});
+test.after(()=>{config.adminPhones.splice(0,config.adminPhones.length,...originalPhones);});
 const command:InvoiceGrantCommand={target,expectedEpoch:'0',action:'issue',expiresAt:'2026-12-01T10:10:00.000Z',approvalId:id(5)};
 const approve:InvoiceGrantApproval=async(_q,c)=>({approvalId:c.approvalId,commandDigest:invoiceGrantCommandDigest(c)});
-function fake(one:(sql:string,p:unknown[])=>Promise<unknown>,driver:Db['driver']='pg'){
-  const q={one} as Queryable;
+type Guard=(sql:string,p:unknown[])=>Promise<unknown>;
+const defaultGuard:Guard=async(sql)=>{
+  if(sql.includes('from users'))return {phone,roles:['admin']};
+  if(sql.includes('from sessions'))return {ok:1};
+  if(sql.includes('from tochka_invoice_documents'))return {...canonical};
+  throw Error('Unexpected guard query');
+};
+function fake(one:(sql:string,p:unknown[])=>Promise<unknown>,driver:Db['driver']='pg',guard:Guard=defaultGuard){
+  const q={one:async(sql:string,p:unknown[])=>/from (users|sessions|tochka_invoice_documents)/.test(sql)?guard(sql,p):one(sql,p)} as Queryable;
   return {driver,tx:async<T>(fn:(q:Queryable)=>Promise<T>)=>fn(q)} as Db;
 }
 test('snapshot digest changes for any historical identity field',()=>{
@@ -68,4 +82,40 @@ test('wrong acknowledgement and commit error do not report success',async()=>{
   const db=fake(async()=>({epoch:'1'}));
   db.tx=async()=>{throw Error('commit failed');};
   await assert.rejects(applyPgInvoiceGrant(db,command,approve),/commit failed/);
+});
+
+test('issuance locks exact canonical recipient and document before and after independent approval',async()=>{
+  const sequence:string[]=[];
+  const guard:Guard=async(sql,p)=>{
+    assert.match(sql,/for share/);
+    if(sql.includes('from users')){sequence.push('user');assert.deepEqual(p,[target.actorId]);}
+    if(sql.includes('from sessions')){sequence.push('session');assert.deepEqual(p,[target.actorId,target.sessionHash]);}
+    if(sql.includes('from tochka_invoice_documents')){sequence.push('document');assert.deepEqual(p,[target.paymentId]);}
+    return defaultGuard(sql,p);
+  };
+  const db=fake(async()=>{sequence.push('write');return {epoch:'1'};},'pg',guard);
+  assert.equal(await applyPgInvoiceGrant(db,command,async(q,c)=>{sequence.push('approval');return approve(q,c);}), '1');
+  assert.deepEqual(sequence,['user','session','document','approval','user','session','document','write']);
+});
+test('stale or absent canonical document and expired recipient do not consume approval',async()=>{
+  let approvals=0,writes=0;
+  const a:InvoiceGrantApproval=async(q,c)=>{approvals++;return approve(q,c);};
+  for(const stale of [null,{...canonical,orderId:id(8)},{...canonical,payerId:id(9)},{...canonical,buyerInn:'1234567891'}]){
+    const db=fake(async()=>{writes++;return {epoch:'1'};},'pg',async(sql,p)=>
+      sql.includes('from tochka_invoice_documents')?stale:defaultGuard(sql,p));
+    await assert.rejects(applyPgInvoiceGrant(db,command,a),/target changed/);
+  }
+  const expired=fake(async()=>{writes++;return {epoch:'1'};},'pg',async(sql,p)=>
+    sql.includes('from sessions')?null:defaultGuard(sql,p));
+  await assert.rejects(applyPgInvoiceGrant(expired,command,a),/Нет доступа/);
+  assert.equal(approvals,0);assert.equal(writes,0);
+});
+test('expiry after approval aborts issue but exact independently approved revoke remains possible',async()=>{
+  let expired=false,writes=0;
+  const guard:Guard=async(sql,p)=>expired&&sql.includes('from sessions')?null:defaultGuard(sql,p);
+  const db=fake(async()=>{writes++;return {epoch:'2'};},'pg',guard);
+  await assert.rejects(applyPgInvoiceGrant(db,command,async(q,c)=>{expired=true;return approve(q,c);}),/Нет доступа/);
+  assert.equal(writes,0);
+  assert.equal(await applyPgInvoiceGrant(db,{...command,expectedEpoch:'1',action:'revoke',expiresAt:null},approve),'2');
+  assert.equal(writes,1);
 });
