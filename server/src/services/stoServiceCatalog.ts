@@ -92,6 +92,19 @@ export const lockedStoServiceCatalog:StoCatalogProvider=async(q:Queryable,reques
   return decodeStoServiceCatalog(row,request.centerId);
 };
 
+export type StoCatalogReceiptScope=Readonly<{
+  actorId:string;sessionHash:string;centerId:string;requestKey:string;expectedVersion:number;
+}>;
+/** Independent historical disclosure policy. Current ownership alone is not
+ * proof of continuous entitlement to historical revisions. */
+export interface StoCatalogReceiptAuthority{
+  authorize(q:Queryable,scope:StoCatalogReceiptScope):Promise<boolean>;
+}
+export type StoCatalogReceipt=Readonly<
+  {kind:'not_observed';centerId:string}|
+  {kind:'observed';centerId:string;requestKey:string;revision:string;fingerprint:string}
+>;
+
 export class StoServiceCatalog{
   constructor(private db:Db){}
   private async session(q:Queryable,user:AuthUser,hash:string){
@@ -114,6 +127,27 @@ export class StoServiceCatalog{
       const snapshot=row?decodeStoServiceCatalog(row,centerId):null;
       await this.session(q,user,hash);
       return {centerId,snapshot,fingerprint:row?.fingerprint??null};
+    });
+  }
+  /** Lookup only: never calls replace, appends or reserves a request key. */
+  async receipt(user:AuthUser,hash:string,centerId:string,raw:unknown,authority:StoCatalogReceiptAuthority):Promise<StoCatalogReceipt>{
+    const p=command.safeParse(raw);if(!p.success)throw bad('sto_catalog_change');
+    const c=p.data,inputs=normalized(c.items);
+    const scope=Object.freeze({actorId:user.id,sessionHash:hash,centerId,requestKey:c.requestKey,expectedVersion:c.expectedVersion});
+    if(typeof authority?.authorize!=='function')throw forbidden();
+    return this.db.tx(async q=>{
+      await this.scope(q,user,centerId,hash,false);
+      if(await authority.authorize(q,scope)!==true)throw forbidden();
+      const prior=await q.one<Row>('select '+columns+' from sto_service_catalog_revisions where center_id=$1 and request_key=$2',[centerId,c.requestKey]);
+      let receipt:StoCatalogReceipt={kind:'not_observed',centerId};
+      if(prior&&prior.author_id===user.id&&prior.request_key===c.requestKey&&prior.version===String(c.expectedVersion+1)){
+        const snapshot=decodeStoServiceCatalog(prior,centerId);
+        if(JSON.stringify(snapshot.items.map(inputOf))===JSON.stringify(inputs))
+          receipt={kind:'observed',centerId,requestKey:c.requestKey,revision:snapshot.revision,fingerprint:prior.fingerprint};
+      }
+      if(await authority.authorize(q,scope)!==true)throw forbidden();
+      await this.session(q,user,hash);
+      return receipt;
     });
   }
   async replace(user:AuthUser,hash:string,centerId:string,raw:unknown){
