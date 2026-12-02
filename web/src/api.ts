@@ -12,6 +12,9 @@ let token: string | null = store.get('traksos.token');
 export const getToken = () => token;
 export function setToken(t: string | null) {
   if (token !== t) {
+    // Once the root manages realtime, a different bearer needs a fresh
+    // confirmed profile before any new socket can be opened.
+    if(wsProfileScope!==undefined)wsProfileScope=null;
     disconnectWs();
     // A failed POST retains its idempotency key in module memory as well as
     // sessionStorage. NEVER reuse that key for another signed-in account.
@@ -199,13 +202,21 @@ let closedByUs = false;
 let wsConnectingGeneration: number | null = null;
 let wsGeneration = 0;
 let wsRetryTimer: ReturnType<typeof setTimeout> | null = null;
+// Undefined preserves standalone transport usage. The root opts in once,
+// then null means paused until its current confirmed profile is committed.
+let wsProfileScope: string | null | undefined;
+export function setRealtimeProfileScope(scope: string | null) {
+  if(wsProfileScope===scope)return;
+  wsProfileScope=scope;
+  disconnectWs();
+}
 
 export function onEvent(fn: Listener) {
   listeners.add(fn);
   return () => { listeners.delete(fn); };
 }
 function currentWsAttempt(generation: number, sessionToken: string) {
-  return !closedByUs && generation===wsGeneration && token===sessionToken && navigator.onLine;
+  return wsProfileScope!==null && !closedByUs && generation===wsGeneration && token===sessionToken && navigator.onLine;
 }
 function currentSocket(socket: WebSocket, generation: number, sessionToken: string) {
   return ws===socket && currentWsAttempt(generation,sessionToken);
@@ -234,7 +245,7 @@ function scheduleWsRetry(generation: number, sessionToken: string) {
 }
 
 export function connectWs() {
-  if (!token || !navigator.onLine || wsRetryTimer!==null ||
+  if (wsProfileScope===null || !token || !navigator.onLine || wsRetryTimer!==null ||
       wsConnectingGeneration===wsGeneration || (ws && ws.readyState <= 1)) return;
   closedByUs=false;
   const sessionToken=token;
