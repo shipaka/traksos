@@ -3,8 +3,10 @@ import type { AuthUser, Ctx, Router } from './router.ts';
 import type { ConsultScope, ConsultQuote, ConsultConsent } from '../domain/consultSpecialtyQuote.ts';
 import type { PendingProof } from '../services/consultSpecialtyPending.ts';
 import type { ConsumeResult } from '../services/consultSpecialtyQuoteStore.ts';
+import {decodeConsultTermsDraft,decodeConsultTermsSnapshot,type ConsultTermsDraft,type ConsultTermsReview} from '../domain/consultSpecialtyTerms.ts';
 
 export const CONSULT_QUOTE_PATH='/api/consult/specialty/quote';
+export const CONSULT_TERMS_PATH='/api/consult/specialty/terms';
 export const CONSULT_CONSENT_PATH='/api/consult/specialty/consent';
 export const CONSULT_RECEIPT_PATH='/api/consult/specialty/receipt';
 export const CONSULT_PENDING_RESERVE_PATH='/api/consult/specialty/pending/reserve';
@@ -19,6 +21,8 @@ export interface ConsultQuoteHttpDeps {
   /** Shared persistent global/actor/session limits, separate operation lanes. */
   reserve(binding:Binding,operation:'issue'|'consent'|'receipt'|'pending_reserve'):Promise<boolean>;
   issue(binding:Binding,specialty:string):Promise<ConsultQuote|null>;
+  /** Review only; no pending reservation, order or payment creation. Shares issue admission. */
+  prepareTerms?:(binding:Binding,quoteId:string,draft:ConsultTermsDraft)=>Promise<ConsultTermsReview|null>;
   /** Must compose B–E with the real canonical order path, including payment
    * method, separately approved exact order terms bound to the quote, idempotency,
    * and durable post-commit handoff.
@@ -97,6 +101,32 @@ export async function issueConsultQuoteHttp(c:Ctx,d:ConsultQuoteHttpDeps):Promis
     if(!time(finished)||finished<started||finished>=q.expiresAt||q.issuedAt>finished)return unavailable();
     return {kind:'quote',quoteId:q.id,vehicleId:session.binding.scope.vehicleId,specialty:q.specialty,
       tariffRevision:q.tariffRevision,total:q.total,issuedAt:q.issuedAt,expiresAt:q.expiresAt};
+  }catch{return unavailable();}
+}
+
+export async function prepareConsultTermsHttp(c:Ctx,d:ConsultQuoteHttpDeps){
+  const b:unknown=c.body;
+  if(!d.prepareTerms||!record(b)||!exact(b,['vehicleId','quoteId','draft'])||
+    !(b.vehicleId===null||uuid(b.vehicleId))||!uuid(b.quoteId))return unavailable();
+  const draft=decodeConsultTermsDraft(b.draft);if(!draft)return unavailable();
+  const vehicle=b.vehicleId,id=b.quoteId;
+  try{
+    const started=d.now();if(!time(started))return unavailable();
+    const s=await bindingFor(c,d,vehicle);
+    if(!s||await d.reserve(s.binding,'issue')!==true||!await live(d,s.token,s.binding.scope))return unavailable();
+    const result=await d.prepareTerms(s.binding,id,draft);
+    const review=decodeConsultTermsSnapshot(result?.terms);
+    if(!review||review.revision!==result?.revision)return unavailable();
+    const t=review.terms;
+    if(t.quoteId!==id||!same(t.scope,s.binding.scope)||t.description!==draft.description||t.problem!==draft.problem||
+      t.paymentMethod!==draft.paymentMethod||!await live(d,s.token,s.binding.scope))return unavailable();
+    const finished=d.now();
+    if(!time(finished)||finished<started||finished<t.issuedAt||finished>=t.expiresAt)return unavailable();
+    // Do not expose actor/employer IDs, payment policy internals or legal digest.
+    return {kind:'terms' as const,termsRevision:review.revision,quoteId:t.quoteId,vehicleId:t.scope.vehicleId,
+      specialty:t.specialty,tariffRevision:t.tariffRevision,total:t.total,issuedAt:t.issuedAt,expiresAt:t.expiresAt,
+      description:t.description,problem:t.problem,paymentMethod:t.paymentMethod,vehicle:t.vehicle,
+      clientOfferId:t.offers.clientOfferId,privacyOfferId:t.offers.privacyOfferId};
   }catch{return unavailable();}
 }
 
@@ -198,9 +228,11 @@ export async function receiptConsultQuoteHttp(c:Ctx,d:ConsultQuoteHttpDeps):Prom
  * router handles no-store responses. Do not mount until parent dependencies
  * actually implement their documented gates. */
 export function registerConsultSpecialtyQuoteRoutes(r:Router,d:ConsultQuoteHttpDeps,
-  config:{enabled?:boolean;consentEnabled?:boolean;receiptEnabled?:boolean;pendingEnabled?:boolean;production:boolean;sandbox:boolean;pg:boolean}){
+  config:{enabled?:boolean;termsEnabled?:boolean;consentEnabled?:boolean;receiptEnabled?:boolean;pendingEnabled?:boolean;production:boolean;sandbox:boolean;pg:boolean}){
   if(config.enabled!==true||config.production!==true||config.sandbox!==false||config.pg!==true)return;
   r.post(CONSULT_QUOTE_PATH,['client','driver'],(c:Ctx)=>issueConsultQuoteHttp(c,d));
+  if(config.termsEnabled===true&&typeof d.prepareTerms==='function')
+    r.post(CONSULT_TERMS_PATH,['client','driver'],(c:Ctx)=>prepareConsultTermsHttp(c,d));
   if(config.pendingEnabled===true&&pendingReady(d)){
     r.post(CONSULT_PENDING_RESERVE_PATH,['client','driver'],(c:Ctx)=>reserveConsultPendingHttp(c,d));
     r.post(CONSULT_PENDING_READ_PATH,['client','driver'],(c:Ctx)=>readConsultPendingHttp(c,d));
