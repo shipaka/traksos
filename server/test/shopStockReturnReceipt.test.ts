@@ -22,10 +22,12 @@ const original={sequence:2,event_id:id(5),actor_id:actor.id,at_ms:'100',
 const returned={sequence:3,event_id:id(4),actor_id:actor.id,at_ms:'200',payload:stock.action};
 const requestDigest=receivingDigest(input);
 const pairDigest=receivingDigest({format:'shop-stock-return-pair-v1',requestDigest,observed,stock:{original,returned}});
-type Mode='ok'|'no-receiving'|'no-stock'|'bad-stock'|'duplicate'|'no-proof'|'bad-proof'|'revoked'|'changed-receiving'|'changed-stock'|'changed-commitment';
+type Mode='ok'|'no-receiving'|'no-stock'|'bad-stock'|'duplicate'|'no-proof'|'bad-proof'|'revoked'|'changed-receiving'|'changed-stock'|'changed-commitment'|'no-seal'|'bad-seal'|'changed-seal';
 function fixture(mode:Mode='ok',enabled=true){
-  let reads=0,authorizations=0,proofs=0,stockReads=0;const trace:string[]=[];
-  const q={one:async(sql:string)=>{assert.match(sql,/fleet_organizations/);trace.push('org');return {id:scope.organizationId};},
+  let reads=0,authorizations=0,proofs=0,stockReads=0,seals=0;const trace:string[]=[];
+  const q={one:async(sql:string)=>{if(sql.includes('stock_return_pair_state')){seals++;return {stock_return_pair_state:mode==='no-seal'?'pending':'sealed',
+        stock_return_pair_digest:mode==='bad-seal'||(mode==='changed-seal'&&seals===2)?'d'.repeat(64):pairDigest};}
+      assert.match(sql,/fleet_organizations/);trace.push('org');return {id:scope.organizationId};},
     query:async(sql:string)=>{
       assert.doesNotMatch(sql,/\b(insert|update\s+fleet|delete)\b/i);
       if(sql.startsWith('set transaction'))return [];
@@ -86,4 +88,10 @@ test('default-off and inconsistent original quantities are denied before transac
   const f=fixture('ok',false);await assert.rejects(f.service.inspect(actor,'Bearer token',input));assert.deepEqual(f.trace,[]);
   const g=fixture();await assert.rejects(g.service.inspect(actor,'Bearer token',{...input,stock:{...stock,action:{...stock.action,quantity:2}}}));
   assert.deepEqual(g.trace,[]);
+});
+
+test('no seal, wrong seal or changed seal prevents historical confirmation',async()=>{
+  for(const mode of ['no-seal','bad-seal','changed-seal'] as const){
+    const f=fixture(mode);assert.deepEqual(await f.service.inspect(actor,'Bearer token',input),{status:'unresolved'});
+  }
 });
