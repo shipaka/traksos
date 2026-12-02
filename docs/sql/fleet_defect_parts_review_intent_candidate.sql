@@ -19,6 +19,8 @@ create table fleet_defect_part_review_intents (
   expires_at timestamptz not null,
   check (expires_at>created_at and expires_at<=created_at+interval '5 minutes'),
   unique (id,organization_id,owner_id,vehicle_id,sheet_id,revision,actor_id,request_id),
+  -- Request remains reserved even after expiry or consumption. No renewal by retry.
+  unique (organization_id,owner_id,vehicle_id,sheet_id,revision,actor_id,request_id),
   foreign key (sheet_id,revision) references fleet_defect_sheet_revisions(sheet_id,revision),
   foreign key (sheet_id,owner_id,vehicle_id) references fleet_defect_sheets(id,owner_id,vehicle_id)
 );
