@@ -19,7 +19,7 @@ const binding={verified:true,...scope,actorId:context.actorId,orderId:context.or
   sourceEventId:context.sourceEventId,sourceEventHash:context.sourceEventHash,sourceAttestationId:context.sourceAttestationId,
   stockReceiptRef:id(10),stockReceiptEventId:id(11),stockReturnEventId:id(12),returnRef:id(13),
   receivingReturnEventId:context.returnEventId,receivingReturnEventHash:context.returnEventHash,
-  receivingVersion:2,stockVersion:5,quantity:3,procurement:'not_linked'};
+  receivingVersion:2,stockVersion:5,quantity:3,stockReason:command.action.reason,procurement:'not_linked'};
 test('exact independently supplied pair is eligible for atomic preflight only',()=>{
   assert.deepEqual(matchStockReturnPair(context,custody,scope,command,binding),binding);
 });
@@ -36,7 +36,7 @@ test('independent source, event, version, actor and allocation mismatches deny',
     assert.equal(matchStockReturnPair(context,custody,scope,command,{...binding,...delta}),null);
 });
 test('command cannot substitute receipt, SKU, quantity, or movement identity',()=>{
-  for(const delta of [{stockReceiptEventId:id(99)},{quantity:2},{returnRef:id(99)}])
+  for(const delta of [{stockReceiptEventId:id(99)},{quantity:2},{returnRef:id(99)},{reason:'Подмена причины'},{reason:' '+command.action.reason}])
     assert.equal(matchStockReturnPair(context,custody,scope,{...command,action:{...command.action,...delta}},binding),null);
   assert.equal(matchStockReturnPair(context,custody,{...scope,skuId:id(99)},command,binding),null);
   assert.equal(matchStockReturnPair(context,custody,scope,{...command,expectedVersion:4},binding),null);
