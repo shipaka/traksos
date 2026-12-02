@@ -38,8 +38,8 @@ test('exact signed decision, current independent authority and one-use receipt',
   }},envelope());
   assert.deepEqual(await run(f.q,c),{approvalId:c.approvalId,commandDigest:d.commandDigest});
   assert.equal(await run(f.q,c),null);assert.equal(auth,2);
-  assert.match(f.calls[0]!.sql,/on conflict \(approval_id\) do nothing/);
-  assert.match(f.calls[0]!.sql,/clock_timestamp\(\)/);
+  assert.match(f.calls[0]!.sql,/traksos_finance_guard\.consume_invoice_approval\(/);
+  assert.doesNotMatch(f.calls[0]!.sql,/insert into/i);
   assert.equal(f.calls[0]!.p[6],d.commandDigest);
   assert.equal(f.calls[0]!.p[10],d.authorityEpoch);
 });
