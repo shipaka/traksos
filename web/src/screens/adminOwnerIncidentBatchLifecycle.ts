@@ -1,6 +1,6 @@
 import type {BatchAccessScope} from './adminOwnerIncidentBatchAccess.ts';
 export type BatchAuthObservation={actorId:string;token:string;confirmation:string;roles:readonly string[];ownerId:string|null;mode:string};
-type Environment={token:()=>string|null;visible:()=>boolean;online:()=>boolean;generation:()=>string;invalidate:()=>void};
+type Environment={token:()=>string|null;visible:()=>boolean;online:()=>boolean;generation:()=>string;invalidate:()=>void;authCurrent?:(a:BatchAuthObservation)=>boolean};
 const uuid=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/;
 const tokenPattern=/^[A-Za-z0-9_-]{43}$/;
 const generation=/^[A-Za-z0-9_-]{1,128}$/;
@@ -29,7 +29,7 @@ export class IncidentBatchLifecycle{
    // Clear access even while capability discovery or root inspection is pending.
    this.env.invalidate();if(had)this.emit();
  }
- private environment(a:BatchAuthObservation){try{return this.env.token()===a.token&&this.env.visible()&&this.env.online()&&!this.suspended;}catch{return false;}}
+ private environment(a:BatchAuthObservation){try{return this.env.token()===a.token&&this.env.visible()&&this.env.online()&&!this.suspended&&(this.env.authCurrent?.({...a,roles:[...a.roles]})??true);}catch{return false;}}
  snapshot():BatchAccessScope|null{
    return this.scope&&this.observation&&!this.closed&&this.environment(this.observation)?{...this.scope}:null;
  }
@@ -64,6 +64,13 @@ export class IncidentBatchLifecycle{
    if(this.observation)this.retiredConfirmations.add(this.observation.confirmation);
    this.observation=null;this.revoke();
    if(this.retiredConfirmations.size>=1024)this.closed=true;
+ }
+ authProofChanged(){
+   const a=this.observation;
+   if(a&&this.env.authCurrent){
+     let current=false;try{current=this.env.authCurrent({...a,roles:[...a.roles]})===true;}catch{/* deny */}
+     if(!current)this.retireAuthentication();
+   }
  }
  foregroundLost(){this.revoke();}
  connectionLost(){this.suspended=true;this.revoke();}
