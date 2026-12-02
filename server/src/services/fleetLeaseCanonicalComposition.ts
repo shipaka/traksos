@@ -20,6 +20,7 @@ export type FleetLeaseCanonicalOptions={
   budget:NonNullable<FleetLeaseHttpOptions['budget']>;
   intent:NonNullable<FleetLeaseHttpOptions['intent']>;
   capability:NonNullable<FleetLeaseHttpOptions['capability']>;
+  calendarCapability?:NonNullable<FleetLeaseHttpOptions['calendarCapability']>;
   reminder?:WorkerOptions;
 };
 
@@ -52,6 +53,7 @@ export function createFleetLeaseCanonicalComposition(db:Db,o?:FleetLeaseCanonica
   const budget={...o.budget,key:Buffer.from(o.budget.key)};
   const intent={...o.intent,key:Buffer.from(o.intent.key)};
   const capability={...o.capability,key:Buffer.from(o.capability.key)};
+  const calendarCapability=o.calendarCapability?{...o.calendarCapability,key:Buffer.from(o.calendarCapability.key)}:undefined;
   // Construct/validate optional worker before mounting any route. It has its
   // own independent release approval and evidence gate. HTTP need not enable it.
   const reminder=o.reminder?createFleetLeaseReminderDeployment(db,{
@@ -66,7 +68,7 @@ export function createFleetLeaseCanonicalComposition(db:Db,o?:FleetLeaseCanonica
         enabled:true,allowProduction,
         calendar:{allow:allowCalendar,authority:calendarAuthority},
         preferences:{allow:allowPreferences,boundary,policy:preferencePolicy},
-        budget,intent,capability
+        budget,intent,capability,calendarCapability
       });
       mounted=true;
     },

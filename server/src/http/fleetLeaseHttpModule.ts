@@ -1,4 +1,6 @@
 import type {Db} from '../db/index.ts';
+import {createFleetLeaseCalendarCapability,type LeaseCalendarCapabilityOptions} from '../services/fleetLeaseCalendarCapability.ts';
+import {registerFleetLeaseCalendarCapabilityRoutes} from './fleetLeaseCalendarCapabilityRoutes.ts';
 import type {Router} from './router.ts';
 import {registerFleetLeaseCalendarRoutes} from './fleetLeaseCalendarRoutes.ts';
 import {registerFleetLeaseReminderPreferenceRoutes} from './fleetLeaseReminderPreferenceRoutes.ts';
@@ -19,6 +21,7 @@ export type FleetLeaseHttpOptions={
   budget?:LeasePreferenceBudgetPolicy;
   intent?:Omit<LeasePreferenceIntentOptions,'allow'>;
   capability?:Omit<LeasePreferenceCapabilityOptions,'allow'>;
+  calendarCapability?:Omit<LeaseCalendarCapabilityOptions,'allow'>;
 };
 const calendarPath='/api/fleet/lease-calendar',preferencesPath='/api/fleet/lease-reminder-preferences',
   capabilityPath='/api/fleet/lease-reminder-capability';
@@ -51,13 +54,20 @@ export function registerFleetLeaseHttpModule(r:Router,db:Db,o:FleetLeaseHttpOpti
   const preferenceAuthority=createFleetLeasePreferenceOwnerAuthority(prefs.boundary,prefs.policy);
   const intents=createFleetLeasePreferenceIntent(db,preferenceAuthority,{...intent,allow:allowPreferences});
   const capability=createFleetLeasePreferenceCapability(db,preferenceAuthority,{...cap,allow:allowPreferences});
+  const cc=o.calendarCapability;
+  if(cc&&(!Buffer.isBuffer(cc.key)||[budget.key,intent.key,cap.key].some(k=>k.equals(cc.key))||cc.deploymentId!==cap.deploymentId))
+    throw Error('Fleet lease calendar capability configuration unavailable');
+  const calendarCapability=cc?createFleetLeaseCalendarCapability(db,calendarAuthority,{...cc,allow:allowCalendar}):undefined;
+  if(calendarCapability&&r.match('GET','/api/fleet/lease-calendar-capability'))throw Error('Fleet lease HTTP route collision');
   // Router.match finds an earlier exact or parameterized match. No shadowing.
   // Host must also prevent subsequent competing route registrations.
   for(const [method,path] of [['GET',calendarPath],['GET',preferencesPath],['POST',preferencesPath],['GET',capabilityPath]] as const){
     if(r.match(method,path))throw Error('Fleet lease HTTP route collision');
   }
   registerFleetLeaseCalendarRoutes(r,db,{enabled:true,allowProductionRead:allowCalendar,
-    authority:calendarAuthority,budget:calendarBudget});
+    authority:calendarAuthority,budget:calendarBudget,capability:calendarCapability});
+  if(calendarCapability)registerFleetLeaseCalendarCapabilityRoutes(r,db,{capability:calendarCapability,
+    allow:allowCalendar,budget:calendarBudget});
   registerFleetLeaseReminderPreferenceRoutes(r,db,{enabled:true,allowProduction:allowPreferences,
     authority:preferenceAuthority,budget:preferenceBudget,intents,capability});
   registerFleetLeasePreferenceCapabilityRoutes(r,db,{enabled:true,allowProduction:allowPreferences,

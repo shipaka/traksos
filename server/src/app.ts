@@ -52,6 +52,7 @@ import { registerStoNightAgreementRoutes } from './http/stoNightAgreementRoutes.
 import { PublicPartnerMap } from './services/publicPartnerMap.ts';
 import { FleetService } from './services/fleet.ts';
 import { registerFleetStaffPilotRoutes } from './http/fleetStaffPilotRoutes.ts';
+import {createFleetLeaseCanonicalComposition,type FleetLeaseCanonicalOptions} from './services/fleetLeaseCanonicalComposition.ts';
 import { clientCalendar, performerCalendar } from './services/clientCalendar.ts';
 import { VehicleServiceRequests } from './services/vehicleServiceRequests.ts';
 import { PartnerFinance } from './services/partnerFinance.ts';
@@ -97,6 +98,8 @@ export interface Deps {
   stoRepairRevisionsEnabled?: boolean;
   /** Isolated PostgreSQL pilot only; no production caller enables this. */
   fleetStaffPilotEnabled?: boolean;
+  /** Explicit isolated development pilot; no production caller or worker startup. */
+  fleetLeaseOwnerPilot?: Omit<FleetLeaseCanonicalOptions,'reminder'|'calendarCapability'> & {calendarCapability:NonNullable<FleetLeaseCanonicalOptions['calendarCapability']>};
   /** Explicit approved policy and schema attestation; absent by default. */
   stoNightAgreement?: {schemaReady:true; policy:VersionedNightPolicy; inbox?:NightInboxOptions};
 }
@@ -189,6 +192,10 @@ export function createApp(d: Deps) {
   centers.onDispute = (p) => moderation.open({ kind: 'dispute', title: p.title, text: p.text, openedBy: p.userId, targetId: p.targetId, bookingId: p.bookingId, ticketId: p.ticketId, priority: 1 });
 
   const r = new Router();
+  if(d.fleetLeaseOwnerPilot?.enabled===true&&(isProd||config.sandboxInstance||!d.fleetLeaseOwnerPilot.calendarCapability||'reminder' in d.fleetLeaseOwnerPilot))
+    throw Error('fleet lease owner pilot requires isolated non-production configuration');
+  const leaseOwnerPilot=createFleetLeaseCanonicalComposition(d.db,d.fleetLeaseOwnerPilot);
+  leaseOwnerPilot?.mount(r);
   const fleetStaffPilotEnabled=registerFleetStaffPilotRoutes(r,d.db,d.fleetStaffPilotEnabled===true,notifier);
   const roadConnectivityRegistered=registerRoadConnectivityRoutes(r,d.db,d.roadConnectivityPolicy,now);
   const roadConnectivitySharingRegistered=roadConnectivityRegistered&&d.roadConnectivityPolicy?.shareWithPerformer===true;
@@ -370,7 +377,8 @@ export function createApp(d: Deps) {
   // Профиль ------------------------------------------------------------------
   r.get('/api/me', true, async (c: AuthedCtx) => {
     const profile=await profiles.me(c.user);
-    return fleetStaffPilotEnabled ? {...profile,fleetStaffPilotEnabled:true} : profile;
+    return {...profile,...(fleetStaffPilotEnabled?{fleetStaffPilotEnabled:true}:{}),
+      ...(leaseOwnerPilot?{fleetLeaseOwnerPilotEnabled:true}:{})};
   });
   r.patch('/api/me', true, async (c: AuthedCtx) => {
     await profiles.updateMe(c.user.id, parse(z.object({
@@ -1957,7 +1965,7 @@ export function createApp(d: Deps) {
     }
   }
 
-  return { handle, hub, auth, settings, orders, orderPhotos, payments, auction, documents, admin, support, unilateral, developerReportDelivery, warranty, warrantyRemediation, warrantyRecourse, profiles, chat, reviews, offers, notifier, privacy, ops, orderSla, router: r };
+  return { handle, hub, auth, settings, orders, orderPhotos, payments, auction, documents, admin, support, unilateral, developerReportDelivery, warranty, warrantyRemediation, warrantyRecourse, profiles, chat, reviews, offers, notifier, privacy, ops, orderSla, router: r, shutdownFleetLeaseOwnerPilot:()=>leaseOwnerPilot?.shutdown() };
 }
 
 export type App = ReturnType<typeof createApp>;
