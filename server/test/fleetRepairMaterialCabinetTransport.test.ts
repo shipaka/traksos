@@ -9,11 +9,20 @@ const org='11111111-1111-4111-8111-111111111111',token='a'.repeat(43),session=cr
 const actor:AuthUser={id:org,phone:'',name:null,roles:['client'],status:'active',owner_id:null};
 const body={cohortKey:'approved',fromMs:1,toMs:20};
 function fixture(){
-  const state={tx:0,admit:0,base:0,cap:0,disclose:0,deny:false,disclosureDenied:false,changed:false,foreign:false};
-  const q:Queryable={async query<T>(sql:string){if(sql.startsWith('set transaction'))return [] as T[];
+  const state={tx:0,admit:0,base:0,cap:0,disclose:0,deny:false,disclosureDenied:false,changed:false,foreign:false,revoked:false,sessionChanged:false};
+  const q:Queryable={async query<T>(sql:string,params?:unknown[]){if(sql.startsWith('set transaction'))return [] as T[];
     if(sql.includes('pg_is_in_recovery'))return [{standby:false}] as T[];
+    if(sql.includes('from sessions s join users')){
+      assert.deepEqual(params,[session,org]);assert.ok(sql.includes('clock_timestamp()'));
+      return (state.revoked?[]:[{actor_id:org,expiry:'fixture-expiry',
+        expiry_ms:String(expiry+(state.sessionChanged&&state.disclose?1000:0)),roles:['client']}]) as T[];
+    }
     if(sql.includes('from users'))return [{id:org}] as T[];throw Error('unexpected query '+sql);},
-    async one<T>(sql:string){if(sql.includes('pg_is_in_recovery'))return {standby:false} as T;
+    async one<T>(sql:string,params?:unknown[]){if(sql.includes('from sessions s join users')){
+      assert.deepEqual(params,[session,org]);assert.ok(sql.includes('clock_timestamp()'));
+      return (state.revoked?null:{actor_id:org,expiry:'fixture-expiry',
+        expiry_ms:String(expiry+(state.sessionChanged&&state.disclose?1000:0)),roles:['client']}) as T|null;
+    }if(sql.includes('pg_is_in_recovery'))return {standby:false} as T;
       if(sql.includes('from users'))return {id:org} as T;throw Error('unexpected one');}};
   const db:Db={...q,driver:'pg',async tx<T>(fn:(q:Queryable)=>Promise<T>){state.tx++;return fn(q);},
     async exec(){throw Error('write');},async close(){}};
@@ -74,4 +83,15 @@ test('disclosure denial and changed final grant never fall back to another repor
   assert.equal(f.state.base,1);
   const g=fixture();g.mount();g.state.changed=true;await assert.rejects(g.call('capability'),/Область доступа изменилась/);
   assert.equal(g.state.cap,2);
+});
+
+test('canonical session revocation blocks both backend operations before data access',async()=>{
+  const f=fixture();f.mount();f.state.revoked=true;
+  await assert.rejects(f.call('capability'));await assert.rejects(f.call('report'));
+  assert.equal(f.state.cap,0);assert.equal(f.state.base,0);
+});
+test('session replacement or expiry change during final disclosure rejects the result',async()=>{
+  const f=fixture();f.mount();f.state.sessionChanged=true;
+  await assert.rejects(f.call('report'),/Область доступа изменилась/);
+  assert.equal(f.state.base,1);assert.equal(f.state.disclose,1);
 });
