@@ -9,6 +9,7 @@ import { DriverRules } from './fleet.tsx';
 import { VehicleServiceApplication, VehicleServiceHistory } from './vehicleServices.tsx';
 import { native } from '../native.ts';
 import { saveNewOrderDraft, readNewOrderDraft, clearNewOrderDraft, type SavedNewOrderDraft } from '../orderDraft.ts';
+import {DriverContactInbox} from './orderContactDriver.tsx';
 import { insurancePresentation, isOpenInsuranceRequest } from '../insurancePresentation.ts';
 import { VehiclePhotoLink } from '../vehicleVisual.tsx';
 import { APPROVED_VISUALS } from '../approvedVisuals.ts';
@@ -1019,6 +1020,7 @@ export function Orders({as,calendarDate,calendarPeriod}:{as:'client'|'performer'
   return <OrdersForAccount key={(me?.id??'guest')+':'+as} as={as} userId={me?.id??'guest'}/>;
 }
 function OrdersForAccount({as,userId}:{as:'client'|'performer';userId:string}) {
+  const {me}=useMe();
   const list=usePrivateRead<any[]>(()=>get(`/api/orders?as=${as}`),
     'orders:'+userId+':'+as,e=>e.type==='order');
   const bookings=usePrivateRead<any[]>(()=>as==='client'?get('/api/bookings'):Promise.resolve([]),
@@ -1049,6 +1051,8 @@ function OrdersForAccount({as,userId}:{as:'client'|'performer';userId:string}) {
           Повторить загрузку заявок
         </button>
       </section>}
+      {showingNow&&me?.roles.length===1&&me.roles[0]==='driver'&&
+        'orderContactDriverPilotEnabled' in me&&me.orderContactDriverPilotEnabled===true&&<DriverContactInbox accountId={userId}/>}
       {showingNow&&list.data&&<h2>Текущие обращения и заявки на подтверждении · {list.data.filter(live).length}</h2>}
       {as === 'client' && ctab === 'hist' && list.data && <TaskArchive orders={list.data.filter((o: any) => !live(o))} />}
       {as === 'client' && (ctab === 'my' || ctab === 'black') ? <MyPerformers black={ctab === 'black'} /> :

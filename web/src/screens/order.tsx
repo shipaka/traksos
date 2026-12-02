@@ -23,6 +23,7 @@ import { OrderPhotoGallery } from './orderPhotos.tsx';
 import { usePrivateRead } from './privateRead20261124.ts';
 import { RoadConnectivityEntry } from './RoadConnectivityEntry.tsx';
 import { RoadConnectivitySharing } from './RoadConnectivitySharing.tsx';
+import {OrderContactDriverPanel} from './orderContactDriver.tsx';
 
 type PerformerOrderTab = 'order' | 'client' | 'finance' | 'chat' | 'history' | 'vehicle';
 export function Order({id,initialTab='order'}:{id:string;initialTab?:PerformerOrderTab}) {
@@ -53,7 +54,7 @@ function OrderForSession({id,initialTab,userId}:{
     const timer = window.setTimeout(() => document.getElementById('order-chat')?.scrollIntoView({ behavior: 'auto', block: 'start' }), 60);
     return () => window.clearTimeout(timer);
   }, [id, !!o.data]); // eslint-disable-line
-  const { mode } = useMe();
+  const { mode,me } = useMe();
   const [ptab, setPtab] = useState<PerformerOrderTab>(initialTab);
   // Keep only the panel's open/closed preference across a same-order refresh.
   // Private data and drafts still unmount while authorization is rechecked.
@@ -81,6 +82,9 @@ function OrderForSession({id,initialTab,userId}:{
           {d.statusLabel || STATUS[d.status]?.name}</span>
       </div>
 
+      {mode==='client'&&d.you==='client'&&!isConsult&&['accepted','en_route'].includes(d.status)&&
+        me&&'orderContactDriverPilotEnabled' in me&&me.orderContactDriverPilotEnabled===true&&
+        <OrderContactDriverPanel accountId={userId} orderId={id}/>}
       {mode==='client' && d.you==='client' && !isConsult && d.roadConnectivityAvailable===true &&
         <RoadConnectivityEntry accountId={userId} orderId={id} sharingAvailable={d.roadConnectivitySharingAvailable===true}/>}
       {mode==='performer' && isPerformer && !isConsult && d.roadConnectivitySharingAvailable===true &&

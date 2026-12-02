@@ -7,6 +7,7 @@ import {projectDriverContactView,validDriverViewProof,sameDriverViewProof,type C
 const maxCandidates=25;
 const uuid=(v:unknown):v is string=>typeof v==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(v);
 const scopes=['global','actor','session'] as const;
+export type ContactInboxItem={orderNumber:string;view:DriverContactView};
 export type ContactInboxCaps=Readonly<Record<typeof scopes[number],number>>;
 type Config={caps:ContactInboxCaps;identityKey:Buffer;authority:ContactDriverViewAuthority;
   verifiedDeployment(q:Queryable):Promise<boolean>};
@@ -77,7 +78,7 @@ export class OrderContactDriverInbox{
       return s.owner_id;
     });
   }
-  async read(actor:ContactActor):Promise<DriverContactView[]|null>{
+  async read(actor:ContactActor):Promise<ContactInboxItem[]|null>{
     if(!uuid(actor?.userId)||typeof actor.sessionHash!=='string'||!/^[a-f0-9]{64}$/.test(actor.sessionHash))return null;
     const a={userId:actor.userId,sessionHash:actor.sessionHash};
     try{
@@ -106,7 +107,7 @@ export class OrderContactDriverInbox{
         }
         if((await session(q,a))?.owner_id!==owner||await this.gate(q)!==true)return null;
         const at=await clock(q);if(at<start)return null;
-        const out:DriverContactView[]=[];
+        const out:ContactInboxItem[]=[];
         for(const item of snapshots){
           // An old or revoked slot is legitimately absent. Corrupt history
           // is not equivalent to empty, and suppresses the complete list.
@@ -116,7 +117,9 @@ export class OrderContactDriverInbox{
           if(!slot)continue;
           const v=projectDriverContactView(item.proof,item.rows,at);
           if(!v||v.viewer!=='driver'||v.contactId!==a.userId||v.state==='empty')return null;
-          out.push(v);
+          const label=await q.one<{number:string}>('select number::text as number from public.orders where id=$1',[item.id]);
+          if(typeof label?.number!=='string'||!/^[1-9][0-9]{0,18}$/.test(label.number))return null;
+          out.push({orderNumber:label.number,view:v});
         }
         return out;
       });
