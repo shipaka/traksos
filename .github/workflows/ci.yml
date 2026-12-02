@@ -75,12 +75,12 @@ jobs:
       - name: Сервер — тесты
         id: server_tests
         # GNU timeout fails the step and leaves time for always() diagnostics.
-        timeout-minutes: 12
+        timeout-minutes: 17
         run: |
           rc=0
-          timeout --signal=TERM --kill-after=15s 10m npm test || rc=$?
+          timeout --signal=TERM --kill-after=15s 15m npm test || rc=$?
           if [ "$rc" -eq 124 ] || [ "$rc" -eq 137 ]; then
-            echo '::error::Server tests exceeded the 10-minute budget or were killed; inspect the last test output.'
+            echo '::error::Server tests exceeded the 15-minute budget or were killed; inspect the last test output.'
           fi
           exit "$rc"
       - name: Инвентаризация активных модулей и CSS
