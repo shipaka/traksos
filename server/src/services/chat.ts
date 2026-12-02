@@ -6,6 +6,7 @@ import { bad, conflict, forbidden, notFound, type AuthUser } from '../http/route
 import { maskPhones } from '../util.ts';
 import { chatActorScope, type ChatAccount } from '../domain/chatActorScope.ts';
 import { assertChatLiveSession, requireChatSessionHash } from './chatLiveSession.ts';
+import { chatRecipients, chatPushHint, redactPerformerSystemMessage } from './chatRecipients.ts';
 
 // Text-only shortcuts. «Я на месте» changes the order status; it must never be
 // offered as a chat message (especially after completion).
@@ -87,13 +88,8 @@ export class ChatService {
       );
       // Legacy shared system messages sometimes contained the customer's surcharge and final bill.
       // Never return those amounts to a performer/candidate, including old archived messages.
-      const visibleMessages = role === 'performer' || role === null ? (msgs as any[]).map(m => {
-        if (m.sender_role !== 'system') return m;
-        const body = String(m.body ?? '');
-        if (body.startsWith('Исполнитель закрыл выезд:') || /^Сумма\s+[\d\s,.]+\s*₽/.test(body))
-          return { ...m, body: 'Клиенту доступен подробный расчёт. Свои удержания и выплаты смотрите в разделе «Финансы».' };
-        return m;
-      }) : msgs;
+      const visibleMessages = role === 'performer'
+        ? (msgs as any[]).map(redactPerformerSystemMessage) : msgs;
       // Кто в чате: владелец, водитель (если заказывал он), исполнитель, поддержка — если подключалась
       const people = await q.query<{ id: string; name: string | null; who: string }>(
         `select u.id, u.name, x.who from (values ($1::uuid, 'owner'), ($2::uuid, 'driver'), ($3::uuid, 'performer')) x(id, who) join users u on u.id = x.id
@@ -104,15 +100,7 @@ export class ChatService {
       const ticket = await q.one('select 1 from support_tickets where order_id=$1 limit 1', [orderId]);
       // A revoked fleet driver's old ID may remain in orders.created_by as
       // historical evidence, but must not be a *current* chat participant.
-      const activePeople = new Set([order.client_id,order.performer_id]);
-      if (order.created_by !== order.client_id) {
-        const currentDriver = await q.one<{ok:number}>(`
-          select 1 as ok from users u join vehicles v on v.owner_id=u.owner_id and v.driver_id=u.id
-          where u.id=$1 and u.owner_id=$2 and 'driver'=any(u.roles) and u.status='active'
-            and ($3::uuid is null or v.id=$3) limit 1`,
-          [order.created_by,order.client_id,order.vehicle_id]);
-        if (currentDriver) activePeople.add(order.created_by);
-      }
+      const activePeople = new Set((await chatRecipients(q,orderId)).map(r=>r.id));
       const participants = people.filter(p => activePeople.has(p.id))
         .map(p => ({ who: p.who, name: p.name, you: p.id === user.id }));
       if ((support?.n ?? 0) > 0 || ticket) participants.push({ who: 'support', name: 'Поддержка TrakSOS', you: false });
@@ -134,7 +122,7 @@ export class ChatService {
     const lower = safe.toLowerCase();
     const flagged = masked || words.some((w) => lower.includes(w));
 
-    const { message, number } = await this.db.tx(async q => {
+    const message = await this.db.tx(async q => {
       // Status, performer and customer authority are checked in one snapshot.
       // A previous owner/driver/performer check in another pooled connection
       // is not sufficient while reassignments and closures are concurrent.
@@ -164,19 +152,17 @@ export class ChatService {
       // A failure here rolls back the insert; never turn a committed send
       // into an auth error that would encourage duplicate POST retries.
       await assertChatLiveSession(q,user.id,sessionHash);
-      return { message: m!, number: o.number };
+      return m!;
     });
 
     const rendered = { ...message, sender_name: user.name };
-    // Never notify a former fleet driver merely because created_by was once
-    // associated with an order. The recipients helper checks the CURRENT link.
+    // Re-resolve the current chat audience after commit; historical IDs alone
+    // cannot grant recipient access.
     try {
-      const ids = await this.orders.participants(orderId);
+      const ids = (await chatRecipients(this.db,orderId)).map(r=>r.id);
       this.notifier.live(ids, { type: 'chat', message: rendered });
       const others = ids.filter(id => id !== user.id);
-      await this.notifier.notify(others, { type: 'chat_push', orderId }, {
-        kind: 'normal', title: `Заявка №${number}`, body: safe.slice(0, 120), data: { orderId },
-      });
+      await this.notifier.notify(others, { type: 'chat_push', orderId }, chatPushHint(orderId));
     } catch (error) {
       // The message is already committed. Reporting a POST failure here would
       // make mobile retries duplicate messages; the chat itself stays readable.
