@@ -49,17 +49,19 @@ export class MasterNextWorkRoot{
   }
   /** One explicit discovery through the existing authenticated endpoints.
    * Positive response establishes a bounded LOCAL hint grant for the same
-   * completed order; the panel still performs its own fresh hint read. */
-  async discover(completedOrderId:string):Promise<MasterHintGrant|null>{
+   * completed order. T18 host uses this verified result directly within its
+   * lease; earlier standalone T11 panel can perform another explicit read. */
+  async discover(completedOrderId:string,isCompletionCurrent:()=>boolean=()=>true):Promise<MasterHintGrant|null>{
     const g=this.scope;
-    if(!g||!uuid(completedOrderId)||!this.live(g))return null;
+    const valid=()=>{try{return isCompletionCurrent()===true;}catch{return false;}};
+    if(!g||!uuid(completedOrderId)||!this.live(g)||!valid())return null;
     this.workspace.revokeHint();
     const p={...this.policy};
     if(!Number.isSafeInteger(p.maxAgeMs)||p.maxAgeMs<1||p.maxAgeMs>60000||
       !Number.isSafeInteger(p.clockSkewBoundMs)||p.clockSkewBoundMs<0||p.clockSkewBoundMs>60000)return null;
     const w0=this.d.wall(),m0=this.d.mono();
     if(!clock(w0)||!clock(m0))return null;
-    return this.workspace.discoverHint(g,()=>this.live(g),async still=>{
+    return this.workspace.discoverHint(g,()=>this.live(g)&&valid(),async still=>{
       const c=decodeConsent(await this.d.readConsent());
       if(!c?.effective||!still())return null;
       return this.d.readHint(Object.freeze({completedOrderId}));
@@ -71,7 +73,7 @@ export class MasterNextWorkRoot{
       const grant={enabled:true,masterId:g.actorId,completedOrderId,sessionMarker:g.sessionMarker,generation:++this.hintGeneration};
       const lease=()=>{
         const a=this.d.wall(),b=this.d.mono();
-        return this.live(g)&&this.policy.maxAgeMs===p.maxAgeMs&&this.policy.clockSkewBoundMs===p.clockSkewBoundMs&&
+        return this.live(g)&&valid()&&this.policy.maxAgeMs===p.maxAgeMs&&this.policy.clockSkewBoundMs===p.clockSkewBoundMs&&
           clock(a)&&clock(b)&&a>=w&&b>=m&&a<w+duration&&b<m+duration;
       };
       return {grant,lease};
