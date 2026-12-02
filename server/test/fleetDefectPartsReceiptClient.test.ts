@@ -27,14 +27,14 @@ test('I exact historical search sends only scoped request id',async()=>{
   assert.equal(visibleReceiptPage(f.grant,e,200)?.observation,'observed');
 });
 test('I missing receipt never clears ambiguous write; observed also does not clear it',async()=>{
-  const f=fixture();await assert.rejects(f.client.submit(f.scope,{grant:f.scope,intentId:randomUUID(),
+  const f=fixture();await assert.rejects(f.client.submit(f.scope,{grant:f.scope,intentId:randomUUID(),requestId:f.requestId,
     previousId:null,selection:f.selection},true));
   f.page.items=[];f.page.observation='not_observed';
   assert.equal((await f.read()).page.observation,'not_observed');
   assert.equal(f.client.hasUnresolvedEvidence,true);
   f.page.items=[f.item];f.page.observation='observed';
   await f.read();assert.equal(f.client.hasUnresolvedEvidence,true);
-  await assert.rejects(f.client.submit(f.scope,{grant:f.scope,intentId:randomUUID(),
+  await assert.rejects(f.client.submit(f.scope,{grant:f.scope,intentId:randomUUID(),requestId:f.requestId,
     previousId:null,selection:f.selection},true));
   assert.equal(f.state.posts.filter(p=>p.path.endsWith('/evidence')).length,1);
 });
