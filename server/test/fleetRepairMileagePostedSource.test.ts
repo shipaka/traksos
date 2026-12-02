@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import type {Queryable} from '../src/db/index.ts';
 import {fleetRepairMileagePostedSource} from '../src/services/fleetRepairMileagePostedSource.ts';
 import {projectFleetRepairMileage,type RepairMileageScope,type RepairMileageSnapshot} from '../src/services/fleetRepairMileageEvidence.ts';
-import {decodeMileageReport,type MileageRequest} from '../../web/src/screens/fleetRepairMileageView.ts';
+import {decodeMileageReport,formatPostedMoney,type MileageRequest} from '../../web/src/screens/fleetRepairMileageView.ts';
 const payerId='00000000-0000-4000-8000-000000000001',vehicleId='00000000-0000-4000-8000-000000000002',foreign='00000000-0000-4000-8000-000000000003';
 const req:MileageRequest={vehicleIds:[vehicleId],periods:[{from:'2026-10-01',toExclusive:'2026-10-08'},{from:'2026-11-01',toExclusive:'2026-11-08'}]};
 const utc=(d:string)=>new Date(d+'T00:00:00+03:00').toISOString();
@@ -83,7 +83,7 @@ test('observed registers cannot assert reconciled completeness or carry canonica
   assert.throws(()=>projectFleetRepairMileage(s,raw));
 });
 
- test('posted attribution must belong to exact half-open UTC window',async()=>{
+test('posted attribution must belong to exact half-open UTC window',async()=>{
   const f=fixture(),s=scope();
   for(const at of [new Date(Date.parse(s.period.from)-1).toISOString(),s.period.to,'2026-10-01','2026-10-01T00:00:00+03:00','not-a-date']){
     f.state.overrideAt=at;
@@ -101,4 +101,10 @@ test('multi-digit posting totals decode; malformed numeric text rejected',async(
     const changed=structuredClone(raw);changed.vehicles[0].posted!.workshop.grossKopecks=value;
     assert.throws(()=>projectFleetRepairMileage(s,changed));
   }
+});
+
+test('posted money uses exact decimal arithmetic and ruble grouping',()=>{
+  assert.equal(formatPostedMoney('123456789'),'1\u00a0234\u00a0567,89 ₽');
+  assert.equal(formatPostedMoney('0'),'0,00 ₽');
+  assert.throws(()=>formatPostedMoney('01'));
 });
