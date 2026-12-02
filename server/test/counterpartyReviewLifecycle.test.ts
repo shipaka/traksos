@@ -55,3 +55,31 @@ test('invalid DTO and failed transport require fresh grant, raw errors never exp
   m.sync(grant,clock(2),true);assert.equal(m.snapshot(clock(2)),null);
   const n=setup(),b=n.begin(clock())!;n.fail(b);assert.equal(n.snapshot(clock(1)),null);
 });
+
+test('grant first observed offline or denied cannot become valid by toggling availability',()=>{
+  const m=new CounterpartyReviewLifecycle();
+  m.sync(grant,clock(),false);m.sync(grant,clock(1),true);
+  assert.equal(m.snapshot(clock(1)),null);
+  const next={...grant,grantGeneration:'g2'};
+  m.sync({...next,allowed:false},clock(2),true);m.sync(next,clock(3),true);
+  assert.equal(m.snapshot(clock(3)),null);
+  m.sync({...grant,grantGeneration:'g3'},clock(4),true);
+  assert.ok(m.snapshot(clock(4)));
+});
+test('grant arriving during rollback is retired even when different from current grant',()=>{
+  const m=setup();m.snapshot(clock(10));
+  const next={...grant,grantGeneration:'g2'};
+  m.sync(next,clock(9),true);m.sync(next,clock(11),true);
+  assert.equal(m.snapshot(clock(11)),null);
+});
+test('transport and snapshot mutation cannot alter retained review',()=>{
+  const m=setup(),a=m.begin(clock())!,input=structuredClone(payload);
+  assert.equal(m.finish(a,input,clock(1)),true);
+  input.fields[0]!.status='mismatch';
+  const first=m.snapshot(clock(2))!.envelope!;
+  const exposed=first.payload as typeof payload;
+  assert.equal(exposed.fields[0]!.status,'matched');
+  exposed.fields[0]!.status='mismatch';
+  const second=m.snapshot(clock(3))!.envelope!.payload as typeof payload;
+  assert.equal(second.fields[0]!.status,'matched');
+});
