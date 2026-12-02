@@ -16,7 +16,11 @@ function fixture(){
   const state={allowed:true,valid:true,expired:false,lateExpiry:false,used:false,version:'v1',approve:true,reads:0};
   let stored:unknown[]|undefined;
   const q={async one(sql:string,p:unknown[]){
-    if(sql.includes('insert into')){stored=structuredClone(p);return {id:p[0]};}
+    if(sql.includes('insert into')){
+      assert.match(sql,/approval,created_at,expires_at/);
+      assert.match(sql,/stamp.at,stamp.at\+interval '5 minutes'/);
+      stored=structuredClone(p);return {id:p[0]};
+    }
     state.reads++;assert.ok(stored);
     if(sql.includes('not exists')){
       assert.deepEqual(p,stored.slice(0,11));
