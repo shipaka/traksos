@@ -1,5 +1,5 @@
 import type {MasterHintGrant} from './masterNextWorkHintView.ts';
-import {validConsentGrant,type ConsentGrant} from './masterNextWorkConsentView.ts';
+import {decodeConsent,validConsentGrant,type ConsentGrant} from './masterNextWorkConsentView.ts';
 
 const same=(a:ConsentGrant,b:ConsentGrant)=>a.actorId===b.actorId&&a.sessionMarker===b.sessionMarker&&a.generation===b.generation;
 const sameHint=(a:MasterHintGrant,b:MasterHintGrant)=>a.masterId===b.masterId&&a.sessionMarker===b.sessionMarker&&
@@ -20,6 +20,8 @@ export class MasterNextWorkWorkspaceGate{
   private epoch=0;
   private hintEpoch=0;
   private flight=false;
+  private readbackRequired=false;
+  private writeEpoch=0;
   bind(g:ConsentGrant):boolean{
     if(!validConsentGrant(g))return false;
     if(this.scope&&same(this.scope,g))return true;
@@ -34,10 +36,10 @@ export class MasterNextWorkWorkspaceGate{
   }
   revokeHint(){this.hintEpoch++;this.hint=null;this.hintLease=null;}
   /** Snapshot before a preliminary read; revocation never restores it. */
-  captureHintFence():()=>boolean{const e=this.hintEpoch;return ()=>e===this.hintEpoch;}
+  captureHintFence():()=>boolean{const e=this.hintEpoch;return ()=>e===this.hintEpoch&&!this.readbackRequired;}
   consentAllowed(g:ConsentGrant):boolean{return !!this.scope&&validConsentGrant(g)&&same(this.scope,g);}
   installHint(g:ConsentGrant,h:MasterHintGrant,lease?:()=>boolean):boolean{
-    if(!this.consentAllowed(g)||h.enabled!==true||h.masterId!==g.actorId||
+    if(this.readbackRequired||!this.consentAllowed(g)||h.enabled!==true||h.masterId!==g.actorId||
       h.sessionMarker!==g.sessionMarker||!uuid(h.completedOrderId)||!safe(h.generation)||
       h.generation<=this.highestHint||this.flight)return false;
     this.revokeHint();
@@ -46,11 +48,36 @@ export class MasterNextWorkWorkspaceGate{
   }
   hintAllowed(h:MasterHintGrant):boolean{
     try{if(this.hintLease&&this.hintLease()!==true){this.revokeHint();return false;}}catch{this.revokeHint();return false;}
-    return !!this.scope&&!!this.hint&&h.enabled===true&&sameHint(this.hint,h)&&
+    return !this.readbackRequired&&!!this.scope&&!!this.hint&&h.enabled===true&&sameHint(this.hint,h)&&
       h.masterId===this.scope.actorId&&h.sessionMarker===this.scope.sessionMarker;
   }
   async runConsent(g:ConsentGrant,live:()=>boolean,task:()=>Promise<unknown>):Promise<unknown>{
     return this.run(()=>this.consentAllowed(g)&&live()===true,task);
+  }
+  /** A submitted write is not current-state evidence. Retain the fence even
+   * across panel and scope invalidation; a new account can clear it only
+   * through its own explicit authenticated read, never the old response. */
+  needsConsentReadback():boolean{return this.readbackRequired;}
+  async runConsentWrite(g:ConsentGrant,live:()=>boolean,task:()=>Promise<unknown>):Promise<unknown>{
+    try{
+      if(!this.consentAllowed(g)||live()!==true)return unknown();
+      if(this.readbackRequired)return unknown();
+      this.writeEpoch++;this.readbackRequired=true;this.revokeHint();
+      return this.run(()=>this.consentAllowed(g)&&live()===true,task);
+    }catch{return unknown();}
+  }
+  async runConsentRead(g:ConsentGrant,live:()=>boolean,task:()=>Promise<unknown>):Promise<unknown>{
+    const write=this.writeEpoch,scope=this.epoch;
+    const result=await this.runConsent(g,live,task);
+    try{
+      const snapshot=decodeConsent(result);
+      if(!snapshot||scope!==this.epoch||write!==this.writeEpoch||
+        !this.consentAllowed(g)||live()!==true)return unknown();
+      this.readbackRequired=false;
+      // A manual read is newer evidence, even if it reports disabled.
+      this.revokeHint();
+      return snapshot;
+    }catch{return unknown();}
   }
   async runHint(h:MasterHintGrant,live:()=>boolean,task:()=>Promise<unknown>):Promise<unknown>{
     const e=this.hintEpoch;
@@ -61,9 +88,9 @@ export class MasterNextWorkWorkspaceGate{
     project:(result:unknown)=>{grant:MasterHintGrant;lease:()=>boolean}|null):Promise<MasterHintGrant|null>{
     const e=this.hintEpoch;
     try{
-      const still=()=>e===this.hintEpoch&&this.consentAllowed(g)&&live()===true;
+      const still=()=>!this.readbackRequired&&e===this.hintEpoch&&this.consentAllowed(g)&&live()===true;
       const result=await this.run(still,()=>task(still));
-      if(e!==this.hintEpoch||!this.consentAllowed(g)||live()!==true)return null;
+      if(this.readbackRequired||e!==this.hintEpoch||!this.consentAllowed(g)||live()!==true)return null;
       const p=project(result);
       if(!p||p.lease()!==true||!this.installHint(g,p.grant,p.lease))return null;
       return {...p.grant};
