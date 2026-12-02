@@ -1,0 +1,356 @@
+{
+  "version": 1,
+  "policy": "Inactive candidates only. No UI, API or permission activation; exact bytes recorded for inventory classification, not feature approval.",
+  "entries": [
+    {
+      "path": "roadConnectivityLogout.ts",
+      "blob": "22b0bade596919321d2bae3078eb3e491f6b4911",
+      "group": "road-logout",
+      "evidence": "docs/ROAD_CONNECTIVITY_LOGOUT.md",
+      "blockedBy": "Confirm session epoch, authenticated logout ACK, native lifecycle and cross-account cleanup."
+    },
+    {
+      "path": "screens/CounterpartyReviewPanel.tsx",
+      "blob": "f4a20b634a516160c88f6ccbdbeba104a491546c",
+      "group": "counterparty-review",
+      "evidence": "docs/COUNTERPARTY_REVIEW_VIEW.md",
+      "blockedBy": "Document-scoped permission, canonical signed evidence and live authority/provider."
+    },
+    {
+      "path": "screens/adminAuditGrantBrowserTransport.ts",
+      "blob": "7c854cf62726643de3dc95a02feaa3f50f95296f",
+      "group": "admin-audit",
+      "evidence": "docs/ADMIN_AUDIT_OWNER_PANEL.md",
+      "blockedBy": "Independent owner grant, revocation lifecycle, durable budget and browser/device acceptance."
+    },
+    {
+      "path": "screens/adminAuditGrantTransport.ts",
+      "blob": "cfea871b66551415d6ee17bcb82d89567e6af191",
+      "group": "admin-audit",
+      "evidence": "docs/ADMIN_AUDIT_OWNER_PANEL.md",
+      "blockedBy": "Independent owner grant, revocation lifecycle, durable budget and browser/device acceptance."
+    },
+    {
+      "path": "screens/adminAuditOwnerPanel.tsx",
+      "blob": "480e957d1a2553a64e57e8d469e2a26dccfe0033",
+      "group": "admin-audit",
+      "evidence": "docs/ADMIN_AUDIT_OWNER_PANEL.md",
+      "blockedBy": "Independent owner grant, revocation lifecycle, durable budget and browser/device acceptance."
+    },
+    {
+      "path": "screens/adminAuditOwnerPanelSession.ts",
+      "blob": "354c3021cea0757551f7b8e1182b5985ab3a0ec9",
+      "group": "admin-audit",
+      "evidence": "docs/ADMIN_AUDIT_OWNER_PANEL.md",
+      "blockedBy": "Independent owner grant, revocation lifecycle, durable budget and browser/device acceptance."
+    },
+    {
+      "path": "screens/adminAuditSignalCard.tsx",
+      "blob": "e72153f796c66e263239561ab7ead023c9d5bdce",
+      "group": "admin-audit",
+      "evidence": "docs/ADMIN_AUDIT_OWNER_PANEL.md",
+      "blockedBy": "Independent owner grant, revocation lifecycle, durable budget and browser/device acceptance."
+    },
+    {
+      "path": "screens/adminAuditSignalEventBridge.ts",
+      "blob": "30c99c193c971c34f86a05ddd0d2aa5f299bfc37",
+      "group": "admin-audit",
+      "evidence": "docs/ADMIN_AUDIT_OWNER_PANEL.md",
+      "blockedBy": "Independent owner grant, revocation lifecycle, durable budget and browser/device acceptance."
+    },
+    {
+      "path": "screens/adminAuditSignalLifecycle.ts",
+      "blob": "4edbf83f0580bc3b7355729cf7d707efc0936cbb",
+      "group": "admin-audit",
+      "evidence": "docs/ADMIN_AUDIT_OWNER_PANEL.md",
+      "blockedBy": "Independent owner grant, revocation lifecycle, durable budget and browser/device acceptance."
+    },
+    {
+      "path": "screens/adminAuditSignalView.ts",
+      "blob": "c889b0e5dbf05c3180df1a6ba387ba2ce4395988",
+      "group": "admin-audit",
+      "evidence": "docs/ADMIN_AUDIT_OWNER_PANEL.md",
+      "blockedBy": "Independent owner grant, revocation lifecycle, durable budget and browser/device acceptance."
+    },
+    {
+      "path": "screens/counterpartyReviewView.ts",
+      "blob": "9b614df57b942771f1d4aa6bd465bc18e1904d81",
+      "group": "counterparty-review",
+      "evidence": "docs/COUNTERPARTY_REVIEW_VIEW.md",
+      "blockedBy": "Document-scoped permission, canonical signed evidence and live authority/provider."
+    },
+    {
+      "path": "screens/featureUsageReviewPanel.tsx",
+      "blob": "fda735acdd2de833d2f78b91810537598e39811c",
+      "group": "feature-usage",
+      "evidence": "docs/FEATURE_USAGE_REVIEW_PANEL.md",
+      "blockedBy": "Immutable release, disclosure budget, live analytics capability and lifecycle."
+    },
+    {
+      "path": "screens/featureUsageReviewView.ts",
+      "blob": "a3558a418df6708909c035c752e6861bfa7e1639",
+      "group": "feature-usage",
+      "evidence": "docs/FEATURE_USAGE_REVIEW_PANEL.md",
+      "blockedBy": "Immutable release, disclosure budget, live analytics capability and lifecycle."
+    },
+    {
+      "path": "screens/fleetLeaseCalendarLifecycle.ts",
+      "blob": "ed87e15e6cfa23863a85a175c120a6515a5f5469",
+      "group": "fleet-lease",
+      "evidence": "docs/FLEET_LEASE_CALENDAR_LIFECYCLE.md",
+      "blockedBy": "Canonical organization owner grant, fresh revision and parent calendar lifecycle."
+    },
+    {
+      "path": "screens/fleetLeaseCalendarRows.tsx",
+      "blob": "954669eecb700a9743efc077a0894a06f3262bed",
+      "group": "fleet-lease",
+      "evidence": "docs/FLEET_LEASE_CALENDAR_LIFECYCLE.md",
+      "blockedBy": "Canonical organization owner grant, fresh revision and parent calendar lifecycle."
+    },
+    {
+      "path": "screens/fleetLeaseCalendarView.ts",
+      "blob": "272279f265cb7c1d47a22f5c4059391ffe1ff679",
+      "group": "fleet-lease",
+      "evidence": "docs/FLEET_LEASE_CALENDAR_LIFECYCLE.md",
+      "blockedBy": "Canonical organization owner grant, fresh revision and parent calendar lifecycle."
+    },
+    {
+      "path": "screens/fleetRepairCostBoundPanel.tsx",
+      "blob": "426b2adc26d7326dec999405c86e2365c48c9cc6",
+      "group": "fleet-repair-cost",
+      "evidence": "docs/FLEET_REPAIR_COST_CABINET.md",
+      "blockedBy": "Historical ACL, verified cost source, cohort policy and durable budget."
+    },
+    {
+      "path": "screens/fleetRepairCostPanel.tsx",
+      "blob": "7990167f305ac3bed0618873b2f5cbafcac33d79",
+      "group": "fleet-repair-cost",
+      "evidence": "docs/FLEET_REPAIR_COST_CABINET.md",
+      "blockedBy": "Historical ACL, verified cost source, cohort policy and durable budget."
+    },
+    {
+      "path": "screens/fleetRepairCostView.ts",
+      "blob": "c179a1b1229b0e00ca1eaf76a0718be091173259",
+      "group": "fleet-repair-cost",
+      "evidence": "docs/FLEET_REPAIR_COST_CABINET.md",
+      "blockedBy": "Historical ACL, verified cost source, cohort policy and durable budget."
+    },
+    {
+      "path": "screens/regionalAdvertisingReviewCard.tsx",
+      "blob": "e2c8ff6a3d94580468a39961995776766848ad3b",
+      "group": "regional-advertising",
+      "evidence": "docs/REGIONAL_ADVERTISING_CARD.md",
+      "blockedBy": "Approved immutable disclosure, budget, capability and region descriptor."
+    },
+    {
+      "path": "screens/regionalAdvertisingReviewView.ts",
+      "blob": "b82faf4a9639a293fe041966cc106684f92e7de0",
+      "group": "regional-advertising",
+      "evidence": "docs/REGIONAL_ADVERTISING_CARD.md",
+      "blockedBy": "Approved immutable disclosure, budget, capability and region descriptor."
+    },
+    {
+      "path": "screens/stoBranchWorkspacePanel.tsx",
+      "blob": "73cf8460501d9eee88ddc78ef962b383cf2b00ac",
+      "group": "sto-branch",
+      "evidence": "docs/STO_BRANCH_PANEL.md",
+      "blockedBy": "Verified legal organization/branch authority and live permission lifecycle."
+    },
+    {
+      "path": "screens/stoBranchWorkspaceView.ts",
+      "blob": "68ac3c77255f90cf7b0a81beac8aa36c23d29625",
+      "group": "sto-branch",
+      "evidence": "docs/STO_BRANCH_PANEL.md",
+      "blockedBy": "Verified legal organization/branch authority and live permission lifecycle."
+    },
+    {
+      "path": "screens/stoCatalogQuoteCard.tsx",
+      "blob": "7e97fa6d59ddcaf526afa860f8d6a439c44487a5",
+      "group": "sto-catalog-quote",
+      "evidence": "docs/STO_CATALOG_QUOTE_STATION_EDITOR.md",
+      "blockedBy": "Canonical catalog, exact quote/payer grants, SQL acceptance, parent and UI/device tests."
+    },
+    {
+      "path": "screens/stoCatalogQuoteDecision.ts",
+      "blob": "88348b1838a09c58bd8f192c4fa455b172c31d13",
+      "group": "sto-catalog-quote",
+      "evidence": "docs/STO_CATALOG_QUOTE_STATION_EDITOR.md",
+      "blockedBy": "Canonical catalog, exact quote/payer grants, SQL acceptance, parent and UI/device tests."
+    },
+    {
+      "path": "screens/stoCatalogQuoteDecisionControls.tsx",
+      "blob": "834dcce93aa5a8ce1e8fafa98ab1d93ab1074bd5",
+      "group": "sto-catalog-quote",
+      "evidence": "docs/STO_CATALOG_QUOTE_STATION_EDITOR.md",
+      "blockedBy": "Canonical catalog, exact quote/payer grants, SQL acceptance, parent and UI/device tests."
+    },
+    {
+      "path": "screens/stoCatalogQuoteStationDraft.ts",
+      "blob": "82a290c64b9949cb8acc779c9a6d180c0659bb0d",
+      "group": "sto-catalog-quote",
+      "evidence": "docs/STO_CATALOG_QUOTE_STATION_EDITOR.md",
+      "blockedBy": "Canonical catalog, exact quote/payer grants, SQL acceptance, parent and UI/device tests."
+    },
+    {
+      "path": "screens/stoCatalogQuoteStationEditor.tsx",
+      "blob": "2fb02496fd48be7bd2177543d5ed757542c7a894",
+      "group": "sto-catalog-quote",
+      "evidence": "docs/STO_CATALOG_QUOTE_STATION_EDITOR.md",
+      "blockedBy": "Canonical catalog, exact quote/payer grants, SQL acceptance, parent and UI/device tests."
+    },
+    {
+      "path": "screens/stoCatalogQuoteView.ts",
+      "blob": "18a19b2fbd44da90f4d0b078b432d0a96663e6b5",
+      "group": "sto-catalog-quote",
+      "evidence": "docs/STO_CATALOG_QUOTE_STATION_EDITOR.md",
+      "blockedBy": "Canonical catalog, exact quote/payer grants, SQL acceptance, parent and UI/device tests."
+    },
+    {
+      "path": "screens/stoEmployeeTimeCard.tsx",
+      "blob": "9d4a95f9416502c49c59836c9022d65c419ff52f",
+      "group": "sto-employee-time",
+      "evidence": "docs/STO_EMPLOYEE_TIME_CARD.md",
+      "blockedBy": "Employee/booking authority, session epochs, encrypted recovery, SQL and actual parent acceptance."
+    },
+    {
+      "path": "screens/stoEmployeeTimeCommand.ts",
+      "blob": "36295f28a10a40281ae81ff53cb68bfff8e9cba5",
+      "group": "sto-employee-time",
+      "evidence": "docs/STO_EMPLOYEE_TIME_CARD.md",
+      "blockedBy": "Employee/booking authority, session epochs, encrypted recovery, SQL and actual parent acceptance."
+    },
+    {
+      "path": "screens/stoEmployeeTimeControls.tsx",
+      "blob": "48e07657c675d6afab4fe6cd5e64df1040408fe3",
+      "group": "sto-employee-time",
+      "evidence": "docs/STO_EMPLOYEE_TIME_CARD.md",
+      "blockedBy": "Employee/booking authority, session epochs, encrypted recovery, SQL and actual parent acceptance."
+    },
+    {
+      "path": "screens/stoEmployeeTimeCorrection.ts",
+      "blob": "98783e4c6a44b7651ea3f347f17c4a47baf3cecc",
+      "group": "sto-employee-time",
+      "evidence": "docs/STO_EMPLOYEE_TIME_CARD.md",
+      "blockedBy": "Employee/booking authority, session epochs, encrypted recovery, SQL and actual parent acceptance."
+    },
+    {
+      "path": "screens/stoEmployeeTimeCorrectionEditor.tsx",
+      "blob": "a2a02c72cc9c873e90ff7c594104c5f72ae5e79c",
+      "group": "sto-employee-time",
+      "evidence": "docs/STO_EMPLOYEE_TIME_CARD.md",
+      "blockedBy": "Employee/booking authority, session epochs, encrypted recovery, SQL and actual parent acceptance."
+    },
+    {
+      "path": "screens/stoEmployeeTimeDurableDispatch.ts",
+      "blob": "ce0c61497dd84fe640bfccd08ee1407d23c82963",
+      "group": "sto-employee-time",
+      "evidence": "docs/STO_EMPLOYEE_TIME_CARD.md",
+      "blockedBy": "Employee/booking authority, session epochs, encrypted recovery, SQL and actual parent acceptance."
+    },
+    {
+      "path": "screens/stoEmployeeTimeHistoryPanel.tsx",
+      "blob": "6ae1b1168a312af746c7a79465fc0c04a339cb20",
+      "group": "sto-employee-time",
+      "evidence": "docs/STO_EMPLOYEE_TIME_CARD.md",
+      "blockedBy": "Employee/booking authority, session epochs, encrypted recovery, SQL and actual parent acceptance."
+    },
+    {
+      "path": "screens/stoEmployeeTimeHistoryView.ts",
+      "blob": "166c06e3a63ca0a4308929e85b9146a240d2ff0a",
+      "group": "sto-employee-time",
+      "evidence": "docs/STO_EMPLOYEE_TIME_CARD.md",
+      "blockedBy": "Employee/booking authority, session epochs, encrypted recovery, SQL and actual parent acceptance."
+    },
+    {
+      "path": "screens/stoEmployeeTimeRecovery.ts",
+      "blob": "148f91cdd0f160eb73bec400d828d860acb04c07",
+      "group": "sto-employee-time",
+      "evidence": "docs/STO_EMPLOYEE_TIME_CARD.md",
+      "blockedBy": "Employee/booking authority, session epochs, encrypted recovery, SQL and actual parent acceptance."
+    },
+    {
+      "path": "screens/stoEmployeeTimeRecoveryDiscovery.ts",
+      "blob": "9fc34b0f87294c90c00faff16691704dd985093a",
+      "group": "sto-employee-time",
+      "evidence": "docs/STO_EMPLOYEE_TIME_CARD.md",
+      "blockedBy": "Employee/booking authority, session epochs, encrypted recovery, SQL and actual parent acceptance."
+    },
+    {
+      "path": "screens/stoEmployeeTimeRecoveryStore.ts",
+      "blob": "911cee18b5d6d16a1e54651d5d021b52587e7e10",
+      "group": "sto-employee-time",
+      "evidence": "docs/STO_EMPLOYEE_TIME_CARD.md",
+      "blockedBy": "Employee/booking authority, session epochs, encrypted recovery, SQL and actual parent acceptance."
+    },
+    {
+      "path": "screens/stoEmployeeTimeView.ts",
+      "blob": "310cf9c8ceec7fb8d5ce621339dcd9045a86832e",
+      "group": "sto-employee-time",
+      "evidence": "docs/STO_EMPLOYEE_TIME_CARD.md",
+      "blockedBy": "Employee/booking authority, session epochs, encrypted recovery, SQL and actual parent acceptance."
+    },
+    {
+      "path": "screens/stoRepairRevisionActions.ts",
+      "blob": "a9b60aec7e3933e901f63e6ab320d077ba2a61e3",
+      "group": "sto-repair-revision",
+      "evidence": "docs/TRAKSOS_USER_INTRO.md",
+      "blockedBy": "Default-off server route and exact booking/payer authorization; actual parent mount and browser/device acceptance."
+    },
+    {
+      "path": "screens/stoRepairRevisionPanel.tsx",
+      "blob": "a2d856b8c14e85b6747776af197fbafd8123ca93",
+      "group": "sto-repair-revision",
+      "evidence": "docs/TRAKSOS_USER_INTRO.md",
+      "blockedBy": "Default-off server route and exact booking/payer authorization; actual parent mount and browser/device acceptance."
+    },
+    {
+      "path": "screens/stoResourceCalendar.ts",
+      "blob": "f9e3806bc3b4ee05d04d0d86f78f505e991f8c79",
+      "group": "sto-resources",
+      "evidence": "docs/STO_RESOURCE_WORKSPACE.md",
+      "blockedBy": "Canonical branch roster, joint resource authority, DDL, scheduling acceptance and parent capability."
+    },
+    {
+      "path": "screens/stoResourceCalendarPanel.tsx",
+      "blob": "80a4e4a9001e73e9dc0aaaf57342cc58e069323f",
+      "group": "sto-resources",
+      "evidence": "docs/STO_RESOURCE_WORKSPACE.md",
+      "blockedBy": "Canonical branch roster, joint resource authority, DDL, scheduling acceptance and parent capability."
+    },
+    {
+      "path": "screens/stoResourceWorkspacePanel.tsx",
+      "blob": "45a94603c408af6fce873e68c275e80e4bbe7206",
+      "group": "sto-resources",
+      "evidence": "docs/STO_RESOURCE_WORKSPACE.md",
+      "blockedBy": "Canonical branch roster, joint resource authority, DDL, scheduling acceptance and parent capability."
+    },
+    {
+      "path": "screens/stoResourceWorkspaceView.ts",
+      "blob": "e05f6e3315c9359d8882af01d80a41fcd2f09ee2",
+      "group": "sto-resources",
+      "evidence": "docs/STO_RESOURCE_WORKSPACE.md",
+      "blockedBy": "Canonical branch roster, joint resource authority, DDL, scheduling acceptance and parent capability."
+    },
+    {
+      "path": "screens/stoWorkerSchedulePanel.tsx",
+      "blob": "5bf633bf3957f6dbf2b1b890df66f76cd92e50f2",
+      "group": "sto-resources",
+      "evidence": "docs/STO_RESOURCE_WORKSPACE.md",
+      "blockedBy": "Canonical branch roster, joint resource authority, DDL, scheduling acceptance and parent capability."
+    },
+    {
+      "path": "screens/stoWorkerScheduleView.ts",
+      "blob": "64006b747f940e8d158a9a00bc068d3ceb04df50",
+      "group": "sto-resources",
+      "evidence": "docs/STO_RESOURCE_WORKSPACE.md",
+      "blockedBy": "Canonical branch roster, joint resource authority, DDL, scheduling acceptance and parent capability."
+    },
+    {
+      "path": "screens/useFleetLeaseCalendar.ts",
+      "blob": "f60f5fd460185a1c2421ff32b160dcd53defd926",
+      "group": "fleet-lease",
+      "evidence": "docs/FLEET_LEASE_CALENDAR_LIFECYCLE.md",
+      "blockedBy": "Canonical organization owner grant, fresh revision and parent calendar lifecycle."
+    }
+  ]
+}

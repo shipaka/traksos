@@ -1,0 +1,9 @@
+# P12-16 — access to counterparty invoice review
+
+The existing invoice review is not a payment authorization. This candidate replaces role-only local access with an exact bearer-derived session and an independently granted document read capability. No new endpoint is mounted.
+
+- Before reading evidence, and again after evidence collection, require an active permanent allowlisted admin (no preview, no moderator combination, no reserved insurance account), current matching session hash and DB-clock expiry. Read user then session then invoice/order/payment rows under shared locks. The bearer is derived from the existing authorization header, never from query/body; it is not logged or returned.
+- Mandatory local grant provider reads the exact actor/session/document/order/payer scope and document subject in the same transaction. The canonical provider must independently authorize those values and supply a durable non-reused epoch. A changed epoch, revoked grant/session, changed document or provider failure denies the response. The callback must not perform remote I/O or synthesize an echo grant. Test grants are synthetic only.
+- Existing invoice snapshots and redacted DTO remain; neither payment nor automatic correction is authorized. Payer scope is not proof of legal-entity identity. No remote evidence lookup occurs before local authorization. No session or grant ID is returned.
+
+Actual canonical scope/epoch grant provider, full lock-order and response-delivery race review, approved retention and permissions, provider composition and current-main integration are still required. Final local check is point-in-time, not an irrevocable capability. Default-off route is unmounted; no active DDL, server or financial action. Mock and disposable-PG scenarios authored, not run or typechecked.
