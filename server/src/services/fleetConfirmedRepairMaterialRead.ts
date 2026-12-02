@@ -1,7 +1,7 @@
 import type {Queryable} from '../db/index.ts';
 import {conflict,type AuthUser} from '../http/router.ts';
 import {projectFleetInternalRepair,type InternalRepairScope} from '../domain/fleetInternalRepair.ts';
-import {projectFleetOwnStock} from '../domain/fleetOwnStock.ts';
+import {projectFleetOwnStock,type StockEvent} from '../domain/fleetOwnStock.ts';
 import {decodeFleetInternalRepairEvents} from './fleetInternalRepairStore.ts';
 import {decodeFleetStockEvents,type StockStoredEvent} from './fleetOwnStockStore.ts';
 import {assertIssueAttribution} from './fleetRepairMaterialEvidence.ts';
@@ -9,16 +9,20 @@ import {assertIssueAttribution} from './fleetRepairMaterialEvidence.ts';
 type RepairRow=Parameters<typeof decodeFleetInternalRepairEvents>[0][number];
 type Link={organization_id:string;vehicle_id:string;repair_id:string;sku_id:string;issue_id:string;line_id:string;quantity:number};
 export type HistoricalMaterialGrant=(q:Queryable,actor:AuthUser,scope:Readonly<InternalRepairScope>)=>Promise<void>;
+// Internal synchronous observer only, after verified physical attribution.
+export type VerifiedMaterialStockObserver=(skuId:string,events:readonly StockEvent[],
+  materials:readonly {lineId:string;skuId:string;issueId:string;quantity:number}[],confirmedAtMs:number)=>void;
 const fail=():never=>{throw conflict('confirmed_material_evidence_inconsistent');};
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+const validId=(v:unknown):v is string=>typeof v==='string'&&v.length===36&&uuid.test(v);
 const key=(sku:string,issue:string)=>JSON.stringify([sku,issue]);
 
 // Internal source only: caller must supply a primary PostgreSQL repeatable-read
 // read-only transaction and independent historical scope authorization.
 // Never infer financial authority from a mechanic/stock role.
 export async function readConfirmedRepairMaterials(q:Queryable,actor:AuthUser,input:InternalRepairScope,
-  asOfMs:number,authorize:HistoricalMaterialGrant){
-  if(!input||![input.organizationId,input.vehicleId,input.repairId].every(v=>typeof v==='string'&&uuid.test(v))||
+  asOfMs:number,authorize:HistoricalMaterialGrant,observe?:VerifiedMaterialStockObserver){
+  if(!input||![input.organizationId,input.vehicleId,input.repairId].every(validId)||
     actor.status!=='active'||!Number.isSafeInteger(asOfMs)||asOfMs<0||typeof authorize!=='function')return fail();
   const s=Object.freeze({organizationId:input.organizationId,vehicleId:input.vehicleId,repairId:input.repairId});
   await authorize(q,actor,s);
@@ -36,7 +40,7 @@ export async function readConfirmedRepairMaterials(q:Queryable,actor:AuthUser,in
   const byKey=new Map<string,Link>();
   for(const l of links){
     if(!l||l.organization_id!==s.organizationId||l.vehicle_id!==s.vehicleId||l.repair_id!==s.repairId||
-      !uuid.test(l.sku_id)||!uuid.test(l.issue_id)||!uuid.test(l.line_id)||
+      !validId(l.sku_id)||!validId(l.issue_id)||!validId(l.line_id)||
       !Number.isSafeInteger(l.quantity)||l.quantity<1||byKey.has(key(l.sku_id,l.issue_id)))return fail();
     byKey.set(key(l.sku_id,l.issue_id),l);
   }
@@ -55,6 +59,7 @@ export async function readConfirmedRepairMaterials(q:Queryable,actor:AuthUser,in
       assertIssueAttribution(s,report,m,stock,events);
       lines.push({lineId:m.lineId,skuId:m.skuId,issueId:m.issueId,quantity:m.quantity});
     }
+    if(observe)observe(skuId,events,report.materials.filter(m=>m.skuId===skuId),confirmedAtMs);
   }
   await authorize(q,actor,s);
   return {scope:s,repairVersion:repair.version,confirmedAtMs,lines,valuation:'not_calculated' as const,
