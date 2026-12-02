@@ -105,14 +105,14 @@ export function createIncidentBatchStoragePreflight(p:IncidentBatchStoragePolicy
       const seq=await q.query<{name:string;owner:string;acl:AclRow[];runtime:boolean;operator:boolean}>(`
         select t.relname as name,t.relowner::text as owner,
           (select coalesce(jsonb_agg(jsonb_build_object('grantee',a.grantee::text,'privilege',a.privilege_type,'grantable',a.is_grantable)),'[]'::jsonb)
-           from pg_catalog.aclexplode(coalesce(t.relacl,pg_catalog.acldefault('S',t.relowner))) a) as acl,
+           from pg_catalog.aclexplode(coalesce(t.relacl,pg_catalog.acldefault('s',t.relowner))) a) as acl,
           pg_catalog.has_sequence_privilege($1::oid,t.oid,'USAGE,SELECT,UPDATE') as runtime,
           pg_catalog.has_sequence_privilege($2::oid,t.oid,'USAGE,SELECT,UPDATE') as operator
           from pg_catalog.pg_class t join pg_catalog.pg_namespace n on n.oid=t.relnamespace
           where t.relkind='S' and n.nspname='incident_batch_control'`,[r,o]);
       if(seq.length!==2||!same(sorted(seq.map(s=>s.name)),['batch_events_id_seq','grants_serial_id_seq'])||
         !seq.every(s=>s.owner===c&&s.runtime===false&&s.operator===false&&aclOk(s.acl,c,{})))return false;
-      const tr=await q.query<TriggerRow>(`select t.relname as table,g.tgname as name,p.proname as fn,pn.nspname as schema,
+      const tr=await q.query<TriggerRow>(`select t.relname as "table",g.tgname as name,p.proname as fn,pn.nspname as schema,
         g.tgtype::integer as type,g.tgenabled::text as enabled,g.tgnargs::integer as args,g.tgqual is not null as conditional,g.tgisinternal as internal
         from pg_catalog.pg_trigger g join pg_catalog.pg_class t on t.oid=g.tgrelid join pg_catalog.pg_namespace n on n.oid=t.relnamespace
         join pg_catalog.pg_proc p on p.oid=g.tgfoid join pg_catalog.pg_namespace pn on pn.oid=p.pronamespace

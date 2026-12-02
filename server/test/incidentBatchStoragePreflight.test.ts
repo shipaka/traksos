@@ -15,7 +15,7 @@ function fixture(){
   const fs=functions.map(f=>({...f,owner:c,config:['search_path=pg_catalog'],kind:'f',
     acl:[...acl(r,f.runtime?['EXECUTE']:[]),...acl(o,f.operator?['EXECUTE']:[])]}));
   const ts=tables.map(t=>({...t,owner:c,kind:'r',rls:false,forced:false,columnAcl:false,validConstraints:true,validIndexes:true,
-    runtime:[...t.runtime],operator:[] as string[],acl:acl(r,t.runtime)}));
+    runtime:[...t.runtime] as string[],operator:[] as string[],acl:acl(r,t.runtime)}));
   const seq=['batch_events_id_seq','grants_serial_id_seq'].map(name=>({name,owner:c,acl:[] as ReturnType<typeof acl>,runtime:false,operator:false}));
   const tr=triggers.map(t=>({...t,schema:'incident_batch_control',enabled:'O',args:0,conditional:false,internal:false}));
   let legacy=false,queries=0;
