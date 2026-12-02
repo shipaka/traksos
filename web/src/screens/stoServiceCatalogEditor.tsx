@@ -4,6 +4,7 @@ import {formatStoQuoteMoney,isStoQuoteFresh,STO_QUOTE_MAX_AGE_MS} from './stoCat
 import {archiveCatalogDraft,catalogDraft,decodeCatalogView,filterCatalogDraft,makeCatalogReplace,
   parseCatalogRubles,sameCatalogOwner,upsertCatalogDraft,type CatalogDraftItem,type CatalogOwnerScope,type CatalogView} from './stoServiceCatalogEditorModel.ts';
 import {StoServiceCatalogSave,catalogSaveMatches} from './stoServiceCatalogSave.ts';
+import {catalogDraftChanged,canRefreshCatalogDraft} from './stoServiceCatalogDraftFence.ts';
 
 export type StoCatalogEditorCapability=Readonly<{
   coordinator:StoServiceCatalogSave;
@@ -32,6 +33,7 @@ export function StoServiceCatalogEditor(p:Props){
   const [form,setForm]=useState<Form|null>(null),[archiveId,setArchiveId]=useState<string|null>(null);
   const [search,setSearch]=useState(''),[category,setCategory]=useState<'all'|'work'|'parts'>('all');
   const [archived,setArchived]=useState(false),[confirmed,setConfirmed]=useState(false);
+  const [stale,setStale]=useState(false),[conflict,setConflict]=useState(false);
   const [phase,setPhase]=useState<'idle'|'loading'|'unavailable'>('idle'),[error,setError]=useState(false);
   const latest=useRef(p),generation=useRef(0),mounted=useRef(false),busy=useRef(false),bearerRef=useRef<string|null>(null);
   const timer=useRef<ReturnType<typeof setTimeout>|null>(null);
@@ -39,7 +41,7 @@ export function StoServiceCatalogEditor(p:Props){
     if(timer.current!==null){clearTimeout(timer.current);timer.current=null;}
     bearerRef.current=null;
     if(mounted.current){setView(null);setDraft([]);setForm(null);setArchiveId(null);setConfirmed(false);setError(false);
-      setSearch('');setCategory('all');setArchived(false);}
+      setSearch('');setCategory('all');setArchived(false);setStale(false);setConflict(false);}
   }
   function invalidate(){
     generation.current++;busy.current=false;clearDraft();
@@ -58,21 +60,36 @@ export function StoServiceCatalogEditor(p:Props){
   },[]);
   const current=(scope:CatalogOwnerScope,bearer:string,write=false)=>mounted.current&&getToken()===bearer&&
     sameCatalogOwner(scope,latest.current.scope)&&coordinator===latest.current.capability.coordinator&&allowed(latest.current,write);
+  const dirty=!!view&&(!!form||!!archiveId||catalogDraftChanged(view,draft));
+  const dirtyRef=useRef(false);dirtyRef.current=dirty;
+  useLayoutEffect(()=>{
+    const warn=(e:BeforeUnloadEvent)=>{if(dirtyRef.current){e.preventDefault();e.returnValue='';}};
+    window.addEventListener('beforeunload',warn);return ()=>window.removeEventListener('beforeunload',warn);
+  },[]);
+  function expire(){setStale(true);setConfirmed(false);}
   async function load(){
     const live=latest.current,bearer=getToken();
     if(!bearer||!allowed(live)||busy.current||coordinator.snapshot()?.phase==='sending')return;
-    const scope={...live.scope};invalidate();busy.current=true;const g=++generation.current;setPhase('loading');
+    const scope={...live.scope};
+    const previous=dirty&&!coordinator.snapshot()&&view&&bearerRef.current===bearer&&sameCatalogOwner(view.scope,scope)?view:null;
+    if(previous&&!allowed(live,true)){invalidate();return;}
+    if(!previous)invalidate();else{if(timer.current!==null){clearTimeout(timer.current);timer.current=null;}expire();}
+    busy.current=true;const g=++generation.current;setPhase('loading');
     try{
       const data=await get<unknown>(base(scope)+'/current');
-      if(g!==generation.current||!current(scope,bearer))return;
+      if(g!==generation.current||!current(scope,bearer,!!previous))return;
       const decoded=decodeCatalogView(data,scope,performance.now());
-      bearerRef.current=bearer;setView(decoded);setDraft(catalogDraft(decoded));setPhase('idle');
-      timer.current=setTimeout(invalidate,STO_QUOTE_MAX_AGE_MS);
+      if(previous&&!canRefreshCatalogDraft(scope,previous,decoded,performance.now())){
+        setConflict(true);setStale(true);setPhase('idle');return;
+      }
+      bearerRef.current=bearer;setView(decoded);if(!previous)setDraft(catalogDraft(decoded));
+      setStale(false);setConflict(false);setConfirmed(false);setPhase('idle');
+      timer.current=setTimeout(expire,STO_QUOTE_MAX_AGE_MS);
     }catch{if(g===generation.current&&current(scope,bearer))setPhase('unavailable');}
-    finally{if(g===generation.current){busy.current=false;if(!current(scope,bearer))invalidate();}}
+    finally{if(g===generation.current){busy.current=false;if(!current(scope,bearer,!!previous))invalidate();}}
   }
   function usable(){
-    return view!==null&&bearerRef.current===getToken()&&sameCatalogOwner(view.scope,latest.current.scope)&&
+    return !stale&&!conflict&&!busy.current&&phase==='idle'&&view!==null&&bearerRef.current===getToken()&&sameCatalogOwner(view.scope,latest.current.scope)&&
       isStoQuoteFresh(view.receivedAt,performance.now())&&allowed(latest.current,true);
   }
   function applyForm(){
@@ -106,17 +123,21 @@ export function StoServiceCatalogEditor(p:Props){
     }catch{coordinator.uncertain(attempt.attempt);}
   }
   if(!allowed(p))return null;
-  const visible=view&&sameCatalogOwner(view.scope,p.scope)&&bearerRef.current===getToken()&&isStoQuoteFresh(view.receivedAt,performance.now())?view:null;
+  const visible=view&&sameCatalogOwner(view.scope,p.scope)&&bearerRef.current===getToken()?view:null;
   if(pending&&!sameCatalogOwner(pending.scope,p.scope))return <span className="note">Сначала разрешите незавершённое сохранение каталога.</span>;
   const writable=allowed(p,true);
+  const editable=writable&&!stale&&!conflict&&phase==='idle'&&!!visible&&isStoQuoteFresh(visible.receivedAt,performance.now());
   const rows=visible?filterCatalogDraft(writable?draft:catalogDraft(visible),search,category,archived):[];
   let canSave=false;
-  try{if(writable&&visible&&!pending&&!form&&!archiveId&&confirmed)
+  try{if(editable&&visible&&!pending&&!form&&!archiveId&&confirmed)
     canSave=!!makeCatalogReplace(p.scope,visible,performance.now(),draft,'preview-request-001',true);}catch{/* invalid */}
   return <section className="card stack" aria-label="Справочник услуг и расценок СТО">
     <b>Собственный каталог СТО</b>
     <button className="btn ghost small" type="button" disabled={phase==='loading'||pending?.phase==='sending'} onClick={load}>
-      {phase==='loading'?'Загрузка…':'Обновить каталог'}</button>
+      {phase==='loading'?'Загрузка…':dirty?'Проверить версию без удаления черновика':'Обновить каталог'}</button>
+    {!pending&&dirty&&<div className="stack"><span className="note" role="status">Есть несохранённые изменения. При выходе или потере доступа черновик будет очищен.</span>
+      <button type="button" className="btn ghost small" disabled={phase==='loading'} onClick={()=>{invalidate();}}>Удалить несохранённый черновик</button></div>}
+    {!pending&&visible&&stale&&<span className="note" role="alert">{conflict?'Версия каталога изменилась. Черновик сохранён только для просмотра; удалите его явно перед загрузкой новой версии.':'Срок проверки версии истёк. Проверьте версию перед продолжением редактирования.'}</span>}
     {phase==='unavailable'&&<span className="note" role="alert">Каталог недоступен.</span>}
     {pending?<>
       {pending.phase==='sending'?<span role="status">Ожидаем подтверждение сохранения…</span>:
@@ -126,7 +147,7 @@ export function StoServiceCatalogEditor(p:Props){
           {writable&&<><label><input type="checkbox" checked={confirmed} onChange={e=>setConfirmed(e.target.checked)}/>Подтверждаю повтор того же сохранения.</label>
             <button type="button" className="btn ghost small" disabled={!confirmed} onClick={()=>save(true)}>Повторить сохранение</button></>}
         </div>:<div className="stack"><span role="status">Сервер подтвердил сохранение. Обновите каталог для сверки.</span>
-          <button type="button" className="btn ghost small" disabled={!writable||!visible||!catalogSaveMatches(pending,p.scope,visible,performance.now())}
+          <button type="button" className="btn ghost small" disabled={!editable||!visible||!catalogSaveMatches(pending,p.scope,visible,performance.now())}
             onClick={()=>{if(visible&&usable())coordinator.reconcile(p.scope,visible,performance.now());}}>Подтвердить обновлённый каталог</button>
           {visible&&!catalogSaveMatches(pending,p.scope,visible,performance.now())&&<span className="note">Точная версия не подтверждена. Новые изменения заблокированы.</span>}
         </div>}
@@ -141,13 +162,13 @@ export function StoServiceCatalogEditor(p:Props){
         <b>{i.name}</b><span>{i.category==='work'?'Работа':'Запчасть'} · {formatStoQuoteMoney(i.grossUnitKopecks)}/{i.unit}</span>
         <span className="note">{!i.active?'Архив · ':''}{i.tax.kind==='included'?'Включённый налог: '+formatStoQuoteMoney(i.tax.unitTaxKopecks):
           i.tax.kind==='unknown'?'Налоговая разбивка неизвестна':'Налог не применяется'}</span>
-        {writable&&i.active&&<><button className="btn ghost small" type="button" onClick={()=>{setForm(fromItem(i));setArchiveId(null);setConfirmed(false);}}>Редактировать</button>
+        {editable&&i.active&&<><button className="btn ghost small" type="button" onClick={()=>{setForm(fromItem(i));setArchiveId(null);setConfirmed(false);}}>Редактировать</button>
           <button className="btn ghost small" type="button" onClick={()=>{setArchiveId(i.id);setForm(null);setConfirmed(false);}}>В архив</button></>}
-        {writable&&archiveId===i.id&&<><span>Архивную позицию нельзя восстановить под тем же ID.</span>
+        {editable&&archiveId===i.id&&<><span>Архивную позицию нельзя восстановить под тем же ID.</span>
           <button className="btn ghost small" type="button" onClick={()=>{if(usable()){setDraft(archiveCatalogDraft(draft,i.id));setArchiveId(null);setConfirmed(false);}}}>Подтвердить архивирование</button>
           <button className="btn ghost small" type="button" onClick={()=>setArchiveId(null)}>Отмена</button></>}
       </div>)}
-      {writable&&<>
+      {editable&&<>
         <button className="btn ghost small" type="button" disabled={draft.length>=1000} onClick={()=>{setForm(emptyForm());setArchiveId(null);setConfirmed(false);}}>Добавить позицию</button>
         {form&&<div className="stack">
           <label>Название<input maxLength={240} value={form.name} onChange={e=>setForm({...form,name:e.target.value})}/></label>
@@ -164,7 +185,7 @@ export function StoServiceCatalogEditor(p:Props){
         <label><input type="checkbox" checked={confirmed} disabled={!!form||!!archiveId} onChange={e=>setConfirmed(e.target.checked)}/>
           Подтверждаю сохранение новой полной версии каталога. Отправленные сметы не изменятся.</label>
         <button className="btn" type="button" disabled={!canSave} onClick={()=>save(false)}>Сохранить каталог</button>
-        <span className="note">Черновик доступен 30 секунд после загрузки. Обновление каталога сбрасывает несохранённые изменения.</span>
+        <span className="note">Через 30 секунд требуется повторная ручная проверка версии. До повторной проверки сохранение недоступно; черновик не удаляется по таймеру.</span>
       </>}
     </>:<span className="note">Загрузите актуальную версию каталога.</span>}
     {error&&<span className="note" role="alert">Проверьте значения, актуальность версии и размер каталога.</span>}
