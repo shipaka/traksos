@@ -1,7 +1,7 @@
 import {useLayoutEffect,useRef,useState} from 'react';
 import {get,getToken,post} from '../api.ts';
 import {useMe} from '../ui.tsx';
-import {MasterNextWorkConsentView,validConsentGrant,type ConsentGrant,type ConsentIntent,type ConsentViewState} from './masterNextWorkConsentView.ts';
+import {MasterNextWorkConsentView,validConsentGrant,canChangeConsent,type ConsentGrant,type ConsentConfirmation,type ConsentViewState} from './masterNextWorkConsentView.ts';
 import type {MasterNextWorkWorkspaceGate} from './masterNextWorkWorkspaceGate.ts';
 
 interface Props{
@@ -28,7 +28,7 @@ export function MasterNextWorkConsentPanel(p:Props){
     {...p} grant={g} token={token}/>;
 }
 function ConsentCard(p:Props&{grant:ConsentGrant;token:string}){
-  const [view,setView]=useState<ConsentViewState>({kind:'idle'}),[confirm,setConfirm]=useState<ConsentIntent|null>(null);
+  const [view,setView]=useState<ConsentViewState>({kind:'idle'}),[confirm,setConfirm]=useState<ConsentConfirmation|null>(null);
   const [invalid,setInvalid]=useState(false);
   const host=useRef<HTMLDivElement>(null),alive=useRef(false),blocked=useRef(false),latest=useRef(p);
   const initialToken=useRef(p.token),flight=useRef(false);
@@ -38,8 +38,8 @@ function ConsentCard(p:Props&{grant:ConsentGrant;token:string}){
   const controller=useRef<MasterNextWorkConsentView|null>(null);
   if(!controller.current)controller.current=new MasterNextWorkConsentView({
     grant:()=>allowed()?latest.current.grant:null,now:()=>performance.now(),
-    read:()=>latest.current.workspace.runConsent(latest.current.grant,allowed,()=>get<unknown>(path)),
-    write:i=>latest.current.workspace.runConsent(latest.current.grant,allowed,()=>post<unknown>(path,i)),
+    read:()=>latest.current.workspace.runConsentRead(latest.current.grant,allowed,()=>get<unknown>(path)),
+    write:i=>latest.current.workspace.runConsentWrite(latest.current.grant,allowed,()=>post<unknown>(path,i)),
     invalidateHint:()=>{latest.current.workspace.revokeHint();latest.current.invalidateHint();}
   },p.maxAgeMs);
   const svc=controller.current;
@@ -49,7 +49,8 @@ function ConsentCard(p:Props&{grant:ConsentGrant;token:string}){
     if(host.current)host.current.hidden=true;
     if(alive.current){setInvalid(true);setConfirm(null);}
   }
-  useLayoutEffect(()=>{latest.current=p;if(alive.current&&!allowed())invalidate();});
+  useLayoutEffect(()=>{latest.current=p;if(alive.current&&!allowed())invalidate();
+    if(confirm&&!svc.confirmationCurrent(confirm,p.terms)){svc.cancel();setConfirm(null);}});
   useLayoutEffect(()=>{
     alive.current=true;
     if(!allowed())invalidate();
@@ -63,7 +64,7 @@ function ConsentCard(p:Props&{grant:ConsentGrant;token:string}){
     const timer=setInterval(()=>{
       if(blocked.current)return;
       if(!allowed()){invalidate();return;}
-      const v=svc.state();setView(v);if(v.kind!=='current')setConfirm(null);
+      const v=svc.state();setView(v);if(v.kind!=='current'){svc.cancel();setConfirm(null);}
     },250);
     return ()=>{
       alive.current=false;svc.invalidate();clearInterval(timer);
@@ -74,28 +75,28 @@ function ConsentCard(p:Props&{grant:ConsentGrant;token:string}){
   },[svc]);
   async function load(){
     if(!allowed()||flight.current)return;
-    flight.current=true;setConfirm(null);
+    flight.current=true;svc.cancel();setConfirm(null);
     try{const task=svc.load();setView(svc.state());await task;}
     finally{flight.current=false;if(allowed())setView(svc.state());}
   }
   function prepare(enabled:boolean){
     if(!allowed()||flight.current)return;
-    const v=svc.state();if(v.kind!=='current')return;
-    if(enabled&&(!v.snapshot.canEnable||v.snapshot.effective||
-      latest.current.terms?.version!==v.snapshot.termsVersion||!latest.current.terms.text.trim()))return;
-    if(!enabled&&!v.snapshot.enabled)return;
-    setConfirm({enabled,expectedRevision:v.snapshot.revision,termsVersion:v.snapshot.termsVersion});
+    if(latest.current.workspace.needsConsentReadback())return;
+    setConfirm(svc.prepare(enabled,latest.current.terms));
   }
   async function save(){
     if(!allowed()||flight.current||!confirm)return;
-    const i=confirm;
-    if(i.enabled&&(latest.current.terms?.version!==i.termsVersion||!latest.current.terms.text.trim())){setConfirm(null);return;}
+    const c=confirm,terms=latest.current.terms;
+    if(latest.current.workspace.needsConsentReadback()||!svc.confirmationCurrent(c,terms)){
+      svc.cancel();setConfirm(null);return;
+    }
     setConfirm(null);flight.current=true;
-    try{const task=svc.change(i,true);setView(svc.state());await task;}
+    try{const task=svc.changePrepared(c,terms);setView(svc.state());await task;}
     finally{flight.current=false;if(allowed())setView(svc.state());}
   }
   if(invalid||getToken()!==initialToken.current)return null;
-  const snapshot=view.kind==='current'?view.snapshot:null;
+  const readback=p.workspace.needsConsentReadback();
+  const snapshot=view.kind==='current'&&!readback?view.snapshot:null;
   const busy=view.kind==='loading'||view.kind==='saving'||flight.current;
   return <div ref={host} className="card stack" aria-label="Рекомендации заявок">
     <b>Рекомендации заявок</b>
@@ -103,20 +104,21 @@ function ConsentCard(p:Props&{grant:ConsentGrant;token:string}){
       {busy?'Проверяем…':'Проверить текущую настройку'}
     </button>
     {view.kind==='unknown'&&<p role="status" className="note">Состояние не подтверждено. Проверьте настройку заново.</p>}
+    {view.kind==='saved'&&<p role="status" className="note">Изменение принято. Проверьте текущую настройку перед использованием рекомендаций.</p>}
+    {readback&&view.kind==='idle'&&<p role="status" className="note">Проверьте настройку после предыдущего изменения.</p>}
     {view.kind==='conflict'&&<p role="status" className="note">Настройка изменилась. Проверьте её заново.</p>}
     {snapshot&&<div className="stack">
       <span role="status">{snapshot.effective?'Рекомендации включены':snapshot.enabled?
         'Согласие сохранено, рекомендации не действуют':'Рекомендации выключены'}</span>
-      {!confirm&&snapshot.canEnable&&!snapshot.effective&&p.terms?.version===snapshot.termsVersion&&p.terms.text.trim()&&
+      {!confirm&&canChangeConsent(snapshot,true)&&p.terms?.version===snapshot.termsVersion&&p.terms.text.trim()&&
         <button className="btn ghost" type="button" disabled={busy} onClick={()=>prepare(true)}>Включить</button>}
-      {!confirm&&snapshot.enabled&&<button className="btn ghost" type="button" disabled={busy}
+      {!confirm&&canChangeConsent(snapshot,false)&&<button className="btn ghost" type="button" disabled={busy}
         onClick={()=>prepare(false)}>Отозвать согласие</button>}
       {confirm&&<div className="stack">
-        <p>{confirm.enabled&&p.terms?.version===confirm.termsVersion?p.terms.text:
-          confirm.enabled?'Условия изменились. Отмените действие.':'Отозвать согласие на рекомендации в кабинете?'}</p>
-        <button className="btn" type="button" disabled={busy||(confirm.enabled&&p.terms?.version!==confirm.termsVersion)}
+        <p>{confirm.intent.enabled?confirm.text:'Отозвать согласие на рекомендации в кабинете?'}</p>
+        <button className="btn" type="button" disabled={busy||!svc.confirmationCurrent(confirm,p.terms)}
           onClick={()=>void save()}>Подтвердить</button>
-        <button className="btn ghost" type="button" onClick={()=>setConfirm(null)}>Отмена</button>
+        <button className="btn ghost" type="button" onClick={()=>{svc.cancel();setConfirm(null);}}>Отмена</button>
       </div>}
     </div>}
   </div>;
