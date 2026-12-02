@@ -3,32 +3,38 @@ import type {Db,Queryable} from '../db/index.ts';
 import {config} from '../config.ts';
 import {sha256} from '../util.ts';
 import {bad,forbidden,parse,type Router,type AuthedCtx} from './router.ts';
-import {processIncidentRecoveryBatch} from '../services/incidentRecoveryBatch.ts';
-import type {IncidentRecoveryTriageIdentity} from '../services/incidentRecoveryTriage.ts';
+import {runJournaledIncidentBatch,type IncidentBatchRunPolicy} from '../services/incidentRecoveryBatchRun.ts';
+import {persistIncidentBatchEvidence,verifyIncidentBatchEvidenceLocked,readConfirmedIncidentBatchPage,
+  type BatchEvidencePolicy} from '../services/incidentRecoveryBatchEvidence.ts';
+import type {BatchJournalIdentity,BatchJournalPolicy} from '../services/incidentRecoveryBatchJournal.ts';
 
 const path='/api/admin/owner-attention/incident-recovery/batch';
+const receiptPath=path+'/receipt';
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const epoch=/^[A-Za-z0-9_-]{1,128}$/;
 const bodySchema=z.object({
+  requestId:z.string().regex(uuid),
   limit:z.number().int().min(1).max(25),
   cursor:z.object({correlationId:z.string().regex(uuid),
     consumedAtMs:z.number().int().min(0).max(253402300799999)}).strict().nullable(),
 }).strict();
-type Identity=IncidentRecoveryTriageIdentity;
-type Grant=Identity&{epoch:string};
+type Identity={actorId:string;sessionHash:string};
+type Grant=BatchJournalIdentity;
 type Account={id:string;status:string;roles:readonly string[];owner_id:string|null};
-type BatchPolicy=NonNullable<Parameters<typeof processIncidentRecoveryBatch>[1]>;
+type BatchPolicy=IncidentBatchRunPolicy['batch'];
+type Mode='run'|'receipt';
 export type IncidentRecoveryBatchHttpPolicy={
   enabled:boolean;permanentOwnerId:string;batch:BatchPolicy;
   authenticateSession:(hash:string)=>Promise<Account|null>;
-  currentGrant:(identity:Identity)=>Promise<Grant|null>;
-  // Must enforce shared actor/global rate and concurrency admission,
-  // not merely a per-session or per-cursor counter. Cost includes limit.
+  // Independent run and historical disclosure grants. Epoch is server-issued.
+  currentGrant:(identity:Identity,mode:Mode)=>Promise<Grant|null>;
+  // Shared durable weighted run admission and separate read budget.
   reserveBatch:(identity:Identity,limit:number)=>Promise<boolean>;
-  // Same DB transaction as discovery or notification; must bind the live
-  // session, deployment, owner capability and exact nonreusable epoch.
-  // Provider must hold the revocation fence through transaction commit.
-  authorizeEpochLocked:(q:Queryable,grant:Grant)=>Promise<boolean>;
+  reserveReceipt:(identity:Identity)=>Promise<boolean>;
+  // Must hold the exact irreversible authority fence until commit.
+  authorizeEpochLocked:(q:Queryable,grant:Grant,mode:Mode)=>Promise<boolean>;
+  authorizeJournalLocked:BatchJournalPolicy['authorizeLocked'];
+  authorizeEvidenceLocked:BatchEvidencePolicy['authorizeLocked'];
 };
 const unavailable=()=>({status:'unavailable' as const});
 const uncertain=()=>({status:'uncertain' as const});
@@ -45,9 +51,11 @@ export function registerIncidentRecoveryBatchRoutes(r:Router,db:Db,p?:IncidentRe
     typeof p.batch.notice.authorizeNoticeLocked!=='function'||
     typeof p.batch.notice.triage.authorizeLocked!=='function'||
     typeof p.authenticateSession!=='function'||typeof p.currentGrant!=='function'||
-    typeof p.reserveBatch!=='function'||typeof p.authorizeEpochLocked!=='function')return;
-  if(r.match('POST',path))throw Error('duplicate_incident_recovery_batch_route');
-  r.post(path,['admin'],async(c:AuthedCtx)=>{
+    typeof p.reserveBatch!=='function'||typeof p.reserveReceipt!=='function'||
+    typeof p.authorizeEpochLocked!=='function'||typeof p.authorizeJournalLocked!=='function'||
+    typeof p.authorizeEvidenceLocked!=='function')return;
+  if(r.match('POST',path)||r.match('POST',receiptPath))throw Error('duplicate_incident_recovery_batch_route');
+  const handle=(mode:Mode)=>async(c:AuthedCtx)=>{
     if(c.query.toString())throw bad('invalid_query');
     if(!exactAccount(c.user,p.permanentOwnerId))throw forbidden();
     const header=c.headers.authorization;
@@ -55,36 +63,44 @@ export function registerIncidentRecoveryBatchRoutes(r:Router,db:Db,p?:IncidentRe
     const input=parse(bodySchema,c.body);
     const identity:Identity={actorId:c.user.id,sessionHash:sha256(header.slice(7))};
     const authenticate=async()=>exactAccount(await p.authenticateSession(identity.sessionHash),identity.actorId);
-    let dispatched=false;
+    let enteredRun=false;
     try{
       if(!await authenticate())return unavailable();
-      const grant=await p.currentGrant({...identity});
+      const grant=await p.currentGrant({...identity},mode);
       if(!exactGrant(grant,identity))return unavailable();
       const pinned:Grant={...identity,epoch:grant.epoch};
-      if(await p.reserveBatch({...identity},input.limit)!==true)return unavailable();
-      const sameGrant=async()=>{
-        const g=await p.currentGrant({...identity});
+      const current=async()=>{
+        if(!await authenticate())return false;
+        const g=await p.currentGrant({...identity},mode);
         return exactGrant(g,identity)&&g.epoch===pinned.epoch;
       };
-      if(!await authenticate()||!await sameGrant())return unavailable();
-      const fence=async(q:Queryable,i:Identity)=>i.actorId===identity.actorId&&
-        i.sessionHash===identity.sessionHash&&await p.authorizeEpochLocked(q,{...pinned})===true;
-      const original=p.batch,notice=original.notice,triage=notice.triage;
-      const scoped:BatchPolicy={...original,
-        authorizeDiscoveryLocked:async(q,i)=>await fence(q,i)&&
-          await original.authorizeDiscoveryLocked(q,i)===true,
-        notice:{...notice,
-          triage:{...triage,authorizeLocked:async(q,i,ref,mode)=>await fence(q,i)&&
-            await triage.authorizeLocked(q,i,ref,mode)===true},
-          authorizeNoticeLocked:async(q,i,ref,level,recipient)=>await fence(q,i)&&
-            await notice.authorizeNoticeLocked(q,i,ref,level,recipient)===true}};
-      dispatched=true;
-      const result=await processIncidentRecoveryBatch(db,scoped,identity,input.limit,input.cursor);
-      // A revoked response does not imply rollback: earlier item commits
-      // may have succeeded. Never expose their counts after grant loss.
-      if(!await authenticate()||!await sameGrant())return uncertain();
-      if(result.status==='unavailable')return unavailable();
+      const fence=async(q:Queryable,g:Grant)=>g.actorId===pinned.actorId&&g.sessionHash===pinned.sessionHash&&
+        g.epoch===pinned.epoch&&await p.authorizeEpochLocked(q,{...pinned},mode)===true;
+      const evidence:BatchEvidencePolicy={enabled:true,permanentOwnerId:p.permanentOwnerId,
+        authorizeLocked:async(q,g,action)=>((mode==='receipt')===(action==='receipt'))&&
+          await fence(q,g)&&await p.authorizeEvidenceLocked(q,g,action)===true};
+      if(mode==='receipt'){
+        if(await p.reserveReceipt({...identity})!==true||!await current())return unavailable();
+        const result=await readConfirmedIncidentBatchPage(db,evidence,pinned,input);
+        if(!await current())return unavailable();
+        // Keep internal commitment private. Positive result only.
+        return result.status==='confirmed'?{status:'confirmed',requestId:input.requestId,page:result.page}:result;
+      }
+      const journal:BatchJournalPolicy={enabled:true,permanentOwnerId:p.permanentOwnerId,
+        authorizeLocked:async(q,g,action)=>action!=='receipt'&&await fence(q,g)&&
+          await p.authorizeJournalLocked(q,g,action)===true,
+        verifyTerminalLocked:(q,g,r,d,h)=>verifyIncidentBatchEvidenceLocked(q,evidence,g,r,d,h)};
+      const runPolicy:IncidentBatchRunPolicy={enabled:true,journal,batch:p.batch,
+        current:async g=>g.actorId===pinned.actorId&&g.sessionHash===pinned.sessionHash&&g.epoch===pinned.epoch&&await current(),
+        reserveAdmission:(g,n)=>p.reserveBatch({actorId:g.actorId,sessionHash:g.sessionHash},n),
+        authorizeItemLocked:fence,
+        persistTerminalEvidence:(g,e)=>persistIncidentBatchEvidence(db,evidence,g,input,e)};
+      enteredRun=true;
+      const result=await runJournaledIncidentBatch(db,runPolicy,pinned,input);
+      if(!await current())return uncertain();
       return result;
-    }catch{return dispatched?uncertain():unavailable();}
-  });
+    }catch{return enteredRun?uncertain():unavailable();}
+  };
+  r.post(path,['admin'],handle('run'));
+  r.post(receiptPath,['admin'],handle('receipt'));
 }
