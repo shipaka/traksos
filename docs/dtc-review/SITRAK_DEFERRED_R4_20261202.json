@@ -1,0 +1,2742 @@
+{
+  "schema": "traksos.dtc.deferred-review.v1",
+  "purpose": "Offline triage index, not an import pack or approval; all rows remain quarantined. Draft Russian titles are editorial proposals from existing source, not OEM-verified.",
+  "source": {
+    "path": "server/data/dtc-candidates/sitrak/unresolved.json",
+    "blobSha": "5eab927ee4c7b82b12d1671635f9962ddc44662e",
+    "commit": "2476635d7236e440a3f8e3933d764dd95b2ecb2f"
+  },
+  "reviewDate": "2026-12-02",
+  "summary": {
+    "total": 126,
+    "publishable": 0,
+    "counts": {
+      "fmi_out_of_range": 39,
+      "missing_identifier_placeholder": 1,
+      "hex_pair_protocol_unconfirmed": 12,
+      "single_number_without_confirmed_oem_format": 7,
+      "spn_out_of_19bit_range": 17,
+      "oem_number_without_confirmed_format": 11,
+      "possible_cause_link_not_independent_dtc": 39
+    },
+    "priorJournalSpnConflicts": 19,
+    "newDraftTitles": 24
+  },
+  "evidenceNotes": [
+    {
+      "url": "https://www.embedded-communication.com/en/j1939/j1939-diagnostic-messages/",
+      "finding": "J1939 SPN 19 bits, FMI 5 bits; no proof of OEM semantics."
+    },
+    {
+      "url": "https://www.sinotruks.cn/pageinfo-10.html",
+      "finding": "SINOTRUK operator manual documents SPN/FMI display for supported systems; does not establish exact gateway/GPS codes."
+    },
+    {
+      "url": "https://www.jusongkeji.com/html/pro/pro-bd/57.html",
+      "finding": "Example terminal uses GPS, SIM and CAN; not evidence of SITRAK identifier mapping."
+    }
+  ],
+  "searchOutcome": "Exact Chinese, English and numeric searches for GatewayBosch 590000–590015 and GPS 0,1,2,3,4,6,7 found no independent applicable code table. Reject unrelated Siemens industrial alarms and telecom API codes. Do not mask, truncate, reinterpret radix, invent FMI, or publish draft descriptions. ECAS row 3666 is a proposed rejection, not an executed moderation decision. R2/R3 findings are inherited from earlier journals, not independently reverified in R4.",
+  "rows": [
+    {
+      "sourceRow": 608,
+      "sourceSystem": "AMT_ZF_DTCs",
+      "rawIdentifier": {
+        "spn": "171",
+        "fmi": "52",
+        "dtc": ""
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "fmi_out_of_range",
+      "relatedSourceRows": [
+        7953
+      ],
+      "priorJournal": "R2",
+      "priorJournalFinding": "spn_match_reported",
+      "requiredEvidence": [
+        "licensed_oem_table",
+        "ecu_hw_sw_family",
+        "wire_identifier_format"
+      ]
+    },
+    {
+      "sourceRow": 609,
+      "sourceSystem": "AMT_ZF_DTCs",
+      "rawIdentifier": {
+        "spn": "1717",
+        "fmi": "179",
+        "dtc": ""
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "fmi_out_of_range",
+      "relatedSourceRows": [
+        7714
+      ],
+      "priorJournal": "R3",
+      "priorJournalFinding": "spn_match_reported",
+      "requiredEvidence": [
+        "licensed_oem_table",
+        "ecu_hw_sw_family",
+        "wire_identifier_format"
+      ]
+    },
+    {
+      "sourceRow": 610,
+      "sourceSystem": "AMT_ZF_DTCs",
+      "rawIdentifier": {
+        "spn": "175",
+        "fmi": "246",
+        "dtc": ""
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "fmi_out_of_range",
+      "relatedSourceRows": [
+        7725
+      ],
+      "priorJournal": "R2",
+      "priorJournalFinding": "spn_match_reported",
+      "requiredEvidence": [
+        "licensed_oem_table",
+        "ecu_hw_sw_family",
+        "wire_identifier_format"
+      ]
+    },
+    {
+      "sourceRow": 612,
+      "sourceSystem": "AMT_ZF_DTCs",
+      "rawIdentifier": {
+        "spn": "2919",
+        "fmi": "239",
+        "dtc": ""
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "fmi_out_of_range",
+      "relatedSourceRows": [
+        7723
+      ],
+      "priorJournal": "R2",
+      "priorJournalFinding": "spn_match_reported",
+      "requiredEvidence": [
+        "licensed_oem_table",
+        "ecu_hw_sw_family",
+        "wire_identifier_format"
+      ]
+    },
+    {
+      "sourceRow": 613,
+      "sourceSystem": "AMT_ZF_DTCs",
+      "rawIdentifier": {
+        "spn": "3177",
+        "fmi": "152",
+        "dtc": ""
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "fmi_out_of_range",
+      "relatedSourceRows": [
+        7699
+      ],
+      "priorJournal": "R2",
+      "priorJournalFinding": "spn_conflict_reported",
+      "requiredEvidence": [
+        "licensed_oem_table",
+        "ecu_hw_sw_family",
+        "wire_identifier_format"
+      ]
+    },
+    {
+      "sourceRow": 614,
+      "sourceSystem": "AMT_ZF_DTCs",
+      "rawIdentifier": {
+        "spn": "3177",
+        "fmi": "166",
+        "dtc": ""
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "fmi_out_of_range",
+      "relatedSourceRows": [
+        7707
+      ],
+      "priorJournal": "R2",
+      "priorJournalFinding": "spn_conflict_reported",
+      "requiredEvidence": [
+        "licensed_oem_table",
+        "ecu_hw_sw_family",
+        "wire_identifier_format"
+      ]
+    },
+    {
+      "sourceRow": 615,
+      "sourceSystem": "AMT_ZF_DTCs",
+      "rawIdentifier": {
+        "spn": "3177",
+        "fmi": "169",
+        "dtc": ""
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "fmi_out_of_range",
+      "relatedSourceRows": [
+        7710
+      ],
+      "priorJournal": "R2",
+      "priorJournalFinding": "spn_conflict_reported",
+      "requiredEvidence": [
+        "licensed_oem_table",
+        "ecu_hw_sw_family",
+        "wire_identifier_format"
+      ]
+    },
+    {
+      "sourceRow": 617,
+      "sourceSystem": "AMT_ZF_DTCs",
+      "rawIdentifier": {
+        "spn": "3177",
+        "fmi": "225",
+        "dtc": ""
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "fmi_out_of_range",
+      "relatedSourceRows": [
+        7721
+      ],
+      "priorJournal": "R3",
+      "priorJournalFinding": "spn_conflict_reported",
+      "requiredEvidence": [
+        "licensed_oem_table",
+        "ecu_hw_sw_family",
+        "wire_identifier_format"
+      ]
+    },
+    {
+      "sourceRow": 618,
+      "sourceSystem": "AMT_ZF_DTCs",
+      "rawIdentifier": {
+        "spn": "3177",
+        "fmi": "262",
+        "dtc": ""
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "fmi_out_of_range",
+      "relatedSourceRows": [
+        7728
+      ],
+      "priorJournal": "R2",
+      "priorJournalFinding": "spn_conflict_reported",
+      "requiredEvidence": [
+        "licensed_oem_table",
+        "ecu_hw_sw_family",
+        "wire_identifier_format"
+      ]
+    },
+    {
+      "sourceRow": 619,
+      "sourceSystem": "AMT_ZF_DTCs",
+      "rawIdentifier": {
+        "spn": "3177",
+        "fmi": "37",
+        "dtc": ""
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "fmi_out_of_range",
+      "relatedSourceRows": [
+        7774
+      ],
+      "priorJournal": "R3",
+      "priorJournalFinding": "spn_conflict_reported",
+      "requiredEvidence": [
+        "licensed_oem_table",
+        "ecu_hw_sw_family",
+        "wire_identifier_format"
+      ]
+    },
+    {
+      "sourceRow": 620,
+      "sourceSystem": "AMT_ZF_DTCs",
+      "rawIdentifier": {
+        "spn": "3177",
+        "fmi": "69",
+        "dtc": ""
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "fmi_out_of_range",
+      "relatedSourceRows": [
+        7960
+      ],
+      "priorJournal": "R3",
+      "priorJournalFinding": "spn_conflict_reported",
+      "requiredEvidence": [
+        "licensed_oem_table",
+        "ecu_hw_sw_family",
+        "wire_identifier_format"
+      ]
+    },
+    {
+      "sourceRow": 621,
+      "sourceSystem": "AMT_ZF_DTCs",
+      "rawIdentifier": {
+        "spn": "3177",
+        "fmi": "71",
+        "dtc": ""
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "fmi_out_of_range",
+      "relatedSourceRows": [
+        7962
+      ],
+      "priorJournal": "R3",
+      "priorJournalFinding": "spn_conflict_reported",
+      "requiredEvidence": [
+        "licensed_oem_table",
+        "ecu_hw_sw_family",
+        "wire_identifier_format"
+      ]
+    },
+    {
+      "sourceRow": 622,
+      "sourceSystem": "AMT_ZF_DTCs",
+      "rawIdentifier": {
+        "spn": "3177",
+        "fmi": "72",
+        "dtc": ""
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "fmi_out_of_range",
+      "relatedSourceRows": [
+        7963
+      ],
+      "priorJournal": "R3",
+      "priorJournalFinding": "spn_conflict_reported",
+      "requiredEvidence": [
+        "licensed_oem_table",
+        "ecu_hw_sw_family",
+        "wire_identifier_format"
+      ]
+    },
+    {
+      "sourceRow": 623,
+      "sourceSystem": "AMT_ZF_DTCs",
+      "rawIdentifier": {
+        "spn": "3177",
+        "fmi": "73",
+        "dtc": ""
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "fmi_out_of_range",
+      "relatedSourceRows": [
+        7964
+      ],
+      "priorJournal": "R3",
+      "priorJournalFinding": "spn_conflict_reported",
+      "requiredEvidence": [
+        "licensed_oem_table",
+        "ecu_hw_sw_family",
+        "wire_identifier_format"
+      ]
+    },
+    {
+      "sourceRow": 624,
+      "sourceSystem": "AMT_ZF_DTCs",
+      "rawIdentifier": {
+        "spn": "3177",
+        "fmi": "74",
+        "dtc": ""
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "fmi_out_of_range",
+      "relatedSourceRows": [
+        7965
+      ],
+      "priorJournal": "R3",
+      "priorJournalFinding": "spn_conflict_reported",
+      "requiredEvidence": [
+        "licensed_oem_table",
+        "ecu_hw_sw_family",
+        "wire_identifier_format"
+      ]
+    },
+    {
+      "sourceRow": 625,
+      "sourceSystem": "AMT_ZF_DTCs",
+      "rawIdentifier": {
+        "spn": "3177",
+        "fmi": "76",
+        "dtc": ""
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "fmi_out_of_range",
+      "relatedSourceRows": [
+        7966
+      ],
+      "priorJournal": "R3",
+      "priorJournalFinding": "spn_conflict_reported",
+      "requiredEvidence": [
+        "licensed_oem_table",
+        "ecu_hw_sw_family",
+        "wire_identifier_format"
+      ]
+    },
+    {
+      "sourceRow": 626,
+      "sourceSystem": "AMT_ZF_DTCs",
+      "rawIdentifier": {
+        "spn": "3177",
+        "fmi": "77",
+        "dtc": ""
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "fmi_out_of_range",
+      "relatedSourceRows": [
+        7967
+      ],
+      "priorJournal": "R3",
+      "priorJournalFinding": "spn_conflict_reported",
+      "requiredEvidence": [
+        "licensed_oem_table",
+        "ecu_hw_sw_family",
+        "wire_identifier_format"
+      ]
+    },
+    {
+      "sourceRow": 627,
+      "sourceSystem": "AMT_ZF_DTCs",
+      "rawIdentifier": {
+        "spn": "3177",
+        "fmi": "78",
+        "dtc": ""
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "fmi_out_of_range",
+      "relatedSourceRows": [
+        7968
+      ],
+      "priorJournal": "R3",
+      "priorJournalFinding": "spn_conflict_reported",
+      "requiredEvidence": [
+        "licensed_oem_table",
+        "ecu_hw_sw_family",
+        "wire_identifier_format"
+      ]
+    },
+    {
+      "sourceRow": 628,
+      "sourceSystem": "AMT_ZF_DTCs",
+      "rawIdentifier": {
+        "spn": "3177",
+        "fmi": "79",
+        "dtc": ""
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "fmi_out_of_range",
+      "relatedSourceRows": [
+        7969
+      ],
+      "priorJournal": "R3",
+      "priorJournalFinding": "spn_conflict_reported",
+      "requiredEvidence": [
+        "licensed_oem_table",
+        "ecu_hw_sw_family",
+        "wire_identifier_format"
+      ]
+    },
+    {
+      "sourceRow": 629,
+      "sourceSystem": "AMT_ZF_DTCs",
+      "rawIdentifier": {
+        "spn": "3177",
+        "fmi": "83",
+        "dtc": ""
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "fmi_out_of_range",
+      "relatedSourceRows": [
+        7970
+      ],
+      "priorJournal": "R3",
+      "priorJournalFinding": "spn_conflict_reported",
+      "requiredEvidence": [
+        "licensed_oem_table",
+        "ecu_hw_sw_family",
+        "wire_identifier_format"
+      ]
+    },
+    {
+      "sourceRow": 630,
+      "sourceSystem": "AMT_ZF_DTCs",
+      "rawIdentifier": {
+        "spn": "3177",
+        "fmi": "88",
+        "dtc": ""
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "fmi_out_of_range",
+      "relatedSourceRows": [
+        7974
+      ],
+      "priorJournal": "R3",
+      "priorJournalFinding": "spn_conflict_reported",
+      "requiredEvidence": [
+        "licensed_oem_table",
+        "ecu_hw_sw_family",
+        "wire_identifier_format"
+      ]
+    },
+    {
+      "sourceRow": 631,
+      "sourceSystem": "AMT_ZF_DTCs",
+      "rawIdentifier": {
+        "spn": "3177",
+        "fmi": "89",
+        "dtc": ""
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "fmi_out_of_range",
+      "relatedSourceRows": [
+        7975
+      ],
+      "priorJournal": "R2",
+      "priorJournalFinding": "spn_match_reported",
+      "requiredEvidence": [
+        "licensed_oem_table",
+        "ecu_hw_sw_family",
+        "wire_identifier_format"
+      ]
+    },
+    {
+      "sourceRow": 632,
+      "sourceSystem": "AMT_ZF_DTCs",
+      "rawIdentifier": {
+        "spn": "3177",
+        "fmi": "93",
+        "dtc": ""
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "fmi_out_of_range",
+      "relatedSourceRows": [
+        7986
+      ],
+      "priorJournal": "R3",
+      "priorJournalFinding": "spn_conflict_reported",
+      "requiredEvidence": [
+        "licensed_oem_table",
+        "ecu_hw_sw_family",
+        "wire_identifier_format"
+      ]
+    },
+    {
+      "sourceRow": 633,
+      "sourceSystem": "AMT_ZF_DTCs",
+      "rawIdentifier": {
+        "spn": "3357",
+        "fmi": "153",
+        "dtc": ""
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "fmi_out_of_range",
+      "relatedSourceRows": [
+        7700
+      ],
+      "priorJournal": "R2",
+      "priorJournalFinding": "spn_match_reported",
+      "requiredEvidence": [
+        "licensed_oem_table",
+        "ecu_hw_sw_family",
+        "wire_identifier_format"
+      ]
+    },
+    {
+      "sourceRow": 638,
+      "sourceSystem": "AMT_ZF_DTCs",
+      "rawIdentifier": {
+        "spn": "4186",
+        "fmi": "92",
+        "dtc": ""
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "fmi_out_of_range",
+      "relatedSourceRows": [
+        7985
+      ],
+      "priorJournal": "R3",
+      "priorJournalFinding": "spn_match_reported",
+      "requiredEvidence": [
+        "licensed_oem_table",
+        "ecu_hw_sw_family",
+        "wire_identifier_format"
+      ]
+    },
+    {
+      "sourceRow": 639,
+      "sourceSystem": "AMT_ZF_DTCs",
+      "rawIdentifier": {
+        "spn": "4270",
+        "fmi": "255",
+        "dtc": ""
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "fmi_out_of_range",
+      "relatedSourceRows": [
+        7727
+      ],
+      "priorJournal": "R2",
+      "priorJournalFinding": "spn_match_reported",
+      "requiredEvidence": [
+        "licensed_oem_table",
+        "ecu_hw_sw_family",
+        "wire_identifier_format"
+      ]
+    },
+    {
+      "sourceRow": 641,
+      "sourceSystem": "AMT_ZF_DTCs",
+      "rawIdentifier": {
+        "spn": "4678",
+        "fmi": "96",
+        "dtc": ""
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "fmi_out_of_range",
+      "relatedSourceRows": [
+        7987
+      ],
+      "priorJournal": "R3",
+      "priorJournalFinding": "spn_match_reported",
+      "requiredEvidence": [
+        "licensed_oem_table",
+        "ecu_hw_sw_family",
+        "wire_identifier_format"
+      ]
+    },
+    {
+      "sourceRow": 644,
+      "sourceSystem": "AMT_ZF_DTCs",
+      "rawIdentifier": {
+        "spn": "514",
+        "fmi": "128",
+        "dtc": ""
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "fmi_out_of_range",
+      "relatedSourceRows": [
+        7693
+      ],
+      "priorJournal": "R3",
+      "priorJournalFinding": "spn_match_reported",
+      "requiredEvidence": [
+        "licensed_oem_table",
+        "ecu_hw_sw_family",
+        "wire_identifier_format"
+      ]
+    },
+    {
+      "sourceRow": 645,
+      "sourceSystem": "AMT_ZF_DTCs",
+      "rawIdentifier": {
+        "spn": "520",
+        "fmi": "44",
+        "dtc": ""
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "fmi_out_of_range",
+      "relatedSourceRows": [
+        7931
+      ],
+      "priorJournal": "R3",
+      "priorJournalFinding": "spn_match_reported",
+      "requiredEvidence": [
+        "licensed_oem_table",
+        "ecu_hw_sw_family",
+        "wire_identifier_format"
+      ]
+    },
+    {
+      "sourceRow": 646,
+      "sourceSystem": "AMT_ZF_DTCs",
+      "rawIdentifier": {
+        "spn": "521",
+        "fmi": "159",
+        "dtc": ""
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "fmi_out_of_range",
+      "relatedSourceRows": [
+        7701
+      ],
+      "priorJournal": "R2",
+      "priorJournalFinding": "spn_match_reported",
+      "requiredEvidence": [
+        "licensed_oem_table",
+        "ecu_hw_sw_family",
+        "wire_identifier_format"
+      ]
+    },
+    {
+      "sourceRow": 648,
+      "sourceSystem": "AMT_ZF_DTCs",
+      "rawIdentifier": {
+        "spn": "563",
+        "fmi": "41",
+        "dtc": ""
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "fmi_out_of_range",
+      "relatedSourceRows": [
+        7776
+      ],
+      "priorJournal": "R3",
+      "priorJournalFinding": "spn_match_reported",
+      "requiredEvidence": [
+        "licensed_oem_table",
+        "ecu_hw_sw_family",
+        "wire_identifier_format"
+      ]
+    },
+    {
+      "sourceRow": 650,
+      "sourceSystem": "AMT_ZF_DTCs",
+      "rawIdentifier": {
+        "spn": "597",
+        "fmi": "319",
+        "dtc": ""
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "fmi_out_of_range",
+      "relatedSourceRows": [
+        7767
+      ],
+      "priorJournal": "R3",
+      "priorJournalFinding": "spn_conflict_reported",
+      "requiredEvidence": [
+        "licensed_oem_table",
+        "ecu_hw_sw_family",
+        "wire_identifier_format"
+      ]
+    },
+    {
+      "sourceRow": 651,
+      "sourceSystem": "AMT_ZF_DTCs",
+      "rawIdentifier": {
+        "spn": "597",
+        "fmi": "40",
+        "dtc": ""
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "fmi_out_of_range",
+      "relatedSourceRows": [
+        7775
+      ],
+      "priorJournal": "R3",
+      "priorJournalFinding": "spn_match_reported",
+      "requiredEvidence": [
+        "licensed_oem_table",
+        "ecu_hw_sw_family",
+        "wire_identifier_format"
+      ]
+    },
+    {
+      "sourceRow": 652,
+      "sourceSystem": "AMT_ZF_DTCs",
+      "rawIdentifier": {
+        "spn": "70",
+        "fmi": "99",
+        "dtc": ""
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "fmi_out_of_range",
+      "relatedSourceRows": [
+        7988
+      ],
+      "priorJournal": "R3",
+      "priorJournalFinding": "spn_match_reported",
+      "requiredEvidence": [
+        "licensed_oem_table",
+        "ecu_hw_sw_family",
+        "wire_identifier_format"
+      ]
+    },
+    {
+      "sourceRow": 653,
+      "sourceSystem": "AMT_ZF_DTCs",
+      "rawIdentifier": {
+        "spn": "84",
+        "fmi": "142",
+        "dtc": ""
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "fmi_out_of_range",
+      "relatedSourceRows": [
+        7698
+      ],
+      "priorJournal": "R3",
+      "priorJournalFinding": "spn_match_reported",
+      "requiredEvidence": [
+        "licensed_oem_table",
+        "ecu_hw_sw_family",
+        "wire_identifier_format"
+      ]
+    },
+    {
+      "sourceRow": 656,
+      "sourceSystem": "AMT_ZF_DTCs",
+      "rawIdentifier": {
+        "spn": "905",
+        "fmi": "138",
+        "dtc": ""
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "fmi_out_of_range",
+      "relatedSourceRows": [
+        7694
+      ],
+      "priorJournal": "R3",
+      "priorJournalFinding": "spn_match_reported",
+      "requiredEvidence": [
+        "licensed_oem_table",
+        "ecu_hw_sw_family",
+        "wire_identifier_format"
+      ]
+    },
+    {
+      "sourceRow": 657,
+      "sourceSystem": "AMT_ZF_DTCs",
+      "rawIdentifier": {
+        "spn": "906",
+        "fmi": "139",
+        "dtc": ""
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "fmi_out_of_range",
+      "relatedSourceRows": [
+        7695
+      ],
+      "priorJournal": "R3",
+      "priorJournalFinding": "spn_match_reported",
+      "requiredEvidence": [
+        "licensed_oem_table",
+        "ecu_hw_sw_family",
+        "wire_identifier_format"
+      ]
+    },
+    {
+      "sourceRow": 658,
+      "sourceSystem": "AMT_ZF_DTCs",
+      "rawIdentifier": {
+        "spn": "907",
+        "fmi": "140",
+        "dtc": ""
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "fmi_out_of_range",
+      "relatedSourceRows": [
+        7696
+      ],
+      "priorJournal": "R3",
+      "priorJournalFinding": "spn_match_reported",
+      "requiredEvidence": [
+        "licensed_oem_table",
+        "ecu_hw_sw_family",
+        "wire_identifier_format"
+      ]
+    },
+    {
+      "sourceRow": 659,
+      "sourceSystem": "AMT_ZF_DTCs",
+      "rawIdentifier": {
+        "spn": "908",
+        "fmi": "141",
+        "dtc": ""
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "fmi_out_of_range",
+      "relatedSourceRows": [
+        7697
+      ],
+      "priorJournal": "R3",
+      "priorJournalFinding": "spn_match_reported",
+      "requiredEvidence": [
+        "licensed_oem_table",
+        "ecu_hw_sw_family",
+        "wire_identifier_format"
+      ]
+    },
+    {
+      "sourceRow": 3666,
+      "sourceSystem": "ECAS",
+      "rawIdentifier": {
+        "spn": null,
+        "fmi": null,
+        "dtc": null
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "reject_proposed",
+      "reason": "missing_identifier_placeholder",
+      "relatedSourceRows": [],
+      "requiredEvidence": [
+        "operator_rejection"
+      ]
+    },
+    {
+      "sourceRow": 3667,
+      "sourceSystem": "ECAS",
+      "rawIdentifier": {
+        "spn": "0x01",
+        "fmi": "0x05",
+        "dtc": null
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "hex_pair_protocol_unconfirmed",
+      "relatedSourceRows": [],
+      "requiredEvidence": [
+        "licensed_oem_table",
+        "ecu_hw_sw_family",
+        "wire_identifier_format"
+      ]
+    },
+    {
+      "sourceRow": 3668,
+      "sourceSystem": "ECAS",
+      "rawIdentifier": {
+        "spn": "0x03",
+        "fmi": "0x05",
+        "dtc": null
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "hex_pair_protocol_unconfirmed",
+      "relatedSourceRows": [],
+      "requiredEvidence": [
+        "licensed_oem_table",
+        "ecu_hw_sw_family",
+        "wire_identifier_format"
+      ]
+    },
+    {
+      "sourceRow": 3669,
+      "sourceSystem": "ECAS",
+      "rawIdentifier": {
+        "spn": "0x10",
+        "fmi": "0x05",
+        "dtc": null
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "hex_pair_protocol_unconfirmed",
+      "relatedSourceRows": [],
+      "requiredEvidence": [
+        "licensed_oem_table",
+        "ecu_hw_sw_family",
+        "wire_identifier_format"
+      ]
+    },
+    {
+      "sourceRow": 3670,
+      "sourceSystem": "ECAS",
+      "rawIdentifier": {
+        "spn": "0x12",
+        "fmi": "0x02",
+        "dtc": null
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "hex_pair_protocol_unconfirmed",
+      "relatedSourceRows": [],
+      "requiredEvidence": [
+        "licensed_oem_table",
+        "ecu_hw_sw_family",
+        "wire_identifier_format"
+      ]
+    },
+    {
+      "sourceRow": 3671,
+      "sourceSystem": "ECAS",
+      "rawIdentifier": {
+        "spn": "0x12",
+        "fmi": "0x05",
+        "dtc": null
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "hex_pair_protocol_unconfirmed",
+      "relatedSourceRows": [],
+      "requiredEvidence": [
+        "licensed_oem_table",
+        "ecu_hw_sw_family",
+        "wire_identifier_format"
+      ]
+    },
+    {
+      "sourceRow": 3672,
+      "sourceSystem": "ECAS",
+      "rawIdentifier": {
+        "spn": "0x13",
+        "fmi": "0x02",
+        "dtc": null
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "hex_pair_protocol_unconfirmed",
+      "relatedSourceRows": [],
+      "requiredEvidence": [
+        "licensed_oem_table",
+        "ecu_hw_sw_family",
+        "wire_identifier_format"
+      ]
+    },
+    {
+      "sourceRow": 3673,
+      "sourceSystem": "ECAS",
+      "rawIdentifier": {
+        "spn": "0x13",
+        "fmi": "0x05",
+        "dtc": null
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "hex_pair_protocol_unconfirmed",
+      "relatedSourceRows": [],
+      "requiredEvidence": [
+        "licensed_oem_table",
+        "ecu_hw_sw_family",
+        "wire_identifier_format"
+      ]
+    },
+    {
+      "sourceRow": 3674,
+      "sourceSystem": "ECAS",
+      "rawIdentifier": {
+        "spn": "0x21",
+        "fmi": "0x0B",
+        "dtc": null
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "hex_pair_protocol_unconfirmed",
+      "relatedSourceRows": [],
+      "requiredEvidence": [
+        "licensed_oem_table",
+        "ecu_hw_sw_family",
+        "wire_identifier_format"
+      ]
+    },
+    {
+      "sourceRow": 3675,
+      "sourceSystem": "ECAS",
+      "rawIdentifier": {
+        "spn": "0x22",
+        "fmi": "0x05",
+        "dtc": null
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "hex_pair_protocol_unconfirmed",
+      "relatedSourceRows": [],
+      "requiredEvidence": [
+        "licensed_oem_table",
+        "ecu_hw_sw_family",
+        "wire_identifier_format"
+      ]
+    },
+    {
+      "sourceRow": 3676,
+      "sourceSystem": "ECAS",
+      "rawIdentifier": {
+        "spn": "0x28",
+        "fmi": "0x02",
+        "dtc": null
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "hex_pair_protocol_unconfirmed",
+      "relatedSourceRows": [],
+      "requiredEvidence": [
+        "licensed_oem_table",
+        "ecu_hw_sw_family",
+        "wire_identifier_format"
+      ]
+    },
+    {
+      "sourceRow": 3677,
+      "sourceSystem": "ECAS",
+      "rawIdentifier": {
+        "spn": "0x3D",
+        "fmi": "0x09",
+        "dtc": null
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "hex_pair_protocol_unconfirmed",
+      "relatedSourceRows": [],
+      "requiredEvidence": [
+        "licensed_oem_table",
+        "ecu_hw_sw_family",
+        "wire_identifier_format"
+      ]
+    },
+    {
+      "sourceRow": 3678,
+      "sourceSystem": "ECAS",
+      "rawIdentifier": {
+        "spn": "0x3E",
+        "fmi": "0x09",
+        "dtc": null
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "hex_pair_protocol_unconfirmed",
+      "relatedSourceRows": [],
+      "requiredEvidence": [
+        "licensed_oem_table",
+        "ecu_hw_sw_family",
+        "wire_identifier_format"
+      ]
+    },
+    {
+      "sourceRow": 4330,
+      "sourceSystem": "GPS",
+      "rawIdentifier": {
+        "spn": "0",
+        "fmi": "",
+        "dtc": ""
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "single_number_without_confirmed_oem_format",
+      "relatedSourceRows": [],
+      "draftRuTitle": "Неисправность модуля позиционирования GPS/BeiDou",
+      "requiredEvidence": [
+        "terminal_manufacturer_and_model",
+        "licensed_oem_table",
+        "wire_identifier_format"
+      ]
+    },
+    {
+      "sourceRow": 4331,
+      "sourceSystem": "GPS",
+      "rawIdentifier": {
+        "spn": "1",
+        "fmi": "",
+        "dtc": ""
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "single_number_without_confirmed_oem_format",
+      "relatedSourceRows": [],
+      "draftRuTitle": "Отключение или обрыв цепи антенны GPS/BeiDou",
+      "requiredEvidence": [
+        "terminal_manufacturer_and_model",
+        "licensed_oem_table",
+        "wire_identifier_format"
+      ]
+    },
+    {
+      "sourceRow": 4332,
+      "sourceSystem": "GPS",
+      "rawIdentifier": {
+        "spn": "2",
+        "fmi": "",
+        "dtc": ""
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "single_number_without_confirmed_oem_format",
+      "relatedSourceRows": [],
+      "draftRuTitle": "Короткое замыкание цепи антенны GPS/BeiDou",
+      "requiredEvidence": [
+        "terminal_manufacturer_and_model",
+        "licensed_oem_table",
+        "wire_identifier_format"
+      ]
+    },
+    {
+      "sourceRow": 4333,
+      "sourceSystem": "GPS",
+      "rawIdentifier": {
+        "spn": "3",
+        "fmi": "",
+        "dtc": ""
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "single_number_without_confirmed_oem_format",
+      "relatedSourceRows": [],
+      "draftRuTitle": "Неисправность модуля связи",
+      "requiredEvidence": [
+        "terminal_manufacturer_and_model",
+        "licensed_oem_table",
+        "wire_identifier_format"
+      ]
+    },
+    {
+      "sourceRow": 4334,
+      "sourceSystem": "GPS",
+      "rawIdentifier": {
+        "spn": "4",
+        "fmi": "",
+        "dtc": ""
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "single_number_without_confirmed_oem_format",
+      "relatedSourceRows": [],
+      "draftRuTitle": "SIM-карта не обнаружена",
+      "requiredEvidence": [
+        "terminal_manufacturer_and_model",
+        "licensed_oem_table",
+        "wire_identifier_format"
+      ]
+    },
+    {
+      "sourceRow": 4335,
+      "sourceSystem": "GPS",
+      "rawIdentifier": {
+        "spn": "6",
+        "fmi": "",
+        "dtc": ""
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "single_number_without_confirmed_oem_format",
+      "relatedSourceRows": [],
+      "draftRuTitle": "Нарушение связи по CAN1",
+      "requiredEvidence": [
+        "terminal_manufacturer_and_model",
+        "licensed_oem_table",
+        "wire_identifier_format"
+      ]
+    },
+    {
+      "sourceRow": 4336,
+      "sourceSystem": "GPS",
+      "rawIdentifier": {
+        "spn": "7",
+        "fmi": "",
+        "dtc": ""
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "single_number_without_confirmed_oem_format",
+      "relatedSourceRows": [],
+      "draftRuTitle": "Нарушение связи по CAN2",
+      "requiredEvidence": [
+        "terminal_manufacturer_and_model",
+        "licensed_oem_table",
+        "wire_identifier_format"
+      ]
+    },
+    {
+      "sourceRow": 4347,
+      "sourceSystem": "GatewayBosch",
+      "rawIdentifier": {
+        "spn": "590000",
+        "fmi": "3",
+        "dtc": ""
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "spn_out_of_19bit_range",
+      "relatedSourceRows": [],
+      "draftRuTitle": "Повышенное напряжение шлюза",
+      "requiredEvidence": [
+        "gateway_part_number_and_sw",
+        "licensed_oem_table",
+        "wire_identifier_format_and_radix"
+      ]
+    },
+    {
+      "sourceRow": 4348,
+      "sourceSystem": "GatewayBosch",
+      "rawIdentifier": {
+        "spn": "590000",
+        "fmi": "4",
+        "dtc": ""
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "spn_out_of_19bit_range",
+      "relatedSourceRows": [],
+      "draftRuTitle": "Пониженное напряжение шлюза",
+      "requiredEvidence": [
+        "gateway_part_number_and_sw",
+        "licensed_oem_table",
+        "wire_identifier_format_and_radix"
+      ]
+    },
+    {
+      "sourceRow": 4349,
+      "sourceSystem": "GatewayBosch",
+      "rawIdentifier": {
+        "spn": "590001",
+        "fmi": "31",
+        "dtc": ""
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "spn_out_of_19bit_range",
+      "relatedSourceRows": [],
+      "draftRuTitle": "Шлюз: канал CAN1 отключён",
+      "requiredEvidence": [
+        "gateway_part_number_and_sw",
+        "licensed_oem_table",
+        "wire_identifier_format_and_radix"
+      ]
+    },
+    {
+      "sourceRow": 4350,
+      "sourceSystem": "GatewayBosch",
+      "rawIdentifier": {
+        "spn": "590002",
+        "fmi": "31",
+        "dtc": ""
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "spn_out_of_19bit_range",
+      "relatedSourceRows": [],
+      "draftRuTitle": "Шлюз: канал CAN2 отключён",
+      "requiredEvidence": [
+        "gateway_part_number_and_sw",
+        "licensed_oem_table",
+        "wire_identifier_format_and_radix"
+      ]
+    },
+    {
+      "sourceRow": 4351,
+      "sourceSystem": "GatewayBosch",
+      "rawIdentifier": {
+        "spn": "590003",
+        "fmi": "31",
+        "dtc": ""
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "spn_out_of_19bit_range",
+      "relatedSourceRows": [],
+      "draftRuTitle": "Шлюз: канал CAN3 отключён",
+      "requiredEvidence": [
+        "gateway_part_number_and_sw",
+        "licensed_oem_table",
+        "wire_identifier_format_and_radix"
+      ]
+    },
+    {
+      "sourceRow": 4352,
+      "sourceSystem": "GatewayBosch",
+      "rawIdentifier": {
+        "spn": "590004",
+        "fmi": "31",
+        "dtc": ""
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "spn_out_of_19bit_range",
+      "relatedSourceRows": [],
+      "draftRuTitle": "Шлюз: канал CAN4 отключён",
+      "requiredEvidence": [
+        "gateway_part_number_and_sw",
+        "licensed_oem_table",
+        "wire_identifier_format_and_radix"
+      ]
+    },
+    {
+      "sourceRow": 4353,
+      "sourceSystem": "GatewayBosch",
+      "rawIdentifier": {
+        "spn": "590005",
+        "fmi": "31",
+        "dtc": ""
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "spn_out_of_19bit_range",
+      "relatedSourceRows": [],
+      "draftRuTitle": "Шлюз: канал CAN5 отключён",
+      "requiredEvidence": [
+        "gateway_part_number_and_sw",
+        "licensed_oem_table",
+        "wire_identifier_format_and_radix"
+      ]
+    },
+    {
+      "sourceRow": 4354,
+      "sourceSystem": "GatewayBosch",
+      "rawIdentifier": {
+        "spn": "590006",
+        "fmi": "31",
+        "dtc": ""
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "spn_out_of_19bit_range",
+      "relatedSourceRows": [],
+      "draftRuTitle": "Шлюз: канал CAN6 отключён",
+      "requiredEvidence": [
+        "gateway_part_number_and_sw",
+        "licensed_oem_table",
+        "wire_identifier_format_and_radix"
+      ]
+    },
+    {
+      "sourceRow": 4355,
+      "sourceSystem": "GatewayBosch",
+      "rawIdentifier": {
+        "spn": "590007",
+        "fmi": "31",
+        "dtc": ""
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "spn_out_of_19bit_range",
+      "relatedSourceRows": [],
+      "draftRuTitle": "Шлюз: канал CAN7 отключён",
+      "requiredEvidence": [
+        "gateway_part_number_and_sw",
+        "licensed_oem_table",
+        "wire_identifier_format_and_radix"
+      ]
+    },
+    {
+      "sourceRow": 4356,
+      "sourceSystem": "GatewayBosch",
+      "rawIdentifier": {
+        "spn": "590008",
+        "fmi": "31",
+        "dtc": ""
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "spn_out_of_19bit_range",
+      "relatedSourceRows": [],
+      "draftRuTitle": "Шлюз: канал CAN8 отключён",
+      "requiredEvidence": [
+        "gateway_part_number_and_sw",
+        "licensed_oem_table",
+        "wire_identifier_format_and_radix"
+      ]
+    },
+    {
+      "sourceRow": 4357,
+      "sourceSystem": "GatewayBosch",
+      "rawIdentifier": {
+        "spn": "590009",
+        "fmi": "2",
+        "dtc": ""
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "spn_out_of_19bit_range",
+      "relatedSourceRows": [],
+      "draftRuTitle": "Шлюз: превышение времени ожидания сообщения STATETx",
+      "requiredEvidence": [
+        "gateway_part_number_and_sw",
+        "licensed_oem_table",
+        "wire_identifier_format_and_radix"
+      ]
+    },
+    {
+      "sourceRow": 4358,
+      "sourceSystem": "GatewayBosch",
+      "rawIdentifier": {
+        "spn": "590010",
+        "fmi": "2",
+        "dtc": ""
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "spn_out_of_19bit_range",
+      "relatedSourceRows": [],
+      "draftRuTitle": "Шлюз: превышение времени ожидания сообщения CM1",
+      "requiredEvidence": [
+        "gateway_part_number_and_sw",
+        "licensed_oem_table",
+        "wire_identifier_format_and_radix"
+      ]
+    },
+    {
+      "sourceRow": 4359,
+      "sourceSystem": "GatewayBosch",
+      "rawIdentifier": {
+        "spn": "590011",
+        "fmi": "2",
+        "dtc": ""
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "spn_out_of_19bit_range",
+      "relatedSourceRows": [],
+      "draftRuTitle": "Шлюз: превышение времени ожидания сообщения ET1",
+      "requiredEvidence": [
+        "gateway_part_number_and_sw",
+        "licensed_oem_table",
+        "wire_identifier_format_and_radix"
+      ]
+    },
+    {
+      "sourceRow": 4360,
+      "sourceSystem": "GatewayBosch",
+      "rawIdentifier": {
+        "spn": "590012",
+        "fmi": "2",
+        "dtc": ""
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "spn_out_of_19bit_range",
+      "relatedSourceRows": [],
+      "draftRuTitle": "Шлюз: превышение времени ожидания сообщения EFL/P1",
+      "requiredEvidence": [
+        "gateway_part_number_and_sw",
+        "licensed_oem_table",
+        "wire_identifier_format_and_radix"
+      ]
+    },
+    {
+      "sourceRow": 4361,
+      "sourceSystem": "GatewayBosch",
+      "rawIdentifier": {
+        "spn": "590013",
+        "fmi": "2",
+        "dtc": ""
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "spn_out_of_19bit_range",
+      "relatedSourceRows": [],
+      "draftRuTitle": "Шлюз: превышение времени ожидания сообщения TI1",
+      "requiredEvidence": [
+        "gateway_part_number_and_sw",
+        "licensed_oem_table",
+        "wire_identifier_format_and_radix"
+      ]
+    },
+    {
+      "sourceRow": 4362,
+      "sourceSystem": "GatewayBosch",
+      "rawIdentifier": {
+        "spn": "590014",
+        "fmi": "2",
+        "dtc": ""
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "spn_out_of_19bit_range",
+      "relatedSourceRows": [],
+      "draftRuTitle": "Шлюз: превышение времени ожидания сообщения EBC1",
+      "requiredEvidence": [
+        "gateway_part_number_and_sw",
+        "licensed_oem_table",
+        "wire_identifier_format_and_radix"
+      ]
+    },
+    {
+      "sourceRow": 4363,
+      "sourceSystem": "GatewayBosch",
+      "rawIdentifier": {
+        "spn": "590015",
+        "fmi": "2",
+        "dtc": ""
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "spn_out_of_19bit_range",
+      "relatedSourceRows": [],
+      "draftRuTitle": "Шлюз: превышение времени ожидания сообщения SM2",
+      "requiredEvidence": [
+        "gateway_part_number_and_sw",
+        "licensed_oem_table",
+        "wire_identifier_format_and_radix"
+      ]
+    },
+    {
+      "sourceRow": 7689,
+      "sourceSystem": "ZF_GearBox",
+      "rawIdentifier": {
+        "spn": "10",
+        "fmi": "",
+        "dtc": ""
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "oem_number_without_confirmed_format",
+      "relatedSourceRows": [],
+      "priorJournal": "R3",
+      "requiredEvidence": [
+        "licensed_oem_table",
+        "ecu_hw_sw_family",
+        "wire_identifier_format"
+      ]
+    },
+    {
+      "sourceRow": 7693,
+      "sourceSystem": "ZF_GearBox",
+      "rawIdentifier": {
+        "spn": "128",
+        "fmi": "",
+        "dtc": ""
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "possible_cause_link_not_independent_dtc",
+      "relatedSourceRows": [
+        644
+      ],
+      "priorJournal": "R3",
+      "requiredEvidence": [
+        "licensed_oem_table",
+        "ecu_hw_sw_family",
+        "wire_identifier_format"
+      ]
+    },
+    {
+      "sourceRow": 7694,
+      "sourceSystem": "ZF_GearBox",
+      "rawIdentifier": {
+        "spn": "138",
+        "fmi": "",
+        "dtc": ""
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "possible_cause_link_not_independent_dtc",
+      "relatedSourceRows": [
+        656
+      ],
+      "priorJournal": "R3",
+      "requiredEvidence": [
+        "licensed_oem_table",
+        "ecu_hw_sw_family",
+        "wire_identifier_format"
+      ]
+    },
+    {
+      "sourceRow": 7695,
+      "sourceSystem": "ZF_GearBox",
+      "rawIdentifier": {
+        "spn": "139",
+        "fmi": "",
+        "dtc": ""
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "possible_cause_link_not_independent_dtc",
+      "relatedSourceRows": [
+        657
+      ],
+      "priorJournal": "R3",
+      "requiredEvidence": [
+        "licensed_oem_table",
+        "ecu_hw_sw_family",
+        "wire_identifier_format"
+      ]
+    },
+    {
+      "sourceRow": 7696,
+      "sourceSystem": "ZF_GearBox",
+      "rawIdentifier": {
+        "spn": "140",
+        "fmi": "",
+        "dtc": ""
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "possible_cause_link_not_independent_dtc",
+      "relatedSourceRows": [
+        658
+      ],
+      "priorJournal": "R3",
+      "requiredEvidence": [
+        "licensed_oem_table",
+        "ecu_hw_sw_family",
+        "wire_identifier_format"
+      ]
+    },
+    {
+      "sourceRow": 7697,
+      "sourceSystem": "ZF_GearBox",
+      "rawIdentifier": {
+        "spn": "141",
+        "fmi": "",
+        "dtc": ""
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "possible_cause_link_not_independent_dtc",
+      "relatedSourceRows": [
+        659
+      ],
+      "priorJournal": "R3",
+      "requiredEvidence": [
+        "licensed_oem_table",
+        "ecu_hw_sw_family",
+        "wire_identifier_format"
+      ]
+    },
+    {
+      "sourceRow": 7698,
+      "sourceSystem": "ZF_GearBox",
+      "rawIdentifier": {
+        "spn": "142",
+        "fmi": "",
+        "dtc": ""
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "possible_cause_link_not_independent_dtc",
+      "relatedSourceRows": [
+        653
+      ],
+      "priorJournal": "R3",
+      "requiredEvidence": [
+        "licensed_oem_table",
+        "ecu_hw_sw_family",
+        "wire_identifier_format"
+      ]
+    },
+    {
+      "sourceRow": 7699,
+      "sourceSystem": "ZF_GearBox",
+      "rawIdentifier": {
+        "spn": "152",
+        "fmi": "",
+        "dtc": ""
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "possible_cause_link_not_independent_dtc",
+      "relatedSourceRows": [
+        613
+      ],
+      "priorJournal": "R3",
+      "requiredEvidence": [
+        "licensed_oem_table",
+        "ecu_hw_sw_family",
+        "wire_identifier_format"
+      ]
+    },
+    {
+      "sourceRow": 7700,
+      "sourceSystem": "ZF_GearBox",
+      "rawIdentifier": {
+        "spn": "153",
+        "fmi": "",
+        "dtc": ""
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "possible_cause_link_not_independent_dtc",
+      "relatedSourceRows": [
+        633
+      ],
+      "priorJournal": "R3",
+      "requiredEvidence": [
+        "licensed_oem_table",
+        "ecu_hw_sw_family",
+        "wire_identifier_format"
+      ]
+    },
+    {
+      "sourceRow": 7701,
+      "sourceSystem": "ZF_GearBox",
+      "rawIdentifier": {
+        "spn": "159",
+        "fmi": "",
+        "dtc": ""
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "possible_cause_link_not_independent_dtc",
+      "relatedSourceRows": [
+        646
+      ],
+      "priorJournal": "R3",
+      "requiredEvidence": [
+        "licensed_oem_table",
+        "ecu_hw_sw_family",
+        "wire_identifier_format"
+      ]
+    },
+    {
+      "sourceRow": 7707,
+      "sourceSystem": "ZF_GearBox",
+      "rawIdentifier": {
+        "spn": "166",
+        "fmi": "",
+        "dtc": ""
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "possible_cause_link_not_independent_dtc",
+      "relatedSourceRows": [
+        614
+      ],
+      "priorJournal": "R3",
+      "requiredEvidence": [
+        "licensed_oem_table",
+        "ecu_hw_sw_family",
+        "wire_identifier_format"
+      ]
+    },
+    {
+      "sourceRow": 7710,
+      "sourceSystem": "ZF_GearBox",
+      "rawIdentifier": {
+        "spn": "169",
+        "fmi": "",
+        "dtc": ""
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "possible_cause_link_not_independent_dtc",
+      "relatedSourceRows": [
+        615
+      ],
+      "priorJournal": "R3",
+      "requiredEvidence": [
+        "licensed_oem_table",
+        "ecu_hw_sw_family",
+        "wire_identifier_format"
+      ]
+    },
+    {
+      "sourceRow": 7714,
+      "sourceSystem": "ZF_GearBox",
+      "rawIdentifier": {
+        "spn": "179",
+        "fmi": "",
+        "dtc": ""
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "possible_cause_link_not_independent_dtc",
+      "relatedSourceRows": [
+        609
+      ],
+      "priorJournal": "R3",
+      "requiredEvidence": [
+        "licensed_oem_table",
+        "ecu_hw_sw_family",
+        "wire_identifier_format"
+      ]
+    },
+    {
+      "sourceRow": 7718,
+      "sourceSystem": "ZF_GearBox",
+      "rawIdentifier": {
+        "spn": "20",
+        "fmi": "",
+        "dtc": ""
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "oem_number_without_confirmed_format",
+      "relatedSourceRows": [],
+      "priorJournal": "R3",
+      "requiredEvidence": [
+        "licensed_oem_table",
+        "ecu_hw_sw_family",
+        "wire_identifier_format"
+      ]
+    },
+    {
+      "sourceRow": 7719,
+      "sourceSystem": "ZF_GearBox",
+      "rawIdentifier": {
+        "spn": "21",
+        "fmi": "",
+        "dtc": ""
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "oem_number_without_confirmed_format",
+      "relatedSourceRows": [],
+      "priorJournal": "R3",
+      "requiredEvidence": [
+        "licensed_oem_table",
+        "ecu_hw_sw_family",
+        "wire_identifier_format"
+      ]
+    },
+    {
+      "sourceRow": 7720,
+      "sourceSystem": "ZF_GearBox",
+      "rawIdentifier": {
+        "spn": "22",
+        "fmi": "",
+        "dtc": ""
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "oem_number_without_confirmed_format",
+      "relatedSourceRows": [],
+      "priorJournal": "R3",
+      "requiredEvidence": [
+        "licensed_oem_table",
+        "ecu_hw_sw_family",
+        "wire_identifier_format"
+      ]
+    },
+    {
+      "sourceRow": 7721,
+      "sourceSystem": "ZF_GearBox",
+      "rawIdentifier": {
+        "spn": "225",
+        "fmi": "",
+        "dtc": ""
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "possible_cause_link_not_independent_dtc",
+      "relatedSourceRows": [
+        617
+      ],
+      "priorJournal": "R3",
+      "requiredEvidence": [
+        "licensed_oem_table",
+        "ecu_hw_sw_family",
+        "wire_identifier_format"
+      ]
+    },
+    {
+      "sourceRow": 7722,
+      "sourceSystem": "ZF_GearBox",
+      "rawIdentifier": {
+        "spn": "23",
+        "fmi": "",
+        "dtc": ""
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "oem_number_without_confirmed_format",
+      "relatedSourceRows": [],
+      "priorJournal": "R3",
+      "requiredEvidence": [
+        "licensed_oem_table",
+        "ecu_hw_sw_family",
+        "wire_identifier_format"
+      ]
+    },
+    {
+      "sourceRow": 7723,
+      "sourceSystem": "ZF_GearBox",
+      "rawIdentifier": {
+        "spn": "239",
+        "fmi": "",
+        "dtc": ""
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "possible_cause_link_not_independent_dtc",
+      "relatedSourceRows": [
+        612
+      ],
+      "priorJournal": "R3",
+      "requiredEvidence": [
+        "licensed_oem_table",
+        "ecu_hw_sw_family",
+        "wire_identifier_format"
+      ]
+    },
+    {
+      "sourceRow": 7724,
+      "sourceSystem": "ZF_GearBox",
+      "rawIdentifier": {
+        "spn": "24",
+        "fmi": "",
+        "dtc": ""
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "oem_number_without_confirmed_format",
+      "relatedSourceRows": [],
+      "priorJournal": "R3",
+      "requiredEvidence": [
+        "licensed_oem_table",
+        "ecu_hw_sw_family",
+        "wire_identifier_format"
+      ]
+    },
+    {
+      "sourceRow": 7725,
+      "sourceSystem": "ZF_GearBox",
+      "rawIdentifier": {
+        "spn": "246",
+        "fmi": "",
+        "dtc": ""
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "possible_cause_link_not_independent_dtc",
+      "relatedSourceRows": [
+        610
+      ],
+      "priorJournal": "R3",
+      "requiredEvidence": [
+        "licensed_oem_table",
+        "ecu_hw_sw_family",
+        "wire_identifier_format"
+      ]
+    },
+    {
+      "sourceRow": 7726,
+      "sourceSystem": "ZF_GearBox",
+      "rawIdentifier": {
+        "spn": "25",
+        "fmi": "",
+        "dtc": ""
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "oem_number_without_confirmed_format",
+      "relatedSourceRows": [],
+      "priorJournal": "R3",
+      "requiredEvidence": [
+        "licensed_oem_table",
+        "ecu_hw_sw_family",
+        "wire_identifier_format"
+      ]
+    },
+    {
+      "sourceRow": 7727,
+      "sourceSystem": "ZF_GearBox",
+      "rawIdentifier": {
+        "spn": "255",
+        "fmi": "",
+        "dtc": ""
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "possible_cause_link_not_independent_dtc",
+      "relatedSourceRows": [
+        639
+      ],
+      "priorJournal": "R3",
+      "requiredEvidence": [
+        "licensed_oem_table",
+        "ecu_hw_sw_family",
+        "wire_identifier_format"
+      ]
+    },
+    {
+      "sourceRow": 7728,
+      "sourceSystem": "ZF_GearBox",
+      "rawIdentifier": {
+        "spn": "262",
+        "fmi": "",
+        "dtc": ""
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "possible_cause_link_not_independent_dtc",
+      "relatedSourceRows": [
+        618
+      ],
+      "priorJournal": "R3",
+      "requiredEvidence": [
+        "licensed_oem_table",
+        "ecu_hw_sw_family",
+        "wire_identifier_format"
+      ]
+    },
+    {
+      "sourceRow": 7729,
+      "sourceSystem": "ZF_GearBox",
+      "rawIdentifier": {
+        "spn": "27",
+        "fmi": "",
+        "dtc": ""
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "oem_number_without_confirmed_format",
+      "relatedSourceRows": [],
+      "priorJournal": "R3",
+      "requiredEvidence": [
+        "licensed_oem_table",
+        "ecu_hw_sw_family",
+        "wire_identifier_format"
+      ]
+    },
+    {
+      "sourceRow": 7730,
+      "sourceSystem": "ZF_GearBox",
+      "rawIdentifier": {
+        "spn": "28",
+        "fmi": "",
+        "dtc": ""
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "oem_number_without_confirmed_format",
+      "relatedSourceRows": [],
+      "priorJournal": "R3",
+      "requiredEvidence": [
+        "licensed_oem_table",
+        "ecu_hw_sw_family",
+        "wire_identifier_format"
+      ]
+    },
+    {
+      "sourceRow": 7731,
+      "sourceSystem": "ZF_GearBox",
+      "rawIdentifier": {
+        "spn": "29",
+        "fmi": "",
+        "dtc": ""
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "oem_number_without_confirmed_format",
+      "relatedSourceRows": [],
+      "priorJournal": "R3",
+      "requiredEvidence": [
+        "licensed_oem_table",
+        "ecu_hw_sw_family",
+        "wire_identifier_format"
+      ]
+    },
+    {
+      "sourceRow": 7767,
+      "sourceSystem": "ZF_GearBox",
+      "rawIdentifier": {
+        "spn": "319",
+        "fmi": "",
+        "dtc": ""
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "possible_cause_link_not_independent_dtc",
+      "relatedSourceRows": [
+        650
+      ],
+      "priorJournal": "R3",
+      "requiredEvidence": [
+        "licensed_oem_table",
+        "ecu_hw_sw_family",
+        "wire_identifier_format"
+      ]
+    },
+    {
+      "sourceRow": 7774,
+      "sourceSystem": "ZF_GearBox",
+      "rawIdentifier": {
+        "spn": "37",
+        "fmi": "",
+        "dtc": ""
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "possible_cause_link_not_independent_dtc",
+      "relatedSourceRows": [
+        619
+      ],
+      "priorJournal": "R3",
+      "requiredEvidence": [
+        "licensed_oem_table",
+        "ecu_hw_sw_family",
+        "wire_identifier_format"
+      ]
+    },
+    {
+      "sourceRow": 7775,
+      "sourceSystem": "ZF_GearBox",
+      "rawIdentifier": {
+        "spn": "40",
+        "fmi": "",
+        "dtc": ""
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "possible_cause_link_not_independent_dtc",
+      "relatedSourceRows": [
+        651
+      ],
+      "priorJournal": "R3",
+      "requiredEvidence": [
+        "licensed_oem_table",
+        "ecu_hw_sw_family",
+        "wire_identifier_format"
+      ]
+    },
+    {
+      "sourceRow": 7776,
+      "sourceSystem": "ZF_GearBox",
+      "rawIdentifier": {
+        "spn": "41",
+        "fmi": "",
+        "dtc": ""
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "possible_cause_link_not_independent_dtc",
+      "relatedSourceRows": [
+        648
+      ],
+      "priorJournal": "R3",
+      "requiredEvidence": [
+        "licensed_oem_table",
+        "ecu_hw_sw_family",
+        "wire_identifier_format"
+      ]
+    },
+    {
+      "sourceRow": 7931,
+      "sourceSystem": "ZF_GearBox",
+      "rawIdentifier": {
+        "spn": "44",
+        "fmi": "",
+        "dtc": ""
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "possible_cause_link_not_independent_dtc",
+      "relatedSourceRows": [
+        645
+      ],
+      "priorJournal": "R3",
+      "requiredEvidence": [
+        "licensed_oem_table",
+        "ecu_hw_sw_family",
+        "wire_identifier_format"
+      ]
+    },
+    {
+      "sourceRow": 7953,
+      "sourceSystem": "ZF_GearBox",
+      "rawIdentifier": {
+        "spn": "52",
+        "fmi": "",
+        "dtc": ""
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "possible_cause_link_not_independent_dtc",
+      "relatedSourceRows": [
+        608
+      ],
+      "priorJournal": "R3",
+      "requiredEvidence": [
+        "licensed_oem_table",
+        "ecu_hw_sw_family",
+        "wire_identifier_format"
+      ]
+    },
+    {
+      "sourceRow": 7960,
+      "sourceSystem": "ZF_GearBox",
+      "rawIdentifier": {
+        "spn": "69",
+        "fmi": "",
+        "dtc": ""
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "possible_cause_link_not_independent_dtc",
+      "relatedSourceRows": [
+        620
+      ],
+      "priorJournal": "R3",
+      "requiredEvidence": [
+        "licensed_oem_table",
+        "ecu_hw_sw_family",
+        "wire_identifier_format"
+      ]
+    },
+    {
+      "sourceRow": 7962,
+      "sourceSystem": "ZF_GearBox",
+      "rawIdentifier": {
+        "spn": "71",
+        "fmi": "",
+        "dtc": ""
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "possible_cause_link_not_independent_dtc",
+      "relatedSourceRows": [
+        621
+      ],
+      "priorJournal": "R3",
+      "requiredEvidence": [
+        "licensed_oem_table",
+        "ecu_hw_sw_family",
+        "wire_identifier_format"
+      ]
+    },
+    {
+      "sourceRow": 7963,
+      "sourceSystem": "ZF_GearBox",
+      "rawIdentifier": {
+        "spn": "72",
+        "fmi": "",
+        "dtc": ""
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "possible_cause_link_not_independent_dtc",
+      "relatedSourceRows": [
+        622
+      ],
+      "priorJournal": "R3",
+      "requiredEvidence": [
+        "licensed_oem_table",
+        "ecu_hw_sw_family",
+        "wire_identifier_format"
+      ]
+    },
+    {
+      "sourceRow": 7964,
+      "sourceSystem": "ZF_GearBox",
+      "rawIdentifier": {
+        "spn": "73",
+        "fmi": "",
+        "dtc": ""
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "possible_cause_link_not_independent_dtc",
+      "relatedSourceRows": [
+        623
+      ],
+      "priorJournal": "R3",
+      "requiredEvidence": [
+        "licensed_oem_table",
+        "ecu_hw_sw_family",
+        "wire_identifier_format"
+      ]
+    },
+    {
+      "sourceRow": 7965,
+      "sourceSystem": "ZF_GearBox",
+      "rawIdentifier": {
+        "spn": "74",
+        "fmi": "",
+        "dtc": ""
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "possible_cause_link_not_independent_dtc",
+      "relatedSourceRows": [
+        624
+      ],
+      "priorJournal": "R3",
+      "requiredEvidence": [
+        "licensed_oem_table",
+        "ecu_hw_sw_family",
+        "wire_identifier_format"
+      ]
+    },
+    {
+      "sourceRow": 7966,
+      "sourceSystem": "ZF_GearBox",
+      "rawIdentifier": {
+        "spn": "76",
+        "fmi": "",
+        "dtc": ""
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "possible_cause_link_not_independent_dtc",
+      "relatedSourceRows": [
+        625
+      ],
+      "priorJournal": "R3",
+      "requiredEvidence": [
+        "licensed_oem_table",
+        "ecu_hw_sw_family",
+        "wire_identifier_format"
+      ]
+    },
+    {
+      "sourceRow": 7967,
+      "sourceSystem": "ZF_GearBox",
+      "rawIdentifier": {
+        "spn": "77",
+        "fmi": "",
+        "dtc": ""
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "possible_cause_link_not_independent_dtc",
+      "relatedSourceRows": [
+        626
+      ],
+      "priorJournal": "R3",
+      "requiredEvidence": [
+        "licensed_oem_table",
+        "ecu_hw_sw_family",
+        "wire_identifier_format"
+      ]
+    },
+    {
+      "sourceRow": 7968,
+      "sourceSystem": "ZF_GearBox",
+      "rawIdentifier": {
+        "spn": "78",
+        "fmi": "",
+        "dtc": ""
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "possible_cause_link_not_independent_dtc",
+      "relatedSourceRows": [
+        627
+      ],
+      "priorJournal": "R3",
+      "requiredEvidence": [
+        "licensed_oem_table",
+        "ecu_hw_sw_family",
+        "wire_identifier_format"
+      ]
+    },
+    {
+      "sourceRow": 7969,
+      "sourceSystem": "ZF_GearBox",
+      "rawIdentifier": {
+        "spn": "79",
+        "fmi": "",
+        "dtc": ""
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "possible_cause_link_not_independent_dtc",
+      "relatedSourceRows": [
+        628
+      ],
+      "priorJournal": "R3",
+      "requiredEvidence": [
+        "licensed_oem_table",
+        "ecu_hw_sw_family",
+        "wire_identifier_format"
+      ]
+    },
+    {
+      "sourceRow": 7970,
+      "sourceSystem": "ZF_GearBox",
+      "rawIdentifier": {
+        "spn": "83",
+        "fmi": "",
+        "dtc": ""
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "possible_cause_link_not_independent_dtc",
+      "relatedSourceRows": [
+        629
+      ],
+      "priorJournal": "R3",
+      "requiredEvidence": [
+        "licensed_oem_table",
+        "ecu_hw_sw_family",
+        "wire_identifier_format"
+      ]
+    },
+    {
+      "sourceRow": 7974,
+      "sourceSystem": "ZF_GearBox",
+      "rawIdentifier": {
+        "spn": "88",
+        "fmi": "",
+        "dtc": ""
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "possible_cause_link_not_independent_dtc",
+      "relatedSourceRows": [
+        630
+      ],
+      "priorJournal": "R3",
+      "requiredEvidence": [
+        "licensed_oem_table",
+        "ecu_hw_sw_family",
+        "wire_identifier_format"
+      ]
+    },
+    {
+      "sourceRow": 7975,
+      "sourceSystem": "ZF_GearBox",
+      "rawIdentifier": {
+        "spn": "89",
+        "fmi": "",
+        "dtc": ""
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "possible_cause_link_not_independent_dtc",
+      "relatedSourceRows": [
+        631
+      ],
+      "priorJournal": "R3",
+      "requiredEvidence": [
+        "licensed_oem_table",
+        "ecu_hw_sw_family",
+        "wire_identifier_format"
+      ]
+    },
+    {
+      "sourceRow": 7977,
+      "sourceSystem": "ZF_GearBox",
+      "rawIdentifier": {
+        "spn": "9",
+        "fmi": "",
+        "dtc": ""
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "oem_number_without_confirmed_format",
+      "relatedSourceRows": [],
+      "priorJournal": "R3",
+      "requiredEvidence": [
+        "licensed_oem_table",
+        "ecu_hw_sw_family",
+        "wire_identifier_format"
+      ]
+    },
+    {
+      "sourceRow": 7985,
+      "sourceSystem": "ZF_GearBox",
+      "rawIdentifier": {
+        "spn": "92",
+        "fmi": "",
+        "dtc": ""
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "possible_cause_link_not_independent_dtc",
+      "relatedSourceRows": [
+        638
+      ],
+      "priorJournal": "R3",
+      "requiredEvidence": [
+        "licensed_oem_table",
+        "ecu_hw_sw_family",
+        "wire_identifier_format"
+      ]
+    },
+    {
+      "sourceRow": 7986,
+      "sourceSystem": "ZF_GearBox",
+      "rawIdentifier": {
+        "spn": "93",
+        "fmi": "",
+        "dtc": ""
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "possible_cause_link_not_independent_dtc",
+      "relatedSourceRows": [
+        632
+      ],
+      "priorJournal": "R3",
+      "requiredEvidence": [
+        "licensed_oem_table",
+        "ecu_hw_sw_family",
+        "wire_identifier_format"
+      ]
+    },
+    {
+      "sourceRow": 7987,
+      "sourceSystem": "ZF_GearBox",
+      "rawIdentifier": {
+        "spn": "96",
+        "fmi": "",
+        "dtc": ""
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "possible_cause_link_not_independent_dtc",
+      "relatedSourceRows": [
+        641
+      ],
+      "priorJournal": "R3",
+      "requiredEvidence": [
+        "licensed_oem_table",
+        "ecu_hw_sw_family",
+        "wire_identifier_format"
+      ]
+    },
+    {
+      "sourceRow": 7988,
+      "sourceSystem": "ZF_GearBox",
+      "rawIdentifier": {
+        "spn": "99",
+        "fmi": "",
+        "dtc": ""
+      },
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "status": "hold",
+      "reason": "possible_cause_link_not_independent_dtc",
+      "relatedSourceRows": [
+        652
+      ],
+      "priorJournal": "R3",
+      "requiredEvidence": [
+        "licensed_oem_table",
+        "ecu_hw_sw_family",
+        "wire_identifier_format"
+      ]
+    }
+  ]
+}
