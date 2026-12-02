@@ -22,9 +22,9 @@ test('exact scoped authority locks policy and checks both decision window and DB
   const f=fixture();assert.equal(await create(p)(f.q,d),true);
   const q=f.calls[0]!;
   assert.deepEqual(q.params,[d.deployment,d.scopeId,d.action,d.authorityId,d.keyFingerprint,d.authorityEpoch,d.issuedAt,d.expiresAt]);
-  assert.match(q.sql,/for share/);assert.match(q.sql,/and enabled/);
-  assert.match(q.sql,/valid_from <= \$7::timestamptz/);assert.match(q.sql,/valid_until >= \$8::timestamptz/);
-  assert.match(q.sql,/valid_until > clock_timestamp\(\)/);
+  assert.match(q.sql,/from traksos_finance_guard\.lock_invoice_approval_authority\(/);
+  assert.doesNotMatch(q.sql,/from counterparty_grant_approval_authorities/);
+  assert.doesNotMatch(q.sql,/update\s+counterparty_/i);
 });
 test('revoked, missing, or rotated policy never accepts older signed generation',async()=>{
   for(const row of [null,{...good,epoch:'8'},{...good,keyFingerprint:'b'.repeat(64)},
@@ -48,4 +48,14 @@ test('approval key cannot be reused as evidence key, empty inventory rejected',(
 test('policy DB error propagates so consumption and grant transaction can roll back',async()=>{
   const q={one:async()=>{throw Error('DB unavailable');}} as Queryable;
   await assert.rejects(create(p)(q,d),/DB unavailable/);
+});
+
+test('invalid or oversized authority decision windows never call privileged function',async()=>{
+  const f=fixture(),run=create(p);
+  for(const x of [{...d,issuedAt:'bad'},{...d,expiresAt:d.issuedAt},
+    {...d,expiresAt:'2026-12-02T10:01:00.001Z'},
+    {...d,issuedAt:'2026-02-30T00:00:00.000Z'}]){
+    assert.equal(await run(f.q,x),false);
+  }
+  assert.equal(f.calls.length,0);
 });
