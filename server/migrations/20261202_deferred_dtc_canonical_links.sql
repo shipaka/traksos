@@ -1,5 +1,5 @@
 -- Exact scope provenance for unverified scoped canonical records.
--- This migration must sort after the deferred staging links migration; no publication is granted.
+-- Depends only on the existing shared catalog and candidate tables; no publication is granted.
 create table if not exists diagnostic_deferred_canonical_links (
   candidate_id text primary key references diagnostic_code_candidates(id),
   protocol text not null,
