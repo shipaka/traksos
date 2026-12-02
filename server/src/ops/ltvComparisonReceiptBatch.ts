@@ -1,6 +1,7 @@
 import type {Db} from "../db/index.ts";
 import {readLtvComparisonReceipt,type LtvComparisonReceiptIntent,
   type LtvComparisonReceipt,type LtvComparisonReceiptAccess} from "../services/ltvComparisonReceipt.ts";
+import type {LtvComparisonReceiptAdmission} from "../services/ltvComparisonReceiptAdmission.ts";
 
 export interface LtvComparisonBatchAccess extends LtvComparisonReceiptAccess {
   /** Live independent operator permission for the entire exact prepared batch. */
@@ -38,7 +39,7 @@ function prepare(input:readonly LtvComparisonReceiptIntent[],limit:number):reado
  * collection of historical observations, never a transactional snapshot of
  * current publication or a retry command. The limit requires explicit policy. */
 export async function reconcileLtvComparisonReceipts(db:Db,input:readonly LtvComparisonReceiptIntent[],
-  access:LtvComparisonBatchAccess,limit:number):Promise<LtvComparisonBatchResult>{
+  access:LtvComparisonBatchAccess,limit:number,admission:LtvComparisonReceiptAdmission):Promise<LtvComparisonBatchResult>{
   try{
     const intents=prepare(input,limit);
     if(db.driver!=="pg"||!intents)return unavailable();
@@ -47,6 +48,8 @@ export async function reconcileLtvComparisonReceipts(db:Db,input:readonly LtvCom
       for(const intent of intents)if(await access.allowed(intent)!==true)return false;
       return await access.allowedBatch(intents)===true;
     };
+    if(!await fence())return unavailable();
+    if(!admission||await admission.reserve(intents)!==true)return unavailable();
     if(!await fence())return unavailable();
     const receipts:LtvComparisonReceipt[]=[];
     for(const intent of intents){
