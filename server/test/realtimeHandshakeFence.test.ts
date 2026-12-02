@@ -22,6 +22,8 @@ type Options = {
   reauthDeadlineMs?: number;
   handshakeCapacity?: number;
   reauthCapacity?: number;
+  reauthSpreadMs?: number;
+  reauthBusyWaitMs?: number;
 };
 
 async function fixture(options: Options = {}) {
@@ -51,6 +53,8 @@ async function fixture(options: Options = {}) {
     reauthDeadlineMs: options.reauthDeadlineMs,
     handshakeCapacity: options.handshakeCapacity,
     reauthCapacity: options.reauthCapacity,
+    reauthSpreadMs: options.reauthSpreadMs ?? 0,
+    reauthBusyWaitMs: options.reauthBusyWaitMs ?? 0,
   });
   const clients = new Set<WebSocket>();
   await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve));
@@ -294,6 +298,61 @@ test('stalled periodic work cannot consume the separate handshake admission lane
     assert.equal(f.hub.online(f.initial.id), true);
     pending.resolve(makeUser());
     await turn();
+    assert.equal(first.ws.readyState, WebSocket.OPEN);
+  } finally { pending.resolve(null); await f.close(); }
+});
+
+test('short periodic saturation can recover before the fixed busy window closes', { timeout: 5000 }, async () => {
+  const pending = deferred<AuthUser | null>();
+  const firstStarted = deferred<void>();
+  const secondChecked = deferred<void>();
+  let checks = 0;
+  const f = await fixture({ reauthCapacity: 1, reauthEveryMs: 150,
+    reauthDeadlineMs: 1000, reauthBusyWaitMs: 250,
+    revalidate: () => {
+      if (++checks === 2) { firstStarted.resolve(); return pending.promise; }
+      if (checks === 4) secondChecked.resolve();
+      return Promise.resolve(makeUser());
+    } });
+  try {
+    const first = f.connect('ticket=' + ticket);
+    assert.equal(await first.outcome, 'hello');
+    await firstStarted.promise;
+    const second = f.connect('ticket=' + ticket);
+    assert.equal(await second.outcome, 'hello');
+    const firstClosed = new Promise<void>(resolve => first.ws.once('close', () => resolve()));
+    first.ws.close();
+    await firstClosed;
+    await new Promise<void>(resolve => setTimeout(resolve, 190));
+    assert.equal(second.ws.readyState, WebSocket.OPEN);
+    assert.equal(checks, 3, 'no periodic query starts before the occupied lease settles');
+    pending.resolve(makeUser());
+    await secondChecked.promise;
+    await turn();
+    assert.equal(second.ws.readyState, WebSocket.OPEN);
+    assert.equal(f.hub.online(f.initial.id), true);
+  } finally { pending.resolve(null); await f.close(); }
+});
+
+test('persistent saturation closes the waiting socket without starting another check', { timeout: 5000 }, async () => {
+  const pending = deferred<AuthUser | null>();
+  const started = deferred<void>();
+  let checks = 0;
+  const f = await fixture({ reauthCapacity: 1, reauthEveryMs: 120,
+    reauthDeadlineMs: 1000, reauthBusyWaitMs: 80,
+    revalidate: () => {
+      if (++checks === 2) { started.resolve(); return pending.promise; }
+      return Promise.resolve(makeUser());
+    } });
+  try {
+    const first = f.connect('ticket=' + ticket);
+    assert.equal(await first.outcome, 'hello');
+    await started.promise;
+    const second = f.connect('ticket=' + ticket);
+    assert.equal(await second.outcome, 'hello');
+    const closed = new Promise<number>(resolve => second.ws.once('close', resolve));
+    assert.equal(await closed, 1013);
+    assert.equal(checks, 3);
     assert.equal(first.ws.readyState, WebSocket.OPEN);
   } finally { pending.resolve(null); await f.close(); }
 });
