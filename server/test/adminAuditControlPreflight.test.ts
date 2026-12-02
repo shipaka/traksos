@@ -4,7 +4,7 @@ import type {Db,Queryable} from '../src/db/index.ts';
 import {createAdminAuditControlPreflight as create,type AuditControlPreflightOptions} from '../src/services/adminAuditControlPreflight.ts';
 const opts:AuditControlPreflightOptions={enabled:true,sandbox:false,controlRole:'audit_control_test',
   revokerOwnerRole:'audit_revoker_owner',readerOwnerRole:'audit_reader_owner'};
-const good={primary:true,roles:true,schema:true,tables:true,functions:true};
+const good={primary:true,roles:true,schema:true,tables:true,functions:true,definer_privileges:true,guards:true};
 function fixture(row:unknown=good){
   const calls:Array<{sql:string;params?:unknown[]}>=[];let login=opts.controlRole,effective=opts.controlRole,fail=false,transactions=0;
   const q:Queryable={
@@ -59,4 +59,21 @@ test('disabled, sandbox, malformed or duplicate roles and mini driver do not beg
 });
 test('database exceptions disclose no underlying details',async()=>{
   const f=fixture();f.fail();assert.deepEqual(await f.run(),{status:'unavailable'});
+});
+
+test('preflight checks both membership directions, column privilege matrix and guard identity',async()=>{
+  const f=fixture();await f.run();
+  const sql=f.calls.at(-1)?.sql??'';
+  assert.ok(sql.includes('m.member=r.oid or m.roleid=r.oid'));
+  assert.ok(sql.includes('column_policy'));
+  assert.ok(sql.includes("p.privilege||' WITH GRANT OPTION'"));
+  assert.ok(sql.includes("g.tgenabled in ('O','A')"));
+  assert.ok(sql.includes('g.tgtype::integer=e.trigger_type'));
+  assert.ok(sql.includes('a.grantee<>f.proowner'));
+});
+test('missing additional catalog fields cannot be mistaken for successful old preflight',async()=>{
+  const {definer_privileges:_,guards:__,...old}=good;
+  assert.deepEqual(await fixture(old).run(),{status:'unavailable'});
+  assert.deepEqual(await fixture({...good,definer_privileges:false,guards:false}).run(),
+    {status:'blocked',checks:['definer_privileges','guards']});
 });
