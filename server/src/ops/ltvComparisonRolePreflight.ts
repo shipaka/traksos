@@ -1,4 +1,4 @@
-import type {Db} from "../db/index.ts";
+import type {Db,Queryable} from "../db/index.ts";
 
 const roleKeys=["owner","publisher","reviewer","selector","revoker","reader","app"] as const;
 type RoleKey=typeof roleKeys[number];
@@ -73,34 +73,46 @@ export type LtvComparisonPreflight=
   | {status:"catalog_matches";functions:number;relations:number}
   | {status:"blocked";reason:"configuration"|"database"|"role"|"schema"|"function"|"relation";object?:string};
 
-/** Operator-only snapshot, not an authorization provider or deployment release.
- * No DDL, grants, application data or role names in returned diagnostics. */
+/** Freeze validated role names before starting any asynchronous inspection. */
+export function copyLtvComparisonRoles(roles:LtvComparisonRoles):LtvComparisonRoles|null{
+  const names=roleKeys.map(k=>roles[k]);
+  if(!names.every(safeName)||new Set(names).size!==names.length)return null;
+  return Object.freeze(Object.fromEntries(roleKeys.map((k,i)=>[k,names[i]])) as Record<RoleKey,string>);
+}
+
+/** Internal helper: caller owns the primary read-only catalog transaction. */
+export async function inspectLtvComparisonRolesInSnapshot(q:Queryable,roles:LtvComparisonRoles):Promise<LtvComparisonPreflight>{
+  const byKey=copyLtvComparisonRoles(roles);
+  if(!byKey)return {status:"blocked",reason:"configuration"};
+  const names=roleKeys.map(k=>byKey[k]);
+  const owner=names[0],runtime=names.slice(1),allowedSchema=runtime.slice(0,-1);
+  const ok=async(sql:string,params:unknown[]=[])=>{
+    const rows=await q.query<{ok:unknown}>(sql,params);
+    return rows.length===1&&rows[0].ok===true;
+  };
+  if(!await ok(roleSql,[names]))return {status:"blocked",reason:"role"};
+  if(!await ok(schemaSql,[owner,allowedSchema,byKey.app]))return {status:"blocked",reason:"schema"};
+  for(const [signature,allowed] of functions)
+    if(!await ok(functionSql,["ltv_security."+signature,owner,runtime,allowed.map(k=>byKey[k])]))
+      return {status:"blocked",reason:"function",object:signature};
+  for(const [name,kind] of relations)
+    if(!await ok(relationSql,["ltv_security."+name,kind,owner,runtime]))
+      return {status:"blocked",reason:"relation",object:name};
+  return {status:"catalog_matches",functions:functions.length,relations:relations.length};
+}
+
+/** Operator-only snapshot, not an authorization provider or deployment release. */
 export async function inspectLtvComparisonRoles(db:Db,roles:LtvComparisonRoles):Promise<LtvComparisonPreflight>{
   try{
-    const names=roleKeys.map(k=>roles[k]);
-    if(!names.every(safeName)||new Set(names).size!==names.length)
-      return {status:"blocked",reason:"configuration"};
+    const pinned=copyLtvComparisonRoles(roles);
+    if(!pinned)return {status:"blocked",reason:"configuration"};
     if(db.driver!=="pg")return {status:"blocked",reason:"database"};
-    const owner=names[0], runtime=names.slice(1), allowedSchema=runtime.slice(0,-1);
-    const byKey=Object.freeze(Object.fromEntries(roleKeys.map((k,i)=>[k,names[i]])) as Record<RoleKey,string>);
     return await db.tx(async(q):Promise<LtvComparisonPreflight>=>{
       await q.query("set transaction isolation level repeatable read, read only");
       await q.query("set local statement_timeout = '5s'");
-      const ok=async(sql:string,params:unknown[]=[])=>{
-        const rows=await q.query<{ok:unknown}>(sql,params);
-        return rows.length===1&&rows[0].ok===true;
-      };
-      if(!await ok("select not pg_catalog.pg_is_in_recovery() as ok"))
-        return {status:"blocked",reason:"database"};
-      if(!await ok(roleSql,[names]))return {status:"blocked",reason:"role"};
-      if(!await ok(schemaSql,[owner,allowedSchema,byKey.app]))return {status:"blocked",reason:"schema"};
-      for(const [signature,allowed] of functions)
-        if(!await ok(functionSql,["ltv_security."+signature,owner,runtime,allowed.map(k=>byKey[k])]))
-          return {status:"blocked",reason:"function",object:signature};
-      for(const [name,kind] of relations)
-        if(!await ok(relationSql,["ltv_security."+name,kind,owner,runtime]))
-          return {status:"blocked",reason:"relation",object:name};
-      return {status:"catalog_matches",functions:functions.length,relations:relations.length};
+      const rows=await q.query<{ok:unknown}>("select not pg_catalog.pg_is_in_recovery() as ok");
+      if(rows.length!==1||rows[0].ok!==true)return {status:"blocked",reason:"database"};
+      return inspectLtvComparisonRolesInSnapshot(q,pinned);
     });
   }catch{return {status:"blocked",reason:"database"};}
 }
