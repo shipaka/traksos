@@ -12,16 +12,16 @@ const e=incidentBatchTerminalEvidence(input,page)!;
 const policy:BatchEvidencePolicy={enabled:true,permanentOwnerId:actorId,authorizeLocked:async()=>true};
 function fixture(){
   const rows:{id:string;actor_id:string;target:string;action:string;data:any}[]=[];
-  const q={query:async(sql:string,p?:unknown[])=>sql.includes('from audit_log')?rows.filter(r=>r.action===p?.[0]&&r.target===p?.[1]).slice(0,sql.includes('limit 2')?2:4):[],
+  const q={query:async(sql:string,p?:unknown[])=>sql.includes('from incident_batch_control.batch_events')?rows.filter(r=>r.action===p?.[0]&&r.target===p?.[1]).slice(0,sql.includes('limit 2')?2:4):[],
     one:async(sql:string,p?:unknown[])=>{
       if(sql.includes('pg_is_in_recovery'))return {primary:true};
       if(sql.includes('pg_try_advisory'))return {acquired:true};
       if(sql.includes('join sessions'))return {id:actorId};
-      if(sql.startsWith('insert into audit_log')){
+      if(sql.includes('incident_batch_control.append_batch_event(')){
         const r={id:String(rows.length+1),actor_id:String(p?.[0]),action:String(p?.[1]),target:String(p?.[2]),data:p?.[3]};
         rows.push(r);return r;
       }
-      if(sql.includes('from audit_log'))return rows.filter(r=>r.action===p?.[0]).at(-1)??null;
+      if(sql.includes('from incident_batch_control.batch_events'))return rows.filter(r=>r.action===p?.[0]).at(-1)??null;
       throw Error('unexpected SQL');
     }} as unknown as Queryable;
   const db={driver:'pg',tx:async(fn:(q:Queryable)=>Promise<unknown>)=>{const n=rows.length;try{return await fn(q);}catch(err){rows.length=n;throw err;}}} as unknown as Db;

@@ -10,16 +10,16 @@ const policy:BatchJournalPolicy={enabled:true,permanentOwnerId:actorId,authorize
 function fixture(opts:{primary?:boolean;lock?:boolean;failAck?:boolean}={}){
   const rows:{id:string;actor_id:string;target:string;data:unknown}[]=[];
   let tx=0;
-  const q={query:async(sql:string,params?:unknown[])=>sql.includes('from audit_log')?rows.filter(r=>r.target===params?.[1]).slice(0,4):[],
+  const q={query:async(sql:string,params?:unknown[])=>sql.includes('from incident_batch_control.batch_events')?rows.filter(r=>r.target===params?.[1]).slice(0,4):[],
     one:async(sql:string,params?:unknown[])=>{
       if(sql.includes('pg_is_in_recovery'))return {primary:opts.primary??true};
       if(sql.includes('pg_try_advisory'))return {acquired:opts.lock??true};
       if(sql.includes('join sessions'))return {id:actorId};
-      if(sql.startsWith('insert into audit_log')){
+      if(sql.includes('incident_batch_control.append_batch_event(')){
         const row={id:String(rows.length+1),actor_id:String(params?.[0]),target:String(params?.[2]),data:params?.[3]};
         rows.push(row);return opts.failAck?null:row;
       }
-      if(sql.includes('from audit_log'))return rows[rows.length-1]??null;
+      if(sql.includes('from incident_batch_control.batch_events'))return rows[rows.length-1]??null;
       throw Error('unexpected SQL');
     }} as unknown as Queryable;
   const db={driver:'pg',tx:async(fn:(q:Queryable)=>Promise<unknown>)=>{tx++;const len=rows.length;try{return await fn(q);}catch(e){rows.length=len;throw e;}}} as unknown as Db;
@@ -104,4 +104,17 @@ test('new session or generation cannot consume or cancel an old reservation',asy
   }
   assert.deepEqual(await grantIncidentBatchDispatch(f.db,policy,identity,input),{status:'dispatch_granted'});
   assert.equal(f.rows.length,2);
+});
+
+test('protected writer receives the exact pinned session and epoch, no general audit insert',async()=>{
+  if(config.sandboxInstance)return;
+  const f=fixture(),original=f.db.tx.bind(f.db);let called=0;
+  const db={...f.db,tx:<T>(fn:(q:Queryable)=>Promise<T>)=>original(q=>fn({...q,one:async <R=Record<string,any>>(sql:string,params?:unknown[]):Promise<R|null>=>{
+    assert.equal(sql.includes('insert into audit_log'),false);
+    if(sql.includes('append_batch_event(')){
+      called++;assert.deepEqual(params?.slice(4),[identity.sessionHash,identity.epoch]);
+    }
+    return q.one<R>(sql,params);
+  }}))};
+  assert.deepEqual(await reserveIncidentBatch(db,policy,identity,input),{status:'reserved'});assert.equal(called,1);
 });

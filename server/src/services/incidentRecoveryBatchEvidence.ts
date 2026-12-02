@@ -37,12 +37,12 @@ function decode(r:Row,owner:string,requestId:string):Envelope|null{
     authorityDigest:d.authorityDigest,requestDigest:e.requestDigest,resultDigest:e.resultDigest,page:e.page};
 }
 async function evidence(q:Queryable,owner:string,requestId:string){
-  const rows=await q.query<Row>(`select id::text,actor_id::text,target,data from audit_log
+  const rows=await q.query<Row>(`select id::text,actor_id::text,target,data from incident_batch_control.batch_events
     where action=$1 and target=$2 order by id limit 2`,[ACTION,requestId]);
   return {absent:rows.length===0,value:rows.length===1?decode(rows[0]!,owner,requestId):null};
 }
 async function chain(q:Queryable,owner:string,requestId:string,requestDigest:string){
-  const rows=await q.query<Row>(`select id::text,actor_id::text,target,data from audit_log
+  const rows=await q.query<Row>(`select id::text,actor_id::text,target,data from incident_batch_control.batch_events
     where action=$1 and target=$2 order by id limit 4`,[JOURNAL,requestId]);
   let a:string|null=null,result:string|null=null;
   const phases:string[]=[];
@@ -88,8 +88,7 @@ export async function persistIncidentBatchEvidence(db:Db,p:BatchEvidencePolicy|u
     const prior=await evidence(q,owner,e.requestId);
     if(!prior.absent)return prior.value?.authorityDigest===envelope.authorityDigest&&
       prior.value.requestDigest===e.requestDigest&&prior.value.resultDigest===e.resultDigest;
-    const r=await q.one<Row>(`insert into audit_log(actor_id,action,target,data)
-      values($1,$2,$3,$4) returning id::text,actor_id::text,target,data`,[owner,ACTION,e.requestId,envelope]);
+    const r=await q.one<Row>(`select id,actor_id,target,data from incident_batch_control.append_batch_event($1::uuid,$2::text,$3::text,$4::jsonb,$5::text,$6::uuid)`,[owner,ACTION,e.requestId,envelope,identity.sessionHash,identity.epoch]);
     const v=r?decode(r,owner,e.requestId):null;
     if(!v||v.authorityDigest!==envelope.authorityDigest||v.requestDigest!==e.requestDigest||
       v.resultDigest!==e.resultDigest)throw Error('incident_batch_evidence_ack_mismatch');

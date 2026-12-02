@@ -44,9 +44,9 @@ function decode(row:Row,owner:string):Marker|null{
   return {requestId:d.requestId,digest:d.digest,authorityDigest:d.authorityDigest,phase:d.phase,resultDigest:d.resultDigest as string|null};
 }
 const terminal=(m:Marker)=>m.phase==='confirmed'||m.phase==='not_dispatched';
-async function append(q:Queryable,owner:string,m:Marker){
-  const row=await q.one<Row>(`insert into audit_log(actor_id,action,target,data)
-    values($1,$2,$3,$4) returning id::text,actor_id::text,target,data`,[owner,ACTION,m.requestId,m]);
+async function append(q:Queryable,i:BatchJournalIdentity,m:Marker){
+  const owner=i.actorId;
+  const row=await q.one<Row>(`select id,actor_id,target,data from incident_batch_control.append_batch_event($1::uuid,$2::text,$3::text,$4::jsonb,$5::text,$6::uuid)`,[owner,ACTION,m.requestId,m,i.sessionHash,i.epoch]);
   const found=row?decode(row,owner):null;
   if(!found||JSON.stringify(found)!==JSON.stringify(m))throw Error('batch_journal_ack_mismatch');
 }
@@ -71,7 +71,7 @@ async function run(db:Db,p:BatchJournalPolicy|undefined,i:BatchJournalIdentity,i
         and u.deleted_at is null and u.delete_requested_at is null and u.owner_id is null
         and u.roles=array['admin']::text[] and u.admin_preview_until is null for share of u,s`,[owner,identity.sessionHash]);
     if(live?.id!==owner||await p.authorizeLocked(q,{...identity},mode)!==true)return unavailable();
-    const history=await q.query<Row>(`select id::text,actor_id::text,target,data from audit_log
+    const history=await q.query<Row>(`select id::text,actor_id::text,target,data from incident_batch_control.batch_events
       where action=$1 and target=$2 order by id limit 4`,[ACTION,requestId]);
     const markers:Marker[]=[];
     for(const row of history){
@@ -89,29 +89,29 @@ async function run(db:Db,p:BatchJournalPolicy|undefined,i:BatchJournalIdentity,i
     }
     // Latest global marker must be well-formed and refer to the current lane.
     // Requires protected append-only writer and no pruning of active history.
-    const global=await q.one<Row>(`select id::text,actor_id::text,target,data from audit_log
+    const global=await q.one<Row>(`select id::text,actor_id::text,target,data from incident_batch_control.batch_events
       where action=$1 order by id desc limit 1`,[ACTION]);
     const lane=global?decode(global,owner):null;
     if(global&&!lane)return {status:'blocked'};
     if(mode==='reserve'){
       // Even exact replay is not a new authorization. Recover via receipt.
       if(last||(lane&&!terminal(lane)))return {status:'blocked'};
-      await append(q,owner,{requestId,digest:hash,authorityDigest,phase:'reserved',resultDigest:null});
+      await append(q,identity,{requestId,digest:hash,authorityDigest,phase:'reserved',resultDigest:null});
       return {status:'reserved'};
     }
     if(!last||!lane||lane.requestId!==requestId||lane.digest!==hash||lane.phase!==last.phase||lane.authorityDigest!==last.authorityDigest)
       return {status:'blocked'};
     if(mode==='dispatch'&&last.phase==='reserved'&&last.authorityDigest===authorityDigest){
-      await append(q,owner,{requestId,digest:hash,authorityDigest,phase:'dispatched',resultDigest:null});
+      await append(q,identity,{requestId,digest:hash,authorityDigest,phase:'dispatched',resultDigest:null});
       return {status:'dispatch_granted'};
     }
     if(mode==='settle'&&requested?.kind==='not_dispatched'&&last.phase==='reserved'&&last.authorityDigest===authorityDigest){
-      await append(q,owner,{requestId,digest:hash,authorityDigest,phase:'not_dispatched',resultDigest:null});
+      await append(q,identity,{requestId,digest:hash,authorityDigest,phase:'not_dispatched',resultDigest:null});
       return {status:'not_dispatched'};
     }
     if(mode==='settle'&&requested?.kind==='confirmed'&&last.phase==='dispatched'&&
       await p.verifyTerminalLocked(q,{...identity},requestId,hash,requested.resultDigest)===true){
-      await append(q,owner,{requestId,digest:hash,authorityDigest:last.authorityDigest,phase:'confirmed',resultDigest:requested.resultDigest});
+      await append(q,identity,{requestId,digest:hash,authorityDigest:last.authorityDigest,phase:'confirmed',resultDigest:requested.resultDigest});
       return {status:'confirmed',resultDigest:requested.resultDigest};
     }
     return {status:'blocked'};

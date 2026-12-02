@@ -13,19 +13,19 @@ function fixture(opts:{failDispatchAck?:boolean;denyDiscovery?:boolean}={}){
   const rows:{id:string;actor_id:string;target:string;data:any}[]=[],evidence:BatchTerminalEvidence[]=[];
   let scans=0,admission=0;
   const q={query:async(sql:string,params?:unknown[])=>{
-    if(sql.includes('from audit_log'))return rows.filter(r=>r.target===params?.[1]).slice(0,4);
+    if(sql.includes('from incident_batch_control.batch_events'))return rows.filter(r=>r.target===params?.[1]).slice(0,4);
     if(sql.includes('date_trunc')){scans++;return [];}
     return [];
   },one:async(sql:string,params?:unknown[])=>{
     if(sql.includes('pg_is_in_recovery'))return {primary:true};
     if(sql.includes('pg_try_advisory'))return {acquired:true};
     if(sql.includes('join sessions'))return {id:actorId};
-    if(sql.startsWith('insert into audit_log')){
+    if(sql.includes('incident_batch_control.append_batch_event(')){
       const row={id:String(rows.length+1),actor_id:String(params?.[0]),target:String(params?.[2]),data:params?.[3]};
       rows.push(row);
       return opts.failDispatchAck&&row.data.phase==='dispatched'?null:row;
     }
-    if(sql.includes('from audit_log'))return rows[rows.length-1]??null;
+    if(sql.includes('from incident_batch_control.batch_events'))return rows[rows.length-1]??null;
     throw Error('unexpected SQL');
   }} as unknown as Queryable;
   const db={driver:'pg',tx:async(fn:(q:Queryable)=>Promise<unknown>)=>{const n=rows.length;try{return await fn(q);}catch(e){rows.length=n;throw e;}}} as unknown as Db;
