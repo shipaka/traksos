@@ -2,7 +2,7 @@ import type {Db,Queryable} from '../db/index.ts';
 import {bad,conflict,forbidden,type AuthUser} from '../http/router.ts';
 import {sha256} from '../util.ts';
 import {SHOP_CATEGORIES} from './shop.ts';
-import {brandPreferenceCommand,brandPreferenceList,brandPreferenceLabel,preferredBrowseInput,brandChoiceInput,type BrandPreference,type BrandPreferenceCommand} from '../domain/shopBrandPreference.ts';
+import {brandPreferenceCommand,brandPreferenceList,brandPreferenceLabel,preferredBrowseInput,brandChoiceInput,brandPreferenceHistoryInput,type BrandPreference,type BrandPreferenceCommand} from '../domain/shopBrandPreference.ts';
 import type {ShopService} from './shop.ts';
 import type {ShopCatalogService} from './shopCatalog.ts';
 
@@ -109,6 +109,35 @@ export class ShopBrandPreferences{
       return {category:cmd.category,page:cmd.page,labels,
         nextPage:rows.length>50&&cmd.page<1000?cmd.page+1:null,
         capped:rows.length>50&&cmd.page===1000};
+    });
+  }
+
+  /** No request IDs or inferred request outcome. Keyset does not shift when
+   * newer revisions arrive; each page is a separately authorized read. */
+  async history(actor:AuthUser|null,authorization:string|undefined,input:unknown){
+    const parsed=brandPreferenceHistoryInput.safeParse(input);
+    if(!parsed.success)throw bad('validation','Проверьте параметры истории');
+    const cmd=parsed.data;
+    this.category(cmd.category);
+    return this.db.tx(async q=>{
+      await this.checkGate(q);
+      const id=await this.account(q,actor,authorization);
+      const rows=await q.query<RevisionRow&{createdAt:string}>(`
+        select category,revision,brands,
+          to_char(created_at at time zone 'UTC','YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') as "createdAt"
+        from shop_brand_preference_revisions
+        where user_id=$1 and category=$2 and ($3::integer is null or revision<$3)
+        order by revision desc limit 21
+      `,[id,cmd.category,cmd.beforeVersion]);
+      const revisions=rows.slice(0,20).map(row=>{
+        const item=this.decode(row);
+        const date=new Date(row.createdAt);
+        if(item.category!==cmd.category||!Number.isFinite(date.getTime())||date.toISOString()!==row.createdAt)
+          throw Error('Invalid preference history revision');
+        return {...item,createdAt:row.createdAt};
+      });
+      return {category:cmd.category,beforeVersion:cmd.beforeVersion,revisions,
+        nextBeforeVersion:rows.length>20?revisions[revisions.length-1].version:null};
     });
   }
 

@@ -32,6 +32,25 @@ export function readPreferenceReceipt(v:unknown,cmd:SaveCommand):PreferenceRecei
   const current=readSave({applied:v.applied,current:v.current},cmd);
   return current?{status:'confirmed',current}:null;
 }
+export type PreferenceHistory={category:string;beforeVersion:number|null;revisions:(Preference&{createdAt:string})[];nextBeforeVersion:number|null};
+export function readPreferenceHistory(v:unknown,category:string,beforeVersion:number|null):PreferenceHistory|null{
+  if(!obj(v)||!keys(v,['category','beforeVersion','revisions','nextBeforeVersion'])||
+    v.category!==category||v.beforeVersion!==beforeVersion||
+    !Array.isArray(v.revisions)||v.revisions.length>20)return null;
+  const revisions:PreferenceHistory['revisions']=[];
+  let previous=beforeVersion??2147483648;
+  for(const raw of v.revisions){
+    if(!obj(raw)||!keys(raw,['category','version','brands','createdAt'])||typeof raw.createdAt!=='string')return null;
+    const item=readPreference({category:raw.category,version:raw.version,brands:raw.brands},category);
+    const date=new Date(raw.createdAt);
+    if(!item||item.version===0||item.version>=previous||!Number.isFinite(date.getTime())||
+      date.toISOString()!==raw.createdAt)return null;
+    revisions.push({...item,createdAt:raw.createdAt});previous=item.version;
+  }
+  if(v.nextBeforeVersion!==null&&
+    (revisions.length!==20||previous<=1||v.nextBeforeVersion!==previous))return null;
+  return {category,beforeVersion,revisions,nextBeforeVersion:v.nextBeforeVersion as number|null};
+}
 export function readChoices(v:unknown,category:string,page:number){
   if(!obj(v)||!keys(v,['category','page','labels','nextPage','capped'])||v.category!==category||v.page!==page||
     !labels(v.labels,50)||typeof v.capped!=='boolean'||(v.capped&&(page!==1000||v.nextPage!==null))||

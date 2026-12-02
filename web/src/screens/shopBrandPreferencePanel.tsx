@@ -1,7 +1,7 @@
 import {useEffect,useRef,useState,type ReactNode} from 'react';
 import {get,post,put,getToken,ApiError,rub} from '../api.ts';
 import {useMe} from '../ui.tsx';
-import {readPreference,readSave,readPreferenceReceipt,readChoices,readBrowse,moveBrand,newPreferenceRequestId,type Preference,type SaveCommand,type BrowseCommand} from './shopBrandPreferenceView.ts';
+import {readPreference,readSave,readPreferenceReceipt,readPreferenceHistory,readChoices,readBrowse,moveBrand,newPreferenceRequestId,type Preference,type SaveCommand,type BrowseCommand} from './shopBrandPreferenceView.ts';
 
 import {PersonalPreferencePending,canRetryPersonalPreference} from './shopBrandPreferencePending.ts';
 import {validOrganizationContext,readOrganizationCapability,readOrganizationSave,readOrganizationChoices,readOrganizationBrowse,type ShopOrganizationContext,type OrganizationScope} from './shopOrganizationBrandView.ts';
@@ -38,6 +38,7 @@ function Session(p:Props&{token:string;host?:ShopOrganizationContext}){
   const [busy,setBusy]=useState(false),[message,setMessage]=useState('');
   const [query,setQuery]=useState(''),[choiceQuery,setChoiceQuery]=useState(''),[choices,setChoices]=useState<ReturnType<typeof readChoices>>(null);
   const [result,setResult]=useState<ReturnType<typeof readBrowse>>(null);
+  const [history,setHistory]=useState<ReturnType<typeof readPreferenceHistory>>(null);
   const [pending,setPending]=useState<(SaveCommand&{scope?:OrganizationScope})|null>(null);
   const personalPending=useRef(new PersonalPreferencePending(p.category));
   const alive=useRef(false),epoch=useRef(0),lock=useRef(false),invalid=useRef(false);
@@ -45,7 +46,7 @@ function Session(p:Props&{token:string;host?:ShopOrganizationContext}){
   const reset=(keepPersonal=false)=>{
     if(!keepPersonal||p.host||invalid.current||getToken()!==p.token)personalPending.current.clear();
     epoch.current++;lock.current=false;setBusy(false);setPref(null);setOrg(null);setChecked(false);setDraft([]);setEditing(false);
-    setRanked(false);setResult(null);setChoices(null);setPending(null);setQuery('');setChoiceQuery('');setMessage('');
+    setRanked(false);setResult(null);setChoices(null);setHistory(null);setPending(null);setQuery('');setChoiceQuery('');setMessage('');
   };
   const load=async()=>{
     reset(true);if(!live())return;
@@ -119,7 +120,7 @@ function Session(p:Props&{token:string;host?:ShopOrganizationContext}){
     if(!p.host&&!personalPending.current.remember(submitted)){
       setMessage('Предыдущий запрос ещё не подтверждён.');return;
     }
-    setPending(submitted);setRanked(false);setResult(null);
+    setPending(submitted);setHistory(null);setRanked(false);setResult(null);
     void run(async()=>{
       const data=submitted.scope?readOrganizationSave(await put<unknown>('/api/shop/organization-brand-preferences',submitted),{...submitted,scope:submitted.scope})
         :readSave(await put<unknown>(path,submitted),submitted);
@@ -152,7 +153,7 @@ function Session(p:Props&{token:string;host?:ShopOrganizationContext}){
         setMessage('Сохранение пока не подтверждено. Это не означает, что оно не выполнено. Можно проверить снова.');
         return;
       }
-      personalPending.current.clear();
+      personalPending.current.clear();setHistory(null);
       setPref(data.current);setDraft([...data.current.brands]);setPending(null);
       setMessage('Сервер подтвердил сохранение. Показаны текущие настройки.');
     },()=>setMessage('Не удалось проверить сохранение. Результат остаётся неизвестным.'));
@@ -161,6 +162,15 @@ function Session(p:Props&{token:string;host?:ShopOrganizationContext}){
     if(!pending||p.host||!live()||lock.current)return;
     personalPending.current.clear();
     void load();
+  };
+  const loadHistory=(beforeVersion:number|null)=>{
+    if(!pref||p.host||!live()||lock.current)return;
+    setHistory(null);
+    void run(async()=>{
+      const data=readPreferenceHistory(await post<unknown>(path+'/history',{category:p.category,beforeVersion}),p.category,beforeVersion);
+      if(!data)throw Error('invalid history');
+      return data;
+    },setHistory,()=>setMessage('Не удалось получить историю настроек.'));
   };
   const browse=(productPage:number,referencePage:number)=>{
     if(!pref||!canBrowse||!pref.brands.length||pending||!live()||lock.current||(p.host&&!org))return;
@@ -199,6 +209,8 @@ function Session(p:Props&{token:string;host?:ShopOrganizationContext}){
         <button type="button" className="btn ghost small" disabled={busy||!canBrowse||!!pending||(!ranked&&!pref.brands.length)}
           onClick={()=>{if(ranked){setRanked(false);setResult(null);}else browse(0,0);}}>{ranked?'Закрыть приоритетную выдачу':p.host?'Сначала производители автопарка':'Сначала мои производители'}</button>
         <button type="button" className="btn ghost small" disabled={busy} onClick={()=>void load()}>Обновить</button>
+        {!p.host&&<button type="button" className="btn ghost small" disabled={busy}
+          onClick={()=>{if(history)setHistory(null);else loadHistory(null);}}>{history?'Закрыть историю':'История настроек'}</button>}
       </div>
       {message&&<span className="note" role="status">{message}</span>}
       {pending&&!p.host&&<div className="stack">
@@ -206,6 +218,19 @@ function Session(p:Props&{token:string;host?:ShopOrganizationContext}){
         {!canRetryPersonalPreference(pref,pending)&&<span className="note">Текущая версия изменилась: доступна проверка результата, но не повторная запись.</span>}
         <button type="button" className="btn ghost small" disabled={busy} onClick={verifySave}>Проверить сохранение</button>
         <button type="button" className="btn ghost small" disabled={busy} onClick={discardPersonalSave}>Сбросить локальную проверку и обновить</button>
+      </div>}
+      {history&&!p.host&&<div className="stack" aria-label="История личных настроек">
+        <b>Сохранённые редакции</b>
+        <span className="note">История показывает подтверждённые записи, но не определяет результат потерянного запроса без его идентификатора.</span>
+        {!history.revisions.length&&<span className="note">На этой странице нет записей.</span>}
+        {history.revisions.map(item=><div key={item.version} className="card stack">
+          <span>Редакция {item.version} · {new Date(item.createdAt).toLocaleString('ru-RU')}</span>
+          <span>{item.brands.length?item.brands.join(' → '):'Список очищен'}</span>
+        </div>)}
+        <div className="row">
+          {history.beforeVersion!==null&&<button type="button" className="btn ghost small" disabled={busy} onClick={()=>loadHistory(null)}>К последним</button>}
+          {history.nextBeforeVersion!==null&&<button type="button" className="btn ghost small" disabled={busy} onClick={()=>loadHistory(history.nextBeforeVersion)}>Более ранние</button>}
+        </div>
       </div>}
       {editing&&canEdit&&<div className="stack">
         <span className="note">Порядок от первого до последнего. До 12 производителей.</span>

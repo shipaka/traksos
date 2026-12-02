@@ -46,3 +46,8 @@ export const brandChoiceInput=z.object({
   category:categoryKey,page:pageIndex,query:z.string().max(80),
 }).strict();
 export type PreferredBrowseInput=z.infer<typeof preferredBrowseInput>;
+
+/** Fixed-size, read-only keyset over the existing personal revision stream. */
+export const brandPreferenceHistoryInput=z.object({
+  category:categoryKey,beforeVersion:z.number().int().min(1).max(2147483647).nullable(),
+}).strict();
