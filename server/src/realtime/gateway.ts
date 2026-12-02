@@ -6,6 +6,7 @@ import type { Hub } from './hub.ts';
 import type { AuthUser } from '../http/router.ts';
 import { bearer } from '../app.ts';
 import { createAuthAdmission } from './authAdmission.ts';
+import { chatHintMode } from './chatHint.ts';
 import { earlySpread, nextAuthDue, retryDelay } from './authSchedule.ts';
 
 type RealtimeAuth = Pick<AuthService,'authenticate'|'consumeRealtimeTicket'|'authenticateRealtimeSession'>;
@@ -72,6 +73,8 @@ export function attachRealtimeGateway(server:http.Server,app:RealtimeGatewayDepe
     void (async()=>{
       const url=new URL(req.url??'/', 'http://x');
       if(url.pathname!=='/ws')return socket.destroy();
+      const chatHints=chatHintMode(url.searchParams);
+      if(chatHints===null)return socket.destroy();
       releaseHandshake=handshakeAdmission.tryAcquire();
       // Reject before consuming a ticket or querying the database. Do not
       // retain sockets in an unbounded waiting queue.
@@ -193,7 +196,7 @@ export function attachRealtimeGateway(server:http.Server,app:RealtimeGatewayDepe
         };
         ws.on('close',stop);
         ws.on('error',()=>{stop();ws.terminate()});
-        app.hub.add(user.id,ws);
+        app.hub.add(user.id,ws,chatHints);
         armPreview();
         if(!ended){
           scheduleRecheck(due-performance.now());
