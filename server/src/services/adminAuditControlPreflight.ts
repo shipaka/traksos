@@ -1,4 +1,4 @@
-import type {Db} from '../db/index.ts';
+import type {Db,Queryable} from '../db/index.ts';
 
 export interface AuditControlPreflightOptions{
   enabled:boolean;sandbox:boolean;
@@ -103,6 +103,16 @@ select not pg_is_in_recovery() as primary,
   )) as guards
 `;
 
+/** Internal catalog reader. Caller must establish dedicated offline authority,
+ * primary connection and a read-only transaction before invoking this function.
+ */
+export async function readAdminAuditControlCatalog(q:Queryable,config:readonly string[]):Promise<AuditControlPreflightResult>{
+  const result=await q.one<Record<Check,boolean>>(catalogSql,[...config]);
+  if(!result||!checks.every(k=>typeof result[k]==='boolean'))return unavailable();
+  const blocked=checks.filter(k=>!result[k]);
+  return blocked.length?{status:'blocked',checks:blocked}:{status:'checks_passed'};
+}
+
 /** Offline diagnostic only; passing these checks does not authorize activation.
  * Run through the dedicated control login, never a production runtime pool.
  */
@@ -120,10 +130,7 @@ export function createAdminAuditControlPreflight(db:Db,o:AuditControlPreflightOp
         await q.query("set local lock_timeout = '1000ms'");
         const caller=await q.one<{login:string;effective:string}>('select session_user::text as login,current_user::text as effective');
         if(!caller||caller.login!==config[0]||caller.effective!==config[0])return unavailable();
-        const result=await q.one<Record<Check,boolean>>(catalogSql,[...config]);
-        if(!result||!checks.every(k=>typeof result[k]==='boolean'))return unavailable();
-        const blocked=checks.filter(k=>!result[k]);
-        return blocked.length?{status:'blocked',checks:blocked}:{status:'checks_passed'};
+        return await readAdminAuditControlCatalog(q,config);
       });
     }catch{return unavailable();}
   };
