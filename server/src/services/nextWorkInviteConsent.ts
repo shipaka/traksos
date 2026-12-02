@@ -23,7 +23,7 @@ const uuid=(x:unknown):x is string=>typeof x==='string'&&/^[0-9a-f]{8}-[0-9a-f]{
 const version=(x:unknown):x is string=>typeof x==='string'&&/^[a-zA-Z0-9._-]{1,64}$/.test(x);
 const validActor=(a:InviteConsentActor)=>uuid(a.performerId)&&typeof a.sessionHash==='string'&&/^[0-9a-f]{64}$/.test(a.sessionHash);
 function revision(x:unknown):number{
-  if(typeof x!=='number'&&(typeof x!=='string'||!/^\d{1,15}$/.test(x)))return NaN;
+  if(typeof x!=='number'&&(typeof x!=='string'||!/^\d{1,16}$/.test(x)))return NaN;
   const n=Number(x);return Number.isSafeInteger(n)&&n>=0?n:NaN;
 }
 async function live(q:Queryable,a:InviteConsentActor):Promise<boolean>{
@@ -62,7 +62,8 @@ export class NextWorkInviteConsent {
         const old=await stored(q,a);
         if(old&&!validStored(old))return unknown();
         if((old?revision(old.revision):0)!==i.expectedRevision)return {kind:'conflict'};
-        if(!await live(q,a))return unknown();
+        if(!await live(q,a)||this.policy.termsVersion!==p.termsVersion||
+          (i.enabled&&this.policy.enabled!==true))return unknown();
         const next=i.expectedRevision+1;
         const result=await q.one<Stored>(`
           insert into next_work_invite_consent(performer_id,enabled,revision,terms_version,updated_at)
@@ -72,7 +73,8 @@ export class NextWorkInviteConsent {
           where next_work_invite_consent.revision=$5
           returning enabled,revision,terms_version`,[a.performerId,i.enabled,next,i.termsVersion,i.expectedRevision]);
         if(!result||!validStored(result)||revision(result.revision)!==next||
-          result.enabled!==i.enabled||result.terms_version!==i.termsVersion||!await live(q,a))
+          result.enabled!==i.enabled||result.terms_version!==i.termsVersion||!await live(q,a)||
+          this.policy.termsVersion!==p.termsVersion||(i.enabled&&this.policy.enabled!==true))
           throw new Error('consent write not verified');
         return {kind:'saved',enabled:i.enabled,revision:next,termsVersion:i.termsVersion};
       });
@@ -99,5 +101,36 @@ export class NextWorkInviteConsentGate implements InviteHintResidualPolicy {
         after.terms_version===p.termsVersion&&this.policy.enabled===true&&
         this.policy.termsVersion===p.termsVersion&&await live(q,a);
     }catch{return false;}
+  }
+}
+
+export type InviteConsentReadResult={kind:'unknown'}|{
+  kind:'current';enabled:boolean;effective:boolean;revision:number;
+  termsVersion:string;acceptedTermsVersion:string|null;canEnable:boolean;
+};
+export interface InviteConsentReadAuthority{
+  permitsRead(q:Queryable,actor:InviteConsentActor):Promise<boolean>;
+}
+/** Current state only, not a receipt for any particular ambiguous write. */
+export class NextWorkInviteConsentRead {
+  constructor(private readonly db:Db,private readonly authority:InviteConsentReadAuthority,
+    private readonly policy:InviteConsentPolicy){}
+  async read(actor:InviteConsentActor):Promise<InviteConsentReadResult>{
+    const a=Object.freeze({...actor}),p={...this.policy};
+    if(this.db.driver!=='pg'||!validActor(a)||!version(p.termsVersion))return {kind:'unknown'};
+    try{
+      return await this.db.tx(async q=>{
+        await q.query('select pg_advisory_xact_lock(hashtext($1))',['next-work-invite-consent:v1:'+a.performerId]);
+        if(!await live(q,a)||await this.authority.permitsRead(q,a)!==true)return {kind:'unknown'};
+        const row=await stored(q,a);
+        if(row&&!validStored(row))return {kind:'unknown'};
+        if(!await live(q,a)||this.policy.termsVersion!==p.termsVersion||
+          this.policy.enabled!==p.enabled)return {kind:'unknown'};
+        const enabled=row?.enabled===true,canEnable=p.enabled===true;
+        return {kind:'current',enabled,effective:enabled&&canEnable&&row?.terms_version===p.termsVersion,
+          revision:row?revision(row.revision):0,termsVersion:p.termsVersion,
+          acceptedTermsVersion:row?.terms_version??null,canEnable};
+      });
+    }catch{return {kind:'unknown'};}
   }
 }
