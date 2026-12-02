@@ -38,7 +38,12 @@ function ConsentCard(p:Props&{grant:ConsentGrant;token:string}){
   const controller=useRef<MasterNextWorkConsentView|null>(null);
   if(!controller.current)controller.current=new MasterNextWorkConsentView({
     grant:()=>allowed()?latest.current.grant:null,now:()=>performance.now(),
-    read:()=>latest.current.workspace.runConsentRead(latest.current.grant,allowed,()=>get<unknown>(path)),
+    read:()=>{
+      const start=performance.now(),limit=latest.current.maxAgeMs;
+      const live=()=>{const now=performance.now();return allowed()&&Number.isFinite(start)&&
+        Number.isFinite(now)&&now>=start&&now-start<limit&&latest.current.maxAgeMs===limit;};
+      return latest.current.workspace.runConsentRead(latest.current.grant,live,()=>get<unknown>(path));
+    },
     write:i=>latest.current.workspace.runConsentWrite(latest.current.grant,allowed,()=>post<unknown>(path,i)),
     invalidateHint:()=>{latest.current.workspace.revokeHint();latest.current.invalidateHint();}
   },p.maxAgeMs);
