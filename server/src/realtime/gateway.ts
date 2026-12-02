@@ -8,7 +8,17 @@ import { bearer } from '../app.ts';
 
 type RealtimeAuth = Pick<AuthService,'authenticate'|'consumeRealtimeTicket'|'authenticateRealtimeSession'>;
 export type RealtimeGatewayDependencies = { auth:RealtimeAuth; hub:Hub };
-export type RealtimeGatewayOptions = { reauthEveryMs?:number; pingEveryMs?:number };
+export type RealtimeGatewayOptions = {
+  reauthEveryMs?:number; pingEveryMs?:number;
+  handshakeDeadlineMs?:number; reauthDeadlineMs?:number;
+};
+
+function deadlineMs(value: number | undefined, fallback: number) {
+  const ms = value ?? fallback;
+  if (!Number.isSafeInteger(ms) || ms < 1 || ms > 2_147_483_647)
+    throw new RangeError('Invalid realtime authorization deadline');
+  return ms;
+}
 
 // Snapshot the authority fields actually returned by AuthService. This is not
 // an organization-membership epoch; other permission sources remain HTTP-only.
@@ -26,10 +36,23 @@ function accessFingerprint(user: AuthUser) {
  */
 export function attachRealtimeGateway(server:http.Server,app:RealtimeGatewayDependencies,
   db:Db,options:RealtimeGatewayOptions={}){
+  const pingEveryMs=deadlineMs(options.pingEveryMs,25_000);
+  const reauthEveryMs=deadlineMs(options.reauthEveryMs,30_000);
+  const handshakeDeadlineMs=deadlineMs(options.handshakeDeadlineMs,10_000);
+  const reauthDeadlineMs=deadlineMs(options.reauthDeadlineMs,5_000);
   const wss=new WebSocketServer({noServer:true});
-  const pingEveryMs=options.pingEveryMs??25_000;
-  const reauthEveryMs=options.reauthEveryMs??30_000;
   server.on('upgrade',(req,socket,head)=>{
+    // A stalled database must not retain an open unauthenticated transport.
+    // Destroying the socket does not cancel an already-started database query.
+    const handshakeDeadline=performance.now()+handshakeDeadlineMs;
+    const handshakeTimer=setTimeout(()=>socket.destroy(),handshakeDeadlineMs);
+    const onPendingError=()=>socket.destroy();
+    socket.on('error',onPendingError);
+    const abandoned=()=>socket.destroyed||performance.now()>=handshakeDeadline;
+    const clearHandshake=()=>{
+      clearTimeout(handshakeTimer);
+      socket.removeListener('error',onPendingError);
+    };
     void (async()=>{
       const url=new URL(req.url??'/', 'http://x');
       if(url.pathname!=='/ws')return socket.destroy();
@@ -44,14 +67,14 @@ export function attachRealtimeGateway(server:http.Server,app:RealtimeGatewayDepe
           return socket.destroy();
         const ticket=url.searchParams.get('ticket')??'';
         const session=await app.auth.consumeRealtimeTicket(ticket);
-        if(!session)return socket.destroy();
+        if(abandoned()||!session)return socket.destroy();
         access={user:session.user,
           validate:()=>app.auth.authenticateRealtimeSession(session.sessionHash)};
       }else{
         const token=bearer(req);
         if(!token)return socket.destroy();
         const user=await app.auth.authenticate(token);
-        if(!user)return socket.destroy();
+        if(abandoned()||!user)return socket.destroy();
         access={user,validate:()=>app.auth.authenticate(token)};
       }
       const user=access.user;
@@ -62,43 +85,70 @@ export function attachRealtimeGateway(server:http.Server,app:RealtimeGatewayDepe
         : null;
       // Ticket consumption / initial bearer auth and the preview lookup are
       // asynchronous. Do not register a socket using only that old snapshot.
+      if(abandoned())return socket.destroy();
       const current=await access.validate();
-      if(socket.destroyed || !current || accessFingerprint(current)!==fingerprint)
+      if(abandoned() || !current || accessFingerprint(current)!==fingerprint)
         return socket.destroy();
       const previewExpiry=previewUntil===null?null:new Date(previewUntil).getTime();
       if(previewExpiry!==null && (!Number.isFinite(previewExpiry)||previewExpiry<=Date.now()))
         return socket.destroy();
+      clearHandshake();
       wss.handleUpgrade(req,socket,head,ws=>{
-        app.hub.add(user.id,ws);
-        ws.send(JSON.stringify({type:'hello',userId:user.id}));
-        const ping=setInterval(()=>{if(ws.readyState===1)ws.ping()},pingEveryMs);
-        let validating=false;
-        const recheck=setInterval(()=>{
-          if(ws.readyState!==1||validating)return;
-          validating=true;
-          // Never queue overlapping auth checks for a stalled PostgreSQL pool:
-          // 200 connected drivers must not multiply background DB load.
-          void access.validate().then(current=>{
-            if(ws.readyState!==1)return;
-            if(!current||accessFingerprint(current)!==fingerprint)
-              ws.close(1008,'Access changed');
-          }).catch(()=>{
-            if(ws.readyState===1)ws.close(1008,'Authentication unavailable');
-          }).finally(()=>{validating=false});
-        },reauthEveryMs);
-        // Administrator sandbox sessions must not survive preview expiry.
-        const previewTimer=previewExpiry!==null
-          ? setTimeout(()=>ws.close(1008,'Preview expired'),
-            Math.max(0,previewExpiry-Date.now()))
-          : null;
-        ws.on('close',()=>{
+        let ended=false,validating=false;
+        let authTimer:ReturnType<typeof setTimeout>|null=null;
+        let previewTimer:ReturnType<typeof setTimeout>|null=null;
+        const stop=()=>{
+          if(ended)return;
+          ended=true;
           clearInterval(ping);clearInterval(recheck);
-          if(previewTimer)clearTimeout(previewTimer);
+          if(authTimer!==null)clearTimeout(authTimer);
+          if(previewTimer!==null)clearTimeout(previewTimer);
+          // Stop routing immediately, independent of the close handshake.
           app.hub.remove(user.id,ws);
-        });
-        ws.on('error',()=>{ /* close handler cleans up */ });
+        };
+        const deny=(reason:string)=>{
+          stop();
+          if(ws.readyState===1)ws.close(1008,reason);
+        };
+        const ping=setInterval(()=>{if(!ended&&ws.readyState===1)ws.ping()},pingEveryMs);
+        const recheck=setInterval(()=>{
+          if(ended||ws.readyState!==1||validating)return;
+          validating=true;
+          const deadline=performance.now()+reauthDeadlineMs;
+          authTimer=setTimeout(()=>deny('Authentication unavailable'),reauthDeadlineMs);
+          // At most one outstanding check per connection. A timeout ends
+          // this connection, not the underlying database query.
+          void Promise.resolve().then(()=>access.validate()).then(current=>{
+            if(ended||ws.readyState!==1)return;
+            if(performance.now()>=deadline){
+              deny('Authentication unavailable');
+              return;
+            }
+            if(!current||accessFingerprint(current)!==fingerprint)
+              deny('Access changed');
+          }).catch(()=>{
+            if(!ended)deny('Authentication unavailable');
+          }).finally(()=>{
+            if(authTimer!==null)clearTimeout(authTimer);
+            authTimer=null;
+            validating=false;
+          });
+        },reauthEveryMs);
+        // Keep long preview dates safe from Node's 32-bit timer overflow.
+        // Re-evaluate the wall clock on wake, not only the original delay.
+        const armPreview=()=>{
+          if(ended||previewExpiry===null)return;
+          const remaining=previewExpiry-Date.now();
+          if(remaining<=0){deny('Preview expired');return;}
+          previewTimer=setTimeout(armPreview,Math.min(remaining,2_147_483_647));
+        };
+        ws.on('close',stop);
+        ws.on('error',()=>{stop();ws.terminate()});
+        app.hub.add(user.id,ws);
+        armPreview();
+        if(!ended)ws.send(JSON.stringify({type:'hello',userId:user.id}));
       });
-    })().catch(()=>socket.destroy());
+    })().catch(()=>socket.destroy()).finally(clearHandshake);
   });
   return wss;
 }
