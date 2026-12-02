@@ -33,6 +33,8 @@ export class MasterNextWorkWorkspaceGate{
     // Never clear flight before the underlying request actually settles.
   }
   revokeHint(){this.hintEpoch++;this.hint=null;this.hintLease=null;}
+  /** Snapshot before a preliminary read; revocation never restores it. */
+  captureHintFence():()=>boolean{const e=this.hintEpoch;return ()=>e===this.hintEpoch;}
   consentAllowed(g:ConsentGrant):boolean{return !!this.scope&&validConsentGrant(g)&&same(this.scope,g);}
   installHint(g:ConsentGrant,h:MasterHintGrant,lease?:()=>boolean):boolean{
     if(!this.consentAllowed(g)||h.enabled!==true||h.masterId!==g.actorId||
