@@ -72,3 +72,13 @@ test('conflict distinct from uncertain or malformed write receipt; no retry',asy
     assert.equal(h.events.filter(x=>x[0]==='write').length,1);
   }
 });
+
+test('staff and fleet-member master role cannot use self-service consent route',async()=>{
+  for(const actor of [{...user,roles:['master','admin']},{...user,roles:['master','moderator']},
+    {...user,owner_id:'00000000-0000-4000-8000-000000000002'}]){
+    const h=harness();
+    assert.deepEqual(await changeInviteConsent({...ctx(intent),user:actor},h.d),{kind:'unknown'});
+    assert.deepEqual(await readInviteConsent({...ctx(),user:actor},h.d),{kind:'unknown'});
+    assert.deepEqual(h.events,[]);
+  }
+});
