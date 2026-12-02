@@ -152,10 +152,10 @@ test('disposable PG vertical: default-off, owner/driver invitation lifecycle, st
     assert.deepEqual(repeat.map(ok),[race.find(r=>r.status===200)!.body,race.find(r=>r.status===200)!.body]);
     assert.deepEqual(await t.db.one('select count(*)::int as n from order_contact_events where order_id=$1',[order]),before);
 
-    // Independent withdrawal capacity: a fresh order allows just one atomic
+    // Owner has not used the withdrawal lane on this order: allow just one
     // actor/order reservation under two concurrent requests. Read/change counters
     // remain untouched. This uses the same durable table and deployed key.
-    const budgetOrder=await createOrder(car.id,owner.token);
+    const budgetOrder=order;
     const limited={...max,actor_order:1};
     const budget=createOrderContactDriverBudget(t.db,{caps:{read:max,change:max,withdraw:limited},
       identityKey,verifiedDeployment:gate});
