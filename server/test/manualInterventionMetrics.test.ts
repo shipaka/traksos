@@ -54,7 +54,7 @@ test('unknown durations are not silently replaced by zero or elapsed time',()=>{
 });
 
 test('orphan events invalidate complete cohort but are excluded from partial cohort',()=>{
-  const orphan={...e,operationId:'foreign'};
+  const orphan={...e,eventId:'orphan-event',operationId:'foreign'};
   assert.equal(summarize({...sample,interventions:[orphan]}).coverage,'invalid');
   const r=summarize({...sample,operationCoverage:'partial',interventions:[e,orphan]});
   assert.equal(r.coverage,'partial');

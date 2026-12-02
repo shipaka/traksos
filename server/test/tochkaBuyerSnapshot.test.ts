@@ -6,6 +6,7 @@ import { TochkaInvoiceClient } from '../src/payments/tochkaInvoices.ts';
 import { readTochkaCounterpartyReview } from '../src/services/tochkaCounterpartyReview.ts';
 import type { AuthUser } from '../src/http/router.ts';
 import { setup } from './helpers.ts';
+import { config } from '../src/config.ts';
 
 const buyer = {type:'company' as const,taxCode:'7701234567',secondSideName:'ООО Тест',
   kpp:'770101001',accountId:'12345678901234567890/123456789'};
@@ -32,9 +33,12 @@ async function fixture(t:Awaited<ReturnType<typeof setup>>) {
 }
 
 test('snapshot commits before the bank request and stays immutable on replay', {timeout:60000},async()=>{
+  const oldAdminPhones=config.adminPhones.slice();
+  config.adminPhones.splice(0,config.adminPhones.length,'+79990000001');
   const t=await setup();
   try{
     const {actor,adminToken,paymentId,orderId,payerId}=await fixture(t);
+    assert.ok(actor.roles.includes('admin'),'fixture must authenticate an allowlisted administrator');
     let calls=0;
     const transport=(async (_input:unknown,init?:RequestInit)=>{
       calls++;
@@ -75,7 +79,7 @@ test('snapshot commits before the bank request and stays immutable on replay', {
     assert.equal(result.fields[2].status,'matched');
     assert.equal(result.paymentAuthorized,false);
     assert.equal(JSON.stringify(result).includes(buyer.accountId),false);
-  }finally{await t.close();}
+  }finally{config.adminPhones.splice(0,config.adminPhones.length,...oldAdminPhones);await t.close();}
 });
 
 test('legacy invoice has no invented snapshot, including after attempted backfill',{timeout:60000},async()=>{

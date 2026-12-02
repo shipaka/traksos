@@ -115,8 +115,8 @@ test('полный путь: SOS → приоритетный отказался
   // Статусы по порядку; нельзя перепрыгнуть
   assert.equal((await t.api('POST', `/api/orders/${id}/amount`, { extras: [{ name: 'Расходники', amount: 1 }]}, master.token)).body.error, 'bad_status');
   // A failure writing the audit must roll back the status and timestamp.
-  await t.db.exec(`create function test_fail_depart_audit() returns trigger language plpgsql as $
-    begin if NEW.type = 'depart' then raise exception 'test audit unavailable'; end if; return NEW; end $;
+  await t.db.exec(`create function test_fail_depart_audit() returns trigger language plpgsql as $audit$
+    begin if NEW.type = 'depart' then raise exception 'test audit unavailable'; end if; return NEW; end $audit$;
     create trigger test_fail_depart_audit before insert on order_events
     for each row execute function test_fail_depart_audit();`);
   try {

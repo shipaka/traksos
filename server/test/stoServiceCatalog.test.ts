@@ -82,7 +82,8 @@ test('disposable PG owner catalog append, exact replay, foreign actor and concur
     await assert.rejects(service.replace(outsider,hash(otherStation.token),center.id,cmd),{status:403});
     const first=await service.replace(owner,hash(station.token),center.id,cmd);
     assert.deepEqual(await service.replace(owner,hash(station.token),center.id,{...cmd,items:[other,item]}),first);
-    await assert.rejects(service.replace(owner,hash(station.token),center.id,{...cmd,items:[{...item,grossUnitKopecks:1},other]}),{status:409});
+    await assert.rejects(service.replace(owner,hash(station.token),center.id,{...cmd,items:[{...item,grossUnitKopecks:12001},other]}),{status:409});
+    await assert.rejects(service.replace(owner,hash(station.token),center.id,{...cmd,items:[{...item,grossUnitKopecks:1},other]}),{status:400});
     const outcomes=await Promise.allSettled([13000,14000].map((grossUnitKopecks,i)=>service.replace(owner,hash(station.token),center.id,
       {expectedVersion:1,requestKey:'catalog-request-00'+(2+i),items:[{...item,grossUnitKopecks},other]})));
     assert.equal(outcomes.filter(o=>o.status==='fulfilled').length,1);
