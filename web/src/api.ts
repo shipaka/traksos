@@ -204,73 +204,105 @@ export function onEvent(fn: Listener) {
   listeners.add(fn);
   return () => { listeners.delete(fn); };
 }
-function scheduleWsRetry() {
-  if(closedByUs || !token || !navigator.onLine || wsRetryTimer !== null)return;
+function currentWsAttempt(generation: number, sessionToken: string) {
+  return !closedByUs && generation===wsGeneration && token===sessionToken && navigator.onLine;
+}
+function currentSocket(socket: WebSocket, generation: number, sessionToken: string) {
+  return ws===socket && currentWsAttempt(generation,sessionToken);
+}
+function emitWs(socket: WebSocket, generation: number, sessionToken: string, event: any) {
+  // A listener can synchronously log out or switch account. Recheck before
+  // delivering to the next listener, not only before parsing the message.
+  for(const listener of listeners){
+    if(!currentSocket(socket,generation,sessionToken)||socket.readyState!==1)return;
+    listener(event);
+  }
+}
+function scheduleWsRetry(generation: number, sessionToken: string) {
+  if(!currentWsAttempt(generation,sessionToken)||wsRetryTimer!==null)return;
   retry=Math.min(retry+1,6);
-  wsRetryTimer=setTimeout(()=>{
+  const ceiling=500*2**retry;
+  const delay=Math.floor(ceiling*(0.75+0.25*Math.random()));
+  const timer=setTimeout(()=>{
+    // A canceled callback already queued by the browser must not clear a
+    // replacement timer or restart another account's connection.
+    if(wsRetryTimer!==timer || !currentWsAttempt(generation,sessionToken))return;
     wsRetryTimer=null;
     connectWs();
-  },500*2**retry);
+  },delay);
+  wsRetryTimer=timer;
 }
 
 export function connectWs() {
-  if (!token || !navigator.onLine || wsConnectingGeneration===wsGeneration || (ws && ws.readyState <= 1)) return;
+  if (!token || !navigator.onLine || wsRetryTimer!==null ||
+      wsConnectingGeneration===wsGeneration || (ws && ws.readyState <= 1)) return;
   closedByUs=false;
   const sessionToken=token;
   const generation=wsGeneration;
   wsConnectingGeneration=generation;
   // A short-lived one-use ticket replaces putting the 90-day bearer token
   // in /ws URLs, which reverse proxies might log.
-  void post<{ticket:string}>('/api/auth/realtime-ticket').then(({ticket})=>{
-    if(closedByUs || generation!==wsGeneration || token!==sessionToken || !navigator.onLine)return;
+  void post<{ticket:string}>('/api/auth/realtime-ticket').then(result=>{
+    if(!currentWsAttempt(generation,sessionToken))return;
+    const ticket=result?.ticket;
+    if(typeof ticket!=='string'||!/^[A-Za-z0-9_-]{43}$/.test(ticket))
+      throw new Error('Invalid realtime ticket');
     const base=API_URL || location.origin;
     const url=base.replace(/^http/,'ws')+'/ws?ticket='+encodeURIComponent(ticket);
     const socket=new WebSocket(url);
     ws=socket;
+    let openedAt:number|null=null;
     socket.onopen=()=>{
-      if(closedByUs || generation!==wsGeneration || token!==sessionToken){
+      if(!currentSocket(socket,generation,sessionToken)){
         socket.close();return;
       }
-      retry=0;
+      openedAt=performance.now();
+      // Keep backoff across short-lived connections during overload.
+      // Reset only after a stable connection (or an explicit session change).
       if(wsRetryTimer!==null){clearTimeout(wsRetryTimer);wsRetryTimer=null;}
-      // Do not wait 12 seconds to reconcile an offline Air backlog.
-      listeners.forEach(l=>l({type:'connection_restored'}));
+      emitWs(socket,generation,sessionToken,{type:'connection_restored'});
     };
     socket.onmessage=(m)=>{
-      if(generation!==wsGeneration || token!==sessionToken)return;
+      if(!currentSocket(socket,generation,sessionToken)||socket.readyState!==1)return;
       let e:any;
       try{e=JSON.parse(m.data);}catch{return;}
-      listeners.forEach(l=>l(e));
+      emitWs(socket,generation,sessionToken,e);
     };
     socket.onclose=()=>{
-      if(ws===socket)ws=null;
-      if(generation!==wsGeneration)return;
-      scheduleWsRetry();
+      if(ws!==socket || generation!==wsGeneration || token!==sessionToken)return;
+      ws=null;
+      if(openedAt!==null && performance.now()-openedAt>=15_000)retry=0;
+      scheduleWsRetry(generation,sessionToken);
     };
-    socket.onerror=()=>{ /* onclose schedules a bounded reconnect */ };
+    socket.onerror=()=>{ /* current onclose schedules a bounded reconnect */ };
   }).catch(()=>{
-    if(generation===wsGeneration)scheduleWsRetry();
+    scheduleWsRetry(generation,sessionToken);
   }).finally(()=>{
     if(wsConnectingGeneration===generation)wsConnectingGeneration=null;
   });
 }
 
-export function disconnectWs() {
+function invalidateWs(resetBackoff: boolean) {
   wsGeneration++;
   closedByUs=true;
+  if(resetBackoff)retry=0;
   if(wsRetryTimer!==null){clearTimeout(wsRetryTimer);wsRetryTimer=null;}
-  ws?.close();
+  const previous=ws;
   ws=null;
+  previous?.close();
+}
+
+export function disconnectWs() {
+  invalidateWs(true);
 }
 
 window.addEventListener('online',()=>{
   if(token)connectWs();
 });
 window.addEventListener('offline',()=>{
-  // Prevent cellular battery use and reconnect storms while disconnected.
-  ws?.close();
-  ws=null;
-  if(wsRetryTimer!==null){clearTimeout(wsRetryTimer);wsRetryTimer=null;}
+  // Invalidate pending ticket requests as well as an already-open socket.
+  // A later online event may start a new generation with the same bearer.
+  invalidateWs(false);
 });
 
 
