@@ -84,7 +84,9 @@ jobs:
           fi
           exit "$rc"
       - name: Инвентаризация активных модулей и CSS
-        run: node scripts/audit-ui-reachability.mjs --strict
+        run: |
+          node --test scripts/audit-ui-reachability.test.mjs
+          node scripts/audit-ui-reachability.mjs --strict --staged-manifest docs/UI_STAGED_INVENTORY.json
       - name: Веб — сборка
         timeout-minutes: 15
         run: npm -w web run build
