@@ -3,7 +3,7 @@ import {get,getToken,post} from '../api.ts';
 import {formatStoQuoteMoney,isStoQuoteFresh,STO_QUOTE_MAX_AGE_MS} from './stoCatalogQuoteView.ts';
 import {archiveCatalogDraft,catalogDraft,decodeCatalogView,filterCatalogDraft,makeCatalogReplace,
   parseCatalogRubles,sameCatalogOwner,upsertCatalogDraft,type CatalogDraftItem,type CatalogOwnerScope,type CatalogView} from './stoServiceCatalogEditorModel.ts';
-import {StoServiceCatalogSave,catalogSaveMatches} from './stoServiceCatalogSave.ts';
+import {StoServiceCatalogSave,catalogSaveMatches,catalogSaveNewerMatches} from './stoServiceCatalogSave.ts';
 import {catalogDraftChanged,canRefreshCatalogDraft} from './stoServiceCatalogDraftFence.ts';
 
 export type StoCatalogEditorCapability=Readonly<{
@@ -11,6 +11,7 @@ export type StoCatalogEditorCapability=Readonly<{
   canRead:(scope:CatalogOwnerScope)=>boolean;
   canWrite:(scope:CatalogOwnerScope)=>boolean;
   onInvalidate:()=>void;
+  canReadReceipt?:(scope:CatalogOwnerScope)=>boolean;
 }>;
 type Props={scope:CatalogOwnerScope;capability:StoCatalogEditorCapability};
 type Form={id:string;name:string;unit:string;category:'work'|'parts';price:string;taxKind:'included'|'unknown'|'not_applicable';taxPrice:string};
@@ -25,6 +26,9 @@ function allowed(p:Props,write=false){
     document.visibilityState==='visible'&&p.capability.canRead(p.scope)===true&&
     (!write||p.capability.canWrite(p.scope)===true);}catch{return false;}
 }
+function receiptAllowed(p:Props){
+  try{return allowed(p)&&p.capability.canReadReceipt?.(p.scope)===true;}catch{return false;}
+}
 const base=(s:CatalogOwnerScope)=>'/api/sto-service-catalog/'+encodeURIComponent(s.centerId);
 export function StoServiceCatalogEditor(p:Props){
   const coordinator=p.capability.coordinator;
@@ -36,6 +40,8 @@ export function StoServiceCatalogEditor(p:Props){
   const [stale,setStale]=useState(false),[conflict,setConflict]=useState(false);
   const [phase,setPhase]=useState<'idle'|'loading'|'unavailable'>('idle'),[error,setError]=useState(false);
   const latest=useRef(p),generation=useRef(0),mounted=useRef(false),busy=useRef(false),bearerRef=useRef<string|null>(null);
+  const receiptAttempt=useRef<{coordinator:StoServiceCatalogSave;attempt:number}|null>(null);
+  const [receiptStatus,setReceiptStatus]=useState<'idle'|'not_observed'|'unavailable'>('idle');
   const timer=useRef<ReturnType<typeof setTimeout>|null>(null);
   function clearDraft(){
     if(timer.current!==null){clearTimeout(timer.current);timer.current=null;}
@@ -45,11 +51,13 @@ export function StoServiceCatalogEditor(p:Props){
   }
   function invalidate(){
     generation.current++;busy.current=false;clearDraft();
+    const active=receiptAttempt.current;receiptAttempt.current=null;active?.coordinator.cancelReceipt(active.attempt);
+    if(mounted.current)setReceiptStatus('idle');
     if(mounted.current)setPhase('idle');
   }
   useLayoutEffect(()=>{
     const old=latest.current;latest.current=p;
-    if(!sameCatalogOwner(old.scope,p.scope)||old.capability.coordinator!==coordinator||!allowed(p)||!allowed(p,true))invalidate();
+    if(!sameCatalogOwner(old.scope,p.scope)||old.capability.coordinator!==coordinator||!allowed(p)||!allowed(p,true)||(receiptAttempt.current!==null&&!receiptAllowed(p)))invalidate();
   },[p]);
   useLayoutEffect(()=>{
     mounted.current=true;
@@ -69,7 +77,7 @@ export function StoServiceCatalogEditor(p:Props){
   function expire(){setStale(true);setConfirmed(false);}
   async function load(){
     const live=latest.current,bearer=getToken();
-    if(!bearer||!allowed(live)||busy.current||coordinator.snapshot()?.phase==='sending')return;
+    if(!bearer||!allowed(live)||busy.current||coordinator.snapshot()?.phase==='sending'||coordinator.snapshot()?.phase==='checking')return;
     const scope={...live.scope};
     const previous=dirty&&!coordinator.snapshot()&&view&&bearerRef.current===bearer&&sameCatalogOwner(view.scope,scope)?view:null;
     if(previous&&!allowed(live,true)){invalidate();return;}
@@ -102,16 +110,13 @@ export function StoServiceCatalogEditor(p:Props){
       setDraft(next);setForm(null);setConfirmed(false);setError(false);
     }catch{setError(true);}
   }
-  async function save(retry:boolean){
+  async function save(){
     const live=latest.current,bearer=getToken();
     if(!bearer||!allowed(live,true)||live.capability.coordinator!==coordinator)return;
     const scope={...live.scope};let attempt;
     try{
-      if(retry)attempt=coordinator.retry(scope,confirmed);
-      else{
-        if(!view||!usable()||form||archiveId||typeof crypto.randomUUID!=='function')return;
-        attempt=coordinator.begin(scope,view,performance.now(),draft,crypto.randomUUID(),confirmed);
-      }
+      if(!view||!usable()||form||archiveId||typeof crypto.randomUUID!=='function')return;
+      attempt=coordinator.begin(scope,view,performance.now(),draft,crypto.randomUUID(),confirmed);
     }catch{setError(true);return;}
     invalidate();const g=generation.current;
     try{
@@ -122,10 +127,35 @@ export function StoServiceCatalogEditor(p:Props){
       coordinator.settle(attempt.attempt,ack,performance.now());
     }catch{coordinator.uncertain(attempt.attempt);}
   }
+  async function checkReceipt(){
+    const live=latest.current,bearer=getToken();
+    if(!bearer||!receiptAllowed(live)||live.capability.coordinator!==coordinator||busy.current||receiptAttempt.current)return;
+    const scope={...live.scope},saved=coordinator.snapshot();
+    if(!saved||!sameCatalogOwner(saved.scope,scope)||(saved.phase!=='uncertain'&&saved.phase!=='confirmed'))return;
+    invalidate();
+    const g=generation.current;
+    let attempt;
+    try{attempt=coordinator.beginReceipt(scope);}catch{return;}
+    const active={coordinator,attempt:attempt.attempt};receiptAttempt.current=active;
+    const stillCurrent=()=>g===generation.current&&receiptAttempt.current===active&&
+      current(scope,bearer)&&receiptAllowed(latest.current);
+    try{
+      if(!stillCurrent())return;
+      const raw=await post<unknown>(base(scope)+'/receipt',attempt.body);
+      if(!stillCurrent())return;
+      const outcome=coordinator.settleReceipt(attempt.attempt,scope,raw,performance.now());
+      if(outcome==='not_observed')setReceiptStatus('not_observed');
+      else if(outcome==='invalid')setReceiptStatus('unavailable');
+    }catch{if(stillCurrent())setReceiptStatus('unavailable');}
+    finally{
+      coordinator.cancelReceipt(attempt.attempt);
+      if(receiptAttempt.current===active)receiptAttempt.current=null;
+    }
+  }
   if(!allowed(p))return null;
   const visible=view&&sameCatalogOwner(view.scope,p.scope)&&bearerRef.current===getToken()?view:null;
   if(pending&&!sameCatalogOwner(pending.scope,p.scope))return <span className="note">Сначала разрешите незавершённое сохранение каталога.</span>;
-  const writable=allowed(p,true);
+  const writable=allowed(p,true),canReceipt=receiptAllowed(p);
   const editable=writable&&!stale&&!conflict&&phase==='idle'&&!!visible&&isStoQuoteFresh(visible.receivedAt,performance.now());
   const rows=visible?filterCatalogDraft(writable?draft:catalogDraft(visible),search,category,archived):[];
   let canSave=false;
@@ -133,7 +163,7 @@ export function StoServiceCatalogEditor(p:Props){
     canSave=!!makeCatalogReplace(p.scope,visible,performance.now(),draft,'preview-request-001',true);}catch{/* invalid */}
   return <section className="card stack" aria-label="Справочник услуг и расценок СТО">
     <b>Собственный каталог СТО</b>
-    <button className="btn ghost small" type="button" disabled={phase==='loading'||pending?.phase==='sending'} onClick={load}>
+    <button className="btn ghost small" type="button" disabled={phase==='loading'||pending?.phase==='sending'||pending?.phase==='checking'} onClick={load}>
       {phase==='loading'?'Загрузка…':dirty?'Проверить версию без удаления черновика':'Обновить каталог'}</button>
     {!pending&&dirty&&<div className="stack"><span className="note" role="status">Есть несохранённые изменения. При выходе или потере доступа черновик будет очищен.</span>
       <button type="button" className="btn ghost small" disabled={phase==='loading'} onClick={()=>{invalidate();}}>Удалить несохранённый черновик</button></div>}
@@ -141,16 +171,27 @@ export function StoServiceCatalogEditor(p:Props){
     {phase==='unavailable'&&<span className="note" role="alert">Каталог недоступен.</span>}
     {pending?<>
       {pending.phase==='sending'?<span role="status">Ожидаем подтверждение сохранения…</span>:
+        pending.phase==='checking'?<span role="status">Проверяем квитанцию без записи…</span>:
         pending.phase==='uncertain'?<div className="stack">
-          <span className="note" role="alert">Результат неизвестен. Повтор той же команды может сохранить каталог сейчас.</span>
+          <span className="note" role="alert">Результат неизвестен. Новое сохранение заблокировано до получения подтверждения.</span>
           <span>Версия {pending.body.expectedVersion+1}, позиций: {pending.body.items.length}</span>
-          {writable&&<><label><input type="checkbox" checked={confirmed} onChange={e=>setConfirmed(e.target.checked)}/>Подтверждаю повтор того же сохранения.</label>
-            <button type="button" className="btn ghost small" disabled={!confirmed} onClick={()=>save(true)}>Повторить сохранение</button></>}
-        </div>:<div className="stack"><span role="status">Сервер подтвердил сохранение. Обновите каталог для сверки.</span>
+          {canReceipt?<button type="button" className="btn ghost small" disabled={phase==='loading'} onClick={checkReceipt}>Проверить сохранение без повторной записи</button>:
+            <span className="note">Проверка квитанции недоступна. Требуется восстановление доступа или помощь ответственного.</span>}
+        </div>:<div className="stack"><span role="status">Сервер подтвердил сохранение версии {pending.body.expectedVersion+1}. Обновите каталог для сверки.</span>
           <button type="button" className="btn ghost small" disabled={!editable||!visible||!catalogSaveMatches(pending,p.scope,visible,performance.now())}
             onClick={()=>{if(visible&&usable())coordinator.reconcile(p.scope,visible,performance.now());}}>Подтвердить обновлённый каталог</button>
-          {visible&&!catalogSaveMatches(pending,p.scope,visible,performance.now())&&<span className="note">Точная версия не подтверждена. Новые изменения заблокированы.</span>}
+          {visible&&visible.version>pending.body.expectedVersion+1&&<>
+            <span className="note">Уже существует более новая версия {visible.version}. Прежняя версия не будет восстановлена.</span>
+            {pending.confirmation!=='receipt'&&canReceipt&&<button type="button" className="btn ghost small" disabled={phase==='loading'} onClick={checkReceipt}>Проверить историческую квитанцию</button>}
+            {pending.confirmation==='receipt'&&canReceipt&&editable&&catalogSaveNewerMatches(pending,p.scope,visible,performance.now())&&<>
+              <label><input type="checkbox" checked={confirmed} onChange={e=>setConfirmed(e.target.checked)}/>Подтверждаю переход к текущей версии без отката прежних изменений.</label>
+              <button type="button" className="btn ghost small" disabled={!confirmed} onClick={()=>{if(visible&&usable()&&receiptAllowed(latest.current))coordinator.reconcileNewer(p.scope,visible,performance.now(),confirmed);}}>Принять текущую версию</button>
+            </>}
+          </>}
+          {visible&&!catalogSaveMatches(pending,p.scope,visible,performance.now())&&<span className="note">Точная текущая версия ещё не сверена. Новые изменения заблокированы.</span>}
         </div>}
+      {receiptStatus==='not_observed'&&<span className="note" role="alert">Квитанция не найдена. Это не означает, что запись не состоялась.</span>}
+      {receiptStatus==='unavailable'&&<span className="note" role="alert">Подтверждение недоступно. Запись не повторялась.</span>}
     </>:visible?<>
       <span>{visible.version===0?'Каталог ещё не создан':'Версия '+visible.version} · {writable?draft.length:visible.items.length} позиций</span>
       <label>Поиск<input value={search} maxLength={240} onChange={e=>setSearch(e.target.value)}/></label>
@@ -184,7 +225,7 @@ export function StoServiceCatalogEditor(p:Props){
         </div>}
         <label><input type="checkbox" checked={confirmed} disabled={!!form||!!archiveId} onChange={e=>setConfirmed(e.target.checked)}/>
           Подтверждаю сохранение новой полной версии каталога. Отправленные сметы не изменятся.</label>
-        <button className="btn" type="button" disabled={!canSave} onClick={()=>save(false)}>Сохранить каталог</button>
+        <button className="btn" type="button" disabled={!canSave} onClick={save}>Сохранить каталог</button>
         <span className="note">Через 30 секунд требуется повторная ручная проверка версии. До повторной проверки сохранение недоступно; черновик не удаляется по таймеру.</span>
       </>}
     </>:<span className="note">Загрузите актуальную версию каталога.</span>}
