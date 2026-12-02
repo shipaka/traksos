@@ -104,7 +104,9 @@ export function AdminOwnerIncidentBatchAccessHost({access,scope,enabled}:{access
     const n=++attempt.current;setBusy(true);
     try{await access.discover(scope);}finally{if(mounted.current&&n===attempt.current)setBusy(false);}
   }
-  void revision;
+  useLayoutEffect(()=>{
+    if(host.current)host.current.hidden=!valid||document.visibilityState!=='visible'||!navigator.onLine;
+  },[revision,valid,token]);
   if(!valid||!scope||document.visibilityState!=='visible'||!navigator.onLine)return null;
   const grant=access.snapshot(scope);
   return <div ref={host} className="stack" key={scope.actorId+':'+scope.sessionGeneration}>

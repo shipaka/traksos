@@ -22,6 +22,7 @@ export class IncidentBatchAccess{
   readonly root:IncidentBatchRoot;
   private entry:Entry|null=null;
   private pending=false;
+  private discovering:BatchAccessScope|null=null;
   private revision=0;
   private issued=new Set<string>();
   private readonly listeners=new Set<()=>void>();
@@ -49,14 +50,17 @@ export class IncidentBatchAccess{
     ++this.revision;this.entry=null;this.root.invalidate();this.emit();
   }
   retain(s:BatchAccessScope|null){
-    if(!s||!this.allowed(s)||(this.entry&&!sameScope(this.entry.scope,s)))this.invalidate();
+    if(!s||!this.allowed(s)||(this.entry&&!sameScope(this.entry.scope,s))||
+      (this.discovering&&!sameScope(this.discovering,s)))this.invalidate();
   }
   async discover(raw:BatchAccessScope):Promise<boolean>{
     const s=checkedScope(raw);
     if(!s||!this.allowed(s)||this.pending||this.issued.size>=1024)return false;
-    this.pending=true;this.invalidate();
-    const n=this.revision,current=()=>this.revision===n&&this.allowed(s);
+    this.pending=true;this.discovering=s;
+    const n=this.revision+1;this.invalidate();
+    const current=()=>this.revision===n&&this.allowed(s);
     try{
+      if(!current())return false;
       const response=await this.deps.read({...s},current);
       if(!current())return false;
       const capability=decodeIncidentBatchCapability(response,s.actorId);
@@ -65,6 +69,6 @@ export class IncidentBatchAccess{
       this.issued.add(grant.generation);
       this.entry={scope:s,grant,capability};
       this.emit();return true;
-    }catch{return false;}finally{this.pending=false;}
+    }catch{return false;}finally{this.pending=false;this.discovering=null;}
   }
 }

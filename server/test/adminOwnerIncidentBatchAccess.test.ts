@@ -67,3 +67,11 @@ test('parent scope loss hides grant and blocks actions; new scope requires disco
   assert.equal(f.access.snapshot(next),null);assert.equal(old.canRun(),false);
   assert.equal(await f.access.discover(scope),false);assert.equal(await f.access.discover(next),true);
 });
+
+test('parent scope transition while discovery is pending retires the captured request',async()=>{
+  let release!:(v:unknown)=>void;
+  const f=fixture(()=>new Promise(resolve=>{release=resolve;}));
+  const pending=f.access.discover(scope),next={...scope,sessionGeneration:'s2'};
+  f.scope(next);f.access.retain(next);release(cap);
+  assert.equal(await pending,false);assert.equal(f.access.snapshot(next),null);
+});
