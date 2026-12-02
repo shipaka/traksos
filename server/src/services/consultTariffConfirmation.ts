@@ -93,7 +93,7 @@ export class ConsultTariffConfirmation{
   }
   /** Atomic exact one-use DELETE. For production decision writes call this
    * with the same transaction as the tariff audit append, after taking the
-   * canonical pricing lock. Do not mount S's split transaction until replaced.
+   * canonical pricing lock. The U decision writer owns this transaction.
    * A rollback must not be interpreted by the client as permission to retry. */
   async consumeInTransaction(q:Queryable,b:Binding,r:TariffApprovalReview,d:Decision,token:string):Promise<boolean>{
     if(!this.allowed(b)||!valid(r,d)||!tokenOK(token)||digest(token)===b.sessionHash)return false;
@@ -107,12 +107,5 @@ export class ConsultTariffConfirmation{
     if(!removed)return false;
     if(removed.grant_hash!==h||!await this.session(q,b))throw new Error('consult_confirmation_consume_invalid');
     return true;
-  }
-  /** Standalone candidate for unit testing only. Atomic decision integration
-   * must instead use consumeInTransaction. */
-  async consume(b:Binding,r:TariffApprovalReview,d:Decision,token:string):Promise<boolean>{
-    if(!this.allowed(b)||!valid(r,d)||!tokenOK(token))return false;
-    const a={...b},review={...r};
-    return this.db.tx(q=>this.consumeInTransaction(q,a,review,d,token));
   }
 }

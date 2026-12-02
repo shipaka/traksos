@@ -26,7 +26,9 @@ function fixture(){
     }
   } as unknown as Queryable;
   const db={driver:'pg',async tx<T>(fn:(q:Queryable)=>Promise<T>){txs++;const before=row;try{return await fn(q);}catch(e){row=before;throw e;}}} as Db;
-  return {db,q,s:new ConsultTariffConfirmation(db,options),get row(){return row;},get attempts(){return attempts;},get txs(){return txs;},
+  const s=new ConsultTariffConfirmation(db,options);
+  const consume=(b:typeof binding,r:typeof review,d:'approve'|'revoke',token:string)=>db.tx(q=>s.consumeInTransaction(q,b,r,d,token));
+  return {db,q,s,consume,get row(){return row;},get attempts(){return attempts;},get txs(){return txs;},
     expire:()=>{expired=true;},revoke:()=>{live=false;},changePassword:()=>{currentHash=stored.replace(/.$/,'0');if(currentHash===stored)currentHash=stored.replace(/.$/,'1');}};
 }
 // Use only synthetic configured identities, never production credentials.
@@ -55,20 +57,20 @@ test('wrong password charges persistent shared attempt; valid password yields on
 }));
 test('exact scope and decision, one-use consume and expiry',()=>withAdmin(async()=>{
   const f=fixture(),token=(await f.s.issue(binding,review,'approve',password))!;
-  assert.equal(await f.s.consume(binding,review,'revoke',token),false);
-  assert.equal(await f.s.consume(binding,{...review,settingsAuditId:'102'},'approve',token),false);
-  assert.equal(await f.s.consume(binding,review,'approve',token),true);
-  assert.equal(await f.s.consume(binding,review,'approve',token),false);
+  assert.equal(await f.consume(binding,review,'revoke',token),false);
+  assert.equal(await f.consume(binding,{...review,settingsAuditId:'102'},'approve',token),false);
+  assert.equal(await f.consume(binding,review,'approve',token),true);
+  assert.equal(await f.consume(binding,review,'approve',token),false);
   const g=fixture(),next=(await g.s.issue(binding,review,'approve',password))!;g.expire();
-  assert.equal(await g.s.consume(binding,review,'approve',next),false);
+  assert.equal(await g.consume(binding,review,'approve',next),false);
 }));
 test('fresh confirmation invalidates earlier grant; password change and revoked session invalidate outstanding grant',()=>withAdmin(async()=>{
   const f=fixture(),a=(await f.s.issue(binding,review,'approve',password))!,b=(await f.s.issue(binding,review,'approve',password))!;
-  assert.notEqual(a,b);assert.equal(await f.s.consume(binding,review,'approve',a),false);f.changePassword();assert.equal(await f.s.consume(binding,review,'approve',b),false);
-  const g=fixture(),c=(await g.s.issue(binding,review,'approve',password))!;g.revoke();assert.equal(await g.s.consume(binding,review,'approve',c),false);
+  assert.notEqual(a,b);assert.equal(await f.consume(binding,review,'approve',a),false);f.changePassword();assert.equal(await f.consume(binding,review,'approve',b),false);
+  const g=fixture(),c=(await g.s.issue(binding,review,'approve',password))!;g.revoke();assert.equal(await g.consume(binding,review,'approve',c),false);
 }));
 test('transaction-bound consumption may be rolled back with decision audit, never creates a decision itself',()=>withAdmin(async()=>{
   const f=fixture(),token=(await f.s.issue(binding,review,'approve',password))!;
   await assert.rejects(f.db.tx(async q=>{assert.equal(await f.s.consumeInTransaction(q,binding,review,'approve',token),true);throw new Error('synthetic rollback');}),/synthetic rollback/);
-  assert.ok(f.row);assert.equal(await f.s.consume(binding,review,'approve',token),true);
+  assert.ok(f.row);assert.equal(await f.consume(binding,review,'approve',token),true);
 }));

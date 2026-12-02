@@ -1,4 +1,6 @@
 import type {Db,Queryable} from '../db/index.ts';
+import type {ConsultTariffConfirmation} from './consultTariffConfirmation.ts';
+import {createHash} from 'node:crypto';
 import {consultPricingDigest,consultTariffAuditId,consultTariffApprovalConfig,consultSpecialtyPrices,type ConsultTariffApprovalConfig} from './consultSpecialtyApprovedTariff.ts';
 
 export type TariffApprovalReview=Readonly<{settingsAuditId:string;pricingDigest:string;lastDecisionId:string|null}>;
@@ -25,7 +27,7 @@ async function sessionLive(q:Queryable,a:Auth):Promise<boolean>{
  * Settings values and historical audit rows are never modified here. */
 export class ConsultSpecialtyTariffApproval{
   private readonly config:ReturnType<typeof consultTariffApprovalConfig>;
-  constructor(private db:Db,c:ConsultTariffApprovalConfig,private enabled=false){this.config=consultTariffApprovalConfig(c);}
+  constructor(private db:Db,c:ConsultTariffApprovalConfig,private enabled=false,private confirmation?:Pick<ConsultTariffConfirmation,'consumeInTransaction'>){this.config=consultTariffApprovalConfig(c);}
   /** Read only. Status 'recorded' means a matching audit decision exists,
    * not that the tariff is purchasable, deployed or that payment is enabled. */
   async read(auth:Auth):Promise<TariffAdminReview|null>{
@@ -52,11 +54,16 @@ export class ConsultSpecialtyTariffApproval{
         canApprove:!!prices&&!matching,canRevoke:head?.action==='consult.tariff.approved'};
     });
   }
-  async decide(auth:Auth,review:TariffApprovalReview,decision:Decision,confirmed:boolean):Promise<Result>{
+  /** No boolean-only or split consume path. The grant is redeemed after
+   * canonical locks and review checks, in the same transaction as the audit. */
+  async decide(auth:Auth,review:TariffApprovalReview,decision:Decision,confirmation:string):Promise<Result>{
     const config=this.config;
     if(!this.enabled||this.db.driver!=='pg'||!config||!auth||!config.approvers.has(auth.actorId)||!hash(auth.sessionHash)||
-       !validReview(review)||confirmed!==true||(decision!=='approve'&&decision!=='revoke'))return unavailable();
-    const a={...auth},r={...review};
+       !validReview(review)||typeof this.confirmation?.consumeInTransaction!=='function'||typeof confirmation!=='string'||
+       !/^[A-Za-z0-9_-]{43}$/.test(confirmation)||Buffer.from(confirmation,'base64url').toString('base64url')!==confirmation||
+       createHash('sha256').update(confirmation).digest('hex')===auth.sessionHash||
+       (decision!=='approve'&&decision!=='revoke'))return unavailable();
+    const a={...auth},r={...review},consumer=this.confirmation;
     return this.db.tx<Result>(async q=>{
       // All settings and decision writers MUST use the same pricing lock.
       // Keep lock order compatible with P: settings -> audit -> admin -> session.
@@ -77,6 +84,9 @@ export class ConsultSpecialtyTariffApproval{
       // Revocation still works if pricing changed or was disabled after approval.
       const user=await q.one<{id:string}>("select id from users where id=$1 and status='active' and roles=array['admin']::text[] and owner_id is null and admin_preview_until is null and delete_requested_at is null and deleted_at is null for share",[a.actorId]);
       if(user?.id!==a.actorId||!await sessionLive(q,a))return unavailable();
+      if(await consumer.consumeInTransaction(q,Object.freeze({...a}),Object.freeze({...r}),decision,confirmation)!==true)return unavailable();
+      // Any failure AFTER successful redemption must throw, rolling back
+      // both the grant deletion and the audit append. No fallback writer.
       const action=decision==='approve'?'consult.tariff.approved':'consult.tariff.revoked';
       const event=await q.one<{id:string}>('insert into audit_log(actor_id,action,target,data) values($1,$2,$3,$4) returning id::text',
         [a.actorId,action,'pricing',{settingsAuditId:r.settingsAuditId,pricingDigest:r.pricingDigest}]);

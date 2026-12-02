@@ -14,8 +14,7 @@ function fixture(){
   const d:TariffAdminHttpDeps={
     auth:{async authenticate(t){assert.equal(t,token);return ++authCalls>=denyAt?null:user;}},
     async reserve(b,l){assert.equal(b.actorId,actor);assert.match(b.sessionHash,/^[a-f0-9]{64}$/);lanes.push(l);return allowed;},
-    async consumeConfirmation(b,r,decision,c){grants++;assert.equal(b.actorId,actor);assert.deepEqual(r,review);assert.equal(decision,'approve');assert.equal(c,confirmation);if(used||!confirmed)return false;used=true;return true;},
-    service:{async read(){reads++;return snapshot;},async decide(b,r,decision,c){writes++;assert.equal(b.actorId,actor);assert.deepEqual(r,review);assert.equal(c,true);if(fail)throw new Error('private db detail');return {kind:'recorded',decision,revision:'consult-audit:102'};}}
+    service:{async read(){reads++;return snapshot;},async decide(b,r,decision,c){grants++;assert.equal(b.actorId,actor);assert.deepEqual(r,review);assert.equal(c,confirmation);if(used||!confirmed)return {kind:'unavailable'};used=true;writes++;if(fail)throw new Error('private db detail');return {kind:'recorded',decision,revision:'consult-audit:102'};}}
   };
   return {d,lanes,get writes(){return writes;},get reads(){return reads;},get grants(){return grants;},deny:()=>{allowed=false;},noGrant:()=>{confirmed=false;},revoke:(n:number)=>{denyAt=n;},fail:()=>{fail=true;}};
 }
@@ -41,9 +40,9 @@ test('decision requires explicit exact review, grant, and confirmation',async()=
 test('budget denial, absent confirmation or revocation before write block the decision',async()=>{
   const f=fixture();f.deny();assert.deepEqual(await decideConsultTariffHttp(ctx(body),f.d),{kind:'unavailable'});assert.equal(f.grants,0);
   const g=fixture();g.noGrant();assert.deepEqual(await decideConsultTariffHttp(ctx(body),g.d),{kind:'unknown'});assert.equal(g.writes,0);
-  const h=fixture();h.revoke(3);assert.deepEqual(await decideConsultTariffHttp(ctx(body),h.d),{kind:'unknown'});assert.equal(h.writes,0);
+  const h=fixture();h.revoke(2);assert.deepEqual(await decideConsultTariffHttp(ctx(body),h.d),{kind:'unavailable'});assert.equal(h.writes,0);
 });
 test('ambiguous commit or final revocation never exposes decision as confirmed',async()=>{
   const f=fixture();f.fail();assert.deepEqual(await decideConsultTariffHttp(ctx(body),f.d),{kind:'unknown'});assert.equal(f.writes,1);
-  const g=fixture();g.revoke(4);assert.deepEqual(await decideConsultTariffHttp(ctx(body),g.d),{kind:'unknown'});assert.equal(g.writes,1);
+  const g=fixture();g.revoke(3);assert.deepEqual(await decideConsultTariffHttp(ctx(body),g.d),{kind:'unknown'});assert.equal(g.writes,1);
 });

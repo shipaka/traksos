@@ -13,11 +13,6 @@ export type TariffAdminHttpDeps=Readonly<{
   service:Pick<ConsultSpecialtyTariffApproval,'read'|'decide'>;
   /** Shared persistent limits per actor/session/global and separate lanes. */
   reserve:(b:Binding,lane:'review'|'decision')=>Promise<boolean>;
-  /** Must atomically consume a fresh independently authenticated single-use
-   * grant bound to the exact actor, session, review and decision. A browser
-   * checkbox, bearer alone or arbitrary token is never proof of freshness.
-   * No replay; failed/ambiguous consumption cannot authorize a decision. */
-  consumeConfirmation:(b:Binding,review:TariffApprovalReview,decision:Decision,confirmation:string)=>Promise<boolean>;
 }>;
 const record=(x:unknown):x is Record<string,unknown>=>x!==null&&typeof x==='object'&&!Array.isArray(x);
 const exact=(x:Record<string,unknown>,keys:string[])=>Object.keys(x).length===keys.length&&keys.every(k=>Object.hasOwn(x,k));
@@ -70,9 +65,8 @@ export async function decideConsultTariffHttp(c:Ctx,d:TariffAdminHttpDeps):Promi
     // Never use the session bearer itself as the independent confirmation.
     if(confirmation===s.token)return unavailable();
     attempted=true;
-    if(await d.consumeConfirmation(s.binding,review,decision,confirmation)!==true||
-       !await live(d,s.token,s.binding.actorId))return unknown();
-    const result=await d.service.decide(s.binding,review,decision,true);
+    // The writer redeems the grant inside its own audit transaction.
+    const result=await d.service.decide(s.binding,review,decision,confirmation);
     if(!await live(d,s.token,s.binding.actorId))return unknown();
     if(result?.kind!=='recorded'||result.decision!==decision||typeof result.revision!=='string'||!result.revision.startsWith('consult-audit:'))return unknown();
     const id=result.revision.slice('consult-audit:'.length);
@@ -81,12 +75,12 @@ export async function decideConsultTariffHttp(c:Ctx,d:TariffAdminHttpDeps):Promi
     return {kind:'recorded',decision,revision:result.revision};
   }catch{return attempted?unknown():unavailable();}
 }
-/** Candidate only, no production mounting. Confirmation provider must be
- * independently verified, persistent and protected before enabling. */
+/** Candidate only, no production mounting. The service must be wired with
+ * the transaction-bound confirmation provider before enabling decisions. */
 export function registerConsultTariffAdminRoutes(r:Router,d:TariffAdminHttpDeps,c:{enabled?:boolean;decisionEnabled?:boolean;production:boolean;sandbox:boolean;pg:boolean}){
   if(c.enabled!==true||c.production!==true||c.sandbox!==false||c.pg!==true||
     typeof d.auth?.authenticate!=='function'||typeof d.service?.read!=='function'||typeof d.reserve!=='function')return;
   r.post(TARIFF_ADMIN_REVIEW_PATH,['admin'],(ctx:Ctx)=>reviewConsultTariffHttp(ctx,d));
-  if(c.decisionEnabled===true&&typeof d.service.decide==='function'&&typeof d.consumeConfirmation==='function')
+  if(c.decisionEnabled===true&&typeof d.service.decide==='function')
     r.post(TARIFF_ADMIN_DECISION_PATH,['admin'],(ctx:Ctx)=>decideConsultTariffHttp(ctx,d));
 }
