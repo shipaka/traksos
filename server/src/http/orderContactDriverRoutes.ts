@@ -31,6 +31,7 @@ export interface ContactDriverHttpPolicy {
 type Dependencies={auth:Pick<AuthService,'authenticate'>;view:Pick<OrderContactDriverView,'read'>;
   lifecycle:Pick<OrderContactLifecycle,'execute'>;policy:ContactDriverHttpPolicy;enabled?:boolean};
 const path='/api/orders/:id/contact-driver';
+class CommandConflict extends Error {}
 const unavailable=()=>new HttpError(503,'contact_unavailable','Операция недоступна. Обновите состояние.');
 function role(u:AuthUser|null):'owner'|'driver'|null{
   if(!u||u.status!=='active'||!id.safeParse(u.id).success||u.roles?.length!==1)return null;
@@ -103,7 +104,13 @@ export function registerOrderContactDriverRoutes(router:Router,d:Dependencies):b
       const lane:Lane=c.action==='revoke'?'withdraw':'change';
       await admit(a,orderId,lane);
       started=true;
-      const raw=await d.lifecycle.execute({...a.identity},structuredClone(c));
+      let raw:unknown;
+      try{raw=await d.lifecycle.execute({...a.identity},structuredClone(c));}
+      catch(e){
+        // Only the canonical transaction's own conflict is a definite conflict.
+        if(e instanceof HttpError&&e.status===409)throw new CommandConflict();
+        throw e;
+      }
       const p=ackDto.safeParse(raw);
       if(!p.success||p.data.assignmentId!==c.assignmentId||p.data.requestId!==c.requestId||
          p.data.recordedAction!==c.action||p.data.recordedRevision!==c.expectedRevision+1)throw unavailable();
@@ -114,7 +121,7 @@ export function registerOrderContactDriverRoutes(router:Router,d:Dependencies):b
       // Never claim rollback or encourage a new request ID.
       if(!started&&e instanceof HttpError&&[400,404,429].includes(e.status))
         throw new HttpError(e.status,e.status===400?'contact_command_invalid':e.status===404?'not_found':'contact_rate_limit');
-      if(started&&e instanceof HttpError&&e.status===409)throw new HttpError(409,'contact_conflict','Обновите состояние.');
+      if(started&&e instanceof CommandConflict)throw new HttpError(409,'contact_conflict','Обновите состояние.');
       throw unavailable();
     }
   });
