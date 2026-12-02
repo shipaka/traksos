@@ -31,3 +31,29 @@ alter table fleet_defect_part_evidence
     references fleet_defect_part_review_intents(id,organization_id,owner_id,vehicle_id,sheet_id,revision,actor_id,request_id);
 -- No UPDATE/DELETE grant to runtime. Issuer quota and approved expiry/retention
 -- job are prerequisites; used intents cannot be deleted independently.
+
+-- Defense in depth: assign the actual write timestamp on the database side.
+-- This is a BEFORE INSERT gate, not a guarantee of commit-time expiry.
+-- No SECURITY DEFINER: the approved runtime role must be able to read intents.
+create function fleet_defect_part_check_intent_write() returns trigger
+language plpgsql as $$
+begin
+  new.created_at := clock_timestamp();
+  if not exists (
+    select 1 from fleet_defect_part_review_intents i
+     where i.id=new.intent_id and i.organization_id=new.organization_id
+       and i.owner_id=new.owner_id and i.vehicle_id=new.vehicle_id
+       and i.sheet_id=new.sheet_id and i.revision=new.revision
+       and i.actor_id=new.actor_id and i.request_id=new.request_id
+       and i.expires_at>new.created_at
+       and i.approval->'review'=coalesce(new.review,'null'::jsonb)
+       and i.action=case when new.review is null then 'withdraw' else 'review' end
+  ) then
+    raise exception 'invalid or expired review intent' using errcode='23514';
+  end if;
+  return new;
+end;
+$$;
+create trigger fleet_defect_part_evidence_intent_write
+before insert on fleet_defect_part_evidence
+for each row execute function fleet_defect_part_check_intent_write();
