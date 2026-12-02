@@ -1,4 +1,4 @@
-import type {Db} from '../db/index.ts';
+import type {Db,Queryable} from '../db/index.ts';
 
 export interface AuditSchemaIntegrityOptions {
   enabled:boolean;sandbox:boolean;controlRole:string;
@@ -108,6 +108,17 @@ select ((select count(*) from protected)=cardinality($1::text[]) and not exists(
 ) as check_constraints
 `;
 const unavailable=():AuditSchemaIntegrityResult=>({status:'unavailable'});
+/** Internal catalog reader. Caller must establish dedicated offline authority,
+ * primary connection and a read-only transaction before invoking this function.
+ */
+export async function readAdminAuditSchemaCatalog(q:Queryable):Promise<AuditSchemaIntegrityResult>{
+  const result=await q.one<Record<Check,boolean>>(catalogSql,[tableNames,
+    JSON.stringify(expectedColumns),JSON.stringify(expectedKeys),JSON.stringify(expectedChecks)]);
+  if(!result||!checks.every(k=>typeof result[k]==='boolean'))return unavailable();
+  const blocked=checks.filter(k=>!result[k]);
+  return blocked.length?{status:'blocked',checks:blocked}:{status:'checks_passed'};
+}
+
 /** Supplementary offline schema evidence. No grants, writes or activation. */
 export function createAdminAuditSchemaIntegrity(db:Db,o:AuditSchemaIntegrityOptions|null){
   const login=o?.enabled===true&&o.sandbox===false&&typeof o.controlRole==='string'&&
@@ -123,11 +134,7 @@ export function createAdminAuditSchemaIntegrity(db:Db,o:AuditSchemaIntegrityOpti
         const caller=await q.one<{login:string;effective:string;primary:boolean}>(
           'select session_user::text as login,current_user::text as effective,not pg_is_in_recovery() as primary');
         if(!caller||caller.login!==login||caller.effective!==login||caller.primary!==true)return unavailable();
-        const result=await q.one<Record<Check,boolean>>(catalogSql,[tableNames,
-          JSON.stringify(expectedColumns),JSON.stringify(expectedKeys),JSON.stringify(expectedChecks)]);
-        if(!result||!checks.every(k=>typeof result[k]==='boolean'))return unavailable();
-        const blocked=checks.filter(k=>!result[k]);
-        return blocked.length?{status:'blocked',checks:blocked}:{status:'checks_passed'};
+        return await readAdminAuditSchemaCatalog(q);
       });
     }catch{return unavailable();}
   };
