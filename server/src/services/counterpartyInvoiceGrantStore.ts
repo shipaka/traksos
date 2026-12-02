@@ -37,9 +37,7 @@ export const readPgCounterpartyInvoiceGrant: CounterpartyInvoiceGrantReader = as
     select actor_id::text as "actorId", session_hash as "sessionHash", payment_id::text as "paymentId",
       order_id::text as "orderId", scope_id::text as "scopeId", 'tochka-invoice:'||payment_id::text as "counterpartyId",
       snapshot_sha256 as "snapshotDigest", epoch::text
-    from counterparty_invoice_review_grants
-    where actor_id=$1 and session_hash=$2 and payment_id=$3 and order_id=$4 and scope_id=$5 and snapshot_sha256=$6
-      and active and expires_at>clock_timestamp() for share
+    from traksos_finance_guard.read_invoice_grant($1::uuid,$2::text,$3::uuid,$4::uuid,$5::uuid,$6::text)
   `,params(r));
   return row && matches(r,row) ? row : null;
 };
@@ -94,22 +92,11 @@ export async function applyPgInvoiceGrant(db:Db, input:InvoiceGrantCommand, appr
     if(!approval||approval.approvalId!==c.approvalId||approval.commandDigest!==d)throw Error('Invoice grant approval required');
     if(c.action==='issue')await requireCurrentInvoiceGrantTarget(q,c.target);
     const p=[...params(c.target),c.expiresAt,c.approvalId,c.expectedEpoch,next];
-    const row=c.expectedEpoch==='0'
-      ? await q.one<{epoch:string}>(`
-        insert into counterparty_invoice_review_grants
-          (actor_id,session_hash,payment_id,order_id,scope_id,snapshot_sha256,active,expires_at,approval_id,epoch)
-        select $1::uuid,$2,$3::uuid,$4::uuid,$5::uuid,$6,true,$7::timestamptz,$8::uuid,$10::bigint
-        where $9::bigint=0 and $7::timestamptz>clock_timestamp() and $7::timestamptz<=clock_timestamp()+interval '15 minutes'
-        on conflict (actor_id,session_hash,payment_id) do nothing returning epoch::text
-      `,p)
-      : await q.one<{epoch:string}>(`
-        update counterparty_invoice_review_grants set order_id=$4,scope_id=$5,snapshot_sha256=$6,
-          active=$11,expires_at=$7,approval_id=$8,epoch=$10,changed_at=clock_timestamp()
-        where actor_id=$1 and session_hash=$2 and payment_id=$3 and epoch=$9::bigint
-          and (($11::boolean and $7::timestamptz>clock_timestamp() and $7::timestamptz<=clock_timestamp()+interval '15 minutes')
-            or (not $11::boolean and $7::timestamptz is null and order_id=$4 and scope_id=$5 and snapshot_sha256=$6))
-        returning epoch::text
-      `,[...p,c.action==='issue']);
+    const row=await q.one<{epoch:string}>(`
+      select epoch::text from traksos_finance_guard.apply_invoice_grant(
+        $1::uuid,$2::text,$3::uuid,$4::uuid,$5::uuid,$6::text,$7::timestamptz,
+        $8::uuid,$9::bigint,$10::bigint,$11::boolean)
+    `,[...p,c.action==='issue']);
     if(!row||row.epoch!==next)throw Error('Invoice grant changed or expired; reconcile before retry');
     return next;
   });
