@@ -17,6 +17,13 @@
       "blockedBy": "Document-scoped permission, canonical signed evidence and live authority/provider."
     },
     {
+      "path": "screens/FleetDefectSheetPanel.tsx",
+      "blob": "d2bb53eaf48322a2235ccedf9f4d5a9d69843904",
+      "group": "fleet-defect-sheet",
+      "evidence": "docs/FLEET_DEFECT_SHEET_WEB.md",
+      "blockedBy": "Canonical organization and vehicle ACL, photo/privacy and retention acceptance, live capability, cabinet placement and browser/Android verification."
+    },
+    {
       "path": "screens/adminAuditGrantBrowserTransport.ts",
       "blob": "7c854cf62726643de3dc95a02feaa3f50f95296f",
       "group": "admin-audit",
@@ -92,6 +99,20 @@
       "group": "feature-usage",
       "evidence": "docs/FEATURE_USAGE_REVIEW_PANEL.md",
       "blockedBy": "Immutable release, disclosure budget, live analytics capability and lifecycle."
+    },
+    {
+      "path": "screens/fleetDefectSheetModel.ts",
+      "blob": "588cfdb2a22f5ec658d0d7bd3eeeb53780958226",
+      "group": "fleet-defect-sheet",
+      "evidence": "docs/FLEET_DEFECT_SHEET_WEB.md",
+      "blockedBy": "Canonical organization and vehicle ACL, photo/privacy and retention acceptance, live capability, cabinet placement and browser/Android verification."
+    },
+    {
+      "path": "screens/fleetDefectSheetTransport.ts",
+      "blob": "42dba8e2a9529d8058c3a59d66ecaebd76f2b16c",
+      "group": "fleet-defect-sheet",
+      "evidence": "docs/FLEET_DEFECT_SHEET_WEB.md",
+      "blockedBy": "Canonical organization and vehicle ACL, photo/privacy and retention acceptance, live capability, cabinet placement and browser/Android verification."
     },
     {
       "path": "screens/fleetLeaseCalendarLifecycle.ts",
