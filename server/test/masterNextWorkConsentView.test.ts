@@ -28,7 +28,7 @@ test('explicit confirmation, exact revision and terms required before any write'
   assert.deepEqual(h.calls,['read']);
   await h.svc.change(intent,true);
   assert.deepEqual(h.calls,['read','invalidate',intent]);
-  assert.equal(h.svc.state().kind,'idle');
+  assert.equal(h.svc.state().kind,'saved');
 });
 test('withdrawal allowed when rollout disabled or accepted terms outdated',async()=>{
   const h=harness({read:{...current,enabled:true,revision:2,acceptedTermsVersion:'old',canEnable:false}});
@@ -61,4 +61,37 @@ test('expired or rolled-back local clock never permits stale confirmation',async
 test('unknown read differs from known disabled and cannot authorize enable',async()=>{
   const h=harness({read:{kind:'unknown'}});await h.svc.load();await h.svc.change(intent,true);
   assert.equal(h.svc.state().kind,'unknown');assert.deepEqual(h.calls,['read']);
+});
+
+const terms={version:'v1',text:'Approved text'};
+test('same-version text replacement invalidates confirmation before dispatch',async()=>{
+  const h=harness();await h.svc.load();const c=h.svc.prepare(true,terms);assert.ok(c);
+  assert.equal(h.svc.confirmationCurrent(c,{...terms,text:'Different text'}),false);
+  await h.svc.changePrepared(c,{...terms,text:'Different text'});assert.deepEqual(h.calls,['read']);
+});
+test('new explicit read retires old confirmation even with identical snapshot',async()=>{
+  const h=harness();await h.svc.load();const c=h.svc.prepare(true,terms);assert.ok(c);
+  await h.svc.load();await h.svc.changePrepared(c,terms);assert.deepEqual(h.calls,['read','read']);
+  const next=h.svc.prepare(true,terms);assert.ok(next);await h.svc.changePrepared(next,terms);
+  assert.deepEqual(h.calls,['read','read','invalidate',intent]);assert.equal(h.svc.state().kind,'saved');
+});
+test('withdrawal does not require accepted new terms text or infer current state from receipt',async()=>{
+  const h=harness({read:{...current,enabled:true,revision:2,acceptedTermsVersion:'old',canEnable:false}});
+  await h.svc.load();const c=h.svc.prepare(false,null);assert.ok(c);
+  await h.svc.changePrepared(c,null);assert.equal(h.svc.state().kind,'saved');
+  assert.deepEqual(h.calls,['read','invalidate',{enabled:false,expectedRevision:2,termsVersion:'v1'}]);
+  await h.svc.changePrepared(c,null);assert.equal(h.calls.length,3);
+});
+test('last safe revision is reserved for withdrawal in UI and coordinator',async()=>{
+  const r={...current,enabled:true,revision:Number.MAX_SAFE_INTEGER-1,acceptedTermsVersion:'old'};
+  const h=harness({read:r});await h.svc.load();
+  assert.equal(h.svc.prepare(true,terms),null);assert.ok(h.svc.prepare(false,null));
+  await h.svc.change({...intent,expectedRevision:r.revision},true);assert.deepEqual(h.calls,['read']);
+});
+test('cancel and expired local snapshot invalidate prepared confirmation',async()=>{
+  for(const cancel of [true,false]){
+    const h=harness();await h.svc.load();const c=h.svc.prepare(true,terms);assert.ok(c);
+    if(cancel)h.svc.cancel();else h.setTime(1100);
+    await h.svc.changePrepared(c,terms);assert.deepEqual(h.calls,['read']);
+  }
 });
