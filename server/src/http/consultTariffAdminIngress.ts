@@ -3,7 +3,7 @@ import type {TLSSocket} from 'node:tls';
 import type {Ctx} from './router.ts';
 import {TARIFF_ADMIN_CONFIRM_PATH,TARIFF_ADMIN_DECISION_PATH,TARIFF_ADMIN_REVIEW_PATH} from './consultTariffAdminRoutes.ts';
 
-type Policy=Readonly<{enabled?:boolean;origin:string;transport:'direct-tls'|'isolated-proxy';proxyPeer?:string}>;
+export type ConsultTariffAdminIngressPolicy=Readonly<{enabled?:boolean;origin:string;transport:'direct-tls'|'isolated-proxy';proxyPeer?:string}>;
 const paths=new Set([TARIFF_ADMIN_REVIEW_PATH,TARIFF_ADMIN_CONFIRM_PATH,TARIFF_ADMIN_DECISION_PATH]);
 const guarded=new Set(['host','origin','content-type','authorization','content-length','transfer-encoding',
   'content-encoding','cookie','forwarded','x-forwarded-proto','x-forwarded-host','sec-fetch-site']);
@@ -26,8 +26,8 @@ function headers(c:Ctx):Map<string,string>|null{
 /** Default-off candidate. Proxy mode is safe only when the exact socket peer
  * is isolated from untrusted clients and always strips/replaces scheme and
  * host metadata. A loopback address alone is NOT proof of isolation. */
-export function createConsultTariffAdminIngress(p:Policy):((c:Ctx)=>boolean)|null{
-  if(!p||p.enabled!==true)return null;
+export function createConsultTariffAdminIngress(p:ConsultTariffAdminIngressPolicy):((c:Ctx)=>boolean)|null{
+  if(!p||p.enabled!==true||typeof p.origin!=='string')return null;
   let u:URL;
   try{u=new URL(p.origin);}catch{return null;}
   if(u.protocol!=='https:'||u.origin!==p.origin||u.username||u.password)return null;

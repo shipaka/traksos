@@ -48,7 +48,7 @@ function reviewKey(x:unknown):TariffApprovalReview|null{
   return Object.freeze({settingsAuditId:x.settingsAuditId,pricingDigest:x.pricingDigest,lastDecisionId:x.lastDecisionId});
 }
 export async function reviewConsultTariffHttp(c:Ctx,d:TariffAdminHttpDeps):Promise<TariffAdminReview|{kind:'unavailable'}>{
-  if(!record(c.body)||!exact(c.body,[]))return unavailable();
+  if(!secure(c,d)||!record(c.body)||!exact(c.body,[]))return unavailable();
   try{
     const s=await bind(c,d);
     if(!s||await d.reserve(s.binding,'review')!==true)return unavailable();
@@ -111,9 +111,10 @@ export async function decideConsultTariffHttp(c:Ctx,d:TariffAdminHttpDeps):Promi
  * the transaction-bound confirmation provider before enabling decisions. */
 export function registerConsultTariffAdminRoutes(r:Router,d:TariffAdminHttpDeps,c:{enabled?:boolean;decisionEnabled?:boolean;production:boolean;sandbox:boolean;pg:boolean}){
   if(c.enabled!==true||c.production!==true||c.sandbox!==false||c.pg!==true||
-    typeof d.auth?.authenticate!=='function'||typeof d.service?.read!=='function'||typeof d.reserve!=='function')return;
+    typeof d.auth?.authenticate!=='function'||typeof d.service?.read!=='function'||typeof d.reserve!=='function'||
+    typeof d.secureRequest!=='function')return;
   r.post(TARIFF_ADMIN_REVIEW_PATH,['admin'],(ctx:Ctx)=>reviewConsultTariffHttp(ctx,d));
-  if(c.decisionEnabled===true&&typeof d.service.decide==='function'&&typeof d.secureRequest==='function'&&typeof d.confirmation?.issue==='function'){
+  if(c.decisionEnabled===true&&typeof d.service.decide==='function'&&typeof d.confirmation?.issue==='function'){
     r.post(TARIFF_ADMIN_CONFIRM_PATH,['admin'],(ctx:Ctx)=>confirmConsultTariffHttp(ctx,d));
     r.post(TARIFF_ADMIN_DECISION_PATH,['admin'],(ctx:Ctx)=>decideConsultTariffHttp(ctx,d));
   }

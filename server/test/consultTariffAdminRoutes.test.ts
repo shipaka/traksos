@@ -19,7 +19,7 @@ function fixture(){
     confirmation:{async issue(b,r,decision,p){issues++;assert.equal(b.actorId,actor);assert.deepEqual(r,review);assert.equal(decision,'approve');assert.equal(p,password);return issueAllowed?confirmation:null;}},
     service:{async read(){reads++;return stale?{...snapshot,review:{...review,settingsAuditId:'103'}}:snapshot;},async decide(b,r,decision,c){grants++;assert.equal(b.actorId,actor);assert.deepEqual(r,review);assert.equal(c,confirmation);if(used||!confirmed)return {kind:'unavailable'};used=true;writes++;if(fail)throw new Error('private db detail');return {kind:'recorded',decision,revision:'consult-audit:102'};}}
   };
-  return {d,lanes,get writes(){return writes;},get reads(){return reads;},get grants(){return grants;},get issues(){return issues;},insecure:()=>{secure=false;},stale:()=>{stale=true;},wrongPassword:()=>{issueAllowed=false;},deny:()=>{allowed=false;},noGrant:()=>{confirmed=false;},revoke:(n:number)=>{denyAt=n;},fail:()=>{fail=true;}};
+  return {d,lanes,get authCalls(){return authCalls;},get writes(){return writes;},get reads(){return reads;},get grants(){return grants;},get issues(){return issues;},insecure:()=>{secure=false;},stale:()=>{stale=true;},wrongPassword:()=>{issueAllowed=false;},deny:()=>{allowed=false;},noGrant:()=>{confirmed=false;},revoke:(n:number)=>{denyAt=n;},fail:()=>{fail=true;}};
 }
 test('admin routes default off; decision separately enabled with confirmation provider',()=>{
   const f=fixture(),r=new Router();
@@ -53,7 +53,7 @@ test('ambiguous commit or final revocation never exposes decision as confirmed',
 test('confirmation route is default off and requires trusted ingress and issuer',()=>{
   const f=fixture(),r=new Router();
   registerConsultTariffAdminRoutes(r,{...f.d,secureRequest:undefined},{enabled:true,decisionEnabled:true,production:true,sandbox:false,pg:true});
-  assert.equal(r.match('POST',TARIFF_ADMIN_CONFIRM_PATH),null);assert.equal(r.match('POST',TARIFF_ADMIN_DECISION_PATH),null);
+  assert.equal(r.match('POST',TARIFF_ADMIN_REVIEW_PATH),null);assert.equal(r.match('POST',TARIFF_ADMIN_CONFIRM_PATH),null);assert.equal(r.match('POST',TARIFF_ADMIN_DECISION_PATH),null);
   const x=new Router();registerConsultTariffAdminRoutes(x,f.d,{enabled:true,decisionEnabled:true,production:true,sandbox:false,pg:true});
   assert.ok(x.match('POST',TARIFF_ADMIN_CONFIRM_PATH));
 });
@@ -74,4 +74,12 @@ test('insecure request, stale review, bad shape or denied admission cannot invok
 test('invalid password and revoked admin after issue reveal no grant',async()=>{
   const f=fixture();f.wrongPassword();assert.deepEqual(await confirmConsultTariffHttp(ctx(passwordBody),f.d),{kind:'unavailable'});
   const g=fixture();g.revoke(3);assert.deepEqual(await confirmConsultTariffHttp(ctx(passwordBody),g.d),{kind:'unavailable'});assert.equal(g.issues,1);
+});
+
+test('insecure, missing or throwing ingress cannot authenticate, reserve or read review',async()=>{
+  const f=fixture();f.insecure();
+  for(const deps of [f.d,{...f.d,secureRequest:undefined},{...f.d,secureRequest:()=>{throw Error('private ingress detail');}}]){
+    assert.deepEqual(await reviewConsultTariffHttp(ctx({}),deps),{kind:'unavailable'});
+  }
+  assert.equal(f.authCalls,0);assert.equal(f.reads,0);assert.deepEqual(f.lanes,[]);
 });
