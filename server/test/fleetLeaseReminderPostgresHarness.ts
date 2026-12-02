@@ -55,7 +55,7 @@ export async function withLeaseCandidatePg<T>(run:(db:Db)=>Promise<T>):Promise<T
     exec:async s=>{await tx(async q=>{await q.query(s);});},
     close:async()=>{throw Error('harness owns pool lifecycle');}};
   try{
-    const id=await pool.query("select current_database() as db,not pg_is_in_recovery() as primary,inet_server_addr()::text as address");
+    const id=await pool.query("select current_database() as db,not pg_is_in_recovery() as primary,host(inet_server_addr()) as address");
     if(id.rows.length!==1||id.rows[0].db!=='traksos_lease_test'||id.rows[0].primary!==true||
       !['127.0.0.1','::1'].includes(id.rows[0].address))throw Error('unexpected lease test server');
     await pool.query('create schema '+ident);created=true;
