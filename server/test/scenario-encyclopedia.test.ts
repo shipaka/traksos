@@ -166,6 +166,36 @@ test('calendar training separates pending proposals, reservations and actual ava
     assert.equal(allowedScenario(role,'calendar-reservation-conflict'),null);
 });
 
+
+test('technical support course explains consent and uncertainty without pretending the feature is always enabled',()=>{
+  for(const role of roles){
+    const item=allowedScenario(role,'app-not-working');
+    assert.ok(item,role+' needs a technical support course');
+    assert.equal(item.steps.length,3);
+    const text=item.steps.map(step=>[step.situation,step.where,step.why,...step.choices.map(c=>c.label+' '+c.feedback)].join(' ')).join(' ');
+    assert.match(text,/Сообщить о проблеме/);
+    assert.match(text,/явное согласие/);
+    assert.match(text,/только при включённой функции/);
+    assert.match(text,/после перезагрузки проверить список обращений/);
+    assert.match(text,/Не меняйте текст/);
+    assert.equal(item.link,'/support/new');
+  }
+});
+
+test('optional parts recommendation training preserves revision and payment boundaries',()=>{
+  for(const role of ['owner','master'] as const){
+    const item=allowedScenario(role,'parts-recommendation-review');
+    assert.ok(item);assert.equal(item.steps.length,3);
+    const text=item.steps.map(step=>step.why+' '+step.choices.map(choice=>choice.feedback).join(' ')).join(' ');
+    assert.match(text,/по умолчанию отключён/);
+    assert.match(text,/Новая редакция требует отдельного решения/);
+    assert.match(text,/неизменённый запрос/);
+    assert.match(text,/не создаёт платёж/);
+  }
+  for(const role of ['driver','tow','service','insurer','inspection','courier','moderator','admin'] as const)
+    assert.equal(allowedScenario(role,'parts-recommendation-review'),null);
+});
+
 test('STO revision course requires current payer approval and separate invoice components',()=>{
   for(const role of ['owner','service'] as const){
     const item=allowedScenario(role,'sto-current-invoice-revision');

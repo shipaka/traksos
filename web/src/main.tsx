@@ -117,6 +117,7 @@ import { ModCase, Appeal, MyReviews } from './screens/moderation.tsx';
 import { ModeratorDesk } from './screens/moderatorDesk.tsx';
 import { AdminTestCenter } from './screens/adminTestCenter.tsx';
 import { SupportList, SupportNew, SupportThread, Notifications, useUnread } from './screens/support.tsx';
+import { classifyDiagnosticOrigin, diagnosticOriginQuery, type DiagnosticOrigin } from './screens/supportDiagnosticOrigin.ts';
 import { InsurerCabinet, InsurerChats } from './screens/insurer.tsx';
 import { CourierDesk, CourierDelivery } from './screens/courier.tsx';
 import { ApprovedPcDesk, type ApprovedPCRole } from './screens/approvedPcCabinets20261120.tsx';
@@ -166,8 +167,11 @@ const PERFORMER_ROLES = ['master', 'tow', 'service'];
 
 // Every public catalogue route opens the same browser auth sheet.
 // Only About and published legal documents remain readable to guests.
+type ReportOriginMemory = {account:string;mode:Mode;token:string|null;origin:DiagnosticOrigin};
 function App() {
   const route = useRoute();
+  // Survive the keyed screen error boundary, but never persist across reloads.
+  const reportOriginRef=useRef<ReportOriginMemory|null>(null);
   const toast = useToast();
   const [me, setMe] = useState<Me | null>(null);
   const [ready, setReady] = useState(false);
@@ -394,7 +398,7 @@ function App() {
   if (!me) {
     return (
       <MeCtx.Provider value={{ me: null, reload, mode: 'client', setMode }}>
-        <Shell mode="client" me={null}>{(route[0] === 'admin' && route[1] === 'test-center') || route[0] === 'preview' ? <DemoPreviewGate roleId={route[0]==='admin' ? route[2] : undefined} /> : route[0] === 'offer' ? <OfferPage audience={route[1] ?? 'client'} /> : route[0] === 'privacy' ? <OfferPage audience="privacy" /> : route[0] === 'qr' && route[1] ? <QrJoin code={route[1]} /> : route[0] === 'rules' ? <Rules /> : route[0] === 'help' ? <Login key="guest-help-login" entry="login" /> : route[0] === 'explore' ? <Login key={route.join('/')} entry="login" serviceContext={route[1]} /> : route[0] === 'company' ? <GuestCompany /> : route[0] === 'offers' ? <GuestOffers /> : <>{route[0] === 'r' && <div className="banner good" style={{ margin: '12px 16px 0' }}><span>Вас пригласили в TrakSOS — после входа на счёт придут подарочные баллы.</span></div>}<Login key={route[0] ?? 'public'} entry={route[0] === 'login' ? 'login' : route[0] === 'register' ? 'register' : route[0] === 'join' ? 'join' : route[0] === 'reset' ? 'reset' : route[0] === 'activate' ? 'activate' : route[0] && route[0] !== 'r' ? 'login' : undefined} /></>}</Shell>
+        <Shell mode="client" me={null} reportOriginRef={reportOriginRef}>{(route[0] === 'admin' && route[1] === 'test-center') || route[0] === 'preview' ? <DemoPreviewGate roleId={route[0]==='admin' ? route[2] : undefined} /> : route[0] === 'offer' ? <OfferPage audience={route[1] ?? 'client'} /> : route[0] === 'privacy' ? <OfferPage audience="privacy" /> : route[0] === 'qr' && route[1] ? <QrJoin code={route[1]} /> : route[0] === 'rules' ? <Rules /> : route[0] === 'help' ? <Login key="guest-help-login" entry="login" /> : route[0] === 'explore' ? <Login key={route.join('/')} entry="login" serviceContext={route[1]} /> : route[0] === 'company' ? <GuestCompany /> : route[0] === 'offers' ? <GuestOffers /> : <>{route[0] === 'r' && <div className="banner good" style={{ margin: '12px 16px 0' }}><span>Вас пригласили в TrakSOS — после входа на счёт придут подарочные баллы.</span></div>}<Login key={route[0] ?? 'public'} entry={route[0] === 'login' ? 'login' : route[0] === 'register' ? 'register' : route[0] === 'join' ? 'join' : route[0] === 'reset' ? 'reset' : route[0] === 'activate' ? 'activate' : route[0] && route[0] !== 'r' ? 'login' : undefined} /></>}</Shell>
       </MeCtx.Provider>
     );
   }
@@ -510,7 +514,7 @@ function App() {
   return (
     <MeCtx.Provider value={{ me, reload, mode: effMode, setMode }}>
       <ScreenErrorBoundary key={route.join('/')}>
-        <Shell mode={effMode} me={me}>{screen}</Shell>
+        <Shell mode={effMode} me={me} reportOriginRef={reportOriginRef}>{screen}</Shell>
         {!(a === 'admin' && b === 'test-center' && isAdmin) && <IncomingCall />}
         {!(a === 'admin' && b === 'test-center' && isAdmin) && <OfferGate />}
       </ScreenErrorBoundary>
@@ -518,7 +522,7 @@ function App() {
   );
 }
 
-function Shell({ mode, me, children }: { mode: Mode; me: Me | null; children: React.ReactNode }) {
+function Shell({ mode, me, children, reportOriginRef }: { mode: Mode; me: Me | null; children: React.ReactNode; reportOriginRef: {current:ReportOriginMemory|null} }) {
   const route = useRoute();
   // The approved 618 phone shell keeps tips under Menu, not as a second top banner.
   const mobileShell = useMobileWorkspace();
@@ -682,7 +686,18 @@ function Shell({ mode, me, children }: { mode: Mode; me: Me | null; children: Re
        ['/services', 'СТО и запись'],
        ['/reviews', 'Мои отзывы'], ['/invite', 'Пригласить друга'],
        ['/shop', 'Магазин запчастей'], ['/profile', 'Профиль и настройки']];
+  // Remember only a coarse logical label while the existing mobile Menu is open.
+  const reportToken=getToken();
+  const reportOrigin=route[0]==='menu'&&me&&reportOriginRef.current?.account===me.id&&
+    reportOriginRef.current.mode===mode&&reportOriginRef.current.token===reportToken
+    ? reportOriginRef.current.origin : classifyDiagnosticOrigin(route,mode,me?.performer?.kind);
+  useEffect(()=>{
+    if(!me||!reportToken){reportOriginRef.current=null;return;}
+    if(route[0]!=='menu')reportOriginRef.current={account:me.id,mode,token:reportToken,origin:reportOrigin};
+    else if(reportOriginRef.current?.account!==me.id||reportOriginRef.current?.mode!==mode||reportOriginRef.current?.token!==reportToken)reportOriginRef.current=null;
+  },[me?.id,mode,route[0],reportOrigin,reportToken,reportOriginRef]);
   const helpLinks: [string, string][] = [
+    ...(me ? [['/support/new'+diagnosticOriginQuery(reportOrigin),'Сообщить о проблеме'] as [string,string]] : []),
     ...(me?.roles.some(r => ['master','service','admin','moderator'].includes(r))
       ? [['/techbase/master','ТехБаза специалиста'] as [string,string]] : []),
     ...(me?.roles.some(r => ['client','driver','tow'].includes(r))

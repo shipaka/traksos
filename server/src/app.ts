@@ -42,6 +42,7 @@ import { AdminRegistry } from './services/adminRegistry.ts';
 import { AdminAccessService, MANUAL_ROLES, REPORT_CATEGORIES } from './services/adminAccess.ts';
 import { DeveloperReportDelivery } from './services/developerReportDelivery.ts';
 import { SupportService, TOPICS } from './services/support.ts';
+import { registerSupportDiagnosticRoutes } from './http/supportDiagnosticRoutes.ts';
 import { StatsService } from './services/stats.ts';
 import { OpsService } from './services/ops.ts';
 import { OnsiteService } from './services/onsite.ts';
@@ -68,6 +69,8 @@ import { WarrantyRecourseService } from './services/warrantyRecourse.ts';
 import { checkAppealToken } from './services/auth.ts';
 import { normalizePhone, sha256 } from './util.ts';
 import { Raw } from './http/router.ts';
+import { registerOrderPartsRecommendationRoutes } from './http/orderPartsRecommendationRoutes.ts';
+import { OrderPartsRecommendations } from './services/orderPartsRecommendations.ts';
 import { PaymentsService } from './payments/service.ts';
 import { TochkaInvoiceClient } from './payments/tochkaInvoices.ts';
 import { TochkaInvoiceWorkflow } from './payments/tochkaInvoiceWorkflow.ts';
@@ -92,6 +95,9 @@ export interface Deps {
   now?: () => Date;
   /** Server-controlled route ETA, never supplied by a performer or a client. */
   verifiedRoadEta?: VerifiedRoadEta;
+  supportDiagnosticsEnabled?: boolean;
+  /** Explicit server-side pilot opt-in; disabled in the existing runtime. */
+  orderPartsRecommendationsEnabled?: boolean;
   /** Explicit isolated application opt-in; production entrypoint remains disabled. */
   stoRepairRevisionsEnabled?: boolean;
   /** Explicit approved policy and schema attestation; absent by default. */
@@ -595,12 +601,26 @@ export function createApp(d: Deps) {
   });
   r.get('/api/tech/codes', ['master','service','admin','moderator'], (c: AuthedCtx) =>
     trakbot.expertLookup(c.user, c.query.get('q') ?? ''));
+  r.get('/api/support/technical-capability',true,async(c:AuthedCtx)=>{
+    if(c.query.toString()!=='')throw bad('invalid_technical_report_query');
+    if(d.supportDiagnosticsEnabled!==true||d.db.driver!=='pg'||c.user.status!=='active')return {enabled:false};
+    const live=await d.db.one(`select id from users where id=$1 and status='active'
+      and deleted_at is null and delete_requested_at is null and admin_preview_until is null`,[c.user.id]);
+    return {enabled:!!live};
+  });
+  if(d.supportDiagnosticsEnabled===true&&d.db.driver==='pg'){
+    registerSupportDiagnosticRoutes(r,d.db);
+    r.post('/api/support/technical-report',true,(c:AuthedCtx)=>{
+      if(c.query.toString()!=='')throw bad('invalid_technical_report_query');
+      return support.openTechnicalReport(c.user,c.body);
+    });
+  }
   r.get('/api/support/topics', false, () => TOPICS);
   r.get('/api/support', true, (c: AuthedCtx) => support.mine(c.user));
   r.post('/api/support', true, (c: AuthedCtx) => support.open(c.user, parse(z.object({
     topic: z.string().min(2).max(80), text: z.string().min(1).max(2000), orderId: z.string().uuid().optional(), ledgerEntryId: z.number().int().positive().optional(),
   }), c.body)));
-  r.get('/api/support/:id', true, (c: AuthedCtx) => support.thread(c.user, c.params.id));
+  r.get('/api/support/:id', true, (c: AuthedCtx) => support.thread(c.user, c.params.id, d.supportDiagnosticsEnabled === true));
   r.post('/api/support/:id/messages', true, (c: AuthedCtx) => support.post(c.user, c.params.id, parse(z.object({ body: z.string().min(1).max(2000) }), c.body).body));
   r.post('/api/support/:id/close', true, (c: AuthedCtx) => support.close(c.user, c.params.id));
   r.get('/api/live', true, () => stats.live());
@@ -1424,10 +1444,16 @@ export function createApp(d: Deps) {
   r.put('/api/my-performers/:id', true, (c: AuthedCtx) => orders.setPref(c.user, c.params.id, parse(z.object({ pref: z.enum(['fav', 'hide']).nullable() }), c.body).pref));
   r.get('/api/orders', true, (c: AuthedCtx) =>
     orders.list(c.user, c.query.get('as') === 'performer' ? 'performer' : 'client', c.query.get('status') ?? undefined));
+  const orderPartsRecommendations = d.orderPartsRecommendationsEnabled === true && d.db.driver === 'pg'
+    ? new OrderPartsRecommendations(d.db) : null;
+  if (orderPartsRecommendations) registerOrderPartsRecommendationRoutes(r, orderPartsRecommendations);
   r.get('/api/orders/:id', true, async (c: AuthedCtx) => {
     const view=await orders.view(c.user,c.params.id);
+    const partsRole = view.you === 'client' ? 'payer' : view.you === 'performer' ? 'master' : null;
+    const partsRecommendationsAvailable = orderPartsRecommendations !== null && partsRole !== null && await orderPartsRecommendations.available(c.user,c.params.id,partsRole);
     // Route availability only, not authorization. Each operation still checks live scope.
     return {...view,
+      ...(orderPartsRecommendations ? {partsRecommendationsAvailable} : {}),
       roadConnectivityAvailable:roadConnectivityRegistered&&view.you==='client',
       roadConnectivitySharingAvailable:roadConnectivitySharingRegistered&&(view.you==='client'||view.you==='performer')};
   });
@@ -1895,6 +1921,7 @@ export function createApp(d: Deps) {
     if (url.pathname.startsWith('/api/me/mini-') || url.pathname.startsWith('/api/admin/mini-subscriptions') || url.pathname.startsWith('/api/mini/subscription') || url.pathname==='/api/mini/garage' || url.pathname==='/api/mini/trailers' || url.pathname==='/api/mini/orders' || url.pathname.startsWith('/api/mini/private-reports')) cors['cache-control'] = 'no-store';
     if (url.pathname.startsWith('/api/admin/mini-research')) cors['cache-control'] = 'no-store';
     if (url.pathname === '/api/admin/users/primary-insurer-invite') cors['cache-control'] = 'no-store';
+    if (/^\/api\/orders\/[^/]+\/parts-recommendation(?:\/|$)/.test(url.pathname)) cors['cache-control'] = 'no-store';
     try {
       const m = r.match(req.method ?? 'GET', url.pathname);
       if (!m) throw notFound('Нет такого адреса');
