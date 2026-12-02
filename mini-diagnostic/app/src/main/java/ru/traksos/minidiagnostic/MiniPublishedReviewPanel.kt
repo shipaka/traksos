@@ -19,7 +19,7 @@ import android.util.Base64
 // Restrict each lookup to exactly one source on the current capture.
 object MiniPublishedManualContext {
     fun create(source:String,kind:String,make:String,model:String,year:String,generation:String,variant:String,system:String):Pair<Int,MiniPublishedVehicle>? {
-        val sa=source.trim().toIntOrNull()?.takeIf{it in 0..253}?:return null
+        val sa=source.trim().takeIf{it.matches(Regex("[0-9]{1,3}"))}?.toIntOrNull()?.takeIf{it in 0..253}?:return null
         val y=year.trim().takeIf{it.matches(Regex("[0-9]{4}"))}?.toIntOrNull()?.takeIf{it in 1980..2100}?:return null
         val fields=listOf(make.trim(),model.trim(),variant.trim(),system.trim())
         val gen=generation.trim().ifEmpty{null}
