@@ -22,8 +22,8 @@ const boundary = z.object({
 // Observed posting registers are deliberately separate from canonical repair allocations.
 // A null total means no matching posting, not zero spend. Do not combine registers.
 const register = z.object({count:z.number().int().min(0).max(10000),
-  grossKopecks:z.string().regex(/^(0|[1-9]\\d{0,29})$/).nullable(),
-  refundKopecks:z.string().regex(/^(0|[1-9]\\d{0,29})$/).nullable(),
+  grossKopecks:z.string().regex(/^(0|[1-9]\d{0,29})$/).nullable(),
+  refundKopecks:z.string().regex(/^(0|[1-9]\d{0,29})$/).nullable(),
 }).strict().refine(v=>v.count===0?v.grossKopecks===null&&v.refundKopecks===null:
   v.grossKopecks!==null&&v.refundKopecks!==null&&BigInt(v.grossKopecks)+BigInt(v.refundKopecks)>0n);
 const postedRegisters = z.object({technicalOrders:register,workshop:register}).strict();
