@@ -16,17 +16,17 @@ const confirmationOK=(x:unknown):x is string=>typeof x==='string'&&/^[A-Za-z0-9_
  * A decision consumes the local reviewed snapshot before any await. The
  * next decision needs an explicit fresh read even after network failure. */
 export function createConsultTariffAdminTransport(d:Deps,enabled=false){
-  let busy=false,saved:{scope:string;value:TariffReview}|null=null;
+  let busy=false,epoch=0,saved:{scope:string;value:TariffReview}|null=null;
   const current=()=>enabled&&d.active()?grantKey(d.currentGrant()):null;
   return {
     async read():Promise<unknown>{
       if(busy)return unknown();
       saved=null;
       const scope=current();if(!scope)return unknown();
-      busy=true;
+      busy=true;const ticket=epoch;
       try{
         const value=decodeTariffReview(await d.post(reviewPath,{}));
-        if(!value||current()!==scope)return unknown();
+        if(!value||ticket!==epoch||current()!==scope)return unknown();
         saved={scope,value};return value;
       }catch{return unknown();}finally{busy=false;}
     },
@@ -35,15 +35,15 @@ export function createConsultTariffAdminTransport(d:Deps,enabled=false){
       const scope=current(),g=d.currentGrant(),snapshot=saved;
       if(!scope||!snapshot||snapshot.scope!==scope||confirmed!==true||!review||
          !sameReview(review,snapshot.value.review)||!decisionKey(g,snapshot.value,decision))return unknown();
-      busy=true;saved=null;
+      busy=true;saved=null;const ticket=epoch;
       const stable=snapshot.value.review;
       try{
         const confirmation=await d.confirm(stable,decision);
-        if(!confirmationOK(confirmation)||current()!==scope)return unknown();
+        if(!confirmationOK(confirmation)||ticket!==epoch||current()!==scope)return unknown();
         const result=await d.post(decisionPath,{review:stable,decision,confirmed:true,confirmation});
-        return current()===scope&&recordedDecision(result,snapshot.value,decision)?result:unknown();
+        return ticket===epoch&&current()===scope&&recordedDecision(result,snapshot.value,decision)?result:unknown();
       }catch{return unknown();}finally{busy=false;}
     },
-    invalidate(){saved=null;}
+    invalidate(){epoch++;saved=null;}
   };
 }

@@ -33,3 +33,10 @@ test('network error discards reviewed snapshot; explicit invalidation also block
   assert.deepEqual(await f.t.decide(review,'approve',true),{kind:'unknown'});assert.equal(f.calls.length,2);
   const g=fixture();await g.t.read();g.t.invalidate();assert.deepEqual(await g.t.decide(review,'approve',true),{kind:'unknown'});assert.equal(g.calls.length,1);
 });
+
+test('invalidation during pending confirmation prevents sending decision even if scope returns',async()=>{
+  const f=fixture();await f.t.read();
+  f.onConfirm(()=>f.t.invalidate());
+  assert.deepEqual(await f.t.decide(review,'approve',true),{kind:'unknown'});
+  assert.equal(f.calls.length,1);
+});

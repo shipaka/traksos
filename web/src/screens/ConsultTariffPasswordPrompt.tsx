@@ -1,27 +1,17 @@
 import {useEffect,useMemo,useRef,useState} from 'react';
 import {API_URL,getToken} from '../api.ts';
+import {consultTariffOriginAllowed,createConsultTariffSecurePost} from './consultTariffSecurePost.ts';
 import {useMe} from '../ui.tsx';
 import {grantKey,type AdminTariffGrant} from './consultTariffAdminView.ts';
-import {createConsultTariffPasswordFlow,TARIFF_PASSWORD_PATH,type PasswordPromptView} from './consultTariffPasswordFlow.ts';
+import {createConsultTariffPasswordFlow,type PasswordPromptView} from './consultTariffPasswordFlow.ts';
 
-function secureOrigin(){
-  try{return location.protocol==='https:'&&new URL(API_URL||location.origin,location.origin).origin===location.origin&&
-    sessionStorage.getItem('traksos.sandboxMode')!=='1';}catch{return false;}
+const sandbox=()=>sessionStorage.getItem('traksos.sandboxMode')==='1';
+export function consultTariffSecureOrigin(){
+  try{return consultTariffOriginAllowed(location.origin,API_URL,sandbox());}catch{return false;}
 }
-/** Purpose-specific canonical-bearer POST: same-origin HTTPS only, no redirect,
- * no retries, no cookie auth, no response error data or credential logging. */
-async function passwordPost(path:string,body:unknown):Promise<unknown>{
-  const token=getToken();
-  if(path!==TARIFF_PASSWORD_PATH||!token||!secureOrigin())return null;
-  const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),30000);
-  try{
-    const r=await fetch(path,{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+token},
-      body:JSON.stringify(body),cache:'no-store',credentials:'omit',redirect:'error',signal:abort.signal});
-    if(!r.ok||getToken()!==token)return null;
-    const value:unknown=await r.json();
-    return !abort.signal.aborted&&getToken()===token&&secureOrigin()?value:null;
-  }catch{return null;}finally{clearTimeout(timer);}
-}
+export const consultTariffBrowserPost=createConsultTariffSecurePost({origin:()=>location.origin,apiBase:()=>API_URL,sandbox,token:getToken,
+  fetch:(url,init)=>fetch(url,init)});
+
 type Props=Readonly<{enabled?:boolean;grant:AdminTariffGrant|null;currentGrant:()=>AdminTariffGrant|null}>;
 /** Mount only in the authenticated admin root. Pass confirm to S transport and
  * render prompt next to R panel. Parent must change generation on logout,
@@ -35,8 +25,8 @@ export function useConsultTariffPasswordPrompt(props:Props){
     return p.enabled===true&&g&&m?.id===g.actorId&&m.roles.length===1&&m.roles[0]==='admin'&&
       grantKey(g)===grantKey(p.currentGrant())&&!!getToken()?g:null;
   }
-  const active=()=>alive.current&&secureOrigin()&&document.visibilityState==='visible'&&navigator.onLine&&!!grant();
-  const flow=useMemo(()=>createConsultTariffPasswordFlow({currentGrant:grant,active,post:passwordPost,changed:v=>{
+  const active=()=>alive.current&&consultTariffSecureOrigin()&&document.visibilityState==='visible'&&navigator.onLine&&!!grant();
+  const flow=useMemo(()=>createConsultTariffPasswordFlow({currentGrant:grant,active,post:consultTariffBrowserPost,changed:v=>{
     if(input.current)input.current.value='';
     if(alive.current)setView(v);
   }},true),[]);
