@@ -31,7 +31,7 @@ function manifest(raw:unknown):readonly Readonly<Vehicle>[]|null{
   out.sort((a,b)=>a.vehicleId<b.vehicleId?-1:a.vehicleId>b.vehicleId?1:0);
   return Object.freeze(out);
 }
-function decode(raw:Row|undefined,c:LeaseCalendarSession,org:string):LeasePreferenceApproval|null{
+function decode(raw:Row|undefined,c:Pick<LeaseCalendarSession,'actorId'>,org:string):LeasePreferenceApproval|null{
   if(!raw||raw.organization_id!==org||raw.recipient_id!==c.actorId||
     !uuid(raw.authority_epoch)||!uuid(raw.grant_revision)||!uuid(raw.membership_id)||!id(raw.approval_evidence_id))return null;
   const vehicles=manifest(raw.vehicle_manifest);
@@ -95,3 +95,7 @@ export function createFleetLeasePreferenceGrantPolicy(boundary:Pick<LeasePrefere
     }
   };
 }
+
+// Shared immutable ledger codec for the internal lifecycle writer.
+export {columns as leasePreferenceApprovalColumns,decode as decodeLeasePreferenceApproval,equal as equalLeasePreferenceApproval};
+export type {Row as LeasePreferenceApprovalRow};
