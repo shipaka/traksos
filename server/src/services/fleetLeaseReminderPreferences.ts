@@ -47,10 +47,13 @@ export async function readLockedLeaseReminderPolicy(q:Queryable,s:LeasePreferenc
 export type LeasePreferenceResult=
   | {status:'saved'|'conflict';value:LeasePreferenceView}
   | {status:'unavailable'};
+/** Pure request-bound check, called under canonical locks. Must not open
+ * another transaction or derive authorization from the supplied scope. */
+export type LeasePreferenceWriteFence=(caller:LeaseCalendarSession,scope:LeasePreferenceScope,expectedRevision:string|null)=>boolean;
 /** expectedScope comes from independent server-issued intent/capability,
  * NOT client request fields. Prevent an old command crossing an epoch. */
 export async function saveLeaseReminderPreferences(db:Db,caller:LeaseCalendarSession,
-  expectedScope:LeasePreferenceScope,command:LeasePreferenceCommand,authority:LeasePreferenceAuthority):Promise<LeasePreferenceResult>{
+  expectedScope:LeasePreferenceScope,command:LeasePreferenceCommand,authority:LeasePreferenceAuthority,writeFence?:LeasePreferenceWriteFence):Promise<LeasePreferenceResult>{
   const unavailable={status:'unavailable'} as const;
   if(db.driver!=='pg'||!caller||!uuid(caller.actorId)||! /^[0-9a-f]{64}$/.test(caller.sessionHash)||
     !validScope(expectedScope)||expectedScope.recipientId!==caller.actorId||!command||
@@ -68,6 +71,7 @@ export async function saveLeaseReminderPreferences(db:Db,caller:LeaseCalendarSes
         s.recipientId!==expected.recipientId)return unavailable;
       const scope={...s},previous=await load(q,scope,true),view=visible(previous,scope);
       if(await authority.stillCurrent(q,{...c},{...scope})!==true)return unavailable;
+      if(writeFence&&writeFence({...c},{...scope},wanted)!==true)return unavailable;
       if(view.revision!==wanted)return {status:'conflict' as const,value:view};
       const params=[scope.organizationId,scope.recipientId,scope.authorityEpoch,revision,enabled,leadDays];
       const sql=previous?`update fleet_lease_reminder_preferences set authority_epoch=$3,revision=$4::uuid,
@@ -81,6 +85,7 @@ export async function saveLeaseReminderPreferences(db:Db,caller:LeaseCalendarSes
         rows[0]!.authority_epoch!==scope.authorityEpoch||rows[0]!.enabled!==enabled||
         JSON.stringify(rows[0]!.lead_days)!==JSON.stringify(leadDays))throw Error('preference write unconfirmed');
       if(await authority.stillCurrent(q,{...c},{...scope})!==true)throw Error('preference authority changed');
+      if(writeFence&&writeFence({...c},{...scope},wanted)!==true)throw Error('preference intent expired or revoked');
       return {status:'saved' as const,value:visible(rows[0]!,scope)};
     });
   }catch{return unavailable;}
