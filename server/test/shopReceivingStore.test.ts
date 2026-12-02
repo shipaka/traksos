@@ -156,3 +156,17 @@ test('intervening receiving history change rejects prepared write',async()=>{
   await assert.rejects(p.append(x.custody,x.scope,x.command,x.binding),status(409));
   assert.equal(f.rows.length,2);
 });
+
+test('historical receiving inspection is positive only, does not append or imply stock confirmation',async()=>{
+  const f=fixture(true),h='Bearer token';await f.store.append(actor,h,cmd);
+  assert.equal(await f.store.inspectStockedReturn(f.q,actor,h,returnCmd),null);
+  const p=await f.store.prepareStockedReturn(f.q,actor,h,returnCmd),x=pair(p.context);
+  await p.append(x.custody,x.scope,x.command,x.binding);
+  const result=await f.store.inspectStockedReturn(f.q,actor,h,returnCmd);
+  assert.equal(result?.returnEventId,returnCmd.requestId);assert.equal(result?.observedQuantity,2);
+  assert.equal(result?.sourceEventId,cmd.requestId);assert.equal(result?.requestHash,receivingDigest(returnCmd));
+  assert.equal(await f.store.inspectStockedReturn(f.q,actor,h,{...returnCmd,
+    observation:{...returnCmd.observation,quantity:2}}),null);
+  assert.equal(f.rows.length,2);
+  f.revoke();await assert.rejects(f.store.inspectStockedReturn(f.q,actor,h,returnCmd),status(403));
+});
