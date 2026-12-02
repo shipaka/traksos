@@ -1,5 +1,5 @@
 import type { Db,Queryable } from '../db/index.ts';
-import { canonicalDtc,dtcRevision,type DtcContent,type DtcApplicability } from './sharedDtcCatalog.ts';
+import { canonicalDtc,dtcRevision,isDeferredScopedDtc,type DtcContent,type DtcApplicability } from './sharedDtcCatalog.ts';
 type CanonicalRow=Omit<DtcContent,'applicability'>;
 type Link={canonical_protocol:string;canonical_make:string;canonical_ecu:string;canonical_code:string};
 interface Input {
@@ -46,6 +46,7 @@ async function plan(q:Queryable,input:ReturnType<typeof normalizePublication>,lo
   const key=[link.canonical_protocol,link.canonical_make,link.canonical_ecu,link.canonical_code];
   const row=await q.one<CanonicalRow>('select protocol,make,ecu,code,title_en,title_ru,detail_en,detail_ru,source_url,source_license,review_state from diagnostic_codes where protocol=$1 and make=$2 and ecu=$3 and code=$4'+(lock?' for update':''),key);
   if(!row||row.review_state!=='unverified')throw Error('Unpublished canonical record required');
+  if(isDeferredScopedDtc(row))throw Error('Scoped deferred code requires exact ECU publication gate');
   if(!row.title_en.trim()||!row.title_ru?.trim()||!row.source_license.trim())throw Error('Reviewed bilingual titles and licence required');
   https(row.source_url);
   const old=await q.one('select code from diagnostic_code_publication where protocol=$1 and make=$2 and ecu=$3 and code=$4',key);
