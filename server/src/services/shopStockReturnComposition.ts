@@ -11,7 +11,7 @@ const scopeSchema=z.object({organizationId:id,skuId:id}).strict();
 const actionSchema=z.object({kind:z.literal('supplier_returned'),stockReceiptEventId:id,returnRef:id,
   quantity:qty,reason:z.string().min(1).max(2000).refine(v=>v===v.trim())}).strict();
 const commandSchema=z.object({eventId:id,expectedVersion:z.number().int().min(1).max(9999),action:actionSchema}).strict();
-const inputSchema=z.object({scope:scopeSchema,stock:commandSchema,receiving:receivingAppendInput}).strict();
+export const stockReturnPairInput=z.object({scope:scopeSchema,stock:commandSchema,receiving:receivingAppendInput}).strict();
 const projection=scopeSchema.extend({version:n,initialized:z.literal(true),onHand:n,reserved:n,quarantine:n,available:n}).strip();
 const source=z.object({kind:z.literal('received'),receiptRef:id,quantity:qty,reason:z.string().min(1).max(2000)}).strict();
 const custodyTotals=z.object({stockReceiptRef:id,stockOnHand:n,stockReserved:n,stockQuarantine:n,stockVersion:n});
@@ -20,7 +20,7 @@ type Action=z.infer<typeof actionSchema>;
 type Command=z.infer<typeof commandSchema>;
 type Stock=z.infer<typeof projection>;
 type Prepared=Awaited<ReturnType<ShopReceivingStore['prepareStockedReturn']>>;
-type Input=z.infer<typeof inputSchema>;
+type Input=z.infer<typeof stockReturnPairInput>;
 type Receipt={orderId:string;receivingEventId:string;receivingVersion:number;stockEventId:string;stockVersion:number};
 const sameScope=(raw:unknown,s:Scope)=>{const p=scopeSchema.safeParse(raw);return p.success&&p.data.organizationId===s.organizationId&&p.data.skuId===s.skuId;};
 const sameAction=(raw:unknown,a:Action)=>{const p=actionSchema.safeParse(raw);return p.success&&Object.entries(a).every(([k,v])=>p.data[k as keyof Action]===v);};
@@ -78,7 +78,7 @@ export class ShopStockReturnComposition{
     private readonly host:ReturnStockHost,private readonly enabled=false){}
   async append(actor:AuthUser,authorization:string|undefined,raw:unknown):Promise<Receipt>{
     if(!this.enabled||this.db.driver!=='pg'||actor.status!=='active'||!id.safeParse(actor.id).success)deny();
-    const p=inputSchema.safeParse(raw);
+    const p=stockReturnPairInput.safeParse(raw);
     if(!p.success||p.data.receiving.observation.kind!=='return'||
       p.data.receiving.observation.quantity!==p.data.stock.action.quantity)throw bad('invalid_supplier_return_pair');
     const input=p.data,s=input.scope,c=input.stock;
