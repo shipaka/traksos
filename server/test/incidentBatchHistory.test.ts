@@ -1,0 +1,23 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {config} from '../src/config.ts';
+import type {Db,Queryable} from '../src/db/index.ts';
+import {batchJournalDigest} from '../src/services/incidentRecoveryBatchJournal.ts';
+import {incidentBatchTerminalEvidence} from '../src/services/incidentRecoveryBatchRun.ts';
+import {decodeIncidentBatchHistory,inspectIncidentBatchHistory,inspectIncidentAuthorityEpoch} from '../src/ops/incidentBatchHistory.ts';
+const input={requestId:'11111111-1111-1111-1111-111111111111',limit:5,cursor:null};
+const a='a'.repeat(64),digest=batchJournalDigest(input)!;
+const page={status:'complete_page',observed:1,counts:{notified:1,alreadyNotified:0,notDue:0,stale:0,unavailable:0,uncertain:0},next:null,scanExhausted:true};
+const e=incidentBatchTerminalEvidence(input,page)!;
+const marker=(id:string,phase:string,resultDigest:string|null=null)=>({id,action:'owner.incident.batch_journal.v1',data:{requestId:input.requestId,digest,authorityDigest:a,phase,resultDigest}});
+const reserved=marker('1','reserved'),dispatched=marker('2','dispatched'),confirmed=marker('4','confirmed',e.resultDigest);
+const evidence={id:'3',action:'owner.incident.batch_terminal.v1',data:{input,authorityDigest:a,requestDigest:digest,resultDigest:e.resultDigest,page}};
+const p={enabled:true,database:'traksos',operatorLogin:'operator',operatorOid:'10001',deploymentId:input.requestId,ownerId:'22222222-2222-2222-2222-222222222222'};
+const epoch={epoch:'33333333-3333-3333-3333-333333333333',sessionHash:'b'.repeat(64),mode:'run' as const};
+function fixture(rows:unknown[],pins=true){let calls=0;const q={one:async()=>({ok:pins}),query:async(sql:string)=>{if(sql.includes('inspect_')){calls++;return rows;}return [];}} as unknown as Queryable;return {db:{driver:'pg',tx:async(fn:(q:Queryable)=>Promise<unknown>)=>fn(q)} as unknown as Db,calls:()=>calls};}
+test('exact confirmed request includes independently counted notice evidence',()=>{assert.deepEqual(decodeIncidentBatchHistory(input,{events:[reserved,dispatched,evidence,confirmed],notice_count:1}),{status:'observed',requestId:input.requestId,phase:'confirmed',evidencePresent:true,noticeCount:1,next:'manual_review_only'});});
+test('unsettled history is observation and cannot infer nonexecution',()=>{assert.deepEqual(decodeIncidentBatchHistory(input,{events:[reserved,dispatched],notice_count:2}),{status:'observed',requestId:input.requestId,phase:'dispatched',evidencePresent:false,noticeCount:2,next:'manual_review_only'});assert.deepEqual(decodeIncidentBatchHistory(input,{events:[],notice_count:0}),{status:'not_observed',requestId:input.requestId});});
+test('mismatched command, digest, order and notification count are denied',()=>{for(const r of [{events:[reserved,dispatched,evidence,confirmed],notice_count:0},{events:[reserved,dispatched,confirmed],notice_count:1},{events:[dispatched,reserved],notice_count:0},{events:[reserved,marker('2','not_dispatched')],notice_count:1},{events:[reserved,{...dispatched,data:{...dispatched.data,digest:'c'.repeat(64)}}],notice_count:0}])assert.deepEqual(decodeIncidentBatchHistory(input,r),{status:'unavailable'});assert.deepEqual(decodeIncidentBatchHistory({...input,limit:4},{events:[reserved],notice_count:0}),{status:'unavailable'});});
+test('protected operator read requires exact principal and one response',async()=>{if(config.sandboxInstance)return;const f=fixture([{events:[reserved],notice_count:0}],false);assert.deepEqual(await inspectIncidentBatchHistory(f.db,p,input),{status:'unavailable'});assert.equal(f.calls(),0);assert.deepEqual(await inspectIncidentBatchHistory(fixture([]).db,p,input),{status:'unavailable'});});
+test('authority receipt exposes durable revoked history, not active permission',async()=>{if(config.sandboxInstance)return;assert.deepEqual(await inspectIncidentAuthorityEpoch(fixture([{epoch:epoch.epoch,recorded:true,latest:false,revoked:true}]).db,p,epoch),{status:'observed',epoch:epoch.epoch,recorded:true,latest:false,revoked:true,next:'manual_review_only'});});
+test('foreign epoch or logically inconsistent authority receipt fails closed',async()=>{if(config.sandboxInstance)return;for(const row of [{epoch:input.requestId,recorded:true,latest:true,revoked:false},{epoch:epoch.epoch,recorded:false,latest:true,revoked:false},{epoch:epoch.epoch,recorded:false,latest:false,revoked:true}])assert.deepEqual(await inspectIncidentAuthorityEpoch(fixture([row]).db,p,epoch),{status:'unavailable'});});
