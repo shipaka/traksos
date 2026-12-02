@@ -71,6 +71,8 @@ import { assertRegionalTariff, CoverageError, REGIONAL_COVERAGE_NOTE } from './d
 import { defaultSettings } from './domain/defaults.ts';
 import { validStages, type VerifiedRoadEta } from './domain/progressiveSos.ts';
 import { config, isProd } from './config.ts';
+import { registerMiniResearch } from './services/miniResearch.ts';
+import { registerMiniSubscriptions } from './services/miniSubscriptions.ts';
 
 export interface Deps {
   db: Db;
@@ -170,6 +172,8 @@ export function createApp(d: Deps) {
   centers.onDispute = (p) => moderation.open({ kind: 'dispute', title: p.title, text: p.text, openedBy: p.userId, targetId: p.targetId, bookingId: p.bookingId, ticketId: p.ticketId, priority: 1 });
 
   const r = new Router();
+  registerMiniResearch(r,d.db);
+  registerMiniSubscriptions(r,d.db);
   // Public network coverage is opt-in, stationary-only and actually verified.
   // All existing entries default to private; no current mobile performer GPS.
   r.get('/api/public/partner-map', false, () => publicPartnerMap.list());
@@ -872,7 +876,7 @@ export function createApp(d: Deps) {
     return orders.create(c.user, parse(z.object({
     service: z.string(), isSos: z.boolean().optional(), problem: z.string().max(40).optional(), description: z.string().max(1000).optional(),
     address: z.string().max(300).optional(), lat: z.number().optional(), lng: z.number().optional(), zoneId: z.string().default('phone'), regionId: z.enum(['spb', 'lo', 'other']).optional(), city: z.string().max(120).optional(),
-    tier: z.enum(['eco', 'comfort', 'pro']).optional(), vehicleId: z.string().uuid().optional(), brand: z.string().max(40).optional(),
+    tier: z.enum(['eco', 'comfort', 'pro']).optional(), vehicleId: z.string().uuid().optional(), garageTrailerId:z.string().uuid().optional(), brand: z.string().max(40).optional(),
     model: z.string().max(40).optional(), year: z.number().int().min(1950).max(2100).optional(),
     groupTrip: z.boolean().optional(), night: z.boolean().optional(), paymentMethod: z.enum(['cash', 'online', 'invoice']).optional(),
     destination: z.string().max(300).optional(), cargo: z.enum(['tractor', 'semitrailer', 'coupling', 'truck12', 'bus', 'special']).optional(),
@@ -998,14 +1002,16 @@ export function createApp(d: Deps) {
   r.get('/api/shop/history', true, (c: AuthedCtx) => {
     const vehicleId = c.query.get('vehicleId');
     if (vehicleId && !z.string().uuid().safeParse(vehicleId).success) throw bad('bad_vehicle', 'Неверная машина');
-    return shop.history(c.user, vehicleId, Number(c.query.get('page') ?? '0'));
+    const trailerId=c.query.get('trailerId');
+    if(trailerId&&!z.string().uuid().safeParse(trailerId).success)throw bad('bad_trailer');
+    return shop.history(c.user, vehicleId, Number(c.query.get('page') ?? '0'),trailerId);
   });
   r.get('/api/shop/products/:id/photo', false, async (c: Ctx) => { const f = await shop.photo(c.params.id); return new Raw(f.mime, f.body, { 'cache-control': 'public, max-age=86400' }); });
   r.post('/api/shop/orders', true, (c: AuthedCtx) => shop.order(c.user, parse(z.object({
     items: z.array(z.object({ productId: z.string().uuid(), qty: z.number().int().min(1).max(99) })).min(1).max(50),
     delivery: z.enum(['pickup', 'delivery', 'master']), address: z.string().max(300).nullable().optional(), orderId: z.string().uuid().nullable().optional(),
     payment: z.enum(['on_receipt', 'invoice']).optional(), comment: z.string().max(500).nullable().optional(),
-    vehicleId: z.string().uuid().nullable().optional(),
+    vehicleId: z.string().uuid().nullable().optional(),garageTrailerId:z.string().uuid().nullable().optional(),
   }), c.body)));
   r.get('/api/shop/orders', true, (c: AuthedCtx) => shop.myOrders(c.user));
   r.post('/api/shop/orders/:id/cancel', true, (c: AuthedCtx) => shop.cancelMine(c.user, c.params.id));
@@ -1341,7 +1347,7 @@ export function createApp(d: Deps) {
   r.post('/api/services/:id/book', true, (c: AuthedCtx) => {
     if (!c.user.roles.some((r) => ['client','driver'].includes(r))) throw forbidden('Для записи в СТО нужен клиентский аккаунт');
     return centers.book(c.user, c.params.id, parse(z.object({
-    vehicleId: z.string().uuid().nullable().optional(), need: z.string().max(20), day: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    vehicleId: z.string().uuid().nullable().optional(), garageTrailerId:z.string().uuid().nullable().optional(), need: z.string().max(20), day: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
     time: z.string().max(20).nullable().optional(), arrival: z.enum(['self', 'tow']).default('self'), comment: z.string().max(500).nullable().optional(),
     fromOrderId: z.string().uuid().nullable().optional(), caseOrderId: z.string().uuid().nullable().optional(),
      recommendationId: z.string().uuid().nullable().optional(),
@@ -1851,11 +1857,13 @@ export function createApp(d: Deps) {
     }
     if (req.method === 'OPTIONS') return send(res, 204, undefined, cors);
     const url = new URL(req.url ?? '/', 'http://x');
+    if (url.pathname.startsWith('/api/me/mini-') || url.pathname.startsWith('/api/admin/mini-subscriptions') || url.pathname.startsWith('/api/mini/subscription') || url.pathname==='/api/mini/garage' || url.pathname==='/api/mini/trailers' || url.pathname==='/api/mini/orders' || url.pathname.startsWith('/api/mini/private-reports')) cors['cache-control'] = 'no-store';
+    if (url.pathname.startsWith('/api/admin/mini-research')) cors['cache-control'] = 'no-store';
     if (url.pathname === '/api/admin/users/primary-insurer-invite') cors['cache-control'] = 'no-store';
     try {
       const m = r.match(req.method ?? 'GET', url.pathname);
       if (!m) throw notFound('Нет такого адреса');
-      const limit = url.pathname === '/api/performer/documents' || /^\/api\/insurance\/requests\/[^/]+\/policy$/.test(url.pathname)
+      const limit = url.pathname === '/api/mini/private-reports' ? 500000 : url.pathname === '/api/mini/research/events' ? 4096 : url.pathname === '/api/performer/documents' || /^\/api\/insurance\/requests\/[^/]+\/policy$/.test(url.pathname)
         ? 8_000_000 : /^\/api\/orders\/[^/]+\/photos$/.test(url.pathname)
           ? 2_200_000 : 1_000_000;
       const rawBody = ['POST', 'PUT', 'PATCH'].includes(req.method!) ? await readBody(req, limit) : '';
