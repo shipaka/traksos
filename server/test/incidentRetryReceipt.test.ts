@@ -7,7 +7,9 @@ const [correlationId,failureEventId,scheduleEventId,attemptEventId,resultEventId
   String(i+1).repeat(8)+'-1111-1111-1111-111111111111') as [string,string,string,string,string];
 const ref={correlationId,failureEventId,scheduleEventId,attemptEventId,resultEventId};
 const row={correlation_id:correlationId,component:'worker',operation_kind:'other',source_key:'diagnostics_cleanup',
-  started_at:new Date(1000),updated_at:new Date(4000),retry_not_before:null,outcome:'succeeded',disposition:'none',retries_completed:1};
+  started_at:new Date(1000),updated_at:new Date(4000),retry_not_before:null,outcome:'succeeded',disposition:'none',retries_completed:1,
+  retry_ref_failure_id:failureEventId,retry_ref_schedule_id:scheduleEventId,retry_ref_attempt_id:attemptEventId,
+  retry_ref_result_id:resultEventId,retry_ref_reserved_at:new Date(3000),retry_ref_consumed_at:new Date(3500)};
 const event=(id:string,ms:number,kind:string,reason:string)=>({event_id:id,correlation_id:correlationId,
   occurred_at:new Date(ms),event_kind:kind,reason_code:reason});
 const events=[
@@ -93,4 +95,13 @@ test('database and authority errors are generic unavailable, no retry',async()=>
   if(config.sandboxInstance)return;
   assert.deepEqual(await readIncidentRetryReceipt(fixture({fail:true}).db,policy,ref),{status:'unavailable'});
   assert.deepEqual(await readIncidentRetryReceipt(fixture().db,{...policy,authorizeLocked:async()=>{throw Error('secret');}},ref),{status:'unavailable'});
+});
+
+test('receipt requires the exact durable reference and consumed admission before execution',async()=>{
+  if(config.sandboxInstance)return;
+  for(const operation of [{...row,retry_ref_consumed_at:null},
+    {...row,retry_ref_attempt_id:resultEventId},{...row,retry_ref_reserved_at:new Date(3501)},
+    {...row,retry_ref_consumed_at:new Date(4001)},{...row,retry_ref_reserved_at:new Date(2000)}]){
+    assert.deepEqual(await readIncidentRetryReceipt(fixture({operation}).db,policy,ref),{status:'unconfirmed'});
+  }
 });
