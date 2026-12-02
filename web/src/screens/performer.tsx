@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { get, post, put, rub, onEvent } from '../api.ts';
+import { get, post, put, rub, onEvent, getToken } from '../api.ts';
+import { createCallSnapshotSync } from '../callSnapshotSync.ts';
 import { BRANDS, BRAND_LEVELS, LINE, SERVICES } from '../dict.ts';
 import { useLoad, useAction, useMe, go, Loading, Field, RubInput, Back, LiveStrip } from '../ui.tsx';
 import { native } from '../native.ts';
@@ -488,36 +489,89 @@ export function LocationSharing() {
 
 export function IncomingCall() {
   const { me } = useMe();
+  const token=getToken();
+  if (!me?.performer || !token) return null;
+  return <IncomingCallForAccount key={me.id+':'+me.performer.kind+':'+token} token={token}/>;
+}
+
+function IncomingCallForAccount({token}:{token:string}) {
   const toast = useToast();
   const [calls, setCalls] = useState<any[]>([]);
-  const isPerformer = !!me?.performer;
+  const syncRef=useRef<ReturnType<typeof createCallSnapshotSync>|null>(null);
 
   useEffect(() => {
-    if (!isPerformer) return;
-    const load = () => get('/api/performer/incoming').then((list) => setCalls(list.map(fromIncoming))).catch(() => {});
-    load();
+    const sync=createCallSnapshotSync(()=>getToken()===token);
+    syncRef.current=sync;
+    const remove=(orderId:string)=>{
+      sync.invalidate();
+      setCalls(c=>c.filter(x=>x.orderId!==orderId));
+    };
+    const load = async () => {
+      if (!sync.current()) return;
+      const ticket=sync.begin();
+      try {
+        const list=await get('/api/performer/incoming');
+        if (!sync.accepts(ticket)||!Array.isArray(list)) return;
+        const now=Date.now();
+        const incoming=list.filter(r=>typeof r?.order_id==='string'&&
+          Number.isFinite(Date.parse(r.ring_until))&&Date.parse(r.ring_until)>now).map(fromIncoming);
+        // Priority snapshot is not the auction catalogue; do not erase a
+        // separately delivered live auction merely because it is absent here.
+        setCalls(c=>[...incoming,...c.filter(x=>x.type==='auction'&&!incoming.some(r=>r.orderId===x.orderId))]);
+      } catch { /* next online/hello/visible event retries the read */ }
+    };
+    void load();
     const off = onEvent((e) => {
-      if (e.type === 'incoming_call' || e.type === 'auction') setCalls((c) => (c.some((x) => x.orderId === e.orderId) ? c : [...c, e]));
+      if (!sync.current()) return;
+      if ((e.type === 'incoming_call' || e.type === 'auction') &&
+          typeof e.orderId==='string' && Date.parse(e.ringUntil)>Date.now()) {
+        sync.invalidate();
+        setCalls(c=>c.some(x=>x.orderId===e.orderId)?c:[...c,e]);
+        void load();
+      }
       if (e.type === 'order' && e.status === 'lost') toast('Клиент выбрал другого исполнителя');
       if (e.type === 'order' && e.status === 'accepted' && !location.hash.includes(e.orderId)) { toast('Клиент выбрал вас'); go(`order/${e.orderId}`); }
-      if (e.type === 'call_missed' || (e.type === 'order' && e.status !== 'searching')) setCalls((c) => c.filter((x) => x.orderId !== e.orderId));
-      if (e.type === 'hello') load();
+      if (e.type === 'call_missed' || (e.type === 'order' && e.status !== 'searching')) {
+        remove(e.orderId);
+        void load();
+      }
+      if (e.type === 'hello') void load();
     });
-    const onVisible = () => document.visibilityState === 'visible' && load();
+    const onVisible = () => { if (document.visibilityState === 'visible') void load(); };
+    const onOnline = () => { void load(); };
+    const onOffline = () => {
+      if (!sync.current()) return;
+      sync.invalidate();
+      setCalls([]);
+    };
     document.addEventListener('visibilitychange', onVisible);
-    // Ответ с экрана блокировки или из уведомления — приложение уже отправило его на сервер
-    native.onCallAction((orderId, action, handled) => {
-      setCalls((c) => c.filter((x) => x.orderId !== orderId));
+    window.addEventListener('online',onOnline);
+    window.addEventListener('offline',onOffline);
+    // Native actions are never replayed by reconnect; only this live callback
+    // can initiate the existing foreground action.
+    const offNative=native.onCallAction((orderId, action, handled) => {
+      if (!sync.current()) return;
+      remove(orderId);
       if (handled) { if (action === 'accept') go(`order/${orderId}`); return; }
-      if (action === 'accept') post(`/api/orders/${orderId}/accept`).then(() => go(`order/${orderId}`)).catch(() => {});
+      if (action === 'accept') post(`/api/orders/${orderId}/accept`).then(() => {if(sync.current())go(`order/${orderId}`);}).catch(() => {});
       else post(`/api/orders/${orderId}/decline`).catch(() => {});
     });
-    return () => { off(); document.removeEventListener('visibilitychange', onVisible); };
-  }, [isPerformer]);
+    return () => {
+      sync.dispose();
+      off();
+      offNative();
+      document.removeEventListener('visibilitychange', onVisible);
+      window.removeEventListener('online',onOnline);
+      window.removeEventListener('offline',onOffline);
+    };
+  }, [token]);
 
   const call = calls[0];
-  if (!call) return null;
-  const close = () => setCalls((c) => c.filter((x) => x.orderId !== call.orderId));
+  if (!call || getToken()!==token) return null;
+  const close = () => {
+    syncRef.current?.invalidate();
+    setCalls(c=>c.filter(x=>x.orderId!==call.orderId));
+  };
   return call.type === 'auction'
     ? <AuctionCallScreen key={call.orderId} call={call} onClose={close} />
     : <CallScreen key={call.orderId} call={call} onClose={close} />;
