@@ -85,6 +85,8 @@ export class IncidentBatchCoordinator{
   private readonly grant:BatchGrant;
   private state:BatchState={status:'ready',page:null};
   private invalid=false;
+  private active=false;
+  isDrained(){return !this.active;}
   private readonly listeners=new Set<()=>void>();
   subscribe(listener:()=>void){this.listeners.add(listener);return ()=>{this.listeners.delete(listener);};}
   private publish(state:BatchState){this.state=state;for(const listener of [...this.listeners]){try{listener();}catch{/* UI cannot alter command outcome */}}}
@@ -102,10 +104,20 @@ export class IncidentBatchCoordinator{
   invalidate(){if(this.invalid)return;this.invalid=true;this.publish({status:'blocked',page:null});}
   private block(){this.publish({status:'blocked',page:null});return this.snapshot();}
   private accept(page:BatchPage){this.publish({status:page.scanExhausted?'done':'ready',page});return this.snapshot();}
+  async inspectPending():Promise<BatchState>{
+    if(!this.current()||this.active||this.state.status!=='ready')return this.snapshot();
+    this.active=true;this.publish({status:'busy',page:null});
+    try{
+      const saved=await this.deps.pending({...this.grant});
+      if(!this.current()||saved!==null)return this.block();
+      this.publish({status:'ready',page:null});return this.snapshot();
+    }catch{return this.block();}finally{this.active=false;}
+  }
   async dispatch(confirmed:boolean,limit:number):Promise<BatchState>{
-    if(!this.current()||this.state.status!=='ready'||confirmed!==true||
+    if(!this.current()||this.active||this.state.status!=='ready'||confirmed!==true||
       !Number.isInteger(limit)||limit<1||limit>25)return this.snapshot();
     const previous=this.state.page;
+    this.active=true;
     this.publish({status:'busy',page:null});
     try{
       const input=parseBatchInput({requestId:this.deps.newRequestId(),limit,cursor:previous?.next??null});
@@ -118,11 +130,12 @@ export class IncidentBatchCoordinator{
       if(!this.current()||!('counts' in result)||result.counts.uncertain>0)return this.block();
       if(await this.deps.clear({...this.grant},copy(input))!==true||!this.current())return this.block();
       return this.accept(result);
-    }catch{return this.block();}
+    }catch{return this.block();}finally{this.active=false;}
   }
   async recover():Promise<BatchState>{
-    if(!this.current()||this.state.status==='busy'||this.state.status==='done')return this.snapshot();
+    if(!this.current()||this.active||this.state.status==='busy'||this.state.status==='done')return this.snapshot();
     const previous=this.state;
+    this.active=true;
     this.publish({status:'busy',page:null});
     try{
       const saved=await this.deps.pending({...this.grant});
@@ -136,6 +149,6 @@ export class IncidentBatchCoordinator{
       if(result.status==='confirmed')return this.accept(result.page);
       // Do not guess the preceding cursor or automatically restart a cancelled scan.
       this.publish({status:'done',page:null});return this.snapshot();
-    }catch{return this.block();}
+    }catch{return this.block();}finally{this.active=false;}
   }
 }
