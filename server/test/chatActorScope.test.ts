@@ -83,7 +83,7 @@ function fixture(current:AuthUser|null,assignment:boolean){
 test('actual list denies stale owner role before reading messages',async()=>{
   const owner=user('owner',['client']);
   const f=fixture({...owner,roles:['insurer']},false);
-  await assert.rejects(f.service.list(owner,'order'),(e:any)=>e.status===403);
+  await assert.rejects(f.service.list(owner,'order',0,'a'.repeat(64)),(e:any)=>e.status===403);
   assert.deepEqual(f.counts(),{reads:0,assignments:0,writes:0});
   assert.ok(f.queries.some(sql=>sql.includes('deleted_at is null') &&
     sql.includes('admin_preview_until>clock_timestamp()') && sql.includes('for share')));
@@ -92,10 +92,10 @@ test('actual list denies stale owner role before reading messages',async()=>{
 test('actual post denies revoked assignment and changed performer role before insertion',async()=>{
   const driver=user('driver',['driver'],'owner');
   const d=fixture(driver,false);
-  await assert.rejects(d.service.post(driver,'order','synthetic'),(e:any)=>e.status===403);
+  await assert.rejects(d.service.post(driver,'order','synthetic','text','a'.repeat(64)),(e:any)=>e.status===403);
   assert.deepEqual(d.counts(),{reads:0,assignments:1,writes:0});
   const worker=user('worker',['master']);
   const p=fixture({...worker,roles:['client']},false);
-  await assert.rejects(p.service.post(worker,'order','synthetic'),(e:any)=>e.status===403);
+  await assert.rejects(p.service.post(worker,'order','synthetic','text','a'.repeat(64)),(e:any)=>e.status===403);
   assert.deepEqual(p.counts(),{reads:0,assignments:0,writes:0});
 });
