@@ -208,6 +208,10 @@ let wsRetryTimer: ReturnType<typeof setTimeout> | null = null;
 let wsProfileScope: string | null | undefined;
 let realtimeProfileEpoch = 0;
 export const getRealtimeProfileEpoch = () => realtimeProfileEpoch;
+// Private chat reads are allowed only after the root confirms the profile.
+// This local epoch is an invalidation key, not server-side authority.
+export const getRealtimeReadBinding = (): number | null =>
+  typeof wsProfileScope==='string' && token && navigator.onLine ? wsGeneration : null;
 export function setRealtimeProfileScope(scope: string | null) {
   if(wsProfileScope===scope)return;
   wsProfileScope=scope;
@@ -262,7 +266,7 @@ export function connectWs() {
     if(typeof ticket!=='string'||!/^[A-Za-z0-9_-]{43}$/.test(ticket))
       throw new Error('Invalid realtime ticket');
     const base=API_URL || location.origin;
-    const url=base.replace(/^http/,'ws')+'/ws?ticket='+encodeURIComponent(ticket);
+    const url=base.replace(/^http/,'ws')+'/ws?ticket='+encodeURIComponent(ticket)+'&hints=1';
     const socket=new WebSocket(url);
     ws=socket;
     let openedAt:number|null=null;
@@ -304,6 +308,7 @@ function invalidateWs(resetBackoff: boolean) {
   const previous=ws;
   ws=null;
   previous?.close();
+  window.dispatchEvent(new Event('traksos-realtime-scope'));
 }
 
 export function disconnectWs() {
