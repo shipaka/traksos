@@ -51,7 +51,7 @@ export class MasterNextWorkRoot{
    * Positive response establishes a bounded LOCAL hint grant for the same
    * completed order. T18 host uses this verified result directly within its
    * lease; earlier standalone T11 panel can perform another explicit read. */
-  async discover(completedOrderId:string,isCompletionCurrent:()=>boolean=()=>true):Promise<MasterHintGrant|null>{
+  async discover(completedOrderId:string,isCompletionCurrent:()=>boolean):Promise<MasterHintGrant|null>{
     const g=this.scope;
     const valid=()=>{try{return isCompletionCurrent()===true;}catch{return false;}};
     if(!g||!uuid(completedOrderId)||!this.live(g)||!valid())return null;
