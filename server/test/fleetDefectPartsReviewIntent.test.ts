@@ -13,15 +13,22 @@ function fixture(){
   const request={requestId:randomUUID(),previousId:null,selection,action:'review' as const};
   const review={...selection,ownerId:s.ownerId,vehicleId:s.vehicleId,sheetId:s.sheetId,revision:2,
     compatibility:'compatible' as const,compatibilityEvidenceId:'e1',mechanicConfirmation:{actorId:s.actorId,evidenceId:'m1'}};
-  const state={allowed:true,valid:true,expired:false,lateExpiry:false,used:false,version:'v1',approve:true,reads:0};
+  const state={allowed:true,valid:true,expired:false,lateExpiry:false,used:false,version:'v1',approve:true,reads:0,issueReads:0,inserts:0};
   let stored:unknown[]|undefined;
   const q={async one(sql:string,p:unknown[]){
     if(sql.includes('insert into')){
       assert.match(sql,/approval,created_at,expires_at/);
       assert.match(sql,/stamp.at,stamp.at\+interval '5 minutes'/);
-      stored=structuredClone(p);return {id:p[0]};
+      assert.match(sql,/on conflict \(organization_id,owner_id,vehicle_id,sheet_id,revision,actor_id,request_id\)/);
+      if(stored)return null;
+      stored=structuredClone(p);state.inserts++;return {id:p[0]};
     }
-    state.reads++;assert.ok(stored);
+    assert.ok(stored);
+    if(sql.includes('i.organization_id=$1')){
+      state.issueReads++;assert.deepEqual(p,stored.slice(1,11));
+      return state.expired||state.used?null:{id:stored[0],command_hash:stored[11],action:stored[12],approval:stored[13]};
+    }
+    state.reads++;
     if(sql.includes('not exists')){
       assert.deepEqual(p,stored.slice(0,11));
       return state.expired||state.used?null:{id:stored[0],command_hash:stored[11],action:stored[12],approval:stored[13]};
@@ -69,4 +76,31 @@ test('O no issuance from unauthorized, unverified or forged approval',async()=>{
   f.state.allowed=true;f.state.valid=false;await assert.rejects(f.issue(),denied);
   f.state.valid=true;f.review.vehicleId=randomUUID();await assert.rejects(f.issue(),denied);
   await assert.rejects(f.service.issue(f.q,f.s,f.h,{...f.request,review:f.review}));
+});
+
+const conflict=(e:unknown)=>e instanceof HttpError&&e.status===409;
+test('Q identical issue retry returns original intent without second write or expiry renewal',async()=>{
+  const f=fixture(),a=await f.issue(),b=await f.issue();
+  assert.deepEqual(b,a);assert.equal(f.state.inserts,1);assert.equal(f.state.issueReads,2);
+});
+test('Q expired or consumed request cannot be replaced by retry',async()=>{
+  for(const key of ['expired','used'] as const){
+    const f=fixture();await f.issue();f.state[key]=true;
+    await assert.rejects(f.issue(),conflict);assert.equal(f.state.inserts,1);
+  }
+});
+test('Q changed action or approval version cannot reuse request',async()=>{
+  const f=fixture();await f.issue();
+  await assert.rejects(f.issue('withdraw'),conflict);
+  f.state.version='v2';await assert.rejects(f.issue(),conflict);
+  assert.equal(f.state.inserts,1);
+});
+test('Q changed predecessor cannot reuse request',async()=>{
+  const f=fixture();await f.issue();
+  await assert.rejects(f.service.issue(f.q,f.s,f.h,{...f.request,previousId:randomUUID()}),conflict);
+  assert.equal(f.state.inserts,1);
+});
+test('Q revoked permission never discloses prior intent',async()=>{
+  const f=fixture();await f.issue();f.state.allowed=false;
+  await assert.rejects(f.issue(),denied);assert.equal(f.state.inserts,1);
 });
