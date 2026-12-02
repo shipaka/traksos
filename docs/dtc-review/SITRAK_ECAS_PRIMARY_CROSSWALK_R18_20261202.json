@@ -1,0 +1,320 @@
+{
+  "schema": "traksos.dtc.primary-source-crosswalk.v1",
+  "sourceBlobSha": "5eab927ee4c7b82b12d1671635f9962ddc44662e",
+  "registryBlobSha": "a14ee14d6b28cf6105ea694347a1a472ac49998b",
+  "reviewedAt": "2026-12-02",
+  "source": {
+    "issuer": "WABCO",
+    "documentId": "MM1315",
+    "url": "https://www.wabco-customercentre.com/catalog/docs/mm1315_web.pdf",
+    "scope": "OptiRide ECAS CAN II for buses and trucks, separate 12V and 24V tables",
+    "access": "public_document",
+    "reuseRights": "unconfirmed"
+  },
+  "summary": {
+    "rows": 12,
+    "reference24V": 11,
+    "reference12V": 1,
+    "publicationAllowed": 0,
+    "priorJournalConflictsMatched": 19
+  },
+  "rows": [
+    {
+      "sourceRow": 3667,
+      "rawIdentifier": {
+        "spn": "0x01",
+        "fmi": "0x05",
+        "dtc": null
+      },
+      "reference": {
+        "spn": 1,
+        "sid": 1,
+        "fmi": 5,
+        "voltage": 24,
+        "printedPage": 48
+      },
+      "finding": "numeric_pair_and_subject_correspondence_in_24v_reference",
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "remaining": [
+        "exact_sitrak_ecu_part_and_software",
+        "authorized_observation_of_identifier",
+        "reuse_permission"
+      ]
+    },
+    {
+      "sourceRow": 3668,
+      "rawIdentifier": {
+        "spn": "0x03",
+        "fmi": "0x05",
+        "dtc": null
+      },
+      "reference": {
+        "spn": 3,
+        "sid": 3,
+        "fmi": 5,
+        "voltage": 24,
+        "printedPage": 51
+      },
+      "finding": "numeric_pair_and_subject_correspondence_in_24v_reference",
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "remaining": [
+        "exact_sitrak_ecu_part_and_software",
+        "authorized_observation_of_identifier",
+        "reuse_permission"
+      ]
+    },
+    {
+      "sourceRow": 3669,
+      "rawIdentifier": {
+        "spn": "0x10",
+        "fmi": "0x05",
+        "dtc": null
+      },
+      "reference": {
+        "spn": 16,
+        "sid": 16,
+        "fmi": 5,
+        "voltage": 24,
+        "printedPage": 39
+      },
+      "finding": "numeric_pair_and_subject_correspondence_in_24v_reference",
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "remaining": [
+        "exact_sitrak_ecu_part_and_software",
+        "authorized_observation_of_identifier",
+        "reuse_permission"
+      ]
+    },
+    {
+      "sourceRow": 3670,
+      "rawIdentifier": {
+        "spn": "0x12",
+        "fmi": "0x02",
+        "dtc": null
+      },
+      "reference": {
+        "spn": 18,
+        "sid": 18,
+        "fmi": 2,
+        "voltage": 24,
+        "printedPage": 41
+      },
+      "finding": "numeric_pair_and_subject_correspondence_in_24v_reference",
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "remaining": [
+        "exact_sitrak_ecu_part_and_software",
+        "authorized_observation_of_identifier",
+        "reuse_permission"
+      ]
+    },
+    {
+      "sourceRow": 3671,
+      "rawIdentifier": {
+        "spn": "0x12",
+        "fmi": "0x05",
+        "dtc": null
+      },
+      "reference": {
+        "spn": 18,
+        "sid": 18,
+        "fmi": 5,
+        "voltage": 24,
+        "printedPage": 42
+      },
+      "finding": "numeric_pair_and_subject_correspondence_in_24v_reference",
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "remaining": [
+        "exact_sitrak_ecu_part_and_software",
+        "authorized_observation_of_identifier",
+        "reuse_permission"
+      ]
+    },
+    {
+      "sourceRow": 3672,
+      "rawIdentifier": {
+        "spn": "0x13",
+        "fmi": "0x02",
+        "dtc": null
+      },
+      "reference": {
+        "spn": 19,
+        "sid": 19,
+        "fmi": 2,
+        "voltage": 24,
+        "printedPage": 43
+      },
+      "finding": "numeric_pair_and_subject_correspondence_in_24v_reference",
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "remaining": [
+        "exact_sitrak_ecu_part_and_software",
+        "authorized_observation_of_identifier",
+        "reuse_permission"
+      ]
+    },
+    {
+      "sourceRow": 3673,
+      "rawIdentifier": {
+        "spn": "0x13",
+        "fmi": "0x05",
+        "dtc": null
+      },
+      "reference": {
+        "spn": 19,
+        "sid": 19,
+        "fmi": 5,
+        "voltage": 24,
+        "printedPage": 43
+      },
+      "finding": "numeric_pair_and_subject_correspondence_in_24v_reference",
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "remaining": [
+        "exact_sitrak_ecu_part_and_software",
+        "authorized_observation_of_identifier",
+        "reuse_permission"
+      ]
+    },
+    {
+      "sourceRow": 3674,
+      "rawIdentifier": {
+        "spn": "0x21",
+        "fmi": "0x0B",
+        "dtc": null
+      },
+      "reference": {
+        "spn": 274209,
+        "sid": 33,
+        "fmi": 11,
+        "voltage": 12,
+        "printedPage": 34
+      },
+      "finding": "same_sid_fmi_different_spn_in_12v_reference",
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "remaining": [
+        "exact_sitrak_ecu_part_and_software",
+        "authorized_observation_of_identifier",
+        "reuse_permission"
+      ]
+    },
+    {
+      "sourceRow": 3675,
+      "rawIdentifier": {
+        "spn": "0x22",
+        "fmi": "0x05",
+        "dtc": null
+      },
+      "reference": {
+        "spn": 34,
+        "sid": 34,
+        "fmi": 5,
+        "voltage": 24,
+        "printedPage": 62
+      },
+      "finding": "numeric_pair_and_subject_correspondence_in_24v_reference",
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "remaining": [
+        "exact_sitrak_ecu_part_and_software",
+        "authorized_observation_of_identifier",
+        "reuse_permission"
+      ]
+    },
+    {
+      "sourceRow": 3676,
+      "rawIdentifier": {
+        "spn": "0x28",
+        "fmi": "0x02",
+        "dtc": null
+      },
+      "reference": {
+        "spn": 40,
+        "sid": 40,
+        "fmi": 2,
+        "voltage": 24,
+        "printedPage": 36
+      },
+      "finding": "numeric_pair_and_subject_correspondence_in_24v_reference",
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "remaining": [
+        "exact_sitrak_ecu_part_and_software",
+        "authorized_observation_of_identifier",
+        "reuse_permission"
+      ]
+    },
+    {
+      "sourceRow": 3677,
+      "rawIdentifier": {
+        "spn": "0x3D",
+        "fmi": "0x09",
+        "dtc": null
+      },
+      "reference": {
+        "spn": 61,
+        "sid": 61,
+        "fmi": 9,
+        "voltage": 24,
+        "printedPage": 37
+      },
+      "finding": "numeric_pair_and_subject_correspondence_in_24v_reference",
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "remaining": [
+        "exact_sitrak_ecu_part_and_software",
+        "authorized_observation_of_identifier",
+        "reuse_permission"
+      ]
+    },
+    {
+      "sourceRow": 3678,
+      "rawIdentifier": {
+        "spn": "0x3E",
+        "fmi": "0x09",
+        "dtc": null
+      },
+      "reference": {
+        "spn": 62,
+        "sid": 62,
+        "fmi": 9,
+        "voltage": 24,
+        "printedPage": 37
+      },
+      "finding": "numeric_pair_and_subject_correspondence_in_24v_reference",
+      "canonicalKey": null,
+      "publicationAllowed": false,
+      "remaining": [
+        "exact_sitrak_ecu_part_and_software",
+        "authorized_observation_of_identifier",
+        "reuse_permission"
+      ]
+    }
+  ],
+  "priorJournalConflictRows": [
+    613,
+    614,
+    615,
+    617,
+    618,
+    619,
+    620,
+    621,
+    622,
+    623,
+    624,
+    625,
+    626,
+    627,
+    628,
+    629,
+    630,
+    632,
+    650
+  ]
+}
