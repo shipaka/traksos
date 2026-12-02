@@ -11,9 +11,10 @@ const instant=z.string().refine(v=>{
   const n=Date.parse(v);return Number.isFinite(n)&&new Date(n).toISOString()===v;
 });
 const action=z.enum(['issue','revoke']);
+const epoch=z.string().regex(/^[1-9][0-9]{0,18}$/).refine(v=>BigInt(v)<=9223372036854775807n);
 const schema=z.object({
-  format:z.literal('traksos-invoice-grant-approval-v1'),
-  deployment:opaque,authorityId:opaque,keyFingerprint:hash,
+  format:z.literal('traksos-invoice-grant-approval-v2'),
+  deployment:opaque,authorityId:opaque,keyFingerprint:hash,authorityEpoch:epoch,
   approvalId:uuid,scopeId:uuid,action,commandDigest:hash,
   issuedAt:instant,expiresAt:instant,
 }).strict();
@@ -74,15 +75,15 @@ export function createSignedInvoiceGrantApproval(config:InvoiceApprovalConfig|{e
     // A conflict never acknowledges success or extends the decision.
     const row=await q.one<{approvalId:string;commandDigest:string}>(`
       insert into counterparty_grant_approval_consumptions
-        (approval_id,deployment,authority_id,key_fingerprint,scope_id,action,command_digest,issued_at,expires_at)
-      select $1::uuid,$2,$3,$4,$5::uuid,$6,$7,$8::timestamptz,$9::timestamptz
+        (approval_id,deployment,authority_id,key_fingerprint,scope_id,action,command_digest,issued_at,expires_at,authority_epoch)
+      select $1::uuid,$2,$3,$4,$5::uuid,$6,$7,$8::timestamptz,$9::timestamptz,$11::bigint
       where $8::timestamptz<=clock_timestamp() and $9::timestamptz>clock_timestamp()
         and $9::timestamptz>$8::timestamptz
         and $9::timestamptz-$8::timestamptz <= $10::integer*interval '1 millisecond'
       on conflict (approval_id) do nothing
       returning approval_id::text as "approvalId", command_digest as "commandDigest"
     `,[decision.approvalId,deployment,authorityId,fingerprint,decision.scopeId,decision.action,
-      digest,decision.issuedAt,decision.expiresAt,maxAgeMs]);
+      digest,decision.issuedAt,decision.expiresAt,maxAgeMs,decision.authorityEpoch]);
     return row?.approvalId===decision.approvalId&&row.commandDigest===digest?
       {approvalId:row.approvalId,commandDigest:row.commandDigest}:null;
   };
