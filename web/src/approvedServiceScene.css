@@ -114,3 +114,25 @@
   .tr-service-illustration {transition:none!important;}
 }
 html.traksos-reduced-motion .tr-service-illustration{transition:none!important;}
+
+
+/* The SOS cards already reserve space above their labels for service artwork. */
+.client-sos-choices > .client-sos-choice {
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+}
+.client-sos-choices > .client-sos-choice > span:not(.tr-service-illustration) {
+  position:relative;
+  z-index:1;
+}
+.client-sos-choices > .client-sos-choice > .tr-service-illustration {
+  top:0;
+  bottom:auto;
+  opacity:.88;
+}
+@media(min-width:900px) {
+  .client-sos-choices > .client-sos-choice > .tr-service-illustration {
+    background-image:var(--tr-service-desktop);
+  }
+}

@@ -165,3 +165,28 @@ test('calendar training separates pending proposals, reservations and actual ava
   for(const role of ['insurer','service','inspection','courier','moderator','admin'] as const)
     assert.equal(allowedScenario(role,'calendar-reservation-conflict'),null);
 });
+
+test('STO revision course requires current payer approval and separate invoice components',()=>{
+  for(const role of ['owner','service'] as const){
+    const item=allowedScenario(role,'sto-current-invoice-revision');
+    assert.ok(item);
+    assert.equal(item.steps.length,3);
+    assert.match(item.steps[0].why,/финального отчёта и подтверждения плательщика/);
+    assert.match(item.steps[1].why,/отдельной суммой запчастей/);
+    assert.match(item.steps[2].choices.find(c=>c.recommended)!.label,/актуальную версию/);
+  }
+  for(const role of ['driver','master','tow','insurer','inspection','courier','moderator','admin'] as const)
+    assert.equal(allowedScenario(role,'sto-current-invoice-revision'),null);
+});
+
+test('garage trailer course separates live scope, recommendation and historical snapshot',()=>{
+  for(const role of ['owner','driver'] as const){
+    const item=allowedScenario(role,'garage-trailer-scope');assert.ok(item);
+    assert.equal(item.steps.length,3);
+    assert.match(item.steps[0].why,/актуальную сцепку/);
+    assert.match(item.steps[1].why,/тому же прицепу/);
+    assert.match(item.steps[2].why,/на момент оформления/);
+  }
+  for(const role of ['master','tow','service','insurer','inspection','courier','moderator','admin'] as const)
+    assert.equal(allowedScenario(role,'garage-trailer-scope'),null);
+});

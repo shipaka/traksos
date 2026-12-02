@@ -49,9 +49,9 @@ export async function clientCalendar(db: Db, user: AuthUser, from: string | null
       from service_bookings b cross join actor a
       where b.when_day between $2::date and $3::date
         and b.status in ('new','clarify','expected','arrived','diagnostics','in_work','waiting_part','agreeing','ready','invoiced','disputed','closed','cancelled','declined')
-        and (b.client_id=a.id or (b.created_by=a.id and 'driver'=any(a.roles) and a.owner_id=b.client_id and exists (
-          select 1 from vehicles v where v.owner_id=a.owner_id and v.driver_id=a.id and v.id=b.vehicle_id
-        )))
+        and (b.client_id=a.id or (b.created_by=a.id and 'driver'=any(a.roles) and a.owner_id=b.client_id
+          and exists (select 1 from users owner where owner.id=a.owner_id and owner.status='active' and owner.deleted_at is null)
+          and exists (select 1 from vehicles v where v.owner_id=a.owner_id and v.driver_id=a.id and v.id=b.vehicle_id)))
       union all
       select 'roadside' as kind, r.id, o.number, r.status, o.service,
         o.vehicle_id, o.brand, o.model,
@@ -64,9 +64,9 @@ export async function clientCalendar(db: Db, user: AuthUser, from: string | null
       cross join actor a
       where r.starts_at < (($3::date + 1)::timestamp at time zone 'Europe/Moscow')
         and r.ends_at > ($2::date::timestamp at time zone 'Europe/Moscow')
-        and (o.client_id=a.id or (o.created_by=a.id and 'driver'=any(a.roles) and a.owner_id=o.client_id and exists (
-          select 1 from vehicles v where v.owner_id=a.owner_id and v.driver_id=a.id and v.id=o.vehicle_id
-        )))
+        and (o.client_id=a.id or (o.created_by=a.id and 'driver'=any(a.roles) and a.owner_id=o.client_id
+          and exists (select 1 from users owner where owner.id=a.owner_id and owner.status='active' and owner.deleted_at is null)
+          and exists (select 1 from vehicles v where v.owner_id=a.owner_id and v.driver_id=a.id and v.id=o.vehicle_id)))
         -- Do not call a cancelled or otherwise terminal order a live appointment.
         and (r.status in ('cancelled','completed') or o.status not in ('cancelled','completed','no_performer'))
     ) calendar

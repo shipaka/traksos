@@ -1,0 +1,187 @@
+package ru.traksos.minidiagnostic
+
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.CancellationException
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+
+@Composable
+fun AutocomRecordedRouteDialog(kind: VehicleKind, vehicleLabel: String, onClose: () -> Unit) {
+    val context=LocalContext.current
+    val store=remember(context){MiniReportStore(context)}
+    var history by remember { mutableStateOf(store.read()) }
+    var historyOpen by remember { mutableStateOf(false) }
+    var expandedId by remember { mutableStateOf<String?>(null) }
+    var origin by remember(kind) { mutableStateOf(MiniCaptureOrigin.UNKNOWN) }
+    var saved by remember(kind) { mutableStateOf(false) }
+    var saveMessage by remember(kind) { mutableStateOf("") }
+    var route by remember(kind) { mutableStateOf(AutocomRecordedRouter.routes(kind).last()) }
+    var format by remember(kind) { mutableStateOf(AutocomRecordedFormat.UNKNOWN) }
+    var input by remember(kind) { mutableStateOf("") }
+    var source by remember(kind) { mutableStateOf("") }
+    var result by remember(kind) { mutableStateOf<AutocomRecordedResult?>(null) }
+    var privateOpen by remember { mutableStateOf(false) }
+    var privateSaved by remember { mutableStateOf(false) }
+    var resultTime by remember { mutableLongStateOf(0L) }
+    if(privateOpen) result?.let { current ->
+        MiniPrivateReportDialog(kind,route,format,origin,current,resultTime,vehicleLabel,
+            onSaved={privateOpen=false;privateSaved=true},onClose={privateOpen=false})
+    }
+    var gapsOpen by remember { mutableStateOf(false) }
+    if(gapsOpen) MiniGapDialog(kind,route,format,origin,result?.researchHints.orEmpty()){gapsOpen=false}
+    val scope=rememberCoroutineScope()
+    var fileBusy by remember { mutableStateOf(false) }
+    var fileMessage by remember { mutableStateOf("") }
+    val binaryPicker=rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if(uri!=null && !fileBusy &&
+            format in listOf(AutocomRecordedFormat.CAN_WINDOW_J1939,AutocomRecordedFormat.CAN_WINDOW_UDS)){
+            val chosenRoute=route
+            val chosenFormat=format
+            fileBusy=true;fileMessage="";result=null
+            scope.launch {
+                try {
+                    val parsed=withContext(Dispatchers.IO){
+                        context.contentResolver.openInputStream(uri)?.use(MiniCaptureBinary::read)
+                    }
+                    if(route==chosenRoute && format==chosenFormat){
+                        if(parsed==null)fileMessage="Файл отклонён: размер, CRC, порядок или неполное окно"
+                        else {
+                            input=parsed;result=null;saved=false;saveMessage=""
+                            fileMessage="Контейнер разобран; источник не подтверждён"
+                        }
+                    }
+                } catch(e:CancellationException){throw e}
+                catch(_:Exception){fileMessage="Не удалось прочитать файл"}
+                finally{fileBusy=false}
+            }
+        }
+    }
+    AlertDialog(onDismissRequest=onClose,title={ Text("Разбор по маршруту") },text={
+        Column(Modifier.heightIn(max=530.dp).verticalScroll(rememberScrollState()),
+            verticalArrangement=Arrangement.spacedBy(8.dp)) {
+            Text(kind.title + " · " + vehicleLabel)
+            Text("Ручной импорт. Выбор разъёма и формата не подтверждает совместимость. Не подключайте неподтверждённый кабель.")
+            AutocomRecordedRouter.routes(kind).forEach { option ->
+                OutlinedButton(onClick={
+                    route=option;format=AutocomRecordedFormat.UNKNOWN;input="";source="";result=null;fileMessage=""
+                },enabled=!fileBusy,modifier=Modifier.fillMaxWidth()) { Text((if(route==option) "✓ " else "")+option.title) }
+            }
+            if(route==AutocomRecordedRoute.TRAILER_FRONT)
+                Text("Для ISO 7638 требуется проверенный преобразователь ISO 11992. Импорт UDS/ISO-TP допустим только для готовой записи, формат которой установлен независимо; это не декодер ISO 11992 и не подтверждение совместимости.")
+            if(route==AutocomRecordedRoute.TRAILER_DIRECT)
+                Text("CAN и K-line — только готовые записи известного формата. Выбор сервисного порта не определяет распиновку или протокол.")
+            Text("Происхождение импортируемой записи")
+            MiniCaptureOrigin.entries.forEach { option ->
+                TextButton(onClick={origin=option;result=null;saved=false;saveMessage=""}) {
+                    Text((if(origin==option)"✓ " else "")+option.title)
+                }
+            }
+            Text("Выбор адаптера на главном экране не доказывает происхождение записи.")
+            Text("Формат готовой записи")
+            AutocomRecordedRouter.formats(route).forEach { option ->
+                TextButton(onClick={format=option;input="";source="";result=null;fileMessage=""},enabled=!fileBusy) {
+                    Text((if(format==option) "✓ " else "")+option.title)
+                }
+            }
+            if(format==AutocomRecordedFormat.J1939_DM1 || format==AutocomRecordedFormat.J1939_DM2) {
+                OutlinedTextField(source,{if(it.length<=3){source=it;result=null}},
+                    label={Text("Адрес источника SA, 0–253")},singleLine=true)
+            }
+            if(format==AutocomRecordedFormat.UDS_ISOTP || format==AutocomRecordedFormat.CAN_ENVELOPE_UDS || format==AutocomRecordedFormat.CAN_WINDOW_UDS) {
+                OutlinedTextField(source,{if(it.length<=160){source=it;result=null}},label={Text("CAN ID ответов, через запятую")},singleLine=true)
+            }
+            if(format==AutocomRecordedFormat.KWP_TRACE) {
+                OutlinedTextField(source,{if(it.length<=16){source=it;result=null}},label={Text("Адрес тестера и ЭБУ: HEX HEX")},singleLine=true)
+            }
+            Text(when(format) {
+                AutocomRecordedFormat.UDS_IDENTITY -> "Готовые UDS PDU: время в мс, заявленный CAN ID ответа (одинаковый в TX/RX), TX или RX, слитный HEX. Один DID из списка F187/F189/F18A/F191–F195. Не VIN и не серийный номер."
+                AutocomRecordedFormat.CAN_WINDOW_J1939, AutocomRecordedFormat.CAN_WINDOW_UDS -> "Заголовок TCWINDOW1: число кадров, потери, ошибки, незавершённость (через пробел). Далее TC v1 HEX по строкам. Только ручной импорт; счётчики не аутентифицированы."
+                AutocomRecordedFormat.CAN_ENVELOPE_J1939, AutocomRecordedFormat.CAN_ENVELOPE_UDS -> "Внутренний формат CAN-записи TrakSOS: 28 байт / 56 HEX-символов на строку. Не нативный лог Autocom. Контроль CRC и непрерывности."
+                AutocomRecordedFormat.UDS_ISOTP -> "Одна шина Classical CAN, normal addressing. Время в мс, 3 или 8 HEX-цифр CAN ID, байты. Укажите адреса ответов из документации; Flow Control не проверяется."
+                AutocomRecordedFormat.J1939_INVENTORY -> "Импорт одной шины J1939: время в мс, 8 HEX-цифр CAN ID, байты. NAME и DM учитываются по адресам; модель блока не определяется автоматически."
+                AutocomRecordedFormat.J1939_CAPTURE -> "Время в мс, 8 HEX-цифр CAN ID, байты; одна шина."
+                AutocomRecordedFormat.KWP_PASSIVE -> "KLINE1 число_фрагментов потери ошибки незавершённость; затем строки время_мс HEX (до 32 байт). Начало на известной границе кадра, без TX/RX и без инициализации."
+                AutocomRecordedFormat.KWP_TRACE -> "Запись с известной границы кадра: время мс, TX/RX, слитный HEX. Физические адреса задаются вручную; без эха, инициализации и нативного формата Autocom."
+                AutocomRecordedFormat.KWP -> "Полный кадр с контрольной суммой; без интерпретации DTC."
+                AutocomRecordedFormat.UNKNOWN -> "Неизвестный формат не преобразуется в коды ошибок."
+                else -> "Полный собранный ответ в HEX, не исходный экспорт Autocom."
+            })
+            if(format in listOf(AutocomRecordedFormat.CAN_WINDOW_J1939,AutocomRecordedFormat.CAN_WINDOW_UDS)){
+                OutlinedButton(onClick={binaryPicker.launch(arrayOf("application/octet-stream","*/*"))},
+                    enabled=!fileBusy,modifier=Modifier.fillMaxWidth()){Text("Открыть бинарный CAN-контейнер")}
+                if(fileBusy)Text("Чтение файла…")
+                if(fileMessage.isNotEmpty())Text(fileMessage)
+            }
+            OutlinedTextField(input,{if(it.length<=TruckOfflineReview.MAX_INPUT){input=it;result=null}},
+                label={Text("Запись")},enabled=!fileBusy,minLines=2,maxLines=5,modifier=Modifier.fillMaxWidth())
+            var inspected by remember(kind,route,input){mutableStateOf<MiniCaptureInspectionResult?>(null)}
+            OutlinedButton(onClick={inspected=MiniCaptureInspection.inspect(kind,route,input)},
+                enabled=input.isNotBlank()&&!fileBusy,modifier=Modifier.fillMaxWidth()){Text("Проверить контейнер и адреса")}
+            inspected?.let{check->
+                Text(if(check.valid)"Контейнер проверен" else "Контейнер не принят")
+                check.details.forEach{Text(it)}
+                if(check.candidates.isNotEmpty()){
+                    Text("Возможные форматы — подтвердите по источнику записи:")
+                    check.candidates.forEach{candidate->
+                        TextButton(onClick={format=candidate;source="";result=null;fileMessage="";saved=false;privateSaved=false}){
+                            Text(candidate.title)
+                        }
+                    }
+                }
+            }
+            Button(onClick={result=AutocomRecordedRouter.review(kind,route,format,input,source);resultTime=System.currentTimeMillis();privateSaved=false;saved=false;saveMessage=""},
+                enabled=input.isNotBlank()&&!fileBusy,modifier=Modifier.fillMaxWidth()){Text("Разобрать")}
+            result?.let { r ->
+                Text(when(r.outcome) {
+                    AutocomRecordedOutcome.DECODED -> "Ответ разобран; исправность и источник не подтверждены"
+                    AutocomRecordedOutcome.PARTIAL -> "Частичный результат"
+                    AutocomRecordedOutcome.REJECTED -> "Запись отклонена"
+                    AutocomRecordedOutcome.UNRECOGNIZED -> "Формат или ответ не определён"
+                })
+                r.details.take(80).forEach { Text(it) }
+                if(r.details.size>80) Text("Остальные данные находятся в исходной записи.")
+                OutlinedButton(onClick={
+                    val ok=runCatching {
+                        store.save(MiniReportHistory.create(java.util.UUID.randomUUID().toString(),
+                            System.currentTimeMillis(),kind,route,format,origin,input,source))
+                    }.getOrDefault(false)
+                    saved=ok;saveMessage=if(ok)"Сводка сохранена" else "Не удалось сохранить сводку"
+                    history=store.read()
+                },enabled=!saved,modifier=Modifier.fillMaxWidth()) { Text("Сохранить сводку в общую историю") }
+                if(saveMessage.isNotEmpty()) Text(saveMessage)
+                OutlinedButton(onClick={privateOpen=true},enabled=!privateSaved,modifier=Modifier.fillMaxWidth()){Text("Сохранить в личном кабинете TrakSOS")}
+                if(privateSaved)Text("Отчёт сохранён в очередь личной истории; будет отправлен при наличии интернета.")
+            }
+            OutlinedButton(onClick={gapsOpen=true},enabled=!fileBusy,modifier=Modifier.fillMaxWidth()){Text("Журнал неизвестных ответов")}
+            HorizontalDivider()
+            OutlinedButton(onClick={historyOpen=!historyOpen},modifier=Modifier.fillMaxWidth()) {
+                Text("Общая история импорта ("+history.size+")")
+            }
+            if(historyOpen) {
+                history.forEach { row ->
+                    TextButton(onClick={expandedId=if(expandedId==row.id)null else row.id}) {
+                        Text(row.vehicle.title+" · "+row.format.title+" · "+row.outcome.name)
+                    }
+                    if(expandedId==row.id) {
+                        Text(java.text.DateFormat.getDateTimeInstance().format(java.util.Date(row.createdAt)))
+                        Text(row.origin.title+" · "+row.route.title)
+                        row.details.forEach { Text(it) }
+                        if(row.truncated)Text("Сводка сокращена; полный исходный файл не сохранялся.")
+                    }
+                }
+                OutlinedButton(onClick={store.clear();history=emptyList();expandedId=null}) { Text("Очистить общую историю импорта") }
+            }
+            Text("До 30 сводок сохраняются только вручную на телефоне. Не вводите персональные данные. Исходная запись целиком не сохраняется. Никаких запросов к VCI или ЭБУ.")
+        }
+    },confirmButton={TextButton(onClick=onClose){Text("Закрыть")}})
+}

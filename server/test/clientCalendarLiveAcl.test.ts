@@ -45,6 +45,13 @@ test('both calendar sources revalidate live customer identity and delegated flee
     assert.deepEqual(await read(oldOwner),both);
     assert.deepEqual(await read(oldDriver),both);
     assert.deepEqual(await read(await actor(stranger.id)),[]);
+    // Delegation is live: the driver stays active while the employer is blocked or deleted.
+    await t.db.query("update users set status='blocked' where id=$1",[owner.id]);
+    assert.deepEqual(await read(oldDriver),[],'active driver cannot read a blocked employer calendar');
+    await t.db.query("update users set status='active',deleted_at=$2 where id=$1",[owner.id,t.clock.now()]);
+    assert.deepEqual(await read(oldDriver),[],'active driver cannot read a deleted employer calendar');
+    await t.db.query("update users set deleted_at=null where id=$1",[owner.id]);
+    assert.deepEqual(await read(oldDriver),both,'restored employer and assignment restore delegated access');
     for(const [who,old] of [[owner,oldOwner],[driver,oldDriver]] as const){
       await t.db.query("update users set status='blocked' where id=$1",[who.id]);
       assert.deepEqual(await read(old),[],'blocked stale actor');
