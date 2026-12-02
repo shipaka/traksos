@@ -26,13 +26,22 @@ function revision(x:unknown):number{
   if(typeof x!=='number'&&(typeof x!=='string'||!/^\d{1,16}$/.test(x)))return NaN;
   const n=Number(x);return Number.isSafeInteger(n)&&n>=0?n:NaN;
 }
-async function live(q:Queryable,a:InviteConsentActor):Promise<boolean>{
-  const r=await q.one<{ok:boolean}>(`
-    select true as ok from sessions s join users u on u.id=s.user_id
+type LiveAccount={deletion_pending:boolean};
+async function live(q:Queryable,a:InviteConsentActor):Promise<LiveAccount|null>{
+  const r=await q.one<LiveAccount>(`
+    select (u.delete_requested_at is not null) as deletion_pending
+    from sessions s join users u on u.id=s.user_id
+    join performer_profiles p on p.user_id=u.id
     where s.token_hash=$1 and s.user_id=$2 and s.expires_at>clock_timestamp()
-      and u.status='active' and 'master'=any(u.roles) and u.admin_preview_until is null`,
+      and u.status='active' and u.deleted_at is null and u.owner_id is null
+      and 'master'=any(u.roles) and not ('admin'=any(u.roles) or 'moderator'=any(u.roles))
+      and u.admin_preview_until is null and p.kind='master'`,
     [a.sessionHash,a.performerId]);
-  return r?.ok===true;
+  return r&&typeof r.deletion_pending==='boolean'?r:null;
+}
+async function liveFor(q:Queryable,a:InviteConsentActor,enable:boolean):Promise<boolean>{
+  const account=await live(q,a);
+  return !!account&&(!enable||!account.deletion_pending);
 }
 async function stored(q:Queryable,a:InviteConsentActor):Promise<Stored|null>{
   return q.one<Stored>('select enabled,revision,terms_version from next_work_invite_consent where performer_id=$1',[a.performerId]);
@@ -53,29 +62,45 @@ export class NextWorkInviteConsent {
       typeof i.enabled!=='boolean'||(i.enabled&&p.enabled!==true)||
       i.termsVersion!==p.termsVersion||typeof i.expectedRevision!=='number'||
       !Number.isSafeInteger(i.expectedRevision)||i.expectedRevision<0||
-      i.expectedRevision>=Number.MAX_SAFE_INTEGER)return unknown();
+      i.expectedRevision>=Number.MAX_SAFE_INTEGER||
+      (i.enabled&&i.expectedRevision>=Number.MAX_SAFE_INTEGER-1))return unknown();
     try{
       return await this.db.tx(async q=>{
         // Serialize first insert and later edits; deletion/erasure must use same lock.
         await q.query('select pg_advisory_xact_lock(hashtext($1))',['next-work-invite-consent:v1:'+a.performerId]);
-        if(!await live(q,a)||await this.authority.permitsChange(q,a,i)!==true)return unknown();
+        const policyCurrent=()=>this.policy.termsVersion===p.termsVersion&&
+          (!i.enabled||this.policy.enabled===true);
+        if(!await liveFor(q,a,i.enabled)||!policyCurrent()||await this.authority.permitsChange(q,a,i)!==true)return unknown();
         const old=await stored(q,a);
         if(old&&!validStored(old))return unknown();
         if((old?revision(old.revision):0)!==i.expectedRevision)return {kind:'conflict'};
-        if(!await live(q,a)||this.policy.termsVersion!==p.termsVersion||
-          (i.enabled&&this.policy.enabled!==true))return unknown();
+        // A withdrawal cannot create a consent record or acknowledge new terms.
+        // Repeated enable of the already effective version is not a transition.
+        if(!i.enabled&&old?.enabled!==true||
+          i.enabled&&old?.enabled===true&&old.terms_version===i.termsVersion)return {kind:'conflict'};
+        if(!await liveFor(q,a,i.enabled)||!policyCurrent())return unknown();
         const next=i.expectedRevision+1;
-        const result=await q.one<Stored>(`
+        const accepted=i.enabled?i.termsVersion:old!.terms_version;
+        const result=old?await q.one<Stored>(`
+          update next_work_invite_consent set enabled=$2,revision=$3,terms_version=$4,updated_at=clock_timestamp()
+          where performer_id=$1 and revision=$5 and enabled=$6 and terms_version=$7
+          returning enabled,revision,terms_version`,[a.performerId,i.enabled,next,accepted,i.expectedRevision,old.enabled,old.terms_version])
+          :await q.one<Stored>(`
           insert into next_work_invite_consent(performer_id,enabled,revision,terms_version,updated_at)
-          values($1,$2,$3,$4,clock_timestamp())
-          on conflict(performer_id) do update set enabled=excluded.enabled,
-            revision=excluded.revision,terms_version=excluded.terms_version,updated_at=excluded.updated_at
-          where next_work_invite_consent.revision=$5
-          returning enabled,revision,terms_version`,[a.performerId,i.enabled,next,i.termsVersion,i.expectedRevision]);
+          values($1,true,$2,$3,clock_timestamp()) on conflict(performer_id) do nothing
+          returning enabled,revision,terms_version`,[a.performerId,next,accepted]);
         if(!result||!validStored(result)||revision(result.revision)!==next||
-          result.enabled!==i.enabled||result.terms_version!==i.termsVersion||!await live(q,a)||
-          this.policy.termsVersion!==p.termsVersion||(i.enabled&&this.policy.enabled!==true))
+          result.enabled!==i.enabled||result.terms_version!==accepted||
+          !await liveFor(q,a,i.enabled)||!policyCurrent()||
+          await this.authority.permitsChange(q,a,i)!==true||
+          !await liveFor(q,a,i.enabled)||!policyCurrent())
           throw new Error('consent write not verified');
+        const final=await stored(q,a);
+        if(!final||!validStored(final)||revision(final.revision)!==next||
+          final.enabled!==i.enabled||final.terms_version!==accepted||
+          !await liveFor(q,a,i.enabled)||!policyCurrent())
+          throw new Error('consent transition not verified');
+        // Receipt describes the explicit request. Only GET returns accepted terms.
         return {kind:'saved',enabled:i.enabled,revision:next,termsVersion:i.termsVersion};
       });
     }catch{return unknown();}
@@ -91,7 +116,7 @@ export class NextWorkInviteConsentGate implements InviteHintResidualPolicy {
     if(p.enabled!==true||!version(p.termsVersion)||!validActor(a)||!uuid(a.completedOrderId)||
       !uuid(dispatchId)||!uuid(orderId)||a.completedOrderId===orderId)return false;
     try{
-      if(!await live(q,a))return false;
+      if(!await liveFor(q,a,true))return false;
       const before=await stored(q,a);
       if(!before||!validStored(before)||before.enabled!==true||before.terms_version!==p.termsVersion)return false;
       const rev=revision(before.revision);
@@ -99,7 +124,7 @@ export class NextWorkInviteConsentGate implements InviteHintResidualPolicy {
       const after=await stored(q,a);
       return !!after&&validStored(after)&&after.enabled===true&&revision(after.revision)===rev&&
         after.terms_version===p.termsVersion&&this.policy.enabled===true&&
-        this.policy.termsVersion===p.termsVersion&&await live(q,a);
+        this.policy.termsVersion===p.termsVersion&&await liveFor(q,a,true);
     }catch{return false;}
   }
 }
@@ -121,12 +146,17 @@ export class NextWorkInviteConsentRead {
     try{
       return await this.db.tx(async q=>{
         await q.query('select pg_advisory_xact_lock(hashtext($1))',['next-work-invite-consent:v1:'+a.performerId]);
-        if(!await live(q,a)||await this.authority.permitsRead(q,a)!==true)return {kind:'unknown'};
+        if(!await liveFor(q,a,false)||await this.authority.permitsRead(q,a)!==true)return {kind:'unknown'};
         const row=await stored(q,a);
         if(row&&!validStored(row))return {kind:'unknown'};
-        if(!await live(q,a)||this.policy.termsVersion!==p.termsVersion||
-          this.policy.enabled!==p.enabled)return {kind:'unknown'};
-        const enabled=row?.enabled===true,canEnable=p.enabled===true;
+        if(await this.authority.permitsRead(q,a)!==true)return {kind:'unknown'};
+        const final=await stored(q,a);
+        if((row===null)!==(final===null)||row&&(!final||!validStored(final)||
+          revision(row.revision)!==revision(final.revision)||row.enabled!==final.enabled||row.terms_version!==final.terms_version))
+          return {kind:'unknown'};
+        const account=await live(q,a);
+        if(!account||this.policy.termsVersion!==p.termsVersion||this.policy.enabled!==p.enabled)return {kind:'unknown'};
+        const enabled=row?.enabled===true,canEnable=p.enabled===true&&!account.deletion_pending;
         return {kind:'current',enabled,effective:enabled&&canEnable&&row?.terms_version===p.termsVersion,
           revision:row?revision(row.revision):0,termsVersion:p.termsVersion,
           acceptedTermsVersion:row?.terms_version??null,canEnable};
