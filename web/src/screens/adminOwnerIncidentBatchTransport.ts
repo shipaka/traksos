@@ -1,4 +1,4 @@
-import {API_URL,getToken} from '../api.ts';
+import {API_URL,getToken,setToken} from '../api.ts';
 import {incidentBatchGrant,parseBatchInput,sameBatchInput,type BatchDependencies,type BatchGrant,type BatchInput} from './adminOwnerIncidentBatchView.ts';
 
 import {decodeIncidentBatchCapability,type IncidentBatchCapability} from './adminOwnerIncidentBatchCapability.ts';
@@ -23,6 +23,9 @@ async function request(suffix:''|'/receipt'|'/capability',token:string,current:(
       cache:'no-store',signal:abort.signal,headers:{authorization:'Bearer '+token,...(command?{
         'content-type':'application/json','x-traksos-incident-batch-binding':command.binding}: {})},
       ...(command?{body:JSON.stringify(command.input)}:{})});
+    if(response.status===401&&response.url===target&&!response.redirected&&getToken()===token){
+      setToken(null);window.dispatchEvent(new Event('traksos-auth-expired'));
+    }
     if(!response.ok||response.redirected||response.url!==target||abort.signal.aborted||!current()||!liveBrowser(token))
       throw Error('batch_transport_unavailable');
     const result:unknown=await response.json();
@@ -52,12 +55,14 @@ function openDb():Promise<IDBDatabase>{
 async function slot<T>(actorId:string,mode:IDBTransactionMode,read:(value:unknown,s:IDBObjectStore)=>T):Promise<T>{
   const db=await openDb();
   try{return await new Promise<T>((resolve,reject)=>{
-    const tx=db.transaction(storeName,mode);
+    const tx=mode==='readwrite'?db.transaction(storeName,mode,{durability:'strict'}):db.transaction(storeName,mode);
+    if(mode==='readwrite'&&tx.durability!=='strict'){tx.abort();reject(Error('batch_storage_durability'));return;}
     const s=tx.objectStore(storeName),req=s.get(actorId);
     let result:T;
-    tx.oncomplete=()=>resolve(result);
-    tx.onabort=()=>reject(Error('batch_storage_aborted'));
-    tx.onerror=()=>reject(Error('batch_storage_error'));
+    const timer=setTimeout(()=>{try{tx.abort();}catch{/* commit may already be uncertain */}reject(Error('batch_storage_timeout'));},8000);
+    tx.oncomplete=()=>{clearTimeout(timer);resolve(result);};
+    tx.onabort=()=>{clearTimeout(timer);reject(Error('batch_storage_aborted'));};
+    tx.onerror=()=>{clearTimeout(timer);reject(Error('batch_storage_error'));};
     req.onsuccess=()=>{try{result=read(req.result,s);}catch{tx.abort();}};
   });}finally{db.close();}
 }

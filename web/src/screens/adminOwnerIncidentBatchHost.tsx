@@ -28,7 +28,7 @@ export function AdminOwnerIncidentBatchHost({root,grant:raw,enabled}:Props){
     const changed=previous.token!==token||previous.grant?.actorId!==grant?.actorId||
       previous.grant?.generation!==grant?.generation;
     if(changed||(current&&(!grant||current.grant.actorId!==grant.actorId||current.grant.generation!==grant.generation))){
-      root.invalidate();++attempt.current;setOpening(false);
+      if(current)root.invalidate();++attempt.current;setOpening(false);
     }
   },[root,grant?.actorId,grant?.generation,token]);
   useLayoutEffect(()=>{
