@@ -130,6 +130,6 @@ export async function readPublishedDtc(db: Queryable, roles: string[], scope?:Dt
 // Content-addressed deterministic full export. No VINs, account IDs or case history.
 // SHA-256 is integrity only, NOT a signature or authorization.
 export function buildDriverDtcSnapshot(records: PublishedDtc[]) {
-  const payload = JSON.stringify({schema:1,records:records.filter(r=>r.audience==='driver'&&!isDeferredScopedDtc(r)).sort((a,b)=>compare(a.id,b.id))});
+  const payload = JSON.stringify({schema:1,records:records.filter(r=>r.audience==='driver'&&!isDeferredScopedDtc(r)&&r.review_state==='approved'&&r.id===dtcIdentity(r)&&r.revision===dtcRevision(r)).sort((a,b)=>compare(a.id,b.id))});
   return { schema:1, sha256:hash(payload), payload };
 }
