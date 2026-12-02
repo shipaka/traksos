@@ -9,14 +9,14 @@ enum class TruckOfflineProtocol(val title:String) {
 }
 enum class TruckReviewOutcome { RECORDS, EMPTY_OBSERVATION, COUNT_ONLY, NEGATIVE, UNSUPPORTED, INVALID, PARTIAL, NO_OBSERVATION }
 data class TruckReview(val protocol:TruckOfflineProtocol, val outcome:TruckReviewOutcome,
-    val source:String?, val rawHex:String?, val details:List<String>, val unknownCount:Int=0, val rawCapture:String?=null,val researchHints:List<MiniGapHint> = emptyList())
+    val source:String?, val rawHex:String?, val details:List<String>, val unknownCount:Int=0, val rawCapture:String?=null,val researchHints:List<MiniGapHint> = emptyList(),val publishedReferences:List<MiniPublishedDmReference> = emptyList())
 object TruckOfflineReview {
     const val MAX_INPUT = 16384
     private fun hex(bytes:List<Int>)=bytes.joinToString("") { String.format(Locale.ROOT,"%02X",it) }
-    fun decode(protocol:TruckOfflineProtocol, input:String, sourceText:String=""):TruckReview {
+    fun decode(protocol:TruckOfflineProtocol, input:String, sourceText:String="",publishedContext:MiniPublishedDmContext?=null):TruckReview {
         fun invalid(reason:String,raw:String?=null,source:String?=null)=
             TruckReview(protocol,TruckReviewOutcome.INVALID,source,raw,listOf(reason))
-        if(protocol==TruckOfflineProtocol.CAN_CAPTURE) return decodeCapture(input)
+        if(protocol==TruckOfflineProtocol.CAN_CAPTURE) return decodeCapture(input,publishedContext)
         if(input.length>MAX_INPUT) return invalid("Слишком длинный ввод")
         val s=input.trim()
         val compact=if(s.any(Char::isWhitespace)) {
@@ -48,7 +48,8 @@ object TruckOfflineReview {
                         " / "+hex(it.raw)+(TruckSpnExtension.note(it.spn)?.let { note -> "\n"+note }?:"")
                 }
                 result(if(dm.explicitNoCodes) TruckReviewOutcome.EMPTY_OBSERVATION else TruckReviewOutcome.RECORDS,
-                    source,listOf("PGN "+pgn+"; лампы: "+hex(dm.lampBytes))+TruckStatusEvidence.lampLines(dm)+rows,dm.codes.size,MiniDiagnosticHints.j1939(dm))
+                    source,listOf("PGN "+pgn+"; лампы: "+hex(dm.lampBytes))+TruckStatusEvidence.lampLines(dm)+rows,dm.codes.size,MiniDiagnosticHints.j1939(dm)).copy(
+                    publishedReferences=publishedContext?.let { MiniPublishedDmReferences.lookup(dm,it) }.orEmpty())
             }
             TruckOfflineProtocol.J1587 -> when(val t=TruckJ1587.decode(data)) {
                 is LegacyTruckCapture.Invalid -> invalid(t.reason,raw)
@@ -85,7 +86,7 @@ object TruckOfflineReview {
 
     // One capture / physical bus. Strict normalized text, not an Autocom native export.
     // Each nonblank row: decimal milliseconds, eight hex CAN ID digits, 1..8 hex bytes.
-    private fun decodeCapture(input:String):TruckReview {
+    private fun decodeCapture(input:String,publishedContext:MiniPublishedDmContext?):TruckReview {
         val protocol=TruckOfflineProtocol.CAN_CAPTURE
         fun invalid(reason:String)=TruckReview(protocol,TruckReviewOutcome.INVALID,null,null,listOf(reason))
         if(input.length>MAX_INPUT) return invalid("Слишком длинная запись CAN")
@@ -113,6 +114,7 @@ object TruckOfflineReview {
         events.addAll(receiver.finish())
         val details=mutableListOf<String>()
         val hints=linkedSetOf<MiniGapHint>()
+        val references=mutableListOf<MiniPublishedDmReference>()
         var unknown=0
         var incomplete=0
         var complete=0
@@ -124,6 +126,7 @@ object TruckOfflineReview {
             is TruckCaptureEvent.Complete -> {
                 complete++
                 val report=event.report
+                if(publishedContext!=null)references.addAll(MiniPublishedDmReferences.lookup(report,publishedContext))
                 MiniDiagnosticHints.j1939(report).forEach{if(hints.size<MiniDiagnosticHints.LIMIT)hints.add(it)}
                 details.add("SA "+report.sourceAddress+" / "+report.kind.name+" / "+event.transport+" / лампы: "+hex(report.lampBytes))
                 details.addAll(TruckStatusEvidence.lampLines(report))
@@ -147,6 +150,6 @@ object TruckOfflineReview {
         }
         return TruckReview(protocol,outcome,null,null,
             listOf("Кадров: "+lines.size+"; полных ответов: "+complete+"; неполных: "+incomplete)+details,
-            unknown,normalized.joinToString("\n"),hints.toList())
+            unknown,normalized.joinToString("\n"),hints.toList(),references.toList())
     }
 }
