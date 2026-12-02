@@ -2,7 +2,8 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {setup} from './helpers.ts';
 import {Router,type AuthUser} from '../src/http/router.ts';
-import {listExternalCostAlerts,readExternalCostAlert,readExternalCostAlertHistory,readExternalCostAttention} from '../src/services/externalCostAlertRead.ts';
+import {listExternalCostAlerts,readExternalCostAlert,readExternalCostAlertHistory} from '../src/services/externalCostAlertRead.ts';
+import {readOwnerAttentionExternalCosts} from '../src/services/ownerAttentionExternalCosts.ts';
 import {registerExternalCostAlertRoutes} from '../src/http/externalCostAlertRoutes.ts';
 
 const scope={accountingKey:'org-a',serviceKey:'sms',currency:'RUB'};
@@ -31,8 +32,9 @@ test('PG alert reads isolate scopes, hide money from queue and require manage fo
     await assert.rejects(listExternalCostAlerts(t.db,actor,{...scope,accountingKey:'org-b'}),status(403));
     const detail=await readExternalCostAlert(t.db,actor,scope,active);
     assert.deepEqual(detail.observation,{deltaMinor:5000});
-    const queue=await readExternalCostAttention(t.db,actor,scope);
-    assert.equal(queue.scopeOnly,true);
+    const queue=await readOwnerAttentionExternalCosts(t.db,actor);
+    assert.equal(queue.coverage,'complete');
+    assert.deepEqual(queue.records.map(x=>x.id),[active]);
     assert.equal(queue.records[0].state,'open');
     assert.doesNotMatch(JSON.stringify(queue),/deltaMinor|responsibleId|policy/);
     await assert.rejects(readExternalCostAlertHistory(t.db,actor,scope,active),status(403));

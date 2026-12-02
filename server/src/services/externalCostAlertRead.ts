@@ -69,14 +69,3 @@ export async function readExternalCostAlertHistory(db:Db,actor:AuthUser,scope:Ex
     return {items:rows.slice(0,limit),truncated:rows.length>limit};
   });
 }
-
-/** Handoff for #338: only authorized active cases, no money or private metadata.
- * Coverage is partial if bounded; no invented priority, deadline or global completeness.
- * Acknowledged is still open, not deferred.
- */
-export async function readExternalCostAttention(db:Db,actor:AuthUser,scope:ExpenseScope,limit=50){
-  const result=await listExternalCostAlerts(db,actor,scope,'active',limit);
-  return {source:'external_cost' as const,coverage:result.truncated?'partial' as const:'complete' as const,
-    scopeOnly:true,records:result.items.map(x=>({id:x.id,state:'open' as const,appearedAt:new Date(x.appearedAt).getTime(),
-      updatedAt:new Date(x.updatedAt).getTime(),dueAt:null}))};
-}
