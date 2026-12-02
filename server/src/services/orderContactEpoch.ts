@@ -39,7 +39,7 @@ export function createOrderContactEpochAuthority(policy: {
            row.vehicle_id!==scope.vehicleId||row.driver_id!==scope.driverId)return null;
         const values=[row.order_generation,row.vehicle_generation,row.owner_generation,row.driver_generation];
         if(!values.every(generation))return null;
-        // Exact durable versions, not a hash of current identities. Maximum 82 ASCII chars.
+        // Exact durable versions, not a hash of current identities. Maximum 90 ASCII chars.
         if(await policy.verifiedDeployment(q)!==true)return null;
         return {...scope,scopeEpoch:'contact-v1:'+values.join('.')};
       }catch{return null;}
