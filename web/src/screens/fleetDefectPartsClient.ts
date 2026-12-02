@@ -1,5 +1,7 @@
 import {decodePartsView,samePartsGrant,type PartsGrant,type PartsEnvelope} from './fleetDefectPartsView.ts';
 
+import {decodeReceiptPage,normalizeReceiptFilter,sameReceiptGrant,type ReceiptGrant,type ReceiptFilter,type ReceiptEnvelope} from './fleetDefectPartsReceiptModel.ts';
+
 export type Selection=Readonly<{lineId:string;defectId:string;catalogPartId:string;article:string;quantity:number}>;
 type Scope=Readonly<Pick<PartsGrant,'organizationId'|'vehicleId'|'sheetId'|'revision'>>;
 export type EvidenceIntent=Readonly<{grant:PartsGrant;intentId:string;previousId:string|null;selection:Selection}>;
@@ -44,13 +46,14 @@ function readReceipt(raw:unknown,p:Pending):EvidenceReceipt{
 }
 export class FleetDefectPartsClient{
   private generation=0;
+  private receiptGeneration=0;
   private pending:Pending|null=null;
   private busy=false;
   constructor(private readonly env:Environment){}
   // Owner retains this controller for the authenticated workspace; never
   // reuse for another account/session. Invalidation fences late reads and
   // receipts, but does not erase an ambiguous write within that workspace.
-  invalidate(){this.generation++;}
+  invalidate(){this.generation++;this.receiptGeneration++;}
   get hasUnresolvedEvidence(){return this.pending!==null;}
   get sending(){return this.busy;}
   private live(g:PartsGrant){
@@ -77,6 +80,19 @@ export class FleetDefectPartsClient{
         x.article!==l.article||x.quantity!==l.quantity)throw Error('invalid_preview');
     }
     return envelope;
+  }
+  // Historical receipts are read-only and use separate authority. They
+  // never clear the unresolved write, even on an exact observed match.
+  async readReceipts(grant:ReceiptGrant,raw:ReceiptFilter,isReceiptCurrent:(g:ReceiptGrant)=>boolean):Promise<ReceiptEnvelope>{
+    const g=Object.freeze({scope:Object.freeze({...grant.scope}),canReadReceipts:grant.canReadReceipts});
+    const live=()=>sameReceiptGrant(g,g)&&this.live(g.scope)&&isReceiptCurrent(g);
+    if(!live()||this.busy)throw Error('receipts_unavailable');
+    const filter=normalizeReceiptFilter(raw),path=root(g.scope)+'/receipts';
+    const serial=++this.receiptGeneration,writeSerial=this.generation;
+    const response=await this.env.post(path,{expectedRevision:g.scope.revision,...filter});
+    if(serial!==this.receiptGeneration||writeSerial!==this.generation||!live()||this.busy)
+      throw Error('obsolete_receipt_page');
+    return Object.freeze({grant:g,receivedAt:this.env.now(),page:decodeReceiptPage(g,filter,response)});
   }
   // Intent must come from a separately authorized server workflow, and
   // explicit user confirmation is mandatory. This does not issue intents.
