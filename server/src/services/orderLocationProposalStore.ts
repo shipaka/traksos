@@ -7,12 +7,12 @@ import {proposeLocationChange,locationChangeReadiness,type LocationChangeProposa
 export interface LocationIssueScope {orderId:string;actorId:string;sessionHash:string}
 export interface LocationIssueCommand {requestId:string;location:RoadLocation}
 export interface LocationIssueEvidence {order:LocationOrderSnapshot;quote:LocationTariffEvidence;epoch:string;
-  ownerAuthorized:boolean;actorId:string}
+  ownerAuthorized:boolean;actorId:string;sessionExpiresAtMs:number}
 /** Must verify the exact live session, lock canonical authorization/epoch,
  * order and tariff inputs on q, and calculate the quote using existing rules.
  * No external effects; transaction retries are possible. */
 export type LocationIssuePolicy=(q:Queryable,scope:Readonly<LocationIssueScope>,
-  location:Readonly<RoadLocation>)=>Promise<LocationIssueEvidence|null>;
+  location:Readonly<RoadLocation>,requestId:string)=>Promise<LocationIssueEvidence|null>;
 export type LocationIssueResult={kind:'blocked'}|{kind:'issued'|'duplicate';proposal:LocationChangeProposal};
 type OrderRow={id:string;client_id:string;performer_id:string|null;service:string};
 type ProposalRow={proposal_id:string;proposal_digest:string;order_revision:string;authority_epoch:string;
@@ -51,11 +51,12 @@ export class OrderLocationProposalStore {
         o.service==='consult')return blocked;
       try{assertRegionalTariff({service:o.service,regionId:l.regionId as 'spb'|'lo',zoneId:l.zoneId,lat:l.lat,lng:l.lng},true);}
       catch(e){if(e instanceof CoverageError)return blocked;throw e;}
-      const live=await this.policy(q,s,l);
+      const live=await this.policy(q,s,l,requestId);
       if(!live||live.ownerAuthorized!==true||live.actorId!==s.actorId||!revision(live.epoch)||
         !live.order||!live.quote||live.order.orderId!==s.orderId||live.order.ownerId!==s.actorId||
         live.order.performerId!==o.performer_id||live.order.service!==o.service||!same(live.quote.location,l))return blocked;
       const now=await clock(q);
+      if(!Number.isSafeInteger(live.sessionExpiresAtMs)||now>=live.sessionExpiresAtMs)return blocked;
       const old=await q.one<ProposalRow>(`select ${fields} from order_location_proposals where order_id=$1 and issued_by=$2 and issue_request_id=$3 for update`,[s.orderId,s.actorId,requestId]);
       if(old){
         const p=old.proposal;
@@ -84,7 +85,7 @@ export class OrderLocationProposalStore {
         [s.orderId,p.proposalId,p.digest,p.orderRevision,live.epoch,JSON.stringify(p),s.actorId,requestId,p.expiresAtMs]);
       if(inserted?.proposal_id!==p.proposalId)throw new Error('location_issue_insert_failed');
       const after=await clock(q);
-      if(after<now||after>=p.expiresAtMs)throw new Error('location_issue_expired_during_write');
+      if(after<now||after>=p.expiresAtMs||after>=live.sessionExpiresAtMs)throw new Error('location_issue_expired_during_write');
       return {kind:'issued',proposal:p};
     });
   }
