@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {createHmac} from 'node:crypto';
 import type {Db,Queryable} from '../src/db/index.ts';
-import {createFleetLeaseCalendarBudget as create} from '../src/services/fleetLeaseCalendarBudget.ts';
+import {createFleetLeaseCalendarBudget as create,createFleetLeasePreferenceBudget as preferences} from '../src/services/fleetLeaseCalendarBudget.ts';
 
 const actor='10000000-0000-4000-8000-000000000001';
 const other='10000000-0000-4000-8000-000000000002';
@@ -83,4 +83,56 @@ test('adapter copies configuration instead of reading mutable caller values',asy
   assert.equal(await budget.consume(actor,op),true);
   assert.equal(await budget.consume(actor,op),false);
   assert.equal(m.calls[1]![1],createHmac('sha256',policy.key).update('fleet-lease-calendar-actor-v1:'+actor).digest('hex'));
+});
+
+const prefPolicy={...policy,preferenceReadPerActorPerMinute:1,preferenceWritePerActorPerMinute:1};
+const read='lease-preference-read' as const,write='lease-preference-write' as const;
+test('calendar and preferences share persistent global and actor ceilings',async()=>{
+  const m=fixture(),calendar=create(m.db,policy),prefs=preferences(m.db,prefPolicy);
+  assert.equal(await calendar.consume(actor,op),true);
+  assert.equal(await prefs.consume(actor,read),true);
+  assert.equal(await prefs.consume(actor,write),false);
+  assert.equal(await prefs.consume(other,write),true);
+  assert.equal(await calendar.consume(other,op),false);
+  assert.equal(m.counters.get(JSON.stringify(['global','global','29937600'])),3);
+});
+test('read and write sublimits are distinct; denial rolls back aggregate counters',async()=>{
+  const m=fixture(),prefs=preferences(m.db,prefPolicy);
+  assert.equal(await prefs.consume(actor,read),true);
+  const snapshot=[...m.counters];
+  assert.equal(await prefs.consume(actor,read),false);
+  assert.deepEqual([...m.counters],snapshot);
+  assert.equal(await prefs.consume(actor,write),true);
+  const key=(operation:string)=>createHmac('sha256',policy.key)
+    .update('fleet-lease-preference-op-v1:'+operation+':'+actor).digest('hex');
+  assert.equal(m.counters.get(JSON.stringify(['actor',key(read),'29937600'])),1);
+  assert.equal(m.counters.get(JSON.stringify(['actor',key(write),'29937600'])),1);
+  assert.ok(!JSON.stringify(m.calls).includes(actor));
+});
+test('preference quotas persist across adapter instances and reset at next database minute',async()=>{
+  const m=fixture();
+  assert.equal(await preferences(m.db,prefPolicy).consume(actor,read),true);
+  assert.equal(await preferences(m.db,prefPolicy).consume(actor,read),false);
+  m.next();
+  assert.equal(await preferences(m.db,prefPolicy).consume(actor,read),true);
+});
+test('preference budget rejects invalid operation and policy before reservations',async()=>{
+  const m=fixture(),prefs=preferences(m.db,prefPolicy);
+  assert.equal(await prefs.consume(actor,'other' as typeof read),false);
+  assert.equal(await prefs.consume('invalid',write),false);
+  for(const p of [{...prefPolicy,preferenceReadPerActorPerMinute:0},
+    {...prefPolicy,preferenceWritePerActorPerMinute:3},
+    {...prefPolicy,preferenceReadPerActorPerMinute:1.5}]){
+    assert.throws(()=>preferences(m.db,p),/policy unavailable/);
+  }
+  assert.equal(m.calls.length,0);
+});
+test('preference admission snapshots configuration and denies DB failure',async()=>{
+  const m=fixture(),p={...prefPolicy,key:Buffer.from(policy.key)},prefs=preferences(m.db,p);
+  p.key.fill(0);p.preferenceReadPerActorPerMinute=2;
+  assert.equal(await prefs.consume(actor,read),true);
+  assert.equal(await prefs.consume(actor,read),false);
+  m.fail();
+  assert.equal(await prefs.consume(other,write),false);
+  assert.equal(m.counters.get(JSON.stringify(['global','global','29937600'])),1);
 });

@@ -1,0 +1,9 @@
+# P12-07 — shared admission for calendar and reminder preferences (stage O)
+
+Related #342/#355. Extends H/N without a new table or active migration. Both adapters reuse the candidate fleet_lease_calendar_budget table and the same aggregate global and actor keys. Preference GET and POST also reserve a domain-separated actor counter for their specific operation in the same transaction. Lock order is global, aggregate actor, then operation-specific actor. Any failure rolls back all reservations. No raw actor, token, contract or request data is persisted.
+
+The common policy (key and limits) MUST be identical for both registrars and all instances. The additional read/write limits must be positive integers no greater than the aggregate actor limit. Configuration is injected by trusted composition; no default limits, live settings changes or actual keys are supplied here. Calendar-only use retains the original behavior. A preference request consumes one unit of the shared quota; sublimits are not separate global reservations.
+
+The fixed UTC minute is sampled from the database, not the client. This is a count limiter, not a concurrency semaphore or rolling window. Minute-boundary bursts, shared-budget contention, lock timeout, clock rollback and key-rotation behavior require review. The shared quota may deny calendar requests when preference requests use the quota, so product and load acceptance are required. No independent preference global capacity is reserved.
+
+Before activation reconcile the common HTTP admission architecture, choose approved caps, key provisioning and retention, verify actual PG concurrency/rollback and real request composition, and run combined CI. Five additional mocked scenarios authored, not run or typechecked. No live mounting, DDL, deploy or reminder delivery.

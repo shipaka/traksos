@@ -1,0 +1,9 @@
+# P12-07 — retained cabinet root (stage X)
+
+Extends W (#342/#355). The root owns a single existing preference client and browser adapter. The optional default-off cabinet slot reuses the established panel and card styles, requests capability only on explicit action, and refuses duplicate/stale discovery. Neither rendering nor mounting sends a request. No new navigation or shared workspace modifications.
+
+The real authenticated workspace must create this root once, supply independently established canonical actor, current bearer and a non-reused authority epoch, refresh it on parent changes and hard-invalidate on logout/role/org/policy transitions (including same-value ABA). The browser factory independently compares the current token. The root checks parent identity and generation before and after discovery, refuses replacement while any preference request is outstanding, and disposes with the workspace. The parent proof provider is not implemented by this candidate; never derive it from a bearer or client role alone.
+
+Expiry and lifecycle suspension retire the lease; no automatic renewal. A generic lost-draft or uncertain-write notice can survive only in memory and only until explicit fresh capability revalidation for the same parent proof and exact server actor/session/scope pseudonyms. Neither draft nor edit intent is recovered. Hard identity/authority invalidation clears the notice. In-flight writes are never released early, and late responses cannot confirm a discarded operation; user must reload current preferences. No durable process-death recovery.
+
+Seven synthetic scenarios authored, not run or typechecked. Actual parent identity/epoch wiring, approved placement, session/connection/expiry behavior in browsers and Android, server authority/budget/P12-06 integration, proxy/header/redaction and combined CI still required. Branch remains isolated from main; no production mount, active DDL, merge or deployment.
