@@ -10,6 +10,7 @@ const stubs={
     'export function rub(value){return String(value||0)+" ₽";}',
     'export function get(){return Promise.resolve({});}',
     'export function post(){return Promise.resolve({});}',
+    'export function getToken(){return "synthetic-staff-session";}',
     'export function onEvent(){return ()=>{};}'
   ].join('\n'),
   '../dict.ts': 'export const SERVICES={};',
