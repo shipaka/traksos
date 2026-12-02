@@ -19,7 +19,10 @@ function fixture(){
       unlinkedLineIds:[] as string[],reservationCreated:false,purchaseCreated:false}};
   const receipt={actorId:actor.id,organizationId:orgId,vehicleId,sheetId,revision,requestId:write.requestId,
     eventId:randomUUID(),replayed:false,fence:'epoch1'};
-  const state={reads:0,writes:0,auths:0,checks:0,revoke:false,allowed:true};
+  const history={actorId:actor.id,organizationId:orgId,vehicleId,sheetId,revision,fence:'epoch1',
+    items:[{sheetId,revision,requestId:write.requestId,eventId:receipt.eventId,recordedAt:'2026-12-01T10:00:00.000Z'}],
+    nextBeforeEventId:null as string|null,observation:'observed'};
+  const state={reads:0,writes:0,receipts:0,auths:0,checks:0,revoke:false,allowed:true};
   const bearer='a'.repeat(43);
   const auth={async authenticate(t:string|null|undefined){
     assert.equal(t,bearer);state.auths++;
@@ -31,6 +34,8 @@ function fixture(){
       state.reads++;return p;},
     async append(a,t,s,b){assert.equal(a.id,actor.id);assert.equal(t,bearer);
       assert.equal(s.sheetId,sheetId);assert.deepEqual(b,write);state.writes++;return receipt;},
+    async receipts(a,t,s,b){assert.equal(a.id,actor.id);assert.equal(t,bearer);
+      assert.equal(s.sheetId,sheetId);assert.equal(b.expectedRevision,revision);state.receipts++;return history;},
     async canDisclose(a,t,s,fence){assert.equal(a.id,actor.id);assert.equal(t,bearer);
       assert.equal(s.organizationId,orgId);assert.equal(fence,'epoch1');state.checks++;return state.allowed;},
   };
@@ -43,7 +48,7 @@ function fixture(){
       rawBody:JSON.stringify(body),body,...patch} as AuthedCtx;
     return matched.route.handler(c);
   }
-  return {actor,root,auth,provider,state,p,receipt,input,write,call};
+  return {actor,root,auth,provider,state,p,receipt,history,input,write,call};
 }
 test('F default-off and no provider means no registered routes',()=>{
   const f=fixture(),r=new Router();
@@ -90,4 +95,22 @@ test('F append exposes exact receipt only; revoked postcommit disclosure is not 
   assert.equal(g.state.writes,1);
   const h=fixture();h.receipt.requestId=randomUUID();
   await assert.rejects(h.call('/evidence',h.write),/evidence_receipt_scope_mismatch/);
+});
+
+test('H receipt route is opt-in and returns only own historical observation',async()=>{
+  const f=fixture(),v=await f.call('/receipts',{expectedRevision:2,requestId:f.write.requestId});
+  assert.deepEqual(v,{sheetId:f.receipt.sheetId,revision:2,items:f.history.items,
+    nextBeforeEventId:null,observation:'observed'});
+  assert.equal(f.state.writes,0);assert.equal(f.state.receipts,1);
+  const r=new Router(),{receipts:_unused,...without}=f.provider;
+  registerFleetDefectPartsRoutes(r,{enabled:true,auth:f.auth,provider:without});
+  assert.equal(r.match('POST',f.root+'/receipts'),null);
+});
+test('H empty receipt search is not observed; rejects invented result and revoked access',async()=>{
+  const f=fixture();f.history.items=[];f.history.observation='not_observed';
+  assert.equal((await f.call('/receipts',{expectedRevision:2,beforeEventId:null})).observation,'not_observed');
+  const g=fixture();g.history.items[0].requestId=randomUUID();
+  await assert.rejects(g.call('/receipts',{expectedRevision:2,requestId:g.write.requestId}),/invalid_receipt_page/);
+  const h=fixture();h.state.allowed=false;
+  await assert.rejects(h.call('/receipts',{expectedRevision:2,beforeEventId:null}),status(403));
 });
