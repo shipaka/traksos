@@ -12,7 +12,7 @@ type Props={
   grant:Grant|null;
   currentGrant:()=>Grant|null;
   /** Review only. Must NOT directly submit or fall back to legacy checkout. */
-  onReview:(quote:QuoteView)=>void;
+  onReview:(quote:QuoteView,lease:QuoteLease)=>void;
 };
 const foreground=()=>document.visibilityState==='visible'&&navigator.onLine;
 export function ConsultSpecialtyQuotePanel(props:Props){
@@ -99,7 +99,7 @@ export function ConsultSpecialtyQuotePanel(props:Props){
     const g=latest.current.props.grant;
     if(!g||getToken()!==renderToken||getToken()!==leaseToken.current)return;
     const current=visibleQuote(lease,context(),Date.now(),performance.now(),g.maxClockSkewMs);
-    if(current)latest.current.props.onReview(current);
+    if(current&&lease)latest.current.props.onReview(current,lease);
   }
   return <section className="card stack">
     <b>Специализация консультации</b>
