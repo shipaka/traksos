@@ -69,7 +69,19 @@ const mk = async () => {
   const ctx = await browser.newContext({ ...phone, locale: 'ru-RU', geolocation: { latitude: 59.93, longitude: 30.31 }, permissions: ['geolocation'] });
   const page = await ctx.newPage();
   page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
-  page.on('console', (m) => m.type() === 'error' && !m.text().includes('fonts.g') && !m.text().includes('ERR_') && errors.push('console: ' + m.text()));
+  // Keep the original error gate and record failing response paths without
+  // query strings, credentials, headers, bodies or tokens.
+  const safePath = value => {
+    try {const u=new URL(value);return u.origin+u.pathname;}
+    catch {return '(unknown resource)';}
+  };
+  page.on('response', r => {
+    if(r.status()>=400) console.error('HTTP '+r.status()+' '+r.request().method()+' '+r.request().resourceType()+' '+safePath(r.url())+' at '+safePath(page.url())+(page.url().includes('#/')?' route '+page.url().split('#')[1].split('?')[0]:''));
+  });
+  page.on('console', (m) => {
+    if(m.type()!=='error'||m.text().includes('fonts.g')||m.text().includes('ERR_'))return;
+    errors.push('console: '+m.text()+' ['+safePath(m.location().url)+':'+m.location().lineNumber+']');
+  });
   return page;
 };
 
