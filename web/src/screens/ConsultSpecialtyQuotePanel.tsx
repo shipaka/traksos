@@ -23,6 +23,7 @@ export function ConsultSpecialtyQuotePanel(props:Props){
   const [notice,setNotice]=useState('');
   const [,tick]=useState(0);
   const serial=useRef(0),inFlight=useRef(false),alive=useRef(false);
+  const leaseToken=useRef<string|null>(null);
   const latest=useRef({props,me,selected});
   latest.current={props,me,selected};
   const renderToken=getToken();
@@ -38,7 +39,7 @@ export function ConsultSpecialtyQuotePanel(props:Props){
     return {actorId:g.actorId,sessionMarker:g.sessionMarker,generation:g.generation,vehicleId:g.vehicleId,specialty:s};
   }
   function invalidate(){
-    serial.current++;setLease(null);setNotice('');
+    serial.current++;leaseToken.current=null;setLease(null);setNotice('');
   }
   useEffect(()=>{
     alive.current=true;
@@ -64,20 +65,25 @@ export function ConsultSpecialtyQuotePanel(props:Props){
   useEffect(()=>{invalidate();setSelected('');},[props.enabled,props.grant?.actorId,props.grant?.sessionMarker,props.grant?.generation,props.grant?.vehicleId,renderToken]);
   useEffect(()=>{
     if(!lease)return;
-    const timer=setInterval(()=>tick(x=>x+1),500);
+    const timer=setInterval(()=>{
+      const g=latest.current.props.grant;
+      if(!g||getToken()!==leaseToken.current||!visibleQuote(lease,context(),Date.now(),performance.now(),g.maxClockSkewMs)){
+        invalidate();setNotice('Предложение больше не актуально. Запросите стоимость заново.');
+      }else tick(x=>x+1);
+    },500);
     return ()=>clearInterval(timer);
   },[lease]);
   async function request(){
     const c=context(),token=getToken(),g=latest.current.props.grant;
     if(!c||!token||!g||inFlight.current)return;
     inFlight.current=true;const ticket=++serial.current;
-    setBusy(true);setLease(null);setNotice('');
+    setBusy(true);leaseToken.current=null;setLease(null);setNotice('');
     const started=Date.now(),monoStart=performance.now();
     try{
       const raw=await post<unknown>('/api/consult/specialty/quote',{vehicleId:c.vehicleId,specialty:c.specialty});
       if(!alive.current||ticket!==serial.current||getToken()!==token||!sameQuoteContext(context(),c))return;
       const next=leaseQuote(raw,c,started,Date.now(),monoStart,performance.now(),g.maxClockSkewMs);
-      if(next)setLease(next);else setNotice('Стоимость пока недоступна. Запросите актуальное предложение.');
+      if(next){leaseToken.current=token;setLease(next);}else setNotice('Стоимость пока недоступна. Запросите актуальное предложение.');
     }catch{
       if(alive.current&&ticket===serial.current&&getToken()===token&&sameQuoteContext(context(),c))
         setNotice('Не удалось получить стоимость. Проверьте связь.');
@@ -88,10 +94,10 @@ export function ConsultSpecialtyQuotePanel(props:Props){
   }
   const grant=props.grant;
   if(props.enabled!==true||!grant||!me||me.id!==grant.actorId||!validSpecialties(grant.specialties))return null;
-  const quote=visibleQuote(lease,context(),Date.now(),performance.now(),grant.maxClockSkewMs);
+  const quote=leaseToken.current===renderToken?visibleQuote(lease,context(),Date.now(),performance.now(),grant.maxClockSkewMs):null;
   function review(){
     const g=latest.current.props.grant;
-    if(!g||getToken()!==renderToken)return;
+    if(!g||getToken()!==renderToken||getToken()!==leaseToken.current)return;
     const current=visibleQuote(lease,context(),Date.now(),performance.now(),g.maxClockSkewMs);
     if(current)latest.current.props.onReview(current);
   }
