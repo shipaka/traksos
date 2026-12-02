@@ -2,7 +2,7 @@ import {z} from 'zod';
 import type {Db} from '../db/index.ts';
 import {sha256} from '../util.ts';
 import {bad,forbidden,HttpError,parse,type Ctx,type Router} from './router.ts';
-import {StoServiceCatalog,stoCatalogChangeSchema,type StoCatalogReceiptAuthority} from '../services/stoServiceCatalog.ts';
+import {StoServiceCatalog,stoCatalogChangeSchema,stoCatalogDigestReceiptSchema,type StoCatalogReceiptAuthority} from '../services/stoServiceCatalog.ts';
 
 const base='/api/sto-service-catalog/:centerId';
 const uuid=z.string().uuid().refine(v=>v===v.toLowerCase());
@@ -35,7 +35,7 @@ async function live(db:Db,a:Actor){
  * independently reviewed deletion/retention policy and durable budget. */
 export function registerStoServiceCatalogRoutes(r:Router,db:Db,options:{
   enabled?:boolean;budget?:StoServiceCatalogBudget;
-  receipt?:{authority:StoCatalogReceiptAuthority;budget:{consume(actorId:string):Promise<boolean>}};
+  receipt?:{compact?:boolean;authority:StoCatalogReceiptAuthority;budget:{consume(actorId:string):Promise<boolean>}};
 }={}){
   if(options.enabled!==true)return;
   if(db.driver!=='pg'||typeof options.budget?.consume!=='function')
@@ -70,6 +70,21 @@ export function registerStoServiceCatalogRoutes(r:Router,db:Db,options:{
     if(await receipt.budget.consume(a.user.id)!==true)throw new HttpError(429,'sto_catalog_receipt_budget');
     await live(db,a);
     const result=await service.receipt(a.user,a.sessionHash,a.centerId,body,receipt.authority);
+    await live(db,a);
+    if(result.centerId!==a.centerId)throw Error('unexpected catalog receipt scope');
+    if(result.kind==='not_observed')return result;
+    if(result.requestKey!==body.requestKey||result.revision!==String(body.expectedVersion+1)||!fingerprint(result.fingerprint))
+      throw Error('unexpected catalog receipt');
+    return result;
+  });
+  if(receipt?.compact===true)r.post(base+'/receipt-digest',['service'],async(c:Ctx)=>{
+    const a=context(c);
+    if(typeof c.rawBody!=='string'||Buffer.byteLength(c.rawBody)>512)throw bad('sto_catalog_size');
+    const body=parse(stoCatalogDigestReceiptSchema,c.body);
+    // Share Q13 receipt budget; alternate encoding must not bypass it.
+    if(await receipt.budget.consume(a.user.id)!==true)throw new HttpError(429,'sto_catalog_receipt_budget');
+    await live(db,a);
+    const result=await service.receiptByDigest(a.user,a.sessionHash,a.centerId,body,receipt.authority);
     await live(db,a);
     if(result.centerId!==a.centerId)throw Error('unexpected catalog receipt scope');
     if(result.kind==='not_observed')return result;
