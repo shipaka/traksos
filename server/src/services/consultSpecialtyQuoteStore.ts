@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import type { Db, Queryable } from '../db/index.ts';
+import type { PendingTermsAuthority } from './consultSpecialtyPending.ts';
 import type { Settings } from '../domain/defaults.ts';
 import { issueConsultSpecialtyQuote, validateConsultSpecialtyConsent,
   type ConsultScope, type ConsultTariff, type ConsultQuote, type ConsultConsent } from '../domain/consultSpecialtyQuote.ts';
@@ -17,6 +18,7 @@ type QuoteRow = {
   id: string; client_id: string; actor_id: string; vehicle_id: string | null;
   specialty: string; tariff_revision: string; total: number;
   issued_ms: string; expires_ms: string; order_id: string | null;
+  pending_ms: string | null; pending_terms_revision: string | null;
 };
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const SPECIALTY = /^[a-z][a-z0-9_-]{0,63}$/;
@@ -47,6 +49,21 @@ function decode(row: QuoteRow): ConsultQuote {
   return { id: row.id, scope, specialty: row.specialty, tariffRevision: row.tariff_revision,
     total: row.total, issuedAt, expiresAt };
 }
+/** Required server-owned integration gate. authorize must lock the exact
+ * complete terms through commit; verifyOrder must independently compare the
+ * persisted canonical description, vehicle, payment method, offer revision,
+ * consent audit and idempotency binding to those same terms. Both are local
+ * transaction operations, not network calls or a boolean from the browser. */
+export type ReservedConsultConsume = Readonly<{
+  termsRevision:string;
+  authorize:PendingTermsAuthority;
+  verifyOrder:(q:Queryable,orderId:string,scope:ConsultScope,consent:ConsultConsent,termsRevision:string)=>Promise<boolean>;
+}>;
+function pendingAt(row:QuoteRow,quote:ConsultQuote,revision:string):number|null{
+  if(row.pending_terms_revision!==revision||typeof row.pending_ms!=='string'||!/^[0-9]+$/.test(row.pending_ms))return null;
+  const n=Number(row.pending_ms);
+  return Number.isSafeInteger(n)&&n>=quote.issuedAt&&n<quote.expiresAt?n:null;
+}
 export type ConsumeResult = { status: 'created'; orderId: string } | { status: 'requote' | 'already_used' };
 
 export class ConsultSpecialtyQuoteStore {
@@ -70,9 +87,12 @@ export class ConsultSpecialtyQuoteStore {
     });
   }
 
-  async consume(scope: ConsultScope, consent: ConsultConsent, insertOrder: InsertConsultOrder): Promise<ConsumeResult> {
+  async consume(scope: ConsultScope, consent: ConsultConsent, insertOrder: InsertConsultOrder, reservation?:ReservedConsultConsume): Promise<ConsumeResult> {
     if (!this.enabled || this.db.driver !== 'pg' || !consent || consent.accepted !== true ||
-        !UUID.test(consent.quoteId) || !valid(scope, consent.specialty)) return { status: 'requote' };
+        !UUID.test(consent.quoteId) || !valid(scope, consent.specialty) ||
+        !reservation||typeof reservation.termsRevision!=='string'||!reservation.termsRevision.trim()||reservation.termsRevision.length>128||
+        typeof reservation.authorize!=='function'||typeof reservation.verifyOrder!=='function') return { status: 'requote' };
+    const {termsRevision,authorize,verifyOrder}=reservation;
     const stableScope = { ...scope }, stableConsent = { ...consent };
     return this.db.tx<ConsumeResult>(async q => {
       // Scope in SQL prevents foreign quote IDs from disclosing existence or state.
@@ -89,7 +109,11 @@ export class ConsultSpecialtyQuoteStore {
       if (stableConsent.total !== quote.total || stableConsent.tariffRevision !== quote.tariffRevision)
         return { status: 'requote' };
       if (row.order_id !== null) return { status: 'already_used' }; // no order ID disclosed or resend
+      const reservedAt=pendingAt(row,quote,termsRevision);
+      if(reservedAt===null||await authorize(q,{...stableScope},{...stableConsent},termsRevision)!==true)
+        return { status:'requote' };
       const now = await clock(q);
+      if(now<reservedAt)return { status:'requote' };
       if (validateConsultSpecialtyConsent({ quote, consent: stableConsent, scope: stableScope, ...policy, now }) !== 'accepted')
         return { status: 'requote' };
       const orderId = randomUUID();
@@ -98,15 +122,19 @@ export class ConsultSpecialtyQuoteStore {
         "select id from orders where id=$1 and client_id=$2 and created_by=$3 and vehicle_id is not distinct from $4::uuid and service='consult' and client_fee_pct=0 and estimate->'callOut'=to_jsonb($5::integer) and estimate->'consult'='true'::jsonb for update",
         [orderId, stableScope.clientId, stableScope.actorId, stableScope.vehicleId, quote.total]);
       if (order?.id !== orderId) throw new Error('consult_quote_order_mismatch');
+      if(await verifyOrder(q,orderId,{...stableScope},{...stableConsent},termsRevision)!==true)
+        throw new Error('consult_reserved_order_terms_mismatch');
       const finalPolicy = await this.policy(q, stableScope, quote.specialty);
+      if(await authorize(q,{...stableScope},{...stableConsent},termsRevision)!==true)
+        throw new Error('consult_reserved_terms_changed');
       const consumedAt = await clock(q);
       // Any failure AFTER the order INSERT must throw, rolling back both writes.
       if (consumedAt < now || consumedAt >= quote.expiresAt) throw new Error('consult_quote_expired_during_insert');
       if (!finalPolicy || validateConsultSpecialtyConsent({ quote, consent: stableConsent, scope: stableScope, ...finalPolicy, now: consumedAt }) !== 'accepted')
         throw new Error('consult_quote_authority_changed_during_insert');
       const consumed = await q.one<{ id: string }>(
-        'update consult_specialty_quotes set order_id=$2,consumed_ms=$3 where id=$1 and order_id is null returning id',
-        [quote.id, orderId, consumedAt]);
+        'update consult_specialty_quotes set order_id=$2,consumed_ms=$3 where id=$1 and order_id is null and pending_ms=$4 and pending_terms_revision=$5 returning id',
+        [quote.id, orderId, consumedAt,reservedAt,termsRevision]);
       if (consumed?.id !== quote.id) throw new Error('consult_quote_consume_failed');
       return { status: 'created', orderId };
     });
