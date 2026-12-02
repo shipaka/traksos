@@ -33,7 +33,10 @@ class MiniPublishedCatalogStore(context:Context, trustedSpki:ByteArray) {
         require(bytes.size<=MiniPublishedCatalogCodec.MAX_BYTES)
         val candidate=bytes.copyOf()
         val next=MiniPublishedCatalogCodec.decodeCurrent(candidate,key,now)
-        val previous=read()?.let { MiniPublishedCatalogCodec.decodeAuthenticated(it,key) }
+        val previousBytes=read()
+        val previous=previousBytes?.let { MiniPublishedCatalogCodec.decodeAuthenticated(it,key) }
+        // Identical refresh is harmless; a different signed payload at the same sequence is not.
+        if(previous!=null&&next.sequence==previous.sequence&&candidate.contentEquals(previousBytes!!))return@synchronized next
         require(previous==null||next.sequence>previous.sequence){"Catalogue sequence must increase"}
         val out=file.startWrite()
         try {
