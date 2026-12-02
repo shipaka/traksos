@@ -1,0 +1,193 @@
+{
+  "schema": 1,
+  "origin": "DERATE / VARGER Group LLC CC BY 4.0",
+  "records": [
+    {
+      "protocol": "J1939",
+      "make": "GENERIC",
+      "ecu": "UNSPECIFIED",
+      "variant": "SOURCE DERATE / NO OEM CONFIRMED",
+      "code": "3251:0",
+      "description": "Параметр сажевого фильтра; источник не уточняет критерий срабатывания.",
+      "source": "https://derate.app/data",
+      "locator": "DPF; 3251:0; DERATE / VARGER Group LLC, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/; RU translation/editorial; secondary reference, not OEM evidence",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "J1939",
+      "make": "GENERIC",
+      "ecu": "UNSPECIFIED",
+      "variant": "SOURCE DERATE / NO OEM CONFIRMED",
+      "code": "102:18",
+      "description": "Параметр давления наддува; уточнить конкретный критерий по ЭБУ.",
+      "source": "https://derate.app/data",
+      "locator": "TURBO; 102:18; DERATE / VARGER Group LLC, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/; RU translation/editorial; secondary reference, not OEM evidence",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "J1939",
+      "make": "GENERIC",
+      "ecu": "UNSPECIFIED",
+      "variant": "SOURCE DERATE / NO OEM CONFIRMED",
+      "code": "789:7",
+      "description": "Источник относит код к ABS прицепа; точное значение SPN и применимость требуют проверки.",
+      "source": "https://derate.app/data",
+      "locator": "ABS; 789:7; DERATE / VARGER Group LLC, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/; RU translation/editorial; secondary reference, not OEM evidence",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "J1939",
+      "make": "GENERIC",
+      "ecu": "UNSPECIFIED",
+      "variant": "SOURCE DERATE / NO OEM CONFIRMED",
+      "code": "110:0",
+      "description": "Высокая температура охлаждающей жидкости.",
+      "source": "https://derate.app/data",
+      "locator": "COOLING; 110:0; DERATE / VARGER Group LLC, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/; RU translation/editorial; secondary reference, not OEM evidence",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "J1939",
+      "make": "GENERIC",
+      "ecu": "UNSPECIFIED",
+      "variant": "SOURCE DERATE / NO OEM CONFIRMED",
+      "code": "639:2",
+      "description": "Недостоверность данных канала связи; точный контекст сети уточнить по ЭБУ.",
+      "source": "https://derate.app/data",
+      "locator": "NETWORK; 639:2; DERATE / VARGER Group LLC, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/; RU translation/editorial; secondary reference, not OEM evidence",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "J1939",
+      "make": "GENERIC",
+      "ecu": "UNSPECIFIED",
+      "variant": "SOURCE DERATE / NO OEM CONFIRMED",
+      "code": "1569:31",
+      "description": "Состояние ограничения крутящего момента двигателя.",
+      "source": "https://derate.app/data",
+      "locator": "ENGINE; 1569:31; DERATE / VARGER Group LLC, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/; RU translation/editorial; secondary reference, not OEM evidence",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "J1939",
+      "make": "GENERIC",
+      "ecu": "UNSPECIFIED",
+      "variant": "SOURCE DERATE / NO OEM CONFIRMED",
+      "code": "100:1",
+      "description": "Параметр давления масла; точные пороги зависят от двигателя.",
+      "source": "https://derate.app/data",
+      "locator": "LUBRICATION; 100:1; DERATE / VARGER Group LLC, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/; RU translation/editorial; secondary reference, not OEM evidence",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "J1939",
+      "make": "GENERIC",
+      "ecu": "UNSPECIFIED",
+      "variant": "SOURCE DERATE / NO OEM CONFIRMED",
+      "code": "3364:18",
+      "description": "Параметр качества DEF; код не доказывает непригодность жидкости.",
+      "source": "https://derate.app/data",
+      "locator": "SCR; 3364:18; DERATE / VARGER Group LLC, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/; RU translation/editorial; secondary reference, not OEM evidence",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "J1939",
+      "make": "GENERIC",
+      "ecu": "UNSPECIFIED",
+      "variant": "SOURCE DERATE / NO OEM CONFIRMED",
+      "code": "5246:0",
+      "description": "Параметр ограничения вследствие условий системы DEF; точная стадия требует проверки.",
+      "source": "https://derate.app/data",
+      "locator": "SCR; 5246:0; DERATE / VARGER Group LLC, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/; RU translation/editorial; secondary reference, not OEM evidence",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "OBD2",
+      "make": "GENERIC",
+      "ecu": "UNSPECIFIED",
+      "variant": "SOURCE DERATE / NO OEM CONFIRMED",
+      "code": "P2002",
+      "description": "Эффективность сажевого фильтра ниже порога.",
+      "source": "https://derate.app/data",
+      "locator": "DPF; P2002; DERATE / VARGER Group LLC, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/; RU translation/editorial; secondary reference, not OEM evidence",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "OBD2",
+      "make": "GENERIC",
+      "ecu": "UNSPECIFIED",
+      "variant": "SOURCE DERATE / NO OEM CONFIRMED",
+      "code": "P0299",
+      "description": "Недостаточное давление наддува.",
+      "source": "https://derate.app/data",
+      "locator": "TURBO; P0299; DERATE / VARGER Group LLC, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/; RU translation/editorial; secondary reference, not OEM evidence",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "OBD2",
+      "make": "GENERIC",
+      "ecu": "UNSPECIFIED",
+      "variant": "SOURCE DERATE / NO OEM CONFIRMED",
+      "code": "P0128",
+      "description": "Температура охлаждающей жидкости ниже регулируемого уровня термостата.",
+      "source": "https://derate.app/data",
+      "locator": "COOLING; P0128; DERATE / VARGER Group LLC, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/; RU translation/editorial; secondary reference, not OEM evidence",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "OBD2",
+      "make": "GENERIC",
+      "ecu": "UNSPECIFIED",
+      "variant": "SOURCE DERATE / NO OEM CONFIRMED",
+      "code": "P0401",
+      "description": "Недостаточный поток рециркулируемых газов.",
+      "source": "https://derate.app/data",
+      "locator": "EGR; P0401; DERATE / VARGER Group LLC, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/; RU translation/editorial; secondary reference, not OEM evidence",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "OBD2",
+      "make": "GENERIC",
+      "ecu": "UNSPECIFIED",
+      "variant": "SOURCE DERATE / NO OEM CONFIRMED",
+      "code": "P0562",
+      "description": "Низкое напряжение бортовой сети.",
+      "source": "https://derate.app/data",
+      "locator": "ELECTRICAL; P0562; DERATE / VARGER Group LLC, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/; RU translation/editorial; secondary reference, not OEM evidence",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "OBD2",
+      "make": "GENERIC",
+      "ecu": "UNSPECIFIED",
+      "variant": "SOURCE DERATE / NO OEM CONFIRMED",
+      "code": "P0088",
+      "description": "Давление в топливной рампе выше нормы.",
+      "source": "https://derate.app/data",
+      "locator": "FUEL; P0088; DERATE / VARGER Group LLC, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/; RU translation/editorial; secondary reference, not OEM evidence",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "OBD2",
+      "make": "GENERIC",
+      "ecu": "UNSPECIFIED",
+      "variant": "SOURCE DERATE / NO OEM CONFIRMED",
+      "code": "P20EE",
+      "description": "Эффективность каталитической нейтрализации NOx ниже порога.",
+      "source": "https://derate.app/data",
+      "locator": "SCR; P20EE; DERATE / VARGER Group LLC, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/; RU translation/editorial; secondary reference, not OEM evidence",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "OBD2",
+      "make": "GENERIC",
+      "ecu": "UNSPECIFIED",
+      "variant": "SOURCE DERATE / NO OEM CONFIRMED",
+      "code": "P20EF",
+      "description": "Источник указывает низкую эффективность предварительной нейтрализации NOx; точное стандартное определение требует сверки.",
+      "source": "https://derate.app/data",
+      "locator": "SCR; P20EF; DERATE / VARGER Group LLC, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/; RU translation/editorial; secondary reference, not OEM evidence",
+      "evidence": "candidate"
+    }
+  ]
+}

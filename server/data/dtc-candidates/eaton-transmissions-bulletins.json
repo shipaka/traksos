@@ -1,0 +1,355 @@
+{
+  "schema": 1,
+  "origin": "TrakSOS editorial / Eaton service bulletins",
+  "records": [
+    {
+      "protocol": "J1939",
+      "make": "EATON",
+      "ecu": "TRANSMISSION TCM",
+      "variant": "ENDURANT HD / XD AT5 (27-012)",
+      "code": "37:0",
+      "description": "Давление воздуха питания трансмиссии: показание выше допустимого диапазона, высокая степень отклонения. Вид отклонения — общая интерпретация FMI; точную причину проверять по руководству ЭБУ.",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2026/MC-11033917-0001.pdf",
+      "locator": "27-012, 08.06.2026, p.1; Kenworth T680/T880/W900 MY2025-2026; AT5; R5.5+; FC 215",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "J1939",
+      "make": "EATON",
+      "ecu": "TRANSMISSION TCM",
+      "variant": "ENDURANT HD / XD AT5 (27-012)",
+      "code": "37:1",
+      "description": "Давление воздуха питания трансмиссии: показание ниже допустимого диапазона, высокая степень отклонения. Вид отклонения — общая интерпретация FMI; точную причину проверять по руководству ЭБУ.",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2026/MC-11033917-0001.pdf",
+      "locator": "27-012, 08.06.2026, p.1; Kenworth T680/T880/W900 MY2025-2026; AT5; R5.5+; FC 215",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "J1939",
+      "make": "EATON",
+      "ecu": "TRANSMISSION TCM",
+      "variant": "ENDURANT HD / XD AT5 (27-012)",
+      "code": "37:2",
+      "description": "Данные датчика давления воздуха трансмиссии нестабильны или недостоверны. Вид отклонения — общая интерпретация FMI; точную причину проверять по руководству ЭБУ.",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2026/MC-11033917-0001.pdf",
+      "locator": "27-012, 08.06.2026, p.1; Kenworth T680/T880/W900 MY2025-2026; AT5; R5.5+; FC 215",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "J1939",
+      "make": "EATON",
+      "ecu": "TRANSMISSION TCM",
+      "variant": "ENDURANT HD / XD AT5 (27-012)",
+      "code": "37:10",
+      "description": "Скорость изменения показаний датчика давления воздуха трансмиссии ненормальна. Вид отклонения — общая интерпретация FMI; точную причину проверять по руководству ЭБУ.",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2026/MC-11033917-0001.pdf",
+      "locator": "27-012, 08.06.2026, p.1; Kenworth T680/T880/W900 MY2025-2026; AT5; R5.5+; FC 215",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "J1939",
+      "make": "EATON",
+      "ecu": "TRANSMISSION TCM",
+      "variant": "ENDURANT HD / XD AT5 (27-012)",
+      "code": "37:18",
+      "description": "Показание давления воздуха питания трансмиссии ниже рабочего диапазона, умеренная степень отклонения. Вид отклонения — общая интерпретация FMI; точную причину проверять по руководству ЭБУ.",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2026/MC-11033917-0001.pdf",
+      "locator": "27-012, 08.06.2026, p.1; Kenworth T680/T880/W900 MY2025-2026; AT5; R5.5+; FC 215",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "J1939",
+      "make": "EATON",
+      "ecu": "TRANSMISSION TCM",
+      "variant": "ENDURANT HD / XD AT5 (27-012)",
+      "code": "37:21",
+      "description": "Данные датчика давления воздуха трансмиссии имеют смещение в сторону низких значений. Вид отклонения — общая интерпретация FMI; точную причину проверять по руководству ЭБУ.",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2026/MC-11033917-0001.pdf",
+      "locator": "27-012, 08.06.2026, p.1; Kenworth T680/T880/W900 MY2025-2026; AT5; R5.5+; FC 215",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "J1939",
+      "make": "EATON",
+      "ecu": "TRANSMISSION TCM",
+      "variant": "AMT EN3 / EC3 / EA3 (IK1300163)",
+      "code": "781:7",
+      "description": "Блок управления трансмиссией фиксирует неудачное включение передачи.",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2018/MC-10145718-9999.pdf",
+      "locator": "IK1300163 rev.6, 19.09.2018, p.1; International LT/RH/LoneStar/ProStar; FC 73",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "J1939",
+      "make": "EATON",
+      "ecu": "TRANSMISSION TCM",
+      "variant": "FULLER ADVANTAGE (IK1300159)",
+      "code": "168:4",
+      "description": "Пониженное напряжение питания от аккумулятора трансмиссии.",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2019/MC-10167217-0001.pdf",
+      "locator": "IK1300159 rev.7, 02.10.2019, p.1; International LT A26/X15; FC 33",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "J1939",
+      "make": "EATON",
+      "ecu": "TRANSMISSION TCM",
+      "variant": "FULLER ADVANTAGE (IK1300159)",
+      "code": "168:14",
+      "description": "Недостаточное питание от аккумуляторной батареи трансмиссии; уточнить условия возникновения.",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2019/MC-10167217-0001.pdf",
+      "locator": "IK1300159 rev.7, 02.10.2019, p.1; International LT A26/X15; FC 34",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "J1939",
+      "make": "EATON",
+      "ecu": "TRANSMISSION TCM",
+      "variant": "FULLER ADVANTAGE (IK1300159)",
+      "code": "788:2",
+      "description": "Отклонение в работе электронного привода сцепления ECA; в данном бюллетене связано с цепью питания. Точная причина требует диагностики.",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2019/MC-10167217-0001.pdf",
+      "locator": "IK1300159 rev.7, 02.10.2019, p.1; International LT A26/X15; FC 64",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "J1939",
+      "make": "EATON",
+      "ecu": "TRANSMISSION TCM",
+      "variant": "FULLER ADVANTAGE (IK1300159)",
+      "code": "788:7",
+      "description": "Отклонение в работе электронного привода сцепления ECA; в данном бюллетене связано с цепью питания. Точная причина требует диагностики.",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2019/MC-10167217-0001.pdf",
+      "locator": "IK1300159 rev.7, 02.10.2019, p.1; International LT A26/X15; FC 64",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "J1939",
+      "make": "EATON",
+      "ecu": "TRANSMISSION TCM",
+      "variant": "FULLER ADVANTAGE (IK1300159)",
+      "code": "788:12",
+      "description": "Отклонение в работе электронного привода сцепления ECA; в данном бюллетене связано с цепью питания. Точная причина требует диагностики.",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2019/MC-10167217-0001.pdf",
+      "locator": "IK1300159 rev.7, 02.10.2019, p.1; International LT A26/X15; FC 64",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "J1939",
+      "make": "EATON",
+      "ecu": "TRANSMISSION TCM",
+      "variant": "FULLER ADVANTAGE (IK1300159)",
+      "code": "520271:3",
+      "description": "Напряжение питания электронного привода сцепления ECA выше нормы либо замыкание на высокий потенциал (общий смысл FMI 3).",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2019/MC-10167217-0001.pdf",
+      "locator": "IK1300159 rev.7, 02.10.2019, p.1; International LT A26/X15; FC 66",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "J1939",
+      "make": "EATON",
+      "ecu": "TRANSMISSION TCM",
+      "variant": "FULLER ADVANTAGE (IK1300159)",
+      "code": "520271:4",
+      "description": "Напряжение питания электронного привода сцепления ECA ниже нормы либо замыкание на низкий потенциал (общий смысл FMI 4).",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2019/MC-10167217-0001.pdf",
+      "locator": "IK1300159 rev.7, 02.10.2019, p.1; International LT A26/X15; FC 66",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "OEM",
+      "make": "EATON",
+      "ecu": "TRANSMISSION TCM",
+      "variant": "FULLER ADVANTAGE (IK1300159)",
+      "code": "96",
+      "description": "Отклонение напряжения аккумуляторного питания привода сцепления ECA второго поколения; SPN в источнике не указан.",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2019/MC-10167217-0001.pdf",
+      "locator": "IK1300159 rev.7, 02.10.2019, p.1; International LT A26/X15; FC 96",
+      "evidence": "candidate"
+    }
+  ],
+  "aliases": [
+    {
+      "target": {
+        "protocol": "J1939",
+        "make": "EATON",
+        "ecu": "TRANSMISSION TCM",
+        "variant": "ENDURANT HD / XD AT5 (27-012)",
+        "code": "37:0"
+      },
+      "protocol": "OEM",
+      "code": "215",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2026/MC-11033917-0001.pdf",
+      "locator": "27-012, 08.06.2026, p.1; Kenworth T680/T880/W900 MY2025-2026; AT5; R5.5+; FC 215"
+    },
+    {
+      "target": {
+        "protocol": "J1939",
+        "make": "EATON",
+        "ecu": "TRANSMISSION TCM",
+        "variant": "ENDURANT HD / XD AT5 (27-012)",
+        "code": "37:1"
+      },
+      "protocol": "OEM",
+      "code": "215",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2026/MC-11033917-0001.pdf",
+      "locator": "27-012, 08.06.2026, p.1; Kenworth T680/T880/W900 MY2025-2026; AT5; R5.5+; FC 215"
+    },
+    {
+      "target": {
+        "protocol": "J1939",
+        "make": "EATON",
+        "ecu": "TRANSMISSION TCM",
+        "variant": "ENDURANT HD / XD AT5 (27-012)",
+        "code": "37:2"
+      },
+      "protocol": "OEM",
+      "code": "215",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2026/MC-11033917-0001.pdf",
+      "locator": "27-012, 08.06.2026, p.1; Kenworth T680/T880/W900 MY2025-2026; AT5; R5.5+; FC 215"
+    },
+    {
+      "target": {
+        "protocol": "J1939",
+        "make": "EATON",
+        "ecu": "TRANSMISSION TCM",
+        "variant": "ENDURANT HD / XD AT5 (27-012)",
+        "code": "37:10"
+      },
+      "protocol": "OEM",
+      "code": "215",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2026/MC-11033917-0001.pdf",
+      "locator": "27-012, 08.06.2026, p.1; Kenworth T680/T880/W900 MY2025-2026; AT5; R5.5+; FC 215"
+    },
+    {
+      "target": {
+        "protocol": "J1939",
+        "make": "EATON",
+        "ecu": "TRANSMISSION TCM",
+        "variant": "ENDURANT HD / XD AT5 (27-012)",
+        "code": "37:18"
+      },
+      "protocol": "OEM",
+      "code": "215",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2026/MC-11033917-0001.pdf",
+      "locator": "27-012, 08.06.2026, p.1; Kenworth T680/T880/W900 MY2025-2026; AT5; R5.5+; FC 215"
+    },
+    {
+      "target": {
+        "protocol": "J1939",
+        "make": "EATON",
+        "ecu": "TRANSMISSION TCM",
+        "variant": "ENDURANT HD / XD AT5 (27-012)",
+        "code": "37:21"
+      },
+      "protocol": "OEM",
+      "code": "215",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2026/MC-11033917-0001.pdf",
+      "locator": "27-012, 08.06.2026, p.1; Kenworth T680/T880/W900 MY2025-2026; AT5; R5.5+; FC 215"
+    },
+    {
+      "target": {
+        "protocol": "J1939",
+        "make": "EATON",
+        "ecu": "TRANSMISSION TCM",
+        "variant": "AMT EN3 / EC3 / EA3 (IK1300163)",
+        "code": "781:7"
+      },
+      "protocol": "OEM",
+      "code": "73",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2018/MC-10145718-9999.pdf",
+      "locator": "IK1300163 rev.6, 19.09.2018, p.1; International LT/RH/LoneStar/ProStar; FC 73"
+    },
+    {
+      "target": {
+        "protocol": "J1939",
+        "make": "EATON",
+        "ecu": "TRANSMISSION TCM",
+        "variant": "FULLER ADVANTAGE (IK1300159)",
+        "code": "168:4"
+      },
+      "protocol": "OEM",
+      "code": "33",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2019/MC-10167217-0001.pdf",
+      "locator": "IK1300159 rev.7, 02.10.2019, p.1; International LT A26/X15; FC 33"
+    },
+    {
+      "target": {
+        "protocol": "J1939",
+        "make": "EATON",
+        "ecu": "TRANSMISSION TCM",
+        "variant": "FULLER ADVANTAGE (IK1300159)",
+        "code": "168:14"
+      },
+      "protocol": "OEM",
+      "code": "34",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2019/MC-10167217-0001.pdf",
+      "locator": "IK1300159 rev.7, 02.10.2019, p.1; International LT A26/X15; FC 34"
+    },
+    {
+      "target": {
+        "protocol": "J1939",
+        "make": "EATON",
+        "ecu": "TRANSMISSION TCM",
+        "variant": "FULLER ADVANTAGE (IK1300159)",
+        "code": "788:2"
+      },
+      "protocol": "OEM",
+      "code": "64",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2019/MC-10167217-0001.pdf",
+      "locator": "IK1300159 rev.7, 02.10.2019, p.1; International LT A26/X15; FC 64"
+    },
+    {
+      "target": {
+        "protocol": "J1939",
+        "make": "EATON",
+        "ecu": "TRANSMISSION TCM",
+        "variant": "FULLER ADVANTAGE (IK1300159)",
+        "code": "788:7"
+      },
+      "protocol": "OEM",
+      "code": "64",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2019/MC-10167217-0001.pdf",
+      "locator": "IK1300159 rev.7, 02.10.2019, p.1; International LT A26/X15; FC 64"
+    },
+    {
+      "target": {
+        "protocol": "J1939",
+        "make": "EATON",
+        "ecu": "TRANSMISSION TCM",
+        "variant": "FULLER ADVANTAGE (IK1300159)",
+        "code": "788:12"
+      },
+      "protocol": "OEM",
+      "code": "64",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2019/MC-10167217-0001.pdf",
+      "locator": "IK1300159 rev.7, 02.10.2019, p.1; International LT A26/X15; FC 64"
+    },
+    {
+      "target": {
+        "protocol": "J1939",
+        "make": "EATON",
+        "ecu": "TRANSMISSION TCM",
+        "variant": "FULLER ADVANTAGE (IK1300159)",
+        "code": "520271:3"
+      },
+      "protocol": "OEM",
+      "code": "66",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2019/MC-10167217-0001.pdf",
+      "locator": "IK1300159 rev.7, 02.10.2019, p.1; International LT A26/X15; FC 66"
+    },
+    {
+      "target": {
+        "protocol": "J1939",
+        "make": "EATON",
+        "ecu": "TRANSMISSION TCM",
+        "variant": "FULLER ADVANTAGE (IK1300159)",
+        "code": "520271:4"
+      },
+      "protocol": "OEM",
+      "code": "66",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2019/MC-10167217-0001.pdf",
+      "locator": "IK1300159 rev.7, 02.10.2019, p.1; International LT A26/X15; FC 66"
+    }
+  ]
+}

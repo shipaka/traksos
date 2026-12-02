@@ -1,0 +1,7 @@
+# MAN instrument panel / DAF EBS-2 — 2026-12-01
+
+Added 32 exact five-digit display SPN + FMI keys from https://td-truck.ru/stoneridge-baselinehighline-kody-neispravnostey-pribornyh-paneley-man/ (secondary source). Preserve source-specific FMI 1/2 for SPN 00168 and 08120; no generic FMI override. Reserved 08125–08128 excluded. LIN 08201–08203 software applicability inconsistent in source; exact meanings retained, no automatic firmware assignment. Require OEM confirmation before release.
+
+Added 84 DAF CF65/75/85 EBS-2 literal codes from HTML transcriptions https://www.zinref.ru/avtomobili/DAF/130_00_DAF_CF65_CF75_CF85/048.htm and https://www.zinref.ru/avtomobili/DAF/130_00_DAF_CF65_CF75_CF85/049.htm, printed section 12 pp.1-3 to 1-10. Selected explicit rows only. Preserve hyphen format and wheel positions; no inferred SPN/FMI or brake operations. Both sources require version and reuse-rights review.
+
+ZF MM0112 official manual found but screenshot service rejected 25 MB PDF; not imported in this batch. TraXon document labeled internal found on third-party host; not imported. Three specialist source links and regression tests added. 116 additional keys, expected truck inventory 2017, combined snapshot 2736; not verified vehicle count or tested runtime. No active ECU I/O, server deployment or merge. Stacked on #404.

@@ -34,6 +34,7 @@ const apiStub=`
     m.calls.push({method,path,body});
     return new Promise((resolve,reject)=>m.pending.push({method,path,body,resolve,reject}));
   }
+  export const api=(method,path,body)=>make(method,path,body);
   export const get=path=>make('GET',path);
   export const post=(path,body)=>make('POST',path,body);
   export const put=(path,body)=>make('PUT',path,body);
@@ -188,6 +189,9 @@ try {
   await settle('GET',personal,0,'resolve',card('PRIVATE-C-ACCOUNT'));
   await page.getByRole('heading',{name:'PRIVATE-C-ACCOUNT'}).waitFor();
   await page.getByRole('button',{name:/Профиль и цена/}).waitFor();
+  const mini='/api/admin/mini-subscriptions/client-X';
+  await page.getByRole('button',{name:'Проверить подписку'}).click();
+  await wait('GET',mini,1);
   await page.evaluate(()=>window.__setAdminUser({id:'admin-D',roles:['admin']}));
   await wait('GET',personal,2);
   assert(await page.getByRole('heading',{name:'PRIVATE-C-ACCOUNT'}).count()===0,
@@ -197,6 +201,15 @@ try {
   await wait('GET',personal,3);
   await settle('GET',personal,2,'resolve',card('PRIVATE-D-ACCOUNT'));
   await page.getByRole('heading',{name:'PRIVATE-D-ACCOUNT'}).waitFor();
+  await page.getByRole('button',{name:'Проверить подписку'}).click();
+  await wait('GET',mini,2);
+  await settle('GET',mini,1,'resolve',{accountId:'client-X',expiresAt:Date.UTC(2031,0,1),active:true,hasKey:true});
+  await page.getByRole('button',{name:'Отозвать',exact:true}).waitFor();
+  await settle('GET',mini,0,'resolve',{accountId:'client-X',expiresAt:Date.UTC(2049,0,1),active:false,hasKey:false});
+  const miniCard=page.locator('.card').filter({has:page.getByRole('heading',{name:'Подписка Mini Diagnostic'})});
+  await miniCard.getByText(/Действует · до/).waitFor();
+  assert(await miniCard.getByText(/Неактивна|2049/).count()===0,'Previous administrator subscription response leaked');
+  assert(await count('POST',mini)===0,'Subscription read must never create or change a subscription');
   // A real protected refund form must use exactly the current paid balance,
   // request explicit confirmation and never retry an ambiguous bank response.
   const personalY='/api/admin/users/client-Y';

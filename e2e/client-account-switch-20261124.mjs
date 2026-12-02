@@ -12,6 +12,10 @@ const api=`
      path,user:window.__clientMock.user?.id,resolve,reject
    }));
  }
+ export async function api(method,path){
+   if(method==='GET')return get(path);
+   throw Error('No real write in UI regression: '+method+' '+path);
+ }
  export async function post(){throw Error('No real POST in UI regression');}
  export async function postOrder(){throw Error('No order creation in UI regression');}
  export async function patch(){throw Error('No profile write in UI regression');}
@@ -178,7 +182,19 @@ try {
  await nav('garage','A');await wait('/api/vehicles','A',1);
  await answer('/api/vehicles','A',0,[]);
  await page.getByText('Ваш автопарк пока пуст').waitFor();
+ const trailerPath='/api/me/mini-trailers';
+ const trailer=(id,brand)=>({id,brand,model:'Тест',year:2020,plate:'',archived_at:null,revision:1,truck_id:null,truck_label:null});
+ await wait(trailerPath,'A',1);
+ await answer(trailerPath,'A',0,{items:[trailer('trailer-a','PRIVATE-TRAILER-A')]});
+ await page.getByText('PRIVATE-TRAILER-A Тест 2020').waitFor();
+ await page.getByRole('button',{name:'Обновить',exact:true}).click();
+ await wait(trailerPath,'A',2);
  await nav('garage','B');await wait('/api/vehicles','B',1);
+ await wait(trailerPath,'B',1);
+ await answer(trailerPath,'B',0,{items:[trailer('trailer-b','PRIVATE-TRAILER-B')]});
+ await page.getByText('PRIVATE-TRAILER-B Тест 2020').waitFor();
+ await answer(trailerPath,'A',1,{items:[trailer('trailer-late','PRIVATE-TRAILER-LATE')]});
+ if(await page.getByText(/PRIVATE-TRAILER-A|PRIVATE-TRAILER-LATE/).count())throw Error('Previous account trailer leaked into account B');
  await answer('/api/vehicles','B',0,'offline vehicles',true);
  await page.getByRole('button',{name:'Повторить загрузку транспорта'}).waitFor();
  await page.getByRole('button',{name:'Повторить загрузку транспорта'}).click();

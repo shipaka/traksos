@@ -1,0 +1,63 @@
+{
+  "source": "https://github.com/STAS63-bit/sitrak-error-codes/blob/fdb0c0d9daf0643975b0ff62e0ff69ef9c07f742/error-codes.json",
+  "credit": "МегаДата / https://megadata.pro / CC BY 4.0 / https://creativecommons.org/licenses/by/4.0/",
+  "inputRows": 8042,
+  "systems": 43,
+  "j1939": 7794,
+  "oemOnly": 122,
+  "primaryRows": 7916,
+  "uniquePrimaryKeys": 7902,
+  "conflictingPrimaryKeys": 12,
+  "aliasEvidence": 4979,
+  "ambiguousAliasKeys": 446,
+  "irregularAliasRows": 514,
+  "unresolvedRows": 126,
+  "packages": [
+    {
+      "file": "part-01.json",
+      "primaryRows": 961,
+      "aliasRows": 340
+    },
+    {
+      "file": "part-02.json",
+      "primaryRows": 1000,
+      "aliasRows": 1000
+    },
+    {
+      "file": "part-03.json",
+      "primaryRows": 1000,
+      "aliasRows": 985
+    },
+    {
+      "file": "part-04.json",
+      "primaryRows": 987,
+      "aliasRows": 447
+    },
+    {
+      "file": "part-05.json",
+      "primaryRows": 976,
+      "aliasRows": 692
+    },
+    {
+      "file": "part-06.json",
+      "primaryRows": 1000,
+      "aliasRows": 891
+    },
+    {
+      "file": "part-07.json",
+      "primaryRows": 1000,
+      "aliasRows": 423
+    },
+    {
+      "file": "part-08.json",
+      "primaryRows": 950,
+      "aliasRows": 159
+    },
+    {
+      "file": "part-09.json",
+      "primaryRows": 42,
+      "aliasRows": 42
+    }
+  ],
+  "upstreamGitBlob": "02fab48dde533fb1f66ad1a03ddae6fca790b7d7"
+}
