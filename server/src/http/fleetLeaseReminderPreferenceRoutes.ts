@@ -13,6 +13,9 @@ export interface LeasePreferenceIntentAuthority {
   // Must independently validate expiry, session, current authority and exact
   // revision binding. Never reinterpret an old intent in a new scope.
   resolve(caller:LeaseCalendarSession,intent:string,revision:string|null):Promise<LeasePreferenceScope|null>;
+  // Pure check of original request binding and freshness under writer locks.
+  // No I/O, no nested transaction and no substitute for canonical authority.
+  verifyBound(caller:LeaseCalendarSession,scope:LeasePreferenceScope,intent:string,revision:string|null):boolean;
 }
 export type LeasePreferenceRouteOptions={
   enabled?:boolean;allowProduction?:()=>boolean;authority?:LeasePreferenceAuthority;
@@ -50,7 +53,7 @@ export function registerFleetLeaseReminderPreferenceRoutes(r:Router,db:Db,o:Leas
   if(o.enabled!==true)return;
   if(db.driver!=='pg'||typeof o.allowProduction!=='function'||typeof o.authority?.lock!=='function'||
     typeof o.authority?.stillCurrent!=='function'||typeof o.intents?.issue!=='function'||
-    typeof o.intents?.resolve!=='function'||typeof o.budget?.consume!=='function')
+    typeof o.intents?.resolve!=='function'||typeof o.intents?.verifyBound!=='function'||typeof o.budget?.consume!=='function')
     throw Error('Lease preference HTTP dependencies unavailable');
   const allow=o.allowProduction,authority=o.authority,intents=o.intents,budget=o.budget;
   function gate(){if(allow()!==true)throw forbidden();}
@@ -83,7 +86,8 @@ export function registerFleetLeaseReminderPreferenceRoutes(r:Router,db:Db,o:Leas
     const scope=await intents.resolve({...who},intent,command.expectedRevision);
     if(!scope||scope.recipientId!==who.actorId)throw forbidden();
     gate();
-    const result=await saveLeaseReminderPreferences(db,who,{...scope},command,authority);
+    const result=await saveLeaseReminderPreferences(db,who,{...scope},command,authority,
+      (actor,lockedScope,revision)=>allow()===true&&intents.verifyBound(actor,lockedScope,intent,revision)===true);
     // Once dispatched, a failure is not proof of rollback. Read again before
     // any subsequent edit; never automatically retry against a new revision.
     if(result.status==='unavailable')throw new HttpError(503,'lease_preference_unconfirmed','Обновите настройки перед повтором');
