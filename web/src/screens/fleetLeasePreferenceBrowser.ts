@@ -23,17 +23,18 @@ export function createFleetLeasePreferenceBrowser(resolveGrant:(currentToken:str
     save:body=>api<unknown>('POST',path,body)
   });
   const invalidate=()=>{++transportEpoch;client.invalidate();};
-  const visible=()=>{invalidate();};
-  const offline=()=>{connectionOnline=false;invalidate();};
-  const online=()=>{connectionOnline=true;invalidate();};
+  const suspend=()=>{++transportEpoch;client.suspend();};
+  const visible=()=>{suspend();};
+  const offline=()=>{connectionOnline=false;suspend();};
+  const online=()=>{connectionOnline=true;suspend();};
   const connection=(e:Event)=>{
     const v=(e as CustomEvent<{online?:boolean}>).detail?.online;
     if(v===false&&connectionOnline){connectionOnline=false;invalidate();}
     else if(v===true&&!connectionOnline){connectionOnline=true;client.refreshView();}
   };
   document.addEventListener('visibilitychange',visible);
-  window.addEventListener('pagehide',invalidate);
-  window.addEventListener('pageshow',invalidate);
+  window.addEventListener('pagehide',suspend);
+  window.addEventListener('pageshow',suspend);
   window.addEventListener('offline',offline);
   window.addEventListener('online',online);
   window.addEventListener('traksos-connection',connection);
@@ -45,8 +46,8 @@ export function createFleetLeasePreferenceBrowser(resolveGrant:(currentToken:str
   return {client,invalidate,dispose(){
     window.clearInterval(tick);
     document.removeEventListener('visibilitychange',visible);
-    window.removeEventListener('pagehide',invalidate);
-    window.removeEventListener('pageshow',invalidate);
+    window.removeEventListener('pagehide',suspend);
+    window.removeEventListener('pageshow',suspend);
     window.removeEventListener('offline',offline);
     window.removeEventListener('online',online);
     window.removeEventListener('traksos-connection',connection);
