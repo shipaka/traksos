@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {StoServiceCatalogSave,catalogSaveMatches} from '../../web/src/screens/stoServiceCatalogSave.ts';
+import {StoServiceCatalogSave,catalogSaveMatches,catalogSaveNewerMatches} from '../../web/src/screens/stoServiceCatalogSave.ts';
 import {decodeCatalogView,catalogDraft,upsertCatalogDraft,type CatalogOwnerScope} from '../../web/src/screens/stoServiceCatalogEditorModel.ts';
 
 import {catalogDraftChanged,canRefreshCatalogDraft} from '../../web/src/screens/stoServiceCatalogDraftFence.ts';
@@ -101,4 +101,59 @@ test('empty version can revalidate but cannot be rebased to a created catalog',(
   const empty=decodeCatalogView({kind:'none',centerId:scope.centerId},scope,100);
   assert.ok(canRefreshCatalogDraft(scope,empty,{...empty,receivedAt:40000},40001));
   assert.equal(canRefreshCatalogDraft(scope,empty,{...view,receivedAt:40000},40001),false);
+});
+
+const observed={kind:'observed',...ack};
+test('receipt lookup serializes attempts, preserves frozen original body and never retries write',()=>{
+  const c=new StoServiceCatalogSave(),p=begin(c);c.uncertain(p.attempt);
+  const check=c.beginReceipt(scope);assert.equal(check.phase,'checking');assert.equal(check.body,p.body);
+  assert.throws(()=>c.beginReceipt(scope));assert.throws(()=>c.retry(scope,true));
+  assert.equal(c.settle(p.attempt,ack,150),false);
+  assert.equal(c.settleReceipt(check.attempt,scope,observed,150),'observed');
+  assert.equal(c.snapshot()?.confirmation,'receipt');assert.equal(c.reconcile(scope,current(),201),true);
+});
+test('not observed keeps uncertain and never clears pending even with matching current snapshot',()=>{
+  const c=new StoServiceCatalogSave(),p=begin(c);c.uncertain(p.attempt);const check=c.beginReceipt(scope);
+  assert.equal(c.settleReceipt(check.attempt,scope,{kind:'not_observed',centerId:scope.centerId},150),'not_observed');
+  assert.equal(c.snapshot()?.phase,'uncertain');assert.equal(c.reconcile(scope,current(),201),false);
+  assert.equal(c.snapshot()?.body,p.body);
+});
+test('receipt denies malformed, foreign, extra fields, mismatched key/version/fingerprint',()=>{
+  for(const a of [null,[],{...observed,centerId:scope.actorId},{...observed,requestKey:'other'},
+    {...observed,revision:'3'},{...observed,fingerprint:'bad'},{...observed,extra:true},
+    {kind:'not_observed',centerId:scope.centerId,extra:true}]){
+    const c=new StoServiceCatalogSave(),p=begin(c);c.uncertain(p.attempt);const check=c.beginReceipt(scope);
+    assert.equal(c.settleReceipt(check.attempt,scope,a,150),'invalid');assert.equal(c.snapshot()?.phase,'uncertain');
+  }
+});
+test('late receipt after cancel or scope change cannot resolve a new attempt',()=>{
+  const c=new StoServiceCatalogSave(),p=begin(c);c.uncertain(p.attempt);const old=c.beginReceipt(scope);
+  c.cancelReceipt(old.attempt);const check=c.beginReceipt(scope);
+  assert.equal(c.settleReceipt(old.attempt,scope,observed,150),'invalid');
+  assert.equal(c.settleReceipt(check.attempt,{...scope,sessionEpoch:'s2'},observed,150),'invalid');
+  assert.equal(c.snapshot()?.phase,'checking');
+  c.cancelReceipt(check.attempt);assert.equal(c.snapshot()?.phase,'uncertain');
+});
+test('newer catalog needs historical receipt, fresh scoped GET and explicit confirmation',()=>{
+  const c=new StoServiceCatalogSave(),p=begin(c);c.settle(p.attempt,ack,150);
+  const newer=decodeCatalogView({centerId:scope.centerId,kind:'catalog',revision:'3',fingerprint:'d'.repeat(64),
+    items:[{...item,grossUnitKopecks:18000,revision:'3'}]},scope,210);
+  assert.equal(c.reconcileNewer(scope,newer,211,true),false);
+  const check=c.beginReceipt(scope);assert.equal(c.settleReceipt(check.attempt,scope,observed,200),'observed');
+  assert.equal(catalogSaveNewerMatches(c.snapshot()!,scope,newer,211),true);
+  assert.equal(c.reconcile(scope,newer,211),false);
+  assert.equal(c.reconcileNewer(scope,newer,211,false),false);
+  assert.equal(c.reconcileNewer(scope,{...newer,receivedAt:199},211,true),false);
+  assert.equal(c.reconcileNewer(scope,newer,30210,true),false);
+  assert.equal(c.reconcileNewer({...scope,authorityEpoch:'a2'},newer,211,true),false);
+  assert.equal(c.reconcileNewer(scope,newer,211,true),true);assert.equal(c.snapshot(),null);
+});
+test('failed historical lookup never erases a prior valid acknowledgement or accepts inconsistent digest',()=>{
+  const c=new StoServiceCatalogSave(),p=begin(c);c.settle(p.attempt,ack,150);
+  const check=c.beginReceipt(scope);
+  assert.equal(c.settleReceipt(check.attempt,scope,{...observed,fingerprint:'c'.repeat(64)},200),'invalid');
+  assert.equal(c.snapshot()?.confirmation,'ack');assert.equal(c.snapshot()?.fingerprint,ack.fingerprint);
+  const next=c.beginReceipt(scope);
+  assert.equal(c.settleReceipt(next.attempt,scope,{kind:'not_observed',centerId:scope.centerId},201),'not_observed');
+  assert.equal(c.snapshot()?.phase,'confirmed');
 });
