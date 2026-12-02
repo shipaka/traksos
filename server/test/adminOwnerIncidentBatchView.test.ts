@@ -74,3 +74,12 @@ test('durable reservation denial and failed settlement prevent any next page',as
   assert.equal((await failed.c.dispatch(true,5)).status,'blocked');assert.equal(failed.sent.length,1);
   await failed.c.dispatch(true,5);assert.equal(failed.sent.length,1);
 });
+
+test('remounted observer receives terminal state of root-owned flight',async()=>{
+  let release!:(v:unknown)=>void;
+  const f=fixture({send:()=>new Promise(resolve=>{release=resolve;})});
+  const pending=f.c.dispatch(true,5);await Promise.resolve();
+  const states:string[]=[];const off=f.c.subscribe(()=>states.push(f.c.snapshot().status));
+  assert.equal(f.c.snapshot().status,'busy');release(partial);await pending;off();
+  assert.deepEqual(states,['ready']);assert.equal(f.sent.length,0);
+});

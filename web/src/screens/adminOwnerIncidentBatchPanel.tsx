@@ -34,6 +34,8 @@ function BatchCard({token,grant,coordinator,isCurrent}:{token:string;grant:Batch
   },[grant,isCurrent,token,coordinator]);
   useLayoutEffect(()=>{
     mounted.current=true;
+    const unsubscribe=coordinator.subscribe(()=>{if(mounted.current&&!blocked.current)setState(coordinator.snapshot());});
+    setState(coordinator.snapshot());
     function visibility(){if(document.visibilityState!=='visible')invalidate();}
     if(document.visibilityState!=='visible')invalidate();
     document.addEventListener('visibilitychange',visibility);
@@ -43,6 +45,7 @@ function BatchCard({token,grant,coordinator,isCurrent}:{token:string;grant:Batch
     window.addEventListener('traksos-auth-expired',invalidate);
     return ()=>{
       mounted.current=false;
+      unsubscribe();
       // Do not release a pending reservation on card unmount.
       document.removeEventListener('visibilitychange',visibility);
       window.removeEventListener('pagehide',invalidate);

@@ -63,6 +63,9 @@ export class IncidentBatchCoordinator{
   private readonly grant:BatchGrant;
   private state:BatchState={status:'ready',page:null};
   private invalid=false;
+  private readonly listeners=new Set<()=>void>();
+  subscribe(listener:()=>void){this.listeners.add(listener);return ()=>{this.listeners.delete(listener);};}
+  private publish(state:BatchState){this.state=state;for(const listener of [...this.listeners]){try{listener();}catch{/* UI cannot alter command outcome */}}}
   constructor(grant:BatchGrant,private readonly deps:BatchDependencies){
     const checked=incidentBatchGrant(grant,grant.actorId);
     if(!checked)throw Error('invalid_incident_batch_grant');
@@ -73,14 +76,14 @@ export class IncidentBatchCoordinator{
     if(this.invalid||!safeCurrent(this.deps,this.grant))return {status:'blocked',page:null};
     return {status:this.state.status,page:clonePage(this.state.page)};
   }
-  invalidate(){this.invalid=true;this.state={status:'blocked',page:null};}
+  invalidate(){if(this.invalid)return;this.invalid=true;this.publish({status:'blocked',page:null});}
   async dispatch(confirmed:boolean,limit:number):Promise<BatchState>{
     if(this.invalid||this.state.status!=='ready'||confirmed!==true||
       !Number.isInteger(limit)||limit<1||limit>25||!safeCurrent(this.deps,this.grant))return this.snapshot();
     const previous=this.state.page;
     const input:BatchInput={limit,cursor:previous?.next?{...previous.next}:null};
     const copy=():BatchInput=>({limit:input.limit,cursor:input.cursor?{...input.cursor}:null});
-    this.state={status:'busy',page:null};
+    this.publish({status:'busy',page:null});
     const block=()=>{this.invalidate();return this.snapshot();};
     try{
       const reservation=await this.deps.reserve({...this.grant},copy());
@@ -94,11 +97,11 @@ export class IncidentBatchCoordinator{
       }
       const result=decodeIncidentBatch(await this.deps.send({...this.grant},copy()),input);
       if(this.invalid||!safeCurrent(this.deps,this.grant)||
-        result.status==='unavailable'||result.status==='uncertain')return block();
+        !('counts' in result))return block();
       if(result.counts.uncertain>0)return block();
       if(await this.deps.settle(pinned,clonePage(result)!)!==true)return block();
       if(this.invalid||!safeCurrent(this.deps,this.grant))return block();
-      this.state={status:result.scanExhausted?'done':'ready',page:result};
+      this.publish({status:result.scanExhausted?'done':'ready',page:result});
       return this.snapshot();
     }catch{return block();}
   }
