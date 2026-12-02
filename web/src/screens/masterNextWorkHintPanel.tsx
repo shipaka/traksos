@@ -3,8 +3,10 @@ import {getToken,post} from '../api.ts';
 import {useMe} from '../ui.tsx';
 import {MasterNextWorkHintView,type MasterHintGrant,type MasterHintViewPolicy,type MasterHintViewState} from './masterNextWorkHintView.ts';
 import {masterHintPanelAllowed,openMasterHintIncoming} from './masterNextWorkHintPanelGate.ts';
+import type {MasterNextWorkWorkspaceGate} from './masterNextWorkWorkspaceGate.ts';
 
 interface Props{
+  workspace:MasterNextWorkWorkspaceGate;
   grant:MasterHintGrant|null;
   policy:MasterHintViewPolicy;
   /** True only when the parent proves production and explicit rollout. */
@@ -26,7 +28,7 @@ export function MasterNextWorkHintPanel(props:Props){
     masterRole:me?.roles.includes('master')===true,performerMode:mode==='performer',
     foreground:foreground(),online:props.online&&navigator.onLine,production:props.production&&outsideSandbox(),
     sessionMatches:!!token};
-  if(!token||!masterHintPanelAllowed(ctx,g,props.isCurrent))return null;
+  if(!token||!masterHintPanelAllowed(ctx,g,props.isCurrent)||!props.workspace.hintAllowed(g))return null;
   return <HintCard key={JSON.stringify([g.masterId,g.completedOrderId,g.generation,g.sessionMarker,
     props.policy.clockSkewBoundMs,props.policy.maxVisibleMs])} {...props} grant={g} token={token}
     actorId={ctx.actorId!} masterRole={ctx.masterRole} performerMode={ctx.performerMode}/>;
@@ -43,12 +45,12 @@ function HintCard(props:Props&{grant:MasterHintGrant;token:string;actorId:string
       enabled:p.policy.enabled,actorId:p.actorId,masterRole:p.masterRole,performerMode:p.performerMode,
       foreground:foreground(),online:p.online&&connection.current&&navigator.onLine,
       production:p.production&&outsideSandbox(),sessionMatches:getToken()===initialToken.current&&p.token===initialToken.current
-    },p.grant,p.isCurrent);
+    },p.grant,p.isCurrent)&&p.workspace.hintAllowed(p.grant);
   };
   if(!controller.current)controller.current=new MasterNextWorkHintView({
     grant:()=>allowed()?latest.current.grant:null,foreground,
     online:()=>connection.current&&navigator.onLine,wallNow:Date.now,monotonicNow:()=>performance.now(),
-    read:body=>allowed()?post<unknown>(path,body):Promise.resolve({kind:'hidden'})
+    read:body=>latest.current.workspace.runHint(latest.current.grant,allowed,()=>post<unknown>(path,body))
   },{...props.policy});
   const svc=controller.current;
   function invalidate(){
@@ -65,14 +67,15 @@ function HintCard(props:Props&{grant:MasterHintGrant;token:string;actorId:string
     alive.current=true;
     // StrictMode effect replay is conservative: parent may remount a new generation.
     if(!allowed())invalidate();
-    function visibility(){if(!foreground())invalidate();}
+    function invalidateWorkspace(){latest.current.workspace.invalidate();invalidate();}
+    function visibility(){if(!foreground())invalidateWorkspace();}
     function network(event:Event){
       if((event as CustomEvent<{online?:boolean}>).detail?.online===false){
-        connection.current=false;invalidate();
+        connection.current=false;invalidateWorkspace();
       }
     }
     const names=['pagehide','offline','traksos-auth-session-change','traksos-auth-external-change','traksos-auth-expired'];
-    names.forEach(name=>window.addEventListener(name,invalidate));
+    names.forEach(name=>window.addEventListener(name,invalidateWorkspace));
     document.addEventListener('visibilitychange',visibility);
     window.addEventListener('traksos-connection',network);
     // Local presentation check only. No HTTP polling.
@@ -83,7 +86,7 @@ function HintCard(props:Props&{grant:MasterHintGrant;token:string;actorId:string
     },100);
     return ()=>{
       alive.current=false;svc.invalidate();clearInterval(timer);
-      names.forEach(name=>window.removeEventListener(name,invalidate));
+      names.forEach(name=>window.removeEventListener(name,invalidateWorkspace));
       document.removeEventListener('visibilitychange',visibility);
       window.removeEventListener('traksos-connection',network);
     };
