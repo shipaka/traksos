@@ -1,6 +1,7 @@
 import {performance} from "node:perf_hooks";
 import type {Db} from "../db/index.ts";
 import type {LtvComparisonReceiptIntent} from "../services/ltvComparisonReceipt.ts";
+import {createLtvReceiptClusterGuard} from "../services/ltvComparisonReceiptClusterGuard.ts";
 import {createLtvComparisonReceiptAdmission} from "../services/ltvComparisonReceiptAdmission.ts";
 import {reconcileLtvComparisonReceipts,type LtvComparisonBatchResult} from "./ltvComparisonReceiptBatch.ts";
 
@@ -22,18 +23,20 @@ const bounded=(x:number,min:number,max:number)=>Number.isSafeInteger(x)&&x>=min&
 const unavailable=():LtvComparisonBatchResult=>({status:"unavailable"});
 
 /** Create exactly one runner for all trusted operator requests in a process.
- * No HTTP mount. Local admission is not a distributed semaphore; the existing
- * PG budget remains mandatory across processes. */
+ * No HTTP mount. Shared-primary transaction locks supplement local admission;
+ * the durable PG budget remains mandatory. */
 export function createLtvReceiptExecution(readerDb:Db,budgetDb:Db,authority:LtvReceiptExecutionAuthority,
-  policy:LtvReceiptExecutionPolicy){
+  policy:LtvReceiptExecutionPolicy,guardDb:Db){
   const {batchLimit,maxInFlight,deadlineMs}=policy;
   if(!bounded(batchLimit,1,25)||!bounded(maxInFlight,1,16)||!bounded(deadlineMs,10,120000))
     throw Error("invalid receipt execution policy");
   const actors=new Set<string>();
+  const cluster=createLtvReceiptClusterGuard(guardDb);
   return {async run(identity:LtvReceiptExecutionIdentity,input:readonly LtvComparisonReceiptIntent[]):Promise<LtvComparisonBatchResult>{
     try{
       const {scopeId,actorDigest,authorityEpoch}=identity;
-      if(readerDb.driver!=="pg"||budgetDb.driver!=="pg"||readerDb===budgetDb||
+      if(readerDb.driver!=="pg"||budgetDb.driver!=="pg"||guardDb.driver!=="pg"||
+        readerDb===budgetDb||guardDb===readerDb||guardDb===budgetDb||
         !key(scopeId)||!digest(actorDigest)||!key(authorityEpoch)||
         !Array.isArray(input)||input.length<1||input.length>batchLimit||
         actors.has(actorDigest)||actors.size>=maxInFlight)return unavailable();
@@ -47,20 +50,23 @@ export function createLtvReceiptExecution(readerDb:Db,budgetDb:Db,authority:LtvR
       const deadline=performance.now()+deadlineMs;
       const live=()=>!controller.signal.aborted&&performance.now()<deadline;
       actors.add(actorDigest);
-      let timer:ReturnType<typeof setTimeout>;
+      let timer:ReturnType<typeof setTimeout>|undefined;
       const expired=new Promise<LtvComparisonBatchResult>(resolve=>{
         timer=setTimeout(()=>{controller.abort();resolve(unavailable());},deadlineMs);
       });
       const work=Promise.resolve().then(async()=>{
-        const result=await reconcileLtvComparisonReceipts(readerDb,intents,{
-          allowedBatch:async items=>live()&&await authority.allowedBatch(pinned,items,controller.signal)===true&&live(),
-          allowed:async item=>live()&&await authority.allowed(pinned,item,controller.signal)===true&&live()
-        },batchLimit,{
-          reserve:async items=>live()&&await admission.reserve(items)===true&&live()
+        const result=await cluster.run(actorDigest,live,async held=>{
+          const fence=async()=>live()&&await held()&&live();
+          return reconcileLtvComparisonReceipts(readerDb,intents,{
+            allowedBatch:async items=>await fence()&&await authority.allowedBatch(pinned,items,controller.signal)===true&&await fence(),
+            allowed:async item=>await fence()&&await authority.allowed(pinned,item,controller.signal)===true&&await fence()
+          },batchLimit,{
+            reserve:async items=>await fence()&&await admission.reserve(items)===true&&await fence()
+          });
         });
-        return live()?result:unavailable();
+        return live()&&result!==null?result:unavailable();
       }).catch(()=>unavailable()).finally(()=>{
-        clearTimeout(timer);
+        if(timer!==undefined)clearTimeout(timer);
         // Keep the slot even after caller timeout until the actual operation
         // settles. A driver or provider that never settles requires intervention.
         actors.delete(actorDigest);
