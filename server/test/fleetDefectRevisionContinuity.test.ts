@@ -71,3 +71,9 @@ test('foreign, duplicate, backwards and unknown continuity links rejected',()=>{
     [{...link,from:link.to,to:link.from}],[{...link,to:{revision:4,defectId:'missing'}}]])
     assert.throws(()=>view(r,links),DefectControlError);
 });
+
+test('empty confirmed observation with unknown history does not prove completeness',()=>{
+  const result=view([h(a),h(b),h(emptyDraft),h(emptyConfirmed,[],false)]);
+  assert.equal(result.historyComplete,false);
+  assert.equal(result.groups[0]?.status,'unresolved');
+});
