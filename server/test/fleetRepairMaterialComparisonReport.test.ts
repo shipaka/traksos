@@ -21,6 +21,7 @@ function fixture(){
     const q={async query(sql:string,params?:unknown[]){
       assert.equal(state.tx,tx);
       if(sql.startsWith('set transaction'))return [];
+      if(sql.includes('from users'))return state.owner?[{id:organizationId}]:[];
       if(sql.includes('from vehicles')){assert.deepEqual(params,[organizationId,[vehicleId]]);return state.owned?[{id:vehicleId}]:[];}
       assert.equal(tx,1);
       if(sql.includes('fleet_internal_repair_events'))return events;
