@@ -107,6 +107,19 @@ export class FleetDefectPartsClient{
     return Object.freeze({grant:Object.freeze({...grant}),serial:++this.generation,
       body:Object.freeze({requestId,previousId,selection,action})});
   }
+  // Optional S endpoint. The caller retains the prepared object on any
+  // error and may retry explicitly with exactly the same request key.
+  async issuePrepared(grant:PartsGrant,prepared:PreparedEvidenceIssue):Promise<EvidenceIntent>{
+    if(this.pending||this.busy||!grant.canRequestReview||!this.live(grant)||
+      !samePartsGrant(grant,prepared.grant)||prepared.serial!==this.generation)
+      throw Error('obsolete_intent');
+    this.busy=true;
+    let raw:unknown;
+    try{
+      raw=await this.env.post(root(grant)+'/intent',{expectedRevision:grant.revision,...prepared.body});
+    }finally{this.busy=false;}
+    return this.bindIntent(grant,prepared,raw);
+  }
   // The trusted parent sends prepared.body to its separately authorized
   // issuer. Bind only the exact reply from that request and live generation.
   bindIntent(grant:PartsGrant,prepared:PreparedEvidenceIssue,raw:unknown):EvidenceIntent{
