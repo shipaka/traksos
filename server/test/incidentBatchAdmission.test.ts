@@ -18,9 +18,9 @@ function fixture(){
     if(sql.includes('floor(extract'))return {window_start:start};
     const key=v.slice(0,3).join(':');
     if(sql.includes('for update'))return rows.get(key)??null;
-    if(sql.includes('insert into incident_batch_admission')||sql.includes('update incident_batch_admission')){
+    if(sql.includes('insert into public.incident_batch_admission')||sql.includes('update public.incident_batch_admission')){
       writes++;
-      const update=sql.includes('update incident_batch_admission');
+      const update=sql.includes('update public.incident_batch_admission');
       const row={scope:String(v[1]),scope_key:String(v[2]),used:Number(v[3]),
         window_seconds:Number(update?v[7]:v[4]),window_start:String(update?v[4]:v[5])};
       rows.set(key,row);return failAt===writes?{...row,used:-1}:row;

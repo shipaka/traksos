@@ -60,7 +60,7 @@ export async function reserveIncidentBatchAdmission(db:Db,p:IncidentAdmissionPol
     const expected:{scope:Scope;previous:Counter|null;next:number}[]=[];
     for(const s of scopes){
       const row=await q.one<Counter>(`select scope,scope_key,used,window_seconds,window_start::text
-        from incident_batch_admission where mode=$1 and scope=$2 and scope_key=$3 for update`,[mode,s.scope,s.key]);
+        from public.incident_batch_admission where mode=$1 and scope=$2 and scope_key=$3 for update`,[mode,s.scope,s.key]);
       if(row&&(!seconds(row.window_start)||row.scope!==s.scope||row.scope_key!==s.key||
         row.window_seconds!==lane.windowSeconds||Number(row.window_start)>Number(start)||
         Number(row.window_start)%lane.windowSeconds!==0||!integer(row.used,1,10000)))return false;
@@ -72,11 +72,11 @@ export async function reserveIncidentBatchAdmission(db:Db,p:IncidentAdmissionPol
     // throws so that an already written earlier counter rolls back.
     for(const e of expected){
       const s=e.scope,old=e.previous;
-      const row=old?await q.one<Counter>(`update incident_batch_admission set used=$4,window_start=$5::bigint
+      const row=old?await q.one<Counter>(`update public.incident_batch_admission set used=$4,window_start=$5::bigint
         where mode=$1 and scope=$2 and scope_key=$3 and used=$6 and window_start=$7::bigint
           and window_seconds=$8 returning scope,scope_key,used,window_seconds,window_start::text`,
         [mode,s.scope,s.key,e.next,start,old.used,old.window_start,lane.windowSeconds]):
-        await q.one<Counter>(`insert into incident_batch_admission(mode,scope,scope_key,used,window_seconds,window_start)
+        await q.one<Counter>(`insert into public.incident_batch_admission(mode,scope,scope_key,used,window_seconds,window_start)
           values($1,$2,$3,$4,$5,$6::bigint) returning scope,scope_key,used,window_seconds,window_start::text`,
           [mode,s.scope,s.key,e.next,lane.windowSeconds,start]);
       if(!row||row.scope!==s.scope||row.scope_key!==s.key||row.used!==e.next||
