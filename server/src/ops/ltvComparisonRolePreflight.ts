@@ -23,7 +23,7 @@ const relations=[
 ] as const;
 const safeName=(v:unknown):v is string=>typeof v==="string"&&/^[a-z][a-z0-9_]{0,62}$/.test(v)&&!v.startsWith("pg_")&&v!=="public";
 const roleSql=`
-with wanted as (select value as name,ordinality as pos from unnest($1::text[]) with ordinality)
+with wanted as (select value as name,ordinality as pos from unnest($1::text[]) with ordinality as u(value,ordinality))
 select count(r.oid)=7 and coalesce(bool_and(
   not r.rolsuper and not r.rolcreaterole and not r.rolcreatedb and not r.rolreplication
   and not r.rolbypassrls and r.rolcanlogin=(w.pos<>1)
