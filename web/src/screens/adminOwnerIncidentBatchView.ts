@@ -1,6 +1,6 @@
 // Standalone candidate for the existing owner-attention cabinet.
 export type BatchCursor={correlationId:string;consumedAtMs:number};
-export type BatchInput={limit:number;cursor:BatchCursor|null};
+export type BatchInput={requestId:string;limit:number;cursor:BatchCursor|null};
 export type BatchGrant={actorId:string;generation:string};
 const countKeys=['notified','alreadyNotified','notDue','stale','unavailable','uncertain'] as const;
 type Counts=Record<typeof countKeys[number],number>;
@@ -23,7 +23,7 @@ export function incidentBatchGrant(v:unknown,actorId:string):BatchGrant|null{
 }
 export function decodeIncidentBatch(v:unknown,input:BatchInput):BatchResponse{
   const fail=()=>{throw Error('invalid_incident_batch_response');};
-  if(!Number.isInteger(input.limit)||input.limit<1||input.limit>25||
+  if(!uuid.test(input.requestId)||!Number.isInteger(input.limit)||input.limit<1||input.limit>25||
     (input.cursor!==null&&!cursor(input.cursor))||!obj(v))return fail();
   if((v.status==='unavailable'||v.status==='uncertain')&&exact(v,['status']))return {status:v.status};
   if((v.status!=='partial'&&v.status!=='complete_page')||
@@ -41,24 +41,46 @@ export function decodeIncidentBatch(v:unknown,input:BatchInput):BatchResponse{
   return {status:v.status,observed:v.observed,counts,next,scanExhausted:v.scanExhausted};
 }
 
+
+export function parseBatchInput(v:unknown):BatchInput|null{
+  if(!obj(v)||!exact(v,['requestId','limit','cursor'])||typeof v.requestId!=='string'||!uuid.test(v.requestId)||
+    typeof v.limit!=='number'||!Number.isInteger(v.limit)||v.limit<1||v.limit>25)return null;
+  const c=cursor(v.cursor);
+  if(v.cursor!==null&&!c)return null;
+  return {requestId:v.requestId,limit:v.limit,cursor:c};
+}
+export function sameBatchInput(a:BatchInput,b:BatchInput){
+  return a.requestId===b.requestId&&a.limit===b.limit&&
+    (a.cursor===null?b.cursor===null:!!b.cursor&&a.cursor.correlationId===b.cursor.correlationId&&a.cursor.consumedAtMs===b.cursor.consumedAtMs);
+}
+export type BatchReceipt={status:'unavailable'|'unconfirmed'|'not_dispatched'}|{status:'confirmed';page:BatchPage};
+export function decodeBatchReceipt(v:unknown,input:BatchInput):BatchReceipt{
+  if(!parseBatchInput(input)||!obj(v))throw Error('invalid_batch_receipt');
+  if((v.status==='unavailable'||v.status==='unconfirmed'||v.status==='not_dispatched')&&exact(v,['status']))return {status:v.status};
+  if(v.status!=='confirmed'||!exact(v,['status','requestId','page'])||v.requestId!==input.requestId)throw Error('invalid_batch_receipt');
+  const page=decodeIncidentBatch(v.page,input);
+  if(!('counts' in page)||page.counts.uncertain!==0)throw Error('invalid_batch_receipt');
+  return {status:'confirmed',page};
+}
 export type BatchState={status:'ready'|'busy'|'blocked'|'done';page:BatchPage|null};
-type Reservation={id:string};
 export type BatchDependencies={
   isCurrent:(grant:BatchGrant)=>boolean;
-  // Atomic durable actor-wide reservation, across all tabs and generations.
-  // Never grant when any earlier dispatch is unresolved.
-  reserve:(grant:BatchGrant,input:BatchInput)=>Promise<Reservation|null>;
-  // Must only resolve the exact reservation, persist the exact terminal
-  // result and atomically release the actor lane. No lease-expiry release.
-  settle:(reservation:Reservation,result:{status:'not_dispatched'}|BatchPage)=>Promise<boolean>;
+  newRequestId:()=>string;
+  // Atomic browser-local pending slot, keyed by actor, not generation.
+  // Reserve exact request before dispatch. P independently guards server lane.
+  reserve:(grant:BatchGrant,input:BatchInput)=>Promise<boolean>;
+  pending:(grant:BatchGrant)=>Promise<BatchInput|null>;
+  // Clear only the exact pending request after positive evidence or known
+  // pre-dispatch cancellation by the original caller.
+  clear:(grant:BatchGrant,input:BatchInput)=>Promise<boolean>;
   send:(grant:BatchGrant,input:BatchInput)=>Promise<unknown>;
+  receipt:(grant:BatchGrant,input:BatchInput)=>Promise<unknown>;
 };
 const safeCurrent=(d:BatchDependencies,g:BatchGrant)=>{try{return d.isCurrent({...g})===true;}catch{return false;}};
 const clonePage=(p:BatchPage|null):BatchPage|null=>p?{...p,counts:{...p.counts},next:p.next?{...p.next}:null}:null;
+const copy=(i:BatchInput):BatchInput=>({requestId:i.requestId,limit:i.limit,cursor:i.cursor?{...i.cursor}:null});
 
-/** Root-owned, never recreated just because a panel is closed. No retry
- * method, no timer or automatic page advancement. Unknown reservations are
- * resolved only by independently authorized reconciliation outside this UI. */
+/** Root-owned; no automatic recovery, dispatch retry, or pending TTL. */
 export class IncidentBatchCoordinator{
   private readonly grant:BatchGrant;
   private state:BatchState={status:'ready',page:null};
@@ -72,37 +94,48 @@ export class IncidentBatchCoordinator{
     this.grant=checked;
   }
   matches(grant:BatchGrant){return this.grant.actorId===grant.actorId&&this.grant.generation===grant.generation;}
+  private current(){return !this.invalid&&safeCurrent(this.deps,this.grant);}
   snapshot():BatchState{
-    if(this.invalid||!safeCurrent(this.deps,this.grant))return {status:'blocked',page:null};
+    if(!this.current())return {status:'blocked',page:null};
     return {status:this.state.status,page:clonePage(this.state.page)};
   }
   invalidate(){if(this.invalid)return;this.invalid=true;this.publish({status:'blocked',page:null});}
+  private block(){this.publish({status:'blocked',page:null});return this.snapshot();}
+  private accept(page:BatchPage){this.publish({status:page.scanExhausted?'done':'ready',page});return this.snapshot();}
   async dispatch(confirmed:boolean,limit:number):Promise<BatchState>{
-    if(this.invalid||this.state.status!=='ready'||confirmed!==true||
-      !Number.isInteger(limit)||limit<1||limit>25||!safeCurrent(this.deps,this.grant))return this.snapshot();
+    if(!this.current()||this.state.status!=='ready'||confirmed!==true||
+      !Number.isInteger(limit)||limit<1||limit>25)return this.snapshot();
     const previous=this.state.page;
-    const input:BatchInput={limit,cursor:previous?.next?{...previous.next}:null};
-    const copy=():BatchInput=>({limit:input.limit,cursor:input.cursor?{...input.cursor}:null});
     this.publish({status:'busy',page:null});
-    const block=()=>{this.invalidate();return this.snapshot();};
     try{
-      const reservation=await this.deps.reserve({...this.grant},copy());
-      if(!reservation||typeof reservation.id!=='string'||!reservation.id)return block();
-      const pinned={id:reservation.id};
-      if(this.invalid||!safeCurrent(this.deps,this.grant)){
-        // No network command sent. Only this known pre-dispatch case can
-        // clear the reservation without an observed response.
-        await this.deps.settle(pinned,{status:'not_dispatched'});
-        return block();
+      const input=parseBatchInput({requestId:this.deps.newRequestId(),limit,cursor:previous?.next??null});
+      if(!input||await this.deps.reserve({...this.grant},copy(input))!==true)return this.block();
+      if(!this.current()){
+        await this.deps.clear({...this.grant},copy(input));
+        return this.block();
       }
-      const result=decodeIncidentBatch(await this.deps.send({...this.grant},copy()),input);
-      if(this.invalid||!safeCurrent(this.deps,this.grant)||
-        !('counts' in result))return block();
-      if(result.counts.uncertain>0)return block();
-      if(await this.deps.settle(pinned,clonePage(result)!)!==true)return block();
-      if(this.invalid||!safeCurrent(this.deps,this.grant))return block();
-      this.publish({status:result.scanExhausted?'done':'ready',page:result});
-      return this.snapshot();
-    }catch{return block();}
+      const result=decodeIncidentBatch(await this.deps.send({...this.grant},copy(input)),input);
+      if(!this.current()||!('counts' in result)||result.counts.uncertain>0)return this.block();
+      if(await this.deps.clear({...this.grant},copy(input))!==true||!this.current())return this.block();
+      return this.accept(result);
+    }catch{return this.block();}
+  }
+  async recover():Promise<BatchState>{
+    if(!this.current()||this.state.status==='busy'||this.state.status==='done')return this.snapshot();
+    const previous=this.state;
+    this.publish({status:'busy',page:null});
+    try{
+      const saved=await this.deps.pending({...this.grant});
+      if(!this.current())return this.block();
+      if(saved===null){this.publish(previous);return this.snapshot();}
+      const input=parseBatchInput(saved);
+      if(!input)return this.block();
+      const result=decodeBatchReceipt(await this.deps.receipt({...this.grant},copy(input)),input);
+      if(!this.current()||(result.status!=='confirmed'&&result.status!=='not_dispatched'))return this.block();
+      if(await this.deps.clear({...this.grant},copy(input))!==true||!this.current())return this.block();
+      if(result.status==='confirmed')return this.accept(result.page);
+      // Do not guess the preceding cursor or automatically restart a cancelled scan.
+      this.publish({status:'done',page:null});return this.snapshot();
+    }catch{return this.block();}
   }
 }

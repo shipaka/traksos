@@ -62,6 +62,13 @@ function BatchCard({token,grant,coordinator,isCurrent}:{token:string;grant:Batch
     if(current())setState(next);
     else if(mounted.current)coordinator.invalidate();
   }
+  async function recover(){
+    if(!current())return;
+    setConfirmed(false);
+    const next=await coordinator.recover();
+    if(current())setState(next);
+    else if(mounted.current)coordinator.invalidate();
+  }
   if(hidden||getToken()!==token||!allowed(isCurrent,grant))return null;
   // The coordinator owns the synchronous dispatch fence even if this
   // card's render state is stale or a second card is accidentally mounted.
@@ -87,7 +94,9 @@ function BatchCard({token,grant,coordinator,isCurrent}:{token:string;grant:Batch
       <label><input type="checkbox" checked={confirmed} onChange={e=>setConfirmed(e.target.checked)}/> Подтверждаю ручную проверку и возможную отправку внутренних уведомлений.</label>
       <button type="button" className="btn ghost small" disabled={!confirmed} onClick={()=>void run()}>{page?'Проверить следующую порцию':'Проверить очередь'}</button>
     </>}
+    {(state.status==='ready'||state.status==='blocked')&&<button type="button" className="btn ghost small" onClick={()=>void recover()}>Сверить сохранённый запрос</button>}
     {state.status==='busy'&&<p role="status">Выполняется проверка. Не отправляйте запрос повторно.</p>}
-    {state.status==='blocked'&&<p role="alert" className="banner warn">Продолжение недоступно. Если запрос уже был отправлен, его результат может быть неизвестен. Сверьте журнал и уведомления перед новым проходом.</p>}
+    {state.status==='done'&&!page&&<p role="status" className="note">Запрос отменён до запуска. Для нового прохода откройте раздел заново.</p>}
+    {state.status==='blocked'&&<p role="alert" className="banner warn">Продолжение недоступно. Если запрос уже был отправлен, его результат может быть неизвестен. Сверьте сохранённый запрос. Повторный запуск недоступен.</p>}
   </section>;
 }
