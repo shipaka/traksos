@@ -72,3 +72,9 @@ test('source failure and auth failure return generic unavailable',async()=>{
   assert.deepEqual(await readOwnerAttentionIncidentHint(broken,policy,identity,ref),{status:'unavailable'});
   assert.deepEqual(await readOwnerAttentionIncidentHint(fixture().db,{...policy,authenticateSession:async()=>{throw new Error('private');}},identity,ref),{status:'unavailable'});
 });
+
+test('consumed scheduled retry requires manual reconciliation, not another scheduled retry',async()=>{
+  const record={...row,observed_at:new Date(4000),retry_consumed_at:new Date(3000)};
+  assert.deepEqual(await readOwnerAttentionIncidentHint(fixture(record).db,policy,identity,ref),
+    {status:'current',source:'manual_intervention',id,updatedAt:1000,nextStep:'reconcile_consumed_retry',retriesCompleted:1,scheduledNotBefore:null});
+});
