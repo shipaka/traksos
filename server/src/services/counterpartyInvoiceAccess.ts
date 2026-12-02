@@ -26,18 +26,25 @@ export type CounterpartyInvoiceGrantReader = (q: Queryable, request: Readonly<Co
 export async function requireCounterpartyInvoiceSession(q: Queryable, actor: AuthUser, token: string): Promise<string> {
   if (actor.status !== 'active' || !actor.roles.includes('admin') ||
       typeof token !== 'string' || !/^[A-Za-z0-9_-]{43}$/.test(token)) throw forbidden();
+  const sessionHash = sha256(token);
+  await requireCounterpartyInvoiceSessionHash(q, actor.id, sessionHash);
+  return sessionHash;
+}
+
+/** Internal grant-recipient check. A hash is a lookup key, NOT authentication
+ * of the command issuer. Independent approval is still mandatory. */
+export async function requireCounterpartyInvoiceSessionHash(q: Queryable, actorId: string, sessionHash: string): Promise<void> {
+  if (typeof sessionHash !== 'string' || !/^[a-f0-9]{64}$/.test(sessionHash)) throw forbidden();
   const user = await q.one<{phone:string; roles:string[]}>(
     "select phone,roles from users where id=$1 and status='active' and deleted_at is null"+
-    " and 'admin'=any(roles) and admin_preview_until is null for share", [actor.id]);
+    " and 'admin'=any(roles) and admin_preview_until is null for share", [actorId]);
   if (!user || !Array.isArray(user.roles) || !user.roles.includes('admin') || user.roles.includes('moderator') ||
       config.adminPhones.length !== 1 || !config.adminPhones.includes(user.phone) ||
       (config.insurerPrimaryPhone && user.phone===config.insurerPrimaryPhone)) throw forbidden();
-  const sessionHash = sha256(token);
   const session = await q.one(
     'select 1 from sessions where user_id=$1 and token_hash=$2 and expires_at>clock_timestamp() for share',
-    [actor.id,sessionHash]);
+    [actorId,sessionHash]);
   if (!session) throw forbidden();
-  return sessionHash;
 }
 
 /** The provider must read a canonical, locked exact document grant in q.
