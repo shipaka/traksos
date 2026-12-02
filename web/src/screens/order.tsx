@@ -81,9 +81,9 @@ function OrderForSession({id,initialTab,userId}:{
           {d.statusLabel || STATUS[d.status]?.name}</span>
       </div>
 
-      {mode==='client' && d.you==='client' && !isConsult &&
-        <RoadConnectivityEntry accountId={userId} orderId={id}/>}
-      {mode==='performer' && isPerformer && !isConsult &&
+      {mode==='client' && d.you==='client' && !isConsult && d.roadConnectivityAvailable===true &&
+        <RoadConnectivityEntry accountId={userId} orderId={id} sharingAvailable={d.roadConnectivitySharingAvailable===true}/>}
+      {mode==='performer' && isPerformer && !isConsult && d.roadConnectivitySharingAvailable===true &&
         <RoadConnectivitySharing accountId={userId} orderId={id} recipient={true}/>}
       {d.you === 'client' && d.vehicleId && <section aria-label="Автомобиль заявки и его история" className="order-vehicle-preview">
         <VehiclePhotoLink brand={d.vehicle?.brand ?? d.brand} model={d.vehicle?.model ?? d.model}

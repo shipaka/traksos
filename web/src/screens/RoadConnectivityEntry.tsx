@@ -8,12 +8,12 @@ import {inspectRoadDiscard} from '../roadConnectivityDiscard.ts';
 import {RoadConnectivityNote} from './RoadConnectivityNote.tsx';
 import {RoadConnectivitySharing} from './RoadConnectivitySharing.tsx';
 
-export function RoadConnectivityEntry({accountId,orderId}:{accountId:string;orderId:string}){
+export function RoadConnectivityEntry({accountId,orderId,sharingAvailable=false}:{accountId:string;orderId:string;sharingAvailable?:boolean}){
   const scope={accountId,orderId};
   if(!validScope(scope))return null;
-  return <Bound key={scopeKey(scope)} accountId={accountId} orderId={orderId}/>;
+  return <Bound key={scopeKey(scope)} accountId={accountId} orderId={orderId} sharingAvailable={sharingAvailable}/>;
 }
-function Bound({accountId,orderId}:{accountId:string;orderId:string}){
+function Bound({accountId,orderId,sharingAvailable}:{accountId:string;orderId:string;sharingAvailable:boolean}){
   const token=useRef(getToken());
   const live=useRef(false);
   const revoked=useRef(false);
@@ -58,6 +58,6 @@ function Bound({accountId,orderId}:{accountId:string;orderId:string}){
   return <>
     <RoadConnectivityNote enabled={true} allowNew={cap.enabled} maxAgeMs={cap.maxAgeMs}
       scope={{accountId,orderId}} sessionGeneration="bound" storageKey={storageKey} session={session} isCurrent={current} send={send} inspectDiscard={inspectDiscard}/>
-    <RoadConnectivitySharing accountId={accountId} orderId={orderId} recipient={false}/>
+    {sharingAvailable===true&&<RoadConnectivitySharing accountId={accountId} orderId={orderId} recipient={false}/>}
   </>;
 }

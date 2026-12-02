@@ -183,7 +183,8 @@ export function createApp(d: Deps) {
   centers.onDispute = (p) => moderation.open({ kind: 'dispute', title: p.title, text: p.text, openedBy: p.userId, targetId: p.targetId, bookingId: p.bookingId, ticketId: p.ticketId, priority: 1 });
 
   const r = new Router();
-  registerRoadConnectivityRoutes(r,d.db,d.roadConnectivityPolicy,now);
+  const roadConnectivityRegistered=registerRoadConnectivityRoutes(r,d.db,d.roadConnectivityPolicy,now);
+  const roadConnectivitySharingRegistered=roadConnectivityRegistered&&d.roadConnectivityPolicy?.shareWithPerformer===true;
   if (d.stoRepairRevisionsEnabled === true) registerStoRepairRevisionRoutes(r, d.db);
   const stoNightAgreement=!config.sandboxInstance&&d.db.driver==='pg'&&d.stoNightAgreement?.schemaReady===true
     ?new NightAgreementService(new PgNightAgreementStore(d.db,d.stoNightAgreement.policy,d.stoNightAgreement.inbox)):null;
@@ -1415,7 +1416,13 @@ export function createApp(d: Deps) {
   r.put('/api/my-performers/:id', true, (c: AuthedCtx) => orders.setPref(c.user, c.params.id, parse(z.object({ pref: z.enum(['fav', 'hide']).nullable() }), c.body).pref));
   r.get('/api/orders', true, (c: AuthedCtx) =>
     orders.list(c.user, c.query.get('as') === 'performer' ? 'performer' : 'client', c.query.get('status') ?? undefined));
-  r.get('/api/orders/:id', true, (c: AuthedCtx) => orders.view(c.user, c.params.id));
+  r.get('/api/orders/:id', true, async (c: AuthedCtx) => {
+    const view=await orders.view(c.user,c.params.id);
+    // Route availability only, not authorization. Each operation still checks live scope.
+    return {...view,
+      roadConnectivityAvailable:roadConnectivityRegistered&&view.you==='client',
+      roadConnectivitySharingAvailable:roadConnectivitySharingRegistered&&(view.you==='client'||view.you==='performer')};
+  });
   // Order photographs are genuine repair evidence: encryption at rest,
   // actor-scoped reads, and writes only by the assigned active performer.
   r.get('/api/orders/:id/photos', true, (c: AuthedCtx) =>
