@@ -33,7 +33,7 @@ export function createIncidentBatchBrowserDependencies(grant:BatchGrant,
   const pinned=incidentBatchGrant(grant,grant.actorId),token=getToken();
   if(!pinned||!token)throw Error('batch_browser_grant_missing');
   const current=(g:BatchGrant)=>g.actorId===pinned.actorId&&g.generation===pinned.generation&&
-    getToken()===token&&document.visibilityState==='visible'&&isCurrent({...pinned})===true;
+    getToken()===token&&document.visibilityState==='visible'&&navigator.onLine&&isCurrent({...pinned})===true;
   const check=(g:BatchGrant,i:BatchInput)=>{
     if(!current(g)||!parseBatchInput(i))throw Error('batch_browser_scope_changed');
   };

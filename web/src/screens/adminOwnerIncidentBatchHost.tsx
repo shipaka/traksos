@@ -20,9 +20,12 @@ export function AdminOwnerIncidentBatchHost({root,grant:raw,enabled}:Props){
   const mounted=useRef(false),host=useRef<HTMLDivElement>(null),attempt=useRef(0);
   const latest=useRef({grant,token});
   useLayoutEffect(()=>{
+    const previous=latest.current;
     latest.current={grant,token};
     const current=root.snapshot();
-    if(current&&(!grant||current.grant.actorId!==grant.actorId||current.grant.generation!==grant.generation)){
+    const changed=previous.token!==token||previous.grant?.actorId!==grant?.actorId||
+      previous.grant?.generation!==grant?.generation;
+    if(changed||(current&&(!grant||current.grant.actorId!==grant.actorId||current.grant.generation!==grant.generation))){
       root.invalidate();++attempt.current;setOpening(false);
     }
   },[root,grant?.actorId,grant?.generation,token]);
