@@ -14,6 +14,7 @@ export function setToken(t: string | null) {
   if (token !== t) {
     // Once the root manages realtime, a different bearer needs a fresh
     // confirmed profile before any new socket can be opened.
+    realtimeProfileEpoch++;
     if(wsProfileScope!==undefined)wsProfileScope=null;
     disconnectWs();
     // A failed POST retains its idempotency key in module memory as well as
@@ -205,6 +206,8 @@ let wsRetryTimer: ReturnType<typeof setTimeout> | null = null;
 // Undefined preserves standalone transport usage. The root opts in once,
 // then null means paused until its current confirmed profile is committed.
 let wsProfileScope: string | null | undefined;
+let realtimeProfileEpoch = 0;
+export const getRealtimeProfileEpoch = () => realtimeProfileEpoch;
 export function setRealtimeProfileScope(scope: string | null) {
   if(wsProfileScope===scope)return;
   wsProfileScope=scope;
@@ -314,6 +317,7 @@ window.addEventListener('offline',()=>{
   // Invalidate pending ticket requests and the old socket. The managed
   // root must publish a fresh profile after reconnect; offline identity
   // is navigation-only and cannot resume realtime.
+  realtimeProfileEpoch++;
   if(wsProfileScope!==undefined)wsProfileScope=null;
   invalidateWs(false);
 });
