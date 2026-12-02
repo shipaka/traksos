@@ -1,5 +1,6 @@
 import { requireCounterpartyInvoiceSession, requireCounterpartyInvoiceGrant, type CounterpartyInvoiceGrantReader } from './counterpartyInvoiceAccess.ts';
 import { invoiceReviewSnapshotDigest } from './counterpartyInvoiceGrantStore.ts';
+import { readLockedCounterpartyInvoiceTarget, type CounterpartyInvoiceTargetRow } from './counterpartyInvoiceTarget.ts';
 import type { Db } from '../db/index.ts';
 import { bad, conflict, forbidden, notFound, type AuthUser } from '../http/router.ts';
 import { reviewCounterparty, COUNTERPARTY_REVIEW_MAX_OBSERVATIONS,
@@ -9,8 +10,7 @@ import { decodeTochkaBuyerSnapshot } from '../payments/tochkaBuyerSnapshot.ts';
 import { z } from 'zod';
 import { counterpartySourceObservationSchema } from './counterpartySourceCollection.ts';
 
-type LocalRow = { paymentId: string; orderId: string; payerId: string; buyerInn: string; invoiceNumber: string;
-  historicalPayerId: string | null; buyerSnapshot: unknown; snapshotIdentity: string | null };
+type LocalRow = CounterpartyInvoiceTargetRow;
 export type EvidenceCoverage = 'complete' | 'partial' | 'unavailable';
 export interface LocalEvidenceResult {
   coverage: EvidenceCoverage;
@@ -36,14 +36,7 @@ async function readLocal(db: Db, actor: AuthUser, paymentId: string, sessionToke
   if (!uuid.test(paymentId)) throw notFound();
   return db.tx(async q => {
     const sessionHash = await requireCounterpartyInvoiceSession(q, actor, sessionToken);
-    const row = await q.one<LocalRow>(`
-      select d.payment_id::text as "paymentId", d.order_id::text as "orderId",
-        o.client_id::text as "payerId", d.buyer_inn as "buyerInn", d.invoice_number as "invoiceNumber", d.snapshot_payer_id::text as "historicalPayerId",
-        d.buyer_snapshot as "buyerSnapshot", d.buyer_snapshot::text as "snapshotIdentity"
-      from tochka_invoice_documents d
-      join payments p on p.id=d.payment_id and p.order_id=d.order_id
-      join orders o on o.id=d.order_id
-      where d.payment_id=$1 for share of d,p,o`, [paymentId]);
+    const row = await readLockedCounterpartyInvoiceTarget(q, paymentId);
     if (!row) throw forbidden();
     const grantEpoch = await requireCounterpartyInvoiceGrant(q, readGrant, {
       actorId: actor.id, sessionHash, paymentId: row.paymentId, orderId: row.orderId,
