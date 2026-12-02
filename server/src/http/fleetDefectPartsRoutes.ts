@@ -28,7 +28,14 @@ const receipt=z.object({actorId:uuid,organizationId:uuid,vehicleId:uuid,sheetId:
 type Scope=Readonly<{organizationId:string;vehicleId:string;sheetId:string;revision:number}>;
 type ReadInput=z.output<typeof readInput>;
 type WriteInput=z.output<typeof writeInput>;
-type Operation='read'|'append';
+type Operation='read'|'append'|'receipt';
+const receiptInput=z.union([z.object({expectedRevision:revision,requestId:uuid}).strict(),
+  z.object({expectedRevision:revision,beforeEventId:uuid.nullable()}).strict()]);
+const historicalItem=z.object({sheetId:uuid,revision,eventId:uuid,requestId:uuid,
+  recordedAt:z.string().datetime()}).strict();
+const receiptPage=z.object({actorId:uuid,organizationId:uuid,vehicleId:uuid,sheetId:uuid,revision,
+  fence:token,items:z.array(historicalItem).max(20),nextBeforeEventId:uuid.nullable(),
+  observation:z.enum(['observed','not_observed'])}).strict();
 
 // No production provider by default. It must acquire canonical organization
 // locks, verify the live session inside the transaction, and use A/B/C/D
@@ -38,6 +45,8 @@ type Operation='read'|'append';
 export interface DefectPartsHttpProvider {
   read(actor:AuthUser,bearer:string,scope:Scope,input:ReadInput):Promise<unknown>;
   append(actor:AuthUser,bearer:string,scope:Scope,input:WriteInput):Promise<unknown>;
+  // Optional independent historical receipt provider; no append/replay.
+  receipts?(actor:AuthUser,bearer:string,scope:Scope,input:z.output<typeof receiptInput>):Promise<unknown>;
   canDisclose(actor:AuthUser,bearer:string,scope:Scope,fence:string,operation:Operation):Promise<boolean>;
 }
 const unauth=()=>new HttpError(401,'unauthorized','Войдите снова');
@@ -138,5 +147,22 @@ export function registerFleetDefectPartsRoutes(r:Router,options:{
     // original request key and resolve through authorized exact replay.
     await fence(c,t,actor,s,result.fence,'append');
     return {sheetId:s.sheetId,revision:s.revision,requestId:result.requestId,eventId:result.eventId,replayed:result.replayed};
+  });
+  if(provider.receipts)r.post(root+'/receipts',true,async(c:AuthedCtx)=>{
+    const t=bearer(c),actor=await authenticate(auth,c,t);bodyLimit(c);
+    const input=parse(receiptInput,c.body),s=scope(c,input.expectedRevision);
+    const result=response(receiptPage,await provider.receipts!(actor,t,s,structuredClone(input)));
+    if(result.actorId!==actor.id||result.organizationId!==s.organizationId||result.vehicleId!==s.vehicleId||
+      result.sheetId!==s.sheetId||result.revision!==s.revision)throw forbidden();
+    const items=result.items;
+    if(items.some(i=>i.sheetId!==s.sheetId||i.revision!==s.revision)||
+      new Set(items.map(i=>i.eventId)).size!==items.length||new Set(items.map(i=>i.requestId)).size!==items.length||
+      result.observation!==(items.length?'observed':'not_observed')||
+      (result.nextBeforeEventId!==null&&(items.length!==20||result.nextBeforeEventId!==items[19].eventId))||
+      ('requestId' in input&&(items.length>1||items.some(i=>i.requestId!==input.requestId)||result.nextBeforeEventId!==null)))
+      throw new Error('invalid_receipt_page');
+    await fence(c,t,actor,s,result.fence,'receipt');
+    return {sheetId:s.sheetId,revision:s.revision,items,nextBeforeEventId:result.nextBeforeEventId,
+      observation:result.observation};
   });
 }
