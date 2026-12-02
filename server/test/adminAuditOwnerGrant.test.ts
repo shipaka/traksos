@@ -40,7 +40,10 @@ function fixture(){
   const availableGrant=async()=>{const value=await grant();
     assert.ok(value&&typeof value==='object'&&'status' in value&&value.status==='available'&&
       'ttlMs' in value&&typeof value.ttlMs==='number'&&'proof' in value&&typeof value.proof==='string');
-    return value;
+    // Return the narrowed primitives explicitly; route handlers intentionally return unknown.
+    const proof=value.proof,ttlMs=value.ttlMs;
+    if(typeof proof!=='string'||typeof ttlMs!=='number')throw Error('invalid grant reply');
+    return {status:value.status,proof,ttlMs};
   };
   return {deps,grant,availableGrant,read,setNow:(n:number)=>{now=n;},setScope:(s:OwnerScope)=>{liveScope=s;},counts:()=>[issueBudget,readBudget,readCalls]};
 }
