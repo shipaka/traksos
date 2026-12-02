@@ -59,7 +59,8 @@ import './trakServicePremium20261123.css';
 import './mobileCookieSafeArea20261123.css';
 import { createRoot } from 'react-dom/client';
 import { Component, useCallback, useEffect, useRef, useState } from 'react';
-import { get, post, getToken, connectWs, API_URL, onEvent, ApiError } from './api.ts';
+import { get, post, getToken, connectWs, API_URL, onEvent, ApiError, setRealtimeProfileScope } from './api.ts';
+import { realtimeProfileScope } from './realtimeProfileScope.ts';
 import { MeCtx, ToastProvider, useRoute, useToast, type Me } from './ui.tsx';
 import { native } from './native.ts';
 import { guestCustomerDestination } from './guestCatalog.ts';
@@ -167,7 +168,23 @@ const PERFORMER_ROLES = ['master', 'tow', 'service'];
 function App() {
   const route = useRoute();
   const toast = useToast();
-  const [me, setMe] = useState<Me | null>(null);
+  const [me, setMeState] = useState<Me | null>(null);
+  const realtimeBinding = useRef<{ profile: Me; scope: string; token: string } | null>(null);
+  const setMe = useCallback((profile: Me | null, confirmed = true) => {
+    const scope = realtimeProfileScope(profile, confirmed);
+    const token = getToken();
+    const previous = realtimeBinding.current;
+    const next = profile && scope && token ? { profile, scope, token } : null;
+    // Invalidate before publishing new React state, not after a later effect.
+    if (!next || !previous || next.scope !== previous.scope || next.token !== previous.token)
+      setRealtimeProfileScope(null);
+    realtimeBinding.current = next;
+    setMeState(profile);
+  }, []);
+  useEffect(() => {
+    setRealtimeProfileScope(null);
+    return () => setRealtimeProfileScope(null);
+  }, []);
   const [ready, setReady] = useState(false);
   // A stale PWA/service-worker bundle must NEVER quietly render yesterday's
   // dashboard against a newly deployed API. Native APK versions are allowed
@@ -232,7 +249,7 @@ function App() {
               Array.isArray(identity.roles) && Date.now() - identity.at < 24 * 60 * 60 * 1000) {
             setMe({ id: identity.id, roles: identity.roles, owner_id: identity.owner_id ?? null,
               phone: '', name: null, company_name: null, company_inn: null,
-              rating: null, rating_count: 0, performer: null });
+              rating: null, rating_count: 0, performer: null }, false);
           } else setMe(null);
         } catch { setMe(null); }
       } else {
@@ -243,7 +260,7 @@ function App() {
     } finally {
       if (requestSequence === reloadSequence.current) setReady(true);
     }
-  }, []);
+  }, [setMe]);
 
   useEffect(() => { reload(); }, [reload]);
   useEffect(() => {
@@ -335,12 +352,17 @@ function App() {
       native.setSession(API_URL || location.origin, null);
       return;
     }
-    connectWs();
     // A sandbox role must never be linked to the device's production push token.
     if (sessionStorage.getItem('traksos.sandboxMode') === '1') return;
     native.setSession(API_URL || location.origin, getToken());
     native.registerPush((token) => post('/api/me/push-token', { provider: 'rustore', token }));
   }, [ready, me?.id]); // eslint-disable-line
+  useEffect(() => {
+    const binding = realtimeBinding.current;
+    if (!ready || !me || !binding || binding.profile !== me || binding.token !== getToken()) return;
+    setRealtimeProfileScope(binding.scope);
+    connectWs();
+  }, [ready, me]);
   const modeRef = useRef(mode);
   modeRef.current = mode;
   useEffect(() => onEvent((e) => {
