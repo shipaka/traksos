@@ -16,12 +16,30 @@ export class PrivacyService {
     return { deleteRequestedAt: at, deleteAt: at ? new Date(new Date(at).getTime() + GRACE_DAYS * 86400_000) : null, graceDays: GRACE_DAYS };
   }
 
-  /** Всё, что TrakSOS хранит о человеке, одним файлом */
+  /** Account-scoped export; bounded sections explicitly describe their coverage. */
   async export(user: AuthUser) {
     const id = user.id;
     const q = (sql: string) => this.db.query(sql, [id]);
+    // Counts and rows come from the same statement, including deterministic
+    // ordering when several records have identical timestamps.
+    const notifications = await this.db.query<{ title: string; body: string; created_at: Date; total: number }>(
+      'select title, body, created_at, (count(*) over ())::int as total from notifications where user_id=$1 order by created_at desc, id desc limit 500', [id]);
+    const air = await this.db.query<{ body: string; created_at: Date; hidden: boolean; total: number }>(
+      `select body, created_at, hidden_at is not null as hidden, (count(*) over ())::int as total
+         from driver_air_messages where user_id=$1 and origin='human'
+         order by created_at desc, id desc limit 500`, [id]);
+    const scope = (rows: {total: number}[]) => ({
+      total: rows[0]?.total ?? 0, included: rows.length, limit: 500,
+      truncated: (rows[0]?.total ?? 0) > rows.length,
+    });
     return {
       exportedAt: this.now(),
+      garageCouplings: await q('select id,trailer_id,truck_id,started_at,ended_at from garage_couplings where owner_id=$1 order by started_at,id'),
+      garageTrailers: await q('select id,brand,model,year,plate,created_at,archived_at from garage_trailers where owner_id=$1 order by created_at,id'),
+      miniSubscription: await q('select account_id,expires_at,revoked_at from mini_subscriptions where owner_id=$1'),
+      miniDiagnosticHistory: await q('select id,observed_at,received_at,payload from mini_private_reports where owner_id=$1 order by observed_at desc,id desc limit 500'),
+      miniSharedDiagnostics: await q('select id,order_id,shared_at,summary from mini_shared_reports where recipient_id=$1 order by shared_at desc,id desc limit 500'),
+      miniDiagnosticHistoryNote: 'До 500 последних отчётов; остальная история доступна постранично в личном кабинете Mini Diagnostic.',
       account: await this.db.one(`select id, phone, name, roles, status, company_name, company_inn, edo_operator, edo_id, created_at from users where id=$1`, [id]),
       sessions: await q('select created_at, expires_at, device from sessions where user_id=$1 order by created_at desc'),
       consents: await q(`select o.audience, o.version, c.accepted_at from consents c join offers o on o.id=c.offer_id where c.user_id=$1 order by c.accepted_at`),
@@ -52,7 +70,14 @@ export class PrivacyService {
            from shop_courier_deliveries where courier_id=$1 order by created_at`),
       courierPresence: await this.db.one(`select online, updated_at from shop_courier_presence
            where courier_id=$1`, [id]),
-      notifications: await q('select title, body, created_at from notifications where user_id=$1 order by created_at desc limit 500'),
+      // Only the account's own stored, already-filtered human messages.
+      // Never include other authors, bot replies or the moderator's identity.
+      driverAirMessages: air.map(({ total: _total, ...row }) => row),
+      notifications: notifications.map(({ total: _total, ...row }) => row),
+      exportLimits: {
+        notifications: scope(notifications),
+        driverAirMessages: scope(air),
+      },
     };
   }
 
@@ -190,6 +215,9 @@ export class PrivacyService {
                and delete_requested_at < $2::timestamptz - interval '${GRACE_DAYS} days'
              returning id`, [id, now]);
         if (!updated) return false;
+        await q.query('delete from mini_shared_reports where recipient_id=$1 or sender_id=$1', [id]);
+        await q.query('delete from mini_subscriptions where owner_id=$1', [id]);
+        await q.query('delete from garage_trailers where owner_id=$1', [id]);
         await q.query('delete from sessions where user_id=$1', [id]);
         await q.query('delete from push_tokens where user_id=$1', [id]);
         await q.query('update vehicles set driver_id=null where driver_id=$1', [id]);

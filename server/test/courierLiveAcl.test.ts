@@ -100,9 +100,18 @@ test('courier handoff enforces current courier, buyer and fleet access', {timeou
     await assert.rejects(service.confirmReceived(driverActor,fleet),{code:'not_found'});
     await assert.rejects(service.receiptCode(driverActor,fleet),{code:'not_found'});
     assert.equal((await t.db.one('select status from shop_orders where id=$1',[fleet]))?.status,'shipped');
-    // Legitimate direct buyer still completes exactly once.
+    // Legitimate buyer can complete a verified delivery even after the
+    // courier's role is revoked; no new private receipt notification is stored.
     await service.verify(courierActor,d1,directCode.code);
+    const countReceiptNotices=async()=> (await t.db.one<{n:number}>(
+      "select count(*)::int as n from notifications where user_id=$1 and data->>'shopOrderId'=$2 and title='Получение подтверждено клиентом'",
+      [courier.id,direct]))?.n;
+    const before=await countReceiptNotices();
+    await t.db.query("update users set roles=array['client']::text[] where id=$1",[courier.id]);
+    assert.equal((await service.confirmReceived(ownerActor,direct)).customerConfirmed,true);
     assert.equal((await service.confirmReceived(ownerActor,direct)).customerConfirmed,true);
     assert.equal((await t.db.one('select status from shop_orders where id=$1',[direct]))?.status,'done');
+    assert.equal(await countReceiptNotices(),before);
+    await t.db.query('update users set roles=$2 where id=$1',[courier.id,courierActor.roles]);
   }finally{await t.close();}
 });

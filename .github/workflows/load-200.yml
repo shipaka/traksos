@@ -11,6 +11,11 @@ on:
 permissions:
   contents: read
 
+# Superseded checks must not consume runners; independent PRs remain isolated.
+concurrency:
+  group: load-200-pr-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   mixed-load:
     name: 200 accounts / isolated PostgreSQL / no production writes

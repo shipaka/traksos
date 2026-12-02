@@ -76,7 +76,7 @@ export function assertRegionalTariff(i: CoverageInput, requireSite = false) {
     invalid('location_required','Укажите адрес или координаты автомобиля');
 
   // Do not trust a declared region when the typed street/city explicitly says otherwise.
-  if (address && OTHER_PATTERN.test(statedPlace))
+  if (OTHER_PATTERN.test(statedPlace))
     invalid('address_region_mismatch','Адрес находится за пределами действующих тарифных зон СПб и Ленобласти');
   if (i.regionId === 'lo' && SPB_PATTERN.test(statedPlace) && !LO_PATTERN.test(statedPlace))
     invalid('address_region_mismatch','В адресе указан Санкт-Петербург, а выбран регион Ленобласть');
@@ -99,11 +99,15 @@ export function assertRegionalTariff(i: CoverageInput, requireSite = false) {
 
   // A named town must not be priced as another town or as the KAD ring.
   if (statedPlace) {
-    const statedTown = Object.entries(CITY_POINTS).find(([,city])=>city.stem.test(statedPlace))?.[0];
-    if (statedTown && statedTown !== zone)
+    // Усть-Луга and Луга are distinct tariff towns. Mask the complete compound
+    // only for the standalone Луга matcher, then check every stated town,
+    // not just the first matching entry in configuration order.
+    const withoutUstLuga = statedPlace.replace(/усть[-\s]?луг(?:а|и|е|ой|у)?/gi, ' ');
+    const statedTowns = Object.entries(CITY_POINTS)
+      .filter(([id, city]) => city.stem.test(id === 'lug' ? withoutUstLuga : statedPlace))
+      .map(([id]) => id);
+    if (statedTowns.some(id => id !== zone))
       invalid('address_zone_mismatch','Указанный город не совпадает с выбранной тарифной зоной');
-    if (i.regionId === 'spb' && statedTown)
-      invalid('address_zone_mismatch','Выберите тарифную зону указанного города, а не Санкт-Петербурга');
   }
 
   if (gps) {

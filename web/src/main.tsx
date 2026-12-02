@@ -87,6 +87,8 @@ import { Work,  IncomingCall } from './screens/performer.tsx';
 import { AndroidMasterChats, useMobileWorkspace } from './screens/androidWorkspaces.tsx';
 import { PerformerOrderWindow } from './screens/performerOrderWindow.tsx';
 import { Admin } from './screens/admin.tsx';
+import { MiniResearchAdmin } from './screens/miniResearchAdmin.tsx';
+import { MiniCabinet } from './screens/miniCabinet.tsx';
 import { Documents } from './screens/documents.tsx';
 import { OfferGate, OfferPage } from './screens/offers.tsx';
 import { AdminUser } from './screens/adminUser.tsx';
@@ -440,6 +442,7 @@ function App() {
     case 'orders': screen = isCustomer ? <Orders as="client" calendarDate={b==='calendar' ? (route[2]??'') : undefined} calendarPeriod={route[3]==='day'?'day':'week'} /> : <main><div className="empty">Нет доступа к клиентским заявкам</div></main>; break;
     case 'garage': screen = isCustomer ? <Garage focusVehicleId={b} /> : <main><div className="empty">Нет доступа к гаражу</div></main>; break;
     case 'profile': screen = <Profile />; break;
+    case 'mini-diagnostic': screen = <MiniCabinet key={me.id+':'+(b??'')} initialVehicleId={b??''} />; break;
     case 'menu': screen = <main className="tr-mobile-menu-route" />; break;
     case 'invite': screen = <Invite />; break;
     case 'r': screen = <Invite />; break;
@@ -496,7 +499,7 @@ function App() {
     case 'qr': screen = <QrJoin code={b} />; break;
     case 'appeal': screen = <Appeal />; break;
     case 'reviews': screen = <MyReviews />; break;
-    case 'admin': screen = !isStaff ? <UnavailableRole label="Нет доступа к администрированию" /> : b === 'case' && route[2] ? <ModCase id={route[2]} /> : !isAdmin ? <ModeratorDesk /> : b === 'test-center' ? <AdminTestCenter roleId={route[2]} fullFidelity /> : b === 'user' && route[2] ? <AdminUser id={route[2]} /> : b === undefined ? <ApprovedPcDesk role="admin" fallback={<Admin />} /> : <Admin key={b === 'section' ? route[2] : 'summary'} initialSection={b === 'section' ? route[2] : undefined} />; break;
+    case 'admin': screen = !isStaff ? <UnavailableRole label="Нет доступа к администрированию" /> : b === 'case' && route[2] ? <ModCase id={route[2]} /> : !isAdmin ? <ModeratorDesk /> : b === 'mini-research' ? <MiniResearchAdmin /> : b === 'test-center' ? <AdminTestCenter roleId={route[2]} fullFidelity /> : b === 'user' && route[2] ? <AdminUser id={route[2]} /> : b === undefined ? <ApprovedPcDesk role="admin" fallback={<Admin />} /> : <Admin key={b === 'section' ? route[2] : 'summary'} initialSection={b === 'section' ? route[2] : undefined} />; break;
     case 'moderation': screen = isModerator ? (b === 'verify' || b === 'support' || b === 'flagged' || b === 'cases' ? <ModeratorDesk initialTab={b === 'verify' ? 'verify' : b === 'support' ? 'support' : b === 'flagged' ? 'flagged' : 'cases'} /> : <ApprovedPcDesk role="moderator" fallback={<ModeratorDesk />} />) : <UnavailableRole label="Нет доступа к модерации" />; break;
     case 'offer': screen = <OfferPage audience={b ?? 'client'} />; break;
     case 'support': screen = b === 'new' ? <SupportNew /> : b ? <SupportThread id={b} /> : <SupportList />; break;
@@ -653,8 +656,7 @@ function Shell({ mode, me, children }: { mode: Mode; me: Me | null; children: Re
     : mode === 'moderator'
       ? [['/moderation', 'Очередь модерации'], ['/moderation/verify', 'Проверка мастеров'], ['/support', 'Поддержка'], ['/profile', 'Аккаунт']]
     : mode === 'admin'
-      ? [['/admin/test-center', 'Тестирование всех кабинетов'],
-         ['/admin/section/queue', 'Модерация — очередь'],
+      ? [['/admin/section/queue', 'Модерация — очередь'],
          ['/admin', 'Административная сводка'],
          ['/admin/section/orders', 'Все заявки'],
          ['/admin/section/search', 'Поиск людей и заявок'],
@@ -672,8 +674,9 @@ function Shell({ mode, me, children }: { mode: Mode; me: Me | null; children: Re
          ['/admin/section/offers', 'Оферты площадки'],
          ['/admin/section/flagged', 'Подозрительные действия'],
          ['/admin/section/settings', 'Настройки площадки'],
+         ['/admin/mini-research', 'Mini Diagnostic — журнал исследований'],
          ['/pricing-lab', 'Калькулятор прибыльности · проект'],
-         ['/profile', 'Аккаунт'], ['/admin/test-center/client', 'Тестовый кабинет клиента']]
+         ['/profile', 'Аккаунт']]
     : [['/air', 'Эфир водителей'], ['/orders', 'История заявок'], ['/garage', 'Мой гараж'],
        ...(!me?.owner_id && !me?.roles.includes('driver') ? [['/fleet', 'Мой автопарк']] as [string,string][] : []),
        ['/services', 'СТО и запись'],
@@ -690,6 +693,7 @@ function Shell({ mode, me, children }: { mode: Mode; me: Me | null; children: Re
         !me.roles.some(r => ['master','tow','service','insurer','inspection_operator'].includes(r)))
     ) ? [['/air', 'Эфир водителей'] as [string,string]] : []),
     ['/support', 'Поддержка'], ['/notifications', 'Уведомления'],
+    ['/mini-diagnostic', 'Mini Diagnostic — мои диагностики'],
     ['/learn', 'Знакомство с TrakSOS'], ['/training', 'Обучение по шагам'], ['/practice', 'Учебный тренажёр'], ['/help', 'Помощь и подсказки'],
     ['/economics', 'Комиссии, баллы и рефералы'], ['/trakbot', 'TrakBot · личный чат'], ['/rules', 'Правила площадки'],
     ['/offer/' + (mode === 'performer' || mode === 'service' ? 'performer' : mode === 'insurer' ? 'insurer' : mode === 'inspection' ? 'inspection' : mode === 'admin' || mode === 'moderator' ? 'privacy' : 'client'), mode === 'insurer' || mode === 'inspection' ? 'Договор партнёра' : 'Оферта'],
@@ -868,7 +872,7 @@ function Shell({ mode, me, children }: { mode: Mode; me: Me | null; children: Re
                     : mode === 'insurer' || mode === 'inspection'
                       ? tabs
                       : mode === 'moderator' ? [...tabs, ['/profile', '◉', 'Аккаунт']]
-                      : [...tabs, ['/admin/test-center/client', '⌂', 'Клиент'], ['/profile', '◉', 'Аккаунт']]).map(([href, ic, name], _index, links) => (
+                      : [...tabs, ['/profile', '◉', 'Аккаунт']]).map(([href, ic, name], _index, links) => (
                 <a key={href} href={shellHref(href)} className={`desktop-nav-link ${isDesktopPrimaryActive(href, links) ? 'active' : ''} ${href === '/sos' ? 'desktop-nav-sos' : ''}`}>
                   <span aria-hidden="true"><NavGlyph glyph={ic}/></span><span>{name}</span>
                 </a>

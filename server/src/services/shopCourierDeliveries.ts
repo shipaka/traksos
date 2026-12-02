@@ -26,9 +26,12 @@ export function courierNextStage(status:string):string|null{
 }
 export class ShopCourierDeliveries {
   constructor(private db:Db,private notify:Notifier) {}
+  private async currentCourier(q:Queryable,id:string,lock=false){
+    return !!await q.one(
+      "select id from users where id=$1 and status='active' and deleted_at is null and 'courier'=any(roles)"+(lock?' for share':''),[id]);
+  }
   private async requireCourier(q:Queryable,courier:AuthUser,lock=false){
-    if(!courier.roles.includes('courier')||!await q.one(
-      "select id from users where id=$1 and status='active' and deleted_at is null and 'courier'=any(roles)"+(lock?' for share':''),[courier.id]))
+    if(!courier.roles.includes('courier')||!await this.currentCourier(q,courier.id,lock))
       throw forbidden('Доступ курьера отозван');
   }
   private async currentOwner(q:Queryable,id:string,lock=false){
@@ -353,16 +356,23 @@ export class ShopCourierDeliveries {
         [d.shop_order_id]);
       await q.query('insert into audit_log(actor_id,action,target,data) values ($1,$2,$3,$4)',
         [buyer.id,'courier.customer_received',d.id,{shopOrderId:orderId}]);
-      await this.storeInbox(q,[d.courier_id],orderId,
+      // The buyer may complete a verified receipt after courier revocation.
+      // Only a currently authorized courier receives new order-linked evidence.
+      const notifyCourier=await this.currentCourier(q,d.courier_id,true);
+      if(notifyCourier)await this.storeInbox(q,[d.courier_id],orderId,
         'Получение подтверждено клиентом',
         'Доставка завершена. Заказ отмечен полученным покупателем.');
-      return {...d,status:'received'};
+      return {...d,status:'received',notifyCourier};
     });
-    if(!d.repeated)await this.notify.deliverStored([d.courier_id],{type:'shop',shopOrderId:orderId},
-      {kind:'normal',title:'Получение подтверждено клиентом',
-       body:'Доставка завершена. Заказ отмечен полученным покупателем.',
-       data:{shopOrderId:orderId}})
-      .catch(e=>console.warn('[courier-received-push]',e));
+    if(!d.repeated&&d.notifyCourier){
+      try{
+        if(await this.currentCourier(this.db,d.courier_id))
+          await this.notify.deliverStored([d.courier_id],{type:'shop',shopOrderId:orderId},
+            {kind:'normal',title:'Получение подтверждено клиентом',
+             body:'Доставка завершена. Заказ отмечен полученным покупателем.',
+             data:{shopOrderId:orderId}});
+      }catch(e){console.warn('[courier-received-push]',e);}
+    }
     return {shopOrderId:orderId,status:'received',customerConfirmed:true};
   }
 }

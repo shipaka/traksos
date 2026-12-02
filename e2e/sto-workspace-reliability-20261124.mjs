@@ -8,6 +8,8 @@ import { mkdir } from 'node:fs/promises';
 
 const apiStub=`
 export const requests=()=>window.__sto.pending;
+// The mounted night-agreement component shares this same synthetic session.
+export const getToken=()=>window.__sto.me?'ci-sto:'+window.__sto.me.id:null;
 export function get(path) {
   return new Promise((resolve,reject)=>{
     window.__sto.pending.push({method:'GET',path,resolve,reject});
@@ -91,11 +93,15 @@ const bundled=await build({
     sourcefile:'sto-workspace-entry.tsx',resolveDir:process.cwd(),loader:'tsx'
   },
   bundle:true,write:false,platform:'browser',format:'iife',jsx:'automatic',
+  // Preserve actual CSS in memory if a real child imports a stylesheet.
+  outdir:'e2e/.ci-sto-bundle',
   plugins:[{
     name:'sto-isolated-modules',
     setup(b){
       b.onResolve({filter:/./},args=>{
-        if(!args.importer.endsWith('/web/src/screens/base.tsx'))return;
+        const fromStation=args.importer.endsWith('/web/src/screens/base.tsx');
+        const fromNight=args.importer.endsWith('/web/src/screens/stoNightAgreementPanel.tsx');
+        if(!fromStation&&!fromNight)return;
         if(Object.hasOwn(stubs,args.path))return {path:args.path,namespace:'sto-stub'};
       });
       b.onLoad({filter:/.*/,namespace:'sto-stub'},args=>({resolveDir:process.cwd(),
@@ -142,7 +148,11 @@ try{
       JSON.stringify({sort:'garbled',cond:'invalid',accepts:{},radius:-7,place:'incident',need:'unknown'}));
     Object.defineProperty(navigator,'geolocation',{configurable:true,value:undefined});
   });
-  await page.addScriptTag({content:bundled.outputFiles[0].text});
+  for(const css of bundled.outputFiles.filter(f=>f.path.endsWith('.css')))
+    await page.addStyleTag({content:css.text});
+  const js=bundled.outputFiles.find(f=>f.path.endsWith('.js'));
+  if(!js)throw Error('Missing station browser bundle');
+  await page.addScriptTag({content:js.text});
   const waitGet=(path,count=1)=>page.waitForFunction(({path,count})=>
     window.__sto.pending.filter(x=>x.method==='GET' && x.path===path).length>=count,{path,count});
   const answer=async(index,data)=>page.evaluate(({index,data})=>window.__sto.pending[index].resolve(data),{index,data});
@@ -250,6 +260,8 @@ try{
   const oldBooking=await page.evaluate(()=>window.__sto.pending.findIndex(x=>x.path==='/api/bookings/booking-1'));
   await answer(oldBooking,booking('первой записи'));
   await page.getByText('Уточнение для первой записи').waitFor();
+  assert(await page.getByText('Ночной приём по согласованию',{exact:true}).count()===0,
+    'Night agreement appeared without server capability');
   await page.getByPlaceholder('Ответ сервису').fill('Частный ответ первого заказа');
   await page.evaluate(()=>window.__sto.changeBooking('booking-2'));
   await waitGet('/api/bookings/booking-2');

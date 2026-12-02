@@ -1,0 +1,5 @@
+# Bendix TABS-6 Advanced MC Gen2 — completion of section 22, 2026-12-01
+
+[SD-13-47672A](https://static.nhtsa.gov/odi/tsbs/2021/MC-10201880-0001.pdf), printed pages 17–27, visually reviewed in this batch (previous pages rechecked). Added 27 diagnostic and informational source rows on pages 20–27. MC total 52 rows, 164 distinct manual lookup keys (including aliases), increase 71. Combined with Single-Channel, 267 edition-qualified lookup keys. No-fault row excluded. Page 27 high system pressure row contains malformed first blink digit; only SID/HEX indexed, do not infer BLINK 12/4. Page 26 low pressure row retains stationary/moving HEX distinction. Internal error/configuration rows have no specific HEX given. No invented code pairs or repair instructions. Keep MC and Single-Channel isolated.
+
+New entries flow into existing Bendix export adapter; no server ingestion or actual vehicle I/O. Tests updated, CI not yet run. Rights and hardware/ECU validation required before production. Stacked on #399.

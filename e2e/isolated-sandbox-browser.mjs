@@ -759,15 +759,27 @@ try{
       const servicePage=await serviceContext.newPage();
       await servicePage.goto(base+'/#/sandbox-enter?ticket='+
         encodeURIComponent(issueSandboxTicket('service',secret,Date.now())),{waitUntil:'domcontentloaded'});
-      await servicePage.waitForFunction(()=>localStorage.getItem('traksos.token')?.length>30,
-        null,{timeout:20000});
-      serviceToken=await servicePage.evaluate(()=>localStorage.getItem('traksos.token'));
+      // Token persistence precedes the sandbox handoff reload. Wait for the
+      // mounted cabinet, then obtain the token from the settled document.
+      await servicePage.locator('header.top .sandbox-test-badge').filter({hasText:'Тест'}).first().waitFor({timeout:25000});
+      const servicePageToken=await servicePage.waitForFunction(()=>{
+        const token=localStorage.getItem('traksos.token');
+        return !location.hash.startsWith('#/sandbox-enter')&&token?.length>30?token:false;
+      },null,{timeout:20000});
+      serviceToken=await servicePageToken.jsonValue();
+      await servicePageToken.dispose();
       const adminPage=await adminContext.newPage();
       await adminPage.goto(base+'/#/sandbox-enter?ticket='+
         encodeURIComponent(issueSandboxTicket('admin',secret,Date.now())),{waitUntil:'domcontentloaded'});
-      await adminPage.waitForFunction(()=>localStorage.getItem('traksos.token')?.length>30,
-        null,{timeout:20000});
-      const adminToken=await adminPage.evaluate(()=>localStorage.getItem('traksos.token'));
+      // Token persistence precedes the sandbox handoff reload. Wait for the
+      // mounted cabinet, then obtain the token from the settled document.
+      await adminPage.locator('header.top .sandbox-test-badge').filter({hasText:'Тест'}).first().waitFor({timeout:25000});
+      const adminPageToken=await adminPage.waitForFunction(()=>{
+        const token=localStorage.getItem('traksos.token');
+        return !location.hash.startsWith('#/sandbox-enter')&&token?.length>30?token:false;
+      },null,{timeout:20000});
+      const adminToken=await adminPageToken.jsonValue();
+      await adminPageToken.dispose();
       const station=await serviceContext.request.get(base+'/api/base',{
         headers:{authorization:'Bearer '+serviceToken}});
       if(!station.ok())throw Error('Sandbox service station GET failed: '+station.status());

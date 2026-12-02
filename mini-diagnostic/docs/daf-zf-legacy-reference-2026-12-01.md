@@ -1,0 +1,5 @@
+# DAF / ZF legacy reference batch — 2026-12-01
+
+60 AS Tronic and 37 Intarder EST42 manual lookup keys from published HTML transcription of DAVIE XD diagnostics manual, copyright marker 200438: https://device.report/m/9997643430727bb1aa61f2039132ba901ad8254fed7dac7e25d1ceb1aa0f6582. AS Tronic pages 1-2 to 1-13 and Intarder section 15 pages 1-2 to 1-6, selected explicitly identified rows. Short original Russian subsystem labels, no repair or driving instructions copied. Ambiguous extraction around 3099/3101/3102 and incompletely retrieved 19-13 deferred. No implied J1939 mapping, no extrapolated suffixes. The manual copy is not an authenticated current OEM publication; confirm exact version, applicability and reuse rights before release.
+
+97 additional literal keys, expected truck inventory 1901; combined snapshot 2620 keys. Existing export dynamically includes the records; no server synchronization. Two master-only techbase links. Tests authored, no CI execution claimed. MAN and TraXon still require separate reliable sources. No active ECU I/O, hardware testing or merge. Stacked on #403.

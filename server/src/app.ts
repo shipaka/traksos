@@ -4,6 +4,7 @@ import { isIP } from 'node:net';
 import { z } from 'zod';
 import type { Db } from './db/index.ts';
 import { Router, parse, readBody, send, errorBody, forbidden, bad, notFound, HttpError, type Ctx, type AuthedCtx } from './http/router.ts';
+import { registerStoRepairRevisionRoutes } from './http/stoRepairRevisionRoutes.ts';
 import { Hub } from './realtime/hub.ts';
 import type { SmsProvider } from './providers/sms.ts';
 import type { PushProvider } from './providers/push.ts';
@@ -19,6 +20,7 @@ import { SANDBOX_HANDOFF_PROTOCOL, assessSandboxPeerHealth } from './services/sa
 import { ReferralService } from './services/referral.ts';
 import { financeGuide, type FinanceRole } from './domain/economicsGuide.ts';
 import { techBaseAudience, techBaseForRoles } from './domain/techbase.ts';
+import { registerTechBaseDtcRoutes } from './http/techBaseDtcRoutes.ts';
 import { ProfilesService } from './services/profiles.ts';
 import { OrdersService } from './services/orders.ts';
 import { OrderPhotosService } from './services/orderPhotos.ts';
@@ -44,6 +46,9 @@ import { StatsService } from './services/stats.ts';
 import { OpsService } from './services/ops.ts';
 import { OnsiteService } from './services/onsite.ts';
 import { ServiceCenters } from './services/service.ts';
+import { NightAgreementService } from './services/stoNightAgreement.ts';
+import { PgNightAgreementStore, type VersionedNightPolicy, type NightInboxOptions } from './services/stoNightAgreementPg.ts';
+import { registerStoNightAgreementRoutes } from './http/stoNightAgreementRoutes.ts';
 import { PublicPartnerMap } from './services/publicPartnerMap.ts';
 import { FleetService } from './services/fleet.ts';
 import { clientCalendar, performerCalendar } from './services/clientCalendar.ts';
@@ -71,8 +76,15 @@ import { assertRegionalTariff, CoverageError, REGIONAL_COVERAGE_NOTE } from './d
 import { defaultSettings } from './domain/defaults.ts';
 import { validStages, type VerifiedRoadEta } from './domain/progressiveSos.ts';
 import { config, isProd } from './config.ts';
+import { registerMiniResearch } from './services/miniResearch.ts';
+import { registerMiniSubscriptions } from './services/miniSubscriptions.ts';
+
+import { registerRoadConnectivityRoutes } from './http/roadConnectivityRoutes.ts';
+import type { ConnectivityPolicy } from './services/roadConnectivityNotes.ts';
 
 export interface Deps {
+  /** Default disabled: explicit operator-approved policy required. */
+  roadConnectivityPolicy?: ConnectivityPolicy;
   db: Db;
   sms: SmsProvider;
   push: PushProvider;
@@ -80,6 +92,10 @@ export interface Deps {
   now?: () => Date;
   /** Server-controlled route ETA, never supplied by a performer or a client. */
   verifiedRoadEta?: VerifiedRoadEta;
+  /** Explicit isolated application opt-in; production entrypoint remains disabled. */
+  stoRepairRevisionsEnabled?: boolean;
+  /** Explicit approved policy and schema attestation; absent by default. */
+  stoNightAgreement?: {schemaReady:true; policy:VersionedNightPolicy; inbox?:NightInboxOptions};
 }
 
 const money = z.number().int().nonnegative();
@@ -116,7 +132,12 @@ export function createApp(d: Deps) {
   orders.payments = payments;
   const auction = new AuctionService(d.db, settings, notifier, orders, now, d.verifiedRoadEta);
   orders.auction = auction;
-  profiles.onUnavailable = async (userId) => orders.afterRelease(await orders.release(d.db, userId, null));
+  profiles.onUnavailable = async (userId) => {
+    // Release both invitations and bids atomically; Db.tx retries a fully
+    // rolled-back deadlock. Notifications and subsequent dispatch stay outside.
+    const released = await d.db.tx(q => orders.release(q, userId, null));
+    await orders.afterRelease(released);
+  };
   const chat = new ChatService(d.db, settings, notifier, orders);
   const trakbot = new TrakBotService(d.db);
   const driverAir = new DriverAirService(d.db, now);
@@ -165,6 +186,14 @@ export function createApp(d: Deps) {
   centers.onDispute = (p) => moderation.open({ kind: 'dispute', title: p.title, text: p.text, openedBy: p.userId, targetId: p.targetId, bookingId: p.bookingId, ticketId: p.ticketId, priority: 1 });
 
   const r = new Router();
+  const roadConnectivityRegistered=registerRoadConnectivityRoutes(r,d.db,d.roadConnectivityPolicy,now);
+  const roadConnectivitySharingRegistered=roadConnectivityRegistered&&d.roadConnectivityPolicy?.shareWithPerformer===true;
+  if (d.stoRepairRevisionsEnabled === true) registerStoRepairRevisionRoutes(r, d.db);
+  const stoNightAgreement=!config.sandboxInstance&&d.db.driver==='pg'&&d.stoNightAgreement?.schemaReady===true
+    ?new NightAgreementService(new PgNightAgreementStore(d.db,d.stoNightAgreement.policy,d.stoNightAgreement.inbox)):null;
+  if(stoNightAgreement)registerStoNightAgreementRoutes(r,{enabled:true,service:stoNightAgreement});
+  registerMiniResearch(r,d.db);
+  registerMiniSubscriptions(r,d.db);
   // Public network coverage is opt-in, stationary-only and actually verified.
   // All existing entries default to private; no current mobile performer GPS.
   r.get('/api/public/partner-map', false, () => publicPartnerMap.list());
@@ -184,6 +213,7 @@ export function createApp(d: Deps) {
       throw forbidden();
     return { audiences: allowed, documents: techBaseForRoles(c.user.roles, requested ?? undefined) };
   });
+  registerTechBaseDtcRoutes(r,d.db);
   const staff = ['admin', 'moderator'];
   const performerRoles = ['master', 'tow', 'service'];
 
@@ -641,7 +671,10 @@ export function createApp(d: Deps) {
     }),c.body)));
 
   r.get('/api/admin/support', staff, (c: AuthedCtx) => support.queue(c.query.get('status') === 'closed' ? 'closed' : 'open'));
-  r.get('/api/me/referral', true, (c: AuthedCtx) => referral.mine(c.user));
+  r.get('/api/me/referral', true, (c: AuthedCtx) => {
+    const invitedPage = parse(z.coerce.number().int().min(0).max(100000), c.query.get('invitedPage') ?? '0');
+    return referral.mine(c.user, invitedPage);
+  });
   // Only the actor's own financial conditions: never expose an executor's fee
   // through the client-facing pricing API or the economics explanation.
   r.get('/api/me/economics', true, async (c: AuthedCtx) => {
@@ -864,7 +897,7 @@ export function createApp(d: Deps) {
     return orders.create(c.user, parse(z.object({
     service: z.string(), isSos: z.boolean().optional(), problem: z.string().max(40).optional(), description: z.string().max(1000).optional(),
     address: z.string().max(300).optional(), lat: z.number().optional(), lng: z.number().optional(), zoneId: z.string().default('phone'), regionId: z.enum(['spb', 'lo', 'other']).optional(), city: z.string().max(120).optional(),
-    tier: z.enum(['eco', 'comfort', 'pro']).optional(), vehicleId: z.string().uuid().optional(), brand: z.string().max(40).optional(),
+    tier: z.enum(['eco', 'comfort', 'pro']).optional(), vehicleId: z.string().uuid().optional(), garageTrailerId:z.string().uuid().optional(), brand: z.string().max(40).optional(),
     model: z.string().max(40).optional(), year: z.number().int().min(1950).max(2100).optional(),
     groupTrip: z.boolean().optional(), night: z.boolean().optional(), paymentMethod: z.enum(['cash', 'online', 'invoice']).optional(),
     destination: z.string().max(300).optional(), cargo: z.enum(['tractor', 'semitrailer', 'coupling', 'truck12', 'bus', 'special']).optional(),
@@ -990,14 +1023,16 @@ export function createApp(d: Deps) {
   r.get('/api/shop/history', true, (c: AuthedCtx) => {
     const vehicleId = c.query.get('vehicleId');
     if (vehicleId && !z.string().uuid().safeParse(vehicleId).success) throw bad('bad_vehicle', 'Неверная машина');
-    return shop.history(c.user, vehicleId, Number(c.query.get('page') ?? '0'));
+    const trailerId=c.query.get('trailerId');
+    if(trailerId&&!z.string().uuid().safeParse(trailerId).success)throw bad('bad_trailer');
+    return shop.history(c.user, vehicleId, Number(c.query.get('page') ?? '0'),trailerId);
   });
   r.get('/api/shop/products/:id/photo', false, async (c: Ctx) => { const f = await shop.photo(c.params.id); return new Raw(f.mime, f.body, { 'cache-control': 'public, max-age=86400' }); });
   r.post('/api/shop/orders', true, (c: AuthedCtx) => shop.order(c.user, parse(z.object({
     items: z.array(z.object({ productId: z.string().uuid(), qty: z.number().int().min(1).max(99) })).min(1).max(50),
     delivery: z.enum(['pickup', 'delivery', 'master']), address: z.string().max(300).nullable().optional(), orderId: z.string().uuid().nullable().optional(),
     payment: z.enum(['on_receipt', 'invoice']).optional(), comment: z.string().max(500).nullable().optional(),
-    vehicleId: z.string().uuid().nullable().optional(),
+    vehicleId: z.string().uuid().nullable().optional(),garageTrailerId:z.string().uuid().nullable().optional(),
   }), c.body)));
   r.get('/api/shop/orders', true, (c: AuthedCtx) => shop.myOrders(c.user));
   r.post('/api/shop/orders/:id/cancel', true, (c: AuthedCtx) => shop.cancelMine(c.user, c.params.id));
@@ -1319,7 +1354,7 @@ export function createApp(d: Deps) {
   r.post('/api/base/bookings/:id/note', ['service'], (c: AuthedCtx) => centers.note(c.user, c.params.id, parse(z.object({ text: z.string().max(500).optional(), notesPublic: z.boolean().optional() }), c.body)));
   r.post('/api/base/bookings/:id/still-here', ['service'], (c: AuthedCtx) => centers.stillHere(c.user, c.params.id));
   r.post('/api/base/bookings/:id/ready', ['service'], (c: AuthedCtx) => centers.ready(c.user, c.params.id, parse(z.object({ works: z.array(z.string().max(80)).max(20) }), c.body).works));
-  r.post('/api/base/bookings/:id/invoice', ['service'], (c: AuthedCtx) => { const b = parse(z.object({ amount: z.number().int().min(100).max(100_000_000), partsAmount: z.number().int().min(0).max(100_000_000).optional(), points: money.optional() }).strict(), c.body); return centers.invoice(c.user, c.params.id, b.amount, b.points ?? 0, b.partsAmount ?? 0); });
+  r.post('/api/base/bookings/:id/invoice', ['service'], (c: AuthedCtx) => { const b = parse(z.object({ amount: z.number().int().min(100).max(100_000_000), partsAmount: z.number().int().min(0).max(100_000_000).optional(), points: money.optional(), expectedRevision: z.number().int().min(1).max(Number.MAX_SAFE_INTEGER).optional() }).strict(), c.body); return centers.invoice(c.user, c.params.id, b.amount, b.points ?? 0, b.partsAmount ?? 0, b.expectedRevision); });
   // Сколько баллов рембаза может погасить в счёте на сумму amount
   r.get('/api/base/points', ['service'], async (c: AuthedCtx) => { const fees = await settings.get('fees'); const amount = Number(c.query.get('amount') ?? 0) || 0; const commission = Math.min(Math.round(amount * Math.min(5,fees.serviceCommissionPct) / 100), fees.serviceCommissionMax ?? 500_000,500_000); return referral.available(c.user.id, commission); });
   r.get('/api/base/bookings/:id/company', ['service'], (c: AuthedCtx) => centers.companyCard(c.user, c.params.id));
@@ -1333,14 +1368,22 @@ export function createApp(d: Deps) {
   r.post('/api/services/:id/book', true, (c: AuthedCtx) => {
     if (!c.user.roles.some((r) => ['client','driver'].includes(r))) throw forbidden('Для записи в СТО нужен клиентский аккаунт');
     return centers.book(c.user, c.params.id, parse(z.object({
-    vehicleId: z.string().uuid().nullable().optional(), need: z.string().max(20), day: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    vehicleId: z.string().uuid().nullable().optional(), garageTrailerId:z.string().uuid().nullable().optional(), need: z.string().max(20), day: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
     time: z.string().max(20).nullable().optional(), arrival: z.enum(['self', 'tow']).default('self'), comment: z.string().max(500).nullable().optional(),
     fromOrderId: z.string().uuid().nullable().optional(), caseOrderId: z.string().uuid().nullable().optional(),
      recommendationId: z.string().uuid().nullable().optional(),
   }), c.body));
   });
   r.get('/api/bookings', true, (c: AuthedCtx) => centers.myBookings(c.user));
-  r.get('/api/bookings/:id', true, (c: AuthedCtx) => centers.booking(c.user, c.params.id));
+  r.get('/api/bookings/:id', true, async (c: AuthedCtx) => {
+    const booking=await centers.booking(c.user,c.params.id);
+    if(!stoNightAgreement)return booking;
+    const token=bearer(c.req);
+    if(!token)return booking;
+    const scope=await stoNightAgreement.read(sha256(token),c.params.id).catch(()=>null);
+    if(!scope||scope.party!==(booking.mine?'station':'customer'))return booking;
+    return {...booking,stoNightAgreementEnabled:true};
+  });
   r.post('/api/bookings/:id/answer', true, (c: AuthedCtx) => centers.answer(c.user, c.params.id, parse(z.object({ text: z.string().min(2).max(500) }), c.body).text));
   r.post('/api/bookings/:id/cancel', true, (c: AuthedCtx) => centers.cancel(c.user, c.params.id));
   r.post('/api/bookings/:id/confirm', true, (c: AuthedCtx) => centers.confirm(c.user, c.params.id, parse(z.object({
@@ -1381,7 +1424,13 @@ export function createApp(d: Deps) {
   r.put('/api/my-performers/:id', true, (c: AuthedCtx) => orders.setPref(c.user, c.params.id, parse(z.object({ pref: z.enum(['fav', 'hide']).nullable() }), c.body).pref));
   r.get('/api/orders', true, (c: AuthedCtx) =>
     orders.list(c.user, c.query.get('as') === 'performer' ? 'performer' : 'client', c.query.get('status') ?? undefined));
-  r.get('/api/orders/:id', true, (c: AuthedCtx) => orders.view(c.user, c.params.id));
+  r.get('/api/orders/:id', true, async (c: AuthedCtx) => {
+    const view=await orders.view(c.user,c.params.id);
+    // Route availability only, not authorization. Each operation still checks live scope.
+    return {...view,
+      roadConnectivityAvailable:roadConnectivityRegistered&&view.you==='client',
+      roadConnectivitySharingAvailable:roadConnectivitySharingRegistered&&(view.you==='client'||view.you==='performer')};
+  });
   // Order photographs are genuine repair evidence: encryption at rest,
   // actor-scoped reads, and writes only by the assigned active performer.
   r.get('/api/orders/:id/photos', true, (c: AuthedCtx) =>
@@ -1843,11 +1892,13 @@ export function createApp(d: Deps) {
     }
     if (req.method === 'OPTIONS') return send(res, 204, undefined, cors);
     const url = new URL(req.url ?? '/', 'http://x');
+    if (url.pathname.startsWith('/api/me/mini-') || url.pathname.startsWith('/api/admin/mini-subscriptions') || url.pathname.startsWith('/api/mini/subscription') || url.pathname==='/api/mini/garage' || url.pathname==='/api/mini/trailers' || url.pathname==='/api/mini/orders' || url.pathname.startsWith('/api/mini/private-reports')) cors['cache-control'] = 'no-store';
+    if (url.pathname.startsWith('/api/admin/mini-research')) cors['cache-control'] = 'no-store';
     if (url.pathname === '/api/admin/users/primary-insurer-invite') cors['cache-control'] = 'no-store';
     try {
       const m = r.match(req.method ?? 'GET', url.pathname);
       if (!m) throw notFound('Нет такого адреса');
-      const limit = url.pathname === '/api/performer/documents' || /^\/api\/insurance\/requests\/[^/]+\/policy$/.test(url.pathname)
+      const limit = url.pathname === '/api/mini/private-reports' ? 500000 : url.pathname === '/api/mini/research/events' ? 4096 : url.pathname === '/api/performer/documents' || /^\/api\/insurance\/requests\/[^/]+\/policy$/.test(url.pathname)
         ? 8_000_000 : /^\/api\/orders\/[^/]+\/photos$/.test(url.pathname)
           ? 2_200_000 : 1_000_000;
       const rawBody = ['POST', 'PUT', 'PATCH'].includes(req.method!) ? await readBody(req, limit) : '';
