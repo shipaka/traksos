@@ -68,12 +68,13 @@ function Cabinet(p:Props&{grant:ConsentGrant;token:string;actorId:string|null;ma
   useLayoutEffect(()=>{
     const before=latest.current.completion;
     latest.current=p;
-    if(before&&!sameCompletion(before,p.completion)||!p.hintsEnabled)revoke();
+    if((before&&!sameCompletion(before,p.completion))||!p.hintsEnabled)revoke();
     if(!allowed()&&host.current)host.current.hidden=true;
     else if(host.current)host.current.hidden=false;
   });
   useLayoutEffect(()=>{
     alive.current=true;
+    if(host.current)host.current.hidden=!allowed();
     function lost(){initialRoot.current.invalidate();revoke();if(host.current)host.current.hidden=true;}
     function visibility(){if(!foreground())lost();}
     function network(e:Event){if((e as CustomEvent<{online?:boolean}>).detail?.online===false)lost();}
