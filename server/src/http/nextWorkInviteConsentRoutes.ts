@@ -16,7 +16,7 @@ const unknown=()=>({kind:'unknown'} as const);
 const uuid=(x:unknown):x is string=>typeof x==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(x);
 const version=(x:unknown):x is string=>typeof x==='string'&&/^[a-zA-Z0-9._-]{1,64}$/.test(x);
 const rev=(x:unknown):x is number=>typeof x==='number'&&Number.isSafeInteger(x)&&x>=0;
-const master=(u:AuthUser|null,id:string)=>u?.id===id&&u.status==='active'&&Array.isArray(u.roles)&&u.roles.includes('master');
+const master=(u:AuthUser|null,id:string)=>u?.id===id&&u.status==='active'&&Array.isArray(u.roles)&&u.roles.includes('master')&&!u.roles.includes('admin')&&!u.roles.includes('moderator')&&u.owner_id===null;
 function exactIntent(x:unknown):InviteConsentIntent|null{
   if(!x||typeof x!=='object'||Array.isArray(x))return null;
   const r=x as Record<string,unknown>;
