@@ -11,8 +11,8 @@ const keys=generateKeyPairSync('ed25519'),other=generateKeyPairSync('ed25519');
 const c:InvoiceGrantCommand={target:{actorId:id(1),sessionHash:'a'.repeat(64),paymentId:id(2),
   orderId:id(3),scopeId:id(4),counterpartyId:'tochka-invoice:'+id(2),snapshotDigest:'b'.repeat(64)},
   expectedEpoch:'0',action:'issue',expiresAt:'2026-12-02T10:10:00.000Z',approvalId:id(5)};
-const d:SignedInvoiceGrantDecision={format:'traksos-invoice-grant-approval-v1',deployment:'pilot',
-  authorityId:'independent-owner',keyFingerprint:counterpartyKeyFingerprint(keys.publicKey),
+const d:SignedInvoiceGrantDecision={format:'traksos-invoice-grant-approval-v2',deployment:'pilot',
+  authorityId:'independent-owner',keyFingerprint:counterpartyKeyFingerprint(keys.publicKey),authorityEpoch:'4',
   approvalId:c.approvalId,scopeId:c.target.scopeId,action:c.action,commandDigest:invoiceGrantCommandDigest(c),
   issuedAt:'2026-12-02T10:00:00.000Z',expiresAt:'2026-12-02T10:00:30.000Z'};
 const config:InvoiceApprovalConfig={enabled:true,deployment:'pilot',authorityId:'independent-owner',publicKey:keys.publicKey,
@@ -41,6 +41,7 @@ test('exact signed decision, current independent authority and one-use receipt',
   assert.match(f.calls[0]!.sql,/on conflict \(approval_id\) do nothing/);
   assert.match(f.calls[0]!.sql,/clock_timestamp\(\)/);
   assert.equal(f.calls[0]!.p[6],d.commandDigest);
+  assert.equal(f.calls[0]!.p[10],d.authorityEpoch);
 });
 test('disabled, invalid signature, wrong deployment, key, authority and unknown fields deny before DB',async()=>{
   const f=fixture();
@@ -83,4 +84,14 @@ test('malformed startup policy and non-Ed25519 public key do not create an enabl
   assert.throws(()=>create({...config,scopeIds:[]},envelope()),/Invalid/);
   assert.throws(()=>create({...config,actions:['issue','issue']},envelope()),/Duplicate/);
   assert.throws(()=>create({...config,publicKey:keys.privateKey},envelope()),/Invalid/);
+});
+
+test('legacy protocol, absent and invalid authority generations are rejected',async()=>{
+  const f=fixture();
+  const {authorityEpoch:_,...legacy}=d;
+  for(const candidate of [legacy,{...d,format:'traksos-invoice-grant-approval-v1'},
+    {...d,authorityEpoch:'0'},{...d,authorityEpoch:'01'},{...d,authorityEpoch:'9223372036854775808'}]){
+    assert.equal(await create(config,envelope(candidate))(f.q,c),null);
+  }
+  assert.equal(f.calls.length,0);
 });
