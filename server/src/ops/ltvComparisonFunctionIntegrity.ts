@@ -1,4 +1,4 @@
-import type {Db} from "../db/index.ts";
+import type {Db,Queryable} from "../db/index.ts";
 import {ltvComparisonFunctionManifest} from "./ltvComparisonFunctionManifest.ts";
 
 export type LtvComparisonFunctionIntegrity =
@@ -24,11 +24,24 @@ join pg_catalog.pg_language l on l.oid=p.prolang
 where n.nspname='ltv_security' and p.proname=$7
 `;
 
-/** Exact source/metadata snapshot of Q/R/S. No DDL, no data reads.
- * Separate from the T ACL check; neither result enables the feature. */
+const safeOwner=(owner:unknown):owner is string=>typeof owner==="string"&&/^[a-z][a-z0-9_]{0,62}$/.test(owner)&&!owner.startsWith("pg_")&&owner!=="public";
+
+/** Internal helper: caller owns the primary read-only catalog transaction. */
+export async function inspectLtvComparisonFunctionIntegrityInSnapshot(q:Queryable,owner:string):Promise<LtvComparisonFunctionIntegrity>{
+  if(!safeOwner(owner))return {status:"blocked",reason:"configuration"};
+  for(const entry of ltvComparisonFunctionManifest){
+    const rows=await q.query<{ok:unknown}>(checkSql,[
+      entry.signature,owner,[...entry.argNames],entry.resultType,entry.language,entry.body,entry.name
+    ]);
+    if(rows.length!==1||rows[0].ok!==true)
+      return {status:"blocked",reason:"function",object:entry.name};
+  }
+  return {status:"catalog_matches",functions:ltvComparisonFunctionManifest.length};
+}
+
+/** Exact source/metadata snapshot of Q/R/S. No DDL, no data reads. */
 export async function inspectLtvComparisonFunctionIntegrity(db:Db,owner:string):Promise<LtvComparisonFunctionIntegrity>{
-  if(typeof owner!=="string"||!/^[a-z][a-z0-9_]{0,62}$/.test(owner)||owner.startsWith("pg_")||owner==="public")
-    return {status:"blocked",reason:"configuration"};
+  if(!safeOwner(owner))return {status:"blocked",reason:"configuration"};
   if(db.driver!=="pg")return {status:"blocked",reason:"database"};
   try{
     return await db.tx(async(q):Promise<LtvComparisonFunctionIntegrity>=>{
@@ -36,14 +49,7 @@ export async function inspectLtvComparisonFunctionIntegrity(db:Db,owner:string):
       await q.query("set local statement_timeout = '5s'");
       const primary=await q.query<{ok:unknown}>("select not pg_catalog.pg_is_in_recovery() as ok");
       if(primary.length!==1||primary[0].ok!==true)return {status:"blocked",reason:"database"};
-      for(const entry of ltvComparisonFunctionManifest){
-        const rows=await q.query<{ok:unknown}>(checkSql,[
-          entry.signature,owner,[...entry.argNames],entry.resultType,entry.language,entry.body,entry.name
-        ]);
-        if(rows.length!==1||rows[0].ok!==true)
-          return {status:"blocked",reason:"function",object:entry.name};
-      }
-      return {status:"catalog_matches",functions:ltvComparisonFunctionManifest.length};
+      return inspectLtvComparisonFunctionIntegrityInSnapshot(q,owner);
     });
   }catch{return {status:"blocked",reason:"database"};}
 }
