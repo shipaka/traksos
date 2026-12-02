@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "origin": "TrakSOS editorial / IK1200101",
+  "records": [
+    {
+      "protocol": "J1939",
+      "make": "CUMMINS",
+      "ecu": "ENGINE ECM",
+      "variant": "B6.7 / X15 / L9 (IK1200101)",
+      "code": "639:9",
+      "description": "ЭБУ двигателя не получил ожидаемое сообщение от другого блока по сети J1939 в установленный срок.",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2023/MC-10234015-0001.pdf",
+      "locator": "IK1200101, rev.17, 23.03.2023, p.1; SA 0; Cummins FC 285",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "J1939",
+      "make": "CUMMINS",
+      "ecu": "ENGINE ECM",
+      "variant": "B6.7 / X15 / L9 (IK1200101)",
+      "code": "639:13",
+      "description": "ЭБУ двигателя получил не весь необходимый набор данных от другого блока по сети J1939.",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2023/MC-10234015-0001.pdf",
+      "locator": "IK1200101, rev.17, 23.03.2023, p.1; SA 0; Cummins FC 286",
+      "evidence": "candidate"
+    }
+  ],
+  "aliases": [
+    {
+      "target": {
+        "protocol": "J1939",
+        "make": "CUMMINS",
+        "ecu": "ENGINE ECM",
+        "variant": "B6.7 / X15 / L9 (IK1200101)",
+        "code": "639:9"
+      },
+      "protocol": "OEM",
+      "code": "285",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2023/MC-10234015-0001.pdf",
+      "locator": "IK1200101, rev.17, 23.03.2023, p.1; SA 0; Cummins FC 285"
+    },
+    {
+      "target": {
+        "protocol": "J1939",
+        "make": "CUMMINS",
+        "ecu": "ENGINE ECM",
+        "variant": "B6.7 / X15 / L9 (IK1200101)",
+        "code": "639:13"
+      },
+      "protocol": "OEM",
+      "code": "286",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2023/MC-10234015-0001.pdf",
+      "locator": "IK1200101, rev.17, 23.03.2023, p.1; SA 0; Cummins FC 286"
+    }
+  ]
+}
