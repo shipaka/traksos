@@ -7,7 +7,7 @@ test('HTTP/PG road note feature absent by default',async()=>{
   const t=await setup();
   try{
     const c=await t.login('+79992220091','client');
-    const o=await t.db.one<{id:string}>("insert into orders(client_id,created_by,service) values($1,$1,'tow') returning id",[c.id]);
+    const o=ok(await t.api('POST','/api/orders',{service:'electric',zoneId:'spb',lat:59.9,lng:30.3},c.token)).order;
     assert.ok(o);
     const detail=ok(await t.api('GET','/api/orders/'+o.id,undefined,c.token));
     assert.equal(detail.roadConnectivityAvailable,false);
@@ -21,7 +21,7 @@ test('HTTP/PG enabled routes recover exact receipt after closure without new wri
   try{
     const c=await t.login('+79992220092','client');
     const other=await t.login('+79992220093','client');
-    const o=await t.db.one<{id:string}>("insert into orders(client_id,created_by,service) values($1,$1,'tow') returning id",[c.id]);
+    const o=ok(await t.api('POST','/api/orders',{service:'electric',zoneId:'spb',lat:59.9,lng:30.3},c.token)).order;
     assert.ok(o);
     const detail=ok(await t.api('GET','/api/orders/'+o.id,undefined,c.token));
     assert.equal(detail.roadConnectivityAvailable,true);
@@ -44,7 +44,7 @@ test('HTTP/PG road sharing availability is separate from note policy',async()=>{
   const t=await setup({roadConnectivityPolicy:{maxAgeMs:60000,maxNotesPerOrder:3,shareWithPerformer:true}});
   try{
     const c=await t.login('+79992220094','client');
-    const o=await t.db.one<{id:string}>("insert into orders(client_id,created_by,service) values($1,$1,'tow') returning id",[c.id]);
+    const o=ok(await t.api('POST','/api/orders',{service:'electric',zoneId:'spb',lat:59.9,lng:30.3},c.token)).order;
     assert.ok(o);
     const detail=ok(await t.api('GET','/api/orders/'+o.id,undefined,c.token));
     assert.equal(detail.roadConnectivityAvailable,true);
