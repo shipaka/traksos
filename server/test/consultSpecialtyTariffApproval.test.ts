@@ -74,3 +74,24 @@ test('failed audit insert or final session check throws and rolls back',async()=
   const f=fixture();f.fail();await assert.rejects(f.service.decide(auth,review,'approve',true),/audit_insert_invalid/);assert.equal(f.head,null);
   const g=fixture();g.expire(2);await assert.rejects(g.service.decide(auth,review,'approve',true),/session_changed/);assert.equal(g.head,null);
 });
+
+test('read-only review binds exact current price, update and decision head',async()=>{
+  const f=fixture();
+  const first=await f.service.read(auth);
+  assert.deepEqual(first,{kind:'review',review,status:'unapproved',prices:[{specialty:'electric',total:95000}],canApprove:true,canRevoke:false});
+  assert.ok(f.calls.every(sql=>sql.startsWith('select')));
+  await f.service.decide(auth,review,'approve',true);
+  const approved=await f.service.read(auth);
+  assert.equal(approved?.status,'recorded');assert.equal(approved?.review.lastDecisionId,'102');assert.equal(approved?.canApprove,false);
+  f.update('103');
+  const stale=await f.service.read(auth);assert.equal(stale?.status,'stale');assert.equal(stale?.canApprove,true);assert.equal(stale?.canRevoke,true);
+});
+test('review does not expose prices or decision head after authority loss',async()=>{
+  const f=fixture();f.deny();assert.equal(await f.service.read(auth),null);
+  const g=fixture();g.expire(1);assert.equal(await g.service.read(auth),null);
+  const h=fixture();assert.equal(await new ConsultSpecialtyTariffApproval(h.db,config).read(auth),null);assert.equal(h.txs,0);
+});
+test('disabled prices may be explicitly revoked but not approved',async()=>{
+  const f=fixture();await f.service.decide(auth,review,'approve',true);f.stored({consult:{price:70000}});f.update('103');
+  const r=await f.service.read(auth);assert.deepEqual(r?.prices,[]);assert.equal(r?.canApprove,false);assert.equal(r?.canRevoke,true);
+});

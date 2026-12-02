@@ -3,6 +3,9 @@ import {consultPricingDigest,consultTariffAuditId,consultTariffApprovalConfig,co
 
 export type TariffApprovalReview=Readonly<{settingsAuditId:string;pricingDigest:string;lastDecisionId:string|null}>;
 type Decision='approve'|'revoke';
+export type TariffAdminReview=Readonly<{kind:'review';review:TariffApprovalReview;
+  status:'unapproved'|'recorded'|'stale'|'revoked';prices:ReadonlyArray<Readonly<{specialty:string;total:number}>>;
+  canApprove:boolean;canRevoke:boolean}>;
 type Auth=Readonly<{actorId:string;sessionHash:string}>;
 type Result=Readonly<{kind:'recorded';decision:Decision;revision:string}>|{kind:'unavailable'};
 type AuditHead={id:string;action:string;data:unknown};
@@ -23,6 +26,32 @@ async function sessionLive(q:Queryable,a:Auth):Promise<boolean>{
 export class ConsultSpecialtyTariffApproval{
   private readonly config:ReturnType<typeof consultTariffApprovalConfig>;
   constructor(private db:Db,c:ConsultTariffApprovalConfig,private enabled=false){this.config=consultTariffApprovalConfig(c);}
+  /** Read only. Status 'recorded' means a matching audit decision exists,
+   * not that the tariff is purchasable, deployed or that payment is enabled. */
+  async read(auth:Auth):Promise<TariffAdminReview|null>{
+    const config=this.config;
+    if(!this.enabled||this.db.driver!=='pg'||!config||!auth||!config.approvers.has(auth.actorId)||!hash(auth.sessionHash))return null;
+    const a={...auth};
+    return this.db.tx(async q=>{
+      await q.query('select pg_advisory_xact_lock(hashtext($1))',['traksos-settings:pricing']);
+      const stored=await q.one<{value:unknown}>("select value from settings where key='pricing' for share");
+      const digest=consultPricingDigest(stored?.value);
+      if(!digest)return null;
+      const update=await q.one<{id:string}>("select id::text from audit_log where action='settings.update' and target='pricing' order by id desc limit 1 for share");
+      if(!update||!consultTariffAuditId(update.id))return null;
+      const head=await q.one<AuditHead>("select id::text,action,data from audit_log where action in ('consult.tariff.approved','consult.tariff.revoked') and target='pricing' order by id desc limit 1 for share");
+      if(head&&(!consultTariffAuditId(head.id)||!['consult.tariff.approved','consult.tariff.revoked'].includes(head.action)))return null;
+      const user=await q.one<{id:string}>("select id from users where id=$1 and status='active' and roles=array['admin']::text[] and owner_id is null and admin_preview_until is null and delete_requested_at is null and deleted_at is null for share",[a.actorId]);
+      if(user?.id!==a.actorId||!await sessionLive(q,a))return null;
+      const prices=consultSpecialtyPrices(stored?.value,config.registry);
+      const matching=head?.action==='consult.tariff.approved'&&BigInt(head.id)>BigInt(update.id)&&
+        record(head.data)&&head.data.settingsAuditId===update.id&&head.data.pricingDigest===digest;
+      const status:TariffAdminReview['status']=!head?'unapproved':head.action==='consult.tariff.revoked'?'revoked':matching?'recorded':'stale';
+      return {kind:'review',review:{settingsAuditId:update.id,pricingDigest:digest,lastDecisionId:head?.id??null},status,
+        prices:prices?Object.entries(prices).sort(([a],[b])=>a<b?-1:a>b?1:0).map(([specialty,total])=>({specialty,total})):[],
+        canApprove:!!prices&&!matching,canRevoke:head?.action==='consult.tariff.approved'};
+    });
+  }
   async decide(auth:Auth,review:TariffApprovalReview,decision:Decision,confirmed:boolean):Promise<Result>{
     const config=this.config;
     if(!this.enabled||this.db.driver!=='pg'||!config||!auth||!config.approvers.has(auth.actorId)||!hash(auth.sessionHash)||
