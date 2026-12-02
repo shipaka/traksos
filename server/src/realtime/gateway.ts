@@ -114,7 +114,7 @@ export function attachRealtimeGateway(server:http.Server,app:RealtimeGatewayDepe
         return socket.destroy();
       clearHandshake();
       wss.handleUpgrade(req,socket,head,ws=>{
-        let ended=false,validating=false;
+        let ended=false,validating=false,waitingForCapacity=false;
         let authTimer:ReturnType<typeof setTimeout>|null=null;
         let recheckTimer:ReturnType<typeof setTimeout>|null=null;
         let due=performance.now()+nextDelay();
@@ -146,12 +146,17 @@ export function attachRealtimeGateway(server:http.Server,app:RealtimeGatewayDepe
           if(now<due){scheduleRecheck(due-now);return;}
           const deadline=due+reauthDeadlineMs;
           if(now>=deadline){deny('Authentication unavailable');return;}
+          // A delayed retry callback must not silently reopen an expired
+          // busy window even if capacity happens to be free by then.
+          if(waitingForCapacity&&now>=due+reauthBusyWaitMs){deny('Authentication busy',1013);return;}
           const releaseReauth=reauthAdmission.tryAcquire();
           if(!releaseReauth){
+            waitingForCapacity=true;
             const delay=retryDelay(now,deadline,due+reauthBusyWaitMs,Math.random());
             if(delay===null){deny('Authentication busy',1013);return;}
             scheduleRecheck(delay);return;
           }
+          waitingForCapacity=false;
           validating=true;
           authTimer=setTimeout(()=>deny('Authentication unavailable'),Math.ceil(deadline-now));
           // At most one outstanding check per connection. A timeout ends
