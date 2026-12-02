@@ -1,0 +1,160 @@
+{
+  "schema": 1,
+  "origin": "TrakSOS editorial / Bendix SD-13-47672A",
+  "records": [
+    {
+      "protocol": "OEM",
+      "make": "BENDIX",
+      "ecu": "TRAILER ABS",
+      "variant": "TABS-6 ADVANCED MC (SD-13-47672A)",
+      "code": "0X011F00",
+      "description": "Напряжение электропитания прицепного блока выше допустимого.",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2021/MC-10201880-0001.pdf",
+      "locator": "SD-13-47672A, p.18; blink 6-1; J1587 SID 251 FMI 3; MID not specified",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "OEM",
+      "make": "BENDIX",
+      "ecu": "TRAILER ABS",
+      "variant": "TABS-6 ADVANCED MC (SD-13-47672A)",
+      "code": "0X012000",
+      "description": "Напряжение питания блока прицепа ниже допустимого.",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2021/MC-10201880-0001.pdf",
+      "locator": "SD-13-47672A, p.18; blink 6-2; J1587 SID 251 FMI 4; MID not specified",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "OEM",
+      "make": "BENDIX",
+      "ecu": "TRAILER ABS",
+      "variant": "TABS-6 ADVANCED MC (SD-13-47672A)",
+      "code": "0X018500",
+      "description": "Повышенное сопротивление в цепи питания прицепа.",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2021/MC-10201880-0001.pdf",
+      "locator": "SD-13-47672A, p.18; blink 6-3; J1587 SID 251 FMI 13; MID not specified",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "OEM",
+      "make": "BENDIX",
+      "ecu": "TRAILER ABS",
+      "variant": "TABS-6 ADVANCED MC (SD-13-47672A)",
+      "code": "0X000900",
+      "description": "Электрическая неисправность питающего кабеля блока.",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2021/MC-10201880-0001.pdf",
+      "locator": "SD-13-47672A, p.18; blink 6-3; J1587 SID 251 FMI 13; MID not specified",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "OEM",
+      "make": "BENDIX",
+      "ecu": "TRAILER ABS",
+      "variant": "TABS-6 ADVANCED MC (SD-13-47672A)",
+      "code": "0X00EE00",
+      "description": "Показание внутреннего датчика давления управляющего порта P4 выходит за допустимый диапазон.",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2021/MC-10201880-0001.pdf",
+      "locator": "SD-13-47672A, p.19; blink 7-1; J1587 SID 77 FMI 12; MID not specified",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "OEM",
+      "make": "BENDIX",
+      "ecu": "TRAILER ABS",
+      "variant": "TABS-6 ADVANCED MC (SD-13-47672A)",
+      "code": "0X00F000",
+      "description": "Показание датчика давления нагрузки P42 выходит за допустимый диапазон.",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2021/MC-10201880-0001.pdf",
+      "locator": "SD-13-47672A, p.19; blink 7-2; J1587 SID 69 FMI 12; MID not specified",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "OEM",
+      "make": "BENDIX",
+      "ecu": "TRAILER ABS",
+      "variant": "TABS-6 ADVANCED MC (SD-13-47672A)",
+      "code": "0X00F200",
+      "description": "Показание датчика выходного давления P21 вне допустимого диапазона.",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2021/MC-10201880-0001.pdf",
+      "locator": "SD-13-47672A, p.19; blink 7-3; J1587 SID 59 FMI 12; MID not specified",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "OEM",
+      "make": "BENDIX",
+      "ecu": "TRAILER ABS",
+      "variant": "TABS-6 ADVANCED MC (SD-13-47672A)",
+      "code": "0X00F400",
+      "description": "Показание датчика выходного давления P22 вне допустимого диапазона.",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2021/MC-10201880-0001.pdf",
+      "locator": "SD-13-47672A, p.19; blink 7-4; J1587 SID 62 FMI 12; MID not specified",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "OEM",
+      "make": "BENDIX",
+      "ecu": "TRAILER ABS",
+      "variant": "TABS-6 ADVANCED MC (SD-13-47672A)",
+      "code": "0X00EC00",
+      "description": "Показание датчика давления питания P1 вне допустимого диапазона.",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2021/MC-10201880-0001.pdf",
+      "locator": "SD-13-47672A, p.19; blink 7-5; J1587 SID 151 FMI 12; MID not specified",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "OEM",
+      "make": "BENDIX",
+      "ecu": "TRAILER ABS",
+      "variant": "TABS-6 ADVANCED MC (SD-13-47672A)",
+      "code": "0X015000",
+      "description": "Не обнаружен сигнал датчика поперечного ускорения.",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2021/MC-10201880-0001.pdf",
+      "locator": "SD-13-47672A, p.21; blink 8-4; J1587 SID 99 FMI 14; MID not specified",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "OEM",
+      "make": "BENDIX",
+      "ecu": "TRAILER ABS",
+      "variant": "TABS-6 ADVANCED MC (SD-13-47672A)",
+      "code": "0X01B000",
+      "description": "Недоступен сигнал внешнего датчика поперечного ускорения.",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2021/MC-10201880-0001.pdf",
+      "locator": "SD-13-47672A, p.21; blink 8-5; J1587 SID 99 FMI 14; MID not specified",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "OEM",
+      "make": "BENDIX",
+      "ecu": "TRAILER ABS",
+      "variant": "TABS-6 ADVANCED MC (SD-13-47672A)",
+      "code": "0X012D00",
+      "description": "Неправдоподобное состояние клапана при длительном торможении.",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2021/MC-10201880-0001.pdf",
+      "locator": "SD-13-47672A, p.22; blink 9-1; J1587 SID 57 FMI 7; MID not specified",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "OEM",
+      "make": "BENDIX",
+      "ecu": "TRAILER ABS",
+      "variant": "TABS-6 ADVANCED MC (SD-13-47672A)",
+      "code": "0X018E00",
+      "description": "Блок зарегистрировал чрезмерную активность ABS.",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2021/MC-10201880-0001.pdf",
+      "locator": "SD-13-47672A, p.22; blink 9-2; J1587 SID 57 FMI 7; MID not specified",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "OEM",
+      "make": "BENDIX",
+      "ecu": "TRAILER ABS",
+      "variant": "TABS-6 ADVANCED MC (SD-13-47672A)",
+      "code": "0X015100",
+      "description": "Блок зарегистрировал чрезмерную активность системы предотвращения опрокидывания TRSP.",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2021/MC-10201880-0001.pdf",
+      "locator": "SD-13-47672A, p.22; blink 9-3; J1587 SID 57 FMI 7; MID not specified",
+      "evidence": "candidate"
+    }
+  ]
+}

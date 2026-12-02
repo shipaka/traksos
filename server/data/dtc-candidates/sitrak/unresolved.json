@@ -1,0 +1,1388 @@
+[
+  {
+    "row": 608,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "171",
+      "fmi": "52",
+      "dtc": "",
+      "system": "AMT_ZF_DTCs",
+      "description_ru": "Сигнал CAN \"Аномалия температуры окружающей среды\""
+    }
+  },
+  {
+    "row": 609,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "1717",
+      "fmi": "179",
+      "dtc": "",
+      "system": "AMT_ZF_DTCs",
+      "description_ru": "Ненормальный сигнал CAN \"Максимальный доступный тормозной момент \nдвигателя\""
+    }
+  },
+  {
+    "row": 610,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "175",
+      "fmi": "246",
+      "dtc": "",
+      "system": "AMT_ZF_DTCs",
+      "description_ru": "Ненормальный сигнал CAN \"Температура масла в двигателе\""
+    }
+  },
+  {
+    "row": 612,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "2919",
+      "fmi": "239",
+      "dtc": "",
+      "system": "AMT_ZF_DTCs",
+      "description_ru": "Ненормальный сигнал CAN \"Вмешательство в торможение через блок управления\""
+    }
+  },
+  {
+    "row": 613,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "3177",
+      "fmi": "152",
+      "dtc": "",
+      "system": "AMT_ZF_DTCs",
+      "description_ru": "Ненормальный сигнал CAN \"RE_Conf\""
+    }
+  },
+  {
+    "row": 614,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "3177",
+      "fmi": "166",
+      "dtc": "",
+      "system": "AMT_ZF_DTCs",
+      "description_ru": "Ненормальный сигнал CAN \"Текущий крутящий момент ретардера\""
+    }
+  },
+  {
+    "row": 615,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "3177",
+      "fmi": "169",
+      "dtc": "",
+      "system": "AMT_ZF_DTCs",
+      "description_ru": "Ненормальный сигнал CAN \"Эталонный крутящий момент ретардера\""
+    }
+  },
+  {
+    "row": 617,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "3177",
+      "fmi": "225",
+      "dtc": "",
+      "system": "AMT_ZF_DTCs",
+      "description_ru": "Ненормальный сигнал CAN \"PROP_IT3\""
+    }
+  },
+  {
+    "row": 618,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "3177",
+      "fmi": "262",
+      "dtc": "",
+      "system": "AMT_ZF_DTCs",
+      "description_ru": "Ненормальный сигнал CAN \"Положение рукоятки ретардера\""
+    }
+  },
+  {
+    "row": 619,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "3177",
+      "fmi": "37",
+      "dtc": "",
+      "system": "AMT_ZF_DTCs",
+      "description_ru": "Ненормальный сигнал CAN \"Конфигурация тормоза выхлопа двигателя\""
+    }
+  },
+  {
+    "row": 620,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "3177",
+      "fmi": "69",
+      "dtc": "",
+      "system": "AMT_ZF_DTCs",
+      "description_ru": "Поворотная ручка выбора положения передачи сигнала CAN (переключение R/N/D) \nненормальная"
+    }
+  },
+  {
+    "row": 621,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "3177",
+      "fmi": "71",
+      "dtc": "",
+      "system": "AMT_ZF_DTCs",
+      "description_ru": "Сигнал CAN \"Аномалия EEC2\""
+    }
+  },
+  {
+    "row": 622,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "3177",
+      "fmi": "72",
+      "dtc": "",
+      "system": "AMT_ZF_DTCs",
+      "description_ru": "Сигнал CAN \"Аномалия EEC3\""
+    }
+  },
+  {
+    "row": 623,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "3177",
+      "fmi": "73",
+      "dtc": "",
+      "system": "AMT_ZF_DTCs",
+      "description_ru": "Сигнал CAN \"Аномалия CCVS1\""
+    }
+  },
+  {
+    "row": 624,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "3177",
+      "fmi": "74",
+      "dtc": "",
+      "system": "AMT_ZF_DTCs",
+      "description_ru": "Сигнал CAN \"Аномалия ET1\""
+    }
+  },
+  {
+    "row": 625,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "3177",
+      "fmi": "76",
+      "dtc": "",
+      "system": "AMT_ZF_DTCs",
+      "description_ru": "Сигнал CAN \"Аномалия TC1\""
+    }
+  },
+  {
+    "row": 626,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "3177",
+      "fmi": "77",
+      "dtc": "",
+      "system": "AMT_ZF_DTCs",
+      "description_ru": "Сигнал CAN \"Аномалия EBC1\""
+    }
+  },
+  {
+    "row": 627,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "3177",
+      "fmi": "78",
+      "dtc": "",
+      "system": "AMT_ZF_DTCs",
+      "description_ru": "Сигнал CAN \"Аномалия EBC2\""
+    }
+  },
+  {
+    "row": 628,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "3177",
+      "fmi": "79",
+      "dtc": "",
+      "system": "AMT_ZF_DTCs",
+      "description_ru": "Сигнал CAN \"Аномалия TCO1\""
+    }
+  },
+  {
+    "row": 629,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "3177",
+      "fmi": "83",
+      "dtc": "",
+      "system": "AMT_ZF_DTCs",
+      "description_ru": "Сигнал CAN \"Аномалия EEC1\""
+    }
+  },
+  {
+    "row": 630,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "3177",
+      "fmi": "88",
+      "dtc": "",
+      "system": "AMT_ZF_DTCs",
+      "description_ru": "Сигнал CAN \"Аномалия EC1\""
+    }
+  },
+  {
+    "row": 631,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "3177",
+      "fmi": "89",
+      "dtc": "",
+      "system": "AMT_ZF_DTCs",
+      "description_ru": "Выключена шина CAN транспортного средства"
+    }
+  },
+  {
+    "row": 632,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "3177",
+      "fmi": "93",
+      "dtc": "",
+      "system": "AMT_ZF_DTCs",
+      "description_ru": "Сигнал CAN Аномалия \"ERC1_ER\""
+    }
+  },
+  {
+    "row": 633,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "3357",
+      "fmi": "153",
+      "dtc": "",
+      "system": "AMT_ZF_DTCs",
+      "description_ru": "Ненормальный сигнал CAN \"Максимальный крутящий момент двигателя, доступный \nв данный момент\""
+    }
+  },
+  {
+    "row": 638,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "4186",
+      "fmi": "92",
+      "dtc": "",
+      "system": "AMT_ZF_DTCs",
+      "description_ru": "Аномальная скорость движения из всех источников."
+    }
+  },
+  {
+    "row": 639,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "4270",
+      "fmi": "255",
+      "dtc": "",
+      "system": "AMT_ZF_DTCs",
+      "description_ru": "Неожиданное выключение двигателя во время движения"
+    }
+  },
+  {
+    "row": 641,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "4678",
+      "fmi": "96",
+      "dtc": "",
+      "system": "AMT_ZF_DTCs",
+      "description_ru": "Пассивная ошибка на линии CAN транспортного средства"
+    }
+  },
+  {
+    "row": 644,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "514",
+      "fmi": "128",
+      "dtc": "",
+      "system": "AMT_ZF_DTCs",
+      "description_ru": "Ненормальный сигнал CAN \"Потеря крутящего момента двигателя\""
+    }
+  },
+  {
+    "row": 645,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "520",
+      "fmi": "44",
+      "dtc": "",
+      "system": "AMT_ZF_DTCs",
+      "description_ru": "Сигнал CAN \"Аномалия тормозного момента двигателя\""
+    }
+  },
+  {
+    "row": 646,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "521",
+      "fmi": "159",
+      "dtc": "",
+      "system": "AMT_ZF_DTCs",
+      "description_ru": "Ненормальный сигнал CAN \"Положение педали тормоза\""
+    }
+  },
+  {
+    "row": 648,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "563",
+      "fmi": "41",
+      "dtc": "",
+      "system": "AMT_ZF_DTCs",
+      "description_ru": "Сигнал CAN Аномалия \"Система ABS\""
+    }
+  },
+  {
+    "row": 650,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "597",
+      "fmi": "319",
+      "dtc": "",
+      "system": "AMT_ZF_DTCs",
+      "description_ru": "Комплексная ошибка тормозного переключателя"
+    }
+  },
+  {
+    "row": 651,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "597",
+      "fmi": "40",
+      "dtc": "",
+      "system": "AMT_ZF_DTCs",
+      "description_ru": "Ненормальный сигнал CAN \"Тормозной переключатель 1\""
+    }
+  },
+  {
+    "row": 652,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "70",
+      "fmi": "99",
+      "dtc": "",
+      "system": "AMT_ZF_DTCs",
+      "description_ru": "Сигнал CAN \"Стояночный тормоз\" ненормальный"
+    }
+  },
+  {
+    "row": 653,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "84",
+      "fmi": "142",
+      "dtc": "",
+      "system": "AMT_ZF_DTCs",
+      "description_ru": "Ненормальный сигнал CAN \"Фактическая скорость круиз-контроля\""
+    }
+  },
+  {
+    "row": 656,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "905",
+      "fmi": "138",
+      "dtc": "",
+      "system": "AMT_ZF_DTCs",
+      "description_ru": "Ненормальный сигнал CAN \"Дифференциал левого переднего колеса\""
+    }
+  },
+  {
+    "row": 657,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "906",
+      "fmi": "139",
+      "dtc": "",
+      "system": "AMT_ZF_DTCs",
+      "description_ru": "Ненормальный сигнал CAN \"Дифференциал правого переднего колеса\""
+    }
+  },
+  {
+    "row": 658,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "907",
+      "fmi": "140",
+      "dtc": "",
+      "system": "AMT_ZF_DTCs",
+      "description_ru": "Ненормальный сигнал CAN \"Дифференциал левого заднего колеса\""
+    }
+  },
+  {
+    "row": 659,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "908",
+      "fmi": "141",
+      "dtc": "",
+      "system": "AMT_ZF_DTCs",
+      "description_ru": "Ненормальный сигнал CAN \"Дифференциал правого заднего колеса\""
+    }
+  },
+  {
+    "row": 3666,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": null,
+      "fmi": null,
+      "dtc": null,
+      "system": "ECAS",
+      "description_en": "Код неисправности ECAS SPN None FMI None"
+    }
+  },
+  {
+    "row": 3667,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "0x01",
+      "fmi": "0x05",
+      "dtc": null,
+      "system": "ECAS",
+      "description_ru": "Электромагнитный клапан 2/2 передней оси ПРАВЫЙ — ток низкий или обрыв"
+    }
+  },
+  {
+    "row": 3668,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "0x03",
+      "fmi": "0x05",
+      "dtc": null,
+      "system": "ECAS",
+      "description_ru": "Электромагнитный клапан 2/2 задней оси ПРАВЫЙ — ток низкий или обрыв"
+    }
+  },
+  {
+    "row": 3669,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "0x10",
+      "fmi": "0x05",
+      "dtc": null,
+      "system": "ECAS",
+      "description_ru": "Датчик высоты передней оси ПРАВЫЙ — ток низкий или обрыв"
+    }
+  },
+  {
+    "row": 3670,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "0x12",
+      "fmi": "0x02",
+      "dtc": null,
+      "system": "ECAS",
+      "description_ru": "Датчик высоты задней оси ПРАВЫЙ — данные нестабильны/прерывисты"
+    }
+  },
+  {
+    "row": 3671,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "0x12",
+      "fmi": "0x05",
+      "dtc": null,
+      "system": "ECAS",
+      "description_ru": "Датчик высоты задней оси ПРАВЫЙ — ток низкий или обрыв"
+    }
+  },
+  {
+    "row": 3672,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "0x13",
+      "fmi": "0x02",
+      "dtc": null,
+      "system": "ECAS",
+      "description_ru": "Датчик высоты задней оси ЛЕВЫЙ — данные нестабильны/прерывисты"
+    }
+  },
+  {
+    "row": 3673,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "0x13",
+      "fmi": "0x05",
+      "dtc": null,
+      "system": "ECAS",
+      "description_ru": "Датчик высоты задней оси ЛЕВЫЙ — ток низкий или обрыв"
+    }
+  },
+  {
+    "row": 3674,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "0x21",
+      "fmi": "0x0B",
+      "dtc": null,
+      "system": "ECAS",
+      "description_ru": "Пульт ДУ — режим неисправности не определён"
+    }
+  },
+  {
+    "row": 3675,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "0x22",
+      "fmi": "0x05",
+      "dtc": null,
+      "system": "ECAS",
+      "description_ru": "Питание электромагнитного клапана (центральный релейный клапан) — ток низкий или обрыв"
+    }
+  },
+  {
+    "row": 3676,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "0x28",
+      "fmi": "0x02",
+      "dtc": null,
+      "system": "ECAS",
+      "description_ru": "Контрольная сумма калибровки датчиков высоты — данные нестабильны/прерывисты/ошибочны"
+    }
+  },
+  {
+    "row": 3677,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "0x3D",
+      "fmi": "0x09",
+      "dtc": null,
+      "system": "ECAS",
+      "description_ru": "CAN-сообщение VSC1 (CCVS) — аномальная частота обновления"
+    }
+  },
+  {
+    "row": 3678,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "0x3E",
+      "fmi": "0x09",
+      "dtc": null,
+      "system": "ECAS",
+      "description_ru": "CAN-сообщение EEC1 — аномальная частота обновления"
+    }
+  },
+  {
+    "row": 4330,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "0",
+      "fmi": "",
+      "dtc": "",
+      "system": "GPS",
+      "description_ru": "GPS/Модуль позиционирования Beidou вышел из строя"
+    }
+  },
+  {
+    "row": 4331,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "1",
+      "fmi": "",
+      "dtc": "",
+      "system": "GPS",
+      "description_ru": "GPS/Антенна Beidou не подключена или отрезана."
+    }
+  },
+  {
+    "row": 4332,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "2",
+      "fmi": "",
+      "dtc": "",
+      "system": "GPS",
+      "description_ru": "GPS/короткое замыкание антенны Бэйдоу"
+    }
+  },
+  {
+    "row": 4333,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "3",
+      "fmi": "",
+      "dtc": "",
+      "system": "GPS",
+      "description_ru": "Отказ модуля связи"
+    }
+  },
+  {
+    "row": 4334,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "4",
+      "fmi": "",
+      "dtc": "",
+      "system": "GPS",
+      "description_ru": "Не найдено SIM Карточка"
+    }
+  },
+  {
+    "row": 4335,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "6",
+      "fmi": "",
+      "dtc": "",
+      "system": "GPS",
+      "description_ru": "CAN1 Коммуникационные аномалии"
+    }
+  },
+  {
+    "row": 4336,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "7",
+      "fmi": "",
+      "dtc": "",
+      "system": "GPS",
+      "description_ru": "CAN2 Коммуникационные аномалии"
+    }
+  },
+  {
+    "row": 4347,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "590000",
+      "fmi": "3",
+      "dtc": "",
+      "system": "GatewayBosch",
+      "description_ru": "DTC превышения напряжения GW"
+    }
+  },
+  {
+    "row": 4348,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "590000",
+      "fmi": "4",
+      "dtc": "",
+      "system": "GatewayBosch",
+      "description_ru": "GW под напряжением DTC"
+    }
+  },
+  {
+    "row": 4349,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "590001",
+      "fmi": "31",
+      "dtc": "",
+      "system": "GatewayBosch",
+      "description_ru": "Шина CAN канала 1 GW отключена"
+    }
+  },
+  {
+    "row": 4350,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "590002",
+      "fmi": "31",
+      "dtc": "",
+      "system": "GatewayBosch",
+      "description_ru": "Шина CAN канала 2 GW отключена"
+    }
+  },
+  {
+    "row": 4351,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "590003",
+      "fmi": "31",
+      "dtc": "",
+      "system": "GatewayBosch",
+      "description_ru": "Шина CAN канала 3 GW отключена"
+    }
+  },
+  {
+    "row": 4352,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "590004",
+      "fmi": "31",
+      "dtc": "",
+      "system": "GatewayBosch",
+      "description_ru": "Шина CAN канала 4 GW отключена"
+    }
+  },
+  {
+    "row": 4353,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "590005",
+      "fmi": "31",
+      "dtc": "",
+      "system": "GatewayBosch",
+      "description_ru": "Шина CAN канала 5 GW отключена"
+    }
+  },
+  {
+    "row": 4354,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "590006",
+      "fmi": "31",
+      "dtc": "",
+      "system": "GatewayBosch",
+      "description_ru": "Шина CAN канала 6 GW отключена"
+    }
+  },
+  {
+    "row": 4355,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "590007",
+      "fmi": "31",
+      "dtc": "",
+      "system": "GatewayBosch",
+      "description_ru": "Шина CAN канала 7 GW отключена"
+    }
+  },
+  {
+    "row": 4356,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "590008",
+      "fmi": "31",
+      "dtc": "",
+      "system": "GatewayBosch",
+      "description_ru": "Шина CAN канала 8 GW отключена"
+    }
+  },
+  {
+    "row": 4357,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "590009",
+      "fmi": "2",
+      "dtc": "",
+      "system": "GatewayBosch",
+      "description_ru": "STATETx (0x18FF0A17) превышено время получения сообщения"
+    }
+  },
+  {
+    "row": 4358,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "590010",
+      "fmi": "2",
+      "dtc": "",
+      "system": "GatewayBosch",
+      "description_ru": "CM1 (0x18FF0B21) превышено время получения сообщения"
+    }
+  },
+  {
+    "row": 4359,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "590011",
+      "fmi": "2",
+      "dtc": "",
+      "system": "GatewayBosch",
+      "description_ru": "Превышено время получения сообщения ET1 (0x18FEEE00)"
+    }
+  },
+  {
+    "row": 4360,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "590012",
+      "fmi": "2",
+      "dtc": "",
+      "system": "GatewayBosch",
+      "description_ru": "Превышено время приема сообщения EFL / P1 (0x18FEEF00)"
+    }
+  },
+  {
+    "row": 4361,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "590013",
+      "fmi": "2",
+      "dtc": "",
+      "system": "GatewayBosch",
+      "description_ru": "Превышено время приема сообщения TI1 (0x18FE563D)"
+    }
+  },
+  {
+    "row": 4362,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "590014",
+      "fmi": "2",
+      "dtc": "",
+      "system": "GatewayBosch",
+      "description_ru": "EBC1 (0x18F0010B) превышено время получения сообщения"
+    }
+  },
+  {
+    "row": 4363,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "590015",
+      "fmi": "2",
+      "dtc": "",
+      "system": "GatewayBosch",
+      "description_ru": "Превышено время приема сообщения SM2 (0x18FF5DBE)"
+    }
+  },
+  {
+    "row": 7689,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "10",
+      "fmi": "",
+      "dtc": "",
+      "system": "ZF_GearBox",
+      "description_ru": "(1) Проблема с шиной CAN (2) Проблема с ABS/EBS (3)TCU"
+    }
+  },
+  {
+    "row": 7693,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "128",
+      "fmi": "",
+      "dtc": "",
+      "system": "ZF_GearBox",
+      "description_ru": "(1) Проблема с шиной CAN (2) Проблема с программой двигателя (3)TCU"
+    }
+  },
+  {
+    "row": 7694,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "138",
+      "fmi": "",
+      "dtc": "",
+      "system": "ZF_GearBox",
+      "description_en": "(1) Проблема с шиной CAN (2)ABS/EBS (3)TCU"
+    }
+  },
+  {
+    "row": 7695,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "139",
+      "fmi": "",
+      "dtc": "",
+      "system": "ZF_GearBox",
+      "description_en": "(1) Проблема с шиной CAN (2)ABS/EBS (3)TCU"
+    }
+  },
+  {
+    "row": 7696,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "140",
+      "fmi": "",
+      "dtc": "",
+      "system": "ZF_GearBox",
+      "description_en": "(1) Проблема с шиной CAN (2)ABS/EBS (3)TCU"
+    }
+  },
+  {
+    "row": 7697,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "141",
+      "fmi": "",
+      "dtc": "",
+      "system": "ZF_GearBox",
+      "description_en": "(1) Проблема с шиной CAN (2)ABS/EBS (3)TCU"
+    }
+  },
+  {
+    "row": 7698,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "142",
+      "fmi": "",
+      "dtc": "",
+      "system": "ZF_GearBox",
+      "description_ru": "(1) Проблема с шиной CAN (2) Проблема с программой двигателя (3)TCU"
+    }
+  },
+  {
+    "row": 7699,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "152",
+      "fmi": "",
+      "dtc": "",
+      "system": "ZF_GearBox",
+      "description_ru": "(1) Проблема с шиной CAN (2) Проблема с программой двигателя (3)TCU"
+    }
+  },
+  {
+    "row": 7700,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "153",
+      "fmi": "",
+      "dtc": "",
+      "system": "ZF_GearBox",
+      "description_ru": "(1) Проблема с шиной CAN (2) Проблема с программой двигателя (3)TCU"
+    }
+  },
+  {
+    "row": 7701,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "159",
+      "fmi": "",
+      "dtc": "",
+      "system": "ZF_GearBox",
+      "description_ru": "(1) Проблема с шиной CAN (2) Проблема с ABS/EBS (3)TCU"
+    }
+  },
+  {
+    "row": 7707,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "166",
+      "fmi": "",
+      "dtc": "",
+      "system": "ZF_GearBox",
+      "description_ru": "(1) Проблема с шиной CAN (2) Проблема с ретардером (3)TCU"
+    }
+  },
+  {
+    "row": 7710,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "169",
+      "fmi": "",
+      "dtc": "",
+      "system": "ZF_GearBox",
+      "description_ru": "(1) Проблема с шиной CAN (2) Проблема с ретардером (3)TCU"
+    }
+  },
+  {
+    "row": 7714,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "179",
+      "fmi": "",
+      "dtc": "",
+      "system": "ZF_GearBox",
+      "description_ru": "(1) Проблема с шиной CAN (2) Проблема с программой двигателя (3)TCU"
+    }
+  },
+  {
+    "row": 7718,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "20",
+      "fmi": "",
+      "dtc": "",
+      "system": "ZF_GearBox",
+      "description_ru": "(1) Проблема с шиной CAN (2) Проблема с программой двигателя (3)TCU"
+    }
+  },
+  {
+    "row": 7719,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "21",
+      "fmi": "",
+      "dtc": "",
+      "system": "ZF_GearBox",
+      "description_ru": "(1) Проблема с шиной CAN (2) Проблема с программой двигателя (3) Проблема с педалью газа (4)TCU"
+    }
+  },
+  {
+    "row": 7720,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "22",
+      "fmi": "",
+      "dtc": "",
+      "system": "ZF_GearBox",
+      "description_ru": "(1) Проблема с шиной CAN (2) Проблема с программой двигателя (3)TCU"
+    }
+  },
+  {
+    "row": 7721,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "225",
+      "fmi": "",
+      "dtc": "",
+      "system": "ZF_GearBox",
+      "description_ru": "(1) Проблема с шиной CAN (2) Проблема с ретардером (3)TCU"
+    }
+  },
+  {
+    "row": 7722,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "23",
+      "fmi": "",
+      "dtc": "",
+      "system": "ZF_GearBox",
+      "description_ru": "(1) Проблема с шиной CAN (2) Проблема с программой двигателя (3)TCU"
+    }
+  },
+  {
+    "row": 7723,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "239",
+      "fmi": "",
+      "dtc": "",
+      "system": "ZF_GearBox",
+      "description_ru": "(1) Проблема с шиной CAN (2) Проблема с ABS/EBS (3)TCU"
+    }
+  },
+  {
+    "row": 7724,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "24",
+      "fmi": "",
+      "dtc": "",
+      "system": "ZF_GearBox",
+      "description_ru": "(1) Проблема с шиной CAN (2) Проблема с программой двигателя (3)TCU"
+    }
+  },
+  {
+    "row": 7725,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "246",
+      "fmi": "",
+      "dtc": "",
+      "system": "ZF_GearBox",
+      "description_ru": "(1) Проблема с шиной CAN (2) Проблема с программой двигателя/VCU (3)TCU"
+    }
+  },
+  {
+    "row": 7726,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "25",
+      "fmi": "",
+      "dtc": "",
+      "system": "ZF_GearBox",
+      "description_ru": "(1) Проблема с шиной CAN (2) Проблема с программой двигателя (3)TCU"
+    }
+  },
+  {
+    "row": 7727,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "255",
+      "fmi": "",
+      "dtc": "",
+      "system": "ZF_GearBox",
+      "description_ru": "Двигатель"
+    }
+  },
+  {
+    "row": 7728,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "262",
+      "fmi": "",
+      "dtc": "",
+      "system": "ZF_GearBox",
+      "description_ru": "(1) Проблема с шиной CAN (2) Проблема с ретардером (3)TCU"
+    }
+  },
+  {
+    "row": 7729,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "27",
+      "fmi": "",
+      "dtc": "",
+      "system": "ZF_GearBox",
+      "description_ru": "(1) Проблема с шиной CAN (2) Проблема с программой двигателя (3)TCU"
+    }
+  },
+  {
+    "row": 7730,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "28",
+      "fmi": "",
+      "dtc": "",
+      "system": "ZF_GearBox",
+      "description_ru": "(1) Проблема с шиной CAN (2) Проблема с программой двигателя (3)TCU"
+    }
+  },
+  {
+    "row": 7731,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "29",
+      "fmi": "",
+      "dtc": "",
+      "system": "ZF_GearBox",
+      "description_ru": "(1) Проблема с шиной CAN (2) Проблема с программой двигателя (3)TCU"
+    }
+  },
+  {
+    "row": 7767,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "319",
+      "fmi": "",
+      "dtc": "",
+      "system": "ZF_GearBox",
+      "description_ru": "(1) Проблема с шиной CAN (2) Проблема с двигателем (3) Проблема с выключателем тормоза (4)TCU"
+    }
+  },
+  {
+    "row": 7774,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "37",
+      "fmi": "",
+      "dtc": "",
+      "system": "ZF_GearBox",
+      "description_ru": "(1) Проблема с шиной CAN (2) Проблема с программой двигателя (3)TCU"
+    }
+  },
+  {
+    "row": 7775,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "40",
+      "fmi": "",
+      "dtc": "",
+      "system": "ZF_GearBox",
+      "description_ru": "(1) Проблема с шиной CAN (2) Проблема с двигателем (3) Проблема с выключателем тормоза (4)TCU"
+    }
+  },
+  {
+    "row": 7776,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "41",
+      "fmi": "",
+      "dtc": "",
+      "system": "ZF_GearBox",
+      "description_en": "(1) Проблема с шиной CAN (2)ABS/EBS (3)TCU"
+    }
+  },
+  {
+    "row": 7931,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "44",
+      "fmi": "",
+      "dtc": "",
+      "system": "ZF_GearBox",
+      "description_ru": "(1) Проблема с шиной CAN (2) Проблема с программой двигателя (3)TCU"
+    }
+  },
+  {
+    "row": 7953,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "52",
+      "fmi": "",
+      "dtc": "",
+      "system": "ZF_GearBox",
+      "description_ru": "(1) Проблема с шиной CAN (2) Проблема с программой двигателя (3)TCU"
+    }
+  },
+  {
+    "row": 7960,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "69",
+      "fmi": "",
+      "dtc": "",
+      "system": "ZF_GearBox",
+      "description_ru": "(1) Проблема с шиной CAN (2) Процедурные вопросы SAM / BCM (3) Проблемы шлюзовой программы (4) Проблемы с рычагом переключения передач (5)TCU (6) Помехи \"шесть в одном\""
+    }
+  },
+  {
+    "row": 7962,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "71",
+      "fmi": "",
+      "dtc": "",
+      "system": "ZF_GearBox",
+      "description_ru": "(1) Проблема с шиной CAN (2) Проблема с программой двигателя (3)TCU"
+    }
+  },
+  {
+    "row": 7963,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "72",
+      "fmi": "",
+      "dtc": "",
+      "system": "ZF_GearBox",
+      "description_ru": "(1) Проблема с шиной CAN (2) Проблема с программой двигателя (3)TCU"
+    }
+  },
+  {
+    "row": 7964,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "73",
+      "fmi": "",
+      "dtc": "",
+      "system": "ZF_GearBox",
+      "description_ru": "(1) Проблема с шиной CAN (2) Проблема с программой двигателя (3)TCU"
+    }
+  },
+  {
+    "row": 7965,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "74",
+      "fmi": "",
+      "dtc": "",
+      "system": "ZF_GearBox",
+      "description_ru": "(1) Проблема с шиной CAN (2) Проблема с программой двигателя (3)TCU"
+    }
+  },
+  {
+    "row": 7966,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "76",
+      "fmi": "",
+      "dtc": "",
+      "system": "ZF_GearBox",
+      "description_ru": "(1) Проблема с шиной CAN (2) Проблемы с рычагом переключения передач и жгутом проводов (3) Процедурные вопросы SAM / BCM (4) Проблемы с шлюзом (5)TCU"
+    }
+  },
+  {
+    "row": 7967,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "77",
+      "fmi": "",
+      "dtc": "",
+      "system": "ZF_GearBox",
+      "description_ru": "(1) Проблема с шиной CAN (2) Проблема с ABS/EBS (3)TCU"
+    }
+  },
+  {
+    "row": 7968,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "78",
+      "fmi": "",
+      "dtc": "",
+      "system": "ZF_GearBox",
+      "description_ru": "(1) Проблема с шиной CAN (2) Проблема с ABS/EBS (3)TCU"
+    }
+  },
+  {
+    "row": 7969,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "79",
+      "fmi": "",
+      "dtc": "",
+      "system": "ZF_GearBox",
+      "description_ru": "(1) Проблема с шиной CAN (2) Проблемы с приборами (3)TCU"
+    }
+  },
+  {
+    "row": 7970,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "83",
+      "fmi": "",
+      "dtc": "",
+      "system": "ZF_GearBox",
+      "description_ru": "(1) Проблема с шиной CAN (2) Проблема с программой двигателя (3)TCU"
+    }
+  },
+  {
+    "row": 7974,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "88",
+      "fmi": "",
+      "dtc": "",
+      "system": "ZF_GearBox",
+      "description_ru": "(1) Проблема с шиной CAN (2) Проблема с программой двигателя (3)TCU"
+    }
+  },
+  {
+    "row": 7975,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "89",
+      "fmi": "",
+      "dtc": "",
+      "system": "ZF_GearBox",
+      "description_ru": "(1) Проблема с шиной CAN"
+    }
+  },
+  {
+    "row": 7977,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "9",
+      "fmi": "",
+      "dtc": "",
+      "system": "ZF_GearBox",
+      "description_ru": "(1) Проблемы со связью шины CAN (2) Проблемы со датчиком скорости и жгутом проводов транспортного средства (3) Проблемы с K - значением прибора (4) Проблемы с датчиком скорости вращения выходного вала"
+    }
+  },
+  {
+    "row": 7985,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "92",
+      "fmi": "",
+      "dtc": "",
+      "system": "ZF_GearBox",
+      "description_ru": "(1) Проблема с шиной CAN (2) Проблемы с программами прибора (3) Проблема с ABS/EBS (4) Проблема с программами двигателя (5) Проблема с датчиками одометра (6)TCU"
+    }
+  },
+  {
+    "row": 7986,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "93",
+      "fmi": "",
+      "dtc": "",
+      "system": "ZF_GearBox",
+      "description_ru": "(1) Проблема с шиной CAN (2) Проблема с программой двигателя (3)TCU"
+    }
+  },
+  {
+    "row": 7987,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "96",
+      "fmi": "",
+      "dtc": "",
+      "system": "ZF_GearBox",
+      "description_ru": "Проблема с шиной CAN"
+    }
+  },
+  {
+    "row": 7988,
+    "reason": "no supported complete identifier",
+    "original": {
+      "spn": "99",
+      "fmi": "",
+      "dtc": "",
+      "system": "ZF_GearBox",
+      "description_ru": "(1) Проблема с шиной CAN (2) Проблема с программой двигателя (3)TCU"
+    }
+  }
+]
