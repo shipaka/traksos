@@ -13,11 +13,11 @@ type Policy = {
 };
 type Operation = {
   correlation_id: string; operation_kind: string; outcome: string; disposition: string;
-  updated_at: Date; retry_not_before: Date | null; retries_completed: number; observed_at: Date;
+  updated_at: Date; retry_not_before: Date | null; retries_completed: number; observed_at: Date; retry_consumed_at: Date|null;
 };
 type Hint = { status: 'unavailable' | 'stale' } | {
   status:'current'; source:'manual_intervention'; id:string; updatedAt:number;
-  nextStep:'reconcile'|'inspect'|'review_scheduled_retry';
+  nextStep:'reconcile'|'inspect'|'review_scheduled_retry'|'reconcile_consumed_retry';
   retriesCompleted:number; scheduledNotBefore:number|null;
   // No result from this service constitutes permission to execute a retry.
 };
@@ -44,8 +44,9 @@ export async function readOwnerAttentionIncidentHint(db:Db,policy:Policy|undefin
           and u.admin_preview_until is null for share of u,s`,[actorId,sessionHash]);
       if(live?.id!==actorId)return unavailable();
       const row=await q.one<Operation>(`select correlation_id::text,operation_kind,outcome,disposition,
-        updated_at,retry_not_before,retries_completed,clock_timestamp() as observed_at
-        from incident_operations where correlation_id=$1
+        updated_at,retry_not_before,retries_completed,clock_timestamp() as observed_at,
+        (to_jsonb(o)->>'retry_ref_consumed_at')::timestamptz as retry_consumed_at
+        from incident_operations o where correlation_id=$1
         and outcome in ('failed','unknown')
         and disposition in ('manual_review','reconcile','schedule_retry') for share`,[id]);
       if(!row||row.correlation_id!==id)return stale();
@@ -59,10 +60,12 @@ export async function readOwnerAttentionIncidentHint(db:Db,policy:Policy|undefin
         (row.disposition==='schedule_retry' ?
           !time(scheduled)||scheduled<revision||row.operation_kind!=='other'||row.outcome!=='failed' :
           scheduled!==null))return stale();
-      const nextStep=row.operation_kind==='financial'||row.outcome==='unknown'||row.disposition==='reconcile'
+      const consumed=row.retry_consumed_at==null?null:row.retry_consumed_at.getTime();
+      if(consumed!==null&&(!time(consumed)||consumed>now||consumed<revision))return stale();
+      const nextStep=consumed!==null&&row.disposition==='schedule_retry'?'reconcile_consumed_retry':row.operation_kind==='financial'||row.outcome==='unknown'||row.disposition==='reconcile'
         ? 'reconcile' : row.disposition==='schedule_retry' ? 'review_scheduled_retry' : 'inspect';
       return {status:'current',source:'manual_intervention',id,updatedAt:revision,nextStep,
-        retriesCompleted:row.retries_completed,scheduledNotBefore:scheduled};
+        retriesCompleted:row.retries_completed,scheduledNotBefore:nextStep==='reconcile_consumed_retry'?null:scheduled};
     });
     // Revocation after the SQL read must not knowingly expose the result.
     // This is a read hint, not an atomic authorization for a future action.
