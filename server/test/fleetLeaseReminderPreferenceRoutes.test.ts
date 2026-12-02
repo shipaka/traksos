@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import type {Db,Queryable} from '../src/db/index.ts';
 import {Router,type Ctx} from '../src/http/router.ts';
+import {createFleetLeasePreferenceIntent} from '../src/services/fleetLeasePreferenceIntent.ts';
 import {registerFleetLeaseReminderPreferenceRoutes as register,type LeasePreferenceRouteOptions} from '../src/http/fleetLeaseReminderPreferenceRoutes.ts';
 
 const path='/api/fleet/lease-reminder-preferences';
@@ -19,6 +20,7 @@ function ctx(body?:unknown,query=''){
 function fixture(){
   let stored:Row|null=null,current={...scope},allowed=true,budget=true,issued=false,invalidAfterIssue=false,denyAfterWrite=false;
   const events:string[]=[];
+  let afterMutation=()=>{};
   const one=async()=>({allowed:true,today:'2026-12-01'});
   const db={driver:'pg',one,tx:async(fn:(q:Queryable)=>Promise<unknown>)=>{
     let draft=stored;
@@ -31,7 +33,7 @@ function fixture(){
       }else if(draft)return [];
       draft={organization_id:String(p[0]),recipient_id:String(p[1]),authority_epoch:String(p[2]),
         revision:String(p[3]),enabled:Boolean(p[4]),lead_days:[...(p[5] as number[])]};
-      return [draft];
+      afterMutation();return [draft];
     }} as unknown as Queryable;
     const result=await fn(q);stored=draft;
     if(stored&&denyAfterWrite)allowed=false;
@@ -43,12 +45,14 @@ function fixture(){
       stillCurrent:async()=>true},
     intents:{issue:async(_who,s,revision)=>{assert.deepEqual(s,current);assert.equal(revision,stored?.revision??null);
       issued=true;if(invalidAfterIssue)current={...current,authorityEpoch:'epoch-b'};return intent;},
-      resolve:async(who,t,revision)=>{assert.deepEqual(who,{actorId,sessionHash});return issued&&t===intent&&revision===null?{...scope}:null;}},
+      resolve:async(who,t,revision)=>{assert.deepEqual(who,{actorId,sessionHash});return issued&&t===intent&&revision===null?{...scope}:null;},
+      verifyBound:(who,s,t,revision)=>who.actorId===actorId&&who.sessionHash===sessionHash&&s.organizationId===scope.organizationId&&s.authorityEpoch===scope.authorityEpoch&&s.recipientId===actorId&&t===intent&&revision===null},
     budget:{consume:async(id,op)=>{assert.equal(id,actorId);events.push(op);return budget;}}};
   return {db,router,options,events,stored:()=>stored,mount:()=>register(router,db,options),
     get:(c=ctx())=>router.match('GET',path)!.route.handler(c),
     post:(c=ctx(edit))=>router.match('POST',path)!.route.handler(c),
     disable:()=>{allowed=false;},limit:()=>{budget=false;},changeEpoch:()=>{current={...current,authorityEpoch:'epoch-b'};},
+    onMutation:(fn:()=>void)=>{afterMutation=fn;},
     issueRace:()=>{invalidAfterIssue=true;},postRace:()=>{denyAfterWrite=true;}};
 }
 test('default off and invalid dependencies mount nothing',()=>{
@@ -94,4 +98,50 @@ test('stale revision conflicts; post-commit gate denial does not prove rollback'
   assert.equal(m.events.filter(e=>e==='write').length,1);
   const race=fixture();race.mount();await race.get();race.postRace();
   await assert.rejects(race.post(),{status:403});assert.equal(race.stored()?.enabled,true);
+});
+
+function realIntentFixture(){
+  const m=fixture();let clock=1_000_000;
+  const advance=()=>{clock+=3000;};
+  const real=createFleetLeasePreferenceIntent(m.db,m.options.authority!,{
+    key:Buffer.alloc(32,7),deploymentId:'test',ttlMs:3000,now:()=>clock,allow:m.options.allowProduction!
+  });
+  m.options.intents=real;
+  return {m,real,advance};
+}
+test('HTTP registrar refuses an intent provider without transactional binding check',()=>{
+  const m=fixture();
+  const provider=m.options.intents!;
+  m.options.intents={issue:provider.issue,resolve:provider.resolve} as typeof provider;
+  assert.throws(m.mount,/dependencies/);
+  assert.equal(m.router.match('POST',path),null);
+});
+test('real intent survives fresh canonical write and rejects stale replay',async()=>{
+  const {m}=realIntentFixture();m.mount();
+  const read=await m.get();
+  const body={...edit,intent:read.intent};
+  assert.equal((await m.post(ctx(body))).status,'saved');
+  await assert.rejects(m.post(ctx(body)),{status:403});
+  assert.equal(m.events.filter(e=>e==='write').length,1);
+});
+test('intent expiring after resolve but before transaction never writes',async()=>{
+  const {m,real,advance}=realIntentFixture();
+  m.options.intents={...real,resolve:async(...args)=>{
+    const result=await real.resolve(...args);advance();return result;
+  }};
+  m.mount();const read=await m.get();
+  await assert.rejects(m.post(ctx({...edit,intent:read.intent})),{status:503});
+  assert.equal(m.stored(),null);assert.equal(m.events.filter(e=>e==='write').length,0);
+});
+test('intent expiring after mutation forces rollback, never success',async()=>{
+  const {m,advance}=realIntentFixture();m.onMutation(advance);m.mount();
+  const read=await m.get();
+  await assert.rejects(m.post(ctx({...edit,intent:read.intent})),{status:503});
+  assert.equal(m.events.filter(e=>e==='write').length,1);assert.equal(m.stored(),null);
+});
+test('deployment gate revocation after mutation forces rollback',async()=>{
+  const {m}=realIntentFixture();m.onMutation(m.disable);m.mount();
+  const read=await m.get();
+  await assert.rejects(m.post(ctx({...edit,intent:read.intent})),{status:503});
+  assert.equal(m.events.filter(e=>e==='write').length,1);assert.equal(m.stored(),null);
 });
