@@ -14,7 +14,7 @@ const selection=z.object({organizationId:uuid,workScopeId:id,vehicleClassId:id,
 const item=z.object({vehicleId:uuid,repairId:uuid,repairVersion:z.number().int().min(1).max(1000)}).strict();
 const grant=z.object({actorId:uuid,sessionDigest:digest,selection,allowedVehicleIds:z.array(uuid).max(5000),
   physicalAuthorityRevision:id,financialAuthorityRevision:id,inventoryRevision:id,sourceRevision:id,policyRevision:id,
-  expiresAtMs:ms,internalRepairs:z.array(item).max(100)}).strict();
+  expiresAtMs:ms,minimumSample:z.number().int().min(1).max(5000).optional(),internalRepairs:z.array(item).max(100)}).strict();
 type Grant=z.infer<typeof grant>;
 type Selection=z.infer<typeof selection>;
 type Request=Readonly<{actorId:string;sessionDigest:string;selection:Readonly<Selection>}>;
@@ -33,7 +33,7 @@ const changed=():never=>{throw conflict('material_cohort_snapshot_changed');};
 const fingerprint=(g:Grant)=>JSON.stringify([g.actorId,g.sessionDigest,g.selection.organizationId,g.selection.workScopeId,
   g.selection.vehicleClassId,g.selection.period.fromMs,g.selection.period.toMs,g.allowedVehicleIds,
   g.physicalAuthorityRevision,g.financialAuthorityRevision,g.inventoryRevision,g.sourceRevision,g.policyRevision,
-  g.expiresAtMs,g.internalRepairs.map(r=>[r.vehicleId,r.repairId,r.repairVersion])]);
+  g.expiresAtMs,g.minimumSample??null,g.internalRepairs.map(r=>[r.vehicleId,r.repairId,r.repairVersion])]);
 const sortedUnique=(a:string[])=>new Set(a).size===a.length&&a.every((v,i)=>i===0||a[i-1]<v);
 const key=(r:{vehicleId:string;repairId:string})=>JSON.stringify([r.vehicleId,r.repairId]);
 const inventory=z.object({repairs:z.array(z.object({mode:z.enum(['internal','external']),vehicleId:uuid,repairId:id})).max(5000)});
@@ -53,10 +53,20 @@ async function primary(q:Queryable){
   await q.query('set transaction isolation level repeatable read read only');
   if((await q.one<{standby:boolean}>('select pg_is_in_recovery() as standby'))?.standby!==false)throw forbidden();
 }
+type CohortEvidence=ReturnType<typeof reconcileMaterialCohort>;
+export type MaterialCohortProjectionContext=Readonly<Selection & {
+  allowedVehicleIds:readonly string[];asOfMs:number;minimumSample?:number;
+}>;
 export class FleetRepairMaterialCohortSnapshot{
   constructor(private readonly db:Db,private readonly providers:MaterialCohortProviders,
     private readonly clock:()=>number=Date.now){}
-  async read(actor:AuthUser,sessionDigest:string,raw:unknown){
+  read(actor:AuthUser,sessionDigest:string,raw:unknown){
+    return this.readProjected(actor,sessionDigest,raw,(_context,evidence)=>evidence);
+  }
+  // Internal trusted projector only. No raw evidence leaves the transaction
+  // when the aggregate report supplies the canonical P12-08 projection.
+  async readProjected<T>(actor:AuthUser,sessionDigest:string,raw:unknown,
+    project:(context:MaterialCohortProjectionContext,evidence:CohortEvidence)=>T){
     const s=selection.safeParse(raw),p=this.providers;
     if(this.db.driver!=='pg'||actor.status!=='active'||!uuid.safeParse(actor.id).success||!digest.safeParse(sessionDigest).success||
       !s.success||!p||!['authorize','admit','base','authorizeRepair','finance'].every(k=>typeof p[k as keyof MaterialCohortProviders]==='function'))throw forbidden();
@@ -108,7 +118,9 @@ export class FleetRepairMaterialCohortSnapshot{
       }
       const result=reconcileMaterialCohort({...request.selection,asOfMs,allowedVehicleIds:initial.allowedVehicleIds,
         sourceRevision:initial.sourceRevision,policyRevision:initial.policyRevision},base,batch);
-      await fence();return {initial,result};
+      const projected=project(Object.freeze({...request.selection,asOfMs,
+        allowedVehicleIds:Object.freeze([...initial.allowedVehicleIds]),minimumSample:initial.minimumSample}),result);
+      await fence();return {initial,result:projected};
     });
     const fresh=await this.db.tx(async rawQ=>{
       await primary(rawQ);return get(bounded(rawQ));
