@@ -52,6 +52,10 @@ import { registerStoNightAgreementRoutes } from './http/stoNightAgreementRoutes.
 import { PublicPartnerMap } from './services/publicPartnerMap.ts';
 import { FleetService } from './services/fleet.ts';
 import { registerFleetStaffPilotRoutes } from './http/fleetStaffPilotRoutes.ts';
+import {registerOrderContactDriverPilot,type PilotConfig} from './http/orderContactDriverComposition.ts';
+import {CONTACT_BODY_LIMIT,isContactDriverPath,verifyContactDriverIngress,parseContactDriverBody} from './http/orderContactDriverIngress.ts';
+import {createIsolatedContactReadiness,type IsolatedContactEvidence} from './services/orderContactPilotReadiness.ts';
+import type {ContactInboxCaps} from './services/orderContactDriverInbox.ts';
 import { clientCalendar, performerCalendar } from './services/clientCalendar.ts';
 import { VehicleServiceRequests } from './services/vehicleServiceRequests.ts';
 import { PartnerFinance } from './services/partnerFinance.ts';
@@ -97,6 +101,9 @@ export interface Deps {
   stoRepairRevisionsEnabled?: boolean;
   /** Isolated PostgreSQL pilot only; no production caller enables this. */
   fleetStaffPilotEnabled?: boolean;
+  /** Explicit disposable PostgreSQL pilot only. Never an environment-driven production flag. */
+  orderContactDriverPilot?: {evidence:IsolatedContactEvidence;caps:PilotConfig['caps'];
+    inboxCaps:ContactInboxCaps;identityKey:Buffer};
   /** Explicit approved policy and schema attestation; absent by default. */
   stoNightAgreement?: {schemaReady:true; policy:VersionedNightPolicy; inbox?:NightInboxOptions};
 }
@@ -189,6 +196,11 @@ export function createApp(d: Deps) {
   centers.onDispute = (p) => moderation.open({ kind: 'dispute', title: p.title, text: p.text, openedBy: p.userId, targetId: p.targetId, bookingId: p.bookingId, ticketId: p.ticketId, priority: 1 });
 
   const r = new Router();
+  const contactPilot=d.orderContactDriverPilot;
+  const orderContactDriverPilotEnabled=!isProd&&!config.sandboxInstance&&d.db.driver==='pg'&&contactPilot
+    ?registerOrderContactDriverPilot(r,{enabled:true,db:d.db,auth,caps:contactPilot.caps,
+      inboxCaps:contactPilot.inboxCaps,identityKey:contactPilot.identityKey,
+      verifiedDeployment:createIsolatedContactReadiness(contactPilot.evidence)}):false;
   const fleetStaffPilotEnabled=registerFleetStaffPilotRoutes(r,d.db,d.fleetStaffPilotEnabled===true,notifier);
   const roadConnectivityRegistered=registerRoadConnectivityRoutes(r,d.db,d.roadConnectivityPolicy,now);
   const roadConnectivitySharingRegistered=roadConnectivityRegistered&&d.roadConnectivityPolicy?.shareWithPerformer===true;
@@ -370,7 +382,10 @@ export function createApp(d: Deps) {
   // Профиль ------------------------------------------------------------------
   r.get('/api/me', true, async (c: AuthedCtx) => {
     const profile=await profiles.me(c.user);
-    return fleetStaffPilotEnabled ? {...profile,fleetStaffPilotEnabled:true} : profile;
+    const staffProfile=fleetStaffPilotEnabled ? {...profile,fleetStaffPilotEnabled:true} : profile;
+    return orderContactDriverPilotEnabled&&c.user.roles.length===1&&
+      (c.user.roles[0]==='client'&&c.user.owner_id===null||c.user.roles[0]==='driver'&&c.user.owner_id!==null)
+      ?{...staffProfile,orderContactDriverPilotEnabled:true}:staffProfile;
   });
   r.patch('/api/me', true, async (c: AuthedCtx) => {
     await profiles.updateMe(c.user.id, parse(z.object({
@@ -1905,12 +1920,15 @@ export function createApp(d: Deps) {
     try {
       const m = r.match(req.method ?? 'GET', url.pathname);
       if (!m) throw notFound('Нет такого адреса');
-      const limit = url.pathname === '/api/mini/private-reports' ? 500000 : url.pathname === '/api/mini/research/events' ? 4096 : url.pathname === '/api/performer/documents' || /^\/api\/insurance\/requests\/[^/]+\/policy$/.test(url.pathname)
+      const contactRoute=orderContactDriverPilotEnabled&&isContactDriverPath(url.pathname);
+      if(contactRoute)verifyContactDriverIngress(req);
+      const limit = contactRoute ? CONTACT_BODY_LIMIT : url.pathname === '/api/mini/private-reports' ? 500000 : url.pathname === '/api/mini/research/events' ? 4096 : url.pathname === '/api/performer/documents' || /^\/api\/insurance\/requests\/[^/]+\/policy$/.test(url.pathname)
         ? 8_000_000 : /^\/api\/orders\/[^/]+\/photos$/.test(url.pathname)
           ? 2_200_000 : 1_000_000;
       const rawBody = ['POST', 'PUT', 'PATCH'].includes(req.method!) ? await readBody(req, limit) : '';
       let body: any = {};
-      if (rawBody) {
+      if(contactRoute&&req.method==='POST')body=parseContactDriverBody(rawBody);
+      else if (rawBody) {
         try { body = JSON.parse(rawBody); } catch { throw bad('bad_json', 'Тело запроса — JSON'); }
       }
       const user = await auth.authenticate(bearer(req));
