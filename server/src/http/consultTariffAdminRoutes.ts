@@ -1,9 +1,11 @@
 import {createHash} from 'node:crypto';
 import type {AuthUser,Ctx,Router} from './router.ts';
 import type {ConsultSpecialtyTariffApproval,TariffApprovalReview,TariffAdminReview} from '../services/consultSpecialtyTariffApproval.ts';
+import type {ConsultTariffConfirmation} from '../services/consultTariffConfirmation.ts';
 import {consultTariffAuditId} from '../services/consultSpecialtyApprovedTariff.ts';
 
 export const TARIFF_ADMIN_REVIEW_PATH='/api/admin/consult/tariff/review';
+export const TARIFF_ADMIN_CONFIRM_PATH='/api/admin/consult/tariff/confirm';
 export const TARIFF_ADMIN_DECISION_PATH='/api/admin/consult/tariff/decision';
 type Decision='approve'|'revoke';
 type Binding=Readonly<{actorId:string;sessionHash:string}>;
@@ -12,7 +14,11 @@ export type TariffAdminHttpDeps=Readonly<{
   auth:{authenticate(token:string):Promise<AuthUser|null>};
   service:Pick<ConsultSpecialtyTariffApproval,'read'|'decide'>;
   /** Shared persistent limits per actor/session/global and separate lanes. */
-  reserve:(b:Binding,lane:'review'|'decision')=>Promise<boolean>;
+  reserve:(b:Binding,lane:'review'|'decision'|'confirmation')=>Promise<boolean>;
+  /** Trusted HTTPS and exact permitted origin policy. Must be derived at the
+   * canonical ingress, never from untrusted forwarded headers. */
+  secureRequest?:(c:Ctx)=>boolean;
+  confirmation?:Pick<ConsultTariffConfirmation,'issue'>;
 }>;
 const record=(x:unknown):x is Record<string,unknown>=>x!==null&&typeof x==='object'&&!Array.isArray(x);
 const exact=(x:Record<string,unknown>,keys:string[])=>Object.keys(x).length===keys.length&&keys.every(k=>Object.hasOwn(x,k));
@@ -51,7 +57,33 @@ export async function reviewConsultTariffHttp(c:Ctx,d:TariffAdminHttpDeps):Promi
     return result;
   }catch{return unavailable();}
 }
+function secure(c:Ctx,d:TariffAdminHttpDeps):boolean{
+  try{return typeof d.secureRequest==='function'&&d.secureRequest(c)===true;}catch{return false;}
+}
+/** Password body and response grant must never be logged or persisted by
+ * request middleware. No SMS, password reset, new session or decision here. */
+export async function confirmConsultTariffHttp(c:Ctx,d:TariffAdminHttpDeps):Promise<{kind:'confirmation';confirmation:string}|{kind:'unavailable'}>{
+  if(!secure(c,d)||typeof d.confirmation?.issue!=='function')return unavailable();
+  const b:unknown=c.body;
+  if(!record(b)||!exact(b,['review','decision','confirmed','password'])||b.confirmed!==true||
+     !(b.decision==='approve'||b.decision==='revoke')||typeof b.password!=='string'||!b.password.length||b.password.length>128)return unavailable();
+  const review=reviewKey(b.review);if(!review)return unavailable();
+  const decision=b.decision,password=b.password;
+  try{
+    const s=await bind(c,d);
+    if(!s||await d.reserve(s.binding,'confirmation')!==true)return unavailable();
+    const current=await d.service.read(s.binding);
+    if(!current||current.review.settingsAuditId!==review.settingsAuditId||
+       current.review.pricingDigest!==review.pricingDigest||current.review.lastDecisionId!==review.lastDecisionId||
+       !(decision==='approve'?current.canApprove:current.canRevoke)||
+       !await live(d,s.token,s.binding.actorId))return unavailable();
+    const confirmation=await d.confirmation.issue(s.binding,review,decision,password);
+    if(!confirmationOK(confirmation)||confirmation===s.token||!await live(d,s.token,s.binding.actorId))return unavailable();
+    return {kind:'confirmation',confirmation};
+  }catch{return unavailable();}
+}
 export async function decideConsultTariffHttp(c:Ctx,d:TariffAdminHttpDeps):Promise<DecisionResponse>{
+  if(!secure(c,d))return unavailable();
   const b:unknown=c.body;
   if(!record(b)||!exact(b,['review','decision','confirmed','confirmation'])||b.confirmed!==true||
      !(b.decision==='approve'||b.decision==='revoke')||!confirmationOK(b.confirmation))return unavailable();
@@ -81,6 +113,8 @@ export function registerConsultTariffAdminRoutes(r:Router,d:TariffAdminHttpDeps,
   if(c.enabled!==true||c.production!==true||c.sandbox!==false||c.pg!==true||
     typeof d.auth?.authenticate!=='function'||typeof d.service?.read!=='function'||typeof d.reserve!=='function')return;
   r.post(TARIFF_ADMIN_REVIEW_PATH,['admin'],(ctx:Ctx)=>reviewConsultTariffHttp(ctx,d));
-  if(c.decisionEnabled===true&&typeof d.service.decide==='function')
+  if(c.decisionEnabled===true&&typeof d.service.decide==='function'&&typeof d.secureRequest==='function'&&typeof d.confirmation?.issue==='function'){
+    r.post(TARIFF_ADMIN_CONFIRM_PATH,['admin'],(ctx:Ctx)=>confirmConsultTariffHttp(ctx,d));
     r.post(TARIFF_ADMIN_DECISION_PATH,['admin'],(ctx:Ctx)=>decideConsultTariffHttp(ctx,d));
+  }
 }
