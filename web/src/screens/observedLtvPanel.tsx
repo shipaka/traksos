@@ -1,5 +1,5 @@
 import { useEffect,useRef,useState } from 'react';
-import { ApiError,get,getToken } from '../api.ts';
+import { ApiError,post,getToken } from '../api.ts';
 import { decodeObservedLtv,formatLtvRub,formatObservedAverage,ltvCapabilityValid,ltvResultApplicable,
   type ObservedLtvCapability,type ObservedLtvView } from './observedLtvView.ts';
 
@@ -69,7 +69,9 @@ function BoundLtvPanel({capability}:{capability:ObservedLtvCapability}){
       startedMs,nowMs:Date.now(),deadlineMs:capability.validUntilMs})&&
       performance.now()>=monotonicStart&&performance.now()-monotonicStart<DISPLAY_MS;
     try{
-      const payload=await get<unknown>('/api/admin/analytics/observed-ltv');
+      const payload=await post<unknown>('/api/admin/analytics/observed-ltv',{
+        scopeKey:capability.scopeKey,generation:capability.generation,
+      });
       if(!applicable())return;
       const shownAt=Date.now(),monotonicAt=performance.now();
       const decoded=decodeObservedLtv(payload,capability,shownAt);
