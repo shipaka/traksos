@@ -1,7 +1,7 @@
 import {createHash,randomUUID} from 'node:crypto';
 import {z} from 'zod';
 import type {Queryable} from '../db/index.ts';
-import {forbidden} from '../http/router.ts';
+import {forbidden,conflict} from '../http/router.ts';
 import type {DefectPartsEvidencePolicy} from './fleetDefectPartsEvidence.ts';
 import type {DefectPartReview} from '../domain/fleetDefectPartsProjection.ts';
 
@@ -53,16 +53,31 @@ export class FleetDefectPartsReviewIntent{
     const a=checked(s,c,await this.authority.approve(q,s,sessionHash,structuredClone(c)));
     if(a.review!==null&&await this.authority.revalidate(q,s,structuredClone(a.review))!==true)throw forbidden();
     if(!await this.allowed(q,s,sessionHash,'append'))throw forbidden();
-    const intentId=randomUUID();
+    const intentId=randomUUID(),commandDigest=commandHash(s,sessionHash,c,c.action);
     const result=await q.one<{id:string}>(`insert into fleet_defect_part_review_intents
       (id,organization_id,owner_id,vehicle_id,sheet_id,revision,actor_id,membership_id,vehicle_scope_id,
        session_hash,request_id,command_hash,action,approval,created_at,expires_at)
       select $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,stamp.at,stamp.at+interval '5 minutes'
       from (select clock_timestamp() as at) stamp
-      returning id`,[intentId,...keys(s),sessionHash,c.requestId,commandHash(s,sessionHash,c,c.action),c.action,a]);
-    if(result?.id!==intentId)throw new Error('intent_insert_unconfirmed');
+      on conflict (organization_id,owner_id,vehicle_id,sheet_id,revision,actor_id,request_id)
+      do nothing returning id`,[intentId,...keys(s),sessionHash,c.requestId,commandDigest,c.action,a]);
+    if(result!==null&&result.id!==intentId)throw new Error('intent_insert_unconfirmed');
     if(!await this.allowed(q,s,sessionHash,'append'))throw forbidden();
-    return {intentId,requestId:c.requestId};
+    // A separate statement observes a committed conflicting row under READ
+    // COMMITTED. No new expiry or approval is written during an exact retry.
+    const existing=row.safeParse(await q.one(`select i.id,i.command_hash,i.action,i.approval
+      from fleet_defect_part_review_intents i
+      where i.organization_id=$1 and i.owner_id=$2 and i.vehicle_id=$3 and i.sheet_id=$4
+        and i.revision=$5 and i.actor_id=$6 and i.membership_id=$7 and i.vehicle_scope_id=$8
+        and i.session_hash=$9 and i.request_id=$10 and i.expires_at>clock_timestamp()
+        and not exists(select 1 from fleet_defect_part_evidence e where e.intent_id=i.id)
+      for share of i`,[...keys(s),sessionHash,c.requestId]));
+    if(!existing.success||existing.data.command_hash!==commandDigest||existing.data.action!==c.action||
+      hash(checked(s,c,existing.data.approval))!==hash(a)||
+      result!==null&&existing.data.id!==intentId)
+      throw conflict('intent_request_conflict','Разрешение недоступно; проверьте историю операции');
+    if(!await this.allowed(q,s,sessionHash,'append'))throw forbidden();
+    return {intentId:existing.data.id,requestId:c.requestId};
   }
   private async resolve(q:Queryable,s:Scope,h:string,c:Command):Promise<{approved:true;review:DefectPartReview|null}>{
     if(!await this.allowed(q,s,h,'append'))throw forbidden();
