@@ -1,7 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { Db, Queryable, Row } from '../src/db/index.ts';
-import type { T } from './helpers.ts';
 
 // setup() DROPS public. Never use an inherited production DATABASE_URL.
 // Even when explicitly enabled, accept only the disposable local/CI database.
