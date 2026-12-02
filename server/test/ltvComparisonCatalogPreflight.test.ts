@@ -16,16 +16,18 @@ function fixture(answer:(sql:string,args:unknown[])=>unknown=()=>true){
   const db={driver:"pg",tx:async<T>(fn:(q:Queryable)=>Promise<T>)=>{transactions++;return fn(q);}} as Db;
   return {db,calls,count:()=>transactions};
 }
-test("T and U share exactly one read-only transaction and identity pin",async()=>{
+test("T, U and W share exactly one read-only transaction and identity pin",async()=>{
   const f=fixture();let auth=0;
   const p=createLtvComparisonCatalogPreflight(f.db,identity,roles,{allowed:async()=>{auth++;return true;}});
-  assert.deepEqual(await p.inspect(),{status:"catalog_matches",functions:10,relations:5});
+  assert.deepEqual(await p.inspect(),{status:"catalog_matches",functions:10,relations:5,columns:50,keyConstraints:12,immutableTriggers:4});
   assert.equal(f.count(),1);
   assert.equal(auth,3);
   assert.equal(f.calls[0].sql,"set transaction isolation level repeatable read, read only");
   assert.equal(f.calls.filter(c=>c.sql.includes("current_database")).length,2);
   assert.equal(f.calls.filter(c=>c.sql.includes("to_regprocedure")).length,20);
-  assert.equal(f.calls.filter(c=>c.sql.includes("to_regclass")).length,5);
+  assert.equal(f.calls.filter(c=>c.sql.includes("to_regclass")).length,20);
+  assert.equal(f.calls.filter(c=>c.sql.includes("atthasdef")).length,5);
+  assert.equal(f.calls.filter(c=>c.sql.includes("pg_trigger")).length,5);
   assert.deepEqual(f.calls[3].args,["traksos","ltv_inspector","ltv_inspector"]);
 });
 test("mutable inputs cannot change pinned configuration",async()=>{
@@ -77,4 +79,31 @@ test("single flight and release after a blocked observation",async()=>{
   resolve(false);
   assert.deepEqual(await pending,{status:"blocked",reason:"authority"});
   assert.equal((await p.inspect()).status,"catalog_matches");
+});
+
+test("storage column mismatch blocks otherwise valid ACL and function catalogs",async()=>{
+  const f=fixture(sql=>!sql.includes("atthasdef"));
+  const p=createLtvComparisonCatalogPreflight(f.db,identity,roles,{allowed:async()=>true});
+  assert.deepEqual(await p.inspect(),{status:"blocked",reason:"columns",object:"ltv_comparison_bundles"});
+  assert.equal(f.calls.filter(c=>c.sql.includes("current_database")).length,1);
+  assert.equal(f.calls.some(c=>c.sql.includes("pg_trigger")),false);
+});
+test("storage keys and trigger mismatches preserve fixed object and reason",async()=>{
+  const cases=[
+    {needle:"with rel as",object:"ltv_comparison_events",reason:"keys"},
+    {needle:"pg_trigger",object:"ltv_comparison_attestations",reason:"trigger"}
+  ] as const;
+  for(const c of cases){
+    const f=fixture((sql,args)=>!(sql.includes(c.needle)&&args[0]==="ltv_security."+c.object));
+    const p=createLtvComparisonCatalogPreflight(f.db,identity,roles,{allowed:async()=>true});
+    assert.deepEqual(await p.inspect(),{status:"blocked",reason:c.reason,object:c.object});
+    assert.equal(f.count(),1);
+  }
+});
+test("storage diagnostic is discarded after operator permission is revoked",async()=>{
+  const f=fixture(sql=>!sql.includes("pg_trigger"));let auth=0;
+  const p=createLtvComparisonCatalogPreflight(f.db,identity,roles,{allowed:async()=>++auth<3});
+  assert.deepEqual(await p.inspect(),{status:"blocked",reason:"authority"});
+  assert.equal(auth,3);
+  assert.ok(f.calls.some(c=>c.sql.includes("pg_trigger")));
 });
