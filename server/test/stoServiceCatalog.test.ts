@@ -5,7 +5,7 @@ import {readFile} from 'node:fs/promises';
 import {setup,ok} from './helpers.ts';
 import {buildStoCatalogQuote} from '../src/domain/stoCatalogQuote.ts';
 import {nextStoCatalogItems,decodeStoServiceCatalog,lockedStoServiceCatalog,StoServiceCatalog,type StoCatalogInput} from '../src/services/stoServiceCatalog.ts';
-import type {Queryable} from '../src/db/index.ts';
+import type {Db,Queryable} from '../src/db/index.ts';
 import type {AuthUser} from '../src/http/router.ts';
 
 const centerId='12345678-1234-4234-8234-123456789abc';
@@ -94,4 +94,53 @@ test('disposable PG owner catalog append, exact replay, foreign actor and concur
     await t.db.query('delete from sessions where token_hash=$1',[hash(station.token)]);
     await assert.rejects(service.current(owner,hash(station.token),center.id),{status:403});
   }finally{await t.close();}
+});
+
+test('receipt reads historical exact command without append or replay',async()=>{
+  const existing=row(2,nextStoCatalogItems([],[item,other],2));
+  const calls:string[]=[];
+  const q={async one(sql:string,params:unknown[]){
+    calls.push(sql);
+    if(sql.includes('from users'))return {id:centerId};
+    if(sql.includes('from service_centers'))return {owner_id:centerId};
+    if(sql.includes('from sessions'))return {ok:1};
+    assert.match(sql,/request_key=\$2/);assert.deepEqual(params,[centerId,existing.request_key]);return existing;
+  },async query(){throw Error('receipt must not write');}} as unknown as Queryable;
+  const db={driver:'pg',async tx<T>(fn:(q:Queryable)=>Promise<T>){return fn(q);}} as unknown as Db;
+  const user:AuthUser={id:centerId,roles:['service'],phone:'',name:null,status:'active',owner_id:null};
+  const command={expectedVersion:1,requestKey:existing.request_key,items:[other,item]};
+  let checks=0;
+  const auth={async authorize(_q:Queryable,scope:import('../src/services/stoServiceCatalog.ts').StoCatalogReceiptScope){
+    checks++;assert.equal(scope.actorId,user.id);assert.equal(scope.centerId,centerId);
+    assert.equal(scope.requestKey,existing.request_key);assert.equal(scope.expectedVersion,1);return true;
+  }};
+  const service=new StoServiceCatalog(db);
+  assert.deepEqual(await service.receipt(user,hash('token'),centerId,command,auth),
+    {kind:'observed',centerId,requestKey:existing.request_key,revision:'2',fingerprint:existing.fingerprint});
+  assert.equal(checks,2);assert.equal(calls.filter(s=>s.includes('sto_service_catalog_revisions')).length,1);
+  assert.deepEqual(await service.receipt(user,hash('token'),centerId,{...command,items:[other,{...item,grossUnitKopecks:1}]},auth),
+    {kind:'not_observed',centerId});
+});
+test('receipt does not disclose absent, other author, key or revision mismatch; revocation blocks',async()=>{
+  const original=row();
+  let selected:typeof original|null=original,lookups=0,checks=0;
+  const q={async one(sql:string){
+    if(sql.includes('from users'))return {id:centerId};
+    if(sql.includes('from service_centers'))return {owner_id:centerId};
+    if(sql.includes('from sessions'))return {ok:1};
+    lookups++;return selected;
+  }} as unknown as Queryable;
+  const db={driver:'pg',async tx<T>(fn:(q:Queryable)=>Promise<T>){return fn(q);}} as unknown as Db;
+  const service=new StoServiceCatalog(db),user:AuthUser={id:centerId,roles:['service'],phone:'',name:null,status:'active',owner_id:null};
+  const cmd={expectedVersion:0,requestKey:original.request_key,items:[item,other]};
+  for(const candidate of [null,{...original,author_id:otherId},{...original,request_key:'different-request-01'},{...original,version:'2'}]){
+    selected=candidate;
+    assert.deepEqual(await service.receipt(user,hash('token'),centerId,cmd,{async authorize(){return true;}}),{kind:'not_observed',centerId});
+  }
+  selected=original;
+  const before=lookups;
+  await assert.rejects(service.receipt(user,hash('token'),centerId,cmd,{async authorize(){return false;}}),{status:403});
+  assert.equal(lookups,before);
+  await assert.rejects(service.receipt(user,hash('token'),centerId,cmd,{async authorize(){return ++checks===1;}}),{status:403});
+  assert.equal(checks,2);
 });
