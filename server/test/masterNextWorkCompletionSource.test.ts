@@ -25,6 +25,10 @@ test('foreign candidate, wrong performer, wrong ID, pending and unknown closure 
     assert.equal(await fixture(async()=>raw).source.refresh(g,id(2)),null);
   }
 });
+test('confirmed unilateral acceptance is recognized',async()=>{
+  const f=fixture(async()=>({...detail,unilateralClosure:{status:'accepted'}}));
+  assert.ok(await f.source.refresh(g,id(2)));
+});
 test('does not issue a request without valid current selection',async()=>{
   const f=fixture();assert.equal(await f.source.refresh(g,'archive'),null);
   f.live(false);assert.equal(await f.source.refresh(g,id(2)),null);assert.equal(f.reads(),0);
@@ -43,7 +47,7 @@ test('a late first request cannot erase the newer observation',async()=>{
 });
 test('scope loss and monotonic clock rollback hide observation',async()=>{
   const f=fixture();const c=await f.source.refresh(g,id(2));assert.ok(c);
-  f.live(false);assert.equal(f.source.isCurrent(c),false);f.source.invalidate();f.live(true);
+  f.live(false);assert.equal(f.source.isCurrent(c),false);f.live(true);
   assert.equal(f.source.isCurrent(c),false);const next=await f.source.refresh(g,id(2));assert.ok(next);
   f.time(1,-1);assert.equal(f.source.isCurrent(next),false);
 });
