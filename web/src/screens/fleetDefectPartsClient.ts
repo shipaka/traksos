@@ -4,7 +4,8 @@ import {decodeReceiptPage,normalizeReceiptFilter,sameReceiptGrant,type ReceiptGr
 
 export type Selection=Readonly<{lineId:string;defectId:string;catalogPartId:string;article:string;quantity:number}>;
 type Scope=Readonly<Pick<PartsGrant,'organizationId'|'vehicleId'|'sheetId'|'revision'>>;
-export type EvidenceIntent=Readonly<{grant:PartsGrant;intentId:string;previousId:string|null;selection:Selection}>;
+export type EvidenceIntent=Readonly<{grant:PartsGrant;intentId:string;requestId:string;previousId:string|null;selection:Selection}>;
+export type PreparedEvidenceIssue=Readonly<{grant:PartsGrant;serial:number;body:Readonly<{requestId:string;previousId:string|null;selection:Selection;action:'review'|'withdraw'}>}>;
 export type EvidenceReceipt=Readonly<{sheetId:string;revision:number;requestId:string;eventId:string;replayed:boolean}>;
 type Pending=Readonly<{grant:PartsGrant;path:string;body:string;requestId:string}>;
 type Post=(path:string,body:unknown)=>Promise<unknown>;
@@ -94,14 +95,36 @@ export class FleetDefectPartsClient{
       throw Error('obsolete_receipt_page');
     return Object.freeze({grant:g,receivedAt:this.env.now(),page:decodeReceiptPage(g,filter,response)});
   }
+  // Prepare once, before the independent server issuer. Retain the same
+  // immutable object for explicit issuance retry; do not generate a new ID
+  // just because a response was lost. This does not call an issuance API.
+  prepareIntent(grant:PartsGrant,raw:Selection,previousId:string|null,action:'review'|'withdraw',explicitlyConfirmed:boolean):PreparedEvidenceIssue{
+    if(this.pending||this.busy||explicitlyConfirmed!==true||!grant.canRequestReview||!this.live(grant))
+      throw Error('intent_not_available');
+    if((previousId!==null&&!uuid(previousId))||!['review','withdraw'].includes(action))throw Error('invalid_intent');
+    const selection=normalize(raw),requestId=this.env.newId();
+    if(!uuid(requestId))throw Error('invalid_request_key');
+    return Object.freeze({grant:Object.freeze({...grant}),serial:++this.generation,
+      body:Object.freeze({requestId,previousId,selection,action})});
+  }
+  // The trusted parent sends prepared.body to its separately authorized
+  // issuer. Bind only the exact reply from that request and live generation.
+  bindIntent(grant:PartsGrant,prepared:PreparedEvidenceIssue,raw:unknown):EvidenceIntent{
+    if(this.pending||this.busy||!grant.canRequestReview||!this.live(grant)||
+      !samePartsGrant(grant,prepared.grant)||prepared.serial!==this.generation)
+      throw Error('obsolete_intent');
+    if(!exact(raw,['intentId','requestId'])||!uuid(raw.intentId)||!uuid(raw.requestId)||
+      raw.requestId!==prepared.body.requestId)throw Error('invalid_intent_response');
+    return Object.freeze({grant:Object.freeze({...grant}),intentId:raw.intentId,requestId:raw.requestId,
+      previousId:prepared.body.previousId,selection:normalize(prepared.body.selection)});
+  }
   // Intent must come from a separately authorized server workflow, and
   // explicit user confirmation is mandatory. This does not issue intents.
   async submit(grant:PartsGrant,intent:EvidenceIntent,explicitlyConfirmed:boolean){
     if(this.pending||this.busy||explicitlyConfirmed!==true||!grant.canRequestReview||
       !this.live(grant)||!samePartsGrant(grant,intent.grant))throw Error('evidence_not_available');
-    if(!uuid(intent.intentId)||(intent.previousId!==null&&!uuid(intent.previousId)))throw Error('invalid_intent');
-    const selection=normalize(intent.selection),requestId=this.env.newId();
-    if(!uuid(requestId))throw Error('invalid_request_key');
+    if(!uuid(intent.intentId)||!uuid(intent.requestId)||(intent.previousId!==null&&!uuid(intent.previousId)))throw Error('invalid_intent');
+    const selection=normalize(intent.selection),requestId=intent.requestId;
     this.pending=Object.freeze({grant:Object.freeze({...grant}),path:root(grant)+'/evidence',requestId,
       body:JSON.stringify({expectedRevision:grant.revision,requestId,previousId:intent.previousId,
         intentId:intent.intentId,selection})});
