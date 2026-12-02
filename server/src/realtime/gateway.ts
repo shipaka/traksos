@@ -5,12 +5,14 @@ import type { AuthService } from '../services/auth.ts';
 import type { Hub } from './hub.ts';
 import type { AuthUser } from '../http/router.ts';
 import { bearer } from '../app.ts';
+import { createAuthAdmission } from './authAdmission.ts';
 
 type RealtimeAuth = Pick<AuthService,'authenticate'|'consumeRealtimeTicket'|'authenticateRealtimeSession'>;
 export type RealtimeGatewayDependencies = { auth:RealtimeAuth; hub:Hub };
 export type RealtimeGatewayOptions = {
   reauthEveryMs?:number; pingEveryMs?:number;
   handshakeDeadlineMs?:number; reauthDeadlineMs?:number;
+  handshakeCapacity?:number; reauthCapacity?:number;
 };
 
 function deadlineMs(value: number | undefined, fallback: number) {
@@ -40,10 +42,15 @@ export function attachRealtimeGateway(server:http.Server,app:RealtimeGatewayDepe
   const reauthEveryMs=deadlineMs(options.reauthEveryMs,30_000);
   const handshakeDeadlineMs=deadlineMs(options.handshakeDeadlineMs,10_000);
   const reauthDeadlineMs=deadlineMs(options.reauthDeadlineMs,5_000);
+  // Independent lanes reserve capacity for established sessions during a
+  // reconnect wave. Each lease covers actual unsettled async work.
+  const handshakeAdmission=createAuthAdmission(options.handshakeCapacity??4);
+  const reauthAdmission=createAuthAdmission(options.reauthCapacity??4);
   const wss=new WebSocketServer({noServer:true});
   server.on('upgrade',(req,socket,head)=>{
     // A stalled database must not retain an open unauthenticated transport.
     // Destroying the socket does not cancel an already-started database query.
+    let releaseHandshake:(()=>void)|null=null;
     const handshakeDeadline=performance.now()+handshakeDeadlineMs;
     const handshakeTimer=setTimeout(()=>socket.destroy(),handshakeDeadlineMs);
     const onPendingError=()=>socket.destroy();
@@ -56,6 +63,10 @@ export function attachRealtimeGateway(server:http.Server,app:RealtimeGatewayDepe
     void (async()=>{
       const url=new URL(req.url??'/', 'http://x');
       if(url.pathname!=='/ws')return socket.destroy();
+      releaseHandshake=handshakeAdmission.tryAcquire();
+      // Reject before consuming a ticket or querying the database. Do not
+      // retain sockets in an unbounded waiting queue.
+      if(!releaseHandshake)return socket.destroy();
       // New clients exchange their bearer for a single-use 30-second ticket.
       // Legacy raw-token clients remain temporarily supported during rollout.
       let access;
@@ -106,13 +117,15 @@ export function attachRealtimeGateway(server:http.Server,app:RealtimeGatewayDepe
           // Stop routing immediately, independent of the close handshake.
           app.hub.remove(user.id,ws);
         };
-        const deny=(reason:string)=>{
+        const deny=(reason:string,code=1008)=>{
           stop();
-          if(ws.readyState===1)ws.close(1008,reason);
+          if(ws.readyState===1)ws.close(code,reason);
         };
         const ping=setInterval(()=>{if(!ended&&ws.readyState===1)ws.ping()},pingEveryMs);
         const recheck=setInterval(()=>{
           if(ended||ws.readyState!==1||validating)return;
+          const releaseReauth=reauthAdmission.tryAcquire();
+          if(!releaseReauth){deny('Authentication busy',1013);return;}
           validating=true;
           const deadline=performance.now()+reauthDeadlineMs;
           authTimer=setTimeout(()=>deny('Authentication unavailable'),reauthDeadlineMs);
@@ -129,6 +142,9 @@ export function attachRealtimeGateway(server:http.Server,app:RealtimeGatewayDepe
           }).catch(()=>{
             if(!ended)deny('Authentication unavailable');
           }).finally(()=>{
+            // Even when stop() already closed the transport, this lease is
+            // released only after the actual auth promise settles.
+            releaseReauth();
             if(authTimer!==null)clearTimeout(authTimer);
             authTimer=null;
             validating=false;
@@ -148,7 +164,10 @@ export function attachRealtimeGateway(server:http.Server,app:RealtimeGatewayDepe
         armPreview();
         if(!ended)ws.send(JSON.stringify({type:'hello',userId:user.id}));
       });
-    })().catch(()=>socket.destroy()).finally(clearHandshake);
+    })().catch(()=>socket.destroy()).finally(()=>{
+      clearHandshake();
+      releaseHandshake?.();
+    });
   });
   return wss;
 }
