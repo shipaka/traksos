@@ -1,0 +1,104 @@
+import java.net.URI
+import java.security.MessageDigest
+import groovy.json.JsonOutput
+
+plugins {
+    id("com.android.application")
+    id("org.jetbrains.kotlin.android")
+    id("org.jetbrains.kotlin.plugin.compose")
+}
+// Release signing material is provided only by a trusted local release environment.
+val signingNames = listOf("TRAKSOS_MINI_KEYSTORE", "TRAKSOS_MINI_STORE_PASSWORD",
+    "TRAKSOS_MINI_KEY_ALIAS", "TRAKSOS_MINI_KEY_PASSWORD")
+val signingValues = signingNames.map { providers.environmentVariable(it).orNull?.takeIf(String::isNotBlank) }
+val hasReleaseSigning = signingValues.all { it != null }
+require(hasReleaseSigning || signingValues.all { it == null }) {
+    "Incomplete Mini Diagnostic release signing environment"
+}
+val miniResearchBase = providers.environmentVariable("TRAKSOS_MINI_API_URL").orNull.orEmpty().trimEnd('/')
+require(miniResearchBase.isEmpty() || (URI(miniResearchBase).let { it.scheme == "https" && it.host != null && it.userInfo == null && it.query == null && it.fragment == null && (it.path.isEmpty() || it.path == "/") })) { "Mini API must be an HTTPS origin" }
+android {
+    namespace = "ru.traksos.minidiagnostic"
+    compileSdk = 35
+    defaultConfig {
+        applicationId = "ru.traksos.minidiagnostic"
+        minSdk = 24
+        targetSdk = 35
+        versionCode = providers.environmentVariable("TRAKSOS_MINI_VERSION_CODE").orNull?.toInt() ?: 2
+        versionName = providers.environmentVariable("TRAKSOS_MINI_VERSION_NAME").orNull ?: "0.2-demo"
+        buildConfigField("String", "MINI_API_URL", "\""+miniResearchBase+"\"")
+    }
+    signingConfigs {
+        if (hasReleaseSigning) create("privateRelease") {
+            storeFile = file(signingValues[0]!!)
+            storePassword = signingValues[1]!!
+            keyAlias = signingValues[2]!!
+            keyPassword = signingValues[3]!!
+        }
+    }
+    buildTypes {
+        getByName("release") {
+            isDebuggable = false
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            if (hasReleaseSigning) signingConfig = signingConfigs.getByName("privateRelease")
+        }
+    }
+    buildFeatures { compose = true; buildConfig = true }
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+    kotlinOptions { jvmTarget = "17" }
+}
+dependencies {
+    implementation("androidx.activity:activity-compose:1.9.3")
+    implementation("androidx.work:work-runtime-ktx:2.9.1")
+    implementation("androidx.compose.material3:material3:1.3.1")
+    implementation("androidx.compose.foundation:foundation:1.7.5")
+    testImplementation("junit:junit:4.13.2")
+}
+
+ // Fingerprint the complete handwritten Kotlin source bundle, including the
+ // compiled-in diagnostic dictionaries and their lookup logic. Not a signature.
+val miniSourceRoot = layout.projectDirectory.dir("src/main/java").asFile
+val miniSourceFiles = fileTree(miniSourceRoot) { include("**/*.kt") }
+val miniManifestDir = layout.buildDirectory.dir("generated/miniSourceManifest")
+val generateMiniSourceManifest = tasks.register("generateMiniSourceManifest") {
+    inputs.files(miniSourceFiles).withPathSensitivity(PathSensitivity.RELATIVE)
+    outputs.dir(miniManifestDir)
+    doLast {
+        fun sha(bytes: ByteArray) = MessageDigest.getInstance("SHA-256").digest(bytes)
+            .joinToString("") { "%02x".format(it.toInt() and 255) }
+        val rows = miniSourceFiles.files.map { source ->
+            val relative = source.relativeTo(miniSourceRoot).invariantSeparatorsPath
+            require(relative.matches(Regex("[A-Za-z0-9_./-]+"))) { "Unexpected Mini source path" }
+            mapOf("path" to relative, "sha256" to sha(source.readBytes()))
+        }.sortedBy { it.getValue("path") }
+        require(rows.isNotEmpty())
+        val canonical = rows.joinToString("") { it.getValue("path") + ":" + it.getValue("sha256") + "\n" }
+        val manifest = linkedMapOf("schema" to 1, "scope" to "main-kotlin-sources",
+            "algorithm" to "SHA-256", "bundleSha256" to sha(canonical.toByteArray(Charsets.UTF_8)), "files" to rows)
+        val output = miniManifestDir.get().file("mini-source-manifest.json").asFile
+        output.parentFile.mkdirs()
+        output.writeText(JsonOutput.prettyPrint(JsonOutput.toJson(manifest)) + "\n", Charsets.UTF_8)
+    }
+}
+android.sourceSets.getByName("main").assets.srcDir(miniManifestDir)
+tasks.named("preBuild").configure { dependsOn(generateMiniSourceManifest) }
+
+
+// Opt-in research snapshot export from the same Kotlin data used by the app.
+// Run :app:testDebugUnitTest --tests '*TechBaseSnapshotJsonTest' -PminiReferenceExport=true
+if (providers.gradleProperty("miniReferenceExport").orNull == "true") {
+    val referenceOutput = layout.buildDirectory.file("exports/mini-reference-v1.json")
+    tasks.withType<org.gradle.api.tasks.testing.Test>().configureEach {
+        if (name == "testDebugUnitTest") {
+            systemProperty("traksos.mini.snapshot.output", referenceOutput.get().asFile.absolutePath)
+            outputs.file(referenceOutput)
+            outputs.file(layout.buildDirectory.file("exports/mini-reference-v1.json.sha256"))
+            outputs.upToDateWhen { false }
+        }
+    }
+}

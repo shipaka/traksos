@@ -1,6 +1,7 @@
 // Карточка пользователя для администратора: всё о человеке и все действия над ним — по разделам.
 
 import { useEffect, useState } from 'react';
+import { MiniSubscriptionAdmin } from './miniCabinet.tsx';
 import { post, rub, fmtPhone, fmtTime } from '../api.ts';
 import { STATUS, SERVICES, LINE } from '../dict.ts';
 import {useAction,useMe,Back,RubInput,go} from '../ui.tsx';
@@ -56,7 +57,7 @@ export function AdminUser({ id }: { id: string }) {
         {c.performer && <span className="pill">{LINE[c.performer.line_status]}</span>}
       </div>
       <div className="scroll-x">{tabs.map(([k, n]) => <button key={k} className="chip" aria-pressed={tab === k} onClick={() => setTab(k)}>{n}</button>)}</div>
-      {tab==='profile'&&<ProfileTab key={scope+':profile'} c={c} reload={card.reload}/>}
+      {tab==='profile'&&<><ProfileTab key={scope+':profile'} c={c} reload={card.reload}/><MiniSubscriptionAdmin key={scope+':mini'} id={id}/></>}
       {tab === 'orders' && <OrdersTab c={c} />}
       {tab === 'cars' && <CarsTab c={c} />}
       {tab==='performer'&&c.performer&&<PerformerTab key={scope+':performer'} c={c} reload={card.reload}/>}

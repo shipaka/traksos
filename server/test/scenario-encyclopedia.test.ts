@@ -165,3 +165,15 @@ test('calendar training separates pending proposals, reservations and actual ava
   for(const role of ['insurer','service','inspection','courier','moderator','admin'] as const)
     assert.equal(allowedScenario(role,'calendar-reservation-conflict'),null);
 });
+
+test('garage trailer course separates live scope, recommendation and historical snapshot',()=>{
+  for(const role of ['owner','driver'] as const){
+    const item=allowedScenario(role,'garage-trailer-scope');assert.ok(item);
+    assert.equal(item.steps.length,3);
+    assert.match(item.steps[0].why,/актуальную сцепку/);
+    assert.match(item.steps[1].why,/тому же прицепу/);
+    assert.match(item.steps[2].why,/на момент оформления/);
+  }
+  for(const role of ['master','tow','service','insurer','inspection','courier','moderator','admin'] as const)
+    assert.equal(allowedScenario(role,'garage-trailer-scope'),null);
+});

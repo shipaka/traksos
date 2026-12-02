@@ -1,0 +1,7 @@
+# Iveco EDC / Renault Premium DXi — 2026-12-01
+
+40 selected Iveco EDC blink keys from https://www.truck-manuals.net/iveco-fault-codes/blink-codes-edc/; source header MS6.2 SW 5.x, secondary and generation not independently verified. Ambiguous printed 77 excluded rather than inferring 7.7. No lamp-status inference or conversion to SPN/FMI.
+
+18 distinct Renault observed report keys from https://www.truckspares365.co.uk/hub/wp-content/uploads/2022/08/Renault-Trucks-Premium-dxi-Engine-Control-Error-Codes-MID128.pdf, pages 1–4 visually inspected. DXi 11 MID 128, Basic+ 4x2 rigid MID 136, electronic air dryer MID 185. Duplicate PSID162 FMI2 counted once. Report-specific unknown symptoms retained as unknown, no inferred repair steps, no active/stored status or vehicle identifiers copied. Pages 5–6 screenshot service failed due to redirect; those entries excluded. This is a report example, not a complete OEM table. Keep PID/SID/PSID/PPID and MID/FMI fields distinct, with observed_report_mid_code export format.
+
+58 new keys, expected combined snapshot 2996, based on previous expected inventory, not runtime-verified. Two specialist source links, exact-match tests and journal. Source rights and OEM review required before production. No live I/O, server ingestion, merge or CI claims. Stacked on #407.
