@@ -10,6 +10,11 @@ on:
 permissions:
   contents: read
 
+# Superseded checks must not consume runners; independent PRs remain isolated.
+concurrency:
+  group: vps-release-guard-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   release-guards:
     runs-on: ubuntu-latest
