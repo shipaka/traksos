@@ -13,6 +13,7 @@
     "seed:sandbox": "tsx src/seedSandbox.ts",
     "import:dtc": "tsx src/ops/importObdex.ts",
     "check:dtc": "tsx src/ops/importObdex.ts --check",
+    "geocode:sto": "tsx src/ops/geocodeSto.ts",
     "check:mini-reference": "tsx src/ops/checkMiniReferenceSnapshot.ts"
   },
   "dependencies": {
