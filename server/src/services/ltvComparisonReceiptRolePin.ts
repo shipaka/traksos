@@ -4,15 +4,17 @@ import {createLtvReceiptExecution,type LtvReceiptExecutionAuthority,type LtvRece
 type Lane="reader"|"budget"|"guard";
 export type LtvReceiptRoleConfig=Readonly<{
   database:string;owner:string;app:string;reader:string;budget:string;guard:string;
+  systemIdentifier:string;databaseOid:string;postmasterStartedUs:string;
 }>;
 const names=(v:unknown):v is string=>typeof v==="string"&&/^[a-z][a-z0-9_]{0,62}$/.test(v)&&!v.startsWith("pg_")&&v!=="public";
 const inventory=[
   "ltv_security.read_ltv_comparison_receipt(text,bigint,text,text)",
   "ltv_security.reserve_ltv_receipt_budget(text,integer)",
   "ltv_security.acquire_ltv_receipt_slot(text)",
-  "ltv_security.holds_ltv_receipt_slot(text,integer)"
+  "ltv_security.holds_ltv_receipt_slot(text,integer)",
+  "ltv_security.matches_ltv_receipt_primary(text,text,text)"
 ] as const;
-const laneFunctions={reader:[inventory[0]],budget:[inventory[1]],guard:[inventory[2],inventory[3]]};
+const laneFunctions={reader:[inventory[0],inventory[4]],budget:[inventory[1],inventory[4]],guard:[inventory[2],inventory[3],inventory[4]]};
 const laneQueries:Record<Lane,Readonly<Record<string,number>>>={
   reader:{
     "select not pg_is_in_recovery() as primary":0,
@@ -47,7 +49,7 @@ select current_database()=$1 and session_user=$2 and current_user=$2
    and pg_catalog.has_schema_privilege(current_user,oid,'USAGE')
    and not pg_catalog.has_schema_privilege(current_user,oid,'CREATE')
    and not pg_catalog.has_schema_privilege(current_user,oid,'USAGE WITH GRANT OPTION'))
- and (select count(*)=4 from unnest($4::text[]) x(sig)
+ and (select count(*)=5 from unnest($4::text[]) x(sig)
    join pg_catalog.pg_proc p on p.oid=pg_catalog.to_regprocedure(x.sig)
    join ns on p.pronamespace=ns.oid
    where p.proowner=pg_catalog.to_regrole($3) and p.prosecdef and p.prokind='f'
@@ -64,11 +66,16 @@ select current_database()=$1 and session_user=$2 and current_user=$2
    when c.relkind='S' then pg_catalog.has_sequence_privilege(current_user,c.oid,'USAGE,SELECT,UPDATE')
    else false end) as ok
 `;
+const boundedDecimal=(v:unknown,min:bigint,max:bigint):v is string=>
+  typeof v==="string"&&/^-?[1-9][0-9]{0,18}$/.test(v)&&BigInt(v)>=min&&BigInt(v)<=max;
 function checkedConfig(config:LtvReceiptRoleConfig):LtvReceiptRoleConfig{
-  const {database,owner,app,reader,budget,guard}=config;
+  const {database,owner,app,reader,budget,guard,systemIdentifier,databaseOid,postmasterStartedUs}=config;
   if(![database,owner,app,reader,budget,guard].every(names)||
-    new Set([owner,app,reader,budget,guard]).size!==5)throw Error("invalid receipt role configuration");
-  return Object.freeze({database,owner,app,reader,budget,guard});
+    new Set([owner,app,reader,budget,guard]).size!==5||
+    !boundedDecimal(systemIdentifier,-9223372036854775808n,9223372036854775807n)||
+    !boundedDecimal(databaseOid,1n,4294967295n)||
+    !boundedDecimal(postmasterStartedUs,1n,9223372036854775807n))throw Error("invalid receipt role configuration");
+  return Object.freeze({database,owner,app,reader,budget,guard,systemIdentifier,databaseOid,postmasterStartedUs});
 }
 const blocked=()=>{throw Error("receipt database lane blocked");};
 
@@ -91,6 +98,10 @@ export function pinLtvReceiptLane(db:Db,lane:Lane,config:LtvReceiptRoleConfig):D
           const row=await raw.one<{ok:unknown}>(pinSql,
             [cfg.database,cfg[lane],cfg.owner,[...inventory],cfg.app,[...laneFunctions[lane]]]);
           if(row?.ok!==true)blocked();
+          const primary=await raw.one<{ok:unknown}>(
+            "select ltv_security.matches_ltv_receipt_primary($1,$2,$3) as ok",
+            [cfg.systemIdentifier,cfg.databaseOid,cfg.postmasterStartedUs]);
+          if(primary?.ok!==true)blocked();
         };
         await check();
         let active=true,failed=false;
