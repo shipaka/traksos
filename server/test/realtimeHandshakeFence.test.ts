@@ -356,3 +356,29 @@ test('persistent saturation closes the waiting socket without starting another c
     assert.equal(first.ws.readyState, WebSocket.OPEN);
   } finally { pending.resolve(null); await f.close(); }
 });
+
+test('invalid chat capability is rejected before ticket consumption', {timeout:5000}, async()=>{
+  const f=await fixture();
+  try{
+    assert.equal(await f.connect('ticket='+ticket+'&hints=1&hints=0').outcome,'closed');
+    assert.equal(await f.connect('ticket='+ticket+'&hints=unknown').outcome,'closed');
+    assert.equal(f.counts.consume,0);
+  }finally{await f.close();}
+});
+
+test('opted-in real socket receives chat hint while legacy socket retains full event', {timeout:5000}, async()=>{
+  const f=await fixture();
+  try{
+    const old=f.connect('ticket='+ticket);
+    assert.equal(await old.outcome,'hello');
+    const modern=f.connect('ticket='+ticket+'&hints=1');
+    assert.equal(await modern.outcome,'hello');
+    const oldEvent=new Promise<unknown>(resolve=>old.ws.once('message',raw=>resolve(JSON.parse(String(raw)))));
+    const newEvent=new Promise<unknown>(resolve=>modern.ws.once('message',raw=>resolve(JSON.parse(String(raw)))));
+    const orderId='d39d2600-f992-4d2d-99d8-04df29affc0a';
+    const event={type:'chat',message:{order_id:orderId,body:'private text'}};
+    f.hub.send([f.initial.id],event);
+    assert.deepEqual(await oldEvent,event);
+    assert.deepEqual(await newEvent,{type:'chat_hint',orderId});
+  }finally{await f.close();}
+});
