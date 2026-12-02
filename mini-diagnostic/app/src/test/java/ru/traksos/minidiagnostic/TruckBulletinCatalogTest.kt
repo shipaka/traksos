@@ -1,0 +1,364 @@
+package ru.traksos.minidiagnostic
+import org.junit.Assert.*
+import org.junit.Test
+class TruckBulletinCatalogTest {
+    @Test fun entriesUniqueAndSourced() {
+        val rows=TruckBulletinCatalog.entries
+        assertEquals(1903,rows.size)
+        assertEquals(rows.size,rows.map { it.family to it.code }.distinct().size)
+        assertTrue(rows.filter { it.family!=BulletinFamily.SCANIA_EMS_S6 && it.family!=BulletinFamily.KAMAZ_EDC7_BLINK && it.family!=BulletinFamily.WEICHAI_EDC17 && it.family!=BulletinFamily.WEICHAI_WISE15C && it.family!=BulletinFamily.SINOTRUK_MC_CHINA_VI && it.family!=BulletinFamily.EATON_FULLER_ADVANTAGE && it.family!=BulletinFamily.EATON_ULTRASHIFT_PLUS && it.family!=BulletinFamily.YAMZ_EDC7_NO_OBD && it.family!=BulletinFamily.YAMZ_EDC17_CAN && it.family!=BulletinFamily.MB_LEGACY_GS && it.family!=BulletinFamily.ALLISON_3000_4000_GEN5_6 && it.family!=BulletinFamily.DAF_AS_TRONIC_DAVIE_XD && it.family!=BulletinFamily.DAF_ZF_INTARDER_EST42 && it.family!=BulletinFamily.MAN_STONERIDGE_BASELINE_HIGHLINE && it.family!=BulletinFamily.DAF_EBS2_DAVIE_XD && it.family!=BulletinFamily.MAN_ZBR_SOURCE_TYPE && it.family!=BulletinFamily.DAF_DMCI_P_REFERENCE && it.family!=BulletinFamily.MAN_EDC7_SPN_PARTIAL && it.family!=BulletinFamily.MAN_EDC7_INJECTOR_PAIRS && it.family!=BulletinFamily.MAN_FFR_DISPLAY_TYPE && it.family!=BulletinFamily.IVECO_EDC_BLINK_MS62_REFERENCE && it.family!=BulletinFamily.RENAULT_PREMIUM_DXI11_2009_ENGINE_OBS && it.family!=BulletinFamily.RENAULT_PREMIUM_2009_EBS_BASIC_OBS && it.family!=BulletinFamily.RENAULT_PREMIUM_2009_AIR_DRYER_OBS && it.family!=BulletinFamily.DONGFENG_D310_CUMMINS_CHINA_IV && it.family!=BulletinFamily.WEICHAI_WISE10_EXTENDED && it.family!=BulletinFamily.WEICHAI_WISE13A_EXTENDED && it.family!=BulletinFamily.FAST_AMT_EXTENDED && it.family!=BulletinFamily.YUCHAI_CE108_REFERENCE && it.family!=BulletinFamily.YUCHAI_DELPHI_REFERENCE && it.family!=BulletinFamily.YUCHAI_ECI_REFERENCE && it.family!=BulletinFamily.SHACMAN_ECAS_NBR_REFERENCE && it.family!=BulletinFamily.SHACMAN_ABS_NBR_REFERENCE && it.family!=BulletinFamily.SHACMAN_EBS_NBR_REFERENCE && it.family!=BulletinFamily.SHACMAN_GATEWAY_NBR_REFERENCE && it.family!=BulletinFamily.SHACMAN_IC_NBR_REFERENCE && it.family!=BulletinFamily.SHACMAN_VCU_NBR_REFERENCE && it.family!=BulletinFamily.SHACMAN_BRAKE_BOOSTER_NBR_REFERENCE && it.family!=BulletinFamily.SHACMAN_DMS_NBR_REFERENCE }.all { it.source.startsWith("https://static.nhtsa.gov/") })
+        assertEquals(146,rows.count { it.family==BulletinFamily.SCANIA_EMS_S6 })
+    }
+    @Test fun scaniaOldCodesDoNotConvertAcrossFormats() {
+        val c=TruckBulletinCatalog
+        assertNotNull(c.lookup(BulletinFamily.SCANIA_EMS_S6,"4102"))
+        assertNull(c.lookup(BulletinFamily.SCANIA_EMS_S6,"83"))
+        assertNull(c.lookup(BulletinFamily.SCANIA_EMS_S6,"SPN 4102 FMI 0"))
+        assertNull(c.lookup(BulletinFamily.SCANIA_EMS_S6,"4103"))
+        assertNull(c.lookup(BulletinFamily.VOLVO_ISHIFT_CD,"4102"))
+    }
+    @Test fun scaniaRangesKeepScopeAndAmbiguity() {
+        val c=TruckBulletinCatalog
+        val f=BulletinFamily.SCANIA_EMS_S6
+        assertTrue(c.lookup(f,"1100")!!.description.contains("оба"))
+        assertTrue(c.lookup(f,"c706")!!.description.contains("16-литровое"))
+        assertNull(c.lookup(f,"C707"))
+        assertNull(c.lookup(f,"ES00")) // unclear transcription
+        assertNull(c.lookup(f,"0")) // no fault
+        assertNull(c.lookup(f,"58")) // flash code is not ECU DTC
+        assertNull(c.lookup(BulletinFamily.WEICHAI_EDC17,"C706"))
+    }
+    @Test fun yamzAndMercedesKeepOriginalCodeFormat() {
+        val c=TruckBulletinCatalog
+        val y=BulletinFamily.YAMZ_EDC7_NO_OBD
+        val e=BulletinFamily.YAMZ_EDC17_CAN
+        val m=BulletinFamily.MB_LEGACY_GS
+        assertEquals(45,c.entries.count { it.family==y })
+        assertEquals(8,c.entries.count { it.family==e })
+        assertEquals(100,c.entries.count { it.family==m })
+        assertNotNull(c.lookup(y,"1-1-2 SPN 190 FMI 12"))
+        assertNull(c.lookup(y,"SPN 190 FMI 12"))
+        assertNull(c.lookup(y,"1-1-2"))
+        assertTrue(c.lookup(y,"1-1-6 SPN 970 FMI 4")!!.description.contains("превышение"))
+        assertNotNull(c.lookup(e,"U0076 SPN 522003 FMI 12"))
+        assertNull(c.lookup(e,"U0076"))
+        assertNotNull(c.lookup(m,"0160"))
+        assertNull(c.lookup(m,"160"))
+        assertNull(c.lookup(m,"GS 05"))
+        assertNull(c.lookup(m,"1080"))
+        assertFalse(TruckCatalog.liveReadAllowed())
+    }
+    @Test fun cumminsSourceAddressAndAllisonLiteralCodes() {
+        val c=TruckBulletinCatalog
+        val net=BulletinFamily.CUMMINS_J1939_IK1200101
+        val allison=BulletinFamily.ALLISON_3000_4000_GEN5_6
+        assertEquals(2,c.entries.count { it.family==net })
+        assertEquals(77,c.entries.count { it.family==allison })
+        assertTrue(c.lookup(net,"SA 0 SPN 639 FMI 9")!!.description.contains("285"))
+        assertNull(c.lookup(net,"SPN 639 FMI 9"))
+        assertNull(c.lookup(net,"SA 3 SPN 639 FMI 9"))
+        assertNotNull(c.lookup(allison,"c1312"))
+        assertNotNull(c.lookup(allison,"P077F"))
+        assertNull(c.lookup(allison,"P077E"))
+        assertNull(c.lookup(allison,"P077F-00"))
+        assertNull(c.lookup(BulletinFamily.MB_LEGACY_GS,"P077F"))
+    }
+    @Test fun dafLegacyZfCodesStayInTheirOwnNamespace(){
+        val c=TruckBulletinCatalog
+        val a=BulletinFamily.DAF_AS_TRONIC_DAVIE_XD
+        val i=BulletinFamily.DAF_ZF_INTARDER_EST42
+        assertEquals(60,c.entries.count{it.family==a})
+        assertEquals(37,c.entries.count{it.family==i})
+        assertTrue(c.lookup(a,"3117")!!.description.contains("обучение"))
+        assertTrue(c.lookup(i,"72-16")!!.description.contains("Перенапряжение"))
+        assertNull(c.lookup(a,"SPN 190 FMI 0"))
+        assertNull(c.lookup(i,"7216"))
+        assertNull(c.lookup(i,"SPN 72 FMI 16"))
+        assertNull(c.lookup(i,"3117"))
+        assertNull(c.lookup(a,"72-16"))
+        assertNull(c.lookup(a,"3099")) // text extraction groups adjacent rows; deferred
+        assertFalse(TruckCatalog.liveReadAllowed())
+    }
+    @Test fun manPanelAndDafBrakeStaySeparate(){
+        val c=TruckBulletinCatalog
+        val m=BulletinFamily.MAN_STONERIDGE_BASELINE_HIGHLINE
+        val d=BulletinFamily.DAF_EBS2_DAVIE_XD
+        assertEquals(32,c.entries.count{it.family==m})
+        assertEquals(84,c.entries.count{it.family==d})
+        assertTrue(c.lookup(m,"SPN 00168 FMI 1")!!.description.contains("Повышенное"))
+        assertTrue(c.lookup(m,"SPN 00168 FMI 2")!!.description.contains("Пониженное"))
+        assertNull(c.lookup(m,"SPN 168 FMI 1"))
+        assertNull(c.lookup(m,"SPN 00168 FMI 0"))
+        assertNull(c.lookup(m,"SPN 08125 FMI 4"))
+        assertTrue(c.lookup(d,"24-48")!!.description.contains("Задний левый"))
+        assertTrue(c.lookup(d,"43-75")!!.description.contains("прицепом"))
+        assertNull(c.lookup(d,"24-43"))
+        assertNull(c.lookup(d,"SPN 24 FMI 48"))
+        assertNull(c.lookup(m,"24-48"))
+        assertFalse(TruckCatalog.liveReadAllowed())
+    }
+    @Test fun zbrTypeAndDmciPCodesAreNotGenericFmi(){
+        val c=TruckBulletinCatalog
+        val z=BulletinFamily.MAN_ZBR_SOURCE_TYPE
+        val d=BulletinFamily.DAF_DMCI_P_REFERENCE
+        assertEquals(69,c.entries.count{it.family==z})
+        assertEquals(25,c.entries.count{it.family==d})
+        assertTrue(c.lookup(z,"SPN 04400 TYPE 6")!!.description.contains("питание"))
+        assertNull(c.lookup(z,"SPN 04400 FMI 6"))
+        assertNull(c.lookup(z,"SPN 4400 TYPE 6"))
+        assertNull(c.lookup(z,"SPN 06027 TYPE 8")) // no type in source row
+        assertNull(c.lookup(z,"SPN 05600 TYPE 0")) // ambiguous no-fault/control-unit status
+        assertNotNull(c.lookup(z,"SPN 06022 TYPE 4"))
+        assertNotNull(c.lookup(d,"P0087"))
+        assertNull(c.lookup(d,"P0087-00"))
+        assertNull(c.lookup(BulletinFamily.DAF_EBS2_DAVIE_XD,"P0087"))
+        assertFalse(TruckCatalog.liveReadAllowed())
+    }
+    @Test fun manEdc7PartialAndExactAndFfrAreSeparate(){
+        val c=TruckBulletinCatalog
+        val s=BulletinFamily.MAN_EDC7_SPN_PARTIAL
+        val e=BulletinFamily.MAN_EDC7_INJECTOR_PAIRS
+        val f=BulletinFamily.MAN_FFR_DISPLAY_TYPE
+        assertEquals(78,c.entries.count{it.family==s})
+        assertEquals(12,c.entries.count{it.family==e})
+        // MAN package: 78 component keys + 12 injector pairs + 18 FFR keys.
+        assertEquals(18,ManEdcFfrReference.entries.count{it.family==f})
+        assertEquals(18,c.entries.count{it.family==f})
+        assertTrue(c.lookup(s,"SPN 175")!!.description.contains("Неоднозначная"))
+        assertNull(c.lookup(s,"SPN 175 FMI 0"))
+        assertTrue(c.lookup(e,"SPN 651 FMI 4")!!.description.contains("разрыв"))
+        assertNull(c.lookup(e,"SPN 651 FMI 5"))
+        assertNull(c.lookup(e,"SPN 651"))
+        assertNotNull(c.lookup(f,"FFR 00033 03"))
+        assertNull(c.lookup(f,"FFR 33 03"))
+        assertNull(c.lookup(f,"FFR 00033"))
+        assertNull(c.lookup(f,"SPN 33 FMI 3"))
+        assertFalse(TruckCatalog.liveReadAllowed())
+        assertTrue(TruckReferenceExport.rows().filter{it.family=="bulletin:MAN_EDC7_SPN_PARTIAL"}.all{it.format=="spn_component_only"})
+    }
+    @Test fun ivecoBlinkAndRenaultObservedCodeFormats(){
+        val c=TruckBulletinCatalog
+        val b=BulletinFamily.IVECO_EDC_BLINK_MS62_REFERENCE
+        val e=BulletinFamily.RENAULT_PREMIUM_DXI11_2009_ENGINE_OBS
+        val s=BulletinFamily.RENAULT_PREMIUM_2009_EBS_BASIC_OBS
+        val a=BulletinFamily.RENAULT_PREMIUM_2009_AIR_DRYER_OBS
+        assertEquals(40,c.entries.count{it.family==BulletinFamily.IVECO_EDC_BLINK_MS62_REFERENCE})
+        assertEquals(4,c.entries.count{it.family==BulletinFamily.RENAULT_PREMIUM_DXI11_2009_ENGINE_OBS})
+        assertEquals(12,c.entries.count{it.family==BulletinFamily.RENAULT_PREMIUM_2009_EBS_BASIC_OBS})
+        assertEquals(2,c.entries.count{it.family==BulletinFamily.RENAULT_PREMIUM_2009_AIR_DRYER_OBS})
+        assertNotNull(c.lookup(b,"5.6"))
+        assertNull(c.lookup(b,"7.7")) // source ambiguous 77
+        assertNull(c.lookup(b,"56"))
+        assertNotNull(c.lookup(e,"MID 128 PSID 162 FMI 2"))
+        assertNull(c.lookup(e,"MID 128 SID 162 FMI 2"))
+        assertNull(c.lookup(e,"MID 136 SID 231 FMI 2"))
+        assertNotNull(c.lookup(s,"MID 136 SID 231 FMI 2"))
+        assertNull(c.lookup(s,"MID 136 SID 67 FMI 2"))
+        assertTrue(c.lookup(s,"MID 136 SID 67 FMI 14")!!.description.contains("не уточнён"))
+        assertNotNull(c.lookup(a,"MID 185 PPID 306 FMI 0"))
+        assertNull(c.lookup(a,"MID 185 PID 306 FMI 0"))
+        assertNull(c.lookup(a,"MID 185 PPID 305 FMI 0")) // page image unavailable
+        assertTrue(TruckReferenceExport.rows().filter{it.family.startsWith("bulletin:RENAULT_PREMIUM_")}.all{it.format=="observed_report_mid_code"})
+    }
+    @Test fun dongfengChinaIvRetainsAllThreeFields(){
+        val c=TruckBulletinCatalog
+        val f=BulletinFamily.DONGFENG_D310_CUMMINS_CHINA_IV
+        assertEquals(153,c.entries.count{it.family==f})
+        assertNotNull(c.lookup(f,"FC 197 SPN 111 FMI 18"))
+        assertNull(c.lookup(f,"FC 197 SPN 111 FMI 1"))
+        assertNull(c.lookup(f,"SPN 111 FMI 18"))
+        assertNull(c.lookup(f,"FC 197"))
+        assertTrue(c.lookup(f,"FC 122 SPN 102 FMI 3")!!.description.contains("противоречив"))
+        assertNotNull(c.lookup(f,"FC 2371 SPN 1074 FMI 3"))
+        assertNull(c.lookup(f,"FC 2371 SPN 1074 FMI 4"))
+        assertNull(c.lookup(BulletinFamily.CUMMINS_J1939_IK1200101,"FC 285 SPN 639 FMI 9"))
+        assertTrue(TruckReferenceExport.rows().filter{it.family=="bulletin:DONGFENG_D310_CUMMINS_CHINA_IV"}.all{it.format=="manufacturer_fc_spn_fmi"})
+    }
+    @Test fun chineseExtendedDtcKeepsSuffixAndFamily(){
+        val c=TruckBulletinCatalog
+        val w=BulletinFamily.WEICHAI_WISE10_EXTENDED
+        val a=BulletinFamily.WEICHAI_WISE13A_EXTENDED
+        val f=BulletinFamily.FAST_AMT_EXTENDED
+        assertEquals(60,c.entries.count{it.family==w})
+        assertEquals(36,c.entries.count{it.family==a})
+        // Original FAST source contributes 18; the next source adds 36.
+        assertEquals(18,ChineseExtendedDtcReference.entries.count{it.family==f})
+        assertEquals(54,c.entries.count{it.family==f})
+        assertNotNull(c.lookup(w,"p0645f0 SPN 519701 FMI 5"))
+        assertNull(c.lookup(w,"P0645 SPN 519701 FMI 5"))
+        assertNull(c.lookup(w,"SPN 519701 FMI 5"))
+        assertTrue(c.lookup(a,"P007A84 SPN 8488 FMI 4")!!.description.contains("противоречиво"))
+        assertNull(c.lookup(w,"P007A84 SPN 8488 FMI 4"))
+        assertNotNull(c.lookup(f,"P1A030A SPN 522331 FMI 5"))
+        assertNull(c.lookup(f,"P1A030A SPN 522331 FMI 4"))
+        assertNull(c.lookup(f,"P1A0312 SPN 522332 FMI 20"))
+        assertNull(c.lookup(BulletinFamily.WEICHAI_EDC17,"P0645F0 SPN 519701 FMI 5"))
+        assertTrue(TruckReferenceExport.rows().filter{it.family in setOf("bulletin:WEICHAI_WISE10_EXTENDED","bulletin:WEICHAI_WISE13A_EXTENDED","bulletin:FAST_AMT_EXTENDED")}.all{it.format=="extended_dtc_spn_fmi"})
+    }
+    @Test fun yuchaiEcasFastExactSourceKeys(){
+        val c=TruckBulletinCatalog
+        val ce=BulletinFamily.YUCHAI_CE108_REFERENCE
+        val de=BulletinFamily.YUCHAI_DELPHI_REFERENCE
+        val ei=BulletinFamily.YUCHAI_ECI_REFERENCE
+        val ec=BulletinFamily.SHACMAN_ECAS_NBR_REFERENCE
+        val f=BulletinFamily.FAST_AMT_EXTENDED
+        assertEquals(36,c.entries.count{it.family==ce})
+        assertEquals(18,c.entries.count{it.family==de})
+        assertEquals(18,c.entries.count{it.family==ei})
+        assertEquals(36,c.entries.count{it.family==ec})
+        assertEquals(54,c.entries.count{it.family==f})
+        assertTrue(c.lookup(ce,"P0269 SPN 5360 FMI 13")!!.description.contains("четырёхцилиндрового"))
+        assertNull(c.lookup(de,"P0269 SPN 5360 FMI 13"))
+        assertNotNull(c.lookup(de,"P00BA SPN 1442 FMI 17"))
+        assertNotNull(c.lookup(ei,"P016B SPN 4236 FMI 0"))
+        assertNull(c.lookup(ei,"P016B SPN 4236 FMI 1"))
+        assertNotNull(c.lookup(ec,"P0302C9 SPN 713 FMI 3"))
+        assertNull(c.lookup(ec,"P0102C9 SPN 713 FMI 1"))
+        assertNotNull(c.lookup(f,"P1A0312 SPN 522333 FMI 5"))
+        assertNotNull(c.lookup(f,"P1A0326 SPN 522329 FMI 22"))
+        assertNull(c.lookup(f,"P1A0326 SPN 522329 FMI 5"))
+        assertTrue(TruckReferenceExport.rows().filter{it.family=="bulletin:YUCHAI_CE108_REFERENCE"}.all{it.format=="manufacturer_dtc_spn_fmi"})
+    }
+    @Test fun shacmanBrakeFamiliesPreserveFullCodeAndSource(){
+        val c=TruckBulletinCatalog
+        val abs=BulletinFamily.SHACMAN_ABS_NBR_REFERENCE
+        val ebs=BulletinFamily.SHACMAN_EBS_NBR_REFERENCE
+        assertEquals(74,c.entries.count{it.family==abs})
+        assertEquals(54,c.entries.count{it.family==ebs})
+        assertNotNull(c.lookup(abs,"C101011 SPN 795 FMI 6"))
+        assertNull(c.lookup(abs,"C101011 SPN 795 FMI 4"))
+        assertNull(c.lookup(abs,"C1010 SPN 795 FMI 6"))
+        assertTrue(c.lookup(abs,"C103A1A SPN 792 FMI 6")!!.description.contains("сверки"))
+        assertNotNull(c.lookup(abs,"U300617 SPN 627 FMI 3"))
+        assertNotNull(c.lookup(ebs,"B1C0100 SPN 412 FMI 0"))
+        assertNull(c.lookup(abs,"B1C0100 SPN 412 FMI 0"))
+        assertNull(c.lookup(ebs,"B1C8A00 SPN 35484 FMI 0"))
+        assertTrue(c.lookup(ebs,"B178B00 SPN 35735 FMI 0")!!.source.endsWith("?pg=2"))
+        assertTrue(TruckReferenceExport.rows().filter{it.family in setOf("bulletin:SHACMAN_ABS_NBR_REFERENCE","bulletin:SHACMAN_EBS_NBR_REFERENCE")}.all{it.format=="extended_dtc_spn_fmi"})
+    }
+    @Test fun shacmanElectronicsExactKeysAndIndependentFamilies(){
+        val c=TruckBulletinCatalog
+        val g=BulletinFamily.SHACMAN_GATEWAY_NBR_REFERENCE
+        val i=BulletinFamily.SHACMAN_IC_NBR_REFERENCE
+        val v=BulletinFamily.SHACMAN_VCU_NBR_REFERENCE
+        val b=BulletinFamily.SHACMAN_BRAKE_BOOSTER_NBR_REFERENCE
+        val d=BulletinFamily.SHACMAN_DMS_NBR_REFERENCE
+        assertEquals(18,c.entries.count{it.family==BulletinFamily.SHACMAN_GATEWAY_NBR_REFERENCE})
+        assertEquals(31,c.entries.count{it.family==BulletinFamily.SHACMAN_IC_NBR_REFERENCE})
+        assertEquals(17,c.entries.count{it.family==BulletinFamily.SHACMAN_VCU_NBR_REFERENCE})
+        assertEquals(18,c.entries.count{it.family==BulletinFamily.SHACMAN_BRAKE_BOOSTER_NBR_REFERENCE})
+        assertEquals(12,c.entries.count{it.family==BulletinFamily.SHACMAN_DMS_NBR_REFERENCE})
+        assertNotNull(c.lookup(g,"U100000 SPN 521016 FMI 20"))
+        assertNull(c.lookup(g,"U100000 SPN 521016 FMI 21"))
+        assertNull(c.lookup(g,"U1000 SPN 521016 FMI 20"))
+        assertNotNull(c.lookup(i,"U100710 SPN 521009 FMI 17"))
+        assertTrue(c.lookup(i,"U100710 SPN 521009 FMI 17")!!.source.endsWith("?pg=2"))
+        assertNull(c.lookup(i,"B110003 SPN 521069 FMI 1"))
+        assertNull(c.lookup(v,"P150005 SPN 521051 FMI 13")) // awaiting approval in source
+        assertNotNull(c.lookup(v,"P150006 SPN 589 FMI 19"))
+        assertNotNull(c.lookup(b,"P1A0505 SPN 522362 FMI 5"))
+        assertNull(c.lookup(BulletinFamily.SHACMAN_EBS_NBR_REFERENCE,"P1A0505 SPN 522362 FMI 5"))
+        assertNotNull(c.lookup(d,"U100F08 SPN 524174 FMI 9"))
+        assertNull(c.lookup(g,"U100F08 SPN 524174 FMI 9"))
+        assertTrue(TruckReferenceExport.rows().filter{it.family in setOf("bulletin:SHACMAN_GATEWAY_NBR_REFERENCE","bulletin:SHACMAN_IC_NBR_REFERENCE","bulletin:SHACMAN_VCU_NBR_REFERENCE","bulletin:SHACMAN_BRAKE_BOOSTER_NBR_REFERENCE","bulletin:SHACMAN_DMS_NBR_REFERENCE")}.all{it.format=="extended_dtc_spn_fmi"})
+    }
+    @Test fun oemIndexDoesNotClaimVehicleCoverage() {
+        assertEquals(6,TruckOemSourceIndex.entries.size)
+        assertTrue(TruckOemSourceIndex.entries.all { r -> TruckCatalog.candidates.any { it.maker==r.maker } })
+        assertNull(TruckOemSourceIndex.find("КамАЗ"))
+        assertFalse(TruckCatalog.liveReadAllowed())
+    }
+    @Test fun kamazBlinkCodesPreserveSeparatorsAndAmbiguity() {
+        val c=TruckBulletinCatalog
+        assertEquals(120,c.entries.count { it.family==BulletinFamily.KAMAZ_EDC7_BLINK })
+        assertTrue(c.lookup(BulletinFamily.KAMAZ_EDC7_BLINK,"2-2-1")!!.description.contains("двух"))
+        assertNull(c.lookup(BulletinFamily.KAMAZ_EDC7_BLINK,"221"))
+        assertNull(c.lookup(BulletinFamily.SCANIA_EMS_S6,"2-2-1"))
+    }
+    @Test fun expandedKamazAndWeichaiKeysStayScoped() {
+        val c=TruckBulletinCatalog
+        val kam=BulletinFamily.KAMAZ_EDC7_BLINK
+        val edc=BulletinFamily.WEICHAI_EDC17
+        val wise=BulletinFamily.WEICHAI_WISE15C
+        assertEquals(165,c.entries.count { it.family==edc })
+        assertEquals(102,c.entries.count { it.family==wise })
+        assertTrue(c.lookup(kam,"1-1-4")!!.description.contains("либо"))
+        assertTrue(c.lookup(kam,"5-3-1")!!.description.contains("4"))
+        assertNull(c.lookup(kam,"5-2-1")) // test activity, not fault
+        assertNull(c.lookup(kam,"1-4-9"))
+        assertNotNull(c.lookup(edc,"122 P0335 SPN 4203 FMI 12"))
+        assertNull(c.lookup(edc,"P0335 SPN 4203 FMI 12"))
+        assertNotNull(c.lookup(wise,"P0524 SPN 100 FMI 17"))
+        assertNull(c.lookup(wise,"P0524 SPN 100 FMI 18"))
+        assertNull(c.lookup(edc,"P0524 SPN 100 FMI 17"))
+        assertFalse(TruckCatalog.liveReadAllowed())
+    }
+    @Test fun weichaiExpansionPreservesContradictionsAndCompositeKeys(){
+        val c=TruckBulletinCatalog
+        val e=BulletinFamily.WEICHAI_EDC17
+        val w=BulletinFamily.WEICHAI_WISE15C
+        assertTrue(c.lookup(e,"142 P0202 SPN 1414 FMI 5")!!.description.contains("порядок работы 5"))
+        assertTrue(c.lookup(e,"212 P1047 SPN 520289 FMI 4")!!.description.contains("противоречие"))
+        assertNull(c.lookup(e,"223 SPN 597 FMI 7")) // missing P-code in source, not a complete composite key
+        assertTrue(c.lookup(w,"P0192 SPN 157 FMI 18")!!.description.contains("прерывании"))
+        assertTrue(c.lookup(w,"P0562 SPN 168 FMI 0")!!.description.contains("противоречие"))
+        assertNull(c.lookup(w,"P0192 SPN 157 FMI 4"))
+        assertNull(c.lookup(w,"P0202 SPN 1414 FMI 5"))
+        assertNull(c.lookup(e,"P0192 SPN 157 FMI 18"))
+        assertNotNull(c.lookup(e,"234 P0101 SPN 1694 FMI 18"))
+        assertNull(c.lookup(e,"234 P0101 SPN 1694 FMI 19"))
+    }
+    @Test fun chineseCompositeKeysKeepAllComponents() {
+        val c=TruckBulletinCatalog
+        val a=c.lookup(BulletinFamily.WEICHAI_EDC17,"111 P0607 SPN 520201 FMI 19")
+        val b=c.lookup(BulletinFamily.WEICHAI_EDC17,"111 P0607 SPN 522058 FMI 19")
+        assertNotNull(a);assertNotNull(b);assertNotEquals(a!!.description,b!!.description)
+        assertNull(c.lookup(BulletinFamily.WEICHAI_EDC17,"111 P0607"))
+        assertNull(c.lookup(BulletinFamily.WEICHAI_WISE15C,"111 P0607 SPN 520201 FMI 19"))
+        assertNotNull(c.lookup(BulletinFamily.WEICHAI_WISE15C,"P250C SPN 98 FMI 4"))
+        assertNull(c.lookup(BulletinFamily.WEICHAI_WISE15C,"P250C SPN 98 FMI 3"))
+        assertNotNull(c.lookup(BulletinFamily.SINOTRUK_MC_CHINA_VI,"P20DD SPN 524003 FMI 1"))
+        assertNull(c.lookup(BulletinFamily.SINOTRUK_MC_CHINA_VI,"P20DD"))
+    }
+    @Test fun scrBulletinKeepsExactPairAndFcAsReferenceOnly(){
+        val c=TruckBulletinCatalog
+        val e=BulletinFamily.NAVISTAR_SCR_IK0700079
+        assertEquals(8,c.entries.count{it.family==e})
+        assertTrue(c.lookup(e,"SPN 3364 FMI 10")!!.description.contains("4277"))
+        assertTrue(c.lookup(e,"SPN 3363 FMI 16")!!.description.contains("1713"))
+        assertTrue(c.lookup(e,"SPN 3364 FMI 18")!!.description.contains("3867"))
+        assertTrue(c.lookup(e,"SPN 3364 FMI 4")!!.description.contains("1685"))
+        assertFalse(c.lookup(e,"SPN 3516 FMI 10")!!.description.contains("4277"))
+        assertNull(c.lookup(e,"FC 4277"))
+        assertNull(c.lookup(e,"SPN 3364 FMI 11"))
+        assertNull(c.lookup(BulletinFamily.VOLVO_US17_US20,"SPN 3364 FMI 10"))
+    }
+    @Test fun eatonFc13UsesSeparateManualEditions(){
+        val c=TruckBulletinCatalog
+        for(f in listOf(BulletinFamily.EATON_FULLER_ADVANTAGE,BulletinFamily.EATON_ULTRASHIFT_PLUS)){
+            assertTrue(c.lookup(f,"FC 13 FMI 8")!!.description.contains("нейтрали"))
+            assertTrue(c.lookup(f,"FC 13 FMI 11")!!.description.contains("не получает"))
+            assertNull(c.lookup(f,"FC 13 FMI 9"))
+            assertNull(c.lookup(f,"SPN 751 FMI 8"))
+        }
+        assertNull(c.lookup(BulletinFamily.WEICHAI_EDC17,"FC 13 FMI 8"))
+    }
+    @Test fun suffixRequired() {
+        val c=TruckBulletinCatalog
+        assertNotNull(c.lookup(BulletinFamily.VOLVO_US17_US20," p207f-00 "))
+        assertNull(c.lookup(BulletinFamily.VOLVO_US17_US20,"P207F"))
+        assertNull(c.lookup(BulletinFamily.VOLVO_US17_US20,"P207F-01"))
+    }
+    @Test fun controllerAndGenerationMustMatch() {
+        val c=TruckBulletinCatalog
+        assertNotNull(c.lookup(BulletinFamily.DETROIT_MCM_GHG17,"SPN 1231 FMI 9"))
+        assertNull(c.lookup(BulletinFamily.DETROIT_CPC_GHG17,"SPN 1231 FMI 9"))
+        assertNull(c.lookup(BulletinFamily.DETROIT_MCM_GHG17,"SPN 3216 FMI 3"))
+    }
+    @Test fun legacyCodeNotConvertedToSpn() {
+        val c=TruckBulletinCatalog
+        assertNotNull(c.lookup(BulletinFamily.VOLVO_ISHIFT_CD,"MID 130 PID 160 FMI 2"))
+        assertNull(c.lookup(BulletinFamily.VOLVO_ISHIFT_CD,"SPN 160 FMI 2"))
+        assertFalse(TruckCatalog.liveReadAllowed())
+    }
+}
