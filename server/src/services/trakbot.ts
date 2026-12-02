@@ -7,12 +7,16 @@ import { resolveGuideDestination } from './trakbotGuide.ts';
 import { canUseGroundedAi, groundedAiAnswer, neutralAiAnswer } from './trakbotAi.ts';
 import { offlineSmallTalk } from './trakbotOfflineTalk.ts';
 import { isDeferredScopedDtc } from '../domain/sharedDtcCatalog.ts';
+import { hasTruckDtcMarker,lookupTruckDtc,composeTruckDtcReply } from './trakbotSharedDtc.ts';
 
 export interface VehicleContext {
   make?: string;
   model?: string;
   year?: number;
   ecu?: string;
+  kind?: 'truck'|'trailer';
+  variant?: string;
+  generation?: string;
 }
 
 type Dtc = {
@@ -177,7 +181,9 @@ export class TrakBotService {
       await q.query('insert into trakbot_request_attempts(user_id) values($1)', [user.id]);
       return current.generation;
     });
-    const codes = extractDtcCodes(message);
+    const truckRequest=hasTruckDtcMarker(message);
+    const truckResult=truckRequest?await lookupTruckDtc(this.db,user.roles,message,context):null;
+    const codes = truckRequest?[]:extractDtcCodes(message);
     const found = codes.length
       ? await this.db.query<Dtc>(
           "select code,protocol,make,title_en,title_ru,detail_ru,detail_en,source_url,review_state from diagnostic_codes where protocol='OBD2' and make='GENERIC' and ecu='' and code=any($1::text[])",
@@ -189,7 +195,7 @@ export class TrakBotService {
       [user.id],
     );
     const specialist = user.roles.some((r) => ['master','service','admin','moderator'].includes(r));
-    const isNavigationSafe = codes.length === 0 && !SPN_PATTERN.test(message) && !/\bFMI\b/i.test(message);
+    const isNavigationSafe = !truckRequest && codes.length === 0 && !SPN_PATTERN.test(message) && !/\bFMI\b/i.test(message);
     let guide = isNavigationSafe ? resolveGuideDestination(message, user.roles) : null;
     if (guide?.destination.path === '/tech/codes' &&
         !user.roles.some((r) => ['admin','moderator'].includes(r))) {
@@ -201,11 +207,11 @@ export class TrakBotService {
       }
     }
     const previousQuestions = prior.map((r) => r.body);
-    const offlineReply = !guide && codes.length === 0
+    const offlineReply = !truckRequest && !guide && codes.length === 0
       ? offlineSmallTalk(message, previousQuestions) : null;
-    const deterministic = guide?.text ?? composeTrakBotReply(message, found, context, previousQuestions,
+    const deterministic = truckResult?composeTruckDtcReply(truckResult):guide?.text ?? composeTrakBotReply(message, found, context, previousQuestions,
       specialist ? 'specialist' : 'driver');
-    const llmEligible = !offlineReply && !guide && !nonGenericDtcContext(message, context) &&
+    const llmEligible = !truckRequest && !offlineReply && !guide && !nonGenericDtcContext(message, context) &&
       !/тормоз|рулев|подвес|brake|steer/i.test(message) &&
       canUseGroundedAi(allowAiProcessing, found, codes, context) &&
       !SPN_PATTERN.test(message) && !/\bFMI\b/i.test(message);
@@ -218,7 +224,7 @@ export class TrakBotService {
     };
     const generated = llmEligible
       ? await groundedAiAnswer(message, prior.map((r) => r.body), context, found, modelSettings)
-      : !offlineReply && !guide && !codes.length && allowAiProcessing
+      : !truckRequest && !offlineReply && !guide && !codes.length && allowAiProcessing
         ? await neutralAiAnswer(message, previousQuestions, modelSettings) : null;
     // Verified field experience is only attached for validated technicians and
     // a matching vehicle. Never use it as a universal repair instruction.
@@ -261,7 +267,7 @@ export class TrakBotService {
     const answer = (generated ?? deterministic) + caseNotes;
     const unsupported = SPN_PATTERN.test(message) || /\bFMI\b/i.test(message);
     const mismatch = nonGenericDtcContext(message, context);
-    const coverage = unsupported ? 'not_supported' : (mismatch && codes.length) ? 'mismatched_protocol'
+    const coverage = truckResult?(truckResult.status==='matched'?'shared_found':'not_supported'):unsupported ? 'not_supported' : (mismatch && codes.length) ? 'mismatched_protocol'
       : codes.length ? (codes.every((code) => found.some((row) => row.code === code)) ? 'generic_found' : 'partial_or_missing')
       : 'initial_triage';
     // Billing is deliberately disabled. No authorization or capture is made for an unverified answer.
