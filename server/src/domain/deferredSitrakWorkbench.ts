@@ -49,7 +49,8 @@ export function buildDeferredSitrakWorkbench(source:Buffer,registry:Buffer,evide
   }
   const workItems=rows.map(row=>{
     const proposals=(entriesByRow.get(row.sourceRow)??[]).map(e=>{
-      const code=norm(e.proposed.protocol,e.proposed.code);
+      const radixMatches=(e.proposed.protocol==='J1939'&&e.proposed.radix==='decimal')||(e.proposed.protocol==='UDS'&&e.proposed.radix==='hex');
+      const code=radixMatches?norm(e.proposed.protocol,e.proposed.code):null;
       const key=code===null?null:JSON.stringify([e.proposed.protocol,code]);
       const c=key===null?[]:canonical.get(key)??[];
       const s=key===null?[]:staging.get(key)??[];
