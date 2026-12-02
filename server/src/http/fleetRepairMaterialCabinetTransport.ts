@@ -5,6 +5,7 @@ import {bad,forbidden,conflict,type Ctx,type AuthUser} from './router.ts';
 import {FleetRepairCostCapability} from '../services/fleetRepairCostCapability.ts';
 import {FleetRepairMaterialCabinetBinding,type MaterialCabinetResolution} from '../services/fleetRepairMaterialCabinetBinding.ts';
 import type {MaterialCohortProviders} from '../services/fleetRepairMaterialCohortSnapshot.ts';
+import {readFleetRepairMaterialLiveSession,materialSessionFingerprint} from '../services/fleetRepairMaterialLiveSession.ts';
 
 const id=z.string().uuid().refine(v=>v===v.toLowerCase());
 const key=z.string().min(1).max(160).refine(v=>v===v.trim());
@@ -61,10 +62,13 @@ export function createMaterialCabinetTransport(db:Db,d:MaterialCabinetTransportD
     const context:Context=Object.freeze({actorId:actor.id,sessionDigest,operation,request:body?Object.freeze({...body}):null});
     if(await d.admit(context)!==true)throw forbidden();
     const get=async(q:Queryable)=>{
+      const before=await readFleetRepairMaterialLiveSession(q,actor,sessionDigest);
       const p=stamp.safeParse(await d.authorize(q,actor,context));
       if(!p.success||!owner(actor)||actor.id!==context.actorId||p.data.actorId!==context.actorId||
         p.data.sessionDigest!==sessionDigest||p.data.operation!==operation||p.data.expiresAtMs<=now())throw forbidden();
-      return p.data;
+      const after=await readFleetRepairMaterialLiveSession(q,actor,sessionDigest);
+      if(materialSessionFingerprint(before)!==materialSessionFingerprint(after)||after.expiresAtMs<=now())return changed();
+      return {grant:p.data,session:after};
     };
     const primary=async<T>(fn:(q:Queryable)=>Promise<T>)=>db.tx(async q=>{
       await q.query('set transaction isolation level repeatable read read only');
@@ -73,7 +77,9 @@ export function createMaterialCabinetTransport(db:Db,d:MaterialCabinetTransportD
     });
     const first=await primary(get);
     const check=async(q:Queryable)=>{
-      if(fingerprint(await get(q))!==fingerprint(first))return changed();
+      const current=await get(q);
+      if(fingerprint(current.grant)!==fingerprint(first.grant)||
+        materialSessionFingerprint(current.session)!==materialSessionFingerprint(first.session))return changed();
     };
     const result=operation==='capability'?
       await new FleetRepairCostCapability(db,async(q,a)=>{
@@ -88,10 +94,10 @@ export function createMaterialCabinetTransport(db:Db,d:MaterialCabinetTransportD
     // to the legacy report after denial, timeout or provider failure.
     await primary(async q=>{
       await check(q);
-      if(await d.disclose(q,actor,context,Object.freeze({...first}),result)!==true)throw forbidden();
+      if(await d.disclose(q,actor,context,Object.freeze({...first.grant}),result)!==true)throw forbidden();
       await check(q);
     });
-    if(!owner(actor)||actor.id!==context.actorId||first.expiresAtMs<=now())return changed();
+    if(!owner(actor)||actor.id!==context.actorId||Math.min(first.grant.expiresAtMs,first.session.expiresAtMs)<=now())return changed();
     return result;
   };
   return {report:(c:Ctx)=>run(c,'report'),capability:(c:Ctx)=>run(c,'capability')};
