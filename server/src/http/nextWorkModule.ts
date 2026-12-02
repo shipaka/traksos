@@ -6,6 +6,7 @@ import {NextWorkInviteEligibility,type InviteHintResidualPolicy} from '../servic
 import {NextWorkAccountAuthority,NextWorkVehicleAuthority} from '../services/nextWorkAccountAuthority.ts';
 import {NextWorkConsentBudgetRetention,type ConsentRetentionPolicy} from '../services/nextWorkConsentBudgetRetention.ts';
 import {NextWorkRegionalAuthority} from '../services/nextWorkRegionalAuthority.ts';
+import {NextWorkOrdinaryInviteProof,validOrdinaryInviteProofPolicy,type OrdinaryInviteProofPolicy} from '../services/nextWorkOrdinaryInviteProof.ts';
 import {NextWorkInviteConsent,NextWorkInviteConsentRead,NextWorkInviteConsentGate,
   type InviteConsentAuthority,type InviteConsentReadAuthority} from '../services/nextWorkInviteConsent.ts';
 import {NextWorkInviteHintBudget,type InviteHintBudgetPolicy} from '../services/nextWorkInviteHintBudget.ts';
@@ -20,6 +21,7 @@ export interface NextWorkModuleConfig{
   hintBudget:InviteHintBudgetPolicy;consentBudget:ConsentBudgetPolicy;
   retention:InviteHintBudgetRetentionPolicy;
   consentRetention?:ConsentRetentionPolicy;
+  ordinaryProof?:OrdinaryInviteProofPolicy;
 }
 export interface NextWorkModuleDeps{
   db:Db;auth:Pick<AuthService,'authenticate'>;
@@ -41,7 +43,8 @@ export function registerNextWorkModule(r:Router,d:NextWorkModuleDeps,raw:NextWor
     !/^[a-zA-Z0-9._-]{1,64}$/.test(raw.termsVersion)||!validConsentBudgetPolicy(raw.consentBudget)||
     typeof d.auth?.authenticate!=='function'||typeof d.consentAuthority?.permitsRead!=='function'||
     typeof d.consentAuthority?.permitsChange!=='function')return {kind:'disabled'} as const;
-  const hints=raw.hintsEnabled===true&&validHintBudget(raw.hintBudget)&&
+  const ordinaryProof=raw.ordinaryProof?Object.freeze({...raw.ordinaryProof}):undefined;
+  const hints=raw.hintsEnabled===true&&validOrdinaryInviteProofPolicy(ordinaryProof)&&validHintBudget(raw.hintBudget)&&
     Number.isSafeInteger(raw.completionWindowMs)&&raw.completionWindowMs>0&&raw.completionWindowMs<=86400000&&
     typeof d.remaining?.permits==='function'&&typeof d.now==='function';
   // Reject duplicate composition before mounting any route.
@@ -55,8 +58,9 @@ export function registerNextWorkModule(r:Router,d:NextWorkModuleDeps,raw:NextWor
     auth:d.auth,reader:new NextWorkInviteConsentRead(d.db,account,consentPolicy),
     writer:new NextWorkInviteConsent(d.db,account,consentPolicy),budget:consentBudget
   },{enabled:true,schemaReady:true,production:true,sandbox:false});
-  if(!hints)return {kind:'management_only',consentRetention} as const;
-  const region=new NextWorkRegionalAuthority(new NextWorkVehicleAuthority(d.remaining));
+  if(!hints||!validOrdinaryInviteProofPolicy(ordinaryProof))return {kind:'management_only',consentRetention} as const;
+  const ordinary=new NextWorkOrdinaryInviteProof(d.remaining,ordinaryProof);
+  const region=new NextWorkRegionalAuthority(new NextWorkVehicleAuthority(ordinary));
   const authority=new NextWorkInviteEligibility(new NextWorkInviteConsentGate(consentPolicy,region));
   const reader=new NextWorkExistingInviteHint(d.db,authority,{enabled:true,completionWindowMs:raw.completionWindowMs});
   registerNextWorkExistingInviteHintRoutes(r,{auth:d.auth,reader,
