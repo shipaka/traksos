@@ -4,7 +4,7 @@ export interface AuditControlPreflightOptions{
   enabled:boolean;sandbox:boolean;
   controlRole:string;revokerOwnerRole:string;readerOwnerRole:string;
 }
-const checks=['primary','roles','schema','tables','functions'] as const;
+const checks=['primary','roles','schema','tables','functions','definer_privileges','guards'] as const;
 type Check=typeof checks[number];
 export type AuditControlPreflightResult=
   {status:'checks_passed'}|{status:'blocked';checks:Check[]}|{status:'unavailable'};
@@ -27,12 +27,34 @@ tables as (
          (to_regprocedure('public.admin_audit_reconcile(text,uuid,uuid,bigint,text)'),'reader','s')
 ), funcs as (
   select p.*,e.kind,e.volatility from expected_functions e join pg_proc p on p.oid=e.proc_oid
+), columns as (
+  select t.oid,t.relname,a.attnum,a.attname from tables t join pg_attribute a on a.attrelid=t.oid
+  where a.attnum>0 and not a.attisdropped
+), column_policy as (
+  select r.oid as role_oid,c.oid as table_oid,c.attnum,p.privilege,
+    case when p.privilege='SELECT' then
+      (r.kind='reader' and ((c.relname='admin_audit_control' and c.attname in ('deployment','owner_id','generation'))
+        or (c.relname='admin_audit_control_receipt' and c.attname in ('deployment','owner_id','operation_id','previous_generation','new_generation','action','control_role'))
+        or (c.relname='admin_audit_revoker_binding' and c.attname in ('login_name','login_oid','deployment','owner_id','enabled'))))
+      or (r.kind='revoker' and ((c.relname='admin_audit_control' and c.attname in ('deployment','owner_id','generation','enabled'))
+        or (c.relname='admin_audit_revoker_binding' and c.attname in ('login_name','login_oid','deployment','owner_id','enabled'))))
+    when p.privilege='UPDATE' then r.kind='revoker' and ((c.relname='admin_audit_control' and c.attname in ('generation','enabled'))
+        or (c.relname='admin_audit_revoker_binding' and c.attname='enabled'))
+    when p.privilege='INSERT' then r.kind='revoker' and c.relname='admin_audit_control_receipt'
+        and c.attname in ('deployment','operation_id','owner_id','previous_generation','new_generation','action','control_role')
+    else false end as allowed
+  from roles r cross join columns c cross join (values ('SELECT'),('INSERT'),('UPDATE'),('REFERENCES')) p(privilege)
+  where r.kind in ('reader','revoker')
+), expected_guards(table_name,trigger_name,fn_name,trigger_type) as (
+  values ('admin_audit_control','admin_audit_control_guard_row','admin_audit_control_guard',27),
+    ('admin_audit_control','admin_audit_control_no_truncate','admin_audit_control_receipt_immutable',34),
+    ('admin_audit_control_receipt','admin_audit_control_receipt_no_change','admin_audit_control_receipt_immutable',58)
 )
 select not pg_is_in_recovery() as primary,
   ((select count(*)=3 from roles) and not exists (
     select 1 from roles r where r.rolsuper or r.rolcreaterole or r.rolcreatedb or r.rolreplication or r.rolbypassrls
       or r.rolcanlogin<>(r.kind='offline')
-      or exists (select 1 from pg_auth_members m where m.member=r.oid)
+      or exists (select 1 from pg_auth_members m where m.member=r.oid or m.roleid=r.oid)
   )) as roles,
   ((select count(*)=1 from ns) and not exists (
     select 1 from roles r cross join ns n
@@ -57,8 +79,28 @@ select not pg_is_in_recovery() as primary,
       or not exists(select 1 from roles r where r.kind='offline' and has_function_privilege(r.oid,f.oid,'EXECUTE')
         and not has_function_privilege(r.oid,f.oid,'EXECUTE WITH GRANT OPTION'))
       or exists(select 1 from aclexplode(coalesce(f.proacl,acldefault('f',f.proowner))) a
-        where a.grantee=0 and a.privilege_type='EXECUTE')
-  )) as functions
+        where a.privilege_type='EXECUTE' and (a.grantee<>f.proowner
+          and (a.is_grantable or not exists(select 1 from roles r where r.kind='offline' and r.oid=a.grantee))))
+  )) as functions,
+  ((select count(*)=4 from tables) and (select count(*)=3 from roles) and not exists (
+    select 1 from column_policy p where has_column_privilege(p.role_oid,p.table_oid,p.attnum,p.privilege) is distinct from p.allowed
+      or has_column_privilege(p.role_oid,p.table_oid,p.attnum,p.privilege||' WITH GRANT OPTION')
+  ) and not exists (
+    select 1 from roles r cross join tables t where r.kind in ('reader','revoker')
+      and has_table_privilege(r.oid,t.oid,'DELETE,TRUNCATE,TRIGGER,REFERENCES')
+  )) as definer_privileges,
+  (not exists (
+    select 1 from expected_guards e where not exists (
+      select 1 from tables t join pg_trigger g on g.tgrelid=t.oid join pg_proc p on p.oid=g.tgfoid
+        join ns n on p.pronamespace=n.oid
+      where t.relname=e.table_name and g.tgname=e.trigger_name and not g.tgisinternal
+        and g.tgenabled in ('O','A') and g.tgtype::integer=e.trigger_type
+        and g.tgqual is null and g.tgnargs=0 and g.tgattr::text='' and p.proname=e.fn_name
+    )
+  ) and not exists (
+    select 1 from tables t join pg_trigger g on g.tgrelid=t.oid
+    where not g.tgisinternal and not exists (select 1 from expected_guards e where e.table_name=t.relname and e.trigger_name=g.tgname)
+  )) as guards
 `;
 
 /** Offline diagnostic only; passing these checks does not authorize activation.
