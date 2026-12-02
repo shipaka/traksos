@@ -222,9 +222,9 @@ export function Sos() {
 function SosForAccount({userId}:{userId?:string}) {
   const [direction, setDirection] = useState<'master' | 'tow' | 'service' | null>(null);
   const options = [
-    { id: 'master', name: 'Выездной мастер', icon: '⚡', detail: 'Электрик, диагност, пневматика, отопители, шиномонтаж' },
-    { id: 'tow', name: 'Эвакуатор', icon: '↗', detail: 'Тягач, прицеп или сцепка — перевозка и подача' },
-    { id: 'service', name: 'Грузовая СТО', icon: '▤', detail: 'Найти сервис, записаться, согласовать ремонт' },
+    { id: 'master', name: 'Выездной мастер', icon: '⚡', scene: 'repair', detail: 'Электрик, диагност, пневматика, отопители, шиномонтаж' },
+    { id: 'tow', name: 'Эвакуатор', icon: null, scene: 'tow', detail: 'Тягач, прицеп или сцепка — перевозка и подача' },
+    { id: 'service', name: 'Грузовая СТО', icon: '▤', scene: 'service', detail: 'Найти сервис, записаться, согласовать ремонт' },
   ] as const;
   const specialties = [
     { href: '#/new/electric?sos=light', icon: '⚡', name: 'Электрик', note: 'Проводка, запуск, освещение' },
@@ -246,16 +246,17 @@ function SosForAccount({userId}:{userId?:string}) {
         <section className="client-sos-choices" aria-label="Направление помощи">
           {options.map((item) => (
             <button key={item.id} type="button" className="client-sos-choice" onClick={() => setDirection(item.id)}>
-              <span className="client-sos-choice-icon" aria-hidden="true">{item.icon}</span>
+              <span className="client-sos-choice-icon" aria-hidden="true">{item.icon ?? (
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M2 17v-4h11V8h5l4 5v4h-3m-4 0H8m5-4h9M4 13V7l7-3v5" />
+                  <circle cx="6" cy="17" r="2" /><circle cx="17" cy="17" r="2" />
+                </svg>
+              )}</span>
               <span><b>{item.name}</b><small>{item.detail}</small></span>
-              <span aria-hidden="true">↗</span>
+              <span aria-hidden="true">›</span>
+              <ApprovedServiceIllustration kind={item.scene} />
             </button>
           ))}
-          <a href="#/new/consult" className="client-sos-consult-link">
-            <span className="client-sos-choice-icon" aria-hidden="true">☏</span>
-            <span><b>Консультация</b><small>Помощь специалиста по телефону, без выезда</small></span>
-            <span aria-hidden="true">↗</span>
-          </a>
         </section>
       ) : (
         <section className="client-sos-selected">
@@ -283,7 +284,7 @@ function SosForAccount({userId}:{userId?:string}) {
           </>}
         </section>
       )}
-      {direction && <div className="client-sos-secondary"><span>Не знаете, кто нужен?</span><a href="#/new/consult">Консультация по телефону →</a></div>}
+      <div className="client-sos-secondary"><span>Не знаете, кто нужен?</span><a href="#/new/consult">Консультация по телефону ›</a></div>
       <MyPlace userId={userId} />
     </main>
   );
@@ -539,13 +540,16 @@ function NewOrderForAccount({service}:{service:string}) {
   const [geo, setGeo] = useState<{ lat: number; lng: number } | null>(null);
   const [geoState, setGeoState] = useState<'idle' | 'wait' | 'ok' | 'fail'>('idle');
   const [method, setMethod] = useState<'cash' | 'online' | 'invoice'>('online');
-  const [est, setEst] = useState<any>(null);
+  const [estimateResult, setEst] = useState<{ key: string; price: any } | null>(null);
   const [destination, setDestination] = useState(prefill.destination ?? '');
   const [cargo, setCargo] = useState<'tractor' | 'semitrailer' | 'coupling' | 'truck12' | 'bus' | 'special'>('tractor');
   const [loaded, setLoaded] = useState<'empty' | 'loaded' | 'adr'>('empty');
   const [driverOnSite, setDriverOnSite] = useState(true);
   const isTow = service === 'tow';
   const isConsult = service === 'consult';
+  // Never treat a quote for previous form inputs as current, even before effect cleanup.
+  const estimateKey = JSON.stringify([scope, service, tier, regionId, zoneId, night, group, address, geo?.lat, geo?.lng]);
+  const est = estimateResult?.key === estimateKey ? estimateResult.price : null;
 
   useEffect(() => {
     if (pricing.data && night === null) setNight(pricing.data.nightNow);
@@ -581,19 +585,20 @@ function NewOrderForAccount({service}:{service:string}) {
     // A delayed response must never restore an older SPb estimate.
     let active = true;
     setEst(null);
+    setAgree(false);
     setCoverageError('');
     if (night === null || (!isConsult && (!regionId || regionId === 'other' || !zoneId))) return;
     const timer = window.setTimeout(() => {
       post('/api/pricing/estimate', {
         service, tier, regionId: regionId || undefined, zoneId: zoneId || 'phone',
         night, group, address: address || undefined, lat: geo?.lat, lng: geo?.lng,
-      }).then(price => { if (active) setEst(price); })
+      }).then(price => { if (active) setEst({ key: estimateKey, price }); })
         .catch(error => {
           if (active) { setEst(null); setCoverageError(error?.message || 'Не удалось проверить регион и тарифную зону'); }
         });
     }, 250);
     return () => { active = false; window.clearTimeout(timer); };
-  }, [service, tier, regionId, zoneId, night, group, address, geo?.lat, geo?.lng]);
+  }, [estimateKey]);
 
   function locate() {
     if (!navigator.geolocation) return setGeoState('fail');
@@ -706,6 +711,8 @@ function NewOrderForAccount({service}:{service:string}) {
     !!parallelWith && (!parallelSource.data || !parallelAgree || !!me?.owner_id) &&
       {id:'f-agree',name:'отдельное согласие владельца на второй выезд'},
   ].filter(Boolean) as { id: string; name: string }[];
+  // The same blocking conditions drive the stage indicator and final CallBar.
+  const stageComplete = (id: string) => !missing.some(item => item.id === id);
 
   if (!pricing.data) return <main>
     <Back to="" />
@@ -805,7 +812,7 @@ function NewOrderForAccount({service}:{service:string}) {
         <span className="note">{need.what ? '✓ Хватит, чтобы специалист понял задачу' : `Хотя бы пару слов — ещё ${MIN_WHAT - description.trim().length} симв.`}</span>
       </Step>
 
-      <Step n={3} id="f-where" title={isTow ? 'Откуда забрать' : 'Где машина'} req done={need.where} missing={tried && !need.where}>
+      <Step n={3} id="f-where" title={isTow ? 'Откуда забрать' : 'Где машина'} req done={stageComplete('f-where')} missing={tried && !stageComplete('f-where')}>
         <input className="field" placeholder="Адрес: регион, населённый пункт, улица или км трассы" value={address} onChange={(e) => setAddress(e.target.value)} />
         <div className="row">
           <button type="button" className="chip" onClick={locate} disabled={geoState === 'wait'}>
@@ -956,14 +963,14 @@ function NewOrderForAccount({service}:{service:string}) {
         </Step>
       )}
 
-      {regionId !== 'other' && <Step n={isTow ? 5 : 6} id="f-pay" title="Оплата" done>
+      {regionId !== 'other' && <Step n={isTow ? 5 : 6} id="f-pay" title="Оплата" req done={stageComplete('f-pay')} missing={tried && !stageComplete('f-pay')}>
         <div className="grid2">
           {methods?.cash && <button type="button" className="seg" aria-pressed={method === 'cash'} onClick={() => setMethod('cash')}>Исторический тестовый способ</button>}
           <button type="button" className="seg" aria-pressed={method === 'online'} disabled={!methods?.online} onClick={() => setMethod('online')}>СБП / карта</button>
         </div>
         {methods?.invoice && <button type="button" className="seg" aria-pressed={method === 'invoice'} onClick={() => setMethod('invoice')}>Счёт на компанию</button>}
-        {!methods?.online && <span className="note">Новые платные заявки временно недоступны, пока банк не подключён. Наличную оплату TrakSOS не предлагает.</span>}
-        {method === 'online' && <span className="note">Выезд оплачивается сейчас и замораживается. Мастеру деньги уйдут после того, как вы подтвердите работу.</span>}
+        {!methods?.online && !methods?.invoice && !methods?.cash && <span className="note" role="alert">Новые платные заявки временно недоступны, пока банк не подключён. Наличную оплату TrakSOS не предлагает.</span>}
+        {method === 'online' && methods?.online && <span className="note">Выезд оплачивается сейчас и замораживается. Мастеру деньги уйдут после того, как вы подтвердите работу.</span>}
       </Step>}
 
       {est && (
