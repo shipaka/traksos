@@ -71,6 +71,7 @@ export function inspectIntake(raw:string) {
 }
 export async function stageIntake(db:Db, raw:string) {
   const report=inspectIntake(raw);
+  if(report.origin.toUpperCase()==='SITRAK_DEFERRED_SCOPED_V1'||report.unique.some(([,r])=>r.variant.startsWith('SCOPE-SHA256:')))throw Error('Scoped deferred candidates require signed staging handoff');
   return db.tx(async q=>{
     let inserted=0;
     for(let i=0;i<report.unique.length;i+=100){
