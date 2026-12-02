@@ -68,6 +68,8 @@ import { WarrantyRecourseService } from './services/warrantyRecourse.ts';
 import { checkAppealToken } from './services/auth.ts';
 import { normalizePhone, sha256 } from './util.ts';
 import { Raw } from './http/router.ts';
+import { registerOrderPartsRecommendationRoutes } from './http/orderPartsRecommendationRoutes.ts';
+import { OrderPartsRecommendations } from './services/orderPartsRecommendations.ts';
 import { PaymentsService } from './payments/service.ts';
 import { TochkaInvoiceClient } from './payments/tochkaInvoices.ts';
 import { TochkaInvoiceWorkflow } from './payments/tochkaInvoiceWorkflow.ts';
@@ -92,6 +94,8 @@ export interface Deps {
   now?: () => Date;
   /** Server-controlled route ETA, never supplied by a performer or a client. */
   verifiedRoadEta?: VerifiedRoadEta;
+  /** Explicit server-side pilot opt-in; disabled in the existing runtime. */
+  orderPartsRecommendationsEnabled?: boolean;
   /** Explicit isolated application opt-in; production entrypoint remains disabled. */
   stoRepairRevisionsEnabled?: boolean;
   /** Explicit approved policy and schema attestation; absent by default. */
@@ -1424,10 +1428,16 @@ export function createApp(d: Deps) {
   r.put('/api/my-performers/:id', true, (c: AuthedCtx) => orders.setPref(c.user, c.params.id, parse(z.object({ pref: z.enum(['fav', 'hide']).nullable() }), c.body).pref));
   r.get('/api/orders', true, (c: AuthedCtx) =>
     orders.list(c.user, c.query.get('as') === 'performer' ? 'performer' : 'client', c.query.get('status') ?? undefined));
+  const orderPartsRecommendations = d.orderPartsRecommendationsEnabled === true && d.db.driver === 'pg'
+    ? new OrderPartsRecommendations(d.db) : null;
+  if (orderPartsRecommendations) registerOrderPartsRecommendationRoutes(r, orderPartsRecommendations);
   r.get('/api/orders/:id', true, async (c: AuthedCtx) => {
     const view=await orders.view(c.user,c.params.id);
+    const partsRole = view.you === 'client' ? 'payer' : view.you === 'performer' ? 'master' : null;
+    const partsRecommendationsAvailable = orderPartsRecommendations !== null && partsRole !== null && await orderPartsRecommendations.available(c.user,c.params.id,partsRole);
     // Route availability only, not authorization. Each operation still checks live scope.
     return {...view,
+      ...(orderPartsRecommendations ? {partsRecommendationsAvailable} : {}),
       roadConnectivityAvailable:roadConnectivityRegistered&&view.you==='client',
       roadConnectivitySharingAvailable:roadConnectivitySharingRegistered&&(view.you==='client'||view.you==='performer')};
   });
@@ -1895,6 +1905,7 @@ export function createApp(d: Deps) {
     if (url.pathname.startsWith('/api/me/mini-') || url.pathname.startsWith('/api/admin/mini-subscriptions') || url.pathname.startsWith('/api/mini/subscription') || url.pathname==='/api/mini/garage' || url.pathname==='/api/mini/trailers' || url.pathname==='/api/mini/orders' || url.pathname.startsWith('/api/mini/private-reports')) cors['cache-control'] = 'no-store';
     if (url.pathname.startsWith('/api/admin/mini-research')) cors['cache-control'] = 'no-store';
     if (url.pathname === '/api/admin/users/primary-insurer-invite') cors['cache-control'] = 'no-store';
+    if (/^\/api\/orders\/[^/]+\/parts-recommendation(?:\/|$)/.test(url.pathname)) cors['cache-control'] = 'no-store';
     try {
       const m = r.match(req.method ?? 'GET', url.pathname);
       if (!m) throw notFound('Нет такого адреса');
