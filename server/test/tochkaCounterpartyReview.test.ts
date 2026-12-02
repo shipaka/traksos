@@ -121,3 +121,53 @@ test('session revocation and changed document grant during evidence collection d
     await assert.rejects(readTochkaCounterpartyReview(t.db,actor,paymentId,revoked,token), /Нет доступа/);
   } finally { await t.close(); }
 });
+
+test('provider boundary rejects malformed values, extra fields and duplicate observations', { timeout: 60000 }, async () => {
+  const t = await setup();
+  try {
+    const { actor, paymentId, token } = await fixture(t);
+    const options = deps();
+    const variants: Array<(r: Awaited<ReturnType<typeof options.readEvidence>>) => unknown> = [
+      r => ({...r, observations: r.observations.map(o => ({...o, values: {...o.values, inn:'invalid'}}))}),
+      r => ({...r, observations: r.observations.map(o => ({...o, values: {...o.values,
+        bankDetails:{bik:'044525225',account:'12345678901234567890'}}}))}),
+      r => ({...r, observations: [...r.observations,...r.observations]}),
+      r => ({...r, privatePayload:'unexpected'}),
+      r => ({...r, observations: r.observations.map(o => ({...o, observedAt:'invalid'}))}),
+    ];
+    for (const variant of variants) {
+      const badSource: TochkaCounterpartyReviewDeps = {...options, readEvidence: async (input,signal) =>
+        variant(await options.readEvidence(input,signal)) as Awaited<ReturnType<typeof options.readEvidence>>};
+      const review = await readTochkaCounterpartyReview(t.db,actor,paymentId,badSource,token);
+      assert.equal(review.evidenceCoverage,'unavailable');
+      assert.equal(review.fields[0].status,'missing_evidence');
+      assert.equal(review.paymentAuthorized,false);
+    }
+  } finally { await t.close(); }
+});
+
+test('second ACL read cannot mutate the already copied evidence', { timeout: 60000 }, async () => {
+  const t = await setup();
+  try {
+    const { actor, paymentId, token } = await fixture(t);
+    const options = deps();
+    let retained: Awaited<ReturnType<typeof options.readEvidence>> | undefined;
+    let grants = 0;
+    const guarded: TochkaCounterpartyReviewDeps = {...options,
+      readEvidence: async (input,signal) => {
+        retained = await options.readEvidence(input,signal);
+        return retained;
+      },
+      readGrant: async (_q,request) => {
+        if (++grants === 2 && retained) retained.observations[0]!.values.inn = '7701234568';
+        return {...request,epoch:'1'};
+      },
+    };
+    const review = await readTochkaCounterpartyReview(t.db,actor,paymentId,guarded,token);
+    assert.equal(grants,2);
+    assert.equal(retained?.observations[0]?.values.inn,'7701234568');
+    assert.equal(review.fields[0].status,'matched');
+    assert.equal(review.evidenceCoverage,'complete');
+    assert.equal(review.automaticCorrection,false);
+  } finally { await t.close(); }
+});
