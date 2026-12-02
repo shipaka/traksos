@@ -1,11 +1,12 @@
-import {createContext,useContext,useLayoutEffect,useRef,useState,type ReactNode} from 'react';
+import {createContext,useContext,useLayoutEffect,useState,type ReactNode} from 'react';
 import {getToken} from '../api.ts';
 import {useMe} from '../ui.tsx';
 import {createOwnerIncidentBatchAccess,AdminOwnerIncidentBatchAccessHost} from './adminOwnerIncidentBatchHost.tsx';
-import {IncidentBatchLifecycle,type BatchAuthObservation} from './adminOwnerIncidentBatchLifecycle.ts';
+import {IncidentBatchLifecycle} from './adminOwnerIncidentBatchLifecycle.ts';
 import type {IncidentBatchAccess,BatchAccessScope} from './adminOwnerIncidentBatchAccess.ts';
 
-type ConfirmedAuth={actorId:string;token:string;confirmation:string};
+import type {ConfirmedBatchAuth} from './adminOwnerIncidentBatchAuthConfirmation.ts';
+type ConfirmedAuth=ConfirmedBatchAuth;
 type Value={access:IncidentBatchAccess;scope:BatchAccessScope|null;enabled:boolean};
 const Context=createContext<Value|null>(null);
 function make(){
@@ -22,13 +23,13 @@ export function AdminOwnerIncidentBatchBoundary({enabled=false,confirmed,childre
  const {me,mode}=useMe(),token=getToken();
  const [{lifecycle,access}]=useState(make);
  const [scope,setScope]=useState<BatchAccessScope|null>(null);
- const latest=useRef<BatchAuthObservation|null>(null);
- const observed=enabled&&confirmed&&me&&token===confirmed.token&&me.id===confirmed.actorId?{
+ const observed=enabled&&confirmed&&me&&token===confirmed.token&&me.id===confirmed.actorId&&
+   mode==='admin'&&me.owner_id===null&&me.roles.length===1&&me.roles[0]==='admin'?{
    actorId:me.id,token:confirmed.token,confirmation:confirmed.confirmation,roles:[...me.roles],ownerId:me.owner_id,mode}:null;
  useLayoutEffect(()=>{
    const sync=()=>setScope(lifecycle.snapshot());
    const unsubscribe=lifecycle.subscribe(sync);
-   const auth=()=>{latest.current=null;lifecycle.retireAuthentication();sync();};
+   const auth=()=>{lifecycle.retireAuthentication();sync();};
    const hide=()=>{lifecycle.foregroundLost();sync();};
    const visibility=()=>{if(document.visibilityState!=='visible')hide();else{lifecycle.refresh();sync();}};
    const offline=()=>{lifecycle.connectionLost();sync();};
@@ -40,7 +41,7 @@ export function AdminOwnerIncidentBatchBoundary({enabled=false,confirmed,childre
    document.addEventListener('visibilitychange',visibility);
    sync();
    return ()=>{
-     unsubscribe();latest.current=null;lifecycle.retireAuthentication();
+     unsubscribe();lifecycle.foregroundLost();
      for(const e of ['traksos-auth-session-change','traksos-auth-external-change','traksos-auth-expired'])window.removeEventListener(e,auth);
      window.removeEventListener('pagehide',hide);window.removeEventListener('pageshow',visibility);
      window.removeEventListener('offline',offline);window.removeEventListener('online',online);window.removeEventListener('traksos-connection',connection);
@@ -48,7 +49,7 @@ export function AdminOwnerIncidentBatchBoundary({enabled=false,confirmed,childre
    };
  },[lifecycle]);
  useLayoutEffect(()=>{
-   latest.current=observed;lifecycle.observe(observed);setScope(lifecycle.snapshot());
+   lifecycle.observe(observed);setScope(lifecycle.snapshot());
  },[lifecycle,enabled,confirmed?.actorId,confirmed?.confirmation,confirmed?.token,me?.id,me?.owner_id,me?.roles.join(','),mode,token]);
  const current=scope&&observed&&scope.actorId===observed.actorId&&lifecycle.isCurrent(scope)?scope:null;
  return <Context.Provider value={{access,scope:current,enabled:enabled&&!!current}}>{children}</Context.Provider>;
