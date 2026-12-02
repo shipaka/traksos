@@ -74,14 +74,10 @@ export function createSignedInvoiceGrantApproval(config:InvoiceApprovalConfig|{e
     // deployments and rotated keys. Expiry is evaluated at consumption.
     // A conflict never acknowledges success or extends the decision.
     const row=await q.one<{approvalId:string;commandDigest:string}>(`
-      insert into counterparty_grant_approval_consumptions
-        (approval_id,deployment,authority_id,key_fingerprint,scope_id,action,command_digest,issued_at,expires_at,authority_epoch)
-      select $1::uuid,$2,$3,$4,$5::uuid,$6,$7,$8::timestamptz,$9::timestamptz,$11::bigint
-      where $8::timestamptz<=clock_timestamp() and $9::timestamptz>clock_timestamp()
-        and $9::timestamptz>$8::timestamptz
-        and $9::timestamptz-$8::timestamptz <= $10::integer*interval '1 millisecond'
-      on conflict (approval_id) do nothing
-      returning approval_id::text as "approvalId", command_digest as "commandDigest"
+      select approval_id::text as "approvalId", command_digest as "commandDigest"
+      from traksos_finance_guard.consume_invoice_approval(
+        $1::uuid,$2::text,$3::text,$4::text,$5::uuid,$6::text,$7::text,
+        $8::timestamptz,$9::timestamptz,$10::integer,$11::bigint)
     `,[decision.approvalId,deployment,authorityId,fingerprint,decision.scopeId,decision.action,
       digest,decision.issuedAt,decision.expiresAt,maxAgeMs,decision.authorityEpoch]);
     return row?.approvalId===decision.approvalId&&row.commandDigest===digest?
