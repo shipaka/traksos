@@ -11,6 +11,10 @@ const selection=z.object({lineId:id,defectId:id,catalogPartId:id,
 const readInput=z.object({expectedRevision:revision,selections:z.array(selection).max(200)}).strict();
 const writeInput=z.object({expectedRevision:revision,requestId:uuid,previousId:uuid.nullable(),
   intentId:uuid,selection}).strict();
+const issueInput=z.object({expectedRevision:revision,requestId:uuid,previousId:uuid.nullable(),
+  selection,action:z.enum(['review','withdraw'])}).strict();
+const issueResult=z.object({actorId:uuid,organizationId:uuid,vehicleId:uuid,sheetId:uuid,
+  revision,requestId:uuid,intentId:uuid,fence:token}).strict();
 const line=selection.extend({component:z.string().min(1).max(160),state:z.enum([
   'needs_compatibility','incompatible','needs_mechanic_confirmation','confirmed_for_planning'])}).strict();
 const count=z.number().int().min(0).max(100000).nullable();
@@ -28,6 +32,7 @@ const receipt=z.object({actorId:uuid,organizationId:uuid,vehicleId:uuid,sheetId:
 type Scope=Readonly<{organizationId:string;vehicleId:string;sheetId:string;revision:number}>;
 type ReadInput=z.output<typeof readInput>;
 type WriteInput=z.output<typeof writeInput>;
+export type DefectPartsIssueInput=z.output<typeof issueInput>;
 type Operation='read'|'append'|'receipt';
 const receiptInput=z.union([z.object({expectedRevision:revision,requestId:uuid}).strict(),
   z.object({expectedRevision:revision,beforeEventId:uuid.nullable()}).strict()]);
@@ -45,6 +50,8 @@ const receiptPage=z.object({actorId:uuid,organizationId:uuid,vehicleId:uuid,shee
 export interface DefectPartsHttpProvider {
   read(actor:AuthUser,bearer:string,scope:Scope,input:ReadInput):Promise<unknown>;
   append(actor:AuthUser,bearer:string,scope:Scope,input:WriteInput):Promise<unknown>;
+  issue?(actor:AuthUser,bearer:string,scope:Scope,input:DefectPartsIssueInput):Promise<unknown>;
+  canDiscloseIssue?(actor:AuthUser,bearer:string,scope:Scope,input:DefectPartsIssueInput,intentId:string,fence:string):Promise<boolean>;
   // Optional independent historical receipt provider; no append/replay.
   receipts?(actor:AuthUser,bearer:string,scope:Scope,input:z.output<typeof receiptInput>):Promise<unknown>;
   canDisclose(actor:AuthUser,bearer:string,scope:Scope,fence:string,operation:Operation):Promise<boolean>;
@@ -135,6 +142,19 @@ export function registerFleetDefectPartsRoutes(r:Router,options:{
     await fence(c,t,actor,s,result.fence,'read');
     return {organizationId:s.organizationId,vehicleId:s.vehicleId,sheetId:s.sheetId,
       revision:s.revision,canRequestReview:result.canRequestReview,projection:result.projection,demand:result.demand};
+  });
+  if(provider.issue&&provider.canDiscloseIssue)r.post(root+'/intent',true,async(c:AuthedCtx)=>{
+    const t=bearer(c),actor=await authenticate(auth,c,t);bodyLimit(c);
+    const input=parse(issueInput,c.body),s=scope(c,input.expectedRevision);
+    const result=response(issueResult,await provider.issue!(actor,t,s,structuredClone(input)));
+    if(result.actorId!==actor.id||result.organizationId!==s.organizationId||result.vehicleId!==s.vehicleId||
+      result.sheetId!==s.sheetId||result.revision!==s.revision||result.requestId!==input.requestId)
+      throw forbidden();
+    const fresh=await authenticate(auth,c,t);
+    if(!sameActor(actor,fresh)||await provider.canDiscloseIssue!(fresh,t,s,structuredClone(input),result.intentId,result.fence)!==true)
+      throw forbidden();
+    if(!sameActor(actor,await authenticate(auth,c,t)))throw forbidden();
+    return {intentId:result.intentId,requestId:result.requestId};
   });
   r.post(root+'/evidence',true,async(c:AuthedCtx)=>{
     const t=bearer(c),actor=await authenticate(auth,c,t);bodyLimit(c);
