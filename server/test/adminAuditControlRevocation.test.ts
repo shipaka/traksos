@@ -16,15 +16,12 @@ function fixture(){
       async one<T>(sql:string,params?:unknown[]):Promise<T|null>{
         calls.push({sql,params});
         if(sql.includes('session_user::text as login'))return {login,effective} as T;
-        if(sql.includes('for update'))return {...staged} as T;
-        if(sql.includes('update admin_audit_control')){
-          if(params?.[2]!==staged.generation)return null;
-          staged={generation:(BigInt(staged.generation)+1n).toString(),enabled:params[3]===true};
-          return {...staged} as T;
-        }
-        if(sql.includes('insert into admin_audit_control_receipt')){
-          if(failReceipt||journal.includes(String(params?.[1])))throw Error('private receipt error');
-          journal.push(String(params?.[1]));return {operation_id:params?.[1]} as T;
+        if(sql.includes('public.admin_audit_revoke')){
+          if(params?.[0]!==opts.deployment||params?.[1]!==ownerId)throw Error('scope denied');
+          if(params?.[3]!==staged.generation)return null;
+          staged={generation:(BigInt(staged.generation)+1n).toString(),enabled:params[4]==='disable_audit'?false:staged.enabled};
+          if(failReceipt||journal.includes(String(params?.[2])))throw Error('private receipt error');
+          journal.push(String(params?.[2]));return {operation_id:params?.[2],generation:staged.generation} as T;
         }
         throw Error('unexpected SQL');
       }};
@@ -36,7 +33,7 @@ function fixture(){
 test('disable audit and increment generation with receipt in same transaction',async()=>{
   const f=fixture();assert.deepEqual(await f.run(command),{status:'applied',generation:'2'});
   assert.deepEqual(f.state(),{generation:'2',enabled:false});assert.deepEqual(f.receipts(),[operationId]);
-  assert.ok(f.calls.some(c=>c.sql.includes('for update')&&c.params?.[1]===ownerId));
+  assert.ok(f.calls.some(c=>c.sql.includes('public.admin_audit_revoke')&&c.params?.[1]===ownerId));
 });
 test('invalidate grants preserves current enabled state and never restores',async()=>{
   const f=fixture();assert.equal((await f.run({...command,action:'invalidate_grants'})).status,'applied');
@@ -60,7 +57,7 @@ test('runtime or set-role impersonation is denied before control query',async()=
   for(const [login,effective] of [['runtime',opts.controlRole],[opts.controlRole,'runtime']]){
     f.role(login,effective);assert.deepEqual(await f.run(command),{status:'unavailable'});
   }
-  assert.ok(!f.calls.some(c=>c.sql.includes('for update')));
+  assert.ok(!f.calls.some(c=>c.sql.includes('public.admin_audit_revoke')));
 });
 test('invalid input, disabled config, sandbox, unsupported driver do not begin transaction',async()=>{
   const f=fixture();
@@ -69,4 +66,12 @@ test('invalid input, disabled config, sandbox, unsupported driver do not begin t
   for(const o of [null,{...opts,enabled:false},{...opts,sandbox:true},{...opts,controlRole:'bad role'}])
     assert.equal((await create(f.db,o)(command)).status,'unavailable');
   assert.equal((await create({...f.db,driver:'mini'},opts)(command)).status,'unavailable');assert.equal(f.count(),0);
+});
+test('adapter sends only exact command to protected function; no direct control writes',async()=>{
+  const f=fixture();await f.run(command);
+  assert.deepEqual(f.calls.find(c=>c.sql.includes('public.admin_audit_revoke'))?.params,
+    [opts.deployment,ownerId,operationId,'1','disable_audit']);
+  assert.ok(f.calls.every(c=>!/^\s*(update|insert|delete|truncate)\b/i.test(c.sql)));
+  assert.deepEqual(await create(f.db,{...opts,deployment:'other-deployment'})(command),{status:'unavailable'});
+  assert.equal(f.state().generation,'2');
 });
