@@ -43,6 +43,9 @@ export interface LtvPresentationCapability {
   status:"available"; scopeKey:string; generation:string; releaseId:string;
   cohortStart:string; cohortEnd:string; observedThrough:string; validUntilMs:number;
 }
+export interface LtvExpectedBinding {
+  scopeKey:string; generation:string;
+}
 export type LtvFixedRead={status:"ok";report:LtvFixedReport;presentation:LtvPresentationCapability}|
   {status:"unavailable"|"denied"|"limited"};
 const key=(s:string)=>typeof s==="string"&&/^[A-Za-z0-9_.:-]{1,128}$/.test(s);
@@ -95,7 +98,10 @@ export function projectLtvFixedReport(p:Pick<LtvFixedPlan,"scope"|"minimumCustom
     attributableCostsMinor:r.attributableCostsMinor,contributionMinor:r.contributionMinor};
 }
 export async function readLtvFixedReport(provider:LtvFixedProvider,
-  liveAuthority:()=>Promise<LtvReadAuthority|null>,now:()=>number=Date.now):Promise<LtvFixedRead> {
+  liveAuthority:()=>Promise<LtvReadAuthority|null>,now:()=>number=Date.now,
+  expected?:Readonly<LtvExpectedBinding>):Promise<LtvFixedRead> {
+  const binding=expected?{scopeKey:expected.scopeKey,generation:expected.generation}:null;
+  if(binding&&(!hash(binding.scopeKey)||!hash(binding.generation)))return {status:"unavailable"};
   const initial=await liveAuthority();
   const identity=authorityIdentity(initial);
   if(!initial||!identity)return {status:"denied"};
@@ -109,6 +115,12 @@ export async function readLtvFixedReport(provider:LtvFixedProvider,
   const started=now();
   if(!validPlan(p,a.scopeId,started))return {status:"unavailable"};
   const pinned=planIdentity(p);
+  const scopeKey=digest(["ltv-view-scope-v1",a.actorId,a.sessionId,a.scopeId]);
+  const generation=digest(["ltv-view-generation-v1",identity,pinned]);
+  // This is a consistency fence, not authorization or proof of prior discovery.
+  // Never choose a different scope/plan from client input.
+  if(binding&&(binding.scopeKey!==scopeKey||binding.generation!==generation))
+    return {status:"unavailable"};
   const pinnedApproval:LtvSnapshotApproval={
     async current(scope){
       const m=await provider.approval.current(scope);
@@ -131,12 +143,11 @@ export async function readLtvFixedReport(provider:LtvFixedProvider,
   if(!await stillAuthorized())return {status:"denied"};
   const finished=now();
   if(finished<started||!validPlan(p,a.scopeId,finished))return {status:"unavailable"};
-  // Internal metadata, never added to the existing report response. Separate
-  // discovery route emits it only after the same exact disclosure decision.
+  // Discovery emits metadata only; the bound report route echoes the exact
+  // checked identifiers with the report. Never echo unverified client values.
   const presentation:LtvPresentationCapability={
     status:"available",
-    scopeKey:digest(["ltv-view-scope-v1",a.actorId,a.sessionId,a.scopeId]),
-    generation:digest(["ltv-view-generation-v1",identity,pinned]),
+    scopeKey,generation,
     releaseId:report.releaseId,cohortStart:report.cohortStart,cohortEnd:report.cohortEnd,
     observedThrough:report.observedThrough,validUntilMs:Math.min(p.validUntilMs,finished+60_000),
   };
