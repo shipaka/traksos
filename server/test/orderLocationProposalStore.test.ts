@@ -15,7 +15,7 @@ const command={requestId:'request-01',location};
 type Row={proposal_id:string;proposal_digest:string;order_revision:string;authority_epoch:string;
   proposal:LocationChangeProposal;issued_by:string;issue_request_id:string;expires_ms:string;
   retired_ms:string|null;applied_ms:string|null};
-function fixture(opts:{enabled?:boolean;driver?:'pg'|'mini';deny?:boolean;foreign?:boolean;badQuote?:boolean;failInsert?:boolean}={}){
+function fixture(opts:{enabled?:boolean;driver?:'pg'|'mini';deny?:boolean;foreign?:boolean;badQuote?:boolean;failInsert?:boolean;sessionExpiry?:number}={}){
   const calls:string[]=[];let rows:Row[]=[];let now=400,expiry=1000,epoch='epoch-1',finalTime:number|undefined;
   const q={
     async one(sql:string,args:unknown[]=[]){
@@ -45,7 +45,7 @@ function fixture(opts:{enabled?:boolean;driver?:'pg'|'mini';deny?:boolean;foreig
     const quote:LocationTariffEvidence={orderId,orderRevision:order.revision,quoteId:'q'+expiry,tariffRevision:'t1',
       location:opts.badQuote?{...l,lat:l.lat+0.01}:{...l},callOut:120000,currency:'RUB',
       issuedAtMs:100,expiresAtMs:expiry,verified:true};
-    return {ownerAuthorized:true,actorId:s.actorId,order:structuredClone(order),quote,epoch};
+    return {ownerAuthorized:true,actorId:s.actorId,order:structuredClone(order),quote,epoch,sessionExpiresAtMs:opts.sessionExpiry??999999};
   };
   return {store:new OrderLocationProposalStore(db,policy,opts.enabled??true),calls,rows:()=>rows,
     advance:(n:number,e:number)=>{now=n;expiry=e;},setEpoch:(e:string)=>{epoch=e;},afterInsert:(n:number)=>{finalTime=n;}};
@@ -102,4 +102,9 @@ test('excessive quote lifetime and failed insert do not produce proposal',async(
   const f=fixture();f.advance(400,400000);assert.equal((await f.store.issue(scope,command)).kind,'blocked');
   const g=fixture({failInsert:true});await assert.rejects(g.store.issue(scope,command),/insert_failed/);
   assert.equal(g.rows().length,0);
+});
+
+test('session expiry after insertion rolls back proposal',async()=>{
+  const f=fixture({sessionExpiry:500});f.afterInsert(500);
+  await assert.rejects(f.store.issue(scope,command),/expired_during_write/);assert.equal(f.rows().length,0);
 });
