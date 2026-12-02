@@ -95,6 +95,19 @@ export class FleetLeasePreferenceClient{
     };
   }
   refreshView(){this.sync();this.emit();}
+  hasPendingOperation(){return this.busy;}
+  /** Memory-only generic warning; never exposes a draft, intent or result. */
+  pendingLossNotice(){return this.editor.lossNotice()??this.warning?.notice;}
+  /** Root calls only after independent same-scope revalidation. */
+  restoreLossNotice(grant:PreferenceGrant,notice:'draft_lost'|'unconfirmed'):boolean{
+    const s=this.sync();
+    if(!s||this.busy||!this.grantKey||
+      s.grant.actorId!==grant.actorId||s.grant.sessionEpoch!==grant.sessionEpoch||
+      s.grant.scopeEpoch!==grant.scopeEpoch||s.grant.generation!==grant.generation||
+      s.grant.canEdit!==grant.canEdit||grant.capability!=='fleet_lease_reminder_owner'||
+      (notice!=='draft_lost'&&notice!=='unconfirmed'))return false;
+    this.warning={grantKey:this.grantKey,notice};this.emit();return true;
+  }
   edit(draft:PreferenceDraft):boolean{
     const s=this.sync();if(!s||this.busy)return false;
     const ok=this.editor.edit(s.grant,s.now,true,draft);if(ok){++this.actionVersion;this.emit();}return ok;
