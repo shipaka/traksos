@@ -93,3 +93,9 @@ test('returned selection and grant are detached copies',async()=>{
   v.grant.actorId=id(3);v.selection.orderId=id(3);
   assert.equal(f.root.view().grant?.actorId,id(1));assert.equal(f.root.view().selection?.orderId,id(2));
 });
+
+test('no selection affordance outside a concrete order route',async()=>{
+  const f=fixture();f.route(null);await f.root.activate();assert.ok(f.root.view().grant);
+  assert.equal(f.root.canSelectCurrent(),false);assert.equal(f.root.selectCurrent(),null);
+  f.route(id(2));assert.equal(f.root.canSelectCurrent(),true);assert.ok(f.root.selectCurrent());
+});
