@@ -88,6 +88,28 @@ export const incidentBatchFunctionManifest=[
     "volatility": "v",
     "runtime": true,
     "operator": false
+  },
+  {
+    "name": "write_batch_notice",
+    "args": "uuid, text, uuid, uuid, uuid, uuid, bigint, text, bigint, bigint, bigint",
+    "source": "\ndeclare\n deployment uuid;\n k text;\n a text;\n lane incident_batch_control.batch_events%rowtype;\n assignment jsonb;\n due_ms bigint;\n now_ms bigint;\n n bigint;\nbegin\n if p_owner is null or p_hash is null or p_hash !~ '^[a-f0-9]{64}$' or p_epoch is null\n   or p_request is null or p_correlation is null or p_attempt is null or p_correlation=p_attempt\n   or p_consumed is null or p_consumed not between 0 and 253402300799999\n   or p_due is null or p_due<=p_consumed or p_due>253402300799999\n   or p_level is null or p_level not in ('overdue','critical')\n   or p_review is null or p_review not between 60000 and 604800000\n   or p_critical is null or p_critical not between 60000 and 604800000\n   or pg_catalog.pg_is_in_recovery() or pg_catalog.current_setting('transaction_isolation')<>'read committed'\n   then return; end if;\n select s.deployment_id into deployment from incident_batch_control.batch_writer_scope s\n   join pg_catalog.pg_roles r on r.oid=s.login_oid and r.rolname=s.login_name\n   where r.rolname=session_user and r.rolcanlogin and not r.rolsuper and s.owner_id=p_owner for share of s;\n if not found then return; end if;\n -- Called under triage lock and incident row lock. Try-only P lock avoids\n -- waiting against a concurrent journal transaction holding authority.\n if not pg_catalog.pg_try_advisory_xact_lock(1414679379,13) then return; end if;\n if not pg_catalog.pg_try_advisory_xact_lock(1414679379,18) then return; end if;\n perform 1 from public.incident_operations o where o.correlation_id=p_correlation\n   and o.component='worker' and o.operation_kind='other' and o.source_key='diagnostics_cleanup'\n   and o.outcome='failed' and o.disposition='schedule_retry' and o.retries_completed=0\n   and o.retry_ref_attempt_id=p_attempt and o.retry_ref_reserved_at is not null\n   and o.retry_ref_reserved_at<=o.retry_ref_consumed_at\n   and floor(extract(epoch from o.retry_ref_consumed_at)*1000)::bigint=p_consumed for update;\n if not found then return; end if;\n perform 1 from public.users u join public.sessions s on s.user_id=u.id\n   where u.id=p_owner and s.token_hash=p_hash and s.expires_at>pg_catalog.clock_timestamp()\n     and u.status='active' and u.deleted_at is null and u.delete_requested_at is null\n     and u.owner_id is null and u.roles=array['admin']::text[] and u.admin_preview_until is null for share of u,s;\n if not found then return; end if;\n k:=incident_batch_control.session_scope_key(deployment,p_owner,p_hash);\n if not exists(select 1 from incident_batch_control.read_authority_locked(deployment,p_owner,k,'run') g\n   where g.epoch=p_epoch::text and g.active) then return; end if;\n a:=pg_catalog.encode(pg_catalog.sha256(pg_catalog.convert_to(\n   '[\"incident-batch-authority-v1\",\"'||p_owner::text||'\",\"'||p_hash||'\",\"'||p_epoch::text||'\"]','UTF8')),'hex');\n select b.* into lane from incident_batch_control.batch_events b\n   where b.action='owner.incident.batch_journal.v1' order by b.id desc limit 1;\n if lane.id is null or lane.actor_id is distinct from p_owner or lane.target is distinct from p_request::text\n   or lane.data->>'phase' is distinct from 'dispatched' or lane.data->>'authorityDigest' is distinct from a\n   or exists(select 1 from incident_batch_control.batch_events b\n      where b.action='owner.incident.batch_terminal.v1' and b.target=p_request::text)\n   then return; end if;\n select l.data into assignment from public.audit_log l where l.action='owner.incident.recovery_assignment.v1'\n   and l.target=p_correlation::text order by l.id desc limit 1;\n if found then\n   if assignment->>'attemptEventId' is distinct from p_attempt::text\n     or assignment->>'consumedAtMs' is distinct from p_consumed::text\n     or assignment->>'dueAtMs' is null or assignment->>'dueAtMs' !~ '^[0-9]{1,15}$'\n     then return; end if;\n   due_ms:=(assignment->>'dueAtMs')::bigint;\n else due_ms:=p_consumed+p_review; end if;\n now_ms:=floor(extract(epoch from pg_catalog.clock_timestamp())*1000)::bigint;\n if due_ms<>p_due or now_ms<=due_ms or\n   (case when now_ms-due_ms>=p_critical then 'critical' else 'overdue' end)<>p_level then return; end if;\n if exists(select 1 from incident_batch_control.batch_notices b where b.correlation_id=p_correlation\n   and b.attempt_id=p_attempt and b.level=p_level and b.recipient_id=p_owner)\n   or exists(select 1 from public.audit_log l where l.action='owner.incident.recovery_escalation.v1'\n   and l.target=p_correlation::text and l.data->>'attemptEventId'=p_attempt::text\n   and l.data->>'level'=p_level and l.data->>'recipientId'=p_owner::text)\n   then return query select 'already_notified'::text; return; end if;\n insert into public.notifications(user_id,kind,title,body,data)\n values(p_owner,'incident_admin',case when p_level='critical' then 'Требуется срочная сверка' else 'Просрочена проверка операции' end,\n   'Откройте очередь «Требуется вмешательство». Повторный запуск запрещён.',\n   jsonb_build_object('kind','incident_admin','level',p_level)) returning id into n;\n insert into incident_batch_control.batch_notices(correlation_id,attempt_id,level,recipient_id,consumed_ms,request_id,notification_id)\n values(p_correlation,p_attempt,p_level,p_owner,p_consumed,p_request,n);\n return query select 'notified'::text;\nend;\n",
+    "language": "plpgsql",
+    "definer": true,
+    "strict": false,
+    "volatility": "v",
+    "runtime": true,
+    "operator": false
+  },
+  {
+    "name": "inspect_batch_lane",
+    "args": "uuid, uuid",
+    "source": "\ndeclare\n lane incident_batch_control.batch_events%rowtype;\nbegin\n if p_deployment is null or p_owner is null or pg_catalog.pg_is_in_recovery()\n   or pg_catalog.current_setting('transaction_isolation')<>'read committed' then return; end if;\n if not incident_batch_control.operator_allowed(p_deployment,p_owner,false) then return; end if;\n if not exists(select 1 from incident_batch_control.batch_writer_scope s where s.deployment_id=p_deployment and s.owner_id=p_owner) then return; end if;\n if not pg_catalog.pg_try_advisory_xact_lock(1414679379,18) then return; end if;\n if exists(select 1 from public.audit_log l where l.action in ('owner.incident.batch_journal.v1','owner.incident.batch_terminal.v1')) then return; end if;\n select b.* into lane from incident_batch_control.batch_events b\n   where b.action='owner.incident.batch_journal.v1' order by b.id desc limit 1;\n if lane.id is null then return query select null::text,'empty'::text,false,0; return; end if;\n if lane.actor_id is distinct from p_owner then return; end if;\n return query select lane.target,lane.data->>'phase',\n   exists(select 1 from incident_batch_control.batch_events b where b.target=lane.target and b.action='owner.incident.batch_terminal.v1'),\n   (select count(*)::integer from incident_batch_control.batch_notices b where b.request_id=lane.target::uuid and b.recipient_id=p_owner);\nend;\n",
+    "language": "plpgsql",
+    "definer": true,
+    "strict": false,
+    "volatility": "v",
+    "runtime": false,
+    "operator": true
   }
 ] as const;
 export const incidentBatchTableManifest=[
@@ -231,6 +253,31 @@ export const incidentBatchTableManifest=[
     "indexes": [
       "incident_batch_admission_pkey"
     ]
+  },
+  {
+    "schema": "incident_batch_control",
+    "name": "batch_notices",
+    "columns": [
+      "correlation_id:uuid:",
+      "attempt_id:uuid:",
+      "level:text:",
+      "recipient_id:uuid:",
+      "consumed_ms:bigint:",
+      "request_id:uuid:",
+      "notification_id:bigint:",
+      "created_at:timestamp with time zone:"
+    ],
+    "constraints": {
+      "p": 1,
+      "u": 1,
+      "c": 2,
+      "f": 0
+    },
+    "runtime": [],
+    "indexes": [
+      "batch_notices_pkey",
+      "batch_notices_notification_id_key"
+    ]
   }
 ] as const;
 export const incidentBatchTriggerManifest=[
@@ -249,6 +296,12 @@ export const incidentBatchTriggerManifest=[
   {
     "table": "batch_events",
     "name": "incident_batch_events_immutable",
+    "fn": "deny_batch_event_mutation",
+    "type": 58
+  },
+  {
+    "table": "batch_notices",
+    "name": "incident_batch_notices_immutable",
     "fn": "deny_batch_event_mutation",
     "type": 58
   }

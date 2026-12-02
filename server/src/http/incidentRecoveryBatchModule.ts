@@ -73,7 +73,7 @@ export function createIncidentRecoveryBatchModule(db:Db,p?:IncidentRecoveryBatch
     authorizeJournalLocked:authority.authorizeJournalLocked,authorizeEvidenceLocked:authority.authorizeEvidenceLocked,
     ...admission,
     batch:{enabled:true,authorizeDiscoveryLocked:canRunLocked,
-      notice:{enabled:true,criticalAfterMs,
+      notice:{enabled:true,criticalAfterMs,protectedBatchNotices:true,
         triage:{enabled:true,permanentOwnerId:ownerId,reviewWithinMs,allowedAssigneeIds:[],
           // This module never assigns. The existing notice helper requests
           // an exclusive triage read; Q also pins the original exact epoch.

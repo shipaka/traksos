@@ -1,6 +1,7 @@
 import {createHash} from 'node:crypto';
 import type {Db,Queryable} from '../db/index.ts';
 import {config} from '../config.ts';
+import {persistProtectedBatchNoticeLocked} from './incidentBatchProtectedNotice.ts';
 import {processIncidentRecoveryBatch} from './incidentRecoveryBatch.ts';
 import {batchJournalDigest,reserveIncidentBatch,grantIncidentBatchDispatch,settleIncidentBatch,
   type BatchJournalIdentity,type BatchJournalInput,type BatchJournalPolicy} from './incidentRecoveryBatchJournal.ts';
@@ -96,7 +97,10 @@ export async function runJournaledIncidentBatch(db:Db,p:IncidentBatchRunPolicy|u
       await p.authorizeItemLocked(q,{...i})===true;
     const scoped:BatchPolicy={...batch,
       authorizeDiscoveryLocked:async(q,a)=>await fence(q,a)&&await batch.authorizeDiscoveryLocked(q,a)===true,
-      notice:{...notice,triage:{...triage,
+      notice:{...notice,
+        ...(notice.protectedBatchNotices===true?{persistNoticeLocked:(q,a,r,l,to,due)=>
+          persistProtectedBatchNoticeLocked(q,i,input.requestId,a,r,l,to,due,triage.reviewWithinMs,notice.criticalAfterMs)}:{}),
+        triage:{...triage,
         authorizeLocked:async(q,a,r,m)=>await fence(q,a)&&await triage.authorizeLocked(q,a,r,m)===true},
         authorizeNoticeLocked:async(q,a,r,l,to)=>await fence(q,a)&&await notice.authorizeNoticeLocked(q,a,r,l,to)===true}};
     const page=await processIncidentRecoveryBatch(db,scoped,i,input.limit,input.cursor);

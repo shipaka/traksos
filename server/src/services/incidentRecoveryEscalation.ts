@@ -9,6 +9,8 @@ const time=(n:unknown):n is number=>typeof n==='number'&&Number.isSafeInteger(n)
 type Level='overdue'|'critical';
 type PriorityPolicy={criticalAfterMs:number};
 type Policy=PriorityPolicy&{
+  protectedBatchNotices?:true;
+  persistNoticeLocked?:(q:Queryable,i:IncidentRecoveryTriageIdentity,r:IncidentRecoveryTriageRef,level:Level,recipient:string,dueAtMs:number)=>Promise<'notified'|'already_notified'|'unavailable'>;
   enabled:boolean;triage:IncidentRecoveryTriagePolicy;
   authorizeNoticeLocked:(q:Queryable,identity:IncidentRecoveryTriageIdentity,ref:IncidentRecoveryTriageRef,
     level:Level,recipientId:string)=>Promise<boolean>;
@@ -62,6 +64,11 @@ export async function notifyIncidentRecoveryEscalation(db:Db,p:Policy|undefined,
     const recipient=level==='critical'?p.triage.permanentOwnerId:
       v.effectiveAssigneeId??p.triage.permanentOwnerId;
     if(await p.authorizeNoticeLocked(q,{...identity},{...ref},level,recipient)!==true)return {status:'unavailable'};
+    if(p.protectedBatchNotices===true){
+      if(!p.persistNoticeLocked)return {status:'unavailable'};
+      const status=await p.persistNoticeLocked(q,identity,ref,level,recipient,v.dueAtMs);
+      return status==='notified'?{status,level}:{status};
+    }
     const marker=await q.one<{id:string}>(`select id::text from audit_log
       where action=$1 and target=$2 and data->>'attemptEventId'=$3
         and data->>'level'=$4 and data->>'recipientId'=$5 limit 1`,
