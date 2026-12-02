@@ -6,6 +6,7 @@ import { useLoad, useAction, useMe, go, Loading, Field, Back, RubInput } from '.
 import { qrSvg } from '../qr.ts';
 import { Login } from './login.tsx';
 import { VehicleModelPhoto, vehicleReferencePhoto } from '../vehicleVisual.tsx';
+import {FleetLeaseWorkspace} from './FleetLeaseWorkspace.tsx';
 
 const ALLOW: [string, string, string][] = [
   ['repair', 'Вызов мастера', 'электрик, пневматика, автономка, шиномонтаж'],
@@ -155,6 +156,9 @@ export function Fleet() {
       <summary>Напоминания о страховке <span aria-hidden="true">⌄</span></summary>
       <div className="fleet-mobile-settings-body"><InsuranceReminderSettings/></div>
     </details>
+    {me&&'fleetLeaseOwnerPilotEnabled' in me&&me.fleetLeaseOwnerPilotEnabled===true&&
+      me.roles.length===1&&me.roles[0]==='client'&&!me.owner_id&&
+      <FleetLeaseWorkspace key={me.id} actorId={me.id}/>}
     <details className="fleet-mobile-settings">
       <summary>Документы и ЭДО <span aria-hidden="true">⌄</span></summary>
       <div className="fleet-mobile-settings-body">
