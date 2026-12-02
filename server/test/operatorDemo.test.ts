@@ -5,6 +5,8 @@ import { demoPinHash } from '../src/services/operatorDemo.ts';
 
 test('operator demo: single-use access stays outside real authentication',async()=>{
   const t:T=await setup();
+  // These grants are checked against both the app clock and PostgreSQL now().
+  t.clock.set(new Date().toISOString());
   try{
     const pin='9271048356';
     await t.db.query(
@@ -29,6 +31,8 @@ test('operator demo: single-use access stays outside real authentication',async(
 
 test('operator demo: eight guesses lock code and expired grants fail closed',async()=>{
   const t:T=await setup();
+  // These grants are checked against both the app clock and PostgreSQL now().
+  t.clock.set(new Date().toISOString());
   try{
     const pin='8930154672';
     await t.db.query(

@@ -701,7 +701,7 @@ export class ServiceCenters {
       `with trailer_choice as (
          select t.id,t.brand,t.model,t.year,t.plate from garage_trailers t
          join users u on u.id=$3::uuid and u.status='active' and u.deleted_at is null
-         where t.id=$14::uuid and t.owner_id=$2::text and t.archived_at is null
+         where t.id=$14::uuid and t.owner_id=$2::uuid::text and t.archived_at is null
            and ((u.id=$2::uuid and u.owner_id is null and 'client'=any(u.roles) and not ('driver'=any(u.roles)))
              or (u.owner_id=$2::uuid and 'driver'=any(u.roles) and exists(
                select 1 from garage_couplings g join vehicles v on v.id=g.truck_id

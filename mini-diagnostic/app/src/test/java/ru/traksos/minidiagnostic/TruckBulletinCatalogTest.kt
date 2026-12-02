@@ -121,7 +121,9 @@ class TruckBulletinCatalogTest {
         val f=BulletinFamily.MAN_FFR_DISPLAY_TYPE
         assertEquals(78,c.entries.count{it.family==s})
         assertEquals(12,c.entries.count{it.family==e})
-        assertEquals(54,c.entries.count{it.family==f})
+        // MAN package: 78 component keys + 12 injector pairs + 18 FFR keys.
+        assertEquals(18,ManEdcFfrReference.entries.count{it.family==f})
+        assertEquals(18,c.entries.count{it.family==f})
         assertTrue(c.lookup(s,"SPN 175")!!.description.contains("Неоднозначная"))
         assertNull(c.lookup(s,"SPN 175 FMI 0"))
         assertTrue(c.lookup(e,"SPN 651 FMI 4")!!.description.contains("разрыв"))
@@ -179,7 +181,9 @@ class TruckBulletinCatalogTest {
         val f=BulletinFamily.FAST_AMT_EXTENDED
         assertEquals(60,c.entries.count{it.family==w})
         assertEquals(36,c.entries.count{it.family==a})
-        assertEquals(18,c.entries.count{it.family==f})
+        // Original FAST source contributes 18; the next source adds 36.
+        assertEquals(18,ChineseExtendedDtcReference.entries.count{it.family==f})
+        assertEquals(54,c.entries.count{it.family==f})
         assertNotNull(c.lookup(w,"p0645f0 SPN 519701 FMI 5"))
         assertNull(c.lookup(w,"P0645 SPN 519701 FMI 5"))
         assertNull(c.lookup(w,"SPN 519701 FMI 5"))
