@@ -7,7 +7,7 @@ const hash=z.string().regex(/^[0-9a-f]{64}$/);
 const qty=z.number().int().min(1).max(9999);
 const scope=z.object({organizationId:id,skuId:id}).strict();
 const action=z.object({kind:z.literal('supplier_returned'),stockReceiptEventId:id,returnRef:id,
-  quantity:qty,reason:z.string().min(1).max(2000)}).strict();
+  quantity:qty,reason:z.string().min(1).max(2000).refine(v=>v===v.trim())}).strict();
 const command=z.object({eventId:id,expectedVersion:z.number().int().min(1).max(9999),action}).strict();
 const custodyFields=z.object({custody:z.literal('stocked'),organizationId:id,skuId:id,stockReceiptRef:id,
   stockEventId:id,stockVersion:z.number().int().min(1).max(10000),procurement:z.literal('not_linked')});
@@ -17,7 +17,7 @@ const binding=z.object({verified:z.literal(true),organizationId:id,skuId:id,acto
   clientId:id,legalScope:key,authorityRevision:key,receiptLineId:id,sourceEventId:id,sourceEventHash:hash,
   sourceAttestationId:id,stockReceiptRef:id,stockReceiptEventId:id,stockReturnEventId:id,returnRef:id,
   receivingReturnEventId:id,receivingReturnEventHash:hash,receivingVersion:z.number().int().min(1).max(199),
-  stockVersion:z.number().int().min(1).max(9999),quantity:qty,procurement:z.literal('not_linked')}).strict();
+  stockVersion:z.number().int().min(1).max(9999),quantity:qty,stockReason:z.string().min(1).max(2000).refine(v=>v===v.trim()),procurement:z.literal('not_linked')}).strict();
 export type StockReturnPairBinding=z.infer<typeof binding>;
 
 // Both observations must subsequently be appended in one canonical PG
@@ -44,6 +44,6 @@ export function matchStockReturnPair(context:SupplierReturnContext,rawCustody:un
     stockReceiptEventId:a.stockReceiptEventId,stockReturnEventId:c.data.eventId,returnRef:a.returnRef,
     receivingReturnEventId:context.returnEventId,receivingReturnEventHash:context.returnEventHash,
     receivingVersion:context.receivingVersion,stockVersion:c.data.expectedVersion,
-    quantity:a.quantity,procurement:'not_linked'};
+    quantity:a.quantity,stockReason:a.reason,procurement:'not_linked'};
   return Object.entries(expected).every(([k,value])=>v[k as keyof StockReturnPairBinding]===value)?v:null;
 }
