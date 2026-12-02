@@ -28,7 +28,7 @@ export function summarizeLtvObservationGaps(observation:LtvPaymentObservation,
   const checked=assembleLtvPaymentObservation({scope:observation.scope,members:observation.members},
     observation.todayMsk,observation.orders,observation.payments,observation.postings);
   if(checked.digest!==verified.observationDigest)throw Error("observation changed");
-  const reviewed=new Set(verified.invoiceFacts.map(f=>f.paymentId));
+  const reviewed=new Set(verified.invoiceFacts.flatMap(f=>f.route==="linked_invoice"?[f.paymentId]:[]));
   const counts:LtvObservationGaps["counts"]={
     reviewedInvoiceCandidate:0,invoiceAwaitingIndependentReview:0,noPayment:0,
     multiplePayments:0,unsupportedPayment:0,refundedOrChanged:0,
