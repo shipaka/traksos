@@ -3,13 +3,15 @@ import {getToken} from '../api.ts';
 import {useMe} from '../ui.tsx';
 import {incidentBatchGrant,type BatchGrant} from './adminOwnerIncidentBatchView.ts';
 import {IncidentBatchRoot} from './adminOwnerIncidentBatchRoot.ts';
-import {createIncidentBatchBrowserDependencies} from './adminOwnerIncidentBatchTransport.ts';
+import {createIncidentBatchBrowserDependencies,fetchIncidentBatchCapability} from './adminOwnerIncidentBatchTransport.ts';
+import {IncidentBatchAccess,type BatchAccessScope} from './adminOwnerIncidentBatchAccess.ts';
 import {AdminOwnerIncidentBatchPanel} from './adminOwnerIncidentBatchPanel.tsx';
 
 // Parent-owned instance; parent grant checker must include a fresh server
 // capability, current identity, irreversible lifecycle and online state.
-export function createOwnerIncidentBatchRoot(isCurrent:(g:BatchGrant)=>boolean){
-  return new IncidentBatchRoot({isCurrent,create:createIncidentBatchBrowserDependencies});
+export function createOwnerIncidentBatchAccess(isCurrent:(s:BatchAccessScope)=>boolean){
+  return new IncidentBatchAccess({isCurrent,read:(s,current)=>fetchIncidentBatchCapability(s.actorId,current),
+    newGeneration:()=>crypto.randomUUID(),create:createIncidentBatchBrowserDependencies});
 }
 type Props={root:IncidentBatchRoot;grant:unknown;enabled:boolean};
 export function AdminOwnerIncidentBatchHost({root,grant:raw,enabled}:Props){
@@ -70,6 +72,45 @@ export function AdminOwnerIncidentBatchHost({root,grant:raw,enabled}:Props){
     {matches?<AdminOwnerIncidentBatchPanel grant={active.grant} coordinator={active.coordinator} isCurrent={root.isCurrent}/>:
       <button type="button" className="btn ghost small" disabled={opening} onClick={()=>void open()}>
         {opening?'Проверка доступа…':'Открыть проверку инцидентов'}
+      </button>}
+  </div>;
+}
+
+// This slot is default-off. Parent retains access above navigation and must
+// retire it on lifecycle transitions even when this component is absent.
+export function AdminOwnerIncidentBatchAccessHost({access,scope,enabled}:{access:IncidentBatchAccess;scope:BatchAccessScope|null;enabled:boolean}){
+  const {me,mode}=useMe(),token=getToken();
+  const valid=enabled&&!!scope&&!!token&&!!me&&scope.actorId===me.id&&mode==='admin'&&
+    me.roles.length===1&&me.roles[0]==='admin';
+  const [revision,setRevision]=useState(0),[busy,setBusy]=useState(false);
+  const mounted=useRef(false),attempt=useRef(0),host=useRef<HTMLDivElement>(null);
+  useLayoutEffect(()=>{
+    mounted.current=true;
+    const invalidate=()=>{++attempt.current;access.invalidate();setBusy(false);if(host.current)host.current.hidden=true;};
+    const visibility=()=>{if(document.visibilityState!=='visible')invalidate();else setRevision(n=>n+1);};
+    const off=access.subscribe(()=>{if(mounted.current)setRevision(n=>n+1);});
+    document.addEventListener('visibilitychange',visibility);
+    for(const event of ['pagehide','offline','traksos-auth-session-change','traksos-auth-external-change','traksos-auth-expired'])
+      window.addEventListener(event,invalidate);
+    return ()=>{mounted.current=false;++attempt.current;off();document.removeEventListener('visibilitychange',visibility);
+      for(const event of ['pagehide','offline','traksos-auth-session-change','traksos-auth-external-change','traksos-auth-expired'])
+        window.removeEventListener(event,invalidate);};
+  },[access]);
+  useLayoutEffect(()=>{
+    access.retain(valid?scope:null);++attempt.current;setBusy(false);
+  },[access,valid,scope?.actorId,scope?.sessionGeneration,token]);
+  async function discover(){
+    if(!valid||!scope||busy||getToken()!==token||document.visibilityState!=='visible'||!navigator.onLine)return;
+    const n=++attempt.current;setBusy(true);
+    try{await access.discover(scope);}finally{if(mounted.current&&n===attempt.current)setBusy(false);}
+  }
+  void revision;
+  if(!valid||!scope||document.visibilityState!=='visible'||!navigator.onLine)return null;
+  const grant=access.snapshot(scope);
+  return <div ref={host} className="stack" key={scope.actorId+':'+scope.sessionGeneration}>
+    {grant?<AdminOwnerIncidentBatchHost root={access.root} grant={grant} enabled={true}/>:
+      <button type="button" className="btn ghost small" disabled={busy} onClick={()=>void discover()}>
+        {busy?'Проверка полномочий…':'Проверить доступ к обработке инцидентов'}
       </button>}
   </div>;
 }

@@ -55,7 +55,7 @@ function BatchCard({token,grant,coordinator,isCurrent}:{token:string;grant:Batch
     };
   },[coordinator,token]);
   async function run(){
-    if(!current()||!confirmed||state.status!=='ready')return;
+    if(!current()||!coordinator.canRun()||!confirmed||state.status!=='ready')return;
     setConfirmed(false);
     const pending=coordinator.dispatch(true,limit);setState(coordinator.snapshot());
     const next=await pending;
@@ -63,7 +63,7 @@ function BatchCard({token,grant,coordinator,isCurrent}:{token:string;grant:Batch
     else if(mounted.current)coordinator.invalidate();
   }
   async function recover(){
-    if(!current())return;
+    if(!current()||!coordinator.canReceipt())return;
     setConfirmed(false);
     const next=await coordinator.recover();
     if(current())setState(next);
@@ -85,7 +85,7 @@ function BatchCard({token,grant,coordinator,isCurrent}:{token:string;grant:Batch
       <span className="note">{page.scanExhausted?'Текущая выборка исчерпана. Это не подтверждает отсутствие других инцидентов.':'Есть следующая порция записей.'}
         {page.status==='partial'?' Результат частичный.':''}</span>
     </div>}
-    {state.status==='ready'&&<>
+    {state.status==='ready'&&coordinator.canRun()&&<>
       <label className="stack">Записей за один проход
         <select className="field" value={limit} onChange={e=>{setLimit(Number(e.target.value));setConfirmed(false);}}>
           {[5,10,25].map(n=><option key={n} value={n}>{n}</option>)}
@@ -94,9 +94,10 @@ function BatchCard({token,grant,coordinator,isCurrent}:{token:string;grant:Batch
       <label><input type="checkbox" checked={confirmed} onChange={e=>setConfirmed(e.target.checked)}/> Подтверждаю ручную проверку и возможную отправку внутренних уведомлений.</label>
       <button type="button" className="btn ghost small" disabled={!confirmed} onClick={()=>void run()}>{page?'Проверить следующую порцию':'Проверить очередь'}</button>
     </>}
-    {(state.status==='ready'||state.status==='blocked')&&<button type="button" className="btn ghost small" onClick={()=>void recover()}>Сверить сохранённый запрос</button>}
+    {coordinator.canReceipt()&&(state.status==='ready'||state.status==='blocked')&&<button type="button" className="btn ghost small" onClick={()=>void recover()}>Сверить сохранённый запрос</button>}
+    {!coordinator.canRun()&&coordinator.canReceipt()&&<p className="note">Доступна только сверка сохранённого запроса. Запуск обработки запрещён.</p>}
     {state.status==='busy'&&<p role="status">Выполняется проверка. Не отправляйте запрос повторно.</p>}
     {state.status==='done'&&!page&&<p role="status" className="note">Запрос отменён до запуска. Для нового прохода откройте раздел заново.</p>}
-    {state.status==='blocked'&&<p role="alert" className="banner warn">Продолжение недоступно. Если запрос уже был отправлен, его результат может быть неизвестен. Сверьте сохранённый запрос. Повторный запуск недоступен.</p>}
+    {state.status==='blocked'&&<p role="alert" className="banner warn">Продолжение недоступно. Если запрос уже был отправлен, его результат может быть неизвестен. Повторный запуск недоступен. При наличии разрешения сверьте сохранённый запрос.</p>}
   </section>;
 }

@@ -66,6 +66,8 @@ export type BatchState={status:'ready'|'busy'|'blocked'|'done';page:BatchPage|nu
 export type BatchDependencies={
   isCurrent:(grant:BatchGrant)=>boolean;
   newRequestId:()=>string;
+  canRun?:()=>boolean;
+  canReceipt?:()=>boolean;
   // Atomic browser-local pending slot, keyed by actor, not generation.
   // Reserve exact request before dispatch. P independently guards server lane.
   reserve:(grant:BatchGrant,input:BatchInput)=>Promise<boolean>;
@@ -97,6 +99,8 @@ export class IncidentBatchCoordinator{
   }
   matches(grant:BatchGrant){return this.grant.actorId===grant.actorId&&this.grant.generation===grant.generation;}
   private current(){return !this.invalid&&safeCurrent(this.deps,this.grant);}
+  canRun(){try{return this.current()&&(this.deps.canRun?.()??true)===true;}catch{return false;}}
+  canReceipt(){try{return this.current()&&(this.deps.canReceipt?.()??true)===true;}catch{return false;}}
   snapshot():BatchState{
     if(!this.current())return {status:'blocked',page:null};
     return {status:this.state.status,page:clonePage(this.state.page)};
@@ -114,7 +118,7 @@ export class IncidentBatchCoordinator{
     }catch{return this.block();}finally{this.active=false;}
   }
   async dispatch(confirmed:boolean,limit:number):Promise<BatchState>{
-    if(!this.current()||this.active||this.state.status!=='ready'||confirmed!==true||
+    if(!this.canRun()||this.active||this.state.status!=='ready'||confirmed!==true||
       !Number.isInteger(limit)||limit<1||limit>25)return this.snapshot();
     const previous=this.state.page;
     this.active=true;
@@ -133,7 +137,7 @@ export class IncidentBatchCoordinator{
     }catch{return this.block();}finally{this.active=false;}
   }
   async recover():Promise<BatchState>{
-    if(!this.current()||this.active||this.state.status==='busy'||this.state.status==='done')return this.snapshot();
+    if(!this.canReceipt()||this.active||this.state.status==='busy'||this.state.status==='done')return this.snapshot();
     const previous=this.state;
     this.active=true;
     this.publish({status:'busy',page:null});

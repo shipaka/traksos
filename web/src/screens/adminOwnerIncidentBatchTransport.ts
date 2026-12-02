@@ -1,7 +1,42 @@
 import {API_URL,getToken} from '../api.ts';
 import {incidentBatchGrant,parseBatchInput,sameBatchInput,type BatchDependencies,type BatchGrant,type BatchInput} from './adminOwnerIncidentBatchView.ts';
 
+import {decodeIncidentBatchCapability,type IncidentBatchCapability} from './adminOwnerIncidentBatchCapability.ts';
+
 const path='/api/admin/owner-attention/incident-recovery/batch';
+const liveBrowser=(token:string)=>getToken()===token&&document.visibilityState==='visible'&&navigator.onLine;
+function targetUrl(suffix:''|'/receipt'|'/capability',token:string){
+  const origin=location.origin,base=new URL(API_URL||origin,origin);
+  if(location.protocol!=='https:'||base.origin!==origin||base.pathname!=='/'||
+    base.search||base.hash||base.username||base.password||!/^[-A-Za-z0-9_]{43}$/.test(token))
+    throw Error('batch_transport_origin');
+  return new URL(path+suffix,origin).href;
+}
+async function request(suffix:''|'/receipt'|'/capability',token:string,current:()=>boolean,
+  command?:{input:BatchInput;binding:string}):Promise<unknown>{
+  if(!current()||!liveBrowser(token))throw Error('batch_transport_scope_changed');
+  if(suffix==='/capability'?command!==undefined:!command||!parseBatchInput(command.input)||!(/^[a-f0-9]{64}$/).test(command.binding))
+    throw Error('batch_transport_command');
+  const target=targetUrl(suffix,token),abort=new AbortController(),timer=setTimeout(()=>abort.abort(),suffix==='/capability'?12000:30000);
+  try{
+    const response=await fetch(target,{method:command?'POST':'GET',redirect:'error',credentials:'omit',
+      cache:'no-store',signal:abort.signal,headers:{authorization:'Bearer '+token,...(command?{
+        'content-type':'application/json','x-traksos-incident-batch-binding':command.binding}: {})},
+      ...(command?{body:JSON.stringify(command.input)}:{})});
+    if(!response.ok||response.redirected||response.url!==target||abort.signal.aborted||!current()||!liveBrowser(token))
+      throw Error('batch_transport_unavailable');
+    const result:unknown=await response.json();
+    if(abort.signal.aborted||!current()||!liveBrowser(token))throw Error('batch_transport_scope_changed');
+    return result;
+  }finally{clearTimeout(timer);}
+}
+export async function fetchIncidentBatchCapability(actorId:string,current:()=>boolean):Promise<unknown>{
+  const token=getToken();
+  if(!token)throw Error('batch_browser_grant_missing');
+  const raw=await request('/capability',token,current);
+  const c=decodeIncidentBatchCapability(raw,actorId);
+  return c?{status:'available',...c}:{status:'unavailable'};
+}
 const dbName='traksos-owner-incident-batch-v1',storeName='pending';
 function openDb():Promise<IDBDatabase>{
   return new Promise((resolve,reject)=>{
@@ -29,9 +64,10 @@ async function slot<T>(actorId:string,mode:IDBTransactionMode,read:(value:unknow
 /** Browser-only pending slot. IndexedDB read/write transactions serialize
  * tabs on one origin; P is the cross-device authority. No token stored. */
 export function createIncidentBatchBrowserDependencies(grant:BatchGrant,
-  isCurrent:(grant:BatchGrant)=>boolean):BatchDependencies{
+  isCurrent:(grant:BatchGrant)=>boolean,capability:IncidentBatchCapability):BatchDependencies{
   const pinned=incidentBatchGrant(grant,grant.actorId),token=getToken();
-  if(!pinned||!token)throw Error('batch_browser_grant_missing');
+  const cap=decodeIncidentBatchCapability({status:'available',...capability},grant.actorId);
+  if(!pinned||!token||!cap)throw Error('batch_browser_grant_missing');
   const current=(g:BatchGrant)=>g.actorId===pinned.actorId&&g.generation===pinned.generation&&
     getToken()===token&&document.visibilityState==='visible'&&navigator.onLine&&isCurrent({...pinned})===true;
   const check=(g:BatchGrant,i:BatchInput)=>{
@@ -39,27 +75,14 @@ export function createIncidentBatchBrowserDependencies(grant:BatchGrant,
   };
   async function post(g:BatchGrant,i:BatchInput,receipt:boolean){
     check(g,i);
-    // Deliberately do not use general api(): it permits fetch redirects.
-    const origin=location.origin,base=new URL(API_URL||origin,origin);
-    if(location.protocol!=='https:'||base.origin!==origin||base.pathname!=='/'||
-      base.search||base.hash||base.username||base.password||!/^[-A-Za-z0-9_]{43}$/.test(token!))
-      throw Error('batch_transport_origin');
-    const target=new URL(path+(receipt?'/receipt':''),origin);
-    const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),30000);
-    try{
-      const response=await fetch(target.href,{method:'POST',redirect:'error',credentials:'omit',
-        cache:'no-store',signal:abort.signal,headers:{'content-type':'application/json',authorization:'Bearer '+token},
-        body:JSON.stringify(i)});
-      if(!response.ok||response.redirected||response.url!==target.href||abort.signal.aborted||!current(g))
-        throw Error('batch_transport_unavailable');
-      const result:unknown=await response.json();
-      if(abort.signal.aborted||!current(g))throw Error('batch_transport_scope_changed');
-      return result;
-    }finally{clearTimeout(timer);}
+    const binding=receipt?cap!.receiptBinding:cap!.runBinding;
+    if(!binding)throw Error('batch_mode_denied');
+    return request(receipt?'/receipt':'',token!,()=>current(g),{input:i,binding});
   }
   return {
     isCurrent:current,newRequestId:()=>crypto.randomUUID(),
-    reserve:async(g,i)=>{check(g,i);return slot(g.actorId,'readwrite',(old,s)=>{
+    canRun:()=>!!cap.runBinding,canReceipt:()=>!!cap.receiptBinding,
+    reserve:async(g,i)=>{check(g,i);if(!cap.runBinding)return false;return slot(g.actorId,'readwrite',(old,s)=>{
       if(old!==undefined||!current(g))return false;
       s.add(i,g.actorId);return true;
     });},
