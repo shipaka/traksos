@@ -5,7 +5,7 @@ import {NextWorkAccountAuthority,NextWorkVehicleAuthority} from '../src/services
 const id=(n:number)=>'00000000-0000-4000-8000-'+String(n).padStart(12,'0');
 const actor={performerId:id(1),sessionHash:'ab'.repeat(32)},scope={...actor,completedOrderId:id(2)};
 const active={deletion_pending:false},pending={deletion_pending:true};
-const vehicle={vehicle_id:id(5),client_id:id(6),created_by:id(6),brand:'MAN',model:'TGX',year:2020};
+const vehicle={vehicle_id:id(5),client_id:id(6),created_by:id(6),brand:'MAN',model:'TGX',year:2020,driver_id:null,creator_owner_id:null,relation:'owner'};
 function harness(rows:unknown[],permit=true){
   const calls:{sql:string;params?:unknown[]}[]=[],checked:string[]=[];
   const q:Queryable={async query<T>():Promise<T[]>{throw Error('unexpected');},
@@ -35,7 +35,8 @@ test('new deletion or session disappearance during enable denies',async()=>{
 test('direct owner vehicle evidence and independent policy are both required',async()=>{
   const h=harness([active,vehicle,active,vehicle]);assert.equal(await h.v.permits(h.q,scope,id(3),id(4)),true);
   assert.deepEqual(h.checked,['vehicle']);assert.match(h.calls[1]!.sql,/v.owner_id=o.client_id/);
-  assert.match(h.calls[1]!.sql,/o.created_by=o.client_id/);
+  assert.match(h.calls[1]!.sql,/a.owner_id=c.id/);
+  assert.match(h.calls[1]!.sql,/v.driver_id=a.id/);
   for(const rows of [[pending],[active,null],[active,{...vehicle,created_by:id(7)}]]){
     const bad=harness(rows);assert.equal(await bad.v.permits(bad.q,scope,id(3),id(4)),false);
   }
@@ -45,4 +46,14 @@ test('changed vehicle evidence, deletion or residual denial rejects hint',async(
     const h=harness(rows);assert.equal(await h.v.permits(h.q,scope,id(3),id(4)),false);
   }
   const h=harness([active,vehicle],false);assert.equal(await h.v.permits(h.q,scope,id(3),id(4)),false);
+});
+
+test('current fleet driver must be assigned to this exact vehicle and owner',async()=>{
+  const driver={...vehicle,created_by:id(7),driver_id:id(7),creator_owner_id:id(6),relation:'driver'};
+  const h=harness([active,driver,active,driver]);assert.equal(await h.v.permits(h.q,scope,id(3),id(4)),true);
+  for(const changed of [{...driver,driver_id:id(8)},{...driver,creator_owner_id:id(8)},{...driver,driver_id:null},{...driver,created_by:id(1)}]){
+    const bad=harness([active,changed]);assert.equal(await bad.v.permits(bad.q,scope,id(3),id(4)),false);assert.equal(bad.checked.length,0);
+  }
+  const reassigned=harness([active,driver,active,{...driver,driver_id:id(8)}]);
+  assert.equal(await reassigned.v.permits(reassigned.q,scope,id(3),id(4)),false);
 });
