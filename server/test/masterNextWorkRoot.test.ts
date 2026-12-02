@@ -47,3 +47,16 @@ test('root events invalidate even with no visible panels',()=>{
   doc.dispatchEvent(new Event('visibilitychange'));assert.equal(h.root.isConsentCurrent(next),false);
   detach();
 });
+
+test('current completion fence prevents network and invalidates lease when completion changes',async()=>{
+  const h=harness();h.root.bind(id(1),'local');let current=false;
+  assert.equal(await h.root.discover(id(2),()=>current),null);assert.deepEqual(h.calls,[]);
+  current=true;const grant=await h.root.discover(id(2),()=>current);assert.ok(grant);
+  current=false;assert.equal(h.root.isHintCurrent(grant),false);
+  current=true;assert.equal(h.root.isHintCurrent(grant),false);
+});
+test('completion change during consent read prevents second request',async()=>{
+  const h=harness({defer:true});h.root.bind(id(1),'local');let current=true;
+  const task=h.root.discover(id(2),()=>current);current=false;h.finish(consent);
+  assert.equal(await task,null);assert.deepEqual(h.calls,['consent']);
+});
