@@ -18,6 +18,8 @@ type Options = {
   revalidate?: () => Promise<AuthUser | null>;
   preview?: () => Promise<{ admin_preview_until: Date | null } | null>;
   reauthEveryMs?: number;
+  handshakeDeadlineMs?: number;
+  reauthDeadlineMs?: number;
 };
 
 async function fixture(options: Options = {}) {
@@ -43,6 +45,8 @@ async function fixture(options: Options = {}) {
   const db = { one: options.preview ?? (async () => ({ admin_preview_until: null })) } as unknown as Db;
   const wss = attachRealtimeGateway(server, { auth, hub }, db, {
     reauthEveryMs: options.reauthEveryMs ?? 60_000, pingEveryMs: 60_000,
+    handshakeDeadlineMs: options.handshakeDeadlineMs,
+    reauthDeadlineMs: options.reauthDeadlineMs,
   });
   const clients = new Set<WebSocket>();
   await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve));
@@ -151,5 +155,90 @@ test('open socket closes on subsequent owner scope change without role change', 
     current = makeUser({ owner_id: 'different-fleet' });
     assert.equal(await closed, 1008);
     assert.equal(f.hub.online(f.initial.id), false);
+  } finally { await f.close(); }
+});
+
+function deferred<T>() {
+  let resolve!: (value: T) => void;
+  let reject!: (reason: unknown) => void;
+  const promise = new Promise<T>((yes, no) => { resolve = yes; reject = no; });
+  return { promise, resolve, reject };
+}
+const turn = () => new Promise<void>(resolve => setImmediate(resolve));
+
+test('stalled final handshake auth closes transport, late success cannot register it', { timeout: 5000 }, async () => {
+  const started = deferred<void>();
+  const pending = deferred<AuthUser | null>();
+  const f = await fixture({ handshakeDeadlineMs: 150,
+    revalidate: () => { started.resolve(); return pending.promise; } });
+  try {
+    const { outcome, sawHello } = f.connect('ticket=' + ticket);
+    await started.promise;
+    assert.equal(await outcome, 'closed');
+    assert.equal(f.hub.online(f.initial.id), false);
+    pending.resolve(f.initial);
+    await turn();
+    assert.equal(sawHello(), false);
+    assert.equal(f.hub.online(f.initial.id), false);
+    assert.equal(f.counts.validate, 1);
+  } finally { pending.resolve(null); await f.close(); }
+});
+
+test('stalled preview lookup ends the handshake without a later session query', { timeout: 5000 }, async () => {
+  const started = deferred<void>();
+  const preview = deferred<{ admin_preview_until: Date | null } | null>();
+  const f = await fixture({ initial: makeUser({ roles: ['admin'] }), handshakeDeadlineMs: 150,
+    preview: () => { started.resolve(); return preview.promise; } });
+  try {
+    const { outcome } = f.connect('ticket=' + ticket);
+    await started.promise;
+    assert.equal(await outcome, 'closed');
+    preview.resolve({ admin_preview_until: null });
+    await turn();
+    assert.equal(f.counts.validate, 0);
+    assert.equal(f.hub.online(f.initial.id), false);
+  } finally { preview.resolve(null); await f.close(); }
+});
+
+test('periodic auth deadline removes live routing and ignores a late successful result', { timeout: 5000 }, async () => {
+  const pending = deferred<AuthUser | null>();
+  const started = deferred<void>();
+  let checks = 0;
+  const f = await fixture({ reauthEveryMs: 20, reauthDeadlineMs: 150,
+    revalidate: () => {
+      if (++checks === 1) return Promise.resolve(makeUser());
+      started.resolve();
+      return pending.promise;
+    } });
+  try {
+    const { ws, outcome } = f.connect('ticket=' + ticket);
+    assert.equal(await outcome, 'hello');
+    const closed = new Promise<number>(resolve => ws.once('close', code => resolve(code)));
+    await started.promise;
+    assert.equal(await closed, 1008);
+    assert.equal(f.hub.online(f.initial.id), false);
+    assert.equal(checks, 2, 'no overlapping or replacement auth while stalled');
+    pending.resolve(makeUser());
+    await turn();
+    assert.equal(f.hub.online(f.initial.id), false);
+    assert.equal(checks, 2);
+  } finally { pending.resolve(null); await f.close(); }
+});
+
+test('healthy periodic auth continues without removing an active connection', { timeout: 5000 }, async () => {
+  const checked = deferred<void>();
+  let checks = 0;
+  const f = await fixture({ reauthEveryMs: 20, reauthDeadlineMs: 150,
+    revalidate: async () => {
+      if (++checks === 3) checked.resolve();
+      return makeUser();
+    } });
+  try {
+    const { outcome } = f.connect('ticket=' + ticket);
+    assert.equal(await outcome, 'hello');
+    await checked.promise;
+    await turn();
+    assert.equal(f.hub.online(f.initial.id), true);
+    assert.ok(checks >= 3);
   } finally { await f.close(); }
 });
