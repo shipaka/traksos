@@ -819,7 +819,12 @@ export function createApp(d: Deps) {
   // Цены ---------------------------------------------------------------------
   r.get('/api/pricing', false, async () => {
     const all = await settings.all();
-    return { zones: all.pricing.zones, tiers: all.pricing.tiers, consult: all.pricing.consult, towBase: all.pricing.towBase, nightNow: isNight(all.pricing, now()), payments: await payments.methods(),
+    // Public generic price stays generic; unpublished specialty prices must
+    // never leak through the ordinary pricing endpoint in preview mode.
+    const consult=consultSpecialtyClient.enabled&&all.pricing.consult
+      ? {price:all.pricing.consult.price,backDiscount:all.pricing.consult.backDiscount,backHours:all.pricing.consult.backHours,autoCloseHours:all.pricing.consult.autoCloseHours}
+      : all.pricing.consult;
+    return { zones: all.pricing.zones, tiers: all.pricing.tiers, consult, towBase: all.pricing.towBase, nightNow: isNight(all.pricing, now()), payments: await payments.methods(),
       clientFeePct: all.fees.clientFeePct, reviewTags: REVIEW_TAGS, cancelScale: all.cancel.scale,
       serviceReferralDiscountPct: all.fees.serviceReferralDiscountPct,
       billingStep: Number(all.pricing.billingStepMinutes ?? 60),

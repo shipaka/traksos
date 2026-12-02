@@ -30,6 +30,6 @@ export function createConsultSpecialtyReviewPost(e:Env){
         const parsed:unknown=JSON.parse(new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(bytes.subarray(0,used)));
         return live()&&!controller.signal.aborted?parsed:null;
       }finally{bytes.fill(0);void reader.cancel().catch(()=>{});reader.releaseLock();}
-    }catch{return null;}finally{if(timer!==undefined)clearTimeout(timer);external?.removeEventListener('abort',abort);}
+    }catch{return null;}finally{abort();if(timer!==undefined)clearTimeout(timer);external?.removeEventListener('abort',abort);}
   };
 }
