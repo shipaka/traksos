@@ -113,11 +113,13 @@ test("unclosed MSK day, elapsed expiry and clock rollback are rejected",async()=
 });
 test("route default off, rejects filters, and binds live authority to authenticated actor",async()=>{
   const r=new Router();const path="/api/admin/analytics/observed-ltv";
-  registerLtvFixedReport(r);assert.equal(r.match("GET",path),null);
+  registerLtvFixedReport(r);assert.equal(r.match("POST",path),null);
   const f=fixture();
   registerLtvFixedReport(r,{provider:f.provider,authorize:async()=>({...authority,actorId:"other"}),now});
-  const route=r.match("GET",path);assert.ok(route);
+  assert.equal(r.match("GET",path),null);
+  const route=r.match("POST",path);assert.ok(route);
   const c={user:{id:"owner",roles:["admin"]},query:new URLSearchParams(),rawBody:"",
+    body:{scopeKey:"a".repeat(64),generation:"b".repeat(64)},
     headers:{authorization:"Bearer opaque-token"}} as unknown as Ctx;
   await assert.rejects(async()=>route.route.handler({...c,query:new URLSearchParams("scope=other")}),/Отчёт не принимает параметры/);
   await assert.rejects(async()=>route.route.handler(c),/Нет доступа/);
@@ -153,4 +155,44 @@ test("presentation generation binds session, irreversible epoch and fixed releas
   assert.notEqual(first.presentation.generation,second.presentation.generation);
   assert.notEqual(first.presentation.generation,third.presentation.generation);
   assert.notEqual(first.presentation.scopeKey,third.presentation.scopeKey);
+});
+
+test("expected binding rejects changed epoch/session before reading financial rows",async()=>{
+  const f=fixture();const first=await readLtvFixedReport(f.provider,auth,now);
+  if(first.status!=="ok")throw new Error("not ok");
+  const expected={scopeKey:first.presentation.scopeKey,generation:first.presentation.generation};
+  for(const changed of [{...authority,authorityEpoch:"new"},{...authority,sessionId:"new"}]){
+    f.calls.length=0;
+    assert.deepEqual(await readLtvFixedReport(f.provider,async()=>changed,now,expected),{status:"unavailable"});
+    assert.equal(f.calls.includes("members"),false);
+    assert.equal(f.calls.includes("disclosure"),false);
+  }
+  const next=await readLtvFixedReport(f.provider,auth,now,expected);
+  assert.equal(next.status,"ok");
+});
+test("same release id with a changed selected plan cannot reuse old binding",async()=>{
+  const f=fixture(),first=await readLtvFixedReport(f.provider,auth,now);
+  if(first.status!=="ok")throw new Error("not ok");
+  f.plan.validUntilMs+=1000;f.calls.length=0;
+  assert.deepEqual(await readLtvFixedReport(f.provider,auth,now,first.presentation),{status:"unavailable"});
+  assert.equal(f.calls.includes("members"),false);
+});
+test("POST requires exact binding, returns verified scope/generation and no unbound GET",async()=>{
+  const f=fixture(),first=await readLtvFixedReport(f.provider,auth,now);
+  if(first.status!=="ok")throw new Error("not ok");
+  const expected={scopeKey:first.presentation.scopeKey,generation:first.presentation.generation};
+  const r=new Router(),path="/api/admin/analytics/observed-ltv";
+  registerLtvFixedReport(r,{provider:f.provider,authorize:auth,now});
+  assert.equal(r.match("GET",path),null);
+  const route=r.match("POST",path);assert.ok(route);
+  const c={user:{id:"owner",roles:["admin"]},query:new URLSearchParams(),rawBody:"",
+    headers:{authorization:"Bearer opaque-token"},body:expected} as unknown as Ctx;
+  f.calls.length=0;
+  for(const body of [null,{},expected.scopeKey,{...expected,releaseId:"other"},
+    {...expected,generation:"wrong"},{...expected,scopeKey:123}]){
+    await assert.rejects(async()=>route.route.handler({...c,body}),/Сначала проверьте доступ/);
+  }
+  assert.deepEqual(f.calls,[]);
+  assert.deepEqual(await route.route.handler(c),{...first.report,...expected});
+  assert.deepEqual(await route.route.handler({...c,body:{...expected,generation:"0".repeat(64)}}),{status:"unavailable"});
 });
