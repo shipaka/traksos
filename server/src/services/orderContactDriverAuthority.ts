@@ -2,6 +2,7 @@ import { z } from 'zod';
 import type { Queryable } from '../db/index.ts';
 import type { ContactLifecycleAuthority, ContactActor, OrderContactCommand } from './orderContactLifecycle.ts';
 import type { ContactReadAuthority } from './orderContactReadGate.ts';
+import type { ContactDriverViewAuthority } from './orderContactDriverView.ts';
 import type { ContactPurpose, OrderContactScope } from '../domain/orderContactPurpose.ts';
 
 const id=z.string().uuid().refine(v=>v===v.toLowerCase());
@@ -50,7 +51,7 @@ async function activeDriver(q:Queryable,o:LockedOrder):Promise<boolean>{
  * Mechanics, payers, staff preview, and performer-initiated calls are denied.
  */
 export function createOrderContactDriverAuthority(generations:ContactEpochAuthority):{
-  lifecycle:ContactLifecycleAuthority;read:ContactReadAuthority;
+  lifecycle:ContactLifecycleAuthority;read:ContactReadAuthority;view:ContactDriverViewAuthority;
 }{
   if(typeof generations?.current!=='function')throw Error('canonical contact generation required');
   async function scope(q:Queryable,o:LockedOrder):Promise<OrderContactScope|null>{
@@ -101,5 +102,18 @@ export function createOrderContactDriverAuthority(generations:ContactEpochAuthor
         checkedAt,eligible:[{contactId:b.o.driver_id,role:'driver'}]}};
     },
   };
-  return {lifecycle,read};
+  const view:ContactDriverViewAuthority={
+    async authorize(q,a,orderId){
+      const b=await base(q,a,orderId);
+      if(!b||!eligibleArrival(b.o)||!b.o.driver_id||!await activeDriver(q,b.o))return null;
+      const owner=a.userId===b.s.clientId&&onlyRole(b.live.roles,'client')&&b.live.owner_id===null;
+      const driver=a.userId===b.o.driver_id&&onlyRole(b.live.roles,'driver')&&b.live.owner_id===b.s.clientId;
+      if(!owner&&!driver)return null;
+      const last=await session(q,a);
+      if(!last||!onlyRole(last.roles,owner?'client':'driver')||
+         last.owner_id!==(owner?null:b.s.clientId))return null;
+      return {actorId:a.userId,scope:b.s,driverId:b.o.driver_id,viewer:owner?'owner':'driver'};
+    },
+  };
+  return {lifecycle,read,view};
 }
