@@ -6,6 +6,7 @@ import type { Hub } from './hub.ts';
 import type { AuthUser } from '../http/router.ts';
 import { bearer } from '../app.ts';
 import { createAuthAdmission } from './authAdmission.ts';
+import { earlySpread, nextAuthDue, retryDelay } from './authSchedule.ts';
 
 type RealtimeAuth = Pick<AuthService,'authenticate'|'consumeRealtimeTicket'|'authenticateRealtimeSession'>;
 export type RealtimeGatewayDependencies = { auth:RealtimeAuth; hub:Hub };
@@ -13,6 +14,7 @@ export type RealtimeGatewayOptions = {
   reauthEveryMs?:number; pingEveryMs?:number;
   handshakeDeadlineMs?:number; reauthDeadlineMs?:number;
   handshakeCapacity?:number; reauthCapacity?:number;
+  reauthSpreadMs?:number; reauthBusyWaitMs?:number;
 };
 
 function deadlineMs(value: number | undefined, fallback: number) {
@@ -42,6 +44,13 @@ export function attachRealtimeGateway(server:http.Server,app:RealtimeGatewayDepe
   const reauthEveryMs=deadlineMs(options.reauthEveryMs,30_000);
   const handshakeDeadlineMs=deadlineMs(options.handshakeDeadlineMs,10_000);
   const reauthDeadlineMs=deadlineMs(options.reauthDeadlineMs,5_000);
+  const reauthSpreadMs=options.reauthSpreadMs??Math.min(6000,Math.floor(reauthEveryMs/5));
+  // Validate configuration before installing listeners, including zero jitter.
+  earlySpread(reauthEveryMs,reauthSpreadMs,0);
+  const reauthBusyWaitMs=options.reauthBusyWaitMs??250;
+  if(!Number.isSafeInteger(reauthBusyWaitMs)||reauthBusyWaitMs<0||reauthBusyWaitMs>250)
+    throw new RangeError('Invalid realtime busy wait');
+  const nextDelay=()=>earlySpread(reauthEveryMs,reauthSpreadMs,Math.random());
   // Independent lanes reserve capacity for established sessions during a
   // reconnect wave. Each lease covers actual unsettled async work.
   const handshakeAdmission=createAuthAdmission(options.handshakeCapacity??4);
@@ -107,11 +116,14 @@ export function attachRealtimeGateway(server:http.Server,app:RealtimeGatewayDepe
       wss.handleUpgrade(req,socket,head,ws=>{
         let ended=false,validating=false;
         let authTimer:ReturnType<typeof setTimeout>|null=null;
+        let recheckTimer:ReturnType<typeof setTimeout>|null=null;
+        let due=performance.now()+nextDelay();
         let previewTimer:ReturnType<typeof setTimeout>|null=null;
         const stop=()=>{
           if(ended)return;
           ended=true;
-          clearInterval(ping);clearInterval(recheck);
+          clearInterval(ping);
+          if(recheckTimer!==null)clearTimeout(recheckTimer);
           if(authTimer!==null)clearTimeout(authTimer);
           if(previewTimer!==null)clearTimeout(previewTimer);
           // Stop routing immediately, independent of the close handshake.
@@ -122,13 +134,26 @@ export function attachRealtimeGateway(server:http.Server,app:RealtimeGatewayDepe
           if(ws.readyState===1)ws.close(code,reason);
         };
         const ping=setInterval(()=>{if(!ended&&ws.readyState===1)ws.ping()},pingEveryMs);
-        const recheck=setInterval(()=>{
+        const scheduleRecheck=(delay:number)=>{
+          if(ended||ws.readyState!==1)return;
+          if(recheckTimer!==null)clearTimeout(recheckTimer);
+          recheckTimer=setTimeout(recheck,Math.max(1,Math.ceil(delay)));
+        };
+        function recheck(){
+          recheckTimer=null;
           if(ended||ws.readyState!==1||validating)return;
+          const now=performance.now();
+          if(now<due){scheduleRecheck(due-now);return;}
+          const deadline=due+reauthDeadlineMs;
+          if(now>=deadline){deny('Authentication unavailable');return;}
           const releaseReauth=reauthAdmission.tryAcquire();
-          if(!releaseReauth){deny('Authentication busy',1013);return;}
+          if(!releaseReauth){
+            const delay=retryDelay(now,deadline,due+reauthBusyWaitMs,Math.random());
+            if(delay===null){deny('Authentication busy',1013);return;}
+            scheduleRecheck(delay);return;
+          }
           validating=true;
-          const deadline=performance.now()+reauthDeadlineMs;
-          authTimer=setTimeout(()=>deny('Authentication unavailable'),reauthDeadlineMs);
+          authTimer=setTimeout(()=>deny('Authentication unavailable'),Math.ceil(deadline-now));
           // At most one outstanding check per connection. A timeout ends
           // this connection, not the underlying database query.
           void Promise.resolve().then(()=>access.validate()).then(current=>{
@@ -137,8 +162,10 @@ export function attachRealtimeGateway(server:http.Server,app:RealtimeGatewayDepe
               deny('Authentication unavailable');
               return;
             }
-            if(!current||accessFingerprint(current)!==fingerprint)
-              deny('Access changed');
+            if(!current||accessFingerprint(current)!==fingerprint){
+              deny('Access changed');return;
+            }
+            due=nextAuthDue(due,performance.now(),nextDelay());
           }).catch(()=>{
             if(!ended)deny('Authentication unavailable');
           }).finally(()=>{
@@ -148,8 +175,9 @@ export function attachRealtimeGateway(server:http.Server,app:RealtimeGatewayDepe
             if(authTimer!==null)clearTimeout(authTimer);
             authTimer=null;
             validating=false;
+            if(!ended)scheduleRecheck(due-performance.now());
           });
-        },reauthEveryMs);
+        }
         // Keep long preview dates safe from Node's 32-bit timer overflow.
         // Re-evaluate the wall clock on wake, not only the original delay.
         const armPreview=()=>{
@@ -162,7 +190,10 @@ export function attachRealtimeGateway(server:http.Server,app:RealtimeGatewayDepe
         ws.on('error',()=>{stop();ws.terminate()});
         app.hub.add(user.id,ws);
         armPreview();
-        if(!ended)ws.send(JSON.stringify({type:'hello',userId:user.id}));
+        if(!ended){
+          scheduleRecheck(due-performance.now());
+          ws.send(JSON.stringify({type:'hello',userId:user.id}));
+        }
       });
     })().catch(()=>socket.destroy()).finally(()=>{
       clearHandshake();
