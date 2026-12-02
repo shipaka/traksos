@@ -1,0 +1,7 @@
+# Auxiliary heaters — 2026-12-01
+
+Added 15 Webasto F and 34 HEX codes from published copy of Air Top 2000 STC workshop manual, sections 5.4 and 5.5, pages 503–507: https://www.webasto-moscow.ru/downloads/webasto-air-top-2000-stc-repair.pdf. All five pages visually reviewed. F03 in this edition is overvoltage; other editions differ. F08 grouped; HEX 00 is a no-fault state and excluded. No automatic conversion between HEX and F.
+
+Added 59 Airtronic 2 CAN codes and 48 distinct LIN codes from Eberspächer 25.2720.95.2682.0B EN 10.2019, pages 16–20: https://www.butlertechnik.com/downloads/cms/eberspacher-airtronic-s2-m2-p000-fault-code-repair-troubleshooting-manual.pdf. All five pages visually reviewed. Three LIN aliases 090, 010, 011 have multiple alternatives; absent LIN mappings not invented. D4L 24 V exceptional P000223 caveat preserved. No lockout bypass, repair steps, or live I/O.
+
+Total 156 family-qualified keys including alternate display formats, not unique faults. Combined snapshot expected 2523 keys; two specialist source links and tests added. Published manual copies require source rights review before production. No hardware testing, server ingestion or merge. Carrier continuation deferred to next research batch; stacked on #402.

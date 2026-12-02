@@ -4,6 +4,12 @@ import {build} from 'esbuild';
 import {chromium} from 'playwright';
 
 const api=`
+  export function getToken(){return window.__orderMock.user?.id??null;}
+  export function api(method,path,body){
+    if(method==='GET')return get(path);
+    if(method==='POST')return post(path,body);
+    throw Error('Unexpected mocked method: '+method+' '+path);
+  }
   export function get(path) {
     return new Promise((resolve,reject)=>window.__orderMock.gets.push({path,resolve,reject}));
   }
@@ -180,6 +186,8 @@ try{
   await page.getByRole('button',{name:'Повторить загрузку заявки'}).waitFor();
   if(await page.getByText('№202 · Электрик').count())
     throw Error('Unauthorized account saw old order after 403');
+  const roadRequests=await page.evaluate(()=>[...window.__orderMock.gets,...window.__orderMock.posts].filter(x=>x.path.includes('/road-connectivity')));
+  if(roadRequests.length)throw Error('Disabled road feature made API requests');
   if(errors.length)throw Error('Browser runtime error: '+errors.join('; '));
   console.log('PASS: real order/chat offline retry, A->B privacy, deduplicated sends and account switch');
 }finally{await browser.close();}

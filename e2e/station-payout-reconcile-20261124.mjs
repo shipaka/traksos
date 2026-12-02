@@ -5,6 +5,8 @@ import assert from 'node:assert/strict';
 
 const apiStub=`
 export const requests=()=>window.__sto.pending;
+// The mounted night-agreement component shares this same synthetic session.
+export const getToken=()=>window.__sto.me?'ci-sto:'+window.__sto.me.id:null;
 export function get(path) {
   return new Promise((resolve,reject)=>{
     window.__sto.pending.push({method:'GET',path,resolve,reject});
@@ -71,9 +73,13 @@ const bundled=await build({
     createRoot(document.getElementById('root')).render(React.createElement(App));
   `,sourcefile:'station-payout-reconcile.tsx',resolveDir:process.cwd(),loader:'tsx'},
   bundle:true,write:false,platform:'browser',format:'iife',jsx:'automatic',
+  // Preserve actual CSS in memory if a real child imports a stylesheet.
+  outdir:'e2e/.ci-sto-bundle',
   plugins:[{name:'isolated-station-payout',setup(b){
     b.onResolve({filter:/./},args=>{
-      if(args.importer.endsWith('/web/src/screens/base.tsx')&&Object.hasOwn(stubs,args.path))
+      const fromStation=args.importer.endsWith('/web/src/screens/base.tsx');
+      const fromNight=args.importer.endsWith('/web/src/screens/stoNightAgreementPanel.tsx');
+      if((fromStation||fromNight)&&Object.hasOwn(stubs,args.path))
         return {path:args.path,namespace:'sto-stub'};
     });
     b.onLoad({filter:/.*/,namespace:'sto-stub'},args=>({resolveDir:process.cwd(),
@@ -88,7 +94,11 @@ try{
   await page.route('**/*',route=>route.abort());
   await page.setContent('<div id="root"></div>');
   await page.evaluate(()=>window.__sto={pending:[],listeners:new Set(),errors:[],go:[],me:null});
-  await page.addScriptTag({content:bundled.outputFiles[0].text});
+  for(const css of bundled.outputFiles.filter(f=>f.path.endsWith('.css')))
+    await page.addStyleTag({content:css.text});
+  const js=bundled.outputFiles.find(f=>f.path.endsWith('.js'));
+  if(!js)throw Error('Missing station browser bundle');
+  await page.addScriptTag({content:js.text});
   const wait=(n,method,path)=>page.waitForFunction(({n,method,path})=>{
     const q=window.__sto.pending;return q.length>=n && q[n-1].method===method && q[n-1].path===path;
   },{n,method,path},{timeout:5000});
