@@ -1,0 +1,5 @@
+# Counterparty review lifecycle — V
+
+Candidate continuation of U (#339, P12-16). A recognizable grant observed while offline, denied, expired, malformed in expiry, or during a clock failure is retired, even if it was never active. Only a distinct independently issued generation can recover. Requests capture the exact immutable active grant, and completion requires the same object and non-aborted request. Transport payload and returned snapshot are separately cloned after validation so caller mutations do not alter retained review.
+
+This does not issue authorization, change invoices, approve payments or mount a screen. Existing bounded retirement set fails closed until workspace teardown. Parent must provide non-reused generations across remount/session transitions and actual server grant enforcement. The JSON transport is assumed; clone support and browser lifecycle, real ACL, PG and integration require verification. Three additional synthetic scenarios authored, not executed or typechecked. No CI or deployment.
