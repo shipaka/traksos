@@ -157,4 +157,58 @@ try {
     });
     assert.deepEqual(result,{sockets:0,delay:875});
   });
+
+  await scenario('managed scope change pauses delivery before the next confirmed profile',async page=>{
+    const result=await page.evaluate(async()=>{
+      const h=window.h;
+      h.api.setRealtimeProfileScope('scope-a');h.api.connectWs();
+      await h.ticket(0);await h.until(()=>h.sockets.length===1);
+      const old=h.sockets[0];old.open();
+      h.api.setRealtimeProfileScope(null);
+      old.open();old.message({type:'old'});old.closed();
+      h.api.connectWs();await h.tick();
+      const paused=h.requests.length;
+      h.api.setRealtimeProfileScope('scope-b');h.api.connectWs();
+      await h.until(()=>h.requests.length===2);
+      await h.ticket(1);await h.until(()=>h.sockets.length===2);
+      h.sockets[1].open();h.sockets[1].message({type:'current'});
+      return {paused,events:h.events,requests:h.requests.length};
+    });
+    assert.deepEqual(result,{paused:1,events:['connection_restored','connection_restored','current'],requests:2});
+  });
+  await scenario('managed offline recovery requires fresh confirmation even with same bearer',async page=>{
+    const result=await page.evaluate(async()=>{
+      const h=window.h;
+      h.api.setRealtimeProfileScope('scope-a');h.api.connectWs();
+      const epoch=h.api.getRealtimeProfileEpoch();
+      h.network(false);h.network(true);await h.tick();
+      await h.ticket(0);await h.tick();
+      const paused={requests:h.requests.length,sockets:h.sockets.length};
+      const nextEpoch=h.api.getRealtimeProfileEpoch();
+      h.api.setRealtimeProfileScope('scope-a');h.api.connectWs();
+      await h.until(()=>h.requests.length===2);
+      await h.ticket(1);await h.until(()=>h.sockets.length===1);
+      return {paused,advanced:nextEpoch>epoch,requests:h.requests.length,sockets:h.sockets.length};
+    });
+    assert.deepEqual(result,{paused:{requests:1,sockets:0},advanced:true,requests:2,sockets:1});
+  });
+  await scenario('managed same-bearer ABA requires a new profile and rejects old socket',async page=>{
+    const result=await page.evaluate(async()=>{
+      const h=window.h;
+      h.api.setRealtimeProfileScope('scope-a');h.api.connectWs();
+      await h.ticket(0);await h.until(()=>h.sockets.length===1);
+      const old=h.sockets[0];old.open();
+      const epoch=h.api.getRealtimeProfileEpoch();
+      h.api.setToken('synthetic-B');h.api.setToken('synthetic-A');
+      h.api.connectWs();old.open();old.message({type:'old'});old.closed();
+      await h.tick();
+      const paused=h.requests.length;
+      h.api.setRealtimeProfileScope('scope-a');h.api.connectWs();
+      await h.until(()=>h.requests.length===2);
+      await h.ticket(1);await h.until(()=>h.sockets.length===2);
+      h.sockets[1].open();
+      return {paused,advanced:h.api.getRealtimeProfileEpoch()===epoch+2,events:h.events};
+    });
+    assert.deepEqual(result,{paused:1,advanced:true,events:['connection_restored','connection_restored']});
+  });
 } finally { await browser.close(); }
