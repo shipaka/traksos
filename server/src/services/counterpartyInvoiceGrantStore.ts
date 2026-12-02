@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import type { Db, Queryable } from '../db/index.ts';
-import type { CounterpartyInvoiceGrantRequest, CounterpartyInvoiceGrantReader, CounterpartyInvoiceGrant } from './counterpartyInvoiceAccess.ts';
+import { requireCounterpartyInvoiceSessionHash, type CounterpartyInvoiceGrantRequest, type CounterpartyInvoiceGrantReader, type CounterpartyInvoiceGrant } from './counterpartyInvoiceAccess.ts';
+import { readLockedCounterpartyInvoiceTarget, validCounterpartyInvoiceTarget } from './counterpartyInvoiceTarget.ts';
 
 type Snapshot = { paymentId:string; orderId:string; payerId:string; buyerInn:string; invoiceNumber:string;
   historicalPayerId:string|null; snapshotIdentity:string|null };
@@ -60,6 +61,18 @@ export function invoiceGrantCommandDigest(c:Readonly<InvoiceGrantCommand>):strin
   return digest(['traksos-invoice-grant-command-v1',...params(c.target),c.target.counterpartyId,
     c.expectedEpoch,c.action,c.expiresAt,c.approvalId]);
 }
+/** Issue only to an exact live recipient and current canonical document.
+ * The approval provider must independently authorize the decision maker and
+ * consume the approval; these recipient checks cannot replace it. */
+async function requireCurrentInvoiceGrantTarget(q:Queryable, r:Readonly<CounterpartyInvoiceGrantRequest>):Promise<void>{
+  await requireCounterpartyInvoiceSessionHash(q,r.actorId,r.sessionHash);
+  const row=await readLockedCounterpartyInvoiceTarget(q,r.paymentId);
+  if(!row||row.paymentId!==r.paymentId||row.orderId!==r.orderId||
+    (row.historicalPayerId??row.payerId)!==r.scopeId||
+    invoiceReviewSnapshotDigest(row)!==r.snapshotDigest||!validCounterpartyInvoiceTarget(row))
+    throw Error('Invoice grant target changed or unavailable');
+}
+
 /** Internal CAS writer only. Independent approval must lock canonical target,
  * validate authorized decision maker, current scope and consume a single-use
  * exact approval in the SAME transaction. No generic admin or HTTP grant API.
@@ -74,8 +87,12 @@ export async function applyPgInvoiceGrant(db:Db, input:InvoiceGrantCommand, appr
   const d=invoiceGrantCommandDigest(c);
   const next=String(BigInt(c.expectedEpoch)+1n);
   return db.tx(async q=>{
+    // Revocation must remain possible for an expired recipient or old snapshot.
+    // The existing exact grant CAS and independent approval still fence it.
+    if(c.action==='issue')await requireCurrentInvoiceGrantTarget(q,c.target);
     const approval=await approve(q,c);
     if(!approval||approval.approvalId!==c.approvalId||approval.commandDigest!==d)throw Error('Invoice grant approval required');
+    if(c.action==='issue')await requireCurrentInvoiceGrantTarget(q,c.target);
     const p=[...params(c.target),c.expiresAt,c.approvalId,c.expectedEpoch,next];
     const row=c.expectedEpoch==='0'
       ? await q.one<{epoch:string}>(`
