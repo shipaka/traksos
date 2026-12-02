@@ -30,14 +30,18 @@ export class CounterpartyReviewLifecycle {
   private last:ReviewClock|null=null;
   private deadline=0;
   private serial=0;
-  private active:{request:CounterpartyReviewRequest;controller:AbortController}|null=null;
+  private active:{request:CounterpartyReviewRequest;controller:AbortController;grant:Readonly<CounterpartyReviewGrant>}|null=null;
   private envelope:CounterpartyReviewEnvelope|null=null;
   private receivedMono=0;
+  private retire(g:CounterpartyReviewGrant):void{
+    // Validate identity even when permission is denied or its clock/expiry is unusable.
+    if(!counterpartyContextValid({...g,allowed:true,expiresAtMs:1,requestGeneration:'idle'},0))return;
+    if(this.disabled)return;
+    this.retired.add(key(g));
+    if(this.retired.size>=MAX_RETIRED)this.disabled=true;
+  }
   invalidate():void{
-    if(this.grant){
-      this.retired.add(key(this.grant));
-      if(this.retired.size>=MAX_RETIRED)this.disabled=true;
-    }
+    if(this.grant)this.retire(this.grant);
     this.grant=null;this.envelope=null;
     this.active?.controller.abort();
   }
@@ -53,7 +57,11 @@ export class CounterpartyReviewLifecycle {
   }
   sync(g:CounterpartyReviewGrant|null,c:ReviewClock,available:boolean):void{
     if(!this.tick(c)||!available||!g||!counterpartyContextValid({...g,requestGeneration:'idle'},c.wall)||
-        g.expiresAtMs-c.wall>MAX_GRANT_MS){this.invalidate();return;}
+        g.expiresAtMs-c.wall>MAX_GRANT_MS){
+      this.invalidate();
+      if(g)this.retire(g);
+      return;
+    }
     if(this.grant&&key(this.grant)===key(g)){
       // A grant generation cannot silently extend/change its expiry.
       if(this.grant.expiresAtMs!==g.expiresAtMs)this.invalidate();
@@ -70,20 +78,27 @@ export class CounterpartyReviewLifecycle {
     this.envelope=null;
     const controller=new AbortController();
     const request=Object.freeze({documentId:this.grant.documentId,signal:controller.signal,generation:String(++this.serial)});
-    this.active={request,controller};
+    this.active={request,controller,grant:this.grant};
     return request;
   }
   finish(request:CounterpartyReviewRequest,payload:unknown,c:ReviewClock):boolean{
-    if(this.active?.request!==request)return false;
+    const active=this.active;
+    if(!active||active.request!==request)return false;
     const current=this.tick(c);
     this.active=null;
-    if(!current||request.signal.aborted||!this.grant||request.documentId!==this.grant.documentId)return false;
+    if(!current||request.signal.aborted||!this.grant||active.grant!==this.grant||
+      request.documentId!==this.grant.documentId)return false;
     const context={...this.grant,requestGeneration:request.generation};
     const envelope={documentId:context.documentId,sessionGeneration:context.sessionGeneration,
       grantGeneration:context.grantGeneration,requestGeneration:request.generation,receivedAtMs:c.wall,payload};
     if(!decodeCounterpartyReview(context,envelope,c.wall)){this.invalidate();return false;}
-    this.envelope=envelope;this.receivedMono=c.mono;
-    return true;
+    try{
+      // Retain a private snapshot, not mutable objects owned by the transport.
+      const copy=structuredClone(envelope);
+      if(!decodeCounterpartyReview(context,copy,c.wall)){this.invalidate();return false;}
+      this.envelope=copy;this.receivedMono=c.mono;
+      return true;
+    }catch{this.invalidate();return false;}
   }
   fail(request:CounterpartyReviewRequest):void{
     if(this.active?.request!==request)return;
@@ -95,6 +110,6 @@ export class CounterpartyReviewLifecycle {
     if(!this.tick(c)||!this.grant)return null;
     const context={...this.grant,requestGeneration:String(this.serial)};
     if(this.envelope&&!decodeCounterpartyReview(context,this.envelope,c.wall))this.envelope=null;
-    return {context,envelope:this.envelope,pending:!!this.active&&!this.active.request.signal.aborted,busy:!!this.active};
+    return {context,envelope:this.envelope?structuredClone(this.envelope):null,pending:!!this.active&&!this.active.request.signal.aborted,busy:!!this.active};
   }
 }
