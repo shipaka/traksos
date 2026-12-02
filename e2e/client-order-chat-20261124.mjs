@@ -4,6 +4,8 @@ import {build} from 'esbuild';
 import {chromium} from 'playwright';
 
 const api=`
+  export const getToken=()=>window.__orderMock.user?.id??null;
+  export class ApiError extends Error {constructor(status,code,message){super(message);this.status=status;this.code=code;}}
   export function get(path) {
     return new Promise((resolve,reject)=>window.__orderMock.gets.push({path,resolve,reject}));
   }

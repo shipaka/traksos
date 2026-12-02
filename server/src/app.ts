@@ -63,6 +63,8 @@ import { WarrantyRecourseService } from './services/warrantyRecourse.ts';
 import { checkAppealToken } from './services/auth.ts';
 import { normalizePhone, sha256 } from './util.ts';
 import { Raw } from './http/router.ts';
+import { registerOrderPartsRecommendationRoutes } from './http/orderPartsRecommendationRoutes.ts';
+import { OrderPartsRecommendations } from './services/orderPartsRecommendations.ts';
 import { PaymentsService } from './payments/service.ts';
 import { TochkaInvoiceClient } from './payments/tochkaInvoices.ts';
 import { TochkaInvoiceWorkflow } from './payments/tochkaInvoiceWorkflow.ts';
@@ -80,6 +82,8 @@ export interface Deps {
   now?: () => Date;
   /** Server-controlled route ETA, never supplied by a performer or a client. */
   verifiedRoadEta?: VerifiedRoadEta;
+  /** Explicit server-side pilot opt-in; disabled in the existing runtime. */
+  orderPartsRecommendationsEnabled?: boolean;
 }
 
 const money = z.number().int().nonnegative();
@@ -1389,7 +1393,16 @@ export function createApp(d: Deps) {
   r.put('/api/my-performers/:id', true, (c: AuthedCtx) => orders.setPref(c.user, c.params.id, parse(z.object({ pref: z.enum(['fav', 'hide']).nullable() }), c.body).pref));
   r.get('/api/orders', true, (c: AuthedCtx) =>
     orders.list(c.user, c.query.get('as') === 'performer' ? 'performer' : 'client', c.query.get('status') ?? undefined));
-  r.get('/api/orders/:id', true, (c: AuthedCtx) => orders.view(c.user, c.params.id));
+  const orderPartsRecommendations = d.orderPartsRecommendationsEnabled === true && d.db.driver === 'pg'
+    ? new OrderPartsRecommendations(d.db) : null;
+  if (orderPartsRecommendations) registerOrderPartsRecommendationRoutes(r, orderPartsRecommendations);
+  r.get('/api/orders/:id', true, async (c: AuthedCtx) => {
+    const detail = await orders.view(c.user, c.params.id);
+    if (!orderPartsRecommendations) return detail;
+    const role = detail.you === 'client' ? 'payer' : detail.you === 'performer' ? 'master' : null;
+    const partsRecommendationsAvailable = role !== null && await orderPartsRecommendations.available(c.user, c.params.id, role);
+    return { ...detail, partsRecommendationsAvailable };
+  });
   // Order photographs are genuine repair evidence: encryption at rest,
   // actor-scoped reads, and writes only by the assigned active performer.
   r.get('/api/orders/:id/photos', true, (c: AuthedCtx) =>
@@ -1852,6 +1865,7 @@ export function createApp(d: Deps) {
     if (req.method === 'OPTIONS') return send(res, 204, undefined, cors);
     const url = new URL(req.url ?? '/', 'http://x');
     if (url.pathname === '/api/admin/users/primary-insurer-invite') cors['cache-control'] = 'no-store';
+    if (/^\/api\/orders\/[^/]+\/parts-recommendation(?:\/|$)/.test(url.pathname)) cors['cache-control'] = 'no-store';
     try {
       const m = r.match(req.method ?? 'GET', url.pathname);
       if (!m) throw notFound('Нет такого адреса');
