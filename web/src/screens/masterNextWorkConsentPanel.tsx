@@ -2,8 +2,10 @@ import {useLayoutEffect,useRef,useState} from 'react';
 import {get,getToken,post} from '../api.ts';
 import {useMe} from '../ui.tsx';
 import {MasterNextWorkConsentView,validConsentGrant,type ConsentGrant,type ConsentIntent,type ConsentViewState} from './masterNextWorkConsentView.ts';
+import type {MasterNextWorkWorkspaceGate} from './masterNextWorkWorkspaceGate.ts';
 
 interface Props{
+  workspace:MasterNextWorkWorkspaceGate;
   managementEnabled:boolean;production:boolean;online:boolean;
   grant:ConsentGrant|null;isCurrent:(grant:ConsentGrant)=>boolean;
   /** Approved text must exactly match the version supplied by T14. */
@@ -21,7 +23,7 @@ function current(p:Props,g:ConsentGrant){
 export function MasterNextWorkConsentPanel(p:Props){
   const {me,mode}=useMe(),token=getToken(),g=p.grant;
   if(!token||!validConsentGrant(g)||me?.id!==g.actorId||!me.roles.includes('master')||
-    mode!=='performer'||!current(p,g))return null;
+    mode!=='performer'||!current(p,g)||!p.workspace.consentAllowed(g))return null;
   return <ConsentCard key={JSON.stringify([g.actorId,g.sessionMarker,g.generation,p.maxAgeMs])}
     {...p} grant={g} token={token}/>;
 }
@@ -31,13 +33,14 @@ function ConsentCard(p:Props&{grant:ConsentGrant;token:string}){
   const host=useRef<HTMLDivElement>(null),alive=useRef(false),blocked=useRef(false),latest=useRef(p);
   const initialToken=useRef(p.token),flight=useRef(false);
   const allowed=()=>alive.current&&!blocked.current&&getToken()===initialToken.current&&
-    latest.current.token===initialToken.current&&current(latest.current,latest.current.grant);
+    latest.current.token===initialToken.current&&current(latest.current,latest.current.grant)&&
+    latest.current.workspace.consentAllowed(latest.current.grant);
   const controller=useRef<MasterNextWorkConsentView|null>(null);
   if(!controller.current)controller.current=new MasterNextWorkConsentView({
     grant:()=>allowed()?latest.current.grant:null,now:()=>performance.now(),
-    read:()=>allowed()?get<unknown>(path):Promise.resolve({kind:'unknown'}),
-    write:i=>allowed()?post<unknown>(path,i):Promise.resolve({kind:'unknown'}),
-    invalidateHint:()=>latest.current.invalidateHint()
+    read:()=>latest.current.workspace.runConsent(latest.current.grant,allowed,()=>get<unknown>(path)),
+    write:i=>latest.current.workspace.runConsent(latest.current.grant,allowed,()=>post<unknown>(path,i)),
+    invalidateHint:()=>{latest.current.workspace.revokeHint();latest.current.invalidateHint();}
   },p.maxAgeMs);
   const svc=controller.current;
   function invalidate(){
@@ -50,10 +53,11 @@ function ConsentCard(p:Props&{grant:ConsentGrant;token:string}){
   useLayoutEffect(()=>{
     alive.current=true;
     if(!allowed())invalidate();
-    function visibility(){if(!foreground())invalidate();}
-    function network(e:Event){if((e as CustomEvent<{online?:boolean}>).detail?.online===false)invalidate();}
+    function invalidateWorkspace(){latest.current.workspace.invalidate();invalidate();}
+    function visibility(){if(!foreground())invalidateWorkspace();}
+    function network(e:Event){if((e as CustomEvent<{online?:boolean}>).detail?.online===false)invalidateWorkspace();}
     const names=['pagehide','offline','traksos-auth-session-change','traksos-auth-external-change','traksos-auth-expired'];
-    names.forEach(n=>window.addEventListener(n,invalidate));
+    names.forEach(n=>window.addEventListener(n,invalidateWorkspace));
     window.addEventListener('traksos-connection',network);
     document.addEventListener('visibilitychange',visibility);
     const timer=setInterval(()=>{
@@ -63,7 +67,7 @@ function ConsentCard(p:Props&{grant:ConsentGrant;token:string}){
     },250);
     return ()=>{
       alive.current=false;svc.invalidate();clearInterval(timer);
-      names.forEach(n=>window.removeEventListener(n,invalidate));
+      names.forEach(n=>window.removeEventListener(n,invalidateWorkspace));
       window.removeEventListener('traksos-connection',network);
       document.removeEventListener('visibilitychange',visibility);
     };
