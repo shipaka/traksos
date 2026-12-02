@@ -3,7 +3,7 @@ export type IncidentRef={source:'manual_intervention';id:string;updatedAt:number
 export type IncidentGrant={actorId:string;generation:string;ref:IncidentRef};
 export type IncidentHint={status:'unavailable'|'stale'}|{
   status:'current';source:'manual_intervention';id:string;updatedAt:number;
-  nextStep:'reconcile'|'inspect'|'review_scheduled_retry';
+  nextStep:'reconcile'|'inspect'|'review_scheduled_retry'|'reconcile_consumed_retry';
   retriesCompleted:number;scheduledNotBefore:number|null;
 };
 const obj=(v:unknown):v is Record<string,unknown>=>!!v&&typeof v==='object'&&!Array.isArray(v);
@@ -27,7 +27,7 @@ export function decodeIncidentHint(v:unknown,ref:IncidentRef):IncidentHint{
   if((v.status==='unavailable'||v.status==='stale')&&exact(v,['status']))return {status:v.status};
   if(v.status!=='current'||!exact(v,['status','source','id','updatedAt','nextStep','retriesCompleted','scheduledNotBefore'])||
     v.source!==ref.source||v.id!==ref.id||v.updatedAt!==ref.updatedAt||
-    (v.nextStep!=='reconcile'&&v.nextStep!=='inspect'&&v.nextStep!=='review_scheduled_retry')||
+    (v.nextStep!=='reconcile'&&v.nextStep!=='inspect'&&v.nextStep!=='review_scheduled_retry'&&v.nextStep!=='reconcile_consumed_retry')||
     typeof v.retriesCompleted!=='number'||!Number.isInteger(v.retriesCompleted)||v.retriesCompleted<0||v.retriesCompleted>20||
     (v.nextStep==='review_scheduled_retry'?(!time(v.scheduledNotBefore)||v.scheduledNotBefore<ref.updatedAt):v.scheduledNotBefore!==null))return fail();
   return {status:'current',source:ref.source,id:ref.id,updatedAt:ref.updatedAt,nextStep:v.nextStep,
@@ -40,5 +40,6 @@ export function incidentHintFresh(start:number,now:number){
 export const incidentStepLabels={
   reconcile:'Сверить фактический результат операции с исходным реестром.',
   inspect:'Изучить исходную запись и историю инцидента.',
+  reconcile_consumed_retry:'Допуск уже использован. Сверьте результат вручную; повторный запуск запрещён.',
   review_scheduled_retry:'Проверить ранее назначенный повтор в исходном реестре.',
 } as const;
