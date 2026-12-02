@@ -24,6 +24,8 @@ export class FleetLeasePreferenceClient{
   private readonly editor=new FleetLeaseReminderPreferenceEditor();
   private key:string|null=null;
   private busy=false;
+  private grantKey:string|null=null;
+  private warning:{grantKey:string;notice:'draft_lost'|'unconfirmed'}|null=null;
   private actionVersion=0;
   private scopeVersion=0;
   private disposed=false;
@@ -34,7 +36,14 @@ export class FleetLeasePreferenceClient{
     this.listeners.add(fn);return ()=>{this.listeners.delete(fn);};
   }
   private emit(){for(const fn of [...this.listeners]){try{fn();}catch{/* presentation only */}}}
-  invalidate(){this.key=null;++this.actionVersion;++this.scopeVersion;this.editor.invalidate();this.emit();}
+  private reset(){this.key=null;this.grantKey=null;++this.actionVersion;++this.scopeVersion;this.editor.invalidate();this.emit();}
+  invalidate(){this.warning=null;this.reset();}
+  /** Only for transport/visibility transitions, never authentication or authority changes. */
+  suspend(){
+    const notice=this.editor.lossNotice();
+    if(notice&&this.grantKey)this.warning={grantKey:this.grantKey,notice};
+    this.reset();
+  }
   dispose(){this.disposed=true;this.invalidate();this.listeners.clear();}
   /** Parent must call invalidate on every grant/session/lifecycle transition,
    * even when a value later returns to its former state. */
@@ -45,12 +54,20 @@ export class FleetLeasePreferenceClient{
       n=this.d.now();
     }catch{c=null;}}
     const key=Number.isSafeInteger(n)&&n>=0?contextKey(c):null;
-    if(key!==this.key){this.key=key;++this.actionVersion;++this.scopeVersion;this.editor.invalidate();}
+    if(key!==this.key){
+      // An unexpected context change is not an explicit lifecycle suspension.
+      if(this.key!==null)this.warning=null;
+      this.key=key;++this.actionVersion;++this.scopeVersion;this.editor.invalidate();
+    }
+    this.grantKey=key&&c?.grant?JSON.stringify([c.grant.actorId,c.grant.sessionEpoch,c.grant.scopeEpoch,c.grant.generation,c.grant.canEdit]):null;
+    if(this.grantKey&&this.warning&&this.warning.grantKey!==this.grantKey)this.warning=null;
     return key&&c?.grant?{grant:c.grant,now:n,key}:null;
   }
   view():PreferenceEditorView{
     const s=this.sync();if(!s)return {status:'hidden'};
     const v=this.editor.view(s.grant,s.now,true);
+    if(this.warning&&!this.busy&&(v.status==='hidden'||v.status==='unavailable'||v.status==='refresh_required'))
+      return {status:'refresh_required',notice:this.warning.notice};
     return v.status==='hidden'?{status:this.busy?'loading':'unavailable'}:v;
   }
   /** Capture the exact rendered action generation, not a mutable draft or
@@ -84,13 +101,17 @@ export class FleetLeasePreferenceClient{
   }
   async reload():Promise<boolean>{
     const s=this.sync();if(!s||this.busy)return false;
+    const lost=this.editor.lossNotice();
+    if(lost&&this.grantKey)this.warning={grantKey:this.grantKey,notice:lost};
     const ticket=this.editor.beginRead(s.grant,true);if(!ticket)return false;
     this.busy=true;++this.actionVersion;
     try{
       // Dispatch before notifying presentation listeners, which may change scope.
       const result=this.d.read();this.emit();
       const payload=await result,latest=this.sync();
-      return !!latest&&latest.key===s.key&&this.editor.acceptRead(ticket,latest.grant,true,payload,latest.now);
+      const accepted=!!latest&&latest.key===s.key&&this.editor.acceptRead(ticket,latest.grant,true,payload,latest.now);
+      if(accepted)this.warning=null;
+      return accepted;
     }catch{
       const latest=this.sync();
       if(latest&&latest.key===s.key)this.editor.failRead(ticket,latest.grant,true);
