@@ -8,7 +8,7 @@ const time=(n:unknown):n is number=>typeof n==='number'&&Number.isSafeInteger(n)
 type Ref={correlationId:string;attemptEventId:string;consumedAtMs:number};
 type Identity={actorId:string;sessionHash:string};
 type Input={requestId:string;expectedAssignmentId:string|null;assigneeId:string|null};
-type Policy={enabled:boolean;reviewWithinMs:number;permanentOwnerId:string;
+type Policy={enabled:boolean;reviewWithinMs:number;permanentOwnerId:string;allowedAssigneeIds:readonly string[];
   authorizeLocked:(q:Queryable,identity:Identity,ref:Ref,mode:'read'|'assign')=>Promise<boolean>};
 type Operation={correlation_id:string;component:string;operation_kind:string;source_key:string|null;
   outcome:string;disposition:string;retries_completed:number;retry_ref_attempt_id:string;
@@ -21,7 +21,9 @@ type View={status:'current';correlationId:string;attemptEventId:string;consumedA
 type Result=View|{status:'unavailable'|'stale'|'conflict'|'uncertain'};
 const valid=(db:Db,p:Policy|undefined,i:Identity,r:Ref):p is Policy=>!config.sandboxInstance&&db.driver==='pg'&&
   p?.enabled===true&&typeof p.authorizeLocked==='function'&&uuid.test(p.permanentOwnerId)&&
-  i.actorId===p.permanentOwnerId&&/^[a-f0-9]{64}$/.test(i.sessionHash)&&
+  Array.isArray(p.allowedAssigneeIds)&&p.allowedAssigneeIds.length<=100&&
+  p.allowedAssigneeIds.every(id=>typeof id==='string'&&uuid.test(id))&&
+  new Set(p.allowedAssigneeIds).size===p.allowedAssigneeIds.length&&i.actorId===p.permanentOwnerId&&/^[a-f0-9]{64}$/.test(i.sessionHash)&&
   uuid.test(r.correlationId)&&uuid.test(r.attemptEventId)&&r.correlationId!==r.attemptEventId&&time(r.consumedAtMs)&&
   Number.isSafeInteger(p.reviewWithinMs)&&p.reviewWithinMs>=60000&&p.reviewWithinMs<=7*86400000;
 function decode(a:Assignment,ref:Ref):Data|null{
@@ -44,7 +46,7 @@ async function access(q:Queryable,p:Policy,i:Identity,r:Ref,write:boolean){
   const o=await q.one<Operation>(`select correlation_id::text,component,operation_kind,source_key,
     outcome,disposition,retries_completed,retry_ref_attempt_id::text,retry_ref_consumed_at,retry_ref_reserved_at
     from incident_operations where correlation_id=$1 for ${write?'update':'share'}`,[r.correlationId]);
-  if(!await activeAdmin(q,i.actorId)||!await p.authorizeLocked(q,{...i},{...r},write?'assign':'read'))return 'unavailable';
+  if(!await activeAdmin(q,i.actorId)||(await p.authorizeLocked(q,{...i},{...r},write?'assign':'read'))!==true)return 'unavailable';
   const reserved=o?.retry_ref_reserved_at?.getTime();
   if(!o||o.correlation_id!==r.correlationId||o.component!=='worker'||o.operation_kind!=='other'||
     o.source_key!=='diagnostics_cleanup'||o.retry_ref_attempt_id!==r.attemptEventId||
@@ -58,7 +60,7 @@ async function view(q:Queryable,p:Policy,r:Ref,a:Assignment|null):Promise<Result
   const d=a?decode(a,r):null;
   if(a&&!d)return {status:'unavailable'};
   const due=d?.dueAtMs??r.consumedAtMs+p.reviewWithinMs;
-  const effective=d?.assigneeId&&await activeAdmin(q,d.assigneeId)?d.assigneeId:null;
+  const effective=d?.assigneeId&&p.allowedAssigneeIds.includes(d.assigneeId)&&await activeAdmin(q,d.assigneeId)?d.assigneeId:null;
   const clock=await q.one<{at:Date}>('select clock_timestamp() as at');
   const now=clock?.at?.getTime();
   if(!time(now)||now<r.consumedAtMs||!time(due))return {status:'unavailable'};
@@ -102,7 +104,7 @@ export async function assignIncidentRecoveryTriage(db:Db,p:Policy|undefined,i:Id
     }
     if((last?.id??null)!==intent.expectedAssignmentId||(d?.assigneeId??null)===intent.assigneeId)
       return {status:'conflict'};
-    if(intent.assigneeId!==null&&!await activeAdmin(q,intent.assigneeId))return {status:'conflict'};
+    if(intent.assigneeId!==null&&(!p.allowedAssigneeIds.includes(intent.assigneeId)||!await activeAdmin(q,intent.assigneeId)))return {status:'conflict'};
     const due=d?.dueAtMs??ref.consumedAtMs+p.reviewWithinMs;
     const clock=await q.one<{at:Date}>('select clock_timestamp() as at');
     const now=clock?.at?.getTime();
@@ -110,7 +112,9 @@ export async function assignIncidentRecoveryTriage(db:Db,p:Policy|undefined,i:Id
     const data:Data={...intent,attemptEventId:ref.attemptEventId,consumedAtMs:ref.consumedAtMs,dueAtMs:due};
     const saved=await q.one<Assignment>(`insert into audit_log(actor_id,action,target,data)
       values($1,$2,$3,$4) returning id::text,actor_id::text,data`,[identity.actorId,ACTION,ref.correlationId,data]);
-    if(!saved||saved.actor_id!==identity.actorId||!decode(saved,ref))throw Error('incident_triage_audit_conflict');
+    const confirmed=saved?decode(saved,ref):null;
+    if(!saved||saved.actor_id!==identity.actorId||!confirmed||confirmed.requestId!==data.requestId||
+      confirmed.expectedAssignmentId!==data.expectedAssignmentId||confirmed.assigneeId!==data.assigneeId||confirmed.dueAtMs!==data.dueAtMs)throw Error('incident_triage_audit_conflict');
     const result=await view(q,p,ref,saved);
     if(result.status!=='current')throw Error('incident_triage_readback_failed');
     return result;
