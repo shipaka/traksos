@@ -28,7 +28,7 @@ const obj=(x:unknown):x is Record<string,unknown>=>x!==null&&typeof x==='object'
 const uuid=(x:unknown):x is string=>typeof x==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(x);
 const nat=(x:unknown):x is number=>typeof x==='number'&&Number.isSafeInteger(x)&&x>=0;
 const nullable=(x:unknown):x is number|null=>x===null||nat(x);
-const moneyText=(x:unknown):x is string=>typeof x==='string'&&/^(0|[1-9]\\d{0,29})$/.test(x);
+const moneyText=(x:unknown):x is string=>typeof x==='string'&&/^(0|[1-9]\d{0,29})$/.test(x);
 function decodeRegister(x:unknown):PostedRegister|null{
   if(!obj(x)||Object.keys(x).length!==3||!nat(x.count)||x.count>10000)return null;
   if(x.count===0)return x.grossKopecks===null&&x.refundKopecks===null?{count:0,grossKopecks:null,refundKopecks:null}:null;
@@ -37,7 +37,7 @@ function decodeRegister(x:unknown):PostedRegister|null{
 }
 export function formatPostedMoney(s:string){
   if(!moneyText(s))throw Error('invalid posted money');const n=BigInt(s);
-  return (n/100n).toString().replace(/\\B(?=(\\d{3})+(?!\\d))/g,' ')+','+(n%100n).toString().padStart(2,'0')+' ₽';
+  return (n/100n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,' ')+','+(n%100n).toString().padStart(2,'0')+' ₽';
 }
 const coverage=(x:unknown):x is Coverage=>x==='complete'||x==='partial'||x==='unavailable';
 const reason=(x:unknown):x is Reason=>typeof x==='string'&&Object.hasOwn(reasonLabels,x);
