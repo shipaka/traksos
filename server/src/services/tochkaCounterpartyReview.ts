@@ -6,6 +6,8 @@ import { reviewCounterparty, COUNTERPARTY_REVIEW_MAX_OBSERVATIONS,
   type AuthorityObservation, type CounterpartyReviewPolicy, type CounterpartySnapshot } from '../domain/counterpartyEvidence.ts';
 
 import { decodeTochkaBuyerSnapshot } from '../payments/tochkaBuyerSnapshot.ts';
+import { z } from 'zod';
+import { counterpartySourceObservationSchema } from './counterpartySourceCollection.ts';
 
 type LocalRow = { paymentId: string; orderId: string; payerId: string; buyerInn: string; invoiceNumber: string;
   historicalPayerId: string | null; buyerSnapshot: unknown; snapshotIdentity: string | null };
@@ -66,6 +68,38 @@ function snapshot(row: LocalRow): CounterpartySnapshot {
   // are not established by this integration; do not infer bank ownership.
 }
 const unavailable = (): LocalEvidenceResult => ({ coverage: 'unavailable', observations: [] });
+const scopedObservation = counterpartySourceObservationSchema.extend({
+  scopeId: z.string().min(1).max(160),
+  counterpartyId: z.string().min(1).max(160),
+  sourceId: z.string().min(1).max(160),
+}).strict();
+const evidenceResultSchema = z.object({
+  coverage: z.enum(['complete','partial','unavailable']),
+  observations: z.array(scopedObservation).max(COUNTERPARTY_REVIEW_MAX_OBSERVATIONS),
+}).strict();
+
+/** Parse into a fresh bounded object before the next asynchronous ACL read.
+ * The collector is normally trusted composition, but never let malformed
+ * or mutable adapter output silently become a comparison result.
+ */
+function copyEvidence(raw: LocalEvidenceResult, doc: CounterpartySnapshot,
+  policy: TochkaCounterpartyReviewDeps['policy']): LocalEvidenceResult {
+  if (!raw || !Array.isArray(raw.observations) ||
+      raw.observations.length > COUNTERPARTY_REVIEW_MAX_OBSERVATIONS) return unavailable();
+  const parsed = evidenceResultSchema.safeParse(raw);
+  if (!parsed.success || parsed.data.coverage === 'unavailable') return unavailable();
+  const rules = new Map(policy.sources.map(s => [s.sourceId, new Set<string>(s.fields)]));
+  const seen = new Set<string>();
+  for (const row of parsed.data.observations) {
+    const fields = rules.get(row.sourceId);
+    const identity = JSON.stringify([row.sourceId,row.evidenceId]);
+    if (!fields || row.scopeId !== doc.scopeId || row.counterpartyId !== doc.counterpartyId ||
+        seen.has(identity) || Object.keys(row.values).some(field => !fields.has(field)))
+      return unavailable();
+    seen.add(identity);
+  }
+  return parsed.data;
+}
 async function collect(deps: TochkaCounterpartyReviewDeps, doc: CounterpartySnapshot): Promise<LocalEvidenceResult> {
   if (!/^\d{10}(?:\d{2})?$/.test(doc.values.inn ?? '')) return unavailable();
   const controller = new AbortController();
@@ -79,13 +113,7 @@ async function collect(deps: TochkaCounterpartyReviewDeps, doc: CounterpartySnap
         scopeId: doc.scopeId, counterpartyId: doc.counterpartyId, buyerInn: doc.values.inn!,
       }, controller.signal)), timedOut,
     ]);
-    if (!data || !['complete','partial','unavailable'].includes(data.coverage)
-        || !Array.isArray(data.observations) || data.observations.length > COUNTERPARTY_REVIEW_MAX_OBSERVATIONS
-        || data.coverage === 'unavailable') return unavailable();
-    const allowed = new Set(deps.policy.sources.map(s => s.sourceId));
-    if (data.observations.some(r => !r || !allowed.has(r.sourceId)
-        || r.scopeId !== doc.scopeId || r.counterpartyId !== doc.counterpartyId)) return unavailable();
-    return data;
+    return copyEvidence(data, doc, deps.policy);
   } catch {
     // No raw provider error or document details in API responses.
     return unavailable();
