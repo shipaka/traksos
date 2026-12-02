@@ -46,10 +46,11 @@ export function decodeObservedLtv(value:unknown,expected:ObservedLtvCapability,n
   if(!ltvCapabilityValid(expected,expected.sessionToken,now))throw new Error("expired LTV capability");
   const v=object(value);
   if(v.status==="unavailable"){exact(v,["status"]);return {status:"unavailable"};}
-  exact(v,["status","methodology","releaseId","currency","cohortStart","cohortEnd","observedThrough",
+  exact(v,["status","methodology","releaseId","currency","scopeKey","generation","cohortStart","cohortEnd","observedThrough",
     "customers","confirmedFeesMinor","confirmedRefundsMinor","netRevenueMinor","observedLtv",
     "attributableCostsMinor","contributionMinor"]);
   if(v.status!=="observed"||v.methodology!=="observed-ltv-v1"||v.currency!=="RUB"||
+    v.scopeKey!==expected.scopeKey||v.generation!==expected.generation||
     v.releaseId!==expected.releaseId||v.cohortStart!==expected.cohortStart||
     v.cohortEnd!==expected.cohortEnd||v.observedThrough!==expected.observedThrough||
     typeof v.customers!=="number"||!Number.isSafeInteger(v.customers)||v.customers<5||v.customers>100000)
