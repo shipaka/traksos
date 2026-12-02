@@ -342,8 +342,8 @@ export class ShopReceivingStore{
       }
       await q.query(`
         insert into shop_receiving_events
-          (order_id,sequence,event_id,actor_id,legal_scope,authority_revision,snapshot_hash,request_hash,event_hash,payload,attestation_id)
-        values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10::jsonb,$11)
+          (order_id,sequence,event_id,actor_id,legal_scope,authority_revision,snapshot_hash,request_hash,event_hash,payload,attestation_id${stocked?',stock_return_pair_state':''})
+        values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10::jsonb,$11${stocked?",'pending'":""})
       `,[order.id,event.sequence,event.eventId,event.actorId,grant.legalScope,grant.authorityRevision,
         history.hash,requestHash,eventHash,JSON.stringify(event),attestationId]);
       return response(event.sequence,events,report);
