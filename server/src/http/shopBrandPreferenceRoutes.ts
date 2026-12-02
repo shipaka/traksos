@@ -6,6 +6,7 @@ import type {ShopService} from '../services/shop.ts';
 import type {ShopCatalogService} from '../services/shopCatalog.ts';
 
 export const SHOP_BRAND_PREFERENCE_PATH='/api/shop/brand-preferences';
+export const SHOP_BRAND_PREFERENCE_RECEIPT_PATH='/api/shop/brand-preferences/receipt';
 export const SHOP_PREFERRED_BROWSE_PATH='/api/shop/preferred-browse';
 export const SHOP_BRAND_CHOICES_PATH='/api/shop/brand-choices';
 
@@ -26,6 +27,13 @@ export function registerShopBrandPreferenceRoutes(r:Router,db:Db,options:{enable
     if(!await options.shopEnabled())throw bad('shop_closed','Магазин закрыт');
     if(c.query.toString()!=='')throw bad('validation','Передайте параметры в теле запроса');
     return preferences.change(c.user,c.headers.authorization,c.body);
+  });
+  r.post(SHOP_BRAND_PREFERENCE_RECEIPT_PATH,true,async(c:Ctx)=>{
+    if(!await options.shopEnabled())throw bad('shop_closed','Магазин закрыт');
+    if(c.query.toString()!=='')throw bad('validation','Передайте параметры в теле запроса');
+    const result=await preferences.receipt(c.user,c.headers.authorization,c.body);
+    if(!await options.shopEnabled())throw bad('shop_closed','Магазин закрыт');
+    return result;
   });
   r.post(SHOP_BRAND_CHOICES_PATH,true,async(c:Ctx)=>{
     if(!await options.shopEnabled())throw bad('shop_closed','Магазин закрыт');

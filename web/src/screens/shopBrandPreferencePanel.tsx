@@ -1,7 +1,7 @@
 import {useEffect,useRef,useState,type ReactNode} from 'react';
 import {get,post,put,getToken,ApiError,rub} from '../api.ts';
 import {useMe} from '../ui.tsx';
-import {readPreference,readSave,readChoices,readBrowse,moveBrand,newPreferenceRequestId,type Preference,type SaveCommand,type BrowseCommand} from './shopBrandPreferenceView.ts';
+import {readPreference,readSave,readPreferenceReceipt,readChoices,readBrowse,moveBrand,newPreferenceRequestId,type Preference,type SaveCommand,type BrowseCommand} from './shopBrandPreferenceView.ts';
 
 import {validOrganizationContext,readOrganizationCapability,readOrganizationSave,readOrganizationChoices,readOrganizationBrowse,type ShopOrganizationContext,type OrganizationScope} from './shopOrganizationBrandView.ts';
 
@@ -112,6 +112,22 @@ function Session(p:Props&{token:string;host?:ShopOrganizationContext}){
       else setMessage('Сохранение не подтверждено. Повторите тот же запрос или обновите настройки.');
     });
   };
+  const verifySave=()=>{
+    if(!pending||pending.scope||p.host||!live()||lock.current)return;
+    const submitted=pending;
+    void run(async()=>{
+      const data=readPreferenceReceipt(await post<unknown>(path+'/receipt',submitted),submitted);
+      if(!data)throw Error('invalid receipt');
+      return data;
+    },data=>{
+      if(data.status==='unresolved'){
+        setMessage('Сохранение пока не подтверждено. Это не означает, что оно не выполнено. Можно проверить снова.');
+        return;
+      }
+      setPref(data.current);setDraft([...data.current.brands]);setPending(null);
+      setMessage('Сервер подтвердил сохранение. Показаны текущие настройки.');
+    },()=>setMessage('Не удалось проверить сохранение. Результат остаётся неизвестным.'));
+  };
   const browse=(productPage:number,referencePage:number)=>{
     if(!pref||!canBrowse||!pref.brands.length||pending||!live()||lock.current||(p.host&&!org))return;
     const cmd:BrowseCommand={category:p.category,preferenceVersion:pref.version,productPage,referencePage};
@@ -163,6 +179,7 @@ function Session(p:Props&{token:string;host?:ShopOrganizationContext}){
           {choices.capped&&<span className="note">Уточните название для продолжения поиска.</span>}
         </div>}
         <button type="button" className="btn ghost small" disabled={busy||!!pending||!draft.length} onClick={()=>edit([])}>Очистить список</button>
+        {pending&&!p.host&&<button type="button" className="btn ghost small" disabled={busy} onClick={verifySave}>Проверить сохранение</button>}
         <button type="button" className="btn" disabled={busy||(!pending&&!dirty)} onClick={save}>{pending?'Повторить сохранение':'Сохранить предпочтения'}</button>
       </div>}
     </section>

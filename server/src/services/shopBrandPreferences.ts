@@ -2,7 +2,7 @@ import type {Db,Queryable} from '../db/index.ts';
 import {bad,conflict,forbidden,type AuthUser} from '../http/router.ts';
 import {sha256} from '../util.ts';
 import {SHOP_CATEGORIES} from './shop.ts';
-import {brandPreferenceCommand,brandPreferenceList,brandPreferenceLabel,preferredBrowseInput,brandChoiceInput,type BrandPreference} from '../domain/shopBrandPreference.ts';
+import {brandPreferenceCommand,brandPreferenceList,brandPreferenceLabel,preferredBrowseInput,brandChoiceInput,type BrandPreference,type BrandPreferenceCommand} from '../domain/shopBrandPreference.ts';
 import type {ShopService} from './shop.ts';
 import type {ShopCatalogService} from './shopCatalog.ts';
 
@@ -112,6 +112,35 @@ export class ShopBrandPreferences{
     });
   }
 
+  private async applied(q:Queryable,id:string,cmd:BrandPreferenceCommand):Promise<BrandPreference|null>{
+    const old=await q.one<RevisionRow>(`
+      select category,revision,brands from shop_brand_preference_revisions
+      where user_id=$1 and request_id=$2
+    `,[id,cmd.requestId]);
+    if(!old)return null;
+    const previous=this.decode(old);
+    if(previous.category!==cmd.category||previous.version!==cmd.expectedVersion+1||
+      !same(previous.brands,cmd.brands))throw conflict('request_reused','Идентификатор запроса уже использован');
+    return previous;
+  }
+
+  /** Historical confirmation only. No INSERT, new request ID, or retry.
+   * Absence does not prove that a concurrent or delayed submission failed.
+   */
+  async receipt(actor:AuthUser|null,authorization:string|undefined,input:unknown){
+    const parsed=brandPreferenceCommand.safeParse(input);
+    if(!parsed.success)throw bad('validation','Проверьте параметры запроса');
+    const cmd=parsed.data;
+    this.category(cmd.category);
+    return this.db.tx(async q=>{
+      await this.checkGate(q);
+      const id=await this.account(q,actor,authorization);
+      const applied=await this.applied(q,id,cmd);
+      if(!applied)return {status:'unresolved' as const};
+      return {status:'confirmed' as const,applied,current:await this.current(q,id,cmd.category)};
+    });
+  }
+
   async change(actor:AuthUser|null,authorization:string|undefined,input:unknown){
     const parsed=brandPreferenceCommand.safeParse(input);
     if(!parsed.success)throw bad('validation','Проверьте производителей, версию и идентификатор запроса');
@@ -120,14 +149,8 @@ export class ShopBrandPreferences{
     return this.db.tx(async q=>{
       await this.checkGate(q);
       const id=await this.account(q,actor,authorization);
-      const old=await q.one<RevisionRow>(`
-        select category,revision,brands from shop_brand_preference_revisions
-        where user_id=$1 and request_id=$2
-      `,[id,cmd.requestId]);
-      if(old){
-        const previous=this.decode(old);
-        if(previous.category!==cmd.category||previous.version!==cmd.expectedVersion+1||
-          !same(previous.brands,cmd.brands))throw conflict('request_reused','Идентификатор запроса уже использован');
+      const previous=await this.applied(q,id,cmd);
+      if(previous){
         // Replay acknowledges the original revision, even if a newer one exists.
         return {applied:previous,current:await this.current(q,id,cmd.category)};
       }

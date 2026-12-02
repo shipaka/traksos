@@ -24,6 +24,14 @@ export function readSave(v:unknown,cmd:SaveCommand):Preference|null{
     (current.version===applied.version&&JSON.stringify(current.brands)!==JSON.stringify(applied.brands)))return null;
   return current;
 }
+export type PreferenceReceipt={status:'unresolved'}|{status:'confirmed';current:Preference};
+export function readPreferenceReceipt(v:unknown,cmd:SaveCommand):PreferenceReceipt|null{
+  if(!obj(v))return null;
+  if(v.status==='unresolved'&&keys(v,['status']))return {status:'unresolved'};
+  if(v.status!=='confirmed'||!keys(v,['status','applied','current']))return null;
+  const current=readSave({applied:v.applied,current:v.current},cmd);
+  return current?{status:'confirmed',current}:null;
+}
 export function readChoices(v:unknown,category:string,page:number){
   if(!obj(v)||!keys(v,['category','page','labels','nextPage','capped'])||v.category!==category||v.page!==page||
     !labels(v.labels,50)||typeof v.capped!=='boolean'||(v.capped&&(page!==1000||v.nextPage!==null))||
