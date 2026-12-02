@@ -28,7 +28,7 @@ export class PlatformStaffCabinetPilot {
       const a=(await accounts(q,actor.id)).get(actor.id);
       if(owner(a))return {enabled:true,canManage:true,assignments:[]};
       if(!employee(a))return {enabled:true,canManage:false,assignments:[]};
-      const items=await q.query<Assignment>(`select ${columns.split(',').map(c=>c==='expires_at<=clock_timestamp() as expired'?'s.expires_at<=clock_timestamp() as expired':'s.'+c).join(',')}
+      const items=await q.query<Assignment>(`select s.id,s.subject_id,s.issuer_id,s.staff_role,s.accepted_at,s.ended_at,s.expires_at,s.expires_at<=clock_timestamp() as expired
         from platform_staff_cabinet_assignments s join users u on u.id=s.issuer_id
         where s.subject_id=$1 and s.ended_at is null and (s.accepted_at is not null or s.expires_at>clock_timestamp())
         and u.status='active' and u.deleted_at is null and u.delete_requested_at is null and u.admin_preview_until is null and u.owner_id is null

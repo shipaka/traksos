@@ -17,18 +17,18 @@ export function usePlatformStaffLink(accountId:string|null){
     let alive=true,seq=0;
     const hide=()=>{seq++;if(alive)setState({key,visible:false});};
     const refresh=async()=>{
-      if(document.visibilityState==='hidden'){hide();return;}
+      if(document.visibilityState==='hidden'||!navigator.onLine){hide();return;}
       const n=++seq;
       try{const d=await get<Discovery>(root);if(alive&&n===seq&&getToken()===token)setState({key,visible:show(d)});}
       catch{if(alive&&n===seq)hide();}
     };
     void refresh();
     const off=onEvent(e=>{if(e.type==='platform_staff_cabinet')void refresh();});
-    window.addEventListener('focus',refresh);document.addEventListener('visibilitychange',refresh);
+    window.addEventListener('focus',refresh);window.addEventListener('online',refresh);window.addEventListener('offline',hide);document.addEventListener('visibilitychange',refresh);
     for(const e of authEvents)window.addEventListener(e,hide);
     const timer=window.setInterval(refresh,20000);
     return()=>{alive=false;seq++;off();window.clearInterval(timer);window.removeEventListener('focus',refresh);
-      document.removeEventListener('visibilitychange',refresh);for(const e of authEvents)window.removeEventListener(e,hide);};
+      window.removeEventListener('online',refresh);window.removeEventListener('offline',hide);document.removeEventListener('visibilitychange',refresh);for(const e of authEvents)window.removeEventListener(e,hide);};
   },[key]);
   return !!key&&state.key===key&&state.visible;
 }
@@ -37,15 +37,15 @@ export function PlatformStaffPilot({accountId}:{accountId:string}){
   return <Session key={accountId+':'+token} token={token}/>;
 }
 function Session({token}:{token:string}){
-  const [epoch,setEpoch]=useState(0),[invalid,setInvalid]=useState(false),[hidden,setHidden]=useState(document.visibilityState==='hidden');
+  const [epoch,setEpoch]=useState(0),[invalid,setInvalid]=useState(false),[hidden,setHidden]=useState(document.visibilityState==='hidden'||!navigator.onLine);
   useLayoutEffect(()=>{
     const reset=()=>setEpoch(v=>v+1),invalidate=()=>setInvalid(true);
-    const visibility=()=>{setHidden(document.visibilityState==='hidden');reset();};
+    const visibility=()=>{setHidden(document.visibilityState==='hidden'||!navigator.onLine);reset();};
     const off=onEvent(e=>{if(e.type==='platform_staff_cabinet')reset();});
     for(const e of authEvents)window.addEventListener(e,invalidate);
-    document.addEventListener('visibilitychange',visibility);window.addEventListener('focus',reset);
+    document.addEventListener('visibilitychange',visibility);window.addEventListener('focus',reset);window.addEventListener('online',visibility);window.addEventListener('offline',visibility);
     const timer=window.setInterval(reset,20000);
-    return()=>{off();window.clearInterval(timer);document.removeEventListener('visibilitychange',visibility);window.removeEventListener('focus',reset);
+    return()=>{off();window.clearInterval(timer);document.removeEventListener('visibilitychange',visibility);window.removeEventListener('focus',reset);window.removeEventListener('online',visibility);window.removeEventListener('offline',visibility);
       for(const e of authEvents)window.removeEventListener(e,invalidate);};
   },[]);
   if(invalid||hidden||getToken()!==token)return null;

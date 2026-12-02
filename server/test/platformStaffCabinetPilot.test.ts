@@ -20,12 +20,21 @@ test('platform owner assigns separate staff workspaces without global roles; liv
     const ic=ok(await api('POST',root+'/invite',owner,{phone:'+79996664803',role:'advertiser'}));
     ok(await api('POST',root+'/'+ib.id+'/accept',b,{}));
     ok(await api('POST',root+'/'+ic.id+'/accept',c,{}));
-    await t.db.query("insert into ledger_entries(account,amount,kind,created_at) values ('platform',12345,'fee',date_trunc('month',clock_timestamp() at time zone 'UTC') at time zone 'UTC'-interval '1 day')");
+    await t.db.query("insert into ledger_entries(account,amount,kind,created_at) values ('platform',12345,'fee',(date_trunc('month',clock_timestamp() at time zone 'UTC') at time zone 'UTC')-interval '1 day')");
     const financial=ok(await api('GET',root+'/'+ia.id+'/report/accountant',a));
     assert.equal(financial.data.platformNet,'12345');
     assert.deepEqual(Object.keys(financial.data).sort(),['clientPayments','entries','platformNet','refunds']);
     assert.equal(ok(await api('GET',root+'/'+ib.id+'/report/analyst',b)).data.orders,null);
-    assert.equal(ok(await api('GET',root+'/'+ic.id+'/report/advertiser',c)).attribution,'unavailable');
+    const marketing=ok(await api('GET',root+'/'+ic.id+'/report/advertiser',c));
+    assert.equal(marketing.attribution,'unavailable');
+    const before=BigInt(marketing.data.activePromotions);
+    await t.db.query("insert into commission_campaigns(commission_pct,starts_at,ends_at,enabled,reason,created_by) values (5,clock_timestamp()-interval '1 hour',clock_timestamp()+interval '1 hour',true,'Synthetic pilot promotion',$1)",[owner.id]);
+    assert.equal(BigInt(ok(await api('GET',root+'/'+ic.id+'/report/advertiser',c)).data.activePromotions),before+1n);
+    await t.db.query(`with people as (
+      insert into users(phone,roles) select '+799966649'||lpad(n::text,2,'0'),array['client']::text[] from generate_series(1,10) n returning id
+    ) insert into orders(client_id,created_by,service,zone_id,status,created_at)
+      select id,id,'electric','spb','completed',(date_trunc('month',clock_timestamp() at time zone 'UTC') at time zone 'UTC')-interval '1 day' from people`);
+    assert.equal(ok(await api('GET',root+'/'+ib.id+'/report/analyst',b)).data.orders,'10');
     assert.equal((await api('GET',root+'/'+ia.id+'/report/analyst',a)).status,403);
     assert.equal((await api('GET',root+'/'+ia.id+'/report/accountant',b)).status,404);
     assert.equal((await api('GET','/api/admin/audit',a)).status,403);
