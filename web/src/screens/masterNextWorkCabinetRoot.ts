@@ -97,6 +97,9 @@ export class MasterNextWorkCabinetRoot{
     try{return !!this.grant&&this.root.isConsentCurrent(this.grant)&&sameSelection(s,this.selection)&&
       this.d.selectedOrder()===s.orderId;}catch{return false;}
   }
+  canSelectCurrent():boolean{
+    try{return !!this.grant&&this.root.isConsentCurrent(this.grant)&&uuid(this.d.selectedOrder());}catch{return false;}
+  }
   /** Explicit re-selection on the currently displayed order, no network. */
   selectCurrent():SelectedCompletion|null{
     this.clearSelection();
