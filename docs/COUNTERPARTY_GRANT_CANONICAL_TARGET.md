@@ -1,0 +1,5 @@
+# Counterparty grant canonical target — X
+
+Continuation of P12-16 (#339). Both grant issue and review reuse the same locked invoice/payment/order query. Issue requires the exact canonical recipient user/session (hash lookup, never command authentication), order, historical payer scope and snapshot digest before and after independent approval in the existing transaction. Legacy missing snapshots remain eligible only for partial comparison; malformed snapshots deny issuance. Exact approved revocation retains the previous CAS path even after recipient expiry or scope changes. The independent approval provider must still authenticate the decision maker, validate current policy and consume approval atomically; it is not implemented here.
+
+Three synthetic scenarios authored, not run or typechecked. PostgreSQL lock ordering, concurrent expiry, rollback of approval consumption, actual privilege separation and canonical independent approval composition remain gates. The final session check is not a commit-time guarantee. No active migration, route mount, live approval/payment or deployment.
