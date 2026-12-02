@@ -21,12 +21,13 @@ export function MasterNextWorkRootSlot(p:Props){
   },[p.runtime,p.enabled,p.production,p.online]);
   if(p.enabled!==true||p.production!==true||p.online!==true)return null;
   const v=p.runtime.view();
+  if(!v.grant&&!v.busy&&!p.runtime.canActivate())return null;
   if(!v.grant)return <div className="card stack">
     <button className="btn ghost" type="button" disabled={v.busy||!p.runtime.canActivate()}
       onClick={()=>void p.runtime.activate()}>{v.busy?'Проверяем доступ…':'Открыть настройки подсказок'}</button>
   </div>;
   return <div className="stack">
-    {p.hintsEnabled&&!v.selection&&<button type="button" className="btn ghost"
+    {p.hintsEnabled&&!v.selection&&p.runtime.canSelectCurrent()&&<button type="button" className="btn ghost"
       onClick={()=>p.runtime.selectCurrent()}>Выбрать открытую заявку для проверки</button>}
     <MasterNextWorkCabinetHost root={p.runtime.root} grant={v.grant}
       managementEnabled={p.enabled} hintsEnabled={p.hintsEnabled}
