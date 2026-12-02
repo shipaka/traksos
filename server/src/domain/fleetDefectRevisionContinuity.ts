@@ -49,6 +49,7 @@ export function projectDefectRevisionContinuity(input:{
   const occurrences = new Map<string,Occurrence>();
   let lastChanged = -Infinity, latestConfirmed:number|null = null, eventTotal = 0;
   let previous:DefectSheetRevision|undefined;
+  let allFollowupComplete = true;
   for (const [i,entry] of entries.entries()) {
     const s = entry.sheet;
     if (s.sheetId !== input.sheetId || s.ownerId !== access.ownerId || s.vehicleId !== access.vehicleId)
@@ -67,6 +68,7 @@ export function projectDefectRevisionContinuity(input:{
         deny('confirmation_chain');
       latestConfirmed = s.revision;
       const history = entry.followup ?? {complete:false,events:[]};
+      if (history.complete !== true) allFollowupComplete = false;
       eventTotal += history.events.length;
       if (eventTotal > 10000) deny('event_bound');
       const rows = projectUnresolvedDefects({access,sheet:s,history,now:input.now});
@@ -115,6 +117,6 @@ export function projectDefectRevisionContinuity(input:{
   }
   return {scope:'single_sheet_history' as const,sheetId:input.sheetId,
     headRevision:head,latestConfirmedRevision:latestConfirmed,
-    headIsDraft:previous?.status==='draft',historyComplete:groups.every(g=>g.historyComplete),
+    headIsDraft:previous?.status==='draft',historyComplete:allFollowupComplete && groups.every(g=>g.historyComplete),
     groups};
 }
