@@ -13,7 +13,9 @@ export function createFleetLeasePreferenceBrowser(resolveGrant:(currentToken:str
       const token=getToken();
       if(token!==lastToken){lastToken=token;++transportEpoch;}
       const foreground=document.visibilityState==='visible';
-      const online=navigator.onLine&&connectionOnline;
+      // A server failure invalidates the displayed snapshot, but if the
+      // browser is online the user may explicitly attempt a fresh GET.
+      const online=navigator.onLine;
       return {grant:token&&foreground&&online?resolveGrant(token):null,foreground,online,transportEpoch};
     },
     now:()=>Math.floor(performance.now()),
@@ -27,7 +29,7 @@ export function createFleetLeasePreferenceBrowser(resolveGrant:(currentToken:str
   const connection=(e:Event)=>{
     const v=(e as CustomEvent<{online?:boolean}>).detail?.online;
     if(v===false&&connectionOnline){connectionOnline=false;invalidate();}
-    else if(v===true&&!connectionOnline){connectionOnline=true;invalidate();}
+    else if(v===true&&!connectionOnline){connectionOnline=true;client.refreshView();}
   };
   document.addEventListener('visibilitychange',visible);
   window.addEventListener('pagehide',invalidate);
