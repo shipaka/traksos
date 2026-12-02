@@ -1,0 +1,53 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {setup,ok} from './helpers.ts';
+
+test('platform owner assigns separate staff workspaces without global roles; live revocation and role isolation',{timeout:60000},async()=>{
+  const t=await setup({platformStaffPilotEnabled:true});
+  try{
+    const owner=await t.login('+79990000001'),a=await t.login('+79996664801'),b=await t.login('+79996664802'),c=await t.login('+79996664803'),stranger=await t.login('+79996664804');
+    const root='/api/platform-staff/cabinet';
+    const api=(method:string,path:string,actor:typeof a,body?:unknown)=>t.api(method,path,body,actor.token);
+    assert.equal(ok(await api('GET',root,owner)).canManage,true);
+    assert.equal((await api('GET',root+'/manage',stranger)).status,403);
+    assert.equal((await api('POST',root+'/invite',stranger,{phone:'+79996664801',role:'accountant'})).status,403);
+    const ia=ok(await api('POST',root+'/invite',owner,{phone:'+79996664801',role:'accountant'}));
+    assert.equal(ok(await api('GET',root,a)).assignments[0].state,'invited');
+    assert.equal((await api('GET',root+'/'+ia.id+'/report/accountant',a)).status,403);
+    assert.equal((await api('POST',root+'/'+ia.id+'/accept',stranger,{})).status,404);
+    ok(await api('POST',root+'/'+ia.id+'/accept',a,{}));
+    const ib=ok(await api('POST',root+'/invite',owner,{phone:'+79996664802',role:'analyst'}));
+    const ic=ok(await api('POST',root+'/invite',owner,{phone:'+79996664803',role:'advertiser'}));
+    ok(await api('POST',root+'/'+ib.id+'/accept',b,{}));
+    ok(await api('POST',root+'/'+ic.id+'/accept',c,{}));
+    await t.db.query("insert into ledger_entries(account,amount,kind,created_at) values ('platform',12345,'fee',date_trunc('month',clock_timestamp() at time zone 'UTC') at time zone 'UTC'-interval '1 day')");
+    const financial=ok(await api('GET',root+'/'+ia.id+'/report/accountant',a));
+    assert.equal(financial.data.platformNet,'12345');
+    assert.deepEqual(Object.keys(financial.data).sort(),['clientPayments','entries','platformNet','refunds']);
+    assert.equal(ok(await api('GET',root+'/'+ib.id+'/report/analyst',b)).data.orders,null);
+    assert.equal(ok(await api('GET',root+'/'+ic.id+'/report/advertiser',c)).attribution,'unavailable');
+    assert.equal((await api('GET',root+'/'+ia.id+'/report/analyst',a)).status,403);
+    assert.equal((await api('GET',root+'/'+ia.id+'/report/accountant',b)).status,404);
+    assert.equal((await api('GET','/api/admin/audit',a)).status,403);
+    assert.equal((await api('POST',root+'/'+ia.id+'/report/accountant',a,{})).status,404);
+    assert.deepEqual(await t.db.one('select roles,owner_id from users where id=$1',[a.id]),{roles:['client'],owner_id:null});
+    ok(await api('POST',root+'/'+ia.id+'/end',owner,{}));
+    assert.equal((await api('GET',root+'/'+ia.id+'/report/accountant',a)).status,403);
+    assert.equal(ok(await api('GET',root,a)).assignments.length,0);
+    assert.notEqual((await api('POST',root+'/'+ia.id+'/accept',a,{})).status,200);
+    const next=ok(await api('POST',root+'/invite',owner,{phone:'+79996664801',role:'analyst'}));
+    ok(await api('POST',root+'/'+next.id+'/accept',a,{}));
+    assert.equal((await api('GET',root+'/'+ia.id+'/report/accountant',a)).status,403);
+    assert.equal(ok(await api('GET',root+'/'+next.id+'/report/analyst',a)).role,'analyst');
+    assert.ok(await t.db.one("select id from audit_log where action='platform.staff_ended' and target=$1",[ia.id]));
+  }finally{await t.close();}
+});
+
+test('platform staff pilot is off by default',{timeout:60000},async()=>{
+  const t=await setup();
+  try{
+    const a=await t.login('+79996664811');
+    assert.deepEqual(ok(await t.api('GET','/api/platform-staff/cabinet',undefined,a.token)),{enabled:false,canManage:false,assignments:[]});
+    assert.equal((await t.api('GET','/api/platform-staff/cabinet/manage',undefined,a.token)).status,404);
+  }finally{await t.close();}
+});
