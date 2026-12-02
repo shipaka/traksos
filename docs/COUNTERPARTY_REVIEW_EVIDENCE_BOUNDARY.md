@@ -1,0 +1,5 @@
+# Counterparty review — evidence boundary W
+
+Continuation of P12-16 (#339). The server now parses the bounded local collector response through the existing strict observation schema with explicit subject/source binding. Unexpected keys, invalid value formats, duplicate source/evidence identities, wrong scope and values outside the configured source field policy fail closed to unavailable. Zod creates an independent parsed object before the next asynchronous document/session/grant read. The existing final access check and comparison remain in place.
+
+This does not independently authenticate a source: the signed evidence and pinned authority composition remain mandatory for actual activation. Nor does an exact schema establish legal identity or authorize payment. Source coverage remains an adapter assertion, and response delivery can still race with revocation after the last database transaction. Two test cases (five invalid variants and mutation during the second grant lookup) authored, not run or typechecked. Real PG/integration and parent capability issuance remain gates. No route mount, DDL, payment, CI or deployment.
