@@ -19,7 +19,7 @@ type View={status:'current';correlationId:string;attemptEventId:string;consumedA
   assignmentId:string|null;recordedAssigneeId:string|null;effectiveAssigneeId:string|null;
   dueAtMs:number;overdue:boolean;routing:'assigned'|'admin_queue';nextStep:'reconcile_only'};
 type Result=View|{status:'unavailable'|'stale'|'conflict'|'uncertain'};
-const valid=(db:Db,p:Policy|undefined,i:Identity,r:Ref):p is Policy=>!config.sandboxInstance&&db.driver==='pg'&&
+export const validIncidentRecoveryTriage=(db:Db,p:Policy|undefined,i:Identity,r:Ref):p is Policy=>!config.sandboxInstance&&db.driver==='pg'&&
   p?.enabled===true&&typeof p.authorizeLocked==='function'&&uuid.test(p.permanentOwnerId)&&
   Array.isArray(p.allowedAssigneeIds)&&p.allowedAssigneeIds.length<=100&&
   p.allowedAssigneeIds.every(id=>typeof id==='string'&&uuid.test(id))&&
@@ -67,21 +67,32 @@ async function view(q:Queryable,p:Policy,r:Ref,a:Assignment|null):Promise<Result
   return {status:'current',...r,assignmentId:a?.id??null,recordedAssigneeId:d?.assigneeId??null,
     effectiveAssigneeId:effective,dueAtMs:due,overdue:now>due,routing:effective?'assigned':'admin_queue',nextStep:'reconcile_only'};
 }
+export type IncidentRecoveryTriagePolicy=Policy;
+export type IncidentRecoveryTriageIdentity=Identity;
+export type IncidentRecoveryTriageRef=Ref;
+export type IncidentRecoveryTriageView=View;
+
+// Internal transaction helper: caller must validate db/policy/identity with
+// validIncidentRecoveryTriage and use the exact same transaction connection.
+// Exclusive mode requires assignment authority and serializes notice writers.
+export async function readIncidentRecoveryTriageLocked(q:Queryable,p:Policy,i:Identity,r:Ref,exclusive:boolean):Promise<Result>{
+  const gate=await access(q,p,i,r,exclusive);
+  if(gate!=='ok')return {status:gate as 'unavailable'|'stale'};
+  return view(q,p,r,await latest(q,r));
+}
+
 export async function readIncidentRecoveryTriage(db:Db,p:Policy|undefined,i:Identity,r:Ref):Promise<Result>{
-  if(!valid(db,p,i,r))return {status:'unavailable'};
+  if(!validIncidentRecoveryTriage(db,p,i,r))return {status:'unavailable'};
   const ref={correlationId:r.correlationId,attemptEventId:r.attemptEventId,consumedAtMs:r.consumedAtMs};
   const identity={actorId:i.actorId,sessionHash:i.sessionHash};
-  try{return await db.tx<Result>(async q=>{
-    const gate=await access(q,p,identity,ref,false);
-    if(gate!=='ok')return {status:gate as 'unavailable'|'stale'};
-    return view(q,p,ref,await latest(q,ref));
-  });}catch{return {status:'unavailable'};}
+  try{return await db.tx<Result>(q=>readIncidentRecoveryTriageLocked(q,p,identity,ref,false));}
+  catch{return {status:'unavailable'};}
 }
 /** Coordination only. Never resolves the incident, grants execution or
  * changes the original schedule/consumption. All audit writers must lock
  * the canonical incident row. No session secret is stored in audit_log. */
 export async function assignIncidentRecoveryTriage(db:Db,p:Policy|undefined,i:Identity,r:Ref,input:Input):Promise<Result>{
-  if(!valid(db,p,i,r)||!uuid.test(input.requestId)||
+  if(!validIncidentRecoveryTriage(db,p,i,r)||!uuid.test(input.requestId)||
     (input.expectedAssignmentId!==null&&!eventId.test(input.expectedAssignmentId))||
     (input.assigneeId!==null&&!uuid.test(input.assigneeId)))return {status:'unavailable'};
   const ref={correlationId:r.correlationId,attemptEventId:r.attemptEventId,consumedAtMs:r.consumedAtMs};
