@@ -1,4 +1,5 @@
 import type {Queryable} from '../db/index.ts';
+import {readPrioritizedIncidentAttention,type IncidentQueuePriorityPolicy} from './incidentRecoveryBatch.ts';
 import type {AttentionRecord,AttentionSnapshot} from '../domain/ownerAttention.ts';
 
 const LIMIT=200;
@@ -11,6 +12,8 @@ type TechnicalRow={id:string;severity:'warning'|'critical'|null;telemetry:string
 export type OwnerAttentionExtraOptions={
   includePayoutReview?:boolean;
   includeIncidentReview?:boolean;
+  // Explicit protected server configuration only; absent preserves legacy read.
+  incidentRecoveryPriority?:IncidentQueuePriorityPolicy;
   // Must come from server monitoring configuration, never an HTTP parameter.
   technicalMaxAgeMs?:number;
 };
@@ -69,6 +72,22 @@ export async function readOwnerAttentionExtraSources(q:Queryable,asOf:number,opt
   if(options.includeIncidentReview===true){
     const present=await q.one<{present:boolean}>("select to_regclass('public.incident_operations') is not null as present");
     if(!present?.present)out.push(unavailable('manual_intervention'));
+    else if(options.incidentRecoveryPriority!==undefined){
+      // Check the optional schema before referencing its columns. Avoid
+      // executing a missing-column query in the parent's transaction.
+      const schema=await q.one<{ready:boolean}>(`select count(*)=3 as ready
+        from information_schema.columns where table_schema='public'
+          and table_name='incident_operations'
+          and column_name in ('source_key','retry_ref_consumed_at','retry_ref_attempt_id')`);
+      if(schema?.ready===true)out.push(await readPrioritizedIncidentAttention(q,asOf,options.incidentRecoveryPriority));
+      else{
+        const rows=await q.query<SignalRow>(`
+          select correlation_id::text as id,started_at as appeared_at,updated_at,'normal' as priority
+          from incident_operations where disposition in ('manual_review','reconcile','schedule_retry')
+            and outcome in ('failed','unknown') order by updated_at desc,correlation_id limit $1`,[LIMIT+1]);
+        out.push(signals('manual_intervention',rows,asOf));
+      }
+    }
     else{
       const rows=await q.query<SignalRow>(`
         select correlation_id::text as id,started_at as appeared_at,updated_at,'normal' as priority
