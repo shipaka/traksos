@@ -8,6 +8,7 @@ import { DispatcherDesk } from './DispatcherDesk.tsx';
 import { EcuAdminStations } from './ecuHandoffs.tsx';
 import { AdminSettings } from './adminSettings.tsx';
 import { AdminDiagnostics } from './adminDiagnostics.tsx';
+import { AdminTechnicalOverview } from './adminTechnicalOverview.tsx';
 import { AdminAccountAccess } from './adminAccountAccess.tsx';
 import { AdminRegistry } from './adminRegistry.tsx';
 import { AdminServiceFinance } from './adminServiceFinance.tsx';
@@ -162,7 +163,13 @@ export function Admin({ initialSection }: { initialSection?: string }) {
             {tab === 'payments' && <Payments />}
             {tab === 'serviceFinance' && <AdminServiceFinance />}
             {tab === 'flagged' && <Flagged />}
-            {tab === 'diagnostics' && <AdminDiagnostics />}
+            {tab === 'diagnostics' && <div className="stack">
+              <details className="card">
+                <summary>Техническое состояние платформы</summary>
+                <AdminTechnicalOverview />
+              </details>
+              <AdminDiagnostics />
+            </div>}
           </div>
           <div className="admin-mobile-quick">
             <div className="admin-mobile-quick-heading"><b>Быстрые переходы</b><small>Частые задачи администратора</small></div>

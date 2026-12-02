@@ -4,6 +4,11 @@ import { isIP } from 'node:net';
 import { z } from 'zod';
 import type { Db } from './db/index.ts';
 import { Router, parse, readBody, send, errorBody, forbidden, bad, notFound, HttpError, type Ctx, type AuthedCtx } from './http/router.ts';
+import { registerTechnicalAlertRoutes } from './http/technicalAlertRoutes.ts';
+import { registerTechnicalOverviewRoutes } from './http/technicalOverviewRoutes.ts';
+import type { TechnicalOverviewOptions } from './services/technicalOverview.ts';
+import type { TechnicalHttpMetrics } from './services/technicalHttpMetrics.ts';
+import type { ProviderObserver } from './services/technicalProviderObserver.ts';
 import { Hub } from './realtime/hub.ts';
 import type { SmsProvider } from './providers/sms.ts';
 import type { PushProvider } from './providers/push.ts';
@@ -80,6 +85,14 @@ export interface Deps {
   now?: () => Date;
   /** Server-controlled route ETA, never supplied by a performer or a client. */
   verifiedRoadEta?: VerifiedRoadEta;
+  /** Explicit trusted monitoring freshness policy; absent keeps read endpoints disabled. */
+  technicalAlertMaxAgeMs?: number;
+  /** Optional process-local aggregate observer. No request identity or DB I/O. */
+  technicalHttpMetrics?: TechnicalHttpMetrics;
+  /** Optional aggregate observer for existing real provider lookups. */
+  technicalProviderObserver?: ProviderObserver;
+  /** Explicit server-owned overview configuration; absent keeps route disabled. */
+  technicalOverview?: TechnicalOverviewOptions;
 }
 
 const money = z.number().int().nonnegative();
@@ -105,7 +118,7 @@ export function createApp(d: Deps) {
     ? new TochkaInvoiceWorkflow(d.db, new TochkaInvoiceClient(
         config.tochkaInvoices.token,
         config.tochkaInvoices.customerCode,
-        config.tochkaInvoices.accountId))
+        config.tochkaInvoices.accountId, fetch, d.technicalProviderObserver))
     : null;
   const requireTochkaInvoice = () => {
     if (!tochkaInvoiceWorkflow)
@@ -170,6 +183,10 @@ export function createApp(d: Deps) {
   centers.onDispute = (p) => moderation.open({ kind: 'dispute', title: p.title, text: p.text, openedBy: p.userId, targetId: p.targetId, bookingId: p.bookingId, ticketId: p.ticketId, priority: 1 });
 
   const r = new Router();
+  if (d.technicalOverview !== undefined)
+    registerTechnicalOverviewRoutes(r, d.db, now, d.technicalOverview);
+  if (d.technicalAlertMaxAgeMs !== undefined)
+    registerTechnicalAlertRoutes(r, d.db, now, d.technicalAlertMaxAgeMs);
   // Public network coverage is opt-in, stationary-only and actually verified.
   // All existing entries default to private; no current mobile performer GPS.
   r.get('/api/public/partner-map', false, () => publicPartnerMap.list());
@@ -1851,6 +1868,11 @@ export function createApp(d: Deps) {
     }
     if (req.method === 'OPTIONS') return send(res, 204, undefined, cors);
     const url = new URL(req.url ?? '/', 'http://x');
+    if (d.technicalHttpMetrics && (url.pathname === '/api' || url.pathname.startsWith('/api/'))) {
+      // Observe completed Node responses only; never record URL or request data.
+      // A monitor attachment failure must not prevent the request from proceeding.
+      try { d.technicalHttpMetrics.observeResponse(res); } catch { /* telemetry unavailable */ }
+    }
     if (url.pathname === '/api/admin/users/primary-insurer-invite') cors['cache-control'] = 'no-store';
     try {
       const m = r.match(req.method ?? 'GET', url.pathname);
