@@ -12,6 +12,9 @@ export interface LeaseReminderAuthority {
   // Durable unique receipt in the SAME transaction. Must not call external services.
   // On rollback neither receipt nor notification persists. No receipt expiry/reuse.
   reserve(q:Queryable,candidate:LeaseReminderCandidate):Promise<'claimed'|'duplicate'>;
+  // Composed grant-bound authority rechecks the exact candidate under the
+  // same locks after the receipt and inbox insert. Denial must roll back both.
+  stillCurrent?(q:Queryable,candidate:LeaseReminderCandidate):Promise<boolean>;
 }
 export type LeaseReminderWriteResult='stored'|'duplicate'|'stale'|'unavailable';
 const uuid=(v:unknown):v is string=>typeof v==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(v);
@@ -40,6 +43,8 @@ export async function storeFleetLeaseReminder(db:Db,candidate:LeaseReminderCandi
       await q.query('insert into notifications(user_id,kind,title,body,data) values($1,$2,$3,$4,$5)',
         [current.recipientId,'fleet_lease_due','Срок аренды или лизинга',
           'Проверьте актуальные сроки договоров в автопарке.',{}]);
+      if(authority.stillCurrent&&await authority.stillCurrent(q,{...current})!==true)
+        throw Error('lease reminder authority changed');
       return 'stored';
     });
   }catch{return 'unavailable';}
