@@ -40,8 +40,16 @@ function visible(r:Row|null,s:LeasePreferenceScope):LeasePreferenceView{
 /** Caller MUST already hold canonical scope/recipient locks; no authorization
  * implied by this helper. Old/missing epoch never inherits opt-in. */
 export async function readLockedLeaseReminderPolicy(q:Queryable,s:LeasePreferenceScope):Promise<LeaseReminderPolicy>{
+  return readLeaseReminderPolicy(q,s,true);
+}
+/** Internal batch snapshot only. Read-only transaction, independently
+ * authorized current scope; never a substitute for locked delivery. */
+export async function readLeaseReminderPolicySnapshot(q:Queryable,s:LeasePreferenceScope):Promise<LeaseReminderPolicy>{
+  return readLeaseReminderPolicy(q,s,false);
+}
+async function readLeaseReminderPolicy(q:Queryable,s:LeasePreferenceScope,locked:boolean):Promise<LeaseReminderPolicy>{
   if(!validScope(s))throw Error('invalid preference scope');
-  const v=visible(await load(q,s,true),s);
+  const v=visible(await load(q,s,locked),s);
   return {...s,revision:v.revision??'disabled',enabled:v.enabled,leadDays:v.leadDays};
 }
 export type LeasePreferenceResult=
