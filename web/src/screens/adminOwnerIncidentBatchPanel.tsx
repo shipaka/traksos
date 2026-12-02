@@ -60,7 +60,7 @@ function BatchCard({token,grant,coordinator,isCurrent}:{token:string;grant:Batch
     const pending=coordinator.dispatch(true,limit);setState(coordinator.snapshot());
     const next=await pending;
     if(current())setState(next);
-    else coordinator.invalidate();
+    else if(mounted.current)coordinator.invalidate();
   }
   if(hidden||getToken()!==token||!allowed(isCurrent,grant))return null;
   // The coordinator owns the synchronous dispatch fence even if this
