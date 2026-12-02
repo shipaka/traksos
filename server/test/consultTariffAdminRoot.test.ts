@@ -2,7 +2,8 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {Readable,PassThrough} from 'node:stream';
 import {EventEmitter} from 'node:events';
-import type {IncomingMessage,ServerResponse} from 'node:http';
+import {createServer,request as httpRequest,type IncomingMessage,type ServerResponse} from 'node:http';
+import type {AddressInfo} from 'node:net';
 import type {Db} from '../src/db/index.ts';
 import {Router,type AuthUser} from '../src/http/router.ts';
 import {createConsultTariffAdminRoot,type ConsultTariffAdminRootConfig} from '../src/http/consultTariffAdminRoot.ts';
@@ -33,10 +34,11 @@ function request(path=TARIFF_ADMIN_REVIEW_PATH,opts:{body?:string;tls?:boolean;m
 function response(){
   let status=0,headers:Record<string,string>={},body:unknown,destroyed=false,writableEnded=false;
   const e=new EventEmitter();
-  const res=Object.assign(e,{shouldKeepAlive:true,get destroyed(){return destroyed;},get writableEnded(){return writableEnded;},
+  const res=Object.assign(e,{shouldKeepAlive:true,
     headersSent:false,writeHead(s:number,h:Record<string,string>){status=s;headers=h;return this;},
     end(raw:string){body=JSON.parse(raw);writableEnded=true;e.emit('finish');return this;},
     destroy(){destroyed=true;return this;}}) as unknown as ServerResponse;
+  Object.defineProperties(res,{destroyed:{get:()=>destroyed},writableEnded:{get:()=>writableEnded}});
   return {res,get status(){return status;},get headers(){return headers;},get body(){return body;}};
 }
 const url=(path:string)=>new URL(path,'https://admin.example.test');
@@ -70,7 +72,8 @@ test('all disabled or malformed requests terminate before authorization, with no
   assert.equal(p.authCalls,0);assert.equal(p.dbCalls,0);
 });
 test('canonical authentication rejects absent and mixed-role identities without service reads',async()=>{
-  for(const [identity,status] of [[null,401],[{...admin,roles:['admin','client']},403],[{...admin,owner_id:actor},403]] as const){
+  const cases:Array<[AuthUser|null,number]>=[[null,401],[{...admin,roles:['admin','client']},403],[{...admin,owner_id:actor},403]];
+  for(const [identity,status] of cases){
     const p=providers(async()=>identity),root=createConsultTariffAdminRoot(new Router(),p,runtime,config),out=response();
     await root.handle(request(),out.res,url(TARIFF_ADMIN_REVIEW_PATH),'request');
     assert.equal(out.status,status);assert.deepEqual(out.body,{kind:'unavailable'});assert.equal(p.authCalls,1);assert.equal(p.dbCalls,0);
@@ -107,4 +110,38 @@ test('socket closed before dispatch cannot start service; no response attempted'
   req.socket.destroyed=true;
   await root.handle(req,out.res,url(TARIFF_ADMIN_REVIEW_PATH),'request');
   assert.equal(p.authCalls,0);assert.equal(out.status,0);
+});
+
+test('loopback HTTP exercises actual IncomingMessage parsing and generic close/no-store response',async()=>{
+  // Synthetic trusted-hop simulation, NOT a test of production TLS or network isolation.
+  const p=providers(),root=createConsultTariffAdminRoot(new Router(),p,runtime,
+    {...config,ingress:{enabled:true,origin,transport:'isolated-proxy',proxyPeer:'127.0.0.1'}});
+  const server=createServer((req,res)=>{
+    const u=url(req.url??'/');
+    if(root.owns(req,u.pathname))void root.handle(req,res,u,'synthetic');
+    else{res.statusCode=204;res.end();}
+  });
+  await new Promise<void>((resolve,reject)=>{
+    server.once('error',reject);server.listen(0,'127.0.0.1',()=>resolve());
+  });
+  try{
+    const port=(server.address() as AddressInfo).port;
+    const call=(path:string,body:string,scheme='https')=>new Promise<{status:number;body:unknown;headers:IncomingMessage['headers']}>((resolve,reject)=>{
+      const req=httpRequest({hostname:'127.0.0.1',port,path,method:'POST',agent:false,
+        headers:{host:'admin.example.test',origin,'content-type':'application/json',
+          authorization:'Bearer '+Buffer.alloc(32,7).toString('base64url'),
+          'x-forwarded-proto':scheme,'content-length':Buffer.byteLength(body)}},res=>{
+        const chunks:Buffer[]=[];res.on('data',chunk=>chunks.push(Buffer.from(chunk)));
+        res.on('error',reject);
+        res.on('end',()=>{try{resolve({status:res.statusCode??0,body:JSON.parse(Buffer.concat(chunks).toString('utf8')),headers:res.headers});}catch(e){reject(e);}});
+      });
+      req.on('error',reject);req.setTimeout(3000,()=>req.destroy(Error('synthetic timeout')));req.end(body);
+    });
+    const good=await call(TARIFF_ADMIN_REVIEW_PATH,'{}');
+    assert.equal(good.status,401);assert.equal(good.headers['cache-control'],'no-store');assert.equal(p.authCalls,1);
+    const bad=await call(TARIFF_ADMIN_REVIEW_PATH,'{"password":');
+    assert.equal(bad.status,400);assert.deepEqual(bad.body,{kind:'unavailable'});assert.equal(bad.headers.connection,'close');
+    const spoof=await call(TARIFF_ADMIN_REVIEW_PATH,'{}','http');
+    assert.equal(spoof.status,400);assert.equal(p.authCalls,1);assert.equal(p.dbCalls,0);
+  }finally{server.closeAllConnections();await new Promise<void>(resolve=>server.close(()=>resolve()));}
 });
