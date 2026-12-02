@@ -24,6 +24,13 @@
       "blockedBy": "Canonical organization and vehicle ACL, photo/privacy and retention acceptance, live capability, cabinet placement and browser/Android verification."
     },
     {
+      "path": "screens/FleetRepairMileagePanel.tsx",
+      "blob": "37e67999265dff17016e0ea88804efc08ecbd3bc",
+      "group": "fleet-repair-mileage",
+      "evidence": "docs/FLEET_REPAIR_COST_PER_KM.md",
+      "blockedBy": "Canonical reconciled repair expenses and odometer source, historical financial ACL, existing report/session binding and browser/Android acceptance."
+    },
+    {
       "path": "screens/adminAuditGrantBrowserTransport.ts",
       "blob": "7c854cf62726643de3dc95a02feaa3f50f95296f",
       "group": "admin-audit",
@@ -155,6 +162,13 @@
       "group": "fleet-repair-cost",
       "evidence": "docs/FLEET_REPAIR_COST_CABINET.md",
       "blockedBy": "Historical ACL, verified cost source, cohort policy and durable budget."
+    },
+    {
+      "path": "screens/fleetRepairMileageView.ts",
+      "blob": "17c52f9b9e7883d904feb1ce525168d54f443fc4",
+      "group": "fleet-repair-mileage",
+      "evidence": "docs/FLEET_REPAIR_COST_PER_KM.md",
+      "blockedBy": "Canonical reconciled repair expenses and odometer source, historical financial ACL, existing report/session binding and browser/Android acceptance."
     },
     {
       "path": "screens/regionalAdvertisingReviewCard.tsx",
