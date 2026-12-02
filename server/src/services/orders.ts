@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import type { Db, Queryable } from '../db/index.ts';
 import type { SettingsService } from './settings.ts';
 import type { Notifier } from './notify.ts';
+import { chatRecipients, redactPerformerSystemMessage } from './chatRecipients.ts';
 import { bad, conflict, forbidden, notFound, type AuthUser } from '../http/router.ts';
 import { estimate, isNight, billWork, type Tier, type Extra } from '../domain/pricing.ts';
 import { assertRegionalTariff, CoverageError, type ServiceRegion } from '../domain/regionalCoverage.ts';
@@ -1419,7 +1420,17 @@ export class OrdersService {
       `insert into chat_messages(order_id, sender_id, kind, body) values ($1, null, 'system', $2) returning id, order_id, sender_id, kind, body, created_at`,
       [orderId, body],
     );
-    this.notifier.live(await this.participants(orderId), { type: 'chat', message: m });
+    if(!m)return;
+    try {
+      const recipients = await chatRecipients(this.db,orderId);
+      this.notifier.live(recipients.filter(r=>r.audience==='client').map(r=>r.id), { type: 'chat', message: m });
+      this.notifier.live(recipients.filter(r=>r.audience==='performer').map(r=>r.id),
+        { type: 'chat', message: redactPerformerSystemMessage(m) });
+    } catch (error) {
+      // A committed system message remains available via authorized history.
+      // Notification lookup failure must not invite duplicate business actions.
+      console.warn('[chat-system-notify]', error instanceof Error ? error.message : 'delivery failed');
+    }
   }
 }
 
