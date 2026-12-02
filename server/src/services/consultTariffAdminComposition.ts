@@ -32,5 +32,5 @@ export function composeConsultTariffAdmin(p:Providers,c:Settings){
     reserve,
     secureRequest
   });
-  return Object.freeze({deps,approvedTariff:approvedConsultTariffFromSettings(tariff)});
+  return Object.freeze({deps,preflight:secureRequest.preflight,approvedTariff:approvedConsultTariffFromSettings(tariff)});
 }
