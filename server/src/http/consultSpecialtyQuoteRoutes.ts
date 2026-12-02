@@ -1,24 +1,35 @@
 import { createHash } from 'node:crypto';
 import type { AuthUser, Ctx, Router } from './router.ts';
 import type { ConsultScope, ConsultQuote, ConsultConsent } from '../domain/consultSpecialtyQuote.ts';
+import type { PendingProof } from '../services/consultSpecialtyPending.ts';
 import type { ConsumeResult } from '../services/consultSpecialtyQuoteStore.ts';
 
 export const CONSULT_QUOTE_PATH='/api/consult/specialty/quote';
 export const CONSULT_CONSENT_PATH='/api/consult/specialty/consent';
 export const CONSULT_RECEIPT_PATH='/api/consult/specialty/receipt';
+export const CONSULT_PENDING_RESERVE_PATH='/api/consult/specialty/pending/reserve';
+export const CONSULT_PENDING_READ_PATH='/api/consult/specialty/pending/read';
+type Principal=Readonly<{actorId:string;clientId:string}>;
+type PrincipalBinding=Readonly<{scope:Principal;sessionHash:string}>;
 type Binding=Readonly<{scope:ConsultScope;sessionHash:string}>;
 type QuoteResponse={kind:'unavailable'}|{kind:'quote';quoteId:string;vehicleId:string|null;specialty:string;tariffRevision:string;total:number;issuedAt:number;expiresAt:number};
 type ConsentResponse={kind:'unavailable'|'unknown'}|{kind:'recorded';orderId:string};
 export interface ConsultQuoteHttpDeps {
   auth:{authenticate(token:string):Promise<AuthUser|null>};
   /** Shared persistent global/actor/session limits, separate operation lanes. */
-  reserve(binding:Binding,operation:'issue'|'consent'|'receipt'):Promise<boolean>;
+  reserve(binding:Binding,operation:'issue'|'consent'|'receipt'|'pending_reserve'):Promise<boolean>;
   issue(binding:Binding,specialty:string):Promise<ConsultQuote|null>;
   /** Must compose B–E with the real canonical order path, including payment
    * method, separately approved exact order terms bound to the quote, idempotency,
    * and durable post-commit handoff.
    * Do not enable until all those integration gates are implemented. */
-  consume?: (binding:Binding,consent:ConsultConsent)=>Promise<ConsumeResult>;
+  consume?: (binding:Binding,consent:ConsultConsent,termsRevision:string)=>Promise<ConsumeResult>;
+  /** Must compose K and L with the same independent terms provider. */
+  reservePending?: (binding:Binding,consent:ConsultConsent,termsRevision:string)=>Promise<boolean>;
+  /** Actor/session/global admission before looking up any vehicle or proof. */
+  reservePendingRead?: (binding:PrincipalBinding)=>Promise<boolean>;
+  /** K must verify live canonical vehicle, employer and session in its tx. */
+  readPending?: (binding:PrincipalBinding)=>Promise<PendingProof|null>;
   receipt?: (binding:Binding,consent:ConsultConsent)=>Promise<import('../services/consultSpecialtyReceipt.ts').ConsultReceipt>;
   now:()=>number;
 }
@@ -32,6 +43,15 @@ const exact=(b:Record<string,unknown>,keys:string[])=>Object.keys(b).length===ke
 const unavailable=()=>({kind:'unavailable'} as const);
 const unknown=()=>({kind:'unknown'} as const);
 
+function principalFor(u:AuthUser|null):Principal|null {
+  if(!u||!uuid(u.id)||u.status!=='active'||!Array.isArray(u.roles)||u.roles.length!==1)return null;
+  if(u.roles[0]==='client'&&u.owner_id===null)return {actorId:u.id,clientId:u.id};
+  if(u.roles[0]==='driver'&&uuid(u.owner_id)&&u.owner_id!==u.id)return {actorId:u.id,clientId:u.owner_id};
+  return null;
+}
+function samePrincipal(a:Principal|null,b:Principal):boolean{
+  return !!a&&a.actorId===b.actorId&&a.clientId===b.clientId;
+}
 function scopeFor(u:AuthUser|null,vehicleId:string|null):ConsultScope|null {
   if(!u||!uuid(u.id)||u.status!=='active'||!Array.isArray(u.roles)||u.roles.length!==1)return null;
   if(u.roles[0]==='client'&&u.owner_id===null)return {clientId:u.id,actorId:u.id,vehicleId};
@@ -80,11 +100,58 @@ export async function issueConsultQuoteHttp(c:Ctx,d:ConsultQuoteHttpDeps):Promis
   }catch{return unavailable();}
 }
 
+function reservedBody(b:unknown):b is Record<string,unknown>&{vehicleId:string|null;quoteId:string;specialty:string;tariffRevision:string;total:number;accepted:true;termsRevision:string}{
+  return record(b)&&exact(b,['vehicleId','quoteId','specialty','tariffRevision','total','accepted','termsRevision'])&&
+    (b.vehicleId===null||uuid(b.vehicleId))&&uuid(b.quoteId)&&specialty(b.specialty)&&revision(b.tariffRevision)&&
+    amount(b.total)&&b.accepted===true&&revision(b.termsRevision);
+}
+function pendingReady(d:ConsultQuoteHttpDeps):boolean{
+  return typeof d.reservePending==='function'&&typeof d.reservePendingRead==='function'&&typeof d.readPending==='function';
+}
+function proofFor(raw:unknown,p:Principal):PendingProof|null{
+  if(!record(raw)||!exact(raw,['scope','body'])||!record(raw.scope)||!exact(raw.scope,['actorId','clientId'])||
+    raw.scope.actorId!==p.actorId||raw.scope.clientId!==p.clientId||!record(raw.body))return null;
+  const b=raw.body;
+  if(!exact(b,['vehicleId','quoteId','specialty','tariffRevision','total','accepted'])||
+    !(b.vehicleId===null||uuid(b.vehicleId))||(p.actorId!==p.clientId&&b.vehicleId===null)||
+    !uuid(b.quoteId)||!specialty(b.specialty)||!revision(b.tariffRevision)||!amount(b.total)||b.accepted!==true)return null;
+  return {scope:{...p},body:{vehicleId:b.vehicleId,quoteId:b.quoteId,specialty:b.specialty,tariffRevision:b.tariffRevision,total:b.total,accepted:true}};
+}
+export async function reserveConsultPendingHttp(c:Ctx,d:ConsultQuoteHttpDeps):Promise<{kind:'reserved'|'unknown'}>{
+  const b:unknown=c.body;
+  if(!pendingReady(d)||!d.reservePending||!reservedBody(b))return unknown();
+  const vehicle=b.vehicleId,terms=b.termsRevision;
+  const consent:ConsultConsent=Object.freeze({quoteId:b.quoteId,specialty:b.specialty,tariffRevision:b.tariffRevision,total:b.total,accepted:true});
+  try{
+    const started=d.now();if(!time(started))return unknown();
+    const session=await bindingFor(c,d,vehicle);
+    if(!session||await d.reserve(session.binding,'pending_reserve')!==true||
+       !await live(d,session.token,session.binding.scope))return unknown();
+    if(await d.reservePending(session.binding,consent,terms)!==true)return unknown();
+    if(!await live(d,session.token,session.binding.scope))return unknown();
+    const finished=d.now();
+    return time(finished)&&finished>=started?{kind:'reserved'}:unknown();
+  }catch{return unknown();}
+}
+/** Empty-body principal lookup. No client-supplied actor, employer or vehicle.
+ * A missing or malformed proof never means the previous request did not commit. */
+export async function readConsultPendingHttp(c:Ctx,d:ConsultQuoteHttpDeps):Promise<{kind:'unknown'}|{kind:'pending';proof:PendingProof}>{
+  if(!pendingReady(d)||!d.reservePendingRead||!d.readPending||!record(c.body)||!exact(c.body,[]))return unknown();
+  try{
+    const started=d.now(),token=tokenFor(c),p=principalFor(c.user);
+    if(!time(started)||!token||!p||!samePrincipal(principalFor(await d.auth.authenticate(token)),p))return unknown();
+    const binding=Object.freeze({scope:Object.freeze(p),sessionHash:createHash('sha256').update(token).digest('hex')});
+    if(await d.reservePendingRead(binding)!==true||!samePrincipal(principalFor(await d.auth.authenticate(token)),p))return unknown();
+    const proof=proofFor(await d.readPending(binding),p);
+    if(!proof||!await live(d,token,{...p,vehicleId:proof.body.vehicleId}))return unknown();
+    const finished=d.now();
+    return time(finished)&&finished>=started?{kind:'pending',proof}:unknown();
+  }catch{return unknown();}
+}
+
 export async function consentConsultQuoteHttp(c:Ctx,d:ConsultQuoteHttpDeps):Promise<ConsentResponse>{
   const b:unknown=c.body;
-  if(!d.consume||!record(b)||!exact(b,['vehicleId','quoteId','specialty','tariffRevision','total','accepted'])||
-      !(b.vehicleId===null||uuid(b.vehicleId))||!uuid(b.quoteId)||!specialty(b.specialty)||
-      !revision(b.tariffRevision)||!amount(b.total)||b.accepted!==true)return unavailable();
+  if(!d.consume||!pendingReady(d)||!reservedBody(b))return unavailable();
   let attempted=false;
   try{
     const started=d.now();
@@ -95,7 +162,7 @@ export async function consentConsultQuoteHttp(c:Ctx,d:ConsultQuoteHttpDeps):Prom
     const consent:ConsultConsent=Object.freeze({quoteId:b.quoteId,specialty:b.specialty,
       tariffRevision:b.tariffRevision,total:b.total,accepted:true});
     attempted=true;
-    const result=await d.consume(session.binding,consent);
+    const result=await d.consume(session.binding,consent,b.termsRevision);
     if(!await live(d,session.token,session.binding.scope))return unknown();
     const finished=d.now();
     if(!time(finished)||finished<started)return unknown();
@@ -131,11 +198,15 @@ export async function receiptConsultQuoteHttp(c:Ctx,d:ConsultQuoteHttpDeps):Prom
  * router handles no-store responses. Do not mount until parent dependencies
  * actually implement their documented gates. */
 export function registerConsultSpecialtyQuoteRoutes(r:Router,d:ConsultQuoteHttpDeps,
-  config:{enabled?:boolean;consentEnabled?:boolean;receiptEnabled?:boolean;production:boolean;sandbox:boolean;pg:boolean}){
+  config:{enabled?:boolean;consentEnabled?:boolean;receiptEnabled?:boolean;pendingEnabled?:boolean;production:boolean;sandbox:boolean;pg:boolean}){
   if(config.enabled!==true||config.production!==true||config.sandbox!==false||config.pg!==true)return;
   r.post(CONSULT_QUOTE_PATH,['client','driver'],(c:Ctx)=>issueConsultQuoteHttp(c,d));
-  if(config.consentEnabled===true&&d.consume)
-    r.post(CONSULT_CONSENT_PATH,['client','driver'],(c:Ctx)=>consentConsultQuoteHttp(c,d));
+  if(config.pendingEnabled===true&&pendingReady(d)){
+    r.post(CONSULT_PENDING_RESERVE_PATH,['client','driver'],(c:Ctx)=>reserveConsultPendingHttp(c,d));
+    r.post(CONSULT_PENDING_READ_PATH,['client','driver'],(c:Ctx)=>readConsultPendingHttp(c,d));
+    if(config.consentEnabled===true&&d.consume&&config.receiptEnabled===true&&d.receipt)
+      r.post(CONSULT_CONSENT_PATH,['client','driver'],(c:Ctx)=>consentConsultQuoteHttp(c,d));
+  }
   if(config.receiptEnabled===true&&d.receipt)
     r.post(CONSULT_RECEIPT_PATH,['client','driver'],(c:Ctx)=>receiptConsultQuoteHttp(c,d));
 }
