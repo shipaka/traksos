@@ -9,7 +9,8 @@ import { SERVICES, STATUS, STEPS, STEP_NAMES, RESULTS, CONSULT_HINTS, CONSULT_CO
 import { go } from '../ui.tsx';
 import { saveOrderPrefill } from '../orderPrefill.ts';
 import { useLoad, useAction, useMe, Loading, Back, RubInput, Field, useToast, VehicleFields } from '../ui.tsx';
-import { onEvent } from '../api.ts';
+import { onEvent, getRealtimeReadBinding } from '../api.ts';
+import { createChatRefresh, isChatInvalidation, readAuthorizedChat } from '../chatAuthorizedRead.ts';
 import { Search, OfferForm } from './search.tsx';
 import { RoadsideMap } from './roadsideMap.tsx';
 import { AdminRouteMap } from './AdminRouteMap.tsx';
@@ -1233,10 +1234,17 @@ function WorksCheck({ id }: { id: string }) {
 type ChatPanelProps = {id:string;status:string;open:boolean;setOpen:(open:boolean)=>void};
 function Chat({id,status,open,setOpen}:ChatPanelProps) {
   const {me}=useMe();
-  return <AccountOrderChat key={(me?.id??'guest')+':'+id}
-    id={id} status={status} open={open} setOpen={setOpen}/>;
+  const [binding,setBinding]=useState(getRealtimeReadBinding);
+  useEffect(()=>{
+    const sync=()=>setBinding(getRealtimeReadBinding());
+    window.addEventListener('traksos-realtime-scope',sync);
+    sync();
+    return ()=>window.removeEventListener('traksos-realtime-scope',sync);
+  },[]);
+  return <AccountOrderChat key={(me?.id??'guest')+':'+id+':'+binding}
+    id={id} status={status} open={open} setOpen={setOpen} binding={binding}/>;
 }
-function AccountOrderChat({id,status,open,setOpen}:ChatPanelProps) {
+function AccountOrderChat({id,status,open,setOpen,binding}:ChatPanelProps & {binding:number|null}) {
   const archived = ['completed', 'cancelled', 'no_performer'].includes(status);
   const { me } = useMe();
   const toast = useToast();
@@ -1251,65 +1259,80 @@ function AccountOrderChat({id,status,open,setOpen}:ChatPanelProps) {
   const [retryVersion,setRetryVersion]=useState(0);
   const [sending,setSending]=useState(false);
   const sendingRef=useRef(false);
+  const refreshRef=useRef<ReturnType<typeof createChatRefresh>|null>(null);
+  const mounted=useRef(false);
+  const scopeCurrent=()=>binding!==null && getRealtimeReadBinding()===binding;
   const archiveLabel=archived||serverClosed;
-  const readOnly = archiveLabel || loading || !!loadError;
+  const readOnly = archiveLabel || loading || !!loadError || !scopeCurrent();
   const box = useRef<HTMLDivElement>(null);
 
+  useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;};},[]);
   useEffect(() => {
     let alive = true;
-    // A failed GET cannot claim "Сообщений пока нет"; hide any previous
-    // content and expose manual retry without navigating away from the order.
+    const current=()=>alive && scopeCurrent();
     setLoading(true);setLoadError(null);
     setMsgs([]);setQuick([]);setPeople([]);
-    get(`/api/orders/${id}/messages`).then((r) => {
-      if(!alive)return;
-      const received=Array.isArray(r.messages)?r.messages:[];
-      setMsgs(current=>[...received,...current.filter(
-        (m:any)=>!received.some((item:any)=>item.id===m.id))]);
-      setQuick(Array.isArray(r.quickReplies)?r.quickReplies:[]);
-      setPeople(Array.isArray(r.participants)?r.participants:[]);
-      setLoading(false);
-    }).catch((error) => {
-      if(!alive)return;
-      setMsgs([]);setQuick([]);setPeople([]);
-      setLoadError(error instanceof Error?error.message:'Ошибка загрузки переписки');
-      setLoading(false);
+    if(!current()){
+      setLoading(false);setLoadError('Переписка доступна после подтверждения подключения');
+      return ()=>{alive=false;};
+    }
+    const refresh=createChatRefresh({
+      current,
+      read:()=>readAuthorizedChat(after=>get(`/api/orders/${id}/messages?after=${after}`),current),
+      publish:r=>{
+        setMsgs(r.messages);setQuick(r.quickReplies);setPeople(r.participants);
+        setLoadError(null);setLoading(false);
+      },
+      fail:error=>{
+        setMsgs([]);setQuick([]);setPeople([]);
+        setLoadError(error instanceof Error?error.message:'Ошибка загрузки переписки');
+        setLoading(false);
+      },
     });
-    const off=onEvent((e) => {
-      if(alive && e.type==='chat' && e.message?.order_id===id)
-        setMsgs((m)=>(m.some((x)=>x.id===e.message.id)?m:[...m,e.message]));
-    });
-    return () => { alive = false; off(); };
-  }, [id, status, retryVersion]);
+    refreshRef.current=refresh;
+    const off=onEvent(e=>{if(current() && isChatInvalidation(e,id))refresh.request();});
+    refresh.request(true);
+    return ()=>{
+      alive=false;off();refresh.dispose();
+      if(refreshRef.current===refresh)refreshRef.current=null;
+    };
+  }, [id, status, retryVersion, binding]);
   useEffect(() => {
     setServerClosed(false);
     setMsgs([]); setQuick([]); setPeople([]); setSeen(0);
   }, [id]);
   useEffect(() => { box.current?.scrollTo(0, box.current.scrollHeight); }, [msgs.length, open]);
-  useEffect(() => { if (open) setSeen(msgs.length); }, [open, msgs.length]);
+  useEffect(() => { if(open && msgs.length)setSeen(v=>Math.max(v,msgs[msgs.length-1].id)); }, [open, msgs]);
 
   async function send(body: string, kind: 'text' | 'quick' = 'text') {
     if(!body.trim()||readOnly||sendingRef.current)return;
     sendingRef.current=true;
     setSending(true);
     try {
-      const m = await post(`/api/orders/${id}/messages`, { body, kind });
-      setMsgs((x) => (x.some((y) => y.id === m.id) ? x : [...x, m]));
+      await post(`/api/orders/${id}/messages`, { body, kind });
+      if(!mounted.current || !scopeCurrent())return;
+      // Even our own POST response is not a replacement for the authorized history.
+      refreshRef.current?.request();
       // Do not erase a new draft typed while the previous message was posting.
       setText(current=>current===body?'':current);
     } catch (e) {
+      if(!mounted.current || !scopeCurrent())return;
+      if([401,403,404].includes((e as {status?:number}).status??0)){
+        setMsgs([]);setQuick([]);setPeople([]);
+        setLoadError('Переписка недоступна');
+      }
       // Concurrent completion can beat the browser event. Fail closed immediately
       // even before the parent order status refreshes.
       if ((e as { code?: string }).code === 'chat_closed') { setServerClosed(true); setQuick([]); }
       toast((e as Error).message);
     }finally{
       sendingRef.current=false;
-      setSending(false);
+      if(mounted.current && scopeCurrent())setSending(false);
     }
   }
 
   // Свёрнут, пока не нажали: лента заявки не переполнена. Новые сообщения видно по счётчику.
-  const fresh = msgs.slice(seen).filter((m) => m.sender_id && m.sender_id !== me?.id && m.kind !== 'system').length;
+  const fresh = scopeCurrent()?msgs.filter((m) => m.id>seen && m.sender_id && m.sender_id !== me?.id && m.kind !== 'system').length:0;
   if (!open) return (
     <button type="button" className="card" onClick={() => setOpen(true)} style={{ textAlign: 'left', cursor: 'pointer', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
       <b>{archiveLabel ? 'Архив переписки' : '💬 Чат по заявке'}</b>
@@ -1332,10 +1355,10 @@ function AccountOrderChat({id,status,open,setOpen}:ChatPanelProps) {
         </button>
       </div>}
       {loading&&<span className="note" role="status">Загружаем переписку…</span>}
-      {people.length > 0 && <span className="note">В чате: {people.map((p) => p.you ? 'вы' : `${({ owner: 'владелец', driver: 'водитель', performer: 'исполнитель', support: '' } as Record<string, string>)[p.who]} ${p.name ?? ''}`.trim()).join(', ')}. Номера скрыты.</span>}
+      {scopeCurrent() && people.length > 0 && <span className="note">В чате: {people.map((p) => p.you ? 'вы' : `${({ owner: 'владелец', driver: 'водитель', performer: 'исполнитель', support: '' } as Record<string, string>)[p.who]} ${p.name ?? ''}`.trim()).join(', ')}. Номера скрыты.</span>}
       <div className="msgs" ref={box}>
-        {!loading&&!loadError&&msgs.length===0&&<span className="note">Сообщений пока нет</span>}
-        {!loading&&!loadError&&msgs.map((m) => {
+        {scopeCurrent()&&!loading&&!loadError&&msgs.length===0&&<span className="note">Сообщений пока нет</span>}
+        {scopeCurrent()&&!loading&&!loadError&&msgs.map((m) => {
           const sys = m.kind === 'system' || !m.sender_id;
           const mine = m.sender_id === me?.id;
           return (
