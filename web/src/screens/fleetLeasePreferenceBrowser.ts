@@ -10,7 +10,8 @@ const now=()=>Math.floor(performance.now());
 /** Create once in the existing authenticated workspace root, never per card.
  * resolveGrant must independently match the current bearer to a live parent
  * capability; presence of a token or a client role alone is not a grant. */
-export function createFleetLeasePreferenceBrowser(resolveGrant:(currentToken:string)=>TimedLeasePreferenceGrant|null){
+export function createFleetLeasePreferenceBrowser(resolveGrant:(currentToken:string)=>TimedLeasePreferenceGrant|null,
+  onBoundary:(kind:'hard'|'suspend')=>void=()=>{}){
   let lastToken=getToken(),transportEpoch=0,connectionOnline=true,disposed=false,discovering=false;
   function observeToken(){
     const token=getToken();
@@ -46,8 +47,8 @@ export function createFleetLeasePreferenceBrowser(resolveGrant:(currentToken:str
     read:grant=>readBoundLeasePreferences(boundTransport(grant),grant),
     save:(body,grant)=>saveBoundLeasePreferences(boundTransport(grant),grant,body)
   });
-  const invalidate=()=>{++transportEpoch;client.invalidate();};
-  const suspend=()=>{++transportEpoch;client.suspend();};
+  const invalidate=()=>{++transportEpoch;onBoundary('hard');client.invalidate();};
+  const suspend=()=>{++transportEpoch;onBoundary('suspend');client.suspend();};
   const visible=()=>{suspend();};
   const offline=()=>{connectionOnline=false;suspend();};
   const online=()=>{connectionOnline=true;suspend();};
