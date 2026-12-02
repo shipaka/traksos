@@ -34,7 +34,7 @@ function fixture(opts:{authority?:boolean;cas?:boolean;wait?:Promise<void>}={}){
   const db={driver:'pg',tx:async<T>(fn:(q:Queryable)=>Promise<T>)=>{
     transactions++;let pending=false;
     const q={one:async(sql:string,p:unknown[])=>{
-      if(sql.includes('from counterparty_grant_approval_authorities')){
+      if(sql.includes('from traksos_finance_guard.lock_invoice_approval_authority')){
         calls.push('authority');await opts.wait;
         return opts.authority===false?null:{deployment:p[0],scopeId:p[1],action:p[2],authorityId:p[3],keyFingerprint:p[4],epoch:p[5]};
       }
