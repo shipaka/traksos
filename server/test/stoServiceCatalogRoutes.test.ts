@@ -98,3 +98,33 @@ test('draft write contains no server revision or fingerprint; freshness and conf
   assert.throws(()=>makeCatalogReplace(scope,view,101,draft,'catalog-request-002',false));
   assert.throws(()=>makeCatalogReplace(scope,view,101,catalogDraft(view),'catalog-request-002',true));
 });
+
+test('receipt route separately opt-in, separate budget and malformed command fence',async()=>{
+  const {db}=fixture(),r=new Router();
+  registerStoServiceCatalogRoutes(r,db,{enabled:true,budget:{async consume(){return true;}}});
+  assert.equal(r.match('POST',prefix+'/receipt'),null);
+  const a=new Router();let calls=0;
+  registerStoServiceCatalogRoutes(a,db,{enabled:true,budget:{async consume(){throw Error('wrong budget');}},
+    receipt:{authority:{async authorize(){throw Error('unexpected history read');}},budget:{async consume(){calls++;return false;}}}});
+  await assert.rejects(invoke(a,'POST','/receipt',ctx('service',{...cmd,unexpected:true})),{status:400});
+  assert.equal(calls,0);
+  await assert.rejects(invoke(a,'POST','/receipt',ctx()),{status:429});assert.equal(calls,1);
+});
+test('receipt route performs read-only missing lookup and fences late live revocation',async()=>{
+  let reads=0,revoked=false,checks=0;
+  const q={async one(sql:string){
+    if(sql.includes('from users'))return {id:actorId};
+    if(sql.includes('from service_centers'))return {owner_id:actorId};
+    if(sql.includes('from sessions'))return {ok:1};
+    if(sql.includes('from sto_service_catalog_revisions'))return null;
+    throw Error('unexpected query');
+  },async query(){throw Error('write not permitted');}} as unknown as Queryable;
+  const db={driver:'pg',async one(){reads++;return {ok:!revoked||reads===1};},
+    async tx<T>(fn:(q:Queryable)=>Promise<T>){return fn(q);}} as unknown as Db;
+  const r=new Router();registerStoServiceCatalogRoutes(r,db,{enabled:true,budget:{async consume(){throw Error('wrong budget');}},
+    receipt:{authority:{async authorize(){checks++;return true;}},budget:{async consume(){return true;}}}});
+  assert.deepEqual(await invoke(r,'POST','/receipt',ctx()),{kind:'not_observed',centerId});
+  assert.equal(checks,2);
+  revoked=true;reads=0;
+  await assert.rejects(invoke(r,'POST','/receipt',ctx()),{status:403});
+});
