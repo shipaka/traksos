@@ -26,7 +26,7 @@ import { EcuHandoffService } from './services/ecuHandoff.ts';
 import { OrderContinuationService } from './services/orderContinuation.ts';
 import { OrderSlaService } from './services/orderSla.ts';
 import { ChatService } from './services/chat.ts';
-import { readChatScopedInbox, markChatScopedNotificationRead, markChatScopedInboxRead } from './services/chatInbox.ts';
+import { readLiveChatInbox, markLiveChatNotificationRead, markLiveChatInboxRead } from './services/chatInboxLiveSession.ts';
 import { TrakBotService } from './services/trakbot.ts';
 import { DriverAirService } from './services/driverAir.ts';
 import { providerReady } from './services/trakbotProvider.ts';
@@ -370,13 +370,13 @@ export function createApp(d: Deps) {
     });
     return { ok: true };
   });
-  r.get('/api/me/notifications', true, (c: AuthedCtx) => readChatScopedInbox(d.db,c.user.id));
+  r.get('/api/me/notifications', true, (c: AuthedCtx) => readLiveChatInbox(d.db,c.user.id,sha256(bearer(c.req)!)));
   r.post('/api/me/notifications/:id/read', true, (c: AuthedCtx) => {
     const id=Number(c.params.id);
     if (!Number.isSafeInteger(id) || id<=0) throw bad('bad_notification_id','Неверный номер уведомления');
-    return markChatScopedNotificationRead(d.db,c.user.id,id);
+    return markLiveChatNotificationRead(d.db,c.user.id,sha256(bearer(c.req)!),id);
   });
-  r.post('/api/me/notifications/read', true, (c: AuthedCtx) => markChatScopedInboxRead(d.db,c.user.id));
+  r.post('/api/me/notifications/read', true, (c: AuthedCtx) => markLiveChatInboxRead(d.db,c.user.id,sha256(bearer(c.req)!)));
   // Поддержка
   // Warranty is separate from a price dispute. No payment, replacement
   // order or performer penalty is triggered by filing or by a staff finding.
