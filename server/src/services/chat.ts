@@ -4,6 +4,7 @@ import type { Notifier } from './notify.ts';
 import type { OrdersService } from './orders.ts';
 import { bad, conflict, forbidden, notFound, type AuthUser } from '../http/router.ts';
 import { maskPhones } from '../util.ts';
+import { chatActorScope, type ChatAccount } from '../domain/chatActorScope.ts';
 
 // Text-only shortcuts. «Я на месте» changes the order status; it must never be
 // offered as a chat message (especially after completion).
@@ -44,14 +45,13 @@ export class ChatService {
   private async liveActor(q: Queryable, user: AuthUser, o: {
     client_id: string; created_by: string; performer_id: string | null; vehicle_id: string | null;
   }): Promise<'admin'|'client'|'performer'|null> {
-    const current = await q.one<{roles:string[]}>(
-      "select roles from users where id=$1 and status='active' for share", [user.id]);
-    if (!current) return null;
-    const roles = user.roles.filter(role => current.roles.includes(role));
-    if (roles.includes('admin') || roles.includes('moderator')) return 'admin';
-    if (o.client_id === user.id) return 'client';
-    if (o.performer_id === user.id) return 'performer';
-    if (o.created_by !== user.id || !roles.includes('driver')) return null;
+    // Recheck the authenticated actor under the existing account row lock.
+    // A deleted or expired preview account cannot acquire access from a
+    // historical order reference, even if the request was authenticated earlier.
+    const current = await q.one<ChatAccount>(
+      "select id,phone,roles,status,owner_id from users where id=$1 and status='active' and deleted_at is null and (admin_preview_until is null or admin_preview_until>clock_timestamp()) for share", [user.id]);
+    const actor = chatActorScope(user,current,o);
+    if (actor !== 'driver_check') return actor;
     const assignment = await q.one<{ok:number}>(`
       select 1 as ok from users u join vehicles v
         on v.owner_id=u.owner_id and v.driver_id=u.id
