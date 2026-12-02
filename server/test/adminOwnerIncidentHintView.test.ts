@@ -46,3 +46,10 @@ test('presentation lifetime uses monotonic elapsed time and rejects rollback or 
   assert.equal(incidentHintFresh(100,99),false);
   assert.equal(incidentHintFresh(100,NaN),false);
 });
+
+test('consumed retry displays reconciliation only and cannot advertise another scheduled time',()=>{
+  const consumed={...current,nextStep:'reconcile_consumed_retry'};
+  assert.deepEqual(decodeIncidentHint(consumed,ref),consumed);
+  assert.throws(()=>decodeIncidentHint({...consumed,scheduledNotBefore:2000},ref));
+  assert.match(incidentStepLabels.reconcile_consumed_retry,/повторный запуск запрещён/);
+});
