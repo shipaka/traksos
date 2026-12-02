@@ -4,9 +4,10 @@ export interface ConsentSnapshot{
   termsVersion:string;acceptedTermsVersion:string|null;canEnable:boolean;
 }
 export interface ConsentIntent{enabled:boolean;expectedRevision:number;termsVersion:string}
+export interface ConsentConfirmation{readonly intent:Readonly<ConsentIntent>;readonly text:string|null}
 export interface ConsentGrant{actorId:string;sessionMarker:string;generation:number}
 export type ConsentViewState=
-  |{kind:'idle'|'loading'|'saving'|'unknown'|'conflict'}
+  |{kind:'idle'|'loading'|'saving'|'unknown'|'conflict'|'saved'}
   |{kind:'current';snapshot:ConsentSnapshot};
 const version=(x:unknown):x is string=>typeof x==='string'&&/^[a-zA-Z0-9._-]{1,64}$/.test(x);
 const revision=(x:unknown):x is number=>typeof x==='number'&&Number.isSafeInteger(x)&&x>=0;
@@ -29,6 +30,11 @@ export function validConsentGrant(g:ConsentGrant|null):g is ConsentGrant{
 }
 function same(a:ConsentGrant,b:ConsentGrant){return a.actorId===b.actorId&&a.sessionMarker===b.sessionMarker&&a.generation===b.generation;}
 function validClock(n:number){return Number.isFinite(n)&&n>=0;}
+/** Shared UI and coordinator guard; reserve final safe revision for withdrawal. */
+export function canChangeConsent(s:ConsentSnapshot,enabled:boolean):boolean{
+  return s.revision<Number.MAX_SAFE_INTEGER&&(enabled?
+    s.canEnable&&!s.effective&&s.revision<Number.MAX_SAFE_INTEGER-1:s.enabled);
+}
 export interface ConsentViewDeps{
   grant:()=>ConsentGrant|null;
   now:()=>number;
@@ -43,8 +49,9 @@ export class MasterNextWorkConsentView{
   private stateValue:ConsentViewState={kind:'idle'};
   private bound:ConsentGrant|null=null;
   private readAt=NaN;
+  private prepared:ConsentConfirmation|null=null;
   constructor(private readonly d:ConsentViewDeps,private readonly maxAgeMs:number){}
-  invalidate(){this.epoch++;this.stateValue={kind:'idle'};this.bound=null;this.readAt=NaN;}
+  invalidate(){this.epoch++;this.stateValue={kind:'idle'};this.bound=null;this.readAt=NaN;this.prepared=null;}
   private current():ConsentGrant|null{
     const g=this.d.grant();
     return validConsentGrant(g)&&Number.isSafeInteger(this.maxAgeMs)&&this.maxAgeMs>0&&this.maxAgeMs<=60000?{...g}:null;
@@ -82,6 +89,30 @@ export class MasterNextWorkConsentView{
       return this.state();
     }catch{this.invalidate();return this.state();}
   }
+  /** Capture the exact read generation and the actual approved text, not just
+   * its version. A reload or scope invalidation retires the confirmation. */
+  prepare(enabled:boolean,terms:{version:string;text:string}|null):ConsentConfirmation|null{
+    this.prepared=null;
+    const state=this.state();
+    if(this.active||state.kind!=='current'||!canChangeConsent(state.snapshot,enabled))return null;
+    const s=state.snapshot;
+    if(enabled&&(!terms||terms.version!==s.termsVersion||typeof terms.text!=='string'||!terms.text.trim()))return null;
+    const intent=Object.freeze({enabled,expectedRevision:s.revision,termsVersion:s.termsVersion});
+    this.prepared=Object.freeze({intent,text:enabled?terms!.text:null});
+    return this.prepared;
+  }
+  cancel(){this.prepared=null;}
+  confirmationCurrent(c:ConsentConfirmation,terms:{version:string;text:string}|null):boolean{
+    const state=this.state();
+    if(this.active||this.prepared!==c||state.kind!=='current')return false;
+    const s=state.snapshot,i=c.intent;
+    return i.expectedRevision===s.revision&&i.termsVersion===s.termsVersion&&canChangeConsent(s,i.enabled)&&
+      (!i.enabled||!!terms&&terms.version===i.termsVersion&&terms.text===c.text);
+  }
+  async changePrepared(c:ConsentConfirmation,terms:{version:string;text:string}|null):Promise<ConsentViewState>{
+    if(!this.confirmationCurrent(c,terms)){this.cancel();return this.state();}
+    this.cancel();return this.change({...c.intent},true);
+  }
   /** Confirmation binds to the displayed snapshot; caller must show approved text.
    * Any write invalidates the displayed snapshot and local hint capability.
    * Even saved is not a fresh current-state read, so require manual readback. */
@@ -91,8 +122,7 @@ export class MasterNextWorkConsentView{
     if(state.kind!=='current')return state;
     const s=state.snapshot;
     if(typeof intent.enabled!=='boolean'||intent.expectedRevision!==s.revision||
-      intent.termsVersion!==s.termsVersion||s.revision>=Number.MAX_SAFE_INTEGER||
-      (intent.enabled?(!s.canEnable||s.effective):!s.enabled))return state;
+      intent.termsVersion!==s.termsVersion||!canChangeConsent(s,intent.enabled))return state;
     try{
       const g=this.current(),start=this.d.now();if(!g||!validClock(start))return this.state();
       const body=Object.freeze({enabled:intent.enabled,expectedRevision:s.revision,termsVersion:s.termsVersion});
@@ -104,10 +134,10 @@ export class MasterNextWorkConsentView{
         const r=await this.d.write(body);
         if(!this.still(g,e,start)){this.invalidate();return this.state();}
         // A saved response is a historical receipt, not a fresh setting.
-        // Leave the state idle and require an explicit GET to show current.
+        // Show a receipt-only state and require an explicit GET to show current.
         if(exact(r,['kind','enabled','revision','termsVersion'])&&r.kind==='saved'&&
           r.enabled===body.enabled&&r.revision===body.expectedRevision+1&&r.termsVersion===body.termsVersion)
-          this.stateValue={kind:'idle'};
+          this.stateValue={kind:'saved'};
         else if(exact(r,['kind'])&&r.kind==='conflict')this.stateValue={kind:'conflict'};
         else this.stateValue={kind:'unknown'};
       }catch{if(this.epoch===e)this.stateValue={kind:'unknown'};}
