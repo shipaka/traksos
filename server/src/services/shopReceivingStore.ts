@@ -5,6 +5,7 @@ import {bad,conflict,forbidden,notFound,type AuthUser} from '../http/router.ts';
 import {sha256} from '../util.ts';
 import {receivingEvent,reconcileShopReceiving,type ReceivingEvent} from '../domain/shopReceivingReconciliation.ts';
 import {planSupplierReturn,supplierReturnLine,type SupplierReturnContext} from '../domain/shopSupplierReturn.ts';
+import {matchStockReturnPair} from '../domain/shopStockReturnPair.ts';
 
 const uuid=z.string().uuid().refine(s=>s===s.toLowerCase());
 const key=z.string().min(1).max(128).regex(/^[A-Za-z0-9._:-]+$/);
@@ -91,7 +92,8 @@ const publicEvent=(e:ReceivingEvent)=>{
 };
 
 export class ShopReceivingStore{
-  constructor(private readonly db:Db,private readonly authority:ReceivingAuthority,private readonly evidence:ReceivingEvidence,private readonly supplierReturn?:SupplierReturnAuthority){}
+  constructor(private readonly db:Db,private readonly authority:ReceivingAuthority,private readonly evidence:ReceivingEvidence,private readonly supplierReturn?:SupplierReturnAuthority,
+    private readonly stockedReturnEnabled=false){}
   private async authorize(q:Queryable,actor:AuthUser|null,authorization:string|undefined,orderId:string,operation:Operation){
     if(this.db.driver!=='pg'||!actor||actor.status!=='active'||!uuid.safeParse(actor.id).success||
       typeof authorization!=='string'||!authorization.startsWith('Bearer ')||authorization.length<=7||authorization.length>519)throw forbidden();
@@ -201,11 +203,33 @@ export class ShopReceivingStore{
     });
   }
   async append(actor:AuthUser|null,authorization:string|undefined,input:unknown){
+    return this.db.tx(async q=>(await this.prepareAppend(q,actor,authorization,input,false)).commit());
+  }
+  // Internal only. The canonical stock host already owns the PG transaction
+  // and organization lock; prepare BEFORE acquiring the SKU stream lock.
+  // Never retain this capability outside that transaction. The host must
+  // propagate all errors and roll back both rows; no second transaction.
+  async prepareStockedReturn(q:Queryable,actor:AuthUser|null,authorization:string|undefined,input:unknown){
+    if(!this.stockedReturnEnabled||this.db.driver!=='pg')throw forbidden('Складской возврат не подключён');
+    const prepared=await this.prepareAppend(q,actor,authorization,input,true);
+    const context=prepared.context;
+    if(!context)throw conflict('supplier_return_blocked','Нет основания складского возврата');
+    let consumed=false;
+    return Object.freeze({context,append:async(rawCustody:unknown,scope:unknown,command:unknown,binding:unknown)=>{
+      if(consumed)throw conflict('supplier_return_consumed','Подготовка уже использована');
+      consumed=true;
+      if(!matchStockReturnPair(context,rawCustody,scope,command,binding))
+        throw conflict('supplier_return_pair_mismatch','Складское движение не соответствует возврату');
+      return prepared.commit();
+    }});
+  }
+  private async prepareAppend(q:Queryable,actor:AuthUser|null,authorization:string|undefined,input:unknown,stocked:boolean){
     const parsed=receivingAppendInput.safeParse(input);
     if(!parsed.success)throw bad('validation','Проверьте данные приёмки');
     const cmd=parsed.data;
+    if(stocked&&cmd.observation.kind!=='return')throw bad('validation','Ожидается возврат поставщику');
     const requestHash=receivingDigest(cmd);
-    return this.db.tx(async q=>{
+    {
       const {order,grant}=await this.authorize(q,actor,authorization,cmd.orderId,'append');
       const readExpected={orderId:order.id,clientId:order.client_id,createdBy:order.created_by,
         vehicleId:order.vehicle_id,actorId:actor!.id,operation:'read' as const};
@@ -223,7 +247,9 @@ export class ShopReceivingStore{
         if(old.actor_id!==actor!.id||old.authority_revision!==grant.authorityRevision||
           old.request_hash!==requestHash||old.sequence!==cmd.expectedVersion+1)
           throw conflict('request_reused','Идентификатор запроса уже использован');
-        return response(old.sequence,history.events,history.report);
+        // A receiving row alone does not establish a paired stock receipt.
+        if(stocked)throw conflict('supplier_return_receipt_required','Требуется сверка двух записей');
+        return {context:null,commit:async()=>response(old.sequence,history.events,history.report)};
       }
       if(!['ready','shipped','done'].includes(order.status))throw conflict('receiving_order_status','Приёмка недоступна на текущем этапе заказа');
       if(history.events.length!==cmd.expectedVersion)throw conflict('stale_version','История изменилась. Обновите заказ.');
@@ -242,8 +268,8 @@ export class ShopReceivingStore{
       try{report=reconcileShopReceiving(this.snapshot(order),events);}
       catch(e){if(e instanceof Error&&e.message.startsWith('receiving:'))throw bad('receiving_conflict','Наблюдение не согласуется с историей приёмки');throw e;}
       const eventHash=receivingDigest(event),references=evidenceRefs(event);
+      let returnContext:Readonly<SupplierReturnContext>|null=null;
       if(event.kind==='return'){
-        if(!this.supplierReturn)throw forbidden('Проверка возврата поставщику не подключена');
         const line=supplierReturnLine(history.events,event);
         const row=history.rows[line.source.sequence-1];
         const context:SupplierReturnContext={
@@ -253,9 +279,13 @@ export class ShopReceivingStore{
           returnEventId:event.eventId,returnEventHash:eventHash,receivingVersion:history.events.length,
           observedQuantity:line.observedQuantity,priorSupplierReturns:line.priorSupplierReturns,requestedQuantity:event.quantity,
         };
-        const plan=planSupplierReturn(context,await this.supplierReturn(q,context));
-        if(!plan.canRecordWithoutStockMovement)
-          throw conflict('supplier_return_blocked','Возврат требует подтверждения наличия и отдельного складского оформления');
+        returnContext=Object.freeze(context);
+        if(!stocked){
+          if(!this.supplierReturn)throw forbidden('Проверка возврата поставщику не подключена');
+          const plan=planSupplierReturn(context,await this.supplierReturn(q,context));
+          if(!plan.canRecordWithoutStockMovement)
+            throw conflict('supplier_return_blocked','Возврат требует подтверждения наличия и отдельного складского оформления');
+        }
       }
       // The provider independently attests the exact physical observation
       // and checks every reference. Merely providing UUIDs never suffices.
@@ -263,6 +293,24 @@ export class ShopReceivingStore{
         legalScope:grant.legalScope,authorityRevision:grant.authorityRevision,event,eventDigest:eventHash,references};
       const attestationId=validateReceivingEvidence(await this.evidence(q,evidenceInput),evidenceInput);
       if(!attestationId)throw forbidden('Наблюдение или вложения не подтверждены');
+      const historyDigest=stocked?receivingDigest(history.rows):null;
+      return {context:returnContext,commit:async()=>{
+      if(stocked){
+        // Reacquire only already held account/order/authority locks. The
+        // host must ensure the canonical provider uses the same lock order.
+        const fresh=await this.authorize(q,actor,authorization,cmd.orderId,'append');
+        const readAgain=validateReceivingGrant(await this.authority(q,readExpected),readExpected);
+        if(!readAgain||fresh.grant.legalScope!==grant.legalScope||
+          fresh.grant.authorityRevision!==grant.authorityRevision||
+          readAgain.legalScope!==grant.legalScope||readAgain.authorityRevision!==grant.authorityRevision||
+          fresh.order.status!==order.status||this.snapshotHash(fresh.order)!==history.hash)
+          throw conflict('receiving_scope_changed','Полномочия или заказ изменились');
+        const current=await this.history(q,fresh.order,fresh.grant);
+        if(current.events.length!==cmd.expectedVersion||receivingDigest(current.rows)!==historyDigest)
+          throw conflict('stale_version','История изменилась');
+        if(validateReceivingEvidence(await this.evidence(q,evidenceInput),evidenceInput)!==attestationId)
+          throw forbidden('Подтверждение возврата изменилось');
+      }
       await q.query(`
         insert into shop_receiving_events
           (order_id,sequence,event_id,actor_id,legal_scope,authority_revision,snapshot_hash,request_hash,event_hash,payload,attestation_id)
@@ -270,6 +318,7 @@ export class ShopReceivingStore{
       `,[order.id,event.sequence,event.eventId,event.actorId,grant.legalScope,grant.authorityRevision,
         history.hash,requestHash,eventHash,JSON.stringify(event),attestationId]);
       return response(event.sequence,events,report);
-    });
+      }};
+    }
   }
 }
