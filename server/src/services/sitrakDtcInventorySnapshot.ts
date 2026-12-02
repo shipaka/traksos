@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import type { Db } from '../db/index.ts';
+import type { Db, Queryable } from '../db/index.ts';
 import { preflightSitrakEdition, type PreparedPackage, type Inventory, type ExistingStaging, type ExistingCanonical } from '../domain/sitrakCombinedPreflight.ts';
 import type { IntakeRow } from '../domain/sharedDtcIntake.ts';
 
@@ -31,22 +31,27 @@ export async function readSitrakDtcInventory(db:Db):Promise<Inventory>{
     // First statement in the transaction, before either SELECT. Both queries share a snapshot.
     await q.query('set transaction isolation level repeatable read, read only');
     await q.query("set local statement_timeout = '15s'");
-    const staged=await q.query<ExistingStaging>(
-      'select id,protocol,make,ecu,variant,code,description,review_state from diagnostic_code_candidates where make=$1 order by id limit $2',
-      [MAKE,LIMIT+1]);
-    if(staged.length>LIMIT)throw Error('Staging snapshot exceeds bound; no partial inventory');
-    const codes=await q.query<ExistingCanonical>(
-      'select protocol,make,ecu,code from diagnostic_codes where make=$1 order by protocol,make,ecu,code limit $2',
-      [MAKE,LIMIT+1]);
-    if(codes.length>LIMIT)throw Error('Canonical snapshot exceeds bound; no partial inventory');
-    const staging=staged.map(stageRow).sort((a,b)=>cmp(a.id,b.id));
-    const canonical=codes.map(canonicalRow).sort((a,b)=>cmp(canonicalKey(a),canonicalKey(b)));
-    if(new Set(staging.map(r=>r.id)).size!==staging.length||
-       new Set(canonical.map(canonicalKey)).size!==canonical.length)throw Error('Duplicate inventory identity');
-    // Bind exactly the projected fields used by the comparator, not unrelated catalogue metadata.
-    const revision=createHash('sha256').update(JSON.stringify({schema:1,make:MAKE,staging,canonical}),'utf8').digest('hex');
-    return {revision:'sitrak-inventory-v1:'+revision,staging,canonical};
+    return readSitrakInventoryFromQueryable(q);
   });
+}
+
+// Caller must establish a coherent read-only snapshot or hold both write-excluding table locks.
+export async function readSitrakInventoryFromQueryable(q:Queryable):Promise<Inventory>{
+  const staged=await q.query<ExistingStaging>(
+    'select id,protocol,make,ecu,variant,code,description,review_state from diagnostic_code_candidates where make=$1 order by id limit $2',
+    [MAKE,LIMIT+1]);
+  if(staged.length>LIMIT)throw Error('Staging snapshot exceeds bound; no partial inventory');
+  const codes=await q.query<ExistingCanonical>(
+    'select protocol,make,ecu,code from diagnostic_codes where make=$1 order by protocol,make,ecu,code limit $2',
+    [MAKE,LIMIT+1]);
+  if(codes.length>LIMIT)throw Error('Canonical snapshot exceeds bound; no partial inventory');
+  const staging=staged.map(stageRow).sort((a,b)=>cmp(a.id,b.id));
+  const canonical=codes.map(canonicalRow).sort((a,b)=>cmp(canonicalKey(a),canonicalKey(b)));
+  if(new Set(staging.map(r=>r.id)).size!==staging.length||
+     new Set(canonical.map(canonicalKey)).size!==canonical.length)throw Error('Duplicate inventory identity');
+  // Bind exactly the projected fields used by the comparator, not unrelated catalogue metadata.
+  const revision=createHash('sha256').update(JSON.stringify({schema:1,make:MAKE,staging,canonical}),'utf8').digest('hex');
+  return {revision:'sitrak-inventory-v1:'+revision,staging,canonical};
 }
 
 export async function compareSitrakWithDatabase(db:Db,packages:readonly PreparedPackage[],
