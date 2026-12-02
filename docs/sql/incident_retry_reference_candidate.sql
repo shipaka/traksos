@@ -5,7 +5,12 @@ alter table incident_operations
   add column retry_ref_schedule_id uuid references incident_operation_events(event_id),
   add column retry_ref_attempt_id uuid,
   add column retry_ref_result_id uuid,
-  add column retry_ref_reserved_at timestamptz;
+  add column retry_ref_reserved_at timestamptz,
+  add column retry_ref_consumed_at timestamptz;
+alter table incident_operations add constraint incident_retry_ref_consumed_check check (
+  retry_ref_consumed_at is null or (retry_ref_reserved_at is not null
+    and retry_ref_consumed_at>=retry_ref_reserved_at)
+);
 alter table incident_operations add constraint incident_retry_ref_complete_check check (
   (num_nonnulls(retry_ref_failure_id,retry_ref_schedule_id,retry_ref_attempt_id,
     retry_ref_result_id,retry_ref_reserved_at)=0)
@@ -36,6 +41,15 @@ begin
      row(old.retry_ref_failure_id,old.retry_ref_schedule_id,old.retry_ref_attempt_id,
          old.retry_ref_result_id,old.retry_ref_reserved_at) then
     raise exception 'incident retry reference is immutable';
+  end if;
+  if old.retry_ref_consumed_at is not null and
+     new.retry_ref_consumed_at is distinct from old.retry_ref_consumed_at then
+    raise exception 'incident retry admission is irreversible';
+  end if;
+  if old.retry_ref_consumed_at is null and new.retry_ref_consumed_at is not null and
+     (old.retry_ref_reserved_at is null or old.outcome<>'failed' or
+      old.disposition<>'schedule_retry' or old.retries_completed<>0) then
+    raise exception 'incident retry admission requires an existing eligible reservation';
   end if;
   return new;
 end;
