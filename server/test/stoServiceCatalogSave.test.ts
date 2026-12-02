@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import {StoServiceCatalogSave,catalogSaveMatches} from '../../web/src/screens/stoServiceCatalogSave.ts';
 import {decodeCatalogView,catalogDraft,upsertCatalogDraft,type CatalogOwnerScope} from '../../web/src/screens/stoServiceCatalogEditorModel.ts';
 
+import {catalogDraftChanged,canRefreshCatalogDraft} from '../../web/src/screens/stoServiceCatalogDraftFence.ts';
+
 const scope:CatalogOwnerScope={actorId:'12345678-1234-4234-8234-123456789abc',
   centerId:'22345678-1234-4234-8234-123456789abc',sessionEpoch:'s1',authorityEpoch:'a1'};
 const item={id:'32345678-1234-4234-8234-123456789abc',name:'Диагностика',unit:'час',category:'work' as const,
@@ -66,4 +68,37 @@ test('subscription reflects save transitions',()=>{
   const c=new StoServiceCatalogSave();let count=0;
   const off=c.subscribe(()=>count++);const p=begin(c);c.uncertain(p.attempt);
   off();c.retry(scope,true);assert.equal(count,2);
+});
+
+test('catalog draft freshness expiry does not change content or authorize a save',()=>{
+  const edited=draft();assert.ok(catalogDraftChanged(view,edited));
+  assert.equal(catalogDraftChanged(view,catalogDraft(view)),false);
+  assert.throws(()=>new StoServiceCatalogSave().begin(scope,view,30100,edited,requestKey,true));
+  assert.equal(edited[0].grossUnitKopecks,15000);
+});
+test('fresh exact same revision allows preserving draft and a new explicit save',()=>{
+  const refreshed={...view,receivedAt:40000},edited=draft();
+  assert.ok(canRefreshCatalogDraft(scope,view,refreshed,40001));
+  assert.throws(()=>new StoServiceCatalogSave().begin(scope,refreshed,40001,edited,requestKey,false));
+  assert.equal(new StoServiceCatalogSave().begin(scope,refreshed,40001,edited,requestKey,true).body.items[0].grossUnitKopecks,15000);
+});
+test('refresh refuses changed revision, digest or item revision/content',()=>{
+  const refreshed={...view,receivedAt:40000};
+  for(const other of [{...refreshed,version:2},{...refreshed,fingerprint:'c'.repeat(64)},
+    {...refreshed,items:[]},{...refreshed,items:[{...view.items[0],name:'Other'}]}]){
+    assert.equal(canRefreshCatalogDraft(scope,view,other,40001),false);
+  }
+});
+test('refresh refuses old time and changed session, authority or station',()=>{
+  const refreshed={...view,receivedAt:40000};
+  assert.equal(canRefreshCatalogDraft(scope,view,refreshed,70000),false);
+  assert.equal(canRefreshCatalogDraft(scope,view,{...refreshed,receivedAt:99},100),false);
+  for(const other of [{...scope,sessionEpoch:'s2'},{...scope,authorityEpoch:'a2'},{...scope,centerId:scope.actorId}]){
+    assert.equal(canRefreshCatalogDraft(scope,view,{...refreshed,scope:other},40001),false);
+  }
+});
+test('empty version can revalidate but cannot be rebased to a created catalog',()=>{
+  const empty=decodeCatalogView({kind:'none',centerId:scope.centerId},scope,100);
+  assert.ok(canRefreshCatalogDraft(scope,empty,{...empty,receivedAt:40000},40001));
+  assert.equal(canRefreshCatalogDraft(scope,empty,{...view,receivedAt:40000},40001),false);
 });
