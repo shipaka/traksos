@@ -9,7 +9,7 @@ import {NEXT_WORK_CONSENT_PATH} from '../src/http/nextWorkInviteConsentRoutes.ts
 const cap={globalPerMinute:20,actorPerMinute:5,sessionPerMinute:3};
 const config:NextWorkModuleConfig={production:true,sandbox:false,schemaReady:true,managementEnabled:true,hintsEnabled:true,
   termsVersion:'v1',completionWindowMs:30000,hintBudget:{enabled:true,...cap},
-  ordinaryProof:{enabled:true,maxLocationAgeMs:30000},
+  ordinaryProof:{enabled:true,maxLocationAgeMs:30000},maxHintLeaseMs:10000,
   consentBudget:{enabled:true,lanes:{read:cap,enable:cap,withdraw:cap}},
   retention:{enabled:false,retentionMinutes:10,batchSize:20}};
 const db:Db={driver:'pg',async query(){throw Error('unexpected');},async one(){throw Error('unexpected');},
@@ -26,7 +26,7 @@ test('module refuses sandbox, unready schema, non-PG and absent management',()=>
 });
 test('management retained when recommendation rollout or hint limits unavailable',()=>{
   for(const patch of [{hintsEnabled:false},{hintBudget:{...config.hintBudget,enabled:false}},
-    {ordinaryProof:undefined},{ordinaryProof:{enabled:false,maxLocationAgeMs:30000}},
+    {maxHintLeaseMs:undefined},{maxHintLeaseMs:60001},{ordinaryProof:undefined},{ordinaryProof:{enabled:false,maxLocationAgeMs:30000}},
     {ordinaryProof:{enabled:true,maxLocationAgeMs:300001}}]){
     const r=new Router();assert.equal(registerNextWorkModule(r,deps,{...config,...patch}).kind,'management_only');
     assert.ok(r.match('GET',NEXT_WORK_CONSENT_PATH));assert.ok(r.match('POST',NEXT_WORK_CONSENT_PATH));
