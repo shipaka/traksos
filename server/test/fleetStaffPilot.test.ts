@@ -1,0 +1,61 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {setup,ok} from './helpers.ts';
+
+test('staff pilot: ordinary login, addressed invitation, real assigned vehicles, revoke and new employer',{timeout:60000},async()=>{
+  const t=await setup({fleetStaffPilotEnabled:true});
+  try{
+    if(t.db.driver!=='pg')throw Error('Pilot requires PostgreSQL');
+    const a=await t.login('+79996664601'),b=await t.login('+79996664602');
+    const mechanic=await t.login('+79996664603','driver'),stranger=await t.login('+79996664604','driver');
+    const root='/api/fleet/staff';
+    const api=(method:string,path:string,actor:typeof a,body?:unknown)=>t.api(method,path,body,actor.token);
+    const org=async(actor:typeof a)=>{
+      const o=(await t.db.one<{id:string}>('insert into fleet_organizations(created_by) values ($1) returning id',[actor.id]))!.id;
+      await t.db.query("insert into fleet_organization_memberships(organization_id,user_id,member_role,granted_by) values ($1,$2,'owner',$2)",[o,actor.id]);
+      return root+'/organizations/'+o;
+    };
+    const pa=await org(a),pb=await org(b);
+    const va=ok(await api('POST','/api/vehicles',a,{brand:'DAF',model:'XF',year:2020,plate:'А391АА178'}));
+    const vb=ok(await api('POST','/api/vehicles',b,{brand:'MAN',model:'TGX'}));
+    assert.equal((await api('GET',pa+'/vehicles',mechanic)).status,403);
+    assert.equal((await api('GET',pa+'/manage',stranger)).status,403);
+    assert.equal((await t.api('GET',root)).status,401);
+    const invite=ok(await api('POST',pa+'/invite',a,{phone:'+79996664603'}));
+    assert.equal((await api('POST',root+'/invitations/'+invite.id+'/accept',stranger,{})).status,404);
+    assert.equal(ok(await api('GET',root,mechanic)).invitations[0].id,invite.id);
+    assert.equal(ok(await api('GET',root,stranger)).invitations.length,0);
+    const m=ok(await api('POST',root+'/invitations/'+invite.id+'/accept',mechanic,{}));
+    assert.equal(ok(await api('GET',root,mechanic)).contexts[0].role,'mechanic');
+    assert.deepEqual(ok(await api('GET',pa+'/vehicles',mechanic)).vehicles,[]);
+    const member=pa+'/members/'+m.membershipId;
+    assert.equal((await api('POST',member+'/vehicles',b,{vehicleId:va.id})).status,403);
+    assert.notEqual((await api('POST',member+'/vehicles',a,{vehicleId:vb.id})).status,200);
+    const grant=ok(await api('POST',member+'/vehicles',a,{vehicleId:va.id}));
+    assert.deepEqual(ok(await api('GET',pa+'/vehicles',mechanic)).vehicles,[{id:va.id,brand:'DAF',model:'XF',year:2020}]);
+    assert.equal(ok(await api('GET',pa+'/manage',a)).grants[0].id,grant.scopeId);
+    assert.equal((await api('GET',pb+'/vehicles',mechanic)).status,403);
+    assert.equal((await api('GET',pa+'/manage',mechanic)).status,403);
+    assert.notEqual((await api('GET','/api/fleet',mechanic)).status,200);
+    ok(await api('POST',member+'/end',a,{reason:'Увольнение'}));
+    assert.equal((await api('GET',pa+'/vehicles',mechanic)).status,403);
+    assert.equal(ok(await api('GET',root,mechanic)).contexts.length,0);
+    assert.notEqual((await api('POST',root+'/invitations/'+invite.id+'/accept',mechanic,{})).status,200);
+    const next=ok(await api('POST',pb+'/invite',b,{phone:'+79996664603'}));
+    const nextMember=ok(await api('POST',root+'/invitations/'+next.id+'/accept',mechanic,{}));
+    ok(await api('POST',pb+'/members/'+nextMember.membershipId+'/vehicles',b,{vehicleId:vb.id}));
+    assert.deepEqual(ok(await api('GET',pb+'/vehicles',mechanic)).vehicles.map((v:any)=>v.id),[vb.id]);
+    assert.equal((await api('GET',pa+'/vehicles',mechanic)).status,403);
+    assert.deepEqual(await t.db.one('select roles,owner_id from users where id=$1',[mechanic.id]),{roles:['driver'],owner_id:null});
+    assert.ok(await t.db.one('select id from fleet_organization_memberships where id=$1 and ended_at is not null',[m.membershipId]));
+  }finally{await t.close();}
+});
+
+test('staff pilot default off: discovery hidden, no privileged routes',{timeout:60000},async()=>{
+  const t=await setup();
+  try{
+    const a=await t.login('+79996664611');
+    assert.deepEqual(ok(await t.api('GET','/api/fleet/staff',undefined,a.token)),{enabled:false,contexts:[],invitations:[]});
+    assert.equal((await t.api('POST','/api/fleet/staff/invitations/00000000-0000-0000-0000-000000000001/accept',{},a.token)).status,404);
+  }finally{await t.close();}
+});

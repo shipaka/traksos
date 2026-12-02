@@ -51,6 +51,7 @@ import { PgNightAgreementStore, type VersionedNightPolicy, type NightInboxOption
 import { registerStoNightAgreementRoutes } from './http/stoNightAgreementRoutes.ts';
 import { PublicPartnerMap } from './services/publicPartnerMap.ts';
 import { FleetService } from './services/fleet.ts';
+import { registerFleetStaffPilotRoutes } from './http/fleetStaffPilotRoutes.ts';
 import { clientCalendar, performerCalendar } from './services/clientCalendar.ts';
 import { VehicleServiceRequests } from './services/vehicleServiceRequests.ts';
 import { PartnerFinance } from './services/partnerFinance.ts';
@@ -94,6 +95,8 @@ export interface Deps {
   verifiedRoadEta?: VerifiedRoadEta;
   /** Explicit isolated application opt-in; production entrypoint remains disabled. */
   stoRepairRevisionsEnabled?: boolean;
+  /** Isolated PostgreSQL pilot only; no production caller enables this. */
+  fleetStaffPilotEnabled?: boolean;
   /** Explicit approved policy and schema attestation; absent by default. */
   stoNightAgreement?: {schemaReady:true; policy:VersionedNightPolicy; inbox?:NightInboxOptions};
 }
@@ -186,6 +189,7 @@ export function createApp(d: Deps) {
   centers.onDispute = (p) => moderation.open({ kind: 'dispute', title: p.title, text: p.text, openedBy: p.userId, targetId: p.targetId, bookingId: p.bookingId, ticketId: p.ticketId, priority: 1 });
 
   const r = new Router();
+  registerFleetStaffPilotRoutes(r,d.db,d.fleetStaffPilotEnabled===true,notifier);
   const roadConnectivityRegistered=registerRoadConnectivityRoutes(r,d.db,d.roadConnectivityPolicy,now);
   const roadConnectivitySharingRegistered=roadConnectivityRegistered&&d.roadConnectivityPolicy?.shareWithPerformer===true;
   if (d.stoRepairRevisionsEnabled === true) registerStoRepairRevisionRoutes(r, d.db);
