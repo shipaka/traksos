@@ -119,3 +119,10 @@ test('expiry after approval aborts issue but exact independently approved revoke
   assert.equal(await applyPgInvoiceGrant(db,{...command,expectedEpoch:'1',action:'revoke',expiresAt:null},approve),'2');
   assert.equal(writes,1);
 });
+
+test('canonical issue and revoke command digest match PostgreSQL AC golden vectors',()=>{
+  const base={...command,target:{...target,snapshotDigest:'b'.repeat(64)}};
+  assert.equal(invoiceGrantCommandDigest(base),'26567fb7d8397ae1c1cb730fdd88e8827fa0246e94f18ee2d35b92ed19a1d591');
+  assert.equal(invoiceGrantCommandDigest({...base,expectedEpoch:'1',action:'revoke',expiresAt:null,approvalId:id(6)}),
+    '0d85553e2be90024818ab314d1ec4f8011cae5b6f462731552da209d6c540274');
+});
