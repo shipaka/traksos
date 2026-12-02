@@ -1318,6 +1318,8 @@ function AccountOrderChat({id,status,open,setOpen,binding}:ChatPanelProps & {bin
     } catch (e) {
       if(!mounted.current || !scopeCurrent())return;
       if([401,403,404].includes((e as {status?:number}).status??0)){
+        // A previously started GET must not resurrect content after this denial.
+        refreshRef.current?.dispose();refreshRef.current=null;
         setMsgs([]);setQuick([]);setPeople([]);
         setLoadError('Переписка недоступна');
       }
