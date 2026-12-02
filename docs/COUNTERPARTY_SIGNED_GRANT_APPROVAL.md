@@ -1,0 +1,7 @@
+# P12-16 — independently signed grant approval Y
+
+Default-off adapter for the existing R/X grant CAS writer. One bounded Ed25519-signed decision binds exact deployment, pinned authority ID/key fingerprint, approval UUID, payer scope, action, full canonical command digest and validity interval. A mandatory independent live authority callback must establish current key/issuer/scope/action authority under the same transaction. The callback is not implemented here; no production signer, credentials, key provisioning or authority registry is fabricated.
+
+The adapter inserts a minimal globally unique approval receipt using the PostgreSQL clock and returns only the exact command digest/ID. Conflict, future or expired decision cannot succeed. The existing grant writer must invoke this adapter inside its transaction; if grant mutation fails, consumption rolls back. The candidate SQL receipt is not a finance ledger and is not an active migration. Expiry at insertion is not a commit-time guarantee. The proposed 60-second hard cap (configured lower) and 256-scope limit require owner acceptance. Approval does not authorize payment or change invoice data.
+
+Seven synthetic scenarios authored, not run or typechecked. Actual independent signer and current key/policy provider, isolation from evidence keys, protected database privileges, lock order, real concurrent PostgreSQL rollback and replay verification, retention/backup/restore, and app composition remain gates. No live grant or deployment.
