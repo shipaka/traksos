@@ -5,8 +5,8 @@ export type LeasePreferenceClientContext={grant:PreferenceGrant|null;foreground:
 export interface LeasePreferenceClientDependencies{
   context():LeasePreferenceClientContext;
   now():number;
-  read():Promise<unknown>;
-  save(command:PreferenceEdit):Promise<unknown>;
+  read(grant:PreferenceGrant):Promise<unknown>;
+  save(command:PreferenceEdit,grant:PreferenceGrant):Promise<unknown>;
 }
 function contextKey(c:LeasePreferenceClientContext|null):string|null{
   const g=c?.grant;
@@ -107,7 +107,7 @@ export class FleetLeasePreferenceClient{
     this.busy=true;++this.actionVersion;
     try{
       // Dispatch before notifying presentation listeners, which may change scope.
-      const result=this.d.read();this.emit();
+      const result=this.d.read({...s.grant});this.emit();
       const payload=await result,latest=this.sync();
       const accepted=!!latest&&latest.key===s.key&&this.editor.acceptRead(ticket,latest.grant,true,payload,latest.now);
       if(accepted)this.warning=null;
@@ -123,7 +123,7 @@ export class FleetLeasePreferenceClient{
     const attempt=this.editor.beginSave(s.grant,s.now,true,confirmed===true);if(!attempt)return false;
     this.busy=true;++this.actionVersion;
     try{
-      const result=this.d.save(attempt.body);this.emit();
+      const result=this.d.save(attempt.body,{...s.grant});this.emit();
       const ack=await result,latest=this.sync();
       return !!latest&&latest.key===s.key&&this.editor.finishSave(attempt.ticket,latest.grant,true,ack);
     }catch{
