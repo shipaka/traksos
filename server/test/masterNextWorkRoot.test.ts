@@ -36,6 +36,7 @@ test('scope invalidation prevents late discovery and preserves in-flight fence',
 test('hint revocation during discovery cannot restore grant',async()=>{
   const h=harness({defer:true});h.root.bind(id(1),'local');const task=h.root.discover(id(2));
   h.root.workspace.revokeHint();h.finish(consent);assert.equal(await task,null);
+  assert.deepEqual(h.calls,['consent']);
 });
 test('root events invalidate even with no visible panels',()=>{
   const h=harness(),win=new EventTarget(),doc=new EventTarget();let foreground=true;
