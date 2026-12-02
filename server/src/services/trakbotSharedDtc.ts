@@ -11,7 +11,7 @@ export function hasTruckDtcMarker(text:string):boolean{
 export function parseTruckDtc(text:string):string|null{
   if((text.match(/\bSPN\b/gi)??[]).length!==1||(text.match(/\bFMI\b/gi)??[]).length!==1||
     /\b[PBCU][0-3][0-9A-F]{3}\b/i.test(text))return null;
-  const m=/\bSPN\s*[:#]?\s*(\d{1,6})\s*[,;/]?\s*FMI\s*[:#]?\s*(\d{1,2})(?![\w.,:/-])/i.exec(text);
+  const m=/\bSPN\s*[:#]?\s*(\d{1,6})\s*[,;/]?\s*FMI\s*[:#]?\s*(\d{1,2})(?![\w:/-]|[.,]\d)/i.exec(text);
   if(!m||Number(m[1])>524287||Number(m[2])>31)return null;
   return Number(m[1])+':'+Number(m[2]);
 }
@@ -40,14 +40,15 @@ export async function lookupTruckDtc(db:Queryable,roles:string[],text:string,con
   return {status:'matched',record:matches[0]};
 }
 export function composeTruckDtcReply(result:TruckDtcResult):string{
+  const safety='\n\nПри нарушении работы тормозов, рулевого управления или подвески не продолжайте движение до проверки специалистом.';
   if(result.status==='matched'){
     const r=result.record;
     // Render the catalogue title only; no repair instructions or external AI.
     return 'SPN '+r.code.replace(':',' FMI ')+' — '+(r.title_ru||r.title_en)+'.\n\nИсточник: '+r.source_url+
       '\nСправочная расшифровка по указанным данным автомобиля и блока, не диагноз. Проверьте фактическую идентификацию ЭБУ и параметры. При нарушении работы тормозов, рулевого управления или подвески не продолжайте движение до проверки специалистом.';
   }
-  if(result.status==='missing_context')return 'Для поиска J1939 в ТехБазе укажи тип техники, марку, модель, год, систему и точный вариант ЭБУ (при наличии — поколение). Без совпадения применимости наугад не дам.';
-  if(result.status==='ambiguous')return 'В ТехБазе несколько подходящих записей J1939. Нужна дополнительная идентификация блока; выбирать расшифровку наугад не буду.';
-  if(result.status==='invalid_code')return 'Напиши одну полную пару SPN и FMI, без других кодов. Неполные или некорректные значения не расшифровываю.';
-  return 'В доступной ТехБазе нет опубликованной расшифровки J1939 для указанной комплектации. Наугад не дам; уточни данные блока или обратись к специалисту.';
+  if(result.status==='missing_context')return 'Для поиска J1939 в ТехБазе укажи тип техники, марку, модель, год, систему и точный вариант ЭБУ (при наличии — поколение). Без совпадения применимости наугад не дам.'+safety;
+  if(result.status==='ambiguous')return 'В ТехБазе несколько подходящих записей J1939. Нужна дополнительная идентификация блока; выбирать расшифровку наугад не буду.'+safety;
+  if(result.status==='invalid_code')return 'Напиши одну полную пару SPN и FMI, без других кодов. Неполные или некорректные значения не расшифровываю.'+safety;
+  return 'В доступной ТехБазе нет опубликованной расшифровки J1939 для указанной комплектации. Наугад не дам; уточни данные блока или обратись к специалисту.'+safety;
 }
