@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {Router} from '../src/http/router.ts';
 import {config} from '../src/config.ts';
 import {sha256} from '../src/util.ts';
+import {incidentBatchCapabilityBinding} from '../src/services/incidentBatchCapability.ts';
 import type {Db,Queryable} from '../src/db/index.ts';
 import {registerIncidentRecoveryBatchRoutes,type IncidentRecoveryBatchHttpPolicy} from '../src/http/incidentRecoveryBatchRoutes.ts';
 
@@ -12,11 +13,11 @@ const token='a'.repeat(43),sessionHash=sha256(token);
 const actor={id:owner,status:'active',roles:['admin'],owner_id:null};
 const grant={actorId:owner,sessionHash,epoch:'epoch-1'};
 const body={requestId:id,limit:5,cursor:null};
-const ctx=()=>({user:actor,headers:{authorization:'Bearer '+token},query:new URLSearchParams(),body});
+const ctx=(mode:'run'|'receipt'='run')=>({user:actor,headers:{authorization:'Bearer '+token,'x-traksos-incident-batch-binding':incidentBatchCapabilityBinding(grant,mode)!},query:new URLSearchParams(),body});
 const page={status:'complete_page',observed:0,scanExhausted:true,next:null,
   counts:{notified:0,alreadyNotified:0,notDue:0,stale:0,unavailable:0,uncertain:0}};
 const policy:IncidentRecoveryBatchHttpPolicy={enabled:true,permanentOwnerId:owner,
-  authenticateSession:async()=>actor,currentGrant:async()=>grant,reserveBatch:async()=>true,reserveReceipt:async()=>true,
+  authenticateSession:async()=>actor,currentGrant:async()=>grant,reserveBatch:async()=>true,reserveReceipt:async()=>true,reserveCapability:async()=>true,
   authorizeEpochLocked:async()=>true,authorizeJournalLocked:async()=>true,authorizeEvidenceLocked:async()=>true,
   batch:{enabled:true,authorizeDiscoveryLocked:async()=>true,
     notice:{enabled:true,criticalAfterMs:60000,authorizeNoticeLocked:async()=>true,
@@ -62,14 +63,14 @@ test('strict requestId, cursor, limit, header and sole owner checked for both ro
   if(config.sandboxInstance)return;
   const f=fixture();
   for(const route of [path,receipt]){
-    const h=handler(f.db,policy,route);
+    const h=handler(f.db,policy,route),context=()=>ctx(route===receipt?'receipt':'run');
     for(const payload of [{...body,requestId:undefined},{...body,requestId:'invalid'},{...body,limit:26},{...body,limit:0},
       {...body,actorId:owner},{...body,page},{...body,cursor:{correlationId:id,consumedAtMs:-1}}])
-      await assert.rejects(async()=>h({...ctx(),body:payload}),{status:400});
-    await assert.rejects(async()=>h({...ctx(),query:new URLSearchParams('token=x')}),{status:400});
-    await assert.rejects(async()=>h({...ctx(),headers:{}}),{status:403});
-    await assert.rejects(async()=>h({...ctx(),user:{...actor,roles:['admin','master']}}),{status:403});
-    await assert.rejects(async()=>h({...ctx(),user:{...actor,id}}),{status:403});
+      await assert.rejects(async()=>h({...context(),body:payload}),{status:400});
+    await assert.rejects(async()=>h({...context(),query:new URLSearchParams('token=x')}),{status:400});
+    await assert.rejects(async()=>h({...context(),headers:{}}),{status:403});
+    await assert.rejects(async()=>h({...context(),user:{...actor,roles:['admin','master']}}),{status:403});
+    await assert.rejects(async()=>h({...context(),user:{...actor,id}}),{status:403});
   }
   assert.equal(f.tx(),0);
 });
@@ -90,8 +91,8 @@ test('receipt only reads exact confirmed page, with separate grant and read admi
   const h=handler(f.db,{...policy,currentGrant:async(_i,m)=>m==='receipt'?grant:null,
     reserveBatch:async()=>{throw Error('must not dispatch');},reserveReceipt:async()=>{reads++;return true;},
     authorizeEpochLocked:async(_q,_g,m)=>m==='receipt'},receipt);
-  assert.deepEqual(await h(ctx()),{status:'confirmed',requestId:id,page});
-  assert.deepEqual(await h({...ctx(),body:{...body,limit:10}}),{status:'unavailable'});
+  assert.deepEqual(await h(ctx('receipt')),{status:'confirmed',requestId:id,page});
+  assert.deepEqual(await h({...ctx('receipt'),body:{...body,limit:10}}),{status:'unavailable'});
   assert.equal(reads,2);assert.equal(f.rows.length,4);assert.equal(f.discovery(),1);
 });
 test('run grant, admission or locked journal denial cannot dispatch',async()=>{
@@ -109,7 +110,7 @@ test('failed terminal authority retains unresolved journal; receipt never retrie
   const h=handler(f.db,{...policy,authorizeEvidenceLocked:async(_q,_g,m)=>m!=='write'});
   assert.deepEqual(await h(ctx()),{status:'uncertain'});
   assert.deepEqual(f.rows.map(r=>r.data.phase),['reserved','dispatched']);
-  assert.deepEqual(await handler(f.db,policy,receipt)(ctx()),{status:'unconfirmed'});
+  assert.deepEqual(await handler(f.db,policy,receipt)(ctx('receipt')),{status:'unconfirmed'});
   assert.equal(f.discovery(),1);assert.equal(f.rows.length,2);
 });
 test('revocation after discovery hides counts and blocks new request',async()=>{
@@ -125,10 +126,28 @@ test('receipt denial and post-read epoch change hide result without mutations',a
   if(config.sandboxInstance)return;
   const f=fixture();await handler(f.db)(ctx());
   const before=f.tx();
-  assert.deepEqual(await handler(f.db,{...policy,reserveReceipt:async()=>false},receipt)(ctx()),{status:'unavailable'});
+  assert.deepEqual(await handler(f.db,{...policy,reserveReceipt:async()=>false},receipt)(ctx('receipt')),{status:'unavailable'});
   assert.equal(f.tx(),before);
   let calls=0;
   const p={...policy,currentGrant:async()=>({...grant,epoch:++calls<3?'epoch-1':'epoch-2'})};
-  assert.deepEqual(await handler(f.db,p,receipt)(ctx()),{status:'unavailable'});
+  assert.deepEqual(await handler(f.db,p,receipt)(ctx('receipt')),{status:'unavailable'});
   assert.equal(f.rows.length,4);assert.equal(f.discovery(),1);
+});
+
+test('mode-specific binding required before journal or receipt work',async()=>{
+  if(config.sandboxInstance)return;
+  const f=fixture(),h=handler(f.db);
+  await assert.rejects(async()=>h({...ctx(),headers:{authorization:'Bearer '+token}}),{status:403});
+  assert.deepEqual(await h(ctx('receipt')),{status:'unavailable'});
+  assert.deepEqual(await handler(f.db,policy,receipt)(ctx()),{status:'unavailable'});
+  assert.deepEqual(await handler(f.db,{...policy,currentGrant:async()=>({...grant,epoch:'epoch-2'})})(ctx()),{status:'unavailable'});
+  assert.equal(f.tx(),0);assert.equal(f.rows.length,0);
+});
+test('dedicated capability has independent read admission and no batch writes',async()=>{
+  if(config.sandboxInstance)return;
+  const f=fixture(),r=new Router();
+  registerIncidentRecoveryBatchRoutes(r,f.db,{...policy,currentGrant:async(_i,m)=>m==='run'?null:grant});
+  const h=r.match('GET',path+'/capability')!.route.handler;
+  assert.deepEqual(await h(ctx()),{status:'available',actorId:owner,runBinding:null,receiptBinding:incidentBatchCapabilityBinding(grant,'receipt')});
+  assert.equal(f.rows.length,0);assert.equal(f.discovery(),0);
 });

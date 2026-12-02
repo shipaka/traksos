@@ -2,6 +2,7 @@ import {z} from 'zod';
 import type {Db,Queryable} from '../db/index.ts';
 import {config} from '../config.ts';
 import {sha256} from '../util.ts';
+import {incidentBatchCapabilityBinding,readIncidentBatchCapability} from '../services/incidentBatchCapability.ts';
 import {bad,forbidden,parse,type Router,type AuthedCtx} from './router.ts';
 import {runJournaledIncidentBatch,type IncidentBatchRunPolicy} from '../services/incidentRecoveryBatchRun.ts';
 import {persistIncidentBatchEvidence,verifyIncidentBatchEvidenceLocked,readConfirmedIncidentBatchPage,
@@ -10,6 +11,7 @@ import type {BatchJournalIdentity,BatchJournalPolicy} from '../services/incident
 
 const path='/api/admin/owner-attention/incident-recovery/batch';
 const receiptPath=path+'/receipt';
+const capabilityPath=path+'/capability';
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const epoch=/^[A-Za-z0-9_-]{1,128}$/;
 const bodySchema=z.object({
@@ -31,6 +33,7 @@ export type IncidentRecoveryBatchHttpPolicy={
   // Shared durable weighted run admission and separate read budget.
   reserveBatch:(identity:Identity,limit:number)=>Promise<boolean>;
   reserveReceipt:(identity:Identity)=>Promise<boolean>;
+  reserveCapability:(identity:Identity)=>Promise<boolean>;
   // Must hold the exact irreversible authority fence until commit.
   authorizeEpochLocked:(q:Queryable,grant:Grant,mode:Mode)=>Promise<boolean>;
   authorizeJournalLocked:BatchJournalPolicy['authorizeLocked'];
@@ -51,15 +54,17 @@ export function registerIncidentRecoveryBatchRoutes(r:Router,db:Db,p?:IncidentRe
     typeof p.batch.notice.authorizeNoticeLocked!=='function'||
     typeof p.batch.notice.triage.authorizeLocked!=='function'||
     typeof p.authenticateSession!=='function'||typeof p.currentGrant!=='function'||
-    typeof p.reserveBatch!=='function'||typeof p.reserveReceipt!=='function'||
+    typeof p.reserveBatch!=='function'||typeof p.reserveReceipt!=='function'||typeof p.reserveCapability!=='function'||
     typeof p.authorizeEpochLocked!=='function'||typeof p.authorizeJournalLocked!=='function'||
     typeof p.authorizeEvidenceLocked!=='function')return;
-  if(r.match('POST',path)||r.match('POST',receiptPath))throw Error('duplicate_incident_recovery_batch_route');
+  if(r.match('POST',path)||r.match('POST',receiptPath)||r.match('GET',capabilityPath))throw Error('duplicate_incident_recovery_batch_route');
   const handle=(mode:Mode)=>async(c:AuthedCtx)=>{
     if(c.query.toString())throw bad('invalid_query');
     if(!exactAccount(c.user,p.permanentOwnerId))throw forbidden();
     const header=c.headers.authorization;
     if(typeof header!=='string'||!/^Bearer [A-Za-z0-9_-]{43}$/.test(header))throw forbidden();
+    const binding=c.headers['x-traksos-incident-batch-binding'];
+    if(typeof binding!=='string'||!(/^[a-f0-9]{64}$/).test(binding))throw forbidden();
     const input=parse(bodySchema,c.body);
     const identity:Identity={actorId:c.user.id,sessionHash:sha256(header.slice(7))};
     const authenticate=async()=>exactAccount(await p.authenticateSession(identity.sessionHash),identity.actorId);
@@ -69,6 +74,7 @@ export function registerIncidentRecoveryBatchRoutes(r:Router,db:Db,p?:IncidentRe
       const grant=await p.currentGrant({...identity},mode);
       if(!exactGrant(grant,identity))return unavailable();
       const pinned:Grant={...identity,epoch:grant.epoch};
+      if(incidentBatchCapabilityBinding(pinned,mode)!==binding)return unavailable();
       const current=async()=>{
         if(!await authenticate())return false;
         const g=await p.currentGrant({...identity},mode);
@@ -101,6 +107,14 @@ export function registerIncidentRecoveryBatchRoutes(r:Router,db:Db,p?:IncidentRe
       return result;
     }catch{return enteredRun?uncertain():unavailable();}
   };
+  r.get(capabilityPath,['admin'],async(c:AuthedCtx)=>{
+    if(c.query.toString())throw bad('invalid_query');
+    if(!exactAccount(c.user,p.permanentOwnerId))throw forbidden();
+    const header=c.headers.authorization;
+    if(typeof header!=='string'||!/^Bearer [A-Za-z0-9_-]{43}$/.test(header))throw forbidden();
+    const identity:Identity={actorId:c.user.id,sessionHash:sha256(header.slice(7))};
+    return readIncidentBatchCapability(db,p,identity);
+  });
   r.post(path,['admin'],handle('run'));
   r.post(receiptPath,['admin'],handle('receipt'));
 }
