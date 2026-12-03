@@ -4,6 +4,8 @@ import { bad, forbidden, parse, type Router, type AuthedCtx } from './router.ts'
 import { listPerformerExpenses, performerExpensePeriod, recordPerformerExpense,
   correctPerformerExpense, voidPerformerExpense, exportPerformerExpenses, listExpenseOrderOptions } from '../services/performerExpenses.ts';
 
+import {performerExpenseReconciliation} from '../services/performerExpenseReconciliation.ts';
+
 const id=z.string().uuid();
 const input=z.object({
   requestId:id,spentOn:z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
@@ -54,6 +56,14 @@ export function registerPerformerExpenseRoutes(r:Router,db:Db,enabled=false) {
       throw bad('bad_finance_period','Некорректная страница заявок');
     return listExpenseOrderOptions(db,c.user.id,p.fromDate,p.untilDate,
       q.afterDate===undefined?null:{createdOn:q.afterDate,id:q.afterId!},
+      q.limit===undefined?30:Number(q.limit));
+  });
+  r.get(path+'/reconciliation',['master','tow'],(c:AuthedCtx)=>{
+    const q=query(c,['fromDate','untilDate','afterOrderId','limit']);
+    const p=period(q);
+    if(q.limit!==undefined&&!/^[1-9][0-9]?$/.test(q.limit))
+      throw bad('bad_finance_period','Некорректная страница сопоставления');
+    return performerExpenseReconciliation(db,c.user.id,p,q.afterOrderId??null,
       q.limit===undefined?30:Number(q.limit));
   });
   r.get(path+'/export',['master','tow'],(c:AuthedCtx)=>{
