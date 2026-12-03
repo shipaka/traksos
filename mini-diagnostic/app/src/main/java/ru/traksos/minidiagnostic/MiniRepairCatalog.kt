@@ -6,7 +6,7 @@ package ru.traksos.minidiagnostic
 internal data class MiniRepairMaterial(val title:String,val url:String)
 internal data class MiniRepairReference(
     val scope:String,val location:String,val checks:List<String>,val measurements:List<String>,
-    val wiring:String?,val materials:List<MiniRepairMaterial>
+    val wiring:String?,val materials:List<MiniRepairMaterial>,val originalPageReviewed:Boolean=false
 )
 internal object MiniRepairCatalog {
     private val mbsp=MiniRepairMaterial("WABCO MM1719 · измерения, стр. 7",
@@ -21,8 +21,9 @@ internal object MiniRepairCatalog {
         "https://www.haldex.com/globalassets/europe/tag/eb/eb-files/006300018_en.pdf#page=110")
     private val mbspFmis=setOf(1,3,4,5,6,7,8,11)
     fun truck(family:TruckVendorFamily,spn:Int,fmi:Int,sid:Int?=null):MiniRepairReference? {
+        val row=TruckVendorDtcCatalog.lookup(family,spn,fmi,sid)?:return null
+        if(family==TruckVendorFamily.BENDIX_EC80_ABS_ATC)return MiniBendixEc80Repair.lookup(row)
         if(family!=TruckVendorFamily.WABCO_MBSP||spn!=789||fmi !in mbspFmis||sid!=null)return null
-        if(TruckVendorDtcCatalog.lookup(family,spn,fmi,null)==null)return null
         val focus=when(fmi){
             1,7,8->"Специалисту проверить установку датчика, крепление, зубчатое кольцо и сигнал; при необходимости состояние ступицы."
             3,4,5,6->"Специалисту проверить датчик отдельно, жгут, разъёмы и отсутствие повреждений изоляции."
@@ -40,8 +41,29 @@ internal object MiniRepairCatalog {
     }
     fun display(edition:DisplayReferenceEdition,code:String):MiniRepairReference? {
         if(edition!=DisplayReferenceEdition.HALDEX_GEN3_INFO1)return null
-        val match=Regex("S(1A|1B|2A|2B) (CONT|SIGNAL|OUTPUT)").matchEntire(code.trim())?:return null
-        if(DisplayReferenceLookup.find(edition,code.trim())?.exactPair!=true)return null
+        val row=DisplayReferenceLookup.find(edition,code.trim())?.takeIf{it.exactPair}?:return null
+        val match=Regex("S(1A|1B|2A|2B) (CONT|SIGNAL|OUTPUT)").matchEntire(code.trim())
+        if(match==null){
+            val key=code.trim()
+            val focus=when{
+                key.startsWith("PWR ISO") -> "Проверить питание тягача, предохранители и кабель ISO 7638 по схеме."
+                key.startsWith("PWR ") -> "Сверить напряжение питания на ЭБУ и состояние массы; не подменять код номинальным напряжением."
+                key.startsWith("TOWED CAN") -> "Проверить кабель и разъём связи тягач–прицеп, топологию и схему."
+                key.startsWith("ECU ") -> "Сохранить отчёт, проверить питание и конфигурацию; не программировать блок по одному коду."
+                key.startsWith("AUX") -> "Определить назначение дополнительной цепи по конфигурации, затем проверить её жгут."
+                key.contains("SC") || key.contains("OC") -> "Проверить указанную цепь, разъём, жгут и компонент по схеме."
+                key.contains("SLOW REC") -> "Проверить соответствующий колесный узел, сигнал и механическую часть тормоза."
+                else -> "Сверить указанное условие с таблицей DTC, проверить относящийся к нему компонент и связанные ошибки."
+            }
+            val values=when(key){
+                "PWR LO VOLT" -> listOf("Условие этого DTC: менее 8 В при возбуждении соленоида подачи тормозного давления. Это порог ошибки, не нормальное питание.")
+                "PWR HI VOLT" -> listOf("Условие этого DTC: более 32 В. Это порог ошибки, не допустимый рабочий диапазон.")
+                else -> emptyList()
+            }
+            return MiniRepairReference("Haldex EB+ Gen3, Info Centre 1. Ориентировочная проверка по справочному DTC, не полный заводской алгоритм.",
+                row.component?:"Компонент не определён",listOf(focus,"Работы с тормозами — специалистом на неподвижном зафиксированном прицепе."),
+                values,null,listOf(haldexCodes,haldexTests))
+        }
         val sensor=match.groupValues[1]
         val focus=when(match.groupValues[2]){
             "CONT"->"Проверить цепь датчика и удлинителя на обрыв и замыкание."

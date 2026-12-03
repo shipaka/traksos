@@ -93,6 +93,7 @@ internal fun MiniRepairDetails(repair:MiniRepairReference?,materials:List<MiniRe
         Text("Что проверить",fontWeight=FontWeight.Bold)
         repair.checks.forEach{Text("• "+it)}
         Text("Контрольные значения",fontWeight=FontWeight.Bold)
+        if(repair.measurements.isEmpty())Text("Точные контрольные значения пока не внесены.",style=MaterialTheme.typography.bodySmall)
         repair.measurements.forEach{value->
             Surface(color=MaterialTheme.colorScheme.surfaceVariant,shape=RoundedCornerShape(8.dp),modifier=Modifier.fillMaxWidth()){
                 Text(value,modifier=Modifier.padding(10.dp),style=MaterialTheme.typography.bodyMedium)
@@ -101,7 +102,7 @@ internal fun MiniRepairDetails(repair:MiniRepairReference?,materials:List<MiniRe
         Text("Цепь и проводка",fontWeight=FontWeight.Bold)
         Text(repair.wiring?:"Распиновка не подтверждена.")
         Text(repair.scope,style=MaterialTheme.typography.bodySmall)
-        Text("Справочные данные из индексированных заводских страниц; оригинальные страницы ещё требуют визуальной сверки. Перед измерениями откройте руководство и подтвердите конфигурацию.",style=MaterialTheme.typography.bodySmall)
+        Text(if(repair.originalPageReviewed)"Таблицы оригинального руководства визуально сверены. Перед измерениями подтвердите исполнение и конфигурацию." else "Справочная ориентировка; точные заводские страницы требуют дополнительной сверки. Перед измерениями откройте руководство и подтвердите конфигурацию.",style=MaterialTheme.typography.bodySmall)
     }else{
         Text("Точные контрольные значения и контакты для этой ошибки ещё не внесены.",style=MaterialTheme.typography.bodySmall)
     }
