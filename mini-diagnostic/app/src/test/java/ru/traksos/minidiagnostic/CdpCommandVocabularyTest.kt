@@ -23,4 +23,17 @@ class CdpCommandVocabularyTest {
             assertEquals(CdpCommandVocabulary.KwpReadResult.Invalid,CdpCommandVocabulary.decodePsaKwpDtc("*608_17_FF_00",r))
         assertEquals(CdpCommandVocabulary.KwpReadResult.Invalid,CdpCommandVocabulary.decodePsaKwpDtc("*203","*87 0\r"))
     }
+    @Test fun evidenceIsNotAuthorization(){
+        val e=CdpCommandVocabulary::evidence
+        assertEquals(CdpCommandVocabulary.Evidence.FIELD_3201,e("*20A").evidence)
+        assertEquals(CdpCommandVocabulary.Evidence.FIELD_3201,e("*201").evidence)
+        assertEquals(CdpCommandVocabulary.Effect.RESET_OR_STATUS,e("*203").effect)
+        assertEquals(CdpCommandVocabulary.Effect.BUS_SESSION,e("*607").effect)
+        assertEquals(CdpCommandVocabulary.Evidence.PASSENGER_PROFILE,e("*608_19_02_FF").evidence)
+        assertEquals(CdpCommandVocabulary.Evidence.IMPLEMENTATION_ONLY,e("*609_0_7DF_7DF_10_92").evidence)
+        assertEquals(CdpCommandVocabulary.Effect.ECU_READ,e("*608_22_F1_90").effect)
+        assertEquals(CdpCommandVocabulary.Effect.SELF_TEST,e("*918A").effect)
+        assertEquals(CdpCommandVocabulary.Evidence.UNKNOWN,e("*608_22_F1").evidence)
+        assertEquals(CdpCommandVocabulary.Evidence.UNKNOWN,e("*20A\r").evidence)
+    }
 }
