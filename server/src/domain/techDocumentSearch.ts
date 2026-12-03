@@ -37,7 +37,7 @@ function validate(q:DocumentQuery){
 /** Only HTTPS source links already in the existing curated catalogue.
  * No document download, proxy, new URL construction, VIN query or scraping.
  * Current source/rights revocation is a separate mandatory delivery policy. */
-function safeLink(raw:string):string|null{
+export function safeTechDocumentLink(raw:string):string|null{
   try{
     const u=new URL(raw);
     if(u.protocol!=='https:'||u.username||u.password||!u.hostname||u.port||
@@ -88,7 +88,7 @@ export function searchTechDocuments(roles:readonly string[],q:DocumentQuery,auth
     matches.push({id:d.id,title:d.title,kind:d.kind,system:d.system,type:d.type,source:d.source,language:d.language,
       access:d.access,reviewedOn:d.reviewedOn,applicability:d.applicability,match:c.match,reasons:c.reasons,
       documentRevision:null,license:null,vinCompatibility:'unknown',ecuCompatibility:'unknown',
-      link:safeLink(d.url),warning:d.warning});
+      link:safeTechDocumentLink(d.url),warning:d.warning});
   }
   matches.sort((a,b)=>score[a.match]-score[b.match]||a.title.localeCompare(b.title,'ru')||a.id.localeCompare(b.id,'en'));
   const page=q.page??1,pageSize=30;
