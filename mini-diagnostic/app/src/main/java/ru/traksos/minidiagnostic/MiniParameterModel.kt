@@ -75,7 +75,7 @@ internal object MiniParameterCatalog {
 }
 
 internal enum class MiniParameterOrigin { DEMO, VERIFIED_ECU }
-internal data class MiniParameterSample(val elapsedMs:Long,val utcMs:Long,val values:Map<String,Double?>)
+internal data class MiniParameterSample(val elapsedMs:Long,val utcMs:Long,val values:Map<String,Double?>,val quality:MiniSampleQuality=MiniSampleQuality.AVAILABLE)
 internal data class MiniParameterRecording(
     val origin:MiniParameterOrigin,val system:TruckSystem,val channels:List<MiniChannel>,
     val durationSeconds:Int,val samples:List<MiniParameterSample>,val stoppedEarly:Boolean
@@ -95,10 +95,10 @@ internal class MiniParameterRecorder(
     }
     private val rows=mutableListOf<MiniParameterSample>()
     private var finished=false
-    fun accept(elapsedMs:Long,utcMs:Long,values:Map<String,Double?>):Boolean {
+    fun accept(elapsedMs:Long,utcMs:Long,values:Map<String,Double?>,quality:MiniSampleQuality=MiniSampleQuality.AVAILABLE):Boolean {
         if(finished || elapsedMs !in 0 until durationSeconds*1000L || utcMs<0)return false
         if(rows.lastOrNull()?.let{elapsedMs/1000<=it.elapsedMs/1000}==true)return false
-        rows.add(MiniParameterSample(elapsedMs,utcMs,channels.associate{c->c.id to values[c.id]?.takeIf{it.isFinite()}}))
+        rows.add(MiniParameterSample(elapsedMs,utcMs,channels.associate{c->c.id to MiniParameterContinuity.storedValue(quality,values[c.id])},quality))
         return true
     }
     fun finish(elapsedMs:Long):MiniParameterRecording {
@@ -117,12 +117,12 @@ internal object MiniParameterCsv {
     fun encode(r:MiniParameterRecording):String=buildString{
         // UTF-8 BOM, semicolon separator, dot decimal. Empty value means unavailable.
         append('\uFEFF')
-        append(listOf("source","system","utc","elapsed_ms","second","planned_seconds","stopped_early")
+        append(listOf("source","system","utc","elapsed_ms","second","planned_seconds","stopped_early","quality")
             .plus(r.channels.map{it.id+" ["+it.unit+"]"}).joinToString(";"){quote(it)}).append("\r\n")
         r.samples.forEach{s->
             append(listOf(r.origin.name,r.system.name,stamp(s.utcMs),s.elapsedMs.toString(),(s.elapsedMs/1000).toString(),
-                r.durationSeconds.toString(),r.stoppedEarly.toString())
-                .plus(r.channels.map{s.values[it.id]?.takeIf{v->v.isFinite()}?.let{v->String.format(Locale.ROOT,"%.4f",v)}.orEmpty()})
+                r.durationSeconds.toString(),r.stoppedEarly.toString(),s.quality.name)
+                .plus(r.channels.map{MiniParameterContinuity.storedValue(s.quality,s.values[it.id])?.let{v->String.format(Locale.ROOT,"%.4f",v)}.orEmpty()})
                 .joinToString(";"){quote(it)}).append("\r\n")
         }
     }
