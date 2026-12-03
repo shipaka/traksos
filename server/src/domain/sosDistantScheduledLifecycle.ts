@@ -46,3 +46,21 @@ export function exactScheduledApproval(raw:unknown,digest:string,terms:DistantOf
   return now.toISOString()<terms.expiresAt&&now.toISOString()<span.startsAt&&
     valid(r.ownerConfirmedAt)&&valid(r.performerConfirmedAt);
 }
+
+/** Move proposal does not release the original reservation. Only a separately
+ * approved, current exact replacement and atomic canonical calendar update
+ * may replace it. A rejected/expired/stale proposal preserves the old slot. */
+export function scheduledMoveReview(input:{
+  phase:ScheduledPhase;currentVersion:number;expectedVersion:number;
+  originalStartsAt:string;replacement:DistantBookingSpan;now:Date;
+  exactReplacementApproved:boolean;replacementAvailable:boolean;paymentStillValid:boolean;
+}):'preserve_original'|'replacement_for_atomic_review'{
+  const now=input.now.getTime(),original=Date.parse(input.originalStartsAt);
+  const start=Date.parse(input.replacement.startsAt),end=Date.parse(input.replacement.endsAt);
+  if(input.phase!=='scheduled'||!Number.isSafeInteger(input.currentVersion)||input.currentVersion<1||
+    input.expectedVersion!==input.currentVersion||!Number.isFinite(now)||!Number.isFinite(original)||
+    !Number.isFinite(start)||!Number.isFinite(end)||original<=now||start<=now||end<=start||
+    end-start>48*3600000||input.exactReplacementApproved!==true||
+    input.replacementAvailable!==true||input.paymentStillValid!==true)return 'preserve_original';
+  return 'replacement_for_atomic_review';
+}
