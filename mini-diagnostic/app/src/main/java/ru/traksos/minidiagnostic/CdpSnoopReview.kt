@@ -14,9 +14,17 @@ internal object CdpSnoopReview {
     private const val MAX_BYTES=8*1024*1024
     private const val MAX_PACKETS=20000
     private data class Link(val handle:Int,val incoming:Boolean,val cid:Int)
-    private data class Stream(val handle:Int,val incomingCid:Int,val outgoingCid:Int,val dlci:Int)
+    private data class Stream(val handle:Int,val incomingCid:Int,val outgoingCid:Int,val dlci:Int,val generation:Int)
     private fun u(b:ByteArray,i:Int)=b[i].toInt() and 255
     private fun le(b:ByteArray,i:Int)=u(b,i) or (u(b,i+1) shl 8)
+    private fun uiFcs(address:Int,control:Int):Int {
+        var crc=255
+        for(value in intArrayOf(address,control)){
+            crc=crc xor value
+            repeat(8){crc=if(crc and 1!=0)(crc shr 1) xor 224 else crc shr 1}
+        }
+        return 255-crc
+    }
     fun review(input:InputStream):CdpSnoopSummary? {
         val d=DataInputStream(input)
         val header=ByteArray(8)
@@ -28,6 +36,12 @@ internal object CdpSnoopReview {
         val pending=mutableSetOf<Link>()
         val routes=mutableMapOf<Link,Int>()
         val wires=mutableMapOf<Stream,AutocomWireReview>()
+        val generations=mutableMapOf<Int,Int>()
+        fun retire(handle:Int){
+            pending.removeAll{it.handle==handle}
+            routes.keys.removeAll{it.handle==handle}
+            generations[handle]=(generations[handle]?:0)+1
+        }
         var packets=0;var total=16;var invalid=0;var skipped=0;var incomplete=false
         while(true){
             val first=try{d.read()}catch(_:Exception){incomplete=true;break}
@@ -46,9 +60,7 @@ internal object CdpSnoopReview {
                 // Disconnection and reset invalidate any mapping. Do not mix reused handles.
                 if(u(b,0)==4 && b.size>=7 && u(b,1)==5){
                     val handle=le(b,4) and 0xFFF
-                    pending.removeAll{it.handle==handle}
-                    routes.keys.removeAll{it.handle==handle}
-                    if(wires.keys.any{it.handle==handle})incomplete=true
+                    retire(handle)
                     continue
                 }
                 if(u(b,0)!=2)continue
@@ -76,9 +88,7 @@ internal object CdpSnoopReview {
                             } else if(result!=1)pending.remove(req)
                         } else if(code==6 || code==7){
                             // Conservative: retire all routes for this ACL connection.
-                            routes.keys.removeAll{it.handle==handle}
-                            pending.removeAll{it.handle==handle}
-                            if(wires.keys.any{it.handle==handle})incomplete=true
+                            retire(handle)
                         }
                         at=x+n
                     }
@@ -96,8 +106,8 @@ internal object CdpSnoopReview {
                 val n=(l shr 1) or (if(single)0 else u(b,12) shl 7)
                 val start=if(single)12 else 13
                 // Length plus one FCS byte. No credit or multiplexed control interpretation.
-                if(n!=b.size-start-1){invalid++;incomplete=true;continue}
-                val key=Stream(handle,if(incoming)cid else peer,if(incoming)peer else cid,dlci)
+                if(n!=b.size-start-1 || u(b,b.lastIndex)!=uiFcs(address,control)){invalid++;incomplete=true;continue}
+                val key=Stream(handle,if(incoming)cid else peer,if(incoming)peer else cid,dlci,generations[handle]?:0)
                 if(key !in wires && wires.size>=32){incomplete=true;break}
                 wires.getOrPut(key){AutocomWireReview()}.feed(!incoming,b.copyOfRange(start,start+n))
             } catch(_:EOFException){incomplete=true;break}
