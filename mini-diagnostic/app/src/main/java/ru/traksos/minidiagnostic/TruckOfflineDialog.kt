@@ -10,6 +10,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import org.json.JSONArray
 import org.json.JSONObject
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @Composable
 fun TruckOfflineDialog(vehicleLabel:String,system:TruckSystem=TruckSystem.UNKNOWN,vehicleKey:String?=null,onClose:()->Unit) {
@@ -22,6 +26,11 @@ fun TruckOfflineDialog(vehicleLabel:String,system:TruckSystem=TruckSystem.UNKNOW
     var historyOpen by remember { mutableStateOf(false) }
     var vendorOpen by remember { mutableStateOf(false) }
     var saveStatus by remember { mutableStateOf("") }
+    val scope=rememberCoroutineScope()
+    var processing by remember{mutableStateOf(false)}
+    var autoKeys by remember{mutableStateOf(emptyList<MiniGapKey>())}
+    var autoSaved by remember{mutableStateOf(false)}
+    var autoMessage by remember{mutableStateOf("")}
     var journal by remember {
         mutableStateOf(runCatching {
             val stored=prefs.getString("entries","[]").orEmpty()
@@ -49,7 +58,7 @@ fun TruckOfflineDialog(vehicleLabel:String,system:TruckSystem=TruckSystem.UNKNOW
         }else saveStatus="Не удалось сохранить запись"
     }
     if(vendorOpen) TruckVendorDtcDialog { vendorOpen=false }
-    AlertDialog(onDismissRequest=onClose,title={MiniConnectionDialogTitle("Разбор записи грузовика")},
+    AlertDialog(onDismissRequest={if(!processing)onClose()},title={MiniConnectionDialogTitle("Разбор записи грузовика")},
         text={
             Column(Modifier.heightIn(max=480.dp).verticalScroll(rememberScrollState()),
                 verticalArrangement=Arrangement.spacedBy(8.dp)) {
@@ -58,29 +67,48 @@ fun TruckOfflineDialog(vehicleLabel:String,system:TruckSystem=TruckSystem.UNKNOW
                 else Text("Без локального ID машины и выбранного блока записи не объединяются в сводку.")
                 OutlinedButton(onClick={vendorOpen=true},modifier=Modifier.fillMaxWidth()) { Text("Справочник конкретного блока") }
                 TruckOfflineProtocol.entries.forEach { p ->
-                    OutlinedButton(onClick={ protocol=p;result=null;saveStatus="" },modifier=Modifier.fillMaxWidth()) {
+                    OutlinedButton(onClick={ protocol=p;result=null;saveStatus="" },enabled=!processing,modifier=Modifier.fillMaxWidth()) {
                         Text((if(protocol==p) "✓ " else "")+p.title)
                     }
                 }
                 if(protocol==TruckOfflineProtocol.DM1 || protocol==TruckOfflineProtocol.DM2) {
                     Text("Вставьте полную собранную нагрузку DM, не отдельные TP-пакеты.")
                     OutlinedTextField(source,{ if(it.length<=3){source=it;result=null;saveStatus=""} },
-                        label={Text("Адрес источника SA (0–253)")},singleLine=true)
+                        label={Text("Адрес источника SA (0–253)")},singleLine=true,enabled=!processing)
                 }
                 if(protocol==TruckOfflineProtocol.CAN_CAPTURE) {
                     Text("Нормализованная запись одной шины: время в мс, 8 HEX-цифр CAN ID (29 бит), затем байты. Не исходный формат Autocom.")
                     Text("Пример: 0 18FECA03 00 FF 9D 00 03 01 FF FF")
                 }
                 OutlinedTextField(input,{ if(it.length<=TruckOfflineReview.MAX_INPUT){input=it;result=null;saveStatus=""} },
-                    label={Text(if(protocol==TruckOfflineProtocol.CAN_CAPTURE) "Строки записи CAN" else "HEX-данные ответа")},minLines=2,maxLines=5,modifier=Modifier.fillMaxWidth())
-                Button(onClick={result=when(protocol) {
-                    TruckOfflineProtocol.DM1 -> AutocomTruckReadCore.decode(TruckReadMode.J1939_ACTIVE,input,source)
-                    TruckOfflineProtocol.DM2 -> AutocomTruckReadCore.decode(TruckReadMode.J1939_PREVIOUS,input,source)
-                    TruckOfflineProtocol.UDS -> AutocomTruckReadCore.decode(TruckReadMode.UDS_DTC,input,source)
-                    TruckOfflineProtocol.CAN_CAPTURE -> AutocomTruckReadCore.decodeCan(input)
-                    TruckOfflineProtocol.J1587 -> TruckOfflineReview.decode(protocol,input,source)
-                };saveStatus=""},
-                    enabled=input.isNotBlank(),modifier=Modifier.fillMaxWidth()){Text("Разобрать запись")}
+                    label={Text(if(protocol==TruckOfflineProtocol.CAN_CAPTURE) "Строки записи CAN" else "HEX-данные ответа")},enabled=!processing,minLines=2,maxLines=5,modifier=Modifier.fillMaxWidth())
+                Button(onClick={
+                    val chosen=protocol;val raw=input;val sa=source
+                    processing=true;result=null;autoMessage="";autoSaved=false;autoKeys=emptyList()
+                    scope.launch{
+                        try{
+                            val review=withContext(Dispatchers.Default){when(chosen){
+                                TruckOfflineProtocol.DM1 -> AutocomTruckReadCore.decode(TruckReadMode.J1939_ACTIVE,raw,sa)
+                                TruckOfflineProtocol.DM2 -> AutocomTruckReadCore.decode(TruckReadMode.J1939_PREVIOUS,raw,sa)
+                                TruckOfflineProtocol.UDS -> AutocomTruckReadCore.decode(TruckReadMode.UDS_DTC,raw,sa)
+                                TruckOfflineProtocol.CAN_CAPTURE -> AutocomTruckReadCore.decodeCan(raw)
+                                TruckOfflineProtocol.J1587 -> TruckOfflineReview.decode(chosen,raw,sa)
+                            }}
+                            val keys=MiniAutomaticGapJournal.truck(review)
+                            val ok=withContext(Dispatchers.IO){keys.isEmpty()||MiniGapStore(context).saveBatch(keys)}
+                            result=review;saveStatus="";autoKeys=keys;autoSaved=ok
+                            autoMessage=MiniAutomaticGapJournal.message(keys,ok)
+                        }catch(e:CancellationException){throw e}
+                        catch(_:Exception){autoMessage="Разбор или сохранение не выполнены. Повторите."}
+                        finally{processing=false}
+                    }
+                },enabled=input.isNotBlank()&&!processing,modifier=Modifier.fillMaxWidth()){Text("Разобрать запись")}
+                if(processing)LinearProgressIndicator(Modifier.fillMaxWidth())
+                if(autoMessage.isNotEmpty())Text(autoMessage)
+                if(!autoSaved&&autoKeys.isNotEmpty())OutlinedButton(onClick={
+                    processing=true;val keys=autoKeys
+                    scope.launch{try{autoSaved=withContext(Dispatchers.IO){MiniGapStore(context).saveBatch(keys)};autoMessage=MiniAutomaticGapJournal.message(keys,autoSaved)}finally{processing=false}}
+                },enabled=!processing,modifier=Modifier.fillMaxWidth()){Text("Повторить сохранение журнала")}
                 result?.let { r ->
                     Text(when(r.outcome) {
                         TruckReviewOutcome.RECORDS -> "Получены коды; расшифровка производителя не подтверждена"
@@ -126,5 +154,5 @@ fun TruckOfflineDialog(vehicleLabel:String,system:TruckSystem=TruckSystem.UNKNOW
                 }
                 Text("Хранятся до 20 последних записей только на телефоне. Не вводите VIN или персональные данные.")
             }
-        },confirmButton={TextButton(onClick=onClose){Text("Закрыть")}})
+        },confirmButton={TextButton(enabled=!processing,onClick=onClose){Text("Закрыть")}})
 }
