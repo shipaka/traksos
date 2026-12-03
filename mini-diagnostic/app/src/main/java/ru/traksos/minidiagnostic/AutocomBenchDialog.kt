@@ -7,9 +7,37 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.platform.LocalContext
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @Composable
 fun AutocomBenchDialog(onClose: () -> Unit) {
+    val context=LocalContext.current
+    val scope=rememberCoroutineScope()
+    var snoopSummary by remember { mutableStateOf<CdpSnoopSummary?>(null) }
+    var snoopStatus by remember { mutableStateOf("") }
+    var snoopBusy by remember { mutableStateOf(false) }
+    val snoopPicker=rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()){ uri ->
+        if(uri!=null && !snoopBusy){
+            snoopBusy=true
+            snoopSummary=null
+            snoopStatus="Анализ файла…"
+            scope.launch {
+                try {
+                    snoopSummary=withContext(Dispatchers.IO){
+                        context.contentResolver.openInputStream(uri)?.use { CdpSnoopReview.review(it) }
+                    }
+                    snoopStatus=if(snoopSummary==null)"Не распознан HCI snoop H4." else "Локальный разбор завершён."
+                } catch(e:kotlinx.coroutines.CancellationException){throw e}
+                  catch(_:Exception){snoopStatus="Не удалось прочитать файл."}
+                finally { snoopBusy=false }
+            }
+        }
+    }
     var capture by remember { mutableStateOf("") }
     var timedOpen by remember { mutableStateOf(false) }
     var transport by remember { mutableStateOf(BenchCaptureTransport.UNKNOWN) }
@@ -27,6 +55,18 @@ fun AutocomBenchDialog(onClose: () -> Unit) {
                 verticalArrangement=Arrangement.spacedBy(8.dp)) {
                 Text("Только локальный разбор записанных строк. Никаких команд в адаптер. Для стендовой записи используйте отдельное питание без подключения к ЭБУ.")
                 OutlinedButton(onClick={timedOpen=true},modifier=Modifier.fillMaxWidth()) { Text("Стендовая запись с временем") }
+                OutlinedButton(onClick={snoopPicker.launch(arrayOf("*/*"))},enabled=!snoopBusy,modifier=Modifier.fillMaxWidth()){
+                    Text("Открыть HCI snoop на телефоне")
+                }
+                if(snoopStatus.isNotEmpty()) Text(snoopStatus)
+                snoopSummary?.let{ result ->
+                    Text("Пакетов: "+result.packets+" · каналов RFCOMM: "+result.rfcommChannels+
+                        " · кадров-кандидатов: "+result.records)
+                    Text("Некорректных: "+result.invalid+" · пропущено: "+result.skipped)
+                    if(result.incomplete) Text("Запись неполная или формат частично не поддерживается.")
+                    Text("Только локальные счётчики; принадлежность канала Autocom не установлена. Никаких команд или отправки файла.")
+                }
+                Text("Выберите отдельный btsnoop-файл, не полный отчёт Android. Поддерживаются только полные ACL-пакеты и RFCOMM без кредитного поля.")
                 BenchCaptureTransport.entries.forEach { option ->
                     OutlinedButton(onClick={ transport=option; review=null },modifier=Modifier.fillMaxWidth()) {
                         val label=when(option) {
