@@ -1,0 +1,520 @@
+{
+  "schema": 1,
+  "kind": "research_observations_not_import",
+  "source": "https://www.wabco-customercentre.com/catalog/docs/mm0888_web.pdf",
+  "edition": "MM0888 03.2020",
+  "scope": {
+    "make": "WABCO",
+    "ecu": "RSSplus trailer ABS",
+    "variant": "2S/2M or 4S/2M",
+    "region": "North American",
+    "namespace": "displayed SID/FMI; transport unverified"
+  },
+  "status": "candidate",
+  "records": [
+    {
+      "sid": 141,
+      "fmi": 4,
+      "page": 89,
+      "component": "Клапан подъёмной оси 2",
+      "description": "Низкое напряжение либо замыкание на массу.",
+      "reviewHold": false
+    },
+    {
+      "sid": 141,
+      "fmi": 5,
+      "page": 89,
+      "component": "Клапан подъёмной оси 2",
+      "description": "Нарушение целостности цепи.",
+      "reviewHold": false
+    },
+    {
+      "sid": 142,
+      "fmi": 3,
+      "page": 89,
+      "component": "Клапан подъёмной оси 1",
+      "description": "Высокое напряжение либо замыкание на питание.",
+      "reviewHold": false
+    },
+    {
+      "sid": 142,
+      "fmi": 4,
+      "page": 89,
+      "component": "Клапан подъёмной оси 1",
+      "description": "Низкое напряжение либо замыкание на массу.",
+      "reviewHold": false
+    },
+    {
+      "sid": 142,
+      "fmi": 5,
+      "page": 89,
+      "component": "Клапан подъёмной оси 1",
+      "description": "Нарушение целостности цепи.",
+      "reviewHold": false
+    },
+    {
+      "sid": 143,
+      "fmi": 15,
+      "page": 90,
+      "component": "Пневматическая управляющая магистраль",
+      "description": "Остаточное давление в управляющей магистрали; порог в руководстве 0,3 бар.",
+      "reviewHold": false
+    },
+    {
+      "sid": 144,
+      "fmi": 0,
+      "page": 90,
+      "component": "Датчик давления питания",
+      "description": "Давление питания выше 9,3 бар.",
+      "reviewHold": false
+    },
+    {
+      "sid": 144,
+      "fmi": 1,
+      "page": 90,
+      "component": "Датчик давления питания",
+      "description": "Низкое давление питания; указан порог 4,5 бар.",
+      "reviewHold": false
+    },
+    {
+      "sid": 144,
+      "fmi": 3,
+      "page": 90,
+      "component": "Датчик давления питания",
+      "description": "Высокое напряжение либо замыкание на питание.",
+      "reviewHold": false
+    },
+    {
+      "sid": 144,
+      "fmi": 4,
+      "page": 90,
+      "component": "Датчик давления питания",
+      "description": "Низкое напряжение либо замыкание на массу.",
+      "reviewHold": false
+    },
+    {
+      "sid": 144,
+      "fmi": 12,
+      "page": 90,
+      "component": "Датчик давления питания",
+      "description": "Низкое давление питания; указан порог 4,5 бар.",
+      "reviewHold": false
+    },
+    {
+      "sid": 144,
+      "fmi": 13,
+      "page": 91,
+      "component": "Датчик давления питания",
+      "description": "Давление питания опускалось ниже 4,5 бар при движении.",
+      "reviewHold": false
+    },
+    {
+      "sid": 145,
+      "fmi": 3,
+      "page": 91,
+      "component": "Внешний ELM",
+      "description": "Высокое напряжение либо замыкание на питание.",
+      "reviewHold": false
+    },
+    {
+      "sid": 145,
+      "fmi": 4,
+      "page": 91,
+      "component": "Внешний ELM",
+      "description": "Низкое напряжение либо замыкание на массу.",
+      "reviewHold": false
+    },
+    {
+      "sid": 145,
+      "fmi": 5,
+      "page": 91,
+      "component": "Внешний ELM",
+      "description": "Нарушение целостности цепи.",
+      "reviewHold": false
+    },
+    {
+      "sid": 146,
+      "fmi": 3,
+      "page": 91,
+      "component": "Внешний ECAS",
+      "description": "Высокое напряжение либо замыкание на питание.",
+      "reviewHold": false
+    },
+    {
+      "sid": 156,
+      "fmi": 15,
+      "page": 93,
+      "component": "Канал J2497 PLC",
+      "description": "В таблице для PLC указано остаточное давление; семантика неясна, отложено.",
+      "reviewHold": true
+    },
+    {
+      "sid": 220,
+      "fmi": 9,
+      "page": 93,
+      "component": "Связь тягач — прицеп",
+      "description": "Помехи обмена между тягачом и прицепом.",
+      "reviewHold": false
+    },
+    {
+      "sid": 220,
+      "fmi": 14,
+      "page": 93,
+      "component": "Связь тягач — прицеп",
+      "description": "Нарушен обмен между тягачом и прицепом.",
+      "reviewHold": false
+    },
+    {
+      "sid": 250,
+      "fmi": 15,
+      "page": 93,
+      "component": "Канал J1708",
+      "description": "В таблице для J1708 указано остаточное давление, причина неизвестна; отложено.",
+      "reviewHold": true
+    },
+    {
+      "sid": 251,
+      "fmi": 1,
+      "page": 93,
+      "component": "Питание",
+      "description": "Недостаточное напряжение.",
+      "reviewHold": false
+    },
+    {
+      "sid": 251,
+      "fmi": 2,
+      "page": 94,
+      "component": "Питание",
+      "description": "Питание от цепи стоп-сигнала вместо основного питания.",
+      "reviewHold": false
+    },
+    {
+      "sid": 251,
+      "fmi": 3,
+      "page": 94,
+      "component": "Питание",
+      "description": "Повышенное напряжение.",
+      "reviewHold": false
+    },
+    {
+      "sid": 251,
+      "fmi": 4,
+      "page": 94,
+      "component": "Питание",
+      "description": "Недостаточное напряжение; в таблице порог 16 В.",
+      "reviewHold": false
+    },
+    {
+      "sid": 251,
+      "fmi": 5,
+      "page": 94,
+      "component": "Питание",
+      "description": "Нарушение цепи питания/массы.",
+      "reviewHold": false
+    },
+    {
+      "sid": 251,
+      "fmi": 12,
+      "page": 94,
+      "component": "Питание",
+      "description": "Недостаточное напряжение при движении.",
+      "reviewHold": false
+    },
+    {
+      "sid": 253,
+      "fmi": 2,
+      "page": 95,
+      "component": "Параметры ЭБУ",
+      "description": "Ошибка контрольной суммы параметров.",
+      "reviewHold": false
+    },
+    {
+      "sid": 146,
+      "fmi": 4,
+      "page": 98,
+      "component": "Внешний ECAS",
+      "description": "Низкое напряжение либо замыкание на массу.",
+      "reviewHold": false
+    },
+    {
+      "sid": 146,
+      "fmi": 5,
+      "page": 98,
+      "component": "Внешний ECAS",
+      "description": "Нарушение целостности цепи.",
+      "reviewHold": false
+    },
+    {
+      "sid": 146,
+      "fmi": 12,
+      "page": 98,
+      "component": "Внешний ECAS",
+      "description": "Прерван обмен; в графе причины указан ELM, требуется проверка контекста.",
+      "reviewHold": true
+    },
+    {
+      "sid": 148,
+      "fmi": 2,
+      "page": 98,
+      "component": "Калибровка ECAS",
+      "description": "Некорректные данные калибровки ECAS.",
+      "reviewHold": false
+    },
+    {
+      "sid": 156,
+      "fmi": 2,
+      "page": 99,
+      "component": "Канал J2497 PLC",
+      "description": "Некорректные данные PLC.",
+      "reviewHold": false
+    }
+  ],
+  "duplicateObservations": [
+    {
+      "sid": 253,
+      "fmi": 12,
+      "page": 95
+    },
+    {
+      "sid": 253,
+      "fmi": 14,
+      "page": 95
+    },
+    {
+      "sid": 254,
+      "fmi": 3,
+      "page": 95
+    },
+    {
+      "sid": 254,
+      "fmi": 4,
+      "page": 95
+    },
+    {
+      "sid": 254,
+      "fmi": 11,
+      "page": 95
+    },
+    {
+      "sid": 254,
+      "fmi": 12,
+      "page": 95
+    },
+    {
+      "sid": 142,
+      "fmi": 3,
+      "page": 96
+    },
+    {
+      "sid": 142,
+      "fmi": 4,
+      "page": 96
+    },
+    {
+      "sid": 142,
+      "fmi": 5,
+      "page": 96
+    },
+    {
+      "sid": 143,
+      "fmi": 15,
+      "page": 96
+    },
+    {
+      "sid": 144,
+      "fmi": 0,
+      "page": 96
+    },
+    {
+      "sid": 144,
+      "fmi": 1,
+      "page": 97
+    },
+    {
+      "sid": 144,
+      "fmi": 3,
+      "page": 97
+    },
+    {
+      "sid": 144,
+      "fmi": 4,
+      "page": 97
+    },
+    {
+      "sid": 144,
+      "fmi": 12,
+      "page": 97
+    },
+    {
+      "sid": 144,
+      "fmi": 13,
+      "page": 97
+    },
+    {
+      "sid": 145,
+      "fmi": 3,
+      "page": 97
+    },
+    {
+      "sid": 145,
+      "fmi": 4,
+      "page": 97
+    },
+    {
+      "sid": 145,
+      "fmi": 5,
+      "page": 98
+    },
+    {
+      "sid": 146,
+      "fmi": 3,
+      "page": 98
+    },
+    {
+      "sid": 156,
+      "fmi": 15,
+      "page": 99
+    },
+    {
+      "sid": 220,
+      "fmi": 9,
+      "page": 99
+    },
+    {
+      "sid": 220,
+      "fmi": 14,
+      "page": 99
+    },
+    {
+      "sid": 250,
+      "fmi": 15,
+      "page": 99
+    },
+    {
+      "sid": 251,
+      "fmi": 1,
+      "page": 99
+    },
+    {
+      "sid": 251,
+      "fmi": 2,
+      "page": 100
+    },
+    {
+      "sid": 251,
+      "fmi": 3,
+      "page": 100
+    },
+    {
+      "sid": 251,
+      "fmi": 4,
+      "page": 100
+    },
+    {
+      "sid": 251,
+      "fmi": 5,
+      "page": 100
+    },
+    {
+      "sid": 251,
+      "fmi": 12,
+      "page": 100
+    },
+    {
+      "sid": 253,
+      "fmi": 2,
+      "page": 100
+    }
+  ],
+  "visualPages": [
+    89,
+    90,
+    91,
+    93,
+    94,
+    95,
+    96,
+    97,
+    98,
+    99,
+    100
+  ],
+  "unavailablePages": [
+    85,
+    86,
+    87,
+    88,
+    92
+  ],
+  "extensionModule": {
+    "namespace": "displayed OEM fault code, dotted string; not SID/FMI or SPN/FMI",
+    "records": [
+      {
+        "code": "47113.09",
+        "page": 102,
+        "description": "Связь модуля расширения с RSSplus отсутствует."
+      },
+      {
+        "code": "64782.14",
+        "page": 102,
+        "description": "TailGUARD не прошёл первоначальное обучение или проверку."
+      },
+      {
+        "code": "65036.12",
+        "page": 102,
+        "description": "Расширение портов отключено; проверить конфигурацию."
+      },
+      {
+        "code": "65052.12",
+        "page": 102,
+        "description": "Сообщение ЭБУ; точная внутренняя причина не раскрыта."
+      },
+      {
+        "code": "65068.12",
+        "page": 102,
+        "description": "Сообщение ЭБУ; точная внутренняя причина не раскрыта."
+      },
+      {
+        "code": "65084.12",
+        "page": 102,
+        "description": "Сообщение ЭБУ; точная внутренняя причина не раскрыта."
+      },
+      {
+        "code": "65100.12",
+        "page": 102,
+        "description": "Сообщение ЭБУ; точная внутренняя причина не раскрыта."
+      },
+      {
+        "code": "65116.12",
+        "page": 102,
+        "description": "Сообщение ЭБУ; точная внутренняя причина не раскрыта."
+      },
+      {
+        "code": "65420.12",
+        "page": 102,
+        "description": "Сообщение ЭБУ; точная внутренняя причина не раскрыта."
+      },
+      {
+        "code": "26123.11",
+        "page": 103,
+        "description": "На GIO14 обнаружен непараметрированный компонент."
+      },
+      {
+        "code": "26117.05",
+        "page": 103,
+        "description": "Нарушение цепи питания GIO14."
+      },
+      {
+        "code": "26116.04",
+        "page": 103,
+        "description": "Низкое напряжение или замыкание на массу GIO14."
+      }
+    ]
+  },
+  "warnings": [
+    "OEM wording anomalies retained with reviewHold, no automatic repair conclusion.",
+    "Thresholds are source-specific fault conditions, not universal service tolerances.",
+    "Pages 85–88 and 92 screenshot inaccessible; not counted.",
+    "Not published, no live route proven."
+  ]
+}
