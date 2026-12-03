@@ -42,8 +42,13 @@ internal object MiniParameterCatalog {
             graph("cooling","Температура двигателя","°C","coolant" to "Охлаждающая жидкость","oil_temp" to "Масло"),
             graph("oil_pressure","Давление масла","бар","oil_pressure" to "Фактическое")
         )),
+        MiniParameterGroup("Педали, клавиши и переключатели",listOf(
+            graph("pedal","Положение педали","%","pedal" to "Педаль акселератора"),
+            graph("pedal_switches","Концевики педалей","0/1","brake_switch" to "Тормоз","clutch_switch" to "Сцепление"),
+            graph("driver_switches","Клавиши управления","0/1","cruise_switch" to "Круиз-контроль","pto_switch" to "Кнопка КОМ")
+        )),
         MiniParameterGroup("Нагрузка и питание",listOf(
-            graph("load","Нагрузка и педаль","%","engine_load" to "Нагрузка","pedal" to "Педаль акселератора"),
+            graph("load","Нагрузка двигателя","%","engine_load" to "Нагрузка"),
             graph("voltage","Питание ЭБУ","В","ecu_voltage" to "Напряжение")
         )),
         MiniParameterGroup("EGR и выпуск",listOf(
@@ -158,6 +163,7 @@ internal object MiniParameterDemo {
                 "charge_temp" -> 40+6*wave
                 else -> when {
                     c.id.startsWith("injector_") -> 0.6*sin(t/4+c.id.last().digitToInt())
+                    c.unit=="0/1" -> if(sin(t/5+c.id.length)>0)1.0 else 0.0
                     c.unit=="%" -> 45+20*sin(t/5+c.id.length)
                     c.unit=="°C" -> 75+3*wave
                     c.unit=="бар" -> 6+0.6*wave
