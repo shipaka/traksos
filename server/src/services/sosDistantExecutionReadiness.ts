@@ -13,7 +13,8 @@ interface Hold {
   id:string;method:string;kind:string;status:string;provider:string;
   provider_payment_id:string|null;amount:number|string;client_fee:number|string;total:number|string;
 }
-interface Actor {id:string;bearer:string}
+export interface DistantExecutionActor {id:string;bearer:string}
+export interface DistantLockedReadiness {state:DistantExecutionState;checkedAt:string;terms?:DistantOfferTerms}
 export interface DistantExecutionPolicy {
   // Must independently enforce canonical method policy inside the transaction.
   // Local held row, mock payment or user consent alone is not authorization.
@@ -34,11 +35,17 @@ const noSession=()=>new HttpError(401,'unauthorized','Войдите снова'
 export class SosDistantExecutionReadiness {
   constructor(private readonly db:Db,private readonly authority:DistantOfferAuthority,
     private readonly policy:DistantExecutionPolicy){}
-  async inspect(actor:Actor,orderId:string):Promise<{state:DistantExecutionState;checkedAt:string}>{
+  async inspect(actor:DistantExecutionActor,orderId:string):Promise<{state:DistantExecutionState;checkedAt:string}>{
+    if(this.db.driver!=='pg')throw unavailable();
+    const result=await this.db.tx(q=>this.inspectLocked(q,actor,orderId));
+    return {state:result.state,checkedAt:result.checkedAt};
+  }
+  /** Internal only. The caller must use the SAME transaction for any further
+   * planning; exact terms are never returned by the public readiness route. */
+  async inspectLocked(q:Queryable,actor:DistantExecutionActor,orderId:string):Promise<DistantLockedReadiness>{
     if(!uuid.test(orderId))throw bad('validation');
     if(!uuid.test(actor.id)||!/^[A-Za-z0-9_-]{43}$/.test(actor.bearer))throw noSession();
     if(this.db.driver!=='pg')throw unavailable();
-    return this.db.tx<{state:DistantExecutionState;checkedAt:string}>(async q=>{
       const o=await q.one<Order>(`select id,client_id,service,status,is_sos,performer_id,payment_method
         from orders where id=$1 for update`,[orderId]);
       if(!o)throw notFound();
@@ -112,7 +119,6 @@ export class SosDistantExecutionReadiness {
       // Do not present a ready review after expiry during the checks.
       const end=await finish();
       if(end.checkedAt>=t.expiresAt)return {state:'offer_unavailable',checkedAt:end.checkedAt};
-      return end;
-    });
+      return end.state==='ready_for_review'?{...end,terms:t}:end;
   }
 }
