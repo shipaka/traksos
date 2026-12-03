@@ -75,6 +75,8 @@ export class SosDistantScheduledBridge {
           and sos_distant_offer_id=$4 and sos_distant_offer_revision=$5`,[row.id,s.startsAt,s.endsAt,t.offerId,t.revision]);
       if(!saved||saved.status!=='confirmed'||saved.performer_id!==t.performerId||
         saved.client_id!==actor.id||saved.order_id!==orderId||saved.sos_distant_plan_digest!==digest)throw unavailable();
+      const endClock=await q.one<{now:Date}>('select clock_timestamp() as now');
+      if(!endClock||!exactScheduledApproval(approval,digest,t,s,new Date(endClock.now)))throw unavailable();
       await q.query(`insert into performer_time_reservation_events
         (reservation_id,actor_id,event_type,before_status,after_status,details)
         values ($1,$2,'sos_scheduled_confirmed',null,'confirmed',$3::jsonb)`,
