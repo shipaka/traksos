@@ -2,7 +2,7 @@ import {bad} from '../http/router.ts';
 
 export const staffRoles=['accountant','analyst','advertiser'] as const;
 export type StaffRole=typeof staffRoles[number];
-export const directoryStates=['current','active','invited','expired','ended'] as const;
+export const directoryStates=['current','active','blocked','invited','expired','ended'] as const;
 export type DirectoryState=typeof directoryStates[number];
 export type StaffDirectoryQuery={state:DirectoryState;role:StaffRole|null;cursor:string|null;limit:number};
 const uuid=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
