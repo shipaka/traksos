@@ -23,7 +23,7 @@ create table mini_report_protected_photos (
 );
 -- Candidate one-way state transition. Physical erasure is a separate DELETE
 -- policy; normal runtime privileges must never allow DELETE/TRUNCATE.
-create function mini_report_photo_revoke_only() returns trigger language plpgsql as $
+create function mini_report_photo_revoke_only() returns trigger language plpgsql as $mini_photo_revoke$
 begin
   if old.state <> 'protected_verified' or new.state <> 'revoked'
     or new.revoked_at is null or new.revoked_by is null
@@ -33,7 +33,7 @@ begin
   end if;
   return new;
 end;
-$;
+$mini_photo_revoke$;
 create trigger mini_report_photo_revoke_only
 before update on mini_report_protected_photos for each row
 execute function mini_report_photo_revoke_only();
