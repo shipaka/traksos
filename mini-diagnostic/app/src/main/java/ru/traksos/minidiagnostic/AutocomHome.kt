@@ -361,9 +361,13 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             delay(1000)
         }
     }
+    fun previousStep(){
+        if(step==MiniMobileStep.DETAIL && diagnosticArea==MiniDiagnosticArea.PARAMETERS)step=MiniMobileStep.SYSTEM
+        else MiniMobileFlow.previous(step)?.let{step=it}
+    }
     BackHandler(enabled = !busy && !parameterRecording && tab!=MiniMobileTab.HOME) {
         if(tab!=MiniMobileTab.DIAGNOSTICS || step==MiniMobileStep.ADAPTER)tab=MiniMobileTab.HOME
-        else MiniMobileFlow.previous(step)?.let{step=it}
+        else previousStep()
     }
     BackHandler(enabled = busy) { cancelProbe() }
     DisposableEffect(probe) {
@@ -500,10 +504,15 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         if(tab!=MiniMobileTab.HOME)Text("Mini Diagnostic", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
         if(tab==MiniMobileTab.HOME){
             val vehicle=if(kind==VehicleKind.TRUCK)listOfNotNull(maker?.maker,family).joinToString(" · ").ifBlank{null} else kind.title
-            MiniHomeDashboard(vehicle,onDiagnostics={tab=MiniMobileTab.DIAGNOSTICS},onHistory={tab=MiniMobileTab.HISTORY},onSettings={tab=MiniMobileTab.SETTINGS})
+            MiniHomeDashboard(vehicle,onDiagnostics={tab=MiniMobileTab.DIAGNOSTICS},onArea={area->
+                diagnosticArea=area
+                if(MiniMobileFlow.canSelectSystem(kind,maker,family))step=MiniMobileStep.SYSTEM
+                else if(step!=MiniMobileStep.ADAPTER)step=MiniMobileStep.VEHICLE
+                tab=MiniMobileTab.DIAGNOSTICS
+            },onHistory={tab=MiniMobileTab.HISTORY},onSettings={tab=MiniMobileTab.SETTINGS})
         }
         if(tab==MiniMobileTab.DIAGNOSTICS && step!=MiniMobileStep.ADAPTER){
-            TextButton(onClick={MiniMobileFlow.previous(step)?.let{step=it}},enabled=!busy && !parameterRecording){Text("‹ Назад")}
+            TextButton(onClick={previousStep()},enabled=!busy && !parameterRecording){Text("‹ Назад")}
         }
         if(tab==MiniMobileTab.DIAGNOSTICS && step==MiniMobileStep.ADAPTER){
         Text("Подключение адаптера",style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
@@ -687,7 +696,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 Text("База прицепов и демо-диагностика")
             }
         }
-        Button(onClick={step=MiniMobileStep.SYSTEM;diagnosticArea=MiniDiagnosticArea.GENERAL},enabled=!busy && MiniMobileFlow.canSelectSystem(kind,maker,family),modifier=Modifier.fillMaxWidth().heightIn(min=52.dp)){Text("Открыть диагностику")}
+        Button(onClick={step=MiniMobileStep.SYSTEM},enabled=!busy && MiniMobileFlow.canSelectSystem(kind,maker,family),modifier=Modifier.fillMaxWidth().heightIn(min=52.dp)){Text("Открыть диагностику")}
         OutlinedButton(onClick={partCatalogOpen=true},enabled=!busy,modifier=Modifier.fillMaxWidth()){Text("Поиск ЭБУ по артикулу")}
         }
         if(tab==MiniMobileTab.DIAGNOSTICS && step==MiniMobileStep.SYSTEM){
