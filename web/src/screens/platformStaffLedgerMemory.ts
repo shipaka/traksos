@@ -25,6 +25,9 @@ export class StaffLedgerMemory{
     if(generation!==this.generation||id!==this.authorized||this.remembered?.id!==id)return defaults();
     return {...this.remembered.value};
   }
+  forget(generation:number,id:string){
+    if(generation===this.generation&&id===this.authorized)this.remembered=null;
+  }
   write(generation:number,id:string,value:LedgerPreferences):boolean{
     if(generation!==this.generation||id!==this.authorized)return false;
     if(typeof value.open!=='boolean'||(value.account!=='all'&&!ledgerAccounts.includes(value.account))||
