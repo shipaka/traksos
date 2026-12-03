@@ -5,7 +5,27 @@ import java.io.InputStream
 // Local exported-journal review. No adapter access, transmission, upload or ECU claim.
 internal object AutocomFieldJournalReview {
     data class Session(val mode:String, val observations:List<BenchMetaObservation>)
-    data class Report(val sessions:List<Session>, val rejected:Int, val skipped:Int, val limited:Boolean)
+    enum class Rejection(val label:String) {
+        INVALID_START("Некорректное начало"),
+        INVALID_EVENT("Неизвестное событие"),
+        OUT_OF_ORDER("Нарушена последовательность времени"),
+        DUPLICATE_EVENT("Повтор события"),
+        NO_LINK("Нет подтверждения соединения"),
+        UNEXPECTED_REQUEST("Неожиданный запрос"),
+        MISSING_TX_CONFIRMATION("Нет подтверждения отправки"),
+        UNSOLICITED_RESPONSE("Ответ без ожидаемого запроса"),
+        MALFORMED_RESPONSE("Некорректный ответ"),
+        RESPONSE_TIMEOUT("Истекло время ожидания"),
+        UNEXPECTED_REPLY("Неожиданный ответ"),
+        CANCELLED("Сеанс отменён"),
+        FAILED("Сеанс завершён с ошибкой"),
+        INCOMPLETE("Неполный сеанс"),
+        TRAILING_DATA("Данные после завершения")
+    }
+    // Ordinal in this import only: no UUID, payload, serial or original error text.
+    data class RejectedSession(val ordinal:Int,val reason:Rejection)
+    data class Report(val sessions:List<Session>, val rejected:Int, val skipped:Int, val limited:Boolean,
+        val failures:List<RejectedSession> = emptyList())
     private const val MAX_FILE=14*1024*1024
     private const val MAX_LINE=16384
     private val boundary=Regex("--- SESSION [0-9a-f-]{36}\\.log ---")
@@ -14,7 +34,8 @@ internal object AutocomFieldJournalReview {
     private val hex=Regex("[0-9A-F]{2}( [0-9A-F]{2})*")
     private class State {
         var mode:String?=null
-        var bad=false
+        var failure:Rejection?=null
+        fun reject(reason:Rejection){if(failure==null)failure=reason}
         var connected=false
         var ended=false
         var last=-1L
@@ -28,30 +49,31 @@ internal object AutocomFieldJournalReview {
             else -> emptyList()
         }
         fun accept(line:String){
-            if(bad || line.isBlank()) return
-            if(ended){bad=true;return}
+            if(failure!=null || line.isBlank()) return
+            if(ended){reject(Rejection.TRAILING_DATA);return}
             if(mode==null){
                 mode=start.matchEntire(line)?.groupValues?.get(1)
-                if(mode !in setOf("identity","metadata","link","passive"))bad=true
+                if(mode !in setOf("identity","metadata","link","passive"))reject(Rejection.INVALID_START)
                 return
             }
             if(mode=="link" || mode=="passive")return
-            val match=timed.matchEntire(line)?:run{bad=true;return}
-            val t=match.groupValues[1].toLongOrNull()?:run{bad=true;return}
-            if(t<last){bad=true;return};last=t
+            val match=timed.matchEntire(line)?:run{reject(Rejection.INVALID_EVENT);return}
+            val t=match.groupValues[1].toLongOrNull()?:run{reject(Rejection.INVALID_EVENT);return}
+            if(t<last){reject(Rejection.OUT_OF_ORDER);return};last=t
             val body=match.groupValues[3]
             when(match.groupValues[2]){
                 "EVENT" -> when(body){
-                    "SPP_CONNECTED" -> if(connected || exchange!=null)bad=true else connected=true
-                    "TX_OK" -> if(exchange==null || txOk)bad=true else txOk=true
-                    else -> bad=true
+                    "SPP_CONNECTED" -> if(connected || exchange!=null)reject(Rejection.DUPLICATE_EVENT) else connected=true
+                    "TX_OK" -> if(txOk)reject(Rejection.DUPLICATE_EVENT) else if(exchange==null)reject(Rejection.UNEXPECTED_REQUEST) else txOk=true
+                    else -> reject(Rejection.INVALID_EVENT)
                 }
                 "TX_ATTEMPT" -> {
                     val key=keys().getOrNull(observations.size)
                     val expected=key?.command?.plus("\r")?.toByteArray(Charsets.US_ASCII)
                     val actual=decode(body)
-                    if(!connected || exchange!=null || expected==null || actual==null || !expected.contentEquals(actual)){
-                        bad=true;return
+                    if(!connected){reject(Rejection.NO_LINK);return}
+                    if(exchange!=null || expected==null || actual==null || !expected.contentEquals(actual)){
+                        reject(Rejection.UNEXPECTED_REQUEST);return
                     }
                     sentAt=t;txOk=false
                     exchange=AutocomMetadataExchange(AutocomMetadataDriver.TIMEOUT_MS).also{it.begin(key!!,t)}
@@ -59,24 +81,39 @@ internal object AutocomFieldJournalReview {
                 "RX" -> {
                     val e=exchange
                     val bytes=decode(body)
-                    if(!connected || !txOk || e==null || bytes==null || t-sentAt>=AutocomMetadataDriver.TIMEOUT_MS){
-                        bad=true;return
-                    }
+                    if(!connected){reject(Rejection.NO_LINK);return}
+                    if(e==null){reject(Rejection.UNSOLICITED_RESPONSE);return}
+                    if(!txOk){reject(Rejection.MISSING_TX_CONFIRMATION);return}
+                    if(bytes==null){reject(Rejection.MALFORMED_RESPONSE);return}
+                    if(t-sentAt>=AutocomMetadataDriver.TIMEOUT_MS){reject(Rejection.RESPONSE_TIMEOUT);return}
                     e.feed(bytes,t)
                     val snap=e.snapshot()
                     when(snap.state){
                         ExchangeState.WAITING -> Unit
                         ExchangeState.COMPLETE -> {
-                            val o=snap.observation?:run{bad=true;return}
+                            val o=snap.observation?:run{reject(Rejection.UNEXPECTED_REPLY);return}
                             observations.add(o);exchange=null;txOk=false
                         }
-                        else -> bad=true
+                        else -> reject(when(snap.failure){
+                            ExchangeFailure.TIMEOUT -> Rejection.RESPONSE_TIMEOUT
+                            ExchangeFailure.MALFORMED,ExchangeFailure.EXTRA_DATA -> Rejection.MALFORMED_RESPONSE
+                            else -> Rejection.UNEXPECTED_REPLY
+                        })
                     }
                 }
                 "END" -> {
                     ended=true
-                    if(body.substringBefore(' ')!="SPP_CONNECTED" || !connected ||
-                        exchange!=null || observations.size!=keys().size)bad=true
+                    when(body.substringBefore(' ')){
+                        "CANCELLED" -> reject(Rejection.CANCELLED)
+                        "FAILED" -> reject(Rejection.FAILED)
+                        "SPP_CONNECTED" -> when {
+                            !connected -> reject(Rejection.NO_LINK)
+                            exchange!=null && !txOk -> reject(Rejection.MISSING_TX_CONFIRMATION)
+                            exchange!=null && t-sentAt>=AutocomMetadataDriver.TIMEOUT_MS -> reject(Rejection.RESPONSE_TIMEOUT)
+                            exchange!=null || observations.size!=keys().size -> reject(Rejection.INCOMPLETE)
+                        }
+                        else -> reject(Rejection.INVALID_EVENT)
+                    }
                 }
             }
         }
@@ -87,12 +124,13 @@ internal object AutocomFieldJournalReview {
     }
     fun review(input:InputStream):Report {
         val sessions=mutableListOf<Session>()
-        var rejected=0;var skipped=0;var count=0;var total=0;var limited=false
+        val failures=mutableListOf<RejectedSession>()
+        var skipped=0;var count=0;var total=0;var limited=false
         var header=false;var state:State?=null
         fun finish(){
             val s=state?:return
-            if(!s.bad && s.mode in setOf("link","passive"))skipped++
-            else if(s.bad || !s.ended || s.mode==null)rejected++
+            if(s.failure==null && s.mode in setOf("link","passive"))skipped++
+            else if(s.failure!=null || !s.ended || s.mode==null)failures.add(RejectedSession(count,s.failure?:Rejection.INCOMPLETE))
             else sessions.add(Session(s.mode!!,s.observations.toList()))
             state=null
         }
@@ -117,8 +155,8 @@ internal object AutocomFieldJournalReview {
             else if(row.size()>=MAX_LINE){limited=true;break}
             else row.write(n)
         }
-        if(limited)return Report(emptyList(),rejected,skipped,true)
+        if(limited)return Report(emptyList(),failures.size,skipped,true)
         finish()
-        return Report(sessions,rejected,skipped,!header)
+        return Report(sessions,failures.size,skipped,!header,failures.toList())
     }
 }
