@@ -43,11 +43,25 @@ export function miniPublishedRelease(env:NodeJS.ProcessEnv=process.env){
   if(!Number.isSafeInteger(code)||code<1||code>2147483647||! /^[A-Za-z0-9._-]{1,48}$/.test(name)||env.MINI_RELEASE_PUBLISHED!=='true')return {available:false as const};
   return {available:true as const,versionCode:code,versionName:name,packageName:'ru.traksos.minidiagnostic',url:'https://www.rustore.ru/catalog/app/ru.traksos.minidiagnostic'};
 }
+// Separate owner-controlled pilot channel. The actual APK must be signed with
+// the stable pilot certificate, verified and published to this immutable path
+// before setting the flag. No credentials or commercial licensing in metadata.
+export function miniPilotRelease(env:NodeJS.ProcessEnv=process.env){
+ const raw=env.MINI_PILOT_VERSION_CODE??'',code=Number(raw),name=env.MINI_PILOT_VERSION_NAME??'';
+ const sha256=env.MINI_PILOT_APK_SHA256??'',signerSha256=env.MINI_PILOT_SIGNER_SHA256??'';
+ const size=Number(env.MINI_PILOT_APK_BYTES??'');
+ if(env.MINI_PILOT_PUBLISHED!=='true'||! /^[1-9][0-9]{0,9}$/.test(raw)||!Number.isSafeInteger(code)||code>2147483647||
+ ! /^[A-Za-z0-9._-]{1,48}$/.test(name)||! /^[0-9a-f]{64}$/.test(sha256)||! /^[0-9a-f]{64}$/.test(signerSha256)||
+ !Number.isSafeInteger(size)||size<1||size>200*1024*1024)return {available:false as const};
+ return {available:true as const,channel:'pilot' as const,versionCode:code,versionName:name,packageName:'ru.traksos.minidiagnostic',
+  path:'/downloads/mini/pilot/'+code+'/traksos-mini.apk',sha256,signerSha256,size};
+}
 const hash=(v:string)=>createHash('sha256').update(v).digest('hex');
 export function registerMiniResearch(r:Router,db:Db){
   registerMiniDisplayResearch(r,db,()=>config.sandboxInstance);
   registerMiniReview(r,db,v=>parse(miniEvent,v),()=>miniPublishedRelease(),()=>config.sandboxInstance);
   r.get('/api/mini/release',false,()=>config.sandboxInstance?{available:false}:miniPublishedRelease());
+  r.get('/api/mini/pilot-release',false,()=>config.sandboxInstance?{available:false}:miniPilotRelease());
   r.post('/api/admin/mini-research/keys',['admin'],async()=>{
     if(config.sandboxInstance)throw forbidden('Mini research disabled in sandbox');
     const token=randomBytes(32).toString('hex'),id=randomUUID();
