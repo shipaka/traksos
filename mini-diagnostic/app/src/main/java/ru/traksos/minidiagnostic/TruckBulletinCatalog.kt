@@ -6,6 +6,8 @@ enum class BulletinFamily(val title: String, val scope: String) {
     VOLVO_US17_US20("Volvo SCR US17–US20","Северная Америка, экологические исполнения US17–US20."),
     VOLVO_ISHIFT_CD("Volvo I-Shift C/D","Североамериканский бюллетень 431-001, 11.2016; смешанные поколения C/D."),
     PACCAR_MX_NA("PACCAR MX-11 / MX-13","Бюллетень Kenworth E153, 2016, североамериканская комплектация; не переносить автоматически на DAF."),
+    PACCAR_TX_T024("PACCAR TX-12/TX-18 — T024","Kenworth/Peterbilt Северная Америка, MY2025–2026, контроллер A5, TCM R5.5; бюллетень T024, редакция 15.06.2026. Сверить VIN, дату выпуска и версию ПО. Не DAF/ZF."),
+    DETROIT_ACM3_24CSA08("Detroit ACM3 — 24CSA-08","Североамериканские грузовики MY2025, выпущенные в 2024, ACM3 SW 10.54.3.0; бюллетень апреля 2024. Не европейский Actros."),
     DETROIT_ACM_EPA10("Detroit ACM EPA10","Североамериканское исполнение EPA10; не европейский Actros."),
     DETROIT_MCM_GHG17("Detroit MCM GHG17","Североамериканская тяжёлая платформа GHG17."),
     DETROIT_CPC_GHG17("Detroit CPC GHG17","Североамериканская тяжёлая платформа GHG17."),
@@ -21,7 +23,7 @@ enum class BulletinFamily(val title: String, val scope: String) {
     YAMZ_EDC17_CAN("ЯМЗ-534 — EDC17, сеть CAN","Вторичный справочник; сверить ПО и точную комплектацию. U-код + SPN/FMI, не EDC7."),
     MB_LEGACY_GS("Mercedes-Benz GS/EPS — старый формат","Предварительная таблица Actros/Axor/Atego; только четырёхзначный код блока GS. Не переносить на PowerShift/TСM новых поколений без заводской сверки."),
     CUMMINS_J1939_IK1200101("Cummins B6.7 / L9 / X15 / ISX — IK1200101","Ред. 19, 03.07.2024, перечисленные исполнения EPA 2010/2013/2017/2021/2024 и Euro 4/5. Требуется SA 0, полный SPN/FMI."),
-    ALLISON_3000_4000_GEN5_6("Allison 3000/4000 — 5/6 поколения","OM8491EN, таблица 6-2, стр. 119–124; P/C-коды. Проверять комплектацию и поколение управления, не переносить на WTEC III или 1000/2000."),
+    ALLISON_3000_4000_GEN5_6("Allison 3000/4000 — 5/6 поколения","OM8491EN, таблица 6-2, стр. 119–131; P/C/U-коды. Проверять комплектацию и поколение управления, не переносить на WTEC III или 1000/2000."),
     DAF_AS_TRONIC_DAVIE_XD("DAF / ZF AS Tronic — DAVIE XD","Копия DAVIE XD, © 200438, раздел AS Tronic, стр. 1-2–1-13. Только исходные номера из таблицы; не SPN/FMI без подтверждения. Не TraXon или MAN."),
     DAF_ZF_INTARDER_EST42("DAF / ZF Intarder EST42 — DAVIE XD","Копия DAVIE XD, © 200438, раздел 15, стр. 1-2–1-6. Полный составной код с дефисом; не универсальный SPN/FMI."),
     MAN_STONERIDGE_BASELINE_HIGHLINE("MAN Stoneridge Baseline/Highline","Вторичный справочник техцентра. SPN на панели в пятизначном формате + FMI; не переносить значения FMI на другие ЭБУ или версии ПО."),
@@ -63,6 +65,13 @@ object TruckBulletinCatalog {
     private const val WEICHAI="https://createk-center.ru/skhemy/shacman/kody-dvigatel-weichai"
     private const val SINOTRUK="https://www.cphtc.com/en/sys-nd/1585.html"
     val entries=listOf(
+        TruckBulletinCode(BulletinFamily.PACCAR_TX_T024,"FC 215 SPN 37 FMI 0","Датчик давления воздуха на входе КПП. Для указанной версии TCM проверить применимость T024 и обратиться к заводской процедуре; код не доказывает неисправность самого датчика.","https://static.nhtsa.gov/odi/tsbs/2026/MC-11033925-0001.pdf"),
+        TruckBulletinCode(BulletinFamily.PACCAR_TX_T024,"FC 215 SPN 37 FMI 1","Датчик давления воздуха на входе КПП. Для указанной версии TCM проверить применимость T024 и обратиться к заводской процедуре; код не доказывает неисправность самого датчика.","https://static.nhtsa.gov/odi/tsbs/2026/MC-11033925-0001.pdf"),
+        TruckBulletinCode(BulletinFamily.PACCAR_TX_T024,"FC 215 SPN 37 FMI 2","Датчик давления воздуха на входе КПП. Для указанной версии TCM проверить применимость T024 и обратиться к заводской процедуре; код не доказывает неисправность самого датчика.","https://static.nhtsa.gov/odi/tsbs/2026/MC-11033925-0001.pdf"),
+        TruckBulletinCode(BulletinFamily.PACCAR_TX_T024,"FC 215 SPN 37 FMI 10","Датчик давления воздуха на входе КПП. Для указанной версии TCM проверить применимость T024 и обратиться к заводской процедуре; код не доказывает неисправность самого датчика.","https://static.nhtsa.gov/odi/tsbs/2026/MC-11033925-0001.pdf"),
+        TruckBulletinCode(BulletinFamily.PACCAR_TX_T024,"FC 215 SPN 37 FMI 18","Датчик давления воздуха на входе КПП. Для указанной версии TCM проверить применимость T024 и обратиться к заводской процедуре; код не доказывает неисправность самого датчика.","https://static.nhtsa.gov/odi/tsbs/2026/MC-11033925-0001.pdf"),
+        TruckBulletinCode(BulletinFamily.PACCAR_TX_T024,"FC 215 SPN 37 FMI 21","Датчик давления воздуха на входе КПП. Для указанной версии TCM проверить применимость T024 и обратиться к заводской процедуре; код не доказывает неисправность самого датчика.","https://static.nhtsa.gov/odi/tsbs/2026/MC-11033925-0001.pdf"),
+        TruckBulletinCode(BulletinFamily.DETROIT_ACM3_24CSA08,"SPN 3711 FMI 31","Низкая температура на входе DOC. Для SW 10.54.3.0 возможна чрезмерная частота проверки программой; сверить заводскую диагностику до замены компонентов.","https://static.nhtsa.gov/odi/tsbs/2024/MC-10253854-0001.pdf"),
         TruckBulletinCode(BulletinFamily.VOLVO_US17_US20,"P207F-00","Контроль качества реагента DEF.",VOLVO_SCR),
         TruckBulletinCode(BulletinFamily.VOLVO_US17_US20,"P20EE-00","Недостаточная эффективность снижения NOx катализатором SCR, ряд 1.",VOLVO_SCR),
         TruckBulletinCode(BulletinFamily.VOLVO_ISHIFT_CD,"MID 130 PID 160 FMI 1","Несогласованные частоты вращения главного и промежуточного валов и скорость автомобиля; возможна несовместимость компонентов C/D.",VOLVO_TRANS),
