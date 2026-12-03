@@ -18,6 +18,8 @@ export function registerPlatformStaffCabinetPilotRoutes(r:Router,db:Db,requested
   if(!enabled)return false;
   const signal=(a:string,b:string)=>notifier.live([a,b],{type:'platform_staff_cabinet'});
   r.get(root+'/manage',true,(c:AuthedCtx)=>service.list(actor(c),parseStaffDirectoryQuery(c.query)));
+  r.get(root+'/manage/summary',true,(c:AuthedCtx)=>{noQuery(c);return service.ownerOverview(actor(c));});
+  r.get(root+'/manage/:id/history',true,(c:AuthedCtx)=>{noQuery(c);return service.ownerHistory(actor(c),parse(id,c.params.id));});
   r.post(root+'/invite',true,async(c:AuthedCtx)=>{
     noQuery(c);
     const b=parse(z.object({phone:z.string().min(7).max(30),role}).strict(),c.body);
