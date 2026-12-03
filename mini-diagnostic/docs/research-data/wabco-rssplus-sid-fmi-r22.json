@@ -1,0 +1,414 @@
+{
+  "schema": 1,
+  "kind": "research_observations_not_import",
+  "source": "https://www.wabco-customercentre.com/catalog/docs/mm0888_web.pdf",
+  "edition": "MM0888 03.2020",
+  "scope": {
+    "make": "WABCO",
+    "ecu": "RSSplus trailer ABS",
+    "variant": "2S/2M or 4S/2M",
+    "region": "North American",
+    "namespace": "displayed SID/FMI; transport unverified"
+  },
+  "status": "candidate",
+  "records": [
+    {
+      "sid": 3,
+      "fmi": 11,
+      "page": 45,
+      "component": "Датчик скорости c",
+      "description": "Аномальные колебания скорости"
+    },
+    {
+      "sid": 3,
+      "fmi": 12,
+      "page": 45,
+      "component": "Датчик скорости c",
+      "description": "Ошибка программного прерывания"
+    },
+    {
+      "sid": 3,
+      "fmi": 13,
+      "page": 45,
+      "component": "Датчик скорости c",
+      "description": "Нарушена характеристика сигнала"
+    },
+    {
+      "sid": 4,
+      "fmi": 1,
+      "page": 45,
+      "component": "Датчик скорости d",
+      "description": "Слабый сигнал"
+    },
+    {
+      "sid": 4,
+      "fmi": 2,
+      "page": 45,
+      "component": "Датчик скорости d",
+      "description": "Несогласованная скорость"
+    },
+    {
+      "sid": 4,
+      "fmi": 3,
+      "page": 46,
+      "component": "Датчик скорости d",
+      "description": "Высокое напряжение / замыкание на питание"
+    },
+    {
+      "sid": 4,
+      "fmi": 4,
+      "page": 46,
+      "component": "Датчик скорости d",
+      "description": "Низкое напряжение / замыкание на массу"
+    },
+    {
+      "sid": 4,
+      "fmi": 5,
+      "page": 46,
+      "component": "Датчик скорости d",
+      "description": "Прерван сигнал / обрыв"
+    },
+    {
+      "sid": 4,
+      "fmi": 6,
+      "page": 46,
+      "component": "Датчик скорости d",
+      "description": "Повышенный ток / замыкание"
+    },
+    {
+      "sid": 4,
+      "fmi": 7,
+      "page": 47,
+      "component": "Датчик скорости d",
+      "description": "Нарушение сигнала импульсного кольца"
+    },
+    {
+      "sid": 4,
+      "fmi": 8,
+      "page": 47,
+      "component": "Датчик скорости d",
+      "description": "Чрезмерное проскальзывание"
+    },
+    {
+      "sid": 4,
+      "fmi": 10,
+      "page": 47,
+      "component": "Датчик скорости d",
+      "description": "Нестабильный сигнал"
+    },
+    {
+      "sid": 4,
+      "fmi": 11,
+      "page": 47,
+      "component": "Датчик скорости d",
+      "description": "Аномальные колебания скорости"
+    },
+    {
+      "sid": 4,
+      "fmi": 12,
+      "page": 47,
+      "component": "Датчик скорости d",
+      "description": "Ошибка программного прерывания"
+    },
+    {
+      "sid": 4,
+      "fmi": 13,
+      "page": 48,
+      "component": "Датчик скорости d",
+      "description": "Нарушена характеристика сигнала"
+    },
+    {
+      "sid": 5,
+      "fmi": 1,
+      "page": 48,
+      "component": "Датчик скорости e",
+      "description": "Слабый сигнал"
+    },
+    {
+      "sid": 5,
+      "fmi": 2,
+      "page": 48,
+      "component": "Датчик скорости e",
+      "description": "Несогласованная скорость"
+    },
+    {
+      "sid": 5,
+      "fmi": 3,
+      "page": 48,
+      "component": "Датчик скорости e",
+      "description": "Высокое напряжение / замыкание на питание"
+    },
+    {
+      "sid": 5,
+      "fmi": 4,
+      "page": 48,
+      "component": "Датчик скорости e",
+      "description": "Низкое напряжение / замыкание на массу"
+    },
+    {
+      "sid": 5,
+      "fmi": 5,
+      "page": 49,
+      "component": "Датчик скорости e",
+      "description": "Прерван сигнал / обрыв"
+    },
+    {
+      "sid": 5,
+      "fmi": 6,
+      "page": 49,
+      "component": "Датчик скорости e",
+      "description": "Повышенный ток / замыкание"
+    },
+    {
+      "sid": 5,
+      "fmi": 7,
+      "page": 49,
+      "component": "Датчик скорости e",
+      "description": "Нарушение сигнала импульсного кольца"
+    },
+    {
+      "sid": 5,
+      "fmi": 8,
+      "page": 49,
+      "component": "Датчик скорости e",
+      "description": "Чрезмерное проскальзывание"
+    },
+    {
+      "sid": 5,
+      "fmi": 10,
+      "page": 50,
+      "component": "Датчик скорости e",
+      "description": "Нестабильный сигнал"
+    },
+    {
+      "sid": 5,
+      "fmi": 11,
+      "page": 50,
+      "component": "Датчик скорости e",
+      "description": "Аномальные колебания скорости"
+    },
+    {
+      "sid": 5,
+      "fmi": 12,
+      "page": 50,
+      "component": "Датчик скорости e",
+      "description": "Ошибка программного прерывания"
+    },
+    {
+      "sid": 5,
+      "fmi": 13,
+      "page": 50,
+      "component": "Датчик скорости e",
+      "description": "Нарушена характеристика сигнала"
+    },
+    {
+      "sid": 6,
+      "fmi": 1,
+      "page": 51,
+      "component": "Датчик скорости f",
+      "description": "Слабый сигнал"
+    },
+    {
+      "sid": 6,
+      "fmi": 2,
+      "page": 51,
+      "component": "Датчик скорости f",
+      "description": "Несогласованная скорость"
+    },
+    {
+      "sid": 6,
+      "fmi": 3,
+      "page": 51,
+      "component": "Датчик скорости f",
+      "description": "Высокое напряжение / замыкание на питание"
+    },
+    {
+      "sid": 6,
+      "fmi": 4,
+      "page": 51,
+      "component": "Датчик скорости f",
+      "description": "Низкое напряжение / замыкание на массу"
+    },
+    {
+      "sid": 6,
+      "fmi": 5,
+      "page": 51,
+      "component": "Датчик скорости f",
+      "description": "Прерван сигнал / обрыв"
+    },
+    {
+      "sid": 6,
+      "fmi": 6,
+      "page": 52,
+      "component": "Датчик скорости f",
+      "description": "Повышенный ток / замыкание"
+    },
+    {
+      "sid": 6,
+      "fmi": 7,
+      "page": 52,
+      "component": "Датчик скорости f",
+      "description": "Нарушение сигнала импульсного кольца"
+    },
+    {
+      "sid": 6,
+      "fmi": 8,
+      "page": 52,
+      "component": "Датчик скорости f",
+      "description": "Чрезмерное проскальзывание"
+    },
+    {
+      "sid": 6,
+      "fmi": 10,
+      "page": 52,
+      "component": "Датчик скорости f",
+      "description": "Нестабильный сигнал"
+    },
+    {
+      "sid": 6,
+      "fmi": 11,
+      "page": 53,
+      "component": "Датчик скорости f",
+      "description": "Аномальные колебания скорости"
+    },
+    {
+      "sid": 6,
+      "fmi": 12,
+      "page": 53,
+      "component": "Датчик скорости f",
+      "description": "Ошибка программного прерывания"
+    },
+    {
+      "sid": 6,
+      "fmi": 13,
+      "page": 53,
+      "component": "Датчик скорости f",
+      "description": "Нарушена характеристика сигнала"
+    },
+    {
+      "sid": 7,
+      "fmi": 3,
+      "page": 53,
+      "component": "Внешний модулятор ABS",
+      "description": "Высокое напряжение / замыкание на питание"
+    },
+    {
+      "sid": 7,
+      "fmi": 4,
+      "page": 54,
+      "component": "Внешний модулятор ABS",
+      "description": "Низкое напряжение / замыкание на массу"
+    },
+    {
+      "sid": 7,
+      "fmi": 5,
+      "page": 54,
+      "component": "Внешний модулятор ABS",
+      "description": "Обрыв цепи"
+    },
+    {
+      "sid": 7,
+      "fmi": 6,
+      "page": 54,
+      "component": "Внешний модулятор ABS",
+      "description": "Повышенный ток / замыкание на массу"
+    },
+    {
+      "sid": 9,
+      "fmi": 3,
+      "page": 54,
+      "component": "Внутренний модулятор H2",
+      "description": "Высокое напряжение / замыкание на питание"
+    },
+    {
+      "sid": 9,
+      "fmi": 4,
+      "page": 54,
+      "component": "Внутренний модулятор H2",
+      "description": "Низкое напряжение / замыкание на массу"
+    },
+    {
+      "sid": 9,
+      "fmi": 5,
+      "page": 55,
+      "component": "Внутренний модулятор H2",
+      "description": "Обрыв цепи"
+    },
+    {
+      "sid": 9,
+      "fmi": 6,
+      "page": 55,
+      "component": "Внутренний модулятор H2",
+      "description": "Повышенный ток / замыкание на массу"
+    },
+    {
+      "sid": 9,
+      "fmi": 11,
+      "page": 55,
+      "component": "Внутренний модулятор H2",
+      "description": "Неисправность цепи"
+    },
+    {
+      "sid": 10,
+      "fmi": 3,
+      "page": 55,
+      "component": "Внутренний модулятор H1",
+      "description": "Высокое напряжение / замыкание на питание"
+    },
+    {
+      "sid": 10,
+      "fmi": 4,
+      "page": 55,
+      "component": "Внутренний модулятор H1",
+      "description": "Низкое напряжение / замыкание на массу"
+    },
+    {
+      "sid": 10,
+      "fmi": 5,
+      "page": 55,
+      "component": "Внутренний модулятор H1",
+      "description": "Обрыв цепи"
+    },
+    {
+      "sid": 10,
+      "fmi": 6,
+      "page": 55,
+      "component": "Внутренний модулятор H1",
+      "description": "Повышенный ток / замыкание на массу"
+    },
+    {
+      "sid": 10,
+      "fmi": 11,
+      "page": 55,
+      "component": "Внутренний модулятор H1",
+      "description": "Неисправность цепи"
+    },
+    {
+      "sid": 58,
+      "fmi": 3,
+      "page": 56,
+      "component": "Внешний модулятор ABS (резервирование)",
+      "description": "Высокое напряжение / замыкание на питание"
+    },
+    {
+      "sid": 58,
+      "fmi": 4,
+      "page": 56,
+      "component": "Внешний модулятор ABS (резервирование)",
+      "description": "Низкое напряжение / замыкание на массу"
+    },
+    {
+      "sid": 58,
+      "fmi": 5,
+      "page": 56,
+      "component": "Внешний модулятор ABS (резервирование)",
+      "description": "Обрыв цепи"
+    }
+  ],
+  "warnings": [
+    "Only pairs explicitly read from images of printed pp45–56; no invented combinations.",
+    "Displayed SID/FMI, actual transport and MID unverified; not J1939 SPN.",
+    "No repair procedures, no publication until rights and applicability review.",
+    "Do not generalize to TEBS D/E."
+  ]
+}
