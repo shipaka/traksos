@@ -25,7 +25,8 @@ async function main(){
   const root=await realpath(resolve(cwd,'..'));
   const rel=relative(root,keyReal);
   if(rel===''||(!rel.startsWith('..'+requireSeparator())&&rel!=='..'&&!isAbsolute(rel)))throw Error('Keep private signing key outside repository');
-  const raw=await boundedFile(snapshot,MINI_REFERENCE_MAX_BYTES);
+  const snapshotPath=resolve(process.env.INIT_CWD || cwd,snapshot);
+  const raw=await boundedFile(snapshotPath,MINI_REFERENCE_MAX_BYTES);
   const key=await boundedFile(keyReal,65536);
   try{
     const r=signRepairSnapshot(raw,Number(versionText),key,process.env.MINI_REPAIR_SIGNING_PASSPHRASE);

@@ -130,7 +130,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: traksos-mini-reference-research
-          path: mini-diagnostic/app/build/exports/mini-reference-v*
+          path: mini-diagnostic/app/build/exports/mini-reference-*
           if-no-files-found: error
           retention-days: 7
   bench-firmware:
