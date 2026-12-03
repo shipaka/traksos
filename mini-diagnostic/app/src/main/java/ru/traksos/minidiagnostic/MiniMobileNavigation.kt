@@ -13,7 +13,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
 internal enum class MiniMobileTab(val title:String) {
-    DIAGNOSTICS("Диагностика"), HISTORY("История"), SETTINGS("Настройки")
+    HOME("Главная"), DIAGNOSTICS("Диагностика"), HISTORY("История"), SETTINGS("Настройки")
 }
 internal enum class MiniMobileStep { ADAPTER, VEHICLE, SYSTEM, FUNCTIONS, DETAIL }
 internal enum class MiniDiagnosticFunction(val title:String,val subtitle:String,val icon:String) {
@@ -46,6 +46,13 @@ internal fun MiniNavIcon(tab:MiniMobileTab){
     Canvas(Modifier.size(24.dp)){
         val w=size.width; val h=size.height; val stroke=2.dp.toPx()
         when(tab){
+            MiniMobileTab.HOME -> {
+                drawLine(color,Offset(w*.10f,h*.48f),Offset(w*.5f,h*.12f),stroke)
+                drawLine(color,Offset(w*.5f,h*.12f),Offset(w*.90f,h*.48f),stroke)
+                drawLine(color,Offset(w*.20f,h*.41f),Offset(w*.20f,h*.86f),stroke)
+                drawLine(color,Offset(w*.20f,h*.86f),Offset(w*.80f,h*.86f),stroke)
+                drawLine(color,Offset(w*.80f,h*.86f),Offset(w*.80f,h*.41f),stroke)
+            }
             MiniMobileTab.DIAGNOSTICS -> {
                 drawRoundRect(color,topLeft=Offset(w*.12f,h*.12f),size=Size(w*.76f,h*.76f),cornerRadius=androidx.compose.ui.geometry.CornerRadius(w*.15f),style=Stroke(stroke))
                 val pts=listOf(Offset(w*.22f,h*.55f),Offset(w*.38f,h*.55f),Offset(w*.48f,h*.30f),Offset(w*.60f,h*.70f),Offset(w*.78f,h*.45f))
@@ -152,6 +159,52 @@ internal fun MiniFunctionStatus(fn:MiniDiagnosticFunction){
             Text(fn.title,style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
             Text("Живой сеанс ЭБУ не открыт",color=MaterialTheme.colorScheme.primary)
             Text(explanation)
+        }
+    }
+}
+
+@Composable
+internal fun MiniHomeDashboard(vehicle:String?,onDiagnostics:()->Unit,onHistory:()->Unit,onSettings:()->Unit){
+    Text("Mini Diagnostic",style=MaterialTheme.typography.headlineSmall,fontWeight=FontWeight.Bold)
+    Card(Modifier.fillMaxWidth()){
+        Column(Modifier.padding(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
+            Text(vehicle ?: "Техника не выбрана",style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
+            Text("Диагностика грузовиков и прицепов")
+            Button(onClick=onDiagnostics,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text("Открыть диагностику")}
+        }
+    }
+    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(10.dp)){
+        OutlinedCard(onClick=onHistory,modifier=Modifier.weight(1f).heightIn(min=116.dp)){
+            Column(Modifier.padding(14.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
+                MiniNavIcon(MiniMobileTab.HISTORY)
+                Text("История",fontWeight=FontWeight.Bold)
+                Text("Отчёты и записи",style=MaterialTheme.typography.bodySmall)
+            }
+        }
+        OutlinedCard(onClick=onSettings,modifier=Modifier.weight(1f).heightIn(min=116.dp)){
+            Column(Modifier.padding(14.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
+                MiniNavIcon(MiniMobileTab.SETTINGS)
+                Text("Настройки",fontWeight=FontWeight.Bold)
+                Text("Адаптер и офлайн-база",style=MaterialTheme.typography.bodySmall)
+            }
+        }
+    }
+}
+@Composable
+internal fun MiniSystemTiles(kind:VehicleKind,maker:String?,enabled:Boolean,onSelect:(TruckSystem)->Unit){
+    MiniMobileFlow.systems(kind).chunked(2).forEach{pair->
+        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(10.dp)){
+            pair.forEach{system->
+                OutlinedCard(onClick={onSelect(system)},enabled=enabled,modifier=Modifier.weight(1f).heightIn(min=104.dp)){
+                    Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(6.dp)){
+                        MiniFunctionIcon(if(system==TruckSystem.ENGINE || system==TruckSystem.TRANSMISSION)
+                            MiniDiagnosticFunction.PARAMETERS else MiniDiagnosticFunction.IDENTITY)
+                        Text(system.title,fontWeight=FontWeight.Bold)
+                        MiniOemBlockLabels.hint(maker,system)?.let{Text(it,style=MaterialTheme.typography.bodySmall)}
+                    }
+                }
+            }
+            if(pair.size==1)Spacer(Modifier.weight(1f))
         }
     }
 }
