@@ -17,6 +17,13 @@ require(hasReleaseSigning || signingValues.all { it == null }) {
 }
 val miniResearchBase = providers.environmentVariable("TRAKSOS_MINI_API_URL").orNull.orEmpty().trimEnd('/')
 require(miniResearchBase.isEmpty() || (URI(miniResearchBase).let { it.scheme == "https" && it.host != null && it.userInfo == null && it.query == null && it.fragment == null && (it.path.isEmpty() || it.path == "/") })) { "Mini API must be an HTTPS origin" }
+val pilotBuild = providers.environmentVariable("TRAKSOS_MINI_PILOT_BUILD").orNull=="true"
+if(pilotBuild){
+    require(hasReleaseSigning) {"Pilot releases require the persistent private APK signing configuration"}
+    require(miniResearchBase.isNotBlank()) {"Pilot release requires the HTTPS update origin"}
+    require((providers.environmentVariable("TRAKSOS_MINI_VERSION_CODE").orNull?.toIntOrNull() ?: 0)>0) {"Pilot versionCode must be explicitly assigned"}
+    require(!providers.environmentVariable("TRAKSOS_MINI_VERSION_NAME").orNull.isNullOrBlank()) {"Pilot versionName must be explicit"}
+}
 android {
     namespace = "ru.traksos.minidiagnostic"
     compileSdk = 35
@@ -27,7 +34,7 @@ android {
         versionCode = providers.environmentVariable("TRAKSOS_MINI_VERSION_CODE").orNull?.toInt() ?: 2
         versionName = providers.environmentVariable("TRAKSOS_MINI_VERSION_NAME").orNull ?: "0.2-demo"
         buildConfigField("String", "MINI_API_URL", "\""+miniResearchBase+"\"")
-        buildConfigField("boolean", "MINI_PILOT_BUILD", (providers.environmentVariable("TRAKSOS_MINI_PILOT_BUILD").orNull=="true").toString())
+        buildConfigField("boolean", "MINI_PILOT_BUILD", pilotBuild.toString())
     }
     signingConfigs {
         if (hasReleaseSigning) create("privateRelease") {
