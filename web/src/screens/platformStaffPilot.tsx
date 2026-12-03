@@ -1,5 +1,6 @@
 import {useEffect,useLayoutEffect,useRef,useState} from 'react';
-import {get,post,getToken,onEvent} from '../api.ts';
+import {get,post,getToken,onEvent,ApiError} from '../api.ts';
+import {staffCommandRequest,staffCommandReceipt,staffCommandFailure,staffCommandMessages,type StaffCommand,type StaffCommandOutcome} from './platformStaffCommandView.ts';
 import {usePrivateRead} from './privateRead20261124.ts';
 import {decodeStaffDiscovery,decodeStaffDirectory,decodeStaffReport,staffDirectoryPath,type StaffRole,type StaffState,type DirectoryFilter,type Assignment,type Discovery} from './platformStaffView.ts';
 import {PlatformStaffOwnerOverview,PlatformStaffAssignmentHistory} from './platformStaffOwnerOverview.tsx';
@@ -46,15 +47,30 @@ function Session({token}:{token:string}){
   const [navigation,setNavigation]=useState<Navigation>(initialNavigation);
   // A refresh remounts Desk to discard all private data. The command gate
   // belongs to the enclosing session, so a remount cannot start a second POST.
-  const [busy,setBusy]=useState(false),commandLock=useRef(false),sessionAlive=useRef(true);
-  const beginCommand=()=>{
-    if(!sessionAlive.current||commandLock.current||getToken()!==token||document.visibilityState==='hidden'||!navigator.onLine)return false;
-    commandLock.current=true;setBusy(true);return true;
+  const [busy,setBusy]=useState(false),[outcome,setOutcome]=useState<StaffCommandOutcome|null>(null);
+  const commandLock=useRef(false),sessionAlive=useRef(true),invalidated=useRef(false);
+  const current=()=>sessionAlive.current&&!invalidated.current&&getToken()===token;
+  const run=async(command:StaffCommand)=>{
+    if(!current()||commandLock.current||document.visibilityState==='hidden'||!navigator.onLine)return;
+    commandLock.current=true;setBusy(true);setOutcome(null);
+    let result:StaffCommandOutcome='uncertain';
+    try{
+      const req=staffCommandRequest(command);
+      result=staffCommandReceipt(command,await post<unknown>(root+req.path,req.body));
+    }catch(e){result=staffCommandFailure(e instanceof ApiError?e.status:undefined);}
+    finally{
+      commandLock.current=false;
+      if(current()){
+        setBusy(false);setOutcome(result);
+        if(command.kind==='invite'&&result==='invited')setNavigation(initialNavigation);
+        // Read again even for ambiguous receipts; never automatically repeat POST.
+        setEpoch(v=>v+1);
+      }
+    }
   };
-  const finishCommand=()=>{commandLock.current=false;if(sessionAlive.current)setBusy(false);};
   useLayoutEffect(()=>{sessionAlive.current=true;return()=>{sessionAlive.current=false;};},[]);
   useLayoutEffect(()=>{
-    const reset=()=>setEpoch(v=>v+1),invalidate=()=>setInvalid(true);
+    const reset=()=>setEpoch(v=>v+1),invalidate=()=>{invalidated.current=true;setOutcome(null);setInvalid(true);};
     const visibility=()=>{setHidden(document.visibilityState==='hidden'||!navigator.onLine);reset();};
     const off=onEvent(e=>{if(e.type==='platform_staff_cabinet'||e.type==='connection_restored')reset();});
     for(const e of authEvents)window.addEventListener(e,invalidate);
@@ -64,20 +80,11 @@ function Session({token}:{token:string}){
       for(const e of authEvents)window.removeEventListener(e,invalidate);};
   },[]);
   if(invalid||hidden||getToken()!==token)return null;
-  return <Desk key={epoch} token={token} navigation={navigation} changeNavigation={setNavigation} busy={busy} beginCommand={beginCommand} finishCommand={finishCommand}/>;
+  return <Desk key={epoch} navigation={navigation} changeNavigation={setNavigation} busy={busy} run={run} outcome={outcome} dismissOutcome={()=>setOutcome(null)}/>;
 }
-function Desk({token,navigation,changeNavigation,busy,beginCommand,finishCommand}:{token:string;navigation:Navigation;changeNavigation:ChangeNavigation;busy:boolean;beginCommand:()=>boolean;finishCommand:()=>void}){
+type Run=(command:StaffCommand)=>Promise<void>;
+function Desk({navigation,changeNavigation,busy,run,outcome,dismissOutcome}:{navigation:Navigation;changeNavigation:ChangeNavigation;busy:boolean;run:Run;outcome:StaffCommandOutcome|null;dismissOutcome:()=>void}){
   const access=usePrivateRead(readDiscovery,'platform-staff');
-  const [error,setError]=useState('');
-  const alive=useRef(true);
-  useEffect(()=>{alive.current=true;return()=>{alive.current=false};},[]);
-  const run=async(path:string,body:unknown,refresh:()=>Promise<void>)=>{
-    if(!alive.current||getToken()!==token||!beginCommand())return;
-    setError('');
-    try{await post(root+path,body);if(alive.current&&getToken()===token)await refresh();}
-    catch(e){if(alive.current&&getToken()===token)setError(e instanceof Error?e.message:'Действие не выполнено');}
-    finally{finishCommand();}
-  };
   return <main className="stack"><a href="#/menu">‹ Меню</a><h1>Рабочее пространство TrakSOS</h1>
     <p className="note">Внутренние назначения владельца платформы. Отдельная регистрация и права администратора не предоставляются.</p>
     <button className="btn ghost" onClick={()=>void access.reload()}>Обновить доступ</button>
@@ -87,15 +94,16 @@ function Desk({token,navigation,changeNavigation,busy,beginCommand,finishCommand
       {!show(access.data)&&<p className="empty">Нет действующих назначений.</p>}
       {access.data.assignments.map(a=>a.state==='invited'?<section className="card stack" key={a.id}>
         <h2>Приглашение: {names[a.role]}</h2><p>Действует до {new Date(a.expiresAt).toLocaleString('ru-RU')}</p>
-        <button className="btn" disabled={busy} onClick={()=>void run('/'+a.id+'/accept',{},access.reload)}>Принять назначение</button>
-        <button className="btn ghost" disabled={busy} onClick={()=>{if(confirm('Отклонить это приглашение?'))void run('/'+a.id+'/end',{},access.reload);}}>Отклонить приглашение</button>
+        <button className="btn" disabled={busy} onClick={()=>void run({kind:'accept',id:a.id,role:a.role})}>Принять назначение</button>
+        <button className="btn ghost" disabled={busy} onClick={()=>{if(confirm('Отклонить это приглашение?'))void run({kind:'end',id:a.id});}}>Отклонить приглашение</button>
       </section>:a.state==='active'?<Workspace key={a.id} assignment={a} busy={busy}
-        leave={()=>void run('/'+a.id+'/end',{},access.reload)}/>:null)}
+        leave={()=>void run({kind:'end',id:a.id})}/>:null)}
     </>}
-    {error&&<p role="alert">{error}</p>}
+    {busy&&<p role="status">Отправляем действие…</p>}
+    {outcome&&access.data?.enabled&&<section className="card stack"><p role={outcome==='rejected'||outcome==='uncertain'?'alert':'status'}>{staffCommandMessages[outcome]}</p>
+      <button type="button" className="btn ghost" onClick={dismissOutcome}>Закрыть сообщение</button></section>}
   </main>;
 }
-type Run=(path:string,body:unknown,refresh:()=>Promise<void>)=>Promise<void>;
 function Manage({run,busy,navigation,changeNavigation}:{run:Run;busy:boolean;navigation:Navigation;changeNavigation:ChangeNavigation}){
   const filter:DirectoryFilter={state:navigation.state,role:navigation.role,cursor:navigation.trail[navigation.trail.length-1]};
   const path=staffDirectoryPath(root,filter);
@@ -104,11 +112,10 @@ function Manage({run,busy,navigation,changeNavigation}:{run:Run;busy:boolean;nav
   const [expanded,setExpanded]=useState<string|null>(null),[revision,setRevision]=useState(0);
   const reset=(state=navigation.state,selected=navigation.role)=>{setExpanded(null);changeNavigation({state,role:selected,trail:[null]});};
   const refresh=async()=>{setRevision(v=>v+1);await data.reload();};
-  const refreshAfterInvite=async()=>{setPhone('');reset('current',null);await refresh();};
   const formatDate=(s:string)=>new Date(s).toLocaleString('ru-RU');
   return <section className="card stack"><h2>Сотрудники платформы</h2>
     <p className="note">Назначения привязаны к личным аккаунтам. История сохраняется после прекращения доступа.</p>
-    <form className="stack" onSubmit={e=>{e.preventDefault();void run('/invite',{phone,role},refreshAfterInvite);}}>
+    <form className="stack" onSubmit={e=>{e.preventDefault();void run({kind:'invite',phone,role});}}>
       <label>Телефон существующего аккаунта<input type="tel" className="field" value={phone} onChange={e=>setPhone(e.currentTarget.value)} maxLength={30} required disabled={busy}/></label>
       <label>Должность<select className="field" value={role} disabled={busy} onChange={e=>{const v=e.currentTarget.value;if(v==='accountant'||v==='analyst'||v==='advertiser')setRole(v);}}>
         <option value="accountant">Бухгалтер</option><option value="analyst">Аналитик</option><option value="advertiser">Рекламщик</option></select></label>
@@ -134,7 +141,7 @@ function Manage({run,busy,navigation,changeNavigation}:{run:Run;busy:boolean;nav
         {a.endedAt&&<small>Завершено: {formatDate(a.endedAt)}</small>}
         <button type="button" className="btn ghost" aria-expanded={expanded===a.id} onClick={()=>setExpanded(expanded===a.id?null:a.id)}>{expanded===a.id?'Скрыть историю':'История назначения'}</button>
         {expanded===a.id&&<PlatformStaffAssignmentHistory root={root} id={a.id} role={a.role} revision={revision}/>}
-        {a.state!=='ended'&&<button className="btn ghost" disabled={busy} onClick={()=>{if(confirm('Прекратить рабочее назначение сотрудника?'))void run('/'+a.id+'/end',{},refresh);}}>{a.state==='active'?'Отозвать доступ':'Закрыть приглашение'}</button>}
+        {a.state!=='ended'&&<button className="btn ghost" disabled={busy} onClick={()=>{if(confirm('Прекратить рабочее назначение сотрудника?'))void run({kind:'end',id:a.id});}}>{a.state==='active'?'Отозвать доступ':'Закрыть приглашение'}</button>}
       </div>)}
       <div className="row">
         <button className="btn ghost" disabled={busy||navigation.trail.length===1} onClick={()=>{setExpanded(null);changeNavigation({...navigation,trail:navigation.trail.slice(0,-1)});}}>Предыдущая</button>
