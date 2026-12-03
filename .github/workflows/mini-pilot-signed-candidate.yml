@@ -1,0 +1,119 @@
+name: Mini Diagnostic — signed pilot candidate
+run-name: Mini pilot ${{ inputs.version_name }} (${{ inputs.version_code }})
+on:
+  workflow_dispatch:
+    inputs:
+      commit_sha:
+        description: Exact current main SHA, already green
+        required: true
+        type: string
+      version_code:
+        description: Strictly increasing integer (first permanent version >= 3)
+        required: true
+        type: string
+      version_name:
+        description: Version label, e.g. 0.3-pilot
+        required: true
+        type: string
+      confirmation:
+        description: Type BUILD MINI PILOT (build only, not publish)
+        required: true
+        type: string
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: mini-pilot-signing
+  cancel-in-progress: false
+jobs:
+  signed-candidate:
+    if: github.ref == 'refs/heads/main'
+    environment: mini-pilot-signing
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Validate explicit inputs
+        env:
+          SHA: ${{ inputs.commit_sha }}
+          CODE: ${{ inputs.version_code }}
+          NAME: ${{ inputs.version_name }}
+          CONFIRM: ${{ inputs.confirmation }}
+        run: |
+          set -euo pipefail
+          [[ "$SHA" =~ ^[0-9a-f]{40}$ && "$SHA" == "$GITHUB_SHA" ]]
+          [[ "$CODE" =~ ^[1-9][0-9]{0,9}$ ]]
+          (( CODE >= 3 && CODE <= 2147483647 ))
+          [[ "$NAME" =~ ^[A-Za-z0-9._-]{1,48}$ ]]
+          [[ "$CONFIRM" == 'BUILD MINI PILOT' ]]
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.commit_sha }}
+          persist-credentials: false
+      - name: Require current main and successful CI
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ inputs.commit_sha }}
+        run: |
+          set -euo pipefail
+          [[ "$(git rev-parse HEAD)" == "$SHA" ]]
+          [[ "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" == "$SHA" ]]
+          gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$SHA&per_page=100" --jq '.workflow_runs[] | {name,conclusion,status,run_started_at,event}' > "$RUNNER_TEMP/mini-ci-runs.jsonl"
+          python3 - "$RUNNER_TEMP/mini-ci-runs.jsonl" <<'PY'
+          import json,sys
+          runs=[json.loads(line) for line in open(sys.argv[1])]
+          # Require latest platform CI and Mini workflow for this SHA. PR-only
+          # jobs may not be present for a main merge commit; see the docs.
+          for name in ('Проверка','Mini Diagnostic Android demo'):
+              matches=[r for r in runs if r['name']==name and r['event'] in ('push','pull_request','workflow_dispatch')]
+              if not matches or max(matches,key=lambda r:r['run_started_at'])['conclusion']!='success':
+                  raise SystemExit('Missing successful latest check: '+name)
+          PY
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.10.2
+          cache-disabled: true
+      - name: Locate Android build tools
+        run: |
+          set -euo pipefail
+          sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          [[ -d "$sdk/build-tools" ]]
+          candidate="$(find "$sdk/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)"
+          [[ -x "$candidate/apksigner" && -x "$candidate/aapt" ]]
+          echo "$candidate" >> "$GITHUB_PATH"
+      - name: Build and verify signed APK
+        env:
+          KEYSTORE_B64: ${{ secrets.MINI_PILOT_KEYSTORE_B64 }}
+          TRAKSOS_MINI_STORE_PASSWORD: ${{ secrets.MINI_PILOT_STORE_PASSWORD }}
+          TRAKSOS_MINI_KEY_ALIAS: ${{ secrets.MINI_PILOT_KEY_ALIAS }}
+          TRAKSOS_MINI_KEY_PASSWORD: ${{ secrets.MINI_PILOT_KEY_PASSWORD }}
+          TRAKSOS_MINI_SIGNER_SHA256: ${{ vars.MINI_PILOT_SIGNER_SHA256 }}
+          TRAKSOS_MINI_REPAIR_PUBLIC_KEY: ${{ vars.MINI_REPAIR_PUBLIC_KEY }}
+          TRAKSOS_MINI_VERSION_CODE: ${{ inputs.version_code }}
+          TRAKSOS_MINI_VERSION_NAME: ${{ inputs.version_name }}
+        run: |
+          set -euo pipefail
+          umask 077
+          [[ -n "$KEYSTORE_B64" ]] || { echo 'Missing protected MINI_PILOT_KEYSTORE_B64'; exit 1; }
+          keydir="$(mktemp -d "$RUNNER_TEMP/mini-pilot-key.XXXXXX")"
+          trap 'rm -rf "$keydir"' EXIT
+          export TRAKSOS_MINI_KEYSTORE="$keydir/pilot.keystore"
+          printf '%s' "$KEYSTORE_B64" | base64 --decode > "$TRAKSOS_MINI_KEYSTORE"
+          unset KEYSTORE_B64
+          [[ -s "$TRAKSOS_MINI_KEYSTORE" ]]
+          bash mini-diagnostic/tools/prepare_pilot_release.sh "$RUNNER_TEMP/mini-pilot-candidate"
+      - name: Preserve only verified APK and manifest
+        uses: actions/upload-artifact@v4
+        with:
+          name: mini-pilot-signed-${{ inputs.version_code }}
+          path: |
+            ${{ runner.temp }}/mini-pilot-candidate/traksos-mini.apk
+            ${{ runner.temp }}/mini-pilot-candidate/manifest.json
+          if-no-files-found: error
+          retention-days: 7
+      - name: Record build-only result
+        run: |
+          echo 'Signed candidate built; not published or installed.' >> "$GITHUB_STEP_SUMMARY"
