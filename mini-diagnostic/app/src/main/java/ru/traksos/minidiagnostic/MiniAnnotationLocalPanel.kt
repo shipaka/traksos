@@ -30,6 +30,7 @@ private fun localLabel(code:MiniLocalCode)=when(code){
     MiniLocalCode.DRAFT_SAVED->"Черновик сохранён в защищённом хранилище. В очередь отправки не добавлен."
     MiniLocalCode.DRAFT_DISCARDED->"Черновик удалён с устройства."
     MiniLocalCode.NO_DRAFT->"Черновик отсутствует. Это не подтверждение отправки."
+    MiniLocalCode.SERVER_ACKNOWLEDGED->"Получено подтверждение приёма дополнения сервером."
 }
 
 // Candidate slot only. Host must supply a real private report/account and
@@ -136,7 +137,7 @@ internal fun MiniAnnotationLocalPanel(accountId:String,reportId:String,enabled:B
                                 val next=withContext(Dispatchers.IO){capture.promoteDraft(accountId,reportId,saved.operationId)}
                                 if(visible()){
                                     result=next;enrolled=next.observed;message=localLabel(next.code)
-                                    if(next.code==MiniLocalCode.QUEUED)latestQueued()
+                                    if(next.code in setOf(MiniLocalCode.QUEUED,MiniLocalCode.ALREADY_QUEUED))latestQueued()
                                 }
                             }finally{busy=false}
                         }
@@ -179,6 +180,13 @@ internal fun MiniAnnotationLocalPanel(accountId:String,reportId:String,enabled:B
                 }
                 if(r!=null&&r.observed){
                     Text("Ожидают обработки для отчёта: ${r.rows.size}. Всего в очереди: ${r.totalPending}.")
+                    Text("Подтверждения сервера на этом устройстве: ${r.confirmed.size}.")
+                    if(r.receiptHistoryIncomplete)Text("Локальная история подтверждений может быть неполной.")
+                    Text("Отсутствие подтверждения не означает, что сервер не получил дополнение.")
+                    for(receipt in r.confirmed.takeLast(10).asReversed()){
+                        Text("Принято сервером · ${receipt.operationId.takeLast(8)} · фото: ${receipt.photoCount}")
+                    }
+                    if(r.confirmed.size>10)Text("Показаны 10 последних локальных подтверждений.")
                     for((index,row) in r.rows.withIndex()){
                         Text("Дополнение ${index+1} · фото подтверждено: ${row.uploadedCount}/${row.photoCount}")
                         Text(when{
