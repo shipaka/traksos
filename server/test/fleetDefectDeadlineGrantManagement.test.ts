@@ -4,7 +4,7 @@ import type {Db} from '../src/db/index.ts';
 import {Router} from '../src/http/router.ts';
 import {registerFleetDefectDeadlineGrantManagement} from '../src/http/fleetDefectDeadlineGrantManagement.ts';
 import {defectGrantPreviewStamp} from '../src/services/fleetDefectDeadlineGrantStore.ts';
-import {decodeGrantPreview,grantIssueBody,grantManagementPath,grantRevokePath,validGrantIssueReceipt,validGrantRevokeReceipt} from '../../web/src/screens/fleetDefectDeadlineGrantManagementView.ts';
+import {decodeGrantPreview,grantIssueBody,grantManagementPath,grantRevokePath,validGrantIssueReceipt,validGrantRevokeReceipt,grantNotificationStatus} from '../../web/src/screens/fleetDefectDeadlineGrantManagementView.ts';
 const id=(n:number)=>'00000000-0000-4000-8000-'+String(n).padStart(12,'0');
 const scope={organizationId:id(1),membershipId:id(2),audience:'owner' as const};
 const cohort={...scope,actorId:id(3),ownerId:id(3),ownerMembershipId:id(2),vehicles:[{vehicleId:id(4),scopeId:null}]};
@@ -18,10 +18,13 @@ test('preview digest changes with cohort, scope and grant revision',()=>{
 test('strict preview and exact receipt, issue body carries expected digest and generation',()=>{
   const p=decodeGrantPreview(preview,scope)!;assert.ok(p);
   assert.deepEqual(grantIssueBody(p),{expectedGrantId:id(5),expectedCohortStamp:'a'.repeat(64)});
-  assert.equal(validGrantIssueReceipt({...scope,grantId:id(6),vehicleCount:1},p),true);
-  assert.equal(validGrantIssueReceipt({...scope,grantId:id(5),vehicleCount:1},p),false);
-  assert.equal(validGrantRevokeReceipt({grantId:id(5),revoked:true},p),true);
-  assert.equal(validGrantRevokeReceipt({grantId:id(9),revoked:true},p),false);
+  assert.equal(validGrantIssueReceipt({...scope,grantId:id(6),vehicleCount:1,notification:'requested'},p),true);
+  assert.equal(validGrantIssueReceipt({...scope,grantId:id(5),vehicleCount:1,notification:'requested'},p),false);
+  assert.equal(validGrantRevokeReceipt({grantId:id(5),revoked:true,notification:'unconfirmed'},p),true);
+  assert.equal(validGrantRevokeReceipt({grantId:id(9),revoked:true,notification:'requested'},p),false);
+  assert.equal(grantNotificationStatus({notification:'unconfirmed'}),'unconfirmed');
+  assert.equal(grantNotificationStatus({notification:'delivered'}),null);
+  assert.equal(validGrantIssueReceipt({...scope,grantId:id(6),vehicleCount:1},p),false);
   assert.ok(grantRevokePath(p).endsWith('/'+id(5)+'/revoke'));
 });
 test('foreign scope, truncated or duplicate preview rejected',()=>{
