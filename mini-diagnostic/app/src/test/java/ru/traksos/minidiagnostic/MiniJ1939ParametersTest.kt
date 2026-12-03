@@ -12,7 +12,7 @@ class MiniJ1939ParametersTest {
     @Test fun pressureAndMissingNotConfused(){
         val r=MiniJ1939Parameters.decode(0x18FEDB00,true,bytes(255,255,0,100,255,255,255,255),0)!!
         assertEquals(1000.0,r.values["rail_actual"]!!,0.0)
-        val invalid=MiniJ1939Parameters.decode(0x18FEDB00,true,bytes(255,255,255,250,255,255,255,255),0)!!
+        val invalid=MiniJ1939Parameters.decode(0x18FEDB00,true,bytes(255,255,0,251,255,255,255,255),0)!!
         assertNull(invalid.values["rail_actual"])
         val low=MiniJ1939Parameters.decode(0x18FEEF00,true,bytes(100,255,255,0,255,255,255,255),0)!!
         assertEquals(4.0,low.values["fuel_delivery"]!!,1e-8)
@@ -46,6 +46,6 @@ class MiniJ1939ParametersTest {
         assertNull(r.error);assertEquals(1,r.rows.size);assertEquals(1,r.skipped)
         assertTrue(MiniJ1939ParameterImport.parse(line+"\ninvalid",0).rows.isEmpty())
         assertNotNull(MiniJ1939ParameterImport.parse(line+"\ninvalid",0).error)
-        assertNotNull(MiniJ1939ParameterImport.parse(line.replace("0 ","10 ")+"\n"+line,0).error)
+        assertNotNull(MiniJ1939ParameterImport.parse("10"+line.substring(1)+"\n"+line,0).error)
     }
 }
