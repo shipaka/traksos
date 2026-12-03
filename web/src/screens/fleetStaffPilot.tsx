@@ -1,5 +1,6 @@
 import {useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {get,post,getToken,onEvent} from '../api.ts';
+import {createDeadlineRefreshGate,type DeadlineRefreshGate} from './fleetDefectDeadlineRefreshGate.ts';
 import {createDeadlineCabinetMemory,type DeadlineCabinetMemory} from './fleetDefectDeadlineCabinetMemory.ts';
 import {FleetDefectDeadlineCabinetSlot} from './fleetDefectDeadlineCabinetSlot.tsx';
 import {usePrivateRead} from './privateRead20261124.ts';
@@ -53,33 +54,37 @@ export function FleetStaffPilot({accountId}:{accountId:string}){
 function Session({token}:{token:string}){
   const [epoch,setEpoch]=useState(0),[invalid,setInvalid]=useState(false),[hidden,setHidden]=useState(document.visibilityState==='hidden');
   const [deadlineMemory]=useState(createDeadlineCabinetMemory);
-  const reset=()=>setEpoch(deadlineMemory.advance(false));
+  const [refreshGate]=useState(createDeadlineRefreshGate);
+  const reset=()=>{refreshGate.reset();setEpoch(deadlineMemory.advance(false));};
   useLayoutEffect(()=>{
-    const routine=()=>setEpoch(deadlineMemory.advance(true));
-    const invalidate=()=>{deadlineMemory.advance(false);setInvalid(true);};
+    const routine=()=>{if(refreshGate.shouldRefresh()){refreshGate.reset();setEpoch(deadlineMemory.advance(true));}};
+    const invalidate=()=>{refreshGate.reset();deadlineMemory.advance(false);setInvalid(true);};
     const visibility=()=>{setHidden(document.visibilityState==='hidden');reset();};
     const off=onEvent(e=>{if(e.type==='fleet_staff')reset();});
     for(const e of authEvents)window.addEventListener(e,invalidate);
     document.addEventListener('visibilitychange',visibility);window.addEventListener('focus',reset);
-    const timer=window.setInterval(routine,20000);
+    const timer=window.setInterval(routine,1000);
     return()=>{off();window.clearInterval(timer);document.removeEventListener('visibilitychange',visibility);
       window.removeEventListener('focus',reset);for(const e of authEvents)window.removeEventListener(e,invalidate);};
   },[]);
   if(invalid||hidden||getToken()!==token)return null;
-  return <Workspace key={epoch} token={token} deadlineMemory={deadlineMemory} generation={epoch} resetAccess={reset}/>;
+  return <Workspace key={epoch} token={token} deadlineMemory={deadlineMemory} refreshGate={refreshGate} generation={epoch} resetAccess={reset}/>;
 }
-function Workspace({token,deadlineMemory,generation,resetAccess}:{token:string;deadlineMemory:DeadlineCabinetMemory;generation:number;resetAccess:()=>void}){
+function Workspace({token,deadlineMemory,refreshGate,generation,resetAccess}:{token:string;deadlineMemory:DeadlineCabinetMemory;refreshGate:DeadlineRefreshGate;generation:number;resetAccess:()=>void}){
+  const beginRead=()=>deadlineMemory.isCurrent(generation)?refreshGate.begin():()=>{};
   const read=usePrivateRead(async()=>{
+    const finish=beginRead();
     try{
       const data=await get<Snapshot>(root);
       deadlineMemory.retain(generation,data.enabled===true&&data.defectDeadlinePilot===true&&Array.isArray(data.contexts)?
         data.contexts.filter(c=>c&&typeof c==='object').map(c=>({organizationId:c.organizationId,membershipId:c.membershipId,audience:c.role})):[]);
       return data;
     }catch(error){deadlineMemory.retain(generation,[]);throw error;}
+    finally{finish();}
   },'staff');
   const [busy,setBusy]=useState(false),[error,setError]=useState('');
   const alive=useRef(true);
-  useEffect(()=>{alive.current=true;return()=>{alive.current=false};},[]);
+  useLayoutEffect(()=>{alive.current=true;return()=>{alive.current=false};},[]);
   const action=async(path:string,body:unknown)=>{
     if(busy||!alive.current||getToken()!==token)return;
     setBusy(true);setError('');
@@ -102,7 +107,7 @@ function Workspace({token,deadlineMemory,generation,resetAccess}:{token:string;d
       {read.data.contexts.map(c=><section className="stack" key={c.membershipId}>
         {c.role==='owner'?<Owner context={c} token={token}/>:
           <Mechanic context={c} leave={()=>void action(endpoint(c.organizationId)+'/members/'+c.membershipId+'/end',{reason:'Выход сотрудника'})} busy={busy}/>}
-        {read.data!.defectDeadlinePilot===true&&<FleetDefectDeadlineCabinetSlot enabled memory={deadlineMemory} generation={generation}
+        {read.data!.defectDeadlinePilot===true&&<FleetDefectDeadlineCabinetSlot enabled memory={deadlineMemory} generation={generation} beginRead={beginRead}
           scope={{organizationId:c.organizationId,membershipId:c.membershipId,audience:c.role}}
           isCurrent={()=>alive.current&&deadlineMemory.isCurrent(generation)&&getToken()===token&&!busy&&!read.loading&&read.data?.enabled===true&&
             read.data.defectDeadlinePilot===true&&read.data.contexts.some(x=>x.membershipId===c.membershipId&&
