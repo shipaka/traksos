@@ -5,6 +5,7 @@ import {usePrivateRead} from './privateRead20261124.ts';
 import {decodeStaffDiscovery,decodeStaffDirectory,decodeStaffReport,staffDirectoryPath,type StaffRole,type StaffState,type DirectoryFilter,type Assignment,type Discovery} from './platformStaffView.ts';
 import {PlatformStaffOwnerOverview,PlatformStaffAssignmentHistory} from './platformStaffOwnerOverview.tsx';
 import {PlatformStaffLedgerPanel} from './PlatformStaffLedgerPanel.tsx';
+import {StaffLedgerMemory} from './platformStaffLedgerMemory.ts';
 const root='/api/platform-staff/cabinet';
 type Role=StaffRole;
 const names:Record<Role,string>={accountant:'Бухгалтер',analyst:'Аналитик',advertiser:'Рекламщик'};
@@ -46,6 +47,8 @@ export function PlatformStaffPilot({accountId}:{accountId:string}){
 function Session({token}:{token:string}){
   const [epoch,setEpoch]=useState(0),[invalid,setInvalid]=useState(false),[hidden,setHidden]=useState(document.visibilityState==='hidden'||!navigator.onLine);
   const [navigation,setNavigation]=useState<Navigation>(initialNavigation);
+  const [ledgerMemory]=useState(()=>new StaffLedgerMemory());
+  const refresh=(hard:boolean)=>setEpoch(ledgerMemory.refresh(hard));
   // A refresh remounts Desk to discard all private data. The command gate
   // belongs to the enclosing session, so a remount cannot start a second POST.
   const [busy,setBusy]=useState(false),[outcome,setOutcome]=useState<StaffCommandOutcome|null>(null);
@@ -65,30 +68,36 @@ function Session({token}:{token:string}){
         setBusy(false);setOutcome(result);
         if(command.kind==='invite'&&result==='invited')setNavigation(initialNavigation);
         // Read again even for ambiguous receipts; never automatically repeat POST.
-        setEpoch(v=>v+1);
+        refresh(true);
       }
     }
   };
   useLayoutEffect(()=>{sessionAlive.current=true;return()=>{sessionAlive.current=false;};},[]);
   useLayoutEffect(()=>{
-    const reset=()=>setEpoch(v=>v+1),invalidate=()=>{invalidated.current=true;setOutcome(null);setInvalid(true);};
+    const reset=()=>refresh(true),routine=()=>refresh(false),invalidate=()=>{invalidated.current=true;ledgerMemory.refresh(true);setOutcome(null);setInvalid(true);};
     const visibility=()=>{setHidden(document.visibilityState==='hidden'||!navigator.onLine);reset();};
     const off=onEvent(e=>{if(e.type==='platform_staff_cabinet'||e.type==='connection_restored')reset();});
     for(const e of authEvents)window.addEventListener(e,invalidate);
     document.addEventListener('visibilitychange',visibility);window.addEventListener('focus',reset);window.addEventListener('online',visibility);window.addEventListener('offline',visibility);
-    const timer=window.setInterval(reset,20000);
+    const timer=window.setInterval(routine,20000);
     return()=>{off();window.clearInterval(timer);document.removeEventListener('visibilitychange',visibility);window.removeEventListener('focus',reset);window.removeEventListener('online',visibility);window.removeEventListener('offline',visibility);
       for(const e of authEvents)window.removeEventListener(e,invalidate);};
   },[]);
   if(invalid||hidden||getToken()!==token)return null;
-  return <Desk key={epoch} navigation={navigation} changeNavigation={setNavigation} busy={busy} run={run} outcome={outcome} dismissOutcome={()=>setOutcome(null)}/>;
+  return <Desk key={epoch} generation={epoch} ledgerMemory={ledgerMemory} refreshAccess={()=>refresh(true)} navigation={navigation} changeNavigation={setNavigation} busy={busy} run={run} outcome={outcome} dismissOutcome={()=>setOutcome(null)}/>;
 }
 type Run=(command:StaffCommand)=>Promise<void>;
-function Desk({navigation,changeNavigation,busy,run,outcome,dismissOutcome}:{navigation:Navigation;changeNavigation:ChangeNavigation;busy:boolean;run:Run;outcome:StaffCommandOutcome|null;dismissOutcome:()=>void}){
-  const access=usePrivateRead(readDiscovery,'platform-staff');
+function Desk({generation,ledgerMemory,refreshAccess,navigation,changeNavigation,busy,run,outcome,dismissOutcome}:{generation:number;ledgerMemory:StaffLedgerMemory;refreshAccess:()=>void;navigation:Navigation;changeNavigation:ChangeNavigation;busy:boolean;run:Run;outcome:StaffCommandOutcome|null;dismissOutcome:()=>void}){
+  const accessSerial=useRef(0);
+  useLayoutEffect(()=>()=>{accessSerial.current++;},[]);
+  const access=usePrivateRead(async()=>{
+    const serial=++accessSerial.current;
+    try{const d=await readDiscovery();if(serial===accessSerial.current)ledgerMemory.bind(generation,d);return d;}
+    catch(e){if(serial===accessSerial.current)ledgerMemory.bind(generation,null);throw e;}
+  },'platform-staff');
   return <main className="stack"><a href="#/menu">‹ Меню</a><h1>Рабочее пространство TrakSOS</h1>
     <p className="note">Внутренние назначения владельца платформы. Отдельная регистрация и права администратора не предоставляются.</p>
-    <button className="btn ghost" onClick={()=>void access.reload()}>Обновить доступ</button>
+    <button className="btn ghost" onClick={refreshAccess}>Обновить доступ</button>
     {access.loading?<p role="status">Проверяем доступ…</p>:access.error?<p role="alert">{access.error}</p>:
     !access.data?.enabled?<p className="empty">Рабочее пространство недоступно.</p>:<>
       {access.data.canManage&&<Manage run={run} busy={busy} navigation={navigation} changeNavigation={changeNavigation}/>}
@@ -97,7 +106,7 @@ function Desk({navigation,changeNavigation,busy,run,outcome,dismissOutcome}:{nav
         <h2>Приглашение: {names[a.role]}</h2><p>Действует до {new Date(a.expiresAt).toLocaleString('ru-RU')}</p>
         <button className="btn" disabled={busy} onClick={()=>void run({kind:'accept',id:a.id,role:a.role})}>Принять назначение</button>
         <button className="btn ghost" disabled={busy} onClick={()=>{if(confirm('Отклонить это приглашение?'))void run({kind:'end',id:a.id});}}>Отклонить приглашение</button>
-      </section>:a.state==='active'?<Workspace key={a.id} assignment={a} busy={busy}
+      </section>:a.state==='active'?<Workspace key={a.id} assignment={a} busy={busy} generation={generation} ledgerMemory={ledgerMemory}
         leave={()=>void run({kind:'end',id:a.id})}/>:null)}
     </>}
     {busy&&<p role="status">Отправляем действие…</p>}
@@ -158,8 +167,11 @@ function rub(v:string|null|undefined){
   const n=BigInt(v),a=n<0n?-n:n;
   return (n<0n?'−':'')+(a/100n).toLocaleString('ru-RU')+','+(a%100n).toString().padStart(2,'0')+' ₽';
 }
-function Workspace({assignment:a,leave,busy}:{assignment:Assignment;leave:()=>void;busy:boolean}){
-  const report=usePrivateRead(async()=>decodeStaffReport(await get<unknown>(root+'/'+a.id+'/report/'+a.role),a.role),a.id+':'+a.role);
+function Workspace({assignment:a,leave,busy,generation,ledgerMemory}:{assignment:Assignment;leave:()=>void;busy:boolean;generation:number;ledgerMemory:StaffLedgerMemory}){
+  const report=usePrivateRead(async()=>{
+    try{return decodeStaffReport(await get<unknown>(root+'/'+a.id+'/report/'+a.role),a.role);}
+    catch(e){if(a.role==='accountant')ledgerMemory.bind(generation,null);throw e;}
+  },a.id+':'+a.role);
   return <section className="card stack"><h2>{names[a.role]} TrakSOS</h2>
     {report.loading?<p role="status">Загружаем рабочие данные…</p>:report.error?<p role="alert">{report.error}</p>:report.data&&<>
       {report.data.period&&<p className="note">Закрытый месяц UTC: {report.data.period.from} — {report.data.period.to} (не включая)</p>}
@@ -169,7 +181,7 @@ function Workspace({assignment:a,leave,busy}:{assignment:Assignment;leave:()=>vo
         <div className="card"><small>Платежи клиентов</small><h2>{rub(report.data.data.clientPayments)}</h2></div>
         <div className="card"><small>Возвраты клиентам</small><h2>{rub(report.data.data.refunds)}</h2></div>
         <p className="note">Это проводки, не банковский остаток и не налоговый отчёт. Платежи и изменение реквизитов недоступны.</p>
-        <PlatformStaffLedgerPanel root={root} id={a.id}/>
+        <PlatformStaffLedgerPanel root={root} id={a.id} generation={generation} memory={ledgerMemory}/>
       </>:a.role==='analyst'?<><h3>Общая активность</h3><div className="card"><small>Заявки за закрытый месяц</small><h2>{report.data.data.orders??'Недостаточная выборка'}</h2></div>
         <p className="note">Без персональных данных и детализации по клиентам.</p>
       </>:<><h3>Акции платформы</h3><div className="card"><small>Действующие акции комиссии</small><h2>{report.data.data.activePromotions}</h2></div>
