@@ -64,6 +64,39 @@ object MiniPrivateHistory {
             action(session)
         }finally{lifecycle.unlock()}
     }
+    // Local capture also uses the shared lifecycle lock, including first
+    // enrollment when no annotation vault exists yet. No credentials leave here.
+    internal fun annotationLocalSessions(c:Context)=MiniLocalSessionProvider{action->
+        if(!lifecycle.tryLock())return@MiniLocalSessionProvider MiniLocalResult(MiniLocalCode.BUSY)
+        try{
+            val credential=synchronized(lock){
+                val p=prefs(c)
+                MiniAnnotationCredential(p.getString("account","").orEmpty(),p.getString("key","").orEmpty())
+            }
+            if(!MiniAnnotationTransportPolicy.validCredential(credential))
+                return@MiniLocalSessionProvider MiniLocalResult(MiniLocalCode.INACTIVE)
+            val session=object:MiniLocalSession{
+                override val accountId=credential.accountId
+                override fun stillCurrent():Boolean=synchronized(lock){
+                    val p=prefs(c)
+                    p.getString("account","")==accountId&&p.getString("key","")==credential.key&&
+                        p.getLong("expiry",0)>System.currentTimeMillis()
+                }
+                override fun reportAcknowledged(reportId:String):Boolean=synchronized(lock){
+                    check(stillCurrent());reportId in receipts(c,accountId)
+                }
+                override fun knowsReport(reportId:String):Boolean=synchronized(lock){
+                    check(stillCurrent())
+                    if(reportId in receipts(c,accountId))return@synchronized true
+                    val rows=outbox(c)
+                    require(rows.length()<=100)
+                    val matches=(0 until rows.length()).map{rows.getJSONObject(it)}.filter{it.optString("id")==reportId}
+                    matches.size==1&&matches[0].optString("accountId")==accountId
+                }
+            }
+            if(!session.stillCurrent())MiniLocalResult(MiniLocalCode.INACTIVE) else action(session)
+        }finally{lifecycle.unlock()}
+    }
     private fun request(path:String,key:String,body:JSONObject?=null,maxResponse:Int=4096):JSONObject {
         check(BuildConfig.MINI_API_URL.isNotBlank())
         val conn=URL(BuildConfig.MINI_API_URL+path).openConnection() as HttpURLConnection
