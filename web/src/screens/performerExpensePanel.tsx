@@ -135,19 +135,34 @@ function ExpensePanelForScope({period,sessionKey}:{period:ExpensePeriod;sessionK
     return ()=>{readEpoch.current++;};
   },[period.fromDate,period.untilDate,cursor,revision,token]);
   useEffect(()=>{
-    let current=true;
-    setAllocationEnabled(false);
-    if(!scope())return;
-    get<unknown>(endpoint+'/allocation-capability').then(raw=>{
-      if(current&&scope())setAllocationEnabled(allocationCapability(raw));
-    }).catch(()=>{if(current&&scope())setAllocationEnabled(false);});
-    return ()=>{current=false;};
+    let current=true,epoch=0;
+    const check=()=>{
+      const generation=++epoch;
+      setAllocationEnabled(false);
+      if(!scope()||document.visibilityState==='hidden'||!navigator.onLine)return;
+      get<unknown>(endpoint+'/allocation-capability').then(raw=>{
+        if(current&&scope()&&generation===epoch)setAllocationEnabled(allocationCapability(raw));
+      }).catch(()=>{if(current&&scope()&&generation===epoch)setAllocationEnabled(false);});
+    };
+    check();
+    document.addEventListener('visibilitychange',check);
+    window.addEventListener('online',check);
+    window.addEventListener('offline',check);
+    window.addEventListener('traksos-auth-external-change',check);
+    window.addEventListener('traksos-auth-expired',check);
+    return ()=>{current=false;epoch++;
+      document.removeEventListener('visibilitychange',check);
+      window.removeEventListener('online',check);
+      window.removeEventListener('offline',check);
+      window.removeEventListener('traksos-auth-external-change',check);
+      window.removeEventListener('traksos-auth-expired',check);
+    };
   },[token,sessionKey,revision]);
   const retained=token&&pending?.token===token?pending:null;
   const retainedAllocation=pendingAllocation(token);
   const locked=busy||!!retained||!!retainedAllocation;
   async function sendAllocation(command?:AllocationCommand){
-    if(!scope()||!token||!allocationEnabled||pending||exportLock.current)return;
+    if(!scope()||!token||!allocationEnabled||pending||exportLock.current||document.visibilityState==='hidden'||!navigator.onLine)return;
     if(command&&!retainAllocation(token,sessionKey,command))return;
     const entry=beginAllocation(token,sessionKey);
     if(!entry)return;
