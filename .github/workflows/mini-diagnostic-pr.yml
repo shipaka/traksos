@@ -6,10 +6,11 @@ on:
       - 'mini-diagnostic/**'
       - '.github/workflows/mini-diagnostic-pr.yml'
   push:
-    branches: ['mini-diagnostic/foundation']
+    branches: ['main', 'mini-diagnostic/foundation']
     paths:
       - 'mini-diagnostic/**'
       - '.github/workflows/mini-diagnostic-pr.yml'
+      - '.github/workflows/mini-pilot-signed-candidate.yml'
   workflow_dispatch:
 permissions:
   contents: read

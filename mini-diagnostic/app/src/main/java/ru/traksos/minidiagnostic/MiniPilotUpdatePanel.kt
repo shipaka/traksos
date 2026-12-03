@@ -45,7 +45,7 @@ internal fun MiniPilotUpdatePanel(enabled:Boolean,settings:Boolean=false){
     OutlinedCard(Modifier.fillMaxWidth()){
         Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(6.dp)){
             Text(if(release!=null)"Доступно обновление "+release!!.versionName else "Обновления испытательной версии",style=MaterialTheme.typography.titleMedium)
-            if(settings)Text("Установлено: "+BuildConfig.VERSION_NAME+" · "+BuildConfig.VERSION_CODE+" · без активации")
+            if(settings)Text("Установлено: "+BuildConfig.VERSION_NAME+" · "+BuildConfig.VERSION_CODE+(if(BuildConfig.MINI_FOUNDER_REQUIRED)" · закрытая версия" else " · без активации"))
             if(release!=null) {
                 Text("Обновление поверх приложения, без удаления истории. Android запросит подтверждение.")
                 Button(onClick={if(!MiniPilotUpdate.open(context,release!!))message="Не удалось открыть загрузку"},

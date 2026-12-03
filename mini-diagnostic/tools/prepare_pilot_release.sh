@@ -7,7 +7,7 @@ fail(){ echo "ERROR: $*" >&2; exit 1; }
 [[ $# == 1 ]] || fail "Usage: bash tools/prepare_pilot_release.sh /absolute/private/output-directory"
 out="$1"
 [[ "$out" == /* && ! -e "$out" ]] || fail "Output must be an unused absolute directory"
-for v in TRAKSOS_MINI_KEYSTORE TRAKSOS_MINI_STORE_PASSWORD TRAKSOS_MINI_KEY_ALIAS TRAKSOS_MINI_KEY_PASSWORD TRAKSOS_MINI_VERSION_CODE TRAKSOS_MINI_VERSION_NAME TRAKSOS_MINI_REPAIR_PUBLIC_KEY TRAKSOS_MINI_SIGNER_SHA256; do
+for v in TRAKSOS_MINI_KEYSTORE TRAKSOS_MINI_STORE_PASSWORD TRAKSOS_MINI_KEY_ALIAS TRAKSOS_MINI_KEY_PASSWORD TRAKSOS_MINI_VERSION_CODE TRAKSOS_MINI_VERSION_NAME TRAKSOS_MINI_REPAIR_PUBLIC_KEY TRAKSOS_MINI_FOUNDER_PUBLIC_KEY TRAKSOS_MINI_SIGNER_SHA256; do
   [[ -n "${!v:-}" ]] || fail "Missing $v"
 done
 [[ "$TRAKSOS_MINI_SIGNER_SHA256" =~ ^[0-9a-f]{64}$ ]] || fail "Pin the persistent signer first"
@@ -17,6 +17,8 @@ done
 [[ -f "$TRAKSOS_MINI_KEYSTORE" && "$TRAKSOS_MINI_KEYSTORE" == /* ]] || fail "Use absolute existing private keystore path"
 for cmd in apksigner aapt python3; do command -v "$cmd" >/dev/null || fail "Missing Android tool $cmd"; done
 export TRAKSOS_MINI_PILOT_BUILD=true
+# The owner-only permanent pilot must never be shipped without activation.
+export TRAKSOS_MINI_FOUNDER_REQUIRED=true
 export TRAKSOS_MINI_API_URL=https://traksos.ru
 gradle_cmd=gradle
 [[ ! -x ./gradlew ]] || gradle_cmd=./gradlew
@@ -25,6 +27,7 @@ apk=app/build/outputs/apk/release/app-release.apk
 [[ -s "$apk" ]] || fail "Signed release APK missing"
 python3 tools/apk_security_review.py "$apk" --expected-signer-sha256 "$TRAKSOS_MINI_SIGNER_SHA256"
 python3 tools/verify_source_manifest.py "$apk"
+python3 tools/prepare_debug_module_photos.py --verify-apk "$apk"
 python3 - "$apk" "$out" <<'PY'
 import os,sys,subprocess,re,hashlib,json,pathlib,shutil
 apk,out=map(pathlib.Path,sys.argv[1:])
