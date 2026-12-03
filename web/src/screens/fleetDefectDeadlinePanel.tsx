@@ -3,7 +3,7 @@ import {getToken} from '../api.ts';
 import {decodeDefectDeadlineCalendar,validDeadlineRequest,deadlinePriorities,deadlineStatuses,
   type DefectDeadlineRequest,type DeadlineRow} from './fleetDefectDeadlineView.ts';
 type Props={enabled:boolean;sessionKey:string;request:DefectDeadlineRequest;isCurrent:()=>boolean;
-  load:(req:DefectDeadlineRequest)=>Promise<unknown>;
+  load:(req:DefectDeadlineRequest)=>Promise<unknown>;autoLoad?:boolean;
   openDefect?:(scope:{organizationId:string;vehicleId:string;defectId:string})=>void};
 const identity=(p:Props)=>JSON.stringify([p.sessionKey,p.request.organizationId,p.request.audience,p.request.from,p.request.to]);
 const date=(v:number)=>new Date(v).toLocaleString('ru-RU',{timeZone:'Europe/Moscow'});
@@ -38,6 +38,9 @@ function Session(p:Props){
     }catch{if(current()&&n===seq.current)setFailed(true);}
     finally{if(current()&&n===seq.current)setBusy(false);}
   };
+  // The composed loader is initialized in its parent layout effect; the
+  // session's passive setup above precedes this optional initial read.
+  useEffect(()=>{if(p.autoLoad===true)void refresh();},[]);
   if(hidden||revoked.current||token.current!==getToken()||!p.isCurrent())return null;
   const open=(row:DeadlineRow)=>{
     if(!current()||!report?.summary)return;
