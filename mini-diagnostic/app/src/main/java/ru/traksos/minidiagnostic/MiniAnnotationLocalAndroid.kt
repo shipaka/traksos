@@ -20,8 +20,8 @@ internal class MiniAnnotationLocalAndroidStore(context:Context):MiniDraftStore,M
 }
 internal fun miniLocalCapture(context:Context,enabled:()->Boolean)=MiniAnnotationLocalCapture(
     MiniPrivateHistory.annotationLocalSessions(context.applicationContext),
-    MiniAnnotationLocalAndroidStore(context),enabled,
-    MiniHistoryReader{credential,report,current->MiniAnnotationTransport().readHistory(credential,report,current)})
+    MiniAnnotationLocalAndroidStore(context),
+    MiniHistoryReader{credential,report,current->MiniAnnotationTransport().readHistory(credential,report,current)},enabled)
 
 // Called on IO dispatcher after explicit photo selection. No URI persistence,
 // filesystem path inference, transcoding, EXIF rewriting or background upload.
