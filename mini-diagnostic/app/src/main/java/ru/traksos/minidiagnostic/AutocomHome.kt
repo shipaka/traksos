@@ -456,7 +456,12 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 Text("Результат проверки", fontWeight = FontWeight.Bold)
                 if (busy) LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
                 if(busy) Text("Выполняется проверка…")
-                else Text(benchState.result?.outcome?.title ?: "Соединение не проверено")
+                else {
+                    Text(benchState.result?.outcome?.title ?: "Соединение не проверено")
+                    if(lastMode=="identity" && benchState.result?.outcome==MiniBenchOutcome.SPP_CONNECTED){
+                        lastReport.lineSequence().filter{it.startsWith("Модель VCI:")||it.startsWith("Версия прошивки (кандидат):")}.take(2).forEach{Text(it)}
+                    }
+                }
                 TextButton(onClick={reportExpanded=!reportExpanded}) { Text(if(reportExpanded) "Скрыть подробности" else "Подробнее о проверке") }
                 if(reportExpanded) SelectionContainer { Text(status) }
                 if (busy) OutlinedButton(onClick = { cancelProbe() }, modifier = Modifier.fillMaxWidth()) { Text("Отменить проверку") }
