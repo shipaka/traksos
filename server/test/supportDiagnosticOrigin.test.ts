@@ -11,6 +11,17 @@ test('route classification emits only coarse known screens',()=>{
   assert.equal(classifyDiagnosticOrigin(['unknown?token=private'],'client'),'other');
   assert.equal(classifyDiagnosticOrigin([],'client'),'client_home');
 });
+test('newly registered tow without profile keeps its cabinet origin without guessing ambiguous roles',()=>{
+  assert.equal(classifyDiagnosticOrigin(['work'],'performer',undefined,['tow']),'tow_workspace');
+  assert.equal(classifyDiagnosticOrigin(['work'],'performer',null,['tow','service']),'tow_workspace');
+  assert.equal(classifyDiagnosticOrigin(['work','me','money'],'performer',null,['tow']),'finance');
+  assert.equal(classifyDiagnosticOrigin(['work'],'performer',undefined,['master']),'master_workspace');
+  assert.equal(classifyDiagnosticOrigin(['work'],'performer',undefined,['master','tow']),'master_workspace');
+  assert.equal(classifyDiagnosticOrigin(['work'],'performer','master',['tow']),'master_workspace');
+  assert.equal(classifyDiagnosticOrigin(['work'],'performer','ecu',['tow']),'master_workspace');
+  assert.equal(classifyDiagnosticOrigin(['work'],'performer','tow',['master','tow']),'tow_workspace');
+  assert.equal(classifyDiagnosticOrigin(['moderation'],'moderator',null,['tow','moderator']),'moderation');
+});
 test('only exact single allowlisted origin can travel to support form and ticket',()=>{
   const q=diagnosticOriginQuery('order_detail');
   assert.equal(q,'?diagnosticOrigin=order_detail');

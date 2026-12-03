@@ -703,7 +703,7 @@ function Shell({ mode, selectedMode, me, children, reportOriginRef }: { mode: Mo
   const reportToken=getToken();
   const reportOrigin=route[0]==='menu'&&me&&reportToken&&reportOriginRef.current?.account===me.id&&
     reportOriginRef.current.selectedMode===selectedMode&&reportOriginRef.current.token===reportToken
-    ? reportOriginRef.current.origin : classifyDiagnosticOrigin(route,mode,me?.performer?.kind);
+    ? reportOriginRef.current.origin : classifyDiagnosticOrigin(route,mode,me?.performer?.kind,me?.roles);
   useLayoutEffect(()=>{
     if(!me||!reportToken){reportOriginRef.current=null;return;}
     if(route[0]!=='menu')reportOriginRef.current={account:me.id,selectedMode,token:reportToken,origin:reportOrigin};

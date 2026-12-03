@@ -5,15 +5,18 @@ const origins:readonly DiagnosticOrigin[]=['client_home','orders','order_detail'
   'support','admin_workspace','moderation','other'];
 
 /** Classify only known logical route prefixes; never return a dynamic segment. */
-export function classifyDiagnosticOrigin(route:readonly string[],mode:string,performerKind?:unknown):DiagnosticOrigin{
+export function classifyDiagnosticOrigin(route:readonly string[],mode:string,performerKind?:unknown,roles:readonly string[]=[]):DiagnosticOrigin{
   const [a,b,c]=route;
+  // Registration grants a cabinet role before the optional performer profile is filled.
+  // Only an unambiguous authenticated tow role can supply the missing kind.
+  const tow=performerKind==='tow'||(performerKind==null&&roles.includes('tow')&&!roles.includes('master'));
   switch(a){
     case 'order':return 'order_detail';
     case 'orders':case 'sos':case 'new':return 'orders';
     case 'garage':return 'garage';
     case 'fleet':return 'fleet';
     case 'shop':return 'parts';
-    case 'work':return b==='me'&&c==='money'?'finance':performerKind==='tow'?'tow_workspace':'master_workspace';
+    case 'work':return b==='me'&&c==='money'?'finance':tow?'tow_workspace':'master_workspace';
     case 'base':return b==='money'?'finance':'service_workspace';
     case 'services':case 'booking':return 'service_workspace';
     case 'insurance':return 'insurance';
