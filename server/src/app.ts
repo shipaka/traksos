@@ -51,6 +51,9 @@ import { PgNightAgreementStore, type VersionedNightPolicy, type NightInboxOption
 import { registerStoNightAgreementRoutes } from './http/stoNightAgreementRoutes.ts';
 import { PublicPartnerMap } from './services/publicPartnerMap.ts';
 import { FleetService } from './services/fleet.ts';
+import { composeFleetDefectDeadlineRoutes } from './http/fleetDefectDeadlineComposition.ts';
+import type { DeadlineCanonicalFactory } from './services/fleetDefectDeadlineCanonicalSource.ts';
+import type { DefectDeadlineGrantProvider } from './services/fleetDefectDeadlineAuthority.ts';
 import { registerFleetStaffPilotRoutes } from './http/fleetStaffPilotRoutes.ts';
 import { clientCalendar, performerCalendar } from './services/clientCalendar.ts';
 import { VehicleServiceRequests } from './services/vehicleServiceRequests.ts';
@@ -97,6 +100,8 @@ export interface Deps {
   stoRepairRevisionsEnabled?: boolean;
   /** Isolated PostgreSQL pilot only; no production caller enables this. */
   fleetStaffPilotEnabled?: boolean;
+  /** Explicit non-production-only canonical deadline pilot; no default provider. */
+  fleetDefectDeadlinePilot?: {schemaReady:true;canonicalFactory:DeadlineCanonicalFactory;grants:DefectDeadlineGrantProvider};
   /** Explicit approved policy and schema attestation; absent by default. */
   stoNightAgreement?: {schemaReady:true; policy:VersionedNightPolicy; inbox?:NightInboxOptions};
 }
@@ -189,7 +194,11 @@ export function createApp(d: Deps) {
   centers.onDispute = (p) => moderation.open({ kind: 'dispute', title: p.title, text: p.text, openedBy: p.userId, targetId: p.targetId, bookingId: p.bookingId, ticketId: p.ticketId, priority: 1 });
 
   const r = new Router();
-  const fleetStaffPilotEnabled=registerFleetStaffPilotRoutes(r,d.db,d.fleetStaffPilotEnabled===true,notifier);
+  const deadlinePilot=d.fleetDefectDeadlinePilot;
+  const deadlineRegistered=!isProd&&deadlinePilot?.schemaReady===true&&composeFleetDefectDeadlineRoutes(r,d.db,{
+    enabled:true,staffPilotEnabled:d.fleetStaffPilotEnabled===true,canonicalFactory:deadlinePilot.canonicalFactory,
+    grants:deadlinePilot.grants,clock:()=>now().getTime()});
+  const fleetStaffPilotEnabled=registerFleetStaffPilotRoutes(r,d.db,d.fleetStaffPilotEnabled===true,notifier,deadlineRegistered);
   const roadConnectivityRegistered=registerRoadConnectivityRoutes(r,d.db,d.roadConnectivityPolicy,now);
   const roadConnectivitySharingRegistered=roadConnectivityRegistered&&d.roadConnectivityPolicy?.shareWithPerformer===true;
   if (d.stoRepairRevisionsEnabled === true) registerStoRepairRevisionRoutes(r, d.db);
