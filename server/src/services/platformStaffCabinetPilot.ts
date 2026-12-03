@@ -4,6 +4,7 @@ import {requireStaffSession,reserveStaffInviteAttempt,type StaffSessionActor} fr
 import {config} from '../config.ts';
 import {normalizePhone} from '../util.ts';
 import {isStaffRole,type StaffDirectoryQuery,type StaffRole} from '../domain/platformStaffDirectoryQuery.ts';
+import {projectStaffHistory,staffHistoryActions,staffHistoryLimit,type StaffHistoryAssignment,type StaffHistoryAuditRow} from '../domain/platformStaffHistory.ts';
 
 export type PlatformStaffRole=StaffRole;
 type Account={id:string;phone:string;name:string|null;roles:string[];status:string;owner_id:string|null;deleted_at:Date|null;delete_requested_at:Date|null;admin_preview_until:Date|null};
@@ -62,6 +63,39 @@ export class PlatformStaffCabinetPilot {
       const page=items.slice(0,filter.limit);
       return {items:page.map(a=>({...view(a),name:a.name??'Сотрудник',invitedAt:a.invited_at,acceptedAt:a.accepted_at,endedAt:a.ended_at})),
         nextCursor:items.length>filter.limit?page[page.length-1].id:null};
+    });
+  }
+  async ownerOverview(actor:StaffSessionActor){
+    return this.db.tx(async q=>{
+      if(!owner((await accounts(q,actor.id)).get(actor.id)))throw forbidden();
+      await requireStaffSession(q,actor);
+      // One snapshot of the actual registry, independent of directory paging.
+      // Accepted appointments are not a claim that the account is still eligible.
+      const rows=await q.query<{role:StaffRole;active:string;invited:string;expired:string;ended:string}>(`select r.role,
+        count(s.id) filter(where s.ended_at is null and s.accepted_at is not null)::text as active,
+        count(s.id) filter(where s.ended_at is null and s.accepted_at is null and s.expires_at>statement_timestamp())::text as invited,
+        count(s.id) filter(where s.ended_at is null and s.accepted_at is null and s.expires_at<=statement_timestamp())::text as expired,
+        count(s.id) filter(where s.ended_at is not null)::text as ended
+        from (values ('accountant'),('analyst'),('advertiser')) r(role)
+        left join platform_staff_cabinet_assignments s on s.issuer_id=$1 and s.staff_role=r.role
+        group by r.role order by r.role`,[actor.id]);
+      return {roles:rows};
+    });
+  }
+  async ownerHistory(actor:StaffSessionActor,id:string){
+    valid(id,actor.id);
+    return this.db.tx(async q=>{
+      if(!owner((await accounts(q,actor.id)).get(actor.id)))throw forbidden();
+      await requireStaffSession(q,actor);
+      // No foreign issuer or personal self-history grant. An ended appointment
+      // remains readable only to the same currently authorized owner.
+      const row=await q.one<StaffHistoryAssignment>(`select id,issuer_id,subject_id,staff_role,accepted_at,ended_at,ended_by
+        from platform_staff_cabinet_assignments where id=$1 and issuer_id=$2 for update`,[id,actor.id]);
+      if(!row)throw notFound();
+      const events=await q.query<StaffHistoryAuditRow>(`select action,actor_id,data->>'role' as role,
+        data->>'subjectId' as subject_id,created_at from audit_log
+        where target=$1 and action=any($2::text[]) order by id limit $3`,[row.id,[...staffHistoryActions],staffHistoryLimit+1]);
+      return projectStaffHistory(row,events);
     });
   }
   async invite(actor:StaffSessionActor,phoneInput:string,role:PlatformStaffRole){
