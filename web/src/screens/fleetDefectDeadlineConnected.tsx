@@ -5,7 +5,7 @@ import {createDefectDeadlineLoader} from './fleetDefectDeadlineTransport.ts';
 import {validDeadlineRequest,type DefectDeadlineRequest} from './fleetDefectDeadlineView.ts';
 type Props={
   enabled?:boolean;sessionKey:string;request:DefectDeadlineRequest;
-  isCurrent:()=>boolean;autoLoad?:boolean;
+  isCurrent:()=>boolean;autoLoad?:boolean;beginRead?:()=>()=>void;
   openDefect?:(scope:{organizationId:string;vehicleId:string;defectId:string})=>void;
 };
 const keyOf=(p:Props)=>JSON.stringify([p.sessionKey,p.request.organizationId,p.request.audience,p.request.from,p.request.to]);
@@ -41,6 +41,7 @@ function ConnectedSession(p:Props){
     request={p.request} isCurrent={current} openDefect={p.openDefect} autoLoad={p.autoLoad}
     load={async req=>{
       if(!current()||!loader.current)throw Error('defect_deadline_scope_changed');
-      return loader.current.load(req);
+      const finish=latest.current.beginRead?.();
+      try{return await loader.current.load(req);}finally{finish?.();}
     }}/>;
 }
