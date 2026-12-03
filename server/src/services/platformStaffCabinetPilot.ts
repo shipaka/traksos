@@ -2,11 +2,11 @@ import type {Db,Queryable} from '../db/index.ts';
 import {bad,conflict,forbidden,notFound,type AuthUser} from '../http/router.ts';
 import {config} from '../config.ts';
 import {normalizePhone} from '../util.ts';
+import {isStaffRole,type StaffDirectoryQuery,type StaffRole} from '../domain/platformStaffDirectoryQuery.ts';
 
-export type PlatformStaffRole='accountant'|'analyst'|'advertiser';
+export type PlatformStaffRole=StaffRole;
 type Account={id:string;phone:string;name:string|null;roles:string[];status:string;owner_id:string|null;deleted_at:Date|null;delete_requested_at:Date|null;admin_preview_until:Date|null};
 type Assignment={id:string;subject_id:string;issuer_id:string;staff_role:PlatformStaffRole;accepted_at:Date|null;ended_at:Date|null;expires_at:Date;expired:boolean};
-const roles=['accountant','analyst','advertiser'];
 const uuid=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
 const valid=(...ids:string[])=>{if(!ids.every(x=>typeof x==='string'&&uuid.test(x)))throw bad('invalid_id');};
 const active=(a:Account|undefined):a is Account=>!!a&&a.status==='active'&&!a.owner_id&&!a.deleted_at&&!a.delete_requested_at&&!a.admin_preview_until;
@@ -32,23 +32,38 @@ export class PlatformStaffCabinetPilot {
         from platform_staff_cabinet_assignments s join users u on u.id=s.issuer_id
         where s.subject_id=$1 and s.ended_at is null and (s.accepted_at is not null or s.expires_at>clock_timestamp())
         and u.status='active' and u.deleted_at is null and u.delete_requested_at is null and u.admin_preview_until is null and u.owner_id is null
-        and 'admin'=any(u.roles) and not ('moderator'=any(u.roles)) and u.phone=$2`,[actor.id,config.adminPhones.length===1?config.adminPhones[0]:null]);
+        and 'admin'=any(u.roles) and not ('moderator'=any(u.roles)) and u.phone=$2`,[actor.id,config.adminPhones.length===1&&config.adminPhones[0]!==config.insurerPrimaryPhone?config.adminPhones[0]:null]);
       return {enabled:true,canManage:false,assignments:items.map(view)};
     });
   }
-  async list(actor:AuthUser){
+  async list(actor:AuthUser,filter:StaffDirectoryQuery){
     return this.db.tx(async q=>{
       if(!owner((await accounts(q,actor.id)).get(actor.id)))throw forbidden();
-      const items=await q.query<Assignment&{name:string|null}>(`select s.id,s.subject_id,s.issuer_id,s.staff_role,s.accepted_at,s.ended_at,s.expires_at,s.expires_at<=clock_timestamp() as expired,u.name
-        from platform_staff_cabinet_assignments s join users u on u.id=s.subject_id where s.issuer_id=$1 and s.ended_at is null
-        order by s.invited_at desc limit 101`,[actor.id]);
-      if(items.length>100)throw conflict('staff_list_limit');
-      return {items:items.map(a=>({...view(a),name:a.name??'Сотрудник'}))};
+      // A cursor is an opaque row ID, never a global offset or another issuer's row.
+      // An ended cursor remains usable so a concurrent revocation does not break paging.
+      if(filter.cursor&&!await q.one('select id from platform_staff_cabinet_assignments where id=$1 and issuer_id=$2',[filter.cursor,actor.id]))
+        throw bad('invalid_staff_cursor','Обновите список сотрудников');
+      const items=await q.query<Assignment&{name:string|null;invited_at:Date}>(`select s.id,s.subject_id,s.issuer_id,s.staff_role,s.accepted_at,s.ended_at,s.expires_at,
+        s.expires_at<=statement_timestamp() as expired,u.name,s.invited_at
+        from platform_staff_cabinet_assignments s join users u on u.id=s.subject_id
+        where s.issuer_id=$1
+        and ($2::text is null or s.staff_role=$2)
+        and (case $3::text
+          when 'current' then s.ended_at is null
+          when 'active' then s.ended_at is null and s.accepted_at is not null
+          when 'invited' then s.ended_at is null and s.accepted_at is null and s.expires_at>statement_timestamp()
+          when 'expired' then s.ended_at is null and s.accepted_at is null and s.expires_at<=statement_timestamp()
+          when 'ended' then s.ended_at is not null else false end)
+        and ($4::uuid is null or (s.invited_at,s.id)<(select c.invited_at,c.id from platform_staff_cabinet_assignments c where c.id=$4 and c.issuer_id=$1))
+        order by s.invited_at desc,s.id desc limit $5`,[actor.id,filter.role,filter.state,filter.cursor,filter.limit+1]);
+      const page=items.slice(0,filter.limit);
+      return {items:page.map(a=>({...view(a),name:a.name??'Сотрудник',invitedAt:a.invited_at,acceptedAt:a.accepted_at,endedAt:a.ended_at})),
+        nextCursor:items.length>filter.limit?page[page.length-1].id:null};
     });
   }
   async invite(actor:AuthUser,phoneInput:string,role:PlatformStaffRole){
-    const phone=normalizePhone(phoneInput);
-    if(!phone||!roles.includes(role))throw bad('invalid_staff_invitation');
+    const phone=/^[+0-9() .-]{7,30}$/.test(phoneInput)?normalizePhone(phoneInput):null;
+    if(!phone||!isStaffRole(role))throw bad('invalid_staff_invitation');
     return this.db.tx(async q=>{
       // Check owner before searching a personal account.
       const ownerHint=await q.one<Account>('select id,phone,name,roles,status,owner_id,deleted_at,delete_requested_at,admin_preview_until from users where id=$1',[actor.id]);
@@ -57,10 +72,12 @@ export class PlatformStaffCabinetPilot {
       if(!target||target.id===actor.id)throw bad('invitation_unavailable','Приглашение недоступно');
       const u=await accounts(q,actor.id,target.id);
       if(!owner(u.get(actor.id)))throw forbidden();
-      if(!employee(u.get(target.id)))throw bad('invitation_unavailable','Приглашение недоступно');
+      const recipient=u.get(target.id);
+      if(!employee(recipient)||recipient.phone!==phone)throw bad('invitation_unavailable','Приглашение недоступно');
       // Close an expired pending invitation, never revoke accepted employment.
-      await q.query(`update platform_staff_cabinet_assignments set ended_at=clock_timestamp(),ended_by=$2
-        where subject_id=$1 and issuer_id=$2 and ended_at is null and accepted_at is null and expires_at<=clock_timestamp()`,[target.id,actor.id]);
+      const expired=await q.query<Assignment>(`update platform_staff_cabinet_assignments set ended_at=clock_timestamp(),ended_by=$2
+        where subject_id=$1 and issuer_id=$2 and ended_at is null and accepted_at is null and expires_at<=clock_timestamp() returning ${columns}`,[target.id,actor.id]);
+      for(const row of expired)await audit(q,actor.id,'platform.staff_invitation_expired',row);
       if(await q.one('select id from platform_staff_cabinet_assignments where subject_id=$1 and ended_at is null',[target.id]))throw conflict('staff_assignment_exists');
       const row=await q.one<Assignment>(`with stamp as (select clock_timestamp() as t)
         insert into platform_staff_cabinet_assignments(subject_id,issuer_id,staff_role,invited_at,expires_at)
@@ -106,7 +123,7 @@ export class PlatformStaffCabinetPilot {
     });
   }
   async report(actor:AuthUser,id:string,role:PlatformStaffRole){
-    if(!roles.includes(role))throw bad('invalid_staff_role');
+    if(!isStaffRole(role))throw bad('invalid_staff_role');
     return this.db.tx(async q=>{
       const {row,u}=await this.locked(q,actor,id);
       if(row.subject_id!==actor.id||row.staff_role!==role||!row.accepted_at||row.ended_at||!employee(u.get(actor.id))||!owner(u.get(row.issuer_id)))throw forbidden();
