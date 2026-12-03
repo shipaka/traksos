@@ -16,7 +16,7 @@ const ownerActive=` ${active('u')} and u.roles=array['client']::text[] `;
 const actorActive=` ${active('a')} and a.roles in (array['client']::text[],array['driver']::text[]) `;
 type Live={live(ids:string[],event:Record<string,unknown>):void};
 
-export function registerFleetStaffPilotRoutes(r:Router,db:Db,requested:boolean,notifier:Live){
+export function registerFleetStaffPilotRoutes(r:Router,db:Db,requested:boolean,notifier:Live,deadlinePilotRegistered=false){
   const enabled=requested&&db.driver==='pg';
   const empty={enabled:false,contexts:[],invitations:[]};
   r.get(root,true,async(c:AuthedCtx)=>{
@@ -56,7 +56,8 @@ export function registerFleetStaffPilotRoutes(r:Router,db:Db,requested:boolean,n
       select coalesce((select jsonb_agg(to_jsonb(contexts)) from contexts),'[]'::jsonb) as contexts,
         coalesce((select jsonb_agg(to_jsonb(invites)) from invites),'[]'::jsonb) as invitations
     `,[actor]);
-    return {enabled:true,contexts:result?.contexts??[],invitations:result?.invitations??[]};
+    return {enabled:true,contexts:result?.contexts??[],invitations:result?.invitations??[],
+      ...(deadlinePilotRegistered?{defectDeadlinePilot:true}:{})};
   });
   if(!enabled)return false;
   const invitations=new FleetOrganizationInvitations(db);
