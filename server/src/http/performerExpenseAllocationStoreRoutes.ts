@@ -1,11 +1,14 @@
 import {z} from 'zod';
 import type {Db} from '../db/index.ts';
-import {bad,forbidden,parse,type Router,type AuthedCtx} from './router.ts';
+import {bad,parse,type Router,type AuthedCtx} from './router.ts';
 import {readExpenseAllocationHistory,writeExpenseAllocation} from '../services/performerExpenseAllocationStore.ts';
 
 import {performerExpenseReconciliation} from '../services/performerExpenseReconciliation.ts';
 
 import {performerExpenseReimbursementEvidence} from '../services/performerExpenseReimbursementEvidence.ts';
+
+import {allocationPilotEnabled,withAllocationPilot,type AllocationPilot} from '../services/performerExpenseAllocationAccess.ts';
+import {isProd} from '../config.ts';
 
 const id=z.string().uuid();
 const revision=z.number().int().min(0).max(2147483646);
@@ -34,34 +37,33 @@ function positive(raw:string|undefined,max:number):number|null{
 
 // Separate candidate registrar. Never mounted by the existing expense preview
 // switch. Candidate schema, session checks and policy acceptance are prerequisites.
-export function registerPerformerExpenseAllocationStoreRoutes(r:Router,db:Db,enabled=false){
-  if(enabled!==true||db.driver!=='pg')return;
-  r.get('/api/performer/expenses/allocation-capability',['master','tow'],async(c:AuthedCtx)=>{
+export function registerPerformerExpenseAllocationStoreRoutes(r:Router,db:Db,baseEnabled=false,pilot?:AllocationPilot){
+  if(!pilot||!allocationPilotEnabled(db,baseEnabled,isProd,pilot))return false;
+  r.get('/api/performer/expenses/allocation-capability',['master','tow'],(c:AuthedCtx)=>{
     query(c,[]);
-    const row=await db.one<{ready:boolean}>(`select to_regclass('performer_expense_allocation_versions') is not null ready
-      from users where id=$1 and status='active' and deleted_at is null and delete_requested_at is null
-      and admin_preview_until is null and ('master'=any(roles) or 'tow'=any(roles))`,[c.user.id]);
-    if(!row||row.ready!==true)throw forbidden('Сохранение распределений недоступно');
-    return {enabled:true,version:1,mode:'versioned_allocation',reimbursementConfirmed:false};
+    return withAllocationPilot(db,pilot,c,'capability',async()=>({enabled:true,version:1,mode:'versioned_allocation',reimbursementConfirmed:false}));
   });
   r.get('/api/performer/expenses/allocated-reconciliation',['master','tow'],(c:AuthedCtx)=>{
     const q=query(c,['fromDate','untilDate','afterOrderId','limit']);
     if(!q.fromDate||!q.untilDate)throw bad('bad_finance_period','Укажите обе границы периода');
-    return performerExpenseReconciliation(db,c.user.id,{fromDate:q.fromDate,untilDate:q.untilDate},
-      q.afterOrderId===undefined?null:parse(id,q.afterOrderId),positive(q.limit,50)??30,true);
+    const period={fromDate:q.fromDate,untilDate:q.untilDate};
+    const after=q.afterOrderId===undefined?null:parse(id,q.afterOrderId),limit=positive(q.limit,50)??30;
+    return withAllocationPilot(db,pilot,c,'reconciliation',bound=>performerExpenseReconciliation(bound,c.user.id,period,after,limit,true));
   });
   r.get('/api/performer/expenses/reimbursement-evidence',['master','tow'],(c:AuthedCtx)=>{
-    const q=query(c,['expenseId']);
-    return performerExpenseReimbursementEvidence(db,c.user.id,parse(id,q.expenseId));
+    const q=query(c,['expenseId']),expenseId=parse(id,q.expenseId);
+    return withAllocationPilot(db,pilot,c,'reimbursement',bound=>performerExpenseReimbursementEvidence(bound,c.user.id,expenseId));
   });
   const path='/api/performer/expenses/allocation-versions';
   r.get(path,['master','tow'],(c:AuthedCtx)=>{
-    const q=query(c,['expenseId','beforeRevision','limit']);
-    return readExpenseAllocationHistory(db,c.user.id,parse(id,q.expenseId),
-      positive(q.beforeRevision,2147483647),positive(q.limit,50)??20);
+    const q=query(c,['expenseId','beforeRevision','limit']),expenseId=parse(id,q.expenseId);
+    const before=positive(q.beforeRevision,2147483647),limit=positive(q.limit,50)??20;
+    return withAllocationPilot(db,pilot,c,'history',bound=>readExpenseAllocationHistory(bound,c.user.id,expenseId,before,limit));
   });
   r.post(path,['master','tow'],(c:AuthedCtx)=>{
     query(c,[]);
-    return writeExpenseAllocation(db,c.user.id,parse(command,c.body));
+    const input=parse(command,c.body);
+    return withAllocationPilot(db,pilot,c,'write',bound=>writeExpenseAllocation(bound,c.user.id,input));
   });
+  return true;
 }
