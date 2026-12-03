@@ -4,6 +4,7 @@ import {FleetDefectDeadlineReport,type DefectDeadlineSource} from '../services/f
 import {FleetDefectDeadlineAuthority,bindDefectDeadlineSource,type DefectDeadlineGrantProvider} from '../services/fleetDefectDeadlineAuthority.ts';
 import {bindDefectDeadlineSession,withDefectDeadlineSession} from '../services/fleetDefectDeadlineSession.ts';
 import {createCanonicalDefectDeadlineSource,type DeadlineCanonicalFactory} from '../services/fleetDefectDeadlineCanonicalSource.ts';
+import {registerFleetDefectDeadlineCapability} from './fleetDefectDeadlineCapability.ts';
 import {registerFleetDefectDeadlineRoutes} from './fleetDefectDeadlineRoutes.ts';
 
 type Options={enabled?:boolean;staffPilotEnabled?:boolean;source?:DefectDeadlineSource;canonicalFactory?:DeadlineCanonicalFactory;grants?:DefectDeadlineGrantProvider;
@@ -17,5 +18,6 @@ export function composeFleetDefectDeadlineRoutes(router:Router,db:Db,options:Opt
   const source=options.canonicalFactory?createCanonicalDefectDeadlineSource(options.canonicalFactory,authority):options.source!;
   registerFleetDefectDeadlineRoutes(router,new FleetDefectDeadlineReport(db,
     bindDefectDeadlineSource(source,authority),authority,options.clock),c=>bindDefectDeadlineSession(c.user,c.headers?.authorization));
+  registerFleetDefectDeadlineCapability(router,db,authority);
   return true; // registered, not a per-user capability or release approval
 }
