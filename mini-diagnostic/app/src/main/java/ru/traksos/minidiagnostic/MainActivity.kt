@@ -343,7 +343,7 @@ private fun ReportContent(report:DemoReport) {
                 demoCheckAdvice(fault.component),source,
                 if(fault.active)"Активная · ДЕМО" else "Сохранённая · ДЕМО")
             MiniExpandedFaultCard(help,report.maker+" · "+report.model,
-                repair=if(fault.reference)MiniRepairCatalog.displayForTarget(report.targetId,fault.code,fault.component,fault.description)else null,
+                repair=if(fault.reference)MiniFullRepairCatalog.displayForTarget(report.targetId,fault.code,fault.component,fault.description)else null,
                 materials=MiniRepairCatalog.modelMaterials(report.targetId),image={
                 CoverageRoadmap.byId(report.targetId)?.let{
                     ModelPhoto(it,Modifier.fillMaxWidth().height(126.dp))

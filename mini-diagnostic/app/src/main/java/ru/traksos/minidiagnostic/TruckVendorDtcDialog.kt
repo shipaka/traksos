@@ -49,7 +49,7 @@ fun TruckVendorDtcDialog(onClose:()->Unit) {
                         MiniExpandedFaultCard(base.copy(title=selected.title,meaning=hit.description,
                             plain="Это описание из выбранного справочника. Проверьте точную модель и ревизию блока; код не доказывает причину поломки.",
                             source=selected.scope+" Источник: "+selected.source,status="Ручной поиск · статус не установлен"),
-                            repair=MiniRepairCatalog.truck(selected,n!!,m!!,if(needsSid)s else null))
+                            repair=MiniFullRepairCatalog.truck(selected,n!!,m!!,if(needsSid)s else null))
                     }
                 } else Text("Введите полный код; не угадывайте недостающие поля.")
                 Text("Источник: "+selected.source,style=MaterialTheme.typography.bodySmall)

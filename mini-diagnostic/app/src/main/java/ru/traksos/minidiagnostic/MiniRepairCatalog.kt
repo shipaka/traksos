@@ -79,12 +79,17 @@ internal object MiniRepairCatalog {
             listOf(haldexTests,haldexCodes))
     }
     // Examples only; no claim that the selected trailer has this axle layout.
-    fun modelMaterials(targetId:String?):List<MiniRepairMaterial> = if(targetId=="zf-tebs-e")listOf(
+    fun modelMaterials(targetId:String?):List<MiniRepairMaterial> = when(targetId){
+        "zf-tebs-e" -> listOf(
         MiniRepairMaterial("Пример схемы TEBS E: двухосный прицеп с центральными осями, 4S/2M или 2S/2M (841 601 327 0)",
             "https://www.wabco-customercentre.com/catalog/docs/8416013270_002_en.pdf"),
         MiniRepairMaterial("Пример схемы TEBS E: двухосный полуприцеп, 2S/2M, стальная подвеска (841 701 278 0)",
             "https://www.wabco-customercentre.com/catalog/docs/8417012780_002_en.pdf")
-    ) else emptyList()
+    )
+        "haldex-eb2" -> listOf(MiniRepairMaterial("Haldex EB+ Gen2 · разъёмы и схема 911-440-001",
+            "https://www.haldex.com/globalassets/europe/61.-documents/ebs-system/000700341_gb.pdf#page=11"))
+        else -> emptyList()
+    }
     fun displayForTarget(targetId:String,code:String,component:String,condition:String):MiniRepairReference? {
         val matches=ReferenceSelection.forTarget(targetId).mapNotNull{edition->
             val row=DisplayReferenceLookup.find(edition,code)

@@ -104,7 +104,7 @@ fun DisplayReferenceContent(targetId:String?=null) {
                                 "Ручной справочный результат; точная причина требует проверки.",
                                 "Сверьте маркировку и руководство установленного блока; не заменяйте детали по одному коду.",
                                 r.source,"Справка · статус не установлен"),
-                                repair=if(r.exactPair&&!batch.outsideSelectedFamily)MiniRepairCatalog.display(e,row.code) else null,
+                                repair=if(r.exactPair&&!batch.outsideSelectedFamily)MiniFullRepairCatalog.display(e,row.code) else null,
                                 materials=if(!batch.outsideSelectedFamily&&e in suggested)MiniRepairCatalog.modelMaterials(targetId) else emptyList())
                         }
                     }
@@ -123,7 +123,7 @@ fun DisplayReferenceContent(targetId:String?=null) {
                     "Описание из выбранной редакции; оно не доказывает текущую причину поломки.",
                     "Сверьте маркировку и руководство именно вашего блока. Тормозную систему проверяет специалист.",
                     r.source,"Ручной поиск · статус не установлен"),
-                    repair=if(r.exactPair&&(target==null||e in suggested))MiniRepairCatalog.display(e,code) else null,
+                    repair=if(r.exactPair&&(target==null||e in suggested))MiniFullRepairCatalog.display(e,code) else null,
                     materials=if(e in suggested)MiniRepairCatalog.modelMaterials(targetId)else emptyList(),
                     image={if(target!=null&&e in suggested)ModelPhoto(target,Modifier.fillMaxWidth().height(126.dp))})
                 if(!r.exactPair) Text("Справочная информация ограничена указанными полями; точная причина неисправности не установлена.")

@@ -92,7 +92,7 @@ internal fun MiniRepairDetails(repair:MiniRepairReference?,materials:List<MiniRe
         Text(repair.location)
         Text("Что проверить",fontWeight=FontWeight.Bold)
         repair.checks.forEach{Text("• "+it)}
-        Text("Контрольные значения",fontWeight=FontWeight.Bold)
+        Text("Контрольные значения / условия DTC",fontWeight=FontWeight.Bold)
         if(repair.measurements.isEmpty())Text("Точные контрольные значения пока не внесены.",style=MaterialTheme.typography.bodySmall)
         repair.measurements.forEach{value->
             Surface(color=MaterialTheme.colorScheme.surfaceVariant,shape=RoundedCornerShape(8.dp),modifier=Modifier.fillMaxWidth()){
