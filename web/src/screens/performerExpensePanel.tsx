@@ -11,7 +11,7 @@ import {PerformerExpenseAllocationPanel} from './performerExpenseAllocationPanel
 
 import {PerformerExpenseAllocationHistoryPanel} from './performerExpenseAllocationHistoryPanel.tsx';
 import {allocationCapability,pendingAllocation,retainAllocation,beginAllocation,endAllocation,clearForeignAllocation,
-  confirmsAllocationCommand,type AllocationCommand} from './performerExpenseAllocationCommand.ts';
+  confirmsAllocationCommand,decodeAllocationRecovery,allocationRecoveryTerminal,allocationRecoveryNotice,type AllocationCommand} from './performerExpenseAllocationCommand.ts';
 
 import {PerformerExpenseReimbursementPanel} from './performerExpenseReimbursementPanel.tsx';
 
@@ -161,23 +161,24 @@ function ExpensePanelForScope({period,sessionKey}:{period:ExpensePeriod;sessionK
   const retained=token&&pending?.token===token?pending:null;
   const retainedAllocation=pendingAllocation(token);
   const locked=busy||!!retained||!!retainedAllocation;
-  async function sendAllocation(command?:AllocationCommand){
+  async function sendAllocation(command?:AllocationCommand,recoveryOnly=false){
     if(!scope()||!token||!allocationEnabled||pending||exportLock.current||document.visibilityState==='hidden'||!navigator.onLine)return;
+    if(recoveryOnly&&command)return;
     if(command&&!retainAllocation(token,sessionKey,command))return;
     const entry=beginAllocation(token,sessionKey);
     if(!entry)return;
     setNotice('');
     window.dispatchEvent(new Event('traksos-expense-pending'));
-    let confirmed=false;
+    let terminal=false;
     try{
-      const raw=await post<unknown>(endpoint+'/allocation-versions',entry.command);
-      confirmed=confirmsAllocationCommand(raw,entry.command);
-      if(!confirmed)throw Error('Unconfirmed allocation command');
-      if(scope())setNotice('Версия распределения записана. Обновляем историю и суммы.');
-    }catch{if(scope())setNotice('Результат не подтверждён. Повторите ту же команду распределения.');}
+      const raw=await post<unknown>(endpoint+(recoveryOnly?'/allocation-recovery':'/allocation-versions'),entry.command);
+      const status=recoveryOnly?decodeAllocationRecovery(raw,entry.command):confirmsAllocationCommand(raw,entry.command)?'recorded':null;
+      terminal=allocationRecoveryTerminal(status);
+      if(scope())setNotice(allocationRecoveryNotice(status));
+    }catch{if(scope())setNotice(allocationRecoveryNotice(null));}
     finally{
-      endAllocation(entry,confirmed);
-      if(confirmed&&getToken()===token)window.dispatchEvent(new Event('traksos-expense-committed'));
+      endAllocation(entry,terminal);
+      if(terminal&&getToken()===token)window.dispatchEvent(new Event('traksos-expense-committed'));
       window.dispatchEvent(new Event('traksos-expense-pending'));
     }
   }
@@ -250,7 +251,9 @@ function ExpensePanelForScope({period,sessionKey}:{period:ExpensePeriod;sessionK
     </div>}
     {retainedAllocation&&<div className="stack">
       <span className="note">{retainedAllocation.busy?'Записываем версию распределения…':'Есть неподтверждённая команда распределения. Не создавайте новую до выяснения результата.'}</span>
-      <button className="btn small" disabled={!allocationEnabled||retainedAllocation.busy||retainedAllocation.scopeKey!==sessionKey} onClick={()=>void sendAllocation()}>Повторить ту же команду распределения</button>
+      <button className="btn small" disabled={!allocationEnabled||retainedAllocation.busy||retainedAllocation.scopeKey!==sessionKey} onClick={()=>void sendAllocation(undefined,true)}>Проверить результат команды</button>
+      <button className="btn ghost small" disabled={!allocationEnabled||retainedAllocation.busy||retainedAllocation.scopeKey!==sessionKey} onClick={()=>void sendAllocation()}>Повторить ту же команду распределения</button>
+      <span className="note">Проверка результата не создаёт новую запись. При неопределённом результате исходная команда сохраняется до подтверждения.</span>
       {retainedAllocation.scopeKey!==sessionKey&&<span className="note">Вернитесь в исходную сессию; перед повторной записью проверьте историю.</span>}
     </div>}
     {!data&&<><Loading error={readError?'Не удалось получить расходы':null}/>{readError&&<button className="btn ghost small" onClick={refresh}>Повторить загрузку</button>}</>}
