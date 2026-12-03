@@ -4,8 +4,8 @@ package ru.traksos.minidiagnostic
 // Exact generation/ECU identity is required before assigning an OEM acronym.
 internal object MiniOemBlockLabels {
     fun hint(maker:String?,system:TruckSystem):String?=when(maker){
-        "Scania" -> if(system==TruckSystem.BODY)"COO · координатор (если установлен)" else null
-        "Mercedes-Benz" -> if(system==TruckSystem.BODY)"FR · управление движением (если установлен)" else null
+        "Scania" -> if(system==TruckSystem.VEHICLE_CONTROL)"COO · координатор (если установлен)" else null
+        "Mercedes-Benz" -> if(system==TruckSystem.VEHICLE_CONTROL)"FR · управление движением (если установлен)" else null
         else -> null
     }
     fun display(maker:String?,system:TruckSystem):String=
