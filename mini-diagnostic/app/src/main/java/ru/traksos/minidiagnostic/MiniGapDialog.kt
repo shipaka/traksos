@@ -45,7 +45,7 @@ fun MiniGapDialog(kind:VehicleKind,initialRoute:AutocomRecordedRoute?=null,
     val batchKeys=if(route==initialRoute&&format==initialFormat&&origin==initialOrigin)
         MiniGapQueue.batchKeys(kind,route,format,origin,hints) else emptyList()
     if(batchConfirm) AlertDialog(onDismissRequest={batchConfirm=false},
-        title={Text("Сохранить технические признаки?")},
+        title={MiniConnectionDialogTitle("Сохранить технические признаки?")},
         text={Text("Записей: "+batchKeys.size+". Без производителя, артикула, HW/SW и полного трафика. При включённой отправке записи попадут в очередь сервера. Повторное сохранение увеличивает счётчик.")},
         confirmButton={TextButton(enabled=!busy&&batchKeys.isNotEmpty()&&!batchSaved,onClick={
             val selected=batchKeys
@@ -60,7 +60,7 @@ fun MiniGapDialog(kind:VehicleKind,initialRoute:AutocomRecordedRoute?=null,
                 }finally{busy=false}
             }
         }){Text("Сохранить")}},dismissButton={TextButton(onClick={batchConfirm=false}){Text("Отмена")}})
-    if(pendingRemove!=null) AlertDialog(onDismissRequest={pendingRemove=null},title={Text("Удалить запись?")},
+    if(pendingRemove!=null) AlertDialog(onDismissRequest={pendingRemove=null},title={MiniConnectionDialogTitle("Удалить запись?")},
         text={Text("Счётчик повторений также будет удалён.")},
         confirmButton={TextButton(onClick={
             val k=pendingRemove?:return@TextButton
@@ -73,7 +73,7 @@ fun MiniGapDialog(kind:VehicleKind,initialRoute:AutocomRecordedRoute?=null,
                 }finally{busy=false}
             }
         }){Text("Удалить")}},dismissButton={TextButton(onClick={pendingRemove=null}){Text("Отмена")}})
-    AlertDialog(onDismissRequest={if(!busy)onClose()},title={Text("Журнал неизвестных ответов")},text={
+    AlertDialog(onDismissRequest={if(!busy)onClose()},title={MiniConnectionDialogTitle("Журнал неизвестных ответов")},text={
         Column(Modifier.heightIn(max=530.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(6.dp)){
             Text(kind.title)
             Text("Отправка на сервер TrakSOS: "+(if(syncEnabled)"включена" else "выключена")+" · ожидают: "+pending)
