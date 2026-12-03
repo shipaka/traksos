@@ -65,7 +65,8 @@ object MiniPrivateHistory {
         }finally{lifecycle.unlock()}
     }
     // Local capture also uses the shared lifecycle lock, including first
-    // enrollment when no annotation vault exists yet. No credentials leave here.
+    // enrollment when no annotation vault exists yet. The explicit history reader
+    // receives the credential only inside this lease.
     internal fun annotationLocalSessions(c:Context)=MiniLocalSessionProvider{action->
         if(!lifecycle.tryLock())return@MiniLocalSessionProvider MiniLocalResult(MiniLocalCode.BUSY)
         try{
@@ -84,6 +85,9 @@ object MiniPrivateHistory {
                 }
                 override fun reportAcknowledged(reportId:String):Boolean=synchronized(lock){
                     check(stillCurrent());reportId in receipts(c,accountId)
+                }
+                override fun historyCredential():MiniAnnotationCredential?=synchronized(lock){
+                    if(stillCurrent())credential else null
                 }
                 override fun knowsReport(reportId:String):Boolean=synchronized(lock){
                     check(stillCurrent())
