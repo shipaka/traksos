@@ -17,7 +17,7 @@ internal data class MiniReconnectPolicy(val attempt:Int=0,val dueMs:Long?=null) 
     }
 }
 
-internal enum class MiniSampleQuality { AVAILABLE, LINK_LOST, RECONNECTING }
+internal enum class MiniSampleQuality { AVAILABLE, LINK_LOST, RECONNECTING, DATA_STALE }
 internal object MiniParameterContinuity {
     // A disconnected zero is a visual sentinel only, not a sensor value.
     fun plotValue(sample:MiniParameterSample,channel:String):Double? =
