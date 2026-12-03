@@ -1,12 +1,15 @@
 import {useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {get,post,getToken,onEvent} from '../api.ts';
 import {usePrivateRead} from './privateRead20261124.ts';
+import {decodeStaffDiscovery,decodeStaffDirectory,decodeStaffReport,staffDirectoryPath,type StaffRole,type StaffState,type DirectoryFilter,type Assignment,type Discovery} from './platformStaffView.ts';
 const root='/api/platform-staff/cabinet';
-type Role='accountant'|'analyst'|'advertiser';
+type Role=StaffRole;
 const names:Record<Role,string>={accountant:'Бухгалтер',analyst:'Аналитик',advertiser:'Рекламщик'};
-type Assignment={id:string;role:Role;state:'invited'|'active'|'ended'|'expired';expiresAt:string;name?:string};
-type Discovery={enabled:boolean;canManage:boolean;assignments:Assignment[]};
-type Report={role:Role;period:{from:string;to:string}|null;data:Record<string,string|null>;attribution?:string};
+const stateNames:Record<StaffState,string>={current:'Текущие',active:'Принятые',invited:'Ожидают принятия',expired:'Истекли',ended:'Завершённые'};
+const readDiscovery=async()=>decodeStaffDiscovery(await get<unknown>(root));
+type Navigation={state:StaffState;role:Role|null;trail:(string|null)[]};
+const initialNavigation:Navigation={state:'current',role:null,trail:[null]};
+type ChangeNavigation=(next:Navigation)=>void;
 const authEvents=['traksos-auth-session-change','traksos-auth-external-change','traksos-auth-expired'];
 const show=(x:Discovery|null)=>!!x?.enabled&&(x.canManage||x.assignments.length>0);
 export function usePlatformStaffLink(accountId:string|null){
@@ -19,7 +22,7 @@ export function usePlatformStaffLink(accountId:string|null){
     const refresh=async()=>{
       if(document.visibilityState==='hidden'||!navigator.onLine){hide();return;}
       const n=++seq;
-      try{const d=await get<Discovery>(root);if(alive&&n===seq&&getToken()===token)setState({key,visible:show(d)});}
+      try{const d=await readDiscovery();if(alive&&n===seq&&getToken()===token)setState({key,visible:show(d)});}
       catch{if(alive&&n===seq)hide();}
     };
     void refresh();
@@ -38,6 +41,7 @@ export function PlatformStaffPilot({accountId}:{accountId:string}){
 }
 function Session({token}:{token:string}){
   const [epoch,setEpoch]=useState(0),[invalid,setInvalid]=useState(false),[hidden,setHidden]=useState(document.visibilityState==='hidden'||!navigator.onLine);
+  const [navigation,setNavigation]=useState<Navigation>(initialNavigation);
   useLayoutEffect(()=>{
     const reset=()=>setEpoch(v=>v+1),invalidate=()=>setInvalid(true);
     const visibility=()=>{setHidden(document.visibilityState==='hidden'||!navigator.onLine);reset();};
@@ -49,10 +53,10 @@ function Session({token}:{token:string}){
       for(const e of authEvents)window.removeEventListener(e,invalidate);};
   },[]);
   if(invalid||hidden||getToken()!==token)return null;
-  return <Desk key={epoch} token={token}/>;
+  return <Desk key={epoch} token={token} navigation={navigation} changeNavigation={setNavigation}/>;
 }
-function Desk({token}:{token:string}){
-  const access=usePrivateRead(()=>get<Discovery>(root),'platform-staff');
+function Desk({token,navigation,changeNavigation}:{token:string;navigation:Navigation;changeNavigation:ChangeNavigation}){
+  const access=usePrivateRead(readDiscovery,'platform-staff');
   const [error,setError]=useState(''),[busy,setBusy]=useState(false);
   const alive=useRef(true),lock=useRef(false);
   useEffect(()=>{alive.current=true;return()=>{alive.current=false};},[]);
@@ -68,11 +72,12 @@ function Desk({token}:{token:string}){
     <button className="btn ghost" onClick={()=>void access.reload()}>Обновить доступ</button>
     {access.loading?<p role="status">Проверяем доступ…</p>:access.error?<p role="alert">{access.error}</p>:
     !access.data?.enabled?<p className="empty">Рабочее пространство недоступно.</p>:<>
-      {access.data.canManage&&<Manage run={run} busy={busy}/>}
+      {access.data.canManage&&<Manage run={run} busy={busy} navigation={navigation} changeNavigation={changeNavigation}/>}
       {!show(access.data)&&<p className="empty">Нет действующих назначений.</p>}
       {access.data.assignments.map(a=>a.state==='invited'?<section className="card stack" key={a.id}>
         <h2>Приглашение: {names[a.role]}</h2><p>Действует до {new Date(a.expiresAt).toLocaleString('ru-RU')}</p>
         <button className="btn" disabled={busy} onClick={()=>void run('/'+a.id+'/accept',{},access.reload)}>Принять назначение</button>
+        <button className="btn ghost" disabled={busy} onClick={()=>{if(confirm('Отклонить это приглашение?'))void run('/'+a.id+'/end',{},access.reload);}}>Отклонить приглашение</button>
       </section>:a.state==='active'?<Workspace key={a.id} assignment={a} busy={busy}
         leave={()=>void run('/'+a.id+'/end',{},access.reload)}/>:null)}
     </>}
@@ -80,22 +85,45 @@ function Desk({token}:{token:string}){
   </main>;
 }
 type Run=(path:string,body:unknown,refresh:()=>Promise<void>)=>Promise<void>;
-function Manage({run,busy}:{run:Run;busy:boolean}){
-  const data=usePrivateRead(()=>get<{items:Assignment[]}>(root+'/manage'),'manage');
+function Manage({run,busy,navigation,changeNavigation}:{run:Run;busy:boolean;navigation:Navigation;changeNavigation:ChangeNavigation}){
+  const filter:DirectoryFilter={state:navigation.state,role:navigation.role,cursor:navigation.trail[navigation.trail.length-1]};
+  const path=staffDirectoryPath(root,filter);
+  const data=usePrivateRead(async()=>decodeStaffDirectory(await get<unknown>(path),filter),path);
   const [phone,setPhone]=useState(''),[role,setRole]=useState<Role>('accountant');
+  const reset=(state=navigation.state,selected=navigation.role)=>changeNavigation({state,role:selected,trail:[null]});
+  const refreshAfterInvite=async()=>{setPhone('');reset('current',null);await data.reload();};
+  const formatDate=(s:string)=>new Date(s).toLocaleString('ru-RU');
   return <section className="card stack"><h2>Сотрудники платформы</h2>
-    <form className="stack" onSubmit={e=>{e.preventDefault();void run('/invite',{phone,role},data.reload);}}>
-      <label>Телефон существующего аккаунта<input type="tel" className="field" value={phone} onChange={e=>setPhone(e.currentTarget.value)} required/></label>
-      <label>Должность<select className="field" value={role} onChange={e=>{const v=e.currentTarget.value;if(v==='accountant'||v==='analyst'||v==='advertiser')setRole(v);}}>
+    <p className="note">Назначения привязаны к личным аккаунтам. История сохраняется после прекращения доступа.</p>
+    <form className="stack" onSubmit={e=>{e.preventDefault();void run('/invite',{phone,role},refreshAfterInvite);}}>
+      <label>Телефон существующего аккаунта<input type="tel" className="field" value={phone} onChange={e=>setPhone(e.currentTarget.value)} maxLength={30} required disabled={busy}/></label>
+      <label>Должность<select className="field" value={role} disabled={busy} onChange={e=>{const v=e.currentTarget.value;if(v==='accountant'||v==='analyst'||v==='advertiser')setRole(v);}}>
         <option value="accountant">Бухгалтер</option><option value="analyst">Аналитик</option><option value="advertiser">Рекламщик</option></select></label>
       <button className="btn" type="submit" disabled={busy||!phone.trim()}>Пригласить сотрудника</button>
     </form>
+    <h3>Реестр назначений</h3>
+    <label>Статус<select className="field" value={filter.state} disabled={busy} onChange={e=>{
+      const v=e.currentTarget.value;if(Object.hasOwn(stateNames,v))reset(v as StaffState);
+    }}>{Object.entries(stateNames).map(([v,label])=><option key={v} value={v}>{label}</option>)}</select></label>
+    <label>Фильтр по должности<select className="field" value={filter.role??''} disabled={busy} onChange={e=>{
+      const v=e.currentTarget.value;if(v===''||v==='accountant'||v==='analyst'||v==='advertiser')reset(filter.state,v||null);
+    }}><option value="">Все должности</option>{Object.entries(names).map(([v,label])=><option key={v} value={v}>{label}</option>)}</select></label>
+    <button className="btn ghost" disabled={busy} onClick={()=>{reset();void data.reload();}}>К началу списка</button>
     {data.loading?<p role="status">Загружаем сотрудников…</p>:data.error?<p role="alert">{data.error}</p>:data.data&&<>
-      {!data.data.items.length&&<p>Нет назначений.</p>}
+      <p className="note">Страница {navigation.trail.length}. Записей на странице: {data.data.items.length}.</p>
+      {!data.data.items.length&&<p className="empty">В выбранном разделе нет назначений.</p>}
       {data.data.items.map(a=><div className="card stack" key={a.id}><b>{a.name} · {names[a.role]}</b>
-        <span>{a.state==='active'?'Доступ действует':a.state==='expired'?'Приглашение истекло':'Ожидает принятия'}</span>
-        <button className="btn ghost" disabled={busy} onClick={()=>{if(confirm('Прекратить рабочий доступ сотрудника?'))void run('/'+a.id+'/end',{},data.reload);}}>Отозвать доступ</button>
+        <span>{a.state==='active'?'Назначение принято':a.state==='expired'?'Приглашение истекло':a.state==='ended'?'Доступ прекращён':'Ожидает принятия'}</span>
+        <small>Приглашение: {formatDate(a.invitedAt)}</small>
+        {a.state==='invited'&&<small>Действует до {formatDate(a.expiresAt)}</small>}
+        {a.acceptedAt&&<small>Принято: {formatDate(a.acceptedAt)}</small>}
+        {a.endedAt&&<small>Завершено: {formatDate(a.endedAt)}</small>}
+        {a.state!=='ended'&&<button className="btn ghost" disabled={busy} onClick={()=>{if(confirm('Прекратить рабочее назначение сотрудника?'))void run('/'+a.id+'/end',{},data.reload);}}>{a.state==='active'?'Отозвать доступ':'Закрыть приглашение'}</button>}
       </div>)}
+      <div className="row">
+        <button className="btn ghost" disabled={busy||navigation.trail.length===1} onClick={()=>changeNavigation({...navigation,trail:navigation.trail.slice(0,-1)})}>Предыдущая</button>
+        <button className="btn ghost" disabled={busy||!data.data.nextCursor} onClick={()=>{const cursor=data.data?.nextCursor;if(cursor)changeNavigation({...navigation,trail:[...navigation.trail,cursor]});}}>Следующая</button>
+      </div>
     </>}
   </section>;
 }
@@ -105,7 +133,7 @@ function rub(v:string|null|undefined){
   return (n<0n?'−':'')+(a/100n).toLocaleString('ru-RU')+','+(a%100n).toString().padStart(2,'0')+' ₽';
 }
 function Workspace({assignment:a,leave,busy}:{assignment:Assignment;leave:()=>void;busy:boolean}){
-  const report=usePrivateRead(()=>get<Report>(root+'/'+a.id+'/report/'+a.role),a.id+':'+a.role);
+  const report=usePrivateRead(async()=>decodeStaffReport(await get<unknown>(root+'/'+a.id+'/report/'+a.role),a.role),a.id+':'+a.role);
   return <section className="card stack"><h2>{names[a.role]} TrakSOS</h2>
     {report.loading?<p role="status">Загружаем рабочие данные…</p>:report.error?<p role="alert">{report.error}</p>:report.data&&<>
       {report.data.period&&<p className="note">Закрытый месяц UTC: {report.data.period.from} — {report.data.period.to} (не включая)</p>}
