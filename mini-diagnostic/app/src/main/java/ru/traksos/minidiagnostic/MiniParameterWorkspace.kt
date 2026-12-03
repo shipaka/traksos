@@ -12,6 +12,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -141,10 +142,10 @@ internal fun MiniParameterWorkspace(system:TruckSystem,onDemoChange:(Boolean)->U
     val groups=remember(system){MiniParameterCatalog.groups(system)}
     val graphs=remember(system){groups.flatMap{it.graphs}}
     val allChannels=remember(system){graphs.flatMap{it.channels}}
-    var selected by remember(system){mutableStateOf(
-        if(system==TruckSystem.ENGINE)setOf("rail","low_fuel","boost") else graphs.take(1).map{it.id}.toSet())}
-    var expanded by remember(system){mutableStateOf(groups.firstOrNull()?.title)}
-    var showPicker by remember{mutableStateOf(false)}
+    val prefs=remember(context){context.getSharedPreferences("mini_parameter_ui_v1",0)}
+    var selected by remember(system){mutableStateOf(MiniWorkspacePreferences.selection(system,prefs.getString(system.name+"_graphs",null)))}
+    var expanded by rememberSaveable(system){mutableStateOf(groups.firstOrNull()?.title)}
+    var showPicker by rememberSaveable(system){mutableStateOf(false)}
     var demo by remember(system){mutableStateOf(false)}
     var demoLostAt by remember(system){mutableStateOf<Long?>(null)}
     var demoStallAt by remember(system){mutableStateOf<Long?>(null)}
@@ -158,12 +159,17 @@ internal fun MiniParameterWorkspace(system:TruckSystem,onDemoChange:(Boolean)->U
     var recording by remember(system){mutableStateOf<MiniParameterRecorder?>(null)}
     var captureRows by remember(system){mutableStateOf(emptyList<MiniParameterSample>())}
     var recordStart by remember{mutableLongStateOf(0L)}
-    var duration by remember{mutableIntStateOf(30)}
+    var duration by remember(system){mutableIntStateOf(MiniWorkspacePreferences.duration(prefs.getInt(system.name+"_seconds",30)))}
     var elapsed by remember{mutableIntStateOf(0)}
     var finished by remember(system){mutableStateOf<MiniParameterRecording?>(null)}
     var saved by remember(system){mutableStateOf<File?>(null)}
     var message by remember{mutableStateOf("")}
     var showCapture by remember{mutableStateOf(false)}
+
+    LaunchedEffect(system,selected,duration){
+        prefs.edit().putString(system.name+"_graphs",selected.joinToString(","))
+            .putInt(system.name+"_seconds",duration).apply()
+    }
 
     fun persist(r:MiniParameterRecording){
         saved=runCatching{store.save(r)}.getOrNull()
