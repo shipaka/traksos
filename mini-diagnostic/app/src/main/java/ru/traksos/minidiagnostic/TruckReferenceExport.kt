@@ -13,6 +13,12 @@ object TruckReferenceExport {
         }
         val bulletin = TruckBulletinCatalog.entries.map {
             TruckReferenceExportRow("bulletin:" + it.family.name, when(it.family) {
+                BulletinFamily.DAF_XF105_AUTOCOM_ENGINE,
+                BulletinFamily.DAF_XF105_AUTOCOM_EBS,
+                BulletinFamily.DAF_XF105_AUTOCOM_CDS3,
+                BulletinFamily.DAF_XF105_AUTOCOM_VDO,
+                BulletinFamily.DAF_XF105_AUTOCOM_STONERIDGE,
+                BulletinFamily.DAF_XF105_AUTOCOM_VIC3 -> "observed_autocom_report_code"
                 BulletinFamily.MAN_EDC7_SPN_PARTIAL -> "spn_component_only"
                 BulletinFamily.MAN_EDC7_INJECTOR_PAIRS -> "manufacturer_spn_fmi"
                 BulletinFamily.MAN_FFR_DISPLAY_TYPE -> "manufacturer_display_code"
