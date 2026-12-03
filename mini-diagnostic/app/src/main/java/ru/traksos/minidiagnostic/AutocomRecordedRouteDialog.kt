@@ -35,7 +35,8 @@ fun AutocomRecordedRouteDialog(kind: VehicleKind, vehicleLabel: String, onClose:
     var resultTime by remember { mutableLongStateOf(0L) }
     if(privateOpen) result?.let { current ->
         MiniPrivateReportDialog(kind,route,format,origin,current,resultTime,vehicleLabel,
-            onSaved={privateOpen=false;privateSaved=true},onClose={privateOpen=false})
+            onSaved={privateOpen=false;privateSaved=true},onClose={privateOpen=false},
+            diagnosticEvidence=if(current.outcome==AutocomRecordedOutcome.DECODED)MiniImportedDmEvidence.parse(format,input,source) else null)
     }
     var gapsOpen by remember { mutableStateOf(false) }
     if(gapsOpen) MiniGapDialog(kind,route,format,origin,result?.researchHints.orEmpty()){gapsOpen=false}
