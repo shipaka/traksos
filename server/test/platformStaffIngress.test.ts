@@ -22,6 +22,8 @@ test('staff ingress classifies owned route shapes only, including malformed dyna
   assert.equal(platformStaffRoute(root+'/'+id+'/accept'),'accept');
   assert.equal(platformStaffRoute(root+'/%61'+id.slice(1)+'/end'),'end');
   assert.equal(platformStaffRoute(root+'/'+id+'/report/unknown'),'read');
+  assert.equal(platformStaffRoute(root+'/'+id+'/report/accountant/ledger'),'read');
+  assert.equal(platformStaffRoute(root+'/'+id+'/report/analyst/ledger'),null);
   assert.equal(platformStaffRoute(root+'/manage/'+id+'/history'),'read');
   assert.equal(platformStaffRoute(root+'/'+id+'/observed-ltv'),null);
   assert.equal(platformStaffRoute(root+'/'+id+'/observed-ltv/capability'),null);
