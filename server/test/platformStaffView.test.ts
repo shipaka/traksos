@@ -8,7 +8,7 @@ const other='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
 const invitedAt='2026-11-01T10:00:00.000Z',expiresAt='2026-11-01T11:00:00.000Z';
 const acceptedAt='2026-11-01T10:30:00.000Z',endedAt='2026-11-02T10:00:00.000Z';
 const assignment={id,role:'accountant',state:'active',expiresAt};
-const row={...assignment,name:'Сотрудник',invitedAt,acceptedAt,endedAt:null};
+const row={...assignment,name:'Сотрудник',invitedAt,acceptedAt,endedAt:null,access:'eligible'};
 const filter:DirectoryFilter={state:'current',role:null,cursor:null};
 const period={from:'2026-11-01',to:'2026-12-01'};
 const directory=(items:unknown[],nextCursor:string|null=null)=>({items,nextCursor});
@@ -34,7 +34,7 @@ test('staff discovery rejects malformed and cross-purpose records',()=>{
 });
 test('owner directory keeps current and historical rows separated',()=>{
   assert.deepEqual(decodeStaffDirectory(directory([row]),filter).items,[row]);
-  const ended={...row,state:'ended',endedAt};
+  const ended={...row,state:'ended',endedAt,access:'not_applicable'};
   assert.deepEqual(decodeStaffDirectory(directory([ended]),{...filter,state:'ended'}).items,[ended]);
   assert.throws(()=>decodeStaffDirectory(directory([ended]),filter));
   assert.throws(()=>decodeStaffDirectory(directory([row]),{...filter,role:'analyst'}));
@@ -69,4 +69,15 @@ test('report rejects cross-role data, invalid periods, extra information and fak
     {...valid,period:{from:'2026-13-01',to:'2027-01-01'}}])
     assert.throws(()=>decodeStaffReport(report,'analyst'));
   assert.throws(()=>decodeStaffReport({role:'advertiser',period:null,data:{activePromotions:'1'},attribution:'verified'},'advertiser'));
+});
+
+test('blocked filter is only a subset of accepted appointments',()=>{
+  const blocked={...row,access:'blocked'};
+  assert.deepEqual(query('state=blocked&role=accountant'),{state:'blocked',role:'accountant',cursor:null,limit:30});
+  assert.deepEqual(decodeStaffDirectory(directory([blocked]),{...filter,state:'blocked'}).items,[blocked]);
+  assert.deepEqual(decodeStaffDirectory(directory([blocked]),{...filter,state:'active'}).items,[blocked]);
+  assert.throws(()=>decodeStaffDirectory(directory([row]),{...filter,state:'blocked'}));
+  for(const access of ['not_applicable','online',null])assert.throws(()=>decodeStaffDirectory(directory([{...row,access}]),filter));
+  assert.throws(()=>decodeStaffDirectory(directory([{...row,state:'ended',endedAt,access:'blocked'}]),{...filter,state:'ended'}));
+  assert.throws(()=>decodeStaffDiscovery({enabled:true,canManage:false,assignments:[{...assignment,state:'blocked'}]}));
 });
