@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { get, getToken, post } from '../api.ts';
 import { Field, Loading } from '../ui.tsx';
 import { expenseCategories, expenseAmount, expenseMinor, expenseDraftPayload, validExpensePeriod,
-  decodeExpensePage, decodeExpenseSummary, confirmsExpenseAction, decodeExpenseExport,
-  type ExpenseAction,type ExpenseDraft,type ExpensePeriod,type ExpenseItem,type ExpenseCursor,type ExpensePage,type ExpenseSummary,type ExpenseCategory } from './performerExpenseView.ts';
+  decodeExpensePage, decodeExpenseSummary, confirmsExpenseAction, decodeExpenseExport, decodeExpenseOrders, expenseOrderLabel,
+  type ExpenseAction,type ExpenseDraft,type ExpensePeriod,type ExpenseItem,type ExpenseCursor,type ExpensePage,type ExpenseSummary,type ExpenseCategory,type ExpenseOrderPage,type ExpenseOrderCursor } from './performerExpenseView.ts';
 
 const endpoint='/api/performer/expenses';
 type Pending={token:string;sessionKey:string;action:ExpenseAction;busy:boolean};
@@ -29,6 +29,50 @@ function editDraft(item:ExpenseItem):ExpenseDraft {
 function actionPath(a:ExpenseAction){
   return a.kind==='create'?endpoint:endpoint+'/'+encodeURIComponent(a.id!)+(a.kind==='void'?'/void':'/correct');
 }
+
+function ExpenseOrderPicker({period,selected,onSelect,disabled}:{period:ExpensePeriod;selected:string|null;
+  onSelect:(id:string|null)=>void;disabled:boolean}){
+  const [token]=useState(getToken);
+  const [cursor,setCursor]=useState<ExpenseOrderCursor|null>(null);
+  const [page,setPage]=useState<ExpenseOrderPage|null>(null);
+  const [failed,setFailed]=useState(false);
+  const [revision,setRevision]=useState(0);
+  useEffect(()=>{
+    let current=true;
+    setPage(null);setFailed(false);
+    if(!token||getToken()!==token)return;
+    const q=new URLSearchParams(period);
+    q.set('limit','30');
+    if(cursor){q.set('afterDate',cursor.createdOn);q.set('afterId',cursor.id);}
+    get<unknown>(endpoint+'/orders?'+q).then(raw=>{
+      if(!current||getToken()!==token)return;
+      const decoded=decodeExpenseOrders(raw,period,cursor);
+      if(decoded)setPage(decoded);else setFailed(true);
+    }).catch(()=>{if(current&&getToken()===token)setFailed(true);});
+    return ()=>{current=false;};
+  },[token,period.fromDate,period.untilDate,cursor,revision]);
+  if(!token||getToken()!==token)return null;
+  const items=page?.items??[];
+  return <div className="stack">
+    <Field label="Связанная заявка (необязательно)">
+      <select className="field" disabled={disabled||!page} value={selected??''}
+        onChange={e=>{const id=e.target.value;if(!id||items.some(x=>x.id===id))onSelect(id||null);}}>
+        <option value="">Без привязки</option>
+        {selected&&!items.some(x=>x.id===selected)&&<option value={selected}>Выбранная ранее заявка · {selected}</option>}
+        {items.map(item=><option key={item.id} value={item.id}>{expenseOrderLabel(item)}</option>)}
+      </select>
+    </Field>
+    <span className="note">Заявки, созданные за выбранный период и назначенные вам. При сохранении доступ проверяется повторно.</span>
+    {!page&&!failed&&<span role="status" className="note">Загрузка заявок…</span>}
+    {failed&&<><span className="note">Не удалось загрузить список. Можно внести расход без привязки.</span>
+      <button className="btn ghost small" disabled={disabled} onClick={()=>setRevision(n=>n+1)}>Повторить загрузку заявок</button></>}
+    {page&&!items.length&&<span className="note">На этой странице нет доступных заявок.</span>}
+    {cursor&&<button className="btn ghost small" disabled={disabled} onClick={()=>{setPage(null);setCursor(null);}}>Первая страница заявок</button>}
+    {page?.next&&<button className="btn ghost small" disabled={disabled} onClick={()=>{setPage(null);setCursor(page.next);}}>Следующие заявки</button>}
+    {selected&&<button className="btn ghost small" disabled={disabled} onClick={()=>onSelect(null)}>Убрать привязку</button>}
+  </div>;
+}
+
 type Props=ExpensePeriod&{enabled:boolean;sessionKey:string};
 export function PerformerExpensePanel({enabled,sessionKey,fromDate,untilDate}:Props){
   if(!enabled||!sessionKey||!getToken()||!validExpensePeriod({fromDate,untilDate}))return null;
@@ -134,7 +178,7 @@ function ExpensePanelForScope({period,sessionKey}:{period:ExpensePeriod;sessionK
     const body=expenseDraftPayload(draft,todayMoscow(),crypto.randomUUID());
     if(body)void send({kind:editId?'correct':'create',id:editId,body});
   }
-  function beginEdit(item:ExpenseItem){if(!locked&&!item.voided){setCancelId(null);setEditId(item.id);setDraft(editDraft(item));setNotice('');}}
+  function beginEdit(item:ExpenseItem){if(!locked&&!item.voided&&!(item.linkedToOrder&&!item.orderId)){setCancelId(null);setEditId(item.id);setDraft(editDraft(item));setNotice('');}}
   const changePage=(next:ExpenseCursor|null)=>{readEpoch.current++;setData(null);setReadError(false);setCursor(next);};
   if(!token||getToken()!==token)return null;
   return <div className="card stack">
@@ -158,7 +202,9 @@ function ExpensePanelForScope({period,sessionKey}:{period:ExpensePeriod;sessionK
         <Field label="Дата (МСК)"><input className="field" type="date" disabled={locked} max={todayMoscow()} value={draft.spentOn} onChange={e=>setDraft({...draft,spentOn:e.target.value})}/></Field>
         <Field label="Категория"><select className="field" disabled={locked} value={draft.category} onChange={e=>setDraft({...draft,category:e.target.value as ExpenseCategory})}>{Object.entries(expenseCategories).map(([k,label])=><option key={k} value={k}>{label}</option>)}</select></Field>
         <Field label="Сумма, ₽"><input className="field" inputMode="decimal" disabled={locked} value={draft.amount} onChange={e=>setDraft({...draft,amount:e.target.value})}/></Field>
-        {draft.orderId&&<span className="note">Привязка к заявке сохраняется при исправлении.</span>}
+        {!editId&&<ExpenseOrderPicker period={period} selected={draft.orderId} disabled={locked}
+          onSelect={orderId=>setDraft(current=>current?{...current,orderId}:null)}/>}
+        {editId&&draft.orderId&&<span className="note">Привязка к заявке сохраняется при исправлении.</span>}
         {editId&&<span className="note">Первоначальная запись останется в истории и перестанет учитываться в сумме.</span>}
         <button className="btn small" disabled={locked||expenseMinor(draft.amount)===null||!draft.spentOn||draft.spentOn>todayMoscow()} onClick={save}>{editId?'Подтвердить исправление':'Сохранить расход'}</button>
         <button className="btn ghost small" disabled={locked} onClick={()=>{setDraft(null);setEditId(null);}}>Отмена</button>
@@ -171,7 +217,8 @@ function ExpensePanelForScope({period,sessionKey}:{period:ExpensePeriod;sessionK
         <div className="sum"><span>{expenseCategories[item.category]} · {item.spentOn}</span><b>{expenseAmount(item.amountMinor)}</b></div>
         <span className="note">{item.replaced?'Исправлена':item.voided?'Отменена':item.replacesExpenseId?'Действующая исправленная запись':'Действующая запись'}</span>
         {item.orderId&&<a href={'#/order/'+item.orderId}>Связанная заявка →</a>}
-        {!item.voided&&<><button className="btn ghost small" disabled={locked||!!draft||!!cancelId} onClick={()=>beginEdit(item)}>Исправить</button>
+        {item.linkedToOrder&&!item.orderId&&<span className="note">Историческая привязка сохранена; заявка больше недоступна. Исправление привязанных данных недоступно, расход можно отменить.</span>}
+        {!item.voided&&<><button className="btn ghost small" disabled={locked||!!draft||!!cancelId||!!(item.linkedToOrder&&!item.orderId)} onClick={()=>beginEdit(item)}>Исправить</button>
           <button className="btn ghost small" disabled={locked||!!draft||!!cancelId} onClick={()=>setCancelId(item.id)}>Отменить расход</button></>}
         {cancelId===item.id&&<><span className="note">Исключить расход из суммы? Запись останется в истории.</span>
           <button className="btn small" disabled={locked} onClick={()=>void send({kind:'void',id:item.id})}>Подтвердить отмену</button>
