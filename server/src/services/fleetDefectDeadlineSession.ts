@@ -11,11 +11,11 @@ export function bindDefectDeadlineSession(actor:AuthUser,authorization:unknown):
   if(typeof authorization!=='string'||!/^Bearer [A-Za-z0-9_-]{43}$/.test(authorization))throw unauthorized();
   return {...actor,defectSessionHash:sha256(authorization.slice(7))};
 }
-export async function readDefectDeadlineSession(q:Queryable,actor:AuthUser){
+export async function readDefectDeadlineSession(q:Queryable,actor:AuthUser,lock=false){
   const hash=(actor as Partial<BoundActor>).defectSessionHash;
   if(typeof hash!=='string'||!(/^[a-f0-9]{64}$/.test(hash)))throw unauthorized();
   const row=await q.one<{expiry:string}>(`select expires_at::text as expiry from sessions
-    where token_hash=$1 and user_id=$2 and expires_at>clock_timestamp()`,[hash,actor.id]);
+    where token_hash=$1 and user_id=$2 and expires_at>clock_timestamp()${lock?' for share':''}`,[hash,actor.id]);
   if(!row||typeof row.expiry!=='string'||!Number.isFinite(Date.parse(row.expiry)))throw unauthorized();
   // Never send the bearer or hash to the independent defect permission source.
   return sha256(JSON.stringify([hash,actor.id,row.expiry]));
