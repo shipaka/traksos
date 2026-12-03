@@ -8,12 +8,16 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.util.UUID
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.locks.ReentrantLock
 
 data class MiniAssignedOrder(val id:String,val number:String,val brand:String,val model:String,val status:String)
 data class MiniGarageVehicle(val id:String,val brand:String,val model:String,val plate:String)
 data class MiniReportPoint(val lat:Double,val lon:Double,val capturedAt:Long,val accuracyM:Double)
 object MiniPrivateHistory {
     private val lock=Any()
+    private val lifecycle=ReentrantLock()
+    private const val ACK_ACCOUNT="report_ack_account_v1"
+    private const val ACK_IDS="report_ack_ids_v1"
     private const val WORK="mini-private-history-upload"
     private const val PERIODIC="mini-private-history-periodic"
     private fun prefs(c:Context)=c.applicationContext.getSharedPreferences("mini_private_history_v1",Context.MODE_PRIVATE)
@@ -21,6 +25,82 @@ object MiniPrivateHistory {
     fun linked(c:Context)=prefs(c).getString("account","").orEmpty().isNotEmpty()
     fun pending(c:Context)=synchronized(lock){outbox(c).length()}
     private fun outbox(c:Context)=JSONArray(prefs(c).getString("outbox","[]")?:"[]")
+    // Called with lock held. Never infer ACKs from a missing outbox entry.
+    private fun receipts(c:Context,account:String):List<String>{
+        val p=prefs(c)
+        val bound=p.getString(ACK_ACCOUNT,null)
+        val raw=p.getString(ACK_IDS,null)
+        if(bound==null&&raw==null)return emptyList()
+        require(bound==account&&raw!=null&&raw.length<=200_000)
+        val rows=JSONArray(raw)
+        require(rows.length()<=MiniReportAckLedger.MAX_RECEIPTS)
+        val ids=(0 until rows.length()).map{rows.get(it) as? String?:error("mini_ack_invalid")}
+        require(MiniReportAckLedger.valid(account,ids))
+        return ids
+    }
+    private fun vaultPresent(c:Context)=runCatching{MiniAnnotationVault.hasLocalState(c)}.getOrDefault(true)
+    // Candidate annotation worker provider. The lifecycle lease fences local
+    // activation/unlink/rotation through the network attempt and durable CAS.
+    // No registration here; inactive when no vault was explicitly enrolled.
+    internal fun annotationSessions(c:Context)=MiniAnnotationSessionProvider{action->
+        if(!lifecycle.tryLock())return@MiniAnnotationSessionProvider MiniAnnotationSyncResult.RETRY
+        try{
+            val credential=synchronized(lock){
+                val p=prefs(c)
+                MiniAnnotationCredential(p.getString("account","").orEmpty(),p.getString("key","").orEmpty())
+            }
+            if(!MiniAnnotationTransportPolicy.validCredential(credential)||!vaultPresent(c))
+                return@MiniAnnotationSessionProvider MiniAnnotationSyncResult.INACTIVE
+            val session=object:MiniAnnotationSession{
+                override val credential=credential
+                override fun stillCurrent():Boolean=synchronized(lock){
+                    val p=prefs(c)
+                    p.getString("account","")==credential.accountId&&p.getString("key","")==credential.key
+                }
+                override fun acknowledgedReports():Set<String> =synchronized(lock){
+                    check(stillCurrent());receipts(c,credential.accountId).toSet()
+                }
+            }
+            action(session)
+        }finally{lifecycle.unlock()}
+    }
+    // Local capture also uses the shared lifecycle lock, including first
+    // enrollment when no annotation vault exists yet. The explicit history reader
+    // receives the credential only inside this lease.
+    internal fun annotationLocalSessions(c:Context)=MiniLocalSessionProvider{action->
+        if(!lifecycle.tryLock())return@MiniLocalSessionProvider MiniLocalResult(MiniLocalCode.BUSY)
+        try{
+            val credential=synchronized(lock){
+                val p=prefs(c)
+                MiniAnnotationCredential(p.getString("account","").orEmpty(),p.getString("key","").orEmpty())
+            }
+            if(!MiniAnnotationTransportPolicy.validCredential(credential))
+                return@MiniLocalSessionProvider MiniLocalResult(MiniLocalCode.INACTIVE)
+            val session=object:MiniLocalSession{
+                override val accountId=credential.accountId
+                override fun stillCurrent():Boolean=synchronized(lock){
+                    val p=prefs(c)
+                    p.getString("account","")==accountId&&p.getString("key","")==credential.key&&
+                        p.getLong("expiry",0)>System.currentTimeMillis()
+                }
+                override fun reportAcknowledged(reportId:String):Boolean=synchronized(lock){
+                    check(stillCurrent());reportId in receipts(c,accountId)
+                }
+                override fun historyCredential():MiniAnnotationCredential?=synchronized(lock){
+                    if(stillCurrent())credential else null
+                }
+                override fun knowsReport(reportId:String):Boolean=synchronized(lock){
+                    check(stillCurrent())
+                    if(reportId in receipts(c,accountId))return@synchronized true
+                    val rows=outbox(c)
+                    require(rows.length()<=100)
+                    val matches=(0 until rows.length()).map{rows.getJSONObject(it)}.filter{it.optString("id")==reportId}
+                    matches.size==1&&matches[0].optString("accountId")==accountId
+                }
+            }
+            if(!session.stillCurrent())MiniLocalResult(MiniLocalCode.INACTIVE) else action(session)
+        }finally{lifecycle.unlock()}
+    }
     private fun request(path:String,key:String,body:JSONObject?=null,maxResponse:Int=4096):JSONObject {
         check(BuildConfig.MINI_API_URL.isNotBlank())
         val conn=URL(BuildConfig.MINI_API_URL+path).openConnection() as HttpURLConnection
@@ -76,17 +156,29 @@ object MiniPrivateHistory {
         if(r.opt("active")!=true)return false
         val account=r.getString("accountId");UUID.fromString(account)
         val expiry=r.getLong("expiresAt")
-        synchronized(lock){
-            val p=prefs(c);val previous=p.getString("account","").orEmpty()
-            if(previous.isNotEmpty()&&previous!=account&&outbox(c).length()>0)return false
-            if(!p.edit().putString("account",account).putString("key",key).putLong("expiry",expiry).commit())return false
-        }
+        if(!MiniAnnotationTransportPolicy.uuid(account)||!lifecycle.tryLock())return false
+        try{
+            synchronized(lock){
+                val p=prefs(c);val previous=p.getString("account","").orEmpty()
+                if(previous!=account&&(outbox(c).length()>0||vaultPresent(c)))return false
+                val edit=p.edit().putString("account",account).putString("key",key).putLong("expiry",expiry)
+                if(previous!=account)edit.remove(ACK_ACCOUNT).remove(ACK_IDS)
+                if(!edit.commit())return false
+            }
+        }finally{lifecycle.unlock()}
         schedule(c);return true
     }
-    // Never transfer unsent history to a different account.
-    fun unlink(c:Context):Boolean=synchronized(lock){
-        if(outbox(c).length()>0)return@synchronized false
-        prefs(c).edit().remove("account").remove("key").remove("expiry").commit()
+    // Until reviewed vault disposal exists, even an empty enrolled vault
+    // blocks account unlink/switch. A busy annotation lease also blocks it.
+    fun unlink(c:Context):Boolean{
+        if(!lifecycle.tryLock())return false
+        try{
+            return synchronized(lock){
+                if(outbox(c).length()>0||vaultPresent(c))return@synchronized false
+                prefs(c).edit().remove("account").remove("key").remove("expiry")
+                    .remove(ACK_ACCOUNT).remove(ACK_IDS).commit()
+            }
+        }finally{lifecycle.unlock()}
     }
     enum class Saved { QUEUED, NOT_LINKED, EXPIRED, FULL_OR_INVALID }
     fun save(c:Context,id:String,observedAt:Long,kind:VehicleKind,route:AutocomRecordedRoute,format:AutocomRecordedFormat,
@@ -161,13 +253,19 @@ object MiniPrivateHistory {
             }?:return true
             val id=event.getString("id")
             val reply=request("/api/mini/private-reports",key,event)
-            if(reply.optString("accepted")!=id)return false
+            if(reply.opt("accepted")!=id)return false
             synchronized(lock){
-                val p=prefs(c)
-                if(p.getString("account","")!=event.getString("accountId"))return false
+                val p=prefs(c);val account=event.getString("accountId")
+                if(p.getString("account","")!=account||p.getString("key","")!=key)return false
                 val out=outbox(c);val next=JSONArray()
+                val matches=(0 until out.length()).map{out.getJSONObject(it)}.filter{it.optString("id")==id}
+                if(matches.size!=1||matches[0].toString()!=event.toString())return false
+                val ack=MiniReportAckLedger.record(account,receipts(c,account),id,reply.opt("accepted"))
+                    ?:return false
                 for(i in 0 until out.length()){val row=out.getJSONObject(i);if(row.optString("id")!=id)next.put(row)}
-                if(!p.edit().putString("outbox",next.toString()).commit())return false
+                // One synchronous preferences commit: no removal without receipt.
+                if(!p.edit().putString("outbox",next.toString()).putString(ACK_ACCOUNT,account)
+                        .putString(ACK_IDS,JSONArray(ack).toString()).commit())return false
             }
         }
         return pending(c)==0
