@@ -1,0 +1,10 @@
+# SOS #51 — V–Y: exact performer compensation and isolated pilot composition
+
+- Performer preview now requires a current approved quote, and its confirmation digest binds exact offer terms plus all five immutable financial amounts. The performer receives only the three own-compensation fields (gross call-out, commission, expected net call-out) and existing customer total; missing or changed economics fail closed.
+- The inbox joins the exact immutable pricing snapshot for each own historical grant. It validates minor-unit conservation and caps; missing or invalid evidence is shown as unconfirmed, never as zero earnings. The fresh preview still rechecks canonical availability and pricing. No actual payout, guarantee of assignment, or final invoice is implied.
+- The web performer panel shows gross, commission and expected net before explicit consent, with scope limited to call-out (not work, parts, points or subsequent adjustments). No confirmation with a missing digest/compensation.
+- Candidate composition uses the existing locked fee settings, canonical availability and quote adapters, exact performer and customer consent services, and optional route registrars. It is not mounted. Requires explicit nonproduction isolation, schema readiness, PostgreSQL and independently supplied policy including current verified road plan, issue and revocation authority. No public issuer, no root change, no payment or assignment.
+- Profile lock is acquired as FOR UPDATE in the evidence gate rather than upgraded later. Full cross-module lock ordering and concurrent changes still need real database verification.
+- Existing grant/inbox/view test fixtures updated; three new pure composition/snapshot cases and one decoder case plus additional assertions authored, not run or typechecked. Synthetic test adapters are not production proof.
+
+Remaining gates: trusted road provider and independently authenticated issuer policy, owner/driver ACL and payment/assignment execution, root integration and real candidate migration, actual PG/HTTP/UI/APK and combined CI, full concurrency/retention review. No activation or changes to agreed tariffs, app/menu, main or VPS.
