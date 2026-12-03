@@ -16,6 +16,8 @@ class MiniAnnotationSyncTest {
     private inner class Harness {
         var queue=MiniAnnotationQueueState(listOf(MiniAnnotationPending(draft)))
         var revision=id(5)
+        var receipts=MiniAnnotationReceiptHistory(incomplete=false)
+        var failFinalCommit=false
         var photos=mapOf(photo.id to bytes.copyOf())
         var ack=setOf(report)
         var current=true
@@ -28,10 +30,10 @@ class MiniAnnotationSyncTest {
         var lease=false
         var onSend:((MiniAnnotationNext)->MiniAnnotationReply)?=null
         val commands=mutableListOf<MiniAnnotationNext>()
-        val store=object:MiniAnnotationSyncStore{
+        val store=object:MiniAnnotationReceiptStore{
             override fun read(accountId:String):MiniAnnotationVaultSnapshot{
                 assertTrue(lease);assertEquals(account,accountId)
-                return MiniAnnotationVaultSnapshot(account,revision,queue,photos.mapValues{it.value.copyOf()})
+                return MiniAnnotationVaultSnapshot(account,revision,queue,photos.mapValues{it.value.copyOf()},receipts=receipts)
             }
             override fun compareAndSet(accountId:String,revision:String,
                 queue:MiniAnnotationQueueState,photos:Map<String,ByteArray>):String?{
@@ -39,6 +41,16 @@ class MiniAnnotationSyncTest {
                 if(failWrite)error("uncertain write")
                 if(!casAllowed||revision!=this@Harness.revision)return null
                 this@Harness.queue=queue;this@Harness.photos=photos.mapValues{it.value.copyOf()}
+                this@Harness.revision=UUID.randomUUID().toString();commits++
+                return this@Harness.revision
+            }
+            override fun compareAndSetAccepted(accountId:String,revision:String,command:MiniAnnotationNext.Append,ackId:String):String?{
+                assertTrue(lease);assertEquals(account,accountId)
+                if(failFinalCommit)error("uncertain final commit")
+                if(!casAllowed||revision!=this@Harness.revision)return null
+                val old=MiniAnnotationVaultSnapshot(account,revision,queue,photos,receipts=receipts)
+                val next=MiniAnnotationReceiptLedger.accept(old,command,ackId)?:return null
+                queue=next.queue;photos=next.photos.mapValues{it.value.copyOf()};receipts=next.receipts
                 this@Harness.revision=UUID.randomUUID().toString();commits++
                 return this@Harness.revision
             }
@@ -70,6 +82,16 @@ class MiniAnnotationSyncTest {
         assertEquals(2,h.commits);assertEquals(2,h.sendCount)
         assertTrue(h.commands[0] is MiniAnnotationNext.Upload);assertTrue(h.commands[1] is MiniAnnotationNext.Append)
         assertTrue(h.queue.entries.isEmpty());assertTrue(h.photos.isEmpty())
+        assertEquals(listOf(MiniAnnotationReceipt(report,draft.operationId,1)),h.receipts.items)
+    }
+    @Test fun failedFinalCommitRetainsExactReplayAndOriginalBytes(){
+        val h=Harness();h.failFinalCommit=true
+        assertEquals(MiniAnnotationSyncResult.LOCAL_FAILURE,h.run())
+        assertEquals(1,h.commits);assertTrue(h.receipts.items.isEmpty())
+        assertArrayEquals(bytes,h.photos.getValue(photo.id))
+        h.failFinalCommit=false
+        assertEquals(MiniAnnotationSyncResult.IDLE,h.run())
+        assertEquals(h.commands[1],h.commands[2]);assertEquals(1,h.receipts.items.size)
     }
     @Test fun missingReportReceiptWaitsWithoutNetwork(){
         val h=Harness();h.ack=emptySet()
