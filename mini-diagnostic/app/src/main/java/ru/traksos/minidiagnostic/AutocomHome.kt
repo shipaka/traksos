@@ -254,6 +254,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     var reportExpanded by remember { mutableStateOf(false) }
     var parameterRecording by remember { mutableStateOf(false) }
     var parameterDemo by remember { mutableStateOf(false) }
+    var parameterQuality by remember { mutableStateOf<MiniSampleQuality?>(null) }
     var makerMenu by remember { mutableStateOf(false) }
     var familyMenu by remember { mutableStateOf(false) }
     var liveInfo by remember { mutableStateOf(false) }
@@ -392,11 +393,21 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         if(benchState.result!=null)benchState.result?.message.orEmpty() else status,
         journalMessage.takeIf{it.contains("ошиб",ignoreCase=true)||it.startsWith("Не удалось")}
             ?: benchState.result?.message?.lineSequence()?.firstOrNull{it.startsWith("Ошибка завершения журнала")||it.startsWith("Ошибка записи журнала")}.orEmpty(),demo||parameterDemo)
-    val connectionUi=when{
+    val retryUi=when{
         reconnect.dueMs!=null -> baseConnectionUi.copy(hint=baseConnectionUi.hint+" · повтор "+(reconnect.attempt+1)+"/3",tone=if(bluetoothHealth==MiniBluetoothHealth.READY)MiniConnectionTone.WORKING else baseConnectionUi.tone)
         busy && lastMode=="link" && reconnect.attempt>0 -> baseConnectionUi.copy(hint="Повторная проверка SPP "+reconnect.attempt+"/3")
         else -> baseConnectionUi
     }
+    val connectionUi=if(parameterDemo){
+        val caption=when(parameterQuality){
+            MiniSampleQuality.AVAILABLE -> "ДЕМО: данные поступают"
+            MiniSampleQuality.LINK_LOST -> "ДЕМО: обрыв"
+            MiniSampleQuality.RECONNECTING -> "ДЕМО: восстановление"
+            MiniSampleQuality.DATA_STALE -> "ДЕМО: данные устарели"
+            null -> "ДЕМО: ожидание данных"
+        }
+        retryUi.copy(ecu="ЭБУ: нет реальной связи · "+caption)
+    }else retryUi
     CompositionLocalProvider(LocalMiniConnectionUi provides connectionUi){
     if(connectionDetails)AlertDialog(
         onDismissRequest={connectionDetails=false},title={Text("Состояние соединения")},
@@ -683,7 +694,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             } else {
                 if(feature!=MiniDiagnosticFunction.PARAMETERS) MiniFunctionStatus(feature)
                 when(feature){
-                    MiniDiagnosticFunction.PARAMETERS -> MiniParameterWorkspace(system,onDemoChange={parameterDemo=it}){parameterRecording=it}
+                    MiniDiagnosticFunction.PARAMETERS -> MiniParameterWorkspace(system,onDemoChange={parameterDemo=it},onStreamQualityChange={parameterQuality=it}){parameterRecording=it}
                     MiniDiagnosticFunction.ERRORS -> {
                         if(kind==VehicleKind.TRUCK){
                             OutlinedButton(onClick={offlineOpen=true},modifier=Modifier.fillMaxWidth()){Text("Разобрать записанные ошибки")}
