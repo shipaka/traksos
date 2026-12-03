@@ -59,7 +59,7 @@ class MiniParameterModelTest {
         assertTrue(csv.contains("\"rail_actual [бар]\""))
         assertTrue(csv.contains("\"boost_actual [кПа]\""))
         assertTrue(csv.contains("\"DEMO\";\"ENGINE\";\"1970-01-01T00:00:00.000Z\""))
-        assertTrue(csv.contains("\"true\";\"\";\"12.5000\";\"\";\"\""))
+        assertTrue(csv.contains("\"true\";\"AVAILABLE\";\"\";\"12.5000\";\"\";\"\""))
     }
     @Test fun demoDataCoversOnlyRequestedChannels(){
         val v=MiniParameterDemo.values(channels,3000)
