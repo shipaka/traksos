@@ -95,6 +95,42 @@ jobs:
           path: mini-diagnostic/app/build/test-results/testDebugUnitTest/
           if-no-files-found: warn
           retention-days: 7
+  reference-export:
+    # Independent from external photo availability; does not replace the strict APK photo gate.
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.10.2
+      - name: Export both research snapshots from Android catalog
+        working-directory: mini-diagnostic
+        run: gradle --no-daemon :app:testDebugUnitTest --tests '*TechBaseSnapshotJsonTest' -PminiReferenceExport=true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - name: Validate exact keys and repair coverage on server
+        shell: bash
+        run: |
+          set -euo pipefail
+          for version in 1 2; do
+            file="mini-diagnostic/app/build/exports/mini-reference-v${version}.json"
+            npm -w server run check:mini-reference -- "$file" "$(cat "$file.sha256")"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: traksos-mini-reference-research
+          path: mini-diagnostic/app/build/exports/mini-reference-v*
+          if-no-files-found: error
+          retention-days: 7
   bench-firmware:
     runs-on: ubuntu-latest
     timeout-minutes: 15

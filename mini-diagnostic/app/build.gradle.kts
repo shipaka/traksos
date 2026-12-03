@@ -110,6 +110,8 @@ if (providers.gradleProperty("miniReferenceExport").orNull == "true") {
             systemProperty("traksos.mini.snapshot.output", referenceOutput.get().asFile.absolutePath)
             outputs.file(referenceOutput)
             outputs.file(layout.buildDirectory.file("exports/mini-reference-v1.json.sha256"))
+            outputs.file(layout.buildDirectory.file("exports/mini-reference-v2.json"))
+            outputs.file(layout.buildDirectory.file("exports/mini-reference-v2.json.sha256"))
             outputs.upToDateWhen { false }
         }
     }

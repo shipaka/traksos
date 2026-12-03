@@ -221,7 +221,7 @@ export function createApp(d: Deps) {
   });
   registerTechBaseDtcRoutes(r,d.db);
   registerMiniRepairReviewRoutes(r);
-  registerMiniRepairDownloadRoutes(r);
+  registerMiniRepairDownloadRoutes(r,process.env,()=>config.sandboxInstance);
   const staff = ['admin', 'moderator'];
   const performerRoles = ['master', 'tow', 'service'];
 
