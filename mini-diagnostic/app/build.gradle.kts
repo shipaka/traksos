@@ -17,6 +17,9 @@ require(hasReleaseSigning || signingValues.all { it == null }) {
 }
 val miniResearchBase = providers.environmentVariable("TRAKSOS_MINI_API_URL").orNull.orEmpty().trimEnd('/')
 require(miniResearchBase.isEmpty() || (URI(miniResearchBase).let { it.scheme == "https" && it.host != null && it.userInfo == null && it.query == null && it.fragment == null && (it.path.isEmpty() || it.path == "/") })) { "Mini API must be an HTTPS origin" }
+// Public verification key only. Private signing key stays outside the repo.
+val repairPublicKey=providers.environmentVariable("TRAKSOS_MINI_REPAIR_PUBLIC_KEY").orNull.orEmpty()
+require(repairPublicKey.isEmpty() || (repairPublicKey.length<=2048 && repairPublicKey.matches(Regex("[A-Za-z0-9+/=]+")))) { "Invalid repair public key encoding" }
 val pilotBuild = providers.environmentVariable("TRAKSOS_MINI_PILOT_BUILD").orNull=="true"
 if(pilotBuild){
     require(hasReleaseSigning) {"Pilot releases require the persistent private APK signing configuration"}
@@ -35,6 +38,7 @@ android {
         versionName = providers.environmentVariable("TRAKSOS_MINI_VERSION_NAME").orNull ?: "0.2-demo"
         buildConfigField("String", "MINI_API_URL", "\""+miniResearchBase+"\"")
         buildConfigField("boolean", "MINI_PILOT_BUILD", pilotBuild.toString())
+        buildConfigField("String", "MINI_REPAIR_PUBLIC_KEY", "\""+repairPublicKey+"\"")
     }
     signingConfigs {
         if (hasReleaseSigning) create("privateRelease") {

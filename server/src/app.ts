@@ -22,6 +22,7 @@ import { financeGuide, type FinanceRole } from './domain/economicsGuide.ts';
 import { techBaseAudience, techBaseForRoles } from './domain/techbase.ts';
 import { registerTechBaseDtcRoutes } from './http/techBaseDtcRoutes.ts';
 import { registerMiniRepairReviewRoutes } from './http/miniRepairReviewRoutes.ts';
+import { registerMiniRepairDownloadRoutes } from './http/miniRepairDownloadRoutes.ts';
 import { ProfilesService } from './services/profiles.ts';
 import { OrdersService } from './services/orders.ts';
 import { OrderPhotosService } from './services/orderPhotos.ts';
@@ -220,6 +221,7 @@ export function createApp(d: Deps) {
   });
   registerTechBaseDtcRoutes(r,d.db);
   registerMiniRepairReviewRoutes(r);
+  registerMiniRepairDownloadRoutes(r);
   const staff = ['admin', 'moderator'];
   const performerRoles = ['master', 'tow', 'service'];
 
