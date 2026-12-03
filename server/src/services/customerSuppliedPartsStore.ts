@@ -10,10 +10,10 @@ const ms=z.number().int().min(0).max(8_640_000_000_000_000);
 const assignmentSchema=z.object({performerId:id,epoch:id}).strict();
 const bindingSchema=z.object({orderId:id,clientId:id,vehicleId:id.nullable()}).strict();
 const reviewSchema=z.object({partId:id,decision:z.enum(['compatible','incompatible','inspection_required']),note:z.string().max(500).nullable()}).strict();
-const common={requestId:id,expectedRevision:rev};
+const common={requestId:id,expectedRevision:rev,scopeEpoch:id};
 const commandSchema=z.discriminatedUnion('action',[
   z.object({...common,action:z.literal('replace'),items:z.array(z.unknown()).max(50)}).strict(),
-  z.object({...common,action:z.literal('review'),review:reviewSchema}).strict()
+  z.object({...common,action:z.literal('review'),assignmentEpoch:id,review:reviewSchema}).strict()
 ]);
 type Command=z.infer<typeof commandSchema>;
 export type PartsActor={userId:string;sessionHash:string};
@@ -43,11 +43,12 @@ function normalize(raw:unknown):Command{
 }
 function apply(e:PartsEvent,prev:CustomerPartsSnapshot|null):CustomerPartsSnapshot{
   const c=e.command;
+  if(c.scopeEpoch!==e.scopeEpoch)throw Error('invalid_event_scope');
   if(c.action==='replace'){
     if(e.role==='performer'||(e.role==='client'&&e.actorId!==e.binding.clientId))throw Error('invalid_event_actor');
     return replaceCustomerParts(e.binding,prev,c.expectedRevision,c.items,e.atMs);
   }
-  if(e.role!=='performer'||!prev||!e.assignment||e.actorId===e.binding.clientId)throw Error('invalid_event_actor');
+  if(e.role!=='performer'||!prev||!e.assignment||c.assignmentEpoch!==e.assignment.epoch||e.actorId===e.binding.clientId)throw Error('invalid_event_actor');
   return reviewCustomerPart(e.binding,prev,c.expectedRevision,e.assignment,e.actorId,c.review,e.atMs);
 }
 /** Complete replay within the current irreversible scope. Never truncate to a positive result. */
@@ -73,7 +74,7 @@ async function clock(q:Queryable):Promise<number>{
 }
 const photoIds=(s:CustomerPartsSnapshot|null)=>[...new Set(s?.items.flatMap(p=>p.photoIds)??[])];
 function permits(p:PartsProof,c:Command):boolean{
-  return c.action==='replace'?p.canReplace&&p.role!=='performer':p.canReview&&p.role==='performer'&&p.assignment?.performerId===p.actorId;
+  return c.scopeEpoch===p.scopeEpoch&&(c.action==='replace'?p.canReplace&&p.role!=='performer':p.canReview&&p.role==='performer'&&p.assignment?.performerId===p.actorId&&p.assignment.epoch===c.assignmentEpoch);
 }
 export class CustomerSuppliedPartsStore {
   constructor(private db:Db,private authority:CustomerPartsAuthority){
@@ -95,7 +96,7 @@ export class CustomerSuppliedPartsStore {
     return replayCustomerParts(p.binding,p.scopeEpoch,rows.map(r=>r.event),now);
   }
   private async lock(q:Queryable,a:PartsActor,orderId:string){
-    if(!id.safeParse(a?.userId).success||!/[a-f0-9]{64}/.test(a.sessionHash)||a.sessionHash.length!==64||!id.safeParse(orderId).success)throw forbidden();
+    if(!id.safeParse(a?.userId).success||!/^[a-f0-9]{64}$/.test(a.sessionHash)||!id.safeParse(orderId).success)throw forbidden();
     await q.query('select pg_advisory_xact_lock(hashtextextended($1, 0))',['customer-parts:'+orderId]);
   }
   async execute(a:PartsActor,orderId:string,raw:unknown){
@@ -140,7 +141,8 @@ export class CustomerSuppliedPartsStore {
       if(photos.length&&!await this.authority.photos(q,a,p,photos,'read'))throw forbidden();
       const last=await this.proof(q,a,orderId);
       if(!sameProof(p,last))throw forbidden();
-      return {revision:snapshot?.revision??0,listRevision:snapshot?.listRevision??0,
+      return {scopeEpoch:last.scopeEpoch,assignmentEpoch:last.canReview?last.assignment?.epoch??null:null,
+        revision:snapshot?.revision??0,listRevision:snapshot?.listRevision??0,
         items:snapshot?.items??[],reviews:snapshot?currentCustomerPartReviews(p.binding,snapshot,last.assignment):[],
         canReplace:last.canReplace,canReview:last.canReview};
     });
