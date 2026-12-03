@@ -70,3 +70,18 @@ export async function readApprovedDistantQuote(q:Queryable,t:DistantOfferTerms){
   if(!quote||!sameDistantCompensation(row.compensation,quote.compensation))return null;
   return quote;
 }
+
+/** Decode immutable historic economics without claiming that current settings
+ * still approve them. All amounts are exact minor units and capped fees. */
+export function decodeDistantCompensation(raw:unknown,total:number):DistantCompensation|null{
+  if(!object(raw)||Object.keys(raw).length!==5)return null;
+  const keys=['grossCallOutKopecks','clientFeeKopecks','customerTotalKopecks',
+    'performerCommissionKopecks','performerNetCallOutKopecks'] as const;
+  if(!keys.every(k=>Object.hasOwn(raw,k)&&typeof raw[k]==='number'&&Number.isSafeInteger(raw[k])&&Number(raw[k])>=0))return null;
+  const c=Object.fromEntries(keys.map(k=>[k,raw[k]])) as unknown as DistantCompensation;
+  if(c.customerTotalKopecks!==total||c.grossCallOutKopecks+c.clientFeeKopecks!==total||
+    c.clientFeeKopecks>500000||c.performerCommissionKopecks>500000||
+    c.clientFeeKopecks>c.grossCallOutKopecks||c.performerCommissionKopecks>c.grossCallOutKopecks||
+    c.grossCallOutKopecks-c.performerCommissionKopecks!==c.performerNetCallOutKopecks)return null;
+  return c;
+}
