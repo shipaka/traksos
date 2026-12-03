@@ -39,6 +39,23 @@ test('platform owner assigns separate staff workspaces without global roles; liv
     assert.deepEqual(directory.items.map((row:any)=>row.id),[ia.id]);
     assert.deepEqual(Object.keys(directory.items[0]).sort(),['acceptedAt','endedAt','expiresAt','id','invitedAt','name','role','state'].sort());
     assert.equal(directory.nextCursor,null);
+    const summaryPath=root+'/manage/summary';
+    const historyPath=(id:string)=>root+'/manage/'+id+'/history';
+    const summary=ok(await api('GET',summaryPath,owner));
+    assert.deepEqual(summary.roles.map((row:any)=>[row.role,row.active,row.invited,row.expired,row.ended]),
+      [['accountant','1','0','0','0'],['advertiser','1','0','0','0'],['analyst','1','0','0','0']]);
+    assert.equal((await api('GET',summaryPath,a)).status,403);
+    assert.equal((await api('GET',historyPath(ia.id),a)).status,403);
+    assert.equal((await api('GET',historyPath(ia.id),stranger)).status,403);
+    assert.equal((await api('GET',historyPath('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'),owner)).status,404);
+    assert.equal((await api('GET',summaryPath+'?role=accountant',owner)).status,400);
+    assert.equal((await api('GET',historyPath(ia.id)+'?raw=1',owner)).status,400);
+    const acceptedHistory=ok(await api('GET',historyPath(ia.id),owner));
+    assert.equal(acceptedHistory.assignmentId,ia.id);
+    assert.equal(acceptedHistory.role,'accountant');
+    assert.equal(acceptedHistory.coverage,'complete');
+    assert.deepEqual(acceptedHistory.events.map((e:any)=>[e.type,e.actor]),[['invited','owner'],['accepted','employee']]);
+    assert.ok(acceptedHistory.events.every((e:any)=>Object.keys(e).sort().join(',')==='actor,at,type'));
     const pageIds:string[]=[];
     let cursor:string|null=null;
     for(let i=0;i<3;i++){
@@ -62,6 +79,14 @@ test('platform owner assigns separate staff workspaces without global roles; liv
     ok(await api('POST',root+'/'+replacement.id+'/end',stranger,{}));
     assert.deepEqual(ok(await api('GET',root+'/manage?state=ended&role=advertiser',owner)).items.map((row:any)=>row.id).sort(),[old.id,replacement.id].sort());
     assert.equal(ok(await api('GET',root,stranger)).assignments.length,0);
+    const expiredHistory=ok(await api('GET',historyPath(old.id),owner));
+    const declinedHistory=ok(await api('GET',historyPath(replacement.id),owner));
+    assert.equal(expiredHistory.coverage,'complete');
+    assert.deepEqual(expiredHistory.events.map((e:any)=>[e.type,e.actor]),[['invited','owner'],['expired','owner']]);
+    assert.equal(declinedHistory.coverage,'complete');
+    assert.deepEqual(declinedHistory.events.map((e:any)=>[e.type,e.actor]),[['invited','owner'],['ended','employee']]);
+    const afterDecline=ok(await api('GET',summaryPath,owner)).roles.find((r:any)=>r.role==='advertiser');
+    assert.deepEqual(afterDecline,{role:'advertiser',active:'1',invited:'0',expired:'0',ended:'2'});
     await t.db.query("insert into ledger_entries(account,amount,kind,created_at) values ('platform',12345,'fee',(date_trunc('month',clock_timestamp() at time zone 'UTC') at time zone 'UTC')-interval '1 day')");
     const financial=ok(await api('GET',root+'/'+ia.id+'/report/accountant',a));
     assert.equal(financial.data.platformNet,'12345');
@@ -89,6 +114,14 @@ test('platform owner assigns separate staff workspaces without global roles; liv
     assert.deepEqual(history.items.map((row:any)=>row.id),[ia.id]);
     assert.ok(history.items[0].acceptedAt);
     assert.ok(history.items[0].endedAt);
+    const revokedHistory=ok(await api('GET',historyPath(ia.id),owner));
+    assert.equal(revokedHistory.coverage,'complete');
+    assert.deepEqual(revokedHistory.events.map((e:any)=>[e.type,e.actor]),[['invited','owner'],['accepted','employee'],['ended','owner']]);
+    await t.db.query("insert into audit_log(actor_id,action,target,data) values($1,'platform.staff_accepted',$2,$3)",[stranger.id,ia.id,{role:'accountant',subjectId:a.id}]);
+    const incomplete=ok(await api('GET',historyPath(ia.id),owner));
+    assert.equal(incomplete.coverage,'partial');
+    assert.deepEqual(incomplete.events,revokedHistory.events);
+    assert.ok(!JSON.stringify(incomplete).includes(stranger.id));
     assert.equal((await api('GET',root+'/manage?state=active&limit=1&cursor='+ia.id,owner)).status,200);
     assert.ok(firstActive.nextCursor);
     assert.equal((await api('GET',root+'/'+ia.id+'/report/accountant',a)).status,403);
@@ -130,6 +163,12 @@ test('platform owner assigns separate staff workspaces without global roles; liv
     assert.ok(attempts.every(x=>x.target===null&&JSON.stringify(x.data)==='{}'));
     await t.db.query("update audit_log set created_at=clock_timestamp()-interval '2 hours' where actor_id=$1 and action=$2",[owner.id,staffInviteAttemptAction]);
     assert.equal((await api('POST',root+'/invite',owner,missing)).status,400);
+    const ownerRaw=await t.db.one<import('../src/http/router.ts').AuthUser>('select id,phone,name,roles,status,owner_id from users where id=$1',[owner.id]);
+    assert.ok(ownerRaw);
+    const staleOwner=bindStaffSession(ownerRaw,'Bearer '+owner.token);
+    await t.db.query('delete from sessions where token_hash=$1',[staleOwner.sessionHash]);
+    await assert.rejects(()=>service.ownerOverview(staleOwner),{status:401});
+    await assert.rejects(()=>service.ownerHistory(staleOwner,ia.id),{status:401});
 
   }finally{await t.close();}
 });
@@ -146,5 +185,7 @@ test('platform staff pilot is off by default',{timeout:60000},async()=>{
     }
     assert.deepEqual(ok(await t.api('GET','/api/platform-staff/cabinet',undefined,a.token)),{enabled:false,canManage:false,assignments:[]});
     assert.equal((await t.api('GET','/api/platform-staff/cabinet/manage',undefined,a.token)).status,404);
+    assert.equal((await t.api('GET','/api/platform-staff/cabinet/manage/summary',undefined,a.token)).status,404);
+    assert.equal((await t.api('GET','/api/platform-staff/cabinet/manage/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa/history',undefined,a.token)).status,404);
   }finally{await t.close();}
 });
