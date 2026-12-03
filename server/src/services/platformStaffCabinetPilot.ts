@@ -7,13 +7,14 @@ import {isStaffRole,type StaffDirectoryQuery,type StaffRole} from '../domain/pla
 import {projectStaffHistory,staffHistoryActions,staffHistoryLimit,type StaffHistoryAssignment,type StaffHistoryAuditRow} from '../domain/platformStaffHistory.ts';
 
 export type PlatformStaffRole=StaffRole;
-type Account={id:string;phone:string;name:string|null;roles:string[];status:string;owner_id:string|null;deleted_at:Date|null;delete_requested_at:Date|null;admin_preview_until:Date|null};
+import {activeStaffAccount,eligibleStaffEmployee,staffEligibilitySql,staffEligibilityParams,type StaffAccount} from '../domain/platformStaffEligibility.ts';
+type Account=StaffAccount;
 type Assignment={id:string;subject_id:string;issuer_id:string;staff_role:PlatformStaffRole;accepted_at:Date|null;ended_at:Date|null;expires_at:Date;expired:boolean};
 const uuid=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
 const valid=(...ids:string[])=>{if(!ids.every(x=>typeof x==='string'&&uuid.test(x)))throw bad('invalid_id');};
-const active=(a:Account|undefined):a is Account=>!!a&&a.status==='active'&&!a.owner_id&&!a.deleted_at&&!a.delete_requested_at&&!a.admin_preview_until;
+const active=activeStaffAccount;
 const owner=(a:Account|undefined)=>active(a)&&a.roles.includes('admin')&&!a.roles.includes('moderator')&&config.adminPhones.length===1&&config.adminPhones[0]===a.phone&&a.phone!==config.insurerPrimaryPhone;
-const employee=(a:Account|undefined)=>active(a)&&a.roles.length===1&&['client','driver'].includes(a.roles[0])&&!config.adminPhones.includes(a.phone)&&!config.moderatorPhones.includes(a.phone)&&a.phone!==config.insurerPrimaryPhone&&a.phone!==config.recoveryContactPhone;
+const employee=(a:Account|undefined):a is Account=>eligibleStaffEmployee(a,config);
 async function accounts(q:Queryable,...ids:string[]){
   const rows=await q.query<Account>('select id,phone,name,roles,status,owner_id,deleted_at,delete_requested_at,admin_preview_until from users where id=any($1::uuid[]) order by id for update',[ids]);
   return new Map(rows.map(a=>[a.id,a]));
@@ -47,21 +48,23 @@ export class PlatformStaffCabinetPilot {
       // An ended cursor remains usable so a concurrent revocation does not break paging.
       if(filter.cursor&&!await q.one('select id from platform_staff_cabinet_assignments where id=$1 and issuer_id=$2',[filter.cursor,actor.id]))
         throw bad('invalid_staff_cursor','Обновите список сотрудников');
-      const items=await q.query<Assignment&{name:string|null;invited_at:Date}>(`select s.id,s.subject_id,s.issuer_id,s.staff_role,s.accepted_at,s.ended_at,s.expires_at,
-        s.expires_at<=statement_timestamp() as expired,u.name,s.invited_at
+      const eligible=staffEligibilitySql(6,7);
+      const items=await q.query<Assignment&{name:string|null;invited_at:Date;eligible:boolean}>(`select s.id,s.subject_id,s.issuer_id,s.staff_role,s.accepted_at,s.ended_at,s.expires_at,
+        s.expires_at<=statement_timestamp() as expired,u.name,s.invited_at,${eligible} as eligible
         from platform_staff_cabinet_assignments s join users u on u.id=s.subject_id
         where s.issuer_id=$1
         and ($2::text is null or s.staff_role=$2)
         and (case $3::text
           when 'current' then s.ended_at is null
           when 'active' then s.ended_at is null and s.accepted_at is not null
+          when 'blocked' then s.ended_at is null and s.accepted_at is not null and not (${eligible})
           when 'invited' then s.ended_at is null and s.accepted_at is null and s.expires_at>statement_timestamp()
           when 'expired' then s.ended_at is null and s.accepted_at is null and s.expires_at<=statement_timestamp()
           when 'ended' then s.ended_at is not null else false end)
         and ($4::uuid is null or (s.invited_at,s.id)<(select c.invited_at,c.id from platform_staff_cabinet_assignments c where c.id=$4 and c.issuer_id=$1))
-        order by s.invited_at desc,s.id desc limit $5`,[actor.id,filter.role,filter.state,filter.cursor,filter.limit+1]);
+        order by s.invited_at desc,s.id desc limit $5`,[actor.id,filter.role,filter.state,filter.cursor,filter.limit+1,...staffEligibilityParams(config)]);
       const page=items.slice(0,filter.limit);
-      return {items:page.map(a=>({...view(a),name:a.name??'Сотрудник',invitedAt:a.invited_at,acceptedAt:a.accepted_at,endedAt:a.ended_at})),
+      return {items:page.map(a=>({...view(a),name:a.name??'Сотрудник',invitedAt:a.invited_at,acceptedAt:a.accepted_at,endedAt:a.ended_at,access:a.ended_at||!a.accepted_at?'not_applicable':a.eligible?'eligible':'blocked'})),
         nextCursor:items.length>filter.limit?page[page.length-1].id:null};
     });
   }
@@ -71,14 +74,17 @@ export class PlatformStaffCabinetPilot {
       await requireStaffSession(q,actor);
       // One snapshot of the actual registry, independent of directory paging.
       // Accepted appointments are not a claim that the account is still eligible.
-      const rows=await q.query<{role:StaffRole;active:string;invited:string;expired:string;ended:string}>(`select r.role,
+      const eligible=staffEligibilitySql(2,3);
+      const rows=await q.query<{role:StaffRole;active:string;blocked:string;invited:string;expired:string;ended:string}>(`select r.role,
         count(s.id) filter(where s.ended_at is null and s.accepted_at is not null)::text as active,
+        count(s.id) filter(where s.ended_at is null and s.accepted_at is not null and not (${eligible}))::text as blocked,
         count(s.id) filter(where s.ended_at is null and s.accepted_at is null and s.expires_at>statement_timestamp())::text as invited,
         count(s.id) filter(where s.ended_at is null and s.accepted_at is null and s.expires_at<=statement_timestamp())::text as expired,
         count(s.id) filter(where s.ended_at is not null)::text as ended
         from (values ('accountant'),('analyst'),('advertiser')) r(role)
         left join platform_staff_cabinet_assignments s on s.issuer_id=$1 and s.staff_role=r.role
-        group by r.role order by r.role`,[actor.id]);
+        left join users u on u.id=s.subject_id
+        group by r.role order by r.role`,[actor.id,...staffEligibilityParams(config)]);
       return {roles:rows};
     });
   }
