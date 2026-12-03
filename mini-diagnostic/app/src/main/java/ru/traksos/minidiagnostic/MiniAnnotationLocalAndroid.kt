@@ -5,7 +5,7 @@ import android.net.Uri
 import java.io.ByteArrayOutputStream
 import java.util.UUID
 
-internal class MiniAnnotationLocalAndroidStore(context:Context):MiniDraftStore{
+internal class MiniAnnotationLocalAndroidStore(context:Context):MiniDraftStore,MiniHistoryReceiptStore{
     private val c=context.applicationContext
     override fun exists()=MiniAnnotationVault.hasLocalState(c)
     override fun enroll(accountId:String)=MiniAnnotationVault.initialize(c,accountId)
@@ -15,10 +15,13 @@ internal class MiniAnnotationLocalAndroidStore(context:Context):MiniDraftStore{
     override fun compareAndSetDraft(accountId:String,revision:String,queue:MiniAnnotationQueueState,
         photos:Map<String,ByteArray>,draft:MiniAnnotationDraft?)=
         MiniAnnotationVault.compareAndSetDraft(c,accountId,revision,queue,photos,draft)
+    override fun compareAndSetHistory(accountId:String,revision:String,history:MiniServerAnnotationHistory)=
+        MiniAnnotationVault.compareAndSetHistory(c,accountId,revision,history)
 }
 internal fun miniLocalCapture(context:Context,enabled:()->Boolean)=MiniAnnotationLocalCapture(
     MiniPrivateHistory.annotationLocalSessions(context.applicationContext),
-    MiniAnnotationLocalAndroidStore(context),enabled)
+    MiniAnnotationLocalAndroidStore(context),enabled,
+    MiniHistoryReader{credential,report,current->MiniAnnotationTransport().readHistory(credential,report,current)})
 
 // Called on IO dispatcher after explicit photo selection. No URI persistence,
 // filesystem path inference, transcoding, EXIF rewriting or background upload.
