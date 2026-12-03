@@ -48,4 +48,18 @@ class TruckJ1939DirectedTest {
         r.finish();start(r)
         assertTrue(r.accept(0x18F00400,b(0),2002).single() is TruckCaptureEvent.Incomplete)
     }
+    @Test fun integratedCaptureDecoder(){
+        val text=listOf(
+            "0 1CECF900 10 0A 00 02 02 CB FE 00",
+            "1 1CEC00F9 11 02 01 FF FF CB FE 00",
+            "2 1CEBF900 01 00 FF 64 00 01 01 6E",
+            "3 1CEBF900 02 00 00 01 FF FF FF FF",
+            "4 1CEC00F9 13 0A 00 02 FF CB FE 00").joinToString("\n")
+        val full=AutocomTruckReadCore.decodeCan(text)
+        assertEquals(TruckReviewOutcome.RECORDS,full.outcome)
+        assertEquals(2,full.unknownCount)
+        assertTrue(full.details.any{it.contains("CMDT DA 249")})
+        assertEquals(TruckReviewOutcome.PARTIAL,
+            AutocomTruckReadCore.decodeCan(text.substringBeforeLast("\n")).outcome)
+    }
 }
