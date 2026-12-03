@@ -1,6 +1,7 @@
 package ru.traksos.minidiagnostic
 
-// Independent, transport-neutral CDP+ metadata driver. Isolated VCI only.
+// Independent, transport-neutral CDP+ metadata driver. Full metadata: isolated VCI only.
+// Narrow identity probe: only model and firmware, before any vehicle session.
 // No arbitrary TX, ECU requests, pin switching, reset or automatic retries.
 internal interface AutocomMetadataPort {
     fun connected(): Boolean
@@ -19,11 +20,13 @@ internal data class AutocomDriverReport(
 
 internal object AutocomMetadataDriver {
     const val TIMEOUT_MS = 2200L
-    private val sequence = listOf(BenchMetaKey.DEVICE, BenchMetaKey.SERIAL,
+    private val fullSequence = listOf(BenchMetaKey.DEVICE, BenchMetaKey.SERIAL,
         BenchMetaKey.FIRMWARE, BenchMetaKey.VOLTAGE)
 
+    private val identitySequence = listOf(BenchMetaKey.DEVICE, BenchMetaKey.FIRMWARE)
+
     fun run(port: AutocomMetadataPort, clock: () -> Long, pause: (Long) -> Unit,
-        active: () -> Boolean, progress: (AutocomDriverReport) -> Unit = {}): AutocomDriverReport {
+        active: () -> Boolean, identityOnly: Boolean = false, progress: (AutocomDriverReport) -> Unit = {}): AutocomDriverReport {
         val observations = mutableListOf<BenchMetaObservation>()
         val frames = mutableListOf<AutocomDriverFrame>()
         var truncated = false
@@ -43,7 +46,7 @@ internal object AutocomMetadataDriver {
         }
         fun usable() = active() && port.connected()
         return try {
-            for (key in sequence) {
+            for (key in if (identityOnly) identitySequence else fullSequence) {
                 if (!usable()) return report("DISCONNECTED_OR_CANCELLED")
                 if (port.available() != 0) return report("UNEXPECTED_INPUT")
                 val exchange = AutocomMetadataExchange(TIMEOUT_MS)
