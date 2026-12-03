@@ -76,16 +76,60 @@ internal fun MiniMobileNav(selected:MiniMobileTab,enabled:Boolean,onSelect:(Mini
     }
 }
 @Composable
+private fun MiniFunctionIcon(fn:MiniDiagnosticFunction){
+    val color=MaterialTheme.colorScheme.primary
+    Canvas(Modifier.size(34.dp)){
+        val sw=2.dp.toPx()
+        fun p(x:Float,y:Float)=Offset(size.width*x,size.height*y)
+        fun line(x1:Float,y1:Float,x2:Float,y2:Float)=drawLine(color,p(x1,y1),p(x2,y2),sw)
+        fun rect(x:Float,y:Float,w:Float,h:Float)=drawRoundRect(color,topLeft=p(x,y),
+            size=Size(size.width*w,size.height*h),cornerRadius=androidx.compose.ui.geometry.CornerRadius(size.width*.06f),style=Stroke(sw))
+        when(fn){
+            MiniDiagnosticFunction.ERRORS -> {
+                line(.5f,.12f,.1f,.86f);line(.1f,.86f,.9f,.86f);line(.9f,.86f,.5f,.12f)
+                line(.5f,.39f,.5f,.61f);drawCircle(color,sw/2,p(.5f,.74f))
+            }
+            MiniDiagnosticFunction.PARAMETERS -> {
+                line(.16f,.12f,.16f,.83f);line(.16f,.83f,.9f,.83f)
+                line(.24f,.68f,.42f,.38f);line(.42f,.38f,.58f,.56f);line(.58f,.56f,.87f,.18f)
+            }
+            MiniDiagnosticFunction.CALIBRATION -> {
+                listOf(.25f,.5f,.75f).forEachIndexed{i,y->
+                    line(.12f,y,.88f,y)
+                    val x=if(i==1) 0.64f else 0.37f
+                    drawCircle(color,sw*1.6f,p(x,y))
+                }
+            }
+            MiniDiagnosticFunction.ACTUATORS -> {
+                rect(.14f,.22f,.72f,.56f);line(.02f,.5f,.14f,.5f);line(.86f,.5f,.98f,.5f)
+                line(.42f,.32f,.42f,.68f);line(.42f,.32f,.68f,.50f);line(.68f,.50f,.42f,.68f)
+            }
+            MiniDiagnosticFunction.IDENTITY -> {
+                rect(.23f,.23f,.54f,.54f);rect(.39f,.39f,.22f,.22f)
+                for(v in listOf(.33f,.5f,.67f)){line(v,.1f,v,.23f);line(v,.77f,v,.9f);line(.1f,v,.23f,v);line(.77f,v,.9f,v)}
+            }
+            MiniDiagnosticFunction.CLEAR -> {
+                rect(.27f,.27f,.46f,.58f);line(.18f,.22f,.82f,.22f);line(.4f,.12f,.6f,.12f)
+                line(.42f,.39f,.42f,.72f);line(.58f,.39f,.58f,.72f)
+            }
+        }
+    }
+}
+@Composable
 internal fun MiniFunctionTiles(onSelect:(MiniDiagnosticFunction)->Unit){
     MiniDiagnosticFunction.entries.chunked(2).forEach { pair ->
         Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(10.dp)) {
             pair.forEach { fn ->
                 OutlinedCard(onClick={onSelect(fn)},modifier=Modifier.weight(1f).heightIn(min=152.dp)) {
                     Column(Modifier.fillMaxWidth().padding(12.dp),verticalArrangement=Arrangement.spacedBy(6.dp)){
-                        Text(fn.icon,color=MaterialTheme.colorScheme.primary,style=MaterialTheme.typography.headlineMedium)
+                        MiniFunctionIcon(fn)
                         Text(fn.title,fontWeight=FontWeight.Bold)
                         Text(fn.subtitle,style=MaterialTheme.typography.bodySmall)
-                        Text(if(fn==MiniDiagnosticFunction.ERRORS || fn==MiniDiagnosticFunction.IDENTITY) "Справка / офлайн" else "В разработке",
+                        Text(when(fn){
+                            MiniDiagnosticFunction.PARAMETERS -> "Демо · запись"
+                            MiniDiagnosticFunction.ERRORS,MiniDiagnosticFunction.IDENTITY -> "Справка / офлайн"
+                            else -> "В разработке"
+                        },
                             style=MaterialTheme.typography.labelSmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
