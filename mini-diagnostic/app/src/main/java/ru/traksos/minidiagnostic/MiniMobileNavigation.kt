@@ -164,13 +164,35 @@ internal fun MiniFunctionStatus(fn:MiniDiagnosticFunction){
 }
 
 @Composable
-internal fun MiniHomeDashboard(vehicle:String?,onDiagnostics:()->Unit,onHistory:()->Unit,onSettings:()->Unit){
+internal fun MiniHomeDashboard(vehicle:String?,onDiagnostics:()->Unit,onArea:(MiniDiagnosticArea)->Unit,onHistory:()->Unit,onSettings:()->Unit){
     Text("Mini Diagnostic",style=MaterialTheme.typography.headlineSmall,fontWeight=FontWeight.Bold)
     Card(Modifier.fillMaxWidth()){
         Column(Modifier.padding(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
             Text(vehicle ?: "Техника не выбрана",style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
             Text("Диагностика грузовиков и прицепов")
             Button(onClick=onDiagnostics,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text("Открыть диагностику")}
+        }
+    }
+    MiniDiagnosticArea.entries.chunked(2).forEach{pair->
+        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(10.dp)){
+            pair.forEach{area->
+                OutlinedCard(onClick={onArea(area)},modifier=Modifier.weight(1f).heightIn(min=112.dp)){
+                    Column(Modifier.padding(14.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
+                        MiniFunctionIcon(when(area){
+                            MiniDiagnosticArea.GENERAL -> MiniDiagnosticFunction.ERRORS
+                            MiniDiagnosticArea.BLOCKS -> MiniDiagnosticFunction.IDENTITY
+                            MiniDiagnosticArea.PARAMETERS -> MiniDiagnosticFunction.PARAMETERS
+                            MiniDiagnosticArea.REPORT -> MiniDiagnosticFunction.IDENTITY
+                        })
+                        Text(when(area){
+                            MiniDiagnosticArea.GENERAL -> "Общая диагностика"
+                            MiniDiagnosticArea.BLOCKS -> "Ошибки по блокам"
+                            MiniDiagnosticArea.PARAMETERS -> "Параметры"
+                            MiniDiagnosticArea.REPORT -> "Отчёт"
+                        },fontWeight=FontWeight.Bold)
+                    }
+                }
+            }
         }
     }
     Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(10.dp)){
