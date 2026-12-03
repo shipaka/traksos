@@ -28,7 +28,7 @@ internal object MiniAnnotationDraftRecovery{
             return result(if(existing==draft&&photos.all{old.photos[it.id]?.contentEquals(it.bytes)==true})
                 MiniLocalCode.DRAFT_SAVED else MiniLocalCode.CONFLICT)
         }
-        if(old.queue.entries.any{it.draft.operationId==operation}||photos.any{it.id in old.photos})
+        if(old.receipts.items.any{it.operationId==operation}||old.queue.entries.any{it.draft.operationId==operation}||photos.any{it.id in old.photos})
             return result(MiniLocalCode.CONFLICT)
         val next=old.copy(photos=old.photos+photos.associate{it.id to it.bytes},savedDraft=draft)
         if(!MiniAnnotationVaultCodec.valid(next))return result(MiniLocalCode.CAPACITY)
@@ -36,7 +36,12 @@ internal object MiniAnnotationDraftRecovery{
     }
     fun promote(old:MiniAnnotationVaultSnapshot,report:String,operation:String):MiniDraftTransition{
         if(!MiniAnnotationVaultCodec.valid(old))return MiniDraftTransition(MiniLocalCode.INVALID)
-        val draft=old.savedDraft?:return MiniDraftTransition(MiniLocalCode.NO_DRAFT)
+        val draft=old.savedDraft?:return MiniDraftTransition(when{
+            old.receipts.items.any{it.operationId==operation&&it.reportId==report}->MiniLocalCode.SERVER_ACKNOWLEDGED
+            old.queue.entries.any{it.draft.operationId==operation&&it.draft.reportId==report}->MiniLocalCode.ALREADY_QUEUED
+            old.receipts.items.any{it.operationId==operation}||old.queue.entries.any{it.draft.operationId==operation}->MiniLocalCode.CONFLICT
+            else->MiniLocalCode.NO_DRAFT
+        })
         if(draft.reportId!=report||draft.operationId!=operation)return MiniDraftTransition(MiniLocalCode.CONFLICT)
         val added=MiniAnnotationQueue.add(old.queue,old.accountId,draft)
         if(added.result!=MiniAnnotationAdd.ADDED)return MiniDraftTransition(MiniLocalCode.CONFLICT)
