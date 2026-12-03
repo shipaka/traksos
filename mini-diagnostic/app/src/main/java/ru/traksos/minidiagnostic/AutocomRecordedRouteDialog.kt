@@ -24,6 +24,7 @@ fun AutocomRecordedRouteDialog(kind: VehicleKind, vehicleLabel: String, onClose:
     var expandedId by remember { mutableStateOf<String?>(null) }
     var origin by remember(kind) { mutableStateOf(MiniCaptureOrigin.UNKNOWN) }
     var saved by remember(kind) { mutableStateOf(false) }
+    var pendingSummary by remember(kind){mutableStateOf<MiniRecordedReport?>(null)}
     var saveMessage by remember(kind) { mutableStateOf("") }
     var route by remember(kind) { mutableStateOf(AutocomRecordedRouter.routes(kind).last()) }
     var format by remember(kind) { mutableStateOf(AutocomRecordedFormat.UNKNOWN) }
@@ -151,7 +152,17 @@ fun AutocomRecordedRouteDialog(kind: VehicleKind, vehicleLabel: String, onClose:
                         val review=withContext(Dispatchers.Default){AutocomRecordedRouter.review(kind,selectedRoute,selectedFormat,raw,sa)}
                         val keys=MiniAutomaticGapJournal.keys(kind,selectedRoute,selectedFormat,selectedOrigin,review.outcome,review.researchHints)
                         val ok=withContext(Dispatchers.IO){keys.isEmpty()||MiniGapStore(context).saveBatch(keys)}
-                        result=review;resultTime=System.currentTimeMillis();privateSaved=false;saved=false;saveMessage=""
+                        val observedAt=System.currentTimeMillis()
+                        // DTC-only summaries are saved without a commercial license.
+                        // Identity and arbitrary trace formats retain the existing explicit save.
+                        val autoSummary=if(selectedFormat in setOf(AutocomRecordedFormat.J1939_DM1,AutocomRecordedFormat.J1939_DM2,
+                            AutocomRecordedFormat.J1587,AutocomRecordedFormat.UDS,AutocomRecordedFormat.UDS_ISOTP,AutocomRecordedFormat.J1939_CAPTURE))
+                            MiniReportHistory.fromResult(java.util.UUID.randomUUID().toString(),observedAt,kind,selectedRoute,selectedFormat,selectedOrigin,review) else null
+                        val localSaved=withContext(Dispatchers.IO){autoSummary!=null&&store.save(autoSummary)}
+                        history=withContext(Dispatchers.IO){store.read()}
+                        pendingSummary=autoSummary
+                        result=review;resultTime=observedAt;privateSaved=false;saved=localSaved
+                        saveMessage=if(autoSummary==null)"" else if(localSaved)"Сводка сохранена на телефоне автоматически" else "Не удалось сохранить сводку. Повторите сохранение; старые записи не удалены."
                         autoKeys=keys;autoSaved=ok;autoMessage=MiniAutomaticGapJournal.message(keys,ok)
                     }catch(e:CancellationException){throw e}
                     catch(_:Exception){autoMessage="Разбор или сохранение не выполнены. Повторите."}
@@ -174,13 +185,15 @@ fun AutocomRecordedRouteDialog(kind: VehicleKind, vehicleLabel: String, onClose:
                 r.details.take(80).forEach { Text(it) }
                 if(r.details.size>80) Text("Остальные данные находятся в исходной записи.")
                 OutlinedButton(onClick={
-                    val ok=runCatching {
-                        store.save(MiniReportHistory.create(java.util.UUID.randomUUID().toString(),
-                            System.currentTimeMillis(),kind,route,format,origin,input,source))
-                    }.getOrDefault(false)
-                    saved=ok;saveMessage=if(ok)"Сводка сохранена" else "Не удалось сохранить сводку"
-                    history=store.read()
-                },enabled=!saved,modifier=Modifier.fillMaxWidth()) { Text("Сохранить сводку в общую историю") }
+                    val summary=pendingSummary?.takeIf{it.createdAt==resultTime&&it.route==route&&it.format==format&&it.origin==origin}
+                        ?: MiniReportHistory.fromResult(java.util.UUID.randomUUID().toString(),resultTime,kind,route,format,origin,r)
+                    pendingSummary=summary;fileBusy=true
+                    scope.launch{try{
+                        val ok=withContext(Dispatchers.IO){store.save(summary)}
+                        saved=ok;saveMessage=if(ok)"Сводка сохранена" else "Не удалось сохранить сводку; старые записи не удалены"
+                        history=withContext(Dispatchers.IO){store.read()}
+                    }finally{fileBusy=false}}
+                },enabled=!saved&&!fileBusy,modifier=Modifier.fillMaxWidth()) { Text("Сохранить сводку в общую историю") }
                 if(saveMessage.isNotEmpty()) Text(saveMessage)
                 OutlinedButton(onClick={privateOpen=true},enabled=!privateSaved,modifier=Modifier.fillMaxWidth()){Text("Сохранить в личном кабинете TrakSOS")}
                 if(privateSaved)Text("Отчёт сохранён в очередь личной истории; будет отправлен при наличии интернета.")
