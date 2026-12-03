@@ -21,7 +21,7 @@ ALLOWED_PERMISSIONS = {
     PACKAGE + ".DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
     # Optional HTTPS account/research sync and coarse location chosen by the user.
     "android.permission.INTERNET", "android.permission.ACCESS_NETWORK_STATE",
-    "android.permission.ACCESS_COARSE_LOCATION",
+    "android.permission.ACCESS_COARSE_LOCATION", "android.permission.POST_NOTIFICATIONS",
     # WorkManager scheduler and OS-managed job execution.
     "android.permission.WAKE_LOCK", "android.permission.RECEIVE_BOOT_COMPLETED",
     "android.permission.FOREGROUND_SERVICE",
