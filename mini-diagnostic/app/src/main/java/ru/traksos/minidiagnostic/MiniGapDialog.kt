@@ -20,7 +20,8 @@ fun MiniGapDialog(kind:VehicleKind,initialRoute:AutocomRecordedRoute?=null,
     val context=LocalContext.current
     val store=remember(context){MiniGapStore(context)}
     val scope=rememberCoroutineScope()
-    var rows by remember{mutableStateOf(store.read())}
+    var rows by remember{mutableStateOf(emptyList<MiniGapEntry>())}
+    var page by remember{mutableIntStateOf(0)}
     var route by remember{mutableStateOf(initialRoute?.takeIf{it.kind==kind}?:AutocomRecordedRouter.routes(kind).last())}
     var format by remember{mutableStateOf(initialFormat.takeIf{it in AutocomRecordedRouter.formats(route)}?:AutocomRecordedFormat.UNKNOWN)}
     var origin by remember{mutableStateOf(initialOrigin)}
@@ -36,6 +37,7 @@ fun MiniGapDialog(kind:VehicleKind,initialRoute:AutocomRecordedRoute?=null,
     var pending by remember{mutableIntStateOf(MiniResearchSync.pending(context))}
     var busy by remember{mutableStateOf(false)}
     var message by remember{mutableStateOf("")}
+    LaunchedEffect(store){busy=true;try{rows=withContext(Dispatchers.IO){store.read()}}finally{busy=false}}
     var pendingRemove by remember{mutableStateOf<MiniGapKey?>(null)}
     val normalized=MiniGapQueue.normalizeToken(tokenKind,token)
     val key=normalized?.let{MiniGapKey(kind,route,format,origin,reason,maker.trim(),part.trim(),hw.trim(),sw.trim(),tokenKind,it)}
@@ -135,12 +137,22 @@ fun MiniGapDialog(kind:VehicleKind,initialRoute:AutocomRecordedRoute?=null,
             if(message.isNotEmpty())Text(message)
             HorizontalDivider()
             Text("Журнал: "+rows.size+" / "+MiniGapQueue.LIMIT+" · все типы ТС")
-            rows.filter{it.key.vehicle==kind}.forEach{r->
+            val matching=rows.filter{it.key.vehicle==kind}
+            val lastPage=((matching.size-1).coerceAtLeast(0))/20
+            val safePage=page.coerceIn(0,lastPage)
+            matching.drop(safePage*20).take(20).forEach{r->
                 val k=r.key
                 Text(k.reason.title+" · "+r.occurrences+" повторов")
                 Text(listOf(k.manufacturer,k.part,k.hardware,k.software,k.token).filter{it.isNotBlank()}.joinToString(" · "))
                 Text(k.route.title+" · "+k.format.title+" · "+k.origin.title,style=MaterialTheme.typography.bodySmall)
                 TextButton(onClick={pendingRemove=k},enabled=!busy){Text("Удалить случай")}
+            }
+            if(matching.size>20){
+                Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)){
+                    OutlinedButton(onClick={page=safePage-1},enabled=!busy&&safePage>0,modifier=Modifier.weight(1f)){Text("Назад")}
+                    OutlinedButton(onClick={page=safePage+1},enabled=!busy&&safePage<lastPage,modifier=Modifier.weight(1f)){Text("Далее")}
+                }
+                Text("Страница "+(safePage+1)+" / "+(lastPage+1))
             }
             Text("Исследовательская очередь. Запись не подтверждает совместимость; полный трафик не сохраняется.")
             if(kind==VehicleKind.TRAILER){HorizontalDivider();MiniDisplayGapJournal()}
