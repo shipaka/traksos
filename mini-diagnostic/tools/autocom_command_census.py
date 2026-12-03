@@ -14,8 +14,11 @@ MAX_ROWS = 50000
 META = {"*200": "SERIAL", "*201": "FIRMWARE", "*203": "SUPPLY", "*20A": "DEVICE"}
 TX_FAMILIES = (
     (re.compile(r"\*60[bB][cC]?"), "HANDSHAKE_CANDIDATE"),
+    (re.compile(r"\*607"), "SESSION_CLOSE_CANDIDATE"),
     (re.compile(r"\*668_[ -~]+"), "CAN_CONFIG_CANDIDATE"),
     (re.compile(r"\*606(?:[0-9A-Fa-f]+)?_[ -~]+"), "PERIODIC_CANDIDATE"),
+    (re.compile(r"\*608_21_[0-9A-Fa-f]{2}"), "PARAMETER_QUERY_CANDIDATE"),
+    (re.compile(r"\*608_18_[ -~]+"), "DTC_QUERY_UNVERIFIED"),
     (re.compile(r"\*608_[ -~]+"), "ECU_EXCHANGE_CANDIDATE"),
     (re.compile(r"\*609_[ -~]+"), "SESSION_OR_FRAME_CANDIDATE"),
     (re.compile(r"\*918[A-Fa-f]"), "SELF_TEST_UNVERIFIED"),
@@ -32,6 +35,10 @@ ERRORS = {
     "*KW1 & KW2 error": "KEYWORD_MESSAGE",
     "*Keep alive message error": "KEEPALIVE_MESSAGE",
     "*ArbId error": "ARBITRATION_MESSAGE",
+    "*Wireless com enabled": "WIRELESS_ENABLED_MESSAGE",
+    "*Wireless com disabled": "WIRELESS_DISABLED_MESSAGE",
+    "*No parameter selected": "PARAMETER_SELECTION_MESSAGE",
+    "*PID list erased!": "PID_LIST_MESSAGE",
 }
 def tx_family(frame):
     if frame in META:
