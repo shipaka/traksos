@@ -34,6 +34,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import java.util.UUID
+import kotlinx.coroutines.delay
 
 // SPP transport probe. Explicit identity or isolated metadata mode only; no ECU commands.
 @SuppressLint("MissingPermission")
@@ -56,7 +57,7 @@ private class SppProbe(context: Context, private val journal: AutocomLocalJourna
         journalSession = null
         return session?.let { journal.end(it,"CANCELLED") } ?: true
     }
-    fun start(device: BluetoothDevice, listen: Boolean = false, metadata: Boolean = false, identityOnly: Boolean = false, progress: (String) -> Unit = {}, result: (MiniBenchResult) -> Unit) {
+    fun start(device: BluetoothDevice, listen: Boolean = false, metadata: Boolean = false, identityOnly: Boolean = false, onOpened: () -> Unit = {}, progress: (String) -> Unit = {}, result: (MiniBenchResult) -> Unit) {
         require(listOf(listen,metadata,identityOnly).count { it } <= 1)
         stop()
         val token = epoch
@@ -108,6 +109,7 @@ private class SppProbe(context: Context, private val journal: AutocomLocalJourna
                 if (token != epoch) return@Thread
                 handler.post {
                     if (token == epoch) {
+                        if(socket.isConnected) onOpened()
                         handler.removeCallbacks(timeout)
                         handler.postDelayed(timeout, if (metadata || identityOnly) 12000L else 5000L)
                     }
@@ -221,6 +223,10 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     var lastMode by remember { mutableStateOf("link") }
     var lastReport by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
+    var sppOpened by remember { mutableStateOf(false) }
+    var bluetoothHealth by remember { mutableStateOf(MiniBluetoothHealth.UNKNOWN) }
+    var connectionDetails by remember { mutableStateOf(false) }
+    var foreground by remember { mutableStateOf(true) }
     var journalCount by remember { mutableStateOf(journal.count()) }
     var journalMessage by remember { mutableStateOf("") }
     var journalExporting by remember { mutableStateOf(false) }
@@ -252,8 +258,20 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     var kamazReadOpen by remember { mutableStateOf(false) }
     fun allowed() = Build.VERSION.SDK_INT < 31 ||
         context.checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED
+    fun currentHealth():MiniBluetoothHealth {
+        if(!allowed())return MiniBluetoothHealth.PERMISSION_REQUIRED
+        if(!probe.supported())return MiniBluetoothHealth.UNSUPPORTED
+        return runCatching{
+            when{
+                !probe.enabled() -> MiniBluetoothHealth.OFF
+                adapterKind==MiniAdapterKind.AUTOCOM && selected?.bondState?.let{it!=BluetoothDevice.BOND_BONDED}==true -> MiniBluetoothHealth.PAIRING_LOST
+                else -> MiniBluetoothHealth.READY
+            }
+        }.getOrDefault(MiniBluetoothHealth.UNKNOWN)
+    }
     fun refresh() {
         if (busy || benchState.adapter != MiniAdapterKind.AUTOCOM) return
+        bluetoothHealth=currentHealth()
         benchState=benchState.select(benchState.adapter)
         val old = selected
         selected = null
@@ -287,6 +305,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         if (adapterKind == MiniAdapterKind.AUTOCOM && allowed()) refresh()
     }
     fun cancelProbe() {
+        sppOpened=false
         val saved=probe.stop(); journalCount=journal.count(); journalMessage=if(saved) "Отменённый сеанс сохранён" else "Ошибка записи журнала"; benchState=benchState.cancel(); busy=false
         lastReport = status + "\nПроверка отменена. Сокет закрыт."
         status = lastReport
@@ -297,18 +316,29 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         if (!allowed()) { status = "Разрешите доступ к Bluetooth."; return }
         lastMode = mode
         lastReport = ""
+        journalMessage = ""
+        sppOpened=false
         busy = true
         status = "Подключаемся к адаптеру…"
         benchState = benchState.begin()
         val token = benchState.epoch
         probe.start(device, listen = mode == "passive", metadata = mode == "metadata", identityOnly = mode == "identity",
+            onOpened = { if(busy && benchState.epoch==token) sppOpened=true },
             progress = { message ->
                 if (busy && benchState.epoch == token) status = message
             }) { reply ->
             val next = benchState.complete(token, MiniAdapterKind.AUTOCOM, reply)
             if (next != benchState) {
-                benchState = next; status = reply.message; lastReport = reply.message; busy = false; journalCount=journal.count()
+                benchState = next; status = reply.message; lastReport = reply.message; sppOpened=false; busy = false; journalCount=journal.count()
             }
+        }
+    }
+    LaunchedEffect(adapterKind,foreground){
+        if(!foreground)return@LaunchedEffect
+        while(true){
+            bluetoothHealth=currentHealth()
+            if(busy && bluetoothHealth !in listOf(MiniBluetoothHealth.READY,MiniBluetoothHealth.UNKNOWN))cancelProbe()
+            delay(1000)
         }
     }
     BackHandler(enabled = !busy && !parameterRecording && (tab!=MiniMobileTab.DIAGNOSTICS || step!=MiniMobileStep.ADAPTER)) {
@@ -319,7 +349,9 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     DisposableEffect(probe) {
         val lifecycle=(context as? ComponentActivity)?.lifecycle
         val observer=LifecycleEventObserver { _,event ->
+            if(event==Lifecycle.Event.ON_START){foreground=true;bluetoothHealth=currentHealth()}
             if(event==Lifecycle.Event.ON_STOP){
+                foreground=false;sppOpened=false
                 val saved=probe.stop()
                 journalCount=journal.count()
                 if(!saved) journalMessage="Ошибка записи журнала"
@@ -340,25 +372,39 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             }.start()
         }
     }
+    val connectionUi=MiniConnectionStatus.derive(adapterKind,bluetoothHealth,selected!=null,benchState,busy,sppOpened,
+        if(benchState.result!=null)benchState.result?.message.orEmpty() else status,
+        journalMessage.takeIf{it.contains("ошиб",ignoreCase=true)||it.startsWith("Не удалось")}.orEmpty(),demo)
+    CompositionLocalProvider(LocalMiniConnectionUi provides connectionUi){
+    if(connectionDetails)AlertDialog(
+        onDismissRequest={connectionDetails=false},title={Text("Состояние соединения")},
+        text={Column(Modifier.heightIn(max=400.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(8.dp)){
+            MiniConnectionBanner(connectionUi)
+            Text("Bluetooth и сеанс ЭБУ проверяются раздельно. Закрытая проверка не означает действующее соединение.")
+            if(connectionUi.details.isNotBlank())SelectionContainer{Text(connectionUi.details)}
+        }},
+        confirmButton={TextButton(onClick={connectionDetails=false;demo=false;tab=MiniMobileTab.DIAGNOSTICS;step=MiniMobileStep.ADAPTER},
+            enabled=!busy && !parameterRecording && benchState.phase!=MiniBenchPhase.RUNNING){Text("К подключению")}},
+        dismissButton={TextButton(onClick={connectionDetails=false}){Text("Закрыть")}})
     if(journalClearConfirm) AlertDialog(onDismissRequest={journalClearConfirm=false},title={Text("Удалить журнал Autocom?")},text={Text("Все локальные записи будут удалены. Сначала сохраните файл, если он ещё нужен.")},confirmButton={TextButton(onClick={journalClearConfirm=false; val ok=runCatching{journal.clear()}.getOrDefault(false); journalCount=journal.count();journalMessage=if(ok) "Журнал очищен" else "Не удалось удалить все записи"}){Text("Удалить")}},dismissButton={TextButton(onClick={journalClearConfirm=false}){Text("Отмена")}})
     if (kamazReadOpen) KamazEngineReadDialog(onRawCapture = { kamazReadOpen = false; offlineOpen = true }, onClose = { kamazReadOpen = false })
     if (liveInfo) AlertDialog(
         onDismissRequest = { liveInfo = false },
-        title = { Text("Чтение ошибок автомобиля") },
+        title = { MiniConnectionDialogTitle("Чтение ошибок автомобиля") },
         text = { Text("Прямое чтение ЭБУ пока недоступно: не подтверждены команды выбора грузового CAN-канала и завершения сеанса для CDP+. Проверка Bluetooth не требует отдельной коробки; сохранённые коды можно расшифровать вручную.") },
         confirmButton = { TextButton(onClick = { liveInfo = false; if (kind == VehicleKind.TRUCK) offlineOpen = true else routeReviewOpen = true }) { Text("Разобрать запись") } },
         dismissButton = { TextButton(onClick = { liveInfo = false }) { Text("Закрыть") } }
     )
     if (identityConfirm) AlertDialog(
         onDismissRequest = { identityConfirm = false },
-        title = { Text("Определить CDP+ и прошивку") },
+        title = { MiniConnectionDialogTitle("Определить CDP+ и прошивку") },
         text = { Text("Экспериментальная проверка только известных адаптеров CDP+/DS150E. Автомобиль должен стоять, двигатель выключен; используйте штатный кабель и питание, завершите все диагностические сеансы и закройте другие программы. Запрашиваются только модель и прошивка адаптера; CAN-сеанс не открывается. Если не уверены в модели или состоянии сеанса, отмените проверку. Ответы сохраняются локально в журнале. Это не чтение ЭБУ.") },
         confirmButton = { TextButton(onClick = { identityConfirm = false; runProbe("identity") }) { Text("Подтверждаю, определить") } },
         dismissButton = { TextButton(onClick = { identityConfirm = false }) { Text("Отмена") } }
     )
     if (metadataConfirm) AlertDialog(
         onDismissRequest = { metadataConfirm = false },
-        title = { Text("Активная проверка Autocom на стенде") },
+        title = { MiniConnectionDialogTitle("Активная проверка Autocom на стенде") },
         text = { Text("Только CDP+ со штатным изолированным стендовым питанием, полностью отключённый от автомобиля, ЭБУ и конвертеров. Проверяем экспериментальные запросы метаданных VCI по Bluetooth. Команда *203 может сбрасывать состояние CAN; поэтому запрещено выполнять этот режим на автомобиле или при активном диагностическом сеансе. Не выполняется чтение ошибок автомобиля. Не продолжайте, если модель адаптера неизвестна.") },
         confirmButton = { TextButton(onClick = {
             metadataConfirm = false
@@ -368,7 +414,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     )
     if (listenConfirm) AlertDialog(
         onDismissRequest = { listenConfirm = false },
-        title = { Text("Пассивный приём на стенде") },
+        title = { MiniConnectionDialogTitle("Пассивный приём на стенде") },
         text = { Text("Используйте только изолированный Autocom со штатным стендовым питанием, без подключения к автомобилю, ЭБУ или конвертеру. Приложение не отправляет команды. Первые 256 байт отображаются в отчёте; принятые байты (до 4096) сохраняются локально в журнале. Автоматической отправки нет. Перед экспортом проверьте, нет ли личных данных.") },
         confirmButton = { TextButton(onClick = {
             listenConfirm = false
@@ -394,12 +440,13 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     if (demo) {
         BackHandler { demo = false }
         Column(Modifier.fillMaxSize()) {
-            TextButton(onClick = { demo = false }, modifier = Modifier.statusBarsPadding()) { Text("‹ Тягач / прицеп") }
+            Box(Modifier.statusBarsPadding()){MiniConnectionBanner(connectionUi,{connectionDetails=true})}
+            TextButton(onClick = { demo = false }) { Text("‹ Тягач / прицеп") }
             Box(Modifier.weight(1f)) { trailerDemo() }
         }
-        return
-    }
+    } else {
     Column(Modifier.fillMaxSize().systemBarsPadding()) {
+      MiniConnectionBanner(connectionUi,{connectionDetails=true})
       key(tab,step) {
       Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -413,7 +460,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         MiniAdapterKind.entries.forEach { option ->
             OutlinedButton(onClick={
                 if(adapterKind!=option) {
-                    probe.stop(); busy=false; selected=null; devices=emptyList(); status="Соединение не проверено"
+                    probe.stop(); sppOpened=false; busy=false; selected=null; devices=emptyList(); status="Соединение не проверено"
                     ownBenchOpen=false; benchOpen=false; listenConfirm=false; metadataConfirm=false; identityConfirm=false; benchState=benchState.select(option)
                 }
             },enabled=!busy,modifier=Modifier.fillMaxWidth()) {
@@ -633,5 +680,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
       }
       }
       MiniMobileNav(tab,!busy && !parameterRecording){tab=it}
+    }
+    }
     }
 }
