@@ -264,7 +264,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         return runCatching{
             when{
                 !probe.enabled() -> MiniBluetoothHealth.OFF
-                adapterKind==MiniAdapterKind.AUTOCOM && selected?.bondState?.let{it!=BluetoothDevice.BOND_BONDED}==true -> MiniBluetoothHealth.PAIRING_LOST
+                benchState.adapter==MiniAdapterKind.AUTOCOM && selected?.bondState?.let{it!=BluetoothDevice.BOND_BONDED}==true -> MiniBluetoothHealth.PAIRING_LOST
                 else -> MiniBluetoothHealth.READY
             }
         }.getOrDefault(MiniBluetoothHealth.UNKNOWN)
@@ -374,7 +374,8 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     }
     val connectionUi=MiniConnectionStatus.derive(adapterKind,bluetoothHealth,selected!=null,benchState,busy,sppOpened,
         if(benchState.result!=null)benchState.result?.message.orEmpty() else status,
-        journalMessage.takeIf{it.contains("ошиб",ignoreCase=true)||it.startsWith("Не удалось")}.orEmpty(),demo)
+        journalMessage.takeIf{it.contains("ошиб",ignoreCase=true)||it.startsWith("Не удалось")}
+            ?: benchState.result?.message?.lineSequence()?.firstOrNull{it.startsWith("Ошибка завершения журнала")||it.startsWith("Ошибка записи журнала")}.orEmpty(),demo)
     CompositionLocalProvider(LocalMiniConnectionUi provides connectionUi){
     if(connectionDetails)AlertDialog(
         onDismissRequest={connectionDetails=false},title={Text("Состояние соединения")},
@@ -386,7 +387,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         confirmButton={TextButton(onClick={connectionDetails=false;demo=false;tab=MiniMobileTab.DIAGNOSTICS;step=MiniMobileStep.ADAPTER},
             enabled=!busy && !parameterRecording && benchState.phase!=MiniBenchPhase.RUNNING){Text("К подключению")}},
         dismissButton={TextButton(onClick={connectionDetails=false}){Text("Закрыть")}})
-    if(journalClearConfirm) AlertDialog(onDismissRequest={journalClearConfirm=false},title={Text("Удалить журнал Autocom?")},text={Text("Все локальные записи будут удалены. Сначала сохраните файл, если он ещё нужен.")},confirmButton={TextButton(onClick={journalClearConfirm=false; val ok=runCatching{journal.clear()}.getOrDefault(false); journalCount=journal.count();journalMessage=if(ok) "Журнал очищен" else "Не удалось удалить все записи"}){Text("Удалить")}},dismissButton={TextButton(onClick={journalClearConfirm=false}){Text("Отмена")}})
+    if(journalClearConfirm) AlertDialog(onDismissRequest={journalClearConfirm=false},title={MiniConnectionDialogTitle("Удалить журнал Autocom?")},text={Text("Все локальные записи будут удалены. Сначала сохраните файл, если он ещё нужен.")},confirmButton={TextButton(onClick={journalClearConfirm=false; val ok=runCatching{journal.clear()}.getOrDefault(false); journalCount=journal.count();journalMessage=if(ok) "Журнал очищен" else "Не удалось удалить все записи"}){Text("Удалить")}},dismissButton={TextButton(onClick={journalClearConfirm=false}){Text("Отмена")}})
     if (kamazReadOpen) KamazEngineReadDialog(onRawCapture = { kamazReadOpen = false; offlineOpen = true }, onClose = { kamazReadOpen = false })
     if (liveInfo) AlertDialog(
         onDismissRequest = { liveInfo = false },
