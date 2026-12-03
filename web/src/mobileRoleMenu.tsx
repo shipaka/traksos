@@ -72,8 +72,6 @@ export function MobileRoleMenu({mode,quick,account,help,onLogout}:{
     <MenuSection title="Быстрый доступ" caption="Основные рабочие действия" entries={quickEntries} icon="⌂" initiallyOpen/>
     <MenuSection title="Разделы кабинета" caption="Заявки, техника и рабочие инструменты" entries={workEntries} icon="▣"/>
     <MenuSection title="Финансы" caption="Начисления, выплаты и налоговый статус" entries={financeEntries} icon="₽"/>
-    <MenuSection title="Помощь" caption="Обучение, подсказки и связь с поддержкой" entries={helpEntries} icon="?"/>
-    <MenuSection title="Документы" caption="Договоры, оферты и правила" entries={documentEntries} icon="▤"/>
     <details className="tr-mobile-menu-section tr-mobile-menu-account">
       <summary className="tr-mobile-menu-section-head" aria-label="Аккаунт и настройки">
         <span className="tr-mobile-menu-section-icon"><NavGlyph glyph="◉"/></span>
@@ -88,6 +86,8 @@ export function MobileRoleMenu({mode,quick,account,help,onLogout}:{
         <button type="button" className="tr-mobile-menu-logout" onClick={onLogout}>Выйти из аккаунта</button>
       </div>
     </details>
+    <MenuSection title="Помощь" caption="Обучение, подсказки и связь с поддержкой" entries={helpEntries} icon="?"/>
+    <MenuSection title="Документы" caption="Договоры, оферты и правила" entries={documentEntries} icon="▤"/>
     <a className="tr-mobile-menu-home" href={'#'+home}><NavGlyph glyph="⌂"/> Вернуться на рабочий стол</a>
   </main>;
 }

@@ -8,9 +8,10 @@ const bundle=await build({
     import {MobileRoleMenu} from './web/src/mobileRoleMenu.tsx';
     import {groupCabinetMenu} from './web/src/cabinetMenuGroups.ts';
     const account=[['/work','Рабочий стол'],['/air','Эфир водителей'],['/profile','Аккаунт'],['/support','Поддержка'],['/work/docs','Проверка и документы'],['/work/me/money','Выплаты'],['/work/me/tax','Налоги'],['/work/me/schedule','График'],['/work/filter','Фильтры заявок'],['/work/me/cars','Машины'],['/shop','Магазин запчастей']];
-    const help=[['/air','Эфир водителей'],['/support','Поддержка'],['/help','Помощь и подсказки'],['/training','Обучение'],['/rules','Правила площадки'],['/offer/performer','Оферта'],['/offer/privacy','Оферта'],['/offer/privacy','Политика персональных данных'],['/privacy','Мои персональные данные'],['/economics','Комиссии, баллы и рефералы'],['/techbase/master','Закрытая ТехБаза']];
+    const help=[['/air','Эфир водителей'],['/support','Поддержка'],['/help','Помощь и подсказки'],['/training','Обучение'],['/rules','Правила площадки'],['/offer/performer','Оферта'],['/offer/privacy','Оферта'],['/offer/privacy','Политика персональных данных'],['/privacy','Мои персональные данные'],['/economics','Комиссии, баллы и рефералы'],['/techbase/master','Закрытая ТехБаза'],['/mini-diagnostic','Мои диагностики'],['/notifications','Уведомления']];
     const groups=groupCabinetMenu(account,help);
     window.groups=groups;
+    window.adminGroups=groupCabinetMenu([['/admin','Сводка'],['/admin/section/access','Доступы'],['/admin/section/offers','Оферты площадки'],['/admin/section/payments','Платежи'],['/pricing-lab','Калькулятор · проект'],['/admin/mini-research','Журнал исследований']], [['/help','Помощь'],['/notifications','Уведомления']]);
     window.noAir=groupCabinetMenu(account.filter(([p])=>p!=='/air'),help.filter(([p])=>p!=='/air'));
     window.quickAir=groupCabinetMenu(account,help,['/air']);
     window.helpOnlyAir=groupCabinetMenu([],help.filter(([p])=>p==='/air'));
@@ -29,6 +30,8 @@ try{
     await page.addScriptTag({content:bundle.outputFiles[0].text});
     const menu=page.locator('main.tr-mobile-menu-page');
     await menu.waitFor();
+    const groupOrder=await menu.locator('details > summary').evaluateAll(nodes=>nodes.map(node=>node.getAttribute('aria-label')));
+    assert(groupOrder.join('|')==='Быстрый доступ|Разделы кабинета|Финансы|Аккаунт и настройки|Помощь|Документы','Mobile and desktop group order diverged: '+groupOrder.join('|'));
     const help=menu.locator('details').filter({has:page.locator('summary[aria-label="Помощь"]')});
     const docs=menu.locator('details').filter({has:page.locator('summary[aria-label="Документы"]')});
     assert(await help.count()===1&&await docs.count()===1,'Missing independent sections');
@@ -53,9 +56,17 @@ try{
     for(const path of ['/profile','/work/me/schedule','/work/filter'])
       assert(await settings.locator('a[href="#'+path+'"]').isVisible(),'Settings link misplaced '+path);
     await work.locator('summary').click();
-    for(const path of ['/shop','/techbase/master','/work/me/cars','/air'])
+    for(const path of ['/shop','/techbase/master','/work/me/cars','/air','/mini-diagnostic','/notifications'])
       assert(await work.locator('a[href="#'+path+'"]').isVisible(),'Working tool misplaced '+path);
     const groups=await page.evaluate(()=>window.groups);
+    const admin=await page.evaluate(()=>window.adminGroups);
+    const pathList=entries=>entries.map(x=>x[0]);
+    assert(pathList(admin.finance).join('|')==='/admin/section/payments|/pricing-lab','Admin finance routes misplaced');
+    assert(pathList(admin.settings).join('|')==='/admin/section/access','Admin access misplaced');
+    assert(pathList(admin.documents).join('|')==='/admin/section/offers','Admin offers misplaced');
+    assert(pathList(admin.work).join('|')==='/admin|/admin/mini-research|/notifications','Admin operational routes misplaced');
+    assert(pathList(admin.guidance).join('|')==='/help','Admin guidance misplaced');
+    assert(!Object.values(admin).flat().some(x=>x[0]==='/shop'||x[0]==='/air'),'Absent role routes invented');
     assert(groups.work.slice(0,2).map(x=>x[0]).join('|')==='/shop|/techbase/master','Working tools not prioritized');
     assert(!groups.work.some(x=>x[0]==='/work/me/tax'||x[0]==='/work/me/schedule'),'Finance or settings still mixed with work');
     assert(groups.documents.find(x=>x[0]==='/offer/privacy')[1]==='Политика персональных данных','Incorrect policy label');
