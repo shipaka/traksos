@@ -38,7 +38,7 @@ export class SosDistantExecutionReadiness {
     if(!uuid.test(orderId))throw bad('validation');
     if(!uuid.test(actor.id)||!/^[A-Za-z0-9_-]{43}$/.test(actor.bearer))throw noSession();
     if(this.db.driver!=='pg')throw unavailable();
-    return this.db.tx(async q=>{
+    return this.db.tx<{state:DistantExecutionState;checkedAt:string}>(async q=>{
       const o=await q.one<Order>(`select id,client_id,service,status,is_sos,performer_id,payment_method
         from orders where id=$1 for update`,[orderId]);
       if(!o)throw notFound();
