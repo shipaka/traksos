@@ -1,5 +1,5 @@
 import {staffRoles,type StaffRole} from './platformStaffView.ts';
-export type OverviewState='active'|'invited'|'expired'|'ended';
+export type OverviewState='active'|'blocked'|'invited'|'expired'|'ended';
 export type OverviewRow={role:StaffRole}&Record<OverviewState,string>;
 export type HistoryEvent={type:'invited'|'accepted'|'ended'|'expired';actor:'owner'|'employee';at:string};
 export type StaffHistory={assignmentId:string;role:StaffRole;coverage:'complete'|'partial';events:HistoryEvent[]};
@@ -22,9 +22,11 @@ export function decodeStaffOverview(input:unknown):OverviewRow[]{
   if(!Array.isArray(v.roles)||v.roles.length!==staffRoles.length)return invalid();
   const seen=new Set<StaffRole>();
   const rows=v.roles.map(raw=>{
-    const a=obj(raw);exact(a,['role','active','invited','expired','ended']);
+    const a=obj(raw);exact(a,['role','active','blocked','invited','expired','ended']);
     const r=role(a.role);if(seen.has(r))return invalid();seen.add(r);
-    return {role:r,active:count(a.active),invited:count(a.invited),expired:count(a.expired),ended:count(a.ended)};
+    const active=count(a.active),blocked=count(a.blocked);
+    if(BigInt(blocked)>BigInt(active))return invalid();
+    return {role:r,active,blocked,invited:count(a.invited),expired:count(a.expired),ended:count(a.ended)};
   });
   return staffRoles.map(r=>rows.find(a=>a.role===r)!);
 }
