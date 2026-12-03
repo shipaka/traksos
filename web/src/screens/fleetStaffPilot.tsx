@@ -2,13 +2,14 @@ import {useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {get,post,getToken,onEvent} from '../api.ts';
 import {createDeadlineRefreshGate,type DeadlineRefreshGate} from './fleetDefectDeadlineRefreshGate.ts';
 import {createDeadlineCabinetMemory,type DeadlineCabinetMemory} from './fleetDefectDeadlineCabinetMemory.ts';
+import {FleetDefectDeadlineGrantManagementPanel} from './fleetDefectDeadlineGrantManagementPanel.tsx';
 import {FleetDefectDeadlineCabinetSlot} from './fleetDefectDeadlineCabinetSlot.tsx';
 import {usePrivateRead} from './privateRead20261124.ts';
 
 const root='/api/fleet/staff';
 type Context={organizationId:string;membershipId:string;name:string;role:'owner'|'mechanic'};
 type Invitation={id:string;organizationId:string;name:string;expiresAt:string};
-type Snapshot={enabled:boolean;defectDeadlinePilot?:boolean;contexts:Context[];invitations:Invitation[]};
+type Snapshot={enabled:boolean;defectDeadlinePilot?:boolean;defectGrantManagementPilot?:boolean;contexts:Context[];invitations:Invitation[]};
 type Vehicle={id:string;brand:string;model:string|null;year:number|null;plate?:string|null};
 type Manage={employees:{id:string;name:string}[];vehicles:Vehicle[];grants:{id:string;membershipId:string;vehicleId:string}[];pending:{id:string;name:string;expiresAt:string}[]};
 const endpoint=(org:string)=>root+'/organizations/'+encodeURIComponent(org);
@@ -105,7 +106,9 @@ function Workspace({token,deadlineMemory,refreshGate,generation,resetAccess}:{to
         <button className="btn" disabled={busy} onClick={()=>void action(root+'/invitations/'+i.id+'/accept',{})}>Принять приглашение</button>
       </section>)}
       {read.data.contexts.map(c=><section className="stack" key={c.membershipId}>
-        {c.role==='owner'?<Owner context={c} token={token}/>:
+        {c.role==='owner'?<Owner context={c} token={token} grantManagement={read.data!.defectGrantManagementPilot===true&&read.data!.defectDeadlinePilot===true}
+          beginRead={beginRead} isCurrent={()=>alive.current&&deadlineMemory.isCurrent(generation)&&getToken()===token&&!busy&&!read.loading&&
+            read.data?.enabled===true&&read.data.defectGrantManagementPilot===true&&read.data.contexts.some(x=>x.membershipId===c.membershipId&&x.organizationId===c.organizationId&&x.role==='owner')}/>:
           <Mechanic context={c} leave={()=>void action(endpoint(c.organizationId)+'/members/'+c.membershipId+'/end',{reason:'Выход сотрудника'})} busy={busy}/>}
         {read.data!.defectDeadlinePilot===true&&<FleetDefectDeadlineCabinetSlot enabled memory={deadlineMemory} generation={generation} beginRead={beginRead}
           scope={{organizationId:c.organizationId,membershipId:c.membershipId,audience:c.role}}
@@ -117,9 +120,10 @@ function Workspace({token,deadlineMemory,refreshGate,generation,resetAccess}:{to
     {error&&<p role="alert">{error}</p>}
   </main>;
 }
-function Owner({context,token}:{context:Context;token:string}){
+function Owner({context,token,grantManagement,beginRead,isCurrent}:{context:Context;token:string;grantManagement:boolean;beginRead:()=>()=>void;isCurrent:()=>boolean}){
   const p=endpoint(context.organizationId);
   const read=usePrivateRead(()=>get<Manage>(p+'/manage'),context.membershipId);
+  const [grantTarget,setGrantTarget]=useState('');
   const [phone,setPhone]=useState(''),[member,setMember]=useState(''),[vehicle,setVehicle]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState('');
   const alive=useRef(true),lock=useRef(false);
   useEffect(()=>{alive.current=true;return()=>{alive.current=false};},[]);
@@ -152,6 +156,16 @@ function Owner({context,token}:{context:Context;token:string}){
         <label>Техника<select className="field" value={vehicle} onChange={e=>setVehicle(e.currentTarget.value)} required><option value="">Выберите машину</option>{read.data.vehicles.map(v=><option key={v.id} value={v.id}>{caption(v)}</option>)}</select></label>
         <button type="submit" className="btn" disabled={busy||!member||!vehicle}>Закрепить технику</button>
       </form>}
+      {grantManagement&&isCurrent()&&!busy&&<section className="card stack">
+        <h3>Разрешения на просмотр неисправностей</h3>
+        <label>Получатель<select className="field" value={grantTarget} onChange={e=>setGrantTarget(e.currentTarget.value)}>
+          <option value="">Выберите получателя</option><option value={context.membershipId}>Владелец (мой доступ)</option>
+          {read.data.employees.map(m=><option key={m.id} value={m.id}>{m.name}</option>)}
+        </select></label>
+        {(grantTarget===context.membershipId||read.data.employees.some(m=>m.id===grantTarget))&&
+          <FleetDefectDeadlineGrantManagementPanel target={{organizationId:context.organizationId,membershipId:grantTarget,
+            audience:grantTarget===context.membershipId?'owner':'mechanic'}} beginRead={beginRead} isCurrent={isCurrent}/>}
+      </section>}
       <p className="note">В пилоте показано до 100 сотрудников, машин и приглашений. Только технический просмотр.</p>
     </>}
     {error&&<p role="alert">{error}</p>}
