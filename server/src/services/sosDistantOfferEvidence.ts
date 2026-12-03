@@ -58,7 +58,7 @@ export function createDistantOfferAuthority(sources:DistantEvidenceSources):Dist
         from orders where id=$1 and status='no_performer' and is_sos=true`,[terms.orderId]);
       const p=await q.one<Profile>(`select u.status,u.deleted_at,u.roles,p.kind,p.specialties,p.paused,
         p.verification,p.brands,p.extras,p.accepts_group
-        from users u join performer_profiles p on p.user_id=u.id where u.id=$1 for share of u,p`,[terms.performerId]);
+        from users u join performer_profiles p on p.user_id=u.id where u.id=$1 for update of p for share of u`,[terms.performerId]);
       if(!p||!order||!eligibleDistantProfile(p,order,terms))return denied;
       const block=await q.one(`select 1 from performer_blocks where client_id=$1 and performer_id=$2
         union select 1 from client_prefs where client_id=$1 and performer_id=$2 and pref='hide'`,
