@@ -1,0 +1,13 @@
+# SOS #51 — J–M: performer grant, consent and withdrawal
+
+## Implemented in staged source
+- Candidate grant table binds one independently issued permission to the exact order, performer, offer and revision. No general order discovery. Preview rejects revoked, superseded or stale-search grants and returns only the permitted terms projection; no client identity/contact/address or pricing snapshot ID.
+- Existing sessions table is checked and locked in the transaction using the canonical bearer digest; active performer role is required for preview/confirm. Confirm requires explicit confirmation and the exact preview digest; the server loads the original terms from its own grant.
+- The order lock spans grant read, immutable performer receipt and offer publication. Failure rolls back both inserts. Replays recheck availability/price; a withdrawn or revoked offer cannot be published again through the composed authority.
+- Withdrawal is an append-only receipt, serialized on the same order, idempotent and available to the active authenticated receipt owner even when the feature is disabled or the performer role is removed (provided the endpoint remains mounted). The historical customer intent is not changed. This does not cancel a real assignment or refund money.
+- Three optional authenticated endpoints (preview, confirm, withdraw) are unmounted by default. Added synthetic route/bearer test and disposable PG candidate fixture covering missing grant, wrong actor/session, digest mismatch, rollback, six concurrent confirms, withdrawal replay, revocation and session deletion. Tests authored, not run/typechecked.
+
+## Integration gates
+The grant issuer is not implemented. It must be an independently authorized existing-platform operation, verify actual distance, availability, accepted pricing policy and exact terms, and acquire the same order lock for issue/revocation. Issuing a newer grant alone does not revoke a currently published older offer; explicitly revoke it if required. Grant/runtime writer privileges, migration and retention remain pending. No client can insert grants via the routes.
+The performer preview gives total customer call-out price only; it is not a performer net-pay quote. Exact performer compensation and settlement evidence, schedule/debt/block races and canonical financial/availability providers must be resolved before execution. The customer decision stays an intent; revalidate both parties and current order under locks before any real booking or financial operation.
+No active migration, real issuer, discovery/invitation UI, performer panel, app/root mount, payment, assignment, CI, main or VPS changes. Full ingress limits and duplicate-key validation before root parsing remain required.
