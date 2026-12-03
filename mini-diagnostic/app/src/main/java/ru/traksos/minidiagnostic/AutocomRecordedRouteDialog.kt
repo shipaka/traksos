@@ -66,7 +66,7 @@ fun AutocomRecordedRouteDialog(kind: VehicleKind, vehicleLabel: String, onClose:
             }
         }
     }
-    AlertDialog(onDismissRequest=onClose,title={ Text("Разбор по маршруту") },text={
+    AlertDialog(onDismissRequest=onClose,title={MiniConnectionDialogTitle("Разбор по маршруту")},text={
         Column(Modifier.heightIn(max=530.dp).verticalScroll(rememberScrollState()),
             verticalArrangement=Arrangement.spacedBy(8.dp)) {
             Text(kind.title + " · " + vehicleLabel)
