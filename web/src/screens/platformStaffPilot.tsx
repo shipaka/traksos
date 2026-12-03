@@ -168,10 +168,8 @@ function rub(v:string|null|undefined){
   return (n<0n?'−':'')+(a/100n).toLocaleString('ru-RU')+','+(a%100n).toString().padStart(2,'0')+' ₽';
 }
 function Workspace({assignment:a,leave,busy,generation,ledgerMemory}:{assignment:Assignment;leave:()=>void;busy:boolean;generation:number;ledgerMemory:StaffLedgerMemory}){
-  const report=usePrivateRead(async()=>{
-    try{return decodeStaffReport(await get<unknown>(root+'/'+a.id+'/report/'+a.role),a.role);}
-    catch(e){if(a.role==='accountant')ledgerMemory.bind(generation,null);throw e;}
-  },a.id+':'+a.role);
+  const report=usePrivateRead(async()=>decodeStaffReport(await get<unknown>(root+'/'+a.id+'/report/'+a.role),a.role),a.id+':'+a.role);
+  useEffect(()=>{if(report.error&&a.role==='accountant')ledgerMemory.forget(generation,a.id);},[report.error,a.role,a.id,generation,ledgerMemory]);
   return <section className="card stack"><h2>{names[a.role]} TrakSOS</h2>
     {report.loading?<p role="status">Загружаем рабочие данные…</p>:report.error?<p role="alert">{report.error}</p>:report.data&&<>
       {report.data.period&&<p className="note">Закрытый месяц UTC: {report.data.period.from} — {report.data.period.to} (не включая)</p>}
