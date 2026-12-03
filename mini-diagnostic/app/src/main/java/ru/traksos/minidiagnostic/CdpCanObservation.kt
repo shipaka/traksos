@@ -25,7 +25,8 @@ internal object CdpCanObservationParser {
 }
 internal data class CdpTranscriptSummary(
     val frames:Int,val invalid:Int,val incomplete:Boolean,
-    val counts:Map<AutocomWireKind,Int>,val canConfigurations:List<CdpCanObservation>
+    val counts:Map<AutocomWireKind,Int>,val canConfigurations:List<CdpCanObservation>,
+    val psaKwpObservations:List<CdpCommandVocabulary.KwpReadResult> = emptyList()
 )
 internal object CdpTranscriptReview {
     fun review(input:String):CdpTranscriptSummary? {
@@ -34,15 +35,23 @@ internal object CdpTranscriptReview {
         if(lines.isEmpty()||lines.size>128)return null
         val wire=AutocomWireReview()
         val can=mutableListOf<CdpCanObservation>()
+        val kwp=mutableListOf<CdpCommandVocabulary.KwpReadResult>()
+        var preceding:String?=null
         for(line in lines){
             val match=Regex("^(TX|RX) (\\*[ -~]{1,1023})$").matchEntire(line) ?: return null
             val tx=match.groupValues[1]=="TX"
             val frame=match.groupValues[2]
-            if(tx)CdpCanObservationParser.parse(frame)?.let{can.add(it)}
+            if(tx) {
+                CdpCanObservationParser.parse(frame)?.let{can.add(it)}
+                preceding=frame
+            } else {
+                if(preceding=="*608_17_FF_00")kwp.add(CdpCommandVocabulary.decodePsaKwpDtc(preceding!!,frame+"\r"))
+                preceding=null
+            }
             wire.feed(tx,(frame+"\r").toByteArray(Charsets.US_ASCII))
         }
         val r=wire.finish()
         return CdpTranscriptSummary(r.records.size,r.invalid,r.incomplete,
-            r.records.groupingBy{it.kind}.eachCount(),can.distinct())
+            r.records.groupingBy{it.kind}.eachCount(),can.distinct(),kwp.toList())
     }
 }
