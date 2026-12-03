@@ -25,6 +25,7 @@ const columns:Record<string,readonly string[]>={
   customer_supplied_part_events:['order_id','scope_epoch','revision','request_id','event'],
   customer_supplied_part_photos:['id','order_id','scope_epoch','uploader_id','request_id','key_id','sha256','size_bytes','iv','tag','ciphertext'],
   customer_parts_admission:['account_id','lane','bucket','used'],
+  customer_parts_ingress_admission:['lane','slot','bucket','used'],
 };
 const triggers:Record<string,string>={
   orders:'customer_parts_order_nonce_guard',users:'customer_parts_user_nonce_guard',
@@ -43,11 +44,11 @@ export function checkCustomerPartsCatalog(c:readonly CatalogRow[],t:readonly Tri
     if(rows.length!==1||rows[0].function_name!==name||rows[0].function_schema!=='public'||
       !['O','A'].includes(rows[0].enabled))return false;
   }
-  for(const table of ['customer_supplied_part_events','customer_supplied_part_photos','customer_parts_admission']){
+  for(const table of ['customer_supplied_part_events','customer_supplied_part_photos','customer_parts_admission','customer_parts_ingress_admission']){
     const rows=g.filter(r=>r.table_name===table);
     if(rows.length!==1)return false;
     const r=rows[0];
-    if(r.owner_member!==false||r.select_ok!==true||r.insert_ok!==true||r.update_ok!==(table==='customer_parts_admission')||
+    if(r.owner_member!==false||r.select_ok!==true||r.insert_ok!==true||r.update_ok!==(['customer_parts_admission','customer_parts_ingress_admission'].includes(table))||
       r.delete_ok!==false||r.truncate_ok!==false||r.trigger_ok!==false)return false;
   }
   return true;
@@ -74,7 +75,7 @@ export async function inspectCustomerPartsCatalog(db:Db):Promise<boolean>{
       has_table_privilege(current_user,c.oid,'UPDATE') as update_ok,has_table_privilege(current_user,c.oid,'DELETE') as delete_ok,
       has_table_privilege(current_user,c.oid,'TRUNCATE') as truncate_ok,has_table_privilege(current_user,c.oid,'TRIGGER') as trigger_ok
       from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and c.relkind='r'
-      and c.relname=any($1::text[])`,[['customer_supplied_part_events','customer_supplied_part_photos','customer_parts_admission']]);
+      and c.relname=any($1::text[])`,[['customer_supplied_part_events','customer_supplied_part_photos','customer_parts_admission','customer_parts_ingress_admission']]);
     return checkCustomerPartsCatalog(c,t,g);
   });}catch{return false;}
 }
