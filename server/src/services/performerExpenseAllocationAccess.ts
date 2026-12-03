@@ -2,7 +2,7 @@ import type {Db,Queryable} from '../db/index.ts';
 import {forbidden,type AuthedCtx} from '../http/router.ts';
 import {sha256} from '../util.ts';
 
-export type AllocationOperation='capability'|'history'|'reconciliation'|'reimbursement'|'write';
+export type AllocationOperation='capability'|'history'|'reconciliation'|'reimbursement'|'write'|'recovery';
 export type AllocationPilotPolicy=(q:Queryable,scope:Readonly<{actorId:string;operation:AllocationOperation}>)=>Promise<boolean>;
 export type AllocationPilot={schemaReady:true;authorize:AllocationPilotPolicy};
 
@@ -30,7 +30,7 @@ export async function withAllocationPilot<T>(db:Db,pilot:AllocationPilot,c:Authe
     // Always use that order, including for revocation/role changes.
     const actor=await q.one<{roles:string[]}>(`select roles from users where id=$1 and status='active'
       and deleted_at is null and delete_requested_at is null and admin_preview_until is null
-      and ('master'=any(roles) or 'tow'=any(roles)) ${operation==='write'?'for update':'for share'}`,[actorId]);
+      and ('master'=any(roles) or 'tow'=any(roles)) ${(operation==='write'||operation==='recovery')?'for update':'for share'}`,[actorId]);
     if(!actor||!actor.roles.some(r=>(r==='master'||r==='tow')&&c.user.roles.includes(r)))throw forbidden();
     const session=async()=>q.one(`select 1 as ok from sessions where token_hash=$1 and user_id=$2
       and expires_at>clock_timestamp() for share`,[digest,actorId]);
