@@ -28,6 +28,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -214,7 +215,10 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     val context = LocalContext.current
     val journal = remember { AutocomLocalJournal(java.io.File(context.noBackupFilesDir,"autocom-wire-journal-v1")) }
     val probe = remember { SppProbe(context,journal) }
-    var benchState by remember { mutableStateOf(MiniBenchState().select(MiniAdapterKind.AUTOCOM)) }
+    var savedAdapter by rememberSaveable { mutableStateOf(MiniAdapterKind.AUTOCOM) }
+    var savedAddress by rememberSaveable { mutableStateOf<String?>(null) }
+    // Restore selection only. An old socket or positive probe is never restored.
+    var benchState by remember { mutableStateOf(MiniBenchState().select(savedAdapter)) }
     val adapterKind=benchState.adapter
     var ownBenchOpen by remember { mutableStateOf(false) }
     var devices by remember { mutableStateOf(emptyList<BluetoothDevice>()) }
@@ -232,9 +236,10 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     var journalMessage by remember { mutableStateOf("") }
     var journalExporting by remember { mutableStateOf(false) }
     var journalClearConfirm by remember { mutableStateOf(false) }
-    var kind by remember { mutableStateOf(VehicleKind.TRUCK) }
-    var maker by remember { mutableStateOf<TruckCandidate?>(null) }
-    var family by remember { mutableStateOf<String?>(null) }
+    var kind by rememberSaveable { mutableStateOf(VehicleKind.TRUCK) }
+    var makerName by rememberSaveable { mutableStateOf<String?>(null) }
+    val maker=TruckCatalog.candidates.firstOrNull{it.maker==makerName}
+    var family by rememberSaveable { mutableStateOf<String?>(null) }
     var demo by remember { mutableStateOf(false) }
     var offlineOpen by remember { mutableStateOf(false) }
     var benchOpen by remember { mutableStateOf(false) }
@@ -247,11 +252,11 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     var gapsOpen by remember { mutableStateOf(false) }
     var miniAccountOpen by remember { mutableStateOf(false) }
     var advanced by remember { mutableStateOf(false) }
-    var tab by remember { mutableStateOf(MiniMobileTab.DIAGNOSTICS) }
-    var step by remember { mutableStateOf(MiniMobileStep.ADAPTER) }
-    var system by remember { mutableStateOf(TruckSystem.UNKNOWN) }
-    var feature by remember { mutableStateOf(MiniDiagnosticFunction.ERRORS) }
-    var reportExpanded by remember { mutableStateOf(false) }
+    var tab by rememberSaveable { mutableStateOf(MiniMobileTab.DIAGNOSTICS) }
+    var step by rememberSaveable { mutableStateOf(MiniMobileStep.ADAPTER) }
+    var system by rememberSaveable { mutableStateOf(TruckSystem.UNKNOWN) }
+    var feature by rememberSaveable { mutableStateOf(MiniDiagnosticFunction.ERRORS) }
+    var reportExpanded by rememberSaveable { mutableStateOf(false) }
     var parameterRecording by remember { mutableStateOf(false) }
     var parameterDemo by remember { mutableStateOf(false) }
     var parameterQuality by remember { mutableStateOf<MiniSampleQuality?>(null) }
@@ -287,7 +292,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         }
         val found = runCatching { probe.paired() }
         devices = found.getOrDefault(emptyList())
-        selected = devices.firstOrNull { it == old }
+        selected = devices.firstOrNull { it == old || runCatching{it.address==savedAddress}.getOrDefault(false) }
         status = when {
             found.isFailure -> "Не удалось получить устройства Bluetooth. Проверьте разрешение и повторите."
             devices.isEmpty() -> "Нет сопряжённых устройств. Включите Bluetooth и выполните сопряжение в настройках."
@@ -500,7 +505,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         MiniAdapterKind.entries.forEach { option ->
             OutlinedButton(onClick={
                 if(adapterKind!=option) {
-                    probe.stop(); reconnect=MiniReconnectPolicy(); sppOpened=false; busy=false; selected=null; devices=emptyList(); status="Соединение не проверено"
+                    probe.stop(); reconnect=MiniReconnectPolicy(); sppOpened=false; busy=false; selected=null; savedAddress=null; savedAdapter=option; devices=emptyList(); status="Соединение не проверено"
                     ownBenchOpen=false; benchOpen=false; listenConfirm=false; metadataConfirm=false; identityConfirm=false; benchState=benchState.select(option)
                 }
             },enabled=!busy,modifier=Modifier.fillMaxWidth()) {
@@ -524,7 +529,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         devices.forEach { device ->
             val label = if (allowed()) runCatching { (device.name ?: "Без имени") + " · " + device.address + "\n" + CdpAdapterDiscovery.label(device.name, device.uuids?.any { it.uuid == UUID.fromString("00001101-0000-1000-8000-00805F9B34FB") }) }
                 .getOrDefault("Устройство") else "Устройство"
-            OutlinedButton(onClick = { selected = device; reconnect=MiniReconnectPolicy(); benchState=benchState.select(adapterKind); status = "Адаптер выбран. Выполните проверку связи."; lastReport = "" },
+            OutlinedButton(onClick = { selected = device; savedAddress=runCatching{device.address}.getOrNull(); reconnect=MiniReconnectPolicy(); benchState=benchState.select(adapterKind); status = "Адаптер выбран. Выполните проверку связи."; lastReport = "" },
                 enabled = !busy, modifier = Modifier.fillMaxWidth()) {
                 Text((if (selected == device) "✓ " else "") + label)
             }
@@ -634,7 +639,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         Text("Выберите технику",style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             VehicleKind.entries.forEach { option ->
-                OutlinedButton(onClick = { kind = option; maker = null; family = null; system=TruckSystem.UNKNOWN },
+                OutlinedButton(onClick = { kind = option; makerName = null; family = null; system=TruckSystem.UNKNOWN },
                     modifier = Modifier.weight(1f), enabled = !busy) {
                     Text((if (kind == option) "✓ " else "") + option.title)
                 }
@@ -649,7 +654,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 DropdownMenu(expanded = makerMenu, onDismissRequest = { makerMenu = false }, modifier = Modifier.heightIn(max = 360.dp)) {
                     TruckCatalog.candidates.forEach { item ->
                         DropdownMenuItem(text = { Text(item.maker) }, onClick = {
-                            maker = item; family = null; system=TruckSystem.UNKNOWN; makerMenu = false
+                            makerName = item.maker; family = null; system=TruckSystem.UNKNOWN; makerMenu = false
                         })
                     }
                 }

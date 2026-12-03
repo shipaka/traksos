@@ -1,0 +1,16 @@
+package ru.traksos.minidiagnostic
+
+// Persist only UI choices; never transport handles, active sessions, or permission grants.
+internal object MiniWorkspacePreferences {
+    fun defaults(system:TruckSystem):Set<String> =
+        if(system==TruckSystem.ENGINE)setOf("rail","low_fuel","boost")
+        else MiniParameterCatalog.graphs(system).take(1).map{it.id}.toSet()
+
+    fun selection(system:TruckSystem,raw:String?):Set<String>{
+        val allowed=MiniParameterCatalog.graphs(system).map{it.id}.toSet()
+        if(raw==null)return defaults(system).filter{it in allowed}.toSet()
+        if(raw.length>1024)return defaults(system).filter{it in allowed}.toSet()
+        return raw.split(',').filter{it in allowed}.distinct().take(6).toSet()
+    }
+    fun duration(seconds:Int):Int=seconds.coerceIn(1,60)
+}

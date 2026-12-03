@@ -12,6 +12,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -32,24 +33,42 @@ import java.util.UUID
 import kotlin.math.*
 
 internal class MiniParameterStore(private val dir:File) {
-    private val pattern=Regex("params-(DEMO|VERIFIED_ECU)-[0-9]+-[0-9a-f-]{36}\\.csv")
+    companion object { private val writeLock=Any() }
+    private val pattern=Regex("params-(DEMO|VERIFIED_ECU)-[0-9]+-[0-9a-f-]{36}(\\.partial)?\\.csv")
+    private fun stem(file:File)=file.name.removeSuffix(".csv").removeSuffix(".partial")
     fun files():List<File> = dir.listFiles()?.filter{it.isFile && pattern.matches(it.name) && it.length() in 1..1_048_576}
+        ?.groupBy{stem(it)}?.values?.map{group->group.firstOrNull{!it.name.endsWith(".partial.csv")}?:group.first()}
         ?.sortedByDescending{it.lastModified()}.orEmpty()
-    fun save(r:MiniParameterRecording):File {
+    fun save(r:MiniParameterRecording,id:String=UUID.randomUUID().toString(),partial:Boolean=false):File = synchronized(writeLock){
         check(r.samples.isNotEmpty()){"EMPTY_RECORD"}
+        require(UUID.fromString(id).toString()==id)
+        require(!partial || r.stoppedEarly)
         check(dir.isDirectory || dir.mkdirs()){"DIRECTORY"}
-        check(files().size<50){"HISTORY_FULL"}
+        val base="params-"+r.origin.name+"-"+r.samples.first().utcMs+"-"+id
+        val complete=File(dir,base+".csv")
+        val pending=File(dir,base+".partial.csv")
+        if(complete.isFile)return@synchronized complete
+        check(pending.isFile || files().size<50){"HISTORY_FULL"}
         val bytes=MiniParameterCsv.encode(r).toByteArray(Charsets.UTF_8)
         check(bytes.size<=1_048_576){"FILE_LIMIT"}
-        val dest=File(dir,"params-"+r.origin.name+"-"+r.samples.first().utcMs+"-"+UUID.randomUUID()+".csv")
+        // Checkpoints are append-only CSV snapshots. An older asynchronous write
+        // must never replace a longer checkpoint or the final file.
+        if(partial && pending.isFile && pending.length()>=bytes.size)return@synchronized pending
+        val dest=if(partial)pending else complete
         val temp=File.createTempFile("params-",".tmp",dir)
         try {
             temp.outputStream().use{it.write(bytes);it.fd.sync()}
             check(temp.renameTo(dest)){"SAVE_FAILED"}
-            return dest
+            if(!partial)pending.delete()
+            dest
         } finally {temp.delete()}
     }
-    fun delete(file:File):Boolean=files().any{it==file} && file.delete()
+    fun delete(file:File):Boolean=synchronized(writeLock){
+        if(!files().any{it==file})return@synchronized false
+        val pending=File(dir,stem(file)+".partial.csv")
+        if(pending!=file && pending.exists() && !pending.delete())return@synchronized false
+        file.delete()
+    }
 }
 
 private val plotColors=listOf(Color(0xFFFF9B3F),Color(0xFF59C7F5),Color(0xFF74DDA6),
@@ -138,13 +157,14 @@ private fun MiniParameterPlot(graph:MiniParameterGraph,samples:List<MiniParamete
 internal fun MiniParameterWorkspace(system:TruckSystem,onDemoChange:(Boolean)->Unit={},onStreamQualityChange:(MiniSampleQuality?)->Unit={},onRecordingChange:(Boolean)->Unit){
     val context=LocalContext.current
     val store=remember(context){MiniParameterStore(File(context.noBackupFilesDir,"parameter-recordings-v1"))}
+    val checkpointScope=rememberCoroutineScope()
     val groups=remember(system){MiniParameterCatalog.groups(system)}
     val graphs=remember(system){groups.flatMap{it.graphs}}
     val allChannels=remember(system){graphs.flatMap{it.channels}}
-    var selected by remember(system){mutableStateOf(
-        if(system==TruckSystem.ENGINE)setOf("rail","low_fuel","boost") else graphs.take(1).map{it.id}.toSet())}
-    var expanded by remember(system){mutableStateOf(groups.firstOrNull()?.title)}
-    var showPicker by remember{mutableStateOf(false)}
+    val prefs=remember(context){context.getSharedPreferences("mini_parameter_ui_v1",0)}
+    var selected by remember(system){mutableStateOf(MiniWorkspacePreferences.selection(system,prefs.getString(system.name+"_graphs",null)))}
+    var expanded by rememberSaveable(system){mutableStateOf(groups.firstOrNull()?.title)}
+    var showPicker by rememberSaveable(system){mutableStateOf(false)}
     var demo by remember(system){mutableStateOf(false)}
     var demoLostAt by remember(system){mutableStateOf<Long?>(null)}
     var demoStallAt by remember(system){mutableStateOf<Long?>(null)}
@@ -156,17 +176,25 @@ internal fun MiniParameterWorkspace(system:TruckSystem,onDemoChange:(Boolean)->U
     var demoQuality by remember(system){mutableStateOf(MiniSampleQuality.AVAILABLE)}
     var preview by remember(system){mutableStateOf(emptyList<MiniParameterSample>())}
     var recording by remember(system){mutableStateOf<MiniParameterRecorder?>(null)}
+    var captureId by remember(system){mutableStateOf<String?>(null)}
+    var checkpointWarning by remember(system){mutableStateOf(false)}
     var captureRows by remember(system){mutableStateOf(emptyList<MiniParameterSample>())}
     var recordStart by remember{mutableLongStateOf(0L)}
-    var duration by remember{mutableIntStateOf(30)}
+    var duration by remember(system){mutableIntStateOf(MiniWorkspacePreferences.duration(prefs.getInt(system.name+"_seconds",30)))}
     var elapsed by remember{mutableIntStateOf(0)}
     var finished by remember(system){mutableStateOf<MiniParameterRecording?>(null)}
     var saved by remember(system){mutableStateOf<File?>(null)}
     var message by remember{mutableStateOf("")}
     var showCapture by remember{mutableStateOf(false)}
 
+    LaunchedEffect(system,selected,duration){
+        prefs.edit().putString(system.name+"_graphs",selected.joinToString(","))
+            .putInt(system.name+"_seconds",duration).apply()
+    }
+
     fun persist(r:MiniParameterRecording){
-        saved=runCatching{store.save(r)}.getOrNull()
+        val id=captureId ?: return
+        saved=runCatching{store.save(r,id)}.getOrNull()
         message=if(saved!=null) "Запись сохранена в истории." else "Не удалось сохранить: проверьте место и лимит 50 записей. Данные доступны до выхода из экрана."
     }
     fun stop(){
@@ -252,7 +280,15 @@ internal fun MiniParameterWorkspace(system:TruckSystem,onDemoChange:(Boolean)->U
                 val t=now-recordStart
                 elapsed=min(r.durationSeconds,(t/1000).toInt())
                 if(t>=r.durationSeconds*1000L)stop()
-                else if(r.accept(t,wall,values,quality))captureRows=r.snapshot()
+                else if(r.accept(t,wall,values,quality)){
+                    captureRows=r.snapshot()
+                    val id=captureId
+                    val partial=r.checkpoint()
+                    if(id!=null){
+                        val ok=withContext(Dispatchers.IO){runCatching{store.save(partial,id,partial=true)}.isSuccess}
+                        if(captureId==id && recording===r)checkpointWarning=!ok
+                    }
+                }
             }
             delay(1000L)
         }
@@ -333,7 +369,14 @@ internal fun MiniParameterWorkspace(system:TruckSystem,onDemoChange:(Boolean)->U
                     val now=SystemClock.elapsedRealtime()
                     recordStart=now
                     r.accept(0L,System.currentTimeMillis(),preview.lastOrNull()?.values.orEmpty(),demoQuality)
+                    val id=UUID.randomUUID().toString()
+                    captureId=id;checkpointWarning=false
                     recording=r;captureRows=r.snapshot();finished=null;saved=null;message="";showCapture=true
+                    val partial=r.checkpoint()
+                    checkpointScope.launch{
+                        val ok=withContext(Dispatchers.IO){runCatching{store.save(partial,id,partial=true)}.isSuccess}
+                        if(captureId==id && recording===r)checkpointWarning=!ok
+                    }
                     elapsed=0;showPicker=false;onRecordingChange(true)
                 },enabled=demo && preview.isNotEmpty() && selected.isNotEmpty() && (finished==null || saved!=null || finished?.samples?.isEmpty()==true),modifier=Modifier.fillMaxWidth()){
                     Text("Записать демо · "+duration+" с")
@@ -344,6 +387,7 @@ internal fun MiniParameterWorkspace(system:TruckSystem,onDemoChange:(Boolean)->U
                 Text("Запись DEMO: "+elapsed+" / "+duration+" с · отсчётов: "+captureRows.size)
                 Button(onClick={stop()},modifier=Modifier.fillMaxWidth()){Text("Остановить и сохранить")}
             }
+            if(checkpointWarning && recording!=null)Text("Не удалось записать промежуточную копию. Данные пока в памяти.",color=MaterialTheme.colorScheme.error)
             if(message.isNotEmpty())Text(message)
             if(finished!=null && saved==null && finished?.samples?.isNotEmpty()==true){
                 OutlinedButton(onClick={finished?.let{persist(it)}},modifier=Modifier.fillMaxWidth()){Text("Повторить сохранение")}
@@ -420,9 +464,10 @@ internal fun MiniParameterHistory(){
                 key(file.name){
                     val label=if(file.name.startsWith("params-DEMO-"))"DEMO" else "ЭБУ"
                     OutlinedButton(onClick={opened=if(opened==file)null else file},modifier=Modifier.fillMaxWidth()){
-                        Text(label+" · "+java.text.DateFormat.getDateTimeInstance().format(java.util.Date(file.lastModified())))
+                        Text(label+(if(file.name.endsWith(".partial.csv"))" · прервана, восстановлена" else "")+" · "+java.text.DateFormat.getDateTimeInstance().format(java.util.Date(file.lastModified())))
                     }
                     if(opened==file){
+                        if(file.name.endsWith(".partial.csv"))Text("Сохранены отсчёты до прерывания. Запись не продолжена автоматически.",style=MaterialTheme.typography.bodySmall)
                         MiniParameterFileActions(file)
                         TextButton(onClick={remove=file}){Text("Удалить запись")}
                     }
