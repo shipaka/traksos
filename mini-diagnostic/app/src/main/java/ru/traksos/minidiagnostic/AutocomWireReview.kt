@@ -57,7 +57,7 @@ internal class AutocomWireReview {
         return when {
             BenchMetaKey.entries.any { it.command == u } -> AutocomWireKind.METADATA
             u == "*60B" || u == "*60BC" || u == "*607" -> AutocomWireKind.SESSION_CANDIDATE
-            u.startsWith("*668_") -> AutocomWireKind.CHANNEL_CANDIDATE
+            u.startsWith("*668_") || u.startsWith("*66A_") -> AutocomWireKind.CHANNEL_CANDIDATE
             u.startsWith("*606") -> AutocomWireKind.PERIODIC_CANDIDATE
             u.startsWith("*608_") || u.startsWith("*609_") -> AutocomWireKind.ECU_CANDIDATE
             else -> AutocomWireKind.UNKNOWN
