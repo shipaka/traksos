@@ -1,0 +1,13 @@
+# SOS #51 — AD–AF: current-base candidate and full booking-span planning
+
+## Current base
+The 44 source additions from frozen AC c53c6b4a1339adde4a1ab4151061531856d48cf8 were transferred byte-for-byte onto c2aae64e22ed281787a358e0f22e8b55a0aaa405 (#443). No collision with the nine main changes; all 2201 existing non-tree entries retained. New branch stage/sos-51-distant-current-20261203, transfer commit d17cff741339ca5831fcb0f0cf143be3c75c10fe. Original branch unchanged; use the current candidate only.
+
+## Planning
+- Existing readiness service now offers an internal same-transaction proof of exact accepted terms only when ready for review. Public GET remains the same two-field projection, never exposing the internal terms or payment references.
+- Independent authorized planner must provide the exact offer terms, preparation/departure/arrival/work-end instants and evidence freshness. No invented durations or road ETA; the approved arrival window is not the full busy interval. The full span must be positive, half-open, in the future and at most 48 hours (existing canonical reservation schema limit); arrival must lie inside the agreed window.
+- Check the whole span against existing Moscow schedule, current active jobs, canonical upcoming reservations and confirmed reservation overlap in performer_time_reservations, including an existing confirmed reservation for the same order. Hold the existing performer profile lock and recheck evidence/offer expiry after reads. Conservative: all current future confirmed reservations block; no speculative availability.
+- Optional internal planner composed only with existing independently supplied readiness/booking/payment/road policy. No public plan route. Five pure/mock scenarios authored, NOT run/typechecked.
+
+## Why no booking writer yet
+Existing #170 ReservationAgreement is explicitly unlinked negotiation; existing client/performer calendars hide live no_performer reservations; current order accept/choose immediately marks on_job. Do NOT bypass these contracts by inserting a confirmed but invisible row, retrying search or setting accepted before the agreed future lifecycle. Real bank policy remains closed. The full planned-order/linked reservation conversion, participant-visible lifecycle, cancellation semantics (free before actual appointment/assignment), dispatch at the agreed time, financial policy, durable notifications, live fleet authority and PG/HTTP/UI/APK/CI still require coordinated integration. No separate booking table, active DDL, production caller, order/payment writes, app/menu changes, main/VPS, PR or CI.
