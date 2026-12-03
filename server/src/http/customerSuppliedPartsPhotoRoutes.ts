@@ -17,7 +17,7 @@ export interface CustomerPartsPhotoRouteGate {
 export function decodeCustomerPartsUpload(raw:unknown){
   const c=upload.safeParse(raw);
   if(!c.success)throw bad('customer_parts_photo_invalid');
-  if(!/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(c.data.jpegBase64))throw bad('customer_parts_photo_invalid');
+  if(c.data.jpegBase64.length%4!==0||!/^[A-Za-z0-9+/]+={0,2}$/.test(c.data.jpegBase64))throw bad('customer_parts_photo_invalid');
   const bytes=Buffer.from(c.data.jpegBase64,'base64');
   if(bytes.length<1000||bytes.length>maxBytes||bytes.toString('base64')!==c.data.jpegBase64||
      bytes[0]!==255||bytes[1]!==216||bytes[2]!==255)throw bad('customer_parts_photo_invalid');
