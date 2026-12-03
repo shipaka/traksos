@@ -31,7 +31,7 @@ internal object MiniMobileFlow {
         if(kind==VehicleKind.TRAILER) listOf(TruckSystem.BRAKES,TruckSystem.SUSPENSION,TruckSystem.UNKNOWN)
         else TruckSystem.entries
     fun canSelectSystem(kind:VehicleKind,maker:TruckCandidate?,family:String?) =
-        kind==VehicleKind.TRAILER || (maker!=null && family in maker.families)
+        kind==VehicleKind.TRAILER || (maker!=null && family!=null && family in maker.families)
     fun previous(step:MiniMobileStep)=when(step){
         MiniMobileStep.ADAPTER -> null
         MiniMobileStep.VEHICLE -> MiniMobileStep.ADAPTER
@@ -60,7 +60,7 @@ internal fun MiniNavIcon(tab:MiniMobileTab){
                 for(i in 0..2){
                     val y=h*(.25f+i*.25f)
                     drawLine(color,Offset(w*.15f,y),Offset(w*.85f,y),stroke)
-                    drawCircle(color,w*.10f,Offset(w*(if(i==1).66f else .38f),y))
+                    drawCircle(color,w*.10f,Offset(w*(if(i==1) 0.66f else 0.38f),y))
                 }
             }
         }
