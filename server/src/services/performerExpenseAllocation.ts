@@ -41,13 +41,18 @@ export function allocateExpenseMinor(amountMinor:number,targets:AllocationTarget
   return parts.map(t=>({orderId:t.orderId,weight:t.weight,amountMinor:Number(t.minor)}));
 }
 
-export async function previewExpenseAllocation(db:Queryable,actorId:string,input:AllocationInput){
+export function validateAllocationInput(input:AllocationInput){
   if(!input||typeof input.expenseId!=='string'||!uuid.test(input.expenseId)||
     !date(input.expectedSpentOn)||!integer(input.expectedAmountMinor,1,2147483647)||
     (input.purpose!=='tool'&&input.purpose!=='shared')||
     (input.expectedReimbursementMinor!==null&&!integer(input.expectedReimbursementMinor,0,input.expectedAmountMinor)))
     throw bad('bad_expense_allocation','Некорректный расход или предполагаемое возмещение');
-  const targets=normalizeTargets(input.targets);
+  return {...input,expenseId:input.expenseId.toLowerCase(),targets:normalizeTargets(input.targets)};
+}
+
+export async function previewExpenseAllocation(db:Queryable,actorId:string,raw:AllocationInput){
+  const input=validateAllocationInput(raw);
+  const targets=input.targets;
   // One snapshot authorizes both the existing source and all currently assigned targets.
   // Never read a caller-provided total as an accounting source or mutate the register.
   const row=await db.one<{amountMinor:number;spentOn:string;eligible:string[]}>(`with actor as (
