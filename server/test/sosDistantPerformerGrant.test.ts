@@ -57,17 +57,27 @@ test('PG candidate: performer grant scope, atomic confirmation, withdrawal and r
           and not exists(select 1 from sos_distant_performer_withdrawals w where w.offer_id=c.offer_id and w.revision=c.revision)
           and not exists(select 1 from sos_distant_performer_grants g where g.offer_id=c.offer_id and g.revision=c.revision and g.revoked_at is not null)`,
         [v.offerId,v.revision])})});
-    const service=new SosDistantPerformerGrant(t.db,store,async()=>allowed);
+    const compensation={grossCallOutKopecks:200000,clientFeeKopecks:10000,customerTotalKopecks:210000,
+      performerCommissionKopecks:10000,performerNetCallOutKopecks:190000};
+    let quoteAvailable=true,changedEconomics=false;
+    const service=new SosDistantPerformerGrant(t.db,store,async()=>allowed,async()=>quoteAvailable?
+      (changedEconomics?{...compensation,performerCommissionKopecks:20000,performerNetCallOutKopecks:180000}:compensation):null);
     await assert.rejects(service.preview(actor,key),{status:409});
     await issue(terms);
     const preview=await service.preview(actor,key);
-    assert.deepEqual(preview,projectDistantGrant(terms));
+    assert.deepEqual(preview,projectDistantGrant(terms,compensation));
     assert.equal(Object.hasOwn(preview,'customerId'),false);
     assert.equal(Object.hasOwn(preview,'pricingSnapshotId'),false);
     await assert.rejects(service.preview({id:stranger.id,bearer:stranger.token},key),{status:409});
     await assert.rejects(service.preview({id:worker.id,bearer:stranger.token},key),{status:401});
     await assert.rejects(service.confirm(actor,{...key,digest:'0'.repeat(64),explicitlyConfirmed:true}),{status:409});
     const command={...key,digest:preview.digest,explicitlyConfirmed:true};
+    quoteAvailable=false;
+    await assert.rejects(service.preview(actor,key),{status:409});
+    await assert.rejects(service.confirm(actor,command),{status:409});
+    quoteAvailable=true;changedEconomics=true;
+    await assert.rejects(service.confirm(actor,command),{status:409});
+    changedEconomics=false;
     price=false;
     await assert.rejects(service.confirm(actor,command),{status:409});
     assert.equal((await t.db.query('select * from sos_distant_performer_consents')).length,0);
