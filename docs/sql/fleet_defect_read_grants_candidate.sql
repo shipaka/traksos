@@ -78,3 +78,32 @@ create trigger fleet_defect_read_scope_change after update of membership_id,vehi
   execute function fleet_defect_read_retire_scope();
 -- Before activation: dedicated writer/reader grants, immutable identity/children,
 -- no truncate/delete/revival, trigger role privileges, retention and lock testing.
+
+-- Retire previously issued owner grants when the cohort grows, not only
+-- when an included vehicle leaves. Prevent ABA: add then remove.
+create function fleet_defect_read_retire_new_vehicle() returns trigger language plpgsql as $$
+begin
+  update fleet_defect_read_grants g set ended_at=greatest(clock_timestamp(),g.issued_at),end_reason='vehicle_changed'
+    where g.ended_at is null and g.audience='owner' and g.owner_id=new.owner_id;
+  return new;
+end; $$;
+create trigger fleet_defect_read_vehicle_added after insert on vehicles
+  for each row execute function fleet_defect_read_retire_new_vehicle();
+create trigger fleet_defect_read_vehicle_received after update of owner_id on vehicles
+  for each row when (old.owner_id is distinct from new.owner_id) execute function fleet_defect_read_retire_new_vehicle();
+create function fleet_defect_read_retire_new_scope() returns trigger language plpgsql as $$
+begin
+  update fleet_defect_read_grants g set ended_at=greatest(clock_timestamp(),g.issued_at),end_reason='scope_changed'
+    where g.ended_at is null and g.membership_id=new.membership_id;
+  return new;
+end; $$;
+create trigger fleet_defect_read_scope_added after insert on fleet_organization_vehicle_scopes
+  for each row when (new.revoked_at is null and new.invalidated_at is null) execute function fleet_defect_read_retire_new_scope();
+create function fleet_defect_read_retire_org() returns trigger language plpgsql as $$
+begin
+  update fleet_defect_read_grants g set ended_at=greatest(clock_timestamp(),g.issued_at),end_reason='membership_changed'
+    where g.ended_at is null and g.organization_id=old.id;
+  return new;
+end; $$;
+create trigger fleet_defect_read_org_creator_changed after update of created_by on fleet_organizations
+  for each row when (old.created_by is distinct from new.created_by) execute function fleet_defect_read_retire_org();
