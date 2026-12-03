@@ -8,13 +8,14 @@ const instant = z.string().datetime({ precision: 3 }).refine(v => {
   const ms = Date.parse(v);
   return Number.isFinite(ms) && new Date(ms).toISOString() === v;
 });
+const distantService = z.enum(['electric','air','autonomy','tyre','hydraulics','diag','tow']);
 const generation = z.string().regex(/^[1-9][0-9]{0,18}$/);
 
 // The trusted pricing adapter must supply the entire payable call-out amount,
 // including any applicable platform fees. No tariff or fee is calculated here.
 const termsSchema = z.object({
   offerId: id, orderId: id, customerId: id, performerId: id,
-  searchGeneration: generation, revision: version,
+  searchGeneration: generation, revision: version, service: distantService,
   pricingSnapshotId: id, callOutTotalKopecks: amount, currency: z.literal('RUB'),
   offeredAt: instant, expiresAt: instant,
   arrivalFrom: instant, arrivalTo: instant,
@@ -36,7 +37,8 @@ export interface DistantConsentContext {
   orderId: string;
   customerId: string;
   orderStatus: OrderStatus;
-  service: 'master' | 'tow';
+  service: string;
+  isSos: boolean;
   // Must come from the current no_performer event, not the client payload.
   searchGeneration: string;
   // Must be checked live by the caller inside the eventual write transaction.
@@ -73,7 +75,7 @@ export function evaluateDistantConsent(
   if (context.customerMayDecide !== true || context.customerId !== offer.customerId)
     return reject('not_authorized');
   if (context.orderId !== offer.orderId || context.orderStatus !== 'no_performer' ||
-      (context.service !== 'master' && context.service !== 'tow') ||
+      context.isSos !== true || context.service !== offer.service ||
       context.searchGeneration !== offer.searchGeneration) return reject('search_changed');
   // Schema emits the same fixed property order for both strict objects.
   // Equality is over all disclosed terms, including null ETA and time window.
