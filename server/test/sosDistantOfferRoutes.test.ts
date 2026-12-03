@@ -28,9 +28,9 @@ test('enabled routes use authenticated identity and only exact order path',async
   await get.route.handler(ctx);
   await post.route.handler(ctx);
   assert.deepEqual(calls,[['session-owner','order-fixture'],['session-owner','order-fixture',{fixture:true}]]);
-  await assert.rejects(post.route.handler({...ctx,query:new URLSearchParams('actorId=other')}),{status:400});
-  await assert.rejects(post.route.handler({...ctx,rawBody:'x'.repeat(4097)}),{status:400});
-  await assert.rejects(post.route.handler({...ctx,headers:{'content-type':'text/plain'}}),{status:400});
+  await assert.rejects(async()=>post.route.handler({...ctx,query:new URLSearchParams('actorId=other')}),{status:400});
+  await assert.rejects(async()=>post.route.handler({...ctx,rawBody:'x'.repeat(4097)}),{status:400});
+  await assert.rejects(async()=>post.route.handler({...ctx,headers:{'content-type':'text/plain'}}),{status:400});
   assert.equal(calls.length,2);
   assert.equal(router.match('POST',listPath),null);
 });
