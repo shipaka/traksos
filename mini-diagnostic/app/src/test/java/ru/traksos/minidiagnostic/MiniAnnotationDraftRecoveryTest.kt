@@ -36,7 +36,7 @@ class MiniAnnotationDraftRecoveryTest {
         assertNull(state.savedDraft)
         assertEquals(operation,state.queue.entries.single().draft.operationId)
         assertArrayEquals(photo().bytes,state.photos.getValue(id(5)))
-        assertEquals(MiniLocalCode.NO_DRAFT,MiniAnnotationDraftRecovery.promote(state,report,operation).code)
+        assertEquals(MiniLocalCode.ALREADY_QUEUED,MiniAnnotationDraftRecovery.promote(state,report,operation).code)
         val drained=state.copy(queue=MiniAnnotationQueueState(),photos=emptyMap())
         assertEquals(MiniLocalCode.NO_DRAFT,MiniAnnotationDraftRecovery.promote(drained,report,operation).code)
     }
