@@ -143,3 +143,36 @@ export async function listPerformerExpenses(db:Queryable,actorId:string,fromDate
     next:row.items.length>limit&&last?{spentOn:last.spentOn,id:last.id}:null,
     coverage:'self_reported_partial' as const,complete:false as const};
 }
+
+export const performerExpenseExportLimit=1000;
+export type ExpenseExportRow={spentOn:string;category:ExpenseCategory;amountMinor:number;
+  status:'active'|'voided'|'replaced';linkedToOrder:boolean};
+
+// One statement/snapshot, never stitch live pages together. Export only the
+// performer's self-reported history, not order identifiers or financial ledger.
+export async function exportPerformerExpenses(db:Queryable,actorId:string,fromDate:string,untilDate:string) {
+  const from=civilDate(fromDate),until=civilDate(untilDate);
+  if(from===null||until===null||until<=from||until-from>366*86400000)
+    throw bad('bad_finance_period','Укажите корректный период от 1 до 366 календарных дней');
+  const result=await db.one<{items:ExpenseExportRow[]}>(`with actor as (
+    select id from users where id=$1 and ${actorScope}
+  ), rows as (
+    select e.id,e.spent_on::text as "spentOn",e.category,e.amount_minor as "amountMinor",
+      case when exists(select 1 from performer_expenses n where n.performer_id=e.performer_id
+        and n.replaces_expense_id=e.id) then 'replaced'
+        when e.voided_at is not null then 'voided' else 'active' end as status,
+      e.order_id is not null as "linkedToOrder"
+    from actor a join performer_expenses e on e.performer_id=a.id
+    where e.spent_on >= $2::date and e.spent_on < $3::date
+    order by e.spent_on desc,e.id desc limit $4
+  ) select coalesce((select jsonb_agg(to_jsonb(r)-'id' order by r."spentOn" desc,r.id desc)
+    from rows r),'[]'::jsonb) as items from actor`,[actorId,fromDate,untilDate,performerExpenseExportLimit+1]);
+  if(!result)throw forbidden('Расходы доступны только действующему исполнителю');
+  if(result.items.length>performerExpenseExportLimit)
+    throw bad('expense_export_limit','Слишком много записей. Выберите более короткий период');
+  const active=result.items.filter(r=>r.status==='active');
+  return {version:1 as const,fromDate,untilDate,timeZone:'Europe/Moscow' as const,currency:'RUB' as const,
+    coverage:active.length?'self_reported_partial' as const:'unknown' as const,complete:false as const,
+    historyTruncated:false as const,totalMinor:active.length?active.reduce((s,r)=>s+BigInt(r.amountMinor),0n).toString():null,
+    items:result.items};
+}
