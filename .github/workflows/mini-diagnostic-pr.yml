@@ -116,15 +116,17 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: npm ci
       - name: Validate exact keys and repair coverage on server
         shell: bash
         run: |
           set -euo pipefail
+          dir="mini-diagnostic/app/build/exports"
           for version in 1 2; do
-            file="mini-diagnostic/app/build/exports/mini-reference-v${version}.json"
-            npm -w server run check:mini-reference -- "$file" "$(cat "$file.sha256")"
+            file="$dir/mini-reference-v${version}.json"
+            node --experimental-strip-types server/src/ops/checkMiniReferenceSnapshot.ts "$file" "$(cat "$file.sha256")" | tee "$dir/mini-reference-v${version}-coverage.json"
           done
+          node --experimental-strip-types --test server/test/miniRepairCoverage.test.ts server/test/miniRepairExportParity.test.ts
+          node --experimental-strip-types server/src/ops/checkMiniRepairExportParity.ts "$dir" | tee "$dir/mini-reference-parity.json"
       - uses: actions/upload-artifact@v4
         with:
           name: traksos-mini-reference-research
