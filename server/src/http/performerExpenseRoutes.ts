@@ -2,7 +2,7 @@ import { z } from 'zod';
 import type { Db } from '../db/index.ts';
 import { bad, forbidden, parse, type Router, type AuthedCtx } from './router.ts';
 import { listPerformerExpenses, performerExpensePeriod, recordPerformerExpense,
-  correctPerformerExpense, voidPerformerExpense } from '../services/performerExpenses.ts';
+  correctPerformerExpense, voidPerformerExpense, exportPerformerExpenses } from '../services/performerExpenses.ts';
 
 const id=z.string().uuid();
 const input=z.object({
@@ -45,6 +45,10 @@ export function registerPerformerExpenseRoutes(r:Router,db:Db,enabled=false) {
   r.get(path+'/period',['master','tow'],(c:AuthedCtx)=>{
     const p=period(query(c,['fromDate','untilDate']));
     return performerExpensePeriod(db,c.user.id,p.fromDate,p.untilDate);
+  });
+  r.get(path+'/export',['master','tow'],(c:AuthedCtx)=>{
+    const p=period(query(c,['fromDate','untilDate']));
+    return exportPerformerExpenses(db,c.user.id,p.fromDate,p.untilDate);
   });
   r.get(path,['master','tow'],(c:AuthedCtx)=>{
     const q=query(c,['fromDate','untilDate','afterDate','afterId','limit']);
