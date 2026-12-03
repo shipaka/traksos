@@ -10,7 +10,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 
 @Composable
-fun TruckEcuProfileDialog(maker: String, family: String, onClose: () -> Unit) {
+fun TruckEcuProfileDialog(maker: String, family: String, initialSystem: TruckSystem = TruckSystem.UNKNOWN, onClose: () -> Unit) {
     val context=LocalContext.current
     val store=remember(context){TruckResearchStore(context)}
     var gaps by remember { mutableStateOf(store.read()) }
@@ -19,7 +19,7 @@ fun TruckEcuProfileDialog(maker: String, family: String, onClose: () -> Unit) {
     var history by remember { mutableStateOf(false) }
     var year by remember { mutableStateOf("") }
     var generation by remember { mutableStateOf("") }
-    var system by remember { mutableStateOf(TruckSystem.UNKNOWN) }
+    var system by remember(initialSystem) { mutableStateOf(initialSystem) }
     var protocol by remember { mutableStateOf(TruckProtocolFamily.UNKNOWN) }
     var part by remember { mutableStateOf("") }
     var hardware by remember { mutableStateOf("") }
@@ -30,7 +30,7 @@ fun TruckEcuProfileDialog(maker: String, family: String, onClose: () -> Unit) {
     val key = TruckEcuProfileKey(TruckConfiguration(maker,family,year.toIntOrNull(),generation,system),
         part,hardware,software,adapter,firmware,cable,protocol)
     val status = TruckEcuProfiles().status(key)
-    AlertDialog(onDismissRequest=onClose,title={ Text("Профиль ЭБУ грузовика") },text={
+    AlertDialog(onDismissRequest=onClose,title={MiniConnectionDialogTitle("Профиль ЭБУ грузовика")},text={
         Column(Modifier.heightIn(max=530.dp).verticalScroll(rememberScrollState()),
             verticalArrangement=Arrangement.spacedBy(8.dp)) {
             Text("$maker · $family")

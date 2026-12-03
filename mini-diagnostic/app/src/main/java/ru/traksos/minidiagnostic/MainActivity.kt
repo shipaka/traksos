@@ -42,10 +42,21 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         MiniResearchSync.schedule(applicationContext)
         MiniPrivateHistory.schedule(applicationContext)
+        MiniPilotUpdate.schedule(applicationContext)
+        MiniRepairAutoUpdate.schedule(applicationContext)
         setContent {
+            LaunchedEffect(Unit){withContext(Dispatchers.IO){MiniRepairLocal.refresh(applicationContext)}}
             MaterialTheme(colorScheme = darkColorScheme(primary = Orange, background = Graphite,
                 surface = Panel, onSurface = Color.White, onBackground = Color.White, error = Red)) {
-                Surface(color = Graphite, modifier = Modifier.fillMaxSize()) { AutocomHome { MiniApp() } }
+                Surface(color = Graphite, modifier = Modifier.fillMaxSize()) {
+                    // Show the approved startup artwork on cold launch only, not after
+                    // a Bluetooth failure, tab change, or Activity recreation.
+                    var startupReady by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(savedInstanceState!=null) }
+                    LaunchedEffect(Unit){
+                        if(!startupReady){ delay(3500L); startupReady=true }
+                    }
+                    if(startupReady) MiniFounderGate { AutocomHome { MiniApp() } } else Splash()
+                }
             }
         }
     }
@@ -324,27 +335,27 @@ private fun ReportContent(report:DemoReport) {
     report.minimumMv?.let { Text("Минимум: "+(it/1000f)+" В",fontSize=12.sp) }
     HorizontalDivider(color=Line)
     Text("Ошибки: "+report.faults.size,fontSize=17.sp,fontWeight=FontWeight.Bold)
-    var expandedFault by remember(report.id) { mutableStateOf<String?>(null) }
     report.faults.sortedByDescending { it.active }.forEach { fault ->
-        val expanded=expandedFault==fault.code
-        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Graphite).clickable { expandedFault=if(expanded) null else fault.code }.padding(12.dp),
-            verticalArrangement=Arrangement.spacedBy(5.dp)) {
-            Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
-                Text(fault.code,color=Orange,fontWeight=FontWeight.Bold,fontSize=15.sp,modifier=Modifier.weight(1f))
-                Text(if(expanded) "▴" else "▾",color=Orange)
-            }
-            Text(fault.component,fontWeight=FontWeight.Bold,fontSize=15.sp)
-            Text(if(fault.active) "Активная · ДЕМО" else "Сохранённая · ДЕМО",color=if(fault.active) Red else Muted,fontSize=12.sp)
-            Text(fault.description,fontSize=13.sp)
-            if(!fault.reference) Text("Условный код DEMO, не заводской DTC",color=Muted,fontSize=11.sp)
-            androidx.compose.animation.AnimatedVisibility(visible=expanded) {
-                Column(verticalArrangement=Arrangement.spacedBy(5.dp)) {
-                    HorizontalDivider(color=Line)
-                    Text("Что проверить",fontWeight=FontWeight.Bold,fontSize=13.sp)
-                    Text(demoCheckAdvice(fault.component),fontSize=12.sp,color=Muted)
-                    Text(if(fault.reference) "Справочный код, статус смоделирован." else "Учебный сценарий, не заводской код.",fontSize=11.sp,color=Muted)
+        key(report.id,fault.code){
+            val source=if(fault.reference) ReferenceSelection.forTarget(report.targetId).mapNotNull{edition->
+                DisplayReferenceLookup.find(edition,fault.code)?.takeIf{it.exactPair&&it.component==fault.component&&it.condition==fault.description}?.source
+            }.distinct().singleOrNull() else null
+            val help=MiniFaultHelp(fault.code,fault.component,fault.description,
+                "Учебный пример того, как блок может сообщить о проблеме. Это не результат проверки вашего прицепа.",
+                demoCheckAdvice(fault.component),source,
+                if(fault.active)"Активная · ДЕМО" else "Сохранённая · ДЕМО")
+            MiniExpandedFaultCard(help,report.maker+" · "+report.model,
+                repair=if(fault.reference)MiniFullRepairCatalog.displayForTarget(report.targetId,fault.code,fault.component,fault.description)else null,
+                downloadedKey=if(fault.reference)MiniRepairKey.forTarget(report.targetId,fault.code,fault.component,fault.description)else null,
+                materials=MiniRepairCatalog.modelMaterials(report.targetId),image={
+                CoverageRoadmap.byId(report.targetId)?.let{
+                    ModelPhoto(it,Modifier.fillMaxWidth().height(126.dp))
+                    Text("Пример внешнего вида блока, не изображение неисправной детали.",style=MaterialTheme.typography.bodySmall)
                 }
-            }
+            },extra={
+                Text(if(fault.reference)"Справочный код, статус смоделирован." else "Условный код DEMO, не заводской DTC.",
+                    style=MaterialTheme.typography.bodySmall)
+            })
         }
     }
     Text("Симуляция, не результат проверки реального прицепа.",fontSize=11.sp,color=Muted)
@@ -413,7 +424,7 @@ private fun Splash() {
             Spacer(Modifier.height(52.dp))
             Image(painterResource(R.drawable.traksos_logo),"TrakSOS",Modifier.fillMaxWidth().height(64.dp),contentScale = ContentScale.Fit)
             Text("Mini Диагностика",fontSize = 30.sp,fontWeight = FontWeight.Bold,color = Orange)
-            Text("Диагностика прицепов и полуприцепов · демо",textAlign = TextAlign.Center)
+            Text("Грузовики и прицепы",textAlign = TextAlign.Center)
         }
         Column(Modifier.align(Alignment.BottomCenter).padding(36.dp),horizontalAlignment = Alignment.CenterHorizontally) {
             CircularProgressIndicator(color = Orange)

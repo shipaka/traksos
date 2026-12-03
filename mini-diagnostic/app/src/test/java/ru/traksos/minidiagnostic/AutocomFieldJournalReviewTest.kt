@@ -1,0 +1,74 @@
+package ru.traksos.minidiagnostic
+
+import org.junit.Assert.*
+import org.junit.Test
+
+class AutocomFieldJournalReviewTest {
+    // Sanitized field capture from 03.12.2026; UUID and wall-clock date replaced.
+    private val observed="""TRAKSOS AUTOCOM JOURNAL v1
+Raw adapter observations; not verified ECU diagnostics.
+
+--- SESSION 00000000-0000-0000-0000-000000000001.log ---
+START UTC_EPOCH_MS=0 MODE=identity
+418 EVENT SPP_CONNECTED
+425 TX_ATTEMPT 2A 32 30 41 0D
+426 EVENT TX_OK
+468 RX 2A 43 44 50 2B 0D
+576 TX_ATTEMPT 2A 32 30 31 0D
+582 EVENT TX_OK
+625 RX 2A 33 32 30 31 0D
+746 END SPP_CONNECTED Model and firmware obtained; adapter only.
+"""
+    private fun review(s:String)=AutocomFieldJournalReview.review(s.byteInputStream())
+    @Test fun physicalCaptureMatchesIdentity(){
+        val r=review(observed)
+        assertFalse(r.limited)
+        assertEquals(0,r.rejected)
+        val session=r.sessions.single()
+        assertEquals("identity",session.mode)
+        assertEquals(listOf(BenchMetaKey.DEVICE,BenchMetaKey.FIRMWARE),session.observations.map{it.key})
+        assertEquals(listOf("CDP+","3201"),session.observations.map{it.value})
+    }
+    @Test fun fragmentedRxPreservesReply(){
+        val r=review(observed.replace("625 RX 2A 33 32 30 31 0D","625 RX 2A 33\n626 RX 32 30 31 0D"))
+        assertEquals("3201",r.sessions.single().observations.last().value)
+    }
+    @Test fun missingTxConfirmationRejects(){
+        val r=review(observed.replace("582 EVENT TX_OK\n",""))
+        assertEquals(1,r.rejected)
+        assertTrue(r.sessions.isEmpty())
+    }
+    @Test fun truncatedSessionRejects(){
+        val r=review(observed.substringBefore("746 END"))
+        assertEquals(1,r.rejected)
+        assertTrue(r.sessions.isEmpty())
+    }
+    @Test fun unexpectedCommandRejects(){
+        val r=review(observed.replace("576 TX_ATTEMPT 2A 32 30 31 0D","576 TX_ATTEMPT 2A 32 30 33 0D"))
+        assertEquals(1,r.rejected)
+        assertTrue(r.sessions.isEmpty())
+    }
+    @Test fun responseBeyondTimeoutRejects(){
+        val r=review(observed.replace("625 RX","3000 RX").replace("746 END","3100 END"))
+        assertEquals(1,r.rejected)
+        assertTrue(r.sessions.isEmpty())
+    }
+    @Test fun concatenatedSessionsDoNotCrossAssociate(){
+        val second=observed.substringAfter("--- SESSION ").replace("00000000-0000-0000-0000-000000000001","00000000-0000-0000-0000-000000000002")
+        val r=review(observed.substringBefore("625 RX")+"--- SESSION "+second)
+        assertEquals(1,r.rejected)
+        assertEquals(1,r.sessions.size)
+    }
+    @Test fun fullMetadataOnlyMatchesItsOwnSequence(){
+        val r=review(observed.replace("MODE=identity","MODE=metadata").replace(
+            "576 TX_ATTEMPT","500 TX_ATTEMPT 2A 32 30 30 0D\n501 EVENT TX_OK\n520 RX 2A 31 20 31 32 33 34 0D\n576 TX_ATTEMPT"
+        ).replace("746 END","660 TX_ATTEMPT 2A 32 30 33 0D\n661 EVENT TX_OK\n690 RX 2A 31 20 32 34 30 30 0D\n746 END"))
+        assertEquals(0,r.rejected)
+        assertEquals("2400",r.sessions.single().observations.last().value)
+    }
+    @Test fun overlongLineRejectsWholeImport(){
+        val r=review(observed+"A".repeat(16385))
+        assertTrue(r.limited)
+        assertTrue(r.sessions.isEmpty())
+    }
+}

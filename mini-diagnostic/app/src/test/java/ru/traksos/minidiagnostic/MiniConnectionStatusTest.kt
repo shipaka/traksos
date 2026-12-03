@@ -1,0 +1,49 @@
+package ru.traksos.minidiagnostic
+
+import org.junit.Assert.*
+import org.junit.Test
+
+class MiniConnectionStatusTest {
+    private val adapter=MiniAdapterKind.AUTOCOM
+    private val ready=MiniBenchState().select(adapter)
+    private fun ui(bench:MiniBenchState=ready,health:MiniBluetoothHealth=MiniBluetoothHealth.READY,
+        probing:Boolean=false,opened:Boolean=false,selected:Boolean=true,demo:Boolean=false,journal:String="")=
+        MiniConnectionStatus.derive(adapter,health,selected,bench,probing,opened,"details",journal,demo)
+    @Test fun pastSuccessfulProbeIsNotConnected(){
+        val running=ready.begin()
+        val completed=running.complete(running.epoch,adapter,MiniBenchResult(MiniBenchOutcome.SPP_CONNECTED,"OK"))
+        val status=ui(completed,opened=true)
+        assertEquals("Не подключён",status.link)
+        assertEquals("ЭБУ: не подключён",status.ecu)
+        assertTrue(status.historical)
+    }
+    @Test fun openingAndOpenedAreDifferentFromEcuConnection(){
+        assertEquals(MiniConnectionTone.WORKING,ui(ready.begin(),probing=true).tone)
+        val connected=ui(ready.begin(),probing=true,opened=true)
+        assertEquals(MiniConnectionTone.OPEN,connected.tone)
+        assertEquals("ЭБУ: не подключён",connected.ecu)
+    }
+    @Test fun bluetoothFailureOverridesOldSocketFlag(){
+        for(h in listOf(MiniBluetoothHealth.OFF,MiniBluetoothHealth.PERMISSION_REQUIRED,
+            MiniBluetoothHealth.UNSUPPORTED,MiniBluetoothHealth.PAIRING_LOST)){
+            val status=ui(ready.begin(),h,probing=true,opened=true)
+            assertEquals(MiniConnectionTone.ERROR,status.tone)
+            assertEquals("Не подключён",status.link)
+        }
+    }
+    @Test fun failedAndCancelledAreNotConnected(){
+        val running=ready.begin()
+        val failed=running.complete(running.epoch,adapter,MiniBenchResult(MiniBenchOutcome.FAILED,"timeout"))
+        assertEquals(MiniConnectionTone.ERROR,ui(failed).tone)
+        assertEquals("Не подключён",ui(running.cancel()).link)
+    }
+    @Test fun demoDoesNotSimulatePhysicalConnection(){
+        val status=ui(demo=true)
+        assertEquals("Не подключён",status.link)
+        assertTrue(status.ecu.contains("ДЕМО"))
+    }
+    @Test fun missingSelectionAndJournalErrorAreVisible(){
+        assertTrue(ui(selected=false).hint.contains("Выберите"))
+        assertEquals(MiniConnectionTone.ERROR,ui(journal="Ошибка записи журнала").tone)
+    }
+}

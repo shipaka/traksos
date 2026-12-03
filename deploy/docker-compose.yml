@@ -29,7 +29,11 @@ services:
       db:
         condition: service_healthy
     env_file: .env
+    volumes:
+      # Persistent, read-only APK and release manifest; never place private keys here.
+      - ./mini-pilot-releases:/app/mini-pilot:ro
     environment:
+      MINI_PILOT_RELEASE_DIR: /app/mini-pilot
       DATABASE_URL: postgres://traksos:${DB_PASSWORD}@db:5432/traksos
       PUBLIC_URL: https://${DOMAIN}
       CORS_ORIGINS: https://${DOMAIN}

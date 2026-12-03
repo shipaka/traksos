@@ -3,6 +3,7 @@ import { z } from 'zod';
 import type { Db } from '../db/index.ts';
 import { bad, forbidden, conflict, parse, HttpError, type Router, type Ctx } from '../http/router.ts';
 import { config } from '../config.ts';
+import { currentMiniPilotArtifact } from '../http/miniPilotArtifact.ts';
 import { registerMiniReview } from './miniResearchReview.ts';
 import { registerMiniDisplayResearch } from './miniDisplayResearch.ts';
 
@@ -12,7 +13,7 @@ export const miniEvent=z.object({
   id:z.string().uuid(), vehicle:z.enum(['TRUCK','TRAILER']),
   route:z.enum(['TRUCK_PORT','TRAILER_FRONT','TRAILER_SIDE','TRAILER_DIRECT','TRUCK_UNKNOWN','TRAILER_UNKNOWN']),
   format:z.enum(formats), origin:z.enum(['UNKNOWN','TRAKSOS','AUTOCOM']),
-  reason:z.enum(['UNKNOWN_CODE','MEMORY_UNAVAILABLE','UNKNOWN_ECU','NO_DICTIONARY']),
+  reason:z.enum(['UNKNOWN_CODE','MEMORY_UNAVAILABLE','UNKNOWN_ECU','NO_DICTIONARY','INVALID_CAPTURE','NO_OBSERVATION']),
   maker:field,part:field,hw:field,sw:field,
   tokenKind:z.enum(['NONE','DTC','KWP_SID','J1939_RECORD','J1587_RECORD','UDS_RECORD','UDS_NRC']),token:z.string().max(48),
   occurrences:z.number().int().min(1).max(2147483647),
@@ -43,11 +44,30 @@ export function miniPublishedRelease(env:NodeJS.ProcessEnv=process.env){
   if(!Number.isSafeInteger(code)||code<1||code>2147483647||! /^[A-Za-z0-9._-]{1,48}$/.test(name)||env.MINI_RELEASE_PUBLISHED!=='true')return {available:false as const};
   return {available:true as const,versionCode:code,versionName:name,packageName:'ru.traksos.minidiagnostic',url:'https://www.rustore.ru/catalog/app/ru.traksos.minidiagnostic'};
 }
+// Separate owner-controlled pilot channel. The actual APK must be signed with
+// the stable pilot certificate, verified and published to this immutable path
+// before setting the flag. No credentials or commercial licensing in metadata.
+export function miniPilotRelease(env:NodeJS.ProcessEnv=process.env){
+ const raw=env.MINI_PILOT_VERSION_CODE??'',code=Number(raw),name=env.MINI_PILOT_VERSION_NAME??'';
+ const sha256=env.MINI_PILOT_APK_SHA256??'',signerSha256=env.MINI_PILOT_SIGNER_SHA256??'';
+ const size=Number(env.MINI_PILOT_APK_BYTES??'');
+ if(env.MINI_PILOT_PUBLISHED!=='true'||! /^[1-9][0-9]{0,9}$/.test(raw)||!Number.isSafeInteger(code)||code>2147483647||
+ ! /^[A-Za-z0-9._-]{1,48}$/.test(name)||! /^[0-9a-f]{64}$/.test(sha256)||! /^[0-9a-f]{64}$/.test(signerSha256)||
+ !Number.isSafeInteger(size)||size<1||size>200*1024*1024)return {available:false as const};
+ return {available:true as const,channel:'pilot' as const,versionCode:code,versionName:name,packageName:'ru.traksos.minidiagnostic',
+  path:'/downloads/mini/pilot/'+code+'/traksos-mini.apk',sha256,signerSha256,size};
+}
 const hash=(v:string)=>createHash('sha256').update(v).digest('hex');
 export function registerMiniResearch(r:Router,db:Db){
   registerMiniDisplayResearch(r,db,()=>config.sandboxInstance);
   registerMiniReview(r,db,v=>parse(miniEvent,v),()=>miniPublishedRelease(),()=>config.sandboxInstance);
   r.get('/api/mini/release',false,()=>config.sandboxInstance?{available:false}:miniPublishedRelease());
+  r.get('/api/mini/pilot-release',false,async()=>{
+    if(config.sandboxInstance)return {available:false};
+    // Mounted production channel: fail closed if the exact APK does not exist or is damaged.
+    if(process.env.MINI_PILOT_RELEASE_DIR)return (await currentMiniPilotArtifact())?.metadata??{available:false};
+    return {available:false};
+  });
   r.post('/api/admin/mini-research/keys',['admin'],async()=>{
     if(config.sandboxInstance)throw forbidden('Mini research disabled in sandbox');
     const token=randomBytes(32).toString('hex'),id=randomUUID();

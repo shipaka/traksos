@@ -7,13 +7,14 @@ import org.json.JSONObject
 // Only summaries of manual imports, not raw capture files or physical-device identifiers.
 class MiniReportStore(context:Context) {
     private val prefs=context.applicationContext.getSharedPreferences("mini_common_import_history_v1",Context.MODE_PRIVATE)
-    fun read():List<MiniRecordedReport> {
+    fun read():List<MiniRecordedReport> = runCatching{readStrict()}.getOrDefault(emptyList())
+    private fun readStrict():List<MiniRecordedReport> {
         val raw=prefs.getString("rows","[]").orEmpty()
-        if(raw.length>1500000)return emptyList()
-        return runCatching {
+        require(raw.length<=1500000)
+        return run {
             val a=JSONArray(raw)
-            (0 until minOf(a.length(),MiniReportHistory.LIMIT)).mapNotNull { i ->
-                runCatching {
+            require(a.length()<=MiniReportHistory.LIMIT)
+            (0 until a.length()).map { i ->
                     val o=a.getJSONObject(i)
                     val d=o.getJSONArray("details")
                     require(d.length()<=MiniReportHistory.DETAIL_LIMIT)
@@ -21,13 +22,14 @@ class MiniReportStore(context:Context) {
                         AutocomRecordedRoute.valueOf(o.getString("route")),AutocomRecordedFormat.valueOf(o.getString("format")),
                         MiniCaptureOrigin.valueOf(o.getString("origin")),AutocomRecordedOutcome.valueOf(o.getString("outcome")),
                         (0 until d.length()).map { d.getString(it) },o.getBoolean("truncated"))
-                        .takeIf(MiniReportHistory::valid)
-                }.getOrNull()
-            }.distinctBy { it.id }
-        }.getOrDefault(emptyList())
+                        .also{require(MiniReportHistory.valid(it))}
+            }.also{require(it.map{r->r.id}.distinct().size==it.size)}
+        }
     }
-    fun save(report:MiniRecordedReport):Boolean {
-        val rows=MiniReportHistory.add(read(),report)
+    fun save(report:MiniRecordedReport):Boolean = synchronized(lock){
+        val old=runCatching{readStrict()}.getOrNull()?:return@synchronized false
+        if(old.none{it.id==report.id}&&old.size>=MiniReportHistory.LIMIT)return@synchronized false
+        val rows=MiniReportHistory.add(old,report)
         val a=JSONArray()
         rows.forEach { r ->
             val d=JSONArray();r.details.forEach { d.put(it) }
@@ -36,9 +38,9 @@ class MiniReportStore(context:Context) {
                 .put("outcome",r.outcome.name).put("details",d).put("truncated",r.truncated))
         }
         val raw=a.toString()
-        if(raw.length>1500000)return false
-        prefs.edit().putString("rows",raw).apply()
-        return true
+        if(raw.length>1500000)return@synchronized false
+        prefs.edit().putString("rows",raw).commit()
     }
-    fun clear(){prefs.edit().remove("rows").apply()}
+    fun clear(){synchronized(lock){prefs.edit().remove("rows").commit()}}
+    companion object{private val lock=Any()}
 }

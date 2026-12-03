@@ -10,11 +10,17 @@ const FORMATS = new Set([
   'manufacturer_dtc_spn_fmi','sid_fmi','internal_hex','display_alarm','heater_can_code','heater_lin_code',
   'display_reference','display_reference_partial','display_component_only','display_fault_type_only',
 ]);
+export type MiniRepairMaterial = Readonly<{title:string;url:string}>;
+export type MiniRepairReference = Readonly<{
+  scope:string;location:string;checks:readonly string[];measurements:readonly string[];
+  wiring:string|null;originalPageReviewed:boolean;materials:readonly MiniRepairMaterial[];
+}>;
 export type MiniReferenceRow = Readonly<{
   family: string; format: string; code: string; description: string; source: string; scope: string;
+  repair?: MiniRepairReference | null;
 }>;
 export type MiniReferenceSnapshot = Readonly<{
-  schema: 1; publication: 'research_only'; rowCount: number; sha256: string;
+  schema: 1 | 2; publication: 'research_only'; rowCount: number; sha256: string;
   rows: readonly MiniReferenceRow[];
 }>;
 function fail(message: string): never { throw new Error('Mini reference: '+message); }
@@ -36,6 +42,32 @@ function sourceUrl(value: unknown): string {
   if(url.protocol!=='https:' || !url.hostname || url.username || url.password) fail('source must use HTTPS without credentials');
   return s; // provenance link only; never fetch URLs from a snapshot.
 }
+const NO_REPAIR_FORMATS=new Set(['spn_component_only','display_component_only','display_fault_type_only','display_reference_partial','observed_report_mid_code']);
+function stringList(value:unknown,label:string,min:number,max:number):readonly string[]{
+  if(!Array.isArray(value)||value.length<min||value.length>max)fail('invalid '+label+' count');
+  return Object.freeze(value.map(v=>bounded(v,4096,label,true)));
+}
+function parseRepair(value:unknown,family:string,format:string):MiniRepairReference|null{
+  if(value===null)return null;
+  if(NO_REPAIR_FORMATS.has(format)||family==='bulletin:MAN_FFR_DISPLAY_TYPE')fail('repair on partial reference');
+  const obj=objectWithKeys(value,['scope','location','checks','measurements','wiring','originalPageReviewed','materials']);
+  if(typeof obj.originalPageReviewed!=='boolean')fail('invalid repair review state');
+  if(!Array.isArray(obj.materials)||obj.materials.length>16)fail('invalid material count');
+  const urls=new Set<string>();
+  const materials=obj.materials.map(value=>{
+    const m=objectWithKeys(value,['title','url']);
+    const url=sourceUrl(m.url);
+    if(urls.has(url))fail('duplicate material URL');
+    urls.add(url);
+    return Object.freeze({title:bounded(m.title,512,'material title'),url});
+  });
+  return Object.freeze({
+    scope:bounded(obj.scope,8192,'repair scope',true),location:bounded(obj.location,8192,'repair location',true),
+    checks:stringList(obj.checks,'repair checks',1,32),measurements:stringList(obj.measurements,'repair measurements',0,32),
+    wiring:obj.wiring===null?null:bounded(obj.wiring,8192,'repair wiring',true),
+    originalPageReviewed:obj.originalPageReviewed,materials:Object.freeze(materials),
+  });
+}
 function identity(row: Pick<MiniReferenceRow,'family'|'format'|'code'>): string {
   return JSON.stringify([row.family,row.format,row.code]);
 }
@@ -52,13 +84,14 @@ export function parseMiniReferenceSnapshot(raw: Uint8Array, expectedSha256?: str
   if(expectedSha256!==undefined && (!/^[a-f0-9]{64}$/.test(expectedSha256) || expectedSha256!==sha256)) fail('checksum mismatch');
   const parsed: unknown=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(raw));
   const root=objectWithKeys(parsed,['schema','publication','rowCount','rows']);
-  if(root.schema!==1 || root.publication!=='research_only') fail('unsupported schema or publication state');
+  if((root.schema!==1 && root.schema!==2) || root.publication!=='research_only') fail('unsupported schema or publication state');
+  const schema=root.schema;
   const input=root.rows;
   if(!Array.isArray(input) || input.length<1 || input.length>MAX_ROWS || root.rowCount!==input.length) fail('row count mismatch');
   const keys=new Set<string>();
   const rows: MiniReferenceRow[]=[];
   for(const item of input) {
-    const obj=objectWithKeys(item,['family','format','code','description','source','scope']);
+    const obj=objectWithKeys(item,schema===2?['family','format','code','description','source','scope','repair']:['family','format','code','description','source','scope']);
     const family=bounded(obj.family,128,'family');
     if(!/^(vendor|bulletin|trailer|auxiliary):[A-Z0-9_]+$/.test(family)) fail('invalid family');
     const format=bounded(obj.format,64,'format');
@@ -68,13 +101,14 @@ export function parseMiniReferenceSnapshot(raw: Uint8Array, expectedSha256?: str
     const row=Object.freeze({
       family,format,code,description:bounded(obj.description,8192,'description',true),
       source:sourceUrl(obj.source),scope:bounded(obj.scope,8192,'scope',true),
+      ...(schema===2?{repair:parseRepair(obj.repair,family,format)}:{}),
     });
     const key=identity(row);
     if(keys.has(key)) fail('duplicate key');
     if(rows.length && compare(rows[rows.length-1],row)>=0) fail('unsorted rows');
     keys.add(key); rows.push(row);
   }
-  return Object.freeze({schema:1,publication:'research_only',rowCount:rows.length,sha256,rows:Object.freeze(rows)});
+  return Object.freeze({schema,publication:'research_only',rowCount:rows.length,sha256,rows:Object.freeze(rows)});
 }
 
 // Internal staging index only; exact strings preserve leading zeros, manufacturer namespaces and suffixes.

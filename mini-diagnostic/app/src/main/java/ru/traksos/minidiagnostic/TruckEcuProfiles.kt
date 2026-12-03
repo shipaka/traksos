@@ -3,7 +3,7 @@ package ru.traksos.minidiagnostic
 enum class TruckSystem(val title: String) {
     ENGINE("Двигатель"), TRANSMISSION("Коробка передач"), BRAKES("ABS / EBS"),
     AFTERTREATMENT("SCR / AdBlue / DPF"), SUSPENSION("Пневмоподвеска / ECAS"),
-    INSTRUMENTS("Приборная панель"), BODY("Кузовная электроника"),
+    INSTRUMENTS("Приборная панель"), VEHICLE_CONTROL("Координация / управление движением"), BODY("Кузовная электроника"),
     RETARDER("Ретардер"), UNKNOWN("Неизвестный блок")
 }
 enum class TruckProtocolFamily(val title: String) {

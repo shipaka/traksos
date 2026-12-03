@@ -18,7 +18,7 @@ fun MiniPartCatalogDialog(kind:VehicleKind,onClose:()->Unit) {
     val aliasHits=MiniPartApplications.byPrintedLabel(kind,input)
     val accessory=if(kind==VehicleKind.TRAILER) ChinaLabelResearch.accessory(input) else null
     val familyHits=if(kind==VehicleKind.TRAILER) MiniIdentityCandidates.manualTrailerFamilies(input) else emptyList()
-    AlertDialog(onDismissRequest=onClose,title={Text("Поиск по артикулу ЭБУ")},text={
+    AlertDialog(onDismissRequest=onClose,title={MiniConnectionDialogTitle("Поиск по артикулу ЭБУ")},text={
         Column(Modifier.heightIn(max=530.dp).verticalScroll(rememberScrollState()),
             verticalArrangement=Arrangement.spacedBy(8.dp)) {
             Text(kind.title+" · "+scoped.size+" справочных номеров")

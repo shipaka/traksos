@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { miniEvent, miniPublishedRelease, registerMiniResearch } from '../src/services/miniResearch.ts';
+import { miniEvent, miniPublishedRelease, miniPilotRelease, registerMiniResearch } from '../src/services/miniResearch.ts';
 import { Router } from '../src/http/router.ts';
 import type { Db } from '../src/db/index.ts';
 import { groupFromEvent,reviewDecision,canTransition,groupFilters } from '../src/services/miniResearchReview.ts';
@@ -86,4 +86,15 @@ test('structured decoder tokens are bounded and tied to the protocol',()=>{
   assert.equal(groupFilters.parse({}).sort,'RECENT');
   for(const patch of [{vehicle:'CAR'},{reason:'OTHER'},{sort:'g.group_key; drop table'},{page:'-1'},{search:'a'.repeat(81)},{search:'a\\nb'.replace('\\n','\n')},{extra:'1'}])
     assert.equal(groupFilters.safeParse(patch).success,false);
+});
+
+test('pilot release requires explicit publishing, stable signer and immutable path',()=>{
+ const env={MINI_PILOT_PUBLISHED:'true',MINI_PILOT_VERSION_CODE:'27',MINI_PILOT_VERSION_NAME:'0.3-pilot',
+ MINI_PILOT_APK_SHA256:'a'.repeat(64),MINI_PILOT_SIGNER_SHA256:'b'.repeat(64),MINI_PILOT_APK_BYTES:'4200000'};
+ const r=miniPilotRelease(env);
+ assert.equal(r.available,true);
+ if(r.available){assert.equal(r.path,'/downloads/mini/pilot/27/traksos-mini.apk');assert.equal(r.channel,'pilot');}
+ for(const patch of [{MINI_PILOT_PUBLISHED:'false'},{MINI_PILOT_SIGNER_SHA256:''},{MINI_PILOT_VERSION_CODE:'027'},{MINI_PILOT_APK_BYTES:'0'},{MINI_PILOT_VERSION_CODE:'2147483648'}])
+  assert.equal(miniPilotRelease({...env,...patch}).available,false);
+ assert.equal(miniPublishedRelease(env).available,false);
 });
