@@ -12,7 +12,7 @@ export const miniEvent=z.object({
   id:z.string().uuid(), vehicle:z.enum(['TRUCK','TRAILER']),
   route:z.enum(['TRUCK_PORT','TRAILER_FRONT','TRAILER_SIDE','TRAILER_DIRECT','TRUCK_UNKNOWN','TRAILER_UNKNOWN']),
   format:z.enum(formats), origin:z.enum(['UNKNOWN','TRAKSOS','AUTOCOM']),
-  reason:z.enum(['UNKNOWN_CODE','MEMORY_UNAVAILABLE','UNKNOWN_ECU','NO_DICTIONARY']),
+  reason:z.enum(['UNKNOWN_CODE','MEMORY_UNAVAILABLE','UNKNOWN_ECU','NO_DICTIONARY','INVALID_CAPTURE','NO_OBSERVATION']),
   maker:field,part:field,hw:field,sw:field,
   tokenKind:z.enum(['NONE','DTC','KWP_SID','J1939_RECORD','J1587_RECORD','UDS_RECORD','UDS_NRC']),token:z.string().max(48),
   occurrences:z.number().int().min(1).max(2147483647),
