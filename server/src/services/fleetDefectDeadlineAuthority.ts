@@ -15,7 +15,8 @@ const grantSchema=cohortSchema.extend({sessionEpoch:epoch,grantEpoch:epoch,
   vehicles:z.array(vehicle.extend({ownershipEpoch:epoch,defectReadEpoch:epoch})).max(5000)}).strict();
 // Independent live provider: explicit full defect-registry read permission
 // for this exact actor, membership and every vehicle in the cohort. It must
-// certify the actual request session and non-reusable ownership/read epochs.
+// certify non-reusable grant-local ownership/read epochs. The session wrapper
+// independently binds the actual bearer row to the provider generation.
 // A vehicle scope or a successful sign-in alone is insufficient.
 export interface DefectDeadlineGrantProvider {
   read(q:Queryable,actor:AuthUser,cohort:Readonly<Cohort>):Promise<unknown>;
