@@ -69,6 +69,7 @@ document.documentElement.classList.toggle('traksos-native', native.isApp);
 document.documentElement.classList.add('traksos-compact-guest');
 import { Login } from './screens/login.tsx';
 import { FleetStaffPilot, useFleetStaffLink } from './screens/fleetStaffPilot.tsx';
+import { PlatformStaffPilot, usePlatformStaffLink } from './screens/platformStaffPilot.tsx';
 import { DemoPreviewGate } from './screens/demoPreview.tsx';
 import { AndroidDesignReview } from './screens/androidDesignReview.tsx';
 import { NavGlyph } from './navGlyph.tsx';
@@ -464,6 +465,7 @@ function App() {
       : b === 'car' && route[2] ? <BaseCar id={route[2]} /> : b === 'me' ? <BaseSetup /> : b === 'money' ? <BaseMoney /> : b === 'inbox' ? <BaseHome key="inbox" initialTab="req" /> : <ApprovedPcDesk role="service" fallback={<BaseHome />} />; break;
     case 'services': screen = b && route[2] === 'book' ? <BookForm id={b} /> : b ? <CenterPage id={b} /> : <ServicesList />; break;
     case 'booking': screen = <BookingPage id={b} />; break;
+    case 'platform-staff': screen = 'platformStaffPilotEnabled' in me && me.platformStaffPilotEnabled===true ? <PlatformStaffPilot accountId={me.id}/> : <UnavailableRole label="Нет доступа к рабочему кабинету TrakSOS" />; break;
     case 'fleet-staff': screen = isCustomer && 'fleetStaffPilotEnabled' in me && me.fleetStaffPilotEnabled===true ? <FleetStaffPilot accountId={me.id} /> : <UnavailableRole label="Нет доступа к рабочему кабинету автопарка" />; break;
     case 'fleet': screen = isCustomer && !me.owner_id && !me.roles.includes('driver') ? <Fleet /> : <main><div className="empty">Парком управляет владелец</div></main>; break;
     case 'inspections': screen = (isInspection || isInsurer) ? (b ? <InsurerCabinet inspectionOnly /> : <ApprovedPcDesk role="inspection" fallback={<InsurerCabinet inspectionOnly />} />) : <main><div className="empty">Нет прав оператора техосмотра</div></main>; break;
@@ -522,6 +524,7 @@ function App() {
 
 function Shell({ mode, me, children }: { mode: Mode; me: Me | null; children: React.ReactNode }) {
   const route = useRoute();
+  const platformStaffLink=usePlatformStaffLink(me && 'platformStaffPilotEnabled' in me && me.platformStaffPilotEnabled===true ? me.id : null);
   const fleetStaffLink = useFleetStaffLink(me && 'fleetStaffPilotEnabled' in me && me.fleetStaffPilotEnabled===true && me.roles.some(r=>r==='client'||r==='driver') ? me.id : null);
   // The approved 618 phone shell keeps tips under Menu, not as a second top banner.
   const mobileShell = useMobileWorkspace();
@@ -666,6 +669,7 @@ function Shell({ mode, me, children }: { mode: Mode; me: Me | null; children: Re
          ['/admin/section/registry', 'Единая база клиентов и партнёров'],
          ['/admin/section/people', 'Пользователи'],
          ['/admin/section/access', 'Регистрация и доступы'],
+         ...(platformStaffLink ? [['/platform-staff','Сотрудники TrakSOS']] as [string,string][] : []),
          ['/admin/section/verify', 'Проверка исполнителей'],
          ['/admin/section/bases', 'СТО и рембазы'],
          ['/admin/section/payments', 'Деньги и выплаты'],
@@ -683,6 +687,7 @@ function Shell({ mode, me, children }: { mode: Mode; me: Me | null; children: Re
     : [['/air', 'Эфир водителей'], ['/orders', 'История заявок'], ['/garage', 'Мой гараж'],
        ...(!me?.owner_id && !me?.roles.includes('driver') ? [['/fleet', 'Мой автопарк']] as [string,string][] : []),
        ...(fleetStaffLink ? [['/fleet-staff', 'Рабочее пространство автопарка']] as [string,string][] : []),
+       ...(platformStaffLink ? [['/platform-staff','Рабочий кабинет TrakSOS']] as [string,string][] : []),
        ['/services', 'СТО и запись'],
        ['/reviews', 'Мои отзывы'], ['/invite', 'Пригласить друга'],
        ['/shop', 'Магазин запчастей'], ['/profile', 'Профиль и настройки']];

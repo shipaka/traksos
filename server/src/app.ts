@@ -51,7 +51,12 @@ import { PgNightAgreementStore, type VersionedNightPolicy, type NightInboxOption
 import { registerStoNightAgreementRoutes } from './http/stoNightAgreementRoutes.ts';
 import { PublicPartnerMap } from './services/publicPartnerMap.ts';
 import { FleetService } from './services/fleet.ts';
+import { composeFleetDefectDeadlineRoutes } from './http/fleetDefectDeadlineComposition.ts';
+import type { DeadlineCanonicalFactory } from './services/fleetDefectDeadlineCanonicalSource.ts';
+import type { DefectDeadlineGrantProvider } from './services/fleetDefectDeadlineAuthority.ts';
 import { registerFleetStaffPilotRoutes } from './http/fleetStaffPilotRoutes.ts';
+import { registerPlatformStaffCabinetPilotRoutes } from './http/platformStaffCabinetPilotRoutes.ts';
+import {platformStaffRoute,checkPlatformStaffIngress,checkPlatformStaffBody,PLATFORM_STAFF_BODY_LIMIT} from './http/platformStaffIngress.ts';
 import { clientCalendar, performerCalendar } from './services/clientCalendar.ts';
 import { VehicleServiceRequests } from './services/vehicleServiceRequests.ts';
 import { PartnerFinance } from './services/partnerFinance.ts';
@@ -97,6 +102,10 @@ export interface Deps {
   stoRepairRevisionsEnabled?: boolean;
   /** Isolated PostgreSQL pilot only; no production caller enables this. */
   fleetStaffPilotEnabled?: boolean;
+  /** Explicit isolated staff pilot, never enabled by production entrypoint. */
+  platformStaffPilotEnabled?: boolean;
+  /** Explicit non-production-only canonical deadline pilot; no default provider. */
+  fleetDefectDeadlinePilot?: {schemaReady:true;canonicalFactory:DeadlineCanonicalFactory;grants:DefectDeadlineGrantProvider};
   /** Explicit approved policy and schema attestation; absent by default. */
   stoNightAgreement?: {schemaReady:true; policy:VersionedNightPolicy; inbox?:NightInboxOptions};
 }
@@ -189,7 +198,12 @@ export function createApp(d: Deps) {
   centers.onDispute = (p) => moderation.open({ kind: 'dispute', title: p.title, text: p.text, openedBy: p.userId, targetId: p.targetId, bookingId: p.bookingId, ticketId: p.ticketId, priority: 1 });
 
   const r = new Router();
-  const fleetStaffPilotEnabled=registerFleetStaffPilotRoutes(r,d.db,d.fleetStaffPilotEnabled===true,notifier);
+  const deadlinePilot=d.fleetDefectDeadlinePilot;
+  const deadlineRegistered=!isProd&&deadlinePilot?.schemaReady===true&&composeFleetDefectDeadlineRoutes(r,d.db,{
+    enabled:true,staffPilotEnabled:d.fleetStaffPilotEnabled===true,canonicalFactory:deadlinePilot.canonicalFactory,
+    grants:deadlinePilot.grants,clock:()=>now().getTime()});
+  const fleetStaffPilotEnabled=registerFleetStaffPilotRoutes(r,d.db,d.fleetStaffPilotEnabled===true,notifier,deadlineRegistered);
+  const platformStaffPilotEnabled=registerPlatformStaffCabinetPilotRoutes(r,d.db,d.platformStaffPilotEnabled===true,notifier);
   const roadConnectivityRegistered=registerRoadConnectivityRoutes(r,d.db,d.roadConnectivityPolicy,now);
   const roadConnectivitySharingRegistered=roadConnectivityRegistered&&d.roadConnectivityPolicy?.shareWithPerformer===true;
   if (d.stoRepairRevisionsEnabled === true) registerStoRepairRevisionRoutes(r, d.db);
@@ -367,17 +381,24 @@ export function createApp(d: Deps) {
     return { ok: true };
   });
 
+  // Share the capability projection between profile reads and updates.
+  const withStaffCabinetCapabilities = <T extends object>(profile:T) => ({
+    ...profile,
+    ...(fleetStaffPilotEnabled ? {fleetStaffPilotEnabled:true} : {}),
+    ...(platformStaffPilotEnabled ? {platformStaffPilotEnabled:true} : {}),
+  });
+
   // Профиль ------------------------------------------------------------------
   r.get('/api/me', true, async (c: AuthedCtx) => {
     const profile=await profiles.me(c.user);
-    return fleetStaffPilotEnabled ? {...profile,fleetStaffPilotEnabled:true} : profile;
+    return withStaffCabinetCapabilities(profile);
   });
   r.patch('/api/me', true, async (c: AuthedCtx) => {
     await profiles.updateMe(c.user.id, parse(z.object({
       name: z.string().min(1).max(100).optional(), companyName: z.string().max(200).nullish(), companyInn: z.string().nullish(),
       edoOperator: z.string().max(50).nullish(), edoId: z.string().max(100).nullish(),
     }), c.body));
-    return profiles.me(c.user);
+    return withStaffCabinetCapabilities(await profiles.me(c.user));
   });
   r.post('/api/me/push-token', true, async (c: AuthedCtx) => {
     const b = parse(z.object({ provider: z.enum(['rustore', 'web']), token: z.string().min(10).max(4096) }), c.body);
@@ -1905,10 +1926,13 @@ export function createApp(d: Deps) {
     try {
       const m = r.match(req.method ?? 'GET', url.pathname);
       if (!m) throw notFound('Нет такого адреса');
-      const limit = url.pathname === '/api/mini/private-reports' ? 500000 : url.pathname === '/api/mini/research/events' ? 4096 : url.pathname === '/api/performer/documents' || /^\/api\/insurance\/requests\/[^/]+\/policy$/.test(url.pathname)
+      const staffRoute=platformStaffPilotEnabled?platformStaffRoute(url.pathname):null;
+      if(staffRoute)checkPlatformStaffIngress(req,url,staffRoute);
+      const limit = staffRoute ? PLATFORM_STAFF_BODY_LIMIT : url.pathname === '/api/mini/private-reports' ? 500000 : url.pathname === '/api/mini/research/events' ? 4096 : url.pathname === '/api/performer/documents' || /^\/api\/insurance\/requests\/[^/]+\/policy$/.test(url.pathname)
         ? 8_000_000 : /^\/api\/orders\/[^/]+\/photos$/.test(url.pathname)
           ? 2_200_000 : 1_000_000;
       const rawBody = ['POST', 'PUT', 'PATCH'].includes(req.method!) ? await readBody(req, limit) : '';
+      if(staffRoute)checkPlatformStaffBody(staffRoute,rawBody);
       let body: any = {};
       if (rawBody) {
         try { body = JSON.parse(rawBody); } catch { throw bad('bad_json', 'Тело запроса — JSON'); }
