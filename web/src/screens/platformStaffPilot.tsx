@@ -7,7 +7,7 @@ import {PlatformStaffOwnerOverview,PlatformStaffAssignmentHistory} from './platf
 const root='/api/platform-staff/cabinet';
 type Role=StaffRole;
 const names:Record<Role,string>={accountant:'Бухгалтер',analyst:'Аналитик',advertiser:'Рекламщик'};
-const stateNames:Record<StaffState,string>={current:'Текущие',active:'Принятые',invited:'Ожидают принятия',expired:'Истекли',ended:'Завершённые'};
+const stateNames:Record<StaffState,string>={current:'Текущие',active:'Принятые',blocked:'Принятые без доступа',invited:'Ожидают принятия',expired:'Истекли',ended:'Завершённые'};
 const readDiscovery=async()=>decodeStaffDiscovery(await get<unknown>(root));
 type Navigation={state:StaffState;role:Role|null;trail:(string|null)[]};
 const initialNavigation:Navigation={state:'current',role:null,trail:[null]};
@@ -138,6 +138,8 @@ function Manage({run,busy,navigation,changeNavigation}:{run:Run;busy:boolean;nav
         <small>Приглашение: {formatDate(a.invitedAt)}</small>
         {a.state==='invited'&&<small>Действует до {formatDate(a.expiresAt)}</small>}
         {a.acceptedAt&&<small>Принято: {formatDate(a.acceptedAt)}</small>}
+        {a.access==='blocked'&&<p role="status" className="note">Рабочий доступ сейчас недоступен: аккаунт не соответствует условиям допуска. Назначение не завершено. При необходимости отзовите его.</p>}
+        {a.access==='eligible'&&<small>Аккаунт соответствует условиям допуска на момент загрузки. Наличие активной сессии не проверяется этим показателем.</small>}
         {a.endedAt&&<small>Завершено: {formatDate(a.endedAt)}</small>}
         <button type="button" className="btn ghost" aria-expanded={expanded===a.id} onClick={()=>setExpanded(expanded===a.id?null:a.id)}>{expanded===a.id?'Скрыть историю':'История назначения'}</button>
         {expanded===a.id&&<PlatformStaffAssignmentHistory root={root} id={a.id} role={a.role} revision={revision}/>}
