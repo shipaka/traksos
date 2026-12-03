@@ -3,11 +3,18 @@ import assert from 'node:assert/strict';
 import {setup,ok} from './helpers.ts';
 
 test('platform owner assigns separate staff workspaces without global roles; live revocation and role isolation',{timeout:60000},async()=>{
-  const t=await setup({platformStaffPilotEnabled:true});
+  const t=await setup({platformStaffPilotEnabled:true,fleetStaffPilotEnabled:true});
   try{
     const owner=await t.login('+79990000001'),a=await t.login('+79996664801'),b=await t.login('+79996664802'),c=await t.login('+79996664803'),stranger=await t.login('+79996664804');
     const root='/api/platform-staff/cabinet';
     const api=(method:string,path:string,actor:typeof a,body?:unknown)=>t.api(method,path,body,actor.token);
+    const profileBefore=ok(await api('GET','/api/me',a));
+    const profileAfter=ok(await api('PATCH','/api/me',a,{name:'Pilot profile'}));
+    assert.equal(profileBefore.platformStaffPilotEnabled,true);
+    assert.equal(profileAfter.platformStaffPilotEnabled,true);
+    assert.equal(profileBefore.fleetStaffPilotEnabled,true);
+    assert.equal(profileAfter.fleetStaffPilotEnabled,true);
+    assert.equal(profileAfter.name,'Pilot profile');
     assert.equal(ok(await api('GET',root,owner)).canManage,true);
     assert.equal((await api('GET',root+'/manage',stranger)).status,403);
     assert.equal((await api('POST',root+'/invite',stranger,{phone:'+79996664801',role:'accountant'})).status,403);
@@ -56,6 +63,12 @@ test('platform staff pilot is off by default',{timeout:60000},async()=>{
   const t=await setup();
   try{
     const a=await t.login('+79996664811');
+    const before=ok(await t.api('GET','/api/me',undefined,a.token));
+    const after=ok(await t.api('PATCH','/api/me',{name:'Personal profile'},a.token));
+    for(const profile of [before,after]){
+      assert.equal(Object.hasOwn(profile,'platformStaffPilotEnabled'),false);
+      assert.equal(Object.hasOwn(profile,'fleetStaffPilotEnabled'),false);
+    }
     assert.deepEqual(ok(await t.api('GET','/api/platform-staff/cabinet',undefined,a.token)),{enabled:false,canManage:false,assignments:[]});
     assert.equal((await t.api('GET','/api/platform-staff/cabinet/manage',undefined,a.token)).status,404);
   }finally{await t.close();}
