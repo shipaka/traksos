@@ -258,7 +258,12 @@ internal fun MiniParameterWorkspace(system:TruckSystem,onDemoChange:(Boolean)->U
         }
     }
 
+    var canImportOpen by remember{mutableStateOf(false)}
+    if(canImportOpen)MiniJ1939ParameterDialog{canImportOpen=false}
     Text("Параметры ЭБУ",style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
+    if(system==TruckSystem.ENGINE){
+        OutlinedButton(onClick={canImportOpen=true},enabled=recording==null,modifier=Modifier.fillMaxWidth()){Text("Разобрать параметры из CAN-записи")}
+    }
     Text("Живые данные недоступны: профиль обмена CDP+ ещё не подтверждён.",color=MaterialTheme.colorScheme.primary)
     if(graphs.isEmpty()){
         Text("Для этой системы каталог параметров ещё не подготовлен. Неизвестные значения не подставляются.")
