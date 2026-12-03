@@ -1,7 +1,7 @@
 import {z} from 'zod';
 import type {Db} from '../db/index.ts';
 import {bad,parse,type Router,type AuthedCtx} from './router.ts';
-import {readExpenseAllocationHistory,writeExpenseAllocation} from '../services/performerExpenseAllocationStore.ts';
+import {readExpenseAllocationHistory,writeExpenseAllocation,recoverExpenseAllocation} from '../services/performerExpenseAllocationStore.ts';
 
 import {performerExpenseReconciliation} from '../services/performerExpenseReconciliation.ts';
 
@@ -53,6 +53,11 @@ export function registerPerformerExpenseAllocationStoreRoutes(r:Router,db:Db,bas
   r.get('/api/performer/expenses/reimbursement-evidence',['master','tow'],(c:AuthedCtx)=>{
     const q=query(c,['expenseId']),expenseId=parse(id,q.expenseId);
     return withAllocationPilot(db,pilot,c,'reimbursement',bound=>performerExpenseReimbursementEvidence(bound,c.user.id,expenseId));
+  });
+  r.post('/api/performer/expenses/allocation-recovery',['master','tow'],(c:AuthedCtx)=>{
+    query(c,[]);
+    const input=parse(command,c.body);
+    return withAllocationPilot(db,pilot,c,'recovery',bound=>recoverExpenseAllocation(bound,c.user.id,input));
   });
   const path='/api/performer/expenses/allocation-versions';
   r.get(path,['master','tow'],(c:AuthedCtx)=>{
