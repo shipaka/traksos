@@ -1,11 +1,11 @@
-import {useEffect,useRef} from 'react';
+import {useLayoutEffect,useRef} from 'react';
 import {api,getToken} from '../api.ts';
 import {FleetDefectDeadlinePanel} from './fleetDefectDeadlinePanel.tsx';
 import {createDefectDeadlineLoader} from './fleetDefectDeadlineTransport.ts';
 import {validDeadlineRequest,type DefectDeadlineRequest} from './fleetDefectDeadlineView.ts';
 type Props={
   enabled?:boolean;sessionKey:string;request:DefectDeadlineRequest;
-  isCurrent:()=>boolean;
+  isCurrent:()=>boolean;autoLoad?:boolean;
   openDefect?:(scope:{organizationId:string;vehicleId:string;defectId:string})=>void;
 };
 const keyOf=(p:Props)=>JSON.stringify([p.sessionKey,p.request.organizationId,p.request.audience,p.request.from,p.request.to]);
@@ -22,7 +22,7 @@ function ConnectedSession(p:Props){
   const revoked=useRef(false);
   const current=()=>!revoked.current&&!!token.current&&getToken()===token.current&&
     latest.current.enabled===true&&keyOf(latest.current)===initial.current&&latest.current.isCurrent();
-  useEffect(()=>{
+  useLayoutEffect(()=>{
     // A StrictMode cleanup retires the previous instance; setup creates a
     // fresh loader only while the same still-authorized session is present.
     if(!current())return;
@@ -38,7 +38,7 @@ function ConnectedSession(p:Props){
     };
   },[]);
   return <FleetDefectDeadlinePanel enabled={p.enabled===true} sessionKey={p.sessionKey}
-    request={p.request} isCurrent={current} openDefect={p.openDefect}
+    request={p.request} isCurrent={current} openDefect={p.openDefect} autoLoad={p.autoLoad}
     load={async req=>{
       if(!current()||!loader.current)throw Error('defect_deadline_scope_changed');
       return loader.current.load(req);
