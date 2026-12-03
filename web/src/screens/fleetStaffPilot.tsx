@@ -1,11 +1,12 @@
 import {useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {get,post,getToken,onEvent} from '../api.ts';
+import {FleetDefectDeadlineCabinetSlot} from './fleetDefectDeadlineCabinetSlot.tsx';
 import {usePrivateRead} from './privateRead20261124.ts';
 
 const root='/api/fleet/staff';
 type Context={organizationId:string;membershipId:string;name:string;role:'owner'|'mechanic'};
 type Invitation={id:string;organizationId:string;name:string;expiresAt:string};
-type Snapshot={enabled:boolean;contexts:Context[];invitations:Invitation[]};
+type Snapshot={enabled:boolean;defectDeadlinePilot?:boolean;contexts:Context[];invitations:Invitation[]};
 type Vehicle={id:string;brand:string;model:string|null;year:number|null;plate?:string|null};
 type Manage={employees:{id:string;name:string}[];vehicles:Vehicle[];grants:{id:string;membershipId:string;vehicleId:string}[];pending:{id:string;name:string;expiresAt:string}[]};
 const endpoint=(org:string)=>root+'/organizations/'+encodeURIComponent(org);
@@ -88,8 +89,15 @@ function Workspace({token}:{token:string}){
         <b>{i.name} · приглашение механика</b><span>Действует до {new Date(i.expiresAt).toLocaleString('ru-RU')}</span>
         <button className="btn" disabled={busy} onClick={()=>void action(root+'/invitations/'+i.id+'/accept',{})}>Принять приглашение</button>
       </section>)}
-      {read.data.contexts.map(c=>c.role==='owner'?<Owner key={c.membershipId} context={c} token={token}/>:
-        <Mechanic key={c.membershipId} context={c} leave={()=>void action(endpoint(c.organizationId)+'/members/'+c.membershipId+'/end',{reason:'Выход сотрудника'})} busy={busy}/>)}
+      {read.data.contexts.map(c=><section className="stack" key={c.membershipId}>
+        {c.role==='owner'?<Owner context={c} token={token}/>:
+          <Mechanic context={c} leave={()=>void action(endpoint(c.organizationId)+'/members/'+c.membershipId+'/end',{reason:'Выход сотрудника'})} busy={busy}/>}
+        {read.data!.defectDeadlinePilot===true&&<FleetDefectDeadlineCabinetSlot enabled
+          scope={{organizationId:c.organizationId,membershipId:c.membershipId,audience:c.role}}
+          isCurrent={()=>alive.current&&getToken()===token&&!read.loading&&read.data?.enabled===true&&
+            read.data.defectDeadlinePilot===true&&read.data.contexts.some(x=>x.membershipId===c.membershipId&&
+              x.organizationId===c.organizationId&&x.role===c.role)}/>}
+      </section>)}  
     </>}
     {error&&<p role="alert">{error}</p>}
   </main>;
