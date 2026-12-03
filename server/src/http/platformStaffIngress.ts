@@ -8,6 +8,8 @@ const uuid='[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA
 const action=new RegExp('^'+root+'/'+uuid+'/(accept|end)$');
 const report=new RegExp('^'+root+'/'+uuid+'/report/(accountant|analyst|advertiser)$');
 const ledger=new RegExp('^'+root+'/'+uuid+'/report/accountant/ledger$');
+const daily=new RegExp('^'+root+'/'+uuid+'/report/accountant/ledger-daily/(7d|30d|month)$');
+const dailyShape=new RegExp('^'+root+'/[^/]+/report/accountant/ledger-daily/[^/]+$');
 const ledgerShape=new RegExp('^'+root+'/[^/]+/report/accountant/ledger$');
 const history=new RegExp('^'+root+'/manage/'+uuid+'/history$');
 const actionShape=new RegExp('^'+root+'/[^/]+/(accept|end)$');
@@ -17,7 +19,7 @@ const historyShape=new RegExp('^'+root+'/manage/[^/]+/history$');
  * Other modules under the same prefix (e.g. observed-ltv) remain independent. */
 export function platformStaffRoute(pathname:string):StaffRoute|null{
   const path=pathname.endsWith('/')?pathname.slice(0,-1):pathname;
-  if(path===root||path===root+'/manage/summary'||reportShape.test(path)||historyShape.test(path)||ledgerShape.test(path))return 'read';
+  if(path===root||path===root+'/manage/summary'||reportShape.test(path)||historyShape.test(path)||ledgerShape.test(path)||dailyShape.test(path))return 'read';
   if(path===root+'/manage')return 'directory';
   if(path===root+'/invite')return 'invite';
   const m=actionShape.exec(path);return m?m[1] as 'accept'|'end':null;
@@ -27,7 +29,7 @@ export function checkPlatformStaffIngress(req:Request,url:URL,route:StaffRoute):
   const read=route==='read'||route==='directory';
   if(req.method!==(read?'GET':'POST'))throw bad('staff_method');
   const path=url.pathname;
-  const canonical=path===root||path===root+'/manage'||path===root+'/manage/summary'||path===root+'/invite'||action.test(path)||report.test(path)||history.test(path)||ledger.test(path);
+  const canonical=path===root||path===root+'/manage'||path===root+'/manage/summary'||path===root+'/invite'||action.test(path)||report.test(path)||history.test(path)||ledger.test(path)||daily.test(path);
   if(!canonical||path.endsWith('/')||req.url!==path+url.search||
     (route!=='directory'&&url.search)||Buffer.byteLength(req.url??'','utf8')>2048)
     throw bad('staff_request_target');
