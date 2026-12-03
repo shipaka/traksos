@@ -1,6 +1,8 @@
 import {useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {get,post,getToken,onEvent} from '../api.ts';
 import {usePrivateRead} from './privateRead20261124.ts';
+import {MechanicContactInbox} from './orderContactMechanic.tsx';
+import {useMe} from '../ui.tsx';
 
 const root='/api/fleet/staff';
 type Context={organizationId:string;membershipId:string;name:string;role:'owner'|'mechanic'};
@@ -45,10 +47,12 @@ export function useFleetStaffLink(accountId:string|null){
 }
 
 export function FleetStaffPilot({accountId}:{accountId:string}){
+  const {me}=useMe();
   const token=getToken();if(!token)return null;
-  return <Session key={accountId+':'+token} token={token}/>;
+  const contactEnabled=!!me&&'orderContactMechanicPilotEnabled' in me&&me.orderContactMechanicPilotEnabled===true;
+  return <Session key={accountId+':'+token} token={token} accountId={accountId} contactEnabled={contactEnabled}/>;
 }
-function Session({token}:{token:string}){
+function Session({token,accountId,contactEnabled}:{token:string;accountId:string;contactEnabled:boolean}){
   const [epoch,setEpoch]=useState(0),[invalid,setInvalid]=useState(false),[hidden,setHidden]=useState(document.visibilityState==='hidden');
   useLayoutEffect(()=>{
     const reset=()=>setEpoch(v=>v+1);
@@ -62,9 +66,9 @@ function Session({token}:{token:string}){
       window.removeEventListener('focus',reset);for(const e of authEvents)window.removeEventListener(e,invalidate);};
   },[]);
   if(invalid||hidden||getToken()!==token)return null;
-  return <Workspace key={epoch} token={token}/>;
+  return <Workspace key={epoch} token={token} accountId={accountId} contactEnabled={contactEnabled}/>;
 }
-function Workspace({token}:{token:string}){
+function Workspace({token,accountId,contactEnabled}:{token:string;accountId:string;contactEnabled:boolean}){
   const read=usePrivateRead(()=>get<Snapshot>(root),'staff');
   const [busy,setBusy]=useState(false),[error,setError]=useState('');
   const alive=useRef(true);
@@ -88,6 +92,8 @@ function Workspace({token}:{token:string}){
         <b>{i.name} · приглашение механика</b><span>Действует до {new Date(i.expiresAt).toLocaleString('ru-RU')}</span>
         <button className="btn" disabled={busy} onClick={()=>void action(root+'/invitations/'+i.id+'/accept',{})}>Принять приглашение</button>
       </section>)}
+      {contactEnabled&&read.data.contexts.some(c=>c.role==='mechanic')&&
+        <MechanicContactInbox accountId={accountId}/>}
       {read.data.contexts.map(c=>c.role==='owner'?<Owner key={c.membershipId} context={c} token={token}/>:
         <Mechanic key={c.membershipId} context={c} leave={()=>void action(endpoint(c.organizationId)+'/members/'+c.membershipId+'/end',{reason:'Выход сотрудника'})} busy={busy}/>)}
     </>}

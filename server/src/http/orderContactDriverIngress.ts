@@ -2,6 +2,8 @@ import type {IncomingMessage} from 'node:http';
 import {bad,HttpError} from './router.ts';
 export const contactDriverPath=/^\/api\/orders\/[^/]+\/contact-driver\/?$/;
 export const contactDriverInboxPath=/^\/api\/me\/contact-driver-invitations\/?$/;
+export const isContactMechanicPath=(path:string)=>/^\/api\/orders\/[^/]+\/contact-mechanic\/?$/.test(path)||
+  /^\/api\/me\/contact-mechanic-invitations\/?$/.test(path);
 export const CONTACT_BODY_LIMIT=4096;
 export const isContactDriverPath=(path:string)=>contactDriverPath.test(path)||contactDriverInboxPath.test(path);
 

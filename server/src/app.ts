@@ -56,6 +56,9 @@ import {registerOrderContactDriverPilot,type PilotConfig} from './http/orderCont
 import {CONTACT_BODY_LIMIT,isContactDriverPath,verifyContactDriverIngress,parseContactDriverBody} from './http/orderContactDriverIngress.ts';
 import {createIsolatedContactReadiness,type IsolatedContactEvidence} from './services/orderContactPilotReadiness.ts';
 import type {ContactInboxCaps} from './services/orderContactDriverInbox.ts';
+import {registerOrderContactMechanicPilot,type MechanicPilotConfig} from './http/orderContactMechanicRoutes.ts';
+import {createIsolatedMechanicReadiness,type IsolatedMechanicEvidence} from './services/orderContactMechanicReadiness.ts';
+import {isContactMechanicPath} from './http/orderContactDriverIngress.ts';
 import { clientCalendar, performerCalendar } from './services/clientCalendar.ts';
 import { VehicleServiceRequests } from './services/vehicleServiceRequests.ts';
 import { PartnerFinance } from './services/partnerFinance.ts';
@@ -104,6 +107,8 @@ export interface Deps {
   /** Explicit disposable PostgreSQL pilot only. Never an environment-driven production flag. */
   orderContactDriverPilot?: {evidence:IsolatedContactEvidence;caps:PilotConfig['caps'];
     inboxCaps:ContactInboxCaps;identityKey:Buffer};
+  /** Separate disposable pilot: canonical #345 technical scope, not a financial grant. */
+  orderContactMechanicPilot?: {evidence:IsolatedMechanicEvidence;caps:MechanicPilotConfig['caps'];identityKey:Buffer};
   /** Explicit approved policy and schema attestation; absent by default. */
   stoNightAgreement?: {schemaReady:true; policy:VersionedNightPolicy; inbox?:NightInboxOptions};
 }
@@ -202,6 +207,10 @@ export function createApp(d: Deps) {
       inboxCaps:contactPilot.inboxCaps,identityKey:contactPilot.identityKey,
       verifiedDeployment:createIsolatedContactReadiness(contactPilot.evidence)}):false;
   const fleetStaffPilotEnabled=registerFleetStaffPilotRoutes(r,d.db,d.fleetStaffPilotEnabled===true,notifier);
+  const mechanicPilot=d.orderContactMechanicPilot;
+  const orderContactMechanicPilotEnabled=!isProd&&!config.sandboxInstance&&fleetStaffPilotEnabled&&mechanicPilot
+    ?registerOrderContactMechanicPilot(r,{enabled:true,db:d.db,auth,caps:mechanicPilot.caps,
+      identityKey:mechanicPilot.identityKey,verifiedDeployment:createIsolatedMechanicReadiness(mechanicPilot.evidence)}):false;
   const roadConnectivityRegistered=registerRoadConnectivityRoutes(r,d.db,d.roadConnectivityPolicy,now);
   const roadConnectivitySharingRegistered=roadConnectivityRegistered&&d.roadConnectivityPolicy?.shareWithPerformer===true;
   if (d.stoRepairRevisionsEnabled === true) registerStoRepairRevisionRoutes(r, d.db);
@@ -383,9 +392,11 @@ export function createApp(d: Deps) {
   r.get('/api/me', true, async (c: AuthedCtx) => {
     const profile=await profiles.me(c.user);
     const staffProfile=fleetStaffPilotEnabled ? {...profile,fleetStaffPilotEnabled:true} : profile;
-    return orderContactDriverPilotEnabled&&c.user.roles.length===1&&
+    const contactProfile=orderContactDriverPilotEnabled&&c.user.roles.length===1&&
       (c.user.roles[0]==='client'&&c.user.owner_id===null||c.user.roles[0]==='driver'&&c.user.owner_id!==null)
       ?{...staffProfile,orderContactDriverPilotEnabled:true}:staffProfile;
+    return orderContactMechanicPilotEnabled&&c.user.roles.length===1&&c.user.owner_id===null&&
+      ['client','driver'].includes(c.user.roles[0])?{...contactProfile,orderContactMechanicPilotEnabled:true}:contactProfile;
   });
   r.patch('/api/me', true, async (c: AuthedCtx) => {
     await profiles.updateMe(c.user.id, parse(z.object({
@@ -1920,7 +1931,8 @@ export function createApp(d: Deps) {
     try {
       const m = r.match(req.method ?? 'GET', url.pathname);
       if (!m) throw notFound('Нет такого адреса');
-      const contactRoute=orderContactDriverPilotEnabled&&isContactDriverPath(url.pathname);
+      const contactRoute=(orderContactDriverPilotEnabled&&isContactDriverPath(url.pathname))||
+        (orderContactMechanicPilotEnabled&&isContactMechanicPath(url.pathname));
       if(contactRoute)verifyContactDriverIngress(req);
       const limit = contactRoute ? CONTACT_BODY_LIMIT : url.pathname === '/api/mini/private-reports' ? 500000 : url.pathname === '/api/mini/research/events' ? 4096 : url.pathname === '/api/performer/documents' || /^\/api\/insurance\/requests\/[^/]+\/policy$/.test(url.pathname)
         ? 8_000_000 : /^\/api\/orders\/[^/]+\/photos$/.test(url.pathname)

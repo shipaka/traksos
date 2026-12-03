@@ -24,6 +24,7 @@ import { usePrivateRead } from './privateRead20261124.ts';
 import { RoadConnectivityEntry } from './RoadConnectivityEntry.tsx';
 import { RoadConnectivitySharing } from './RoadConnectivitySharing.tsx';
 import {OrderContactDriverPanel} from './orderContactDriver.tsx';
+import {OrderContactMechanicPanel} from './orderContactMechanic.tsx';
 
 type PerformerOrderTab = 'order' | 'client' | 'finance' | 'chat' | 'history' | 'vehicle';
 export function Order({id,initialTab='order'}:{id:string;initialTab?:PerformerOrderTab}) {
@@ -82,6 +83,9 @@ function OrderForSession({id,initialTab,userId}:{
           {d.statusLabel || STATUS[d.status]?.name}</span>
       </div>
 
+      {mode==='client'&&d.you==='client'&&!isConsult&&['accepted','en_route','arrived','working'].includes(d.status)&&
+        me&&'orderContactMechanicPilotEnabled' in me&&me.orderContactMechanicPilotEnabled===true&&
+        <OrderContactMechanicPanel accountId={userId} orderId={id}/>}
       {mode==='client'&&d.you==='client'&&!isConsult&&['accepted','en_route'].includes(d.status)&&
         me&&'orderContactDriverPilotEnabled' in me&&me.orderContactDriverPilotEnabled===true&&
         <OrderContactDriverPanel accountId={userId} orderId={id}/>}

@@ -7,7 +7,7 @@ import {buildContactCommand,contactDurations,contactEndpoint,inboxEndpoint,match
 const authEvents=['traksos-auth-session-change','traksos-auth-external-change','traksos-auth-expired'];
 /** Session events increment a local generation even if the same bearer returns.
  * No contact state, pending command, or scope is persisted to storage. */
-function useSessionGeneration(){
+export function useSessionGeneration(){
   const [generation,setGeneration]=useState(0);
   useLayoutEffect(()=>{
     const invalidate=()=>setGeneration(n=>n+1);
@@ -16,14 +16,14 @@ function useSessionGeneration(){
   },[]);
   return generation;
 }
-function newId(){
+export function newId(){
   if(typeof crypto.randomUUID==='function')return crypto.randomUUID();
   const b=crypto.getRandomValues(new Uint8Array(16));b[6]=(b[6]&15)|64;b[8]=(b[8]&63)|128;
   const h=Array.from(b,v=>v.toString(16).padStart(2,'0')).join('');
   return h.slice(0,8)+'-'+h.slice(8,12)+'-'+h.slice(12,16)+'-'+h.slice(16,20)+'-'+h.slice(20);
 }
 type Load<T>={data:T|null;loading:boolean;error:boolean;denied:boolean};
-function useContactRead<T>(token:string,load:()=>Promise<T>,refreshOn:(event:any)=>boolean){
+export function useContactRead<T>(token:string,load:()=>Promise<T>,refreshOn:(event:any)=>boolean){
   const [state,setState]=useState<Load<T>>({data:null,loading:true,error:false,denied:false});
   const seq=useRef(0),mounted=useRef(false),loadRef=useRef(load),eventRef=useRef(refreshOn);
   loadRef.current=load;eventRef.current=refreshOn;
