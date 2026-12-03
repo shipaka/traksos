@@ -6,7 +6,9 @@ enum class MiniGapReason(val title:String){
     UNKNOWN_CODE("Блок известен, код не расшифрован"),
     MEMORY_UNAVAILABLE("Блок отвечает, память ошибок недоступна"),
     UNKNOWN_ECU("Неизвестный блок / частичный ответ"),
-    NO_DICTIONARY("Нет справочника для системы")
+    NO_DICTIONARY("Нет подтверждённой расшифровки"),
+    INVALID_CAPTURE("Повреждённая или неверная запись"),
+    NO_OBSERVATION("Диагностический ответ не найден")
 }
 enum class MiniGapTokenKind(val title:String){ NONE("Без кода"), DTC("Код ошибки"), KWP_SID("Сервис KWP"), J1939_RECORD("Запись J1939"), J1587_RECORD("Запись J1587"), UDS_RECORD("Запись UDS"), UDS_NRC("Отказ UDS") }
 data class MiniGapHint(val kind:MiniGapTokenKind,val token:String)
@@ -16,7 +18,7 @@ data class MiniGapKey(val vehicle:VehicleKind,val route:AutocomRecordedRoute,val
 data class MiniGapEntry(val key:MiniGapKey,val firstSeen:Long,val lastSeen:Long,val occurrences:Int=1)
 
 object MiniGapQueue {
-    const val LIMIT=100
+    const val LIMIT=1000
     private fun field(s:String):Boolean=s.length<=48 && s==s.trim() &&
         s.all{it.isLetterOrDigit()||it in " .-/+_()"}
     fun normalizeToken(kind:MiniGapTokenKind,raw:String):String? {
@@ -72,7 +74,7 @@ object MiniGapQueue {
     // Atomic planning: one increment per distinct technical observation in this batch.
     // Return null rather than silently dropping a new key at capacity.
     fun addBatch(existing:List<MiniGapEntry>,keys:List<MiniGapKey>,now:Long):List<MiniGapEntry>? {
-        if(keys.isEmpty()||keys.size>MiniDiagnosticHints.LIMIT||now<0||keys.any{!valid(it)})return null
+        if(keys.isEmpty()||keys.size>MiniDiagnosticHints.LIMIT+1||now<0||keys.any{!valid(it)})return null
         var rows=existing
         for(key in keys.distinct())rows=add(rows,key,now)?:return null
         return rows
