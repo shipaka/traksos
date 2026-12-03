@@ -10,7 +10,7 @@ const required={
   vehicles:['id','owner_id','brand','model','year'],
   fleet_defects:['organization_id','vehicle_id','defect_id'],
   fleet_defect_events:['organization_id','vehicle_id','defect_id','sequence','event_id','actor_id','at_ms','payload'],
-  fleet_defect_read_grants:['id','organization_id','membership_id','owner_membership_id','actor_id','owner_id','audience','issued_at','ended_at','end_reason','ended_by'],
+  fleet_defect_read_grants:['id','revision','organization_id','membership_id','owner_membership_id','actor_id','owner_id','audience','issued_at','ended_at','end_reason','ended_by'],
   fleet_defect_read_grant_vehicles:['grant_id','vehicle_id','scope_id']
 } as const;
 type Relation=keyof typeof required;
