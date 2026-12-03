@@ -19,7 +19,7 @@ class MiniGapQueueTest {
         var rows=emptyList<MiniGapEntry>()
         repeat(100){rows=MiniGapQueue.add(rows,key.copy(part="P"+it),it.toLong())!!}
         assertNull(MiniGapQueue.add(rows,key,101))
-        assertEquals(100,MiniGapQueue.add(rows,rows.first().key,101)!!.size)
+        assertEquals(MiniGapQueue.LIMIT,MiniGapQueue.add(rows,rows.first().key,101)!!.size)
     }
     @Test fun invalidRouteTokenAndMissingCode(){
         assertFalse(MiniGapQueue.valid(key.copy(vehicle=VehicleKind.TRUCK)))
