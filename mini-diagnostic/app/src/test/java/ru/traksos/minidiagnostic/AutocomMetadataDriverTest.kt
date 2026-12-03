@@ -50,4 +50,19 @@ class AutocomMetadataDriverTest {
         assertNotNull(execute(p).failure)
         assertEquals(1,p.sent.size)
     }
+    @Test fun identityOnlyNeverRequestsVoltageOrSerial() {
+        val p=Fake(listOf(bytes("*CDP+\r"),bytes("*1622\r")))
+        var time=0L
+        val r=AutocomMetadataDriver.run(p,{time},{time+=it},{true},identityOnly=true)
+        assertNull(r.failure)
+        assertEquals(listOf("*20A\r","*201\r"),p.sent)
+        assertEquals(listOf(BenchMetaKey.DEVICE,BenchMetaKey.FIRMWARE),r.observations.map{it.key})
+    }
+    @Test fun identityOnlyStopsOnOtherDevice() {
+        val p=Fake(listOf(bytes("*ELM327\r")))
+        var time=0L
+        val r=AutocomMetadataDriver.run(p,{time},{time+=it},{true},identityOnly=true)
+        assertNotNull(r.failure)
+        assertEquals(listOf("*20A\r"),p.sent)
+    }
 }
