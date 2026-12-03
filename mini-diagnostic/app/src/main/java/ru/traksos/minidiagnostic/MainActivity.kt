@@ -45,7 +45,15 @@ class MainActivity : ComponentActivity() {
         setContent {
             MaterialTheme(colorScheme = darkColorScheme(primary = Orange, background = Graphite,
                 surface = Panel, onSurface = Color.White, onBackground = Color.White, error = Red)) {
-                Surface(color = Graphite, modifier = Modifier.fillMaxSize()) { AutocomHome { MiniApp() } }
+                Surface(color = Graphite, modifier = Modifier.fillMaxSize()) {
+                    // Show the approved startup artwork on cold launch only, not after
+                    // a Bluetooth failure, tab change, or Activity recreation.
+                    var startupReady by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(savedInstanceState!=null) }
+                    LaunchedEffect(Unit){
+                        if(!startupReady){ delay(3500L); startupReady=true }
+                    }
+                    if(startupReady) AutocomHome { MiniApp() } else Splash()
+                }
             }
         }
     }
@@ -413,7 +421,7 @@ private fun Splash() {
             Spacer(Modifier.height(52.dp))
             Image(painterResource(R.drawable.traksos_logo),"TrakSOS",Modifier.fillMaxWidth().height(64.dp),contentScale = ContentScale.Fit)
             Text("Mini Диагностика",fontSize = 30.sp,fontWeight = FontWeight.Bold,color = Orange)
-            Text("Диагностика прицепов и полуприцепов · демо",textAlign = TextAlign.Center)
+            Text("Грузовики и прицепы",textAlign = TextAlign.Center)
         }
         Column(Modifier.align(Alignment.BottomCenter).padding(36.dp),horizontalAlignment = Alignment.CenterHorizontally) {
             CircularProgressIndicator(color = Orange)
