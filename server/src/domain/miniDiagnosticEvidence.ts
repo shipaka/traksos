@@ -92,7 +92,7 @@ export function buildMiniHistoryWindow(rows:ReadonlyArray<MiniHistoryRow>){
   const context={route:row.route,system:e.ecu.system,protocol:e.ecu.protocol,address:e.ecu.address??null,bus:e.ecu.bus??null,part:e.ecu.part??null};
   // Separate changed hardware/software/serial. Do not send serial in the summary.
   const key=JSON.stringify([context,e.ecu.manufacturer??null,e.ecu.hardware??null,e.ecu.software??null,e.ecu.serial??null]);
-  const group=groups.get(key)??{context,rows:[]};
+  const group=groups.get(key)??{context,rows:[] as {id:string,evidence:MiniDiagnosticEvidence}[]};
   group.rows.push({id:row.id,evidence:e});groups.set(key,group);
  }
  return {
@@ -106,4 +106,17 @@ export function buildMiniHistoryWindow(rows:ReadonlyArray<MiniHistoryRow>){
    return {context:g.context,reportCount:g.rows.length,codeCount:codes.length,codes:codes.slice(0,50)};
   })
  };
+}
+
+// Pure identity decision only. Server-side association and a trusted,
+// profile-validated unique identifier are prerequisites; no global VIN lookup.
+export type MiniIdentityDecision='UNASSIGNED'|'VEHICLE_ONLY'|'ECU_CANDIDATE'|'IDENTITY_CONFLICT';
+export function miniIdentityDecision(input:{assetAuthorized:boolean,assetConfirmed:boolean,source:MiniDiagnosticEvidence['source'],profileValidated:boolean,identifierKind:'SERIAL'|'OEM_UNIQUE'|'PART'|'ADDRESS'|'NONE',identifier:string|null,conflict:boolean}):MiniIdentityDecision{
+ if(!input.assetAuthorized||!input.assetConfirmed)return 'UNASSIGNED';
+ if(input.conflict)return 'IDENTITY_CONFLICT';
+ if(input.source!=='DEVICE_REPORTED'||!input.profileValidated||!['SERIAL','OEM_UNIQUE'].includes(input.identifierKind))return 'VEHICLE_ONLY';
+ const id=input.identifier?.trim();
+ if(!id||id.length>120||/^(?:0+|f+|unknown|n\/a|неизвестно)$/i.test(id))return 'VEHICLE_ONLY';
+ // Candidate requires confirmation of installation and collision checks.
+ return 'ECU_CANDIDATE';
 }
