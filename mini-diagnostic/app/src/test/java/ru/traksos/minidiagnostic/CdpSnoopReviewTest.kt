@@ -12,7 +12,12 @@ class CdpSnoopReviewTest {
     }
     private fun uih(data:String):ByteArray {
         val bytes=data.toByteArray(Charsets.US_ASCII)
-        return b(11,239,(bytes.size shl 1) or 1)+bytes+b(0)
+        var crc=255
+        for(value in intArrayOf(11,239)){
+            crc=crc xor value
+            repeat(8){crc=if(crc and 1!=0)(crc shr 1) xor 224 else crc shr 1}
+        }
+        return b(11,239,(bytes.size shl 1) or 1)+bytes+b(255-crc)
     }
     private fun capture(vararg packets:Pair<Int,ByteArray>):ByteArray {
         val out=ByteArrayOutputStream()
