@@ -1,12 +1,20 @@
 package ru.traksos.minidiagnostic
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
@@ -166,17 +174,27 @@ internal fun MiniFunctionStatus(fn:MiniDiagnosticFunction){
 @Composable
 internal fun MiniHomeDashboard(vehicle:String?,onDiagnostics:()->Unit,onArea:(MiniDiagnosticArea)->Unit,onHistory:()->Unit,onSettings:()->Unit){
     Text("Mini Diagnostic",style=MaterialTheme.typography.headlineSmall,fontWeight=FontWeight.Bold)
-    Card(Modifier.fillMaxWidth()){
-        Column(Modifier.padding(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
-            Text(vehicle ?: "Техника не выбрана",style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
-            Text("Диагностика грузовиков и прицепов")
-            Button(onClick=onDiagnostics,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text("Открыть диагностику")}
+    Card(Modifier.fillMaxWidth(),shape=RoundedCornerShape(20.dp)){
+        Column(verticalArrangement=Arrangement.spacedBy(0.dp)){
+            Box(Modifier.fillMaxWidth().height(152.dp).clip(RoundedCornerShape(topStart=20.dp,topEnd=20.dp))){
+                Image(painterResource(R.drawable.splash_truck),"Иллюстрация грузовика TrakSOS",
+                    Modifier.fillMaxSize(),contentScale=ContentScale.Crop)
+                Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent,Color(0xDB11171E)))))
+                Text("ГРУЗОВИКИ  /  ПРИЦЕПЫ",color=Color.White,
+                    style=MaterialTheme.typography.labelLarge,fontWeight=FontWeight.Bold,
+                    modifier=Modifier.align(Alignment.BottomStart).padding(16.dp))
+            }
+            Column(Modifier.fillMaxWidth().padding(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
+                Text(vehicle ?: "Выберите технику",style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
+                Text("Подключите адаптер или откройте офлайн-справочник.",style=MaterialTheme.typography.bodyMedium)
+                Button(onClick=onDiagnostics,modifier=Modifier.fillMaxWidth().heightIn(min=52.dp)){Text("Открыть диагностику")}
+            }
         }
     }
     MiniDiagnosticArea.entries.chunked(2).forEach{pair->
         Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(10.dp)){
             pair.forEach{area->
-                OutlinedCard(onClick={onArea(area)},modifier=Modifier.weight(1f).heightIn(min=112.dp)){
+                OutlinedCard(onClick={onArea(area)},modifier=Modifier.weight(1f).heightIn(min=142.dp)){
                     Column(Modifier.padding(14.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
                         MiniFunctionIcon(when(area){
                             MiniDiagnosticArea.GENERAL -> MiniDiagnosticFunction.ERRORS
@@ -190,6 +208,12 @@ internal fun MiniHomeDashboard(vehicle:String?,onDiagnostics:()->Unit,onArea:(Mi
                             MiniDiagnosticArea.PARAMETERS -> "Параметры"
                             MiniDiagnosticArea.REPORT -> "Отчёт"
                         },fontWeight=FontWeight.Bold)
+                        Text(when(area){
+                            MiniDiagnosticArea.GENERAL -> "Обзор состояния"
+                            MiniDiagnosticArea.BLOCKS -> "Системы и коды"
+                            MiniDiagnosticArea.PARAMETERS -> "Графики и запись"
+                            MiniDiagnosticArea.REPORT -> "Результаты сеансов"
+                        },style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }
@@ -227,6 +251,21 @@ internal fun MiniSystemTiles(kind:VehicleKind,maker:String?,enabled:Boolean,onSe
                 }
             }
             if(pair.size==1)Spacer(Modifier.weight(1f))
+        }
+    }
+}
+
+// An indeterminate animation reflects only a real pending Bluetooth probe.
+// A closed socket, recorded result or demo never animates as a live ECU scan.
+@Composable
+internal fun MiniProbeActivity(opened:Boolean){
+    Row(Modifier.fillMaxWidth().padding(vertical=8.dp),verticalAlignment=Alignment.CenterVertically,
+        horizontalArrangement=Arrangement.spacedBy(14.dp)){
+        CircularProgressIndicator(modifier=Modifier.size(42.dp),strokeWidth=3.dp)
+        Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)){
+            Text(if(opened) "Связь с адаптером открыта" else "Подключаемся к адаптеру",fontWeight=FontWeight.Bold)
+            Text(if(opened) "Проверка транспорта · ЭБУ не опрашивается" else "Ожидаем ответ Bluetooth",
+                style=MaterialTheme.typography.bodySmall)
         }
     }
 }

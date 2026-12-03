@@ -354,7 +354,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 cancelProbe(preserveRetry=retryLink)
                 if(retryLink)reconnect=reconnect.afterFailure(SystemClock.elapsedRealtime())
             }
-            if(benchState.adapter==MiniAdapterKind.AUTOCOM && !journalExporting &&
+            if(benchState.adapter==MiniAdapterKind.AUTOCOM && !journalExporting && !journalClearConfirm &&
                 reconnect.ready(SystemClock.elapsedRealtime(),bluetoothHealth,foreground,busy,selected!=null)){
                 reconnect=reconnect.begin()
                 runProbe("link",isRetry=true)
@@ -477,7 +477,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             benchState=benchState.complete(benchState.epoch,MiniAdapterKind.TRAKSOS,reply)
         }) { ownBenchOpen=false;benchState=benchState.cancel() }
     }
-    if (benchOpen && adapterKind == MiniAdapterKind.AUTOCOM) AutocomBenchDialog { benchOpen = false }
+    if (benchOpen) AutocomBenchDialog { benchOpen = false }
     if (miniAccountOpen) MiniAccountDialog { miniAccountOpen=false }
     if (gapsOpen) MiniGapDialog(kind){gapsOpen=false}
     if (partCatalogOpen) MiniPartCatalogDialog(kind) { partCatalogOpen=false }
@@ -512,6 +512,14 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 else if(step!=MiniMobileStep.ADAPTER)step=MiniMobileStep.VEHICLE
                 tab=MiniMobileTab.DIAGNOSTICS
             },onHistory={tab=MiniMobileTab.HISTORY},onSettings={tab=MiniMobileTab.SETTINGS})
+            if(BuildConfig.MINI_PILOT_BUILD || BuildConfig.DEBUG){
+                OutlinedCard(onClick={tab=MiniMobileTab.HISTORY},enabled=!busy&&!parameterRecording,modifier=Modifier.fillMaxWidth()){
+                    Column(Modifier.padding(14.dp),verticalArrangement=Arrangement.spacedBy(4.dp)){
+                        Text("Испытания · технический журнал",fontWeight=FontWeight.Bold)
+                        Text("Сохранено сеансов Autocom: $journalCount. Экспорт для разбора.",style=MaterialTheme.typography.bodySmall)
+                    }
+                }
+            }
         }
         if(tab==MiniMobileTab.DIAGNOSTICS && step!=MiniMobileStep.ADAPTER){
             TextButton(onClick={previousStep()},enabled=!busy && !parameterRecording){Text("‹ Назад")}
@@ -563,8 +571,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Результат проверки", fontWeight = FontWeight.Bold)
-                if (busy) LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
-                if(busy) Text("Выполняется проверка…")
+                if(busy) MiniProbeActivity(sppOpened)
                 else {
                     Text(benchState.result?.outcome?.title ?: "Соединение не проверено")
                     if(lastMode=="identity" && benchState.result?.outcome==MiniBenchOutcome.SPP_CONNECTED){
@@ -606,18 +613,28 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         OutlinedButton(onClick={cloudHistoryOpen=true},enabled=!busy,modifier=Modifier.fillMaxWidth()){Text("История диагностики в TrakSOS")}
         if(cloudHistoryOpen)MiniCloudHistoryDialog{cloudHistoryOpen=false}
         MiniParameterHistory()
-        if(adapterKind==MiniAdapterKind.AUTOCOM){
+        // The Autocom journal belongs to this phone, not to the currently selected adapter.
         Card(Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
-                Text("Журнал обмена Autocom",fontWeight=FontWeight.Bold)
-                Text("Сеансов: $journalCount / ${AutocomLocalJournal.MAX_SESSIONS}. Запросы и сырые ответы сохраняются на телефоне, включая ошибки и отмену. Автоматической отправки нет.")
-                Text("В сырых ответах могут быть серийные номера и другие идентификаторы. Перед передачей проверьте файл.",style=MaterialTheme.typography.bodySmall)
+            Column(Modifier.padding(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
+                Text("Технический журнал",style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.Bold)
+                Text("Autocom · $journalCount из ${AutocomLocalJournal.MAX_SESSIONS} сеансов")
+                LinearProgressIndicator(progress={journalCount.toFloat().div(AutocomLocalJournal.MAX_SESSIONS).coerceIn(0f,1f)},modifier=Modifier.fillMaxWidth())
+                if(journalCount>=AutocomLocalJournal.MAX_SESSIONS-5)
+                    Text("Журнал почти заполнен или заполнен. Сохраните файл до следующего испытания.",color=MaterialTheme.colorScheme.error)
+                Text("Запросы, ответы, ошибки и отмены сохраняются локально. Журнал не удаляется при смене адаптера. Автоматической отправки нет.",style=MaterialTheme.typography.bodySmall)
+                Text("Сырые данные могут содержать идентификаторы. Проверьте файл перед передачей.",style=MaterialTheme.typography.bodySmall)
                 if(journalMessage.isNotBlank()) Text(journalMessage)
-                Button(onClick={journalExporting=true; runCatching { exportJournal.launch("TrakSOS-Autocom-journal.txt") }.onFailure { journalExporting=false;journalMessage="Не удалось открыть сохранение файла" }},enabled=!busy && !journalExporting && journalCount>0,modifier=Modifier.fillMaxWidth()){Text("Сохранить журнал в файл")}
-                TextButton(onClick={journalClearConfirm=true},enabled=!busy && !journalExporting && journalCount>0){Text("Очистить журнал")}
+                Button(onClick={
+                    reconnect=MiniReconnectPolicy();journalExporting=true
+                    val stamp=java.text.SimpleDateFormat("yyyyMMdd-HHmmss",java.util.Locale.ROOT).format(java.util.Date())
+                    runCatching { exportJournal.launch("TrakSOS-Autocom-v${BuildConfig.VERSION_CODE}-$stamp.txt") }
+                        .onFailure { journalExporting=false;journalMessage="Не удалось открыть сохранение файла" }
+                },enabled=!busy && !journalExporting && journalCount>0,modifier=Modifier.fillMaxWidth()){
+                    Text(if(journalExporting) "Сохранение…" else "Сохранить журнал для анализа")
+                }
+                OutlinedButton(onClick={benchOpen=true},enabled=!busy&&!journalExporting,modifier=Modifier.fillMaxWidth()){Text("Разобрать сохранённый файл")}
+                TextButton(onClick={reconnect=MiniReconnectPolicy();journalClearConfirm=true},enabled=!busy && !journalExporting && journalCount>0){Text("Очистить журнал")}
             }
-        }
-        OutlinedButton(onClick={benchOpen=true},enabled=!busy,modifier=Modifier.fillMaxWidth()){Text("Открыть и проверить сохранённый журнал")}
         }
         OutlinedButton(onClick={offlineOpen=true},enabled=!busy && kind==VehicleKind.TRUCK,modifier=Modifier.fillMaxWidth()){Text("Разбор записанных ответов грузовика")}
         OutlinedButton(onClick={gapsOpen=true},enabled=!busy,modifier=Modifier.fillMaxWidth()){Text("Журнал неизвестных ответов")}
