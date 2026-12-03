@@ -1,7 +1,7 @@
 -- INACTIVE CANDIDATE. Do not execute or move into active migrations before release.
 BEGIN;
 CREATE TABLE public.order_contact_driver_budgets (
-  lane text NOT NULL CHECK(lane IN ('read','change','withdraw','inbox')),
+  lane text NOT NULL CHECK(lane IN ('read','change','withdraw','inbox','mechanic_read','mechanic_change','mechanic_withdraw','mechanic_inbox')),
   scope text NOT NULL CHECK(scope IN ('global','actor','session','actor_order')),
   identity text NOT NULL CHECK(identity ~ '^[0-9a-f]{64}$'),
   bucket bigint NOT NULL CHECK(bucket>0),
