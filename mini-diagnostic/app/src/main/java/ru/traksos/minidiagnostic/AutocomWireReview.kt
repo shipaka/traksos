@@ -53,14 +53,24 @@ internal class AutocomWireReview {
         limited || pending.any { it.isNotEmpty() } || discard.any { it })
 
     private fun classify(s: String): AutocomWireKind {
-        val u = s.uppercase(java.util.Locale.ROOT)
-        return when {
-            BenchMetaKey.entries.any { it.command == u } -> AutocomWireKind.METADATA
-            u == "*60B" || u == "*60BC" || u == "*607" -> AutocomWireKind.SESSION_CANDIDATE
-            u.startsWith("*668_") || u.startsWith("*66A_") -> AutocomWireKind.CHANNEL_CANDIDATE
-            u.startsWith("*606") -> AutocomWireKind.PERIODIC_CANDIDATE
-            u.startsWith("*608_") || u.startsWith("*609_") -> AutocomWireKind.ECU_CANDIDATE
-            else -> AutocomWireKind.UNKNOWN
+        return when(CdpCommandVocabulary.role(s)) {
+            CdpCommandRole.METADATA -> AutocomWireKind.METADATA
+            CdpCommandRole.INITIALIZATION,CdpCommandRole.SESSION -> AutocomWireKind.SESSION_CANDIDATE
+            CdpCommandRole.CAN_CONFIGURATION -> AutocomWireKind.CHANNEL_CANDIDATE
+            CdpCommandRole.PERIODIC -> AutocomWireKind.PERIODIC_CANDIDATE
+            CdpCommandRole.TIMING,CdpCommandRole.RECEIVE_MODE,CdpCommandRole.DTC_READ,CdpCommandRole.OTHER_ECU -> AutocomWireKind.ECU_CANDIDATE
+            CdpCommandRole.UNKNOWN -> {
+                // Preserve historical case-insensitive offline recognition, not live authorization.
+                val u=s.uppercase(java.util.Locale.ROOT)
+                when {
+                    BenchMetaKey.entries.any{it.command==u}->AutocomWireKind.METADATA
+                    u in listOf("*60B","*60BC","*607")->AutocomWireKind.SESSION_CANDIDATE
+                    u.startsWith("*668_")||u.startsWith("*66A_")->AutocomWireKind.CHANNEL_CANDIDATE
+                    u.startsWith("*606")->AutocomWireKind.PERIODIC_CANDIDATE
+                    u.startsWith("*608_")||u.startsWith("*609_")->AutocomWireKind.ECU_CANDIDATE
+                    else->AutocomWireKind.UNKNOWN
+                }
+            }
         }
     }
 }
