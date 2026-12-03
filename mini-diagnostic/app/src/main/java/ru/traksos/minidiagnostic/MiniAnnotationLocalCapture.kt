@@ -5,20 +5,21 @@ import java.security.MessageDigest
 internal enum class MiniLocalCode {
     READY, NOT_ENROLLED, ENROLLED, QUEUED, ALREADY_QUEUED, RESUMED, NOTHING_TO_RESUME,
     INACTIVE, BUSY, WRONG_REPORT, INVALID, CONFLICT, CAPACITY, STORAGE_FAILURE,
-    DRAFT_SAVED, DRAFT_DISCARDED, NO_DRAFT, SERVER_ACKNOWLEDGED
+    DRAFT_SAVED, DRAFT_DISCARDED, NO_DRAFT, SERVER_ACKNOWLEDGED, HISTORY_RECONCILED, HISTORY_UNAVAILABLE
 }
 internal data class MiniLocalRow(val operationId:String,val photoCount:Int,val uploadedCount:Int,
     val blocked:MiniAnnotationBlock?,val reportAcknowledged:Boolean,val firstInQueue:Boolean)
 internal data class MiniLocalResult(val code:MiniLocalCode,val rows:List<MiniLocalRow> = emptyList(),
     val totalPending:Int=0,val observed:Boolean=false,val savedDraft:MiniAnnotationDraft?=null,
     val anotherDraftExists:Boolean=false,
-    val confirmed:List<MiniAnnotationReceipt> = emptyList(),val receiptHistoryIncomplete:Boolean=true)
+    val confirmed:List<MiniAnnotationReceipt> = emptyList(),val receiptHistoryIncomplete:Boolean=true,val reconciliation:MiniReconcileSummary?=null)
 internal class MiniLocalPhoto(val id:String,val mediaType:String,val bytes:ByteArray)
 internal interface MiniLocalSession {
     val accountId:String
     fun stillCurrent():Boolean
     fun knowsReport(reportId:String):Boolean
     fun reportAcknowledged(reportId:String):Boolean
+    fun historyCredential():MiniAnnotationCredential?=null
 }
 internal fun interface MiniLocalSessionProvider {
     fun withLease(action:(MiniLocalSession)->MiniLocalResult):MiniLocalResult
@@ -33,7 +34,7 @@ internal interface MiniLocalStore:MiniAnnotationSyncStore {
 // No networking or scheduling inside this class.
 internal class MiniAnnotationLocalCapture(
     private val sessions:MiniLocalSessionProvider,private val store:MiniLocalStore,
-    private val enabled:()->Boolean
+    private val enabled:()->Boolean,private val historyReader:MiniHistoryReader?=null
 ){
     private fun run(account:String,report:String,action:(MiniLocalSession)->MiniLocalResult):MiniLocalResult {
         if(!enabled())return MiniLocalResult(MiniLocalCode.INACTIVE)
@@ -141,6 +142,26 @@ internal class MiniAnnotationLocalCapture(
                 ?:return@snapshot MiniLocalResult(MiniLocalCode.BUSY)
             check(MiniAnnotationTransportPolicy.uuid(revision)&&revision!=old.revision)
             view(s,report,next.queue,change.code,next.savedDraft,next.receipts)
+        }
+    }
+    fun reconcile(account:String,report:String)=run(account,report){s->
+        val historyStore=store as? MiniHistoryReceiptStore?:return@run MiniLocalResult(MiniLocalCode.HISTORY_UNAVAILABLE)
+        val reader=historyReader?:return@run MiniLocalResult(MiniLocalCode.HISTORY_UNAVAILABLE)
+        val credential=s.historyCredential()?.takeIf{it.accountId==account}?:return@run MiniLocalResult(MiniLocalCode.HISTORY_UNAVAILABLE)
+        snapshot(s){old->
+            val history=reader.read(credential,report){current(s,report)}
+                ?:return@snapshot MiniLocalResult(MiniLocalCode.HISTORY_UNAVAILABLE)
+            if(!current(s,report)||history.reportId!=report)return@snapshot MiniLocalResult(MiniLocalCode.HISTORY_UNAVAILABLE)
+            val plan=MiniAnnotationHistoryReconcile.plan(old,history)?:return@snapshot MiniLocalResult(MiniLocalCode.HISTORY_UNAVAILABLE)
+            if(plan.summary.conflicting>0)return@snapshot view(s,report,old.queue,MiniLocalCode.CONFLICT,old.savedDraft,old.receipts).copy(reconciliation=plan.summary)
+            if(plan.receipts!=old.receipts){
+                if(!current(s,report))return@snapshot MiniLocalResult(MiniLocalCode.INACTIVE)
+                val revision=historyStore.compareAndSetHistory(account,old.revision,history)?:return@snapshot MiniLocalResult(MiniLocalCode.BUSY)
+                check(MiniAnnotationTransportPolicy.uuid(revision)&&revision!=old.revision)
+            }
+            view(s,report,old.queue,MiniLocalCode.HISTORY_RECONCILED,old.savedDraft,plan.receipts).let{
+                if(it.observed)it.copy(reconciliation=plan.summary) else it
+            }
         }
     }
     fun saveDraft(account:String,report:String,operation:String,observedAt:Long,comment:String?,
