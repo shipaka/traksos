@@ -4,6 +4,7 @@ import {bad,conflict,HttpError} from '../http/router.ts';
 import {sha256} from '../util.ts';
 import {parseDistantOfferTerms,type DistantOfferTerms} from '../domain/sosDistantConsent.ts';
 import {performerKindFor} from '../domain/dispatch.ts';
+import type {DistantCompensation} from '../domain/sosDistantCompensation.ts';
 import type {SosDistantOfferStore} from './sosDistantOfferStore.ts';
 
 const id=z.string().uuid();
@@ -11,7 +12,8 @@ const revision=z.number().int().positive().max(Number.MAX_SAFE_INTEGER);
 const keySchema=z.object({orderId:id,offerId:id,revision}).strict();
 const confirmSchema=keySchema.extend({digest:z.string().regex(/^[0-9a-f]{64}$/),explicitlyConfirmed:z.literal(true)}).strict();
 export type DistantGrantKey=z.infer<typeof keySchema>;
-export const distantGrantDigest=(t:DistantOfferTerms)=>sha256(JSON.stringify(t));
+export const distantGrantDigest=(t:DistantOfferTerms,c:DistantCompensation)=>sha256(JSON.stringify([t,c]));
+export type DistantGrantCompensationSource=(q:Queryable,t:DistantOfferTerms)=>Promise<DistantCompensation|null>;
 const unavailable=()=>conflict('distant_unavailable','Предложение недоступно или изменилось');
 const noSession=()=>new HttpError(401,'unauthorized','Войдите снова');
 
@@ -30,15 +32,18 @@ interface LockedOrder {id:string;client_id:string;performer_id:string|null;statu
 
 /** Narrow performer preview: do not send customer ID, phone, address,
  * pricing snapshot ID, or any unrelated order/financial information. */
-export function projectDistantGrant(t:DistantOfferTerms){
+export function projectDistantGrant(t:DistantOfferTerms,c:DistantCompensation|null){
   return {orderId:t.orderId,offerId:t.offerId,revision:t.revision,service:t.service,
     callOutTotalKopecks:t.callOutTotalKopecks,currency:t.currency,
     arrivalFrom:t.arrivalFrom,arrivalTo:t.arrivalTo,expiresAt:t.expiresAt,
-    roadEtaMinutes:t.roadEtaMinutes,digest:distantGrantDigest(t)};
+    roadEtaMinutes:t.roadEtaMinutes,
+    compensation:c?{grossCallOutKopecks:c.grossCallOutKopecks,performerCommissionKopecks:c.performerCommissionKopecks,
+      performerNetCallOutKopecks:c.performerNetCallOutKopecks}:null,digest:c?distantGrantDigest(t,c):null};
 }
 export class SosDistantPerformerGrant {
   constructor(private readonly db:Db,private readonly store:SosDistantOfferStore,
-    private readonly enabled:(q:Queryable)=>Promise<boolean>){}
+    private readonly enabled:(q:Queryable)=>Promise<boolean>,
+    private readonly compensation:DistantGrantCompensationSource=async()=>null){}
   private async tx<T>(fn:(q:Queryable)=>Promise<T>){
     if(this.db.driver!=='pg')throw unavailable();return this.db.tx(fn);
   }
@@ -82,7 +87,12 @@ export class SosDistantPerformerGrant {
   }
   async preview(actor:Actor,raw:unknown){
     const key=parseKey(raw);
-    return this.tx(async q=>projectDistantGrant(await this.grant(q,actor,key,await this.lockOrder(q,key))));
+    return this.tx(async q=>{
+      const t=await this.grant(q,actor,key,await this.lockOrder(q,key));
+      const c=await this.compensation(q,t);
+      if(!c)throw unavailable();
+      return projectDistantGrant(t,c);
+    });
   }
   async confirm(actor:Actor,raw:unknown){
     const parsed=confirmSchema.safeParse(raw);
@@ -91,7 +101,8 @@ export class SosDistantPerformerGrant {
     try{return await this.store.publishConfirmed(k.orderId,actor.id,async q=>{
       // The store already holds this same order lock; re-read canonical row.
       const t=await this.grant(q,actor,k,await this.lockOrder(q,k));
-      if(distantGrantDigest(t)!==k.digest)throw unavailable();
+      const c=await this.compensation(q,t);
+      if(!c||distantGrantDigest(t,c)!==k.digest)throw unavailable();
       return t;
     });}catch(e){
       if(e instanceof HttpError&&e.status===404)throw unavailable();
