@@ -1,11 +1,12 @@
 // No storage and no role elevation: decode only the exact staff API projections.
 export const staffRoles=['accountant','analyst','advertiser'] as const;
 export type StaffRole=typeof staffRoles[number];
-export const staffStates=['current','active','invited','expired','ended'] as const;
+export const staffStates=['current','active','blocked','invited','expired','ended'] as const;
 export type StaffState=typeof staffStates[number];
-export type AssignmentState=Exclude<StaffState,'current'>;
+export type AssignmentState=Exclude<StaffState,'current'|'blocked'>;
 export type Assignment={id:string;role:StaffRole;state:AssignmentState;expiresAt:string};
-export type DirectoryItem=Assignment&{name:string;invitedAt:string;acceptedAt:string|null;endedAt:string|null};
+export type DirectoryAccess='eligible'|'blocked'|'not_applicable';
+export type DirectoryItem=Assignment&{name:string;invitedAt:string;acceptedAt:string|null;endedAt:string|null;access:DirectoryAccess};
 export type DirectoryPage={items:DirectoryItem[];nextCursor:string|null};
 export type DirectoryFilter={state:StaffState;role:StaffRole|null;cursor:string|null};
 export type Discovery={enabled:boolean;canManage:boolean;assignments:Assignment[]};
@@ -23,7 +24,7 @@ const exact=(value:Record<string,unknown>,keys:string[])=>{
 const idPattern=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const id=(value:unknown):string=>typeof value==='string'&&idPattern.test(value)?value:invalid();
 const role=(value:unknown):StaffRole=>staffRoles.some(r=>r===value)?value as StaffRole:invalid();
-const state=(value:unknown):AssignmentState=>staffStates.slice(1).some(s=>s===value)?value as AssignmentState:invalid();
+const state=(value:unknown):AssignmentState=>['active','invited','expired','ended'].some(s=>s===value)?value as AssignmentState:invalid();
 const date=(value:unknown):string=>{
   if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(value))return invalid();
   const t=new Date(value);
@@ -55,10 +56,10 @@ export function decodeStaffDirectory(input:unknown,filter:DirectoryFilter):Direc
   if(!Array.isArray(v.items)||v.items.length>30)return invalid();
   const ids=new Set<string>();
   const items=v.items.map(raw=>{
-    const row=object(raw);exact(row,['id','role','state','expiresAt','name','invitedAt','acceptedAt','endedAt']);
+    const row=object(raw);exact(row,['id','role','state','expiresAt','name','invitedAt','acceptedAt','endedAt','access']);
     const a=assignment(row);
     if(ids.has(a.id)||a.id===filter.cursor||(filter.role&&filter.role!==a.role)||
-      (filter.state==='current'?a.state==='ended':filter.state!==a.state))return invalid();
+      (filter.state==='current'?a.state==='ended':filter.state==='blocked'?a.state!=='active':filter.state!==a.state))return invalid();
     ids.add(a.id);
     if(typeof row.name!=='string'||row.name.length>200)return invalid();
     const invitedAt=date(row.invitedAt),acceptedAt=nullableDate(row.acceptedAt),endedAt=nullableDate(row.endedAt);
@@ -66,7 +67,10 @@ export function decodeStaffDirectory(input:unknown,filter:DirectoryFilter):Direc
       (endedAt!==null&&(endedAt<invitedAt||(acceptedAt!==null&&endedAt<acceptedAt)))||
       (a.state==='ended')!==(endedAt!==null)||(a.state==='active'&&acceptedAt===null)||
       ((a.state==='invited'||a.state==='expired')&&acceptedAt!==null))return invalid();
-    return {...a,name:row.name,invitedAt,acceptedAt,endedAt};
+    const access=row.access;
+    if(access!=='eligible'&&access!=='blocked'&&access!=='not_applicable')return invalid();
+    if((a.state==='active')===(access==='not_applicable')||(filter.state==='blocked'&&access!=='blocked'))return invalid();
+    return {...a,name:row.name,invitedAt,acceptedAt,endedAt,access:access as DirectoryAccess};
   });
   const nextCursor=v.nextCursor===null?null:id(v.nextCursor);
   if(nextCursor!==null&&(items.length!==30||items[items.length-1].id!==nextCursor))return invalid();
