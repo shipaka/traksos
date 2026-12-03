@@ -6,13 +6,14 @@ import {performerKindFor} from '../domain/dispatch.ts';
 import {parseDistantOfferTerms} from '../domain/sosDistantConsent.ts';
 import {distantGrantStatus,type DistantGrantFacts} from '../domain/sosDistantGrantStatus.ts';
 import {projectDistantGrant} from './sosDistantPerformerGrant.ts';
+import {decodeDistantCompensation} from './sosDistantCanonicalQuote.ts';
 
 const id=z.string().uuid();
 const cursor=z.object({offerId:id,revision:z.number().int().positive().max(Number.MAX_SAFE_INTEGER)}).strict();
 const request=z.object({after:cursor.nullable()}).strict();
 const PAGE=30;
 interface Row {
-  terms:unknown; order_id:string;offer_id:string;revision:string;performer_id:string;
+  terms:unknown; compensation:unknown; order_id:string;offer_id:string;revision:string;performer_id:string;
   service:string; client_id:string;
   withdrawn:boolean;revoked:boolean;superseded:boolean;published:boolean;
   current_search:boolean;another_accepted:boolean;
@@ -42,7 +43,7 @@ export class SosDistantPerformerInbox {
       const after=req.data.after;
       // Exact own-grant cohort. Check current search using the same event
       // ordering as the mutation service; never infer acceptance from status.
-      const rows=await q.query<Row>(`select g.terms,g.order_id,g.offer_id,g.revision::text as revision,
+      const rows=await q.query<Row>(`select g.terms,ps.compensation,g.order_id,g.offer_id,g.revision::text as revision,
         g.performer_id,o.service,o.client_id,
         (g.revoked_at is not null) as revoked,
         exists(select 1 from sos_distant_performer_grants n where n.offer_id=g.offer_id
@@ -61,6 +62,9 @@ export class SosDistantPerformerInbox {
           and d.search_event_id::text=g.terms->>'searchGeneration' and d.decision='accept'
           and (d.offer_id<>g.offer_id or d.revision<>g.revision)) as another_accepted
         from sos_distant_performer_grants g join orders o on o.id=g.order_id
+        left join sos_distant_price_snapshots ps on ps.id::text=g.terms->>'pricingSnapshotId'
+          and ps.order_id=g.order_id and ps.performer_id=g.performer_id and ps.offer_id=g.offer_id
+          and ps.revision=g.revision and ps.terms=g.terms
         where g.performer_id=$1 and g.issued_at<=clock_timestamp()
           and (($2::uuid is null) or (g.offer_id,g.revision)<($2::uuid,$3::bigint))
         order by g.offer_id desc,g.revision desc limit $4`,
@@ -79,7 +83,8 @@ export class SosDistantPerformerInbox {
         const facts:DistantGrantFacts={withdrawn:row.withdrawn,revoked:row.revoked,
           superseded:row.superseded,currentSearch:row.current_search&&role,expired:t.expiresAt<=now,
           published:row.published,customerDecision:row.published?row.decision:null,anotherAccepted:row.another_accepted};
-        return {offer:projectDistantGrant(t),state:distantGrantStatus(facts),
+        const c=decodeDistantCompensation(row.compensation,t.callOutTotalKopecks);
+        return {offer:projectDistantGrant(t,c),state:distantGrantStatus(facts),
           customerDecision:facts.customerDecision,
           mayWithdraw:row.published&&!row.withdrawn};
       });
