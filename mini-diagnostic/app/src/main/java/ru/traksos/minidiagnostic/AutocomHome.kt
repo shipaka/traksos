@@ -67,7 +67,7 @@ private class SppProbe(context: Context, private val journal: AutocomLocalJourna
         }
         journalSession = session
         fun fail(reason: String) {
-            val saved = journal.end(session,"FAILED")
+            val saved = journal.end(session,"FAILED",reason)
             journalSession = null
             result(MiniBenchResult(MiniBenchOutcome.FAILED, reason + if(saved) "\nЖурнал сохранён." else "\nОшибка записи журнала."))
         }
@@ -94,7 +94,7 @@ private class SppProbe(context: Context, private val journal: AutocomLocalJourna
             // Stop the socket before finalizing this session; stale workers cannot write to a closed journal.
             journalSession = null
             stop()
-            val saved=journal.end(session,message.outcome.name)
+            val saved=journal.end(session,message.outcome.name,message.message.takeLast(300))
             result(message.copy(message=message.message + if(saved) "\nЖурнал сохранён локально." else "\nОшибка завершения журнала: запись может быть неполной."))
         }
         val timeout = Runnable {
