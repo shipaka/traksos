@@ -76,3 +76,21 @@ create index sos_distant_performer_grants_scope on sos_distant_performer_grants
 -- Stable bounded inbox traversal; no ordering by mutable state.
 create index sos_distant_performer_grants_inbox on sos_distant_performer_grants
   (performer_id,offer_id desc,revision desc);
+
+-- Candidate immutable pricing snapshot for internal issuer. One exact
+-- snapshot per offer revision. UUID is bound by the existing consent terms.
+create table sos_distant_price_snapshots (
+  id uuid primary key,
+  order_id uuid not null references orders(id),
+  performer_id uuid not null references users(id),
+  offer_id uuid not null,
+  revision bigint not null check (revision between 1 and 9007199254740991),
+  gross_call_out_kopecks bigint not null check (gross_call_out_kopecks between 0 and 9007199254740991),
+  terms jsonb not null check (jsonb_typeof(terms)='object'),
+  compensation jsonb not null check (jsonb_typeof(compensation)='object'),
+  created_at timestamptz not null default clock_timestamp(),
+  unique (offer_id,revision)
+);
+-- Runtime gets SELECT only; independently authorized issuer gets INSERT.
+-- Existing staged fixtures can still supply synthetic grants without this
+-- table's rows, but those are not eligible under readApprovedDistantQuote.
