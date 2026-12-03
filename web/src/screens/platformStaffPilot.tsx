@@ -4,6 +4,7 @@ import {staffCommandRequest,staffCommandReceipt,staffCommandFailure,staffCommand
 import {usePrivateRead} from './privateRead20261124.ts';
 import {decodeStaffDiscovery,decodeStaffDirectory,decodeStaffReport,staffDirectoryPath,type StaffRole,type StaffState,type DirectoryFilter,type Assignment,type Discovery} from './platformStaffView.ts';
 import {PlatformStaffOwnerOverview,PlatformStaffAssignmentHistory} from './platformStaffOwnerOverview.tsx';
+import {PlatformStaffLedgerPanel} from './PlatformStaffLedgerPanel.tsx';
 const root='/api/platform-staff/cabinet';
 type Role=StaffRole;
 const names:Record<Role,string>={accountant:'Бухгалтер',analyst:'Аналитик',advertiser:'Рекламщик'};
@@ -168,6 +169,7 @@ function Workspace({assignment:a,leave,busy}:{assignment:Assignment;leave:()=>vo
         <div className="card"><small>Платежи клиентов</small><h2>{rub(report.data.data.clientPayments)}</h2></div>
         <div className="card"><small>Возвраты клиентам</small><h2>{rub(report.data.data.refunds)}</h2></div>
         <p className="note">Это проводки, не банковский остаток и не налоговый отчёт. Платежи и изменение реквизитов недоступны.</p>
+        <PlatformStaffLedgerPanel root={root} id={a.id}/>
       </>:a.role==='analyst'?<><h3>Общая активность</h3><div className="card"><small>Заявки за закрытый месяц</small><h2>{report.data.data.orders??'Недостаточная выборка'}</h2></div>
         <p className="note">Без персональных данных и детализации по клиентам.</p>
       </>:<><h3>Акции платформы</h3><div className="card"><small>Действующие акции комиссии</small><h2>{report.data.data.activePromotions}</h2></div>
