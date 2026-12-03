@@ -1,17 +1,19 @@
 import {useEffect,useRef,useState} from 'react';
-import {get,getToken,post} from '../api.ts';
+import {get,getToken} from '../api.ts';
 import {expenseAmount} from './performerExpenseView.ts';
-import {decodeAllocationHistory,cancelAllocationCommand,confirmsAllocationCancel,type AllocationHistory,type AllocationCancel} from './performerExpenseAllocationHistoryView.ts';
+import {decodeAllocationHistory,cancelAllocationCommand,type AllocationHistory} from './performerExpenseAllocationHistoryView.ts';
+
+import type {AllocationCommand} from './performerExpenseAllocationCommand.ts';
 
 const endpoint='/api/performer/expenses/allocation-versions';
 // Candidate only. Parent must mount only after server capability, role/session
 // scope and candidate schema have been approved. No auto retry of writes.
-export function PerformerExpenseAllocationHistoryPanel({expenseId,enabled,scopeKey,disabled=false}:{
-  expenseId:string;enabled:boolean;scopeKey:string;disabled?:boolean}){
+export function PerformerExpenseAllocationHistoryPanel({expenseId,enabled,scopeKey,disabled=false,onCommand}:{
+  expenseId:string;enabled:boolean;scopeKey:string;disabled?:boolean;onCommand:(c:AllocationCommand)=>void}){
   if(!enabled||!scopeKey||!getToken())return null;
-  return <ScopedHistory key={scopeKey+':'+expenseId} expenseId={expenseId} disabled={disabled}/>;
+  return <ScopedHistory key={scopeKey+':'+expenseId} expenseId={expenseId} disabled={disabled} onCommand={onCommand}/>;
 }
-function ScopedHistory({expenseId,disabled}:{expenseId:string;disabled:boolean}){
+function ScopedHistory({expenseId,disabled,onCommand}:{expenseId:string;disabled:boolean;onCommand:(c:AllocationCommand)=>void}){
   const [token]=useState(getToken);
   const [expanded,setExpanded]=useState(false);
   const [before,setBefore]=useState<number|null>(null);
@@ -19,10 +21,7 @@ function ScopedHistory({expenseId,disabled}:{expenseId:string;disabled:boolean})
   const [failed,setFailed]=useState(false);
   const [revision,setRevision]=useState(0);
   const [confirm,setConfirm]=useState(false);
-  const [pending,setPending]=useState<AllocationCancel|null>(null);
-  const [busy,setBusy]=useState(false);
-  const [notice,setNotice]=useState('');
-  const alive=useRef(false),lock=useRef(false);
+  const alive=useRef(false);
   const scope=()=>alive.current&&token!==null&&getToken()===token;
   useEffect(()=>{
     alive.current=true;
@@ -43,39 +42,23 @@ function ScopedHistory({expenseId,disabled}:{expenseId:string;disabled:boolean})
     }).catch(()=>{if(current&&scope())setFailed(true);});
     return ()=>{current=false;};
   },[expanded,before,revision,expenseId,token]);
-  async function submit(command:AllocationCancel){
-    if(!scope()||disabled||lock.current)return;
-    lock.current=true;setBusy(true);setPending(command);setNotice('');
-    try{
-      const raw=await post<unknown>(endpoint,command);
-      if(!scope())return;
-      if(!confirmsAllocationCancel(raw,command))throw Error('Unconfirmed allocation cancellation');
-      setPending(null);setConfirm(false);setNotice('Отмена записана. Обновляем историю.');
-      setHistory(null);setBefore(null);setRevision(n=>n+1);
-      window.dispatchEvent(new Event('traksos-expense-committed'));
-    }catch{if(scope())setNotice('Ответ не подтверждён. Повторите ту же команду или проверьте историю.');}
-    finally{lock.current=false;if(scope())setBusy(false);}
-  }
   function cancel(){
-    if(!history||pending||before!==null||!confirm||!globalThis.crypto?.randomUUID)return;
+    if(!history||disabled||before!==null||!confirm||!scope()||!globalThis.crypto?.randomUUID)return;
     const command=cancelAllocationCommand(history,crypto.randomUUID());
-    if(command)void submit(command);
+    if(command){setConfirm(false);onCommand(command);}
   }
   if(!token||getToken()!==token)return null;
-  const blocked=disabled||busy||pending!==null;
+  const blocked=disabled;
   return <div className="card stack">
-    <button className="btn ghost small" aria-expanded={expanded} disabled={busy||pending!==null}
+    <button className="btn ghost small" aria-expanded={expanded} disabled={disabled}
       onClick={()=>{setExpanded(x=>!x);setBefore(null);setConfirm(false);}}>
       {expanded?'Свернуть историю распределений':'История распределений'}
     </button>
     {expanded&&<>
       <span className="note">Распределение не изменяет исходный расход и не подтверждает оплату.</span>
-      {notice&&<span role="status" className="note">{notice}</span>}
-      {pending&&<><button className="btn small" disabled={disabled||busy} onClick={()=>void submit(pending)}>Повторить ту же отмену</button>
-        <span className="note">Не создавайте новую команду до выяснения результата. После перезагрузки проверьте историю.</span></>}
       {!history&&!failed&&<span role="status" className="note">Загрузка истории…</span>}
       {failed&&<><span className="note">Не удалось получить историю.</span>
-        <button className="btn ghost small" disabled={busy} onClick={()=>setRevision(n=>n+1)}>Повторить загрузку</button></>}
+        <button className="btn ghost small" disabled={disabled} onClick={()=>setRevision(n=>n+1)}>Повторить загрузку</button></>}
       {history&&<>
         <div className="sum"><span>Текущая версия</span><b>{history.currentRevision||'Нет'}</b></div>
         <span className="note">{history.effective?'Распределение действует':history.sourceActive?'Действующего распределения нет':'Исходный расход больше не действует'}</span>
