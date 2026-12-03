@@ -3,6 +3,8 @@ import type {Db} from '../db/index.ts';
 import {bad,parse,type Router,type AuthedCtx} from './router.ts';
 import {readExpenseAllocationHistory,writeExpenseAllocation} from '../services/performerExpenseAllocationStore.ts';
 
+import {performerExpenseReconciliation} from '../services/performerExpenseReconciliation.ts';
+
 const id=z.string().uuid();
 const revision=z.number().int().min(0).max(2147483646);
 const command=z.discriminatedUnion('action',[
@@ -32,6 +34,12 @@ function positive(raw:string|undefined,max:number):number|null{
 // switch. Candidate schema, session checks and policy acceptance are prerequisites.
 export function registerPerformerExpenseAllocationStoreRoutes(r:Router,db:Db,enabled=false){
   if(enabled!==true||db.driver!=='pg')return;
+  r.get('/api/performer/expenses/allocated-reconciliation',['master','tow'],(c:AuthedCtx)=>{
+    const q=query(c,['fromDate','untilDate','afterOrderId','limit']);
+    if(!q.fromDate||!q.untilDate)throw bad('bad_finance_period','Укажите обе границы периода');
+    return performerExpenseReconciliation(db,c.user.id,{fromDate:q.fromDate,untilDate:q.untilDate},
+      q.afterOrderId===undefined?null:parse(id,q.afterOrderId),positive(q.limit,50)??30,true);
+  });
   const path='/api/performer/expenses/allocation-versions';
   r.get(path,['master','tow'],(c:AuthedCtx)=>{
     const q=query(c,['expenseId','beforeRevision','limit']);
