@@ -26,9 +26,10 @@ export class SosDistantBookingPlan {
     private readonly planner:DistantBookingPlanner,private readonly existing:DistantExistingAvailability){}
   async inspect(actor:DistantExecutionActor,orderId:string):Promise<DistantBookingPlanResult>{
     if(this.db.driver!=='pg')throw conflict('distant_unavailable','Раздел недоступен');
-    return this.db.tx(async q=>{
+    return this.db.tx<DistantBookingPlanResult>(async q=>{
       const proof=await this.readiness.inspectLocked(q,actor,orderId);
-      if(proof.state!=='ready_for_review'||!proof.terms)return blocked(proof.state);
+      if(proof.state!=='ready_for_review')return blocked(proof.state);
+      if(!proof.terms)return blocked('plan_missing_or_changed');
       const t=proof.terms;
       const raw=await this.planner.readVerifiedPlan(q,t);
       const clock=await q.one<{now:Date}>('select clock_timestamp() as now');
