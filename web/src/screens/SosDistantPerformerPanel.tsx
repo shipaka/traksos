@@ -6,7 +6,7 @@ import {decodeGrantInbox,decodeGrantPreview,decodeGrantAction,grantKey,grantStat
   type GrantItem,type GrantPreview,type GrantCursor} from './sosDistantPerformerView.ts';
 
 interface Props {enabled:boolean;accountId:string}
-/** Not mounted. Performer compensation disclosure must be resolved first. */
+/** Not mounted. Live policy and execution composition require approval. */
 export function SosDistantPerformerPanel(p:Props){
   if(p.enabled!==true||!p.accountId)return null;
   return <Bound key={p.accountId}/>;
@@ -72,12 +72,12 @@ function Bound(){
     setPreview(null);setWithdraw(null);
     void run('preview',grantKey(item.offer),raw=>{
       const p=decodeGrantPreview(raw,grantKey(item.offer));
-      if(!p||Date.now()>=Date.parse(p.expiresAt))throw Error('Invalid preview');
+      if(!p||!p.compensation||!p.digest||Date.now()>=Date.parse(p.expiresAt))throw Error('Invalid preview');
       setPreview(p);setNow(Date.now());
     },'Условия изменились или предложение недоступно. Обновите список.');
   }
   function confirm(){
-    if(!preview||Date.now()>=Date.parse(preview.expiresAt)||!current()||inflight.current)return;
+    if(!preview||!preview.compensation||!preview.digest||Date.now()>=Date.parse(preview.expiresAt)||!current()||inflight.current)return;
     const body={...grantKey(preview),digest:preview.digest,explicitlyConfirmed:true};
     void run('confirm',body,raw=>{
       if(!decodeGrantAction(raw,'confirm'))throw Error('Invalid receipt');
@@ -94,7 +94,13 @@ function Bound(){
     },'Результат отзыва не подтверждён. Обновите список.');
   }
   const terms=(p:GrantPreview)=><>
-    <p>Стоимость подачи для клиента: <strong>{formatDistantPrice(p.callOutTotalKopecks)}</strong>. Это не сумма заработка исполнителя.</p>
+    <p>Стоимость подачи для клиента: <strong>{formatDistantPrice(p.callOutTotalKopecks)}</strong>.</p>
+    {p.compensation?<dl>
+      <dt>Ваша стоимость подачи до комиссии</dt><dd>{formatDistantPrice(p.compensation.grossCallOutKopecks)}</dd>
+      <dt>Комиссия за подачу</dt><dd>{formatDistantPrice(p.compensation.performerCommissionKopecks)}</dd>
+      <dt>Ожидаемое вознаграждение за подачу</dt><dd><strong>{formatDistantPrice(p.compensation.performerNetCallOutKopecks)}</strong></dd>
+    </dl>:<p>Расчёт вознаграждения не подтверждён. Публикация недоступна без актуального расчёта.</p>}
+    <p>Только подача, без последующих работ, запчастей, баллов и иных корректировок. Это не выплата.</p>
     <p>Окно прибытия: {time(p.arrivalFrom)} — {time(p.arrivalTo)} (местное время устройства).</p>
     <p>{p.roadEtaMinutes===null?'Дорожное время не подтверждено.':'Оценка дороги: '+p.roadEtaMinutes+' мин.'} Действует до {time(p.expiresAt)}.</p>
   </>;
@@ -116,8 +122,8 @@ function Bound(){
     {page?.next&&<button className="btn" disabled={busy} onClick={()=>load(page.next)}>Следующая страница</button>}
     {preview&&<div className="card" role="group" aria-label="Подтверждение предложения">
       <h4>Актуальные условия приглашения</h4>{terms(preview)}
-      <p>Подтверждаете публикацию этих условий клиенту?</p>
-      <button className="btn" disabled={busy||Date.parse(preview.expiresAt)<=now} onClick={confirm}>Подтвердить публикацию</button>
+      <p>Подтверждаете публикацию этих условий клиенту и показанный расчёт вознаграждения?</p>
+      <button className="btn" disabled={busy||!preview.compensation||!preview.digest||Date.parse(preview.expiresAt)<=now} onClick={confirm}>Подтвердить публикацию</button>
       <button className="btn" disabled={busy} onClick={()=>setPreview(null)}>Назад</button>
     </div>}
     {withdraw&&<div className="card" role="group" aria-label="Подтверждение отзыва">
