@@ -23,6 +23,9 @@ internal interface MiniAnnotationSyncStore {
     fun compareAndSet(accountId:String,revision:String,
         queue:MiniAnnotationQueueState,photos:Map<String,ByteArray>):String?
 }
+internal interface MiniAnnotationReceiptStore:MiniAnnotationSyncStore {
+    fun compareAndSetAccepted(accountId:String,revision:String,command:MiniAnnotationNext.Append,ackId:String):String?
+}
 internal fun interface MiniAnnotationSender {
     fun send(credential:MiniAnnotationCredential,command:MiniAnnotationNext,
         bytes:ByteArray?,stillCurrent:()->Boolean):MiniAnnotationReply
@@ -76,6 +79,8 @@ internal class MiniAnnotationSync(
                 else->Unit
             }
             if(!current())return MiniAnnotationSyncResult.RETRY
+            if(command is MiniAnnotationNext.Append&&store !is MiniAnnotationReceiptStore)
+                return MiniAnnotationSyncResult.LOCAL_FAILURE
             val bytes=(command as? MiniAnnotationNext.Upload)?.let{snapshot.photos[it.photo.id]}
             val reply=sender.send(credential,command,bytes,::current)
             // Cancellation or lease change after a request may leave a committed
@@ -89,7 +94,10 @@ internal class MiniAnnotationSync(
             val remaining=transition.state.entries.flatMap{it.draft.photos}.map{it.id}.toSet()
             val retained=snapshot.photos.filterKeys{it in remaining}
             if(!current())return MiniAnnotationSyncResult.RETRY
-            val saved=store.compareAndSet(credential.accountId,snapshot.revision,transition.state,retained)
+            val saved=(if(command is MiniAnnotationNext.Append&&reply is MiniAnnotationReply.Accepted){
+                val receiptStore=store as? MiniAnnotationReceiptStore?:return MiniAnnotationSyncResult.LOCAL_FAILURE
+                receiptStore.compareAndSetAccepted(credential.accountId,snapshot.revision,command,reply.id)
+            }else store.compareAndSet(credential.accountId,snapshot.revision,transition.state,retained))
                 ?:return MiniAnnotationSyncResult.RETRY
             if(!MiniAnnotationTransportPolicy.uuid(saved)||saved==snapshot.revision)
                 return MiniAnnotationSyncResult.LOCAL_FAILURE
