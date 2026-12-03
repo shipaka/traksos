@@ -2,6 +2,7 @@ import {useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {get,post,getToken,onEvent} from '../api.ts';
 import {usePrivateRead} from './privateRead20261124.ts';
 import {decodeStaffDiscovery,decodeStaffDirectory,decodeStaffReport,staffDirectoryPath,type StaffRole,type StaffState,type DirectoryFilter,type Assignment,type Discovery} from './platformStaffView.ts';
+import {PlatformStaffOwnerOverview,PlatformStaffAssignmentHistory} from './platformStaffOwnerOverview.tsx';
 const root='/api/platform-staff/cabinet';
 type Role=StaffRole;
 const names:Record<Role,string>={accountant:'Бухгалтер',analyst:'Аналитик',advertiser:'Рекламщик'};
@@ -100,8 +101,10 @@ function Manage({run,busy,navigation,changeNavigation}:{run:Run;busy:boolean;nav
   const path=staffDirectoryPath(root,filter);
   const data=usePrivateRead(async()=>decodeStaffDirectory(await get<unknown>(path),filter),path);
   const [phone,setPhone]=useState(''),[role,setRole]=useState<Role>('accountant');
-  const reset=(state=navigation.state,selected=navigation.role)=>changeNavigation({state,role:selected,trail:[null]});
-  const refreshAfterInvite=async()=>{setPhone('');reset('current',null);await data.reload();};
+  const [expanded,setExpanded]=useState<string|null>(null),[revision,setRevision]=useState(0);
+  const reset=(state=navigation.state,selected=navigation.role)=>{setExpanded(null);changeNavigation({state,role:selected,trail:[null]});};
+  const refresh=async()=>{setRevision(v=>v+1);await data.reload();};
+  const refreshAfterInvite=async()=>{setPhone('');reset('current',null);await refresh();};
   const formatDate=(s:string)=>new Date(s).toLocaleString('ru-RU');
   return <section className="card stack"><h2>Сотрудники платформы</h2>
     <p className="note">Назначения привязаны к личным аккаунтам. История сохраняется после прекращения доступа.</p>
@@ -111,6 +114,7 @@ function Manage({run,busy,navigation,changeNavigation}:{run:Run;busy:boolean;nav
         <option value="accountant">Бухгалтер</option><option value="analyst">Аналитик</option><option value="advertiser">Рекламщик</option></select></label>
       <button className="btn" type="submit" disabled={busy||!phone.trim()}>Пригласить сотрудника</button>
     </form>
+    <PlatformStaffOwnerOverview root={root} revision={revision} busy={busy} onSelect={reset}/>
     <h3>Реестр назначений</h3>
     <label>Статус<select className="field" value={filter.state} disabled={busy} onChange={e=>{
       const v=e.currentTarget.value;if(Object.hasOwn(stateNames,v))reset(v as StaffState);
@@ -118,7 +122,7 @@ function Manage({run,busy,navigation,changeNavigation}:{run:Run;busy:boolean;nav
     <label>Фильтр по должности<select className="field" value={filter.role??''} disabled={busy} onChange={e=>{
       const v=e.currentTarget.value;if(v===''||v==='accountant'||v==='analyst'||v==='advertiser')reset(filter.state,v||null);
     }}><option value="">Все должности</option>{Object.entries(names).map(([v,label])=><option key={v} value={v}>{label}</option>)}</select></label>
-    <button className="btn ghost" disabled={busy} onClick={()=>{reset();void data.reload();}}>К началу списка</button>
+    <button className="btn ghost" disabled={busy} onClick={()=>{reset();void refresh();}}>К началу списка</button>
     {data.loading?<p role="status">Загружаем сотрудников…</p>:data.error?<p role="alert">{data.error}</p>:data.data&&<>
       <p className="note">Страница {navigation.trail.length}. Записей на странице: {data.data.items.length}.</p>
       {!data.data.items.length&&<p className="empty">В выбранном разделе нет назначений.</p>}
@@ -128,11 +132,13 @@ function Manage({run,busy,navigation,changeNavigation}:{run:Run;busy:boolean;nav
         {a.state==='invited'&&<small>Действует до {formatDate(a.expiresAt)}</small>}
         {a.acceptedAt&&<small>Принято: {formatDate(a.acceptedAt)}</small>}
         {a.endedAt&&<small>Завершено: {formatDate(a.endedAt)}</small>}
-        {a.state!=='ended'&&<button className="btn ghost" disabled={busy} onClick={()=>{if(confirm('Прекратить рабочее назначение сотрудника?'))void run('/'+a.id+'/end',{},data.reload);}}>{a.state==='active'?'Отозвать доступ':'Закрыть приглашение'}</button>}
+        <button type="button" className="btn ghost" aria-expanded={expanded===a.id} onClick={()=>setExpanded(expanded===a.id?null:a.id)}>{expanded===a.id?'Скрыть историю':'История назначения'}</button>
+        {expanded===a.id&&<PlatformStaffAssignmentHistory root={root} id={a.id} role={a.role} revision={revision}/>}
+        {a.state!=='ended'&&<button className="btn ghost" disabled={busy} onClick={()=>{if(confirm('Прекратить рабочее назначение сотрудника?'))void run('/'+a.id+'/end',{},refresh);}}>{a.state==='active'?'Отозвать доступ':'Закрыть приглашение'}</button>}
       </div>)}
       <div className="row">
-        <button className="btn ghost" disabled={busy||navigation.trail.length===1} onClick={()=>changeNavigation({...navigation,trail:navigation.trail.slice(0,-1)})}>Предыдущая</button>
-        <button className="btn ghost" disabled={busy||!data.data.nextCursor} onClick={()=>{const cursor=data.data?.nextCursor;if(cursor)changeNavigation({...navigation,trail:[...navigation.trail,cursor]});}}>Следующая</button>
+        <button className="btn ghost" disabled={busy||navigation.trail.length===1} onClick={()=>{setExpanded(null);changeNavigation({...navigation,trail:navigation.trail.slice(0,-1)});}}>Предыдущая</button>
+        <button className="btn ghost" disabled={busy||!data.data.nextCursor} onClick={()=>{const cursor=data.data?.nextCursor;if(cursor){setExpanded(null);changeNavigation({...navigation,trail:[...navigation.trail,cursor]});}}}>Следующая</button>
       </div>
     </>}
   </section>;
