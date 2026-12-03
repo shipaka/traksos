@@ -1,0 +1,16 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { parseMiniReferenceSnapshot } from '../src/domain/miniReferenceSnapshot.ts';
+import { summarizeMiniRepairCoverage } from '../src/domain/miniRepairCoverage.ts';
+const base={family:'trailer:TEST_A',format:'display_reference',code:'001',description:'Test',scope:'Test only',source:'https://example.com/ref',repair:null};
+const repair={scope:'Test',location:'Sensor',checks:['Check'],measurements:['Test value'],wiring:null,originalPageReviewed:true,materials:[]};
+test('coverage distinguishes missing eligible instructions from partial rows',()=>{
+  const rows=[{...base,format:'display_component_only'},{...base,repair},
+    {...base,code:'002'},{...base,family:'trailer:TEST_B'}];
+  const snapshot=parseMiniReferenceSnapshot(Buffer.from(JSON.stringify({schema:2,publication:'research_only',rowCount:rows.length,rows})));
+  const c=summarizeMiniRepairCoverage(snapshot);
+  assert.equal(c.total,4);assert.equal(c.partialOrObserved,1);assert.equal(c.eligible,3);
+  assert.equal(c.repair,1);assert.equal(c.missingRepair,2);assert.equal(c.measurements,1);
+  assert.equal(c.missingMeasurements,2);assert.equal(c.missingWiring,3);assert.equal(c.reviewed,1);
+  assert.equal(c.families.length,2);
+});

@@ -33,12 +33,14 @@ test('private delivery fails closed for key, signature, version and sandbox',asy
       MINI_REPAIR_RELEASE_PUBLIC_KEY:signed.publicSpki,MINI_REPAIR_DOWNLOAD_KEY:key};
     let sandbox=false;
     const r=new Router();registerMiniRepairDownloadRoutes(r,env,()=>sandbox);
-    const call=(suffix:string,credential=key,query='')=>{
+    const call=async(suffix:string,credential=key,query=''):Promise<unknown>=>{
       const match=r.match('GET','/api/mini/pilot-repair/'+suffix)!;
-      return match.route.handler({headers:{'x-mini-repair-key':credential},query:new URLSearchParams(query)} as Ctx);
+      return await match.route.handler({headers:{'x-mini-repair-key':credential},query:new URLSearchParams(query)} as unknown as Ctx);
     };
     await assert.rejects(call('manifest','b'.repeat(64)),{status:403});
-    assert.equal((await call('manifest')).available,true);
+    const metadata=await call('manifest');
+    assert.ok(metadata&&typeof metadata==='object'&&'available' in metadata);
+    assert.equal(metadata.available,true);
     const payload=await call('package',key,'version=7');
     assert.ok(payload instanceof Raw);assert.deepEqual(payload.body,raw);
     await assert.rejects(call('package',key,'version=6'),{status:404});
@@ -46,7 +48,12 @@ test('private delivery fails closed for key, signature, version and sandbox',asy
     assert.deepEqual(await call('manifest'),{available:false});
     env.MINI_REPAIR_RELEASE_VERSION='7';env.MINI_REPAIR_RELEASE_PUBLIC_KEY='bad';
     assert.deepEqual(await call('manifest'),{available:false});
-    env.MINI_REPAIR_RELEASE_PUBLIC_KEY=signed.publicSpki;sandbox=true;
+    env.MINI_REPAIR_RELEASE_PUBLIC_KEY=signed.publicSpki;
+    await writeFile(path,Buffer.from(raw.toString().replace('Test only','Bad scope')));
+    const fresh=new Router();registerMiniRepairDownloadRoutes(fresh,env,()=>false);
+    const freshManifest=fresh.match('GET','/api/mini/pilot-repair/manifest')!;
+    assert.deepEqual(await freshManifest.route.handler({headers:{'x-mini-repair-key':key},query:new URLSearchParams()} as unknown as Ctx),{available:false});
+    sandbox=true;
     assert.deepEqual(await call('manifest'),{available:false});
     await assert.rejects(call('package',key,'version=7'),{status:404});
   }finally{await rm(dir,{recursive:true,force:true});}
