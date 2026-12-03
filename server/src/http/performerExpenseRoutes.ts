@@ -2,7 +2,7 @@ import { z } from 'zod';
 import type { Db } from '../db/index.ts';
 import { bad, forbidden, parse, type Router, type AuthedCtx } from './router.ts';
 import { listPerformerExpenses, performerExpensePeriod, recordPerformerExpense,
-  correctPerformerExpense, voidPerformerExpense, exportPerformerExpenses } from '../services/performerExpenses.ts';
+  correctPerformerExpense, voidPerformerExpense, exportPerformerExpenses, listExpenseOrderOptions } from '../services/performerExpenses.ts';
 
 const id=z.string().uuid();
 const input=z.object({
@@ -45,6 +45,16 @@ export function registerPerformerExpenseRoutes(r:Router,db:Db,enabled=false) {
   r.get(path+'/period',['master','tow'],(c:AuthedCtx)=>{
     const p=period(query(c,['fromDate','untilDate']));
     return performerExpensePeriod(db,c.user.id,p.fromDate,p.untilDate);
+  });
+  r.get(path+'/orders',['master','tow'],(c:AuthedCtx)=>{
+    const q=query(c,['fromDate','untilDate','afterDate','afterId','limit']);
+    const p=period(q);
+    if((q.afterDate===undefined)!==(q.afterId===undefined)||
+      (q.limit!==undefined&&!/^[1-9][0-9]?$/.test(q.limit)))
+      throw bad('bad_finance_period','Некорректная страница заявок');
+    return listExpenseOrderOptions(db,c.user.id,p.fromDate,p.untilDate,
+      q.afterDate===undefined?null:{createdOn:q.afterDate,id:q.afterId!},
+      q.limit===undefined?30:Number(q.limit));
   });
   r.get(path+'/export',['master','tow'],(c:AuthedCtx)=>{
     const p=period(query(c,['fromDate','untilDate']));
