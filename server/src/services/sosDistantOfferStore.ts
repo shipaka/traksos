@@ -89,34 +89,60 @@ export class SosDistantOfferStore {
       from sos_distant_offer_decisions where offer_id=$1`,[offerId]);
   }
 
-  /** Internal publish only. NEVER expose this method as a public write route.
-   * The adapter attests exact durable performer consent and approved price. */
+  /** Internal publish only; the adapter attests exact durable performer consent. */
   async publish(raw:unknown){
     const terms=termsOf(raw);
+    return this.transaction(async q=>this.publishLocked(q,await this.lockOrder(q,terms.orderId),terms));
+  }
+
+  /** Internal bridge for the authenticated grant service. The resolver MUST
+   * read a locked independently issued grant and bind the actual session.
+   * Receipt + published revision are atomic; failed price/availability or
+   * revision checks roll both back. Not a generic public publishing method. */
+  async publishConfirmed(orderId:string,actorId:string,
+    resolve:(q:Queryable)=>Promise<DistantOfferTerms>){
     return this.transaction(async q=>{
-      const order=await this.lockOrder(q,terms.orderId);
-      await this.owner(q,order,terms.customerId);
-      await this.enabled(q);
-      const gen=await this.generation(q,order);
-      if(gen!==terms.searchGeneration||order.service!==terms.service)throw reject();
-      if(await this.accepted(q,order.id,gen))throw reject();
-      const last=await this.latest(q,terms.offerId);
-      if(last&&(last.orderId!==terms.orderId||last.customerId!==terms.customerId||
-          last.performerId!==terms.performerId||last.searchGeneration!==gen))throw reject();
-      if(await this.decision(q,terms.offerId))throw reject();
-      if(last&&same(last,terms))return {kind:'published' as const,replayed:true};
-      if(terms.revision!==(last?last.revision+1:1))throw reject();
-      const evidence=await this.authority.verifyProposal(q,terms);
-      const now=await this.now(q);
-      if(evidence.performerEligible!==true||evidence.pricingSnapshotCurrent!==true||
-          terms.offeredAt>now.toISOString()||terms.expiresAt<=now.toISOString())throw reject();
-      await q.query(`insert into sos_distant_offer_versions
-        (order_id,search_event_id,offer_id,revision,customer_id,performer_id,terms,expires_at)
-        values ($1,$2,$3,$4,$5,$6,$7::jsonb,$8)`,
-        [order.id,gen,terms.offerId,terms.revision,terms.customerId,terms.performerId,
-         JSON.stringify(terms),terms.expiresAt]);
-      return {kind:'published' as const,replayed:false};
+      const order=await this.lockOrder(q,orderId);
+      const terms=termsOf(await resolve(q));
+      if(terms.orderId!==orderId||terms.performerId!==actorId)throw forbidden();
+      const existing=await q.one<{terms:unknown}>(`select terms from sos_distant_performer_consents
+        where offer_id=$1 and revision=$2 and order_id=$3 and performer_id=$4 for share`,
+        [terms.offerId,terms.revision,orderId,actorId]);
+      if(existing){
+        if(!same(termsOf(existing.terms),terms))throw reject();
+      }else{
+        await q.query(`insert into sos_distant_performer_consents
+          (offer_id,revision,order_id,performer_id,terms,consented_at)
+          values ($1,$2,$3,$4,$5::jsonb,clock_timestamp())`,
+          [terms.offerId,terms.revision,orderId,actorId,JSON.stringify(terms)]);
+      }
+      return this.publishLocked(q,order,terms);
     });
+  }
+
+  private async publishLocked(q:Queryable,order:OrderRow,terms:DistantOfferTerms){
+    await this.owner(q,order,terms.customerId);
+    await this.enabled(q);
+    const gen=await this.generation(q,order);
+    if(order.id!==terms.orderId||gen!==terms.searchGeneration||order.service!==terms.service)throw reject();
+    if(await this.accepted(q,order.id,gen))throw reject();
+    const last=await this.latest(q,terms.offerId);
+    if(last&&(last.orderId!==terms.orderId||last.customerId!==terms.customerId||
+        last.performerId!==terms.performerId||last.searchGeneration!==gen))throw reject();
+    if(await this.decision(q,terms.offerId))throw reject();
+    const replay=!!last&&same(last,terms);
+    if(!replay&&terms.revision!==(last?last.revision+1:1))throw reject();
+    const evidence=await this.authority.verifyProposal(q,terms);
+    const now=await this.now(q);
+    if(evidence.performerEligible!==true||evidence.pricingSnapshotCurrent!==true||
+        terms.offeredAt>now.toISOString()||terms.expiresAt<=now.toISOString())throw reject();
+    if(replay)return {kind:'published' as const,replayed:true};
+    await q.query(`insert into sos_distant_offer_versions
+      (order_id,search_event_id,offer_id,revision,customer_id,performer_id,terms,expires_at)
+      values ($1,$2,$3,$4,$5,$6,$7::jsonb,$8)`,
+      [order.id,gen,terms.offerId,terms.revision,terms.customerId,terms.performerId,
+       JSON.stringify(terms),terms.expiresAt]);
+    return {kind:'published' as const,replayed:false};
   }
 
   /** Read only current versions; do not present superseded or decided offers. */
