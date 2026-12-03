@@ -1,9 +1,10 @@
 const states=['pending','published','accepted_intent','declined_intent','withdrawn','revoked','superseded','expired','closed'] as const;
 export type PerformerGrantState=typeof states[number];
 export interface GrantKey {orderId:string;offerId:string;revision:number}
+export interface GrantCompensation {grossCallOutKopecks:number;performerCommissionKopecks:number;performerNetCallOutKopecks:number}
 export interface GrantPreview extends GrantKey {
   service:string;callOutTotalKopecks:number;currency:'RUB';
-  arrivalFrom:string;arrivalTo:string;expiresAt:string;roadEtaMinutes:number|null;digest:string;
+  arrivalFrom:string;arrivalTo:string;expiresAt:string;roadEtaMinutes:number|null;digest:string|null;compensation:GrantCompensation|null;
 }
 export interface GrantItem {
   offer:GrantPreview;state:PerformerGrantState;customerDecision:'accept'|'decline'|null;mayWithdraw:boolean;
@@ -17,11 +18,19 @@ const date=(v:unknown):v is string=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}T\d{
 const services=['electric','air','autonomy','tyre','hydraulics','diag','tow'];
 export function grantKey(v:GrantPreview):GrantKey{return {orderId:v.orderId,offerId:v.offerId,revision:v.revision};}
 export function decodeGrantPreview(v:unknown,expected?:GrantKey):GrantPreview|null{
-  if(!obj(v)||!exact(v,['orderId','offerId','revision','service','callOutTotalKopecks','currency','arrivalFrom','arrivalTo','expiresAt','roadEtaMinutes','digest'])||
+  if(!obj(v)||!exact(v,['orderId','offerId','revision','service','callOutTotalKopecks','currency','arrivalFrom','arrivalTo','expiresAt','roadEtaMinutes','compensation','digest'])||
     !id(v.orderId)||!id(v.offerId)||!num(v.revision,1)||typeof v.service!=='string'||!services.includes(v.service)||
     !num(v.callOutTotalKopecks,0)||v.currency!=='RUB'||!date(v.arrivalFrom)||!date(v.arrivalTo)||!date(v.expiresAt)||
     !(v.expiresAt<=v.arrivalFrom&&v.arrivalFrom<v.arrivalTo)||!(v.roadEtaMinutes===null||num(v.roadEtaMinutes,1))||
-    typeof v.digest!=='string'||!/^[0-9a-f]{64}$/.test(v.digest))return null;
+    !(v.digest===null||(typeof v.digest==='string'&&/^[0-9a-f]{64}$/.test(v.digest))))return null;
+  if(v.compensation===null){if(v.digest!==null)return null;}
+  else{
+    const c=v.compensation;
+    if(v.digest===null||!obj(c)||!exact(c,['grossCallOutKopecks','performerCommissionKopecks','performerNetCallOutKopecks'])||
+      !num(c.grossCallOutKopecks,0)||!num(c.performerCommissionKopecks,0)||!num(c.performerNetCallOutKopecks,0)||
+      c.grossCallOutKopecks>v.callOutTotalKopecks||c.performerCommissionKopecks>500000||
+      c.grossCallOutKopecks-c.performerCommissionKopecks!==c.performerNetCallOutKopecks)return null;
+  }
   if(expected&&(v.orderId!==expected.orderId||v.offerId!==expected.offerId||v.revision!==expected.revision))return null;
   return v as unknown as GrantPreview;
 }
