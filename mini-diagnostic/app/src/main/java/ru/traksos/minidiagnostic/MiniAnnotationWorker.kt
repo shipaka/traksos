@@ -15,11 +15,13 @@ import androidx.work.WorkerFactory
 import androidx.work.WorkerParameters
 import java.util.concurrent.TimeUnit
 
-internal class MiniAnnotationAndroidStore(context:Context):MiniAnnotationSyncStore {
+internal class MiniAnnotationAndroidStore(context:Context):MiniAnnotationReceiptStore {
     private val c=context.applicationContext
     override fun read(accountId:String)=MiniAnnotationVault.read(c,accountId)
     override fun compareAndSet(accountId:String,revision:String,queue:MiniAnnotationQueueState,
         photos:Map<String,ByteArray>)=MiniAnnotationVault.compareAndSet(c,accountId,revision,queue,photos)
+    override fun compareAndSetAccepted(accountId:String,revision:String,command:MiniAnnotationNext.Append,ackId:String)=
+        MiniAnnotationVault.compareAndSetAccepted(c,accountId,revision,command,ackId)
 }
 
 // No default reflective constructor: the app must explicitly configure a
