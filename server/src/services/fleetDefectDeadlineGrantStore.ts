@@ -102,7 +102,7 @@ export class FleetDefectDeadlineGrantStore{
       const current=await q.one<{id:string}>(`select id from fleet_defect_read_grants
         where membership_id=$1 and ended_at is null for update`,[req.membershipId]);
       if((current?.id??null)!==req.expectedGrantId)throw conflict('defect_grant_revision_changed');
-      if(req.expectedCohortStamp!==undefined&&req.expectedCohortStamp!==defectGrantPreviewStamp(c,current?.id??null))throw conflict('defect_grant_cohort_changed');
+      if(req.expectedCohortStamp!==undefined&&(c.vehicles.length===0||c.vehicles.length>100||req.expectedCohortStamp!==defectGrantPreviewStamp(c,current?.id??null)))throw conflict('defect_grant_cohort_changed');
       const safe:AuthUser={id:actor.id,phone:actor.phone,name:actor.name,roles:[...actor.roles],status:actor.status,owner_id:actor.owner_id};
       if(await approval.approve(q,safe,{...c,vehicles:c.vehicles.map(v=>({...v}))})!==true)throw forbidden();
       if(session!==await readDefectDeadlineSession(q,actor,true))throw forbidden();
