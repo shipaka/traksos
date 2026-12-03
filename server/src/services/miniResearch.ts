@@ -3,6 +3,7 @@ import { z } from 'zod';
 import type { Db } from '../db/index.ts';
 import { bad, forbidden, conflict, parse, HttpError, type Router, type Ctx } from '../http/router.ts';
 import { config } from '../config.ts';
+import { currentMiniPilotArtifact } from '../http/miniPilotArtifact.ts';
 import { registerMiniReview } from './miniResearchReview.ts';
 import { registerMiniDisplayResearch } from './miniDisplayResearch.ts';
 
@@ -61,7 +62,12 @@ export function registerMiniResearch(r:Router,db:Db){
   registerMiniDisplayResearch(r,db,()=>config.sandboxInstance);
   registerMiniReview(r,db,v=>parse(miniEvent,v),()=>miniPublishedRelease(),()=>config.sandboxInstance);
   r.get('/api/mini/release',false,()=>config.sandboxInstance?{available:false}:miniPublishedRelease());
-  r.get('/api/mini/pilot-release',false,()=>config.sandboxInstance?{available:false}:miniPilotRelease());
+  r.get('/api/mini/pilot-release',false,async()=>{
+    if(config.sandboxInstance)return {available:false};
+    // Mounted production channel: fail closed if the exact APK does not exist or is damaged.
+    if(process.env.MINI_PILOT_RELEASE_DIR)return (await currentMiniPilotArtifact())?.metadata??{available:false};
+    return {available:false};
+  });
   r.post('/api/admin/mini-research/keys',['admin'],async()=>{
     if(config.sandboxInstance)throw forbidden('Mini research disabled in sandbox');
     const token=randomBytes(32).toString('hex'),id=randomUUID();

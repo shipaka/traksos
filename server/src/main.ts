@@ -9,6 +9,7 @@ import { createPush } from './providers/push.ts';
 import { MockProvider } from './payments/provider.ts';
 import { PersistentSandboxMockProvider, prepareSandboxMockDb } from './payments/persistentSandboxMock.ts';
 import { staticHandler } from './http/static.ts';
+import { serveMiniPilotDownload } from './http/miniPilotArtifact.ts';
 import { PublicWeatherService } from './services/publicWeather.ts';
 import { attachRealtimeGateway } from './realtime/gateway.ts';
 
@@ -46,6 +47,9 @@ const server = http.createServer((req, res) => {
       res.end(req.method === 'HEAD' ? undefined : '{"available":false}');
     });
     return;
+  }
+  if (p.startsWith('/downloads/mini/pilot/')) {
+    return void serveMiniPilotDownload(req,res,config.sandboxInstance);
   }
   if (p.startsWith('/api/') || req.method !== 'GET' && req.method !== 'HEAD') return void app.handle(req, res);
   return void serveWeb(req, res);
