@@ -4,7 +4,10 @@ import {Field} from '../ui.tsx';
 import {decodeExpenseOrders,expenseAmount,expenseOrderLabel,type ExpenseItem,type ExpensePeriod,type ExpenseOrderOption,type ExpenseOrderPage,type ExpenseOrderCursor} from './performerExpenseView.ts';
 import {allocationRequest,decodeAllocationPreview,type AllocationTarget,type AllocationRequest,type AllocationPreview} from './performerExpenseAllocationView.ts';
 
-export function PerformerExpenseAllocationPanel({item,period,disabled}:{item:ExpenseItem;period:ExpensePeriod;disabled:boolean}){
+import {PerformerExpenseAllocationSave} from './performerExpenseAllocationSave.tsx';
+import type {AllocationCommand} from './performerExpenseAllocationCommand.ts';
+
+export function PerformerExpenseAllocationPanel({item,period,disabled,saveEnabled=false,onCommand}:{item:ExpenseItem;period:ExpensePeriod;disabled:boolean;saveEnabled?:boolean;onCommand?:(c:AllocationCommand)=>void}){
   const [token]=useState(getToken);
   const [expanded,setExpanded]=useState(false);
   const [purpose,setPurpose]=useState<AllocationRequest['purpose']>('shared');
@@ -101,6 +104,7 @@ export function PerformerExpenseAllocationPanel({item,period,disabled}:{item:Exp
         </div>)}
         <div className="sum"><span>Предполагаемое возмещение</span><b>{preview.expectedReimbursementMinor===null?'Неизвестно':expenseAmount(preview.expectedReimbursementMinor)}</b></div>
         <span className="note">Не сохранено. Исходная запись остаётся единственным расходом.</span>
+        {saveEnabled&&request&&onCommand&&<PerformerExpenseAllocationSave request={request} preview={preview} disabled={blocked} onCommand={onCommand}/>}
       </div>}
     </>}
   </div>;
