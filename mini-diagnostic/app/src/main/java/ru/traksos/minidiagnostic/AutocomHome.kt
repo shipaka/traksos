@@ -294,7 +294,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     if (liveInfo) AlertDialog(
         onDismissRequest = { liveInfo = false },
         title = { Text("Чтение ошибок автомобиля") },
-        text = { Text("Активное чтение ЭБУ ещё не подтверждено и недоступно. Сейчас можно проверить Bluetooth и данные изолированного Autocom, либо разобрать ранее записанный диагностический ответ. Данные стенда не являются ошибками КамАЗа.") },
+        text = { Text("Прямое чтение ЭБУ пока недоступно: не подтверждены команды выбора грузового CAN-канала и завершения сеанса для CDP+. Проверка Bluetooth не требует отдельной коробки; сохранённые коды можно расшифровать вручную.") },
         confirmButton = { TextButton(onClick = { liveInfo = false; if (kind == VehicleKind.TRUCK) offlineOpen = true else routeReviewOpen = true }) { Text("Разобрать запись") } },
         dismissButton = { TextButton(onClick = { liveInfo = false }) { Text("Закрыть") } }
     )
@@ -356,7 +356,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 Text((if(adapterKind==option) "✓ " else "")+option.title+" · "+option.transport)
             }
         }
-        Text("Тестовая версия · проверка связи на стенде", style = MaterialTheme.typography.bodyMedium)
+        Text(if (adapterKind == MiniAdapterKind.AUTOCOM) "Тестовая версия · Bluetooth и справочники" else "Тестовая версия · стенд ESP32", style = MaterialTheme.typography.bodyMedium)
         if(adapterKind==MiniAdapterKind.TRAKSOS) {
             Text("Стендовая проверка собственного ESP32 без подключения к автомобилю.")
             OutlinedButton(onClick={ownBenchOpen=true},modifier=Modifier.fillMaxWidth()) { Text("Проверить TrakSOS Mini (BLE)") }
@@ -378,16 +378,13 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 Text((if (selected == device) "✓ " else "") + label)
             }
         }
-        Text("3. Проверка адаптера", fontWeight = FontWeight.Bold)
+        Text("3. Подключение к Autocom", fontWeight = FontWeight.Bold)
+        Text("Для проверки Bluetooth можно использовать адаптер со штатным кабелем и питанием на неподвижном автомобиле. Закройте другие программы диагностики. Команды не отправляются; это не чтение ЭБУ.")
         if (selected == null) Text("Сначала выберите сопряжённый Autocom.", style = MaterialTheme.typography.bodySmall)
-        OutlinedButton(onClick = {
+        Button(onClick = {
             runProbe("link")
-        }, enabled = selected != null && !busy && allowed(), modifier = Modifier.fillMaxWidth()) {
+        }, enabled = selected != null && !busy && allowed(), modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
             Text("Проверить Bluetooth (без команд)")
-        }
-        Button(onClick = { metadataConfirm = true },
-            enabled = selected != null && !busy && allowed(), modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
-            Text("Прочитать данные Autocom (стенд)")
         }
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -416,13 +413,17 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             Text(if (advanced) "Скрыть дополнительные проверки" else "Дополнительные проверки")
         }
         if (advanced) {
+            OutlinedButton(onClick = { metadataConfirm = true },
+                enabled = selected != null && !busy && allowed(), modifier = Modifier.fillMaxWidth()) {
+                Text("Прочитать данные Autocom (изолированный стенд)")
+            }
             OutlinedButton(onClick = { listenConfirm = true },
                 enabled = selected != null && !busy && allowed(), modifier = Modifier.fillMaxWidth()) { Text("Пассивный приём на стенде") }
             OutlinedButton(onClick = { benchOpen = true }, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text("Разбор записанного обмена Autocom") }
         }
         }
         benchState.result?.let { last ->
-            Text("Последняя стендовая проверка: "+last.outcome.title)
+            Text("Последняя проверка: "+last.outcome.title)
             if(adapterKind==MiniAdapterKind.TRAKSOS) Text(last.message)
             Text("Это не открытый сеанс и не подтверждение связи с ЭБУ.")
         }
