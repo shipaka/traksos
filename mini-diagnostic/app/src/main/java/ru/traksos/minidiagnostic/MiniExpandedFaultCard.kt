@@ -18,7 +18,7 @@ import androidx.compose.ui.unit.dp
 @Composable
 internal fun MiniExpandedFaultCard(help:MiniFaultHelp,contextLine:String?=null,
     extra:@Composable ()->Unit={},image:@Composable ()->Unit={},repair:MiniRepairReference?=null,
-    materials:List<MiniRepairMaterial> = emptyList()){
+    materials:List<MiniRepairMaterial> = emptyList(),downloadedKey:MiniRepairKey?=null){
     var expanded by rememberSaveable(help.code,contextLine){mutableStateOf(false)}
     val active=help.status.startsWith("Активная")
     OutlinedCard(onClick={expanded=!expanded},modifier=Modifier.fillMaxWidth(),shape=RoundedCornerShape(16.dp)){
@@ -47,6 +47,7 @@ internal fun MiniExpandedFaultCard(help:MiniFaultHelp,contextLine:String?=null,
                     Text("Что делать дальше",fontWeight=FontWeight.Bold)
                     Text(help.next)
                     MiniRepairDetails(repair,materials)
+                    MiniDownloadedRepairSupplement(downloadedKey,repair)
                     Text("Справка и материалы",fontWeight=FontWeight.Bold)
                     if(help.source!=null)Text(help.source,style=MaterialTheme.typography.bodySmall)
                     else Text("Точная заводская инструкция или схема для этого кода не подключена.",style=MaterialTheme.typography.bodySmall)
@@ -106,7 +107,7 @@ internal fun MiniRepairDetails(repair:MiniRepairReference?,materials:List<MiniRe
     }else{
         Text("Точные контрольные значения и контакты для этой ошибки ещё не внесены.",style=MaterialTheme.typography.bodySmall)
     }
-    val links=(repair?.materials.orEmpty()+materials).distinct()
+    val links=(repair?.materials.orEmpty()+materials).filter{MiniRepairLocal.validUrl(it.url)}.distinctBy{it.url}
     if(links.isNotEmpty()){
         Text("Документы производителя",fontWeight=FontWeight.Bold)
         if(materials.isNotEmpty())Text("Схемы-примеры: сопоставьте число осей, конфигурацию тормозов и маркировку. Не схема именно вашего прицепа.",style=MaterialTheme.typography.bodySmall)
@@ -118,4 +119,22 @@ internal fun MiniRepairDetails(repair:MiniRepairReference?,materials:List<MiniRe
         }
         if(notice.isNotEmpty())Text(notice,style=MaterialTheme.typography.bodySmall)
     }
+}
+
+@Composable
+internal fun MiniDownloadedRepairSupplement(key:MiniRepairKey?,bundled:MiniRepairReference?){
+    if(key==null)return
+    val data by MiniRepairLocal.current.collectAsState()
+    val row=remember(data,key){MiniRepairLocal.find(data,key)}?:return
+    val repair=remember(row){MiniRepairLocal.help(row)}
+    HorizontalDivider()
+    Text("Дополнение из загруженной базы · версия "+data!!.release.version,fontWeight=FontWeight.Bold)
+    Text("Исследовательская запись. Не заменяет заводскую инструкцию и не подтверждает применимость.",style=MaterialTheme.typography.bodySmall)
+    Text(row.getString("description"))
+    if(repair!=null&&repair!=bundled){
+        Text("При расхождении данных сверяйте точную редакцию оригинального руководства.",style=MaterialTheme.typography.bodySmall)
+        MiniRepairDetails(repair)
+    }else if(repair==null)Text("Расширенная инструкция ещё не внесена.")
+    else Text("Дополнение совпадает со встроенной справкой.",style=MaterialTheme.typography.bodySmall)
+    Text(row.getString("source"),style=MaterialTheme.typography.bodySmall)
 }

@@ -19,12 +19,14 @@ internal fun MiniRepairDownloadPanel(enabled:Boolean){
     if(!BuildConfig.MINI_PILOT_BUILD)return
     val c=LocalContext.current
     val scope=rememberCoroutineScope()
-    var data by remember{mutableStateOf<MiniRepairDownloaded?>(null)}
+    val data by MiniRepairLocal.current.collectAsState()
+    var saved by remember{mutableStateOf(false)}
+    var rememberKey by remember{mutableStateOf(false)}
     var token by remember{mutableStateOf("")}
     var busy by remember{mutableStateOf(false)}
     var note by remember{mutableStateOf("")}
     var open by remember{mutableStateOf(false)}
-    LaunchedEffect(Unit){data=withContext(Dispatchers.IO){MiniRepairDownload.read(c)}}
+    LaunchedEffect(Unit){withContext(Dispatchers.IO){MiniRepairLocal.refresh(c)};saved=withContext(Dispatchers.IO){MiniRepairCredential.read(c)!=null}}
     OutlinedCard(Modifier.fillMaxWidth()){
         Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
             Text("Обновление технической базы",style=MaterialTheme.typography.titleMedium)
@@ -34,15 +36,22 @@ internal fun MiniRepairDownloadPanel(enabled:Boolean){
                 Text("Ключ только для загрузки пилотного справочника. Не активирует приложение и не отправляет историю.")
                 OutlinedTextField(token,{if(it.length<=64)token=it},label={Text("Ключ загрузки")},singleLine=true,
                     visualTransformation=PasswordVisualTransformation(),enabled=!busy,modifier=Modifier.fillMaxWidth())
+                if(!saved)Row(verticalAlignment=androidx.compose.ui.Alignment.CenterVertically){Checkbox(checked=rememberKey,onCheckedChange={rememberKey=it},enabled=!busy);Text("Запомнить ключ на этом телефоне")}
+                else Text("Ключ сохранён в защищённом хранилище.")
                 Button(onClick={
-                    val key=token;token="";busy=true;note=""
+                    val entered=token;val persist=rememberKey;token="";busy=true;note=""
                     scope.launch{try{
-                        note=withContext(Dispatchers.IO){MiniRepairDownload.update(c,key)}
-                        data=withContext(Dispatchers.IO){MiniRepairDownload.read(c)}
+                        note=withContext(Dispatchers.IO){
+                            val key=entered.takeIf{it.isNotBlank()}?:requireNotNull(MiniRepairCredential.read(c))
+                            val result=MiniRepairLocal.update(c,key)
+                            if(persist&&entered.isNotBlank()&&!MiniRepairCredential.save(c,key))result+" · ключ не сохранён" else result
+                        }
+                        saved=withContext(Dispatchers.IO){MiniRepairCredential.read(c)!=null}
                     }catch(e:CancellationException){throw e}
                     catch(_:Exception){note="Пакет не установлен. Проверьте ключ, сеть и подпись; прежняя база сохранена."}
                     finally{busy=false}}
-                },enabled=enabled&&!busy&&token.matches(Regex("[a-f0-9]{64}")),modifier=Modifier.fillMaxWidth()){Text("Обновить справочник")}
+                },enabled=enabled&&!busy&&(token.matches(Regex("[a-f0-9]{64}"))||(saved&&token.isEmpty())),modifier=Modifier.fillMaxWidth()){Text("Обновить справочник")}
+                if(saved)TextButton(onClick={busy=true;scope.launch{try{val ok=withContext(Dispatchers.IO){MiniRepairCredential.clear(c)};saved=withContext(Dispatchers.IO){MiniRepairCredential.read(c)!=null};note=if(ok)"Ключ удалён"else"Не удалось удалить ключ"}finally{busy=false}}},enabled=!busy){Text("Забыть ключ")}
             }
             if(busy)LinearProgressIndicator(Modifier.fillMaxWidth())
             if(note.isNotEmpty())Text(note)
@@ -77,12 +86,7 @@ private fun DownloadedRepairLookup(data:MiniRepairDownloaded,onClose:()->Unit){
             },enabled=!busy&&family.isNotBlank()&&code.isNotBlank()){Text("Найти")}
             if(searched&&matches.isEmpty())Text("Нет точного совпадения.")
             matches.take(25).forEach{row->
-                val h=row.optJSONObject("repair")
-                val repair=h?.let{
-                    fun strings(field:String)=it.getJSONArray(field).let{a->List(a.length()){i->a.getString(i)}}
-                    MiniRepairReference(it.getString("scope"),it.getString("location"),strings("checks"),strings("measurements"),
-                        if(it.isNull("wiring"))null else it.getString("wiring"),emptyList(),it.getBoolean("originalPageReviewed"))
-                }
+                val repair=MiniRepairLocal.help(row)
                 MiniExpandedFaultCard(MiniFaultHelp(row.getString("code"),row.getString("family"),row.getString("description"),
                     "Справочная запись из подписанного пилотного пакета.","Сверьте установленный ЭБУ и заводское руководство.",
                     row.getString("source"),"Исследовательская справка · "+row.getString("format")),repair=repair)

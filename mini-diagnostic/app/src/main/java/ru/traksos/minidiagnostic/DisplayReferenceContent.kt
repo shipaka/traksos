@@ -99,12 +99,14 @@ fun DisplayReferenceContent(targetId:String?=null) {
                             DisplayBatchStatus.PARTIAL_FIELDS->Text("Только отдельные поля")
                             DisplayBatchStatus.NOT_FOUND->Text("Нет расшифровки в этой редакции",color=MaterialTheme.colorScheme.error)
                         }
+                        if(row.lookup==null&&!batch.outsideSelectedFamily)MiniDownloadedRepairSupplement(MiniRepairKey.display(e,row.code),null)
                         row.lookup?.let{r->
                             MiniExpandedFaultCard(MiniFaultHelp(row.code,r.component?:"Компонент не определён",r.condition?:"Характер не определён",
                                 "Ручной справочный результат; точная причина требует проверки.",
                                 "Сверьте маркировку и руководство установленного блока; не заменяйте детали по одному коду.",
                                 r.source,"Справка · статус не установлен"),
                                 repair=if(r.exactPair&&!batch.outsideSelectedFamily)MiniFullRepairCatalog.display(e,row.code) else null,
+                                downloadedKey=if(r.exactPair&&!batch.outsideSelectedFamily)MiniRepairKey.display(e,row.code)else null,
                                 materials=if(!batch.outsideSelectedFamily&&e in suggested)MiniRepairCatalog.modelMaterials(targetId) else emptyList())
                         }
                     }
@@ -117,13 +119,15 @@ fun DisplayReferenceContent(targetId:String?=null) {
             label={ Text(placeholder) },singleLine=true)
         val r=DisplayReferenceLookup.find(e,code)
         if(code.isNotBlank()) {
-            if(r==null) Text("Совпадение не найдено. Не переносите коды из другой системы.",color=MaterialTheme.colorScheme.error)
+            if(r==null){Text("Совпадение во встроенной базе не найдено.",color=MaterialTheme.colorScheme.error)
+                if(target==null||e in suggested)MiniDownloadedRepairSupplement(MiniRepairKey.display(e,code),null)}
             else {
                 MiniExpandedFaultCard(MiniFaultHelp(code,r.component?:"Компонент не найден",r.condition?:"Тип неисправности не найден",
                     "Описание из выбранной редакции; оно не доказывает текущую причину поломки.",
                     "Сверьте маркировку и руководство именно вашего блока. Тормозную систему проверяет специалист.",
                     r.source,"Ручной поиск · статус не установлен"),
                     repair=if(r.exactPair&&(target==null||e in suggested))MiniFullRepairCatalog.display(e,code) else null,
+                    downloadedKey=if(r.exactPair&&(target==null||e in suggested))MiniRepairKey.display(e,code)else null,
                     materials=if(e in suggested)MiniRepairCatalog.modelMaterials(targetId)else emptyList(),
                     image={if(target!=null&&e in suggested)ModelPhoto(target,Modifier.fillMaxWidth().height(126.dp))})
                 if(!r.exactPair) Text("Справочная информация ограничена указанными полями; точная причина неисправности не установлена.")

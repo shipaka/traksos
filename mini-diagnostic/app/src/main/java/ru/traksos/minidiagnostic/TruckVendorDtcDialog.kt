@@ -43,13 +43,14 @@ fun TruckVendorDtcDialog(onClose:()->Unit) {
                     label={Text("SID из исходного отчёта")},singleLine=true)
                 if(ready) {
                     val hit=TruckVendorDtcCatalog.lookup(selected,n!!,m!!,if(needsSid)s else null)
-                    if(hit==null)Text("Точного сочетания нет в справочнике.")
+                    val downloadKey=MiniRepairKey.truck(selected,n!!,m!!,if(needsSid)s else null)
+                    if(hit==null){Text("Точного сочетания нет во встроенном справочнике.");MiniDownloadedRepairSupplement(downloadKey,null)}
                     else {
                         val base=MiniFaultPresentation.j1939(n!!,m!!)
                         MiniExpandedFaultCard(base.copy(title=selected.title,meaning=hit.description,
                             plain="Это описание из выбранного справочника. Проверьте точную модель и ревизию блока; код не доказывает причину поломки.",
                             source=selected.scope+" Источник: "+selected.source,status="Ручной поиск · статус не установлен"),
-                            repair=MiniFullRepairCatalog.truck(selected,n!!,m!!,if(needsSid)s else null))
+                            repair=MiniFullRepairCatalog.truck(selected,n!!,m!!,if(needsSid)s else null),downloadedKey=downloadKey)
                     }
                 } else Text("Введите полный код; не угадывайте недостающие поля.")
                 Text("Источник: "+selected.source,style=MaterialTheme.typography.bodySmall)

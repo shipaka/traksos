@@ -44,6 +44,7 @@ class MainActivity : ComponentActivity() {
         MiniPrivateHistory.schedule(applicationContext)
         MiniPilotUpdate.schedule(applicationContext)
         setContent {
+            LaunchedEffect(Unit){withContext(Dispatchers.IO){MiniRepairLocal.refresh(applicationContext)}}
             MaterialTheme(colorScheme = darkColorScheme(primary = Orange, background = Graphite,
                 surface = Panel, onSurface = Color.White, onBackground = Color.White, error = Red)) {
                 Surface(color = Graphite, modifier = Modifier.fillMaxSize()) {
@@ -344,6 +345,7 @@ private fun ReportContent(report:DemoReport) {
                 if(fault.active)"Активная · ДЕМО" else "Сохранённая · ДЕМО")
             MiniExpandedFaultCard(help,report.maker+" · "+report.model,
                 repair=if(fault.reference)MiniFullRepairCatalog.displayForTarget(report.targetId,fault.code,fault.component,fault.description)else null,
+                downloadedKey=if(fault.reference)MiniRepairKey.forTarget(report.targetId,fault.code,fault.component,fault.description)else null,
                 materials=MiniRepairCatalog.modelMaterials(report.targetId),image={
                 CoverageRoadmap.byId(report.targetId)?.let{
                     ModelPhoto(it,Modifier.fillMaxWidth().height(126.dp))

@@ -41,8 +41,9 @@ internal object MiniRepairDownload {
             previous?.let{require(compareValuesBy(it,current,{v->v.first},{v->v.second},{v->v.third})<0)}
             previous=current
             require(row.getString("description").length in 1..8192&&row.getString("scope").length in 1..8192)
-            require(row.has("repair"))
+            require(MiniRepairLocal.validUrl(row.getString("source"))&&row.has("repair"))
             if(!row.isNull("repair")){
+                require(format !in MiniRepairKey.partial&&family!="bulletin:MAN_FFR_DISPLAY_TYPE")
                 val h=row.getJSONObject("repair")
                 require(h.getString("location").length in 1..8192&&h.getString("scope").length in 1..8192)
                 for(field in listOf("checks","measurements")){
@@ -51,7 +52,13 @@ internal object MiniRepairDownload {
                 }
                 require(h.opt("originalPageReviewed") is Boolean)
                 require(h.isNull("wiring")||h.getString("wiring").length in 1..8192)
-                require(h.getJSONArray("materials").length()<=16)
+                val materials=h.getJSONArray("materials")
+                require(materials.length()<=16)
+                val urls=mutableSetOf<String>()
+                for(j in 0 until materials.length()){
+                    val item=materials.getJSONObject(j);val url=item.getString("url")
+                    require(item.getString("title").length in 1..512&&MiniRepairLocal.validUrl(url)&&urls.add(url))
+                }
             }
         }
         return MiniRepairDownloaded(r,rows)
