@@ -29,7 +29,7 @@ export const privateReport=z.object({
   location:z.object({lat:z.number().min(-90).max(90),lon:z.number().min(-180).max(180),
     capturedAt:z.number().int().min(0).max(4102444800000),accuracyM:z.number().min(0).max(100000)}).strict().nullable()
 }).strict().superRefine((v,ctx)=>{
-  if(v.diagnosticEvidence&&!validOfflineEvidence(v.diagnosticEvidence,v.observedAt,v.format))
+  if(v.diagnosticEvidence&&(v.outcome!=='DECODED'||!validOfflineEvidence(v.diagnosticEvidence,v.observedAt,v.format)))
     ctx.addIssue({code:z.ZodIssueCode.custom,message:'Invalid structured offline evidence'});
   const allowed=v.route==='TRUCK_PORT'||(v.route==='TRAILER_FRONT'&&['UDS','UDS_IDENTITY','UDS_ISOTP','CAN_ENVELOPE_UDS','CAN_WINDOW_UDS','UNKNOWN'].includes(v.format))||
     (v.route==='TRAILER_DIRECT'&&['UDS','UDS_IDENTITY','UDS_ISOTP','CAN_ENVELOPE_UDS','CAN_WINDOW_UDS','KWP','KWP_TRACE','KWP_PASSIVE','UNKNOWN'].includes(v.format))||
