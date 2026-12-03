@@ -16,7 +16,10 @@ export type DistantBookingPlanResult=
   | {kind:'blocked';reason:DistantExecutionState|'plan_missing_or_changed'|'calendar_conflict'|'schedule_conflict'}
   | {kind:'plan_for_review';span:DistantBookingSpan;checkedAt:string};
 
-const blocked=(reason:Extract<DistantBookingPlanResult,{kind:'blocked'}>['reason']):DistantBookingPlanResult=>({kind:'blocked',reason});
+export type DistantLockedBookingPlanResult=Exclude<DistantBookingPlanResult,{kind:'plan_for_review'}>|
+  {kind:'plan_for_review';span:DistantBookingSpan;checkedAt:string;terms:DistantOfferTerms};
+
+const blocked=(reason:Extract<DistantBookingPlanResult,{kind:'blocked'}>['reason']):Extract<DistantBookingPlanResult,{kind:'blocked'}>=>({kind:'blocked',reason});
 
 /** Internal review only. Never inserts a reservation or changes the order.
  * Existing calendar hides no_performer; do not make a confirmed but invisible
@@ -26,7 +29,12 @@ export class SosDistantBookingPlan {
     private readonly planner:DistantBookingPlanner,private readonly existing:DistantExistingAvailability){}
   async inspect(actor:DistantExecutionActor,orderId:string):Promise<DistantBookingPlanResult>{
     if(this.db.driver!=='pg')throw conflict('distant_unavailable','Раздел недоступен');
-    return this.db.tx<DistantBookingPlanResult>(async q=>{
+    const result=await this.db.tx(q=>this.inspectLocked(q,actor,orderId));
+    return result.kind==='blocked'?result:{kind:result.kind,span:result.span,checkedAt:result.checkedAt};
+  }
+  /** Same transaction only; never expose terms as a booking authorization. */
+  async inspectLocked(q:Queryable,actor:DistantExecutionActor,orderId:string):Promise<DistantLockedBookingPlanResult>{
+    if(this.db.driver!=='pg')throw conflict('distant_unavailable','Раздел недоступен');
       const proof=await this.readiness.inspectLocked(q,actor,orderId);
       if(proof.state!=='ready_for_review')return blocked(proof.state);
       if(!proof.terms)return blocked('plan_missing_or_changed');
@@ -53,7 +61,6 @@ export class SosDistantBookingPlan {
       const finalClock=await q.one<{now:Date}>('select clock_timestamp() as now');
       if(!finalClock||!buildDistantBookingSpan(t,raw,new Date(finalClock.now)))
         return blocked('plan_missing_or_changed');
-      return {kind:'plan_for_review',span,checkedAt:new Date(finalClock.now).toISOString()};
-    });
+      return {kind:'plan_for_review',span,checkedAt:new Date(finalClock.now).toISOString(),terms:t};
   }
 }
