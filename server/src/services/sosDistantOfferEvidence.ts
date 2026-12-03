@@ -49,6 +49,8 @@ export function createDistantOfferAuthority(sources:DistantEvidenceSources):Dist
           and c.consented_at<=clock_timestamp()
           and not exists(select 1 from sos_distant_performer_withdrawals w
             where w.offer_id=c.offer_id and w.revision=c.revision)
+          and not exists(select 1 from sos_distant_performer_grants g
+            where g.offer_id=c.offer_id and g.revision=c.revision and g.revoked_at is not null)
         for share of c`,[terms.orderId,terms.performerId,terms.offerId,terms.revision]);
       const exact=parseDistantOfferTerms(receipt?.terms);
       if(!exact.success||JSON.stringify(exact.data)!==JSON.stringify(terms))return denied;
