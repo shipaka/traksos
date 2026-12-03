@@ -22,6 +22,8 @@ import { financeGuide, type FinanceRole } from './domain/economicsGuide.ts';
 import { techBaseAudience, techBaseForRoles } from './domain/techbase.ts';
 import { registerTechBaseDtcRoutes } from './http/techBaseDtcRoutes.ts';
 import { ProfilesService } from './services/profiles.ts';
+import { registerPerformerLedgerRoutes } from './http/performerLedgerRoutes.ts';
+import { registerPerformerExpenseRoutes } from './http/performerExpenseRoutes.ts';
 import { OrdersService } from './services/orders.ts';
 import { OrderPhotosService } from './services/orderPhotos.ts';
 import { EcuHandoffService } from './services/ecuHandoff.ts';
@@ -93,6 +95,8 @@ export interface Deps {
   now?: () => Date;
   /** Server-controlled route ETA, never supplied by a performer or a client. */
   verifiedRoadEta?: VerifiedRoadEta;
+  /** Explicit experimental opt-in; production composition leaves this unset. */
+  performerExpensesEnabled?: boolean;
   /** Explicit isolated application opt-in; production entrypoint remains disabled. */
   stoRepairRevisionsEnabled?: boolean;
   /** Isolated PostgreSQL pilot only; no production caller enables this. */
@@ -776,6 +780,8 @@ export function createApp(d: Deps) {
     }), c.body));
   });
   r.get('/api/performer/ledger', performerRoles, (c: AuthedCtx) => profiles.ledger(c.user.id));
+  registerPerformerLedgerRoutes(r, d.db);
+  registerPerformerExpenseRoutes(r, d.db, d.performerExpensesEnabled === true);
   r.post('/api/performer/line', performerRoles, async (c: AuthedCtx) => {
     const b = parse(z.object({
       lineStatus: z.enum(['online', 'on_call', 'busy', 'offline']).optional(), busyUntil: z.string().datetime().nullish(), paused: z.boolean().optional(),
