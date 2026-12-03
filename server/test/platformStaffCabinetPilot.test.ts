@@ -53,19 +53,33 @@ test('platform owner assigns separate staff workspaces without global roles; liv
     ok(await api('POST',root+'/'+ic.id+'/accept',c,{}));
     const directory=ok(await api('GET',root+'/manage?state=active&role=accountant',owner));
     assert.deepEqual(directory.items.map((row:any)=>row.id),[ia.id]);
-    assert.deepEqual(Object.keys(directory.items[0]).sort(),['acceptedAt','endedAt','expiresAt','id','invitedAt','name','role','state'].sort());
+    assert.deepEqual(Object.keys(directory.items[0]).sort(),['acceptedAt','endedAt','expiresAt','id','invitedAt','name','role','state','access'].sort());
     assert.equal(directory.nextCursor,null);
+    assert.equal(directory.items[0].access,'eligible');
     const summaryPath=root+'/manage/summary';
     const historyPath=(id:string)=>root+'/manage/'+id+'/history';
     const summary=ok(await api('GET',summaryPath,owner));
-    assert.deepEqual(summary.roles.map((row:any)=>[row.role,row.active,row.invited,row.expired,row.ended]),
-      [['accountant','1','0','0','0'],['advertiser','1','0','0','0'],['analyst','1','0','0','0']]);
+    assert.deepEqual(summary.roles.map((row:any)=>[row.role,row.active,row.blocked,row.invited,row.expired,row.ended]),
+      [['accountant','1','0','0','0','0'],['advertiser','1','0','0','0','0'],['analyst','1','0','0','0','0']]);
     assert.equal((await api('GET',summaryPath,a)).status,403);
     assert.equal((await api('GET',historyPath(ia.id),a)).status,403);
     assert.equal((await api('GET',historyPath(ia.id),stranger)).status,403);
     assert.equal((await api('GET',historyPath('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'),owner)).status,404);
     assert.equal((await api('GET',summaryPath+'?role=accountant',owner)).status,400);
     assert.equal((await api('GET',historyPath(ia.id)+'?raw=1',owner)).status,400);
+    // The existing eligibility policy disallows pending deletion, without
+    // ending the assignment or granting a different role.
+    await t.db.query('update users set delete_requested_at=clock_timestamp() where id=$1',[a.id]);
+    const blockedPage=ok(await api('GET',root+'/manage?state=blocked&role=accountant',owner));
+    assert.deepEqual(blockedPage.items.map((row:any)=>[row.id,row.state,row.access]),[[ia.id,'active','blocked']]);
+    assert.deepEqual(ok(await api('GET',summaryPath,owner)).roles.find((r:any)=>r.role==='accountant'),
+      {role:'accountant',active:'1',blocked:'1',invited:'0',expired:'0',ended:'0'});
+    assert.equal(ok(await api('GET',root,a)).assignments.length,0);
+    assert.equal((await api('GET',root+'/'+ia.id+'/report/accountant',a)).status,403);
+    assert.equal((await api('GET',root+'/manage?state=blocked',stranger)).status,403);
+    await t.db.query('update users set delete_requested_at=null where id=$1',[a.id]);
+    assert.equal(ok(await api('GET',root+'/manage?state=blocked',owner)).items.length,0);
+    assert.equal(ok(await api('GET',root+'/manage?state=active&role=accountant',owner)).items[0].access,'eligible');
     const acceptedHistory=ok(await api('GET',historyPath(ia.id),owner));
     assert.equal(acceptedHistory.assignmentId,ia.id);
     assert.equal(acceptedHistory.role,'accountant');
@@ -102,7 +116,7 @@ test('platform owner assigns separate staff workspaces without global roles; liv
     assert.equal(declinedHistory.coverage,'complete');
     assert.deepEqual(declinedHistory.events.map((e:any)=>[e.type,e.actor]),[['invited','owner'],['ended','employee']]);
     const afterDecline=ok(await api('GET',summaryPath,owner)).roles.find((r:any)=>r.role==='advertiser');
-    assert.deepEqual(afterDecline,{role:'advertiser',active:'1',invited:'0',expired:'0',ended:'2'});
+    assert.deepEqual(afterDecline,{role:'advertiser',active:'1',blocked:'0',invited:'0',expired:'0',ended:'2'});
     await t.db.query("insert into ledger_entries(account,amount,kind,created_at) values ('platform',12345,'fee',(date_trunc('month',clock_timestamp() at time zone 'UTC') at time zone 'UTC')-interval '1 day')");
     const financial=ok(await api('GET',root+'/'+ia.id+'/report/accountant',a));
     assert.equal(financial.data.platformNet,'12345');
