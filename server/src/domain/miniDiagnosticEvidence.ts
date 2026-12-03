@@ -75,3 +75,35 @@ export function validOfflineEvidence(v:MiniDiagnosticEvidence,observedAt:number,
  return v.events.every(e=>e.kind==='READ'&&['COMPLETE','PARTIAL'].includes(e.result)&&e.faults.every(f=>f.code.format===expected && f.ecuFirstAt===undefined && f.ecuLastAt===undefined)&&
   (format!=='J1939_DM1'||e.scope==='ACTIVE')&&(format!=='J1939_DM2'||e.scope==='STORED'));
 }
+
+// This view is restricted by the caller to one authorized asset/order and the
+// viewer's own reports. Grouping by *declared* context is only a comparison
+// aid, not proof of an installed ECU's identity (especially missing bus/serial).
+export const MINI_HISTORY_WINDOW=100;
+export type MiniHistoryRow={id:string,observed_at:Date|string,route:string,evidence:unknown};
+export function buildMiniHistoryWindow(rows:ReadonlyArray<MiniHistoryRow>){
+ const window=rows.slice(0,MINI_HISTORY_WINDOW);
+ const groups=new Map<string,{context:{route:string,system:string,protocol:string,address:string|null,bus:string|null,part:string|null},rows:{id:string,evidence:MiniDiagnosticEvidence}[]}>();
+ let skipped=0;
+ for(const row of window){
+  const decoded=miniDiagnosticEvidence.safeParse(row.evidence);
+  if(!decoded.success||decoded.data.source!=='MANUAL_IMPORT'){skipped++;continue;}
+  const e=decoded.data;
+  const context={route:row.route,system:e.ecu.system,protocol:e.ecu.protocol,address:e.ecu.address??null,bus:e.ecu.bus??null,part:e.ecu.part??null};
+  // Separate changed hardware/software/serial. Do not send serial in the summary.
+  const key=JSON.stringify([context,e.ecu.manufacturer??null,e.ecu.hardware??null,e.ecu.software??null,e.ecu.serial??null]);
+  const group=groups.get(key)??{context,rows:[]};
+  group.rows.push({id:row.id,evidence:e});groups.set(key,group);
+ }
+ return {
+  source:'MANUAL_IMPORT' as const,identity:'DECLARED_CONTEXT_ONLY' as const,
+  scannedReports:window.length,skippedReports:skipped,windowLimit:MINI_HISTORY_WINDOW,truncated:rows.length>MINI_HISTORY_WINDOW,
+  newestObservedAt:window[0]?new Date(window[0].observed_at).toISOString():null,
+  oldestObservedAt:window.at(-1)?new Date(window.at(-1)!.observed_at).toISOString():null,
+  groupCount:groups.size,
+  groups:[...groups.values()].slice(0,20).map(g=>{
+   const codes=summarizeMiniDiagnosticReads(g.rows,'MANUAL_IMPORT');
+   return {context:g.context,reportCount:g.rows.length,codeCount:codes.length,codes:codes.slice(0,50)};
+  })
+ };
+}
