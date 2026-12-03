@@ -49,6 +49,7 @@ internal fun MiniAnnotationLocalPanel(accountId:String,reportId:String,enabled:B
         var observedAt by remember{mutableLongStateOf(System.currentTimeMillis())}
         var result by remember{mutableStateOf<MiniLocalResult?>(null)}
         var message by remember{mutableStateOf("")}
+        var enrolled by remember{mutableStateOf(false)}
         var busy by remember{mutableStateOf(false)}
         var frozen by remember{mutableStateOf(false)}
         val alive=remember{java.util.concurrent.atomic.AtomicBoolean(true)}
@@ -62,7 +63,7 @@ internal fun MiniAnnotationLocalPanel(accountId:String,reportId:String,enabled:B
             scope.launch{
                 try{
                     val r=withContext(Dispatchers.IO){capture.status(accountId,reportId)}
-                    if(visible()){result=r;message=localLabel(r.code)}
+                    if(visible()){result=r;message=localLabel(r.code);enrolled=r.observed}
                 }finally{busy=false}
             }
         }
@@ -96,15 +97,12 @@ internal fun MiniAnnotationLocalPanel(accountId:String,reportId:String,enabled:B
                         busy=true;scope.launch{
                             try{
                                 val next=withContext(Dispatchers.IO){capture.enroll(accountId,reportId)}
-                                if(visible()){result=next;message=localLabel(next.code)}
+                                if(visible()){result=next;message=localLabel(next.code);enrolled=next.observed}
                             }finally{busy=false}
                         }
                     }){Text("Настроить защищённое хранилище")}
                 }
-                val ready=r?.code in setOf(MiniLocalCode.READY,MiniLocalCode.ENROLLED,MiniLocalCode.QUEUED,
-                    MiniLocalCode.ALREADY_QUEUED,MiniLocalCode.RESUMED,MiniLocalCode.NOTHING_TO_RESUME,
-                    MiniLocalCode.INVALID,MiniLocalCode.CONFLICT,MiniLocalCode.CAPACITY,MiniLocalCode.BUSY,
-                    MiniLocalCode.STORAGE_FAILURE)
+                val ready=enrolled&&r?.code !in setOf(MiniLocalCode.NOT_ENROLLED,MiniLocalCode.INACTIVE,MiniLocalCode.WRONG_REPORT)
                 if(ready){
                     OutlinedTextField(comment,{if(it.length<=2000)comment=it},enabled=!busy&&!frozen,
                         label={Text("Комментарий")},modifier=Modifier.fillMaxWidth(),minLines=2,maxLines=5)
@@ -141,7 +139,7 @@ internal fun MiniAnnotationLocalPanel(accountId:String,reportId:String,enabled:B
                         }
                     }){Text(if(frozen)"Повторить сохранение" else "Сохранить на устройстве")}
                 }
-                if(r!=null){
+                if(r!=null&&r.observed){
                     Text("Ожидают обработки для отчёта: ${r.rows.size}. Всего в очереди: ${r.totalPending}.")
                     for((index,row) in r.rows.withIndex()){
                         Text("Дополнение ${index+1} · фото подтверждено: ${row.uploadedCount}/${row.photoCount}")
