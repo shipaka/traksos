@@ -4,6 +4,7 @@ import {bad,parse,type Router,type AuthedCtx} from './router.ts';
 import {parseStaffDirectoryQuery} from '../domain/platformStaffDirectoryQuery.ts';
 import {PlatformStaffCabinetPilot} from '../services/platformStaffCabinetPilot.ts';
 import {bindStaffSession} from '../services/platformStaffSession.ts';
+import {parseStaffLedgerWindow} from '../services/platformStaffLedgerDaily.ts';
 type Live={live(ids:string[],event:Record<string,unknown>):void};
 const role=z.enum(['accountant','analyst','advertiser']);
 const id=z.string().uuid();
@@ -34,6 +35,7 @@ export function registerPlatformStaffCabinetPilotRoutes(r:Router,db:Db,requested
     const out=await service.end(actor(c),parse(id,c.params.id));signal(c.user.id,out.recipientId);return {ended:true};
   });
   r.get(root+'/:id/report/accountant/ledger',true,(c:AuthedCtx)=>{noQuery(c);return service.accountantLedger(actor(c),parse(id,c.params.id));});
+  r.get(root+'/:id/report/accountant/ledger-daily/:window',true,(c:AuthedCtx)=>{noQuery(c);return service.accountantLedgerDaily(actor(c),parse(id,c.params.id),parseStaffLedgerWindow(c.params.window));});
   r.get(root+'/:id/report/:role',true,(c:AuthedCtx)=>{noQuery(c);return service.report(actor(c),parse(id,c.params.id),parse(role,c.params.role));});
   return true;
 }
