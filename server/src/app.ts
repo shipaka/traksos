@@ -53,6 +53,7 @@ import { PublicPartnerMap } from './services/publicPartnerMap.ts';
 import { FleetService } from './services/fleet.ts';
 import { registerFleetStaffPilotRoutes } from './http/fleetStaffPilotRoutes.ts';
 import { registerPlatformStaffCabinetPilotRoutes } from './http/platformStaffCabinetPilotRoutes.ts';
+import {platformStaffRoute,checkPlatformStaffIngress,checkPlatformStaffBody,PLATFORM_STAFF_BODY_LIMIT} from './http/platformStaffIngress.ts';
 import { clientCalendar, performerCalendar } from './services/clientCalendar.ts';
 import { VehicleServiceRequests } from './services/vehicleServiceRequests.ts';
 import { PartnerFinance } from './services/partnerFinance.ts';
@@ -1916,10 +1917,13 @@ export function createApp(d: Deps) {
     try {
       const m = r.match(req.method ?? 'GET', url.pathname);
       if (!m) throw notFound('Нет такого адреса');
-      const limit = url.pathname === '/api/mini/private-reports' ? 500000 : url.pathname === '/api/mini/research/events' ? 4096 : url.pathname === '/api/performer/documents' || /^\/api\/insurance\/requests\/[^/]+\/policy$/.test(url.pathname)
+      const staffRoute=platformStaffPilotEnabled?platformStaffRoute(url.pathname):null;
+      if(staffRoute)checkPlatformStaffIngress(req,url,staffRoute);
+      const limit = staffRoute ? PLATFORM_STAFF_BODY_LIMIT : url.pathname === '/api/mini/private-reports' ? 500000 : url.pathname === '/api/mini/research/events' ? 4096 : url.pathname === '/api/performer/documents' || /^\/api\/insurance\/requests\/[^/]+\/policy$/.test(url.pathname)
         ? 8_000_000 : /^\/api\/orders\/[^/]+\/photos$/.test(url.pathname)
           ? 2_200_000 : 1_000_000;
       const rawBody = ['POST', 'PUT', 'PATCH'].includes(req.method!) ? await readBody(req, limit) : '';
+      if(staffRoute)checkPlatformStaffBody(staffRoute,rawBody);
       let body: any = {};
       if (rawBody) {
         try { body = JSON.parse(rawBody); } catch { throw bad('bad_json', 'Тело запроса — JSON'); }
