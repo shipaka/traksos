@@ -4,6 +4,7 @@ import type { Db, Queryable } from '../db/index.ts';
 import { bad, conflict, forbidden, notFound, parse, HttpError, type Router, type Ctx, type AuthedCtx } from '../http/router.ts';
 import { config } from '../config.ts';
 import { registerMiniSharing } from './miniSharing.ts';
+import {miniDiagnosticEvidence,validOfflineEvidence} from '../domain/miniDiagnosticEvidence.ts';
 import { registerTrailers,listTrailers,accessibleTrailer } from './garageTrailers.ts';
 
 const digest=(token:string)=>createHash('sha256').update(token).digest('hex');
@@ -22,11 +23,14 @@ export const privateReport=z.object({
   origin:z.enum(['UNKNOWN','TRAKSOS','AUTOCOM']),
   outcome:z.enum(['DECODED','PARTIAL','REJECTED','UNRECOGNIZED']),
   kind:z.literal('OFFLINE_IMPORT'),
+  diagnosticEvidence:miniDiagnosticEvidence.optional(),
   details:z.array(z.string().max(8192)).max(2048),
   apkVersion:z.number().int().min(1).max(2147483647),
   location:z.object({lat:z.number().min(-90).max(90),lon:z.number().min(-180).max(180),
     capturedAt:z.number().int().min(0).max(4102444800000),accuracyM:z.number().min(0).max(100000)}).strict().nullable()
 }).strict().superRefine((v,ctx)=>{
+  if(v.diagnosticEvidence&&!validOfflineEvidence(v.diagnosticEvidence,v.observedAt,v.format))
+    ctx.addIssue({code:z.ZodIssueCode.custom,message:'Invalid structured offline evidence'});
   const allowed=v.route==='TRUCK_PORT'||(v.route==='TRAILER_FRONT'&&['UDS','UDS_IDENTITY','UDS_ISOTP','CAN_ENVELOPE_UDS','CAN_WINDOW_UDS','UNKNOWN'].includes(v.format))||
     (v.route==='TRAILER_DIRECT'&&['UDS','UDS_IDENTITY','UDS_ISOTP','CAN_ENVELOPE_UDS','CAN_WINDOW_UDS','KWP','KWP_TRACE','KWP_PASSIVE','UNKNOWN'].includes(v.format))||
     (v.route==='TRAILER_SIDE'&&['UDS','UDS_IDENTITY','KWP','KWP_TRACE','KWP_PASSIVE','UNKNOWN'].includes(v.format))||
