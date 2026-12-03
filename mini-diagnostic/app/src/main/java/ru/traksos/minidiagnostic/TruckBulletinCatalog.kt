@@ -6,6 +6,8 @@ enum class BulletinFamily(val title: String, val scope: String) {
     VOLVO_US17_US20("Volvo SCR US17–US20","Северная Америка, экологические исполнения US17–US20."),
     VOLVO_ISHIFT_CD("Volvo I-Shift C/D","Североамериканский бюллетень 431-001, 11.2016; смешанные поколения C/D."),
     PACCAR_MX_NA("PACCAR MX-11 / MX-13","Бюллетень Kenworth E153, 2016, североамериканская комплектация; не переносить автоматически на DAF."),
+    WABCO_EAP_MM1696("WABCO EAP / ECAD — MM1696","Североамериканское руководство MM1696, 10.2018, стр. 14–18. EAP — функция управления пневмосистемой, не обязательно отдельный ЭБУ. Сверить осушитель, контроллер и схему; не переносить на другие APM/ECAS."),
+    WABCO_ONGUARD_MM1306("WABCO OnGuard / OnGuardACTIVE — MM1306","Североамериканское руководство MM1306, 08.2018, таблица B, стр. 13–22. Проверить номер радара, версию ПО и применимость именно таблицы B; не ранняя версия USO 1. Не переносить на другие радары, 24 В или прицепы."),
     PACCAR_TX_T024("PACCAR TX-12/TX-18 — T024","Kenworth/Peterbilt Северная Америка, MY2025–2026, контроллер A5, TCM R5.5; бюллетень T024, редакция 15.06.2026. Сверить VIN, дату выпуска и версию ПО. Не DAF/ZF."),
     DETROIT_ACM3_24CSA08("Detroit ACM3 — 24CSA-08","Североамериканские грузовики MY2025, выпущенные в 2024, ACM3 SW 10.54.3.0; бюллетень апреля 2024. Не европейский Actros."),
     DETROIT_ACM_EPA10("Detroit ACM EPA10","Североамериканское исполнение EPA10; не европейский Actros."),
@@ -602,7 +604,7 @@ object TruckBulletinCatalog {
         TruckBulletinCode(BulletinFamily.MB_LEGACY_GS,"4442","Ход сцепления: КЗ на плюс","https://procarmanuals.com/mercedes-actros-gs-fault-codes"),
         TruckBulletinCode(BulletinFamily.MB_LEGACY_GS,"4443","Ход сцепления: сбой датчика","https://procarmanuals.com/mercedes-actros-gs-fault-codes"),
         TruckBulletinCode(BulletinFamily.MB_LEGACY_GS,"4444","Ход сцепления: вне допуска","https://procarmanuals.com/mercedes-actros-gs-fault-codes")
-    ) + CumminsAllisonReference.bulletinEntries + DafLegacyZfReference.entries + ManDafBodyBrakeReference.entries + ManZbrDafDmciReference.entries + ManEdcFfrReference.entries + IvecoRenaultReference.entries + DongfengCumminsChinaIvReference.entries + WeichaiReferenceExpansion.entries + ChineseExtendedDtcReference.entries + ChineseYuchaiEcasFastReference.entries + ChineseShacmanBrakeReference.entries + ChineseShacmanElectronicsReference.entries
+    ) + CumminsAllisonReference.bulletinEntries + DafLegacyZfReference.entries + ManDafBodyBrakeReference.entries + ManZbrDafDmciReference.entries + ManEdcFfrReference.entries + IvecoRenaultReference.entries + DongfengCumminsChinaIvReference.entries + WeichaiReferenceExpansion.entries + ChineseExtendedDtcReference.entries + ChineseYuchaiEcasFastReference.entries + ChineseShacmanBrakeReference.entries + ChineseShacmanElectronicsReference.entries + WabcoAirRadarReference.entries
     init { require(entries.distinctBy{it.family to it.code}.size==entries.size) }
     // Preserve all code components. No conversion of P-code suffixes or MID/PID to SPN.
     fun lookup(family: BulletinFamily,input: String): TruckBulletinCode? {
