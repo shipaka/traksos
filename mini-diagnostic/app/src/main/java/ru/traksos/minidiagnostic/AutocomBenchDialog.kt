@@ -73,7 +73,7 @@ fun AutocomBenchDialog(onClose: () -> Unit) {
         AutocomTimedTraceDialog { timedOpen=false }
         return
     }
-    AlertDialog(onDismissRequest=onClose,title={ Text("Записанный обмен Autocom") },
+    AlertDialog(onDismissRequest=onClose,title={MiniConnectionDialogTitle("Записанный обмен Autocom")},
         text={
             Column(Modifier.heightIn(max=530.dp).verticalScroll(rememberScrollState()),
                 verticalArrangement=Arrangement.spacedBy(8.dp)) {
