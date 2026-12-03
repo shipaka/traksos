@@ -1,0 +1,41 @@
+import {validDeadlineCabinetScope,type DeadlineCabinetScope} from './fleetDefectDeadlineCapabilityView.ts';
+import {applyDeadlinePeriod,type DeadlinePeriod} from './fleetDefectDeadlinePeriod.ts';
+type Choice={opened:true;period:DeadlinePeriod|null};
+const keyOf=(s:DeadlineCabinetScope)=>JSON.stringify([s.organizationId,s.membershipId,s.audience]);
+const copy=(c:Choice):Choice=>({opened:true,period:c.period?{...c.period}:null});
+// One instance per live account/bearer Session. Never store report rows,
+// credentials, permissions, capability receipts, or data in browser storage.
+export function createDeadlineCabinetMemory(){
+  let generation=0;
+  const choices=new Map<string,Choice>();
+  const current=(g:number)=>g===generation;
+  return {
+    isCurrent:current,
+    advance(preserve:boolean){generation++;if(!preserve)choices.clear();return generation;},
+    retain(g:number,scopes:readonly DeadlineCabinetScope[]){
+      if(!current(g))return;
+      const allowed=new Set(scopes.filter(validDeadlineCabinetScope).map(keyOf));
+      for(const key of choices.keys())if(!allowed.has(key))choices.delete(key);
+    },
+    read(g:number,s:DeadlineCabinetScope){
+      if(!current(g)||!validDeadlineCabinetScope(s))return null;
+      const c=choices.get(keyOf(s));return c?copy(c):null;
+    },
+    open(g:number,s:DeadlineCabinetScope){
+      if(!current(g)||!validDeadlineCabinetScope(s))return false;
+      const key=keyOf(s);
+      // The current staff pilot exposes at most two contexts.
+      if(!choices.has(key)&&choices.size>=2)return false;
+      if(!choices.has(key))choices.set(key,{opened:true,period:null});
+      return true;
+    },
+    apply(g:number,s:DeadlineCabinetScope,p:DeadlinePeriod){
+      if(!current(g)||!validDeadlineCabinetScope(s)||!applyDeadlinePeriod(s,p)||!choices.has(keyOf(s)))return false;
+      choices.set(keyOf(s),{opened:true,period:{from:p.from,to:p.to}});return true;
+    },
+    forget(g:number,s:DeadlineCabinetScope){
+      if(current(g)&&validDeadlineCabinetScope(s))choices.delete(keyOf(s));
+    }
+  };
+}
+export type DeadlineCabinetMemory=ReturnType<typeof createDeadlineCabinetMemory>;
