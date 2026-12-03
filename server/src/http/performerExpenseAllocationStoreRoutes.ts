@@ -5,6 +5,8 @@ import {readExpenseAllocationHistory,writeExpenseAllocation} from '../services/p
 
 import {performerExpenseReconciliation} from '../services/performerExpenseReconciliation.ts';
 
+import {performerExpenseReimbursementEvidence} from '../services/performerExpenseReimbursementEvidence.ts';
+
 const id=z.string().uuid();
 const revision=z.number().int().min(0).max(2147483646);
 const command=z.discriminatedUnion('action',[
@@ -47,6 +49,10 @@ export function registerPerformerExpenseAllocationStoreRoutes(r:Router,db:Db,ena
     if(!q.fromDate||!q.untilDate)throw bad('bad_finance_period','Укажите обе границы периода');
     return performerExpenseReconciliation(db,c.user.id,{fromDate:q.fromDate,untilDate:q.untilDate},
       q.afterOrderId===undefined?null:parse(id,q.afterOrderId),positive(q.limit,50)??30,true);
+  });
+  r.get('/api/performer/expenses/reimbursement-evidence',['master','tow'],(c:AuthedCtx)=>{
+    const q=query(c,['expenseId']);
+    return performerExpenseReimbursementEvidence(db,c.user.id,parse(id,q.expenseId));
   });
   const path='/api/performer/expenses/allocation-versions';
   r.get(path,['master','tow'],(c:AuthedCtx)=>{
