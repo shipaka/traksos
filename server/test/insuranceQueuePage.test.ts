@@ -20,3 +20,10 @@ test('empty out-of-range history page is not evidence that the whole registry is
  const d=decodeInsuranceQueuePage({...fixture,page:3,items:[]},'closed',3);
  assert.equal(queueCount(d,'closed'),35);
 });
+
+test('chat registry can reach old assigned cases using all and history pages',()=>{
+ const old={...item,status:'completed',insurance_stage:'policy_sent'};
+ const result=decodeInsuranceQueuePage({...fixture,history:1,issued:1,items:[old]},'closed',1);
+ assert.equal(result.items[0].id,old.id);
+ assert.equal(new URL(insuranceQueuePath('closed',1,'DAF'),'http://localhost').searchParams.get('view'),'history');
+});

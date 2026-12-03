@@ -4,6 +4,7 @@ import { get, patch, fmtTime, onEvent } from '../api.ts';
 import { useAction, useMe, useRoute } from '../ui.tsx';
 import { insurancePresentation, insuranceQueueGroup } from '../insurancePresentation.ts';
 import { decodeInsuranceQueuePage, insuranceQueuePath, queueCount, type InsuranceQueuePage, type QueueFilter } from '../insuranceQueuePage.ts';
+import {useVehicleQueueSession,useVehicleQueuePage,VehicleQueueSearch,VehicleQueuePager} from './vehicleServiceQueueControls.tsx';
 
 const labels: Record<string, string> = {
   sent_to_partner: 'Ждёт оформления', completed: 'Полис оформлен', rejected: 'Отказ',
@@ -63,25 +64,43 @@ function futureDate(value:string):boolean {
  * generic or cross-partner inbox. The thread owns messages and permissions. */
 export function InsurerChats() {
   const {me}=useMe();
-  const allowed=!!me?.roles.includes('insurer');
-  const q=usePartnerResource<any[]>('/api/insurer/requests',
-    (me?.id??'signed-out')+':insurer-chats',allowed,true);
-  const chats=Array.isArray(q.data)?q.data:null;
+  const epoch=useVehicleQueueSession();
+  const scope=(me?.id??'signed-out')+':'+(me?.roles??[]).slice().sort().join(',')+':'+epoch;
+  return <InsurerChatRegistry key={scope} scope={scope} allowed={!!me?.roles.includes('insurer')}/>;
+}
+function InsurerChatRegistry({scope,allowed}:{scope:string;allowed:boolean}){
+  const [filter,setFilter]=useState<QueueFilter>('all');
+  const [search,setSearch]=useState(''),[applied,setApplied]=useState('');
+  const [page,setPage]=useState(1);
+  const q=useVehicleQueuePage(insuranceQueuePath(filter,page,applied),scope,allowed,
+    value=>decodeInsuranceQueuePage(value,filter,page));
+  const chats=q.data?.items;
+  const count=q.data?queueCount(q.data,filter):0;
   return <main className="and19-chats and19-workspace and20-insurer-chats">
     <h1>Чаты по страховым делам</h1>
-    <p>Уточнения и документы хранятся внутри соответствующей заявки.</p>
+    <p>Уточнения и документы хранятся внутри соответствующей заявки. Здесь можно найти и ранее завершённые дела.</p>
+    {allowed&&<>
+      <div className="row" role="group" aria-label="Фильтр страховых чатов">
+        {([['all','Все'],['action','Требуют действий'],['active','В работе'],['closed','Закрытые']] as const).map(([key,label])=>
+          <button type="button" className="chip" key={key} aria-pressed={filter===key}
+            onClick={()=>{setFilter(key);setPage(1);}}>{label}</button>)}
+      </div>
+      <VehicleQueueSearch search={search} setSearch={setSearch}
+        apply={()=>{setApplied(search.trim());setPage(1);}} clear={()=>{setSearch('');setApplied('');setPage(1);}} reload={q.reload}/>
+    </>}
     {!chats&&<div className="and19-panel" role={q.error?'alert':'status'}>{q.error
-      ? <>Не удалось открыть переписку: {q.error}
+      ? <>Не удалось открыть список дел: {q.error}
         <button type="button" className="btn ghost small" onClick={q.reload}>Повторить загрузку чатов</button></>
       : allowed?'Загружаем назначенные дела…':'Страховые дела доступны назначенному страховому партнёру.'}</div>}
-    {chats?.length===0&&<div className="and19-panel">Назначенных страховых дел пока нет.</div>}
-    {chats?.map(r=><a className="and19-row-link" key={r.id}
-      href={'#/insurance/request/'+encodeURIComponent(r.id)}>
-      <span>{[r.brand,r.model].filter(Boolean).join(' ') || 'Страховое дело'}
-        <small>{insurancePresentation(r.insurance_stage,r.status,'partner').label}</small>
-      </span>
-      <span>Чат ›</span>
-    </a>)}
+    {q.data&&<><span className="label">Показано дел: {chats?.length??0} из {count}</span>
+      {chats?.length===0&&<div className="and19-panel">{count?'На этой странице дел нет.':'По выбранным условиям дел нет.'}</div>}
+      {chats?.map(r=><a className="and19-row-link" key={r.id} href={'#/insurance/request/'+encodeURIComponent(r.id)}>
+        <span>{[r.brand,r.model].filter(Boolean).join(' ') || 'Страховое дело'}
+          <small>{r.plate||'Без госномера'} · {insurancePresentation(r.insurance_stage,r.status,'partner').label}</small>
+        </span><span>Чат ›</span>
+      </a>)}
+      <VehicleQueuePager page={page} count={count} setPage={setPage}/>
+    </>}
   </main>;
 }
 

@@ -35,3 +35,37 @@ export function decodeInsuranceQueuePage(value:unknown,filter:QueueFilter,page:n
   }
   return value as unknown as InsuranceQueuePage;
 }
+
+export type VehicleServiceDirection='insurance'|'inspection';
+export type AdminQueueView='active'|'history';
+export type AdminVehicleQueueItem=Omit<InsuranceQueueItem,'kind'>&{kind:VehicleServiceDirection;assigned_to:string|null;has_partner_accrual:boolean};
+export type AdminVehicleQueuePage={active:number;history:number;items:AdminVehicleQueueItem[];page:number;pageSize:number};
+const uuid=(v:unknown):v is string=>typeof v==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
+export function adminVehicleQueuePath(kind:VehicleServiceDirection,view:AdminQueueView,page:number,search:string):string {
+  return '/api/admin/vehicle-service-requests/page?'+new URLSearchParams({kind,view,page:String(page),q:search.trim()}).toString();
+}
+export function decodeAdminVehicleQueuePage(value:unknown,kind:VehicleServiceDirection,view:AdminQueueView,page:number):AdminVehicleQueuePage {
+  const fail=()=>{throw new Error('Некорректный ответ реестра заявок');};
+  if(!record(value))return fail();
+  const {active,history,items,pageSize}=value;
+  if(!isCount(active)||!isCount(history)||value.page!==page||pageSize!==30||!Array.isArray(items))return fail();
+  const count=view==='active'?active:history;
+  if(items.length!==Math.min(30,Math.max(0,count-(page-1)*30)))return fail();
+  const seen=new Set<string>(), projected:AdminVehicleQueueItem[]=[];
+  for(const item of items){
+    if(!record(item)||!uuid(item.id)||seen.has(item.id)||item.kind!==kind||typeof item.status!=='string'||!statuses.includes(item.status)
+      ||(insuranceQueueGroup(null,item.status)==='closed')!==(view==='history')
+      ||!nullableText(item.insurance_stage)||!nullableText(item.brand)||!nullableText(item.model)||!nullableText(item.plate)
+      ||!nullableText(item.comment)||!nullableText(item.staff_note)||!nullableText(item.policy_expires_on)
+      ||(item.assigned_to!==null&&!uuid(item.assigned_to))||typeof item.has_partner_accrual!=='boolean'
+      ||typeof item.created_at!=='string'||!Number.isFinite(Date.parse(item.created_at))
+      ||typeof item.updated_at!=='string'||!Number.isFinite(Date.parse(item.updated_at)))return fail();
+    seen.add(item.id);
+    // Keep only fields consumed by the existing administrative cards.
+    projected.push({id:item.id,kind,status:item.status,insurance_stage:item.insurance_stage,
+      brand:item.brand,model:item.model,plate:item.plate,comment:item.comment,staff_note:item.staff_note,
+      policy_expires_on:item.policy_expires_on,created_at:item.created_at,updated_at:item.updated_at,
+      assigned_to:item.assigned_to,has_partner_accrual:item.has_partner_accrual});
+  }
+  return {active,history,items:projected,page,pageSize};
+}
