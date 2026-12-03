@@ -43,6 +43,7 @@ class MainActivity : ComponentActivity() {
         MiniResearchSync.schedule(applicationContext)
         MiniPrivateHistory.schedule(applicationContext)
         MiniPilotUpdate.schedule(applicationContext)
+        MiniRepairAutoUpdate.schedule(applicationContext)
         setContent {
             LaunchedEffect(Unit){withContext(Dispatchers.IO){MiniRepairLocal.refresh(applicationContext)}}
             MaterialTheme(colorScheme = darkColorScheme(primary = Orange, background = Graphite,

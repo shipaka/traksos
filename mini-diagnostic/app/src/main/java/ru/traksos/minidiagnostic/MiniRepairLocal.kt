@@ -13,8 +13,8 @@ internal object MiniRepairLocal {
     private val state=MutableStateFlow<MiniRepairDownloaded?>(null)
     val current=state.asStateFlow()
     fun refresh(c:Context)=synchronized(lock){state.value=MiniRepairDownload.read(c)}
-    fun update(c:Context,key:String):String=synchronized(lock){
-        val note=MiniRepairDownload.update(c,key)
+    fun update(c:Context,key:String,mayContinue:()->Boolean={true}):String=synchronized(lock){
+        val note=MiniRepairDownload.update(c,key,mayContinue)
         state.value=MiniRepairDownload.read(c)
         note
     }

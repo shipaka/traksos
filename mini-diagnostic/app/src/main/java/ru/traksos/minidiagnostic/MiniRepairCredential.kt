@@ -42,7 +42,9 @@ internal object MiniRepairCredential {
     }
     fun read(c:Context):String?=synchronized(lock){
         runCatching{
-            val bytes=file(c).openRead().use{it.readBytes()}
+            val bytes=file(c).openRead().use{input->
+                val b=ByteArray(92);java.io.DataInputStream(input).readFully(b);require(input.read()==-1);b
+            }
             require(bytes.size==92)
             val cipher=Cipher.getInstance("AES/GCM/NoPadding")
             cipher.init(Cipher.DECRYPT_MODE,requireNotNull(secret(false)),GCMParameterSpec(128,bytes.copyOfRange(0,12)))

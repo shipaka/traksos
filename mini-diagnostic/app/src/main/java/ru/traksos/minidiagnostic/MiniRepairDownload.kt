@@ -90,20 +90,23 @@ internal object MiniRepairDownload {
             }
         }finally{conn.disconnect()}
     }
-    fun update(c:Context,key:String):String=synchronized(lock){
-        require(enabled()&&key.matches(Regex("[a-f0-9]{64}")))
+    fun update(c:Context,key:String,mayContinue:()->Boolean={true}):String=synchronized(lock){
+        require(enabled()&&key.matches(Regex("[a-f0-9]{64}"))&&mayContinue())
         val metadata=JSONObject(String(fetch("/api/mini/pilot-repair/manifest",key,8192),Charsets.UTF_8))
         if(metadata.opt("available")==false)return@synchronized "Пакет ещё не опубликован"
         val r=release(metadata)
         val current=read(c)
         if(!MiniRepairPackageProtocol.accepts(current?.release?.version?:0,r.version))
             return@synchronized "Установленная версия не старее предложенной"
+        require(mayContinue())
         val bytes=fetch("/api/mini/pilot-repair/package?version="+r.version,key,r.size)
         val verified=validate(r,bytes)
+        require(mayContinue())
         val target=file(c);val raw=target.startWrite()
         try{
             val out=DataOutputStream(raw)
             out.writeInt(MAGIC);out.writeInt(r.version);out.writeInt(r.size);out.writeUTF(r.sha256);out.writeUTF(r.signature);out.write(bytes);out.flush()
+            require(mayContinue())
             target.finishWrite(raw)
         }catch(e:Exception){target.failWrite(raw);throw e}
         "Установлена база "+verified.release.version+" · "+verified.rows.length()+" записей"

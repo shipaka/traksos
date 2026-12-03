@@ -26,6 +26,16 @@ internal fun MiniRepairDownloadPanel(enabled:Boolean){
     var busy by remember{mutableStateOf(false)}
     var note by remember{mutableStateOf("")}
     var open by remember{mutableStateOf(false)}
+    val autoPrefs=remember(c){MiniRepairAutoUpdate.prefs(c)}
+    var autoRevision by remember{mutableIntStateOf(0)}
+    DisposableEffect(autoPrefs){
+        val listener=android.content.SharedPreferences.OnSharedPreferenceChangeListener{_,_->autoRevision++}
+        autoPrefs.registerOnSharedPreferenceChangeListener(listener)
+        onDispose{autoPrefs.unregisterOnSharedPreferenceChangeListener(listener)}
+    }
+    val auto=remember(autoRevision){MiniRepairAutoUpdate.optedIn(c)}
+    val wifi=remember(autoRevision){MiniRepairAutoUpdate.unmetered(c)}
+    val autoStatus=remember(autoRevision){autoPrefs.getString("lastStatus","").orEmpty()}
     LaunchedEffect(Unit){withContext(Dispatchers.IO){MiniRepairLocal.refresh(c)};saved=withContext(Dispatchers.IO){MiniRepairCredential.read(c)!=null}}
     OutlinedCard(Modifier.fillMaxWidth()){
         Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
@@ -51,7 +61,27 @@ internal fun MiniRepairDownloadPanel(enabled:Boolean){
                     catch(_:Exception){note="Пакет не установлен. Проверьте ключ, сеть и подпись; прежняя база сохранена."}
                     finally{busy=false}}
                 },enabled=enabled&&!busy&&(token.matches(Regex("[a-f0-9]{64}"))||(saved&&token.isEmpty())),modifier=Modifier.fillMaxWidth()){Text("Обновить справочник")}
-                if(saved)TextButton(onClick={busy=true;scope.launch{try{val ok=withContext(Dispatchers.IO){MiniRepairCredential.clear(c)};saved=withContext(Dispatchers.IO){MiniRepairCredential.read(c)!=null};note=if(ok)"Ключ удалён"else"Не удалось удалить ключ"}finally{busy=false}}},enabled=!busy){Text("Забыть ключ")}
+                if(saved)TextButton(onClick={MiniRepairAutoUpdate.configure(c,false,wifi);busy=true;scope.launch{try{val ok=withContext(Dispatchers.IO){MiniRepairCredential.clear(c)};saved=withContext(Dispatchers.IO){MiniRepairCredential.read(c)!=null};note=if(ok)"Ключ удалён"else"Не удалось удалить ключ"}finally{busy=false}}},enabled=!busy){Text("Забыть ключ")}
+                if(saved||auto){
+                    HorizontalDivider()
+                    Row(Modifier.fillMaxWidth(),verticalAlignment=androidx.compose.ui.Alignment.CenterVertically){
+                        Column(Modifier.weight(1f)){Text("Автоматически обновлять справочник");Text("Проверка примерно каждые 12 часов",style=MaterialTheme.typography.bodySmall)}
+                        Switch(checked=auto,onCheckedChange={MiniRepairAutoUpdate.configure(c,it,wifi)},enabled=!busy&&(saved||auto))
+                    }
+                    if(auto){
+                        Row(Modifier.fillMaxWidth(),verticalAlignment=androidx.compose.ui.Alignment.CenterVertically){
+                            Text("Только нетарифицируемая сеть (обычно Wi-Fi)",modifier=Modifier.weight(1f))
+                            Switch(checked=wifi,onCheckedChange={MiniRepairAutoUpdate.configure(c,true,it)},enabled=!busy&&saved)
+                        }
+                        val label=when(autoStatus){
+                            "CHECKED"->"Последняя проверка выполнена"
+                            "UNAVAILABLE"->"Сервер или пакет недоступен. Справочник сохранён."
+                            "KEY_REQUIRED"->"Требуется заново сохранить ключ загрузки."
+                            else->"Проверка будет выполнена при подходящих условиях"
+                        }
+                        Text(label,style=MaterialTheme.typography.bodySmall)
+                    }
+                }
             }
             if(busy)LinearProgressIndicator(Modifier.fillMaxWidth())
             if(note.isNotEmpty())Text(note)
