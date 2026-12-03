@@ -1,6 +1,6 @@
 import {z} from 'zod';
 import type {Db,Queryable} from '../db/index.ts';
-import {bad,conflict,forbidden,HttpError} from '../http/router.ts';
+import {bad,conflict,HttpError} from '../http/router.ts';
 import {sha256} from '../util.ts';
 import {parseDistantOfferTerms,type DistantOfferTerms} from '../domain/sosDistantConsent.ts';
 import {performerKindFor} from '../domain/dispatch.ts';
@@ -60,9 +60,11 @@ export class SosDistantPerformerGrant {
     if(await this.enabled(q)!==true)throw unavailable();
     if(order.status!=='no_performer'||order.is_sos!==true||order.performer_id!==null||
       !live.roles.includes(performerKindFor(order.service)))throw unavailable();
-    const row=await q.one<{terms:unknown}>(`select terms from sos_distant_performer_grants
-      where order_id=$1 and offer_id=$2 and revision=$3 and performer_id=$4
-        and revoked_at is null and issued_at<=clock_timestamp() for share`,
+    const row=await q.one<{terms:unknown}>(`select g.terms from sos_distant_performer_grants g
+      where g.order_id=$1 and g.offer_id=$2 and g.revision=$3 and g.performer_id=$4
+        and g.revoked_at is null and g.issued_at<=clock_timestamp()
+        and not exists(select 1 from sos_distant_performer_grants n
+          where n.offer_id=g.offer_id and n.revision>g.revision) for share of g`,
       [key.orderId,key.offerId,key.revision,actor.id]);
     const parsed=parseDistantOfferTerms(row?.terms);
     if(!parsed.success)throw unavailable();
@@ -86,12 +88,15 @@ export class SosDistantPerformerGrant {
     const parsed=confirmSchema.safeParse(raw);
     if(!parsed.success)throw bad('validation','Подтвердите показанные условия');
     const k=parsed.data;
-    return this.store.publishConfirmed(k.orderId,actor.id,async q=>{
+    try{return await this.store.publishConfirmed(k.orderId,actor.id,async q=>{
       // The store already holds this same order lock; re-read canonical row.
       const t=await this.grant(q,actor,k,await this.lockOrder(q,k));
       if(distantGrantDigest(t)!==k.digest)throw unavailable();
       return t;
-    });
+    });}catch(e){
+      if(e instanceof HttpError&&e.status===404)throw unavailable();
+      throw e;
+    }
   }
   /** Withdrawal remains available after disabling the feature or revoking
    * the performer role. A current authenticated active account may withdraw
@@ -104,7 +109,7 @@ export class SosDistantPerformerGrant {
       const receipt=await q.one(`select 1 from sos_distant_performer_consents
         where order_id=$1 and offer_id=$2 and revision=$3 and performer_id=$4 for share`,
         [key.orderId,key.offerId,key.revision,actor.id]);
-      if(!receipt)throw forbidden();
+      if(!receipt)throw unavailable();
       const inserted=await q.one(`insert into sos_distant_performer_withdrawals(offer_id,revision,withdrawn_at)
         values ($1,$2,clock_timestamp()) on conflict (offer_id,revision) do nothing returning offer_id`,
         [key.offerId,key.revision]);
