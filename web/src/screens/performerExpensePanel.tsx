@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { get, getToken, post } from '../api.ts';
 import { Field, Loading } from '../ui.tsx';
 import { expenseCategories, expenseAmount, expenseMinor, expenseDraftPayload, validExpensePeriod,
-  decodeExpensePage, decodeExpenseSummary, confirmsExpenseAction,
+  decodeExpensePage, decodeExpenseSummary, confirmsExpenseAction, decodeExpenseExport,
   type ExpenseAction,type ExpenseDraft,type ExpensePeriod,type ExpenseItem,type ExpenseCursor,type ExpensePage,type ExpenseSummary,type ExpenseCategory } from './performerExpenseView.ts';
 
 const endpoint='/api/performer/expenses';
@@ -47,6 +47,8 @@ function ExpensePanelForScope({period,sessionKey}:{period:ExpensePeriod;sessionK
   const [busy,setBusy]=useState(false);
   const [notice,setNotice]=useState('');
   const [writeError,setWriteError]=useState(false);
+  const [exporting,setExporting]=useState(false);
+  const exportLock=useRef(false);
   const [,refreshPending]=useState(0);
   const readEpoch=useRef(0);
   const scope=()=>mounted.current&&token!==null&&getToken()===token;
@@ -105,6 +107,28 @@ function ExpensePanelForScope({period,sessionKey}:{period:ExpensePeriod;sessionK
       window.dispatchEvent(new Event('traksos-expense-pending'));
     }
   }
+  async function downloadExpenses(){
+    if(!scope()||locked||exportLock.current)return;
+    exportLock.current=true;setExporting(true);setNotice('');
+    let url:string|null=null;
+    try{
+      const raw=await get<unknown>(endpoint+'/export?'+new URLSearchParams(period));
+      const snapshot=decodeExpenseExport(raw,period);
+      if(!scope())return;
+      if(!snapshot)throw new Error('Invalid export');
+      url=URL.createObjectURL(new Blob([JSON.stringify(snapshot,null,2)],{type:'application/json;charset=utf-8'}));
+      const a=document.createElement('a');
+      a.href=url;a.download='traksos-expenses-'+period.fromDate+'_'+period.untilDate+'.json';
+      document.body.appendChild(a);
+      try{a.click();}finally{a.remove();}
+      setNotice('Файл подготовлен. Проверьте загрузки устройства.');
+    }catch{
+      if(scope())setNotice('Не удалось подготовить файл. Попробуйте выбрать более короткий период.');
+    }finally{
+      if(url){const objectUrl=url;window.setTimeout(()=>URL.revokeObjectURL(objectUrl),1000);}
+      exportLock.current=false;if(scope())setExporting(false);
+    }
+  }
   function save(){
     if(!draft||locked||!data||!scope()||!globalThis.crypto?.randomUUID)return;
     const body=expenseDraftPayload(draft,todayMoscow(),crypto.randomUUID());
@@ -139,6 +163,8 @@ function ExpensePanelForScope({period,sessionKey}:{period:ExpensePeriod;sessionK
         <button className="btn small" disabled={locked||expenseMinor(draft.amount)===null||!draft.spentOn||draft.spentOn>todayMoscow()} onClick={save}>{editId?'Подтвердить исправление':'Сохранить расход'}</button>
         <button className="btn ghost small" disabled={locked} onClick={()=>{setDraft(null);setEditId(null);}}>Отмена</button>
       </div>}
+      <button className="btn ghost small" disabled={locked||exporting||!!draft||!!cancelId} onClick={()=>void downloadExpenses()}>{exporting?'Подготовка файла…':'Скачать историю расходов (JSON)'}</button>
+      <span className="note">Файл содержит личные расходы за выбранный период, включая исправленные и отменённые записи, без номеров заявок. Сумма не является подтверждением оплаты или налоговой прибыли.</span>
       <b>История расходов</b>
       {!data.page.items.length&&<span className="note">На этой странице нет записей.</span>}
       {data.page.items.map(item=><div className="card stack" key={item.id}>
