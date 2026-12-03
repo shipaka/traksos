@@ -91,3 +91,25 @@ export function confirmsExpenseAction(raw:unknown,a:ExpenseAction):boolean {
   return raw.spentOn===a.body.spentOn&&raw.category===a.body.category&&raw.amountMinor===a.body.amountMinor&&
     raw.orderId===a.body.orderId&&raw.replacesExpenseId===(a.kind==='correct'?a.id:null);
 }
+
+export type ExpenseExportItem={spentOn:string;category:ExpenseCategory;amountMinor:number;
+  status:'active'|'voided'|'replaced';linkedToOrder:boolean};
+export function decodeExpenseExport(raw:unknown,p:ExpensePeriod) {
+  if(!validExpensePeriod(p)||!object(raw)||!scope(raw,p)||raw.version!==1||raw.historyTruncated!==false||
+    !Array.isArray(raw.items)||raw.items.length>1000)return null;
+  const items:ExpenseExportItem[]=[];
+  for(const row of raw.items){
+    if(!object(row)||!date(row.spentOn)||row.spentOn<p.fromDate||row.spentOn>=p.untilDate||
+      !category(row.category)||typeof row.amountMinor!=='number'||!Number.isInteger(row.amountMinor)||
+      row.amountMinor<1||row.amountMinor>2147483647||
+      (row.status!=='active'&&row.status!=='voided'&&row.status!=='replaced')||
+      typeof row.linkedToOrder!=='boolean'||(items.length>0&&row.spentOn>items[items.length-1]!.spentOn))return null;
+    items.push({spentOn:row.spentOn,category:row.category,amountMinor:row.amountMinor,status:row.status,linkedToOrder:row.linkedToOrder});
+  }
+  const active=items.filter(row=>row.status==='active');
+  const totalMinor=active.length?active.reduce((sum,row)=>sum+BigInt(row.amountMinor),0n).toString():null;
+  const coverage=active.length?'self_reported_partial':'unknown';
+  if(raw.totalMinor!==totalMinor||raw.coverage!==coverage)return null;
+  return {version:1,...p,timeZone:'Europe/Moscow',currency:'RUB',complete:false,historyTruncated:false,
+    coverage,totalMinor,items};
+}
