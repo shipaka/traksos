@@ -72,3 +72,7 @@ create index sos_distant_performer_grants_scope on sos_distant_performer_grants
 -- Grant revocation and any withdrawal of an already-published proposal must
 -- be serialized with the same order lock. Issuer role and writer privileges
 -- remain deployment gates; runtime producer gets SELECT only on this table.
+
+-- Stable bounded inbox traversal; no ordering by mutable state.
+create index sos_distant_performer_grants_inbox on sos_distant_performer_grants
+  (performer_id,offer_id desc,revision desc);
