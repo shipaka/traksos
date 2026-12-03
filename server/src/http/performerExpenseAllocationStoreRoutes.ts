@@ -1,6 +1,6 @@
 import {z} from 'zod';
 import type {Db} from '../db/index.ts';
-import {bad,parse,type Router,type AuthedCtx} from './router.ts';
+import {bad,forbidden,parse,type Router,type AuthedCtx} from './router.ts';
 import {readExpenseAllocationHistory,writeExpenseAllocation} from '../services/performerExpenseAllocationStore.ts';
 
 import {performerExpenseReconciliation} from '../services/performerExpenseReconciliation.ts';
@@ -34,6 +34,14 @@ function positive(raw:string|undefined,max:number):number|null{
 // switch. Candidate schema, session checks and policy acceptance are prerequisites.
 export function registerPerformerExpenseAllocationStoreRoutes(r:Router,db:Db,enabled=false){
   if(enabled!==true||db.driver!=='pg')return;
+  r.get('/api/performer/expenses/allocation-capability',['master','tow'],async(c:AuthedCtx)=>{
+    query(c,[]);
+    const row=await db.one<{ready:boolean}>(`select to_regclass('performer_expense_allocation_versions') is not null ready
+      from users where id=$1 and status='active' and deleted_at is null and delete_requested_at is null
+      and admin_preview_until is null and ('master'=any(roles) or 'tow'=any(roles))`,[c.user.id]);
+    if(!row||row.ready!==true)throw forbidden('Сохранение распределений недоступно');
+    return {enabled:true,version:1,mode:'versioned_allocation',reimbursementConfirmed:false};
+  });
   r.get('/api/performer/expenses/allocated-reconciliation',['master','tow'],(c:AuthedCtx)=>{
     const q=query(c,['fromDate','untilDate','afterOrderId','limit']);
     if(!q.fromDate||!q.untilDate)throw bad('bad_finance_period','Укажите обе границы периода');
