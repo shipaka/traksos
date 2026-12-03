@@ -19,12 +19,17 @@ export async function projectPerformerReimbursement(db:Db,actorId:string,expense
     // Incomplete target access cannot establish full coverage. Zero-value
     // shares remain in the exact target set if visible.
     if(readVerified&&context.basis!=='unlinked'&&context.unavailableMinor===0&&context.unlinkedMinor===0&&context.contexts.length>0){
+      const count=context.basis==='allocated'?await q.one<{parts:number}>(`select jsonb_array_length(allocations) parts
+        from performer_expense_allocation_versions where performer_id=$1 and expense_id=$2 and revision=$3 and action='save'`,
+        [actorId,context.expenseId,context.revision]):{parts:1};
       const scope:ReimbursementScope={performerId:actorId,expenseId:context.expenseId,revision:context.revision,
         sourceAmountMinor:context.amountMinor,targets:context.contexts.map(c=>({orderId:c.orderId,costMinor:c.costMinor}))};
       // Separate clone prevents a producer from mutating the local scope used
       // to validate the response. No network effects in a retried DB callback.
-      const evidence=await readVerified(q,structuredClone(scope));
-      result=reconcilePerformerReimbursement(scope,evidence);
+      if(count?.parts===scope.targets.length){
+        const evidence=await readVerified(q,structuredClone(scope));
+        result=reconcilePerformerReimbursement(scope,evidence);
+      }
     }
     return {version:1 as const,expenseId:context.expenseId,currency:'RUB' as const,
       sourceAmountMinor:context.amountMinor,revision:context.revision,
