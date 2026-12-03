@@ -97,7 +97,11 @@ internal class MiniReadSessionSupervisor(
     }
     fun tick(at:Long,health:MiniBluetoothHealth,foreground:Boolean):MiniReadEffect?{
         if(!advance(at))return null
-        if(!foreground)return stop(now)
+        if(!foreground){
+            val effect=stop(now)
+            if(phase==MiniReadPhase.CLOSING && now>=deadline){phase=MiniReadPhase.BLOCKED;reason="TEARDOWN_TIMEOUT"}
+            return effect
+        }
         return when(phase){
             MiniReadPhase.OPENING -> if(health!=MiniBluetoothHealth.READY || now>=deadline)
                 close(if(now>=deadline)"OPEN_TIMEOUT" else "BLUETOOTH_UNAVAILABLE") else null
