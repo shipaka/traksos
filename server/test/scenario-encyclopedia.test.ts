@@ -166,6 +166,20 @@ test('calendar training separates pending proposals, reservations and actual ava
     assert.equal(allowedScenario(role,'calendar-reservation-conflict'),null);
 });
 
+test('STO training distinguishes a page filter from the complete financial history',()=>{
+  const item=allowedScenario('service','sto-invoice-history');
+  assert.ok(item);
+  assert.equal(item.link,'/base/money');
+  assert.equal(item.steps.length,3);
+  const text=item.steps.map(step=>[step.situation,step.why,...step.choices.map(c=>c.feedback)].join(' ')).join(' ');
+  assert.match(text,/не ограничена текущей страницей/);
+  assert.match(text,/только к текущей странице/);
+  assert.match(text,/не является подтверждённым нулём/);
+  assert.match(text,/не заменяет сверку банковских документов/);
+  assert.ok(scenariosForRole('service','старые счета').some(s=>s.id===item.id));
+  for(const role of roles.filter(r=>r!=='service'))assert.equal(allowedScenario(role,item.id),null);
+});
+
 test('STO revision course requires current payer approval and separate invoice components',()=>{
   for(const role of ['owner','service'] as const){
     const item=allowedScenario(role,'sto-current-invoice-revision');
