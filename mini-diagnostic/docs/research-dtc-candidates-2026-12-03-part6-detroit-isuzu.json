@@ -1,0 +1,2327 @@
+{
+  "date": "2026-12-03",
+  "status": "research_only",
+  "counts": {
+    "detroit": 180,
+    "isuzu": 50
+  },
+  "notes": [
+    "Detroit: secondary HTML transcription; table lists 8 cylinders, exclude SID 7/8 pending original verification. SID 232 FMI 3 appears twice with contradictory descriptions, excluded. Omit generic instructions-only entries PID45 FMI14, PID86 FMI14, SID216 FMI14. Preserve PID and SID as distinct namespaces, no SPN substitution. Tables numbered 1–6, not PDF page numbers.",
+    "Isuzu: visually checked printed pages 35–36; page 34 screenshot unavailable. P2922 pump exchange omitted (service context). Multiple conditions per code combined. P0088 is SCV stuck in this edition, not transferable to 2008 4HK1. Source rights and exact applicability pending.",
+    "Main central catalogs checked for named MBE and MID128 family names; comprehensive duplicate check and full integration not performed."
+  ],
+  "sourceQueue": [
+    {
+      "family": "VOLVO_MID128_D7C_D12B_D12C",
+      "source": "https://www.truckspares365.co.uk/hub/wp-content/uploads/2022/08/Volvo-D12-D12A-and-D12B-engines-Workshop-Manual-PDF.pdf#page=492",
+      "status": "indexed table available; screenshot attempts failed; no rows imported"
+    },
+    {
+      "family": "ALLISON_3000_4000_GEN5",
+      "source": "https://manualmachine.com/allison/3000/8576699-user-manual/",
+      "status": "index discovered; compare existing Allison catalog before extraction"
+    }
+  ],
+  "rows": [
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "PID 45 FMI 3",
+      "description": "Подогрев впуска: обрыв",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 1,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "PID 45 FMI 4",
+      "description": "Подогрев впуска: КЗ массы",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 1,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "PID 45 FMI 12",
+      "description": "Подогрев впуска: сбой",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 1,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "PID 84 FMI 0",
+      "description": "Скорость: выше нормы",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 1,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "PID 84 FMI 1",
+      "description": "Скорость: антивмешательство 1",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 1,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "PID 84 FMI 2",
+      "description": "Скорость: нестабильно",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 1,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "PID 84 FMI 3",
+      "description": "Скорость: обрыв",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 1,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "PID 84 FMI 4",
+      "description": "Скорость: КЗ массы",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 1,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "PID 84 FMI 5",
+      "description": "Скорость: антивмешательство 2",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 1,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "PID 84 FMI 6",
+      "description": "Скорость: замыкание массы",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 1,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "PID 84 FMI 14",
+      "description": "Скорость: недостоверно",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 1,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "PID 91 FMI 2",
+      "description": "Акселератор: нестабильно",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 1,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "PID 91 FMI 3",
+      "description": "Акселератор: высокое напряжение",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 1,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "PID 91 FMI 4",
+      "description": "Акселератор: низкое напряжение",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 1,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "PID 94 FMI 0",
+      "description": "Давление топлива: высокое",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 2,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "PID 94 FMI 1",
+      "description": "Давление топлива: низкое",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 2,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "PID 94 FMI 2",
+      "description": "Давление топлива: недостоверно",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 2,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "PID 94 FMI 3",
+      "description": "Давление топлива: обрыв",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 2,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "PID 94 FMI 4",
+      "description": "Давление топлива: КЗ массы",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 2,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "PID 94 FMI 14",
+      "description": "Давление топлива: ошибка измерения",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 2,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "PID 95 FMI 0",
+      "description": "Сопротивление топливоподачи: высокое",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 2,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "PID 95 FMI 3",
+      "description": "Сопротивление топливоподачи: сигнал высокий",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 2,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "PID 95 FMI 4",
+      "description": "Сопротивление топливоподачи: сигнал низкий",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 2,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "PID 98 FMI 0",
+      "description": "Уровень масла: высокий",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 2,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "PID 98 FMI 1",
+      "description": "Уровень масла: низкий",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 2,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "PID 98 FMI 2",
+      "description": "Уровень масла: вне нормы",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 2,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "PID 98 FMI 3",
+      "description": "Уровень масла: напряжение высокое",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 2,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "PID 98 FMI 4",
+      "description": "Уровень масла: напряжение низкое",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 2,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "PID 98 FMI 5",
+      "description": "Уровень масла: обрыв",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 2,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "PID 98 FMI 14",
+      "description": "Уровень масла: критически низкий",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 2,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "PID 100 FMI 1",
+      "description": "Давление масла: низкое",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 2,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "PID 100 FMI 2",
+      "description": "Давление масла: нестабильно",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 2,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "PID 100 FMI 3",
+      "description": "Давление масла: обрыв",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 2,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "PID 100 FMI 4",
+      "description": "Давление масла: КЗ массы",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 2,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "PID 100 FMI 14",
+      "description": "Давление масла: критически низкое",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 2,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "PID 102 FMI 0",
+      "description": "Давление впуска: высокое",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 2,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "PID 102 FMI 1",
+      "description": "Давление впуска: низкое",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 2,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "PID 102 FMI 2",
+      "description": "Давление впуска: нестабильно",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 2,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "PID 102 FMI 3",
+      "description": "Давление впуска: обрыв",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 2,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "PID 102 FMI 4",
+      "description": "Давление впуска: КЗ массы",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 2,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "PID 102 FMI 13",
+      "description": "Давление впуска: вне диапазона",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 2,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "PID 103 FMI 7",
+      "description": "Турбина: нет вращения 1",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 2,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "PID 103 FMI 14",
+      "description": "Турбина: нет вращения 2",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 2,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "PID 105 FMI 0",
+      "description": "Температура впуска: высокая",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 2,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "PID 105 FMI 3",
+      "description": "Температура впуска: обрыв",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 2,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "PID 105 FMI 4",
+      "description": "Температура впуска: КЗ массы",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 2,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "PID 107 FMI 0",
+      "description": "Сопротивление воздушного фильтра: высокое",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 2,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "PID 107 FMI 3",
+      "description": "Сопротивление воздушного фильтра: обрыв",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 2,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "PID 107 FMI 4",
+      "description": "Сопротивление воздушного фильтра: КЗ массы",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 2,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "PID 110 FMI 0",
+      "description": "Температура ОЖ: высокая",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 2,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "PID 110 FMI 3",
+      "description": "Температура ОЖ: обрыв",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 2,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "PID 110 FMI 4",
+      "description": "Температура ОЖ: КЗ массы",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 2,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "PID 110 FMI 14",
+      "description": "Температура ОЖ: критически высокая",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 2,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "PID 111 FMI 1",
+      "description": "Уровень ОЖ: низкий",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 3,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "PID 111 FMI 3",
+      "description": "Уровень ОЖ: обрыв",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 3,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "PID 111 FMI 4",
+      "description": "Уровень ОЖ: КЗ массы",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 3,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "PID 111 FMI 14",
+      "description": "Уровень ОЖ: критически низкий",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 3,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "PID 148 FMI 0",
+      "description": "Температура после компрессора: высокая",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 3,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "PID 148 FMI 1",
+      "description": "Температура после компрессора: низкая",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 3,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "PID 158 FMI 0",
+      "description": "Питание зажигания: высокое",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 3,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "PID 158 FMI 1",
+      "description": "Питание зажигания: низкое",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 3,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "PID 158 FMI 2",
+      "description": "Питание зажигания: расхождение ECU/VCU",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 3,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "PID 168 FMI 3",
+      "description": "АКБ: высокое",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 3,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "PID 168 FMI 4",
+      "description": "АКБ: низкое",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 3,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "PID 174 FMI 3",
+      "description": "Температура топлива: обрыв",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 3,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "PID 174 FMI 4",
+      "description": "Температура топлива: КЗ массы",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 3,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "PID 175 FMI 3",
+      "description": "Температура масла: обрыв",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 3,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "PID 175 FMI 4",
+      "description": "Температура масла: КЗ массы",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 3,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "PID 190 FMI 0",
+      "description": "Обороты: высокие",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 3,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "PID 404 FMI 0",
+      "description": "Температура после компрессора: высокая",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 3,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "PID 404 FMI 1",
+      "description": "Температура после компрессора: низкая",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 3,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "SID 21 FMI 1",
+      "description": "CKP: слабый сигнал",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 5,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "SID 21 FMI 3",
+      "description": "CKP: обрыв",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 5,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "SID 21 FMI 4",
+      "description": "CKP: КЗ массы",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 5,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "SID 21 FMI 7",
+      "description": "CKP: расхождение CKP/CMP",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 5,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "SID 21 FMI 8",
+      "description": "CKP: тайм-аут",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 5,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "SID 21 FMI 14",
+      "description": "CKP: перепутаны контакты",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 5,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "SID 29 FMI 2",
+      "description": "Дистанционный акселератор: питание вне нормы",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 5,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "SID 29 FMI 3",
+      "description": "Дистанционный акселератор: обрыв питания",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 5,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "SID 29 FMI 4",
+      "description": "Дистанционный акселератор: КЗ массы",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 5,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "SID 38 FMI 0",
+      "description": "Подогрев впуска: нет нагрева",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 5,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "SID 38 FMI 1",
+      "description": "Подогрев впуска: реле замкнуто",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 5,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "SID 38 FMI 2",
+      "description": "Подогрев впуска: реле разомкнуто",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 5,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "SID 38 FMI 3",
+      "description": "Подогрев впуска: обрыв",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 5,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "SID 38 FMI 4",
+      "description": "Подогрев впуска: КЗ массы",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 5,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "SID 39 FMI 3",
+      "description": "Реле стартера: КЗ плюса",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 5,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "SID 39 FMI 5",
+      "description": "Реле стартера: обрыв",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 5,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "SID 39 FMI 6",
+      "description": "Реле стартера: КЗ массы",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 5,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "SID 39 FMI 7",
+      "description": "Реле стартера: не включается",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 5,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "SID 39 FMI 14",
+      "description": "Реле стартера: залипание",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 5,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "SID 43 FMI 3",
+      "description": "Выход передачи 1: обрыв",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 5,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "SID 43 FMI 4",
+      "description": "Выход передачи 1: КЗ массы",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 5,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "SID 44 FMI 3",
+      "description": "Выход передачи 2: обрыв",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 5,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "SID 44 FMI 4",
+      "description": "Выход передачи 2: КЗ массы",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 5,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "SID 53 FMI 3",
+      "description": "PWM5: КЗ плюса",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 5,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "SID 53 FMI 4",
+      "description": "PWM5: КЗ массы",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 5,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "SID 53 FMI 11",
+      "description": "PWM5: КЗ группы 2",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 5,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "SID 54 FMI 3",
+      "description": "PWM6: обрыв",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 5,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "SID 56 FMI 3",
+      "description": "Отключение вспомогательной шины: КЗ АКБ",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 5,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "SID 56 FMI 4",
+      "description": "Отключение вспомогательной шины: обрыв/КЗ массы",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 5,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "SID 57 FMI 3",
+      "description": "PWM1: КЗ плюса",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 5,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "SID 57 FMI 4",
+      "description": "PWM1: КЗ массы",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 5,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "SID 57 FMI 5",
+      "description": "PWM1: обрыв",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 5,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "SID 57 FMI 6",
+      "description": "PWM1: КЗ верхнего плеча на массу",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 5,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "SID 58 FMI 3",
+      "description": "PWM2: КЗ плюса",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 5,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "SID 58 FMI 5",
+      "description": "PWM2: обрыв",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 5,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "SID 58 FMI 6",
+      "description": "PWM2: КЗ верхнего плеча на массу",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 5,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "SID 59 FMI 3",
+      "description": "PWM3: КЗ плюса",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 5,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "SID 59 FMI 5",
+      "description": "PWM3: обрыв",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 5,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "SID 59 FMI 6",
+      "description": "PWM3: КЗ верхнего плеча на массу",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 5,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "SID 60 FMI 3",
+      "description": "PWM4: КЗ плюса",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 6,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "SID 60 FMI 5",
+      "description": "PWM4: обрыв",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 6,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "SID 60 FMI 6",
+      "description": "PWM4: КЗ верхнего плеча на массу",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 6,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "SID 64 FMI 3",
+      "description": "CMP: обрыв",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 6,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "SID 64 FMI 4",
+      "description": "CMP: КЗ массы",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 6,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "SID 64 FMI 8",
+      "description": "CMP: тайм-аут",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 6,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "SID 64 FMI 14",
+      "description": "CMP: перепутаны контакты",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 6,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "SID 71 FMI 5",
+      "description": "Клапан подогрева: обрыв",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 6,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "SID 71 FMI 6",
+      "description": "Клапан подогрева: КЗ массы",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 6,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "SID 123 FMI 7",
+      "description": "Питание зажигания: высокое",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 6,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "SID 146 FMI 0",
+      "description": "EGR: перегрев",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 6,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "SID 146 FMI 1",
+      "description": "EGR: низкая температура",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 6,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "SID 146 FMI 2",
+      "description": "EGR: нестабильно",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 6,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "SID 146 FMI 7",
+      "description": "EGR: нет отклика клапана",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 6,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "SID 146 FMI 12",
+      "description": "EGR: сбой компонента",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 6,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "SID 151 FMI 4",
+      "description": "Маслоотделитель: КЗ массы",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 6,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "SID 151 FMI 14",
+      "description": "Маслоотделитель: сбой",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 6,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "SID 159 FMI 0",
+      "description": "Скорость вентилятора: тайм-аут",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 6,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "SID 230 FMI 1",
+      "description": "IVS: перепутана проводка",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 6,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "SID 230 FMI 5",
+      "description": "IVS: обрыв",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 6,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "SID 230 FMI 12",
+      "description": "IVS: сбой/расхождение",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 6,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "SID 231 FMI 2",
+      "description": "J1939: нет сообщения",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 6,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "SID 232 FMI 2",
+      "description": "Питание педали: нестабильно",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 6,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "SID 233 FMI 0",
+      "description": "Иммобилайзер/ECU: сбой/программирование",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 6,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "SID 233 FMI 2",
+      "description": "Иммобилайзер/ECU: не обучается ключ",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 6,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "SID 233 FMI 9",
+      "description": "Иммобилайзер/ECU: нет кода транспондера",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 6,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "SID 233 FMI 11",
+      "description": "Иммобилайзер/ECU: калибровка",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 6,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "SID 233 FMI 12",
+      "description": "Иммобилайзер/ECU: сбой/программирование ECU",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 6,
+      "status": "research_only",
+      "scope": "MBE EGR, точная ревизия DDEC требует проверки"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "SID 1 FMI 3",
+      "description": "Форсунка 1: КЗ плюса",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 3,
+      "status": "research_only",
+      "scope": "4/6 цилиндров; сверить конкретный двигатель"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "SID 1 FMI 4",
+      "description": "Форсунка 1: КЗ массы",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 3,
+      "status": "research_only",
+      "scope": "4/6 цилиндров; сверить конкретный двигатель"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "SID 1 FMI 5",
+      "description": "Форсунка 1: малый ток/обрыв",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 3,
+      "status": "research_only",
+      "scope": "4/6 цилиндров; сверить конкретный двигатель"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "SID 1 FMI 6",
+      "description": "Форсунка 1: КЗ",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 3,
+      "status": "research_only",
+      "scope": "4/6 цилиндров; сверить конкретный двигатель"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "SID 1 FMI 7",
+      "description": "Форсунка 1: нет плунжера",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 3,
+      "status": "research_only",
+      "scope": "4/6 цилиндров; сверить конкретный двигатель"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "SID 1 FMI 12",
+      "description": "Форсунка 1: предел выравнивания ХХ",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 3,
+      "status": "research_only",
+      "scope": "4/6 цилиндров; сверить конкретный двигатель"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "SID 1 FMI 14",
+      "description": "Форсунка 1: предел коррекции",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 3,
+      "status": "research_only",
+      "scope": "4/6 цилиндров; сверить конкретный двигатель"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "SID 2 FMI 3",
+      "description": "Форсунка 2: КЗ плюса",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 3,
+      "status": "research_only",
+      "scope": "4/6 цилиндров; сверить конкретный двигатель"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "SID 2 FMI 4",
+      "description": "Форсунка 2: КЗ массы",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 3,
+      "status": "research_only",
+      "scope": "4/6 цилиндров; сверить конкретный двигатель"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "SID 2 FMI 5",
+      "description": "Форсунка 2: малый ток/обрыв",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 3,
+      "status": "research_only",
+      "scope": "4/6 цилиндров; сверить конкретный двигатель"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "SID 2 FMI 6",
+      "description": "Форсунка 2: КЗ",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 3,
+      "status": "research_only",
+      "scope": "4/6 цилиндров; сверить конкретный двигатель"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "SID 2 FMI 7",
+      "description": "Форсунка 2: нет плунжера",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 3,
+      "status": "research_only",
+      "scope": "4/6 цилиндров; сверить конкретный двигатель"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "SID 2 FMI 12",
+      "description": "Форсунка 2: предел выравнивания ХХ",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 3,
+      "status": "research_only",
+      "scope": "4/6 цилиндров; сверить конкретный двигатель"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "SID 2 FMI 14",
+      "description": "Форсунка 2: предел коррекции",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 3,
+      "status": "research_only",
+      "scope": "4/6 цилиндров; сверить конкретный двигатель"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "SID 3 FMI 3",
+      "description": "Форсунка 3: КЗ плюса",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 3,
+      "status": "research_only",
+      "scope": "4/6 цилиндров; сверить конкретный двигатель"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "SID 3 FMI 4",
+      "description": "Форсунка 3: КЗ массы",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 3,
+      "status": "research_only",
+      "scope": "4/6 цилиндров; сверить конкретный двигатель"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "SID 3 FMI 5",
+      "description": "Форсунка 3: малый ток/обрыв",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 3,
+      "status": "research_only",
+      "scope": "4/6 цилиндров; сверить конкретный двигатель"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "SID 3 FMI 6",
+      "description": "Форсунка 3: КЗ",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 3,
+      "status": "research_only",
+      "scope": "4/6 цилиндров; сверить конкретный двигатель"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "SID 3 FMI 7",
+      "description": "Форсунка 3: нет плунжера",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 3,
+      "status": "research_only",
+      "scope": "4/6 цилиндров; сверить конкретный двигатель"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "SID 3 FMI 12",
+      "description": "Форсунка 3: предел выравнивания ХХ",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 4,
+      "status": "research_only",
+      "scope": "4/6 цилиндров; сверить конкретный двигатель"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "SID 3 FMI 14",
+      "description": "Форсунка 3: предел коррекции",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 4,
+      "status": "research_only",
+      "scope": "4/6 цилиндров; сверить конкретный двигатель"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "SID 4 FMI 3",
+      "description": "Форсунка 4: КЗ плюса",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 4,
+      "status": "research_only",
+      "scope": "4/6 цилиндров; сверить конкретный двигатель"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "SID 4 FMI 4",
+      "description": "Форсунка 4: КЗ массы",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 4,
+      "status": "research_only",
+      "scope": "4/6 цилиндров; сверить конкретный двигатель"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "SID 4 FMI 5",
+      "description": "Форсунка 4: малый ток/обрыв",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 4,
+      "status": "research_only",
+      "scope": "4/6 цилиндров; сверить конкретный двигатель"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "SID 4 FMI 6",
+      "description": "Форсунка 4: КЗ",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 4,
+      "status": "research_only",
+      "scope": "4/6 цилиндров; сверить конкретный двигатель"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "SID 4 FMI 7",
+      "description": "Форсунка 4: нет плунжера",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 4,
+      "status": "research_only",
+      "scope": "4/6 цилиндров; сверить конкретный двигатель"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "SID 4 FMI 12",
+      "description": "Форсунка 4: предел выравнивания ХХ",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 4,
+      "status": "research_only",
+      "scope": "4/6 цилиндров; сверить конкретный двигатель"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "SID 4 FMI 14",
+      "description": "Форсунка 4: предел коррекции",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 4,
+      "status": "research_only",
+      "scope": "4/6 цилиндров; сверить конкретный двигатель"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "SID 5 FMI 3",
+      "description": "Форсунка 5: КЗ плюса",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 4,
+      "status": "research_only",
+      "scope": "Только 6-цилиндровое исполнение"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "SID 5 FMI 4",
+      "description": "Форсунка 5: КЗ массы",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 4,
+      "status": "research_only",
+      "scope": "Только 6-цилиндровое исполнение"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "SID 5 FMI 5",
+      "description": "Форсунка 5: малый ток/обрыв",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 4,
+      "status": "research_only",
+      "scope": "Только 6-цилиндровое исполнение"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "SID 5 FMI 6",
+      "description": "Форсунка 5: КЗ",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 4,
+      "status": "research_only",
+      "scope": "Только 6-цилиндровое исполнение"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "SID 5 FMI 7",
+      "description": "Форсунка 5: нет плунжера",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 4,
+      "status": "research_only",
+      "scope": "Только 6-цилиндровое исполнение"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "SID 5 FMI 12",
+      "description": "Форсунка 5: предел выравнивания ХХ",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 4,
+      "status": "research_only",
+      "scope": "Только 6-цилиндровое исполнение"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "SID 5 FMI 14",
+      "description": "Форсунка 5: предел коррекции",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 4,
+      "status": "research_only",
+      "scope": "Только 6-цилиндровое исполнение"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "SID 6 FMI 3",
+      "description": "Форсунка 6: КЗ плюса",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 4,
+      "status": "research_only",
+      "scope": "Только 6-цилиндровое исполнение"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "SID 6 FMI 4",
+      "description": "Форсунка 6: КЗ массы",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 4,
+      "status": "research_only",
+      "scope": "Только 6-цилиндровое исполнение"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "SID 6 FMI 5",
+      "description": "Форсунка 6: малый ток/обрыв",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 4,
+      "status": "research_only",
+      "scope": "Только 6-цилиндровое исполнение"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "SID 6 FMI 6",
+      "description": "Форсунка 6: КЗ",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 4,
+      "status": "research_only",
+      "scope": "Только 6-цилиндровое исполнение"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "SID 6 FMI 7",
+      "description": "Форсунка 6: нет плунжера",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 4,
+      "status": "research_only",
+      "scope": "Только 6-цилиндровое исполнение"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "SID 6 FMI 12",
+      "description": "Форсунка 6: предел выравнивания ХХ",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 4,
+      "status": "research_only",
+      "scope": "Только 6-цилиндровое исполнение"
+    },
+    {
+      "family": "DETROIT_MBE900_MBE4000_EGR_DDEC",
+      "format": "pid_sid_fmi",
+      "code": "SID 6 FMI 14",
+      "description": "Форсунка 6: предел коррекции",
+      "source": "https://www.detroitmanuals.info/mbe900-mbe4000-egr/7b0402.html",
+      "table": 4,
+      "status": "research_only",
+      "scope": "Только 6-цилиндровое исполнение"
+    },
+    {
+      "family": "ISUZU_6HK1_DENSO_2004_00400056E",
+      "format": "manufacturer_p_u_code",
+      "code": "P0092",
+      "description": "SCV: КЗ плюса",
+      "page": 35,
+      "source": "https://mofler.com/uploads/attachments/monthly_2014_11/izuzu_4hk1.PDF.9bac3c26133529981ac27da830fe6059#page=37",
+      "status": "research_only",
+      "scope": "6HK1 GM560, Denso 00400056E 02.2004, not generic P codes"
+    },
+    {
+      "family": "ISUZU_6HK1_DENSO_2004_00400056E",
+      "format": "manufacturer_p_u_code",
+      "code": "P0091",
+      "description": "SCV: обрыв/КЗ массы",
+      "page": 35,
+      "source": "https://mofler.com/uploads/attachments/monthly_2014_11/izuzu_4hk1.PDF.9bac3c26133529981ac27da830fe6059#page=37",
+      "status": "research_only",
+      "scope": "6HK1 GM560, Denso 00400056E 02.2004, not generic P codes"
+    },
+    {
+      "family": "ISUZU_6HK1_DENSO_2004_00400056E",
+      "format": "manufacturer_p_u_code",
+      "code": "P1264",
+      "description": "COM1/TWV нечётные: КЗ плюса",
+      "page": 35,
+      "source": "https://mofler.com/uploads/attachments/monthly_2014_11/izuzu_4hk1.PDF.9bac3c26133529981ac27da830fe6059#page=37",
+      "status": "research_only",
+      "scope": "6HK1 GM560, Denso 00400056E 02.2004, not generic P codes"
+    },
+    {
+      "family": "ISUZU_6HK1_DENSO_2004_00400056E",
+      "format": "manufacturer_p_u_code",
+      "code": "P1263",
+      "description": "COM1/TWV нечётные: КЗ массы",
+      "page": 35,
+      "source": "https://mofler.com/uploads/attachments/monthly_2014_11/izuzu_4hk1.PDF.9bac3c26133529981ac27da830fe6059#page=37",
+      "status": "research_only",
+      "scope": "6HK1 GM560, Denso 00400056E 02.2004, not generic P codes"
+    },
+    {
+      "family": "ISUZU_6HK1_DENSO_2004_00400056E",
+      "format": "manufacturer_p_u_code",
+      "code": "P2011",
+      "description": "COM1/TWV нечётные: обрыв",
+      "page": 35,
+      "source": "https://mofler.com/uploads/attachments/monthly_2014_11/izuzu_4hk1.PDF.9bac3c26133529981ac27da830fe6059#page=37",
+      "status": "research_only",
+      "scope": "6HK1 GM560, Denso 00400056E 02.2004, not generic P codes"
+    },
+    {
+      "family": "ISUZU_6HK1_DENSO_2004_00400056E",
+      "format": "manufacturer_p_u_code",
+      "code": "P1266",
+      "description": "COM2/TWV чётные: КЗ плюса",
+      "page": 35,
+      "source": "https://mofler.com/uploads/attachments/monthly_2014_11/izuzu_4hk1.PDF.9bac3c26133529981ac27da830fe6059#page=37",
+      "status": "research_only",
+      "scope": "6HK1 GM560, Denso 00400056E 02.2004, not generic P codes"
+    },
+    {
+      "family": "ISUZU_6HK1_DENSO_2004_00400056E",
+      "format": "manufacturer_p_u_code",
+      "code": "P1265",
+      "description": "COM2/TWV чётные: КЗ массы",
+      "page": 35,
+      "source": "https://mofler.com/uploads/attachments/monthly_2014_11/izuzu_4hk1.PDF.9bac3c26133529981ac27da830fe6059#page=37",
+      "status": "research_only",
+      "scope": "6HK1 GM560, Denso 00400056E 02.2004, not generic P codes"
+    },
+    {
+      "family": "ISUZU_6HK1_DENSO_2004_00400056E",
+      "format": "manufacturer_p_u_code",
+      "code": "P2012",
+      "description": "COM2/TWV чётные: обрыв",
+      "page": 35,
+      "source": "https://mofler.com/uploads/attachments/monthly_2014_11/izuzu_4hk1.PDF.9bac3c26133529981ac27da830fe6059#page=37",
+      "status": "research_only",
+      "scope": "6HK1 GM560, Denso 00400056E 02.2004, not generic P codes"
+    },
+    {
+      "family": "ISUZU_6HK1_DENSO_2004_00400056E",
+      "format": "manufacturer_p_u_code",
+      "code": "P0201",
+      "description": "TWV1/форсунка 1: обрыв",
+      "page": 35,
+      "source": "https://mofler.com/uploads/attachments/monthly_2014_11/izuzu_4hk1.PDF.9bac3c26133529981ac27da830fe6059#page=37",
+      "status": "research_only",
+      "scope": "6HK1 GM560, Denso 00400056E 02.2004, not generic P codes"
+    },
+    {
+      "family": "ISUZU_6HK1_DENSO_2004_00400056E",
+      "format": "manufacturer_p_u_code",
+      "code": "P0202",
+      "description": "TWV2/форсунка 5: обрыв",
+      "page": 35,
+      "source": "https://mofler.com/uploads/attachments/monthly_2014_11/izuzu_4hk1.PDF.9bac3c26133529981ac27da830fe6059#page=37",
+      "status": "research_only",
+      "scope": "6HK1 GM560, Denso 00400056E 02.2004, not generic P codes"
+    },
+    {
+      "family": "ISUZU_6HK1_DENSO_2004_00400056E",
+      "format": "manufacturer_p_u_code",
+      "code": "P0203",
+      "description": "TWV3/форсунка 3: обрыв",
+      "page": 35,
+      "source": "https://mofler.com/uploads/attachments/monthly_2014_11/izuzu_4hk1.PDF.9bac3c26133529981ac27da830fe6059#page=37",
+      "status": "research_only",
+      "scope": "6HK1 GM560, Denso 00400056E 02.2004, not generic P codes"
+    },
+    {
+      "family": "ISUZU_6HK1_DENSO_2004_00400056E",
+      "format": "manufacturer_p_u_code",
+      "code": "P0204",
+      "description": "TWV4/форсунка 6: обрыв",
+      "page": 35,
+      "source": "https://mofler.com/uploads/attachments/monthly_2014_11/izuzu_4hk1.PDF.9bac3c26133529981ac27da830fe6059#page=37",
+      "status": "research_only",
+      "scope": "6HK1 GM560, Denso 00400056E 02.2004, not generic P codes"
+    },
+    {
+      "family": "ISUZU_6HK1_DENSO_2004_00400056E",
+      "format": "manufacturer_p_u_code",
+      "code": "P0205",
+      "description": "TWV5/форсунка 2: обрыв",
+      "page": 35,
+      "source": "https://mofler.com/uploads/attachments/monthly_2014_11/izuzu_4hk1.PDF.9bac3c26133529981ac27da830fe6059#page=37",
+      "status": "research_only",
+      "scope": "6HK1 GM560, Denso 00400056E 02.2004, not generic P codes"
+    },
+    {
+      "family": "ISUZU_6HK1_DENSO_2004_00400056E",
+      "format": "manufacturer_p_u_code",
+      "code": "P0206",
+      "description": "TWV6/форсунка 4: обрыв",
+      "page": 35,
+      "source": "https://mofler.com/uploads/attachments/monthly_2014_11/izuzu_4hk1.PDF.9bac3c26133529981ac27da830fe6059#page=37",
+      "status": "research_only",
+      "scope": "6HK1 GM560, Denso 00400056E 02.2004, not generic P codes"
+    },
+    {
+      "family": "ISUZU_6HK1_DENSO_2004_00400056E",
+      "format": "manufacturer_p_u_code",
+      "code": "P1261",
+      "description": "Конденсатор: заряд вне нормы",
+      "page": 35,
+      "source": "https://mofler.com/uploads/attachments/monthly_2014_11/izuzu_4hk1.PDF.9bac3c26133529981ac27da830fe6059#page=37",
+      "status": "research_only",
+      "scope": "6HK1 GM560, Denso 00400056E 02.2004, not generic P codes"
+    },
+    {
+      "family": "ISUZU_6HK1_DENSO_2004_00400056E",
+      "format": "manufacturer_p_u_code",
+      "code": "P1088",
+      "description": "Давление рампы выше максимума",
+      "page": 35,
+      "source": "https://mofler.com/uploads/attachments/monthly_2014_11/izuzu_4hk1.PDF.9bac3c26133529981ac27da830fe6059#page=37",
+      "status": "research_only",
+      "scope": "6HK1 GM560, Denso 00400056E 02.2004, not generic P codes"
+    },
+    {
+      "family": "ISUZU_6HK1_DENSO_2004_00400056E",
+      "format": "manufacturer_p_u_code",
+      "code": "P0382",
+      "description": "Управление накалом: обрыв/КЗ",
+      "page": 35,
+      "source": "https://mofler.com/uploads/attachments/monthly_2014_11/izuzu_4hk1.PDF.9bac3c26133529981ac27da830fe6059#page=37",
+      "status": "research_only",
+      "scope": "6HK1 GM560, Denso 00400056E 02.2004, not generic P codes"
+    },
+    {
+      "family": "ISUZU_6HK1_DENSO_2004_00400056E",
+      "format": "manufacturer_p_u_code",
+      "code": "P0500",
+      "description": "Датчик скорости",
+      "page": 35,
+      "source": "https://mofler.com/uploads/attachments/monthly_2014_11/izuzu_4hk1.PDF.9bac3c26133529981ac27da830fe6059#page=37",
+      "status": "research_only",
+      "scope": "6HK1 GM560, Denso 00400056E 02.2004, not generic P codes"
+    },
+    {
+      "family": "ISUZU_6HK1_DENSO_2004_00400056E",
+      "format": "manufacturer_p_u_code",
+      "code": "P0087",
+      "description": "Давление рампы недостоверно, включая утечку",
+      "page": 35,
+      "source": "https://mofler.com/uploads/attachments/monthly_2014_11/izuzu_4hk1.PDF.9bac3c26133529981ac27da830fe6059#page=37",
+      "status": "research_only",
+      "scope": "6HK1 GM560, Denso 00400056E 02.2004, not generic P codes"
+    },
+    {
+      "family": "ISUZU_6HK1_DENSO_2004_00400056E",
+      "format": "manufacturer_p_u_code",
+      "code": "P1087",
+      "description": "Сработал ограничитель давления",
+      "page": 35,
+      "source": "https://mofler.com/uploads/attachments/monthly_2014_11/izuzu_4hk1.PDF.9bac3c26133529981ac27da830fe6059#page=37",
+      "status": "research_only",
+      "scope": "6HK1 GM560, Denso 00400056E 02.2004, not generic P codes"
+    },
+    {
+      "family": "ISUZU_6HK1_DENSO_2004_00400056E",
+      "format": "manufacturer_p_u_code",
+      "code": "P2565",
+      "description": "VNT: высокий сигнал положения",
+      "page": 35,
+      "source": "https://mofler.com/uploads/attachments/monthly_2014_11/izuzu_4hk1.PDF.9bac3c26133529981ac27da830fe6059#page=37",
+      "status": "research_only",
+      "scope": "6HK1 GM560, Denso 00400056E 02.2004, not generic P codes"
+    },
+    {
+      "family": "ISUZU_6HK1_DENSO_2004_00400056E",
+      "format": "manufacturer_p_u_code",
+      "code": "P2564",
+      "description": "VNT: низкий сигнал положения",
+      "page": 35,
+      "source": "https://mofler.com/uploads/attachments/monthly_2014_11/izuzu_4hk1.PDF.9bac3c26133529981ac27da830fe6059#page=37",
+      "status": "research_only",
+      "scope": "6HK1 GM560, Denso 00400056E 02.2004, not generic P codes"
+    },
+    {
+      "family": "ISUZU_6HK1_DENSO_2004_00400056E",
+      "format": "manufacturer_p_u_code",
+      "code": "P2900",
+      "description": "VNT: заклинивание",
+      "page": 35,
+      "source": "https://mofler.com/uploads/attachments/monthly_2014_11/izuzu_4hk1.PDF.9bac3c26133529981ac27da830fe6059#page=37",
+      "status": "research_only",
+      "scope": "6HK1 GM560, Denso 00400056E 02.2004, not generic P codes"
+    },
+    {
+      "family": "ISUZU_6HK1_DENSO_2004_00400056E",
+      "format": "manufacturer_p_u_code",
+      "code": "P2901",
+      "description": "EGR: недостоверное положение",
+      "page": 35,
+      "source": "https://mofler.com/uploads/attachments/monthly_2014_11/izuzu_4hk1.PDF.9bac3c26133529981ac27da830fe6059#page=37",
+      "status": "research_only",
+      "scope": "6HK1 GM560, Denso 00400056E 02.2004, not generic P codes"
+    },
+    {
+      "family": "ISUZU_6HK1_DENSO_2004_00400056E",
+      "format": "manufacturer_p_u_code",
+      "code": "P2902",
+      "description": "EGR: сбой электропривода",
+      "page": 35,
+      "source": "https://mofler.com/uploads/attachments/monthly_2014_11/izuzu_4hk1.PDF.9bac3c26133529981ac27da830fe6059#page=37",
+      "status": "research_only",
+      "scope": "6HK1 GM560, Denso 00400056E 02.2004, not generic P codes"
+    },
+    {
+      "family": "ISUZU_6HK1_DENSO_2004_00400056E",
+      "format": "manufacturer_p_u_code",
+      "code": "P2903",
+      "description": "EGR: заклинивание",
+      "page": 36,
+      "source": "https://mofler.com/uploads/attachments/monthly_2014_11/izuzu_4hk1.PDF.9bac3c26133529981ac27da830fe6059#page=38",
+      "status": "research_only",
+      "scope": "6HK1 GM560, Denso 00400056E 02.2004, not generic P codes"
+    },
+    {
+      "family": "ISUZU_6HK1_DENSO_2004_00400056E",
+      "format": "manufacturer_p_u_code",
+      "code": "P0606",
+      "description": "CPU/watchdog",
+      "page": 36,
+      "source": "https://mofler.com/uploads/attachments/monthly_2014_11/izuzu_4hk1.PDF.9bac3c26133529981ac27da830fe6059#page=38",
+      "status": "research_only",
+      "scope": "6HK1 GM560, Denso 00400056E 02.2004, not generic P codes"
+    },
+    {
+      "family": "ISUZU_6HK1_DENSO_2004_00400056E",
+      "format": "manufacturer_p_u_code",
+      "code": "P1621",
+      "description": "Ошибка записи EEPROM/flash",
+      "page": 36,
+      "source": "https://mofler.com/uploads/attachments/monthly_2014_11/izuzu_4hk1.PDF.9bac3c26133529981ac27da830fe6059#page=38",
+      "status": "research_only",
+      "scope": "6HK1 GM560, Denso 00400056E 02.2004, not generic P codes"
+    },
+    {
+      "family": "ISUZU_6HK1_DENSO_2004_00400056E",
+      "format": "manufacturer_p_u_code",
+      "code": "P0219",
+      "description": "Превышение оборотов",
+      "page": 36,
+      "source": "https://mofler.com/uploads/attachments/monthly_2014_11/izuzu_4hk1.PDF.9bac3c26133529981ac27da830fe6059#page=38",
+      "status": "research_only",
+      "scope": "6HK1 GM560, Denso 00400056E 02.2004, not generic P codes"
+    },
+    {
+      "family": "ISUZU_6HK1_DENSO_2004_00400056E",
+      "format": "manufacturer_p_u_code",
+      "code": "P0512",
+      "description": "Стартер: КЗ плюса",
+      "page": 36,
+      "source": "https://mofler.com/uploads/attachments/monthly_2014_11/izuzu_4hk1.PDF.9bac3c26133529981ac27da830fe6059#page=38",
+      "status": "research_only",
+      "scope": "6HK1 GM560, Denso 00400056E 02.2004, not generic P codes"
+    },
+    {
+      "family": "ISUZU_6HK1_DENSO_2004_00400056E",
+      "format": "manufacturer_p_u_code",
+      "code": "P2920",
+      "description": "Главное реле залипло",
+      "page": 36,
+      "source": "https://mofler.com/uploads/attachments/monthly_2014_11/izuzu_4hk1.PDF.9bac3c26133529981ac27da830fe6059#page=38",
+      "status": "research_only",
+      "scope": "6HK1 GM560, Denso 00400056E 02.2004, not generic P codes"
+    },
+    {
+      "family": "ISUZU_6HK1_DENSO_2004_00400056E",
+      "format": "manufacturer_p_u_code",
+      "code": "P0088",
+      "description": "SCV заклинил",
+      "page": 36,
+      "source": "https://mofler.com/uploads/attachments/monthly_2014_11/izuzu_4hk1.PDF.9bac3c26133529981ac27da830fe6059#page=38",
+      "status": "research_only",
+      "scope": "6HK1 GM560, Denso 00400056E 02.2004, not generic P codes"
+    },
+    {
+      "family": "ISUZU_6HK1_DENSO_2004_00400056E",
+      "format": "manufacturer_p_u_code",
+      "code": "P0234",
+      "description": "Наддув выше предела",
+      "page": 36,
+      "source": "https://mofler.com/uploads/attachments/monthly_2014_11/izuzu_4hk1.PDF.9bac3c26133529981ac27da830fe6059#page=38",
+      "status": "research_only",
+      "scope": "6HK1 GM560, Denso 00400056E 02.2004, not generic P codes"
+    },
+    {
+      "family": "ISUZU_6HK1_DENSO_2004_00400056E",
+      "format": "manufacturer_p_u_code",
+      "code": "P2921",
+      "description": "Защита насоса",
+      "page": 36,
+      "source": "https://mofler.com/uploads/attachments/monthly_2014_11/izuzu_4hk1.PDF.9bac3c26133529981ac27da830fe6059#page=38",
+      "status": "research_only",
+      "scope": "6HK1 GM560, Denso 00400056E 02.2004, not generic P codes"
+    },
+    {
+      "family": "ISUZU_6HK1_DENSO_2004_00400056E",
+      "format": "manufacturer_p_u_code",
+      "code": "P2923",
+      "description": "Сбой насоса",
+      "page": 36,
+      "source": "https://mofler.com/uploads/attachments/monthly_2014_11/izuzu_4hk1.PDF.9bac3c26133529981ac27da830fe6059#page=38",
+      "status": "research_only",
+      "scope": "6HK1 GM560, Denso 00400056E 02.2004, not generic P codes"
+    },
+    {
+      "family": "ISUZU_6HK1_DENSO_2004_00400056E",
+      "format": "manufacturer_p_u_code",
+      "code": "P1277",
+      "description": "Педаль 1: низкий сигнал",
+      "page": 36,
+      "source": "https://mofler.com/uploads/attachments/monthly_2014_11/izuzu_4hk1.PDF.9bac3c26133529981ac27da830fe6059#page=38",
+      "status": "research_only",
+      "scope": "6HK1 GM560, Denso 00400056E 02.2004, not generic P codes"
+    },
+    {
+      "family": "ISUZU_6HK1_DENSO_2004_00400056E",
+      "format": "manufacturer_p_u_code",
+      "code": "P1278",
+      "description": "Педаль 1: высокий сигнал",
+      "page": 36,
+      "source": "https://mofler.com/uploads/attachments/monthly_2014_11/izuzu_4hk1.PDF.9bac3c26133529981ac27da830fe6059#page=38",
+      "status": "research_only",
+      "scope": "6HK1 GM560, Denso 00400056E 02.2004, not generic P codes"
+    },
+    {
+      "family": "ISUZU_6HK1_DENSO_2004_00400056E",
+      "format": "manufacturer_p_u_code",
+      "code": "P1282",
+      "description": "Педаль 2: низкий сигнал",
+      "page": 36,
+      "source": "https://mofler.com/uploads/attachments/monthly_2014_11/izuzu_4hk1.PDF.9bac3c26133529981ac27da830fe6059#page=38",
+      "status": "research_only",
+      "scope": "6HK1 GM560, Denso 00400056E 02.2004, not generic P codes"
+    },
+    {
+      "family": "ISUZU_6HK1_DENSO_2004_00400056E",
+      "format": "manufacturer_p_u_code",
+      "code": "P1283",
+      "description": "Педаль 2: высокий сигнал",
+      "page": 36,
+      "source": "https://mofler.com/uploads/attachments/monthly_2014_11/izuzu_4hk1.PDF.9bac3c26133529981ac27da830fe6059#page=38",
+      "status": "research_only",
+      "scope": "6HK1 GM560, Denso 00400056E 02.2004, not generic P codes"
+    },
+    {
+      "family": "ISUZU_6HK1_DENSO_2004_00400056E",
+      "format": "manufacturer_p_u_code",
+      "code": "P1287",
+      "description": "Педаль 3: низкий сигнал",
+      "page": 36,
+      "source": "https://mofler.com/uploads/attachments/monthly_2014_11/izuzu_4hk1.PDF.9bac3c26133529981ac27da830fe6059#page=38",
+      "status": "research_only",
+      "scope": "6HK1 GM560, Denso 00400056E 02.2004, not generic P codes"
+    },
+    {
+      "family": "ISUZU_6HK1_DENSO_2004_00400056E",
+      "format": "manufacturer_p_u_code",
+      "code": "P1288",
+      "description": "Педаль 3: высокий сигнал",
+      "page": 36,
+      "source": "https://mofler.com/uploads/attachments/monthly_2014_11/izuzu_4hk1.PDF.9bac3c26133529981ac27da830fe6059#page=38",
+      "status": "research_only",
+      "scope": "6HK1 GM560, Denso 00400056E 02.2004, not generic P codes"
+    },
+    {
+      "family": "ISUZU_6HK1_DENSO_2004_00400056E",
+      "format": "manufacturer_p_u_code",
+      "code": "P1125",
+      "description": "Педаль: прерывистый сигнал",
+      "page": 36,
+      "source": "https://mofler.com/uploads/attachments/monthly_2014_11/izuzu_4hk1.PDF.9bac3c26133529981ac27da830fe6059#page=38",
+      "status": "research_only",
+      "scope": "6HK1 GM560, Denso 00400056E 02.2004, not generic P codes"
+    },
+    {
+      "family": "ISUZU_6HK1_DENSO_2004_00400056E",
+      "format": "manufacturer_p_u_code",
+      "code": "P1271",
+      "description": "Расхождение педали 1/2",
+      "page": 36,
+      "source": "https://mofler.com/uploads/attachments/monthly_2014_11/izuzu_4hk1.PDF.9bac3c26133529981ac27da830fe6059#page=38",
+      "status": "research_only",
+      "scope": "6HK1 GM560, Denso 00400056E 02.2004, not generic P codes"
+    },
+    {
+      "family": "ISUZU_6HK1_DENSO_2004_00400056E",
+      "format": "manufacturer_p_u_code",
+      "code": "P1272",
+      "description": "Расхождение педали 2/3",
+      "page": 36,
+      "source": "https://mofler.com/uploads/attachments/monthly_2014_11/izuzu_4hk1.PDF.9bac3c26133529981ac27da830fe6059#page=38",
+      "status": "research_only",
+      "scope": "6HK1 GM560, Denso 00400056E 02.2004, not generic P codes"
+    },
+    {
+      "family": "ISUZU_6HK1_DENSO_2004_00400056E",
+      "format": "manufacturer_p_u_code",
+      "code": "P1273",
+      "description": "Расхождение педали 1/3",
+      "page": 36,
+      "source": "https://mofler.com/uploads/attachments/monthly_2014_11/izuzu_4hk1.PDF.9bac3c26133529981ac27da830fe6059#page=38",
+      "status": "research_only",
+      "scope": "6HK1 GM560, Denso 00400056E 02.2004, not generic P codes"
+    },
+    {
+      "family": "ISUZU_6HK1_DENSO_2004_00400056E",
+      "format": "manufacturer_p_u_code",
+      "code": "U1300",
+      "description": "Class2: КЗ массы",
+      "page": 36,
+      "source": "https://mofler.com/uploads/attachments/monthly_2014_11/izuzu_4hk1.PDF.9bac3c26133529981ac27da830fe6059#page=38",
+      "status": "research_only",
+      "scope": "6HK1 GM560, Denso 00400056E 02.2004, not generic P codes"
+    },
+    {
+      "family": "ISUZU_6HK1_DENSO_2004_00400056E",
+      "format": "manufacturer_p_u_code",
+      "code": "U1301",
+      "description": "Class2: КЗ АКБ",
+      "page": 36,
+      "source": "https://mofler.com/uploads/attachments/monthly_2014_11/izuzu_4hk1.PDF.9bac3c26133529981ac27da830fe6059#page=38",
+      "status": "research_only",
+      "scope": "6HK1 GM560, Denso 00400056E 02.2004, not generic P codes"
+    },
+    {
+      "family": "ISUZU_6HK1_DENSO_2004_00400056E",
+      "format": "manufacturer_p_u_code",
+      "code": "U2104",
+      "description": "CAN: сбой",
+      "page": 36,
+      "source": "https://mofler.com/uploads/attachments/monthly_2014_11/izuzu_4hk1.PDF.9bac3c26133529981ac27da830fe6059#page=38",
+      "status": "research_only",
+      "scope": "6HK1 GM560, Denso 00400056E 02.2004, not generic P codes"
+    },
+    {
+      "family": "ISUZU_6HK1_DENSO_2004_00400056E",
+      "format": "manufacturer_p_u_code",
+      "code": "P0461",
+      "description": "Датчик уровня топлива",
+      "page": 36,
+      "source": "https://mofler.com/uploads/attachments/monthly_2014_11/izuzu_4hk1.PDF.9bac3c26133529981ac27da830fe6059#page=38",
+      "status": "research_only",
+      "scope": "6HK1 GM560, Denso 00400056E 02.2004, not generic P codes"
+    },
+    {
+      "family": "ISUZU_6HK1_DENSO_2004_00400056E",
+      "format": "manufacturer_p_u_code",
+      "code": "P0602",
+      "description": "QR-код отсутствует/ошибочен",
+      "page": 36,
+      "source": "https://mofler.com/uploads/attachments/monthly_2014_11/izuzu_4hk1.PDF.9bac3c26133529981ac27da830fe6059#page=38",
+      "status": "research_only",
+      "scope": "6HK1 GM560, Denso 00400056E 02.2004, not generic P codes"
+    }
+  ]
+}
