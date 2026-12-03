@@ -31,10 +31,10 @@ internal interface MiniLocalStore:MiniAnnotationSyncStore {
 
 // Local-only operations. The exact account/report must be established by the
 // existing private-history lifecycle, not by an arbitrary UI report identifier.
-// No networking or scheduling inside this class.
+// Only explicit reconciliation reads the server through an injected reader; no scheduling.
 internal class MiniAnnotationLocalCapture(
     private val sessions:MiniLocalSessionProvider,private val store:MiniLocalStore,
-    private val enabled:()->Boolean,private val historyReader:MiniHistoryReader?=null
+    private val historyReader:MiniHistoryReader?=null,private val enabled:()->Boolean
 ){
     private fun run(account:String,report:String,action:(MiniLocalSession)->MiniLocalResult):MiniLocalResult {
         if(!enabled())return MiniLocalResult(MiniLocalCode.INACTIVE)
