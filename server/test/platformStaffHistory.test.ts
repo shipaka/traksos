@@ -61,7 +61,7 @@ test('client distinguishes partial coverage from an invalid claimed complete seq
   assert.throws(()=>decodeStaffHistory({...partial,events:[{...partial.events[0],actor:'owner'}]},id,'accountant'));
   assert.throws(()=>decodeStaffHistory({...partial,events:[partial.events[0],partial.events[0]]},id,'accountant'));
 });
-const counts=(role:string)=>({role,active:'0',invited:'1',expired:'2',ended:'999999999999999999'});
+const counts=(role:string)=>({role,active:'0',blocked:'0',invited:'1',expired:'2',ended:'999999999999999999'});
 test('owner summary preserves exact counts and canonical role order',()=>{
   const input={roles:[counts('advertiser'),counts('accountant'),counts('analyst')]};
   const rows=decodeStaffOverview(input);
@@ -75,4 +75,12 @@ test('owner summary rejects missing duplicate unknown roles and invalid counts',
     {roles:[{...rows[0],name:'hidden'},rows[1],rows[2]]},{roles:rows,total:123}]){
     assert.throws(()=>decodeStaffOverview(input));
   }
+});
+
+test('blocked summary count cannot exceed total accepted appointments',()=>{
+  const rows=[counts('accountant'),counts('analyst'),counts('advertiser')];
+  const valid={roles:[{...rows[0],active:'5',blocked:'2'},rows[1],rows[2]]};
+  assert.equal(decodeStaffOverview(valid)[0].blocked,'2');
+  assert.throws(()=>decodeStaffOverview({roles:[{...rows[0],active:'5',blocked:'6'},rows[1],rows[2]]}));
+  assert.throws(()=>decodeStaffOverview({roles:[{...rows[0],blocked:'-1'},rows[1],rows[2]]}));
 });
