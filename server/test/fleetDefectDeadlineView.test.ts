@@ -54,3 +54,42 @@ test('reconstructed rows omit extraneous private identities',()=>{
   assert.ok(r?.summary);assert.equal('responsibleId' in r.summary.inRange.items[0]!,false);
   assert.equal('photoIds' in r.summary.inRange.items[0]!,false);
 });
+
+test('visible future deadlines and outside-range future rows cannot inflate overdue count',()=>{
+  const raw=buildFleetDefectDeadlineCalendar({...base,defects:{complete:true,items:[
+    d(4,Date.parse('2026-12-03T10:00:00Z')),d(5,Date.parse('2026-12-04T10:00:00Z'))
+  ]}},req.from,req.to);
+  assert.equal(decodeDefectDeadlineCalendar(raw,req)?.summary?.observedOverdue,0);
+  raw.summary!.observedOverdue=1;
+  assert.equal(decodeDefectDeadlineCalendar(raw,req),null);
+});
+test('a visible non-overdue row rules out additional overdue rows hidden by truncation',()=>{
+  const past=Date.parse('2026-12-02T00:00:00Z'),future=Date.parse('2026-12-03T10:00:00Z');
+  const raw=buildFleetDefectDeadlineCalendar({...base,defects:{complete:true,items:[
+    d(10,past),...Array.from({length:105},(_,i)=>d(i+11,future))
+  ]}},req.from,req.to);
+  assert.equal(decodeDefectDeadlineCalendar(raw,req)?.summary?.observedOverdue,1);
+  assert.equal(raw.summary!.inRange.more,true);
+  raw.summary!.observedOverdue=2;
+  assert.equal(decodeDefectDeadlineCalendar(raw,req),null);
+});
+test('canonical truncation with all visible deadlines overdue permits hidden overdue rows',()=>{
+  const raw=buildFleetDefectDeadlineCalendar({...base,defects:{complete:true,items:
+    Array.from({length:105},(_,i)=>d(i+10,Date.parse('2026-12-02T00:00:00Z')))
+  }},req.from,req.to);
+  assert.equal(decodeDefectDeadlineCalendar(raw,req)?.summary?.observedOverdue,105);
+});
+test('non-overdue row before an overdue row violates canonical order',()=>{
+  const raw=buildFleetDefectDeadlineCalendar({...base,defects:{complete:true,items:[
+    d(4,Date.parse('2026-12-02T00:00:00Z')),d(5,Date.parse('2026-12-03T10:00:00Z'))
+  ]}},req.from,req.to);
+  raw.summary!.inRange.items.reverse();
+  assert.equal(decodeDefectDeadlineCalendar(raw,req),null);
+});
+test('after the range an outside-range deadline may genuinely be overdue',()=>{
+  const asOf=Date.parse('2026-12-05T10:00:00Z');
+  const raw=buildFleetDefectDeadlineCalendar({...base,asOfMs:asOf,defects:{complete:true,items:[
+    {...d(4,Date.parse('2026-12-04T10:00:00Z')),overdue:true}
+  ]}},req.from,req.to);
+  assert.equal(decodeDefectDeadlineCalendar(raw,req)?.summary?.observedOverdue,1);
+});
