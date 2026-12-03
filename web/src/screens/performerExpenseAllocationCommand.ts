@@ -20,6 +20,27 @@ export function confirmsAllocationCommand(raw:unknown,c:AllocationCommand){
   return object(raw)&&raw.version===1&&raw.expenseId===c.expenseId&&raw.revision===c.expectedRevision+1&&
     raw.action===c.action&&raw.recorded===true&&raw.changesExpenseTotal===false&&raw.changesLedger===false&&raw.reimbursementConfirmed===false;
 }
+export type AllocationRecoveryStatus='recorded'|'request_conflict'|'source_voided'|'superseded'|'unknown';
+export function decodeAllocationRecovery(raw:unknown,c:AllocationCommand):AllocationRecoveryStatus|null{
+  if(!object(raw)||raw.version!==1||raw.requestId!==c.requestId||raw.expenseId!==c.expenseId||
+    raw.expectedRevision!==c.expectedRevision||raw.action!==c.action||raw.changesExpenseTotal!==false||
+    raw.changesLedger!==false||raw.reimbursementConfirmed!==false)return null;
+  if(raw.status==='recorded')return confirmsAllocationCommand(raw.receipt,c)?'recorded':null;
+  if(raw.receipt!==null)return null;
+  return raw.status==='request_conflict'||raw.status==='source_voided'||raw.status==='superseded'||raw.status==='unknown'?raw.status:null;
+}
+export function allocationRecoveryTerminal(status:AllocationRecoveryStatus|null){
+  return status!==null&&status!=='unknown';
+}
+export function allocationRecoveryNotice(status:AllocationRecoveryStatus|null){
+  switch(status){
+    case 'recorded':return 'Сервер подтвердил запись версии. Обновляем историю и суммы.';
+    case 'request_conflict':return 'Идентификатор команды уже занят другой записью. Обновите историю и создайте новый расчёт.';
+    case 'source_voided':return 'Расход отменён. Эта команда больше не может быть выполнена.';
+    case 'superseded':return 'Версия распределения изменилась. Эта команда больше не может быть выполнена. Обновляем историю.';
+    default:return 'Результат пока неизвестен. Не создавайте новую команду: проверьте результат или повторите ту же команду.';
+  }
+}
 type Pending={token:string;scopeKey:string;command:AllocationCommand;busy:boolean};
 let pending:Pending|null=null;
 export function clearForeignAllocation(token:string|null){
