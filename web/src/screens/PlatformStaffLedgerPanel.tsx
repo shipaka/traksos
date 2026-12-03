@@ -1,5 +1,6 @@
 import {useState} from 'react';
 import {get} from '../api.ts';
+import {PlatformStaffLedgerDailyPanel} from './PlatformStaffLedgerDailyPanel.tsx';
 import {usePrivateRead} from './privateRead20261124.ts';
 import {decodeStaffLedger,ledgerAccounts,ledgerRub,type LedgerAccount,type LedgerKind} from './platformStaffLedgerView.ts';
 const accounts:Record<LedgerAccount,string>={client:'Клиент',platform:'Платформа',performer:'Исполнитель',payout:'Выплаты',provider_fee:'Комиссия провайдера',other:'Прочие счета'};
@@ -10,6 +11,7 @@ export function PlatformStaffLedgerPanel({root,id}:{root:string;id:string}){
     <p className="note">Разбивка по счетам и видам проводок за предыдущий полный месяц UTC. Только чтение.</p>
     <button type="button" className="btn ghost" aria-expanded={open} onClick={()=>setOpen(!open)}>{open?'Скрыть детализацию':'Открыть детализацию'}</button>
     {open&&<LedgerDetails root={root} id={id}/>}
+    <PlatformStaffLedgerDailyPanel root={root} id={id}/>
   </section>;
 }
 function LedgerDetails({root,id}:{root:string;id:string}){
