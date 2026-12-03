@@ -97,7 +97,7 @@ private suspend fun foregroundPoint(context:Context):MiniReportPoint? {
 @Composable
 fun MiniPrivateReportDialog(kind:VehicleKind,route:AutocomRecordedRoute,format:AutocomRecordedFormat,
     origin:MiniCaptureOrigin,result:AutocomRecordedResult,observedAt:Long,initialVehicle:String,
-    onSaved:()->Unit,onClose:()->Unit){
+    onSaved:()->Unit,onClose:()->Unit,diagnosticEvidence:MiniImportedDmEvidence?=null){
     val context=LocalContext.current;val scope=rememberCoroutineScope()
     val choices=if(kind==VehicleKind.TRUCK)TruckCatalog.candidates else trailerChoices
     val initial=choices.firstOrNull{initialVehicle.startsWith(it.maker+" ·")||initialVehicle==it.maker}
@@ -134,6 +134,7 @@ fun MiniPrivateReportDialog(kind:VehicleKind,route:AutocomRecordedRoute,format:A
         Column(Modifier.heightIn(max=530.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(8.dp)){
             Text(java.text.DateFormat.getDateTimeInstance().format(java.util.Date(observedAt))+" · "+kind.title)
             Text("Результат офлайн-разбора. Марка и блок указываются вручную; это не подтверждение идентификации.")
+            if(diagnosticEvidence!=null)Text("В историю также сохраняются структурированные SPN/FMI, статус и счётчик ЭБУ при наличии. Время — дата наблюдения, не дата возникновения ошибки.")
             if(MiniPrivateHistory.linked(context)){
                 OutlinedButton(enabled=!busy&&!loadingOrders&&!loadingGarage,onClick={
                     loadingOrders=true;msg="";scope.launch{
@@ -199,7 +200,7 @@ fun MiniPrivateReportDialog(kind:VehicleKind,route:AutocomRecordedRoute,format:A
         busy=true
         scope.launch{
             try{
-                val saved=withContext(Dispatchers.IO){MiniPrivateHistory.save(context,id,observedAt,kind,route,format,origin,maker,model,block,part,result,point,garageVehicle?.id?.takeIf{kind==VehicleKind.TRUCK},order?.id,garageVehicle?.id?.takeIf{kind==VehicleKind.TRAILER})}
+                val saved=withContext(Dispatchers.IO){MiniPrivateHistory.save(context,id,observedAt,kind,route,format,origin,maker,model,block,part,result,point,garageVehicle?.id?.takeIf{kind==VehicleKind.TRUCK},order?.id,garageVehicle?.id?.takeIf{kind==VehicleKind.TRAILER},diagnosticEvidence)}
                 when(saved){
                     MiniPrivateHistory.Saved.QUEUED->onSaved()
                     MiniPrivateHistory.Saved.NOT_LINKED->msg="Сначала подключите подписку в главном меню"
