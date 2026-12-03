@@ -182,8 +182,10 @@ fun AutocomRecordedRouteDialog(kind: VehicleKind, vehicleLabel: String, onClose:
                     AutocomRecordedOutcome.REJECTED -> "Запись отклонена"
                     AutocomRecordedOutcome.UNRECOGNIZED -> "Формат или ответ не определён"
                 })
-                r.details.take(80).forEach { Text(it) }
-                if(r.details.size>80) Text("Остальные данные находятся в исходной записи.")
+                val cards=remember(r,format,input,source){
+                    if(r.outcome==AutocomRecordedOutcome.DECODED)MiniFaultPresentation.route(format,input,source) else emptyList()
+                }
+                MiniImportedFaultCards(cards,r.details)
                 OutlinedButton(onClick={
                     val summary=pendingSummary?.takeIf{it.createdAt==resultTime&&it.route==route&&it.format==format&&it.origin==origin}
                         ?: MiniReportHistory.fromResult(java.util.UUID.randomUUID().toString(),resultTime,kind,route,format,origin,r)
@@ -211,7 +213,7 @@ fun AutocomRecordedRouteDialog(kind: VehicleKind, vehicleLabel: String, onClose:
                     if(expandedId==row.id) {
                         Text(java.text.DateFormat.getDateTimeInstance().format(java.util.Date(row.createdAt)))
                         Text(row.origin.title+" · "+row.route.title)
-                        row.details.forEach { Text(it) }
+                        MiniImportedFaultCards(emptyList(),row.details)
                         if(row.truncated)Text("Сводка сокращена; полный исходный файл не сохранялся.")
                     }
                 }

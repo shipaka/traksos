@@ -121,8 +121,11 @@ fun TruckOfflineDialog(vehicleLabel:String,system:TruckSystem=TruckSystem.UNKNOW
                         TruckReviewOutcome.NO_OBSERVATION -> "В записи нет ответов DM1/DM2; состояние ЭБУ неизвестно"
                     })
                     r.source?.let { Text(it) }
-                    r.details.take(80).forEach { Text(it) }
-                    if(r.details.size>80) Text("Остальные данные доступны в исходной записи.")
+                    val cards=remember(r,system){
+                        if(r.outcome==TruckReviewOutcome.RECORDS)
+                            MiniFaultPresentation.direct(r.protocol,r.rawHex,r.source,system) else emptyList()
+                    }
+                    MiniImportedFaultCards(cards,r.details)
                     Text("Кодов без подтверждённой расшифровки: "+r.unknownCount)
                     OutlinedButton(onClick={save(r)},enabled=saveStatus.isEmpty(),modifier=Modifier.fillMaxWidth()){
                         Text("Сохранить в журнал")

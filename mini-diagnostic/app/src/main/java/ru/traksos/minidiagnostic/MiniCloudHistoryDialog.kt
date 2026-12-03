@@ -94,14 +94,13 @@ internal fun MiniCloudHistoryDialog(onClose:()->Unit){
                         val codes=group.optJSONArray("codes")
                         for(j in 0 until (codes?.length()?:0)){
                             val row=codes?.optJSONObject(j)?:continue
-                            Card(Modifier.fillMaxWidth()){
-                                Column(Modifier.padding(10.dp),verticalArrangement=Arrangement.spacedBy(3.dp)){
-                                    Text(row.optString("code"),fontWeight=FontWeight.Bold)
+                            val status=when(row.optString("lastStatus")){"ACTIVE"->"Активная в последнем наблюдении";"STORED"->"Сохранённая в последнем наблюдении";else->"Статус неизвестен"}
+                            key(i,j,row.optString("code")){
+                                MiniExpandedFaultCard(MiniFaultPresentation.serverCode(row.optString("code"),status),extra={
                                     Text("Чтений: "+row.optInt("readCount")+" · счётчик ЭБУ: "+if(row.isNull("ecuOccurrence"))"нет" else row.optInt("ecuOccurrence").toString())
                                     Text("Первое в выборке: "+date(row.optLong("firstObservedAt",-1)))
                                     Text("Последнее: "+date(row.optLong("lastObservedAt",-1)))
-                                    Text("Последнее наблюдение: "+when(row.optString("lastStatus")){"ACTIVE"->"активная";"STORED"->"сохранённая";else->"неизвестно"})
-                                }
+                                })
                             }
                         }
                         if(group.optInt("codeCount")>(codes?.length()?:0))Text("Сводка ограничена 50 кодами.")

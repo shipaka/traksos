@@ -52,8 +52,6 @@ private fun readImportedFaults(context:Context,vehicleKey:String):List<MiniFault
     }
 }
 
-private fun MiniFaultSummary.label():String =
-    TruckStandardReference.spn(key.spn)?:"Описание параметра пока не найдено"
 private fun date(ms:Long)=DateFormat.getDateTimeInstance(DateFormat.SHORT,DateFormat.SHORT).format(Date(ms))
 
 @Composable
@@ -66,7 +64,6 @@ internal fun MiniFaultOverview(vehicleKey:String,maker:String?,revision:Int,repo
         loaded=result.getOrNull();failure=result.isFailure
     }
     var filter by remember(vehicleKey){mutableStateOf<TruckSystem?>(null)}
-    var selected by remember(vehicleKey){mutableStateOf<MiniFaultSummary?>(null)}
     var activeOnly by remember{mutableStateOf(false)}
     var page by remember(vehicleKey,filter,activeOnly,revision){mutableIntStateOf(0)}
     Text(if(report)"Сводный отчёт" else if(system!=null)"Ошибки блока" else "Общая диагностика",style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
@@ -112,16 +109,16 @@ internal fun MiniFaultOverview(vehicleKey:String,maker:String?,revision:Int,repo
     FilterChip(selected=activeOnly,onClick={activeOnly=!activeOnly},label={Text("Только активные в последнем наблюдении")})
     val visible=faults.filter{(filter==null || it.key.system==filter)&&(!activeOnly||it.lastActive)}
     visible.drop(page*20).take(20).forEach{fault->
-        OutlinedCard(onClick={selected=fault},modifier=Modifier.fillMaxWidth()){
-            Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(4.dp)){
-                Text("SPN "+fault.key.spn+" / FMI "+fault.key.fmi,fontWeight=FontWeight.Bold)
-                Text(fault.label())
-                Text(MiniOemBlockLabels.display(maker,fault.key.system)+" · SA "+fault.key.source,style=MaterialTheme.typography.bodySmall)
-                Text((if(fault.lastActive)"Активная" else "Сохранённая")+" при последнем чтении",
-                    color=if(fault.lastActive)MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant)
-                Text("Счётчик ЭБУ: "+(fault.ecuCount?.toString()?:"не передан")+" · чтений: "+fault.observationCount,style=MaterialTheme.typography.bodySmall)
-                Text("Первое: "+date(fault.firstMs)+" · последнее: "+date(fault.lastMs),style=MaterialTheme.typography.bodySmall)
-            }
+        key(fault.key){
+            val help=MiniFaultPresentation.j1939(fault.key.spn,fault.key.fmi,fault.key.system,
+                if(fault.lastActive)"Активная в последнем наблюдении" else "Сохранённая в последнем наблюдении")
+            MiniExpandedFaultCard(help,MiniOemBlockLabels.display(maker,fault.key.system),extra={
+                Text("История наблюдений",fontWeight=FontWeight.Bold)
+                Text("Счётчик ЭБУ: "+(fault.ecuCount?.toString()?:"не передан")+" · чтений: "+fault.observationCount)
+                Text("Первое: "+date(fault.firstMs)+" · последнее: "+date(fault.lastMs))
+                Text("Адрес источника SA "+fault.key.source,style=MaterialTheme.typography.bodySmall)
+                Text("Даты относятся к сохранённым наблюдениям, а не времени возникновения ошибки.",style=MaterialTheme.typography.bodySmall)
+            })
         }
     }
     if(visible.size>20){
@@ -131,19 +128,7 @@ internal fun MiniFaultOverview(vehicleKey:String,maker:String?,revision:Int,repo
         }
         Text("Страница "+(page+1)+" / "+((visible.size+19)/20),style=MaterialTheme.typography.bodySmall)
     }
-    selected?.let{fault->
-        AlertDialog(onDismissRequest={selected=null},title={MiniConnectionDialogTitle("SPN "+fault.key.spn+" / FMI "+fault.key.fmi)},
-            text={Column(Modifier.heightIn(max=420.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(8.dp)){
-                Text(fault.label(),fontWeight=FontWeight.Bold)
-                Text(MiniOemBlockLabels.display(maker,fault.key.system)+" · SA "+fault.key.source)
-                Text("Характер неисправности: "+(TruckStandardReference.j1939Fmi(fault.key.fmi)?:"не расшифрован"))
-                Text("Счётчик ЭБУ: "+(fault.ecuCount?.toString()?:"не передан"))
-                Text("Первое сохранённое наблюдение: "+date(fault.firstMs))
-                Text("Последнее сохранённое наблюдение: "+date(fault.lastMs))
-                Text("Причины, проверки и решения",fontWeight=FontWeight.Bold)
-                Text("Подробные рекомендации для точного блока из ТехБазы ещё не подключены. Стандартное описание FMI не является подтверждённой причиной поломки.")
-            }},confirmButton={TextButton(onClick={selected=null}){Text("Закрыть")}})
-    }
+
 }
 @Composable
 internal fun MiniOfflineKnowledgePanel(){
