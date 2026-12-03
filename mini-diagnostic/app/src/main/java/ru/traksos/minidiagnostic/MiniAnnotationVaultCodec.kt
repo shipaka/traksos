@@ -12,12 +12,13 @@ import javax.crypto.spec.GCMParameterSpec
 
 internal data class MiniAnnotationVaultSnapshot(
     val accountId:String,val revision:String,val queue:MiniAnnotationQueueState,
-    val photos:Map<String,ByteArray>,val savedDraft:MiniAnnotationDraft?=null
+    val photos:Map<String,ByteArray>,val savedDraft:MiniAnnotationDraft?=null,
+    val receipts:MiniAnnotationReceiptHistory=MiniAnnotationReceiptHistory()
 )
 
 internal object MiniAnnotationVaultCodec {
     private const val MAGIC=0x4d415631
-    private const val VERSION=2
+    private const val VERSION=3
     const val MAX_PLAIN=22_000_000
     const val MAX_ENVELOPE=MAX_PLAIN+32
     private fun uuid(s:String)=runCatching{UUID.fromString(s).toString()==s}.getOrDefault(false)
@@ -28,6 +29,7 @@ internal object MiniAnnotationVaultCodec {
             s.queue.entries.any{it.draft.accountId!=s.accountId})return false
         val combined=MiniAnnotationQueueState(s.queue.entries+listOfNotNull(s.savedDraft?.let{MiniAnnotationPending(it)}))
         if(!MiniAnnotationQueue.validState(combined)||s.savedDraft?.let{it.accountId!=s.accountId}==true)return false
+        if(!MiniAnnotationReceiptLedger.valid(s.receipts)||combined.entries.any{e->s.receipts.items.any{it.operationId==e.draft.operationId}})return false
         val refs=combined.entries.flatMap{it.draft.photos}
         if(s.photos.keys!=refs.map{it.id}.toSet())return false
         return refs.all{p->s.photos[p.id]?.let{it.size==p.sizeBytes&&sha(it)==p.sha256}==true}
@@ -52,6 +54,8 @@ internal object MiniAnnotationVaultCodec {
                     d.writeBoolean(p.id in e.uploaded);d.write(s.photos.getValue(p.id))
                 }
             }
+            d.writeBoolean(s.receipts.incomplete);d.writeInt(s.receipts.items.size)
+            for(r in s.receipts.items){d.writeUTF(r.reportId);d.writeUTF(r.operationId);d.writeInt(r.photoCount)}
         }
         return out.toByteArray().also{require(it.size<=MAX_PLAIN)}
     }
@@ -60,10 +64,10 @@ internal object MiniAnnotationVaultCodec {
         val photos=linkedMapOf<String,ByteArray>()
         try{
             return DataInputStream(ByteArrayInputStream(raw)).use{d->
-                val version=d.readInt();require(version==1||version==VERSION)
+                val version=d.readInt();require(version in 1..VERSION)
                 val account=d.readUTF();require(account==expectedAccount)
                 val revision=d.readUTF();val n=d.readInt();require(n in 0..MiniAnnotationQueue.MAX_ENTRIES)
-                val hasDraft=if(version==VERSION)d.readBoolean() else false
+                val hasDraft=if(version>=2)d.readBoolean() else false
                 require(n+(if(hasDraft)1 else 0)<=MiniAnnotationQueue.MAX_ENTRIES)
                 var total=0L
                 val records=List(n+(if(hasDraft)1 else 0)){
@@ -82,9 +86,13 @@ internal object MiniAnnotationVaultCodec {
                     }
                     MiniAnnotationPending(MiniAnnotationDraft(account,report,op,time,comment,refs),uploaded,blocked)
                 }
+                val receipts=if(version>=3){
+                    val incomplete=d.readBoolean();val size=d.readInt();require(size in 0..MiniAnnotationReceiptLedger.MAX)
+                    MiniAnnotationReceiptHistory(List(size){MiniAnnotationReceipt(d.readUTF(),d.readUTF(),d.readInt())},incomplete)
+                }else MiniAnnotationReceiptHistory()
                 require(d.read()==-1)
                 val draft=if(hasDraft)records.last().also{require(it.uploaded.isEmpty()&&it.blocked==null)}.draft else null
-                MiniAnnotationVaultSnapshot(account,revision,MiniAnnotationQueueState(records.take(n)),photos,draft).also{require(valid(it))}
+                MiniAnnotationVaultSnapshot(account,revision,MiniAnnotationQueueState(records.take(n)),photos,draft,receipts).also{require(valid(it))}
             }
         }catch(e:Exception){photos.values.forEach{it.fill(0)};throw e}
     }
