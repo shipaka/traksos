@@ -31,6 +31,8 @@ private fun localLabel(code:MiniLocalCode)=when(code){
     MiniLocalCode.DRAFT_DISCARDED->"Черновик удалён с устройства."
     MiniLocalCode.NO_DRAFT->"Черновик отсутствует. Это не подтверждение отправки."
     MiniLocalCode.SERVER_ACKNOWLEDGED->"Получено подтверждение приёма дополнения сервером."
+    MiniLocalCode.HISTORY_RECONCILED->"Сверка с доступной историей сервера выполнена."
+    MiniLocalCode.HISTORY_UNAVAILABLE->"История сервера недоступна. Локальные данные не изменены."
 }
 
 // Candidate slot only. Host must supply a real private report/account and
@@ -187,6 +189,22 @@ internal fun MiniAnnotationLocalPanel(accountId:String,reportId:String,enabled:B
                         Text("Принято сервером · ${receipt.operationId.takeLast(8)} · фото: ${receipt.photoCount}")
                     }
                     if(r.confirmed.size>10)Text("Показаны 10 последних локальных подтверждений.")
+                    r.reconciliation?.let{summary->
+                        Text("Сервер: ${summary.serverCount}. Добавлено подтверждений: ${summary.imported}.")
+                        if(summary.matchedPending>0)Text("Совпали с очередью: ${summary.matchedPending}. Операции сохранены для штатного подтверждения.")
+                        if(summary.conflicting>0)Text("Расхождения: ${summary.conflicting}. Импорт остановлен.")
+                        if(summary.notObservedPending>0)Text("Не найдены в доступной истории: ${summary.notObservedPending}. Это не отказ сервера.")
+                    }
+                    OutlinedButton(enabled=!busy,onClick={
+                        busy=true;scope.launch{
+                            try{
+                                val next=withContext(Dispatchers.IO){capture.reconcile(accountId,reportId)}
+                                if(visible()){
+                                    result=next;enrolled=next.observed;message=localLabel(next.code)
+                                }
+                            }finally{busy=false}
+                        }
+                    }){Text("Сверить с сервером")}
                     for((index,row) in r.rows.withIndex()){
                         Text("Дополнение ${index+1} · фото подтверждено: ${row.uploadedCount}/${row.photoCount}")
                         Text(when{
