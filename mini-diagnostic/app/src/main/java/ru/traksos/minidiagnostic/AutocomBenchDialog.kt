@@ -43,6 +43,21 @@ fun AutocomBenchDialog(onClose: () -> Unit) {
                 },label={ Text("Запись обмена") },minLines=4,maxLines=8,modifier=Modifier.fillMaxWidth())
                 Button(onClick={ review=AutocomBenchCapture.review(capture,transport) },
                     enabled=capture.isNotBlank(),modifier=Modifier.fillMaxWidth()) { Text("Разобрать") }
+                if(review!=null) {
+                    CdpTranscriptReview.review(capture)?.let { summary ->
+                        Text("Кадров протокола: "+summary.frames+" · некорректных: "+summary.invalid)
+                        if(summary.incomplete) Text("Запись неполная")
+                        Text("Ответов состояния адаптера: "+(summary.counts[AutocomWireKind.ADAPTER_STATUS]?:0))
+                        Text("Ответов параметров: "+(summary.counts[AutocomWireKind.PARAMETER_REPLY]?:0))
+                        Text("Сообщений ошибок адаптера: "+(summary.counts[AutocomWireKind.ADAPTER_ERROR]?:0))
+                        for(c in summary.canConfigurations) {
+                            Text("Наблюдаемая настройка: "+(if(c.extendedCandidate) "29 бит" else "11 бит")+
+                                " / "+c.bitrateKbps+" кбит/с")
+                            if(c.publishedObdExample) Text("Известный пример OBD, не подтверждение J1939.")
+                        }
+                        Text("Настройки только распознаны в записи, не отправлены.")
+                    }
+                }
                 HorizontalDivider()
                 Text("Сверка USB и Bluetooth (один и тот же адаптер)")
                 Text("Вставьте два отдельных фрагмента с метаданными. Совпадение не подтверждает подлинность и не разрешает чтение ЭБУ.")
