@@ -13,6 +13,8 @@ import {PerformerExpenseAllocationHistoryPanel} from './performerExpenseAllocati
 import {allocationCapability,pendingAllocation,retainAllocation,beginAllocation,endAllocation,clearForeignAllocation,
   confirmsAllocationCommand,type AllocationCommand} from './performerExpenseAllocationCommand.ts';
 
+import {PerformerExpenseReimbursementPanel} from './performerExpenseReimbursementPanel.tsx';
+
 const endpoint='/api/performer/expenses';
 type Pending={token:string;sessionKey:string;action:ExpenseAction;busy:boolean};
 // Survive panel remount within the same tab, not a reload. Never persist
@@ -268,6 +270,7 @@ function ExpensePanelForScope({period,sessionKey}:{period:ExpensePeriod;sessionK
           <button className="btn ghost small" disabled={locked||!!draft||!!cancelId} onClick={()=>setCancelId(item.id)}>Отменить расход</button></>}
         {!item.voided&&item.orderId===null&&item.linkedToOrder===false&&<PerformerExpenseAllocationPanel key={item.id+':'+item.amountMinor} item={item} period={period} disabled={locked||!!draft||!!cancelId||exporting} saveEnabled={allocationEnabled} onCommand={c=>void sendAllocation(c)}/>}
         {allocationEnabled&&<PerformerExpenseAllocationHistoryPanel expenseId={item.id} enabled={allocationEnabled} scopeKey={sessionKey} disabled={locked||!!draft||!!cancelId||exporting} onCommand={c=>void sendAllocation(c)}/>}
+        {allocationEnabled&&!item.voided&&<PerformerExpenseReimbursementPanel item={item} disabled={locked||!!draft||!!cancelId||exporting}/>}
         {cancelId===item.id&&<><span className="note">Исключить расход из суммы? Запись останется в истории.</span>
           <button className="btn small" disabled={locked} onClick={()=>void send({kind:'void',id:item.id})}>Подтвердить отмену</button>
           <button className="btn ghost small" disabled={locked} onClick={()=>setCancelId(null)}>Назад</button></>}
