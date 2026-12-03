@@ -245,6 +245,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     var system by remember { mutableStateOf(TruckSystem.UNKNOWN) }
     var feature by remember { mutableStateOf(MiniDiagnosticFunction.ERRORS) }
     var reportExpanded by remember { mutableStateOf(false) }
+    var parameterRecording by remember { mutableStateOf(false) }
     var makerMenu by remember { mutableStateOf(false) }
     var familyMenu by remember { mutableStateOf(false) }
     var liveInfo by remember { mutableStateOf(false) }
@@ -310,7 +311,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             }
         }
     }
-    BackHandler(enabled = !busy && (tab!=MiniMobileTab.DIAGNOSTICS || step!=MiniMobileStep.ADAPTER)) {
+    BackHandler(enabled = !busy && !parameterRecording && (tab!=MiniMobileTab.DIAGNOSTICS || step!=MiniMobileStep.ADAPTER)) {
         if(tab!=MiniMobileTab.DIAGNOSTICS)tab=MiniMobileTab.DIAGNOSTICS
         else MiniMobileFlow.previous(step)?.let{step=it}
     }
@@ -405,7 +406,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         Image(painterResource(R.drawable.traksos_logo), "TrakSOS", Modifier.fillMaxWidth().height(42.dp))
         Text("Mini Diagnostic", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
         if(tab==MiniMobileTab.DIAGNOSTICS && step!=MiniMobileStep.ADAPTER){
-            TextButton(onClick={MiniMobileFlow.previous(step)?.let{step=it}},enabled=!busy){Text("‹ Назад")}
+            TextButton(onClick={MiniMobileFlow.previous(step)?.let{step=it}},enabled=!busy && !parameterRecording){Text("‹ Назад")}
         }
         if(tab==MiniMobileTab.DIAGNOSTICS && step==MiniMobileStep.ADAPTER){
         Text("Подключение адаптера",style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
@@ -494,6 +495,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         if(tab==MiniMobileTab.HISTORY){
         Text("История",style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
         Text("Локальные записи. Подтверждённых сеансов ЭБУ пока нет.")
+        MiniParameterHistory()
         if(adapterKind==MiniAdapterKind.AUTOCOM){
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
@@ -603,8 +605,9 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             if(step==MiniMobileStep.FUNCTIONS){
                 MiniFunctionTiles { feature=it;step=MiniMobileStep.DETAIL }
             } else {
-                MiniFunctionStatus(feature)
+                if(feature!=MiniDiagnosticFunction.PARAMETERS) MiniFunctionStatus(feature)
                 when(feature){
+                    MiniDiagnosticFunction.PARAMETERS -> MiniParameterWorkspace(system){parameterRecording=it}
                     MiniDiagnosticFunction.ERRORS -> {
                         if(kind==VehicleKind.TRUCK){
                             OutlinedButton(onClick={offlineOpen=true},modifier=Modifier.fillMaxWidth()){Text("Разобрать записанные ошибки")}
@@ -629,6 +632,6 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         }
       }
       }
-      MiniMobileNav(tab,!busy){tab=it}
+      MiniMobileNav(tab,!busy && !parameterRecording){tab=it}
     }
 }
