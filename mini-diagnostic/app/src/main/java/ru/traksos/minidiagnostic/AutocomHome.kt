@@ -37,26 +37,40 @@ import java.util.UUID
 
 // SPP transport probe. Explicit identity or isolated metadata mode only; no ECU commands.
 @SuppressLint("MissingPermission")
-private class SppProbe(context: Context) {
+private class SppProbe(context: Context, private val journal: AutocomLocalJournal) {
     private val adapter = (context.applicationContext.getSystemService(Context.BLUETOOTH_SERVICE) as? BluetoothManager)?.adapter
     private val handler = Handler(Looper.getMainLooper())
     private var active: BluetoothSocket? = null
+    private var journalSession: AutocomLocalJournal.Session? = null
     @Volatile private var epoch = 0L
     fun supported(): Boolean = adapter != null
     fun enabled(): Boolean = adapter?.isEnabled == true
     fun paired(): List<BluetoothDevice> = if (adapter?.isEnabled == true)
         adapter.bondedDevices.orEmpty().sortedWith(compareBy<BluetoothDevice> { CdpAdapterDiscovery.priority(it.name) }.thenBy { it.name.orEmpty() }) else emptyList()
-    fun stop() {
+    fun stop(): Boolean {
         epoch++
         handler.removeCallbacksAndMessages(null)
         runCatching { active?.close() }
         active = null
+        val session = journalSession
+        journalSession = null
+        return session?.let { journal.end(it,"CANCELLED") } ?: true
     }
     fun start(device: BluetoothDevice, listen: Boolean = false, metadata: Boolean = false, identityOnly: Boolean = false, progress: (String) -> Unit = {}, result: (MiniBenchResult) -> Unit) {
         require(listOf(listen,metadata,identityOnly).count { it } <= 1)
         stop()
         val token = epoch
-        fun fail(reason: String) = result(MiniBenchResult(MiniBenchOutcome.FAILED, reason))
+        val session = try {
+            journal.begin(when { identityOnly -> "identity"; metadata -> "metadata"; listen -> "passive"; else -> "link" }, System.currentTimeMillis(), { SystemClock.elapsedRealtime() })
+        } catch (_: Exception) {
+            result(MiniBenchResult(MiniBenchOutcome.FAILED,"Не удалось начать локальный журнал. Проверьте свободное место и лимит 50 сеансов. Экспортируйте записи и при необходимости очистите журнал. Команды не отправлялись.")); return
+        }
+        journalSession = session
+        fun fail(reason: String) {
+            val saved = journal.end(session,"FAILED")
+            journalSession = null
+            result(MiniBenchResult(MiniBenchOutcome.FAILED, reason + if(saved) "\nЖурнал сохранён." else "\nОшибка записи журнала."))
+        }
         try {
             if (!supported()) { fail("Телефон не поддерживает Bluetooth Classic."); return }
             if (!enabled()) { fail("Bluetooth выключен. Включите его и повторите."); return }
@@ -72,13 +86,16 @@ private class SppProbe(context: Context) {
         val socket = try {
             device.createRfcommSocketToServiceRecord(UUID.fromString("00001101-0000-1000-8000-00805F9B34FB"))
         } catch (_: Exception) {
-            result(MiniBenchResult(MiniBenchOutcome.FAILED,"Не удалось открыть RFCOMM")); return
+            fail("Не удалось открыть RFCOMM"); return
         }
         active = socket
         fun finish(message: MiniBenchResult) {
             if (token != epoch) return
+            // Stop the socket before finalizing this session; stale workers cannot write to a closed journal.
+            journalSession = null
             stop()
-            result(message)
+            val saved=journal.end(session,message.outcome.name)
+            result(message.copy(message=message.message + if(saved) "\nЖурнал сохранён локально." else "\nОшибка завершения журнала: запись может быть неполной."))
         }
         val timeout = Runnable {
             finish(MiniBenchResult(MiniBenchOutcome.FAILED,
@@ -95,11 +112,12 @@ private class SppProbe(context: Context) {
                         handler.postDelayed(timeout, if (metadata || identityOnly) 12000L else 5000L)
                     }
                 }
+                session.event("SPP_CONNECTED")
                 report("Bluetooth SPP подключён.")
                 if (!socket.isConnected) MiniBenchResult(MiniBenchOutcome.FAILED,"SPP недоступен или соединение отклонено")
-                else if (metadata || identityOnly) metadataReceive(socket, { token == epoch }, identityOnly, ::report)
+                else if (metadata || identityOnly) metadataReceive(socket, { token == epoch }, identityOnly, session, ::report)
                 else if (!listen) MiniBenchResult(MiniBenchOutcome.SPP_CONNECTED,"SPP соединение проверено. Сокет закрыт; команды не отправлялись.")
-                else MiniBenchResult(MiniBenchOutcome.SPP_PASSIVE,passiveReceive(socket))
+                else MiniBenchResult(MiniBenchOutcome.SPP_PASSIVE,passiveReceive(socket,session))
             } catch (_: SecurityException) {
                 MiniBenchResult(MiniBenchOutcome.FAILED,"Разрешение Bluetooth отозвано. Сокет закрыт.")
             } catch (_: Exception) {
@@ -111,18 +129,23 @@ private class SppProbe(context: Context) {
 
     // Experimental identity-only requests over SPP, or full metadata on isolated VCI.
     // No handshake, relay, bus configuration, arbitrary TX, ECU request or retry.
-    private fun metadataReceive(socket: BluetoothSocket, current: () -> Boolean, identityOnly: Boolean, report: (String) -> Unit): MiniBenchResult {
+    private fun metadataReceive(socket: BluetoothSocket, current: () -> Boolean, identityOnly: Boolean, session: AutocomLocalJournal.Session, report: (String) -> Unit): MiniBenchResult {
         val traceStart = SystemClock.elapsedRealtime()
         val input = socket.inputStream
         val output = socket.outputStream
         val port = object : AutocomMetadataPort {
             override fun connected() = socket.isConnected
             override fun available() = input.available()
-            override fun send(bytes: ByteArray) { output.write(bytes); output.flush() }
+            override fun send(bytes: ByteArray) {
+                session.bytes("TX_ATTEMPT",bytes)
+                check(current()) { "CANCELLED" }
+                output.write(bytes); output.flush()
+                session.event("TX_OK")
+            }
             override fun receive(maxBytes: Int): ByteArray? {
                 val b = ByteArray(maxBytes)
                 val n = input.read(b)
-                return if (n <= 0) null else b.copyOf(n)
+                return if (n <= 0) null else b.copyOf(n).also { session.bytes("RX",it) }
             }
         }
         fun render(r: AutocomDriverReport): String {
@@ -157,7 +180,7 @@ private class SppProbe(context: Context) {
     }
 
     // Runs only on the worker thread. Never accesses the output stream.
-    private fun passiveReceive(socket: BluetoothSocket): String {
+    private fun passiveReceive(socket: BluetoothSocket, session: AutocomLocalJournal.Session): String {
         val rx = AutocomPassiveRx()
         val input = socket.inputStream
         val buffer = ByteArray(256)
@@ -171,7 +194,7 @@ private class SppProbe(context: Context) {
             val count = input.read(buffer, 0, minOf(available, buffer.size, rx.remaining))
             if (count < 0) break
             if (count == 0) Thread.sleep(40)
-            else rx.accept(buffer, count)
+            else { session.bytes("RX",buffer.copyOf(count)); rx.accept(buffer, count) }
         }
         val s = rx.summary()
         return "Пассивный приём: ${s.bytes} байт, ${s.candidateFrames} ASCII-кадров-кандидатов." +
@@ -187,7 +210,8 @@ private class SppProbe(context: Context) {
 @Composable
 fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     val context = LocalContext.current
-    val probe = remember { SppProbe(context) }
+    val journal = remember { AutocomLocalJournal(java.io.File(context.noBackupFilesDir,"autocom-wire-journal-v1")) }
+    val probe = remember { SppProbe(context,journal) }
     var benchState by remember { mutableStateOf(MiniBenchState().select(MiniAdapterKind.AUTOCOM)) }
     val adapterKind=benchState.adapter
     var ownBenchOpen by remember { mutableStateOf(false) }
@@ -197,6 +221,10 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     var lastMode by remember { mutableStateOf("link") }
     var lastReport by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
+    var journalCount by remember { mutableStateOf(journal.count()) }
+    var journalMessage by remember { mutableStateOf("") }
+    var journalExporting by remember { mutableStateOf(false) }
+    var journalClearConfirm by remember { mutableStateOf(false) }
     var kind by remember { mutableStateOf(VehicleKind.TRUCK) }
     var maker by remember { mutableStateOf<TruckCandidate?>(null) }
     var family by remember { mutableStateOf<String?>(null) }
@@ -253,12 +281,12 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         if (adapterKind == MiniAdapterKind.AUTOCOM && allowed()) refresh()
     }
     fun cancelProbe() {
-        probe.stop(); benchState=benchState.cancel(); busy=false
+        val saved=probe.stop(); journalCount=journal.count(); journalMessage=if(saved) "Отменённый сеанс сохранён" else "Ошибка записи журнала"; benchState=benchState.cancel(); busy=false
         lastReport = status + "\nПроверка отменена. Сокет закрыт."
         status = lastReport
     }
     fun runProbe(mode: String) {
-        if (busy) return
+        if (busy || journalExporting) return
         val device = selected ?: run { status = "Выберите сопряжённый Autocom."; return }
         if (!allowed()) { status = "Разрешите доступ к Bluetooth."; return }
         lastMode = mode
@@ -273,7 +301,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             }) { reply ->
             val next = benchState.complete(token, MiniAdapterKind.AUTOCOM, reply)
             if (next != benchState) {
-                benchState = next; status = reply.message; lastReport = reply.message; busy = false
+                benchState = next; status = reply.message; lastReport = reply.message; busy = false; journalCount=journal.count()
             }
         }
     }
@@ -282,7 +310,9 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         val lifecycle=(context as? ComponentActivity)?.lifecycle
         val observer=LifecycleEventObserver { _,event ->
             if(event==Lifecycle.Event.ON_STOP){
-                probe.stop()
+                val saved=probe.stop()
+                journalCount=journal.count()
+                if(!saved) journalMessage="Ошибка записи журнала"
                 if(benchState.adapter==MiniAdapterKind.AUTOCOM && busy){
                     benchState=benchState.cancel();busy=false;lastReport=status+"\nПроверка остановлена: приложение свёрнуто.";status=lastReport
                 }
@@ -291,6 +321,16 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         lifecycle?.addObserver(observer)
         onDispose { lifecycle?.removeObserver(observer);probe.stop() }
     }
+    val exportJournal = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/plain")) { uri ->
+        if(uri==null) { journalExporting=false }
+        else {
+            Thread {
+                val ok=runCatching { context.contentResolver.openOutputStream(uri,"wt")?.use { journal.exportTo(it) } ?: error("NO_OUTPUT") }.isSuccess
+                Handler(Looper.getMainLooper()).post { journalExporting=false; journalMessage=if(ok) "Файл сохранён. Его можно прикрепить к чату." else "Не удалось сохранить файл. Локальные записи не удалены." }
+            }.start()
+        }
+    }
+    if(journalClearConfirm) AlertDialog(onDismissRequest={journalClearConfirm=false},title={Text("Удалить журнал Autocom?")},text={Text("Все локальные записи будут удалены. Сначала сохраните файл, если он ещё нужен.")},confirmButton={TextButton(onClick={journalClearConfirm=false; val ok=runCatching{journal.clear()}.getOrDefault(false); journalCount=journal.count();journalMessage=if(ok) "Журнал очищен" else "Не удалось удалить все записи"}){Text("Удалить")}},dismissButton={TextButton(onClick={journalClearConfirm=false}){Text("Отмена")}})
     if (kamazReadOpen) KamazEngineReadDialog(onRawCapture = { kamazReadOpen = false; offlineOpen = true }, onClose = { kamazReadOpen = false })
     if (liveInfo) AlertDialog(
         onDismissRequest = { liveInfo = false },
@@ -417,6 +457,16 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                         }
                     }) { Text(if (copied) "Отчёт скопирован" else "Скопировать отчёт") }
                 }
+            }
+        }
+        Card(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
+                Text("Журнал обмена Autocom",fontWeight=FontWeight.Bold)
+                Text("Сеансов: $journalCount / ${AutocomLocalJournal.MAX_SESSIONS}. Запросы и сырые ответы сохраняются на телефоне, включая ошибки и отмену. Автоматической отправки нет.")
+                Text("В сырых ответах могут быть серийные номера и другие идентификаторы. Перед передачей проверьте файл.",style=MaterialTheme.typography.bodySmall)
+                if(journalMessage.isNotBlank()) Text(journalMessage)
+                Button(onClick={journalExporting=true; runCatching { exportJournal.launch("TrakSOS-Autocom-journal.txt") }.onFailure { journalExporting=false;journalMessage="Не удалось открыть сохранение файла" }},enabled=!busy && !journalExporting && journalCount>0,modifier=Modifier.fillMaxWidth()){Text("Сохранить журнал в файл")}
+                TextButton(onClick={journalClearConfirm=true},enabled=!busy && !journalExporting && journalCount>0){Text("Очистить журнал")}
             }
         }
         TextButton(onClick = { advanced = !advanced }, enabled = !busy) {
