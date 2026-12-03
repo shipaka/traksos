@@ -1,0 +1,176 @@
+package ru.traksos.minidiagnostic
+
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.util.UUID
+
+private fun localLabel(code:MiniLocalCode)=when(code){
+    MiniLocalCode.READY->"Локальная очередь"
+    MiniLocalCode.NOT_ENROLLED->"Защищённое хранилище ещё не настроено"
+    MiniLocalCode.ENROLLED->"Хранилище создано"
+    MiniLocalCode.QUEUED,MiniLocalCode.ALREADY_QUEUED->"Сохранено на устройстве. Отправка не подтверждена."
+    MiniLocalCode.RESUMED->"Повтор разрешён. Отправка не подтверждена."
+    MiniLocalCode.NOTHING_TO_RESUME->"Нет доступной операции для повтора"
+    MiniLocalCode.INACTIVE->"Доступ недоступен или изменился"
+    MiniLocalCode.BUSY->"Очередь занята. Повторите с теми же данными."
+    MiniLocalCode.WRONG_REPORT->"Отчёт не найден в личной истории"
+    MiniLocalCode.INVALID->"Проверьте комментарий и фотографии"
+    MiniLocalCode.CONFLICT->"Конфликт идентификатора операции. Требуется сверка."
+    MiniLocalCode.CAPACITY->"Локальная очередь заполнена"
+    MiniLocalCode.STORAGE_FAILURE->"Сохранение не подтверждено. Не удаляйте исходные данные."
+}
+
+// Candidate slot only. Host must supply a real private report/account and
+// current-scope predicate, not a demo report. Do not mount until the release
+// gates, lifecycle and worker factory have been accepted.
+@Composable
+internal fun MiniAnnotationLocalPanel(accountId:String,reportId:String,enabled:Boolean,
+    isCurrent:()->Boolean,onQueued:()->Unit = {}){
+    if(!enabled)return
+    key(accountId,reportId){
+        val context=LocalContext.current.applicationContext
+        val latestEnabled by rememberUpdatedState(enabled)
+        val latestCurrent by rememberUpdatedState(isCurrent)
+        val latestQueued by rememberUpdatedState(onQueued)
+        val capture=remember(context){miniLocalCapture(context){latestEnabled&&latestCurrent()}}
+        val scope=rememberCoroutineScope()
+        val photos=remember{mutableStateListOf<MiniLocalPhoto>()}
+        var comment by remember{mutableStateOf("")}
+        var operation by remember{mutableStateOf(UUID.randomUUID().toString())}
+        var observedAt by remember{mutableLongStateOf(System.currentTimeMillis())}
+        var result by remember{mutableStateOf<MiniLocalResult?>(null)}
+        var message by remember{mutableStateOf("")}
+        var busy by remember{mutableStateOf(false)}
+        var frozen by remember{mutableStateOf(false)}
+        val alive=remember{java.util.concurrent.atomic.AtomicBoolean(true)}
+        fun visible()=alive.get()&&latestEnabled&&latestCurrent()
+        DisposableEffect(Unit){
+            onDispose{alive.set(false);photos.forEach{it.bytes.fill(0)}}
+        }
+        fun refresh(){
+            if(busy||!visible())return
+            busy=true
+            scope.launch{
+                try{
+                    val r=withContext(Dispatchers.IO){capture.status(accountId,reportId)}
+                    if(visible()){result=r;message=localLabel(r.code)}
+                }finally{busy=false}
+            }
+        }
+        LaunchedEffect(Unit){refresh()}
+        val picker=rememberLauncherForActivityResult(ActivityResultContracts.GetContent()){uri->
+            if(uri!=null&&!busy&&!frozen&&photos.size<5&&visible()){
+                busy=true
+                scope.launch{
+                    var selected:MiniLocalPhoto?=null
+                    try{
+                        withContext(Dispatchers.IO){selected=runCatching{MiniLocalPhotoReader.read(context,uri)}.getOrNull()}
+                        val p=selected
+                        if(visible()){
+                            if(p!=null&&photos.size<5){photos.add(p);selected=null;message=""}
+                            else message="Фото не принято: JPEG, PNG или WebP, от 1 000 до 600 000 байт."
+                        }
+                    }finally{selected?.bytes?.fill(0);busy=false}
+                }
+            }
+        }
+        if(!visible())return@key
+        Card(Modifier.fillMaxWidth()){
+            Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
+                Text("Комментарий и фотографии",style=MaterialTheme.typography.titleMedium)
+                Text("Дополнения не изменяют исходный отчёт диагностики.")
+                if(message.isNotEmpty())Text(message)
+                val r=result
+                if(r?.code==MiniLocalCode.NOT_ENROLLED){
+                    Text("Данные сохраняются на этом устройстве. Смена аккаунта блокируется до согласованного удаления хранилища.")
+                    Button(enabled=!busy,onClick={
+                        busy=true;scope.launch{
+                            try{
+                                val next=withContext(Dispatchers.IO){capture.enroll(accountId,reportId)}
+                                if(visible()){result=next;message=localLabel(next.code)}
+                            }finally{busy=false}
+                        }
+                    }){Text("Настроить защищённое хранилище")}
+                }
+                val ready=r?.code in setOf(MiniLocalCode.READY,MiniLocalCode.ENROLLED,MiniLocalCode.QUEUED,
+                    MiniLocalCode.ALREADY_QUEUED,MiniLocalCode.RESUMED,MiniLocalCode.NOTHING_TO_RESUME,
+                    MiniLocalCode.INVALID,MiniLocalCode.CONFLICT,MiniLocalCode.CAPACITY,MiniLocalCode.BUSY,
+                    MiniLocalCode.STORAGE_FAILURE)
+                if(ready){
+                    OutlinedTextField(comment,{if(it.length<=2000)comment=it},enabled=!busy&&!frozen,
+                        label={Text("Комментарий")},modifier=Modifier.fillMaxWidth(),minLines=2,maxLines=5)
+                    Text("Фото: ${photos.size}/5. Оригиналы, без сжатия.")
+                    for((i,p) in photos.withIndex()){
+                        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween){
+                            Text("Фото ${i+1} · ${p.bytes.size} байт")
+                            TextButton(enabled=!busy&&!frozen,onClick={photos.remove(p);p.bytes.fill(0)}){Text("Убрать")}
+                        }
+                    }
+                    OutlinedButton(enabled=!busy&&!frozen&&photos.size<5,onClick={picker.launch("image/*")}){Text("Добавить фото")}
+                    if(frozen)Text("Данные закреплены за этой операцией. Повтор использует те же идентификаторы.")
+                    Button(enabled=!busy&&(comment.isNotBlank()||photos.isNotEmpty()),onClick={
+                        val draft=comment
+                        val op=operation
+                        val time=observedAt
+                        val copies=photos.map{MiniLocalPhoto(it.id,it.mediaType,it.bytes.copyOf())}
+                        frozen=true;busy=true
+                        scope.launch{
+                            try{
+                                val next=withContext(Dispatchers.IO){capture.enqueue(accountId,reportId,op,time,draft,copies)}
+                                if(visible()){
+                                    result=next;message=localLabel(next.code)
+                                    if(next.code in setOf(MiniLocalCode.QUEUED,MiniLocalCode.ALREADY_QUEUED)){
+                                        photos.forEach{it.bytes.fill(0)};photos.clear();comment=""
+                                        operation=UUID.randomUUID().toString();observedAt=System.currentTimeMillis()
+                                        frozen=false;latestQueued()
+                                    }else if(next.code in setOf(MiniLocalCode.INVALID,MiniLocalCode.CAPACITY,
+                                        MiniLocalCode.NOT_ENROLLED,MiniLocalCode.WRONG_REPORT,MiniLocalCode.INACTIVE)){
+                                        frozen=false
+                                    }
+                                }
+                            }finally{copies.forEach{it.bytes.fill(0)};busy=false}
+                        }
+                    }){Text(if(frozen)"Повторить сохранение" else "Сохранить на устройстве")}
+                }
+                if(r!=null){
+                    Text("Ожидают обработки для отчёта: ${r.rows.size}. Всего в очереди: ${r.totalPending}.")
+                    for((index,row) in r.rows.withIndex()){
+                        Text("Дополнение ${index+1} · фото подтверждено: ${row.uploadedCount}/${row.photoCount}")
+                        Text(when{
+                            row.blocked!=null->"Требуется проверка: "+when(row.blocked){
+                                MiniAnnotationBlock.ACCESS->"доступ"
+                                MiniAnnotationBlock.CONFLICT->"конфликт данных"
+                                MiniAnnotationBlock.CAPACITY->"лимит"
+                                MiniAnnotationBlock.INVALID->"неверные данные"
+                                MiniAnnotationBlock.LOCAL_FILE->"локальный файл"
+                                MiniAnnotationBlock.UNEXPECTED->"неизвестный ответ"
+                            }
+                            !row.reportAcknowledged->"Ожидает подтверждения исходного отчёта"
+                            else->"Ожидает синхронизации"
+                        })
+                        if(row.blocked!=null&&row.firstInQueue){
+                            TextButton(enabled=!busy,onClick={
+                                busy=true;scope.launch{
+                                    try{
+                                        val next=withContext(Dispatchers.IO){capture.resume(accountId,reportId,row.operationId)}
+                                        if(visible()){result=next;message=localLabel(next.code);if(next.code==MiniLocalCode.RESUMED)latestQueued()}
+                                    }finally{busy=false}
+                                }
+                            }){Text("Разрешить повтор")}
+                        }
+                    }
+                }
+                TextButton(enabled=!busy,onClick={refresh()}){Text("Обновить состояние")}
+            }
+        }
+    }
+}
