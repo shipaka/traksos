@@ -5,13 +5,16 @@ import android.net.Uri
 import java.io.ByteArrayOutputStream
 import java.util.UUID
 
-internal class MiniAnnotationLocalAndroidStore(context:Context):MiniLocalStore{
+internal class MiniAnnotationLocalAndroidStore(context:Context):MiniDraftStore{
     private val c=context.applicationContext
     override fun exists()=MiniAnnotationVault.hasLocalState(c)
     override fun enroll(accountId:String)=MiniAnnotationVault.initialize(c,accountId)
     override fun read(accountId:String)=MiniAnnotationVault.read(c,accountId)
     override fun compareAndSet(accountId:String,revision:String,queue:MiniAnnotationQueueState,
         photos:Map<String,ByteArray>)=MiniAnnotationVault.compareAndSet(c,accountId,revision,queue,photos)
+    override fun compareAndSetDraft(accountId:String,revision:String,queue:MiniAnnotationQueueState,
+        photos:Map<String,ByteArray>,draft:MiniAnnotationDraft?)=
+        MiniAnnotationVault.compareAndSetDraft(c,accountId,revision,queue,photos,draft)
 }
 internal fun miniLocalCapture(context:Context,enabled:()->Boolean)=MiniAnnotationLocalCapture(
     MiniPrivateHistory.annotationLocalSessions(context.applicationContext),
