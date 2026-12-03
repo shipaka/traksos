@@ -12,7 +12,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 @Composable
-fun TruckOfflineDialog(vehicleLabel:String,onClose:()->Unit) {
+fun TruckOfflineDialog(vehicleLabel:String,system:TruckSystem=TruckSystem.UNKNOWN,vehicleKey:String?=null,onClose:()->Unit) {
     val context=LocalContext.current
     val prefs=remember { context.getSharedPreferences("truck_offline_observations_v1",0) }
     var protocol by remember { mutableStateOf(TruckOfflineProtocol.DM1) }
@@ -34,15 +34,19 @@ fun TruckOfflineDialog(vehicleLabel:String,onClose:()->Unit) {
     fun save(r:TruckReview) {
         val row=JSONObject().put("time",System.currentTimeMillis())
             .put("vehicleLabel",vehicleLabel).put("origin","MANUAL_IMPORT_UNVERIFIED")
+            .put("vehicleKey",vehicleKey?:JSONObject.NULL).put("system",system.name)
+            .put("scanId",java.util.UUID.randomUUID().toString())
             .put("protocol",r.protocol.name).put("outcome",r.outcome.name)
             .put("source",r.source?:JSONObject.NULL).put("rawHex",r.rawHex?:JSONObject.NULL)
             .put("unknownCount",r.unknownCount).put("rawCapture",r.rawCapture?:JSONObject.NULL)
         val next=(listOf(row)+journal).take(20)
         val a=JSONArray()
         next.forEach { a.put(it) }
-        prefs.edit().putString("entries",a.toString()).apply()
-        journal=next
-        saveStatus="Запись добавлена в локальный журнал"
+        if(a.toString().length>400000){saveStatus="Лимит журнала: сохранение не выполнено";return}
+        if(prefs.edit().putString("entries",a.toString()).commit()){
+            journal=next
+            saveStatus="Запись добавлена в локальный журнал"
+        }else saveStatus="Не удалось сохранить запись"
     }
     if(vendorOpen) TruckVendorDtcDialog { vendorOpen=false }
     AlertDialog(onDismissRequest=onClose,title={MiniConnectionDialogTitle("Разбор записи грузовика")},
@@ -50,6 +54,8 @@ fun TruckOfflineDialog(vehicleLabel:String,onClose:()->Unit) {
             Column(Modifier.heightIn(max=480.dp).verticalScroll(rememberScrollState()),
                 verticalArrangement=Arrangement.spacedBy(8.dp)) {
                 Text("Ручной импорт, не живая диагностика. "+vehicleLabel)
+                if(vehicleKey!=null && system!=TruckSystem.UNKNOWN)Text("Сохранение в сводку: "+system.title+" · указанный вручную источник.")
+                else Text("Без локального ID машины и выбранного блока записи не объединяются в сводку.")
                 OutlinedButton(onClick={vendorOpen=true},modifier=Modifier.fillMaxWidth()) { Text("Справочник конкретного блока") }
                 TruckOfflineProtocol.entries.forEach { p ->
                     OutlinedButton(onClick={ protocol=p;result=null;saveStatus="" },modifier=Modifier.fillMaxWidth()) {
