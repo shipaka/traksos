@@ -46,7 +46,7 @@ internal class MiniAnnotationTransport(baseUrl:String=BuildConfig.MINI_API_URL) 
     private val origin=MiniAnnotationTransportPolicy.origin(baseUrl)
     private data class Response(val status:Int,val json:JSONObject?)
     private class ProtocolFailure:Exception()
-    private fun request(path:String,credential:MiniAnnotationCredential,body:JSONObject?=null):Response{
+    private fun request(path:String,credential:MiniAnnotationCredential,body:JSONObject?=null,maxResponse:Int=4096):Response{
         val base=origin?:throw ProtocolFailure()
         val conn=base.resolve(path).toURL().openConnection() as HttpsURLConnection
         try{
@@ -77,13 +77,55 @@ internal class MiniAnnotationTransport(baseUrl:String=BuildConfig.MINI_API_URL) 
                 val out=ByteArrayOutputStream();val b=ByteArray(512)
                 while(true){
                     val n=it.read(b);if(n<0)break
-                    if(n==0||out.size()+n>4096)throw ProtocolFailure()
+                    if(n==0||out.size()+n>maxResponse)throw ProtocolFailure()
                     out.write(b,0,n)
                 }
                 try{JSONObject(out.toString("UTF-8"))}catch(_:Exception){throw ProtocolFailure()}
             }
             return Response(status,json)
         }finally{conn.disconnect()}
+    }
+    // Explicit, read-only reconciliation using the independently authorized
+    // history route. No credentials in URL, no cached or redirected response.
+    fun readHistory(credential:MiniAnnotationCredential,reportId:String,
+        stillCurrent:()->Boolean):MiniServerAnnotationHistory?{
+        if(origin==null||!MiniAnnotationTransportPolicy.validCredential(credential)||
+            !MiniAnnotationTransportPolicy.uuid(reportId))return null
+        return try{
+            if(!stillCurrent())return null
+            val info=request("/api/mini/subscription",credential)
+            if(info.status!=200||info.json?.opt("active")!=true||
+                info.json?.opt("accountId")!=credential.accountId||!stillCurrent())return null
+            val response=request("/api/mini/private-reports/$reportId/annotations",credential,maxResponse=4_000_000)
+            if(response.status!=200||!stillCurrent())return null
+            val root=response.json?:return null
+            fun keys(o:JSONObject)=o.keys().asSequence().toSet()
+            fun instant(v:Any?):Long?=when(v){is Int->v.toLong();is Long->v;else->null}
+            if(keys(root)!=setOf("reportId","items")||root.opt("reportId")!=reportId)return null
+            val rows=root.optJSONArray("items")?:return null
+            if(rows.length()>MiniAnnotationHistoryReconcile.MAX_ITEMS)return null
+            val items=ArrayList<MiniServerAnnotation>(rows.length())
+            for(i in 0 until rows.length()){
+                val e=rows.optJSONObject(i)?:return null
+                val required=setOf("operationId","observedAt","acceptedAt","photos")
+                if(keys(e)!=required&&keys(e)!=required+"comment")return null
+                val op=e.opt("operationId") as? String?:return null
+                val observed=instant(e.opt("observedAt"))?:return null
+                val accepted=instant(e.opt("acceptedAt"))?:return null
+                val comment=if(e.has("comment"))e.opt("comment") as? String?:return null else null
+                val photos=e.optJSONArray("photos")?:return null
+                if(photos.length()>5)return null
+                val refs=ArrayList<MiniServerPhoto>(photos.length())
+                for(j in 0 until photos.length()){
+                    val photo=photos.optJSONObject(j)?:return null
+                    if(keys(photo)!=setOf("photoId","status"))return null
+                    refs.add(MiniServerPhoto(photo.opt("photoId") as? String?:return null,
+                        photo.opt("status") as? String?:return null))
+                }
+                items.add(MiniServerAnnotation(op,observed,accepted,comment,refs))
+            }
+            MiniServerAnnotationHistory(reportId,items).takeIf{stillCurrent()&&MiniAnnotationHistoryReconcile.valid(it)}
+        }catch(_:Exception){null}
     }
     // Caller must hold a shared credential lifecycle lease for the attempt.
     // The callback is an extra stale-session fence, not a substitute for that lease.
