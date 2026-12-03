@@ -27,6 +27,7 @@ android {
         versionCode = providers.environmentVariable("TRAKSOS_MINI_VERSION_CODE").orNull?.toInt() ?: 2
         versionName = providers.environmentVariable("TRAKSOS_MINI_VERSION_NAME").orNull ?: "0.2-demo"
         buildConfigField("String", "MINI_API_URL", "\""+miniResearchBase+"\"")
+        buildConfigField("boolean", "MINI_PILOT_BUILD", (providers.environmentVariable("TRAKSOS_MINI_PILOT_BUILD").orNull=="true").toString())
     }
     signingConfigs {
         if (hasReleaseSigning) create("privateRelease") {
