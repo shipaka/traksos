@@ -1,6 +1,7 @@
 import {useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {get,post,getToken,onEvent} from '../api.ts';
 import {usePrivateRead} from './privateRead20261124.ts';
+import {ObservedLtvStaffWorkspace} from './observedLtvStaffWorkspace.tsx';
 const root='/api/platform-staff/cabinet';
 type Role='accountant'|'analyst'|'advertiser';
 const names:Record<Role,string>={accountant:'Бухгалтер',analyst:'Аналитик',advertiser:'Рекламщик'};
@@ -32,11 +33,11 @@ export function usePlatformStaffLink(accountId:string|null){
   },[key]);
   return !!key&&state.key===key&&state.visible;
 }
-export function PlatformStaffPilot({accountId}:{accountId:string}){
+export function PlatformStaffPilot({accountId,ltvEnabled=false}:{accountId:string;ltvEnabled?:boolean}){
   const token=getToken();if(!token)return null;
-  return <Session key={accountId+':'+token} token={token}/>;
+  return <Session key={accountId+':'+token} token={token} ltvEnabled={ltvEnabled}/>;
 }
-function Session({token}:{token:string}){
+function Session({token,ltvEnabled}:{token:string;ltvEnabled:boolean}){
   const [epoch,setEpoch]=useState(0),[invalid,setInvalid]=useState(false),[hidden,setHidden]=useState(document.visibilityState==='hidden'||!navigator.onLine);
   useLayoutEffect(()=>{
     const reset=()=>setEpoch(v=>v+1),invalidate=()=>setInvalid(true);
@@ -49,9 +50,9 @@ function Session({token}:{token:string}){
       for(const e of authEvents)window.removeEventListener(e,invalidate);};
   },[]);
   if(invalid||hidden||getToken()!==token)return null;
-  return <Desk key={epoch} token={token}/>;
+  return <Desk key={epoch} token={token} epoch={epoch} ltvEnabled={ltvEnabled}/>;
 }
-function Desk({token}:{token:string}){
+function Desk({token,epoch,ltvEnabled}:{token:string;epoch:number;ltvEnabled:boolean}){
   const access=usePrivateRead(()=>get<Discovery>(root),'platform-staff');
   const [error,setError]=useState(''),[busy,setBusy]=useState(false);
   const alive=useRef(true),lock=useRef(false);
@@ -73,7 +74,7 @@ function Desk({token}:{token:string}){
       {access.data.assignments.map(a=>a.state==='invited'?<section className="card stack" key={a.id}>
         <h2>Приглашение: {names[a.role]}</h2><p>Действует до {new Date(a.expiresAt).toLocaleString('ru-RU')}</p>
         <button className="btn" disabled={busy} onClick={()=>void run('/'+a.id+'/accept',{},access.reload)}>Принять назначение</button>
-      </section>:a.state==='active'?<Workspace key={a.id} assignment={a} busy={busy}
+      </section>:a.state==='active'?<Workspace key={a.id} assignment={a} busy={busy} ltvEnabled={ltvEnabled} token={token} epoch={epoch}
         leave={()=>void run('/'+a.id+'/end',{},access.reload)}/>:null)}
     </>}
     {error&&<p role="alert">{error}</p>}
@@ -104,7 +105,7 @@ function rub(v:string|null|undefined){
   const n=BigInt(v),a=n<0n?-n:n;
   return (n<0n?'−':'')+(a/100n).toLocaleString('ru-RU')+','+(a%100n).toString().padStart(2,'0')+' ₽';
 }
-function Workspace({assignment:a,leave,busy}:{assignment:Assignment;leave:()=>void;busy:boolean}){
+function Workspace({assignment:a,leave,busy,ltvEnabled,token,epoch}:{assignment:Assignment;leave:()=>void;busy:boolean;ltvEnabled:boolean;token:string;epoch:number}){
   const report=usePrivateRead(()=>get<Report>(root+'/'+a.id+'/report/'+a.role),a.id+':'+a.role);
   return <section className="card stack"><h2>{names[a.role]} TrakSOS</h2>
     {report.loading?<p role="status">Загружаем рабочие данные…</p>:report.error?<p role="alert">{report.error}</p>:report.data&&<>
@@ -121,6 +122,9 @@ function Workspace({assignment:a,leave,busy}:{assignment:Assignment;leave:()=>vo
         <p className="note">Рекламная атрибуция, расходы и конверсия пока недоступны. Акции комиссии не являются рекламной статистикой.</p>
       </>}
     </>}
+    {a.role==='analyst'&&report.data?.role==='analyst'&&!report.loading&&!report.error&&
+      <ObservedLtvStaffWorkspace enabled={ltvEnabled} assignment={a}
+        context={{sessionEpoch:JSON.stringify([a.id,epoch]),sessionToken:token}}/>}
     <button className="btn ghost" disabled={busy} onClick={()=>{if(confirm('Прекратить своё рабочее назначение?'))leave();}}>Выйти из рабочего пространства</button>
   </section>;
 }

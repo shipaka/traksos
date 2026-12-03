@@ -12,9 +12,10 @@ function binding(value:unknown):LtvExpectedBinding{
   !digest(b.scopeKey)||!digest(b.generation))throw bad("ltv_binding");
  return {scopeKey:b.scopeKey,generation:b.generation};
 }
-export function registerLtvStaffReportRoutes(r:Router,deps?:{provider:LtvFixedProvider;authorize:LtvStaffRead;now?:()=>number}):boolean{
+export function registerLtvStaffReportRoutes(r:Router,deps?:{provider:LtvFixedProvider;authorize:LtvStaffRead;now?:()=>number;requestAllowed?:(c:Ctx)=>boolean}):boolean{
  if(!deps)return false;
  const handler=async(c:Ctx,discovery:boolean)=>{
+   if(deps.requestAllowed&&deps.requestAllowed(c)!==true)throw forbidden();
    const id=c.params.assignmentId,u=c.user,h=c.headers.authorization;
    if(!u||!uuid(id)||typeof h!=="string"||!/^Bearer [A-Za-z0-9._~+\/=:-]{1,2048}$/.test(h))throw forbidden();
    if(c.query.size!==0||(discovery&&c.rawBody))throw bad("ltv_filters");

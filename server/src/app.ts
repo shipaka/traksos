@@ -53,6 +53,8 @@ import { PublicPartnerMap } from './services/publicPartnerMap.ts';
 import { FleetService } from './services/fleet.ts';
 import { registerFleetStaffPilotRoutes } from './http/fleetStaffPilotRoutes.ts';
 import { registerPlatformStaffCabinetPilotRoutes } from './http/platformStaffCabinetPilotRoutes.ts';
+import { registerLtvStaffVerticalPilot,type LtvStaffPilotOptions } from './http/ltvStaffPilotComposition.ts';
+import { checkLtvStaffPilotIngress,checkLtvStaffPilotBody,isLtvStaffPilotPath,ltvPilotLoopback,LTV_STAFF_PILOT_BODY_LIMIT } from './http/ltvStaffPilotIngress.ts';
 import { clientCalendar, performerCalendar } from './services/clientCalendar.ts';
 import { VehicleServiceRequests } from './services/vehicleServiceRequests.ts';
 import { PartnerFinance } from './services/partnerFinance.ts';
@@ -100,6 +102,8 @@ export interface Deps {
   fleetStaffPilotEnabled?: boolean;
   /** Explicit isolated staff pilot, never enabled by production entrypoint. */
   platformStaffPilotEnabled?: boolean;
+  /** Explicit disposable local LTV pilot; absent from production entrypoint. */
+  ltvStaffPilot?: LtvStaffPilotOptions;
   /** Explicit approved policy and schema attestation; absent by default. */
   stoNightAgreement?: {schemaReady:true; policy:VersionedNightPolicy; inbox?:NightInboxOptions};
 }
@@ -194,6 +198,7 @@ export function createApp(d: Deps) {
   const r = new Router();
   const fleetStaffPilotEnabled=registerFleetStaffPilotRoutes(r,d.db,d.fleetStaffPilotEnabled===true,notifier);
   const platformStaffPilotEnabled=registerPlatformStaffCabinetPilotRoutes(r,d.db,d.platformStaffPilotEnabled===true,notifier);
+  const ltvStaffPilot=registerLtvStaffVerticalPilot(r,d.db,auth,platformStaffPilotEnabled,d.ltvStaffPilot);
   const roadConnectivityRegistered=registerRoadConnectivityRoutes(r,d.db,d.roadConnectivityPolicy,now);
   const roadConnectivitySharingRegistered=roadConnectivityRegistered&&d.roadConnectivityPolicy?.shareWithPerformer===true;
   if (d.stoRepairRevisionsEnabled === true) registerStoRepairRevisionRoutes(r, d.db);
@@ -374,7 +379,8 @@ export function createApp(d: Deps) {
   // Профиль ------------------------------------------------------------------
   r.get('/api/me', true, async (c: AuthedCtx) => {
     const profile=await profiles.me(c.user);
-    return {...profile,...(fleetStaffPilotEnabled?{fleetStaffPilotEnabled:true}:{}),...(platformStaffPilotEnabled?{platformStaffPilotEnabled:true}:{})};
+    return {...profile,...(fleetStaffPilotEnabled?{fleetStaffPilotEnabled:true}:{}),...(platformStaffPilotEnabled?{platformStaffPilotEnabled:true}:{}),
+      ...(ltvStaffPilot&&ltvPilotLoopback(c.req)&&await ltvStaffPilot.ready()?{ltvStaffPilotEnabled:true}:{})};
   });
   r.patch('/api/me', true, async (c: AuthedCtx) => {
     await profiles.updateMe(c.user.id, parse(z.object({
@@ -1909,10 +1915,13 @@ export function createApp(d: Deps) {
     try {
       const m = r.match(req.method ?? 'GET', url.pathname);
       if (!m) throw notFound('Нет такого адреса');
-      const limit = url.pathname === '/api/mini/private-reports' ? 500000 : url.pathname === '/api/mini/research/events' ? 4096 : url.pathname === '/api/performer/documents' || /^\/api\/insurance\/requests\/[^/]+\/policy$/.test(url.pathname)
+      const ltvIngress=ltvStaffPilot!==null&&isLtvStaffPilotPath(url.pathname);
+      if(ltvIngress)checkLtvStaffPilotIngress(req,url);
+      const limit = ltvIngress ? LTV_STAFF_PILOT_BODY_LIMIT : url.pathname === '/api/mini/private-reports' ? 500000 : url.pathname === '/api/mini/research/events' ? 4096 : url.pathname === '/api/performer/documents' || /^\/api\/insurance\/requests\/[^/]+\/policy$/.test(url.pathname)
         ? 8_000_000 : /^\/api\/orders\/[^/]+\/photos$/.test(url.pathname)
           ? 2_200_000 : 1_000_000;
       const rawBody = ['POST', 'PUT', 'PATCH'].includes(req.method!) ? await readBody(req, limit) : '';
+      if(ltvIngress&&req.method==='POST')checkLtvStaffPilotBody(rawBody);
       let body: any = {};
       if (rawBody) {
         try { body = JSON.parse(rawBody); } catch { throw bad('bad_json', 'Тело запроса — JSON'); }
