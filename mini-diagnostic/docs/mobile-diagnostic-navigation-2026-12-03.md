@@ -1,0 +1,7 @@
+# Mobile diagnostic navigation — 2026-12-03
+
+Owner requested a complete diagnostic interface for mobile only, not a single feed. Android Compose only; no web/desktop changes.
+
+Flow: adapter → vehicle → system → six function tiles → independent detail screen. Three bottom destinations: Diagnostics, History, Settings. Model/firmware summary only reflects observed metadata; historical probe is never displayed as an active ECU session. History holds export/review, unknown replies and demo access. Settings holds Bluetooth shortcut, technical checks, account and release information. Existing offline routes and explicit isolated bench gates preserved. Trailer systems restricted to brakes, suspension and unknown; selection is not evidence that the actual ECU supports the function.
+
+Function pages: DTC read/reference, parameter monitoring, calibration/adaptation, actuator tests, ECU identity, DTC clearing. Parameter graphs, calibrations, actuator tests and clearing are placeholders with explicit unavailability; no synthetic values or commands sent. Existing error import and profile/part lookup linked. No connection or permissions are granted by choosing a function. Future work: confirmed transport/session and per-ECU capability tables, actual readings, report persistence, command-level safety and confirmation, visual checks on real phones. Four pure-state tests added, not run locally; CI and APK unverified. Separate branch from #448.
