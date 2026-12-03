@@ -1,5 +1,6 @@
 import type {Db,Queryable} from '../db/index.ts';
-import {bad,conflict,forbidden,notFound,type AuthUser} from '../http/router.ts';
+import {bad,conflict,forbidden,notFound} from '../http/router.ts';
+import {requireStaffSession,reserveStaffInviteAttempt,type StaffSessionActor} from './platformStaffSession.ts';
 import {config} from '../config.ts';
 import {normalizePhone} from '../util.ts';
 import {isStaffRole,type StaffDirectoryQuery,type StaffRole} from '../domain/platformStaffDirectoryQuery.ts';
@@ -23,9 +24,10 @@ const columns='id,subject_id,issuer_id,staff_role,accepted_at,ended_at,expires_a
 const view=(a:Assignment)=>({id:a.id,role:a.staff_role,state:a.ended_at?'ended':a.accepted_at?'active':a.expired?'expired':'invited',expiresAt:a.expires_at});
 export class PlatformStaffCabinetPilot {
   constructor(private db:Db){}
-  async discover(actor:AuthUser){
+  async discover(actor:StaffSessionActor){
     return this.db.tx(async q=>{
       const a=(await accounts(q,actor.id)).get(actor.id);
+      await requireStaffSession(q,actor);
       if(owner(a))return {enabled:true,canManage:true,assignments:[]};
       if(!employee(a))return {enabled:true,canManage:false,assignments:[]};
       const items=await q.query<Assignment>(`select s.id,s.subject_id,s.issuer_id,s.staff_role,s.accepted_at,s.ended_at,s.expires_at,s.expires_at<=clock_timestamp() as expired
@@ -36,9 +38,10 @@ export class PlatformStaffCabinetPilot {
       return {enabled:true,canManage:false,assignments:items.map(view)};
     });
   }
-  async list(actor:AuthUser,filter:StaffDirectoryQuery){
+  async list(actor:StaffSessionActor,filter:StaffDirectoryQuery){
     return this.db.tx(async q=>{
       if(!owner((await accounts(q,actor.id)).get(actor.id)))throw forbidden();
+      await requireStaffSession(q,actor);
       // A cursor is an opaque row ID, never a global offset or another issuer's row.
       // An ended cursor remains usable so a concurrent revocation does not break paging.
       if(filter.cursor&&!await q.one('select id from platform_staff_cabinet_assignments where id=$1 and issuer_id=$2',[filter.cursor,actor.id]))
@@ -61,9 +64,15 @@ export class PlatformStaffCabinetPilot {
         nextCursor:items.length>filter.limit?page[page.length-1].id:null};
     });
   }
-  async invite(actor:AuthUser,phoneInput:string,role:PlatformStaffRole){
+  async invite(actor:StaffSessionActor,phoneInput:string,role:PlatformStaffRole){
     const phone=/^[+0-9() .-]{7,30}$/.test(phoneInput)?normalizePhone(phoneInput):null;
     if(!phone||!isStaffRole(role))throw bad('invalid_staff_invitation');
+    // Persist admission even if lookup, eligibility or mutation subsequently fails.
+    await this.db.tx(async q=>{
+      if(!owner((await accounts(q,actor.id)).get(actor.id)))throw forbidden();
+      await requireStaffSession(q,actor);
+      await reserveStaffInviteAttempt(q,actor.id);
+    });
     return this.db.tx(async q=>{
       // Check owner before searching a personal account.
       const ownerHint=await q.one<Account>('select id,phone,name,roles,status,owner_id,deleted_at,delete_requested_at,admin_preview_until from users where id=$1',[actor.id]);
@@ -72,6 +81,7 @@ export class PlatformStaffCabinetPilot {
       if(!target||target.id===actor.id)throw bad('invitation_unavailable','Приглашение недоступно');
       const u=await accounts(q,actor.id,target.id);
       if(!owner(u.get(actor.id)))throw forbidden();
+      await requireStaffSession(q,actor);
       const recipient=u.get(target.id);
       if(!employee(recipient)||recipient.phone!==phone)throw bad('invitation_unavailable','Приглашение недоступно');
       // Close an expired pending invitation, never revoke accepted employment.
@@ -87,16 +97,17 @@ export class PlatformStaffCabinetPilot {
       return {assignment:view(row),recipientId:target.id};
     });
   }
-  private async locked(q:Queryable,actor:AuthUser,id:string){
+  private async locked(q:Queryable,actor:StaffSessionActor,id:string){
     valid(id,actor.id);
     const hint=await q.one<Assignment>(`select ${columns} from platform_staff_cabinet_assignments where id=$1 and (subject_id=$2 or issuer_id=$2)`,[id,actor.id]);
     if(!hint)throw notFound();
     const u=await accounts(q,hint.subject_id,hint.issuer_id);
+    await requireStaffSession(q,actor);
     const row=await q.one<Assignment>(`select ${columns} from platform_staff_cabinet_assignments where id=$1 for update`,[id]);
     if(!row||row.subject_id!==hint.subject_id||row.issuer_id!==hint.issuer_id)throw notFound();
     return {row,u};
   }
-  async accept(actor:AuthUser,id:string){
+  async accept(actor:StaffSessionActor,id:string){
     return this.db.tx(async q=>{
       const {row,u}=await this.locked(q,actor,id);
       if(row.subject_id!==actor.id||!employee(u.get(actor.id))||!owner(u.get(row.issuer_id)))throw forbidden();
@@ -110,7 +121,7 @@ export class PlatformStaffCabinetPilot {
       return {assignment:view(next),recipientId:row.issuer_id};
     });
   }
-  async end(actor:AuthUser,id:string){
+  async end(actor:StaffSessionActor,id:string){
     return this.db.tx(async q=>{
       const {row,u}=await this.locked(q,actor,id);
       if(!(row.issuer_id===actor.id&&owner(u.get(actor.id)))&&!(row.subject_id===actor.id&&employee(u.get(actor.id))))throw forbidden();
@@ -122,7 +133,7 @@ export class PlatformStaffCabinetPilot {
       return {recipientId:actor.id===row.issuer_id?row.subject_id:row.issuer_id};
     });
   }
-  async report(actor:AuthUser,id:string,role:PlatformStaffRole){
+  async report(actor:StaffSessionActor,id:string,role:PlatformStaffRole){
     if(!isStaffRole(role))throw bad('invalid_staff_role');
     return this.db.tx(async q=>{
       const {row,u}=await this.locked(q,actor,id);
