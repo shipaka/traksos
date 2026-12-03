@@ -107,7 +107,7 @@ function Bound(){
     {page&&page.items.length===0&&<p>На этой странице предложений нет.</p>}
     {page?.items.map(item=><div className="card" key={item.offer.offerId+':'+item.offer.revision}>
       <strong>{grantStateLabels[item.state]}</strong>
-      <p>Услуга: {(SERVICES as Record<string,unknown>)[item.offer.service] instanceof Object?item.offer.service:String((SERVICES as Record<string,unknown>)[item.offer.service]??item.offer.service)}. Редакция {item.offer.revision}.</p>
+      <p>Услуга: {SERVICES[item.offer.service]?.name??item.offer.service}. Редакция {item.offer.revision}.</p>
       {terms(item.offer)}
       {item.customerDecision&&<p>Историческое решение клиента: {item.customerDecision==='accept'?'согласие':'отказ'}.</p>}
       {item.state==='pending'&&Date.parse(item.offer.expiresAt)>now&&<button className="btn" disabled={busy} onClick={()=>inspect(item)}>Посмотреть условия</button>}
