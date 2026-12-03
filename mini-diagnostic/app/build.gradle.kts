@@ -1,5 +1,12 @@
 import java.net.URI
 import java.security.MessageDigest
+import java.security.KeyFactory
+import java.security.AlgorithmParameters
+import java.security.interfaces.ECPublicKey
+import java.security.spec.ECGenParameterSpec
+import java.security.spec.ECParameterSpec
+import java.security.spec.X509EncodedKeySpec
+import java.util.Base64
 import groovy.json.JsonOutput
 
 plugins {
@@ -17,6 +24,16 @@ require(hasReleaseSigning || signingValues.all { it == null }) {
 }
 val miniResearchBase = providers.environmentVariable("TRAKSOS_MINI_API_URL").orNull.orEmpty().trimEnd('/')
 require(miniResearchBase.isEmpty() || (URI(miniResearchBase).let { it.scheme == "https" && it.host != null && it.userInfo == null && it.query == null && it.fragment == null && (it.path.isEmpty() || it.path == "/") })) { "Mini API must be an HTTPS origin" }
+// Optional trusted public key only; private signing keys never enter the APK.
+val miniCatalogPublicKey = providers.environmentVariable("TRAKSOS_MINI_CATALOG_PUBLIC_SPKI").orNull.orEmpty().trim()
+if (miniCatalogPublicKey.isNotEmpty()) {
+    require(miniCatalogPublicKey.length <= 700 && miniCatalogPublicKey.matches(Regex("[A-Za-z0-9+/]+={0,2}")))
+    val bytes = Base64.getDecoder().decode(miniCatalogPublicKey)
+    require(bytes.size in 64..512 && Base64.getEncoder().encodeToString(bytes) == miniCatalogPublicKey)
+    val key = KeyFactory.getInstance("EC").generatePublic(X509EncodedKeySpec(bytes)) as ECPublicKey
+    val params = AlgorithmParameters.getInstance("EC").apply { init(ECGenParameterSpec("secp256r1")) }.getParameterSpec(ECParameterSpec::class.java)
+    require(key.params.curve == params.curve && key.params.generator == params.generator && key.params.order == params.order && key.params.cofactor == params.cofactor) { "Catalogue public key must use P-256" }
+}
 android {
     namespace = "ru.traksos.minidiagnostic"
     compileSdk = 35
@@ -27,6 +44,7 @@ android {
         versionCode = providers.environmentVariable("TRAKSOS_MINI_VERSION_CODE").orNull?.toInt() ?: 2
         versionName = providers.environmentVariable("TRAKSOS_MINI_VERSION_NAME").orNull ?: "0.2-demo"
         buildConfigField("String", "MINI_API_URL", "\""+miniResearchBase+"\"")
+        buildConfigField("String", "MINI_CATALOG_PUBLIC_SPKI", "\""+miniCatalogPublicKey+"\"")
     }
     signingConfigs {
         if (hasReleaseSigning) create("privateRelease") {

@@ -3,6 +3,7 @@ import { techBaseAudience } from '../domain/techbase.ts';
 import { readPublishedDtc, type DtcSearchScope } from '../domain/sharedDtcCatalog.ts';
 import { bad, forbidden, type Router, type AuthedCtx } from './router.ts';
 import { groupDtc, type DtcGroup } from '../domain/sharedDtcGroups.ts';
+import { registerMiniPublishedCatalogRoute } from './miniPublishedCatalogRoute.ts';
 function value(q:URLSearchParams,k:string,max:number):string {
   const values=q.getAll(k);
   if(values.length>1)throw bad('validation','Повтор параметра '+k);
@@ -45,5 +46,6 @@ export async function searchTechBaseDtc(db:Queryable,roles:string[],q:URLSearchP
     hasMore:page*size<filtered.length,records:filtered.slice((page-1)*size,page*size)};
 }
 export function registerTechBaseDtcRoutes(r:Router,db:Queryable){
+  registerMiniPublishedCatalogRoute(r);
   r.get('/api/techbase/dtc',true,(c:AuthedCtx)=>searchTechBaseDtc(db,c.user.roles,c.query));
 }

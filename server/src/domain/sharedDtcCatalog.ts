@@ -42,7 +42,12 @@ export function canonicalDtc(d: DtcContent): DtcContent {
   };
 }
 export function dtcRevision(d: DtcContent): string { return hash(JSON.stringify(canonicalDtc(d))); }
+// Scoped candidates require a future exact-ECU publication gate, not generic approval.
+export function isDeferredScopedDtc(d:Pick<DtcKey,'ecu'>):boolean {
+  return d.ecu.toUpperCase().includes('SCOPE-SHA256:');
+}
 export function publishedDtc(d: DtcContent, p: Approval, roles: string[]) {
+  if(isDeferredScopedDtc(d))return null;
   if (d.review_state !== 'approved' || !d.source_url.trim() || !d.source_license.trim()
       || !p.permission_basis.trim() || p.content_sha256 !== dtcRevision(d)
       || !techBaseAudience(roles).includes(p.audience)) return null;
@@ -71,6 +76,7 @@ export function vehicleDtc(records: PublishedDtc[], v: VehicleFilter) {
 export interface DtcSearchScope {
   audience:'driver'|'master';
   code?:string;
+  protocol?:string;
   vehicle?:{kind:DtcApplicability['vehicle_kind'];make:string;model:string};
 }
 export async function readPublishedDtc(db: Queryable, roles: string[], scope?:DtcSearchScope): Promise<PublishedDtc[]> {
@@ -81,6 +87,7 @@ export async function readPublishedDtc(db: Queryable, roles: string[], scope?:Dt
     if(!techBaseAudience(roles).includes(scope.audience))return [];
     params.push(scope.audience);filters.push('p.audience=$'+params.length);
     if(scope.code){params.push(scope.code.toUpperCase());filters.push('upper(d.code)=$'+params.length);}
+    if(scope.protocol){params.push(scope.protocol.toUpperCase());filters.push('upper(d.protocol)=$'+params.length);}
     if(scope.vehicle){
       const n=params.length;
       params.push(scope.vehicle.kind,scope.vehicle.make.toLowerCase(),scope.vehicle.model.toLowerCase());
@@ -125,6 +132,6 @@ export async function readPublishedDtc(db: Queryable, roles: string[], scope?:Dt
 // Content-addressed deterministic full export. No VINs, account IDs or case history.
 // SHA-256 is integrity only, NOT a signature or authorization.
 export function buildDriverDtcSnapshot(records: PublishedDtc[]) {
-  const payload = JSON.stringify({schema:1,records:records.filter(r=>r.audience==='driver').sort((a,b)=>compare(a.id,b.id))});
+  const payload = JSON.stringify({schema:1,records:records.filter(r=>r.audience==='driver'&&!isDeferredScopedDtc(r)&&r.review_state==='approved'&&r.id===dtcIdentity(r)&&r.revision===dtcRevision(r)).sort((a,b)=>compare(a.id,b.id))});
   return { schema:1, sha256:hash(payload), payload };
 }

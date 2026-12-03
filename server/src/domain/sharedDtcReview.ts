@@ -1,7 +1,7 @@
 import type { Db } from '../db/index.ts';
 interface Candidate {
   id:string; protocol:string; make:string; ecu:string; variant:string; code:string;
-  description:string; source_url:string; review_state:string;
+  description:string; source_url:string; review_state:string; origin?:string;
 }
 export interface ReviewDecision {
   candidateId:string; reviewer:string; reason:string;
@@ -26,10 +26,11 @@ export async function reviewCandidate(db:Db,input:ReviewDecision){
   const titleRu=accept?checked(input.titleRu,250):null;
   const license=accept?checked(input.sourceLicense,250):null;
   return db.tx(async q=>{
-    const c=await q.one<Candidate>('select id,protocol,make,ecu,variant,code,description,source_url,review_state from diagnostic_code_candidates where id=$1 for update',[id]);
+    const c=await q.one<Candidate>('select id,protocol,make,ecu,variant,code,description,source_url,review_state,origin from diagnostic_code_candidates where id=$1 for update',[id]);
     if(!c||c.review_state!=='pending')throw Error('Candidate missing or already reviewed');
     let key:readonly string[]=[];
     if(accept){
+      if(c.origin?.toUpperCase()==='SITRAK_DEFERRED_SCOPED_V1'||c.variant.toUpperCase().startsWith('SCOPE-SHA256:'))throw Error('Scoped deferred candidate requires a separate applicability-preserving acceptance gate');
       key=canonicalCandidateKey(c);
       const competing=await q.one('select id from diagnostic_code_candidates where protocol=$1 and make=$2 and ecu=$3 and variant=$4 and code=$5 and description<>$6 and review_state<>\'rejected\' limit 1',[c.protocol,c.make,c.ecu,c.variant,c.code,c.description]);
       if(competing)throw Error('Conflicting candidate: resolve manually before acceptance');
