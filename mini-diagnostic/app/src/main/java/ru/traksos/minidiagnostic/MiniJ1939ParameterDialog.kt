@@ -23,7 +23,7 @@ internal fun MiniJ1939ParameterDialog(onClose:()->Unit){
             Text("Формат: время в мс, 8 HEX-цифр CAN ID, байты. Пример: 0 0CF00400 FF FF FF 00 32 FF FF FF")
             OutlinedTextField(input,{if(it.length<=16384){input=it;result=null}},label={Text("CAN-кадры")},minLines=3,maxLines=5,modifier=Modifier.fillMaxWidth())
             Button(onClick={result=MiniJ1939ParameterImport.parse(input,source.toIntOrNull()?:-1)},
-                enabled=source.toIntOrNull() in 0..253 && input.isNotBlank(),modifier=Modifier.fillMaxWidth()){Text("Разобрать параметры")}
+                enabled=(source.toIntOrNull()?:-1) in 0..253 && input.isNotBlank(),modifier=Modifier.fillMaxWidth()){Text("Разобрать параметры")}
             result?.let{r->
                 if(r.error!=null)Text(r.error,color=MaterialTheme.colorScheme.error)
                 else {
