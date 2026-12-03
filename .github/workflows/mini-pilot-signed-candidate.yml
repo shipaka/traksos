@@ -84,11 +84,6 @@ jobs:
           candidate="$(find "$sdk/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)"
           [[ -x "$candidate/apksigner" && -x "$candidate/aapt" ]]
           echo "$candidate" >> "$GITHUB_PATH"
-      - name: Prepare and verify approved module photo inputs
-        working-directory: mini-diagnostic
-        run: |
-          python -m pip install Pillow==11.3.0
-          python tools/prepare_debug_module_photos.py
       - name: Build and verify signed APK
         env:
           KEYSTORE_B64: ${{ secrets.MINI_PILOT_KEYSTORE_B64 }}

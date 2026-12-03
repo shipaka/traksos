@@ -27,7 +27,14 @@ apk=app/build/outputs/apk/release/app-release.apk
 [[ -s "$apk" ]] || fail "Signed release APK missing"
 python3 tools/apk_security_review.py "$apk" --expected-signer-sha256 "$TRAKSOS_MINI_SIGNER_SHA256"
 python3 tools/verify_source_manifest.py "$apk"
-python3 tools/prepare_debug_module_photos.py --verify-apk "$apk"
+# Unlicensed third-party reference photographs belong to debug review only.
+# Reject any named module photo asset accidentally included in the release.
+python3 - "$apk" <<'PY'
+import sys,zipfile
+with zipfile.ZipFile(sys.argv[1]) as apk:
+    if any(n.startswith("res/") and n.rsplit("/",1)[-1].startswith("module_") and n.endswith(".webp") for n in apk.namelist()):
+        raise SystemExit("Internal reference photo included in signed release")
+PY
 python3 - "$apk" "$out" <<'PY'
 import os,sys,subprocess,re,hashlib,json,pathlib,shutil
 apk,out=map(pathlib.Path,sys.argv[1:])
