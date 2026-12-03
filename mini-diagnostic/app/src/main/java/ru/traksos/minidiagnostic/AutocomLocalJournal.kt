@@ -29,9 +29,9 @@ internal class AutocomLocalJournal(private val directory:File) {
         active=session
         return session
     }
-    @Synchronized fun end(session:Session,outcome:String):Boolean {
+    @Synchronized fun end(session:Session,outcome:String,detail:String=""):Boolean {
         if(active!==session)return false
-        return try { session.finish(outcome);true } catch(_:Exception){false}
+        return try { session.finish(outcome,detail) } catch(_:Exception){false}
         finally { active=null }
     }
     @Synchronized fun exportTo(output:OutputStream) {
@@ -53,11 +53,14 @@ internal class AutocomLocalJournal(private val directory:File) {
         private val start=monotonic()
         private var closed=false
         private var size=0
+        private var writeFailed=false
         private fun append(line:String,terminal:Boolean=false) {
             val b=(line+"\n").toByteArray(Charsets.UTF_8)
-            check(size+b.size<=MAX_BYTES-(if(terminal)0 else 2048)){"JOURNAL_LIMIT"}
-            FileOutputStream(file,true).use{it.write(b);it.fd.sync()}
-            size+=b.size
+            try {
+                check(size+b.size<=MAX_BYTES-(if(terminal)0 else 2048)){"JOURNAL_LIMIT"}
+                FileOutputStream(file,true).use{it.write(b);it.fd.sync()}
+                size+=b.size
+            } catch(e:Exception) { writeFailed=true;throw e }
         }
         @Synchronized fun start(mode:String,wall:Long) {
             append("START UTC_EPOCH_MS=$wall MODE=$mode")
@@ -73,11 +76,13 @@ internal class AutocomLocalJournal(private val directory:File) {
             require(code.matches(Regex("[A-Z0-9_]{1,64}")))
             append("${(monotonic()-start).coerceAtLeast(0)} EVENT $code")
         }
-        @Synchronized fun finish(outcome:String) {
-            if(closed)return
+        @Synchronized fun finish(outcome:String,detail:String):Boolean {
+            if(closed)return false
             closed=true
             val safe=outcome.takeIf{it.matches(Regex("[A-Z0-9_]{1,64}"))}?:"UNKNOWN"
-            append("${(monotonic()-start).coerceAtLeast(0)} END $safe",true)
+            val clean=detail.take(300).map{if(it.isISOControl()) ' ' else it}.joinToString("")
+            append("${(monotonic()-start).coerceAtLeast(0)} END $safe"+(if(clean.isNotBlank())" $clean" else ""),true)
+            return !writeFailed
         }
     }
 }
