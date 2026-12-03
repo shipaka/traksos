@@ -150,6 +150,9 @@ internal fun MiniParameterWorkspace(system:TruckSystem,onDemoChange:(Boolean)->U
     var demoStallAt by remember(system){mutableStateOf<Long?>(null)}
     var packetAge by remember(system){mutableStateOf<Long?>(null)}
     var missingChannels by remember(system){mutableIntStateOf(0)}
+    var demoPhase by remember(system){mutableStateOf(MiniReadPhase.IDLE)}
+    var demoRetry by remember(system){mutableIntStateOf(0)}
+    var demoManualRetry by remember(system){mutableStateOf(false)}
     var demoQuality by remember(system){mutableStateOf(MiniSampleQuality.AVAILABLE)}
     var preview by remember(system){mutableStateOf(emptyList<MiniParameterSample>())}
     var recording by remember(system){mutableStateOf<MiniParameterRecorder?>(null)}
@@ -201,31 +204,44 @@ internal fun MiniParameterWorkspace(system:TruckSystem,onDemoChange:(Boolean)->U
     LaunchedEffect(demo,system){
         if(!demo || allChannels.isEmpty())return@LaunchedEffect
         val start=SystemClock.elapsedRealtime()
-        val stream=MiniParameterStream(MiniParameterOrigin.DEMO,allChannels)
-        var token=stream.begin(start)
-        var reconnectStarted=false
+        val supervisor=MiniReadSessionSupervisor(MiniParameterOrigin.DEMO,allChannels)
+        var token=0L
+        // Explicit demo binding. These acknowledgements are simulated only;
+        // never reuse them as proof of teardown on the physical adapter.
+        fun execute(effect:MiniReadEffect?,at:Long){
+            when(effect){
+                is MiniReadEffect.Open -> {token=effect.token;supervisor.opened(token,at)}
+                is MiniReadEffect.Close -> supervisor.closed(effect.token,at,true)
+                null -> Unit
+            }
+        }
+        execute(supervisor.start(start),start)
         preview=emptyList()
         demoLostAt=null
         demoStallAt=null
+        demoManualRetry=false
         demoQuality=MiniSampleQuality.AVAILABLE
         while(true){
             val now=SystemClock.elapsedRealtime()
             val relative=now-start
             val wall=System.currentTimeMillis()
-            val simulated=MiniParameterContinuity.demoQuality(now,demoLostAt)
+            val disconnected=demoLostAt?.let{now-it<5000}==true
+            if(!disconnected)demoLostAt=null
             val stalled=demoStallAt?.let{now-it<5000}==true
             if(!stalled)demoStallAt=null
-            when(simulated){
-                MiniSampleQuality.LINK_LOST -> {stream.lost(token);reconnectStarted=false}
-                MiniSampleQuality.RECONNECTING -> if(!reconnectStarted){token=stream.begin(now);reconnectStarted=true}
-                MiniSampleQuality.AVAILABLE -> {
-                    if(demoLostAt!=null && !reconnectStarted)token=stream.begin(now)
-                    demoLostAt=null;reconnectStarted=false
-                    if(!stalled)stream.receive(token,MiniParameterOrigin.DEMO,now,MiniParameterDemo.values(allChannels,relative))
-                }
-                MiniSampleQuality.DATA_STALE -> Unit
+            val health=if(disconnected)MiniBluetoothHealth.OFF else MiniBluetoothHealth.READY
+            if(demoManualRetry && health==MiniBluetoothHealth.READY){
+                demoManualRetry=false
+                execute(supervisor.start(now),now)
             }
-            val reading=stream.sample(now)
+            // The watchdog must run before accepting new data: a late reply
+            // cannot silently revive a timed-out generation.
+            execute(supervisor.tick(now,health,true),now)
+            if(!disconnected && !stalled)
+                supervisor.receive(token,MiniParameterOrigin.DEMO,now,MiniParameterDemo.values(allChannels,relative))
+            val reading=supervisor.sample(now)
+            demoPhase=supervisor.phase
+            demoRetry=supervisor.attempt
             val quality=reading.quality
             demoQuality=quality
             packetAge=reading.lastPacketAgeMs
@@ -263,6 +279,17 @@ internal fun MiniParameterWorkspace(system:TruckSystem,onDemoChange:(Boolean)->U
             MiniSampleQuality.RECONNECTING -> "ДЕМО: восстановление потока…"
             MiniSampleQuality.DATA_STALE -> "ДЕМО: ответы перестали поступать · данные устарели"
         },color=if(demoQuality==MiniSampleQuality.AVAILABLE)MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.error)
+        Text("Сеанс DEMO: "+when(demoPhase){
+            MiniReadPhase.IDLE -> "остановлен"
+            MiniReadPhase.OPENING -> "открытие"
+            MiniReadPhase.WAITING_DATA -> "ожидание данных"
+            MiniReadPhase.STREAMING -> "чтение"
+            MiniReadPhase.CLOSING -> "закрытие"
+            MiniReadPhase.BACKOFF -> "ожидание повтора"
+            MiniReadPhase.EXHAUSTED -> "лимит повторов"
+            MiniReadPhase.BLOCKED -> "закрытие не подтверждено"
+        }+" · повторов "+demoRetry+"/3",style=MaterialTheme.typography.bodySmall)
+        if(demoPhase==MiniReadPhase.EXHAUSTED)OutlinedButton(onClick={demoManualRetry=true},enabled=!demoManualRetry,modifier=Modifier.fillMaxWidth()){Text("ДЕМО: повторить соединение")}
         Text("Последний пакет: "+(packetAge?.let{String.format(Locale.ROOT,"%.1f с назад",it/1000.0)}?:"нет")+" · без нового отсчёта: "+missingChannels+"/"+allChannels.size,style=MaterialTheme.typography.bodySmall)
         OutlinedButton(onClick={demoLostAt=SystemClock.elapsedRealtime();demoQuality=MiniSampleQuality.LINK_LOST},enabled=demoLostAt==null && demoStallAt==null,modifier=Modifier.fillMaxWidth()){Text("ДЕМО: проверить обрыв на 5 с")}
         OutlinedButton(onClick={demoStallAt=SystemClock.elapsedRealtime()},enabled=demoLostAt==null && demoStallAt==null,modifier=Modifier.fillMaxWidth()){Text("ДЕМО: проверить зависание данных на 5 с")}
