@@ -25,6 +25,7 @@ const termsSchema = z.object({
   v.arrivalFrom < v.arrivalTo && v.customerId !== v.performerId);
 
 export type DistantOfferTerms = z.infer<typeof termsSchema>;
+export const parseDistantOfferTerms = (value: unknown) => termsSchema.safeParse(value);
 
 const decisionSchema = z.object({
   // Exact displayed terms must be echoed, not merely an offer ID.
@@ -32,6 +33,8 @@ const decisionSchema = z.object({
   decision: z.enum(['accept', 'decline']),
   explicitlyConfirmed: z.literal(true),
 }).strict();
+
+export const parseDistantDecision = (value: unknown) => decisionSchema.safeParse(value);
 
 export interface DistantConsentContext {
   orderId: string;
