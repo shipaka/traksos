@@ -35,7 +35,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import java.util.UUID
 
-// SPP transport probe. Only explicit isolated-bench metadata mode writes to the VCI; no ECU commands.
+// SPP transport probe. Explicit identity or isolated metadata mode only; no ECU commands.
 @SuppressLint("MissingPermission")
 private class SppProbe(context: Context) {
     private val adapter = (context.applicationContext.getSystemService(Context.BLUETOOTH_SERVICE) as? BluetoothManager)?.adapter
@@ -52,8 +52,8 @@ private class SppProbe(context: Context) {
         runCatching { active?.close() }
         active = null
     }
-    fun start(device: BluetoothDevice, listen: Boolean = false, metadata: Boolean = false, progress: (String) -> Unit = {}, result: (MiniBenchResult) -> Unit) {
-        require(!(listen && metadata))
+    fun start(device: BluetoothDevice, listen: Boolean = false, metadata: Boolean = false, identityOnly: Boolean = false, progress: (String) -> Unit = {}, result: (MiniBenchResult) -> Unit) {
+        require(listOf(listen,metadata,identityOnly).count { it } <= 1)
         stop()
         val token = epoch
         fun fail(reason: String) = result(MiniBenchResult(MiniBenchOutcome.FAILED, reason))
@@ -92,26 +92,26 @@ private class SppProbe(context: Context) {
                 handler.post {
                     if (token == epoch) {
                         handler.removeCallbacks(timeout)
-                        handler.postDelayed(timeout, if (metadata) 12000L else 5000L)
+                        handler.postDelayed(timeout, if (metadata || identityOnly) 12000L else 5000L)
                     }
                 }
                 report("Bluetooth SPP подключён.")
                 if (!socket.isConnected) MiniBenchResult(MiniBenchOutcome.FAILED,"SPP недоступен или соединение отклонено")
-                else if (metadata) metadataReceive(socket, { token == epoch }, ::report)
+                else if (metadata || identityOnly) metadataReceive(socket, { token == epoch }, identityOnly, ::report)
                 else if (!listen) MiniBenchResult(MiniBenchOutcome.SPP_CONNECTED,"SPP соединение проверено. Сокет закрыт; команды не отправлялись.")
                 else MiniBenchResult(MiniBenchOutcome.SPP_PASSIVE,passiveReceive(socket))
             } catch (_: SecurityException) {
                 MiniBenchResult(MiniBenchOutcome.FAILED,"Разрешение Bluetooth отозвано. Сокет закрыт.")
             } catch (_: Exception) {
-                MiniBenchResult(MiniBenchOutcome.FAILED,if (metadata) "Ошибка SPP; запрос метаданных мог быть отправлен. Сокет закрыт." else "Ошибка соединения или чтения SPP; команды не отправлялись")
+                MiniBenchResult(MiniBenchOutcome.FAILED,if (metadata || identityOnly) "Ошибка SPP; запрос метаданных мог быть отправлен. Сокет закрыт." else "Ошибка соединения или чтения SPP; команды не отправлялись")
             }
             handler.post { finish(message) }
         }.start()
     }
 
-    // Experimental USB-observed metadata requests over SPP. Isolated VCI only.
+    // Experimental identity-only requests over SPP, or full metadata on isolated VCI.
     // No handshake, relay, bus configuration, arbitrary TX, ECU request or retry.
-    private fun metadataReceive(socket: BluetoothSocket, current: () -> Boolean, report: (String) -> Unit): MiniBenchResult {
+    private fun metadataReceive(socket: BluetoothSocket, current: () -> Boolean, identityOnly: Boolean, report: (String) -> Unit): MiniBenchResult {
         val traceStart = SystemClock.elapsedRealtime()
         val input = socket.inputStream
         val output = socket.outputStream
@@ -126,7 +126,7 @@ private class SppProbe(context: Context) {
             }
         }
         fun render(r: AutocomDriverReport): String {
-            val lines = mutableListOf("Стенд Autocom: SPP подключён")
+            val lines = mutableListOf(if(identityOnly) "Идентификация Autocom: SPP подключён" else "Стенд Autocom: SPP подключён")
             for (o in r.observations) {
                 lines.add(when (o.key) {
                     BenchMetaKey.DEVICE -> "Модель VCI: " + o.value
@@ -149,10 +149,10 @@ private class SppProbe(context: Context) {
             return lines.joinToString("\n")
         }
         val result = AutocomMetadataDriver.run(port, { SystemClock.elapsedRealtime() },
-            { Thread.sleep(it) }, current) { report(render(it)) }
-        val complete = result.failure == null && result.observations.size == 4
+            { Thread.sleep(it) }, current, identityOnly = identityOnly) { report(render(it)) }
+        val complete = result.failure == null && result.observations.size == (if(identityOnly) 2 else 4)
         return MiniBenchResult(if (complete) MiniBenchOutcome.SPP_CONNECTED else MiniBenchOutcome.FAILED,
-            render(result) + "\n" + (if (complete) "Все четыре ответа метаданных получены. " else "Обмен не завершён. ") +
+            render(result) + "\n" + (if (complete) (if(identityOnly) "Модель и прошивка получены. " else "Все четыре ответа метаданных получены. ") else "Обмен не завершён. ") +
                 "Сокет закрыт. Это данные адаптера, не диагностика ЭБУ.")
     }
 
@@ -205,6 +205,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     var benchOpen by remember { mutableStateOf(false) }
     var listenConfirm by remember { mutableStateOf(false) }
     var metadataConfirm by remember { mutableStateOf(false) }
+    var identityConfirm by remember { mutableStateOf(false) }
     var routeReviewOpen by remember { mutableStateOf(false) }
     var profileOpen by remember { mutableStateOf(false) }
     var partCatalogOpen by remember { mutableStateOf(false) }
@@ -266,7 +267,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         status = "Подключаемся к адаптеру…"
         benchState = benchState.begin()
         val token = benchState.epoch
-        probe.start(device, listen = mode == "passive", metadata = mode == "metadata",
+        probe.start(device, listen = mode == "passive", metadata = mode == "metadata", identityOnly = mode == "identity",
             progress = { message ->
                 if (busy && benchState.epoch == token) status = message
             }) { reply ->
@@ -297,6 +298,13 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         text = { Text("Прямое чтение ЭБУ пока недоступно: не подтверждены команды выбора грузового CAN-канала и завершения сеанса для CDP+. Проверка Bluetooth не требует отдельной коробки; сохранённые коды можно расшифровать вручную.") },
         confirmButton = { TextButton(onClick = { liveInfo = false; if (kind == VehicleKind.TRUCK) offlineOpen = true else routeReviewOpen = true }) { Text("Разобрать запись") } },
         dismissButton = { TextButton(onClick = { liveInfo = false }) { Text("Закрыть") } }
+    )
+    if (identityConfirm) AlertDialog(
+        onDismissRequest = { identityConfirm = false },
+        title = { Text("Определить CDP+ и прошивку") },
+        text = { Text("Экспериментальная проверка только известных адаптеров CDP+/DS150E. Автомобиль должен стоять, двигатель выключен; используйте штатный кабель и питание, завершите все диагностические сеансы и закройте другие программы. Запрашиваются только модель и прошивка адаптера; CAN-сеанс не открывается. Если не уверены в модели или состоянии сеанса, отмените проверку. Это не чтение ЭБУ.") },
+        confirmButton = { TextButton(onClick = { identityConfirm = false; runProbe("identity") }) { Text("Подтверждаю, определить") } },
+        dismissButton = { TextButton(onClick = { identityConfirm = false }) { Text("Отмена") } }
     )
     if (metadataConfirm) AlertDialog(
         onDismissRequest = { metadataConfirm = false },
@@ -350,7 +358,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             OutlinedButton(onClick={
                 if(adapterKind!=option) {
                     probe.stop(); busy=false; selected=null; devices=emptyList(); status="Соединение не проверено"
-                    ownBenchOpen=false; benchOpen=false; listenConfirm=false; metadataConfirm=false; benchState=benchState.select(option)
+                    ownBenchOpen=false; benchOpen=false; listenConfirm=false; metadataConfirm=false; identityConfirm=false; benchState=benchState.select(option)
                 }
             },enabled=!busy,modifier=Modifier.fillMaxWidth()) {
                 Text((if(adapterKind==option) "✓ " else "")+option.title+" · "+option.transport)
@@ -387,6 +395,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         }, enabled = selected != null && !busy && allowed(), modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
             Text("Проверить Bluetooth (без команд)")
         }
+        OutlinedButton(onClick={identityConfirm=true}, enabled=selected!=null && !busy && allowed(), modifier=Modifier.fillMaxWidth()) { Text("Определить модель и прошивку CDP+ (эксперимент)") }
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Результат проверки", fontWeight = FontWeight.Bold)
@@ -396,7 +405,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 if (!busy && benchState.result != null) {
                     if (selected != null && allowed() && benchState.result?.outcome in listOf(MiniBenchOutcome.FAILED, MiniBenchOutcome.CANCELLED)) {
                         OutlinedButton(onClick = {
-                            when (lastMode) { "metadata" -> metadataConfirm = true; "passive" -> listenConfirm = true; else -> runProbe("link") }
+                            when (lastMode) { "identity" -> identityConfirm = true; "metadata" -> metadataConfirm = true; "passive" -> listenConfirm = true; else -> runProbe("link") }
                         }, modifier = Modifier.fillMaxWidth()) { Text("Повторить проверку") }
                     }
                     var copied by remember(status) { mutableStateOf(false) }
