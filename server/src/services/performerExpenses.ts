@@ -108,7 +108,7 @@ export async function performerExpensePeriod(db:Queryable,actorId:string,fromDat
 }
 
 
-export type ExpenseListItem = Omit<ExpenseRow,'requestId'> & { replaced:boolean };
+export type ExpenseListItem = Omit<ExpenseRow,'requestId'> & { replaced:boolean; linkedToOrder:boolean };
 export type ExpenseCursor = { spentOn:string; id:string };
 
 // A page is an owner-scoped current read, not a frozen export. Include voided
@@ -126,7 +126,9 @@ export async function listPerformerExpenses(db:Queryable,actorId:string,fromDate
     select id from users where id=$1 and ${actorScope}
   ), page as (
     select e.id,e.spent_on::text as "spentOn",e.category,e.amount_minor as "amountMinor",
-      e.order_id as "orderId",e.voided_at is not null as voided,
+      case when exists(select 1 from orders o where o.id=e.order_id and o.performer_id=a.id)
+        then e.order_id else null end as "orderId",e.order_id is not null as "linkedToOrder",
+      e.voided_at is not null as voided,
       e.replaces_expense_id as "replacesExpenseId",
       exists(select 1 from performer_expenses next where next.performer_id=e.performer_id
         and next.replaces_expense_id=e.id) as replaced
@@ -175,4 +177,38 @@ export async function exportPerformerExpenses(db:Queryable,actorId:string,fromDa
     coverage:active.length?'self_reported_partial' as const:'unknown' as const,complete:false as const,
     historyTruncated:false as const,totalMinor:active.length?active.reduce((s,r)=>s+BigInt(r.amountMinor),0n).toString():null,
     items:result.items};
+}
+
+export type ExpenseOrderOption={id:string;createdOn:string};
+export type ExpenseOrderCursor={createdOn:string;id:string};
+
+// The selector is a convenience, never an authorization grant. Orders may
+// be reassigned after the read; insertExpense independently checks under lock.
+// No customer, address, phone, vehicle or financial fields leave this query.
+export async function listExpenseOrderOptions(db:Queryable,actorId:string,fromDate:string,untilDate:string,
+  after:ExpenseOrderCursor|null=null,limit=30) {
+  const from=civilDate(fromDate),until=civilDate(untilDate);
+  if(from===null||until===null||until<=from||until-from>366*86400000||
+    !Number.isInteger(limit)||limit<1||limit>50||
+    (after!==null&&(civilDate(after.createdOn)===null||!uuid.test(after.id)||
+      after.createdOn<fromDate||after.createdOn>=untilDate)))
+    throw bad('bad_finance_period','Некорректный период или страница заявок');
+  const row=await db.one<{items:ExpenseOrderOption[]}>(`with actor as (
+    select id from users where id=$1 and ${actorScope}
+  ), eligible as (
+    select o.id,(o.created_at at time zone 'Europe/Moscow')::date as created_on
+    from actor a join orders o on o.performer_id=a.id
+    where o.created_at >= ($2::date::timestamp at time zone 'Europe/Moscow')
+      and o.created_at < ($3::date::timestamp at time zone 'Europe/Moscow')
+  ), page as (
+    select id,created_on::text as "createdOn" from eligible
+    where ($4::date is null or (created_on,id)<($4::date,$5::uuid))
+    order by created_on desc,id desc limit $6
+  ) select coalesce((select jsonb_agg(to_jsonb(p) order by p."createdOn" desc,p.id desc)
+    from page p),'[]'::jsonb) as items from actor`,
+    [actorId,fromDate,untilDate,after?.createdOn??null,after?.id??null,limit+1]);
+  if(!row)throw forbidden('Заявки доступны только действующему исполнителю');
+  const items=row.items.slice(0,limit),last=items[items.length-1];
+  return {version:1 as const,fromDate,untilDate,timeZone:'Europe/Moscow' as const,items,
+    next:row.items.length>limit&&last?{createdOn:last.createdOn,id:last.id}:null};
 }
