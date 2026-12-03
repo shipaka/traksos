@@ -27,7 +27,8 @@ function row(n:number){
     callOutTotalKopecks:210000,currency:'RUB',offeredAt:'2026-12-03T08:00:00.000Z',
     expiresAt:'2026-12-03T09:00:00.000Z',arrivalFrom:'2026-12-04T08:00:00.000Z',
     arrivalTo:'2026-12-04T10:00:00.000Z',roadEtaMinutes:null};
-  return {terms,order_id:terms.orderId,offer_id:terms.offerId,performer_id:actor.id,revision:'1',
+  return {terms,compensation:{grossCallOutKopecks:200000,clientFeeKopecks:10000,customerTotalKopecks:210000,
+      performerCommissionKopecks:10000,performerNetCallOutKopecks:190000},order_id:terms.orderId,offer_id:terms.offerId,performer_id:actor.id,revision:'1',
     service:terms.service,client_id:terms.customerId,withdrawn:false,revoked:false,superseded:false,
     published:false,current_search:true,another_accepted:false,decision:null};
 }
@@ -50,6 +51,7 @@ test('inbox uses exact session and own cohort with bounded keyset and no custome
   assert.equal(result.items.length,30);
   assert.deepEqual(result.next,{offerId:id(71),revision:1});
   assert.equal(result.items[0].state,'pending');
+  assert.deepEqual(result.items[0].offer.compensation,{grossCallOutKopecks:200000,performerCommissionKopecks:10000,performerNetCallOutKopecks:190000});
   assert.equal(Object.hasOwn(result.items[0].offer,'customerId'),false);
   assert.equal(Object.hasOwn(result.items[0].offer,'pricingSnapshotId'),false);
   assert.deepEqual(t.calls[0].params,[sha256(actor.bearer),actor.id]);
