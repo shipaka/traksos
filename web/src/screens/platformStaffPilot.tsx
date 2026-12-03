@@ -22,11 +22,12 @@ export function usePlatformStaffLink(accountId:string|null){
     const refresh=async()=>{
       if(document.visibilityState==='hidden'||!navigator.onLine){hide();return;}
       const n=++seq;
+      if(alive)setState({key,visible:false});
       try{const d=await readDiscovery();if(alive&&n===seq&&getToken()===token)setState({key,visible:show(d)});}
       catch{if(alive&&n===seq)hide();}
     };
     void refresh();
-    const off=onEvent(e=>{if(e.type==='platform_staff_cabinet')void refresh();});
+    const off=onEvent(e=>{if(e.type==='platform_staff_cabinet'||e.type==='connection_restored')void refresh();});
     window.addEventListener('focus',refresh);window.addEventListener('online',refresh);window.addEventListener('offline',hide);document.addEventListener('visibilitychange',refresh);
     for(const e of authEvents)window.addEventListener(e,hide);
     const timer=window.setInterval(refresh,20000);
@@ -42,10 +43,19 @@ export function PlatformStaffPilot({accountId}:{accountId:string}){
 function Session({token}:{token:string}){
   const [epoch,setEpoch]=useState(0),[invalid,setInvalid]=useState(false),[hidden,setHidden]=useState(document.visibilityState==='hidden'||!navigator.onLine);
   const [navigation,setNavigation]=useState<Navigation>(initialNavigation);
+  // A refresh remounts Desk to discard all private data. The command gate
+  // belongs to the enclosing session, so a remount cannot start a second POST.
+  const [busy,setBusy]=useState(false),commandLock=useRef(false),sessionAlive=useRef(true);
+  const beginCommand=()=>{
+    if(!sessionAlive.current||commandLock.current||getToken()!==token||document.visibilityState==='hidden'||!navigator.onLine)return false;
+    commandLock.current=true;setBusy(true);return true;
+  };
+  const finishCommand=()=>{commandLock.current=false;if(sessionAlive.current)setBusy(false);};
+  useLayoutEffect(()=>{sessionAlive.current=true;return()=>{sessionAlive.current=false;};},[]);
   useLayoutEffect(()=>{
     const reset=()=>setEpoch(v=>v+1),invalidate=()=>setInvalid(true);
     const visibility=()=>{setHidden(document.visibilityState==='hidden'||!navigator.onLine);reset();};
-    const off=onEvent(e=>{if(e.type==='platform_staff_cabinet')reset();});
+    const off=onEvent(e=>{if(e.type==='platform_staff_cabinet'||e.type==='connection_restored')reset();});
     for(const e of authEvents)window.addEventListener(e,invalidate);
     document.addEventListener('visibilitychange',visibility);window.addEventListener('focus',reset);window.addEventListener('online',visibility);window.addEventListener('offline',visibility);
     const timer=window.setInterval(reset,20000);
@@ -53,19 +63,19 @@ function Session({token}:{token:string}){
       for(const e of authEvents)window.removeEventListener(e,invalidate);};
   },[]);
   if(invalid||hidden||getToken()!==token)return null;
-  return <Desk key={epoch} token={token} navigation={navigation} changeNavigation={setNavigation}/>;
+  return <Desk key={epoch} token={token} navigation={navigation} changeNavigation={setNavigation} busy={busy} beginCommand={beginCommand} finishCommand={finishCommand}/>;
 }
-function Desk({token,navigation,changeNavigation}:{token:string;navigation:Navigation;changeNavigation:ChangeNavigation}){
+function Desk({token,navigation,changeNavigation,busy,beginCommand,finishCommand}:{token:string;navigation:Navigation;changeNavigation:ChangeNavigation;busy:boolean;beginCommand:()=>boolean;finishCommand:()=>void}){
   const access=usePrivateRead(readDiscovery,'platform-staff');
-  const [error,setError]=useState(''),[busy,setBusy]=useState(false);
-  const alive=useRef(true),lock=useRef(false);
+  const [error,setError]=useState('');
+  const alive=useRef(true);
   useEffect(()=>{alive.current=true;return()=>{alive.current=false};},[]);
   const run=async(path:string,body:unknown,refresh:()=>Promise<void>)=>{
-    if(lock.current||!alive.current||getToken()!==token)return;
-    lock.current=true;setBusy(true);setError('');
+    if(!alive.current||getToken()!==token||!beginCommand())return;
+    setError('');
     try{await post(root+path,body);if(alive.current&&getToken()===token)await refresh();}
     catch(e){if(alive.current&&getToken()===token)setError(e instanceof Error?e.message:'Действие не выполнено');}
-    finally{lock.current=false;if(alive.current)setBusy(false);}
+    finally{finishCommand();}
   };
   return <main className="stack"><a href="#/menu">‹ Меню</a><h1>Рабочее пространство TrakSOS</h1>
     <p className="note">Внутренние назначения владельца платформы. Отдельная регистрация и права администратора не предоставляются.</p>
