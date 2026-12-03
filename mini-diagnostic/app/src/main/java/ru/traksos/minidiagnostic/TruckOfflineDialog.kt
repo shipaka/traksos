@@ -45,7 +45,7 @@ fun TruckOfflineDialog(vehicleLabel:String,onClose:()->Unit) {
         saveStatus="Запись добавлена в локальный журнал"
     }
     if(vendorOpen) TruckVendorDtcDialog { vendorOpen=false }
-    AlertDialog(onDismissRequest=onClose,title={ Text("Разбор записи грузовика") },
+    AlertDialog(onDismissRequest=onClose,title={MiniConnectionDialogTitle("Разбор записи грузовика")},
         text={
             Column(Modifier.heightIn(max=480.dp).verticalScroll(rememberScrollState()),
                 verticalArrangement=Arrangement.spacedBy(8.dp)) {
