@@ -66,6 +66,32 @@ START UTC_EPOCH_MS=0 MODE=identity
         assertEquals(0,r.rejected)
         assertEquals("2400",r.sessions.single().observations.last().value)
     }
+    @Test fun rejectionReasonNeverPromotesPartialObservation(){
+        val cases=listOf(
+            observed.replace("582 EVENT TX_OK\n","") to AutocomFieldJournalReview.Rejection.MISSING_TX_CONFIRMATION,
+            observed.substringBefore("746 END") to AutocomFieldJournalReview.Rejection.INCOMPLETE,
+            observed.replace("625 RX","3000 RX").replace("746 END","3100 END") to AutocomFieldJournalReview.Rejection.RESPONSE_TIMEOUT,
+            observed.replace("625 RX 2A 33 32 30 31 0D","625 RX FF") to AutocomFieldJournalReview.Rejection.MALFORMED_RESPONSE,
+            observed.replace("582 EVENT TX_OK","582 EVENT TX_OK\n583 EVENT TX_OK") to AutocomFieldJournalReview.Rejection.DUPLICATE_EVENT,
+            observed.replace("625 RX","400 RX") to AutocomFieldJournalReview.Rejection.OUT_OF_ORDER,
+            observed.replace("746 END SPP_CONNECTED","746 END CANCELLED") to AutocomFieldJournalReview.Rejection.CANCELLED,
+            observed.replace("746 END SPP_CONNECTED","746 END FAILED") to AutocomFieldJournalReview.Rejection.FAILED,
+            observed+"900 EVENT TX_OK\n" to AutocomFieldJournalReview.Rejection.TRAILING_DATA
+        )
+        for((input,reason) in cases){
+            val result=review(input)
+            assertFalse(result.limited)
+            assertTrue(result.sessions.isEmpty())
+            assertEquals(1,result.rejected)
+            assertEquals(listOf(AutocomFieldJournalReview.RejectedSession(1,reason)),result.failures)
+        }
+    }
+    @Test fun rejectedSessionOrdinalsAndSuccessfulSessionStaySeparate(){
+        val second=observed.substringAfter("--- SESSION ").replace("00000000-0000-0000-0000-000000000001","00000000-0000-0000-0000-000000000002")
+        val result=review(observed.substringBefore("625 RX")+"--- SESSION "+second)
+        assertEquals(1,result.sessions.size)
+        assertEquals(listOf(AutocomFieldJournalReview.RejectedSession(1,AutocomFieldJournalReview.Rejection.INCOMPLETE)),result.failures)
+    }
     @Test fun overlongLineRejectsWholeImport(){
         val r=review(observed+"A".repeat(16385))
         assertTrue(r.limited)

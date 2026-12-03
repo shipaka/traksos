@@ -95,6 +95,9 @@ fun AutocomBenchDialog(onClose: () -> Unit) {
                 if(fieldStatus.isNotEmpty()) Text(fieldStatus)
                 fieldReport?.takeUnless{it.limited}?.let { result ->
                     Text("Полных обменов: "+result.sessions.size+" · отклонено: "+result.rejected+" · другие режимы: "+result.skipped)
+                    for(failure in result.failures){
+                        Text("Сеанс "+failure.ordinal+": "+failure.reason.label)
+                    }
                     for(session in result.sessions){
                         val values=session.observations.associateBy{it.key}
                         val model=values[BenchMetaKey.DEVICE]?.value.orEmpty()

@@ -1,0 +1,3 @@
+# Local Autocom journal rejection review — 2026-12-04
+
+Implements the next engineering task identified in #462 field pilot. Existing strict acceptance remains; failed identity/metadata sessions retain only local ordinal and first rejection category, never partial identity values, raw bytes or arbitrary failure text. Link/passive sessions remain skipped, whole-file limits unchanged, UI shows reason alongside count. No command, adapter policy, live read, clear or upload changes. Added fixtures for missing TX_OK, timeout, malformed response, duplicate, chronology, interruption, cancellation and trailing data. Requires CI; not a physical vehicle test.
