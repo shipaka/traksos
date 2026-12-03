@@ -53,7 +53,8 @@ internal object MiniAnnotationVault {
         // AtomicFile.finishWrite may log a failed rename rather than throw.
         // Confirm exact authenticated persisted revision before returning ACK.
         val persisted=MiniAnnotationVaultCodec.open(readEnvelope(f),s.accountId,k)
-        try{check(persisted.revision==s.revision&&persisted.queue==s.queue)}
+        try{check(persisted.revision==s.revision&&persisted.queue==s.queue&&persisted.savedDraft==s.savedDraft&&
+            persisted.photos.keys==s.photos.keys&&s.photos.all{(id,b)->persisted.photos[id]?.contentEquals(b)==true})}
         finally{MiniAnnotationVaultCodec.clear(persisted)}
     }
     // Explicit enrollment only. Never replace a missing/corrupt snapshot or key.
@@ -84,16 +85,35 @@ internal object MiniAnnotationVault {
         val old=loadLocked(c,account)
         try{
             if(old.revision!=expectedRevision)return@synchronized null
-            val copy=photos.mapValues{it.value.copyOf()}
-            val next=MiniAnnotationVaultSnapshot(account,UUID.randomUUID().toString(),queue,copy)
-            try{
-                require(MiniAnnotationVaultCodec.valid(next))
-                // Retained photo IDs cannot silently change their original bytes.
-                for((id,bytes) in next.photos){
-                    old.photos[id]?.let{require(it.contentEquals(bytes))}
-                }
-                writeLocked(c,next,key());next.revision
-            }finally{MiniAnnotationVaultCodec.clear(next)}
+            // A worker only updates queued records. Preserve the unsent draft
+            // and its original bytes even when the worker omits them.
+            val draftIds=old.savedDraft?.photos?.map{it.id}?.toSet().orEmpty()
+            val queueIds=queue.entries.flatMap{it.draft.photos}.map{it.id}.toSet()
+            require(queueIds.intersect(draftIds).isEmpty())
+            require(photos.keys.all{it in queueIds||it in draftIds})
+            for(id in draftIds)photos[id]?.let{require(it.contentEquals(old.photos.getValue(id)))}
+            val retained=photos.filterKeys{it in queueIds}+old.photos.filterKeys{it in draftIds}
+            persistTransition(c,old,queue,retained,old.savedDraft)
         }finally{MiniAnnotationVaultCodec.clear(old)}
+    }
+    // Only the explicit local draft service calls this method under the same
+    // account lifecycle lease; revision CAS serializes it against the worker.
+    fun compareAndSetDraft(c:Context,account:String,expectedRevision:String,
+        queue:MiniAnnotationQueueState,photos:Map<String,ByteArray>,draft:MiniAnnotationDraft?):String?=synchronized(lock){
+        val old=loadLocked(c,account)
+        try{
+            if(old.revision!=expectedRevision)return@synchronized null
+            persistTransition(c,old,queue,photos,draft)
+        }finally{MiniAnnotationVaultCodec.clear(old)}
+    }
+    private fun persistTransition(c:Context,old:MiniAnnotationVaultSnapshot,
+        queue:MiniAnnotationQueueState,photos:Map<String,ByteArray>,draft:MiniAnnotationDraft?):String{
+        val next=MiniAnnotationVaultSnapshot(old.accountId,UUID.randomUUID().toString(),queue,
+            photos.mapValues{it.value.copyOf()},draft)
+        try{
+            require(MiniAnnotationVaultCodec.valid(next))
+            for((id,bytes) in next.photos)old.photos[id]?.let{require(it.contentEquals(bytes))}
+            writeLocked(c,next,key());return next.revision
+        }finally{MiniAnnotationVaultCodec.clear(next)}
     }
 }
