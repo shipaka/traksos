@@ -7,7 +7,7 @@ const labels:Record<string,string>={NEW:'Новые',IN_REVIEW:'В исслед�
 type Filters={vehicle:string,reason:string,search:string,sort:string};
 type HistoryRow={revision:number,decision:{status:string,evidence:string,commitSha:string,releaseCode:number|null},created_at:string};
 const initialFilters:Filters={vehicle:'ALL',reason:'ALL',search:'',sort:'RECENT'};
-const reasons:Record<string,string>={UNKNOWN_CODE:'Неизвестный код',MEMORY_UNAVAILABLE:'Память недоступна',UNKNOWN_ECU:'Неизвестный ЭБУ',NO_DICTIONARY:'Нет справочника'};
+const reasons:Record<string,string>={UNKNOWN_CODE:'Неизвестный код',MEMORY_UNAVAILABLE:'Память недоступна',UNKNOWN_ECU:'Неизвестный ЭБУ',NO_DICTIONARY:'Нет подтверждённой расшифровки',INVALID_CAPTURE:'Неверная запись',NO_OBSERVATION:'Нет ответа в записи'};
 const transitions:Record<string,string[]>={NEW:['IN_REVIEW','REJECTED'],IN_REVIEW:['NEW','VERIFIED','REJECTED'],VERIFIED:['IN_REVIEW','RELEASED'],RELEASED:['IN_REVIEW'],REJECTED:['IN_REVIEW']};
 export function MiniResearchGroups(){
   const [rows,setRows]=useState<Group[]>([]),[filter,setFilter]=useState('NEW'),[page,setPage]=useState(0),[more,setMore]=useState(false);
