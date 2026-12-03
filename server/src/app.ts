@@ -401,12 +401,32 @@ export function createApp(d: Deps) {
     });
     return { ok: true };
   });
-  r.get('/api/me/notifications', true, async (c: AuthedCtx) => ({
-    unread: (await d.db.one<{ n: number }>('select count(*)::int n from notifications where user_id=$1 and read_at is null', [c.user.id]))!.n,
-    items: await d.db.query(
-      `select id::int as id, kind, body, data, created_at, read_at, title
-         from notifications where user_id=$1 order by id desc limit 100`, [c.user.id]),
-  }));
+  r.get('/api/me/notifications', true, async (c: AuthedCtx) => {
+    // Stable descending keyset pagination; the cursor is only a boundary, never an identity.
+    if(c.query.getAll('before').length>1||c.query.getAll('limit').length>1)
+      throw bad('bad_notification_cursor','Повторяющиеся параметры страницы уведомлений');
+    const rawBefore = c.query.get('before');
+    const rawLimit = c.query.get('limit');
+    const validPositiveInteger = (raw: string) => /^[1-9][0-9]*$/.test(raw) && Number.isSafeInteger(Number(raw));
+    if (rawBefore !== null && (!validPositiveInteger(rawBefore) || Number(rawBefore) > 2147483647))
+      throw bad('bad_notification_cursor', 'Неверный курсор уведомлений');
+    if (rawLimit !== null && (!validPositiveInteger(rawLimit) || Number(rawLimit) > 100))
+      throw bad('bad_notification_limit', 'Размер страницы должен быть от 1 до 100');
+    const limit = rawLimit === null ? 100 : Number(rawLimit);
+    const before = rawBefore === null ? null : Number(rawBefore);
+    // One statement: both the total unread count and the cursor page use
+    // the same PostgreSQL snapshot and the same authenticated recipient.
+    const snapshot=await d.db.one<{unread:number;rows:({id:number}&Record<string,unknown>)[]}>(`
+      select (select count(*)::int from notifications where user_id=$1 and read_at is null) as unread,
+        coalesce((select json_agg(n order by n.id desc) from (
+          select id::int as id,kind,body,data,created_at,read_at,title
+          from notifications where user_id=$1 and ($3::int is null or id<$3)
+          order by id desc limit $2
+        ) n),'[]'::json) as rows`,[c.user.id,limit+1,before]);
+    if(!snapshot)throw new Error('Missing notification snapshot');
+    const items=snapshot.rows.slice(0,limit);
+    return {unread:snapshot.unread,items,nextBefore:snapshot.rows.length>limit?items[items.length-1].id:null};
+  });
   r.post('/api/me/notifications/:id/read', true, async (c: AuthedCtx) => {
     const id=Number(c.params.id);
     if (!Number.isSafeInteger(id) || id<=0) throw bad('bad_notification_id','Неверный номер уведомления');
@@ -606,9 +626,13 @@ export function createApp(d: Deps) {
   r.get('/api/support', true, (c: AuthedCtx) => support.mine(c.user));
   r.post('/api/support', true, (c: AuthedCtx) => support.open(c.user, parse(z.object({
     topic: z.string().min(2).max(80), text: z.string().min(1).max(2000), orderId: z.string().uuid().optional(), ledgerEntryId: z.number().int().positive().optional(),
+    requestKey: z.string().uuid().optional(), requestedRole: z.enum(['admin','moderator']).optional(),
   }), c.body)));
   r.get('/api/support/:id', true, (c: AuthedCtx) => support.thread(c.user, c.params.id));
-  r.post('/api/support/:id/messages', true, (c: AuthedCtx) => support.post(c.user, c.params.id, parse(z.object({ body: z.string().min(1).max(2000) }), c.body).body));
+  r.post('/api/support/:id/messages', true, (c: AuthedCtx) => {
+    const input = parse(z.object({ body: z.string().min(1).max(2000), requestKey: z.string().uuid().optional() }), c.body);
+    return support.post(c.user, c.params.id, input.body, input.requestKey);
+  });
   r.post('/api/support/:id/close', true, (c: AuthedCtx) => support.close(c.user, c.params.id));
   r.get('/api/live', true, () => stats.live());
   r.get('/api/admin/stats', ['admin'], (c: AuthedCtx) => stats.overview(Math.min(365, Math.max(1, Number(c.query.get('days') ?? 30)))));
@@ -649,9 +673,15 @@ export function createApp(d: Deps) {
       startsAt:z.string().datetime(),endsAt:z.string().datetime(),published:z.boolean(),
     }),c.body)));
   r.get('/api/worker/announcements', performerRoles, (c: AuthedCtx) => {
-    const kind = c.user.roles.includes('service') && c.query.get('audience') === 'service' ? 'service'
-      : c.user.roles.includes('tow') ? 'tow' : c.user.roles.includes('master') ? 'master' : 'service';
-    return ops.announcements(kind, false, c.query.get('service') ?? undefined);
+    const audience = c.query.get('audience');
+    const service = c.query.get('service');
+    if (audience !== null && audience !== 'master' && audience !== 'tow' && audience !== 'service')
+      throw bad('bad_audience','Неизвестная аудитория');
+    if (audience !== null && !c.user.roles.includes(audience))
+      throw forbidden('Нет доступа к аудитории');
+    if (service !== null && !['electric','diag','air','autonomy','tyre','hydraulics','tow','consult','ecu'].includes(service))
+      throw bad('bad_service','Неизвестный тип услуги');
+    return ops.workerAnnouncements(c.user,audience,service);
   });
   r.put('/api/admin/announcements/:id/status', ['admin'], (c:AuthedCtx) => {
     const b=parse(z.object({published:z.boolean()}),c.body);
@@ -677,7 +707,7 @@ export function createApp(d: Deps) {
       enabled:z.boolean(),reason:z.string().trim().min(3).max(500),
     }),c.body)));
 
-  r.get('/api/admin/support', staff, (c: AuthedCtx) => support.queue(c.query.get('status') === 'closed' ? 'closed' : 'open'));
+  r.get('/api/admin/support', staff, (c: AuthedCtx) => support.queue(c.user, c.query.get('status') === 'closed' ? 'closed' : 'open'));
   r.get('/api/me/referral', true, (c: AuthedCtx) => {
     const invitedPage = parse(z.coerce.number().int().min(0).max(100000), c.query.get('invitedPage') ?? '0');
     return referral.mine(c.user, invitedPage);
@@ -1235,6 +1265,12 @@ export function createApp(d: Deps) {
     return request;
   });
   r.get('/api/insurer/requests', ['insurer'], (c: AuthedCtx) => vehicleRequests.insurerQueue(c.user));
+  r.get('/api/insurer/requests/page', ['insurer'], (c: AuthedCtx) => {
+    const b=parse(z.object({view:z.enum(['active','history','action','working','all']).default('active'),
+      page:z.coerce.number().int().min(1).max(1000000).default(1),q:z.string().max(100).default('')}),
+      {view:c.query.get('view')??undefined,page:c.query.get('page')??undefined,q:c.query.get('q')??undefined});
+    return vehicleRequests.insurerPage(c.user,b.view,b.page,b.q);
+  });
   r.get('/api/admin/inspection-partners', ['admin','moderator'], (c: AuthedCtx) => vehicleRequests.inspectionPartners(c.user));
   r.get('/api/insurer/inspections', ['insurer','inspection_operator'], (c: AuthedCtx) => vehicleRequests.inspectionQueue(c.user));
   r.get('/api/insurer/finance', ['insurer','inspection_operator'], (c: AuthedCtx) => partnerFinance.mine(c.user));
@@ -1287,6 +1323,13 @@ export function createApp(d: Deps) {
     return updated;
   });
   r.get('/api/admin/vehicle-service-requests', ['admin'], (c: AuthedCtx) => vehicleRequests.queue(c.user));
+  r.get('/api/admin/vehicle-service-requests/page', ['admin'], (c: AuthedCtx) => {
+    const b=parse(z.object({kind:z.enum(['insurance','inspection']).optional(),view:z.enum(['active','history']).default('active'),
+      page:z.coerce.number().int().min(1).max(1000000).default(1),q:z.string().max(100).default('')}),
+      {kind:c.query.get('kind')??undefined,view:c.query.get('view')??undefined,
+        page:c.query.get('page')??undefined,q:c.query.get('q')??undefined});
+    return vehicleRequests.adminPage(c.user,b.kind??null,b.view,b.page,b.q);
+  });
   r.patch('/api/admin/vehicle-service-requests/:id', staff, async (c: AuthedCtx) => {
     const b = parse(z.object({ status: vehicleRequestStatus, note: z.string().max(2000).optional(), policyExpiresOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional() }), c.body);
     const updated = await vehicleRequests.setStatus(c.user, c.params.id, b.status, b.note, b.policyExpiresOn);
@@ -1414,7 +1457,12 @@ export function createApp(d: Deps) {
     centers.markPaidOut(c.user, c.params.id, parse(z.object({
       reference:z.string().trim().min(4).max(200).optional(),
     }).strict(),c.body).reference));
-  r.get('/api/base/money', ['service'], (c: AuthedCtx) => centers.money(c.user));
+  r.get('/api/base/money', ['service'], (c: AuthedCtx) => {
+    const before=c.query.get('before');
+    if(before!==null && !z.string().uuid().safeParse(before).success)
+      throw bad('invalid_cursor','Некорректная страница счетов');
+    return centers.money(c.user,before);
+  });
   r.get('/api/admin/summary', ['admin'], () => stats.summary());
   r.get('/api/admin/live', ['admin'], () => stats.liveOrders());
   r.post('/api/admin/services/:id/verify', staff, (c: AuthedCtx) => centers.verify(c.user, c.params.id, parse(z.object({ decision: z.enum(['approved', 'rejected']) }), c.body).decision));
@@ -1735,8 +1783,25 @@ export function createApp(d: Deps) {
   r.get('/api/admin/users/:id', ['admin'], (c: AuthedCtx) => admin.userCard(c.params.id));
   r.get('/api/admin/search', ['admin'], (c: AuthedCtx) => admin.search(c.query.get('q') ?? ''));
   // Case centre: always admin-only. Order IDs from linked stages resolve to one root.
-  r.get('/api/admin/cases', ['admin'], (c: AuthedCtx) =>
-    adminCases.list(c.query.get('q') ?? '', c.query.get('scope') ?? 'all'));
+  r.get('/api/admin/cases', ['admin'], (c: AuthedCtx) => {
+    const q=c.query.get('q')??'', scope=c.query.get('scope')??'all';
+    if(!['all','active','closed','moderated'].includes(scope))
+      throw bad('bad_scope','Неизвестный раздел реестра');
+    if(!c.query.has('limit')&&!c.query.has('before'))return adminCases.list(q,scope);
+    const limit=c.query.has('limit')?Number(c.query.get('limit')):100;
+    const before=c.query.get('before');
+    if(before!==null&&!z.string().uuid().safeParse(before).success)
+      throw bad('bad_cursor','Некорректный курсор реестра');
+    return adminCases.listPage(q,scope,limit,before);
+  });
+  r.get('/api/admin/cases/:id/history', ['admin'], (c: AuthedCtx) => {
+    const input=parse(z.object({
+      kind:z.enum(['events','chat','vehicle_orders','vehicle_bookings']),
+      before:z.string().min(1).max(80).optional(),
+      limit:z.coerce.number().int().min(1).max(100).default(100),
+    }),Object.fromEntries(c.query.entries()));
+    return adminCases.historyPage(c.user,c.params.id,input.kind,input.limit,input.before??null);
+  });
   r.get('/api/admin/cases/:id/export', ['admin'], (c: AuthedCtx) =>
     adminCases.exportOperationalCsv(c.user, c.params.id));
   r.get('/api/admin/cases/:id', ['admin'], (c: AuthedCtx) =>

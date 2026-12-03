@@ -166,6 +166,41 @@ test('calendar training separates pending proposals, reservations and actual ava
     assert.equal(allowedScenario(role,'calendar-reservation-conflict'),null);
 });
 
+
+test('private Air contact teaches confirmation, recipient preference and exact retry',()=>{
+  for(const role of ['owner','driver'] as const){
+    const item=allowedScenario(role,'air-private-support');
+    assert.ok(item);
+    assert.equal(item.link,'/air');
+    assert.equal(item.steps.length,3);
+    const text=item.steps.map(step=>step.situation+' '+step.why+' '+step.choices.map(c=>c.label+' '+c.feedback).join(' ')).join(' ');
+    assert.match(text,/@админ/);
+    assert.match(text,/@модератор/);
+    assert.match(text,/не публикуется/);
+    assert.match(text,/подтвердить отправку/);
+    assert.match(text,/предпочтение адресата/i);
+    assert.match(text,/не создаст второе обращение/);
+    assert.match(text,/перезапуске сначала проверьте список обращений/);
+    assert.ok(scenariosForRole(role,'личное обращение из эфира').some(x=>x.id===item.id));
+  }
+  for(const role of ['master','tow','service','insurer','inspection','courier','moderator','admin'] as const)
+    assert.equal(allowedScenario(role,'air-private-support'),null);
+});
+
+test('STO training distinguishes a page filter from the complete financial history',()=>{
+  const item=allowedScenario('service','sto-invoice-history');
+  assert.ok(item);
+  assert.equal(item.link,'/base/money');
+  assert.equal(item.steps.length,3);
+  const text=item.steps.map(step=>[step.situation,step.why,...step.choices.map(c=>c.feedback)].join(' ')).join(' ');
+  assert.match(text,/не ограничена текущей страницей/);
+  assert.match(text,/только к текущей странице/);
+  assert.match(text,/не является подтверждённым нулём/);
+  assert.match(text,/не заменяет сверку банковских документов/);
+  assert.ok(scenariosForRole('service','старые счета').some(s=>s.id===item.id));
+  for(const role of roles.filter(r=>r!=='service'))assert.equal(allowedScenario(role,item.id),null);
+});
+
 test('STO revision course requires current payer approval and separate invoice components',()=>{
   for(const role of ['owner','service'] as const){
     const item=allowedScenario(role,'sto-current-invoice-revision');

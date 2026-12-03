@@ -3,6 +3,8 @@ import { post, patch, fmtTime } from '../api.ts';
 import {useAction,useMe} from '../ui.tsx';
 import {useAdminScopedResource} from '../adminScopedResource20261124.ts';
 import {parseAdminRubles,displayAdminRubles} from '../adminFinanceKopecks20261124.ts';
+import {adminVehicleQueuePath,decodeAdminVehicleQueuePage,type AdminQueueView,type VehicleServiceDirection} from '../insuranceQueuePage.ts';
+import {useVehicleQueueSession,useVehicleQueuePage,VehicleQueueSearch,VehicleQueuePager} from './vehicleServiceQueueControls.tsx';
 
 function validFutureDate(value:string):boolean {
   if(!/^\d{4}-\d{2}-\d{2}$/.test(value))return false;
@@ -13,20 +15,28 @@ function validFutureDate(value:string):boolean {
 
 export function VehicleServicesQueue() {
   const {me}=useMe();
-  const admin=!!me?.roles.includes('admin');
-  const scope=(me?.id??'signed-out')+':vehicle-services-admin';
+  const epoch=useVehicleQueueSession();
+  const scope=(me?.id??'signed-out')+':vehicle-services-admin:'+(me?.roles??[]).slice().sort().join(',')+':'+epoch;
+  return <VehicleServicesQueueSession key={scope} scope={scope} admin={!!me?.roles.includes('admin')}/>;
+}
+function VehicleServicesQueueSession({scope,admin}:{scope:string;admin:boolean}) {
   const scopeRef=useRef(scope);
   scopeRef.current=scope;
   const [draftScope,setDraftScope]=useState('');
   const currentDraft=draftScope===scope;
-  const list=useAdminScopedResource<any[]>('/api/admin/vehicle-service-requests',scope,admin);
+  const [direction,setDirection]=useState<VehicleServiceDirection>('insurance');
+  const [view,setView]=useState<AdminQueueView>('active');
+  const [search,setSearch]=useState(''),[applied,setApplied]=useState('');
+  const [page,setPage]=useState(1);
+  const list=useVehicleQueuePage(adminVehicleQueuePath(direction,view,page,applied),scope,admin,
+    value=>decodeAdminVehicleQueuePage(value,direction,view,page));
   const insurers=useAdminScopedResource<any[]>('/api/admin/insurers',scope,admin);
   const inspectionPartners=useAdminScopedResource<any[]>('/api/admin/inspection-partners',scope,admin);
-  const rows=Array.isArray(list.data)?list.data:null;
+  const rows=list.data?.items??null;
+  const count=list.data?(view==='active'?list.data.active:list.data.history):0;
   const eligibleInsurers=Array.isArray(insurers.data)?insurers.data:[];
   const eligibleInspectors=Array.isArray(inspectionPartners.data)?inspectionPartners.data:[];
   const [selectedInsurers, setSelectedInsurers] = useState<Record<string, string>>({});
-  const [direction,setDirection]=useState<'insurance'|'inspection'>('insurance');
   const { busy, run } = useAction();
   const [notes, setNotes] = useState<Record<string, string>>({});
   const [expiry, setExpiry] = useState<Record<string, string>>({});
@@ -41,7 +51,7 @@ export function VehicleServicesQueue() {
     setDraftScope(scope);setSelectedInsurers({});setNotes({});setExpiry({});
     setAccrualAmounts({});setAccrualReasons({});setPayoutAmounts({});
     setPayoutReferences({});setReversalAmounts({});setReversalReasons({});
-    setActionError('');setDirection('insurance');
+    setActionError('');setDirection('insurance');setView('active');setSearch('');setApplied('');setPage(1);
   },[scope]);
   const labels: Record<string, string> = {
     submitted: 'Подана', in_review: 'На рассмотрении', need_documents: 'Нужны документы',
@@ -122,9 +132,18 @@ export function VehicleServicesQueue() {
   return <div className="stack">
     <h2>{direction==='insurance'?'Страховые заявки':'Заявки на техосмотр'}</h2>
     <nav className="partner-workspaces" aria-label="Направление заявок">
-      <button type="button" className={'btn ghost'+(direction==='insurance'?' active':'')} aria-pressed={direction==='insurance'} onClick={()=>setDirection('insurance')}>Страхование</button>
-      <button type="button" className={'btn ghost'+(direction==='inspection'?' active':'')} aria-pressed={direction==='inspection'} onClick={()=>setDirection('inspection')}>Техосмотры</button>
+      <button type="button" className={'btn ghost'+(direction==='insurance'?' active':'')} aria-pressed={direction==='insurance'} disabled={busy} onClick={()=>{setDirection('insurance');setPage(1);setActionError('');}}>Страхование</button>
+      <button type="button" className={'btn ghost'+(direction==='inspection'?' active':'')} aria-pressed={direction==='inspection'} disabled={busy} onClick={()=>{setDirection('inspection');setPage(1);setActionError('');}}>Техосмотры</button>
     </nav>
+    <div className="row" role="group" aria-label="Состояние заявок">
+      <button type="button" className="chip" disabled={busy} aria-pressed={view==='active'} onClick={()=>{setView('active');setPage(1);}}>В работе {list.data?`(${list.data.active})`:''}</button>
+      <button type="button" className="chip" disabled={busy} aria-pressed={view==='history'} onClick={()=>{setView('history');setPage(1);}}>История {list.data?`(${list.data.history})`:''}</button>
+    </div>
+    <VehicleQueueSearch search={search} setSearch={setSearch} disabled={busy}
+      apply={()=>{setApplied(search.trim());setPage(1);}} clear={()=>{setSearch('');setApplied('');setPage(1);}} reload={list.reload}/>
+    {applied&&<p className="note">Список и счётчики по запросу «{applied}».</p>}
+    {list.data&&<><span className="label">Показано заявок: {rows?.length??0} из {count}</span>
+      <VehicleQueuePager page={page} count={count} setPage={setPage} disabled={busy}/></>}
     {actionError&&<div className="banner warn" role="alert">{actionError}</div>}
     {!rows ? <div className="card stack" role={list.error?'alert':'status'}>
       {list.error?'Не удалось загрузить заявки: '+list.error:
@@ -132,7 +151,7 @@ export function VehicleServicesQueue() {
       <button type="button" className="btn ghost small" onClick={list.reload}>
         Повторить загрузку заявок
       </button>
-    </div> : rows.filter((r:any)=>r.kind===direction).length === 0 ? <div className="empty">Заявок в этом направлении пока нет</div> : rows.filter((r:any)=>r.kind===direction).map((r: any) =>
+    </div> : rows.length === 0 ? <div className="empty">{count?'На этой странице заявок нет.':'По выбранным условиям заявок нет.'}</div> : rows.map(r =>
       <div className="card" key={r.id}>
         <div className="between"><b>{r.kind === 'insurance' ? 'Страхование' : 'Техосмотр'} · {r.brand} {r.model ?? ''}</b><span className="pill">{labels[r.status] ?? r.status}</span></div>
         <span className="note">{r.plate ?? 'Без номера'} · {fmtTime(r.created_at)}</span>
@@ -177,7 +196,7 @@ export function VehicleServicesQueue() {
             <span className="label">Назначить партнёра техосмотра</span>
             <div className="row">
               <select className="field" aria-label="Партнёр техосмотра"
-                value={selectedInsurers[r.id] ?? ''}
+                value={currentDraft?(selectedInsurers[r.id]??''):''}
                 onChange={e=>setSelectedInsurers(prev=>({...prev,[r.id]:e.target.value}))}>
                 <option value="">Выберите партнёра</option>
                 {eligibleInspectors.map((p:any)=><option key={p.id} value={p.id}>{p.name||p.id}</option>)}
