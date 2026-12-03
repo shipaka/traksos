@@ -121,6 +121,33 @@ test('platform owner assigns separate staff workspaces without global roles; liv
     const financial=ok(await api('GET',root+'/'+ia.id+'/report/accountant',a));
     assert.equal(financial.data.platformNet,'12345');
     assert.deepEqual(Object.keys(financial.data).sort(),['clientPayments','entries','platformNet','refunds']);
+    const ledgerPath=root+'/'+ia.id+'/report/accountant/ledger';
+    const initialLedger=ok(await api('GET',ledgerPath,a));
+    assert.equal(initialLedger.role,'accountant');
+    assert.equal(initialLedger.source,'ledger_entries');
+    assert.equal(initialLedger.unit,'kopecks');
+    assert.deepEqual(initialLedger.period,financial.period);
+    assert.ok(initialLedger.rows.some((row:any)=>row.account==='platform'&&row.kind==='fee'&&row.net==='12345'));
+    assert.equal((await api('GET',ledgerPath,owner)).status,403);
+    assert.equal((await api('GET',ledgerPath,b)).status,404);
+    assert.equal((await api('GET',root+'/'+ib.id+'/report/accountant/ledger',b)).status,403);
+    assert.equal((await api('GET',ledgerPath+'?period=2026-01',a)).status,400);
+    await t.db.query(`insert into ledger_entries(account,kind,amount,note,created_at) values
+      ('client','payment',-10000,'private test note',(date_trunc('month',clock_timestamp() at time zone 'UTC') at time zone 'UTC')-interval '1 day'),
+      ('performer','earning',8500,null,(date_trunc('month',clock_timestamp() at time zone 'UTC') at time zone 'UTC')-interval '1 day'),
+      ('platform','fee',1500,null,(date_trunc('month',clock_timestamp() at time zone 'UTC') at time zone 'UTC')-interval '1 day'),
+      ('private_account','private_kind',7,null,(date_trunc('month',clock_timestamp() at time zone 'UTC') at time zone 'UTC')-interval '1 day'),
+      ('platform','fee',999999,null,date_trunc('month',clock_timestamp() at time zone 'UTC') at time zone 'UTC')`);
+    const expanded=ok(await api('GET',ledgerPath,a));
+    assert.equal(BigInt(expanded.totals.entries),BigInt(initialLedger.totals.entries)+4n);
+    assert.equal(BigInt(expanded.totals.positive),BigInt(initialLedger.totals.positive)+10007n);
+    assert.equal(BigInt(expanded.totals.negative),BigInt(initialLedger.totals.negative)+10000n);
+    assert.equal(BigInt(expanded.totals.net),BigInt(initialLedger.totals.net)+7n);
+    assert.equal(BigInt(expanded.totals.otherEntries),BigInt(initialLedger.totals.otherEntries)+1n);
+    assert.ok(expanded.rows.some((row:any)=>row.account==='other'&&row.kind==='other'&&row.net==='7'));
+    assert.ok(!JSON.stringify(expanded).includes('private test note'));
+    assert.ok(!JSON.stringify(expanded).includes('private_account'));
+    assert.ok(!JSON.stringify(expanded).includes('private_kind'));
     assert.equal(ok(await api('GET',root+'/'+ib.id+'/report/analyst',b)).data.orders,null);
     const marketing=ok(await api('GET',root+'/'+ic.id+'/report/advertiser',c));
     assert.equal(marketing.attribution,'unavailable');
@@ -155,6 +182,7 @@ test('platform owner assigns separate staff workspaces without global roles; liv
     assert.equal((await api('GET',root+'/manage?state=active&limit=1&cursor='+ia.id,owner)).status,200);
     assert.ok(firstActive.nextCursor);
     assert.equal((await api('GET',root+'/'+ia.id+'/report/accountant',a)).status,403);
+    assert.equal((await api('GET',ledgerPath,a)).status,403);
     assert.equal(ok(await api('GET',root,a)).assignments.length,0);
     assert.notEqual((await api('POST',root+'/'+ia.id+'/accept',a,{})).status,200);
     const next=ok(await api('POST',root+'/invite',owner,{phone:'+79996664801',role:'analyst'}));
