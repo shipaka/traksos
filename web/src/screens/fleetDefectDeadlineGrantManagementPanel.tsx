@@ -1,6 +1,6 @@
 import {useLayoutEffect,useRef,useState} from 'react';
 import {get,post,getToken,onEvent} from '../api.ts';
-import {decodeGrantPreview,grantManagementPath,grantIssueBody,grantRevokePath,validGrantIssueReceipt,validGrantRevokeReceipt,
+import {decodeGrantPreview,grantManagementPath,grantIssueBody,grantRevokePath,validGrantIssueReceipt,validGrantRevokeReceipt,grantNotificationStatus,
   type GrantTarget,type GrantPreview} from './fleetDefectDeadlineGrantManagementView.ts';
 type Props={target:GrantTarget;isCurrent:()=>boolean;beginRead:()=>()=>void};
 const events=['traksos-auth-session-change','traksos-auth-external-change','traksos-auth-expired'];
@@ -48,7 +48,7 @@ function Panel(p:Props){
         await post(grantRevokePath(prior),{});
       if(!current()||n!==seq.current)return;
       if(!(kind==='issue'?validGrantIssueReceipt(raw,prior):validGrantRevokeReceipt(raw,prior)))throw Error('invalid_grant_receipt');
-      setMessage('Изменение принято. Запросите актуальное состояние.');
+      setMessage(grantNotificationStatus(raw)==='unconfirmed'?'Изменение принято. Оповещение не подтверждено; доступ проверяется сервером. Запросите актуальное состояние.':'Изменение принято. Запросите актуальное состояние.');
     }catch{if(current()&&n===seq.current)setMessage('Результат не подтверждён. Сначала проверьте актуальное состояние; не повторяйте действие вслепую.');}
     finally{finish();lock.current=false;if(current()&&n===seq.current)setBusy(false);}
   };
