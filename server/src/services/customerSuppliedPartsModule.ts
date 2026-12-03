@@ -6,6 +6,7 @@ import {createCustomerPartsAuthority} from './customerSuppliedPartsAuthority.ts'
 import {PgCustomerPartsGenerations} from './customerSuppliedPartsGenerations.ts';
 import {CustomerSuppliedPartsStore} from './customerSuppliedPartsStore.ts';
 import {CustomerSuppliedPartsPhotos,PgCustomerPartsPhotoEvidence} from './customerSuppliedPartsPhotos.ts';
+import {PgCustomerPartsIngressAdmission} from './customerSuppliedPartsIngressAdmission.ts';
 import {PgCustomerPartsAdmission} from './customerSuppliedPartsAdmission.ts';
 import {BoundedCustomerPartsJpegSanitizer,parseCustomerPartsKeyring} from './customerSuppliedPartsPhotoRuntime.ts';
 import {approvedCustomerPartsRelease,inspectCustomerPartsCatalog,type CustomerPartsReleaseEvidence} from './customerSuppliedPartsReadiness.ts';
@@ -15,7 +16,7 @@ import {registerCustomerPartsPhotoRoutes} from '../http/customerSuppliedPartsPho
 type Options={
   db:Db;auth:Pick<AuthService,'authenticate'>;sandbox:boolean;
   evidence:()=>CustomerPartsReleaseEvidence|null;
-  interpreter:string;keyringSecret:string;
+  interpreter:string;keyringSecret:string;ingressKey?:Buffer;
 };
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 /** Candidate composition. Missing release evidence means no routes mounted.
@@ -24,10 +25,12 @@ const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 export async function prepareCustomerSuppliedPartsModule(o:Options){
   const approved=()=>o.sandbox===false&&o.db.driver==='pg'&&approvedCustomerPartsRelease(o.evidence());
   if(!approved()||!await inspectCustomerPartsCatalog(o.db)||!approved())return null;
-  let keys,sanitizer;
+  let keys,sanitizer,ingress;
   try{
     keys=parseCustomerPartsKeyring(o.keyringSecret);
     sanitizer=new BoundedCustomerPartsJpegSanitizer(o.interpreter);
+    if(!o.ingressKey)return null;
+    ingress=new PgCustomerPartsIngressAdmission(o.db,approved,o.ingressKey);
   }catch{return null;}
   const authority=createCustomerPartsAuthority(new PgCustomerPartsGenerations(),new PgCustomerPartsPhotoEvidence());
   const store=new CustomerSuppliedPartsStore(o.db,authority);
@@ -36,6 +39,8 @@ export async function prepareCustomerSuppliedPartsModule(o:Options){
   let mounted=false;
   return {
     enabled:approved,
+    /** Only call with canonical trusted network identity from root proxy policy. */
+    ingressForTrustedNetwork:(ip:string)=>ingress.forTrustedNetwork(ip),
     /** Explicit single registration on the real router, not a second router. */
     register(router:Router){
       if(mounted||!approved())throw Error('customer parts registration unavailable');
