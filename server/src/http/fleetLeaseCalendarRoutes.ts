@@ -16,6 +16,7 @@ export type LeaseCalendarRouteOptions={
   authority?:LeaseCalendarAuthority;
   budget?:LeaseCalendarHttpBudget;
   capability?:ReturnType<typeof createFleetLeaseCalendarCapability>;
+  includeVehicleLabels?:boolean;
 };
 const uuid=(v:unknown):v is string=>typeof v==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(v);
 function caller(c:Ctx):LeaseCalendarSession{
@@ -62,7 +63,7 @@ export function registerFleetLeaseCalendarRoutes(r:Router,db:Db,options:LeaseCal
     if(await budget.consume(identity.actorId,'lease-calendar-read')!==true)
       throw new HttpError(429,'lease_calendar_budget','Повторите запрос позже');
     gate();
-    const result=await fleetLeaseCalendar(db,identity,from,to,binding??authority);
+    const result=await fleetLeaseCalendar(db,identity,from,to,binding??authority,options.includeVehicleLabels===true&&!!binding);
     await live(identity);
     gate();
     // Router's standard JSON sender must be used (cache-control: no-store).

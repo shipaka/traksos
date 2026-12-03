@@ -102,6 +102,7 @@ test('owner pilot real HTTP: default off, canonical owner, independent calendar/
     assert.equal((await call(query,b.token,bind(proof))).status,403);
     const list=ok(await call(query,a.token,bind(proof)));
     assert.equal(list.status,'complete');assert.equal(list.items.length,1);assert.equal(list.items[0].vehicle_id,vehicle);
+    assert.equal(list.items[0].vehicle_label,'DAF XF');
     assert.doesNotMatch(JSON.stringify(list),/synthetic-contract|synthetic-doc|synthetic-lessor/);
     preference=false;assert.equal((await call(prefCap,a.token)).status,403);
     assert.equal(ok(await call(query,a.token,bind(proof))).status,'complete');preference=true;
@@ -109,6 +110,10 @@ test('owner pilot real HTTP: default off, canonical owner, independent calendar/
     assert.equal((await call(prefs,a.token,bind(proof))).status,403);
     const initial=ok(await call(prefs,a.token,bind(pc)));
     assert.equal(initial.value.enabled,false);
+    const repeated=await fetch(base+prefs,{method:'POST',headers:{authorization:'Bearer '+a.token,'x-traksos-lease-binding':bind(pc),'content-type':'application/json'},
+      body:JSON.stringify({intent:initial.intent,expectedRevision:null,enabled:true,leadDays:[7,30]}).replace('"enabled":true','"enabled":false,"enabled":true')});
+    assert.equal(repeated.status,400);await repeated.text();
+    assert.equal(await t.db.one('select revision from fleet_lease_reminder_preferences where recipient_id=$1',[a.id]),null);
     const saved=ok(await call(prefs,a.token,bind(pc),{intent:initial.intent,expectedRevision:null,enabled:true,leadDays:[7,30]}));
     assert.equal(saved.status,'saved');assert.deepEqual(saved.value.leadDays,[7,30]);
     assert.deepEqual(await t.db.one('select enabled,lead_days from fleet_lease_reminder_preferences where recipient_id=$1',[a.id]),{enabled:true,lead_days:[7,30]});

@@ -65,7 +65,7 @@ export function registerFleetLeaseHttpModule(r:Router,db:Db,o:FleetLeaseHttpOpti
     if(r.match(method,path))throw Error('Fleet lease HTTP route collision');
   }
   registerFleetLeaseCalendarRoutes(r,db,{enabled:true,allowProductionRead:allowCalendar,
-    authority:calendarAuthority,budget:calendarBudget,capability:calendarCapability});
+    authority:calendarAuthority,budget:calendarBudget,capability:calendarCapability,includeVehicleLabels:!!calendarCapability});
   if(calendarCapability)registerFleetLeaseCalendarCapabilityRoutes(r,db,{capability:calendarCapability,
     allow:allowCalendar,budget:calendarBudget});
   registerFleetLeaseReminderPreferenceRoutes(r,db,{enabled:true,allowProduction:allowPreferences,

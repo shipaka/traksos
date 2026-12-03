@@ -7,14 +7,15 @@ import {createFleetLeasePreferenceCabinetRoot,FleetLeasePreferenceCabinet} from 
 import type {FleetLeasePreferenceRoot} from './fleetLeasePreferenceRoot.ts';
 import {discoverLeaseWorkspace,readLeaseWorkspaceCalendar,type LeaseWorkspaceTransport} from './fleetLeaseWorkspaceTransport.ts';
 import {FleetLeaseWorkspaceSession,leaseWorkspaceDefaultRange} from './fleetLeaseWorkspaceSession.ts';
+import {leaseWorkspaceRangePreset,type LeaseWorkspacePreset} from './fleetLeaseWorkspaceFilters.ts';
 
 const now=()=>Math.floor(performance.now());
 const available=()=>document.visibilityState==='visible'&&document.hasFocus()&&navigator.onLine!==false;
 const transport=(token:string,current:()=>boolean):LeaseWorkspaceTransport=>({
   token,current,now,origin:location.origin,apiBase:API_URL,fetch:(url,options)=>window.fetch(url,options)
 });
-// No guessed vehicle labels from a different legacy or stale fleet snapshot.
-// Display safe fallback until the canonical label binding is integrated.
+// No labels from a different legacy or stale fleet snapshot.
+// The bound response supplies exact current brand/model, or a safe fallback.
 const labels=new Map<string,string>();
 export function FleetLeaseWorkspace({actorId}:{actorId:string}){
   const [session]=useState(()=>new FleetLeaseWorkspaceSession({actorId,token:getToken,available,now,
@@ -53,8 +54,13 @@ export function FleetLeaseWorkspace({actorId}:{actorId:string}){
   const read=useCallback((c:LeaseCalendarContext)=>session.read(c),[session]);
   const calendar=useFleetLeaseCalendar(grant,read);
   async function confirm(){
+    if(session.snapshot().pending)return;
+    root?.invalidate();
     const p=await session.confirm();
     if(p){setRange(leaseWorkspaceDefaultRange(p.today));root?.refresh();}
+  }
+  function preset(value:LeaseWorkspacePreset){
+    const p=session.proof();if(p)setRange(leaseWorkspaceRangePreset(p.today,value));
   }
   return <section className="fleet-mobile-block stack" aria-label="Аренда и лизинг">
     <h2>Аренда и лизинг</h2>
@@ -64,6 +70,11 @@ export function FleetLeaseWorkspace({actorId}:{actorId:string}){
         'Доступ к подтверждённым срокам сейчас недоступен. Повторите проверку.':'Для просмотра подтвердите текущий доступ.'}</p>
       <button type="button" className="btn ghost" disabled={snapshot.pending} onClick={()=>void confirm()}>Проверить доступ</button>
     </div>:<>
+      <p className="note">Дата расчёта — {proof.today} (Москва).</p>
+      <div className="fleet-mobile-actions" aria-label="Быстрый выбор периода">
+        {([['today','Сегодня'],['past','Прошедшие 30 дней'],['next','Ближайшие 30 дней'],['around','61 день']] as const).map(([v,label])=><button type="button" className="btn ghost small" key={v}
+          disabled={calendar.loading} onClick={()=>preset(v)}>{label}</button>)}
+      </div>
       <div className="fleet-mobile-fields">
         <label className="stack">С<input className="field" type="date" value={range.from}
           onChange={e=>setRange(v=>({...v,from:e.target.value}))}/></label>
@@ -75,8 +86,9 @@ export function FleetLeaseWorkspace({actorId}:{actorId:string}){
         onClick={()=>void calendar.refresh()}>{calendar.loading?'Загружаем сроки…':'Показать сроки'}</button>
       {calendar.requiresGrant&&<button type="button" className="btn ghost" disabled={snapshot.pending}
         onClick={()=>void confirm()}>Обновить доступ</button>}
-      <FleetLeaseCalendarRows current={calendar.current} envelope={calendar.envelope}
-        foreground={calendar.foreground} nowMs={calendar.nowMs} vehicleLabels={labels}/>
+      {calendar.loading?<p role="status" className="note">Загружаем подтверждённые даты…</p>:
+        <FleetLeaseCalendarRows key={proof.generation} current={calendar.current} envelope={calendar.envelope}
+          foreground={calendar.foreground} nowMs={calendar.nowMs} vehicleLabels={labels} withFilters/>}
       <FleetLeasePreferenceCabinet enabled root={root}/>
       <p className="note">При смене доступа или истечении проверки данные скрываются. Для настроек требуется отдельное подтверждение.</p>
     </>}

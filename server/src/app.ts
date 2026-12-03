@@ -53,6 +53,7 @@ import { PublicPartnerMap } from './services/publicPartnerMap.ts';
 import { FleetService } from './services/fleet.ts';
 import { registerFleetStaffPilotRoutes } from './http/fleetStaffPilotRoutes.ts';
 import {createFleetLeaseCanonicalComposition,type FleetLeaseCanonicalOptions} from './services/fleetLeaseCanonicalComposition.ts';
+import {leaseOwnerIngress,parseLeaseOwnerIngressBody,LEASE_OWNER_BODY_LIMIT} from './http/fleetLeaseOwnerIngress.ts';
 import { clientCalendar, performerCalendar } from './services/clientCalendar.ts';
 import { VehicleServiceRequests } from './services/vehicleServiceRequests.ts';
 import { PartnerFinance } from './services/partnerFinance.ts';
@@ -1914,14 +1915,17 @@ export function createApp(d: Deps) {
     try {
       const m = r.match(req.method ?? 'GET', url.pathname);
       if (!m) throw notFound('Нет такого адреса');
-      const limit = url.pathname === '/api/mini/private-reports' ? 500000 : url.pathname === '/api/mini/research/events' ? 4096 : url.pathname === '/api/performer/documents' || /^\/api\/insurance\/requests\/[^/]+\/policy$/.test(url.pathname)
+      const leaseIngress=leaseOwnerPilot?leaseOwnerIngress(req,url):false;
+      const limit = leaseIngress ? LEASE_OWNER_BODY_LIMIT : url.pathname === '/api/mini/private-reports' ? 500000 : url.pathname === '/api/mini/research/events' ? 4096 : url.pathname === '/api/performer/documents' || /^\/api\/insurance\/requests\/[^/]+\/policy$/.test(url.pathname)
         ? 8_000_000 : /^\/api\/orders\/[^/]+\/photos$/.test(url.pathname)
           ? 2_200_000 : 1_000_000;
       const rawBody = ['POST', 'PUT', 'PATCH'].includes(req.method!) ? await readBody(req, limit) : '';
       let body: any = {};
       if (rawBody) {
-        try { body = JSON.parse(rawBody); } catch { throw bad('bad_json', 'Тело запроса — JSON'); }
+        if(leaseIngress)body=parseLeaseOwnerIngressBody(rawBody);
+        else try { body = JSON.parse(rawBody); } catch { throw bad('bad_json', 'Тело запроса — JSON'); }
       }
+      if(leaseIngress&&req.method==='POST'&&!rawBody)throw bad('lease_preference_edit');
       const user = await auth.authenticate(bearer(req));
       if (user?.roles.includes('insurer') && !user.roles.some((r) => r === 'admin' || r === 'moderator') &&
           /^\/api\/(orders|vehicles|fleet|performer|base|services|bookings|qr)(?:\/|$)/.test(url.pathname))

@@ -10,7 +10,7 @@ export type LeaseCalendarEnvelope={
 };
 export type LeaseCalendarRow={
   id:string;vehicle_id:string;kind:'rental'|'leasing';day:string;
-  status:'upcoming'|'due_today'|'overdue';source:'confirmed_contract';
+  status:'upcoming'|'due_today'|'overdue';source:'confirmed_contract';vehicle_label?:string|null;
 };
 export type LeaseCalendarView=
   | {status:'hidden'|'unavailable';items:[];unknown:null;truncated:false}
@@ -52,15 +52,29 @@ export function leaseCalendarView(current:LeaseCalendarContext|null,envelope:Lea
     !ms(p.unknown)||p.unknown>5000||typeof p.truncated!=='boolean'||
     (p.truncated&&p.items.length!==500))return closed('unavailable');
   const items:LeaseCalendarRow[]=[],seen=new Set<string>();
+  const labels=new Map<string,string|null>();
+  let labelMode:boolean|undefined;
   for(const x of p.items){
-    if(!object(x)||!exact(x,['id','vehicle_id','kind','day','status','source'])||
+    if(!object(x))return closed('unavailable');
+    const hasLabel=Object.prototype.hasOwnProperty.call(x,'vehicle_label');
+    if(labelMode!==undefined&&labelMode!==hasLabel)return closed('unavailable');
+    labelMode=hasLabel;
+    if(!exact(x,['id','vehicle_id','kind','day','status','source',...(hasLabel?['vehicle_label']:[])])||
       typeof x.id!=='string'||! /^[a-f0-9]{64}$/.test(x.id)||seen.has(x.id)||
       !uuid(x.vehicle_id)||(x.kind!=='rental'&&x.kind!=='leasing')||
       !day(x.day)||x.day<current.from||x.day>current.to||
       (x.status!=='upcoming'&&x.status!=='due_today'&&x.status!=='overdue')||
       x.source!=='confirmed_contract')return closed('unavailable');
+    if(hasLabel){
+      const label=x.vehicle_label;
+      if(label!==null&&(typeof label!=='string'||label.length<1||label.length>160||label!==label.trim()||/[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/u.test(label)))return closed('unavailable');
+      const value=label as string|null;
+      if(labels.has(x.vehicle_id)&&labels.get(x.vehicle_id)!==value)return closed('unavailable');
+      labels.set(x.vehicle_id,value);
+    }
     seen.add(x.id);
-    items.push({id:x.id,vehicle_id:x.vehicle_id,kind:x.kind,day:x.day,status:x.status,source:x.source});
+    items.push({id:x.id,vehicle_id:x.vehicle_id,kind:x.kind,day:x.day,status:x.status,source:x.source,
+      ...(hasLabel?{vehicle_label:labels.get(x.vehicle_id)??null}:{})});
   }
   if(p.unknown+items.length>5000)return closed('unavailable');
   items.sort((a,b)=>a.day<b.day?-1:a.day>b.day?1:a.id<b.id?-1:a.id>b.id?1:0);

@@ -1,5 +1,6 @@
 import {createHash} from 'node:crypto';
 import type {Db,Queryable} from '../db/index.ts';
+import {readFleetLeaseCalendarLabels,sameFleetLeaseCalendarLabels} from './fleetLeaseCalendarLabels.ts';
 import {projectFleetLeaseDeadlines,type LeaseRevision,type LeaseDeadline} from '../domain/fleetLeaseDeadline.ts';
 
 export interface LeaseCalendarSession {actorId:string;sessionHash:string}
@@ -16,7 +17,7 @@ export interface LeaseCalendarAuthority {
   stillCurrent(q:Queryable,caller:LeaseCalendarSession,scope:LeaseCalendarScope):Promise<boolean>;
 }
 export type LeaseCalendarItem={id:string;vehicle_id:string;kind:LeaseDeadline['kind'];
-  day:string;status:LeaseDeadline['status'];source:'confirmed_contract'};
+  day:string;status:LeaseDeadline['status'];source:'confirmed_contract';vehicle_label?:string|null};
 export type LeaseCalendarResult=
   | {status:'unavailable';items:[];unknown:null;truncated:false}
   | {status:'complete';items:LeaseCalendarItem[];unknown:number;truncated:boolean};
@@ -56,7 +57,7 @@ async function boundedRead(q:Queryable){
  * but cannot eliminate, the race with revocation after HTTP delivery begins.
  */
 export async function fleetLeaseCalendar(db:Db,caller:LeaseCalendarSession,
-  from:string,to:string,authority:LeaseCalendarAuthority):Promise<LeaseCalendarResult>{
+  from:string,to:string,authority:LeaseCalendarAuthority,includeLabels=false):Promise<LeaseCalendarResult>{
   if(db.driver!=='pg'||!caller||!uuid(caller.actorId)||
     typeof caller.sessionHash!=='string'||! /^[0-9a-f]{64}$/.test(caller.sessionHash)||
     !validLeaseCalendarRange(from,to))return hidden();
@@ -79,7 +80,11 @@ export async function fleetLeaseCalendar(db:Db,caller:LeaseCalendarSession,
           scope.authorityEpoch,x.contractId])).digest('hex'),
         vehicle_id:x.vehicleId,kind:x.kind,day:x.day,status:x.status,source:'confirmed_contract'
       }));
-      return {scope,today,result:{status:'complete' as const,items,
+      const labels=includeLabels?await readFleetLeaseCalendarLabels(q,identity.actorId,items.map(x=>x.vehicle_id)):null;
+      if(includeLabels&&!labels)return null;
+      if(labels)for(const item of items)item.vehicle_label=labels.get(item.vehicle_id)??null;
+      if(labels&&await authority.stillCurrent(q,{...identity},{...scope})!==true)return null;
+      return {scope,today,labels,result:{status:'complete' as const,items,
         unknown:report.unknown,truncated:report.items.length>500}};
     });
     if(!first)return hidden();
@@ -87,6 +92,11 @@ export async function fleetLeaseCalendar(db:Db,caller:LeaseCalendarSession,
       await boundedRead(q);
       if(await liveLeaseCalendarOwner(q,identity)!==first.today)return false;
       if(await authority.stillCurrent(q,{...identity},{...first.scope})!==true)return false;
+      if(first.labels){
+        const latest=await readFleetLeaseCalendarLabels(q,identity.actorId,[...first.labels.keys()]);
+        if(!latest||!sameFleetLeaseCalendarLabels(first.labels,latest))return false;
+        if(await authority.stillCurrent(q,{...identity},{...first.scope})!==true)return false;
+      }
       return await liveLeaseCalendarOwner(q,identity)===first.today;
     });
     return current?first.result:hidden();
