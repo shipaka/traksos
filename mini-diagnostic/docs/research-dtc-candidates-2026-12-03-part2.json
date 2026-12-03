@@ -1,0 +1,551 @@
+{
+  "date": "2026-12-03",
+  "status": "research_only",
+  "scope": "Справочные кандидаты, визуальная сверка указанных страниц; не подтверждение чтения ECU. Применимость по ревизии и права на публикацию требуют проверки. Не импортировать автоматически.",
+  "excluded": [
+    "Hino P1215: противоречие COM1/COM2 в источнике",
+    "Hino P1458/P1459: только информационные обозначения без причины"
+  ],
+  "rows": [
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P0605",
+      "description": "Контрольная сумма flash",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=44",
+      "page": "1-41",
+      "status": "research_only",
+      "format": "manufacturer_p_code"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P0606",
+      "description": "Сбой основного CPU",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=44",
+      "page": "1-41",
+      "status": "research_only",
+      "format": "manufacturer_p_code"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P0607",
+      "description": "Сбой сторожевого таймера",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=44",
+      "page": "1-41",
+      "status": "research_only",
+      "format": "manufacturer_p_code"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P0610",
+      "description": "Нет ответа ECU автомобиля либо некорректные/отсутствующие EOLP",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=44",
+      "page": "1-41",
+      "status": "research_only",
+      "format": "manufacturer_p_code"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P0611",
+      "description": "Недостаточный заряд конденсатора",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=44",
+      "page": "1-41",
+      "status": "research_only",
+      "format": "manufacturer_p_code"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P0617",
+      "description": "Выключатель стартера: замыкание на плюс",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=44",
+      "page": "1-41",
+      "status": "research_only",
+      "format": "manufacturer_p_code"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P0628",
+      "description": "SCV: обрыв либо замыкание на массу или дефект катушки",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=44",
+      "page": "1-41",
+      "status": "research_only",
+      "format": "manufacturer_p_code"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P0629",
+      "description": "SCV: замыкание на плюс",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=44",
+      "page": "1-41",
+      "status": "research_only",
+      "format": "manufacturer_p_code"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P0642",
+      "description": "Опорные 5 В №1: низкое напряжение",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=44",
+      "page": "1-41",
+      "status": "research_only",
+      "format": "manufacturer_p_code"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P0643",
+      "description": "Опорные 5 В №1: высокое напряжение",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=44",
+      "page": "1-41",
+      "status": "research_only",
+      "format": "manufacturer_p_code"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P064C",
+      "description": "Сбой блока накаливания",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=44",
+      "page": "1-41",
+      "status": "research_only",
+      "format": "manufacturer_p_code"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P0652",
+      "description": "Опорные 5 В №2: низкое напряжение",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=44",
+      "page": "1-41",
+      "status": "research_only",
+      "format": "manufacturer_p_code"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P0653",
+      "description": "Опорные 5 В №2: высокое напряжение",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=44",
+      "page": "1-41",
+      "status": "research_only",
+      "format": "manufacturer_p_code"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P0671",
+      "description": "Свеча №1: обрыв/замыкание",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=44",
+      "page": "1-41",
+      "status": "research_only",
+      "format": "manufacturer_p_code"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P0672",
+      "description": "Свеча №2: обрыв/замыкание",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=44",
+      "page": "1-41",
+      "status": "research_only",
+      "format": "manufacturer_p_code"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P0675",
+      "description": "Свеча №3: обрыв/замыкание (нумерация по источнику)",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=44",
+      "page": "1-41",
+      "status": "research_only",
+      "format": "manufacturer_p_code"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P0676",
+      "description": "Свеча №4: обрыв/замыкание (нумерация по источнику)",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=44",
+      "page": "1-41",
+      "status": "research_only",
+      "format": "manufacturer_p_code"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P0683",
+      "description": "Связь с блоком накаливания",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=44",
+      "page": "1-41",
+      "status": "research_only",
+      "format": "manufacturer_p_code"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P0686",
+      "description": "Главное реле залипло замкнутым",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=44",
+      "page": "1-41",
+      "status": "research_only",
+      "format": "manufacturer_p_code"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P06D3",
+      "description": "Питание MAF: замыкание на массу",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=44",
+      "page": "1-41",
+      "status": "research_only",
+      "format": "manufacturer_p_code"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P06D4",
+      "description": "Питание MAF: замыкание на плюс",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=44",
+      "page": "1-41",
+      "status": "research_only",
+      "format": "manufacturer_p_code"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P0704",
+      "description": "Цепь выключателя сцепления (МКПП)",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=44",
+      "page": "1-41",
+      "status": "research_only",
+      "format": "manufacturer_p_code"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P073D",
+      "description": "Сбой автоматизированной/автоматической КПП",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=44",
+      "page": "1-41",
+      "status": "research_only",
+      "format": "manufacturer_p_code"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P081A",
+      "description": "Реле блокировки стартера: замыкание на массу",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=44",
+      "page": "1-41",
+      "status": "research_only",
+      "format": "manufacturer_p_code"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P081B",
+      "description": "Реле блокировки стартера: обрыв/замыкание на плюс",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=44",
+      "page": "1-41",
+      "status": "research_only",
+      "format": "manufacturer_p_code"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P0850",
+      "description": "Цепь нейтрали (МКПП)",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=44",
+      "page": "1-41",
+      "status": "research_only",
+      "format": "manufacturer_p_code"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P1133",
+      "description": "Сигнал педали ASC/PTO высокий",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=44",
+      "page": "1-41",
+      "status": "research_only",
+      "format": "manufacturer_p_code"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P1197",
+      "description": "Дополнительный датчик давления рампы: низкий сигнал",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=44",
+      "page": "1-41",
+      "status": "research_only",
+      "format": "manufacturer_p_code"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P1198",
+      "description": "Дополнительный датчик давления рампы: высокий сигнал",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=44",
+      "page": "1-41",
+      "status": "research_only",
+      "format": "manufacturer_p_code"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P119F",
+      "description": "Недостоверный сигнал давления рампы",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=45",
+      "page": "1-42",
+      "status": "research_only",
+      "format": "manufacturer_p_code"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P1211",
+      "description": "COM1/TWV нечётной группы: замыкание на массу",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=45",
+      "page": "1-42",
+      "status": "research_only",
+      "format": "manufacturer_p_code"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P1212",
+      "description": "COM1/TWV нечётной группы: обрыв либо замыкание на плюс",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=45",
+      "page": "1-42",
+      "status": "research_only",
+      "format": "manufacturer_p_code"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P1214",
+      "description": "COM2/TWV чётной группы: замыкание на массу",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=45",
+      "page": "1-42",
+      "status": "research_only",
+      "format": "manufacturer_p_code"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P141F",
+      "description": "Неисправность терморегенератора BCU",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=45",
+      "page": "1-42",
+      "status": "research_only",
+      "format": "manufacturer_p_code"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P1426",
+      "description": "Недостоверный сигнал датчика давления выхлопа №1",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=45",
+      "page": "1-42",
+      "status": "research_only",
+      "format": "manufacturer_p_code"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P1427",
+      "description": "Датчик давления выхлопа №1: низкий сигнал",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=45",
+      "page": "1-42",
+      "status": "research_only",
+      "format": "manufacturer_p_code"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P1428",
+      "description": "Датчик давления выхлопа №1: высокий сигнал",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=45",
+      "page": "1-42",
+      "status": "research_only",
+      "format": "manufacturer_p_code"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P1515",
+      "description": "Низкая эффективность интеркулера",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=45",
+      "page": "1-42",
+      "status": "research_only",
+      "format": "manufacturer_p_code"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P1530",
+      "description": "Выключатель остановки двигателя залип замкнутым",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=45",
+      "page": "1-42",
+      "status": "research_only",
+      "format": "manufacturer_p_code"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P1601",
+      "description": "Некорректные либо отсутствующие QR-данные",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=45",
+      "page": "1-42",
+      "status": "research_only",
+      "format": "manufacturer_p_code"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P1676",
+      "description": "MEIIR: обрыв/замыкание на массу",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=45",
+      "page": "1-42",
+      "status": "research_only",
+      "format": "manufacturer_p_code"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P1681",
+      "description": "OUTE7: обрыв/замыкание на массу",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=45",
+      "page": "1-42",
+      "status": "research_only",
+      "format": "manufacturer_p_code"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P1682",
+      "description": "OUTE7: обрыв/замыкание на плюс",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=45",
+      "page": "1-42",
+      "status": "research_only",
+      "format": "manufacturer_p_code"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P200C",
+      "description": "Термическое повреждение DPF",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=45",
+      "page": "1-42",
+      "status": "research_only",
+      "format": "manufacturer_p_code"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P203F",
+      "description": "Низкий уровень мочевины",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=45",
+      "page": "1-42",
+      "status": "research_only",
+      "format": "manufacturer_p_code"
+    },
+    {
+      "family": "HINO_E13C_DENSO",
+      "code": "P0047",
+      "description": "VNT №1: неисправность клапана, возможен обрыв или замыкание на массу",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20E13C%20Type%20Engine%202.pdf#page=15",
+      "page": "13",
+      "status": "research_only",
+      "format": "manufacturer_p_code"
+    },
+    {
+      "family": "HINO_E13C_DENSO",
+      "code": "P0048",
+      "description": "VNT №1: возможное замыкание на плюс",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20E13C%20Type%20Engine%202.pdf#page=15",
+      "page": "13",
+      "status": "research_only",
+      "format": "manufacturer_p_code"
+    },
+    {
+      "family": "HINO_E13C_DENSO",
+      "code": "P0049",
+      "description": "Чрезмерная частота вращения турбины",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20E13C%20Type%20Engine%202.pdf#page=15",
+      "page": "13",
+      "status": "research_only",
+      "format": "manufacturer_p_code"
+    },
+    {
+      "family": "HINO_E13C_DENSO",
+      "code": "P0088",
+      "description": "Повышенное давление топлива",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20E13C%20Type%20Engine%202.pdf#page=15",
+      "page": "13",
+      "status": "research_only",
+      "format": "manufacturer_p_code"
+    },
+    {
+      "family": "HINO_E13C_DENSO",
+      "code": "P0093",
+      "description": "Возможная утечка топлива",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20E13C%20Type%20Engine%202.pdf#page=15",
+      "page": "13",
+      "status": "research_only",
+      "format": "manufacturer_p_code"
+    },
+    {
+      "family": "HINO_E13C_DENSO",
+      "code": "P0096",
+      "description": "EGR: клапан заклинил закрытым (по данной редакции)",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20E13C%20Type%20Engine%202.pdf#page=15",
+      "page": "13",
+      "status": "research_only",
+      "format": "manufacturer_p_code"
+    },
+    {
+      "family": "HINO_E13C_DENSO",
+      "code": "P0097",
+      "description": "Датчик температуры EGR: низкий сигнал",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20E13C%20Type%20Engine%202.pdf#page=15",
+      "page": "13",
+      "status": "research_only",
+      "format": "manufacturer_p_code"
+    },
+    {
+      "family": "HINO_E13C_DENSO",
+      "code": "P0098",
+      "description": "Датчик температуры EGR: высокий сигнал",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20E13C%20Type%20Engine%202.pdf#page=15",
+      "page": "13",
+      "status": "research_only",
+      "format": "manufacturer_p_code"
+    },
+    {
+      "family": "HINO_E13C_DENSO",
+      "code": "P0102",
+      "description": "MAF: низкий сигнал",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20E13C%20Type%20Engine%202.pdf#page=15",
+      "page": "13",
+      "status": "research_only",
+      "format": "manufacturer_p_code"
+    },
+    {
+      "family": "HINO_E13C_DENSO",
+      "code": "P0103",
+      "description": "MAF: высокий сигнал",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20E13C%20Type%20Engine%202.pdf#page=15",
+      "page": "13",
+      "status": "research_only",
+      "format": "manufacturer_p_code"
+    },
+    {
+      "family": "HINO_E13C_DENSO",
+      "code": "P0108",
+      "description": "Датчик наддува: высокий сигнал",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20E13C%20Type%20Engine%202.pdf#page=15",
+      "page": "13",
+      "status": "research_only",
+      "format": "manufacturer_p_code"
+    },
+    {
+      "family": "HINO_E13C_DENSO",
+      "code": "P0112",
+      "description": "Температура впуска: низкий сигнал",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20E13C%20Type%20Engine%202.pdf#page=15",
+      "page": "13",
+      "status": "research_only",
+      "format": "manufacturer_p_code"
+    },
+    {
+      "family": "HINO_E13C_DENSO",
+      "code": "P0113",
+      "description": "Температура впуска: высокий сигнал",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20E13C%20Type%20Engine%202.pdf#page=15",
+      "page": "13",
+      "status": "research_only",
+      "format": "manufacturer_p_code"
+    },
+    {
+      "family": "HINO_E13C_DENSO",
+      "code": "P0117",
+      "description": "Датчик температуры ОЖ: низкий сигнал",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20E13C%20Type%20Engine%202.pdf#page=15",
+      "page": "13",
+      "status": "research_only",
+      "format": "manufacturer_p_code"
+    },
+    {
+      "family": "FREIGHTLINER_ICU_ASSURANCE4",
+      "code": "SA 23 SPN 523023 FMI 31",
+      "description": "Не выполнена автоконфигурация приборного блока ICU; диагностический вариант отличается от сохранённого",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2021/MC-10198593-0001.pdf#page=12",
+      "page": "12",
+      "status": "research_only",
+      "format": "sa_spn_fmi"
+    }
+  ]
+}
