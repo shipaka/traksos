@@ -1,0 +1,112 @@
+{
+  "schema": 1,
+  "kind": "research_observations_not_import",
+  "source": "https://www.wabco-customercentre.com/catalog/docs/mm0888_web.pdf",
+  "edition": "MM0888 03.2020",
+  "scope": {
+    "make": "WABCO",
+    "ecu": "RSSplus trailer ABS",
+    "variant": "2S/2M or 4S/2M",
+    "region": "North American",
+    "namespace": "displayed SID/FMI; transport unverified"
+  },
+  "status": "candidate",
+  "records": [
+    {
+      "sid": 3,
+      "fmi": 1,
+      "description": "Слабый сигнал датчика скорости колеса c.",
+      "page": 43
+    },
+    {
+      "sid": 3,
+      "fmi": 2,
+      "description": "Некорректные данные о скорости колёс; обнаружено рассогласование между осями.",
+      "page": 43
+    },
+    {
+      "sid": 3,
+      "fmi": 3,
+      "description": "Повышенное напряжение либо замыкание сигнальной цепи датчика c на питание.",
+      "page": 43
+    },
+    {
+      "sid": 3,
+      "fmi": 4,
+      "description": "Пониженное напряжение либо замыкание цепи датчика c на массу.",
+      "page": 43
+    },
+    {
+      "sid": 3,
+      "fmi": 5,
+      "description": "Нарушена целостность цепи датчика c.",
+      "page": 43
+    },
+    {
+      "sid": 3,
+      "fmi": 6,
+      "description": "Повышенный ток или замыкание цепи датчика c.",
+      "page": 44
+    },
+    {
+      "sid": 3,
+      "fmi": 7,
+      "description": "Нарушение сигнала датчика c, связанное с импульсным кольцом.",
+      "page": 44
+    },
+    {
+      "sid": 3,
+      "fmi": 8,
+      "description": "Чрезмерное проскальзывание колеса, связанного с датчиком c.",
+      "page": 44
+    },
+    {
+      "sid": 3,
+      "fmi": 10,
+      "description": "Нестабильный сигнал скорости от датчика c.",
+      "page": 44
+    },
+    {
+      "sid": 253,
+      "fmi": 12,
+      "description": "Ошибка контрольной суммы параметров блока.",
+      "page": 101
+    },
+    {
+      "sid": 253,
+      "fmi": 14,
+      "description": "Ошибка начального ввода системы в эксплуатацию.",
+      "page": 101
+    },
+    {
+      "sid": 254,
+      "fmi": 3,
+      "description": "Блок обнаружил повышенное напряжение питания.",
+      "page": 101
+    },
+    {
+      "sid": 254,
+      "fmi": 4,
+      "description": "Блок обнаружил пониженное напряжение питания.",
+      "page": 101
+    },
+    {
+      "sid": 254,
+      "fmi": 11,
+      "description": "Внутренняя ошибка памяти, выявленная самопроверкой.",
+      "page": 101
+    },
+    {
+      "sid": 254,
+      "fmi": 12,
+      "description": "Внутренняя ошибка блока, выявленная самопроверкой.",
+      "page": 101
+    }
+  ],
+  "warnings": [
+    "Not SPN/FMI; do not infer MID or on-wire J1587 from display.",
+    "Not TEBS D/E or European trailer ABS by default.",
+    "Not a component replacement instruction; no route verified.",
+    "Rights and shared catalog deduplication pending."
+  ]
+}
