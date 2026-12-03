@@ -148,6 +148,31 @@ test('platform owner assigns separate staff workspaces without global roles; liv
     assert.ok(!JSON.stringify(expanded).includes('private test note'));
     assert.ok(!JSON.stringify(expanded).includes('private_account'));
     assert.ok(!JSON.stringify(expanded).includes('private_kind'));
+    const dailyPath=root+'/'+ia.id+'/report/accountant/ledger-daily/';
+    const dailyBefore=ok(await api('GET',dailyPath+'7d',a));
+    assert.equal(dailyBefore.timezone,'Europe/Moscow');
+    assert.equal(dailyBefore.coverage,'external_unverified');
+    assert.equal(dailyBefore.rows.length,7);
+    await t.db.query(`with b as (
+      select (statement_timestamp() at time zone 'Europe/Moscow')::date as today
+    ) insert into ledger_entries(account,kind,amount,created_at)
+      select 'platform','fee',7,((today-7)::timestamp at time zone 'Europe/Moscow') from b
+      union all select 'client','payment',-3,((today-1)::timestamp at time zone 'Europe/Moscow') from b
+      union all select 'platform','fee',999999,(today::timestamp at time zone 'Europe/Moscow') from b
+      union all select 'platform','fee',999999,((today-8)::timestamp at time zone 'Europe/Moscow') from b`);
+    const daily=ok(await api('GET',dailyPath+'7d',a));
+    assert.equal(BigInt(daily.totals.entries),BigInt(dailyBefore.totals.entries)+2n);
+    assert.equal(BigInt(daily.totals.net),BigInt(dailyBefore.totals.net)+4n);
+    assert.equal(BigInt(daily.totals.platformNet),BigInt(dailyBefore.totals.platformNet)+7n);
+    assert.equal(BigInt(daily.rows[0].net),BigInt(dailyBefore.rows[0].net)+7n);
+    assert.equal(BigInt(daily.rows[6].net),BigInt(dailyBefore.rows[6].net)-3n);
+    assert.equal(ok(await api('GET',dailyPath+'30d',a)).rows.length,30);
+    assert.ok([28,29,30,31].includes(ok(await api('GET',dailyPath+'month',a)).rows.length));
+    assert.equal((await api('GET',dailyPath+'999d',a)).status,400);
+    assert.equal((await api('GET',dailyPath+'7d?from=2026-01-01',a)).status,400);
+    assert.equal((await api('GET',dailyPath+'7d',owner)).status,403);
+    assert.equal((await api('GET',dailyPath+'7d',b)).status,404);
+    assert.equal((await api('GET',root+'/'+ib.id+'/report/accountant/ledger-daily/7d',b)).status,403);
     assert.equal(ok(await api('GET',root+'/'+ib.id+'/report/analyst',b)).data.orders,null);
     const marketing=ok(await api('GET',root+'/'+ic.id+'/report/advertiser',c));
     assert.equal(marketing.attribution,'unavailable');
@@ -183,6 +208,7 @@ test('platform owner assigns separate staff workspaces without global roles; liv
     assert.ok(firstActive.nextCursor);
     assert.equal((await api('GET',root+'/'+ia.id+'/report/accountant',a)).status,403);
     assert.equal((await api('GET',ledgerPath,a)).status,403);
+    assert.equal((await api('GET',dailyPath+'7d',a)).status,403);
     assert.equal(ok(await api('GET',root,a)).assignments.length,0);
     assert.notEqual((await api('POST',root+'/'+ia.id+'/accept',a,{})).status,200);
     const next=ok(await api('POST',root+'/invite',owner,{phone:'+79996664801',role:'analyst'}));
