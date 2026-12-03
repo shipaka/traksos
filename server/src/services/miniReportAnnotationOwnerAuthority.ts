@@ -22,6 +22,8 @@ export interface MiniOwnerAuthorityOptions {
   // SHA256 of the current Mini subscription key from authenticated transport.
   // Never the raw key or a client-asserted hash.
   credentialHash:string;
+  // Optional exact route preflight binding, required by composed pilot.
+  expectedAccount?:{ownerId:string;accountId:string};
   // Existing authoritative organization/epoch service must lock its records,
   // bind exact owner/account/scope, and never reuse epochs after revocation.
   // No fallback to user ID, timestamps, or a hash of mutable current state.
@@ -43,7 +45,8 @@ export function miniReportOwnerAuthority(options:MiniOwnerAuthorityOptions):Mini
     const target=t.data;
     // Phase C deliberately supports ONLY the owning client and their own
     // private report. A shared report or job assignment is not a grant.
-    if(target.actorId!==target.reportOwnerId)return null;
+    if(target.actorId!==target.reportOwnerId||
+      (options.expectedAccount&&options.expectedAccount.ownerId!==target.actorId))return null;
     const user=await q.one<UserRow>(`select id::text as id,owner_id::text as owner_id,
       roles,status,deleted_at,delete_requested_at,admin_preview_until
       from users where id=$1::uuid for update`,[target.actorId]);
@@ -56,7 +59,7 @@ export function miniReportOwnerAuthority(options:MiniOwnerAuthorityOptions):Mini
       [target.actorId,options.credentialHash]);
     if(!sub||sub.owner_id!==target.actorId||sub.active!==true)return null;
     const account=id.safeParse(sub.account_id);
-    if(!account.success)return null;
+    if(!account.success||(options.expectedAccount&&options.expectedAccount.accountId!==account.data))return null;
     // Peek only at canonical association columns; the store obtains the report
     // lock and independently checks the exact association before append.
     const peek=await q.one<ReportScopeRow>(`select garage_vehicle_id::text as garage_vehicle_id,
