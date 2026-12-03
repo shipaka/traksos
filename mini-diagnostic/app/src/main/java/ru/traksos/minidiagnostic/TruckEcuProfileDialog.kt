@@ -30,7 +30,7 @@ fun TruckEcuProfileDialog(maker: String, family: String, initialSystem: TruckSys
     val key = TruckEcuProfileKey(TruckConfiguration(maker,family,year.toIntOrNull(),generation,system),
         part,hardware,software,adapter,firmware,cable,protocol)
     val status = TruckEcuProfiles().status(key)
-    AlertDialog(onDismissRequest=onClose,title={ Text("Профиль ЭБУ грузовика") },text={
+    AlertDialog(onDismissRequest=onClose,title={MiniConnectionDialogTitle("Профиль ЭБУ грузовика")},text={
         Column(Modifier.heightIn(max=530.dp).verticalScroll(rememberScrollState()),
             verticalArrangement=Arrangement.spacedBy(8.dp)) {
             Text("$maker · $family")
