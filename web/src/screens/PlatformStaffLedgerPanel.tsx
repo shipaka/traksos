@@ -1,4 +1,4 @@
-import {useEffect,useState} from 'react';
+import {useCallback,useEffect,useState} from 'react';
 import {get} from '../api.ts';
 import {PlatformStaffLedgerDailyPanel} from './PlatformStaffLedgerDailyPanel.tsx';
 import type {StaffLedgerMemory,LedgerPreferences} from './platformStaffLedgerMemory.ts';
@@ -10,7 +10,7 @@ export function PlatformStaffLedgerPanel({root,id,generation,memory}:{root:strin
   const [preferences,setPreferences]=useState(()=>memory.read(generation,id));
   const change=(next:LedgerPreferences)=>{if(memory.write(generation,id,next))setPreferences(memory.read(generation,id));};
   const {open,account,window}=preferences;
-  const onFailure=()=>memory.forget(generation,id);
+  const onFailure=useCallback(()=>memory.forget(generation,id),[memory,generation,id]);
   return <section className="card stack"><h3>Детализация финансового реестра</h3>
     <p className="note">Разбивка по счетам и видам проводок за предыдущий полный месяц UTC. Только чтение.</p>
     <button type="button" className="btn ghost" aria-expanded={open} onClick={()=>change({...preferences,open:!open})}>{open?'Скрыть детализацию':'Открыть детализацию'}</button>
