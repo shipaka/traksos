@@ -16,12 +16,17 @@ object TechBaseSnapshotJson {
         append('"')
     }
 
-    fun encode(rows: List<TruckReferenceExportRow>): ByteArray {
+    fun encode(rows: List<TruckReferenceExportRow>): ByteArray = encodeInternal(rows,false)
+
+    // v1 stays byte-compatible. v2 is a separate, explicit export.
+    fun encodeWithRepair(rows:List<TruckReferenceExportRow>):ByteArray=encodeInternal(rows,true)
+
+    private fun encodeInternal(rows: List<TruckReferenceExportRow>,includeRepair:Boolean): ByteArray {
         require(rows.size in 1..100000)
         val sorted = rows.sortedWith(compareBy({ it.family }, { it.format }, { it.code }))
         require(sorted.distinctBy { Triple(it.family,it.format,it.code) }.size == sorted.size)
         val result = buildString {
-            append("{\"schema\":1,\"publication\":\"research_only\",\"rowCount\":")
+            append("{\"schema\":").append(if(includeRepair)2 else 1).append(",\"publication\":\"research_only\",\"rowCount\":")
             append(sorted.size).append(",\"rows\":[")
             sorted.forEachIndexed { index, row ->
                 if(index>0) append(',')
@@ -30,7 +35,26 @@ object TechBaseSnapshotJson {
                 append(",\"code\":").append(quote(row.code))
                 append(",\"description\":").append(quote(row.description))
                 append(",\"source\":").append(quote(row.source))
-                append(",\"scope\":").append(quote(row.scope)).append('}')
+                append(",\"scope\":").append(quote(row.scope))
+                if(includeRepair){
+                    append(",\"repair\":")
+                    val r=MiniRepairSnapshotBridge.forRow(row)
+                    if(r==null)append("null") else{
+                        append("{\"scope\":").append(quote(r.scope))
+                        append(",\"location\":").append(quote(r.location))
+                        append(",\"checks\":[").append(r.checks.joinToString(","){quote(it)}).append(']')
+                        append(",\"measurements\":[").append(r.measurements.joinToString(","){quote(it)}).append(']')
+                        append(",\"wiring\":").append(r.wiring?.let(::quote)?:"null")
+                        append(",\"originalPageReviewed\":").append(r.originalPageReviewed)
+                        append(",\"materials\":[")
+                        r.materials.forEachIndexed{i,m->
+                            if(i>0)append(',')
+                            append("{\"title\":").append(quote(m.title)).append(",\"url\":").append(quote(m.url)).append('}')
+                        }
+                        append("]}")
+                    }
+                }
+                append('}')
             }
             append("]}\n")
         }.toByteArray(Charsets.UTF_8)

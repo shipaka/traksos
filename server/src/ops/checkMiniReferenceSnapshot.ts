@@ -20,7 +20,11 @@ async function main() {
     if(offset!==info.size) throw new Error('Snapshot changed during read');
     const snapshot=parseMiniReferenceSnapshot(raw.subarray(0,offset),args[1]);
     const families=new Set(snapshot.rows.map(r=>r.family));
-    console.log(JSON.stringify({publication:snapshot.publication,rowCount:snapshot.rowCount,families:families.size,sha256:snapshot.sha256},null,2));
+    const repairRows=snapshot.rows.filter(r=>r.repair);
+    console.log(JSON.stringify({schema:snapshot.schema,publication:snapshot.publication,rowCount:snapshot.rowCount,
+      families:families.size,repairRows:repairRows.length,reviewedPageRows:repairRows.filter(r=>r.repair?.originalPageReviewed).length,
+      measurementRows:repairRows.filter(r=>r.repair?.measurements.length).length,
+      wiringRows:repairRows.filter(r=>r.repair?.wiring).length,sha256:snapshot.sha256},null,2));
   } finally { await fd.close(); }
 }
 main().catch(error=>{console.error(error instanceof Error?error.message:'Validation failed'); process.exitCode=1;});
