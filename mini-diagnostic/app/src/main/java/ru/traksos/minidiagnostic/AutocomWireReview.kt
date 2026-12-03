@@ -4,7 +4,7 @@ package ru.traksos.minidiagnostic
 // Numeric command groups do not establish safe hardware semantics.
 internal enum class AutocomWireKind {
     METADATA, SESSION_CANDIDATE, CHANNEL_CANDIDATE, PERIODIC_CANDIDATE,
-    ECU_CANDIDATE, UNKNOWN
+    ECU_CANDIDATE, PARAMETER_REPLY, ADAPTER_STATUS, ADAPTER_ERROR, UNKNOWN
 }
 internal data class AutocomWireRecord(val tx: Boolean, val kind: AutocomWireKind, val length: Int)
 internal data class AutocomWireReviewResult(val records: List<AutocomWireRecord>, val invalid: Int,
@@ -30,7 +30,12 @@ internal class AutocomWireReview {
                 if (!discard[i] && b.length >= 2 && b[0] == '*') {
                     if (records.size >= 512) { limited = true; return }
                     val s = b.toString()
-                    val k = if (!tx) AutocomWireKind.UNKNOWN else classify(s)
+                    val k = if (tx) classify(s) else when(CdpReplyParser.parse(s+"\r")) {
+                        is CdpReply.Parameter -> AutocomWireKind.PARAMETER_REPLY
+                        is CdpReply.AdapterStatus -> AutocomWireKind.ADAPTER_STATUS
+                        is CdpReply.AdapterError -> AutocomWireKind.ADAPTER_ERROR
+                        CdpReply.Unknown -> AutocomWireKind.UNKNOWN
+                    }
                     records.add(AutocomWireRecord(tx,k,b.length+1))
                 } else invalid++
                 b.clear()
@@ -51,7 +56,7 @@ internal class AutocomWireReview {
         val u = s.uppercase(java.util.Locale.ROOT)
         return when {
             BenchMetaKey.entries.any { it.command == u } -> AutocomWireKind.METADATA
-            u == "*60B" || u == "*60BC" -> AutocomWireKind.SESSION_CANDIDATE
+            u == "*60B" || u == "*60BC" || u == "*607" -> AutocomWireKind.SESSION_CANDIDATE
             u.startsWith("*668_") -> AutocomWireKind.CHANNEL_CANDIDATE
             u.startsWith("*606") -> AutocomWireKind.PERIODIC_CANDIDATE
             u.startsWith("*608_") || u.startsWith("*609_") -> AutocomWireKind.ECU_CANDIDATE
