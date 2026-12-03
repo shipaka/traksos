@@ -265,13 +265,20 @@ function SupportQueueResults({ status }: { status: 'open' | 'closed' }) {
 export function useUnread() {
   const { me } = useMe();
   const actor=me?.id??null;
-  const [count,setCount]=useState<{actor:string|null;n:number}>({actor:null,n:0});
+  const [epoch,setEpoch]=useState(0);
+  const [count,setCount]=useState<{actor:string|null;epoch:number;n:number}>({actor:null,epoch:-1,n:0});
+  useEffect(()=>{
+    const retire=()=>{setCount({actor:null,epoch:-1,n:0});setEpoch(v=>v+1);};
+    window.addEventListener('traksos-auth-session-change',retire);
+    return ()=>window.removeEventListener('traksos-auth-session-change',retire);
+  },[]);
   useEffect(() => {
     let active=true;
     let generation=0;
     let timer:number|undefined;
-    setCount({actor,n:0});
-    if(!actor)return ()=>{active=false;};
+    const token=getToken();
+    setCount({actor,epoch,n:0});
+    if(!actor||!token)return ()=>{active=false;};
     const load=()=>{
       if(!active)return;
       const current=++generation;
@@ -279,8 +286,8 @@ export function useUnread() {
       // servers ignore limit; the cursor API returns at most one row.
       void get('/api/me/notifications?limit=1')
         .then((result:{unread:number})=>{
-          if(active&&current===generation&&Number.isSafeInteger(result.unread))
-            setCount({actor,n:Math.max(0,result.unread)});
+          if(active&&getToken()===token&&current===generation&&Number.isSafeInteger(result.unread)&&result.unread>=0)
+            setCount({actor,epoch,n:result.unread});
         }).catch(()=>{/* Keep the last confirmed count for this account. */});
     };
     const schedule=()=>{
@@ -299,8 +306,8 @@ export function useUnread() {
       window.removeEventListener('online',schedule);
       window.removeEventListener('focus',schedule);
     };
-  },[actor]);
-  return count.actor===actor?count.n:0;
+  },[actor,epoch]);
+  return count.actor===actor&&count.epoch===epoch?count.n:0;
 }
 
 export function Notifications() {

@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 const endpoint='/api/me/notifications';
 const stubs={
  '../api.ts':`
+  export function getToken(){return window.mock.token;}
   export function get(path){return new Promise((resolve,reject)=>window.mock.gets.push({path,resolve,reject}));}
   export function post(path){return new Promise((resolve,reject)=>window.mock.posts.push({path,resolve,reject}));}
   export function fmtTime(v){return String(v??'');}
@@ -22,10 +23,10 @@ const b=await build({
    import React,{useState} from 'react';
    import {createRoot} from 'react-dom/client';
    import {NotificationHistory} from './web/src/screens/notificationHistory.tsx';
-   window.mock={gets:[],posts:[],listeners:[],routes:[]};
+   window.mock={gets:[],posts:[],listeners:[],routes:[],token:'synthetic-a'};
    function App(){
      const [account,setAccount]=useState('a');
-     window.switchAccount=setAccount;
+     window.switchAccount=next=>{window.mock.token='synthetic-'+next;setAccount(next);};
      return <NotificationHistory key={account}/>;
    }
    createRoot(document.getElementById('root')).render(<App/>);
@@ -106,6 +107,15 @@ try{
  assert.equal(await button(/Уведомление: Чужой ответ/).count(),0);
  assert.equal(await button(/Уведомление: Устаревший ответ/).count(),0);
  assert.equal(await page.getByText('Другой аккаунт',{exact:true}).count(),1);
+ // Same account, new auth session: retire old page even without an account-key change.
+ await page.evaluate(()=>window.mock.listeners.forEach(fn=>fn({type:'connection_restored'})));
+ await wait('gets',endpoint,6);
+ await page.evaluate(()=>{window.mock.token='synthetic-b-new';window.dispatchEvent(new Event('traksos-auth-session-change'));});
+ await wait('gets',endpoint,7);
+ await settle('gets',endpoint,6,{unread:0,items:[notice(301,'Новая сессия','2026-11-25')],nextBefore:null});
+ await button(/Уведомление: Новая сессия/).waitFor();
+ await settle('gets',endpoint,5,{unread:0,items:[notice(202,'Старая сессия','2026-11-25')],nextBefore:null});
+ assert.equal(await button(/Уведомление: Старая сессия/).count(),0);
  assert.deepEqual(errors,[]);
  console.log('notification history pagination: PASS');
 }finally{await browser.close();}

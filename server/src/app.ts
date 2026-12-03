@@ -403,6 +403,8 @@ export function createApp(d: Deps) {
   });
   r.get('/api/me/notifications', true, async (c: AuthedCtx) => {
     // Stable descending keyset pagination; the cursor is only a boundary, never an identity.
+    if(c.query.getAll('before').length>1||c.query.getAll('limit').length>1)
+      throw bad('bad_notification_cursor','Повторяющиеся параметры страницы уведомлений');
     const rawBefore = c.query.get('before');
     const rawLimit = c.query.get('limit');
     const validPositiveInteger = (raw: string) => /^[1-9][0-9]*$/.test(raw) && Number.isSafeInteger(Number(raw));
@@ -412,15 +414,18 @@ export function createApp(d: Deps) {
       throw bad('bad_notification_limit', 'Размер страницы должен быть от 1 до 100');
     const limit = rawLimit === null ? 100 : Number(rawLimit);
     const before = rawBefore === null ? null : Number(rawBefore);
-    const unread = (await d.db.one<{ n: number }>(
-      'select count(*)::int n from notifications where user_id=$1 and read_at is null', [c.user.id]))!.n;
-    const rows = await d.db.query(
-      `select id::int as id, kind, body, data, created_at, read_at, title
-         from notifications where user_id=$1${before === null ? '' : ' and id < $3'}
-         order by id desc limit $2`,
-      before === null ? [c.user.id, limit + 1] : [c.user.id, limit + 1, before]);
-    const items = rows.slice(0, limit);
-    return { unread, items, nextBefore: rows.length > limit ? items[items.length - 1].id : null };
+    // One statement: both the total unread count and the cursor page use
+    // the same PostgreSQL snapshot and the same authenticated recipient.
+    const snapshot=await d.db.one<{unread:number;rows:({id:number}&Record<string,unknown>)[]}>(`
+      select (select count(*)::int from notifications where user_id=$1 and read_at is null) as unread,
+        coalesce((select json_agg(n order by n.id desc) from (
+          select id::int as id,kind,body,data,created_at,read_at,title
+          from notifications where user_id=$1 and ($3::int is null or id<$3)
+          order by id desc limit $2
+        ) n),'[]'::json) as rows`,[c.user.id,limit+1,before]);
+    if(!snapshot)throw new Error('Missing notification snapshot');
+    const items=snapshot.rows.slice(0,limit);
+    return {unread:snapshot.unread,items,nextBefore:snapshot.rows.length>limit?items[items.length-1].id:null};
   });
   r.post('/api/me/notifications/:id/read', true, async (c: AuthedCtx) => {
     const id=Number(c.params.id);

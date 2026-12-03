@@ -57,7 +57,7 @@ test('notification cursor reaches old rows without duplicates, preserves unread 
   assert.equal(oldest.unread,105);
   assert.equal((await get('?before='+old)).nextBefore,null);
   assert.deepEqual(ids(await get('?before='+old)),[]);
-  for(const suffix of ['?before=0','?before=-1','?before=1.5','?before=','?before=2147483648','?before=abc','?limit=0','?limit=101','?limit=1.5','?limit=','?limit=NaN']){
+  for(const suffix of ['?before=0','?before=-1','?before=1.5','?before=','?before=2147483648','?before=abc','?limit=0','?limit=101','?limit=1.5','?limit=','?limit=NaN','?before=1&before=2','?limit=1&limit=2']){
     assert.equal((await t.api('GET',route+suffix,undefined,a.token)).status,400,suffix);
   }
   assert.equal((await t.api('GET',route+'?limit=2')).status,401);

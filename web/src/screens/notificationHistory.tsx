@@ -1,14 +1,22 @@
 import {useEffect,useRef,useState} from 'react';
-import {get,post,fmtTime,onEvent} from '../api.ts';
+import {get,post,fmtTime,onEvent,getToken} from '../api.ts';
 import {Back,go,Loading} from '../ui.tsx';
 
-type Notice = {id:number;title?:string;body:string;kind:string;created_at:string;read_at:string|null;data?:{orderId?:string;ticketId?:string}};
-type NoticePage = {unread:number;items:Notice[];nextBefore?:number|null};
+import {decodeNotificationPage,type Notice,type NoticePage} from '../notificationPage.ts';
 const endpoint='/api/me/notifications';
 
 // The enclosing session is keyed by account; each cursor page is separately
 // keyed so old requests cannot update or navigate a different page.
 export function NotificationHistory(){
+  const [epoch,setEpoch]=useState(0);
+  useEffect(()=>{
+    const retire=()=>setEpoch(v=>v+1);
+    window.addEventListener('traksos-auth-session-change',retire);
+    return ()=>window.removeEventListener('traksos-auth-session-change',retire);
+  },[]);
+  return <NotificationHistorySession key={epoch}/>;
+}
+function NotificationHistorySession(){
   const [cursors,setCursors]=useState<(number|null)[]>([null]);
   const before=cursors[cursors.length-1];
   return <NotificationPage key={String(before)} before={before} pageNumber={cursors.length}
@@ -21,6 +29,8 @@ function NotificationPage({before,pageNumber,older,newer,newest}:{
   before:number|null;pageNumber:number;older:(cursor:number)=>void;newer:()=>void;newest:()=>void
 }){
   const alive=useRef(false);
+  const token=useRef(getToken());
+  const current=()=>alive.current&&token.current!==null&&getToken()===token.current;
   const revision=useRef(0);
   const readLock=useRef(false);
   const loadingRef=useRef(true);
@@ -32,22 +42,24 @@ function NotificationPage({before,pageNumber,older,newer,newest}:{
   const [markingAll,setMarkingAll]=useState(false);
   const [openingId,setOpeningId]=useState<number|null>(null);
   const reload=async()=>{
-    if(!alive.current)return;
+    if(!current())return;
     const request=++revision.current;
     loadingRef.current=true;setLoading(true);setError(null);
     try{
-      const result=await get<NoticePage>(endpoint+(before===null?'':'?before='+before));
-      if(!alive.current||request!==revision.current)return;
-      setData(result);
+      const result=await get<unknown>(endpoint+(before===null?'':'?before='+before));
+      if(!current()||request!==revision.current)return;
+      setData(decodeNotificationPage(result,before));
     }catch(e){
-      if(!alive.current||request!==revision.current)return;
+      if(!current()||request!==revision.current)return;
       setData(null);setError(e instanceof Error?e.message:String(e));
     }finally{
-      if(alive.current&&request===revision.current){loadingRef.current=false;setLoading(false);}
+      if(current()&&request===revision.current){loadingRef.current=false;setLoading(false);}
     }
   };
   useEffect(()=>{
     alive.current=true;
+    const retire=()=>{alive.current=false;revision.current++;setData(null);setLoading(true);};
+    window.addEventListener('traksos-auth-session-change',retire);
     void reload();
     // Notifier uses the original business event type (support, announcement,
     // order status, etc.). Coalesce a burst without dropping its final refresh.
@@ -64,6 +76,7 @@ function NotificationPage({before,pageNumber,older,newer,newest}:{
     window.addEventListener('focus',schedule);
     return ()=>{
       alive.current=false;revision.current++;off();
+      window.removeEventListener('traksos-auth-session-change',retire);
       if(timer!==undefined)window.clearTimeout(timer);
       window.removeEventListener('online',schedule);
       window.removeEventListener('focus',schedule);
@@ -74,24 +87,24 @@ function NotificationPage({before,pageNumber,older,newer,newest}:{
   const canOlder=typeof nextBefore==='number'&&Number.isSafeInteger(nextBefore)&&nextBefore>0
     &&(before===null||nextBefore<before);
   const move=(fn:()=>void)=>{
-    if(readLock.current||navigationLock.current||loadingRef.current||busy)return;
+    if(!current()||readLock.current||navigationLock.current||loadingRef.current||busy)return;
     navigationLock.current=true;fn();
   };
   const open=async(n:Notice)=>{
-    if(readLock.current||navigationLock.current||loadingRef.current||busy||error)return;
+    if(!current()||readLock.current||navigationLock.current||loadingRef.current||busy||error)return;
     readLock.current=true;setOpeningId(n.id);setReadError('');
     try{
       if(!n.read_at){
         try{
           await post(endpoint+'/'+n.id+'/read');
-          if(!alive.current)return;
+          if(!current())return;
           window.dispatchEvent(new Event('traksos:notifications-read'));
           void reload();
         }catch{
-          if(alive.current)setReadError('Не удалось отметить уведомление прочитанным. Повторите после восстановления связи.');
+          if(current())setReadError('Не удалось отметить уведомление прочитанным. Повторите после восстановления связи.');
         }
       }
-      if(!alive.current)return;
+      if(!current())return;
       if(n.data?.orderId)go('order/'+n.data.orderId);
       else if(n.data?.ticketId)go('support/'+n.data.ticketId);
       else if(n.kind==='verification')go('work/docs');
@@ -99,22 +112,22 @@ function NotificationPage({before,pageNumber,older,newer,newest}:{
       else if(n.kind==='pricing')go('profile');
     }finally{
       readLock.current=false;
-      if(alive.current)setOpeningId(null);
+      if(current())setOpeningId(null);
     }
   };
   const markAll=async()=>{
-    if(readLock.current||navigationLock.current||loadingRef.current||busy||error||!data?.unread)return;
+    if(!current()||readLock.current||navigationLock.current||loadingRef.current||busy||error||!data?.unread)return;
     readLock.current=true;setMarkingAll(true);setReadError('');
     try{
       await post(endpoint+'/read');
-      if(!alive.current)return;
+      if(!current())return;
       window.dispatchEvent(new Event('traksos:notifications-read'));
       await reload();
     }catch{
-      if(alive.current)setReadError('Не удалось отметить уведомления: соединение недоступно');
+      if(current())setReadError('Не удалось отметить уведомления: соединение недоступно');
     }finally{
       readLock.current=false;
-      if(alive.current)setMarkingAll(false);
+      if(current())setMarkingAll(false);
     }
   };
   return <main>
