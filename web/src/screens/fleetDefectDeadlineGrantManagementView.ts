@@ -9,7 +9,7 @@ export function grantManagementPath(s:GrantTarget){
 }
 export function decodeGrantPreview(raw:unknown,s:GrantTarget):GrantPreview|null{
   if(!record(raw)||raw.organizationId!==s.organizationId||raw.membershipId!==s.membershipId||raw.audience!==s.audience||
-    (raw.grantId!==null&&!uuid(raw.grantId))||!['none','active','stale'].includes(String(raw.state))||
+    (raw.grantId!==null&&!uuid(raw.grantId))||typeof raw.state!=='string'||!['none','active','stale'].includes(raw.state)||
     (raw.state==='none')!==(raw.grantId===null)||typeof raw.vehicleCount!=='number'||!Number.isInteger(raw.vehicleCount)||
     raw.vehicleCount<0||raw.vehicleCount>5000||raw.complete!==(raw.vehicleCount<=100)||!Array.isArray(raw.vehicles)||
     raw.vehicles.length!==(raw.complete?raw.vehicleCount:0)||typeof raw.cohortStamp!=='string'||!/^[a-f0-9]{64}$/.test(raw.cohortStamp))return null;
@@ -25,8 +25,11 @@ export function grantIssueBody(p:GrantPreview){
   if(!p.complete||!p.vehicleCount)throw Error('grant_preview_incomplete');
   return {expectedGrantId:p.grantId,expectedCohortStamp:p.cohortStamp};
 }
+export function grantNotificationStatus(raw:unknown){
+  return record(raw)&&(raw.notification==='requested'||raw.notification==='unconfirmed')?raw.notification:null;
+}
 export function validGrantIssueReceipt(raw:unknown,p:GrantPreview){
-  return record(raw)&&uuid(raw.grantId)&&raw.grantId!==p.grantId&&raw.organizationId===p.organizationId&&
+  return record(raw)&&grantNotificationStatus(raw)!==null&&uuid(raw.grantId)&&raw.grantId!==p.grantId&&raw.organizationId===p.organizationId&&
     raw.membershipId===p.membershipId&&raw.vehicleCount===p.vehicleCount;
 }
 export function grantRevokePath(p:GrantPreview){
@@ -34,5 +37,5 @@ export function grantRevokePath(p:GrantPreview){
   return '/api/fleet/organizations/'+p.organizationId+'/defect-read-grants/'+p.grantId+'/revoke';
 }
 export function validGrantRevokeReceipt(raw:unknown,p:GrantPreview){
-  return p.grantId!==null&&record(raw)&&raw.grantId===p.grantId&&raw.revoked===true;
+  return p.grantId!==null&&record(raw)&&grantNotificationStatus(raw)!==null&&raw.grantId===p.grantId&&raw.revoked===true;
 }
