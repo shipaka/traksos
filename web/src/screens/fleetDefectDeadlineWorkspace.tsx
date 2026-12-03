@@ -6,6 +6,7 @@ import type {DefectDeadlineRequest} from './fleetDefectDeadlineView.ts';
 type Props={
   enabled?:boolean;sessionKey:string;organizationId:string;audience:DefectDeadlineRequest['audience'];
   isCurrent:()=>boolean;
+  initialPeriod?:DeadlinePeriod|null;onPeriodApplied?:(period:DeadlinePeriod)=>boolean;
   openDefect?:(scope:{organizationId:string;vehicleId:string;defectId:string})=>void;
 };
 const keyOf=(p:Props)=>JSON.stringify([p.sessionKey,p.organizationId,p.audience]);
@@ -18,8 +19,9 @@ function Workspace(p:Props){
   const latest=useRef(p);latest.current=p;
   const token=useRef(getToken()),initial=useRef(keyOf(p)),retired=useRef(false);
   const [hidden,setHidden]=useState(false);
-  const [draft,setDraft]=useState<DeadlinePeriod>(()=>deadlinePreset(Date.now(),14));
-  const [selected,setSelected]=useState<DefectDeadlineRequest|null>(null);
+  const initialRequest=()=>p.initialPeriod?applyDeadlinePeriod({organizationId:p.organizationId,audience:p.audience},p.initialPeriod):null;
+  const [draft,setDraft]=useState<DeadlinePeriod>(()=>{const r=initialRequest();return r?{from:r.from,to:r.to}:deadlinePreset(Date.now(),14);});
+  const [selected,setSelected]=useState<DefectDeadlineRequest|null>(initialRequest);
   const current=()=>!retired.current&&!!token.current&&token.current===getToken()&&
     latest.current.enabled===true&&keyOf(latest.current)===initial.current&&latest.current.isCurrent()&&
     document.visibilityState!=='hidden';
@@ -43,7 +45,7 @@ function Workspace(p:Props){
     <p className="note">Просроченные работы и неисправности без срока показаны отдельно. Это не запись в сервис и не допуск машины к эксплуатации.</p>
     <div className="row">{([7,14,30] as const).map(days=><button type="button" className="btn ghost small" key={days}
       onClick={()=>choose(days)}>{days} дней</button>)}</div>
-    <form className="stack" onSubmit={e=>{e.preventDefault();if(current()&&candidate)setSelected(candidate);}}>
+    <form className="stack" onSubmit={e=>{e.preventDefault();if(current()&&candidate&&(!p.onPeriodApplied||p.onPeriodApplied({from:candidate.from,to:candidate.to})))setSelected(candidate);}}>
       <label>Начало периода (МСК)<input type="date" className="field" value={draft.from}
         onChange={e=>setDraft({...draft,from:e.currentTarget.value})} required/></label>
       <label>Конец периода (МСК)<input type="date" className="field" value={draft.to}
@@ -52,6 +54,6 @@ function Workspace(p:Props){
       <button type="submit" className="btn" disabled={!candidate}>Применить период</button>
     </form>
     {selected&&<FleetDefectDeadlineConnected enabled={true} sessionKey={p.sessionKey} request={selected}
-      isCurrent={current} openDefect={p.openDefect}/>}
+      isCurrent={current} openDefect={p.openDefect} autoLoad={true}/>}
   </section>;
 }
