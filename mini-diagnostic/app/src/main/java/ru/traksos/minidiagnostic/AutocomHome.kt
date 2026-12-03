@@ -252,6 +252,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     var feature by remember { mutableStateOf(MiniDiagnosticFunction.ERRORS) }
     var reportExpanded by remember { mutableStateOf(false) }
     var parameterRecording by remember { mutableStateOf(false) }
+    var parameterDemo by remember { mutableStateOf(false) }
     var makerMenu by remember { mutableStateOf(false) }
     var familyMenu by remember { mutableStateOf(false) }
     var liveInfo by remember { mutableStateOf(false) }
@@ -375,7 +376,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     val connectionUi=MiniConnectionStatus.derive(adapterKind,bluetoothHealth,selected!=null,benchState,busy,sppOpened,
         if(benchState.result!=null)benchState.result?.message.orEmpty() else status,
         journalMessage.takeIf{it.contains("ошиб",ignoreCase=true)||it.startsWith("Не удалось")}
-            ?: benchState.result?.message?.lineSequence()?.firstOrNull{it.startsWith("Ошибка завершения журнала")||it.startsWith("Ошибка записи журнала")}.orEmpty(),demo)
+            ?: benchState.result?.message?.lineSequence()?.firstOrNull{it.startsWith("Ошибка завершения журнала")||it.startsWith("Ошибка записи журнала")}.orEmpty(),demo||parameterDemo)
     CompositionLocalProvider(LocalMiniConnectionUi provides connectionUi){
     if(connectionDetails)AlertDialog(
         onDismissRequest={connectionDetails=false},title={Text("Состояние соединения")},
@@ -655,7 +656,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             } else {
                 if(feature!=MiniDiagnosticFunction.PARAMETERS) MiniFunctionStatus(feature)
                 when(feature){
-                    MiniDiagnosticFunction.PARAMETERS -> MiniParameterWorkspace(system){parameterRecording=it}
+                    MiniDiagnosticFunction.PARAMETERS -> MiniParameterWorkspace(system,onDemoChange={parameterDemo=it}){parameterRecording=it}
                     MiniDiagnosticFunction.ERRORS -> {
                         if(kind==VehicleKind.TRUCK){
                             OutlinedButton(onClick={offlineOpen=true},modifier=Modifier.fillMaxWidth()){Text("Разобрать записанные ошибки")}
