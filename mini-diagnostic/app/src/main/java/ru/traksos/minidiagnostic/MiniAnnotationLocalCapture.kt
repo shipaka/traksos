@@ -9,7 +9,7 @@ internal enum class MiniLocalCode {
 internal data class MiniLocalRow(val operationId:String,val photoCount:Int,val uploadedCount:Int,
     val blocked:MiniAnnotationBlock?,val reportAcknowledged:Boolean,val firstInQueue:Boolean)
 internal data class MiniLocalResult(val code:MiniLocalCode,val rows:List<MiniLocalRow> = emptyList(),
-    val totalPending:Int=0)
+    val totalPending:Int=0,val observed:Boolean=false)
 internal class MiniLocalPhoto(val id:String,val mediaType:String,val bytes:ByteArray)
 internal interface MiniLocalSession {
     val accountId:String
@@ -62,7 +62,7 @@ internal class MiniAnnotationLocalCapture(
                 e.uploaded.size,e.blocked,ack,i==0)
         }
         // No comment, photo bytes, foreign report IDs or claim of server acceptance.
-        return MiniLocalResult(code,rows,queue.entries.size)
+        return MiniLocalResult(code,rows,queue.entries.size,observed=true)
     }
     fun status(account:String,report:String)=run(account,report){s->
         snapshot(s){view(s,report,it.queue,MiniLocalCode.READY)}
@@ -109,7 +109,7 @@ internal class MiniAnnotationLocalCapture(
     fun resume(account:String,report:String,operation:String)=run(account,report){s->
         snapshot(s){old->
             val first=old.queue.entries.firstOrNull()
-            if(first?.draft?.reportId!=report||first.draft.operationId!=operation)
+            if(first==null||first.draft.reportId!=report||first.draft.operationId!=operation)
                 return@snapshot view(s,report,old.queue,MiniLocalCode.NOTHING_TO_RESUME)
             val transition=MiniAnnotationQueue.resume(old.queue,account,operation)
             if(!transition.changed)return@snapshot view(s,report,old.queue,MiniLocalCode.NOTHING_TO_RESUME)
