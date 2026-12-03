@@ -100,9 +100,12 @@ fun DisplayReferenceContent(targetId:String?=null) {
                             DisplayBatchStatus.NOT_FOUND->Text("Нет расшифровки в этой редакции",color=MaterialTheme.colorScheme.error)
                         }
                         row.lookup?.let{r->
-                            r.component?.let{Text(it)}
-                            r.condition?.let{Text(it)}
-                            r.source?.let{Text(it,style=MaterialTheme.typography.bodySmall)}
+                            MiniExpandedFaultCard(MiniFaultHelp(row.code,r.component?:"Компонент не определён",r.condition?:"Характер не определён",
+                                "Ручной справочный результат; точная причина требует проверки.",
+                                "Сверьте маркировку и руководство установленного блока; не заменяйте детали по одному коду.",
+                                r.source,"Справка · статус не установлен"),
+                                repair=if(r.exactPair&&!batch.outsideSelectedFamily)MiniRepairCatalog.display(e,row.code) else null,
+                                materials=if(!batch.outsideSelectedFamily&&e in suggested)MiniRepairCatalog.modelMaterials(targetId) else emptyList())
                         }
                     }
                     Text("Ручной справочный результат; не подтверждает модель, статус неисправности или исправность тормозной системы.")
@@ -116,8 +119,13 @@ fun DisplayReferenceContent(targetId:String?=null) {
         if(code.isNotBlank()) {
             if(r==null) Text("Совпадение не найдено. Не переносите коды из другой системы.",color=MaterialTheme.colorScheme.error)
             else {
-                Text(r.component ?: "Компонент не найден",fontWeight=FontWeight.Bold)
-                Text(r.condition ?: "Тип неисправности не найден")
+                MiniExpandedFaultCard(MiniFaultHelp(code,r.component?:"Компонент не найден",r.condition?:"Тип неисправности не найден",
+                    "Описание из выбранной редакции; оно не доказывает текущую причину поломки.",
+                    "Сверьте маркировку и руководство именно вашего блока. Тормозную систему проверяет специалист.",
+                    r.source,"Ручной поиск · статус не установлен"),
+                    repair=if(r.exactPair&&(target==null||e in suggested))MiniRepairCatalog.display(e,code) else null,
+                    materials=if(e in suggested)MiniRepairCatalog.modelMaterials(targetId)else emptyList(),
+                    image={if(target!=null&&e in suggested)ModelPhoto(target,Modifier.fillMaxWidth().height(126.dp))})
                 if(!r.exactPair) Text("Справочная информация ограничена указанными полями; точная причина неисправности не установлена.")
                 Text(r.source.orEmpty(),style=MaterialTheme.typography.bodySmall)
                 Text("Сверьте руководство именно вашего блока; ручной ввод не подтверждает текущее состояние системы. Не заменяйте детали и не допускайте прицеп к эксплуатации по одному коду.")

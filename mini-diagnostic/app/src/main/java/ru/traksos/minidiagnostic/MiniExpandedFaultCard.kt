@@ -1,5 +1,8 @@
 package ru.traksos.minidiagnostic
 
+import android.content.Intent
+import android.net.Uri
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -14,7 +17,8 @@ import androidx.compose.ui.unit.dp
 // No license/tier gate: all available content is displayed on explicit expansion.
 @Composable
 internal fun MiniExpandedFaultCard(help:MiniFaultHelp,contextLine:String?=null,
-    extra:@Composable ()->Unit={},image:@Composable ()->Unit={}){
+    extra:@Composable ()->Unit={},image:@Composable ()->Unit={},repair:MiniRepairReference?=null,
+    materials:List<MiniRepairMaterial> = emptyList()){
     var expanded by rememberSaveable(help.code,contextLine){mutableStateOf(false)}
     val active=help.status.startsWith("Активная")
     OutlinedCard(onClick={expanded=!expanded},modifier=Modifier.fillMaxWidth(),shape=RoundedCornerShape(16.dp)){
@@ -42,6 +46,7 @@ internal fun MiniExpandedFaultCard(help:MiniFaultHelp,contextLine:String?=null,
                     Text(help.plain)
                     Text("Что делать дальше",fontWeight=FontWeight.Bold)
                     Text(help.next)
+                    MiniRepairDetails(repair,materials)
                     Text("Справка и материалы",fontWeight=FontWeight.Bold)
                     if(help.source!=null)Text(help.source,style=MaterialTheme.typography.bodySmall)
                     else Text("Точная заводская инструкция или схема для этого кода не подключена.",style=MaterialTheme.typography.bodySmall)
@@ -74,5 +79,42 @@ internal fun MiniImportedFaultCards(cards:List<MiniFaultHelp>,details:List<Strin
     if(showTechnical){
         details.take(80).forEach{Text(it,style=MaterialTheme.typography.bodySmall)}
         if(details.size>80)Text("Остальные данные находятся в исходной записи.")
+    }
+}
+
+@Composable
+internal fun MiniRepairDetails(repair:MiniRepairReference?,materials:List<MiniRepairMaterial> = emptyList()){
+    val context=LocalContext.current
+    var notice by remember(repair,materials){mutableStateOf("")}
+    if(repair!=null){
+        HorizontalDivider()
+        Text("Где искать",fontWeight=FontWeight.Bold)
+        Text(repair.location)
+        Text("Что проверить",fontWeight=FontWeight.Bold)
+        repair.checks.forEach{Text("• "+it)}
+        Text("Контрольные значения",fontWeight=FontWeight.Bold)
+        repair.measurements.forEach{value->
+            Surface(color=MaterialTheme.colorScheme.surfaceVariant,shape=RoundedCornerShape(8.dp),modifier=Modifier.fillMaxWidth()){
+                Text(value,modifier=Modifier.padding(10.dp),style=MaterialTheme.typography.bodyMedium)
+            }
+        }
+        Text("Цепь и проводка",fontWeight=FontWeight.Bold)
+        Text(repair.wiring?:"Распиновка не подтверждена.")
+        Text(repair.scope,style=MaterialTheme.typography.bodySmall)
+        Text("Справочные данные из индексированных заводских страниц; оригинальные страницы ещё требуют визуальной сверки. Перед измерениями откройте руководство и подтвердите конфигурацию.",style=MaterialTheme.typography.bodySmall)
+    }else{
+        Text("Точные контрольные значения и контакты для этой ошибки ещё не внесены.",style=MaterialTheme.typography.bodySmall)
+    }
+    val links=(repair?.materials.orEmpty()+materials).distinct()
+    if(links.isNotEmpty()){
+        Text("Документы производителя",fontWeight=FontWeight.Bold)
+        if(materials.isNotEmpty())Text("Схемы-примеры: сопоставьте число осей, конфигурацию тормозов и маркировку. Не схема именно вашего прицепа.",style=MaterialTheme.typography.bodySmall)
+        links.forEach{item->
+            OutlinedButton(onClick={
+                runCatching{context.startActivity(Intent(Intent.ACTION_VIEW,Uri.parse(item.url)))}
+                    .onFailure{notice="Не удалось открыть документ. Проверьте интернет или PDF-просмотрщик."}
+            },modifier=Modifier.fillMaxWidth()){Text(item.title)}
+        }
+        if(notice.isNotEmpty())Text(notice,style=MaterialTheme.typography.bodySmall)
     }
 }

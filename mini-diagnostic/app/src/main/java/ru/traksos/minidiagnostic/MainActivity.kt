@@ -342,7 +342,9 @@ private fun ReportContent(report:DemoReport) {
                 "Учебный пример того, как блок может сообщить о проблеме. Это не результат проверки вашего прицепа.",
                 demoCheckAdvice(fault.component),source,
                 if(fault.active)"Активная · ДЕМО" else "Сохранённая · ДЕМО")
-            MiniExpandedFaultCard(help,report.maker+" · "+report.model,image={
+            MiniExpandedFaultCard(help,report.maker+" · "+report.model,
+                repair=if(fault.reference)MiniRepairCatalog.displayForTarget(report.targetId,fault.code,fault.component,fault.description)else null,
+                materials=MiniRepairCatalog.modelMaterials(report.targetId),image={
                 CoverageRoadmap.byId(report.targetId)?.let{
                     ModelPhoto(it,Modifier.fillMaxWidth().height(126.dp))
                     Text("Пример внешнего вида блока, не изображение неисправной детали.",style=MaterialTheme.typography.bodySmall)
