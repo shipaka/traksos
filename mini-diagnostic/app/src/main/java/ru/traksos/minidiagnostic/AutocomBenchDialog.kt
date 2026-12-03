@@ -29,9 +29,9 @@ fun AutocomBenchDialog(onClose: () -> Unit) {
             scope.launch {
                 try {
                     snoopSummary=withContext(Dispatchers.IO){
-                        context.contentResolver.openInputStream(uri)?.use { CdpSnoopReview.review(it) }
+                        context.contentResolver.openInputStream(uri)?.use { CdpPhoneCaptureImport.review(it) }
                     }
-                    snoopStatus=if(snoopSummary==null)"Не распознан HCI snoop H4." else "Локальный разбор завершён."
+                    snoopStatus=if(snoopSummary==null)"Не найден однозначный поддерживаемый HCI snoop H4. Если в ZIP два журнала, выберите нужный отдельный файл." else "Локальный разбор завершён."
                 } catch(e:kotlinx.coroutines.CancellationException){throw e}
                   catch(_:Exception){snoopStatus="Не удалось прочитать файл."}
                 finally { snoopBusy=false }
@@ -56,7 +56,7 @@ fun AutocomBenchDialog(onClose: () -> Unit) {
                 Text("Только локальный разбор записанных строк. Никаких команд в адаптер. Для стендовой записи используйте отдельное питание без подключения к ЭБУ.")
                 OutlinedButton(onClick={timedOpen=true},modifier=Modifier.fillMaxWidth()) { Text("Стендовая запись с временем") }
                 OutlinedButton(onClick={snoopPicker.launch(arrayOf("*/*"))},enabled=!snoopBusy,modifier=Modifier.fillMaxWidth()){
-                    Text("Открыть HCI snoop на телефоне")
+                    Text("Открыть Bluetooth-журнал или ZIP Android")
                 }
                 if(snoopStatus.isNotEmpty()) Text(snoopStatus)
                 snoopSummary?.let{ result ->
@@ -66,7 +66,7 @@ fun AutocomBenchDialog(onClose: () -> Unit) {
                     if(result.incomplete) Text("Запись неполная или формат частично не поддерживается.")
                     Text("Только локальные счётчики; принадлежность канала Autocom не установлена. Никаких команд или отправки файла.")
                 }
-                Text("Выберите отдельный btsnoop-файл, не полный отчёт Android. Поддерживаются только полные ACL-пакеты и RFCOMM без кредитного поля.")
+                Text("Выберите btsnoop H4 или ZIP-отчёт Android с одним журналом Bluetooth. Анализ локальный. Поддерживаются только полные ACL-пакеты и RFCOMM без кредитного поля.")
                 BenchCaptureTransport.entries.forEach { option ->
                     OutlinedButton(onClick={ transport=option; review=null },modifier=Modifier.fillMaxWidth()) {
                         val label=when(option) {
