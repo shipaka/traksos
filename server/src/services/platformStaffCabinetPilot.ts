@@ -3,6 +3,7 @@ import {bad,conflict,forbidden,notFound} from '../http/router.ts';
 import {requireStaffSession,reserveStaffInviteAttempt,type StaffSessionActor} from './platformStaffSession.ts';
 import {config} from '../config.ts';
 import {normalizePhone} from '../util.ts';
+import {readStaffLedger} from './platformStaffLedger.ts';
 import {isStaffRole,type StaffDirectoryQuery,type StaffRole} from '../domain/platformStaffDirectoryQuery.ts';
 import {projectStaffHistory,staffHistoryActions,staffHistoryLimit,type StaffHistoryAssignment,type StaffHistoryAuditRow} from '../domain/platformStaffHistory.ts';
 
@@ -173,11 +174,20 @@ export class PlatformStaffCabinetPilot {
       return {recipientId:actor.id===row.issuer_id?row.subject_id:row.issuer_id};
     });
   }
+  private async requireReportAssignment(q:Queryable,actor:StaffSessionActor,id:string,role:PlatformStaffRole){
+    const {row,u}=await this.locked(q,actor,id);
+    if(row.subject_id!==actor.id||row.staff_role!==role||!row.accepted_at||row.ended_at||!employee(u.get(actor.id))||!owner(u.get(row.issuer_id)))throw forbidden();
+  }
+  async accountantLedger(actor:StaffSessionActor,id:string){
+    return this.db.tx(async q=>{
+      await this.requireReportAssignment(q,actor,id,'accountant');
+      return readStaffLedger(q);
+    });
+  }
   async report(actor:StaffSessionActor,id:string,role:PlatformStaffRole){
     if(!isStaffRole(role))throw bad('invalid_staff_role');
     return this.db.tx(async q=>{
-      const {row,u}=await this.locked(q,actor,id);
-      if(row.subject_id!==actor.id||row.staff_role!==role||!row.accepted_at||row.ended_at||!employee(u.get(actor.id))||!owner(u.get(row.issuer_id)))throw forbidden();
+      await this.requireReportAssignment(q,actor,id,role);
       // Fixed previous complete UTC calendar month; no arbitrary filters.
       const period=await q.one<{from:string;to:string}>(`select to_char(date_trunc('month',clock_timestamp() at time zone 'UTC')-interval '1 month','YYYY-MM-DD') as "from",to_char(date_trunc('month',clock_timestamp() at time zone 'UTC'),'YYYY-MM-DD') as "to"`);
       if(!period)throw Error('period unavailable');
