@@ -33,6 +33,7 @@ export function registerPlatformStaffCabinetPilotRoutes(r:Router,db:Db,requested
     noQuery(c);parse(emptyCommand,c.body);
     const out=await service.end(actor(c),parse(id,c.params.id));signal(c.user.id,out.recipientId);return {ended:true};
   });
+  r.get(root+'/:id/report/accountant/ledger',true,(c:AuthedCtx)=>{noQuery(c);return service.accountantLedger(actor(c),parse(id,c.params.id));});
   r.get(root+'/:id/report/:role',true,(c:AuthedCtx)=>{noQuery(c);return service.report(actor(c),parse(id,c.params.id),parse(role,c.params.role));});
   return true;
 }
