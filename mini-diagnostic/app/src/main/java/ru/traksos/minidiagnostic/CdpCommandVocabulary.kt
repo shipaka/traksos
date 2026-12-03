@@ -21,6 +21,27 @@ internal object CdpCommandVocabulary {
         }
     }
 
+    // Source-backed recognition only; never authorizes TX. The live truck route is not verified.
+    enum class Evidence { FIELD_3201, CROSS_SOURCE, PASSENGER_PROFILE, IMPLEMENTATION_ONLY, FIRMWARE_HINT, UNKNOWN }
+    enum class Effect { ADAPTER_QUERY, RESET_OR_STATUS, BUS_SESSION, ECU_READ, POSSIBLE_TX, SELF_TEST, UNKNOWN }
+    data class Finding(val evidence:Evidence,val effect:Effect)
+    fun evidence(frame:String):Finding {
+        if(frame.length !in 2..1024 || frame.any{it.code !in 32..126})return Finding(Evidence.UNKNOWN,Effect.UNKNOWN)
+        return when {
+            frame=="*20A"||frame=="*201" -> Finding(Evidence.FIELD_3201,Effect.ADAPTER_QUERY)
+            frame=="*200" -> Finding(Evidence.CROSS_SOURCE,Effect.ADAPTER_QUERY)
+            frame=="*203" -> Finding(Evidence.CROSS_SOURCE,Effect.RESET_OR_STATUS)
+            frame in listOf("*60b","*60bc","*607") -> Finding(Evidence.CROSS_SOURCE,Effect.BUS_SESSION)
+            frame.startsWith("*668_")||frame.startsWith("*66A_") -> Finding(Evidence.PASSENGER_PROFILE,Effect.BUS_SESSION)
+            frame in listOf("*608f00_0A","*608pN","*608_81") -> Finding(Evidence.PASSENGER_PROFILE,Effect.BUS_SESSION)
+            frame in listOf("*608_17_FF_00","*608_18_00_FF_00","*608_19_02_FF") -> Finding(Evidence.PASSENGER_PROFILE,Effect.ECU_READ)
+            frame.matches(Regex("\\*608_21_[0-9A-F]{2}"))||frame.matches(Regex("\\*608_22_[0-9A-F]{2}_[0-9A-F]{2}")) -> Finding(Evidence.PASSENGER_PROFILE,Effect.ECU_READ)
+            frame.startsWith("*609_")||frame.startsWith("*606") -> Finding(Evidence.IMPLEMENTATION_ONLY,Effect.POSSIBLE_TX)
+            frame.matches(Regex("\\*918[A-F]")) -> Finding(Evidence.FIRMWARE_HINT,Effect.SELF_TEST)
+            else -> Finding(Evidence.UNKNOWN,Effect.UNKNOWN)
+        }
+    }
+
     // Decimal ECU response documented for the specific PSA KWP ABS profile.
     // Requires an explicit known request association; *87 alone is not a DTC result.
     sealed interface KwpReadResult {
