@@ -99,6 +99,38 @@ test('platform owner assigns separate staff workspaces without global roles; liv
     assert.equal((await api('GET',root+'/'+ia.id+'/report/accountant',a)).status,403);
     assert.equal(ok(await api('GET',root+'/'+next.id+'/report/analyst',a)).role,'analyst');
     assert.ok(await t.db.one("select id from audit_log where action='platform.staff_ended' and target=$1",[ia.id]));
+    // Exercise a request context authenticated before logout, not merely a
+    // request rejected by the ordinary HTTP gateway before entering the module.
+    const {PlatformStaffCabinetPilot}=await import('../src/services/platformStaffCabinetPilot.ts');
+    const {bindStaffSession,staffInviteAttemptLimit,staffInviteAttemptAction}=await import('../src/services/platformStaffSession.ts');
+    const raw=await t.db.one<import('../src/http/router.ts').AuthUser>('select id,phone,name,roles,status,owner_id from users where id=$1',[a.id]);
+    assert.ok(raw);
+    const stale=bindStaffSession(raw,'Bearer '+a.token);
+    const service=new PlatformStaffCabinetPilot(t.db);
+    assert.equal((await service.report(stale,next.id,'analyst')).role,'analyst');
+    await t.db.query('delete from sessions where token_hash=$1',[stale.sessionHash]);
+    await assert.rejects(()=>service.report(stale,next.id,'analyst'),{status:401});
+    await assert.rejects(()=>service.discover(stale),{status:401});
+    await assert.rejects(()=>service.end(stale,next.id),{status:401});
+    assert.equal((await api('GET',root,a)).status,401);
+    const surviving=await t.db.one<{ended_at:Date|null}>('select ended_at from platform_staff_cabinet_assignments where id=$1',[next.id]);
+    assert.ok(surviving);
+    assert.equal(surviving.ended_at,null);
+    // A valid but nonexistent target consumes admission; it does not produce
+    // an assignment or store the attempted recipient in the admission log.
+    const initial=await t.db.one<{n:number}>('select count(*)::int as n from audit_log where actor_id=$1 and action=$2',[owner.id,staffInviteAttemptAction]);
+    assert.ok(initial&&initial.n>0&&initial.n<staffInviteAttemptLimit-1);
+    const missing={phone:'+79996664999',role:'analyst'};
+    for(let i=initial.n;i<staffInviteAttemptLimit-1;i++)
+      assert.equal((await api('POST',root+'/invite',owner,missing)).status,400);
+    const final=await Promise.all([api('POST',root+'/invite',owner,missing),api('POST',root+'/invite',owner,missing)]);
+    assert.deepEqual(final.map(x=>x.status).sort((a,b)=>a-b),[400,429]);
+    const attempts=await t.db.query<{target:string|null;data:unknown}>('select target,data from audit_log where actor_id=$1 and action=$2',[owner.id,staffInviteAttemptAction]);
+    assert.equal(attempts.length,staffInviteAttemptLimit);
+    assert.ok(attempts.every(x=>x.target===null&&JSON.stringify(x.data)==='{}'));
+    await t.db.query("update audit_log set created_at=clock_timestamp()-interval '2 hours' where actor_id=$1 and action=$2",[owner.id,staffInviteAttemptAction]);
+    assert.equal((await api('POST',root+'/invite',owner,missing)).status,400);
+
   }finally{await t.close();}
 });
 
