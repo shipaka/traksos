@@ -1,6 +1,9 @@
 package ru.traksos.minidiagnostic
 
 import android.content.Context
+import android.content.Intent
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -31,9 +34,9 @@ internal fun MiniDiagnosticAreas(selected:MiniDiagnosticArea,enabled:Boolean,onS
 
 private fun readImportedFaults(context:Context,vehicleKey:String):List<MiniFaultObservation>{
     if(vehicleKey.isBlank())return emptyList()
-    return runCatching{
+    return run {
         val raw=context.getSharedPreferences("truck_offline_observations_v1",0).getString("entries","[]").orEmpty()
-        if(raw.length>400000)return@runCatching emptyList()
+        require(raw.length<=400000){"Слишком большой журнал"}
         val a=JSONArray(raw)
         (0 until minOf(a.length(),20)).flatMap{i->
             val row=a.optJSONObject(i)?:return@flatMap emptyList()
@@ -46,7 +49,7 @@ private fun readImportedFaults(context:Context,vehicleKey:String):List<MiniFault
             val dm=TruckJ1939.decode(pgn,sa,hex.chunked(2).map{it.toInt(16).toByte()}.toByteArray())?:return@flatMap emptyList()
             MiniFaultTimeline.fromDm(vehicleKey,system,row.optString("scanId"),row.optLong("time",-1),dm)
         }
-    }.getOrDefault(emptyList())
+    }
 }
 
 private fun MiniFaultSummary.label():String =
@@ -56,17 +59,25 @@ private fun date(ms:Long)=DateFormat.getDateTimeInstance(DateFormat.SHORT,DateFo
 @Composable
 internal fun MiniFaultOverview(vehicleKey:String,maker:String?,revision:Int,report:Boolean=false,system:TruckSystem?=null){
     val context=LocalContext.current
-    val faults=remember(vehicleKey,revision,system){MiniFaultTimeline.summarize(readImportedFaults(context,vehicleKey),vehicleKey,system)}
+    var loaded by remember(vehicleKey,revision,system){mutableStateOf<List<MiniFaultSummary>?>(null)}
+    var failure by remember(vehicleKey,revision,system){mutableStateOf(false)}
+    LaunchedEffect(vehicleKey,revision,system){
+        val result=withContext(Dispatchers.IO){runCatching{MiniFaultTimeline.summarize(readImportedFaults(context,vehicleKey),vehicleKey,system)}}
+        loaded=result.getOrNull();failure=result.isFailure
+    }
     var filter by remember(vehicleKey){mutableStateOf<TruckSystem?>(null)}
     var selected by remember(vehicleKey){mutableStateOf<MiniFaultSummary?>(null)}
     var activeOnly by remember{mutableStateOf(false)}
-    var limit by remember(vehicleKey,filter,activeOnly){mutableIntStateOf(20)}
-    Text(if(report)"Сводный отчёт" else "Общая диагностика",style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
+    var page by remember(vehicleKey,filter,activeOnly,revision){mutableIntStateOf(0)}
+    Text(if(report)"Сводный отчёт" else if(system!=null)"Ошибки блока" else "Общая диагностика",style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
     Text("Живой опрос всех блоков ещё недоступен. Ни отсутствие импортов, ни отсутствие ответа не означают, что ошибок нет.",style=MaterialTheme.typography.bodySmall)
     if(vehicleKey.isBlank()){
         Text("Укажите локальный ID машины при выборе техники, чтобы не смешивать историю двух одинаковых автомобилей.")
         return
     }
+    if(failure){Text("Не удалось прочитать локальный журнал. Состояние неисправностей неизвестно.",color=MaterialTheme.colorScheme.error);return}
+    val faults=loaded
+    if(faults==null){LinearProgressIndicator(Modifier.fillMaxWidth());return}
     Card(Modifier.fillMaxWidth()){
         Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(6.dp)){
             Text("Сохранённые ручные наблюдения · J1939",fontWeight=FontWeight.Bold)
@@ -75,6 +86,18 @@ internal fun MiniFaultOverview(vehicleKey:String,maker:String?,revision:Int,repo
         }
     }
     if(faults.isEmpty()){Text("Нет сохранённых наблюдений по этой машине.");return}
+    if(report){
+        val lines=faults.groupBy{it.key.system}.map{(block,items)->
+            MiniOemBlockLabels.display(maker,block)+": "+items.size+" кодов, "+items.count{it.lastActive}+" активных при последнем чтении"
+        }
+        lines.forEach{Text(it)}
+        OutlinedButton(onClick={
+            val summary=listOf("TrakSOS · ручные наблюдения J1939","Не результат живой диагностики.", "Сводка по сохранённому журналу (до 20 записей).")+lines
+            val intent=Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,summary.joinToString("\n"))
+            runCatching{context.startActivity(Intent.createChooser(intent,"Отправить сводку"))}
+        },modifier=Modifier.fillMaxWidth()){Text("Отправить сводку")}
+        return
+    }
     if(system==null){
         Text("Фильтр по блокам",fontWeight=FontWeight.Bold)
         listOf<TruckSystem?>(null).plus(faults.map{it.key.system}.distinct()).chunked(2).forEach{pair->
@@ -88,7 +111,7 @@ internal fun MiniFaultOverview(vehicleKey:String,maker:String?,revision:Int,repo
     }
     FilterChip(selected=activeOnly,onClick={activeOnly=!activeOnly},label={Text("Только активные в последнем наблюдении")})
     val visible=faults.filter{(filter==null || it.key.system==filter)&&(!activeOnly||it.lastActive)}
-    visible.take(limit).forEach{fault->
+    visible.drop(page*20).take(20).forEach{fault->
         OutlinedCard(onClick={selected=fault},modifier=Modifier.fillMaxWidth()){
             Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(4.dp)){
                 Text("SPN "+fault.key.spn+" / FMI "+fault.key.fmi,fontWeight=FontWeight.Bold)
@@ -101,7 +124,13 @@ internal fun MiniFaultOverview(vehicleKey:String,maker:String?,revision:Int,repo
             }
         }
     }
-    if(visible.size>limit)OutlinedButton(onClick={limit+=20},modifier=Modifier.fillMaxWidth()){Text("Показать ещё")}
+    if(visible.size>20){
+        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)){
+            OutlinedButton(onClick={page--},enabled=page>0,modifier=Modifier.weight(1f)){Text("Назад")}
+            OutlinedButton(onClick={page++},enabled=(page+1)*20<visible.size,modifier=Modifier.weight(1f)){Text("Далее")}
+        }
+        Text("Страница "+(page+1)+" / "+((visible.size+19)/20),style=MaterialTheme.typography.bodySmall)
+    }
     selected?.let{fault->
         AlertDialog(onDismissRequest={selected=null},title={MiniConnectionDialogTitle("SPN "+fault.key.spn+" / FMI "+fault.key.fmi)},
             text={Column(Modifier.heightIn(max=420.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(8.dp)){
