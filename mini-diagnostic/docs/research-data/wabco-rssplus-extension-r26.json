@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "kind": "research_observations_not_import",
+  "source": "https://www.wabco-customercentre.com/catalog/docs/mm0888_web.pdf",
+  "edition": "MM0888 03.2020",
+  "scope": "RSSplus Electronic Extension Module",
+  "namespace": "displayed OEM fault code, dotted string; not SID/FMI or SPN/FMI",
+  "status": "candidate",
+  "records": [
+    {
+      "code": "26115.03",
+      "page": 104,
+      "component": "GIO14",
+      "description": "Повышенное напряжение или замыкание цепи питания на 24 В."
+    },
+    {
+      "code": "24836.04",
+      "page": 104,
+      "component": "GIO14",
+      "description": "Низкое напряжение или замыкание аналогового входа на массу."
+    },
+    {
+      "code": "24835.03",
+      "page": 105,
+      "component": "GIO14",
+      "description": "Повышенное напряжение или замыкание аналогового входа на 24 В."
+    },
+    {
+      "code": "30995.03",
+      "page": 106,
+      "component": "GIO18",
+      "description": "Замыкание цепи питания ультразвуковых датчиков на 24 В."
+    },
+    {
+      "code": "30996.04",
+      "page": 106,
+      "component": "GIO17/18",
+      "description": "Низкое напряжение или замыкание цепи питания ультразвуковых датчиков на массу."
+    }
+  ]
+}
