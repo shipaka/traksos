@@ -69,9 +69,9 @@ export function summarizeMiniDiagnosticReads(rows:ReadonlyArray<{id:string,evide
 }
 // Existing private import API may carry structured read evidence only; not live claims or clear.
 export function validOfflineEvidence(v:MiniDiagnosticEvidence,observedAt:number,format:string):boolean{
- if(v.source!=='MANUAL_IMPORT'||v.events.some(e=>e.kind!=='READ'||e.at!==observedAt))return false;
+ if(v.source!=='MANUAL_IMPORT'||v.events.length!==1||v.events.some(e=>e.kind!=='READ'||e.at!==observedAt))return false;
  const expected=format==='J1939_DM1'||format==='J1939_DM2'?'J1939':format==='UDS'?'UDS':format==='J1587'?'J1587':null;
  if(!expected||v.ecu.protocol!==expected)return false;
- return v.events.every(e=>e.kind==='READ'&&e.faults.every(f=>f.code.format===expected)&&
+ return v.events.every(e=>e.kind==='READ'&&['COMPLETE','PARTIAL'].includes(e.result)&&e.faults.every(f=>f.code.format===expected && f.ecuFirstAt===undefined && f.ecuLastAt===undefined)&&
   (format!=='J1939_DM1'||e.scope==='ACTIVE')&&(format!=='J1939_DM2'||e.scope==='STORED'));
 }
