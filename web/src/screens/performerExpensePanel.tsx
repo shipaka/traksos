@@ -9,6 +9,10 @@ import {PerformerExpenseReconciliationPanel} from './performerExpenseReconciliat
 
 import {PerformerExpenseAllocationPanel} from './performerExpenseAllocationPanel.tsx';
 
+import {PerformerExpenseAllocationHistoryPanel} from './performerExpenseAllocationHistoryPanel.tsx';
+import {allocationCapability,pendingAllocation,retainAllocation,beginAllocation,endAllocation,clearForeignAllocation,
+  confirmsAllocationCommand,type AllocationCommand} from './performerExpenseAllocationCommand.ts';
+
 const endpoint='/api/performer/expenses';
 type Pending={token:string;sessionKey:string;action:ExpenseAction;busy:boolean};
 // Survive panel remount within the same tab, not a reload. Never persist
@@ -17,6 +21,7 @@ type Pending={token:string;sessionKey:string;action:ExpenseAction;busy:boolean};
 let pending:Pending|null=null;
 function clearOtherSession(){
   if(pending&&pending.token!==getToken())pending=null;
+  clearForeignAllocation(getToken());
 }
 if(typeof window!=='undefined'){
   window.addEventListener('traksos-auth-external-change',clearOtherSession);
@@ -96,6 +101,7 @@ function ExpensePanelForScope({period,sessionKey}:{period:ExpensePeriod;sessionK
   const [notice,setNotice]=useState('');
   const [writeError,setWriteError]=useState(false);
   const [exporting,setExporting]=useState(false);
+  const [allocationEnabled,setAllocationEnabled]=useState(false);
   const exportLock=useRef(false);
   const [,refreshPending]=useState(0);
   const readEpoch=useRef(0);
@@ -126,12 +132,42 @@ function ExpensePanelForScope({period,sessionKey}:{period:ExpensePeriod;sessionK
     }).catch(()=>{if(scope()&&epoch===readEpoch.current)setReadError(true);});
     return ()=>{readEpoch.current++;};
   },[period.fromDate,period.untilDate,cursor,revision,token]);
+  useEffect(()=>{
+    let current=true;
+    setAllocationEnabled(false);
+    if(!scope())return;
+    get<unknown>(endpoint+'/allocation-capability').then(raw=>{
+      if(current&&scope())setAllocationEnabled(allocationCapability(raw));
+    }).catch(()=>{if(current&&scope())setAllocationEnabled(false);});
+    return ()=>{current=false;};
+  },[token,sessionKey,revision]);
   const retained=token&&pending?.token===token?pending:null;
-  const locked=busy||!!retained;
+  const retainedAllocation=pendingAllocation(token);
+  const locked=busy||!!retained||!!retainedAllocation;
+  async function sendAllocation(command?:AllocationCommand){
+    if(!scope()||!token||!allocationEnabled||pending||exportLock.current)return;
+    if(command&&!retainAllocation(token,sessionKey,command))return;
+    const entry=beginAllocation(token,sessionKey);
+    if(!entry)return;
+    setNotice('');
+    window.dispatchEvent(new Event('traksos-expense-pending'));
+    let confirmed=false;
+    try{
+      const raw=await post<unknown>(endpoint+'/allocation-versions',entry.command);
+      confirmed=confirmsAllocationCommand(raw,entry.command);
+      if(!confirmed)throw Error('Unconfirmed allocation command');
+      if(scope())setNotice('Версия распределения записана. Обновляем историю и суммы.');
+    }catch{if(scope())setNotice('Результат не подтверждён. Повторите ту же команду распределения.');}
+    finally{
+      endAllocation(entry,confirmed);
+      if(confirmed&&getToken()===token)window.dispatchEvent(new Event('traksos-expense-committed'));
+      window.dispatchEvent(new Event('traksos-expense-pending'));
+    }
+  }
   async function send(a?:ExpenseAction){
     if(!scope()||!token)return;
     clearOtherSession();
-    if(a&&pending)return;
+    if(a&&(pending||pendingAllocation(token)))return;
     if(a)pending={token,sessionKey,action:a,busy:false};
     const request=pending;
     if(!request||request.token!==token||request.sessionKey!==sessionKey||request.busy)return;
@@ -195,6 +231,11 @@ function ExpensePanelForScope({period,sessionKey}:{period:ExpensePeriod;sessionK
       {retained.sessionKey!==sessionKey&&<span className="note">Вернитесь в исходную сессию. Перед повторным внесением проверьте историю.</span>}
       {writeError&&<span className="note">Не добавляйте такой же расход заново после перезагрузки: сначала проверьте историю.</span>}
     </div>}
+    {retainedAllocation&&<div className="stack">
+      <span className="note">{retainedAllocation.busy?'Записываем версию распределения…':'Есть неподтверждённая команда распределения. Не создавайте новую до выяснения результата.'}</span>
+      <button className="btn small" disabled={!allocationEnabled||retainedAllocation.busy||retainedAllocation.scopeKey!==sessionKey} onClick={()=>void sendAllocation()}>Повторить ту же команду распределения</button>
+      {retainedAllocation.scopeKey!==sessionKey&&<span className="note">Вернитесь в исходную сессию; перед повторной записью проверьте историю.</span>}
+    </div>}
     {!data&&<><Loading error={readError?'Не удалось получить расходы':null}/>{readError&&<button className="btn ghost small" onClick={refresh}>Повторить загрузку</button>}</>}
     {data&&<>
       <div className="sum"><span>Внесено расходов</span><b>{data.summary.totalMinor===null?'Неизвестно':expenseAmount(data.summary.totalMinor)}</b></div>
@@ -215,7 +256,7 @@ function ExpensePanelForScope({period,sessionKey}:{period:ExpensePeriod;sessionK
       </div>}
       <button className="btn ghost small" disabled={locked||exporting||!!draft||!!cancelId} onClick={()=>void downloadExpenses()}>{exporting?'Подготовка файла…':'Скачать историю расходов (JSON)'}</button>
       <span className="note">Файл содержит личные расходы за выбранный период, включая исправленные и отменённые записи, без номеров заявок. Сумма не является подтверждением оплаты или налоговой прибыли.</span>
-      <PerformerExpenseReconciliationPanel period={period}/>
+      <PerformerExpenseReconciliationPanel key={allocationEnabled?'allocated':'ordinary'} period={period} allocated={allocationEnabled}/>
       <b>История расходов</b>
       {!data.page.items.length&&<span className="note">На этой странице нет записей.</span>}
       {data.page.items.map(item=><div className="card stack" key={item.id}>
@@ -225,7 +266,8 @@ function ExpensePanelForScope({period,sessionKey}:{period:ExpensePeriod;sessionK
         {item.linkedToOrder&&!item.orderId&&<span className="note">Историческая привязка сохранена; заявка больше недоступна. Исправление привязанных данных недоступно, расход можно отменить.</span>}
         {!item.voided&&<><button className="btn ghost small" disabled={locked||!!draft||!!cancelId||!!(item.linkedToOrder&&!item.orderId)} onClick={()=>beginEdit(item)}>Исправить</button>
           <button className="btn ghost small" disabled={locked||!!draft||!!cancelId} onClick={()=>setCancelId(item.id)}>Отменить расход</button></>}
-        {!item.voided&&item.orderId===null&&item.linkedToOrder===false&&<PerformerExpenseAllocationPanel key={item.id+':'+item.amountMinor} item={item} period={period} disabled={locked||!!draft||!!cancelId}/>}
+        {!item.voided&&item.orderId===null&&item.linkedToOrder===false&&<PerformerExpenseAllocationPanel key={item.id+':'+item.amountMinor} item={item} period={period} disabled={locked||!!draft||!!cancelId||exporting} saveEnabled={allocationEnabled} onCommand={c=>void sendAllocation(c)}/>}
+        {allocationEnabled&&<PerformerExpenseAllocationHistoryPanel expenseId={item.id} enabled={allocationEnabled} scopeKey={sessionKey} disabled={locked||!!draft||!!cancelId||exporting} onCommand={c=>void sendAllocation(c)}/>}
         {cancelId===item.id&&<><span className="note">Исключить расход из суммы? Запись останется в истории.</span>
           <button className="btn small" disabled={locked} onClick={()=>void send({kind:'void',id:item.id})}>Подтвердить отмену</button>
           <button className="btn ghost small" disabled={locked} onClick={()=>setCancelId(null)}>Назад</button></>}
