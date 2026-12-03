@@ -11,6 +11,9 @@ import {SosDistantGrantIssuer} from '../services/sosDistantGrantIssuer.ts';
 import {registerSosDistantOfferRoutes} from './sosDistantOfferRoutes.ts';
 import {registerDistantPerformerRoutes} from './sosDistantPerformerRoutes.ts';
 
+import {SosDistantExecutionReadiness,type DistantExecutionPolicy} from '../services/sosDistantExecutionReadiness.ts';
+import {registerSosDistantExecutionRoutes} from './sosDistantExecutionRoutes.ts';
+
 export interface DistantPilotPolicy {
   enabled(q:Queryable):Promise<boolean>;
   // Independently verified and transaction-local evidence. No network or
@@ -24,6 +27,7 @@ export interface DistantPilotOptions {
   schemaReady:boolean;
   availability:DistantExistingAvailability;
   policy:DistantPilotPolicy;
+  executionReview?:DistantExecutionPolicy;
 }
 /** Unmounted candidate. Explicitly isolated, default-off; no new setting,
  * no public issuer and no money/assignment execution. Caller must supply
@@ -50,8 +54,13 @@ export function composeSosDistantPilot(db:Db,options?:DistantPilotOptions){
   const issuer=new SosDistantGrantIssuer(db,{enabled,lockAvailability,
     authorizeIssue:(q,t,quote)=>policy.authorizeIssue(q,t,quote),
     authorizeRevocation:(q,t)=>policy.authorizeRevocation(q,t)});
-  return {store,service,inbox,issuer,register(router:Router){
+  const review=options.executionReview;
+  const readiness=review&&typeof review.paymentMethodAllowed==='function'&&
+    typeof review.verifyCurrentHold==='function'&&typeof review.verifyBookingPolicy==='function'?
+    new SosDistantExecutionReadiness(db,authority,review):null;
+  return {store,service,inbox,issuer,readiness,register(router:Router){
     registerSosDistantOfferRoutes(router,{enabled:true,store});
     registerDistantPerformerRoutes(router,{enabled:true,service,inbox});
+    if(readiness)registerSosDistantExecutionRoutes(router,{enabled:true,readiness});
   }};
 }
