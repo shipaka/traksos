@@ -16,6 +16,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -57,7 +58,7 @@ private fun valueText(v:Double?)=v?.let{String.format(Locale.ROOT,"%.2f",it)}?:"
 
 @Composable
 private fun MiniParameterPlot(graph:MiniParameterGraph,samples:List<MiniParameterSample>){
-    val numbers=samples.flatMap{r->graph.channels.mapNotNull{r.values[it.id]?.takeIf{v->v.isFinite()}}}
+    val numbers=samples.flatMap{r->graph.channels.mapNotNull{MiniParameterContinuity.plotValue(r,it.id)}}
     val lower=numbers.minOrNull()?:0.0
     val upper=numbers.maxOrNull()?:1.0
     val padding=max((upper-lower)*0.12,max(abs(upper)*0.005,0.01))
@@ -65,6 +66,7 @@ private fun MiniParameterPlot(graph:MiniParameterGraph,samples:List<MiniParamete
     val from=samples.firstOrNull()?.elapsedMs?:0L
     val to=max(from+1000L,samples.lastOrNull()?.elapsedMs?:1000L)
     val grid=MaterialTheme.colorScheme.outlineVariant
+    val lossColor=MaterialTheme.colorScheme.error
     Card(Modifier.fillMaxWidth()){
         Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
             Text(graph.title,fontWeight=FontWeight.Bold)
@@ -93,14 +95,18 @@ private fun MiniParameterPlot(graph:MiniParameterGraph,samples:List<MiniParamete
                             val color=plotColors[index%plotColors.size]
                             var prev:MiniParameterSample?=null
                             samples.forEach{row->
-                                val v=row.values[c.id]?.takeIf{it.isFinite()}
+                                val v=MiniParameterContinuity.plotValue(row,c.id)
                                 val old=prev
-                                val before=old?.values?.get(c.id)?.takeIf{it.isFinite()}
+                                val before=old?.let{MiniParameterContinuity.plotValue(it,c.id)}
                                 if(v!=null){
                                     val p=pt(row.elapsedMs,v)
-                                    if(old!=null && before!=null && row.elapsedMs-old.elapsedMs<=1500)
-                                        drawLine(color,pt(old.elapsedMs,before),p,2.dp.toPx())
-                                    drawCircle(color,2.dp.toPx(),p)
+                                    val lost=row.quality!=MiniSampleQuality.AVAILABLE
+                                    if(old!=null && before!=null && row.elapsedMs-old.elapsedMs<=1500){
+                                        val interrupted=lost || old.quality!=MiniSampleQuality.AVAILABLE
+                                        drawLine(if(interrupted)lossColor else color,pt(old.elapsedMs,before),p,2.dp.toPx(),
+                                            pathEffect=if(interrupted)PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(),4.dp.toPx())) else null)
+                                    }
+                                    drawCircle(if(lost)lossColor else color,2.dp.toPx(),p)
                                 }
                                 prev=row
                             }
@@ -113,11 +119,15 @@ private fun MiniParameterPlot(graph:MiniParameterGraph,samples:List<MiniParamete
                     Text("+"+(to/1000)+" с",style=MaterialTheme.typography.labelSmall)
                 }
             }
+            if(samples.any{it.quality!=MiniSampleQuality.AVAILABLE})Text("* Красный пунктир / 0* — нет связи, не измерение.",color=lossColor,style=MaterialTheme.typography.bodySmall)
             graph.channels.forEachIndexed{i,c->
                 Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(6.dp)){
                     Canvas(Modifier.size(12.dp)){drawCircle(plotColors[i%plotColors.size])}
                     Text(c.title,modifier=Modifier.weight(1f),style=MaterialTheme.typography.bodyMedium)
-                    Text(valueText(samples.lastOrNull()?.values?.get(c.id))+" "+c.unit,fontWeight=FontWeight.SemiBold)
+                    val latest=samples.lastOrNull()
+                    if(latest!=null && latest.quality!=MiniSampleQuality.AVAILABLE)
+                        Text("0* "+c.unit,color=lossColor,fontWeight=FontWeight.SemiBold)
+                    else Text(valueText(latest?.values?.get(c.id))+" "+c.unit,fontWeight=FontWeight.SemiBold)
                 }
             }
         }
@@ -136,6 +146,8 @@ internal fun MiniParameterWorkspace(system:TruckSystem,onDemoChange:(Boolean)->U
     var expanded by remember(system){mutableStateOf(groups.firstOrNull()?.title)}
     var showPicker by remember{mutableStateOf(false)}
     var demo by remember(system){mutableStateOf(false)}
+    var demoLostAt by remember(system){mutableStateOf<Long?>(null)}
+    var demoQuality by remember(system){mutableStateOf(MiniSampleQuality.AVAILABLE)}
     var preview by remember(system){mutableStateOf(emptyList<MiniParameterSample>())}
     var recording by remember(system){mutableStateOf<MiniParameterRecorder?>(null)}
     var captureRows by remember(system){mutableStateOf(emptyList<MiniParameterSample>())}
@@ -169,6 +181,8 @@ internal fun MiniParameterWorkspace(system:TruckSystem,onDemoChange:(Boolean)->U
             if(event==Lifecycle.Event.ON_STOP){
                 stop()
                 demo=false
+                demoLostAt=null
+                demoQuality=MiniSampleQuality.AVAILABLE
             }
         }
         lifecycle?.addObserver(observer)
@@ -183,17 +197,23 @@ internal fun MiniParameterWorkspace(system:TruckSystem,onDemoChange:(Boolean)->U
         if(!demo)return@LaunchedEffect
         val start=SystemClock.elapsedRealtime()
         preview=emptyList()
+        demoLostAt=null
+        demoQuality=MiniSampleQuality.AVAILABLE
         while(true){
             val now=SystemClock.elapsedRealtime()
             val relative=now-start
             val wall=System.currentTimeMillis()
-            val values=MiniParameterDemo.values(allChannels,relative)
-            preview=(preview+MiniParameterSample(relative,wall,values)).takeLast(60)
+            val quality=MiniParameterContinuity.demoQuality(now,demoLostAt)
+            demoQuality=quality
+            if(quality==MiniSampleQuality.AVAILABLE)demoLostAt=null
+            val values=if(quality==MiniSampleQuality.AVAILABLE)MiniParameterDemo.values(allChannels,relative)
+                else emptyMap<String,Double?>()
+            preview=(preview+MiniParameterSample(relative,wall,values,quality)).takeLast(60)
             recording?.let{r->
                 val t=now-recordStart
                 elapsed=min(r.durationSeconds,(t/1000).toInt())
                 if(t>=r.durationSeconds*1000L)stop()
-                else if(r.accept(t,wall,values))captureRows=r.snapshot()
+                else if(r.accept(t,wall,values,quality))captureRows=r.snapshot()
             }
             delay(1000L)
         }
@@ -211,7 +231,15 @@ internal fun MiniParameterWorkspace(system:TruckSystem,onDemoChange:(Boolean)->U
             Text("Демо графиков",fontWeight=FontWeight.Bold)
             Text("Искусственные значения, не с автомобиля",style=MaterialTheme.typography.bodySmall)
         }
-        Switch(checked=demo,onCheckedChange={v->demo=v;showCapture=false;if(!v)preview=emptyList()},enabled=recording==null)
+        Switch(checked=demo,onCheckedChange={v->demo=v;showCapture=false;if(!v){preview=emptyList();demoLostAt=null;demoQuality=MiniSampleQuality.AVAILABLE}},enabled=recording==null)
+    }
+    if(demo){
+        Text(when(demoQuality){
+            MiniSampleQuality.AVAILABLE -> "ДЕМО: поток данных"
+            MiniSampleQuality.LINK_LOST -> "ДЕМО: обрыв · экран и запись сохранены"
+            MiniSampleQuality.RECONNECTING -> "ДЕМО: восстановление потока…"
+        },color=if(demoQuality==MiniSampleQuality.AVAILABLE)MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.error)
+        OutlinedButton(onClick={demoLostAt=SystemClock.elapsedRealtime();demoQuality=MiniSampleQuality.LINK_LOST},enabled=demoLostAt==null,modifier=Modifier.fillMaxWidth()){Text("ДЕМО: проверить обрыв на 5 с")}
     }
     OutlinedButton(onClick={showPicker=!showPicker},enabled=recording==null,modifier=Modifier.fillMaxWidth()){
         Text((if(showPicker)"Скрыть выбор" else "Выбрать графики")+" · "+selected.size+" / 6")
@@ -251,7 +279,7 @@ internal fun MiniParameterWorkspace(system:TruckSystem,onDemoChange:(Boolean)->U
                     val r=MiniParameterRecorder(MiniParameterOrigin.DEMO,system,channels,duration)
                     val now=SystemClock.elapsedRealtime()
                     recordStart=now
-                    r.accept(0L,System.currentTimeMillis(),preview.lastOrNull()?.values.orEmpty())
+                    r.accept(0L,System.currentTimeMillis(),preview.lastOrNull()?.values.orEmpty(),demoQuality)
                     recording=r;captureRows=r.snapshot();finished=null;saved=null;message="";showCapture=true
                     elapsed=0;showPicker=false;onRecordingChange(true)
                 },enabled=demo && preview.isNotEmpty() && selected.isNotEmpty() && (finished==null || saved!=null || finished?.samples?.isEmpty()==true),modifier=Modifier.fillMaxWidth()){
