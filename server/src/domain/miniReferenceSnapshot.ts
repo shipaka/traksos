@@ -6,7 +6,7 @@ export const MINI_REFERENCE_MAX_BYTES = 32 * 1024 * 1024;
 const MAX_ROWS = 100000;
 const FORMATS = new Set([
   'spn_fmi','literal','spn_component_only','manufacturer_spn_fmi','manufacturer_display_code',
-  'blink','observed_report_mid_code','manufacturer_fc_spn_fmi','extended_dtc_spn_fmi',
+  'blink','observed_report_mid_code','observed_autocom_report_code','manufacturer_fc_spn_fmi','extended_dtc_spn_fmi',
   'manufacturer_dtc_spn_fmi','sid_fmi','internal_hex','display_alarm','heater_can_code','heater_lin_code',
   'display_reference','display_reference_partial','display_component_only','display_fault_type_only',
 ]);
@@ -42,7 +42,7 @@ function sourceUrl(value: unknown): string {
   if(url.protocol!=='https:' || !url.hostname || url.username || url.password) fail('source must use HTTPS without credentials');
   return s; // provenance link only; never fetch URLs from a snapshot.
 }
-const NO_REPAIR_FORMATS=new Set(['spn_component_only','display_component_only','display_fault_type_only','display_reference_partial','observed_report_mid_code']);
+const NO_REPAIR_FORMATS=new Set(['spn_component_only','display_component_only','display_fault_type_only','display_reference_partial','observed_report_mid_code','observed_autocom_report_code']);
 function stringList(value:unknown,label:string,min:number,max:number):readonly string[]{
   if(!Array.isArray(value)||value.length<min||value.length>max)fail('invalid '+label+' count');
   return Object.freeze(value.map(v=>bounded(v,4096,label,true)));

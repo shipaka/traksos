@@ -14,3 +14,10 @@ test('coverage distinguishes missing eligible instructions from partial rows',()
   assert.equal(c.missingMeasurements,2);assert.equal(c.missingWiring,3);assert.equal(c.reviewed,1);
   assert.equal(c.families.length,2);
 });
+
+test('Autocom report references are not eligible repair gaps',()=>{
+  const observed={...base,family:'bulletin:DAF_XF105_AUTOCOM_EBS',format:'observed_autocom_report_code'};
+  const snapshot=parseMiniReferenceSnapshot(Buffer.from(JSON.stringify({schema:2,publication:'research_only',rowCount:1,rows:[observed]})));
+  const c=summarizeMiniRepairCoverage(snapshot);
+  assert.equal(c.total,1);assert.equal(c.partialOrObserved,1);assert.equal(c.eligible,0);assert.equal(c.missingRepair,0);
+});

@@ -6,6 +6,20 @@ enum class BulletinFamily(val title: String, val scope: String) {
     VOLVO_US17_US20("Volvo SCR US17–US20","Северная Америка, экологические исполнения US17–US20."),
     VOLVO_ISHIFT_CD("Volvo I-Shift C/D","Североамериканский бюллетень 431-001, 11.2016; смешанные поколения C/D."),
     PACCAR_MX_NA("PACCAR MX-11 / MX-13","Бюллетень Kenworth E153, 2016, североамериканская комплектация; не переносить автоматически на DAF."),
+    VOLVO_ISHIFT_2009_NA("Volvo I-Shift MID 130 — PV776-88946390","Volvo North America, руководство 10.2009, частичный пакет стр. 10–16 и 59. Только исходные MID/PID/SID/FMI, не универсальные SPN. Пороги питания PID 158 относятся к 12 В."),
+    VOLVO_SELECTOR_2009_NA("Volvo селектор MID 223 — PV776-88946390","Volvo North America, руководство 10.2009, стр. 56–60. Только исходные MID/PSID/SID/FMI. Не переносить на другой селектор."),
+    DAF_XF105_AUTOCOM_ENGINE("DAF XF 105 2011 — Двигатель (отчёт Autocom)","Наблюдавшийся код из публичного отчёта CDP+ 2020.23 от 12.04.2022. Не заводская таблица, точная ревизия ЭБУ неизвестна. Не переносить на другие модели и блоки."),
+    DAF_XF105_AUTOCOM_EBS("DAF XF 105 2011 — EBS (отчёт Autocom)","Наблюдавшийся код из публичного отчёта CDP+ 2020.23 от 12.04.2022. Не заводская таблица, точная ревизия ЭБУ неизвестна. Не переносить на другие модели и блоки."),
+    DAF_XF105_AUTOCOM_CDS3("DAF XF 105 2011 — CDS3 (отчёт Autocom)","Наблюдавшийся код из публичного отчёта CDP+ 2020.23 от 12.04.2022. Не заводская таблица, точная ревизия ЭБУ неизвестна. Не переносить на другие модели и блоки."),
+    DAF_XF105_AUTOCOM_VDO("DAF XF 105 2011 — Тахограф Continental VDO (отчёт Autocom)","Наблюдавшийся код из публичного отчёта CDP+ 2020.23 от 12.04.2022. Не заводская таблица, точная ревизия ЭБУ неизвестна. Не переносить на другие модели и блоки."),
+    DAF_XF105_AUTOCOM_STONERIDGE("DAF XF 105 2011 — Тахограф Stoneridge (отчёт Autocom)","Наблюдавшийся код из публичного отчёта CDP+ 2020.23 от 12.04.2022. Не заводская таблица, точная ревизия ЭБУ неизвестна. Не переносить на другие модели и блоки."),
+    DAF_XF105_AUTOCOM_VIC3("DAF XF 105 2011 — VIC-3 (отчёт Autocom)","Наблюдавшийся код из публичного отчёта CDP+ 2020.23 от 12.04.2022. Не заводская таблица, точная ревизия ЭБУ неизвестна. Не переносить на другие модели и блоки."),
+    VOLVO_VECU_2007_NA("Volvo VECU MID 144 — PV776-88948891","Руководство Volvo North America, дата выпуска от 01.2007, сведения по 01.2010. Полный MID/PID/PPID/SID/PSID/FMI. Не переносить на FH/FM, Renault, новые VECU или универсальные SPN. Пороги — условия записи DTC, не общие нормы."),
+    VOLVO_VN_MID140_FSB381014("Volvo VN MID 140 — FSB 381-014","Североамериканские VN с Cummins, выпуск 01.01.2013–27.07.2015. Бюллетень 07.2015. Сверить VIN и программное обеспечение; не распространять на все MID 140."),
+    WABCO_EAP_MM1696("WABCO EAP / ECAD — MM1696","Североамериканское руководство MM1696, 10.2018, стр. 14–18. EAP — функция управления пневмосистемой, не обязательно отдельный ЭБУ. Сверить осушитель, контроллер и схему; не переносить на другие APM/ECAS."),
+    WABCO_ONGUARD_MM1306("WABCO OnGuard / OnGuardACTIVE — MM1306","Североамериканское руководство MM1306, 08.2018, таблица B, стр. 13–22. Проверить номер радара, версию ПО и применимость именно таблицы B; не ранняя версия USO 1. Не переносить на другие радары, 24 В или прицепы."),
+    PACCAR_TX_T024("PACCAR TX-12/TX-18 — T024","Kenworth/Peterbilt Северная Америка, MY2025–2026, контроллер A5, TCM R5.5; бюллетень T024, редакция 15.06.2026. Сверить VIN, дату выпуска и версию ПО. Не DAF/ZF."),
+    DETROIT_ACM3_24CSA08("Detroit ACM3 — 24CSA-08","Североамериканские грузовики MY2025, выпущенные в 2024, ACM3 SW 10.54.3.0; бюллетень апреля 2024. Не европейский Actros."),
     DETROIT_ACM_EPA10("Detroit ACM EPA10","Североамериканское исполнение EPA10; не европейский Actros."),
     DETROIT_MCM_GHG17("Detroit MCM GHG17","Североамериканская тяжёлая платформа GHG17."),
     DETROIT_CPC_GHG17("Detroit CPC GHG17","Североамериканская тяжёлая платформа GHG17."),
@@ -21,7 +35,7 @@ enum class BulletinFamily(val title: String, val scope: String) {
     YAMZ_EDC17_CAN("ЯМЗ-534 — EDC17, сеть CAN","Вторичный справочник; сверить ПО и точную комплектацию. U-код + SPN/FMI, не EDC7."),
     MB_LEGACY_GS("Mercedes-Benz GS/EPS — старый формат","Предварительная таблица Actros/Axor/Atego; только четырёхзначный код блока GS. Не переносить на PowerShift/TСM новых поколений без заводской сверки."),
     CUMMINS_J1939_IK1200101("Cummins B6.7 / L9 / X15 / ISX — IK1200101","Ред. 19, 03.07.2024, перечисленные исполнения EPA 2010/2013/2017/2021/2024 и Euro 4/5. Требуется SA 0, полный SPN/FMI."),
-    ALLISON_3000_4000_GEN5_6("Allison 3000/4000 — 5/6 поколения","OM8491EN, таблица 6-2, стр. 119–124; P/C-коды. Проверять комплектацию и поколение управления, не переносить на WTEC III или 1000/2000."),
+    ALLISON_3000_4000_GEN5_6("Allison 3000/4000 — 5/6 поколения","OM8491EN, таблица 6-2, стр. 119–131; P/C/U-коды. Проверять комплектацию и поколение управления, не переносить на WTEC III или 1000/2000."),
     DAF_AS_TRONIC_DAVIE_XD("DAF / ZF AS Tronic — DAVIE XD","Копия DAVIE XD, © 200438, раздел AS Tronic, стр. 1-2–1-13. Только исходные номера из таблицы; не SPN/FMI без подтверждения. Не TraXon или MAN."),
     DAF_ZF_INTARDER_EST42("DAF / ZF Intarder EST42 — DAVIE XD","Копия DAVIE XD, © 200438, раздел 15, стр. 1-2–1-6. Полный составной код с дефисом; не универсальный SPN/FMI."),
     MAN_STONERIDGE_BASELINE_HIGHLINE("MAN Stoneridge Baseline/Highline","Вторичный справочник техцентра. SPN на панели в пятизначном формате + FMI; не переносить значения FMI на другие ЭБУ или версии ПО."),
@@ -63,6 +77,13 @@ object TruckBulletinCatalog {
     private const val WEICHAI="https://createk-center.ru/skhemy/shacman/kody-dvigatel-weichai"
     private const val SINOTRUK="https://www.cphtc.com/en/sys-nd/1585.html"
     val entries=listOf(
+        TruckBulletinCode(BulletinFamily.PACCAR_TX_T024,"FC 215 SPN 37 FMI 0","Датчик давления воздуха на входе КПП. Для указанной версии TCM проверить применимость T024 и обратиться к заводской процедуре; код не доказывает неисправность самого датчика.","https://static.nhtsa.gov/odi/tsbs/2026/MC-11033925-0001.pdf"),
+        TruckBulletinCode(BulletinFamily.PACCAR_TX_T024,"FC 215 SPN 37 FMI 1","Датчик давления воздуха на входе КПП. Для указанной версии TCM проверить применимость T024 и обратиться к заводской процедуре; код не доказывает неисправность самого датчика.","https://static.nhtsa.gov/odi/tsbs/2026/MC-11033925-0001.pdf"),
+        TruckBulletinCode(BulletinFamily.PACCAR_TX_T024,"FC 215 SPN 37 FMI 2","Датчик давления воздуха на входе КПП. Для указанной версии TCM проверить применимость T024 и обратиться к заводской процедуре; код не доказывает неисправность самого датчика.","https://static.nhtsa.gov/odi/tsbs/2026/MC-11033925-0001.pdf"),
+        TruckBulletinCode(BulletinFamily.PACCAR_TX_T024,"FC 215 SPN 37 FMI 10","Датчик давления воздуха на входе КПП. Для указанной версии TCM проверить применимость T024 и обратиться к заводской процедуре; код не доказывает неисправность самого датчика.","https://static.nhtsa.gov/odi/tsbs/2026/MC-11033925-0001.pdf"),
+        TruckBulletinCode(BulletinFamily.PACCAR_TX_T024,"FC 215 SPN 37 FMI 18","Датчик давления воздуха на входе КПП. Для указанной версии TCM проверить применимость T024 и обратиться к заводской процедуре; код не доказывает неисправность самого датчика.","https://static.nhtsa.gov/odi/tsbs/2026/MC-11033925-0001.pdf"),
+        TruckBulletinCode(BulletinFamily.PACCAR_TX_T024,"FC 215 SPN 37 FMI 21","Датчик давления воздуха на входе КПП. Для указанной версии TCM проверить применимость T024 и обратиться к заводской процедуре; код не доказывает неисправность самого датчика.","https://static.nhtsa.gov/odi/tsbs/2026/MC-11033925-0001.pdf"),
+        TruckBulletinCode(BulletinFamily.DETROIT_ACM3_24CSA08,"SPN 3711 FMI 31","Низкая температура на входе DOC. Для SW 10.54.3.0 возможна чрезмерная частота проверки программой; сверить заводскую диагностику до замены компонентов.","https://static.nhtsa.gov/odi/tsbs/2024/MC-10253854-0001.pdf"),
         TruckBulletinCode(BulletinFamily.VOLVO_US17_US20,"P207F-00","Контроль качества реагента DEF.",VOLVO_SCR),
         TruckBulletinCode(BulletinFamily.VOLVO_US17_US20,"P20EE-00","Недостаточная эффективность снижения NOx катализатором SCR, ряд 1.",VOLVO_SCR),
         TruckBulletinCode(BulletinFamily.VOLVO_ISHIFT_CD,"MID 130 PID 160 FMI 1","Несогласованные частоты вращения главного и промежуточного валов и скорость автомобиля; возможна несовместимость компонентов C/D.",VOLVO_TRANS),
@@ -593,7 +614,7 @@ object TruckBulletinCatalog {
         TruckBulletinCode(BulletinFamily.MB_LEGACY_GS,"4442","Ход сцепления: КЗ на плюс","https://procarmanuals.com/mercedes-actros-gs-fault-codes"),
         TruckBulletinCode(BulletinFamily.MB_LEGACY_GS,"4443","Ход сцепления: сбой датчика","https://procarmanuals.com/mercedes-actros-gs-fault-codes"),
         TruckBulletinCode(BulletinFamily.MB_LEGACY_GS,"4444","Ход сцепления: вне допуска","https://procarmanuals.com/mercedes-actros-gs-fault-codes")
-    ) + CumminsAllisonReference.bulletinEntries + DafLegacyZfReference.entries + ManDafBodyBrakeReference.entries + ManZbrDafDmciReference.entries + ManEdcFfrReference.entries + IvecoRenaultReference.entries + DongfengCumminsChinaIvReference.entries + WeichaiReferenceExpansion.entries + ChineseExtendedDtcReference.entries + ChineseYuchaiEcasFastReference.entries + ChineseShacmanBrakeReference.entries + ChineseShacmanElectronicsReference.entries
+    ) + CumminsAllisonReference.bulletinEntries + DafLegacyZfReference.entries + ManDafBodyBrakeReference.entries + ManZbrDafDmciReference.entries + ManEdcFfrReference.entries + IvecoRenaultReference.entries + DongfengCumminsChinaIvReference.entries + WeichaiReferenceExpansion.entries + ChineseExtendedDtcReference.entries + ChineseYuchaiEcasFastReference.entries + ChineseShacmanBrakeReference.entries + ChineseShacmanElectronicsReference.entries + WabcoAirRadarReference.entries + VolvoVecuReference.entries + VolvoDafAutocomReference.entries
     init { require(entries.distinctBy{it.family to it.code}.size==entries.size) }
     // Preserve all code components. No conversion of P-code suffixes or MID/PID to SPN.
     fun lookup(family: BulletinFamily,input: String): TruckBulletinCode? {

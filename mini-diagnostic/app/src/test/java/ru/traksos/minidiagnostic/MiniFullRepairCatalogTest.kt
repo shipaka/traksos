@@ -11,7 +11,13 @@ class MiniFullRepairCatalogTest {
             assertTrue(help!!.checks.isNotEmpty())
         }
         TruckBulletinCatalog.entries.forEach{r->
-            assertNotNull(r.family.name+" "+r.code,MiniFullRepairCatalog.bulletin(r.family,r.code))
+            val help=MiniFullRepairCatalog.bulletin(r.family,r.code)
+            if(TruckReferenceExport.bulletinFormat(r.family)=="observed_autocom_report_code"){
+                assertNull(help)
+                assertNull(MiniRepairKey.bulletin(r.family,r.code))
+                val row=TruckReferenceExportRow("bulletin:"+r.family.name,"observed_autocom_report_code",r.code,r.description,r.source,r.family.scope)
+                assertNull(MiniRepairSnapshotBridge.forRow(row))
+            }else assertNotNull(r.family.name+" "+r.code,help)
         }
     }
     @Test fun everyExactLegacyDisplayRowHasOrientation(){

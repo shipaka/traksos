@@ -3,7 +3,7 @@ package ru.traksos.minidiagnostic
 // Exact namespace, wire/display format and code; no fuzzy cross-ECU lookup.
 internal data class MiniRepairKey(val family:String,val format:String,val code:String){
     companion object{
-        val partial=setOf("spn_component_only","display_component_only","display_fault_type_only","display_reference_partial","observed_report_mid_code")
+        val partial=setOf("spn_component_only","display_component_only","display_fault_type_only","display_reference_partial","observed_report_mid_code","observed_autocom_report_code")
         fun truck(f:TruckVendorFamily,spn:Int,fmi:Int,sid:Int?)=MiniRepairKey("vendor:"+f.name,"spn_fmi",
             "SPN $spn FMI $fmi"+(sid?.let{" SID $it"}?:""))
         fun bulletin(f:BulletinFamily,code:String):MiniRepairKey?{

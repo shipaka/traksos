@@ -1,0 +1,21 @@
+# Autocom: checksum hypotheses and historical CDP+ hardware verification — 03.12.2026
+
+Scope: independent interoperability research, no active vehicle I/O, no newly enabled commands, no database changes. Continuation of PR 473.
+
+## Historical primary-source hardware specification
+
+https://carmod.ru/docs/Autocom/autocom_info.pdf — manufacturer-branded Russian catalogue, historical distribution copy. Visually inspected PDF pages 2, 3, 7 and 8 (1-based). Page 7 specifies original CDP+: multiplexer, two HS CAN interfaces ISO 11898-2, SW CAN SAE J2411, K/L ISO 9141-2, VPW/PWM J1850, RS485/J1708, additional TTL interface; USB type B, Bluetooth 2.1+EDR, detachable 26-pin adapter cable and J1962 plug, microSD, nominal supply range 6–36 V, 500 mA, operating temperature -20 to +70 C. Historical brochure claims TRUCKS coverage from 1995 across 37 makes (including buses/trailers). This is not a current vehicle compatibility list and not the coverage of TrakSOS. Physical interfaces do not establish firmware commands, logical protocol support or pin switching for an individual ECU. No assumed compatibility for third-party CDP+ clones. Original CDP+ supports J1708 electrically according to brochure, so a separate adapter is not automatically needed; confirm implementation on the actual unit. Trailer ISO11992 physical interface/converter remains separate.
+
+Current https://autocom.se/en/manual/hardware distinguishes ICON from CLASSIC; do not transfer ICON features, hardware or firmware to CDP+. https://autocom.se/en/manual/software documents system identification/scan and COM port test via search, USB/BT or Bluetooth. These official functional descriptions are not a public VCI command specification.
+
+## Checksum audit
+
+Source https://github.com/smooker/obd/blob/main/ANALYSE.md (blob dac6dba9838e595f840d238fc774d6e42d4bd52c), April 14 full example of *668 with candidate suffix 1A_87. Compare https://github.com/smooker/obd/blob/main/HOWTO.md and prior C client audit. Earlier *606 description suggests final two ASCII hex digits; later full example has no separately identified checksum. Do not treat either hypothesis as established. The two bytes of *668 might not be a checksum at all.
+
+Executed independent JS calculation on exact published *668 example (offline). Tested five ASCII byte representations: full body without candidate suffix or CR; without initial star; with trailing underscore; without star/underscores; arguments only. Six CRC16 algorithms (ARC, MODBUS, CCITT-FALSE, XMODEM, X25, KERMIT) plus 16-bit byte sum. 35 algorithm/representation combinations, each compared in both byte orders = 70 comparisons, zero matches. For the full ASCII body, results respectively 3847, 295F, 981E, FE59, 96EF, 8B76, 0D6C (hex). This excludes only tested hypotheses for that example; not other encodings, field widths, initial states, covered subsets, trailers or algorithms. One observation cannot establish an algorithm. Do not change bitrate/address and keep old suffix. No inferred sequence for use on a vehicle.
+
+Implemented tools/autocom_checksum_audit.py to reproduce these hypotheses offline from a private file of distinct CR-stripped complete observed *668 ASCII frames. It outputs candidate names/counts only, never raw payloads or generated commands. No I/O to hardware, no inferred checksum authority. Test file covers standard check vectors, public example, synthetic input and invalid/duplicate samples. Python tests and CI not executed in this stage. No APK modifications.
+
+## Next evidence
+
+Collect several distinct complete *668 examples from the same authorized VCI/HW/FW and isolated simulator using licensed diagnostics. Change only documented setup variables using the reference tool; compare transport captures, independent vehicle-side frames and known test results. Preserve original bytes, endpoints and timing in private storage; don't generate trial checksum commands or brute-force relay routes on hardware. Test candidate algorithms on independent held-out captures before any controlled read-only integration. Continue examining whether suffix fields have independent semantics. Need a real truck/trailer read-only capture and known VCI revision. No changes to main.
