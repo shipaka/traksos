@@ -17,6 +17,10 @@ internal object MiniLicenseDeviceKey {
     private val hex=Regex("[0-9a-f]{64}")
     data class Proof(val publicSpki:String,val signature:String)
     private fun store()=KeyStore.getInstance("AndroidKeyStore").apply{load(null)}
+    @Synchronized fun fingerprint():String?=runCatching{
+        val entry=store().getEntry(ALIAS,null) as? KeyStore.PrivateKeyEntry ?:return null
+        MessageDigest.getInstance("SHA-256").digest(entry.certificate.publicKey.encoded).joinToString(""){ "%02x".format(java.util.Locale.ROOT,it.toInt() and 255) }
+    }.getOrNull()
     @Synchronized fun proof(accountId:String,challengeId:String,nonce:String,purpose:String,expiresAt:Long):Proof{
         require(uuid.matches(accountId)&&uuid.matches(challengeId)&&hex.matches(nonce)&&
             purpose in setOf("ACTIVATE","RENEW","RECOVER")&&expiresAt>0)

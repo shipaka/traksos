@@ -55,7 +55,7 @@ class MainActivity : ComponentActivity() {
                     LaunchedEffect(Unit){
                         if(!startupReady){ delay(3500L); startupReady=true }
                     }
-                    if(startupReady) AutocomHome { MiniApp() } else Splash()
+                    if(startupReady) MiniFounderGate { AutocomHome { MiniApp() } } else Splash()
                 }
             }
         }
