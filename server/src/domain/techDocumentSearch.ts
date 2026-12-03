@@ -72,12 +72,13 @@ const score:Record<DocumentMatch,number>={candidate:0,unknown:1,reference:2};
  * All rows are links/references; even a model candidate is not verified fit.
  * reviewedOn is a catalog review date, not the manufacturer's revision date.
  * Caller must revalidate current actor and source rights before disclosure. */
-export function searchTechDocuments(roles:readonly string[],q:DocumentQuery){
+export function searchTechDocuments(roles:readonly string[],q:DocumentQuery,authorizedIds?:ReadonlySet<string>){
   validate(q);
   if(!techBaseAudience(roles).includes(q.audience))throw Error('document_audience_forbidden');
   const matches:DocumentSearchRow[]=[];
   const words=q.words?tokens(q.words):[];
   for(const d of techBaseForRoles(roles,q.audience)){
+    if(authorizedIds!==undefined&&!authorizedIds.has(d.id))continue;
     if(q.system&&!exact(d.system,q.system))continue;
     if(q.unit&&!([d.componentMake??'',...d.models].some(m=>exact(m,q.unit))))continue;
     const hay=normalizeAlias([d.title,d.system,d.source,d.vehicleMake,d.componentMake,...d.models].join(' '));
