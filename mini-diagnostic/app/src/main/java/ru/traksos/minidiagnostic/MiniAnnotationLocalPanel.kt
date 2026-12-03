@@ -27,6 +27,9 @@ private fun localLabel(code:MiniLocalCode)=when(code){
     MiniLocalCode.CONFLICT->"Конфликт идентификатора операции. Требуется сверка."
     MiniLocalCode.CAPACITY->"Локальная очередь заполнена"
     MiniLocalCode.STORAGE_FAILURE->"Сохранение не подтверждено. Не удаляйте исходные данные."
+    MiniLocalCode.DRAFT_SAVED->"Черновик сохранён в защищённом хранилище. В очередь отправки не добавлен."
+    MiniLocalCode.DRAFT_DISCARDED->"Черновик удалён с устройства."
+    MiniLocalCode.NO_DRAFT->"Черновик отсутствует. Это не подтверждение отправки."
 }
 
 // Candidate slot only. Host must supply a real private report/account and
@@ -57,13 +60,20 @@ internal fun MiniAnnotationLocalPanel(accountId:String,reportId:String,enabled:B
         DisposableEffect(Unit){
             onDispose{alive.set(false);photos.forEach{it.bytes.fill(0)}}
         }
+        fun clearEditor(){
+            photos.forEach{it.bytes.fill(0)};photos.clear();comment=""
+            operation=UUID.randomUUID().toString();observedAt=System.currentTimeMillis();frozen=false
+        }
         fun refresh(){
             if(busy||!visible())return
             busy=true
             scope.launch{
                 try{
                     val r=withContext(Dispatchers.IO){capture.status(accountId,reportId)}
-                    if(visible()){result=r;message=localLabel(r.code);enrolled=r.observed}
+                    if(visible()){
+                        if(r.savedDraft?.operationId==operation)clearEditor()
+                        result=r;message=localLabel(r.code);enrolled=r.observed
+                    }
                 }finally{busy=false}
             }
         }
@@ -103,7 +113,37 @@ internal fun MiniAnnotationLocalPanel(accountId:String,reportId:String,enabled:B
                     }){Text("Настроить защищённое хранилище")}
                 }
                 val ready=enrolled&&r?.code !in setOf(MiniLocalCode.NOT_ENROLLED,MiniLocalCode.INACTIVE,MiniLocalCode.WRONG_REPORT)
-                if(ready){
+                if(ready&&r?.anotherDraftExists==true)Text("В другом отчёте уже есть сохранённый черновик. Откройте тот отчёт.")
+                val saved=r?.savedDraft
+                if(ready&&saved!=null){
+                    Text("Восстановленный черновик",style=MaterialTheme.typography.titleSmall)
+                    saved.comment?.let{Text(it)}
+                    Text("Оригиналы фото: "+saved.photos.size+". В очередь отправки ещё не добавлен.")
+                    var confirmDiscard by remember(saved.operationId){mutableStateOf(false)}
+                    if(confirmDiscard)AlertDialog(onDismissRequest={confirmDiscard=false},
+                        title={Text("Удалить сохранённый черновик?")},text={Text("Комментарий и локальные копии фото будут удалены. Исходный диагностический отчёт не изменится.")},
+                        confirmButton={TextButton(onClick={
+                            confirmDiscard=false;busy=true;scope.launch{
+                                try{
+                                    val next=withContext(Dispatchers.IO){capture.discardDraft(accountId,reportId,saved.operationId)}
+                                    if(visible()){result=next;enrolled=next.observed;message=localLabel(next.code)}
+                                }finally{busy=false}
+                            }
+                        }){Text("Удалить")}},dismissButton={TextButton(onClick={confirmDiscard=false}){Text("Отмена")}})
+                    Button(enabled=!busy,onClick={
+                        busy=true;scope.launch{
+                            try{
+                                val next=withContext(Dispatchers.IO){capture.promoteDraft(accountId,reportId,saved.operationId)}
+                                if(visible()){
+                                    result=next;enrolled=next.observed;message=localLabel(next.code)
+                                    if(next.code==MiniLocalCode.QUEUED)latestQueued()
+                                }
+                            }finally{busy=false}
+                        }
+                    }){Text("Добавить в очередь отправки")}
+                    TextButton(enabled=!busy,onClick={confirmDiscard=true}){Text("Удалить черновик")}
+                }
+                if(ready&&saved==null&&r?.anotherDraftExists!=true){
                     OutlinedTextField(comment,{if(it.length<=2000)comment=it},enabled=!busy&&!frozen,
                         label={Text("Комментарий")},modifier=Modifier.fillMaxWidth(),minLines=2,maxLines=5)
                     Text("Фото: ${photos.size}/5. Оригиналы, без сжатия.")
@@ -123,13 +163,11 @@ internal fun MiniAnnotationLocalPanel(accountId:String,reportId:String,enabled:B
                         frozen=true;busy=true
                         scope.launch{
                             try{
-                                val next=withContext(Dispatchers.IO){capture.enqueue(accountId,reportId,op,time,draft,copies)}
+                                val next=withContext(Dispatchers.IO){capture.saveDraft(accountId,reportId,op,time,draft,copies)}
                                 if(visible()){
                                     result=next;message=localLabel(next.code)
-                                    if(next.code in setOf(MiniLocalCode.QUEUED,MiniLocalCode.ALREADY_QUEUED)){
-                                        photos.forEach{it.bytes.fill(0)};photos.clear();comment=""
-                                        operation=UUID.randomUUID().toString();observedAt=System.currentTimeMillis()
-                                        frozen=false;latestQueued()
+                                    if(next.code==MiniLocalCode.DRAFT_SAVED){
+                                        clearEditor()
                                     }else if(next.code in setOf(MiniLocalCode.INVALID,MiniLocalCode.CAPACITY,
                                         MiniLocalCode.NOT_ENROLLED,MiniLocalCode.WRONG_REPORT,MiniLocalCode.INACTIVE)){
                                         frozen=false
@@ -137,7 +175,7 @@ internal fun MiniAnnotationLocalPanel(accountId:String,reportId:String,enabled:B
                                 }
                             }finally{copies.forEach{it.bytes.fill(0)};busy=false}
                         }
-                    }){Text(if(frozen)"Повторить сохранение" else "Сохранить на устройстве")}
+                    }){Text(if(frozen)"Повторить сохранение" else "Сохранить черновик на устройстве")}
                 }
                 if(r!=null&&r.observed){
                     Text("Ожидают обработки для отчёта: ${r.rows.size}. Всего в очереди: ${r.totalPending}.")
