@@ -35,6 +35,17 @@ test('insurer and admin queues count all scoped rows and do not hide older activ
   const active=await get(endpoint);
   assert.equal(active.active,2);assert.equal(active.history,205);
   assert.deepEqual(active.stages,{received:1,preparing:1});
+  assert.equal(active.action,1);assert.equal(active.working,1);
+  assert.equal(active.newRequests,1);assert.equal(active.issued,205);
+  const action=await get(endpoint+'?view=action');
+  assert.deepEqual(action.items.map((x:any)=>x.id),[old]);
+  const working=await get(endpoint+'?view=working');
+  assert.deepEqual(working.items.map((x:any)=>x.id),[preparing]);
+  const combined=await get(endpoint+'?view=all&page=7');
+  assert.equal(combined.items.length,27);
+  assert.ok(combined.items.some((x:any)=>x.id===old));
+  assert.equal((await get(endpoint+'?q='+encodeURIComponent('%'))).active,0);
+  assert.equal((await t.api('GET',staff+'?view=action',undefined,admin.token)).status,400);
   assert.deepEqual(new Set(active.items.map((x:any)=>x.id)),new Set([old,preparing]));
   assert.ok(active.items.every((x:any)=>!('insurance_details' in x)));
   const pages=[];

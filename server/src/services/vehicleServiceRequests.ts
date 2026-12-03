@@ -304,7 +304,7 @@ export class VehicleServiceRequests {
 
   // The new queue contract leaves installed clients' legacy arrays intact.
   // Counts and selected rows are derived from one SQL snapshot, before LIMIT.
-  async insurerPage(user:AuthUser,view:'active'|'history',page:number,search='') {
+  async insurerPage(user:AuthUser,view:'active'|'history'|'action'|'working'|'all',page:number,search='') {
     if(!user.roles?.includes('insurer'))throw forbidden('Нет доступа');
     return this.serviceQueuePage(user,false,'insurance',view,page,search);
   }
@@ -315,33 +315,38 @@ export class VehicleServiceRequests {
   }
 
   private async serviceQueuePage(user:AuthUser,staff:boolean,kind:VehicleServiceKind|null,
-      view:'active'|'history',page:number,rawSearch:string) {
-    if(!['active','history'].includes(view)||!Number.isSafeInteger(page)||page<1||page>1_000_000)
+      view:'active'|'history'|'action'|'working'|'all',page:number,rawSearch:string) {
+    if(!(staff?['active','history']:['active','history','action','working','all']).includes(view)||!Number.isSafeInteger(page)||page<1||page>1_000_000)
       throw bad('invalid_queue_page','Некорректная страница заявок');
     const pageSize=30;
-    const search=rawSearch.trim().slice(0,100).replace(/[%_\\]/g,'');
+    const search=rawSearch.trim().slice(0,100);
     // Static projections: a partner never receives full staff/insurance details.
     const projection=staff
       ? `r.*,v.brand,v.model,v.plate,
           exists(select 1 from partner_finance_entries p where p.request_id=r.id and p.entry_type='accrual') as has_partner_accrual`
       : `r.id,r.kind,r.status,r.comment,r.staff_note,r.created_at,r.updated_at,
           r.policy_expires_on,r.insurance_stage,v.brand,v.model,v.plate`;
-    const result=await this.db.one<{allowed:boolean;active:number;history:number;stages:Record<string,number>;items:Row[]}>(`
+    const result=await this.db.one<{allowed:boolean;active:number;history:number;action:number;working:number;new_requests:number;issued:number;stages:Record<string,number>;items:Row[]}>(`
       with actor as (
         select id from users where id=$1 and status='active' and deleted_at is null
           and (($2::boolean and 'admin'=any(roles)) or (not $2::boolean and 'insurer'=any(roles)))
       ), scoped as (
-        select r.id,r.status,r.kind,r.insurance_stage,r.created_at
+        select r.id,r.status,r.kind,r.insurance_stage,r.created_at,
+          case when r.status in ('completed','rejected','cancelled') then 'closed'
+            when coalesce(r.insurance_stage,'') in ('','received','selected') then 'action' else 'working' end as queue_group
           from vehicle_service_requests r join vehicles v on v.id=r.vehicle_id
           where exists(select 1 from actor)
             and ($2::boolean or (r.assigned_to=$1 and r.kind='insurance'))
             and ($3::text is null or r.kind=$3)
-            and ($4::text='' or r.id::text ilike '%'||$4||'%'
-              or coalesce(v.plate,'') ilike '%'||$4||'%'
-              or coalesce(v.brand,'') ilike '%'||$4||'%'
-              or coalesce(v.model,'') ilike '%'||$4||'%')
+            and ($4::text='' or strpos(lower(r.id::text),lower($4))>0
+              or strpos(lower(coalesce(v.plate,'')),lower($4))>0
+              or strpos(lower(coalesce(v.brand,'')),lower($4))>0
+              or strpos(lower(coalesce(v.model,'')),lower($4))>0
+              or strpos(lower(concat_ws(' ',v.brand,v.model)),lower($4))>0)
       ), selected as (
-        select id from scoped where (status in ('completed','rejected','cancelled'))=$5::boolean
+        select id from scoped where $5::text='all'
+          or ($5='active' and queue_group<>'closed') or ($5='history' and queue_group='closed')
+          or ($5 in ('action','working') and queue_group=$5)
         order by created_at desc,id desc limit 30 offset $6
       ), stage_counts as (
         select coalesce(insurance_stage,'unclassified') as stage,count(*)::int as n from scoped
@@ -350,14 +355,21 @@ export class VehicleServiceRequests {
       select exists(select 1 from actor) as allowed,
         (select count(*)::int from scoped where status not in ('completed','rejected','cancelled')) as active,
         (select count(*)::int from scoped where status in ('completed','rejected','cancelled')) as history,
+        (select count(*)::int from scoped where queue_group='action') as action,
+        (select count(*)::int from scoped where queue_group='working') as working,
+        (select count(*)::int from scoped where queue_group<>'closed' and
+          (insurance_stage='received' or (coalesce(insurance_stage,'')='' and status='sent_to_partner'))) as new_requests,
+        (select count(*)::int from scoped where status='completed' or
+          (insurance_stage='policy_sent' and status not in ('rejected','cancelled'))) as issued,
         coalesce((select json_object_agg(stage,n) from stage_counts),'{}'::json) as stages,
         coalesce((select json_agg(p order by p.created_at desc,p.id desc) from (
           select ${projection} from selected s join vehicle_service_requests r on r.id=s.id
             join vehicles v on v.id=r.vehicle_id
         ) p),'[]'::json) as items`,
-      [user.id,staff,kind,search,view==='history',(page-1)*pageSize]);
+      [user.id,staff,kind,search,view,(page-1)*pageSize]);
     if(!result?.allowed)throw forbidden('Нет доступа');
-    return {active:result.active,history:result.history,stages:result.stages,items:result.items,page,pageSize};
+    return {active:result.active,history:result.history,stages:result.stages,items:result.items,page,pageSize,
+      ...(!staff?{action:result.action,working:result.working,newRequests:result.new_requests,issued:result.issued}:{})};
   }
 
   async assignInspection(staff: AuthUser, requestId: string, partnerId: string) {

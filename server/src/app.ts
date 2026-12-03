@@ -1242,7 +1242,7 @@ export function createApp(d: Deps) {
   });
   r.get('/api/insurer/requests', ['insurer'], (c: AuthedCtx) => vehicleRequests.insurerQueue(c.user));
   r.get('/api/insurer/requests/page', ['insurer'], (c: AuthedCtx) => {
-    const b=parse(z.object({view:z.enum(['active','history']).default('active'),
+    const b=parse(z.object({view:z.enum(['active','history','action','working','all']).default('active'),
       page:z.coerce.number().int().min(1).max(1000000).default(1),q:z.string().max(100).default('')}),
       {view:c.query.get('view')??undefined,page:c.query.get('page')??undefined,q:c.query.get('q')??undefined});
     return vehicleRequests.insurerPage(c.user,b.view,b.page,b.q);
