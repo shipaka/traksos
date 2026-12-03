@@ -112,90 +112,48 @@ private class SppProbe(context: Context) {
     // Experimental USB-observed metadata requests over SPP. Isolated VCI only.
     // No handshake, relay, bus configuration, arbitrary TX, ECU request or retry.
     private fun metadataReceive(socket: BluetoothSocket, current: () -> Boolean, report: (String) -> Unit): MiniBenchResult {
-        val log = mutableListOf("Стенд Autocom: SPP подключён")
-        val trace = mutableListOf<String>()
         val traceStart = SystemClock.elapsedRealtime()
-        var traceOverflow = false
-        fun record(at: Long, direction: String, bytes: ByteArray) {
-            if (trace.size >= 128) {
-                traceOverflow = true
-                return
+        val input = socket.inputStream
+        val output = socket.outputStream
+        val port = object : AutocomMetadataPort {
+            override fun connected() = socket.isConnected
+            override fun available() = input.available()
+            override fun send(bytes: ByteArray) { output.write(bytes); output.flush() }
+            override fun receive(maxBytes: Int): ByteArray? {
+                val b = ByteArray(maxBytes)
+                val n = input.read(b)
+                return if (n <= 0) null else b.copyOf(n)
             }
-            val hex = bytes.joinToString(" ") { (it.toInt() and 255).toString(16).padStart(2, '0').uppercase() }
-            trace.add("${at - traceStart} $direction $hex")
         }
-        fun traceReport(): String =
-            if (trace.isEmpty()) "" else "\n\nBluetooth TX/RX · время от начала, мс · тайм-аут 2200 мс\n" +
-                trace.joinToString("\n") +
-                (if (traceOverflow) "\nЗапись ограничена: не все фрагменты включены." else "") +
-                "\nКонец записи. Метки отражают время обработки на телефоне, не время CAN-кадров."
-        fun reportProgress() = report(log.joinToString("\n") + traceReport())
-        fun finish(reason: String, complete: Boolean = false) = MiniBenchResult(
-            if (complete) MiniBenchOutcome.SPP_CONNECTED else MiniBenchOutcome.FAILED,
-            (log + reason + "Сокет закрыт. Это данные адаптера, не диагностика ЭБУ.").joinToString("\n") + traceReport())
-        try {
-            val input = socket.inputStream
-            val output = socket.outputStream
-            val buffer = ByteArray(65)
-            for (key in listOf(BenchMetaKey.DEVICE, BenchMetaKey.SERIAL, BenchMetaKey.FIRMWARE, BenchMetaKey.VOLTAGE)) {
-                if (!current() || !socket.isConnected || input.available() != 0)
-                    return finish("Остановлено: соединение закрыто или есть неожиданные данные")
-                val exchange = AutocomMetadataExchange(2200L)
-                val request = (key.command + "\r").toByteArray(Charsets.US_ASCII)
-                log.add("Попытка TX " + key.command)
-                reportProgress()
-                if (!current()) return finish("Проверка отменена")
-                val sentAt = SystemClock.elapsedRealtime()
-                exchange.begin(key, sentAt)
-                output.write(request)
-                record(sentAt, "TX", request)
-                reportProgress()
-                output.flush()
-                val raw = mutableListOf<Byte>()
-                while (exchange.snapshot().state == ExchangeState.WAITING) {
-                    if (!current()) return finish("Проверка отменена")
-                    val now = SystemClock.elapsedRealtime()
-                    if (exchange.tick(now).state != ExchangeState.WAITING) break
-                    val available = input.available()
-                    if (available == 0) { Thread.sleep(20); continue }
-                    val n = input.read(buffer, 0, minOf(available, buffer.size, 65 - raw.size))
-                    if (n <= 0) return finish("Чтение прервано")
-                    val chunk = buffer.copyOf(n)
-                    raw.addAll(chunk.toList())
-                    val receivedAt = SystemClock.elapsedRealtime()
-                    record(receivedAt, "RX", chunk)
-                    exchange.feed(chunk, receivedAt)
-                    reportProgress()
-                    if (raw.size >= 65 && exchange.snapshot().state == ExchangeState.WAITING)
-                        return finish("Ответ превышает допустимую длину")
-                }
-                val snap = exchange.snapshot()
-                val printable = raw.map { b ->
-                    val n = b.toInt() and 255
-                    if (n in 32..126) n.toChar().toString() else if (n == 13) "\\r" else "\\x" + n.toString(16).padStart(2,'0')
-                }.joinToString("")
-                log.add("RX " + printable.ifEmpty { "(нет данных)" })
-                val observation = snap.observation
-                if (snap.state != ExchangeState.COMPLETE || observation == null)
-                    return finish("Остановлено: " + (snap.failure?.name ?: "неизвестный ответ"))
-                val label = when (key) {
-                    BenchMetaKey.DEVICE -> "Модель VCI: " + observation.value
-                    BenchMetaKey.SERIAL -> "Серийный номер (кандидат): " + observation.value
-                    BenchMetaKey.FIRMWARE -> "Версия прошивки (кандидат): " + observation.value
-                    BenchMetaKey.VOLTAGE -> if (observation.prefix == 0 || observation.prefix == 1) {
-                        val cv = observation.value.toInt()
-                        "Напряжение на входе VCI (кандидат): " + (cv / 100) + "." + (cv % 100).toString().padStart(2, '0') + " В (префикс " + observation.prefix + ")"
-                    } else "Не подтверждён формат напряжения"
-                }
-                log.add(label)
-                reportProgress()
-                Thread.sleep(100)
-                if (input.available() != 0) return finish("Остановлено: дополнительные данные после ответа")
+        fun render(r: AutocomDriverReport): String {
+            val lines = mutableListOf("Стенд Autocom: SPP подключён")
+            for (o in r.observations) {
+                lines.add(when (o.key) {
+                    BenchMetaKey.DEVICE -> "Модель VCI: " + o.value
+                    BenchMetaKey.SERIAL -> "Серийный номер (кандидат): " + o.value
+                    BenchMetaKey.FIRMWARE -> "Версия прошивки (кандидат): " + o.value
+                    BenchMetaKey.VOLTAGE -> "Напряжение на входе VCI (кандидат): " + o.value.toInt().let { (it/100).toString()+"."+(it%100).toString().padStart(2,'0') } + " В"
+                })
             }
-            return finish("Все четыре ответа метаданных получены.", complete = true)
-        } catch (_: Exception) {
-            return finish("Обмен прерван; автоматического повтора нет.")
+            r.failure?.let { lines.add("Остановлено: " + it) }
+            if (r.frames.isNotEmpty()) {
+                lines.add("")
+                lines.add(AutocomTimedTrace.PROBE_HEADER)
+                for (frame in r.frames) {
+                    val hex = frame.bytes.joinToString(" ") { (it.toInt() and 255).toString(16).padStart(2,'0').uppercase() }
+                    lines.add((frame.timeMs-traceStart).toString() + (if (frame.tx) " TX " else " RX ") + hex)
+                }
+                if (r.traceTruncated) lines.add("Запись ограничена: не все фрагменты включены.")
+                lines.add(AutocomTimedTrace.PROBE_FOOTER)
+            }
+            return lines.joinToString("\n")
         }
+        val result = AutocomMetadataDriver.run(port, { SystemClock.elapsedRealtime() },
+            { Thread.sleep(it) }, current) { report(render(it)) }
+        val complete = result.failure == null && result.observations.size == 4
+        return MiniBenchResult(if (complete) MiniBenchOutcome.SPP_CONNECTED else MiniBenchOutcome.FAILED,
+            render(result) + "\n" + (if (complete) "Все четыре ответа метаданных получены. " else "Обмен не завершён. ") +
+                "Сокет закрыт. Это данные адаптера, не диагностика ЭБУ.")
     }
 
     // Runs only on the worker thread. Never accesses the output stream.
