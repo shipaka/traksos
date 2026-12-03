@@ -9,6 +9,9 @@ type Change={organizationId:string;grantId:string;ownerId:string};
 // Host resolves affected recipient from the canonical grant and emits only
 // fleet_staff invalidation to that owner/employee, never a global broadcast.
 export type DefectGrantNotify=(change:Change)=>Promise<void>;
+export async function settleDefectGrantNotification(notify:DefectGrantNotify,change:Change):Promise<'requested'|'unconfirmed'>{
+  try{await notify(change);return 'requested';}catch{return 'unconfirmed';}
+}
 export function registerFleetDefectDeadlineGrantManagement(router:Router,db:Db,options:{
   enabled?:boolean;nonproduction?:boolean;deadlineRegistered?:boolean;approval?:DefectReadGrantApproval;notify?:DefectGrantNotify;
 }={}){
@@ -28,16 +31,16 @@ export function registerFleetDefectDeadlineGrantManagement(router:Router,db:Db,o
     const org=scope(c),p=issue.safeParse(c.body);
     if(!p.success)throw bad('invalid_defect_grant_confirmation');
     const a=actor(c),result=await store.issue(a,{...org,membershipId:c.params.membershipId,...p.data});
-    // A committed write is not rolled back by failed notification. Report
-    // uncertainty rather than automatically retrying a grant mutation.
-    await notify({...org,grantId:result.grantId,ownerId:a.id});
-    return result;
+    // Known committed result remains successful even if the live event fails.
+    const notification=await settleDefectGrantNotification(notify,{...org,grantId:result.grantId,ownerId:a.id});
+    return {...result,notification};
   });
   router.post(root+'/:grantId/revoke',true,async(c:AuthedCtx)=>{
     const org=scope(c);
     if(!z.object({}).strict().safeParse(c.body).success)throw bad('invalid_defect_grant_revocation');
     const a=actor(c),result=await store.revoke(a,{...org,grantId:c.params.grantId});
-    await notify({...org,grantId:result.grantId,ownerId:a.id});return result;
+    const notification=await settleDefectGrantNotification(notify,{...org,grantId:result.grantId,ownerId:a.id});
+    return {...result,notification};
   });
   return true;
 }
