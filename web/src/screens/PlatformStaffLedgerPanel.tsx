@@ -1,4 +1,4 @@
-import {useState} from 'react';
+import {useEffect,useState} from 'react';
 import {get} from '../api.ts';
 import {PlatformStaffLedgerDailyPanel} from './PlatformStaffLedgerDailyPanel.tsx';
 import type {StaffLedgerMemory,LedgerPreferences} from './platformStaffLedgerMemory.ts';
@@ -10,7 +10,7 @@ export function PlatformStaffLedgerPanel({root,id,generation,memory}:{root:strin
   const [preferences,setPreferences]=useState(()=>memory.read(generation,id));
   const change=(next:LedgerPreferences)=>{if(memory.write(generation,id,next))setPreferences(memory.read(generation,id));};
   const {open,account,window}=preferences;
-  const onFailure=()=>memory.bind(generation,null);
+  const onFailure=()=>memory.forget(generation,id);
   return <section className="card stack"><h3>Детализация финансового реестра</h3>
     <p className="note">Разбивка по счетам и видам проводок за предыдущий полный месяц UTC. Только чтение.</p>
     <button type="button" className="btn ghost" aria-expanded={open} onClick={()=>change({...preferences,open:!open})}>{open?'Скрыть детализацию':'Открыть детализацию'}</button>
@@ -20,7 +20,8 @@ export function PlatformStaffLedgerPanel({root,id,generation,memory}:{root:strin
 }
 function LedgerDetails({root,id,account,onAccount,onFailure}:{root:string;id:string;account:LedgerAccount|'all';onAccount:(value:LedgerAccount|'all')=>void;onFailure:()=>void}){
   const path=root+'/'+encodeURIComponent(id)+'/report/accountant/ledger';
-  const read=usePrivateRead(async()=>{try{return decodeStaffLedger(await get<unknown>(path));}catch(e){onFailure();throw e;}},path);
+  const read=usePrivateRead(async()=>decodeStaffLedger(await get<unknown>(path)),path);
+  useEffect(()=>{if(read.error)onFailure();},[read.error,onFailure]);
   return <div className="stack">
     <button type="button" className="btn ghost" disabled={read.loading} onClick={()=>void read.reload()}>Обновить детализацию</button>
     {read.loading?<p role="status">Загружаем проводки…</p>:read.error?<p role="alert">{read.error}</p>:read.data&&<>
