@@ -4,6 +4,7 @@ import {requireStaffSession,reserveStaffInviteAttempt,type StaffSessionActor} fr
 import {config} from '../config.ts';
 import {normalizePhone} from '../util.ts';
 import {readStaffLedger} from './platformStaffLedger.ts';
+import {readStaffLedgerDaily,parseStaffLedgerWindow,type StaffLedgerWindow} from './platformStaffLedgerDaily.ts';
 import {isStaffRole,type StaffDirectoryQuery,type StaffRole} from '../domain/platformStaffDirectoryQuery.ts';
 import {projectStaffHistory,staffHistoryActions,staffHistoryLimit,type StaffHistoryAssignment,type StaffHistoryAuditRow} from '../domain/platformStaffHistory.ts';
 
@@ -182,6 +183,13 @@ export class PlatformStaffCabinetPilot {
     return this.db.tx(async q=>{
       await this.requireReportAssignment(q,actor,id,'accountant');
       return readStaffLedger(q);
+    });
+  }
+  async accountantLedgerDaily(actor:StaffSessionActor,id:string,window:StaffLedgerWindow){
+    const w=parseStaffLedgerWindow(window);
+    return this.db.tx(async q=>{
+      await this.requireReportAssignment(q,actor,id,'accountant');
+      return readStaffLedgerDaily(q,w);
     });
   }
   async report(actor:StaffSessionActor,id:string,role:PlatformStaffRole){
