@@ -1,23 +1,26 @@
 import {useState} from 'react';
 import {get} from '../api.ts';
 import {PlatformStaffLedgerDailyPanel} from './PlatformStaffLedgerDailyPanel.tsx';
+import type {StaffLedgerMemory,LedgerPreferences} from './platformStaffLedgerMemory.ts';
 import {usePrivateRead} from './privateRead20261124.ts';
 import {decodeStaffLedger,ledgerAccounts,ledgerRub,type LedgerAccount,type LedgerKind} from './platformStaffLedgerView.ts';
 const accounts:Record<LedgerAccount,string>={client:'Клиент',platform:'Платформа',performer:'Исполнитель',payout:'Выплаты',provider_fee:'Комиссия провайдера',other:'Прочие счета'};
 const kinds:Record<LedgerKind,string>={payment:'Оплата',earning:'Начисление исполнителю',fee:'Сбор',commission:'Комиссия',payout:'Выплата',refund:'Возврат',cash_commission:'Комиссия наличных',cash_commission_paid:'Погашение комиссии наличных',adjustment:'Корректировка',other:'Прочие операции'};
-export function PlatformStaffLedgerPanel({root,id}:{root:string;id:string}){
-  const [open,setOpen]=useState(false);
+export function PlatformStaffLedgerPanel({root,id,generation,memory}:{root:string;id:string;generation:number;memory:StaffLedgerMemory}){
+  const [preferences,setPreferences]=useState(()=>memory.read(generation,id));
+  const change=(next:LedgerPreferences)=>{if(memory.write(generation,id,next))setPreferences(memory.read(generation,id));};
+  const {open,account,window}=preferences;
+  const onFailure=()=>memory.bind(generation,null);
   return <section className="card stack"><h3>Детализация финансового реестра</h3>
     <p className="note">Разбивка по счетам и видам проводок за предыдущий полный месяц UTC. Только чтение.</p>
-    <button type="button" className="btn ghost" aria-expanded={open} onClick={()=>setOpen(!open)}>{open?'Скрыть детализацию':'Открыть детализацию'}</button>
-    {open&&<LedgerDetails root={root} id={id}/>}
-    <PlatformStaffLedgerDailyPanel root={root} id={id}/>
+    <button type="button" className="btn ghost" aria-expanded={open} onClick={()=>change({...preferences,open:!open})}>{open?'Скрыть детализацию':'Открыть детализацию'}</button>
+    {open&&<LedgerDetails root={root} id={id} account={account} onAccount={account=>change({...preferences,account})} onFailure={onFailure}/>}
+    <PlatformStaffLedgerDailyPanel root={root} id={id} window={window} onWindow={window=>change({...preferences,window})} onFailure={onFailure}/>
   </section>;
 }
-function LedgerDetails({root,id}:{root:string;id:string}){
+function LedgerDetails({root,id,account,onAccount,onFailure}:{root:string;id:string;account:LedgerAccount|'all';onAccount:(value:LedgerAccount|'all')=>void;onFailure:()=>void}){
   const path=root+'/'+encodeURIComponent(id)+'/report/accountant/ledger';
-  const read=usePrivateRead(async()=>decodeStaffLedger(await get<unknown>(path)),path);
-  const [account,setAccount]=useState<LedgerAccount|'all'>('all');
+  const read=usePrivateRead(async()=>{try{return decodeStaffLedger(await get<unknown>(path));}catch(e){onFailure();throw e;}},path);
   return <div className="stack">
     <button type="button" className="btn ghost" disabled={read.loading} onClick={()=>void read.reload()}>Обновить детализацию</button>
     {read.loading?<p role="status">Загружаем проводки…</p>:read.error?<p role="alert">{read.error}</p>:read.data&&<>
@@ -29,7 +32,7 @@ function LedgerDetails({root,id}:{root:string;id:string}){
         <div className="card"><small>Алгебраическая сумма проводок</small><h3>{ledgerRub(read.data.totals.net)}</h3></div>
       </div>
       {read.data.totals.otherEntries!=='0'&&<p role="status" className="note">Прочие категории: {read.data.totals.otherEntries} записей. Суммы учтены в итоге, исходные названия не раскрываются.</p>}
-      <label>Счёт<select className="field" value={account} onChange={e=>{const v=e.currentTarget.value;if(v==='all')setAccount(v);else{const found=ledgerAccounts.find(a=>a===v);if(found)setAccount(found);}}}>
+      <label>Счёт<select className="field" value={account} onChange={e=>{const v=e.currentTarget.value;if(v==='all')onAccount(v);else{const found=ledgerAccounts.find(a=>a===v);if(found)onAccount(found);}}}>
         <option value="all">Все счета</option>{ledgerAccounts.map(a=><option key={a} value={a}>{accounts[a]}</option>)}
       </select></label>
       {!read.data.rows.some(row=>account==='all'||row.account===account)?<p className="empty">В выбранном разделе нет проводок.</p>:
