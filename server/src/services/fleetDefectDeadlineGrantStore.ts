@@ -11,8 +11,15 @@ const issueSchema=z.object({organizationId:id,membershipId:id,expectedGrantId:id
 const revokeSchema=z.object({organizationId:id,grantId:id}).strict();
 const identity=(c:Readonly<Cohort>)=>JSON.stringify([c.actorId,c.organizationId,c.audience,c.membershipId,c.ownerMembershipId,c.ownerId,
   [...c.vehicles].sort((a,b)=>a.vehicleId.localeCompare(b.vehicleId)).map(v=>[v.vehicleId,v.scopeId])]);
-export const defectGrantPreviewStamp=(c:Readonly<Cohort>,grantId:string|null)=>createHash('sha256')
-  .update(JSON.stringify([identity(c),grantId])).digest('hex');
+export const defectGrantPreviewStamp=(c:Readonly<Cohort>,grantId:string|null,revision='0')=>createHash('sha256')
+  .update(JSON.stringify([identity(c),grantId,revision])).digest('hex');
+async function latestGrantRevision(q:Queryable,membershipId:string){
+  const row=await q.one<{revision:string}>(`select revision::text as revision from fleet_defect_read_grants
+    where membership_id=$1 order by revision desc limit 1`,[membershipId]);
+  if(row===null)return '0';
+  if(!row||typeof row.revision!=='string'||!(/^[1-9][0-9]{0,18}$/).test(row.revision))throw conflict('defect_grant_revision_unavailable');
+  return row.revision;
+}
 type Header={id:string;organization_id:string;membership_id:string;owner_membership_id:string;actor_id:string;owner_id:string;audience:string};
 type Vehicle={vehicle_id:string;scope_id:string|null};
 // Concrete provider, only usable on approved schema. Receipt epoch is scoped
@@ -59,6 +66,8 @@ export class FleetDefectDeadlineGrantStore{
       if(c.membershipId!==req.membershipId||c.ownerId!==actor.id||c.ownerMembershipId!==own.membershipId)throw forbidden();
       const g=await q.one<Header>("select id,organization_id,membership_id,owner_membership_id,actor_id,owner_id,audience from fleet_defect_read_grants where membership_id=$1 and ended_at is null",[c.membershipId]);
       if(g&&(!id.safeParse(g.id).success||g.organization_id!==c.organizationId||g.membership_id!==c.membershipId||g.owner_id!==actor.id))throw forbidden();
+      const revision=await latestGrantRevision(q,c.membershipId);
+      if(g&&revision==='0')throw conflict('defect_grant_revision_unavailable');
       const valid=g?!!await new FleetDefectDeadlineGrantProvider().read(q,targetActor(c.actorId),c):false;
       const vehicleCount=c.vehicles.length;
       const labels=vehicleCount>100||vehicleCount===0?[]:await q.query<{vehicleId:string;label:string}>(
@@ -69,7 +78,7 @@ export class FleetDefectDeadlineGrantStore{
       if(session!==await readDefectDeadlineSession(q,actor))throw forbidden();
       return {session,preview:{organizationId:c.organizationId,membershipId:c.membershipId,audience:c.audience,
         grantId:g?.id??null,state:g?(valid?'active':'stale'):'none',vehicleCount,
-        complete:vehicleCount<=100,vehicles:labels,cohortStamp:defectGrantPreviewStamp(c,g?.id??null)}};
+        complete:vehicleCount<=100,vehicles:labels,cohortStamp:defectGrantPreviewStamp(c,g?.id??null,revision)}};
     });
     const first=await read(),last=await read();
     if(JSON.stringify(first)!==JSON.stringify(last))throw conflict('defect_grant_cohort_changed');
@@ -102,7 +111,11 @@ export class FleetDefectDeadlineGrantStore{
       const current=await q.one<{id:string}>(`select id from fleet_defect_read_grants
         where membership_id=$1 and ended_at is null for update`,[req.membershipId]);
       if((current?.id??null)!==req.expectedGrantId)throw conflict('defect_grant_revision_changed');
-      if(req.expectedCohortStamp!==undefined&&(c.vehicles.length===0||c.vehicles.length>100||req.expectedCohortStamp!==defectGrantPreviewStamp(c,current?.id??null)))throw conflict('defect_grant_cohort_changed');
+      if(req.expectedCohortStamp!==undefined){
+        const revision=await latestGrantRevision(q,c.membershipId);
+        if(current&&revision==='0')throw conflict('defect_grant_revision_unavailable');
+        if(c.vehicles.length===0||c.vehicles.length>100||req.expectedCohortStamp!==defectGrantPreviewStamp(c,current?.id??null,revision))throw conflict('defect_grant_cohort_changed');
+      }
       const safe:AuthUser={id:actor.id,phone:actor.phone,name:actor.name,roles:[...actor.roles],status:actor.status,owner_id:actor.owner_id};
       if(await approval.approve(q,safe,{...c,vehicles:c.vehicles.map(v=>({...v}))})!==true)throw forbidden();
       if(session!==await readDefectDeadlineSession(q,actor,true))throw forbidden();
