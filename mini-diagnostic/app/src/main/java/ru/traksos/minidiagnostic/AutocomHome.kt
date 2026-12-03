@@ -251,6 +251,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     var diagnosticArea by remember { mutableStateOf(MiniDiagnosticArea.GENERAL) }
     var vehicleAlias by remember { mutableStateOf("") }
     var faultRevision by remember { mutableIntStateOf(0) }
+    var cloudHistoryOpen by remember { mutableStateOf(false) }
     var step by remember { mutableStateOf(MiniMobileStep.ADAPTER) }
     var system by remember { mutableStateOf(TruckSystem.UNKNOWN) }
     var feature by remember { mutableStateOf(MiniDiagnosticFunction.ERRORS) }
@@ -601,6 +602,8 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         if(tab==MiniMobileTab.HISTORY){
         Text("История",style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
         Text("Локальные записи. Подтверждённых сеансов ЭБУ пока нет.")
+        OutlinedButton(onClick={cloudHistoryOpen=true},enabled=!busy,modifier=Modifier.fillMaxWidth()){Text("История диагностики в TrakSOS")}
+        if(cloudHistoryOpen)MiniCloudHistoryDialog{cloudHistoryOpen=false}
         MiniParameterHistory()
         if(adapterKind==MiniAdapterKind.AUTOCOM){
         Card(Modifier.fillMaxWidth()) {
