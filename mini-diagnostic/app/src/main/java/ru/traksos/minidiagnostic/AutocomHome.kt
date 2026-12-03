@@ -504,6 +504,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         Image(painterResource(R.drawable.traksos_logo), "TrakSOS", Modifier.fillMaxWidth().height(42.dp))
         if(tab!=MiniMobileTab.HOME)Text("Mini Diagnostic", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
         if(tab==MiniMobileTab.HOME){
+            MiniPilotUpdatePanel(enabled=!busy&&!parameterRecording)
             val vehicle=if(kind==VehicleKind.TRUCK)listOfNotNull(maker?.maker,family).joinToString(" · ").ifBlank{null} else kind.title
             MiniHomeDashboard(vehicle,onDiagnostics={tab=MiniMobileTab.DIAGNOSTICS},onArea={area->
                 diagnosticArea=area
@@ -651,7 +652,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         }
         }
         OutlinedButton(onClick={miniAccountOpen=true},enabled=!busy,modifier=Modifier.fillMaxWidth()){Text("Подписка и личный кабинет")}
-        MiniReleaseButton(enabled=!busy)
+        if(BuildConfig.MINI_PILOT_BUILD)MiniPilotUpdatePanel(enabled=!busy,settings=true) else MiniReleaseButton(enabled=!busy)
         }
         if(tab==MiniMobileTab.DIAGNOSTICS && step==MiniMobileStep.VEHICLE){
         Text("Выберите технику",style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
