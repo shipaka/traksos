@@ -6,6 +6,8 @@ enum class BulletinFamily(val title: String, val scope: String) {
     VOLVO_US17_US20("Volvo SCR US17–US20","Северная Америка, экологические исполнения US17–US20."),
     VOLVO_ISHIFT_CD("Volvo I-Shift C/D","Североамериканский бюллетень 431-001, 11.2016; смешанные поколения C/D."),
     PACCAR_MX_NA("PACCAR MX-11 / MX-13","Бюллетень Kenworth E153, 2016, североамериканская комплектация; не переносить автоматически на DAF."),
+    VOLVO_VECU_2007_NA("Volvo VECU MID 144 — PV776-88948891","Руководство Volvo North America, дата выпуска от 01.2007, сведения по 01.2010. Полный MID/PID/PPID/SID/PSID/FMI. Не переносить на FH/FM, Renault, новые VECU или универсальные SPN. Пороги — условия записи DTC, не общие нормы."),
+    VOLVO_VN_MID140_FSB381014("Volvo VN MID 140 — FSB 381-014","Североамериканские VN с Cummins, выпуск 01.01.2013–27.07.2015. Бюллетень 07.2015. Сверить VIN и программное обеспечение; не распространять на все MID 140."),
     WABCO_EAP_MM1696("WABCO EAP / ECAD — MM1696","Североамериканское руководство MM1696, 10.2018, стр. 14–18. EAP — функция управления пневмосистемой, не обязательно отдельный ЭБУ. Сверить осушитель, контроллер и схему; не переносить на другие APM/ECAS."),
     WABCO_ONGUARD_MM1306("WABCO OnGuard / OnGuardACTIVE — MM1306","Североамериканское руководство MM1306, 08.2018, таблица B, стр. 13–22. Проверить номер радара, версию ПО и применимость именно таблицы B; не ранняя версия USO 1. Не переносить на другие радары, 24 В или прицепы."),
     PACCAR_TX_T024("PACCAR TX-12/TX-18 — T024","Kenworth/Peterbilt Северная Америка, MY2025–2026, контроллер A5, TCM R5.5; бюллетень T024, редакция 15.06.2026. Сверить VIN, дату выпуска и версию ПО. Не DAF/ZF."),
@@ -604,7 +606,7 @@ object TruckBulletinCatalog {
         TruckBulletinCode(BulletinFamily.MB_LEGACY_GS,"4442","Ход сцепления: КЗ на плюс","https://procarmanuals.com/mercedes-actros-gs-fault-codes"),
         TruckBulletinCode(BulletinFamily.MB_LEGACY_GS,"4443","Ход сцепления: сбой датчика","https://procarmanuals.com/mercedes-actros-gs-fault-codes"),
         TruckBulletinCode(BulletinFamily.MB_LEGACY_GS,"4444","Ход сцепления: вне допуска","https://procarmanuals.com/mercedes-actros-gs-fault-codes")
-    ) + CumminsAllisonReference.bulletinEntries + DafLegacyZfReference.entries + ManDafBodyBrakeReference.entries + ManZbrDafDmciReference.entries + ManEdcFfrReference.entries + IvecoRenaultReference.entries + DongfengCumminsChinaIvReference.entries + WeichaiReferenceExpansion.entries + ChineseExtendedDtcReference.entries + ChineseYuchaiEcasFastReference.entries + ChineseShacmanBrakeReference.entries + ChineseShacmanElectronicsReference.entries + WabcoAirRadarReference.entries
+    ) + CumminsAllisonReference.bulletinEntries + DafLegacyZfReference.entries + ManDafBodyBrakeReference.entries + ManZbrDafDmciReference.entries + ManEdcFfrReference.entries + IvecoRenaultReference.entries + DongfengCumminsChinaIvReference.entries + WeichaiReferenceExpansion.entries + ChineseExtendedDtcReference.entries + ChineseYuchaiEcasFastReference.entries + ChineseShacmanBrakeReference.entries + ChineseShacmanElectronicsReference.entries + WabcoAirRadarReference.entries + VolvoVecuReference.entries
     init { require(entries.distinctBy{it.family to it.code}.size==entries.size) }
     // Preserve all code components. No conversion of P-code suffixes or MID/PID to SPN.
     fun lookup(family: BulletinFamily,input: String): TruckBulletinCode? {
