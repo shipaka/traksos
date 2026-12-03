@@ -43,7 +43,9 @@ internal object MiniConnectionStatus {
         if(probing || bench.phase==MiniBenchPhase.RUNNING)
             return ui("Проверка соединения…","Ожидание результата",MiniConnectionTone.WORKING)
         if(bench.result?.outcome==MiniBenchOutcome.FAILED)
-            return ui("Не подключён","Ошибка последней проверки",MiniConnectionTone.ERROR,true)
+            return ui("Не подключён",detail.lineSequence().firstOrNull{line ->
+                listOf("Истекло время","Ошибка SPP","Ошибка соединения","Не удалось","Разрешение Bluetooth","Сопряжение потеряно","Остановлено:").any{line.startsWith(it)}
+            }?.take(160) ?: "Ошибка последней проверки",MiniConnectionTone.ERROR,true)
         if(journalWarning.isNotBlank())
             return ui("Не подключён",journalWarning,MiniConnectionTone.ERROR)
         if(bench.result?.outcome==MiniBenchOutcome.CANCELLED)
