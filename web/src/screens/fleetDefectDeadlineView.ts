@@ -37,15 +37,19 @@ export function decodeDefectDeadlineCalendar(raw:unknown,req:DefectDeadlineReque
     if(!rec(raw)||!count(raw.observedCount)||!Array.isArray(raw.items)||
       raw.items.length!==Math.min(100,raw.observedCount)||raw.more!==(raw.observedCount>100))return null;
     const items:DeadlineRow[]=[];
+    let nonOverdueSeen=false;
     for(const d of raw.items){
       if(!rec(d)||d.kind!=='defect_deadline'||!uuid(d.vehicleId)||!uuid(d.defectId)||!text(d.vehicleLabel,200)||
         !text(d.description,2000)||!own(deadlinePriorities,d.priority)||!own(deadlineStatuses,d.status)||
         (d.dueMs!==null&&!stamp(d.dueMs))||typeof d.overdue!=='boolean'||typeof d.assigned!=='boolean')return null;
       const due=d.dueMs as number|null,day=due===null?null:moscowDay(due);
-      if(d.day!==day||d.overdue!==(due!==null&&due<asOfMs)||
+      if((day!==null&&!/^\d{4}-\d{2}-\d{2}$/.test(day))||d.day!==day||d.overdue!==(due!==null&&due<asOfMs)||
         (kind==='undated'?day!==null:day===null)||
         (kind==='range'&&(day!<req.from||day!>req.to))||
         (kind==='backlog'&&(day!>=req.from||!d.overdue)))return null;
+      // The canonical projection sorts overdue rows before all non-overdue rows.
+      if(d.overdue&&nonOverdueSeen)return null;
+      if(!d.overdue)nonOverdueSeen=true;
       const key=d.vehicleId+':'+d.defectId;
       if(seen.has(key)||(labels.has(d.vehicleId)&&labels.get(d.vehicleId)!==d.vehicleLabel))return null;
       seen.add(key);labels.set(d.vehicleId,d.vehicleLabel);
@@ -57,9 +61,16 @@ export function decodeDefectDeadlineCalendar(raw:unknown,req:DefectDeadlineReque
   }
   const inRange=bucket(s.inRange,'range'),overdueBeforeRange=bucket(s.overdueBeforeRange,'backlog'),undated=bucket(s.undated,'undated');
   if(!inRange||!overdueBeforeRange||!undated||
-    inRange.observedCount+overdueBeforeRange.observedCount+undated.observedCount+s.outsideRange!==s.observedOpen||
-    overdueBeforeRange.observedCount+inRange.items.filter(d=>d.overdue).length>s.observedOverdue||
-    s.observedOverdue>overdueBeforeRange.observedCount+inRange.observedCount+s.outsideRange)return null;
+    inRange.observedCount+overdueBeforeRange.observedCount+undated.observedCount+s.outsideRange!==s.observedOpen)return null;
+  const visibleOverdue=inRange.items.filter(d=>d.overdue).length;
+  const minOverdue=overdueBeforeRange.observedCount+visibleOverdue;
+  // When a visible non-overdue row exists, all truncated rows must also be non-overdue.
+  const hiddenPossibleOverdue=visibleOverdue===inRange.items.length?inRange.observedCount-inRange.items.length:0;
+  // A past deadline before the range is in backlog; a deadline after the range
+  // cannot already be overdue while the Moscow civil day is still within/before it.
+  const today=moscowDay(asOfMs);
+  const outsidePossibleOverdue=/^\d{4}-\d{2}-\d{2}$/.test(today)&&today<=req.to?0:s.outsideRange;
+  if(s.observedOverdue<minOverdue||s.observedOverdue>minOverdue+hiddenPossibleOverdue+outsidePossibleOverdue)return null;
   return {...base,coverage:raw.coverage,summary:{observedOpen:s.observedOpen,observedOverdue:s.observedOverdue,
     outsideRange:s.outsideRange,inRange,overdueBeforeRange,undated}};
 }
