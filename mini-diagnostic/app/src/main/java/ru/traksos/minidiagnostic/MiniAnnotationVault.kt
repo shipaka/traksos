@@ -53,7 +53,7 @@ internal object MiniAnnotationVault {
         // AtomicFile.finishWrite may log a failed rename rather than throw.
         // Confirm exact authenticated persisted revision before returning ACK.
         val persisted=MiniAnnotationVaultCodec.open(readEnvelope(f),s.accountId,k)
-        try{check(persisted.revision==s.revision&&persisted.queue==s.queue&&persisted.savedDraft==s.savedDraft&&
+        try{check(persisted.revision==s.revision&&persisted.queue==s.queue&&persisted.savedDraft==s.savedDraft&&persisted.receipts==s.receipts&&
             persisted.photos.keys==s.photos.keys&&s.photos.all{(id,b)->persisted.photos[id]?.contentEquals(b)==true})}
         finally{MiniAnnotationVaultCodec.clear(persisted)}
     }
@@ -71,7 +71,7 @@ internal object MiniAnnotationVault {
             .setKeySize(256).setRandomizedEncryptionRequired(true).build())
         val k=generator.generateKey()
         writeLocked(c,MiniAnnotationVaultSnapshot(account,UUID.randomUUID().toString(),
-            MiniAnnotationQueueState(),emptyMap()),k)
+            MiniAnnotationQueueState(),emptyMap(),receipts=MiniAnnotationReceiptHistory(incomplete=false)),k)
         true
     }
     // No missing-file-to-empty fallback. Caller owns the returned photo buffers.
@@ -88,6 +88,8 @@ internal object MiniAnnotationVault {
             // A worker only updates queued records. Preserve the unsent draft
             // and its original bytes even when the worker omits them.
             val draftIds=old.savedDraft?.photos?.map{it.id}?.toSet().orEmpty()
+            // Only the receipt-specific path may remove queued operations.
+            require(queue.entries.map{it.draft}.take(old.queue.entries.size)==old.queue.entries.map{it.draft})
             val queueIds=queue.entries.flatMap{it.draft.photos}.map{it.id}.toSet()
             require(queueIds.intersect(draftIds).isEmpty())
             require(photos.keys.all{it in queueIds||it in draftIds})
@@ -103,13 +105,25 @@ internal object MiniAnnotationVault {
         val old=loadLocked(c,account)
         try{
             if(old.revision!=expectedRevision)return@synchronized null
+            require(queue==old.queue||(old.savedDraft!=null&&draft==null&&
+                queue.entries==old.queue.entries+MiniAnnotationPending(old.savedDraft)))
             persistTransition(c,old,queue,photos,draft)
         }finally{MiniAnnotationVaultCodec.clear(old)}
     }
+    // Final append ACK and queue removal are a single authenticated write.
+    fun compareAndSetAccepted(c:Context,account:String,expectedRevision:String,
+        command:MiniAnnotationNext.Append,ackId:String):String?=synchronized(lock){
+        val old=loadLocked(c,account)
+        try{
+            if(old.revision!=expectedRevision)return@synchronized null
+            val next=MiniAnnotationReceiptLedger.accept(old,command,ackId)?:return@synchronized null
+            persistTransition(c,old,next.queue,next.photos,next.savedDraft,next.receipts)
+        }finally{MiniAnnotationVaultCodec.clear(old)}
+    }
     private fun persistTransition(c:Context,old:MiniAnnotationVaultSnapshot,
-        queue:MiniAnnotationQueueState,photos:Map<String,ByteArray>,draft:MiniAnnotationDraft?):String{
+        queue:MiniAnnotationQueueState,photos:Map<String,ByteArray>,draft:MiniAnnotationDraft?,receipts:MiniAnnotationReceiptHistory=old.receipts):String{
         val next=MiniAnnotationVaultSnapshot(old.accountId,UUID.randomUUID().toString(),queue,
-            photos.mapValues{it.value.copyOf()},draft)
+            photos.mapValues{it.value.copyOf()},draft,receipts)
         try{
             require(MiniAnnotationVaultCodec.valid(next))
             for((id,bytes) in next.photos)old.photos[id]?.let{require(it.contentEquals(bytes))}
