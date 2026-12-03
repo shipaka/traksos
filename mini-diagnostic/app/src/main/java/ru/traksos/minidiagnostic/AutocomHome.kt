@@ -45,7 +45,7 @@ private class SppProbe(context: Context) {
     fun supported(): Boolean = adapter != null
     fun enabled(): Boolean = adapter?.isEnabled == true
     fun paired(): List<BluetoothDevice> = if (adapter?.isEnabled == true)
-        adapter.bondedDevices.orEmpty().sortedBy { it.name.orEmpty() } else emptyList()
+        adapter.bondedDevices.orEmpty().sortedWith(compareBy<BluetoothDevice> { CdpAdapterDiscovery.priority(it.name) }.thenBy { it.name.orEmpty() }) else emptyList()
     fun stop() {
         epoch++
         handler.removeCallbacksAndMessages(null)
@@ -235,7 +235,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             found.isFailure -> "Не удалось получить устройства Bluetooth. Проверьте разрешение и повторите."
             devices.isEmpty() -> "Нет сопряжённых устройств. Включите Bluetooth и выполните сопряжение в настройках."
             selected != null -> "Адаптер выбран. Выполните проверку связи."
-            else -> "Выберите свой Autocom в списке ниже."
+            else -> "Выберите Autocom, Delphi, Snooper или другой свой адаптер в списке ниже."
         }
     }
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
@@ -371,14 +371,15 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             enabled = !busy, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Обновить список адаптеров") }
         if (devices.isEmpty()) Text("После сопряжения вернитесь сюда и обновите список.", style = MaterialTheme.typography.bodySmall)
         devices.forEach { device ->
-            val label = if (allowed()) runCatching { (device.name ?: "Без имени") + " · " + device.address }
+            val label = if (allowed()) runCatching { (device.name ?: "Без имени") + " · " + device.address + "\n" + CdpAdapterDiscovery.label(device.name, device.uuids?.any { it.uuid == UUID.fromString("00001101-0000-1000-8000-00805F9B34FB") }) }
                 .getOrDefault("Устройство") else "Устройство"
             OutlinedButton(onClick = { selected = device; benchState=benchState.select(adapterKind); status = "Адаптер выбран. Выполните проверку связи."; lastReport = "" },
                 enabled = !busy, modifier = Modifier.fillMaxWidth()) {
                 Text((if (selected == device) "✓ " else "") + label)
             }
         }
-        Text("3. Подключение к Autocom", fontWeight = FontWeight.Bold)
+        Text("3. Подключение к адаптеру", fontWeight = FontWeight.Bold)
+        Text("Autocom CDP+, Delphi DS150E, WOW Snooper: единая проверка Bluetooth. Название и SPP не подтверждают совместимость диагностических команд.")
         Text("Для проверки Bluetooth можно использовать адаптер со штатным кабелем и питанием на неподвижном автомобиле. Закройте другие программы диагностики. Команды не отправляются; это не чтение ЭБУ.")
         if (selected == null) Text("Сначала выберите сопряжённый Autocom.", style = MaterialTheme.typography.bodySmall)
         Button(onClick = {
