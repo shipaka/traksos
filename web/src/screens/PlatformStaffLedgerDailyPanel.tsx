@@ -1,3 +1,4 @@
+import {useEffect} from 'react';
 import {PlatformStaffLedgerDailyChart} from './PlatformStaffLedgerDailyChart.tsx';
 import {get} from '../api.ts';
 import {usePrivateRead} from './privateRead20261124.ts';
@@ -16,7 +17,8 @@ export function PlatformStaffLedgerDailyPanel({root,id,window,onWindow,onFailure
 }
 function DailyReport({root,id,window,onFailure}:{root:string;id:string;window:DailyLedgerWindow;onFailure:()=>void}){
   const path=root+'/'+encodeURIComponent(id)+'/report/accountant/ledger-daily/'+window;
-  const read=usePrivateRead(async()=>{try{return decodeStaffLedgerDaily(await get<unknown>(path),window);}catch(e){onFailure();throw e;}},path);
+  const read=usePrivateRead(async()=>decodeStaffLedgerDaily(await get<unknown>(path),window),path);
+  useEffect(()=>{if(read.error)onFailure();},[read.error,onFailure]);
   return <div className="stack">
     <button type="button" className="btn ghost" disabled={read.loading} onClick={()=>void read.reload()}>Обновить</button>
     {read.loading?<p role="status">Загружаем дневные данные…</p>:read.error?<p role="alert">{read.error}</p>:read.data&&<>
