@@ -51,6 +51,9 @@ internal class MiniParameterStore(private val dir:File) {
         check(pending.isFile || files().size<50){"HISTORY_FULL"}
         val bytes=MiniParameterCsv.encode(r).toByteArray(Charsets.UTF_8)
         check(bytes.size<=1_048_576){"FILE_LIMIT"}
+        // Checkpoints are append-only CSV snapshots. An older asynchronous write
+        // must never replace a longer checkpoint or the final file.
+        if(partial && pending.isFile && pending.length()>=bytes.size)return@synchronized pending
         val dest=if(partial)pending else complete
         val temp=File.createTempFile("params-",".tmp",dir)
         try {
@@ -461,9 +464,10 @@ internal fun MiniParameterHistory(){
                 key(file.name){
                     val label=if(file.name.startsWith("params-DEMO-"))"DEMO" else "ЭБУ"
                     OutlinedButton(onClick={opened=if(opened==file)null else file},modifier=Modifier.fillMaxWidth()){
-                        Text(label+" · "+java.text.DateFormat.getDateTimeInstance().format(java.util.Date(file.lastModified())))
+                        Text(label+(if(file.name.endsWith(".partial.csv"))" · прервана, восстановлена" else "")+" · "+java.text.DateFormat.getDateTimeInstance().format(java.util.Date(file.lastModified())))
                     }
                     if(opened==file){
+                        if(file.name.endsWith(".partial.csv"))Text("Сохранены отсчёты до прерывания. Запись не продолжена автоматически.",style=MaterialTheme.typography.bodySmall)
                         MiniParameterFileActions(file)
                         TextButton(onClick={remove=file}){Text("Удалить запись")}
                     }
