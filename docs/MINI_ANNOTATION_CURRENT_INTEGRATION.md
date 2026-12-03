@@ -1,0 +1,17 @@
+# P12-15 R — интеграция дополнений Mini Diagnostic на актуальной основе
+
+## Зафиксированная сборка исходников
+- main: f68f4d05fc6e9093bd3dba35b1afb2c2a2b25939 (03.12.2026).
+- Историческая основа #323: 7c72bf2b34488bc0698459e73476c2c790dd1884, предок main; накопленный P12-15 A–Q: e102cd832252d1a5f48a05ece723b91a3b5b2a14.
+- Перенос ee6462f05c8c8bd5ab8a52dcc11b6dcfcff323c6: все 58 путей совпали с замороженными исходными blobs, 57 добавлений и один изменённый MiniPrivateHistory.kt; 2195 → 2252 файлов. Нет коллизий, удалений и изменения остальных 2194 файлов main. Исходная ветка не изменена.
+- Следом исправлен синтаксис ограничителя тела PostgreSQL trigger в неактивном SQL-кандидате (тегированный dollar quote). Это правка текста, а не применение миграции.
+
+## Контракты и порядок подключения
+1. Сохранить исходный Mini private report и его (owner_id,id) первичный ключ. Действующие migrations предоставляют mini_subscriptions, mini_private_reports, garage_vehicle_id, garage_trailer_id, diagnostic_order_id; два зависимых SQL-кандидата находятся в docs/sql, НЕ в активных migrations. Согласовать каскад удаления, сроки хранения, роли runtime, отдельный keyring и ротацию, проверяемый image processor/EXIF и erasure.
+2. Собрать серверный registrar только через явное разрешение, PG и реальный resolver действующей Mini subscription. Canonical owner authority — только владелец личного привязанного грузовика/прицепа. Не расширять на shared/driver/mechanic/order до согласования. Нужен реальный независимый organization/monotonic epoch provider, отдельные grants history/read/revoke/upload и admission/rate limiter. Не заменять epoch хешем, ownerId либо timestamp.
+3. Подтвердить реальную PG транзакцию, порядок блокировок и expiry/rotation, точный ACK append/replay, protected photo ingest/processing repeat, safe read/no-store, revoke/cascade, invalid/foreign/sandbox/disabled. Проверить raw request framing/duplicate keys и ограничение тела. Существующий Router поддерживает get/post/delete и Raw; registrar остаётся не подключённым.
+4. Android: общий lifecycle lease MiniPrivateHistory, точные receipts исходных отчётов, v3 vault читает v1/v2; старый reader не читает v3. Factory и scheduler ещё не зарегистрированы. Нужны default-off feature flag, безопасная конфигурация WorkManager без потери других worker, реальный private-report UI host и актуальный account/report scope, без demo. Не запускать scheduling только по факту наличия локального файла. До согласования disposal нельзя тихо отвязать/сменить аккаунт с vault.
+5. Сохранённый черновик, pending queue, local ACK и доступная текущая серверная история имеют разные состояния. Не infer acceptance из отсутствия строки; не удалять pending на основании GET. Провести реальные device/HTTPS/AtomicFile fault tests, crash between key/file, downgrade/restore, CAS race, stale authorization, receipts eviction, cancelled request и memory bounds. Только после этого общий CI, отдельная сборка APK, стенд и утверждённый rollout.
+
+## Статус
+CURRENT-BASE STAGED. Перенос проверен на уровне дерева и SHA, но сборка/typecheck, тесты (все ранее написанные сценарии), миграции и устройство НЕ проверялись. Ни root router, ни активная DDL, ни Android bootstrap, ни утверждённый дизайн не изменены. Никаких изменений main/VPS, PR или ручных CI. Следующим независимым этапом — composition реальных серверных providers и gated mount после решения authority/privacy вопросов.
