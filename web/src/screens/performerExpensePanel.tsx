@@ -7,6 +7,8 @@ import { expenseCategories, expenseAmount, expenseMinor, expenseDraftPayload, va
 
 import {PerformerExpenseReconciliationPanel} from './performerExpenseReconciliationPanel.tsx';
 
+import {PerformerExpenseAllocationPanel} from './performerExpenseAllocationPanel.tsx';
+
 const endpoint='/api/performer/expenses';
 type Pending={token:string;sessionKey:string;action:ExpenseAction;busy:boolean};
 // Survive panel remount within the same tab, not a reload. Never persist
@@ -223,6 +225,7 @@ function ExpensePanelForScope({period,sessionKey}:{period:ExpensePeriod;sessionK
         {item.linkedToOrder&&!item.orderId&&<span className="note">Историческая привязка сохранена; заявка больше недоступна. Исправление привязанных данных недоступно, расход можно отменить.</span>}
         {!item.voided&&<><button className="btn ghost small" disabled={locked||!!draft||!!cancelId||!!(item.linkedToOrder&&!item.orderId)} onClick={()=>beginEdit(item)}>Исправить</button>
           <button className="btn ghost small" disabled={locked||!!draft||!!cancelId} onClick={()=>setCancelId(item.id)}>Отменить расход</button></>}
+        {!item.voided&&item.orderId===null&&item.linkedToOrder===false&&<PerformerExpenseAllocationPanel key={item.id+':'+item.amountMinor} item={item} period={period} disabled={locked||!!draft||!!cancelId}/>}
         {cancelId===item.id&&<><span className="note">Исключить расход из суммы? Запись останется в истории.</span>
           <button className="btn small" disabled={locked} onClick={()=>void send({kind:'void',id:item.id})}>Подтвердить отмену</button>
           <button className="btn ghost small" disabled={locked} onClick={()=>setCancelId(null)}>Назад</button></>}
