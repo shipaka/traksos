@@ -57,6 +57,24 @@ internal object MiniConnectionStatus {
         return ui("Не подключён","Готов к проверке связи",MiniConnectionTone.NEUTRAL)
     }
 }
+// Customer-facing projection: keep the technical evidence in the journal and
+// in the explicitly opened research section, not in every screen header.
+internal fun MiniConnectionUi.clientView():MiniConnectionUi {
+    val shortLink=when{
+        tone==MiniConnectionTone.OPEN || tone==MiniConnectionTone.WORKING -> "Проверка связи"
+        else -> "Не подключён"
+    }
+    val shortHint=when{
+        tone==MiniConnectionTone.ERROR && hint.contains("журнал",ignoreCase=true) -> "Не удалось сохранить журнал. Откройте историю."
+        tone==MiniConnectionTone.ERROR && hint in listOf("Bluetooth выключен","Нет разрешения Bluetooth","Bluetooth недоступен","Сопряжение потеряно") -> hint
+        tone==MiniConnectionTone.ERROR -> "Проверьте питание адаптера и Bluetooth"
+        tone==MiniConnectionTone.WORKING || tone==MiniConnectionTone.OPEN -> "Проверяем адаптер"
+        historical && hint.contains("завершена") -> "Проверка завершена"
+        else -> "Готов к подключению"
+    }
+    return copy(adapter=if(adapter.contains("ESP32"))"TrakSOS Mini" else if(adapter.contains("Autocom"))"Autocom / Delphi" else adapter,
+        link=shortLink,hint=shortHint,details="")
+}
 internal val LocalMiniConnectionUi=compositionLocalOf<MiniConnectionUi?>{null}
 
 @Composable

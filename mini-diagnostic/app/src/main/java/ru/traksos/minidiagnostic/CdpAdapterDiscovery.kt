@@ -20,6 +20,10 @@ internal object CdpAdapterDiscovery {
             else->CdpFamilyHint.UNKNOWN
         }
     }
+    // Name is only a discovery hint. Do not select arbitrary SPP devices or
+    // resolve ambiguity by ordering; never grant a diagnostic command here.
+    fun automaticIndex(names:List<String?>):Int? =
+        names.indices.filter{hint(names[it])!=CdpFamilyHint.UNKNOWN}.singleOrNull()
     fun priority(name:String?)=if(hint(name)==CdpFamilyHint.UNKNOWN)1 else 0
     fun label(name:String?,sppAdvertised:Boolean?):String {
         val family=hint(name)

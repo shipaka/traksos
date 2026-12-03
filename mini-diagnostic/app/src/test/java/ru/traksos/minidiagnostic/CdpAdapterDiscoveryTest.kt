@@ -15,6 +15,13 @@ class CdpAdapterDiscoveryTest {
         assertEquals(CdpFamilyHint.UNKNOWN,CdpAdapterDiscovery.hint("NOTAUTOCOM"))
         assertEquals(1,CdpAdapterDiscovery.priority("unknown"))
     }
+    @Test fun automaticChoiceIsUniqueAndNeverFallsBackToUnknown(){
+        assertEquals(1,CdpAdapterDiscovery.automaticIndex(listOf("Headphones","OBDIICAT","ELM327")))
+        assertNull(CdpAdapterDiscovery.automaticIndex(listOf("Headphones","ELM327",null)))
+        assertNull(CdpAdapterDiscovery.automaticIndex(listOf("Autocom CDP+","Delphi DS150E")))
+        assertNull(CdpAdapterDiscovery.automaticIndex(listOf("CDP+","CDP+")))
+        assertNull(CdpAdapterDiscovery.automaticIndex(emptyList()))
+    }
     @Test fun cacheIsOnlyHint(){
         assertTrue(CdpAdapterDiscovery.label("CDP+",false).contains("проверка возможна"))
         assertTrue(CdpAdapterDiscovery.label(null,true).contains("Модель не определена"))
