@@ -70,6 +70,22 @@ object MiniPrivateHistory {
             MiniAssignedOrder(id,value("number"),value("brand"),value("model"),value("status"))
         }
     }
+    // Explicit, account-bound read only. The server resolves the authorized asset.
+    // No VIN or ECU serial search and no persistent cache of someone else's reports.
+    fun historySummary(c:Context,scope:String,id:String):JSONObject{
+        require(scope in listOf("vehicleId","trailerId","orderId"))
+        require(UUID.fromString(id).toString()==id)
+        val credential=synchronized(lock){prefs(c).getString("key","").orEmpty() to prefs(c).getString("account","").orEmpty()}
+        require(credential.first.isNotEmpty() && credential.second.isNotEmpty())
+        val response=request("/api/mini/history-summary?"+scope+"="+id,credential.first,maxResponse=512000)
+        require(response.optString("accountId")==credential.second)
+        require(response.optString("source")=="MANUAL_IMPORT" && response.optString("identity")=="DECLARED_CONTEXT_ONLY")
+        require(response.getJSONArray("groups").length()<=20)
+        synchronized(lock){
+            require(prefs(c).getString("key","")==credential.first&&prefs(c).getString("account","")==credential.second)
+        }
+        return response
+    }
     fun activate(c:Context,key:String):Boolean {
         if(!key.matches(Regex("[0-9a-f]{64}")))return false
         val r=request("/api/mini/subscription",key)
