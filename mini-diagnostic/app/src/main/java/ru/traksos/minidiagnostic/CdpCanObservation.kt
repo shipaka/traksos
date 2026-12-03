@@ -1,0 +1,48 @@
+package ru.traksos.minidiagnostic
+
+// Describes observed short CAN configuration syntax in CDP+ research.
+// The fields after the two identifiers have unknown meaning.
+// This parser never serializes or transmits a command.
+internal data class CdpCanObservation(
+    val extendedCandidate:Boolean, val bitrateKbps:Int,
+    val firstIdentifier:Long, val secondIdentifier:Long, val publishedObdExample:Boolean
+)
+internal object CdpCanObservationParser {
+    private val syntax=Regex("^\\*66A_([01])_(250|500)_([0-9A-Fa-f]{3}|[0-9A-Fa-f]{8})_([0-9A-Fa-f]{3}|[0-9A-Fa-f]{8})_000_0#$")
+    fun parse(frame:String):CdpCanObservation? {
+        val m=syntax.matchEntire(frame) ?: return null
+        val extended=m.groupValues[1]=="1"
+        val rate=m.groupValues[2].toInt()
+        val a=m.groupValues[3];val b=m.groupValues[4]
+        val width=if(extended) 8 else 3
+        if(a.length!=width||b.length!=width)return null
+        val first=a.toLong(16);val second=b.toLong(16)
+        val max=if(extended)0x1FFFFFFFL else 0x7FFL
+        if(first>max||second>max)return null
+        val example=second==0L && first==(if(extended)0x18DB33F1L else 0x7DFL)
+        return CdpCanObservation(extended,rate,first,second,example)
+    }
+}
+internal data class CdpTranscriptSummary(
+    val frames:Int,val invalid:Int,val incomplete:Boolean,
+    val counts:Map<AutocomWireKind,Int>,val canConfigurations:List<CdpCanObservation>
+)
+internal object CdpTranscriptReview {
+    fun review(input:String):CdpTranscriptSummary? {
+        if(input.length !in 1..8192)return null
+        val lines=input.lineSequence().filter{it.isNotBlank()}.toList()
+        if(lines.isEmpty()||lines.size>128)return null
+        val wire=AutocomWireReview()
+        val can=mutableListOf<CdpCanObservation>()
+        for(line in lines){
+            val match=Regex("^(TX|RX) (\\*[ -~]{1,1023})$").matchEntire(line) ?: return null
+            val tx=match.groupValues[1]=="TX"
+            val frame=match.groupValues[2]
+            if(tx)CdpCanObservationParser.parse(frame)?.let{can.add(it)}
+            wire.feed(tx,(frame+"\r").toByteArray(Charsets.US_ASCII))
+        }
+        val r=wire.finish()
+        return CdpTranscriptSummary(r.records.size,r.invalid,r.incomplete,
+            r.records.groupingBy{it.kind}.eachCount(),can.distinct())
+    }
+}
