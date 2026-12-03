@@ -247,7 +247,10 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     var gapsOpen by remember { mutableStateOf(false) }
     var miniAccountOpen by remember { mutableStateOf(false) }
     var advanced by remember { mutableStateOf(false) }
-    var tab by remember { mutableStateOf(MiniMobileTab.DIAGNOSTICS) }
+    var tab by remember { mutableStateOf(MiniMobileTab.HOME) }
+    var diagnosticArea by remember { mutableStateOf(MiniDiagnosticArea.GENERAL) }
+    var vehicleAlias by remember { mutableStateOf("") }
+    var faultRevision by remember { mutableIntStateOf(0) }
     var step by remember { mutableStateOf(MiniMobileStep.ADAPTER) }
     var system by remember { mutableStateOf(TruckSystem.UNKNOWN) }
     var feature by remember { mutableStateOf(MiniDiagnosticFunction.ERRORS) }
@@ -358,8 +361,8 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             delay(1000)
         }
     }
-    BackHandler(enabled = !busy && !parameterRecording && (tab!=MiniMobileTab.DIAGNOSTICS || step!=MiniMobileStep.ADAPTER)) {
-        if(tab!=MiniMobileTab.DIAGNOSTICS)tab=MiniMobileTab.DIAGNOSTICS
+    BackHandler(enabled = !busy && !parameterRecording && tab!=MiniMobileTab.HOME) {
+        if(tab!=MiniMobileTab.DIAGNOSTICS || step==MiniMobileStep.ADAPTER)tab=MiniMobileTab.HOME
         else MiniMobileFlow.previous(step)?.let{step=it}
     }
     BackHandler(enabled = busy) { cancelProbe() }
@@ -476,7 +479,10 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     if (profileOpen) TruckEcuProfileDialog(maker?.maker.orEmpty(),family.orEmpty(),initialSystem=system) { profileOpen = false }
     if (routeReviewOpen) AutocomRecordedRouteDialog(kind,
         listOfNotNull(maker?.maker,family).joinToString(" · ").ifBlank { "Модель не выбрана" }) { routeReviewOpen = false }
-    if (offlineOpen) TruckOfflineDialog(listOfNotNull(maker?.maker,family).joinToString(" · ").ifBlank { "Модель не выбрана" }) { offlineOpen=false }
+    val faultVehicleKey=if(vehicleAlias.isNotBlank() && kind==VehicleKind.TRUCK && maker!=null && family!=null)
+        listOf(maker!!.maker,family!!,vehicleAlias.trim()).joinToString("|") else ""
+    if (offlineOpen) TruckOfflineDialog(listOfNotNull(maker?.maker,family).joinToString(" · ").ifBlank { "Модель не выбрана" },
+        system=system,vehicleKey=faultVehicleKey.takeIf{it.isNotBlank()}) { offlineOpen=false;faultRevision++ }
     if (demo) {
         BackHandler { demo = false }
         Column(Modifier.fillMaxSize()) {
@@ -491,7 +497,11 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
       Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Image(painterResource(R.drawable.traksos_logo), "TrakSOS", Modifier.fillMaxWidth().height(42.dp))
-        Text("Mini Diagnostic", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+        if(tab!=MiniMobileTab.HOME)Text("Mini Diagnostic", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+        if(tab==MiniMobileTab.HOME){
+            val vehicle=if(kind==VehicleKind.TRUCK)listOfNotNull(maker?.maker,family).joinToString(" · ").ifBlank{null} else kind.title
+            MiniHomeDashboard(vehicle,onDiagnostics={tab=MiniMobileTab.DIAGNOSTICS},onHistory={tab=MiniMobileTab.HISTORY},onSettings={tab=MiniMobileTab.SETTINGS})
+        }
         if(tab==MiniMobileTab.DIAGNOSTICS && step!=MiniMobileStep.ADAPTER){
             TextButton(onClick={MiniMobileFlow.previous(step)?.let{step=it}},enabled=!busy && !parameterRecording){Text("‹ Назад")}
         }
@@ -603,6 +613,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         }
         if(tab==MiniMobileTab.SETTINGS){
         Text("Настройки",style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
+        MiniOfflineKnowledgePanel()
         OutlinedButton(onClick={tab=MiniMobileTab.DIAGNOSTICS;step=MiniMobileStep.ADAPTER},enabled=!busy,modifier=Modifier.fillMaxWidth()){Text("Адаптер и Bluetooth")}
         if(adapterKind==MiniAdapterKind.AUTOCOM){
         TextButton(onClick = { advanced = !advanced }, enabled = !busy) {
@@ -634,7 +645,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         Text("Выберите технику",style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             VehicleKind.entries.forEach { option ->
-                OutlinedButton(onClick = { kind = option; maker = null; family = null; system=TruckSystem.UNKNOWN },
+                OutlinedButton(onClick = { kind = option; maker = null; family = null; system=TruckSystem.UNKNOWN; vehicleAlias="" },
                     modifier = Modifier.weight(1f), enabled = !busy) {
                     Text((if (kind == option) "✓ " else "") + option.title)
                 }
@@ -649,7 +660,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 DropdownMenu(expanded = makerMenu, onDismissRequest = { makerMenu = false }, modifier = Modifier.heightIn(max = 360.dp)) {
                     TruckCatalog.candidates.forEach { item ->
                         DropdownMenuItem(text = { Text(item.maker) }, onClick = {
-                            maker = item; family = null; system=TruckSystem.UNKNOWN; makerMenu = false
+                            maker = item; family = null; system=TruckSystem.UNKNOWN; makerMenu = false; vehicleAlias=""
                         })
                     }
                 }
@@ -661,11 +672,13 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                     }
                     DropdownMenu(expanded = familyMenu, onDismissRequest = { familyMenu = false }, modifier = Modifier.heightIn(max = 360.dp)) {
                         item.families.forEach { model ->
-                            DropdownMenuItem(text = { Text(model) }, onClick = { family = model; system=TruckSystem.UNKNOWN; familyMenu = false })
+                            DropdownMenuItem(text = { Text(model) }, onClick = { family = model; system=TruckSystem.UNKNOWN; familyMenu = false; vehicleAlias="" })
                         }
                     }
                 }
             }
+            OutlinedTextField(vehicleAlias,{if(it.length<=48 && it.none{c->c.isISOControl()||c=='|'})vehicleAlias=it},singleLine=true,label={Text("Локальный ID машины (не VIN)")},modifier=Modifier.fillMaxWidth())
+            Text("Для общей истории используйте отдельное обозначение каждой машины, например Тягач 1. Не вводите госномер или VIN.",style=MaterialTheme.typography.bodySmall)
             Text("Выбор модели не подтверждает совместимость. Профили ЭБУ ещё проверяются.")
             Text("После выбора модели откроется список систем.")
         } else {
@@ -674,20 +687,30 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 Text("База прицепов и демо-диагностика")
             }
         }
-        Button(onClick={step=MiniMobileStep.SYSTEM},enabled=!busy && MiniMobileFlow.canSelectSystem(kind,maker,family),modifier=Modifier.fillMaxWidth().heightIn(min=52.dp)){Text("Выбрать систему / ЭБУ")}
+        Button(onClick={step=MiniMobileStep.SYSTEM;diagnosticArea=MiniDiagnosticArea.GENERAL},enabled=!busy && MiniMobileFlow.canSelectSystem(kind,maker,family),modifier=Modifier.fillMaxWidth().heightIn(min=52.dp)){Text("Открыть диагностику")}
         OutlinedButton(onClick={partCatalogOpen=true},enabled=!busy,modifier=Modifier.fillMaxWidth()){Text("Поиск ЭБУ по артикулу")}
         }
         if(tab==MiniMobileTab.DIAGNOSTICS && step==MiniMobileStep.SYSTEM){
-            Text("Выберите систему",style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
-            Text(if(kind==VehicleKind.TRUCK) listOfNotNull(maker?.maker,family).joinToString(" · ") else kind.title)
-            Text("Ручной выбор, не результат сканирования ЭБУ.",style=MaterialTheme.typography.bodySmall)
-            MiniMobileFlow.systems(kind).forEach { option ->
-                OutlinedButton(onClick={system=option;step=MiniMobileStep.FUNCTIONS},enabled=!busy,modifier=Modifier.fillMaxWidth().heightIn(min=52.dp)){Text(option.title)}
+            Text(if(kind==VehicleKind.TRUCK) listOfNotNull(maker?.maker,family).joinToString(" · ") else kind.title,style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
+            MiniDiagnosticAreas(diagnosticArea,!busy){diagnosticArea=it}
+            when(diagnosticArea){
+                MiniDiagnosticArea.GENERAL -> MiniFaultOverview(faultVehicleKey,maker?.maker,faultRevision)
+                MiniDiagnosticArea.REPORT -> MiniFaultOverview(faultVehicleKey,maker?.maker,faultRevision,report=true)
+                MiniDiagnosticArea.BLOCKS,MiniDiagnosticArea.PARAMETERS -> {
+                    Text("Выберите систему",style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.Bold)
+                    Text("Ручной выбор, не результат сканирования ЭБУ.",style=MaterialTheme.typography.bodySmall)
+                    MiniSystemTiles(kind,maker?.maker,!busy){option->
+                        system=option
+                        if(diagnosticArea==MiniDiagnosticArea.PARAMETERS){
+                            feature=MiniDiagnosticFunction.PARAMETERS;step=MiniMobileStep.DETAIL
+                        }else step=MiniMobileStep.FUNCTIONS
+                    }
+                }
             }
         }
         if(tab==MiniMobileTab.DIAGNOSTICS && step in listOf(MiniMobileStep.FUNCTIONS,MiniMobileStep.DETAIL)){
             Text(if(kind==VehicleKind.TRUCK) listOfNotNull(maker?.maker,family).joinToString(" · ") else kind.title)
-            Text(system.title,style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
+            Text(MiniOemBlockLabels.display(maker?.maker,system),style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
             Text("ЭБУ не подключён · справочный режим",color=MaterialTheme.colorScheme.primary)
             if(step==MiniMobileStep.FUNCTIONS){
                 MiniFunctionTiles { feature=it;step=MiniMobileStep.DETAIL }
@@ -697,6 +720,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                     MiniDiagnosticFunction.PARAMETERS -> MiniParameterWorkspace(system,onDemoChange={parameterDemo=it},onStreamQualityChange={parameterQuality=it}){parameterRecording=it}
                     MiniDiagnosticFunction.ERRORS -> {
                         if(kind==VehicleKind.TRUCK){
+                            MiniFaultOverview(faultVehicleKey,maker?.maker,faultRevision,system=system)
                             OutlinedButton(onClick={offlineOpen=true},modifier=Modifier.fillMaxWidth()){Text("Разобрать записанные ошибки")}
                             if(maker?.maker=="КамАЗ" && system==TruckSystem.ENGINE){
                                 Button(onClick={kamazReadOpen=true},modifier=Modifier.fillMaxWidth()){Text("КамАЗ: ошибки двигателя (импорт)")}
