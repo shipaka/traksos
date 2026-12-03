@@ -371,17 +371,24 @@ export function createApp(d: Deps) {
     return { ok: true };
   });
 
+  // Share the capability projection between profile reads and updates.
+  const withStaffCabinetCapabilities = <T extends object>(profile:T) => ({
+    ...profile,
+    ...(fleetStaffPilotEnabled ? {fleetStaffPilotEnabled:true} : {}),
+    ...(platformStaffPilotEnabled ? {platformStaffPilotEnabled:true} : {}),
+  });
+
   // Профиль ------------------------------------------------------------------
   r.get('/api/me', true, async (c: AuthedCtx) => {
     const profile=await profiles.me(c.user);
-    return {...profile,...(fleetStaffPilotEnabled?{fleetStaffPilotEnabled:true}:{}),...(platformStaffPilotEnabled?{platformStaffPilotEnabled:true}:{})};
+    return withStaffCabinetCapabilities(profile);
   });
   r.patch('/api/me', true, async (c: AuthedCtx) => {
     await profiles.updateMe(c.user.id, parse(z.object({
       name: z.string().min(1).max(100).optional(), companyName: z.string().max(200).nullish(), companyInn: z.string().nullish(),
       edoOperator: z.string().max(50).nullish(), edoId: z.string().max(100).nullish(),
     }), c.body));
-    return profiles.me(c.user);
+    return withStaffCabinetCapabilities(await profiles.me(c.user));
   });
   r.post('/api/me/push-token', true, async (c: AuthedCtx) => {
     const b = parse(z.object({ provider: z.enum(['rustore', 'web']), token: z.string().min(10).max(4096) }), c.body);
