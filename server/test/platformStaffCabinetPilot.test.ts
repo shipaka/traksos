@@ -24,7 +24,23 @@ test('platform owner assigns separate staff workspaces without global roles; liv
     assert.equal((await api('GET',root+'?role=accountant',a)).status,400);
     assert.equal((await api('POST',root+'/invite',owner,{phone:'extra +79996664801',role:'accountant'})).status,400);
     assert.equal((await api('POST',root+'/invite',stranger,{phone:'+79996664801',role:'accountant'})).status,403);
+    const rawStaff=(path:string,body:string,contentType='application/json')=>fetch(t.base+path,{method:'POST',
+      headers:{authorization:'Bearer '+owner.token,'content-type':contentType},body});
+    for(const raw of ['{"phone":"+79996664801","phone":"+79996664802","role":"accountant"}',
+      '{"phone":"+79996664801","role":"accountant","role":"analyst"}',
+      '{"phone":"+79996664801","\\u0072ole":"accountant"}',
+      '{"phone":"+79996664801","role":"accountant","extra":1}','null','[]','{}']){
+      assert.equal((await rawStaff(root+'/invite',raw)).status,400);
+    }
+    assert.equal((await rawStaff(root+'/invite',' '.repeat(1025))).status,413);
+    assert.equal((await rawStaff(root+'/invite','{"phone":"+79996664801","role":"accountant"}','text/plain')).status,400);
+    assert.equal((await rawStaff(root+'/invite/','{"phone":"+79996664801","role":"accountant"}')).status,400);
+    assert.equal((await api('GET',root+'/manage/summary/',owner)).status,400);
+    assert.equal((await t.db.one<{n:number}>("select count(*)::int as n from audit_log where action='platform.staff_invite_attempt'"))?.n,0);
     const ia=ok(await api('POST',root+'/invite',owner,{phone:'+79996664801',role:'accountant'}));
+    const encodedId='%'+ia.id.charCodeAt(0).toString(16)+ia.id.slice(1);
+    assert.equal((await api('POST',root+'/'+encodedId+'/accept',a,{})).status,400);
+    assert.equal((await rawStaff(root+'/'+ia.id+'/end','{"x":1,"x":2}')).status,400);
     assert.equal(ok(await api('GET',root,a)).assignments[0].state,'invited');
     assert.equal((await api('GET',root+'/'+ia.id+'/report/accountant',a)).status,403);
     assert.equal((await api('POST',root+'/'+ia.id+'/accept',stranger,{})).status,404);
