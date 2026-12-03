@@ -5,13 +5,14 @@ import java.security.MessageDigest
 internal enum class MiniLocalCode {
     READY, NOT_ENROLLED, ENROLLED, QUEUED, ALREADY_QUEUED, RESUMED, NOTHING_TO_RESUME,
     INACTIVE, BUSY, WRONG_REPORT, INVALID, CONFLICT, CAPACITY, STORAGE_FAILURE,
-    DRAFT_SAVED, DRAFT_DISCARDED, NO_DRAFT
+    DRAFT_SAVED, DRAFT_DISCARDED, NO_DRAFT, SERVER_ACKNOWLEDGED
 }
 internal data class MiniLocalRow(val operationId:String,val photoCount:Int,val uploadedCount:Int,
     val blocked:MiniAnnotationBlock?,val reportAcknowledged:Boolean,val firstInQueue:Boolean)
 internal data class MiniLocalResult(val code:MiniLocalCode,val rows:List<MiniLocalRow> = emptyList(),
     val totalPending:Int=0,val observed:Boolean=false,val savedDraft:MiniAnnotationDraft?=null,
-    val anotherDraftExists:Boolean=false)
+    val anotherDraftExists:Boolean=false,
+    val confirmed:List<MiniAnnotationReceipt> = emptyList(),val receiptHistoryIncomplete:Boolean=true)
 internal class MiniLocalPhoto(val id:String,val mediaType:String,val bytes:ByteArray)
 internal interface MiniLocalSession {
     val accountId:String
@@ -56,7 +57,8 @@ internal class MiniAnnotationLocalCapture(
             return block(snap)
         }finally{MiniAnnotationVaultCodec.clear(snap)}
     }
-    private fun view(s:MiniLocalSession,report:String,queue:MiniAnnotationQueueState,code:MiniLocalCode,draft:MiniAnnotationDraft?=null):MiniLocalResult{
+    private fun view(s:MiniLocalSession,report:String,queue:MiniAnnotationQueueState,code:MiniLocalCode,draft:MiniAnnotationDraft?=null,
+        receipts:MiniAnnotationReceiptHistory=MiniAnnotationReceiptHistory()):MiniLocalResult{
         if(!current(s,report))return MiniLocalResult(MiniLocalCode.INACTIVE)
         val ack=s.reportAcknowledged(report)
         val rows=queue.entries.mapIndexedNotNull{i,e->
@@ -65,16 +67,17 @@ internal class MiniAnnotationLocalCapture(
         }
         // No comment, photo bytes, foreign report IDs or claim of server acceptance.
         return MiniLocalResult(code,rows,queue.entries.size,observed=true,
-            savedDraft=draft?.takeIf{it.reportId==report},anotherDraftExists=draft!=null&&draft.reportId!=report)
+            savedDraft=draft?.takeIf{it.reportId==report},anotherDraftExists=draft!=null&&draft.reportId!=report,
+            confirmed=receipts.items.filter{it.reportId==report},receiptHistoryIncomplete=receipts.incomplete)
     }
     fun status(account:String,report:String)=run(account,report){s->
-        snapshot(s){view(s,report,it.queue,MiniLocalCode.READY,it.savedDraft)}
+        snapshot(s){view(s,report,it.queue,MiniLocalCode.READY,it.savedDraft,it.receipts)}
     }
     fun enroll(account:String,report:String)=run(account,report){s->
-        if(store.exists())snapshot(s){view(s,report,it.queue,MiniLocalCode.READY,it.savedDraft)}
+        if(store.exists())snapshot(s){view(s,report,it.queue,MiniLocalCode.READY,it.savedDraft,it.receipts)}
         else if(!current(s,report))MiniLocalResult(MiniLocalCode.INACTIVE)
         else if(!store.enroll(account))MiniLocalResult(MiniLocalCode.STORAGE_FAILURE)
-        else snapshot(s){view(s,report,it.queue,MiniLocalCode.ENROLLED,it.savedDraft)}
+        else snapshot(s){view(s,report,it.queue,MiniLocalCode.ENROLLED,it.savedDraft,it.receipts)}
     }
     fun enqueue(account:String,report:String,operation:String,observedAt:Long,comment:String?,
         photos:List<MiniLocalPhoto>)=run(account,report){s->
@@ -90,7 +93,8 @@ internal class MiniAnnotationLocalCapture(
             }
             val draft=MiniAnnotationDraft(account,report,operation,observedAt,comment?.trim()?.takeIf{it.isNotEmpty()},refs)
             snapshot(s){old->
-                if(old.savedDraft!=null)return@snapshot view(s,report,old.queue,MiniLocalCode.CONFLICT,old.savedDraft)
+                if(old.savedDraft!=null||old.receipts.items.any{it.operationId==operation})
+                    return@snapshot view(s,report,old.queue,MiniLocalCode.CONFLICT,old.savedDraft,old.receipts)
                 val added=MiniAnnotationQueue.add(old.queue,account,draft)
                 val code=when(added.result){
                     MiniAnnotationAdd.ADDED->MiniLocalCode.QUEUED
@@ -100,13 +104,13 @@ internal class MiniAnnotationLocalCapture(
                     MiniAnnotationAdd.INVALID->MiniLocalCode.INVALID
                     MiniAnnotationAdd.WRONG_ACCOUNT->MiniLocalCode.INACTIVE
                 }
-                if(added.result!=MiniAnnotationAdd.ADDED)return@snapshot view(s,report,old.queue,code)
+                if(added.result!=MiniAnnotationAdd.ADDED)return@snapshot view(s,report,old.queue,code,old.savedDraft,old.receipts)
                 if(!current(s,report))return@snapshot MiniLocalResult(MiniLocalCode.INACTIVE)
                 val all=old.photos+copied
                 val revision=store.compareAndSet(account,old.revision,added.state,all)
                     ?:return@snapshot MiniLocalResult(MiniLocalCode.BUSY)
                 check(MiniAnnotationTransportPolicy.uuid(revision)&&revision!=old.revision)
-                view(s,report,added.state,code)
+                view(s,report,added.state,code,old.savedDraft,old.receipts)
             }
         }finally{copied.values.forEach{it.fill(0)}}
     }
@@ -114,14 +118,14 @@ internal class MiniAnnotationLocalCapture(
         snapshot(s){old->
             val first=old.queue.entries.firstOrNull()
             if(first==null||first.draft.reportId!=report||first.draft.operationId!=operation)
-                return@snapshot view(s,report,old.queue,MiniLocalCode.NOTHING_TO_RESUME,old.savedDraft)
+                return@snapshot view(s,report,old.queue,MiniLocalCode.NOTHING_TO_RESUME,old.savedDraft,old.receipts)
             val transition=MiniAnnotationQueue.resume(old.queue,account,operation)
-            if(!transition.changed)return@snapshot view(s,report,old.queue,MiniLocalCode.NOTHING_TO_RESUME,old.savedDraft)
+            if(!transition.changed)return@snapshot view(s,report,old.queue,MiniLocalCode.NOTHING_TO_RESUME,old.savedDraft,old.receipts)
             if(!current(s,report))return@snapshot MiniLocalResult(MiniLocalCode.INACTIVE)
             val revision=store.compareAndSet(account,old.revision,transition.state,old.photos)
                 ?:return@snapshot MiniLocalResult(MiniLocalCode.BUSY)
             check(MiniAnnotationTransportPolicy.uuid(revision)&&revision!=old.revision)
-            view(s,report,transition.state,MiniLocalCode.RESUMED,old.savedDraft)
+            view(s,report,transition.state,MiniLocalCode.RESUMED,old.savedDraft,old.receipts)
         }
     }
 
@@ -131,12 +135,12 @@ internal class MiniAnnotationLocalCapture(
         snapshot(s){old->
             val change=action(old)
             val next=change.snapshot
-            if(next==null)return@snapshot view(s,report,old.queue,change.code,old.savedDraft)
+            if(next==null)return@snapshot view(s,report,old.queue,change.code,old.savedDraft,old.receipts)
             if(!current(s,report))return@snapshot MiniLocalResult(MiniLocalCode.INACTIVE)
             val revision=draftStore.compareAndSetDraft(account,old.revision,next.queue,next.photos,next.savedDraft)
                 ?:return@snapshot MiniLocalResult(MiniLocalCode.BUSY)
             check(MiniAnnotationTransportPolicy.uuid(revision)&&revision!=old.revision)
-            view(s,report,next.queue,change.code,next.savedDraft)
+            view(s,report,next.queue,change.code,next.savedDraft,next.receipts)
         }
     }
     fun saveDraft(account:String,report:String,operation:String,observedAt:Long,comment:String?,
