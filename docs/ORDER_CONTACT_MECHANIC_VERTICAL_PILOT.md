@@ -57,7 +57,7 @@ parallel registry. The inbox uses global/actor/session scopes; per-order
 operations also use actor/order. Cap values explicit; no production defaults.
 Current membership, scope and session are checked before the reservation and
 again under canonical order locks. Complete bounded history and exact receipt
-checks prevent role-slot duplication and disclosure of a stale result. A
+checks prevent role-slot duplication and disclosure of a stale result. The mechanic adapter reserves history capacity for a terminal withdrawal and rejects new operations before dispatch if the exact actor, target or epoch changed. The shared driver writer and broader multi-role retention still require harmonized history bounds. A
 failed response after dispatch can be an ambiguous commit. Fixed windows
 permit boundary bursts; lock contention, retention and attack load remain
 acceptance subjects. A 404 may conservatively hide an unavailable view.

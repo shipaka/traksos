@@ -150,7 +150,17 @@ export function mechanicContactAdapters(authority:MechanicContactAuthority):{
       if(!p||p.scope.scopeEpoch!==c.scopeEpoch||!p.candidates.some(x=>x.contactId===c.contactId))return null;
       if(c.action==='propose'?p.viewer!=='owner':c.action==='accept'?p.viewer!=='mechanic'||a.userId!==c.contactId:
         p.viewer!=='owner'&&a.userId!==c.contactId)return null;
-      if(!await completeContactEvents(q,p.scope,await contactDbClock(q)))return null;
+      const h=await completeContactEvents(q,p.scope,await contactDbClock(q));
+      if(!h)return null;
+      // Preserve room for terminal withdrawal. Exact historical replay does
+      // not consume another event; canonical T2 still checks its full identity.
+      const prior=h.rows.some(e=>e.request_id===c.requestId);
+      if(!prior){
+        const groups=new Set(h.rows.map(e=>e.assignment_id));
+        if(c.action==='propose'&&(h.rows.length>297||groups.size>=100))return null;
+        if(c.action==='accept'&&h.rows.length>298)return null;
+        if(c.action==='revoke'&&h.rows.length>=300)return null;
+      }
       return {actorId:a.userId,allowed:true,scope:p.scope};
     }},
     read:{async authorize(q,a,orderId,purpose:ContactPurpose,checkedAt){

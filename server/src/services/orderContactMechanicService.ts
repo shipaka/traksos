@@ -84,11 +84,14 @@ export class OrderContactMechanicService{
     }
     return minute;
   }
-  private async reserve(a:ContactActor,orderId:string,lane:Lane){
+  private async reserve(a:ContactActor,orderId:string,lane:Lane,c?:OrderContactCommand){
     return this.db.tx(async q=>{
       await lock(q,orderId);
       const first=await this.authority.current(q,a,orderId,lane==='mechanic_withdraw');
       if(!first)return false;
+      if(c&&(first.scope.scopeEpoch!==c.scopeEpoch||!first.candidates.some(x=>x.contactId===c.contactId)||
+        (c.action==='propose'?first.viewer!=='owner':c.action==='accept'?first.viewer!=='mechanic'||a.userId!==c.contactId:
+          first.viewer!=='owner'&&a.userId!==c.contactId)))return false;
       const minute=await this.budget(q,a,lane,orderId,await contactDbClock(q));
       const last=await this.authority.current(q,a,orderId,lane==='mechanic_withdraw');
       if(!last||!sameMechanicProof(first,last)||Math.floor(await contactDbClock(q)/60000)!==minute||
@@ -119,11 +122,12 @@ export class OrderContactMechanicService{
   async execute(a:ContactActor,raw:unknown):Promise<Ack>{
     const c=parseOrderContactCommand(raw);
     if(!contactActor(a)||c.role!=='mechanic')throw notFound();
-    let dispatched=false;
+    let dispatched=false,acknowledged=false;
     try{
-      if(!await this.reserve(a,c.orderId,c.action==='revoke'?'mechanic_withdraw':'mechanic_change'))throw notFound();
+      if(!await this.reserve(a,c.orderId,c.action==='revoke'?'mechanic_withdraw':'mechanic_change',c))throw notFound();
       dispatched=true;
       const ack=await this.lifecycle.execute({...a},c);
+      acknowledged=true;
       if(ack.assignmentId!==c.assignmentId||ack.requestId!==c.requestId||ack.recordedRevision!==c.expectedRevision+1||ack.recordedAction!==c.action)throw unavailable();
       const disclosed=await this.db.tx(async q=>{
         await lock(q,c.orderId);
@@ -146,7 +150,7 @@ export class OrderContactMechanicService{
       if(!dispatched&&e instanceof HttpError&&e.status===404)throw e;
       // Only a lifecycle conflict before an ACK is a definite conflict. A
       // suppressed post-commit result is always ambiguous to the browser.
-      if(e instanceof HttpError&&e.status===409)throw conflict('contact_conflict','Обновите назначение.');
+      if(dispatched&&!acknowledged&&e instanceof HttpError&&e.status===409)throw conflict('contact_conflict','Обновите назначение.');
       throw unavailable();
     }
   }

@@ -113,7 +113,7 @@ test('real disposable HTTP mechanic contact: membership and vehicle scope, two c
     assert.equal((await get(mechanic(order),unselected.token)).status,404);
     const accept={orderId:order,scopeEpoch:selected.scopeEpoch,contactId:chosen.id,role:'mechanic',action:'accept',
       assignmentId:selected.assignmentId,requestId:randomUUID(),expectedRevision:1};
-    assert.equal((await post(mechanic(order),unselected.token,accept)).status,503);
+    assert.equal((await post(mechanic(order),unselected.token,accept)).status,404);
     const accepted=ok(await post(mechanic(order),chosen.token,accept));
     assert.equal(accepted.recordedRevision,2);assert.deepEqual(ok(await post(mechanic(order),chosen.token,accept)),accepted);
     assert.equal(ok(await get(mechanic(order),owner.token)).state,'accepted');
