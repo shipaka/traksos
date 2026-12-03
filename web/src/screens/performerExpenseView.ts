@@ -6,7 +6,7 @@ export type ExpensePeriod={fromDate:string;untilDate:string};
 export type ExpenseCursor={spentOn:string;id:string};
 export type ExpenseEntry={id:string;spentOn:string;category:ExpenseCategory;amountMinor:number;
   orderId:string|null;voided:boolean;replacesExpenseId:string|null};
-export type ExpenseItem=ExpenseEntry&{replaced:boolean};
+export type ExpenseItem=ExpenseEntry&{replaced:boolean;linkedToOrder?:boolean};
 export type ExpensePage={items:ExpenseItem[];next:ExpenseCursor|null};
 export type ExpenseSummary={totalMinor:string|null;entries:string;categories:{category:ExpenseCategory;amountMinor:string;entries:string}[]};
 export type ExpenseDraft={spentOn:string;category:ExpenseCategory;amount:string;orderId:string|null};
@@ -59,11 +59,13 @@ export function decodeExpensePage(raw:unknown,p:ExpensePeriod,after:ExpenseCurso
   let previous=after;
   for(const item of raw.items){
     if(!entry(item)||typeof (item as ExpenseItem).replaced!=='boolean'||((item as ExpenseItem).replaced&&!item.voided)||
+      ((item as ExpenseItem).linkedToOrder!==undefined&&(typeof (item as ExpenseItem).linkedToOrder!=='boolean'||(item.orderId!==null&&!(item as ExpenseItem).linkedToOrder)))||
       item.spentOn<p.fromDate||item.spentOn>=p.untilDate||
       (previous&&(item.spentOn>previous.spentOn||(item.spentOn===previous.spentOn&&item.id.toLowerCase()>=previous.id.toLowerCase())))||
       items.some(x=>x.id===item.id))return null;
     items.push({id:item.id,spentOn:item.spentOn,category:item.category,amountMinor:item.amountMinor,orderId:item.orderId,
-      voided:item.voided,replacesExpenseId:item.replacesExpenseId,replaced:(item as ExpenseItem).replaced});
+      voided:item.voided,replacesExpenseId:item.replacesExpenseId,replaced:(item as ExpenseItem).replaced,
+      ...((item as ExpenseItem).linkedToOrder===undefined?{}:{linkedToOrder:(item as ExpenseItem).linkedToOrder})});
     previous={spentOn:item.spentOn,id:item.id};
   }
   if(raw.next!==null&&(!object(raw.next)||!previous||items.length!==limit||
@@ -112,4 +114,28 @@ export function decodeExpenseExport(raw:unknown,p:ExpensePeriod) {
   if(raw.totalMinor!==totalMinor||raw.coverage!==coverage)return null;
   return {version:1,...p,timeZone:'Europe/Moscow',currency:'RUB',complete:false,historyTruncated:false,
     coverage,totalMinor,items};
+}
+
+export type ExpenseOrderOption={id:string;createdOn:string};
+export type ExpenseOrderCursor=ExpenseOrderOption;
+export type ExpenseOrderPage={items:ExpenseOrderOption[];next:ExpenseOrderCursor|null};
+export function decodeExpenseOrders(raw:unknown,p:ExpensePeriod,after:ExpenseOrderCursor|null,limit=30):ExpenseOrderPage|null {
+  if(!validExpensePeriod(p)||!object(raw)||raw.version!==1||raw.fromDate!==p.fromDate||
+    raw.untilDate!==p.untilDate||raw.timeZone!=='Europe/Moscow'||!Array.isArray(raw.items)||
+    !Number.isInteger(limit)||limit<1||limit>50||raw.items.length>limit)return null;
+  let previous=after;
+  const items:ExpenseOrderOption[]=[];
+  for(const item of raw.items){
+    if(!object(item)||!isId(item.id)||!date(item.createdOn)||item.createdOn<p.fromDate||item.createdOn>=p.untilDate||
+      (previous&&(item.createdOn>previous.createdOn||(item.createdOn===previous.createdOn&&item.id.toLowerCase()>=previous.id.toLowerCase())))||
+      items.some(x=>x.id.toLowerCase()===item.id.toLowerCase()))return null;
+    items.push({id:item.id,createdOn:item.createdOn});
+    previous=items[items.length-1]!;
+  }
+  if(raw.next!==null&&(!object(raw.next)||!previous||items.length!==limit||
+    raw.next.createdOn!==previous.createdOn||raw.next.id!==previous.id))return null;
+  return {items,next:raw.next===null?null:previous};
+}
+export function expenseOrderLabel(item:ExpenseOrderOption){
+  return item.createdOn+' · '+item.id;
 }
