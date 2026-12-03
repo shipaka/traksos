@@ -94,3 +94,22 @@ create table sos_distant_price_snapshots (
 -- Runtime gets SELECT only; independently authorized issuer gets INSERT.
 -- Existing staged fixtures can still supply synthetic grants without this
 -- table's rows, but those are not eligible under readApprovedDistantQuote.
+
+-- Candidate linked booking metadata on the EXISTING canonical calendar row.
+-- No second calendar or status migration. Requires reviewed scheduled-order
+-- lifecycle, shared dispatch/cancellation/ACL adapters, and privileges first.
+alter table performer_time_reservations
+  add column sos_distant_offer_id uuid,
+  add column sos_distant_offer_revision bigint,
+  add column sos_distant_plan_digest text,
+  add constraint performer_time_distant_offer_fk foreign key
+    (sos_distant_offer_id,sos_distant_offer_revision)
+    references sos_distant_offer_versions(offer_id,revision),
+  add constraint performer_time_distant_metadata check (
+    (sos_distant_offer_id is null and sos_distant_offer_revision is null and sos_distant_plan_digest is null)
+    or (sos_distant_offer_id is not null and sos_distant_offer_revision is not null
+      and sos_distant_plan_digest is not null and sos_distant_plan_digest ~ '^[0-9a-f]{64}$'
+      and order_id is not null and agreement_version>0 and planned_intent_id is null
+      and status in ('confirmed','cancelled','completed')));
+create unique index performer_time_distant_offer_once on performer_time_reservations
+  (sos_distant_offer_id,sos_distant_offer_revision) where sos_distant_offer_id is not null;
