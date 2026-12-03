@@ -1,5 +1,6 @@
 import {useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {get,post,getToken,onEvent} from '../api.ts';
+import {createDeadlineCabinetMemory,type DeadlineCabinetMemory} from './fleetDefectDeadlineCabinetMemory.ts';
 import {FleetDefectDeadlineCabinetSlot} from './fleetDefectDeadlineCabinetSlot.tsx';
 import {usePrivateRead} from './privateRead20261124.ts';
 
@@ -51,36 +52,45 @@ export function FleetStaffPilot({accountId}:{accountId:string}){
 }
 function Session({token}:{token:string}){
   const [epoch,setEpoch]=useState(0),[invalid,setInvalid]=useState(false),[hidden,setHidden]=useState(document.visibilityState==='hidden');
+  const [deadlineMemory]=useState(createDeadlineCabinetMemory);
+  const reset=()=>setEpoch(deadlineMemory.advance(false));
   useLayoutEffect(()=>{
-    const reset=()=>setEpoch(v=>v+1);
-    const invalidate=()=>setInvalid(true);
+    const routine=()=>setEpoch(deadlineMemory.advance(true));
+    const invalidate=()=>{deadlineMemory.advance(false);setInvalid(true);};
     const visibility=()=>{setHidden(document.visibilityState==='hidden');reset();};
     const off=onEvent(e=>{if(e.type==='fleet_staff')reset();});
     for(const e of authEvents)window.addEventListener(e,invalidate);
     document.addEventListener('visibilitychange',visibility);window.addEventListener('focus',reset);
-    const timer=window.setInterval(reset,20000);
+    const timer=window.setInterval(routine,20000);
     return()=>{off();window.clearInterval(timer);document.removeEventListener('visibilitychange',visibility);
       window.removeEventListener('focus',reset);for(const e of authEvents)window.removeEventListener(e,invalidate);};
   },[]);
   if(invalid||hidden||getToken()!==token)return null;
-  return <Workspace key={epoch} token={token}/>;
+  return <Workspace key={epoch} token={token} deadlineMemory={deadlineMemory} generation={epoch} resetAccess={reset}/>;
 }
-function Workspace({token}:{token:string}){
-  const read=usePrivateRead(()=>get<Snapshot>(root),'staff');
+function Workspace({token,deadlineMemory,generation,resetAccess}:{token:string;deadlineMemory:DeadlineCabinetMemory;generation:number;resetAccess:()=>void}){
+  const read=usePrivateRead(async()=>{
+    try{
+      const data=await get<Snapshot>(root);
+      deadlineMemory.retain(generation,data.enabled===true&&data.defectDeadlinePilot===true&&Array.isArray(data.contexts)?
+        data.contexts.filter(c=>c&&typeof c==='object').map(c=>({organizationId:c.organizationId,membershipId:c.membershipId,audience:c.role})):[]);
+      return data;
+    }catch(error){deadlineMemory.retain(generation,[]);throw error;}
+  },'staff');
   const [busy,setBusy]=useState(false),[error,setError]=useState('');
   const alive=useRef(true);
   useEffect(()=>{alive.current=true;return()=>{alive.current=false};},[]);
   const action=async(path:string,body:unknown)=>{
     if(busy||!alive.current||getToken()!==token)return;
     setBusy(true);setError('');
-    try{await post(path,body);if(alive.current&&getToken()===token)await read.reload();}
+    try{await post(path,body);if(alive.current&&getToken()===token)resetAccess();}
     catch(e){if(alive.current&&getToken()===token)setError(e instanceof Error?e.message:'Действие не выполнено');}
     finally{if(alive.current)setBusy(false);}
   };
   return <main className="stack">
     <a href="#/menu">‹ Меню</a><h1>Рабочее пространство автопарка</h1>
     <p className="note">Назначения работодателя. Личный аккаунт не меняет роль и не получает доступ к финансам.</p>
-    <button className="btn ghost" type="button" onClick={()=>void read.reload()}>Обновить доступ</button>
+    <button className="btn ghost" type="button" onClick={resetAccess}>Обновить доступ</button>
     {read.loading?<p role="status">Проверяем назначения…</p>:read.error?<p role="alert">{read.error}</p>:
     !read.data?.enabled?<p className="empty">Рабочие пространства пока недоступны.</p>:
     <>
@@ -92,9 +102,9 @@ function Workspace({token}:{token:string}){
       {read.data.contexts.map(c=><section className="stack" key={c.membershipId}>
         {c.role==='owner'?<Owner context={c} token={token}/>:
           <Mechanic context={c} leave={()=>void action(endpoint(c.organizationId)+'/members/'+c.membershipId+'/end',{reason:'Выход сотрудника'})} busy={busy}/>}
-        {read.data!.defectDeadlinePilot===true&&<FleetDefectDeadlineCabinetSlot enabled
+        {read.data!.defectDeadlinePilot===true&&<FleetDefectDeadlineCabinetSlot enabled memory={deadlineMemory} generation={generation}
           scope={{organizationId:c.organizationId,membershipId:c.membershipId,audience:c.role}}
-          isCurrent={()=>alive.current&&getToken()===token&&!read.loading&&read.data?.enabled===true&&
+          isCurrent={()=>alive.current&&deadlineMemory.isCurrent(generation)&&getToken()===token&&!busy&&!read.loading&&read.data?.enabled===true&&
             read.data.defectDeadlinePilot===true&&read.data.contexts.some(x=>x.membershipId===c.membershipId&&
               x.organizationId===c.organizationId&&x.role===c.role)}/>}
       </section>)}  
