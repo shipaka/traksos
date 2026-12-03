@@ -147,6 +147,9 @@ internal fun MiniParameterWorkspace(system:TruckSystem,onDemoChange:(Boolean)->U
     var showPicker by remember{mutableStateOf(false)}
     var demo by remember(system){mutableStateOf(false)}
     var demoLostAt by remember(system){mutableStateOf<Long?>(null)}
+    var demoStallAt by remember(system){mutableStateOf<Long?>(null)}
+    var packetAge by remember(system){mutableStateOf<Long?>(null)}
+    var missingChannels by remember(system){mutableIntStateOf(0)}
     var demoQuality by remember(system){mutableStateOf(MiniSampleQuality.AVAILABLE)}
     var preview by remember(system){mutableStateOf(emptyList<MiniParameterSample>())}
     var recording by remember(system){mutableStateOf<MiniParameterRecorder?>(null)}
@@ -182,6 +185,7 @@ internal fun MiniParameterWorkspace(system:TruckSystem,onDemoChange:(Boolean)->U
                 stop()
                 demo=false
                 demoLostAt=null
+                demoStallAt=null
                 demoQuality=MiniSampleQuality.AVAILABLE
             }
         }
@@ -194,20 +198,38 @@ internal fun MiniParameterWorkspace(system:TruckSystem,onDemoChange:(Boolean)->U
     LaunchedEffect(demo){onDemoChange(demo)}
     DisposableEffect(Unit){onDispose{onDemoChange(false)}}
     LaunchedEffect(demo,system){
-        if(!demo)return@LaunchedEffect
+        if(!demo || allChannels.isEmpty())return@LaunchedEffect
         val start=SystemClock.elapsedRealtime()
+        val stream=MiniParameterStream(MiniParameterOrigin.DEMO,allChannels)
+        var token=stream.begin(start)
+        var reconnectStarted=false
         preview=emptyList()
         demoLostAt=null
+        demoStallAt=null
         demoQuality=MiniSampleQuality.AVAILABLE
         while(true){
             val now=SystemClock.elapsedRealtime()
             val relative=now-start
             val wall=System.currentTimeMillis()
-            val quality=MiniParameterContinuity.demoQuality(now,demoLostAt)
+            val simulated=MiniParameterContinuity.demoQuality(now,demoLostAt)
+            val stalled=demoStallAt?.let{now-it<5000}==true
+            if(!stalled)demoStallAt=null
+            when(simulated){
+                MiniSampleQuality.LINK_LOST -> {stream.lost(token);reconnectStarted=false}
+                MiniSampleQuality.RECONNECTING -> if(!reconnectStarted){token=stream.begin(now);reconnectStarted=true}
+                MiniSampleQuality.AVAILABLE -> {
+                    if(demoLostAt!=null && !reconnectStarted)token=stream.begin(now)
+                    demoLostAt=null;reconnectStarted=false
+                    if(!stalled)stream.receive(token,MiniParameterOrigin.DEMO,now,MiniParameterDemo.values(allChannels,relative))
+                }
+                MiniSampleQuality.DATA_STALE -> Unit
+            }
+            val reading=stream.sample(now)
+            val quality=reading.quality
             demoQuality=quality
-            if(quality==MiniSampleQuality.AVAILABLE)demoLostAt=null
-            val values=if(quality==MiniSampleQuality.AVAILABLE)MiniParameterDemo.values(allChannels,relative)
-                else emptyMap<String,Double?>()
+            packetAge=reading.lastPacketAgeMs
+            missingChannels=reading.missingChannels
+            val values=reading.values
             preview=(preview+MiniParameterSample(relative,wall,values,quality)).takeLast(60)
             recording?.let{r->
                 val t=now-recordStart
@@ -231,15 +253,18 @@ internal fun MiniParameterWorkspace(system:TruckSystem,onDemoChange:(Boolean)->U
             Text("Демо графиков",fontWeight=FontWeight.Bold)
             Text("Искусственные значения, не с автомобиля",style=MaterialTheme.typography.bodySmall)
         }
-        Switch(checked=demo,onCheckedChange={v->demo=v;showCapture=false;if(!v){preview=emptyList();demoLostAt=null;demoQuality=MiniSampleQuality.AVAILABLE}},enabled=recording==null)
+        Switch(checked=demo,onCheckedChange={v->demo=v;showCapture=false;if(!v){preview=emptyList();demoLostAt=null;demoStallAt=null;packetAge=null;demoQuality=MiniSampleQuality.AVAILABLE}},enabled=recording==null)
     }
     if(demo){
         Text(when(demoQuality){
             MiniSampleQuality.AVAILABLE -> "ДЕМО: поток данных"
             MiniSampleQuality.LINK_LOST -> "ДЕМО: обрыв · экран и запись сохранены"
             MiniSampleQuality.RECONNECTING -> "ДЕМО: восстановление потока…"
+            MiniSampleQuality.DATA_STALE -> "ДЕМО: ответы перестали поступать · данные устарели"
         },color=if(demoQuality==MiniSampleQuality.AVAILABLE)MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.error)
-        OutlinedButton(onClick={demoLostAt=SystemClock.elapsedRealtime();demoQuality=MiniSampleQuality.LINK_LOST},enabled=demoLostAt==null,modifier=Modifier.fillMaxWidth()){Text("ДЕМО: проверить обрыв на 5 с")}
+        Text("Последний пакет: "+(packetAge?.let{String.format(Locale.ROOT,"%.1f с назад",it/1000.0)}?:"нет")+" · без нового отсчёта: "+missingChannels+"/"+allChannels.size,style=MaterialTheme.typography.bodySmall)
+        OutlinedButton(onClick={demoLostAt=SystemClock.elapsedRealtime();demoQuality=MiniSampleQuality.LINK_LOST},enabled=demoLostAt==null && demoStallAt==null,modifier=Modifier.fillMaxWidth()){Text("ДЕМО: проверить обрыв на 5 с")}
+        OutlinedButton(onClick={demoStallAt=SystemClock.elapsedRealtime()},enabled=demoLostAt==null && demoStallAt==null,modifier=Modifier.fillMaxWidth()){Text("ДЕМО: проверить зависание данных на 5 с")}
     }
     OutlinedButton(onClick={showPicker=!showPicker},enabled=recording==null,modifier=Modifier.fillMaxWidth()){
         Text((if(showPicker)"Скрыть выбор" else "Выбрать графики")+" · "+selected.size+" / 6")
