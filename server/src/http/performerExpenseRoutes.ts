@@ -6,12 +6,20 @@ import { listPerformerExpenses, performerExpensePeriod, recordPerformerExpense,
 
 import {performerExpenseReconciliation} from '../services/performerExpenseReconciliation.ts';
 
+import {previewExpenseAllocation} from '../services/performerExpenseAllocation.ts';
+
 const id=z.string().uuid();
 const input=z.object({
   requestId:id,spentOn:z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   category:z.enum(['fuel','materials','tolls','parking','other']),
   amountMinor:z.number().int().min(1).max(2147483647),
   orderId:id.nullable().optional()
+}).strict();
+const allocation=z.object({
+  expenseId:id,expectedAmountMinor:z.number().int().min(1).max(2147483647),
+  expectedSpentOn:z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  purpose:z.enum(['tool','shared']),expectedReimbursementMinor:z.number().int().min(0).max(2147483647).nullable(),
+  targets:z.array(z.object({orderId:id,weight:z.number().int().min(1).max(10000)}).strict()).min(2).max(20)
 }).strict();
 const empty=z.object({}).strict();
 const path='/api/performer/expenses';
@@ -79,6 +87,10 @@ export function registerPerformerExpenseRoutes(r:Router,db:Db,enabled=false) {
     return listPerformerExpenses(db,c.user.id,p.fromDate,p.untilDate,
       q.afterDate===undefined?null:{spentOn:q.afterDate,id:q.afterId!},
       q.limit===undefined?30:Number(q.limit));
+  });
+  r.post(path+'/allocation-preview',['master','tow'],(c:AuthedCtx)=>{
+    query(c,[]);
+    return previewExpenseAllocation(db,c.user.id,parse(allocation,c.body));
   });
   r.post(path,['master','tow'],async(c:AuthedCtx)=>{
     query(c,[]);
