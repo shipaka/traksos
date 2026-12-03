@@ -8,7 +8,7 @@ export function CustomerSuppliedPartsEntry(p:Props){
   if(p.preview!==false||p.routeAvailable!==true||!validPartsId(p.accountId)||!validPartsId(p.orderId))return null;
   return <Entry key={p.accountId+':'+p.orderId+':'+p.role} {...p}/>;
 }
-function Entry({orderId,role}:Props){
+function Entry({accountId,orderId,role}:Props){
   const token=useRef(getToken());
   const live=useRef(false),revoked=useRef(false),serial=useRef(0);
   const pending=useRef<AbortController|null>(null);
@@ -42,5 +42,5 @@ function Entry({orderId,role}:Props){
     };
   },[orderId,role]);
   if(!cap||!current())return null;
-  return <CustomerSuppliedPartsPanel accountId={arguments[0].accountId} orderId={orderId} role={role} available={true} photosAvailable={true}/>;
+  return <CustomerSuppliedPartsPanel accountId={accountId} orderId={orderId} role={role} available={true} photosAvailable={true}/>;
 }
