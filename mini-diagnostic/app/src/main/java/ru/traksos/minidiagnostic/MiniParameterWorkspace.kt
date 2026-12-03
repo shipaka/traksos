@@ -125,7 +125,7 @@ private fun MiniParameterPlot(graph:MiniParameterGraph,samples:List<MiniParamete
 }
 
 @Composable
-internal fun MiniParameterWorkspace(system:TruckSystem,onRecordingChange:(Boolean)->Unit){
+internal fun MiniParameterWorkspace(system:TruckSystem,onDemoChange:(Boolean)->Unit={},onRecordingChange:(Boolean)->Unit){
     val context=LocalContext.current
     val store=remember(context){MiniParameterStore(File(context.noBackupFilesDir,"parameter-recordings-v1"))}
     val groups=remember(system){MiniParameterCatalog.groups(system)}
@@ -177,6 +177,8 @@ internal fun MiniParameterWorkspace(system:TruckSystem,onRecordingChange:(Boolea
             stop()
         }
     }
+    LaunchedEffect(demo){onDemoChange(demo)}
+    DisposableEffect(Unit){onDispose{onDemoChange(false)}}
     LaunchedEffect(demo,system){
         if(!demo)return@LaunchedEffect
         val start=SystemClock.elapsedRealtime()
@@ -349,7 +351,7 @@ internal fun MiniParameterHistory(){
         }
     }
     remove?.let{file->
-        AlertDialog(onDismissRequest={remove=null},title={Text("Удалить запись параметров?")},
+        AlertDialog(onDismissRequest={remove=null},title={MiniConnectionDialogTitle("Удалить запись параметров?")},
             text={Text("Будет удалена только локальная копия. Сохранённые внешние CSV останутся.")},
             confirmButton={TextButton(onClick={
                 message=if(store.delete(file))"Запись удалена" else "Не удалось удалить запись"
