@@ -2,6 +2,7 @@
 -- Separate read permission, not a second registry of defects or vehicle assignments.
 create table fleet_defect_read_grants (
   id uuid primary key,
+  revision bigint generated always as identity unique,
   organization_id uuid not null references fleet_organizations(id),
   membership_id uuid not null references fleet_organization_memberships(id),
   owner_membership_id uuid not null references fleet_organization_memberships(id),
@@ -19,6 +20,7 @@ create table fleet_defect_read_grants (
       (end_reason in ('vehicle_changed','account_changed','membership_changed','scope_changed') and ended_by is null))
      and end_reason is not null))
 );
+create index fleet_defect_read_grant_history on fleet_defect_read_grants(membership_id,revision desc);
 create unique index fleet_defect_read_grant_current on fleet_defect_read_grants(membership_id) where ended_at is null;
 create table fleet_defect_read_grant_vehicles (
   grant_id uuid not null references fleet_defect_read_grants(id),
