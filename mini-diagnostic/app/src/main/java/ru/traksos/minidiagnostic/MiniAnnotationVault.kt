@@ -120,6 +120,17 @@ internal object MiniAnnotationVault {
             persistTransition(c,old,next.queue,next.photos,next.savedDraft,next.receipts)
         }finally{MiniAnnotationVaultCodec.clear(old)}
     }
+    // History imports cannot change queued or saved payloads.
+    fun compareAndSetHistory(c:Context,account:String,expectedRevision:String,history:MiniServerAnnotationHistory):String?=synchronized(lock){
+        val old=loadLocked(c,account)
+        try{
+            if(old.revision!=expectedRevision)return@synchronized null
+            val plan=MiniAnnotationHistoryReconcile.plan(old,history)?:return@synchronized null
+            if(plan.summary.conflicting!=0)return@synchronized null
+            if(plan.receipts==old.receipts)return@synchronized old.revision
+            persistTransition(c,old,old.queue,old.photos,old.savedDraft,plan.receipts)
+        }finally{MiniAnnotationVaultCodec.clear(old)}
+    }
     private fun persistTransition(c:Context,old:MiniAnnotationVaultSnapshot,
         queue:MiniAnnotationQueueState,photos:Map<String,ByteArray>,draft:MiniAnnotationDraft?,receipts:MiniAnnotationReceiptHistory=old.receipts):String{
         val next=MiniAnnotationVaultSnapshot(old.accountId,UUID.randomUUID().toString(),queue,
