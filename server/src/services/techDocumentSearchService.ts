@@ -72,7 +72,9 @@ export class TechDocumentSearchService{
     if(await this.policy.authorize(actor,user,c.audience)!==true)throw forbidden();
     const q:DocumentQuery={audience:c.audience,system:c.system,unit:c.unit,words:c.words,page:c.page,
       component:c.component,vehicle:resolved?.scope};
-    return {...searchTechDocuments(user.roles,q,ids),vehicleReference:resolved?'catalog_names_only' as const:'none' as const,
+    const result=searchTechDocuments(user.roles,q,ids);
+    // Source links are disclosed only after a fresh single-document rights read.
+    return {...result,records:result.records.map(({link,...row})=>row),vehicleReference:resolved?'catalog_names_only' as const:'none' as const,
       rights:'current_link_gate' as const};
   }
 }
