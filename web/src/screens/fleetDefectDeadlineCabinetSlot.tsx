@@ -5,7 +5,7 @@ import {decodeDeadlineCapability,deadlineCapabilityPath,validDeadlineCabinetScop
 
 import type {DeadlineCabinetMemory} from './fleetDefectDeadlineCabinetMemory.ts';
 
-type Props={enabled?:boolean;scope:DeadlineCabinetScope;isCurrent:()=>boolean;memory:DeadlineCabinetMemory;generation:number};
+type Props={enabled?:boolean;scope:DeadlineCabinetScope;isCurrent:()=>boolean;memory:DeadlineCabinetMemory;generation:number;beginRead:()=>()=>void};
 const authEvents=['traksos-auth-session-change','traksos-auth-external-change','traksos-auth-expired'];
 const keyOf=(s:DeadlineCabinetScope)=>JSON.stringify([s.organizationId,s.membershipId,s.audience]);
 export function FleetDefectDeadlineCabinetSlot(p:Props){
@@ -34,13 +34,14 @@ function Slot(p:Props){
   const refresh=async()=>{
     if(!current())return;const n=++seq.current,s={...latest.current.scope};
     setCap(false);setDenied(false);setBusy(true);
+    const finish=p.beginRead();
     try{
       const data=await api<unknown>('GET',deadlineCapabilityPath(s));
       if(!current()||n!==seq.current)return;
       if(!decodeDeadlineCapability(data,s)||!p.memory.open(p.generation,s)){p.memory.forget(p.generation,s);setDenied(true);return;}
       setCap(true);
     }catch{if(current()&&n===seq.current){p.memory.forget(p.generation,s);setDenied(true);}}
-    finally{if(current()&&n===seq.current)setBusy(false);}
+    finally{finish();if(current()&&n===seq.current)setBusy(false);}
   };
   // Only a prior explicit open may request fresh capability on remount.
   useEffect(()=>{if(p.memory.read(p.generation,p.scope)?.opened)void refresh();},[]);
@@ -53,6 +54,8 @@ function Slot(p:Props){
     {cap&&<FleetDefectDeadlineWorkspace enabled sessionKey={key.current+':'+seq.current}
       organizationId={p.scope.organizationId} audience={p.scope.audience} isCurrent={current}
       initialPeriod={p.memory.read(p.generation,p.scope)?.period??null}
+      initialDraft={p.memory.readDraft(p.generation,p.scope)} beginRead={p.beginRead}
+      onDraftChanged={period=>current()&&p.memory.saveDraft(p.generation,p.scope,period)}
       onPeriodApplied={period=>current()&&p.memory.apply(p.generation,p.scope,period)}/>}
   </section>;
 }
