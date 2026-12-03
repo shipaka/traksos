@@ -135,7 +135,7 @@ private fun MiniParameterPlot(graph:MiniParameterGraph,samples:List<MiniParamete
 }
 
 @Composable
-internal fun MiniParameterWorkspace(system:TruckSystem,onDemoChange:(Boolean)->Unit={},onRecordingChange:(Boolean)->Unit){
+internal fun MiniParameterWorkspace(system:TruckSystem,onDemoChange:(Boolean)->Unit={},onStreamQualityChange:(MiniSampleQuality?)->Unit={},onRecordingChange:(Boolean)->Unit){
     val context=LocalContext.current
     val store=remember(context){MiniParameterStore(File(context.noBackupFilesDir,"parameter-recordings-v1"))}
     val groups=remember(system){MiniParameterCatalog.groups(system)}
@@ -196,7 +196,8 @@ internal fun MiniParameterWorkspace(system:TruckSystem,onDemoChange:(Boolean)->U
         }
     }
     LaunchedEffect(demo){onDemoChange(demo)}
-    DisposableEffect(Unit){onDispose{onDemoChange(false)}}
+    LaunchedEffect(demo,demoQuality){onStreamQualityChange(if(demo)demoQuality else null)}
+    DisposableEffect(Unit){onDispose{onDemoChange(false);onStreamQualityChange(null)}}
     LaunchedEffect(demo,system){
         if(!demo || allChannels.isEmpty())return@LaunchedEffect
         val start=SystemClock.elapsedRealtime()
