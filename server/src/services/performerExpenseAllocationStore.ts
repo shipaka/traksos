@@ -40,15 +40,15 @@ export async function writeExpenseAllocation(db:Db,actorId:string,raw:Allocation
   return db.tx(async q=>{
     if(!await q.one(`select id from users where id=$1 and ${scope} for update`,[actorId]))
       throw forbidden('Распределение недоступно');
-    const source=await q.one<{amountMinor:number;spentOn:string}>(`select amount_minor as "amountMinor",spent_on::text as "spentOn"
-      from performer_expenses where performer_id=$1 and id=$2 and voided_at is null and order_id is null for update`,
-      [actorId,c.expenseId]);
-    if(!source)throw forbidden('Активный расход без привязки недоступен');
     const replay=await q.one<Version>(`select ${fields} from performer_expense_allocation_versions where performer_id=$1 and request_id=$2`,[actorId,c.requestId]);
     if(replay){
       if(!same(replay,c,parts))throw conflict('expense_allocation_request_conflict','Идентификатор уже использован для другой команды');
       return receipt(replay);
     }
+    const source=await q.one<{amountMinor:number;spentOn:string}>(`select amount_minor as "amountMinor",spent_on::text as "spentOn"
+      from performer_expenses where performer_id=$1 and id=$2 and voided_at is null and order_id is null for update`,
+      [actorId,c.expenseId]);
+    if(!source)throw forbidden('Активный расход без привязки недоступен');
     const current=await q.one<{revision:number;action:Version['action']}>(`select revision,action from performer_expense_allocation_versions
       where performer_id=$1 and expense_id=$2 order by revision desc limit 1`,[actorId,c.expenseId]);
     if((current?.revision??0)!==c.expectedRevision)
@@ -70,6 +70,37 @@ export async function writeExpenseAllocation(db:Db,actorId:string,raw:Allocation
        source.amountMinor,source.spentOn,c.action==='save'?c.expectedReimbursementMinor:null,JSON.stringify(parts)]);
     if(!v)throw new Error('Allocation write did not return a revision');
     return receipt(v);
+  });
+}
+
+// Read-only recovery is serialized with every existing allocation/expense
+// writer by the same actor lock. A missing receipt is NOT proof of failure:
+// a delayed request could still arrive after this transaction.
+export async function recoverExpenseAllocation(db:Db,actorId:string,raw:AllocationCommand){
+  const c=normalize(raw);
+  const parts=c.action==='save'?allocateExpenseMinor(c.expectedAmountMinor,c.targets):[];
+  return db.tx(async q=>{
+    if(!await q.one(`select id from users where id=$1 and ${scope} for update`,[actorId]))
+      throw forbidden('Распределение недоступно');
+    const base={version:1 as const,requestId:c.requestId,expenseId:c.expenseId,
+      expectedRevision:c.expectedRevision,action:c.action,changesExpenseTotal:false as const,
+      changesLedger:false as const,reimbursementConfirmed:false as const};
+    const stored=await q.one<Version>(`select ${fields} from performer_expense_allocation_versions
+      where performer_id=$1 and request_id=$2`,[actorId,c.requestId]);
+    if(stored){
+      if(!same(stored,c,parts))return {...base,status:'request_conflict' as const,receipt:null};
+      return {...base,status:'recorded' as const,receipt:receipt(stored)};
+    }
+    const source=await q.one<{voided:boolean;revision:number}>(`select e.voided_at is not null as voided,
+      coalesce((select max(v.revision) from performer_expense_allocation_versions v
+        where v.performer_id=e.performer_id and v.expense_id=e.id),0) as revision
+      from performer_expenses e where e.performer_id=$1 and e.id=$2`,[actorId,c.expenseId]);
+    // Do not distinguish foreign, missing or purged source. Inactive is
+    // terminal only for an existing permanently voided source.
+    if(source?.voided===true)return {...base,status:'source_voided' as const,receipt:null};
+    if(source&&Number.isInteger(source.revision)&&source.revision>c.expectedRevision)
+      return {...base,status:'superseded' as const,receipt:null};
+    return {...base,status:'unknown' as const,receipt:null};
   });
 }
 
