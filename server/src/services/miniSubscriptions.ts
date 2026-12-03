@@ -4,7 +4,7 @@ import type { Db, Queryable } from '../db/index.ts';
 import { bad, conflict, forbidden, notFound, parse, HttpError, type Router, type Ctx, type AuthedCtx } from '../http/router.ts';
 import { config } from '../config.ts';
 import { registerMiniSharing } from './miniSharing.ts';
-import {miniDiagnosticEvidence,validOfflineEvidence} from '../domain/miniDiagnosticEvidence.ts';
+import {miniDiagnosticEvidence,validOfflineEvidence,buildMiniHistoryWindow,MINI_HISTORY_WINDOW,type MiniHistoryRow} from '../domain/miniDiagnosticEvidence.ts';
 import { registerTrailers,listTrailers,accessibleTrailer } from './garageTrailers.ts';
 
 const digest=(token:string)=>createHash('sha256').update(token).digest('hex');
@@ -86,6 +86,24 @@ async function accessibleMiniOrder(q:Queryable,userId:string,orderId:string):Pro
     where o.id::text=$2 and u.id::text=$1 and u.status='active' and u.deleted_at is null
       and 'master'=any(u.roles) and o.status in ('accepted','en_route','arrived','working','awaiting_confirmation','completed')`,[userId,orderId]);
 }
+const miniHistoryScope=z.object({vehicleId:z.string().uuid().optional(),trailerId:z.string().uuid().optional(),orderId:z.string().uuid().optional()}).strict()
+ .refine(v=>[v.vehicleId,v.trailerId,v.orderId].filter(Boolean).length===1,'Select one vehicle, trailer or order');
+async function ownMiniHistorySummary(q:Queryable,userId:string,scope:z.infer<typeof miniHistoryScope>){
+ if(scope.trailerId&&!await accessibleTrailer(q,userId,scope.trailerId,true))throw notFound('Прицеп недоступен');
+ if(scope.orderId&&!await accessibleMiniOrder(q,userId,scope.orderId))throw notFound('Заявка недоступна');
+ if(scope.vehicleId&&!await accessibleGarageVehicle(q,userId,scope.vehicleId))throw notFound('Машина недоступна');
+ const rows=await q.query<MiniHistoryRow>(`select id::text,observed_at,payload->>'route' as route,
+   payload->'diagnosticEvidence' as evidence from mini_private_reports
+   where owner_id=$1 and payload ? 'diagnosticEvidence'
+   and ($2::text is null or garage_vehicle_id=$2)
+   and ($3::uuid is null or garage_trailer_id=$3)
+   and ($4::text is null or diagnostic_order_id=$4)
+   order by observed_at desc,id desc limit $5`,[userId,scope.vehicleId??null,scope.trailerId??null,scope.orderId??null,MINI_HISTORY_WINDOW+1]);
+ return buildMiniHistoryWindow(rows);
+}
+function historyScope(c:Ctx){
+ return parse(miniHistoryScope,{vehicleId:c.query.get('vehicleId')??undefined,trailerId:c.query.get('trailerId')??undefined,orderId:c.query.get('orderId')??undefined});
+}
 export function registerMiniSubscriptions(r:Router,db:Db){
   registerMiniSharing(r,db,enabled);
   registerTrailers(r,db);
@@ -96,6 +114,15 @@ export function registerMiniSubscriptions(r:Router,db:Db){
   r.get('/api/mini/orders',false,async(c:Ctx)=>{
     requireEnabled();
     return db.tx(async(q)=>{const sub=await credential(q,c);if(!active(sub))throw forbidden('Нет действующей подписки');return {accountId:sub.account_id,items:await miniOrders(q,sub.owner_id)};});
+  });
+  r.get('/api/me/mini-history-summary',true,async(c:AuthedCtx)=>ownMiniHistorySummary(db,c.user.id,historyScope(c)));
+  r.get('/api/mini/history-summary',false,async(c:Ctx)=>{
+    requireEnabled();
+    const scope=historyScope(c);
+    return db.tx(async(q)=>{
+      const sub=await credential(q,c);if(!active(sub))throw forbidden('Нет действующей подписки');
+      return {accountId:sub.account_id,...await ownMiniHistorySummary(q,sub.owner_id,scope)};
+    });
   });
   r.get('/api/me/mini-garage',true,async(c:AuthedCtx)=>({items:await miniGarage(db,c.user.id)}));
   r.get('/api/mini/garage',false,async(c:Ctx)=>{
