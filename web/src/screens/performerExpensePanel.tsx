@@ -5,6 +5,8 @@ import { expenseCategories, expenseAmount, expenseMinor, expenseDraftPayload, va
   decodeExpensePage, decodeExpenseSummary, confirmsExpenseAction, decodeExpenseExport, decodeExpenseOrders, expenseOrderLabel,
   type ExpenseAction,type ExpenseDraft,type ExpensePeriod,type ExpenseItem,type ExpenseCursor,type ExpensePage,type ExpenseSummary,type ExpenseCategory,type ExpenseOrderPage,type ExpenseOrderCursor } from './performerExpenseView.ts';
 
+import {PerformerExpenseReconciliationPanel} from './performerExpenseReconciliationPanel.tsx';
+
 const endpoint='/api/performer/expenses';
 type Pending={token:string;sessionKey:string;action:ExpenseAction;busy:boolean};
 // Survive panel remount within the same tab, not a reload. Never persist
@@ -211,6 +213,7 @@ function ExpensePanelForScope({period,sessionKey}:{period:ExpensePeriod;sessionK
       </div>}
       <button className="btn ghost small" disabled={locked||exporting||!!draft||!!cancelId} onClick={()=>void downloadExpenses()}>{exporting?'Подготовка файла…':'Скачать историю расходов (JSON)'}</button>
       <span className="note">Файл содержит личные расходы за выбранный период, включая исправленные и отменённые записи, без номеров заявок. Сумма не является подтверждением оплаты или налоговой прибыли.</span>
+      <PerformerExpenseReconciliationPanel period={period}/>
       <b>История расходов</b>
       {!data.page.items.length&&<span className="note">На этой странице нет записей.</span>}
       {data.page.items.map(item=><div className="card stack" key={item.id}>
