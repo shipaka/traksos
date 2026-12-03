@@ -5,7 +5,7 @@ import {evaluateDistantConsent, type DistantConsentContext, type DistantOfferTer
 const id = (n: number) => '11111111-1111-4111-8111-'+String(n).padStart(12,'0');
 const terms: DistantOfferTerms = {
   offerId:id(1),orderId:id(2),customerId:id(3),performerId:id(4),
-  searchGeneration:'123',revision:1,pricingSnapshotId:id(5),
+  searchGeneration:'123',revision:1,service:'electric',pricingSnapshotId:id(5),
   callOutTotalKopecks:450000,currency:'RUB',
   offeredAt:'2026-12-03T08:00:00.000Z',expiresAt:'2026-12-03T09:00:00.000Z',
   arrivalFrom:'2026-12-04T08:00:00.000Z',arrivalTo:'2026-12-04T10:00:00.000Z',
@@ -13,7 +13,7 @@ const terms: DistantOfferTerms = {
 };
 const ctx: DistantConsentContext = {
   orderId:terms.orderId,customerId:terms.customerId,orderStatus:'no_performer',
-  service:'master',searchGeneration:terms.searchGeneration,
+  service:'electric',isSos:true,searchGeneration:terms.searchGeneration,
   customerMayDecide:true,performerEligible:true,pricingSnapshotCurrent:true,
   featureEnabled:true,now:new Date('2026-12-03T08:10:00.000Z'),
 };
@@ -29,7 +29,7 @@ test('explicit consent to next-day offer records intent, not assignment or payme
 });
 test('all displayed terms, revision and proposal identity must match',()=>{
   for(const changed of [
-    {...terms,revision:2},{...terms,offerId:id(8)},{...terms,performerId:id(8)},
+    {...terms,revision:2},{...terms,service:'tow'},{...terms,offerId:id(8)},{...terms,performerId:id(8)},
     {...terms,callOutTotalKopecks:450001},{...terms,pricingSnapshotId:id(8)},
     {...terms,arrivalTo:'2026-12-04T11:00:00.000Z'},{...terms,roadEtaMinutes:99},
     {...terms,expiresAt:'2026-12-03T08:30:00.000Z'},
@@ -42,7 +42,8 @@ test('no automatic or implicit approval and no unknown fields',()=>{
 });
 test('cancelled, retried or replaced search cannot accept a stale proposal',()=>{
   for(const c of [{orderStatus:'cancelled'},{orderStatus:'searching'},
-    {orderStatus:'accepted'},{searchGeneration:'124'},{orderId:id(9)}] as const)
+    {orderStatus:'accepted'},{searchGeneration:'124'},{orderId:id(9)},
+    {isSos:false},{service:'consult'},{service:'tow'}] as const)
     assert.deepEqual(run(c),{kind:'rejected',reason:'search_changed'});
 });
 test('live authorization, availability and pricing are required',()=>{
