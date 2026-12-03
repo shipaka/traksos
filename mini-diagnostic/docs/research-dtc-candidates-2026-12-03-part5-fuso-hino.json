@@ -1,0 +1,1814 @@
+{
+  "date": "2026-12-03",
+  "status": "research_only",
+  "counts": {
+    "FUSO_6M60_DENSO": 68,
+    "HINO_J05D_J08E_DENSO": 112
+  },
+  "notes": [
+    "Seven PDF page images reviewed, Fuso printed 16–17 and Hino 2010 printed 1-38–1-40,1-43–1-44. Hino printed 1-41–1-42 previously covered by part2; exclude P0045/P00AF (information only), P2635 (service event).",
+    "Compare prior part2 by family/code; preserve Fuso and Hino TWV numbering independently. Scope part2 HINO_J05D_J08E_DENSO to 2010 model for the combined import. Further calibration, source rights and entire main inventory review pending; no automatic import."
+  ],
+  "rows": [
+    {
+      "family": "FUSO_6M60_DENSO",
+      "code": "P0107",
+      "description": "Бародатчик: низкий сигнал",
+      "format": "manufacturer_p_code",
+      "source": "https://mbdiagnostics.com.au/wp-content/uploads/2017/02/MITSUBISHI-fuso_6m60.pdf#page=19",
+      "page": "16",
+      "scope": "Fuso 6M60 Denso, DG table §7-1; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "FUSO_6M60_DENSO",
+      "code": "P0108",
+      "description": "Бародатчик: высокий сигнал",
+      "format": "manufacturer_p_code",
+      "source": "https://mbdiagnostics.com.au/wp-content/uploads/2017/02/MITSUBISHI-fuso_6m60.pdf#page=19",
+      "page": "16",
+      "scope": "Fuso 6M60 Denso, DG table §7-1; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "FUSO_6M60_DENSO",
+      "code": "P0112",
+      "description": "Температура впуска: низкий сигнал",
+      "format": "manufacturer_p_code",
+      "source": "https://mbdiagnostics.com.au/wp-content/uploads/2017/02/MITSUBISHI-fuso_6m60.pdf#page=19",
+      "page": "16",
+      "scope": "Fuso 6M60 Denso, DG table §7-1; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "FUSO_6M60_DENSO",
+      "code": "P0113",
+      "description": "Температура впуска: высокий сигнал",
+      "format": "manufacturer_p_code",
+      "source": "https://mbdiagnostics.com.au/wp-content/uploads/2017/02/MITSUBISHI-fuso_6m60.pdf#page=19",
+      "page": "16",
+      "scope": "Fuso 6M60 Denso, DG table §7-1; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "FUSO_6M60_DENSO",
+      "code": "P0117",
+      "description": "Температура ОЖ: низкий сигнал",
+      "format": "manufacturer_p_code",
+      "source": "https://mbdiagnostics.com.au/wp-content/uploads/2017/02/MITSUBISHI-fuso_6m60.pdf#page=19",
+      "page": "16",
+      "scope": "Fuso 6M60 Denso, DG table §7-1; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "FUSO_6M60_DENSO",
+      "code": "P0118",
+      "description": "Температура ОЖ: высокий сигнал",
+      "format": "manufacturer_p_code",
+      "source": "https://mbdiagnostics.com.au/wp-content/uploads/2017/02/MITSUBISHI-fuso_6m60.pdf#page=19",
+      "page": "16",
+      "scope": "Fuso 6M60 Denso, DG table §7-1; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "FUSO_6M60_DENSO",
+      "code": "P0121",
+      "description": "Расхождение каналов акселератора",
+      "format": "manufacturer_p_code",
+      "source": "https://mbdiagnostics.com.au/wp-content/uploads/2017/02/MITSUBISHI-fuso_6m60.pdf#page=19",
+      "page": "16",
+      "scope": "Fuso 6M60 Denso, DG table §7-1; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "FUSO_6M60_DENSO",
+      "code": "P0122",
+      "description": "Акселератор 1: низкий сигнал",
+      "format": "manufacturer_p_code",
+      "source": "https://mbdiagnostics.com.au/wp-content/uploads/2017/02/MITSUBISHI-fuso_6m60.pdf#page=19",
+      "page": "16",
+      "scope": "Fuso 6M60 Denso, DG table §7-1; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "FUSO_6M60_DENSO",
+      "code": "P0123",
+      "description": "Акселератор 1: высокий сигнал",
+      "format": "manufacturer_p_code",
+      "source": "https://mbdiagnostics.com.au/wp-content/uploads/2017/02/MITSUBISHI-fuso_6m60.pdf#page=19",
+      "page": "16",
+      "scope": "Fuso 6M60 Denso, DG table §7-1; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "FUSO_6M60_DENSO",
+      "code": "P0187",
+      "description": "Температура топлива: низкий сигнал",
+      "format": "manufacturer_p_code",
+      "source": "https://mbdiagnostics.com.au/wp-content/uploads/2017/02/MITSUBISHI-fuso_6m60.pdf#page=19",
+      "page": "16",
+      "scope": "Fuso 6M60 Denso, DG table §7-1; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "FUSO_6M60_DENSO",
+      "code": "P0188",
+      "description": "Температура топлива: высокий сигнал",
+      "format": "manufacturer_p_code",
+      "source": "https://mbdiagnostics.com.au/wp-content/uploads/2017/02/MITSUBISHI-fuso_6m60.pdf#page=19",
+      "page": "16",
+      "scope": "Fuso 6M60 Denso, DG table §7-1; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "FUSO_6M60_DENSO",
+      "code": "P0191",
+      "description": "Давление рампы: застывший сигнал",
+      "format": "manufacturer_p_code",
+      "source": "https://mbdiagnostics.com.au/wp-content/uploads/2017/02/MITSUBISHI-fuso_6m60.pdf#page=19",
+      "page": "16",
+      "scope": "Fuso 6M60 Denso, DG table §7-1; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "FUSO_6M60_DENSO",
+      "code": "P0192",
+      "description": "Давление рампы: низкий сигнал",
+      "format": "manufacturer_p_code",
+      "source": "https://mbdiagnostics.com.au/wp-content/uploads/2017/02/MITSUBISHI-fuso_6m60.pdf#page=19",
+      "page": "16",
+      "scope": "Fuso 6M60 Denso, DG table §7-1; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "FUSO_6M60_DENSO",
+      "code": "P0193",
+      "description": "Давление рампы: высокий сигнал",
+      "format": "manufacturer_p_code",
+      "source": "https://mbdiagnostics.com.au/wp-content/uploads/2017/02/MITSUBISHI-fuso_6m60.pdf#page=19",
+      "page": "16",
+      "scope": "Fuso 6M60 Denso, DG table §7-1; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "FUSO_6M60_DENSO",
+      "code": "P0200",
+      "description": "Цепь COM1/TWV нечётной группы",
+      "format": "manufacturer_p_code",
+      "source": "https://mbdiagnostics.com.au/wp-content/uploads/2017/02/MITSUBISHI-fuso_6m60.pdf#page=19",
+      "page": "16",
+      "scope": "Fuso 6M60 Denso, DG table §7-1; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "FUSO_6M60_DENSO",
+      "code": "P0201",
+      "description": "Обрыв TWV1",
+      "format": "manufacturer_p_code",
+      "source": "https://mbdiagnostics.com.au/wp-content/uploads/2017/02/MITSUBISHI-fuso_6m60.pdf#page=19",
+      "page": "16",
+      "scope": "Fuso 6M60 Denso, DG table §7-1; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "FUSO_6M60_DENSO",
+      "code": "P0202",
+      "description": "Обрыв TWV5",
+      "format": "manufacturer_p_code",
+      "source": "https://mbdiagnostics.com.au/wp-content/uploads/2017/02/MITSUBISHI-fuso_6m60.pdf#page=19",
+      "page": "16",
+      "scope": "Fuso 6M60 Denso, DG table §7-1; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "FUSO_6M60_DENSO",
+      "code": "P0203",
+      "description": "Обрыв TWV3",
+      "format": "manufacturer_p_code",
+      "source": "https://mbdiagnostics.com.au/wp-content/uploads/2017/02/MITSUBISHI-fuso_6m60.pdf#page=19",
+      "page": "16",
+      "scope": "Fuso 6M60 Denso, DG table §7-1; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "FUSO_6M60_DENSO",
+      "code": "P0204",
+      "description": "Обрыв TWV6",
+      "format": "manufacturer_p_code",
+      "source": "https://mbdiagnostics.com.au/wp-content/uploads/2017/02/MITSUBISHI-fuso_6m60.pdf#page=19",
+      "page": "16",
+      "scope": "Fuso 6M60 Denso, DG table §7-1; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "FUSO_6M60_DENSO",
+      "code": "P0205",
+      "description": "Обрыв TWV2",
+      "format": "manufacturer_p_code",
+      "source": "https://mbdiagnostics.com.au/wp-content/uploads/2017/02/MITSUBISHI-fuso_6m60.pdf#page=19",
+      "page": "16",
+      "scope": "Fuso 6M60 Denso, DG table §7-1; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "FUSO_6M60_DENSO",
+      "code": "P0206",
+      "description": "Обрыв TWV4",
+      "format": "manufacturer_p_code",
+      "source": "https://mbdiagnostics.com.au/wp-content/uploads/2017/02/MITSUBISHI-fuso_6m60.pdf#page=19",
+      "page": "16",
+      "scope": "Fuso 6M60 Denso, DG table §7-1; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "FUSO_6M60_DENSO",
+      "code": "P0219",
+      "description": "Превышение оборотов",
+      "format": "manufacturer_p_code",
+      "source": "https://mbdiagnostics.com.au/wp-content/uploads/2017/02/MITSUBISHI-fuso_6m60.pdf#page=19",
+      "page": "16",
+      "scope": "Fuso 6M60 Denso, DG table §7-1; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "FUSO_6M60_DENSO",
+      "code": "P0222",
+      "description": "Акселератор 2: низкий сигнал",
+      "format": "manufacturer_p_code",
+      "source": "https://mbdiagnostics.com.au/wp-content/uploads/2017/02/MITSUBISHI-fuso_6m60.pdf#page=19",
+      "page": "16",
+      "scope": "Fuso 6M60 Denso, DG table §7-1; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "FUSO_6M60_DENSO",
+      "code": "P0223",
+      "description": "Акселератор 2: высокий сигнал",
+      "format": "manufacturer_p_code",
+      "source": "https://mbdiagnostics.com.au/wp-content/uploads/2017/02/MITSUBISHI-fuso_6m60.pdf#page=19",
+      "page": "16",
+      "scope": "Fuso 6M60 Denso, DG table §7-1; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "FUSO_6M60_DENSO",
+      "code": "P0227",
+      "description": "Акселератор PTO: низкий сигнал",
+      "format": "manufacturer_p_code",
+      "source": "https://mbdiagnostics.com.au/wp-content/uploads/2017/02/MITSUBISHI-fuso_6m60.pdf#page=19",
+      "page": "16",
+      "scope": "Fuso 6M60 Denso, DG table §7-1; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "FUSO_6M60_DENSO",
+      "code": "P0228",
+      "description": "Акселератор PTO: высокий сигнал",
+      "format": "manufacturer_p_code",
+      "source": "https://mbdiagnostics.com.au/wp-content/uploads/2017/02/MITSUBISHI-fuso_6m60.pdf#page=19",
+      "page": "16",
+      "scope": "Fuso 6M60 Denso, DG table §7-1; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "FUSO_6M60_DENSO",
+      "code": "P0234",
+      "description": "Наддув вне диапазона",
+      "format": "manufacturer_p_code",
+      "source": "https://mbdiagnostics.com.au/wp-content/uploads/2017/02/MITSUBISHI-fuso_6m60.pdf#page=19",
+      "page": "16",
+      "scope": "Fuso 6M60 Denso, DG table §7-1; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "FUSO_6M60_DENSO",
+      "code": "P0237",
+      "description": "Давление впуска: низкий сигнал",
+      "format": "manufacturer_p_code",
+      "source": "https://mbdiagnostics.com.au/wp-content/uploads/2017/02/MITSUBISHI-fuso_6m60.pdf#page=19",
+      "page": "16",
+      "scope": "Fuso 6M60 Denso, DG table §7-1; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "FUSO_6M60_DENSO",
+      "code": "P0238",
+      "description": "Давление впуска: высокий сигнал",
+      "format": "manufacturer_p_code",
+      "source": "https://mbdiagnostics.com.au/wp-content/uploads/2017/02/MITSUBISHI-fuso_6m60.pdf#page=19",
+      "page": "16",
+      "scope": "Fuso 6M60 Denso, DG table §7-1; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "FUSO_6M60_DENSO",
+      "code": "P0251",
+      "description": "Утечка топлива",
+      "format": "manufacturer_p_code",
+      "source": "https://mbdiagnostics.com.au/wp-content/uploads/2017/02/MITSUBISHI-fuso_6m60.pdf#page=19",
+      "page": "16",
+      "scope": "Fuso 6M60 Denso, DG table §7-1; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "FUSO_6M60_DENSO",
+      "code": "P0252",
+      "description": "Срабатывание ограничителя давления",
+      "format": "manufacturer_p_code",
+      "source": "https://mbdiagnostics.com.au/wp-content/uploads/2017/02/MITSUBISHI-fuso_6m60.pdf#page=19",
+      "page": "16",
+      "scope": "Fuso 6M60 Denso, DG table §7-1; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "FUSO_6M60_DENSO",
+      "code": "P0253",
+      "description": "Давление рампы: превышен верхний порог 2",
+      "format": "manufacturer_p_code",
+      "source": "https://mbdiagnostics.com.au/wp-content/uploads/2017/02/MITSUBISHI-fuso_6m60.pdf#page=19",
+      "page": "16",
+      "scope": "Fuso 6M60 Denso, DG table §7-1; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "FUSO_6M60_DENSO",
+      "code": "P0254",
+      "description": "Давление рампы: превышен верхний порог 1",
+      "format": "manufacturer_p_code",
+      "source": "https://mbdiagnostics.com.au/wp-content/uploads/2017/02/MITSUBISHI-fuso_6m60.pdf#page=19",
+      "page": "16",
+      "scope": "Fuso 6M60 Denso, DG table §7-1; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "FUSO_6M60_DENSO",
+      "code": "P0255",
+      "description": "Давление рампы вне допуска (режим 1)",
+      "format": "manufacturer_p_code",
+      "source": "https://mbdiagnostics.com.au/wp-content/uploads/2017/02/MITSUBISHI-fuso_6m60.pdf#page=19",
+      "page": "16",
+      "scope": "Fuso 6M60 Denso, DG table §7-1; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "FUSO_6M60_DENSO",
+      "code": "P0256",
+      "description": "Давление рампы вне допуска (режим 2)",
+      "format": "manufacturer_p_code",
+      "source": "https://mbdiagnostics.com.au/wp-content/uploads/2017/02/MITSUBISHI-fuso_6m60.pdf#page=19",
+      "page": "16",
+      "scope": "Fuso 6M60 Denso, DG table §7-1; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "FUSO_6M60_DENSO",
+      "code": "P0257",
+      "description": "Недостаточная подача секции 1 насоса",
+      "format": "manufacturer_p_code",
+      "source": "https://mbdiagnostics.com.au/wp-content/uploads/2017/02/MITSUBISHI-fuso_6m60.pdf#page=20",
+      "page": "17",
+      "scope": "Fuso 6M60 Denso, DG table §7-1; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "FUSO_6M60_DENSO",
+      "code": "P0335",
+      "description": "Нет сигнала оборотов",
+      "format": "manufacturer_p_code",
+      "source": "https://mbdiagnostics.com.au/wp-content/uploads/2017/02/MITSUBISHI-fuso_6m60.pdf#page=20",
+      "page": "17",
+      "scope": "Fuso 6M60 Denso, DG table §7-1; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "FUSO_6M60_DENSO",
+      "code": "P0340",
+      "description": "Нет сигнала ВМТ",
+      "format": "manufacturer_p_code",
+      "source": "https://mbdiagnostics.com.au/wp-content/uploads/2017/02/MITSUBISHI-fuso_6m60.pdf#page=20",
+      "page": "17",
+      "scope": "Fuso 6M60 Denso, DG table §7-1; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "FUSO_6M60_DENSO",
+      "code": "P0380",
+      "description": "Цепь реле накала",
+      "format": "manufacturer_p_code",
+      "source": "https://mbdiagnostics.com.au/wp-content/uploads/2017/02/MITSUBISHI-fuso_6m60.pdf#page=20",
+      "page": "17",
+      "scope": "Fuso 6M60 Denso, DG table §7-1; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "FUSO_6M60_DENSO",
+      "code": "P0500",
+      "description": "Цепь датчика скорости",
+      "format": "manufacturer_p_code",
+      "source": "https://mbdiagnostics.com.au/wp-content/uploads/2017/02/MITSUBISHI-fuso_6m60.pdf#page=20",
+      "page": "17",
+      "scope": "Fuso 6M60 Denso, DG table §7-1; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "FUSO_6M60_DENSO",
+      "code": "P0506",
+      "description": "IMC: низкий сигнал",
+      "format": "manufacturer_p_code",
+      "source": "https://mbdiagnostics.com.au/wp-content/uploads/2017/02/MITSUBISHI-fuso_6m60.pdf#page=20",
+      "page": "17",
+      "scope": "Fuso 6M60 Denso, DG table §7-1; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "FUSO_6M60_DENSO",
+      "code": "P0507",
+      "description": "IMC: высокий сигнал",
+      "format": "manufacturer_p_code",
+      "source": "https://mbdiagnostics.com.au/wp-content/uploads/2017/02/MITSUBISHI-fuso_6m60.pdf#page=20",
+      "page": "17",
+      "scope": "Fuso 6M60 Denso, DG table §7-1; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "FUSO_6M60_DENSO",
+      "code": "P0510",
+      "description": "Выключатель холостого хода замкнут постоянно",
+      "format": "manufacturer_p_code",
+      "source": "https://mbdiagnostics.com.au/wp-content/uploads/2017/02/MITSUBISHI-fuso_6m60.pdf#page=20",
+      "page": "17",
+      "scope": "Fuso 6M60 Denso, DG table §7-1; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "FUSO_6M60_DENSO",
+      "code": "P0600",
+      "description": "Нарушена связь системы SLD",
+      "format": "manufacturer_p_code",
+      "source": "https://mbdiagnostics.com.au/wp-content/uploads/2017/02/MITSUBISHI-fuso_6m60.pdf#page=20",
+      "page": "17",
+      "scope": "Fuso 6M60 Denso, DG table §7-1; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "FUSO_6M60_DENSO",
+      "code": "P0605",
+      "description": "Сбой CPU или watchdog",
+      "format": "manufacturer_p_code",
+      "source": "https://mbdiagnostics.com.au/wp-content/uploads/2017/02/MITSUBISHI-fuso_6m60.pdf#page=20",
+      "page": "17",
+      "scope": "Fuso 6M60 Denso, DG table §7-1; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "FUSO_6M60_DENSO",
+      "code": "P0616",
+      "description": "Реле блокировки стартера: КЗ на плюс",
+      "format": "manufacturer_p_code",
+      "source": "https://mbdiagnostics.com.au/wp-content/uploads/2017/02/MITSUBISHI-fuso_6m60.pdf#page=20",
+      "page": "17",
+      "scope": "Fuso 6M60 Denso, DG table §7-1; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "FUSO_6M60_DENSO",
+      "code": "P0617",
+      "description": "Реле блокировки стартера: обрыв/КЗ на массу",
+      "format": "manufacturer_p_code",
+      "source": "https://mbdiagnostics.com.au/wp-content/uploads/2017/02/MITSUBISHI-fuso_6m60.pdf#page=20",
+      "page": "17",
+      "scope": "Fuso 6M60 Denso, DG table §7-1; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "FUSO_6M60_DENSO",
+      "code": "P1121",
+      "description": "Цепь заслонки MV1",
+      "format": "manufacturer_p_code",
+      "source": "https://mbdiagnostics.com.au/wp-content/uploads/2017/02/MITSUBISHI-fuso_6m60.pdf#page=20",
+      "page": "17",
+      "scope": "Fuso 6M60 Denso, DG table §7-1; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "FUSO_6M60_DENSO",
+      "code": "P1171",
+      "description": "Малое сопротивление коррекции впрыска",
+      "format": "manufacturer_p_code",
+      "source": "https://mbdiagnostics.com.au/wp-content/uploads/2017/02/MITSUBISHI-fuso_6m60.pdf#page=20",
+      "page": "17",
+      "scope": "Fuso 6M60 Denso, DG table §7-1; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "FUSO_6M60_DENSO",
+      "code": "P1172",
+      "description": "Большое сопротивление коррекции впрыска",
+      "format": "manufacturer_p_code",
+      "source": "https://mbdiagnostics.com.au/wp-content/uploads/2017/02/MITSUBISHI-fuso_6m60.pdf#page=20",
+      "page": "17",
+      "scope": "Fuso 6M60 Denso, DG table §7-1; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "FUSO_6M60_DENSO",
+      "code": "P1176",
+      "description": "Малое сопротивление регулятора предельной скорости",
+      "format": "manufacturer_p_code",
+      "source": "https://mbdiagnostics.com.au/wp-content/uploads/2017/02/MITSUBISHI-fuso_6m60.pdf#page=20",
+      "page": "17",
+      "scope": "Fuso 6M60 Denso, DG table §7-1; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "FUSO_6M60_DENSO",
+      "code": "P1177",
+      "description": "Большое сопротивление регулятора предельной скорости",
+      "format": "manufacturer_p_code",
+      "source": "https://mbdiagnostics.com.au/wp-content/uploads/2017/02/MITSUBISHI-fuso_6m60.pdf#page=20",
+      "page": "17",
+      "scope": "Fuso 6M60 Denso, DG table §7-1; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "FUSO_6M60_DENSO",
+      "code": "P1185",
+      "description": "Выключатель останова замкнут постоянно",
+      "format": "manufacturer_p_code",
+      "source": "https://mbdiagnostics.com.au/wp-content/uploads/2017/02/MITSUBISHI-fuso_6m60.pdf#page=20",
+      "page": "17",
+      "scope": "Fuso 6M60 Denso, DG table §7-1; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "FUSO_6M60_DENSO",
+      "code": "P1200",
+      "description": "Цепь COM2/TWV чётной группы",
+      "format": "manufacturer_p_code",
+      "source": "https://mbdiagnostics.com.au/wp-content/uploads/2017/02/MITSUBISHI-fuso_6m60.pdf#page=20",
+      "page": "17",
+      "scope": "Fuso 6M60 Denso, DG table §7-1; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "FUSO_6M60_DENSO",
+      "code": "P1210",
+      "description": "Заряд конденсатора питания форсунок вне допуска",
+      "format": "manufacturer_p_code",
+      "source": "https://mbdiagnostics.com.au/wp-content/uploads/2017/02/MITSUBISHI-fuso_6m60.pdf#page=20",
+      "page": "17",
+      "scope": "Fuso 6M60 Denso, DG table §7-1; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "FUSO_6M60_DENSO",
+      "code": "P1240",
+      "description": "Неравномерность цилиндра 1",
+      "format": "manufacturer_p_code",
+      "source": "https://mbdiagnostics.com.au/wp-content/uploads/2017/02/MITSUBISHI-fuso_6m60.pdf#page=20",
+      "page": "17",
+      "scope": "Fuso 6M60 Denso, DG table §7-1; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "FUSO_6M60_DENSO",
+      "code": "P1241",
+      "description": "Неравномерность цилиндра 5",
+      "format": "manufacturer_p_code",
+      "source": "https://mbdiagnostics.com.au/wp-content/uploads/2017/02/MITSUBISHI-fuso_6m60.pdf#page=20",
+      "page": "17",
+      "scope": "Fuso 6M60 Denso, DG table §7-1; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "FUSO_6M60_DENSO",
+      "code": "P1242",
+      "description": "Неравномерность цилиндра 3",
+      "format": "manufacturer_p_code",
+      "source": "https://mbdiagnostics.com.au/wp-content/uploads/2017/02/MITSUBISHI-fuso_6m60.pdf#page=20",
+      "page": "17",
+      "scope": "Fuso 6M60 Denso, DG table §7-1; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "FUSO_6M60_DENSO",
+      "code": "P1243",
+      "description": "Неравномерность цилиндра 6",
+      "format": "manufacturer_p_code",
+      "source": "https://mbdiagnostics.com.au/wp-content/uploads/2017/02/MITSUBISHI-fuso_6m60.pdf#page=20",
+      "page": "17",
+      "scope": "Fuso 6M60 Denso, DG table §7-1; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "FUSO_6M60_DENSO",
+      "code": "P1244",
+      "description": "Неравномерность цилиндра 2",
+      "format": "manufacturer_p_code",
+      "source": "https://mbdiagnostics.com.au/wp-content/uploads/2017/02/MITSUBISHI-fuso_6m60.pdf#page=20",
+      "page": "17",
+      "scope": "Fuso 6M60 Denso, DG table §7-1; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "FUSO_6M60_DENSO",
+      "code": "P1245",
+      "description": "Неравномерность цилиндра 4",
+      "format": "manufacturer_p_code",
+      "source": "https://mbdiagnostics.com.au/wp-content/uploads/2017/02/MITSUBISHI-fuso_6m60.pdf#page=20",
+      "page": "17",
+      "scope": "Fuso 6M60 Denso, DG table §7-1; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "FUSO_6M60_DENSO",
+      "code": "P1255",
+      "description": "SCV: обрыв/КЗ на массу",
+      "format": "manufacturer_p_code",
+      "source": "https://mbdiagnostics.com.au/wp-content/uploads/2017/02/MITSUBISHI-fuso_6m60.pdf#page=20",
+      "page": "17",
+      "scope": "Fuso 6M60 Denso, DG table §7-1; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "FUSO_6M60_DENSO",
+      "code": "P1256",
+      "description": "SCV: КЗ на плюс",
+      "format": "manufacturer_p_code",
+      "source": "https://mbdiagnostics.com.au/wp-content/uploads/2017/02/MITSUBISHI-fuso_6m60.pdf#page=20",
+      "page": "17",
+      "scope": "Fuso 6M60 Denso, DG table §7-1; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "FUSO_6M60_DENSO",
+      "code": "P1257",
+      "description": "SCV заклинил",
+      "format": "manufacturer_p_code",
+      "source": "https://mbdiagnostics.com.au/wp-content/uploads/2017/02/MITSUBISHI-fuso_6m60.pdf#page=20",
+      "page": "17",
+      "scope": "Fuso 6M60 Denso, DG table §7-1; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "FUSO_6M60_DENSO",
+      "code": "P1262",
+      "description": "Моторный тормоз MV1: обрыв/КЗ на массу",
+      "format": "manufacturer_p_code",
+      "source": "https://mbdiagnostics.com.au/wp-content/uploads/2017/02/MITSUBISHI-fuso_6m60.pdf#page=20",
+      "page": "17",
+      "scope": "Fuso 6M60 Denso, DG table §7-1; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "FUSO_6M60_DENSO",
+      "code": "P1263",
+      "description": "Моторный тормоз MV1: КЗ на плюс",
+      "format": "manufacturer_p_code",
+      "source": "https://mbdiagnostics.com.au/wp-content/uploads/2017/02/MITSUBISHI-fuso_6m60.pdf#page=20",
+      "page": "17",
+      "scope": "Fuso 6M60 Denso, DG table §7-1; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "FUSO_6M60_DENSO",
+      "code": "P1605",
+      "description": "Ошибка flash-памяти",
+      "format": "manufacturer_p_code",
+      "source": "https://mbdiagnostics.com.au/wp-content/uploads/2017/02/MITSUBISHI-fuso_6m60.pdf#page=20",
+      "page": "17",
+      "scope": "Fuso 6M60 Denso, DG table §7-1; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "FUSO_6M60_DENSO",
+      "code": "P1930",
+      "description": "Цепь реле ретардера",
+      "format": "manufacturer_p_code",
+      "source": "https://mbdiagnostics.com.au/wp-content/uploads/2017/02/MITSUBISHI-fuso_6m60.pdf#page=20",
+      "page": "17",
+      "scope": "Fuso 6M60 Denso, DG table §7-1; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P0016",
+      "description": "Рассинхронизация CKP/CMP",
+      "format": "manufacturer_p_code",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=41",
+      "page": "1-38",
+      "scope": "Hino J05D/J08E 2010 model, Denso; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P007B",
+      "description": "Недостоверная температура интеркулера",
+      "format": "manufacturer_p_code",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=41",
+      "page": "1-38",
+      "scope": "Hino J05D/J08E 2010 model, Denso; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P007C",
+      "description": "Температура интеркулера: сигнал низкий",
+      "format": "manufacturer_p_code",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=41",
+      "page": "1-38",
+      "scope": "Hino J05D/J08E 2010 model, Denso; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P007D",
+      "description": "Температура интеркулера: сигнал высокий",
+      "format": "manufacturer_p_code",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=41",
+      "page": "1-38",
+      "scope": "Hino J05D/J08E 2010 model, Denso; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P0087",
+      "description": "Давление рампы ниже целевого",
+      "format": "manufacturer_p_code",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=41",
+      "page": "1-38",
+      "scope": "Hino J05D/J08E 2010 model, Denso; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P0088",
+      "description": "Давление рампы выше допуска",
+      "format": "manufacturer_p_code",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=41",
+      "page": "1-38",
+      "scope": "Hino J05D/J08E 2010 model, Denso; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P0096",
+      "description": "Недостоверная температура впуска",
+      "format": "manufacturer_p_code",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=41",
+      "page": "1-38",
+      "scope": "Hino J05D/J08E 2010 model, Denso; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P0097",
+      "description": "Температура впуска: сигнал низкий",
+      "format": "manufacturer_p_code",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=41",
+      "page": "1-38",
+      "scope": "Hino J05D/J08E 2010 model, Denso; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P0098",
+      "description": "Температура впуска: сигнал высокий",
+      "format": "manufacturer_p_code",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=41",
+      "page": "1-38",
+      "scope": "Hino J05D/J08E 2010 model, Denso; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P0101",
+      "description": "Недостоверный сигнал MAF",
+      "format": "manufacturer_p_code",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=41",
+      "page": "1-38",
+      "scope": "Hino J05D/J08E 2010 model, Denso; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P0104",
+      "description": "Частота MAF вне допуска",
+      "format": "manufacturer_p_code",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=41",
+      "page": "1-38",
+      "scope": "Hino J05D/J08E 2010 model, Denso; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P0106",
+      "description": "Недостоверный сигнал MAP",
+      "format": "manufacturer_p_code",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=41",
+      "page": "1-38",
+      "scope": "Hino J05D/J08E 2010 model, Denso; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P0108",
+      "description": "MAP: сигнал высокий",
+      "format": "manufacturer_p_code",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=41",
+      "page": "1-38",
+      "scope": "Hino J05D/J08E 2010 model, Denso; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P0112",
+      "description": "Температура впуска: сигнал низкий",
+      "format": "manufacturer_p_code",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=41",
+      "page": "1-38",
+      "scope": "Hino J05D/J08E 2010 model, Denso; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P0113",
+      "description": "Температура впуска: сигнал высокий",
+      "format": "manufacturer_p_code",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=41",
+      "page": "1-38",
+      "scope": "Hino J05D/J08E 2010 model, Denso; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P0116",
+      "description": "Недостоверная температура ОЖ",
+      "format": "manufacturer_p_code",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=42",
+      "page": "1-39",
+      "scope": "Hino J05D/J08E 2010 model, Denso; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P0117",
+      "description": "Температура ОЖ: сигнал низкий",
+      "format": "manufacturer_p_code",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=42",
+      "page": "1-39",
+      "scope": "Hino J05D/J08E 2010 model, Denso; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P0118",
+      "description": "Температура ОЖ: сигнал высокий",
+      "format": "manufacturer_p_code",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=42",
+      "page": "1-39",
+      "scope": "Hino J05D/J08E 2010 model, Denso; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P011C",
+      "description": "Недостоверная температура впуска",
+      "format": "manufacturer_p_code",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=42",
+      "page": "1-39",
+      "scope": "Hino J05D/J08E 2010 model, Denso; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P0122",
+      "description": "Заслонка 1: сигнал низкий",
+      "format": "manufacturer_p_code",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=42",
+      "page": "1-39",
+      "scope": "Hino J05D/J08E 2010 model, Denso; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P0123",
+      "description": "Заслонка 1: сигнал высокий",
+      "format": "manufacturer_p_code",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=42",
+      "page": "1-39",
+      "scope": "Hino J05D/J08E 2010 model, Denso; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P0128",
+      "description": "Термостат",
+      "format": "manufacturer_p_code",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=42",
+      "page": "1-39",
+      "scope": "Hino J05D/J08E 2010 model, Denso; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P0182",
+      "description": "Температура топлива: сигнал низкий",
+      "format": "manufacturer_p_code",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=42",
+      "page": "1-39",
+      "scope": "Hino J05D/J08E 2010 model, Denso; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P0183",
+      "description": "Температура топлива: сигнал высокий",
+      "format": "manufacturer_p_code",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=42",
+      "page": "1-39",
+      "scope": "Hino J05D/J08E 2010 model, Denso; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P0192",
+      "description": "Давление рампы: сигнал низкий",
+      "format": "manufacturer_p_code",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=42",
+      "page": "1-39",
+      "scope": "Hino J05D/J08E 2010 model, Denso; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P0193",
+      "description": "Давление рампы: сигнал высокий",
+      "format": "manufacturer_p_code",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=42",
+      "page": "1-39",
+      "scope": "Hino J05D/J08E 2010 model, Denso; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P0200",
+      "description": "Перезаряд конденсатора",
+      "format": "manufacturer_p_code",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=42",
+      "page": "1-39",
+      "scope": "Hino J05D/J08E 2010 model, Denso; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P0201",
+      "description": "Обрыв TWV1",
+      "format": "manufacturer_p_code",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=42",
+      "page": "1-39",
+      "scope": "Hino J05D/J08E 2010 model, Denso; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P0202",
+      "description": "Обрыв TWV3",
+      "format": "manufacturer_p_code",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=42",
+      "page": "1-39",
+      "scope": "Hino J05D/J08E 2010 model, Denso; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P0203",
+      "description": "Обрыв TWV5",
+      "format": "manufacturer_p_code",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=42",
+      "page": "1-39",
+      "scope": "Hino J05D/J08E 2010 model, Denso; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P0204",
+      "description": "Обрыв TWV2",
+      "format": "manufacturer_p_code",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=42",
+      "page": "1-39",
+      "scope": "Hino J05D/J08E 2010 model, Denso; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P0205",
+      "description": "Обрыв TWV6",
+      "format": "manufacturer_p_code",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=42",
+      "page": "1-39",
+      "scope": "Hino J05D/J08E 2010 model, Denso; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P0206",
+      "description": "Обрыв TWV4",
+      "format": "manufacturer_p_code",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=42",
+      "page": "1-39",
+      "scope": "Hino J05D/J08E 2010 model, Denso; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P0217",
+      "description": "Перегрев ОЖ",
+      "format": "manufacturer_p_code",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=42",
+      "page": "1-39",
+      "scope": "Hino J05D/J08E 2010 model, Denso; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P0219",
+      "description": "Превышение оборотов",
+      "format": "manufacturer_p_code",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=42",
+      "page": "1-39",
+      "scope": "Hino J05D/J08E 2010 model, Denso; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P0222",
+      "description": "Заслонка 2: сигнал низкий",
+      "format": "manufacturer_p_code",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=42",
+      "page": "1-39",
+      "scope": "Hino J05D/J08E 2010 model, Denso; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P0223",
+      "description": "Заслонка 2: сигнал высокий",
+      "format": "manufacturer_p_code",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=42",
+      "page": "1-39",
+      "scope": "Hino J05D/J08E 2010 model, Denso; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P0234",
+      "description": "Избыточный наддув",
+      "format": "manufacturer_p_code",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=42",
+      "page": "1-39",
+      "scope": "Hino J05D/J08E 2010 model, Denso; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P0237",
+      "description": "MAP: сигнал низкий",
+      "format": "manufacturer_p_code",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=42",
+      "page": "1-39",
+      "scope": "Hino J05D/J08E 2010 model, Denso; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P0263",
+      "description": "Топливная система цилиндра 1/ограничитель потока 1",
+      "format": "manufacturer_p_code",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=42",
+      "page": "1-39",
+      "scope": "Hino J05D/J08E 2010 model, Denso; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P0266",
+      "description": "Топливная система цилиндра 3/ограничитель потока 3",
+      "format": "manufacturer_p_code",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=42",
+      "page": "1-39",
+      "scope": "Hino J05D/J08E 2010 model, Denso; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P0269",
+      "description": "Топливная система цилиндра 5/ограничитель потока 5",
+      "format": "manufacturer_p_code",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=42",
+      "page": "1-39",
+      "scope": "Hino J05D/J08E 2010 model, Denso; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P0272",
+      "description": "Топливная система цилиндра 2/ограничитель потока 2",
+      "format": "manufacturer_p_code",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=42",
+      "page": "1-39",
+      "scope": "Hino J05D/J08E 2010 model, Denso; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P0275",
+      "description": "Топливная система цилиндра 6/ограничитель потока 6",
+      "format": "manufacturer_p_code",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=43",
+      "page": "1-40",
+      "scope": "Hino J05D/J08E 2010 model, Denso; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P0278",
+      "description": "Топливная система цилиндра 4/ограничитель потока 4",
+      "format": "manufacturer_p_code",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=43",
+      "page": "1-40",
+      "scope": "Hino J05D/J08E 2010 model, Denso; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P0299",
+      "description": "Недостаточный наддув",
+      "format": "manufacturer_p_code",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=43",
+      "page": "1-40",
+      "scope": "Hino J05D/J08E 2010 model, Denso; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P0300",
+      "description": "Нарушение частоты вращения",
+      "format": "manufacturer_p_code",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=43",
+      "page": "1-40",
+      "scope": "Hino J05D/J08E 2010 model, Denso; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P0301",
+      "description": "Пропуски цилиндра 1",
+      "format": "manufacturer_p_code",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=43",
+      "page": "1-40",
+      "scope": "Hino J05D/J08E 2010 model, Denso; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P0302",
+      "description": "Пропуски цилиндра 3",
+      "format": "manufacturer_p_code",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=43",
+      "page": "1-40",
+      "scope": "Hino J05D/J08E 2010 model, Denso; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P0303",
+      "description": "Пропуски цилиндра 5",
+      "format": "manufacturer_p_code",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=43",
+      "page": "1-40",
+      "scope": "Hino J05D/J08E 2010 model, Denso; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P0304",
+      "description": "Пропуски цилиндра 2",
+      "format": "manufacturer_p_code",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=43",
+      "page": "1-40",
+      "scope": "Hino J05D/J08E 2010 model, Denso; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P0305",
+      "description": "Пропуски цилиндра 6",
+      "format": "manufacturer_p_code",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=43",
+      "page": "1-40",
+      "scope": "Hino J05D/J08E 2010 model, Denso; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P0306",
+      "description": "Пропуски цилиндра 4",
+      "format": "manufacturer_p_code",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=43",
+      "page": "1-40",
+      "scope": "Hino J05D/J08E 2010 model, Denso; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P0335",
+      "description": "Нет/недостоверен сигнал CKP",
+      "format": "manufacturer_p_code",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=43",
+      "page": "1-40",
+      "scope": "Hino J05D/J08E 2010 model, Denso; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P0336",
+      "description": "Недостоверный CKP",
+      "format": "manufacturer_p_code",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=43",
+      "page": "1-40",
+      "scope": "Hino J05D/J08E 2010 model, Denso; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P0340",
+      "description": "Нет сигнала CMP",
+      "format": "manufacturer_p_code",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=43",
+      "page": "1-40",
+      "scope": "Hino J05D/J08E 2010 model, Denso; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P0341",
+      "description": "Недостоверный CMP",
+      "format": "manufacturer_p_code",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=43",
+      "page": "1-40",
+      "scope": "Hino J05D/J08E 2010 model, Denso; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P0381",
+      "description": "Цепь индикатора накала",
+      "format": "manufacturer_p_code",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=43",
+      "page": "1-40",
+      "scope": "Hino J05D/J08E 2010 model, Denso; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P0401",
+      "description": "Недостаточный поток EGR",
+      "format": "manufacturer_p_code",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=43",
+      "page": "1-40",
+      "scope": "Hino J05D/J08E 2010 model, Denso; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P0402",
+      "description": "Избыточный поток/обратная связь EGR",
+      "format": "manufacturer_p_code",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=43",
+      "page": "1-40",
+      "scope": "Hino J05D/J08E 2010 model, Denso; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P041B",
+      "description": "Недостоверная температура выхода охладителя EGR 2",
+      "format": "manufacturer_p_code",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=43",
+      "page": "1-40",
+      "scope": "Hino J05D/J08E 2010 model, Denso; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P041C",
+      "description": "Температура выхода охладителя EGR 2 низкая",
+      "format": "manufacturer_p_code",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=43",
+      "page": "1-40",
+      "scope": "Hino J05D/J08E 2010 model, Denso; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P041D",
+      "description": "Температура выхода охладителя EGR 2 высокая",
+      "format": "manufacturer_p_code",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=43",
+      "page": "1-40",
+      "scope": "Hino J05D/J08E 2010 model, Denso; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P0420",
+      "description": "Деградация окислительного катализатора",
+      "format": "manufacturer_p_code",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=43",
+      "page": "1-40",
+      "scope": "Hino J05D/J08E 2010 model, Denso; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P0500",
+      "description": "Цепь скорости",
+      "format": "manufacturer_p_code",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=43",
+      "page": "1-40",
+      "scope": "Hino J05D/J08E 2010 model, Denso; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P0501",
+      "description": "Завышенная частота сигнала скорости",
+      "format": "manufacturer_p_code",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=43",
+      "page": "1-40",
+      "scope": "Hino J05D/J08E 2010 model, Denso; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P0504",
+      "description": "Выключатель тормоза постоянно разомкнут",
+      "format": "manufacturer_p_code",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=43",
+      "page": "1-40",
+      "scope": "Hino J05D/J08E 2010 model, Denso; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P0519",
+      "description": "Ошибка холостого хода",
+      "format": "manufacturer_p_code",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=43",
+      "page": "1-40",
+      "scope": "Hino J05D/J08E 2010 model, Denso; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P0524",
+      "description": "Низкое давление масла",
+      "format": "manufacturer_p_code",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=43",
+      "page": "1-40",
+      "scope": "Hino J05D/J08E 2010 model, Denso; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P0562",
+      "description": "Пониженное напряжение питания",
+      "format": "manufacturer_p_code",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=43",
+      "page": "1-40",
+      "scope": "Hino J05D/J08E 2010 model, Denso; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P0563",
+      "description": "Повышенное напряжение питания",
+      "format": "manufacturer_p_code",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=43",
+      "page": "1-40",
+      "scope": "Hino J05D/J08E 2010 model, Denso; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P05F1",
+      "description": "Неисправность закрытой вентиляции картера",
+      "format": "manufacturer_p_code",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=43",
+      "page": "1-40",
+      "scope": "Hino J05D/J08E 2010 model, Denso; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P204F",
+      "description": "Неисправность дозирования мочевины",
+      "format": "manufacturer_p_code",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=46",
+      "page": "1-43",
+      "scope": "Hino J05D/J08E 2010 model, Denso; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P207F",
+      "description": "Деградация раствора мочевины",
+      "format": "manufacturer_p_code",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=46",
+      "page": "1-43",
+      "scope": "Hino J05D/J08E 2010 model, Denso; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P20EE",
+      "description": "Деградация SCR",
+      "format": "manufacturer_p_code",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=46",
+      "page": "1-43",
+      "scope": "Hino J05D/J08E 2010 model, Denso; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P2100",
+      "description": "Обрыв привода заслонки",
+      "format": "manufacturer_p_code",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=46",
+      "page": "1-43",
+      "scope": "Hino J05D/J08E 2010 model, Denso; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P2101",
+      "description": "Заклинивание заслонки",
+      "format": "manufacturer_p_code",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=46",
+      "page": "1-43",
+      "scope": "Hino J05D/J08E 2010 model, Denso; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P2103",
+      "description": "КЗ привода заслонки",
+      "format": "manufacturer_p_code",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=46",
+      "page": "1-43",
+      "scope": "Hino J05D/J08E 2010 model, Denso; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P2120",
+      "description": "Оба сигнала педали недостоверны",
+      "format": "manufacturer_p_code",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=46",
+      "page": "1-43",
+      "scope": "Hino J05D/J08E 2010 model, Denso; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P2122",
+      "description": "Педаль 1: сигнал низкий",
+      "format": "manufacturer_p_code",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=46",
+      "page": "1-43",
+      "scope": "Hino J05D/J08E 2010 model, Denso; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P2123",
+      "description": "Педаль 1: сигнал высокий",
+      "format": "manufacturer_p_code",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=46",
+      "page": "1-43",
+      "scope": "Hino J05D/J08E 2010 model, Denso; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P2127",
+      "description": "Педаль 2: сигнал низкий",
+      "format": "manufacturer_p_code",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=46",
+      "page": "1-43",
+      "scope": "Hino J05D/J08E 2010 model, Denso; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P2128",
+      "description": "Педаль 2: сигнал высокий",
+      "format": "manufacturer_p_code",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=46",
+      "page": "1-43",
+      "scope": "Hino J05D/J08E 2010 model, Denso; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P2135",
+      "description": "Недостоверное положение заслонки",
+      "format": "manufacturer_p_code",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=46",
+      "page": "1-43",
+      "scope": "Hino J05D/J08E 2010 model, Denso; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P2138",
+      "description": "Недостоверное положение педали",
+      "format": "manufacturer_p_code",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=46",
+      "page": "1-43",
+      "scope": "Hino J05D/J08E 2010 model, Denso; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P2214",
+      "description": "Недостоверный NOx после SCR",
+      "format": "manufacturer_p_code",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=46",
+      "page": "1-43",
+      "scope": "Hino J05D/J08E 2010 model, Denso; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P2227",
+      "description": "Недостоверный бародатчик",
+      "format": "manufacturer_p_code",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=46",
+      "page": "1-43",
+      "scope": "Hino J05D/J08E 2010 model, Denso; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P2228",
+      "description": "Бародатчик: сигнал низкий",
+      "format": "manufacturer_p_code",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=46",
+      "page": "1-43",
+      "scope": "Hino J05D/J08E 2010 model, Denso; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P2229",
+      "description": "Бародатчик: сигнал высокий",
+      "format": "manufacturer_p_code",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=46",
+      "page": "1-43",
+      "scope": "Hino J05D/J08E 2010 model, Denso; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P2269",
+      "description": "Вода в топливе",
+      "format": "manufacturer_p_code",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=46",
+      "page": "1-43",
+      "scope": "Hino J05D/J08E 2010 model, Denso; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P226C",
+      "description": "Нарушение отклика VNT",
+      "format": "manufacturer_p_code",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=46",
+      "page": "1-43",
+      "scope": "Hino J05D/J08E 2010 model, Denso; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P240F",
+      "description": "Замедленный отклик EGR",
+      "format": "manufacturer_p_code",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=46",
+      "page": "1-43",
+      "scope": "Hino J05D/J08E 2010 model, Denso; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P242B",
+      "description": "Недостоверная температура катализатора 0",
+      "format": "manufacturer_p_code",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=47",
+      "page": "1-44",
+      "scope": "Hino J05D/J08E 2010 model, Denso; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P242C",
+      "description": "Температура выхлопа 2: сигнал низкий",
+      "format": "manufacturer_p_code",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=47",
+      "page": "1-44",
+      "scope": "Hino J05D/J08E 2010 model, Denso; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P242D",
+      "description": "Температура выхлопа 2: сигнал высокий",
+      "format": "manufacturer_p_code",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=47",
+      "page": "1-44",
+      "scope": "Hino J05D/J08E 2010 model, Denso; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P244A",
+      "description": "Нарушение фильтрации DPF",
+      "format": "manufacturer_p_code",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=47",
+      "page": "1-44",
+      "scope": "Hino J05D/J08E 2010 model, Denso; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P244B",
+      "description": "Засорение DPF/незавершённая регенерация",
+      "format": "manufacturer_p_code",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=47",
+      "page": "1-44",
+      "scope": "Hino J05D/J08E 2010 model, Denso; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P2457",
+      "description": "Малая эффективность охладителя EGR",
+      "format": "manufacturer_p_code",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=47",
+      "page": "1-44",
+      "scope": "Hino J05D/J08E 2010 model, Denso; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P2459",
+      "description": "Частота регенерации DPF",
+      "format": "manufacturer_p_code",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=47",
+      "page": "1-44",
+      "scope": "Hino J05D/J08E 2010 model, Denso; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P2463",
+      "description": "Засорение DPF (уровень 1)",
+      "format": "manufacturer_p_code",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=47",
+      "page": "1-44",
+      "scope": "Hino J05D/J08E 2010 model, Denso; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P246F",
+      "description": "Недостоверная температура катализатора 2",
+      "format": "manufacturer_p_code",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=47",
+      "page": "1-44",
+      "scope": "Hino J05D/J08E 2010 model, Denso; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P2470",
+      "description": "Температура катализатора 0: сигнал низкий",
+      "format": "manufacturer_p_code",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=47",
+      "page": "1-44",
+      "scope": "Hino J05D/J08E 2010 model, Denso; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "P2471",
+      "description": "Температура катализатора 0: сигнал высокий",
+      "format": "manufacturer_p_code",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=47",
+      "page": "1-44",
+      "scope": "Hino J05D/J08E 2010 model, Denso; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "U0073",
+      "description": "Ошибка узла CAN2",
+      "format": "manufacturer_u_code",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=47",
+      "page": "1-44",
+      "scope": "Hino J05D/J08E 2010 model, Denso; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "U010E",
+      "description": "Нет обмена DCU",
+      "format": "manufacturer_u_code",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=47",
+      "page": "1-44",
+      "scope": "Hino J05D/J08E 2010 model, Denso; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "U029D",
+      "description": "Нет обмена входного NOx",
+      "format": "manufacturer_u_code",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=47",
+      "page": "1-44",
+      "scope": "Hino J05D/J08E 2010 model, Denso; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "U029E",
+      "description": "Нет обмена выходного NOx",
+      "format": "manufacturer_u_code",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=47",
+      "page": "1-44",
+      "scope": "Hino J05D/J08E 2010 model, Denso; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "U1001",
+      "description": "Ошибка узла CAN1",
+      "format": "manufacturer_u_code",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=47",
+      "page": "1-44",
+      "scope": "Hino J05D/J08E 2010 model, Denso; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "U110A",
+      "description": "Нет обмена автомобиля/TSC1/EEC2",
+      "format": "manufacturer_u_code",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=47",
+      "page": "1-44",
+      "scope": "Hino J05D/J08E 2010 model, Denso; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "U111E",
+      "description": "Нет обмена BCU",
+      "format": "manufacturer_u_code",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=47",
+      "page": "1-44",
+      "scope": "Hino J05D/J08E 2010 model, Denso; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "U1122",
+      "description": "Нет обмена EGR",
+      "format": "manufacturer_u_code",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=47",
+      "page": "1-44",
+      "scope": "Hino J05D/J08E 2010 model, Denso; exact calibration pending",
+      "status": "research_only"
+    },
+    {
+      "family": "HINO_J05D_J08E_DENSO",
+      "code": "U1123",
+      "description": "Нет обмена VNT",
+      "format": "manufacturer_u_code",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20J05D%20J08E%20Engine.pdf#page=47",
+      "page": "1-44",
+      "scope": "Hino J05D/J08E 2010 model, Denso; exact calibration pending",
+      "status": "research_only"
+    }
+  ]
+}
