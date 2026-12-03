@@ -38,6 +38,30 @@ fun AutocomBenchDialog(onClose: () -> Unit) {
             }
         }
     }
+    var fieldReport by remember { mutableStateOf<AutocomFieldJournalReview.Report?>(null) }
+    var fieldStatus by remember { mutableStateOf("") }
+    var fieldBusy by remember { mutableStateOf(false) }
+    val fieldPicker=rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()){ uri ->
+        if(uri!=null && !fieldBusy){
+            fieldBusy=true
+            fieldReport=null
+            fieldStatus="Проверка журнала…"
+            scope.launch {
+                try {
+                    fieldReport=withContext(Dispatchers.IO){
+                        context.contentResolver.openInputStream(uri)?.use { AutocomFieldJournalReview.review(it) }
+                    }
+                    fieldStatus=when {
+                        fieldReport==null -> "Не удалось открыть журнал."
+                        fieldReport?.limited==true -> "Неподдерживаемый формат или превышен лимит журнала."
+                        else -> "Локальная проверка завершена."
+                    }
+                } catch(e:kotlinx.coroutines.CancellationException){throw e}
+                  catch(_:Exception){fieldStatus="Не удалось прочитать журнал."}
+                finally {fieldBusy=false}
+            }
+        }
+    }
     var capture by remember { mutableStateOf("") }
     var timedOpen by remember { mutableStateOf(false) }
     var transport by remember { mutableStateOf(BenchCaptureTransport.UNKNOWN) }
@@ -65,6 +89,25 @@ fun AutocomBenchDialog(onClose: () -> Unit) {
                     Text("Некорректных: "+result.invalid+" · пропущено: "+result.skipped)
                     if(result.incomplete) Text("Запись неполная или формат частично не поддерживается.")
                     Text("Только локальные счётчики; принадлежность канала Autocom не установлена. Никаких команд или отправки файла.")
+                }
+                OutlinedButton(onClick={fieldPicker.launch(arrayOf("text/plain","application/octet-stream"))},
+                    enabled=!fieldBusy,modifier=Modifier.fillMaxWidth()) { Text("Проверить журнал TrakSOS") }
+                if(fieldStatus.isNotEmpty()) Text(fieldStatus)
+                fieldReport?.takeUnless{it.limited}?.let { result ->
+                    Text("Полных обменов: "+result.sessions.size+" · отклонено: "+result.rejected+" · другие режимы: "+result.skipped)
+                    for(session in result.sessions){
+                        val values=session.observations.associateBy{it.key}
+                        val model=values[BenchMetaKey.DEVICE]?.value.orEmpty()
+                        val firmware=values[BenchMetaKey.FIRMWARE]?.value.orEmpty()
+                        Text("VCI: "+model+" · прошивка (кандидат): "+firmware)
+                        if(session.mode=="metadata"){
+                            Text("Серийный номер: "+if(values.containsKey(BenchMetaKey.SERIAL)) "ответ получен" else "нет ответа")
+                            values[BenchMetaKey.VOLTAGE]?.value?.toIntOrNull()?.let { v ->
+                                Text("Напряжение VCI (кандидат): "+(v/100)+"."+(v%100).toString().padStart(2,'0')+" В")
+                            }
+                        }
+                    }
+                    Text("Проверяется последовательность записанного обмена, а не подлинность файла. Это не чтение ЭБУ. Данные не отправляются.")
                 }
                 Text("Выберите btsnoop H4 или ZIP-отчёт Android с одним журналом Bluetooth. Анализ локальный. Поддерживаются только полные ACL-пакеты и RFCOMM без кредитного поля.")
                 BenchCaptureTransport.entries.forEach { option ->
