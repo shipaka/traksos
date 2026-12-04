@@ -85,12 +85,12 @@ internal fun MiniConnectionBanner(ui:MiniConnectionUi,onDetails:(()->Unit)?=null
         MiniConnectionTone.OPEN -> Color(0xFF68D5A0)
         MiniConnectionTone.ERROR -> MaterialTheme.colorScheme.error
     }
-    Surface(color=MaterialTheme.colorScheme.surface,tonalElevation=2.dp,modifier=Modifier.fillMaxWidth()){
-        Column(Modifier.padding(horizontal=12.dp,vertical=8.dp),verticalArrangement=Arrangement.spacedBy(3.dp)){
+    Surface(color=MaterialTheme.colorScheme.surface,tonalElevation=0.dp,modifier=Modifier.fillMaxWidth()){
+        Column(Modifier.padding(horizontal=16.dp,vertical=6.dp),verticalArrangement=Arrangement.spacedBy(3.dp)){
             Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)){
                 Canvas(Modifier.size(10.dp)){drawCircle(color)}
                 Text(ui.adapter+" · "+ui.link,modifier=Modifier.weight(1f),fontWeight=FontWeight.Bold,
-                    style=MaterialTheme.typography.labelLarge,color=color,maxLines=2,overflow=TextOverflow.Ellipsis)
+                    style=MaterialTheme.typography.labelLarge,color=MaterialTheme.colorScheme.onSurface,maxLines=2,overflow=TextOverflow.Ellipsis)
                 if(onDetails!=null)TextButton(onClick=onDetails,contentPadding=PaddingValues(horizontal=4.dp)){
                     Text("Статус",style=MaterialTheme.typography.labelMedium)
                 }

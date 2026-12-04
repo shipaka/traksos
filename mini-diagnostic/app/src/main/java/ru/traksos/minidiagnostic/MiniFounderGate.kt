@@ -15,6 +15,8 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.foundation.shape.RoundedCornerShape
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
@@ -32,13 +34,23 @@ internal fun MiniFounderGate(content:@Composable ()->Unit){
     var busy by remember{mutableStateOf(false)}
     var error by remember{mutableStateOf(false)}
     val scope=rememberCoroutineScope()
-    Column(Modifier.fillMaxSize().systemBarsPadding().verticalScroll(rememberScrollState()).padding(24.dp),
-        verticalArrangement=Arrangement.spacedBy(12.dp),horizontalAlignment=Alignment.CenterHorizontally){
-        Image(painterResource(R.drawable.traksos_logo),"TrakSOS",Modifier.fillMaxWidth().height(64.dp),contentScale=ContentScale.Fit)
-        Text("Mini Diagnostic",style=MaterialTheme.typography.headlineSmall)
-        if(access==null){CircularProgressIndicator();return@Column}
-        Text("Активация устройства",style=MaterialTheme.typography.titleLarge)
-        Text("Введите номер и персональный код. SMS не требуется.")
+    var updatesExpanded by remember{mutableStateOf(false)}
+    Box(Modifier.fillMaxSize().systemBarsPadding().imePadding(),contentAlignment=Alignment.TopCenter){
+    Column(Modifier.widthIn(max=480.dp).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal=20.dp,vertical=20.dp),
+        verticalArrangement=Arrangement.spacedBy(16.dp)){
+        Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)){
+            Image(painterResource(R.drawable.traksos_logo),"TrakSOS",Modifier.width(136.dp).height(32.dp),contentScale=ContentScale.Fit)
+            Text("Mini Diagnostic",style=MaterialTheme.typography.labelLarge,color=MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        if(access==null){
+            Box(Modifier.fillMaxWidth().padding(32.dp),contentAlignment=Alignment.Center){CircularProgressIndicator()}
+            return@Column
+        }
+        Spacer(Modifier.height(4.dp))
+        Text("Активация",style=MaterialTheme.typography.headlineMedium,fontWeight=FontWeight.Bold)
+        Text("Введите номер телефона и персональный код. SMS не требуется.",style=MaterialTheme.typography.bodyMedium,color=MaterialTheme.colorScheme.onSurfaceVariant)
+        OutlinedCard(Modifier.fillMaxWidth(),shape=RoundedCornerShape(20.dp)){
+        Column(Modifier.padding(16.dp),verticalArrangement=Arrangement.spacedBy(12.dp)){
         OutlinedTextField(phone,{phone=it.take(16);error=false},label={Text("Номер телефона")},singleLine=true,
             enabled=!busy,keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Phone),modifier=Modifier.fillMaxWidth())
         OutlinedTextField(code,{code=it.take(28);error=false},label={Text("Код активации")},singleLine=true,
@@ -53,9 +65,24 @@ internal fun MiniFounderGate(content:@Composable ()->Unit){
                 catch(_:Exception){error=true}
                 finally{busy=false}
             }
-        },enabled=!busy&&normalized.matches(Regex("\\+79[0-9]{9}"))&&clean.matches(Regex("[A-Z2-7]{20}")),modifier=Modifier.fillMaxWidth()){Text(if(busy)"Активация…" else "Активировать")}
+        },enabled=!busy&&normalized.matches(Regex("\\+79[0-9]{9}"))&&clean.matches(Regex("[A-Z2-7]{20}")),modifier=Modifier.fillMaxWidth().heightIn(min=52.dp),shape=RoundedCornerShape(12.dp)){
+            if(busy){CircularProgressIndicator(Modifier.size(18.dp),strokeWidth=2.dp);Spacer(Modifier.width(8.dp))}
+            Text(if(busy)"Активация…" else "Активировать")
+        }
         if(error)Text("Не удалось активировать. Проверьте код, номер и подключение. Если лицензия уже привязана к другому телефону, обратитесь к администратору.",color=MaterialTheme.colorScheme.error)
-        Text("После активации доступ сохраняется при обновлениях. Не удаляйте приложение при замене телефона.")
-        MiniPilotUpdatePanel(enabled=!busy,settings=true)
+        }
+        }
+        Text("Активация сохраняется при обновлении приложения. При смене телефона обратитесь к администратору.",
+            style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
+        if(BuildConfig.MINI_PILOT_BUILD){
+            HorizontalDivider()
+            TextButton(onClick={updatesExpanded=!updatesExpanded},enabled=!busy,modifier=Modifier.fillMaxWidth()){
+                Text(if(updatesExpanded)"Скрыть обновления" else "Обновления приложения")
+            }
+            MiniPilotUpdatePanel(enabled=!busy,settings=updatesExpanded)
+            Text("Версия "+BuildConfig.VERSION_NAME,style=MaterialTheme.typography.labelSmall,
+                color=MaterialTheme.colorScheme.onSurfaceVariant,modifier=Modifier.align(Alignment.CenterHorizontally))
+        }
+    }
     }
 }

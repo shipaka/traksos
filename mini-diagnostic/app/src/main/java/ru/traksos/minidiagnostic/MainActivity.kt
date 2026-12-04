@@ -40,14 +40,27 @@ private val Green = Color(0xFF68D5A0)
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        window.statusBarColor = 0xFF11171E.toInt()
+        window.navigationBarColor = 0xFF11171E.toInt()
+        androidx.core.view.WindowCompat.getInsetsController(window, window.decorView).apply {
+            isAppearanceLightStatusBars = false
+            isAppearanceLightNavigationBars = false
+        }
         MiniResearchSync.schedule(applicationContext)
         MiniPrivateHistory.schedule(applicationContext)
         MiniPilotUpdate.schedule(applicationContext)
         MiniRepairAutoUpdate.schedule(applicationContext)
         setContent {
             LaunchedEffect(Unit){withContext(Dispatchers.IO){MiniRepairLocal.refresh(applicationContext)}}
-            MaterialTheme(colorScheme = darkColorScheme(primary = Orange, background = Graphite,
-                surface = Panel, onSurface = Color.White, onBackground = Color.White, error = Red)) {
+            MaterialTheme(
+                colorScheme = darkColorScheme(primary = Orange, onPrimary = Color(0xFF241305),
+                    primaryContainer = Color(0xFF442B17), onPrimaryContainer = Color(0xFFFFC58D),
+                    background = Graphite, surface = Panel, surfaceVariant = Color(0xFF29333D),
+                    onSurface = Color(0xFFF2F5F8), onBackground = Color(0xFFF2F5F8),
+                    onSurfaceVariant = Muted, outline = Color(0xFF77828E), outlineVariant = Line, error = Red),
+                shapes = Shapes(small = RoundedCornerShape(10.dp), medium = RoundedCornerShape(14.dp),
+                    large = RoundedCornerShape(18.dp), extraLarge = RoundedCornerShape(24.dp))
+            ) {
                 Surface(color = Graphite, modifier = Modifier.fillMaxSize()) {
                     // Show the approved startup artwork on cold launch only, not after
                     // a Bluetooth failure, tab change, or Activity recreation.

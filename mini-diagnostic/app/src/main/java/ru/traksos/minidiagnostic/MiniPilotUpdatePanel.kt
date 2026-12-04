@@ -44,7 +44,7 @@ internal fun MiniPilotUpdatePanel(enabled:Boolean,settings:Boolean=false){
     if(!settings&&release==null)return
     OutlinedCard(Modifier.fillMaxWidth()){
         Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(6.dp)){
-            Text(if(release!=null)"Доступно обновление "+release!!.versionName else "Обновления испытательной версии",style=MaterialTheme.typography.titleMedium)
+            Text(if(release!=null)"Доступно обновление "+release!!.versionName else "Обновления приложения",style=MaterialTheme.typography.titleMedium)
             if(settings)Text("Установлено: "+BuildConfig.VERSION_NAME+" · "+BuildConfig.VERSION_CODE+(if(BuildConfig.MINI_FOUNDER_REQUIRED)" · закрытая версия" else " · без активации"))
             if(release!=null) {
                 Text("Обновление поверх приложения, без удаления истории. Android запросит подтверждение.")
@@ -63,7 +63,7 @@ internal fun MiniPilotUpdatePanel(enabled:Boolean,settings:Boolean=false){
                         }catch(e:CancellationException){throw e}
                         catch(_:Exception){message="Сервер обновлений недоступен"}
                         finally{busy=false}}
-                    },enabled=enabled&&!busy,modifier=Modifier.fillMaxWidth()){Text("Проверить обновления")}
+                    },enabled=enabled&&!busy,modifier=Modifier.fillMaxWidth()){Text(if(busy)"Проверяем…" else "Проверить обновления")}
                     if(Build.VERSION.SDK_INT>=33&&context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED)
                         TextButton(onClick={permission.launch(Manifest.permission.POST_NOTIFICATIONS)},enabled=enabled&&!busy){Text("Разрешить уведомления об обновлениях")}
                 }

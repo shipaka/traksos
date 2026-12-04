@@ -49,8 +49,7 @@ internal object MiniMobileFlow {
     }
 }
 @Composable
-internal fun MiniNavIcon(tab:MiniMobileTab){
-    val color=MaterialTheme.colorScheme.onSurface
+internal fun MiniNavIcon(tab:MiniMobileTab,color:Color=MaterialTheme.colorScheme.onSurface){
     Canvas(Modifier.size(24.dp)){
         val w=size.width; val h=size.height; val stroke=2.dp.toPx()
         when(tab){
@@ -83,10 +82,14 @@ internal fun MiniNavIcon(tab:MiniMobileTab){
 }
 @Composable
 internal fun MiniMobileNav(selected:MiniMobileTab,enabled:Boolean,onSelect:(MiniMobileTab)->Unit){
-    NavigationBar {
+    HorizontalDivider(color=MaterialTheme.colorScheme.outlineVariant)
+    NavigationBar(containerColor=MaterialTheme.colorScheme.surface,tonalElevation=0.dp,windowInsets=WindowInsets(0,0,0,0)) {
         MiniMobileTab.entries.forEach { tab ->
             NavigationBarItem(selected=selected==tab,onClick={onSelect(tab)},enabled=enabled,
-                icon={MiniNavIcon(tab)},label={Text(tab.title,maxLines=1)})
+                icon={MiniNavIcon(tab,if(selected==tab) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)},
+                label={Text(tab.title,style=MaterialTheme.typography.labelSmall,maxLines=1)},
+                colors=NavigationBarItemDefaults.colors(selectedTextColor=MaterialTheme.colorScheme.primary,
+                    unselectedTextColor=MaterialTheme.colorScheme.onSurfaceVariant,indicatorColor=MaterialTheme.colorScheme.primaryContainer))
         }
     }
 }
@@ -173,10 +176,10 @@ internal fun MiniFunctionStatus(fn:MiniDiagnosticFunction){
 
 @Composable
 internal fun MiniHomeDashboard(vehicle:String?,onDiagnostics:()->Unit,onArea:(MiniDiagnosticArea)->Unit,onHistory:()->Unit,onSettings:()->Unit){
-    Text("Mini Diagnostic",style=MaterialTheme.typography.headlineSmall,fontWeight=FontWeight.Bold)
+    Text("Диагностика техники",style=MaterialTheme.typography.headlineSmall,fontWeight=FontWeight.Bold)
     Card(Modifier.fillMaxWidth(),shape=RoundedCornerShape(20.dp)){
         Column(verticalArrangement=Arrangement.spacedBy(0.dp)){
-            Box(Modifier.fillMaxWidth().height(152.dp).clip(RoundedCornerShape(topStart=20.dp,topEnd=20.dp))){
+            Box(Modifier.fillMaxWidth().height(132.dp).clip(RoundedCornerShape(topStart=20.dp,topEnd=20.dp))){
                 Image(painterResource(R.drawable.splash_truck),"Иллюстрация грузовика TrakSOS",
                     Modifier.fillMaxSize(),contentScale=ContentScale.Crop)
                 Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent,Color(0xDB11171E)))))
@@ -191,10 +194,11 @@ internal fun MiniHomeDashboard(vehicle:String?,onDiagnostics:()->Unit,onArea:(Mi
             }
         }
     }
+    Text("Рабочие разделы",style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.SemiBold)
     MiniDiagnosticArea.entries.chunked(2).forEach{pair->
         Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(10.dp)){
             pair.forEach{area->
-                OutlinedCard(onClick={onArea(area)},modifier=Modifier.weight(1f).heightIn(min=142.dp)){
+                OutlinedCard(onClick={onArea(area)},modifier=Modifier.weight(1f).heightIn(min=126.dp)){
                     Column(Modifier.padding(14.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
                         MiniFunctionIcon(when(area){
                             MiniDiagnosticArea.GENERAL -> MiniDiagnosticFunction.ERRORS

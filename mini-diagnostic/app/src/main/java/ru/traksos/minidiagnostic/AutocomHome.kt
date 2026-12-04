@@ -541,10 +541,11 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
       key(tab,step) {
       Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Image(painterResource(R.drawable.traksos_logo), "TrakSOS", Modifier.fillMaxWidth().height(42.dp),contentScale=ContentScale.Fit)
-        if(tab!=MiniMobileTab.HOME)Text("Mini Diagnostic", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
         if(tab==MiniMobileTab.HOME){
-            MiniPilotUpdatePanel(enabled=!busy&&!parameterRecording)
+            Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)){
+                Image(painterResource(R.drawable.traksos_logo), "TrakSOS", Modifier.width(136.dp).height(32.dp),contentScale=ContentScale.Fit)
+                Text("Mini Diagnostic",style=MaterialTheme.typography.labelLarge,color=MaterialTheme.colorScheme.onSurfaceVariant)
+            }
             val vehicle=if(kind==VehicleKind.TRUCK)listOfNotNull(maker?.maker,family).joinToString(" · ").ifBlank{null} else kind.title
             MiniHomeDashboard(vehicle,onDiagnostics={tab=MiniMobileTab.DIAGNOSTICS},onArea={area->
                 diagnosticArea=area
@@ -552,7 +553,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 else if(step!=MiniMobileStep.ADAPTER)step=MiniMobileStep.VEHICLE
                 tab=MiniMobileTab.DIAGNOSTICS
             },onHistory={tab=MiniMobileTab.HISTORY},onSettings={tab=MiniMobileTab.SETTINGS})
-
+            MiniPilotUpdatePanel(enabled=!busy&&!parameterRecording)
         }
         if(tab==MiniMobileTab.DIAGNOSTICS && step!=MiniMobileStep.ADAPTER){
             TextButton(onClick={previousStep()},enabled=!busy && !parameterRecording){Text("‹ Назад")}
@@ -599,8 +600,8 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                             Button(onClick={runCatching{settings.launch(Intent(Settings.ACTION_BLUETOOTH_SETTINGS))}.onFailure{status="Не удалось открыть настройки Bluetooth"}},modifier=Modifier.fillMaxWidth()){Text("Настроить Bluetooth")}
                         }
                         Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)){
-                            OutlinedButton(onClick={manualSelection=false;refresh()},enabled=!journalExporting,modifier=Modifier.weight(1f)){Text("Найти автоматически")}
-                            OutlinedButton(onClick={reconnect=MiniReconnectPolicy();manualPicker=true},enabled=allowed()&&devices.isNotEmpty()&&!journalExporting,modifier=Modifier.weight(1f)){Text("Выбрать вручную")}
+                            OutlinedButton(onClick={manualSelection=false;refresh()},enabled=!journalExporting,modifier=Modifier.weight(1f)){Text("Автопоиск")}
+                            OutlinedButton(onClick={reconnect=MiniReconnectPolicy();manualPicker=true},enabled=allowed()&&devices.isNotEmpty()&&!journalExporting,modifier=Modifier.weight(1f)){Text("Вручную")}
                         }
                     }
                 }
@@ -611,7 +612,8 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         }
         if(tab==MiniMobileTab.HISTORY){
         Text("История",style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
-        Text("Локальные записи. Подтверждённых сеансов ЭБУ пока нет.")
+        Text("Сохранённые отчёты, параметры и записи адаптера.",style=MaterialTheme.typography.bodyMedium,color=MaterialTheme.colorScheme.onSurfaceVariant)
+         Text("Подтверждённых сеансов ЭБУ пока нет.",style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
         OutlinedButton(onClick={cloudHistoryOpen=true},enabled=!busy,modifier=Modifier.fillMaxWidth()){Text("История диагностики в TrakSOS")}
         if(cloudHistoryOpen)MiniCloudHistoryDialog{cloudHistoryOpen=false}
         MiniParameterHistory()
@@ -650,7 +652,8 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         }
         if(tab==MiniMobileTab.SETTINGS){
         Text("Настройки",style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
-        MiniOfflineKnowledgePanel()
+        Text("Справочники и данные",style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.SemiBold)
+         MiniOfflineKnowledgePanel()
         MiniRepairDownloadPanel(enabled=!busy&&!parameterRecording)
         OutlinedButton(onClick={tab=MiniMobileTab.DIAGNOSTICS;step=MiniMobileStep.ADAPTER},enabled=!busy,modifier=Modifier.fillMaxWidth()){Text("Адаптер и Bluetooth")}
         if(adapterKind==MiniAdapterKind.AUTOCOM){
