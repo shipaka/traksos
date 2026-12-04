@@ -83,7 +83,8 @@ jobs:
           exit "$rc"
       - name: Server shard summary
         if: always()
-        run: echo "Server shard ${{ matrix.shard }}: ${{ steps.server_tests.outcome }}" >> "$GITHUB_STEP_SUMMARY"
+        run: |
+          echo "Server shard ${{ matrix.shard }}: ${{ steps.server_tests.outcome }}" >> "$GITHUB_STEP_SUMMARY"
   platform-full:
     needs: scope
     if: needs.scope.outputs.mini_only != 'true'
