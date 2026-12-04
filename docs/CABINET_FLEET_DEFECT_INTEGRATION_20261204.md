@@ -25,3 +25,6 @@ Internal writer candidate with separate edit/confirm authority, persisted exact 
 
 ## CAB-07.3 — единая граница чтения и записи
 Разрешение чтения теперь привязано к точному независимо предоставленному периоду ТС; старые разрешения без периода не действуют, новый период требует явной новой выдачи. Чтение и редактирование не возвращают unbound/legacy записи или данные истёкшего периода даже при том же владельце и организации. Тесты расширены на отзыв, повторное предоставление периода, запрет unbound записей и запрет выдачи без периода. Независимая юридическая проверка/провайдер и UI остаются блокерами; без автоматической активации.
+
+## CAB-07.3 CI fix
+CI screenshot job 145221097467 and 200-user job 145220991269 failed on a fresh PostgreSQL instance because migrations are sorted lexically and the writer referenced fleet_defect_read_permissions before creation. Rename the unreleased writer migration after the existing merged read-permission migration, preserving exact SQL bytes. Do not rename the merged migration or suppress errors. Fresh CI required; no production migration was run by this work.
