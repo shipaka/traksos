@@ -3,3 +3,6 @@
 
 ## Первый прогон
 Run 47287954374: demo (debug APK, модульные тесты, minified release), reference-export и bench-firmware успешно; visual-review завершился до запуска эмулятора с `sdkmanager: command not found` (exit 127, ubuntu-26.04). Исправление: фиксированный Ubuntu 24.04, JDK 17, поиск SDK и явные пути к инструментам, PATH для следующих шагов. Логику проверок не отключали. Новый прогон требуется; скриншотов пока нет.
+
+## Второй прогон
+Run 47293302194: demo, reference-export, bench-firmware и все остальные workflows успешно. SDK и Android 35 загружены, но эмулятор завершился `Unknown AVD name [mini_visual]`, затем ожидание adb завершилось кодом 124. Исправлены общие явные каталоги ANDROID_USER_HOME / ANDROID_EMULATOR_HOME / ANDROID_AVD_HOME, проверка ini/config.ini и списка AVD, контроль PID и ограниченное ожидание загрузки. Проверка не отключена. Результат исправления и скриншоты ещё не получены.
