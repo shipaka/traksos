@@ -330,6 +330,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     var kamazReadOpen by remember { mutableStateOf(false) }
     var kamazReferenceOpen by remember { mutableStateOf(false) }
     var modelCoverageOpen by remember { mutableStateOf(false) }
+    var modelWorkshopOpen by remember { mutableStateOf(false) }
     var registryCreditsOpen by remember { mutableStateOf(false) }
     var trailerMaker by remember { mutableStateOf<MiniTrailerMake?>(null) }
     var trailerModel by remember { mutableStateOf<String?>(null) }
@@ -635,6 +636,9 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         dismissButton={TextButton(onClick={connectionDetails=false}){Text("Закрыть")}})
     if(journalClearConfirm) AlertDialog(onDismissRequest={journalClearConfirm=false},title={MiniConnectionDialogTitle("Удалить журнал Autocom?")},text={Text("Все локальные записи будут удалены. Сначала сохраните файл, если он ещё нужен.")},confirmButton={TextButton(onClick={journalClearConfirm=false; val ok=runCatching{journal.clear()}.getOrDefault(false); journalCount=journal.count();journalMessage=if(ok) "Журнал очищен" else "Не удалось удалить все записи"}){Text("Удалить")}},dismissButton={TextButton(onClick={journalClearConfirm=false}){Text("Отмена")}})
     if (kamazReferenceOpen) KamazModelReferenceDialog(family.orEmpty()) { kamazReferenceOpen=false }
+    if(modelWorkshopOpen) MiniModelWorkshopDialog(kind,
+        if(kind==VehicleKind.TRUCK)maker?.maker else trailerMaker?.maker,
+        if(kind==VehicleKind.TRUCK)family else trailerModel,system){modelWorkshopOpen=false}
     if(modelCoverageOpen) MiniModelCoverageDialog(kind,
         if(kind==VehicleKind.TRUCK)maker?.maker else trailerMaker?.maker,
         if(kind==VehicleKind.TRUCK)family else trailerModel){modelCoverageOpen=false}
@@ -950,6 +954,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             }
         }
         OutlinedButton(onClick={modelCoverageOpen=true},enabled=!busy,modifier=Modifier.fillMaxWidth()){Text("Покрытие диагностики: где есть данные")}
+        OutlinedButton(onClick={modelWorkshopOpen=true},enabled=!busy,modifier=Modifier.fillMaxWidth()){Text("Техническая база модели")}
         Button(onClick={step=MiniMobileStep.SYSTEM},enabled=!busy && MiniMobileFlow.canSelectSystem(kind,maker,family),modifier=Modifier.fillMaxWidth().heightIn(min=52.dp)){Text("Открыть диагностику")}
         OutlinedButton(onClick={partCatalogOpen=true},enabled=!busy,modifier=Modifier.fillMaxWidth()){Text("Поиск ЭБУ по артикулу")}
         }
@@ -980,8 +985,12 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             } else {
                 if(feature!=MiniDiagnosticFunction.PARAMETERS) MiniFunctionStatus(feature)
                 when(feature){
-                    MiniDiagnosticFunction.PARAMETERS -> MiniParameterWorkspace(system,onDemoChange={parameterDemo=it},onStreamQualityChange={parameterQuality=it}){parameterRecording=it}
+                    MiniDiagnosticFunction.PARAMETERS -> {
+                        OutlinedButton(onClick={modelWorkshopOpen=true},enabled=!parameterRecording,modifier=Modifier.fillMaxWidth()){Text("Техническая база и параметры")}
+                        MiniParameterWorkspace(system,onDemoChange={parameterDemo=it},onStreamQualityChange={parameterQuality=it}){parameterRecording=it}
+                    }
                     MiniDiagnosticFunction.ERRORS -> {
+                        OutlinedButton(onClick={modelWorkshopOpen=true},modifier=Modifier.fillMaxWidth()){Text("Справочники блока и коды")}
                         if(kind==VehicleKind.TRUCK){
                             MiniFaultOverview(faultVehicleKey,maker?.maker,faultRevision,system=system)
                             OutlinedButton(onClick={offlineOpen=true},modifier=Modifier.fillMaxWidth()){Text("Разобрать записанные ошибки")}

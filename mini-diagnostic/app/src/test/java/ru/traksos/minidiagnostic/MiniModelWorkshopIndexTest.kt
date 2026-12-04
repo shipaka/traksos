@@ -1,0 +1,48 @@
+package ru.traksos.minidiagnostic
+
+import org.junit.Assert.*
+import org.junit.Test
+
+class MiniModelWorkshopIndexTest {
+    @Test fun allExportedRowsArePreservedWithoutDuplicateOrRewrittenCodes(){
+        val raw=TechBaseReferenceSnapshot.rows()
+        val groups=MiniModelWorkshopIndex.group(raw)
+        assertEquals(raw.toSet(),groups.flatMap{it.rows}.toSet())
+        assertEquals(raw.size,groups.sumOf{it.rows.size})
+        assertEquals(groups.size,groups.map{it.key}.distinct().size)
+        val truck=MiniModelWorkshopIndex.forKind(VehicleKind.TRUCK,groups)
+        val trailer=MiniModelWorkshopIndex.forKind(VehicleKind.TRAILER,groups)
+        assertTrue(truck.isNotEmpty()&&trailer.isNotEmpty())
+        assertTrue(truck.all{it.system!=null})
+        assertTrue(truck.none{it in trailer})
+        assertEquals(raw.size,truck.sumOf{it.rows.size}+trailer.sumOf{it.rows.size})
+    }
+    @Test fun everyTruckManualFamilyHasExplicitSystemTag(){
+        assertTrue(BulletinFamily.entries.all{MiniModelWorkshopIndex.systemFor("bulletin:"+it.name)!=null})
+        assertTrue(TruckVendorFamily.entries.all{MiniModelWorkshopIndex.systemFor("vendor:"+it.name)!=null})
+        assertEquals(TruckSystem.BRAKES,MiniModelWorkshopIndex.systemFor("bulletin:DAF_EBS2_DAVIE_XD"))
+        assertNull(MiniModelWorkshopIndex.systemFor("vendor:UNKNOWN"))
+    }
+    @Test fun modelSuggestionsOnlyUseExplicitScope(){
+        val daf=MiniModelWorkshopIndex.modelLinked("DAF","XF 105")
+        assertTrue("bulletin:DAF_XF105_AUTOCOM_ENGINE" in daf)
+        assertFalse("bulletin:DAF_XF105_AUTOCOM_ENGINE" in MiniModelWorkshopIndex.modelLinked("DAF","XF"))
+        assertTrue(MiniModelWorkshopIndex.modelLinked("Volvo","FL").isEmpty())
+        assertTrue("bulletin:MB_LEGACY_GS" in MiniModelWorkshopIndex.modelLinked("Mercedes-Benz","Axor"))
+        assertTrue(MiniModelWorkshopIndex.modelLinked("Mercedes-Benz","Arocs").isEmpty())
+    }
+    @Test fun parameterDecoderAvailabilityDoesNotInventValues(){
+        val engine=MiniModelWorkshopIndex.parameters(TruckSystem.ENGINE)
+        assertEquals(190,engine.single{it.id=="rpm"}.signal?.spn)
+        assertNull(engine.single{it.id=="rail_target"}.signal)
+        assertTrue(MiniModelWorkshopIndex.parameters(TruckSystem.SUSPENSION).all{it.signal==null})
+        assertTrue(MiniModelWorkshopIndex.parameters(TruckSystem.UNKNOWN).isEmpty())
+        assertFalse(TruckCatalog.liveReadAllowed())
+    }
+    @Test fun browsingKeepsExactCodesAndOriginalNamespace(){
+        val rows=MiniModelWorkshopIndex.bundled.single{it.key=="bulletin:DAF_EBS2_DAVIE_XD"}
+        assertTrue(MiniModelWorkshopIndex.searchRows(rows,"13-18").any{it.code=="13-18"})
+        assertTrue(MiniModelWorkshopIndex.searchRows(rows,"\u0000").isEmpty())
+        assertTrue(MiniModelWorkshopIndex.searchRows(rows,"").all{it.family==rows.key})
+    }
+}
