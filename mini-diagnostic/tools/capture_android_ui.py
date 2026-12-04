@@ -123,7 +123,7 @@ def main():
         adb("shell", "wm", "density", "480")
         adb("shell", "settings", "put", "system", "font_scale", "1.0")
         launch()
-        completed.append(save(output, "01-home", "Подключить адаптер", "База ошибок",
+        completed.append(save(output, "01-home", "Подключение", "База ошибок",
                               "Справочники", "VCI", "ECU",
                               forbidden=("Общая диагностика", "Параметры", "Отчёты")))
         tap("База ошибок")
@@ -137,14 +137,14 @@ def main():
         back()
         wait_for("Коды грузовиков", "Коды прицепов")
         back()
-        wait_for("Подключить адаптер", "Справочники")
+        wait_for("Подключение", "Справочники")
         tap("Справочники")
         completed.append(save(output, "05-reference-home", "Разъёмы, кабели и подключение"))
         reveal("Артикулы ЭБУ грузовиков")
         completed.append(save(output, "05b-reference-parts", "Артикулы ЭБУ грузовиков"))
         # Reopen the reference menu from its top before testing the guide.
         back()
-        wait_for("Подключить адаптер")
+        wait_for("Подключение")
         tap("Справочники")
         tap("Разъёмы, кабели и подключение")
         completed.append(save(output, "06-connection-guide", "Разъёмы и подключение", "Кабели по производителям"))
@@ -155,13 +155,17 @@ def main():
         back()
         reveal("Артикулы ЭБУ грузовиков")
         back()
-        wait_for("Подключить адаптер")
+        wait_for("Подключение")
         tap("История")
         completed.append(save(output, "08-history", "Моя техника", "Записи параметров"))
         tap("Настройки")
         completed.append(save(output, "09-settings", "Адаптер и Bluetooth"))
         tap("Диагностика")
         completed.append(save(output, "10-connection", "Подключение", "Продолжить без связи с ЭБУ"))
+        tap("Главная")
+        wait_for("Подключение", "База ошибок")
+        tap("Подключение")
+        completed.append(save(output, "10b-home-connection", "Подключение", "Продолжить без связи с ЭБУ"))
         tap("Продолжить без связи с ЭБУ")
         completed.append(save(output, "11-vehicle", "Выберите технику"))
         # Narrow display and larger accessibility font. No attempt to claim
@@ -169,7 +173,7 @@ def main():
         adb("shell", "wm", "size", "960x1920")
         adb("shell", "settings", "put", "system", "font_scale", "1.4")
         launch()
-        completed.append(save(output, "12-home-narrow-large-font", "Подключить адаптер",
+        completed.append(save(output, "12-home-narrow-large-font", "Подключение",
                               "Главная", "Диагностика", "История", "Настройки"))
         reveal("База ошибок")
         completed.append(save(output, "12b-narrow-fault-tile", "База ошибок"))
@@ -180,7 +184,7 @@ def main():
         tap("История")
         completed.append(save(output, "13-history-narrow-large-font", "Моя техника"))
         tap("Главная")
-        wait_for("Подключить адаптер")
+        wait_for("Подключение")
         (output / "result.json").write_text(json.dumps({
             "status": "passed", "screens": completed,
             "scope": "Android 35 emulator; offline UI only; visual approval required"

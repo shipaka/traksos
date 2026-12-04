@@ -1,0 +1,12 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <!-- The complete mark fits inside the central adaptive-icon safe zone. -->
+    <path android:fillColor="#00000000" android:strokeColor="#FF8B23" android:strokeWidth="4"
+        android:strokeLineJoin="round" android:pathData="M36,29 L72,29 Q79,29 79,36 L79,67 Q79,74 72,74 L36,74 Q29,74 29,67 L29,36 Q29,29 36,29 Z"/>
+    <path android:fillColor="#00000000" android:strokeColor="#FF8B23" android:strokeWidth="3" android:strokeLineCap="round"
+        android:pathData="M43,23 L43,29 M54,23 L54,29 M65,23 L65,29 M43,74 L43,80 M54,74 L54,80 M65,74 L65,80 M23,42 L29,42 M23,54 L29,54 M23,65 L29,65 M79,42 L85,42 M79,54 L85,54 M79,65 L85,65"/>
+    <path android:fillColor="#00000000" android:strokeColor="#F2F5F8" android:strokeWidth="4"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M37,53 L45,53 L51,43 L58,62 L64,50 L71,50"/>
+    <path android:fillColor="#FF8B23" android:pathData="M54,33 A3,3 0,1 0,54 39 A3,3 0,1 0,54 33 Z"/>
+</vector>
