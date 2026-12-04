@@ -59,7 +59,7 @@ const bundle=await build({
   }}],
 });
 const assertion=(ok,label)=>{if(!ok)throw Error(label);};
-const caseRow=(id,brand)=>({id,brand,model:'CI',plate:'CI-000',
+const caseRow=(id,brand)=>({id,kind:'insurance',brand,model:'CI',plate:'CI-000',
   status:'sent_to_partner',insurance_stage:'received',created_at:'2026-01-01'});
 const visit=(id,plate)=>({id,kind:'inspection',status:'sent_to_partner',
   brand:'DAF',model:'XF',plate,year:2022,created_at:'2026-01-01'});
@@ -119,6 +119,19 @@ try{
   await page.getByRole('button',{name:'Назад',exact:true}).click();
   await wait(P,q+2);
   await finish(P,q+1,'resolve',multi([caseRow('two','INSURER-B')]));
+  const search=page.getByRole('searchbox',{name:'Найти автомобиль'});
+  await search.fill('DAF XF');
+  assertion(await search.inputValue()==='DAF XF','Search draft lost while typing');
+  await page.getByRole('button',{name:'Найти',exact:true}).click();
+  const PS=Q+'/page?view=active&page=1&q=DAF+XF&group=action';
+  await wait(PS,1);
+  assertion(await search.isVisible(),'Search control vanished during pending read');
+  await finish(PS,0,'resolve',{...multi([caseRow('wrong','WRONG-PAGE')]),page:2});
+  await page.getByText(/Некорректный ответ от сервера/).waitFor();
+  assertion(await page.getByText(/WRONG-PAGE/).count()===0,'Wrong page accepted');
+  await page.getByRole('button',{name:'Сбросить поиск'}).click();
+  await wait(P,q+3);
+  await finish(P,q+2,'resolve',multi([caseRow('two','INSURER-B')]));
   await finish(V,v,'resolve',result([visit('inspect-B','B-PLATE')]));
   await finish(F,f,'resolve',finance('123456'));
   await page.getByRole('button',{name:'Финансы'}).click();
