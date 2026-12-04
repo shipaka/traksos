@@ -12,8 +12,30 @@ concurrency:
   group: visual-proof-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
 jobs:
+  scope:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      mini_only: ${{ steps.route.outputs.mini_only }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify routing and proof contracts
+        run: |
+          python3 scripts/test_ci_scope.py
+          python3 scripts/test_mini_ci_proof.py
+      - name: Classify exact changed paths
+        id: route
+        run: python3 scripts/ci-scope.py
   screenshots:
+    needs: scope
+    if: needs.scope.outputs.mini_only != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     services:

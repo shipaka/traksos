@@ -35,10 +35,10 @@ class MiniJ1939ParametersTest {
         assertNull(MiniJ1939Parameters.decode(0x18FF0000,true,b,0))
     }
     @Test fun catalogCoversAllStandardChannels(){
-        val ids=MiniParameterCatalog.graphs(TruckSystem.ENGINE).flatMap{it.channels}.map{it.id}
+        val ids=TruckSystem.values().flatMap{MiniParameterCatalog.graphs(it)}.flatMap{it.channels}.map{it.id}
         assertEquals(ids.size,ids.distinct().size)
         assertTrue(ids.containsAll(MiniJ1939Parameters.signals.map{it.channel}))
-        assertEquals(18,MiniJ1939Parameters.signals.size)
+        assertEquals(42,MiniJ1939Parameters.signals.size)
     }
     @Test fun importIsScopedAndAtomic(){
         val line="0 0CF00400 FF FF FF 00 32 FF FF FF"

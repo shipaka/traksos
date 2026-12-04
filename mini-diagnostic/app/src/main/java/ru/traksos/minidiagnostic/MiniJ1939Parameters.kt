@@ -5,7 +5,8 @@ package ru.traksos.minidiagnostic
 // AJMyers1991 broadcast reference; SAE J1939-71 for pressure semantics.
 // Reserved/error/not available codes are never interpreted as measurements.
 internal data class MiniJ1939Signal(val pgn:Int,val spn:Int,val channel:String,
-    val offset:Int,val length:Int,val scale:Double,val bias:Double=0.0,val maxRaw:Int=if(length==1)250 else 64255)
+    val offset:Int,val length:Int,val scale:Double,val bias:Double=0.0,val maxRaw:Int=if(length==1)250 else 64255,
+    val bitShift:Int=0,val bitMask:Int=65535,val noxReady:Boolean=false)
 internal data class MiniJ1939Observation(val source:Int,val pgn:Int,val values:Map<String,Double?>)
 internal object MiniJ1939Parameters {
     val signals=listOf(
@@ -26,7 +27,32 @@ internal object MiniJ1939Parameters {
         MiniJ1939Signal(65262,174,"fuel_temp",1,1,1.0,-40.0),
         MiniJ1939Signal(65262,175,"oil_temp",2,2,0.03125,-273.0),
         MiniJ1939Signal(65271,158,"ecu_voltage",6,2,0.05),
-        MiniJ1939Signal(65266,183,"fuel_rate",0,2,0.05)
+        MiniJ1939Signal(65266,183,"fuel_rate",0,2,0.05),
+        // FMS v05, PCS v2.1, Cattron DynaGen and DEIF reference tables.
+        MiniJ1939Signal(61444,513,"engine_torque_percent",2,1,1.0,-125.0),
+        MiniJ1939Signal(64976,3563,"manifold_abs",4,1,2.0),
+        MiniJ1939Signal(65265,597,"brake_switch",3,1,1.0,maxRaw=1,bitShift=4,bitMask=3),
+        MiniJ1939Signal(65265,598,"clutch_switch",3,1,1.0,maxRaw=1,bitShift=6,bitMask=3),
+        MiniJ1939Signal(65265,595,"cruise_active",3,1,1.0,maxRaw=1,bitMask=3),
+        MiniJ1939Signal(65265,70,"parking_brake",0,1,1.0,maxRaw=1,bitShift=2,bitMask=3),
+        MiniJ1939Signal(65265,84,"vehicle_speed",1,2,1.0/256),
+        MiniJ1939Signal(61441,521,"brake_pedal",1,1,0.4),
+        MiniJ1939Signal(65198,1087,"brake_air1",2,1,0.08),
+        MiniJ1939Signal(65198,1088,"brake_air2",3,1,0.08),
+        MiniJ1939Signal(61442,161,"input_speed",5,2,0.125),
+        MiniJ1939Signal(61442,191,"output_speed",1,2,0.125),
+        MiniJ1939Signal(61442,522,"clutch_slip",3,1,0.4),
+        MiniJ1939Signal(65272,177,"gearbox_temp",4,2,0.03125,-273.0),
+        MiniJ1939Signal(61445,526,"gearbox_ratio",1,2,0.001),
+        MiniJ1939Signal(65110,1761,"def_level",0,1,0.4),
+        MiniJ1939Signal(65110,3031,"def_temp",1,1,1.0,-40.0),
+        MiniJ1939Signal(64891,3719,"dpf_soot",0,1,1.0),
+        MiniJ1939Signal(64891,3720,"dpf_ash",1,1,1.0),
+        MiniJ1939Signal(64946,3251,"dpf_delta",4,2,0.1),
+        MiniJ1939Signal(64830,4360,"scr_in_temp",0,2,0.03125,-273.0),
+        MiniJ1939Signal(64830,4363,"scr_out_temp",3,2,0.03125,-273.0),
+        MiniJ1939Signal(61454,3216,"at1_nox_in",0,2,0.05,-200.0,noxReady=true),
+        MiniJ1939Signal(61455,3226,"at1_nox_out",0,2,0.05,-200.0,noxReady=true)
     )
     private val byPgn=signals.groupBy{it.pgn}
     // Caller must establish the correct physical bus and ECU source first.
@@ -42,7 +68,12 @@ internal object MiniJ1939Parameters {
         val values=fields.associate{f->
             var raw=0
             for(i in 0 until f.length)raw=raw or ((payload[f.offset+i].toInt() and 255) shl (8*i))
-            f.channel to if(raw<=f.maxRaw)raw*f.scale+f.bias else null
+            raw=(raw ushr f.bitShift) and f.bitMask
+            // Conservative NOx display: power, temperature and stable reading must be
+            // affirmative; heater and NOx preliminary FMI must report no failure.
+            val ready=!f.noxReady || ((payload[4].toInt() and 0x3F)==0x15 &&
+                (payload[5].toInt() and 31)==31 && (payload[6].toInt() and 31)==31)
+            f.channel to if(raw<=f.maxRaw && ready)raw*f.scale+f.bias else null
         }
         return MiniJ1939Observation(source,pgn,values)
     }
