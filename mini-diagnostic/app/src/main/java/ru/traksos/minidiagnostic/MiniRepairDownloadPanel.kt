@@ -39,7 +39,7 @@ internal fun MiniRepairDownloadPanel(enabled:Boolean){
     LaunchedEffect(Unit){withContext(Dispatchers.IO){MiniRepairLocal.refresh(c)};saved=withContext(Dispatchers.IO){MiniRepairCredential.read(c)!=null}}
     OutlinedCard(Modifier.fillMaxWidth()){
         Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
-            Text("Обновление технической базы",style=MaterialTheme.typography.titleMedium)
+            Text("Обновление технической базы",style=MaterialTheme.typography.titleMedium,fontWeight=androidx.compose.ui.text.font.FontWeight.SemiBold)
             Text(data?.let{"Пакет "+it.release.version+" · "+it.rows.length()+" записей"}?:"Встроенная база доступна без интернета")
             if(!MiniRepairDownload.enabled())Text("Канал подписанных справочников не настроен в этой сборке.")
             else{
@@ -83,7 +83,7 @@ internal fun MiniRepairDownloadPanel(enabled:Boolean){
                     }
                 }
             }
-            if(busy)LinearProgressIndicator(Modifier.fillMaxWidth())
+            if(busy)MiniLoadingLine()
             if(note.isNotEmpty())Text(note)
             if(data!=null)OutlinedButton(onClick={open=true},enabled=!busy,modifier=Modifier.fillMaxWidth()){Text("Открыть загруженную базу")}
         }
@@ -113,8 +113,9 @@ private fun DownloadedRepairLookup(data:MiniRepairDownloaded,onClose:()->Unit){
                         }}
                     };searched=true}finally{busy=false}
                 }
-            },enabled=!busy&&family.isNotBlank()&&code.isNotBlank()){Text("Найти")}
-            if(searched&&matches.isEmpty())Text("Нет точного совпадения.")
+            },enabled=!busy&&family.isNotBlank()&&code.isNotBlank(),modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text(if(busy)"Поиск…" else "Найти")}
+            if(busy)MiniLoadingLine()
+            if(searched&&matches.isEmpty())MiniEmptyState("Код не найден","Проверьте точное семейство и обозначение ошибки.")
             matches.take(25).forEach{row->
                 val repair=MiniRepairLocal.help(row)
                 MiniExpandedFaultCard(MiniFaultHelp(row.getString("code"),row.getString("family"),row.getString("description"),

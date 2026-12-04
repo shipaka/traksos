@@ -13,14 +13,10 @@ fun TruckBulletinDialog(onClose:()->Unit) {
     var family by remember { mutableStateOf<BulletinFamily?>(null) }
     var input by remember { mutableStateOf("") }
     val selected=family
-    AlertDialog(onDismissRequest=onClose,title={Text("Коды из технических документов")},text={
-        Column(Modifier.heightIn(max=530.dp).verticalScroll(rememberScrollState()),
-            verticalArrangement=Arrangement.spacedBy(8.dp)) {
+    MiniReferenceScreen("Коды из технических документов",onClose){
             Text("Справочные данные разделены по семейству, рынку и формату кода. Выбор марки не подтверждает применимость.")
-            BulletinFamily.entries.forEach { option ->
-                OutlinedButton(onClick={family=option;input=""},modifier=Modifier.fillMaxWidth()) {
-                    Text((if(selected==option) "✓ " else "")+option.title)
-                }
+            MiniReferenceFamilyPicker(BulletinFamily.entries,selected,{it.title}){option->
+                if(family!=option){family=option;input=""}
             }
             if(selected!=null) {
                 Text(selected.scope)
@@ -38,6 +34,5 @@ fun TruckBulletinDialog(onClose:()->Unit) {
                 }
             }
             Text("Справка не подтверждает причину поломки, совместимость Autocom или необходимость замены детали. Команды не отправляются.")
-        }
-    },confirmButton={TextButton(onClick=onClose){Text("Закрыть")}})
+    }
 }

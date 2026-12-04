@@ -21,12 +21,20 @@ fun DiagnosticGuideDialog(targetId:String?=null,onClose:()->Unit) {
     var showIdentity by remember { mutableStateOf(false) }
     var search by remember { mutableStateOf("") }
     val entry=selected?.let(DiagnosticGuide::entry)
-    AlertDialog(
-        onDismissRequest=onClose,
-        title={ Text("Как подключить диагностику") },
-        text={
-            Column(Modifier.heightIn(max=480.dp).verticalScroll(rememberScrollState()),
-                verticalArrangement=Arrangement.spacedBy(10.dp)) {
+    val subPage=entry!=null || showCables || showSystems || showReference || showImport || showIdentity
+    val back:()->Unit={
+        if(subPage){selected=null;showChecks=false;showCables=false;showSystems=false;showReference=false;showImport=false;showIdentity=false}
+        else onClose()
+    }
+    MiniReferenceScreen(when{
+        entry!=null -> entry.place.title
+        showCables -> "Кабели и интерфейсы"
+        showSystems -> "Системы и поколения"
+        showReference -> "Коды прицепов"
+        showImport -> "Разбор ответа ЭБУ"
+        showIdentity -> "Идентификация ЭБУ"
+        else -> "Разъёмы и подключение"
+    },back){
                 if(showIdentity) {
                     OfflineIdentityContent(targetId)
                 } else if(showImport) {
@@ -66,26 +74,46 @@ fun DiagnosticGuideDialog(targetId:String?=null,onClose:()->Unit) {
                         Text("Не проверено на приборе",color=MaterialTheme.colorScheme.error,fontSize=12.sp)
                     }
                 } else if(entry==null) {
-                    Text("Только ABS/EBS прицепа: передняя розетка, боковая розетка или порт самого блока. Приоритет 2005–2026; старые системы 1990–2004 исследуются во вторую очередь.")
-                    Text("Пока доступен только стендовый деморежим.",color=MaterialTheme.colorScheme.error)
-                    OutlinedButton(onClick={ showCables=true; search="" },modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)) {
-                        Text("Кабели по производителям")
+                    MiniTileScene("CONNECT",Modifier.fillMaxWidth().height(116.dp))
+                    Text("Подключение ABS/EBS прицепов",style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
+                    Text("Передняя розетка, боковая розетка или порт самого блока. Приоритет 2005–2026; старые системы 1990–2004 исследуются во вторую очередь.")
+                    Surface(color=MaterialTheme.colorScheme.errorContainer,shape=MaterialTheme.shapes.medium,modifier=Modifier.fillMaxWidth()){
+                        Text("Справочный режим. Рабочие кабели и профили нашего прибора пока не подтверждены.",
+                            modifier=Modifier.padding(12.dp),color=MaterialTheme.colorScheme.onErrorContainer,
+                            style=MaterialTheme.typography.bodyMedium)
                     }
-                    OutlinedButton(onClick={ showSystems=true; search="" },modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)) {
-                        Text("Системы и поколения")
+                    Text("Справочники",style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.Bold)
+                    val entries=listOf(
+                        Triple("CONNECT","Кабели по производителям",{showCables=true;search=""}),
+                        Triple("MODULES","Системы и поколения",{showSystems=true;search=""}),
+                        Triple("TRAILER_DTC","Расшифровать код с дисплея",{showReference=true}),
+                        Triple("DATA","Разобрать записанный ответ ЭБУ",{showImport=true}),
+                        Triple("ECU","Разобрать идентификационные ответы ЭБУ",{showIdentity=true})
+                    )
+                    entries.forEach{(art,title,open)->
+                        OutlinedCard(onClick=open,modifier=Modifier.fillMaxWidth()){
+                            Row(Modifier.fillMaxWidth().padding(10.dp),horizontalArrangement=Arrangement.spacedBy(12.dp),
+                                verticalAlignment=androidx.compose.ui.Alignment.CenterVertically){
+                                MiniTileScene(art,Modifier.size(60.dp))
+                                Text(title,modifier=Modifier.weight(1f),fontWeight=FontWeight.SemiBold)
+                                Text("›",color=MaterialTheme.colorScheme.primary)
+                            }
+                        }
                     }
-                    OutlinedButton(onClick={ showReference=true },modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)) {
-                        Text("Расшифровать код с дисплея")
-                    }
-                    OutlinedButton(onClick={ showImport=true },modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)) {
-                        Text("Разобрать записанный ответ ЭБУ")
-                    }
-                    OutlinedButton(onClick={ showIdentity=true },modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)) {
-                        Text("Разобрать идентификационные ответы ЭБУ")
-                    }
+                    Text("Места подключения",style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.Bold)
                     (TrailerDiagnosticScope.places+ConnectionPlace.UNKNOWN).forEach { place ->
-                        OutlinedButton(onClick={ selected=place; showChecks=false },
-                            modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)) { Text(place.title) }
+                        OutlinedCard(onClick={selected=place;showChecks=false},modifier=Modifier.fillMaxWidth()){
+                            Column(Modifier.padding(14.dp),verticalArrangement=Arrangement.spacedBy(6.dp)){
+                                Text(place.title,fontWeight=FontWeight.Bold)
+                                Text(when(place){
+                                    ConnectionPlace.FRONT -> "ISO 7638"
+                                    ConnectionPlace.SIDE -> "Отдельный диагностический жгут"
+                                    ConnectionPlace.DIRECT -> "Сервисный порт блока"
+                                    ConnectionPlace.UNKNOWN -> "Сначала определить модель"
+                                },style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text("Открыть справку ›",style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.primary)
+                            }
+                        }
                     }
                 } else {
                     Text(entry.place.title,fontWeight=FontWeight.Bold,fontSize=17.sp)
@@ -93,9 +121,13 @@ fun DiagnosticGuideDialog(targetId:String?=null,onClose:()->Unit) {
                     Text("Возможные интерфейсы",fontWeight=FontWeight.Bold)
                     Text(if(entry.possiblePaths.isEmpty()) "Не определены" else entry.possiblePaths.joinToString(" / ") { it.title })
                     Text(entry.examples)
-                    Text("Внимание",fontWeight=FontWeight.Bold,color=MaterialTheme.colorScheme.error)
-                    Text(entry.warning)
-                    Text(DiagnosticGuide.blocked,fontWeight=FontWeight.Bold,color=MaterialTheme.colorScheme.error)
+                    Surface(color=MaterialTheme.colorScheme.errorContainer,shape=MaterialTheme.shapes.medium,modifier=Modifier.fillMaxWidth()){
+                        Column(Modifier.padding(14.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
+                            Text("Внимание",fontWeight=FontWeight.Bold,color=MaterialTheme.colorScheme.onErrorContainer)
+                            Text(entry.warning,color=MaterialTheme.colorScheme.onErrorContainer)
+                            Text(DiagnosticGuide.blocked,fontWeight=FontWeight.Bold,color=MaterialTheme.colorScheme.onErrorContainer)
+                        }
+                    }
                     OutlinedButton(onClick={ showChecks=!showChecks },modifier=Modifier.fillMaxWidth()) {
                         Text(if(showChecks) "Скрыть памятку" else "Что проверить перед подключением")
                     }
@@ -108,10 +140,5 @@ fun DiagnosticGuideDialog(targetId:String?=null,onClose:()->Unit) {
                         entry.sources.forEach { Text(it,fontSize=11.sp) }
                     }
                 }
-            }
-        },
-        confirmButton={ TextButton(onClick=onClose) { Text("Закрыть") } },
-        dismissButton={
-            if(entry!=null || showCables || showSystems || showReference || showImport || showIdentity) TextButton(onClick={ selected=null; showChecks=false; showCables=false; showSystems=false; showReference=false; showImport=false; showIdentity=false }) { Text("Назад") }
-        })
+    }
 }

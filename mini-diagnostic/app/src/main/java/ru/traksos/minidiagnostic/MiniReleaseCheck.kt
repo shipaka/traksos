@@ -61,7 +61,8 @@ fun MiniReleaseButton(enabled:Boolean){
             finally{checking=false}
         }
     },modifier=Modifier.fillMaxWidth()){Text(if(checking)"Проверка обновлений…" else "Проверить обновление APK")}
-    if(message.isNotEmpty())Text(message)
+    if(checking)MiniLoadingLine()
+    if(message.isNotEmpty())Text(message,style=MaterialTheme.typography.bodySmall)
     if(release!=null)OutlinedButton(enabled=enabled,onClick={
         runCatching{context.startActivity(Intent(Intent.ACTION_VIEW,Uri.parse(MiniReleaseCheck.STORE)))}
             .onFailure{message="Не удалось открыть RuStore"}

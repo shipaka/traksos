@@ -1,0 +1,212 @@
+"""Capture the real isolated debug APK on Android; no vehicle I/O.
+
+Run after installing the debug APK on a dedicated emulator. Never on a user's
+phone: display size, density and font scale are changed for the test.
+"""
+import argparse
+import json
+import re
+import subprocess
+import time
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+PACKAGE = "ru.traksos.minidiagnostic"
+DUMP = "/sdcard/mini-ui-review.xml"
+
+def adb(*args, timeout=30):
+    return subprocess.check_output(["adb", *args], timeout=timeout)
+
+def hierarchy():
+    adb("shell", "uiautomator", "dump", DUMP, timeout=20)
+    raw = adb("shell", "cat", DUMP)
+    return ET.fromstring(raw), raw
+
+def labels(root):
+    return " ".join(
+        " ".join((node.get("text", ""), node.get("content-desc", "")))
+        for node in root.iter("node")
+    )
+
+def wait_for(*expected, timeout=35):
+    deadline = time.monotonic() + timeout
+    last = ""
+    while time.monotonic() < deadline:
+        try:
+            root, raw = hierarchy()
+            last = labels(root)
+            if all(word in last for word in expected):
+                return root, raw
+        except (subprocess.SubprocessError, ET.ParseError):
+            pass
+        time.sleep(0.7)
+    raise RuntimeError(f"Missing screen labels {expected!r}; observed {last[:1500]!r}")
+
+def point(node):
+    bounds = node.get("bounds", "")
+    match = re.fullmatch(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", bounds)
+    if not match:
+        return None
+    x1, y1, x2, y2 = map(int, match.groups())
+    if x2 <= x1 or y2 <= y1:
+        return None
+    return ((x1+x2)//2, (y1+y2)//2)
+
+def reveal(label):
+    # Search within the currently visible scroll viewport, not a hidden
+    # semantic node. Keep the bounded test deterministic and emulator-only.
+    for attempt in range(6):
+        try:
+            root, raw = hierarchy()
+            if any(point(n) and (label in n.get("text", "") or label in n.get("content-desc", "")) for n in root.iter("node")):
+                return root, raw
+        except (subprocess.SubprocessError, ET.ParseError):
+            pass
+        if attempt < 5:
+            size = adb("shell", "wm", "size").decode()
+            pairs = re.findall(r"(\d+)x(\d+)", size)
+            w, h = map(int, pairs[-1])
+            adb("shell", "input", "swipe", str(w//2), str(int(h*.69)), str(w//2), str(int(h*.32)), "400")
+            time.sleep(.5)
+    raise RuntimeError(f"Unable to reveal scroll target {label!r}")
+
+def tap(label):
+    root, _ = reveal(label)
+    candidates = []
+    for node in root.iter("node"):
+        text = node.get("text", "")
+        desc = node.get("content-desc", "")
+        pos = point(node)
+        if pos and (label in text or label in desc):
+            exact = text == label or desc == label
+            candidates.append((not exact, node.get("clickable") != "true", pos))
+    if not candidates:
+        raise RuntimeError(f"No visible tap target: {label}")
+    _, _, (x, y) = sorted(candidates)[0]
+    adb("shell", "input", "tap", str(x), str(y))
+
+def back():
+    adb("shell", "input", "keyevent", "4")
+
+def launch():
+    adb("shell", "am", "force-stop", PACKAGE)
+    adb("shell", "am", "start", "-n", PACKAGE + "/.MainActivity")
+
+def save(output, name, *expected, forbidden=()):
+    root, raw = wait_for(*expected)
+    observed = labels(root)
+    for word in forbidden:
+        if word in observed:
+            raise RuntimeError(f"Unexpected label {word!r} in {name}")
+    png = adb("exec-out", "screencap", "-p")
+    if not png.startswith(b"\x89PNG\r\n\x1a\n"):
+        raise RuntimeError("Invalid screenshot")
+    (output / (name + ".png")).write_bytes(png)
+    (output / (name + ".xml")).write_bytes(raw)
+    return name
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", type=Path, required=True)
+    args = parser.parse_args()
+    output = args.output
+    output.mkdir(parents=True, exist_ok=True)
+    # Fail closed if pointed at any non-emulator or multiple devices.
+    devices = adb("devices").decode().splitlines()[1:]
+    online = [line.split()[0] for line in devices if line.strip() and line.split()[-1] == "device"]
+    if len(online) != 1 or not online[0].startswith("emulator-"):
+        raise RuntimeError("Exactly one dedicated Android emulator is required")
+    completed = []
+    try:
+        # 360 x 780 dp, default font size, actual system bars.
+        adb("shell", "wm", "size", "1080x2340")
+        adb("shell", "wm", "density", "480")
+        adb("shell", "settings", "put", "system", "font_scale", "1.0")
+        launch()
+        completed.append(save(output, "01-home", "Подключение", "База ошибок",
+                              "Справочники", "VCI", "ECU",
+                              forbidden=("Общая диагностика", "Параметры", "Отчёты")))
+        tap("База ошибок")
+        completed.append(save(output, "02-fault-database", "Коды грузовиков", "Коды прицепов"))
+        tap("Коды грузовиков")
+        completed.append(save(output, "03-truck-code-reference", "Поиск по названию семейства"))
+        back()
+        wait_for("Коды грузовиков", "Коды прицепов")
+        tap("Коды прицепов")
+        completed.append(save(output, "04-trailer-code-reference", "Поиск по названию семейства"))
+        back()
+        wait_for("Коды грузовиков", "Коды прицепов")
+        back()
+        wait_for("Подключение", "Справочники")
+        tap("Справочники")
+        completed.append(save(output, "05-reference-home", "Разъёмы, кабели и подключение"))
+        reveal("Артикулы ЭБУ грузовиков")
+        completed.append(save(output, "05b-reference-parts", "Артикулы ЭБУ грузовиков"))
+        # Reopen the reference menu from its top before testing the guide.
+        back()
+        wait_for("Подключение")
+        tap("Справочники")
+        tap("Разъёмы, кабели и подключение")
+        completed.append(save(output, "06-connection-guide", "Разъёмы и подключение", "Кабели по производителям"))
+        back()
+        reveal("Артикулы ЭБУ грузовиков")
+        tap("Артикулы ЭБУ грузовиков")
+        completed.append(save(output, "07-part-catalog", "Поиск по артикулу ЭБУ", "Артикул"))
+        back()
+        reveal("Артикулы ЭБУ грузовиков")
+        back()
+        wait_for("Подключение")
+        tap("История")
+        completed.append(save(output, "08-history", "Моя техника", "Записи параметров"))
+        tap("Настройки")
+        completed.append(save(output, "09-settings", "Адаптер и Bluetooth"))
+        tap("Диагностика")
+        completed.append(save(output, "10-connection", "Подключение", "Продолжить без связи с ЭБУ"))
+        tap("Главная")
+        wait_for("Подключение", "База ошибок")
+        tap("Подключение")
+        completed.append(save(output, "10b-home-connection", "Подключение", "Продолжить без связи с ЭБУ"))
+        tap("Продолжить без связи с ЭБУ")
+        completed.append(save(output, "11-vehicle", "Выберите технику"))
+        # Narrow display and larger accessibility font. No attempt to claim
+        # physical-phone or all-navigation-mode coverage from this emulator.
+        adb("shell", "wm", "size", "960x1920")
+        adb("shell", "settings", "put", "system", "font_scale", "1.4")
+        launch()
+        completed.append(save(output, "12-home-narrow-large-font", "Подключение",
+                              "Главная", "Диагностика", "История", "Настройки"))
+        reveal("База ошибок")
+        completed.append(save(output, "12b-narrow-fault-tile", "База ошибок"))
+        reveal("Справочники")
+        completed.append(save(output, "12c-narrow-reference-tile", "Справочники"))
+        # UIAutomator exposes semantic text even when visually clipped. These
+        # labels are additionally checked by human review of the saved PNG.
+        tap("История")
+        completed.append(save(output, "13-history-narrow-large-font", "Моя техника"))
+        tap("Главная")
+        wait_for("Подключение")
+        (output / "result.json").write_text(json.dumps({
+            "status": "passed", "screens": completed,
+            "scope": "Android 35 emulator; offline UI only; visual approval required"
+        }, ensure_ascii=False, indent=2), encoding="utf-8")
+    except Exception:
+        # Keep the actual failing viewport and logcat, not just error text.
+        try:
+            (output / "failure.png").write_bytes(adb("exec-out", "screencap", "-p"))
+            _, raw = hierarchy()
+            (output / "failure.xml").write_bytes(raw)
+        except Exception:
+            pass
+        try:
+            (output / "failure-logcat.txt").write_bytes(adb("logcat", "-d", "-t", "500"))
+        except Exception:
+            pass
+        raise
+    finally:
+        adb("shell", "am", "force-stop", PACKAGE)
+        adb("shell", "wm", "size", "reset")
+        adb("shell", "wm", "density", "reset")
+        adb("shell", "settings", "put", "system", "font_scale", "1.0")
+
+if __name__ == "__main__":
+    main()

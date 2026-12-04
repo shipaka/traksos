@@ -1,6 +1,12 @@
 package ru.traksos.minidiagnostic
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -9,6 +15,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 
 internal enum class MiniBluetoothHealth {
@@ -75,6 +83,28 @@ internal fun MiniConnectionUi.clientView():MiniConnectionUi {
     return copy(adapter=if(adapter.contains("ESP32"))"TrakSOS Mini" else if(adapter.contains("Autocom"))"Autocom / Delphi" else adapter,
         link=shortLink,hint=shortHint,details="")
 }
+// Compact status is readable without relying on color. A temporary transport
+// probe or historical result never becomes an established ECU session.
+internal data class MiniCompactConnectionLabels(val adapter:String,val ecu:String)
+internal fun MiniConnectionUi.compactLabels():MiniCompactConnectionLabels {
+    val adapterState=when(tone){
+        MiniConnectionTone.WORKING,MiniConnectionTone.OPEN -> "Проверка связи"
+        MiniConnectionTone.ERROR -> "Нет связи"
+        MiniConnectionTone.NEUTRAL -> "Не подключён"
+    }
+    val ecuState=when{
+        ecu.contains("ДЕМО: обрыв") -> "Демо · обрыв"
+        ecu.contains("ДЕМО: восстановление") -> "Демо · восстановление"
+        ecu.contains("ДЕМО: данные устарели") -> "Демо · устарели"
+        ecu.contains("ДЕМО: данные поступают") -> "Демо · поток"
+        ecu.contains("ДЕМО: ожидание") -> "Демо · ожидание"
+        ecu.contains("ДЕМО") -> "Демо · нет связи"
+        else -> "Не подключён"
+    }
+    return MiniCompactConnectionLabels(adapterState,ecuState)
+}
+internal fun miniConnectionShowIcons(widthDp:Float,fontScale:Float):Boolean =
+    widthDp/fontScale.coerceAtLeast(1f)>=300f
 internal val LocalMiniConnectionUi=compositionLocalOf<MiniConnectionUi?>{null}
 
 @Composable
@@ -85,12 +115,64 @@ internal fun MiniConnectionBanner(ui:MiniConnectionUi,onDetails:(()->Unit)?=null
         MiniConnectionTone.OPEN -> Color(0xFF68D5A0)
         MiniConnectionTone.ERROR -> MaterialTheme.colorScheme.error
     }
-    Surface(color=MaterialTheme.colorScheme.surface,tonalElevation=2.dp,modifier=Modifier.fillMaxWidth()){
-        Column(Modifier.padding(horizontal=12.dp,vertical=8.dp),verticalArrangement=Arrangement.spacedBy(3.dp)){
+    if(compact){
+        val ecuColor=MaterialTheme.colorScheme.onSurfaceVariant
+        val labels=ui.compactLabels()
+        Surface(color=MaterialTheme.colorScheme.surface,tonalElevation=0.dp,modifier=Modifier.fillMaxWidth()){
+            BoxWithConstraints(Modifier.fillMaxWidth()){
+            val showIcons=miniConnectionShowIcons(maxWidth.value,LocalDensity.current.fontScale)
+            Column(Modifier.fillMaxWidth()){
+                Row(Modifier.fillMaxWidth().clickable(enabled=onDetails!=null){onDetails?.invoke()}
+                    .heightIn(min=48.dp).padding(horizontal=16.dp,vertical=6.dp)
+                    .semantics{contentDescription="VCI: "+ui.link+". "+ui.hint+". "+ui.ecu},
+                    verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)){
+                    if(showIcons)Canvas(Modifier.size(20.dp)){
+                        val w=size.width;val h=size.height;val sw=2.dp.toPx()
+                        val c=Offset(w*.5f,h*.5f)
+                        drawLine(color,Offset(c.x,h*.12f),Offset(c.x,h*.88f),sw)
+                        drawLine(color,Offset(c.x,h*.12f),Offset(w*.79f,h*.36f),sw)
+                        drawLine(color,Offset(w*.79f,h*.36f),Offset(w*.22f,h*.72f),sw)
+                        drawLine(color,Offset(c.x,h*.88f),Offset(w*.79f,h*.64f),sw)
+                        drawLine(color,Offset(w*.79f,h*.64f),Offset(w*.22f,h*.28f),sw)
+                    }
+                    Column(Modifier.weight(1f)){
+                        Text("VCI",color=color,fontWeight=FontWeight.Bold,style=MaterialTheme.typography.labelLarge)
+                        Text(labels.adapter,color=MaterialTheme.colorScheme.onSurfaceVariant,style=MaterialTheme.typography.labelSmall)
+                    }
+                    if(showIcons)Text("· · ·",color=ecuColor,style=MaterialTheme.typography.labelMedium)
+                    Canvas(Modifier.size(20.dp)){
+                        val w=size.width;val h=size.height;val sw=1.5.dp.toPx()
+                        drawRect(ecuColor,Offset(w*.22f,h*.22f),Size(w*.56f,h*.56f),style=Stroke(sw))
+                        for(v in listOf(.34f,.5f,.66f)){
+                            drawLine(ecuColor,Offset(w*v,h*.09f),Offset(w*v,h*.22f),sw)
+                            drawLine(ecuColor,Offset(w*v,h*.78f),Offset(w*v,h*.91f),sw)
+                            drawLine(ecuColor,Offset(w*.09f,h*v),Offset(w*.22f,h*v),sw)
+                            drawLine(ecuColor,Offset(w*.78f,h*v),Offset(w*.91f,h*v),sw)
+                        }
+                    }
+                    Column(Modifier.weight(1f)){
+                        Text("ECU",color=ecuColor,fontWeight=FontWeight.Bold,style=MaterialTheme.typography.labelLarge)
+                        Text(labels.ecu,color=ecuColor,style=MaterialTheme.typography.labelSmall)
+                    }
+                    if(onDetails!=null)Text("›",color=ecuColor,style=MaterialTheme.typography.titleLarge)
+                }
+                if(ui.tone==MiniConnectionTone.ERROR)Text(ui.hint,
+                    modifier=Modifier.fillMaxWidth().padding(start=16.dp,end=16.dp,bottom=8.dp),
+                    color=MaterialTheme.colorScheme.error,style=MaterialTheme.typography.labelSmall,
+                    textAlign=TextAlign.Start)
+                if(ui.tone==MiniConnectionTone.WORKING||ui.tone==MiniConnectionTone.OPEN)
+                    MiniLoadingLine()
+            }
+            }
+        }
+        return
+    }
+    Surface(color=MaterialTheme.colorScheme.surface,tonalElevation=0.dp,modifier=Modifier.fillMaxWidth()){
+        Column(Modifier.padding(horizontal=16.dp,vertical=6.dp),verticalArrangement=Arrangement.spacedBy(3.dp)){
             Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)){
                 Canvas(Modifier.size(10.dp)){drawCircle(color)}
                 Text(ui.adapter+" · "+ui.link,modifier=Modifier.weight(1f),fontWeight=FontWeight.Bold,
-                    style=MaterialTheme.typography.labelLarge,color=color,maxLines=2,overflow=TextOverflow.Ellipsis)
+                    style=MaterialTheme.typography.labelLarge,color=MaterialTheme.colorScheme.onSurface,maxLines=2,overflow=TextOverflow.Ellipsis)
                 if(onDetails!=null)TextButton(onClick=onDetails,contentPadding=PaddingValues(horizontal=4.dp)){
                     Text("Статус",style=MaterialTheme.typography.labelMedium)
                 }

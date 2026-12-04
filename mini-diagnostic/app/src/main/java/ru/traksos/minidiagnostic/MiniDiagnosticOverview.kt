@@ -20,14 +20,29 @@ import java.util.Date
 internal enum class MiniDiagnosticArea(val title:String){
     GENERAL("Общая"), BLOCKS("По блокам"), PARAMETERS("Параметры"), REPORT("Отчёт")
 }
+internal fun miniDiagnosticAreaArt(item:MiniDiagnosticArea):String=when(item){
+    MiniDiagnosticArea.GENERAL -> "SCAN"
+    MiniDiagnosticArea.BLOCKS -> "ECU"
+    MiniDiagnosticArea.PARAMETERS -> "DATA"
+    MiniDiagnosticArea.REPORT -> "REPORT"
+}
 @Composable
 internal fun MiniDiagnosticAreas(selected:MiniDiagnosticArea,enabled:Boolean,onSelect:(MiniDiagnosticArea)->Unit){
-    MiniDiagnosticArea.entries.chunked(2).forEach{pair->
-        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)){
+    val columns=miniAdaptiveColumns()
+    MiniDiagnosticArea.entries.chunked(columns).forEach{pair->
+        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min),horizontalArrangement=Arrangement.spacedBy(8.dp)){
             pair.forEach{item->
-                if(item==selected) Button(onClick={onSelect(item)},enabled=enabled,modifier=Modifier.weight(1f)){Text(item.title)}
-                else OutlinedButton(onClick={onSelect(item)},enabled=enabled,modifier=Modifier.weight(1f)){Text(item.title)}
+                val active=item==selected
+                val art=miniDiagnosticAreaArt(item)
+                OutlinedCard(onClick={onSelect(item)},enabled=enabled,
+                    modifier=Modifier.weight(1f).fillMaxHeight(),
+                    border=androidx.compose.foundation.BorderStroke(if(active)2.dp else 1.dp,
+                        if(active)MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant)){
+                    MiniIllustratedTile(art,item.title,status=if(active)"Выбрано" else null,
+                        selected=active,compact=true)
+                }
             }
+            if(columns==2&&pair.size==1)Spacer(Modifier.weight(1f))
         }
     }
 }
@@ -67,47 +82,88 @@ internal fun MiniFaultOverview(vehicleKey:String,maker:String?,revision:Int,repo
     var activeOnly by remember{mutableStateOf(false)}
     var page by remember(vehicleKey,filter,activeOnly,revision){mutableIntStateOf(0)}
     Text(if(report)"Сводный отчёт" else if(system!=null)"Ошибки блока" else "Общая диагностика",style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
-    Text("Живой опрос всех блоков ещё недоступен. Ни отсутствие импортов, ни отсутствие ответа не означают, что ошибок нет.",style=MaterialTheme.typography.bodySmall)
+    Surface(color=MaterialTheme.colorScheme.surfaceVariant,shape=MaterialTheme.shapes.medium,modifier=Modifier.fillMaxWidth()){
+        Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(4.dp)){
+            Text("Офлайн · сохранённые наблюдения",fontWeight=FontWeight.Bold,style=MaterialTheme.typography.labelLarge)
+            Text("Живой опрос всех блоков недоступен. Отсутствие записей или ответа не подтверждает исправность.",style=MaterialTheme.typography.bodySmall)
+        }
+    }
     if(vehicleKey.isBlank()){
         Text("Укажите локальный ID машины при выборе техники, чтобы не смешивать историю двух одинаковых автомобилей.")
         return
     }
     if(failure){Text("Не удалось прочитать локальный журнал. Состояние неисправностей неизвестно.",color=MaterialTheme.colorScheme.error);return}
     val faults=loaded
-    if(faults==null){LinearProgressIndicator(Modifier.fillMaxWidth());return}
+    if(faults==null){MiniLoadingLine();return}
     Card(Modifier.fillMaxWidth()){
         Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(6.dp)){
             Text("Сохранённые ручные наблюдения · J1939",fontWeight=FontWeight.Bold)
-            Text("Кодов: "+faults.size+" · активных в последнем наблюдении: "+faults.count{it.lastActive})
+            Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(12.dp)){
+                Column(Modifier.weight(1f)){
+                    Text(faults.size.toString(),style=MaterialTheme.typography.headlineMedium,fontWeight=FontWeight.Bold)
+                    Text("Кодов в журнале",style=MaterialTheme.typography.labelMedium)
+                }
+                Column(Modifier.weight(1f)){
+                    val active=faults.count{it.lastActive}
+                    Text(active.toString(),style=MaterialTheme.typography.headlineMedium,fontWeight=FontWeight.Bold,
+                        color=if(active>0)MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface)
+                    Text("Активных при последнем чтении",style=MaterialTheme.typography.labelMedium)
+                }
+            }
             Text("Сводка по доступным записям локального журнала (до 20). Даты — время сохранения наблюдений на телефоне, не время возникновения ошибки в ЭБУ.")
         }
     }
-    if(faults.isEmpty()){Text("Нет сохранённых наблюдений по этой машине.");return}
+    if(faults.isEmpty()){MiniEmptyState("Записей пока нет","Нет сохранённых наблюдений по этой машине. Это не подтверждает отсутствие неисправностей.");return}
     if(report){
-        val lines=faults.groupBy{it.key.system}.map{(block,items)->
+        val blocks=faults.groupBy{it.key.system}.entries.sortedBy{MiniOemBlockLabels.display(maker,it.key)}
+        val lines=blocks.map{(block,items)->
             MiniOemBlockLabels.display(maker,block)+": "+items.size+" кодов, "+items.count{it.lastActive}+" активных при последнем чтении"
         }
-        lines.forEach{Text(it)}
-        OutlinedButton(onClick={
+        var shareFailed by remember(vehicleKey,revision,system){mutableStateOf(false)}
+        Text("По блокам",style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.Bold)
+        blocks.forEach{(block,items)->
+            val active=items.count{it.lastActive}
+            OutlinedCard(Modifier.fillMaxWidth()){
+                Column(Modifier.fillMaxWidth().padding(14.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
+                    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(10.dp)){
+                        MiniTileScene(miniSystemLabel(block),Modifier.size(64.dp))
+                        Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)){
+                            Text(MiniOemBlockLabels.display(maker,block),fontWeight=FontWeight.Bold)
+                            Text("Кодов: "+items.size+" · активных: "+active,
+                                color=if(active>0)MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
+                    LinearProgressIndicator(progress={active.toFloat()/items.size},modifier=Modifier.fillMaxWidth(),
+                        color=MaterialTheme.colorScheme.error,trackColor=MaterialTheme.colorScheme.surfaceVariant)
+                    Text("Доля активных кодов в последнем наблюдении, не оценка исправности блока.",
+                        style=MaterialTheme.typography.labelSmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+        }
+        Button(onClick={
             val summary=listOf("TrakSOS · ручные наблюдения J1939","Не результат живой диагностики.", "Сводка по сохранённому журналу (до 20 записей).")+lines
             val intent=Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,summary.joinToString("\n"))
-            runCatching{context.startActivity(Intent.createChooser(intent,"Отправить сводку"))}
-        },modifier=Modifier.fillMaxWidth()){Text("Отправить сводку")}
+            shareFailed=runCatching{context.startActivity(Intent.createChooser(intent,"Отправить сводку"))}.isFailure
+        },modifier=Modifier.fillMaxWidth().heightIn(min=52.dp)){Text("Отправить сводку")}
+        if(shareFailed)Text("Не удалось открыть меню отправки. Отчёт остаётся в журнале.",
+            color=MaterialTheme.colorScheme.error,style=MaterialTheme.typography.bodySmall)
         return
     }
     if(system==null){
         Text("Фильтр по блокам",fontWeight=FontWeight.Bold)
-        listOf<TruckSystem?>(null).plus(faults.map{it.key.system}.distinct()).chunked(2).forEach{pair->
+        val columns=miniAdaptiveColumns()
+        listOf<TruckSystem?>(null).plus(faults.map{it.key.system}.distinct()).chunked(columns).forEach{pair->
             Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)){
                 pair.forEach{item->
                     FilterChip(selected=filter==item,onClick={filter=item},label={Text(item?.let{MiniOemBlockLabels.display(maker,it)}?:"Все блоки")},modifier=Modifier.weight(1f))
                 }
-                if(pair.size==1)Spacer(Modifier.weight(1f))
+                if(columns==2 && pair.size==1)Spacer(Modifier.weight(1f))
             }
         }
     }
     FilterChip(selected=activeOnly,onClick={activeOnly=!activeOnly},label={Text("Только активные в последнем наблюдении")})
     val visible=faults.filter{(filter==null || it.key.system==filter)&&(!activeOnly||it.lastActive)}
+    if(visible.isEmpty())MiniEmptyState("Нет совпадений","Измените фильтр, чтобы посмотреть другие сохранённые коды.")
     visible.drop(page*20).take(20).forEach{fault->
         key(fault.key){
             val help=MiniFaultPresentation.j1939(fault.key.spn,fault.key.fmi,fault.key.system,

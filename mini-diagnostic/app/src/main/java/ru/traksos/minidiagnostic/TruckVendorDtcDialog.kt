@@ -25,15 +25,11 @@ fun TruckVendorDtcDialog(onClose:()->Unit) {
         TruckBulletinDialog { bulletinOpen=false }
         return
     }
-    AlertDialog(onDismissRequest=onClose,title={Text("Справочник конкретного блока")},text={
-        Column(Modifier.heightIn(max=530.dp).verticalScroll(rememberScrollState()),
-            verticalArrangement=Arrangement.spacedBy(8.dp)) {
+    MiniReferenceScreen("Справочник конкретного блока",onClose){
             Text("Выбирайте семейство только по маркировке и документации. Справочник не устанавливает личность ЭБУ.")
             OutlinedButton(onClick={bulletinOpen=true},modifier=Modifier.fillMaxWidth()) { Text("Коды из сервисных бюллетеней") }
-            TruckVendorFamily.entries.forEach { option ->
-                OutlinedButton(onClick={family=option;spn="";fmi="";sid=""},modifier=Modifier.fillMaxWidth()) {
-                    Text((if(selected==option) "✓ " else "")+option.title)
-                }
+            MiniReferenceFamilyPicker(TruckVendorFamily.entries,selected,{it.title}){option->
+                if(family!=option){family=option;spn="";fmi="";sid=""}
             }
             if(selected!=null) {
                 Text(selected.scope)
@@ -56,6 +52,5 @@ fun TruckVendorDtcDialog(onClose:()->Unit) {
                 Text("Источник: "+selected.source,style=MaterialTheme.typography.bodySmall)
             }
             Text("Для тормозов и пневмоподвески требуется проверка специалистом. Никаких команд ЭБУ, очистки или активации.")
-        }
-    },confirmButton={TextButton(onClick=onClose){Text("Закрыть")}})
+    }
 }

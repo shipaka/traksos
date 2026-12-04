@@ -1,11 +1,11 @@
-import { open } from 'node:fs/promises';
+import { open,writeFile } from 'node:fs/promises';
 import { MINI_REFERENCE_MAX_BYTES, parseMiniReferenceSnapshot } from '../domain/miniReferenceSnapshot.ts';
-import { summarizeMiniRepairCoverage } from '../domain/miniRepairCoverage.ts';
+import { summarizeMiniRepairCoverage,listMiniRepairResearchGaps } from '../domain/miniRepairCoverage.ts';
 
 // No network, database mutation, or automatic publication. Only validate a local staging export.
 async function main() {
   const args=process.argv.slice(2);
-  if(args.length!==1 && args.length!==2) throw new Error('Usage: npm -w server run check:mini-reference -- <snapshot.json> [sha256]');
+  if(args.length<1 || args.length>3) throw new Error('Usage: npm -w server run check:mini-reference -- <snapshot.json> [sha256] [gap-output.json]');
   const fd=await open(args[0],'r');
   try {
     const info=await fd.stat();
@@ -21,6 +21,7 @@ async function main() {
     if(offset!==info.size) throw new Error('Snapshot changed during read');
     const snapshot=parseMiniReferenceSnapshot(raw.subarray(0,offset),args[1]);
     const coverage=summarizeMiniRepairCoverage(snapshot);
+    if(args[2])await writeFile(args[2],JSON.stringify(listMiniRepairResearchGaps(snapshot),null,2)+'\n',{flag:'wx'});
     const families=new Set(snapshot.rows.map(r=>r.family));
     const repairRows=snapshot.rows.filter(r=>r.repair);
     console.log(JSON.stringify({schema:snapshot.schema,publication:snapshot.publication,rowCount:snapshot.rowCount,

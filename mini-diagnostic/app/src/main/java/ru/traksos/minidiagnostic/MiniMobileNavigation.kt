@@ -1,6 +1,12 @@
 package ru.traksos.minidiagnostic
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -49,8 +55,7 @@ internal object MiniMobileFlow {
     }
 }
 @Composable
-internal fun MiniNavIcon(tab:MiniMobileTab){
-    val color=MaterialTheme.colorScheme.onSurface
+internal fun MiniNavIcon(tab:MiniMobileTab,color:Color=MaterialTheme.colorScheme.onSurface){
     Canvas(Modifier.size(24.dp)){
         val w=size.width; val h=size.height; val stroke=2.dp.toPx()
         when(tab){
@@ -81,72 +86,59 @@ internal fun MiniNavIcon(tab:MiniMobileTab){
         }
     }
 }
+// Preserve the four approved destinations and order. Only the accessibility
+// layout changes: on a narrow display with large text, never clip a label.
+internal fun miniNavColumns(widthDp:Int,fontScale:Float):Int =
+    if(widthDp/fontScale.coerceAtLeast(1f)<285f) 2 else 4
+
 @Composable
 internal fun MiniMobileNav(selected:MiniMobileTab,enabled:Boolean,onSelect:(MiniMobileTab)->Unit){
-    NavigationBar {
-        MiniMobileTab.entries.forEach { tab ->
-            NavigationBarItem(selected=selected==tab,onClick={onSelect(tab)},enabled=enabled,
-                icon={MiniNavIcon(tab)},label={Text(tab.title,maxLines=1)})
+    val columns=miniNavColumns(LocalConfiguration.current.screenWidthDp,LocalDensity.current.fontScale)
+    HorizontalDivider(color=MaterialTheme.colorScheme.outlineVariant)
+    Surface(color=MaterialTheme.colorScheme.surface,modifier=Modifier.fillMaxWidth()){
+        Column(Modifier.fillMaxWidth().selectableGroup().padding(horizontal=4.dp,vertical=4.dp)){
+            MiniMobileTab.entries.chunked(columns).forEach{items->
+                Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min),horizontalArrangement=Arrangement.spacedBy(2.dp)){
+                    items.forEach{tab->
+                        val active=selected==tab
+                        val color=if(!enabled)MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha=.55f)
+                            else if(active)MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                        Column(Modifier.weight(1f).fillMaxHeight().heightIn(min=56.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .selectable(selected=active,enabled=enabled,role=Role.Tab,onClick={onSelect(tab)})
+                            .padding(horizontal=2.dp,vertical=5.dp),
+                            horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(3.dp)){
+                            Surface(color=if(active)MaterialTheme.colorScheme.primaryContainer else Color.Transparent,
+                                shape=RoundedCornerShape(20.dp)){
+                                Box(Modifier.width(56.dp).height(28.dp),contentAlignment=Alignment.Center){MiniNavIcon(tab,color)}
+                            }
+                            Text(tab.title,style=MaterialTheme.typography.labelSmall,color=color,textAlign=TextAlign.Center)
+                        }
+                    }
+                }
+            }
         }
     }
 }
-@Composable
-private fun MiniFunctionIcon(fn:MiniDiagnosticFunction){
-    val color=MaterialTheme.colorScheme.primary
-    Canvas(Modifier.size(34.dp)){
-        val sw=2.dp.toPx()
-        fun p(x:Float,y:Float)=Offset(size.width*x,size.height*y)
-        fun line(x1:Float,y1:Float,x2:Float,y2:Float)=drawLine(color,p(x1,y1),p(x2,y2),sw)
-        fun rect(x:Float,y:Float,w:Float,h:Float)=drawRoundRect(color,topLeft=p(x,y),
-            size=Size(size.width*w,size.height*h),cornerRadius=androidx.compose.ui.geometry.CornerRadius(size.width*.06f),style=Stroke(sw))
-        when(fn){
-            MiniDiagnosticFunction.ERRORS -> {
-                line(.5f,.12f,.1f,.86f);line(.1f,.86f,.9f,.86f);line(.9f,.86f,.5f,.12f)
-                line(.5f,.39f,.5f,.61f);drawCircle(color,sw/2,p(.5f,.74f))
-            }
-            MiniDiagnosticFunction.PARAMETERS -> {
-                line(.16f,.12f,.16f,.83f);line(.16f,.83f,.9f,.83f)
-                line(.24f,.68f,.42f,.38f);line(.42f,.38f,.58f,.56f);line(.58f,.56f,.87f,.18f)
-            }
-            MiniDiagnosticFunction.CALIBRATION -> {
-                listOf(.25f,.5f,.75f).forEachIndexed{i,y->
-                    line(.12f,y,.88f,y)
-                    val x=if(i==1) 0.64f else 0.37f
-                    drawCircle(color,sw*1.6f,p(x,y))
-                }
-            }
-            MiniDiagnosticFunction.ACTUATORS -> {
-                rect(.14f,.22f,.72f,.56f);line(.02f,.5f,.14f,.5f);line(.86f,.5f,.98f,.5f)
-                line(.42f,.32f,.42f,.68f);line(.42f,.32f,.68f,.50f);line(.68f,.50f,.42f,.68f)
-            }
-            MiniDiagnosticFunction.IDENTITY -> {
-                rect(.23f,.23f,.54f,.54f);rect(.39f,.39f,.22f,.22f)
-                for(v in listOf(.33f,.5f,.67f)){line(v,.1f,v,.23f);line(v,.77f,v,.9f);line(.1f,v,.23f,v);line(.77f,v,.9f,v)}
-            }
-            MiniDiagnosticFunction.CLEAR -> {
-                rect(.27f,.27f,.46f,.58f);line(.18f,.22f,.82f,.22f);line(.4f,.12f,.6f,.12f)
-                line(.42f,.39f,.42f,.72f);line(.58f,.39f,.58f,.72f)
-            }
-        }
-    }
+internal fun miniFunctionLabel(fn:MiniDiagnosticFunction)=when(fn){
+    MiniDiagnosticFunction.ERRORS -> "DTC"
+    MiniDiagnosticFunction.PARAMETERS -> "DATA"
+    MiniDiagnosticFunction.CALIBRATION -> "CAL"
+    MiniDiagnosticFunction.ACTUATORS -> "TEST"
+    MiniDiagnosticFunction.IDENTITY -> "ECU"
+    MiniDiagnosticFunction.CLEAR -> "CLEAR"
 }
 @Composable
 internal fun MiniFunctionTiles(onSelect:(MiniDiagnosticFunction)->Unit){
-    MiniDiagnosticFunction.entries.chunked(2).forEach { pair ->
-        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(10.dp)) {
+    MiniDiagnosticFunction.entries.chunked(miniAdaptiveColumns()).forEach { pair ->
+        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min),horizontalArrangement=Arrangement.spacedBy(10.dp)) {
             pair.forEach { fn ->
-                OutlinedCard(onClick={onSelect(fn)},modifier=Modifier.weight(1f).heightIn(min=152.dp)) {
-                    Column(Modifier.fillMaxWidth().padding(12.dp),verticalArrangement=Arrangement.spacedBy(6.dp)){
-                        MiniFunctionIcon(fn)
-                        Text(fn.title,fontWeight=FontWeight.Bold)
-                        Text(fn.subtitle,style=MaterialTheme.typography.bodySmall)
-                        Text(when(fn){
-                            MiniDiagnosticFunction.PARAMETERS -> "Демо · запись"
-                            MiniDiagnosticFunction.ERRORS,MiniDiagnosticFunction.IDENTITY -> "Справка / офлайн"
-                            else -> "В разработке"
-                        },
-                            style=MaterialTheme.typography.labelSmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
+                OutlinedCard(onClick={onSelect(fn)},modifier=Modifier.weight(1f).fillMaxHeight()){
+                    MiniIllustratedTile(miniFunctionLabel(fn),fn.title,fn.subtitle,when(fn){
+                        MiniDiagnosticFunction.PARAMETERS -> "Демо · запись"
+                        MiniDiagnosticFunction.ERRORS,MiniDiagnosticFunction.IDENTITY -> "Справка / офлайн"
+                        else -> "В разработке"
+                    })
                 }
             }
         }
@@ -172,85 +164,42 @@ internal fun MiniFunctionStatus(fn:MiniDiagnosticFunction){
 }
 
 @Composable
-internal fun MiniHomeDashboard(vehicle:String?,onDiagnostics:()->Unit,onArea:(MiniDiagnosticArea)->Unit,onHistory:()->Unit,onSettings:()->Unit){
-    Text("Mini Diagnostic",style=MaterialTheme.typography.headlineSmall,fontWeight=FontWeight.Bold)
+internal fun MiniHomeDashboard(enabled:Boolean,onConnect:()->Unit,onFaults:()->Unit,onReferences:()->Unit){
+    // Approved service-bay category scene; no claim of an exact truck model.
     Card(Modifier.fillMaxWidth(),shape=RoundedCornerShape(20.dp)){
-        Column(verticalArrangement=Arrangement.spacedBy(0.dp)){
-            Box(Modifier.fillMaxWidth().height(152.dp).clip(RoundedCornerShape(topStart=20.dp,topEnd=20.dp))){
-                Image(painterResource(R.drawable.splash_truck),"Иллюстрация грузовика TrakSOS",
-                    Modifier.fillMaxSize(),contentScale=ContentScale.Crop)
-                Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent,Color(0xDB11171E)))))
-                Text("ГРУЗОВИКИ  /  ПРИЦЕПЫ",color=Color.White,
-                    style=MaterialTheme.typography.labelLarge,fontWeight=FontWeight.Bold,
-                    modifier=Modifier.align(Alignment.BottomStart).padding(16.dp))
-            }
-            Column(Modifier.fillMaxWidth().padding(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
-                Text(vehicle ?: "Выберите технику",style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
-                Text("Подключите адаптер или откройте офлайн-справочник.",style=MaterialTheme.typography.bodyMedium)
-                Button(onClick=onDiagnostics,modifier=Modifier.fillMaxWidth().heightIn(min=52.dp)){Text("Открыть диагностику")}
-            }
+        Box(Modifier.fillMaxWidth().height(132.dp)){
+            MiniTileScene("SERVICE_HERO",Modifier.fillMaxSize().background(Color(0xFF11171E)))
+            // The product name already appears beside the logo in the header.
         }
     }
-    MiniDiagnosticArea.entries.chunked(2).forEach{pair->
-        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(10.dp)){
-            pair.forEach{area->
-                OutlinedCard(onClick={onArea(area)},modifier=Modifier.weight(1f).heightIn(min=142.dp)){
-                    Column(Modifier.padding(14.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
-                        MiniFunctionIcon(when(area){
-                            MiniDiagnosticArea.GENERAL -> MiniDiagnosticFunction.ERRORS
-                            MiniDiagnosticArea.BLOCKS -> MiniDiagnosticFunction.IDENTITY
-                            MiniDiagnosticArea.PARAMETERS -> MiniDiagnosticFunction.PARAMETERS
-                            MiniDiagnosticArea.REPORT -> MiniDiagnosticFunction.IDENTITY
-                        })
-                        Text(when(area){
-                            MiniDiagnosticArea.GENERAL -> "Общая диагностика"
-                            MiniDiagnosticArea.BLOCKS -> "Ошибки по блокам"
-                            MiniDiagnosticArea.PARAMETERS -> "Параметры"
-                            MiniDiagnosticArea.REPORT -> "Отчёт"
-                        },fontWeight=FontWeight.Bold)
-                        Text(when(area){
-                            MiniDiagnosticArea.GENERAL -> "Обзор состояния"
-                            MiniDiagnosticArea.BLOCKS -> "Системы и коды"
-                            MiniDiagnosticArea.PARAMETERS -> "Графики и запись"
-                            MiniDiagnosticArea.REPORT -> "Результаты сеансов"
-                        },style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
+    Button(onClick=onConnect,enabled=enabled,modifier=Modifier.fillMaxWidth().heightIn(min=56.dp),
+        colors=ButtonDefaults.buttonColors(containerColor=Color(0xFFFFAD32),contentColor=Color(0xFF15191E))){
+        Text("Подключение",fontWeight=FontWeight.Bold,style=MaterialTheme.typography.titleMedium)
+    }
+    Text("Доступно без подключения",style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.SemiBold)
+    listOf(true,false).chunked(miniAdaptiveColumns()).forEach{pair->
+        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min),horizontalArrangement=Arrangement.spacedBy(10.dp)){
+            pair.forEach{faults->
+                OutlinedCard(onClick=if(faults)onFaults else onReferences,enabled=enabled,
+                    modifier=Modifier.weight(1f).fillMaxHeight()){
+                    if(faults)MiniIllustratedTile("DTC","База ошибок",art="DTC",compact=true)
+                    else MiniIllustratedTile("БАЗА","Справочники",art="REFERENCES",compact=true)
                 }
-            }
-        }
-    }
-    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(10.dp)){
-        OutlinedCard(onClick=onHistory,modifier=Modifier.weight(1f).heightIn(min=116.dp)){
-            Column(Modifier.padding(14.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
-                MiniNavIcon(MiniMobileTab.HISTORY)
-                Text("История",fontWeight=FontWeight.Bold)
-                Text("Отчёты и записи",style=MaterialTheme.typography.bodySmall)
-            }
-        }
-        OutlinedCard(onClick=onSettings,modifier=Modifier.weight(1f).heightIn(min=116.dp)){
-            Column(Modifier.padding(14.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
-                MiniNavIcon(MiniMobileTab.SETTINGS)
-                Text("Настройки",fontWeight=FontWeight.Bold)
-                Text("Адаптер и офлайн-база",style=MaterialTheme.typography.bodySmall)
             }
         }
     }
 }
 @Composable
 internal fun MiniSystemTiles(kind:VehicleKind,maker:String?,enabled:Boolean,onSelect:(TruckSystem)->Unit){
-    MiniMobileFlow.systems(kind).chunked(2).forEach{pair->
-        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(10.dp)){
+    val columns=miniAdaptiveColumns()
+    MiniMobileFlow.systems(kind).chunked(columns).forEach{pair->
+        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min),horizontalArrangement=Arrangement.spacedBy(10.dp)){
             pair.forEach{system->
-                OutlinedCard(onClick={onSelect(system)},enabled=enabled,modifier=Modifier.weight(1f).heightIn(min=104.dp)){
-                    Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(6.dp)){
-                        MiniFunctionIcon(if(system==TruckSystem.ENGINE || system==TruckSystem.TRANSMISSION)
-                            MiniDiagnosticFunction.PARAMETERS else MiniDiagnosticFunction.IDENTITY)
-                        Text(system.title,fontWeight=FontWeight.Bold)
-                        MiniOemBlockLabels.hint(maker,system)?.let{Text(it,style=MaterialTheme.typography.bodySmall)}
-                    }
+                OutlinedCard(onClick={onSelect(system)},enabled=enabled,modifier=Modifier.weight(1f).heightIn(min=104.dp).fillMaxHeight()){
+                    MiniIllustratedTile(miniSystemLabel(system),system.title,MiniOemBlockLabels.hint(maker,system))
                 }
             }
-            if(pair.size==1)Spacer(Modifier.weight(1f))
+            if(columns==2 && pair.size==1)Spacer(Modifier.weight(1f))
         }
     }
 }
@@ -259,13 +208,39 @@ internal fun MiniSystemTiles(kind:VehicleKind,maker:String?,enabled:Boolean,onSe
 // A closed socket, recorded result or demo never animates as a live ECU scan.
 @Composable
 internal fun MiniProbeActivity(opened:Boolean){
-    Row(Modifier.fillMaxWidth().padding(vertical=8.dp),verticalAlignment=Alignment.CenterVertically,
-        horizontalArrangement=Arrangement.spacedBy(14.dp)){
-        CircularProgressIndicator(modifier=Modifier.size(42.dp),strokeWidth=3.dp)
-        Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)){
-            Text(if(opened) "Связь с адаптером открыта" else "Подключаемся к адаптеру",fontWeight=FontWeight.Bold)
-            Text(if(opened) "Проверка транспорта · ЭБУ не опрашивается" else "Ожидаем ответ Bluetooth",
-                style=MaterialTheme.typography.bodySmall)
-        }
+    Column(Modifier.fillMaxWidth().padding(vertical=8.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
+        Text(if(opened) "Связь с адаптером открыта" else "Подключаемся к адаптеру",fontWeight=FontWeight.Bold)
+        MiniLoadingLine()
+        Text(if(opened) "Проверка транспорта · ЭБУ не опрашивается" else "Ожидаем ответ Bluetooth",
+            style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+// Category labels, not confirmed OEM ECU identities or supported protocols.
+internal fun miniSystemLabel(system:TruckSystem):String=when(system){
+    TruckSystem.ENGINE -> "ENGINE"
+    TruckSystem.TRANSMISSION -> "КПП"
+    TruckSystem.BRAKES -> "ABS / EBS"
+    TruckSystem.AFTERTREATMENT -> "SCR / DPF"
+    TruckSystem.SUSPENSION -> "ECAS"
+    TruckSystem.INSTRUMENTS -> "ПАНЕЛЬ"
+    TruckSystem.VEHICLE_CONTROL -> "VECU"
+    TruckSystem.BODY -> "BODY"
+    TruckSystem.RETARDER -> "RETARDER"
+    TruckSystem.UNKNOWN -> "ECU"
+}
+
+@Composable
+internal fun MiniSystemSymbol(system:TruckSystem){
+    MiniTechnicalLabel(miniSystemLabel(system))
+}
+
+@Composable
+internal fun MiniTechnicalLabel(label:String,modifier:Modifier=Modifier){
+    Surface(modifier=modifier,shape=RoundedCornerShape(8.dp),
+        color=MaterialTheme.colorScheme.primaryContainer){
+        Text(label,modifier=Modifier.padding(horizontal=9.dp,vertical=6.dp),
+            color=MaterialTheme.colorScheme.onPrimaryContainer,
+            style=MaterialTheme.typography.labelLarge,fontWeight=FontWeight.Bold)
     }
 }

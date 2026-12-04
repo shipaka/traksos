@@ -252,6 +252,8 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     var partCatalogOpen by remember { mutableStateOf(false) }
     var gapsOpen by remember { mutableStateOf(false) }
     var miniAccountOpen by remember { mutableStateOf(false) }
+    var developerOpen by remember { mutableStateOf(false) }
+    var referencePage by remember { mutableStateOf<MiniReferencePage?>(null) }
     var advanced by remember { mutableStateOf(false) }
     var tab by remember { mutableStateOf(MiniMobileTab.HOME) }
     var diagnosticArea by remember { mutableStateOf(MiniDiagnosticArea.GENERAL) }
@@ -346,6 +348,10 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             val next = benchState.complete(token, MiniAdapterKind.AUTOCOM, reply)
             if (next != benchState) {
                 benchState = next; status = reply.message; lastReport = reply.message; sppOpened=false; busy = false; journalCount=journal.count()
+                if(mode=="link" && reply.outcome==MiniBenchOutcome.SPP_CONNECTED && tab==MiniMobileTab.DIAGNOSTICS && step==MiniMobileStep.ADAPTER){
+                    diagnosticArea=MiniDiagnosticArea.GENERAL
+                    step=MiniMobileStep.VEHICLE
+                }
                 reconnect=if(mode=="link" && reply.outcome==MiniBenchOutcome.FAILED && !reply.message.startsWith("Не удалось начать локальный журнал"))
                     reconnect.afterFailure(SystemClock.elapsedRealtime()) else MiniReconnectPolicy()
             }
@@ -423,7 +429,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         retryUi.copy(ecu="ЭБУ: нет реальной связи · "+caption)
     }else retryUi
     CompositionLocalProvider(LocalMiniConnectionUi provides connectionUi.clientView()){
-    if(adapterPicker)AlertDialog(onDismissRequest={adapterPicker=false},title={Text("Тип адаптера")},
+    if(adapterPicker)AlertDialog(onDismissRequest={adapterPicker=false},title={Text("Выберите адаптер")},
         text={Column(verticalArrangement=Arrangement.spacedBy(8.dp)){
             MiniAdapterKind.entries.forEach{option->
                 OutlinedButton(onClick={
@@ -435,7 +441,11 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                         benchState=benchState.select(option)
                     }
                 },enabled=!busy,modifier=Modifier.fillMaxWidth()){
-                    Text((if(adapterKind==option)"✓ " else "")+if(option==MiniAdapterKind.AUTOCOM)"Autocom / Delphi" else "TrakSOS Mini")
+                    Column(Modifier.fillMaxWidth().padding(vertical=6.dp),verticalArrangement=Arrangement.spacedBy(4.dp)){
+                        Text(if(option==MiniAdapterKind.AUTOCOM)"Autocom / Delphi" else "TrakSOS Mini",fontWeight=FontWeight.Bold)
+                        Text(if(option==MiniAdapterKind.AUTOCOM)"Bluetooth Classic · проверка связи" else "Собственный адаптер · стендовая проверка",style=MaterialTheme.typography.bodySmall)
+                        if(adapterKind==option)Text("Выбрано",color=MaterialTheme.colorScheme.primary,style=MaterialTheme.typography.labelSmall)
+                    }
                 }
             }
         }},confirmButton={TextButton(onClick={adapterPicker=false}){Text("Закрыть")}})
@@ -519,6 +529,8 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     }
     if (benchOpen) AutocomBenchDialog { benchOpen = false }
     if (miniAccountOpen) MiniAccountDialog { miniAccountOpen=false }
+    if (developerOpen) MiniDeveloperDialog { developerOpen=false }
+    referencePage?.let{page->MiniHomeReferenceDialog(page,onNavigate={referencePage=it},onClose={referencePage=null})}
     if (gapsOpen) MiniGapDialog(kind){gapsOpen=false}
     if (partCatalogOpen) MiniPartCatalogDialog(kind) { partCatalogOpen=false }
     if (profileOpen) TruckEcuProfileDialog(maker?.maker.orEmpty(),family.orEmpty(),initialSystem=system) { profileOpen = false }
@@ -530,30 +542,43 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         system=system,vehicleKey=faultVehicleKey.takeIf{it.isNotBlank()}) { offlineOpen=false;faultRevision++ }
     if (demo) {
         BackHandler { demo = false }
-        Column(Modifier.fillMaxSize()) {
-            Box(Modifier.statusBarsPadding()){MiniConnectionBanner(connectionUi.clientView(),{connectionDetails=true},compact=true)}
+        Column(Modifier.fillMaxSize().safeDrawingPadding().miniScreenEnter()) {
+            Box(Modifier.fillMaxWidth()){MiniConnectionBanner(connectionUi.clientView(),{connectionDetails=true},compact=true)}
             TextButton(onClick = { demo = false }) { Text("‹ Тягач / прицеп") }
             Box(Modifier.weight(1f)) { trailerDemo() }
         }
     } else {
-    Column(Modifier.fillMaxSize().systemBarsPadding()) {
+    Column(Modifier.fillMaxSize().safeDrawingPadding()) {
       MiniConnectionBanner(connectionUi.clientView(),{connectionDetails=true},compact=true)
       key(tab,step) {
-      Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp),
+      Column(Modifier.weight(1f).fillMaxWidth().miniScreenEnter().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Image(painterResource(R.drawable.traksos_logo), "TrakSOS", Modifier.fillMaxWidth().height(42.dp),contentScale=ContentScale.Fit)
-        if(tab!=MiniMobileTab.HOME)Text("Mini Diagnostic", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
         if(tab==MiniMobileTab.HOME){
-            MiniPilotUpdatePanel(enabled=!busy&&!parameterRecording)
-            val vehicle=if(kind==VehicleKind.TRUCK)listOfNotNull(maker?.maker,family).joinToString(" · ").ifBlank{null} else kind.title
-            MiniHomeDashboard(vehicle,onDiagnostics={tab=MiniMobileTab.DIAGNOSTICS},onArea={area->
-                diagnosticArea=area
-                if(MiniMobileFlow.canSelectSystem(kind,maker,family))step=MiniMobileStep.SYSTEM
-                else if(step!=MiniMobileStep.ADAPTER)step=MiniMobileStep.VEHICLE
-                tab=MiniMobileTab.DIAGNOSTICS
-            },onHistory={tab=MiniMobileTab.HISTORY},onSettings={tab=MiniMobileTab.SETTINGS})
-
+            if(miniAdaptiveColumns()==1){
+                Column(Modifier.fillMaxWidth(),verticalArrangement=Arrangement.spacedBy(6.dp)){
+                    MiniLogo(Modifier.width(136.dp).height(32.dp))
+                    Text("Mini Diagnostic",style=MaterialTheme.typography.labelLarge,color=MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }else{
+                Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)){
+                    MiniLogo(Modifier.width(136.dp).height(32.dp))
+                    Text("Mini Diagnostic",modifier=Modifier.weight(1f),style=MaterialTheme.typography.labelLarge,color=MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+            MiniHomeDashboard(enabled=!busy&&!parameterRecording,
+                onConnect={
+                    tab=MiniMobileTab.DIAGNOSTICS
+                    step=MiniMobileStep.ADAPTER
+                    diagnosticArea=MiniDiagnosticArea.GENERAL
+                    if(adapterKind==MiniAdapterKind.AUTOCOM){
+                        manualSelection=false
+                        refresh()
+                    }
+                },
+                onFaults={referencePage=MiniReferencePage.FAULTS},
+                onReferences={referencePage=MiniReferencePage.REFERENCES})
         }
+        if(tab==MiniMobileTab.DIAGNOSTICS)MiniStepHeader(step)
         if(tab==MiniMobileTab.DIAGNOSTICS && step!=MiniMobileStep.ADAPTER){
             TextButton(onClick={previousStep()},enabled=!busy && !parameterRecording){Text("‹ Назад")}
         }
@@ -562,8 +587,8 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         Card(Modifier.fillMaxWidth()){
             Column(Modifier.fillMaxWidth().padding(16.dp),verticalArrangement=Arrangement.spacedBy(10.dp)){
                 Row(verticalAlignment=Alignment.CenterVertically){
-                    MiniNavIcon(MiniMobileTab.DIAGNOSTICS)
-                    Spacer(Modifier.width(10.dp))
+                    MiniTileScene("VCI",Modifier.width(64.dp).height(48.dp))
+                    Spacer(Modifier.width(8.dp))
                     Text(if(adapterKind==MiniAdapterKind.TRAKSOS)"TrakSOS Mini" else "Autocom / Delphi",modifier=Modifier.weight(1f),fontWeight=FontWeight.Bold)
                     TextButton(onClick={reconnect=MiniReconnectPolicy();adapterPicker=true},enabled=!busy&&!journalExporting){Text("Сменить")}
                 }
@@ -599,20 +624,24 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                             Button(onClick={runCatching{settings.launch(Intent(Settings.ACTION_BLUETOOTH_SETTINGS))}.onFailure{status="Не удалось открыть настройки Bluetooth"}},modifier=Modifier.fillMaxWidth()){Text("Настроить Bluetooth")}
                         }
                         Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)){
-                            OutlinedButton(onClick={manualSelection=false;refresh()},enabled=!journalExporting,modifier=Modifier.weight(1f)){Text("Найти автоматически")}
-                            OutlinedButton(onClick={reconnect=MiniReconnectPolicy();manualPicker=true},enabled=allowed()&&devices.isNotEmpty()&&!journalExporting,modifier=Modifier.weight(1f)){Text("Выбрать вручную")}
+                            OutlinedButton(onClick={manualSelection=false;refresh()},enabled=!journalExporting,modifier=Modifier.weight(1f)){Text("Автопоиск")}
+                            OutlinedButton(onClick={reconnect=MiniReconnectPolicy();manualPicker=true},enabled=allowed()&&devices.isNotEmpty()&&!journalExporting,modifier=Modifier.weight(1f)){Text("Вручную")}
                         }
                     }
                 }
             }
         }
-        Button(onClick={step=MiniMobileStep.VEHICLE},enabled=!busy,modifier=Modifier.fillMaxWidth().heightIn(min=52.dp)){Text("Выбрать технику")}
+        Button(onClick={step=MiniMobileStep.VEHICLE},enabled=!busy,modifier=Modifier.fillMaxWidth().heightIn(min=52.dp)){Text("Продолжить без связи с ЭБУ")}
         Text("Справочники доступны без подключения. Реальное чтение ЭБУ пока не подтверждено.",style=MaterialTheme.typography.bodySmall)
         }
         if(tab==MiniMobileTab.HISTORY){
         Text("История",style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
-        Text("Локальные записи. Подтверждённых сеансов ЭБУ пока нет.")
-        OutlinedButton(onClick={cloudHistoryOpen=true},enabled=!busy,modifier=Modifier.fillMaxWidth()){Text("История диагностики в TrakSOS")}
+        Text("Сохранённые отчёты, параметры и записи адаптера.",style=MaterialTheme.typography.bodyMedium,color=MaterialTheme.colorScheme.onSurfaceVariant)
+         Text("Подтверждённых сеансов ЭБУ пока нет.",style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
+        OutlinedCard(onClick={cloudHistoryOpen=true},enabled=!busy,modifier=Modifier.fillMaxWidth()){
+            MiniIllustratedTile("HISTORY","Моя техника","Сохранённые отчёты в кабинете TrakSOS",compact=true)
+        }
+        Text("Записи параметров",style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.SemiBold)
         if(cloudHistoryOpen)MiniCloudHistoryDialog{cloudHistoryOpen=false}
         MiniParameterHistory()
         TextButton(onClick={technicalHistory=!technicalHistory},enabled=!busy&&!journalExporting){
@@ -646,13 +675,17 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         OutlinedButton(onClick={gapsOpen=true},enabled=!busy,modifier=Modifier.fillMaxWidth()){Text("Журнал неизвестных ответов")}
         OutlinedButton(onClick={routeReviewOpen=true},enabled=!busy,modifier=Modifier.fillMaxWidth()){Text("Разбор записи по маршруту")}
         }
-        OutlinedButton(onClick={demo=true},enabled=!busy,modifier=Modifier.fillMaxWidth()){Text("История и демо прицепов")}
+        Text("Демонстрационные данные",style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.SemiBold)
+        OutlinedCard(onClick={demo=true},enabled=!busy,modifier=Modifier.fillMaxWidth()){
+            MiniIllustratedTile("TRAILER","История и демо прицепов","Демонстрационные данные, не реальные сеансы",compact=true)
+        }
         }
         if(tab==MiniMobileTab.SETTINGS){
         Text("Настройки",style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
-        MiniOfflineKnowledgePanel()
-        MiniRepairDownloadPanel(enabled=!busy&&!parameterRecording)
-        OutlinedButton(onClick={tab=MiniMobileTab.DIAGNOSTICS;step=MiniMobileStep.ADAPTER},enabled=!busy,modifier=Modifier.fillMaxWidth()){Text("Адаптер и Bluetooth")}
+        Text("Подключение",style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.SemiBold)
+        OutlinedCard(onClick={tab=MiniMobileTab.DIAGNOSTICS;step=MiniMobileStep.ADAPTER},enabled=!busy,modifier=Modifier.fillMaxWidth()){
+            MiniIllustratedTile("SETTINGS","Адаптер и Bluetooth",compact=true)
+        }
         if(adapterKind==MiniAdapterKind.AUTOCOM){
         TextButton(onClick = { advanced = !advanced }, enabled = !busy) {
             Text(if (advanced) "Скрыть технический раздел" else "Технический раздел")
@@ -677,49 +710,62 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             }
         }
         }
-        OutlinedButton(onClick={miniAccountOpen=true},enabled=!busy,modifier=Modifier.fillMaxWidth()){Text("Подписка и личный кабинет")}
+        HorizontalDivider()
+        Text("Справочники и данные",style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.SemiBold)
+        MiniOfflineKnowledgePanel()
+        MiniRepairDownloadPanel(enabled=!busy&&!parameterRecording)
+        HorizontalDivider()
+        Text("Приложение",style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.SemiBold)
+        OutlinedCard(onClick={miniAccountOpen=true},enabled=!busy,modifier=Modifier.fillMaxWidth()){
+            Column(Modifier.fillMaxWidth().padding(14.dp),verticalArrangement=Arrangement.spacedBy(4.dp)){
+                Text("Подписка и личный кабинет",fontWeight=FontWeight.Bold)
+                Text("Привязка аккаунта и синхронизация отчётов",style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("Открыть ›",style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.primary)
+            }
+        }
+        OutlinedCard(onClick={developerOpen=true},enabled=!busy,modifier=Modifier.fillMaxWidth()){
+            Column(Modifier.fillMaxWidth().padding(14.dp),verticalArrangement=Arrangement.spacedBy(4.dp)){
+                Text("О разработчике",fontWeight=FontWeight.Bold)
+                Text("Реквизиты и информация о приложении",style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("Открыть ›",style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.primary)
+            }
+        }
         if(BuildConfig.MINI_PILOT_BUILD)MiniPilotUpdatePanel(enabled=!busy,settings=true) else MiniReleaseButton(enabled=!busy)
         }
         if(tab==MiniMobileTab.DIAGNOSTICS && step==MiniMobileStep.VEHICLE){
         Text("Выберите технику",style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            VehicleKind.entries.forEach { option ->
-                OutlinedButton(onClick = { kind = option; maker = null; family = null; system=TruckSystem.UNKNOWN; vehicleAlias="" },
-                    modifier = Modifier.weight(1f), enabled = !busy) {
-                    Text((if (kind == option) "✓ " else "") + option.title)
-                }
-            }
+        MiniVehicleTiles(kind,!busy){option->
+            if(kind!=option){kind=option;maker=null;family=null;system=TruckSystem.UNKNOWN;vehicleAlias=""}
         }
         if (kind == VehicleKind.TRUCK) {
-            Text("Марка грузовика")
-            Box(Modifier.fillMaxWidth()) {
-                OutlinedButton(onClick = { makerMenu = true }, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
-                    Text((maker?.maker ?: "Выбрать марку") + " ▾")
-                }
-                DropdownMenu(expanded = makerMenu, onDismissRequest = { makerMenu = false }, modifier = Modifier.heightIn(max = 360.dp)) {
-                    TruckCatalog.candidates.forEach { item ->
-                        DropdownMenuItem(text = { Text(item.maker) }, onClick = {
-                            maker = item; family = null; system=TruckSystem.UNKNOWN; makerMenu = false; vehicleAlias=""
-                        })
+            OutlinedCard(Modifier.fillMaxWidth()){
+                Column(Modifier.fillMaxWidth().padding(14.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
+                    Text("1. Марка грузовика",fontWeight=FontWeight.Bold)
+                    OutlinedButton(onClick={makerMenu=true},enabled=!busy,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){
+                        Text(maker?.maker ?: "Выбрать марку")
                     }
-                }
-            }
-            maker?.let { item ->
-                Box(Modifier.fillMaxWidth()) {
-                    OutlinedButton(onClick = { familyMenu = true }, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
-                        Text((family ?: "Выбрать семейство") + " ▾")
+                    if(makerMenu)MiniSelectionDialog("Марка грузовика",TruckCatalog.candidates,maker,{it.maker},
+                        onSelect={item->
+                            if(maker!=item){maker=item;family=null;system=TruckSystem.UNKNOWN;vehicleAlias=""}
+                            makerMenu=false
+                        },onClose={makerMenu=false})
+                    Text("2. Модель / семейство",fontWeight=FontWeight.Bold)
+                    OutlinedButton(onClick={familyMenu=true},enabled=!busy&&maker!=null,
+                        modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){
+                        Text(family ?: if(maker==null)"Сначала выберите марку" else "Выбрать семейство")
                     }
-                    DropdownMenu(expanded = familyMenu, onDismissRequest = { familyMenu = false }, modifier = Modifier.heightIn(max = 360.dp)) {
-                        item.families.forEach { model ->
-                            DropdownMenuItem(text = { Text(model) }, onClick = { family = model; system=TruckSystem.UNKNOWN; familyMenu = false; vehicleAlias="" })
-                        }
+                    maker?.let{item->
+                        if(familyMenu)MiniSelectionDialog("Модель / семейство",item.families,family,{it},
+                            onSelect={model->
+                                if(family!=model){family=model;system=TruckSystem.UNKNOWN;vehicleAlias=""}
+                                familyMenu=false
+                            },onClose={familyMenu=false})
                     }
                 }
             }
             OutlinedTextField(vehicleAlias,{if(it.length<=48 && it.none{c->c.isISOControl()||c=='|'})vehicleAlias=it},singleLine=true,label={Text("Локальный ID машины (не VIN)")},modifier=Modifier.fillMaxWidth())
-            Text("Для общей истории используйте отдельное обозначение каждой машины, например Тягач 1. Не вводите госномер или VIN.",style=MaterialTheme.typography.bodySmall)
-            Text("Выбор модели не подтверждает совместимость. Профили ЭБУ ещё проверяются.")
-            Text("После выбора модели откроется список систем.")
+            Text("Для истории укажите своё обозначение, например «Тягач 1». Не вводите VIN или госномер.",style=MaterialTheme.typography.bodySmall)
+            Text("Список систем справочный. Совместимость с ЭБУ пока не подтверждена.",style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
         } else {
             Text("ISO 7638 — через проверенный интерфейс ISO 11992; боковой / прямой разъём — только по подтверждённому профилю выбранного адаптера.")
             OutlinedButton(onClick = { demo = true }, enabled = !busy, modifier = Modifier.fillMaxWidth()) {

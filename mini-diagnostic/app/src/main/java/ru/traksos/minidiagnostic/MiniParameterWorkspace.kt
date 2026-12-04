@@ -69,11 +69,15 @@ private fun MiniParameterPlot(graph:MiniParameterGraph,samples:List<MiniParamete
     val lossColor=MaterialTheme.colorScheme.error
     Card(Modifier.fillMaxWidth()){
         Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
-            Text(graph.title,fontWeight=FontWeight.Bold)
-            Text("Единица: "+graph.channels.first().unit,style=MaterialTheme.typography.labelMedium)
+            Text(graph.title,style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.Bold)
+            Text("Единица: "+graph.channels.first().unit,style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.onSurfaceVariant)
+            if(samples.isNotEmpty())Text("Отсчётов: "+samples.size,style=MaterialTheme.typography.labelSmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
             if(numbers.isEmpty()){
                 Box(Modifier.fillMaxWidth().height(104.dp),contentAlignment=Alignment.Center){
-                    Text("Нет показаний",color=MaterialTheme.colorScheme.onSurfaceVariant)
+                    Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(6.dp)){
+                        Text("Нет показаний",fontWeight=FontWeight.SemiBold,color=MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text("Нет доступных отсчётов",style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
                 }
             } else {
                 Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(6.dp)){
@@ -119,7 +123,10 @@ private fun MiniParameterPlot(graph:MiniParameterGraph,samples:List<MiniParamete
                     Text("+"+(to/1000)+" с",style=MaterialTheme.typography.labelSmall)
                 }
             }
-            if(samples.any{it.quality!=MiniSampleQuality.AVAILABLE})Text("* Красный пунктир / 0* — нет связи, не измерение.",color=lossColor,style=MaterialTheme.typography.bodySmall)
+            if(samples.any{it.quality!=MiniSampleQuality.AVAILABLE})Surface(color=MaterialTheme.colorScheme.errorContainer,shape=MaterialTheme.shapes.small,modifier=Modifier.fillMaxWidth()){
+                Text("Красный пунктир / 0* — потеря или устаревание данных, не измеренное значение.",
+                    modifier=Modifier.padding(10.dp),color=MaterialTheme.colorScheme.onErrorContainer,style=MaterialTheme.typography.bodySmall)
+            }
             graph.channels.forEachIndexed{i,c->
                 Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(6.dp)){
                     Canvas(Modifier.size(12.dp)){drawCircle(plotColors[i%plotColors.size])}
@@ -264,18 +271,21 @@ internal fun MiniParameterWorkspace(system:TruckSystem,onDemoChange:(Boolean)->U
     if(system==TruckSystem.ENGINE){
         OutlinedButton(onClick={canImportOpen=true},enabled=recording==null,modifier=Modifier.fillMaxWidth()){Text("Разобрать параметры из CAN-записи")}
     }
-    Text("Живые данные недоступны: профиль обмена CDP+ ещё не подтверждён.",color=MaterialTheme.colorScheme.primary)
+    MiniEmptyState("Нет связи с ЭБУ","Живые данные недоступны: профиль обмена CDP+ ещё не подтверждён. Демо и импорт не являются живым опросом.")
     if(graphs.isEmpty()){
         Text("Для этой системы каталог параметров ещё не подготовлен. Неизвестные значения не подставляются.")
         return
     }
     Text("Каталог возможных параметров, а не список поддерживаемых датчиков. Наличие, единицы и количество цилиндров проверяются для конкретного блока.",style=MaterialTheme.typography.bodySmall)
-    Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){
-        Column(Modifier.weight(1f)){
-            Text("Демо графиков",fontWeight=FontWeight.Bold)
-            Text("Искусственные значения, не с автомобиля",style=MaterialTheme.typography.bodySmall)
+    OutlinedCard(Modifier.fillMaxWidth()){
+        Row(Modifier.fillMaxWidth().padding(12.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)){
+            MiniTileScene("DATA",Modifier.size(56.dp))
+            Column(Modifier.weight(1f)){
+                Text("Демо графиков",fontWeight=FontWeight.Bold)
+                Text("Искусственные значения, не с автомобиля",style=MaterialTheme.typography.bodySmall)
+            }
+            Switch(checked=demo,onCheckedChange={v->demo=v;showCapture=false;if(!v){preview=emptyList();demoLostAt=null;demoStallAt=null;packetAge=null;demoQuality=MiniSampleQuality.AVAILABLE}},enabled=recording==null)
         }
-        Switch(checked=demo,onCheckedChange={v->demo=v;showCapture=false;if(!v){preview=emptyList();demoLostAt=null;demoStallAt=null;packetAge=null;demoQuality=MiniSampleQuality.AVAILABLE}},enabled=recording==null)
     }
     if(demo){
         Text(when(demoQuality){
@@ -327,8 +337,8 @@ internal fun MiniParameterWorkspace(system:TruckSystem,onDemoChange:(Boolean)->U
     }
     Card(Modifier.fillMaxWidth()){
         Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
-            Text("Запись показаний",fontWeight=FontWeight.Bold)
-            Text("Один отсчёт в секунду · выбранные графики · максимум 60 с")
+            Text("Запись показаний",style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.Bold)
+            Text("ДЕМО · один отсчёт в секунду · до 60 с",style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
             if(recording==null){
                 Text("Длительность: "+duration+" с")
                 Slider(value=duration.toFloat(),onValueChange={duration=it.roundToInt()},valueRange=1f..60f,steps=58)
@@ -420,12 +430,20 @@ internal fun MiniParameterHistory(){
     OutlinedCard(Modifier.fillMaxWidth()){
         Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
             Text("Записи параметров · "+files.size+" / 50",fontWeight=FontWeight.Bold)
-            if(files.isEmpty())Text("Нет сохранённых записей.")
+            if(files.isEmpty())MiniEmptyState("Записей пока нет","Сохранённые графики и CSV появятся здесь после записи параметров.")
             files.forEach{file->
                 key(file.name){
                     val label=if(file.name.startsWith("params-DEMO-"))"DEMO" else "ЭБУ"
-                    OutlinedButton(onClick={opened=if(opened==file)null else file},modifier=Modifier.fillMaxWidth()){
-                        Text(label+" · "+java.text.DateFormat.getDateTimeInstance().format(java.util.Date(file.lastModified())))
+                    OutlinedCard(onClick={opened=if(opened==file)null else file},modifier=Modifier.fillMaxWidth()){
+                        Row(Modifier.fillMaxWidth().padding(12.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)){
+                            MiniTileScene("DATA",Modifier.size(52.dp))
+                            Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)){
+                                Text(if(label=="DEMO")"Демонстрационная запись" else "Запись ЭБУ",fontWeight=FontWeight.Bold)
+                                Text(java.text.DateFormat.getDateTimeInstance().format(java.util.Date(file.lastModified())),style=MaterialTheme.typography.bodySmall)
+                                Text("CSV · "+((file.length()+1023)/1024)+" КБ",style=MaterialTheme.typography.labelSmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            Text(if(opened==file)"−" else "+",color=MaterialTheme.colorScheme.primary)
+                        }
                     }
                     if(opened==file){
                         MiniParameterFileActions(file)

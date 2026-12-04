@@ -3,8 +3,9 @@ package ru.traksos.minidiagnostic
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -14,14 +15,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
-// No license/tier gate: all available content is displayed on explicit expansion.
+// Every entry point keeps its exact scope, materials, image and downloaded key.
+// No license/tier gate. The full-screen detail does not start a new ECU operation.
 @Composable
 internal fun MiniExpandedFaultCard(help:MiniFaultHelp,contextLine:String?=null,
     extra:@Composable ()->Unit={},image:@Composable ()->Unit={},repair:MiniRepairReference?=null,
     materials:List<MiniRepairMaterial> = emptyList(),downloadedKey:MiniRepairKey?=null){
     var expanded by rememberSaveable(help.code,contextLine){mutableStateOf(false)}
-    val active=help.status.startsWith("Активная")
-    OutlinedCard(onClick={expanded=!expanded},modifier=Modifier.fillMaxWidth(),shape=RoundedCornerShape(16.dp)){
+    OutlinedCard(onClick={expanded=true},modifier=Modifier.fillMaxWidth(),shape=RoundedCornerShape(16.dp)){
         Column(Modifier.fillMaxWidth().padding(14.dp),verticalArrangement=Arrangement.spacedBy(7.dp)){
             Row(verticalAlignment=Alignment.CenterVertically){
                 Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(3.dp)){
@@ -29,31 +30,84 @@ internal fun MiniExpandedFaultCard(help:MiniFaultHelp,contextLine:String?=null,
                         style=MaterialTheme.typography.labelLarge)
                     Text(help.title,fontWeight=FontWeight.Bold,style=MaterialTheme.typography.titleMedium)
                 }
-                Text(if(expanded)"⌃" else "⌄",color=MaterialTheme.colorScheme.primary,
-                    style=MaterialTheme.typography.titleLarge)
+                Text("›",color=MaterialTheme.colorScheme.primary,style=MaterialTheme.typography.headlineSmall)
             }
-            Text(help.status,color=if(active)MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
-                style=MaterialTheme.typography.labelMedium)
+            MiniFaultStateLabel(help.status)
             if(contextLine!=null)Text(contextLine,style=MaterialTheme.typography.bodySmall)
             Text(help.meaning,style=MaterialTheme.typography.bodyMedium)
-            Text(if(expanded)"Свернуть подробности" else "Подробнее · что это значит",color=MaterialTheme.colorScheme.primary,
-                style=MaterialTheme.typography.labelMedium)
-            AnimatedVisibility(visible=expanded){
-                Column(verticalArrangement=Arrangement.spacedBy(9.dp)){
+            HorizontalDivider(color=MaterialTheme.colorScheme.outlineVariant)
+            Text("Расшифровка и рекомендации",color=MaterialTheme.colorScheme.primary,
+                style=MaterialTheme.typography.labelMedium,fontWeight=FontWeight.SemiBold)
+        }
+    }
+    if(expanded){
+        androidx.compose.ui.window.Dialog(onDismissRequest={expanded=false},
+            properties=androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth=false,decorFitsSystemWindows=false)){
+            Surface(Modifier.fillMaxSize(),color=MaterialTheme.colorScheme.background){
+                Column(Modifier.fillMaxSize().miniDialogSafeArea()){
+                    Row(Modifier.fillMaxWidth().padding(horizontal=12.dp,vertical=4.dp),
+                        verticalAlignment=Alignment.CenterVertically){
+                        TextButton(onClick={expanded=false},modifier=Modifier.heightIn(min=48.dp)){Text("‹ Назад")}
+                        Text("Неисправность",modifier=Modifier.weight(1f).padding(start=8.dp),
+                            style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.SemiBold)
+                    }
                     HorizontalDivider()
-                    image()
-                    Text("Простыми словами",fontWeight=FontWeight.Bold)
-                    Text(help.plain)
-                    Text("Что делать дальше",fontWeight=FontWeight.Bold)
-                    Text(help.next)
-                    MiniRepairDetails(repair,materials)
-                    MiniDownloadedRepairSupplement(downloadedKey,repair)
-                    Text("Справка и материалы",fontWeight=FontWeight.Bold)
-                    if(help.source!=null)Text(help.source,style=MaterialTheme.typography.bodySmall)
-                    else Text("Точная заводская инструкция или схема для этого кода не подключена.",style=MaterialTheme.typography.bodySmall)
-                    extra()
+                    Column(Modifier.weight(1f).fillMaxWidth().miniScreenEnter()
+                        .verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(16.dp),
+                        verticalArrangement=Arrangement.spacedBy(14.dp)){
+                        Card(Modifier.fillMaxWidth()){
+                            Column(Modifier.fillMaxWidth().padding(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
+                                Text("Код неисправности",style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.onSurfaceVariant)
+                                SelectionContainer{
+                                    Text(help.code,color=MaterialTheme.colorScheme.primary,fontWeight=FontWeight.Bold,
+                                        style=MaterialTheme.typography.headlineSmall)
+                                }
+                                Text(help.title,style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
+                                MiniFaultStateLabel(help.status)
+                                if(contextLine!=null)Text(contextLine,style=MaterialTheme.typography.bodySmall)
+                            }
+                        }
+                        image()
+                        MiniFaultSection("Расшифровка"){
+                            Text(help.meaning)
+                            Text(help.plain,style=MaterialTheme.typography.bodyMedium)
+                        }
+                        MiniFaultSection("Рекомендации и безопасность"){
+                            Text(help.next)
+                            if(repair==null)Text("Подробная инструкция для этого кода во встроенной базе отсутствует.",
+                                color=MaterialTheme.colorScheme.onSurfaceVariant,style=MaterialTheme.typography.bodySmall)
+                        }
+                        MiniRepairDetails(repair,materials)
+                        MiniDownloadedRepairSupplement(downloadedKey,repair)
+                        MiniFaultSection("Источники и материалы"){
+                            Text(help.source?:"Точная заводская инструкция или схема для этого кода не подключена.",
+                                style=MaterialTheme.typography.bodySmall)
+                        }
+                        extra()
+                    }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun MiniFaultStateLabel(status:String){
+    val active=status.startsWith("Активная")
+    Surface(shape=RoundedCornerShape(8.dp),
+        color=if(active)MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.surfaceVariant){
+        Text(status,modifier=Modifier.padding(horizontal=9.dp,vertical=5.dp),
+            color=if(active)MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+            style=MaterialTheme.typography.labelMedium)
+    }
+}
+
+@Composable
+private fun MiniFaultSection(title:String,content:@Composable ColumnScope.()->Unit){
+    OutlinedCard(Modifier.fillMaxWidth()){
+        Column(Modifier.fillMaxWidth().padding(14.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
+            Text(title,style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.SemiBold)
+            content()
         }
     }
 }
@@ -88,20 +142,19 @@ internal fun MiniRepairDetails(repair:MiniRepairReference?,materials:List<MiniRe
     val context=LocalContext.current
     var notice by remember(repair,materials){mutableStateOf("")}
     if(repair!=null){
-        HorizontalDivider()
-        Text("Где искать",fontWeight=FontWeight.Bold)
-        Text(repair.location)
-        Text("Что проверить",fontWeight=FontWeight.Bold)
-        repair.checks.forEach{Text("• "+it)}
-        Text("Контрольные значения / условия DTC",fontWeight=FontWeight.Bold)
-        if(repair.measurements.isEmpty())Text("Точные контрольные значения пока не внесены.",style=MaterialTheme.typography.bodySmall)
-        repair.measurements.forEach{value->
-            Surface(color=MaterialTheme.colorScheme.surfaceVariant,shape=RoundedCornerShape(8.dp),modifier=Modifier.fillMaxWidth()){
-                Text(value,modifier=Modifier.padding(10.dp),style=MaterialTheme.typography.bodyMedium)
+        MiniFaultSection("Где искать"){Text(repair.location)}
+        MiniFaultSection("Что проверить"){
+            repair.checks.forEachIndexed{i,check->Text("${i+1}. "+check)}
+        }
+        MiniFaultSection("Контрольные значения / условия DTC"){
+            if(repair.measurements.isEmpty())Text("Точные контрольные значения пока не внесены.",style=MaterialTheme.typography.bodySmall)
+            repair.measurements.forEach{value->
+                Surface(color=MaterialTheme.colorScheme.surfaceVariant,shape=RoundedCornerShape(8.dp),modifier=Modifier.fillMaxWidth()){
+                    Text(value,modifier=Modifier.padding(10.dp),style=MaterialTheme.typography.bodyMedium)
+                }
             }
         }
-        Text("Цепь и проводка",fontWeight=FontWeight.Bold)
-        Text(repair.wiring?:"Распиновка не подтверждена.")
+        MiniFaultSection("Цепь и проводка"){Text(repair.wiring?:"Распиновка не подтверждена.")}
         Text(repair.scope,style=MaterialTheme.typography.bodySmall)
         Text(if(repair.originalPageReviewed)"Таблицы оригинального руководства визуально сверены. Перед измерениями подтвердите исполнение и конфигурацию." else "Справочная ориентировка; точные заводские страницы требуют дополнительной сверки. Перед измерениями откройте руководство и подтвердите конфигурацию.",style=MaterialTheme.typography.bodySmall)
     }else{
