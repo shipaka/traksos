@@ -5,6 +5,7 @@ import {chromium} from 'playwright';
 
 const api=`
   export function getToken(){return window.__orderMock.user?.id??null;}
+  export class ApiError extends Error {constructor(status,code,message){super(message);this.status=status;this.code=code;}}
   export function api(method,path,body){
     if(method==='GET')return get(path);
     if(method==='POST')return post(path,body);

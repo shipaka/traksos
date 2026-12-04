@@ -20,6 +20,7 @@ import { LocationSharing } from './performer.tsx';
 import { RefundForm, payStatus } from './adminUser.tsx';
 import { VehiclePhotoLink } from '../vehicleVisual.tsx';
 import { OrderPhotoGallery } from './orderPhotos.tsx';
+import { OrderPartsRecommendationPanel } from './orderPartsRecommendationPanel.tsx';
 import { usePrivateRead } from './privateRead20261124.ts';
 import { RoadConnectivityEntry } from './RoadConnectivityEntry.tsx';
 import { RoadConnectivitySharing } from './RoadConnectivitySharing.tsx';
@@ -135,6 +136,10 @@ function OrderForSession({id,initialTab,userId}:{
 
       {!isPerformer && ['arrived', 'working'].includes(d.status) && d.service !== 'consult' && <WorkInProgress d={d} />}
       {d.you !== 'candidate' && d.you !== 'admin' && d.service !== 'tow' && d.service !== 'consult' && ['arrived', 'working'].includes(d.status) && <PartPicker d={d} onDone={o.reload} performer={isPerformer} />}
+      {d.id===id && d.partsRecommendationsAvailable===true && (d.you==='client'||isPerformer)
+        && d.service!=='tow' && !isConsult && ['arrived','working','awaiting_confirmation'].includes(d.status) &&
+        <OrderPartsRecommendationPanel enabled={true} accountId={userId} role={isPerformer?'master':'client'}
+          orderId={id} vehicleId={d.vehicleId}/>}
       {!isPerformer && d.status === 'awaiting_confirmation' && (
         d.unilateralClosure
           ? <EmergencyClientResponse d={d} onDone={o.reload} />
