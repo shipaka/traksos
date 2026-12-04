@@ -4,6 +4,7 @@ import android.content.Intent
 import android.net.Uri
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -34,8 +35,9 @@ internal fun MiniExpandedFaultCard(help:MiniFaultHelp,contextLine:String?=null,
             MiniFaultStateLabel(help.status)
             if(contextLine!=null)Text(contextLine,style=MaterialTheme.typography.bodySmall)
             Text(help.meaning,style=MaterialTheme.typography.bodyMedium)
-            Text("Открыть подробности",color=MaterialTheme.colorScheme.primary,
-                style=MaterialTheme.typography.labelMedium)
+            HorizontalDivider(color=MaterialTheme.colorScheme.outlineVariant)
+            Text("Расшифровка и рекомендации",color=MaterialTheme.colorScheme.primary,
+                style=MaterialTheme.typography.labelMedium,fontWeight=FontWeight.SemiBold)
         }
     }
     if(expanded){
@@ -53,17 +55,24 @@ internal fun MiniExpandedFaultCard(help:MiniFaultHelp,contextLine:String?=null,
                     Column(Modifier.weight(1f).fillMaxWidth().miniScreenEnter()
                         .verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(16.dp),
                         verticalArrangement=Arrangement.spacedBy(14.dp)){
-                        Text(help.code,color=MaterialTheme.colorScheme.primary,fontWeight=FontWeight.Bold,
-                            style=MaterialTheme.typography.headlineSmall)
-                        Text(help.title,style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
-                        MiniFaultStateLabel(help.status)
-                        if(contextLine!=null)Text(contextLine,style=MaterialTheme.typography.bodySmall)
+                        Card(Modifier.fillMaxWidth()){
+                            Column(Modifier.fillMaxWidth().padding(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
+                                Text("Код неисправности",style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.onSurfaceVariant)
+                                SelectionContainer{
+                                    Text(help.code,color=MaterialTheme.colorScheme.primary,fontWeight=FontWeight.Bold,
+                                        style=MaterialTheme.typography.headlineSmall)
+                                }
+                                Text(help.title,style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
+                                MiniFaultStateLabel(help.status)
+                                if(contextLine!=null)Text(contextLine,style=MaterialTheme.typography.bodySmall)
+                            }
+                        }
                         image()
-                        MiniFaultSection("Что означает ошибка"){
+                        MiniFaultSection("Расшифровка"){
                             Text(help.meaning)
                             Text(help.plain,style=MaterialTheme.typography.bodyMedium)
                         }
-                        MiniFaultSection("Что делать дальше"){
+                        MiniFaultSection("Рекомендации и безопасность"){
                             Text(help.next)
                             if(repair==null)Text("Подробная инструкция для этого кода во встроенной базе отсутствует.",
                                 color=MaterialTheme.colorScheme.onSurfaceVariant,style=MaterialTheme.typography.bodySmall)
