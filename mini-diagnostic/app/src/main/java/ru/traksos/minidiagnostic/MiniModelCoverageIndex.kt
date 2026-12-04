@@ -1,0 +1,53 @@
+package ru.traksos.minidiagnostic
+
+// Exact named model/family links only. A manual scoped to one ECU variant is
+// a candidate, not an assignment to every vehicle carrying the model label.
+internal data class MiniScopedCodeReference(
+    val title:String,val scope:String,val count:Int,val observation:Boolean
+)
+internal data class MiniModelCoverage(
+    val maker:String,val model:String,val named:List<TruckFamilyReference>,
+    val manufacturerOnly:Int,val kamazNamed:List<String>,val scopedCodes:List<MiniScopedCodeReference>
+){
+    val blockNames:Int get()=named.count{it.type==TruckReferenceType.CONTROL_UNIT_NAME}+kamazNamed.size
+    val powertrainNames:Int get()=named.count{it.type==TruckReferenceType.POWERTRAIN_FAMILY}
+    val scopedCodeObservations:Int get()=scopedCodes.filter{it.observation}.sumOf{it.count}
+    val scopedManualCodes:Int get()=scopedCodes.filter{!it.observation}.sumOf{it.count}
+    val hasLinkedEvidence get()=named.isNotEmpty()||kamazNamed.isNotEmpty()||scopedCodes.any{it.count>0}
+    val liveVerified get()=false
+}
+internal object MiniModelCoverageIndex {
+    private fun bulletin(family:BulletinFamily,observation:Boolean=false):MiniScopedCodeReference =
+        MiniScopedCodeReference(family.title,family.scope,TruckBulletinCatalog.entries.count{it.family==family},observation)
+    private fun vendor(family:TruckVendorFamily):MiniScopedCodeReference =
+        MiniScopedCodeReference(family.title,family.scope,TruckVendorDtcCatalog.entries.count{it.family==family},false)
+    private fun codes(maker:String,model:String):List<MiniScopedCodeReference>{
+        val rows=when {
+            maker=="DAF" && model in listOf("XF 105","XF105") ->
+                BulletinFamily.entries.filter{it.name.startsWith("DAF_XF105_AUTOCOM_")}.map{bulletin(it,true)}
+            maker=="Renault Trucks" && model=="Premium" ->
+                BulletinFamily.entries.filter{it.name.startsWith("RENAULT_PREMIUM_")&&it.name.endsWith("_OBS")}.map{bulletin(it,true)}
+            maker=="Mercedes-Benz" && model in listOf("Actros","Axor","Atego") ->
+                listOf(bulletin(BulletinFamily.MB_LEGACY_GS))
+            maker=="DAF" && model in listOf("CF65","CF75","CF85") ->
+                listOf(bulletin(BulletinFamily.DAF_EBS2_DAVIE_XD))
+            maker=="Volvo" && model=="VN" ->
+                listOf(bulletin(BulletinFamily.VOLVO_VN_MID140_FSB381014))
+            maker=="International" && model.equals("ProStar",ignoreCase=true) ->
+                listOf(vendor(TruckVendorFamily.CUMMINS_ISX_PROSTAR_COOLANT),vendor(TruckVendorFamily.CUMMINS_ISX15_2013_ECM))
+            maker=="International" && listOf("LoneStar","TranStar","9900i").any{it.equals(model,ignoreCase=true)} ->
+                listOf(vendor(TruckVendorFamily.CUMMINS_ISX15_2013_ECM))
+            else -> emptyList()
+        }
+        return rows.filter{it.count>0}
+    }
+    fun forTruck(maker:String,model:String):MiniModelCoverage {
+        val records=TruckFamilyReferenceCatalog.entries
+        return MiniModelCoverage(maker,model,
+            records.filter{it.maker==maker && model in it.families},
+            records.count{it.maker==maker && it.families.isEmpty()},
+            if(maker=="КамАЗ")KamazModelReference.documentedModelCandidates(model) else emptyList(),
+            codes(maker,model))
+    }
+    fun allTrucks()=TruckCatalog.candidates.flatMap{m->m.families.map{forTruck(m.maker,it)}}
+}
