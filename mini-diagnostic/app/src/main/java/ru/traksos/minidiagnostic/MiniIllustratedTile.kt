@@ -48,6 +48,10 @@ internal fun miniTileArtwork(art:String):Int?=when(art){
     "КПП" -> R.drawable.mini_art_transmission
     "ABS / EBS" -> R.drawable.mini_art_ebs
     "ECAS" -> R.drawable.mini_art_ecas
+    "SCR / DPF" -> R.drawable.mini_art_aftertreatment
+    "RETARDER" -> R.drawable.mini_art_retarder
+    "ПАНЕЛЬ" -> R.drawable.mini_art_instruments
+    "BODY" -> R.drawable.mini_art_body
     else -> null
 }
 
