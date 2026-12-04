@@ -18,9 +18,7 @@ fun MiniPartCatalogDialog(kind:VehicleKind,onClose:()->Unit) {
     val aliasHits=MiniPartApplications.byPrintedLabel(kind,input)
     val accessory=if(kind==VehicleKind.TRAILER) ChinaLabelResearch.accessory(input) else null
     val familyHits=if(kind==VehicleKind.TRAILER) MiniIdentityCandidates.manualTrailerFamilies(input) else emptyList()
-    AlertDialog(onDismissRequest=onClose,title={MiniConnectionDialogTitle("Поиск по артикулу ЭБУ")},text={
-        Column(Modifier.heightIn(max=530.dp).verticalScroll(rememberScrollState()),
-            verticalArrangement=Arrangement.spacedBy(8.dp)) {
+    MiniReferenceScreen("Поиск по артикулу ЭБУ",onClose){
             Text(kind.title+" · "+scoped.size+" справочных номеров")
             Text("Введите полный номер с шильдика. Пробелы допустимы, ведущие нули и суффиксы обязательны.")
             OutlinedTextField(input,{if(it.length<=96)input=it},label={Text("Артикул")},singleLine=true,
@@ -33,8 +31,9 @@ fun MiniPartCatalogDialog(kind:VehicleKind,onClose:()->Unit) {
                 hits.forEach{row->
                     OutlinedCard(Modifier.fillMaxWidth()){
                         Column(Modifier.fillMaxWidth().padding(14.dp),verticalArrangement=Arrangement.spacedBy(6.dp)){
-                            MiniSystemSymbol(TruckSystem.UNKNOWN)
                             PartReferenceContent(row)
+                            Text("Фото точного артикула пока не внесено.",style=MaterialTheme.typography.labelMedium,
+                                color=MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
                 }
@@ -56,16 +55,14 @@ fun MiniPartCatalogDialog(kind:VehicleKind,onClose:()->Unit) {
             HorizontalDivider()
             TextButton(onClick={showList=!showList}){Text(if(showList)"Скрыть каталог" else "Открыть каталог")}
             if(showList) {
-                scoped.map{it.maker}.distinct().forEach{m->
-                    OutlinedButton(onClick={maker=m},modifier=Modifier.fillMaxWidth()){Text(m+" · "+scoped.count{it.maker==m})}
-                }
+                MiniReferenceFamilyPicker(scoped.map{it.maker}.distinct().sorted(),maker,
+                    {m->m+" · "+scoped.count{it.maker==m}}){m->maker=m}
                 scoped.filter{it.maker==maker}.forEach{r->
                     TextButton(onClick={input=r.part;showList=false}){Text(r.part+" · "+r.family+" · "+r.role.title)}
                 }
             }
             Text("Номер узла не подтверждает HW/SW, протокол, распиновку, совместимость адаптера или возможность очистки ошибок. Замены деталей по этому справочнику не назначаются.")
-        }
-    },confirmButton={TextButton(onClick=onClose){Text("Закрыть")}})
+    }
 }
 
 @Composable
