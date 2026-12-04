@@ -1,12 +1,9 @@
-import {useState} from 'react';
+import {useEffect,useState} from 'react';
+import {validMapPoint,mapBounds,mapPositionFreshness,type MapPoint} from './roadsideMapPoint.ts';
 import {useMe} from '../ui.tsx';
 import './roadsideMap.css';
 
-type Point = { lat: number; lng: number };
-function valid(p:Point|null|undefined):p is Point{
-  return !!p && Number.isFinite(p.lat) && Number.isFinite(p.lng) &&
-    Math.abs(p.lat)<=90 && Math.abs(p.lng)<=180;
-}
+type Point = MapPoint;
 
 /**
  * Only server/order coordinates appear on the real map.
@@ -19,7 +16,16 @@ export function RoadsideMap({point,kind='request',address,updatedAt,synthetic=fa
   // Public/demo embeds may render before the private MeCtx provider exists.
   const me=useMe()?.me;
   const [approvedFor,setApprovedFor]=useState<string|null>(null);
-  const good=valid(point);
+  const good=validMapPoint(point);
+  const [,refreshClock]=useState(0);
+  useEffect(()=>{
+    if(updatedAt==null)return;
+    const refresh=()=>refreshClock(n=>n+1);
+    const timer=window.setInterval(refresh,1000);
+    window.addEventListener('focus',refresh);
+    document.addEventListener('visibilitychange',refresh);
+    return ()=>{window.clearInterval(timer);window.removeEventListener('focus',refresh);document.removeEventListener('visibilitychange',refresh);};
+  },[updatedAt]);
   const lat=good?point.lat:0, lng=good?point.lng:0;
   // Consent is scoped to the signed-in account, map kind, DEMO flag and
   // precise location. Changing any dimension hides the previous iframe
@@ -30,13 +36,10 @@ export function RoadsideMap({point,kind='request',address,updatedAt,synthetic=fa
   // same account/point. Render-phase adjustment prevents a stale iframe.
   if(approvedFor!==null && approvedFor!==consentScope)setApprovedFor(null);
   const showExternalMap=good && approvedFor===consentScope;
-  const deltaLat=.014, deltaLng=.029;
-  const bbox=good
-    ? [lng-deltaLng,lat-deltaLat,lng+deltaLng,lat+deltaLat].map(v=>v.toFixed(6)).join(',')
-    : '';
+  const bbox=good?mapBounds(point):'';
   const url=good?'https://www.openstreetmap.org/export/embed.html?bbox='+bbox+'&layer=mapnik&marker='+lat.toFixed(6)+','+lng.toFixed(6):'';
   const external=good?'https://yandex.ru/maps/?pt='+lng.toFixed(6)+','+lat.toFixed(6)+'&z=13&l=map':'';
-  const stale=updatedAt!=null && (Date.now()-updatedAt>120000 || updatedAt>Date.now()+30000);
+  const freshness=mapPositionFreshness(updatedAt,Date.now());
   return <section className="roadside-map" aria-label={kind==='request'?'Карта места вызова':kind==='service'?'Карта рембазы':'Карта исполнителя'}>
     <div className="roadside-map-head">
       <div className="roadside-map-title">
@@ -44,8 +47,9 @@ export function RoadsideMap({point,kind='request',address,updatedAt,synthetic=fa
         <div><b>{kind==='performer'?'Исполнитель на карте':kind==='service'?'Фактическое расположение СТО':'Место вызова'}</b>
           <small>{synthetic?'Демонстрационные координаты — не реальный выезд'
             :!good?'Координаты пока не переданы'
-            :stale?'Последняя точка может быть устаревшей'
-            :updatedAt!=null?'Координаты получены от устройства'
+            :freshness==='invalid'?'Время получения координат недостоверно'
+            :freshness==='stale'?'Последняя точка может быть устаревшей'
+            :freshness==='fresh'?'Координаты получены от устройства'
             :kind==='service'?'Стационарная точка партнёра':'Точка, указанная в заявке'}</small></div>
       </div>
       {synthetic&&<span className="roadside-map-badge">ДЕМО</span>}
