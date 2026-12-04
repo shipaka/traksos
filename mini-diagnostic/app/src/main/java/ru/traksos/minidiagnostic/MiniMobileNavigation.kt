@@ -165,12 +165,11 @@ internal fun MiniFunctionStatus(fn:MiniDiagnosticFunction){
 
 @Composable
 internal fun MiniHomeDashboard(enabled:Boolean,onConnect:()->Unit,onFaults:()->Unit,onReferences:()->Unit){
-    // Existing approved truck image is temporary until the service-scene artwork
-    // is prepared. No brand/model claims are added to the image.
+    // Existing service-bay scene is the first visual candidate; a separate
+    // higher-resolution hero master is still required.
     Card(Modifier.fillMaxWidth(),shape=RoundedCornerShape(20.dp)){
         Box(Modifier.fillMaxWidth().aspectRatio(1.95f)){
-            Image(painterResource(R.drawable.splash_truck),"Европейский грузовик TrakSOS",
-                Modifier.fillMaxSize(),contentScale=ContentScale.Crop)
+            MiniTileScene("SERVICE_HERO",Modifier.fillMaxSize().background(Color(0xFF11171E)))
             // The product name already appears beside the logo in the header.
         }
     }

@@ -32,8 +32,31 @@ internal fun MiniHomeReferenceDialog(page:MiniReferencePage,onNavigate:(MiniRefe
                         MiniReferencePage.MODULES to "Каталог модуляторов прицепов",
                         MiniReferencePage.TRUCK_PARTS to "Артикулы ЭБУ грузовиков",
                         MiniReferencePage.TRAILER_PARTS to "Артикулы ЭБУ прицепов")
-                    entries.forEach{(target,title)->
-                        OutlinedButton(onClick={onNavigate(target)},modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text(title)}
+                    val columns=miniAdaptiveColumns()
+                    entries.chunked(columns).forEach{items->
+                        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min),horizontalArrangement=Arrangement.spacedBy(10.dp)){
+                            items.forEach{(target,title)->
+                                val art=when(target){
+                                    MiniReferencePage.TRUCK_CODES -> "TRUCK_DTC"
+                                    MiniReferencePage.TRAILER_CODES -> "TRAILER_DTC"
+                                    MiniReferencePage.GUIDE -> "CONNECT"
+                                    MiniReferencePage.MODULES -> "MODULES"
+                                    MiniReferencePage.TRUCK_PARTS,MiniReferencePage.TRAILER_PARTS -> "PARTS"
+                                    else -> "REFERENCES"
+                                }
+                                val label=when(target){
+                                    MiniReferencePage.TRUCK_CODES,MiniReferencePage.TRAILER_CODES -> "DTC"
+                                    MiniReferencePage.GUIDE -> "Разъёмы"
+                                    MiniReferencePage.MODULES -> "EBS"
+                                    MiniReferencePage.TRUCK_PARTS,MiniReferencePage.TRAILER_PARTS -> "ECU"
+                                    else -> "REF"
+                                }
+                                OutlinedCard(onClick={onNavigate(target)},modifier=Modifier.weight(1f).fillMaxHeight()){
+                                    MiniIllustratedTile(label,title,art=art)
+                                }
+                            }
+                            if(columns==2&&items.size==1)Spacer(Modifier.weight(1f))
+                        }
                     }
         }
     }
