@@ -101,8 +101,12 @@ def decode(can_id, data, *, extended):
         status = "valid" if high <= 0xFA else {
             0xFE: "error", 0xFF: "unavailable"
         }.get(high, "reserved")
-        values.append(dict(spn=s.spn, name=s.name, unit=s.unit, raw=raw,
-                           status=status, value=raw*s.scale+s.offset if status=="valid" else None))
+        item = dict(spn=s.spn, name=s.name, unit=s.unit, raw=raw,
+                    status=status, value=raw*s.scale+s.offset if status=="valid" else None)
+        # ETC2 gear 251 means Park, not numeric gear 126 or generic reserved.
+        if s.spn in (523,524) and raw == 251:
+            item.update(status="enumerated", value=None, label="P", meaning="park")
+        values.append(item)
     result = dict(pgn=pgn, source=source, destination=destination,
                   raw=data.hex(), values=values, evidence="reference_only")
     if pgn == 65215:
@@ -117,7 +121,8 @@ def decode(can_id, data, *, extended):
     return result
 
 
-def decode_record(record, *, profile=None, regime=None, ecu_profile=None):
+def decode_record(record, *, profile=None, regime=None, ecu_profile=None,
+                  expected_bus=None, expected_source=None):
     """Optional verified-by-operator document/measurement context.
     JSONL input cannot grant its own verification or override the CLI context.
     """
@@ -126,12 +131,16 @@ def decode_record(record, *, profile=None, regime=None, ecu_profile=None):
     if isinstance(identifier, str):
         identifier = int(identifier, 16)
     result = decode(identifier, bytes.fromhex(record["data"]), extended=record.get("extended"))
+    # A model/regime alone is insufficient on a multi-ECU capture.
+    bound = (isinstance(expected_bus, str) and bool(expected_bus)
+             and type(expected_source) is int and 0 <= expected_source <= 253
+             and record.get("bus") == expected_bus and result["source"] == expected_source)
     for item in result["values"]:
         item["interpretation"] = interpret(
             item["spn"], item["value"], quality=item["status"],
-            profile=profile, profile_verified=profile is not None,
-            regime=regime, regime_verified=regime is not None)
-        note = profile_signal_note(item["spn"], ecu_profile, ecu_profile is not None)
+            profile=profile, profile_verified=bound and profile is not None,
+            regime=regime, regime_verified=bound and regime is not None)
+        note = profile_signal_note(item["spn"], ecu_profile, bound and ecu_profile is not None)
         if note is not None:
             item["profile_note"] = note
     return result
@@ -166,6 +175,10 @@ def main():
                         "stable_operating", "running"),
                         help="Confirm actual conditions for every frame in this capture")
     parser.add_argument("--verified-ecu-profile", choices=("abit_m240",))
+    parser.add_argument("--verified-engine-bus",
+                        help="Explicit capture bus for the selected engine profile")
+    parser.add_argument("--verified-engine-source", type=lambda x: int(x,0),
+                        help="Explicit source address for the selected engine profile")
     parser.add_argument("--m240-aec-07-05-119-bus",
                         help="Operator-confirmed exact M240 reference revision and bus")
     parser.add_argument("--m240-aec-07-05-119-source", type=lambda x: int(x, 0),
@@ -178,15 +191,24 @@ def main():
         parser.error("invalid M240 source address")
     if bool(args.verified_engine_profile) != bool(args.verified_regime):
         parser.error("engine profile and measurement regime must be provided together")
+    has_binding = args.verified_engine_bus is not None and args.verified_engine_source is not None
+    if ((args.verified_engine_bus is None) != (args.verified_engine_source is None)):
+        parser.error("engine binding requires both bus and source")
+    if (args.verified_engine_profile or args.verified_ecu_profile) and not has_binding:
+        parser.error("engine or ECU reference requires an explicit bus and source")
+    if has_binding and not (args.verified_engine_bus and 0 <= args.verified_engine_source <= 253):
+        parser.error("invalid engine binding")
     assembler = BamAssembler()
     with args.jsonl.open(encoding="utf-8") as handle:
         for index, line in enumerate(handle, 1):
             if not line.strip():
                 continue
+            record = None
             try:
                 record = json.loads(line)
                 result = decode_record(record, profile=args.verified_engine_profile,
-                    regime=args.verified_regime, ecu_profile=args.verified_ecu_profile)
+                    regime=args.verified_regime, ecu_profile=args.verified_ecu_profile,
+                    expected_bus=args.verified_engine_bus, expected_source=args.verified_engine_source)
             except (ValueError, KeyError, TypeError, AttributeError) as exc:
                 result = {"error": str(exc)}
             if "error" not in result and isinstance(record, dict):
