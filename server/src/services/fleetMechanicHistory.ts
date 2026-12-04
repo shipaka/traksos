@@ -1,24 +1,15 @@
 // Restricted operational history; not a repair act, invoice or maintenance log.
 // Only rows since the CURRENT explicit grant, for the current vehicle owner.
-import type {Db} from '../db/index.ts';
+import type {Db,Queryable} from '../db/index.ts';
 import {bad,forbidden} from '../http/router.ts';
 import {withMechanicVehicleAccess} from './fleetOrganizationVehicleScope.ts';
 
 type HistoryRow={id:string;source:'order'|'inspection';number:number|null;service:string;status:string;result:string|null;createdAt:string};
 type Result={cursorValid:boolean;items:HistoryRow[]};
 const cursorPattern=/^(order|inspection):[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
-export async function readFleetMechanicHistory(db:Db,actor:string,org:string,vehicle:string,after:string|null){
-  if(after!==null&&!cursorPattern.test(after))throw bad('invalid_cursor');
-  const source=after?.split(':')[0]??null,id=after?.split(':')[1]??null;
-  const limit=50;
-  return db.tx(q=>withMechanicVehicleAccess(q,actor,org,vehicle,async(tx,access)=>{
-    // The existing vehicle, membership and grant remain locked throughout.
-    // Recheck the pilot's single-organization boundary under the owner lock.
-    if(!await tx.one(`select o.created_by from fleet_organizations o
-      join fleet_organization_memberships m on m.organization_id=o.id and m.user_id=$1
-        and m.member_role='owner' and m.ended_at is null
-      where o.created_by=$1 group by o.created_by having count(*)=1`,[access.legacyOwnerId]))throw forbidden();
-    const result=await tx.one<Result>(`
+// Parameters are always vehicle, current legacy owner and exact live grant.
+// No actor supplied owner or grant; callers must hold withMechanicVehicleAccess.
+export const fleetMechanicHistoryCte=`
       with grant_start as (
         select granted_at from fleet_organization_vehicle_scopes where id=$3
       ), records as (
@@ -31,7 +22,24 @@ export async function readFleetMechanicHistory(db:Db,actor:string,org:string,veh
         select v.id,'inspection'::text,null::int,'inspection',v.status,null::text,v.created_at
         from vehicle_service_requests v cross join grant_start g
         where v.vehicle_id=$1 and v.owner_id=$2 and v.kind='inspection' and v.created_at>=g.granted_at
-      ), cursor_row as (
+      )
+`;
+export async function assertFleetMechanicPilotOwner(q:Queryable,ownerId:string){
+  if(!await q.one(`select o.created_by from fleet_organizations o
+    join fleet_organization_memberships m on m.organization_id=o.id and m.user_id=$1
+      and m.member_role='owner' and m.ended_at is null
+    where o.created_by=$1 group by o.created_by having count(*)=1`,[ownerId]))throw forbidden();
+}
+export async function readFleetMechanicHistory(db:Db,actor:string,org:string,vehicle:string,after:string|null){
+  if(after!==null&&!cursorPattern.test(after))throw bad('invalid_cursor');
+  const source=after?.split(':')[0]??null,id=after?.split(':')[1]??null;
+  const limit=50;
+  return db.tx(q=>withMechanicVehicleAccess(q,actor,org,vehicle,async(tx,access)=>{
+    // The existing vehicle, membership and grant remain locked throughout.
+    // Recheck the pilot's single-organization boundary under the owner lock.
+    await assertFleetMechanicPilotOwner(tx,access.legacyOwnerId);
+    const result=await tx.one<Result>(`
+      ${fleetMechanicHistoryCte}, cursor_row as (
         select created_at,source,id from records where source=$4 and id=$5::uuid
       ), page as (
         select r.* from records r where $4::text is null or exists(
@@ -45,6 +53,6 @@ export async function readFleetMechanicHistory(db:Db,actor:string,org:string,veh
     `,[vehicle,access.legacyOwnerId,access.vehicleScopeId,source,id,limit+1]);
     if(!result?.cursorValid)throw bad('invalid_cursor');
     const items=result.items.slice(0,limit),last=items[items.length-1];
-    return {items,nextCursor:result.items.length>limit?last.source+':'+last.id:null};
+    return {scopeId:access.vehicleScopeId,items,nextCursor:result.items.length>limit?last.source+':'+last.id:null};
   }));
 }

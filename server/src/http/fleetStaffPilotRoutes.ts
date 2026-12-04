@@ -9,6 +9,8 @@ import {FleetOrganizationMemberships} from '../services/fleetOrganizationMembers
 import {FleetOrganizationVehicleScope} from '../services/fleetOrganizationVehicleScope.ts';
 import {readFleetMechanicCabinet} from '../services/fleetOrganizationCabinet.ts';
 import {readFleetMechanicHistory} from '../services/fleetMechanicHistory.ts';
+import {readFleetMechanicVehicleOverview} from '../services/fleetMechanicVehicleOverview.ts';
+import {FleetMechanicTasks,taskCreateSchema,taskActionSchema} from '../services/fleetMechanicTasks.ts';
 import {readFleetAccountantCabinet} from '../services/fleetAccountantCabinet.ts';
 
 const root='/api/fleet/staff';
@@ -64,6 +66,7 @@ export function registerFleetStaffPilotRoutes(r:Router,db:Db,requested:boolean,n
   const invitations=new FleetOrganizationInvitations(db);
   const memberships=new FleetOrganizationMemberships(db);
   const scopes=new FleetOrganizationVehicleScope(db);
+  const tasks=new FleetMechanicTasks(db);
   const notify=(...actors:string[])=>notifier.live(actors,{type:'fleet_staff'});
   const requirePilotOrg=async(org:string)=>{
     ids(org);
@@ -170,9 +173,61 @@ export function registerFleetStaffPilotRoutes(r:Router,db:Db,requested:boolean,n
     const cursor=c.query.get('after');
     return readFleetMechanicCabinet(db,c.user.id,org,50,cursor);
   });
+  r.get(p+'/vehicles/:vehicle/overview',true,async(c:AuthedCtx)=>{
+    const org=c.params.org;await requirePilotOrg(org);
+    return readFleetMechanicVehicleOverview(db,c.user.id,org,parse(id,c.params.vehicle));
+  });
   r.get(p+'/vehicles/:vehicle/history',true,async(c:AuthedCtx)=>{
     const org=c.params.org;await requirePilotOrg(org);
     return readFleetMechanicHistory(db,c.user.id,org,parse(id,c.params.vehicle),c.query.get('after'));
+  });
+  const before=(c:AuthedCtx)=>{
+    const value=c.query.get('before');if(value===null)return null;
+    return parse(z.coerce.number().int().min(1).max(10001),value);
+  };
+  r.get(p+'/tasks/archive',true,async(c:AuthedCtx)=>{
+    const org=c.params.org;await requireCreator(c.user.id,org);
+    return tasks.archive(c.user.id,org,c.query.get('after'));
+  });
+  r.get(p+'/tasks/archive/:task/events',true,async(c:AuthedCtx)=>{
+    const org=c.params.org;await requireCreator(c.user.id,org);
+    return tasks.archiveEvents(c.user.id,org,parse(id,c.params.task),before(c));
+  });
+  r.get(p+'/grants/:id/tasks/:task/events',true,async(c:AuthedCtx)=>{
+    const org=c.params.org;await requireCreator(c.user.id,org);
+    return tasks.ownerEvents(c.user.id,org,parse(id,c.params.id),parse(id,c.params.task),before(c));
+  });
+  r.get(p+'/vehicles/:vehicle/tasks/:task/events',true,async(c:AuthedCtx)=>{
+    const org=c.params.org;await requirePilotOrg(org);
+    return tasks.mechanicEvents(c.user.id,org,parse(id,c.params.vehicle),parse(id,c.params.task),before(c));
+  });
+  r.get(p+'/grants/:id/tasks/receipts/:request',true,async(c:AuthedCtx)=>{
+    const org=c.params.org;await requireCreator(c.user.id,org);
+    return tasks.ownerReceipt(c.user.id,org,parse(id,c.params.id),parse(id,c.params.request));
+  });
+  r.get(p+'/vehicles/:vehicle/tasks/receipts/:request',true,async(c:AuthedCtx)=>{
+    const org=c.params.org;await requirePilotOrg(org);
+    return tasks.mechanicReceipt(c.user.id,org,parse(id,c.params.vehicle),parse(id,c.params.request));
+  });
+  r.get(p+'/grants/:id/tasks',true,async(c:AuthedCtx)=>{
+    const org=c.params.org;await requireCreator(c.user.id,org);
+    return tasks.ownerList(c.user.id,org,parse(id,c.params.id),c.query.get('after'));
+  });
+  r.post(p+'/grants/:id/tasks',true,async(c:AuthedCtx)=>{
+    const org=c.params.org;await requireCreator(c.user.id,org);
+    return tasks.create(c.user.id,org,parse(id,c.params.id),parse(taskCreateSchema,c.body));
+  });
+  r.post(p+'/grants/:id/tasks/:task/action',true,async(c:AuthedCtx)=>{
+    const org=c.params.org;await requireCreator(c.user.id,org);
+    return tasks.ownerAction(c.user.id,org,parse(id,c.params.id),parse(id,c.params.task),parse(taskActionSchema,c.body));
+  });
+  r.get(p+'/vehicles/:vehicle/tasks',true,async(c:AuthedCtx)=>{
+    const org=c.params.org;await requirePilotOrg(org);
+    return tasks.mechanicList(c.user.id,org,parse(id,c.params.vehicle),c.query.get('after'));
+  });
+  r.post(p+'/vehicles/:vehicle/tasks/:task/action',true,async(c:AuthedCtx)=>{
+    const org=c.params.org;await requirePilotOrg(org);
+    return tasks.mechanicAction(c.user.id,org,parse(id,c.params.vehicle),parse(id,c.params.task),parse(taskActionSchema,c.body));
   });
   r.get(p+'/accounting/invoices',true,async(c:AuthedCtx)=>{
     const org=c.params.org;await requirePilotOrg(org);

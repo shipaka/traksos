@@ -32,7 +32,8 @@ test('staff pilot: ordinary login, addressed invitation, real assigned vehicles,
     const member=pa+'/members/'+m.membershipId;
     assert.equal((await api('POST',member+'/vehicles',b,{vehicleId:va.id})).status,403);
     assert.notEqual((await api('POST',member+'/vehicles',a,{vehicleId:vb.id})).status,200);
-    const history=pa+'/vehicles/'+va.id+'/history';
+    const history=pa+'/vehicles/'+va.id+'/history',overview=pa+'/vehicles/'+va.id+'/overview';
+    assert.equal((await api('GET',overview,mechanic)).status,403);
     // No access before an explicit grant; no historic rows from before it.
     assert.equal((await api('GET',history,mechanic)).status,403);
     await t.db.query("insert into orders(client_id,created_by,vehicle_id,service,zone_id,status,created_at) values ($1,$1,$2,'electric','spb','completed',clock_timestamp()-interval '1 day')",[a.id,va.id]);
@@ -45,6 +46,13 @@ test('staff pilot: ordinary login, addressed invitation, real assigned vehicles,
     assert.equal(recent.items.find((x:any)=>x.source==='order').result,'solved');
     assert.deepEqual(Object.keys(recent.items[0]).sort(),['createdAt','id','number','result','service','source','status']);
     assert.equal(recent.nextCursor,null);
+    const summary=ok(await api('GET',overview,mechanic));
+    assert.equal(summary.scopeId,grant.scopeId);
+    assert.deepEqual(summary.tasks,{assigned:0,inProgress:0,awaitingOwner:0,accepted:0,cancelled:0,nextDueOn:null});
+    assert.equal(summary.history.orders,1);assert.equal(summary.history.inspections,1);
+    assert.equal((await api('GET',overview,a)).status,403);
+    assert.equal((await api('GET',overview,stranger)).status,403);
+    assert.deepEqual(Object.keys(summary).sort(),['history','scopeId','tasks']);
     assert.equal((await api('GET',history,stranger)).status,403);
     assert.equal((await api('GET',history,a)).status,403);
     assert.notEqual((await api('GET',pa+'/vehicles/'+vb.id+'/history',mechanic)).status,200);
@@ -56,14 +64,19 @@ test('staff pilot: ordinary login, addressed invitation, real assigned vehicles,
     const rest=ok(await api('GET',history+'?after='+encodeURIComponent(page.nextCursor),mechanic));
     assert.equal(rest.items.length,3);assert.equal(rest.nextCursor,null);
     assert.equal(new Set([...page.items,...rest.items].map((x:any)=>x.source+':'+x.id)).size,53);
-    assert.deepEqual(ok(await api('GET',pa+'/vehicles',mechanic)).vehicles,[{id:va.id,brand:'DAF',model:'XF',year:2020}]);
+    assert.deepEqual(ok(await api('GET',pa+'/vehicles',mechanic)).vehicles,[{id:va.id,brand:'DAF',model:'XF',year:2020,scopeId:grant.scopeId}]);
+    assert.equal(ok(await api('GET',overview,mechanic)).history.orders,52);
     assert.equal(ok(await api('GET',pa+'/manage',a)).grants[0].id,grant.scopeId);
     assert.equal((await api('GET',pb+'/vehicles',mechanic)).status,403);
     assert.equal((await api('GET',pa+'/manage',mechanic)).status,403);
     assert.notEqual((await api('GET','/api/fleet',mechanic)).status,200);
     ok(await api('POST',pa+'/grants/'+grant.scopeId+'/revoke',a,{}));
     assert.equal((await api('GET',history,mechanic)).status,403);
-    ok(await api('POST',member+'/vehicles',a,{vehicleId:va.id}));
+    assert.equal((await api('GET',overview,mechanic)).status,403);
+    const renewed=ok(await api('POST',member+'/vehicles',a,{vehicleId:va.id}));
+    const newSummary=ok(await api('GET',overview,mechanic));
+    assert.equal(newSummary.scopeId,renewed.scopeId);assert.notEqual(newSummary.scopeId,grant.scopeId);
+    assert.deepEqual(newSummary.history,{orders:0,inspections:0,latestAt:null});
     assert.deepEqual(ok(await api('GET',history,mechanic)).items,[]);
     ok(await api('POST',member+'/end',a,{reason:'Увольнение'}));
     assert.equal((await api('GET',history,mechanic)).status,403);

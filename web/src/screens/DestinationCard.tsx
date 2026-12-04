@@ -1,51 +1,54 @@
 import { useState } from 'react';
+import { destinationActions, type DestinationPoint } from './destinationPoint.ts';
 
-export type DestinationPoint = {
-  lat: number | string | null | undefined;
-  lng: number | string | null | undefined;
-  address?: string | null;
-  name?: string | null;
-};
+export type { DestinationPoint } from './destinationPoint.ts';
 
 export function DestinationCard({ point, title = 'Точка назначения' }: {
   point: DestinationPoint;
   title?: string;
 }) {
-  const [copyError, setCopyError] = useState(false);
-  const valid = point.lat != null && point.lng != null
-    && String(point.lat).trim() !== '' && String(point.lng).trim() !== ''
-    && Number.isFinite(Number(point.lat)) && Number.isFinite(Number(point.lng))
-    && Math.abs(Number(point.lat)) <= 90 && Math.abs(Number(point.lng)) <= 180;
-  if (!valid) return null;
-  const lat = Number(point.lat);
-  const lng = Number(point.lng);
-  const coordinates = `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
-  const copy = async () => {
-    setCopyError(false);
-    if (!navigator.clipboard?.writeText) {
-      window.prompt('Скопируйте координаты:', coordinates);
-      return;
-    }
+  const [notice, setNotice] = useState('');
+  const destination = destinationActions(point);
+  if (!destination) return null;
+  const { coordinates, name, address, mapsUrl, geoUrl, shareText } = destination;
+  const copy = async (value: string, label: string) => {
+    setNotice('');
     try {
-      await navigator.clipboard.writeText(coordinates);
+      if (!navigator.clipboard?.writeText) throw new Error('clipboard unavailable');
+      await navigator.clipboard.writeText(value);
+      setNotice(label + ' скопированы.');
     } catch {
-      setCopyError(true);
-      window.prompt('Скопируйте координаты:', coordinates);
+      setNotice('Автокопирование недоступно. Скопируйте данные вручную.');
+      window.prompt('Скопируйте данные:', value);
     }
+  };
+  const share = async () => {
+    setNotice('');
+    if (typeof navigator.share === 'function') {
+      try {
+        await navigator.share({ title, text: shareText });
+        return;
+      } catch (error) {
+        if (error instanceof Error && error.name === 'AbortError') return;
+      }
+    }
+    await copy(shareText, 'Данные точки');
   };
   return <section className="stack" aria-label={title}>
     <b>{title}</b>
-    {point.name && <span>{point.name}</span>}
-    {point.address && <span className="note">{point.address}</span>}
+    {name && <span>{name}</span>}
+    {address && <span className="note">{address}</span>}
     <span className="note">Широта, долгота · точная точка</span>
     <strong style={{ fontVariantNumeric: 'tabular-nums' }}>{coordinates}</strong>
     <div className="row" style={{ flexWrap: 'wrap' }}>
-      <a className="btn ghost" target="_blank" rel="noreferrer"
-        href={`https://yandex.ru/maps/?rtext=~${lat},${lng}&rtt=auto`}>Маршрут в Яндекс Картах</a>
-      <a className="btn ghost" href={`geo:${lat},${lng}?q=${lat},${lng}`}>Другой навигатор</a>
-      <button className="btn ghost" type="button" onClick={copy}>Скопировать координаты</button>
+      <a className="btn ghost" target="_blank" rel="noopener noreferrer"
+        href={mapsUrl}>Маршрут в Яндекс Картах</a>
+      <a className="btn ghost" href={geoUrl}>Другой навигатор</a>
+      <button className="btn ghost" type="button" onClick={()=>void copy(coordinates,'Координаты')}>Скопировать координаты</button>
+      {address && <button className="btn ghost" type="button" onClick={()=>void copy(address,'Данные адреса')}>Скопировать адрес</button>}
+      <button className="btn ghost" type="button" onClick={()=>void share()}>Поделиться точкой</button>
     </div>
-    {copyError && <span role="status" className="note">Автокопирование недоступно. Координаты показаны для ручного копирования.</span>}
-    <span className="note">Для промзон и закрытых объектов ориентируйтесь на точку, а не на ближайший почтовый адрес.</span>
+    {notice && <span role="status" className="note">{notice}</span>}
+    <span className="note">Если другой навигатор не открылся, используйте Яндекс Карты или скопируйте координаты. Для промзон и закрытых объектов ориентируйтесь на точку, а не на ближайший почтовый адрес.</span>
   </section>;
 }
