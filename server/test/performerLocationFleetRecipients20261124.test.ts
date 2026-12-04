@@ -54,6 +54,28 @@ test('performer GPS events stop reaching the historical driver after reassignmen
     assert.equal(history.performer.lat,null);
     assert.equal(history.performer.lng,null);
     assert.equal(history.performer.location_at,null);
+    // A phone consultation is never a route. An older sample predating a new
+    // assignment cannot be returned as the location for that assignment.
+    const consult=await t.db.one<{id:string}>(`
+      insert into orders(client_id,created_by,performer_id,vehicle_id,service,zone_id,status,accepted_at)
+      values($1,$1,$2,$3,'consult','spb','accepted',now() - interval '1 minute') returning id`,
+      [owner.id,worker.id,a.id]);
+    assert.ok(consult);
+    await t.api('POST','/api/performer/location',point,worker.token);
+    assert.equal(ownerEvents.filter(e=>e.type==='performer_location'&&e.orderId===consult.id).length,0);
+    const consultView=ok(await t.api('GET','/api/orders/'+consult.id,undefined,owner.token));
+    assert.equal(consultView.performer.lat,null);
+    assert.equal(consultView.performer.location_at,null);
+    const next=await t.db.one<{id:string}>(`
+      insert into orders(client_id,created_by,performer_id,vehicle_id,service,zone_id,status,accepted_at)
+      values($1,$1,$2,$3,'electric','spb','accepted',now() + interval '1 minute') returning id`,
+      [owner.id,worker.id,b.id]);
+    assert.ok(next);
+    const nextView=ok(await t.api('GET','/api/orders/'+next.id,undefined,owner.token));
+    assert.equal(nextView.performer.lat,null,'pre-assignment sample must not be visible');
+    await t.api('POST','/api/performer/location',point,worker.token);
+    assert.equal(ownerEvents.filter(e=>e.type==='performer_location'&&e.orderId===next.id).length,0);
+
   } finally {
     await t.close();
   }
