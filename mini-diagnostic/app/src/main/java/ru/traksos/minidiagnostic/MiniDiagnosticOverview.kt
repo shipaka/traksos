@@ -20,14 +20,29 @@ import java.util.Date
 internal enum class MiniDiagnosticArea(val title:String){
     GENERAL("Общая"), BLOCKS("По блокам"), PARAMETERS("Параметры"), REPORT("Отчёт")
 }
+internal fun miniDiagnosticAreaArt(item:MiniDiagnosticArea):String=when(item){
+    MiniDiagnosticArea.GENERAL -> "SCAN"
+    MiniDiagnosticArea.BLOCKS -> "ECU"
+    MiniDiagnosticArea.PARAMETERS -> "DATA"
+    MiniDiagnosticArea.REPORT -> "REPORT"
+}
 @Composable
 internal fun MiniDiagnosticAreas(selected:MiniDiagnosticArea,enabled:Boolean,onSelect:(MiniDiagnosticArea)->Unit){
-    MiniDiagnosticArea.entries.chunked(2).forEach{pair->
-        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)){
+    val columns=miniAdaptiveColumns()
+    MiniDiagnosticArea.entries.chunked(columns).forEach{pair->
+        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min),horizontalArrangement=Arrangement.spacedBy(8.dp)){
             pair.forEach{item->
-                if(item==selected) Button(onClick={onSelect(item)},enabled=enabled,modifier=Modifier.weight(1f)){Text(item.title)}
-                else OutlinedButton(onClick={onSelect(item)},enabled=enabled,modifier=Modifier.weight(1f)){Text(item.title)}
+                val active=item==selected
+                val art=miniDiagnosticAreaArt(item)
+                OutlinedCard(onClick={onSelect(item)},enabled=enabled,
+                    modifier=Modifier.weight(1f).fillMaxHeight(),
+                    border=androidx.compose.foundation.BorderStroke(if(active)2.dp else 1.dp,
+                        if(active)MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant)){
+                    MiniIllustratedTile(art,item.title,status=if(active)"Выбрано" else null,
+                        selected=active,compact=true)
+                }
             }
+            if(columns==2&&pair.size==1)Spacer(Modifier.weight(1f))
         }
     }
 }

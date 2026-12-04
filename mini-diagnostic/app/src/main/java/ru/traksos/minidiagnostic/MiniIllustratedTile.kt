@@ -40,8 +40,9 @@ internal fun miniAdaptiveColumns():Int =
 // Existing trailer artwork is a category illustration, not a model photo.
 internal fun miniTileArtwork(art:String):Int?=when(art){
     "TRAILER", "TRAILER_DTC" -> R.drawable.trailer_cinema_base
-    "TRUCK", "TRUCK_DTC", "SERVICE_HERO" -> R.drawable.mini_art_service_strip
-    "DTC" -> R.drawable.mini_art_inspection
+    "TRUCK", "TRUCK_DTC" -> R.drawable.mini_art_truck
+    "SERVICE_HERO" -> R.drawable.mini_art_service_strip
+    "DTC", "SCAN" -> R.drawable.mini_art_inspection
     "REFERENCES" -> R.drawable.mini_art_reference
     "ECU", "PARTS" -> R.drawable.mini_art_ecu
     "ENGINE" -> R.drawable.mini_art_engine
@@ -60,6 +61,9 @@ internal fun miniTileArtwork(art:String):Int?=when(art){
     "HISTORY" -> R.drawable.mini_art_history
     "REPORT" -> R.drawable.mini_art_report
     "SETTINGS" -> R.drawable.mini_art_settings
+    "CONNECT" -> R.drawable.mini_art_connect
+    "MODULES" -> R.drawable.mini_art_modules
+    "VCI" -> R.drawable.mini_art_adapter
     else -> null
 }
 
@@ -123,6 +127,13 @@ internal fun MiniIllustratedTile(label:String,title:String,description:String?=n
                 Box(Modifier.fillMaxWidth().height(28.dp).align(Alignment.BottomCenter)
                     .background(Brush.verticalGradient(listOf(Color.Transparent, palette.surface))))
                 MiniArtworkCue(art,Modifier.align(Alignment.TopStart).padding(8.dp))
+                if(compact && label in setOf("DTC","ECU","EBS","REF","VCI","DATA","SCAN","REPORT")){
+                    Text(label,modifier=Modifier.align(Alignment.BottomEnd).padding(6.dp)
+                        .background(Color(0xE51A222C),androidx.compose.foundation.shape.RoundedCornerShape(6.dp))
+                        .padding(horizontal=6.dp,vertical=3.dp),
+                        color=Color(0xFFFFB84E),style=MaterialTheme.typography.labelSmall,
+                        fontWeight=FontWeight.Bold)
+                }
             }
         }else{
             // Temporary text-only visual until the exact category art is cleared.

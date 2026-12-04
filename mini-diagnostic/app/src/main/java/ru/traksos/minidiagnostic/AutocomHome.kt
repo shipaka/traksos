@@ -576,8 +576,8 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         Card(Modifier.fillMaxWidth()){
             Column(Modifier.fillMaxWidth().padding(16.dp),verticalArrangement=Arrangement.spacedBy(10.dp)){
                 Row(verticalAlignment=Alignment.CenterVertically){
-                    MiniNavIcon(MiniMobileTab.DIAGNOSTICS)
-                    Spacer(Modifier.width(10.dp))
+                    MiniTileScene("VCI",Modifier.width(64.dp).height(48.dp))
+                    Spacer(Modifier.width(8.dp))
                     Text(if(adapterKind==MiniAdapterKind.TRAKSOS)"TrakSOS Mini" else "Autocom / Delphi",modifier=Modifier.weight(1f),fontWeight=FontWeight.Bold)
                     TextButton(onClick={reconnect=MiniReconnectPolicy();adapterPicker=true},enabled=!busy&&!journalExporting){Text("Сменить")}
                 }
