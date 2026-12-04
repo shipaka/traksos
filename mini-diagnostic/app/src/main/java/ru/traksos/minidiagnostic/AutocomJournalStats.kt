@@ -13,7 +13,7 @@ internal data class AutocomJournalStats(val rows:List<AutocomJournalRow>,val fil
     val cancelled get()=attempts.count{it.openedMs==null&&it.outcome=="CANCELLED"}
     val other get()=attempts.size-connected-failed-cancelled
     val drops get()=attempts.count{it.openedMs!=null&&it.outcome in setOf("LINK_LOST","BLUETOOTH_UNAVAILABLE")}
-    val medianConnectMs:Long? get()=attempts.mapNotNull{it.openedMs}.sorted().let{if(it.isEmpty())null else it[it.size/2]}
+    val medianConnectMs:Long? get()=attempts.mapNotNull{it.openedMs}.sorted().let{if(it.isEmpty())null else if(it.size%2==1)it[it.size/2] else it[it.size/2-1]+(it[it.size/2]-it[it.size/2-1])/2}
     fun csv():String=buildString{
         append("start_utc_ms,mode,connect_ms,connected_duration_ms,outcome,active\n")
         rows.forEach{r->append(listOf(r.startedAt,r.mode,r.openedMs?:"",r.durationMs?:"",r.outcome?:"INCOMPLETE",r.active).joinToString(",")).append('\n')}
