@@ -1,6 +1,5 @@
 package ru.traksos.minidiagnostic
 
-import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -41,24 +40,15 @@ internal fun MiniLoadingLine(modifier:Modifier=Modifier){
         trackColor=MaterialTheme.colorScheme.primaryContainer)
 }
 
-// The approved raster contains a baked-in near-black rectangle. Render its
-// dark matte as alpha, preserving the original white/orange brand artwork.
-// This is a transitional dark-theme asset, not a new vector logo.
+// Transparent high-resolution derivative of the approved launcher master.
+// The brand mark is extracted once into a resource, not redrawn or masked on
+// every launch. The original source and approved launcher icon are untouched.
 @Composable
 internal fun MiniLogo(modifier:Modifier=Modifier){
     val resources=LocalContext.current.resources
     val logo=remember(resources){
-        val source=BitmapFactory.decodeResource(resources,R.drawable.traksos_logo)
-        val pixels=IntArray(source.width*source.height)
-        source.getPixels(pixels,0,source.width,0,0,source.width,source.height)
-        for(i in pixels.indices){
-            val color=pixels[i]
-            val peak=maxOf((color ushr 16) and 255,(color ushr 8) and 255,color and 255)
-            val matte=((peak-32)*255/76).coerceIn(0,255)
-            val alpha=((color ushr 24)*matte)/255
-            pixels[i]=(color and 0x00FFFFFF) or (alpha shl 24)
-        }
-        Bitmap.createBitmap(pixels,source.width,source.height,Bitmap.Config.ARGB_8888).asImageBitmap()
+        BitmapFactory.decodeResource(resources,R.drawable.traksos_logo_transparent,
+            BitmapFactory.Options().apply{inScaled=false}).asImageBitmap()
     }
     Image(bitmap=logo,contentDescription="TrakSOS",modifier=modifier,
         contentScale=ContentScale.Fit,filterQuality=FilterQuality.High)
