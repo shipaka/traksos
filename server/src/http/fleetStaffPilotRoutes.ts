@@ -8,6 +8,7 @@ import {FleetOrganizationInvitations,ids,lockOrg,lockAccounts,owner} from '../se
 import {FleetOrganizationMemberships} from '../services/fleetOrganizationMemberships.ts';
 import {FleetOrganizationVehicleScope} from '../services/fleetOrganizationVehicleScope.ts';
 import {readFleetMechanicCabinet} from '../services/fleetOrganizationCabinet.ts';
+import {readFleetAccountantCabinet} from '../services/fleetAccountantCabinet.ts';
 
 const root='/api/fleet/staff';
 const id=z.string().uuid();
@@ -40,14 +41,14 @@ export function registerFleetStaffPilotRoutes(r:Router,db:Db,requested:boolean,n
         select o.id as "organizationId",o.name,m.id as "membershipId",m.member_role as role
         from orgs o join fleet_organization_memberships m on m.organization_id=o.id
         join allowed a on a.id=m.user_id
-        where m.ended_at is null and (m.member_role='mechanic' or
+        where m.ended_at is null and (m.member_role in ('mechanic','accountant') or
           (m.member_role='owner' and o.created_by=a.id))
         order by o.id limit 2
       ), invites as (
-        select i.id,o.id as "organizationId",o.name,i.expires_at as "expiresAt"
+        select i.id,o.id as "organizationId",o.name,i.expires_at as "expiresAt",i.member_role as role
         from fleet_organization_invitations i join orgs o on o.id=i.organization_id
         join allowed a on a.id=i.target_user_id
-        where i.member_role='mechanic' and i.accepted_at is null and i.revoked_at is null
+        where i.member_role in ('mechanic','accountant') and i.accepted_at is null and i.revoked_at is null
           and i.expires_at>clock_timestamp() and i.invited_by=o.created_by
           and not exists(select 1 from fleet_organization_memberships m where m.user_id=a.id and m.ended_at is null)
           and not exists(select 1 from fleet_organization_memberships m where m.user_id=a.id and m.ended_at>=i.created_at)
@@ -80,7 +81,7 @@ export function registerFleetStaffPilotRoutes(r:Router,db:Db,requested:boolean,n
   const target=async(org:string,membership:string)=>{
     ids(org,membership);
     const m=await db.one<{user_id:string}>(`select user_id from fleet_organization_memberships
-      where organization_id=$1 and id=$2 and member_role='mechanic'`,[org,membership]);
+      where organization_id=$1 and id=$2 and member_role in ('mechanic','accountant')`,[org,membership]);
     if(!m)throw notFound();return m.user_id;
   };
   const p=root+'/organizations/:org';
@@ -92,8 +93,8 @@ export function registerFleetStaffPilotRoutes(r:Router,db:Db,requested:boolean,n
       const accounts=await lockAccounts(q,actor);
       await owner(q,org,accounts.get(actor));
       if(!await q.one('select id from fleet_organizations where id=$1 and created_by=$2',[org,actor]))throw forbidden();
-      const employees=await q.query(`select m.id,coalesce(u.name,'Сотрудник') as name from fleet_organization_memberships m
-        join users u on u.id=m.user_id where m.organization_id=$1 and m.member_role='mechanic' and m.ended_at is null order by m.id limit 100`,[org]);
+      const employees=await q.query(`select m.id,coalesce(u.name,'Сотрудник') as name,m.member_role as role from fleet_organization_memberships m
+        join users u on u.id=m.user_id where m.organization_id=$1 and m.member_role in ('mechanic','accountant') and m.ended_at is null order by m.id limit 100`,[org]);
       const vehicles=await q.query('select id,brand,model,year,plate from vehicles where owner_id=$1 order by id limit 100',[actor]);
       const grants=await q.query(`select s.id,s.membership_id as "membershipId",s.vehicle_id as "vehicleId"
         from fleet_organization_vehicle_scopes s join fleet_organization_memberships m on m.id=s.membership_id
@@ -101,9 +102,9 @@ export function registerFleetStaffPilotRoutes(r:Router,db:Db,requested:boolean,n
         where m.organization_id=$1 and m.member_role='mechanic' and m.ended_at is null
           and s.legacy_owner_id=$2 and s.revoked_at is null and s.invalidated_at is null
         order by s.id limit 10000`,[org,actor]);
-      const pending=await q.query(`select i.id,coalesce(u.name,'Сотрудник') as name,i.expires_at as "expiresAt"
+      const pending=await q.query(`select i.id,coalesce(u.name,'Сотрудник') as name,i.expires_at as "expiresAt",i.member_role as role
         from fleet_organization_invitations i join users u on u.id=i.target_user_id
-        where i.organization_id=$1 and i.invited_by=$2 and i.member_role='mechanic'
+        where i.organization_id=$1 and i.invited_by=$2 and i.member_role in ('mechanic','accountant')
         and i.revoked_at is null and i.accepted_at is null and i.expires_at>clock_timestamp()
         order by i.created_at desc limit 100`,[org,actor]);
       return {employees,vehicles,grants,pending};
@@ -112,18 +113,18 @@ export function registerFleetStaffPilotRoutes(r:Router,db:Db,requested:boolean,n
   r.post(p+'/invite',true,async(c:AuthedCtx)=>{
     const org=c.params.org,actor=c.user.id;
     await requireCreator(actor,org);
-    const input=parse(z.object({phone:z.string().min(7).max(30)}).strict(),c.body);
+    const input=parse(z.object({phone:z.string().min(7).max(30),role:z.enum(['mechanic','accountant']).default('mechanic')}).strict(),c.body);
     const phone=normalizePhone(input.phone);
     if(!phone)throw bad('invalid_phone','Проверьте номер');
     const account=await db.one<{id:string}>('select id from users where phone=$1',[phone]);
     if(!account)throw bad('invitation_unavailable','Приглашение недоступно для этого аккаунта');
-    const invite=await invitations.create(actor,org,account.id,'mechanic',3600);
+    const invite=await invitations.create(actor,org,account.id,input.role,3600);
     notify(actor,account.id);return invite;
   });
   r.post(root+'/invitations/:id/accept',true,async(c:AuthedCtx)=>{
     const inviteId=c.params.id,actor=c.user.id;ids(inviteId);
     const i=await db.one<{organization_id:string;invited_by:string}>(`select organization_id,invited_by
-      from fleet_organization_invitations where id=$1 and target_user_id=$2 and member_role='mechanic'`,[inviteId,actor]);
+      from fleet_organization_invitations where id=$1 and target_user_id=$2 and member_role in ('mechanic','accountant')`,[inviteId,actor]);
     if(!i)throw notFound();
     await requireCreator(i.invited_by,i.organization_id);
     const out=await invitations.accept(actor,inviteId);
@@ -133,7 +134,7 @@ export function registerFleetStaffPilotRoutes(r:Router,db:Db,requested:boolean,n
     const org=c.params.org,actor=c.user.id,inviteId=c.params.id;ids(inviteId);
     await requireCreator(actor,org);
     const i=await db.one<{target_user_id:string}>(`select target_user_id from fleet_organization_invitations
-      where id=$1 and organization_id=$2 and member_role='mechanic' and invited_by=$3`,[inviteId,org,actor]);
+      where id=$1 and organization_id=$2 and member_role in ('mechanic','accountant') and invited_by=$3`,[inviteId,org,actor]);
     if(!i)throw notFound();
     const out=await invitations.revoke(actor,org,inviteId);notify(actor,i.target_user_id);return out;
   });
@@ -167,6 +168,10 @@ export function registerFleetStaffPilotRoutes(r:Router,db:Db,requested:boolean,n
     const org=c.params.org;await requirePilotOrg(org);
     const cursor=c.query.get('after');
     return readFleetMechanicCabinet(db,c.user.id,org,50,cursor);
+  });
+  r.get(p+'/accounting/invoices',true,async(c:AuthedCtx)=>{
+    const org=c.params.org;await requirePilotOrg(org);
+    return readFleetAccountantCabinet(db,c.user.id,org,50,c.query.get('after'));
   });
   return true;
 }
