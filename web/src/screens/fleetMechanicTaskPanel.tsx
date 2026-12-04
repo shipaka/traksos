@@ -28,11 +28,11 @@ function TaskList({path,role}:{path:string;role:'owner'|'mechanic'}){
   const [recovery,setRecovery]=useState<{scope:string;slot:string;hint:TaskReceiptHint|null}|null>(null);
   const [recoveryError,setRecoveryError]=useState('');
   const currentScope=useRef(scope);
-  useLayoutEffect(()=>{currentScope.current=scope;},[scope]);
-  useEffect(()=>{alive.current=true;return()=>{alive.current=false};},[]);
+  useLayoutEffect(()=>{currentScope.current=scope;return()=>{currentScope.current=null;};},[scope]);
+  useLayoutEffect(()=>{alive.current=true;return()=>{alive.current=false};},[]);
   const isCurrent=(expected:string)=>alive.current&&getToken()===token&&currentScope.current===expected;
   useEffect(()=>{
-    let active=true;setRecovery(null);setRecoveryError('');setPending(null);setChosen(null);setNote('');
+    let active=true;setRecovery(null);setRecoveryError('');setPending(null);setChosen(null);setNote('');setError('');setTitle('');setInstructions('');setDueOn('');
     if(!scope||!token)return;
     const fence=()=>active&&isCurrent(scope);
     void (async()=>{
@@ -80,7 +80,7 @@ function TaskList({path,role}:{path:string;role:'owner'|'mechanic'}){
     try{
       const receipt=await get<Receipt>(path+'/receipts/'+encodeURIComponent(id));
       if(!isCurrent(scope))return;
-      if(!isCurrent(scope)||receipt.requestId!==id||receipt.scopeId!==scope)throw Error('Неверное подтверждение или назначение изменилось');
+      if(receipt.requestId!==id||receipt.scopeId!==scope)throw Error('Неверное подтверждение или назначение изменилось');
       if(receipt.confirmed===true){
         await clearHint(id);
         if(!isCurrent(scope))return;
@@ -99,7 +99,7 @@ function TaskList({path,role}:{path:string;role:'owner'|'mechanic'}){
   return <section className="stack" aria-label="Рабочие задания">
     <h3>Рабочие задания</h3>
     <p className="note">Только действующее назначение. Принятие результата — внутренний рабочий статус, не документ о ремонте, безопасности или оплате.</p>
-    {role==='owner'&&<form className="stack" onSubmit={e=>{e.preventDefault();submit('create',path,{title,instructions,dueOn:dueOn||null});}}>
+    {role==='owner'&&scope&&recovery?.scope===scope&&!read.loading&&!read.error&&<form className="stack" onSubmit={e=>{e.preventDefault();submit('create',path,{title,instructions,dueOn:dueOn||null});}}>
       <label>Название задания<input className="field" required maxLength={160} value={title} disabled={blocked} onChange={e=>setTitle(e.currentTarget.value)}/></label>
       <label>Что необходимо сделать<textarea className="field" maxLength={2000} value={instructions} disabled={blocked} onChange={e=>setInstructions(e.currentTarget.value)}/></label>
       <label>Срок (необязательно)<input className="field" type="date" value={dueOn} disabled={blocked} onChange={e=>setDueOn(e.currentTarget.value)}/></label>
@@ -110,7 +110,7 @@ function TaskList({path,role}:{path:string;role:'owner'|'mechanic'}){
     {hint&&<div className="card stack"><p>Есть запрос без подтверждения. Сначала проверьте его на сервере. После перезапуска доступна только сверка, без автоматической отправки.</p>
       <button className="btn ghost" disabled={busy} onClick={()=>void checkReceipt()}>Проверить подтверждение на сервере</button>
       {pending&&String(pending.body.requestId)===hint.requestId&&<button className="btn ghost" disabled={busy} onClick={()=>void send(pending)}>Повторить тот же запрос</button>}
-      <button className="btn ghost" disabled={busy} onClick={()=>{if(!confirm('Сервер мог выполнить запрос. Удаление отметки не отменяет действие. Вы проверили список и хотите продолжить?'))return;lock.current=true;setBusy(true);void clearHint(hint.requestId).then(()=>{setPending(null);setChosen(null);setNote('');setError('');void read.reload();}).catch(e=>setError(String(e))).finally(()=>{lock.current=false;if(alive.current)setBusy(false);});}}>Убрать отметку после ручной сверки</button>
+      <button className="btn ghost" disabled={busy} onClick={()=>{if(lock.current||!scope||!isCurrent(scope))return;if(!confirm('Сервер мог выполнить запрос. Удаление отметки не отменяет действие. Вы проверили список и хотите продолжить?'))return;lock.current=true;setBusy(true);void clearHint(hint.requestId).then(()=>{setPending(null);setChosen(null);setNote('');setError('');void read.reload();}).catch(e=>setError(String(e))).finally(()=>{lock.current=false;if(alive.current)setBusy(false);});}}>Убрать отметку после ручной сверки</button>
     </div>}
     {read.loading&&<p role="status">Загружаем задания…</p>}
     {read.error?<p role="alert">{read.error}</p>:read.data&&<div key={scope} className="stack" hidden={read.loading} style={read.loading?{display:"none"}:undefined}>
