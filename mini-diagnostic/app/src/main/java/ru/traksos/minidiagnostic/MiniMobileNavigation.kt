@@ -120,7 +120,7 @@ internal fun MiniMobileNav(selected:MiniMobileTab,enabled:Boolean,onSelect:(Mini
         }
     }
 }
-private fun miniFunctionLabel(fn:MiniDiagnosticFunction)=when(fn){
+internal fun miniFunctionLabel(fn:MiniDiagnosticFunction)=when(fn){
     MiniDiagnosticFunction.ERRORS -> "DTC"
     MiniDiagnosticFunction.PARAMETERS -> "DATA"
     MiniDiagnosticFunction.CALIBRATION -> "CAL"

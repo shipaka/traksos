@@ -52,6 +52,10 @@ internal fun miniTileArtwork(art:String):Int?=when(art){
     "RETARDER" -> R.drawable.mini_art_retarder
     "ПАНЕЛЬ" -> R.drawable.mini_art_instruments
     "BODY" -> R.drawable.mini_art_body
+    "DATA" -> R.drawable.mini_art_data
+    "CAL" -> R.drawable.mini_art_calibration
+    "TEST" -> R.drawable.mini_art_actuators
+    "CLEAR" -> R.drawable.mini_art_clear
     else -> null
 }
 
