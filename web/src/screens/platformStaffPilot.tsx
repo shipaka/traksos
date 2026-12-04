@@ -114,10 +114,27 @@ function Workspace({assignment:a,leave,busy}:{assignment:Assignment;leave:()=>vo
         <div className="card"><small>Сальдо проводок по счёту платформы</small><h2>{rub(report.data.data.platformNet)}</h2></div>
         <div className="card"><small>Платежи клиентов</small><h2>{rub(report.data.data.clientPayments)}</h2></div>
         <div className="card"><small>Возвраты клиентам</small><h2>{rub(report.data.data.refunds)}</h2></div>
-        <p className="note">Это проводки, не банковский остаток и не налоговый отчёт. Платежи и изменение реквизитов недоступны.</p>
+        <h3>Движение по счёту платформы</h3>
+        <div className="card"><small>Положительные проводки</small><h2>{rub(report.data.data.platformCredits)}</h2></div>
+        <div className="card"><small>Отрицательные проводки (модуль суммы)</small><h2>{rub(report.data.data.platformDebits)}</h2></div>
+        <div className="card"><small>Количество проводок платформы</small><h2>{report.data.data.platformEntries??'Недоступно'}</h2></div>
+        <div className="card"><small>Платёжные проводки клиентов</small><h2>{report.data.data.clientPaymentEntries??'Недоступно'}</h2></div>
+        <div className="card"><small>Проводки возврата клиентам</small><h2>{report.data.data.clientRefundEntries??'Недоступно'}</h2></div>
+        <p className="note">Это проводки, не банковский остаток и не налоговый отчёт. Количество проводок не равно числу отдельных банковских операций. Платежи и изменение реквизитов недоступны.</p>
       </>:a.role==='analyst'?<><h3>Общая активность</h3><div className="card"><small>Заявки за закрытый месяц</small><h2>{report.data.data.orders??'Недостаточная выборка'}</h2></div>
-        <p className="note">Без персональных данных и детализации по клиентам.</p>
+        <h3>Текущие результаты заявок этого периода</h3>
+        {report.data.data.completedOrders==null||report.data.data.unfulfilledOrders==null||report.data.data.otherOrders==null
+          ?<p className="note">Разбивка скрыта: недостаточная выборка или данные недоступны.</p>
+          :<div className="stack">
+            <div className="card"><small>Завершены</small><h2>{report.data.data.completedOrders}</h2></div>
+            <div className="card"><small>Отменены / исполнитель не найден</small><h2>{report.data.data.unfulfilledOrders}</h2></div>
+            <div className="card"><small>Другие статусы</small><h2>{report.data.data.otherOrders}</h2></div>
+          </div>}
+        <p className="note">Статусы на момент отчёта, а не исторические статусы на конец месяца. Без персональных данных и детализации по клиентам.</p>
       </>:<><h3>Акции платформы</h3><div className="card"><small>Действующие акции комиссии</small><h2>{report.data.data.activePromotions}</h2></div>
+        <div className="card"><small>Запланированные включённые акции</small><h2>{report.data.data.scheduledPromotions??'Недоступно'}</h2></div>
+        <div className="card"><small>Завершившиеся включённые акции</small><h2>{report.data.data.endedPromotions??'Недоступно'}</h2></div>
+        <div className="card"><small>Отключённые акции</small><h2>{report.data.data.disabledPromotions??'Недоступно'}</h2></div>
         <p className="note">Рекламная атрибуция, расходы и конверсия пока недоступны. Акции комиссии не являются рекламной статистикой.</p>
       </>}
     </>}
