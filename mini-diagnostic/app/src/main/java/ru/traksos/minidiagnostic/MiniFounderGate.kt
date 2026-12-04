@@ -47,8 +47,8 @@ internal fun MiniFounderGate(content:@Composable ()->Unit){
             return@Column
         }
         Spacer(Modifier.height(4.dp))
-        Text("Активация",style=MaterialTheme.typography.headlineMedium,fontWeight=FontWeight.Bold)
-        Text("Введите номер телефона и персональный код. SMS не требуется.",style=MaterialTheme.typography.bodyMedium,color=MaterialTheme.colorScheme.onSurfaceVariant)
+        Text("Вход в Mini Diagnostic",style=MaterialTheme.typography.headlineMedium,fontWeight=FontWeight.Bold)
+        Text("Введите номер телефона и выданный персональный код владельца. SMS не требуется. Ключ подписки для личного кабинета вводится отдельно после входа.",style=MaterialTheme.typography.bodyMedium,color=MaterialTheme.colorScheme.onSurfaceVariant)
         OutlinedCard(Modifier.fillMaxWidth(),shape=RoundedCornerShape(20.dp)){
         Column(Modifier.padding(16.dp),verticalArrangement=Arrangement.spacedBy(12.dp)){
         OutlinedTextField(phone,{phone=it.take(16);error=false},label={Text("Номер телефона")},singleLine=true,
@@ -66,7 +66,7 @@ internal fun MiniFounderGate(content:@Composable ()->Unit){
                 finally{busy=false}
             }
         },enabled=!busy&&normalized.matches(Regex("\\+79[0-9]{9}"))&&clean.matches(Regex("[A-Z2-7]{20}")),modifier=Modifier.fillMaxWidth().heightIn(min=52.dp),shape=RoundedCornerShape(12.dp)){
-            Text(if(busy)"Активация…" else "Активировать")
+            Text(if(busy)"Вход…" else "Войти")
         }
         if(busy)MiniLoadingLine()
         if(error)Text("Не удалось активировать. Проверьте код, номер и подключение. Если лицензия уже привязана к другому телефону, обратитесь к администратору.",color=MaterialTheme.colorScheme.error)
