@@ -1,6 +1,6 @@
 import {useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {get,post,getToken,onEvent} from '../api.ts';
-import {usePrivateRead} from './privateRead20261124.ts';
+import {StaffRefreshBoundary,useStaffRead} from './staffCabinetRefresh.tsx';
 const root='/api/platform-staff/cabinet';
 type Role='accountant'|'analyst'|'advertiser';
 const names:Record<Role,string>={accountant:'Бухгалтер',analyst:'Аналитик',advertiser:'Рекламщик'};
@@ -37,22 +37,22 @@ export function PlatformStaffPilot({accountId}:{accountId:string}){
   return <Session key={accountId+':'+token} token={token}/>;
 }
 function Session({token}:{token:string}){
-  const [epoch,setEpoch]=useState(0),[invalid,setInvalid]=useState(false),[hidden,setHidden]=useState(document.visibilityState==='hidden'||!navigator.onLine);
+  const [epoch,setEpoch]=useState(0),[pulse,setPulse]=useState(0),[invalid,setInvalid]=useState(false),[hidden,setHidden]=useState(document.visibilityState==='hidden'||!navigator.onLine);
   useLayoutEffect(()=>{
     const reset=()=>setEpoch(v=>v+1),invalidate=()=>setInvalid(true);
     const visibility=()=>{setHidden(document.visibilityState==='hidden'||!navigator.onLine);reset();};
     const off=onEvent(e=>{if(e.type==='platform_staff_cabinet')reset();});
     for(const e of authEvents)window.addEventListener(e,invalidate);
     document.addEventListener('visibilitychange',visibility);window.addEventListener('focus',reset);window.addEventListener('online',visibility);window.addEventListener('offline',visibility);
-    const timer=window.setInterval(reset,20000);
+    const timer=window.setInterval(()=>setPulse(n=>n+1),20000);
     return()=>{off();window.clearInterval(timer);document.removeEventListener('visibilitychange',visibility);window.removeEventListener('focus',reset);window.removeEventListener('online',visibility);window.removeEventListener('offline',visibility);
       for(const e of authEvents)window.removeEventListener(e,invalidate);};
   },[]);
   if(invalid||hidden||getToken()!==token)return null;
-  return <Desk key={epoch} token={token}/>;
+  return <StaffRefreshBoundary pulse={pulse}><Desk key={epoch} token={token}/></StaffRefreshBoundary>;
 }
 function Desk({token}:{token:string}){
-  const access=usePrivateRead(()=>get<Discovery>(root),'platform-staff');
+  const access=useStaffRead(()=>get<Discovery>(root),'platform-staff',true);
   const [error,setError]=useState(''),[busy,setBusy]=useState(false);
   const alive=useRef(true),lock=useRef(false);
   useEffect(()=>{alive.current=true;return()=>{alive.current=false};},[]);
@@ -66,22 +66,22 @@ function Desk({token}:{token:string}){
   return <main className="stack"><a href="#/menu">‹ В меню личного аккаунта</a><h1>Рабочее пространство TrakSOS</h1>
     <p className="note">Внутренние назначения владельца платформы. Отдельная регистрация и права администратора не предоставляются.</p>
     <button className="btn ghost" onClick={()=>void access.reload()}>Обновить доступ</button>
-    {access.loading?<p role="status">Проверяем доступ…</p>:access.error?<p role="alert">{access.error}</p>:
-    !access.data?.enabled?<p className="empty">Рабочее пространство недоступно.</p>:<>
+    {access.loading&&<p role="status">Проверяем доступ…</p>}
+    {access.error?<p role="alert">{access.error}</p>:!access.data?.enabled?(!access.loading&&<p className="empty">Рабочее пространство недоступно.</p>):<div hidden={access.loading} style={access.loading?{display:'none'}:undefined}>
       {access.data.canManage&&<Manage run={run} busy={busy}/>}
       {!show(access.data)&&<p className="empty">Нет действующих назначений.</p>}
       {access.data.assignments.map(a=>a.state==='invited'?<section className="card stack" key={a.id}>
         <h2>Приглашение: {names[a.role]}</h2><p>Действует до {new Date(a.expiresAt).toLocaleString('ru-RU')}</p>
         <button className="btn" disabled={busy} onClick={()=>void run('/'+a.id+'/accept',{},access.reload)}>Принять назначение</button>
-      </section>:a.state==='active'?<Workspace key={a.id} assignment={a} busy={busy}
+      </section>:a.state==='active'?<Workspace key={a.id+':'+a.role} assignment={a} busy={busy}
         leave={()=>void run('/'+a.id+'/end',{},access.reload)}/>:null)}
-    </>}
+    </div>}
     {error&&<p role="alert">{error}</p>}
   </main>;
 }
 type Run=(path:string,body:unknown,refresh:()=>Promise<void>)=>Promise<void>;
 function Manage({run,busy}:{run:Run;busy:boolean}){
-  const data=usePrivateRead(()=>get<{items:Assignment[]}>(root+'/manage'),'manage');
+  const data=useStaffRead(()=>get<{items:Assignment[]}>(root+'/manage'),'manage');
   const [phone,setPhone]=useState(''),[role,setRole]=useState<Role>('accountant');
   return <section className="card stack"><h2>Сотрудники платформы</h2>
     <form className="stack" onSubmit={e=>{e.preventDefault();void run('/invite',{phone,role},data.reload);}}>
@@ -105,7 +105,7 @@ function rub(v:string|null|undefined){
   return (n<0n?'−':'')+(a/100n).toLocaleString('ru-RU')+','+(a%100n).toString().padStart(2,'0')+' ₽';
 }
 function Workspace({assignment:a,leave,busy}:{assignment:Assignment;leave:()=>void;busy:boolean}){
-  const report=usePrivateRead(()=>get<Report>(root+'/'+a.id+'/report/'+a.role),a.id+':'+a.role);
+  const report=useStaffRead(()=>get<Report>(root+'/'+a.id+'/report/'+a.role),a.id+':'+a.role);
   return <section className="card stack"><h2>{names[a.role]} TrakSOS</h2>
     {report.loading?<p role="status">Загружаем рабочие данные…</p>:report.error?<p role="alert">{report.error}</p>:report.data&&<>
       {report.data.period&&<p className="note">Закрытый месяц UTC: {report.data.period.from} — {report.data.period.to} (не включая)</p>}

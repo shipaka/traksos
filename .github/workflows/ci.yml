@@ -197,6 +197,7 @@ jobs:
           # Real moderator React queues: deep-link tabs, mobile deduplication, staff rights.
           node e2e/moderator-workspace-tabs-20261124.mjs
           node e2e/moderator-staff-route-20261124.mjs
+          node e2e/staff-cabinet-refresh-20261204.mjs
           node e2e/techbase-repair-hardening-20261124.mjs
           node e2e/vehicle-service-history-20261124.mjs
           # Real read-only role switching, courier training and per-account course progress.
