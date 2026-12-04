@@ -89,6 +89,14 @@ object TruckOfflineReview {
         val protocol=TruckOfflineProtocol.CAN_CAPTURE
         fun invalid(reason:String)=TruckReview(protocol,TruckReviewOutcome.INVALID,null,null,listOf(reason))
         if(input.length>MAX_INPUT) return invalid("Слишком длинная запись CAN")
+        // Raw classic candump is normalized only after strict single-bus validation.
+        if(input.lineSequence().firstOrNull{it.isNotBlank()}?.trimStart()?.startsWith("(")==true){
+            val converted=TruckCandumpImport.normalize(input)
+            val normalized=converted.normalized ?: return invalid(converted.issue ?: "Запись candump не принята")
+            val reviewed=decodeCapture(normalized)
+            return reviewed.copy(details=listOf("Импорт candump: пропущено стандартных кадров 11 бит: "+converted.skippedStandard+
+                ". Сохранена нормализованная запись; исходный файл храните отдельно.")+reviewed.details)
+        }
         val lines=input.lineSequence().map { it.trim() }.filter { it.isNotEmpty() }.toList()
         if(lines.isEmpty() || lines.size>512) return invalid("Нужно от 1 до 512 кадров")
         val receiver=TruckJ1939Bam()
