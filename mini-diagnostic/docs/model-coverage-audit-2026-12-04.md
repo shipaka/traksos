@@ -6,10 +6,10 @@ Input: pinned server/data/vehiclesdb_2026_11_11.json and vehiclesdb_truck_eviden
 
 - 1334 selectable truck model/family/registration labels, 120 makes after combining the existing selector, #510, new OEM supplement and the registry.
 - 109 selected catalogue model/family names from 7 trailer manufacturers. No trailer data in VehiclesDB import. Not a complete global trailer catalogue.
-- 36 truck positions with at least one linked named reference or scoped observed code report; 1298 without a direct link in this first index. This is not a count of all available DTC or ECU configurations.
+- 45 truck positions with at least one linked named reference, scoped code manual or observed report; 1289 without a direct link in this first index. This is not a count of all available DTC or ECU configurations.
 - All physical diagnostic routes remain unverified; no automatic addresses, relays, PIDs, pinout or transmission added.
 
-The TSV lists every selector row and the initial coverage snapshot, including gaps. It counts only exact model/family links in TruckFamilyReferenceCatalog, #510 Kamaz candidates, and specifically scoped DAF XF105 / Renault Premium reports. The latter are observations, not complete manufacturer dictionaries. Manufacturer-wide references, generic J1939, shared vendor DTC and parameter graph catalogues are **not** counted as model-specific. 'not_indexed' = needs review/linkage, not proof of absence. Parameters, wiring, connectors and illustrations are not exhaustively audited. Update this snapshot as references are added; the Android dialog computes current reference counts from existing catalogues.
+The TSV lists every selector row and the initial coverage snapshot, including gaps. It counts only exact model/family links in TruckFamilyReferenceCatalog, #510 Kamaz candidates, specifically scoped DAF XF105 / Renault Premium reports, plus explicitly scoped Mercedes GS/EPS (Actros/Axor/Atego), DAF CF65/75/85 EBS2, Volvo VN MID140 and International Cummins bulletins. The latter are observations, not complete manufacturer dictionaries. Manufacturer-wide references, generic J1939, shared vendor DTC and parameter graph catalogues are **not** counted as model-specific. 'not_indexed' = needs review/linkage, not proof of absence. Parameters, wiring, connectors and illustrations are not exhaustively audited. Update this snapshot as references are added; the Android dialog computes current reference counts from existing catalogues.
 
 ## OEM supplements and illustration source index
 - Ural: https://uralaz.ru/models/all/ and https://uralaz.ru/service/docs/ (manuals and wiring documentation; review exact edition before linking a pinout).
@@ -29,3 +29,132 @@ The TSV lists every selector row and the initial coverage snapshot, including ga
 - Tonar dump trailers: https://tonar.info/catalog/samosvaly-i-otraslevye-resheniya ; Chereau SmarTrailer: https://en.chereau.com/the-smartrailer-range/ ; Fliegl submodels: https://fliegl-trailer.com/products/platform-trailer/side-panel-semi-trailers and https://fliegl-trailer.com/products/low-loader/semi-low-loader.
 
 Catalogues contain photos; images are not copied or licensed by this work. Physical module selection remains separate from vehicle/model. Further research priorities: exact ECU ID, year/market/engine, electrical diagrams, connector identification, DTC revision and repair instructions, parameter mappings/units/limits, reference Autocom exchange, physical acceptance. Never infer one from another.
+
+## Module-level audit
+
+The model TSV includes nine separate columns for named reference counts by system; additional Kamaz candidates remain separately counted, not assigned to a guessed system. Trailer module TSV lists 38 research targets; 17 have an explicitly linked display-code edition and 21 lack that association. This does not mean they have no independent manual: e.g. Knorr G2 has separate examples and preliminary editions not linked by ReferenceSelection. Review applicability before adding links. No physical route verified.
+
+## Brand summary (truck labels / with named or scoped evidence)
+
+| Manufacturer | Labels | Linked | Unlinked |
+|---|---:|---:|---:|
+| Mercedes-Benz | 227 | 3 | 224 |
+| Scania | 214 | 1 | 213 |
+| Volvo | 90 | 4 | 86 |
+| DAF | 63 | 8 | 55 |
+| КамАЗ | 57 | 7 | 50 |
+| IVECO | 48 | 2 | 46 |
+| Kenworth | 44 | 0 | 44 |
+| Isuzu | 43 | 1 | 42 |
+| Ford | 41 | 0 | 41 |
+| MAN | 40 | 2 | 38 |
+| Chevrolet | 39 | 0 | 39 |
+| Renault Trucks | 38 | 1 | 37 |
+| Hino | 19 | 1 | 18 |
+| Fiat | 18 | 0 | 18 |
+| Dodge | 16 | 0 | 16 |
+| Mack | 16 | 0 | 16 |
+| Bedford | 14 | 0 | 14 |
+| Western Star | 12 | 0 | 12 |
+| GMC | 11 | 0 | 11 |
+| International | 11 | 3 | 8 |
+| Mitsubishi Fuso | 10 | 0 | 10 |
+| Foton | 9 | 1 | 8 |
+| Freightliner | 9 | 0 | 9 |
+| Урал | 8 | 0 | 8 |
+| HOWO | 7 | 1 | 6 |
+| Shacman | 7 | 4 | 3 |
+| Demag | 7 | 0 | 7 |
+| JCB | 7 | 0 | 7 |
+| Nissan | 7 | 0 | 7 |
+| Scania-Vabis | 7 | 0 | 7 |
+| Sisu | 7 | 0 | 7 |
+| Volkswagen | 7 | 0 | 7 |
+| FAW | 6 | 1 | 5 |
+| Ram | 6 | 0 | 6 |
+| Toyota | 6 | 0 | 6 |
+| JAC | 5 | 1 | 4 |
+| Leyland Daf | 5 | 0 | 5 |
+| Liebherr | 5 | 0 | 5 |
+| Ud | 5 | 0 | 5 |
+| МАЗ | 4 | 1 | 3 |
+| Dongfeng | 4 | 1 | 3 |
+| Land Rover | 4 | 0 | 4 |
+| Leyland | 4 | 0 | 4 |
+| Spierings | 4 | 0 | 4 |
+| Tadano | 4 | 0 | 4 |
+| Terberg | 4 | 0 | 4 |
+| Daimlerchrysler | 3 | 0 | 3 |
+| Foden | 3 | 0 | 3 |
+| Ginaf | 3 | 0 | 3 |
+| Hummer | 3 | 0 | 3 |
+| Hyundai | 3 | 0 | 3 |
+| Mecalac | 3 | 0 | 3 |
+| Peugeot | 3 | 0 | 3 |
+| Sterling | 3 | 0 | 3 |
+| Stx | 3 | 0 | 3 |
+| Terex | 3 | 0 | 3 |
+| Wacker Neuson | 3 | 0 | 3 |
+| Zil | 3 | 0 | 3 |
+| SITRAK | 2 | 1 | 1 |
+| Ford Trucks | 2 | 1 | 1 |
+| Austin | 2 | 0 | 2 |
+| Bucher | 2 | 0 | 2 |
+| Caterpillar | 2 | 0 | 2 |
+| Citroën | 2 | 0 | 2 |
+| Daimler | 2 | 0 | 2 |
+| Erf | 2 | 0 | 2 |
+| Krismar | 2 | 0 | 2 |
+| LDV | 2 | 0 | 2 |
+| Monza | 2 | 0 | 2 |
+| Peterbilt | 2 | 0 | 2 |
+| Saxas | 2 | 0 | 2 |
+| Schwing | 2 | 0 | 2 |
+| Sinotruk | 2 | 0 | 2 |
+| Steyr | 2 | 0 | 2 |
+| Tatra | 2 | 0 | 2 |
+| Agrale | 1 | 0 | 1 |
+| Albach | 1 | 0 | 1 |
+| Alexander Dennis | 1 | 0 | 1 |
+| Am General | 1 | 0 | 1 |
+| BMC | 1 | 0 | 1 |
+| BYD | 1 | 0 | 1 |
+| Chrysler | 1 | 0 | 1 |
+| De Soto | 1 | 0 | 1 |
+| Dennis Eagle | 1 | 0 | 1 |
+| Eder Gmbh | 1 | 0 | 1 |
+| Etalmobil | 1 | 0 | 1 |
+| Faun | 1 | 0 | 1 |
+| Faun Umwelttechnik | 1 | 0 | 1 |
+| Fordson | 1 | 0 | 1 |
+| Grove | 1 | 0 | 1 |
+| Haller Benelux | 1 | 0 | 1 |
+| Hanomag | 1 | 0 | 1 |
+| Hydrema | 1 | 0 | 1 |
+| Lamar | 1 | 0 | 1 |
+| Lincoln | 1 | 0 | 1 |
+| Magirus-Deutz | 1 | 0 | 1 |
+| Maxus | 1 | 0 | 1 |
+| Mazda | 1 | 0 | 1 |
+| Mitsubishi | 1 | 0 | 1 |
+| Multicar | 1 | 0 | 1 |
+| Opel | 1 | 0 | 1 |
+| P & H | 1 | 0 | 1 |
+| Pegaso | 1 | 0 | 1 |
+| Sany | 1 | 0 | 1 |
+| Saurer | 1 | 0 | 1 |
+| Schmidt | 1 | 0 | 1 |
+| Setra | 1 | 0 | 1 |
+| Spier | 1 | 0 | 1 |
+| Tadano Faun | 1 | 0 | 1 |
+| Tesla | 1 | 0 | 1 |
+| Thwaites | 1 | 0 | 1 |
+| Tsd | 1 | 0 | 1 |
+| Vauxhall | 1 | 0 | 1 |
+| Volta Trucks | 1 | 0 | 1 |
+| Wecon | 1 | 0 | 1 |
+| White | 1 | 0 | 1 |
+| Wvt | 1 | 0 | 1 |
+| Xcmg | 1 | 0 | 1 |
+| Yaxing | 1 | 0 | 1 |
+| Zoeller-Kipper | 1 | 0 | 1 |

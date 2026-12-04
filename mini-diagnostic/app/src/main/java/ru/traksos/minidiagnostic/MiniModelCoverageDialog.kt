@@ -14,38 +14,66 @@ import androidx.compose.ui.unit.dp
 @Composable
 internal fun MiniModelCoverageDialog(kind:VehicleKind,maker:String?,model:String?,onClose:()->Unit){
     val all=remember{MiniModelCoverageIndex.allTrucks()}
-    val selected=remember(maker,model){if(kind==VehicleKind.TRUCK && maker!=null && model!=null)MiniModelCoverageIndex.forTruck(maker,model) else null}
+    val selected=remember(kind,maker,model){if(kind==VehicleKind.TRUCK && maker!=null && model!=null)MiniModelCoverageIndex.forTruck(maker,model) else null}
     var onlyGaps by remember{mutableStateOf(true)}
     var search by remember{mutableStateOf(maker.orEmpty())}
+    var opened by remember{mutableStateOf<Pair<String,String>?>(null)}
     val rows=remember(all,search,onlyGaps){all.filter{(!onlyGaps||!it.hasLinkedEvidence)&&miniSelectionMatches(it.maker+" "+it.model,search)}}
     AlertDialog(onDismissRequest=onClose,title={Text("Покрытие данных по моделям")},text={
-        Column(Modifier.fillMaxWidth(),verticalArrangement=Arrangement.spacedBy(8.dp)){
+        LazyColumn(Modifier.fillMaxWidth().heightIn(max=450.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
             if(kind==VehicleKind.TRAILER){
-                Text(listOfNotNull(maker,model).joinToString(" · ").ifBlank{"Прицеп не выбран"})
-                Text("Модельный каталог: "+MiniTrailerModelCatalog.count+" позиций. Системы ABS/EBS выбираются отдельно по шильдику; точной привязки к прицепу пока нет.")
-                Text("Коды, параметры, разъёмы, схемы и физическая связь: для конкретной комплектации не индексированы. Справочник систем прицепов доступен отдельно.")
+                item{
+                    Text(listOfNotNull(maker,model).joinToString(" · ").ifBlank{"Прицеп не выбран"})
+                    Text("Модельный каталог: "+MiniTrailerModelCatalog.count+" позиций. ABS/EBS выбирается по шильдику; точной привязки к прицепу пока нет.")
+                    Text("Системы прицепов: "+CoverageRoadmap.targets.size+" · со связанным справочником: "+CoverageRoadmap.targets.count{ReferenceSelection.forTarget(it.id).isNotEmpty()})
+                    Text("Нет связи между моделью полуприцепа и конкретным блоком. Ниже — самостоятельный реестр систем.")
+                }
+                items(CoverageRoadmap.targets){target->
+                    Text(target.maker+" · "+target.model,style=MaterialTheme.typography.titleSmall)
+                    val editions=ReferenceSelection.forTarget(target.id)
+                    Text(if(editions.isEmpty())"Нет привязанной редакции кодов в индексе" else "Редакций справочников: "+editions.size)
+                    editions.forEach{Text(it.title,style=MaterialTheme.typography.bodySmall)}
+                    HorizontalDivider()
+                }
             }else{
-                Text("Грузовые позиции: "+all.size+" · есть привязанные сведения: "+all.count{it.hasLinkedEvidence}+" · без привязки: "+all.count{!it.hasLinkedEvidence})
-                selected?.let{row->
-                    Text(row.maker+" · "+row.model,style=MaterialTheme.typography.titleSmall)
-                    Text("Названия блоков: "+row.blockNames+" · силовые агрегаты: "+row.powertrainNames+" · наблюдения кодов: "+row.scopedCodeObservations)
-                    Text("Общие сведения по марке (не по модели): "+row.manufacturerOnly)
-                    Text("Параметры, распиновки, схемы и точные профили: не индексированы по комплектации; реальная связь не подтверждена.")
-                }
-                OutlinedTextField(search,{search=it.take(100)},label={Text("Марка или модель")},singleLine=true,modifier=Modifier.fillMaxWidth())
-                Row{Checkbox(onlyGaps,{onlyGaps=it});Text("Только без привязанных сведений")}
-                Text("Найдено: "+rows.size)
-                LazyColumn(Modifier.heightIn(max=220.dp),verticalArrangement=Arrangement.spacedBy(6.dp)){
-                    items(rows){row->
+                item{
+                    Text("Грузовые позиции: "+all.size+" · есть привязанные сведения: "+all.count{it.hasLinkedEvidence}+" · без привязки: "+all.count{!it.hasLinkedEvidence})
+                    selected?.let{row->
                         Text(row.maker+" · "+row.model,style=MaterialTheme.typography.titleSmall)
-                        Text("Блоки "+row.blockNames+" · агрегаты "+row.powertrainNames+" · наблюдения DTC "+row.scopedCodeObservations,style=MaterialTheme.typography.bodySmall)
-                        HorizontalDivider()
+                        MiniModelCoverageDetails(row)
                     }
+                    OutlinedTextField(search,{search=it.take(100)},label={Text("Марка или модель")},singleLine=true,modifier=Modifier.fillMaxWidth())
+                    Row{Checkbox(onlyGaps,{onlyGaps=it});Text("Только без привязанных сведений")}
+                    Text("Найдено: "+rows.size)
+                    Text("Ноль = нет прямой связи в индексе. Справочник блока может существовать отдельно.",style=MaterialTheme.typography.bodySmall)
                 }
-                Text("Ноль означает отсутствие точной привязки в этом индексе, а не отсутствие справочника блока. Данные не разрешают передачу команд.",style=MaterialTheme.typography.bodySmall)
+                items(rows){row->
+                    val key=row.maker to row.model
+                    OutlinedButton(onClick={opened=if(opened==key)null else key},modifier=Modifier.fillMaxWidth()){Text(row.maker+" · "+row.model)}
+                    Text("Блоки "+row.blockNames+" · агрегаты "+row.powertrainNames+" · коды "+(row.scopedManualCodes+row.scopedCodeObservations),style=MaterialTheme.typography.bodySmall)
+                    if(opened==key)MiniModelCoverageDetails(row)
+                    HorizontalDivider()
+                }
             }
         }
     },confirmButton={TextButton(onClick=onClose){Text("Закрыть")}})
+}
+
+@Composable
+private fun MiniModelCoverageDetails(row:MiniModelCoverage){
+    Text("Названия блоков: "+row.blockNames+" · силовые агрегаты: "+row.powertrainNames)
+    Text("Наблюдения из отчётов: "+row.scopedCodeObservations+" · коды из ограниченных справочников: "+row.scopedManualCodes)
+    Text("Общие ссылки по марке (не по модели): "+row.manufacturerOnly)
+    TruckSystem.entries.filter{it!=TruckSystem.UNKNOWN}.forEach{system->
+        val refs=row.named.filter{it.system==system}
+        Text(system.title+": "+if(refs.isEmpty())"нет привязанных названий" else refs.joinToString{it.name},style=MaterialTheme.typography.bodySmall)
+    }
+    if(row.kamazNamed.isNotEmpty())Text("Дополнительные кандидаты КАМАЗ: "+row.kamazNamed.joinToString(),style=MaterialTheme.typography.bodySmall)
+    row.scopedCodes.forEach{code->
+        Text(code.title+" · "+code.count,style=MaterialTheme.typography.titleSmall)
+        Text(code.scope,style=MaterialTheme.typography.bodySmall)
+    }
+    Text("Параметры, распиновки, схемы и точные профили не индексированы по комплектации; реальная связь не подтверждена.",style=MaterialTheme.typography.bodySmall)
 }
 
 @Composable

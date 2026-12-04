@@ -28,6 +28,12 @@ class MiniAllModelsCoverageTest {
         assertTrue(MiniModelCoverageIndex.forTruck("КамАЗ","54901").blockNames>0)
         assertTrue(MiniModelCoverageIndex.forTruck("DAF","XF 105").scopedCodeObservations>0)
         assertEquals(0,MiniModelCoverageIndex.forTruck("DAF","XF").scopedCodeObservations)
+        assertTrue(MiniModelCoverageIndex.forTruck("Mercedes-Benz","Axor").scopedManualCodes>0)
+        assertTrue(MiniModelCoverageIndex.forTruck("DAF","CF65").scopedManualCodes>0)
+        assertEquals(0,MiniModelCoverageIndex.forTruck("DAF","CF").scopedManualCodes)
+        assertTrue(MiniModelCoverageIndex.forTruck("Volvo","VN").scopedManualCodes>0)
+        assertTrue(MiniModelCoverageIndex.forTruck("International","Prostar").scopedManualCodes>0)
+        assertEquals(45,MiniModelCoverageIndex.allTrucks().count{it.hasLinkedEvidence})
         assertTrue(MiniModelCoverageIndex.allTrucks().none{it.liveVerified})
     }
     @Test fun trailerModelsDoNotEstablishEcuSupport(){

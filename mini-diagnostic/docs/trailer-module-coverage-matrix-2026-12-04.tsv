@@ -1,0 +1,39 @@
+id	maker	module	linked_display_editions	live_autocom
+zf-tebs-c	WABCO / ZF	TEBS C	not_linked	not_verified
+zf-tebs-d	WABCO / ZF	TEBS D	WABCO_D;WABCO_D_SYSTEM;WABCO_D_READER	not_verified
+zf-tebs-e	WABCO / ZF	TEBS E	WABCO_E;WABCO_E_SYSTEM;WABCO_E_HUMBAUR;WABCO_E_OEM_EXACT;WABCO_E_READER	not_verified
+zf-iebs	WABCO / ZF	iEBS	not_linked	not_verified
+zf-vario-c	WABCO / ZF	Vario C	not_linked	not_verified
+zf-vcs	WABCO / ZF	VCS I	not_linked	not_verified
+zf-vcs-ii	WABCO / ZF	VCS II	WABCO_VCS2_READER	not_verified
+zf-tcs-i	WABCO / ZF	TCS I	not_linked	not_verified
+zf-tcs-ii	WABCO / ZF	TCS II	not_linked	not_verified
+kb-tebs4	Knorr-Bremse	TEBS4	KNORR_TEBS4	not_verified
+kb-g20	Knorr-Bremse	TEBS G2.0	not_linked	not_verified
+kb-g21	Knorr-Bremse	TEBS G2.1	not_linked	not_verified
+kb-g22	Knorr-Bremse	TEBS G2.2	KNORR_G22_PRESSURE	not_verified
+kb-itebs-x	Knorr-Bremse	iTEBS X	not_linked	not_verified
+kb-a18	Knorr-Bremse	A18	not_linked	not_verified
+kb-kb3ta	Knorr-Bremse	KB3-TA	not_linked	not_verified
+kb-kb4ta	Knorr-Bremse	KB4-TA	not_linked	not_verified
+kb-kb4ta-d	Knorr-Bremse	KB4-TA D	not_linked	not_verified
+haldex-eb1	Haldex	EB+ Gen1	HALDEX_GEN1_2005	not_verified
+haldex-eb2	Haldex	EB+ Gen2	HALDEX_GEN2_INFO1	not_verified
+haldex-eb3	Haldex	EB+ Gen3	HALDEX_GEN3_INFO1;HALDEX_GEN3_DIAG	not_verified
+haldex-eb4	Haldex	EB+ 4.0	HALDEX_EB4_DIAG_EXAMPLE	not_verified
+haldex-uabs	Haldex	U-ABS	HALDEX_UABS_INFO2	not_verified
+haldex-abs4	Haldex	ABS 4.0	not_linked	not_verified
+haldex-modal	Haldex	MODAL	HALDEX_MODAL_MODULAR	not_verified
+haldex-modular	Haldex	MODULAR	HALDEX_MODAL_MODULAR	not_verified
+haldex-mgx	Haldex	MGX	not_linked	not_verified
+vie-tebs	VIE / ТСР	TEBS (CAN 24 variants)	VIE_101	not_verified
+vie-tebs-subsystem	VIE / ТСР	TEBS without CAN 24 module	VIE_101	not_verified
+kormee-research	Ruili KORMEE	TEBS (exact ECU model pending)	not_linked	not_verified
+sorl-research	SORL	Trailer TEBS (35682030050 — supplier catalog)	not_linked	not_verified
+sorl-trailer-abs	SORL	Trailer ABS / TABS+RSS (tester 36302900020)	SORL_ABS_TESTER_36302900020	not_verified
+ekran-ebp	Экран (Беларусь)	АБС-П, ЭБП	not_linked	not_verified
+ekran-ebpv	Экран (Беларусь)	ЭБП-В АДЮИ.453633.024	not_linked	not_verified
+bendix-tabs6	Bendix	TABS-6 Standard/Premium	not_linked	not_verified
+bendix-adv-single	Bendix	TABS-6 Advanced Single-Channel	BENDIX_ADV_SINGLE	not_verified
+bendix-adv-mc2	Bendix	TABS-6 Advanced MC Gen2	BENDIX_ADV_MC2	not_verified
+haldex-plc	Haldex	PLC Select / PLC Plus	not_linked	not_verified
