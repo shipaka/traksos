@@ -25,14 +25,14 @@ internal enum class MiniBluetoothHealth {
 internal enum class MiniConnectionTone { NEUTRAL, WORKING, OPEN, ERROR }
 internal data class MiniConnectionUi(
     val adapter:String,val link:String,val ecu:String,val hint:String,
-    val tone:MiniConnectionTone,val details:String="",val historical:Boolean=false
+    val tone:MiniConnectionTone,val details:String="",val historical:Boolean=false,val retainedLink:Boolean=false
 )
 internal object MiniConnectionStatus {
     // A previous bench result is evidence, never an open connection.
     // No persistent real ECU session exists in this build.
     fun derive(adapter:MiniAdapterKind?, health:MiniBluetoothHealth, selected:Boolean,
         bench:MiniBenchState, probing:Boolean, sppOpened:Boolean,
-        detail:String, journalWarning:String, demo:Boolean=false):MiniConnectionUi {
+        detail:String, journalWarning:String, demo:Boolean=false, retainedLink:Boolean=false):MiniConnectionUi {
         val name=adapter?.title ?: "Адаптер не выбран"
         val ecu=if(demo)"ЭБУ: нет связи · ДЕМО" else "ЭБУ: не подключён"
         val failure=when(health){
@@ -46,6 +46,8 @@ internal object MiniConnectionStatus {
             MiniConnectionUi(name,link,ecu,hint,tone,detail,historical)
         if(failure!=null)return ui("Не подключён",failure,MiniConnectionTone.ERROR)
         if(health==MiniBluetoothHealth.UNKNOWN)return ui("Не подтверждён","Проверяем состояние Bluetooth",MiniConnectionTone.NEUTRAL)
+        if(retainedLink && !probing && sppOpened && selected && adapter==MiniAdapterKind.AUTOCOM && bench.result?.outcome==MiniBenchOutcome.SPP_CONNECTED)
+            return ui("Bluetooth подключён",if(journalWarning.isNotBlank())journalWarning else "Канал открыт · ЭБУ не подключён",MiniConnectionTone.OPEN).copy(retainedLink=true)
         if(probing && adapter==MiniAdapterKind.AUTOCOM && sppOpened)
             return ui("SPP открыт · проверка","Связь с ЭБУ не установлена",MiniConnectionTone.OPEN)
         if(probing || bench.phase==MiniBenchPhase.RUNNING)
@@ -69,10 +71,12 @@ internal object MiniConnectionStatus {
 // in the explicitly opened research section, not in every screen header.
 internal fun MiniConnectionUi.clientView():MiniConnectionUi {
     val shortLink=when{
+        retainedLink -> "Bluetooth подключён"
         tone==MiniConnectionTone.OPEN || tone==MiniConnectionTone.WORKING -> "Проверка связи"
         else -> "Не подключён"
     }
     val shortHint=when{
+        retainedLink -> hint
         tone==MiniConnectionTone.ERROR && hint.contains("журнал",ignoreCase=true) -> "Не удалось сохранить журнал. Откройте историю."
         tone==MiniConnectionTone.ERROR && hint in listOf("Bluetooth выключен","Нет разрешения Bluetooth","Bluetooth недоступен","Сопряжение потеряно") -> hint
         tone==MiniConnectionTone.ERROR -> "Проверьте питание адаптера и Bluetooth"
@@ -87,7 +91,7 @@ internal fun MiniConnectionUi.clientView():MiniConnectionUi {
 // probe or historical result never becomes an established ECU session.
 internal data class MiniCompactConnectionLabels(val adapter:String,val ecu:String)
 internal fun MiniConnectionUi.compactLabels():MiniCompactConnectionLabels {
-    val adapterState=when(tone){
+    val adapterState=if(retainedLink) "Подключён" else when(tone){
         MiniConnectionTone.WORKING,MiniConnectionTone.OPEN -> "Проверка связи"
         MiniConnectionTone.ERROR -> "Нет связи"
         MiniConnectionTone.NEUTRAL -> "Не подключён"
@@ -160,7 +164,7 @@ internal fun MiniConnectionBanner(ui:MiniConnectionUi,onDetails:(()->Unit)?=null
                     modifier=Modifier.fillMaxWidth().padding(start=16.dp,end=16.dp,bottom=8.dp),
                     color=MaterialTheme.colorScheme.error,style=MaterialTheme.typography.labelSmall,
                     textAlign=TextAlign.Start)
-                if(ui.tone==MiniConnectionTone.WORKING||ui.tone==MiniConnectionTone.OPEN)
+                if(ui.tone==MiniConnectionTone.WORKING||(ui.tone==MiniConnectionTone.OPEN&&!ui.retainedLink))
                     MiniLoadingLine()
             }
             }
