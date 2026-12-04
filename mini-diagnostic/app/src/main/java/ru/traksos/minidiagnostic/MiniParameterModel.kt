@@ -24,6 +24,7 @@ internal object MiniParameterCatalog {
             graph("fuel_pump_intake_abs","Вход насоса · абсолютное давление","бар","fuel_pump_intake_abs" to "Абсолютное"),
             graph("fuel_filter_delta","Перепад на топливном фильтре","бар","fuel_filter_delta" to "Перепад","fuel_filter_suction_delta" to "Перепад на стороне всасывания"),
             graph("boost_gauge","Наддув · избыточное давление","кПа","boost_gauge" to "Фактическое"),
+            graph("manifold_abs","Впускной коллектор · абсолютное давление (SPN 3563)","кПа","manifold_abs" to "Абсолютное"),
             graph("manifold_temp","Температура во впускном коллекторе","°C","manifold_temp" to "В коллекторе"),
             graph("air_filter_delta","Перепад на воздушном фильтре","кПа","air_filter_delta" to "Перепад"),
             graph("fuel_rate","Расход топлива","л/ч","fuel_rate" to "Текущий расход"),
@@ -45,10 +46,12 @@ internal object MiniParameterCatalog {
         MiniParameterGroup("Педали, клавиши и переключатели",listOf(
             graph("pedal","Положение педали","%","pedal" to "Педаль акселератора"),
             graph("pedal_switches","Концевики педалей","0/1","brake_switch" to "Тормоз","clutch_switch" to "Сцепление"),
-            graph("driver_switches","Клавиши управления","0/1","cruise_switch" to "Круиз-контроль","pto_switch" to "Кнопка КОМ")
+            graph("driver_switches","Клавиши управления","0/1","cruise_switch" to "Круиз-контроль","pto_switch" to "Кнопка КОМ"),
+            graph("cruise_active","Круиз-контроль · состояние","0/1","cruise_active" to "Активен")
         )),
         MiniParameterGroup("Нагрузка и питание",listOf(
             graph("load","Нагрузка двигателя","%","engine_load" to "Нагрузка"),
+            graph("engine_torque","Крутящий момент относительно опорного","%","engine_torque_percent" to "Фактический"),
             graph("voltage","Питание ЭБУ","В","ecu_voltage" to "Напряжение")
         )),
         MiniParameterGroup("EGR и выпуск",listOf(
@@ -58,7 +61,11 @@ internal object MiniParameterCatalog {
     )
     private val brakes=listOf(MiniParameterGroup("Тормоза и скорость",listOf(
         graph("wheel_speed","Скорости колёс","км/ч","wheel_fl" to "Переднее левое","wheel_fr" to "Переднее правое","wheel_rl" to "Заднее левое","wheel_rr" to "Заднее правое"),
-        graph("brake_pressure","Пневматическое давление","бар","brake_supply" to "Питание","brake_requested" to "Запрошенное","brake_actual" to "Фактическое")
+        graph("brake_pressure","Пневматическое давление","бар","brake_supply" to "Питание","brake_requested" to "Запрошенное","brake_actual" to "Фактическое"),
+        graph("brake_circuits","Давление в рабочих контурах / ресиверах","бар","brake_air1" to "Контур 1","brake_air2" to "Контур 2"),
+        graph("brake_pedal","Положение тормозной педали","%","brake_pedal" to "Положение"),
+        graph("vehicle_speed","Расчётная скорость автомобиля","км/ч","vehicle_speed" to "Скорость"),
+        graph("parking_brake","Стояночный тормоз","0/1","parking_brake" to "Включён")
     )))
     private val suspension=listOf(MiniParameterGroup("Пневмоподвеска",listOf(
         graph("height","Высота кузова","мм","height_target" to "Заданная","height_actual" to "Фактическая"),
@@ -68,12 +75,18 @@ internal object MiniParameterCatalog {
         graph("dpf_pressure","Перепад давления DPF","кПа","dpf_delta" to "Перепад давления"),
         graph("scr_temp","Температуры выхлопа","°C","scr_in_temp" to "Перед SCR","scr_out_temp" to "После SCR"),
         graph("nox","NOx","ppm","nox_in" to "До SCR","nox_out" to "После SCR"),
-        graph("urea_pressure","Давление AdBlue","бар","urea_target" to "Заданное","urea_actual" to "Фактическое")
+        graph("urea_pressure","Давление AdBlue","бар","urea_target" to "Заданное","urea_actual" to "Фактическое"),
+        graph("def_level","Уровень AdBlue","%","def_level" to "Уровень"),
+        graph("def_temp","Температура AdBlue","°C","def_temp" to "В баке"),
+        graph("dpf_load","Загрузка DPF по расчёту ЭБУ","%","dpf_soot" to "Сажа","dpf_ash" to "Зола"),
+        graph("at1_nox","NOx · вход и выход системы нейтрализации","ppm","at1_nox_in" to "Вход · SPN 3216","at1_nox_out" to "Выход · SPN 3226")
     )))
     private val transmission=listOf(MiniParameterGroup("КПП и сцепление",listOf(
         graph("gearbox_speed","Скорости валов","об/мин","input_speed" to "Первичный","output_speed" to "Выходной"),
         graph("clutch","Положение сцепления","%","clutch_target" to "Заданное","clutch_actual" to "Фактическое"),
-        graph("gearbox_temp","Температура масла КПП","°C","gearbox_temp" to "Масло")
+        graph("gearbox_temp","Температура масла КПП","°C","gearbox_temp" to "Масло"),
+        graph("clutch_slip","Проскальзывание сцепления / гидротрансформатора","%","clutch_slip" to "Проскальзывание"),
+        graph("gearbox_ratio","Передаточное отношение КПП","1","gearbox_ratio" to "Фактическое")
     )))
     fun groups(system:TruckSystem):List<MiniParameterGroup> = when(system){
         TruckSystem.ENGINE -> engine
@@ -161,6 +174,12 @@ internal object MiniParameterDemo {
                 "fuel_temp" -> 42+2*wave
                 "intake_temp" -> 25+wave
                 "charge_temp" -> 40+6*wave
+                "gearbox_ratio" -> 3.2+0.1*wave
+                "manifold_abs" -> 160+40*wave
+                "def_temp" -> 20+2*wave
+                "def_level" -> 65+wave
+                "dpf_soot" -> 40+5*wave
+                "dpf_ash" -> 15+wave
                 else -> when {
                     c.id.startsWith("injector_") -> 0.6*sin(t/4+c.id.last().digitToInt())
                     c.unit=="0/1" -> if(sin(t/5+c.id.length)>0)1.0 else 0.0
