@@ -1,0 +1,182 @@
+package ru.traksos.minidiagnostic
+
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import java.util.TimeZone
+import kotlin.math.sin
+
+// Semantic parameter catalogue, not a table of ECU PIDs. Availability and scaling
+// must come from an exact, validated ECU profile, never from vehicle brand alone.
+internal data class MiniChannel(val id:String,val title:String,val unit:String)
+internal data class MiniParameterGraph(val id:String,val title:String,val channels:List<MiniChannel>)
+internal data class MiniParameterGroup(val title:String,val graphs:List<MiniParameterGraph>)
+
+internal object MiniParameterCatalog {
+    private fun graph(id:String,title:String,unit:String,vararg names:Pair<String,String>)=
+        MiniParameterGraph(id,title,names.map{MiniChannel(it.first,it.second,unit)})
+    private val engine=listOf(
+        MiniParameterGroup("Топливо и воздух — главное",listOf(
+            graph("rail","Высокий контур · давление в рампе","бар","rail_target" to "Заданное","rail_actual" to "Фактическое"),
+            graph("low_fuel","Низкий контур · подача топлива","бар","fuel_before_filter" to "До фильтра","fuel_after_filter" to "После фильтра","fuel_supply" to "На входе ТНВД"),
+            graph("boost","Наддув · абсолютное давление","кПа","boost_target" to "Заданное","boost_actual" to "Фактическое"),
+            graph("fuel_delivery","Давление подачи (SPN 94)","бар","fuel_delivery" to "Подача · точка измерения по ЭБУ"),
+            graph("fuel_pump_intake_abs","Вход насоса · абсолютное давление","бар","fuel_pump_intake_abs" to "Абсолютное"),
+            graph("fuel_filter_delta","Перепад на топливном фильтре","бар","fuel_filter_delta" to "Перепад","fuel_filter_suction_delta" to "Перепад на стороне всасывания"),
+            graph("boost_gauge","Наддув · избыточное давление","кПа","boost_gauge" to "Фактическое"),
+            graph("manifold_temp","Температура во впускном коллекторе","°C","manifold_temp" to "В коллекторе"),
+            graph("air_filter_delta","Перепад на воздушном фильтре","кПа","air_filter_delta" to "Перепад"),
+            graph("fuel_rate","Расход топлива","л/ч","fuel_rate" to "Текущий расход"),
+            graph("rpm","Обороты двигателя","об/мин","rpm" to "Обороты"),
+            graph("air_mass","Массовый расход воздуха","г/с","air_target" to "Заданный","air_actual" to "Фактический"),
+            graph("ambient","Атмосферное давление","кПа","barometric" to "Атмосферное"),
+            graph("fuel_temp","Температура топлива","°C","fuel_temp" to "Топливо"),
+            graph("intake_temp","Температура воздуха","°C","intake_temp" to "На впуске","charge_temp" to "После интеркулера"),
+            graph("fuel_control","Управление топливной системой","%","fuel_metering" to "Дозирующий клапан","rail_control" to "Регулятор давления"),
+            graph("injection","Количество впрыска","мг/цикл","injection_target" to "Заданное","injection_actual" to "Фактическое"),
+            graph("injector_balance","Коррекции форсунок · пример 6 цилиндров","мг/цикл",
+                *Array(6){("injector_"+(it+1)) to ("Цилиндр "+(it+1))}),
+            graph("turbo","Управление турбиной","%","turbo_target" to "Заданное положение","turbo_actual" to "Фактическое положение")
+        )),
+        MiniParameterGroup("Температуры и смазка",listOf(
+            graph("cooling","Температура двигателя","°C","coolant" to "Охлаждающая жидкость","oil_temp" to "Масло"),
+            graph("oil_pressure","Давление масла","бар","oil_pressure" to "Фактическое")
+        )),
+        MiniParameterGroup("Педали, клавиши и переключатели",listOf(
+            graph("pedal","Положение педали","%","pedal" to "Педаль акселератора"),
+            graph("pedal_switches","Концевики педалей","0/1","brake_switch" to "Тормоз","clutch_switch" to "Сцепление"),
+            graph("driver_switches","Клавиши управления","0/1","cruise_switch" to "Круиз-контроль","pto_switch" to "Кнопка КОМ")
+        )),
+        MiniParameterGroup("Нагрузка и питание",listOf(
+            graph("load","Нагрузка двигателя","%","engine_load" to "Нагрузка"),
+            graph("voltage","Питание ЭБУ","В","ecu_voltage" to "Напряжение")
+        )),
+        MiniParameterGroup("EGR и выпуск",listOf(
+            graph("egr","Клапан EGR","%","egr_target" to "Заданное","egr_actual" to "Фактическое"),
+            graph("exhaust","Температуры выпуска","°C","exhaust_temp" to "Перед турбиной","dpf_temp" to "Перед DPF")
+        ))
+    )
+    private val brakes=listOf(MiniParameterGroup("Тормоза и скорость",listOf(
+        graph("wheel_speed","Скорости колёс","км/ч","wheel_fl" to "Переднее левое","wheel_fr" to "Переднее правое","wheel_rl" to "Заднее левое","wheel_rr" to "Заднее правое"),
+        graph("brake_pressure","Пневматическое давление","бар","brake_supply" to "Питание","brake_requested" to "Запрошенное","brake_actual" to "Фактическое")
+    )))
+    private val suspension=listOf(MiniParameterGroup("Пневмоподвеска",listOf(
+        graph("height","Высота кузова","мм","height_target" to "Заданная","height_actual" to "Фактическая"),
+        graph("bellows","Давление в пневмобаллонах","бар","bellows_left" to "Слева","bellows_right" to "Справа")
+    )))
+    private val exhaust=listOf(MiniParameterGroup("SCR / DPF",listOf(
+        graph("dpf_pressure","Перепад давления DPF","кПа","dpf_delta" to "Перепад давления"),
+        graph("scr_temp","Температуры выхлопа","°C","scr_in_temp" to "Перед SCR","scr_out_temp" to "После SCR"),
+        graph("nox","NOx","ppm","nox_in" to "До SCR","nox_out" to "После SCR"),
+        graph("urea_pressure","Давление AdBlue","бар","urea_target" to "Заданное","urea_actual" to "Фактическое")
+    )))
+    private val transmission=listOf(MiniParameterGroup("КПП и сцепление",listOf(
+        graph("gearbox_speed","Скорости валов","об/мин","input_speed" to "Первичный","output_speed" to "Выходной"),
+        graph("clutch","Положение сцепления","%","clutch_target" to "Заданное","clutch_actual" to "Фактическое"),
+        graph("gearbox_temp","Температура масла КПП","°C","gearbox_temp" to "Масло")
+    )))
+    fun groups(system:TruckSystem):List<MiniParameterGroup> = when(system){
+        TruckSystem.ENGINE -> engine
+        TruckSystem.BRAKES -> brakes
+        TruckSystem.SUSPENSION -> suspension
+        TruckSystem.AFTERTREATMENT -> exhaust
+        TruckSystem.TRANSMISSION -> transmission
+        else -> emptyList()
+    }
+    fun graphs(system:TruckSystem)=groups(system).flatMap{it.graphs}
+}
+
+internal enum class MiniParameterOrigin { DEMO, VERIFIED_ECU }
+internal data class MiniParameterSample(val elapsedMs:Long,val utcMs:Long,val values:Map<String,Double?>,val quality:MiniSampleQuality=MiniSampleQuality.AVAILABLE)
+internal data class MiniParameterRecording(
+    val origin:MiniParameterOrigin,val system:TruckSystem,val channels:List<MiniChannel>,
+    val durationSeconds:Int,val samples:List<MiniParameterSample>,val stoppedEarly:Boolean
+)
+
+// One actual sample per elapsed-second bucket. No backfill and no last-value
+// substitution when the feed is absent. Timestamp is observation time on phone.
+internal class MiniParameterRecorder(
+    private val origin:MiniParameterOrigin,private val system:TruckSystem,
+    val channels:List<MiniChannel>,val durationSeconds:Int
+){
+    init {
+        require(durationSeconds in 1..60)
+        require(channels.isNotEmpty() && channels.size<=64 && channels.map{it.id}.distinct().size==channels.size)
+        val catalog=MiniParameterCatalog.graphs(system).flatMap{it.channels}.associateBy{it.id}
+        require(channels.all{catalog[it.id]==it})
+    }
+    private val rows=mutableListOf<MiniParameterSample>()
+    private var finished=false
+    fun accept(elapsedMs:Long,utcMs:Long,values:Map<String,Double?>,quality:MiniSampleQuality=MiniSampleQuality.AVAILABLE):Boolean {
+        if(finished || elapsedMs !in 0 until durationSeconds*1000L || utcMs<0)return false
+        if(rows.lastOrNull()?.let{elapsedMs/1000<=it.elapsedMs/1000}==true)return false
+        rows.add(MiniParameterSample(elapsedMs,utcMs,channels.associate{c->c.id to MiniParameterContinuity.storedValue(quality,values[c.id])},quality))
+        return true
+    }
+    fun finish(elapsedMs:Long):MiniParameterRecording {
+        check(!finished)
+        finished=true
+        return MiniParameterRecording(origin,system,channels.toList(),durationSeconds,rows.toList(),elapsedMs<durationSeconds*1000L)
+    }
+    fun snapshot()=rows.toList()
+}
+
+internal object MiniParameterCsv {
+    private fun quote(value:String)="\""+value.replace("\"","\"\"")+"\""
+    private fun stamp(ms:Long)=SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'",Locale.ROOT).apply{
+        timeZone=TimeZone.getTimeZone("UTC")
+    }.format(Date(ms))
+    fun encode(r:MiniParameterRecording):String=buildString{
+        // UTF-8 BOM, semicolon separator, dot decimal. Empty value means unavailable.
+        append('\uFEFF')
+        append(listOf("source","system","utc","elapsed_ms","second","planned_seconds","stopped_early","quality")
+            .plus(r.channels.map{it.id+" ["+it.unit+"]"}).joinToString(";"){quote(it)}).append("\r\n")
+        r.samples.forEach{s->
+            append(listOf(r.origin.name,r.system.name,stamp(s.utcMs),s.elapsedMs.toString(),(s.elapsedMs/1000).toString(),
+                r.durationSeconds.toString(),r.stoppedEarly.toString(),s.quality.name)
+                .plus(r.channels.map{MiniParameterContinuity.storedValue(s.quality,s.values[it.id])?.let{v->String.format(Locale.ROOT,"%.4f",v)}.orEmpty()})
+                .joinToString(";"){quote(it)}).append("\r\n")
+        }
+    }
+}
+
+// Explicit synthetic preview only. Never used as fallback for an ECU feed.
+internal object MiniParameterDemo {
+    fun values(channels:List<MiniChannel>,elapsedMs:Long):Map<String,Double?> {
+        val t=elapsedMs/1000.0
+        val wave=sin(t/6.0)
+        return channels.associate{c->
+            val v=when(c.id){
+                "rail_target" -> 850+330*wave
+                "rail_actual" -> 845+320*sin((t-0.8)/6.0)
+                "fuel_before_filter" -> 5.2+0.35*wave
+                "fuel_after_filter" -> 4.9+0.3*wave
+                "fuel_supply" -> 4.7+0.25*wave
+                "boost_target" -> 165+45*wave
+                "boost_actual" -> 162+43*sin((t-1.0)/6.0)
+                "rpm" -> 1200+350*wave
+                "air_target" -> 210+70*wave
+                "air_actual" -> 208+65*sin((t-0.5)/6.0)
+                "barometric" -> 101.2
+                "fuel_temp" -> 42+2*wave
+                "intake_temp" -> 25+wave
+                "charge_temp" -> 40+6*wave
+                else -> when {
+                    c.id.startsWith("injector_") -> 0.6*sin(t/4+c.id.last().digitToInt())
+                    c.unit=="0/1" -> if(sin(t/5+c.id.length)>0)1.0 else 0.0
+                    c.unit=="%" -> 45+20*sin(t/5+c.id.length)
+                    c.unit=="°C" -> 75+3*wave
+                    c.unit=="бар" -> 6+0.6*wave
+                    c.unit=="В" -> 27+0.2*wave
+                    c.unit=="об/мин" -> 900+200*wave
+                    c.unit=="км/ч" -> 35+8*wave
+                    c.unit=="мм" -> 250+4*wave
+                    c.unit=="ppm" -> 75+20*wave
+                    c.unit=="кПа" -> 10+2*wave
+                    else -> 45+8*wave
+                }
+            }
+            c.id to v
+        }
+    }
+}

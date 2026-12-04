@@ -13,7 +13,8 @@
     "seed:sandbox": "tsx src/seedSandbox.ts",
     "import:dtc": "tsx src/ops/importObdex.ts",
     "check:dtc": "tsx src/ops/importObdex.ts --check",
-    "check:mini-reference": "tsx src/ops/checkMiniReferenceSnapshot.ts"
+    "check:mini-reference": "tsx src/ops/checkMiniReferenceSnapshot.ts",
+    "sign:mini-repair": "tsx src/ops/signMiniRepairSnapshot.ts"
   },
   "dependencies": {
     "pg": "^8.13.1",

@@ -1,0 +1,436 @@
+{
+  "schema": 1,
+  "kind": "research_observations_not_import",
+  "source": "https://www.wabco-customercentre.com/catalog/docs/mm0888_web.pdf",
+  "edition": "MM0888 03.2020",
+  "scope": {
+    "make": "WABCO",
+    "ecu": "RSSplus trailer ABS",
+    "variant": "2S/2M or 4S/2M",
+    "region": "North American",
+    "namespace": "displayed SID/FMI; transport unverified"
+  },
+  "status": "candidate",
+  "records": [
+    {
+      "sid": 58,
+      "fmi": 6,
+      "page": 57
+    },
+    {
+      "sid": 59,
+      "fmi": 3,
+      "page": 57
+    },
+    {
+      "sid": 59,
+      "fmi": 4,
+      "page": 57
+    },
+    {
+      "sid": 59,
+      "fmi": 11,
+      "page": 57
+    },
+    {
+      "sid": 59,
+      "fmi": 12,
+      "page": 58
+    },
+    {
+      "sid": 59,
+      "fmi": 15,
+      "page": 58
+    },
+    {
+      "sid": 61,
+      "fmi": 3,
+      "page": 58
+    },
+    {
+      "sid": 61,
+      "fmi": 4,
+      "page": 58
+    },
+    {
+      "sid": 61,
+      "fmi": 5,
+      "page": 58
+    },
+    {
+      "sid": 61,
+      "fmi": 6,
+      "page": 58
+    },
+    {
+      "sid": 61,
+      "fmi": 11,
+      "page": 59
+    },
+    {
+      "sid": 62,
+      "fmi": 0,
+      "page": 59
+    },
+    {
+      "sid": 62,
+      "fmi": 3,
+      "page": 59
+    },
+    {
+      "sid": 62,
+      "fmi": 4,
+      "page": 59
+    },
+    {
+      "sid": 62,
+      "fmi": 11,
+      "page": 59
+    },
+    {
+      "sid": 62,
+      "fmi": 12,
+      "page": 59
+    },
+    {
+      "sid": 62,
+      "fmi": 15,
+      "page": 59
+    },
+    {
+      "sid": 69,
+      "fmi": 2,
+      "page": 60
+    },
+    {
+      "sid": 69,
+      "fmi": 3,
+      "page": 60
+    },
+    {
+      "sid": 69,
+      "fmi": 4,
+      "page": 60
+    },
+    {
+      "sid": 69,
+      "fmi": 12,
+      "page": 60
+    },
+    {
+      "sid": 75,
+      "fmi": 3,
+      "page": 60
+    },
+    {
+      "sid": 75,
+      "fmi": 12,
+      "page": 60
+    },
+    {
+      "sid": 76,
+      "fmi": 14,
+      "page": 60
+    },
+    {
+      "sid": 77,
+      "fmi": 0,
+      "page": 61
+    },
+    {
+      "sid": 77,
+      "fmi": 1,
+      "page": 61
+    },
+    {
+      "sid": 77,
+      "fmi": 3,
+      "page": 61
+    },
+    {
+      "sid": 77,
+      "fmi": 4,
+      "page": 61
+    },
+    {
+      "sid": 77,
+      "fmi": 11,
+      "page": 61
+    },
+    {
+      "sid": 77,
+      "fmi": 12,
+      "page": 61
+    },
+    {
+      "sid": 77,
+      "fmi": 13,
+      "page": 61
+    },
+    {
+      "sid": 78,
+      "fmi": 0,
+      "page": 61
+    },
+    {
+      "sid": 78,
+      "fmi": 1,
+      "page": 62
+    },
+    {
+      "sid": 78,
+      "fmi": 3,
+      "page": 62
+    },
+    {
+      "sid": 78,
+      "fmi": 4,
+      "page": 62
+    },
+    {
+      "sid": 78,
+      "fmi": 5,
+      "page": 62
+    },
+    {
+      "sid": 78,
+      "fmi": 11,
+      "page": 62
+    },
+    {
+      "sid": 78,
+      "fmi": 12,
+      "page": 62
+    },
+    {
+      "sid": 78,
+      "fmi": 13,
+      "page": 62
+    },
+    {
+      "sid": 88,
+      "fmi": 0,
+      "page": 62
+    },
+    {
+      "sid": 88,
+      "fmi": 1,
+      "page": 62
+    },
+    {
+      "sid": 88,
+      "fmi": 2,
+      "page": 63
+    },
+    {
+      "sid": 88,
+      "fmi": 11,
+      "page": 63
+    },
+    {
+      "sid": 88,
+      "fmi": 12,
+      "page": 63
+    },
+    {
+      "sid": 90,
+      "fmi": 3,
+      "page": 63
+    },
+    {
+      "sid": 90,
+      "fmi": 4,
+      "page": 63
+    },
+    {
+      "sid": 90,
+      "fmi": 5,
+      "page": 63
+    },
+    {
+      "sid": 91,
+      "fmi": 3,
+      "page": 64
+    },
+    {
+      "sid": 91,
+      "fmi": 4,
+      "page": 64
+    },
+    {
+      "sid": 91,
+      "fmi": 5,
+      "page": 64
+    },
+    {
+      "sid": 92,
+      "fmi": 3,
+      "page": 64
+    },
+    {
+      "sid": 92,
+      "fmi": 4,
+      "page": 64
+    },
+    {
+      "sid": 92,
+      "fmi": 5,
+      "page": 65
+    },
+    {
+      "sid": 93,
+      "fmi": 3,
+      "page": 65
+    },
+    {
+      "sid": 93,
+      "fmi": 4,
+      "page": 65
+    },
+    {
+      "sid": 93,
+      "fmi": 5,
+      "page": 65
+    },
+    {
+      "sid": 94,
+      "fmi": 3,
+      "page": 65
+    },
+    {
+      "sid": 94,
+      "fmi": 4,
+      "page": 66
+    },
+    {
+      "sid": 94,
+      "fmi": 5,
+      "page": 66
+    },
+    {
+      "sid": 95,
+      "fmi": 3,
+      "page": 66
+    },
+    {
+      "sid": 95,
+      "fmi": 4,
+      "page": 66
+    },
+    {
+      "sid": 95,
+      "fmi": 5,
+      "page": 66
+    },
+    {
+      "sid": 96,
+      "fmi": 3,
+      "page": 67
+    },
+    {
+      "sid": 96,
+      "fmi": 4,
+      "page": 67
+    },
+    {
+      "sid": 96,
+      "fmi": 5,
+      "page": 67
+    },
+    {
+      "sid": 97,
+      "fmi": 3,
+      "page": 67
+    },
+    {
+      "sid": 97,
+      "fmi": 4,
+      "page": 67
+    },
+    {
+      "sid": 97,
+      "fmi": 5,
+      "page": 68
+    },
+    {
+      "sid": 98,
+      "fmi": 3,
+      "page": 68
+    },
+    {
+      "sid": 99,
+      "fmi": 3,
+      "page": 68
+    },
+    {
+      "sid": 99,
+      "fmi": 4,
+      "page": 68
+    },
+    {
+      "sid": 99,
+      "fmi": 11,
+      "page": 68
+    },
+    {
+      "sid": 100,
+      "fmi": 3,
+      "page": 68
+    }
+  ],
+  "groupIndex": [
+    {
+      "sid": [
+        58,
+        59,
+        61,
+        62
+      ],
+      "topic": "Модуляторы: резервирование и давление"
+    },
+    {
+      "sid": [
+        69,
+        75,
+        76
+      ],
+      "topic": "Нагрузка, износ колодок, резервное торможение"
+    },
+    {
+      "sid": [
+        77,
+        78
+      ],
+      "topic": "Измерение давления"
+    },
+    {
+      "sid": [
+        88
+      ],
+      "topic": "Поперечное ускорение"
+    },
+    {
+      "sid": [
+        90,
+        91,
+        92,
+        93,
+        94,
+        95,
+        96,
+        97,
+        98,
+        99,
+        100
+      ],
+      "topic": "GIO и связанные входы/выходы"
+    }
+  ],
+  "warnings": [
+    "Page-linked numeric observations only, no source text or repair procedures reproduced.",
+    "GIO 90–97 correspond to configurable functions 8–1; actual assigned hardware unknown.",
+    "Do not apply generic FMI meanings blindly: 78:11 indicates open circuit here; 62:11 refers to residual pressure.",
+    "Displayed SID/FMI, no inferred MID, on-wire protocol or CDP route.",
+    "No import before rights, applicability and namespace review."
+  ]
+}

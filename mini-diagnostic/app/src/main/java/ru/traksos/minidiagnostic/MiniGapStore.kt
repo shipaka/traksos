@@ -8,22 +8,22 @@ import org.json.JSONObject
 class MiniGapStore(context:Context){
     private val app=context.applicationContext
     private val prefs=context.applicationContext.getSharedPreferences("mini_research_queue_v1",Context.MODE_PRIVATE)
-    fun read():List<MiniGapEntry>{
+    fun read():List<MiniGapEntry> = runCatching{readStrict()}.getOrDefault(emptyList())
+    private fun readStrict():List<MiniGapEntry>{
         val raw=prefs.getString("rows","[]").orEmpty()
-        if(raw.length>250000)return emptyList()
-        return runCatching{
+        require(raw.length<=MAX_LOCAL_CHARS)
+        return run {
             val a=JSONArray(raw)
-            (0 until minOf(a.length(),MiniGapQueue.LIMIT)).mapNotNull{index->
-                runCatching{
+            require(a.length()<=MiniGapQueue.LIMIT)
+            (0 until a.length()).map{index->
                     val o=a.getJSONObject(index)
                     val k=MiniGapKey(VehicleKind.valueOf(o.getString("vehicle")),AutocomRecordedRoute.valueOf(o.getString("route")),
                         AutocomRecordedFormat.valueOf(o.getString("format")),MiniCaptureOrigin.valueOf(o.getString("origin")),
                         MiniGapReason.valueOf(o.getString("reason")),o.getString("maker"),o.getString("part"),
                         o.getString("hw"),o.getString("sw"),MiniGapTokenKind.valueOf(o.getString("tokenKind")),o.getString("token"))
-                    MiniGapEntry(k,o.getLong("first"),o.getLong("last"),o.getInt("count")).takeIf{MiniGapQueue.valid(it)}
-                }.getOrNull()
-            }.distinctBy{it.key}
-        }.getOrDefault(emptyList())
+                    MiniGapEntry(k,o.getLong("first"),o.getLong("last"),o.getInt("count")).also{require(MiniGapQueue.valid(it))}
+            }.also{require(it.map{r->r.key}.distinct().size==it.size)}
+        }
     }
     private fun write(rows:List<MiniGapEntry>,outbox:JSONArray?=null):Boolean{
         val a=JSONArray()
@@ -36,7 +36,7 @@ class MiniGapStore(context:Context){
                 .put("first",r.firstSeen).put("last",r.lastSeen).put("count",r.occurrences))
         }
         val raw=a.toString()
-        if(raw.length>250000)return false
+        if(raw.length>MAX_LOCAL_CHARS)return false
         // Explicit disk result; call from IO dispatcher.
         val edit=prefs.edit().putString("rows",raw)
         if(outbox!=null)edit.putString("outbox",outbox.toString())
@@ -45,7 +45,8 @@ class MiniGapStore(context:Context){
     fun save(key:MiniGapKey):Boolean = saveBatch(listOf(key))
     fun saveBatch(keys:List<MiniGapKey>):Boolean {
         val ok=synchronized(lock){
-            val rows=MiniGapQueue.addBatch(read(),keys,System.currentTimeMillis())?:return@synchronized false
+            val old=runCatching{readStrict()}.getOrNull()?:return@synchronized false
+            val rows=MiniGapQueue.addBatch(old,keys,System.currentTimeMillis())?:return@synchronized false
             if(!prefs.getBoolean("researchEnrolled",false))return@synchronized write(rows)
             val out=runCatching{MiniResearchSync.outbox(app)}.getOrNull()?:return@synchronized false
             val distinct=keys.distinct()
@@ -58,6 +59,9 @@ class MiniGapStore(context:Context){
         if(ok)MiniResearchSync.schedule(app)
         return ok
     }
-    fun remove(key:MiniGapKey):Boolean = synchronized(lock){write(read().filterNot{it.key==key})}
-    companion object{internal val lock=Any()}
+    fun remove(key:MiniGapKey):Boolean = synchronized(lock){
+        val old=runCatching{readStrict()}.getOrNull()?:return@synchronized false
+        write(old.filterNot{it.key==key})
+    }
+    companion object{internal val lock=Any();private const val MAX_LOCAL_CHARS=2_000_000}
 }

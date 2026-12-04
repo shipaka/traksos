@@ -11,3 +11,5 @@ e2e/shots/
 e2e/e2e/
 deploy/.env.sandbox
 deploy/sandbox.env
+
+deploy/mini-pilot-releases/

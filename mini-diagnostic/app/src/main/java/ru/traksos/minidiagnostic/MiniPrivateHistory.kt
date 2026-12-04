@@ -70,6 +70,22 @@ object MiniPrivateHistory {
             MiniAssignedOrder(id,value("number"),value("brand"),value("model"),value("status"))
         }
     }
+    // Explicit, account-bound read only. The server resolves the authorized asset.
+    // No VIN or ECU serial search and no persistent cache of someone else's reports.
+    fun historySummary(c:Context,scope:String,id:String):JSONObject{
+        require(scope in listOf("vehicleId","trailerId","orderId"))
+        require(UUID.fromString(id).toString()==id)
+        val credential=synchronized(lock){prefs(c).getString("key","").orEmpty() to prefs(c).getString("account","").orEmpty()}
+        require(credential.first.isNotEmpty() && credential.second.isNotEmpty())
+        val response=request("/api/mini/history-summary?"+scope+"="+id,credential.first,maxResponse=512000)
+        require(response.optString("accountId")==credential.second)
+        require(response.optString("source")=="MANUAL_IMPORT" && response.optString("identity")=="DECLARED_CONTEXT_ONLY")
+        require(response.getJSONArray("groups").length()<=20)
+        synchronized(lock){
+            require(prefs(c).getString("key","")==credential.first&&prefs(c).getString("account","")==credential.second)
+        }
+        return response
+    }
     fun activate(c:Context,key:String):Boolean {
         if(!key.matches(Regex("[0-9a-f]{64}")))return false
         val r=request("/api/mini/subscription",key)
@@ -90,7 +106,7 @@ object MiniPrivateHistory {
     }
     enum class Saved { QUEUED, NOT_LINKED, EXPIRED, FULL_OR_INVALID }
     fun save(c:Context,id:String,observedAt:Long,kind:VehicleKind,route:AutocomRecordedRoute,format:AutocomRecordedFormat,
-        origin:MiniCaptureOrigin,maker:String,model:String,block:String,part:String,result:AutocomRecordedResult,point:MiniReportPoint?,garageVehicleId:String?=null,diagnosticOrderId:String?=null,garageTrailerId:String?=null):Saved {
+        origin:MiniCaptureOrigin,maker:String,model:String,block:String,part:String,result:AutocomRecordedResult,point:MiniReportPoint?,garageVehicleId:String?=null,diagnosticOrderId:String?=null,garageTrailerId:String?=null,diagnosticEvidence:MiniImportedDmEvidence?=null):Saved {
         val saved=synchronized(lock){
             val p=prefs(c);val account=p.getString("account","").orEmpty()
             if(account.isEmpty())return@synchronized Saved.NOT_LINKED
@@ -107,6 +123,12 @@ object MiniPrivateHistory {
                 .put("details",JSONArray(result.details))
                 .put("location",point?.let{JSONObject().put("lat",it.lat).put("lon",it.lon)
                     .put("capturedAt",it.capturedAt).put("accuracyM",it.accuracyM)}?:JSONObject.NULL)
+            if(diagnosticEvidence!=null){
+                val expected=if(diagnosticEvidence.dm.kind==TruckDmKind.ACTIVE)AutocomRecordedFormat.J1939_DM1 else AutocomRecordedFormat.J1939_DM2
+                if(format!=expected || result.outcome!=AutocomRecordedOutcome.DECODED)return@synchronized Saved.FULL_OR_INVALID
+                val structured=diagnosticEvidence.payload(observedAt,origin,block,part)?:return@synchronized Saved.FULL_OR_INVALID
+                data.put("diagnosticEvidence",structured)
+            }
             if(listOf(garageVehicleId,diagnosticOrderId,garageTrailerId).count{it!=null}>1)return@synchronized Saved.FULL_OR_INVALID
             if(garageTrailerId!=null){
                 if(kind!=VehicleKind.TRAILER||runCatching{UUID.fromString(garageTrailerId)}.isFailure)return@synchronized Saved.FULL_OR_INVALID

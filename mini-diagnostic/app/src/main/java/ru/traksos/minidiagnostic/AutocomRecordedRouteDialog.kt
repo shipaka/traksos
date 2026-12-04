@@ -24,6 +24,7 @@ fun AutocomRecordedRouteDialog(kind: VehicleKind, vehicleLabel: String, onClose:
     var expandedId by remember { mutableStateOf<String?>(null) }
     var origin by remember(kind) { mutableStateOf(MiniCaptureOrigin.UNKNOWN) }
     var saved by remember(kind) { mutableStateOf(false) }
+    var pendingSummary by remember(kind){mutableStateOf<MiniRecordedReport?>(null)}
     var saveMessage by remember(kind) { mutableStateOf("") }
     var route by remember(kind) { mutableStateOf(AutocomRecordedRouter.routes(kind).last()) }
     var format by remember(kind) { mutableStateOf(AutocomRecordedFormat.UNKNOWN) }
@@ -33,12 +34,16 @@ fun AutocomRecordedRouteDialog(kind: VehicleKind, vehicleLabel: String, onClose:
     var privateOpen by remember { mutableStateOf(false) }
     var privateSaved by remember { mutableStateOf(false) }
     var resultTime by remember { mutableLongStateOf(0L) }
+    var autoKeys by remember { mutableStateOf(emptyList<MiniGapKey>()) }
+    var autoSaved by remember { mutableStateOf(false) }
+    var autoMessage by remember { mutableStateOf("") }
     if(privateOpen) result?.let { current ->
         MiniPrivateReportDialog(kind,route,format,origin,current,resultTime,vehicleLabel,
-            onSaved={privateOpen=false;privateSaved=true},onClose={privateOpen=false})
+            onSaved={privateOpen=false;privateSaved=true},onClose={privateOpen=false},
+            diagnosticEvidence=if(current.outcome==AutocomRecordedOutcome.DECODED)MiniImportedDmEvidence.parse(format,input,source) else null)
     }
     var gapsOpen by remember { mutableStateOf(false) }
-    if(gapsOpen) MiniGapDialog(kind,route,format,origin,result?.researchHints.orEmpty()){gapsOpen=false}
+    if(gapsOpen) MiniGapDialog(kind,route,format,origin,if(autoSaved)emptyList() else result?.researchHints.orEmpty()){gapsOpen=false}
     val scope=rememberCoroutineScope()
     var fileBusy by remember { mutableStateOf(false) }
     var fileMessage by remember { mutableStateOf("") }
@@ -66,7 +71,7 @@ fun AutocomRecordedRouteDialog(kind: VehicleKind, vehicleLabel: String, onClose:
             }
         }
     }
-    AlertDialog(onDismissRequest=onClose,title={ Text("Разбор по маршруту") },text={
+    AlertDialog(onDismissRequest={if(!fileBusy)onClose()},title={MiniConnectionDialogTitle("Разбор по маршруту")},text={
         Column(Modifier.heightIn(max=530.dp).verticalScroll(rememberScrollState()),
             verticalArrangement=Arrangement.spacedBy(8.dp)) {
             Text(kind.title + " · " + vehicleLabel)
@@ -82,7 +87,7 @@ fun AutocomRecordedRouteDialog(kind: VehicleKind, vehicleLabel: String, onClose:
                 Text("CAN и K-line — только готовые записи известного формата. Выбор сервисного порта не определяет распиновку или протокол.")
             Text("Происхождение импортируемой записи")
             MiniCaptureOrigin.entries.forEach { option ->
-                TextButton(onClick={origin=option;result=null;saved=false;saveMessage=""}) {
+                TextButton(enabled=!fileBusy,onClick={origin=option;result=null;saved=false;saveMessage=""}) {
                     Text((if(origin==option)"✓ " else "")+option.title)
                 }
             }
@@ -95,13 +100,13 @@ fun AutocomRecordedRouteDialog(kind: VehicleKind, vehicleLabel: String, onClose:
             }
             if(format==AutocomRecordedFormat.J1939_DM1 || format==AutocomRecordedFormat.J1939_DM2) {
                 OutlinedTextField(source,{if(it.length<=3){source=it;result=null}},
-                    label={Text("Адрес источника SA, 0–253")},singleLine=true)
+                    label={Text("Адрес источника SA, 0–253")},singleLine=true,enabled=!fileBusy)
             }
             if(format==AutocomRecordedFormat.UDS_ISOTP || format==AutocomRecordedFormat.CAN_ENVELOPE_UDS || format==AutocomRecordedFormat.CAN_WINDOW_UDS) {
-                OutlinedTextField(source,{if(it.length<=160){source=it;result=null}},label={Text("CAN ID ответов, через запятую")},singleLine=true)
+                OutlinedTextField(source,{if(it.length<=160){source=it;result=null}},label={Text("CAN ID ответов, через запятую")},singleLine=true,enabled=!fileBusy)
             }
             if(format==AutocomRecordedFormat.KWP_TRACE) {
-                OutlinedTextField(source,{if(it.length<=16){source=it;result=null}},label={Text("Адрес тестера и ЭБУ: HEX HEX")},singleLine=true)
+                OutlinedTextField(source,{if(it.length<=16){source=it;result=null}},label={Text("Адрес тестера и ЭБУ: HEX HEX")},singleLine=true,enabled=!fileBusy)
             }
             Text(when(format) {
                 AutocomRecordedFormat.UDS_IDENTITY -> "Готовые UDS PDU: время в мс, заявленный CAN ID ответа (одинаковый в TX/RX), TX или RX, слитный HEX. Один DID из списка F187/F189/F18A/F191–F195. Не VIN и не серийный номер."
@@ -139,8 +144,37 @@ fun AutocomRecordedRouteDialog(kind: VehicleKind, vehicleLabel: String, onClose:
                     }
                 }
             }
-            Button(onClick={result=AutocomRecordedRouter.review(kind,route,format,input,source);resultTime=System.currentTimeMillis();privateSaved=false;saved=false;saveMessage=""},
+            Button(onClick={
+                val selectedRoute=route;val selectedFormat=format;val selectedOrigin=origin;val raw=input;val sa=source
+                fileBusy=true;result=null;autoMessage="";autoKeys=emptyList();autoSaved=false
+                scope.launch{
+                    try{
+                        val review=withContext(Dispatchers.Default){AutocomRecordedRouter.review(kind,selectedRoute,selectedFormat,raw,sa)}
+                        val keys=MiniAutomaticGapJournal.keys(kind,selectedRoute,selectedFormat,selectedOrigin,review.outcome,review.researchHints)
+                        val ok=withContext(Dispatchers.IO){keys.isEmpty()||MiniGapStore(context).saveBatch(keys)}
+                        val observedAt=System.currentTimeMillis()
+                        // DTC-only summaries are saved without a commercial license.
+                        // Identity and arbitrary trace formats retain the existing explicit save.
+                        val autoSummary=if(selectedFormat in setOf(AutocomRecordedFormat.J1939_DM1,AutocomRecordedFormat.J1939_DM2,
+                            AutocomRecordedFormat.J1587,AutocomRecordedFormat.UDS,AutocomRecordedFormat.UDS_ISOTP,AutocomRecordedFormat.J1939_CAPTURE))
+                            MiniReportHistory.fromResult(java.util.UUID.randomUUID().toString(),observedAt,kind,selectedRoute,selectedFormat,selectedOrigin,review) else null
+                        val localSaved=withContext(Dispatchers.IO){autoSummary!=null&&store.save(autoSummary)}
+                        history=withContext(Dispatchers.IO){store.read()}
+                        pendingSummary=autoSummary
+                        result=review;resultTime=observedAt;privateSaved=false;saved=localSaved
+                        saveMessage=if(autoSummary==null)"" else if(localSaved)"Сводка сохранена на телефоне автоматически" else "Не удалось сохранить сводку. Повторите сохранение; старые записи не удалены."
+                        autoKeys=keys;autoSaved=ok;autoMessage=MiniAutomaticGapJournal.message(keys,ok)
+                    }catch(e:CancellationException){throw e}
+                    catch(_:Exception){autoMessage="Разбор или сохранение не выполнены. Повторите."}
+                    finally{fileBusy=false}
+                }
+            },
                 enabled=input.isNotBlank()&&!fileBusy,modifier=Modifier.fillMaxWidth()){Text("Разобрать")}
+            if(autoMessage.isNotEmpty())Text(autoMessage)
+            if(!autoSaved&&autoKeys.isNotEmpty())OutlinedButton(onClick={
+                fileBusy=true;val keys=autoKeys
+                scope.launch{try{autoSaved=withContext(Dispatchers.IO){MiniGapStore(context).saveBatch(keys)};autoMessage=MiniAutomaticGapJournal.message(keys,autoSaved)}finally{fileBusy=false}}
+            },enabled=!fileBusy,modifier=Modifier.fillMaxWidth()){Text("Повторить сохранение журнала")}
             result?.let { r ->
                 Text(when(r.outcome) {
                     AutocomRecordedOutcome.DECODED -> "Ответ разобран; исправность и источник не подтверждены"
@@ -148,16 +182,20 @@ fun AutocomRecordedRouteDialog(kind: VehicleKind, vehicleLabel: String, onClose:
                     AutocomRecordedOutcome.REJECTED -> "Запись отклонена"
                     AutocomRecordedOutcome.UNRECOGNIZED -> "Формат или ответ не определён"
                 })
-                r.details.take(80).forEach { Text(it) }
-                if(r.details.size>80) Text("Остальные данные находятся в исходной записи.")
+                val cards=remember(r,format,input,source){
+                    if(r.outcome==AutocomRecordedOutcome.DECODED)MiniFaultPresentation.route(format,input,source) else emptyList()
+                }
+                MiniImportedFaultCards(cards,r.details)
                 OutlinedButton(onClick={
-                    val ok=runCatching {
-                        store.save(MiniReportHistory.create(java.util.UUID.randomUUID().toString(),
-                            System.currentTimeMillis(),kind,route,format,origin,input,source))
-                    }.getOrDefault(false)
-                    saved=ok;saveMessage=if(ok)"Сводка сохранена" else "Не удалось сохранить сводку"
-                    history=store.read()
-                },enabled=!saved,modifier=Modifier.fillMaxWidth()) { Text("Сохранить сводку в общую историю") }
+                    val summary=pendingSummary?.takeIf{it.createdAt==resultTime&&it.route==route&&it.format==format&&it.origin==origin}
+                        ?: MiniReportHistory.fromResult(java.util.UUID.randomUUID().toString(),resultTime,kind,route,format,origin,r)
+                    pendingSummary=summary;fileBusy=true
+                    scope.launch{try{
+                        val ok=withContext(Dispatchers.IO){store.save(summary)}
+                        saved=ok;saveMessage=if(ok)"Сводка сохранена" else "Не удалось сохранить сводку; старые записи не удалены"
+                        history=withContext(Dispatchers.IO){store.read()}
+                    }finally{fileBusy=false}}
+                },enabled=!saved&&!fileBusy,modifier=Modifier.fillMaxWidth()) { Text("Сохранить сводку в общую историю") }
                 if(saveMessage.isNotEmpty()) Text(saveMessage)
                 OutlinedButton(onClick={privateOpen=true},enabled=!privateSaved,modifier=Modifier.fillMaxWidth()){Text("Сохранить в личном кабинете TrakSOS")}
                 if(privateSaved)Text("Отчёт сохранён в очередь личной истории; будет отправлен при наличии интернета.")
@@ -175,7 +213,7 @@ fun AutocomRecordedRouteDialog(kind: VehicleKind, vehicleLabel: String, onClose:
                     if(expandedId==row.id) {
                         Text(java.text.DateFormat.getDateTimeInstance().format(java.util.Date(row.createdAt)))
                         Text(row.origin.title+" · "+row.route.title)
-                        row.details.forEach { Text(it) }
+                        MiniImportedFaultCards(emptyList(),row.details)
                         if(row.truncated)Text("Сводка сокращена; полный исходный файл не сохранялся.")
                     }
                 }
@@ -183,5 +221,5 @@ fun AutocomRecordedRouteDialog(kind: VehicleKind, vehicleLabel: String, onClose:
             }
             Text("До 30 сводок сохраняются только вручную на телефоне. Не вводите персональные данные. Исходная запись целиком не сохраняется. Никаких запросов к VCI или ЭБУ.")
         }
-    },confirmButton={TextButton(onClick=onClose){Text("Закрыть")}})
+    },confirmButton={TextButton(enabled=!fileBusy,onClick=onClose){Text("Закрыть")}})
 }

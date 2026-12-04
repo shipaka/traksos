@@ -92,6 +92,7 @@ object TruckOfflineReview {
         val lines=input.lineSequence().map { it.trim() }.filter { it.isNotEmpty() }.toList()
         if(lines.isEmpty() || lines.size>512) return invalid("Нужно от 1 до 512 кадров")
         val receiver=TruckJ1939Bam()
+        val directed=TruckJ1939Directed()
         val events=mutableListOf<TruckCaptureEvent>()
         var previous=-1L
         val normalized=mutableListOf<String>()
@@ -107,10 +108,12 @@ object TruckOfflineReview {
             if(bytes.any { !it.matches(Regex("[0-9A-Fa-f]{2}")) }) return bad()
             val payload=bytes.map { it.toInt(16).toByte() }.toByteArray()
             events.addAll(receiver.accept(id,true,true,payload,timestamp))
+            events.addAll(directed.accept(id,payload,timestamp))
             previous=timestamp
             normalized.add(tokens.joinToString(" ").uppercase(Locale.ROOT))
         }
         events.addAll(receiver.finish())
+        events.addAll(directed.finish())
         val details=mutableListOf<String>()
         val hints=linkedSetOf<MiniGapHint>()
         var unknown=0

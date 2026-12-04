@@ -1,0 +1,164 @@
+{
+  "schema": 1,
+  "kind": "research_observations_not_import",
+  "source": "https://www.wabco-customercentre.com/catalog/docs/mm0888_web.pdf",
+  "edition": "MM0888 03.2020",
+  "scope": "RSSplus Electronic Extension Module",
+  "namespace": "displayed OEM fault code, dotted string; not SID/FMI or SPN/FMI",
+  "status": "candidate",
+  "records": [
+    {
+      "code": "33283.03",
+      "page": 107,
+      "component": "GIO17/18",
+      "description": "Повышенное напряжение в LIN-цепи ультразвуковых датчиков.",
+      "reviewHold": false
+    },
+    {
+      "code": "33285.05",
+      "page": 107,
+      "component": "GIO17/18",
+      "description": "Отсутствует датчик или нарушена целостность линии LIN.",
+      "reviewHold": false
+    },
+    {
+      "code": "33289.09",
+      "page": 107,
+      "component": "GIO17/18",
+      "description": "Нарушена связь с ультразвуковыми датчиками по LIN.",
+      "reviewHold": false
+    },
+    {
+      "code": "33299.03",
+      "page": 108,
+      "component": "GIO17/18",
+      "description": "Повышенное напряжение в цепи LIN.",
+      "reviewHold": false
+    },
+    {
+      "code": "33300.04",
+      "page": 108,
+      "component": "GIO17/18",
+      "description": "Замыкание линии LIN на массу.",
+      "reviewHold": false
+    },
+    {
+      "code": "33309.13",
+      "page": 109,
+      "component": "GIO17/18",
+      "description": "Ультразвуковые датчики не сконфигурированы.",
+      "reviewHold": false
+    },
+    {
+      "code": "64003.03",
+      "page": 109,
+      "component": "GIO17/18",
+      "description": "Повышенное напряжение питания ультразвуковых датчиков.",
+      "reviewHold": false
+    },
+    {
+      "code": "64004.04",
+      "page": 109,
+      "component": "GIO17/18",
+      "description": "Недостаточное напряжение питания ультразвуковых датчиков.",
+      "reviewHold": false
+    },
+    {
+      "code": "30740.04",
+      "page": 109,
+      "component": "GIO17/18",
+      "description": "Замыкание цепи питания датчиков на массу.",
+      "reviewHold": false
+    },
+    {
+      "code": "30739.03",
+      "page": 110,
+      "component": "GIO17",
+      "description": "Замыкание цепи питания датчика на 24 В.",
+      "reviewHold": false
+    },
+    {
+      "code": "64786.02",
+      "page": 110,
+      "component": "Параметры",
+      "description": "Некорректная конфигурация параметров.",
+      "reviewHold": false
+    },
+    {
+      "code": "642590.03",
+      "page": 110,
+      "component": "Питание",
+      "description": "Напряжение модуля выше 30 В; номер воспроизведён как напечатан.",
+      "reviewHold": true
+    },
+    {
+      "code": "64260.04",
+      "page": 110,
+      "component": "Питание",
+      "description": "Напряжение модуля ниже 9 В.",
+      "reviewHold": false
+    },
+    {
+      "code": "64275.03",
+      "page": 111,
+      "component": "Питание",
+      "description": "Система контроля движения задним ходом отключена из-за повышенного напряжения.",
+      "reviewHold": false
+    },
+    {
+      "code": "35899.11",
+      "page": 111,
+      "component": "Задние габаритные фонари",
+      "description": "Внутренняя ошибка реле управления габаритными фонарями.",
+      "reviewHold": false
+    },
+    {
+      "code": "38405.05",
+      "page": 112,
+      "component": "Стоп-сигналы",
+      "description": "Нарушена цепь питания стоп-сигнала GIO12.",
+      "reviewHold": false
+    },
+    {
+      "code": "31502.14",
+      "page": 112,
+      "component": "TailGUARD",
+      "description": "Функция отключена во время движения задним ходом.",
+      "reviewHold": false
+    },
+    {
+      "code": "31500.12",
+      "page": 112,
+      "component": "TailGUARD light",
+      "description": "Функция прервана из-за ошибки датчика; возможны внешние помехи.",
+      "reviewHold": false
+    },
+    {
+      "code": "31516.12",
+      "page": 112,
+      "component": "TailGUARD light",
+      "description": "Функция прервана из-за ошибки датчика в расширенной зоне.",
+      "reviewHold": false
+    },
+    {
+      "code": "30724.04",
+      "page": 113,
+      "component": "Ультразвуковой датчик 1 (левый)",
+      "description": "Замыкание кабеля датчика на массу.",
+      "reviewHold": false
+    },
+    {
+      "code": "30979.03",
+      "page": 114,
+      "component": "Ультразвуковой датчик 2 (правый)",
+      "description": "Повышенное напряжение/замыкание; в описании 12 В, в причине 24 В — требует проверки.",
+      "reviewHold": true
+    }
+  ],
+  "warnings": [
+    "Printed 642590.03 retained literally, not normalized to 64259.03.",
+    "30979.03 12V vs 24V source contradiction held.",
+    "Fault thresholds are scoped detection conditions, not universal acceptable voltage.",
+    "No wiring, repair procedures or live route inferred."
+  ]
+}

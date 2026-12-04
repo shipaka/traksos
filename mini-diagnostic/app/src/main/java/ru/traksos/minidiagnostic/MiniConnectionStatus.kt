@@ -1,0 +1,110 @@
+package ru.traksos.minidiagnostic
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+
+internal enum class MiniBluetoothHealth {
+    UNKNOWN, READY, OFF, PERMISSION_REQUIRED, UNSUPPORTED, PAIRING_LOST
+}
+internal enum class MiniConnectionTone { NEUTRAL, WORKING, OPEN, ERROR }
+internal data class MiniConnectionUi(
+    val adapter:String,val link:String,val ecu:String,val hint:String,
+    val tone:MiniConnectionTone,val details:String="",val historical:Boolean=false
+)
+internal object MiniConnectionStatus {
+    // A previous bench result is evidence, never an open connection.
+    // No persistent real ECU session exists in this build.
+    fun derive(adapter:MiniAdapterKind?, health:MiniBluetoothHealth, selected:Boolean,
+        bench:MiniBenchState, probing:Boolean, sppOpened:Boolean,
+        detail:String, journalWarning:String, demo:Boolean=false):MiniConnectionUi {
+        val name=adapter?.title ?: "Адаптер не выбран"
+        val ecu=if(demo)"ЭБУ: нет связи · ДЕМО" else "ЭБУ: не подключён"
+        val failure=when(health){
+            MiniBluetoothHealth.OFF -> "Bluetooth выключен"
+            MiniBluetoothHealth.PERMISSION_REQUIRED -> "Нет разрешения Bluetooth"
+            MiniBluetoothHealth.UNSUPPORTED -> "Bluetooth недоступен"
+            MiniBluetoothHealth.PAIRING_LOST -> "Сопряжение потеряно"
+            else -> null
+        }
+        fun ui(link:String,hint:String,tone:MiniConnectionTone,historical:Boolean=false)=
+            MiniConnectionUi(name,link,ecu,hint,tone,detail,historical)
+        if(failure!=null)return ui("Не подключён",failure,MiniConnectionTone.ERROR)
+        if(health==MiniBluetoothHealth.UNKNOWN)return ui("Не подтверждён","Проверяем состояние Bluetooth",MiniConnectionTone.NEUTRAL)
+        if(probing && adapter==MiniAdapterKind.AUTOCOM && sppOpened)
+            return ui("SPP открыт · проверка","Связь с ЭБУ не установлена",MiniConnectionTone.OPEN)
+        if(probing || bench.phase==MiniBenchPhase.RUNNING)
+            return ui("Проверка соединения…","Ожидание результата",MiniConnectionTone.WORKING)
+        if(bench.result?.outcome==MiniBenchOutcome.FAILED)
+            return ui("Не подключён",detail.lineSequence().firstOrNull{line ->
+                listOf("Истекло время","Ошибка SPP","Ошибка соединения","Не удалось","Разрешение Bluetooth","Сопряжение потеряно","Остановлено:").any{line.startsWith(it)}
+            }?.take(160) ?: "Ошибка последней проверки",MiniConnectionTone.ERROR,true)
+        if(journalWarning.isNotBlank())
+            return ui("Не подключён",journalWarning,MiniConnectionTone.ERROR)
+        if(bench.result?.outcome==MiniBenchOutcome.CANCELLED)
+            return ui("Не подключён","Проверка остановлена",MiniConnectionTone.NEUTRAL,true)
+        if(bench.result!=null)
+            return ui("Не подключён","Последняя проверка завершена · сеанс закрыт",MiniConnectionTone.NEUTRAL,true)
+        if(adapter==MiniAdapterKind.AUTOCOM && !selected)
+            return ui("Не подключён","Выберите сопряжённый адаптер",MiniConnectionTone.NEUTRAL)
+        return ui("Не подключён","Готов к проверке связи",MiniConnectionTone.NEUTRAL)
+    }
+}
+// Customer-facing projection: keep the technical evidence in the journal and
+// in the explicitly opened research section, not in every screen header.
+internal fun MiniConnectionUi.clientView():MiniConnectionUi {
+    val shortLink=when{
+        tone==MiniConnectionTone.OPEN || tone==MiniConnectionTone.WORKING -> "Проверка связи"
+        else -> "Не подключён"
+    }
+    val shortHint=when{
+        tone==MiniConnectionTone.ERROR && hint.contains("журнал",ignoreCase=true) -> "Не удалось сохранить журнал. Откройте историю."
+        tone==MiniConnectionTone.ERROR && hint in listOf("Bluetooth выключен","Нет разрешения Bluetooth","Bluetooth недоступен","Сопряжение потеряно") -> hint
+        tone==MiniConnectionTone.ERROR -> "Проверьте питание адаптера и Bluetooth"
+        tone==MiniConnectionTone.WORKING || tone==MiniConnectionTone.OPEN -> "Проверяем адаптер"
+        historical && hint.contains("завершена") -> "Проверка завершена"
+        else -> "Готов к подключению"
+    }
+    return copy(adapter=if(adapter.contains("ESP32"))"TrakSOS Mini" else if(adapter.contains("Autocom"))"Autocom / Delphi" else adapter,
+        link=shortLink,hint=shortHint,details="")
+}
+internal val LocalMiniConnectionUi=compositionLocalOf<MiniConnectionUi?>{null}
+
+@Composable
+internal fun MiniConnectionBanner(ui:MiniConnectionUi,onDetails:(()->Unit)?=null,compact:Boolean=false){
+    val color=when(ui.tone){
+        MiniConnectionTone.NEUTRAL -> MaterialTheme.colorScheme.onSurfaceVariant
+        MiniConnectionTone.WORKING -> MaterialTheme.colorScheme.primary
+        MiniConnectionTone.OPEN -> Color(0xFF68D5A0)
+        MiniConnectionTone.ERROR -> MaterialTheme.colorScheme.error
+    }
+    Surface(color=MaterialTheme.colorScheme.surface,tonalElevation=2.dp,modifier=Modifier.fillMaxWidth()){
+        Column(Modifier.padding(horizontal=12.dp,vertical=8.dp),verticalArrangement=Arrangement.spacedBy(3.dp)){
+            Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)){
+                Canvas(Modifier.size(10.dp)){drawCircle(color)}
+                Text(ui.adapter+" · "+ui.link,modifier=Modifier.weight(1f),fontWeight=FontWeight.Bold,
+                    style=MaterialTheme.typography.labelLarge,color=color,maxLines=2,overflow=TextOverflow.Ellipsis)
+                if(onDetails!=null)TextButton(onClick=onDetails,contentPadding=PaddingValues(horizontal=4.dp)){
+                    Text("Статус",style=MaterialTheme.typography.labelMedium)
+                }
+            }
+            Text(ui.ecu,style=MaterialTheme.typography.labelMedium,fontWeight=FontWeight.Medium)
+            if(!compact || ui.tone==MiniConnectionTone.ERROR)
+                Text(ui.hint,style=MaterialTheme.typography.bodySmall,color=color,maxLines=2,overflow=TextOverflow.Ellipsis)
+        }
+    }
+}
+@Composable
+internal fun MiniConnectionDialogTitle(title:String){
+    Column(verticalArrangement=Arrangement.spacedBy(6.dp)){
+        LocalMiniConnectionUi.current?.let{MiniConnectionBanner(it,compact=true)}
+        Text(title,style=MaterialTheme.typography.titleLarge)
+    }
+}

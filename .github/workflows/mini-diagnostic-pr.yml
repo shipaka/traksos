@@ -6,10 +6,11 @@ on:
       - 'mini-diagnostic/**'
       - '.github/workflows/mini-diagnostic-pr.yml'
   push:
-    branches: ['mini-diagnostic/foundation']
+    branches: ['main', 'mini-diagnostic/foundation']
     paths:
       - 'mini-diagnostic/**'
       - '.github/workflows/mini-diagnostic-pr.yml'
+      - '.github/workflows/mini-pilot-signed-candidate.yml'
   workflow_dispatch:
 permissions:
   contents: read
@@ -94,6 +95,44 @@ jobs:
           name: traksos-mini-diagnostic-unit-results
           path: mini-diagnostic/app/build/test-results/testDebugUnitTest/
           if-no-files-found: warn
+          retention-days: 7
+  reference-export:
+    # Independent from external photo availability; does not replace the strict APK photo gate.
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.10.2
+      - name: Export both research snapshots from Android catalog
+        working-directory: mini-diagnostic
+        run: gradle --no-daemon :app:testDebugUnitTest --tests '*TechBaseSnapshotJsonTest' -PminiReferenceExport=true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate exact keys and repair coverage on server
+        shell: bash
+        run: |
+          set -euo pipefail
+          dir="mini-diagnostic/app/build/exports"
+          for version in 1 2; do
+            file="$dir/mini-reference-v${version}.json"
+            node --experimental-strip-types server/src/ops/checkMiniReferenceSnapshot.ts "$file" "$(cat "$file.sha256")" | tee "$dir/mini-reference-v${version}-coverage.json"
+          done
+          node --experimental-strip-types --test server/test/miniRepairCoverage.test.ts server/test/miniRepairExportParity.test.ts
+          node --experimental-strip-types server/src/ops/checkMiniRepairExportParity.ts "$dir" | tee "$dir/mini-reference-parity.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: traksos-mini-reference-research
+          path: mini-diagnostic/app/build/exports/mini-reference-*
+          if-no-files-found: error
           retention-days: 7
   bench-firmware:
     runs-on: ubuntu-latest

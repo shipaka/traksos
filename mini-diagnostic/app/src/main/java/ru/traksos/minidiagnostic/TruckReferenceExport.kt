@@ -5,14 +5,7 @@ data class TruckReferenceExportRow(val family: String, val format: String, val c
     val description: String, val source: String, val scope: String)
 
 object TruckReferenceExport {
-    fun rows(): List<TruckReferenceExportRow> {
-        val vendor = TruckVendorDtcCatalog.entries.map {
-            val code = "SPN ${it.spn} FMI ${it.fmi}" + (it.sid?.let { sid -> " SID $sid" } ?: "")
-            TruckReferenceExportRow("vendor:" + it.family.name, "spn_fmi", code,
-                it.description, it.family.source, it.family.scope)
-        }
-        val bulletin = TruckBulletinCatalog.entries.map {
-            TruckReferenceExportRow("bulletin:" + it.family.name, when(it.family) {
+    fun bulletinFormat(family:BulletinFamily):String = when(family) {
                 BulletinFamily.DAF_XF105_AUTOCOM_ENGINE,
                 BulletinFamily.DAF_XF105_AUTOCOM_EBS,
                 BulletinFamily.DAF_XF105_AUTOCOM_CDS3,
@@ -42,7 +35,15 @@ object TruckReferenceExport {
                 BulletinFamily.YUCHAI_DELPHI_REFERENCE,
                 BulletinFamily.YUCHAI_ECI_REFERENCE -> "manufacturer_dtc_spn_fmi"
                 else -> "literal"
-            }, it.code,
+            }
+    fun rows(): List<TruckReferenceExportRow> {
+        val vendor = TruckVendorDtcCatalog.entries.map {
+            val code = "SPN ${it.spn} FMI ${it.fmi}" + (it.sid?.let { sid -> " SID $sid" } ?: "")
+            TruckReferenceExportRow("vendor:" + it.family.name, "spn_fmi", code,
+                it.description, it.family.source, it.family.scope)
+        }
+        val bulletin = TruckBulletinCatalog.entries.map {
+            TruckReferenceExportRow("bulletin:" + it.family.name, bulletinFormat(it.family), it.code,
                 it.description, it.source, it.family.scope)
         }
         val all = vendor + bulletin
