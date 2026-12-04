@@ -19,19 +19,38 @@ internal class AutocomLocalJournal(private val directory:File) {
     private fun files()=directory.listFiles()?.filter { it.isFile && NAME.matches(it.name) }
         ?.sortedWith(compareBy<File>{it.lastModified()}.thenBy{it.name}).orEmpty()
     @Synchronized fun count()=files().size
-    // Capture file list and active identity on the owner lock; parse off the UI thread.
-    fun statistics():AutocomJournalStats {
+    private data class CachedRow(val length:Long,val modified:Long,val row:AutocomJournalRow?)
+    private val statisticsLock=Any()
+    private val statisticsCache=mutableMapOf<String,CachedRow>()
+    // Cache only inactive, unchanged files. The active session is always reread.
+    // The statistics lock is independent of the owner lock and never held by writes.
+    fun statistics():AutocomJournalStats = synchronized(statisticsLock) {
         val snapshot=synchronized(this){files() to active?.fileName}
+        val names=snapshot.first.mapTo(mutableSetOf()){it.name}
+        statisticsCache.keys.retainAll(names)
+        var bytes=0L
         val rows=snapshot.first.mapNotNull{file->
-            runCatching{
-                if(file.length() !in 1L..MAX_BYTES.toLong())null
-                else file.bufferedReader(Charsets.UTF_8).use{reader->
-                    AutocomJournalStats.parse(reader.lineSequence(),file.name==snapshot.second)
-                }
-            }.getOrNull()
+            val length=file.length()
+            val modified=file.lastModified()
+            bytes+=length
+            val isActive=file.name==snapshot.second
+            val cached=statisticsCache[file.name]
+            if(!isActive && cached!=null && cached.length==length && cached.modified==modified){
+                cached.row
+            }else{
+                val row=runCatching{
+                    if(length !in 1L..MAX_BYTES.toLong())null
+                    else file.bufferedReader(Charsets.UTF_8).use{reader->
+                        AutocomJournalStats.parse(reader.lineSequence(),isActive)
+                    }
+                }.getOrNull()
+                if(!isActive && file.isFile && length==file.length() && modified==file.lastModified())
+                    statisticsCache[file.name]=CachedRow(length,modified,row)
+                else statisticsCache.remove(file.name)
+                row
+            }
         }
-        return AutocomJournalStats(rows.sortedBy{it.startedAt},snapshot.first.size,
-            snapshot.first.sumOf{it.length()},snapshot.first.size-rows.size)
+        AutocomJournalStats(rows.sortedBy{it.startedAt},snapshot.first.size,bytes,snapshot.first.size-rows.size)
     }
     @Synchronized fun begin(mode:String,wallTime:Long,monotonic:()->Long):Session {
         require(mode in setOf("link","identity","metadata","passive"))
