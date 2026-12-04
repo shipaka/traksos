@@ -18,14 +18,11 @@ internal fun MiniHomeReferenceDialog(page:MiniReferencePage,onNavigate:(MiniRefe
         MiniReferencePage.TRUCK_PARTS -> MiniPartCatalogDialog(VehicleKind.TRUCK){onNavigate(MiniReferencePage.REFERENCES)}
         MiniReferencePage.TRAILER_PARTS -> MiniPartCatalogDialog(VehicleKind.TRAILER){onNavigate(MiniReferencePage.REFERENCES)}
         MiniReferencePage.MODULES -> ModulePickerDialog(null,{onNavigate(MiniReferencePage.REFERENCES)},{onNavigate(MiniReferencePage.REFERENCES)})
-        MiniReferencePage.TRAILER_CODES -> AlertDialog(onDismissRequest={onNavigate(MiniReferencePage.FAULTS)},
-            title={Text("Коды прицепов")},text={
-                Column(Modifier.heightIn(max=530.dp).verticalScroll(rememberScrollState()),
-                    verticalArrangement=Arrangement.spacedBy(8.dp)){DisplayReferenceContent()}
-            },confirmButton={TextButton(onClick={onNavigate(MiniReferencePage.FAULTS)}){Text("Назад")}})
-        MiniReferencePage.FAULTS,MiniReferencePage.REFERENCES -> AlertDialog(onDismissRequest=onClose,
-            title={Text(if(page==MiniReferencePage.FAULTS)"База ошибок" else "Справочники")},text={
-                Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(10.dp)){
+        MiniReferencePage.TRAILER_CODES -> MiniReferenceScreen("Коды прицепов",{onNavigate(MiniReferencePage.FAULTS)}){
+            DisplayReferenceContent()
+        }
+        MiniReferencePage.FAULTS,MiniReferencePage.REFERENCES -> MiniReferenceScreen(
+            if(page==MiniReferencePage.FAULTS)"База ошибок" else "Справочники",onClose){
                     Text("Работает без подключения к адаптеру.")
                     val entries=if(page==MiniReferencePage.FAULTS)listOf(
                         MiniReferencePage.TRUCK_CODES to "Коды грузовиков",
@@ -38,7 +35,6 @@ internal fun MiniHomeReferenceDialog(page:MiniReferencePage,onNavigate:(MiniRefe
                     entries.forEach{(target,title)->
                         OutlinedButton(onClick={onNavigate(target)},modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text(title)}
                     }
-                }
-            },confirmButton={TextButton(onClick=onClose){Text("Закрыть")}})
+        }
     }
 }

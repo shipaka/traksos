@@ -123,6 +123,8 @@ internal fun MiniConnectionBanner(ui:MiniConnectionUi,onDetails:(()->Unit)?=null
                         }
                     }
                     Text("ECU",color=ecuColor,fontWeight=FontWeight.Bold,style=MaterialTheme.typography.labelLarge)
+                    if(ui.ecu.contains("ДЕМО"))Text("ДЕМО",color=MaterialTheme.colorScheme.primary,
+                        style=MaterialTheme.typography.labelSmall)
                     if(onDetails!=null)Text("›",color=ecuColor,style=MaterialTheme.typography.titleLarge)
                 }
                 if(ui.tone==MiniConnectionTone.WORKING||ui.tone==MiniConnectionTone.OPEN)

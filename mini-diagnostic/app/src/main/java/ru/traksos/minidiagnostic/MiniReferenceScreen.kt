@@ -1,0 +1,61 @@
+package ru.traksos.minidiagnostic
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+
+@Composable
+internal fun MiniReferenceScreen(title:String,onBack:()->Unit,content:@Composable ColumnScope.()->Unit){
+    Dialog(onDismissRequest=onBack,properties=DialogProperties(usePlatformDefaultWidth=false)){
+        Surface(Modifier.fillMaxSize(),color=MaterialTheme.colorScheme.background){
+            Column(Modifier.fillMaxSize().safeDrawingPadding().imePadding()){
+                Row(Modifier.fillMaxWidth().padding(horizontal=12.dp,vertical=4.dp),verticalAlignment=Alignment.CenterVertically){
+                    TextButton(onClick=onBack,modifier=Modifier.heightIn(min=48.dp)){Text("‹ Назад")}
+                    Text(title,Modifier.weight(1f).padding(start=8.dp),style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.Bold)
+                }
+                HorizontalDivider()
+                Column(Modifier.weight(1f).fillMaxWidth().miniScreenEnter().verticalScroll(rememberScrollState()).padding(16.dp),
+                    verticalArrangement=Arrangement.spacedBy(12.dp),content=content)
+            }
+        }
+    }
+}
+
+// Filter only display names; never modify or infer the code or ECU namespace.
+internal fun miniReferenceTitleMatches(title:String,query:String):Boolean =
+    query.trim().split(Regex("\\s+")).all{title.contains(it,ignoreCase=true)}
+
+@Composable
+internal fun <T> MiniReferenceFamilyPicker(options:List<T>,selected:T?,title:(T)->String,onSelect:(T)->Unit){
+    var query by remember{mutableStateOf("")}
+    var choosing by remember(selected){mutableStateOf(selected==null)}
+    if(selected!=null){
+        OutlinedCard(Modifier.fillMaxWidth()){
+            Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(6.dp)){
+                Text("Выбранный справочник",style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(title(selected),fontWeight=FontWeight.Bold)
+                TextButton(onClick={choosing=!choosing}){Text(if(choosing)"Скрыть список" else "Сменить справочник")}
+            }
+        }
+    }
+    if(choosing){
+        OutlinedTextField(query,{query=it.take(100)},modifier=Modifier.fillMaxWidth(),
+            label={Text("Поиск по названию семейства")},singleLine=true)
+        val filtered=options.filter{miniReferenceTitleMatches(title(it),query)}
+        Text("Семейств: "+filtered.size,style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.onSurfaceVariant)
+        if(filtered.isEmpty())MiniEmptyState("Не найдено","Уточните производителя или обозначение блока.")
+        filtered.forEach{item->
+            OutlinedButton(onClick={onSelect(item);choosing=false;query=""},modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){
+                Text((if(selected==item)"✓ " else "")+title(item))
+            }
+        }
+    }
+}
