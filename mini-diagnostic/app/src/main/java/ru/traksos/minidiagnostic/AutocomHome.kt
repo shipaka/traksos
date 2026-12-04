@@ -429,7 +429,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         retryUi.copy(ecu="ЭБУ: нет реальной связи · "+caption)
     }else retryUi
     CompositionLocalProvider(LocalMiniConnectionUi provides connectionUi.clientView()){
-    if(adapterPicker)AlertDialog(onDismissRequest={adapterPicker=false},title={Text("Тип адаптера")},
+    if(adapterPicker)AlertDialog(onDismissRequest={adapterPicker=false},title={Text("Выберите адаптер")},
         text={Column(verticalArrangement=Arrangement.spacedBy(8.dp)){
             MiniAdapterKind.entries.forEach{option->
                 OutlinedButton(onClick={
@@ -441,7 +441,11 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                         benchState=benchState.select(option)
                     }
                 },enabled=!busy,modifier=Modifier.fillMaxWidth()){
-                    Text((if(adapterKind==option)"✓ " else "")+if(option==MiniAdapterKind.AUTOCOM)"Autocom / Delphi" else "TrakSOS Mini")
+                    Column(Modifier.fillMaxWidth().padding(vertical=6.dp),verticalArrangement=Arrangement.spacedBy(4.dp)){
+                        Text(if(option==MiniAdapterKind.AUTOCOM)"Autocom / Delphi" else "TrakSOS Mini",fontWeight=FontWeight.Bold)
+                        Text(if(option==MiniAdapterKind.AUTOCOM)"Bluetooth Classic · проверка связи" else "Собственный адаптер · стендовая проверка",style=MaterialTheme.typography.bodySmall)
+                        if(adapterKind==option)Text("Выбрано",color=MaterialTheme.colorScheme.primary,style=MaterialTheme.typography.labelSmall)
+                    }
                 }
             }
         }},confirmButton={TextButton(onClick={adapterPicker=false}){Text("Закрыть")}})
@@ -665,7 +669,9 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         OutlinedButton(onClick={routeReviewOpen=true},enabled=!busy,modifier=Modifier.fillMaxWidth()){Text("Разбор записи по маршруту")}
         }
         Text("Демонстрационные данные",style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.SemiBold)
-        OutlinedButton(onClick={demo=true},enabled=!busy,modifier=Modifier.fillMaxWidth()){Text("История и демо прицепов")}
+        OutlinedCard(onClick={demo=true},enabled=!busy,modifier=Modifier.fillMaxWidth()){
+            MiniIllustratedTile("TRAILER","История и демо прицепов","Демонстрационные данные, не реальные сеансы",compact=true)
+        }
         }
         if(tab==MiniMobileTab.SETTINGS){
         Text("Настройки",style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
@@ -713,33 +719,33 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             if(kind!=option){kind=option;maker=null;family=null;system=TruckSystem.UNKNOWN;vehicleAlias=""}
         }
         if (kind == VehicleKind.TRUCK) {
-            Text("Марка грузовика")
-            Box(Modifier.fillMaxWidth()) {
-                OutlinedButton(onClick = { makerMenu = true }, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
-                    Text((maker?.maker ?: "Выбрать марку") + " ▾")
-                }
-                DropdownMenu(expanded = makerMenu, onDismissRequest = { makerMenu = false }, modifier = Modifier.heightIn(max = 360.dp)) {
-                    TruckCatalog.candidates.forEach { item ->
-                        DropdownMenuItem(text = { Text(item.maker) }, onClick = {
-                            maker = item; family = null; system=TruckSystem.UNKNOWN; makerMenu = false; vehicleAlias=""
-                        })
+            OutlinedCard(Modifier.fillMaxWidth()){
+                Column(Modifier.fillMaxWidth().padding(14.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
+                    Text("1. Марка грузовика",fontWeight=FontWeight.Bold)
+                    OutlinedButton(onClick={makerMenu=true},enabled=!busy,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){
+                        Text(maker?.maker ?: "Выбрать марку")
                     }
-                }
-            }
-            maker?.let { item ->
-                Box(Modifier.fillMaxWidth()) {
-                    OutlinedButton(onClick = { familyMenu = true }, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
-                        Text((family ?: "Выбрать семейство") + " ▾")
+                    if(makerMenu)MiniSelectionDialog("Марка грузовика",TruckCatalog.candidates,maker,{it.maker},
+                        onSelect={item->
+                            if(maker!=item){maker=item;family=null;system=TruckSystem.UNKNOWN;vehicleAlias=""}
+                            makerMenu=false
+                        },onClose={makerMenu=false})
+                    Text("2. Модель / семейство",fontWeight=FontWeight.Bold)
+                    OutlinedButton(onClick={familyMenu=true},enabled=!busy&&maker!=null,
+                        modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){
+                        Text(family ?: if(maker==null)"Сначала выберите марку" else "Выбрать семейство")
                     }
-                    DropdownMenu(expanded = familyMenu, onDismissRequest = { familyMenu = false }, modifier = Modifier.heightIn(max = 360.dp)) {
-                        item.families.forEach { model ->
-                            DropdownMenuItem(text = { Text(model) }, onClick = { family = model; system=TruckSystem.UNKNOWN; familyMenu = false; vehicleAlias="" })
-                        }
+                    maker?.let{item->
+                        if(familyMenu)MiniSelectionDialog("Модель / семейство",item.families,family,{it},
+                            onSelect={model->
+                                if(family!=model){family=model;system=TruckSystem.UNKNOWN;vehicleAlias=""}
+                                familyMenu=false
+                            },onClose={familyMenu=false})
                     }
                 }
             }
             OutlinedTextField(vehicleAlias,{if(it.length<=48 && it.none{c->c.isISOControl()||c=='|'})vehicleAlias=it},singleLine=true,label={Text("Локальный ID машины (не VIN)")},modifier=Modifier.fillMaxWidth())
-            Text("Для общей истории используйте отдельное обозначение каждой машины, например Тягач 1. Не вводите госномер или VIN.",style=MaterialTheme.typography.bodySmall)
+            Text("Для истории укажите своё обозначение, например «Тягач 1». Не вводите VIN или госномер.",style=MaterialTheme.typography.bodySmall)
             Text("Список систем справочный. Совместимость с ЭБУ пока не подтверждена.",style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
         } else {
             Text("ISO 7638 — через проверенный интерфейс ISO 11992; боковой / прямой разъём — только по подтверждённому профилю выбранного адаптера.")
