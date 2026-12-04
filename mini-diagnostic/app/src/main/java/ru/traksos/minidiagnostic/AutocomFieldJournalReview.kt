@@ -26,7 +26,7 @@ internal object AutocomFieldJournalReview {
     data class RejectedSession(val ordinal:Int,val reason:Rejection)
     data class Report(val sessions:List<Session>, val rejected:Int, val skipped:Int, val limited:Boolean,
         val failures:List<RejectedSession> = emptyList())
-    private const val MAX_FILE=14*1024*1024
+    private const val MAX_FILE=AutocomLocalJournal.MAX_EXPORT_BYTES
     private const val MAX_LINE=16384
     private val boundary=Regex("--- SESSION [0-9a-f-]{36}\\.log ---")
     private val start=Regex("START UTC_EPOCH_MS=[0-9]{1,19} MODE=([a-z]+)")
@@ -138,7 +138,7 @@ internal object AutocomFieldJournalReview {
             if(!header){header=text=="TRAKSOS AUTOCOM JOURNAL v1";if(!header)limited=true;return}
             if(boundary.matches(text)){
                 finish()
-                if(++count>50){limited=true;return}
+                if(++count>AutocomLocalJournal.MAX_SESSIONS){limited=true;return}
                 state=State();return
             }
             if(state==null){
