@@ -807,10 +807,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
                 Text("Технический журнал",style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.Bold)
-                Text("Autocom · $journalCount из ${AutocomLocalJournal.MAX_SESSIONS} сеансов")
-                LinearProgressIndicator(progress={journalCount.toFloat().div(AutocomLocalJournal.MAX_SESSIONS).coerceIn(0f,1f)},modifier=Modifier.fillMaxWidth())
-                if(journalCount>=AutocomLocalJournal.MAX_SESSIONS*9/10)
-                    Text("Журнал почти заполнен или заполнен. Сохраните файл до следующего испытания.",color=MaterialTheme.colorScheme.error)
+                Text("Autocom · $journalCount сеансов",style=MaterialTheme.typography.bodyMedium)
                 Text("Запросы, ответы, ошибки и отмены сохраняются локально. Журнал не удаляется при смене адаптера. Автоматической отправки нет.",style=MaterialTheme.typography.bodySmall)
                 Text("Сырые данные могут содержать идентификаторы. Проверьте файл перед передачей.",style=MaterialTheme.typography.bodySmall)
                 OutlinedButton(onClick={saveJournal(false)},enabled=!busy&&!journalExporting&&!parameterRecording&&journalCount>0,modifier=Modifier.fillMaxWidth()){
