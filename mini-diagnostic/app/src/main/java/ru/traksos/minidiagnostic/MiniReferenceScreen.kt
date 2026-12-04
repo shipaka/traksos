@@ -14,10 +14,17 @@ import androidx.compose.ui.window.DialogProperties
 
 // Full-screen dialogs own a separate window. Make it edge-to-edge explicitly,
 // then reserve the union of system drawing and bottom gesture insets.
+// The API 35 screenshot review showed that a separate dialog window can
+// report zero/insufficient bottom insets while the gesture bar is visible.
+// Reserve a conservative 48dp navigation strip even in that case.
+// Union, not addition, avoids stacking a second inset when it is reported.
 @Composable
 internal fun Modifier.miniDialogSafeArea():Modifier =
-    windowInsetsPadding(WindowInsets.safeDrawing.union(WindowInsets.systemGestures.only(WindowInsetsSides.Bottom)))
-        .imePadding().padding(bottom=8.dp)
+    windowInsetsPadding(
+        WindowInsets.safeDrawing
+            .union(WindowInsets.systemGestures.only(WindowInsetsSides.Bottom))
+            .union(WindowInsets(bottom=48.dp))
+    ).imePadding().padding(bottom=8.dp)
 
 @Composable
 internal fun MiniReferenceScreen(title:String,onBack:()->Unit,content:@Composable ColumnScope.()->Unit){
