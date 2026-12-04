@@ -76,8 +76,8 @@ export class FleetOrganizationDefectWriter{
       on r.vehicle_scope_id=s.id and r.owner_id=s.legacy_owner_id and r.revoked_at is null
       where s.membership_id=$1 and s.vehicle_id=$2 and s.legacy_owner_id=$3
         and s.revoked_at is null and s.invalidated_at is null
-        and $4::timestamptz>=greatest(s.granted_at,r.granted_at)
-      for share of s,r`,[g.membershipId,g.vehicleId,g.ownerId,g.notBefore]))throw forbidden();
+        and $4::timestamptz>=greatest(s.granted_at,r.granted_at) and r.organization_period_id=$5
+      for share of s,r`,[g.membershipId,g.vehicleId,g.ownerId,g.notBefore,g.periodId]))throw forbidden();
    }
    const replay=await q.one<Row&{request_hash:string;visible:boolean}>(`select r.snapshot,c.request_hash,(s.created_at >= $4::timestamptz) as visible
      from fleet_defect_organization_commands c join fleet_defect_sheet_revisions r

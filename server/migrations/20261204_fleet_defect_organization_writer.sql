@@ -82,3 +82,8 @@ create table fleet_defect_organization_commands (
   foreign key (sheet_id,organization_period_id) references fleet_defect_sheets(id,organization_period_id),
   foreign key (sheet_id,revision) references fleet_defect_sheet_revisions(sheet_id,revision)
 );
+
+-- Existing unbound staged permissions are deliberately ineffective after this
+-- migration. No automatic transfer to a verified period.
+alter table fleet_defect_read_permissions add column organization_period_id uuid
+  references fleet_defect_organization_periods(id);

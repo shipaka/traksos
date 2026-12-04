@@ -13,6 +13,7 @@ export type DefectOrganizationGrant = Readonly<{
   // Canonical owner bridge from a live organization/vehicle relationship.
   // Never the organization selected by the user or a legacy owner alone.
   legacyOwnerId: string; membershipId: string; vehicleScopeId: string;
+  organizationPeriodId: string;
   canReadDefectSheets: boolean;
   notBefore: string; // exact UTC permission cutoff, never request input
 }>;
@@ -34,7 +35,7 @@ function validate(request: DefectOrganizationRequest, grant: DefectOrganizationG
   if (grant.canReadDefectSheets !== true || grant.actorId !== request.actor.id ||
       grant.organizationId !== request.organizationId || grant.vehicleId !== request.vehicleId ||
       !uuid.safeParse(grant.legacyOwnerId).success || !uuid.safeParse(grant.membershipId).success ||
-      !uuid.safeParse(grant.vehicleScopeId).success ||
+      !uuid.safeParse(grant.vehicleScopeId).success || !uuid.safeParse(grant.organizationPeriodId).success ||
       !z.string().datetime({offset:true}).safeParse(grant.notBefore).success) throw forbidden();
 }
 type Summary = { id: string; revision: number; status: string; observed_at: string };
@@ -57,9 +58,9 @@ export class FleetOrganizationDefectRead {
            join lateral (select revision,snapshot from fleet_defect_sheet_revisions
              where sheet_id=s.id order by revision desc limit 1) r on true
           where s.organization_id=$1 and s.vehicle_id=$2 and s.owner_id=$3
-            and ($4::uuid is null or s.id>$4::uuid) and s.created_at >= $5::timestamptz
-          order by s.id limit $6`,
-        [grant.organizationId, grant.vehicleId, grant.legacyOwnerId, after, grant.notBefore, PAGE+1]);
+            and s.organization_period_id=$6 and ($4::uuid is null or s.id>$4::uuid) and s.created_at >= $5::timestamptz
+          order by s.id limit $7`,
+        [grant.organizationId, grant.vehicleId, grant.legacyOwnerId, after, grant.notBefore, grant.organizationPeriodId, PAGE+1]);
       const items = rows.slice(0,PAGE);
       return { items, nextAfter: rows.length>PAGE ? items[items.length-1].id : null };
     });
@@ -70,16 +71,16 @@ export class FleetOrganizationDefectRead {
     const before = rawBefore === undefined ? 10001 : z.number().int().min(1).max(10001).parse(rawBefore);
     return this.authorizer.withAccess(request, async (q, grant) => {
       validate(request, grant);
-      const params = [sheetId, grant.organizationId, grant.vehicleId, grant.legacyOwnerId, grant.notBefore];
+      const params = [sheetId, grant.organizationId, grant.vehicleId, grant.legacyOwnerId, grant.notBefore, grant.organizationPeriodId];
       const latest = await q.one<{ revision: number }>(
         `select r.revision from fleet_defect_sheets s join fleet_defect_sheet_revisions r on r.sheet_id=s.id
-          where s.id=$1 and s.organization_id=$2 and s.vehicle_id=$3 and s.owner_id=$4 and s.created_at >= $5::timestamptz
+          where s.id=$1 and s.organization_id=$2 and s.vehicle_id=$3 and s.owner_id=$4 and s.created_at >= $5::timestamptz and s.organization_period_id=$6
           order by r.revision desc limit 1`, params);
       if (!latest) throw notFound('Ведомость не найдена');
       const rows = await q.query<Row>(
         `select r.snapshot from fleet_defect_sheets s join fleet_defect_sheet_revisions r on r.sheet_id=s.id
-          where s.id=$1 and s.organization_id=$2 and s.vehicle_id=$3 and s.owner_id=$4 and s.created_at >= $5::timestamptz
-            and r.revision<$6 order by r.revision desc limit $7`, [...params,before,PAGE+1]);
+          where s.id=$1 and s.organization_id=$2 and s.vehicle_id=$3 and s.owner_id=$4 and s.created_at >= $5::timestamptz and s.organization_period_id=$6
+            and r.revision<$7 order by r.revision desc limit $8`, [...params,before,PAGE+1]);
       const items = rows.slice(0,PAGE).map(({snapshot:r})=>({
         sheetId:r.sheetId, revision:r.revision, previousRevision:r.previousRevision,
         status:r.status, changedAt:r.changedAt, observedAt:r.observation.observedAt,

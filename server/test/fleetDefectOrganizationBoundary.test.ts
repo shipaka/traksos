@@ -19,7 +19,7 @@ test('organization read requires explicit defect capability and exact actor, org
   const request={actor:actor(randomUUID()),organizationId:randomUUID(),vehicleId:randomUUID()};
   const grant:DefectOrganizationGrant={actorId:request.actor.id,organizationId:request.organizationId,
     vehicleId:request.vehicleId,legacyOwnerId:randomUUID(),membershipId:randomUUID(),
-    vehicleScopeId:randomUUID(),canReadDefectSheets:true,notBefore:at};
+    vehicleScopeId:randomUUID(),organizationPeriodId:randomUUID(),canReadDefectSheets:true,notBefore:at};
   let queried=false;
   const q={query:async()=>{queried=true;return []},one:async()=>{queried=true;return null}} as Queryable;
   const authorize=(g:DefectOrganizationGrant):DefectOrganizationAuthorizer=>({
@@ -29,7 +29,7 @@ test('organization read requires explicit defect capability and exact actor, org
   });
   for(const g of [{...grant,canReadDefectSheets:false},{...grant,actorId:randomUUID()},
     {...grant,organizationId:randomUUID()},{...grant,vehicleId:randomUUID()},
-    {...grant,membershipId:''},{...grant,vehicleScopeId:''},{...grant,notBefore:'invalid'}]){
+    {...grant,membershipId:''},{...grant,vehicleScopeId:''},{...grant,notBefore:'invalid'},{...grant,organizationPeriodId:''}]){
     await assert.rejects(new FleetOrganizationDefectRead(authorize(g)).list(request),status(403));
     assert.equal(queried,false);
   }
@@ -45,19 +45,21 @@ test('legacy and explicit organization histories never cross even for one owner 
     const car=ok(await t.api('POST','/api/vehicles',{brand:'Scania',model:'R',year:2018},owner.token));
     const service=new FleetDefectSheetService(t.db,()=>new Date(at));
     const legacy=(await service.mutate(u,car.id,randomUUID(),{kind:'create',observation})).item;
-    const org=randomUUID(), otherOrg=randomUUID();
+    const org=(await t.db.one<{id:string}>('insert into fleet_organizations(created_by) values($1) returning id',[owner.id]))!.id, otherOrg=randomUUID();
+    const member=(await t.db.one<{id:string}>("insert into fleet_organization_memberships(organization_id,user_id,member_role,granted_by) values($1,$2,'owner',$2) returning id",[org,owner.id]))!.id;
+    const period=(await t.db.one<{id:string}>("insert into fleet_defect_organization_periods(organization_id,owner_id,owner_membership_id,vehicle_id,evidence_digest,started_at) values($1,$2,$3,$4,$5,$6) returning id",[org,owner.id,member,car.id,'a'.repeat(64),at]))!.id;
     // Synthetic organization rows, NOT a permission grant or migration of legacy sheets.
-    const seed=async(orgId:string)=>{
+    const seed=async(orgId:string,periodId:string|null)=>{
       const item=createDefectSheet(randomUUID(),observation,{actorId:owner.id,ownerId:owner.id,
         vehicleId:car.id,canEdit:true,canConfirm:true},at);
       const requestId=randomUUID();
-      await t.db.query('insert into fleet_defect_sheets(id,owner_id,vehicle_id,created_at,organization_id) values($1,$2,$3,$4,$5)',
-        [item.sheetId,owner.id,car.id,at,orgId]);
+      await t.db.query('insert into fleet_defect_sheets(id,owner_id,vehicle_id,created_at,organization_id,organization_period_id) values($1,$2,$3,$4,$5,$6)',
+        [item.sheetId,owner.id,car.id,at,orgId,periodId]);
       await t.db.query('insert into fleet_defect_sheet_revisions(sheet_id,owner_id,vehicle_id,revision,request_id,request_hash,snapshot,changed_at) values($1,$2,$3,1,$4,$5,$6,$7)',
         [item.sheetId,owner.id,car.id,requestId,'a'.repeat(64),item,at]);
       return item;
     };
-    const first=await seed(org),second=await seed(otherOrg);
+    const first=await seed(org,period),second=await seed(otherOrg,null),unbound=await seed(org,null);
     assert.deepEqual((await service.list(u,car.id)).items.map(x=>x.id),[legacy.sheetId]);
     await assert.rejects(service.history(u,car.id,first.sheetId),status(404));
     await assert.rejects(service.listPhotos(u,car.id,first.sheetId),status(404));
@@ -71,7 +73,7 @@ test('legacy and explicit organization histories never cross even for one owner 
     const read=new FleetOrganizationDefectRead({
       async withAccess<T>(r:DefectOrganizationRequest,fn:(q:Queryable,g:DefectOrganizationGrant)=>Promise<T>){
         return t.db.tx(q=>fn(q,{actorId:mechanic.id,organizationId:org,vehicleId:car.id,
-          legacyOwnerId:owner.id,membershipId:randomUUID(),vehicleScopeId:randomUUID(),canReadDefectSheets:allowed,notBefore:at}));
+          legacyOwnerId:owner.id,membershipId:randomUUID(),vehicleScopeId:randomUUID(),organizationPeriodId:period,canReadDefectSheets:allowed,notBefore:at}));
       },
     });
     assert.deepEqual((await read.list(req)).items.map(x=>x.id),[first.sheetId]);
@@ -81,6 +83,7 @@ test('legacy and explicit organization histories never cross even for one owner 
     assert.equal('photoIds' in history.items[0].defects[0],false);
     await assert.rejects(read.history(req,legacy.sheetId),status(404));
     await assert.rejects(read.history(req,second.sheetId),status(404));
+    await assert.rejects(read.history(req,unbound.sheetId),status(404));
     await assert.rejects(read.list({...req,organizationId:otherOrg}),status(403));
     allowed=false;
     await assert.rejects(read.history(req,first.sheetId),status(403));
