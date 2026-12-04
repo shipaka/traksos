@@ -1,16 +1,45 @@
 name: Mini Diagnostic Android demo
 on:
   pull_request:
-    types: [opened, synchronize, reopened, edited]
+    types: [opened, synchronize, reopened, edited, ready_for_review]
     paths:
       - 'mini-diagnostic/**'
       - '.github/workflows/mini-diagnostic-pr.yml'
+      - '.github/workflows/mini-pilot-signed-candidate.yml'
+      - 'deploy/publish-mini-pilot.py'
+      - 'server/src/domain/mini*.ts'
+      - 'server/src/http/mini*.ts'
+      - 'server/src/services/mini*.ts'
+      - 'server/src/db/miniPg.ts'
+      - 'server/src/ops/*Mini*.ts'
+      - 'server/test/mini*.ts'
+      - 'server/migrations/*mini*'
+      - 'server/src/main.ts'
+      - 'server/src/app.ts'
+      - 'server/package.json'
+      - 'server/tsconfig.json'
+      - 'package.json'
+      - 'web/src/screens/mini*.tsx'
   push:
     branches: ['main', 'mini-diagnostic/foundation']
     paths:
       - 'mini-diagnostic/**'
       - '.github/workflows/mini-diagnostic-pr.yml'
       - '.github/workflows/mini-pilot-signed-candidate.yml'
+      - 'deploy/publish-mini-pilot.py'
+      - 'server/src/domain/mini*.ts'
+      - 'server/src/http/mini*.ts'
+      - 'server/src/services/mini*.ts'
+      - 'server/src/db/miniPg.ts'
+      - 'server/src/ops/*Mini*.ts'
+      - 'server/test/mini*.ts'
+      - 'server/migrations/*mini*'
+      - 'server/src/main.ts'
+      - 'server/src/app.ts'
+      - 'server/package.json'
+      - 'server/tsconfig.json'
+      - 'package.json'
+      - 'web/src/screens/mini*.tsx'
   workflow_dispatch:
 permissions:
   contents: read

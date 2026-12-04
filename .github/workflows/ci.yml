@@ -12,11 +12,34 @@ on:
 
 # Only the most recent run matters during rapid pre-release iterations.
 concurrency:
-  group: ci-${{ github.event_name == 'schedule' && 'nightly' || github.ref }}
+  group: ci-${{ github.event_name == 'schedule' && 'nightly' || github.event_name == 'push' && github.sha || github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+  actions: read
+
 jobs:
-  test:
+  scope:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      mini_only: ${{ steps.route.outputs.mini_only }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify routing and proof contracts
+        run: |
+          python3 scripts/test_ci_scope.py
+          python3 scripts/test_mini_ci_proof.py
+      - name: Classify exact changed paths
+        id: route
+        run: python3 scripts/ci-scope.py
+  platform-full:
+    needs: scope
+    if: needs.scope.outputs.mini_only != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 40
     services:
@@ -232,3 +255,33 @@ jobs:
           echo '- Снимки реальной веб-страницы находятся во вложении screens.' >> "$GITHUB_STEP_SUMMARY"
           echo '- Этот процесс не меняет приложение и не публикует его в RuStore.' >> "$GITHUB_STEP_SUMMARY"
           echo '- Время по Москве: 01:00; очередь GitHub может сдвинуть фактический запуск.' >> "$GITHUB_STEP_SUMMARY"
+
+  # Keep the existing required status name, with real evidence for either lane.
+  test:
+    needs: [scope, platform-full]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 36
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Require appropriate CI without accepting skipped tests as proof
+        env:
+          SCOPE_RESULT: ${{ needs.scope.result }}
+          MINI_ONLY: ${{ needs.scope.outputs.mini_only }}
+          PLATFORM_RESULT: ${{ needs.platform-full.result }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ "$SCOPE_RESULT" == success ]]
+          case "$MINI_ONLY" in
+            true)
+              [[ "$PLATFORM_RESULT" == skipped ]]
+              python3 scripts/wait-for-mini-ci.py
+              ;;
+            false)
+              [[ "$PLATFORM_RESULT" == success ]]
+              ;;
+            *) echo "Invalid CI scope"; exit 1 ;;
+          esac
