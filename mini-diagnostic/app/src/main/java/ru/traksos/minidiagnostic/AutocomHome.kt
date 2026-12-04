@@ -676,19 +676,15 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
       Column(Modifier.weight(1f).fillMaxWidth().miniScreenEnter().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if(tab==MiniMobileTab.HOME){
-            if(miniAdaptiveColumns()==1){
-                Column(Modifier.fillMaxWidth(),verticalArrangement=Arrangement.spacedBy(6.dp)){
-                    MiniLogo(Modifier.width(136.dp).height(32.dp))
-                    Text("Mini Diagnostic",style=MaterialTheme.typography.labelLarge,color=MaterialTheme.colorScheme.onSurfaceVariant)
+            Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)){
+                Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(2.dp)){
+                    MiniLogo(Modifier.width(116.dp).height(28.dp))
+                    Text("Mini Diagnostic",style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-            }else{
-                Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)){
-                    MiniLogo(Modifier.width(136.dp).height(32.dp))
-                    Text("Mini Diagnostic",modifier=Modifier.weight(1f),style=MaterialTheme.typography.labelLarge,color=MaterialTheme.colorScheme.onSurfaceVariant)
+                OutlinedButton(onClick={miniAccountOpen=true},enabled=!busy,
+                    modifier=Modifier.heightIn(min=48.dp),contentPadding=PaddingValues(horizontal=12.dp,vertical=8.dp)){
+                    Text(if(founderActive||accountLinked)"Кабинет" else "Войти",style=MaterialTheme.typography.labelLarge)
                 }
-            }
-            OutlinedButton(onClick={miniAccountOpen=true},enabled=!busy,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){
-                Text(if(founderActive||accountLinked)"Личный кабинет" else "Войти в личный кабинет")
             }
             MiniHomeDashboard(enabled=!busy&&!parameterRecording,
                 onConnect={
