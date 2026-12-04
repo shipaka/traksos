@@ -1,0 +1,129 @@
+"""Offline J1939 baseline for KAMAZ research. No bus writes or adapter control.
+References: SAE J1939-71 / Digital Annex; https://dbcutility.com/blog/common-j1939-pgns-spns/
+https://canboat.github.io/canboat/canboat-j1939.html
+Signal metadata is a reference candidate, not vehicle validation or service limits.
+Input JSONL: {"can_id":"18FEEE00","data":"78FFFFFFFFFFFFFF","extended":true}
+CAN ID string is hexadecimal; integer is numeric. Classical CAN, 8-byte frames.
+"""
+from dataclasses import dataclass
+import argparse
+import json
+from pathlib import Path
+
+
+@dataclass(frozen=True)
+class Signal:
+    pgn: int
+    spn: int
+    name: str
+    byte: int  # one-based
+    length: int
+    scale: float
+    offset: float
+    unit: str
+
+
+SIGNALS = (
+    Signal(61444, 190, "Обороты двигателя", 4, 2, .125, 0, "об/мин"),
+    Signal(61444, 513, "Фактический момент двигателя", 3, 1, 1, -125, "%"),
+    Signal(61444, 512, "Запрос момента водителем", 2, 1, 1, -125, "%"),
+    Signal(61443, 91, "Педаль акселератора", 2, 1, .4, 0, "%"),
+    Signal(61443, 92, "Нагрузка двигателя при текущих оборотах", 3, 1, 1, 0, "%"),
+    Signal(65262, 110, "Температура ОЖ", 1, 1, 1, -40, "°C"),
+    Signal(65262, 174, "Температура топлива", 2, 1, 1, -40, "°C"),
+    Signal(65262, 175, "Температура масла двигателя", 3, 2, .03125, -273, "°C"),
+    Signal(65263, 94, "Давление подачи топлива", 1, 1, 4, 0, "кПа"),
+    Signal(65263, 98, "Уровень масла двигателя", 3, 1, .4, 0, "%"),
+    Signal(65263, 100, "Давление масла двигателя", 4, 1, 4, 0, "кПа"),
+    Signal(65263, 109, "Давление ОЖ", 7, 1, 2, 0, "кПа"),
+    Signal(65263, 111, "Уровень ОЖ", 8, 1, .4, 0, "%"),
+    Signal(65265, 84, "Скорость по колёсам", 2, 2, 1/256, 0, "км/ч"),
+    Signal(65248, 245, "Общий пробег", 5, 4, .125, 0, "км"),
+    Signal(65266, 183, "Расход топлива", 1, 2, .05, 0, "л/ч"),
+    Signal(65266, 184, "Мгновенная топливная экономичность", 3, 2, 1/512, 0, "км/л"),
+    Signal(65257, 250, "Общий расход топлива", 5, 4, .5, 0, "л"),
+    Signal(65276, 96, "Уровень топлива", 2, 1, .4, 0, "%"),
+    Signal(65271, 168, "Напряжение питания ЭБУ", 5, 2, .05, 0, "В"),
+    Signal(65269, 108, "Атмосферное давление", 1, 1, .5, 0, "кПа"),
+    Signal(65269, 171, "Температура окружающего воздуха", 4, 2, .03125, -273, "°C"),
+    Signal(65253, 247, "Моточасы двигателя", 1, 4, .05, 0, "ч"),
+    Signal(65270, 102, "Давление наддува (избыточное)", 2, 1, 2, 0, "кПа"),
+    Signal(65270, 105, "Температура впускного коллектора", 3, 1, 1, -40, "°C"),
+)
+BY_PGN = {}
+for signal in SIGNALS:
+    BY_PGN.setdefault(signal.pgn, []).append(signal)
+
+
+def parse_id(can_id):
+    if type(can_id) is not int or not 0 <= can_id <= 0x1FFFFFFF:
+        raise ValueError("invalid 29-bit CAN ID")
+    # Reserved/extended data page is outside this baseline.
+    if can_id & 0x02000000:
+        raise ValueError("unsupported extended data page")
+    pf = (can_id >> 16) & 255
+    pgn = (can_id >> 8) & 0x3FFFF
+    if pf < 240:
+        pgn &= 0x3FF00
+    return pgn, can_id & 255, ((can_id >> 8) & 255) if pf < 240 else None
+
+
+def decode(can_id, data, *, extended):
+    if extended is not True:
+        raise ValueError("explicit extended CAN frame required")
+    if not isinstance(data, bytes) or len(data) != 8:
+        raise ValueError("exactly 8 data bytes required")
+    pgn, source, destination = parse_id(can_id)
+    values = []
+    for s in BY_PGN.get(pgn, []):
+        raw = int.from_bytes(data[s.byte-1:s.byte-1+s.length], "little")
+        high = raw >> (8*(s.length-1))
+        # Standard numeric coding: 0xFB..0xFD reserved, 0xFE error,
+        # 0xFF unavailable. Avoid displaying reserved as a real value.
+        status = "valid" if high <= 0xFA else {
+            0xFE: "error", 0xFF: "unavailable"
+        }.get(high, "reserved")
+        values.append(dict(spn=s.spn, name=s.name, unit=s.unit, raw=raw,
+                           status=status, value=raw*s.scale+s.offset if status=="valid" else None))
+    result = dict(pgn=pgn, source=source, destination=destination,
+                  raw=data.hex(), values=values, evidence="reference_only")
+    if pgn in (65226, 65227):
+        # Single-frame DM1/DM2 only. Multi-packet TP payloads are not
+        # inferred from individual CAN frames. Preserve raw lamp bytes.
+        dtc = data[2:6]
+        result["diagnostic_message"] = "DM1" if pgn == 65226 else "DM2"
+        result["lamp_bytes"] = data[:2].hex()
+        result["dtc"] = None
+        if dtc not in (b"\x00"*4, b"\xff"*4):
+            cm = dtc[3] >> 7
+            result["dtc"] = dict(raw=dtc.hex(), cm=cm,
+                spn=(dtc[0] | dtc[1]<<8 | (dtc[2]&0xE0)<<11) if cm == 0 else None,
+                fmi=dtc[2]&31, occurrence_count=(dtc[3]&127) if (dtc[3]&127)!=127 else None)
+        result["complete"] = data[6:] == b"\xff\xff"
+    return result
+
+
+def decode_record(record):
+    identifier = record["can_id"]
+    if isinstance(identifier, str):
+        identifier = int(identifier, 16)
+    return decode(identifier, bytes.fromhex(record["data"]), extended=record.get("extended"))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("jsonl", type=Path)
+    args = parser.parse_args()
+    with args.jsonl.open(encoding="utf-8") as handle:
+        for index, line in enumerate(handle, 1):
+            if not line.strip():
+                continue
+            try:
+                result = decode_record(json.loads(line))
+            except (ValueError, KeyError, TypeError, AttributeError) as exc:
+                result = {"error": str(exc)}
+            print(json.dumps({"line": index, **result}, ensure_ascii=False))
+
+
+if __name__ == "__main__":
+    main()
