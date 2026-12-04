@@ -5,6 +5,7 @@ https://opus-update.topcon.com/projektor/2021_4_3/online_manual/dm1_dm2.html
 Descriptions are standard FMI categories, not OEM-specific confirmed diagnoses.
 """
 from kamaz_parameter_guidance import GUIDANCE
+from kamaz_j1939_extended_signals import EXTRA_SIGNALS
 
 FMI = {
     0: ("Физический параметр выше нормы, высокая степень", "physical_high", "Сравнить с независимым измерением и нормой конкретного двигателя."),
@@ -52,6 +53,9 @@ COMPONENTS = {
     523: "Текущая передача", 524: "Выбранная передача",
     1349: "Давление дозирующей рампы 2",
 }
+
+COMPONENTS.update({row[1]: row[2] for row in EXTRA_SIGNALS})
+
 
 def describe_dtc(dtc):
     fmi = dtc["fmi"]
