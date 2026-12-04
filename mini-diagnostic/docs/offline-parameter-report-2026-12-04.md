@@ -1,0 +1,3 @@
+# Offline J1939 parameter report
+
+Uses shared bounded normalized CAN parser. Existing 42 standard signals, selected source address and scaling unchanged. Adds per-channel available/unavailable counts, observed extrema and latest observation (including unavailable), and complete local CSV with capture time, SA, PGN, SPN, channel, unit and quality. Preview remains bounded; export includes every decoded row. No assumed values, no healthy-range claims, no live ECU support or upload. User chooses file destination. Tests cover zeros, unavailable samples, other sources, complete export beyond preview, invalid input. CI and device validation pending.
