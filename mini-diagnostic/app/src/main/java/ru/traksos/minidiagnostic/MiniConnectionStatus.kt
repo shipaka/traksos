@@ -16,6 +16,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 
 internal enum class MiniBluetoothHealth {
@@ -91,8 +92,19 @@ internal fun MiniConnectionUi.compactLabels():MiniCompactConnectionLabels {
         MiniConnectionTone.ERROR -> "Нет связи"
         MiniConnectionTone.NEUTRAL -> "Не подключён"
     }
-    return MiniCompactConnectionLabels(adapterState,if(ecu.contains("ДЕМО"))"Демо · нет связи" else "Не подключён")
+    val ecuState=when{
+        ecu.contains("ДЕМО: обрыв") -> "Демо · обрыв"
+        ecu.contains("ДЕМО: восстановление") -> "Демо · восстановление"
+        ecu.contains("ДЕМО: данные устарели") -> "Демо · устарели"
+        ecu.contains("ДЕМО: данные поступают") -> "Демо · поток"
+        ecu.contains("ДЕМО: ожидание") -> "Демо · ожидание"
+        ecu.contains("ДЕМО") -> "Демо · нет связи"
+        else -> "Не подключён"
+    }
+    return MiniCompactConnectionLabels(adapterState,ecuState)
 }
+internal fun miniConnectionShowIcons(widthDp:Float,fontScale:Float):Boolean =
+    widthDp/fontScale.coerceAtLeast(1f)>=300f
 internal val LocalMiniConnectionUi=compositionLocalOf<MiniConnectionUi?>{null}
 
 @Composable
@@ -107,12 +119,14 @@ internal fun MiniConnectionBanner(ui:MiniConnectionUi,onDetails:(()->Unit)?=null
         val ecuColor=MaterialTheme.colorScheme.onSurfaceVariant
         val labels=ui.compactLabels()
         Surface(color=MaterialTheme.colorScheme.surface,tonalElevation=0.dp,modifier=Modifier.fillMaxWidth()){
+            BoxWithConstraints(Modifier.fillMaxWidth()){
+            val showIcons=miniConnectionShowIcons(maxWidth.value,LocalDensity.current.fontScale)
             Column(Modifier.fillMaxWidth()){
                 Row(Modifier.fillMaxWidth().clickable(enabled=onDetails!=null){onDetails?.invoke()}
                     .heightIn(min=48.dp).padding(horizontal=16.dp,vertical=6.dp)
                     .semantics{contentDescription="VCI: "+ui.link+". "+ui.hint+". "+ui.ecu},
                     verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)){
-                    Canvas(Modifier.size(20.dp)){
+                    if(showIcons)Canvas(Modifier.size(20.dp)){
                         val w=size.width;val h=size.height;val sw=2.dp.toPx()
                         val c=Offset(w*.5f,h*.5f)
                         drawLine(color,Offset(c.x,h*.12f),Offset(c.x,h*.88f),sw)
@@ -125,7 +139,7 @@ internal fun MiniConnectionBanner(ui:MiniConnectionUi,onDetails:(()->Unit)?=null
                         Text("VCI",color=color,fontWeight=FontWeight.Bold,style=MaterialTheme.typography.labelLarge)
                         Text(labels.adapter,color=MaterialTheme.colorScheme.onSurfaceVariant,style=MaterialTheme.typography.labelSmall)
                     }
-                    Text("· · ·",color=ecuColor,style=MaterialTheme.typography.labelMedium)
+                    if(showIcons)Text("· · ·",color=ecuColor,style=MaterialTheme.typography.labelMedium)
                     Canvas(Modifier.size(20.dp)){
                         val w=size.width;val h=size.height;val sw=1.5.dp.toPx()
                         drawRect(ecuColor,Offset(w*.22f,h*.22f),Size(w*.56f,h*.56f),style=Stroke(sw))
@@ -148,6 +162,7 @@ internal fun MiniConnectionBanner(ui:MiniConnectionUi,onDetails:(()->Unit)?=null
                     textAlign=TextAlign.Start)
                 if(ui.tone==MiniConnectionTone.WORKING||ui.tone==MiniConnectionTone.OPEN)
                     MiniLoadingLine()
+            }
             }
         }
         return
