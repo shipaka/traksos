@@ -24,10 +24,11 @@ test('staged organization writer: exact period, independent authority, immutable
   // is deliberately NOT a production verified legal-period provider.
   const authority:DefectWriterAuthority={withAccess:async(_request,_kind,write)=>t.db.tx(q=>write(q,grant))};
   const writer=new FleetOrganizationDefectWriter(authority);
-  const observation={observedAt:'2025-01-01T00:00:00Z',outcome:'defects_recorded',
+  const observation={observedAt:new Date((await t.db.one<{at:Date}>('select clock_timestamp() as at'))!.at).toISOString(),outcome:'defects_recorded',
     defects:[{id:'d1',component:'Электрика',description:'Синтетическое замечание'}]};
   const cmd={kind:'create',observation};
   const key=randomUUID();
+  await assert.rejects(writer.mutate(request,randomUUID(),{kind:'create',observation:{...observation,observedAt:'2025-01-01T00:00:00Z'}}),status(400));
   grant={...grant,canEdit:false};
   await assert.rejects(writer.mutate(request,key,cmd),status(403));
   grant={...grant,canEdit:true};
