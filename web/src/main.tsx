@@ -58,7 +58,7 @@ import './trakServicePremium20261123.css';
 // Authorised mobile cookie consent must sit above the fixed role navigation.
 import './mobileCookieSafeArea20261123.css';
 import { createRoot } from 'react-dom/client';
-import { Component, useCallback, useEffect, useRef, useState } from 'react';
+import { Component, Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import { get, post, getToken, connectWs, API_URL, onEvent, ApiError } from './api.ts';
 import { MeCtx, ToastProvider, useRoute, useToast, type Me } from './ui.tsx';
 import { native } from './native.ts';
@@ -75,6 +75,7 @@ import { AndroidDesignReview } from './screens/androidDesignReview.tsx';
 import { NavGlyph } from './navGlyph.tsx';
 import { MobileRoleMenu } from './mobileRoleMenu.tsx';
 import {AccountMenuDetails} from './accountMenuDetails.tsx';
+import {groupCabinetMenu} from './cabinetMenuGroups.ts';
 import { MobileSectionChrome } from './mobileSectionChrome.tsx';
 import { ApprovedInnerHero, ApprovedInnerRail } from './approvedInnerExperience.tsx';
 import { SandboxEnter, SandboxModeBadge } from './screens/isolatedSandbox.tsx';
@@ -746,6 +747,7 @@ function Shell({ mode, me, children }: { mode: Mode; me: Me | null; children: Re
     (mode === 'insurer' && route[0] === 'insurance' && !route[1]) ||
     (mode === 'inspection' && route[0] === 'inspections' && !route[1])
   );
+  const menuGroups=groupCabinetMenu(accountLinks,helpLinks);
   const safeLogout = () => {
     if (me?.roles.some(r => r === 'master' || r === 'tow') &&
       !window.confirm('При выходе из аккаунта статус «На линии» отключится. Просто сверните приложение, если хотите продолжать получать заявки. Выйти?')) return;
@@ -828,11 +830,14 @@ function Shell({ mode, me, children }: { mode: Mode; me: Me | null; children: Re
           {me && <AccountMenuDetails key={here}>
             <summary aria-label="Открыть меню кабинета"><span className="account-menu-desktop-glyph" aria-hidden="true">☰</span><span className="account-menu-desktop-label">Меню</span><span className="account-menu-mobile-glyph" aria-hidden="true"><NavGlyph glyph="◉" /></span></summary>
             <nav aria-label="Все разделы кабинета">
-              <span className="account-menu-heading">Мой кабинет</span>
-              {accountLinks.map(([href, label]) => <a key={href} href={shellHref(href)}>{label}</a>)}
-              <span className="account-menu-heading">Помощь и документы</span>
-              {<button type="button" className="account-menu-tour" onClick={() => window.dispatchEvent(new Event('traksos-tour-start'))}>Показать, где какие кнопки</button>}
-              {helpLinks.map(([href, label]) => <a key={href} href={shellHref(href)}>{label}</a>)}
+              {([
+                ['Мой кабинет',menuGroups.work],['Финансы',menuGroups.finance],['Аккаунт и настройки',menuGroups.settings],
+                ['История',menuGroups.history],['Помощь',menuGroups.guidance],['Документы',menuGroups.documents]
+              ] as const).map(([label,links])=>links.length>0&&<Fragment key={label}>
+                <span className="account-menu-heading">{label}</span>
+                {label==='Помощь'&&<button type="button" className="account-menu-tour" onClick={()=>window.dispatchEvent(new Event('traksos-tour-start'))}>Показать, где какие кнопки</button>}
+                {links.map(([href,text])=><a key={href} href={shellHref(href)}>{text}</a>)}
+              </Fragment>)}
               {<button type="button" className="account-menu-logout" onClick={safeLogout}>Выйти из аккаунта</button>}
             </nav>
           </AccountMenuDetails>}
