@@ -224,6 +224,24 @@ test('STO training distinguishes a page filter from the complete financial histo
   for(const role of roles.filter(r=>r!=='service'))assert.equal(allowedScenario(role,item.id),null);
 });
 
+test('order chat course teaches explicit same-key recovery, archive and current participant access',()=>{
+  for(const role of ['owner','driver','master','tow','service'] as const){
+    const item=allowedScenario(role,'order-chat-send-recovery');
+    assert.ok(item);
+    assert.equal(item.steps.length,3);
+    assert.equal(item.link,'/help');
+    const text=item.steps.map(s=>s.situation+' '+s.why+' '+s.choices.filter(c=>c.recommended).map(c=>c.label+' '+c.feedback).join(' ')).join(' ');
+    assert.match(text,/тот же идентификатор/);
+    assert.match(text,/точный прежний текст/);
+    assert.match(text,/повторный запрос отправки не нужен/);
+    assert.match(text,/в архиве только читать/);
+    assert.match(text,/Прежний водитель после утраты привязки не получает доступ/);
+    assert.match(text,/отпечаток, а не исходный текст/);
+  }
+  for(const role of ['insurer','inspection','courier','moderator','admin'] as const)
+    assert.equal(allowedScenario(role,'order-chat-send-recovery'),null);
+});
+
 test('STO revision course requires current payer approval and separate invoice components',()=>{
   for(const role of ['owner','service'] as const){
     const item=allowedScenario(role,'sto-current-invoice-revision');

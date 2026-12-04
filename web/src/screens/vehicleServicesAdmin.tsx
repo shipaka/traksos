@@ -3,7 +3,8 @@ import { post, patch, fmtTime } from '../api.ts';
 import {useAction,useMe} from '../ui.tsx';
 import {useAdminScopedResource} from '../adminScopedResource20261124.ts';
 import {parseAdminRubles,displayAdminRubles} from '../adminFinanceKopecks20261124.ts';
-import {queuePath,readQueuePage,pageCount,type QueueView,type ServiceQueuePage} from '../serviceQueuePage.ts';
+import {queuePath,readQueueForPath,pageCount,type QueueView,type ServiceQueuePage} from '../serviceQueuePage.ts';
+import {ServiceQueueSearch} from './serviceQueueSearch.tsx';
 
 function validFutureDate(value:string):boolean {
   if(!/^\d{4}-\d{2}-\d{2}$/.test(value))return false;
@@ -25,10 +26,10 @@ export function VehicleServicesQueue() {
   const [page,setPage]=useState(1);
   const [search,setSearch]=useState('');
   const url=queuePath('/api/admin/vehicle-service-requests',view,page,search,{kind:direction});
-  const list=useAdminScopedResource<ServiceQueuePage<any>>(url,scope,admin);
+  const list=useAdminScopedResource<ServiceQueuePage<any>>(url,scope,admin&&currentDraft);
   const insurers=useAdminScopedResource<any[]>('/api/admin/insurers',scope,admin);
   const inspectionPartners=useAdminScopedResource<any[]>('/api/admin/inspection-partners',scope,admin);
-  const queue=readQueuePage<any>(list.data);
+  const queue=readQueueForPath<any>(list.data,url);
   const rows=queue?.items??null;
   const total=queue?(view==='all'?queue.active+queue.history:view==='active'?queue.active:queue.history):0;
   const pages=queue?pageCount(total,queue.pageSize):1;
@@ -136,9 +137,8 @@ export function VehicleServicesQueue() {
     <div className="row" role="group" aria-label="Статус заявок">
       {([['all','Все'],['active','Активные'],['history','История']] as const).map(([key,label])=><button type="button" className="chip" key={key} aria-pressed={view===key} onClick={()=>{setView(key);setPage(1);}}>{label}</button>)}
     </div>
-    <label className="stack">Найти заявку или автомобиль
-      <input className="field" type="search" maxLength={100} value={search} onChange={e=>{setSearch(e.target.value);setPage(1);}} placeholder="Номер заявки, марка, модель или госномер"/>
-    </label>
+    <ServiceQueueSearch key={scope} label="Найти заявку или автомобиль" placeholder="Номер заявки, марка, модель или госномер"
+      value={currentDraft?search:''} onSearch={value=>{setSearch(value);setPage(1);}}/>
     {queue&&<><span className="label">Активные: {queue.active} · История: {queue.history} · Показано: {rows?.length??0} из {total}</span>
       <div className="row" aria-label="Страницы реестра">
         <button type="button" className="btn ghost small" disabled={page<=1} onClick={()=>setPage(p=>Math.max(1,p-1))}>Назад</button>
