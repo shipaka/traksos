@@ -15,18 +15,18 @@ object TruckCatalog {
         TruckCandidate("DAF", listOf("XF", "XG", "XG+", "CF", "LF", "XD", "XB", "XF 105")),
         TruckCandidate("IVECO", listOf("S-Way", "X-Way", "T-Way", "Stralis", "Trakker", "Eurocargo")),
         TruckCandidate("КамАЗ", KamazModelReference.choices),
-        TruckCandidate("МАЗ", listOf("5440", "6430", "6312", "6501")),
+        TruckCandidate("МАЗ", listOf("5440", "6430", "6312", "6501", "4370", "4371", "4380", "4570", "4571", "5316", "5336", "5337", "5340", "5432", "5516", "5550", "5551", "6301", "6303", "6310", "6317", "6422", "6425", "6431", "6516", "6517", "6560")),
         TruckCandidate("Урал", listOf("Next", "4320", "5557", "6370", "9593", "43206", "44202")),
         TruckCandidate("SITRAK", listOf("C7H", "C9H")),
         TruckCandidate("HOWO", listOf("TX", "TH7", "T7H", "MAX", "TX7", "MATE", "NX")),
-        TruckCandidate("FAW", listOf("J6", "J7", "J6P", "CA4180", "CA4250", "CA3250")),
-        TruckCandidate("Shacman", listOf("F3000", "X3000", "X5000", "X6000", "H3000", "M3000", "L3000")),
+        TruckCandidate("FAW", listOf("J6", "J7", "J6P", "CA4180", "CA4250", "CA3250", "JH6", "J6M")),
+        TruckCandidate("Shacman", listOf("F3000", "X3000", "X5000", "X6000", "H3000", "M3000", "L3000", "F2000", "X3S")),
         TruckCandidate("Dongfeng", listOf("KL", "KC", "GX", "DFL")),
-        TruckCandidate("Foton", listOf("Auman", "Auman EST", "Auman D", "Aumark S", "eAUMAN", "eAUMARK", "eMILER")),
-        TruckCandidate("JAC", listOf("K7", "N series", "K3", "X-Series", "SPV")),
+        TruckCandidate("Foton", listOf("Auman", "Auman EST", "Auman D", "Aumark S", "eAUMAN", "eAUMARK", "eMILER", "Atlas", "Auman Galaxy", "Auman Latin America", "Auman R", "Auman ST", "Auman TL", "Auman GTL", "Auman TX", "Auman ETX", "Citytruck 10-16")),
+        TruckCandidate("JAC", listOf("K7", "N series", "K3", "X-Series", "SPV", "N45", "N55", "N75", "N90", "N120")),
         TruckCandidate("Ford Trucks", listOf("F-MAX", "Cargo")),
-        TruckCandidate("Isuzu", listOf("F series", "Giga")),
-        TruckCandidate("Hino", listOf("500", "700"))
+        TruckCandidate("Isuzu", listOf("F series", "Giga", "N series", "FX series", "FY series", "GX series", "H series")),
+        TruckCandidate("Hino", listOf("500", "700", "Dutro"))
     )
     val candidates = MiniTruckRegistry.merge(curatedCandidates)
     // No physical profile is verified in this stage.
