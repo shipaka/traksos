@@ -69,7 +69,7 @@ export class PgCustomerPartsPhotoEvidence implements CustomerPartsPhotoAuthority
 function sameProof(a:PartsProof,b:PartsProof){
   return a.actorId===b.actorId&&a.binding.orderId===b.binding.orderId&&a.binding.clientId===b.binding.clientId&&
     a.binding.vehicleId===b.binding.vehicleId&&a.scopeEpoch===b.scopeEpoch&&a.role===b.role&&
-    a.assignment?.performerId===b.assignment?.performerId&&a.assignment?.epoch===b.assignment?.epoch&&
+    (a.assignment===null?b.assignment===null:b.assignment!==null&&a.assignment.performerId===b.assignment.performerId&&a.assignment.epoch===b.assignment.epoch)&&
     a.canReplace===b.canReplace&&a.canReview===b.canReview;
 }
 const fields='id,order_id,scope_epoch,uploader_id,request_id,key_id,sha256,size_bytes,iv,tag,ciphertext';
@@ -87,24 +87,36 @@ export class CustomerSuppliedPartsPhotos {
     if(!p||p.actorId!==a.userId||p.binding.orderId!==orderId||!uuid(p.scopeEpoch)||
       !uuid(p.binding.clientId)||(p.binding.vehicleId!==null&&!uuid(p.binding.vehicleId))||
       !['client','driver','performer'].includes(p.role)||
+      (p.assignment!==null&&(!uuid(p.assignment?.performerId)||!uuid(p.assignment?.epoch)))||
+      typeof p.canReplace!=='boolean'||typeof p.canReview!=='boolean'||
       (p.role==='client'&&p.binding.clientId!==a.userId)||
-      (p.role==='performer'&&(!p.canReview||p.canReplace||p.assignment?.performerId!==a.userId))||
+      (p.role==='performer'&&(p.binding.clientId===a.userId||!p.canReview||p.canReplace||p.assignment?.performerId!==a.userId))||
       (p.role!=='performer'&&(!p.canReplace||p.canReview)))throw forbidden();
-    return p;
+    return structuredClone(p);
   }
   private writable(p:PartsProof,scopeEpoch:string){
     if(!p.canReplace||p.role==='performer'||p.scopeEpoch!==scopeEpoch)throw forbidden();
   }
   async upload(a:PartsActor,orderId:string,scopeEpoch:string,requestId:string,input:Buffer){
     if(!uuid(scopeEpoch)||!uuid(requestId)||!Buffer.isBuffer(input)||input.length<1000||input.length>MAX_INPUT)throw bad('customer_parts_photo_invalid');
-    // Preflight prior to expensive decoding; do NOT hold SQL locks during decode.
-    await this.db.tx(async q=>{await this.lock(q,a,orderId);this.writable(await this.proof(q,a,orderId),scopeEpoch);});
-    const bytes=await this.sanitizer.sanitize(Buffer.from(input));
+    // Snapshot caller-owned inputs before the first await. Revalidate exact
+    // authority across decoding even if a faulty provider reuses a scope epoch.
+    a={...a};
+    const original=Buffer.from(input);
+    const before=await this.db.tx(async q=>{
+      await this.lock(q,a,orderId);
+      const p=await this.proof(q,a,orderId);
+      this.writable(p,scopeEpoch);
+      return p;
+    });
+    const decoded=await this.sanitizer.sanitize(original);
+    const bytes=Buffer.isBuffer(decoded)?Buffer.from(decoded):decoded;
     if(!jpeg(bytes))throw bad('customer_parts_photo_invalid');
     const sha256=digest(bytes);
     return this.db.tx(async q=>{
       await this.lock(q,a,orderId);
       const p=await this.proof(q,a,orderId);this.writable(p,scopeEpoch);
+      if(!sameProof(before,p))throw forbidden();
       const prior=await q.one<{id:string;sha256:string;size_bytes:number}>(`select id,sha256,size_bytes from customer_supplied_part_photos
         where order_id=$1 and scope_epoch=$2 and uploader_id=$3 and request_id=$4 for share`,[orderId,scopeEpoch,a.userId,requestId]);
       if(prior){
@@ -129,6 +141,7 @@ export class CustomerSuppliedPartsPhotos {
   }
   async file(a:PartsActor,orderId:string,scopeEpoch:string,photoId:string){
     if(!uuid(scopeEpoch)||!uuid(photoId))throw notFound();
+    a={...a};
     return this.db.tx(async q=>{
       await this.lock(q,a,orderId);
       const p=await this.proof(q,a,orderId);
