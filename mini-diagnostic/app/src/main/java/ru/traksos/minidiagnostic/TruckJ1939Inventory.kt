@@ -17,12 +17,11 @@ object TruckJ1939Inventory {
         var invalidClaims:Int=0,var activeReports:Int=0,var previousReports:Int=0,var incomplete:Int=0)
     fun review(input:String):AutocomRecordedResult {
         fun reject(reason:String)=AutocomRecordedResult(AutocomRecordedOutcome.REJECTED,listOf(reason))
-        if(input.length>TruckOfflineReview.MAX_INPUT)return reject("Слишком длинная запись")
-        val lines=input.lineSequence().map{it.trim()}.filter{it.isNotEmpty()}.toList()
-        if(lines.size !in 1..512)return reject("Нужно от 1 до 512 кадров")
+        val frames=when(val parsed=TruckCanCapture.parse(input)){
+            is TruckCanCapture.Parsed.Invalid -> return reject(parsed.reason)
+            is TruckCanCapture.Parsed.Valid -> parsed.frames
+        }
         val nodes=sortedMapOf<Int,Node>()
-        val receiver=TruckJ1939Bam()
-        var last=-1L
         var cannotClaim=0
         fun event(e:TruckCaptureEvent) {
             when(e) {
@@ -33,19 +32,10 @@ object TruckJ1939Inventory {
                 is TruckCaptureEvent.Incomplete -> nodes.getOrPut(e.sourceAddress){Node()}.incomplete++
             }
         }
-        for((i,line) in lines.withIndex()) {
-            val t=line.split(Regex("\\s+"))
-            fun bad()=reject("Некорректная строка "+(i+1))
-            if(t.size !in 3..10)return bad()
-            val now=t[0].takeIf{it.matches(Regex("[0-9]{1,15}"))}?.toLongOrNull()?:return bad()
-            if(now<last)return bad()
-            last=now
-            val id=t[1].takeIf{it.matches(Regex("[0-9A-Fa-f]{8}"))}?.toLongOrNull(16)
-                ?.takeIf{it<=0x1FFFFFFF}?.toInt()?:return bad()
-            val bytes=t.drop(2)
-            if(bytes.any{!it.matches(Regex("[0-9A-Fa-f]{2}"))})return bad()
-            val b=bytes.map{it.toInt(16).toByte()}.toByteArray()
-            receiver.accept(id,true,true,b,now).forEach(::event)
+        TruckCanCapture.observe(frames).forEach(::event)
+        for(frame in frames){
+            val id=frame.id
+            val b=frame.payload
             if(id and 0x03FFFF00!=0x00EEFF00)continue
             val sa=id and 255
             if(sa==254){cannotClaim++;continue}
@@ -54,7 +44,6 @@ object TruckJ1939Inventory {
             val name=decodeName(b)
             if(name==null)n.invalidClaims++ else n.claims[b.toList()]=name
         }
-        receiver.finish().forEach(::event)
         val seen=mutableMapOf<List<Byte>,MutableSet<Int>>()
         nodes.forEach{(sa,n)->n.claims.keys.forEach{seen.getOrPut(it){mutableSetOf()}.add(sa)}}
         var partial=cannotClaim>0
