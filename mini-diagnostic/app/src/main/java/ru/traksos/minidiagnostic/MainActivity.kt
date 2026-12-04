@@ -40,6 +40,8 @@ private val Green = Color(0xFF68D5A0)
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        androidx.core.view.WindowCompat.setDecorFitsSystemWindows(window,false)
+        if(android.os.Build.VERSION.SDK_INT>=29) window.isNavigationBarContrastEnforced=false
         window.statusBarColor = 0xFF11171E.toInt()
         window.navigationBarColor = 0xFF11171E.toInt()
         androidx.core.view.WindowCompat.getInsetsController(window, window.decorView).apply {
@@ -66,9 +68,13 @@ class MainActivity : ComponentActivity() {
                     // a Bluetooth failure, tab change, or Activity recreation.
                     var startupReady by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(savedInstanceState!=null) }
                     LaunchedEffect(Unit){
-                        if(!startupReady){ delay(3500L); startupReady=true }
+                        if(!startupReady){ delay(1250L); startupReady=true }
                     }
-                    if(startupReady) MiniFounderGate { AutocomHome { MiniApp() } } else Splash()
+                    key(startupReady){
+                        Box(Modifier.fillMaxSize().miniScreenEnter()){
+                            if(startupReady) MiniFounderGate { AutocomHome { MiniApp() } } else Splash()
+                        }
+                    }
                 }
             }
         }
@@ -79,8 +85,7 @@ class MainActivity : ComponentActivity() {
 private fun Brand(subtitle: String) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        Image(painterResource(R.drawable.traksos_logo), "TrakSOS", Modifier.weight(1f).height(38.dp),
-            contentScale = ContentScale.Fit)
+        MiniLogo(Modifier.weight(1f).height(38.dp))
         Column(Modifier.weight(1f)) {
             Text("Mini Diagnostic", fontWeight = FontWeight.Bold, fontSize = 17.sp)
             Text(subtitle, color = Muted, fontSize = 11.sp)
@@ -168,7 +173,7 @@ private fun MiniApp() {
     if (modulePickerOpen) ModulePickerDialog(manualTargetId,
         onSelect={ manualTargetId=it; modulePickerOpen=false; scan=0; detail=-1 },
         onClose={ modulePickerOpen=false })
-    Column(Modifier.fillMaxSize().systemBarsPadding()) {
+    Column(Modifier.fillMaxSize().safeDrawingPadding()) {
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Brand(if (tab == 0) "Проверка освещения" else "Диагностика прицепа")
@@ -232,7 +237,7 @@ private fun MiniApp() {
                     Image(painterResource(R.drawable.splash_truck), "Иллюстрация грузовика", Modifier.fillMaxSize(),contentScale = ContentScale.Crop)
                     Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(listOf(Color.Transparent,Graphite.copy(alpha=.92f)))))
                     Column(Modifier.align(Alignment.CenterEnd).padding(18.dp),horizontalAlignment = Alignment.CenterHorizontally) {
-                        if (scanning) CircularProgressIndicator(color = Orange, modifier = Modifier.size(52.dp))
+                        if (scanning) MiniLoadingLine(Modifier.width(72.dp))
                         else Text(if(scan == 100) "⚠" else "◎",fontSize = 38.sp,color = if(scan == 100) Red else Orange)
                         Text("ABS / EBS",fontWeight = FontWeight.Bold)
                     }
@@ -430,19 +435,17 @@ private fun ElectricalMetric(label:String,value:String,color:Color,modifier:Modi
 
 @Composable
 private fun Splash() {
-    Box(Modifier.fillMaxSize()) {
-        Image(painterResource(R.drawable.splash_truck), "TrakSOS",Modifier.fillMaxSize(),contentScale = ContentScale.Crop)
-        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Graphite.copy(alpha=.95f),Color.Transparent,Graphite))))
-        Column(Modifier.align(Alignment.TopCenter).padding(28.dp),horizontalAlignment = Alignment.CenterHorizontally) {
-            Spacer(Modifier.height(52.dp))
-            Image(painterResource(R.drawable.traksos_logo),"TrakSOS",Modifier.fillMaxWidth().height(64.dp),contentScale = ContentScale.Fit)
-            Text("Mini Диагностика",fontSize = 30.sp,fontWeight = FontWeight.Bold,color = Orange)
-            Text("Грузовики и прицепы",textAlign = TextAlign.Center)
+    Box(Modifier.fillMaxSize().background(Graphite)) {
+        // Preserve the landscape truck composition instead of cutting off the
+        // cab and trailer by cropping it to a portrait screen.
+        Box(Modifier.fillMaxWidth().align(Alignment.Center)){
+            Image(painterResource(R.drawable.splash_truck), "Грузовик TrakSOS",
+                Modifier.fillMaxWidth().aspectRatio(912f/460f),contentScale=ContentScale.Fit)
+            Box(Modifier.matchParentSize().background(Brush.verticalGradient(
+                0f to Graphite,.16f to Color.Transparent,.80f to Color.Transparent,1f to Graphite)))
         }
-        Column(Modifier.align(Alignment.BottomCenter).padding(36.dp),horizontalAlignment = Alignment.CenterHorizontally) {
-            CircularProgressIndicator(color = Orange)
-            Spacer(Modifier.height(12.dp))
-            Text("Запуск приложения…")
+        Box(Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal=28.dp,vertical=30.dp)){
+            MiniLoadingLine(Modifier.align(Alignment.BottomCenter).widthIn(max=320.dp))
         }
     }
 }

@@ -530,20 +530,20 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         system=system,vehicleKey=faultVehicleKey.takeIf{it.isNotBlank()}) { offlineOpen=false;faultRevision++ }
     if (demo) {
         BackHandler { demo = false }
-        Column(Modifier.fillMaxSize()) {
-            Box(Modifier.statusBarsPadding()){MiniConnectionBanner(connectionUi.clientView(),{connectionDetails=true},compact=true)}
+        Column(Modifier.fillMaxSize().safeDrawingPadding().miniScreenEnter()) {
+            Box(Modifier.fillMaxWidth()){MiniConnectionBanner(connectionUi.clientView(),{connectionDetails=true},compact=true)}
             TextButton(onClick = { demo = false }) { Text("‹ Тягач / прицеп") }
             Box(Modifier.weight(1f)) { trailerDemo() }
         }
     } else {
-    Column(Modifier.fillMaxSize().systemBarsPadding()) {
+    Column(Modifier.fillMaxSize().safeDrawingPadding()) {
       MiniConnectionBanner(connectionUi.clientView(),{connectionDetails=true},compact=true)
       key(tab,step) {
-      Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp),
+      Column(Modifier.weight(1f).fillMaxWidth().miniScreenEnter().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if(tab==MiniMobileTab.HOME){
             Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)){
-                Image(painterResource(R.drawable.traksos_logo), "TrakSOS", Modifier.width(136.dp).height(32.dp),contentScale=ContentScale.Fit)
+                MiniLogo(Modifier.width(136.dp).height(32.dp))
                 Text("Mini Diagnostic",style=MaterialTheme.typography.labelLarge,color=MaterialTheme.colorScheme.onSurfaceVariant)
             }
             val vehicle=if(kind==VehicleKind.TRUCK)listOfNotNull(maker?.maker,family).joinToString(" · ").ifBlank{null} else kind.title

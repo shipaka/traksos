@@ -28,22 +28,22 @@ internal fun MiniFounderGate(content:@Composable ()->Unit){
     val context=LocalContext.current
     var access by remember{mutableStateOf<Boolean?>(null)}
     LaunchedEffect(Unit){access=withContext(Dispatchers.IO){MiniFounderGrant.active(context)}}
-    if(access==true){content();return}
+    if(access==true){Box(Modifier.fillMaxSize().miniScreenEnter()){content()};return}
     var phone by remember{mutableStateOf("+7")}
     var code by remember{mutableStateOf("")}
     var busy by remember{mutableStateOf(false)}
     var error by remember{mutableStateOf(false)}
     val scope=rememberCoroutineScope()
     var updatesExpanded by remember{mutableStateOf(false)}
-    Box(Modifier.fillMaxSize().systemBarsPadding().imePadding(),contentAlignment=Alignment.TopCenter){
+    Box(Modifier.fillMaxSize().safeDrawingPadding().imePadding(),contentAlignment=Alignment.TopCenter){
     Column(Modifier.widthIn(max=480.dp).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal=20.dp,vertical=20.dp),
         verticalArrangement=Arrangement.spacedBy(16.dp)){
         Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)){
-            Image(painterResource(R.drawable.traksos_logo),"TrakSOS",Modifier.width(136.dp).height(32.dp),contentScale=ContentScale.Fit)
+            MiniLogo(Modifier.width(136.dp).height(32.dp))
             Text("Mini Diagnostic",style=MaterialTheme.typography.labelLarge,color=MaterialTheme.colorScheme.onSurfaceVariant)
         }
         if(access==null){
-            Box(Modifier.fillMaxWidth().padding(32.dp),contentAlignment=Alignment.Center){CircularProgressIndicator()}
+            MiniLoadingLine(Modifier.padding(vertical=12.dp))
             return@Column
         }
         Spacer(Modifier.height(4.dp))
@@ -66,9 +66,9 @@ internal fun MiniFounderGate(content:@Composable ()->Unit){
                 finally{busy=false}
             }
         },enabled=!busy&&normalized.matches(Regex("\\+79[0-9]{9}"))&&clean.matches(Regex("[A-Z2-7]{20}")),modifier=Modifier.fillMaxWidth().heightIn(min=52.dp),shape=RoundedCornerShape(12.dp)){
-            if(busy){CircularProgressIndicator(Modifier.size(18.dp),strokeWidth=2.dp);Spacer(Modifier.width(8.dp))}
             Text(if(busy)"Активация…" else "Активировать")
         }
+        if(busy)MiniLoadingLine()
         if(error)Text("Не удалось активировать. Проверьте код, номер и подключение. Если лицензия уже привязана к другому телефону, обратитесь к администратору.",color=MaterialTheme.colorScheme.error)
         }
         }

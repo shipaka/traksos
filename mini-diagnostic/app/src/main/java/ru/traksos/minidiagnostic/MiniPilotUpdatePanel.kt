@@ -67,6 +67,7 @@ internal fun MiniPilotUpdatePanel(enabled:Boolean,settings:Boolean=false){
                     if(Build.VERSION.SDK_INT>=33&&context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED)
                         TextButton(onClick={permission.launch(Manifest.permission.POST_NOTIFICATIONS)},enabled=enabled&&!busy){Text("Разрешить уведомления об обновлениях")}
                 }
+                if(busy)MiniLoadingLine()
                 if(status=="SIGNER_MISMATCH")Text("Подпись новой сборки отличается. Не удаляйте приложение: требуется согласовать переход на постоянный сертификат.",color=MaterialTheme.colorScheme.error)
             }
             if(message.isNotEmpty())Text(message)
