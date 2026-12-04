@@ -17,6 +17,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
@@ -33,10 +34,19 @@ fun MiniAccountDialog(onClose:()->Unit){
     var count by remember{mutableIntStateOf(MiniPrivateHistory.pending(context))}
     AlertDialog(onDismissRequest={if(!busy)onClose()},title={Text("Подписка Mini Diagnostic")},text={
         Column(Modifier.fillMaxWidth().heightIn(max=480.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(12.dp)){
-            Text(if(linked)"Личный кабинет подключён · до "+java.text.DateFormat.getDateTimeInstance().format(java.util.Date(expiry)) else "Получите ключ в личном кабинете TrakSOS.")
-            Text("Ожидают отправки: "+count)
-            OutlinedTextField(key,{if(it.length<=64)key=it},label={Text("Ключ подписки")},singleLine=true,visualTransformation=PasswordVisualTransformation(),enabled=!busy)
-            Button(enabled=!busy&&key.length==64,onClick={
+            OutlinedCard(Modifier.fillMaxWidth()){
+                Column(Modifier.fillMaxWidth().padding(14.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
+                    Text("Личный кабинет",style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.Bold)
+                    Text(if(linked)"Подключён" else "Не подключён",fontWeight=FontWeight.SemiBold,
+                        color=if(linked)MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(if(linked)"Срок действия: "+java.text.DateFormat.getDateTimeInstance().format(java.util.Date(expiry)) else "Получите ключ в личном кабинете TrakSOS.",style=MaterialTheme.typography.bodyMedium)
+                    HorizontalDivider()
+                    Text("Ожидают отправки: "+count,style=MaterialTheme.typography.bodyMedium)
+                }
+            }
+            Text("Подключение по ключу",fontWeight=FontWeight.SemiBold)
+            OutlinedTextField(key,{if(it.length<=64)key=it},label={Text("Ключ подписки")},singleLine=true,visualTransformation=PasswordVisualTransformation(),enabled=!busy,modifier=Modifier.fillMaxWidth())
+            Button(enabled=!busy&&key.length==64,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp),onClick={
                 busy=true;scope.launch{
                     try{
                         val ok=withContext(Dispatchers.IO){MiniPrivateHistory.activate(context,key.trim())}
@@ -47,7 +57,7 @@ fun MiniAccountDialog(onClose:()->Unit){
                     finally{busy=false;count=MiniPrivateHistory.pending(context)}
                 }
             }){Text("Подключить личный кабинет")}
-            OutlinedButton(enabled=linked&&!busy,onClick={
+            OutlinedButton(enabled=linked&&!busy,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp),onClick={
                 MiniPrivateHistory.schedule(context);count=MiniPrivateHistory.pending(context);expiry=MiniPrivateHistory.expiry(context)
                 message="Синхронизация запрошена"
             }){Text("Синхронизировать")}
