@@ -9,6 +9,7 @@ from dataclasses import dataclass
 import argparse
 import json
 from pathlib import Path
+from kamaz_parameter_guidance import interpret, profile_signal_note, PROFILES
 
 
 @dataclass(frozen=True)
@@ -115,23 +116,45 @@ def decode(can_id, data, *, extended):
     return result
 
 
-def decode_record(record):
+def decode_record(record, *, profile=None, regime=None, ecu_profile=None):
+    """Optional verified-by-operator document/measurement context.
+    JSONL input cannot grant its own verification or override the CLI context.
+    """
+
     identifier = record["can_id"]
     if isinstance(identifier, str):
         identifier = int(identifier, 16)
-    return decode(identifier, bytes.fromhex(record["data"]), extended=record.get("extended"))
+    result = decode(identifier, bytes.fromhex(record["data"]), extended=record.get("extended"))
+    for item in result["values"]:
+        item["interpretation"] = interpret(
+            item["spn"], item["value"], quality=item["status"],
+            profile=profile, profile_verified=profile is not None,
+            regime=regime, regime_verified=regime is not None)
+        note = profile_signal_note(item["spn"], ecu_profile, ecu_profile is not None)
+        if note is not None:
+            item["profile_note"] = note
+    return result
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("jsonl", type=Path)
+    parser.add_argument("--verified-engine-profile", choices=sorted(PROFILES),
+                        help="Explicit operator-confirmed document match; not automatic detection")
+    parser.add_argument("--verified-regime", choices=("warm_low_idle", "warm_rated_speed",
+                        "stable_operating", "running"),
+                        help="Confirm actual conditions for every frame in this capture")
+    parser.add_argument("--verified-ecu-profile", choices=("abit_m240",))
     args = parser.parse_args()
+    if bool(args.verified_engine_profile) != bool(args.verified_regime):
+        parser.error("engine profile and measurement regime must be provided together")
     with args.jsonl.open(encoding="utf-8") as handle:
         for index, line in enumerate(handle, 1):
             if not line.strip():
                 continue
             try:
-                result = decode_record(json.loads(line))
+                result = decode_record(json.loads(line), profile=args.verified_engine_profile,
+                    regime=args.verified_regime, ecu_profile=args.verified_ecu_profile)
             except (ValueError, KeyError, TypeError, AttributeError) as exc:
                 result = {"error": str(exc)}
             print(json.dumps({"line": index, **result}, ensure_ascii=False))
