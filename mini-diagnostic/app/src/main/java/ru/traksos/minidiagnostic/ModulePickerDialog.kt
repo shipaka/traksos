@@ -75,6 +75,7 @@ fun ModulePickerDialog(currentId:String?,onSelect:(String?)->Unit,onClose:()->Un
                             fontSize=13.sp)
                         if(item.scope==ScopeGroup.FUTURE_MARKET)
                             Text("Другой рынок или интерфейс; подключение не предусмотрено.",color=MaterialTheme.colorScheme.error,fontSize=13.sp)
+                        MiniModuleReferenceLinks(item)
                         Text("Демонстрационный выбор · реальная связь не подтверждена",fontSize=12.sp,color=MaterialTheme.colorScheme.primary)
                     }
                     Button(onClick={ onSelect(item.id) },modifier=Modifier.fillMaxWidth().heightIn(min=54.dp)) {

@@ -177,5 +177,6 @@ object CatalogModuleParts {
         val knorr=Regex("K[0-9]{6}(V[0-9]{2}N[0-9]{2})?").matches(ascii)
         return if(numeric || knorr) targetIds(ascii) else emptyList()
     }
+    fun forTarget(targetId:String):List<CatalogModulePart> = rows.filter { it.targetId==targetId }
     val count get()=rows.size
 }
