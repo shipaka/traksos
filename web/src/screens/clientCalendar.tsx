@@ -4,6 +4,7 @@ import { SERVICES } from '../dict.ts';
 import { go, Loading } from '../ui.tsx';
 import { NEEDS } from './base.tsx';
 import { usePrivateRead } from './privateRead20261124.ts';
+import {PlannedVisitIntentPanel} from './plannedVisitIntentPanel.tsx';
 
 type CalendarItem={
   id:string; number:number; kind:'service'|'roadside'; service:string;
@@ -48,7 +49,7 @@ function timeLabel(item:CalendarItem){
   return item.requested_time?'Желаемое время: '+item.requested_time:'Время не указано';
 }
 
-export function ClientCalendar({userId,date,as='client',period='week'}:{userId:string;date:string;as?:'client'|'performer';period?:'day'|'week'}){
+export function ClientCalendar({userId,date,as='client',period='week',plannedVisitPilotEnabled=false,plannedVisitOwner=false}:{userId:string;date:string;as?:'client'|'performer';period?:'day'|'week';plannedVisitPilotEnabled?:boolean;plannedVisitOwner?:boolean}){
   const performer=as==='performer';
   const root=performer?'work/jobs':'orders';
   const route=root+'/calendar';
@@ -75,6 +76,7 @@ export function ClientCalendar({userId,date,as='client',period='week'}:{userId:s
       <button className="chip" role="tab" aria-pressed={false} onClick={()=>go(root)}>{performer?'История':'Сейчас'}</button>
       <button className="chip" role="tab" aria-pressed={true}>Календарь</button>
     </div>
+    {!performer&&plannedVisitPilotEnabled&&<PlannedVisitIntentPanel key={userId} userId={userId} owner={plannedVisitOwner}/>}
     <section className="card stack" aria-label="Календарь заявок">
       <h2>Календарь</h2>
       <span className="note">{performer?'Ваши связанные с заявками интервалы выездов.':'Записи на СТО и согласуемые выезды.'} Все даты и время — московские. Отсутствие записей не означает доступность мастера.</span>

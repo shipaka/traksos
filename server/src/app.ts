@@ -56,6 +56,7 @@ import { FleetService } from './services/fleet.ts';
 import { registerFleetStaffPilotRoutes } from './http/fleetStaffPilotRoutes.ts';
 import { registerPlatformStaffCabinetPilotRoutes } from './http/platformStaffCabinetPilotRoutes.ts';
 import { clientCalendar, performerCalendar } from './services/clientCalendar.ts';
+import {registerPlannedVisitIntentRoutes} from './http/plannedVisitIntentRoutes.ts';
 import { VehicleServiceRequests } from './services/vehicleServiceRequests.ts';
 import { PartnerFinance } from './services/partnerFinance.ts';
 import { InsuranceQuoteFlow } from './services/insuranceQuoteFlow.ts';
@@ -103,6 +104,8 @@ export interface Deps {
   fleetStaffPilotEnabled?: boolean;
   /** Explicit isolated staff pilot, never enabled by production entrypoint. */
   platformStaffPilotEnabled?: boolean;
+  /** Isolated planned-intent pilot, never enabled by production entrypoint. */
+  plannedVisitPilotEnabled?: boolean;
   /** Explicit approved policy and schema attestation; absent by default. */
   stoNightAgreement?: {schemaReady:true; policy:VersionedNightPolicy; inbox?:NightInboxOptions};
 }
@@ -195,6 +198,7 @@ export function createApp(d: Deps) {
   centers.onDispute = (p) => moderation.open({ kind: 'dispute', title: p.title, text: p.text, openedBy: p.userId, targetId: p.targetId, bookingId: p.bookingId, ticketId: p.ticketId, priority: 1 });
 
   const r = new Router();
+  const plannedVisitPilotEnabled=registerPlannedVisitIntentRoutes(r,d.db,d.plannedVisitPilotEnabled===true,now);
   const fleetStaffPilotEnabled=registerFleetStaffPilotRoutes(r,d.db,d.fleetStaffPilotEnabled===true,notifier);
   const platformStaffPilotEnabled=registerPlatformStaffCabinetPilotRoutes(r,d.db,d.platformStaffPilotEnabled===true,notifier);
   const roadConnectivityRegistered=registerRoadConnectivityRoutes(r,d.db,d.roadConnectivityPolicy,now);
@@ -380,7 +384,7 @@ export function createApp(d: Deps) {
   // Профиль ------------------------------------------------------------------
   r.get('/api/me', true, async (c: AuthedCtx) => {
     const profile=await profiles.me(c.user);
-    return {...profile,...(fleetStaffPilotEnabled?{fleetStaffPilotEnabled:true}:{}),...(platformStaffPilotEnabled?{platformStaffPilotEnabled:true}:{})};
+    return {...profile,...(fleetStaffPilotEnabled?{fleetStaffPilotEnabled:true}:{}),...(platformStaffPilotEnabled?{platformStaffPilotEnabled:true}:{}),...(plannedVisitPilotEnabled&&c.user.roles.some(role=>role==='client'||role==='driver')?{plannedVisitPilotEnabled:true}:{})};
   });
   r.patch('/api/me', true, async (c: AuthedCtx) => {
     await profiles.updateMe(c.user.id, parse(z.object({
