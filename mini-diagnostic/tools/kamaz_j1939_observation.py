@@ -10,6 +10,8 @@ import argparse
 import json
 from pathlib import Path
 from kamaz_parameter_guidance import interpret, profile_signal_note, PROFILES
+from kamaz_j1939_dtc import decode_dm_payload
+from kamaz_j1939_bam import BamAssembler
 
 
 @dataclass(frozen=True)
@@ -101,18 +103,12 @@ def decode(can_id, data, *, extended):
     result = dict(pgn=pgn, source=source, destination=destination,
                   raw=data.hex(), values=values, evidence="reference_only")
     if pgn in (65226, 65227):
-        # Single-frame DM1/DM2 only. Multi-packet TP payloads are not
-        # inferred from individual CAN frames. Preserve raw lamp bytes.
-        dtc = data[2:6]
-        result["diagnostic_message"] = "DM1" if pgn == 65226 else "DM2"
-        result["lamp_bytes"] = data[:2].hex()
-        result["dtc"] = None
-        if dtc not in (b"\x00"*4, b"\xff"*4):
-            cm = dtc[3] >> 7
-            result["dtc"] = dict(raw=dtc.hex(), cm=cm,
-                spn=(dtc[0] | dtc[1]<<8 | (dtc[2]&0xE0)<<11) if cm == 0 else None,
-                fmi=dtc[2]&31, occurrence_count=(dtc[3]&127) if (dtc[3]&127)!=127 else None)
-        result["complete"] = data[6:] == b"\xff\xff"
+        try:
+            result.update(decode_dm_payload(pgn, data, single_frame=True))
+            result["dtc"] = result["faults"][0] if result["faults"] else None
+        except ValueError as exc:
+            result.update(complete=False, state="invalid_diagnostic_payload",
+                          error=str(exc), dtc=None)
     return result
 
 
@@ -148,16 +144,41 @@ def main():
     args = parser.parse_args()
     if bool(args.verified_engine_profile) != bool(args.verified_regime):
         parser.error("engine profile and measurement regime must be provided together")
+    assembler = BamAssembler()
     with args.jsonl.open(encoding="utf-8") as handle:
         for index, line in enumerate(handle, 1):
             if not line.strip():
                 continue
             try:
-                result = decode_record(json.loads(line), profile=args.verified_engine_profile,
+                record = json.loads(line)
+                result = decode_record(record, profile=args.verified_engine_profile,
                     regime=args.verified_regime, ecu_profile=args.verified_ecu_profile)
             except (ValueError, KeyError, TypeError, AttributeError) as exc:
                 result = {"error": str(exc)}
             print(json.dumps({"line": index, **result}, ensure_ascii=False))
+            if "error" in result or not isinstance(record, dict):
+                # An undecodable record can conceal dropped TP packets.
+                for event in assembler.finish():
+                    print(json.dumps({"line": index, **event}, ensure_ascii=False))
+                continue
+            if "bus" not in record or "timestamp" not in record:
+                for event in assembler.finish():
+                    print(json.dumps({"line": index, **event}, ensure_ascii=False))
+                continue
+            try:
+                identifier = record["can_id"]
+                if isinstance(identifier, str):
+                    identifier = int(identifier, 16)
+                events = assembler.feed(identifier, bytes.fromhex(record["data"]),
+                    bus=record["bus"], timestamp=record["timestamp"],
+                    extended=record.get("extended"))
+            except (ValueError, KeyError, TypeError) as exc:
+                events = assembler.finish() + [{"transport_state": "invalid_record",
+                                                 "complete": False, "error": str(exc)}]
+            for event in events:
+                print(json.dumps({"line": index, **event}, ensure_ascii=False))
+    for event in assembler.finish():
+        print(json.dumps(event, ensure_ascii=False))
 
 
 if __name__ == "__main__":
