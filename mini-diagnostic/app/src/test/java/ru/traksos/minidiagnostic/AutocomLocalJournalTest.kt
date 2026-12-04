@@ -52,13 +52,42 @@ class AutocomLocalJournalTest {
     @Test fun noSilentRotationAndExplicitClear() {
         val dir=folder.newFolder()
         val j=AutocomLocalJournal(dir)
-        repeat(AutocomLocalJournal.MAX_SESSIONS) {
-            assertTrue(j.end(j.begin("link",it.toLong()){0L},"FAILED"))
+        // Fill the quota without 2000 synchronous disk fsyncs in CI.
+        repeat(AutocomLocalJournal.MAX_SESSIONS-1) {
+            File(dir,java.util.UUID.randomUUID().toString()+".log").writeText("START UTC_EPOCH_MS=$it MODE=link\n0 END FAILED\n")
         }
+        assertTrue(j.end(j.begin("link",1000){0L},"FAILED"))
         assertTrue(runCatching{j.begin("link",0){0L}}.isFailure)
-        assertEquals(50,j.count())
+        assertEquals(1000,j.count())
         assertTrue(j.clear())
         assertEquals(0,j.count())
+    }
+    @Test fun expandedJournalPreservesOldRecordsAndReviewCapacity() {
+        val dir=folder.newFolder()
+        val j=AutocomLocalJournal(dir)
+        repeat(55){i->
+            File(dir,java.util.UUID.randomUUID().toString()+".log").writeText("START UTC_EPOCH_MS=$i MODE=link\n3 EVENT SPP_CONNECTED\n10 END USER_DISCONNECTED\n")
+        }
+        val stats=j.statistics()
+        assertEquals(55,stats.files)
+        assertEquals(55,stats.connected)
+        assertEquals(0,stats.unreadable)
+        assertEquals(7L,stats.rows.first().durationMs)
+        val reviewed=AutocomFieldJournalReview.review(export(j).byteInputStream())
+        assertFalse(reviewed.limited)
+        assertEquals(55,reviewed.skipped)
+    }
+    @Test fun storageQuotaNeverRotatesPreviousRecords(){
+        val dir=folder.newFolder()
+        val j=AutocomLocalJournal(dir)
+        repeat((AutocomLocalJournal.MAX_TOTAL_BYTES/AutocomLocalJournal.MAX_BYTES).toInt()){
+            val f=File(dir,java.util.UUID.randomUUID().toString()+".log")
+            java.io.RandomAccessFile(f,"rw").use{it.setLength(AutocomLocalJournal.MAX_BYTES.toLong())}
+        }
+        val count=j.count()
+        assertTrue(count<AutocomLocalJournal.MAX_SESSIONS)
+        assertTrue(runCatching{j.begin("link",0){0L}}.isFailure)
+        assertEquals(count,j.count())
     }
     @Test fun failedExportDoesNotDeleteLocalData() {
         val j=AutocomLocalJournal(folder.newFolder())

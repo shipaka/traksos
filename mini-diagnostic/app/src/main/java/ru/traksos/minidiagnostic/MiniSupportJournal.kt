@@ -40,6 +40,7 @@ internal class MiniSupportJournal(private val context:Context) {
                 "Owner trace contains screen and diagnostic context changes, not all taps; bounded to 512 KiB.\n"+
                 "Reports, gaps and parameters reflect retained local records and their storage limits.\n")
             entry("autocom.txt"){wire.exportTo(zip)}
+            text("autocom-statistics.csv",wire.statistics().csv())
             text("imported-reports.txt",MiniReportStore(context).read().joinToString("\n\n"){r->
                 listOf("utcMs="+r.createdAt,"vehicle="+r.vehicle.name,"route="+r.route.name,
                     "format="+r.format.name,"origin="+r.origin.name,"outcome="+r.outcome.name,

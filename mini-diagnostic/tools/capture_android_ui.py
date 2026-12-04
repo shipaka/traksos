@@ -157,7 +157,11 @@ def main():
         back()
         wait_for("Подключение")
         tap("История")
-        completed.append(save(output, "08-history", "Моя техника", "Записи параметров"))
+        completed.append(save(output, "08-history", "Журнал диагностики", "Статистика Bluetooth"))
+        reveal("Моя техника")
+        completed.append(save(output, "08b-history-vehicles", "Моя техника"))
+        reveal("Записи параметров")
+        completed.append(save(output, "08c-history-parameters", "Записи параметров"))
         tap("Настройки")
         completed.append(save(output, "09-settings", "Адаптер и Bluetooth"))
         tap("Диагностика")
@@ -182,6 +186,7 @@ def main():
         # UIAutomator exposes semantic text even when visually clipped. These
         # labels are additionally checked by human review of the saved PNG.
         tap("История")
+        reveal("Моя техника")
         completed.append(save(output, "13-history-narrow-large-font", "Моя техника"))
         tap("Главная")
         wait_for("Подключение")
