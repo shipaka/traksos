@@ -51,7 +51,7 @@ private class SppProbe(context: Context, private val journal: AutocomLocalJourna
     fun enabled(): Boolean = adapter?.isEnabled == true
     fun paired(): List<BluetoothDevice> = if (adapter?.isEnabled == true)
         adapter.bondedDevices.orEmpty().sortedWith(compareBy<BluetoothDevice> { CdpAdapterDiscovery.priority(it.name) }.thenBy { it.name.orEmpty() }) else emptyList()
-    fun stop(reason: String = "CANCELLED"): Boolean {
+    fun stop(reason: String = "CANCELLED", detail: String = ""): Boolean {
         epoch++
         handler.removeCallbacksAndMessages(null)
         runCatching { active?.close() }
@@ -60,7 +60,7 @@ private class SppProbe(context: Context, private val journal: AutocomLocalJourna
         journalSession = null
         val outcome = if (retained) reason else "CANCELLED"
         retained = false
-        return session?.let { journal.end(it,outcome) } ?: true
+        return session?.let { journal.end(it,outcome,detail) } ?: true
     }
     fun start(device: BluetoothDevice, listen: Boolean = false, metadata: Boolean = false, identityOnly: Boolean = false, onOpened: () -> Unit = {}, onLinkLost: (MiniBenchResult) -> Unit = {}, progress: (String) -> Unit = {}, result: (MiniBenchResult) -> Unit) {
         require(listOf(listen,metadata,identityOnly).count { it } <= 1)
@@ -146,7 +146,7 @@ private class SppProbe(context: Context, private val journal: AutocomLocalJourna
                     }
                     handler.post {
                         if (token == epoch) {
-                            val saved = stop("LINK_LOST")
+                            val saved = stop("LINK_LOST",detail)
                             onLinkLost(MiniBenchResult(MiniBenchOutcome.FAILED,detail +
                                 if(saved) "\nЖурнал сохранён локально." else "\nОшибка записи журнала."))
                         }
@@ -461,11 +461,12 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         val observer=LifecycleEventObserver { _,event ->
             if(event==Lifecycle.Event.ON_START){foreground=true;bluetoothHealth=currentHealth()}
             if(event==Lifecycle.Event.ON_STOP){
+                val wasRetained=sppOpened && !busy
                 foreground=false;sppOpened=false;reconnect=MiniReconnectPolicy()
                 val saved=probe.stop("APP_BACKGROUND")
                 journalCount=journal.count()
                 if(!saved) journalMessage="Ошибка записи журнала"
-                if(benchState.adapter==MiniAdapterKind.AUTOCOM && !busy){benchState=benchState.select(benchState.adapter);status="Bluetooth отключён: приложение свёрнуто."}
+                if(benchState.adapter==MiniAdapterKind.AUTOCOM && wasRetained){benchState=benchState.select(benchState.adapter);status="Bluetooth отключён: приложение свёрнуто.";lastReport=status}
                 if(benchState.adapter==MiniAdapterKind.AUTOCOM && busy){
                     benchState=benchState.cancel();busy=false;lastReport=status+"\nПроверка остановлена: приложение свёрнуто.";status=lastReport
                 }
@@ -546,7 +547,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         onDismissRequest={connectionDetails=false},title={Text("Состояние соединения")},
         text={Column(Modifier.heightIn(max=400.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(8.dp)){
             MiniConnectionBanner(connectionUi.clientView())
-            Text("Bluetooth и сеанс ЭБУ проверяются раздельно. Закрытая проверка не означает действующее соединение.")
+            Text("Bluetooth и сеанс ЭБУ проверяются раздельно. Bluetooth остаётся открытым при выборе автомобиля. При сворачивании приложения канал закрывается.")
             Text("Технические данные сохраняются в журнале и доступны для экспорта в истории.")
             if(adapterKind==MiniAdapterKind.AUTOCOM && selected!=null){
                 Text("Bluetooth-соединение не зависит от выбора автомобиля. Команды ЭБУ не отправляются.")
@@ -646,7 +647,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                     tab=MiniMobileTab.DIAGNOSTICS
                     step=MiniMobileStep.ADAPTER
                     diagnosticArea=MiniDiagnosticArea.GENERAL
-                    if(adapterKind==MiniAdapterKind.AUTOCOM){
+                    if(adapterKind==MiniAdapterKind.AUTOCOM && !sppOpened){
                         manualSelection=false
                         refresh()
                     }
@@ -684,7 +685,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                     }else{
                         val result=benchState.result?.outcome
                         if(result!=null)Text(when(result){
-                            MiniBenchOutcome.SPP_CONNECTED -> "Связь с адаптером проверена"
+                            MiniBenchOutcome.SPP_CONNECTED -> if(sppOpened) "Bluetooth подключён" else "Связь с адаптером проверена"
                             MiniBenchOutcome.FAILED -> "Не удалось подключиться"
                             MiniBenchOutcome.CANCELLED -> "Подключение отменено"
                             else -> "Проверка завершена"
@@ -695,7 +696,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                              OutlinedButton(onClick={disconnectLink()},modifier=Modifier.fillMaxWidth()){Text("Отключить адаптер")}
                          }else if(selected!=null && bluetoothHealth==MiniBluetoothHealth.READY && allowed()){
                             Button(onClick={runProbe("link")},enabled=!journalExporting,modifier=Modifier.fillMaxWidth().heightIn(min=52.dp)){
-                                Text(if(result==MiniBenchOutcome.SPP_CONNECTED)"Проверить повторно" else "Подключить адаптер")
+                                Text("Подключить адаптер")
                             }
                             Text("Подключение без команд ЭБУ. Используйте штатный кабель на неподвижной машине; закройте другие программы диагностики.",style=MaterialTheme.typography.bodySmall)
                         }else if(!allowed()){
