@@ -7,11 +7,13 @@ from extract_autocom_spp import extract
 HOST = "02:00:00:00:00:01"
 VCI = "02:00:00:00:00:02"
 
-def row(number=11, time="0.1", direction="TX", payload=b"*20A\r", **changes):
+def row(number=11, time="0.1", direction="TX", payload=b"*20A\r", wire_payload=None, **changes):
     src, dst = (HOST, VCI) if direction == "TX" else (VCI, HOST)
     values = dict(num=str(number), time=time, cap="100", length="100",
                   handle="0x0042", start="10", src=src, dst=dst, dlci="6",
                   declared=str(len(payload)), payload=payload.hex())
+    if wire_payload is not None:
+        values["payload"] = wire_payload
     values.update(changes)
     return "\t".join(values.values()) + "\n"
 
@@ -61,8 +63,8 @@ class AutocomSppExtractTest(unittest.TestCase):
                 review([row(**changes)])
 
     def test_length_truncation_and_ambiguous_payload(self):
-        for changes in ({"cap":"99"},{"declared":"6"},{"payload":"2a,30"},
-                        {"payload":"2:a0"},{"payload":""}):
+        for changes in ({"cap":"99"},{"declared":"6"},{"wire_payload":"2a,30"},
+                        {"wire_payload":"2:a0"},{"wire_payload":""}):
             with self.subTest(changes=changes), self.assertRaises(ValueError):
                 review([row(**changes)])
 
