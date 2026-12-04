@@ -48,11 +48,21 @@ export class BoundedCustomerPartsJpegSanitizer implements CustomerPartsJpegSanit
     try{
       return await new Promise<Buffer>((resolve,reject)=>{
         const child=spawn(this.interpreter,['-I','-B',workerPath],{
-          shell:false,stdio:['pipe','pipe','ignore'],env:{LANG:'C',LC_ALL:'C'},cwd:'/'
+          shell:false,detached:true,stdio:['pipe','pipe','ignore'],env:{LANG:'C',LC_ALL:'C'},cwd:'/'
         });
         let done=false,failed=false,total=0;
         const chunks:Buffer[]=[];
-        const terminate=()=>{failed=true;child.kill('SIGKILL');};
+        // Linux detached spawn creates a dedicated process group. Kill the group,
+        // not just its leader: descendants can otherwise keep stdio open and
+        // prevent the close event (and the decoder slot) from completing.
+        const terminate=()=>{
+          if(done)return;
+          failed=true;
+          if(child.pid!==undefined){
+            try{process.kill(-child.pid,'SIGKILL');}
+            catch{try{child.kill('SIGKILL');}catch{/* close/error still owns cleanup */}}
+          }
+        };
         const timer=setTimeout(terminate,this.timeoutMs);
         const finish=(error?:Error,value?:Buffer)=>{
           if(done)return;done=true;clearTimeout(timer);
