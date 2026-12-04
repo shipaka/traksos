@@ -1,0 +1,466 @@
+package ru.traksos.minidiagnostic
+
+import android.content.ClipData
+import android.content.Intent
+import android.net.Uri
+import android.os.SystemClock
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.File
+import java.util.Locale
+import java.util.UUID
+import kotlin.math.*
+
+internal class MiniParameterStore(private val dir:File) {
+    private val pattern=Regex("params-(DEMO|VERIFIED_ECU)-[0-9]+-[0-9a-f-]{36}\\.csv")
+    fun files():List<File> = dir.listFiles()?.filter{it.isFile && pattern.matches(it.name) && it.length() in 1..1_048_576}
+        ?.sortedByDescending{it.lastModified()}.orEmpty()
+    fun save(r:MiniParameterRecording):File {
+        check(r.samples.isNotEmpty()){"EMPTY_RECORD"}
+        check(dir.isDirectory || dir.mkdirs()){"DIRECTORY"}
+        check(files().size<50){"HISTORY_FULL"}
+        val bytes=MiniParameterCsv.encode(r).toByteArray(Charsets.UTF_8)
+        check(bytes.size<=1_048_576){"FILE_LIMIT"}
+        val dest=File(dir,"params-"+r.origin.name+"-"+r.samples.first().utcMs+"-"+UUID.randomUUID()+".csv")
+        val temp=File.createTempFile("params-",".tmp",dir)
+        try {
+            temp.outputStream().use{it.write(bytes);it.fd.sync()}
+            check(temp.renameTo(dest)){"SAVE_FAILED"}
+            return dest
+        } finally {temp.delete()}
+    }
+    fun delete(file:File):Boolean=files().any{it==file} && file.delete()
+}
+
+private val plotColors=listOf(Color(0xFFFF9B3F),Color(0xFF59C7F5),Color(0xFF74DDA6),
+    Color(0xFFC69BFF),Color(0xFFFF7777),Color(0xFFE2D166))
+private fun valueText(v:Double?)=v?.let{String.format(Locale.ROOT,"%.2f",it)}?:"—"
+
+@Composable
+private fun MiniParameterPlot(graph:MiniParameterGraph,samples:List<MiniParameterSample>){
+    val numbers=samples.flatMap{r->graph.channels.mapNotNull{MiniParameterContinuity.plotValue(r,it.id)}}
+    val lower=numbers.minOrNull()?:0.0
+    val upper=numbers.maxOrNull()?:1.0
+    val padding=max((upper-lower)*0.12,max(abs(upper)*0.005,0.01))
+    val lo=lower-padding;val hi=upper+padding
+    val from=samples.firstOrNull()?.elapsedMs?:0L
+    val to=max(from+1000L,samples.lastOrNull()?.elapsedMs?:1000L)
+    val grid=MaterialTheme.colorScheme.outlineVariant
+    val lossColor=MaterialTheme.colorScheme.error
+    Card(Modifier.fillMaxWidth()){
+        Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
+            Text(graph.title,style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.Bold)
+            Text("Единица: "+graph.channels.first().unit,style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.onSurfaceVariant)
+            if(samples.isNotEmpty())Text("Отсчётов: "+samples.size,style=MaterialTheme.typography.labelSmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
+            if(numbers.isEmpty()){
+                Box(Modifier.fillMaxWidth().height(104.dp),contentAlignment=Alignment.Center){
+                    Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(6.dp)){
+                        Text("Нет показаний",fontWeight=FontWeight.SemiBold,color=MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text("Нет доступных отсчётов",style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+            } else {
+                Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(6.dp)){
+                    Column(Modifier.height(136.dp),verticalArrangement=Arrangement.SpaceBetween){
+                        Text(valueText(hi),style=MaterialTheme.typography.labelSmall)
+                        Text(valueText((lo+hi)/2),style=MaterialTheme.typography.labelSmall)
+                        Text(valueText(lo),style=MaterialTheme.typography.labelSmall)
+                    }
+                    Canvas(Modifier.weight(1f).height(136.dp)){
+                        for(i in 0..4){
+                            val y=size.height*i/4
+                            val x=size.width*i/4
+                            drawLine(grid,Offset(0f,y),Offset(size.width,y),1.dp.toPx())
+                            drawLine(grid,Offset(x,0f),Offset(x,size.height),1.dp.toPx())
+                        }
+                        fun pt(t:Long,v:Double)=Offset(((t-from).toDouble()/(to-from)*size.width).toFloat(),
+                            ((hi-v)/(hi-lo)*size.height).toFloat())
+                        graph.channels.forEachIndexed{index,c->
+                            val color=plotColors[index%plotColors.size]
+                            var prev:MiniParameterSample?=null
+                            samples.forEach{row->
+                                val v=MiniParameterContinuity.plotValue(row,c.id)
+                                val old=prev
+                                val before=old?.let{MiniParameterContinuity.plotValue(it,c.id)}
+                                if(v!=null){
+                                    val p=pt(row.elapsedMs,v)
+                                    val lost=row.quality!=MiniSampleQuality.AVAILABLE
+                                    if(old!=null && before!=null && row.elapsedMs-old.elapsedMs<=1500){
+                                        val interrupted=lost || old.quality!=MiniSampleQuality.AVAILABLE
+                                        drawLine(if(interrupted)lossColor else color,pt(old.elapsedMs,before),p,2.dp.toPx(),
+                                            pathEffect=if(interrupted)PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(),4.dp.toPx())) else null)
+                                    }
+                                    drawCircle(if(lost)lossColor else color,2.dp.toPx(),p)
+                                }
+                                prev=row
+                            }
+                        }
+                    }
+                }
+                Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween){
+                    Text("+"+(from/1000)+" с",style=MaterialTheme.typography.labelSmall)
+                    Text("Время",style=MaterialTheme.typography.labelSmall)
+                    Text("+"+(to/1000)+" с",style=MaterialTheme.typography.labelSmall)
+                }
+            }
+            if(samples.any{it.quality!=MiniSampleQuality.AVAILABLE})Surface(color=MaterialTheme.colorScheme.errorContainer,shape=MaterialTheme.shapes.small,modifier=Modifier.fillMaxWidth()){
+                Text("Красный пунктир / 0* — потеря или устаревание данных, не измеренное значение.",
+                    modifier=Modifier.padding(10.dp),color=MaterialTheme.colorScheme.onErrorContainer,style=MaterialTheme.typography.bodySmall)
+            }
+            graph.channels.forEachIndexed{i,c->
+                Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(6.dp)){
+                    Canvas(Modifier.size(12.dp)){drawCircle(plotColors[i%plotColors.size])}
+                    Text(c.title,modifier=Modifier.weight(1f),style=MaterialTheme.typography.bodyMedium)
+                    val latest=samples.lastOrNull()
+                    if(latest!=null && latest.quality!=MiniSampleQuality.AVAILABLE)
+                        Text("0* "+c.unit,color=lossColor,fontWeight=FontWeight.SemiBold)
+                    else Text(valueText(latest?.values?.get(c.id))+" "+c.unit,fontWeight=FontWeight.SemiBold)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+internal fun MiniParameterWorkspace(system:TruckSystem,onDemoChange:(Boolean)->Unit={},onStreamQualityChange:(MiniSampleQuality?)->Unit={},onRecordingChange:(Boolean)->Unit){
+    val context=LocalContext.current
+    val store=remember(context){MiniParameterStore(File(context.noBackupFilesDir,"parameter-recordings-v1"))}
+    val groups=remember(system){MiniParameterCatalog.groups(system)}
+    val graphs=remember(system){groups.flatMap{it.graphs}}
+    val allChannels=remember(system){graphs.flatMap{it.channels}}
+    var selected by remember(system){mutableStateOf(
+        if(system==TruckSystem.ENGINE)setOf("rail","low_fuel","boost") else graphs.take(1).map{it.id}.toSet())}
+    var expanded by remember(system){mutableStateOf(groups.firstOrNull()?.title)}
+    var showPicker by remember{mutableStateOf(false)}
+    var demo by remember(system){mutableStateOf(false)}
+    var demoLostAt by remember(system){mutableStateOf<Long?>(null)}
+    var demoStallAt by remember(system){mutableStateOf<Long?>(null)}
+    var packetAge by remember(system){mutableStateOf<Long?>(null)}
+    var missingChannels by remember(system){mutableIntStateOf(0)}
+    var demoPhase by remember(system){mutableStateOf(MiniReadPhase.IDLE)}
+    var demoRetry by remember(system){mutableIntStateOf(0)}
+    var demoManualRetry by remember(system){mutableStateOf(false)}
+    var demoQuality by remember(system){mutableStateOf(MiniSampleQuality.AVAILABLE)}
+    var preview by remember(system){mutableStateOf(emptyList<MiniParameterSample>())}
+    var recording by remember(system){mutableStateOf<MiniParameterRecorder?>(null)}
+    var captureRows by remember(system){mutableStateOf(emptyList<MiniParameterSample>())}
+    var recordStart by remember{mutableLongStateOf(0L)}
+    var duration by remember{mutableIntStateOf(30)}
+    var elapsed by remember{mutableIntStateOf(0)}
+    var finished by remember(system){mutableStateOf<MiniParameterRecording?>(null)}
+    var saved by remember(system){mutableStateOf<File?>(null)}
+    var message by remember{mutableStateOf("")}
+    var showCapture by remember{mutableStateOf(false)}
+
+    fun persist(r:MiniParameterRecording){
+        saved=runCatching{store.save(r)}.getOrNull()
+        message=if(saved!=null) "Запись сохранена в истории." else "Не удалось сохранить: проверьте место и лимит 50 записей. Данные доступны до выхода из экрана."
+    }
+    fun stop(){
+        val active=recording?:return
+        val report=active.finish((SystemClock.elapsedRealtime()-recordStart).coerceAtLeast(0))
+        recording=null
+        onRecordingChange(false)
+        finished=report
+        captureRows=report.samples
+        showCapture=true
+        elapsed=min(duration,((SystemClock.elapsedRealtime()-recordStart).coerceAtLeast(0)/1000).toInt())
+        if(report.samples.isNotEmpty())persist(report) else message="Нет отсчётов для сохранения."
+    }
+    BackHandler(enabled=recording!=null){stop()}
+    DisposableEffect(context){
+        val lifecycle=(context as? ComponentActivity)?.lifecycle
+        val observer=LifecycleEventObserver{_,event->
+            if(event==Lifecycle.Event.ON_STOP){
+                stop()
+                demo=false
+                demoLostAt=null
+                demoStallAt=null
+                demoQuality=MiniSampleQuality.AVAILABLE
+            }
+        }
+        lifecycle?.addObserver(observer)
+        onDispose{
+            lifecycle?.removeObserver(observer)
+            stop()
+        }
+    }
+    LaunchedEffect(demo){onDemoChange(demo)}
+    LaunchedEffect(demo,demoQuality){onStreamQualityChange(if(demo)demoQuality else null)}
+    DisposableEffect(Unit){onDispose{onDemoChange(false);onStreamQualityChange(null)}}
+    LaunchedEffect(demo,system){
+        if(!demo || allChannels.isEmpty())return@LaunchedEffect
+        val start=SystemClock.elapsedRealtime()
+        val supervisor=MiniReadSessionSupervisor(MiniParameterOrigin.DEMO,allChannels)
+        var token=0L
+        // Explicit demo binding. These acknowledgements are simulated only;
+        // never reuse them as proof of teardown on the physical adapter.
+        fun execute(effect:MiniReadEffect?,at:Long){
+            when(effect){
+                is MiniReadEffect.Open -> {token=effect.token;supervisor.opened(token,at)}
+                is MiniReadEffect.Close -> supervisor.closed(effect.token,at,true)
+                null -> Unit
+            }
+        }
+        execute(supervisor.start(start),start)
+        preview=emptyList()
+        demoLostAt=null
+        demoStallAt=null
+        demoManualRetry=false
+        demoQuality=MiniSampleQuality.AVAILABLE
+        while(true){
+            val now=SystemClock.elapsedRealtime()
+            val relative=now-start
+            val wall=System.currentTimeMillis()
+            val disconnected=demoLostAt?.let{now-it<5000}==true
+            if(!disconnected)demoLostAt=null
+            val stalled=demoStallAt?.let{now-it<5000}==true
+            if(!stalled)demoStallAt=null
+            val health=if(disconnected)MiniBluetoothHealth.OFF else MiniBluetoothHealth.READY
+            if(demoManualRetry && health==MiniBluetoothHealth.READY){
+                demoManualRetry=false
+                execute(supervisor.start(now),now)
+            }
+            // The watchdog must run before accepting new data: a late reply
+            // cannot silently revive a timed-out generation.
+            execute(supervisor.tick(now,health,true),now)
+            if(!disconnected && !stalled)
+                supervisor.receive(token,MiniParameterOrigin.DEMO,now,MiniParameterDemo.values(allChannels,relative))
+            val reading=supervisor.sample(now)
+            demoPhase=supervisor.phase
+            demoRetry=supervisor.attempt
+            val quality=reading.quality
+            demoQuality=quality
+            packetAge=reading.lastPacketAgeMs
+            missingChannels=reading.missingChannels
+            val values=reading.values
+            preview=(preview+MiniParameterSample(relative,wall,values,quality)).takeLast(60)
+            recording?.let{r->
+                val t=now-recordStart
+                elapsed=min(r.durationSeconds,(t/1000).toInt())
+                if(t>=r.durationSeconds*1000L)stop()
+                else if(r.accept(t,wall,values,quality))captureRows=r.snapshot()
+            }
+            delay(1000L)
+        }
+    }
+
+    var canImportOpen by remember{mutableStateOf(false)}
+    if(canImportOpen)MiniJ1939ParameterDialog{canImportOpen=false}
+    Text("Параметры ЭБУ",style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
+    if(system==TruckSystem.ENGINE){
+        OutlinedButton(onClick={canImportOpen=true},enabled=recording==null,modifier=Modifier.fillMaxWidth()){Text("Разобрать параметры из CAN-записи")}
+    }
+    MiniEmptyState("Нет связи с ЭБУ","Живые данные недоступны: профиль обмена CDP+ ещё не подтверждён. Демо и импорт не являются живым опросом.")
+    if(graphs.isEmpty()){
+        Text("Для этой системы каталог параметров ещё не подготовлен. Неизвестные значения не подставляются.")
+        return
+    }
+    Text("Каталог возможных параметров, а не список поддерживаемых датчиков. Наличие, единицы и количество цилиндров проверяются для конкретного блока.",style=MaterialTheme.typography.bodySmall)
+    OutlinedCard(Modifier.fillMaxWidth()){
+        Row(Modifier.fillMaxWidth().padding(12.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)){
+            MiniTileScene("DATA",Modifier.size(56.dp))
+            Column(Modifier.weight(1f)){
+                Text("Демо графиков",fontWeight=FontWeight.Bold)
+                Text("Искусственные значения, не с автомобиля",style=MaterialTheme.typography.bodySmall)
+            }
+            Switch(checked=demo,onCheckedChange={v->demo=v;showCapture=false;if(!v){preview=emptyList();demoLostAt=null;demoStallAt=null;packetAge=null;demoQuality=MiniSampleQuality.AVAILABLE}},enabled=recording==null)
+        }
+    }
+    if(demo){
+        Text(when(demoQuality){
+            MiniSampleQuality.AVAILABLE -> "ДЕМО: поток данных"
+            MiniSampleQuality.LINK_LOST -> "ДЕМО: обрыв · экран и запись сохранены"
+            MiniSampleQuality.RECONNECTING -> "ДЕМО: восстановление потока…"
+            MiniSampleQuality.DATA_STALE -> "ДЕМО: ответы перестали поступать · данные устарели"
+        },color=if(demoQuality==MiniSampleQuality.AVAILABLE)MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.error)
+        Text("Сеанс DEMO: "+when(demoPhase){
+            MiniReadPhase.IDLE -> "остановлен"
+            MiniReadPhase.OPENING -> "открытие"
+            MiniReadPhase.WAITING_DATA -> "ожидание данных"
+            MiniReadPhase.STREAMING -> "чтение"
+            MiniReadPhase.CLOSING -> "закрытие"
+            MiniReadPhase.BACKOFF -> "ожидание повтора"
+            MiniReadPhase.EXHAUSTED -> "лимит повторов"
+            MiniReadPhase.BLOCKED -> "закрытие не подтверждено"
+        }+" · повторов "+demoRetry+"/3",style=MaterialTheme.typography.bodySmall)
+        if(demoPhase==MiniReadPhase.EXHAUSTED)OutlinedButton(onClick={demoManualRetry=true},enabled=!demoManualRetry,modifier=Modifier.fillMaxWidth()){Text("ДЕМО: повторить соединение")}
+        Text("Последний пакет: "+(packetAge?.let{String.format(Locale.ROOT,"%.1f с назад",it/1000.0)}?:"нет")+" · без нового отсчёта: "+missingChannels+"/"+allChannels.size,style=MaterialTheme.typography.bodySmall)
+        OutlinedButton(onClick={demoLostAt=SystemClock.elapsedRealtime();demoQuality=MiniSampleQuality.LINK_LOST},enabled=demoLostAt==null && demoStallAt==null,modifier=Modifier.fillMaxWidth()){Text("ДЕМО: проверить обрыв на 5 с")}
+        OutlinedButton(onClick={demoStallAt=SystemClock.elapsedRealtime()},enabled=demoLostAt==null && demoStallAt==null,modifier=Modifier.fillMaxWidth()){Text("ДЕМО: проверить зависание данных на 5 с")}
+    }
+    OutlinedButton(onClick={showPicker=!showPicker},enabled=recording==null,modifier=Modifier.fillMaxWidth()){
+        Text((if(showPicker)"Скрыть выбор" else "Выбрать графики")+" · "+selected.size+" / 6")
+    }
+    if(showPicker){
+        groups.forEach{group->
+            OutlinedCard(Modifier.fillMaxWidth()){
+                Column(Modifier.padding(8.dp)){
+                    TextButton(onClick={expanded=if(expanded==group.title)null else group.title},modifier=Modifier.fillMaxWidth()){
+                        Text(group.title+"  "+if(expanded==group.title)"−" else "+")
+                    }
+                    if(expanded==group.title)group.graphs.forEach{graph->
+                        Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){
+                            Checkbox(checked=graph.id in selected,onCheckedChange={checked->
+                                selected=if(checked)selected+graph.id else selected-graph.id
+                                showCapture=false
+                            },enabled=recording==null && (graph.id in selected || selected.size<6))
+                            Column(Modifier.weight(1f)){
+                                Text(graph.title)
+                                Text(graph.channels.joinToString(" · "){it.title},style=MaterialTheme.typography.bodySmall)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    Card(Modifier.fillMaxWidth()){
+        Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
+            Text("Запись показаний",style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.Bold)
+            Text("ДЕМО · один отсчёт в секунду · до 60 с",style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
+            if(recording==null){
+                Text("Длительность: "+duration+" с")
+                Slider(value=duration.toFloat(),onValueChange={duration=it.roundToInt()},valueRange=1f..60f,steps=58)
+                Button(onClick={
+                    val channels=graphs.filter{it.id in selected}.flatMap{it.channels}
+                    val r=MiniParameterRecorder(MiniParameterOrigin.DEMO,system,channels,duration)
+                    val now=SystemClock.elapsedRealtime()
+                    recordStart=now
+                    r.accept(0L,System.currentTimeMillis(),preview.lastOrNull()?.values.orEmpty(),demoQuality)
+                    recording=r;captureRows=r.snapshot();finished=null;saved=null;message="";showCapture=true
+                    elapsed=0;showPicker=false;onRecordingChange(true)
+                },enabled=demo && preview.isNotEmpty() && selected.isNotEmpty() && (finished==null || saved!=null || finished?.samples?.isEmpty()==true),modifier=Modifier.fillMaxWidth()){
+                    Text("Записать демо · "+duration+" с")
+                }
+                if(!demo)Text("Включите демо для проверки графиков и записи.",style=MaterialTheme.typography.bodySmall)
+            } else {
+                LinearProgressIndicator(progress={elapsed.toFloat()/duration},modifier=Modifier.fillMaxWidth())
+                Text("Запись DEMO: "+elapsed+" / "+duration+" с · отсчётов: "+captureRows.size)
+                Button(onClick={stop()},modifier=Modifier.fillMaxWidth()){Text("Остановить и сохранить")}
+            }
+            if(message.isNotEmpty())Text(message)
+            if(finished!=null && saved==null && finished?.samples?.isNotEmpty()==true){
+                OutlinedButton(onClick={finished?.let{persist(it)}},modifier=Modifier.fillMaxWidth()){Text("Повторить сохранение")}
+            }
+            saved?.let{MiniParameterFileActions(it)}
+            if(finished!=null && recording==null)TextButton(onClick={showCapture=!showCapture}){
+                Text(if(showCapture)"Вернуться к текущим графикам" else "Показать записанные графики")
+            }
+        }
+    }
+    val shown=if(showCapture)captureRows else if(demo)preview else emptyList()
+    val shownGraphs=if(showCapture && finished!=null){
+        val ids=finished!!.channels.map{it.id}.toSet()
+        graphs.filter{g->g.channels.all{it.id in ids}}
+    }else graphs.filter{it.id in selected}
+    if(shownGraphs.isEmpty())Text("Выберите хотя бы один график.")
+    else{
+        Text(if(showCapture)"Запись · DEMO" else if(demo)"Текущие графики · DEMO" else "Графики · нет связи с ЭБУ",fontWeight=FontWeight.Bold)
+        shownGraphs.forEach{graph->MiniParameterPlot(graph,shown)}
+    }
+}
+
+@Composable
+internal fun MiniParameterFileActions(file:File){
+    val context=LocalContext.current
+    val scope=rememberCoroutineScope()
+    var uri by remember(file){mutableStateOf<Uri?>(null)}
+    var busy by remember(file){mutableStateOf(false)}
+    var message by remember(file){mutableStateOf("")}
+    val picker=rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")){dest->
+        if(dest!=null){
+            busy=true;uri=null
+            scope.launch{
+                val ok=withContext(Dispatchers.IO){runCatching{
+                    require(file.isFile && file.length() in 1..1_048_576)
+                    context.contentResolver.openOutputStream(dest,"wt")?.use{out->file.inputStream().use{it.copyTo(out)}}?:error("NO_OUTPUT")
+                }.isSuccess}
+                uri=if(ok)dest else null
+                message=if(ok)"CSV сохранён. Теперь его можно отправить." else "Не удалось сохранить CSV. Локальная запись сохранена."
+                busy=false
+            }
+        }
+    }
+    OutlinedButton(onClick={runCatching{picker.launch(file.name)}.onFailure{message="Не удалось открыть сохранение файла."}},enabled=!busy,modifier=Modifier.fillMaxWidth()){Text("Сохранить CSV в файл")}
+    OutlinedButton(onClick={
+        uri?.let{u->
+            runCatching{
+                val intent=Intent(Intent.ACTION_SEND).apply{
+                    type="text/csv"
+                    putExtra(Intent.EXTRA_STREAM,u)
+                    clipData=ClipData.newRawUri("TrakSOS CSV",u)
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                }
+                context.startActivity(Intent.createChooser(intent,"Отправить запись параметров"))
+            }.onFailure{message="Не удалось открыть отправку. Файл можно отправить из файлового менеджера."}
+        }
+    },enabled=!busy && uri!=null,modifier=Modifier.fillMaxWidth()){Text("Отправить сохранённый CSV")}
+    if(message.isNotEmpty())Text(message,style=MaterialTheme.typography.bodySmall)
+}
+
+@Composable
+internal fun MiniParameterHistory(){
+    val context=LocalContext.current
+    val store=remember(context){MiniParameterStore(File(context.noBackupFilesDir,"parameter-recordings-v1"))}
+    var files by remember{mutableStateOf(store.files())}
+    var opened by remember{mutableStateOf<File?>(null)}
+    var remove by remember{mutableStateOf<File?>(null)}
+    var message by remember{mutableStateOf("")}
+    OutlinedCard(Modifier.fillMaxWidth()){
+        Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
+            Text("Записи параметров · "+files.size+" / 50",fontWeight=FontWeight.Bold)
+            if(files.isEmpty())MiniEmptyState("Записей пока нет","Сохранённые графики и CSV появятся здесь после записи параметров.")
+            files.forEach{file->
+                key(file.name){
+                    val label=if(file.name.startsWith("params-DEMO-"))"DEMO" else "ЭБУ"
+                    OutlinedCard(onClick={opened=if(opened==file)null else file},modifier=Modifier.fillMaxWidth()){
+                        Row(Modifier.fillMaxWidth().padding(12.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)){
+                            MiniTileScene("DATA",Modifier.size(52.dp))
+                            Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)){
+                                Text(if(label=="DEMO")"Демонстрационная запись" else "Запись ЭБУ",fontWeight=FontWeight.Bold)
+                                Text(java.text.DateFormat.getDateTimeInstance().format(java.util.Date(file.lastModified())),style=MaterialTheme.typography.bodySmall)
+                                Text("CSV · "+((file.length()+1023)/1024)+" КБ",style=MaterialTheme.typography.labelSmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            Text(if(opened==file)"−" else "+",color=MaterialTheme.colorScheme.primary)
+                        }
+                    }
+                    if(opened==file){
+                        MiniParameterFileActions(file)
+                        TextButton(onClick={remove=file}){Text("Удалить запись")}
+                    }
+                }
+            }
+            if(message.isNotEmpty())Text(message)
+        }
+    }
+    remove?.let{file->
+        AlertDialog(onDismissRequest={remove=null},title={MiniConnectionDialogTitle("Удалить запись параметров?")},
+            text={Text("Будет удалена только локальная копия. Сохранённые внешние CSV останутся.")},
+            confirmButton={TextButton(onClick={
+                message=if(store.delete(file))"Запись удалена" else "Не удалось удалить запись"
+                files=store.files();opened=null;remove=null
+            }){Text("Удалить")}},
+            dismissButton={TextButton(onClick={remove=null}){Text("Отмена")}})
+    }
+}

@@ -19,6 +19,26 @@ class TechBaseSnapshotJsonTest {
         check(file.parentFile.isDirectory || file.parentFile.mkdirs())
         file.writeBytes(bytes)
         File(file.path+".sha256").writeText(TechBaseSnapshotJson.sha256(bytes)+"\n",Charsets.UTF_8)
+        val full=File(file.parentFile,"mini-reference-v2.json")
+        val extended=TechBaseSnapshotJson.encodeWithRepair(rows)
+        full.writeBytes(extended)
+        File(full.path+".sha256").writeText(TechBaseSnapshotJson.sha256(extended)+"\n",Charsets.UTF_8)
+    }
+
+    @Test fun extendedSnapshotKeepsScopesAndPartialGaps(){
+        val rows=TechBaseReferenceSnapshot.rows()
+        val specific=rows.first{it.family=="vendor:BENDIX_EC80_ABS_ATC"&&it.code=="SPN 789 FMI 2"}
+        val partial=rows.first{it.format=="display_component_only"}
+        val help=MiniRepairSnapshotBridge.forRow(specific)!!
+        assertEquals(MiniFullRepairCatalog.truck(TruckVendorFamily.BENDIX_EC80_ABS_ATC,789,2)?.measurements,help.measurements)
+        assertNull(MiniRepairSnapshotBridge.forRow(partial))
+        val bytes=TechBaseSnapshotJson.encodeWithRepair(listOf(specific,partial))
+        assertArrayEquals(bytes,TechBaseSnapshotJson.encodeWithRepair(listOf(partial,specific)))
+        val json=bytes.toString(Charsets.UTF_8)
+        assertTrue(json.contains("\"schema\":2"))
+        assertTrue(json.contains("\"repair\":null"))
+        assertTrue(json.contains("1500–2500"))
+        assertTrue(json.contains("\"originalPageReviewed\":true"))
     }
 
     @Test fun escapedTextAndLeadingZeros() {

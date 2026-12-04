@@ -1,0 +1,1081 @@
+{
+  "schema": 1,
+  "kind": "research_only_not_route_configuration",
+  "source": "https://element-nov.ru/raspinovka-kabel-delphi-ds150e/",
+  "sourceScope": "OpenECU mirror, lines112–204 and 228–245",
+  "records": [
+    {
+      "connector": "IVECO-30",
+      "sourceLine": 113,
+      "reportedRelayNumbers": [
+        0,
+        6,
+        7,
+        19
+      ],
+      "reportedAdapterOutputPins": [
+        11,
+        12
+      ],
+      "reportedSignalFamily": "CAN",
+      "reportedSystemFootnotes": [
+        2,
+        9
+      ],
+      "pcbRevision": null,
+      "firmware": null,
+      "vehiclePinMapping": null,
+      "validation": "unverified_third_party_observation",
+      "executable": false
+    },
+    {
+      "connector": "IVECO-30",
+      "sourceLine": 114,
+      "reportedRelayNumbers": [
+        2,
+        9,
+        11
+      ],
+      "reportedAdapterOutputPins": [
+        6,
+        1
+      ],
+      "reportedSignalFamily": "K",
+      "reportedSystemFootnotes": [
+        3,
+        9
+      ],
+      "pcbRevision": null,
+      "firmware": null,
+      "vehiclePinMapping": null,
+      "validation": "unverified_third_party_observation",
+      "executable": false
+    },
+    {
+      "connector": "IVECO-30",
+      "sourceLine": 115,
+      "reportedRelayNumbers": [
+        2,
+        6,
+        8
+      ],
+      "reportedAdapterOutputPins": [
+        15,
+        1
+      ],
+      "reportedSignalFamily": "K",
+      "reportedSystemFootnotes": [
+        5,
+        6
+      ],
+      "pcbRevision": null,
+      "firmware": null,
+      "vehiclePinMapping": null,
+      "validation": "unverified_third_party_observation",
+      "executable": false
+    },
+    {
+      "connector": "IVECO-30",
+      "sourceLine": 116,
+      "reportedRelayNumbers": [
+        2,
+        11
+      ],
+      "reportedAdapterOutputPins": [
+        2,
+        1
+      ],
+      "reportedSignalFamily": "K",
+      "reportedSystemFootnotes": [
+        2,
+        7
+      ],
+      "pcbRevision": null,
+      "firmware": null,
+      "vehiclePinMapping": null,
+      "validation": "unverified_third_party_observation",
+      "executable": false
+    },
+    {
+      "connector": "IVECO-30",
+      "sourceLine": 117,
+      "reportedRelayNumbers": [
+        2,
+        8,
+        9,
+        12
+      ],
+      "reportedAdapterOutputPins": [
+        10,
+        1
+      ],
+      "reportedSignalFamily": "K",
+      "reportedSystemFootnotes": [
+        3
+      ],
+      "pcbRevision": null,
+      "firmware": null,
+      "vehiclePinMapping": null,
+      "validation": "unverified_third_party_observation",
+      "executable": false
+    },
+    {
+      "connector": "IVECO-30",
+      "sourceLine": 118,
+      "reportedRelayNumbers": [
+        2,
+        6,
+        8,
+        14
+      ],
+      "reportedAdapterOutputPins": [
+        15,
+        7
+      ],
+      "reportedSignalFamily": "KL",
+      "reportedSystemFootnotes": [
+        6
+      ],
+      "pcbRevision": null,
+      "firmware": null,
+      "vehiclePinMapping": null,
+      "validation": "unverified_third_party_observation",
+      "executable": false
+    },
+    {
+      "connector": "IVECO-30",
+      "sourceLine": 119,
+      "reportedRelayNumbers": [
+        2,
+        6,
+        10
+      ],
+      "reportedAdapterOutputPins": [
+        13,
+        1
+      ],
+      "reportedSignalFamily": "K",
+      "reportedSystemFootnotes": [
+        9
+      ],
+      "pcbRevision": null,
+      "firmware": null,
+      "vehiclePinMapping": null,
+      "validation": "unverified_third_party_observation",
+      "executable": false
+    },
+    {
+      "connector": "IVECO-30",
+      "sourceLine": 120,
+      "reportedRelayNumbers": [
+        2,
+        6,
+        10,
+        13
+      ],
+      "reportedAdapterOutputPins": [
+        14,
+        1
+      ],
+      "reportedSignalFamily": "K",
+      "reportedSystemFootnotes": [
+        4
+      ],
+      "pcbRevision": null,
+      "firmware": null,
+      "vehiclePinMapping": null,
+      "validation": "unverified_third_party_observation",
+      "executable": false
+    },
+    {
+      "connector": "IVECO-30",
+      "sourceLine": 121,
+      "reportedRelayNumbers": [
+        2,
+        9,
+        11,
+        15
+      ],
+      "reportedAdapterOutputPins": [
+        6,
+        3
+      ],
+      "reportedSignalFamily": "KL",
+      "reportedSystemFootnotes": [
+        3
+      ],
+      "pcbRevision": null,
+      "firmware": null,
+      "vehiclePinMapping": null,
+      "validation": "unverified_third_party_observation",
+      "executable": false
+    },
+    {
+      "connector": "MAN-37",
+      "sourceLine": 124,
+      "reportedRelayNumbers": [
+        2,
+        9,
+        17
+      ],
+      "reportedAdapterOutputPins": [
+        3,
+        2
+      ],
+      "reportedSignalFamily": "KL",
+      "reportedSystemFootnotes": [
+        2
+      ],
+      "pcbRevision": null,
+      "firmware": null,
+      "vehiclePinMapping": null,
+      "validation": "unverified_third_party_observation",
+      "executable": false
+    },
+    {
+      "connector": "MAN-37",
+      "sourceLine": 125,
+      "reportedRelayNumbers": [
+        2,
+        9
+      ],
+      "reportedAdapterOutputPins": [
+        3,
+        1
+      ],
+      "reportedSignalFamily": "K",
+      "reportedSystemFootnotes": [
+        2,
+        3,
+        4,
+        9
+      ],
+      "pcbRevision": null,
+      "firmware": null,
+      "vehiclePinMapping": null,
+      "validation": "unverified_third_party_observation",
+      "executable": false
+    },
+    {
+      "connector": "MAN-37",
+      "sourceLine": 126,
+      "reportedRelayNumbers": [
+        2,
+        8
+      ],
+      "reportedAdapterOutputPins": [
+        7,
+        1
+      ],
+      "reportedSignalFamily": "K",
+      "reportedSystemFootnotes": [
+        4
+      ],
+      "pcbRevision": null,
+      "firmware": null,
+      "vehiclePinMapping": null,
+      "validation": "unverified_third_party_observation",
+      "executable": false
+    },
+    {
+      "connector": "MAN-37",
+      "sourceLine": 127,
+      "reportedRelayNumbers": [
+        2,
+        6,
+        10
+      ],
+      "reportedAdapterOutputPins": [
+        13,
+        1
+      ],
+      "reportedSignalFamily": "K",
+      "reportedSystemFootnotes": [
+        6
+      ],
+      "pcbRevision": null,
+      "firmware": null,
+      "vehiclePinMapping": null,
+      "validation": "unverified_third_party_observation",
+      "executable": false
+    },
+    {
+      "connector": "MAN-37",
+      "sourceLine": 128,
+      "reportedRelayNumbers": [
+        2,
+        8,
+        9,
+        14,
+        18
+      ],
+      "reportedAdapterOutputPins": [
+        9,
+        8
+      ],
+      "reportedSignalFamily": "KL",
+      "reportedSystemFootnotes": [
+        9
+      ],
+      "pcbRevision": null,
+      "firmware": null,
+      "vehiclePinMapping": null,
+      "validation": "unverified_third_party_observation",
+      "executable": false
+    },
+    {
+      "connector": "MAN-37",
+      "sourceLine": 129,
+      "reportedRelayNumbers": [
+        2,
+        7,
+        8,
+        9,
+        12
+      ],
+      "reportedAdapterOutputPins": [
+        10,
+        11
+      ],
+      "reportedSignalFamily": "KL",
+      "reportedSystemFootnotes": [
+        3
+      ],
+      "pcbRevision": null,
+      "firmware": null,
+      "vehiclePinMapping": null,
+      "validation": "unverified_third_party_observation",
+      "executable": false
+    },
+    {
+      "connector": "MAN-37",
+      "sourceLine": 130,
+      "reportedRelayNumbers": [
+        2,
+        7,
+        8,
+        14
+      ],
+      "reportedAdapterOutputPins": [
+        7,
+        15
+      ],
+      "reportedSignalFamily": "KL",
+      "reportedSystemFootnotes": [
+        3
+      ],
+      "pcbRevision": null,
+      "firmware": null,
+      "vehiclePinMapping": null,
+      "validation": "unverified_third_party_observation",
+      "executable": false
+    },
+    {
+      "connector": "MB-VWLT-14",
+      "sourceLine": 134,
+      "reportedRelayNumbers": [
+        2,
+        8
+      ],
+      "reportedAdapterOutputPins": [
+        7,
+        1
+      ],
+      "reportedSignalFamily": "K",
+      "reportedSystemFootnotes": [
+        1
+      ],
+      "pcbRevision": null,
+      "firmware": null,
+      "vehiclePinMapping": null,
+      "validation": "unverified_third_party_observation",
+      "executable": false
+    },
+    {
+      "connector": "MB-VWLT-14",
+      "sourceLine": 135,
+      "reportedRelayNumbers": [
+        2,
+        9
+      ],
+      "reportedAdapterOutputPins": [
+        3,
+        1
+      ],
+      "reportedSignalFamily": "K",
+      "reportedSystemFootnotes": [
+        1
+      ],
+      "pcbRevision": null,
+      "firmware": null,
+      "vehiclePinMapping": null,
+      "validation": "unverified_third_party_observation",
+      "executable": false
+    },
+    {
+      "connector": "MB-VWLT-14",
+      "sourceLine": 136,
+      "reportedRelayNumbers": [
+        2,
+        8,
+        9,
+        12
+      ],
+      "reportedAdapterOutputPins": [
+        10,
+        1
+      ],
+      "reportedSignalFamily": "K",
+      "reportedSystemFootnotes": [
+        9
+      ],
+      "pcbRevision": null,
+      "firmware": null,
+      "vehiclePinMapping": null,
+      "validation": "unverified_third_party_observation",
+      "executable": false
+    },
+    {
+      "connector": "MB-VWLT-14",
+      "sourceLine": 137,
+      "reportedRelayNumbers": [
+        2,
+        9,
+        11
+      ],
+      "reportedAdapterOutputPins": [
+        6,
+        1
+      ],
+      "reportedSignalFamily": "K",
+      "reportedSystemFootnotes": [
+        9
+      ],
+      "pcbRevision": null,
+      "firmware": null,
+      "vehiclePinMapping": null,
+      "validation": "unverified_third_party_observation",
+      "executable": false
+    },
+    {
+      "connector": "MB-VWLT-14",
+      "sourceLine": 138,
+      "reportedRelayNumbers": [
+        2,
+        6,
+        10
+      ],
+      "reportedAdapterOutputPins": [
+        13,
+        1
+      ],
+      "reportedSignalFamily": "K",
+      "reportedSystemFootnotes": [
+        3,
+        6
+      ],
+      "pcbRevision": null,
+      "firmware": null,
+      "vehiclePinMapping": null,
+      "validation": "unverified_third_party_observation",
+      "executable": false
+    },
+    {
+      "connector": "MB-VWLT-14",
+      "sourceLine": 139,
+      "reportedRelayNumbers": [
+        2,
+        6,
+        13
+      ],
+      "reportedAdapterOutputPins": [
+        12,
+        1
+      ],
+      "reportedSignalFamily": "K",
+      "reportedSystemFootnotes": [
+        4
+      ],
+      "pcbRevision": null,
+      "firmware": null,
+      "vehiclePinMapping": null,
+      "validation": "unverified_third_party_observation",
+      "executable": false
+    },
+    {
+      "connector": "MB-VWLT-14",
+      "sourceLine": 140,
+      "reportedRelayNumbers": [
+        2,
+        6,
+        10,
+        13
+      ],
+      "reportedAdapterOutputPins": [
+        14,
+        1
+      ],
+      "reportedSignalFamily": "K",
+      "reportedSystemFootnotes": [
+        2
+      ],
+      "pcbRevision": null,
+      "firmware": null,
+      "vehiclePinMapping": null,
+      "validation": "unverified_third_party_observation",
+      "executable": false
+    },
+    {
+      "connector": "MB-VWLT-14",
+      "sourceLine": 141,
+      "reportedRelayNumbers": [
+        2,
+        8,
+        9
+      ],
+      "reportedAdapterOutputPins": [
+        9,
+        1
+      ],
+      "reportedSignalFamily": "K",
+      "reportedSystemFootnotes": [
+        6
+      ],
+      "pcbRevision": null,
+      "firmware": null,
+      "vehiclePinMapping": null,
+      "validation": "unverified_third_party_observation",
+      "executable": false
+    },
+    {
+      "connector": "MB-VWLT-14",
+      "sourceLine": 142,
+      "reportedRelayNumbers": [
+        2,
+        8,
+        12
+      ],
+      "reportedAdapterOutputPins": [
+        8,
+        1
+      ],
+      "reportedSignalFamily": "K",
+      "reportedSystemFootnotes": [
+        8
+      ],
+      "pcbRevision": null,
+      "firmware": null,
+      "vehiclePinMapping": null,
+      "validation": "unverified_third_party_observation",
+      "executable": false
+    },
+    {
+      "connector": "MB-VWLT-14",
+      "sourceLine": 143,
+      "reportedRelayNumbers": [
+        2,
+        11
+      ],
+      "reportedAdapterOutputPins": [
+        2,
+        1
+      ],
+      "reportedSignalFamily": "K",
+      "reportedSystemFootnotes": [
+        8
+      ],
+      "pcbRevision": null,
+      "firmware": null,
+      "vehiclePinMapping": null,
+      "validation": "unverified_third_party_observation",
+      "executable": false
+    },
+    {
+      "connector": "MAN-12",
+      "sourceLine": 147,
+      "reportedRelayNumbers": [
+        2,
+        8
+      ],
+      "reportedAdapterOutputPins": [
+        7,
+        1
+      ],
+      "reportedSignalFamily": "K",
+      "reportedSystemFootnotes": [
+        1
+      ],
+      "pcbRevision": null,
+      "firmware": null,
+      "vehiclePinMapping": null,
+      "validation": "unverified_third_party_observation",
+      "executable": false
+    },
+    {
+      "connector": "DEUTSCH-9",
+      "sourceLine": 152,
+      "reportedRelayNumbers": [
+        0,
+        7,
+        9,
+        11,
+        16,
+        19
+      ],
+      "reportedAdapterOutputPins": [
+        6,
+        14
+      ],
+      "reportedSignalFamily": "CAN",
+      "reportedSystemFootnotes": [
+        4
+      ],
+      "pcbRevision": null,
+      "firmware": null,
+      "vehiclePinMapping": null,
+      "validation": "unverified_third_party_observation",
+      "executable": false
+    },
+    {
+      "connector": "VOLVO-8",
+      "sourceLine": 156,
+      "reportedRelayNumbers": [
+        2,
+        11,
+        14,
+        18
+      ],
+      "reportedAdapterOutputPins": [
+        2,
+        8
+      ],
+      "reportedSignalFamily": "KL",
+      "reportedSystemFootnotes": [
+        1
+      ],
+      "pcbRevision": null,
+      "firmware": null,
+      "vehiclePinMapping": null,
+      "validation": "unverified_third_party_observation",
+      "executable": false
+    },
+    {
+      "connector": "VOLVO-8",
+      "sourceLine": 157,
+      "reportedRelayNumbers": [
+        3,
+        6,
+        7,
+        13,
+        16
+      ],
+      "reportedAdapterOutputPins": [
+        12,
+        13
+      ],
+      "reportedSignalFamily": "PWM_VPW",
+      "reportedSystemFootnotes": [
+        1
+      ],
+      "pcbRevision": null,
+      "firmware": null,
+      "vehiclePinMapping": null,
+      "validation": "unverified_third_party_observation",
+      "executable": false
+    },
+    {
+      "connector": "VOLVO-8",
+      "sourceLine": 158,
+      "reportedRelayNumbers": [
+        3,
+        11,
+        14,
+        15,
+        18
+      ],
+      "reportedAdapterOutputPins": [
+        2,
+        10
+      ],
+      "reportedSignalFamily": "PWM_VPW",
+      "reportedSystemFootnotes": [
+        1
+      ],
+      "pcbRevision": null,
+      "firmware": null,
+      "vehiclePinMapping": null,
+      "validation": "unverified_third_party_observation",
+      "executable": false
+    },
+    {
+      "connector": "IVECO-38",
+      "sourceLine": 162,
+      "reportedRelayNumbers": [
+        2,
+        11
+      ],
+      "reportedAdapterOutputPins": [
+        2,
+        1
+      ],
+      "reportedSignalFamily": "K",
+      "reportedSystemFootnotes": [
+        2
+      ],
+      "pcbRevision": null,
+      "firmware": null,
+      "vehiclePinMapping": null,
+      "validation": "unverified_third_party_observation",
+      "executable": false
+    },
+    {
+      "connector": "IVECO-38",
+      "sourceLine": 163,
+      "reportedRelayNumbers": [
+        2,
+        6,
+        10,
+        13,
+        15
+      ],
+      "reportedAdapterOutputPins": [
+        14,
+        3
+      ],
+      "reportedSignalFamily": "KL",
+      "reportedSystemFootnotes": [
+        3
+      ],
+      "pcbRevision": null,
+      "firmware": null,
+      "vehiclePinMapping": null,
+      "validation": "unverified_third_party_observation",
+      "executable": false
+    },
+    {
+      "connector": "IVECO-38",
+      "sourceLine": 164,
+      "reportedRelayNumbers": [
+        2,
+        6,
+        10,
+        13
+      ],
+      "reportedAdapterOutputPins": [
+        14,
+        1
+      ],
+      "reportedSignalFamily": "K",
+      "reportedSystemFootnotes": [
+        3
+      ],
+      "pcbRevision": null,
+      "firmware": null,
+      "vehiclePinMapping": null,
+      "validation": "unverified_third_party_observation",
+      "executable": false
+    },
+    {
+      "connector": "IVECO-38",
+      "sourceLine": 165,
+      "reportedRelayNumbers": [
+        2,
+        8,
+        9,
+        12
+      ],
+      "reportedAdapterOutputPins": [
+        10,
+        1
+      ],
+      "reportedSignalFamily": "K",
+      "reportedSystemFootnotes": [
+        6
+      ],
+      "pcbRevision": null,
+      "firmware": null,
+      "vehiclePinMapping": null,
+      "validation": "unverified_third_party_observation",
+      "executable": false
+    },
+    {
+      "connector": "IVECO-38",
+      "sourceLine": 166,
+      "reportedRelayNumbers": [
+        2,
+        8,
+        9
+      ],
+      "reportedAdapterOutputPins": [
+        9,
+        1
+      ],
+      "reportedSignalFamily": "K",
+      "reportedSystemFootnotes": [
+        7
+      ],
+      "pcbRevision": null,
+      "firmware": null,
+      "vehiclePinMapping": null,
+      "validation": "unverified_third_party_observation",
+      "executable": false
+    },
+    {
+      "connector": "IVECO-38",
+      "sourceLine": 167,
+      "reportedRelayNumbers": [
+        2,
+        9,
+        11
+      ],
+      "reportedAdapterOutputPins": [
+        6,
+        1
+      ],
+      "reportedSignalFamily": "K",
+      "reportedSystemFootnotes": [
+        8
+      ],
+      "pcbRevision": null,
+      "firmware": null,
+      "vehiclePinMapping": null,
+      "validation": "unverified_third_party_observation",
+      "executable": false
+    },
+    {
+      "connector": "RENAULT-12",
+      "sourceLine": 192,
+      "reportedRelayNumbers": [
+        2,
+        9
+      ],
+      "reportedAdapterOutputPins": [
+        3,
+        1
+      ],
+      "reportedSignalFamily": "K",
+      "reportedSystemFootnotes": [
+        2,
+        3,
+        4,
+        6,
+        9
+      ],
+      "pcbRevision": null,
+      "firmware": null,
+      "vehiclePinMapping": null,
+      "validation": "unverified_third_party_observation",
+      "executable": false
+    },
+    {
+      "connector": "RENAULT-12",
+      "sourceLine": 193,
+      "reportedRelayNumbers": [
+        2,
+        9,
+        11
+      ],
+      "reportedAdapterOutputPins": [
+        6,
+        1
+      ],
+      "reportedSignalFamily": "K",
+      "reportedSystemFootnotes": [
+        2
+      ],
+      "pcbRevision": null,
+      "firmware": null,
+      "vehiclePinMapping": null,
+      "validation": "unverified_third_party_observation",
+      "executable": false
+    },
+    {
+      "connector": "RENAULT-12",
+      "sourceLine": 194,
+      "reportedRelayNumbers": [
+        2,
+        9,
+        17
+      ],
+      "reportedAdapterOutputPins": [
+        3,
+        2
+      ],
+      "reportedSignalFamily": "KL",
+      "reportedSystemFootnotes": [
+        3,
+        9
+      ],
+      "pcbRevision": null,
+      "firmware": null,
+      "vehiclePinMapping": null,
+      "validation": "unverified_third_party_observation",
+      "executable": false
+    },
+    {
+      "connector": "RENAULT-12",
+      "sourceLine": 195,
+      "reportedRelayNumbers": [
+        2,
+        7,
+        8,
+        14
+      ],
+      "reportedAdapterOutputPins": [
+        7,
+        15
+      ],
+      "reportedSignalFamily": "KL",
+      "reportedSystemFootnotes": [
+        2
+      ],
+      "pcbRevision": null,
+      "firmware": null,
+      "vehiclePinMapping": null,
+      "validation": "unverified_third_party_observation",
+      "executable": false
+    },
+    {
+      "connector": "RENAULT-12",
+      "sourceLine": 196,
+      "reportedRelayNumbers": [
+        2,
+        7,
+        8,
+        9,
+        14
+      ],
+      "reportedAdapterOutputPins": [
+        9,
+        15
+      ],
+      "reportedSignalFamily": "KL",
+      "reportedSystemFootnotes": [
+        2
+      ],
+      "pcbRevision": null,
+      "firmware": null,
+      "vehiclePinMapping": null,
+      "validation": "unverified_third_party_observation",
+      "executable": false
+    },
+    {
+      "connector": "KNORR-WABCO-7",
+      "sourceLine": 200,
+      "reportedRelayNumbers": [
+        0,
+        8,
+        9,
+        12,
+        14,
+        18
+      ],
+      "reportedAdapterOutputPins": [
+        10,
+        8
+      ],
+      "reportedSignalFamily": "CAN",
+      "reportedSystemFootnotes": [
+        3
+      ],
+      "pcbRevision": null,
+      "firmware": null,
+      "vehiclePinMapping": null,
+      "validation": "unverified_third_party_observation",
+      "executable": false
+    },
+    {
+      "connector": "KNORR-WABCO-7",
+      "sourceLine": 201,
+      "reportedRelayNumbers": [
+        2,
+        8,
+        9,
+        12
+      ],
+      "reportedAdapterOutputPins": [
+        10,
+        1
+      ],
+      "reportedSignalFamily": "K",
+      "reportedSystemFootnotes": [
+        3,
+        9
+      ],
+      "pcbRevision": null,
+      "firmware": null,
+      "vehiclePinMapping": null,
+      "validation": "unverified_third_party_observation",
+      "executable": false
+    },
+    {
+      "connector": "KNORR-WABCO-7",
+      "sourceLine": 202,
+      "reportedRelayNumbers": [
+        2,
+        8,
+        9,
+        12,
+        14,
+        18
+      ],
+      "reportedAdapterOutputPins": [
+        10,
+        8
+      ],
+      "reportedSignalFamily": "KL",
+      "reportedSystemFootnotes": [
+        3
+      ],
+      "pcbRevision": null,
+      "firmware": null,
+      "vehiclePinMapping": null,
+      "validation": "unverified_third_party_observation",
+      "executable": false
+    },
+    {
+      "connector": "KNORR-WABCO-7",
+      "sourceLine": 203,
+      "reportedRelayNumbers": [
+        2,
+        7,
+        8,
+        9
+      ],
+      "reportedAdapterOutputPins": [
+        9,
+        11
+      ],
+      "reportedSignalFamily": "KL",
+      "reportedSystemFootnotes": [
+        9
+      ],
+      "pcbRevision": null,
+      "firmware": null,
+      "vehiclePinMapping": null,
+      "validation": "unverified_third_party_observation",
+      "executable": false
+    }
+  ],
+  "sourceFootnotes": {
+    "1": "все системы",
+    "2": "двигатель",
+    "3": "тормозная система",
+    "4": "приборная панель",
+    "5": "климат",
+    "6": "АКПП",
+    "7": "иммобилайзер",
+    "8": "SRS",
+    "9": "многофункциональный",
+    "10": "сервис"
+  },
+  "notes": [
+    "Author numbers RE1000 onward as 0 onward; no verified mapping to driver bit positions or PCB revisions.",
+    "Parentheses refer to adapter OBD output contacts, not vehicle connector pins.",
+    "K means source labels K/L with L unused; second contact not an authorization to energize.",
+    "PWM_VPW is source category, not proof either protocol on vehicle.",
+    "No power, ground, polarity, timing, normally closed contact state, or safe command derived.",
+    "Source is secondary unverified; 46 previously counted observations, not 46 new or distinct live routes.",
+    "Do not import into executable routing or derive relay masks. KNORR-WABCO-7 not ISO7638. Renault12 and MB/VWLT14 not exclusively trucks."
+  ]
+}

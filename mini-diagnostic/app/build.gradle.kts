@@ -17,6 +17,20 @@ require(hasReleaseSigning || signingValues.all { it == null }) {
 }
 val miniResearchBase = providers.environmentVariable("TRAKSOS_MINI_API_URL").orNull.orEmpty().trimEnd('/')
 require(miniResearchBase.isEmpty() || (URI(miniResearchBase).let { it.scheme == "https" && it.host != null && it.userInfo == null && it.query == null && it.fragment == null && (it.path.isEmpty() || it.path == "/") })) { "Mini API must be an HTTPS origin" }
+// Public verification key only. Private signing key stays outside the repo.
+val repairPublicKey=providers.environmentVariable("TRAKSOS_MINI_REPAIR_PUBLIC_KEY").orNull.orEmpty()
+require(repairPublicKey.isEmpty() || (repairPublicKey.length<=2048 && repairPublicKey.matches(Regex("[A-Za-z0-9+/=]+")))) { "Invalid repair public key encoding" }
+val founderPublicKey=providers.environmentVariable("TRAKSOS_MINI_FOUNDER_PUBLIC_KEY").orNull.orEmpty()
+val founderRequired=providers.environmentVariable("TRAKSOS_MINI_FOUNDER_REQUIRED").orNull=="true"
+require(founderPublicKey.isEmpty() || (founderPublicKey.length<=2048 && founderPublicKey.matches(Regex("[A-Za-z0-9+/=]+")))) { "Invalid founder public key" }
+val pilotBuild = providers.environmentVariable("TRAKSOS_MINI_PILOT_BUILD").orNull=="true"
+if(founderRequired){ require(pilotBuild && founderPublicKey.isNotBlank()) { "Founder gate requires pilot and public key" } }
+if(pilotBuild){
+    require(hasReleaseSigning) {"Pilot releases require the persistent private APK signing configuration"}
+    require(miniResearchBase.isNotBlank()) {"Pilot release requires the HTTPS update origin"}
+    require((providers.environmentVariable("TRAKSOS_MINI_VERSION_CODE").orNull?.toIntOrNull() ?: 0)>0) {"Pilot versionCode must be explicitly assigned"}
+    require(!providers.environmentVariable("TRAKSOS_MINI_VERSION_NAME").orNull.isNullOrBlank()) {"Pilot versionName must be explicit"}
+}
 android {
     namespace = "ru.traksos.minidiagnostic"
     compileSdk = 35
@@ -27,6 +41,10 @@ android {
         versionCode = providers.environmentVariable("TRAKSOS_MINI_VERSION_CODE").orNull?.toInt() ?: 2
         versionName = providers.environmentVariable("TRAKSOS_MINI_VERSION_NAME").orNull ?: "0.2-demo"
         buildConfigField("String", "MINI_API_URL", "\""+miniResearchBase+"\"")
+        buildConfigField("boolean", "MINI_PILOT_BUILD", pilotBuild.toString())
+        buildConfigField("boolean", "MINI_FOUNDER_REQUIRED", founderRequired.toString())
+        buildConfigField("String", "MINI_FOUNDER_PUBLIC_KEY", "\""+founderPublicKey+"\"")
+        buildConfigField("String", "MINI_REPAIR_PUBLIC_KEY", "\""+repairPublicKey+"\"")
     }
     signingConfigs {
         if (hasReleaseSigning) create("privateRelease") {
@@ -98,6 +116,8 @@ if (providers.gradleProperty("miniReferenceExport").orNull == "true") {
             systemProperty("traksos.mini.snapshot.output", referenceOutput.get().asFile.absolutePath)
             outputs.file(referenceOutput)
             outputs.file(layout.buildDirectory.file("exports/mini-reference-v1.json.sha256"))
+            outputs.file(layout.buildDirectory.file("exports/mini-reference-v2.json"))
+            outputs.file(layout.buildDirectory.file("exports/mini-reference-v2.json.sha256"))
             outputs.upToDateWhen { false }
         }
     }
