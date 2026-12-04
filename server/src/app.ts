@@ -4,6 +4,12 @@ import { isIP } from 'node:net';
 import { z } from 'zod';
 import type { Db } from './db/index.ts';
 import { Router, parse, readBody, send, errorBody, forbidden, bad, notFound, HttpError, type Ctx, type AuthedCtx } from './http/router.ts';
+import { registerTechnicalAlertRoutes } from './http/technicalAlertRoutes.ts';
+import { registerTechnicalOverviewRoutes } from './http/technicalOverviewRoutes.ts';
+import type { TechnicalOverviewOptions } from './services/technicalOverview.ts';
+import type { TechnicalHttpMetrics } from './services/technicalHttpMetrics.ts';
+import type { ProviderObserver } from './services/technicalProviderObserver.ts';
+import { registerPaymentLedgerExceptionRoutes } from './http/paymentLedgerExceptionRoutes.ts';
 import { registerStoRepairRevisionRoutes } from './http/stoRepairRevisionRoutes.ts';
 import { Hub } from './realtime/hub.ts';
 import type { SmsProvider } from './providers/sms.ts';
@@ -24,6 +30,7 @@ import { registerTechBaseDtcRoutes } from './http/techBaseDtcRoutes.ts';
 import { registerMiniRepairReviewRoutes } from './http/miniRepairReviewRoutes.ts';
 import { registerMiniRepairDownloadRoutes } from './http/miniRepairDownloadRoutes.ts';
 import { ProfilesService } from './services/profiles.ts';
+import { registerPerformerLedgerRoutes } from './http/performerLedgerRoutes.ts';
 import { OrdersService } from './services/orders.ts';
 import { OrderPhotosService } from './services/orderPhotos.ts';
 import { EcuHandoffService } from './services/ecuHandoff.ts';
@@ -44,6 +51,7 @@ import { AdminRegistry } from './services/adminRegistry.ts';
 import { AdminAccessService, MANUAL_ROLES, REPORT_CATEGORIES } from './services/adminAccess.ts';
 import { DeveloperReportDelivery } from './services/developerReportDelivery.ts';
 import { SupportService, TOPICS } from './services/support.ts';
+import { registerSupportDiagnosticRoutes } from './http/supportDiagnosticRoutes.ts';
 import { StatsService } from './services/stats.ts';
 import { OpsService } from './services/ops.ts';
 import { OnsiteService } from './services/onsite.ts';
@@ -56,6 +64,7 @@ import { FleetService } from './services/fleet.ts';
 import { registerFleetStaffPilotRoutes } from './http/fleetStaffPilotRoutes.ts';
 import { registerPlatformStaffCabinetPilotRoutes } from './http/platformStaffCabinetPilotRoutes.ts';
 import { clientCalendar, performerCalendar } from './services/clientCalendar.ts';
+import { registerFleetMaintenanceRoutes } from './http/fleetMaintenanceRoutes.ts';
 import { VehicleServiceRequests } from './services/vehicleServiceRequests.ts';
 import { PartnerFinance } from './services/partnerFinance.ts';
 import { InsuranceQuoteFlow } from './services/insuranceQuoteFlow.ts';
@@ -72,6 +81,8 @@ import { WarrantyRecourseService } from './services/warrantyRecourse.ts';
 import { checkAppealToken } from './services/auth.ts';
 import { normalizePhone, sha256 } from './util.ts';
 import { Raw } from './http/router.ts';
+import { registerOrderPartsRecommendationRoutes } from './http/orderPartsRecommendationRoutes.ts';
+import { OrderPartsRecommendations } from './services/orderPartsRecommendations.ts';
 import { PaymentsService } from './payments/service.ts';
 import { TochkaInvoiceClient } from './payments/tochkaInvoices.ts';
 import { TochkaInvoiceWorkflow } from './payments/tochkaInvoiceWorkflow.ts';
@@ -79,7 +90,10 @@ import { estimate, isNight } from './domain/pricing.ts';
 import { assertRegionalTariff, CoverageError, REGIONAL_COVERAGE_NOTE } from './domain/regionalCoverage.ts';
 import { defaultSettings } from './domain/defaults.ts';
 import { validStages, type VerifiedRoadEta } from './domain/progressiveSos.ts';
+import { diagnosticFilters } from './domain/diagnosticFilters.ts';
+import { DiagnosticWriteBudget } from './services/diagnosticWriteBudget.ts';
 import { config, isProd } from './config.ts';
+import { registerMasterWorkTemplateRoutes } from './http/masterWorkTemplateRoutes.ts';
 import { registerMiniResearch } from './services/miniResearch.ts';
 import { registerMiniSubscriptions } from './services/miniSubscriptions.ts';
 import { registerMiniFounderActivation } from './services/miniFounderActivation.ts';
@@ -97,6 +111,17 @@ export interface Deps {
   now?: () => Date;
   /** Server-controlled route ETA, never supplied by a performer or a client. */
   verifiedRoadEta?: VerifiedRoadEta;
+  /** Explicit trusted monitoring freshness policy; absent keeps read endpoints disabled. */
+  technicalAlertMaxAgeMs?: number;
+  /** Optional process-local aggregate observer. No request identity or DB I/O. */
+  technicalHttpMetrics?: TechnicalHttpMetrics;
+  /** Optional aggregate observer for existing real provider lookups. */
+  technicalProviderObserver?: ProviderObserver;
+  /** Explicit server-owned overview configuration; absent keeps route disabled. */
+  technicalOverview?: TechnicalOverviewOptions;
+  supportDiagnosticsEnabled?: boolean;
+  /** Explicit server-side pilot opt-in; disabled in the existing runtime. */
+  orderPartsRecommendationsEnabled?: boolean;
   /** Explicit isolated application opt-in; production entrypoint remains disabled. */
   stoRepairRevisionsEnabled?: boolean;
   /** Isolated PostgreSQL pilot only; no production caller enables this. */
@@ -130,7 +155,7 @@ export function createApp(d: Deps) {
     ? new TochkaInvoiceWorkflow(d.db, new TochkaInvoiceClient(
         config.tochkaInvoices.token,
         config.tochkaInvoices.customerCode,
-        config.tochkaInvoices.accountId))
+        config.tochkaInvoices.accountId, fetch, d.technicalProviderObserver))
     : null;
   const requireTochkaInvoice = () => {
     if (!tochkaInvoiceWorkflow)
@@ -151,7 +176,7 @@ export function createApp(d: Deps) {
   const trakbot = new TrakBotService(d.db);
   const driverAir = new DriverAirService(d.db, now);
   const technicalCases = new TechnicalCasesService(d.db);
-  const reviews = new ReviewsService(d.db, settings, orders);
+  const reviews = new ReviewsService(d.db, settings, orders, userId => notifier.live([userId], { type: 'rating_changed' }));
   const onsite = new OnsiteService(d.db, notifier, orders);
   const offers = new OffersService(d.db, notifier, now, settings);
   const documents = new DocumentsService(d.db, notifier, settings, now);
@@ -195,6 +220,13 @@ export function createApp(d: Deps) {
   centers.onDispute = (p) => moderation.open({ kind: 'dispute', title: p.title, text: p.text, openedBy: p.userId, targetId: p.targetId, bookingId: p.bookingId, ticketId: p.ticketId, priority: 1 });
 
   const r = new Router();
+  if (d.technicalOverview !== undefined)
+    registerTechnicalOverviewRoutes(r, d.db, now, d.technicalOverview);
+  if (d.technicalAlertMaxAgeMs !== undefined)
+    registerTechnicalAlertRoutes(r, d.db, now, d.technicalAlertMaxAgeMs);
+  // Explicit opt-in; absence or malformed configuration leaves the library unavailable.
+  const masterWorkTemplatesEnabled = d.db.driver === 'pg' && process.env.TRAKSOS_MASTER_WORK_TEMPLATES_ENABLED === 'true';
+  if (masterWorkTemplatesEnabled) registerMasterWorkTemplateRoutes(r,d.db);
   const fleetStaffPilotEnabled=registerFleetStaffPilotRoutes(r,d.db,d.fleetStaffPilotEnabled===true,notifier);
   const platformStaffPilotEnabled=registerPlatformStaffCabinetPilotRoutes(r,d.db,d.platformStaffPilotEnabled===true,notifier);
   const roadConnectivityRegistered=registerRoadConnectivityRoutes(r,d.db,d.roadConnectivityPolicy,now);
@@ -233,17 +265,14 @@ export function createApp(d: Deps) {
 
   // Privacy-minimal operational journal. Read/download is restricted to administrators.
   // Retention is enforced on each write and read (also when no separate cron is running).
+  // Provisional response budget; actual DB work is capped at two concurrent attempts.
+  const diagnosticWriteBudget = new DiagnosticWriteBudget(250, 2);
   const purgeDiagnostics = async () => {
     await d.db.query("delete from diagnostic_events where occurred_at < now() - interval '30 days'");
   };
   r.get('/api/admin/diagnostics', ['admin'], async (c: AuthedCtx) => {
+    const { status, category, since, until, requestId, limit } = diagnosticFilters(c.query);
     await purgeDiagnostics();
-    const status = c.query.get('status');
-    const category = c.query.get('category');
-    const since = c.query.get('since');
-    const until = c.query.get('until');
-    const requestId = c.query.get('requestId');
-    const limit = Math.min(1000, Math.max(1, Number(c.query.get('limit')) || 200));
     const rows = await d.db.query(
       `select request_id, occurred_at, category, method, path, status, code
        from diagnostic_events
@@ -253,11 +282,7 @@ export function createApp(d: Deps) {
          and ($4::timestamptz is null or occurred_at <= $4)
          and ($5::uuid is null or request_id=$5)
        order by occurred_at desc limit $6`,
-      [status && /^\\d{3}$/.test(status) ? Number(status) : null,
-       category && ['http_server_error','auth_login_rejected'].includes(category) ? category : null,
-       since && !Number.isNaN(Date.parse(since)) ? since : null,
-       until && !Number.isNaN(Date.parse(until)) ? until : null,
-       requestId && /^[0-9a-f-]{36}$/i.test(requestId) ? requestId : null, limit]);
+      [status, category, since, until, requestId, limit]);
     return { rows, retentionDays: 30 };
   });
 
@@ -378,16 +403,20 @@ export function createApp(d: Deps) {
   });
 
   // Профиль ------------------------------------------------------------------
-  r.get('/api/me', true, async (c: AuthedCtx) => {
-    const profile=await profiles.me(c.user);
-    return {...profile,...(fleetStaffPilotEnabled?{fleetStaffPilotEnabled:true}:{}),...(platformStaffPilotEnabled?{platformStaffPilotEnabled:true}:{})};
-  });
+  const profileWithTemplateCapability = async (c: AuthedCtx) => {
+    const baseProfile = await profiles.me(c.user);
+    const profile = {...baseProfile,...(fleetStaffPilotEnabled?{fleetStaffPilotEnabled:true}:{}),...(platformStaffPilotEnabled?{platformStaffPilotEnabled:true}:{})};
+    if (!masterWorkTemplatesEnabled || !c.user.roles.includes('master') || profile.performer?.kind !== 'master') return profile;
+    const eligible = await d.db.one("select id from users where id=$1 and status='active' and 'master'=any(roles) and deleted_at is null and delete_requested_at is null and admin_preview_until is null",[c.user.id]);
+    return eligible ? {...profile,masterWorkTemplatesEnabled:true} : profile;
+  };
+  r.get('/api/me', true, profileWithTemplateCapability);
   r.patch('/api/me', true, async (c: AuthedCtx) => {
     await profiles.updateMe(c.user.id, parse(z.object({
       name: z.string().min(1).max(100).optional(), companyName: z.string().max(200).nullish(), companyInn: z.string().nullish(),
       edoOperator: z.string().max(50).nullish(), edoId: z.string().max(100).nullish(),
     }), c.body));
-    return profiles.me(c.user);
+    return profileWithTemplateCapability(c);
   });
   r.post('/api/me/push-token', true, async (c: AuthedCtx) => {
     const b = parse(z.object({ provider: z.enum(['rustore', 'web']), token: z.string().min(10).max(4096) }), c.body);
@@ -411,12 +440,27 @@ export function createApp(d: Deps) {
     });
     return { ok: true };
   });
-  r.get('/api/me/notifications', true, async (c: AuthedCtx) => ({
-    unread: (await d.db.one<{ n: number }>('select count(*)::int n from notifications where user_id=$1 and read_at is null', [c.user.id]))!.n,
-    items: await d.db.query(
+  r.get('/api/me/notifications', true, async (c: AuthedCtx) => {
+    // Stable descending keyset pagination; the cursor is only a boundary, never an identity.
+    const rawBefore = c.query.get('before');
+    const rawLimit = c.query.get('limit');
+    const validPositiveInteger = (raw: string) => /^[1-9][0-9]*$/.test(raw) && Number.isSafeInteger(Number(raw));
+    if (rawBefore !== null && (!validPositiveInteger(rawBefore) || Number(rawBefore) > 2147483647))
+      throw bad('bad_notification_cursor', 'Неверный курсор уведомлений');
+    if (rawLimit !== null && (!validPositiveInteger(rawLimit) || Number(rawLimit) > 100))
+      throw bad('bad_notification_limit', 'Размер страницы должен быть от 1 до 100');
+    const limit = rawLimit === null ? 100 : Number(rawLimit);
+    const before = rawBefore === null ? null : Number(rawBefore);
+    const unread = (await d.db.one<{ n: number }>(
+      'select count(*)::int n from notifications where user_id=$1 and read_at is null', [c.user.id]))!.n;
+    const rows = await d.db.query(
       `select id::int as id, kind, body, data, created_at, read_at, title
-         from notifications where user_id=$1 order by id desc limit 100`, [c.user.id]),
-  }));
+         from notifications where user_id=$1${before === null ? '' : ' and id < $3'}
+         order by id desc limit $2`,
+      before === null ? [c.user.id, limit + 1] : [c.user.id, limit + 1, before]);
+    const items = rows.slice(0, limit);
+    return { unread, items, nextBefore: rows.length > limit ? items[items.length - 1].id : null };
+  });
   r.post('/api/me/notifications/:id/read', true, async (c: AuthedCtx) => {
     const id=Number(c.params.id);
     if (!Number.isSafeInteger(id) || id<=0) throw bad('bad_notification_id','Неверный номер уведомления');
@@ -612,12 +656,26 @@ export function createApp(d: Deps) {
   });
   r.get('/api/tech/codes', ['master','service','admin','moderator'], (c: AuthedCtx) =>
     trakbot.expertLookup(c.user, c.query.get('q') ?? ''));
+  r.get('/api/support/technical-capability',true,async(c:AuthedCtx)=>{
+    if(c.query.toString()!=='')throw bad('invalid_technical_report_query');
+    if(d.supportDiagnosticsEnabled!==true||d.db.driver!=='pg'||c.user.status!=='active')return {enabled:false};
+    const live=await d.db.one(`select id from users where id=$1 and status='active'
+      and deleted_at is null and delete_requested_at is null and admin_preview_until is null`,[c.user.id]);
+    return {enabled:!!live};
+  });
+  if(d.supportDiagnosticsEnabled===true&&d.db.driver==='pg'){
+    registerSupportDiagnosticRoutes(r,d.db);
+    r.post('/api/support/technical-report',true,(c:AuthedCtx)=>{
+      if(c.query.toString()!=='')throw bad('invalid_technical_report_query');
+      return support.openTechnicalReport(c.user,c.body);
+    });
+  }
   r.get('/api/support/topics', false, () => TOPICS);
   r.get('/api/support', true, (c: AuthedCtx) => support.mine(c.user));
   r.post('/api/support', true, (c: AuthedCtx) => support.open(c.user, parse(z.object({
     topic: z.string().min(2).max(80), text: z.string().min(1).max(2000), orderId: z.string().uuid().optional(), ledgerEntryId: z.number().int().positive().optional(),
   }), c.body)));
-  r.get('/api/support/:id', true, (c: AuthedCtx) => support.thread(c.user, c.params.id));
+  r.get('/api/support/:id', true, (c: AuthedCtx) => support.thread(c.user, c.params.id, d.supportDiagnosticsEnabled === true));
   r.post('/api/support/:id/messages', true, (c: AuthedCtx) => support.post(c.user, c.params.id, parse(z.object({ body: z.string().min(1).max(2000) }), c.body).body));
   r.post('/api/support/:id/close', true, (c: AuthedCtx) => support.close(c.user, c.params.id));
   r.get('/api/live', true, () => stats.live());
@@ -659,9 +717,15 @@ export function createApp(d: Deps) {
       startsAt:z.string().datetime(),endsAt:z.string().datetime(),published:z.boolean(),
     }),c.body)));
   r.get('/api/worker/announcements', performerRoles, (c: AuthedCtx) => {
-    const kind = c.user.roles.includes('service') && c.query.get('audience') === 'service' ? 'service'
-      : c.user.roles.includes('tow') ? 'tow' : c.user.roles.includes('master') ? 'master' : 'service';
-    return ops.announcements(kind, false, c.query.get('service') ?? undefined);
+    const audience = c.query.get('audience');
+    const service = c.query.get('service');
+    if (audience !== null && audience !== 'master' && audience !== 'tow' && audience !== 'service')
+      throw bad('bad_audience','Неизвестная аудитория');
+    if (audience !== null && !c.user.roles.includes(audience))
+      throw forbidden('Нет доступа к аудитории');
+    if (service !== null && !['electric','diag','air','autonomy','tyre','hydraulics','tow','consult','ecu'].includes(service))
+      throw bad('bad_service','Неизвестный тип услуги');
+    return ops.workerAnnouncements(c.user,audience,service);
   });
   r.put('/api/admin/announcements/:id/status', ['admin'], (c:AuthedCtx) => {
     const b=parse(z.object({published:z.boolean()}),c.body);
@@ -726,6 +790,7 @@ export function createApp(d: Deps) {
   // Гараж --------------------------------------------------------------------
   const vehicleSchema = z.object({ brand: z.string().min(1).max(50), model: z.string().max(50).optional(), year: z.number().int().min(1960).max(2100).optional(),
     plate: z.string().max(15).optional(), trailerPlate: z.string().max(15).optional() });
+  registerFleetMaintenanceRoutes(r,d.db);
   r.get('/api/vehicles', true, (c: AuthedCtx) => profiles.vehicles(c.user));
   r.post('/api/vehicles', true, (c: AuthedCtx) => profiles.addVehicle(c.user, parse(vehicleSchema, c.body)));
   // These fields already exist in migration 032; never require them for SOS
@@ -766,32 +831,46 @@ export function createApp(d: Deps) {
   r.get('/api/performer/profile', true, (c: AuthedCtx) => profiles.performer(c.user.id));
   r.put('/api/performer/profile', true, (c: AuthedCtx) =>
     profiles.upsertPerformer(c.user, parse(performerProfileSchema, c.body)));
-  r.put('/api/performer/extras', performerRoles, (c: AuthedCtx) =>
-    profiles.setExtras(c.user.id, parse(performerExtrasSchema, c.body)));
+  // The profile remains authoritative. Send only a private invalidation hint
+  // after successful writes, never a status or profile snapshot to other users.
+  const availabilityChanged = (userId: string) => notifier.live([userId], { type: 'performer_availability_changed' });
+  r.put('/api/performer/extras', performerRoles, async (c: AuthedCtx) => {
+    const body = parse(performerExtrasSchema, c.body);
+    const result = await profiles.setExtras(c.user.id, body);
+    if (body.vacation !== undefined) availabilityChanged(c.user.id);
+    return result;
+  });
   // Profile matching and its presentation/conditions now commit in one transaction.
   // A failure to save either half must roll back the entire request.
-  r.put('/api/performer/request-settings', performerRoles, (c: AuthedCtx) => {
+  r.put('/api/performer/request-settings', performerRoles, async (c: AuthedCtx) => {
     const body = parse(z.object({
       profile: performerProfileSchema,
       extras: performerExtrasSchema,
     }).strict(), c.body);
-    return profiles.upsertPerformer(c.user, body.profile, body.extras);
+    const result = await profiles.upsertPerformer(c.user, body.profile, body.extras);
+    if (body.extras.vacation !== undefined) availabilityChanged(c.user.id);
+    return result;
   });
-  r.put('/api/performer/schedule', performerRoles, (c: AuthedCtx) => {
+  r.put('/api/performer/schedule', performerRoles, async (c: AuthedCtx) => {
     const t = z.string().regex(/^\d{2}:\d{2}$/);
     const day = z.boolean();
-    return profiles.setSchedule(c.user.id, parse(z.object({
+    const result = await profiles.setSchedule(c.user.id, parse(z.object({
       on: z.boolean(), from: t, to: t, phoneTo: t,
       days: z.object({ mon: day, tue: day, wed: day, thu: day, fri: day, sat: day, sun: day }),
     }), c.body));
+    availabilityChanged(c.user.id);
+    return result;
   });
   r.get('/api/performer/ledger', performerRoles, (c: AuthedCtx) => profiles.ledger(c.user.id));
+  registerPerformerLedgerRoutes(r, d.db);
   r.post('/api/performer/line', performerRoles, async (c: AuthedCtx) => {
     const b = parse(z.object({
       lineStatus: z.enum(['online', 'on_call', 'busy', 'offline']).optional(), busyUntil: z.string().datetime().nullish(), paused: z.boolean().optional(),
     }), c.body);
     if (b.lineStatus === 'online') await offers.requirePerformer(c.user);
-    return profiles.setLine(c.user.id, b);
+    const result = await profiles.setLine(c.user.id, b);
+    if (b.lineStatus !== undefined || b.paused !== undefined) availabilityChanged(c.user.id);
+    return result;
   });
   r.post('/api/performer/location', performerRoles, async (c: AuthedCtx) => {
     const b = parse(z.object({ lat: z.number().min(-90).max(90), lng: z.number().min(-180).max(180) }), c.body);
@@ -1063,8 +1142,13 @@ export function createApp(d: Deps) {
       reason:z.string().trim().min(10).max(500)
     }).strict(),c.body).reason));
   r.get('/api/courier/presence', ['courier'], (c:AuthedCtx) => deliveries.presence(c.user));
-  r.put('/api/courier/presence', ['courier'], (c:AuthedCtx) =>
-    deliveries.setPresence(c.user,parse(z.object({online:z.boolean()}),c.body).online));
+  r.put('/api/courier/presence', ['courier'], async (c:AuthedCtx) => {
+    const result=await deliveries.setPresence(c.user,parse(z.object({online:z.boolean()}),c.body).online);
+    // Only after commit: other devices of this account reread authenticated presence.
+    // No delivery IDs, addresses, availability values or push notification payload.
+    notifier.live([c.user.id],{type:'courier_presence_changed'});
+    return result;
+  });
   r.get('/api/courier/jobs', ['courier'], (c:AuthedCtx) => deliveries.list(c.user));
   r.get('/api/courier/jobs/:id', ['courier'], (c:AuthedCtx) => deliveries.one(c.user,c.params.id));
   r.post('/api/courier/jobs/:id/stage', ['courier'], (c:AuthedCtx) =>
@@ -1245,8 +1329,22 @@ export function createApp(d: Deps) {
     return request;
   });
   r.get('/api/insurer/requests', ['insurer'], (c: AuthedCtx) => vehicleRequests.insurerQueue(c.user));
+  r.get('/api/insurer/requests/page', ['insurer'], (c: AuthedCtx) => {
+    const b=parse(z.object({view:z.enum(['active','history','all']).default('active'),group:z.enum(['action','working']).optional(),
+      page:z.coerce.number().int().min(1).max(1000000).default(1),q:z.string().max(100).default('')}),
+      {view:c.query.get('view')??undefined,group:c.query.get('group')??undefined,page:c.query.get('page')??undefined,q:c.query.get('q')??undefined});
+    return vehicleRequests.insurerPage(c.user,b.view,b.page,b.q,b.group??null);
+  });
   r.get('/api/admin/inspection-partners', ['admin','moderator'], (c: AuthedCtx) => vehicleRequests.inspectionPartners(c.user));
   r.get('/api/insurer/inspections', ['insurer','inspection_operator'], (c: AuthedCtx) => vehicleRequests.inspectionQueue(c.user));
+  r.get('/api/insurer/inspections/page', ['insurer','inspection_operator'], (c: AuthedCtx) => {
+    const b=parse(z.object({view:z.enum(['active','history','all']).default('active'),
+      page:z.coerce.number().int().min(1).max(1000000).default(1),q:z.string().max(100).default('')}),
+      {view:c.query.get('view')??undefined,page:c.query.get('page')??undefined,q:c.query.get('q')??undefined});
+    return vehicleRequests.inspectionPage(c.user,b.view,b.page,b.q);
+  });
+  r.get('/api/insurer/inspections/:id', ['insurer','inspection_operator'], (c: AuthedCtx) =>
+    vehicleRequests.inspectionDetail(c.user,parse(z.string().uuid(),c.params.id)));
   r.get('/api/insurer/finance', ['insurer','inspection_operator'], (c: AuthedCtx) => partnerFinance.mine(c.user));
   r.post('/api/admin/partner-finance/accruals', ['admin'], (c: AuthedCtx) => {
     const b=parse(z.object({requestId:z.string().uuid(),amountKopecks:z.number().int().positive().safe(),note:z.string().trim().min(3).max(1000)}),c.body);
@@ -1297,6 +1395,13 @@ export function createApp(d: Deps) {
     return updated;
   });
   r.get('/api/admin/vehicle-service-requests', ['admin'], (c: AuthedCtx) => vehicleRequests.queue(c.user));
+  r.get('/api/admin/vehicle-service-requests/page', ['admin'], (c: AuthedCtx) => {
+    const b=parse(z.object({kind:z.enum(['insurance','inspection']).optional(),view:z.enum(['active','history','all']).default('active'),
+      page:z.coerce.number().int().min(1).max(1000000).default(1),q:z.string().max(100).default('')}),
+      {kind:c.query.get('kind')??undefined,view:c.query.get('view')??undefined,
+        page:c.query.get('page')??undefined,q:c.query.get('q')??undefined});
+    return vehicleRequests.adminPage(c.user,b.kind??null,b.view,b.page,b.q);
+  });
   r.patch('/api/admin/vehicle-service-requests/:id', staff, async (c: AuthedCtx) => {
     const b = parse(z.object({ status: vehicleRequestStatus, note: z.string().max(2000).optional(), policyExpiresOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional() }), c.body);
     const updated = await vehicleRequests.setStatus(c.user, c.params.id, b.status, b.note, b.policyExpiresOn);
@@ -1424,7 +1529,12 @@ export function createApp(d: Deps) {
     centers.markPaidOut(c.user, c.params.id, parse(z.object({
       reference:z.string().trim().min(4).max(200).optional(),
     }).strict(),c.body).reference));
-  r.get('/api/base/money', ['service'], (c: AuthedCtx) => centers.money(c.user));
+  r.get('/api/base/money', ['service'], (c: AuthedCtx) => {
+    const before=c.query.get('before');
+    if(before!==null && !z.string().uuid().safeParse(before).success)
+      throw bad('invalid_cursor','Некорректная страница счетов');
+    return centers.money(c.user,before);
+  });
   r.get('/api/admin/summary', ['admin'], () => stats.summary());
   r.get('/api/admin/live', ['admin'], () => stats.liveOrders());
   r.post('/api/admin/services/:id/verify', staff, (c: AuthedCtx) => centers.verify(c.user, c.params.id, parse(z.object({ decision: z.enum(['approved', 'rejected']) }), c.body).decision));
@@ -1441,10 +1551,16 @@ export function createApp(d: Deps) {
   r.put('/api/my-performers/:id', true, (c: AuthedCtx) => orders.setPref(c.user, c.params.id, parse(z.object({ pref: z.enum(['fav', 'hide']).nullable() }), c.body).pref));
   r.get('/api/orders', true, (c: AuthedCtx) =>
     orders.list(c.user, c.query.get('as') === 'performer' ? 'performer' : 'client', c.query.get('status') ?? undefined));
+  const orderPartsRecommendations = d.orderPartsRecommendationsEnabled === true && d.db.driver === 'pg'
+    ? new OrderPartsRecommendations(d.db) : null;
+  if (orderPartsRecommendations) registerOrderPartsRecommendationRoutes(r, orderPartsRecommendations);
   r.get('/api/orders/:id', true, async (c: AuthedCtx) => {
     const view=await orders.view(c.user,c.params.id);
+    const partsRole = view.you === 'client' ? 'payer' : view.you === 'performer' ? 'master' : null;
+    const partsRecommendationsAvailable = orderPartsRecommendations !== null && partsRole !== null && await orderPartsRecommendations.available(c.user,c.params.id,partsRole);
     // Route availability only, not authorization. Each operation still checks live scope.
     return {...view,
+      ...(orderPartsRecommendations ? {partsRecommendationsAvailable} : {}),
       roadConnectivityAvailable:roadConnectivityRegistered&&view.you==='client',
       roadConnectivitySharingAvailable:roadConnectivitySharingRegistered&&(view.you==='client'||view.you==='performer')};
   });
@@ -1745,8 +1861,25 @@ export function createApp(d: Deps) {
   r.get('/api/admin/users/:id', ['admin'], (c: AuthedCtx) => admin.userCard(c.params.id));
   r.get('/api/admin/search', ['admin'], (c: AuthedCtx) => admin.search(c.query.get('q') ?? ''));
   // Case centre: always admin-only. Order IDs from linked stages resolve to one root.
-  r.get('/api/admin/cases', ['admin'], (c: AuthedCtx) =>
-    adminCases.list(c.query.get('q') ?? '', c.query.get('scope') ?? 'all'));
+  r.get('/api/admin/cases', ['admin'], (c: AuthedCtx) => {
+    const q=c.query.get('q')??'', scope=c.query.get('scope')??'all';
+    if(!['all','active','closed','moderated'].includes(scope))
+      throw bad('bad_scope','Неизвестный раздел реестра');
+    if(!c.query.has('limit')&&!c.query.has('before'))return adminCases.list(q,scope);
+    const limit=c.query.has('limit')?Number(c.query.get('limit')):100;
+    const before=c.query.get('before');
+    if(before!==null&&!z.string().uuid().safeParse(before).success)
+      throw bad('bad_cursor','Некорректный курсор реестра');
+    return adminCases.listPage(q,scope,limit,before);
+  });
+  r.get('/api/admin/cases/:id/history', ['admin'], (c: AuthedCtx) => {
+    const input=parse(z.object({
+      kind:z.enum(['events','chat','vehicle_orders','vehicle_bookings']),
+      before:z.string().min(1).max(80).optional(),
+      limit:z.coerce.number().int().min(1).max(100).default(100),
+    }),Object.fromEntries(c.query.entries()));
+    return adminCases.historyPage(c.user,c.params.id,input.kind,input.limit,input.before??null);
+  });
   r.get('/api/admin/cases/:id/export', ['admin'], (c: AuthedCtx) =>
     adminCases.exportOperationalCsv(c.user, c.params.id));
   r.get('/api/admin/cases/:id', ['admin'], (c: AuthedCtx) =>
@@ -1774,6 +1907,7 @@ export function createApp(d: Deps) {
       }), c.body)));
   r.post('/api/admin/payments/:id/refunds/:refundId/reconcile', ['admin'],
     (c: AuthedCtx) => admin.reconcileRefund(c.user, c.params.id, c.params.refundId));
+  registerPaymentLedgerExceptionRoutes(r,d.db);
   // Read-only reconciliation of bank capture intents; no resend/refund/payment
   // can be initiated from these admin routes.
   r.get('/api/admin/payment-captures', ['admin'], () => d.db.query(
@@ -1909,12 +2043,23 @@ export function createApp(d: Deps) {
     }
     if (req.method === 'OPTIONS') return send(res, 204, undefined, cors);
     const url = new URL(req.url ?? '/', 'http://x');
+    if (d.technicalHttpMetrics && (url.pathname === '/api' || url.pathname.startsWith('/api/'))) {
+      // Observe completed Node responses only; never record URL or request data.
+      // A monitor attachment failure must not prevent the request from proceeding.
+      try { d.technicalHttpMetrics.observeResponse(res); } catch { /* telemetry unavailable */ }
+    }
     if (url.pathname.startsWith('/api/me/mini-') || url.pathname.startsWith('/api/admin/mini-subscriptions') || url.pathname.startsWith('/api/mini/subscription') || url.pathname==='/api/mini/garage' || url.pathname==='/api/mini/trailers' || url.pathname==='/api/mini/orders' || url.pathname.startsWith('/api/mini/private-reports')) cors['cache-control'] = 'no-store';
     if (url.pathname.startsWith('/api/admin/mini-research')) cors['cache-control'] = 'no-store';
     if (url.pathname === '/api/admin/users/primary-insurer-invite') cors['cache-control'] = 'no-store';
+    // Only registered route metadata may enter diagnostic storage/logs.
+    let diagnosticPath = '/unmatched';
+    let diagnosticMethod = 'UNKNOWN';
+    if (/^\/api\/orders\/[^/]+\/parts-recommendation(?:\/|$)/.test(url.pathname)) cors['cache-control'] = 'no-store';
     try {
       const m = r.match(req.method ?? 'GET', url.pathname);
       if (!m) throw notFound('Нет такого адреса');
+      diagnosticPath = m.route.template;
+      diagnosticMethod = m.route.method;
       const limit = url.pathname === '/api/mini/private-reports' ? 500000 : url.pathname === '/api/mini/research/events' ? 4096 : url.pathname === '/api/performer/documents' || /^\/api\/insurance\/requests\/[^/]+\/policy$/.test(url.pathname)
         ? 8_000_000 : /^\/api\/orders\/[^/]+\/photos$/.test(url.pathname)
           ? 2_200_000 : 1_000_000;
@@ -1942,26 +2087,27 @@ export function createApp(d: Deps) {
       // Registration failures are as important as login failures: a rejected
       // SMS request leaves users on the phone step. Record request ID/status
       // only; never the phone, message body, password or verification code.
-      const authFailure = (url.pathname === '/api/auth/login' || url.pathname === '/api/auth/code') && status >= 400;
+      const authFailure = (diagnosticPath === '/api/auth/login' || diagnosticPath === '/api/auth/code') && status >= 400;
       if (status >= 500 || authFailure) {
         const category = status >= 500 ? 'http_server_error'
-          : url.pathname === '/api/auth/code' ? 'auth_sms_request_rejected' : 'auth_login_rejected';
-        // Do not block the HTTP response if the diagnostics store is unavailable.
-        try {
-          await d.db.query(
-            'insert into diagnostic_events(request_id, category, method, path, status, code) values ($1,$2,$3,$4,$5,$6)',
-            [requestId, category, req.method ?? 'GET', url.pathname, status,
-             typeof body?.error === 'string' ? body.error.slice(0, 100) : 'error']);
-          await purgeDiagnostics();
-        } catch (logError) {
-          console.error('[diagnostics_storage_unavailable]', logError instanceof Error ? logError.name : 'unknown');
-        }
+          : diagnosticPath === '/api/auth/code' ? 'auth_sms_request_rejected' : 'auth_login_rejected';
+        // Always emit the minimal fallback event before attempting storage.
         console.error(JSON.stringify({
           event: category,
-          requestId, at: new Date().toISOString(), method: req.method,
-          path: url.pathname, status, code: typeof body?.error === 'string' ? body.error : 'error',
+          requestId, at: new Date().toISOString(), method: diagnosticMethod,
+          path: diagnosticPath, status, code: typeof body?.error === 'string' ? body.error.slice(0, 100) : 'error',
           ...(status >= 500 ? { errorType: e instanceof Error ? e.name : 'UnknownError' } : {}),
         }));
+        const storage = await diagnosticWriteBudget.run(async () => {
+          await d.db.query(
+            'insert into diagnostic_events(request_id, category, method, path, status, code) values ($1,$2,$3,$4,$5,$6)',
+            [requestId, category, diagnosticMethod, diagnosticPath, status,
+             typeof body?.error === 'string' ? body.error.slice(0, 100) : 'error']);
+          await purgeDiagnostics();
+        });
+        if (storage !== 'stored') {
+          console.error(JSON.stringify({ event: 'diagnostics_storage_unavailable', requestId, outcome: storage }));
+        }
       }
       send(res, status, { ...body, requestId }, cors);
     }

@@ -1,0 +1,63 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {randomUUID} from 'node:crypto';
+import {setup} from './helpers.ts';
+import type {AuthUser} from '../src/http/router.ts';
+import {MasterWorkTemplates} from '../src/services/masterWorkTemplates.ts';
+
+test('personal templates preserve history and reject cross-account and stale operations',{timeout:60000},async()=>{
+  const t=await setup();
+  try{
+    const m=await t.login('+79996674401','master');
+    const n=await t.login('+79996674402','master');
+    const client=await t.login('+79996674403');
+    const actor=(id:string,roles=['master']):AuthUser=>({id,roles,status:'active',phone:'',name:null,owner_id:null});
+    const a=actor(m.id),b=actor(n.id),s=new MasterWorkTemplates(t.db);
+    const key=randomUUID(),otherKey=randomUUID();
+    const initial={title:'Проверка электрики',unit:'работа',quantityMilli:1000,referenceUnitPriceKopecks:null};
+    const revised={...initial,quantityMilli:1500,referenceUnitPriceKopecks:120000};
+    const ordersBefore=await t.db.one('select count(*)::int as n from orders');
+    const ledgerBefore=await t.db.one('select count(*)::int as n from ledger_entries');
+    const first=await s.create(a,key,initial);
+    assert.equal(first.replayed,false);
+    assert.equal(first.revision.revision,1);
+    assert.equal(first.revision.referenceUnitPriceKopecks,null);
+    assert.equal((await s.create(a,key,initial)).replayed,true);
+    await assert.rejects(s.create(a,key,revised),{status:409});
+    await assert.rejects(s.create(a,otherKey,{...initial,title:initial.title.toUpperCase()}),{status:409});
+    assert.deepEqual(await s.list(b),[]);
+    await assert.rejects(s.history(b,key),{status:404});
+    await assert.rejects(s.revise(b,key,1,revised),{status:404});
+    await assert.rejects(s.archive(b,key,1),{status:404});
+    await assert.rejects(s.list(actor(client.id)),{status:403});
+    await assert.rejects(s.create(a,otherKey,{...initial,quantityMilli:1.5}),{status:400});
+    await assert.rejects(s.create(a,otherKey,{...initial,orderId:randomUUID()}),{status:400});
+    const update=await s.revise(a,key,1,revised);
+    assert.equal(update.revision.revision,2);
+    assert.equal((await s.revise(a,key,1,revised)).replayed,true);
+    await assert.rejects(s.revise(a,key,1,{...revised,quantityMilli:2000}),{status:409});
+    assert.equal((await s.list(a))[0]?.quantityMilli,1500);
+    const archive=await s.archive(a,key,2);
+    assert.equal(archive.revision.archived,true);
+    assert.equal((await s.archive(a,key,2)).replayed,true);
+    assert.deepEqual(await s.list(a),[]);
+    assert.deepEqual((await s.history(a,key)).items.map(x=>x.revision),[3,2,1]);
+    assert.deepEqual((await s.history(a,key,3)).items.map(x=>x.revision),[2,1]);
+    await assert.rejects(s.revise(a,key,3,initial),{status:409});
+    // Both requests compete for a single private title, even with different IDs.
+    const parallel=await Promise.allSettled([s.create(a,randomUUID(),initial),s.create(a,randomUUID(),initial)]);
+    assert.equal(parallel.filter(x=>x.status==='fulfilled').length,1);
+    assert.equal(parallel.filter(x=>x.status==='rejected'&&x.reason?.status===409).length,1);
+    assert.equal((await s.list(a)).length,1);
+    await t.db.query('update users set delete_requested_at=now() where id=$1',[m.id]);
+    await assert.rejects(s.list(a),{status:403});
+    await assert.rejects(s.history(a,key),{status:403});
+    await assert.rejects(s.create(a,randomUUID(),initial),{status:403});
+    await t.db.query('update users set delete_requested_at=null,admin_preview_until=now() where id=$1',[m.id]);
+    await assert.rejects(s.list(a),{status:403});
+    await t.db.query('update users set admin_preview_until=null where id=$1',[m.id]);
+    assert.equal((await s.history(a,key)).items.length,3);
+    assert.deepEqual(await t.db.one('select count(*)::int as n from orders'),ordersBefore);
+    assert.deepEqual(await t.db.one('select count(*)::int as n from ledger_entries'),ledgerBefore);
+  }finally{await t.close();}
+});
