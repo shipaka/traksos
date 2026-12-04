@@ -29,6 +29,14 @@ test('performer GPS events stop reaching the historical driver after reassignmen
     assert.notEqual(ok(await t.api('POST', '/api/performer/location', point, worker.token)).accepted, false);
     assert.equal(gps(ownerEvents).length, 1);
     assert.equal(gps(driverEvents).length, 1);
+    const first = gps(ownerEvents)[0];
+    const stored = await t.db.one<{location_at: string}>('select location_at from performer_profiles where user_id=$1',[worker.id]);
+    assert.ok(stored);
+    assert.equal(first.performerId,worker.id);
+    assert.equal(first.receivedAt,new Date(stored.location_at).toISOString());
+    assert.equal(first.lat,point.lat);
+    assert.equal(first.lng,point.lng);
+    assert.deepEqual(gps(driverEvents)[0],first);
     ok(await t.api('POST', `/api/vehicles/${b.id}/driver`, { phone: '+79996567902' }, owner.token));
     assert.equal((await t.db.one<{owner_id: string}>('select owner_id from users where id=$1', [driver.id]))?.owner_id, owner.id);
     assert.notEqual(ok(await t.api('POST', '/api/performer/location', point, worker.token)).accepted, false);
