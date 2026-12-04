@@ -1,16 +1,11 @@
 package ru.traksos.minidiagnostic
 
-import android.graphics.Bitmap
-import android.graphics.BitmapFactory
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.runtime.remember
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.MaterialTheme
@@ -41,7 +36,7 @@ internal fun miniAdaptiveColumns():Int =
 internal fun miniTileArtwork(art:String):Int?=when(art){
     "TRAILER", "TRAILER_DTC" -> R.drawable.trailer_cinema_base
     "TRUCK", "TRUCK_DTC" -> R.drawable.mini_art_truck
-    "SERVICE_HERO" -> R.drawable.mini_art_service_strip
+    "SERVICE_HERO" -> R.drawable.mini_art_service_hero
     "DTC", "SCAN" -> R.drawable.mini_art_inspection
     "REFERENCES" -> R.drawable.mini_art_reference
     "ECU", "PARTS" -> R.drawable.mini_art_ecu
@@ -67,24 +62,12 @@ internal fun miniTileArtwork(art:String):Int?=when(art){
     else -> null
 }
 
-// Existing TrakSOS site artwork, not photographs of supported vehicle/ECU
-// models. Only the third (service-bay) scene is used, never the full montage.
-// Do not upscale the source or label this as a new high-resolution original.
+// Illustrations describe navigation categories only, not exact ECU/vehicle models.
 @Composable
 internal fun MiniTileScene(art:String,modifier:Modifier=Modifier){
     val resource=miniTileArtwork(art) ?: return
-    val resources=LocalContext.current.resources
-    if(resource==R.drawable.mini_art_service_strip){
-        val frame=remember(resources,resource){
-            val strip=BitmapFactory.decodeResource(resources,resource,BitmapFactory.Options().apply{inScaled=false})
-            val start=strip.width/2
-            val end=strip.width*3/4
-            Bitmap.createBitmap(strip,start,0,end-start,strip.height).asImageBitmap()
-        }
-        Image(frame,contentDescription=null,modifier=modifier,contentScale=ContentScale.Fit)
-    }else{
-        Image(painterResource(resource),contentDescription=null,modifier=modifier,contentScale=ContentScale.Fit)
-    }
+    Image(painterResource(resource),contentDescription=null,modifier=modifier,
+        contentScale=if(art=="SERVICE_HERO")ContentScale.Crop else ContentScale.Fit)
 }
 
 // Readable visual category cue on top of a scene; never a live ECU status.
