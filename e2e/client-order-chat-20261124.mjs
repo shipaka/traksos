@@ -308,6 +308,46 @@ try{
   await page.getByRole('button',{name:'Повторить загрузку заявки'}).waitFor();
   if(await page.getByText('№202 · Электрик').count())
     throw Error('Unauthorized account saw old order after 403');
+  // UI acceptance: action permission must yield a reachable control, and
+  // an absent permission must not expose it. Use only synthetic orders.
+  for(const width of [390,1440]){
+    await page.setViewportSize({width,height:900});
+    const id='cancel-ui-'+width;
+    const path='/api/orders/'+id;
+    const cancelPath=path+'/cancel';
+    const number=900+width;
+    await navigate(id,'U1');
+    await wait(path,1);
+    await settle(path,0,{...order(id,number),paymentMethod:'cash',actions:['cancel']});
+    await page.getByText('№'+number+' · Электрик').waitFor();
+    const open=page.getByRole('button',{name:'Отменить заявку',exact:true});
+    await open.click();
+    const submit=page.getByRole('button',{name:'Отменить',exact:true});
+    if(!(await submit.isDisabled()))throw Error('Cancellation enabled without reason at '+width);
+    await page.getByRole('button',{name:'Не отменять',exact:true}).click();
+    if(await page.evaluate(p=>window.__orderMock.posts.some(x=>x.path===p),cancelPath))
+      throw Error('Declining confirmation sent a cancellation');
+    await open.click();
+    await page.getByRole('button',{name:'Долго ждать',exact:true}).click();
+    await submit.click();
+    await page.waitForFunction(p=>window.__orderMock.posts.some(x=>x.path===p),cancelPath);
+    await page.evaluate(p=>{
+      const matches=window.__orderMock.posts.filter(x=>x.path===p);
+      if(matches.length!==1||matches[0].body.reason!=='Долго ждать')throw Error('Wrong cancellation request');
+      matches[0].resolve({ok:true});
+    },cancelPath);
+    await wait(path,2);
+    await settle(path,1,{...order(id,number),paymentMethod:'cash',status:'cancelled',
+      statusLabel:'Отменена',cancelReason:'Долго ждать',actions:[]});
+    await page.getByText('Заявка отменена',{exact:true}).waitFor();
+    if(await open.count())throw Error('Cancellation still exposed after confirmed cancellation');
+    const denied=id+'-denied';
+    await navigate(denied,'U1');
+    await wait('/api/orders/'+denied,1);
+    await settle('/api/orders/'+denied,0,{...order(denied,number+1),paymentMethod:'cash',actions:[]});
+    await page.getByText('№'+(number+1)+' · Электрик').waitFor();
+    if(await open.count())throw Error('Cancel exposed without server action permission at '+width);
+  }
   const roadRequests=await page.evaluate(()=>[...window.__orderMock.gets,...window.__orderMock.posts].filter(x=>x.path.includes('/road-connectivity')));
   if(roadRequests.length)throw Error('Disabled road feature made API requests');
   if(errors.length)throw Error('Browser runtime error: '+errors.join('; '));

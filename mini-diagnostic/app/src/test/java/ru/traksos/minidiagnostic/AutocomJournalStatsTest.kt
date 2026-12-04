@@ -37,4 +37,33 @@ class AutocomJournalStatsTest {
         assertEquals(150L,AutocomJournalStats(listOf(a,b),2,0,0).medianConnectMs)
         assertNull(AutocomJournalStats(emptyList(),0,0,0).medianConnectMs)
     }
+    @Test fun rejectsClockRegressionAndMalformedTerminal(){
+        val header="START UTC_EPOCH_MS=1 MODE=link"
+        assertNull(AutocomJournalStats.parse(sequenceOf(header,"10 EVENT SPP_CONNECTED","9 RX FF","20 END LINK_LOST")))
+        assertNull(AutocomJournalStats.parse(sequenceOf(header,"10 EVENT SPP_CONNECTED","20 END invalid")))
+        assertNull(AutocomJournalStats.parse(sequenceOf(header,"garbage","20 END FAILED")))
+        assertNull(AutocomJournalStats.parse(sequenceOf(header,"9223372036854775808 RX FF")))
+    }
+    @Test fun indexRefreshesActiveSessionAndRemovesDeletedRows(){
+        val dir=java.nio.file.Files.createTempDirectory("mini-stats").toFile()
+        try{
+            val journal=AutocomLocalJournal(dir)
+            var clock=0L
+            val session=journal.begin("link",1){clock}
+            assertEquals(0,journal.statistics().connected)
+            clock=30
+            session.event("SPP_CONNECTED")
+            assertEquals(1,journal.statistics().connected)
+            assertTrue(journal.statistics().rows.single().active)
+            clock=90
+            assertTrue(journal.end(session,"USER_DISCONNECTED"))
+            val completed=journal.statistics()
+            assertEquals(60L,completed.rows.single().durationMs)
+            assertFalse(completed.rows.single().active)
+            assertEquals(completed,journal.statistics())
+            assertTrue(journal.clear())
+            assertEquals(0,journal.statistics().files)
+            assertTrue(journal.statistics().rows.isEmpty())
+        }finally{dir.deleteRecursively()}
+    }
 }

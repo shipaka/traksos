@@ -7,19 +7,20 @@ internal data class AutocomJournalRow(val startedAt:Long,val mode:String,val ope
     val durationMs:Long? get()=if(openedMs!=null&&endedMs!=null&&endedMs>=openedMs)endedMs-openedMs else null
 }
 internal data class AutocomJournalStats(val rows:List<AutocomJournalRow>,val files:Int,val bytes:Long,val unreadable:Int){
-    val attempts get()=rows.filter{it.mode=="link"}
-    val connected get()=attempts.count{it.openedMs!=null}
-    val failed get()=attempts.count{it.openedMs==null&&it.outcome=="FAILED"}
-    val cancelled get()=attempts.count{it.openedMs==null&&it.outcome=="CANCELLED"}
-    val other get()=attempts.size-connected-failed-cancelled
-    val drops get()=attempts.count{it.openedMs!=null&&it.outcome in setOf("LINK_LOST","BLUETOOTH_UNAVAILABLE")}
-    val medianConnectMs:Long? get()=attempts.mapNotNull{it.openedMs}.sorted().let{if(it.isEmpty())null else if(it.size%2==1)it[it.size/2] else it[it.size/2-1]+(it[it.size/2]-it[it.size/2-1])/2}
+    val attempts=rows.filter{it.mode=="link"}
+    val connected=attempts.count{it.openedMs!=null}
+    val failed=attempts.count{it.openedMs==null&&it.outcome=="FAILED"}
+    val cancelled=attempts.count{it.openedMs==null&&it.outcome=="CANCELLED"}
+    val other=attempts.size-connected-failed-cancelled
+    val drops=attempts.count{it.openedMs!=null&&it.outcome in setOf("LINK_LOST","BLUETOOTH_UNAVAILABLE")}
+    val medianConnectMs:Long?=attempts.mapNotNull{it.openedMs}.sorted().let{if(it.isEmpty())null else if(it.size%2==1)it[it.size/2] else it[it.size/2-1]+(it[it.size/2]-it[it.size/2-1])/2}
     fun csv():String=buildString{
         append("start_utc_ms,mode,connect_ms,connected_duration_ms,outcome,active\n")
         rows.forEach{r->append(listOf(r.startedAt,r.mode,r.openedMs?:"",r.durationMs?:"",r.outcome?:"INCOMPLETE",r.active).joinToString(",")).append('\n')}
     }
     companion object{
         private val start=Regex("START UTC_EPOCH_MS=([0-9]{1,19}) MODE=(link|identity|metadata|passive)")
+        private val timed=Regex("([0-9]{1,19}) (EVENT|TX_ATTEMPT|RX|END) (.+)")
         private val opened=Regex("([0-9]{1,19}) EVENT SPP_CONNECTED")
         private val end=Regex("([0-9]{1,19}) END ([A-Z0-9_]{1,64})(?: .*)?")
         fun parse(lines:Sequence<String>,active:Boolean=false):AutocomJournalRow?{
@@ -30,9 +31,15 @@ internal data class AutocomJournalStats(val rows:List<AutocomJournalRow>,val fil
             var open:Long?=null
             var finish:Long?=null
             var outcome:String?=null
+            var previous=-1L
             while(iterator.hasNext()){
                 val line=iterator.next()
                 if(line.length>16384)return null
+                val event=timed.matchEntire(line)?:return null
+                val time=event.groupValues[1].toLongOrNull()?:return null
+                if(time<previous)return null
+                previous=time
+                if(event.groupValues[2]=="END"&&!end.matches(line))return null
                 val o=opened.matchEntire(line)
                 if(o!=null){if(open!=null||finish!=null)return null;open=o.groupValues[1].toLongOrNull()?:return null}
                 val e=end.matchEntire(line)
