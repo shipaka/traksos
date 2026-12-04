@@ -1,0 +1,3 @@
+# Integrated parameter recovery and offline capture — 2026-12-04
+
+Targeted integration of parameter checkpoint/store/preferences/tests from #455, raw FTDI transcript changes from #387, and bounded candump preparation from #389. The current Bluetooth owner, AutocomHome wizard and approved screen design are not replaced. Graph selections and duration persist per system; recordings are not automatically restarted and partial CSV is explicitly labeled. DEMO and verified ECU origins remain distinct. The tools operate only on saved files; no ECU commands, live support, or complete-session proof is introduced. Original captures remain private. Main merge requires current CI and physical acceptance remains outstanding.

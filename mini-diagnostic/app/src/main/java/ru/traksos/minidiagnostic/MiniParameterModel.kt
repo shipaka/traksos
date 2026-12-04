@@ -131,6 +131,9 @@ internal class MiniParameterRecorder(
         finished=true
         return MiniParameterRecording(origin,system,channels.toList(),durationSeconds,rows.toList(),elapsedMs<durationSeconds*1000L)
     }
+    // Snapshot for crash recovery only; does not finish or reset the recorder.
+    fun checkpoint():MiniParameterRecording =
+        MiniParameterRecording(origin,system,channels.toList(),durationSeconds,rows.toList(),true)
     fun snapshot()=rows.toList()
 }
 
