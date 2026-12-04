@@ -1248,10 +1248,10 @@ export function createApp(d: Deps) {
   });
   r.get('/api/insurer/requests', ['insurer'], (c: AuthedCtx) => vehicleRequests.insurerQueue(c.user));
   r.get('/api/insurer/requests/page', ['insurer'], (c: AuthedCtx) => {
-    const b=parse(z.object({view:z.enum(['active','history']).default('active'),
+    const b=parse(z.object({view:z.enum(['active','history','all']).default('active'),group:z.enum(['action','working']).optional(),
       page:z.coerce.number().int().min(1).max(1000000).default(1),q:z.string().max(100).default('')}),
-      {view:c.query.get('view')??undefined,page:c.query.get('page')??undefined,q:c.query.get('q')??undefined});
-    return vehicleRequests.insurerPage(c.user,b.view,b.page,b.q);
+      {view:c.query.get('view')??undefined,group:c.query.get('group')??undefined,page:c.query.get('page')??undefined,q:c.query.get('q')??undefined});
+    return vehicleRequests.insurerPage(c.user,b.view,b.page,b.q,b.group??null);
   });
   r.get('/api/admin/inspection-partners', ['admin','moderator'], (c: AuthedCtx) => vehicleRequests.inspectionPartners(c.user));
   r.get('/api/insurer/inspections', ['insurer','inspection_operator'], (c: AuthedCtx) => vehicleRequests.inspectionQueue(c.user));
@@ -1306,7 +1306,7 @@ export function createApp(d: Deps) {
   });
   r.get('/api/admin/vehicle-service-requests', ['admin'], (c: AuthedCtx) => vehicleRequests.queue(c.user));
   r.get('/api/admin/vehicle-service-requests/page', ['admin'], (c: AuthedCtx) => {
-    const b=parse(z.object({kind:z.enum(['insurance','inspection']).optional(),view:z.enum(['active','history']).default('active'),
+    const b=parse(z.object({kind:z.enum(['insurance','inspection']).optional(),view:z.enum(['active','history','all']).default('active'),
       page:z.coerce.number().int().min(1).max(1000000).default(1),q:z.string().max(100).default('')}),
       {kind:c.query.get('kind')??undefined,view:c.query.get('view')??undefined,
         page:c.query.get('page')??undefined,q:c.query.get('q')??undefined});

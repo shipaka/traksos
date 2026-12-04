@@ -3,6 +3,7 @@ import { post, patch, fmtTime } from '../api.ts';
 import {useAction,useMe} from '../ui.tsx';
 import {useAdminScopedResource} from '../adminScopedResource20261124.ts';
 import {parseAdminRubles,displayAdminRubles} from '../adminFinanceKopecks20261124.ts';
+import {queuePath,readQueuePage,pageCount,type QueueView,type ServiceQueuePage} from '../serviceQueuePage.ts';
 
 function validFutureDate(value:string):boolean {
   if(!/^\d{4}-\d{2}-\d{2}$/.test(value))return false;
@@ -19,14 +20,21 @@ export function VehicleServicesQueue() {
   scopeRef.current=scope;
   const [draftScope,setDraftScope]=useState('');
   const currentDraft=draftScope===scope;
-  const list=useAdminScopedResource<any[]>('/api/admin/vehicle-service-requests',scope,admin);
+  const [direction,setDirection]=useState<'insurance'|'inspection'>('insurance');
+  const [view,setView]=useState<QueueView>('all');
+  const [page,setPage]=useState(1);
+  const [search,setSearch]=useState('');
+  const url=queuePath('/api/admin/vehicle-service-requests',view,page,search,{kind:direction});
+  const list=useAdminScopedResource<ServiceQueuePage<any>>(url,scope,admin);
   const insurers=useAdminScopedResource<any[]>('/api/admin/insurers',scope,admin);
   const inspectionPartners=useAdminScopedResource<any[]>('/api/admin/inspection-partners',scope,admin);
-  const rows=Array.isArray(list.data)?list.data:null;
+  const queue=readQueuePage<any>(list.data);
+  const rows=queue?.items??null;
+  const total=queue?(view==='all'?queue.active+queue.history:view==='active'?queue.active:queue.history):0;
+  const pages=queue?pageCount(total,queue.pageSize):1;
   const eligibleInsurers=Array.isArray(insurers.data)?insurers.data:[];
   const eligibleInspectors=Array.isArray(inspectionPartners.data)?inspectionPartners.data:[];
   const [selectedInsurers, setSelectedInsurers] = useState<Record<string, string>>({});
-  const [direction,setDirection]=useState<'insurance'|'inspection'>('insurance');
   const { busy, run } = useAction();
   const [notes, setNotes] = useState<Record<string, string>>({});
   const [expiry, setExpiry] = useState<Record<string, string>>({});
@@ -41,7 +49,7 @@ export function VehicleServicesQueue() {
     setDraftScope(scope);setSelectedInsurers({});setNotes({});setExpiry({});
     setAccrualAmounts({});setAccrualReasons({});setPayoutAmounts({});
     setPayoutReferences({});setReversalAmounts({});setReversalReasons({});
-    setActionError('');setDirection('insurance');
+    setActionError('');setDirection('insurance');setView('all');setPage(1);setSearch('');
   },[scope]);
   const labels: Record<string, string> = {
     submitted: 'Подана', in_review: 'На рассмотрении', need_documents: 'Нужны документы',
@@ -122,9 +130,22 @@ export function VehicleServicesQueue() {
   return <div className="stack">
     <h2>{direction==='insurance'?'Страховые заявки':'Заявки на техосмотр'}</h2>
     <nav className="partner-workspaces" aria-label="Направление заявок">
-      <button type="button" className={'btn ghost'+(direction==='insurance'?' active':'')} aria-pressed={direction==='insurance'} onClick={()=>setDirection('insurance')}>Страхование</button>
-      <button type="button" className={'btn ghost'+(direction==='inspection'?' active':'')} aria-pressed={direction==='inspection'} onClick={()=>setDirection('inspection')}>Техосмотры</button>
+      <button type="button" className={'btn ghost'+(direction==='insurance'?' active':'')} aria-pressed={direction==='insurance'} onClick={()=>{setDirection('insurance');setPage(1);}}>Страхование</button>
+      <button type="button" className={'btn ghost'+(direction==='inspection'?' active':'')} aria-pressed={direction==='inspection'} onClick={()=>{setDirection('inspection');setPage(1);}}>Техосмотры</button>
     </nav>
+    <div className="row" role="group" aria-label="Статус заявок">
+      {([['all','Все'],['active','Активные'],['history','История']] as const).map(([key,label])=><button type="button" className="chip" key={key} aria-pressed={view===key} onClick={()=>{setView(key);setPage(1);}}>{label}</button>)}
+    </div>
+    <label className="stack">Найти заявку или автомобиль
+      <input className="field" type="search" maxLength={100} value={search} onChange={e=>{setSearch(e.target.value);setPage(1);}} placeholder="Номер заявки, марка, модель или госномер"/>
+    </label>
+    {queue&&<><span className="label">Активные: {queue.active} · История: {queue.history} · Показано: {rows?.length??0} из {total}</span>
+      <div className="row" aria-label="Страницы реестра">
+        <button type="button" className="btn ghost small" disabled={page<=1} onClick={()=>setPage(p=>Math.max(1,p-1))}>Назад</button>
+        <span>Страница {page} из {pages}</span>
+        <button type="button" className="btn ghost small" disabled={page>=pages} onClick={()=>setPage(p=>p+1)}>Далее</button>
+        {page>pages&&<button type="button" className="btn ghost small" onClick={()=>setPage(pages)}>К последней странице</button>}
+      </div></>}
     {actionError&&<div className="banner warn" role="alert">{actionError}</div>}
     {!rows ? <div className="card stack" role={list.error?'alert':'status'}>
       {list.error?'Не удалось загрузить заявки: '+list.error:
@@ -132,7 +153,7 @@ export function VehicleServicesQueue() {
       <button type="button" className="btn ghost small" onClick={list.reload}>
         Повторить загрузку заявок
       </button>
-    </div> : rows.filter((r:any)=>r.kind===direction).length === 0 ? <div className="empty">Заявок в этом направлении пока нет</div> : rows.filter((r:any)=>r.kind===direction).map((r: any) =>
+    </div> : rows.length === 0 ? <div className="empty">{!search.trim()&&view==='all'?'Заявок в этом направлении пока нет':'По выбранным условиям заявок нет'}</div> : rows.map((r: any) =>
       <div className="card" key={r.id}>
         <div className="between"><b>{r.kind === 'insurance' ? 'Страхование' : 'Техосмотр'} · {r.brand} {r.model ?? ''}</b><span className="pill">{labels[r.status] ?? r.status}</span></div>
         <span className="note">{r.plate ?? 'Без номера'} · {fmtTime(r.created_at)}</span>
