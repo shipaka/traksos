@@ -40,7 +40,7 @@ const bundle=await build({
       Object.assign(window,{__partnerSetMe:setMe,__partnerSetMode:setMode,
         __partnerSetRoute:setRoute,__partnerSetView:setView});
       return <C.Provider value={{me,mode,route}}>
-        {view==='chat'?<InsurerChats/>:<InsurerCabinet inspectionOnly={view==='inspection'}/>}
+        {view==='chat'?<InsurerChats/>:<InsurerCabinet inspectionOnly={view==='inspection'||view==='inspection-finance'} financeOnly={view==='inspection-finance'||view==='insurance-finance'}/>}
       </C.Provider>;
     }
     createRoot(document.getElementById('root')).render(<App/>);
@@ -196,6 +196,29 @@ try{
   await finish(HV,0,'resolve',{...result([{...visit('older-inspection','OLD-PLATE'),status:'completed'}]),active:1,action:1,history:105,completed:105,stages:{}});
   await page.getByText('Страница 1 из 4 · Всего: 105').waitFor();
   await page.getByText('OLD-PLATE',{exact:false}).waitFor();
+  // Direct finance route is not an inspection identifier and a pure
+  // inspection account never displays the insurance branch of a ledger.
+  const beforeFinance=await n(F);
+  await page.evaluate(()=>{
+    window.__partnerSetRoute(['inspections','finance']);
+    window.__partnerSetView('inspection-finance');
+  });
+  await wait(F,beforeFinance+1);
+  await finish(F,beforeFinance,'resolve',finance('987654'));
+  await page.getByRole('heading',{name:'Финансы',exact:true}).waitFor();
+  await page.getByRole('link',{name:'← К рабочему столу'}).waitFor();
+  assertion(await n('/api/insurer/inspections/finance')===0,'Finance route was treated as inspection id');
+  assertion(await page.getByText(/9\s*876,54\s*₽/).count()===0,'Inspection-only user sees insurance totals');
+  const beforeInsurerFinance=await n(F);
+  await page.evaluate(()=>{
+    window.__partnerSetMe({id:'insurer-direct',roles:['insurer']});
+    window.__partnerSetMode('insurer');
+    window.__partnerSetRoute(['insurance','finance']);
+    window.__partnerSetView('insurance-finance');
+  });
+  await wait(F,beforeInsurerFinance+1);
+  await finish(F,beforeInsurerFinance,'resolve',finance('76543'));
+  await page.getByText(/765,43\s*₽/).first().waitFor();
   assertion(errors.length===0,'React exceptions: '+errors.join('; '));
   console.log('PASS: insurer finance/queues/chat isolation and actual inspector checklist');
 }finally{await browser.close();}
