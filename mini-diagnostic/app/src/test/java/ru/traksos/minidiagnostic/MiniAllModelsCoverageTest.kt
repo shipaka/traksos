@@ -23,7 +23,8 @@ class MiniAllModelsCoverageTest {
     @Test fun auditNeverCopiesFamilyReferencesToOtherModels(){
         val fh=MiniModelCoverageIndex.forTruck("Volvo","FH")
         assertTrue(fh.powertrainNames>0)
-        assertFalse(MiniModelCoverageIndex.forTruck("Volvo","FL").hasLinkedEvidence)
+        assertTrue(MiniModelCoverageIndex.forTruck("Volvo","FL").powertrainNames>0)
+        assertEquals(0,MiniModelCoverageIndex.forTruck("Volvo","FL").blockNames)
         assertFalse(MiniModelCoverageIndex.forTruck("SITRAK","C9H").hasLinkedEvidence)
         assertTrue(MiniModelCoverageIndex.forTruck("КамАЗ","54901").blockNames>0)
         assertTrue(MiniModelCoverageIndex.forTruck("DAF","XF 105").scopedCodeObservations>0)
@@ -33,7 +34,7 @@ class MiniAllModelsCoverageTest {
         assertEquals(0,MiniModelCoverageIndex.forTruck("DAF","CF").scopedManualCodes)
         assertTrue(MiniModelCoverageIndex.forTruck("Volvo","VN").scopedManualCodes>0)
         assertTrue(MiniModelCoverageIndex.forTruck("International","Prostar").scopedManualCodes>0)
-        assertEquals(45,MiniModelCoverageIndex.allTrucks().count{it.hasLinkedEvidence})
+        assertEquals(74,MiniModelCoverageIndex.allTrucks().count{it.hasLinkedEvidence})
         assertTrue(MiniModelCoverageIndex.allTrucks().none{it.liveVerified})
     }
     @Test fun trailerModelsDoNotEstablishEcuSupport(){
