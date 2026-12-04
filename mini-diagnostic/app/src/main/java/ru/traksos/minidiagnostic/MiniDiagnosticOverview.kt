@@ -151,12 +151,13 @@ internal fun MiniFaultOverview(vehicleKey:String,maker:String?,revision:Int,repo
     }
     if(system==null){
         Text("Фильтр по блокам",fontWeight=FontWeight.Bold)
-        listOf<TruckSystem?>(null).plus(faults.map{it.key.system}.distinct()).chunked(miniAdaptiveColumns()).forEach{pair->
+        val columns=miniAdaptiveColumns()
+        listOf<TruckSystem?>(null).plus(faults.map{it.key.system}.distinct()).chunked(columns).forEach{pair->
             Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)){
                 pair.forEach{item->
                     FilterChip(selected=filter==item,onClick={filter=item},label={Text(item?.let{MiniOemBlockLabels.display(maker,it)}?:"Все блоки")},modifier=Modifier.weight(1f))
                 }
-                if(miniAdaptiveColumns()==2 && pair.size==1)Spacer(Modifier.weight(1f))
+                if(columns==2 && pair.size==1)Spacer(Modifier.weight(1f))
             }
         }
     }
