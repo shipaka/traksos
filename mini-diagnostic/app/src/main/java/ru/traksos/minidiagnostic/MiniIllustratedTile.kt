@@ -16,21 +16,33 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
+
+// The root screen has horizontal padding. Use a conservative single-column
+// layout when text scaling or window width leaves little room for labels.
+internal fun miniTileColumns(widthDp:Int,fontScale:Float):Int =
+    if(widthDp<350 || fontScale>=1.30f)1 else 2
+
+@Composable
+internal fun miniAdaptiveColumns():Int =
+    miniTileColumns(LocalConfiguration.current.screenWidthDp,LocalDensity.current.fontScale)
 
 // Generic original vector illustrations, not photos or model-specific wiring.
 // Artwork fills the tile backdrop; the title is real text in a reserved footer.
 @Composable
-internal fun MiniIllustratedTile(label:String,title:String,description:String?=null,status:String?=null,art:String=label){
+internal fun MiniIllustratedTile(label:String,title:String,description:String?=null,status:String?=null,art:String=label,selected:Boolean=false){
     val palette=MaterialTheme.colorScheme
     val accent=palette.primary
     val soft=palette.onSurfaceVariant
-    Box(Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(palette.primaryContainer,palette.surface,palette.surface)))){
-        Canvas(Modifier.matchParentSize()){
+    val columns=miniAdaptiveColumns()
+    Column(Modifier.fillMaxWidth().fillMaxHeight().background(Brush.verticalGradient(listOf(palette.primaryContainer,palette.surface,palette.surface)))){
+        // Illustration has its own measured area; larger fonts cannot overlap it.
+        Canvas(Modifier.fillMaxWidth().height(if(columns==1)120.dp else 100.dp)){
             val w=size.width
-            val h=minOf(size.height*.54f,w*.68f)
-            val u=minOf(w/160f,h/88f)
+            val u=minOf(w/160f,size.height/88f)*.96f
             val left=(w-160*u)/2f
-            val top=4.dp.toPx()
+            val top=(size.height-88*u)/2f
             fun pt(x:Float,y:Float)=Offset(left+x*u,top+y*u)
             fun line(x:Float,y:Float,a:Float,b:Float)=drawLine(accent,pt(x,y),pt(a,b),2.6f*u,StrokeCap.Round)
             fun rect(x:Float,y:Float,a:Float,b:Float,round:Float=5f){
@@ -71,6 +83,30 @@ internal fun MiniIllustratedTile(label:String,title:String,description:String?=n
                     for(i in 0..5){val a=i*Math.PI/3;line(80f+15f*kotlin.math.cos(a).toFloat(),43f+15f*kotlin.math.sin(a).toFloat(),80f+27f*kotlin.math.cos(a).toFloat(),43f+27f*kotlin.math.sin(a).toFloat())}
                     line(20f,43f,48f,43f);line(112f,43f,140f,43f)
                 }
+                "VECU" -> {
+                    rect(58f,27f,44f,34f,5f)
+                    for(x in listOf(25f,135f))for(y in listOf(15f,73f)){
+                        rect(x-10f,y-7f,20f,14f,3f)
+                        line(if(x<80f)58f else 102f,if(y<44f)35f else 53f,x, y)
+                    }
+                }
+                "BODY" -> {
+                    rect(28f,19f,104f,48f,7f)
+                    for(x in listOf(49f,80f,111f)){
+                        rect(x-9f,31f,18f,24f,3f);line(x,36f,x,44f)
+                    }
+                    line(33f,74f,127f,74f)
+                }
+                "TRUCK" -> {
+                    rect(18f,12f,51f,54f,6f);rect(24f,20f,34f,21f,4f)
+                    rect(69f,44f,72f,20f,4f);line(18f,66f,143f,66f)
+                    for(x in listOf(39f,106f,128f)){ring(x,68f,11f);ring(x,68f,4f)}
+                }
+                "TRAILER" -> {
+                    rect(12f,15f,136f,45f,5f);line(12f,64f,148f,64f)
+                    line(35f,64f,35f,77f);line(28f,77f,42f,77f)
+                    for(x in listOf(100f,120f,140f)){ring(x,67f,9f);ring(x,67f,3f)}
+                }
                 "DATA" -> {
                     // Symbolic chart, never a presented vehicle measurement.
                     line(32f,17f,32f,70f);line(32f,70f,132f,70f)
@@ -104,16 +140,15 @@ internal fun MiniIllustratedTile(label:String,title:String,description:String?=n
                 }
             }
         }
-        Column(Modifier.fillMaxWidth().padding(12.dp),horizontalAlignment=Alignment.CenterHorizontally,
+        Column(Modifier.fillMaxWidth().padding(start=12.dp,end=12.dp,bottom=12.dp),horizontalAlignment=Alignment.CenterHorizontally,
             verticalArrangement=Arrangement.spacedBy(4.dp)){
-            Spacer(Modifier.height(82.dp))
             Text(label,style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.Bold,color=accent,
                 textAlign=androidx.compose.ui.text.style.TextAlign.Center)
             Text(title,style=MaterialTheme.typography.titleSmall,fontWeight=FontWeight.SemiBold,
                 textAlign=androidx.compose.ui.text.style.TextAlign.Center)
             if(!description.isNullOrBlank())Text(description,style=MaterialTheme.typography.bodySmall,color=soft,
                 textAlign=androidx.compose.ui.text.style.TextAlign.Center)
-            if(!status.isNullOrBlank())Text(status,style=MaterialTheme.typography.labelSmall,color=soft,
+            if(!status.isNullOrBlank())Text(status,style=MaterialTheme.typography.labelSmall,color=if(selected)accent else soft,
                 textAlign=androidx.compose.ui.text.style.TextAlign.Center)
         }
     }

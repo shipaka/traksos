@@ -103,7 +103,7 @@ private fun miniFunctionLabel(fn:MiniDiagnosticFunction)=when(fn){
 }
 @Composable
 internal fun MiniFunctionTiles(onSelect:(MiniDiagnosticFunction)->Unit){
-    MiniDiagnosticFunction.entries.chunked(2).forEach { pair ->
+    MiniDiagnosticFunction.entries.chunked(miniAdaptiveColumns()).forEach { pair ->
         Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min),horizontalArrangement=Arrangement.spacedBy(10.dp)) {
             pair.forEach { fn ->
                 OutlinedCard(onClick={onSelect(fn)},modifier=Modifier.weight(1f).fillMaxHeight()){
@@ -157,7 +157,7 @@ internal fun MiniHomeDashboard(vehicle:String?,onDiagnostics:()->Unit,onArea:(Mi
         }
     }
     Text("Рабочие разделы",style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.SemiBold)
-    MiniDiagnosticArea.entries.chunked(2).forEach{pair->
+    MiniDiagnosticArea.entries.chunked(miniAdaptiveColumns()).forEach{pair->
         Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min),horizontalArrangement=Arrangement.spacedBy(10.dp)){
             pair.forEach{area->
                 OutlinedCard(onClick={onArea(area)},modifier=Modifier.weight(1f).heightIn(min=126.dp).fillMaxHeight()){
@@ -181,25 +181,28 @@ internal fun MiniHomeDashboard(vehicle:String?,onDiagnostics:()->Unit,onArea:(Mi
             }
         }
     }
-    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min),horizontalArrangement=Arrangement.spacedBy(10.dp)){
-        OutlinedCard(onClick=onHistory,modifier=Modifier.weight(1f).heightIn(min=116.dp).fillMaxHeight()){
-            MiniIllustratedTile("История","Отчёты и записи",art="HISTORY")
-        }
-        OutlinedCard(onClick=onSettings,modifier=Modifier.weight(1f).heightIn(min=116.dp).fillMaxHeight()){
-            MiniIllustratedTile("Настройки","Адаптер и офлайн-база",art="SETTINGS")
+    listOf(true,false).chunked(miniAdaptiveColumns()).forEach{pair->
+        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min),horizontalArrangement=Arrangement.spacedBy(10.dp)){
+            pair.forEach{history->
+                OutlinedCard(onClick=if(history)onHistory else onSettings,modifier=Modifier.weight(1f).fillMaxHeight()){
+                    if(history)MiniIllustratedTile("История","Отчёты и записи",art="HISTORY")
+                    else MiniIllustratedTile("Настройки","Адаптер и офлайн-база",art="SETTINGS")
+                }
+            }
         }
     }
 }
 @Composable
 internal fun MiniSystemTiles(kind:VehicleKind,maker:String?,enabled:Boolean,onSelect:(TruckSystem)->Unit){
-    MiniMobileFlow.systems(kind).chunked(2).forEach{pair->
+    val columns=miniAdaptiveColumns()
+    MiniMobileFlow.systems(kind).chunked(columns).forEach{pair->
         Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min),horizontalArrangement=Arrangement.spacedBy(10.dp)){
             pair.forEach{system->
                 OutlinedCard(onClick={onSelect(system)},enabled=enabled,modifier=Modifier.weight(1f).heightIn(min=104.dp).fillMaxHeight()){
                     MiniIllustratedTile(miniSystemLabel(system),system.title,MiniOemBlockLabels.hint(maker,system))
                 }
             }
-            if(pair.size==1)Spacer(Modifier.weight(1f))
+            if(columns==2 && pair.size==1)Spacer(Modifier.weight(1f))
         }
     }
 }
