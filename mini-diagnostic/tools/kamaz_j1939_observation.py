@@ -12,6 +12,7 @@ from pathlib import Path
 from kamaz_parameter_guidance import interpret, profile_signal_note, PROFILES
 from kamaz_j1939_dtc import decode_dm_payload
 from kamaz_j1939_bam import BamAssembler
+from kamaz_j1939_extended_signals import EXTRA_SIGNALS, wheel_speeds
 
 
 @dataclass(frozen=True)
@@ -64,7 +65,7 @@ SIGNALS = (
     Signal(65244, 235, "Моточасы на холостом ходу", 5, 4, 0.05, 0, "ч"),
     Signal(65244, 236, "Расход топлива на холостом ходу суммарный", 1, 4, 0.5, 0, "л"),
     Signal(65257, 182, "Расход топлива за поездку", 1, 4, 0.5, 0, "л"),
-)
+) + tuple(Signal(*row) for row in EXTRA_SIGNALS)
 BY_PGN = {}
 for signal in SIGNALS:
     BY_PGN.setdefault(signal.pgn, []).append(signal)
@@ -102,6 +103,8 @@ def decode(can_id, data, *, extended):
                            status=status, value=raw*s.scale+s.offset if status=="valid" else None))
     result = dict(pgn=pgn, source=source, destination=destination,
                   raw=data.hex(), values=values, evidence="reference_only")
+    if pgn == 65215:
+        result["derived_wheel_speeds"] = wheel_speeds(values)
     if pgn in (65226, 65227):
         try:
             result.update(decode_dm_payload(pgn, data, single_frame=True))
