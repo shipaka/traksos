@@ -253,6 +253,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     var gapsOpen by remember { mutableStateOf(false) }
     var miniAccountOpen by remember { mutableStateOf(false) }
     var developerOpen by remember { mutableStateOf(false) }
+    var referencePage by remember { mutableStateOf<MiniReferencePage?>(null) }
     var advanced by remember { mutableStateOf(false) }
     var tab by remember { mutableStateOf(MiniMobileTab.HOME) }
     var diagnosticArea by remember { mutableStateOf(MiniDiagnosticArea.GENERAL) }
@@ -347,6 +348,10 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             val next = benchState.complete(token, MiniAdapterKind.AUTOCOM, reply)
             if (next != benchState) {
                 benchState = next; status = reply.message; lastReport = reply.message; sppOpened=false; busy = false; journalCount=journal.count()
+                if(mode=="link" && reply.outcome==MiniBenchOutcome.SPP_CONNECTED && tab==MiniMobileTab.DIAGNOSTICS && step==MiniMobileStep.ADAPTER){
+                    diagnosticArea=MiniDiagnosticArea.GENERAL
+                    step=MiniMobileStep.VEHICLE
+                }
                 reconnect=if(mode=="link" && reply.outcome==MiniBenchOutcome.FAILED && !reply.message.startsWith("Не удалось начать локальный журнал"))
                     reconnect.afterFailure(SystemClock.elapsedRealtime()) else MiniReconnectPolicy()
             }
@@ -521,6 +526,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     if (benchOpen) AutocomBenchDialog { benchOpen = false }
     if (miniAccountOpen) MiniAccountDialog { miniAccountOpen=false }
     if (developerOpen) MiniDeveloperDialog { developerOpen=false }
+    referencePage?.let{page->MiniHomeReferenceDialog(page,onNavigate={referencePage=it},onClose={referencePage=null})}
     if (gapsOpen) MiniGapDialog(kind){gapsOpen=false}
     if (partCatalogOpen) MiniPartCatalogDialog(kind) { partCatalogOpen=false }
     if (profileOpen) TruckEcuProfileDialog(maker?.maker.orEmpty(),family.orEmpty(),initialSystem=system) { profileOpen = false }
@@ -548,14 +554,18 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 MiniLogo(Modifier.width(136.dp).height(32.dp))
                 Text("Mini Diagnostic",style=MaterialTheme.typography.labelLarge,color=MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            val vehicle=if(kind==VehicleKind.TRUCK)listOfNotNull(maker?.maker,family).joinToString(" · ").ifBlank{null} else kind.title
-            MiniHomeDashboard(vehicle,onDiagnostics={tab=MiniMobileTab.DIAGNOSTICS},onArea={area->
-                diagnosticArea=area
-                if(MiniMobileFlow.canSelectSystem(kind,maker,family))step=MiniMobileStep.SYSTEM
-                else if(step!=MiniMobileStep.ADAPTER)step=MiniMobileStep.VEHICLE
-                tab=MiniMobileTab.DIAGNOSTICS
-            },onHistory={tab=MiniMobileTab.HISTORY},onSettings={tab=MiniMobileTab.SETTINGS})
-            MiniPilotUpdatePanel(enabled=!busy&&!parameterRecording)
+            MiniHomeDashboard(enabled=!busy&&!parameterRecording,
+                onConnect={
+                    tab=MiniMobileTab.DIAGNOSTICS
+                    step=MiniMobileStep.ADAPTER
+                    diagnosticArea=MiniDiagnosticArea.GENERAL
+                    if(adapterKind==MiniAdapterKind.AUTOCOM){
+                        manualSelection=false
+                        refresh()
+                    }
+                },
+                onFaults={referencePage=MiniReferencePage.FAULTS},
+                onReferences={referencePage=MiniReferencePage.REFERENCES})
         }
         if(tab==MiniMobileTab.DIAGNOSTICS)MiniStepHeader(step)
         if(tab==MiniMobileTab.DIAGNOSTICS && step!=MiniMobileStep.ADAPTER){
@@ -610,7 +620,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 }
             }
         }
-        Button(onClick={step=MiniMobileStep.VEHICLE},enabled=!busy,modifier=Modifier.fillMaxWidth().heightIn(min=52.dp)){Text("Выбрать технику")}
+        Button(onClick={step=MiniMobileStep.VEHICLE},enabled=!busy,modifier=Modifier.fillMaxWidth().heightIn(min=52.dp)){Text("Продолжить без связи с ЭБУ")}
         Text("Справочники доступны без подключения. Реальное чтение ЭБУ пока не подтверждено.",style=MaterialTheme.typography.bodySmall)
         }
         if(tab==MiniMobileTab.HISTORY){

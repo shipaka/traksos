@@ -137,56 +137,30 @@ internal fun MiniFunctionStatus(fn:MiniDiagnosticFunction){
 }
 
 @Composable
-internal fun MiniHomeDashboard(vehicle:String?,onDiagnostics:()->Unit,onArea:(MiniDiagnosticArea)->Unit,onHistory:()->Unit,onSettings:()->Unit){
-    Text("Диагностика техники",style=MaterialTheme.typography.headlineSmall,fontWeight=FontWeight.Bold)
+internal fun MiniHomeDashboard(enabled:Boolean,onConnect:()->Unit,onFaults:()->Unit,onReferences:()->Unit){
+    // Existing approved truck image is temporary until the service-scene artwork
+    // is prepared. No brand/model claims are added to the image.
     Card(Modifier.fillMaxWidth(),shape=RoundedCornerShape(20.dp)){
-        Column(verticalArrangement=Arrangement.spacedBy(0.dp)){
-            Box(Modifier.fillMaxWidth().height(132.dp).clip(RoundedCornerShape(topStart=20.dp,topEnd=20.dp))){
-                Image(painterResource(R.drawable.splash_truck),"Иллюстрация грузовика TrakSOS",
-                    Modifier.fillMaxSize(),contentScale=ContentScale.Crop)
-                Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent,Color(0xDB11171E)))))
-                Text("ГРУЗОВИКИ  /  ПРИЦЕПЫ",color=Color.White,
-                    style=MaterialTheme.typography.labelLarge,fontWeight=FontWeight.Bold,
-                    modifier=Modifier.align(Alignment.BottomStart).padding(16.dp))
-            }
-            Column(Modifier.fillMaxWidth().padding(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
-                Text(vehicle ?: "Выберите технику",style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
-                Text("Подключите адаптер или откройте офлайн-справочник.",style=MaterialTheme.typography.bodyMedium)
-                Button(onClick=onDiagnostics,modifier=Modifier.fillMaxWidth().heightIn(min=52.dp)){Text("Открыть диагностику")}
-            }
+        Box(Modifier.fillMaxWidth().aspectRatio(1.95f)){
+            Image(painterResource(R.drawable.splash_truck),"Европейский грузовик TrakSOS",
+                Modifier.fillMaxSize(),contentScale=ContentScale.Crop)
+            Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent,Color(0xB311171E)))))
+            Text("Mini Diagnostic",color=Color.White,style=MaterialTheme.typography.titleLarge,
+                fontWeight=FontWeight.Bold,modifier=Modifier.align(Alignment.BottomStart).padding(16.dp))
         }
     }
-    Text("Рабочие разделы",style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.SemiBold)
-    MiniDiagnosticArea.entries.chunked(miniAdaptiveColumns()).forEach{pair->
-        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min),horizontalArrangement=Arrangement.spacedBy(10.dp)){
-            pair.forEach{area->
-                OutlinedCard(onClick={onArea(area)},modifier=Modifier.weight(1f).heightIn(min=126.dp).fillMaxHeight()){
-                    MiniIllustratedTile(when(area){
-                        MiniDiagnosticArea.GENERAL -> "SCAN"
-                        MiniDiagnosticArea.BLOCKS -> "ECU"
-                        MiniDiagnosticArea.PARAMETERS -> "DATA"
-                        MiniDiagnosticArea.REPORT -> "REPORT"
-                    },when(area){
-                        MiniDiagnosticArea.GENERAL -> "Общая диагностика"
-                        MiniDiagnosticArea.BLOCKS -> "Ошибки по блокам"
-                        MiniDiagnosticArea.PARAMETERS -> "Параметры"
-                        MiniDiagnosticArea.REPORT -> "Отчёт"
-                    },when(area){
-                        MiniDiagnosticArea.GENERAL -> "Обзор состояния"
-                        MiniDiagnosticArea.BLOCKS -> "Системы и коды"
-                        MiniDiagnosticArea.PARAMETERS -> "Графики и запись"
-                        MiniDiagnosticArea.REPORT -> "Результаты сеансов"
-                    })
-                }
-            }
-        }
+    Button(onClick=onConnect,enabled=enabled,modifier=Modifier.fillMaxWidth().heightIn(min=56.dp),
+        colors=ButtonDefaults.buttonColors(containerColor=Color(0xFFFFAD32),contentColor=Color(0xFF15191E))){
+        Text("Подключить адаптер",fontWeight=FontWeight.Bold,style=MaterialTheme.typography.titleMedium)
     }
+    Text("Доступно без подключения",style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.SemiBold)
     listOf(true,false).chunked(miniAdaptiveColumns()).forEach{pair->
         Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min),horizontalArrangement=Arrangement.spacedBy(10.dp)){
-            pair.forEach{history->
-                OutlinedCard(onClick=if(history)onHistory else onSettings,modifier=Modifier.weight(1f).fillMaxHeight()){
-                    if(history)MiniIllustratedTile("История","Отчёты и записи",art="HISTORY")
-                    else MiniIllustratedTile("Настройки","Адаптер и офлайн-база",art="SETTINGS")
+            pair.forEach{faults->
+                OutlinedCard(onClick=if(faults)onFaults else onReferences,enabled=enabled,
+                    modifier=Modifier.weight(1f).fillMaxHeight()){
+                    if(faults)MiniIllustratedTile("DTC","База ошибок","Поиск и расшифровка",art="DTC")
+                    else MiniIllustratedTile("БАЗА","Справочники","Разъёмы, блоки, схемы",art="REFERENCES")
                 }
             }
         }
