@@ -1,10 +1,11 @@
 import { validMapPoint, mapPositionFreshness, type MapPoint } from './roadsideMapPoint.ts';
 
-type TimedPoint = MapPoint & { at: number };
+export type PerformerLocationEvent = MapPoint & { at: number; performerId: string };
 type TrackingInput = {
   snapshot: MapPoint | null;
   snapshotAt: number | null;
-  live: TimedPoint | null;
+  live: PerformerLocationEvent | null;
+  performerId: string | null;
   destination: MapPoint | null;
   consult: boolean;
   moving: boolean;
@@ -12,14 +13,29 @@ type TrackingInput = {
   now: number;
 };
 
+/** Legacy events lack authoritative sample identity/time. Ignore them instead
+ * of making old coordinates look current using browser receipt time. */
+export function acceptPerformerLocationEvent(previous: PerformerLocationEvent|null, event: unknown,
+  performerId: string, now: number): PerformerLocationEvent|null {
+  if(!event || typeof event!=='object')return previous;
+  const e=event as Record<string,unknown>;
+  if(e.performerId!==performerId || typeof e.receivedAt!=='string')return previous;
+  const at=Date.parse(e.receivedAt);
+  if(mapPositionFreshness(at,now)!=='fresh' || typeof e.lat!=='number' || typeof e.lng!=='number')return previous;
+  const point={lat:e.lat,lng:e.lng};
+  if(!validMapPoint(point))return previous;
+  if(previous?.performerId===performerId && previous.at>=at)return previous;
+  return {...point,at,performerId};
+}
+
 /** Display only: this rough geometric estimate is not a route, ETA guarantee,
- * dispatch decision or proof of arrival. Live timestamps are browser receipt
- * times until a versioned server event supplies a validated sample timestamp.
- */
+ * dispatch decision or proof of arrival. */
+
 export function projectPerformerTracking(input: TrackingInput) {
-  const { snapshot, snapshotAt, live, destination, consult, moving, synthetic, now } = input;
+  const { snapshot, snapshotAt, live, performerId, destination, consult, moving, synthetic, now } = input;
   const previous = validMapPoint(snapshot) ? snapshot : null;
-  const event = validMapPoint(live) && Number.isFinite(live.at) && live.at > 0 ? live : null;
+  const event = performerId!==null && validMapPoint(live) && live.performerId===performerId &&
+    ['fresh','stale'].includes(mapPositionFreshness(live.at,now)) ? live : null;
   // A newer HTTP snapshot must not be overwritten by an older local event.
   const useEvent = event !== null && (!previous || snapshotAt === null ||
     !Number.isFinite(snapshotAt) || event.at >= snapshotAt);
