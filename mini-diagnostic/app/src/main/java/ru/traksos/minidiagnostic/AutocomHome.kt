@@ -37,6 +37,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import java.util.UUID
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 // SPP transport probe. Explicit identity or isolated metadata mode only; no ECU commands.
 @SuppressLint("MissingPermission")
@@ -265,6 +267,11 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     val context = LocalContext.current
     val journal = remember { AutocomLocalJournal(java.io.File(context.noBackupFilesDir,"autocom-wire-journal-v1")) }
     val probe = remember { SppProbe(context,journal) }
+    val support = remember { MiniSupportJournal(context.applicationContext) }
+    var founderActive by remember { mutableStateOf(false) }
+    var accountLinked by remember { mutableStateOf(MiniPrivateHistory.linked(context)) }
+    var traceWarning by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit){founderActive=withContext(Dispatchers.IO){MiniFounderGrant.enabled()&&MiniFounderGrant.active(context)}}
     var benchState by remember { mutableStateOf(MiniBenchState().select(MiniAdapterKind.AUTOCOM)) }
     val adapterKind=benchState.adapter
     var ownBenchOpen by remember { mutableStateOf(false) }
@@ -319,6 +326,19 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     var familyMenu by remember { mutableStateOf(false) }
     var liveInfo by remember { mutableStateOf(false) }
     var kamazReadOpen by remember { mutableStateOf(false) }
+    val supportState=mapOf("tab" to tab.name,"step" to step.name,
+        "adapter" to (adapterKind?.name ?: "NONE"),"bluetooth" to bluetoothHealth.name,
+        "linkOpen" to sppOpened.toString(),"busy" to busy.toString(),
+        "outcome" to (benchState.result?.outcome?.name ?: "NONE"),
+        "mode" to lastMode,"vehicle" to kind.name,"maker" to maker?.maker.orEmpty(),
+        "family" to family.orEmpty(),"system" to system.name,"feature" to feature.name,
+        "area" to diagnosticArea.name,"demo" to (demo||parameterDemo).toString(),
+        "offlineReview" to offlineOpen.toString(),"routeReview" to routeReviewOpen.toString(),
+        "profile" to profileOpen.toString(),"gapReview" to gapsOpen.toString(),
+        "foreground" to foreground.toString())
+    LaunchedEffect(founderActive,supportState){
+        if(founderActive && !withContext(Dispatchers.IO){support.observe(supportState)})traceWarning=true
+    }
     fun allowed() = Build.VERSION.SDK_INT < 31 ||
         context.checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED
     fun currentHealth():MiniBluetoothHealth {
@@ -484,6 +504,31 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             }.start()
         }
     }
+    val exportSupport=rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")){uri->
+        if(uri==null)journalExporting=false
+        else {
+            val includeOwnerTrace=founderActive
+            Thread{
+                val ok=runCatching{context.contentResolver.openOutputStream(uri,"wt")?.use{
+                    support.export(it,journal,includeOwnerTrace)
+                }?:error("NO_OUTPUT")}.isSuccess
+                Handler(Looper.getMainLooper()).post{
+                    journalExporting=false
+                    journalMessage=if(ok)"Архив сохранён. Прикрепите ZIP к чату." else "Не удалось сохранить архив. Локальные записи не удалены."
+                }
+            }.start()
+        }
+    }
+    fun saveJournal(full:Boolean){
+        if(busy||journalExporting||parameterRecording)return
+        if(sppOpened)disconnectLink("JOURNAL_EXPORT")
+        reconnect=MiniReconnectPolicy();journalExporting=true
+        val stamp=java.text.SimpleDateFormat("yyyyMMdd-HHmmss",java.util.Locale.ROOT).format(java.util.Date())
+        runCatching{
+            if(full)exportSupport.launch("TrakSOS-Support-v${BuildConfig.VERSION_CODE}-$stamp.zip")
+            else exportJournal.launch("TrakSOS-Autocom-v${BuildConfig.VERSION_CODE}-$stamp.txt")
+        }.onFailure{journalExporting=false;journalMessage="Не удалось открыть сохранение файла"}
+    }
     val baseConnectionUi=MiniConnectionStatus.derive(adapterKind,bluetoothHealth,selected!=null,benchState,busy,sppOpened,
         if(benchState.result!=null)benchState.result?.message.orEmpty() else status,
         journalMessage.takeIf{it.contains("ошиб",ignoreCase=true)||it.startsWith("Не удалось")}
@@ -605,7 +650,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         }) { ownBenchOpen=false;benchState=benchState.cancel() }
     }
     if (benchOpen) AutocomBenchDialog { benchOpen = false }
-    if (miniAccountOpen) MiniAccountDialog { miniAccountOpen=false }
+    if (miniAccountOpen) MiniAccountDialog { miniAccountOpen=false;accountLinked=MiniPrivateHistory.linked(context) }
     if (developerOpen) MiniDeveloperDialog { developerOpen=false }
     referencePage?.let{page->MiniHomeReferenceDialog(page,onNavigate={referencePage=it},onClose={referencePage=null})}
     if (gapsOpen) MiniGapDialog(kind){gapsOpen=false}
@@ -642,6 +687,10 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                     Text("Mini Diagnostic",modifier=Modifier.weight(1f),style=MaterialTheme.typography.labelLarge,color=MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
+            OutlinedButton(onClick={miniAccountOpen=true},enabled=!busy,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){
+                Text(if(founderActive)"Личный кабинет · Профессиональный доступ" else if(accountLinked)"Личный кабинет" else "Вход / ключ доступа")
+            }
+            if(!BuildConfig.MINI_FOUNDER_REQUIRED)Text("Тестовая сборка: персональная активация владельца не включена.",style=MaterialTheme.typography.bodySmall)
             MiniHomeDashboard(enabled=!busy&&!parameterRecording,
                 onConnect={
                     tab=MiniMobileTab.DIAGNOSTICS
@@ -719,9 +768,21 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         Text("История",style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
         Text("Сохранённые отчёты, параметры и записи адаптера.",style=MaterialTheme.typography.bodyMedium,color=MaterialTheme.colorScheme.onSurfaceVariant)
          Text("Подтверждённых сеансов ЭБУ пока нет.",style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
-        OutlinedCard(onClick={cloudHistoryOpen=true},enabled=!busy,modifier=Modifier.fillMaxWidth()){
-            MiniIllustratedTile("HISTORY","Моя техника","Сохранённые отчёты в кабинете TrakSOS",compact=true)
+        Card(Modifier.fillMaxWidth()){
+            Column(Modifier.padding(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
+                Text("Журнал диагностики",fontWeight=FontWeight.Bold)
+                Text("Bluetooth, ответы, разборы, неизвестные коды и параметры.",style=MaterialTheme.typography.bodySmall)
+                if(founderActive)Text("Расширенный журнал владельца включён для этого активированного телефона.",style=MaterialTheme.typography.bodySmall)
+                if(traceWarning)Text("Журнал действий заполнен или не записан; часть действий может отсутствовать.",color=MaterialTheme.colorScheme.error)
+                Button(onClick={saveJournal(true)},enabled=!busy&&!journalExporting&&!parameterRecording,modifier=Modifier.fillMaxWidth().heightIn(min=52.dp)){
+                    Text(if(journalExporting)"Сохранение…" else if(sppOpened)"Отключить и сохранить журнал" else "Сохранить журнал")
+                }
+                Text("При активном Bluetooth экспорт завершает сеанс. Архив остаётся на телефоне. Проверьте содержимое перед передачей.",style=MaterialTheme.typography.bodySmall)
+                if(journalMessage.isNotBlank())Text(journalMessage)
+            }
         }
+        OutlinedButton(onClick={cloudHistoryOpen=true},enabled=!busy,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text("Моя техника и отчёты")}
+        if(!accountLinked)OutlinedButton(onClick={miniAccountOpen=true},enabled=!busy,modifier=Modifier.fillMaxWidth()){Text("Войти в личный кабинет")}
         Text("Записи параметров",style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.SemiBold)
         if(cloudHistoryOpen)MiniCloudHistoryDialog{cloudHistoryOpen=false}
         MiniParameterHistory()
@@ -740,14 +801,8 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 Text("Запросы, ответы, ошибки и отмены сохраняются локально. Журнал не удаляется при смене адаптера. Автоматической отправки нет.",style=MaterialTheme.typography.bodySmall)
                 Text("Сырые данные могут содержать идентификаторы. Проверьте файл перед передачей.",style=MaterialTheme.typography.bodySmall)
                 if(journalMessage.isNotBlank()) Text(journalMessage)
-                Button(onClick={
-                    if(sppOpened)disconnectLink("JOURNAL_EXPORT")
-                     reconnect=MiniReconnectPolicy();journalExporting=true
-                    val stamp=java.text.SimpleDateFormat("yyyyMMdd-HHmmss",java.util.Locale.ROOT).format(java.util.Date())
-                    runCatching { exportJournal.launch("TrakSOS-Autocom-v${BuildConfig.VERSION_CODE}-$stamp.txt") }
-                        .onFailure { journalExporting=false;journalMessage="Не удалось открыть сохранение файла" }
-                },enabled=!busy && !journalExporting && journalCount>0,modifier=Modifier.fillMaxWidth()){
-                    Text(if(journalExporting) "Сохранение…" else if(sppOpened) "Отключить и сохранить журнал" else "Сохранить журнал для анализа")
+                OutlinedButton(onClick={saveJournal(false)},enabled=!busy&&!journalExporting&&!parameterRecording&&journalCount>0,modifier=Modifier.fillMaxWidth()){
+                    Text(if(sppOpened)"Отключить и сохранить Autocom (.txt)" else "Сохранить только Autocom (.txt)")
                 }
                 OutlinedButton(onClick={benchOpen=true},enabled=!busy&&!journalExporting,modifier=Modifier.fillMaxWidth()){Text("Разобрать сохранённый файл")}
                 TextButton(onClick={reconnect=MiniReconnectPolicy();journalClearConfirm=true},enabled=!busy && !sppOpened && !journalExporting && journalCount>0){Text("Очистить журнал")}
@@ -764,6 +819,9 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         }
         if(tab==MiniMobileTab.SETTINGS){
         Text("Настройки",style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
+        Button(onClick={miniAccountOpen=true},enabled=!busy,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text(if(accountLinked||founderActive)"Личный кабинет / доступ" else "Вход / ключ доступа")}
+        OutlinedButton(onClick={saveJournal(true)},enabled=!busy&&!journalExporting&&!parameterRecording,modifier=Modifier.fillMaxWidth()){Text(if(sppOpened)"Отключить и сохранить журнал" else "Сохранить журнал")}
+        if(journalMessage.isNotBlank())Text(journalMessage)
         Text("Подключение",style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.SemiBold)
         OutlinedCard(onClick={tab=MiniMobileTab.DIAGNOSTICS;step=MiniMobileStep.ADAPTER},enabled=!busy,modifier=Modifier.fillMaxWidth()){
             MiniIllustratedTile("SETTINGS","Адаптер и Bluetooth",compact=true)
