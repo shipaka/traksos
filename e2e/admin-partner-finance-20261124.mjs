@@ -155,6 +155,15 @@ try{
   await finish('GET',cases2,0,'resolve',{...queue([record('case-older','OLDER-ADMIN-TRUCK')]),history:61,completed:61,page:2});
   await page.getByText('Страница 2 из 3').waitFor();
   await page.getByText(/OLDER-ADMIN-TRUCK/).waitFor();
+  const search=page.getByRole('searchbox',{name:'Найти заявку или автомобиль'});
+  await search.fill('DAF');
+  await page.getByRole('button',{name:'Найти',exact:true}).click();
+  const found='/api/admin/vehicle-service-requests/page?view=all&page=1&q=DAF&kind=insurance';
+  await wait('GET',found,1);
+  expect(await search.isVisible(),'Search vanished during pending read');
+  await finish('GET',found,0,'resolve',queue([{...record('wrong','WRONG-KIND'),kind:'inspection'}]));
+  await page.getByText(/Получены некорректные данные/).waitFor();
+  expect(await page.getByText(/WRONG-KIND/).count()===0,'Unexpected queue kind accepted');
 
   // Manual bank audit on a real React component with a synthetic booking.
   await page.evaluate(()=>window.__setFinanceView('bank'));
