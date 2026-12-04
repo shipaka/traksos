@@ -4,9 +4,9 @@ Input: pinned server/data/vehiclesdb_2026_11_11.json and vehiclesdb_truck_eviden
 
 ## Inventory snapshot
 
-- 1334 selectable truck model/family/registration labels, 120 makes after combining the existing selector, #510, new OEM supplement and the registry.
+- 1382 selectable truck model/family/registration labels, 120 makes after combining the existing selector, #510, new OEM supplement and the registry.
 - 109 selected catalogue model/family names from 7 trailer manufacturers. No trailer data in VehiclesDB import. Not a complete global trailer catalogue.
-- 74 truck positions with at least one linked named reference, scoped code manual or observed report; 1260 without a direct link in this first index. This is not a count of all available DTC or ECU configurations.
+- 140 truck positions with at least one linked named reference, scoped code manual or observed report; 1242 without a direct link in this first index. This is not a count of all available DTC or ECU configurations.
 - All physical diagnostic routes remain unverified; no automatic addresses, relays, PIDs, pinout or transmission added.
 
 The TSV lists every selector row and the initial coverage snapshot, including gaps. It counts only exact model/family links in TruckFamilyReferenceCatalog, #510 Kamaz candidates, specifically scoped DAF XF105 / Renault Premium reports, plus explicitly scoped Mercedes GS/EPS (Actros/Axor/Atego), DAF CF65/75/85 EBS2, Volvo VN MID140 and International Cummins bulletins. The latter are observations, not complete manufacturer dictionaries. Manufacturer-wide references, generic J1939, shared vendor DTC and parameter graph catalogues are **not** counted as model-specific. 'not_indexed' = needs review/linkage, not proof of absence. Parameters, wiring, connectors and illustrations are not exhaustively audited. Update this snapshot as references are added; the Android dialog computes current reference counts from existing catalogues.
@@ -38,6 +38,10 @@ The model TSV includes nine separate columns for named reference counts by syste
 
 90 new factual named references on 35 model labels, 29 previously unlinked. OEM engine options remain powertrain-family references; third-party ECU names are candidates scoped to the stated variant. No DTC, PID, pinout or I/O is inferred. Source ledger is in model-reference-r2-2026-12-04.md.
 
+## R3 — regional variants
+
+157 named records, including 28 controller/system names and 129 powertrain references; 48 new model labels, 66 newly linked labels. Each source and scope recorded in model-reference-r3-2026-12-04.md. No live support implied. Trailer module/part link work is separately tracked by #524; no changes to its files. Ural OEM wiring and manual index retained as research sources, not verified connector maps.
+
 ## Brand summary (truck labels / with named or scoped evidence)
 
 | Manufacturer | Labels | Linked | Unlinked |
@@ -48,13 +52,15 @@ The model TSV includes nine separate columns for named reference counts by syste
 | DAF | 63 | 13 | 50 |
 | КамАЗ | 57 | 7 | 50 |
 | IVECO | 48 | 2 | 46 |
+| Isuzu | 48 | 9 | 39 |
 | Kenworth | 44 | 0 | 44 |
-| Isuzu | 43 | 1 | 42 |
 | Ford | 41 | 0 | 41 |
 | MAN | 40 | 5 | 35 |
 | Chevrolet | 39 | 0 | 39 |
 | Renault Trucks | 38 | 10 | 28 |
-| Hino | 19 | 1 | 18 |
+| МАЗ | 27 | 27 | 0 |
+| Hino | 20 | 5 | 15 |
+| Foton | 19 | 13 | 6 |
 | Fiat | 18 | 0 | 18 |
 | Dodge | 16 | 0 | 16 |
 | Mack | 16 | 0 | 16 |
@@ -62,26 +68,24 @@ The model TSV includes nine separate columns for named reference counts by syste
 | Western Star | 12 | 0 | 12 |
 | GMC | 11 | 0 | 11 |
 | International | 11 | 3 | 8 |
+| JAC | 10 | 6 | 4 |
 | Mitsubishi Fuso | 10 | 0 | 10 |
-| Foton | 9 | 1 | 8 |
+| Shacman | 9 | 9 | 0 |
 | Freightliner | 9 | 0 | 9 |
-| Урал | 8 | 0 | 8 |
+| Урал | 8 | 2 | 6 |
+| FAW | 8 | 4 | 4 |
 | HOWO | 7 | 1 | 6 |
-| Shacman | 7 | 4 | 3 |
 | Demag | 7 | 0 | 7 |
 | JCB | 7 | 0 | 7 |
 | Nissan | 7 | 0 | 7 |
 | Scania-Vabis | 7 | 0 | 7 |
 | Sisu | 7 | 0 | 7 |
 | Volkswagen | 7 | 0 | 7 |
-| FAW | 6 | 1 | 5 |
 | Ram | 6 | 0 | 6 |
 | Toyota | 6 | 0 | 6 |
-| JAC | 5 | 1 | 4 |
 | Leyland Daf | 5 | 0 | 5 |
 | Liebherr | 5 | 0 | 5 |
 | Ud | 5 | 0 | 5 |
-| МАЗ | 4 | 1 | 3 |
 | Dongfeng | 4 | 1 | 3 |
 | Land Rover | 4 | 0 | 4 |
 | Leyland | 4 | 0 | 4 |
@@ -100,7 +104,7 @@ The model TSV includes nine separate columns for named reference counts by syste
 | Terex | 3 | 0 | 3 |
 | Wacker Neuson | 3 | 0 | 3 |
 | Zil | 3 | 0 | 3 |
-| SITRAK | 2 | 1 | 1 |
+| SITRAK | 2 | 2 | 0 |
 | Ford Trucks | 2 | 1 | 1 |
 | Austin | 2 | 0 | 2 |
 | Bucher | 2 | 0 | 2 |
