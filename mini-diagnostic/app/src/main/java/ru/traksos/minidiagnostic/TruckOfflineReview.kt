@@ -88,12 +88,19 @@ object TruckOfflineReview {
     private fun decodeCapture(input:String):TruckReview {
         val protocol=TruckOfflineProtocol.CAN_CAPTURE
         fun invalid(reason:String)=TruckReview(protocol,TruckReviewOutcome.INVALID,null,null,listOf(reason))
-        val frames=when(val parsed=TruckCanCapture.parse(input)){
-            is TruckCanCapture.Parsed.Invalid -> return invalid(parsed.reason)
-            is TruckCanCapture.Parsed.Valid -> parsed.frames
+        val parsed=when(val value=TruckCanCapture.parse(input)){
+            is TruckCanCapture.Parsed.Invalid -> return invalid(value.reason)
+            is TruckCanCapture.Parsed.Valid -> value
         }
+        val frames=parsed.frames
+        val claims=TruckClaimEvidence()
+        frames.forEach{claims.accept(it.id,it.payload)}
+        val namedSources=mutableSetOf<Int>()
         val events=TruckCanCapture.observe(frames)
         val details=mutableListOf<String>()
+        parsed.skippedStandard?.let{details.add("Импорт candump: пропущено стандартных кадров 11 бит: "+it+
+            ". Сохранена нормализованная запись; исходный файл храните отдельно.")}
+        details.addAll(claims.globalLines())
         val hints=linkedSetOf<MiniGapHint>()
         var unknown=0
         var incomplete=0
@@ -106,6 +113,7 @@ object TruckOfflineReview {
             is TruckCaptureEvent.Complete -> {
                 complete++
                 val report=event.report
+                if(namedSources.add(report.sourceAddress))details.addAll(claims.lines(report.sourceAddress))
                 MiniDiagnosticHints.j1939(report).forEach{if(hints.size<MiniDiagnosticHints.LIMIT)hints.add(it)}
                 details.add("SA "+report.sourceAddress+" / "+report.kind.name+" / "+event.transport+" / лампы: "+hex(report.lampBytes))
                 details.addAll(TruckStatusEvidence.lampLines(report))
