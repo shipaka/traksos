@@ -1,6 +1,7 @@
-import {useEffect,useLayoutEffect,useRef,useState} from 'react';
+import {useEffect,useLayoutEffect,useRef,useState,useSyncExternalStore} from 'react';
 import {get,post,getToken,onEvent} from '../api.ts';
 import {usePrivateRead} from './privateRead20261124.ts';
+import {StaffCabinetRefreshDrafts} from './staffCabinetRefreshDraft.ts';
 const root='/api/platform-staff/cabinet';
 type Role='accountant'|'analyst'|'advertiser';
 const names:Record<Role,string>={accountant:'Бухгалтер',analyst:'Аналитик',advertiser:'Рекламщик'};
@@ -37,38 +38,45 @@ export function PlatformStaffPilot({accountId}:{accountId:string}){
   return <Session key={accountId+':'+token} token={token}/>;
 }
 function Session({token}:{token:string}){
+  const [drafts]=useState(()=>new StaffCabinetRefreshDrafts());
   const [epoch,setEpoch]=useState(0),[invalid,setInvalid]=useState(false),[hidden,setHidden]=useState(document.visibilityState==='hidden'||!navigator.onLine);
   useLayoutEffect(()=>{
-    const reset=()=>setEpoch(v=>v+1),invalidate=()=>setInvalid(true);
+    const reset=()=>{drafts.clear();setEpoch(v=>v+1);},invalidate=()=>{drafts.clear();setInvalid(true);};
     const visibility=()=>{setHidden(document.visibilityState==='hidden'||!navigator.onLine);reset();};
     const off=onEvent(e=>{if(e.type==='platform_staff_cabinet')reset();});
     for(const e of authEvents)window.addEventListener(e,invalidate);
     document.addEventListener('visibilitychange',visibility);window.addEventListener('focus',reset);window.addEventListener('online',visibility);window.addEventListener('offline',visibility);
-    const timer=window.setInterval(reset,20000);
-    return()=>{off();window.clearInterval(timer);document.removeEventListener('visibilitychange',visibility);window.removeEventListener('focus',reset);window.removeEventListener('online',visibility);window.removeEventListener('offline',visibility);
+    const timer=window.setInterval(()=>setEpoch(v=>v+1),20000);
+    return()=>{drafts.clear();off();window.clearInterval(timer);document.removeEventListener('visibilitychange',visibility);window.removeEventListener('focus',reset);window.removeEventListener('online',visibility);window.removeEventListener('offline',visibility);
       for(const e of authEvents)window.removeEventListener(e,invalidate);};
   },[]);
   if(invalid||hidden||getToken()!==token)return null;
-  return <Desk key={epoch} token={token}/>;
+  return <Desk key={epoch} token={token} drafts={drafts}/>;
 }
-function Desk({token}:{token:string}){
+function Desk({token,drafts}:{token:string;drafts:StaffCabinetRefreshDrafts}){
   const access=usePrivateRead(()=>get<Discovery>(root),'platform-staff');
-  const [error,setError]=useState(''),[busy,setBusy]=useState(false);
-  const alive=useRef(true),lock=useRef(false);
+  useLayoutEffect(()=>{
+    if(access.error||(!access.loading&&!access.data?.enabled))drafts.clear();
+    else if(access.data)drafts.retain(access.data.canManage?['manage']:[]);
+  },[access.data,access.loading,access.error,drafts]);
+  const busy=useSyncExternalStore(drafts.subscribe,drafts.getBusy);
+  const [error,setError]=useState('');
+  const alive=useRef(true);
   useEffect(()=>{alive.current=true;return()=>{alive.current=false};},[]);
   const run=async(path:string,body:unknown,refresh:()=>Promise<void>)=>{
-    if(lock.current||!alive.current||getToken()!==token||!navigator.onLine)return;
-    lock.current=true;setBusy(true);setError('');
+    if(!alive.current||getToken()!==token||!navigator.onLine)return;
+    const release=drafts.begin();if(!release)return;
+    setError('');
     try{await post(root+path,body);if(alive.current&&getToken()===token)await refresh();}
     catch(e){if(alive.current&&getToken()===token)setError(e instanceof Error?e.message:'Действие не выполнено');}
-    finally{lock.current=false;if(alive.current)setBusy(false);}
+    finally{release();}
   };
   return <main className="stack"><a href="#/menu">‹ В меню личного аккаунта</a><h1>Рабочее пространство TrakSOS</h1>
     <p className="note">Внутренние назначения владельца платформы. Отдельная регистрация и права администратора не предоставляются.</p>
     <button className="btn ghost" onClick={()=>void access.reload()}>Обновить доступ</button>
     {access.loading?<p role="status">Проверяем доступ…</p>:access.error?<p role="alert">{access.error}</p>:
     !access.data?.enabled?<p className="empty">Рабочее пространство недоступно.</p>:<>
-      {access.data.canManage&&<Manage run={run} busy={busy}/>}
+      {access.data.canManage&&<Manage run={run} busy={busy} drafts={drafts}/>}
       {!show(access.data)&&<p className="empty">Нет действующих назначений.</p>}
       {access.data.assignments.map(a=>a.state==='invited'?<section className="card stack" key={a.id}>
         <h2>Приглашение: {names[a.role]}</h2><p>Действует до {new Date(a.expiresAt).toLocaleString('ru-RU')}</p>
@@ -80,17 +88,23 @@ function Desk({token}:{token:string}){
   </main>;
 }
 type Run=(path:string,body:unknown,refresh:()=>Promise<void>)=>Promise<void>;
-function Manage({run,busy}:{run:Run;busy:boolean}){
+type ManageDraft={phone:string;role:Role};
+const emptyManageDraft=():ManageDraft=>({phone:'',role:'accountant'});
+function Manage({run,busy,drafts}:{run:Run;busy:boolean;drafts:StaffCabinetRefreshDrafts}){
   const data=usePrivateRead(()=>get<{items:Assignment[]}>(root+'/manage'),'manage');
-  const [phone,setPhone]=useState(''),[role,setRole]=useState<Role>('accountant');
+  const [draft,setDraft]=useState(()=>drafts.read('manage',emptyManageDraft()));
+  const {phone,role}=draft;
+  const generation=drafts.generation;
+  const update=(patch:Partial<ManageDraft>)=>{if(drafts.generation!==generation)return;const next={...drafts.read('manage',draft),...patch};drafts.write('manage',next);setDraft(next);};
+  useLayoutEffect(()=>{if(data.error){drafts.forget('manage');setDraft(emptyManageDraft());}},[data.error,drafts]);
   return <section className="card stack"><h2>Сотрудники платформы</h2>
-    <form className="stack" onSubmit={e=>{e.preventDefault();void run('/invite',{phone,role},data.reload);}}>
-      <label>Телефон существующего аккаунта<input type="tel" className="field" value={phone} onChange={e=>setPhone(e.currentTarget.value)} required/></label>
-      <label>Должность<select className="field" value={role} onChange={e=>{const v=e.currentTarget.value;if(v==='accountant'||v==='analyst'||v==='advertiser')setRole(v);}}>
+    {data.loading?<p role="status">Загружаем сотрудников…</p>:data.error?<p role="alert">{data.error}</p>:data.data&&<>
+    <form className="stack" onSubmit={e=>{e.preventDefault();void run('/invite',{phone,role},async()=>{update({phone:''});await data.reload();});}}>
+      <label>Телефон существующего аккаунта<input type="tel" className="field" value={phone} onChange={e=>update({phone:e.currentTarget.value})} required/></label>
+      <label>Должность<select className="field" value={role} onChange={e=>{const v=e.currentTarget.value;if(v==='accountant'||v==='analyst'||v==='advertiser')update({role:v});}}>
         <option value="accountant">Бухгалтер</option><option value="analyst">Аналитик</option><option value="advertiser">Рекламщик</option></select></label>
       <button className="btn" type="submit" disabled={busy||!phone.trim()}>Пригласить сотрудника</button>
     </form>
-    {data.loading?<p role="status">Загружаем сотрудников…</p>:data.error?<p role="alert">{data.error}</p>:data.data&&<>
       {!data.data.items.length&&<p>Нет назначений.</p>}
       {data.data.items.map(a=><div className="card stack" key={a.id}><b>{a.name} · {names[a.role]}</b>
         <span>{a.state==='active'?'Доступ действует':a.state==='expired'?'Приглашение истекло':'Ожидает принятия'}</span>

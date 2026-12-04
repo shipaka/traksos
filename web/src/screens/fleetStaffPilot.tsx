@@ -1,6 +1,7 @@
-import {useEffect,useLayoutEffect,useRef,useState} from 'react';
+import {useEffect,useLayoutEffect,useRef,useState,useSyncExternalStore} from 'react';
 import {get,post,getToken,onEvent} from '../api.ts';
 import {usePrivateRead} from './privateRead20261124.ts';
+import {StaffCabinetRefreshDrafts} from './staffCabinetRefreshDraft.ts';
 
 const root='/api/fleet/staff';
 type EmployeeRole='mechanic'|'accountant';
@@ -51,32 +52,39 @@ export function FleetStaffPilot({accountId}:{accountId:string}){
   return <Session key={accountId+':'+token} token={token}/>;
 }
 function Session({token}:{token:string}){
+  const [drafts]=useState(()=>new StaffCabinetRefreshDrafts());
   const [epoch,setEpoch]=useState(0),[invalid,setInvalid]=useState(false),[hidden,setHidden]=useState(document.visibilityState==='hidden'||!navigator.onLine);
   useLayoutEffect(()=>{
-    const reset=()=>setEpoch(v=>v+1);
-    const invalidate=()=>setInvalid(true);
+    const reset=()=>{drafts.clear();setEpoch(v=>v+1);};
+    const invalidate=()=>{drafts.clear();setInvalid(true);};
     const visibility=()=>{setHidden(document.visibilityState==='hidden'||!navigator.onLine);reset();};
     const off=onEvent(e=>{if(e.type==='fleet_staff')reset();});
     for(const e of authEvents)window.addEventListener(e,invalidate);
     document.addEventListener('visibilitychange',visibility);window.addEventListener('focus',reset);window.addEventListener('online',visibility);window.addEventListener('offline',visibility);
-    const timer=window.setInterval(reset,20000);
-    return()=>{off();window.clearInterval(timer);document.removeEventListener('visibilitychange',visibility);
+    const timer=window.setInterval(()=>setEpoch(v=>v+1),20000);
+    return()=>{drafts.clear();off();window.clearInterval(timer);document.removeEventListener('visibilitychange',visibility);
       window.removeEventListener('focus',reset);window.removeEventListener('online',visibility);window.removeEventListener('offline',visibility);for(const e of authEvents)window.removeEventListener(e,invalidate);};
   },[]);
   if(invalid||hidden||getToken()!==token)return null;
-  return <Workspace key={epoch} token={token}/>;
+  return <Workspace key={epoch} token={token} drafts={drafts}/>;
 }
-function Workspace({token}:{token:string}){
+function Workspace({token,drafts}:{token:string;drafts:StaffCabinetRefreshDrafts}){
   const read=usePrivateRead(()=>get<Snapshot>(root),'staff');
-  const [busy,setBusy]=useState(false),[error,setError]=useState('');
-  const alive=useRef(true),lock=useRef(false);
+  useLayoutEffect(()=>{
+    if(read.error||(!read.loading&&!read.data?.enabled))drafts.clear();
+    else if(read.data)drafts.retain(read.data.contexts.map(c=>c.role+':'+c.membershipId));
+  },[read.data,read.loading,read.error,drafts]);
+  const busy=useSyncExternalStore(drafts.subscribe,drafts.getBusy);
+  const [error,setError]=useState('');
+  const alive=useRef(true);
   useEffect(()=>{alive.current=true;return()=>{alive.current=false};},[]);
   const action=async(path:string,body:unknown)=>{
-    if(lock.current||!alive.current||getToken()!==token||!navigator.onLine)return;
-    lock.current=true;setBusy(true);setError('');
+    if(!alive.current||getToken()!==token||!navigator.onLine)return;
+    const release=drafts.begin();if(!release)return;
+    setError('');
     try{await post(path,body);if(alive.current&&getToken()===token)await read.reload();}
     catch(e){if(alive.current&&getToken()===token)setError(e instanceof Error?e.message:'Действие не выполнено');}
-    finally{lock.current=false;if(alive.current)setBusy(false);}
+    finally{release();}
   };
   return <main className="stack">
     <a href="#/menu">‹ В меню личного аккаунта</a><h1>Рабочее пространство автопарка</h1>
@@ -90,32 +98,41 @@ function Workspace({token}:{token:string}){
         <b>{i.name} · приглашение: {roleNames[i.role]}</b><span>Действует до {new Date(i.expiresAt).toLocaleString('ru-RU')}</span>
         <button className="btn" disabled={busy} onClick={()=>void action(root+'/invitations/'+i.id+'/accept',{})}>Принять приглашение</button>
       </section>)}
-      {read.data.contexts.map(c=>c.role==='owner'?<Owner key={c.membershipId} context={c} token={token}/>:
-        c.role==='accountant'?<Accountant key={c.membershipId} context={c} leave={()=>void action(endpoint(c.organizationId)+'/members/'+c.membershipId+'/end',{reason:'Выход сотрудника'})} busy={busy}/>:
-        <Mechanic key={c.membershipId} context={c} leave={()=>void action(endpoint(c.organizationId)+'/members/'+c.membershipId+'/end',{reason:'Выход сотрудника'})} busy={busy}/>)}
+      {read.data.contexts.map(c=>c.role==='owner'?<Owner key={c.membershipId} context={c} token={token} drafts={drafts}/>:
+        c.role==='accountant'?<Accountant key={c.membershipId} context={c} drafts={drafts} leave={()=>void action(endpoint(c.organizationId)+'/members/'+c.membershipId+'/end',{reason:'Выход сотрудника'})} busy={busy}/>:
+        <Mechanic key={c.membershipId} context={c} drafts={drafts} leave={()=>void action(endpoint(c.organizationId)+'/members/'+c.membershipId+'/end',{reason:'Выход сотрудника'})} busy={busy}/>)}
     </>}
     {error&&<p role="alert">{error}</p>}
   </main>;
 }
-function Owner({context,token}:{context:Context;token:string}){
+type OwnerDraft={role:EmployeeRole;phone:string;member:string;vehicle:string};
+const emptyOwnerDraft=():OwnerDraft=>({role:'mechanic',phone:'',member:'',vehicle:''});
+function Owner({context,token,drafts}:{context:Context;token:string;drafts:StaffCabinetRefreshDrafts}){
   const p=endpoint(context.organizationId);
   const read=usePrivateRead(()=>get<Manage>(p+'/manage'),context.membershipId);
-  const [role,setRole]=useState<EmployeeRole>('mechanic');
-  const [phone,setPhone]=useState(''),[member,setMember]=useState(''),[vehicle,setVehicle]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState('');
-  const alive=useRef(true),lock=useRef(false);
+  const scope='owner:'+context.membershipId;
+  const [draft,setDraft]=useState(()=>drafts.read(scope,emptyOwnerDraft()));
+  const {role,phone,member,vehicle}=draft;
+  const generation=drafts.generation;
+  const update=(patch:Partial<OwnerDraft>)=>{if(drafts.generation!==generation)return;const next={...drafts.read(scope,draft),...patch};drafts.write(scope,next);setDraft(next);};
+  const busy=useSyncExternalStore(drafts.subscribe,drafts.getBusy);
+  const [error,setError]=useState('');
+  useLayoutEffect(()=>{if(read.error){drafts.forget(scope);setDraft(emptyOwnerDraft());}},[read.error,drafts,scope]);
+  const alive=useRef(true);
   useEffect(()=>{alive.current=true;return()=>{alive.current=false};},[]);
   const run=async(path:string,body:unknown)=>{
-    if(lock.current||!alive.current||getToken()!==token||!navigator.onLine)return;
-    lock.current=true;setBusy(true);setError('');
-    try{await post(p+path,body);if(alive.current&&getToken()===token){setPhone('');setMember('');setVehicle('');await read.reload();}}
+    if(!alive.current||getToken()!==token||!navigator.onLine)return;
+    const release=drafts.begin();if(!release)return;
+    setError('');
+    try{await post(p+path,body);if(alive.current&&getToken()===token){update({phone:'',member:'',vehicle:''});await read.reload();}}
     catch(e){if(alive.current&&getToken()===token)setError(e instanceof Error?e.message:'Действие не выполнено');}
-    finally{lock.current=false;if(alive.current)setBusy(false);}
+    finally{release();}
   };
   return <section className="card stack"><h2>{context.name} · Сотрудники</h2>
     {read.loading?<p role="status">Загружаем сотрудников…</p>:read.error?<p role="alert">{read.error}</p>:read.data&&<>
       <form className="stack" onSubmit={e=>{e.preventDefault();void run('/invite',{phone,role});}}>
-        <label>Телефон существующего личного аккаунта<input className="field" type="tel" value={phone} onChange={e=>setPhone(e.currentTarget.value)} required/></label>
-        <label>Рабочее назначение<select className="field" value={role} onChange={e=>setRole(e.currentTarget.value==='accountant'?'accountant':'mechanic')}><option value="mechanic">Механик</option><option value="accountant">Бухгалтер</option></select></label>
+        <label>Телефон существующего личного аккаунта<input className="field" type="tel" value={phone} onChange={e=>update({phone:e.currentTarget.value})} required/></label>
+        <label>Рабочее назначение<select className="field" value={role} onChange={e=>update({role:e.currentTarget.value==='accountant'?'accountant':'mechanic'})}><option value="mechanic">Механик</option><option value="accountant">Бухгалтер</option></select></label>
         <button className="btn" disabled={busy||!phone.trim()} type="submit">Пригласить сотрудника</button>
         <p className="note">Приглашение адресное, действует один час. Сотрудник принимает его после обычного входа.</p>
       </form>
@@ -130,8 +147,8 @@ function Owner({context,token}:{context:Context;token:string}){
         <button className="btn ghost" disabled={busy} onClick={()=>{if(confirm('Прекратить доступ сотрудника к этому автопарку?'))void run('/members/'+m.id+'/end',{reason:'Отзыв владельцем'});}}>Прекратить доступ</button>
       </div>)}
       {read.data.employees.some(m=>m.role==='mechanic')&&read.data.vehicles.length>0&&<form className="stack" onSubmit={e=>{e.preventDefault();void run('/members/'+member+'/vehicles',{vehicleId:vehicle});}}>
-        <label>Механик<select className="field" value={member} onChange={e=>setMember(e.currentTarget.value)} required><option value="">Выберите сотрудника</option>{read.data.employees.filter(m=>m.role==='mechanic').map(m=><option key={m.id} value={m.id}>{m.name}</option>)}</select></label>
-        <label>Техника<select className="field" value={vehicle} onChange={e=>setVehicle(e.currentTarget.value)} required><option value="">Выберите машину</option>{read.data.vehicles.map(v=><option key={v.id} value={v.id}>{caption(v)}</option>)}</select></label>
+        <label>Механик<select className="field" value={member} onChange={e=>update({member:e.currentTarget.value})} required><option value="">Выберите сотрудника</option>{read.data.employees.filter(m=>m.role==='mechanic').map(m=><option key={m.id} value={m.id}>{m.name}</option>)}</select></label>
+        <label>Техника<select className="field" value={vehicle} onChange={e=>update({vehicle:e.currentTarget.value})} required><option value="">Выберите машину</option>{read.data.vehicles.map(v=><option key={v.id} value={v.id}>{caption(v)}</option>)}</select></label>
         <button type="submit" className="btn" disabled={busy||!member||!vehicle}>Закрепить технику</button>
       </form>}
       <p className="note">В пилоте показано до 100 сотрудников, машин и приглашений. Техника — только для механика; бухгалтер — отдельный реестр разрешённых счетов.</p>
@@ -139,10 +156,13 @@ function Owner({context,token}:{context:Context;token:string}){
     {error&&<p role="alert">{error}</p>}
   </section>;
 }
-function Mechanic({context,leave,busy}:{context:Context;leave:()=>void;busy:boolean}){
-  const [after,setAfter]=useState<string|null>(null);
+function Mechanic({context,leave,busy,drafts}:{context:Context;leave:()=>void;busy:boolean;drafts:StaffCabinetRefreshDrafts}){
+  const scope='mechanic:'+context.membershipId;
+  const [after,setPage]=useState<string|null>(()=>drafts.read(scope,null));
+  const setAfter=(value:string|null)=>{drafts.write(scope,value);setPage(value);};
   const p=endpoint(context.organizationId);
   const read=usePrivateRead(()=>get<{vehicles:Vehicle[];nextCursor:string|null}>(p+'/vehicles'+(after?'?after='+encodeURIComponent(after):'')),context.membershipId+':'+(after??''));
+  useLayoutEffect(()=>{if(read.error)drafts.forget(scope);},[read.error,drafts,scope]);
   return <section className="card stack"><h2>{context.name} · Кабинет механика</h2><h3>Закреплённая техника</h3>
     {read.loading?<p role="status">Загружаем технику…</p>:read.error?<p role="alert">{read.error}</p>:
       read.data&&<>{!read.data.vehicles.length&&<p>Техника ещё не назначена.</p>}
@@ -162,10 +182,13 @@ function money(k:string){
   if(!/^[0-9]{1,19}$/.test(k))return 'Сумма недоступна';
   const n=BigInt(k);return (n/100n).toLocaleString('ru-RU')+','+(n%100n).toString().padStart(2,'0')+' ₽';
 }
-function Accountant({context,leave,busy}:{context:Context;leave:()=>void;busy:boolean}){
-  const [after,setAfter]=useState<string|null>(null);
+function Accountant({context,leave,busy,drafts}:{context:Context;leave:()=>void;busy:boolean;drafts:StaffCabinetRefreshDrafts}){
+  const scope='accountant:'+context.membershipId;
+  const [after,setPage]=useState<string|null>(()=>drafts.read(scope,null));
+  const setAfter=(value:string|null)=>{drafts.write(scope,value);setPage(value);};
   const p=endpoint(context.organizationId);
   const read=usePrivateRead(()=>get<{invoices:Invoice[];nextCursor:string|null}>(p+'/accounting/invoices'+(after?'?after='+encodeURIComponent(after):'')),context.membershipId+':'+(after??''));
+  useLayoutEffect(()=>{if(read.error)drafts.forget(scope);},[read.error,drafts,scope]);
   return <section className="card stack"><h2>{context.name} · Кабинет бухгалтера</h2><h3>Реестр счетов</h3>
     <p className="note">Только документы, явно привязанные к этой компании. Статус документа и статус оплаты показываются отдельно. Редактирование и движение денег недоступны.</p>
     {read.loading?<p role="status">Загружаем счета…</p>:read.error?<p role="alert">{read.error}</p>:
