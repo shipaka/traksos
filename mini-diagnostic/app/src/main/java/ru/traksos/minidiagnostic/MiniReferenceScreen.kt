@@ -12,11 +12,18 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 
+// Full-screen dialogs own a separate window. Make it edge-to-edge explicitly,
+// then reserve the union of system drawing and bottom gesture insets.
+@Composable
+internal fun Modifier.miniDialogSafeArea():Modifier =
+    windowInsetsPadding(WindowInsets.safeDrawing.union(WindowInsets.systemGestures.only(WindowInsetsSides.Bottom)))
+        .imePadding().padding(bottom=8.dp)
+
 @Composable
 internal fun MiniReferenceScreen(title:String,onBack:()->Unit,content:@Composable ColumnScope.()->Unit){
-    Dialog(onDismissRequest=onBack,properties=DialogProperties(usePlatformDefaultWidth=false)){
+    Dialog(onDismissRequest=onBack,properties=DialogProperties(usePlatformDefaultWidth=false,decorFitsSystemWindows=false)){
         Surface(Modifier.fillMaxSize(),color=MaterialTheme.colorScheme.background){
-            Column(Modifier.fillMaxSize().safeDrawingPadding().imePadding()){
+            Column(Modifier.fillMaxSize().miniDialogSafeArea()){
                 Row(Modifier.fillMaxWidth().padding(horizontal=12.dp,vertical=4.dp),verticalAlignment=Alignment.CenterVertically){
                     TextButton(onClick=onBack,modifier=Modifier.heightIn(min=48.dp)){Text("‹ Назад")}
                     Text(title,Modifier.weight(1f).padding(start=8.dp),style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.Bold)

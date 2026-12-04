@@ -1,6 +1,12 @@
 package ru.traksos.minidiagnostic
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -80,16 +86,37 @@ internal fun MiniNavIcon(tab:MiniMobileTab,color:Color=MaterialTheme.colorScheme
         }
     }
 }
+// Preserve the four approved destinations and order. Only the accessibility
+// layout changes: on a narrow display with large text, never clip a label.
+internal fun miniNavColumns(widthDp:Int,fontScale:Float):Int =
+    if(widthDp/fontScale.coerceAtLeast(1f)<285f) 2 else 4
+
 @Composable
 internal fun MiniMobileNav(selected:MiniMobileTab,enabled:Boolean,onSelect:(MiniMobileTab)->Unit){
+    val columns=miniNavColumns(LocalConfiguration.current.screenWidthDp,LocalDensity.current.fontScale)
     HorizontalDivider(color=MaterialTheme.colorScheme.outlineVariant)
-    NavigationBar(containerColor=MaterialTheme.colorScheme.surface,tonalElevation=0.dp,windowInsets=WindowInsets(0,0,0,0)) {
-        MiniMobileTab.entries.forEach { tab ->
-            NavigationBarItem(selected=selected==tab,onClick={onSelect(tab)},enabled=enabled,
-                icon={MiniNavIcon(tab,if(selected==tab) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)},
-                label={Text(tab.title,style=MaterialTheme.typography.labelSmall,maxLines=1)},
-                colors=NavigationBarItemDefaults.colors(selectedTextColor=MaterialTheme.colorScheme.primary,
-                    unselectedTextColor=MaterialTheme.colorScheme.onSurfaceVariant,indicatorColor=MaterialTheme.colorScheme.primaryContainer))
+    Surface(color=MaterialTheme.colorScheme.surface,modifier=Modifier.fillMaxWidth()){
+        Column(Modifier.fillMaxWidth().selectableGroup().padding(horizontal=4.dp,vertical=4.dp)){
+            MiniMobileTab.entries.chunked(columns).forEach{items->
+                Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min),horizontalArrangement=Arrangement.spacedBy(2.dp)){
+                    items.forEach{tab->
+                        val active=selected==tab
+                        val color=if(!enabled)MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha=.55f)
+                            else if(active)MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                        Column(Modifier.weight(1f).fillMaxHeight().heightIn(min=56.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .selectable(selected=active,enabled=enabled,role=Role.Tab,onClick={onSelect(tab)})
+                            .padding(horizontal=2.dp,vertical=5.dp),
+                            horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(3.dp)){
+                            Surface(color=if(active)MaterialTheme.colorScheme.primaryContainer else Color.Transparent,
+                                shape=RoundedCornerShape(20.dp)){
+                                Box(Modifier.width(56.dp).height(28.dp),contentAlignment=Alignment.Center){MiniNavIcon(tab,color)}
+                            }
+                            Text(tab.title,style=MaterialTheme.typography.labelSmall,color=color,textAlign=TextAlign.Center)
+                        }
+                    }
+                }
+            }
         }
     }
 }
@@ -144,9 +171,7 @@ internal fun MiniHomeDashboard(enabled:Boolean,onConnect:()->Unit,onFaults:()->U
         Box(Modifier.fillMaxWidth().aspectRatio(1.95f)){
             Image(painterResource(R.drawable.splash_truck),"Европейский грузовик TrakSOS",
                 Modifier.fillMaxSize(),contentScale=ContentScale.Crop)
-            Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent,Color(0xB311171E)))))
-            Text("Mini Diagnostic",color=Color.White,style=MaterialTheme.typography.titleLarge,
-                fontWeight=FontWeight.Bold,modifier=Modifier.align(Alignment.BottomStart).padding(16.dp))
+            // The product name already appears beside the logo in the header.
         }
     }
     Button(onClick=onConnect,enabled=enabled,modifier=Modifier.fillMaxWidth().heightIn(min=56.dp),

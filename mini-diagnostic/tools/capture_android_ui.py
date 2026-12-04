@@ -145,7 +145,14 @@ def main():
         adb("shell", "wm", "size", "960x1920")
         adb("shell", "settings", "put", "system", "font_scale", "1.4")
         launch()
-        completed.append(save(output, "12-home-narrow-large-font", "Подключить адаптер"))
+        completed.append(save(output, "12-home-narrow-large-font", "Подключить адаптер",
+                              "Главная", "Диагностика", "История", "Настройки"))
+        # UIAutomator exposes semantic text even when visually clipped. These
+        # labels are additionally checked by human review of the saved PNG.
+        tap("История")
+        completed.append(save(output, "13-history-narrow-large-font", "Моя техника"))
+        tap("Главная")
+        wait_for("Подключить адаптер")
         (output / "result.json").write_text(json.dumps({
             "status": "passed", "screens": completed,
             "scope": "Android 35 emulator; offline UI only; visual approval required"

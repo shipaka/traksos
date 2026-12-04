@@ -40,9 +40,9 @@ internal fun MiniExpandedFaultCard(help:MiniFaultHelp,contextLine:String?=null,
     }
     if(expanded){
         androidx.compose.ui.window.Dialog(onDismissRequest={expanded=false},
-            properties=androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth=false)){
+            properties=androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth=false,decorFitsSystemWindows=false)){
             Surface(Modifier.fillMaxSize(),color=MaterialTheme.colorScheme.background){
-                Column(Modifier.fillMaxSize().safeDrawingPadding()){
+                Column(Modifier.fillMaxSize().miniDialogSafeArea()){
                     Row(Modifier.fillMaxWidth().padding(horizontal=12.dp,vertical=4.dp),
                         verticalAlignment=Alignment.CenterVertically){
                         TextButton(onClick={expanded=false},modifier=Modifier.heightIn(min=48.dp)){Text("‹ Назад")}
