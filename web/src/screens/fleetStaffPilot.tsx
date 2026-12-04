@@ -27,7 +27,7 @@ export function useFleetStaffLink(accountId:string|null){
     const hide=()=>{seq++;if(alive)setState({key,show:false});};
     const refresh=async()=>{
       const current=++seq;
-      if(!key||document.visibilityState==='hidden'){hide();return;}
+      if(!key||document.visibilityState==='hidden'||!navigator.onLine){hide();return;}
       try{
         const data=await get<Snapshot>(root);
         if(alive&&seq===current&&getToken()===token)setState({key,show:visible(data)});
@@ -35,12 +35,12 @@ export function useFleetStaffLink(accountId:string|null){
     };
     void refresh();
     const off=onEvent(e=>{if(e.type==='fleet_staff')void refresh();});
-    window.addEventListener('focus',refresh);
+    window.addEventListener('focus',refresh);window.addEventListener('online',refresh);window.addEventListener('offline',hide);
     document.addEventListener('visibilitychange',refresh);
     for(const e of authEvents)window.addEventListener(e,hide);
     const timer=window.setInterval(refresh,20000);
     return()=>{alive=false;seq++;off();window.clearInterval(timer);
-      window.removeEventListener('focus',refresh);document.removeEventListener('visibilitychange',refresh);
+      window.removeEventListener('focus',refresh);window.removeEventListener('online',refresh);window.removeEventListener('offline',hide);document.removeEventListener('visibilitychange',refresh);
       for(const e of authEvents)window.removeEventListener(e,hide);};
   },[key]); // account and bearer jointly fence late responses
   return !!key&&state.key===key&&state.show;
@@ -51,17 +51,17 @@ export function FleetStaffPilot({accountId}:{accountId:string}){
   return <Session key={accountId+':'+token} token={token}/>;
 }
 function Session({token}:{token:string}){
-  const [epoch,setEpoch]=useState(0),[invalid,setInvalid]=useState(false),[hidden,setHidden]=useState(document.visibilityState==='hidden');
+  const [epoch,setEpoch]=useState(0),[invalid,setInvalid]=useState(false),[hidden,setHidden]=useState(document.visibilityState==='hidden'||!navigator.onLine);
   useLayoutEffect(()=>{
     const reset=()=>setEpoch(v=>v+1);
     const invalidate=()=>setInvalid(true);
-    const visibility=()=>{setHidden(document.visibilityState==='hidden');reset();};
+    const visibility=()=>{setHidden(document.visibilityState==='hidden'||!navigator.onLine);reset();};
     const off=onEvent(e=>{if(e.type==='fleet_staff')reset();});
     for(const e of authEvents)window.addEventListener(e,invalidate);
-    document.addEventListener('visibilitychange',visibility);window.addEventListener('focus',reset);
+    document.addEventListener('visibilitychange',visibility);window.addEventListener('focus',reset);window.addEventListener('online',visibility);window.addEventListener('offline',visibility);
     const timer=window.setInterval(reset,20000);
     return()=>{off();window.clearInterval(timer);document.removeEventListener('visibilitychange',visibility);
-      window.removeEventListener('focus',reset);for(const e of authEvents)window.removeEventListener(e,invalidate);};
+      window.removeEventListener('focus',reset);window.removeEventListener('online',visibility);window.removeEventListener('offline',visibility);for(const e of authEvents)window.removeEventListener(e,invalidate);};
   },[]);
   if(invalid||hidden||getToken()!==token)return null;
   return <Workspace key={epoch} token={token}/>;
@@ -69,17 +69,17 @@ function Session({token}:{token:string}){
 function Workspace({token}:{token:string}){
   const read=usePrivateRead(()=>get<Snapshot>(root),'staff');
   const [busy,setBusy]=useState(false),[error,setError]=useState('');
-  const alive=useRef(true);
+  const alive=useRef(true),lock=useRef(false);
   useEffect(()=>{alive.current=true;return()=>{alive.current=false};},[]);
   const action=async(path:string,body:unknown)=>{
-    if(busy||!alive.current||getToken()!==token)return;
-    setBusy(true);setError('');
+    if(lock.current||!alive.current||getToken()!==token||!navigator.onLine)return;
+    lock.current=true;setBusy(true);setError('');
     try{await post(path,body);if(alive.current&&getToken()===token)await read.reload();}
     catch(e){if(alive.current&&getToken()===token)setError(e instanceof Error?e.message:'Действие не выполнено');}
-    finally{if(alive.current)setBusy(false);}
+    finally{lock.current=false;if(alive.current)setBusy(false);}
   };
   return <main className="stack">
-    <a href="#/menu">‹ Меню</a><h1>Рабочее пространство автопарка</h1>
+    <a href="#/menu">‹ В меню личного аккаунта</a><h1>Рабочее пространство автопарка</h1>
     <p className="note">Назначения работодателя. Личный аккаунт сохраняется. Рабочие права определяются действующим назначением.</p>
     <button className="btn ghost" type="button" onClick={()=>void read.reload()}>Обновить доступ</button>
     {read.loading?<p role="status">Проверяем назначения…</p>:read.error?<p role="alert">{read.error}</p>:
@@ -105,7 +105,7 @@ function Owner({context,token}:{context:Context;token:string}){
   const alive=useRef(true),lock=useRef(false);
   useEffect(()=>{alive.current=true;return()=>{alive.current=false};},[]);
   const run=async(path:string,body:unknown)=>{
-    if(lock.current||!alive.current||getToken()!==token)return;
+    if(lock.current||!alive.current||getToken()!==token||!navigator.onLine)return;
     lock.current=true;setBusy(true);setError('');
     try{await post(p+path,body);if(alive.current&&getToken()===token){setPhone('');setMember('');setVehicle('');await read.reload();}}
     catch(e){if(alive.current&&getToken()===token)setError(e instanceof Error?e.message:'Действие не выполнено');}
@@ -151,7 +151,7 @@ function Mechanic({context,leave,busy}:{context:Context;leave:()=>void;busy:bool
         {read.data.nextCursor&&<button className="btn ghost" onClick={()=>setAfter(read.data!.nextCursor)}>Следующая страница</button>}
       </>}
     <p className="note">Доступны только назначенные машины и их технические характеристики. Ремонты, ТО, задания и финансовые действия в этом пилоте не подключены.</p>
-    <button className="btn ghost" disabled={busy} onClick={()=>{if(confirm('Выйти из автопарка? Для возвращения потребуется новое приглашение.'))leave();}}>Выйти из автопарка</button>
+    <button className="btn ghost" disabled={busy} onClick={()=>{if(confirm('Прекратить назначение в автопарке? Для возвращения потребуется новое приглашение. Обычный выход в меню не прекращает доступ.'))leave();}}>Прекратить рабочее назначение</button>
   </section>;
 }
 
@@ -178,6 +178,6 @@ function Accountant({context,leave,busy}:{context:Context;leave:()=>void;busy:bo
         {after&&<button className="btn ghost" onClick={()=>setAfter(null)}>К первой странице</button>}
         {read.data.nextCursor&&<button className="btn ghost" onClick={()=>setAfter(read.data!.nextCursor)}>Следующая страница</button>}
       </>}
-    <button className="btn ghost" disabled={busy} onClick={()=>{if(confirm('Выйти из автопарка? Для возвращения потребуется новое приглашение.'))leave();}}>Выйти из автопарка</button>
+    <button className="btn ghost" disabled={busy} onClick={()=>{if(confirm('Прекратить назначение в автопарке? Для возвращения потребуется новое приглашение. Обычный выход в меню не прекращает доступ.'))leave();}}>Прекратить рабочее назначение</button>
   </section>;
 }

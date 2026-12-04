@@ -57,13 +57,13 @@ function Desk({token}:{token:string}){
   const alive=useRef(true),lock=useRef(false);
   useEffect(()=>{alive.current=true;return()=>{alive.current=false};},[]);
   const run=async(path:string,body:unknown,refresh:()=>Promise<void>)=>{
-    if(lock.current||!alive.current||getToken()!==token)return;
+    if(lock.current||!alive.current||getToken()!==token||!navigator.onLine)return;
     lock.current=true;setBusy(true);setError('');
     try{await post(root+path,body);if(alive.current&&getToken()===token)await refresh();}
     catch(e){if(alive.current&&getToken()===token)setError(e instanceof Error?e.message:'Действие не выполнено');}
     finally{lock.current=false;if(alive.current)setBusy(false);}
   };
-  return <main className="stack"><a href="#/menu">‹ Меню</a><h1>Рабочее пространство TrakSOS</h1>
+  return <main className="stack"><a href="#/menu">‹ В меню личного аккаунта</a><h1>Рабочее пространство TrakSOS</h1>
     <p className="note">Внутренние назначения владельца платформы. Отдельная регистрация и права администратора не предоставляются.</p>
     <button className="btn ghost" onClick={()=>void access.reload()}>Обновить доступ</button>
     {access.loading?<p role="status">Проверяем доступ…</p>:access.error?<p role="alert">{access.error}</p>:
@@ -121,6 +121,6 @@ function Workspace({assignment:a,leave,busy}:{assignment:Assignment;leave:()=>vo
         <p className="note">Рекламная атрибуция, расходы и конверсия пока недоступны. Акции комиссии не являются рекламной статистикой.</p>
       </>}
     </>}
-    <button className="btn ghost" disabled={busy} onClick={()=>{if(confirm('Прекратить своё рабочее назначение?'))leave();}}>Выйти из рабочего пространства</button>
+    <button className="btn ghost" disabled={busy} onClick={()=>{if(confirm('Прекратить своё рабочее назначение? Для возвращения потребуется новое приглашение. Обычный выход в меню сохраняет назначение.'))leave();}}>Прекратить рабочее назначение</button>
   </section>;
 }
