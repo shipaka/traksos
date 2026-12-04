@@ -45,6 +45,24 @@ test('performer GPS events stop reaching the historical driver after reassignmen
     assert.notEqual(ok(await t.api('POST', '/api/performer/location', point, worker.token)).accepted, false);
     assert.equal(gps(ownerEvents).length, 2, 'owner still receives current GPS');
     assert.equal(gps(driverEvents).length, 1, 'historical driver with an open socket receives no further GPS');
+    const second = gps(ownerEvents)[1];
+    const currentAudience = await t.app.orders.gpsBroadcastRecipients(worker.id,new Date(second.receivedAt));
+    assert.deepEqual(currentAudience.filter(x=>x.id===order.id).map(x=>[x.client_id,x.driver_id]),[[owner.id,null]]);
+    const superseded = await t.app.orders.gpsBroadcastRecipients(worker.id,new Date(first.receivedAt));
+    assert.equal(superseded.some(x=>x.id===order.id),false);
+    // Reassignment must invalidate an old worker's previously accepted point,
+    // even if the worker has another socket or an outstanding broadcast.
+    const replacement=await t.login('+79996567904','master');
+    ok(await t.api('PUT','/api/performer/profile',{
+      kind:'master',name:'Новый мастер',specialties:['electric'],taxStatus:'self_employed',inn:'780000000002'
+    },replacement.token));
+    await t.db.query('update orders set performer_id=$2 where id=$1',[order.id,replacement.id]);
+    assert.equal((await t.app.orders.gpsBroadcastRecipients(worker.id,new Date(second.receivedAt))).some(x=>x.id===order.id),false);
+    const reassigned=ok(await t.api('GET','/api/orders/'+order.id,undefined,owner.token));
+    assert.equal(reassigned.performer.id,replacement.id);
+    assert.equal(reassigned.performer.lat,null);
+    await t.db.query('update orders set performer_id=$2 where id=$1',[order.id,worker.id]);
+
     // Keep order history intact while denying the worker's later profile location.
     await t.db.query("update orders set status='completed' where id=$1",[order.id]);
     await t.api('POST','/api/performer/location',point,worker.token);
