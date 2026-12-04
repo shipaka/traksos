@@ -100,7 +100,7 @@ function Workspace({token}:{token:string}){
 }
 function Owner({context,token}:{context:Context;token:string}){
   const p=endpoint(context.organizationId);
-  const read=useStaffRead(()=>get<Manage>(p+'/manage'),context.membershipId);
+  const read=useStaffRead(()=>get<Manage>(p+'/manage'),context.membershipId,true);
   const [role,setRole]=useState<EmployeeRole>('mechanic');
   const [phone,setPhone]=useState(''),[member,setMember]=useState(''),[vehicle,setVehicle]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState('');
   const alive=useRef(true),lock=useRef(false);
@@ -113,7 +113,8 @@ function Owner({context,token}:{context:Context;token:string}){
     finally{lock.current=false;if(alive.current)setBusy(false);}
   };
   return <section className="card stack"><h2>{context.name} · Сотрудники</h2>
-    {read.loading?<p role="status">Загружаем сотрудников…</p>:read.error?<p role="alert">{read.error}</p>:read.data&&<>
+    {read.loading&&<p role="status">Загружаем сотрудников…</p>}
+    {read.error?<p role="alert">{read.error}</p>:read.data&&<div className="stack" hidden={read.loading} style={read.loading?{display:"none"}:undefined}>
       <form className="stack" onSubmit={e=>{e.preventDefault();void run('/invite',{phone,role});}}>
         <label>Телефон существующего личного аккаунта<input className="field" type="tel" value={phone} onChange={e=>setPhone(e.currentTarget.value)} required/></label>
         <label>Рабочее назначение<select className="field" value={role} onChange={e=>setRole(e.currentTarget.value==='accountant'?'accountant':'mechanic')}><option value="mechanic">Механик</option><option value="accountant">Бухгалтер</option></select></label>
@@ -137,7 +138,7 @@ function Owner({context,token}:{context:Context;token:string}){
         <button type="submit" className="btn" disabled={busy||!member||!vehicle}>Закрепить технику</button>
       </form>}
       <p className="note">В пилоте показано до 100 сотрудников, машин и приглашений. Техника — только для механика; бухгалтер — отдельный реестр разрешённых счетов.</p>
-    </>}
+    </div>}
     {error&&<p role="alert">{error}</p>}
   </section>;
 }
@@ -145,10 +146,11 @@ function Mechanic({context,leave,busy}:{context:Context;leave:()=>void;busy:bool
   const [after,setAfter]=useState<string|null>(null);
   const [selected,setSelected]=useState<string|null>(null),[historyAfter,setHistoryAfter]=useState<string|null>(null);
   const p=endpoint(context.organizationId);
-  const read=useStaffRead(()=>get<{vehicles:Vehicle[];nextCursor:string|null}>(p+'/vehicles'+(after?'?after='+encodeURIComponent(after):'')),context.membershipId+':'+(after??''));
+  const read=useStaffRead(()=>get<{vehicles:Vehicle[];nextCursor:string|null}>(p+'/vehicles'+(after?'?after='+encodeURIComponent(after):'')),context.membershipId+':'+(after??''),true);
   return <section className="card stack"><h2>{context.name} · Кабинет механика</h2><h3>Закреплённая техника</h3>
-    {read.loading?<p role="status">Загружаем технику…</p>:read.error?<p role="alert">{read.error}</p>:
-      read.data&&<>{!read.data.vehicles.length&&<p>Техника ещё не назначена.</p>}
+    {read.loading&&<p role="status">Загружаем технику…</p>}
+    {read.error?<p role="alert">{read.error}</p>:
+      read.data&&<div className="stack" hidden={read.loading} style={read.loading?{display:"none"}:undefined}>{!read.data.vehicles.length&&<p>Техника ещё не назначена.</p>}
         {read.data.vehicles.map(v=><div className="card stack" key={v.id}><b>{caption(v)}</b>
           <button className="btn ghost" type="button" aria-expanded={selected===v.id} onClick={()=>{setSelected(selected===v.id?null:v.id);setHistoryAfter(null);}}>{selected===v.id?'Скрыть заявки':'Заявки и техосмотры'}</button>
           {selected===v.id&&<MechanicHistory key={v.id} path={p+'/vehicles/'+encodeURIComponent(v.id)+'/history'} after={historyAfter} setAfter={setHistoryAfter}/>}
@@ -156,7 +158,7 @@ function Mechanic({context,leave,busy}:{context:Context;leave:()=>void;busy:bool
         </div>)}
         {after&&<button className="btn ghost" onClick={()=>setAfter(null)}>К первой странице</button>}
         {read.data.nextCursor&&<button className="btn ghost" onClick={()=>setAfter(read.data!.nextCursor)}>Следующая страница</button>}
-      </>}
+      </div>}
     <p className="note">Доступны назначенные машины и заявки с даты текущего закрепления. Это история обращений, не подтверждение фактического ремонта, ТО или выдачи диагностической карты. Внутренние задания не являются актом ремонта или допуском машины к эксплуатации. Дефектные ведомости и финансовые действия пока не подключены.</p>
     <button className="btn ghost" disabled={busy} onClick={()=>{if(confirm('Прекратить назначение в автопарке? Для возвращения потребуется новое приглашение. Обычный выход в меню не прекращает доступ.'))leave();}}>Прекратить рабочее назначение</button>
   </section>;
