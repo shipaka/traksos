@@ -5,6 +5,7 @@ import type { Notifier } from './notify.ts';
 import type { OrdersService } from './orders.ts';
 import { bad, conflict, forbidden, notFound, type AuthUser } from '../http/router.ts';
 import { maskPhones } from '../util.ts';
+import { createSupportTechnicalReport } from './supportTechnicalReport.ts';
 
 export const TOPICS = ['Мастер не приехал', 'Не согласен с суммой', 'Проблема с оплатой', 'Отказ от оплаты', 'Вернуть деньги', 'Жалоба на исполнителя', 'Жалоба на клиента', 'Не работает приложение', 'Другое'];
 
@@ -73,6 +74,12 @@ export class SupportService {
     return overdue.length;
   }
 
+
+  async openTechnicalReport(user: AuthUser, input: unknown) {
+    return createSupportTechnicalReport(this.db,user,input,this.now,
+      q=>this.intakeStaffIds(q),
+      (ids,notice)=>this.notifier.deliverStored(ids,{type:'support',ticketId:notice.data.ticketId},notice));
+  }
 
   async open(user: AuthUser, p: { topic: string; text: string; orderId?: string; ledgerEntryId?: number }) {
     const text = p.text.trim();
@@ -268,7 +275,7 @@ export class SupportService {
         where t.status=$1 order by waiting desc nulls last, t.updated_at desc limit 200`, [status]);
   }
 
-  async thread(user: AuthUser, ticketId: string) {
+  async thread(user: AuthUser, ticketId: string, diagnosticsEnabled = false) {
     const t = await this.mustSee(user, ticketId);
     const messages = await this.db.query(
       `select m.id::int as id, m.body, m.from_staff, m.created_at, m.sender_id, u.name as sender_name
@@ -282,7 +289,19 @@ export class SupportService {
     const entry = canReadLedger && t.ledger_entry_id ? await this.db.one(
       `select l.id::int as id, l.kind, l.amount, l.note, l.account, l.created_at, o.number as order_number
          from ledger_entries l left join orders o on o.id=l.order_id where l.id=$1`, [t.ledger_entry_id]) : null;
+    // Advisory UI capability only. The separate diagnostic routes always
+    // recheck ticket ownership and live actor state inside their transaction.
+    let diagnosticCapability: { read: true; attach: boolean } | undefined;
+    if (diagnosticsEnabled && this.db.driver === 'pg' && user.status === 'active'
+      && (t.user_id === user.id || user.roles.includes('admin'))) {
+      const live = await this.db.one<{ roles: string[] }>(
+        `select roles from users where id=$1 and status='active'
+          and deleted_at is null and delete_requested_at is null and admin_preview_until is null`, [user.id]);
+      if (live && (t.user_id === user.id || (user.roles.includes('admin') && live.roles.includes('admin'))))
+        diagnosticCapability = { read: true, attach: t.user_id === user.id && t.status === 'open' };
+    }
     return { id: t.id, number: t.number, topic: t.topic, status: t.status,
+      ...(diagnosticCapability ? { diagnosticCapability } : {}),
       createdAt: t.created_at, slaDeadlineAt: t.sla_deadline_at,
       firstStaffReplyAt: t.first_staff_reply_at, slaOverdueAt: t.sla_overdue_at,
       order, author, messages, entry };

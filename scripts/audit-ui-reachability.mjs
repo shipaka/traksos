@@ -54,7 +54,7 @@ if (manifestArg >= 0) {
     const declared = new Set();
     for (const entry of manifest.entries) {
       const {path, blob, group, evidence, blockedBy} = entry ?? {};
-      if (typeof path !== 'string' || !/^(?:[\w-]+\/)*[\w-]+\.tsx?$/.test(path) ||
+      if (typeof path !== 'string' || !/^(?:[\w-]+\/)*[\w-]+\.(?:tsx?|css)$/.test(path) ||
           typeof blob !== 'string' || !/^[a-f0-9]{40}$/.test(blob) ||
           typeof group !== 'string' || !/^[a-z0-9-]+$/.test(group) ||
           typeof evidence !== 'string' || !/^docs\/(?:[\w-]+\/)*[\w.-]+\.md$/.test(evidence) ||
@@ -94,7 +94,7 @@ const result = {
   stagedErrors,
   stagedMissingImports: stagedMissingImports.sort(),
   candidateModules: unexpected.filter(path => !path.endsWith('.css')),
-  candidateStyles: unused.filter(path => path.endsWith('.css')),
+  candidateStyles: unexpected.filter(path => path.endsWith('.css')),
   missingImports: missing.sort()
 };
 console.log('TrakSOS source reachability (no automatic deletion):\n' +
