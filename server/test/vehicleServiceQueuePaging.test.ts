@@ -69,5 +69,26 @@ test('insurer and admin queues count all scoped rows and do not hide older activ
   const legacy=await get('/api/insurer/requests');
   assert.ok(Array.isArray(legacy));assert.equal(legacy.length,100);
   assert.equal((await get('/api/admin/vehicle-service-requests',admin.token)).length,200);
+  const operator=await t.login('+79997809504','inspection_operator');
+  const oldInspection=await insert(second,operator.id,'inspection',null);
+  const foreignInspection=await insert(foreign,other.id,'inspection',null);
+  await t.db.query(`insert into vehicle_service_requests
+    (owner_id,requested_by,vehicle_id,kind,assigned_to,status,created_at)
+    select $1,$1,$2,'inspection',$3,'completed','2026-11-01T00:00:00Z'::timestamptz
+    from generate_series(1,105)`,[client.id,second,operator.id]);
+  const v='/api/insurer/inspections';
+  const listed=await get(v+'/page',operator.token);
+  assert.equal(listed.active,1);assert.equal(listed.history,105);
+  assert.deepEqual(listed.items.map((x:any)=>x.id),[oldInspection]);
+  assert.ok(!('insurance_stage' in listed.items[0]));
+  const older=await get(v+'/'+oldInspection,operator.token);
+  assert.equal(older.id,oldInspection);
+  assert.ok(!(await get(v,operator.token)).some((x:any)=>x.id===oldInspection));
+  const history=await get(v+'/page?view=history&page=4',operator.token);
+  assert.equal(history.items.length,15);
+  assert.equal((await t.api('GET',v+'/'+foreignInspection,undefined,operator.token)).status,404);
+  assert.equal((await t.api('GET',v+'/'+old,undefined,insurer.token)).status,404);
+  assert.equal((await t.api('GET',endpoint,undefined,operator.token)).status,403);
+  assert.equal((await t.api('GET',v+'/page',undefined,client.token)).status,403);
  }finally{await t.close();}
 });

@@ -72,7 +72,7 @@ try{
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.setContent('<!doctype html><html lang="ru"><body><div id="root"></div></body></html>');
   await page.addScriptTag({content:bundle.outputFiles[0].text});
-  const Q='/api/insurer/requests',P=Q+'/page?view=active&page=1&q=&group=action',V='/api/insurer/inspections',F='/api/insurer/finance';
+  const Q='/api/insurer/requests',C=Q+'/page?view=all&page=1&q=',P=Q+'/page?view=active&page=1&q=&group=action',V='/api/insurer/inspections/page?view=active&page=1&q=',D='/api/insurer/inspections/same-case',F='/api/insurer/finance';
   const n=(path,method='GET')=>page.evaluate(({path,method})=>
     window.__partnerMock.pending.filter(x=>x.path===path&&x.method===method).length,{path,method});
   const wait=(path,count,method='GET')=>page.waitForFunction(({path,count,method})=>
@@ -85,18 +85,18 @@ try{
       x[outcome](outcome==='reject'?Error(data):data);
     },{path,index,outcome,data,method});
 
-  await wait(Q,1);await finish(Q,0,'resolve',[caseRow('one','PRIVATE-INSURER-A')]);
+  const result=items=>({items,active:items.length,history:0,action:items.length,working:0,completed:0,stages:{received:items.length},page:1,pageSize:30});
+  await wait(C,1);await finish(C,0,'resolve',result([caseRow('one','PRIVATE-INSURER-A')]));
   await page.getByText(/PRIVATE-INSURER-A/).waitFor();
   await page.evaluate(()=>window.__partnerSetMe({id:'insurer-B',roles:['insurer']}));
-  await wait(Q,2);
+  await wait(C,2);
   assertion(await page.getByText(/PRIVATE-INSURER-A/).count()===0,
     'Old insurer chat remained after sign in');
-  await finish(Q,1,'reject','offline');
+  await finish(C,1,'reject','offline');
   await page.getByRole('button',{name:'Повторить загрузку чатов'}).click();
-  await wait(Q,3);await finish(Q,2,'resolve',[caseRow('two','INSURER-B')]);
+  await wait(C,3);await finish(C,2,'resolve',result([caseRow('two','INSURER-B')]));
   await page.getByText(/INSURER-B/).waitFor();
 
-  const result=items=>({items,active:items.length,history:0,action:items.length,working:0,completed:0,stages:{received:items.length},page:1,pageSize:30});
   const q=await n(P),v=await n(V),f=await n(F);
   await page.evaluate(()=>window.__partnerSetView('cabinet'));
   await wait(P,q+1);await wait(V,v+1);await wait(F,f+1);
@@ -113,7 +113,7 @@ try{
   await page.getByRole('button',{name:'Назад',exact:true}).click();
   await wait(P,q+2);
   await finish(P,q+1,'resolve',multi([caseRow('two','INSURER-B')]));
-  await finish(V,v,'resolve',[visit('inspect-B','B-PLATE')]);
+  await finish(V,v,'resolve',result([visit('inspect-B','B-PLATE')]));
   await finish(F,f,'resolve',finance('123456'));
   await page.getByRole('button',{name:'Финансы'}).click();
   await page.getByText(/1\s*234,56\s*₽/).first().waitFor();
@@ -129,17 +129,17 @@ try{
   await finish(F,f1+1,'resolve',finance('2500'));
   await page.getByText(/25,00\s*₽/).first().waitFor();
   await finish(P,q1,'resolve',result([caseRow('three','INSURER-C')]));
-  await finish(V,v1,'resolve',[]);
+  await finish(V,v1,'resolve',result([]));
 
-  const oldV=await n(V),oldF=await n(F);
+  const oldV=await n(D),oldF=await n(F);
   await page.evaluate(()=>{
     window.__partnerSetMe({id:'inspector-A',roles:['inspection_operator']});
     window.__partnerSetMode('inspection');
     window.__partnerSetRoute(['inspections','same-case']);
     window.__partnerSetView('inspection');
   });
-  await wait(V,oldV+1);await wait(F,oldF+1);
-  await finish(V,oldV,'resolve',[visit('same-case','SECRET-INSPECT-A')]);
+  await wait(D,oldV+1);await wait(F,oldF+1);
+  await finish(D,oldV,'resolve',visit('same-case','SECRET-INSPECT-A'));
   await finish(F,oldF,'resolve',finance('0'));
   await page.getByRole('heading',{name:'Техосмотр №same-case'}).waitFor();
   const complete=page.getByRole('button',{name:'Внести результат техосмотра'});
@@ -150,12 +150,12 @@ try{
     .fill('Выполнены синтетические проверки оператора A');
   assertion(!await complete.isDisabled(),'Fully verified inspection cannot be submitted');
 
-  const oldV2=await n(V);
+  const oldV2=await n(D);
   await page.evaluate(()=>window.__partnerSetMe({id:'inspector-B',roles:['inspection_operator']}));
-  await wait(V,oldV2+1);
+  await wait(D,oldV2+1);
   assertion(await page.getByText('SECRET-INSPECT-A').count()===0,
     'Other inspector details visible after account switch');
-  await finish(V,oldV2,'resolve',[visit('same-case','INSPECT-B')]);
+  await finish(D,oldV2,'resolve',visit('same-case','INSPECT-B'));
   await page.getByRole('heading',{name:'Техосмотр №same-case'}).waitFor();
   assertion(await complete.isDisabled(),'Old inspector ticks authorised a new account');
   await page.getByRole('textbox',{name:'Комментарий / результат осмотра'})
@@ -170,8 +170,8 @@ try{
   assertion(body?.status==='completed'&&body.note.includes('оператором B'),
     'Unexpected inspection decision or previous user comment');
   await finish(patch,0,'resolve',{status:'completed'},'PATCH');
-  await wait(V,oldV2+2);
-  await finish(V,oldV2+1,'resolve',[{...visit('same-case','INSPECT-B'),status:'completed'}]);
+  await wait(D,oldV2+2);
+  await finish(D,oldV2+1,'resolve',{...visit('same-case','INSPECT-B'),status:'completed'});
   await page.getByText('Заявка завершена').waitFor();
   assertion(errors.length===0,'React exceptions: '+errors.join('; '));
   console.log('PASS: insurer finance/queues/chat isolation and actual inspector checklist');
