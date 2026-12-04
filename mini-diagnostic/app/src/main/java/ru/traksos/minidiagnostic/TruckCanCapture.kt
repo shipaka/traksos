@@ -6,7 +6,7 @@ import java.util.Locale
 internal object TruckCanCapture {
     data class Frame(val timestamp:Long,val id:Int,val payload:ByteArray,val normalized:String)
     sealed interface Parsed {
-        data class Valid(val frames:List<Frame>):Parsed
+        data class Valid(val frames:List<Frame>,val skippedStandard:Int?=null):Parsed
         data class Invalid(val reason:String):Parsed
     }
     private val whitespace=Regex("\\s+")
@@ -15,6 +15,14 @@ internal object TruckCanCapture {
     private val bytePattern=Regex("[0-9A-Fa-f]{2}")
     fun parse(input:String):Parsed {
         if(input.length>TruckOfflineReview.MAX_INPUT)return Parsed.Invalid("Слишком длинная запись CAN")
+        if(input.lineSequence().firstOrNull{it.isNotBlank()}?.trimStart()?.startsWith("(")==true){
+            val converted=TruckCandumpImport.normalize(input)
+            val normalized=converted.normalized ?: return Parsed.Invalid(converted.issue ?: "Запись candump не принята")
+            return when(val parsed=parse(normalized)){
+                is Parsed.Valid -> parsed.copy(skippedStandard=converted.skippedStandard)
+                is Parsed.Invalid -> parsed
+            }
+        }
         val frames=mutableListOf<Frame>()
         var previous=-1L
         for((index,raw) in input.lineSequence().withIndex()){

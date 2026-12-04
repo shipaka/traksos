@@ -5,6 +5,7 @@ import java.util.Locale
 // Offline Classical CAN normal addressing, response IDs explicitly supplied by user.
 // Does not check reverse-direction Flow Control, requests, ECU identity or bus authenticity.
 object TruckIsoTpCapture {
+    private data class AddressCoverage(var frames:Int=0,var reports:Int=0,var other:Int=0)
     private data class Pending(val length:Int,val data:ByteArray,var used:Int,var seq:Int,var last:Long)
     private fun id(s:String):Int? {
         if(!s.matches(Regex("([0-9A-Fa-f]{3}|[0-9A-Fa-f]{8})")))return null
@@ -25,20 +26,21 @@ object TruckIsoTpCapture {
         val lines=input.lineSequence().map { it.trim() }.filter { it.isNotEmpty() }.toList()
         if(lines.size !in 1..512)return reject("Нужно 1–512 кадров")
         val pending=mutableMapOf<Int,Pending>()
+        val coverage=ids.associateWith{AddressCoverage()}
         val details=mutableListOf<String>()
         val hints=linkedSetOf<MiniGapHint>()
         var previous=-1L
         var decoded=0
         var partial=0
-        fun issue(key:Int,why:String){partial++;details.add("CAN "+label(key)+" · "+why)}
+        fun issue(key:Int,why:String){partial++;coverage.getValue(key).other++;details.add("CAN "+label(key)+" · "+why)}
         fun finish(key:Int,data:ByteArray) {
             val r=TruckOfflineReview.decode(TruckOfflineProtocol.UDS,data.joinToString("") { String.format(Locale.ROOT,"%02X",it.toInt() and 255) })
             details.add("CAN "+label(key)+" · UDS PDU · "+data.size+" байт")
             details.addAll(r.details)
             r.researchHints.forEach{if(hints.size<MiniDiagnosticHints.LIMIT)hints.add(it)}
             when(r.outcome) {
-                TruckReviewOutcome.RECORDS,TruckReviewOutcome.EMPTY_OBSERVATION -> decoded++
-                else -> partial++
+                TruckReviewOutcome.RECORDS,TruckReviewOutcome.EMPTY_OBSERVATION -> {decoded++;coverage.getValue(key).reports++}
+                else -> {partial++;coverage.getValue(key).other++}
             }
         }
         for((i,line) in lines.withIndex()) {
@@ -54,7 +56,8 @@ object TruckIsoTpCapture {
             val b=raw.map { it.toInt(16) }
             val expired=pending.filterValues { now-it.last>=1000L }.keys.toList()
             expired.forEach { pending.remove(it);issue(it,"Тайм-аут сборки") }
-            if(key !in ids)continue
+            val observed=coverage[key]?:continue
+            observed.frames++
             val type=b[0] ushr 4
             if(type==0 || type==1) {
                 if(pending.remove(key)!=null)issue(key,"Предыдущее сообщение прервано")
@@ -96,11 +99,20 @@ object TruckIsoTpCapture {
             }
         }
         pending.keys.forEach { issue(it,"Запись закончилась до полного ответа") }
+        // Silence on one selected address is not evidence that its memory is empty.
+        // If another address answered, mark the combined review incomplete.
+        val missing=coverage.count{it.value.frames==0}
+        val summary=coverage.map{(key,value)->
+            "CAN "+label(key)+" · кадров: "+value.frames+"; списков DTC: "+value.reports+
+                "; неполных/иных результатов: "+value.other+
+                if(value.frames==0)" · выбранный адрес отсутствует в записи" else ""
+        }
         return AutocomRecordedResult(when {
-            partial>0 -> AutocomRecordedOutcome.PARTIAL
+            partial>0 || (decoded>0 && missing>0) -> AutocomRecordedOutcome.PARTIAL
             decoded>0 -> AutocomRecordedOutcome.DECODED
             else -> AutocomRecordedOutcome.UNRECOGNIZED
         },listOf("Полных списков UDS: "+decoded+"; неполных/иных результатов: "+partial,
-            "Сборка по CAN ID, не идентификация ЭБУ; Flow Control не проверен.")+details,hints.toList())
+            "Сборка по CAN ID, не идентификация ЭБУ; Flow Control не проверен.",
+            "Выбранных адресов: "+ids.size+"; без кадров: "+missing)+summary+details,hints.toList())
     }
 }

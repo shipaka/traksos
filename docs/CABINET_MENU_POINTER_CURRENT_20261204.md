@@ -1,0 +1,2 @@
+# CAB-10: menu pointer and modal consistency
+Port #306 native details pointer grace to current main, preserve current routes and approved visuals. Outside click, touch, Escape and same-route action handling. Hide the standalone guest desktop dock while an auth modal is open, matching regular shell. Add actual auth-overlay regression. This is not a fix confirmation for #527 compact chat test: its unexpected guest login requires separate investigation. No role, permissions, server or session change. Fresh CI required; old PR remains open until verified integration. #522.
