@@ -17,19 +17,25 @@ test('admin evidence windows keep recent history and independent latest stage it
     assert.equal(initial.history_windows.events.hasOlder,false);
     assert.equal(initial.history_windows.chat.hasOlder,false);
     await t.db.query("update orders set work_amount=250000,status='completed' where id=$1",[order.id]);
+    // Anchor synthetic history after the real API-created rows, not a calendar date.
+    const clock=await t.db.one<{epoch:number}>(`select extract(epoch from greatest(clock_timestamp(),
+      coalesce((select max(created_at) from order_events where order_id=$1),'-infinity'::timestamptz),
+      coalesce((select max(created_at) from chat_messages where order_id=$1),'-infinity'::timestamptz)))::float8 epoch`,[order.id]);
+    assert.ok(clock&&Number.isFinite(clock.epoch));
+    const fixtureTime=(hours:number)=>new Date(Math.ceil(clock.epoch*1000)+hours*3600000).toISOString();
     const insertBill=async(when:string,bill:unknown)=>t.db.query(
       "insert into order_events(order_id,actor_id,type,data,created_at) values($1,$2,'amount_proposed',$3::jsonb,$4)",
       [order.id,client.id,JSON.stringify({bill}),when]);
-    await insertBill('2026-12-02T01:00:00Z',{time:100000,wait:0,extras:[],total:100000});
+    await insertBill(fixtureTime(1),{time:100000,wait:0,extras:[],total:100000});
     await t.db.query(`insert into order_events(order_id,actor_id,type,data,created_at)
-      select $1,$2,'history_fixture','{}'::jsonb,'2026-12-02T02:00:00Z'::timestamptz+n*interval '1 second'
-      from generate_series(1,610) n`,[order.id,client.id]);
-    await insertBill('2026-12-02T03:00:00Z',{
+      select $1,$2,'history_fixture','{}'::jsonb,$3::timestamptz+n*interval '1 second'
+      from generate_series(1,610) n`,[order.id,client.id,fixtureTime(2)]);
+    await insertBill(fixtureTime(3),{
       time:200000,wait:10000,extras:[{name:'  =unsafe()',amount:40000}],total:250000
     });
     await t.db.query(`insert into chat_messages(order_id,sender_id,kind,body,created_at)
-      select $1,null,'system','Синтетическое сообщение '||n,'2026-12-02T03:00:00Z'::timestamptz+n*interval '1 second'
-      from generate_series(1,510) n`,[order.id]);
+      select $1,null,'system','Синтетическое сообщение '||n,$2::timestamptz+n*interval '1 second'
+      from generate_series(1,510) n`,[order.id,fixtureTime(3)]);
     const current=await read();
     assert.equal(current.events.length,600);
     assert.equal(current.chat.length,500);
@@ -47,16 +53,16 @@ test('admin evidence windows keep recent history and independent latest stage it
     // Even the latest proposal may age out of the displayed timeline. The
     // latest financial source must remain independently accessible.
     await t.db.query(`insert into order_events(order_id,actor_id,type,data,created_at)
-      select $1,$2,'history_fixture','{}'::jsonb,'2026-12-02T04:00:00Z'::timestamptz+n*interval '1 second'
-      from generate_series(1,610) n`,[order.id,client.id]);
+      select $1,$2,'history_fixture','{}'::jsonb,$3::timestamptz+n*interval '1 second'
+      from generate_series(1,610) n`,[order.id,client.id,fixtureTime(4)]);
     const aged=await read();
     assert.equal(aged.events.length,600);
     assert.ok(aged.events.every((e:any)=>e.type!=='amount_proposed'));
     checkBill(aged);
     // Two tied timestamps verify the DB-native tuple ordering and no duplicates.
     await t.db.query(`insert into chat_messages(order_id,sender_id,kind,body,created_at)
-      values($1,null,'system','Tie A','2026-12-02T05:00:00.000001Z'),
-            ($1,null,'system','Tie B','2026-12-02T05:00:00.000001Z')`,[order.id]);
+      values($1,null,'system','Tie A',$2::timestamptz+interval '1 microsecond'),
+            ($1,null,'system','Tie B',$2::timestamptz+interval '1 microsecond')`,[order.id,fixtureTime(5)]);
     const page=async(kind:string,before:string|null=null)=>ok(await t.api('GET',
       endpoint+'/history?'+new URLSearchParams({kind,limit:'100',...(before?{before}:{})}),undefined,admin.token));
     for(const kind of ['events','chat']){
