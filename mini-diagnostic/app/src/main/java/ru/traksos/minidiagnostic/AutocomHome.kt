@@ -709,8 +709,20 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         MiniRepairDownloadPanel(enabled=!busy&&!parameterRecording)
         HorizontalDivider()
         Text("Приложение",style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.SemiBold)
-        OutlinedButton(onClick={miniAccountOpen=true},enabled=!busy,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text("Подписка и личный кабинет")}
-        OutlinedButton(onClick={developerOpen=true},enabled=!busy,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text("О разработчике")}
+        OutlinedCard(onClick={miniAccountOpen=true},enabled=!busy,modifier=Modifier.fillMaxWidth()){
+            Column(Modifier.fillMaxWidth().padding(14.dp),verticalArrangement=Arrangement.spacedBy(4.dp)){
+                Text("Подписка и личный кабинет",fontWeight=FontWeight.Bold)
+                Text("Привязка аккаунта и синхронизация отчётов",style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("Открыть ›",style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.primary)
+            }
+        }
+        OutlinedCard(onClick={developerOpen=true},enabled=!busy,modifier=Modifier.fillMaxWidth()){
+            Column(Modifier.fillMaxWidth().padding(14.dp),verticalArrangement=Arrangement.spacedBy(4.dp)){
+                Text("О разработчике",fontWeight=FontWeight.Bold)
+                Text("Реквизиты и информация о приложении",style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("Открыть ›",style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.primary)
+            }
+        }
         if(BuildConfig.MINI_PILOT_BUILD)MiniPilotUpdatePanel(enabled=!busy,settings=true) else MiniReleaseButton(enabled=!busy)
         }
         if(tab==MiniMobileTab.DIAGNOSTICS && step==MiniMobileStep.VEHICLE){
