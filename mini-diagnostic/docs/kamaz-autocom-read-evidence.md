@@ -51,3 +51,12 @@ After the previous filtering step, run locally:
     python tools/extract_autocom_ftdi.py private-review/autocom-private.pcapng --output private-frames
 
 This uses the FTDI dissector rather than treating modem status bytes as serial data. If no FTDI payload is recognized, inspect the capture in Wireshark and confirm device/dissector identification; do not infer missing bytes. It reconstructs CR-terminated ASCII frames independently by direction and records first/last fragment timestamps and completing packet number. It retains a private raw transcript, with a separate count-only summary. Neither a complete frame nor a successful extraction proves that the recording includes a complete diagnostic session. Never upload the raw transcript to GitHub. Review for sensitive data before private sharing. Do not replay extracted commands.
+
+
+## Prepare larger classic CAN recordings for Android
+
+The Android import accepts at most 512 frames and 16384 characters. For a larger private candump recording, select a single known bus and an explicit time interval containing the complete observed diagnostic exchange, including setup and end acknowledgement:
+
+    python tools/prepare_candump.py private-can.log --bus can0 --start 0 --end 10 --output private-android-can.txt
+
+The times are illustrative decimal seconds relative to the first recorded frame on the selected interface. Choose boundaries from the actual recording. The tool retains DM1/DM2, address claims and all classic transport-control and transport-data frames. It refuses to truncate an oversized excerpt. Unsupported frame formats within the selected window are rejected. The result is a normalized Android text import, not an Autocom-native log. Keep the original recording for independent comparison; filtering and window selection do not establish completeness. No vehicle commands are sent.
