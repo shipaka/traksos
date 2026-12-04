@@ -145,23 +145,61 @@ function Owner({context,token}:{context:Context;token:string}){
 }
 function Mechanic({context,leave,busy}:{context:Context;leave:()=>void;busy:boolean}){
   const [after,setAfter]=useState<string|null>(null);
-  const [selected,setSelected]=useState<string|null>(null),[historyAfter,setHistoryAfter]=useState<string|null>(null);
+  const [selected,setSelected]=useState<string|null>(null);
   const p=endpoint(context.organizationId);
-  const read=useStaffRead(()=>get<{vehicles:Vehicle[];nextCursor:string|null}>(p+'/vehicles'+(after?'?after='+encodeURIComponent(after):'')),context.membershipId+':'+(after??''),true);
+  const read=useStaffRead(()=>get<{vehicles:(Vehicle&{scopeId:string})[];nextCursor:string|null}>(p+'/vehicles'+(after?'?after='+encodeURIComponent(after):'')),context.membershipId+':'+(after??''),true);
   return <section className="card stack"><h2>{context.name} · Кабинет механика</h2><h3>Закреплённая техника</h3>
     {read.loading&&<p role="status">Загружаем технику…</p>}
     {read.error?<p role="alert">{read.error}</p>:
       read.data&&<div className="stack" hidden={read.loading} style={read.loading?{display:"none"}:undefined}>{!read.data.vehicles.length&&<p>Техника ещё не назначена.</p>}
-        {read.data.vehicles.map(v=><div className="card stack" key={v.id}><b>{caption(v)}</b>
-          <button className="btn ghost" type="button" aria-expanded={selected===v.id} onClick={()=>{setSelected(selected===v.id?null:v.id);setHistoryAfter(null);}}>{selected===v.id?'Скрыть заявки':'Заявки и техосмотры'}</button>
-          {selected===v.id&&<MechanicHistory key={v.id} path={p+'/vehicles/'+encodeURIComponent(v.id)+'/history'} after={historyAfter} setAfter={setHistoryAfter}/>}
-          <FleetMechanicTaskPanel path={p+'/vehicles/'+encodeURIComponent(v.id)+'/tasks'} role="mechanic"/>
+        {read.data.vehicles.map(v=><div className="card stack" key={v.scopeId}><b>{caption(v)}</b>
+          <span className="note">Назначение · {v.scopeId.slice(-8)}</span>
+          <button className="btn ghost" type="button" aria-expanded={selected===v.scopeId} onClick={()=>setSelected(selected===v.scopeId?null:v.scopeId)}>{selected===v.scopeId?'Закрыть карточку':'Открыть карточку техники'}</button>
+          {selected===v.scopeId&&<MechanicVehicleCard key={v.scopeId} path={p+'/vehicles/'+encodeURIComponent(v.id)} scopeId={v.scopeId}/>}
         </div>)}
         {after&&<button className="btn ghost" onClick={()=>setAfter(null)}>К первой странице</button>}
         {read.data.nextCursor&&<button className="btn ghost" onClick={()=>setAfter(read.data!.nextCursor)}>Следующая страница</button>}
       </div>}
     <p className="note">Доступны назначенные машины и заявки с даты текущего закрепления. Это история обращений, не подтверждение фактического ремонта, ТО или выдачи диагностической карты. Внутренние задания не являются актом ремонта или допуском машины к эксплуатации. Дефектные ведомости и финансовые действия пока не подключены.</p>
     <button className="btn ghost" disabled={busy} onClick={()=>{if(confirm('Прекратить назначение в автопарке? Для возвращения потребуется новое приглашение. Обычный выход в меню не прекращает доступ.'))leave();}}>Прекратить рабочее назначение</button>
+  </section>;
+}
+
+type VehicleOverview={
+  scopeId:string;
+  tasks:{assigned:number;inProgress:number;awaitingOwner:number;accepted:number;cancelled:number;nextDueOn:string|null};
+  history:{orders:number;inspections:number;latestAt:string|null};
+};
+function MechanicVehicleCard({path,scopeId}:{path:string;scopeId:string}){
+  const read=useStaffRead(()=>get<VehicleOverview>(path+'/overview'),scopeId,true);
+  const [historyOpen,setHistoryOpen]=useState(false),[historyAfter,setHistoryAfter]=useState<string|null>(null);
+  const data=read.data?.scopeId===scopeId?read.data:null;
+  return <section className="stack" aria-label="Карточка техники">
+    {read.loading&&<p role="status">Проверяем карточку техники…</p>}
+    {read.error?<div role="alert">{read.error}<button className="btn ghost" onClick={()=>void read.reload()}>Повторить загрузку карточки</button></div>:
+      !data?(!read.loading&&<p role="alert">Назначение изменилось. Обновите список техники.</p>):
+      <div className="stack" hidden={read.loading} style={read.loading?{display:'none'}:undefined}>
+        <h3>Состояние рабочих заданий</h3>
+        <div className="card stack">
+          <div className="row"><span>Назначено</span><b>{data.tasks.assigned}</b></div>
+          <div className="row"><span>В работе</span><b>{data.tasks.inProgress}</b></div>
+          <div className="row"><span>Ожидают подтверждения</span><b>{data.tasks.awaitingOwner}</b></div>
+          <div className="row"><span>Принято владельцем</span><b>{data.tasks.accepted}</b></div>
+          <div className="row"><span>Отменено</span><b>{data.tasks.cancelled}</b></div>
+          <p>Ближайший срок открытого задания: {data.tasks.nextDueOn??'Не указан'}</p>
+        </div>
+        <FleetMechanicTaskPanel path={path+'/tasks'} role="mechanic"/>
+        <h3>Технические обращения</h3>
+        <div className="card stack">
+          <div className="row"><span>Заявки на сервис</span><b>{data.history.orders}</b></div>
+          <div className="row"><span>Заявки на техосмотр</span><b>{data.history.inspections}</b></div>
+          <p>Последнее обращение: {data.history.latestAt?new Date(data.history.latestAt).toLocaleString('ru-RU'):'Нет обращений'}</p>
+        </div>
+        <button className="btn ghost" type="button" aria-expanded={historyOpen} onClick={()=>{setHistoryOpen(!historyOpen);setHistoryAfter(null);}}>{historyOpen?'Скрыть заявки':'Заявки и техосмотры'}</button>
+        {historyOpen&&<MechanicHistory path={path+'/history'} after={historyAfter} setAfter={setHistoryAfter}/>}
+        <p className="note">Сроки ТО, дефектные ведомости и состояние допуска к эксплуатации в этой карточке пока недоступны. Срок задания — не срок ТО.</p>
+        <button className="btn ghost" onClick={()=>void read.reload()}>Обновить карточку</button>
+      </div>}
   </section>;
 }
 

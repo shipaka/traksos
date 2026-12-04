@@ -9,6 +9,7 @@ import {FleetOrganizationMemberships} from '../services/fleetOrganizationMembers
 import {FleetOrganizationVehicleScope} from '../services/fleetOrganizationVehicleScope.ts';
 import {readFleetMechanicCabinet} from '../services/fleetOrganizationCabinet.ts';
 import {readFleetMechanicHistory} from '../services/fleetMechanicHistory.ts';
+import {readFleetMechanicVehicleOverview} from '../services/fleetMechanicVehicleOverview.ts';
 import {FleetMechanicTasks,taskCreateSchema,taskActionSchema} from '../services/fleetMechanicTasks.ts';
 import {readFleetAccountantCabinet} from '../services/fleetAccountantCabinet.ts';
 
@@ -171,6 +172,10 @@ export function registerFleetStaffPilotRoutes(r:Router,db:Db,requested:boolean,n
     const org=c.params.org;await requirePilotOrg(org);
     const cursor=c.query.get('after');
     return readFleetMechanicCabinet(db,c.user.id,org,50,cursor);
+  });
+  r.get(p+'/vehicles/:vehicle/overview',true,async(c:AuthedCtx)=>{
+    const org=c.params.org;await requirePilotOrg(org);
+    return readFleetMechanicVehicleOverview(db,c.user.id,org,parse(id,c.params.vehicle));
   });
   r.get(p+'/vehicles/:vehicle/history',true,async(c:AuthedCtx)=>{
     const org=c.params.org;await requirePilotOrg(org);

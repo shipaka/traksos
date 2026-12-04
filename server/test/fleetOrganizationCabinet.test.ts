@@ -30,7 +30,7 @@ test('mechanic cabinet shows only current explicit grants, without sensitive or 
     await scopes.grant(a.id,oa,membershipId,second.id);
     const full=await list();
     assert.deepEqual(full.vehicles.map(x=>x.id),[v.id,second.id].sort());
-    assert.ok(full.vehicles.every(x=>Object.keys(x).sort().join(',')==='brand,id,model,year'));
+    assert.ok(full.vehicles.every(x=>Object.keys(x).sort().join(',')==='brand,id,model,scopeId,year'));
     assert.ok(!full.vehicles.some(x=>[ungranted.id,foreign.id].includes(x.id)));
     const first=await list(1);
     assert.ok(first.nextCursor);
