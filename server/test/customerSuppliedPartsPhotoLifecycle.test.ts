@@ -71,12 +71,12 @@ test('exact retry reuses encrypted row, changed bytes conflict even at cap',asyn
 });
 test('same scope epoch but changed vehicle, assignment or role during decode denies insert',async()=>{
   for(const mutate of [
-    (p:PartsProof)=>{p.binding.vehicleId=id(99);},
+    (p:PartsProof)=>{Object.assign(p.binding,{vehicleId:id(99)});},
     (p:PartsProof)=>{p.assignment={performerId:id(90),epoch:id(91)};},
     (p:PartsProof)=>{p.role='driver';}
   ]){
     const s=setup();s.onDecode(b=>{mutate(s.proof());return b;});
-    await assert.rejects(s.upload(),/forbidden/);
+    await assert.rejects(s.upload(),{code:'forbidden'});
     assert.equal(s.rows.length,0);
   }
 });
@@ -96,19 +96,21 @@ test('malformed provider proof fails before decoding',async()=>{
     {canReplace:1},
     {canReview:0}
   ]){
-    const s=setup();s.setProof({...s.proof(),...change} as PartsProof);
-    await assert.rejects(s.upload(),/forbidden/);
+    const s=setup();s.setProof({...s.proof(),...change} as unknown as PartsProof);
+    await assert.rejects(s.upload(),{code:'forbidden'});
     assert.equal(s.counts().decodes,0);
   }
 });
 test('attachment gates decrypt; removal and revoked evidence prevent reads',async()=>{
   const s=setup();const first=await s.upload();
   const read=()=>s.service.file(actor,binding.orderId,scopeEpoch,first.id);
-  await assert.rejects(read(),/not_found/);
+  await assert.rejects(read(),{code:'not_found'});
   s.attach(first.id);
   assert.deepEqual(await read(),{mime:'image/jpeg',body:jpeg()});
-  s.denyPhotos();await assert.rejects(read(),/forbidden/);
-  s.events.length=0;await assert.rejects(read(),/not_found/);
+  s.denyPhotos();await assert.rejects(read(),{code:'forbidden'});
+  const previous=s.events[0].event;
+  s.events.push({revision:2,event:{...previous,atMs:101,command:{action:'replace',scopeEpoch,requestId:id(12),expectedRevision:1,items:[]}}});
+  await assert.rejects(read(),{code:'not_found'});
 });
 test('tampered stored ciphertext fails after authorized attachment',async()=>{
   const s=setup();const first=await s.upload();s.attach(first.id);
