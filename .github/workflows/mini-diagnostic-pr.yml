@@ -124,7 +124,12 @@ jobs:
           dir="mini-diagnostic/app/build/exports"
           for version in 1 2; do
             file="$dir/mini-reference-v${version}.json"
-            node --experimental-strip-types server/src/ops/checkMiniReferenceSnapshot.ts "$file" "$(cat "$file.sha256")" | tee "$dir/mini-reference-v${version}-coverage.json"
+            if [ "$version" = "2" ]; then
+              rm -f "$dir/mini-reference-repair-gaps.json"
+              node --experimental-strip-types server/src/ops/checkMiniReferenceSnapshot.ts "$file" "$(cat "$file.sha256")" "$dir/mini-reference-repair-gaps.json" | tee "$dir/mini-reference-v${version}-coverage.json"
+            else
+              node --experimental-strip-types server/src/ops/checkMiniReferenceSnapshot.ts "$file" "$(cat "$file.sha256")" | tee "$dir/mini-reference-v${version}-coverage.json"
+            fi
           done
           node --experimental-strip-types --test server/test/miniRepairCoverage.test.ts server/test/miniRepairExportParity.test.ts
           node --experimental-strip-types server/src/ops/checkMiniRepairExportParity.ts "$dir" | tee "$dir/mini-reference-parity.json"

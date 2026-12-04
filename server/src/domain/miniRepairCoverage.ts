@@ -26,3 +26,28 @@ export function summarizeMiniRepairCoverage(snapshot:MiniReferenceSnapshot){
   return {schema:snapshot.schema,publication:snapshot.publication,sha256:snapshot.sha256,
     ...count(snapshot.rows),families};
 }
+
+/** Exact research queue, not proof every fault needs a measurement or wiring test.
+ * Only v2 may be used: v1 has no repair field by design. */
+export function listMiniRepairResearchGaps(snapshot:MiniReferenceSnapshot){
+  if(snapshot.schema!==2)throw Error('Repair research gaps require schema 2');
+  const rows=snapshot.rows.flatMap(row=>{
+    const repair=row.repair;
+    const flags:string[]=[];
+    if(!repair)flags.push(incomplete(row)?'PARTIAL_OR_OBSERVED':'NO_REPAIR');
+    else{
+      if(repair.scope.includes('не заводская процедура ремонта'))flags.push('ORIENTATION_ONLY');
+      if(!repair.originalPageReviewed)flags.push('PAGE_NOT_REVIEWED');
+      if(!repair.measurements.length)flags.push('MEASUREMENTS_NOT_LISTED');
+      if(!repair.wiring)flags.push('WIRING_NOT_LISTED');
+    }
+    if(!flags.length)return [];
+    const priority=flags.some(f=>['PARTIAL_OR_OBSERVED','NO_REPAIR','ORIENTATION_ONLY'].includes(f))?'P1':'P2';
+    return [{priority,family:row.family,format:row.format,code:row.code,description:row.description,
+      flags,source:row.source,currentScope:repair?.scope??row.scope,currentChecks:repair?.checks??[]}];
+  });
+  const flagCounts:Record<string,number>={};
+  for(const row of rows)for(const flag of row.flags)flagCounts[flag]=(flagCounts[flag]??0)+1;
+  return {schema:2,publication:'research_only',sourceSha256:snapshot.sha256,
+    sourceRowCount:snapshot.rowCount,rowCount:rows.length,flagCounts,rows};
+}
