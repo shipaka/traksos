@@ -8,7 +8,7 @@ import java.net.URI
 internal object MiniRepairSnapshotBridge {
     private val vendorCode=Regex("SPN ([0-9]{1,6}) FMI ([0-9]{1,2})(?: SID ([0-9]{1,3}))?")
     private val noRepair=setOf("spn_component_only","display_component_only","display_fault_type_only",
-        "display_reference_partial","observed_report_mid_code")
+        "display_reference_partial","observed_report_mid_code","observed_autocom_report_code")
     fun forRow(row:TruckReferenceExportRow):MiniRepairReference? {
         if(row.format in noRepair)return null
         val namespace=row.family.substringBefore(':')

@@ -13,7 +13,8 @@ class MiniCaptureInspectionTest {
         assertTrue(truck.details.any{it.contains("18FECA03")})
         val trailer=MiniCaptureInspection.inspect(VehicleKind.TRAILER,AutocomRecordedRoute.TRAILER_FRONT,can)
         assertEquals(listOf(AutocomRecordedFormat.CAN_WINDOW_UDS),trailer.candidates)
-        assertTrue(MiniCaptureInspection.inspect(VehicleKind.TRAILER,AutocomRecordedRoute.TRAILER_SIDE,can).candidates.isEmpty())
+        assertEquals(listOf(AutocomRecordedFormat.CAN_WINDOW_UDS),
+            MiniCaptureInspection.inspect(VehicleKind.TRAILER,AutocomRecordedRoute.TRAILER_SIDE,can).candidates)
     }
     @Test fun invalidContainerNeverSuggestsParser(){
         val bad=can.dropLast(1)

@@ -1,6 +1,6 @@
 import type { MiniReferenceSnapshot,MiniReferenceRow } from './miniReferenceSnapshot.ts';
 
-const PARTIAL=new Set(['spn_component_only','display_component_only','display_fault_type_only','display_reference_partial','observed_report_mid_code']);
+const PARTIAL=new Set(['spn_component_only','display_component_only','display_fault_type_only','display_reference_partial','observed_report_mid_code','observed_autocom_report_code']);
 function incomplete(row:MiniReferenceRow){
   return PARTIAL.has(row.format)||row.family==='bulletin:MAN_FFR_DISPLAY_TYPE';
 }

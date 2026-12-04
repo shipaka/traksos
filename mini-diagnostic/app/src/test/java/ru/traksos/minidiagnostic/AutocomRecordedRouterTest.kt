@@ -14,6 +14,23 @@ class AutocomRecordedRouterTest {
             AutocomRecordedFormat.J1939_DM1,"000000000000","3")
         assertEquals(AutocomRecordedOutcome.REJECTED,r.outcome)
     }
+    @Test fun sidePortAcceptsExplicitOfflineCanAndKlineFormats() {
+        val formats=AutocomRecordedRouter.formats(AutocomRecordedRoute.TRAILER_SIDE)
+        assertTrue(formats.contains(AutocomRecordedFormat.UDS_ISOTP))
+        assertTrue(formats.contains(AutocomRecordedFormat.CAN_ENVELOPE_UDS))
+        assertTrue(formats.contains(AutocomRecordedFormat.CAN_WINDOW_UDS))
+        assertTrue(formats.contains(AutocomRecordedFormat.KWP_TRACE))
+        assertFalse(formats.contains(AutocomRecordedFormat.J1939_DM1))
+        assertFalse(TruckCatalog.liveReadAllowed())
+    }
+    @Test fun sidePortDoesNotAutomaticallyInferProtocol() {
+        assertEquals(AutocomRecordedOutcome.UNRECOGNIZED,
+            AutocomRecordedRouter.review(VehicleKind.TRAILER, AutocomRecordedRoute.TRAILER_SIDE,
+                AutocomRecordedFormat.UNKNOWN, "5902FF12345601").outcome)
+        assertEquals(AutocomRecordedOutcome.REJECTED,
+            AutocomRecordedRouter.review(VehicleKind.TRAILER, AutocomRecordedRoute.TRAILER_SIDE,
+                AutocomRecordedFormat.J1939_DM1, "00 FF 9D 00 03 01", "3").outcome)
+    }
     @Test fun unknownRouteCannotDecodeEvenValidHex() {
         val r=AutocomRecordedRouter.review(VehicleKind.TRUCK,AutocomRecordedRoute.TRUCK_UNKNOWN,
             AutocomRecordedFormat.UNKNOWN,"5902FF")
