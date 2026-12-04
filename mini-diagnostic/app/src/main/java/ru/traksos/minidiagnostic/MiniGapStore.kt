@@ -9,7 +9,7 @@ class MiniGapStore(context:Context){
     private val app=context.applicationContext
     private val prefs=context.applicationContext.getSharedPreferences("mini_research_queue_v1",Context.MODE_PRIVATE)
     fun read():List<MiniGapEntry> = runCatching{readStrict()}.getOrDefault(emptyList())
-    private fun readStrict():List<MiniGapEntry>{
+    internal fun readStrict():List<MiniGapEntry>{
         val raw=prefs.getString("rows","[]").orEmpty()
         require(raw.length<=MAX_LOCAL_CHARS)
         return run {
