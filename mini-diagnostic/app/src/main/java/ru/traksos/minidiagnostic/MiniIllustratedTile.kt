@@ -44,6 +44,10 @@ internal fun miniTileArtwork(art:String):Int?=when(art){
     "DTC" -> R.drawable.mini_art_inspection
     "REFERENCES" -> R.drawable.mini_art_reference
     "ECU", "PARTS" -> R.drawable.mini_art_ecu
+    "ENGINE" -> R.drawable.mini_art_engine
+    "КПП" -> R.drawable.mini_art_transmission
+    "ABS / EBS" -> R.drawable.mini_art_ebs
+    "ECAS" -> R.drawable.mini_art_ecas
     else -> null
 }
 
