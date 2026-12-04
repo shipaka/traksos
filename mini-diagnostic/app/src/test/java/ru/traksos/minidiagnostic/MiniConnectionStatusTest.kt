@@ -46,4 +46,18 @@ class MiniConnectionStatusTest {
         assertTrue(ui(selected=false).hint.contains("Выберите"))
         assertEquals(MiniConnectionTone.ERROR,ui(journal="Ошибка записи журнала").tone)
     }
+    @Test fun compactTextDistinguishesTransportFromEcu(){
+        val probing=ui(ready.begin(),probing=true,opened=true).clientView().compactLabels()
+        assertEquals("Проверка связи",probing.adapter)
+        assertEquals("Не подключён",probing.ecu)
+        val running=ready.begin()
+        val completed=running.complete(running.epoch,adapter,MiniBenchResult(MiniBenchOutcome.SPP_CONNECTED,"OK"))
+        assertEquals("Не подключён",ui(completed).clientView().compactLabels().adapter)
+    }
+    @Test fun compactTextExposesFailureAndDemo(){
+        val failed=ui(health=MiniBluetoothHealth.OFF).clientView().compactLabels()
+        assertEquals("Нет связи",failed.adapter)
+        assertEquals("Не подключён",failed.ecu)
+        assertEquals("Демо · нет связи",ui(demo=true).clientView().compactLabels().ecu)
+    }
 }
