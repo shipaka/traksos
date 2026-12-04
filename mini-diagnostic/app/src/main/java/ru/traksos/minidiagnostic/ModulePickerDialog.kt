@@ -51,7 +51,7 @@ fun ModulePickerDialog(currentId:String?,onSelect:(String?)->Unit,onClose:()->Un
         else onClose()
     }
     Dialog(onDismissRequest={ back() },properties=DialogProperties(usePlatformDefaultWidth=false)) {
-        Surface(Modifier.fillMaxSize().systemBarsPadding(),color=MaterialTheme.colorScheme.background) {
+        Surface(Modifier.fillMaxSize().safeDrawingPadding().imePadding(),color=MaterialTheme.colorScheme.background) {
             Column(Modifier.fillMaxSize().padding(16.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
                 Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
                     TextButton(onClick={ back() }) { Text("‹ Назад") }
@@ -62,7 +62,7 @@ fun ModulePickerDialog(currentId:String?,onSelect:(String?)->Unit,onClose:()->Un
                     fontSize=25.sp,fontWeight=FontWeight.Bold)
                 val item=selected
                 if(item!=null) {
-                    Column(Modifier.weight(1f).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(12.dp)) {
+                    Column(Modifier.weight(1f).miniScreenEnter().verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(12.dp)) {
                         ModelPhoto(item,Modifier.fillMaxWidth().height(190.dp))
                         Text(item.maker,fontSize=14.sp,color=MaterialTheme.colorScheme.primary)
                         Text(item.model,fontSize=23.sp,fontWeight=FontWeight.Bold)
@@ -71,7 +71,7 @@ fun ModulePickerDialog(currentId:String?,onSelect:(String?)->Unit,onClose:()->Un
                                 runCatching { context.startActivity(Intent(Intent.ACTION_VIEW,Uri.parse(url))) }
                             },modifier=Modifier.fillMaxWidth()) { Text("Открыть каталог") }
                         }
-                        Text("Фото показывает один вариант исполнения. Сверьте маркировку на корпусе: внешнее сходство не подтверждает поколение или совместимость.",
+                        Text("Сверьте маркировку на корпусе. Даже при наличии фотографии внешнее сходство не подтверждает поколение или совместимость.",
                             fontSize=13.sp)
                         if(item.scope==ScopeGroup.FUTURE_MARKET)
                             Text("Другой рынок или интерфейс; подключение не предусмотрено.",color=MaterialTheme.colorScheme.error,fontSize=13.sp)
@@ -142,7 +142,10 @@ fun ModelPhoto(item:ResearchTarget,modifier:Modifier) {
     Box(modifier.background(MaterialTheme.colorScheme.surfaceVariant,RoundedCornerShape(10.dp)).padding(6.dp),
         contentAlignment=Alignment.Center) {
         if(resource!=0) Image(painterResource(resource),item.model+" · пример исполнения",Modifier.fillMaxSize(),contentScale=ContentScale.Fit)
-        else Text("Фото\nне добавлено",fontSize=11.sp,color=MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign=androidx.compose.ui.text.style.TextAlign.Center)
+        else Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(4.dp)){
+            MiniSystemSymbol(TruckSystem.BRAKES)
+            Text("Нет фото",style=MaterialTheme.typography.labelSmall,color=MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign=androidx.compose.ui.text.style.TextAlign.Center)
+        }
     }
 }

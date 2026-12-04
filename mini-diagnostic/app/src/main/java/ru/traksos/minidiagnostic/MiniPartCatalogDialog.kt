@@ -29,8 +29,15 @@ fun MiniPartCatalogDialog(kind:VehicleKind,onClose:()->Unit) {
                 if(accessory!=null) {
                     Text(accessory.description+" · не номер ЭБУ.")
                     Text(accessory.source,style=MaterialTheme.typography.bodySmall)
-                } else if(hits.isEmpty() && aliasHits.isEmpty() && familyHits.isEmpty())Text("Точного совпадения нет. Сверьте номер и сохраните неизвестный профиль для исследования.")
-                hits.forEach{PartReferenceContent(it)}
+                } else if(hits.isEmpty() && aliasHits.isEmpty() && familyHits.isEmpty())MiniEmptyState("Артикул не найден","Сверьте номер и сохраните неизвестный профиль для исследования.")
+                hits.forEach{row->
+                    OutlinedCard(Modifier.fillMaxWidth()){
+                        Column(Modifier.fillMaxWidth().padding(14.dp),verticalArrangement=Arrangement.spacedBy(6.dp)){
+                            MiniSystemSymbol(TruckSystem.UNKNOWN)
+                            PartReferenceContent(row)
+                        }
+                    }
+                }
                 if(familyHits.isNotEmpty()) {
                     Text("Дополнительные семейства по каталожному номеру (не точная модель)")
                     if(familyHits.size>1)Text("Несколько вариантов — сверить производителя и ревизию.")
@@ -63,9 +70,10 @@ fun MiniPartCatalogDialog(kind:VehicleKind,onClose:()->Unit) {
 
 @Composable
 fun PartReferenceContent(row:EcuPartReference) {
-    Text(row.maker+" · "+row.family)
-    Text(row.part+" · "+row.role.title)
-    Text(row.variant)
+    Text(row.maker+" · "+row.family,style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.primary)
+    Text(row.part,style=MaterialTheme.typography.titleLarge,fontWeight=androidx.compose.ui.text.font.FontWeight.Bold)
+    Text(row.role.title,style=MaterialTheme.typography.titleSmall)
+    Text(row.variant,style=MaterialTheme.typography.bodyMedium)
     Text(row.evidence.title,style=MaterialTheme.typography.bodySmall)
     Text(row.source,style=MaterialTheme.typography.bodySmall)
     SorlDiagnosticEvidence.truckNotes(row).forEach{Text(it,style=MaterialTheme.typography.bodySmall)}

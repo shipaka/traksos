@@ -223,15 +223,15 @@ internal fun MiniHomeDashboard(vehicle:String?,onDiagnostics:()->Unit,onArea:(Mi
             }
         }
     }
-    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(10.dp)){
-        OutlinedCard(onClick=onHistory,modifier=Modifier.weight(1f).heightIn(min=116.dp)){
+    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min),horizontalArrangement=Arrangement.spacedBy(10.dp)){
+        OutlinedCard(onClick=onHistory,modifier=Modifier.weight(1f).heightIn(min=116.dp).fillMaxHeight()){
             Column(Modifier.padding(14.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
                 MiniNavIcon(MiniMobileTab.HISTORY)
                 Text("История",fontWeight=FontWeight.Bold)
                 Text("Отчёты и записи",style=MaterialTheme.typography.bodySmall)
             }
         }
-        OutlinedCard(onClick=onSettings,modifier=Modifier.weight(1f).heightIn(min=116.dp)){
+        OutlinedCard(onClick=onSettings,modifier=Modifier.weight(1f).heightIn(min=116.dp).fillMaxHeight()){
             Column(Modifier.padding(14.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
                 MiniNavIcon(MiniMobileTab.SETTINGS)
                 Text("Настройки",fontWeight=FontWeight.Bold)
@@ -271,7 +271,7 @@ internal fun MiniProbeActivity(opened:Boolean){
 }
 
 @Composable
-private fun MiniSystemSymbol(system:TruckSystem){
+internal fun MiniSystemSymbol(system:TruckSystem){
     val color=MaterialTheme.colorScheme.primary
     Box(Modifier.size(44.dp).background(MaterialTheme.colorScheme.primaryContainer,RoundedCornerShape(12.dp)),contentAlignment=Alignment.Center){
         Canvas(Modifier.size(30.dp)){
@@ -284,7 +284,33 @@ private fun MiniSystemSymbol(system:TruckSystem){
                 TruckSystem.TRANSMISSION -> {rect(.18f,.12f,.64f,.76f);line(.34f,.28f,.34f,.72f);line(.66f,.28f,.66f,.72f);line(.34f,.5f,.66f,.5f)}
                 TruckSystem.BRAKES -> {drawCircle(color,size.width*.36f,style=Stroke(sw));drawCircle(color,size.width*.12f,style=Stroke(sw));rect(.71f,.27f,.19f,.46f)}
                 TruckSystem.SUSPENSION -> {line(.17f,.17f,.83f,.17f);line(.17f,.83f,.83f,.83f);val pts=listOf(p(.5f,.17f),p(.28f,.30f),p(.72f,.42f),p(.28f,.55f),p(.72f,.67f),p(.5f,.83f));pts.zipWithNext().forEach{(a,b)->drawLine(color,a,b,sw)}}
-                else -> {rect(.23f,.23f,.54f,.54f);rect(.39f,.39f,.22f,.22f);for(v in listOf(.33f,.5f,.67f)){line(v,.1f,v,.23f);line(v,.77f,v,.9f);line(.1f,v,.23f,v);line(.77f,v,.9f,v)}}
+                TruckSystem.AFTERTREATMENT -> {
+                    rect(.15f,.30f,.70f,.40f);line(.02f,.50f,.15f,.50f);line(.85f,.50f,.98f,.50f)
+                    for(x in listOf(.34f,.50f,.66f))for(y in listOf(.40f,.60f))drawCircle(color,sw*.55f,p(x,y))
+                }
+                TruckSystem.INSTRUMENTS -> {
+                    drawArc(color,180f,180f,false,p(.12f,.18f),Size(size.width*.76f,size.height*.76f),style=Stroke(sw))
+                    line(.50f,.56f,.71f,.34f);drawCircle(color,sw,p(.50f,.56f));line(.12f,.72f,.88f,.72f)
+                }
+                TruckSystem.VEHICLE_CONTROL -> {
+                    rect(.36f,.36f,.28f,.28f)
+                    for(x in listOf(.16f,.84f))for(y in listOf(.16f,.84f)){
+                        drawCircle(color,sw*1.35f,p(x,y),style=Stroke(sw))
+                        line(if(x<.5f).36f else .64f,if(y<.5f).36f else .64f,x,y)
+                    }
+                }
+                TruckSystem.BODY -> {
+                    rect(.12f,.28f,.76f,.48f);line(.24f,.28f,.24f,.76f);line(.76f,.28f,.76f,.76f)
+                    line(.32f,.41f,.68f,.41f);line(.32f,.59f,.68f,.59f)
+                }
+                TruckSystem.RETARDER -> {
+                    drawCircle(color,size.width*.34f,style=Stroke(sw));drawCircle(color,size.width*.10f,style=Stroke(sw))
+                    line(.50f,.16f,.50f,.34f);line(.50f,.66f,.50f,.84f);line(.16f,.50f,.34f,.50f);line(.66f,.50f,.84f,.50f)
+                }
+                TruckSystem.UNKNOWN -> {
+                    rect(.20f,.20f,.60f,.60f);drawArc(color,190f,220f,false,p(.37f,.30f),Size(size.width*.26f,size.height*.26f),style=Stroke(sw))
+                    line(.50f,.56f,.50f,.63f);drawCircle(color,sw*.6f,p(.50f,.72f))
+                }
             }
         }
     }
