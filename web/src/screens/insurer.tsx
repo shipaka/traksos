@@ -106,19 +106,20 @@ export function InsurerChats() {
   </main>;
 }
 
-export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}={}) {
+export function InsurerCabinet({inspectionOnly=false,financeOnly=false}:{inspectionOnly?:boolean;financeOnly?:boolean}={}) {
   const { me,mode } = useMe();
   const dualPartnerRole = !!me?.roles.includes('insurer') && !!me?.roles.includes('inspection_operator');
-  const [workspace,setWorkspace]=useState<'insurance'|'inspection'|'finance'|'common'>(inspectionOnly?'inspection':'insurance');
+  const [selectedWorkspace,setWorkspace]=useState<'insurance'|'inspection'|'finance'|'common'>(inspectionOnly?'inspection':'insurance');
+  const workspace=financeOnly?'finance':selectedWorkspace;
   const route = useRoute();
   // "processing" is the list view, never an inspection ID. Individual IDs
   // must open their own server-scoped case detail on desktop and mobile.
-  const inspectionId = inspectionOnly && route[0]==='inspections' && route[1]!=='processing' ? route[1] : undefined;
+  const inspectionId = inspectionOnly && !financeOnly && route[0]==='inspections' && route[1]!=='processing' && route[1]!=='finance' ? route[1] : undefined;
   const [checkedSteps,setCheckedSteps] = useState<Record<string,boolean>>({});
   const canInsure=!!me?.roles.includes('insurer');
   const canInspect=!!me?.roles.some(role=>role==='insurer'||role==='inspection_operator');
   const identity=me?.id??'signed-out';
-  const accessScope=identity+':'+mode+':'+(inspectionOnly?'inspection':'insurance');
+  const accessScope=identity+':'+mode+':'+(inspectionOnly?'inspection':'insurance')+':'+(financeOnly?'finance':'workspace')+':'+(canInsure?'insurer':canInspect?'inspector':'none');
   const [draftScope,setDraftScope]=useState('');
   const currentDraft=draftScope===accessScope;
   const identityRef=useRef(accessScope);
@@ -141,9 +142,9 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
   const [inspectionPage,setInspectionPage]=useState(1);
   const [inspectionSearch,setInspectionSearch]=useState('');
   const inspectionUrl=queuePath('/api/insurer/inspections',inspectionView,inspectionPage,inspectionSearch);
-  const inspections=usePartnerResource<ServiceQueuePage<any>>(inspectionUrl,accessScope+':inspections:'+inspectionUrl,canInspect&&currentDraft&&!inspectionId,true);
+  const inspections=usePartnerResource<ServiceQueuePage<any>>(inspectionUrl,accessScope+':inspections:'+inspectionUrl,!financeOnly&&canInspect&&currentDraft&&!inspectionId,true);
   const detailUrl='/api/insurer/inspections/'+encodeURIComponent(inspectionId??'');
-  const detail=usePartnerResource<any>(detailUrl,accessScope+':detail:'+detailUrl,canInspect&&currentDraft&&!!inspectionId,true);
+  const detail=usePartnerResource<any>(detailUrl,accessScope+':detail:'+detailUrl,!financeOnly&&canInspect&&currentDraft&&!!inspectionId,true);
   const detailScope=accessScope+':'+(inspectionId??'');
   const detailScopeRef=useRef(detailScope);
   detailScopeRef.current=detailScope;
@@ -158,7 +159,7 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
   const queueUrl=queuePath('/api/insurer/requests',filter==='all'?'all':filter==='closed'?'history':'active',page,search,
     filter==='action'?{group:'action'}:filter==='active'?{group:'working'}:{});
   const requests=usePartnerResource<ServiceQueuePage<any>>(queueUrl,
-    accessScope+':requests:'+queueUrl,!inspectionOnly&&canInsure&&currentDraft,true);
+    accessScope+':requests:'+queueUrl,!financeOnly&&!inspectionOnly&&canInsure&&currentDraft,true);
   const [actionError,setActionError]=useState('');
   useEffect(()=>{
     // This may be the same mounted component with a different login or a
@@ -181,7 +182,7 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
       setActionError('Укажите корректную будущую дату окончания полиса.');
       return;
     }
-    if(inspectionOnly||!canInsure||!currentDraft)return;
+    if(financeOnly||inspectionOnly||!canInsure||!currentDraft)return;
     setActionError('');
     const result = await run(() => patch(`/api/insurer/requests/${id}`, {
       status, note: note || undefined,
@@ -195,7 +196,7 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
     }else setActionError('Изменение заявки не подтверждено. Обновите очередь перед повторной отправкой.');
   }
   async function decideInspection(id:string,status:'completed'|'rejected') {
-    if(!canInspect||!currentInspectionDraft)return;
+    if(financeOnly||!canInspect||!currentInspectionDraft)return;
     const startedAs=detailScope;
     const note=(currentInspectionDraft?(inspectionNotes[id]??''):'').trim();
     if(status==='rejected'&&!note){setActionError('Укажите причину отказа.');return;}
@@ -220,7 +221,8 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
   const inspectionRows=inspectionQueue?.items??null;
   const inspectionCount=inspectionQueue?(inspectionView==='active'?inspectionQueue.active:inspectionQueue.history):0;
   const inspectionPages=inspectionQueue?pageCount(inspectionCount,inspectionQueue.pageSize):1;
-  const financeData=finance.data;
+  const financeKinds:('insurance'|'inspection')[]=canInsure?['insurance','inspection']:canInspect?['inspection']:[];
+  const financeData=finance.data?{entries:finance.data.entries.filter(e=>financeKinds.some(k=>k===e.kind)),totals:finance.data.totals.filter(e=>financeKinds.some(k=>k===e.kind))}:null;
   const visible=rows??[];
   // A direct case read is independent of the current list window.
   if(inspectionId) {
@@ -291,12 +293,12 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
         <span className="label">TRAKSOS · Партнёрский кабинет</span>
         <h1>{workspace==='insurance'?'Страхование':workspace==='inspection'?'Техосмотры':workspace==='finance'?'Финансы':'Общие настройки'}</h1>
       </header>
-      <nav className="partner-workspaces" aria-label="Разделы кабинета партнёра">
+      {financeOnly?<a className="btn ghost" href={inspectionOnly?'#/inspections':'#/insurance'}>← К рабочему столу</a>:<nav className="partner-workspaces" aria-label="Разделы кабинета партнёра">
         {([['insurance','Страховки'],['inspection','Техосмотры'],['finance','Финансы'],['common','Общее']] as const)
           .filter(([key])=>(!inspectionOnly||key!=='insurance') && !(dualPartnerRole && (key==='insurance'||key==='inspection')))
           .map(([key,label])=><button type="button" key={key} className={'btn ghost'+(workspace===key?' active':'')}
             aria-pressed={workspace===key} onClick={()=>setWorkspace(key)}>{label}</button>)}
-      </nav>
+      </nav>}
       {workspace==='insurance'&&!inspectionOnly&&<section className="and20-insurer-overview"
         aria-label="Оперативный страховой кабинет">
         <div className="and20-role-header">
@@ -368,13 +370,13 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
         <p className="note">Назначение выполняет администратор. Выполнение заявки фиксируется отдельно от выдачи диагностической карты.</p>
       </section>}
       {workspace==='finance'&&<section className="stack">
-        <p className="sub">Подтверждённые финансовые проводки по двум направлениям. Заявки без начислений не считаются доходом.</p>
-        {!financeData?<div className="empty" role={finance.error?'alert':'status'}>{finance.error
+        <p className="sub">Подтверждённые финансовые проводки по доступным направлениям. Заявки без начислений не считаются доходом.</p>
+        {!canInspect?<div className="empty">Нет доступа к финансам партнёра.</div>:!financeData?<div className="empty" role={finance.error?'alert':'status'}>{finance.error
           ? <>Не удалось загрузить финансы: {finance.error}
             <button type="button" className="btn ghost small" onClick={finance.reload}>Повторить загрузку финансов</button></>
           : 'Загружаем финансовый реестр…'}</div>:<>
           <div className="cabinet-metrics">
-            {(['insurance','inspection'] as const).map(kind=>{
+            {financeKinds.map(kind=>{
               const total=financeData.totals.find(t=>t.kind===kind);
               return <div className="card tile" key={kind}>
                 <span className="label">{kind==='insurance'?'Страхование':'Техосмотры'}</span>
@@ -389,6 +391,7 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
             </div>
           </div>
           <h2>История операций</h2>
+          <p className="note">До 200 последних операций. Итоги рассчитаны по всем подтверждённым проводкам, не только по этой выборке.</p>
           {financeData.entries.length===0?<div className="empty">Подтверждённых операций пока нет.</div>:
             financeData.entries.map(entry=><article className="card between" key={entry.id}>
               <div className="stack"><b>{entry.kind==='insurance'?'Страхование':'Техосмотр'} · {entry.entry_type==='accrual'?'Начисление':entry.entry_type==='payout'?'Выплата':'Корректировка'}</b>
