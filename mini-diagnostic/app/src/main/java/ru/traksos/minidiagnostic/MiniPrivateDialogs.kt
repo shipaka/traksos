@@ -32,8 +32,11 @@ fun MiniAccountDialog(onClose:()->Unit){
     var expiry by remember{mutableLongStateOf(MiniPrivateHistory.expiry(context))}
     var linked by remember{mutableStateOf(MiniPrivateHistory.linked(context))}
     var count by remember{mutableIntStateOf(MiniPrivateHistory.pending(context))}
-    AlertDialog(onDismissRequest={if(!busy)onClose()},title={Text("Подписка Mini Diagnostic")},text={
+    var founder by remember{mutableStateOf(false)}
+    LaunchedEffect(Unit){founder=withContext(Dispatchers.IO){MiniFounderGrant.enabled()&&MiniFounderGrant.active(context)}}
+    AlertDialog(onDismissRequest={if(!busy)onClose()},title={Text("Личный кабинет и доступ")},text={
         Column(Modifier.fillMaxWidth().heightIn(max=480.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(12.dp)){
+            Text(if(founder)"Доступ владельца: профессиональный, бессрочный. Телефон активирован." else if(!BuildConfig.MINI_FOUNDER_REQUIRED)"Тестовая сборка: вход по персональному коду владельца не предусмотрен. Для него нужна подписанная сборка с активацией." else "Доступ владельца не подтверждён.",style=MaterialTheme.typography.bodyMedium)
             OutlinedCard(Modifier.fillMaxWidth()){
                 Column(Modifier.fillMaxWidth().padding(14.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
                     Text("Личный кабинет",style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.Bold)
@@ -44,9 +47,11 @@ fun MiniAccountDialog(onClose:()->Unit){
                     Text("Ожидают отправки: "+count,style=MaterialTheme.typography.bodyMedium)
                 }
             }
-            Text("Подключение по ключу",fontWeight=FontWeight.SemiBold)
+            if(!linked){
+            Text("Вход по ключу подписки",fontWeight=FontWeight.SemiBold)
+            Text("Это отдельный 64-символьный ключ кабинета, не персональный код активации телефона.",style=MaterialTheme.typography.bodySmall)
             OutlinedTextField(key,{if(it.length<=64)key=it},label={Text("Ключ подписки")},singleLine=true,visualTransformation=PasswordVisualTransformation(),enabled=!busy,modifier=Modifier.fillMaxWidth())
-            Button(enabled=!busy&&key.length==64,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp),onClick={
+            Button(enabled=!busy&&key.matches(Regex("[0-9a-f]{64}")),modifier=Modifier.fillMaxWidth().heightIn(min=48.dp),onClick={
                 busy=true;scope.launch{
                     try{
                         val ok=withContext(Dispatchers.IO){MiniPrivateHistory.activate(context,key.trim())}
@@ -56,7 +61,8 @@ fun MiniAccountDialog(onClose:()->Unit){
                     catch(_:Exception){message="Не удалось проверить ключ"}
                     finally{busy=false;count=MiniPrivateHistory.pending(context)}
                 }
-            }){Text("Подключить личный кабинет")}
+            }){Text("Войти по ключу")}
+            }else{
             OutlinedButton(enabled=linked&&!busy,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp),onClick={
                 MiniPrivateHistory.schedule(context);count=MiniPrivateHistory.pending(context);expiry=MiniPrivateHistory.expiry(context)
                 message="Синхронизация запрошена"
@@ -65,6 +71,7 @@ fun MiniAccountDialog(onClose:()->Unit){
                 if(MiniPrivateHistory.unlink(context)){linked=false;expiry=0;message="Кабинет отключён"}
                 else message="Сначала отправьте накопленные отчёты"
             }){Text("Отключить кабинет")}
+            }
             if(busy)MiniLoadingLine()
             if(message.isNotEmpty())Text(message,style=MaterialTheme.typography.bodySmall)
         }
