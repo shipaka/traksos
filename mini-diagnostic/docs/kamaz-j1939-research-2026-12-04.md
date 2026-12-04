@@ -208,3 +208,24 @@ KAM-001/KAM-003: остаются открытыми числовые допус
 KAM-009: извлечение полей стоп-кадра из реального диагностического транспорта ещё не реализовано.
 KAM-010: Android интеграция не завершена.
 Результаты CI и проверка на автомобиле не подтверждены.
+
+
+## Этап 7 — расширенные сигналы, графики и сравнительные отчёты
+Добавлены 23 SPN: вентилятор, EGR (температура, перепад, массовый расход), расход воздуха, температура ECU, передаточное отношение, история ECU, второй бак, дополнительные температуры/давления послеобработки. Всего 95 справочных SPN. Дополнительная сверка: https://canboat.github.io/canboat/canboat-j1939.html (EGF1, ET2, ETC2, EEC3, Aftertreatment).
+Положение Park в ETC2 сохраняется как перечисление, не как числовая передача.
+Сравнение с сервисным нормативом теперь требует подтверждённой пары шина/адрес ECU; старые CLI-примеры с --verified-engine-profile или --verified-ecu-profile требуют дополнительных аргументов --verified-engine-bus can0 --verified-engine-source 0x00 (адрес только пример).
+Добавлены tools/kamaz_capture_session.py и tools/kamaz_compare_sessions.py:
+- min/max/среднее по отсчётам, история последних точек, недоступные значения, возраст последнего валидного отсчёта;
+- разделение по шине, адресу источника, PGN, SPN и наблюдаемой эпохе address claim; автоматического определения модели ECU нет;
+- при изменении address claim или обращении времени подтверждённая привязка отменяется;
+- ограничение объёма данных, явные сведения об отброшенных/усечённых данных, без выгрузки сырых VIN/NAME;
+- сравнение до/после только с явным подтверждением одного автомобиля, ECU и условий, без вывода об исправности;
+- JSON schema traksos.kamaz.session.v1 и traksos.kamaz.comparison.v1 для будущего импорта Android. Экран Android этим этапом не реализован.
+Пример:
+```sh
+python3 tools/kamaz_capture_session.py capture.jsonl --provenance synthetic > before.json
+python3 tools/kamaz_capture_session.py after.jsonl --provenance synthetic > after.json
+python3 tools/kamaz_compare_sessions.py before.json after.json --before-bus can0 --before-source 0 --before-epoch 0 --after-bus can0 --after-source 0 --after-epoch 0 --same-vehicle --same-ecu --same-regime
+python3 -m unittest discover -s tools -p 'test_kamaz*.py'
+```
+Добавлены тесты новых SPN, статистики и сравнения. Проверка CI обязательна. Все модули только офлайн; не считать кандидаты подтверждёнными заводскими нормами или готовой связью с Autocom. KAM-010 частично: подготовка данных, без экрана и реального транспорта. Bosch, расширенные параметры Cummins, точные допуски валов и форсунок остаются отдельным исследованием.
