@@ -14,6 +14,7 @@ from kamaz_j1939_dtc import decode_dm_payload
 from kamaz_j1939_bam import BamAssembler
 from kamaz_j1939_extended_signals import EXTRA_SIGNALS, wheel_speeds
 from kamaz_abit_m240_reference import PROFILE as M240_DTC_PROFILE, lookup as lookup_m240
+from kamaz_m240_blink_broadcast import broadcast_reference
 
 
 @dataclass(frozen=True)
@@ -139,8 +140,14 @@ def decode_record(record, *, profile=None, regime=None, ecu_profile=None):
 def enrich_m240(result, *, bus, expected_bus, expected_source):
     """Bind documented lookup to an explicit capture channel and ECU address."""
     if (expected_bus is None or expected_source is None or
-            bus != expected_bus or result.get("source") != expected_source or
-            result.get("complete") is not True):
+            bus != expected_bus or result.get("source") != expected_source):
+        return result
+    for item in result.get("values", []):
+        reference = broadcast_reference(result["pgn"], item["spn"],
+                                        profile=M240_DTC_PROFILE, source_bound=True)
+        if reference is not None:
+            item["m240_broadcast_reference"] = reference
+    if result.get("complete") is not True:
         return result
     for fault in result.get("faults", []):
         if fault.get("cm") == 0:
