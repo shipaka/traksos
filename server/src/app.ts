@@ -795,14 +795,15 @@ export function createApp(d: Deps) {
   });
   r.post('/api/performer/location', performerRoles, async (c: AuthedCtx) => {
     const b = parse(z.object({ lat: z.number().min(-90).max(90), lng: z.number().min(-180).max(180) }), c.body);
-    const accepted = await profiles.setLocation(c.user.id, b.lat, b.lng);
-    if (!accepted) return { ok: true, accepted: false };
+    const receipt = await profiles.setLocationReceipt(c.user.id, b.lat, b.lng);
+    if (!receipt) return { ok: true, accepted: false };
     // Клиенту в заявке — только точка, прошедшая проверку скачков
     const active = await d.db.query<{ id: string }>(
       `select id from orders where performer_id=$1 and status in ('accepted','en_route')`, [c.user.id]);
     for (const o of active) {
       const recipients = await orders.customerRecipientsForOrder(o.id);
-      hub.send(recipients, { type: 'performer_location', orderId: o.id, lat: b.lat, lng: b.lng });
+      hub.send(recipients, { type: 'performer_location', orderId: o.id, performerId: c.user.id,
+        receivedAt: receipt.toISOString(), lat: b.lat, lng: b.lng });
     }
     return { ok: true };
   });

@@ -12,6 +12,7 @@ import { useLoad, useAction, useMe, Loading, Back, RubInput, Field, useToast, Ve
 import { onEvent } from '../api.ts';
 import { Search, OfferForm } from './search.tsx';
 import { RoadsideMap } from './roadsideMap.tsx';
+import { projectPerformerTracking, acceptPerformerLocationEvent, type PerformerLocationEvent } from './performerTracking.ts';
 import { AdminRouteMap } from './AdminRouteMap.tsx';
 import { EcuOrderPanel } from './ecuHandoffs.tsx';
 import { OrderContinuations } from './continuations.tsx';
@@ -37,16 +38,16 @@ function OrderForSession({id,initialTab,userId}:{
   const o=usePrivateRead<any>(()=>get(`/api/orders/${id}`),
     'order:'+userId+':'+id,
     (e:any)=>e.orderId===id&&(e.type==='order'||e.type==='payment'));
-  const [perfPos, setPerfPos] = useState<{ lat: number; lng: number; at: number } | null>(null);
+  const [perfPos, setPerfPos] = useState<PerformerLocationEvent | null>(null);
+  const performerId = typeof o.data?.performer?.id==='string' ? o.data.performer.id : null;
   useEffect(() => {
-    setPerfPos(null); // Never display another order's last GPS position after switching the route.
+    setPerfPos(null);
+    if(!performerId)return;
     return onEvent(e => {
-      if(e.type === 'performer_location' && e.orderId === id &&
-        Number.isFinite(e.lat) && Number.isFinite(e.lng) &&
-        Math.abs(e.lat) <= 90 && Math.abs(e.lng) <= 180)
-        setPerfPos({lat:e.lat,lng:e.lng,at:Date.now()});
+      if(e.type==='performer_location' && e.orderId===id)
+        setPerfPos(previous=>acceptPerformerLocationEvent(previous,e,performerId,Date.now()));
     });
-  }, [id]);
+  }, [id,performerId]);
 
   useEffect(() => {
     if (!o.data || new URLSearchParams(location.hash.split('?')[1] || '').get('chat') !== '1') return;
@@ -343,17 +344,25 @@ function Steps({ status, service, events = [], unilateralStatus }: { status: str
 }
 
 function PerformerCard({p,pos,consult,to,moving}:{
-  p:any;pos:{lat:number;lng:number;at:number}|null;consult?:boolean;
+  p:any;pos:PerformerLocationEvent|null;consult?:boolean;
   to?:{lat:number;lng:number}|null;moving?:boolean;
 }){
-  const previousPoint=Number.isFinite(p.lat)&&Number.isFinite(p.lng)?{lat:p.lat,lng:p.lng}:null;
-  const at=consult?null:pos??previousPoint;
-  const lastAt=pos?.at??(p.location_at?Date.parse(p.location_at):null);
-  const ageMs=lastAt==null?null:Date.now()-lastAt;
-  const fresh=ageMs!=null && ageMs>=-30000 && ageMs<=120000;
-  // An estimate is NOT a routing ETA; it is omitted for old/missing GPS.
-  const km=fresh&&at&&to?Math.hypot((at.lat-to.lat)*111,(at.lng-to.lng)*111*Math.cos(to.lat*Math.PI/180))*1.3:null;
-  const min=km!=null?Math.max(5,Math.round(km/40*60)):null;
+  const [,refreshClock]=useState(0);
+  const synthetic=String(p.id??'').startsWith('demo-');
+  const tracking=projectPerformerTracking({
+    snapshot:{lat:p.lat,lng:p.lng},
+    snapshotAt:p.location_at?Date.parse(p.location_at):null,
+    live:pos,performerId:typeof p.id==='string'?p.id:null,destination:to??null,consult:!!consult,moving:!!moving,synthetic,now:Date.now(),
+  });
+  const {point:at,at:lastAt,fresh,estimate}=tracking;
+  useEffect(()=>{
+    if(consult || lastAt==null)return;
+    const refresh=()=>refreshClock(n=>n+1);
+    const timer=window.setInterval(refresh,1000);
+    window.addEventListener('focus',refresh);
+    document.addEventListener('visibilitychange',refresh);
+    return ()=>{window.clearInterval(timer);window.removeEventListener('focus',refresh);document.removeEventListener('visibilitychange',refresh);};
+  },[consult,lastAt]);
   return <div className="card roadside-performer-card">
     <div className="between">
       <b>{p.name??'Исполнитель'}</b>
@@ -362,16 +371,16 @@ function PerformerCard({p,pos,consult,to,moving}:{
     {p.car&&!consult&&<span className="note">Приедет на: {p.car.brand}{p.car.color?`, ${p.car.color}`:''}, {p.car.plate}</span>}
     {!consult&&<div className="roadside-tracking-status">
       <span aria-hidden="true">{fresh?'●':'○'}</span>
-      <b>{fresh?'GPS исполнителя обновлялся недавно':at?'Последняя GPS-точка устарела':'Ждём геолокацию исполнителя'}</b>
+      <b>{synthetic?'Демонстрационная GPS-точка':fresh?'GPS исполнителя обновлялся недавно':at?'Последняя GPS-точка не подтверждена сейчас':'Ждём геолокацию исполнителя'}</b>
       <small>{fresh?'Координаты обновляются, пока устройство передаёт их на сервер.':
         'Местоположение не подтверждено сейчас. Не используйте старую точку как текущую.'}</small>
     </div>}
-    {moving&&min!=null&&<div className="roadside-eta">
-      <b>Ориентир: около {min} мин · {String(Math.round(km!*10)/10).replace('.',',')} км</b>
+    {estimate&&<div className="roadside-eta">
+      <b>Ориентир: около {estimate.minutes} мин · {String(Math.round(estimate.km*10)/10).replace('.',',')} км</b>
       <small>Грубая оценка без учёта маршрута, трафика и ограничений для грузовиков — не обещание времени прибытия.</small>
     </div>}
     {!consult&&<RoadsideMap point={at} kind="performer" updatedAt={lastAt}
-      synthetic={String(p.id??'').startsWith('demo-')}/>}
+      synthetic={synthetic}/>}
     <span className="note">Общение — через чат заявки. Личные номера скрыты.</span>
   </div>;
 }
