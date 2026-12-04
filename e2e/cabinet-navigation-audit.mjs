@@ -30,6 +30,11 @@ try {
     const errors=[];
     page.on('pageerror', e=>errors.push(e.message));
     await page.addInitScript(t=>localStorage.setItem('traksos.token',t),token);
+    // Persist the intended, already permitted workspace on the synthetic local account.
+    // Route-specific effective mode alone does not survive navigation to shared pages.
+    const modeByCabinet={owner:'client',driver:'client',master:'performer',tow:'performer',
+      service:'service',master_service:'service',insurer:'insurer',admin:'admin',moderator_master:'moderator'};
+    await page.addInitScript(mode=>localStorage.setItem('traksos.mode',mode),modeByCabinet[kind]);
     await page.goto(BASE+'/'+initial,{waitUntil:'domcontentloaded'});
     await page.locator('.account-menu > summary').waitFor();
     // Previous tests may publish a client offer. A user can have multiple
