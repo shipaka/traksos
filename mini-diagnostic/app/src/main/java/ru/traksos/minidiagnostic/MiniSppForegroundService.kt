@@ -66,7 +66,7 @@ internal object MiniSppSessionOwner {
     fun stop(c:Context,reason:String="USER_DISCONNECTED"):Boolean{
         val saved=probe?.stop(reason)?:true;probe=null
         mutable.value=MiniSppSession(state.value.generation+1,message="Bluetooth отключён")
-        c.stopService(Intent(c,MiniSppForegroundService::class.java))
+        runCatching{c.stopService(Intent(c,MiniSppForegroundService::class.java))}
         return saved
     }
     fun serviceEnded(id:Long){
@@ -98,21 +98,24 @@ class MiniSppForegroundService:Service(){
     override fun onBind(intent:Intent?):IBinder?=null
     override fun onStartCommand(intent:Intent?,flags:Int,startId:Int):Int{
         if(intent?.action=="ru.traksos.minidiagnostic.STOP_SPP"){
-            MiniSppSessionOwner.stop(this);stopSelf();return START_NOT_STICKY
+            if(intent.getLongExtra("generation",-1)==MiniSppSessionOwner.state.value.generation){
+                MiniSppSessionOwner.stop(this);stopSelf()
+            }
+            return START_NOT_STICKY
         }
         val id=intent?.getLongExtra("generation",-1)?:-1
         val s=MiniSppSessionOwner.state.value
-        if(id==generation&&s.phase==MiniSppPhase.CONNECTED)return START_NOT_STICKY
+        if(id==generation&&s.phase in listOf(MiniSppPhase.CONNECTING,MiniSppPhase.CONNECTED))return START_NOT_STICKY
         if(id!=s.generation||s.phase!=MiniSppPhase.CONNECTING){stopSelfResult(startId);return START_NOT_STICKY}
         generation=id
         try{
             val nm=getSystemService(NotificationManager::class.java)
             if(Build.VERSION.SDK_INT>=26)nm.createNotificationChannel(NotificationChannel("mini_spp","Диагностический адаптер",NotificationManager.IMPORTANCE_LOW))
             val open=PendingIntent.getActivity(this,41,Intent(this,MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-            val stop=PendingIntent.getService(this,42,Intent(this,MiniSppForegroundService::class.java).setAction("ru.traksos.minidiagnostic.STOP_SPP"),PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+            val stop=PendingIntent.getService(this,(id and 0x7fffffffL).toInt(),Intent(this,MiniSppForegroundService::class.java).setAction("ru.traksos.minidiagnostic.STOP_SPP").putExtra("generation",id),PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
             val b=if(Build.VERSION.SDK_INT>=26)Notification.Builder(this,"mini_spp") else Notification.Builder(this)
             val notification=b.setSmallIcon(android.R.drawable.ic_dialog_info).setContentTitle("TrakSOS · Bluetooth")
-                .setContentText("Сеанс адаптера активен. ЭБУ не опрашивается.").setOngoing(true)
+                .setContentText("Подключение и удержание связи. ЭБУ не опрашивается.").setOngoing(true)
                 .setContentIntent(open).addAction(Notification.Action.Builder(android.R.drawable.ic_menu_close_clear_cancel,"Отключить",stop).build()).build()
             if(Build.VERSION.SDK_INT>=29)startForeground(4102,notification,ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE)
             else startForeground(4102,notification)
@@ -122,6 +125,11 @@ class MiniSppForegroundService:Service(){
             MiniSppSessionOwner.fail(id,"Bluetooth-служба недоступна ("+e.javaClass.simpleName+").");stopSelf()
         }
         return START_NOT_STICKY
+    }
+    override fun onTaskRemoved(rootIntent:Intent?){
+        if(MiniSppSessionOwner.state.value.generation==generation)MiniSppSessionOwner.stop(this,"TASK_REMOVED")
+        stopSelf()
+        super.onTaskRemoved(rootIntent)
     }
     override fun onDestroy(){
         handler.removeCallbacksAndMessages(null)
