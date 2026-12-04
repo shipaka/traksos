@@ -54,6 +54,7 @@ import { registerStoNightAgreementRoutes } from './http/stoNightAgreementRoutes.
 import { PublicPartnerMap } from './services/publicPartnerMap.ts';
 import { FleetService } from './services/fleet.ts';
 import { registerFleetStaffPilotRoutes } from './http/fleetStaffPilotRoutes.ts';
+import { registerPlatformStaffCabinetPilotRoutes } from './http/platformStaffCabinetPilotRoutes.ts';
 import { clientCalendar, performerCalendar } from './services/clientCalendar.ts';
 import { VehicleServiceRequests } from './services/vehicleServiceRequests.ts';
 import { PartnerFinance } from './services/partnerFinance.ts';
@@ -100,6 +101,8 @@ export interface Deps {
   stoRepairRevisionsEnabled?: boolean;
   /** Isolated PostgreSQL pilot only; no production caller enables this. */
   fleetStaffPilotEnabled?: boolean;
+  /** Explicit isolated staff pilot, never enabled by production entrypoint. */
+  platformStaffPilotEnabled?: boolean;
   /** Explicit approved policy and schema attestation; absent by default. */
   stoNightAgreement?: {schemaReady:true; policy:VersionedNightPolicy; inbox?:NightInboxOptions};
 }
@@ -193,6 +196,7 @@ export function createApp(d: Deps) {
 
   const r = new Router();
   const fleetStaffPilotEnabled=registerFleetStaffPilotRoutes(r,d.db,d.fleetStaffPilotEnabled===true,notifier);
+  const platformStaffPilotEnabled=registerPlatformStaffCabinetPilotRoutes(r,d.db,d.platformStaffPilotEnabled===true,notifier);
   const roadConnectivityRegistered=registerRoadConnectivityRoutes(r,d.db,d.roadConnectivityPolicy,now);
   const roadConnectivitySharingRegistered=roadConnectivityRegistered&&d.roadConnectivityPolicy?.shareWithPerformer===true;
   if (d.stoRepairRevisionsEnabled === true) registerStoRepairRevisionRoutes(r, d.db);
@@ -376,7 +380,7 @@ export function createApp(d: Deps) {
   // Профиль ------------------------------------------------------------------
   r.get('/api/me', true, async (c: AuthedCtx) => {
     const profile=await profiles.me(c.user);
-    return fleetStaffPilotEnabled ? {...profile,fleetStaffPilotEnabled:true} : profile;
+    return {...profile,...(fleetStaffPilotEnabled?{fleetStaffPilotEnabled:true}:{}),...(platformStaffPilotEnabled?{platformStaffPilotEnabled:true}:{})};
   });
   r.patch('/api/me', true, async (c: AuthedCtx) => {
     await profiles.updateMe(c.user.id, parse(z.object({
