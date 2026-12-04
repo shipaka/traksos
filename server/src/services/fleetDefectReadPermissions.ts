@@ -34,12 +34,22 @@ export class FleetDefectReadPermissions implements DefectOrganizationAuthorizer{
           and s.legacy_owner_id=$4 and s.vehicle_id=$5 for update of s,m`,
         [scopeId,org,hint.user_id,actor,hint.vehicle_id]);
       if(!scope)throw forbidden();
-      const current=await q.one<{id:string}>('select id from fleet_defect_read_permissions where vehicle_scope_id=$1 and owner_id=$2 and revoked_at is null for update',[scopeId,actor]);
+      const current=await q.one<{id:string;organization_period_id:string|null}>('select id,organization_period_id from fleet_defect_read_permissions where vehicle_scope_id=$1 and owner_id=$2 and revoked_at is null for update',[scopeId,actor]);
       if(enabled){
         const target=accounts.get(hint.user_id);
         if(!vehicle||scope.ended_at||scope.revoked_at||scope.invalidated_at||!active(target)||target.owner_id||target.roles.length!==1||!['client','driver'].includes(target.roles[0]))throw forbidden();
-        if(current)return {enabled:true,id:current.id};
-        const row=await q.one<{id:string}>('insert into fleet_defect_read_permissions(vehicle_scope_id,owner_id) values($1,$2) returning id',[scopeId,actor]);
+        const period=await q.one<{id:string}>(`select p.id from fleet_defect_organization_periods p
+          join fleet_organization_memberships m on m.id=p.owner_membership_id and m.organization_id=p.organization_id
+            and m.user_id=p.owner_id and m.member_role='owner' and m.ended_at is null
+          where p.organization_id=$1 and p.owner_id=$2 and p.vehicle_id=$3 and p.invalidated_at is null
+            and p.started_at<=clock_timestamp() for share of p`,[org,actor,hint.vehicle_id]);
+        if(!period)throw forbidden();
+        if(current?.organization_period_id===period.id)return {enabled:true,id:current.id};
+        if(current){
+          await q.query('update fleet_defect_read_permissions set revoked_at=greatest(clock_timestamp(),granted_at),revoked_by=$2 where id=$1',[current.id,actor]);
+          await q.query('insert into audit_log(actor_id,action,target,data) values($1,$2,$3,$4)',[actor,'fleet.defect_read_revoked',current.id,{scopeId,reason:'period_changed'}]);
+        }
+        const row=await q.one<{id:string}>('insert into fleet_defect_read_permissions(vehicle_scope_id,owner_id,organization_period_id) values($1,$2,$3) returning id',[scopeId,actor,period.id]);
         if(!row)throw Error('missing permission');
         await q.query('insert into audit_log(actor_id,action,target,data) values($1,$2,$3,$4)',[actor,'fleet.defect_read_granted',row.id,{scopeId}]);
         return {enabled:true,id:row.id};
@@ -55,14 +65,18 @@ export class FleetDefectReadPermissions implements DefectOrganizationAuthorizer{
     if(this.db.driver!=='pg'||request.actor.status!=='active')throw forbidden();
     return this.db.tx(q=>withMechanicVehicleAccess(q,request.actor.id,request.organizationId,request.vehicleId,async(tx,a)=>{
       await oneOrg(tx,a.legacyOwnerId);
-      const capability=await tx.one<{not_before:string}>(`
-        select to_char(greatest(p.granted_at,s.granted_at) at time zone 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') as not_before
+      const capability=await tx.one<{not_before:string;period_id:string}>(`
+        select ep.id as period_id,to_char(greatest(p.granted_at,s.granted_at,ep.started_at) at time zone 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') as not_before
         from fleet_defect_read_permissions p join fleet_organization_vehicle_scopes s on s.id=p.vehicle_scope_id
+        join fleet_defect_organization_periods ep on ep.id=p.organization_period_id and ep.owner_id=p.owner_id
+          and ep.organization_id=$3 and ep.vehicle_id=$4 and ep.invalidated_at is null and ep.started_at<=clock_timestamp()
+        join fleet_organization_memberships m on m.id=ep.owner_membership_id and m.organization_id=ep.organization_id
+          and m.user_id=ep.owner_id and m.member_role='owner' and m.ended_at is null
         where p.vehicle_scope_id=$1 and p.owner_id=$2 and p.revoked_at is null
-        for share of p,s`,[a.vehicleScopeId,a.legacyOwnerId]);
+        for share of p,s,ep`,[a.vehicleScopeId,a.legacyOwnerId,a.organizationId,a.vehicle.id]);
       if(!capability)throw forbidden();
       return read(tx,{actorId:a.actorId,organizationId:a.organizationId,vehicleId:a.vehicle.id,legacyOwnerId:a.legacyOwnerId,
-        membershipId:a.membershipId,vehicleScopeId:a.vehicleScopeId,canReadDefectSheets:true,notBefore:capability.not_before});
+        membershipId:a.membershipId,vehicleScopeId:a.vehicleScopeId,organizationPeriodId:capability.period_id,canReadDefectSheets:true,notBefore:capability.not_before});
     }));
   }
 }
