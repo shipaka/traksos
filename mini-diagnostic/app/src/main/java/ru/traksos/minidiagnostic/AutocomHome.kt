@@ -328,6 +328,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     var familyMenu by remember { mutableStateOf(false) }
     var liveInfo by remember { mutableStateOf(false) }
     var kamazReadOpen by remember { mutableStateOf(false) }
+    var kamazReferenceOpen by remember { mutableStateOf(false) }
     val supportState=mapOf("tab" to tab.name,"step" to step.name,
         "adapter" to (adapterKind?.name ?: "NONE"),"bluetooth" to bluetoothHealth.name,
         "linkOpen" to sppOpened.toString(),"busy" to busy.toString(),
@@ -627,6 +628,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             enabled=!busy && !parameterRecording && benchState.phase!=MiniBenchPhase.RUNNING){Text("К подключению")}},
         dismissButton={TextButton(onClick={connectionDetails=false}){Text("Закрыть")}})
     if(journalClearConfirm) AlertDialog(onDismissRequest={journalClearConfirm=false},title={MiniConnectionDialogTitle("Удалить журнал Autocom?")},text={Text("Все локальные записи будут удалены. Сначала сохраните файл, если он ещё нужен.")},confirmButton={TextButton(onClick={journalClearConfirm=false; val ok=runCatching{journal.clear()}.getOrDefault(false); journalCount=journal.count();journalMessage=if(ok) "Журнал очищен" else "Не удалось удалить все записи"}){Text("Удалить")}},dismissButton={TextButton(onClick={journalClearConfirm=false}){Text("Отмена")}})
+    if (kamazReferenceOpen) KamazModelReferenceDialog(family.orEmpty()) { kamazReferenceOpen=false }
     if (kamazReadOpen) KamazEngineReadDialog(onRawCapture = { kamazReadOpen = false; offlineOpen = true }, onClose = { kamazReadOpen = false })
     if (liveInfo) AlertDialog(
         onDismissRequest = { liveInfo = false },
@@ -951,6 +953,9 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                         if(kind==VehicleKind.TRUCK){
                             MiniFaultOverview(faultVehicleKey,maker?.maker,faultRevision,system=system)
                             OutlinedButton(onClick={offlineOpen=true},modifier=Modifier.fillMaxWidth()){Text("Разобрать записанные ошибки")}
+                            if(maker?.maker=="КамАЗ"){
+                                OutlinedButton(onClick={kamazReferenceOpen=true},modifier=Modifier.fillMaxWidth()){Text("КАМАЗ: справочник блоков ЭБУ")}
+                            }
                             if(maker?.maker=="КамАЗ" && system==TruckSystem.ENGINE){
                                 Button(onClick={kamazReadOpen=true},modifier=Modifier.fillMaxWidth()){Text("КамАЗ: ошибки двигателя (импорт)")}
                             }

@@ -1,0 +1,35 @@
+package ru.traksos.minidiagnostic
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+
+@Composable
+internal fun KamazModelReferenceDialog(model:String,onClose:()->Unit) {
+    var filter by remember(model){mutableStateOf("")}
+    val exact=KamazModelReference.documentedModelCandidates(model)
+    AlertDialog(onDismissRequest=onClose,title={Text("КАМАЗ · "+model+" · блоки ЭБУ")},text={
+        Column(Modifier.heightIn(max=530.dp).verticalScroll(rememberScrollState()),
+            verticalArrangement=Arrangement.spacedBy(8.dp)){
+            Text("Справочник блоков, не результат сканирования. Прямое чтение Autocom не подтверждено.")
+            if(exact.isNotEmpty()){
+                Text("Указаны в документации для модели / семейства")
+                exact.forEach{Text("• "+it)}
+            }else Text("Точная комплектация неизвестна. Сверьте шильдик ЭБУ, двигатель, год и кабель.")
+            OutlinedTextField(filter,{if(it.length<=80)filter=it},label={Text("Поиск по названию или артикулу")},singleLine=true,modifier=Modifier.fillMaxWidth())
+            Text("Общий справочник блоков КАМАЗ. Не все перечисленные блоки устанавливаются на эту машину.")
+            KamazModelReference.blockGroups.forEach{(category,items)->
+                val matches=items.filter{it.contains(filter,ignoreCase=true)||category.contains(filter,ignoreCase=true)}
+                if(matches.isNotEmpty()){
+                    Text(category,style=MaterialTheme.typography.titleSmall)
+                    matches.forEach{Text("• "+it)}
+                }
+            }
+            Text("Источник: таблица применяемости Сканматик 2.22.4, страницы 1–3. Это не список поддерживаемых нами ЭБУ.",style=MaterialTheme.typography.bodySmall)
+        }
+    },confirmButton={TextButton(onClick=onClose){Text("Закрыть")}})
+}
