@@ -53,6 +53,6 @@ export async function readFleetMechanicHistory(db:Db,actor:string,org:string,veh
     `,[vehicle,access.legacyOwnerId,access.vehicleScopeId,source,id,limit+1]);
     if(!result?.cursorValid)throw bad('invalid_cursor');
     const items=result.items.slice(0,limit),last=items[items.length-1];
-    return {items,nextCursor:result.items.length>limit?last.source+':'+last.id:null};
+    return {scopeId:access.vehicleScopeId,items,nextCursor:result.items.length>limit?last.source+':'+last.id:null};
   }));
 }

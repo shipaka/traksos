@@ -188,7 +188,7 @@ function MechanicVehicleCard({path,scopeId}:{path:string;scopeId:string}){
           <div className="row"><span>Отменено</span><b>{data.tasks.cancelled}</b></div>
           <p>Ближайший срок открытого задания: {data.tasks.nextDueOn??'Не указан'}</p>
         </div>
-        <FleetMechanicTaskPanel path={path+'/tasks'} role="mechanic"/>
+        <FleetMechanicTaskPanel path={path+'/tasks'} role="mechanic" expectedScope={scopeId} onChanged={()=>void read.reload()}/>
         <h3>Технические обращения</h3>
         <div className="card stack">
           <div className="row"><span>Заявки на сервис</span><b>{data.history.orders}</b></div>
@@ -196,7 +196,7 @@ function MechanicVehicleCard({path,scopeId}:{path:string;scopeId:string}){
           <p>Последнее обращение: {data.history.latestAt?new Date(data.history.latestAt).toLocaleString('ru-RU'):'Нет обращений'}</p>
         </div>
         <button className="btn ghost" type="button" aria-expanded={historyOpen} onClick={()=>{setHistoryOpen(!historyOpen);setHistoryAfter(null);}}>{historyOpen?'Скрыть заявки':'Заявки и техосмотры'}</button>
-        {historyOpen&&<MechanicHistory path={path+'/history'} after={historyAfter} setAfter={setHistoryAfter}/>}
+        {historyOpen&&<MechanicHistory path={path+'/history'} scopeId={scopeId} after={historyAfter} setAfter={setHistoryAfter}/>}
         <p className="note">Сроки ТО, дефектные ведомости и состояние допуска к эксплуатации в этой карточке пока недоступны. Срок задания — не срок ТО.</p>
         <button className="btn ghost" onClick={()=>void read.reload()}>Обновить карточку</button>
       </div>}
@@ -207,8 +207,8 @@ type TechnicalHistory={id:string;source:'order'|'inspection';number:number|null;
 const technicalService:Record<string,string>={electric:'Электрика',diag:'Диагностика',air:'Пневматика',autonomy:'Автономный отопитель',tyre:'Шиномонтаж',tow:'Эвакуация',consult:'Консультация',inspection:'Техосмотр',other:'Другое обращение'};
 const technicalStatus:Record<string,string>={searching:'Поиск исполнителя',accepted:'Принята',en_route:'В пути',arrived:'На месте',working:'В работе',awaiting_confirmation:'Ожидает подтверждения',awaiting_owner:'Ожидает владельца',completed:'Завершена',cancelled:'Отменена',no_performer:'Исполнитель не найден',submitted:'Подана',in_review:'На проверке',need_documents:'Ожидает документов',sent_to_partner:'Передана партнёру',rejected:'Отклонена'};
 const technicalResult:Record<string,string>={solved:'Проблема решена',cause_found:'Причина найдена',not_found:'Причина не найдена'};
-function MechanicHistory({path,after,setAfter}:{path:string;after:string|null;setAfter:(cursor:string|null)=>void}){
-  const read=useStaffRead(()=>get<{items:TechnicalHistory[];nextCursor:string|null}>(path+(after?'?after='+encodeURIComponent(after):'')),path+':'+(after??''));
+function MechanicHistory({path,scopeId,after,setAfter}:{path:string;scopeId:string;after:string|null;setAfter:(cursor:string|null)=>void}){
+  const read=useStaffRead(async()=>{const result=await get<{scopeId:string;items:TechnicalHistory[];nextCursor:string|null}>(path+(after?'?after='+encodeURIComponent(after):''));if(result.scopeId!==scopeId)throw Error('Назначение изменилось. Обновите список техники.');return result;},scopeId+':'+(after??''));
   return <section className="stack" aria-label="Технические обращения">
     <h3>История технических обращений</h3>
     {read.loading?<p role="status">Загружаем обращения…</p>:read.error?<div role="alert">{read.error}<button className="btn ghost" onClick={()=>void read.reload()}>Повторить загрузку</button></div>:read.data&&<>
