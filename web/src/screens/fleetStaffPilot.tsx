@@ -1,6 +1,7 @@
 import {useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {get,post,getToken,onEvent} from '../api.ts';
 import {StaffRefreshBoundary,useStaffRead} from './staffCabinetRefresh.tsx';
+import {FleetMechanicTaskPanel} from './fleetMechanicTaskPanel.tsx';
 
 const root='/api/fleet/staff';
 type EmployeeRole='mechanic'|'accountant';
@@ -124,8 +125,9 @@ function Owner({context,token}:{context:Context;token:string}){
         <button className="btn ghost small" disabled={busy} onClick={()=>void run('/invitations/'+i.id+'/revoke',{})}>Отозвать</button></div>)}
       <h3>Сотрудники</h3>{read.data.employees.length===0&&<p>Нет назначенных сотрудников.</p>}
       {read.data.employees.map(m=><div className="card stack" key={m.id}><b>{m.name} · {roleNames[m.role]}</b>
-        {read.data!.grants.filter(g=>g.membershipId===m.id).map(g=><div className="row" key={g.id}>
+        {read.data!.grants.filter(g=>g.membershipId===m.id).map(g=><div className="card stack" key={g.id}>
           <span>{read.data!.vehicles.find(v=>v.id===g.vehicleId)?caption(read.data!.vehicles.find(v=>v.id===g.vehicleId)!):'Назначенная техника'}</span>
+          <FleetMechanicTaskPanel path={p+'/grants/'+g.id+'/tasks'} role="owner"/>
           <button className="btn ghost small" disabled={busy} onClick={()=>void run('/grants/'+g.id+'/revoke',{})}>Снять назначение</button></div>)}
         <button className="btn ghost" disabled={busy} onClick={()=>{if(confirm('Прекратить доступ сотрудника к этому автопарку?'))void run('/members/'+m.id+'/end',{reason:'Отзыв владельцем'});}}>Прекратить доступ</button>
       </div>)}
@@ -150,11 +152,12 @@ function Mechanic({context,leave,busy}:{context:Context;leave:()=>void;busy:bool
         {read.data.vehicles.map(v=><div className="card stack" key={v.id}><b>{caption(v)}</b>
           <button className="btn ghost" type="button" aria-expanded={selected===v.id} onClick={()=>{setSelected(selected===v.id?null:v.id);setHistoryAfter(null);}}>{selected===v.id?'Скрыть заявки':'Заявки и техосмотры'}</button>
           {selected===v.id&&<MechanicHistory key={v.id} path={p+'/vehicles/'+encodeURIComponent(v.id)+'/history'} after={historyAfter} setAfter={setHistoryAfter}/>}
+          <FleetMechanicTaskPanel path={p+'/vehicles/'+encodeURIComponent(v.id)+'/tasks'} role="mechanic"/>
         </div>)}
         {after&&<button className="btn ghost" onClick={()=>setAfter(null)}>К первой странице</button>}
         {read.data.nextCursor&&<button className="btn ghost" onClick={()=>setAfter(read.data!.nextCursor)}>Следующая страница</button>}
       </>}
-    <p className="note">Доступны назначенные машины и заявки с даты текущего закрепления. Это история обращений, не подтверждение фактического ремонта, ТО или выдачи диагностической карты. Дефектные ведомости, задания и финансовые действия пока не подключены.</p>
+    <p className="note">Доступны назначенные машины и заявки с даты текущего закрепления. Это история обращений, не подтверждение фактического ремонта, ТО или выдачи диагностической карты. Внутренние задания не являются актом ремонта или допуском машины к эксплуатации. Дефектные ведомости и финансовые действия пока не подключены.</p>
     <button className="btn ghost" disabled={busy} onClick={()=>{if(confirm('Прекратить назначение в автопарке? Для возвращения потребуется новое приглашение. Обычный выход в меню не прекращает доступ.'))leave();}}>Прекратить рабочее назначение</button>
   </section>;
 }
