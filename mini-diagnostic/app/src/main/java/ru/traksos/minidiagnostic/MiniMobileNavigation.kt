@@ -165,8 +165,7 @@ internal fun MiniFunctionStatus(fn:MiniDiagnosticFunction){
 
 @Composable
 internal fun MiniHomeDashboard(enabled:Boolean,onConnect:()->Unit,onFaults:()->Unit,onReferences:()->Unit){
-    // Existing service-bay scene is the first visual candidate; a separate
-    // higher-resolution hero master is still required.
+    // Approved service-bay category scene; no claim of an exact truck model.
     Card(Modifier.fillMaxWidth(),shape=RoundedCornerShape(20.dp)){
         Box(Modifier.fillMaxWidth().height(132.dp)){
             MiniTileScene("SERVICE_HERO",Modifier.fillMaxSize().background(Color(0xFF11171E)))
@@ -175,7 +174,7 @@ internal fun MiniHomeDashboard(enabled:Boolean,onConnect:()->Unit,onFaults:()->U
     }
     Button(onClick=onConnect,enabled=enabled,modifier=Modifier.fillMaxWidth().heightIn(min=56.dp),
         colors=ButtonDefaults.buttonColors(containerColor=Color(0xFFFFAD32),contentColor=Color(0xFF15191E))){
-        Text("Подключить адаптер",fontWeight=FontWeight.Bold,style=MaterialTheme.typography.titleMedium)
+        Text("Подключение",fontWeight=FontWeight.Bold,style=MaterialTheme.typography.titleMedium)
     }
     Text("Доступно без подключения",style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.SemiBold)
     listOf(true,false).chunked(miniAdaptiveColumns()).forEach{pair->
