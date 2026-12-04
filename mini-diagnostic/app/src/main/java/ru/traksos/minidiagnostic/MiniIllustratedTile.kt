@@ -98,6 +98,8 @@ internal fun MiniIllustratedTile(label:String,title:String,description:String?=n
     val palette=MaterialTheme.colorScheme
     val resource=miniTileArtwork(art)
     val columns=miniAdaptiveColumns()
+    val fontScale=LocalDensity.current.fontScale
+    val overlayLabel=compact && fontScale<1.3f && label in setOf("DTC","ECU","EBS","REF","VCI","DATA","SCAN","REPORT")
     Column(Modifier.fillMaxWidth().fillMaxHeight().background(
         Brush.verticalGradient(listOf(palette.primaryContainer,palette.surface,palette.surface)))){
         if(resource!=null){
@@ -110,7 +112,7 @@ internal fun MiniIllustratedTile(label:String,title:String,description:String?=n
                 Box(Modifier.fillMaxWidth().height(28.dp).align(Alignment.BottomCenter)
                     .background(Brush.verticalGradient(listOf(Color.Transparent, palette.surface))))
                 MiniArtworkCue(art,Modifier.align(Alignment.TopStart).padding(8.dp))
-                if(compact && label in setOf("DTC","ECU","EBS","REF","VCI","DATA","SCAN","REPORT")){
+                if(overlayLabel){
                     Text(label,modifier=Modifier.align(Alignment.BottomEnd).padding(6.dp)
                         .background(Color(0xE51A222C),androidx.compose.foundation.shape.RoundedCornerShape(6.dp))
                         .padding(horizontal=6.dp,vertical=3.dp),
@@ -130,7 +132,7 @@ internal fun MiniIllustratedTile(label:String,title:String,description:String?=n
         Column(Modifier.fillMaxWidth().padding(start=12.dp,end=12.dp,top=6.dp,bottom=12.dp),
             horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(4.dp)){
             Text(title,style=MaterialTheme.typography.titleSmall,fontWeight=FontWeight.SemiBold,textAlign=TextAlign.Center)
-            if(resource!=null && !compact && label!=title)Text(label,style=MaterialTheme.typography.labelMedium,fontWeight=FontWeight.SemiBold,
+            if(resource!=null && (!compact || (!overlayLabel && fontScale>=1.3f)) && label!=title)Text(label,style=MaterialTheme.typography.labelMedium,fontWeight=FontWeight.SemiBold,
                 color=palette.primary,textAlign=TextAlign.Center)
             if(!description.isNullOrBlank())Text(description,style=MaterialTheme.typography.bodySmall,
                 color=palette.onSurfaceVariant,textAlign=TextAlign.Center)
