@@ -79,6 +79,7 @@ internal fun MiniExpandedFaultCard(help:MiniFaultHelp,contextLine:String?=null,
                         }
                         MiniRepairDetails(repair,materials)
                         MiniDownloadedRepairSupplement(downloadedKey,repair)
+                        if(downloadedKey==null)MiniLinkedReferenceSearch(help.code)
                         MiniFaultSection("Источники и материалы"){
                             Text(help.source?:"Точная заводская инструкция или схема для этого кода не подключена.",
                                 style=MaterialTheme.typography.bodySmall)
