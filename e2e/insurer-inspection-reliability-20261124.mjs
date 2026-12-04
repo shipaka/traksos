@@ -94,8 +94,14 @@ try{
     'Old insurer chat remained after sign in');
   await finish(C,1,'reject','offline');
   await page.getByRole('button',{name:'Повторить загрузку чатов'}).click();
-  await wait(C,3);await finish(C,2,'resolve',result([caseRow('two','INSURER-B')]));
+  await wait(C,3);await finish(C,2,'resolve',{...result([caseRow('two','INSURER-B')]),active:31,action:31,stages:{received:31}});
   await page.getByText(/INSURER-B/).waitFor();
+  await page.getByRole('button',{name:'Далее',exact:true}).click();
+  const C2=Q+'/page?view=all&page=2&q=';
+  await wait(C2,1);
+  assertion(await page.getByText(/INSURER-B/).count()===0,'Old chat page remains visible');
+  await finish(C2,0,'resolve',{...result([caseRow('older-chat','OLDER-CHAT')]),active:31,action:31,stages:{received:31},page:2});
+  await page.getByRole('link',{name:/OLDER-CHAT/}).waitFor();
 
   const q=await n(P),v=await n(V),f=await n(F);
   await page.evaluate(()=>window.__partnerSetView('cabinet'));
@@ -173,6 +179,23 @@ try{
   await wait(D,oldV2+2);
   await finish(D,oldV2+1,'resolve',{...visit('same-case','INSPECT-B'),status:'completed'});
   await page.getByText('Заявка завершена').waitFor();
+  const nextDetail='/api/insurer/inspections/another-case';
+  await page.evaluate(()=>window.__partnerSetRoute(['inspections','another-case']));
+  await wait(nextDetail,1);
+  assertion(await page.getByText('INSPECT-B').count()===0,'Previous detail visible during route switch');
+  await finish(nextDetail,0,'reject','Назначенный техосмотр не найден');
+  await page.getByText(/Не удалось загрузить техосмотр/).waitFor();
+  const beforeList=await n(V);
+  await page.evaluate(()=>window.__partnerSetRoute(['inspections']));
+  await wait(V,beforeList+1);
+  await finish(V,beforeList,'resolve',{...result([visit('new-active','ACTIVE-PLATE')]),active:1,history:105,completed:105,stages:{}});
+  await page.getByText('ACTIVE-PLATE',{exact:false}).waitFor();
+  await page.getByRole('button',{name:'История техосмотров'}).click();
+  const HV='/api/insurer/inspections/page?view=history&page=1&q=';
+  await wait(HV,1);
+  await finish(HV,0,'resolve',{...result([{...visit('older-inspection','OLD-PLATE'),status:'completed'}]),active:1,action:1,history:105,completed:105,stages:{}});
+  await page.getByText('Страница 1 из 4 · Всего: 105').waitFor();
+  await page.getByText('OLD-PLATE',{exact:false}).waitFor();
   assertion(errors.length===0,'React exceptions: '+errors.join('; '));
   console.log('PASS: insurer finance/queues/chat isolation and actual inspector checklist');
 }finally{await browser.close();}
