@@ -25,15 +25,11 @@ fun TruckVendorDtcDialog(onClose:()->Unit) {
         TruckBulletinDialog { bulletinOpen=false }
         return
     }
-    AlertDialog(onDismissRequest=onClose,title={Text("Справочник конкретного блока")},text={
-        Column(Modifier.heightIn(max=530.dp).verticalScroll(rememberScrollState()),
-            verticalArrangement=Arrangement.spacedBy(8.dp)) {
+    MiniReferenceScreen("Справочник конкретного блока",onClose){
             Text("Выбирайте семейство только по маркировке и документации. Справочник не устанавливает личность ЭБУ.")
             OutlinedButton(onClick={bulletinOpen=true},modifier=Modifier.fillMaxWidth()) { Text("Коды из сервисных бюллетеней") }
-            TruckVendorFamily.entries.forEach { option ->
-                OutlinedButton(onClick={family=option;spn="";fmi="";sid=""},modifier=Modifier.fillMaxWidth()) {
-                    Text((if(selected==option) "✓ " else "")+option.title)
-                }
+            MiniReferenceFamilyPicker(TruckVendorFamily.entries,selected,{it.title}){option->
+                if(family!=option){family=option;spn="";fmi="";sid=""}
             }
             if(selected!=null) {
                 Text(selected.scope)
@@ -43,12 +39,18 @@ fun TruckVendorDtcDialog(onClose:()->Unit) {
                     label={Text("SID из исходного отчёта")},singleLine=true)
                 if(ready) {
                     val hit=TruckVendorDtcCatalog.lookup(selected,n!!,m!!,if(needsSid)s else null)
-                    Text(hit?.description ?: "Точного сочетания нет в справочнике.")
-                    if(hit!=null) Text("Справочное описание; не подтверждённая причина неисправности.")
+                    val downloadKey=MiniRepairKey.truck(selected,n!!,m!!,if(needsSid)s else null)
+                    if(hit==null){Text("Точного сочетания нет во встроенном справочнике.");MiniDownloadedRepairSupplement(downloadKey,null)}
+                    else {
+                        val base=MiniFaultPresentation.j1939(n!!,m!!)
+                        MiniExpandedFaultCard(base.copy(title=selected.title,meaning=hit.description,
+                            plain="Это описание из выбранного справочника. Проверьте точную модель и ревизию блока; код не доказывает причину поломки.",
+                            source=selected.scope+" Источник: "+selected.source,status="Ручной поиск · статус не установлен"),
+                            repair=MiniFullRepairCatalog.truck(selected,n!!,m!!,if(needsSid)s else null),downloadedKey=downloadKey)
+                    }
                 } else Text("Введите полный код; не угадывайте недостающие поля.")
                 Text("Источник: "+selected.source,style=MaterialTheme.typography.bodySmall)
             }
             Text("Для тормозов и пневмоподвески требуется проверка специалистом. Никаких команд ЭБУ, очистки или активации.")
-        }
-    },confirmButton={TextButton(onClick=onClose){Text("Закрыть")}})
+    }
 }

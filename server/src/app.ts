@@ -21,6 +21,8 @@ import { ReferralService } from './services/referral.ts';
 import { financeGuide, type FinanceRole } from './domain/economicsGuide.ts';
 import { techBaseAudience, techBaseForRoles } from './domain/techbase.ts';
 import { registerTechBaseDtcRoutes } from './http/techBaseDtcRoutes.ts';
+import { registerMiniRepairReviewRoutes } from './http/miniRepairReviewRoutes.ts';
+import { registerMiniRepairDownloadRoutes } from './http/miniRepairDownloadRoutes.ts';
 import { ProfilesService } from './services/profiles.ts';
 import { OrdersService } from './services/orders.ts';
 import { OrderPhotosService } from './services/orderPhotos.ts';
@@ -79,6 +81,7 @@ import { validStages, type VerifiedRoadEta } from './domain/progressiveSos.ts';
 import { config, isProd } from './config.ts';
 import { registerMiniResearch } from './services/miniResearch.ts';
 import { registerMiniSubscriptions } from './services/miniSubscriptions.ts';
+import { registerMiniFounderActivation } from './services/miniFounderActivation.ts';
 
 import { registerRoadConnectivityRoutes } from './http/roadConnectivityRoutes.ts';
 import type { ConnectivityPolicy } from './services/roadConnectivityNotes.ts';
@@ -198,6 +201,7 @@ export function createApp(d: Deps) {
   if(stoNightAgreement)registerStoNightAgreementRoutes(r,{enabled:true,service:stoNightAgreement});
   registerMiniResearch(r,d.db);
   registerMiniSubscriptions(r,d.db);
+  registerMiniFounderActivation(r,d.db,process.env,()=>config.sandboxInstance);
   // Public network coverage is opt-in, stationary-only and actually verified.
   // All existing entries default to private; no current mobile performer GPS.
   r.get('/api/public/partner-map', false, () => publicPartnerMap.list());
@@ -218,6 +222,8 @@ export function createApp(d: Deps) {
     return { audiences: allowed, documents: techBaseForRoles(c.user.roles, requested ?? undefined) };
   });
   registerTechBaseDtcRoutes(r,d.db);
+  registerMiniRepairReviewRoutes(r);
+  registerMiniRepairDownloadRoutes(r,process.env,()=>config.sandboxInstance);
   const staff = ['admin', 'moderator'];
   const performerRoles = ['master', 'tow', 'service'];
 

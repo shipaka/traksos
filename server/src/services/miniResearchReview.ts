@@ -37,7 +37,7 @@ export function groupFromEvent(event:Record<string,unknown>):GroupKey{
 export const groupFilters=z.object({
   status:reviewStatus.or(z.literal('ALL')).default('ALL'),
   vehicle:z.enum(['ALL','TRUCK','TRAILER']).default('ALL'),
-  reason:z.enum(['ALL','UNKNOWN_CODE','MEMORY_UNAVAILABLE','UNKNOWN_ECU','NO_DICTIONARY']).default('ALL'),
+  reason:z.enum(['ALL','UNKNOWN_CODE','MEMORY_UNAVAILABLE','UNKNOWN_ECU','NO_DICTIONARY','INVALID_CAPTURE','NO_OBSERVATION']).default('ALL'),
   search:z.string().trim().max(80).refine(v=>!/[\u0000-\u001f\u007f]/.test(v)).default(''),
   sort:z.enum(['RECENT','REPEATED','OLDEST']).default('RECENT'),
   page:z.coerce.number().int().min(0).max(10000).default(0)

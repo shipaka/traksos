@@ -1,0 +1,4 @@
+# Developer information and settings UI — 2026-12-04
+Added Settings > Application > About developer. Uses the same GET /api/legal endpoint as SiteFooter (web/src/main.tsx) and administrator legal settings (server/src/services/settings.ts). The public fields are labelled as platform operator, not asserted developer personal identity. No credentials sent; HTTPS only, bounded response, no redirects; cached last successful result with offline notice and explicit refresh. Empty published fields are not invented. Existing server route needs no schema change.
+Additional UI: scrollable account dialog, common progress line on account/release/history, explicit empty state in cloud history. UI uses previous shared theme.
+Validation still required: Android build, tests for API fields and offline behaviour, actual server response, hardware display and signed upgrade. No live server request or device preview performed.

@@ -18,7 +18,12 @@ object MiniReportHistory {
         format:AutocomRecordedFormat,origin:MiniCaptureOrigin,input:String,source:String):MiniRecordedReport {
         require(id.matches(Regex("[A-Za-z0-9-]{1,64}")) && now>=0)
         require(route.kind==kind && format in AutocomRecordedRouter.formats(route))
-        val r=AutocomRecordedRouter.review(kind,route,format,input,source)
+        return fromResult(id,now,kind,route,format,origin,AutocomRecordedRouter.review(kind,route,format,input,source))
+    }
+    fun fromResult(id:String,now:Long,kind:VehicleKind,route:AutocomRecordedRoute,
+        format:AutocomRecordedFormat,origin:MiniCaptureOrigin,r:AutocomRecordedResult):MiniRecordedReport {
+        require(id.matches(Regex("[A-Za-z0-9-]{1,64}")) && now>=0)
+        require(route.kind==kind && format in AutocomRecordedRouter.formats(route))
         return MiniRecordedReport(id,now,kind,route,format,origin,r.outcome,
             r.details.take(DETAIL_LIMIT).map { it.take(LINE_LIMIT) },
             r.details.size>DETAIL_LIMIT || r.details.any { it.length>LINE_LIMIT })

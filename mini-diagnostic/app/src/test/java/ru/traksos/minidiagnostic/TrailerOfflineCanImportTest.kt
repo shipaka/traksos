@@ -4,7 +4,7 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class TrailerOfflineCanImportTest {
-    private val routes=listOf(AutocomRecordedRoute.TRAILER_FRONT,AutocomRecordedRoute.TRAILER_DIRECT)
+    private val routes=listOf(AutocomRecordedRoute.TRAILER_FRONT,AutocomRecordedRoute.TRAILER_DIRECT,AutocomRecordedRoute.TRAILER_SIDE)
     private val formats=listOf(AutocomRecordedFormat.UDS_ISOTP,AutocomRecordedFormat.CAN_ENVELOPE_UDS,AutocomRecordedFormat.CAN_WINDOW_UDS)
     private fun hex(r:MiniCanRecord)=MiniCanEnvelope.encode(r).joinToString(""){String.format(java.util.Locale.ROOT,"%02X",it.toInt() and 255)}
     private val sample=MiniCanRecord(1,10,0x7E8,false,listOf(7,0x59,2,255,0x12,0x34,0x56,1))
@@ -30,7 +30,7 @@ class TrailerOfflineCanImportTest {
     }
     @Test fun routeAddressAndLossGuards(){
         for(format in formats){
-            for(route in listOf(AutocomRecordedRoute.TRAILER_SIDE,AutocomRecordedRoute.TRAILER_UNKNOWN))
+            for(route in listOf(AutocomRecordedRoute.TRAILER_UNKNOWN))
                 assertEquals(AutocomRecordedOutcome.REJECTED,AutocomRecordedRouter.review(VehicleKind.TRAILER,route,format,input(format),"7E8").outcome)
             for(route in routes){
                 assertEquals(AutocomRecordedOutcome.REJECTED,AutocomRecordedRouter.review(VehicleKind.TRAILER,route,format,input(format),"").outcome)

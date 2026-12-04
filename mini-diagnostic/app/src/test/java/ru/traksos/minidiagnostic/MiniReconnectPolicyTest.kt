@@ -1,0 +1,56 @@
+package ru.traksos.minidiagnostic
+
+import org.junit.Assert.*
+import org.junit.Test
+
+class MiniReconnectPolicyTest {
+    @Test fun boundedBackoff(){
+        var r=MiniReconnectPolicy()
+        var now=1000L
+        for((i,wait) in listOf(2000L,4000L,8000L).withIndex()){
+            r=r.afterFailure(now)
+            assertEquals(now+wait,r.dueMs!!)
+            assertFalse(r.ready(now+wait-1,MiniBluetoothHealth.READY,true,false,true))
+            assertTrue(r.ready(now+wait,MiniBluetoothHealth.READY,true,false,true))
+            r=r.begin()
+            assertEquals(i+1,r.attempt)
+            now+=wait
+        }
+        assertNull(r.afterFailure(now).dueMs)
+    }
+    @Test fun noRetryWhenBusyBackgroundOrUnpaired(){
+        val r=MiniReconnectPolicy().afterFailure(0)
+        assertFalse(r.ready(3000,MiniBluetoothHealth.READY,false,false,true))
+        assertFalse(r.ready(3000,MiniBluetoothHealth.READY,true,true,true))
+        assertFalse(r.ready(3000,MiniBluetoothHealth.READY,true,false,false))
+        assertFalse(r.ready(3000,MiniBluetoothHealth.OFF,true,false,true))
+        assertFalse(r.ready(3000,MiniBluetoothHealth.PERMISSION_REQUIRED,true,false,true))
+        assertFalse(r.ready(3000,MiniBluetoothHealth.PAIRING_LOST,true,false,true))
+        assertTrue(r.ready(3000,MiniBluetoothHealth.READY,true,false,true))
+    }
+    @Test fun demoLossHasBoundedRecovery(){
+        assertEquals(MiniSampleQuality.AVAILABLE,MiniParameterContinuity.demoQuality(0,null))
+        assertEquals(MiniSampleQuality.LINK_LOST,MiniParameterContinuity.demoQuality(1000,1000))
+        assertEquals(MiniSampleQuality.RECONNECTING,MiniParameterContinuity.demoQuality(3000,1000))
+        assertEquals(MiniSampleQuality.AVAILABLE,MiniParameterContinuity.demoQuality(6000,1000))
+    }
+    @Test fun visualZeroNeverBecomesRecordedSensorZero(){
+        val channel=MiniParameterCatalog.graphs(TruckSystem.ENGINE).first().channels.first()
+        val r=MiniParameterRecorder(MiniParameterOrigin.DEMO,TruckSystem.ENGINE,listOf(channel),10)
+        assertTrue(r.accept(0,10000,mapOf(channel.id to 850.0)))
+        assertTrue(r.accept(1000,11000,mapOf(channel.id to 850.0),MiniSampleQuality.LINK_LOST))
+        assertTrue(r.accept(2000,12000,emptyMap(),MiniSampleQuality.RECONNECTING))
+        assertTrue(r.accept(3000,13000,mapOf(channel.id to 0.0)))
+        assertTrue(r.accept(4000,14000,mapOf(channel.id to 900.0)))
+        val report=r.finish(5000)
+        assertEquals(5,report.samples.size)
+        assertNull(report.samples[1].values[channel.id])
+        assertEquals(0.0,MiniParameterContinuity.plotValue(report.samples[1],channel.id)!!,0.0)
+        assertEquals(0.0,report.samples[3].values[channel.id]!!,0.0)
+        assertEquals(900.0,report.samples[4].values[channel.id]!!,0.0)
+        val csv=MiniParameterCsv.encode(report)
+        assertTrue(csv.contains("\"LINK_LOST\";\"\""))
+        assertTrue(csv.contains("\"RECONNECTING\";\"\""))
+        assertTrue(csv.contains("\"AVAILABLE\";\"0.0000\""))
+    }
+}

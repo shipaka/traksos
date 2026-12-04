@@ -19,7 +19,9 @@ class SecurityPolicyTest(unittest.TestCase):
         expected = {"android.permission.INTERNET", "android.permission.ACCESS_NETWORK_STATE",
                     "android.permission.ACCESS_COARSE_LOCATION", "android.permission.ACCESS_FINE_LOCATION",
                     "android.permission.BLUETOOTH", "android.permission.BLUETOOTH_ADMIN",
-                    "android.permission.BLUETOOTH_SCAN", "android.permission.BLUETOOTH_CONNECT"}
+                    "android.permission.BLUETOOTH_SCAN", "android.permission.BLUETOOTH_CONNECT",
+                    # Runtime opt-in for the pilot APK release notification, not an ECU permission.
+                    "android.permission.POST_NOTIFICATIONS"}
         self.assertEqual(expected, permissions)
         for permission in manifest.findall("uses-permission"):
             if permission.attrib[ANDROID+"name"] in {"android.permission.BLUETOOTH",

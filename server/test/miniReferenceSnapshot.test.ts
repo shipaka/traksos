@@ -49,3 +49,39 @@ test('legacy trailer independent fields never become combined DTCs',()=>{
   assert.deepEqual(index.lookup(type.family,type.format,'07'),type);
   assert.equal(index.lookup(component.family,'display_reference','001/07'),undefined);
 });
+
+const repair={scope:'Точная редакция',location:'Датчик',checks:['Сверить руководство'],
+  measurements:['1500–2500 Ом'],wiring:'Контакты только выбранного исполнения',originalPageReviewed:true,
+  materials:[{title:'Оригинальная схема',url:'https://example.com/manual.pdf#page=20'}]};
+test('schema 2 preserves structured repair and null gaps without conflating family',()=>{
+  const bytes=encode([{...row,repair},{...other,repair:null}],{schema:2});
+  const result=parseMiniReferenceSnapshot(bytes);
+  const index=createMiniReferenceIndex(result);
+  assert.equal(result.schema,2);
+  assert.deepEqual(index.lookup(row.family,row.format,row.code)?.repair,repair);
+  assert.equal(index.lookup(other.family,other.format,other.code)?.repair,null);
+  assert.ok(Object.isFrozen(result.rows[0].repair?.materials));
+  assert.ok(Object.isFrozen(result.rows[0].repair?.checks));
+  assert.ok(Object.isFrozen(result.rows[0].repair?.materials[0]));
+});
+test('schema 2 rejects incomplete or unsafe repair objects and partial references',()=>{
+  for(const bad of [
+    {...repair,originalPageReviewed:'yes'}, {...repair,checks:[]},
+    {...repair,measurements:Array(33).fill('x')}, {...repair,wiring:42},
+    {...repair,materials:[{title:'x',url:'http://example.com'}]},
+    {...repair,materials:[repair.materials[0],repair.materials[0]]},
+    {...repair,secret:'not allowed'},
+  ]) assert.throws(()=>parseMiniReferenceSnapshot(encode([{...row,repair:bad}],{schema:2})));
+  for(const format of ['display_component_only','display_fault_type_only','display_reference_partial','spn_component_only','observed_report_mid_code','observed_autocom_report_code']){
+    assert.throws(()=>parseMiniReferenceSnapshot(encode([{...row,format,repair}],{schema:2})),/partial/);
+  }
+  assert.throws(()=>parseMiniReferenceSnapshot(encode([{...row,repair}],{schema:1})));
+  assert.throws(()=>parseMiniReferenceSnapshot(encode([row],{schema:2})));
+});
+
+test('observed Autocom code remains a scoped reference without repair',()=>{
+  const observed={...row,family:'bulletin:DAF_XF105_AUTOCOM_EBS',format:'observed_autocom_report_code',repair:null};
+  const index=createMiniReferenceIndex(parseMiniReferenceSnapshot(encode([observed],{schema:2})));
+  assert.deepEqual(index.lookup(observed.family,observed.format,observed.code),observed);
+  assert.equal(index.lookup(observed.family,'literal',observed.code),undefined);
+});

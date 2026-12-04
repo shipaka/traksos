@@ -30,9 +30,9 @@ class MiniGapBatchTest {
     }
     @Test fun capacityFailureIsAtomic(){
         val r=keys(listOf(a,b))
-        val existing=(0 until 99).map{MiniGapEntry(r[0].copy(part="P"+it),1,1)}
+        val existing=(0 until (MiniGapQueue.LIMIT-1)).map{MiniGapEntry(r[0].copy(part="P"+it),1,1)}
         assertNull(MiniGapQueue.addBatch(existing,r,2))
-        assertEquals(99,existing.size)
+        assertEquals(MiniGapQueue.LIMIT-1,existing.size)
         assertTrue(existing.all{it.occurrences==1})
         assertNotNull(MiniGapQueue.addBatch(existing,listOf(r[0]),2))
         assertNull(MiniGapQueue.addBatch(existing,listOf(r[0].copy(token="bad")),2))

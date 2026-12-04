@@ -1,0 +1,85 @@
+package ru.traksos.minidiagnostic
+
+import java.io.ByteArrayOutputStream
+import java.io.File
+import org.junit.Assert.*
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+
+class AutocomLocalJournalTest {
+    @Rule @JvmField val folder=TemporaryFolder()
+    private fun export(j:AutocomLocalJournal)=ByteArrayOutputStream().also{j.exportTo(it)}.toString("UTF-8")
+    @Test fun unknownAndFragmentedBytesSurviveReopen() {
+        val dir=folder.newFolder()
+        val j=AutocomLocalJournal(dir)
+        var time=100L
+        val s=j.begin("identity",123456L){time}
+        s.bytes("TX_ATTEMPT",byteArrayOf(42,50,48,65,13))
+        time+=4
+        s.event("TX_OK")
+        time+=10
+        s.bytes("RX",byteArrayOf(0,127,-1))
+        s.bytes("RX",byteArrayOf(13))
+        assertTrue(j.end(s,"FAILED","Unknown reply"))
+        val reopened=AutocomLocalJournal(dir)
+        assertEquals(1,reopened.count())
+        val text=export(reopened)
+        assertTrue(text.contains("START UTC_EPOCH_MS=123456 MODE=identity"))
+        assertTrue(text.contains("0 TX_ATTEMPT 2A 32 30 41 0D"))
+        assertTrue(text.contains("4 EVENT TX_OK"))
+        assertTrue(text.contains("14 RX 00 7F FF"))
+        assertTrue(text.contains("14 RX 0D"))
+        assertTrue(text.contains("END FAILED Unknown reply"))
+    }
+    @Test fun cancelledSessionCannotBeAppended() {
+        val j=AutocomLocalJournal(folder.newFolder())
+        val s=j.begin("passive",10){0L}
+        s.bytes("RX",byteArrayOf(1))
+        assertTrue(j.end(s,"CANCELLED"))
+        assertTrue(runCatching{s.bytes("RX",byteArrayOf(2))}.isFailure)
+        assertTrue(export(j).contains("END CANCELLED"))
+    }
+    @Test fun interruptedSessionIsNotInventedSuccessful() {
+        val dir=folder.newFolder()
+        val j=AutocomLocalJournal(dir)
+        j.begin("identity",10){0L}.bytes("RX",byteArrayOf(7))
+        val restored=AutocomLocalJournal(dir)
+        val text=export(restored)
+        assertTrue(text.contains("RX 07"))
+        assertFalse(text.contains(" END "))
+    }
+    @Test fun noSilentRotationAndExplicitClear() {
+        val dir=folder.newFolder()
+        val j=AutocomLocalJournal(dir)
+        repeat(AutocomLocalJournal.MAX_SESSIONS) {
+            assertTrue(j.end(j.begin("link",it.toLong()){0L},"FAILED"))
+        }
+        assertTrue(runCatching{j.begin("link",0){0L}}.isFailure)
+        assertEquals(50,j.count())
+        assertTrue(j.clear())
+        assertEquals(0,j.count())
+    }
+    @Test fun failedExportDoesNotDeleteLocalData() {
+        val j=AutocomLocalJournal(folder.newFolder())
+        assertTrue(j.end(j.begin("link",0){0L},"SPP_CONNECTED"))
+        val broken=object:java.io.OutputStream(){override fun write(b:Int){throw java.io.IOException()}}
+        assertTrue(runCatching{j.exportTo(broken)}.isFailure)
+        assertEquals(1,j.count())
+        assertTrue(export(j).contains("END SPP_CONNECTED"))
+    }
+    @Test fun exportAndDeletionAreBlockedDuringSession() {
+        val j=AutocomLocalJournal(folder.newFolder())
+        val s=j.begin("link",0){0L}
+        assertTrue(runCatching{export(j)}.isFailure)
+        assertTrue(runCatching{j.clear()}.isFailure)
+        assertTrue(j.end(s,"CANCELLED"))
+    }
+    @Test fun limitIsReportedNotSilentlyTruncated() {
+        val j=AutocomLocalJournal(folder.newFolder())
+        val s=j.begin("passive",0){0L}
+        assertTrue(runCatching{repeat(30){s.bytes("RX",ByteArray(4096))}}.isFailure)
+        assertFalse(j.end(s,"FAILED","limit"))
+        assertTrue(export(j).contains("END FAILED limit"))
+    }
+}

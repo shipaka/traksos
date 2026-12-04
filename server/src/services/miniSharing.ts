@@ -1,16 +1,20 @@
 import {randomUUID} from 'node:crypto';
 import {z} from 'zod';
+import {miniDiagnosticEvidence,validOfflineEvidence,faultCodeKey} from '../domain/miniDiagnosticEvidence.ts';
 import type {Db} from '../db/index.ts';
 import {bad,conflict,forbidden,notFound,parse,type Router,type AuthedCtx} from '../http/router.ts';
 
-export const shareSelection=z.object({indices:z.array(z.number().int().min(0).max(2047)).min(1).max(100)}).strict()
+export const shareSelection=z.object({indices:z.array(z.number().int().min(0).max(2047)).min(1).max(100),includeFaults:z.boolean().optional()}).strict()
   .refine(v=>new Set(v.indices).size===v.indices.length,'Duplicate detail indices');
-type PrivatePayload={observedAt:number,vehicle:string,maker:string,model:string,blockLabel:string,part:string,format:string,outcome:string,kind:string,details:string[]};
+type PrivatePayload={observedAt:number,vehicle:string,maker:string,model:string,blockLabel:string,part:string,format:string,outcome:string,kind:string,details:string[],diagnosticEvidence?:unknown};
 // Explicit allowlist. No source account, key, location, identifiers or raw capture.
-export function sharedSummary(p:PrivatePayload,indices:number[]){
+export function sharedSummary(p:PrivatePayload,indices:number[],includeFaults=false){
   if(!Array.isArray(p.details)||indices.some(i=>i<0||i>=p.details.length||typeof p.details[i]!=='string'))throw bad('mini_share_indices');
+  const decoded=includeFaults?miniDiagnosticEvidence.safeParse(p.diagnosticEvidence):null;
+  if(includeFaults&&(!decoded?.success||!validOfflineEvidence(decoded.data,p.observedAt,p.format)))throw bad('mini_share_faults');
+  const faults=decoded?.success?decoded.data.events.flatMap(e=>e.kind==='READ'?e.faults.map(f=>({code:faultCodeKey(f.code),status:f.status,ecuOccurrence:f.ecuOccurrence??null})):[]):undefined;
   const summary={observedAt:p.observedAt,vehicle:p.vehicle,maker:p.maker,model:p.model,blockLabel:p.blockLabel,
-    part:p.part,format:p.format,outcome:p.outcome,kind:p.kind,details:indices.map(i=>p.details[i])};
+    part:p.part,format:p.format,outcome:p.outcome,kind:p.kind,details:indices.map(i=>p.details[i]),...(includeFaults?{faults,source:'MANUAL_IMPORT'}:{})};
   if(Buffer.byteLength(JSON.stringify(summary),'utf8')>100000)throw bad('mini_share_size');
   return summary;
 }
@@ -33,9 +37,10 @@ export function registerMiniSharing(r:Router,db:Db,enabled:()=>boolean){
         and o.status in ('accepted','en_route','arrived','working','awaiting_confirmation','completed')
         for share of o`,[report.diagnostic_order_id,c.user.id]);
       if(!order||order.client_id===c.user.id)throw forbidden('Заявка недоступна');
-      const summary=sharedSummary(report.payload,selection.indices);
+      const summary=sharedSummary(report.payload,selection.indices,selection.includeFaults===true);
       const asset=sharedAsset(report.payload.vehicle,order);
       // A stale or inconsistent order reference must not disclose another owner's asset.
+      if(asset.vehicleId&&!await q.one('select id from vehicles where owner_id::text=$1 and id::text=$2',[order.client_id,asset.vehicleId]))asset.vehicleId=null;
       if(asset.trailerId&&!await q.one('select id from garage_trailers where owner_id=$1 and id=$2',[order.client_id,asset.trailerId]))asset.trailerId=null;
       const old=await q.one<{id:string,same:boolean}>(`select id,(recipient_id=$3 and order_id=$4 and summary=$5::jsonb) as same
         from mini_shared_reports where sender_id=$1 and report_id=$2`,[c.user.id,id,order.client_id,order.id,JSON.stringify(summary)]);
