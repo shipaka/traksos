@@ -145,8 +145,16 @@ try{
   await finish('GET',cases,2,'reject','network offline after switch');
   await page.getByRole('button',{name:'Повторить загрузку заявок'}).click();
   await wait('GET',cases,4);
-  await finish('GET',cases,3,'resolve',queue([record('case-B','PRIVATE-B-TRUCK')]));
+  await finish('GET',cases,3,'resolve',{...queue([record('case-B','PRIVATE-B-TRUCK')]),history:61,completed:61});
   await page.getByText(/PRIVATE-B-TRUCK/).waitFor();
+  await page.getByText('Страница 1 из 3').waitFor();
+  await page.getByRole('button',{name:'Далее',exact:true}).click();
+  const cases2='/api/admin/vehicle-service-requests/page?view=all&page=2&q=&kind=insurance';
+  await wait('GET',cases2,1);
+  expect(await page.getByText(/PRIVATE-B-TRUCK/).count()===0,'Stale page remains visible');
+  await finish('GET',cases2,0,'resolve',{...queue([record('case-older','OLDER-ADMIN-TRUCK')]),history:61,completed:61,page:2});
+  await page.getByText('Страница 2 из 3').waitFor();
+  await page.getByText(/OLDER-ADMIN-TRUCK/).waitFor();
 
   // Manual bank audit on a real React component with a synthetic booking.
   await page.evaluate(()=>window.__setFinanceView('bank'));

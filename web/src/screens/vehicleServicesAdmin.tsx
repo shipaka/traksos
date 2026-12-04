@@ -153,7 +153,7 @@ export function VehicleServicesQueue() {
       <button type="button" className="btn ghost small" onClick={list.reload}>
         Повторить загрузку заявок
       </button>
-    </div> : rows.length === 0 ? <div className="empty">По выбранным условиям заявок нет</div> : rows.map((r: any) =>
+    </div> : rows.length === 0 ? <div className="empty">{!search.trim()&&view==='all'?'Заявок в этом направлении пока нет':'По выбранным условиям заявок нет'}</div> : rows.map((r: any) =>
       <div className="card" key={r.id}>
         <div className="between"><b>{r.kind === 'insurance' ? 'Страхование' : 'Техосмотр'} · {r.brand} {r.model ?? ''}</b><span className="pill">{labels[r.status] ?? r.status}</span></div>
         <span className="note">{r.plate ?? 'Без номера'} · {fmtTime(r.created_at)}</span>

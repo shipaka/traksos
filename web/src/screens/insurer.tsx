@@ -400,7 +400,8 @@ export function InsurerCabinet({inspectionOnly=false}:{inspectionOnly?:boolean}=
              <button type="button" className="btn ghost small" disabled={page>=pages} onClick={()=>setPage(p=>p+1)}>Далее</button>
              {page>pages&&<button type="button" className="btn ghost small" onClick={()=>setPage(pages)}>К последней странице</button>}
            </div>
-          {!visible.length && <div className="empty">{filter==='action'?'Нет заявок, требующих действий. Новые обращения появятся здесь.':filter==='active'?'Нет заявок в работе.':'По выбранным фильтрам заявок нет.'}</div>}
+          {queue!.active+queue!.history===0&&!search.trim()&&<InsurerEmptyState onRefresh={requests.reload}/>}
+           {!visible.length && (queue!.active+queue!.history>0||!!search.trim()) && <div className="empty">{filter==='action'?'Нет заявок, требующих действий. Новые обращения появятся здесь.':filter==='active'?'Нет заявок в работе.':'По выбранным фильтрам заявок нет.'}</div>}
           <div className="web-insurance-grid">
           {visible.map((r) => {
             const state=insurancePresentation(r.insurance_stage,r.status,'partner');
