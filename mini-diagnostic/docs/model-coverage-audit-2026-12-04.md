@@ -6,7 +6,7 @@ Input: pinned server/data/vehiclesdb_2026_11_11.json and vehiclesdb_truck_eviden
 
 - 1334 selectable truck model/family/registration labels, 120 makes after combining the existing selector, #510, new OEM supplement and the registry.
 - 109 selected catalogue model/family names from 7 trailer manufacturers. No trailer data in VehiclesDB import. Not a complete global trailer catalogue.
-- 45 truck positions with at least one linked named reference, scoped code manual or observed report; 1289 without a direct link in this first index. This is not a count of all available DTC or ECU configurations.
+- 74 truck positions with at least one linked named reference, scoped code manual or observed report; 1260 without a direct link in this first index. This is not a count of all available DTC or ECU configurations.
 - All physical diagnostic routes remain unverified; no automatic addresses, relays, PIDs, pinout or transmission added.
 
 The TSV lists every selector row and the initial coverage snapshot, including gaps. It counts only exact model/family links in TruckFamilyReferenceCatalog, #510 Kamaz candidates, specifically scoped DAF XF105 / Renault Premium reports, plus explicitly scoped Mercedes GS/EPS (Actros/Axor/Atego), DAF CF65/75/85 EBS2, Volvo VN MID140 and International Cummins bulletins. The latter are observations, not complete manufacturer dictionaries. Manufacturer-wide references, generic J1939, shared vendor DTC and parameter graph catalogues are **not** counted as model-specific. 'not_indexed' = needs review/linkage, not proof of absence. Parameters, wiring, connectors and illustrations are not exhaustively audited. Update this snapshot as references are added; the Android dialog computes current reference counts from existing catalogues.
@@ -34,22 +34,26 @@ Catalogues contain photos; images are not copied or licensed by this work. Physi
 
 The model TSV includes nine separate columns for named reference counts by system; additional Kamaz candidates remain separately counted, not assigned to a guessed system. Trailer module TSV lists 38 research targets; 17 have an explicitly linked display-code edition and 21 lack that association. This does not mean they have no independent manual: e.g. Knorr G2 has separate examples and preliminary editions not linked by ReferenceSelection. Review applicability before adding links. No physical route verified.
 
+## R2 — named component expansion
+
+90 new factual named references on 35 model labels, 29 previously unlinked. OEM engine options remain powertrain-family references; third-party ECU names are candidates scoped to the stated variant. No DTC, PID, pinout or I/O is inferred. Source ledger is in model-reference-r2-2026-12-04.md.
+
 ## Brand summary (truck labels / with named or scoped evidence)
 
 | Manufacturer | Labels | Linked | Unlinked |
 |---|---:|---:|---:|
-| Mercedes-Benz | 227 | 3 | 224 |
-| Scania | 214 | 1 | 213 |
-| Volvo | 90 | 4 | 86 |
-| DAF | 63 | 8 | 55 |
+| Mercedes-Benz | 227 | 5 | 222 |
+| Scania | 214 | 5 | 209 |
+| Volvo | 90 | 10 | 80 |
+| DAF | 63 | 13 | 50 |
 | КамАЗ | 57 | 7 | 50 |
 | IVECO | 48 | 2 | 46 |
 | Kenworth | 44 | 0 | 44 |
 | Isuzu | 43 | 1 | 42 |
 | Ford | 41 | 0 | 41 |
-| MAN | 40 | 2 | 38 |
+| MAN | 40 | 5 | 35 |
 | Chevrolet | 39 | 0 | 39 |
-| Renault Trucks | 38 | 1 | 37 |
+| Renault Trucks | 38 | 10 | 28 |
 | Hino | 19 | 1 | 18 |
 | Fiat | 18 | 0 | 18 |
 | Dodge | 16 | 0 | 16 |
