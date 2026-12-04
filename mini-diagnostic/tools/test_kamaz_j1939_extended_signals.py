@@ -66,8 +66,26 @@ class ExtendedSignalsTests(unittest.TestCase):
         self.assertIn("DPF", v["component"])
         self.assertFalse(v["oem_confirmed"])
 
+    def test_egr_air_flow(self):
+        v = values(frame(61450, "E803D007FFFFFFFF"))
+        self.assertAlmostEqual(v[2659]["value"], 50)
+        self.assertAlmostEqual(v[132]["value"], 100)
+        self.assertIsNone(v[5257]["value"])
+
+    def test_fan(self):
+        v = values(frame(65213, "7DFF803EFFFFFFFF"))
+        self.assertEqual(v[975]["value"], 50)
+        self.assertEqual(v[1639]["value"], 2000)
+
+    def test_park_not_numeric_gear(self):
+        v = values(frame(61445, "FBE803FBFFFFFFFF"))
+        self.assertEqual(v[524]["label"], "P")
+        self.assertEqual(v[523]["status"], "enumerated")
+        self.assertIsNone(v[523]["value"])
+        self.assertEqual(v[526]["value"], 1)
+
     def test_catalog(self):
-        self.assertEqual(len(SIGNALS), 72)
+        self.assertEqual(len(SIGNALS), 95)
         self.assertEqual(len({s.spn for s in SIGNALS}), len(SIGNALS))
         self.assertEqual(set(GUIDANCE), {s.spn for s in SIGNALS})
 
