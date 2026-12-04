@@ -41,27 +41,7 @@ jobs:
             echo published=true >> "$GITHUB_OUTPUT"
           else
             gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID/jobs?filter=latest&per_page=100" --jq '.jobs[] | [.name,.conclusion] | @tsv' > "$RUNNER_TEMP/image-jobs.tsv"
-            if grep -Fxq     timeout-minutes: 20
-    steps:
-      - name: Checkout exactly the published candidate source
-        uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
-          persist-credentials: false
-      - name: Log in to GHCR using Actions token (no user PAT)
-        uses: docker/login-action@v3
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-      - name: Verify image in a disposable and isolated sandbox
-        shell: bash
-        env:
-          RELEASE_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
-        run: |
-          set -Eeuo pipefail
-          bash deploy/automation/ci-sandbox-image-check.sh "$RELEASE_SHA"
-image\tsuccess' "$RUNNER_TEMP/image-jobs.tsv"; then
+            if grep -Fxq $'image\tsuccess' "$RUNNER_TEMP/image-jobs.tsv"; then
               echo published=true >> "$GITHUB_OUTPUT"
             else
               echo published=false >> "$GITHUB_OUTPUT"
