@@ -13,6 +13,7 @@ from kamaz_parameter_guidance import interpret, profile_signal_note, PROFILES
 from kamaz_j1939_dtc import decode_dm_payload
 from kamaz_j1939_bam import BamAssembler
 from kamaz_j1939_extended_signals import EXTRA_SIGNALS, wheel_speeds
+from kamaz_abit_m240_reference import PROFILE as M240_DTC_PROFILE, lookup as lookup_m240
 
 
 @dataclass(frozen=True)
@@ -135,6 +136,20 @@ def decode_record(record, *, profile=None, regime=None, ecu_profile=None):
     return result
 
 
+def enrich_m240(result, *, bus, expected_bus, expected_source):
+    """Bind documented lookup to an explicit capture channel and ECU address."""
+    if (expected_bus is None or expected_source is None or
+            bus != expected_bus or result.get("source") != expected_source or
+            result.get("complete") is not True):
+        return result
+    for fault in result.get("faults", []):
+        if fault.get("cm") == 0:
+            fault["oem_reference"] = lookup_m240(
+                profile=M240_DTC_PROFILE, source_bound=True,
+                spn=fault["spn"], fmi=fault["fmi"])
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("jsonl", type=Path)
@@ -144,7 +159,16 @@ def main():
                         "stable_operating", "running"),
                         help="Confirm actual conditions for every frame in this capture")
     parser.add_argument("--verified-ecu-profile", choices=("abit_m240",))
+    parser.add_argument("--m240-aec-07-05-119-bus",
+                        help="Operator-confirmed exact M240 reference revision and bus")
+    parser.add_argument("--m240-aec-07-05-119-source", type=lambda x: int(x, 0),
+                        help="Operator-confirmed source address on that bus")
     args = parser.parse_args()
+    if ((args.m240_aec_07_05_119_bus is None) !=
+            (args.m240_aec_07_05_119_source is None)):
+        parser.error("M240 reference requires both bus and source")
+    if args.m240_aec_07_05_119_source is not None and not 0 <= args.m240_aec_07_05_119_source <= 253:
+        parser.error("invalid M240 source address")
     if bool(args.verified_engine_profile) != bool(args.verified_regime):
         parser.error("engine profile and measurement regime must be provided together")
     assembler = BamAssembler()
@@ -158,6 +182,10 @@ def main():
                     regime=args.verified_regime, ecu_profile=args.verified_ecu_profile)
             except (ValueError, KeyError, TypeError, AttributeError) as exc:
                 result = {"error": str(exc)}
+            if "error" not in result and isinstance(record, dict):
+                enrich_m240(result, bus=record.get("bus"),
+                    expected_bus=args.m240_aec_07_05_119_bus,
+                    expected_source=args.m240_aec_07_05_119_source)
             print(json.dumps({"line": index, **result}, ensure_ascii=False))
             if "error" in result or not isinstance(record, dict):
                 # An undecodable record can conceal dropped TP packets.
@@ -179,6 +207,9 @@ def main():
                 events = assembler.finish() + [{"transport_state": "invalid_record",
                                                  "complete": False, "error": str(exc)}]
             for event in events:
+                enrich_m240(event, bus=event.get("bus"),
+                    expected_bus=args.m240_aec_07_05_119_bus,
+                    expected_source=args.m240_aec_07_05_119_source)
                 print(json.dumps({"line": index, **event}, ensure_ascii=False))
     for event in assembler.finish():
         print(json.dumps(event, ensure_ascii=False))
