@@ -47,10 +47,11 @@ fun MiniAccountDialog(onClose:()->Unit){
                     Text("Ожидают отправки: "+count,style=MaterialTheme.typography.bodyMedium)
                 }
             }
-            Text("Вход в кабинет по ключу подписки",fontWeight=FontWeight.SemiBold)
+            if(!linked){
+            Text("Вход по ключу подписки",fontWeight=FontWeight.SemiBold)
             Text("Это отдельный 64-символьный ключ кабинета, не персональный код активации телефона.",style=MaterialTheme.typography.bodySmall)
             OutlinedTextField(key,{if(it.length<=64)key=it},label={Text("Ключ подписки")},singleLine=true,visualTransformation=PasswordVisualTransformation(),enabled=!busy,modifier=Modifier.fillMaxWidth())
-            Button(enabled=!busy&&key.length==64,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp),onClick={
+            Button(enabled=!busy&&key.matches(Regex("[0-9a-f]{64}")),modifier=Modifier.fillMaxWidth().heightIn(min=48.dp),onClick={
                 busy=true;scope.launch{
                     try{
                         val ok=withContext(Dispatchers.IO){MiniPrivateHistory.activate(context,key.trim())}
@@ -61,6 +62,7 @@ fun MiniAccountDialog(onClose:()->Unit){
                     finally{busy=false;count=MiniPrivateHistory.pending(context)}
                 }
             }){Text("Войти по ключу")}
+            }else{
             OutlinedButton(enabled=linked&&!busy,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp),onClick={
                 MiniPrivateHistory.schedule(context);count=MiniPrivateHistory.pending(context);expiry=MiniPrivateHistory.expiry(context)
                 message="Синхронизация запрошена"
@@ -69,6 +71,7 @@ fun MiniAccountDialog(onClose:()->Unit){
                 if(MiniPrivateHistory.unlink(context)){linked=false;expiry=0;message="Кабинет отключён"}
                 else message="Сначала отправьте накопленные отчёты"
             }){Text("Отключить кабинет")}
+            }
             if(busy)MiniLoadingLine()
             if(message.isNotEmpty())Text(message,style=MaterialTheme.typography.bodySmall)
         }
