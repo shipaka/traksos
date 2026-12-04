@@ -64,7 +64,11 @@ internal fun MiniCloudHistoryDialog(onClose:()->Unit){
                     OutlinedButton(onClick={load(scope)},enabled=!busy,modifier=Modifier.fillMaxWidth()){Text(label)}
                 }
                 choices.forEach{item->
-                    OutlinedButton(onClick={open(item)},enabled=!busy,modifier=Modifier.fillMaxWidth()){Text(item.label.ifBlank{"Техника без названия"})}
+                    OutlinedCard(onClick={open(item)},enabled=!busy,modifier=Modifier.fillMaxWidth()){
+                        MiniIllustratedTile(when(item.scope){"trailerId"->"ПРИЦЕП";"orderId"->"ЗАЯВКА";else->"ГРУЗОВИК"},
+                            item.label.ifBlank{"Техника без названия"},"Открыть сохранённые отчёты",
+                            art=when(item.scope){"trailerId"->"TRAILER";"orderId"->"HISTORY";else->"TRUCK"})
+                    }
                 }
             }
             if(busy)MiniLoadingLine()

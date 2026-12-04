@@ -627,7 +627,14 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         Text("История",style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
         Text("Сохранённые отчёты, параметры и записи адаптера.",style=MaterialTheme.typography.bodyMedium,color=MaterialTheme.colorScheme.onSurfaceVariant)
          Text("Подтверждённых сеансов ЭБУ пока нет.",style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
-        OutlinedButton(onClick={cloudHistoryOpen=true},enabled=!busy,modifier=Modifier.fillMaxWidth()){Text("История диагностики в TrakSOS")}
+        OutlinedCard(onClick={cloudHistoryOpen=true},enabled=!busy,modifier=Modifier.fillMaxWidth()){
+            Column(Modifier.fillMaxWidth().padding(16.dp),verticalArrangement=Arrangement.spacedBy(6.dp)){
+                Text("Моя техника",style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.Bold)
+                Text("Сохранённые отчёты в кабинете TrakSOS",style=MaterialTheme.typography.bodyMedium)
+                Text("Открыть историю ›",color=MaterialTheme.colorScheme.primary,style=MaterialTheme.typography.labelLarge)
+            }
+        }
+        Text("Записи параметров",style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.SemiBold)
         if(cloudHistoryOpen)MiniCloudHistoryDialog{cloudHistoryOpen=false}
         MiniParameterHistory()
         TextButton(onClick={technicalHistory=!technicalHistory},enabled=!busy&&!journalExporting){
@@ -661,13 +668,12 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         OutlinedButton(onClick={gapsOpen=true},enabled=!busy,modifier=Modifier.fillMaxWidth()){Text("Журнал неизвестных ответов")}
         OutlinedButton(onClick={routeReviewOpen=true},enabled=!busy,modifier=Modifier.fillMaxWidth()){Text("Разбор записи по маршруту")}
         }
+        Text("Демонстрационные данные",style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.SemiBold)
         OutlinedButton(onClick={demo=true},enabled=!busy,modifier=Modifier.fillMaxWidth()){Text("История и демо прицепов")}
         }
         if(tab==MiniMobileTab.SETTINGS){
         Text("Настройки",style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
-        Text("Справочники и данные",style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.SemiBold)
-         MiniOfflineKnowledgePanel()
-        MiniRepairDownloadPanel(enabled=!busy&&!parameterRecording)
+        Text("Подключение",style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.SemiBold)
         OutlinedButton(onClick={tab=MiniMobileTab.DIAGNOSTICS;step=MiniMobileStep.ADAPTER},enabled=!busy,modifier=Modifier.fillMaxWidth()){Text("Адаптер и Bluetooth")}
         if(adapterKind==MiniAdapterKind.AUTOCOM){
         TextButton(onClick = { advanced = !advanced }, enabled = !busy) {
@@ -693,6 +699,10 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             }
         }
         }
+        HorizontalDivider()
+        Text("Справочники и данные",style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.SemiBold)
+        MiniOfflineKnowledgePanel()
+        MiniRepairDownloadPanel(enabled=!busy&&!parameterRecording)
         HorizontalDivider()
         Text("Приложение",style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.SemiBold)
         OutlinedButton(onClick={miniAccountOpen=true},enabled=!busy,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text("Подписка и личный кабинет")}
