@@ -4,6 +4,11 @@ import android.content.Intent
 import android.net.Uri
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -32,13 +37,19 @@ internal fun MiniExpandedFaultCard(help:MiniFaultHelp,contextLine:String?=null,
                 Text(if(expanded)"⌃" else "⌄",color=MaterialTheme.colorScheme.primary,
                     style=MaterialTheme.typography.titleLarge)
             }
-            Text(help.status,color=if(active)MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
-                style=MaterialTheme.typography.labelMedium)
+            Surface(shape=RoundedCornerShape(8.dp),
+                color=if(active)MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.surfaceVariant){
+                Text(help.status,modifier=Modifier.padding(horizontal=9.dp,vertical=5.dp),
+                    color=if(active)MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                    style=MaterialTheme.typography.labelMedium)
+            }
             if(contextLine!=null)Text(contextLine,style=MaterialTheme.typography.bodySmall)
             Text(help.meaning,style=MaterialTheme.typography.bodyMedium)
             Text(if(expanded)"Свернуть подробности" else "Подробнее · что это значит",color=MaterialTheme.colorScheme.primary,
                 style=MaterialTheme.typography.labelMedium)
-            AnimatedVisibility(visible=expanded){
+            AnimatedVisibility(visible=expanded,
+                enter=expandVertically(tween(260))+fadeIn(tween(180,delayMillis=50)),
+                exit=shrinkVertically(tween(200))+fadeOut(tween(150))){
                 Column(verticalArrangement=Arrangement.spacedBy(9.dp)){
                     HorizontalDivider()
                     image()

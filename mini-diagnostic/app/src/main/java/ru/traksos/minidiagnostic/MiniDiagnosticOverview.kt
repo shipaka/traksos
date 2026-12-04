@@ -74,15 +74,26 @@ internal fun MiniFaultOverview(vehicleKey:String,maker:String?,revision:Int,repo
     }
     if(failure){Text("Не удалось прочитать локальный журнал. Состояние неисправностей неизвестно.",color=MaterialTheme.colorScheme.error);return}
     val faults=loaded
-    if(faults==null){LinearProgressIndicator(Modifier.fillMaxWidth());return}
+    if(faults==null){MiniLoadingLine();return}
     Card(Modifier.fillMaxWidth()){
         Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(6.dp)){
             Text("Сохранённые ручные наблюдения · J1939",fontWeight=FontWeight.Bold)
-            Text("Кодов: "+faults.size+" · активных в последнем наблюдении: "+faults.count{it.lastActive})
+            Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(12.dp)){
+                Column(Modifier.weight(1f)){
+                    Text(faults.size.toString(),style=MaterialTheme.typography.headlineMedium,fontWeight=FontWeight.Bold)
+                    Text("Кодов в журнале",style=MaterialTheme.typography.labelMedium)
+                }
+                Column(Modifier.weight(1f)){
+                    val active=faults.count{it.lastActive}
+                    Text(active.toString(),style=MaterialTheme.typography.headlineMedium,fontWeight=FontWeight.Bold,
+                        color=if(active>0)MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface)
+                    Text("Активных при последнем чтении",style=MaterialTheme.typography.labelMedium)
+                }
+            }
             Text("Сводка по доступным записям локального журнала (до 20). Даты — время сохранения наблюдений на телефоне, не время возникновения ошибки в ЭБУ.")
         }
     }
-    if(faults.isEmpty()){Text("Нет сохранённых наблюдений по этой машине.");return}
+    if(faults.isEmpty()){MiniEmptyState("Записей пока нет","Нет сохранённых наблюдений по этой машине. Это не подтверждает отсутствие неисправностей.");return}
     if(report){
         val lines=faults.groupBy{it.key.system}.map{(block,items)->
             MiniOemBlockLabels.display(maker,block)+": "+items.size+" кодов, "+items.count{it.lastActive}+" активных при последнем чтении"
@@ -108,6 +119,7 @@ internal fun MiniFaultOverview(vehicleKey:String,maker:String?,revision:Int,repo
     }
     FilterChip(selected=activeOnly,onClick={activeOnly=!activeOnly},label={Text("Только активные в последнем наблюдении")})
     val visible=faults.filter{(filter==null || it.key.system==filter)&&(!activeOnly||it.lastActive)}
+    if(visible.isEmpty())MiniEmptyState("Нет совпадений","Измените фильтр, чтобы посмотреть другие сохранённые коды.")
     visible.drop(page*20).take(20).forEach{fault->
         key(fault.key){
             val help=MiniFaultPresentation.j1939(fault.key.spn,fault.key.fmi,fault.key.system,

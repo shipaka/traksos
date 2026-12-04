@@ -1,0 +1,3 @@
+# Interior UI pass — 2026-12-04
+Added vehicle selection illustrations as crisp resolution-independent Compose Canvas symbols (not vehicle photos), persistent selected style, equal-height tiles, diagnostic step indication, distinct engine/transmission/brake/suspension icons, saved-code counters, informative empty/filter states, animated fault expansion, clearer graph empty and no-live states.
+Preserved offline semantics, safety flags and actual diagnostic operations. Remaining: distinct icons for all other ECU types, high-resolution approved artwork, device screenshots/video, animation scale and three-button/gesture validation. Build and visual acceptance pending.

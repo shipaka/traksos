@@ -69,11 +69,14 @@ private fun MiniParameterPlot(graph:MiniParameterGraph,samples:List<MiniParamete
     val lossColor=MaterialTheme.colorScheme.error
     Card(Modifier.fillMaxWidth()){
         Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
-            Text(graph.title,fontWeight=FontWeight.Bold)
-            Text("Единица: "+graph.channels.first().unit,style=MaterialTheme.typography.labelMedium)
+            Text(graph.title,style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.Bold)
+            Text("Единица: "+graph.channels.first().unit,style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.onSurfaceVariant)
             if(numbers.isEmpty()){
                 Box(Modifier.fillMaxWidth().height(104.dp),contentAlignment=Alignment.Center){
-                    Text("Нет показаний",color=MaterialTheme.colorScheme.onSurfaceVariant)
+                    Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(6.dp)){
+                        Text("Нет показаний",fontWeight=FontWeight.SemiBold,color=MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text("Нет доступных отсчётов",style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
                 }
             } else {
                 Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(6.dp)){
@@ -264,7 +267,7 @@ internal fun MiniParameterWorkspace(system:TruckSystem,onDemoChange:(Boolean)->U
     if(system==TruckSystem.ENGINE){
         OutlinedButton(onClick={canImportOpen=true},enabled=recording==null,modifier=Modifier.fillMaxWidth()){Text("Разобрать параметры из CAN-записи")}
     }
-    Text("Живые данные недоступны: профиль обмена CDP+ ещё не подтверждён.",color=MaterialTheme.colorScheme.primary)
+    MiniEmptyState("Нет связи с ЭБУ","Живые данные недоступны: профиль обмена CDP+ ещё не подтверждён. Демо и импорт не являются живым опросом.")
     if(graphs.isEmpty()){
         Text("Для этой системы каталог параметров ещё не подготовлен. Неизвестные значения не подставляются.")
         return

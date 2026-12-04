@@ -555,6 +555,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             },onHistory={tab=MiniMobileTab.HISTORY},onSettings={tab=MiniMobileTab.SETTINGS})
             MiniPilotUpdatePanel(enabled=!busy&&!parameterRecording)
         }
+        if(tab==MiniMobileTab.DIAGNOSTICS)MiniStepHeader(step)
         if(tab==MiniMobileTab.DIAGNOSTICS && step!=MiniMobileStep.ADAPTER){
             TextButton(onClick={previousStep()},enabled=!busy && !parameterRecording){Text("‹ Назад")}
         }
@@ -685,13 +686,8 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         }
         if(tab==MiniMobileTab.DIAGNOSTICS && step==MiniMobileStep.VEHICLE){
         Text("Выберите технику",style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            VehicleKind.entries.forEach { option ->
-                OutlinedButton(onClick = { kind = option; maker = null; family = null; system=TruckSystem.UNKNOWN; vehicleAlias="" },
-                    modifier = Modifier.weight(1f), enabled = !busy) {
-                    Text((if (kind == option) "✓ " else "") + option.title)
-                }
-            }
+        MiniVehicleTiles(kind,!busy){option->
+            if(kind!=option){kind=option;maker=null;family=null;system=TruckSystem.UNKNOWN;vehicleAlias=""}
         }
         if (kind == VehicleKind.TRUCK) {
             Text("Марка грузовика")
@@ -721,8 +717,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             }
             OutlinedTextField(vehicleAlias,{if(it.length<=48 && it.none{c->c.isISOControl()||c=='|'})vehicleAlias=it},singleLine=true,label={Text("Локальный ID машины (не VIN)")},modifier=Modifier.fillMaxWidth())
             Text("Для общей истории используйте отдельное обозначение каждой машины, например Тягач 1. Не вводите госномер или VIN.",style=MaterialTheme.typography.bodySmall)
-            Text("Выбор модели не подтверждает совместимость. Профили ЭБУ ещё проверяются.")
-            Text("После выбора модели откроется список систем.")
+            Text("Список систем справочный. Совместимость с ЭБУ пока не подтверждена.",style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
         } else {
             Text("ISO 7638 — через проверенный интерфейс ISO 11992; боковой / прямой разъём — только по подтверждённому профилю выбранного адаптера.")
             OutlinedButton(onClick = { demo = true }, enabled = !busy, modifier = Modifier.fillMaxWidth()) {

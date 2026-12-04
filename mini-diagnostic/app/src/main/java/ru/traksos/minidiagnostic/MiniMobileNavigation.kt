@@ -136,9 +136,9 @@ private fun MiniFunctionIcon(fn:MiniDiagnosticFunction){
 @Composable
 internal fun MiniFunctionTiles(onSelect:(MiniDiagnosticFunction)->Unit){
     MiniDiagnosticFunction.entries.chunked(2).forEach { pair ->
-        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(10.dp)) {
+        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min),horizontalArrangement=Arrangement.spacedBy(10.dp)) {
             pair.forEach { fn ->
-                OutlinedCard(onClick={onSelect(fn)},modifier=Modifier.weight(1f).heightIn(min=152.dp)) {
+                OutlinedCard(onClick={onSelect(fn)},modifier=Modifier.weight(1f).heightIn(min=152.dp).fillMaxHeight()) {
                     Column(Modifier.fillMaxWidth().padding(12.dp),verticalArrangement=Arrangement.spacedBy(6.dp)){
                         MiniFunctionIcon(fn)
                         Text(fn.title,fontWeight=FontWeight.Bold)
@@ -196,9 +196,9 @@ internal fun MiniHomeDashboard(vehicle:String?,onDiagnostics:()->Unit,onArea:(Mi
     }
     Text("Рабочие разделы",style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.SemiBold)
     MiniDiagnosticArea.entries.chunked(2).forEach{pair->
-        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(10.dp)){
+        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min),horizontalArrangement=Arrangement.spacedBy(10.dp)){
             pair.forEach{area->
-                OutlinedCard(onClick={onArea(area)},modifier=Modifier.weight(1f).heightIn(min=126.dp)){
+                OutlinedCard(onClick={onArea(area)},modifier=Modifier.weight(1f).heightIn(min=126.dp).fillMaxHeight()){
                     Column(Modifier.padding(14.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
                         MiniFunctionIcon(when(area){
                             MiniDiagnosticArea.GENERAL -> MiniDiagnosticFunction.ERRORS
@@ -243,12 +243,11 @@ internal fun MiniHomeDashboard(vehicle:String?,onDiagnostics:()->Unit,onArea:(Mi
 @Composable
 internal fun MiniSystemTiles(kind:VehicleKind,maker:String?,enabled:Boolean,onSelect:(TruckSystem)->Unit){
     MiniMobileFlow.systems(kind).chunked(2).forEach{pair->
-        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(10.dp)){
+        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min),horizontalArrangement=Arrangement.spacedBy(10.dp)){
             pair.forEach{system->
-                OutlinedCard(onClick={onSelect(system)},enabled=enabled,modifier=Modifier.weight(1f).heightIn(min=104.dp)){
+                OutlinedCard(onClick={onSelect(system)},enabled=enabled,modifier=Modifier.weight(1f).heightIn(min=104.dp).fillMaxHeight()){
                     Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(6.dp)){
-                        MiniFunctionIcon(if(system==TruckSystem.ENGINE || system==TruckSystem.TRANSMISSION)
-                            MiniDiagnosticFunction.PARAMETERS else MiniDiagnosticFunction.IDENTITY)
+                        MiniSystemSymbol(system)
                         Text(system.title,fontWeight=FontWeight.Bold)
                         MiniOemBlockLabels.hint(maker,system)?.let{Text(it,style=MaterialTheme.typography.bodySmall)}
                     }
@@ -268,5 +267,25 @@ internal fun MiniProbeActivity(opened:Boolean){
         MiniLoadingLine()
         Text(if(opened) "Проверка транспорта · ЭБУ не опрашивается" else "Ожидаем ответ Bluetooth",
             style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+@Composable
+private fun MiniSystemSymbol(system:TruckSystem){
+    val color=MaterialTheme.colorScheme.primary
+    Box(Modifier.size(44.dp).background(MaterialTheme.colorScheme.primaryContainer,RoundedCornerShape(12.dp)),contentAlignment=Alignment.Center){
+        Canvas(Modifier.size(30.dp)){
+            val sw=2.dp.toPx()
+            fun p(x:Float,y:Float)=Offset(size.width*x,size.height*y)
+            fun line(x:Float,y:Float,a:Float,b:Float)=drawLine(color,p(x,y),p(a,b),sw)
+            fun rect(x:Float,y:Float,w:Float,h:Float)=drawRoundRect(color,p(x,y),Size(size.width*w,size.height*h),androidx.compose.ui.geometry.CornerRadius(2.dp.toPx()),style=Stroke(sw))
+            when(system){
+                TruckSystem.ENGINE -> {rect(.20f,.30f,.58f,.44f);line(.36f,.20f,.64f,.20f);line(.50f,.20f,.50f,.30f);line(.08f,.40f,.20f,.40f);line(.78f,.48f,.93f,.48f);line(.93f,.48f,.93f,.72f)}
+                TruckSystem.TRANSMISSION -> {rect(.18f,.12f,.64f,.76f);line(.34f,.28f,.34f,.72f);line(.66f,.28f,.66f,.72f);line(.34f,.5f,.66f,.5f)}
+                TruckSystem.BRAKES -> {drawCircle(color,size.width*.36f,style=Stroke(sw));drawCircle(color,size.width*.12f,style=Stroke(sw));rect(.71f,.27f,.19f,.46f)}
+                TruckSystem.SUSPENSION -> {line(.17f,.17f,.83f,.17f);line(.17f,.83f,.83f,.83f);val pts=listOf(p(.5f,.17f),p(.28f,.30f),p(.72f,.42f),p(.28f,.55f),p(.72f,.67f),p(.5f,.83f));pts.zipWithNext().forEach{(a,b)->drawLine(color,a,b,sw)}}
+                else -> {rect(.23f,.23f,.54f,.54f);rect(.39f,.39f,.22f,.22f);for(v in listOf(.33f,.5f,.67f)){line(v,.1f,v,.23f);line(v,.77f,v,.9f);line(.1f,v,.23f,v);line(.77f,v,.9f,v)}}
+            }
+        }
     }
 }
