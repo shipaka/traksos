@@ -16,8 +16,8 @@ test('performer GPS events stop reaching the historical driver after reassignmen
     assert.ok(qr);
     ok(await t.api('POST', '/api/qr/' + qr + '/join', {}, driver.token));
     const order = await t.db.one<{id: string}>(`
-      insert into orders(client_id,created_by,performer_id,vehicle_id,service,zone_id,status)
-      values($1,$2,$3,$4,'electric','spb','accepted') returning id`,
+      insert into orders(client_id,created_by,performer_id,vehicle_id,service,zone_id,status,accepted_at)
+      values($1,$2,$3,$4,'electric','spb','accepted',now() - interval '1 minute') returning id`,
       [owner.id, driver.id, worker.id, a.id]);
     assert.ok(order);
     const ownerEvents: any[] = [];
@@ -37,11 +37,23 @@ test('performer GPS events stop reaching the historical driver after reassignmen
     assert.equal(first.lat,point.lat);
     assert.equal(first.lng,point.lng);
     assert.deepEqual(gps(driverEvents)[0],first);
+    const activeView = ok(await t.api('GET', '/api/orders/'+order.id,undefined,owner.token));
+    assert.equal(Number(activeView.performer.lat),point.lat);
+    assert.equal(Number(activeView.performer.lng),point.lng);
     ok(await t.api('POST', `/api/vehicles/${b.id}/driver`, { phone: '+79996567902' }, owner.token));
     assert.equal((await t.db.one<{owner_id: string}>('select owner_id from users where id=$1', [driver.id]))?.owner_id, owner.id);
     assert.notEqual(ok(await t.api('POST', '/api/performer/location', point, worker.token)).accepted, false);
     assert.equal(gps(ownerEvents).length, 2, 'owner still receives current GPS');
     assert.equal(gps(driverEvents).length, 1, 'historical driver with an open socket receives no further GPS');
+    // Keep order history intact while denying the worker's later profile location.
+    await t.db.query("update orders set status='completed' where id=$1",[order.id]);
+    await t.api('POST','/api/performer/location',point,worker.token);
+    assert.equal(gps(ownerEvents).length,2,'completed order must not receive new GPS');
+    const history=ok(await t.api('GET','/api/orders/'+order.id,undefined,owner.token));
+    assert.equal(history.performer.id,worker.id);
+    assert.equal(history.performer.lat,null);
+    assert.equal(history.performer.lng,null);
+    assert.equal(history.performer.location_at,null);
   } finally {
     await t.close();
   }
