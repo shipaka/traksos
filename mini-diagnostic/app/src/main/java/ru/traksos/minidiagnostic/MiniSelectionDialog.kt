@@ -1,8 +1,8 @@
 package ru.traksos.minidiagnostic
 
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -27,9 +27,9 @@ internal fun <T> MiniSelectionDialog(title:String,items:List<T>,selected:T?,
                 Text("Найдено: "+visible.size+" из "+items.size,style=MaterialTheme.typography.labelMedium,
                     color=MaterialTheme.colorScheme.onSurfaceVariant)
                 if(visible.isEmpty())MiniEmptyState("Нет совпадений","Измените поисковый запрос.")
-                Column(Modifier.heightIn(max=300.dp).verticalScroll(rememberScrollState()),
+                LazyColumn(Modifier.heightIn(max=300.dp),
                     verticalArrangement=Arrangement.spacedBy(6.dp)){
-                    visible.forEach{item->
+                    items(visible){item->
                         val active=item==selected
                         OutlinedCard(onClick={onSelect(item)},modifier=Modifier.fillMaxWidth(),
                             border=androidx.compose.foundation.BorderStroke(if(active)2.dp else 1.dp,

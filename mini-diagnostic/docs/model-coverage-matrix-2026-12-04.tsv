@@ -1,0 +1,1444 @@
+kind	maker	model	linked_ecu_names	linked_powertrain_families	manufacturer_only_refs	code_observations	parameters	connector	wiring_illustrations	live_autocom	coverage
+truck	Volvo	FH	0	1	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference
+truck	Volvo	FM	0	1	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference
+truck	Volvo	FMX	0	1	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference
+truck	Volvo	FL	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Volvo	FE	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Volvo	330	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Volvo	8X4	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Volvo	B10	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Volvo	B10M	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Volvo	B10M-4X2-75T	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Volvo	B12M	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Volvo	B57	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Volvo	B57-60	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Volvo	B58	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Volvo	B6FA	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Volvo	B9M	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Volvo	C03	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Volvo	Co	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Volvo	F10	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Volvo	F12	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Volvo	F16	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Volvo	F408	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Volvo	F6	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Volvo	F610	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Volvo	F611	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Volvo	F612	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Volvo	F613	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Volvo	F614	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Volvo	F616	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Volvo	F7	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Volvo	F85	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Volvo	F86	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Volvo	F88	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Volvo	F89	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Volvo	Fb	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Volvo	FB88	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Volvo	Fee	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Volvo	FH12	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Volvo	FH16	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Volvo	FL10	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Volvo	FL12	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Volvo	FL408	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Volvo	FL6	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Volvo	FL608	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Volvo	FL611	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Volvo	FL612	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Volvo	FL614	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Volvo	FL616	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Volvo	FL7	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Volvo	FM10	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Volvo	FM104	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Volvo	FM11	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Volvo	FM12	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Volvo	FM13	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Volvo	FM62R	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Volvo	FM64	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Volvo	FM64R	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Volvo	FM7	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Volvo	FM9	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Volvo	Fmfh	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Volvo	Fs	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Volvo	L-37505	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Volvo	L-48546-A	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Volvo	L46506	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Volvo	L46507	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Volvo	L48507	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Volvo	L48546	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Volvo	Metago	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Volvo	N10	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Volvo	N12	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Volvo	N7	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Volvo	N84	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Volvo	N86	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Volvo	N88	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Volvo	Nb	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Volvo	NB88	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Volvo	Nh	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Volvo	Nl	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Volvo	NL10	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Volvo	NL12	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Volvo	TGB	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Volvo	Titan	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Volvo	Tl	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Volvo	VHD	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Volvo	VM	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Volvo	VMX	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Volvo	VN	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Volvo	VNL	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Volvo	Vtj	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Volvo	X Cat	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	MAN	TGX	0	1	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference
+truck	MAN	TGS	0	1	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference
+truck	MAN	TGM	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	MAN	TGL	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	MAN	TGA	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	MAN	12	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	MAN	12.170F	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	MAN	18	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	MAN	18ML	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	MAN	28	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	MAN	415	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	MAN	735	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	MAN	8.150-F	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	MAN	Etgs	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	MAN	Etgx	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	MAN	F2000	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	MAN	G90	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	MAN	H21	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	MAN	H25	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	MAN	H36	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	MAN	H39	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	MAN	HN19F	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	MAN	Jf	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	MAN	L20	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	MAN	L200	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	MAN	L2000	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	MAN	L77	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	MAN	Le	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	MAN	LE12	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	MAN	LE14	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	MAN	LE220	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	MAN	LE8	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	MAN	M2000	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	MAN	M32	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	MAN	Mkd	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	MAN	N14	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	MAN	N16	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	MAN	Tg	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	MAN	TG460A	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	MAN	Tge	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	R	0	1	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference
+truck	Scania	S	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	G	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	P	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	L	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	4 series	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	110	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	111	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	112	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	113	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	113H	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	114	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	124	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	140	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	141	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	142	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	143	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	143H	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	144	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	164	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	450	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	460	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	480	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	490	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	4X2	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	500	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	56	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	580	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	590	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	80	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	81	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	82	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	85	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	92	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	92H	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	93	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	94	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	94G	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	Bf	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	Citytrans	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	Distribox	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	G Series	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	G280	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	G320	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	G340	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	G350	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	G360	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	G370	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	G400	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	G400B	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	G400E	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	G400LB6X2	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	G410	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	G420	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	G440	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	G450	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	G460	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	G480	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	G490	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	G500	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	G520	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	G540	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	G560	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	G730	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	G82ML.4X2	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	K113	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	L110	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	L110S	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	L280	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	L320	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	L340	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	L36	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	L360	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	L50	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	L80	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	L80S	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	L80S54	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	L81	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	L81S50	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	L85	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	La	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	Lb	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	LB111	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	LB141S	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	Lbfs	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	Lbs	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	LS	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	LS110	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	LS110S	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	LS111S	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	LS140S	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	LS141S	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	Lt	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	N321	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	N331	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	P.g.r-Serien	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	P112	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	P113	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	P113M	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	P114	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	P124	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	P210E	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	P220	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	P230	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	P250	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	P270	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	P270E	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	P280	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	P310	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	P320	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	P320B	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	P340	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	P350	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	P360	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	P360B	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	P370	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	P380	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	P390	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	P400	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	P410	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	P420	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	P430	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	P440	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	P450	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	P460	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	P480	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	P500	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	P82	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	P9	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	P92	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	P93	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	P94	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	R Series	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	R113	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	R114	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	R114L	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	R124	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	R124LB6X2	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	R142	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	R143	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	R144	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	R16	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	R164	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	R164L	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	R230	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	R270	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	R310	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	R320	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	R340	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	R360	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	R360E	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	R370	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	R380	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	R380LB	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	R400	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	R400E	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	R410	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	R420	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	R440	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	R450	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	R460	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	R470	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	R480	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	R490	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	R500	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	R500L	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	R520	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	R530	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	R540	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	R550	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	R560	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	R580	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	R580LA6X2	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	R590	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	R620	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	R620A	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	R650	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	R660	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	R730	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	R770	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	R93	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	R94	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	RS	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	S400E	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	S410	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	S450	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	S460	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	S500	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	S520	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	S530	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	S540	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	S550	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	S560	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	S580	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	S590	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	S650	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	S660	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	S730	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	S770	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	SBA111	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	T Series	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	T112	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	T113	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	T114	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	T124	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	T142	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	T143	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	T144	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	T164	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	T340	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	T500	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	T82	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	T92	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania	T93	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	Actros	0	1	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference
+truck	Mercedes-Benz	Arocs	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	Axor	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	Atego	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	Antos	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	1013	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	1017	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	1018	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	1113	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	1114	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	1117	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	1120	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	1124	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	1217	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	1218	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	1219	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	1222	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	1223	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	1224	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	1225	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	1228	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	1229	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	1234	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	1317	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	1318	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	1320	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	1323	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	1324	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	1328	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	1413	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	1417	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	1420	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	1424	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	1517	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	1518	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	1520	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	1523	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	1524	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	1528	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	1617	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	1619	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	1620	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	1622	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	1625	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	1717	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	1719	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	1722	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	1726	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	1823	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	1824	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	1827	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	1828	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	1829	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	1831	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	1832	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	1833	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	1836	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	1840	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	1843	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	1844	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	1844LS	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	1846	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	1846LS	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	1848LS	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	1851	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	1922	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	1926	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	1928	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	1931	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	2024	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	2031	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	2040	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	2429	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	2435	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	2528	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	2531	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	2532	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	2533	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	2535	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	2538	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	2540	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	2541	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	2543	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	2544	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	2546	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	2551 L	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	2555	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	2628	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	2629	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	2631	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	2633	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	2636	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	2640	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	2641	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	2644	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	2648	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	290	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	308	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	310	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	311	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	312	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	313	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	316	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	318	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	319	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	3229	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	3341	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	3553	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	406	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	407	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	408	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	408 D	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	409	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	410	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	410 D	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	411	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	412	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	412 D	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	413	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	414	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	4141	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	4144	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	4148	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	416	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	507	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	508	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	510	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	511	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	512	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	513	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	515	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	516	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	518	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	519	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	608	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	609	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	609 D	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	611	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	612	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	614	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	615	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	616	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	618	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	709	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	709 D	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	709D-Ka	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	711	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	714	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	809	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	811	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	811D	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	812	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	813 D	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	814	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	814 D	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	815	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	816	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	817	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	818	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	822	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	823	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	911	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	914	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	917	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	918	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	924	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	963-0-A	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	963-4-A	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	967PKX2	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	Accelo	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	Adria	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	Daimlerchrysler	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	Eactros	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	Econic	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	eSprinter	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	G280	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	G300	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	Hymer	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	Jf	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	L 312	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	L 321	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	L 322	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	L 3500	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	L 407	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	L 508	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	L 608	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	L1413	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	L407D	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	L408	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	L409	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	L508D	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	L508DG	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	L608D	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	L613	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	L613D	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	L710	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	La	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	LA1113	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	Laf	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	Lak	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	LF	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	LF1113B	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	LK	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	Lkw	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	Lp	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	LP1013	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	LP1113	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	LP1313	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	LP608	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	LP709	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	LP808	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	LP813	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	LP913	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	LS	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	Mb	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	Mercedes	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	Metago	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	Mkd	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	Of	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	SK	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	Sprinter	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	U400	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	U500	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	Umpikorinen	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	Unimog	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	Vario	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mercedes-Benz	Zetros	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Renault Trucks	T	0	0	2	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Renault Trucks	C	0	0	2	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Renault Trucks	K	0	0	2	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Renault Trucks	D	0	0	2	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Renault Trucks	Premium	0	0	2	scoped_report	not_indexed	not_indexed	not_indexed	not_verified	linked_reference
+truck	Renault Trucks	Magnum	0	0	2	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Renault Trucks	Midlum	0	0	2	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Renault Trucks	320	0	0	2	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Renault Trucks	340	0	0	2	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Renault Trucks	420	0	0	2	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Renault Trucks	Ae	0	0	2	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Renault Trucks	D Wide	0	0	2	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Renault Trucks	D18	0	0	2	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Renault Trucks	D210	0	0	2	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Renault Trucks	D250	0	0	2	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Renault Trucks	D280	0	0	2	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Renault Trucks	E-Tech	0	0	2	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Renault Trucks	Hd	0	0	2	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Renault Trucks	Kerax	0	0	2	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Renault Trucks	M150	0	0	2	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Renault Trucks	M180	0	0	2	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Renault Trucks	M210	0	0	2	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Renault Trucks	M230	0	0	2	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Renault Trucks	Mascott	0	0	2	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Renault Trucks	Master	0	0	2	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Renault Trucks	Maxity	0	0	2	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Renault Trucks	R365	0	0	2	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Renault Trucks	S130-11	0	0	2	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Renault Trucks	S135	0	0	2	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Renault Trucks	S140	0	0	2	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Renault Trucks	S150	0	0	2	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Renault Trucks	S180	0	0	2	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Renault Trucks	T High	0	0	2	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Renault Trucks	T-Range	0	0	2	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Renault Trucks	T430	0	0	2	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Renault Trucks	T440	0	0	2	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Renault Trucks	T520	0	0	2	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Renault Trucks	Theault	0	0	2	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	DAF	XF	0	2	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference
+truck	DAF	XG	0	2	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference
+truck	DAF	XG+	0	2	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference
+truck	DAF	CF	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	DAF	LF	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	DAF	XD	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	DAF	XB	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	DAF	XF 105	0	0	0	scoped_report	not_indexed	not_indexed	not_indexed	not_verified	linked_reference
+truck	DAF	1600	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	DAF	1700	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	DAF	1900	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	DAF	2100	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	DAF	230	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	DAF	2300	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	DAF	2500	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	DAF	2800	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	DAF	3600	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	DAF	45	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	DAF	530	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	DAF	55	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	DAF	75	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	DAF	85	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	DAF	95	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	DAF	95XF	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	DAF	Ad	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	DAF	Ae	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	DAF	As	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	DAF	CF230	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	DAF	CF310	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	DAF	CF65	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	DAF	CF75	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	DAF	CF85	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	DAF	Fa	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	DAF	Fad	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	DAF	Fag	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	DAF	Fak	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	DAF	Fam	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	DAF	Fan	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	DAF	Far	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	DAF	Fas	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	DAF	Fat	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	DAF	Fax	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	DAF	Ft	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	DAF	Ftg	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	DAF	Ftm	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	DAF	Ftp	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	DAF	FTR	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	DAF	Fts	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	DAF	Ftt	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	DAF	LF45	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	DAF	LF55	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	DAF	Ngd	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	DAF	Te	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	DAF	V1600DD	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	DAF	XD Ft	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	DAF	XD230	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	DAF	XDC	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	DAF	XF105	0	0	0	scoped_report	not_indexed	not_indexed	not_indexed	not_verified	linked_reference
+truck	DAF	XF95	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	DAF	XFC	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	DAF	XG+530	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	DAF	XG480F	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	DAF	Ya	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	IVECO	S-Way	0	2	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference
+truck	IVECO	X-Way	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	IVECO	T-Way	0	2	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference
+truck	IVECO	Stralis	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	IVECO	Trakker	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	IVECO	Eurocargo	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	IVECO	100E18	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	IVECO	120E18	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	IVECO	190	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	IVECO	190E	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	IVECO	190EL	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	IVECO	260	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	IVECO	340	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	IVECO	340X	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	IVECO	35.C13	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	IVECO	38S14G	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	IVECO	40-10.2WM	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	IVECO	4192	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	IVECO	440	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	IVECO	440E	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	IVECO	45C17	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	IVECO	50C11G	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	IVECO	59	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	IVECO	65	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	IVECO	70	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	IVECO	70C16	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	IVECO	70W	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	IVECO	80E15	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	IVECO	Acco	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	IVECO	Ad	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	IVECO	As	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	IVECO	At	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	IVECO	AT410T	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	IVECO	CC	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	IVECO	Daily	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	IVECO	Euro	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	IVECO	EuroStar	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	IVECO	EuroTech	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	IVECO	Eurotrakker	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	IVECO	IS	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	IVECO	Mh	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	IVECO	Mkd	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	IVECO	ML120	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	IVECO	Mp	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	IVECO	MT	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	IVECO	Powerstar	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	IVECO	Sp	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	IVECO	Tector	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	МАЗ	5440	0	2	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference
+truck	МАЗ	6430	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	МАЗ	6312	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	МАЗ	6501	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Урал	Next	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Урал	4320	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Урал	5557	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Урал	6370	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Урал	9593	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Урал	43206	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Урал	44202	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Урал	375	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	SITRAK	C7H	5	2	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference
+truck	SITRAK	C9H	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	HOWO	TX	0	1	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference
+truck	HOWO	TH7	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	HOWO	T7H	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	HOWO	MAX	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	HOWO	TX7	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	HOWO	MATE	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	HOWO	NX	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	FAW	J6	0	6	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference
+truck	FAW	J7	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	FAW	J6P	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	FAW	CA4180	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	FAW	CA4250	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	FAW	CA3250	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Shacman	F3000	0	2	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference
+truck	Shacman	X3000	5	2	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference
+truck	Shacman	X5000	0	2	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference
+truck	Shacman	X6000	0	2	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference
+truck	Shacman	H3000	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Shacman	M3000	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Shacman	L3000	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Dongfeng	KL	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Dongfeng	KC	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Dongfeng	GX	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Dongfeng	DFL	2	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference
+truck	Foton	Auman	3	2	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference
+truck	Foton	Auman EST	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Foton	Auman D	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Foton	Aumark S	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Foton	eAUMAN	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Foton	eAUMARK	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Foton	eMILER	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Foton	Aumark	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Foton	iBlue	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	JAC	K7	0	2	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference
+truck	JAC	N series	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	JAC	K3	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	JAC	X-Series	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	JAC	SPV	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Ford Trucks	F-MAX	3	1	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference
+truck	Ford Trucks	Cargo	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Isuzu	F series	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Isuzu	Giga	2	2	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference
+truck	Isuzu	CXY	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Isuzu	CXZ	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Isuzu	Elf	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Isuzu	EXY	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Isuzu	Forward	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Isuzu	FRD	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Isuzu	FRR	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Isuzu	FSD	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Isuzu	FSR	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Isuzu	FSS	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Isuzu	FTR	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Isuzu	FTS	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Isuzu	FVD	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Isuzu	FVL	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Isuzu	FVM	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Isuzu	FVR	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Isuzu	FVY	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Isuzu	FVZ	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Isuzu	FXD	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Isuzu	FXL	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Isuzu	FXR	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Isuzu	FXY	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Isuzu	FXZ	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Isuzu	FYH	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Isuzu	FYJ	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Isuzu	FYX	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Isuzu	GVR	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Isuzu	GXD	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Isuzu	JCR	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Isuzu	M30	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Isuzu	N2R	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Isuzu	NKR	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Isuzu	NLR	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Isuzu	NLS	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Isuzu	NMR	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Isuzu	NNR	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Isuzu	Npr	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Isuzu	NPS	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Isuzu	Nqr	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Isuzu	P75	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Isuzu	SBR	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Hino	500	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Hino	700	1	2	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference
+truck	Hino	300	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Hino	FC	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Hino	FD	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Hino	FE	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Hino	FG	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Hino	FL	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Hino	FM	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Hino	FR	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Hino	FS	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Hino	FT	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Hino	FY	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Hino	GD	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Hino	GH	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Hino	GT	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Hino	Ranger	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Hino	SH	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Hino	SS	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	КамАЗ	К3	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	КамАЗ	К4	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	КамАЗ	К5	0	1	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference
+truck	КамАЗ	4308	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	КамАЗ	43118	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	КамАЗ	43253	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	КамАЗ	43255	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	КамАЗ	43265	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	КамАЗ	43501	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	КамАЗ	43502	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	КамАЗ	5308	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	КамАЗ	5325	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	КамАЗ	53504	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	КамАЗ	5350	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	КамАЗ	53605	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	КамАЗ	5490	4	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference
+truck	КамАЗ	63501	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	КамАЗ	65111	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	КамАЗ	65115	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	КамАЗ	65116	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	КамАЗ	65117	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	КамАЗ	65201	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	КамАЗ	65206	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	КамАЗ	65207	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	КамАЗ	65208	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	КамАЗ	65209	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	КамАЗ	6520	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	КамАЗ	65221	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	КамАЗ	65222	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	КамАЗ	65224	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	КамАЗ	65225	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	КамАЗ	6522	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	КамАЗ	6540	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	КамАЗ	6560	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	КамАЗ	65801	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	КамАЗ	65802	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	КамАЗ	65806	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	КамАЗ	6580	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	КамАЗ	54901	2	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference
+truck	КамАЗ	54902	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	КамАЗ	53251	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	КамАЗ	65656	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	КамАЗ	65657	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	КамАЗ	65658	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	КамАЗ	65659	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	КамАЗ	6595	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	КамАЗ	65951	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	КамАЗ	65952	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	КамАЗ	65954	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	КамАЗ	65955	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	КамАЗ	65956	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	КамАЗ	65958	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	КамАЗ	65959	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	КамАЗ	Компас 5	3	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference
+truck	КамАЗ	Компас 6	3	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference
+truck	КамАЗ	Компас 9	3	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference
+truck	КамАЗ	Компас 12	3	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference
+truck	Agrale	MA 15.0	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Albach	Diamant	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Alexander Dennis	Ecollect	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Am General	Hummer	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Austin	FG	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Austin	K4	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Bedford	Cjq	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Bedford	Efq	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Bedford	Ejm	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Bedford	Elr	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Bedford	Epr	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Bedford	Ert	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Bedford	J2LC2	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Bedford	Kcc	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Bedford	Kdlc	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Bedford	Mlc	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Bedford	Ol	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Bedford	TK	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Bedford	Tl	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Bedford	Tm	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	BMC	Tughra	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Bucher	City	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Bucher	Citycat	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	BYD	E-Vali	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Caterpillar	CT610	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Caterpillar	CT630	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Chevrolet	1500	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Chevrolet	20	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Chevrolet	2500	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Chevrolet	30	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Chevrolet	350	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Chevrolet	3500	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Chevrolet	3800	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Chevrolet	4400	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Chevrolet	6503	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Chevrolet	Avalanche	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Chevrolet	C-20	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Chevrolet	C-30	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Chevrolet	C-3500	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Chevrolet	C-50	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Chevrolet	Cargo	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Chevrolet	CC31003	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Chevrolet	Chevy Van	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Chevrolet	Cheyenne	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Chevrolet	Custom	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Chevrolet	Express	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Chevrolet	G2500	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Chevrolet	G30	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Chevrolet	G3500	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Chevrolet	Grumman	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Chevrolet	K2500	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Chevrolet	K2500HD	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Chevrolet	K30	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Chevrolet	K3500	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Chevrolet	P30	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Chevrolet	Pick	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Chevrolet	Pick Up	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Chevrolet	R30	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Chevrolet	Scottsdale	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Chevrolet	Sierra	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Chevrolet	Silverado	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Chevrolet	Starcraft	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Chevrolet	Suburban	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Chevrolet	Truck	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Chevrolet	Van	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Chrysler	Ram	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Citroën	E.jumper	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Citroën	Jumper	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Daimler	Actros	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Daimler	Atego	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Daimlerchrysler	815	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Daimlerchrysler	Atego	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Daimlerchrysler	Vario	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	De Soto	Sc	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Demag	Ac	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Demag	AC100	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Demag	AC120	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Demag	AC160	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Demag	AC40	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Demag	AC50	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Demag	AC500	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Dennis Eagle	Elite	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Dodge	2500	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Dodge	3500	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Dodge	D200	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Dodge	D250	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Dodge	D350	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Dodge	D500	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Dodge	Power	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Dodge	Ram	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Dodge	Sportsman	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Dodge	W250	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Dodge	W350	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Dodge	Wc	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Dodge	WC51	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Dodge	WC62	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Dodge	Wf	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Dodge	WM300	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Eder Gmbh	Algema	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Erf	EC12	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Erf	ECS	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Etalmobil	E3010	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Faun	Atf	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Faun Umwelttechnik	Variopress	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Fiat	230	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Fiat	250	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Fiat	50	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Fiat	Adria	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Fiat	Auto Trail	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Fiat	Benimar	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Fiat	Burstner	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Fiat	Carthago	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Fiat	Dethleffs	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Fiat	Ducato	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Fiat	E-Ducato	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Fiat	Hymer	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Fiat	Mobilvetta	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Fiat	Pilote	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Fiat	Rapido	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Fiat	Roller Team	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Fiat	Swift	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Fiat	Typ	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Foden	Alpha 3000	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Foden	S104	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Foden	S106	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Ford	350	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Ford	79	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Ford	A0509	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Ford	Aa	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Ford	Bailey	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Ford	Bb	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Ford	Benimar	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Ford	Cargo	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Ford	Chausson	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Ford	Custom	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Ford	D0807	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Ford	D0910	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Ford	D400	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Ford	E-350	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Ford	E-450	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Ford	E250	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Ford	Econoline	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Ford	Excursion	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Ford	F-150	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Ford	F-250	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Ford	F-350	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Ford	F-450	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Ford	F-600	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Ford	F-Line	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Ford	F-Max	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Ford	F350XLT	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Ford	F550	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Ford	F6	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Ford	F620	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Ford	F700	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Ford	F800	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Ford	K700	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Ford	L Series	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Ford	L8000	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Ford	Pick	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Ford	Ranger	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Ford	Rhein	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Ford	Swift	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Ford	Thames	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Ford	Transit	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Ford	Trigano	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Fordson	Wot	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Freightliner	Argosy	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Freightliner	Cascadia	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Freightliner	Century Class	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Freightliner	Columbia	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Freightliner	Coronado	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Freightliner	FL	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Freightliner	Fld	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Freightliner	Flt	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Freightliner	Utilimaster	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Ginaf	X4241S	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Ginaf	X4446	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Ginaf	X6	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	GMC	250	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	GMC	2500	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	GMC	3500	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	GMC	Cckw	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	GMC	Coach	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	GMC	Hummer	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	GMC	K2500	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	GMC	Savana	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	GMC	Sierra	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	GMC	Truck	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	GMC	Vandura	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Grove	Gmk	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Haller Benelux	Magnum	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Hanomag	Kurier	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Hummer	H1	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Hummer	H2	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Hummer	Hmc	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Hydrema	900	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Hyundai	H350	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Hyundai	Mighty	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Hyundai	Pavise	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	International	1600	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	International	7600	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	International	9200i	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	International	9900i	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	International	ACCO	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	International	Eagle	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	International	Loadstar	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	International	Prostar	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	International	S-Line	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	International	T-Line	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	International	Transtar	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	JCB	3STH	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	JCB	6FT	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	JCB	6ST	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	JCB	6TFT	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	JCB	6TST	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	JCB	9FT	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	JCB	9TFT	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Kenworth	C500	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Kenworth	C509	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Kenworth	K100	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Kenworth	K100E	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Kenworth	K100G	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Kenworth	K104	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Kenworth	K108	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Kenworth	K125	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Kenworth	K200	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Kenworth	K220	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Kenworth	T300	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Kenworth	T350	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Kenworth	T358	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Kenworth	T359	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Kenworth	T360	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Kenworth	T388	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Kenworth	T400	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Kenworth	T401	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Kenworth	T403	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Kenworth	T404	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Kenworth	T408	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Kenworth	T409	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Kenworth	T410	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Kenworth	T440	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Kenworth	T450	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Kenworth	T480	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Kenworth	T600	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Kenworth	T601	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Kenworth	T604	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Kenworth	T608	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Kenworth	T609	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Kenworth	T610	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Kenworth	T650	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Kenworth	T658	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Kenworth	T659	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Kenworth	T900	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Kenworth	T904	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Kenworth	T908	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Kenworth	T909	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Kenworth	T950	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Kenworth	W900	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Kenworth	W900B	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Kenworth	W900L	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Kenworth	W925	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Krismar	Elite	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Krismar	Kr	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Lamar	Sprinter	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Land Rover	109	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Land Rover	110	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Land Rover	Defender	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Land Rover	FC	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	LDV	400	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	LDV	Convoy	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Leyland	Freighter	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Leyland	Hippo	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Leyland	Roadrunner	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Leyland	Roadtrain	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Leyland Daf	45	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Leyland Daf	50	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Leyland Daf	55	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Leyland Daf	60	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Leyland Daf	65	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Liebherr	Ltc	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Liebherr	Ltm	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Liebherr	MK140	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Liebherr	MK88	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Liebherr	Utm	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Lincoln	Navigator	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mack	Anthem	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mack	B Series	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mack	CH	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mack	CH613	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mack	Fleetliner	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mack	Granite	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mack	Metroliner	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mack	Midlum	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mack	Premium	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mack	Qantum	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mack	R Series	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mack	Superliner	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mack	Titan	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mack	Trident	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mack	Valueliner	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mack	Vision	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Magirus-Deutz	Deutz	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Maxus	eDeliver 9	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mazda	Titan	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mecalac	Mdx	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mecalac	Revotruck	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mecalac	Ta	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mitsubishi	Canter	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mitsubishi Fuso	Canter	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mitsubishi Fuso	Ecanter	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mitsubishi Fuso	FE	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mitsubishi Fuso	FK	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mitsubishi Fuso	FM	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mitsubishi Fuso	FN	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mitsubishi Fuso	FP	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mitsubishi Fuso	FS	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mitsubishi Fuso	FU	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Mitsubishi Fuso	FV	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Monza	Atego	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Monza	TGL	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Multicar	M30	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Nissan	Atlas	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Nissan	Atleon	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Nissan	Navara	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Nissan	Nt	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Nissan	Nv	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Nissan	Titan	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Nissan	Tl	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Opel	Blitz	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	P & H	Omega	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Pegaso	Troner	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Peterbilt	359	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Peterbilt	362	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Peugeot	Bailey	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Peugeot	Boxer	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Peugeot	Theault	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Ram	1500	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Ram	2500	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Ram	3500	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Ram	Carvista	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Ram	Laramie	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Ram	Trx	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Sany	Sac	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Saurer	Berna	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Saxas	Atego	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Saxas	Mkd	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania-Vabis	L51	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania-Vabis	L66	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania-Vabis	L71	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania-Vabis	L76	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania-Vabis	Lb	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania-Vabis	Lbs	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Scania-Vabis	LS	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Schmidt	200	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Schwing	S-Line	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Schwing	X Line	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Setra	S309	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Sinotruk	C7H	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Sinotruk	T5G	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Sisu	Ck	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Sisu	Cm	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Sisu	E11M	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Sisu	E12M	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Sisu	R500	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Sisu	Sk	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Sisu	SM	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Spier	P70	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Spierings	At	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Spierings	AT3G	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Spierings	Sk	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Spierings	SK597	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Sterling	AT9500	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Sterling	LT7500	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Sterling	LT9500	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Steyr	586	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Steyr	680	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Stx	Actros	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Stx	FH	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Stx	Sprinter	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Tadano	AC3	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Tadano	AC4	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Tadano	AC5	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Tadano	Atf	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Tadano Faun	Atf	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Tatra	Phoenix	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Tatra	T815	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Terberg	Dt	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Terberg	F2000	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Terberg	FM	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Terberg	Yt	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Terex	Ac	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Terex	Explorer	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Terex	Ta	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Tesla	Semi	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Thwaites	Mach	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Toyota	Cruiser	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Toyota	Dyna	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Toyota	Hilux	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Toyota	Land Cruiser	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Toyota	OX4X	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Toyota	Tundra	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Tsd	Ts	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Ud	Condor	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Ud	Croner	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Ud	PD	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Ud	PK	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Ud	Quon	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Vauxhall	Movano	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Volkswagen	Constellation	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Volkswagen	Crafter	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Volkswagen	Delivery	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Volkswagen	Grand California	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Volkswagen	L80	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Volkswagen	Lt	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Volkswagen	Meteor	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Volta Trucks	Zero	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Wacker Neuson	3000	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Wacker Neuson	Dv	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Wacker Neuson	Dw	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Wecon	Ma	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Western Star	4700	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Western Star	4800	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Western Star	4864	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Western Star	4900	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Western Star	4964	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Western Star	5800	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Western Star	5864SS	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Western Star	5964SS	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Western Star	6900	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Western Star	6964F	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Western Star	Constellation	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Western Star	X-Series	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	White	Half	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Wvt	TGS	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Xcmg	Xca	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Yaxing	Caro	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Zil	130	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Zil	131	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Zil	157	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+truck	Zoeller-Kipper	Medium	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+trailer	Schmitz Cargobull	S.CS UNIVERSAL	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+trailer	Schmitz Cargobull	S.CS MEGA X-TOUGH	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+trailer	Schmitz Cargobull	S.CS COIL	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+trailer	Schmitz Cargobull	S.CS PAPER	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+trailer	Schmitz Cargobull	S.CS FREEPOST	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+trailer	Schmitz Cargobull	S.CS FIXED ROOF	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+trailer	Schmitz Cargobull	S.KO COOL	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+trailer	Schmitz Cargobull	S.KO COOL SMART	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+trailer	Schmitz Cargobull	S.KO EXPRESS	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+trailer	Schmitz Cargobull	S.KI SOLID	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+trailer	Schmitz Cargobull	S.KI LIGHT	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+trailer	Schmitz Cargobull	S.CF	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+trailer	Krone	Profi Liner	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+trailer	Krone	Mega Liner	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+trailer	Krone	Cool Liner	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+trailer	Krone	Dry Liner	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+trailer	Krone	Box Liner	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+trailer	Krone	Box Liner eLTU6	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+trailer	Krone	Profi Liner Multi Steel	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+trailer	Kögel	Cargo	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+trailer	Kögel	Mega	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+trailer	Kögel	Light Plus	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+trailer	Kögel	Cool	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+trailer	Kögel	Cool Liteshell	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+trailer	Kögel	Box	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+trailer	Kögel	Port	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+trailer	Kögel	Combi	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+trailer	Kögel	Kipper	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+trailer	Wielton	Curtain Master	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+trailer	Wielton	Coil Master	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+trailer	Wielton	Coil Master Light	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+trailer	Wielton	Dropside Master	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+trailer	Wielton	Platform Master	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+trailer	Wielton	Mega Curtain Master	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+trailer	Wielton	Bulk Master	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+trailer	Wielton	Weight Master	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+trailer	Wielton	Strong Master	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+trailer	Wielton	Strong Master Alu	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+trailer	Wielton	Master M3	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+trailer	Wielton	Scrap Master	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+trailer	Wielton	NF3DS DRY MASTER STD	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+trailer	Wielton	NF2DS DRY MASTER STD	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+trailer	Wielton	NF3DM DRY MASTER MEGA	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+trailer	Wielton	NF3HS HD MASTER STD	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+trailer	Wielton	NF2HS HD MASTER STD	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+trailer	Wielton	NF3AM AIR CARGO MASTER	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+trailer	Wielton	Side Volume Master	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+trailer	Wielton	Curtain Volume Master	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+trailer	Wielton	Curtain Volume Master Light	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+trailer	Wielton	Swap Curtain Master	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+trailer	Wielton	Swap Curtain Volume Master	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+trailer	Wielton	Swap Dry Master	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+trailer	Wielton	HP Vario Master	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+trailer	Wielton	Square Master	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+trailer	Wielton	Master Mine	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+trailer	Wielton	Scow End Master	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+trailer	Wielton	Coal Master	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+trailer	Wielton	Container Master NS3 P40 SL	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+trailer	Wielton	Container Master NS3 P20 SL	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+trailer	Wielton	Container Master NS3 P20 SL TANK	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+trailer	Wielton	Container Master NS3 P45 R3 SL SLIDER	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+trailer	Wielton	Container Master NS3 P45 R1 SL	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+trailer	Wielton	Container Master NS3 P45 R2 SL	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+trailer	Wielton	Container Master NS3 P4045 RSL	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+trailer	Wielton	Recycle Master M2	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+trailer	Wielton	Recycle Master M1	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+trailer	Wielton	Recycle Master M3	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+trailer	Wielton	Dolly Master	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+trailer	Тонар	T4-16V/VK	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+trailer	Тонар	T4-13V/VK	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+trailer	Тонар	T3-16/K	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+trailer	Тонар	T3-13/K	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+trailer	Тонар	B4-13V/VK	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+trailer	Тонар	B4-16V/VK	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+trailer	Тонар	B3-13/K	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+trailer	Тонар	B3-16/K	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+trailer	Тонар	K4-20/30	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+trailer	Тонар	K4-20L	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+trailer	Тонар	K4-40	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+trailer	Тонар	K4-U	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+trailer	Тонар	SDP3-89	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+trailer	Тонар	SDP4-55	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+trailer	Тонар	SDP4-89	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+trailer	Тонар	L3	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+trailer	Тонар	SL3-26	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+trailer	Тонар	SL3-30	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+trailer	Тонар	SL4-30	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+trailer	Тонар	SH4-34	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+trailer	Тонар	SH3-33	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+trailer	Тонар	SH4-38	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+trailer	Тонар	SH4-45	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+trailer	Тонар	SP3-17	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+trailer	Тонар	SP2-11	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+trailer	Тонар	SPH2-11	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+trailer	Тонар	SH3-74M	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+trailer	Fliegl	SDS 390 Standard	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+trailer	Fliegl	SDS 390 Maxi	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+trailer	Fliegl	SDS 390 Mega	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+trailer	Fliegl	SDS 350	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+trailer	Fliegl	SDS 390 RoadRunner	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+trailer	Fliegl	SDS 390 RoadRunner Greenlight Coil	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+trailer	Fliegl	SDS 390 RoadRunner Ultralight Coil	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+trailer	Fliegl	SZS 320 RoadRunner Twin 200	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+trailer	Fliegl	MegaRunner 4.0	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+trailer	Fliegl	SDS 470 T	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+trailer	Fliegl	SVS 570 T	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+trailer	Chereau	INOGAM EVO	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+trailer	Chereau	SmarTrailer	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked
+trailer	Chereau	SmarTrailer Performance	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked

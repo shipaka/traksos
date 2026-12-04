@@ -329,6 +329,12 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     var liveInfo by remember { mutableStateOf(false) }
     var kamazReadOpen by remember { mutableStateOf(false) }
     var kamazReferenceOpen by remember { mutableStateOf(false) }
+    var modelCoverageOpen by remember { mutableStateOf(false) }
+    var registryCreditsOpen by remember { mutableStateOf(false) }
+    var trailerMaker by remember { mutableStateOf<MiniTrailerMake?>(null) }
+    var trailerModel by remember { mutableStateOf<String?>(null) }
+    var trailerMakerMenu by remember { mutableStateOf(false) }
+    var trailerModelMenu by remember { mutableStateOf(false) }
     val supportState=mapOf("tab" to tab.name,"step" to step.name,
         "adapter" to (adapterKind?.name ?: "NONE"),"bluetooth" to bluetoothHealth.name,
         "linkOpen" to sppOpened.toString(),"busy" to busy.toString(),
@@ -629,6 +635,10 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         dismissButton={TextButton(onClick={connectionDetails=false}){Text("Закрыть")}})
     if(journalClearConfirm) AlertDialog(onDismissRequest={journalClearConfirm=false},title={MiniConnectionDialogTitle("Удалить журнал Autocom?")},text={Text("Все локальные записи будут удалены. Сначала сохраните файл, если он ещё нужен.")},confirmButton={TextButton(onClick={journalClearConfirm=false; val ok=runCatching{journal.clear()}.getOrDefault(false); journalCount=journal.count();journalMessage=if(ok) "Журнал очищен" else "Не удалось удалить все записи"}){Text("Удалить")}},dismissButton={TextButton(onClick={journalClearConfirm=false}){Text("Отмена")}})
     if (kamazReferenceOpen) KamazModelReferenceDialog(family.orEmpty()) { kamazReferenceOpen=false }
+    if(modelCoverageOpen) MiniModelCoverageDialog(kind,
+        if(kind==VehicleKind.TRUCK)maker?.maker else trailerMaker?.maker,
+        if(kind==VehicleKind.TRUCK)family else trailerModel){modelCoverageOpen=false}
+    if(registryCreditsOpen)MiniVehicleRegistryCredits{registryCreditsOpen=false}
     if (kamazReadOpen) KamazEngineReadDialog(onRawCapture = { kamazReadOpen = false; offlineOpen = true }, onClose = { kamazReadOpen = false })
     if (liveInfo) AlertDialog(
         onDismissRequest = { liveInfo = false },
@@ -912,12 +922,34 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             OutlinedTextField(vehicleAlias,{if(it.length<=48 && it.none{c->c.isISOControl()||c=='|'})vehicleAlias=it},singleLine=true,label={Text("Локальный ID машины (не VIN)")},modifier=Modifier.fillMaxWidth())
             Text("Для истории укажите своё обозначение, например «Тягач 1». Не вводите VIN или госномер.",style=MaterialTheme.typography.bodySmall)
             Text("Список систем справочный. Совместимость с ЭБУ пока не подтверждена.",style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
+            TextButton(onClick={registryCreditsOpen=true}){Text("Vehicle data by VehiclesDB (vehiclesdb.com) · CC BY 4.0")}
+            Text("Включены регистрационные записи категории truck, возможна спецтехника. Название не устанавливает год выпуска и тип ЭБУ.",style=MaterialTheme.typography.bodySmall)
         } else {
+            OutlinedCard(Modifier.fillMaxWidth()){
+                Column(Modifier.fillMaxWidth().padding(14.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
+                    Text("Марка прицепа / полуприцепа",fontWeight=FontWeight.Bold)
+                    OutlinedButton(onClick={trailerMakerMenu=true},enabled=!busy,modifier=Modifier.fillMaxWidth()){
+                        Text(trailerMaker?.maker ?: "Выбрать марку")
+                    }
+                    if(trailerMakerMenu)MiniSelectionDialog("Марка прицепа",MiniTrailerModelCatalog.makes,trailerMaker,{it.maker},
+                        onSelect={item->if(trailerMaker!=item){trailerMaker=item;trailerModel=null};trailerMakerMenu=false},onClose={trailerMakerMenu=false})
+                    OutlinedButton(onClick={trailerModelMenu=true},enabled=!busy&&trailerMaker!=null,modifier=Modifier.fillMaxWidth()){
+                        Text(trailerModel ?: "Выбрать модель / семейство")
+                    }
+                    trailerMaker?.let{item->
+                        if(trailerModelMenu)MiniSelectionDialog("Модель прицепа",item.models,trailerModel,{it},
+                            onSelect={trailerModel=it;trailerModelMenu=false},onClose={trailerModelMenu=false})
+                    }
+                    TextButton(onClick={trailerMaker=null;trailerModel=null},enabled=!busy){Text("Не в базе / без выбора")}
+                    Text("Выбор необязателен. ABS/EBS определяется отдельно по блоку, а не по марке прицепа.",style=MaterialTheme.typography.bodySmall)
+                }
+            }
             Text("ISO 7638 — через проверенный интерфейс ISO 11992; боковой / прямой разъём — только по подтверждённому профилю выбранного адаптера.")
             OutlinedButton(onClick = { demo = true }, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
                 Text("База прицепов и демо-диагностика")
             }
         }
+        OutlinedButton(onClick={modelCoverageOpen=true},enabled=!busy,modifier=Modifier.fillMaxWidth()){Text("Покрытие диагностики: где есть данные")}
         Button(onClick={step=MiniMobileStep.SYSTEM},enabled=!busy && MiniMobileFlow.canSelectSystem(kind,maker,family),modifier=Modifier.fillMaxWidth().heightIn(min=52.dp)){Text("Открыть диагностику")}
         OutlinedButton(onClick={partCatalogOpen=true},enabled=!busy,modifier=Modifier.fillMaxWidth()){Text("Поиск ЭБУ по артикулу")}
         }
