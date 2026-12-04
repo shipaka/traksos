@@ -22,7 +22,7 @@ export class FleetOrganizationMemberships {
       }
       const m=await q.one<Membership>('select id,user_id,member_role,ended_at,ended_by from fleet_organization_memberships where id=$1 and organization_id=$2 for update',[membershipId,org]);
       if(!m||m.user_id!==hint.user_id)throw notFound();
-      if(!['driver','mechanic'].includes(m.member_role))throw forbidden();
+      if(!['driver','mechanic','accountant'].includes(m.member_role))throw forbidden();
       if(m.ended_at)return {membershipId:m.id,endedAt:m.ended_at,replayed:true};
       const ended=(await q.one<{ended_at:Date}>(`update fleet_organization_memberships
         set ended_at=clock_timestamp(),ended_by=$2,end_reason=$3

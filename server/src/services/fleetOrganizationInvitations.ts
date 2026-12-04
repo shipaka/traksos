@@ -2,7 +2,7 @@
 // Callers must supply a session-derived actor; legacy memberships are not migrated.
 import type { Db, Queryable } from '../db/index.ts';
 import { bad, conflict, forbidden, notFound } from '../http/router.ts';
-type EmployeeRole='driver'|'mechanic';
+type EmployeeRole='driver'|'mechanic'|'accountant';
 type Account={id:string;roles:string[];status:string;owner_id:string|null;deleted_at:Date|null;delete_requested_at:Date|null;admin_preview_until:Date|null};
 type Invite={id:string;organization_id:string;target_user_id:string;invited_by:string;member_role:EmployeeRole;accepted_membership_id:string|null;revoked_at:Date|null;expired:boolean};
 const uuid=(s:string)=>/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s);
@@ -33,7 +33,7 @@ export class FleetOrganizationInvitations {
   constructor(private db:Db){}
   async create(actor:string,org:string,target:string,role:EmployeeRole,validForSeconds:number){
     ids(actor,org,target);
-    if(actor===target||!['driver','mechanic'].includes(role)||!Number.isSafeInteger(validForSeconds)||validForSeconds<60||validForSeconds>604800)throw bad('invalid_invitation');
+    if(actor===target||!['driver','mechanic','accountant'].includes(role)||!Number.isSafeInteger(validForSeconds)||validForSeconds<60||validForSeconds>604800)throw bad('invalid_invitation');
     return this.db.tx(async q=>{
       await lockOrg(q,org);
       const accounts=await lockAccounts(q,actor,target);
