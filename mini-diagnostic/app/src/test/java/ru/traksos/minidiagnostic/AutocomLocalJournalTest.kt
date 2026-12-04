@@ -77,6 +77,18 @@ class AutocomLocalJournalTest {
         assertFalse(reviewed.limited)
         assertEquals(55,reviewed.skipped)
     }
+    @Test fun storageQuotaNeverRotatesPreviousRecords(){
+        val dir=folder.newFolder()
+        val j=AutocomLocalJournal(dir)
+        repeat((AutocomLocalJournal.MAX_TOTAL_BYTES/AutocomLocalJournal.MAX_BYTES).toInt()){
+            val f=File(dir,java.util.UUID.randomUUID().toString()+".log")
+            java.io.RandomAccessFile(f,"rw").use{it.setLength(AutocomLocalJournal.MAX_BYTES.toLong())}
+        }
+        val count=j.count()
+        assertTrue(count<AutocomLocalJournal.MAX_SESSIONS)
+        assertTrue(runCatching{j.begin("link",0){0L}}.isFailure)
+        assertEquals(count,j.count())
+    }
     @Test fun failedExportDoesNotDeleteLocalData() {
         val j=AutocomLocalJournal(folder.newFolder())
         assertTrue(j.end(j.begin("link",0){0L},"SPP_CONNECTED"))
