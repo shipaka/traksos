@@ -19,7 +19,7 @@ test('organization read requires explicit defect capability and exact actor, org
   const request={actor:actor(randomUUID()),organizationId:randomUUID(),vehicleId:randomUUID()};
   const grant:DefectOrganizationGrant={actorId:request.actor.id,organizationId:request.organizationId,
     vehicleId:request.vehicleId,legacyOwnerId:randomUUID(),membershipId:randomUUID(),
-    vehicleScopeId:randomUUID(),canReadDefectSheets:true};
+    vehicleScopeId:randomUUID(),canReadDefectSheets:true,notBefore:at};
   let queried=false;
   const q={query:async()=>{queried=true;return []},one:async()=>{queried=true;return null}} as Queryable;
   const authorize=(g:DefectOrganizationGrant):DefectOrganizationAuthorizer=>({
@@ -29,7 +29,7 @@ test('organization read requires explicit defect capability and exact actor, org
   });
   for(const g of [{...grant,canReadDefectSheets:false},{...grant,actorId:randomUUID()},
     {...grant,organizationId:randomUUID()},{...grant,vehicleId:randomUUID()},
-    {...grant,membershipId:''},{...grant,vehicleScopeId:''}]){
+    {...grant,membershipId:''},{...grant,vehicleScopeId:''},{...grant,notBefore:'invalid'}]){
     await assert.rejects(new FleetOrganizationDefectRead(authorize(g)).list(request),status(403));
     assert.equal(queried,false);
   }
@@ -71,7 +71,7 @@ test('legacy and explicit organization histories never cross even for one owner 
     const read=new FleetOrganizationDefectRead({
       async withAccess<T>(r:DefectOrganizationRequest,fn:(q:Queryable,g:DefectOrganizationGrant)=>Promise<T>){
         return t.db.tx(q=>fn(q,{actorId:mechanic.id,organizationId:org,vehicleId:car.id,
-          legacyOwnerId:owner.id,membershipId:randomUUID(),vehicleScopeId:randomUUID(),canReadDefectSheets:allowed}));
+          legacyOwnerId:owner.id,membershipId:randomUUID(),vehicleScopeId:randomUUID(),canReadDefectSheets:allowed,notBefore:at}));
       },
     });
     assert.deepEqual((await read.list(req)).items.map(x=>x.id),[first.sheetId]);
