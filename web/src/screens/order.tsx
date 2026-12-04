@@ -37,7 +37,7 @@ function OrderForSession({id,initialTab,userId}:{
 }) {
   const o=usePrivateRead<any>(()=>get(`/api/orders/${id}`),
     'order:'+userId+':'+id,
-    (e:any)=>e.type==='connection_restored'||e.type==='hello'||(e.orderId===id&&(e.type==='order'||e.type==='payment')));
+    (e:any)=>e.type==='connection_restored'||(e.orderId===id&&(e.type==='order'||e.type==='payment')));
   const [perfPos, setPerfPos] = useState<PerformerLocationEvent | null>(null);
   const performerId = typeof o.data?.performer?.id==='string' && o.data?.service!=='consult'
     && ['accepted','en_route'].includes(o.data?.status) ? o.data.performer.id : null;
