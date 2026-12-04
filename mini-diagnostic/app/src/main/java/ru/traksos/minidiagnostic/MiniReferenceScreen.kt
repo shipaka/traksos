@@ -36,7 +36,9 @@ internal fun MiniReferenceScreen(title:String,onBack:()->Unit,content:@Composabl
                     Text(title,Modifier.weight(1f).padding(start=8.dp),style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.Bold)
                 }
                 HorizontalDivider()
-                Column(Modifier.weight(1f).fillMaxWidth().miniScreenEnter().verticalScroll(rememberScrollState()).padding(16.dp),
+                val scroll=rememberScrollState()
+                LaunchedEffect(title){scroll.scrollTo(0)}
+                Column(Modifier.weight(1f).fillMaxWidth().miniScreenEnter().verticalScroll(scroll).padding(16.dp),
                     verticalArrangement=Arrangement.spacedBy(12.dp),content=content)
             }
         }
@@ -67,8 +69,14 @@ internal fun <T> MiniReferenceFamilyPicker(options:List<T>,selected:T?,title:(T)
         Text("Семейств: "+filtered.size,style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.onSurfaceVariant)
         if(filtered.isEmpty())MiniEmptyState("Не найдено","Уточните производителя или обозначение блока.")
         filtered.forEach{item->
-            OutlinedButton(onClick={onSelect(item);choosing=false;query=""},modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){
-                Text((if(selected==item)"✓ " else "")+title(item))
+            val active=selected==item
+            OutlinedCard(onClick={onSelect(item);choosing=false;query=""},modifier=Modifier.fillMaxWidth().heightIn(min=48.dp),
+                border=androidx.compose.foundation.BorderStroke(if(active)2.dp else 1.dp,
+                    if(active)MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant)){
+                Column(Modifier.fillMaxWidth().padding(12.dp),verticalArrangement=Arrangement.spacedBy(4.dp)){
+                    Text(title(item),fontWeight=FontWeight.SemiBold)
+                    if(active)Text("Выбрано",color=MaterialTheme.colorScheme.primary,style=MaterialTheme.typography.labelSmall)
+                }
             }
         }
     }
