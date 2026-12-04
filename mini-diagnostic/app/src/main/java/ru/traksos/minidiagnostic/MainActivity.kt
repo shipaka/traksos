@@ -161,13 +161,18 @@ private fun MiniApp() {
         Splash()
         return
     }
-    openedReport?.let { report -> AlertDialog(onDismissRequest={ openedReport=null },title={ Text("Отчёт диагностики") },
-        text={ Column(Modifier.heightIn(max=510.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(10.dp)) {
+    openedReport?.let { report ->
+        MiniReferenceScreen("Отчёт прицепа · ДЕМО",{openedReport=null}){
             ReportContent(report)
-        } },confirmButton={ TextButton(onClick={ openedReport=null }){ Text("Закрыть") } }) }
-    openedLegacy?.let { old -> AlertDialog(onDismissRequest={ openedLegacy=null },title={ Text("Старая запись") },
-        text={ Text(old+"\n\nВ прежней версии сохранялись только дата и количество ошибок. Коды и расшифровки восстановить невозможно.") },
-        confirmButton={ TextButton(onClick={ openedLegacy=null }){ Text("Закрыть") } }) }
+        }
+    }
+    openedLegacy?.let { old ->
+        MiniReferenceScreen("Старая запись · ДЕМО",{openedLegacy=null}){
+            Text(old)
+            Text("В прежней версии сохранялись только дата и количество ошибок. Коды и расшифровки восстановить невозможно.",
+                style=MaterialTheme.typography.bodyMedium,color=MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
     if (bleProbeOpen) BenchBleDialog { bleProbeOpen = false }
     if (connectionGuideOpen) DiagnosticGuideDialog(manualTargetId) { connectionGuideOpen = false }
     if (modulePickerOpen) ModulePickerDialog(manualTargetId,
@@ -233,13 +238,15 @@ private fun MiniApp() {
                     onScenario={ next ->
                         scanning=false; scan=0; detail=-1; electricalCase=next
                     })
-                Box(Modifier.fillMaxWidth().height(104.dp).clip(RoundedCornerShape(14.dp))) {
-                    Image(painterResource(R.drawable.splash_truck), "Иллюстрация грузовика", Modifier.fillMaxSize(),contentScale = ContentScale.Crop)
-                    Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(listOf(Color.Transparent,Graphite.copy(alpha=.92f)))))
-                    Column(Modifier.align(Alignment.CenterEnd).padding(18.dp),horizontalAlignment = Alignment.CenterHorizontally) {
-                        if (scanning) MiniLoadingLine(Modifier.width(72.dp))
-                        else Text(if(scan == 100) "⚠" else "◎",fontSize = 38.sp,color = if(scan == 100) Red else Orange)
-                        Text("ABS / EBS",fontWeight = FontWeight.Bold)
+                OutlinedCard(Modifier.fillMaxWidth()){
+                    MiniTileScene("TRAILER",Modifier.fillMaxWidth().height(112.dp))
+                    Column(Modifier.fillMaxWidth().padding(12.dp),verticalArrangement=Arrangement.spacedBy(4.dp)){
+                        Text("ABS / EBS",style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.Bold)
+                        Text(when{
+                            scanning -> "ДЕМО · поиск блока"
+                            scan==100 && currentReport!=null -> "ДЕМО · отчёт готов"
+                            else -> "ДЕМО · готов к запуску"
+                        },style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.primary)
                     }
                 }
                 Card(colors = CardDefaults.cardColors(containerColor = Panel)) {
@@ -299,10 +306,11 @@ private fun MiniApp() {
                     Text(if(historyOpen) "Скрыть историю" else "История диагностики")
                 }
                 if(historyOpen) {
-                    if(history.isEmpty() && legacyHistory.isEmpty()) Text("Пока нет отчётов",color = Muted)
+                    if(history.isEmpty() && legacyHistory.isEmpty()) MiniEmptyState("Отчётов пока нет","Здесь появятся результаты демонстрационной диагностики прицепа.")
                     history.forEach { report ->
                         Card(Modifier.fillMaxWidth().clickable { openedReport=report },colors=CardDefaults.cardColors(containerColor=Panel)) {
-                            Row(Modifier.padding(12.dp),verticalAlignment=Alignment.CenterVertically) {
+                            Row(Modifier.padding(12.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
+                                MiniTileScene("REPORT",Modifier.size(52.dp))
                                 Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(3.dp)) {
                                     Text(report.maker+" · "+report.model,fontWeight=FontWeight.Bold)
                                     Text(reportDate(report.dateMs),fontSize=12.sp,color=Muted)
@@ -341,8 +349,13 @@ private fun reportDate(ms:Long)=java.text.DateFormat.getDateTimeInstance().forma
 
 @Composable
 private fun ReportContent(report:DemoReport) {
-    Text("Найденный блок · ДЕМО",color=Orange,fontWeight=FontWeight.Bold,fontSize=12.sp)
-    Text(report.maker+" · "+report.model,fontSize=20.sp,fontWeight=FontWeight.Bold)
+    Surface(color=MaterialTheme.colorScheme.surfaceVariant,shape=MaterialTheme.shapes.medium,modifier=Modifier.fillMaxWidth()){
+        Column(Modifier.padding(14.dp),verticalArrangement=Arrangement.spacedBy(6.dp)){
+            Text("Симуляция · не реальный сеанс",color=MaterialTheme.colorScheme.primary,fontWeight=FontWeight.Bold,style=MaterialTheme.typography.labelLarge)
+            Text(report.maker+" · "+report.model,style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
+            Text(report.faults.size.toString()+" кодов · "+report.faults.count{it.active}+" активных в демо",style=MaterialTheme.typography.bodyMedium)
+        }
+    }
     CoverageRoadmap.byId(report.targetId)?.let { ModelPhoto(it,Modifier.fillMaxWidth().height(110.dp)) }
     report.examplePart?.let { Text("Пример номера детали: "+it,fontSize=13.sp) }
     Text("Условный серийный номер: "+report.serial,fontSize=12.sp,color=Muted)
