@@ -3,6 +3,7 @@ No universal service thresholds. A profile is a manually verified document match
 not a guess from make, VIN, SA or a decoded PGN. No 'healthy' verdict.
 """
 import math
+from kamaz_j1939_extended_signals import EXTRA_GUIDANCE
 
 KAMAZ_SOURCE = "https://tegruz.ru/rukovodstvo-kamaz/ekspluatatsiya-kamaz/dvigatel-kamaz/"
 CUMMINS_SOURCE = "https://mart.cummins.com/imagelibrary/data/assetfiles/0059586.pdf"
@@ -67,6 +68,9 @@ GUIDANCE = {
     236: ("Последовательные записи одного ECU", "Сопоставить с часами ХХ и историей эксплуатации.", "Это накопительный счётчик, не мгновенный расход."),
     182: ("Одна поездка, известен момент сброса", "Сопоставить с общим расходом и пробегом за поездку.", "Не трактовать сброс поездки как неисправность."),
 }
+
+
+GUIDANCE.update(EXTRA_GUIDANCE)
 
 
 def interpret(spn, value, *, quality, profile=None, profile_verified=False,
