@@ -71,6 +71,7 @@ private fun MiniParameterPlot(graph:MiniParameterGraph,samples:List<MiniParamete
         Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
             Text(graph.title,style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.Bold)
             Text("Единица: "+graph.channels.first().unit,style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.onSurfaceVariant)
+            if(samples.isNotEmpty())Text("Отсчётов: "+samples.size,style=MaterialTheme.typography.labelSmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
             if(numbers.isEmpty()){
                 Box(Modifier.fillMaxWidth().height(104.dp),contentAlignment=Alignment.Center){
                     Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(6.dp)){
@@ -122,7 +123,10 @@ private fun MiniParameterPlot(graph:MiniParameterGraph,samples:List<MiniParamete
                     Text("+"+(to/1000)+" с",style=MaterialTheme.typography.labelSmall)
                 }
             }
-            if(samples.any{it.quality!=MiniSampleQuality.AVAILABLE})Text("* Красный пунктир / 0* — нет связи, не измерение.",color=lossColor,style=MaterialTheme.typography.bodySmall)
+            if(samples.any{it.quality!=MiniSampleQuality.AVAILABLE})Surface(color=MaterialTheme.colorScheme.errorContainer,shape=MaterialTheme.shapes.small,modifier=Modifier.fillMaxWidth()){
+                Text("Красный пунктир / 0* — потеря или устаревание данных, не измеренное значение.",
+                    modifier=Modifier.padding(10.dp),color=MaterialTheme.colorScheme.onErrorContainer,style=MaterialTheme.typography.bodySmall)
+            }
             graph.channels.forEachIndexed{i,c->
                 Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(6.dp)){
                     Canvas(Modifier.size(12.dp)){drawCircle(plotColors[i%plotColors.size])}
@@ -273,12 +277,15 @@ internal fun MiniParameterWorkspace(system:TruckSystem,onDemoChange:(Boolean)->U
         return
     }
     Text("Каталог возможных параметров, а не список поддерживаемых датчиков. Наличие, единицы и количество цилиндров проверяются для конкретного блока.",style=MaterialTheme.typography.bodySmall)
-    Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){
-        Column(Modifier.weight(1f)){
-            Text("Демо графиков",fontWeight=FontWeight.Bold)
-            Text("Искусственные значения, не с автомобиля",style=MaterialTheme.typography.bodySmall)
+    OutlinedCard(Modifier.fillMaxWidth()){
+        Row(Modifier.fillMaxWidth().padding(12.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)){
+            MiniTileScene("DATA",Modifier.size(56.dp))
+            Column(Modifier.weight(1f)){
+                Text("Демо графиков",fontWeight=FontWeight.Bold)
+                Text("Искусственные значения, не с автомобиля",style=MaterialTheme.typography.bodySmall)
+            }
+            Switch(checked=demo,onCheckedChange={v->demo=v;showCapture=false;if(!v){preview=emptyList();demoLostAt=null;demoStallAt=null;packetAge=null;demoQuality=MiniSampleQuality.AVAILABLE}},enabled=recording==null)
         }
-        Switch(checked=demo,onCheckedChange={v->demo=v;showCapture=false;if(!v){preview=emptyList();demoLostAt=null;demoStallAt=null;packetAge=null;demoQuality=MiniSampleQuality.AVAILABLE}},enabled=recording==null)
     }
     if(demo){
         Text(when(demoQuality){
@@ -330,8 +337,8 @@ internal fun MiniParameterWorkspace(system:TruckSystem,onDemoChange:(Boolean)->U
     }
     Card(Modifier.fillMaxWidth()){
         Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
-            Text("Запись показаний",fontWeight=FontWeight.Bold)
-            Text("Один отсчёт в секунду · выбранные графики · максимум 60 с")
+            Text("Запись показаний",style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.Bold)
+            Text("ДЕМО · один отсчёт в секунду · до 60 с",style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
             if(recording==null){
                 Text("Длительность: "+duration+" с")
                 Slider(value=duration.toFloat(),onValueChange={duration=it.roundToInt()},valueRange=1f..60f,steps=58)
