@@ -70,5 +70,5 @@ test('unattached draft is never readable even in current scope',async()=>{
   const db={driver:'pg',async tx(fn:(q:Queryable)=>Promise<unknown>){return fn(q);}} as unknown as Db;
   const service=new CustomerSuppliedPartsPhotos(db,{async authorize(){return proof;},async photos(){throw Error('must not read evidence');}},
     {async sanitize(){throw Error('must not decode');}},{active:()=>({id:'test-v1',key}),get:()=>key});
-  await assert.rejects(service.file(actor,scope.orderId,scope.scopeEpoch,scope.photoId),/not_found/);
+  await assert.rejects(service.file(actor,scope.orderId,scope.scopeEpoch,scope.photoId),{code:'not_found'});
 });
