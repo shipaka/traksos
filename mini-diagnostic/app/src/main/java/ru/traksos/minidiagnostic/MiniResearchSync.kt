@@ -30,9 +30,9 @@ object MiniResearchSync {
         if(BuildConfig.MINI_API_URL.isBlank()||!key.matches(Regex("[0-9a-f]{64}")))return false
         synchronized(MiniGapStore.lock){
             val p=prefs(c)
-            val out=outbox(c)
+            val out=runCatching{outbox(c)}.getOrNull()?:return false
             if(!p.getBoolean("researchEnrolled",false)){
-                val rows=MiniGapStore(c).read()
+                val rows=runCatching{MiniGapStore(c).readStrict()}.getOrNull()?:return false
                 if(out.length()+rows.size>1000)return false
                 rows.forEach{out.put(event(it,it.occurrences))}
             }

@@ -1,0 +1,3 @@
+# Research queue integrity
+
+Implemented indexed batch planning with complete validation before mutation. Reject corrupt and duplicate existing rows instead of silently filtering them; reject capacity overflow atomically; preserve previous ordering, timestamps, occurrence saturation and local format. Enrollment refuses unreadable local snapshots or malformed outbox instead of treating them as empty. Existing consent and transport rules remain unchanged. Added regression tests for full 1000-record queues, 128-observation updates, duplicate/corrupt records and capacity. CI pending. No new DTC data or vehicle commands.
