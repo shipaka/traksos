@@ -14,7 +14,7 @@ object TruckCatalog {
         TruckCandidate("Renault Trucks", listOf("T", "C", "K", "D", "Premium", "Magnum", "Midlum")),
         TruckCandidate("DAF", listOf("XF", "XG", "XG+", "CF", "LF", "XD", "XB")),
         TruckCandidate("IVECO", listOf("S-Way", "X-Way", "T-Way", "Stralis", "Trakker", "Eurocargo")),
-        TruckCandidate("КамАЗ", listOf("К3", "К4", "К5")),
+        TruckCandidate("КамАЗ", KamazModelReference.choices),
         TruckCandidate("МАЗ", listOf("5440", "6430", "6312", "6501")),
         TruckCandidate("Урал", listOf("Next", "4320")),
         TruckCandidate("SITRAK", listOf("C7H", "C9H")),
