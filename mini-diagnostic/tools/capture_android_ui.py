@@ -165,12 +165,12 @@ def main():
         tap("Настройки")
         completed.append(save(output, "09-settings", "Адаптер и Bluetooth"))
         tap("Диагностика")
-        completed.append(save(output, "10-connection", "Подключение", "Продолжить без связи с ЭБУ"))
+        completed.append(save(output, "10-connection", "Подключение", "Открыть справочный режим"))
         tap("Главная")
         wait_for("Подключение", "База ошибок")
         tap("Подключение")
-        completed.append(save(output, "10b-home-connection", "Подключение", "Продолжить без связи с ЭБУ"))
-        tap("Продолжить без связи с ЭБУ")
+        completed.append(save(output, "10b-home-connection", "Подключение", "Открыть справочный режим"))
+        tap("Открыть справочный режим")
         completed.append(save(output, "11-vehicle", "Выберите технику"))
         # Narrow display and larger accessibility font. No attempt to claim
         # physical-phone or all-navigation-mode coverage from this emulator.
