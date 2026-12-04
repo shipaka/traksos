@@ -7,7 +7,7 @@ class MiniAllModelsCoverageTest {
     @Test fun registryPreservesEverySourceRowAndOriginalSelections(){
         assertEquals(1213,MiniTruckRegistry.observed.sumOf{it.families.size})
         assertEquals(111,MiniTruckRegistry.observed.size)
-        assertEquals(1334,TruckCatalog.candidates.sumOf{it.families.size})
+        assertEquals(1382,TruckCatalog.candidates.sumOf{it.families.size})
         assertEquals(120,TruckCatalog.candidates.size)
         TruckCatalog.curatedCandidates.forEach{old->
             val actual=TruckCatalog.candidates.single{it.maker==old.maker}
@@ -23,8 +23,10 @@ class MiniAllModelsCoverageTest {
     @Test fun auditNeverCopiesFamilyReferencesToOtherModels(){
         val fh=MiniModelCoverageIndex.forTruck("Volvo","FH")
         assertTrue(fh.powertrainNames>0)
-        assertFalse(MiniModelCoverageIndex.forTruck("Volvo","FL").hasLinkedEvidence)
-        assertFalse(MiniModelCoverageIndex.forTruck("SITRAK","C9H").hasLinkedEvidence)
+        assertTrue(MiniModelCoverageIndex.forTruck("Volvo","FL").powertrainNames>0)
+        assertEquals(0,MiniModelCoverageIndex.forTruck("Volvo","FL").blockNames)
+        assertTrue(MiniModelCoverageIndex.forTruck("SITRAK","C9H").powertrainNames>0)
+        assertEquals(0,MiniModelCoverageIndex.forTruck("SITRAK","C9H").blockNames)
         assertTrue(MiniModelCoverageIndex.forTruck("КамАЗ","54901").blockNames>0)
         assertTrue(MiniModelCoverageIndex.forTruck("DAF","XF 105").scopedCodeObservations>0)
         assertEquals(0,MiniModelCoverageIndex.forTruck("DAF","XF").scopedCodeObservations)
@@ -33,7 +35,7 @@ class MiniAllModelsCoverageTest {
         assertEquals(0,MiniModelCoverageIndex.forTruck("DAF","CF").scopedManualCodes)
         assertTrue(MiniModelCoverageIndex.forTruck("Volvo","VN").scopedManualCodes>0)
         assertTrue(MiniModelCoverageIndex.forTruck("International","Prostar").scopedManualCodes>0)
-        assertEquals(45,MiniModelCoverageIndex.allTrucks().count{it.hasLinkedEvidence})
+        assertEquals(140,MiniModelCoverageIndex.allTrucks().count{it.hasLinkedEvidence})
         assertTrue(MiniModelCoverageIndex.allTrucks().none{it.liveVerified})
     }
     @Test fun trailerModelsDoNotEstablishEcuSupport(){

@@ -119,20 +119,47 @@ export class PlatformStaffCabinetPilot {
         const data=await q.one(`select count(*)::text as entries,
           coalesce(sum(amount) filter(where account='platform'),0)::text as "platformNet",
           coalesce(-sum(amount) filter(where account='client' and kind='payment'),0)::text as "clientPayments",
-          coalesce(sum(amount) filter(where account='client' and kind='refund'),0)::text as refunds
+          coalesce(sum(amount) filter(where account='client' and kind='refund'),0)::text as refunds,
+          count(*) filter(where account='platform')::text as "platformEntries",
+          coalesce(sum(amount) filter(where account='platform' and amount>0),0)::text as "platformCredits",
+          coalesce(-sum(amount) filter(where account='platform' and amount<0),0)::text as "platformDebits",
+          count(*) filter(where account='client' and kind='payment')::text as "clientPaymentEntries",
+          count(*) filter(where account='client' and kind='refund')::text as "clientRefundEntries"
           from ledger_entries where created_at >= $1::timestamptz and created_at < $2::timestamptz`,p);
         return {role,period,data};
       }
       if(role==='analyst'){
-        // One fixed coarse metric, suppress small distinct-client samples.
-        const data=await q.one(`select case when count(distinct client_id)>=10 then count(*)::text else null end as "orders"
-          from orders where created_at >= $1::timestamptz and created_at < $2::timestamptz`,p);
+        // Fixed cohort of orders created in the previous closed UTC month.
+        // Statuses are current, not a reconstruction of end-of-month status.
+        // All three outcome buckets are withheld together when ANY nonempty
+        // bucket has <10 distinct customers, preventing subtraction from total.
+        const data=await q.one(`with cohort as (
+          select client_id,case when status='completed' then 'completed'
+            when status in ('cancelled','no_performer') then 'unfulfilled'
+            else 'other' end as bucket
+          from orders where created_at >= $1::timestamptz and created_at < $2::timestamptz
+        ), grouped as (
+          select bucket,count(*) as n,count(distinct client_id) as clients from cohort group by bucket
+        ), privacy as (
+          select count(distinct client_id)>=10 as total_ok from cohort
+        ), allowed as (
+          select total_ok,total_ok and not exists(select 1 from grouped where clients<10) as buckets_ok from privacy
+        )
+        select case when total_ok then (select count(*)::text from cohort) end as orders,
+          case when buckets_ok then coalesce((select n from grouped where bucket='completed'),0)::text end as "completedOrders",
+          case when buckets_ok then coalesce((select n from grouped where bucket='unfulfilled'),0)::text end as "unfulfilledOrders",
+          case when buckets_ok then coalesce((select n from grouped where bucket='other'),0)::text end as "otherOrders"
+        from allowed`,p);
         return {role,period,data};
       }
       // Commission promotions are NOT advertising attribution. Only show a
       // count of current enabled promotions; no rates or private notes.
-      const data=await q.one(`select count(*)::text as "activePromotions" from commission_campaigns
-        where enabled and starts_at<=clock_timestamp() and ends_at>clock_timestamp()`);
+      const data=await q.one(`with stamp as (select clock_timestamp() as t)
+        select count(*) filter(where enabled and starts_at<=t and ends_at>t)::text as "activePromotions",
+          count(*) filter(where enabled and starts_at>t)::text as "scheduledPromotions",
+          count(*) filter(where enabled and ends_at<=t)::text as "endedPromotions",
+          count(*) filter(where not enabled)::text as "disabledPromotions"
+        from commission_campaigns cross join stamp`);
       return {role,period:null,data,attribution:'unavailable'};
     });
   }

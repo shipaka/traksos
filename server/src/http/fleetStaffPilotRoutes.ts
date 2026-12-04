@@ -8,6 +8,7 @@ import {FleetOrganizationInvitations,ids,lockOrg,lockAccounts,owner} from '../se
 import {FleetOrganizationMemberships} from '../services/fleetOrganizationMemberships.ts';
 import {FleetOrganizationVehicleScope} from '../services/fleetOrganizationVehicleScope.ts';
 import {readFleetMechanicCabinet} from '../services/fleetOrganizationCabinet.ts';
+import {readFleetMechanicHistory} from '../services/fleetMechanicHistory.ts';
 import {readFleetAccountantCabinet} from '../services/fleetAccountantCabinet.ts';
 
 const root='/api/fleet/staff';
@@ -168,6 +169,10 @@ export function registerFleetStaffPilotRoutes(r:Router,db:Db,requested:boolean,n
     const org=c.params.org;await requirePilotOrg(org);
     const cursor=c.query.get('after');
     return readFleetMechanicCabinet(db,c.user.id,org,50,cursor);
+  });
+  r.get(p+'/vehicles/:vehicle/history',true,async(c:AuthedCtx)=>{
+    const org=c.params.org;await requirePilotOrg(org);
+    return readFleetMechanicHistory(db,c.user.id,org,parse(id,c.params.vehicle),c.query.get('after'));
   });
   r.get(p+'/accounting/invoices',true,async(c:AuthedCtx)=>{
     const org=c.params.org;await requirePilotOrg(org);

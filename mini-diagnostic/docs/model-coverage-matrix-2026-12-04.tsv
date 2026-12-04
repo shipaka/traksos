@@ -1,9 +1,9 @@
 kind	maker	model	linked_ecu_names	linked_powertrain_families	manufacturer_only_refs	code_observations	parameters	connector	wiring_illustrations	live_autocom	coverage	scoped_manual_code_family	engine_named_refs	transmission_named_refs	brakes_named_refs	aftertreatment_named_refs	suspension_named_refs	instruments_named_refs	vehicle_control_named_refs	body_named_refs	retarder_named_refs
 truck	Volvo	FH	0	1	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	0	1	0	0	0	0	0	0	0
-truck	Volvo	FM	0	1	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	0	1	0	0	0	0	0	0	0
-truck	Volvo	FMX	0	1	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	0	1	0	0	0	0	0	0	0
-truck	Volvo	FL	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
-truck	Volvo	FE	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
+truck	Volvo	FM	0	3	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	2	1	0	0	0	0	0	0	0
+truck	Volvo	FMX	0	3	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	2	1	0	0	0	0	0	0	0
+truck	Volvo	FL	0	2	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	2	0	0	0	0	0	0	0	0
+truck	Volvo	FE	0	1	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	1	0	0	0	0	0	0	0	0
 truck	Volvo	330	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
 truck	Volvo	8X4	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
 truck	Volvo	B10	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
@@ -36,10 +36,10 @@ truck	Volvo	F89	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verifi
 truck	Volvo	Fb	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
 truck	Volvo	FB88	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
 truck	Volvo	Fee	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
-truck	Volvo	FH12	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
-truck	Volvo	FH16	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
+truck	Volvo	FH12	1	2	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	2	0	1	0	0	0	0	0	0
+truck	Volvo	FH16	0	2	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	2	0	0	0	0	0	0	0	0
 truck	Volvo	FL10	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
-truck	Volvo	FL12	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
+truck	Volvo	FL12	0	1	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	1	0	0	0	0	0	0	0	0
 truck	Volvo	FL408	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
 truck	Volvo	FL6	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
 truck	Volvo	FL608	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
@@ -51,7 +51,7 @@ truck	Volvo	FL7	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verifi
 truck	Volvo	FM10	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
 truck	Volvo	FM104	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
 truck	Volvo	FM11	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
-truck	Volvo	FM12	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
+truck	Volvo	FM12	0	2	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	2	0	0	0	0	0	0	0	0
 truck	Volvo	FM13	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
 truck	Volvo	FM62R	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
 truck	Volvo	FM64	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
@@ -89,11 +89,11 @@ truck	Volvo	VN	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verifie
 truck	Volvo	VNL	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
 truck	Volvo	Vtj	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
 truck	Volvo	X Cat	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
-truck	MAN	TGX	0	1	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	0	1	0	0	0	0	0	0	0
-truck	MAN	TGS	0	1	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	0	1	0	0	0	0	0	0	0
-truck	MAN	TGM	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
-truck	MAN	TGL	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
-truck	MAN	TGA	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
+truck	MAN	TGX	0	3	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	2	1	0	0	0	0	0	0	0
+truck	MAN	TGS	0	3	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	2	1	0	0	0	0	0	0	0
+truck	MAN	TGM	3	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	2	0	0	1	0	0	0	0	0
+truck	MAN	TGL	1	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	1	0	0	0	0	0	0	0	0
+truck	MAN	TGA	12	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	3	0	8	0	0	0	1	0	0
 truck	MAN	12	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
 truck	MAN	12.170F	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
 truck	MAN	18	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
@@ -130,10 +130,10 @@ truck	MAN	Tg	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	
 truck	MAN	TG460A	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
 truck	MAN	Tge	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
 truck	Scania	R	0	1	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	0	1	0	0	0	0	0	0	0
-truck	Scania	S	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
-truck	Scania	G	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
-truck	Scania	P	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
-truck	Scania	L	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
+truck	Scania	S	0	2	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	2	0	0	0	0	0	0	0	0
+truck	Scania	G	0	2	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	2	0	0	0	0	0	0	0	0
+truck	Scania	P	0	4	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	4	0	0	0	0	0	0	0	0
+truck	Scania	L	0	1	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	1	0	0	0	0	0	0	0	0
 truck	Scania	4 series	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
 truck	Scania	110	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
 truck	Scania	111	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
@@ -343,10 +343,10 @@ truck	Scania	T500	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_veri
 truck	Scania	T82	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
 truck	Scania	T92	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
 truck	Scania	T93	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
-truck	Mercedes-Benz	Actros	0	1	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	MB_LEGACY_GS	0	1	0	0	0	0	0	0	0
-truck	Mercedes-Benz	Arocs	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
+truck	Mercedes-Benz	Actros	0	6	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	MB_LEGACY_GS	5	1	0	0	0	0	0	0	0
+truck	Mercedes-Benz	Arocs	0	5	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	5	0	0	0	0	0	0	0	0
 truck	Mercedes-Benz	Axor	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	MB_LEGACY_GS	0	0	0	0	0	0	0	0	0
-truck	Mercedes-Benz	Atego	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	MB_LEGACY_GS	0	0	0	0	0	0	0	0	0
+truck	Mercedes-Benz	Atego	0	2	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	MB_LEGACY_GS	2	0	0	0	0	0	0	0	0
 truck	Mercedes-Benz	Antos	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
 truck	Mercedes-Benz	1013	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
 truck	Mercedes-Benz	1017	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
@@ -567,28 +567,28 @@ truck	Mercedes-Benz	Sprinter	0	0	3	not_indexed	not_indexed	not_indexed	not_index
 truck	Mercedes-Benz	U400	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
 truck	Mercedes-Benz	U500	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
 truck	Mercedes-Benz	Umpikorinen	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
-truck	Mercedes-Benz	Unimog	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
+truck	Mercedes-Benz	Unimog	0	2	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	2	0	0	0	0	0	0	0	0
 truck	Mercedes-Benz	Vario	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
 truck	Mercedes-Benz	Zetros	0	0	3	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
-truck	Renault Trucks	T	0	0	2	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
-truck	Renault Trucks	C	0	0	2	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
-truck	Renault Trucks	K	0	0	2	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
-truck	Renault Trucks	D	0	0	2	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
+truck	Renault Trucks	T	0	3	2	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	3	0	0	0	0	0	0	0	0
+truck	Renault Trucks	C	0	3	2	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	3	0	0	0	0	0	0	0	0
+truck	Renault Trucks	K	0	2	2	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	2	0	0	0	0	0	0	0	0
+truck	Renault Trucks	D	0	2	2	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	2	0	0	0	0	0	0	0	0
 truck	Renault Trucks	Premium	0	0	2	scoped_report	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	0	0	0	0	0	0	0	0	0
-truck	Renault Trucks	Magnum	0	0	2	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
-truck	Renault Trucks	Midlum	0	0	2	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
+truck	Renault Trucks	Magnum	1	0	2	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	0	0	1	0	0	0	0	0	0
+truck	Renault Trucks	Midlum	5	0	2	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	4	1	0	0	0	0	0	0	0
 truck	Renault Trucks	320	0	0	2	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
 truck	Renault Trucks	340	0	0	2	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
 truck	Renault Trucks	420	0	0	2	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
 truck	Renault Trucks	Ae	0	0	2	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
-truck	Renault Trucks	D Wide	0	0	2	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
+truck	Renault Trucks	D Wide	0	2	2	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	2	0	0	0	0	0	0	0	0
 truck	Renault Trucks	D18	0	0	2	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
 truck	Renault Trucks	D210	0	0	2	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
 truck	Renault Trucks	D250	0	0	2	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
 truck	Renault Trucks	D280	0	0	2	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
 truck	Renault Trucks	E-Tech	0	0	2	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
 truck	Renault Trucks	Hd	0	0	2	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
-truck	Renault Trucks	Kerax	0	0	2	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
+truck	Renault Trucks	Kerax	2	0	2	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	2	0	0	0	0	0	0	0	0
 truck	Renault Trucks	M150	0	0	2	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
 truck	Renault Trucks	M180	0	0	2	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
 truck	Renault Trucks	M210	0	0	2	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
@@ -602,7 +602,7 @@ truck	Renault Trucks	S135	0	0	2	not_indexed	not_indexed	not_indexed	not_indexed	
 truck	Renault Trucks	S140	0	0	2	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
 truck	Renault Trucks	S150	0	0	2	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
 truck	Renault Trucks	S180	0	0	2	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
-truck	Renault Trucks	T High	0	0	2	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
+truck	Renault Trucks	T High	0	2	2	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	2	0	0	0	0	0	0	0	0
 truck	Renault Trucks	T-Range	0	0	2	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
 truck	Renault Trucks	T430	0	0	2	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
 truck	Renault Trucks	T440	0	0	2	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
@@ -612,9 +612,9 @@ truck	DAF	XF	0	2	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	
 truck	DAF	XG	0	2	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	1	1	0	0	0	0	0	0	0
 truck	DAF	XG+	0	2	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	1	1	0	0	0	0	0	0	0
 truck	DAF	CF	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
-truck	DAF	LF	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
-truck	DAF	XD	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
-truck	DAF	XB	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
+truck	DAF	LF	0	2	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	2	0	0	0	0	0	0	0	0
+truck	DAF	XD	0	1	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	1	0	0	0	0	0	0	0	0
+truck	DAF	XB	0	2	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	2	0	0	0	0	0	0	0	0
 truck	DAF	XF 105	0	0	0	scoped_report	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	0	0	0	0	0	0	0	0	0
 truck	DAF	1600	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
 truck	DAF	1700	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
@@ -657,8 +657,8 @@ truck	DAF	Ftp	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified
 truck	DAF	FTR	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
 truck	DAF	Fts	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
 truck	DAF	Ftt	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
-truck	DAF	LF45	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
-truck	DAF	LF55	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
+truck	DAF	LF45	2	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	2	0	0	0	0	0	0	0	0
+truck	DAF	LF55	6	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	2	0	2	0	0	0	2	0	0
 truck	DAF	Ngd	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
 truck	DAF	Te	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
 truck	DAF	V1600DD	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
@@ -719,12 +719,12 @@ truck	IVECO	MT	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verifie
 truck	IVECO	Powerstar	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
 truck	IVECO	Sp	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
 truck	IVECO	Tector	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
-truck	МАЗ	5440	0	2	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	1	1	0	0	0	0	0	0	0
-truck	МАЗ	6430	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
-truck	МАЗ	6312	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
-truck	МАЗ	6501	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
-truck	Урал	Next	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
-truck	Урал	4320	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
+truck	МАЗ	5440	0	5	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	4	1	0	0	0	0	0	0	0
+truck	МАЗ	6430	0	3	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	3	0	0	0	0	0	0	0	0
+truck	МАЗ	6312	0	3	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	3	0	0	0	0	0	0	0	0
+truck	МАЗ	6501	1	3	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	4	0	0	0	0	0	0	0	0
+truck	Урал	Next	0	1	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	1	0	0	0	0	0	0	0	0
+truck	Урал	4320	0	1	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	1	0	0	0	0	0	0	0	0
 truck	Урал	5557	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
 truck	Урал	6370	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
 truck	Урал	9593	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
@@ -732,7 +732,7 @@ truck	Урал	43206	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_v
 truck	Урал	44202	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
 truck	Урал	375	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
 truck	SITRAK	C7H	5	2	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	3	1	1	0	1	0	0	1	0
-truck	SITRAK	C9H	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
+truck	SITRAK	C9H	0	1	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	1	0	0	0	0	0	0	0	0
 truck	HOWO	TX	0	1	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	1	0	0	0	0	0	0	0	0
 truck	HOWO	TH7	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
 truck	HOWO	T7H	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
@@ -742,29 +742,29 @@ truck	HOWO	MATE	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verifi
 truck	HOWO	NX	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
 truck	FAW	J6	0	6	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	3	3	0	0	0	0	0	0	0
 truck	FAW	J7	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
-truck	FAW	J6P	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
+truck	FAW	J6P	1	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	1	0	0	0	0	0	0	0	0
 truck	FAW	CA4180	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
 truck	FAW	CA4250	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
 truck	FAW	CA3250	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
 truck	Shacman	F3000	0	2	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	1	1	0	0	0	0	0	0	0
 truck	Shacman	X3000	5	2	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	3	1	2	0	1	0	0	0	0
-truck	Shacman	X5000	0	2	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	1	1	0	0	0	0	0	0	0
-truck	Shacman	X6000	0	2	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	1	1	0	0	0	0	0	0	0
-truck	Shacman	H3000	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
-truck	Shacman	M3000	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
-truck	Shacman	L3000	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
+truck	Shacman	X5000	1	2	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	2	1	0	0	0	0	0	0	0
+truck	Shacman	X6000	1	2	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	2	1	0	0	0	0	0	0	0
+truck	Shacman	H3000	7	2	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	4	0	4	1	0	0	0	0	0
+truck	Shacman	M3000	1	1	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	2	0	0	0	0	0	0	0	0
+truck	Shacman	L3000	1	2	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	3	0	0	0	0	0	0	0	0
 truck	Dongfeng	KL	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
 truck	Dongfeng	KC	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
 truck	Dongfeng	GX	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
 truck	Dongfeng	DFL	2	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	1	0	1	0	0	0	0	0	0
 truck	Foton	Auman	3	2	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	3	1	1	0	0	0	0	0	0
-truck	Foton	Auman EST	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
+truck	Foton	Auman EST	1	2	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	3	0	0	0	0	0	0	0	0
 truck	Foton	Auman D	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
 truck	Foton	Aumark S	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
 truck	Foton	eAUMAN	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
 truck	Foton	eAUMARK	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
 truck	Foton	eMILER	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
-truck	Foton	Aumark	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
+truck	Foton	Aumark	0	2	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	2	0	0	0	0	0	0	0	0
 truck	Foton	iBlue	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
 truck	JAC	K7	0	2	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	1	1	0	0	0	0	0	0	0
 truck	JAC	N series	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
@@ -773,13 +773,13 @@ truck	JAC	X-Series	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_ver
 truck	JAC	SPV	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
 truck	Ford Trucks	F-MAX	3	1	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	2	0	1	0	1	0	0	0	0
 truck	Ford Trucks	Cargo	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
-truck	Isuzu	F series	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
-truck	Isuzu	Giga	2	2	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	2	1	1	0	0	0	0	0	0
+truck	Isuzu	F series	0	7	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	7	0	0	0	0	0	0	0	0
+truck	Isuzu	Giga	2	7	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	7	1	1	0	0	0	0	0	0
 truck	Isuzu	CXY	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
 truck	Isuzu	CXZ	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
-truck	Isuzu	Elf	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
+truck	Isuzu	Elf	0	13	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	13	0	0	0	0	0	0	0	0
 truck	Isuzu	EXY	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
-truck	Isuzu	Forward	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
+truck	Isuzu	Forward	0	7	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	7	0	0	0	0	0	0	0	0
 truck	Isuzu	FRD	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
 truck	Isuzu	FRR	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
 truck	Isuzu	FSD	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
@@ -816,9 +816,9 @@ truck	Isuzu	NPS	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verifi
 truck	Isuzu	Nqr	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
 truck	Isuzu	P75	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
 truck	Isuzu	SBR	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
-truck	Hino	500	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
+truck	Hino	500	8	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	8	0	0	0	0	0	0	0	0
 truck	Hino	700	1	2	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	3	0	0	0	0	0	0	0	0
-truck	Hino	300	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
+truck	Hino	300	6	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	6	0	0	0	0	0	0	0	0
 truck	Hino	FC	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
 truck	Hino	FD	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
 truck	Hino	FE	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
@@ -832,7 +832,7 @@ truck	Hino	FY	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified
 truck	Hino	GD	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
 truck	Hino	GH	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
 truck	Hino	GT	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
-truck	Hino	Ranger	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
+truck	Hino	Ranger	8	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	8	0	0	0	0	0	0	0	0
 truck	Hino	SH	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
 truck	Hino	SS	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
 truck	КамАЗ	К3	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
@@ -1333,6 +1333,54 @@ truck	Zil	130	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified
 truck	Zil	131	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
 truck	Zil	157	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
 truck	Zoeller-Kipper	Medium	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	0	0	0	0	0	0	0	0	0
+truck	МАЗ	4370	0	2	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	2	0	0	0	0	0	0	0	0
+truck	МАЗ	4371	0	7	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	6	1	0	0	0	0	0	0	0
+truck	МАЗ	4380	0	1	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	1	0	0	0	0	0	0	0	0
+truck	МАЗ	4570	0	2	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	2	0	0	0	0	0	0	0	0
+truck	МАЗ	4571	0	1	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	1	0	0	0	0	0	0	0	0
+truck	МАЗ	5316	0	1	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	1	0	0	0	0	0	0	0	0
+truck	МАЗ	5336	0	2	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	2	0	0	0	0	0	0	0	0
+truck	МАЗ	5337	0	1	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	1	0	0	0	0	0	0	0	0
+truck	МАЗ	5340	0	5	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	5	0	0	0	0	0	0	0	0
+truck	МАЗ	5432	0	1	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	1	0	0	0	0	0	0	0	0
+truck	МАЗ	5516	0	5	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	5	0	0	0	0	0	0	0	0
+truck	МАЗ	5550	0	1	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	1	0	0	0	0	0	0	0	0
+truck	МАЗ	5551	0	2	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	2	0	0	0	0	0	0	0	0
+truck	МАЗ	6301	0	1	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	1	0	0	0	0	0	0	0	0
+truck	МАЗ	6303	0	2	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	2	0	0	0	0	0	0	0	0
+truck	МАЗ	6310	0	1	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	1	0	0	0	0	0	0	0	0
+truck	МАЗ	6317	0	2	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	2	0	0	0	0	0	0	0	0
+truck	МАЗ	6422	0	1	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	1	0	0	0	0	0	0	0	0
+truck	МАЗ	6425	0	2	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	2	0	0	0	0	0	0	0	0
+truck	МАЗ	6431	0	1	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	1	0	0	0	0	0	0	0	0
+truck	МАЗ	6516	0	2	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	2	0	0	0	0	0	0	0	0
+truck	МАЗ	6517	0	2	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	2	0	0	0	0	0	0	0	0
+truck	МАЗ	6560	0	1	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	1	0	0	0	0	0	0	0	0
+truck	Shacman	F2000	0	1	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	1	0	0	0	0	0	0	0	0
+truck	Shacman	X3S	0	1	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	1	0	0	0	0	0	0	0	0
+truck	FAW	JH6	1	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	1	0	0	0	0	0	0	0	0
+truck	FAW	J6M	1	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	1	0	0	0	0	0	0	0	0
+truck	Hino	Dutro	6	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	6	0	0	0	0	0	0	0	0
+truck	Isuzu	N series	0	13	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	13	0	0	0	0	0	0	0	0
+truck	Isuzu	FX series	0	2	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	2	0	0	0	0	0	0	0	0
+truck	Isuzu	FY series	0	2	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	2	0	0	0	0	0	0	0	0
+truck	Isuzu	GX series	0	2	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	2	0	0	0	0	0	0	0	0
+truck	Isuzu	H series	0	1	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	1	0	0	0	0	0	0	0	0
+truck	Foton	Atlas	0	1	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	1	0	0	0	0	0	0	0	0
+truck	Foton	Auman Galaxy	0	1	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	1	0	0	0	0	0	0	0	0
+truck	Foton	Auman Latin America	0	1	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	1	0	0	0	0	0	0	0	0
+truck	Foton	Auman R	0	1	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	1	0	0	0	0	0	0	0	0
+truck	Foton	Auman ST	1	2	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	3	0	0	0	0	0	0	0	0
+truck	Foton	Auman TL	0	5	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	5	0	0	0	0	0	0	0	0
+truck	Foton	Auman GTL	0	5	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	5	0	0	0	0	0	0	0	0
+truck	Foton	Auman TX	0	4	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	4	0	0	0	0	0	0	0	0
+truck	Foton	Auman ETX	0	4	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	4	0	0	0	0	0	0	0	0
+truck	Foton	Citytruck 10-16	0	1	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	1	0	0	0	0	0	0	0	0
+truck	JAC	N45	0	1	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	1	0	0	0	0	0	0	0	0
+truck	JAC	N55	0	1	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	1	0	0	0	0	0	0	0	0
+truck	JAC	N75	0	2	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	2	0	0	0	0	0	0	0	0
+truck	JAC	N90	0	2	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	2	0	0	0	0	0	0	0	0
+truck	JAC	N120	0	2	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	linked_reference	not_indexed	2	0	0	0	0	0	0	0	0
 trailer	Schmitz Cargobull	S.CS UNIVERSAL	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	not_indexed	not_indexed	not_indexed	not_indexed	not_indexed	not_indexed	not_indexed	not_indexed	not_indexed
 trailer	Schmitz Cargobull	S.CS MEGA X-TOUGH	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	not_indexed	not_indexed	not_indexed	not_indexed	not_indexed	not_indexed	not_indexed	not_indexed	not_indexed
 trailer	Schmitz Cargobull	S.CS COIL	0	0	0	not_indexed	not_indexed	not_indexed	not_indexed	not_verified	unlinked	not_indexed	not_indexed	not_indexed	not_indexed	not_indexed	not_indexed	not_indexed	not_indexed	not_indexed	not_indexed

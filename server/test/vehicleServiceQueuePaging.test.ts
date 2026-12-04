@@ -69,7 +69,19 @@ test('insurer and admin queues count all scoped rows and do not hide older activ
   const legacy=await get('/api/insurer/requests');
   assert.ok(Array.isArray(legacy));assert.equal(legacy.length,100);
   assert.equal((await get('/api/admin/vehicle-service-requests',admin.token)).length,200);
-  const operator=await t.login('+79997809504','inspection_operator');
+  // Inspection-only accounts are provisioned by admin, never public self-registration.
+  const phone='+79997809504';
+  const registered=ok(await t.api('POST','/api/admin/users/manual',{
+    phone,roles:['inspection_operator'],reason:'Синтетическая проверка разграничения ролей'
+  },admin.token));
+  const code=ok(await t.api('POST','/api/auth/code',{phone,purpose:'reset'}));
+  const session=ok(await t.api('POST','/api/auth/verify',{
+    phone,code:code.devCode,purpose:'reset',password:'Fixture-Only-2026!'
+  }));
+  assert.equal(session.user.id,registered.user.id);
+  assert.deepEqual(session.user.roles,['inspection_operator']);
+  t.clock.advance(61);
+  const operator={id:session.user.id as string,token:session.token as string};
   const oldInspection=await insert(second,operator.id,'inspection',null);
   const foreignInspection=await insert(foreign,other.id,'inspection',null);
   await t.db.query(`insert into vehicle_service_requests
