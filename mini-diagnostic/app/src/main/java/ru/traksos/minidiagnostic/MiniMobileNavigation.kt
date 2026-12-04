@@ -168,7 +168,7 @@ internal fun MiniHomeDashboard(enabled:Boolean,onConnect:()->Unit,onFaults:()->U
     // Existing service-bay scene is the first visual candidate; a separate
     // higher-resolution hero master is still required.
     Card(Modifier.fillMaxWidth(),shape=RoundedCornerShape(20.dp)){
-        Box(Modifier.fillMaxWidth().aspectRatio(1.95f)){
+        Box(Modifier.fillMaxWidth().height(132.dp)){
             MiniTileScene("SERVICE_HERO",Modifier.fillMaxSize().background(Color(0xFF11171E)))
             // The product name already appears beside the logo in the header.
         }
@@ -183,8 +183,8 @@ internal fun MiniHomeDashboard(enabled:Boolean,onConnect:()->Unit,onFaults:()->U
             pair.forEach{faults->
                 OutlinedCard(onClick=if(faults)onFaults else onReferences,enabled=enabled,
                     modifier=Modifier.weight(1f).fillMaxHeight()){
-                    if(faults)MiniIllustratedTile("DTC","База ошибок","Поиск и расшифровка",art="DTC")
-                    else MiniIllustratedTile("БАЗА","Справочники","Разъёмы, блоки, схемы",art="REFERENCES")
+                    if(faults)MiniIllustratedTile("DTC","База ошибок",art="DTC",compact=true)
+                    else MiniIllustratedTile("БАЗА","Справочники",art="REFERENCES",compact=true)
                 }
             }
         }

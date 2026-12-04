@@ -628,11 +628,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         Text("Сохранённые отчёты, параметры и записи адаптера.",style=MaterialTheme.typography.bodyMedium,color=MaterialTheme.colorScheme.onSurfaceVariant)
          Text("Подтверждённых сеансов ЭБУ пока нет.",style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
         OutlinedCard(onClick={cloudHistoryOpen=true},enabled=!busy,modifier=Modifier.fillMaxWidth()){
-            Column(Modifier.fillMaxWidth().padding(16.dp),verticalArrangement=Arrangement.spacedBy(6.dp)){
-                Text("Моя техника",style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.Bold)
-                Text("Сохранённые отчёты в кабинете TrakSOS",style=MaterialTheme.typography.bodyMedium)
-                Text("Открыть историю ›",color=MaterialTheme.colorScheme.primary,style=MaterialTheme.typography.labelLarge)
-            }
+            MiniIllustratedTile("HISTORY","Моя техника","Сохранённые отчёты в кабинете TrakSOS",compact=true)
         }
         Text("Записи параметров",style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.SemiBold)
         if(cloudHistoryOpen)MiniCloudHistoryDialog{cloudHistoryOpen=false}
@@ -674,7 +670,9 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         if(tab==MiniMobileTab.SETTINGS){
         Text("Настройки",style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
         Text("Подключение",style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.SemiBold)
-        OutlinedButton(onClick={tab=MiniMobileTab.DIAGNOSTICS;step=MiniMobileStep.ADAPTER},enabled=!busy,modifier=Modifier.fillMaxWidth()){Text("Адаптер и Bluetooth")}
+        OutlinedCard(onClick={tab=MiniMobileTab.DIAGNOSTICS;step=MiniMobileStep.ADAPTER},enabled=!busy,modifier=Modifier.fillMaxWidth()){
+            MiniIllustratedTile("SETTINGS","Адаптер и Bluetooth",compact=true)
+        }
         if(adapterKind==MiniAdapterKind.AUTOCOM){
         TextButton(onClick = { advanced = !advanced }, enabled = !busy) {
             Text(if (advanced) "Скрыть технический раздел" else "Технический раздел")

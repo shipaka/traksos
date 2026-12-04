@@ -56,6 +56,10 @@ internal fun miniTileArtwork(art:String):Int?=when(art){
     "CAL" -> R.drawable.mini_art_calibration
     "TEST" -> R.drawable.mini_art_actuators
     "CLEAR" -> R.drawable.mini_art_clear
+    "VECU" -> R.drawable.mini_art_vecu
+    "HISTORY" -> R.drawable.mini_art_history
+    "REPORT" -> R.drawable.mini_art_report
+    "SETTINGS" -> R.drawable.mini_art_settings
     else -> null
 }
 
@@ -103,7 +107,7 @@ private fun MiniArtworkCue(art:String,modifier:Modifier=Modifier){
 }
 
 @Composable
-internal fun MiniIllustratedTile(label:String,title:String,description:String?=null,status:String?=null,art:String=label,selected:Boolean=false){
+internal fun MiniIllustratedTile(label:String,title:String,description:String?=null,status:String?=null,art:String=label,selected:Boolean=false,compact:Boolean=false){
     val palette=MaterialTheme.colorScheme
     val resource=miniTileArtwork(art)
     val columns=miniAdaptiveColumns()
@@ -112,7 +116,8 @@ internal fun MiniIllustratedTile(label:String,title:String,description:String?=n
         if(resource!=null){
             // Full-width unpadded artwork, fitted to retain the complete subject.
             // Live labels stay outside the image for large-font accessibility.
-            Box(Modifier.fillMaxWidth().aspectRatio(if(columns==1)1.9f else 4f/3f)
+            Box(Modifier.fillMaxWidth().then(if(compact)Modifier.height(if(columns==1)112.dp else 96.dp)
+                else Modifier.aspectRatio(if(columns==1)1.9f else 4f/3f))
                 .background(Color(0xFF11171E))){
                 MiniTileScene(art,Modifier.fillMaxSize())
                 Box(Modifier.fillMaxWidth().height(28.dp).align(Alignment.BottomCenter)
@@ -122,7 +127,7 @@ internal fun MiniIllustratedTile(label:String,title:String,description:String?=n
         }else{
             // Temporary text-only visual until the exact category art is cleared.
             // Do not display a misleading component or an abstract substitute.
-            Box(Modifier.fillMaxWidth().heightIn(min=if(columns==1)120.dp else 100.dp)
+            Box(Modifier.fillMaxWidth().heightIn(min=if(compact)84.dp else if(columns==1)120.dp else 100.dp)
                 .padding(horizontal=10.dp,vertical=12.dp),contentAlignment=Alignment.Center){
                 Text(label,style=MaterialTheme.typography.headlineSmall,fontWeight=FontWeight.Bold,
                     color=palette.onPrimaryContainer,textAlign=TextAlign.Center)
@@ -130,9 +135,9 @@ internal fun MiniIllustratedTile(label:String,title:String,description:String?=n
         }
         Column(Modifier.fillMaxWidth().padding(start=12.dp,end=12.dp,top=6.dp,bottom=12.dp),
             horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(4.dp)){
-            if(resource!=null)Text(label,style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.Bold,
-                color=palette.primary,textAlign=TextAlign.Center)
             Text(title,style=MaterialTheme.typography.titleSmall,fontWeight=FontWeight.SemiBold,textAlign=TextAlign.Center)
+            if(resource!=null && !compact && label!=title)Text(label,style=MaterialTheme.typography.labelMedium,fontWeight=FontWeight.SemiBold,
+                color=palette.primary,textAlign=TextAlign.Center)
             if(!description.isNullOrBlank())Text(description,style=MaterialTheme.typography.bodySmall,
                 color=palette.onSurfaceVariant,textAlign=TextAlign.Center)
             if(!status.isNullOrBlank())Text(status,style=MaterialTheme.typography.labelSmall,

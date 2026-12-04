@@ -52,8 +52,26 @@ def point(node):
         return None
     return ((x1+x2)//2, (y1+y2)//2)
 
+def reveal(label):
+    # Search within the currently visible scroll viewport, not a hidden
+    # semantic node. Keep the bounded test deterministic and emulator-only.
+    for attempt in range(6):
+        try:
+            root, raw = hierarchy()
+            if any(point(n) and (label in n.get("text", "") or label in n.get("content-desc", "")) for n in root.iter("node")):
+                return root, raw
+        except (subprocess.SubprocessError, ET.ParseError):
+            pass
+        if attempt < 5:
+            size = adb("shell", "wm", "size").decode()
+            pairs = re.findall(r"(\d+)x(\d+)", size)
+            w, h = map(int, pairs[-1])
+            adb("shell", "input", "swipe", str(w//2), str(int(h*.69)), str(w//2), str(int(h*.32)), "400")
+            time.sleep(.5)
+    raise RuntimeError(f"Unable to reveal scroll target {label!r}")
+
 def tap(label):
-    root, _ = wait_for(label)
+    root, _ = reveal(label)
     candidates = []
     for node in root.iter("node"):
         text = node.get("text", "")
@@ -121,15 +139,21 @@ def main():
         back()
         wait_for("Подключить адаптер", "Справочники")
         tap("Справочники")
-        completed.append(save(output, "05-reference-home", "Разъёмы, кабели и подключение", "Артикулы ЭБУ грузовиков"))
+        completed.append(save(output, "05-reference-home", "Разъёмы, кабели и подключение"))
+        reveal("Артикулы ЭБУ грузовиков")
+        completed.append(save(output, "05b-reference-parts", "Артикулы ЭБУ грузовиков"))
+        # Reopen the reference menu from its top before testing the guide.
+        back()
+        wait_for("Подключить адаптер")
+        tap("Справочники")
         tap("Разъёмы, кабели и подключение")
         completed.append(save(output, "06-connection-guide", "Разъёмы и подключение", "Кабели по производителям"))
         back()
-        wait_for("Артикулы ЭБУ грузовиков")
+        reveal("Артикулы ЭБУ грузовиков")
         tap("Артикулы ЭБУ грузовиков")
         completed.append(save(output, "07-part-catalog", "Поиск по артикулу ЭБУ", "Артикул"))
         back()
-        wait_for("Артикулы ЭБУ грузовиков")
+        reveal("Артикулы ЭБУ грузовиков")
         back()
         wait_for("Подключить адаптер")
         tap("История")
@@ -147,6 +171,10 @@ def main():
         launch()
         completed.append(save(output, "12-home-narrow-large-font", "Подключить адаптер",
                               "Главная", "Диагностика", "История", "Настройки"))
+        reveal("База ошибок")
+        completed.append(save(output, "12b-narrow-fault-tile", "База ошибок"))
+        reveal("Справочники")
+        completed.append(save(output, "12c-narrow-reference-tile", "Справочники"))
         # UIAutomator exposes semantic text even when visually clipped. These
         # labels are additionally checked by human review of the saved PNG.
         tap("История")
@@ -157,6 +185,19 @@ def main():
             "status": "passed", "screens": completed,
             "scope": "Android 35 emulator; offline UI only; visual approval required"
         }, ensure_ascii=False, indent=2), encoding="utf-8")
+    except Exception:
+        # Keep the actual failing viewport and logcat, not just error text.
+        try:
+            (output / "failure.png").write_bytes(adb("exec-out", "screencap", "-p"))
+            _, raw = hierarchy()
+            (output / "failure.xml").write_bytes(raw)
+        except Exception:
+            pass
+        try:
+            (output / "failure-logcat.txt").write_bytes(adb("logcat", "-d", "-t", "500"))
+        except Exception:
+            pass
+        raise
     finally:
         adb("shell", "am", "force-stop", PACKAGE)
         adb("shell", "wm", "size", "reset")

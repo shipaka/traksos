@@ -52,7 +52,7 @@ internal fun MiniHomeReferenceDialog(page:MiniReferencePage,onNavigate:(MiniRefe
                                     else -> "REF"
                                 }
                                 OutlinedCard(onClick={onNavigate(target)},modifier=Modifier.weight(1f).fillMaxHeight()){
-                                    MiniIllustratedTile(label,title,art=art)
+                                    MiniIllustratedTile(label,title,art=art,compact=true)
                                 }
                             }
                             if(columns==2&&items.size==1)Spacer(Modifier.weight(1f))
