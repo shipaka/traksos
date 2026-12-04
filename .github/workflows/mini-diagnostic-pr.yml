@@ -100,12 +100,17 @@ jobs:
     # Render the exact APK already built in demo. No production credentials,
     # physical adapter, ECU operations, or release publication.
     needs: demo
-    runs-on: ubuntu-latest
-    timeout-minutes: 18
+    # Pin a known Android SDK runner instead of the changing ubuntu-latest image.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
       - uses: actions/download-artifact@v4
         with:
           name: traksos-mini-diagnostic-demo
@@ -116,9 +121,24 @@ jobs:
           set -euo pipefail
           test -e /dev/kvm
           sudo chmod a+rw /dev/kvm
-          sdkmanager "platform-tools" "emulator" "system-images;android-35;google_apis;x86_64"
-          printf 'no\n' | avdmanager create avd --force --name mini_visual --package "system-images;android-35;google_apis;x86_64"
-          nohup emulator -avd mini_visual -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect -accel on > /tmp/mini-emulator.log 2>&1 &
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          SDKMANAGER="$SDK/cmdline-tools/latest/bin/sdkmanager"
+          if ! test -x "$SDKMANAGER"; then
+            SDKMANAGER="$(find "$SDK/cmdline-tools" -type f -path '*/bin/sdkmanager' | sort -V | tail -n 1)"
+          fi
+          test -n "$SDKMANAGER"
+          test -x "$SDKMANAGER"
+          TOOLS="$(dirname "$SDKMANAGER")"
+          export ANDROID_HOME="$SDK" ANDROID_SDK_ROOT="$SDK"
+          export PATH="$TOOLS:$SDK/platform-tools:$SDK/emulator:$PATH"
+          printf '%s\n' "$TOOLS" "$SDK/platform-tools" "$SDK/emulator" >> "$GITHUB_PATH"
+          printf 'ANDROID_HOME=%s\nANDROID_SDK_ROOT=%s\n' "$SDK" "$SDK" >> "$GITHUB_ENV"
+          echo "SDK tools: $TOOLS"
+          "$SDKMANAGER" --sdk_root="$SDK" --version
+          "$SDKMANAGER" --sdk_root="$SDK" "platform-tools" "emulator" "system-images;android-35;google_apis;x86_64"
+          test -x "$TOOLS/avdmanager"
+          printf 'no\n' | "$TOOLS/avdmanager" create avd --force --name mini_visual --package "system-images;android-35;google_apis;x86_64"
+          nohup "$SDK/emulator/emulator" -avd mini_visual -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect -accel on > /tmp/mini-emulator.log 2>&1 &
           timeout 300 adb wait-for-device
           timeout 300 bash -c 'until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 3; done'
           adb shell input keyevent 82
