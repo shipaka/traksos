@@ -32,7 +32,7 @@ fun MiniAccountDialog(onClose:()->Unit){
     var linked by remember{mutableStateOf(MiniPrivateHistory.linked(context))}
     var count by remember{mutableIntStateOf(MiniPrivateHistory.pending(context))}
     AlertDialog(onDismissRequest={if(!busy)onClose()},title={Text("Подписка Mini Diagnostic")},text={
-        Column(verticalArrangement=Arrangement.spacedBy(8.dp)){
+        Column(Modifier.fillMaxWidth().heightIn(max=480.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(12.dp)){
             Text(if(linked)"Личный кабинет подключён · до "+java.text.DateFormat.getDateTimeInstance().format(java.util.Date(expiry)) else "Получите ключ в личном кабинете TrakSOS.")
             Text("Ожидают отправки: "+count)
             OutlinedTextField(key,{if(it.length<=64)key=it},label={Text("Ключ подписки")},singleLine=true,visualTransformation=PasswordVisualTransformation(),enabled=!busy)
@@ -55,7 +55,8 @@ fun MiniAccountDialog(onClose:()->Unit){
                 if(MiniPrivateHistory.unlink(context)){linked=false;expiry=0;message="Кабинет отключён"}
                 else message="Сначала отправьте накопленные отчёты"
             }){Text("Отключить кабинет")}
-            if(message.isNotEmpty())Text(message)
+            if(busy)MiniLoadingLine()
+            if(message.isNotEmpty())Text(message,style=MaterialTheme.typography.bodySmall)
         }
     },confirmButton={TextButton(enabled=!busy,onClick=onClose){Text("Закрыть")}})
 }

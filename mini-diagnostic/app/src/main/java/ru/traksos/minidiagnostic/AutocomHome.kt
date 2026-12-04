@@ -252,6 +252,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     var partCatalogOpen by remember { mutableStateOf(false) }
     var gapsOpen by remember { mutableStateOf(false) }
     var miniAccountOpen by remember { mutableStateOf(false) }
+    var developerOpen by remember { mutableStateOf(false) }
     var advanced by remember { mutableStateOf(false) }
     var tab by remember { mutableStateOf(MiniMobileTab.HOME) }
     var diagnosticArea by remember { mutableStateOf(MiniDiagnosticArea.GENERAL) }
@@ -519,6 +520,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     }
     if (benchOpen) AutocomBenchDialog { benchOpen = false }
     if (miniAccountOpen) MiniAccountDialog { miniAccountOpen=false }
+    if (developerOpen) MiniDeveloperDialog { developerOpen=false }
     if (gapsOpen) MiniGapDialog(kind){gapsOpen=false}
     if (partCatalogOpen) MiniPartCatalogDialog(kind) { partCatalogOpen=false }
     if (profileOpen) TruckEcuProfileDialog(maker?.maker.orEmpty(),family.orEmpty(),initialSystem=system) { profileOpen = false }
@@ -681,7 +683,10 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             }
         }
         }
-        OutlinedButton(onClick={miniAccountOpen=true},enabled=!busy,modifier=Modifier.fillMaxWidth()){Text("Подписка и личный кабинет")}
+        HorizontalDivider()
+        Text("Приложение",style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.SemiBold)
+        OutlinedButton(onClick={miniAccountOpen=true},enabled=!busy,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text("Подписка и личный кабинет")}
+        OutlinedButton(onClick={developerOpen=true},enabled=!busy,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text("О разработчике")}
         if(BuildConfig.MINI_PILOT_BUILD)MiniPilotUpdatePanel(enabled=!busy,settings=true) else MiniReleaseButton(enabled=!busy)
         }
         if(tab==MiniMobileTab.DIAGNOSTICS && step==MiniMobileStep.VEHICLE){
