@@ -85,25 +85,16 @@ internal object MiniJ1939ParameterImport {
     // Entire malformed input is rejected, not silently turned into valid data.
     fun parse(input:String,source:Int):MiniJ1939Import{
         fun bad(reason:String)=MiniJ1939Import(emptyList(),0,reason)
-        if(source !in 0..253 || input.length>16384)return bad("Неверный источник или размер")
-        val lines=input.lineSequence().map{it.trim()}.filter{it.isNotEmpty()}.toList()
-        if(lines.size !in 1..512)return bad("Нужно от 1 до 512 кадров")
-        var previous=-1L
+        if(source !in 0..253)return bad("Неверный источник")
+        val frames=when(val parsed=TruckCanCapture.parse(input)){
+            is TruckCanCapture.Parsed.Invalid -> return bad(parsed.reason)
+            is TruckCanCapture.Parsed.Valid -> parsed.frames
+        }
         var skipped=0
         val rows=mutableListOf<MiniJ1939ImportedRow>()
-        for((i,line) in lines.withIndex()){
-            val t=line.split(Regex("\\s+"))
-            fun invalid()=bad("Некорректная строка "+(i+1))
-            if(t.size !in 3..10)return invalid()
-            val time=t[0].takeIf{it.matches(Regex("[0-9]{1,15}"))}?.toLongOrNull()?:return invalid()
-            if(time<previous)return invalid()
-            previous=time
-            val id=t[1].takeIf{it.matches(Regex("[0-9A-Fa-f]{8}"))}?.toIntOrNull(16)
-                ?.takeIf{it in 0..0x1FFFFFFF}?:return invalid()
-            if(t.drop(2).any{!it.matches(Regex("[0-9A-Fa-f]{2}"))})return invalid()
-            val bytes=t.drop(2).map{it.toInt(16).toByte()}.toByteArray()
-            val reading=MiniJ1939Parameters.decode(id,true,bytes,source)
-            if(reading==null)skipped++ else rows.add(MiniJ1939ImportedRow(time,reading))
+        for(frame in frames){
+            val reading=MiniJ1939Parameters.decode(frame.id,true,frame.payload,source)
+            if(reading==null)skipped++ else rows.add(MiniJ1939ImportedRow(frame.timestamp,reading))
         }
         return MiniJ1939Import(rows.toList(),skipped)
     }
