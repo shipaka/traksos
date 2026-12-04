@@ -7,8 +7,22 @@ class MiniConnectionStatusTest {
     private val adapter=MiniAdapterKind.AUTOCOM
     private val ready=MiniBenchState().select(adapter)
     private fun ui(bench:MiniBenchState=ready,health:MiniBluetoothHealth=MiniBluetoothHealth.READY,
-        probing:Boolean=false,opened:Boolean=false,selected:Boolean=true,demo:Boolean=false,journal:String="")=
-        MiniConnectionStatus.derive(adapter,health,selected,bench,probing,opened,"details",journal,demo)
+        probing:Boolean=false,opened:Boolean=false,selected:Boolean=true,demo:Boolean=false,journal:String="",retained:Boolean=false)=
+        MiniConnectionStatus.derive(adapter,health,selected,bench,probing,opened,"details",journal,demo,retainedLink=retained)
+    @Test fun retainedBluetoothDoesNotClaimEcuConnection(){
+        val running=ready.begin()
+        val completed=running.complete(running.epoch,adapter,MiniBenchResult(MiniBenchOutcome.SPP_CONNECTED,"OK"))
+        val status=ui(completed,opened=true,retained=true)
+        assertEquals(MiniConnectionTone.OPEN,status.tone)
+        assertEquals("Bluetooth подключён",status.clientView().link)
+        assertEquals("Подключён",status.clientView().compactLabels().adapter)
+        assertEquals("ЭБУ: не подключён",status.ecu)
+        assertFalse(status.historical)
+        assertEquals("Не подключён",ui(completed,opened=false,retained=true).link)
+        assertEquals("Не подключён",ui(completed,health=MiniBluetoothHealth.OFF,opened=true,retained=true).link)
+        assertEquals("Не подключён",ui(completed,opened=true,selected=false,retained=true).link)
+        assertFalse(completed.liveEcuAllowed())
+    }
     @Test fun pastSuccessfulProbeIsNotConnected(){
         val running=ready.begin()
         val completed=running.complete(running.epoch,adapter,MiniBenchResult(MiniBenchOutcome.SPP_CONNECTED,"OK"))
