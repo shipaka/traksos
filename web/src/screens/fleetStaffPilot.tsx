@@ -141,17 +141,42 @@ function Owner({context,token}:{context:Context;token:string}){
 }
 function Mechanic({context,leave,busy}:{context:Context;leave:()=>void;busy:boolean}){
   const [after,setAfter]=useState<string|null>(null);
+  const [selected,setSelected]=useState<string|null>(null),[historyAfter,setHistoryAfter]=useState<string|null>(null);
   const p=endpoint(context.organizationId);
   const read=useStaffRead(()=>get<{vehicles:Vehicle[];nextCursor:string|null}>(p+'/vehicles'+(after?'?after='+encodeURIComponent(after):'')),context.membershipId+':'+(after??''));
   return <section className="card stack"><h2>{context.name} · Кабинет механика</h2><h3>Закреплённая техника</h3>
     {read.loading?<p role="status">Загружаем технику…</p>:read.error?<p role="alert">{read.error}</p>:
       read.data&&<>{!read.data.vehicles.length&&<p>Техника ещё не назначена.</p>}
-        {read.data.vehicles.map(v=><div className="card" key={v.id}><b>{caption(v)}</b></div>)}
+        {read.data.vehicles.map(v=><div className="card stack" key={v.id}><b>{caption(v)}</b>
+          <button className="btn ghost" type="button" aria-expanded={selected===v.id} onClick={()=>{setSelected(selected===v.id?null:v.id);setHistoryAfter(null);}}>{selected===v.id?'Скрыть заявки':'Заявки и техосмотры'}</button>
+          {selected===v.id&&<MechanicHistory key={v.id} path={p+'/vehicles/'+encodeURIComponent(v.id)+'/history'} after={historyAfter} setAfter={setHistoryAfter}/>}
+        </div>)}
         {after&&<button className="btn ghost" onClick={()=>setAfter(null)}>К первой странице</button>}
         {read.data.nextCursor&&<button className="btn ghost" onClick={()=>setAfter(read.data!.nextCursor)}>Следующая страница</button>}
       </>}
-    <p className="note">Доступны только назначенные машины и их технические характеристики. Ремонты, ТО, задания и финансовые действия в этом пилоте не подключены.</p>
+    <p className="note">Доступны назначенные машины и заявки с даты текущего закрепления. Это история обращений, не подтверждение фактического ремонта, ТО или выдачи диагностической карты. Дефектные ведомости, задания и финансовые действия пока не подключены.</p>
     <button className="btn ghost" disabled={busy} onClick={()=>{if(confirm('Прекратить назначение в автопарке? Для возвращения потребуется новое приглашение. Обычный выход в меню не прекращает доступ.'))leave();}}>Прекратить рабочее назначение</button>
+  </section>;
+}
+
+type TechnicalHistory={id:string;source:'order'|'inspection';number:number|null;service:string;status:string;result:string|null;createdAt:string};
+const technicalService:Record<string,string>={electric:'Электрика',diag:'Диагностика',air:'Пневматика',autonomy:'Автономный отопитель',tyre:'Шиномонтаж',tow:'Эвакуация',consult:'Консультация',inspection:'Техосмотр',other:'Другое обращение'};
+const technicalStatus:Record<string,string>={searching:'Поиск исполнителя',accepted:'Принята',en_route:'В пути',arrived:'На месте',working:'В работе',awaiting_confirmation:'Ожидает подтверждения',awaiting_owner:'Ожидает владельца',completed:'Завершена',cancelled:'Отменена',no_performer:'Исполнитель не найден',submitted:'Подана',in_review:'На проверке',need_documents:'Ожидает документов',sent_to_partner:'Передана партнёру',rejected:'Отклонена'};
+const technicalResult:Record<string,string>={solved:'Проблема решена',cause_found:'Причина найдена',not_found:'Причина не найдена'};
+function MechanicHistory({path,after,setAfter}:{path:string;after:string|null;setAfter:(cursor:string|null)=>void}){
+  const read=useStaffRead(()=>get<{items:TechnicalHistory[];nextCursor:string|null}>(path+(after?'?after='+encodeURIComponent(after):'')),path+':'+(after??''));
+  return <section className="stack" aria-label="Технические обращения">
+    <h3>История технических обращений</h3>
+    {read.loading?<p role="status">Загружаем обращения…</p>:read.error?<div role="alert">{read.error}<button className="btn ghost" onClick={()=>void read.reload()}>Повторить загрузку</button></div>:read.data&&<>
+      {!read.data.items.length&&<p>Нет обращений за период текущего назначения.</p>}
+      {read.data.items.map(row=><article className="card stack" key={row.source+':'+row.id}>
+        <b>{technicalService[row.service]??'Другое обращение'}{row.number!=null?' № '+row.number:''}</b>
+        <span>{technicalStatus[row.status]??'Статус недоступен'} · {new Date(row.createdAt).toLocaleString('ru-RU')}</span>
+        {row.result&&technicalResult[row.result]&&<span>{technicalResult[row.result]}</span>}
+      </article>)}
+      {read.data.nextCursor&&<button className="btn ghost" onClick={()=>setAfter(read.data!.nextCursor)}>Следующая страница обращений</button>}
+    </>}
+    {after&&<button className="btn ghost" onClick={()=>setAfter(null)}>К первой странице обращений</button>}
   </section>;
 }
 
