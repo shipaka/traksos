@@ -25,6 +25,7 @@ ALLOWED_PERMISSIONS = {
     # WorkManager scheduler and OS-managed job execution.
     "android.permission.WAKE_LOCK", "android.permission.RECEIVE_BOOT_COMPLETED",
     "android.permission.FOREGROUND_SERVICE",
+    "android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE",
 }
 COMPONENTS = {"activity", "activity-alias", "service", "receiver", "provider"}
 CERT_LINE = re.compile(r"^Signer #([0-9]+) certificate SHA-256 digest: ([a-fA-F0-9]{64})$", re.M)
@@ -68,6 +69,9 @@ def inspect_manifest(xml):
         # Require explicit export status; only launcher and protected OS job service allowed.
         if flag not in ("true", "false"):
             errors.append("IMPLICIT_EXPORTED:" + name)
+        if name in (".MiniSppForegroundService", PACKAGE + ".MiniSppForegroundService"):
+            if component.tag != "service" or flag != "false" or component.get(A + "foregroundServiceType") not in ("connectedDevice", "0x00000010", "0x10", "16"):
+                errors.append("SPP_SERVICE_POLICY")
         if flag == "true":
             # The only non-launcher exception is the exact OS job service,
             # protected by the signature-level BIND_JOB_SERVICE permission.

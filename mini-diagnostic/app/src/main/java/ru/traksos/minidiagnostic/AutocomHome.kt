@@ -42,7 +42,7 @@ import kotlinx.coroutines.withContext
 
 // SPP transport probe. Explicit identity or isolated metadata mode only; no ECU commands.
 @SuppressLint("MissingPermission")
-private class SppProbe(context: Context, private val journal: AutocomLocalJournal) {
+internal class SppProbe(context: Context, private val journal: AutocomLocalJournal) {
     private val adapter = (context.applicationContext.getSystemService(Context.BLUETOOTH_SERVICE) as? BluetoothManager)?.adapter
     private val handler = Handler(Looper.getMainLooper())
     private var active: BluetoothSocket? = null
@@ -265,7 +265,9 @@ private class SppProbe(context: Context, private val journal: AutocomLocalJourna
 @Composable
 fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     val context = LocalContext.current
-    val journal = remember { AutocomLocalJournal(java.io.File(context.noBackupFilesDir,"autocom-wire-journal-v1")) }
+    val journal = remember { MiniSppSessionOwner.journal(context) }
+    val ownedLink by MiniSppSessionOwner.state.collectAsState()
+    val initialLink=remember{MiniSppSessionOwner.state.value}
     val probe = remember { SppProbe(context,journal) }
     val support = remember { MiniSupportJournal(context.applicationContext) }
     var founderActive by remember { mutableStateOf(false) }
@@ -276,7 +278,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     val adapterKind=benchState.adapter
     var ownBenchOpen by remember { mutableStateOf(false) }
     var devices by remember { mutableStateOf(emptyList<BluetoothDevice>()) }
-    var selected by remember { mutableStateOf<BluetoothDevice?>(null) }
+    var selected by remember { mutableStateOf(initialLink.device) }
     var manualSelection by remember { mutableStateOf(false) }
     var manualPicker by remember { mutableStateOf(false) }
     var adapterPicker by remember { mutableStateOf(false) }
@@ -284,8 +286,8 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     var status by remember { mutableStateOf("Соединение не проверено") }
     var lastMode by remember { mutableStateOf("link") }
     var lastReport by remember { mutableStateOf("") }
-    var busy by remember { mutableStateOf(false) }
-    var sppOpened by remember { mutableStateOf(false) }
+    var busy by remember { mutableStateOf(initialLink.phase==MiniSppPhase.CONNECTING) }
+    var sppOpened by remember { mutableStateOf(initialLink.phase==MiniSppPhase.CONNECTED) }
     var reconnect by remember { mutableStateOf(MiniReconnectPolicy()) }
     var bluetoothHealth by remember { mutableStateOf(MiniBluetoothHealth.UNKNOWN) }
     var connectionDetails by remember { mutableStateOf(false) }
@@ -392,14 +394,14 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     fun cancelProbe(preserveRetry:Boolean=false) {
         if(!preserveRetry)reconnect=MiniReconnectPolicy()
         sppOpened=false
-        val saved=probe.stop(); journalCount=journal.count(); journalMessage=if(saved) "Отменённый сеанс сохранён" else "Ошибка записи журнала"; benchState=benchState.cancel(); busy=false
+        val saved=if(lastMode=="link")MiniSppSessionOwner.stop(context,"CANCELLED") else probe.stop(); journalCount=journal.count(); journalMessage=if(saved) "Отменённый сеанс сохранён" else "Ошибка записи журнала"; benchState=benchState.cancel(); busy=false
         lastReport = status + "\nПроверка отменена. Сокет закрыт."
         status = lastReport
     }
     fun disconnectLink(reason: String = "USER_DISCONNECTED") {
         reconnect=MiniReconnectPolicy()
         sppOpened=false
-        val saved=probe.stop(reason)
+        val saved=MiniSppSessionOwner.stop(context,reason)
         journalCount=journal.count()
         journalMessage=if(saved) "Сеанс сохранён" else "Ошибка записи журнала"
         benchState=benchState.select(benchState.adapter)
@@ -420,17 +422,13 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         busy = true
         status = "Подключаемся к адаптеру…"
         benchState = benchState.begin()
+        if(mode=="link"){
+            MiniSppSessionOwner.connect(context,device)
+            return
+        }
         val token = benchState.epoch
         probe.start(device, listen = mode == "passive", metadata = mode == "metadata", identityOnly = mode == "identity",
             onOpened = { if(busy && benchState.epoch==token) sppOpened=true },
-             onLinkLost = { reply ->
-                 if(benchState.epoch==token && sppOpened){
-                     sppOpened=false; busy=false
-                     benchState=benchState.copy(result=reply)
-                     status=reply.message;lastReport=reply.message;journalCount=journal.count()
-                     reconnect=reconnect.afterFailure(SystemClock.elapsedRealtime())
-                 }
-             },
             progress = { message ->
                 if (busy && benchState.epoch == token) status = message
             }) { reply ->
@@ -446,19 +444,44 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             }
         }
     }
+    // Observe the service even after Activity recreation. Never infer a live
+    // connection from a historic successful probe.
+    LaunchedEffect(ownedLink){
+        if(benchState.adapter!=MiniAdapterKind.AUTOCOM||lastMode!="link")return@LaunchedEffect
+        val s=ownedLink
+        when(s.phase){
+            MiniSppPhase.CONNECTING -> {
+                selected=s.device;busy=true;sppOpened=false;status=s.message
+                if(benchState.phase!=MiniBenchPhase.RUNNING)benchState=benchState.begin()
+            }
+            MiniSppPhase.CONNECTED -> {
+                selected=s.device;busy=false;sppOpened=true;status=s.message;lastReport=s.message
+                if(benchState.phase!=MiniBenchPhase.RUNNING)benchState=benchState.begin()
+                benchState=benchState.complete(benchState.epoch,MiniAdapterKind.AUTOCOM,MiniBenchResult(MiniBenchOutcome.SPP_CONNECTED,s.message))
+                journalCount=journal.count();reconnect=MiniReconnectPolicy()
+                if(tab==MiniMobileTab.DIAGNOSTICS&&step==MiniMobileStep.ADAPTER){diagnosticArea=MiniDiagnosticArea.GENERAL;step=MiniMobileStep.VEHICLE}
+            }
+            MiniSppPhase.FAILED -> {
+                selected=s.device;manualSelection=true
+                busy=false;sppOpened=false;status=s.message;lastReport=s.message
+                if(benchState.phase!=MiniBenchPhase.RUNNING)benchState=benchState.begin()
+                benchState=benchState.complete(benchState.epoch,MiniAdapterKind.AUTOCOM,MiniBenchResult(MiniBenchOutcome.FAILED,s.message))
+                journalCount=journal.count()
+                if(!s.message.startsWith("Не удалось начать локальный журнал"))reconnect=reconnect.afterFailure(SystemClock.elapsedRealtime())
+            }
+            MiniSppPhase.IDLE -> if(s.generation>0L){
+                busy=false;sppOpened=false;reconnect=MiniReconnectPolicy()
+                benchState=benchState.select(benchState.adapter);status=s.message;lastReport=s.message;journalCount=journal.count()
+            }
+        }
+    }
     LaunchedEffect(adapterKind,foreground){
         if(!foreground)return@LaunchedEffect
         while(true){
             bluetoothHealth=currentHealth()
-            if(sppOpened && !busy && bluetoothHealth !in listOf(MiniBluetoothHealth.READY,MiniBluetoothHealth.UNKNOWN)){
-                 disconnectLink("BLUETOOTH_UNAVAILABLE")
-                 reconnect=reconnect.afterFailure(SystemClock.elapsedRealtime())
-             }
-             if(busy && bluetoothHealth !in listOf(MiniBluetoothHealth.READY,MiniBluetoothHealth.UNKNOWN)){
-                val retryLink=lastMode=="link" && benchState.adapter==MiniAdapterKind.AUTOCOM
-                cancelProbe(preserveRetry=retryLink)
-                if(retryLink)reconnect=reconnect.afterFailure(SystemClock.elapsedRealtime())
-            }
+            // The foreground service monitors the actual retained link, including
+            // while this Activity is stopped. Only isolated probes are screen-owned.
+            if(busy && lastMode!="link" && bluetoothHealth !in listOf(MiniBluetoothHealth.READY,MiniBluetoothHealth.UNKNOWN))cancelProbe()
             if(benchState.adapter==MiniAdapterKind.AUTOCOM && !journalExporting && !journalClearConfirm && !manualPicker && !adapterPicker &&
                 reconnect.ready(SystemClock.elapsedRealtime(),bluetoothHealth,foreground,busy,selected!=null)){
                 reconnect=reconnect.begin()
@@ -481,14 +504,11 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         val observer=LifecycleEventObserver { _,event ->
             if(event==Lifecycle.Event.ON_START){foreground=true;bluetoothHealth=currentHealth()}
             if(event==Lifecycle.Event.ON_STOP){
-                val wasRetained=sppOpened && !busy
-                foreground=false;sppOpened=false;reconnect=MiniReconnectPolicy()
-                val saved=probe.stop("APP_BACKGROUND")
-                journalCount=journal.count()
-                if(!saved) journalMessage="Ошибка записи журнала"
-                if(benchState.adapter==MiniAdapterKind.AUTOCOM && wasRetained){benchState=benchState.select(benchState.adapter);status="Bluetooth отключён: приложение свёрнуто.";lastReport=status}
-                if(benchState.adapter==MiniAdapterKind.AUTOCOM && busy){
-                    benchState=benchState.cancel();busy=false;lastReport=status+"\nПроверка остановлена: приложение свёрнуто.";status=lastReport
+                foreground=false
+                if(lastMode!="link"&&busy){
+                    cancelProbe()
+                    status="Проверка остановлена: приложение свёрнуто."
+                    lastReport=status
                 }
             }
         }
@@ -521,7 +541,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     }
     fun saveJournal(full:Boolean){
         if(busy||journalExporting||parameterRecording)return
-        if(sppOpened)disconnectLink("JOURNAL_EXPORT")
+        if(sppOpened||MiniSppSessionOwner.state.value.phase in listOf(MiniSppPhase.CONNECTING,MiniSppPhase.CONNECTED))disconnectLink("JOURNAL_EXPORT")
         reconnect=MiniReconnectPolicy();journalExporting=true
         val stamp=java.text.SimpleDateFormat("yyyyMMdd-HHmmss",java.util.Locale.ROOT).format(java.util.Date())
         runCatching{
@@ -555,7 +575,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 OutlinedButton(onClick={
                     adapterPicker=false
                     if(adapterKind!=option){
-                        probe.stop("ADAPTER_CHANGED");journalCount=journal.count();reconnect=MiniReconnectPolicy();sppOpened=false;selected=null;devices=emptyList()
+                        MiniSppSessionOwner.stop(context,"ADAPTER_CHANGED");probe.stop("ADAPTER_CHANGED");journalCount=journal.count();reconnect=MiniReconnectPolicy();sppOpened=false;selected=null;devices=emptyList()
                         manualSelection=false;manualPicker=false;status="Соединение не проверено"
                         ownBenchOpen=false;benchOpen=false;listenConfirm=false;metadataConfirm=false;identityConfirm=false
                         benchState=benchState.select(option)
@@ -592,7 +612,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         onDismissRequest={connectionDetails=false},title={Text("Состояние соединения")},
         text={Column(Modifier.heightIn(max=400.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(8.dp)){
             MiniConnectionBanner(connectionUi.clientView())
-            Text("Bluetooth и сеанс ЭБУ проверяются раздельно. Bluetooth остаётся открытым при выборе автомобиля. При сворачивании приложения канал закрывается.")
+            Text("Bluetooth и сеанс ЭБУ проверяются раздельно. Bluetooth остаётся открытым при выборе автомобиля и переключении приложений. Отключите адаптер вручную, когда закончите.")
             Text("Технические данные сохраняются в журнале и доступны для экспорта в истории.")
             if(adapterKind==MiniAdapterKind.AUTOCOM && selected!=null){
                 Text("Bluetooth-соединение не зависит от выбора автомобиля. Команды ЭБУ не отправляются.")

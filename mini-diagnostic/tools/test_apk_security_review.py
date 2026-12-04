@@ -39,6 +39,12 @@ class ApkReviewTest(unittest.TestCase):
         self.assertIn("EXPORTED_COMPONENTS", inspect_manifest(BASE.replace("</application>", other + "</application>")))
         self.assertIn("DUPLICATE_JOB_SERVICE", inspect_manifest(BASE.replace("</application>", service + service + "</application>")))
 
+    def test_private_connected_device_service(self):
+        service = '<service android:name=".MiniSppForegroundService" android:exported="false" android:foregroundServiceType="connectedDevice"/>'
+        manifest = BASE.replace("</application>", service + "</application>").replace("<application ", '<uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE"/><application ')
+        self.assertEqual([], inspect_manifest(manifest))
+        self.assertIn("SPP_SERVICE_POLICY", inspect_manifest(manifest.replace('foregroundServiceType="connectedDevice"', 'foregroundServiceType="dataSync"')))
+        self.assertIn("SPP_SERVICE_POLICY", inspect_manifest(manifest.replace('name=".MiniSppForegroundService" android:exported="false"', 'name=".MiniSppForegroundService" android:exported="true"')))
     def test_exact_one_trusted_signer(self):
         pin = "a"*64
         line = "Signer #1 certificate SHA-256 digest: " + pin
