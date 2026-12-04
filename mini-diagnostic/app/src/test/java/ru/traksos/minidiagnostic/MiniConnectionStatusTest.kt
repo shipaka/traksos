@@ -60,4 +60,17 @@ class MiniConnectionStatusTest {
         assertEquals("Не подключён",failed.ecu)
         assertEquals("Демо · нет связи",ui(demo=true).clientView().compactLabels().ecu)
     }
+    @Test fun demoStreamStatusRemainsExplicitlySimulated(){
+        val states=mapOf("данные поступают" to "Демо · поток",
+            "обрыв" to "Демо · обрыв","восстановление" to "Демо · восстановление",
+            "данные устарели" to "Демо · устарели","ожидание данных" to "Демо · ожидание")
+        states.forEach{(state,label)->
+            assertEquals(label,ui(demo=true).copy(ecu="ЭБУ: нет реальной связи · ДЕМО: "+state).clientView().compactLabels().ecu)
+        }
+    }
+    @Test fun narrowStatusKeepsTextInsteadOfDecorativeIcons(){
+        assertFalse(miniConnectionShowIcons(240f,1f))
+        assertFalse(miniConnectionShowIcons(360f,1.4f))
+        assertTrue(miniConnectionShowIcons(360f,1f))
+    }
 }
