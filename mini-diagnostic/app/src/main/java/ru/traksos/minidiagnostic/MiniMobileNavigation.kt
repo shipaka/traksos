@@ -95,44 +95,16 @@ internal fun MiniMobileNav(selected:MiniMobileTab,enabled:Boolean,onSelect:(Mini
 }
 @Composable
 private fun MiniFunctionIcon(fn:MiniDiagnosticFunction){
-    val color=MaterialTheme.colorScheme.primary
-    Canvas(Modifier.size(34.dp)){
-        val sw=2.dp.toPx()
-        fun p(x:Float,y:Float)=Offset(size.width*x,size.height*y)
-        fun line(x1:Float,y1:Float,x2:Float,y2:Float)=drawLine(color,p(x1,y1),p(x2,y2),sw)
-        fun rect(x:Float,y:Float,w:Float,h:Float)=drawRoundRect(color,topLeft=p(x,y),
-            size=Size(size.width*w,size.height*h),cornerRadius=androidx.compose.ui.geometry.CornerRadius(size.width*.06f),style=Stroke(sw))
-        when(fn){
-            MiniDiagnosticFunction.ERRORS -> {
-                line(.5f,.12f,.1f,.86f);line(.1f,.86f,.9f,.86f);line(.9f,.86f,.5f,.12f)
-                line(.5f,.39f,.5f,.61f);drawCircle(color,sw/2,p(.5f,.74f))
-            }
-            MiniDiagnosticFunction.PARAMETERS -> {
-                line(.16f,.12f,.16f,.83f);line(.16f,.83f,.9f,.83f)
-                line(.24f,.68f,.42f,.38f);line(.42f,.38f,.58f,.56f);line(.58f,.56f,.87f,.18f)
-            }
-            MiniDiagnosticFunction.CALIBRATION -> {
-                listOf(.25f,.5f,.75f).forEachIndexed{i,y->
-                    line(.12f,y,.88f,y)
-                    val x=if(i==1) 0.64f else 0.37f
-                    drawCircle(color,sw*1.6f,p(x,y))
-                }
-            }
-            MiniDiagnosticFunction.ACTUATORS -> {
-                rect(.14f,.22f,.72f,.56f);line(.02f,.5f,.14f,.5f);line(.86f,.5f,.98f,.5f)
-                line(.42f,.32f,.42f,.68f);line(.42f,.32f,.68f,.50f);line(.68f,.50f,.42f,.68f)
-            }
-            MiniDiagnosticFunction.IDENTITY -> {
-                rect(.23f,.23f,.54f,.54f);rect(.39f,.39f,.22f,.22f)
-                for(v in listOf(.33f,.5f,.67f)){line(v,.1f,v,.23f);line(v,.77f,v,.9f);line(.1f,v,.23f,v);line(.77f,v,.9f,v)}
-            }
-            MiniDiagnosticFunction.CLEAR -> {
-                rect(.27f,.27f,.46f,.58f);line(.18f,.22f,.82f,.22f);line(.4f,.12f,.6f,.12f)
-                line(.42f,.39f,.42f,.72f);line(.58f,.39f,.58f,.72f)
-            }
-        }
-    }
+    MiniTechnicalLabel(when(fn){
+        MiniDiagnosticFunction.ERRORS -> "DTC"
+        MiniDiagnosticFunction.PARAMETERS -> "DATA"
+        MiniDiagnosticFunction.CALIBRATION -> "CAL"
+        MiniDiagnosticFunction.ACTUATORS -> "TEST"
+        MiniDiagnosticFunction.IDENTITY -> "ECU"
+        MiniDiagnosticFunction.CLEAR -> "CLEAR"
+    })
 }
+
 @Composable
 internal fun MiniFunctionTiles(onSelect:(MiniDiagnosticFunction)->Unit){
     MiniDiagnosticFunction.entries.chunked(2).forEach { pair ->
@@ -200,11 +172,11 @@ internal fun MiniHomeDashboard(vehicle:String?,onDiagnostics:()->Unit,onArea:(Mi
             pair.forEach{area->
                 OutlinedCard(onClick={onArea(area)},modifier=Modifier.weight(1f).heightIn(min=126.dp).fillMaxHeight()){
                     Column(Modifier.padding(14.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
-                        MiniFunctionIcon(when(area){
-                            MiniDiagnosticArea.GENERAL -> MiniDiagnosticFunction.ERRORS
-                            MiniDiagnosticArea.BLOCKS -> MiniDiagnosticFunction.IDENTITY
-                            MiniDiagnosticArea.PARAMETERS -> MiniDiagnosticFunction.PARAMETERS
-                            MiniDiagnosticArea.REPORT -> MiniDiagnosticFunction.IDENTITY
+                        MiniTechnicalLabel(when(area){
+                            MiniDiagnosticArea.GENERAL -> "SCAN"
+                            MiniDiagnosticArea.BLOCKS -> "ECU"
+                            MiniDiagnosticArea.PARAMETERS -> "DATA"
+                            MiniDiagnosticArea.REPORT -> "REPORT"
                         })
                         Text(when(area){
                             MiniDiagnosticArea.GENERAL -> "Общая диагностика"
@@ -270,48 +242,31 @@ internal fun MiniProbeActivity(opened:Boolean){
     }
 }
 
+// Category labels, not confirmed OEM ECU identities or supported protocols.
+internal fun miniSystemLabel(system:TruckSystem):String=when(system){
+    TruckSystem.ENGINE -> "ENGINE"
+    TruckSystem.TRANSMISSION -> "КПП"
+    TruckSystem.BRAKES -> "ABS / EBS"
+    TruckSystem.AFTERTREATMENT -> "SCR / DPF"
+    TruckSystem.SUSPENSION -> "ECAS"
+    TruckSystem.INSTRUMENTS -> "ПАНЕЛЬ"
+    TruckSystem.VEHICLE_CONTROL -> "VECU"
+    TruckSystem.BODY -> "BODY"
+    TruckSystem.RETARDER -> "RETARDER"
+    TruckSystem.UNKNOWN -> "ECU"
+}
+
 @Composable
 internal fun MiniSystemSymbol(system:TruckSystem){
-    val color=MaterialTheme.colorScheme.primary
-    Box(Modifier.size(44.dp).background(MaterialTheme.colorScheme.primaryContainer,RoundedCornerShape(12.dp)),contentAlignment=Alignment.Center){
-        Canvas(Modifier.size(30.dp)){
-            val sw=2.dp.toPx()
-            fun p(x:Float,y:Float)=Offset(size.width*x,size.height*y)
-            fun line(x:Float,y:Float,a:Float,b:Float)=drawLine(color,p(x,y),p(a,b),sw)
-            fun rect(x:Float,y:Float,w:Float,h:Float)=drawRoundRect(color,p(x,y),Size(size.width*w,size.height*h),androidx.compose.ui.geometry.CornerRadius(2.dp.toPx()),style=Stroke(sw))
-            when(system){
-                TruckSystem.ENGINE -> {rect(.20f,.30f,.58f,.44f);line(.36f,.20f,.64f,.20f);line(.50f,.20f,.50f,.30f);line(.08f,.40f,.20f,.40f);line(.78f,.48f,.93f,.48f);line(.93f,.48f,.93f,.72f)}
-                TruckSystem.TRANSMISSION -> {rect(.18f,.12f,.64f,.76f);line(.34f,.28f,.34f,.72f);line(.66f,.28f,.66f,.72f);line(.34f,.5f,.66f,.5f)}
-                TruckSystem.BRAKES -> {drawCircle(color,size.width*.36f,style=Stroke(sw));drawCircle(color,size.width*.12f,style=Stroke(sw));rect(.71f,.27f,.19f,.46f)}
-                TruckSystem.SUSPENSION -> {line(.17f,.17f,.83f,.17f);line(.17f,.83f,.83f,.83f);val pts=listOf(p(.5f,.17f),p(.28f,.30f),p(.72f,.42f),p(.28f,.55f),p(.72f,.67f),p(.5f,.83f));pts.zipWithNext().forEach{(a,b)->drawLine(color,a,b,sw)}}
-                TruckSystem.AFTERTREATMENT -> {
-                    rect(.15f,.30f,.70f,.40f);line(.02f,.50f,.15f,.50f);line(.85f,.50f,.98f,.50f)
-                    for(x in listOf(.34f,.50f,.66f))for(y in listOf(.40f,.60f))drawCircle(color,sw*.55f,p(x,y))
-                }
-                TruckSystem.INSTRUMENTS -> {
-                    drawArc(color,180f,180f,false,p(.12f,.18f),Size(size.width*.76f,size.height*.76f),style=Stroke(sw))
-                    line(.50f,.56f,.71f,.34f);drawCircle(color,sw,p(.50f,.56f));line(.12f,.72f,.88f,.72f)
-                }
-                TruckSystem.VEHICLE_CONTROL -> {
-                    rect(.36f,.36f,.28f,.28f)
-                    for(x in listOf(.16f,.84f))for(y in listOf(.16f,.84f)){
-                        drawCircle(color,sw*1.35f,p(x,y),style=Stroke(sw))
-                        line(if(x<.5f).36f else .64f,if(y<.5f).36f else .64f,x,y)
-                    }
-                }
-                TruckSystem.BODY -> {
-                    rect(.12f,.28f,.76f,.48f);line(.24f,.28f,.24f,.76f);line(.76f,.28f,.76f,.76f)
-                    line(.32f,.41f,.68f,.41f);line(.32f,.59f,.68f,.59f)
-                }
-                TruckSystem.RETARDER -> {
-                    drawCircle(color,size.width*.34f,style=Stroke(sw));drawCircle(color,size.width*.10f,style=Stroke(sw))
-                    line(.50f,.16f,.50f,.34f);line(.50f,.66f,.50f,.84f);line(.16f,.50f,.34f,.50f);line(.66f,.50f,.84f,.50f)
-                }
-                TruckSystem.UNKNOWN -> {
-                    rect(.20f,.20f,.60f,.60f);drawArc(color,190f,220f,false,p(.37f,.30f),Size(size.width*.26f,size.height*.26f),style=Stroke(sw))
-                    line(.50f,.56f,.50f,.63f);drawCircle(color,sw*.6f,p(.50f,.72f))
-                }
-            }
-        }
+    MiniTechnicalLabel(miniSystemLabel(system))
+}
+
+@Composable
+internal fun MiniTechnicalLabel(label:String,modifier:Modifier=Modifier){
+    Surface(modifier=modifier,shape=RoundedCornerShape(8.dp),
+        color=MaterialTheme.colorScheme.primaryContainer){
+        Text(label,modifier=Modifier.padding(horizontal=9.dp,vertical=6.dp),
+            color=MaterialTheme.colorScheme.onPrimaryContainer,
+            style=MaterialTheme.typography.labelLarge,fontWeight=FontWeight.Bold)
     }
 }
