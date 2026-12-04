@@ -162,7 +162,12 @@ private class SppProbe(context: Context, private val journal: AutocomLocalJourna
                     BenchMetaKey.VOLTAGE -> "Напряжение на входе VCI (кандидат): " + o.value.toInt().let { (it/100).toString()+"."+(it%100).toString().padStart(2,'0') } + " В"
                 })
             }
-            r.failure?.let { lines.add("Остановлено: " + it) }
+            r.failure?.let { failure ->
+                lines.add("Остановлено: " + failure)
+                val txIndex = r.frames.indexOfLast { it.tx }
+                val replyChunks = if (txIndex >= 0) r.frames.drop(txIndex + 1).map { it.bytes } else emptyList()
+                lines.addAll(AutocomFailureGuide.lines(failure, replyChunks, txIndex >= 0 && !r.traceTruncated))
+            }
             if (r.frames.isNotEmpty()) {
                 lines.add("")
                 lines.add(AutocomTimedTrace.PROBE_HEADER)
