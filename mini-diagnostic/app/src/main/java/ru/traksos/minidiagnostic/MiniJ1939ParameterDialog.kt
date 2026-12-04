@@ -14,11 +14,11 @@ internal fun MiniJ1939ParameterDialog(onClose:()->Unit){
     var source by remember{mutableStateOf("")}
     var input by remember{mutableStateOf("")}
     var result by remember{mutableStateOf<MiniJ1939Import?>(null)}
-    val channels=remember{MiniParameterCatalog.graphs(TruckSystem.ENGINE).flatMap{it.channels}.associateBy{it.id}}
+    val channels=remember{TruckSystem.values().flatMap{MiniParameterCatalog.graphs(it)}.flatMap{it.channels}.associateBy{it.id}}
     AlertDialog(onDismissRequest=onClose,title={MiniConnectionDialogTitle("Параметры из CAN-записи")},text={
         Column(Modifier.heightIn(max=480.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(8.dp)){
-            Text("Офлайн-разбор нормализованной записи одной шины. Не живой сеанс Autocom.")
-            Text("Укажите подтверждённый адрес источника двигателя (десятичный). Не определяйте ЭБУ только по адресу.")
+            Text("Офлайн-разбор нормализованной записи одной шины. Не живой сеанс Autocom. Числовые поля не подтверждают точность датчиков или исправность системы.")
+            Text("Укажите подтверждённый адрес источника нужного блока (десятичный). Для разных блоков разберите запись отдельно. Не определяйте ЭБУ только по адресу.")
             OutlinedTextField(source,{if(it.length<=3 && it.all{c->c in '0'..'9'}){source=it;result=null}},label={Text("SA 0–253")},singleLine=true)
             Text("Формат: время в мс, 8 HEX-цифр CAN ID, байты. Пример: 0 0CF00400 FF FF FF 00 32 FF FF FF")
             OutlinedTextField(input,{if(it.length<=16384){input=it;result=null}},label={Text("CAN-кадры")},minLines=3,maxLines=5,modifier=Modifier.fillMaxWidth())
