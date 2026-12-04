@@ -6,7 +6,8 @@ import {onEvent} from '../api.ts';
 
 type ReadState<T>={key:string;data:T|null;error:string|null;loading:boolean};
 export function usePrivateRead<T>(
-  fetchCurrent:()=>Promise<T>,key:string,refreshOn?:(event:any)=>boolean
+  fetchCurrent:()=>Promise<T>,key:string,refreshOn?:(event:any)=>boolean,
+  retainWhileChecking=false
 ){
   const fetchRef=useRef(fetchCurrent);
   fetchRef.current=fetchCurrent;
@@ -18,8 +19,10 @@ export function usePrivateRead<T>(
   });
   const reload=useCallback(async()=>{
     const serial=++requestRef.current;
-    // Explicitly discard cached account/order values before every refresh.
-    setSnapshot({key,data:null,error:null,loading:true});
+    // Only the staff discovery boundary opts in to retaining a same-key
+    // snapshot during refresh. It hides the entire subtree while checking.
+    // All other callers still discard cached private values immediately.
+    setSnapshot(old=>({key,data:retainWhileChecking&&old.key===key?old.data:null,error:null,loading:true}));
     try{
       const data=await fetchRef.current();
       if(serial===requestRef.current)
@@ -28,7 +31,7 @@ export function usePrivateRead<T>(
       if(serial===requestRef.current)
         setSnapshot({key,data:null,error:error instanceof Error?error.message:'Ошибка загрузки',loading:false});
     }
-  },[key]);
+  },[key,retainWhileChecking]);
 
   useEffect(()=>{
     void reload();

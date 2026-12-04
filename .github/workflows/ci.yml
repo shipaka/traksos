@@ -41,7 +41,7 @@ jobs:
     needs: scope
     if: needs.scope.outputs.mini_only != 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 50
     services:
       postgres:
         image: postgres:16
@@ -98,12 +98,15 @@ jobs:
       - name: Сервер — тесты
         id: server_tests
         # GNU timeout fails the step and leaves time for always() diagnostics.
-        timeout-minutes: 12
+        # The suite now contains >1798 sequential PostgreSQL/other tests.
+        # Preserve a hard deadline; do not skip, shard without isolated DBs,
+        # or treat incomplete TAP output as success.
+        timeout-minutes: 17
         run: |
           rc=0
-          timeout --signal=TERM --kill-after=15s 10m npm test || rc=$?
+          timeout --signal=TERM --kill-after=15s 15m npm test || rc=$?
           if [ "$rc" -eq 124 ] || [ "$rc" -eq 137 ]; then
-            echo '::error::Server tests exceeded the 10-minute budget or were killed; inspect the last test output.'
+            echo '::error::Server tests exceeded the 15-minute budget or were killed; inspect the last test output.'
           fi
           exit "$rc"
       - name: Инвентаризация активных модулей и CSS
@@ -197,6 +200,7 @@ jobs:
           # Real moderator React queues: deep-link tabs, mobile deduplication, staff rights.
           node e2e/moderator-workspace-tabs-20261124.mjs
           node e2e/moderator-staff-route-20261124.mjs
+          node e2e/staff-cabinet-refresh-20261204.mjs
           node e2e/techbase-repair-hardening-20261124.mjs
           node e2e/vehicle-service-history-20261124.mjs
           # Real read-only role switching, courier training and per-account course progress.
