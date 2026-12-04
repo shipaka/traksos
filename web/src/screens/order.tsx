@@ -12,7 +12,7 @@ import { useLoad, useAction, useMe, Loading, Back, RubInput, Field, useToast, Ve
 import { onEvent } from '../api.ts';
 import { Search, OfferForm } from './search.tsx';
 import { RoadsideMap } from './roadsideMap.tsx';
-import { projectPerformerTracking } from './performerTracking.ts';
+import { projectPerformerTracking, acceptPerformerLocationEvent, type PerformerLocationEvent } from './performerTracking.ts';
 import { AdminRouteMap } from './AdminRouteMap.tsx';
 import { EcuOrderPanel } from './ecuHandoffs.tsx';
 import { OrderContinuations } from './continuations.tsx';
@@ -38,16 +38,16 @@ function OrderForSession({id,initialTab,userId}:{
   const o=usePrivateRead<any>(()=>get(`/api/orders/${id}`),
     'order:'+userId+':'+id,
     (e:any)=>e.orderId===id&&(e.type==='order'||e.type==='payment'));
-  const [perfPos, setPerfPos] = useState<{ lat: number; lng: number; at: number } | null>(null);
+  const [perfPos, setPerfPos] = useState<PerformerLocationEvent | null>(null);
+  const performerId = typeof o.data?.performer?.id==='string' ? o.data.performer.id : null;
   useEffect(() => {
-    setPerfPos(null); // Never display another order's last GPS position after switching the route.
+    setPerfPos(null);
+    if(!performerId)return;
     return onEvent(e => {
-      if(e.type === 'performer_location' && e.orderId === id &&
-        Number.isFinite(e.lat) && Number.isFinite(e.lng) &&
-        Math.abs(e.lat) <= 90 && Math.abs(e.lng) <= 180)
-        setPerfPos({lat:e.lat,lng:e.lng,at:Date.now()});
+      if(e.type==='performer_location' && e.orderId===id)
+        setPerfPos(previous=>acceptPerformerLocationEvent(previous,e,performerId,Date.now()));
     });
-  }, [id]);
+  }, [id,performerId]);
 
   useEffect(() => {
     if (!o.data || new URLSearchParams(location.hash.split('?')[1] || '').get('chat') !== '1') return;
@@ -344,7 +344,7 @@ function Steps({ status, service, events = [], unilateralStatus }: { status: str
 }
 
 function PerformerCard({p,pos,consult,to,moving}:{
-  p:any;pos:{lat:number;lng:number;at:number}|null;consult?:boolean;
+  p:any;pos:PerformerLocationEvent|null;consult?:boolean;
   to?:{lat:number;lng:number}|null;moving?:boolean;
 }){
   const [,refreshClock]=useState(0);
@@ -352,7 +352,7 @@ function PerformerCard({p,pos,consult,to,moving}:{
   const tracking=projectPerformerTracking({
     snapshot:{lat:p.lat,lng:p.lng},
     snapshotAt:p.location_at?Date.parse(p.location_at):null,
-    live:pos,destination:to??null,consult:!!consult,moving:!!moving,synthetic,now:Date.now(),
+    live:pos,performerId:typeof p.id==='string'?p.id:null,destination:to??null,consult:!!consult,moving:!!moving,synthetic,now:Date.now(),
   });
   const {point:at,at:lastAt,fresh,estimate}=tracking;
   useEffect(()=>{
