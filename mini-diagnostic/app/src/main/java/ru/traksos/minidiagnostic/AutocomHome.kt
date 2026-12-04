@@ -72,7 +72,7 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
         val session = try {
             journal.begin(when { identityOnly -> "identity"; metadata -> "metadata"; listen -> "passive"; else -> "link" }, System.currentTimeMillis(), { SystemClock.elapsedRealtime() })
         } catch (_: Exception) {
-            result(MiniBenchResult(MiniBenchOutcome.FAILED,"Не удалось начать локальный журнал. Проверьте свободное место и лимит 50 сеансов. Экспортируйте записи и при необходимости очистите журнал. Команды не отправлялись.")); return
+            result(MiniBenchResult(MiniBenchOutcome.FAILED,"Не удалось начать локальный журнал. Проверьте свободное место и лимит журнала (1000 сеансов или 64 МиБ). Экспортируйте записи и при необходимости очистите журнал. Команды не отправлялись.")); return
         }
         journalSession = session
         fun fail(reason: String) {
@@ -794,6 +794,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 if(journalMessage.isNotBlank())Text(journalMessage)
             }
         }
+        MiniJournalStatistics(journal,journalCount,ownedLink.generation,ownedLink.phase)
         OutlinedButton(onClick={cloudHistoryOpen=true},enabled=!busy,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text("Моя техника и отчёты")}
         Text("Записи параметров",style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.SemiBold)
         if(cloudHistoryOpen)MiniCloudHistoryDialog{cloudHistoryOpen=false}
@@ -808,7 +809,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 Text("Технический журнал",style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.Bold)
                 Text("Autocom · $journalCount из ${AutocomLocalJournal.MAX_SESSIONS} сеансов")
                 LinearProgressIndicator(progress={journalCount.toFloat().div(AutocomLocalJournal.MAX_SESSIONS).coerceIn(0f,1f)},modifier=Modifier.fillMaxWidth())
-                if(journalCount>=AutocomLocalJournal.MAX_SESSIONS-5)
+                if(journalCount>=AutocomLocalJournal.MAX_SESSIONS*9/10)
                     Text("Журнал почти заполнен или заполнен. Сохраните файл до следующего испытания.",color=MaterialTheme.colorScheme.error)
                 Text("Запросы, ответы, ошибки и отмены сохраняются локально. Журнал не удаляется при смене адаптера. Автоматической отправки нет.",style=MaterialTheme.typography.bodySmall)
                 Text("Сырые данные могут содержать идентификаторы. Проверьте файл перед передачей.",style=MaterialTheme.typography.bodySmall)
