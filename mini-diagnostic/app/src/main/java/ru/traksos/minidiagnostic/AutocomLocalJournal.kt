@@ -9,7 +9,9 @@ import java.util.UUID
 // Files are never silently rotated; export and explicit deletion free capacity.
 internal class AutocomLocalJournal(private val directory:File) {
     companion object {
-        const val MAX_SESSIONS=50
+        const val MAX_SESSIONS=1000
+        const val MAX_TOTAL_BYTES=64L*1024*1024
+        const val MAX_EXPORT_BYTES=66*1024*1024
         const val MAX_BYTES=256*1024
         private val NAME=Regex("[0-9a-f-]{36}\\.log")
     }
@@ -17,11 +19,27 @@ internal class AutocomLocalJournal(private val directory:File) {
     private fun files()=directory.listFiles()?.filter { it.isFile && NAME.matches(it.name) }
         ?.sortedWith(compareBy<File>{it.lastModified()}.thenBy{it.name}).orEmpty()
     @Synchronized fun count()=files().size
+    // Capture file list and active identity on the owner lock; parse off the UI thread.
+    fun statistics():AutocomJournalStats {
+        val snapshot=synchronized(this){files() to active?.fileName}
+        val rows=snapshot.first.mapNotNull{file->
+            runCatching{
+                if(file.length() !in 1L..MAX_BYTES.toLong())null
+                else file.bufferedReader(Charsets.UTF_8).use{reader->
+                    AutocomJournalStats.parse(reader.lineSequence(),file.name==snapshot.second)
+                }
+            }.getOrNull()
+        }
+        return AutocomJournalStats(rows.sortedBy{it.startedAt},snapshot.first.size,
+            snapshot.first.sumOf{it.length()},snapshot.first.size-rows.size)
+    }
     @Synchronized fun begin(mode:String,wallTime:Long,monotonic:()->Long):Session {
         require(mode in setOf("link","identity","metadata","passive"))
         check(active==null){"SESSION_ACTIVE"}
         check(directory.isDirectory || directory.mkdirs()){"JOURNAL_DIRECTORY"}
-        check(files().size<MAX_SESSIONS){"JOURNAL_FULL"}
+        val existing=files()
+        check(existing.size<MAX_SESSIONS){"JOURNAL_FULL"}
+        check(existing.sumOf{it.length()}<=MAX_TOTAL_BYTES-MAX_BYTES){"JOURNAL_STORAGE_FULL"}
         val file=File(directory,UUID.randomUUID().toString()+".log")
         check(file.createNewFile()){"JOURNAL_CREATE"}
         val session=Session(file,monotonic)
@@ -50,6 +68,7 @@ internal class AutocomLocalJournal(private val directory:File) {
         return files().map{it.delete()}.all{it}
     }
     internal class Session(private val file:File,private val monotonic:()->Long) {
+        val fileName:String get()=file.name
         private val start=monotonic()
         private var closed=false
         private var size=0
