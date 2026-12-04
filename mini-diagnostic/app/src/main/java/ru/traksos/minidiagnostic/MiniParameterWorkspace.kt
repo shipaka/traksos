@@ -430,12 +430,20 @@ internal fun MiniParameterHistory(){
     OutlinedCard(Modifier.fillMaxWidth()){
         Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
             Text("Записи параметров · "+files.size+" / 50",fontWeight=FontWeight.Bold)
-            if(files.isEmpty())Text("Нет сохранённых записей.")
+            if(files.isEmpty())MiniEmptyState("Записей пока нет","Сохранённые графики и CSV появятся здесь после записи параметров.")
             files.forEach{file->
                 key(file.name){
                     val label=if(file.name.startsWith("params-DEMO-"))"DEMO" else "ЭБУ"
-                    OutlinedButton(onClick={opened=if(opened==file)null else file},modifier=Modifier.fillMaxWidth()){
-                        Text(label+" · "+java.text.DateFormat.getDateTimeInstance().format(java.util.Date(file.lastModified())))
+                    OutlinedCard(onClick={opened=if(opened==file)null else file},modifier=Modifier.fillMaxWidth()){
+                        Row(Modifier.fillMaxWidth().padding(12.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)){
+                            MiniTileScene("DATA",Modifier.size(52.dp))
+                            Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)){
+                                Text(if(label=="DEMO")"Демонстрационная запись" else "Запись ЭБУ",fontWeight=FontWeight.Bold)
+                                Text(java.text.DateFormat.getDateTimeInstance().format(java.util.Date(file.lastModified())),style=MaterialTheme.typography.bodySmall)
+                                Text("CSV · "+((file.length()+1023)/1024)+" КБ",style=MaterialTheme.typography.labelSmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            Text(if(opened==file)"−" else "+",color=MaterialTheme.colorScheme.primary)
+                        }
                     }
                     if(opened==file){
                         MiniParameterFileActions(file)
