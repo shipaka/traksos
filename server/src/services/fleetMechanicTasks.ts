@@ -70,7 +70,7 @@ export class FleetMechanicTasks{
       where t.vehicle_scope_id=$1 and ($2::uuid is null or (t.created_at,t.id)<(
         select c.created_at,c.id from fleet_mechanic_tasks c where c.id=$2 and c.vehicle_scope_id=$1))
       order by t.created_at desc,t.id desc limit 51`,[a.vehicleScopeId,after]);
-    return {items:items.slice(0,50),nextCursor:items.length>50?items[49].id:null};
+    return {scopeId:a.vehicleScopeId,items:items.slice(0,50),nextCursor:items.length>50?items[49].id:null};
   }
   // The owner archive is a projection of the owner's own original task
   // records, not a reinstatement of the vehicle or former employee's scope.
@@ -139,7 +139,7 @@ export class FleetMechanicTasks{
       where t.vehicle_scope_id=$1 and e.actor_id=$2 and e.request_id=$3 order by e.task_id limit 2`,
       [a.vehicleScopeId,actor,requestId]);
     if(rows.length>1)throw conflict('ambiguous_receipt');
-    const row=rows[0];return row?{requestId,confirmed:true,...row}:{requestId,confirmed:false};
+    const row=rows[0];return row?{requestId,scopeId:a.vehicleScopeId,confirmed:true,...row}:{requestId,scopeId:a.vehicleScopeId,confirmed:false};
   }
   ownerReceipt(actor:string,org:string,scope:string,requestId:string){
     return this.ownerAccess(actor,org,scope,(q,a)=>this.receipt(q,a,actor,requestId));

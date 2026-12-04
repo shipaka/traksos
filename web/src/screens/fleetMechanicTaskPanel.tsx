@@ -1,4 +1,5 @@
-import {useEffect,useRef,useState} from 'react';
+import {useEffect,useLayoutEffect,useRef,useState} from 'react';
+import {fleetTaskReceiptSlot,fleetTaskReceiptStore,type TaskReceiptHint} from './fleetTaskReceiptStore.ts';
 import {get,post,getToken} from '../api.ts';
 import {useStaffRead} from './staffCabinetRefresh.tsx';
 type State='assigned'|'in_progress'|'reported_done'|'accepted'|'cancelled';
@@ -8,7 +9,7 @@ const labels:Record<State,string>={assigned:'Назначено',in_progress:'В
 const actions:Record<Action,string>={start:'Начать',report:'Сообщить о выполнении',accept:'Принять результат',return:'Вернуть в работу',cancel:'Отменить'};
 const allowed=(role:'owner'|'mechanic',s:State):Action[]=>role==='mechanic'?(s==='assigned'?['start']:s==='in_progress'?['report']:[]):s==='reported_done'?['accept','return','cancel']:s==='assigned'||s==='in_progress'?['cancel']:[];
 type Pending={url:string;body:Record<string,unknown>;kind:'create'|'action'};
-type Receipt={requestId:string;confirmed:boolean;taskId?:string;version?:number;state?:State};
+type Receipt={requestId:string;scopeId:string;confirmed:boolean;taskId?:string;version?:number;state?:State};
 type TaskEvent={version:number;state:State;note:string;actorRole:'owner'|'mechanic';createdAt:string};
 export function FleetMechanicTaskPanel({path,role}:{path:string;role:'owner'|'mechanic'}){
   const [open,setOpen]=useState(false);
@@ -18,18 +19,53 @@ export function FleetMechanicTaskPanel({path,role}:{path:string;role:'owner'|'me
 function TaskList({path,role}:{path:string;role:'owner'|'mechanic'}){
   const token=getToken();
   const [after,setAfter]=useState<string|null>(null);
-  const read=useStaffRead(()=>get<{items:Task[];nextCursor:string|null}>(path+(after?'?after='+encodeURIComponent(after):'')),path+':'+(after??''));
+  const read=useStaffRead(()=>get<{scopeId:string;items:Task[];nextCursor:string|null}>(path+(after?'?after='+encodeURIComponent(after):'')),path+':'+(after??''),true);
   const [title,setTitle]=useState(''),[instructions,setInstructions]=useState(''),[dueOn,setDueOn]=useState('');
   const [note,setNote]=useState(''),[chosen,setChosen]=useState<{task:Task;action:Action}|null>(null);
   const [pending,setPending]=useState<Pending|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState('');
   const alive=useRef(true),lock=useRef(false);
+  const scope=read.data?.scopeId??null;
+  const [recovery,setRecovery]=useState<{scope:string;slot:string;hint:TaskReceiptHint|null}|null>(null);
+  const [recoveryError,setRecoveryError]=useState('');
+  const currentScope=useRef(scope);
+  useLayoutEffect(()=>{currentScope.current=scope;},[scope]);
   useEffect(()=>{alive.current=true;return()=>{alive.current=false};},[]);
+  const isCurrent=(expected:string)=>alive.current&&getToken()===token&&currentScope.current===expected;
+  useEffect(()=>{
+    let active=true;setRecovery(null);setRecoveryError('');setPending(null);setChosen(null);setNote('');
+    if(!scope||!token)return;
+    const fence=()=>active&&isCurrent(scope);
+    void (async()=>{
+      try{
+        const slot=await fleetTaskReceiptSlot(token,scope,role);
+        const hint=await fleetTaskReceiptStore(slot,{kind:'read'},fence);
+        if(fence())setRecovery({scope,slot,hint});
+      }catch(e){if(fence())setRecoveryError(e instanceof Error?e.message:'Журнал подтверждений недоступен');}
+    })();
+    return()=>{active=false;};
+  },[scope,token,role]);
+  const ready=recovery?.scope===scope&&!!scope&&!read.loading&&!read.error;
+  const hint=ready?recovery!.hint:null;
+  const blocked=!ready||!!hint||!!pending||busy;
+  const clearHint=async(reqId:string)=>{
+    if(!recovery||!scope||recovery.scope!==scope)throw Error('Назначение изменилось');
+    const next=await fleetTaskReceiptStore(recovery.slot,{kind:'clear',requestId:reqId},()=>isCurrent(scope));
+    if(isCurrent(scope))setRecovery({...recovery,hint:next});
+  };
   const send=async(req:Pending)=>{
-    if(lock.current||!alive.current||!navigator.onLine||!token||getToken()!==token)return;
-    lock.current=true;setBusy(true);setError('');setPending(req);
+    if(lock.current||!ready||!recovery||!scope||!navigator.onLine||!token||!isCurrent(scope))return;
+    lock.current=true;setBusy(true);setError('');
     try{
+      const id=String(req.body.requestId);
+      const reserved=await fleetTaskReceiptStore(recovery.slot,{kind:'reserve',requestId:id},()=>isCurrent(scope));
+      if(!isCurrent(scope))return;
+      setRecovery({...recovery,hint:reserved});
+      if(reserved?.requestId!==id){setPending(null);throw Error('Есть другой неподтверждённый запрос. Сначала проверьте его.');}
+      setPending(req);
       await post(req.url,req.body);
-      if(alive.current&&getToken()===token){
+      if(!isCurrent(scope))return;
+      await clearHint(id);
+      if(isCurrent(scope)){
         setPending(null);setChosen(null);setNote('');
         if(req.kind==='create'){setTitle('');setInstructions('');setDueOn('');setAfter(null);}
         await read.reload();
@@ -38,23 +74,25 @@ function TaskList({path,role}:{path:string;role:'owner'|'mechanic'}){
     finally{lock.current=false;if(alive.current)setBusy(false);}
   };
   const checkReceipt=async()=>{
-    if(!pending||lock.current||!alive.current||!navigator.onLine||!token||getToken()!==token)return;
-    const id=String(pending.body.requestId);
+    if(!hint||!ready||!scope||lock.current||!navigator.onLine||!token||!isCurrent(scope))return;
+    const id=hint.requestId;
     lock.current=true;setBusy(true);setError('');
     try{
       const receipt=await get<Receipt>(path+'/receipts/'+encodeURIComponent(id));
-      if(!alive.current||getToken()!==token)return;
-      if(receipt.requestId!==id)throw Error('Неверное подтверждение');
+      if(!isCurrent(scope))return;
+      if(!isCurrent(scope)||receipt.requestId!==id||receipt.scopeId!==scope)throw Error('Неверное подтверждение или назначение изменилось');
       if(receipt.confirmed===true){
+        await clearHint(id);
+        if(!isCurrent(scope))return;
         setPending(null);setChosen(null);setNote('');
-        if(pending.kind==='create'){setTitle('');setInstructions('');setDueOn('');setAfter(null);}
+        if(pending?.kind==='create'){setTitle('');setInstructions('');setDueOn('');setAfter(null);}
         await read.reload();
       }else setError('Запись пока не подтверждена сервером. Это не означает, что запрос не выполнен. Можно проверить снова или повторить тот же запрос.');
     }catch(e){if(alive.current&&getToken()===token)setError(e instanceof Error?e.message:'Подтверждение недоступно');}
     finally{lock.current=false;if(alive.current)setBusy(false);}
   };
   const submit=(kind:'create'|'action',url:string,body:Record<string,unknown>)=>{
-    if(pending||lock.current)return;
+    if(blocked||lock.current)return;
     if(typeof crypto?.randomUUID!=='function'){setError('Не удалось создать безопасный ключ запроса');return;}
     void send({url,kind,body:{...body,requestId:crypto.randomUUID()}});
   };
@@ -62,34 +100,36 @@ function TaskList({path,role}:{path:string;role:'owner'|'mechanic'}){
     <h3>Рабочие задания</h3>
     <p className="note">Только действующее назначение. Принятие результата — внутренний рабочий статус, не документ о ремонте, безопасности или оплате.</p>
     {role==='owner'&&<form className="stack" onSubmit={e=>{e.preventDefault();submit('create',path,{title,instructions,dueOn:dueOn||null});}}>
-      <label>Название задания<input className="field" required maxLength={160} value={title} disabled={!!pending||busy} onChange={e=>setTitle(e.currentTarget.value)}/></label>
-      <label>Что необходимо сделать<textarea className="field" maxLength={2000} value={instructions} disabled={!!pending||busy} onChange={e=>setInstructions(e.currentTarget.value)}/></label>
-      <label>Срок (необязательно)<input className="field" type="date" value={dueOn} disabled={!!pending||busy} onChange={e=>setDueOn(e.currentTarget.value)}/></label>
-      <button className="btn" type="submit" disabled={!title.trim()||!!pending||busy||read.loading||!!read.error}>Назначить задание</button>
+      <label>Название задания<input className="field" required maxLength={160} value={title} disabled={blocked} onChange={e=>setTitle(e.currentTarget.value)}/></label>
+      <label>Что необходимо сделать<textarea className="field" maxLength={2000} value={instructions} disabled={blocked} onChange={e=>setInstructions(e.currentTarget.value)}/></label>
+      <label>Срок (необязательно)<input className="field" type="date" value={dueOn} disabled={blocked} onChange={e=>setDueOn(e.currentTarget.value)}/></label>
+      <button className="btn" type="submit" disabled={!title.trim()||blocked}>Назначить задание</button>
     </form>}
     {error&&<p role="alert">{error}</p>}
-    {pending&&<div className="card stack"><p>Ответ на отправленное действие не подтверждён. Повтор использует тот же ключ. Не создавайте новое задание до сверки.</p>
+    {recoveryError&&<p role="alert">{recoveryError}. Отправка недоступна до восстановления журнала.</p>}
+    {hint&&<div className="card stack"><p>Есть запрос без подтверждения. Сначала проверьте его на сервере. После перезапуска доступна только сверка, без автоматической отправки.</p>
       <button className="btn ghost" disabled={busy} onClick={()=>void checkReceipt()}>Проверить подтверждение на сервере</button>
-      <button className="btn ghost" disabled={busy} onClick={()=>void send(pending)}>Повторить тот же запрос</button>
-      <button className="btn ghost" disabled={busy} onClick={()=>{setPending(null);setChosen(null);setNote('');setError('');void read.reload();}}>Сверить список без повторной отправки</button>
+      {pending&&String(pending.body.requestId)===hint.requestId&&<button className="btn ghost" disabled={busy} onClick={()=>void send(pending)}>Повторить тот же запрос</button>}
+      <button className="btn ghost" disabled={busy} onClick={()=>{if(!confirm('Сервер мог выполнить запрос. Удаление отметки не отменяет действие. Вы проверили список и хотите продолжить?'))return;lock.current=true;setBusy(true);void clearHint(hint.requestId).then(()=>{setPending(null);setChosen(null);setNote('');setError('');void read.reload();}).catch(e=>setError(String(e))).finally(()=>{lock.current=false;if(alive.current)setBusy(false);});}}>Убрать отметку после ручной сверки</button>
     </div>}
-    {read.loading?<p role="status">Загружаем задания…</p>:read.error?<p role="alert">{read.error}</p>:read.data&&<>
+    {read.loading&&<p role="status">Загружаем задания…</p>}
+    {read.error?<p role="alert">{read.error}</p>:read.data&&<div key={scope} className="stack" hidden={read.loading} style={read.loading?{display:"none"}:undefined}>
       {!read.data.items.length&&<p>Нет заданий.</p>}
       {read.data.items.map(task=><article key={task.id} className="card stack">
         <b>{task.title}</b><span>{labels[task.state]??'Неизвестный статус'}{task.dueOn?' · до '+task.dueOn:''}</span>
         {task.instructions&&<p>{task.instructions}</p>}{task.lastNote&&<p>Последняя отметка: {task.lastNote}</p>}
         <TaskHistory path={path+'/'+task.id+'/events'}/>
-        {allowed(role,task.state).map(action=><button key={action} type="button" className="btn ghost" disabled={busy||!!pending}
+        {allowed(role,task.state).map(action=><button key={action} type="button" className="btn ghost" disabled={blocked}
           onClick={()=>{setChosen({task,action});setNote('');}}>{actions[action]}</button>)}
         {chosen?.task.id===task.id&&<form className="stack" onSubmit={e=>{e.preventDefault();submit('action',path+'/'+task.id+'/action',{action:chosen.action,expectedVersion:chosen.task.version,note});}}>
-          <label>Результат или причина<textarea className="field" maxLength={1000} value={note} onChange={e=>setNote(e.currentTarget.value)} required={['report','return','cancel'].includes(chosen.action)} disabled={busy||!!pending}/></label>
-          <button className="btn" type="submit" disabled={busy||!!pending||chosen.task.version!==task.version}>Подтвердить: {actions[chosen.action]}</button>
-          <button className="btn ghost" type="button" disabled={busy||!!pending} onClick={()=>setChosen(null)}>Назад</button>
+          <label>Результат или причина<textarea className="field" maxLength={1000} value={note} onChange={e=>setNote(e.currentTarget.value)} required={['report','return','cancel'].includes(chosen.action)} disabled={blocked}/></label>
+          <button className="btn" type="submit" disabled={blocked||chosen.task.version!==task.version}>Подтвердить: {actions[chosen.action]}</button>
+          <button className="btn ghost" type="button" disabled={blocked} onClick={()=>setChosen(null)}>Назад</button>
         </form>}
       </article>)}
-      {read.data.nextCursor&&<button className="btn ghost" disabled={busy||!!pending} onClick={()=>{setChosen(null);setAfter(read.data!.nextCursor);}}>Следующая страница заданий</button>}
-    </>}
-    {after&&<button className="btn ghost" disabled={busy||!!pending} onClick={()=>{setChosen(null);setAfter(null);}}>К первой странице заданий</button>}
+      {read.data.nextCursor&&<button className="btn ghost" disabled={blocked} onClick={()=>{setChosen(null);setAfter(read.data!.nextCursor);}}>Следующая страница заданий</button>}
+    </div>}
+    {after&&<button className="btn ghost" disabled={blocked} onClick={()=>{setChosen(null);setAfter(null);}}>К первой странице заданий</button>}
     <button className="btn ghost" disabled={busy} onClick={()=>void read.reload()}>Обновить задания</button>
   </section>;
 }

@@ -34,7 +34,8 @@ test('fleet mechanic task pilot: grant bound, owner assigns and confirms, mechan
   assert.equal(ok(await act(mechanicPath,mechanic.token,'start',1,'',key)).version,2);
   assert.equal(ok(await act(mechanicPath,mechanic.token,'start',1,'',key)).replayed,true);
   const receipt=ok(await t.api('GET',mechanicPath+'/receipts/'+key,undefined,mechanic.token));
-  assert.deepEqual(receipt,{requestId:key,confirmed:true,taskId:row.id,version:2,state:'in_progress'});
+  assert.deepEqual(receipt,{requestId:key,scopeId:grant.scopeId,confirmed:true,taskId:row.id,version:2,state:'in_progress'});
+  assert.equal(ok(await t.api('GET',mechanicPath,undefined,mechanic.token)).scopeId,grant.scopeId);
   assert.equal(ok(await t.api('GET',ownerPath+'/receipts/'+key,undefined,owner.token)).confirmed,false);
   assert.equal(ok(await t.api('GET',ownerPath+'/receipts/'+create.requestId,undefined,owner.token)).confirmed,true);
   assert.equal((await act(mechanicPath,mechanic.token,'report',2)).status,400);
@@ -60,7 +61,7 @@ test('fleet mechanic task pilot: grant bound, owner assigns and confirms, mechan
   assert.deepEqual(ok(await t.api('GET',mechanicPath,undefined,mechanic.token)).items,[]);
   assert.equal((await act(mechanicPath,mechanic.token,'start',1)).status,404);
   assert.equal((await t.api('GET',mechanicPath+'/'+row.id+'/events',undefined,mechanic.token)).status,404);
-  assert.equal(ok(await t.api('GET',mechanicPath+'/receipts/'+key,undefined,mechanic.token)).confirmed,false);
+  assert.deepEqual(ok(await t.api('GET',mechanicPath+'/receipts/'+key,undefined,mechanic.token)),{requestId:key,scopeId:next.scopeId,confirmed:false});
   assert.equal(ok(await t.api('GET',archive,undefined,owner.token)).items.length,1);
  }finally{await t.close();}
 });
