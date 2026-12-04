@@ -176,6 +176,34 @@ export function registerFleetStaffPilotRoutes(r:Router,db:Db,requested:boolean,n
     const org=c.params.org;await requirePilotOrg(org);
     return readFleetMechanicHistory(db,c.user.id,org,parse(id,c.params.vehicle),c.query.get('after'));
   });
+  const before=(c:AuthedCtx)=>{
+    const value=c.query.get('before');if(value===null)return null;
+    return parse(z.coerce.number().int().min(1).max(10001),value);
+  };
+  r.get(p+'/tasks/archive',true,async(c:AuthedCtx)=>{
+    const org=c.params.org;await requireCreator(c.user.id,org);
+    return tasks.archive(c.user.id,org,c.query.get('after'));
+  });
+  r.get(p+'/tasks/archive/:task/events',true,async(c:AuthedCtx)=>{
+    const org=c.params.org;await requireCreator(c.user.id,org);
+    return tasks.archiveEvents(c.user.id,org,parse(id,c.params.task),before(c));
+  });
+  r.get(p+'/grants/:id/tasks/:task/events',true,async(c:AuthedCtx)=>{
+    const org=c.params.org;await requireCreator(c.user.id,org);
+    return tasks.ownerEvents(c.user.id,org,parse(id,c.params.id),parse(id,c.params.task),before(c));
+  });
+  r.get(p+'/vehicles/:vehicle/tasks/:task/events',true,async(c:AuthedCtx)=>{
+    const org=c.params.org;await requirePilotOrg(org);
+    return tasks.mechanicEvents(c.user.id,org,parse(id,c.params.vehicle),parse(id,c.params.task),before(c));
+  });
+  r.get(p+'/grants/:id/tasks/receipts/:request',true,async(c:AuthedCtx)=>{
+    const org=c.params.org;await requireCreator(c.user.id,org);
+    return tasks.ownerReceipt(c.user.id,org,parse(id,c.params.id),parse(id,c.params.request));
+  });
+  r.get(p+'/vehicles/:vehicle/tasks/receipts/:request',true,async(c:AuthedCtx)=>{
+    const org=c.params.org;await requirePilotOrg(org);
+    return tasks.mechanicReceipt(c.user.id,org,parse(id,c.params.vehicle),parse(id,c.params.request));
+  });
   r.get(p+'/grants/:id/tasks',true,async(c:AuthedCtx)=>{
     const org=c.params.org;await requireCreator(c.user.id,org);
     return tasks.ownerList(c.user.id,org,parse(id,c.params.id),c.query.get('after'));

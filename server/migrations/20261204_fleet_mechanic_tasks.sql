@@ -28,3 +28,11 @@ create table fleet_mechanic_task_events (
   primary key(task_id,version),
   unique(task_id,actor_id,request_id)
 );
+
+-- Task events are evidence, not editable comments. Never modify/delete history.
+create function fleet_mechanic_task_events_immutable() returns trigger language plpgsql as $$
+begin
+  raise exception 'Fleet mechanic task events are immutable' using errcode='23514';
+end; $$;
+create trigger fleet_mechanic_task_events_immutable_trg before update or delete on fleet_mechanic_task_events
+  for each row execute function fleet_mechanic_task_events_immutable();

@@ -1,7 +1,7 @@
 import {useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {get,post,getToken,onEvent} from '../api.ts';
 import {StaffRefreshBoundary,useStaffRead} from './staffCabinetRefresh.tsx';
-import {FleetMechanicTaskPanel} from './fleetMechanicTaskPanel.tsx';
+import {FleetMechanicTaskPanel,FleetMechanicTaskArchive} from './fleetMechanicTaskPanel.tsx';
 
 const root='/api/fleet/staff';
 type EmployeeRole='mechanic'|'accountant';
@@ -137,6 +137,7 @@ function Owner({context,token}:{context:Context;token:string}){
         <label>Техника<select className="field" value={vehicle} onChange={e=>setVehicle(e.currentTarget.value)} required><option value="">Выберите машину</option>{read.data.vehicles.map(v=><option key={v.id} value={v.id}>{caption(v)}</option>)}</select></label>
         <button type="submit" className="btn" disabled={busy||!member||!vehicle}>Закрепить технику</button>
       </form>}
+      <FleetMechanicTaskArchive path={p+'/tasks/archive'}/>
       <p className="note">В пилоте показано до 100 сотрудников, машин и приглашений. Техника — только для механика; бухгалтер — отдельный реестр разрешённых счетов.</p>
     </div>}
     {error&&<p role="alert">{error}</p>}

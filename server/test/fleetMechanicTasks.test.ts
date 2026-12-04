@@ -16,7 +16,9 @@ test('fleet mechanic task pilot: grant bound, owner assigns and confirms, mechan
   const mechanicPath=p+'/vehicles/'+car.id+'/tasks';
   assert.equal((await t.api('GET',mechanicPath,undefined,mechanic.token)).status,403);
   const grant=ok(await t.api('POST',p+'/members/'+member.membershipId+'/vehicles',{vehicleId:car.id},owner.token));
-  const ownerPath=p+'/grants/'+grant.scopeId+'/tasks';
+  const ownerPath=p+'/grants/'+grant.scopeId+'/tasks',archive=p+'/tasks/archive';
+  assert.deepEqual(ok(await t.api('GET',archive,undefined,owner.token)).items,[]);
+  assert.equal((await t.api('GET',archive,undefined,mechanic.token)).status,403);
   const create={requestId:randomUUID(),title:'Проверить пневмосистему',instructions:'Зафиксировать результат',dueOn:null};
   assert.equal((await t.api('POST',ownerPath,create,mechanic.token)).status,403);
   const row=ok(await t.api('POST',ownerPath,create,owner.token));
@@ -31,6 +33,10 @@ test('fleet mechanic task pilot: grant bound, owner assigns and confirms, mechan
   const key=randomUUID();
   assert.equal(ok(await act(mechanicPath,mechanic.token,'start',1,'',key)).version,2);
   assert.equal(ok(await act(mechanicPath,mechanic.token,'start',1,'',key)).replayed,true);
+  const receipt=ok(await t.api('GET',mechanicPath+'/receipts/'+key,undefined,mechanic.token));
+  assert.deepEqual(receipt,{requestId:key,confirmed:true,taskId:row.id,version:2,state:'in_progress'});
+  assert.equal(ok(await t.api('GET',ownerPath+'/receipts/'+key,undefined,owner.token)).confirmed,false);
+  assert.equal(ok(await t.api('GET',ownerPath+'/receipts/'+create.requestId,undefined,owner.token)).confirmed,true);
   assert.equal((await act(mechanicPath,mechanic.token,'report',2)).status,400);
   assert.equal(ok(await act(mechanicPath,mechanic.token,'report',2,'Проверено')).state,'reported_done');
   assert.equal((await act(ownerPath,owner.token,'accept',2)).status,409);
@@ -39,12 +45,23 @@ test('fleet mechanic task pilot: grant bound, owner assigns and confirms, mechan
   assert.equal(ok(await act(ownerPath,owner.token,'accept',5)).state,'accepted');
   assert.equal((await act(ownerPath,owner.token,'cancel',6,'Отмена')).status,409);
   assert.equal((await t.db.one<{n:number}>('select count(*)::int as n from fleet_mechanic_task_events where task_id=$1',[row.id]))?.n,6);
+  const events=ok(await t.api('GET',mechanicPath+'/'+row.id+'/events',undefined,mechanic.token));
+  assert.deepEqual(events.items.map((e:any)=>e.version),[6,5,4,3,2,1]);
+  assert.deepEqual(Object.keys(events.items[0]).sort(),['actorRole','createdAt','note','state','version']);
+  assert.equal((await t.api('GET',archive+'/'+row.id+'/events',undefined,owner.token)).status,404);
+  await assert.rejects(t.db.query('update fleet_mechanic_task_events set note=note where task_id=$1',[row.id]));
   ok(await t.api('POST',p+'/grants/'+grant.scopeId+'/revoke',{},owner.token));
+  assert.equal(ok(await t.api('GET',archive,undefined,owner.token)).items[0].id,row.id);
+  assert.equal(ok(await t.api('GET',archive+'/'+row.id+'/events',undefined,owner.token)).items.length,6);
+  assert.equal((await t.api('GET',mechanicPath+'/'+row.id+'/events',undefined,mechanic.token)).status,403);
   assert.equal((await t.api('GET',mechanicPath,undefined,mechanic.token)).status,403);
   const next=ok(await t.api('POST',p+'/members/'+member.membershipId+'/vehicles',{vehicleId:car.id},owner.token));
   assert.notEqual(next.scopeId,grant.scopeId);
   assert.deepEqual(ok(await t.api('GET',mechanicPath,undefined,mechanic.token)).items,[]);
   assert.equal((await act(mechanicPath,mechanic.token,'start',1)).status,404);
+  assert.equal((await t.api('GET',mechanicPath+'/'+row.id+'/events',undefined,mechanic.token)).status,404);
+  assert.equal(ok(await t.api('GET',mechanicPath+'/receipts/'+key,undefined,mechanic.token)).confirmed,false);
+  assert.equal(ok(await t.api('GET',archive,undefined,owner.token)).items.length,1);
  }finally{await t.close();}
 });
 test('fleet mechanic task routes disabled outside explicit pilot',{timeout:60000},async()=>{
