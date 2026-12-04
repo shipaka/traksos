@@ -88,33 +88,19 @@ object TruckOfflineReview {
     private fun decodeCapture(input:String):TruckReview {
         val protocol=TruckOfflineProtocol.CAN_CAPTURE
         fun invalid(reason:String)=TruckReview(protocol,TruckReviewOutcome.INVALID,null,null,listOf(reason))
-        if(input.length>MAX_INPUT) return invalid("Слишком длинная запись CAN")
-        val lines=input.lineSequence().map { it.trim() }.filter { it.isNotEmpty() }.toList()
-        if(lines.isEmpty() || lines.size>512) return invalid("Нужно от 1 до 512 кадров")
-        val receiver=TruckJ1939Bam()
-        val directed=TruckJ1939Directed()
-        val events=mutableListOf<TruckCaptureEvent>()
-        var previous=-1L
-        val normalized=mutableListOf<String>()
-        for((index,line) in lines.withIndex()) {
-            val tokens=line.split(Regex("\\s+"))
-            fun bad()=invalid("Некорректный кадр CAN: строка "+(index+1))
-            if(tokens.size !in 3..10) return bad()
-            val timestamp=tokens[0].takeIf { it.matches(Regex("[0-9]{1,15}")) }?.toLongOrNull() ?: return bad()
-            if(timestamp<previous) return bad()
-            val id=tokens[1].takeIf { it.matches(Regex("[0-9A-Fa-f]{8}")) }?.toLongOrNull(16)
-                ?.takeIf { it<=0x1FFFFFFF }?.toInt() ?: return bad()
-            val bytes=tokens.drop(2)
-            if(bytes.any { !it.matches(Regex("[0-9A-Fa-f]{2}")) }) return bad()
-            val payload=bytes.map { it.toInt(16).toByte() }.toByteArray()
-            events.addAll(receiver.accept(id,true,true,payload,timestamp))
-            events.addAll(directed.accept(id,payload,timestamp))
-            previous=timestamp
-            normalized.add(tokens.joinToString(" ").uppercase(Locale.ROOT))
+        val parsed=when(val value=TruckCanCapture.parse(input)){
+            is TruckCanCapture.Parsed.Invalid -> return invalid(value.reason)
+            is TruckCanCapture.Parsed.Valid -> value
         }
-        events.addAll(receiver.finish())
-        events.addAll(directed.finish())
+        val frames=parsed.frames
+        val claims=TruckClaimEvidence()
+        frames.forEach{claims.accept(it.id,it.payload)}
+        val namedSources=mutableSetOf<Int>()
+        val events=TruckCanCapture.observe(frames)
         val details=mutableListOf<String>()
+        parsed.skippedStandard?.let{details.add("Импорт candump: пропущено стандартных кадров 11 бит: "+it+
+            ". Сохранена нормализованная запись; исходный файл храните отдельно.")}
+        details.addAll(claims.globalLines())
         val hints=linkedSetOf<MiniGapHint>()
         var unknown=0
         var incomplete=0
@@ -127,6 +113,7 @@ object TruckOfflineReview {
             is TruckCaptureEvent.Complete -> {
                 complete++
                 val report=event.report
+                if(namedSources.add(report.sourceAddress))details.addAll(claims.lines(report.sourceAddress))
                 MiniDiagnosticHints.j1939(report).forEach{if(hints.size<MiniDiagnosticHints.LIMIT)hints.add(it)}
                 details.add("SA "+report.sourceAddress+" / "+report.kind.name+" / "+event.transport+" / лампы: "+hex(report.lampBytes))
                 details.addAll(TruckStatusEvidence.lampLines(report))
@@ -149,7 +136,7 @@ object TruckOfflineReview {
             else -> TruckReviewOutcome.NO_OBSERVATION
         }
         return TruckReview(protocol,outcome,null,null,
-            listOf("Кадров: "+lines.size+"; полных ответов: "+complete+"; неполных: "+incomplete)+details,
-            unknown,normalized.joinToString("\n"),hints.toList())
+            listOf("Кадров: "+frames.size+"; полных ответов: "+complete+"; неполных: "+incomplete)+details,
+            unknown,frames.joinToString("\n"){it.normalized},hints.toList())
     }
 }

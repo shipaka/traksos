@@ -21,6 +21,7 @@ fun TruckOfflineDialog(vehicleLabel:String,system:TruckSystem=TruckSystem.UNKNOW
     val prefs=remember { context.getSharedPreferences("truck_offline_observations_v1",0) }
     var protocol by remember { mutableStateOf(TruckOfflineProtocol.DM1) }
     var input by remember { mutableStateOf("") }
+    var inputRevision by remember { mutableStateOf(0) }
     var source by remember { mutableStateOf("") }
     var result by remember { mutableStateOf<TruckReview?>(null) }
     var historyOpen by remember { mutableStateOf(false) }
@@ -79,8 +80,15 @@ fun TruckOfflineDialog(vehicleLabel:String,system:TruckSystem=TruckSystem.UNKNOW
                 if(protocol==TruckOfflineProtocol.CAN_CAPTURE) {
                     Text("Нормализованная запись одной шины: время в мс, 8 HEX-цифр CAN ID (29 бит), затем байты. Не исходный формат Autocom.")
                     Text("Пример: 0 18FECA03 00 FF 9D 00 03 01 FF FF")
+                    Text("Также принимается классическая запись candump одной шины, до 512 кадров.")
                 }
-                OutlinedTextField(input,{ if(it.length<=TruckOfflineReview.MAX_INPUT){input=it;result=null;saveStatus=""} },
+                // Cancel an outstanding picker/read when the protocol, edit or decode changes.
+                key(protocol,inputRevision,processing){
+                    MiniTextImportButton("Загрузить текстовый файл",TruckOfflineReview.MAX_INPUT,!processing){loaded->
+                        input=loaded;result=null;saveStatus=""
+                    }
+                }
+                OutlinedTextField(input,{ if(it.length<=TruckOfflineReview.MAX_INPUT){input=it;inputRevision++;result=null;saveStatus=""} },
                     label={Text(if(protocol==TruckOfflineProtocol.CAN_CAPTURE) "Строки записи CAN" else "HEX-данные ответа")},enabled=!processing,minLines=2,maxLines=5,modifier=Modifier.fillMaxWidth())
                 Button(onClick={
                     val chosen=protocol;val raw=input;val sa=source
