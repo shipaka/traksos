@@ -72,7 +72,7 @@ try{
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.setContent('<!doctype html><html lang="ru"><body><div id="root"></div></body></html>');
   await page.addScriptTag({content:bundle.outputFiles[0].text});
-  const Q='/api/insurer/requests',V='/api/insurer/inspections',F='/api/insurer/finance';
+  const Q='/api/insurer/requests',P=Q+'/page?view=active&page=1&q=&group=action',V='/api/insurer/inspections',F='/api/insurer/finance';
   const n=(path,method='GET')=>page.evaluate(({path,method})=>
     window.__partnerMock.pending.filter(x=>x.path===path&&x.method===method).length,{path,method});
   const wait=(path,count,method='GET')=>page.waitForFunction(({path,count,method})=>
@@ -96,17 +96,18 @@ try{
   await wait(Q,3);await finish(Q,2,'resolve',[caseRow('two','INSURER-B')]);
   await page.getByText(/INSURER-B/).waitFor();
 
-  const q=await n(Q),v=await n(V),f=await n(F);
+  const result=items=>({items,active:items.length,history:0,action:items.length,working:0,completed:0,stages:{received:items.length},page:1,pageSize:30});
+  const q=await n(P),v=await n(V),f=await n(F);
   await page.evaluate(()=>window.__partnerSetView('cabinet'));
-  await wait(Q,q+1);await wait(V,v+1);await wait(F,f+1);
-  await finish(Q,q,'resolve',[caseRow('two','INSURER-B')]);
+  await wait(P,q+1);await wait(V,v+1);await wait(F,f+1);
+  await finish(P,q,'resolve',result([caseRow('two','INSURER-B')]));
   await finish(V,v,'resolve',[visit('inspect-B','B-PLATE')]);
   await finish(F,f,'resolve',finance('123456'));
   await page.getByRole('button',{name:'Финансы'}).click();
   await page.getByText(/1\s*234,56\s*₽/).first().waitFor();
-  const q1=await n(Q),v1=await n(V),f1=await n(F);
+  const q1=await n(P),v1=await n(V),f1=await n(F);
   await page.evaluate(()=>window.__partnerSetMe({id:'insurer-C',roles:['insurer']}));
-  await wait(Q,q1+1);await wait(V,v1+1);await wait(F,f1+1);
+  await wait(P,q1+1);await wait(V,v1+1);await wait(F,f1+1);
   await page.getByRole('button',{name:'Финансы'}).click();
   assertion(await page.getByText(/1\s*234,56\s*₽/).count()===0,
     'Private financial balance survived account switch');
@@ -115,7 +116,7 @@ try{
   await wait(F,f1+2);
   await finish(F,f1+1,'resolve',finance('2500'));
   await page.getByText(/25,00\s*₽/).first().waitFor();
-  await finish(Q,q1,'resolve',[caseRow('three','INSURER-C')]);
+  await finish(P,q1,'resolve',result([caseRow('three','INSURER-C')]));
   await finish(V,v1,'resolve',[]);
 
   const oldV=await n(V),oldF=await n(F);

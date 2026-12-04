@@ -94,7 +94,8 @@ try{
     expect(await parse(value)===result,'Money parser changed amount for '+value);
   }
 
-  const cases='/api/admin/vehicle-service-requests';
+  const cases='/api/admin/vehicle-service-requests/page?view=all&page=1&q=&kind=insurance';
+  const queue=items=>({items,active:0,history:items.length,action:0,working:0,completed:items.length,stages:{},page:1,pageSize:30});
   const insurers='/api/admin/insurers';
   const inspectors='/api/admin/inspection-partners';
   await wait('GET',cases,1);await wait('GET',insurers,1);await wait('GET',inspectors,1);
@@ -103,7 +104,7 @@ try{
     created_at:'2026-01-01',status:'completed',
     has_partner_accrual:false,assigned_to:'synthetic-partner',
   });
-  await finish('GET',cases,0,'resolve',[record('case-A','PRIVATE-A-TRUCK')]);
+  await finish('GET',cases,0,'resolve',queue([record('case-A','PRIVATE-A-TRUCK')]));
   await finish('GET',insurers,0,'resolve',[]);
   await finish('GET',inspectors,0,'resolve',[]);
   await page.getByText(/PRIVATE-A-TRUCK/).waitFor();
@@ -132,7 +133,7 @@ try{
   await wait('POST',ledger,2);
   await finish('POST',ledger,1,'resolve',{id:'ledger-ci'});
   await wait('GET',cases,2);
-  await finish('GET',cases,1,'resolve',[]);
+  await finish('GET',cases,1,'resolve',queue([]));
   await page.getByText('Заявок в этом направлении пока нет').waitFor();
 
   // Same React component, different account: no old cases, selected partner,
@@ -144,7 +145,7 @@ try{
   await finish('GET',cases,2,'reject','network offline after switch');
   await page.getByRole('button',{name:'Повторить загрузку заявок'}).click();
   await wait('GET',cases,4);
-  await finish('GET',cases,3,'resolve',[record('case-B','PRIVATE-B-TRUCK')]);
+  await finish('GET',cases,3,'resolve',queue([record('case-B','PRIVATE-B-TRUCK')]));
   await page.getByText(/PRIVATE-B-TRUCK/).waitFor();
 
   // Manual bank audit on a real React component with a synthetic booking.
