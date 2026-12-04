@@ -1911,6 +1911,8 @@ export function createApp(d: Deps) {
     if (url.pathname.startsWith('/api/me/mini-') || url.pathname.startsWith('/api/admin/mini-subscriptions') || url.pathname.startsWith('/api/mini/subscription') || url.pathname==='/api/mini/garage' || url.pathname==='/api/mini/trailers' || url.pathname==='/api/mini/orders' || url.pathname.startsWith('/api/mini/private-reports')) cors['cache-control'] = 'no-store';
     if (url.pathname.startsWith('/api/admin/mini-research')) cors['cache-control'] = 'no-store';
     if (url.pathname === '/api/admin/users/primary-insurer-invite') cors['cache-control'] = 'no-store';
+    // Private order details can include an active performer's GPS. Never cache them.
+    if (req.method === 'GET' && /^\/api\/orders\/[^/]+$/.test(url.pathname)) cors['cache-control'] = 'no-store';
     try {
       const m = r.match(req.method ?? 'GET', url.pathname);
       if (!m) throw notFound('Нет такого адреса');
