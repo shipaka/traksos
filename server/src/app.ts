@@ -798,11 +798,9 @@ export function createApp(d: Deps) {
     const receipt = await profiles.setLocationReceipt(c.user.id, b.lat, b.lng);
     if (!receipt) return { ok: true, accepted: false };
     // Клиенту в заявке — только точка, прошедшая проверку скачков
-    const active = await d.db.query<{ id: string }>(
-      `select id from orders where performer_id=$1 and status in ('accepted','en_route')`, [c.user.id]);
+    const active = await orders.gpsBroadcastRecipients(c.user.id,receipt);
     for (const o of active) {
-      const recipients = await orders.customerRecipientsForOrder(o.id);
-      hub.send(recipients, { type: 'performer_location', orderId: o.id, performerId: c.user.id,
+      hub.send([o.client_id,o.driver_id], { type: 'performer_location', orderId: o.id, performerId: c.user.id,
         receivedAt: receipt.toISOString(), lat: b.lat, lng: b.lng });
     }
     return { ok: true };
