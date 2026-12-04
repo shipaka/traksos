@@ -1,6 +1,8 @@
 package ru.traksos.minidiagnostic
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
@@ -19,11 +21,21 @@ fun MiniPartCatalogDialog(kind:VehicleKind,onClose:()->Unit) {
     val accessory=if(kind==VehicleKind.TRAILER) ChinaLabelResearch.accessory(input) else null
     val familyHits=if(kind==VehicleKind.TRAILER) MiniIdentityCandidates.manualTrailerFamilies(input) else emptyList()
     MiniReferenceScreen("Поиск по артикулу ЭБУ",onClose){
-            Text(kind.title+" · "+scoped.size+" справочных номеров")
+            OutlinedCard(Modifier.fillMaxWidth()){
+                Row(Modifier.fillMaxWidth().padding(12.dp),horizontalArrangement=Arrangement.spacedBy(12.dp),
+                    verticalAlignment=androidx.compose.ui.Alignment.CenterVertically){
+                    MiniTileScene("PARTS",Modifier.size(64.dp))
+                    Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)){
+                        Text(kind.title,fontWeight=FontWeight.Bold)
+                        Text(scoped.size.toString()+" справочных номеров",style=MaterialTheme.typography.labelMedium)
+                    }
+                }
+            }
             Text("Введите полный номер с шильдика. Пробелы допустимы, ведущие нули и суффиксы обязательны.")
             OutlinedTextField(input,{if(it.length<=96)input=it},label={Text("Артикул")},singleLine=true,
                 modifier=Modifier.fillMaxWidth())
             if(input.isNotBlank()) {
+                Text("Результаты поиска",style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.Bold)
                 if(accessory!=null) {
                     Text(accessory.description+" · не номер ЭБУ.")
                     Text(accessory.source,style=MaterialTheme.typography.bodySmall)
@@ -61,14 +73,19 @@ fun MiniPartCatalogDialog(kind:VehicleKind,onClose:()->Unit) {
                     TextButton(onClick={input=r.part;showList=false}){Text(r.part+" · "+r.family+" · "+r.role.title)}
                 }
             }
-            Text("Номер узла не подтверждает HW/SW, протокол, распиновку, совместимость адаптера или возможность очистки ошибок. Замены деталей по этому справочнику не назначаются.")
+            Surface(color=MaterialTheme.colorScheme.surfaceVariant,shape=MaterialTheme.shapes.medium,modifier=Modifier.fillMaxWidth()){
+                Text("Номер узла не подтверждает HW/SW, протокол, распиновку, совместимость адаптера или возможность очистки ошибок. Замены деталей по этому справочнику не назначаются.",
+                    modifier=Modifier.padding(12.dp),style=MaterialTheme.typography.bodySmall)
+            }
     }
 }
 
 @Composable
 fun PartReferenceContent(row:EcuPartReference) {
     Text(row.maker+" · "+row.family,style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.primary)
-    Text(row.part,style=MaterialTheme.typography.titleLarge,fontWeight=androidx.compose.ui.text.font.FontWeight.Bold)
+    SelectionContainer{
+        Text(row.part,style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
+    }
     Text(row.role.title,style=MaterialTheme.typography.titleSmall)
     Text(row.variant,style=MaterialTheme.typography.bodyMedium)
     Text(row.evidence.title,style=MaterialTheme.typography.bodySmall)
