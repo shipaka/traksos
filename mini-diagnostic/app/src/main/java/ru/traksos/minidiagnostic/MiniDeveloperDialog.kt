@@ -35,11 +35,15 @@ internal object MiniDeveloperSource {
             uri.query==null && uri.fragment==null && uri.path.orEmpty().isEmpty())
         return uri.toASCIIString()
     }
-    fun parse(body:JSONObject):MiniDeveloperInfo{
-        require(body.optString("brand")=="TrakSOS")
+    fun parse(body:JSONObject):MiniDeveloperInfo= parseFields { key ->
+        body.opt(key).let{if(it==JSONObject.NULL)null else it}
+    }
+    // Pure validator, exercised on the JVM without Android's stub JSONObject.
+    fun parseFields(read:(String)->Any?):MiniDeveloperInfo{
+        require(read("brand")=="TrakSOS")
         fun field(key:String,max:Int):String{
-            val value=body.opt(key)
-            if(value==null||value==JSONObject.NULL)return ""
+            val value=read(key)
+            if(value==null)return ""
             require(value is String && value.length<=max && value.none{it.isISOControl() && it!='\n'})
             return value.trim()
         }

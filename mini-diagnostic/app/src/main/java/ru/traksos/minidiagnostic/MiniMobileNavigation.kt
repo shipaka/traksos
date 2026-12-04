@@ -93,35 +93,25 @@ internal fun MiniMobileNav(selected:MiniMobileTab,enabled:Boolean,onSelect:(Mini
         }
     }
 }
-@Composable
-private fun MiniFunctionIcon(fn:MiniDiagnosticFunction){
-    MiniTechnicalLabel(when(fn){
-        MiniDiagnosticFunction.ERRORS -> "DTC"
-        MiniDiagnosticFunction.PARAMETERS -> "DATA"
-        MiniDiagnosticFunction.CALIBRATION -> "CAL"
-        MiniDiagnosticFunction.ACTUATORS -> "TEST"
-        MiniDiagnosticFunction.IDENTITY -> "ECU"
-        MiniDiagnosticFunction.CLEAR -> "CLEAR"
-    })
+private fun miniFunctionLabel(fn:MiniDiagnosticFunction)=when(fn){
+    MiniDiagnosticFunction.ERRORS -> "DTC"
+    MiniDiagnosticFunction.PARAMETERS -> "DATA"
+    MiniDiagnosticFunction.CALIBRATION -> "CAL"
+    MiniDiagnosticFunction.ACTUATORS -> "TEST"
+    MiniDiagnosticFunction.IDENTITY -> "ECU"
+    MiniDiagnosticFunction.CLEAR -> "CLEAR"
 }
-
 @Composable
 internal fun MiniFunctionTiles(onSelect:(MiniDiagnosticFunction)->Unit){
     MiniDiagnosticFunction.entries.chunked(2).forEach { pair ->
         Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min),horizontalArrangement=Arrangement.spacedBy(10.dp)) {
             pair.forEach { fn ->
-                OutlinedCard(onClick={onSelect(fn)},modifier=Modifier.weight(1f).heightIn(min=152.dp).fillMaxHeight()) {
-                    Column(Modifier.fillMaxWidth().padding(12.dp),verticalArrangement=Arrangement.spacedBy(6.dp)){
-                        MiniFunctionIcon(fn)
-                        Text(fn.title,fontWeight=FontWeight.Bold)
-                        Text(fn.subtitle,style=MaterialTheme.typography.bodySmall)
-                        Text(when(fn){
-                            MiniDiagnosticFunction.PARAMETERS -> "Демо · запись"
-                            MiniDiagnosticFunction.ERRORS,MiniDiagnosticFunction.IDENTITY -> "Справка / офлайн"
-                            else -> "В разработке"
-                        },
-                            style=MaterialTheme.typography.labelSmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
+                OutlinedCard(onClick={onSelect(fn)},modifier=Modifier.weight(1f).fillMaxHeight()){
+                    MiniIllustratedTile(miniFunctionLabel(fn),fn.title,fn.subtitle,when(fn){
+                        MiniDiagnosticFunction.PARAMETERS -> "Демо · запись"
+                        MiniDiagnosticFunction.ERRORS,MiniDiagnosticFunction.IDENTITY -> "Справка / офлайн"
+                        else -> "В разработке"
+                    })
                 }
             }
         }
@@ -171,44 +161,32 @@ internal fun MiniHomeDashboard(vehicle:String?,onDiagnostics:()->Unit,onArea:(Mi
         Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min),horizontalArrangement=Arrangement.spacedBy(10.dp)){
             pair.forEach{area->
                 OutlinedCard(onClick={onArea(area)},modifier=Modifier.weight(1f).heightIn(min=126.dp).fillMaxHeight()){
-                    Column(Modifier.padding(14.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
-                        MiniTechnicalLabel(when(area){
-                            MiniDiagnosticArea.GENERAL -> "SCAN"
-                            MiniDiagnosticArea.BLOCKS -> "ECU"
-                            MiniDiagnosticArea.PARAMETERS -> "DATA"
-                            MiniDiagnosticArea.REPORT -> "REPORT"
-                        })
-                        Text(when(area){
-                            MiniDiagnosticArea.GENERAL -> "Общая диагностика"
-                            MiniDiagnosticArea.BLOCKS -> "Ошибки по блокам"
-                            MiniDiagnosticArea.PARAMETERS -> "Параметры"
-                            MiniDiagnosticArea.REPORT -> "Отчёт"
-                        },fontWeight=FontWeight.Bold)
-                        Text(when(area){
-                            MiniDiagnosticArea.GENERAL -> "Обзор состояния"
-                            MiniDiagnosticArea.BLOCKS -> "Системы и коды"
-                            MiniDiagnosticArea.PARAMETERS -> "Графики и запись"
-                            MiniDiagnosticArea.REPORT -> "Результаты сеансов"
-                        },style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
+                    MiniIllustratedTile(when(area){
+                        MiniDiagnosticArea.GENERAL -> "SCAN"
+                        MiniDiagnosticArea.BLOCKS -> "ECU"
+                        MiniDiagnosticArea.PARAMETERS -> "DATA"
+                        MiniDiagnosticArea.REPORT -> "REPORT"
+                    },when(area){
+                        MiniDiagnosticArea.GENERAL -> "Общая диагностика"
+                        MiniDiagnosticArea.BLOCKS -> "Ошибки по блокам"
+                        MiniDiagnosticArea.PARAMETERS -> "Параметры"
+                        MiniDiagnosticArea.REPORT -> "Отчёт"
+                    },when(area){
+                        MiniDiagnosticArea.GENERAL -> "Обзор состояния"
+                        MiniDiagnosticArea.BLOCKS -> "Системы и коды"
+                        MiniDiagnosticArea.PARAMETERS -> "Графики и запись"
+                        MiniDiagnosticArea.REPORT -> "Результаты сеансов"
+                    })
                 }
             }
         }
     }
     Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min),horizontalArrangement=Arrangement.spacedBy(10.dp)){
         OutlinedCard(onClick=onHistory,modifier=Modifier.weight(1f).heightIn(min=116.dp).fillMaxHeight()){
-            Column(Modifier.padding(14.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
-                MiniNavIcon(MiniMobileTab.HISTORY)
-                Text("История",fontWeight=FontWeight.Bold)
-                Text("Отчёты и записи",style=MaterialTheme.typography.bodySmall)
-            }
+            MiniIllustratedTile("История","Отчёты и записи",art="HISTORY")
         }
         OutlinedCard(onClick=onSettings,modifier=Modifier.weight(1f).heightIn(min=116.dp).fillMaxHeight()){
-            Column(Modifier.padding(14.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
-                MiniNavIcon(MiniMobileTab.SETTINGS)
-                Text("Настройки",fontWeight=FontWeight.Bold)
-                Text("Адаптер и офлайн-база",style=MaterialTheme.typography.bodySmall)
-            }
+            MiniIllustratedTile("Настройки","Адаптер и офлайн-база",art="SETTINGS")
         }
     }
 }
@@ -218,11 +196,7 @@ internal fun MiniSystemTiles(kind:VehicleKind,maker:String?,enabled:Boolean,onSe
         Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min),horizontalArrangement=Arrangement.spacedBy(10.dp)){
             pair.forEach{system->
                 OutlinedCard(onClick={onSelect(system)},enabled=enabled,modifier=Modifier.weight(1f).heightIn(min=104.dp).fillMaxHeight()){
-                    Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(6.dp)){
-                        MiniSystemSymbol(system)
-                        Text(system.title,fontWeight=FontWeight.Bold)
-                        MiniOemBlockLabels.hint(maker,system)?.let{Text(it,style=MaterialTheme.typography.bodySmall)}
-                    }
+                    MiniIllustratedTile(miniSystemLabel(system),system.title,MiniOemBlockLabels.hint(maker,system))
                 }
             }
             if(pair.size==1)Spacer(Modifier.weight(1f))
