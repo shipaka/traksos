@@ -22,6 +22,7 @@ try {
     await page.waitForURL('**/#/login');
     const dialog = page.getByRole('dialog', { name: 'Вход по номеру телефона' });
     await dialog.waitFor();
+    if(await page.locator('.trakbot-dock').count())throw Error(width+': interactive TrakBot behind auth modal');
     const reveal = await dialog.evaluate(el => ({
       panel: getComputedStyle(el).animationName,
       trace: getComputedStyle(el, '::before').animationName,

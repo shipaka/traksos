@@ -38,7 +38,7 @@ class MiniJ1939ParametersTest {
         val ids=TruckSystem.values().flatMap{MiniParameterCatalog.graphs(it)}.flatMap{it.channels}.map{it.id}
         assertEquals(ids.size,ids.distinct().size)
         assertTrue(ids.containsAll(MiniJ1939Parameters.signals.map{it.channel}))
-        assertEquals(42,MiniJ1939Parameters.signals.size)
+        assertEquals(61,MiniJ1939Parameters.signals.size)
     }
     @Test fun importIsScopedAndAtomic(){
         val line="0 0CF00400 FF FF FF 00 32 FF FF FF"
@@ -47,5 +47,38 @@ class MiniJ1939ParametersTest {
         assertTrue(MiniJ1939ParameterImport.parse(line+"\ninvalid",0).rows.isEmpty())
         assertNotNull(MiniJ1939ParameterImport.parse(line+"\ninvalid",0).error)
         assertNotNull(MiniJ1939ParameterImport.parse("10"+line.substring(1)+"\n"+line,0).error)
+    }
+    @Test fun unsignedCountersAndReservedValues(){
+        val result=MiniJ1939Parameters.decode(0x18FEE500,true,bytes(0,0,0,128,255,255,255,250),0)!!
+        assertEquals(2147483648L*0.05,result.values["engine_total_hours"]!!,0.001)
+        assertEquals(0xFAFFFFFFL*1000.0,result.values["engine_total_revolutions"]!!,0.0)
+        for(high in 251..255){
+            val bad=MiniJ1939Parameters.decode(0x18FEE500,true,bytes(0,0,0,high,255,255,255,255),0)!!
+            assertNull(bad.values["engine_total_hours"])
+            assertNull(bad.values["engine_total_revolutions"])
+        }
+    }
+    @Test fun fuelAndDistanceCountersStayIndependent(){
+        val fuel=MiniJ1939Parameters.decode(0x18FEE900,true,bytes(2,0,0,0,4,0,0,0),0)!!
+        assertEquals(1.0,fuel.values["engine_trip_fuel"]!!,0.0)
+        assertEquals(2.0,fuel.values["engine_total_fuel"]!!,0.0)
+        val distance=MiniJ1939Parameters.decode(0x18FEE000,true,bytes(8,0,0,0,16,0,0,0),0)!!
+        assertEquals(1.0,distance.values["vehicle_trip_distance"]!!,0.0)
+        assertEquals(2.0,distance.values["vehicle_total_distance"]!!,0.0)
+    }
+    @Test fun twoFuelLevelsAndTransmissionFields(){
+        val fuel=MiniJ1939Parameters.decode(0x18FEFC00,true,bytes(255,125,255,255,255,255,250,255),0)!!
+        assertEquals(50.0,fuel.values["fuel_level_1"]!!,0.0)
+        assertEquals(100.0,fuel.values["fuel_level_2"]!!,0.0)
+        val trans=MiniJ1939Parameters.decode(0x18FEF800,true,bytes(255,125,100,50,255,255,255,255),0)!!
+        assertEquals(50.0,trans.values["gearbox_oil_level"]!!,0.0)
+        assertEquals(2.0,trans.values["gearbox_filter_delta"]!!,0.0)
+        assertEquals(8.0,trans.values["gearbox_oil_pressure"]!!,0.0)
+    }
+    @Test fun signalLayoutAndChannelIdsAreUniqueAndBounded(){
+        val fields=MiniJ1939Parameters.signals
+        assertEquals(fields.size,fields.map{it.channel}.distinct().size)
+        assertEquals(fields.size,fields.map{it.pgn to it.spn}.distinct().size)
+        assertTrue(fields.all{it.length in listOf(1,2,4)&&it.offset>=0&&it.offset+it.length<=8})
     }
 }

@@ -35,6 +35,7 @@ object OfflineCaptureReview {
             is CaptureResult.Negative -> {
                 appendLine("Отрицательный ответ: "+hexByte(result.reason))
                 if(result.reason==0x78)appendLine("Промежуточный ответ: ожидается окончательный результат")
+                TruckStatusEvidence.negativeLines(result.reason).forEach{appendLine(it)}
                 appendLine("PDU: "+result.rawPduHex)
             }
             is CaptureResult.Count -> {
@@ -63,6 +64,16 @@ object OfflineCaptureReview {
                 appendLine("Справочных расшифровок по профилю: "+described+" из "+result.records.size)
                 if(described<result.records.size)
                     appendLine("Без подтверждённой расшифровки: "+(result.records.size-described)+" — диагностика по этим кодам неполная")
+                // Derive the eight status flags only from matching original UDS records.
+                // A directly constructed or inconsistent report must not invent status evidence.
+                val original=result.rawPduHex.takeIf{it.length in 6..8190 && it.length%2==0 &&
+                    it.all{c->c in '0'..'9'||c in 'A'..'F'}}
+                    ?.chunked(2)?.map{it.toInt(16).toByte()}?.toByteArray()
+                    ?.let(UdsDtcDecoder::decode) as? UdsDtcResponse.Report
+                val verified=original?.takeIf{it.availabilityMask==result.availabilityMask &&
+                    it.records.map{r->r.raw()}==result.records.map{r->r.raw}}
+                val byCode=verified?.records?.associateBy{it.code}.orEmpty()
+                if(verified==null)appendLine("Исходные статусные данные не согласованы; детализация недоступна")
                 result.records.forEach { d ->
                     val known=result.metadata.origin!=CaptureOrigin.SYNTHETIC &&
                         !result.profileId.isNullOrBlank() &&
@@ -70,6 +81,7 @@ object OfflineCaptureReview {
                         !d.descriptionRu.trim().equals(d.raw.code.trim(),ignoreCase=true)
                     appendLine(if(known) d.descriptionRu else "Неисправность: подтверждённая расшифровка не найдена")
                     appendLine(d.raw.code+" · статус "+d.raw.rawHex.takeLast(2)+" · "+statusLabel(d.raw.status))
+                    byCode[d.raw.code]?.let{record->TruckStatusEvidence.udsLines(record).forEach{appendLine(it)}}
                     if(known) appendLine("Источник справочного описания: "+d.source)
                 }
                 appendLine("PDU: "+result.rawPduHex)

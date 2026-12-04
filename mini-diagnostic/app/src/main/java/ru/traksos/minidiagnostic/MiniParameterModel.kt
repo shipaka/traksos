@@ -28,6 +28,9 @@ internal object MiniParameterCatalog {
             graph("manifold_temp","Температура во впускном коллекторе","°C","manifold_temp" to "В коллекторе"),
             graph("air_filter_delta","Перепад на воздушном фильтре","кПа","air_filter_delta" to "Перепад"),
             graph("fuel_rate","Расход топлива","л/ч","fuel_rate" to "Текущий расход"),
+            graph("fuel_levels","Уровни топлива","%","fuel_level_1" to "Бак 1","fuel_level_2" to "Бак 2"),
+            graph("fuel_economy","Топливная экономичность","км/л","fuel_economy_instant" to "Мгновенная"),
+            graph("fuel_counters","Счётчики топлива","л","engine_trip_fuel" to "За поездку","engine_total_fuel" to "Суммарный"),
             graph("rpm","Обороты двигателя","об/мин","rpm" to "Обороты"),
             graph("air_mass","Массовый расход воздуха","г/с","air_target" to "Заданный","air_actual" to "Фактический"),
             graph("ambient","Атмосферное давление","кПа","barometric" to "Атмосферное"),
@@ -41,7 +44,11 @@ internal object MiniParameterCatalog {
         )),
         MiniParameterGroup("Температуры и смазка",listOf(
             graph("cooling","Температура двигателя","°C","coolant" to "Охлаждающая жидкость","oil_temp" to "Масло"),
-            graph("oil_pressure","Давление масла","бар","oil_pressure" to "Фактическое")
+            graph("oil_pressure","Давление масла","бар","oil_pressure" to "Фактическое"),
+            graph("engine_oil_level","Уровень масла двигателя","%","engine_oil_level" to "Уровень"),
+            graph("turbo_oil_temp","Температура масла турбокомпрессора","°C","turbo_oil_temp" to "Температура"),
+            graph("intercooler_temp","Температура интеркулера","°C","intercooler_temp" to "Температура"),
+            graph("intercooler_thermostat","Открытие термостата интеркулера","%","intercooler_thermostat" to "Открытие")
         )),
         MiniParameterGroup("Педали, клавиши и переключатели",listOf(
             graph("pedal","Положение педали","%","pedal" to "Педаль акселератора"),
@@ -51,8 +58,10 @@ internal object MiniParameterCatalog {
         )),
         MiniParameterGroup("Нагрузка и питание",listOf(
             graph("load","Нагрузка двигателя","%","engine_load" to "Нагрузка"),
-            graph("engine_torque","Крутящий момент относительно опорного","%","engine_torque_percent" to "Фактический"),
-            graph("voltage","Питание ЭБУ","В","ecu_voltage" to "Напряжение")
+            graph("engine_torque","Крутящий момент относительно опорного","%","engine_torque_percent" to "Фактический","driver_torque_demand" to "Запрошенный водителем"),
+            graph("voltage","Питание ЭБУ","В","ecu_voltage" to "Напряжение"),
+            graph("engine_hours","Наработка двигателя","ч","engine_total_hours" to "Суммарная"),
+            graph("engine_revolutions","Суммарное число оборотов двигателя","об","engine_total_revolutions" to "Счётчик")
         )),
         MiniParameterGroup("EGR и выпуск",listOf(
             graph("egr","Клапан EGR","%","egr_target" to "Заданное","egr_actual" to "Фактическое"),
@@ -86,7 +95,15 @@ internal object MiniParameterCatalog {
         graph("clutch","Положение сцепления","%","clutch_target" to "Заданное","clutch_actual" to "Фактическое"),
         graph("gearbox_temp","Температура масла КПП","°C","gearbox_temp" to "Масло"),
         graph("clutch_slip","Проскальзывание сцепления / гидротрансформатора","%","clutch_slip" to "Проскальзывание"),
-        graph("gearbox_ratio","Передаточное отношение КПП","1","gearbox_ratio" to "Фактическое")
+        graph("gearbox_ratio","Передаточное отношение КПП","1","gearbox_ratio" to "Фактическое"),
+        graph("gearbox_oil_pressure","Давление масла КПП","бар","gearbox_oil_pressure" to "Давление"),
+        graph("gearbox_oil_level","Уровень масла КПП","%","gearbox_oil_level" to "Уровень"),
+        graph("gearbox_filter_delta","Перепад на фильтре КПП","бар","gearbox_filter_delta" to "Перепад")
+    )))
+    private val body=listOf(MiniParameterGroup("Питание, окружающая среда и пробег",listOf(
+        graph("battery_potential","Напряжение батареи / вход питания 1","В","battery_potential" to "Напряжение"),
+        graph("ambient_air_temp","Температура окружающего воздуха","°C","ambient_air_temp" to "Температура"),
+        graph("distance_counters","Пробег автомобиля","км","vehicle_trip_distance" to "За поездку","vehicle_total_distance" to "Суммарный")
     )))
     fun groups(system:TruckSystem):List<MiniParameterGroup> = when(system){
         TruckSystem.ENGINE -> engine
@@ -94,6 +111,7 @@ internal object MiniParameterCatalog {
         TruckSystem.SUSPENSION -> suspension
         TruckSystem.AFTERTREATMENT -> exhaust
         TruckSystem.TRANSMISSION -> transmission
+        TruckSystem.BODY -> body
         else -> emptyList()
     }
     fun graphs(system:TruckSystem)=groups(system).flatMap{it.graphs}
