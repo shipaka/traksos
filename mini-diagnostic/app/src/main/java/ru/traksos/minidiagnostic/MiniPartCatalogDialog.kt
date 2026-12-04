@@ -1,6 +1,8 @@
 package ru.traksos.minidiagnostic
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
@@ -18,19 +20,35 @@ fun MiniPartCatalogDialog(kind:VehicleKind,onClose:()->Unit) {
     val aliasHits=MiniPartApplications.byPrintedLabel(kind,input)
     val accessory=if(kind==VehicleKind.TRAILER) ChinaLabelResearch.accessory(input) else null
     val familyHits=if(kind==VehicleKind.TRAILER) MiniIdentityCandidates.manualTrailerFamilies(input) else emptyList()
-    AlertDialog(onDismissRequest=onClose,title={MiniConnectionDialogTitle("Поиск по артикулу ЭБУ")},text={
-        Column(Modifier.heightIn(max=530.dp).verticalScroll(rememberScrollState()),
-            verticalArrangement=Arrangement.spacedBy(8.dp)) {
-            Text(kind.title+" · "+scoped.size+" справочных номеров")
+    MiniReferenceScreen("Поиск по артикулу ЭБУ",onClose){
+            OutlinedCard(Modifier.fillMaxWidth()){
+                Row(Modifier.fillMaxWidth().padding(12.dp),horizontalArrangement=Arrangement.spacedBy(12.dp),
+                    verticalAlignment=androidx.compose.ui.Alignment.CenterVertically){
+                    MiniTileScene("PARTS",Modifier.size(64.dp))
+                    Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)){
+                        Text(kind.title,fontWeight=FontWeight.Bold)
+                        Text(scoped.size.toString()+" справочных номеров",style=MaterialTheme.typography.labelMedium)
+                    }
+                }
+            }
             Text("Введите полный номер с шильдика. Пробелы допустимы, ведущие нули и суффиксы обязательны.")
             OutlinedTextField(input,{if(it.length<=96)input=it},label={Text("Артикул")},singleLine=true,
                 modifier=Modifier.fillMaxWidth())
             if(input.isNotBlank()) {
+                Text("Результаты поиска",style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.Bold)
                 if(accessory!=null) {
                     Text(accessory.description+" · не номер ЭБУ.")
                     Text(accessory.source,style=MaterialTheme.typography.bodySmall)
-                } else if(hits.isEmpty() && aliasHits.isEmpty() && familyHits.isEmpty())Text("Точного совпадения нет. Сверьте номер и сохраните неизвестный профиль для исследования.")
-                hits.forEach{PartReferenceContent(it)}
+                } else if(hits.isEmpty() && aliasHits.isEmpty() && familyHits.isEmpty())MiniEmptyState("Артикул не найден","Сверьте номер и сохраните неизвестный профиль для исследования.")
+                hits.forEach{row->
+                    OutlinedCard(Modifier.fillMaxWidth()){
+                        Column(Modifier.fillMaxWidth().padding(14.dp),verticalArrangement=Arrangement.spacedBy(6.dp)){
+                            PartReferenceContent(row)
+                            Text("Фото точного артикула пока не внесено.",style=MaterialTheme.typography.labelMedium,
+                                color=MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
+                }
                 if(familyHits.isNotEmpty()) {
                     Text("Дополнительные семейства по каталожному номеру (не точная модель)")
                     if(familyHits.size>1)Text("Несколько вариантов — сверить производителя и ревизию.")
@@ -49,23 +67,27 @@ fun MiniPartCatalogDialog(kind:VehicleKind,onClose:()->Unit) {
             HorizontalDivider()
             TextButton(onClick={showList=!showList}){Text(if(showList)"Скрыть каталог" else "Открыть каталог")}
             if(showList) {
-                scoped.map{it.maker}.distinct().forEach{m->
-                    OutlinedButton(onClick={maker=m},modifier=Modifier.fillMaxWidth()){Text(m+" · "+scoped.count{it.maker==m})}
-                }
+                MiniReferenceFamilyPicker(scoped.map{it.maker}.distinct().sorted(),maker,
+                    {m->m+" · "+scoped.count{it.maker==m}}){m->maker=m}
                 scoped.filter{it.maker==maker}.forEach{r->
                     TextButton(onClick={input=r.part;showList=false}){Text(r.part+" · "+r.family+" · "+r.role.title)}
                 }
             }
-            Text("Номер узла не подтверждает HW/SW, протокол, распиновку, совместимость адаптера или возможность очистки ошибок. Замены деталей по этому справочнику не назначаются.")
-        }
-    },confirmButton={TextButton(onClick=onClose){Text("Закрыть")}})
+            Surface(color=MaterialTheme.colorScheme.surfaceVariant,shape=MaterialTheme.shapes.medium,modifier=Modifier.fillMaxWidth()){
+                Text("Номер узла не подтверждает HW/SW, протокол, распиновку, совместимость адаптера или возможность очистки ошибок. Замены деталей по этому справочнику не назначаются.",
+                    modifier=Modifier.padding(12.dp),style=MaterialTheme.typography.bodySmall)
+            }
+    }
 }
 
 @Composable
 fun PartReferenceContent(row:EcuPartReference) {
-    Text(row.maker+" · "+row.family)
-    Text(row.part+" · "+row.role.title)
-    Text(row.variant)
+    Text(row.maker+" · "+row.family,style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.primary)
+    SelectionContainer{
+        Text(row.part,style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
+    }
+    Text(row.role.title,style=MaterialTheme.typography.titleSmall)
+    Text(row.variant,style=MaterialTheme.typography.bodyMedium)
     Text(row.evidence.title,style=MaterialTheme.typography.bodySmall)
     Text(row.source,style=MaterialTheme.typography.bodySmall)
     SorlDiagnosticEvidence.truckNotes(row).forEach{Text(it,style=MaterialTheme.typography.bodySmall)}

@@ -1,0 +1,4 @@
+# Mobile UI review — 2026-12-04
+Reported on installed 0.4-pilot: overloaded activation screen. Source audit: MainActivity, MiniFounderGate, AutocomHome, MiniMobileNavigation, MiniConnectionStatus, MiniPilotUpdatePanel.
+Changes: compact activation with collapsible update controls (new release remains visible), IME padding, width limit, consistent graphite/orange theme, dark bars, diagnostic-first home with existing artwork, clear navigation, shorter adapter actions. Existing licensing, safety, diagnostic and storage logic unchanged.
+Release checklist: Android CI; signed upgrade over 0.4-pilot; verify grant/history preservation; capture 360/412dp screens at normal and large font, keyboard open, activation error/busy, home, adapter, vehicle, system, functions, parameters, history, settings, update available and dialogs. Full visual audit and individual system illustrations remain open until device verification. No hardware/device render was performed.

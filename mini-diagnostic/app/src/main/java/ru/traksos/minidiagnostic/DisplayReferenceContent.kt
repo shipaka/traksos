@@ -29,10 +29,8 @@ fun DisplayReferenceContent(targetId:String?=null) {
         if(showAll) Text("Другие справочники — только отдельный ручной поиск, не данные выбранного блока.")
     }
     val visible=if(showAll) DisplayReferenceEdition.entries else suggested
-    visible.forEach { e ->
-        OutlinedButton(onClick={ edition=e; code="" },modifier=Modifier.fillMaxWidth()) {
-            Text((if(edition==e) "✓ " else "")+e.title)
-        }
+    MiniReferenceFamilyPicker(visible,edition,{it.title}){e->
+        if(edition!=e){edition=e;code=""}
     }
     edition?.let { e ->
         if(target!=null && e !in suggested) Text("Выбран другой справочник. Результат не относится автоматически к выбранному модулятору.",color=MaterialTheme.colorScheme.error)

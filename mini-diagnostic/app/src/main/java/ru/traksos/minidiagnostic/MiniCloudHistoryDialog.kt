@@ -64,10 +64,14 @@ internal fun MiniCloudHistoryDialog(onClose:()->Unit){
                     OutlinedButton(onClick={load(scope)},enabled=!busy,modifier=Modifier.fillMaxWidth()){Text(label)}
                 }
                 choices.forEach{item->
-                    OutlinedButton(onClick={open(item)},enabled=!busy,modifier=Modifier.fillMaxWidth()){Text(item.label.ifBlank{"Техника без названия"})}
+                    OutlinedCard(onClick={open(item)},enabled=!busy,modifier=Modifier.fillMaxWidth()){
+                        MiniIllustratedTile(when(item.scope){"trailerId"->"ПРИЦЕП";"orderId"->"ЗАЯВКА";else->"ГРУЗОВИК"},
+                            item.label.ifBlank{"Техника без названия"},"Открыть сохранённые отчёты",
+                            art=when(item.scope){"trailerId"->"TRAILER";"orderId"->"HISTORY";else->"TRUCK"})
+                    }
                 }
             }
-            if(busy)LinearProgressIndicator(Modifier.fillMaxWidth())
+            if(busy)MiniLoadingLine()
             selected?.let{Text(it.label,fontWeight=FontWeight.Bold)}
             if(message.isNotEmpty())Text(message,color=MaterialTheme.colorScheme.onSurfaceVariant)
             response?.let{r->
@@ -76,7 +80,7 @@ internal fun MiniCloudHistoryDialog(onClose:()->Unit){
                 if(r.optBoolean("truncated"))Text("Показано только последнее окно отчётов.")
                 if(r.optInt("skippedReports")>0)Text("Некоторые записи не удалось включить: "+r.optInt("skippedReports"))
                 val groups=r.getJSONArray("groups")
-                if(groups.length()==0)Text("Структурированных записей пока нет. Это не означает отсутствия неисправностей.")
+                if(groups.length()==0)MiniEmptyState("Отчётов пока нет","Структурированных записей пока нет. Это не означает отсутствия неисправностей.")
                 if(r.optInt("groupCount")>groups.length())Text("Показаны первые "+groups.length()+" групп.")
                 for(i in 0 until groups.length()){
                     val group=groups.optJSONObject(i)?:continue

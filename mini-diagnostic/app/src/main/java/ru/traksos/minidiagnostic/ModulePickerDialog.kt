@@ -50,8 +50,8 @@ fun ModulePickerDialog(currentId:String?,onSelect:(String?)->Unit,onClose:()->Un
         else if(manufacturer!=null || query.isNotBlank()) { manufacturer=null; query="" }
         else onClose()
     }
-    Dialog(onDismissRequest={ back() },properties=DialogProperties(usePlatformDefaultWidth=false)) {
-        Surface(Modifier.fillMaxSize().systemBarsPadding(),color=MaterialTheme.colorScheme.background) {
+    Dialog(onDismissRequest={ back() },properties=DialogProperties(usePlatformDefaultWidth=false,decorFitsSystemWindows=false)) {
+        Surface(Modifier.fillMaxSize().miniDialogSafeArea(),color=MaterialTheme.colorScheme.background) {
             Column(Modifier.fillMaxSize().padding(16.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
                 Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
                     TextButton(onClick={ back() }) { Text("‹ Назад") }
@@ -59,10 +59,10 @@ fun ModulePickerDialog(currentId:String?,onSelect:(String?)->Unit,onClose:()->Un
                     TextButton(onClick=onClose) { Text("Закрыть") }
                 }
                 Text(if(selected!=null) "Модулятор" else if(manufacturer==null) "Ручной поиск" else manufacturer.orEmpty(),
-                    fontSize=25.sp,fontWeight=FontWeight.Bold)
+                    style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
                 val item=selected
                 if(item!=null) {
-                    Column(Modifier.weight(1f).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(12.dp)) {
+                    Column(Modifier.weight(1f).miniScreenEnter().verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(12.dp)) {
                         ModelPhoto(item,Modifier.fillMaxWidth().height(190.dp))
                         Text(item.maker,fontSize=14.sp,color=MaterialTheme.colorScheme.primary)
                         Text(item.model,fontSize=23.sp,fontWeight=FontWeight.Bold)
@@ -71,7 +71,7 @@ fun ModulePickerDialog(currentId:String?,onSelect:(String?)->Unit,onClose:()->Un
                                 runCatching { context.startActivity(Intent(Intent.ACTION_VIEW,Uri.parse(url))) }
                             },modifier=Modifier.fillMaxWidth()) { Text("Открыть каталог") }
                         }
-                        Text("Фото показывает один вариант исполнения. Сверьте маркировку на корпусе: внешнее сходство не подтверждает поколение или совместимость.",
+                        Text("Сверьте маркировку на корпусе. Даже при наличии фотографии внешнее сходство не подтверждает поколение или совместимость.",
                             fontSize=13.sp)
                         if(item.scope==ScopeGroup.FUTURE_MARKET)
                             Text("Другой рынок или интерфейс; подключение не предусмотрено.",color=MaterialTheme.colorScheme.error,fontSize=13.sp)
@@ -83,11 +83,13 @@ fun ModulePickerDialog(currentId:String?,onSelect:(String?)->Unit,onClose:()->Un
                 } else {
                     OutlinedTextField(value=query,onValueChange={ query=it.take(80); manufacturer=null },
                         modifier=Modifier.fillMaxWidth(),singleLine=true,label={ Text("Модель или номер детали") })
-                    Column(Modifier.weight(1f).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(10.dp)) {
+                    val listScroll=rememberScrollState()
+                    LaunchedEffect(manufacturer){listScroll.scrollTo(0)}
+                    Column(Modifier.weight(1f).verticalScroll(listScroll),verticalArrangement=Arrangement.spacedBy(10.dp)) {
                         if(query.isBlank() && manufacturer==null) {
                             Text("Выберите производителя",fontSize=14.sp)
                             CoverageRoadmap.targets.map { it.maker }.distinct().forEach { maker ->
-                                Card(Modifier.fillMaxWidth().clickable { manufacturer=maker },shape=RoundedCornerShape(14.dp)) {
+                                OutlinedCard(onClick={manufacturer=maker},modifier=Modifier.fillMaxWidth(),shape=RoundedCornerShape(14.dp)) {
                                     Row(Modifier.fillMaxWidth().padding(18.dp),verticalAlignment=Alignment.CenterVertically) {
                                         Text(maker,fontSize=17.sp,fontWeight=FontWeight.Bold,modifier=Modifier.weight(1f))
                                         Text("›",fontSize=25.sp,color=MaterialTheme.colorScheme.primary)
@@ -98,17 +100,19 @@ fun ModulePickerDialog(currentId:String?,onSelect:(String?)->Unit,onClose:()->Un
                             if(query.isNotBlank()) Text("Найдено: "+visible.size,fontSize=13.sp)
                             else Text("Выберите поколение или модель",fontSize=14.sp)
                             visible.forEach { row ->
-                                Card(Modifier.fillMaxWidth().clickable { selected=row },shape=RoundedCornerShape(14.dp)) {
-                                    Row(Modifier.fillMaxWidth().padding(10.dp),verticalAlignment=Alignment.CenterVertically,
-                                        horizontalArrangement=Arrangement.spacedBy(12.dp)) {
-                                        ModelPhoto(row,Modifier.width(104.dp).height(74.dp))
-                                        Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(3.dp)) {
-                                            Text(row.model,fontWeight=FontWeight.Bold,fontSize=16.sp)
-                                            Text(row.maker,fontSize=12.sp)
-                                            if(row.id==currentId) Text("Выбран",color=MaterialTheme.colorScheme.primary,fontSize=12.sp)
-                                            if(row.scope==ScopeGroup.FUTURE_MARKET) Text("Другой рынок",fontSize=11.sp)
+                                OutlinedCard(onClick={selected=row},modifier=Modifier.fillMaxWidth(),shape=RoundedCornerShape(14.dp)) {
+                                    if(miniAdaptiveColumns()==1){
+                                        Column(Modifier.fillMaxWidth().padding(12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
+                                            ModelPhoto(row,Modifier.fillMaxWidth().height(104.dp))
+                                            MiniModuleRowText(row,currentId)
                                         }
-                                        Text("›",fontSize=23.sp,color=MaterialTheme.colorScheme.primary)
+                                    }else{
+                                        Row(Modifier.fillMaxWidth().padding(10.dp),verticalAlignment=Alignment.CenterVertically,
+                                            horizontalArrangement=Arrangement.spacedBy(12.dp)) {
+                                            ModelPhoto(row,Modifier.width(104.dp).height(74.dp))
+                                            Column(Modifier.weight(1f)){MiniModuleRowText(row,currentId)}
+                                            Text("›",fontSize=23.sp,color=MaterialTheme.colorScheme.primary)
+                                        }
                                     }
                                 }
                             }
@@ -119,7 +123,7 @@ fun ModulePickerDialog(currentId:String?,onSelect:(String?)->Unit,onClose:()->Un
                                     Text(accessory.source,fontSize=12.sp)
                                 } else if(ChinaLabelResearch.unresolvedName(query)) {
                                     Text(ChinaLabelResearch.UNRESOLVED_MESSAGE)
-                                } else Text("Нет совпадений. Проверьте название или номер детали.")
+                                } else MiniEmptyState("Нет совпадений","Проверьте название или номер детали.")
                                 TextButton(onClick={onSelect(null)}) { Text("Не в базе") }
                             }
                             if(CatalogModuleParts.targetIds(query).size>1)
@@ -133,6 +137,16 @@ fun ModulePickerDialog(currentId:String?,onSelect:(String?)->Unit,onClose:()->Un
 }
 
 @Composable
+private fun MiniModuleRowText(row:ResearchTarget,currentId:String?){
+    Column(verticalArrangement=Arrangement.spacedBy(3.dp)){
+        Text(row.model,fontWeight=FontWeight.Bold,style=MaterialTheme.typography.titleMedium)
+        Text(row.maker,style=MaterialTheme.typography.bodySmall)
+        if(row.id==currentId)Text("Выбран",color=MaterialTheme.colorScheme.primary,style=MaterialTheme.typography.labelMedium)
+        if(row.scope==ScopeGroup.FUTURE_MARKET)Text("Другой рынок",style=MaterialTheme.typography.labelSmall)
+    }
+}
+
+@Composable
 fun ModelPhoto(item:ResearchTarget,modifier:Modifier) {
     val context=LocalContext.current
     // Release-approved exact model photos are bundled in drawable-nodpi with this naming convention.
@@ -142,7 +156,10 @@ fun ModelPhoto(item:ResearchTarget,modifier:Modifier) {
     Box(modifier.background(MaterialTheme.colorScheme.surfaceVariant,RoundedCornerShape(10.dp)).padding(6.dp),
         contentAlignment=Alignment.Center) {
         if(resource!=0) Image(painterResource(resource),item.model+" · пример исполнения",Modifier.fillMaxSize(),contentScale=ContentScale.Fit)
-        else Text("Фото\nне добавлено",fontSize=11.sp,color=MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign=androidx.compose.ui.text.style.TextAlign.Center)
+        else Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(4.dp)){
+            MiniSystemSymbol(TruckSystem.BRAKES)
+            Text("Нет фото",style=MaterialTheme.typography.labelSmall,color=MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign=androidx.compose.ui.text.style.TextAlign.Center)
+        }
     }
 }
