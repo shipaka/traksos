@@ -1096,6 +1096,7 @@ export class OrdersService {
           and driver.status='active' and driver.deleted_at is null
         where o.performer_id=$1 and p.location_at=$2::timestamptz
           and o.status in ('accepted','en_route') and o.service<>'consult'
+          and o.accepted_at is not null and p.location_at>=o.accepted_at
           and worker.status='active' and worker.deleted_at is null
           and worker.roles && '{master,tow,service}'::text[]
           and owner.status='active' and owner.deleted_at is null and 'client'=any(owner.roles)`,
