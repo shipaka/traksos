@@ -11,15 +11,15 @@ const allowed=(role:'owner'|'mechanic',s:State):Action[]=>role==='mechanic'?(s==
 type Pending={url:string;body:Record<string,unknown>;kind:'create'|'action'};
 type Receipt={requestId:string;scopeId:string;confirmed:boolean;taskId?:string;version?:number;state?:State};
 type TaskEvent={version:number;state:State;note:string;actorRole:'owner'|'mechanic';createdAt:string};
-export function FleetMechanicTaskPanel({path,role}:{path:string;role:'owner'|'mechanic'}){
+export function FleetMechanicTaskPanel({path,role,expectedScope,onChanged}:{path:string;role:'owner'|'mechanic';expectedScope?:string;onChanged?:()=>void}){
   const [open,setOpen]=useState(false);
   return <section className="stack"><button type="button" className="btn ghost" aria-expanded={open} onClick={()=>setOpen(!open)}>{open?'Скрыть задания':'Рабочие задания'}</button>
-    {open&&<TaskList key={path+':'+role} path={path} role={role}/>}</section>;
+    {open&&<TaskList key={path+':'+role+':'+(expectedScope??'')} path={path} role={role} expectedScope={expectedScope} onChanged={onChanged}/>}</section>;
 }
-function TaskList({path,role}:{path:string;role:'owner'|'mechanic'}){
+function TaskList({path,role,expectedScope,onChanged}:{path:string;role:'owner'|'mechanic';expectedScope?:string;onChanged?:()=>void}){
   const token=getToken();
   const [after,setAfter]=useState<string|null>(null);
-  const read=useStaffRead(()=>get<{scopeId:string;items:Task[];nextCursor:string|null}>(path+(after?'?after='+encodeURIComponent(after):'')),path+':'+(after??''),true);
+  const read=useStaffRead(async()=>{const result=await get<{scopeId:string;items:Task[];nextCursor:string|null}>(path+(after?'?after='+encodeURIComponent(after):''));if(expectedScope&&result.scopeId!==expectedScope)throw Error('Назначение изменилось. Обновите список техники.');return result;},path+':'+(expectedScope??'')+':'+(after??''),true);
   const [title,setTitle]=useState(''),[instructions,setInstructions]=useState(''),[dueOn,setDueOn]=useState('');
   const [note,setNote]=useState(''),[chosen,setChosen]=useState<{task:Task;action:Action}|null>(null);
   const [pending,setPending]=useState<Pending|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState('');
@@ -69,6 +69,7 @@ function TaskList({path,role}:{path:string;role:'owner'|'mechanic'}){
         setPending(null);setChosen(null);setNote('');
         if(req.kind==='create'){setTitle('');setInstructions('');setDueOn('');setAfter(null);}
         await read.reload();
+        if(isCurrent(scope))onChanged?.();
       }
     }catch(e){if(alive.current&&getToken()===token)setError(e instanceof Error?e.message:'Не получено подтверждение действия');}
     finally{lock.current=false;if(alive.current)setBusy(false);}
@@ -87,6 +88,7 @@ function TaskList({path,role}:{path:string;role:'owner'|'mechanic'}){
         setPending(null);setChosen(null);setNote('');
         if(pending?.kind==='create'){setTitle('');setInstructions('');setDueOn('');setAfter(null);}
         await read.reload();
+        if(isCurrent(scope))onChanged?.();
       }else setError('Запись пока не подтверждена сервером. Это не означает, что запрос не выполнен. Можно проверить снова или повторить тот же запрос.');
     }catch(e){if(alive.current&&getToken()===token)setError(e instanceof Error?e.message:'Подтверждение недоступно');}
     finally{lock.current=false;if(alive.current)setBusy(false);}
