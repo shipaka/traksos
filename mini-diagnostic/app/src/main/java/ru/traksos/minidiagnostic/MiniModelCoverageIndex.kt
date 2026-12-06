@@ -28,7 +28,7 @@ internal object MiniModelCoverageIndex {
             maker=="Renault Trucks" && model=="Premium" ->
                 BulletinFamily.entries.filter{it.name.startsWith("RENAULT_PREMIUM_")&&it.name.endsWith("_OBS")}.map{bulletin(it,true)}
             maker=="Mercedes-Benz" && model in listOf("Actros","Axor","Atego") ->
-                listOf(bulletin(BulletinFamily.MB_LEGACY_GS))
+                BulletinFamily.entries.filter { it.name.startsWith("MB_LEGACY_") }.map { bulletin(it) }
             maker=="DAF" && model in listOf("CF65","CF75","CF85") ->
                 listOf(bulletin(BulletinFamily.DAF_EBS2_DAVIE_XD))
             maker=="Isuzu" && model=="N series" ->
