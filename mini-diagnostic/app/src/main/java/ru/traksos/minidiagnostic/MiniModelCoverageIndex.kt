@@ -31,6 +31,8 @@ internal object MiniModelCoverageIndex {
                 listOf(bulletin(BulletinFamily.MB_LEGACY_GS))
             maker=="DAF" && model in listOf("CF65","CF75","CF85") ->
                 listOf(bulletin(BulletinFamily.DAF_EBS2_DAVIE_XD))
+            maker=="Isuzu" && model=="N series" ->
+                listOf(bulletin(BulletinFamily.ISUZU_N_4HK1_ECM_NA),bulletin(BulletinFamily.ISUZU_N_4HK1_DCU_NA))
             maker=="Volvo" && model=="VN" ->
                 listOf(bulletin(BulletinFamily.VOLVO_VN_MID140_FSB381014))
             maker=="International" && model.equals("ProStar",ignoreCase=true) ->
