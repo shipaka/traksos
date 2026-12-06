@@ -1,10 +1,11 @@
-import { useEffect } from 'react';
+import { useEffect,useState } from 'react';
 import { get } from '../api.ts';
 import { SERVICES } from '../dict.ts';
 import { go, Loading } from '../ui.tsx';
 import { NEEDS } from './base.tsx';
 import { usePrivateRead } from './privateRead20261124.ts';
 import {PlannedVisitIntentPanel} from './plannedVisitIntentPanel.tsx';
+import {PlannedNegotiationPanel} from './plannedVisitNegotiationPanel.tsx';
 
 type CalendarItem={
   id:string; number:number; kind:'service'|'roadside'; service:string;
@@ -49,8 +50,9 @@ function timeLabel(item:CalendarItem){
   return item.requested_time?'Желаемое время: '+item.requested_time:'Время не указано';
 }
 
-export function ClientCalendar({userId,date,as='client',period='week',plannedVisitPilotEnabled=false,plannedVisitOwner=false}:{userId:string;date:string;as?:'client'|'performer';period?:'day'|'week';plannedVisitPilotEnabled?:boolean;plannedVisitOwner?:boolean}){
+export function ClientCalendar({userId,date,as='client',period='week',plannedVisitPilotEnabled=false,plannedVisitOwner=false,plannedVisitNegotiationEnabled=false}:{userId:string;date:string;as?:'client'|'performer';period?:'day'|'week';plannedVisitPilotEnabled?:boolean;plannedVisitOwner?:boolean;plannedVisitNegotiationEnabled?:boolean}){
   const performer=as==='performer';
+  const [negotiationRevision,setNegotiationRevision]=useState(0);
   const root=performer?'work/jobs':'orders';
   const route=root+'/calendar';
   const from=validDay(date)?date:today();
@@ -76,7 +78,8 @@ export function ClientCalendar({userId,date,as='client',period='week',plannedVis
       <button className="chip" role="tab" aria-pressed={false} onClick={()=>go(root)}>{performer?'История':'Сейчас'}</button>
       <button className="chip" role="tab" aria-pressed={true}>Календарь</button>
     </div>
-    {!performer&&plannedVisitPilotEnabled&&<PlannedVisitIntentPanel key={userId} userId={userId} owner={plannedVisitOwner}/>}
+    {!performer&&plannedVisitPilotEnabled&&<PlannedVisitIntentPanel key={userId} userId={userId} owner={plannedVisitOwner} onNegotiated={plannedVisitNegotiationEnabled&&plannedVisitOwner?()=>setNegotiationRevision(x=>x+1):undefined}/>}
+    {plannedVisitNegotiationEnabled&&(performer||plannedVisitOwner)&&<PlannedNegotiationPanel key={userId+':'+as} userId={userId} side={performer?'performer':'owner'} revision={negotiationRevision}/>}
     <section className="card stack" aria-label="Календарь заявок">
       <h2>Календарь</h2>
       <span className="note">{performer?'Ваши связанные с заявками интервалы выездов.':'Записи на СТО и согласуемые выезды.'} Все даты и время — московские. Отсутствие записей не означает доступность мастера.</span>
