@@ -37,9 +37,10 @@ function OrderForSession({id,initialTab,userId}:{
 }) {
   const o=usePrivateRead<any>(()=>get(`/api/orders/${id}`),
     'order:'+userId+':'+id,
-    (e:any)=>e.orderId===id&&(e.type==='order'||e.type==='payment'));
+    (e:any)=>e.type==='connection_restored'||(e.orderId===id&&(e.type==='order'||e.type==='payment')));
   const [perfPos, setPerfPos] = useState<PerformerLocationEvent | null>(null);
-  const performerId = typeof o.data?.performer?.id==='string' ? o.data.performer.id : null;
+  const performerId = typeof o.data?.performer?.id==='string' && o.data?.service!=='consult'
+    && ['accepted','en_route'].includes(o.data?.status) ? o.data.performer.id : null;
   useEffect(() => {
     setPerfPos(null);
     if(!performerId)return;
@@ -350,9 +351,9 @@ function PerformerCard({p,pos,consult,to,moving}:{
   const [,refreshClock]=useState(0);
   const synthetic=String(p.id??'').startsWith('demo-');
   const tracking=projectPerformerTracking({
-    snapshot:{lat:p.lat,lng:p.lng},
-    snapshotAt:p.location_at?Date.parse(p.location_at):null,
-    live:pos,performerId:typeof p.id==='string'?p.id:null,destination:to??null,consult:!!consult,moving:!!moving,synthetic,now:Date.now(),
+    snapshot:moving?{lat:p.lat,lng:p.lng}:null,
+    snapshotAt:moving&&p.location_at?Date.parse(p.location_at):null,
+    live:moving?pos:null,performerId:typeof p.id==='string'?p.id:null,destination:to??null,consult:!!consult,moving:!!moving,synthetic,now:Date.now(),
   });
   const {point:at,at:lastAt,fresh,estimate}=tracking;
   useEffect(()=>{
@@ -369,7 +370,7 @@ function PerformerCard({p,pos,consult,to,moving}:{
       <span className="pill">{p.rating?`★ ${p.rating.toFixed(1)} · ${p.rating_count}`:'Новый мастер'}</span>
     </div>
     {p.car&&!consult&&<span className="note">Приедет на: {p.car.brand}{p.car.color?`, ${p.car.color}`:''}, {p.car.plate}</span>}
-    {!consult&&<div className="roadside-tracking-status">
+    {!consult&&moving&&<div className="roadside-tracking-status">
       <span aria-hidden="true">{fresh?'●':'○'}</span>
       <b>{synthetic?'Демонстрационная GPS-точка':fresh?'GPS исполнителя обновлялся недавно':at?'Последняя GPS-точка не подтверждена сейчас':'Ждём геолокацию исполнителя'}</b>
       <small>{fresh?'Координаты обновляются, пока устройство передаёт их на сервер.':
@@ -379,7 +380,7 @@ function PerformerCard({p,pos,consult,to,moving}:{
       <b>Ориентир: около {estimate.minutes} мин · {String(Math.round(estimate.km*10)/10).replace('.',',')} км</b>
       <small>Грубая оценка без учёта маршрута, трафика и ограничений для грузовиков — не обещание времени прибытия.</small>
     </div>}
-    {!consult&&<RoadsideMap point={at} kind="performer" updatedAt={lastAt}
+    {!consult&&moving&&<RoadsideMap point={at} kind="performer" updatedAt={lastAt}
       synthetic={synthetic}/>}
     <span className="note">Общение — через чат заявки. Личные номера скрыты.</span>
   </div>;

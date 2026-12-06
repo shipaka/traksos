@@ -717,9 +717,18 @@ try{
           const choose=page.locator('#sandbox-switch-role');
           await choose.waitFor();
           await choose.selectOption('client');
-          await page.getByRole('button',{name:'Перейти',exact:true}).click();
-          await page.waitForFunction(()=>location.hash==='#/' &&
-            localStorage.getItem('traksos.token')?.length>30,{timeout:15_000});
+          const previousToken=await page.evaluate(()=>localStorage.getItem('traksos.token'));
+          // SandboxModeBadge changes the hash then reloads the document. Hash
+          // and token alone can become ready in the *old* execution context.
+          // Arm the full-load waiter before clicking, then test the new session.
+          await Promise.all([
+            page.waitForEvent('load',{timeout:15_000}),
+            page.getByRole('button',{name:'Перейти',exact:true}).click(),
+          ]);
+          await page.waitForFunction(oldToken=>location.hash==='#/' &&
+            localStorage.getItem('traksos.mode')==='client' &&
+            localStorage.getItem('traksos.token')?.length>30 &&
+            localStorage.getItem('traksos.token')!==oldToken,previousToken,{timeout:15_000});
           const privilege=await page.evaluate(async()=>{
             const token=localStorage.getItem('traksos.token');
             const me=await fetch('/api/me',{headers:{authorization:'Bearer '+token}}).then(r=>r.json());
