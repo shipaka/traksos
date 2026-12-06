@@ -9,10 +9,10 @@ const version=z.number().int().positive().max(2147483646);
 const request=z.object({intentId:id,performerId:id,requestKey:z.string().regex(/^[A-Za-z0-9_-]{16,100}$/)}).strict();
 const selection=z.object({version,startsAt:z.string().max(24),endsAt:z.string().max(24)}).strict();
 const cancellation=z.object({version,reason:z.string().trim().min(5).max(300)}).strict();
-type Row={id:string;planned_intent_id:string|null;status:string;agreement_version:number;starts_at:Date|string;ends_at:Date|string;requested_starts_at:Date|string|null;requested_ends_at:Date|string|null};
+type Row={id:string;performer_id:string;planned_intent_id:string|null;status:string;agreement_version:number;starts_at:Date|string;ends_at:Date|string;requested_starts_at:Date|string|null;requested_ends_at:Date|string|null};
 function receipt(row:Row){
   if(!row.planned_intent_id||!['proposed','selected','cancelled'].includes(row.status))throw Error('Unexpected planned negotiation');
-  return {kind:'planned_negotiation' as const,id:row.id,intentId:row.planned_intent_id,status:row.status,version:row.agreement_version,
+  return {kind:'planned_negotiation' as const,id:row.id,intentId:row.planned_intent_id,performerId:row.performer_id,status:row.status,version:row.agreement_version,
     startsAt:row.starts_at,endsAt:row.ends_at,requestedStartsAt:row.requested_starts_at,requestedEndsAt:row.requested_ends_at,
     bookingConfirmed:false,orderCreated:false};
 }
@@ -48,7 +48,7 @@ export function registerPlannedVisitNegotiationRoutes(r:Router,db:Db,orders:Pick
           or (($3='all' or $3='performer') and r.performer_id=a.id and exists(select 1 from performer_profiles p where p.user_id=a.id
             and p.kind in ('master','tow') and p.kind=any(a.roles))))
       order by r.starts_at desc,r.id desc limit 31 offset $2`,[c.user.id,(page-1)*30,side]);
-    return {kind:'planned_negotiations',page,pageSize:30,hasMore:rows.length>30,items:rows.slice(0,30).map(row=>({...receipt(row),side:row.side,performerId:row.performer_id,service:row.service}))};
+    return {kind:'planned_negotiations',page,pageSize:30,hasMore:rows.length>30,items:rows.slice(0,30).map(row=>({...receipt(row),side:row.side,service:row.service}))};
   });
   r.get(root+'/candidates/:id',['client'],(c:AuthedCtx)=>svc.knownCandidates(c.user,parse(id,c.params.id)));
   r.post(root,['client'],async(c:AuthedCtx)=>{
