@@ -10,7 +10,7 @@ class CaptureArgsTest(unittest.TestCase):
             self.assertEqual(capture_args("tshark", "usbmon1", 90, output),
                              ["tshark", "-i", "usbmon1", "-s", "0", "-a", "duration:90", "-F", "pcapng", "-w", output])
     def test_invalid_selection(self):
-        for interface in ("", "-i"):
+        for interface in ("", "-i", "eth0", "wlan0", "any", "usbmon"):
             with self.assertRaises(ValueError):
                 capture_args("tshark", interface, 90, "capture.pcapng")
     def test_existing_file_and_duration(self):
