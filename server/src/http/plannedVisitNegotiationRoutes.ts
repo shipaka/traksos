@@ -14,6 +14,10 @@ const quoteRequest=z.object({version,site:estimateSite}).strict();
 const acknowledge=z.object({version,quoteId:id}).strict();
 const shareScope=z.object({version,quoteId:id,description:z.string().trim().min(5).max(1000)}).strict();
 const decideScope=z.object({version,scopeId:id,accept:z.boolean()}).strict();
+const minute=z.number().int().min(0).max(1440);
+const proposePrice=z.object({version,scopeId:id,callOut:z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER),
+  buffers:z.object({prepMinutes:minute,travelMinutes:minute.min(1),afterMinutes:minute.min(1)}).strict()}).strict();
+const reviewPrice=z.object({version,priceId:id}).strict();
 const cancellation=z.object({version,reason:z.string().trim().min(5).max(300)}).strict();
 type Row={id:string;performer_id:string;planned_intent_id:string|null;status:string;agreement_version:number;starts_at:Date|string;ends_at:Date|string;requested_starts_at:Date|string|null;requested_ends_at:Date|string|null};
 function receipt(row:Row){
@@ -90,6 +94,20 @@ export function registerPlannedVisitNegotiationRoutes(r:Router,db:Db,orders:Pick
   r.post(root+'/:id/scope/decision',['master','tow'],async(c:AuthedCtx)=>{
     const b=parse(decideScope,c.body);
     return svc.decidePlannedScope(c.user,parse(id,c.params.id),b.version,b.scopeId,b.accept,settings);
+  });
+  r.get(root+'/:id/price',parties,async(c:AuthedCtx)=>{
+    const values=c.query.getAll('version');
+    if(values.length!==1||Array.from(c.query.keys()).some(k=>k!=='version')||!/^[1-9][0-9]{0,9}$/.test(values[0]))
+      throw bad('bad_planned_query','Укажите точную версию предложения');
+    return svc.readPlannedPrice(c.user,parse(id,c.params.id),parse(version,Number(values[0])),settings);
+  });
+  r.post(root+'/:id/price',['master','tow'],async(c:AuthedCtx)=>{
+    const b=parse(proposePrice,c.body);
+    return svc.proposePlannedPrice(c.user,parse(id,c.params.id),b.version,b.scopeId,b.callOut,b.buffers,settings);
+  });
+  r.post(root+'/:id/price/review',['client'],async(c:AuthedCtx)=>{
+    const b=parse(reviewPrice,c.body);
+    return svc.reviewPlannedPrice(c.user,parse(id,c.params.id),b.version,b.priceId,settings);
   });
   r.post(root+'/:id/cancel',parties,async(c:AuthedCtx)=>{
     const b=parse(cancellation,c.body);
