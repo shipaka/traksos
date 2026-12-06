@@ -3,6 +3,10 @@ package ru.traksos.minidiagnostic
 import java.util.Locale
 
 enum class BulletinFamily(val title: String, val scope: String) {
+    VOLVO_EGR_RD20008("Volvo EGR · RD20-008","Северная Америка, US13–US20, 03.08.2020. Схема переходника только для указанной модернизации D13."),
+    VOLVO_DEF_RD21038("Volvo DEF · RD21-038","Северная Америка, US13–US21, 27.07.2021. Не переносить на европейский SCR."),
+    VOLVO_EGT_RD17026("Volvo EGT · RD17-026","Северная Америка, US13–US20, английская редакция 19.08.2018. Сверить номер датчика и расположение."),
+    VOLVO_EPRV_RD24041("Volvo EPRV · RD24-041","D11/D13, US17–US19, выпуск 14.11.2016–04.05.2020, североамериканская конфигурация. Только применимый заводской бюллетень."),
     VOLVO_US17_US20("Volvo SCR US17–US20","Северная Америка, экологические исполнения US17–US20."),
     VOLVO_ISHIFT_CD("Volvo I-Shift C/D","Североамериканский бюллетень 431-001, 11.2016; смешанные поколения C/D."),
     PACCAR_MX_NA("PACCAR MX-11 / MX-13","Бюллетень Kenworth E153, 2016, североамериканская комплектация; не переносить автоматически на DAF."),
@@ -626,7 +630,7 @@ object TruckBulletinCatalog {
         TruckBulletinCode(BulletinFamily.MB_LEGACY_GS,"4442","Ход сцепления: КЗ на плюс","https://procarmanuals.com/mercedes-actros-gs-fault-codes"),
         TruckBulletinCode(BulletinFamily.MB_LEGACY_GS,"4443","Ход сцепления: сбой датчика","https://procarmanuals.com/mercedes-actros-gs-fault-codes"),
         TruckBulletinCode(BulletinFamily.MB_LEGACY_GS,"4444","Ход сцепления: вне допуска","https://procarmanuals.com/mercedes-actros-gs-fault-codes")
-    ) + CumminsAllisonReference.bulletinEntries + DafLegacyZfReference.entries + ManDafBodyBrakeReference.entries + ManZbrDafDmciReference.entries + ManEdcFfrReference.entries + IvecoRenaultReference.entries + DongfengCumminsChinaIvReference.entries + WeichaiReferenceExpansion.entries + ChineseExtendedDtcReference.entries + ChineseYuchaiEcasFastReference.entries + ChineseShacmanBrakeReference.entries + ChineseShacmanElectronicsReference.entries + WabcoAirRadarReference.entries + VolvoVecuReference.entries + VolvoDafAutocomReference.entries + IsuzuNReference.entries
+    ) + VolvoServiceRepair.entries + CumminsAllisonReference.bulletinEntries + DafLegacyZfReference.entries + ManDafBodyBrakeReference.entries + ManZbrDafDmciReference.entries + ManEdcFfrReference.entries + IvecoRenaultReference.entries + DongfengCumminsChinaIvReference.entries + WeichaiReferenceExpansion.entries + ChineseExtendedDtcReference.entries + ChineseYuchaiEcasFastReference.entries + ChineseShacmanBrakeReference.entries + ChineseShacmanElectronicsReference.entries + WabcoAirRadarReference.entries + VolvoVecuReference.entries + VolvoDafAutocomReference.entries + IsuzuNReference.entries
     init { require(entries.distinctBy{it.family to it.code}.size==entries.size) }
     // Preserve all code components. No conversion of P-code suffixes or MID/PID to SPN.
     fun lookup(family: BulletinFamily,input: String): TruckBulletinCode? {

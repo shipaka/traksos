@@ -1,0 +1,56 @@
+package ru.traksos.minidiagnostic
+
+// Selection labels only: model presence is not proof of ECU/engine or Russian registration.
+internal object VolvoModelReference {
+    // Primary historic and current model families plus regional and electric variants.
+    // No VIN or calendar-year inference, no claim of hardware support.
+    val choices = listOf(
+        "FH",
+        "FH12",
+        "FH13",
+        "FH16",
+        "FH Aero",
+        "FH16 Aero",
+        "FM",
+        "FM7",
+        "FM9",
+        "FM10",
+        "FM11",
+        "FM12",
+        "FM13",
+        "FMX",
+        "FL",
+        "FL6",
+        "FL7",
+        "FL10",
+        "FL12",
+        "FLC",
+        "FS7",
+        "FE",
+        "F10",
+        "F12",
+        "F16",
+        "N10",
+        "N12",
+        "NL10",
+        "NL12",
+        "NH",
+        "NH12",
+        "VN",
+        "VNL",
+        "VNM",
+        "VNR",
+        "VHD",
+        "VAH",
+        "VNX",
+        "VM",
+        "FH Electric",
+        "FH Aero Electric",
+        "FM Electric",
+        "FMX Electric",
+        "FM Low Entry",
+        "FE Electric",
+        "FL Electric",
+        "VNR Electric"
+    )
+}

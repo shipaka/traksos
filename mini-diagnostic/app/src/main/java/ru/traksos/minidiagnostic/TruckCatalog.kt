@@ -7,7 +7,7 @@ data class TruckCandidate(val maker: String, val families: List<String>)
 // Selection catalog only: a model being listed does not establish ECU compatibility.
 object TruckCatalog {
     internal val curatedCandidates = listOf(
-        TruckCandidate("Volvo", listOf("FH", "FM", "FMX", "FL", "FE")),
+        TruckCandidate("Volvo", VolvoModelReference.choices),
         TruckCandidate("MAN", listOf("TGX", "TGS", "TGM", "TGL", "TGA")),
         TruckCandidate("Scania", listOf("R", "S", "G", "P", "L", "4 series")),
         TruckCandidate("Mercedes-Benz", listOf("Actros", "Arocs", "Axor", "Atego", "Antos")),

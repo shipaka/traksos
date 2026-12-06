@@ -18,7 +18,7 @@ internal object MiniFullRepairCatalog {
     fun bulletin(family:BulletinFamily,code:String):MiniRepairReference? {
         if(TruckReferenceExport.bulletinFormat(family)=="observed_autocom_report_code")return null
         val row=TruckBulletinCatalog.lookup(family,code)?:return null
-        return MiniRepairOrientation.reference(family.title+". "+family.scope,
+        return VolvoServiceRepair.lookup(row) ?: MiniRepairOrientation.reference(family.title+". "+family.scope,
             row.description.substringBefore(":"),row.description,row.source)
     }
     fun displayForTarget(targetId:String,code:String,component:String,condition:String):MiniRepairReference? {
