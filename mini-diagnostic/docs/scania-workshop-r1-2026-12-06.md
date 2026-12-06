@@ -15,3 +15,11 @@
 - 25 new COO codes (39 total), 185 mirrored server candidates total. Includes pedal channels, network segmentation, pressure sensors, starting signal timing, splitter valves and trailer ABS. Source: https://td-truck.ru/coo-kody-neispravnostey-koordinatora-scania/ . The 5 minute condition is fault registration, not a recommended starter test. No brake road tests recommended.
 - Supersedes R1 model link: S6 HPI listing is not evidence that the S6 secondary code table for PDE/industrial variants applies to 124. Removed model-specific EMS-S6 link in Android and TechBase. Table remains manually selectable only. Further distinction requires exact ECU and OEM manual.
 - Regression tests updated; final CI not verified. Server candidate import and full professional repair-card integration not completed.
+
+## R3 — EBS 2.x / APS / EEC3
+
+- 111 added DTC candidates: 72 EBS 2.0–2.2 lamp keys, 25 APS keys for six part numbers, 14 EEC3 keys for six part numbers. 296 cumulative Android/TechBase candidates; 150 new vs pre-R1. Exact Android-to-JSON comparison verified for R3, all JSON candidate keys unique.
+- EBS source: https://autogeriko.com/page-532.html . Scania 124 shows the manual as a candidate because the catalog lists EBS 2.x; not a verified installation or live route. No modern R model link. Exclude 2/1 (end marker), preserve slash format; wheel-position inconsistencies in source marked instead of guessed. Includes D39 supply, T46 signal/supply, passive wheel sensor resistance, pad sensor supply and pressure imbalance conditions. Confirm exact schematic before measuring.
+- APS source: https://td-truck.ru/aps-kody-neispravnostey-sistemy-snabzheniya-vozduhom-scania/ . Voltage and pressure values are code registration/deactivation thresholds, not service targets. No pressure adjustment or unsafe road tests.
+- EEC3 source: https://td-truck.ru/eec-kody-neispravnostey-sistemy-kontrolya-za-vrednymi-vybrosami-scania/ . Omitted ambiguous upstream sensor codes 1077–1080. Exact ECU identity required for SCR checks.
+- Workshop system tags and export formats updated. Regression tests added. Production import, professional tier presentation, full OEM wiring, and CI still unverified.
