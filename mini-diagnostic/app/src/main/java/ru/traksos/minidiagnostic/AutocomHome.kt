@@ -334,6 +334,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     var familyMenu by remember { mutableStateOf(false) }
     var liveInfo by remember { mutableStateOf(false) }
     var kamazReadOpen by remember { mutableStateOf(false) }
+    var mercedesReadOpen by remember { mutableStateOf(false) }
     var kamazReferenceOpen by remember { mutableStateOf(false) }
     var modelCoverageOpen by remember { mutableStateOf(false) }
     var modelWorkshopOpen by remember { mutableStateOf(false) }
@@ -665,6 +666,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         if(kind==VehicleKind.TRUCK)maker?.maker else trailerMaker?.maker,
         if(kind==VehicleKind.TRUCK)family else trailerModel){modelCoverageOpen=false}
     if(registryCreditsOpen)MiniVehicleRegistryCredits{registryCreditsOpen=false}
+    if(mercedesReadOpen) MercedesReadDialog(family.orEmpty(),onKwp={mercedesReadOpen=false;routeReviewOpen=true},onCan={mercedesReadOpen=false;offlineOpen=true},onClose={mercedesReadOpen=false})
     if (kamazReadOpen) KamazEngineReadDialog(onRawCapture = { kamazReadOpen = false; offlineOpen = true }, onClose = { kamazReadOpen = false })
     if (liveInfo) AlertDialog(
         onDismissRequest = { liveInfo = false },
@@ -1015,6 +1017,9 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                         if(kind==VehicleKind.TRUCK){
                             MiniFaultOverview(faultVehicleKey,maker?.maker,faultRevision,system=system)
                             OutlinedButton(onClick={offlineOpen=true},modifier=Modifier.fillMaxWidth()){Text("Разобрать записанные ошибки")}
+                            if(maker?.maker=="Mercedes-Benz"){
+                                OutlinedButton(onClick={mercedesReadOpen=true},modifier=Modifier.fillMaxWidth()){Text("Mercedes: разбор записей KWP / CAN")}
+                            }
                             if(maker?.maker=="КамАЗ"){
                                 OutlinedButton(onClick={kamazReferenceOpen=true},modifier=Modifier.fillMaxWidth()){Text("КАМАЗ: справочник блоков ЭБУ")}
                             }
