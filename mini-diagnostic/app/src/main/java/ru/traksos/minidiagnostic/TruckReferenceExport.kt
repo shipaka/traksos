@@ -12,6 +12,8 @@ object TruckReferenceExport {
                 BulletinFamily.DAF_XF105_AUTOCOM_VDO,
                 BulletinFamily.DAF_XF105_AUTOCOM_STONERIDGE,
                 BulletinFamily.DAF_XF105_AUTOCOM_VIC3 -> "observed_autocom_report_code"
+                BulletinFamily.SCANIA_EMS_PDE_R6,
+                BulletinFamily.SCANIA_EMS_NOX_INFO_R6,
                 BulletinFamily.SCANIA_EMS_RAIL_REF,
                 BulletinFamily.SCANIA_EMS_SUPPLY_REF,
                 BulletinFamily.SCANIA_EMS_2098_AIR_REF,
