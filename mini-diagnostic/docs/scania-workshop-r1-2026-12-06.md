@@ -30,3 +30,10 @@
 - Scania 05:05-02 (1995), pp. 21–52, HTML copy: https://manualmachine.com/scania/opticruise/16368456-troubleshooting/. Only that E5 scheme; identifiers and pins verified against visible text, not live vehicle. No modern Opticruise automatic applicability.
 - Hydraulic retarder 4 series: https://autogeriko.com/retarder.html. Model-level candidate only, verify configuration. Numeric DTC thresholds distinguished from operating targets. Digital GMS and RET: https://td-truck.ru/gms-kody-neispravnostey-sistemy-upravleniya-korobkoy-peredach-i-zamedlitelem-scania/. Four part numbers per table, Allison kept separate. No inferred pinouts, no road testing, no ECU programming.
 - Regression assertions, workshop tags, export and TechBase catalog updated. CI and production import still pending.
+
+## R5 — EMS fuel / SMS height / ICL
+
+- 63 additional scoped DTC candidates: SCANIA_EMS_RAIL_REF 9, SCANIA_EMS_SUPPLY_REF 5, SCANIA_EMS_2098_AIR_REF 2, SCANIA_EMS_2089_AIR_REF 3, SCANIA_SMS_6_REF 32, SCANIA_SMS_3_REF 3, SCANIA_ICL_LEGACY_REF 9. Total 465 server candidates. Separate Kotlin catalog to avoid further growth of main initializer.
+- EMS https://td-truck.ru/ems-kody-neispravnostey-blokov-upravleniya-dvigatelem-scania/: codes 135/136 explicitly separate rail and supply-pressure variants; 151/152 specify approximately 2.5 kOhm at 20 C, and 151 approximately 5 V at disconnected connector. No guessed pressure targets or contacts; high-pressure safety.
+- SMS https://td-truck.ru/sms-kody-neispravnostey-blokov-upravleniya-pnevmaticheskoy-podveskoy-scani/: six-number and three-number variants kept separate; height-sensor signal bounds and open-circuit detection ranges identified, not universal norms. Mechanical chassis support required.
+- ICL https://td-truck.ru/icl-kody-neispravnostey-kombinacii-priborov-scania/: separate CAN communication faults, exact panel numbers. No automatic application by vehicle model. Regression tests and workshop tags, TechBase references added. CI and production import not confirmed.
