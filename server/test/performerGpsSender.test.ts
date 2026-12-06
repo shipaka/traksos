@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {createPerformerGpsSender,type GpsSenderState,type DeviceSample} from '../../web/src/screens/performerGpsSender.ts';
+import {canSharePerformerGps,createPerformerGpsSender,type GpsSenderState,type DeviceSample} from '../../web/src/screens/performerGpsSender.ts';
 
 function fixture(){
   let now=1_800_000_000_000,current=true;
@@ -61,4 +61,17 @@ test('position error cancels outstanding send; a new fix can recover without rep
   f.sends[0].resolve({ok:true});await p;assert.equal(f.states.at(-1),'off');
   f.advance(30000);const next=f.sample();f.sends[1].resolve({ok:true});await next;
   assert.equal(f.states.at(-1),'ok');
+});
+
+
+test('foreground GPS scope requires real on-line worker and authorized workspace',()=>{
+  const base={mode:'performer',roles:['master'],kind:'master',lineStatus:'online',demo:false};
+  for(const routeSection of [undefined,'work','order','menu'])
+    assert.equal(canSharePerformerGps({...base,routeSection}),true);
+  assert.equal(canSharePerformerGps({...base,roles:['tow'],kind:'tow',lineStatus:'on_job'}),true);
+  for(const patch of [{demo:true},{mode:'client'},{roles:['admin','master']},{roles:['moderator','master']},
+    {roles:['client']},{kind:'service'},{kind:'ecu'},{lineStatus:'offline'},{lineStatus:'busy'},
+    {routeSection:'preview'},{routeSection:'admin'},{routeSection:'privacy'}]){
+    assert.equal(canSharePerformerGps({...base,...patch}),false,JSON.stringify(patch));
+  }
 });

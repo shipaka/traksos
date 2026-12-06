@@ -67,3 +67,16 @@ export function createPerformerGpsSender(options:SenderOptions) {
   }
   return {sample,tick,unavailable,stop};
 }
+
+/** Restrict the single foreground watcher to an actual mobile worker's
+ * authenticated work routes. No staff previews, stationary STO or clients. */
+export function canSharePerformerGps(input:{
+  mode:string;roles:readonly string[];kind?:string;lineStatus?:string;routeSection?:string;demo:boolean;
+}):boolean{
+  return !input.demo&&input.mode==='performer'&&
+    !input.roles.some(r=>r==='admin'||r==='moderator')&&
+    ((input.kind==='master'&&input.roles.includes('master'))||
+     (input.kind==='tow'&&input.roles.includes('tow')))&&
+    ['online','on_job','on_call'].includes(input.lineStatus??'')&&
+    ['','work','order','menu'].includes(input.routeSection??'');
+}
