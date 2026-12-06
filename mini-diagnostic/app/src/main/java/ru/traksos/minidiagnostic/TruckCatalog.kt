@@ -9,7 +9,7 @@ object TruckCatalog {
     internal val curatedCandidates = listOf(
         TruckCandidate("Volvo", listOf("FH", "FM", "FMX", "FL", "FE")),
         TruckCandidate("MAN", listOf("TGX", "TGS", "TGM", "TGL", "TGA")),
-        TruckCandidate("Scania", listOf("R", "S", "G", "P", "L", "4 series")),
+        TruckCandidate("Scania", listOf("R", "S", "G", "P", "L", "4 series", "3 series", "T", "G230", "G250", "G270", "G310", "G380", "G470", "P470", "R280", "S370", "S420", "L220", "L250", "G Euro 6 2024+", "G Super Euro 6 2024+", "P Euro 6 2024+", "P Super Euro 6 2024+", "R Euro 6 2024+", "R Super Euro 6 2024+", "S Euro 6 2024+", "S Super Euro 6 2024+", "L Euro 6 2024+", "G420 Super 2022–2024", "G460 Super 2022–2024", "G500 Super 2022–2024", "G560 Super 2022–2024", "P420 Super 2022–2024", "P460 Super 2022–2024", "P500 Super 2022–2024", "R420 Super 2022–2024", "R460 Super 2022–2024", "R500 Super 2022–2024", "R560 Super 2022–2024", "S420 Super 2022–2024", "S460 Super 2022–2024", "S500 Super 2022–2024", "S560 Super 2022–2024")),
         TruckCandidate("Mercedes-Benz", listOf("Actros", "Arocs", "Axor", "Atego", "Antos")),
         TruckCandidate("Renault Trucks", listOf("T", "C", "K", "D", "Premium", "Magnum", "Midlum")),
         TruckCandidate("DAF", listOf("XF", "XG", "XG+", "CF", "LF", "XD", "XB", "XF 105")),
