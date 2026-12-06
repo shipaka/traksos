@@ -30,6 +30,8 @@ object TruckReferenceExport {
                 BulletinFamily.SCANIA_AHS_CTS_R11,
                 BulletinFamily.SCANIA_AHS_ATA_R12,
                 BulletinFamily.SCANIA_ICL2_R12,
+                BulletinFamily.SCANIA_BWS_R13,
+                BulletinFamily.SCANIA_VIS_CUV_R13,
                 BulletinFamily.SCANIA_APS_LEGACY,
                 BulletinFamily.SCANIA_EEC3_LEGACY,
                 BulletinFamily.SCANIA_COO_LEGACY -> "manufacturer_display_code"
