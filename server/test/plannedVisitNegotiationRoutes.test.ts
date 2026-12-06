@@ -81,11 +81,35 @@ test('pilot negotiates exact revisions without booking, charging or exposing oth
     assert.deepEqual(ack.snapshot,quote.snapshot);
     assert.deepEqual(ok(await t.api('POST',estimatePath+'/acknowledge',ackBody,owner.token)),ack);
     assert.equal((await t.db.one<{n:number}>('select count(*)::int as n from planned_reservation_estimates where reservation_id=$1',[proposed.id]))!.n,1);
+    const scopePath=root+'/'+proposed.id+'/scope',readScope=scopePath+'?version=2';
+    const share={version:2,quoteId:quote.quoteId,description:'Проверить электрооборудование'};
+    assert.equal(ok(await t.api('GET',readScope,undefined,master.token)).kind,'planned_scope_empty');
+    assert.equal((await t.api('POST',scopePath,share,master.token)).status,403);
+    assert.equal((await t.api('GET',readScope,undefined,other.token)).status,403);
+    const [sc1,sc2]=await Promise.all([t.api('POST',scopePath,share,owner.token),t.api('POST',scopePath,share,owner.token)]);
+    const scope=ok(sc1);assert.deepEqual(ok(sc2),scope);
+    assert.equal(scope.decision,'pending');assert.equal(scope.bookingConfirmed,false);
+    assert.equal(scope.capacity.availabilityVerified,false);assert.equal(scope.capacity.slotReserved,false);
+    assert.deepEqual(ok(await t.api('GET',readScope,undefined,master.token)),scope);
+    assert.equal((await t.api('POST',scopePath,{...share,description:'Другая задача'},owner.token)).status,409);
+    const decision={version:2,scopeId:scope.scopeId,accept:true};
+    const overlap=await t.db.one<{id:string}>(`insert into performer_time_reservations
+      (performer_id,client_id,starts_at,ends_at,status,decided_by,decision_at)
+      values($1,$2,$3,$4,'confirmed',$2,$5) returning id`,[master.id,owner.id,next.startsAt,next.endsAt,t.clock.now()]);
+    assert.equal(ok(await t.api('GET',readScope,undefined,master.token)).capacity.overlap,true);
+    assert.equal((await t.api('POST',scopePath+'/decision',decision,master.token)).status,409);
+    await t.db.query("update performer_time_reservations set status='cancelled',cancelled_at=$2,cancellation_reason='Тест конфликта завершён' where id=$1",[overlap!.id,t.clock.now()]);
+    const accepted=ok(await t.api('POST',scopePath+'/decision',decision,master.token));
+    assert.equal(accepted.decision,'accepted');assert.equal(accepted.financialConsent,false);
+    assert.deepEqual(ok(await t.api('POST',scopePath+'/decision',decision,master.token)),accepted);
+    assert.equal((await t.api('POST',scopePath+'/decision',{...decision,accept:false},master.token)).status,409);
+    assert.equal(ok(await t.api('GET',readScope,undefined,owner.token)).decision,'accepted');
     assert.equal((await t.api('POST',root+'/'+proposed.id+'/confirm',{version:2},owner.token)).status,404);
     assert.equal(await t.app.orders.hasUpcomingReservation(t.db,master.id),false);
     const cancel={version:2,reason:'Выезд больше не требуется'};
     const cancelled=ok(await t.api('POST',root+'/'+proposed.id+'/cancel',cancel,owner.token));
     assert.equal(cancelled.status,'cancelled');assert.equal(cancelled.version,3);
+    assert.equal((await t.api('GET',readScope,undefined,master.token)).status,409);
     assert.equal((await t.api('POST',estimatePath+'/acknowledge',ackBody,owner.token)).status,409);
     assert.deepEqual(ok(await t.api('POST',root+'/'+proposed.id+'/cancel',cancel,owner.token)),cancelled);
     assert.equal((await t.api('POST',root+'/'+proposed.id+'/cancel',cancel,master.token)).status,409);
@@ -95,6 +119,6 @@ test('pilot negotiates exact revisions without booking, charging or exposing oth
     assert.equal((await t.api('POST',root+'/'+generic.id+'/cancel',{...cancel,version:1},owner.token)).status,404);
     assert.equal(ok(await t.api('GET',root,undefined,master.token)).items.length,1);
     assert.deepEqual(await counts(),baseline);
-    assert.equal((await t.db.one<{n:number}>("select count(*)::int as n from performer_time_reservation_events where reservation_id=$1",[proposed.id]))!.n,3);
+    assert.equal((await t.db.one<{n:number}>("select count(*)::int as n from performer_time_reservation_events where reservation_id=$1",[proposed.id]))!.n,5);
   }finally{await t.close();}
 });
