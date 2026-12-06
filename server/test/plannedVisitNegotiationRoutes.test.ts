@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {setup,ok} from './helpers.ts';
 import {ReservationAgreement} from '../src/services/reservationAgreement.ts';
+import type {Queryable} from '../src/db/index.ts';
 const root='/api/planned-visits/negotiations';
 const intents='/api/planned-visits/intents';
 test('negotiations are absent by default',async()=>{
@@ -170,6 +171,51 @@ test('pilot negotiates exact revisions without booking, charging or exposing oth
     assert.deepEqual(ok(await t.api('POST',pricePath+'/review',review,owner.token)),reviewed);
     assert.equal((await t.db.one<{n:number}>('select count(*)::int as n from planned_visit_scope_prices where scope_id=$1',[scope.scopeId]))!.n,1);
     assert.equal((await t.api('POST',root+'/'+proposed.id+'/confirm',{version:2},owner.token)).status,404);
+    assert.equal(await t.app.orders.hasUpcomingReservation(t.db,master.id),false);
+    // Synthetic DB-only fixtures; every transaction deliberately rolls back.
+    // These are NOT a checkout API or evidence of payment authorization.
+    const schedule=price.proposal.interval;
+    async function insertScheduled(q:Queryable,withSchedule=true,wrongAmount=false){
+      const o=(await q.one<{id:string}>(`insert into orders
+        (client_id,created_by,vehicle_id,service,is_sos,performer_id,status,description,address,zone_id,
+          tier,night,estimate,call_out_amount,client_fee_pct,payment_method,location_region)
+        values($1,$2,$3,'electric',false,$4,'scheduled',$5,$6,$7,$8,$9,$10::jsonb,$11,$12,'online',$13)
+        returning id`,[owner.id,driver.id,car,master.id,share.description,site.address,site.zoneId,site.tier,
+          quote.snapshot.tariff.night,JSON.stringify({...quote.snapshot.tariff,hour:price.proposal.amount.hour}),
+          price.proposal.amount.callOut+(wrongAmount?1:0),price.proposal.feePct,site.regionId]))!;
+      if(withSchedule){
+        await q.query(`update performer_time_reservations set order_id=$2,status='confirmed',
+          starts_at=$3,ends_at=$4,decided_by=$5,decision_at=$6,agreement_version=agreement_version+1
+          where id=$1`,[proposed.id,o.id,schedule.startsAt,schedule.endsAt,owner.id,t.clock.now()]);
+        await q.query(`insert into planned_order_schedules
+          (order_id,reservation_id,price_id,work_starts_at,work_ends_at,activation_at,reserved_until)
+          values($1,$2,$3,$4,$5,$6,$7)`,[o.id,proposed.id,price.priceId,next.startsAt,next.endsAt,schedule.startsAt,schedule.endsAt]);
+      }
+      await q.query('set constraints all immediate');
+      return o;
+    }
+    const integrityError=(e:unknown)=>typeof e==='object'&&e!==null&&'code' in e&&e.code==='23514';
+    await assert.rejects(t.db.tx(q=>insertScheduled(q,false)),integrityError);
+    await assert.rejects(t.db.tx(q=>insertScheduled(q,true,true)),integrityError);
+    const rollback=new Error('rollback synthetic scheduled order');
+    await assert.rejects(t.db.tx(async q=>{
+      const o=await insertScheduled(q);
+      assert.equal((await q.one<{status:string}>('select status from orders where id=$1',[o.id]))!.status,'scheduled');
+      assert.equal(await t.app.orders.hasUpcomingReservation(q,master.id),true);
+      assert.equal(await t.app.orders.busyWith(q,master.id,null),false);
+      await q.query('savepoint no_dispatch');
+      await assert.rejects(q.query("insert into order_dispatch(order_id,performer_id,rank,status) values($1,$2,1,'queued')",[o.id,master.id]),integrityError);
+      await q.query('rollback to savepoint no_dispatch');
+      await q.query('savepoint no_legacy_transition');
+      await assert.rejects(q.query("update orders set status='accepted' where id=$1",[o.id]),integrityError);
+      await q.query('rollback to savepoint no_legacy_transition');
+      await q.query('savepoint no_detached_reserve');
+      await assert.rejects(q.query("update performer_time_reservations set status='cancelled',cancelled_at=$2,cancellation_reason='Недопустимый обход' where id=$1",[proposed.id,t.clock.now()]),integrityError);
+      await q.query('rollback to savepoint no_detached_reserve');
+      throw rollback;
+    }),e=>e===rollback);
+    assert.deepEqual(await counts(),baseline);
+    assert.equal((await t.db.one<{n:number}>('select count(*)::int as n from planned_order_schedules'))!.n,0);
     assert.equal(await t.app.orders.hasUpcomingReservation(t.db,master.id),false);
     const cancel={version:2,reason:'Выезд больше не требуется'};
     const cancelled=ok(await t.api('POST',root+'/'+proposed.id+'/cancel',cancel,owner.token));
