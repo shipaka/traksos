@@ -23,3 +23,10 @@
 - APS source: https://td-truck.ru/aps-kody-neispravnostey-sistemy-snabzheniya-vozduhom-scania/ . Voltage and pressure values are code registration/deactivation thresholds, not service targets. No pressure adjustment or unsafe road tests.
 - EEC3 source: https://td-truck.ru/eec-kody-neispravnostey-sistemy-kontrolya-za-vrednymi-vybrosami-scania/ . Omitted ambiguous upstream sensor codes 1077–1080. Exact ECU identity required for SCR checks.
 - Workshop system tags and export formats updated. Regression tests added. Production import, professional tier presentation, full OEM wiring, and CI still unverified.
+
+## R4 — Opticruise / retarder / GMS
+
+- 106 additional scoped DTC candidates: SCANIA_OPTICRUISE_1995 64, SCANIA_RET_4_BLINK 17, SCANIA_GMS_1548413 9, SCANIA_RET_1548413 10, SCANIA_GMS_ALLISON_REF 6. Total 402 server candidates. Old E0xx, lamp RET, digital RET/GMS and Allison-specific GMS separated.
+- Scania 05:05-02 (1995), pp. 21–52, HTML copy: https://manualmachine.com/scania/opticruise/16368456-troubleshooting/. Only that E5 scheme; identifiers and pins verified against visible text, not live vehicle. No modern Opticruise automatic applicability.
+- Hydraulic retarder 4 series: https://autogeriko.com/retarder.html. Model-level candidate only, verify configuration. Numeric DTC thresholds distinguished from operating targets. Digital GMS and RET: https://td-truck.ru/gms-kody-neispravnostey-sistemy-upravleniya-korobkoy-peredach-i-zamedlitelem-scania/. Four part numbers per table, Allison kept separate. No inferred pinouts, no road testing, no ECU programming.
+- Regression assertions, workshop tags, export and TechBase catalog updated. CI and production import still pending.
