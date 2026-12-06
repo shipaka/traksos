@@ -14,12 +14,13 @@ const bundle=await build({stdin:{sourcefile:'planned-negotiation-entry.tsx',load
  import {ClientCalendar} from './web/src/screens/clientCalendar.tsx';
  const root='/api/planned-visits/negotiations',intentId='00000000-0000-4000-8000-000000000001',id='00000000-0000-4000-8000-000000000002',performerId='00000000-0000-4000-8000-000000000003';
  const startsAt='2099-12-07T08:00:00.000Z',endsAt='2099-12-07T10:00:00.000Z';
- let row=null, quote=null, scope=null, lostSelect=true;const calls=[],listeners=new Set();let negotiationReads=0;
+ let row=null, quote=null, scope=null, price=null, lostSelect=true;const calls=[],listeners=new Set();let negotiationReads=0;
  window.__pilot={calls,subscribe(fn){listeners.add(fn);return ()=>listeners.delete(fn)},emit(event){for(const fn of listeners)fn(event)},get negotiationReads(){return negotiationReads},async get(path){
   if(path==='/api/vehicles')return [{id:'car',brand:'DAF',model:'XF'}];
   if(path.includes('/calendar?'))return {items:[],truncated:false};
   if(path.startsWith('/api/planned-visits/intents?'))return {kind:'planned_intents',page:1,pageSize:30,hasMore:false,items:[{id:intentId,vehicle_id:'car',brand:'DAF',model:'XF',service:'diag',starts_at:startsAt,ends_at:endsAt,status:'owner_allowed',version:2,submitted_by_me:true,requested_start_passed:false}]};
   if(path===root+'/candidates/'+intentId)return {kind:'planned_known_candidates',intentId,items:row?[]:[{id:performerId,name:'Тестовый мастер',kind:'master',favorite:true}],truncated:false,availabilityVerified:false};
+  if(path.startsWith(root+'/'+id+'/price?'))return price??{kind:'planned_price_empty',reservationId:id,version:row.version,scopeId:scope.scopeId,limits:{usual:100000,floor:85000,ceil:130000},hour:200000,minPrep:20};
   if(path.startsWith(root+'/'+id+'/scope?'))return scope??{kind:'planned_scope_empty',reservationId:id,version:row.version};
   if(path.startsWith(root+'?')){negotiationReads++;const q=new URLSearchParams(path.split('?')[1]);return {kind:'planned_negotiations',page:Number(q.get('page')),pageSize:30,hasMore:false,items:row?[{...row,side:q.get('side'),service:'diag'}]:[]};}
   throw Error('Unexpected read '+path);
@@ -40,6 +41,12 @@ const bundle=await build({stdin:{sourcefile:'planned-negotiation-entry.tsx',load
    scope={kind:'planned_scope',reservationId:id,version:row.version,scopeId:'00000000-0000-4000-8000-000000000005',quoteId:quote.quoteId,description:body.description,decision:'pending',snapshot:quote.snapshot,capacity:{overlap:false,activeJob:false,availabilityVerified:false,slotReserved:false},financialConsent:false,bookingConfirmed:false,orderCreated:false};return scope;
   }
   if(path===root+'/'+id+'/scope/decision'){if(body.scopeId!==scope.scopeId)throw Error('wrong scope');scope={...scope,decision:body.accept?'accepted':'declined'};return scope;}
+  if(path===root+'/'+id+'/price'){
+   if(body.scopeId!==scope.scopeId)throw Error('wrong scope');
+   const b=body.buffers,fee=Math.round(body.callOut*5/100);
+   price={kind:'planned_price',reservationId:id,version:row.version,priceId:'00000000-0000-4000-8000-000000000006',reviewed:false,proposal:{scopeId:scope.scopeId,quoteId:quote.quoteId,service:'diag',currency:'RUB',unit:'kopecks',workIncluded:false,partsIncluded:false,limits:{usual:100000,floor:85000,ceil:130000},minPrep:20,feePct:5,interval:{startsAt:new Date(Date.parse(row.startsAt)-(b.prepMinutes+b.travelMinutes)*60000).toISOString(),endsAt:new Date(Date.parse(row.endsAt)+b.afterMinutes*60000).toISOString(),...b},amount:{callOut:body.callOut,hour:200000,clientFee:fee,callOutWithFee:body.callOut+fee}},capacity:{overlap:false,activeJob:false,availabilityVerified:false,slotReserved:false},financialConsent:false,bookingConfirmed:false,orderCreated:false};return price;
+  }
+  if(path===root+'/'+id+'/price/review'){if(body.priceId!==price.priceId)throw Error('wrong price');price={...price,reviewed:true};return price;}
   if(path===root+'/'+id+'/cancel'){row={...row,status:'cancelled',version:3};return row;}
   throw Error('Unexpected write '+path);
  }};
@@ -101,8 +108,17 @@ try{
   await terms.getByText('Работы: Проверить электрооборудование',{exact:true}).waitFor();
   await terms.getByRole('button',{name:'Согласен с предварительными условиями'}).click();
   await terms.getByText('Мастер согласился с предварительными условиями',{exact:true}).waitFor();
+  const pricing=terms.getByRole('region',{name:'Цена и интервал с буферами'});
+  await pricing.getByLabel('Цена выезда, ₽').fill('1000');
+  await pricing.getByLabel('Сборы, минут (не менее 20)').fill('20');
+  await pricing.getByLabel('Дорога до машины, минут').fill('30');
+  await pricing.getByLabel('Запас после работ, минут').fill('20');
+  await pricing.getByRole('button',{name:'Предложить цену и интервал'}).click();
+  await pricing.getByText('Предложенный интервал с буферами:',{exact:false}).waitFor();
   await page.evaluate(()=>window.__render('owner',true));
   await terms.getByText('Мастер согласился с предварительными условиями',{exact:true}).waitFor();
+  await pricing.getByRole('button',{name:'Ознакомился с ценой и интервалом'}).click();
+  await pricing.getByText('Владелец ознакомился с ценой и интервалом. Брони, заказа и оплаты нет.',{exact:true}).waitFor();
   await panel.getByLabel('Причина отмены').fill('Работа не требуется');
   await panel.getByRole('button',{name:'Отменить переговоры'}).click();
   await panel.getByText('Отмена подтверждена.').waitFor();
