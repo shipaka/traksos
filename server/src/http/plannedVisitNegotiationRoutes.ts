@@ -39,6 +39,8 @@ export function registerPlannedVisitNegotiationRoutes(r:Router,db:Db,orders:Pick
       from performer_time_reservations r
       join planned_order_intents i on i.id=r.planned_intent_id and i.owner_id=r.client_id
       join vehicles v on v.id=i.vehicle_id and v.owner_id=i.owner_id
+      join users o on o.id=i.owner_id and o.status='active' and o.deleted_at is null
+        and o.owner_id is null and 'client'=any(o.roles) and not ('driver'=any(o.roles))
       join users a on a.id=$1 and a.status='active' and a.deleted_at is null
       where r.order_id is null and r.agreement_version>0 and r.status in ('proposed','selected','cancelled')
         and ((r.client_id=a.id and a.owner_id is null and 'client'=any(a.roles) and not ('driver'=any(a.roles)))
