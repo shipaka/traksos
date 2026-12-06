@@ -11,7 +11,7 @@ export function bufferedVisit(start:string,end:string,buffers:PlannedBuffers,min
   const from=a-(buffers.prepMinutes+buffers.travelMinutes)*60000,to=b+buffers.afterMinutes*60000;
   if(from<=now||to-from>48*3600000)
     throw new RangeError('Интервал с буферами должен начинаться в будущем и длиться не более 48 часов');
-  return {startsAt:new Date(from).toISOString(),endsAt:new Date(to).toISOString(),...buffers};
+  return {startsAt:new Date(from).toISOString(),endsAt:new Date(to).toISOString(),prepMinutes:buffers.prepMinutes,travelMinutes:buffers.travelMinutes,afterMinutes:buffers.afterMinutes};
 }
 export function visitPrice(callOut:number,hour:number|null,fee:number,limits:{floor:number;ceil:number}){
   const amount=(v:number)=>Number.isSafeInteger(v)&&v>=0;
