@@ -10,6 +10,7 @@ internal data class MiniWorkshopParameter(
 )
 internal object MiniModelWorkshopIndex {
     private val systems:Map<String,TruckSystem> = buildMap {
+        put("SHACMAN_LKA_NBR_REFERENCE",TruckSystem.VEHICLE_CONTROL)
         put("SHACMAN_CHASSIS_NBR_REFERENCE",TruckSystem.SUSPENSION)
         put("WEICHAI_OH6_NBR_REFERENCE",TruckSystem.ENGINE)
         put("SHACMAN_EVM_NBR_REFERENCE",TruckSystem.BODY)
