@@ -23,6 +23,8 @@ internal object MiniModelCoverageIndex {
         MiniScopedCodeReference(family.title,family.scope,TruckVendorDtcCatalog.entries.count{it.family==family},false)
     private fun codes(maker:String,model:String):List<MiniScopedCodeReference>{
         val rows=when {
+            maker=="IVECO" && model=="Eurocargo Tector (EDC7 SW 3.3_1)" ->
+                listOf(bulletin(BulletinFamily.IVECO_EUROCARGO_TECTOR_EDC7_SW33_1))
             maker=="IVECO" && model=="Stralis Multiplex 2008 (MS6.2 P142v63)" ->
                 listOf(bulletin(BulletinFamily.IVECO_STRALIS_2008_MS62_P142V63))
             maker=="IVECO" && model in listOf("EuroStar LD Cursor","EuroTrakker MP Cursor","EuroTech MP/MH Cursor") ->
