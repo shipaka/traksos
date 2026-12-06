@@ -16,6 +16,7 @@ internal fun MiniModelWorkshopDialog(kind:VehicleKind,maker:String?,model:String
         MiniModelCoverageIndex.forTruck(maker,model) else null}
     var system by remember(initialSystem){mutableStateOf(initialSystem)}
     var showParameters by remember{mutableStateOf(false)}
+    var serviceManualGroup by remember(maker,model,system){mutableStateOf<String?>(null)}
     var wp12Engine by remember(maker,model){mutableStateOf<String?>(null)}
     var importParameters by remember{mutableStateOf(false)}
     var query by remember{mutableStateOf("")}
@@ -72,6 +73,25 @@ internal fun MiniModelWorkshopDialog(kind:VehicleKind,maker:String?,model:String
                     TextButton(onClick={wp12Engine=null}){Text("Сбросить выбор двигателя")}
                 }
                 HorizontalDivider()
+            }
+            if(kind==VehicleKind.TRUCK){
+                val manualGroups=remember(maker,model,system){ShacmanServiceManualFacts.available(maker,model,system)}
+                if(manualGroups.isNotEmpty()){
+                    HorizontalDivider()
+                    Text("Справочные данные из руководств",style=MaterialTheme.typography.titleMedium)
+                    Text("Открывайте раздел только после сверки агрегата и исполнения.")
+                    manualGroups.forEach{group->
+                        OutlinedButton(onClick={serviceManualGroup=if(serviceManualGroup==group.id)null else group.id},modifier=Modifier.fillMaxWidth()){Text(group.title)}
+                        if(serviceManualGroup==group.id){
+                            Text(group.scope,style=MaterialTheme.typography.bodySmall)
+                            group.facts.forEach{fact->
+                                Text(fact.label+" — "+fact.value)
+                                Text(fact.source,style=MaterialTheme.typography.bodySmall)
+                            }
+                        }
+                    }
+                    HorizontalDivider()
+                }
             }
             val rows=remember(system){MiniModelWorkshopIndex.parameters(system)}
             Text("Каналы: "+rows.size+" · декодеры записи J1939: "+rows.count{it.signal!=null})
