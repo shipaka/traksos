@@ -116,23 +116,23 @@ private fun KamazReferenceCompareDialog(referenceText: String, onClose: () -> Un
             Column(Modifier.heightIn(max = 470.dp).verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Только записи одного сопоставимого сеанса. Адрес ЭБУ и тип ошибок должны быть известны из исходных данных; приложение их не угадывает.")
-                OutlinedTextField(reference, { if(it.length <= 16384) { reference = it; result = null } },
+                OutlinedTextField(reference, { if(it.length <= 16384) { reference = it; result = null; sameScope=false } },
                     enabled = !empty, label = { Text("SPN/FMI из штатного прибора") },
                     minLines = 2, maxLines = 4, modifier = Modifier.fillMaxWidth())
-                MiniTextImportButton("Загрузить эталонный список", 16384, enabled = !empty) { reference = it; result = null }
-                Row { Checkbox(checked = empty, onCheckedChange = { empty = it; result = null })
+                MiniTextImportButton("Загрузить эталонный список", 16384, enabled = !empty) { reference = it; result = null; sameScope=false }
+                Row { Checkbox(checked = empty, onCheckedChange = { empty = it; result = null; sameScope=false })
                     Text("Штатный прибор явно показал отсутствие кодов выбранного типа") }
-                OutlinedTextField(source, { if(it.length <= 3) { source = it; result = null } },
+                OutlinedTextField(source, { if(it.length <= 3) { source = it; result = null; sameScope=false } },
                     label = { Text("Адрес SA (0–253)") }, singleLine = true)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     TruckDmKind.entries.forEach { option ->
-                        FilterChip(selected = kind == option, onClick = { kind = option; result = null },
+                        FilterChip(selected = kind == option, onClick = { kind = option; result = null; sameScope=false },
                             label = { Text(if(option == TruckDmKind.ACTIVE) "DM1" else "DM2") })
                     }
                 }
-                OutlinedTextField(capture, { if(it.length <= TruckOfflineReview.MAX_INPUT) { capture = it; result = null } },
+                OutlinedTextField(capture, { if(it.length <= TruckOfflineReview.MAX_INPUT) { capture = it; result = null; sameScope=false } },
                     label = { Text("Запись CAN / candump") }, minLines = 3, maxLines = 6, modifier = Modifier.fillMaxWidth())
-                MiniTextImportButton("Загрузить файл CAN / candump", TruckOfflineReview.MAX_INPUT) { capture = it; result = null }
+                MiniTextImportButton("Загрузить файл CAN / candump", TruckOfflineReview.MAX_INPUT) { capture = it; result = null; sameScope=false }
                 Row { Checkbox(checked=sameScope,onCheckedChange={sameScope=it;result=null})
                     Text("Подтверждаю: обе записи относятся к одному ЭБУ, сеансу и типу DM") }
                 Button(onClick = {
