@@ -94,14 +94,14 @@ CREATE CONSTRAINT TRIGGER planned_order_schedule_metadata_check
 -- implemented, no ordinary order handler may transition a scheduled order.
 CREATE FUNCTION guard_unreleased_scheduled_order() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
-  IF OLD.status='scheduled' AND NEW.status IS DISTINCT FROM OLD.status THEN
+  IF (OLD.status='scheduled' OR NEW.status='scheduled') AND NEW.status IS DISTINCT FROM OLD.status THEN
     RAISE EXCEPTION 'scheduled order lifecycle is not released' USING ERRCODE='23514';
   END IF;
   RETURN NEW;
 END;
 $$;
 CREATE TRIGGER scheduled_order_transition_guard BEFORE UPDATE OF status ON orders
-  FOR EACH ROW WHEN (OLD.status='scheduled') EXECUTE FUNCTION guard_unreleased_scheduled_order();
+  FOR EACH ROW WHEN (OLD.status='scheduled' OR NEW.status='scheduled') EXECUTE FUNCTION guard_unreleased_scheduled_order();
 
 CREATE FUNCTION guard_scheduled_dispatch() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
@@ -123,3 +123,20 @@ END;
 $$;
 CREATE TRIGGER planned_schedule_immutable BEFORE UPDATE OR DELETE ON planned_order_schedules
   FOR EACH ROW EXECUTE FUNCTION guard_planned_schedule_metadata();
+
+-- Prevent detached confirmed capacity even if an internal maintenance call
+-- touches the reservation. Only the dedicated future adapter may replace it.
+CREATE FUNCTION verify_planned_order_schedule_reservation() RETURNS trigger LANGUAGE plpgsql AS $$
+DECLARE
+  target uuid;
+BEGIN
+  SELECT order_id INTO target FROM planned_order_schedules WHERE reservation_id=NEW.id;
+  IF target IS NOT NULL THEN
+    PERFORM check_planned_order_schedule(target);
+  END IF;
+  RETURN NEW;
+END;
+$$;
+CREATE CONSTRAINT TRIGGER planned_order_schedule_reservation_check
+  AFTER UPDATE ON performer_time_reservations DEFERRABLE INITIALLY DEFERRED
+  FOR EACH ROW EXECUTE FUNCTION verify_planned_order_schedule_reservation();
