@@ -1,0 +1,21 @@
+# CDP+ large source search — 2026-12-07
+
+Search: 37 web query records across English, Russian, Polish, German, Spanish and Chinese terms, hardware, driver trace, RFCOMM, firmware and old CDP; four GitHub repository queries. This is query count, not number of unique sites read. Most results were repair, sales, installation or duplicate sources. Direct GitHub repository search found panzut/psa-diagnostika (GPL-3.0). Retrieved repository metadata and tree and read README.md, CTI-ME.txt, Vci.cs, VciTests.cs, AdapterIdentity.cs, Discovery.cs, ModuleReader.cs and BulkReader.cs. No upstream implementation copied; independent recognition of factual protocol observations only.
+
+## High-value findings
+- https://github.com/panzut/psa-diagnostika/blob/main/README.md: experimental Windows USB client, 117 vehicle variants, 486 definitions, 57 planned CAN profiles. Real validation began with Lancia Phedra; no Bluetooth, K-line/VAN, DoIP or truck support in this driver. Public package excludes personal logs; simulated tests are not physical proof.
+- https://github.com/panzut/psa-diagnostika/blob/main/Vci.cs: author reports fixed Lancia Phedra 2007 Bosch ABS 8.1 profile from two local captures. USB 115200 8E1 RTS/CTS DTR off differs from the reported Bluetooth serial configuration in smooker/obd. CR termination, 5-second response timeout, no automatic resend. Exact ACK candidates: 60b->114, 60bc->106, long 66A ABS profile->256, 608f00_0A->0 10, 608pN->256, 608_81->193 208 143, 607->1. Status 203 prefix 0 before/after session and 1 while active in this profile. Raw numeric field not independently voltage-calibrated. 256 exceeds a byte and must not be forced into ECU decimal PDU decoding. This differs from smooker/obd observations of 121 for initial commands. Do not globalize these acknowledgements or infer actual relay contact state. The long 66A includes an observed optional H03L08 suffix in other cabin routes; no permission to transmit or generalize.
+- https://github.com/panzut/psa-diagnostika/blob/main/Discovery.cs and ModuleReader.cs, BulkReader.cs: separate route, session, identification, parameter/DTC stages. Explicit read-only service shapes 21 and 22; KWP 17 and UDS 19. Teardown failure stops further traversal. Different profiles use different start sequence; observed 193 corresponds to decimal C1 candidate, not universal status.
+- https://github.com/panzut/psa-diagnostika/blob/main/VciTests.cs: simulated sequence and failure behavior; no physical validation of every supported definition.
+- https://github.com/prototux/PSA-RE and https://github.com/ludwig-v/arduino-psa-diag: upstream vehicle-side definitions listed by author. Not independently examined in this stage. No proprietary database extraction.
+
+## Other source leads
+- https://www.reddit.com/r/linuxquestions/comments/1f2lj5f — indexed 2024 Autocom SPP case, profile unavailable until serial RFCOMM session was opened; full page inaccessible. Supports separation of pairing and opening socket, already in Android driver.
+- https://www.elektroda.pl/rtvforum/topic2793859-510.html — hardware clone variation, K/L and truck communication failures; not host opcode evidence.
+- https://www.tlemcen-electronic.com/forum/outils-and-diag/outils-de-diagnostique/autocom-delphi-actia-bosch-spc-brainbee-autel/20182-autocom-cdp-2.html — historical FTD2XX driver error, not protocol.
+- https://autocom.se/en/apex-integrations — vendor acknowledges historical DLi library, current Apex integration; no public legacy CDP SDK verified.
+- https://manualzz.com/doc/4171006/autocom-adp186--sdp--cdp-pro--cdp-scan--cdp-eobd-user-guide — old Pocket PC/RS232/USB/Bluetooth generations; not proof of CDP+ protocol equivalence.
+- https://autocom.se/en/illegal-piracy — original/clone physical differences. No hardware authentication by label alone.
+
+## Implemented
+Independent offline CdpPsaAcknowledgementEvidence matches exact adjacent pairs, not generic 66A prefixes or loose numeric codes; flags disagreement and discards overlapping associations. Technical transcript dialog shows Russian counts and warnings. Three test methods. No new commands sent, no live authorization, no firmware change. Requires CI and field evidence. No full truck command sequence recovered. Retain the useful two independent host implementations and search vehicle-specific captures. 
