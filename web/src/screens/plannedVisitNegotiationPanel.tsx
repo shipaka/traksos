@@ -3,7 +3,7 @@ import {get,post} from '../api.ts';
 import {SERVICES} from '../dict.ts';
 import {Loading} from '../ui.tsx';
 import {usePrivateRead} from './privateRead20261124.ts';
-import {PlannedVisitEstimatePanel} from './plannedVisitEstimatePanel.tsx';
+import {PlannedVisitScopePanel} from './plannedVisitScopePanel.tsx';
 import {checkAction,checkCandidates,checkNegotiation,checkNegotiationPage,localMoscow,selectionSpan,type Negotiation,type Side} from './plannedVisitNegotiationValidation.ts';
 const root='/api/planned-visits/negotiations';
 const fmt=new Intl.DateTimeFormat('ru-RU',{timeZone:'Europe/Moscow',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
@@ -95,7 +95,7 @@ export function PlannedNegotiationPanel({userId,side,revision=0}:{userId:string;
         <b>{SERVICES[row.service]?.name??row.service}</b><span>{names[row.status]}</span>
         <span>Желаемое: {fmt.format(new Date(row.requestedStartsAt))} — {fmt.format(new Date(row.requestedEndsAt))} МСК</span>
         <span>Предложение: {fmt.format(new Date(row.startsAt))} — {fmt.format(new Date(row.endsAt))} МСК</span>
-        {row.side==='owner'&&row.status==='selected'&&<PlannedVisitEstimatePanel row={row} disabled={busy||!!pending||!online}/>}
+        {row.status==='selected'&&<PlannedVisitScopePanel row={row} userId={userId} disabled={busy||!!pending||!online}/>}
         <NegotiationActions row={row} busy={busy||!!pending||!online} onAction={a=>void send(a)}/>
       </article>)}
       <div className="row" style={{flexWrap:'wrap'}}><button className="btn ghost small" type="button" disabled={busy||!!pending||page===1} onClick={()=>setPage(x=>x-1)}>Назад</button><span>Страница {page}</span><button className="btn ghost small" type="button" disabled={busy||!!pending||page>=10000||!list.data.hasMore} onClick={()=>setPage(x=>x+1)}>Далее</button></div>
