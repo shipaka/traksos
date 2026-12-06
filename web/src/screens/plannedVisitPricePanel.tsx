@@ -4,11 +4,32 @@ import {usePrivateRead} from './privateRead20261124.ts';
 import type {Negotiation} from './plannedVisitNegotiationValidation.ts';
 import type {Shared} from './plannedVisitScopeValidation.ts';
 import {checkPrice,checkPriceProposal,checkPriceReview,type Buffers,type Price} from './plannedVisitPriceValidation.ts';
+import {checkReadiness,readinessMessage} from './plannedVisitCheckoutValidation.ts';
 const root='/api/planned-visits/negotiations';
 const rub=(v:number)=>new Intl.NumberFormat('ru-RU',{style:'currency',currency:'RUB'}).format(v/100);
 const fmt=new Intl.DateTimeFormat('ru-RU',{timeZone:'Europe/Moscow',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
 const time=(s:string)=>fmt.format(new Date(s));
 type Action={kind:'propose';callOut:number;buffers:Buffers}|{kind:'review';prior:Price};
+function CheckoutReadiness({row,price,userId}:{row:Negotiation;price:Price;userId:string}){
+  const [open,setOpen]=useState(false);
+  return open?<CheckoutReadinessDetails row={row} price={price} userId={userId}/>:
+    <button type="button" className="btn ghost small" onClick={()=>setOpen(true)}>Проверить готовность оформления</button>;
+}
+function CheckoutReadinessDetails({row,price,userId}:{row:Negotiation;price:Price;userId:string}){
+  const path=root+'/'+encodeURIComponent(row.id)+'/checkout-readiness?version='+row.version+'&priceId='+encodeURIComponent(price.priceId);
+  const read=usePrivateRead(async()=>checkReadiness(await get(path),{reservationId:row.id,version:row.version,priceId:price.priceId}),
+    'planned-checkout:'+userId+':'+row.id+':'+row.version+':'+price.priceId,e=>e?.type==='reservation'||e?.type==='offer');
+  return <section className="stack card" aria-label="Готовность оформления">
+    <h3>Оформление пока недоступно</h3>
+    <p className="note">Это проверка условий на текущий момент. Она не оформляет заказ, не резервирует время и не списывает деньги.</p>
+    {read.loading&&<p role="status">Проверяем условия…</p>}{read.error&&<p role="alert">{read.error}</p>}
+    {read.data&&<>
+      {read.data.blockers.map(b=><p key={b} className="note">{readinessMessage(b)}</p>)}
+      {read.data.driverOrigin&&<p className="note">Обращение водителя. Проверка лимитов относится к цене выезда, а не полной стоимости ремонта.{read.data.approvalReason?' Причина дополнительного согласования: '+read.data.approvalReason+'.':''}</p>}
+    </>}
+    <button type="button" className="btn ghost small" disabled={read.loading} onClick={()=>void read.reload()}>Повторить проверку</button>
+  </section>;
+}
 export function PlannedVisitPricePanel({row,scope,userId,disabled}:{row:Negotiation;scope:Shared;userId:string;disabled:boolean}){
   const path=root+'/'+encodeURIComponent(row.id)+'/price';
   const read=usePrivateRead(async()=>checkPrice(await get(path+'?version='+row.version),row,scope),'planned-price:'+userId+':'+row.id+':'+row.version+':'+scope.scopeId+':'+row.side,e=>e?.type==='reservation');
@@ -64,6 +85,7 @@ export function PlannedVisitPricePanel({row,scope,userId,disabled}:{row:Negotiat
       <span>Сборы: {price.proposal.interval.prepMinutes} мин · дорога: {price.proposal.interval.travelMinutes} мин · запас после работ: {price.proposal.interval.afterMinutes} мин</span>
       {price.capacity.overlap||price.capacity.activeJob?<p role="status" className="banner warn">Известный конфликт занятости. Требуется повторное согласование.</p>:<p className="note">Известных конфликтов сейчас нет. Это не гарантия и не резервирование.</p>}
       {price.reviewed?<p role="status">Владелец ознакомился с ценой и интервалом. Брони, заказа и оплаты нет.</p>:row.side==='owner'&&<button type="button" className="btn" disabled={blocked||price.capacity.overlap||price.capacity.activeJob} onClick={()=>void send({kind:'review',prior:price})}>Ознакомился с ценой и интервалом</button>}
+      {price.reviewed&&row.side==='owner'&&<CheckoutReadiness key={price.priceId} row={row} price={price} userId={userId}/>}
       <p className="note">Изменения требуют новой версии предложения времени.</p>
     </>}
   </section>;
