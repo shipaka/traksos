@@ -201,7 +201,7 @@ export function createApp(d: Deps) {
 
   const r = new Router();
   const plannedVisitPilotEnabled=registerPlannedVisitIntentRoutes(r,d.db,d.plannedVisitPilotEnabled===true,now);
-  registerPlannedVisitNegotiationRoutes(r,d.db,orders,plannedVisitPilotEnabled,now,settings);
+  registerPlannedVisitNegotiationRoutes(r,d.db,orders,plannedVisitPilotEnabled,now,settings,offers);
   const plannedVisitMaintenance=createPlannedVisitMaintenance(d.db,notifier,now,plannedVisitPilotEnabled);
   const fleetStaffPilotEnabled=registerFleetStaffPilotRoutes(r,d.db,d.fleetStaffPilotEnabled===true,notifier);
   const platformStaffPilotEnabled=registerPlatformStaffCabinetPilotRoutes(r,d.db,d.platformStaffPilotEnabled===true,notifier);
