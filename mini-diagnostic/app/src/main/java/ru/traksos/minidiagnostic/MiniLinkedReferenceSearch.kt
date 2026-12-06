@@ -19,15 +19,18 @@ internal fun MiniLinkedReferenceSearch(originalCode: String) {
         mutableStateOf(MiniLinkedReferenceIndex.initialCode(originalCode).take(64))
     }
     var searchMode by remember(originalCode){mutableIntStateOf(0)}
-    var selected by remember(query,searchMode) { mutableStateOf<TruckReferenceExportRow?>(null) }
-    var page by remember(query,searchMode) { mutableIntStateOf(0) }
-    val hits = remember(query,searchMode) {
+    var selectedFamily by remember(query,searchMode){mutableStateOf<String?>(null)}
+    var selected by remember(query,searchMode,selectedFamily) { mutableStateOf<TruckReferenceExportRow?>(null) }
+    var page by remember(query,searchMode,selectedFamily) { mutableIntStateOf(0) }
+    val allHits = remember(query,searchMode) {
         when(searchMode){
             1->MiniShacmanCodeCandidates.bundled.pair(query)
             2->MiniShacmanCodeCandidates.bundled.manufacturer(query)
             else->MiniLinkedReferenceIndex.bundled.candidates(query)
         }
     }
+    val families=remember(allHits){allHits.map{it.family}.distinct().sorted()}
+    val hits=remember(allHits,selectedFamily){if(selectedFamily==null)allHits else allHits.filter{it.family==selectedFamily}}
     Text("Совпадение текста не подтверждает блок, формат или применимость. Сверьте маркировку ЭБУ и формат исходного отчёта. Выбор не изменяет диагностическую запись.")
     listOf("Точное совпадение полного кода","SHACMAN / агрегаты: SPN и FMI","SHACMAN / агрегаты: заводской DTC").forEachIndexed{i,label->
         Row{
@@ -38,7 +41,22 @@ internal fun MiniLinkedReferenceSearch(originalCode: String) {
     if(searchMode!=0)Text("Поиск кандидатов, а не автоматическая расшифровка. Сравните контроллер, полный код и источник.",style=MaterialTheme.typography.bodySmall)
     OutlinedTextField(query, { query = it.take(64) }, modifier = Modifier.fillMaxWidth(),
         label = { Text(when(searchMode){1->"SPN 157 FMI 4";2->"P0192";else->"Полный код в формате справочника"}) }, singleLine = true)
-    Text("Совпадений: " + hits.size)
+    if(searchMode!=0&&families.size>1){
+        var expanded by remember(query,searchMode){mutableStateOf(false)}
+        Text("Совпадения в "+families.size+" справочниках. Выберите семейство только после сверки ЭБУ.",style=MaterialTheme.typography.bodySmall)
+        Box{
+            OutlinedButton(onClick={expanded=true},modifier=Modifier.fillMaxWidth()){
+                Text(selectedFamily?: "Все семейства ЭБУ")
+            }
+            DropdownMenu(expanded=expanded,onDismissRequest={expanded=false}){
+                DropdownMenuItem(text={Text("Все семейства ЭБУ")},onClick={selectedFamily=null;expanded=false})
+                families.forEach{family->
+                    DropdownMenuItem(text={Text(family)},onClick={selectedFamily=family;expanded=false})
+                }
+            }
+        }
+    }
+    Text("Совпадений: " + hits.size + if(hits.size!=allHits.size)" из "+allHits.size else "")
     if (hits.isEmpty()) Text("Совпадений в выбранном режиме нет. Проверьте формат; неизвестная ошибка остаётся неизвестной.")
     hits.drop(page * 12).take(12).forEach { row ->
         OutlinedCard(onClick = { selected = row }, modifier = Modifier.fillMaxWidth()) {

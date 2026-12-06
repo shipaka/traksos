@@ -23,6 +23,27 @@ class MiniShacmanCodeCandidatesTest {
         assertTrue(index.pair("SPN 157 FMI 4\n").isEmpty())
         assertTrue(index.pair("SPN 157 FMI 4 SID 1").isEmpty())
     }
+    @Test fun numericWise11ManufacturerCodesRemainExact(){
+        val index=MiniShacmanCodeCandidates.bundled
+        val row=index.manufacturer("10").single{it.code=="10 SPN 1136 FMI 13"&&it.family=="bulletin:WEICHAI_WISE11_NBR_REFERENCE"}
+        assertTrue(index.pair("SPN 1136 FMI 13").contains(row))
+        assertFalse(index.manufacturer("010").contains(row))
+        assertFalse(index.manufacturer("1").contains(row))
+        assertFalse(index.pair("SPN 1136 FMI 14").contains(row))
+    }
+    @Test fun everyScopedCompositeRecordIsSearchable(){
+        val index=MiniShacmanCodeCandidates.bundled
+        val rows=TechBaseReferenceSnapshot.rows().filter{ShacmanRepairAudit.includes(it.family)}
+        val suffix=Regex(" SPN ([0-9]{1,6}) FMI ([0-9]{1,2})$")
+        val valid=rows.mapNotNull{row->
+            val m=suffix.find(row.code)?:return@mapNotNull null
+            val spn=m.groupValues[1].toInt()
+            val fmi=m.groupValues[2].toInt()
+            if(spn !in 0..524287||fmi !in 0..31)null else row to "SPN $spn FMI $fmi"
+        }
+        assertTrue(valid.isNotEmpty())
+        valid.forEach{(row,key)->assertTrue(row.code+" / "+row.family,index.pair(key).contains(row))}
+    }
     @Test fun ambiguousPairAndOtherBrandsNeverCollapse(){
         val a=TruckReferenceExportRow("bulletin:SHACMAN_EBS_NBR_REFERENCE","extended_dtc_spn_fmi","P0001 SPN 100 FMI 4","A","https://example.org/a","scope A")
         val b=a.copy(family="bulletin:WEICHAI_EDC17",code="P0002 SPN 100 FMI 4",description="B",scope="scope B")
