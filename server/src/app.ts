@@ -58,6 +58,7 @@ import { registerPlatformStaffCabinetPilotRoutes } from './http/platformStaffCab
 import { clientCalendar, performerCalendar } from './services/clientCalendar.ts';
 import {registerPlannedVisitIntentRoutes} from './http/plannedVisitIntentRoutes.ts';
 import {registerPlannedVisitNegotiationRoutes} from './http/plannedVisitNegotiationRoutes.ts';
+import {createPlannedVisitMaintenance} from './services/plannedVisitMaintenance.ts';
 import { VehicleServiceRequests } from './services/vehicleServiceRequests.ts';
 import { PartnerFinance } from './services/partnerFinance.ts';
 import { InsuranceQuoteFlow } from './services/insuranceQuoteFlow.ts';
@@ -201,6 +202,7 @@ export function createApp(d: Deps) {
   const r = new Router();
   const plannedVisitPilotEnabled=registerPlannedVisitIntentRoutes(r,d.db,d.plannedVisitPilotEnabled===true,now);
   registerPlannedVisitNegotiationRoutes(r,d.db,orders,plannedVisitPilotEnabled,now);
+  const plannedVisitMaintenance=createPlannedVisitMaintenance(d.db,notifier,now,plannedVisitPilotEnabled);
   const fleetStaffPilotEnabled=registerFleetStaffPilotRoutes(r,d.db,d.fleetStaffPilotEnabled===true,notifier);
   const platformStaffPilotEnabled=registerPlatformStaffCabinetPilotRoutes(r,d.db,d.platformStaffPilotEnabled===true,notifier);
   const roadConnectivityRegistered=registerRoadConnectivityRoutes(r,d.db,d.roadConnectivityPolicy,now);
@@ -1973,7 +1975,7 @@ export function createApp(d: Deps) {
     }
   }
 
-  return { handle, hub, auth, settings, orders, orderPhotos, payments, auction, documents, admin, support, unilateral, developerReportDelivery, warranty, warrantyRemediation, warrantyRecourse, profiles, chat, reviews, offers, notifier, privacy, ops, orderSla, router: r };
+  return { handle, hub, auth, settings, orders, orderPhotos, payments, auction, documents, admin, support, unilateral, developerReportDelivery, warranty, warrantyRemediation, warrantyRecourse, profiles, chat, reviews, offers, notifier, privacy, ops, orderSla, plannedVisitMaintenance, router: r };
 }
 
 export type App = ReturnType<typeof createApp>;
