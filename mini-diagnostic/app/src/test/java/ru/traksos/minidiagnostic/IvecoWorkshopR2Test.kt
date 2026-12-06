@@ -14,7 +14,7 @@ class IvecoWorkshopR2Test {
         assertNull(TruckBulletinCatalog.lookup(f,"B"))
         assertNull(TruckBulletinCatalog.lookup(f,"1.1"))
         assertNull(TruckBulletinCatalog.lookup(f,"4000B"))
-        assertEquals("manufacturer_display_hex",TruckReferenceExport.bulletinFormat(f))
+        assertEquals("manufacturer_display_code",TruckReferenceExport.bulletinFormat(f))
         assertEquals(43,MiniModelCoverageIndex.forTruck("IVECO","Stralis Multiplex 2008 (MS6.2 P142v63)").scopedManualCodes)
         assertEquals(0,MiniModelCoverageIndex.forTruck("IVECO","Stralis").scopedManualCodes)
         assertEquals(40,MiniModelCoverageIndex.forTruck("IVECO","EuroTech MP/MH Cursor").scopedManualCodes)
