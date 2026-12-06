@@ -69,6 +69,24 @@ fun AutocomBenchDialog(onClose: () -> Unit) {
     var usbCapture by remember { mutableStateOf("") }
     var bluetoothCapture by remember { mutableStateOf("") }
     var comparison by remember { mutableStateOf<BenchComparison?>(null) }
+    var importedUsb by remember { mutableStateOf<BenchCaptureReview?>(null) }
+    var usbStatus by remember { mutableStateOf("") }
+    var usbBusy by remember { mutableStateOf(false) }
+    val usbPicker=rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()){uri->
+        if(uri!=null&&!usbBusy){
+            usbBusy=true;importedUsb=null;comparison=null;usbCapture="";usbStatus=""
+            scope.launch {
+                try{
+                    importedUsb=withContext(Dispatchers.IO){
+                        context.contentResolver.openInputStream(uri)?.use{AutocomUsbMetadataImport.read(it)}
+                    }
+                    usbStatus=if(importedUsb==null)"Файл отклонён: нужен полный чистый фрагмент метаданных USB." else "Файл принят локально; наблюдений: "+importedUsb!!.observations.size
+                }catch(e:kotlinx.coroutines.CancellationException){throw e}
+                catch(_:Exception){usbStatus="Не удалось прочитать файл USB."}
+                finally{usbBusy=false}
+            }
+        }
+    }
     if(timedOpen) {
         AutocomTimedTraceDialog { timedOpen=false }
         return
@@ -147,17 +165,20 @@ fun AutocomBenchDialog(onClose: () -> Unit) {
                 HorizontalDivider()
                 Text("Сверка USB и Bluetooth (один и тот же адаптер)")
                 Text("Вставьте два отдельных фрагмента с метаданными. Совпадение не подтверждает подлинность и не разрешает чтение ЭБУ.")
+                OutlinedButton(onClick={usbPicker.launch(arrayOf("text/plain","application/octet-stream"))},enabled=!usbBusy,modifier=Modifier.fillMaxWidth()){Text("Загрузить метаданные USB из файла")}
+                if(usbStatus.isNotBlank())Text(usbStatus)
+                if(importedUsb!=null)TextButton(onClick={importedUsb=null;usbStatus="";comparison=null}){Text("Сбросить импорт USB")}
                 OutlinedTextField(value=usbCapture,onValueChange={
-                    if(it.length<=8192) { usbCapture=it; comparison=null }
-                },label={ Text("Фрагмент USB") },minLines=2,maxLines=5,modifier=Modifier.fillMaxWidth())
+                    if(it.length<=8192) { usbCapture=it; importedUsb=null;usbStatus="";comparison=null }
+                },enabled=!usbBusy&&importedUsb==null,label={ Text("Фрагмент USB") },minLines=2,maxLines=5,modifier=Modifier.fillMaxWidth())
                 OutlinedTextField(value=bluetoothCapture,onValueChange={
                     if(it.length<=8192) { bluetoothCapture=it; comparison=null }
                 },label={ Text("Фрагмент Bluetooth") },minLines=2,maxLines=5,modifier=Modifier.fillMaxWidth())
                 OutlinedButton(onClick={
                     comparison=AutocomBenchComparison.compare(
-                        AutocomBenchCapture.review(usbCapture,BenchCaptureTransport.USB),
+                        importedUsb?:AutocomBenchCapture.review(usbCapture,BenchCaptureTransport.USB),
                         AutocomBenchCapture.review(bluetoothCapture,BenchCaptureTransport.BLUETOOTH))
-                },enabled=usbCapture.isNotBlank() && bluetoothCapture.isNotBlank(),modifier=Modifier.fillMaxWidth()) { Text("Сопоставить записи") }
+                },enabled=!usbBusy&&(importedUsb!=null||usbCapture.isNotBlank())&&bluetoothCapture.isNotBlank(),modifier=Modifier.fillMaxWidth()) { Text("Сопоставить записи") }
                 comparison?.let { compared ->
                     Text(when(compared.outcome) {
                         BenchComparisonOutcome.MATCHING_OBSERVATIONS -> "Метаданные совпадают; требуется стендовая проверка"
