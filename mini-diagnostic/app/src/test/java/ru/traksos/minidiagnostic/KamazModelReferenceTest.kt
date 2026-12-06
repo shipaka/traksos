@@ -8,7 +8,10 @@ class KamazModelReferenceTest {
         assertEquals(54,models.size)
         assertEquals(models.size,models.distinct().size)
         val choices=TruckCatalog.candidates.single{it.maker=="КамАЗ"}.families
-        assertEquals(KamazModelReference.choices,choices)
+        assertEquals(KamazModelReference.choices,choices.take(KamazModelReference.choices.size))
+        assertTrue(choices.size>KamazModelReference.choices.size)
+        assertEquals(choices.size,choices.map{it.lowercase(java.util.Locale.ROOT)}.distinct().size)
+        assertTrue(choices.containsAll(listOf("5320","5410","4310")))
         assertTrue(choices.containsAll(listOf("К3","К4","К5","4308","65115","5490","54901","Компас 9","Компас 12")))
     }
     @Test fun namedBlocksAreNotTransportProfiles(){
