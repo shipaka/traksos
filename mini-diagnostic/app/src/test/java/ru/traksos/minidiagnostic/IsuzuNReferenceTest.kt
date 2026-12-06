@@ -24,7 +24,7 @@ class IsuzuNReferenceTest {
         assertTrue("bulletin:ISUZU_N_4HK1_DENSO_2011" in links)
         assertTrue(MiniModelWorkshopIndex.modelLinked("Isuzu","F series").none{it.contains("ISUZU_N_4HK1")})
         assertTrue(MiniModelWorkshopIndex.modelLinked("Isuzu","Giga").none{it.contains("ISUZU_N_4HK1")})
-        assertEquals(33,TechBaseReferenceSnapshot.rows().count{it.family.startsWith("bulletin:ISUZU_N_4HK1_")})
+        assertEquals(89,TechBaseReferenceSnapshot.rows().count{it.family.startsWith("bulletin:ISUZU_N_4HK1_")})
         assertEquals(TruckSystem.AFTERTREATMENT,MiniModelWorkshopIndex.systemFor("bulletin:ISUZU_N_4HK1_DCU_NA"))
         assertFalse(TruckCatalog.liveReadAllowed())
     }
