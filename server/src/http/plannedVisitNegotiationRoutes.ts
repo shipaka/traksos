@@ -12,6 +12,8 @@ const selection=z.object({version,startsAt:z.string().max(24),endsAt:z.string().
 const estimateSite=z.object({regionId:z.enum(['spb','lo','other']),zoneId:z.string().min(1).max(32),address:z.string().trim().min(3).max(500),tier:z.enum(['eco','comfort','pro'])}).strict();
 const quoteRequest=z.object({version,site:estimateSite}).strict();
 const acknowledge=z.object({version,quoteId:id}).strict();
+const shareScope=z.object({version,quoteId:id,description:z.string().trim().min(5).max(1000)}).strict();
+const decideScope=z.object({version,scopeId:id,accept:z.boolean()}).strict();
 const cancellation=z.object({version,reason:z.string().trim().min(5).max(300)}).strict();
 type Row={id:string;performer_id:string;planned_intent_id:string|null;status:string;agreement_version:number;starts_at:Date|string;ends_at:Date|string;requested_starts_at:Date|string|null;requested_ends_at:Date|string|null};
 function receipt(row:Row){
@@ -74,6 +76,20 @@ export function registerPlannedVisitNegotiationRoutes(r:Router,db:Db,orders:Pick
     const result=await svc.acknowledgePlannedEstimate(c.user,reservationId,b.version,b.quoteId,settings);
     return {kind:'planned_estimate_ack' as const,reservationId,quoteId:result.id,version:b.version,snapshot:result.snapshot,
       acknowledged:true,financialConsent:false,bookingConfirmed:false,orderCreated:false};
+  });
+  r.get(root+'/:id/scope',parties,async(c:AuthedCtx)=>{
+    const values=c.query.getAll('version');
+    if(values.length!==1||Array.from(c.query.keys()).some(k=>k!=='version')||!/^[1-9][0-9]{0,9}$/.test(values[0]))
+      throw bad('bad_planned_query','Укажите точную версию предложения');
+    return svc.readPlannedScope(c.user,parse(id,c.params.id),parse(version,Number(values[0])),settings);
+  });
+  r.post(root+'/:id/scope',['client'],async(c:AuthedCtx)=>{
+    const b=parse(shareScope,c.body);
+    return svc.sharePlannedScope(c.user,parse(id,c.params.id),b.version,b.quoteId,b.description,settings);
+  });
+  r.post(root+'/:id/scope/decision',['master','tow'],async(c:AuthedCtx)=>{
+    const b=parse(decideScope,c.body);
+    return svc.decidePlannedScope(c.user,parse(id,c.params.id),b.version,b.scopeId,b.accept,settings);
   });
   r.post(root+'/:id/cancel',parties,async(c:AuthedCtx)=>{
     const b=parse(cancellation,c.body);
