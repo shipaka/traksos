@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {build} from 'esbuild';
 import {chromium} from 'playwright';
 const stubs={
- '../api.ts':`export function onEvent(){return ()=>{}};export function get(path){return window.__pilot.get(path)};export function post(path,body){return window.__pilot.post(path,body)};`,
+ '../api.ts':`export function onEvent(fn){return window.__pilot.subscribe(fn)};export function get(path){return window.__pilot.get(path)};export function post(path,body){return window.__pilot.post(path,body)};`,
  '../ui.tsx':`export function go(){};export function Loading(){return <span role="status">Загрузка</span>}`,
  '../dict.ts':`export const SERVICES={diag:{name:'Диагност'}};`,
  './base.tsx':`export const NEEDS={};`
@@ -14,13 +14,13 @@ const bundle=await build({stdin:{sourcefile:'planned-negotiation-entry.tsx',load
  import {ClientCalendar} from './web/src/screens/clientCalendar.tsx';
  const root='/api/planned-visits/negotiations',intentId='00000000-0000-4000-8000-000000000001',id='00000000-0000-4000-8000-000000000002',performerId='00000000-0000-4000-8000-000000000003';
  const startsAt='2099-12-07T08:00:00.000Z',endsAt='2099-12-07T10:00:00.000Z';
- let row=null, lostSelect=true;const calls=[];
- window.__pilot={calls,async get(path){
+ let row=null, lostSelect=true;const calls=[],listeners=new Set();let negotiationReads=0;
+ window.__pilot={calls,subscribe(fn){listeners.add(fn);return ()=>listeners.delete(fn)},emit(event){for(const fn of listeners)fn(event)},get negotiationReads(){return negotiationReads},async get(path){
   if(path==='/api/vehicles')return [{id:'car',brand:'DAF',model:'XF'}];
   if(path.includes('/calendar?'))return {items:[],truncated:false};
   if(path.startsWith('/api/planned-visits/intents?'))return {kind:'planned_intents',page:1,pageSize:30,hasMore:false,items:[{id:intentId,vehicle_id:'car',brand:'DAF',model:'XF',service:'diag',starts_at:startsAt,ends_at:endsAt,status:'owner_allowed',version:2,submitted_by_me:true,requested_start_passed:false}]};
   if(path===root+'/candidates/'+intentId)return {kind:'planned_known_candidates',intentId,items:row?[]:[{id:performerId,name:'Тестовый мастер',kind:'master',favorite:true}],truncated:false,availabilityVerified:false};
-  if(path.startsWith(root+'?')){const q=new URLSearchParams(path.split('?')[1]);return {kind:'planned_negotiations',page:Number(q.get('page')),pageSize:30,hasMore:false,items:row?[{...row,side:q.get('side'),service:'diag'}]:[]};}
+  if(path.startsWith(root+'?')){negotiationReads++;const q=new URLSearchParams(path.split('?')[1]);return {kind:'planned_negotiations',page:Number(q.get('page')),pageSize:30,hasMore:false,items:row?[{...row,side:q.get('side'),service:'diag'}]:[]};}
   throw Error('Unexpected read '+path);
  },async post(path,body){
   calls.push({path,body});
@@ -67,6 +67,10 @@ try{
   await page.evaluate(()=>window.__render('owner',true));
   await panel.getByText('Мастер предложил время — не бронь',{exact:true}).waitFor();
   assert.equal(await panel.getByRole('button',{name:'Предложить это время'}).count(),0);
+  const reads=await page.evaluate(()=>window.__pilot.negotiationReads);
+  await page.evaluate(()=>window.__pilot.emit({type:'reservation'}));
+  await page.waitForFunction(previous=>window.__pilot.negotiationReads>previous,reads);
+  await panel.getByText('Мастер предложил время — не бронь',{exact:true}).waitFor();
   await panel.getByLabel('Причина отмены').fill('Работа не требуется');
   await panel.getByRole('button',{name:'Отменить переговоры'}).click();
   await panel.getByText('Отмена подтверждена.').waitFor();
