@@ -6,8 +6,8 @@ import org.junit.Test
 class ScaniaRepairCardsTest {
     @Test fun allScaniaRowsRetainExactSourceAndChecks(){
         val rows=TruckBulletinCatalog.entries.filter{it.family.name.startsWith("SCANIA_")}
-        assertEquals(711,rows.size)
-        assertEquals(168,ScaniaRepairCards.structuredCount())
+        assertEquals(798,rows.size)
+        assertEquals(205,ScaniaRepairCards.structuredCount())
         assertTrue(ScaniaRepairCards.structuredKeys().all{(family,code)->TruckBulletinCatalog.lookup(family,code)!=null})
         rows.forEach{row->
             val card=MiniFullRepairCatalog.bulletin(row.family,row.code)!!
@@ -15,6 +15,15 @@ class ScaniaRepairCardsTest {
             assertTrue(card.materials.any{it.url==row.source})
             assertFalse(card.originalPageReviewed)
         }
+    }
+    @Test fun bodyAndLightingThresholdsStayScoped(){
+        val b=BulletinFamily.SCANIA_BWS_R13
+        val v=BulletinFamily.SCANIA_VIS_CUV_R13
+        assertTrue(MiniFullRepairCatalog.bulletin(b,"BWS 1")!!.measurements.isEmpty())
+        assertTrue(MiniFullRepairCatalog.bulletin(b,"BWS 2")!!.measurements.any{it.contains("0,25 В")})
+        assertTrue(MiniFullRepairCatalog.bulletin(v,"VIS/CUV 3")!!.measurements.any{it.contains("7,5 А")&&it.contains("1482564")})
+        assertTrue(MiniFullRepairCatalog.bulletin(v,"VIS/CUV 20")!!.measurements.any{it.contains("7 А")})
+        assertNull(MiniFullRepairCatalog.bulletin(v,"BWS 2"))
     }
     @Test fun heaterMeasurementsRemainScoped(){
         val a=BulletinFamily.SCANIA_AHS_ATA_R12
