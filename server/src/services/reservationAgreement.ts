@@ -122,7 +122,36 @@ export class ReservationAgreement {
     if(!p)throw forbidden('Исполнитель не подходит для этой услуги');
     return i;
   }
-  async requestForIntent(actor:Actor,intentId:string,performerId:string,key:string){
+  /** Pilot suggestions are limited to previously used or favorited performers.
+   * This is relationship/specialty matching, not location or capacity evidence. */
+  async knownCandidates(actor:Actor,intentId:string){
+    identifier(actor.id);identifier(intentId);
+    const rows=await this.db.query<{id:string;name:string|null;kind:'master'|'tow';favorite:boolean}>(`
+      with eligible_intent as (
+        select i.* from planned_order_intents i
+        join vehicles v on v.id=i.vehicle_id and v.owner_id=i.owner_id
+        join users o on o.id=i.owner_id and o.status='active' and o.deleted_at is null
+          and o.owner_id is null and 'client'=any(o.roles) and not ('driver'=any(o.roles))
+        where i.id=$2 and i.owner_id=$1 and i.status='owner_allowed' and i.decided_by=$1
+          and i.starts_at>$3
+          and not exists(select 1 from performer_time_reservations r where r.planned_intent_id=i.id)
+          and (i.created_by=o.id or (v.driver_id=i.created_by
+            and coalesce(o.fleet->'allow'->>(case when i.service='tow' then 'tow' else 'repair' end),'true')<>'false'
+            and exists(select 1 from users d where d.id=i.created_by and d.owner_id=o.id
+              and d.status='active' and d.deleted_at is null and 'driver'=any(d.roles))))
+      )
+      select u.id,u.name,p.kind,coalesce(cp.pref='fav',false) as favorite
+      from eligible_intent i join performer_profiles p on p.kind=(case when i.service='tow' then 'tow' else 'master' end)
+        and (p.kind='tow' or i.service=any(p.specialties))
+      join users u on u.id=p.user_id and u.status='active' and u.deleted_at is null and p.kind=any(u.roles)
+      left join client_prefs cp on cp.client_id=i.owner_id and cp.performer_id=u.id
+      where u.id<>i.owner_id and coalesce(cp.pref,'')<>'hide'
+        and not exists(select 1 from performer_blocks b where b.client_id=i.owner_id and b.performer_id=u.id)
+        and (cp.pref='fav' or exists(select 1 from orders x where x.client_id=i.owner_id and x.performer_id=u.id and x.status='completed'))
+      order by favorite desc,u.id limit 31`,[actor.id,intentId,this.now()]);
+    return {kind:'planned_known_candidates' as const,intentId,items:rows.slice(0,30),truncated:rows.length>30,availabilityVerified:false};
+  }
+  async requestForIntent(actor:Actor,intentId:string,performerId:string,key:string,knownOnly=false){
     identifier(actor.id);identifier(intentId);identifier(performerId);
     if(typeof key!=='string'||! /^[A-Za-z0-9_-]{16,100}$/.test(key))
       throw bad('bad_reservation_key','Нужен ключ повторного запроса');
@@ -136,6 +165,11 @@ export class ReservationAgreement {
         if(old.client_id!==actor.id||old.performer_id!==performerId||old.request_key!==key)
           throw conflict('planned_reservation_exists','Для этого обращения уже создано предложение времени');
         return old;
+      }
+      if(knownOnly){
+        const known=await q.one(`select 1 where exists(select 1 from client_prefs where client_id=$1 and performer_id=$2 and pref='fav')
+          or exists(select 1 from orders where client_id=$1 and performer_id=$2 and status='completed')`,[actor.id,performerId]);
+        if(!known)throw forbidden('Выберите специалиста из ранее знакомых или избранных');
       }
       const start=new Date(i.starts_at),end=new Date(i.ends_at);
       this.future(start);
