@@ -1,0 +1,270 @@
+{
+  "schema": 1,
+  "origin": "TrakSOS editorial / Denso 50000057E November 2011 selected reference codes",
+  "records": [
+    {
+      "protocol": "OEM",
+      "make": "ISUZU",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N-SERIES 4HK1 / 50000057E NOV 2011",
+      "code": "P000F",
+      "description": "Недостаточное давление в топливной рампе.",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/ISUZU%20N-Series%204HK1%20Engine.pdf",
+      "locator": "Denso 50000057E, section 8.1, p.1-21; public mirror, variant verification required",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "OEM",
+      "make": "ISUZU",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N-SERIES 4HK1 / 50000057E NOV 2011",
+      "code": "P0016",
+      "description": "Несогласованность положения коленвала и впускного распредвала.",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/ISUZU%20N-Series%204HK1%20Engine.pdf",
+      "locator": "Denso 50000057E, section 8.1, p.1-21; public mirror, variant verification required",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "OEM",
+      "make": "ISUZU",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N-SERIES 4HK1 / 50000057E NOV 2011",
+      "code": "P003A",
+      "description": "Превышен допустимый диапазон перемещения механизма VGT.",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/ISUZU%20N-Series%204HK1%20Engine.pdf",
+      "locator": "Denso 50000057E, section 8.1, p.1-21; public mirror, variant verification required",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "OEM",
+      "make": "ISUZU",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N-SERIES 4HK1 / 50000057E NOV 2011",
+      "code": "P0045",
+      "description": "VGT: нарушение электропривода, позиционирования или повышенное питание.",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/ISUZU%20N-Series%204HK1%20Engine.pdf",
+      "locator": "Denso 50000057E, section 8.1, p.1-21; public mirror, variant verification required",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "OEM",
+      "make": "ISUZU",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N-SERIES 4HK1 / 50000057E NOV 2011",
+      "code": "P0046",
+      "description": "Некорректная реакция контроллера VGT.",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/ISUZU%20N-Series%204HK1%20Engine.pdf",
+      "locator": "Denso 50000057E, section 8.1, p.1-21; public mirror, variant verification required",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "OEM",
+      "make": "ISUZU",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N-SERIES 4HK1 / 50000057E NOV 2011",
+      "code": "P006E",
+      "description": "Пониженное питание модуля VGT.",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/ISUZU%20N-Series%204HK1%20Engine.pdf",
+      "locator": "Denso 50000057E, section 8.1, p.1-21; public mirror, variant verification required",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "OEM",
+      "make": "ISUZU",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N-SERIES 4HK1 / 50000057E NOV 2011",
+      "code": "P0087",
+      "description": "Недостаточное давление топлива при увеличении подачи.",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/ISUZU%20N-Series%204HK1%20Engine.pdf",
+      "locator": "Denso 50000057E, section 8.1, p.1-21; public mirror, variant verification required",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "OEM",
+      "make": "ISUZU",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N-SERIES 4HK1 / 50000057E NOV 2011",
+      "code": "P0088",
+      "description": "Избыточное давление топлива либо нарушение регулирования.",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/ISUZU%20N-Series%204HK1%20Engine.pdf",
+      "locator": "Denso 50000057E, section 8.1, p.1-21; public mirror, variant verification required",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "OEM",
+      "make": "ISUZU",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N-SERIES 4HK1 / 50000057E NOV 2011",
+      "code": "P0089",
+      "description": "Давление топлива выше верхнего предела.",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/ISUZU%20N-Series%204HK1%20Engine.pdf",
+      "locator": "Denso 50000057E, section 8.1, p.1-21; public mirror, variant verification required",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "OEM",
+      "make": "ISUZU",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N-SERIES 4HK1 / 50000057E NOV 2011",
+      "code": "P0093",
+      "description": "Падение давления топлива на холостом ходу либо при отсечке подачи на замедлении.",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/ISUZU%20N-Series%204HK1%20Engine.pdf",
+      "locator": "Denso 50000057E, section 8.1, p.1-21; public mirror, variant verification required",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "OEM",
+      "make": "ISUZU",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N-SERIES 4HK1 / 50000057E NOV 2011",
+      "code": "P0171",
+      "description": "Недостаточная подача топлива форсунками.",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/ISUZU%20N-Series%204HK1%20Engine.pdf",
+      "locator": "Denso 50000057E, section 8.1, p.1-22; public mirror, variant verification required",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "OEM",
+      "make": "ISUZU",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N-SERIES 4HK1 / 50000057E NOV 2011",
+      "code": "P0172",
+      "description": "Избыточная подача топлива форсунками.",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/ISUZU%20N-Series%204HK1%20Engine.pdf",
+      "locator": "Denso 50000057E, section 8.1, p.1-22; public mirror, variant verification required",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "OEM",
+      "make": "ISUZU",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N-SERIES 4HK1 / 50000057E NOV 2011",
+      "code": "P018B",
+      "description": "Недостоверность сигнала дополнительного датчика давления рампы.",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/ISUZU%20N-Series%204HK1%20Engine.pdf",
+      "locator": "Denso 50000057E, section 8.1, p.1-22; public mirror, variant verification required",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "OEM",
+      "make": "ISUZU",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N-SERIES 4HK1 / 50000057E NOV 2011",
+      "code": "P0191",
+      "description": "Недостоверность сигнала основного датчика давления рампы.",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/ISUZU%20N-Series%204HK1%20Engine.pdf",
+      "locator": "Denso 50000057E, section 8.1, p.1-22; public mirror, variant verification required",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "OEM",
+      "make": "ISUZU",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N-SERIES 4HK1 / 50000057E NOV 2011",
+      "code": "P0202",
+      "description": "Обрыв цепи форсунки цилиндра 2.",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/ISUZU%20N-Series%204HK1%20Engine.pdf",
+      "locator": "Denso 50000057E, section 8.1, p.1-22; public mirror, variant verification required",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "OEM",
+      "make": "ISUZU",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N-SERIES 4HK1 / 50000057E NOV 2011",
+      "code": "P0203",
+      "description": "Обрыв цепи форсунки цилиндра 3.",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/ISUZU%20N-Series%204HK1%20Engine.pdf",
+      "locator": "Denso 50000057E, section 8.1, p.1-22; public mirror, variant verification required",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "OEM",
+      "make": "ISUZU",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N-SERIES 4HK1 / 50000057E NOV 2011",
+      "code": "P0264",
+      "description": "Короткое замыкание цепи форсунки цилиндра 4.",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/ISUZU%20N-Series%204HK1%20Engine.pdf",
+      "locator": "Denso 50000057E, section 8.1, p.1-22; public mirror, variant verification required",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "OEM",
+      "make": "ISUZU",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N-SERIES 4HK1 / 50000057E NOV 2011",
+      "code": "P0267",
+      "description": "Короткое замыкание цепи форсунки цилиндра 2.",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/ISUZU%20N-Series%204HK1%20Engine.pdf",
+      "locator": "Denso 50000057E, section 8.1, p.1-22; public mirror, variant verification required",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "OEM",
+      "make": "ISUZU",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N-SERIES 4HK1 / 50000057E NOV 2011",
+      "code": "P0270",
+      "description": "Короткое замыкание цепи форсунки цилиндра 3.",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/ISUZU%20N-Series%204HK1%20Engine.pdf",
+      "locator": "Denso 50000057E, section 8.1, p.1-22; public mirror, variant verification required",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "OEM",
+      "make": "ISUZU",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N-SERIES 4HK1 / 50000057E NOV 2011",
+      "code": "P0299",
+      "description": "Недостаточный наддув.",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/ISUZU%20N-Series%204HK1%20Engine.pdf",
+      "locator": "Denso 50000057E, section 8.1, p.1-22; public mirror, variant verification required",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "OEM",
+      "make": "ISUZU",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N-SERIES 4HK1 / 50000057E NOV 2011",
+      "code": "P244B",
+      "description": "Избыточное накопление частиц в DPF.",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/ISUZU%20N-Series%204HK1%20Engine.pdf",
+      "locator": "Denso 50000057E, section 8.1, p.1-26; public mirror, variant verification required",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "OEM",
+      "make": "ISUZU",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N-SERIES 4HK1 / 50000057E NOV 2011",
+      "code": "P2463",
+      "description": "Чрезмерное накопление сажи в DPF за поездку.",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/ISUZU%20N-Series%204HK1%20Engine.pdf",
+      "locator": "Denso 50000057E, section 8.1, p.1-26; public mirror, variant verification required",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "OEM",
+      "make": "ISUZU",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N-SERIES 4HK1 / 50000057E NOV 2011",
+      "code": "U010C",
+      "description": "Нарушена связь с блоком VGT.",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/ISUZU%20N-Series%204HK1%20Engine.pdf",
+      "locator": "Denso 50000057E, section 8.1, p.1-26; public mirror, variant verification required",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "OEM",
+      "make": "ISUZU",
+      "ecu": "ENGINE DENSO CRS REFERENCE",
+      "variant": "N-SERIES 4HK1 / 50000057E NOV 2011",
+      "code": "U010E",
+      "description": "Истёк срок ожидания сообщения системы DeNOx.",
+      "source": "https://www.service-engine.com.ua/webroot/pdf/ISUZU%20N-Series%204HK1%20Engine.pdf",
+      "locator": "Denso 50000057E, section 8.1, p.1-26; public mirror, variant verification required",
+      "evidence": "candidate"
+    }
+  ]
+}
