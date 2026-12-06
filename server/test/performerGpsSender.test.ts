@@ -1,0 +1,64 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {createPerformerGpsSender,type GpsSenderState,type DeviceSample} from '../../web/src/screens/performerGpsSender.ts';
+
+function fixture(){
+  let now=1_800_000_000_000,current=true;
+  const states:GpsSenderState[]=[];
+  const sends:{point:{lat:number;lng:number};signal:AbortSignal;resolve:(v:unknown)=>void;reject:(v:unknown)=>void}[]=[];
+  const sender=createPerformerGpsSender({now:()=>now,isCurrent:()=>current,
+    notify:s=>states.push(s),send:(point,signal)=>new Promise((resolve,reject)=>sends.push({point,signal,resolve,reject}))});
+  const sample=(patch:Partial<DeviceSample>={})=>sender.sample({lat:59,lng:30,at:now,...patch});
+  return {sender,states,sends,sample,advance:(ms:number)=>now+=ms,revoke:()=>{current=false;}};
+}
+test('device location is not displayed as sent until actual server acknowledgment',async()=>{
+  const f=fixture(),p=f.sample();
+  assert.deepEqual(f.states,['sending']);
+  assert.deepEqual(f.sends[0].point,{lat:59,lng:30});
+  f.sends[0].resolve({ok:true});
+  await p;
+  assert.equal(f.states.at(-1),'ok');
+  f.advance(120001);f.sender.tick();
+  assert.equal(f.states.at(-1),'stale');
+});
+test('rejected or malformed response never claims GPS delivery',async()=>{
+  const f=fixture(),p=f.sample();
+  f.sends[0].resolve({ok:true,accepted:false});await p;
+  assert.equal(f.states.at(-1),'rejected');
+  f.advance(30000);
+  const next=f.sample();f.sends[1].resolve(null);await next;
+  assert.equal(f.states.at(-1),'rejected');
+});
+test('network failure is visible and a fresh later fix can recover',async()=>{
+  const f=fixture(),p=f.sample();f.sends[0].reject(Error('offline'));await p;
+  assert.equal(f.states.at(-1),'network');
+  f.advance(30000);
+  const next=f.sample();f.sends[1].resolve({ok:true});await next;
+  assert.equal(f.states.at(-1),'ok');
+});
+test('cached, future, malformed, duplicate and concurrent device samples are not sent',async()=>{
+  const f=fixture();
+  await f.sample({at:1_799_999_969_999});await f.sample({at:1_800_000_005_001});
+  await f.sample({lat:91});await f.sample({lng:NaN});
+  assert.equal(f.sends.length,0);
+  const p=f.sample();await f.sample();f.advance(30000);await f.sample();
+  assert.equal(f.sends.length,1);
+  f.sends[0].resolve({ok:true});await p;
+  await f.sample({at:1_800_000_000_000});
+  const next=f.sample();assert.equal(f.sends.length,2);
+  f.sends[1].resolve({ok:true});await next;
+});
+test('logout or unmount aborts in-flight send and suppresses late replies and queued samples',async()=>{
+  const f=fixture(),p=f.sample();
+  f.revoke();f.sender.stop();assert.equal(f.sends[0].signal.aborted,true);
+  f.sends[0].resolve({ok:true});await p;
+  f.advance(60000);await f.sample();
+  assert.equal(f.sends.length,1);assert.deepEqual(f.states,['sending']);
+});
+test('position error cancels outstanding send; a new fix can recover without replay',async()=>{
+  const f=fixture(),p=f.sample();f.sender.unavailable();
+  assert.equal(f.sends[0].signal.aborted,true);
+  f.sends[0].resolve({ok:true});await p;assert.equal(f.states.at(-1),'off');
+  f.advance(30000);const next=f.sample();f.sends[1].resolve({ok:true});await next;
+  assert.equal(f.states.at(-1),'ok');
+});

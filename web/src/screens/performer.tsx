@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { get, post, put, rub, onEvent } from '../api.ts';
+import { api, getToken, get, post, put, rub, onEvent } from '../api.ts';
+import { createPerformerGpsSender, type GpsSenderState } from './performerGpsSender.ts';
 import { BRANDS, BRAND_LEVELS, LINE, SERVICES } from '../dict.ts';
 import { useLoad, useAction, useMe, go, Loading, Field, RubInput, Back, LiveStrip } from '../ui.tsx';
 import { native } from '../native.ts';
@@ -450,38 +451,59 @@ export function scheduleSlot(s: any, now: Date, offUntil?: string | null): 'work
   return 'off';
 }
 
-/** Отправляем координаты раз в 30 секунд, пока экран открыт (в приложении — и в фоне) */
+/** Foreground browser watcher. Native background collection, if available,
+ * is separate; never claim it works merely because this watcher is mounted. */
 export function LocationSharing() {
   const { me } = useMe();
   const accountId = me?.id;
-  const [state, setState] = useState<'wait' | 'ok' | 'off'>('wait');
+  const [state, setState] = useState<GpsSenderState>('wait');
   let sandbox=false;
   try {sandbox=sessionStorage.getItem('traksos.sandboxMode')==='1';}catch{/* */ }
   const demo=sandbox||location.hash.startsWith('#/admin/test-center/');
   useEffect(() => {
     setState('wait');
-    // A test role must NEVER request the administrator's physical GPS location.
-    if (demo) return;
-    if (!accountId || !navigator.geolocation) { setState('off'); return; }
-    let last = 0;
-    let active = true;
-    const id = navigator.geolocation.watchPosition(
-      (pos) => {
-        // watchPosition callbacks may already be queued when React clears the
-        // old user's watcher. Never send previous-user GPS under a new token.
-        if (!active) return;
-        setState('ok');
-        if (Date.now() - last < 30_000) return;
-        last = Date.now();
-        post('/api/performer/location', { lat: pos.coords.latitude, lng: pos.coords.longitude }).catch(() => {});
-      },
-      () => { if (active) setState('off'); },
-      { enableHighAccuracy: false, maximumAge: 60_000 },
-    );
-    return () => { active = false; navigator.geolocation.clearWatch(id); };
-  }, [demo, accountId]);
+    if(demo)return; // Never collect physical GPS in the role test environment.
+    const token=getToken();
+    if(!accountId||!token||!navigator.geolocation){setState('off');return;}
+    let active=true;
+    const sender=createPerformerGpsSender({
+      now:Date.now,
+      isCurrent:()=>active&&getToken()===token,
+      notify:setState,
+      send:(point,signal)=>api('POST','/api/performer/location',point,{signal}),
+    });
+    let watch:number|null=null;
+    const stop=()=>{
+      active=false;
+      sender.stop();
+      if(watch!==null){navigator.geolocation.clearWatch(watch);watch=null;}
+    };
+    window.addEventListener('traksos-auth-session-change',stop);
+    try{
+      watch=navigator.geolocation.watchPosition(
+        pos=>{void sender.sample({lat:pos.coords.latitude,lng:pos.coords.longitude,at:pos.timestamp});},
+        ()=>sender.unavailable(),
+        {enableHighAccuracy:false,maximumAge:0,timeout:20_000},
+      );
+    }catch{sender.unavailable();}
+    const timer=window.setInterval(sender.tick,1000);
+    return ()=>{
+      stop();
+      window.clearInterval(timer);
+      window.removeEventListener('traksos-auth-session-change',stop);
+    };
+  },[demo,accountId]);
   if(demo)return <span className="note">Тестовый режим: GPS устройства отключён, заявки и координаты только вымышленные.</span>;
-  return <span className="note">{state === 'ok' ? '✓ Геолокация включена — заявки рядом приходят вам первыми' : state === 'off' ? 'Геолокация выключена — без неё подбор хуже. Разрешите доступ к местоположению.' : 'Определяю место…'}</span>;
+  const labels:Record<GpsSenderState,string>={
+    wait:'Определяю место…',
+    sending:'Передаю свежие координаты серверу…',
+    ok:'Геолокация получена сервером. Подбор ближайших заявок зависит от доступности и настроек.',
+    off:'Геолокация недоступна. Проверьте разрешение и настройки GPS.',
+    stale:'Нет свежих координат. Ожидаю новую GPS-точку.',
+    rejected:'Сервер не подтвердил координаты. Ожидаю новую GPS-точку.',
+    network:'Координаты не переданы: нет подтверждения сервера. Проверьте связь.',
+  };
+  return <span className="note" role="status">{labels[state]}</span>;
 }
 
 // Входящий вызов на весь экран ------------------------------------------------
