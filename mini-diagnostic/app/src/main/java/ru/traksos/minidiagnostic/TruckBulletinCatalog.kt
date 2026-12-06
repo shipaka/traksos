@@ -3,6 +3,10 @@ package ru.traksos.minidiagnostic
 import java.util.Locale
 
 enum class BulletinFamily(val title: String, val scope: String) {
+    VOLVO_MID140_GROUP28_NA("Volvo MID 140 — Group 28 NA, приборы","Volvo Trucks North America, визуально сверены печатные страницы 7–10. Панель 12 В; не переносить на FH/FM 24 В."),
+    VOLVO_MID144_FH_SECONDARY("Volvo FH MID 144 — VECU, вторичная таблица","Ревизия FH не указана; не переносить распиновку и пороги на VECU NA 2007 или другие поколения."),
+    VOLVO_MID216_LAMPS_SECONDARY("Volvo MID 216 — лампы и LCM, вторичная таблица","Ревизия LCM не указана; пороги контроля нагрузки не применимы универсально к LED и североамериканскому SLCM 12 В."),
+    VOLVO_MID222_RETARDER_SECONDARY("Volvo MID 222 — ретардер, вторичная таблица","Ревизия RECU не указана; сверить тип ретардера, схему и VIN. Не универсальные нормы ZF или Voith."),
     VOLVO_ECS_MID150_SECONDARY("Volvo ECS MID 150 — грузовая таблица","Вторичный справочник Truck-Manuals.net; ревизия ECS неизвестна. Не универсальный ECAS. Сверить VIN, HW/SW и схему. Противоречивые SID 8/10 не включены."),
     VOLVO_LCM_23078912_NA("Volvo LCM 23078912 — OBD16+","Североамериканский бюллетень 29.04.2022, только SLCM 12 В 23078912, OBD16+. Не европейские LCM 24 В."),
     VOLVO_VHD_LCM_2021_NA("Volvo VHD LCM — фары 2021","Северная Америка, VHD с обновлёнными фарами 2021 и ПО 24129243. Бюллетень 30.08.2021; не универсальная лампа ДХО."),
@@ -640,7 +644,7 @@ object TruckBulletinCatalog {
         TruckBulletinCode(BulletinFamily.MB_LEGACY_GS,"4442","Ход сцепления: КЗ на плюс","https://procarmanuals.com/mercedes-actros-gs-fault-codes"),
         TruckBulletinCode(BulletinFamily.MB_LEGACY_GS,"4443","Ход сцепления: сбой датчика","https://procarmanuals.com/mercedes-actros-gs-fault-codes"),
         TruckBulletinCode(BulletinFamily.MB_LEGACY_GS,"4444","Ход сцепления: вне допуска","https://procarmanuals.com/mercedes-actros-gs-fault-codes")
-    ) + VolvoServiceRepair.entries + VolvoLegacyEngineReference.entries + Volvo2008EngineReference.entries + VolvoMid136Reference.entries + VolvoEcsLightingReference.entries + CumminsAllisonReference.bulletinEntries + DafLegacyZfReference.entries + ManDafBodyBrakeReference.entries + ManZbrDafDmciReference.entries + ManEdcFfrReference.entries + IvecoRenaultReference.entries + DongfengCumminsChinaIvReference.entries + WeichaiReferenceExpansion.entries + ChineseExtendedDtcReference.entries + ChineseYuchaiEcasFastReference.entries + ChineseShacmanBrakeReference.entries + ChineseShacmanElectronicsReference.entries + WabcoAirRadarReference.entries + VolvoVecuReference.entries + VolvoDafAutocomReference.entries + IsuzuNReference.entries + JapaneseDensoReferenceR2.entries
+    ) + VolvoServiceRepair.entries + VolvoLegacyEngineReference.entries + Volvo2008EngineReference.entries + VolvoMid136Reference.entries + VolvoEcsLightingReference.entries + VolvoCabRetarderReference.entries + CumminsAllisonReference.bulletinEntries + DafLegacyZfReference.entries + ManDafBodyBrakeReference.entries + ManZbrDafDmciReference.entries + ManEdcFfrReference.entries + IvecoRenaultReference.entries + DongfengCumminsChinaIvReference.entries + WeichaiReferenceExpansion.entries + ChineseExtendedDtcReference.entries + ChineseYuchaiEcasFastReference.entries + ChineseShacmanBrakeReference.entries + ChineseShacmanElectronicsReference.entries + WabcoAirRadarReference.entries + VolvoVecuReference.entries + VolvoDafAutocomReference.entries + IsuzuNReference.entries + JapaneseDensoReferenceR2.entries
     init { require(entries.distinctBy{it.family to it.code}.size==entries.size) }
     // Preserve all code components. No conversion of P-code suffixes or MID/PID to SPN.
     fun lookup(family: BulletinFamily,input: String): TruckBulletinCode? {
