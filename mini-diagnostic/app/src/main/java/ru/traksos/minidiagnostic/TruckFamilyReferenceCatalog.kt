@@ -643,7 +643,29 @@ object TruckFamilyReferenceCatalog {
         TruckFamilyReference("r3-156","Урал",setOf("Next", "4320"),TruckSystem.ENGINE,
             "ЯМЗ-536",TruckReferenceType.POWERTRAIN_FAMILY,"Пример шасси 4320-6952-72Е5Г38 (NEXT), Евро-5.","https://uralaz.ru/company/history/"),
         TruckFamilyReference("r3-157","SITRAK",setOf("C9H"),TruckSystem.ENGINE,
-            "MC13A",TruckReferenceType.POWERTRAIN_FAMILY,"Новая линейка C9H, заявлена в России в 2025 году.","https://sitrak.ru/about/news/ne-kormite-lishnix-loshadej/")
+            "MC13A",TruckReferenceType.POWERTRAIN_FAMILY,"Новая линейка C9H, заявлена в России в 2025 году.","https://sitrak.ru/about/news/ne-kormite-lishnix-loshadej/"),
+        TruckFamilyReference("isuzu-na-n-ecm","Isuzu",setOf("N series"),TruckSystem.ENGINE,
+            "ECM 4HK1",TruckReferenceType.CONTROL_UNIT_NAME,"NA 2016, отдельная кампания V1602; не все годы.","https://static.nhtsa.gov/odi/tsbs/2016/MC-10183884-9999.pdf"),
+        TruckFamilyReference("isuzu-na-n-gpcm","Isuzu",setOf("N series"),TruckSystem.ENGINE,
+            "GPCM 4HK1",TruckReferenceType.CONTROL_UNIT_NAME,"NA 2011–2018 MY, блок накаливания; SB18-N-001A.","https://static.nhtsa.gov/odi/tsbs/2019/MC-10162991-9999.pdf"),
+        TruckFamilyReference("isuzu-na-n-dcu","Isuzu",setOf("N series"),TruckSystem.AFTERTREATMENT,
+            "DCU/DEFCM 4HK1",TruckReferenceType.CONTROL_UNIT_NAME,"NA 2011 SCR и 2016–2019 MY, сверить калибровку.","https://static.nhtsa.gov/odi/tsbs/2024/MC-11001117-0001.pdf"),
+        TruckFamilyReference("isuzu-na-f-ecm","Isuzu",setOf("F series"),TruckSystem.ENGINE,
+            "ECM 4HK1",TruckReferenceType.CONTROL_UNIT_NAME,"NA 2018–2021 MY, перечень IDA, IB18-X-001F; не все исполнения.","https://static.nhtsa.gov/odi/tsbs/2023/MC-10238685-0001.pdf"),
+        TruckFamilyReference("isuzu-na-f-dcu","Isuzu",setOf("F series"),TruckSystem.AFTERTREATMENT,
+            "DCU 4HK1",TruckReferenceType.CONTROL_UNIT_NAME,"NA 2018–2021 MY, перечень IDA, IB18-X-001F; не все исполнения.","https://static.nhtsa.gov/odi/tsbs/2023/MC-10238685-0001.pdf"),
+        TruckFamilyReference("isuzu-ph-n-4hk1","Isuzu",setOf("N series"),TruckSystem.ENGINE,
+            "4HK1-TCN (NQR75L/LS)",TruckReferenceType.POWERTRAIN_FAMILY,"Филиппинская спецификация NQR75L/LS; не идентификация ЭБУ.","https://www.isuzuphil.com/trucks/n-series"),
+        TruckFamilyReference("isuzu-ph-n-4jj1","Isuzu",setOf("N series"),TruckSystem.ENGINE,
+            "4JJ1-TCC (NLR85E/ES, NMR85H, NPR85K)",TruckReferenceType.POWERTRAIN_FAMILY,"Филиппинская спецификация указанных комплектаций.","https://www.isuzuphil.com/trucks/n-series"),
+        TruckFamilyReference("isuzu-ph-n-4jh1","Isuzu",setOf("N series"),TruckSystem.ENGINE,
+            "4JH1-TC (QLR77E, NLR77H)",TruckReferenceType.POWERTRAIN_FAMILY,"Филиппинская спецификация указанных комплектаций.","https://www.isuzuphil.com/trucks/n-series"),
+        TruckFamilyReference("isuzu-ph-f-4hk1","Isuzu",setOf("F series"),TruckSystem.ENGINE,
+            "4HK1-TCC (FRR90M)",TruckReferenceType.POWERTRAIN_FAMILY,"Филиппинский FRR90M; рынок и год проверять.","https://www.isuzuphil.com/trucks/f-series"),
+        TruckFamilyReference("isuzu-ph-f-6hk1","Isuzu",setOf("F series"),TruckSystem.ENGINE,
+            "6HK1-TCS (FVZ34)",TruckReferenceType.POWERTRAIN_FAMILY,"Филиппинский FVZ34; рынок и год проверять.","https://www.isuzuphil.com/trucks/f-series"),
+        TruckFamilyReference("isuzu-ph-gxz-6nx1","Isuzu",setOf("GX series"),TruckSystem.ENGINE,
+            "6NX1-TCS (GXZ60N)",TruckReferenceType.POWERTRAIN_FAMILY,"Филиппинский GXZ60N; не все тягачи GX.","https://www.isuzuphil.com/trucks/f-series")
     )
     fun modelReferences(maker: String, family: String, system: TruckSystem) =
         entries.filter { it.maker==maker && family in it.families && it.system==system }
