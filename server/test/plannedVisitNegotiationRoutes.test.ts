@@ -217,6 +217,55 @@ test('pilot negotiates exact revisions without booking, charging or exposing oth
     assert.deepEqual(await counts(),baseline);
     assert.equal((await t.db.one<{n:number}>('select count(*)::int as n from planned_order_schedules'))!.n,0);
     assert.equal(await t.app.orders.hasUpcomingReservation(t.db,master.id),false);
+    // Internal preparation is separate from both price review and order creation.
+    const svc=new ReservationAgreement(t.db,t.app.orders,t.clock.now);
+    const draftKey='planned_checkout_draft_001';
+    const draft=(actor=owner,key=draftKey,version=2)=>svc.preparePlannedCheckoutDraft(actor,proposed.id,version,price.priceId,key,t.app.settings,t.app.offers,t.app.orders);
+    assert.equal((await t.api('POST',root+'/'+proposed.id+'/checkout-draft',{version:2,priceId:price.priceId,requestKey:draftKey},owner.token)).status,404);
+    await assert.rejects(draft(master));
+    await assert.rejects(draft(driver));
+    await assert.rejects(draft(other));
+    await assert.rejects(draft(owner,'short'));
+    await assert.rejects(draft()); // no currently published and accepted documents
+    const admin=await t.login('+79990000001');
+    const publish=async(audience:string,version:string)=>ok(await t.api('POST','/api/admin/offers',
+      {audience,version,body:'Тестовая редакция условий для проверки внутреннего черновика оформления.'},admin.token));
+    const docs:Record<string,string>={};
+    for(const audience of ['client','performer','privacy']){
+      const doc=await publish(audience,'planned-draft-1');docs[audience]=doc.id;
+      if(audience!=='performer')ok(await t.api('POST','/api/offers/'+doc.id+'/accept',{},owner.token));
+      if(audience!=='client')ok(await t.api('POST','/api/offers/'+doc.id+'/accept',{},master.token));
+    }
+    const [prepared,replay]=await Promise.all([draft(),draft()]);
+    assert.deepEqual(replay,prepared);
+    assert.equal(prepared.kind,'planned_checkout_draft');
+    assert.match(prepared.fingerprint,/^[a-f0-9]{64}$/);
+    for(const flag of ['financialConsent','bookingConfirmed','orderCreated','livePaymentReady','canCreateOrder'] as const)
+      assert.equal(prepared[flag],false);
+    assert.equal(Date.parse(prepared.expiresAt)-Date.parse(prepared.createdAt),600000);
+    const saved=await t.db.one<{snapshot:any}>('select snapshot from planned_checkout_drafts where id=$1',[prepared.draftId]);
+    assert.deepEqual(saved!.snapshot.documents,docs);
+    assert.deepEqual(saved!.snapshot.proposal,price.proposal);
+    assert.equal(saved!.snapshot.approvalReason,'всё через владельца');
+    assert.equal(saved!.snapshot.createdBy,driver.id);
+    assert.equal(saved!.snapshot.vehicleId,car);
+    assert.equal(saved!.snapshot.financialConsent,false);
+    await assert.rejects(t.db.query('update planned_checkout_drafts set expires_at=expires_at where id=$1',[prepared.draftId]),integrityError);
+    await assert.rejects(draft(owner,draftKey,1));
+    t.clock.advance(1);
+    const newClient=await publish('client','planned-draft-2');
+    await assert.rejects(draft());
+    ok(await t.api('POST','/api/offers/'+newClient.id+'/accept',{},owner.token));
+    await assert.rejects(draft()); // new effective terms invalidate exact replay
+    const freshKey='planned_checkout_draft_002';
+    const fresh=await draft(owner,freshKey);
+    assert.notEqual(fresh.fingerprint,prepared.fingerprint);
+    assert.notEqual(fresh.draftId,prepared.draftId);
+    assert.equal((await t.db.one<{n:number}>('select count(*)::int as n from planned_checkout_drafts'))!.n,2);
+    t.clock.advance(601);
+    await assert.rejects(draft(owner,freshKey)); // expired draft cannot be reused
+    assert.deepEqual(await counts(),baseline);
+    assert.equal(await t.app.orders.hasUpcomingReservation(t.db,master.id),false);
     const cancel={version:2,reason:'Выезд больше не требуется'};
     const cancelled=ok(await t.api('POST',root+'/'+proposed.id+'/cancel',cancel,owner.token));
     assert.equal(cancelled.status,'cancelled');assert.equal(cancelled.version,3);
