@@ -13,7 +13,7 @@ class MiniRussiaModelReferenceR8Test {
         assertEquals(rows.size,rows.map{listOf(it.maker,it.families.single(),it.system.name,it.name)}.distinct().size)
         val keys=rows.flatMap{r->r.families.map{r.maker to it}}.toSet()
         assertEquals(46,keys.size)
-        val priorKeys=TruckFamilyReferenceCatalog.entries.filterNot{it.id.startsWith("ru-r8-")}
+        val priorKeys=TruckFamilyReferenceCatalog.entries.filterNot{it.id.startsWith("ru-r8-") || it.id.startsWith("ru-r9-")}
             .flatMap{r->r.families.map{r.maker to it}}.toSet()
         assertTrue(keys.intersect(priorKeys).isEmpty())
         assertTrue(rows.all{it.id.startsWith("ru-r8-") && it.families.size==1 &&
