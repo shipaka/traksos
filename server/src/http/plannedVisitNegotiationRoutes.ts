@@ -1,0 +1,63 @@
+import {z} from 'zod';
+import type {Db} from '../db/index.ts';
+import {bad,parse,type Router,type AuthedCtx} from './router.ts';
+import {ReservationAgreement} from '../services/reservationAgreement.ts';
+import type {OrdersService} from '../services/orders.ts';
+const root='/api/planned-visits/negotiations';
+const id=z.string().uuid();
+const version=z.number().int().positive().max(2147483646);
+const request=z.object({intentId:id,performerId:id,requestKey:z.string().regex(/^[A-Za-z0-9_-]{16,100}$/)}).strict();
+const selection=z.object({version,startsAt:z.string().max(24),endsAt:z.string().max(24)}).strict();
+const cancellation=z.object({version,reason:z.string().trim().min(5).max(300)}).strict();
+type Row={id:string;planned_intent_id:string|null;status:string;agreement_version:number;starts_at:Date|string;ends_at:Date|string;requested_starts_at:Date|string|null;requested_ends_at:Date|string|null};
+function receipt(row:Row){
+  if(!row.planned_intent_id||!['proposed','selected','cancelled'].includes(row.status))throw Error('Unexpected planned negotiation');
+  return {kind:'planned_negotiation' as const,id:row.id,intentId:row.planned_intent_id,status:row.status,version:row.agreement_version,
+    startsAt:row.starts_at,endsAt:row.ends_at,requestedStartsAt:row.requested_starts_at,requestedEndsAt:row.requested_ends_at,
+    bookingConfirmed:false,orderCreated:false};
+}
+/** Explicit PG pilot only; no generic reservation endpoint or confirmation route. */
+export function registerPlannedVisitNegotiationRoutes(r:Router,db:Db,orders:Pick<OrdersService,'busyWith'>,enabled:boolean,now:()=>Date){
+  if(!enabled||db.driver!=='pg')return false;
+  const svc=new ReservationAgreement(db,orders,now);
+  const parties=['client','master','tow'];
+  r.get(root,parties,async(c:AuthedCtx)=>{
+    const seen=new Set<string>();
+    for(const [key] of c.query){
+      if(key!=='page'||seen.has(key))throw bad('bad_planned_query','Проверьте параметры списка');
+      seen.add(key);
+    }
+    const raw=c.query.get('page')??'1';
+    if(!/^[1-9][0-9]{0,4}$/.test(raw)||Number(raw)>10000)throw bad('bad_planned_page','Выберите страницу');
+    const page=Number(raw);
+    // Only participants with current roles and the current fleet ownership.
+    // No phone, name, address, request key, private schedule, or vehicle details.
+    const rows=await db.query<Row&{side:'owner'|'performer';performer_id:string;service:string}>(`
+      select r.id,r.planned_intent_id,r.status,r.agreement_version,r.starts_at,r.ends_at,
+        r.requested_starts_at,r.requested_ends_at,r.performer_id,i.service,
+        case when r.client_id=$1 then 'owner' else 'performer' end as side
+      from performer_time_reservations r
+      join planned_order_intents i on i.id=r.planned_intent_id and i.owner_id=r.client_id
+      join vehicles v on v.id=i.vehicle_id and v.owner_id=i.owner_id
+      join users a on a.id=$1 and a.status='active' and a.deleted_at is null
+      where r.order_id is null and r.agreement_version>0 and r.status in ('proposed','selected','cancelled')
+        and ((r.client_id=a.id and a.owner_id is null and 'client'=any(a.roles) and not ('driver'=any(a.roles)))
+          or (r.performer_id=a.id and exists(select 1 from performer_profiles p where p.user_id=a.id
+            and p.kind in ('master','tow') and p.kind=any(a.roles))))
+      order by r.starts_at desc,r.id desc limit 31 offset $2`,[c.user.id,(page-1)*30]);
+    return {kind:'planned_negotiations',page,pageSize:30,hasMore:rows.length>30,items:rows.slice(0,30).map(row=>({...receipt(row),side:row.side,performerId:row.performer_id,service:row.service}))};
+  });
+  r.post(root,['client'],async(c:AuthedCtx)=>{
+    const b=parse(request,c.body);
+    return receipt(await svc.requestForIntent(c.user,b.intentId,b.performerId,b.requestKey));
+  });
+  r.post(root+'/:id/select',['master','tow'],async(c:AuthedCtx)=>{
+    const b=parse(selection,c.body);
+    return receipt(await svc.select(c.user,parse(id,c.params.id),b.version,{startsAt:b.startsAt,endsAt:b.endsAt},true));
+  });
+  r.post(root+'/:id/cancel',parties,async(c:AuthedCtx)=>{
+    const b=parse(cancellation,c.body);
+    return receipt(await svc.cancel(c.user,parse(id,c.params.id),b.version,b.reason,true));
+  });
+  return true;
+}
