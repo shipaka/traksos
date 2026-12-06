@@ -121,6 +121,19 @@ internal fun MiniModelWorkshopDialog(kind:VehicleKind,maker:String?,model:String
                     Text("Документация изготовителя: "+ref.title)
                     Text(ref.url,style=MaterialTheme.typography.bodySmall)
                 }
+                if(MercedesEngineComponentReference.candidate(maker,model)&&(system==TruckSystem.ENGINE||system==TruckSystem.UNKNOWN)){
+                    Text("Датчики OM470/471/473 · справочные компоненты",style=MaterialTheme.typography.titleSmall)
+                    Text("Не подтверждение установки. Для OM471 важен конечный номер двигателя; для B611 — Euro VI.",style=MaterialTheme.typography.bodySmall)
+                    MercedesEngineComponentReference.entries.groupBy{it.id}.forEach{(id,variants)->
+                        Text(id+" · "+variants.first().name.substringBefore(" ("),style=MaterialTheme.typography.bodySmall)
+                        variants.forEach{v->Text(v.scope+" · "+v.material.url,style=MaterialTheme.typography.bodySmall)}
+                    }
+                }
+                if(MercedesEngineComponentReference.networkCandidate(maker,model)&&(system in setOf(TruckSystem.ENGINE,TruckSystem.TRANSMISSION,TruckSystem.VEHICLE_CONTROL,TruckSystem.UNKNOWN))){
+                    Text("Поколение 5 · документы по сетям и CPC",style=MaterialTheme.typography.titleSmall)
+                    Text("BM963 V2B/V2F, BM964 V2J/V3L. Схемы A3 и A3a различать; изображения и распиновки CPC5 пока не проверены.",style=MaterialTheme.typography.bodySmall)
+                    MercedesEngineComponentReference.networkMaterials.forEach{v->Text(v.title+" · "+v.url,style=MaterialTheme.typography.bodySmall)}
+                }
                 if(MercedesAsamReference.candidate(maker,model))OutlinedButton(onClick={asamQuery="";asamPage=0;showAsam=true},modifier=Modifier.fillMaxWidth()){Text("ASAM поколение 5 · справочник контактов")}
                 MiniReferenceFamilyPicker(TruckSystem.entries,system,{it.title}){system=it;resetFamily()}
                 if(system!=TruckSystem.UNKNOWN)OutlinedButton(onClick={showParameters=true},modifier=Modifier.fillMaxWidth()){Text("Параметры выбранной системы")}
