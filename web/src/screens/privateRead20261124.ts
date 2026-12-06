@@ -7,7 +7,8 @@ import {onEvent} from '../api.ts';
 type ReadState<T>={key:string;data:T|null;error:string|null;loading:boolean};
 export function usePrivateRead<T>(
   fetchCurrent:()=>Promise<T>,key:string,refreshOn?:(event:any)=>boolean,
-  retainWhileChecking=false
+  retainWhileChecking=false,
+  refreshOnResume=false
 ){
   const fetchRef=useRef(fetchCurrent);
   fetchRef.current=fetchCurrent;
@@ -43,6 +44,31 @@ export function usePrivateRead<T>(
       if(eventRef.current?.(e))void reload();
     });
   },[reload,Boolean(refreshOn)]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Opt in for order detail: a navigator may hide the page without closing
+  // the socket. Require a fresh authorized read on return, even if no order
+  // event was delivered. One refresh per actual hidden/pagehide cycle; focus
+  // by itself (e.g. closing a permission dialog) does not discard drafts.
+  useEffect(()=>{
+    if(!refreshOnResume)return;
+    let pending=document.visibilityState!=='visible';
+    const hidden=()=>{pending=true;};
+    const resume=()=>{
+      if(!pending||document.visibilityState!=='visible')return;
+      pending=false;
+      void reload();
+    };
+    const visibility=()=>{if(document.visibilityState==='visible')resume();else hidden();};
+    const pageShown=(event:PageTransitionEvent)=>{if(event.persisted)resume();};
+    document.addEventListener('visibilitychange',visibility);
+    window.addEventListener('pagehide',hidden);
+    window.addEventListener('pageshow',pageShown);
+    return ()=>{
+      document.removeEventListener('visibilitychange',visibility);
+      window.removeEventListener('pagehide',hidden);
+      window.removeEventListener('pageshow',pageShown);
+    };
+  },[reload,refreshOnResume]);
 
   // A changed key hides a previous account's response even before the effects
   // run, so no one-frame leak occurs during a React route/session switch.

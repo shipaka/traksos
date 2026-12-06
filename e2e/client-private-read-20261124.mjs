@@ -9,12 +9,16 @@ const b=await build({
       import {createRoot} from 'react-dom/client';
       import {usePrivateRead} from './web/src/screens/privateRead20261124.ts';
       window.__pm={calls:[],events:[]};
+      let visibility='visible';
+      Object.defineProperty(document,'visibilityState',{configurable:true,get:()=>visibility});
+      window.__visibility=value=>{visibility=value;document.dispatchEvent(new Event('visibilitychange'));};
       function App(){
         const [user,setUser]=useState('A');
-        window.__setUser=setUser;
+        const [resume,setResume]=useState(true);
+        window.__setUser=setUser;window.__setResume=setResume;
         const r=usePrivateRead(()=>new Promise((resolve,reject)=>{
           window.__pm.calls.push({user,resolve,reject});
-        }),user,e=>e.type==='order');
+        }),user,e=>e.type==='order',false,resume);
         return <div><span id="private">{r.data?.title??''}</span>
           <span id="error">{r.error??''}</span>
           <button onClick={()=>{void r.reload();}}>Повторить</button></div>;
@@ -63,6 +67,47 @@ try{
   await wait('B',2);await isText('#private','');
   await answer('B',1,'offline B',true);
   await isText('#error','offline B');await isText('#private','');
+  // Navigator/app return must revalidate even while the socket stays open.
+  await page.getByRole('button',{name:'Повторить'}).click();
+  await wait('B',3);await answer('B',2,'B before navigation');await isText('#private','B before navigation');
+  await page.evaluate(()=>window.__visibility('hidden'));
+  await page.evaluate(()=>window.__visibility('visible'));
+  await wait('B',4);await isText('#private','');
+  await answer('B',3,'B after navigation');await isText('#private','B after navigation');
+  // No duplicate GET just because focus or a non-persisted pageshow fired.
+  await page.evaluate(()=>{
+    window.dispatchEvent(new Event('focus'));
+    window.dispatchEvent(new PageTransitionEvent('pageshow',{persisted:false}));
+  });
+  if(await page.evaluate(()=>window.__pm.calls.filter(x=>x.user==='B').length)!==4)
+    throw Error('Focus caused unnecessary private reload');
+  // A BFCache restore without visibility events is also a resume boundary.
+  await page.evaluate(()=>{
+    window.dispatchEvent(new PageTransitionEvent('pagehide',{persisted:true}));
+    window.dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true}));
+    window.__visibility('visible');
+  });
+  await wait('B',5);await isText('#private','');
+  // No old data during a second hide/return while the previous GET is pending.
+  await page.evaluate(()=>window.__visibility('hidden'));
+  await page.evaluate(()=>window.__visibility('visible'));
+  await wait('B',6);
+  await answer('B',4,'LATE pre-resume B');await isText('#private','');
+  await answer('B',5,'Access revoked',true);await isText('#error','Access revoked');await isText('#private','');
+  // New account does not inherit the previous user's pending resume response.
+  await page.evaluate(()=>window.__visibility('hidden'));
+  await page.evaluate(()=>window.__visibility('visible'));
+  await wait('B',7);
+  await page.evaluate(()=>window.__setUser('C'));
+  await wait('C',1);await answer('C',0,'C only');await isText('#private','C only');
+  await answer('B',6,'LATE B');await isText('#private','C only');
+  // Other private screens retain existing opt-out behavior.
+  await page.evaluate(()=>window.__setResume(false));
+  await page.waitForFunction(()=>window.__pm.calls.filter(x=>x.user==='C').length===1);
+  await page.evaluate(()=>window.__visibility('hidden'));
+  await page.evaluate(()=>window.__visibility('visible'));
+  if(await page.evaluate(()=>window.__pm.calls.filter(x=>x.user==='C').length)!==1)
+    throw Error('Resume opt-out did not preserve existing behavior');
   if(errors.length)throw Error(errors.join('; '));
-  console.log('PASS client-private-read: refresh error, retry, late A->B, live event');
+  console.log('PASS client-private-read: errors, session isolation, live events and navigator/BFCache resume');
 }finally{await browser.close();}
