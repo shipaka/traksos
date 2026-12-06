@@ -6,7 +6,6 @@ import argparse
 from collections import Counter
 import csv
 from decimal import Decimal
-import io
 import json
 from pathlib import Path
 import re
@@ -77,8 +76,8 @@ def inspect_archive(path):
         if member is None or member.name != "raw.csv" or not member.isfile() or not 0 < member.size <= MAX_CSV:
             raise ValueError("Expected bounded raw.csv")
         with archive.extractfile(member) as raw:
-            with io.TextIOWrapper(raw, encoding="ascii", newline="") as rows:
-                result = audit(rows)
+            # Tar streaming members are not seekable; decode lines directly.
+            result = audit(line.decode("ascii") for line in raw)
         if archive.next() is not None:
             raise ValueError("Unexpected additional archive member")
         return result
