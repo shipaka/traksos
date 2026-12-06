@@ -33,7 +33,7 @@ internal object MiniModelCoverageIndex {
             maker=="Mercedes-Benz" && model=="Actros 4" ->
                 BulletinFamily.entries.filter { it.name.startsWith("MB_MP4_") || it.name.startsWith("MB_WIS_") }.map { bulletin(it) }
             maker=="Mercedes-Benz" && model in listOf("Arocs","Antos") ->
-                BulletinFamily.entries.filter { it.name.startsWith("MB_WIS_") }.map { bulletin(it) }
+                BulletinFamily.entries.filter { it.name.startsWith("MB_WIS_") || (model=="Arocs" && it==BulletinFamily.MB_MP4_MCM) }.map { bulletin(it) }
             maker=="DAF" && model in listOf("CF65","CF75","CF85") ->
                 listOf(bulletin(BulletinFamily.DAF_EBS2_DAVIE_XD))
             maker=="Isuzu" && model=="N series" ->

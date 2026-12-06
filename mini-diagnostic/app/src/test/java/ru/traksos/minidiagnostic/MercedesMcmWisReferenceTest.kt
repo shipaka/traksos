@@ -16,5 +16,7 @@ class MercedesMcmWisReferenceTest {
         assertTrue(injector.checks.any{it.contains("Common Rail")})
         assertFalse(injector.originalPageReviewed)
         assertNull(TruckBulletinCatalog.lookup(BulletinFamily.MB_LEGACY_MR,"7C0202"))
+        assertTrue(MiniModelWorkshopIndex.modelLinked("Mercedes-Benz","Arocs").contains("bulletin:MB_MP4_MCM"))
+        assertFalse(MiniModelWorkshopIndex.modelLinked("Mercedes-Benz","Actros 5").contains("bulletin:MB_MP4_MCM"))
     }
 }
