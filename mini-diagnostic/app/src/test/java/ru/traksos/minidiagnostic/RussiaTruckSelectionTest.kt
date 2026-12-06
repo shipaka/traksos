@@ -48,7 +48,7 @@ class RussiaTruckSelectionTest {
         for (make in previous) {
             val actual = TruckCatalog.candidates.single { it.maker == make.maker }
             for (model in make.families) {
-                assertTrue(actual.families.any { it.equals(model, true) })
+                assertTrue("${make.maker}: previous exact label $model lost", model in actual.families)
             }
         }
         assertTrue(TruckCatalog.candidates.size > previous.size)
