@@ -3,11 +3,15 @@ import type {Db} from '../db/index.ts';
 import {bad,parse,type Router,type AuthedCtx} from './router.ts';
 import {ReservationAgreement} from '../services/reservationAgreement.ts';
 import type {OrdersService} from '../services/orders.ts';
+import type {SettingsService} from '../services/settings.ts';
 const root='/api/planned-visits/negotiations';
 const id=z.string().uuid();
 const version=z.number().int().positive().max(2147483646);
 const request=z.object({intentId:id,performerId:id,requestKey:z.string().regex(/^[A-Za-z0-9_-]{16,100}$/)}).strict();
 const selection=z.object({version,startsAt:z.string().max(24),endsAt:z.string().max(24)}).strict();
+const estimateSite=z.object({regionId:z.enum(['spb','lo','other']),zoneId:z.string().min(1).max(32),address:z.string().trim().min(3).max(500),tier:z.enum(['eco','comfort','pro'])}).strict();
+const quoteRequest=z.object({version,site:estimateSite}).strict();
+const acknowledge=z.object({version,quoteId:id}).strict();
 const cancellation=z.object({version,reason:z.string().trim().min(5).max(300)}).strict();
 type Row={id:string;performer_id:string;planned_intent_id:string|null;status:string;agreement_version:number;starts_at:Date|string;ends_at:Date|string;requested_starts_at:Date|string|null;requested_ends_at:Date|string|null};
 function receipt(row:Row){
@@ -17,7 +21,7 @@ function receipt(row:Row){
     bookingConfirmed:false,orderCreated:false};
 }
 /** Explicit PG pilot only; no generic reservation endpoint or confirmation route. */
-export function registerPlannedVisitNegotiationRoutes(r:Router,db:Db,orders:Pick<OrdersService,'busyWith'>,enabled:boolean,now:()=>Date){
+export function registerPlannedVisitNegotiationRoutes(r:Router,db:Db,orders:Pick<OrdersService,'busyWith'>,enabled:boolean,now:()=>Date,settings:Pick<SettingsService,'all'>){
   if(!enabled||db.driver!=='pg')return false;
   const svc=new ReservationAgreement(db,orders,now);
   const parties=['client','master','tow'];
@@ -58,6 +62,18 @@ export function registerPlannedVisitNegotiationRoutes(r:Router,db:Db,orders:Pick
   r.post(root+'/:id/select',['master','tow'],async(c:AuthedCtx)=>{
     const b=parse(selection,c.body);
     return receipt(await svc.select(c.user,parse(id,c.params.id),b.version,{startsAt:b.startsAt,endsAt:b.endsAt},true));
+  });
+  r.post(root+'/:id/estimate',['client'],async(c:AuthedCtx)=>{
+    const b=parse(quoteRequest,c.body),reservationId=parse(id,c.params.id);
+    const quote=await svc.quotePlanned(c.user,reservationId,b.version,b.site,settings);
+    return {kind:'planned_estimate' as const,reservationId,quoteId:quote.id,version:quote.reservation_version,
+      snapshot:quote.snapshot,financialConsent:false,bookingConfirmed:false,orderCreated:false};
+  });
+  r.post(root+'/:id/estimate/acknowledge',['client'],async(c:AuthedCtx)=>{
+    const b=parse(acknowledge,c.body),reservationId=parse(id,c.params.id);
+    const result=await svc.acknowledgePlannedEstimate(c.user,reservationId,b.version,b.quoteId,settings);
+    return {kind:'planned_estimate_ack' as const,reservationId,quoteId:result.id,version:b.version,snapshot:result.snapshot,
+      acknowledged:true,financialConsent:false,bookingConfirmed:false,orderCreated:false};
   });
   r.post(root+'/:id/cancel',parties,async(c:AuthedCtx)=>{
     const b=parse(cancellation,c.body);
