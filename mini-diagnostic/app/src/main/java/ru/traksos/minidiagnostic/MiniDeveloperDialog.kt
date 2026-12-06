@@ -102,9 +102,7 @@ internal fun MiniDeveloperDialog(onClose:()->Unit){
         catch(_:Exception){stale=true}
         finally{busy=false}
     }
-    AlertDialog(onDismissRequest=onClose,title={Text("О разработчике")},text={
-        Column(Modifier.fillMaxWidth().heightIn(max=480.dp).verticalScroll(rememberScrollState()),
-            verticalArrangement=Arrangement.spacedBy(12.dp)){
+    MiniScrollableDialog("О разработчике",onClose,canClose=true,showConnection=false,spacing=12){
             MiniLogo(Modifier.width(180.dp).height(36.dp))
             Text("Mini Diagnostic",style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
             Text("Версия "+BuildConfig.VERSION_NAME,style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.onSurfaceVariant)
@@ -130,6 +128,5 @@ internal fun MiniDeveloperDialog(onClose:()->Unit){
             },modifier=Modifier.fillMaxWidth()){Text("Официальный сайт")}
             if(linkError)Text("Не удалось открыть сайт",style=MaterialTheme.typography.bodySmall)
             TextButton(onClick={retry++},enabled=!busy,modifier=Modifier.fillMaxWidth()){Text("Обновить сведения")}
-        }
-    },confirmButton={TextButton(onClick=onClose){Text("Закрыть")}})
+    }
 }

@@ -37,6 +37,7 @@ internal object AutocomFieldJournalReview {
         var failure:Rejection?=null
         fun reject(reason:Rejection){if(failure==null)failure=reason}
         var connected=false
+        var discoveryRecorded=false
         var ended=false
         var last=-1L
         var sentAt=0L
@@ -63,6 +64,11 @@ internal object AutocomFieldJournalReview {
             val body=match.groupValues[3]
             when(match.groupValues[2]){
                 "EVENT" -> when(body){
+                    "DISCOVERY_CANCELLED", "DISCOVERY_CANCEL_UNCONFIRMED", "DISCOVERY_CANCEL_PERMISSION_MISSING" -> {
+                        if(discoveryRecorded)reject(Rejection.DUPLICATE_EVENT)
+                        else if(connected || exchange!=null)reject(Rejection.INVALID_EVENT)
+                        else discoveryRecorded=true
+                    }
                     "SPP_CONNECTED" -> if(connected || exchange!=null)reject(Rejection.DUPLICATE_EVENT) else connected=true
                     "TX_OK" -> if(txOk)reject(Rejection.DUPLICATE_EVENT) else if(exchange==null)reject(Rejection.UNEXPECTED_REQUEST) else txOk=true
                     else -> reject(Rejection.INVALID_EVENT)

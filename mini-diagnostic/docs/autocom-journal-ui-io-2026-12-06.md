@@ -1,0 +1,7 @@
+# Autocom journal UI I/O audit (2026-12-06)
+
+AutocomHome previously synchronously enumerated up to 1000 journal files in composition and connection callbacks, and synchronously deleted all journal files from a confirmation button. These operations acquire the journal monitor and can contend with a potentially large export. Move count refresh to a lifecycle-bound LaunchedEffect on Dispatchers.IO, invalidate the count after connection and journal operations, use the displayed snapshot in the connection report, and perform confirmed deletion on Dispatchers.IO. Keep the existing journal-operation gate active until deletion returns; retain explicit confirmation and no automatic rotation. The count is a cached UI snapshot, not an instantaneous measurement.
+
+Do not change synchronized append/fsync, start/end durability, raw capture, ECU requests or transport ownership in this patch. Start/end still perform synchronous I/O and need profiling on actual phones. A future refactor must preserve single ownership, cancellation, terminal ordering, and durable TX_ATTEMPT before sending.
+
+Field checks: open history with 1000 files, switch screens during count refresh, cancel clear confirmation, confirm clear on an idle adapter, attempt reconnect during deletion, and export a large journal. Confirm retained records remain available until explicit deletion and the UI remains responsive. Android CI and physical acceptance pending. This change does not establish the cause of the reported Friday crash.
