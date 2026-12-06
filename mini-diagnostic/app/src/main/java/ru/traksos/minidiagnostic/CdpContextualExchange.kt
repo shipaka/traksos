@@ -14,6 +14,9 @@ internal enum class CdpExchangeMeaning(val label:String) {
     DTC_NONZERO("Кандидат ненулевого числа ошибок; формат записей требует проверки"),
     DTC_INCOMPLETE("Ответ об ошибках неполный или противоречивый"),
     SERVICE_MATCH("Кандидат ответа диагностического сервиса; требуется сверка с шиной"),
+    IDENTIFIER_MATCH("Идентификатор записи UDS совпадает; содержимое требует проверки"),
+    IDENTIFIER_MISMATCH("Идентификатор записи UDS не совпадает с запросом"),
+    NO_REPLY_CANDIDATE("Кандидат отсутствия ответа ЭБУ по опубликованному PSA-профилю"),
     NEGATIVE("Кандидат отрицательного ответа на запрошенный сервис"),
     PENDING("Кандидат ответа «ожидание»; операция не завершена"),
     NEGATIVE_MISMATCH("Отрицательный ответ относится к другому сервису"),
@@ -65,6 +68,18 @@ internal object CdpContextualExchange {
             }
             return result(meaning,"Свежесть, масштаб и единицы измерения не подтверждены")
         }
+        if(sid in listOf(0x21,0x22,0x17,0x18,0x19) && rx=="*255")
+            return result(CdpExchangeMeaning.NO_REPLY_CANDIDATE,"Смысл зависит от прошивки и маршрута; блок не объявляется отсутствующим")
+        if(sid==0x22 && fields.firstOrNull()=="98"){
+            val req=tx.split('_')
+            if(req.size!=4 || fields.size<4)return result(CdpExchangeMeaning.UNKNOWN)
+            val hi=byte(fields[1])?:return result(CdpExchangeMeaning.UNKNOWN)
+            val lo=byte(fields[2])?:return result(CdpExchangeMeaning.UNKNOWN)
+            if(fields.drop(3).any{byte(it)==null})return result(CdpExchangeMeaning.UNKNOWN)
+            val wanted=(req[2].toInt(16) shl 8) or req[3].toInt(16)
+            return result(if(((hi shl 8) or lo)==wanted)CdpExchangeMeaning.IDENTIFIER_MATCH else CdpExchangeMeaning.IDENTIFIER_MISMATCH,
+                "Совпадение DID не подтверждает VIN, номер блока или масштаб показаний")
+        }
         if(sid==0x18){
             val evidence=CdpDtcResponseEvidence.observe(tx+"\r",rx+"\r")
             return result(when(evidence.state){
@@ -76,7 +91,7 @@ internal object CdpContextualExchange {
                 else->CdpExchangeMeaning.UNKNOWN
             },evidence.candidateCount?.let{"Число-кандидат: "+it}.orEmpty())
         }
-        if(sid in listOf(0x10,0x17,0x19,0x22) && sid!=null &&
+        if(sid in listOf(0x10,0x17,0x19) && sid!=null &&
             fields.size>=2 && fields.all{byte(it)!=null} && byte(fields[0])==sid+0x40)
             return result(CdpExchangeMeaning.SERVICE_MATCH,"Сервис 0x"+sid.toString(16).uppercase(java.util.Locale.ROOT))
         if(CdpCommandVocabulary.role(tx) in listOf(CdpCommandRole.INITIALIZATION,CdpCommandRole.SESSION,CdpCommandRole.CAN_CONFIGURATION,CdpCommandRole.TIMING,CdpCommandRole.RECEIVE_MODE))
