@@ -27,6 +27,8 @@ class TechBaseSnapshotJsonTest {
         val facts=MiniManualFactsSnapshot.encode()
         manual.writeBytes(facts)
         File(manual.path+".sha256").writeText(TechBaseSnapshotJson.sha256(facts)+"\n",Charsets.UTF_8)
+        val audit=File(file.parentFile,"mini-reference-shacman-audit.json")
+        audit.writeBytes(ShacmanRepairAudit.encode())
     }
 
     @Test fun extendedSnapshotKeepsScopesAndPartialGaps(){

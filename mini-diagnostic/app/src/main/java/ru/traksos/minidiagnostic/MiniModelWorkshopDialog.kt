@@ -114,6 +114,13 @@ internal fun MiniModelWorkshopDialog(kind:VehicleKind,maker:String?,model:String
             val repair=remember(currentRow){if(key==null)null else MiniRepairSnapshotBridge.forRow(currentRow)}
             if(key==null)Text("Наблюдательная или частичная запись: точный диагноз не установлен.")
             else{
+                if(kind==VehicleKind.TRUCK&&maker.equals("Shacman",ignoreCase=true)){
+                    val notes=ShacmanRepairAudit.notes(currentRow,repair)
+                    if(notes.isNotEmpty()){
+                        Text("Полнота данных",style=MaterialTheme.typography.titleSmall)
+                        notes.forEach{Text(it,style=MaterialTheme.typography.bodySmall)}
+                    }
+                }
                 MiniRepairDetails(repair)
                 MiniDownloadedRepairSupplement(key,repair)
             }
