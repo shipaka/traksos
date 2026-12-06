@@ -62,7 +62,7 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
         active = null
         val session = journalSession
         journalSession = null
-        val outcome = if (retained) reason else "CANCELLED"
+        val outcome = MiniSppJournalOutcome.stop(retained,reason)
         retained = false
         return session?.let { journal.end(it,outcome,detail) } ?: true
     }
@@ -90,6 +90,8 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
             }
         } catch (_: SecurityException) {
             fail("Нет разрешения на Bluetooth. Разрешите доступ к ближайшим устройствам."); return
+        } catch (e: Exception) {
+            fail("Не удалось проверить состояние Bluetooth (" + e.javaClass.simpleName + ")."); return
         }
         var latestProgress = ""
         fun report(message: String) { handler.post { if (token == epoch) { latestProgress = message; progress(message) } } }
@@ -129,7 +131,11 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
                 if (token != epoch) return@Thread
                 socket.connect()
                 if (token != epoch) return@Thread
-                if (holdLink && socket.isConnected) {
+                if (!socket.isConnected) {
+                    handler.post { finish(MiniBenchResult(MiniBenchOutcome.FAILED,"RFCOMM не подтвердил открытый сокет. Команды не отправлялись.")) }
+                    return@Thread
+                }
+                if (holdLink) {
                     session.event("SPP_CONNECTED")
                     handler.post {
                         if (token == epoch) {
@@ -178,8 +184,7 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
                 }
                 session.event("SPP_CONNECTED")
                 report("Bluetooth SPP подключён.")
-                if (!socket.isConnected) MiniBenchResult(MiniBenchOutcome.FAILED,"SPP недоступен или соединение отклонено")
-                else if (metadata || identityOnly) metadataReceive(socket, { token == epoch }, identityOnly, session, ::report)
+                if (metadata || identityOnly) metadataReceive(socket, { token == epoch }, identityOnly, session, ::report)
                 else if (!listen) MiniBenchResult(MiniBenchOutcome.FAILED,"SPP не удалось удержать открытым.")
                 else MiniBenchResult(MiniBenchOutcome.SPP_PASSIVE,passiveReceive(socket,session))
             } catch (_: SecurityException) {
