@@ -42,6 +42,13 @@ object TruckReferenceExport {
                 BulletinFamily.MB_WIS_TCM_2012, BulletinFamily.MB_WIS_CPC_2012,
                 BulletinFamily.MB_MP4_MCM, BulletinFamily.MB_MP4_ACM, BulletinFamily.MB_MP4_EBS,
                 BulletinFamily.MB_MP4_CGW, BulletinFamily.MB_MP4_CLCS -> "manufacturer_display_hex"
+                BulletinFamily.MB_LEGACY_ABS,
+                BulletinFamily.MB_LEGACY_INS,
+                BulletinFamily.MB_LEGACY_HZR,
+                BulletinFamily.MB_LEGACY_ZHE,
+                BulletinFamily.MB_LEGACY_WS,
+                BulletinFamily.MB_LEGACY_FLA,
+                BulletinFamily.MB_LEGACY_FTCO,
                 BulletinFamily.MB_LEGACY_NR,
                 BulletinFamily.MB_LEGACY_MR, BulletinFamily.MB_LEGACY_FR,
                 BulletinFamily.MB_LEGACY_PSM, BulletinFamily.MB_LEGACY_BS -> "manufacturer_display_code"
