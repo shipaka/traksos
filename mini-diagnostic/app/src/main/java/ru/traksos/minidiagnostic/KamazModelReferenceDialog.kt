@@ -15,6 +15,8 @@ internal fun KamazModelReferenceDialog(model:String,onClose:()->Unit) {
     val engines=KamazFleetEngineReference.forModel(model)
     var showSensors by remember(model){mutableStateOf(false)}
     var showM240 by remember(model){mutableStateOf(false)}
+    var showEdc7 by remember(model){mutableStateOf(false)}
+    if(showEdc7){KamazEdc7P702LookupDialog{showEdc7=false};return}
     if(showM240){KamazM240LookupDialog{showM240=false};return}
     AlertDialog(onDismissRequest=onClose,title={Text("КАМАЗ · "+model+" · блоки ЭБУ")},text={
         Column(Modifier.heightIn(max=530.dp).verticalScroll(rememberScrollState()),
@@ -35,6 +37,7 @@ internal fun KamazModelReferenceDialog(model:String,onClose:()->Unit) {
                 Text(KamazSensorReference.source,style=MaterialTheme.typography.bodySmall)
             }
             OutlinedButton(onClick={showM240=true},modifier=Modifier.fillMaxWidth()){Text("Справочник М240 · коды и проверки ("+KamazM240Reference.entries.size+")")}
+            OutlinedButton(onClick={showEdc7=true},modifier=Modifier.fillMaxWidth()){Text("Bosch EDC7 P702V141 · коды и проверки ("+KamazEdc7P702Reference.entries.size+")")}
             OutlinedTextField(filter,{if(it.length<=80)filter=it},label={Text("Поиск по названию или артикулу")},singleLine=true,modifier=Modifier.fillMaxWidth())
             Text("Общий справочник блоков КАМАЗ. Не все перечисленные блоки устанавливаются на эту машину.")
             KamazModelReference.blockGroups.forEach{(category,items)->
