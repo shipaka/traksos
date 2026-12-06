@@ -14,7 +14,7 @@ const bundle=await build({stdin:{sourcefile:'planned-negotiation-entry.tsx',load
  import {ClientCalendar} from './web/src/screens/clientCalendar.tsx';
  const root='/api/planned-visits/negotiations',intentId='00000000-0000-4000-8000-000000000001',id='00000000-0000-4000-8000-000000000002',performerId='00000000-0000-4000-8000-000000000003';
  const startsAt='2099-12-07T08:00:00.000Z',endsAt='2099-12-07T10:00:00.000Z';
- let row=null, lostSelect=true;const calls=[],listeners=new Set();let negotiationReads=0;
+ let row=null, quote=null, lostSelect=true;const calls=[],listeners=new Set();let negotiationReads=0;
  window.__pilot={calls,subscribe(fn){listeners.add(fn);return ()=>listeners.delete(fn)},emit(event){for(const fn of listeners)fn(event)},get negotiationReads(){return negotiationReads},async get(path){
   if(path==='/api/vehicles')return [{id:'car',brand:'DAF',model:'XF'}];
   if(path.includes('/calendar?'))return {items:[],truncated:false};
@@ -30,6 +30,10 @@ const bundle=await build({stdin:{sourcefile:'planned-negotiation-entry.tsx',load
    if(lostSelect){lostSelect=false;throw Error('Ответ потерян после записи');}
    return row;
   }
+  if(path===root+'/'+id+'/estimate'){
+   quote={kind:'planned_estimate',reservationId:id,quoteId:'00000000-0000-4000-8000-000000000004',version:row.version,snapshot:{site:body.site,service:'diag',startsAt:row.startsAt,currency:'RUB',unit:'kopecks',tariff:{zoneId:body.site.zoneId,zoneName:'СПб',km:0,roadKm:0,base:100000,road:0,callOut:100000,hour:200000,night:false,group:false},feePct:5,clientFee:5000,callOutWithFee:105000,preliminary:true,includesWork:false,includesParts:false,financialConsent:false},financialConsent:false,bookingConfirmed:false,orderCreated:false};return quote;
+  }
+  if(path===root+'/'+id+'/estimate/acknowledge'){if(body.quoteId!==quote.quoteId)throw Error('wrong quote');return {...quote,kind:'planned_estimate_ack',acknowledged:true};}
   if(path===root+'/'+id+'/cancel'){row={...row,status:'cancelled',version:3};return row;}
   throw Error('Unexpected write '+path);
  }};
@@ -71,6 +75,15 @@ try{
   await page.evaluate(()=>window.__pilot.emit({type:'reservation'}));
   await page.waitForFunction(previous=>window.__pilot.negotiationReads>previous,reads);
   await panel.getByText('Мастер предложил время — не бронь',{exact:true}).waitFor();
+  await panel.getByRole('button',{name:'Рассчитать стоимость выезда'}).click();
+  const cost=panel.getByRole('region',{name:'Предварительная стоимость'});
+  await cost.getByLabel('Адрес выезда').fill('Санкт-Петербург, тестовый адрес');
+  await cost.getByRole('button',{name:'Получить расчёт'}).click();
+  await cost.getByText('Выезд со сбором:',{exact:false}).waitFor();
+  await cost.getByRole('button',{name:'Ознакомился с расчётом'}).click();
+  await cost.getByText('Ознакомление с расчётом подтверждено. Брони, заказа и оплаты нет.').waitFor();
+  await cost.getByLabel('Адрес выезда').fill('Санкт-Петербург, другой адрес');
+  assert.equal(await cost.getByText('Ознакомление с расчётом подтверждено. Брони, заказа и оплаты нет.').count(),0);
   await panel.getByLabel('Причина отмены').fill('Работа не требуется');
   await panel.getByRole('button',{name:'Отменить переговоры'}).click();
   await panel.getByText('Отмена подтверждена.').waitFor();
