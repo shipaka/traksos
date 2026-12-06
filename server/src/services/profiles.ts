@@ -203,15 +203,18 @@ export class ProfilesService {
       // Lock the previous point to prevent simultaneous updates from bypassing
       // the jump filter. Server receive time, not client clock, is authoritative.
       const previous = await q.one<any>(
-        'select lat,lng,location_at from performer_profiles where user_id=$1 for update', [userId]);
+        'select lat,lng,location_at,last_gps_capture_ms from performer_profiles where user_id=$1 for update', [userId]);
       if (!previous) return null;
       const now = new Date();
-      if(!validGpsCaptureTime(sampledAt,now))return null;
+      const lastCapture=previous.last_gps_capture_ms==null?null:Number(previous.last_gps_capture_ms);
+      if(!validGpsCaptureTime(sampledAt,now,lastCapture))return null;
       const prior = previous.lat == null || previous.lng == null || !previous.location_at
         ? null : { lat: Number(previous.lat), lng: Number(previous.lng), at: previous.location_at };
       if (!plausibleGpsStep(prior, { lat, lng }, now)) return null;
-      await q.query('update performer_profiles set lat=$2,lng=$3,location_at=$4 where user_id=$1',
-        [userId, lat, lng, now]);
+      // A legacy sample may refresh the live point but cannot erase the replay watermark.
+      await q.query(`update performer_profiles set lat=$2,lng=$3,location_at=$4,
+        last_gps_capture_ms=coalesce($5::bigint,last_gps_capture_ms) where user_id=$1`,
+        [userId, lat, lng, now, sampledAt??null]);
       // Persist only while a job is in progress. Keep an order-scoped audit
       // trail, not a general history of the performer's movements.
       // Location updates remain live, but cap persisted audit sampling to one

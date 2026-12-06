@@ -37,9 +37,10 @@ export function plausibleGpsStep(
 /** Optional device capture time is only a freshness hint, not trusted evidence.
  * Legacy clients omit it. Server receive time still controls movement/audit.
  * Allow bounded clock skew and transport latency, never replay old fixes. */
-export function validGpsCaptureTime(sampledAt:number|undefined,receivedAt:Date):boolean {
+export function validGpsCaptureTime(sampledAt:number|undefined,receivedAt:Date,previousSampledAt?:number|null):boolean {
   if(sampledAt===undefined)return true;
   const now=receivedAt.getTime();
   return Number.isSafeInteger(sampledAt)&&sampledAt>0&&Number.isFinite(now)&&
-    sampledAt>=now-90_000&&sampledAt<=now+30_000;
+    sampledAt>=now-90_000&&sampledAt<=now+30_000&&
+    (previousSampledAt==null||(Number.isSafeInteger(previousSampledAt)&&sampledAt>previousSampledAt));
 }

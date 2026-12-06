@@ -34,11 +34,20 @@ test('GPS history is scoped to an en-route order and rejects impossible jumps', 
       assert.deepEqual(await t.db.one('select lat,lng,location_at from performer_profiles where user_id=$1',[worker.id]),beforeCapture);
       assert.equal((await t.db.query('select id from performer_route_samples where order_id=$1',[id])).length,0);
     }
+    const captureAt=Date.now();
     const accepted = ok(await t.api('POST', '/api/performer/location',
-      { lat: 59.9344, lng: 30.3352,sampledAt:Date.now() }, worker.token));
+      { lat: 59.9344, lng: 30.3352,sampledAt:captureAt }, worker.token));
     assert.equal(accepted.accepted,true);
     const received=await t.db.one<any>('select location_at from performer_profiles where user_id=$1',[worker.id]);
     assert.equal(accepted.receivedAt,new Date(received.location_at).toISOString());
+    const duplicateReplies=await Promise.all(Array.from({length:6},()=>t.api('POST','/api/performer/location',
+      {lat:59.93441,lng:30.33521,sampledAt:captureAt},worker.token)));
+    assert.ok(duplicateReplies.every(reply=>ok(reply).accepted===false));
+    const afterDuplicates=await t.db.one<any>('select lat,lng,location_at,last_gps_capture_ms from performer_profiles where user_id=$1',[worker.id]);
+    assert.equal(Number(afterDuplicates.lat),59.9344);
+    assert.equal(Number(afterDuplicates.lng),30.3352);
+    assert.equal(new Date(afterDuplicates.location_at).toISOString(),accepted.receivedAt);
+    assert.equal(Number(afterDuplicates.last_gps_capture_ms),captureAt);
     // Bursty but plausible updates still refresh the live location without
     // filling the durable GPS audit with near-duplicate samples.
     const burst = ok(await t.api('POST', '/api/performer/location',
@@ -48,6 +57,13 @@ test('GPS history is scoped to an en-route order and rejects impossible jumps', 
       'select lat,lng from performer_profiles where user_id=$1', [worker.id]);
     assert.equal(Number(livePosition.lat), 59.934401);
     assert.equal(Number(livePosition.lng), 30.335201);
+    // Legacy writes are still accepted but may not reset the watermark.
+    const legacyReplay=ok(await t.api('POST','/api/performer/location',
+      {lat:59.9344,lng:30.3352,sampledAt:captureAt-1},worker.token));
+    assert.equal(legacyReplay.accepted,false);
+    const watermark=await t.db.one<any>('select last_gps_capture_ms,lat from performer_profiles where user_id=$1',[worker.id]);
+    assert.equal(Number(watermark.last_gps_capture_ms),captureAt);
+    assert.equal(Number(watermark.lat),59.934401);
     // Concurrent requests must not bypass the per-performer lock and create
     // multiple durable route samples inside one throttling window.
     const concurrent = await Promise.all(Array.from({ length: 8 }, () =>

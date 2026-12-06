@@ -32,3 +32,13 @@ test('optional GPS capture time accepts bounded latency and skew, never old or m
   for(const at of [ms-90_001,ms+30_001,0,-1,NaN,Infinity,ms+.5])assert.equal(validGpsCaptureTime(at,now),false);
   assert.equal(validGpsCaptureTime(ms,new Date(NaN)),false);
 });
+
+
+test('capture watermark rejects duplicate or older timestamped fixes; legacy requests remain compatible',()=>{
+  const ms=now.getTime();
+  assert.equal(validGpsCaptureTime(ms,now,ms),false);
+  assert.equal(validGpsCaptureTime(ms-1,now,ms),false);
+  assert.equal(validGpsCaptureTime(ms+1,now,ms),true);
+  assert.equal(validGpsCaptureTime(undefined,now,ms),true);
+  assert.equal(validGpsCaptureTime(ms,now,NaN),false);
+});
