@@ -21,6 +21,7 @@ fun AutocomRecordedRouteDialog(kind: VehicleKind, vehicleLabel: String, onClose:
     val store=remember(context){MiniReportStore(context)}
     var history by remember { mutableStateOf(store.read()) }
     var historyOpen by remember { mutableStateOf(false) }
+    var clearHistoryConfirm by remember { mutableStateOf(false) }
     var expandedId by remember { mutableStateOf<String?>(null) }
     var origin by remember(kind) { mutableStateOf(MiniCaptureOrigin.UNKNOWN) }
     var saved by remember(kind) { mutableStateOf(false) }
@@ -215,8 +216,13 @@ fun AutocomRecordedRouteDialog(kind: VehicleKind, vehicleLabel: String, onClose:
                         if(row.truncated)Text("Сводка сокращена; полный исходный файл не сохранялся.")
                     }
                 }
-                OutlinedButton(onClick={store.clear();history=emptyList();expandedId=null}) { Text("Очистить общую историю импорта") }
+                OutlinedButton(onClick={clearHistoryConfirm=true},enabled=!fileBusy&&history.isNotEmpty(),
+                    modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text("Очистить общую историю импорта")}
             }
             Text("До 30 сводок сохраняются только вручную на телефоне. Не вводите персональные данные. Исходная запись целиком не сохраняется. Никаких запросов к VCI или ЭБУ.")
     }
+    if(clearHistoryConfirm)AlertDialog(onDismissRequest={clearHistoryConfirm=false},title={Text("Очистить историю импорта?")},
+        text={Text("Локальные сводки импорта будут удалены. Отдельно сохранённые файлы и отчёты кабинета не затрагиваются.")},
+        confirmButton={TextButton(onClick={clearHistoryConfirm=false;store.clear();history=store.read();expandedId=null}){Text("Очистить")}},
+        dismissButton={TextButton(onClick={clearHistoryConfirm=false}){Text("Отмена")}})
 }
