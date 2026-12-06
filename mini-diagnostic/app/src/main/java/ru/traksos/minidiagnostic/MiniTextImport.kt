@@ -45,10 +45,17 @@ internal object MiniTextImport {
 @Composable
 internal fun MiniTextImportButton(label: String, maxChars: Int, enabled: Boolean = true,
     onLoaded: (String) -> Unit) {
+    MiniTextImportButton(label,maxChars,enabled,validate={true},onLoaded=onLoaded)
+}
+
+@Composable
+internal fun MiniTextImportButton(label: String, maxChars: Int, enabled: Boolean,
+    validate: (String) -> Boolean, onLoaded: (String) -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val currentLoaded by rememberUpdatedState(onLoaded)
     val currentEnabled by rememberUpdatedState(enabled)
+    val currentValidator by rememberUpdatedState(validate)
     var busy by remember { mutableStateOf(false) }
     var status by remember { mutableStateOf("") }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
@@ -57,10 +64,13 @@ internal fun MiniTextImportButton(label: String, maxChars: Int, enabled: Boolean
             status = ""
             scope.launch {
                 try {
+                    val validator=currentValidator
                     val text = withContext(Dispatchers.IO) {
                         context.contentResolver.openInputStream(uri)?.use { MiniTextImport.read(it,maxChars) }
                             ?: throw IllegalArgumentException("UNREADABLE")
                     }
+                    val valid=withContext(Dispatchers.Default){validator(text)}
+                    if(!valid){status="Файл отклонён: формат записи не поддерживается. Предыдущие данные сохранены.";return@launch}
                     if (currentEnabled) {
                         currentLoaded(text)
                         status = "Файл загружен. Проверьте формат и источник."

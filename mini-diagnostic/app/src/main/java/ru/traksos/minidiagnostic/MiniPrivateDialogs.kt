@@ -17,6 +17,10 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -28,18 +32,30 @@ import kotlin.coroutines.resume
 fun MiniAccountDialog(onClose:()->Unit){
     val context=LocalContext.current;val scope=rememberCoroutineScope()
     var key by remember{mutableStateOf("")};var busy by remember{mutableStateOf(false)}
+    var showKey by remember{mutableStateOf(false)}
+    var unlinkConfirm by remember{mutableStateOf(false)}
     var message by remember{mutableStateOf("")}
     var expiry by remember{mutableLongStateOf(MiniPrivateHistory.expiry(context))}
     var linked by remember{mutableStateOf(MiniPrivateHistory.linked(context))}
     var count by remember{mutableIntStateOf(MiniPrivateHistory.pending(context))}
     var founder by remember{mutableStateOf(false)}
     LaunchedEffect(Unit){founder=withContext(Dispatchers.IO){MiniFounderGrant.enabled()&&MiniFounderGrant.active(context)}}
-    AlertDialog(onDismissRequest={if(!busy)onClose()},title={Text("Личный кабинет и доступ")},text={
-        Column(Modifier.fillMaxWidth().heightIn(max=480.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(12.dp)){
+    Dialog(onDismissRequest={if(!busy)onClose()},
+        properties=DialogProperties(usePlatformDefaultWidth=false,decorFitsSystemWindows=false)){
+        Surface(Modifier.fillMaxSize(),color=MaterialTheme.colorScheme.background){
+            Column(Modifier.fillMaxSize().safeDrawingPadding().imePadding()){
+                Row(Modifier.fillMaxWidth().padding(8.dp),verticalAlignment=Alignment.CenterVertically){
+                    TextButton(onClick=onClose,enabled=!busy,modifier=Modifier.heightIn(min=48.dp)){Text("‹ Назад")}
+                    Text("Личный кабинет",modifier=Modifier.weight(1f).padding(horizontal=8.dp),
+                        style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
+                }
+                HorizontalDivider()
+                Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp),
+                    verticalArrangement=Arrangement.spacedBy(12.dp)){
             Text(if(founder)"Доступ владельца: профессиональный, бессрочный. Телефон активирован." else if(!BuildConfig.MINI_FOUNDER_REQUIRED)"Тестовая сборка: вход по персональному коду владельца не предусмотрен. Для него нужна подписанная сборка с активацией." else "Доступ владельца не подтверждён.",style=MaterialTheme.typography.bodyMedium)
             OutlinedCard(Modifier.fillMaxWidth()){
                 Column(Modifier.fillMaxWidth().padding(14.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
-                    Text("Личный кабинет",style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.Bold)
+                    Text("Статус подписки",style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.Bold)
                     Text(if(linked)"Подключён" else "Не подключён",fontWeight=FontWeight.SemiBold,
                         color=if(linked)MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
                     Text(if(linked)"Срок действия: "+java.text.DateFormat.getDateTimeInstance().format(java.util.Date(expiry)) else "Получите ключ в личном кабинете TrakSOS.",style=MaterialTheme.typography.bodyMedium)
@@ -50,13 +66,16 @@ fun MiniAccountDialog(onClose:()->Unit){
             if(!linked){
             Text("Вход по ключу подписки",fontWeight=FontWeight.SemiBold)
             Text("Это отдельный 64-символьный ключ кабинета, не персональный код активации телефона.",style=MaterialTheme.typography.bodySmall)
-            OutlinedTextField(key,{if(it.length<=64)key=it},label={Text("Ключ подписки")},singleLine=true,visualTransformation=PasswordVisualTransformation(),enabled=!busy,modifier=Modifier.fillMaxWidth())
+            OutlinedTextField(key,{if(it.length<=64)key=it},label={Text("Ключ подписки")},singleLine=true,
+                visualTransformation=if(showKey)VisualTransformation.None else PasswordVisualTransformation(),
+                enabled=!busy,modifier=Modifier.fillMaxWidth(),supportingText={Text(key.length.toString()+" / 64")},
+                trailingIcon={TextButton(onClick={showKey=!showKey},enabled=!busy){Text(if(showKey)"Скрыть" else "Показать")}})
             Button(enabled=!busy&&key.matches(Regex("[0-9a-f]{64}")),modifier=Modifier.fillMaxWidth().heightIn(min=48.dp),onClick={
                 busy=true;scope.launch{
                     try{
                         val ok=withContext(Dispatchers.IO){MiniPrivateHistory.activate(context,key.trim())}
                         message=if(ok)"Кабинет подключён" else "Подписка неактивна или есть очередь другого аккаунта"
-                        if(ok){key="";linked=true;expiry=MiniPrivateHistory.expiry(context)}
+                        if(ok){key="";showKey=false;linked=true;expiry=MiniPrivateHistory.expiry(context)}
                     }catch(e:CancellationException){throw e}
                     catch(_:Exception){message="Не удалось проверить ключ"}
                     finally{busy=false;count=MiniPrivateHistory.pending(context)}
@@ -67,15 +86,21 @@ fun MiniAccountDialog(onClose:()->Unit){
                 MiniPrivateHistory.schedule(context);count=MiniPrivateHistory.pending(context);expiry=MiniPrivateHistory.expiry(context)
                 message="Синхронизация запрошена"
             }){Text("Синхронизировать")}
-            OutlinedButton(enabled=linked&&!busy,onClick={
-                if(MiniPrivateHistory.unlink(context)){linked=false;expiry=0;message="Кабинет отключён"}
-                else message="Сначала отправьте накопленные отчёты"
-            }){Text("Отключить кабинет")}
+            OutlinedButton(enabled=linked&&!busy,onClick={unlinkConfirm=true},modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text("Отключить кабинет")}
             }
             if(busy)MiniLoadingLine()
             if(message.isNotEmpty())Text(message,style=MaterialTheme.typography.bodySmall)
         }
-    },confirmButton={TextButton(enabled=!busy,onClick=onClose){Text("Закрыть")}})
+            }
+        }
+    }
+    if(unlinkConfirm)AlertDialog(onDismissRequest={unlinkConfirm=false},title={Text("Отключить кабинет?")},
+        text={Text("Подписка будет отвязана от этого приложения. Неотправленные отчёты нужно сначала синхронизировать.")},
+        confirmButton={TextButton(onClick={
+            unlinkConfirm=false
+            if(MiniPrivateHistory.unlink(context)){linked=false;expiry=0;message="Кабинет отключён"}
+            else message="Сначала отправьте накопленные отчёты"
+        }){Text("Отключить")}},dismissButton={TextButton(onClick={unlinkConfirm=false}){Text("Отмена")}})
 }
 private val trailerChoices=listOf(
     TruckCandidate("Schmitz Cargobull",listOf("S.CS","S.KO","S.KI")),
@@ -200,8 +225,8 @@ fun MiniPrivateReportDialog(kind:VehicleKind,route:AutocomRecordedRoute,format:A
                 TextButton(onClick={model="";chooseModel=false}){Text("Модель неизвестна")}
                 choices.firstOrNull{it.maker==maker}?.families.orEmpty().forEach{m->TextButton(onClick={model=m;chooseModel=false}){Text(m)}}
             }
-            OutlinedTextField(block,{if(it.length<=120)block=it},label={Text("Название ЭБУ (если известно)")},enabled=!busy,singleLine=true)
-            OutlinedTextField(part,{if(it.length<=120)part=it},label={Text("Артикул ЭБУ (не серийный номер)")},enabled=!busy,singleLine=true)
+            OutlinedTextField(block,{if(it.length<=120)block=it},label={Text("Название ЭБУ (если известно)")},enabled=!busy,singleLine=true,modifier=Modifier.fillMaxWidth())
+            OutlinedTextField(part,{if(it.length<=120)part=it},label={Text("Артикул ЭБУ (не серийный номер)")},enabled=!busy,singleLine=true,modifier=Modifier.fillMaxWidth())
             Text("Все сохранённые сведения будут доступны в вашей истории в личном кабинете TrakSOS после подключения к интернету. Место необязательно; в исследовательский журнал оно не передаётся.")
             OutlinedButton(enabled=!busy&&!locating&&!loadingGarage&&!loadingOrders,onClick={
                 if(context.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION)==PackageManager.PERMISSION_GRANTED)locate()

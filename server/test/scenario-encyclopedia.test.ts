@@ -223,3 +223,18 @@ test('planned visit course separates intent, estimated capacity and financial co
   for(const role of ['service','insurer','inspection','courier','moderator','admin'] as const)
     assert.equal(allowedScenario(role,'planned-visit-precheckout'),null);
 });
+
+
+test('GPS delivery course is limited to mobile workers and does not promise background tracking or arrival',()=>{
+  for(const role of ['master','tow'] as const){
+    const item=allowedScenario(role,'performer-gps-acknowledgment');assert.ok(item);
+    assert.equal(item.steps.length,3);
+    assert.match(item.steps[0].why,/свежую точку/);
+    assert.match(item.steps[1].why,/фоновая передача Android не подтверждена/);
+    assert.match(item.steps[0].choices[2].feedback,/не является доказательством прибытия или оплаты/);
+    assert.match(item.steps[2].choices[1].feedback,/не запускают оплату/);
+    assert.match(item.steps[2].choices[0].feedback,/действующая заявка/);
+  }
+  for(const role of ['owner','driver','service','insurer','inspection','courier','moderator','admin'] as const)
+    assert.equal(allowedScenario(role,'performer-gps-acknowledgment'),null);
+});

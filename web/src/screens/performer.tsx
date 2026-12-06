@@ -467,7 +467,8 @@ export function PerformerGpsProvider({routeSection,children}:{routeSection?:stri
   const accountId=me?.id;
   const demo=gpsDemoMode();
   const enabled=canSharePerformerGps({mode,roles:me?.roles??[],kind:me?.performer?.kind,
-    lineStatus:me?.performer?.line_status,routeSection,demo});
+    lineStatus:me?.performer?.line_status,paused:me?.performer?.paused,
+    vacation:me?.performer?.extras?.vacation,routeSection,demo});
   const [snapshot,setSnapshot]=useState<{accountId:string|undefined;state:GpsSenderState}>({accountId,state:'off'});
   const token=getToken();
   // Clear a revoked watcher during the commit, before a queued browser callback.
@@ -490,18 +491,54 @@ export function PerformerGpsProvider({routeSection,children}:{routeSection?:stri
         send:(point,signal)=>api('POST','/api/performer/location',point,{signal}),
       });
       let watch:number|null=null;
-      const timer=window.setInterval(sender.tick,1000);
+      let running=true,fixPending=false,denied=false,watchRevision=0;
+      let lastFixRequest=Date.now();
+      const fixOptions={enableHighAccuracy:false,maximumAge:0,timeout:20_000};
+      const current=()=>running&&allowed();
+      const submit=(pos:GeolocationPosition)=>{
+        if(!current())return;
+        denied=false;
+        void sender.sample({lat:pos.coords.latitude,lng:pos.coords.longitude,at:pos.timestamp});
+      };
+      const unavailable=(error?:GeolocationPositionError)=>{
+        if(!current())return;
+        if(error?.code===1)denied=true;
+        sender.unavailable();
+      };
+      const refresh=()=>{
+        sender.tick();
+        if(!current()||denied||fixPending||!sender.needsRefresh()||
+          Date.now()-lastFixRequest<30_000||typeof navigator.geolocation.getCurrentPosition!=='function')return;
+        lastFixRequest=Date.now();
+        fixPending=true;
+        const revision=watchRevision;
+        try{
+          navigator.geolocation.getCurrentPosition(pos=>{
+            fixPending=false;
+            submit(pos);
+          },error=>{
+            fixPending=false;
+            // Do not overwrite a newer successful watch callback with an
+            // older one-shot timeout. A permission denial is authoritative.
+            if(error.code===1||revision===watchRevision)unavailable(error);
+          },fixOptions);
+        }catch{
+          fixPending=false;
+          if(revision===watchRevision)unavailable();
+        }
+      };
+      const timer=window.setInterval(refresh,1000);
       stopWatch=()=>{
+        running=false;
         sender.stop();
         window.clearInterval(timer);
         if(watch!==null)navigator.geolocation.clearWatch(watch);
       };
       try{
         watch=navigator.geolocation.watchPosition(
-          pos=>{void sender.sample({lat:pos.coords.latitude,lng:pos.coords.longitude,at:pos.timestamp});},
-          ()=>sender.unavailable(),
-          {enableHighAccuracy:false,maximumAge:0,timeout:20_000});
-      }catch{sender.unavailable();}
+          pos=>{watchRevision++;submit(pos);},
+          unavailable,fixOptions);
+      }catch{unavailable();}
     };
     window.addEventListener('traksos-auth-session-change',endSession);
     document.addEventListener('visibilitychange',sync);

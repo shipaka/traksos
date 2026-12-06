@@ -6,6 +6,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -55,8 +56,7 @@ internal fun MiniCloudHistoryDialog(onClose:()->Unit){
         }
     }
     fun date(at:Long)=if(at>=0)DateFormat.getDateTimeInstance(DateFormat.SHORT,DateFormat.SHORT).format(Date(at)) else "нет данных"
-    AlertDialog(onDismissRequest={if(!busy)onClose()},title={MiniConnectionDialogTitle("История диагностики TrakSOS")},text={
-        Column(Modifier.heightIn(max=530.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(8.dp)){
+    MiniScrollableDialog("История диагностики TrakSOS",onClose,canClose=!busy,showConnection=true,spacing=8){
             Text("Ваши сохранённые отчёты по технике или заявке. Для доступа к чужой истории требуется отдельное разрешение.")
             if(!MiniPrivateHistory.linked(context))Text("Подключите личный кабинет в настройках.")
             else{
@@ -65,9 +65,15 @@ internal fun MiniCloudHistoryDialog(onClose:()->Unit){
                 }
                 choices.forEach{item->
                     OutlinedCard(onClick={open(item)},enabled=!busy,modifier=Modifier.fillMaxWidth()){
-                        MiniIllustratedTile(when(item.scope){"trailerId"->"ПРИЦЕП";"orderId"->"ЗАЯВКА";else->"ГРУЗОВИК"},
-                            item.label.ifBlank{"Техника без названия"},"Открыть сохранённые отчёты",
-                            art=when(item.scope){"trailerId"->"TRAILER";"orderId"->"HISTORY";else->"TRUCK"})
+                        Row(Modifier.fillMaxWidth().heightIn(min=64.dp).padding(12.dp),
+                            horizontalArrangement=Arrangement.spacedBy(12.dp),verticalAlignment=Alignment.CenterVertically){
+                            MiniTileScene(when(item.scope){"trailerId"->"TRAILER";"orderId"->"HISTORY";else->"TRUCK"},Modifier.size(44.dp))
+                            Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)){
+                                Text(item.label.ifBlank{"Техника без названия"},fontWeight=FontWeight.SemiBold)
+                                Text("Сохранённые отчёты",style=MaterialTheme.typography.bodySmall)
+                            }
+                            Text("›",color=MaterialTheme.colorScheme.primary)
+                        }
                     }
                 }
             }
@@ -111,6 +117,5 @@ internal fun MiniCloudHistoryDialog(onClose:()->Unit){
                     }
                 }
             }
-        }
-    },confirmButton={TextButton(enabled=!busy,onClick=onClose){Text("Закрыть")}})
+    }
 }

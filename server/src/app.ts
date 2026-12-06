@@ -802,8 +802,8 @@ export function createApp(d: Deps) {
     return profiles.setLine(c.user.id, b);
   });
   r.post('/api/performer/location', performerRoles, async (c: AuthedCtx) => {
-    const b = parse(z.object({ lat: z.number().min(-90).max(90), lng: z.number().min(-180).max(180) }), c.body);
-    const receipt = await profiles.setLocationReceipt(c.user.id, b.lat, b.lng);
+    const b = parse(z.object({ lat: z.number().min(-90).max(90), lng: z.number().min(-180).max(180), sampledAt:z.number().int().positive().max(Number.MAX_SAFE_INTEGER).optional() }), c.body);
+    const receipt = await profiles.setLocationReceipt(c.user.id, b.lat, b.lng,b.sampledAt);
     if (!receipt) return { ok: true, accepted: false };
     // Клиенту в заявке — только точка, прошедшая проверку скачков
     const active = await orders.gpsBroadcastRecipients(c.user.id,receipt);
@@ -811,7 +811,7 @@ export function createApp(d: Deps) {
       hub.send([o.client_id,o.driver_id], { type: 'performer_location', orderId: o.id, performerId: c.user.id,
         receivedAt: receipt.toISOString(), lat: b.lat, lng: b.lng });
     }
-    return { ok: true };
+    return { ok: true, accepted:true, receivedAt:receipt.toISOString() };
   });
   // Проверка: фото документов и машины
   r.get('/api/performer/documents', true, (c: AuthedCtx) => documents.mine(c.user));

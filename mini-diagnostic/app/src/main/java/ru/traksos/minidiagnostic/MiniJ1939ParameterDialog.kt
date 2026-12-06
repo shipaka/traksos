@@ -46,11 +46,10 @@ internal fun MiniJ1939ParameterDialog(onClose:()->Unit){
         }
     }
     val channels=remember{TruckSystem.values().flatMap{MiniParameterCatalog.graphs(it)}.flatMap{it.channels}.associateBy{it.id}}
-    AlertDialog(onDismissRequest=onClose,title={MiniConnectionDialogTitle("Параметры из CAN-записи")},text={
-        Column(Modifier.heightIn(max=480.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(8.dp)){
+    MiniScrollableDialog("Параметры из CAN-записи",onClose,canClose=true,showConnection=true,spacing=8){
             Text("Офлайн-разбор нормализованной записи одной шины. Не живой сеанс Autocom. Числовые поля не подтверждают точность датчиков или исправность системы.")
             Text("Укажите подтверждённый адрес источника нужного блока (десятичный). Для разных блоков разберите запись отдельно. Не определяйте ЭБУ только по адресу.")
-            OutlinedTextField(source,{if(it.length<=3 && it.all{c->c in '0'..'9'}){source=it;result=null}},label={Text("SA 0–253")},singleLine=true)
+            OutlinedTextField(source,{if(it.length<=3 && it.all{c->c in '0'..'9'}){source=it;result=null}},label={Text("SA 0–253")},singleLine=true,modifier=Modifier.fillMaxWidth())
             Text("Формат: время в мс, 8 HEX-цифр CAN ID, байты. Пример: 0 0CF00400 FF FF FF 00 32 FF FF FF")
             OutlinedTextField(input,{if(it.length<=16384){input=it;result=null}},label={Text("CAN-кадры")},minLines=3,maxLines=5,modifier=Modifier.fillMaxWidth())
             Button(onClick={result=MiniJ1939ParameterImport.parse(input,source.toIntOrNull()?:-1)},
@@ -90,6 +89,5 @@ internal fun MiniJ1939ParameterDialog(onClose:()->Unit){
                     if(r.rows.size>40)Text("Показаны последние 40 кадров. Исходный текст сохранён на экране.")
                 }
             }
-        }
-    },confirmButton={TextButton(onClick=onClose){Text("Закрыть")}})
+    }
 }
