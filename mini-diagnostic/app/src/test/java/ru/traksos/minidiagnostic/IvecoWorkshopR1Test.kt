@@ -6,7 +6,7 @@ import org.junit.Test
 class IvecoWorkshopR1Test {
     @Test fun preservesAndExtendsIvecoSelection() {
         val models=TruckCatalog.candidates.single{it.maker=="IVECO"}.families
-        assertEquals(91,models.size)
+        assertEquals(92,models.size)
         assertTrue(IvecoWorkshopR1.choices.all{it in models})
         assertTrue(MiniTruckRegistry.observed.single{it.maker=="IVECO"}.families.all{old->models.any{it.equals(old,true)}})
     }
