@@ -24,12 +24,13 @@ export function registerPlannedVisitNegotiationRoutes(r:Router,db:Db,orders:Pick
   r.get(root,parties,async(c:AuthedCtx)=>{
     const seen=new Set<string>();
     for(const [key] of c.query){
-      if(key!=='page'||seen.has(key))throw bad('bad_planned_query','Проверьте параметры списка');
+      if(!['page','side'].includes(key)||seen.has(key))throw bad('bad_planned_query','Проверьте параметры списка');
       seen.add(key);
     }
     const raw=c.query.get('page')??'1';
     if(!/^[1-9][0-9]{0,4}$/.test(raw)||Number(raw)>10000)throw bad('bad_planned_page','Выберите страницу');
     const page=Number(raw);
+    const side=parse(z.enum(['all','owner','performer']),c.query.get('side')??'all');
     // Only participants with current roles and the current fleet ownership.
     // No phone, name, address, request key, private schedule, or vehicle details.
     const rows=await db.query<Row&{side:'owner'|'performer';performer_id:string;service:string}>(`
@@ -43,10 +44,10 @@ export function registerPlannedVisitNegotiationRoutes(r:Router,db:Db,orders:Pick
         and o.owner_id is null and 'client'=any(o.roles) and not ('driver'=any(o.roles))
       join users a on a.id=$1 and a.status='active' and a.deleted_at is null
       where r.order_id is null and r.agreement_version>0 and r.status in ('proposed','selected','cancelled')
-        and ((r.client_id=a.id and a.owner_id is null and 'client'=any(a.roles) and not ('driver'=any(a.roles)))
-          or (r.performer_id=a.id and exists(select 1 from performer_profiles p where p.user_id=a.id
+        and ((($3='all' or $3='owner') and r.client_id=a.id and a.owner_id is null and 'client'=any(a.roles) and not ('driver'=any(a.roles)))
+          or (($3='all' or $3='performer') and r.performer_id=a.id and exists(select 1 from performer_profiles p where p.user_id=a.id
             and p.kind in ('master','tow') and p.kind=any(a.roles))))
-      order by r.starts_at desc,r.id desc limit 31 offset $2`,[c.user.id,(page-1)*30]);
+      order by r.starts_at desc,r.id desc limit 31 offset $2`,[c.user.id,(page-1)*30,side]);
     return {kind:'planned_negotiations',page,pageSize:30,hasMore:rows.length>30,items:rows.slice(0,30).map(row=>({...receipt(row),side:row.side,performerId:row.performer_id,service:row.service}))};
   });
   r.get(root+'/candidates/:id',['client'],(c:AuthedCtx)=>svc.knownCandidates(c.user,parse(id,c.params.id)));
