@@ -10,6 +10,9 @@ internal data class MiniWorkshopParameter(
 )
 internal object MiniModelWorkshopIndex {
     private val systems:Map<String,TruckSystem> = buildMap {
+        put("WEICHAI_OH6_NBR_REFERENCE",TruckSystem.ENGINE)
+        put("SHACMAN_EVM_NBR_REFERENCE",TruckSystem.BODY)
+        put("SHACMAN_PEPS_NBR_REFERENCE",TruckSystem.BODY)
         put("WEICHAI_WISE11_NBR_REFERENCE",TruckSystem.ENGINE)
         put("WEICHAI_WISE11_BOSCH_NBR_REFERENCE",TruckSystem.ENGINE)
         put("SHACMAN_BCM_NBR_REFERENCE",TruckSystem.BODY)
@@ -51,7 +54,7 @@ internal object MiniModelWorkshopIndex {
     // Make-level candidates are not model evidence or an automatic ECU selection.
     fun brandCandidates(maker:String?,families:List<MiniWorkshopFamily> = bundled):Set<String> {
         if(!maker.equals("Shacman",ignoreCase=true))return emptySet()
-        val shared=setOf("WEICHAI_WISE11_NBR_REFERENCE","WEICHAI_WISE11_BOSCH_NBR_REFERENCE","WEICHAI_EDC17","WEICHAI_WISE15C","WEICHAI_WISE10_EXTENDED","WEICHAI_WISE13A_EXTENDED",
+        val shared=setOf("WEICHAI_OH6_NBR_REFERENCE","WEICHAI_WISE11_NBR_REFERENCE","WEICHAI_WISE11_BOSCH_NBR_REFERENCE","WEICHAI_EDC17","WEICHAI_WISE15C","WEICHAI_WISE10_EXTENDED","WEICHAI_WISE13A_EXTENDED",
             "YUCHAI_CE108_REFERENCE","YUCHAI_DELPHI_REFERENCE","YUCHAI_ECI_REFERENCE","FAST_AMT_EXTENDED")
         return families.filter{it.key.startsWith("bulletin:")&&(it.key.removePrefix("bulletin:").let{id->id.startsWith("SHACMAN_")||id in shared})}.map{it.key}.toSet()
     }
