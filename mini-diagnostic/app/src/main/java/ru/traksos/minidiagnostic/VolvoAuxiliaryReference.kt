@@ -117,7 +117,7 @@ internal object VolvoAuxiliaryReference {
         BulletinFamily.VOLVO_MID249_BBM_SECONDARY->249
         else->error("unexpected family")
     }
-    val entries=groups.flatMap{g->g.faults.map{(fmi,condition)->TruckBulletinCode(g.family,"MID ${mid(g.family)} ${g.key} FMI $fmi",g.title+": "+condition,sources.getValue(g.family))}}
+    val entries=groups.flatMap{g->g.faults.map{(fmi,condition)->TruckBulletinCode(g.family,"MID ${mid(g.family)} ${g.key} FMI $fmi",VolvoSafetyReferenceAudit.label(g.family,g.title+": "+condition),sources.getValue(g.family))}}
     private val checks=mapOf(
         "evap" to "Проверить разъём и цепи датчика испарителя, сопоставить температуру с независимым измерением. При DTC компрессор может перейти в циклический резервный режим.",
         "stepper" to "Проверить жгут, разъём, механическое заедание заслонки и соответствие команды положению. Не принуждать заслонку к движению.",
@@ -162,12 +162,7 @@ internal object VolvoAuxiliaryReference {
                 "SID 22"->listOf("Стр. 38: подключённый блок, зажигание включено, штатный адаптер. BSB18–BSB3: 4,5–5,5 В; BSB6–BSB3: 0,5–4,5 В. Это диапазон цепи, не нормальное давление хладагента.")
                 else->emptyList()
             }
-            BulletinFamily.VOLVO_MID185_APM_SECONDARY->listOfNotNull(when(g.key){
-                "PID 70"->if(fmi==0)"Более 10 бар — порог регистрации DTC из вторичной таблицы, не рабочая норма." else null
-                "PPID 55"->if(fmi==10)"Ниже −48 °C или выше +93 °C — порог DTC из вторичной таблицы." else null
-                "PPID 294","PPID 305","PPID 306"->if(fmi==12)"Ниже 4,5 бар при скорости выше 10 км/ч — условие DTC, не допустимое давление движения; не воспроизводить на дороге." else if(g.key=="PPID 305"&&fmi==0)"Выше 14 бар при скорости выше 10 км/ч — условие DTC, не допустимое давление." else null
-                else->null
-            })
+            BulletinFamily.VOLVO_MID185_APM_SECONDARY->listOf(VolvoSafetyReferenceAudit.NOTICE)
             BulletinFamily.VOLVO_MID249_BBM_SECONDARY->listOfNotNull(when(g.key){
                 "PPID 29"->if(fmi==3)"Выше 4,3 В — порог DTC." else "Ниже 0,4 В — порог DTC."
                 "PSID 14"->if(fmi==2)"Вне диапазона 5–95% — условие DTC ШИМ, не универсальный рабочий диапазон." else null

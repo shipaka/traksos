@@ -21,7 +21,10 @@ class VolvoEcsLightingReferenceTest {
         assertNull(TruckBulletinCatalog.lookup(f,"MID 150 SID 10 FMI 5"))
         val h=MiniFullRepairCatalog.bulletin(f,"MID 150 SID 17 FMI 3")!!
         assertFalse(h.originalPageReviewed)
-        assertTrue(h.measurements.any{it.contains("4,5 В")&&it.contains("не рабочий диапазон")})
+        assertEquals(listOf(VolvoSafetyReferenceAudit.NOTICE),h.measurements)
+        val conflict=MiniFullRepairCatalog.bulletin(f,"MID 150 SID 25 FMI 3")!!
+        assertTrue(conflict.location.contains("противоречие"))
+        assertTrue(conflict.checks.any{it.contains("двум разным компонентам")})
         assertTrue(h.checks.any{it.contains("механические опоры")})
         assertNull(h.wiring)
         val l=MiniFullRepairCatalog.bulletin(BulletinFamily.VOLVO_LCM_23078912_NA,"MID 216 PSID 97 FMI 3")!!

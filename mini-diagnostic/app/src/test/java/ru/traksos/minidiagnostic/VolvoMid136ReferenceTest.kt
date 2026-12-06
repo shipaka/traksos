@@ -30,8 +30,8 @@ class VolvoMid136ReferenceTest {
         assertNull(TruckBulletinCatalog.lookup(wheel,"SPN 789 FMI 2"))
         assertNull(TruckBulletinCatalog.lookup(ebs,"MID 136 PSID 30 FMI 3"))
         val sensor=MiniFullRepairCatalog.bulletin(wheel,"MID 136 SID 1 FMI 2")!!
-        assertTrue(sensor.measurements.any{it.contains("1100–1250")&&it.contains("1500–1700")})
+        assertEquals(listOf(VolvoSafetyReferenceAudit.NOTICE),sensor.measurements)
         val pressure=MiniFullRepairCatalog.bulletin(ebs,"MID 136 PSID 30 FMI 1")!!
-        assertTrue(pressure.measurements.any{it.contains("не давление готовности")})
+        assertEquals(listOf(VolvoSafetyReferenceAudit.NOTICE),pressure.measurements)
     }
 }

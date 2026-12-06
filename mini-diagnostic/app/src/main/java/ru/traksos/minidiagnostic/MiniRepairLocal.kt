@@ -23,7 +23,7 @@ internal object MiniRepairLocal {
     }.getOrDefault(false)
     fun key(row:JSONObject)=MiniRepairKey(row.getString("family"),row.getString("format"),row.getString("code"))
     fun find(data:MiniRepairDownloaded?,key:MiniRepairKey?):JSONObject?{
-        if(data==null||key==null||key.format in MiniRepairKey.partial)return null
+        if(data==null||key==null||key.format in MiniRepairKey.partial||VolvoSafetyReferenceAudit.restricted(key.family))return null
         var lo=0;var hi=data.rows.length()-1
         while(lo<=hi){
             val mid=lo+(hi-lo)/2
@@ -35,7 +35,7 @@ internal object MiniRepairLocal {
         return null
     }
     fun help(row:JSONObject):MiniRepairReference?{
-        if(key(row).format in MiniRepairKey.partial)return null
+        if(key(row).format in MiniRepairKey.partial||VolvoSafetyReferenceAudit.restricted(key(row).family))return null
         val h=row.optJSONObject("repair")?:return null
         fun strings(field:String)=h.getJSONArray(field).let{a->List(a.length()){i->a.getString(i)}}
         val m=h.getJSONArray("materials")

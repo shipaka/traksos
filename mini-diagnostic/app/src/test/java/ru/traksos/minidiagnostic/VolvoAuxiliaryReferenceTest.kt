@@ -29,7 +29,7 @@ class VolvoAuxiliaryReferenceTest {
         assertTrue(climate.measurements.any{it.contains("3,37–3,53 кОм")&&it.contains("обесточенного")})
         assertNull(TruckBulletinCatalog.lookup(BulletinFamily.VOLVO_MID146_GROUP87_NA,"MID 146 SID 5 FMI 3"))
         val air=MiniFullRepairCatalog.bulletin(BulletinFamily.VOLVO_MID185_APM_SECONDARY,"MID 185 PPID 305 FMI 12")!!
-        assertTrue(air.measurements.any{it.contains("4,5 бар")&&it.contains("не воспроизводить")})
+        assertEquals(listOf(VolvoSafetyReferenceAudit.NOTICE),air.measurements)
         assertTrue(air.checks.any{it.contains("прекратить эксплуатацию")})
         val event=TruckBulletinCatalog.lookup(BulletinFamily.VOLVO_MID220_TACHO_SECONDARY,"MID 220 PSID 26 FMI 14")!!
         assertTrue(event.description.contains("не отказ"))

@@ -123,7 +123,7 @@ internal object VolvoCabRetarderReference {
         BulletinFamily.VOLVO_MID222_RETARDER_SECONDARY->RECU
         else->error("unexpected family")
     }
-    val entries=groups.flatMap{g->g.faults.map{(fmi,condition)->TruckBulletinCode(g.family,"MID ${mid(g.family)} ${g.key} FMI $fmi",g.title+": "+condition,source(g))}}
+    val entries=groups.flatMap{g->g.faults.map{(fmi,condition)->TruckBulletinCode(g.family,"MID ${mid(g.family)} ${g.key} FMI $fmi",VolvoSafetyReferenceAudit.label(g.family,g.title+": "+condition),source(g))}}
     private val lampThresholds=mapOf(
         "PSID 1" to ("0,1" to "3,1"),
         "PSID 2" to ("0,1" to "3,1"),
@@ -198,13 +198,7 @@ internal object VolvoCabRetarderReference {
                 3->if(g.key=="PSID 20")"Выход выше 26 В" else null
                 else->null
             }
-            BulletinFamily.VOLVO_MID222_RETARDER_SECONDARY->when(g.key){
-                "PID 119"->when(fmi){0->"Сигнал 3,6–4,6 В при указанном условии";3->"Сигнал выше 4,6 В";4->"Сигнал ниже 0,4 В";else->null}
-                "PID 158"->if(fmi==0)"Выше 33 В" else "Ниже 18 В в течение нескольких секунд после пуска"
-                "SID 221"->if(fmi==3)"Выше 5,5 В" else null
-                "PPID 31"->if(fmi==0)"Выше 4,6 бар" else null
-                else->null
-            }
+            BulletinFamily.VOLVO_MID222_RETARDER_SECONDARY->null
             else->null
         }
         val verified=g.family==BulletinFamily.VOLVO_MID140_GROUP28_NA

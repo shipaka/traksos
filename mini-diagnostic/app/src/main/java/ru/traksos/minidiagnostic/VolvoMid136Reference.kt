@@ -95,7 +95,7 @@ internal object VolvoMid136Reference {
         Group(BulletinFamily.VOLVO_MID136_EBS_ACU,"PSID 208","Связь J1939: ECS MID 150",mapOf(2 to "Недостоверные сообщения ECS.",9 to "Нет сообщений ECS."),"network"),
         Group(BulletinFamily.VOLVO_MID136_EBS_ACU,"PSID 210","Связь J1939: LCM MID 216",mapOf(9 to "Нет сообщений освещения."),"network")
     )
-    val entries=groups.flatMap{g->g.faults.map{(fmi,condition)->TruckBulletinCode(g.family,"MID 136 ${g.key} FMI $fmi",g.title+": "+condition,SOURCE)}}
+    val entries=groups.flatMap{g->g.faults.map{(fmi,condition)->TruckBulletinCode(g.family,"MID 136 ${g.key} FMI $fmi",VolvoSafetyReferenceAudit.label(g.family,g.title+": "+condition),SOURCE)}}
     private const val safe="Тормозная система критична для безопасности. При красном STOP, низком давлении, ухудшении торможения или неподтверждённой работоспособности прекратить эксплуатацию, безопасно остановить и организовать ремонт/эвакуацию. Не проводить дорожные тесты с неисправными тормозами."
     private val checks=mapOf(
         "wheel" to "Сверить канал оси по схеме, проверить состояние шины, импульсного кольца и ступицы. Проверить разъём и изолированную цепь датчика; сравнить колёсные сигналы на оборудованном стенде.",
@@ -121,19 +121,6 @@ internal object VolvoMid136Reference {
     fun lookup(row:TruckBulletinCode):MiniRepairReference? {
         val g=groups.singleOrNull{g->g.family==row.family&&g.faults.keys.any{row.code=="MID 136 ${g.key} FMI $it"}}?:return null
         val fmi=row.code.substringAfterLast(" ").toInt()
-        val values=when {
-            g.kind=="wheel" -> listOf("Вторичный источник: для указанного пассивного датчика ABS 1100–1250 Ом, для указанного EBS 1500–1700 Ом. Это разные исполнения; измерять отсоединённый датчик только после сверки номера и заводской нормы.",
-                "В таблице для этих датчиков приведён предельный зазор 0,7 мм. Не применять к другому датчику/ступице без подтверждения.")
-            g.key=="SID 251"&&g.family==BulletinFamily.VOLVO_MID136_ABS_ACU -> listOf("Из таблицы ABS: свыше 32 В более 5 с — условие DTC, не рабочая норма.")
-            g.key=="SID 221" -> listOf(if(fmi==3)"Свыше 5,2 В — условие DTC в таблице." else "Ниже 4,8 В — условие DTC в таблице.")
-            g.key=="PSID 22" -> listOfNotNull(when(fmi){1->"Менее 17,5 В — порог DTC.";2->"Более 36 В — порог DTC.";3->"Более 32 В — порог DTC.";4->"Менее 18 В — порог DTC.";else->null})
-            g.key=="PSID 119"&&fmi in 2..4 -> listOf("Для цепи датчиков ESP в этой таблице: выход за 8,3/14,5 В — диагностический порог, не допустимый диапазон питания.")
-            g.key=="PSID 30" -> listOf("5,4 бар — порог сообщения о низком давлении в указанном источнике; не давление готовности к движению.")
-            g.key=="PSID 28" -> listOf("Менее 20% остатка — условие из таблицы, не допустимый предел эксплуатации; физический минимум по изготовителю тормозов.")
-            g.kind=="wear"&&g.key.startsWith("SID ")&&fmi==10 -> listOf("Различие показаний более 20% — условие DTC, не измеренная толщина.")
-            g.key=="SID 76"&&fmi==12 -> listOf("Источник приводит свободный ход 4–8 мм для описанного клапана. Не регулировать без подтверждения номера и процедуры.")
-            else->emptyList()
-        }
         val context=when(g.kind){
             "wheel"->if(fmi in listOf(1,2,7,9,10,11,13))"Начать с механики и согласования скоростей, затем электрическая проверка." else "Начать с разъёма и сигнальной цепи; не заменять модулятор по одному коду."
             "mod"->if(fmi in listOf(0,1,7,8,14))"Сначала проверить пневматику и фактическую работу тормоза." else "Сначала проверить электрическую цепь, затем установленную ревизию модулятора."
@@ -141,7 +128,7 @@ internal object VolvoMid136Reference {
         }
         return MiniRepairReference(g.family.title+". "+g.family.scope,g.title,
             listOf(safe,"Зафиксировать автомобиль, исключить движение; работы с пневматикой и тормозами — специалистом. Сверить номер блока и схему по VIN.",context,checks.getValue(g.kind),"Не заменять компонент до локализации причины; после ремонта подтвердить работу на стенде."),
-            values+listOf("Числа из вторичной таблицы не подтверждены оригинальной документацией для установленной ревизии. Распиновку, допуски и номера деталей сверить отдельно."),
+            listOf(VolvoSafetyReferenceAudit.NOTICE),
             null,listOf(MiniRepairMaterial("ACU: таблица MID 136, раздел "+g.key,SOURCE)),false)
     }
 }
