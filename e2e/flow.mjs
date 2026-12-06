@@ -185,9 +185,25 @@ await shot(a, '01c-admin-verify');
 await a.getByRole('button', { name: 'Одобрить' }).click();
 await a.getByText('Очередь пуста').waitFor();
 await m.goto(BASE + '/#/work');
-const availabilitySwitch = m.getByRole('switch', { name: 'Принимать новые заявки' });
-await availabilitySwitch.waitFor({ timeout: 10000 });
-if (await availabilitySwitch.getAttribute('aria-checked') !== 'true') await availabilitySwitch.click();
+// The approved mobile workspace uses explicit presence choices, not a binary switch.
+const availability = m.locator('.performer-mobile-availability');
+const statusButton = availability.getByRole('button', { name: /^Статус ·/ });
+await statusButton.waitFor({ timeout: 10000 });
+await statusButton.click();
+const onlineChoice = availability.getByRole('button', { name: 'На линии', exact: true });
+await onlineChoice.waitFor();
+if (await onlineChoice.getAttribute('aria-pressed') !== 'true') {
+  const saved = m.waitForResponse(response =>
+    response.request().method() === 'POST' &&
+    new URL(response.url()).pathname === '/api/performer/line');
+  await onlineChoice.click();
+  const response = await saved;
+  if (!response.ok()) throw new Error('Performer availability was not accepted: HTTP ' + response.status());
+  await statusButton.getByText('Статус · На линии', { exact: true }).waitFor();
+} else {
+  await statusButton.click();
+}
+await statusButton.getByText('Статус · На линии', { exact: true }).waitFor();
 await m.getByRole('searchbox', { name: /Поиск по своим заявкам/ }).waitFor();
 await m.getByText(/Геолокация включена/).waitFor();
 await assertDashboardTheme(m, 'master');
