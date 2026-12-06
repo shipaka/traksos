@@ -154,6 +154,28 @@ internal object ScaniaRepairCards {
         (BulletinFamily.SCANIA_CCS_ACC_R11 to "CCS/ACC 24") to Detail(listOf("Для перечисленных кнопок более 2 мин суммарного нажатия — условие записи."),null),
         (BulletinFamily.SCANIA_AHS_CTS_R11 to "AHS/CTS 17") to Detail(listOf("Условие записи: более 2 мин."),null),
         (BulletinFamily.SCANIA_AHS_CTS_R11 to "AHS/CTS 19") to Detail(listOf("Условие записи: 5 с после команды включения."),null)
+,
+        (BulletinFamily.SCANIA_AHS_ATA_R12 to "AHS/ATA 104") to Detail(listOf("Контрольное напряжение — напряжение батареи минус 1 В по описанию проверки."),"Контакт 2 разъёма отопителя относительно массы, со стороны жгута."),
+        (BulletinFamily.SCANIA_AHS_ATA_R12 to "AHS/ATA 110") to Detail(listOf("Выше 30 В на проверяемой цепи — основание проверить генератор."),"Контакты 1 и 9 разъёма отопителя со стороны жгута."),
+        (BulletinFamily.SCANIA_AHS_ATA_R12 to "AHS/ATA 111") to Detail(listOf("Ниже 20 В — условие DTC; измерение у блока должно соответствовать напряжению батареи."),"Контакты 1 и 9 разъёма отопителя со стороны жгута."),
+        (BulletinFamily.SCANIA_AHS_ATA_R12 to "AHS/ATA 112") to Detail(listOf("Порог: выше 120 °C у ATA 1 или 150 °C у ATA 2."),null),
+        (BulletinFamily.SCANIA_AHS_ATA_R12 to "AHS/ATA 113") to Detail(listOf("Порог: выше 280 °C у ATA 1 или 290 °C у ATA 2."),null),
+        (BulletinFamily.SCANIA_AHS_ATA_R12 to "AHS/ATA 120") to Detail(listOf("Свеча рассчитана на 18 В; прямое питание 24 В запрещено.", "Сопротивление отключённой цепи 2 ± 0,2 Ом."),"Разъём B блока: контакты 1 и 2; сверить схему."),
+        (BulletinFamily.SCANIA_AHS_ATA_R12 to "AHS/ATA 121") to Detail(listOf("Свеча рассчитана на 18 В; прямое питание 24 В запрещено.", "Сопротивление отключённой цепи 2 ± 0,2 Ом."),"Разъём B блока: контакты 1 и 2; сверить схему."),
+        (BulletinFamily.SCANIA_AHS_ATA_R12 to "AHS/ATA 131") to Detail(listOf("Мотор рассчитан на 18 В; прямое питание 24 В запрещено.", "Сопротивление отключённой цепи около 4 Ом."),"Разъём A блока: контакты 1 и 2."),
+        (BulletinFamily.SCANIA_AHS_ATA_R12 to "AHS/ATA 132") to Detail(listOf("Мотор рассчитан на 18 В; прямое питание 24 В запрещено.", "Сопротивление отключённой цепи около 4 Ом."),"Разъём A блока: контакты 1 и 2."),
+        (BulletinFamily.SCANIA_AHS_ATA_R12 to "AHS/ATA 133") to Detail(listOf("Сопротивление отключённой цепи около 4 Ом."),"Разъём A блока: контакты 1 и 2."),
+        (BulletinFamily.SCANIA_AHS_ATA_R12 to "AHS/ATA 147") to Detail(listOf("Сопротивление 36 ± 1,8 Ом."),"Контакты 1 и 2 разъёма V41."),
+        (BulletinFamily.SCANIA_AHS_ATA_R12 to "AHS/ATA 148") to Detail(listOf("Сопротивление 36 ± 1,8 Ом."),"Контакты 1 и 2 разъёма V41."),
+        (BulletinFamily.SCANIA_AHS_ATA_R12 to "AHS/ATA 151") to Detail(listOf("После 4 мин продувки: выше 60 °C ATA 1 или 70 °C ATA 2 — условие записи."),null),
+        (BulletinFamily.SCANIA_AHS_ATA_R12 to "AHS/ATA 152") to Detail(listOf("Сопротивление отключённой свечи 2 ± 0,2 Ом."),"Разъём B блока: контакты 1 и 2; сверить схему."),
+        (BulletinFamily.SCANIA_AHS_ATA_R12 to "AHS/ATA 153") to Detail(listOf("Условие записи по температуре: выше 90 °C.", "Сопротивление отключённой свечи 2 ± 0,2 Ом."),"Разъём B блока: контакты 1 и 2; сверить схему."),
+        (BulletinFamily.SCANIA_AHS_ATA_R12 to "AHS/ATA 154") to Detail(listOf("Условие записи по температуре: выше 90 °C.", "Сопротивление отключённой свечи 2 ± 0,2 Ом."),"Разъём B блока: контакты 1 и 2; сверить схему."),
+        (BulletinFamily.SCANIA_AHS_ATA_R12 to "AHS/ATA 155") to Detail(listOf("Условие записи по температуре: выше 90 °C ATA 1 или 85 °C ATA 2.", "Сопротивление отключённой свечи 2 ± 0,2 Ом."),"Разъём B блока: контакты 1 и 2; сверить схему."),
+        (BulletinFamily.SCANIA_AHS_ATA_R12 to "AHS/ATA 156") to Detail(listOf("Условие записи по температуре: выше 95 °C ATA 1 или 80 °C ATA 2.", "Сопротивление отключённой свечи 2 ± 0,2 Ом."),"Разъём B блока: контакты 1 и 2; сверить схему."),
+        (BulletinFamily.SCANIA_ICL2_R12 to "ICL 513") to Detail(listOf("Выше 2 А при включении — условие DTC; суммарная нагрузка свыше 1,5 А указана как возможная причина."),null),
+        (BulletinFamily.SCANIA_ICL2_R12 to "ICL 529") to Detail(listOf("Высокий ток при команде 0% — условие записи."),null),
+        (BulletinFamily.SCANIA_ICL2_R12 to "ICL 592") to Detail(listOf("Нажатие дольше 60 с — условие записи."),null)
     )
     fun structuredCount()=details.size
     fun structuredKeys()=details.keys.toSet()
