@@ -17,10 +17,7 @@ internal object MercedesWis2012Repair {
     )
     private val cpcDoc=MiniRepairMaterial("CPC A3/A3a: устройство и расположение",BASE+"gf3035w4105h")
     private val tcmDoc=MiniRepairMaterial("TCM A5: устройство, расположение и X1/X2",BASE+"gf2621w3002h")
-    private val wiringWabco=MiniRepairMaterial("Схема PowerShift 3 · Wabco, с 01.06.2019",BASE+"pe2621w2101f")
-    private val wiringFesto=MiniRepairMaterial("Схема PowerShift 3 · Festo, с 01.06.2019",BASE+"pe2621w2101fa")
-    private val earlierWabco=MiniRepairMaterial("Схема PowerShift 3 · ранняя Wabco",BASE+"pe2621w2101sta")
-    private val earlierFesto=MiniRepairMaterial("Схема PowerShift 3 · ранняя Festo",BASE+"pe2621w2101stb")
+    private val wiringDocuments=MercedesPowershiftComponentReference.circuits.map{it.material}
     private val cpcNames=mapOf("B44" to "датчик педали акселератора","B47" to "выключатель уровня ОЖ","B48" to "датчик воздушного фильтра","B87" to "датчик давления ОЖ (B3H)","B28" to "датчик хода сцепления (G5H)","B29" to "обороты промежуточного вала (G5H)","B79" to "температура масла КПП (G5H)","Y36" to "клапан делителя (G5H)","Y37" to "клапан помощи переключения (G5H)","Y53" to "клапан давления ОЖ (B3H)","S23" to "правый многофункциональный рычаг","A54" to "нижние жалюзи радиатора (M7K)","A55" to "верхние жалюзи радиатора (M7K)","G2" to "генератор","S24" to "переключатель делителя","S28" to "выключатель нейтрали","S29" to "выключатель заднего хода","S27" to "выключатель стоп-сигнала")
     private fun token(text:String,id:String)=Regex("(?<![A-Z0-9])"+Regex.escape(id)+"(?![A-Z0-9])").containsMatchIn(text)
     fun reference(row:TruckBulletinCode):MiniRepairReference? {
@@ -35,7 +32,7 @@ internal object MercedesWis2012Repair {
         var wiring:String?=null
         if(tcm){
             checks+="Зафиксировать автомобиль, исключить самопроизвольное переключение. Не работать под неподпёртой машиной; не разбирать пневмосистему под давлением."
-            links+=listOf(tcmDoc,wiringWabco,wiringFesto,earlierWabco,earlierFesto)
+            links+=listOf(tcmDoc)+wiringDocuments
             wiring="У A5 X1 подключается к автомобилю, X2 — к трансмиссии. Выбрать схему по VIN, Wabco/Festo, дате и исполнению. Пины, цвета и допуски не перенесены."
             found.forEach { c->checks+=c.check;measurements+=c.signal;links+=MiniRepairMaterial(c.label,BASE+c.doc) }
             if(d.contains("Y900")){
@@ -65,6 +62,7 @@ internal object MercedesWis2012Repair {
         if(checks.size<=2)checks+="Проверить соответствующий компонент, связанные ошибки, конфигурацию и фактические данные; не менять блок по одному коду."
         if(measurements.isEmpty())measurements+="Числовые допуски и метод измерения требуют актуальной VIN-специфичной WIS."
         val place=(found.map{it.label+": "+it.location}+names).joinToString("\n").ifBlank{if(tcm)"A5 / соответствующий узел трансмиссии" else "A3 / соответствующий компонент"}
-        return MiniRepairReference(if(tcm)tcmScope else cpcScope,place,checks,measurements,wiring,links.distinctBy{it.url},false)
+        val card=MiniRepairReference(if(tcm)tcmScope else cpcScope,place,checks,measurements,wiring,links.distinctBy{it.url},false)
+        return if(tcm)MercedesPowershiftComponentReference.supplement(row,card) else card
     }
 }

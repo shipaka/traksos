@@ -4,7 +4,7 @@ import org.junit.Test
 class MercedesWis2012ReferenceTest {
     @Test fun exactFamiliesAndExport(){
         val rows=MercedesWis2012Reference.entries
-        assertEquals(389,rows.size)
+        assertEquals(395,rows.size)
         assertEquals(rows.size,rows.distinctBy{it.family to it.code}.size)
         assertNull(TruckBulletinCatalog.lookup(BulletinFamily.MB_WIS_TCM_2012,"0FF4F3"))
         assertNull(TruckBulletinCatalog.lookup(BulletinFamily.MB_WIS_TCM_2012,"26F3EFF"))
