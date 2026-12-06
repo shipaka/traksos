@@ -116,7 +116,7 @@ internal fun MiniModelWorkshopDialog(kind:VehicleKind,maker:String?,model:String
                         OutlinedTextField(exactCode,{exactCode=it.take(64);onlyLinked=false;resetFamily()},label={Text("Точный код: EMS 135, E004, 3/2")},singleLine=true,modifier=Modifier.fillMaxWidth())
                         if(exactCode.isNotBlank()){
                             val hits=remember(exactCode,ecuPart,system,families){ScaniaWorkshopScope.candidates(exactCode,ecuPart,system,families)}
-                            Text("Точных совпадений по указанным фильтрам: "+hits.size)
+                            Text("Точных совпадений по номеру, коду и системе (до дополнительных фильтров): "+hits.size)
                             if(hits.size>1)Text("Несколько вариантов. Выберите семейство только после сверки ЭБУ и ПО.")
                         }
                         if(ecuPart.isNotBlank()||exactCode.isNotBlank())TextButton(onClick={ecuPart="";exactCode="";resetFamily()}){Text("Сбросить номер и код")}
