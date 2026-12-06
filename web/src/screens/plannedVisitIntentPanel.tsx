@@ -3,15 +3,16 @@ import {get,post} from '../api.ts';
 import {SERVICES} from '../dict.ts';
 import {Loading} from '../ui.tsx';
 import {usePrivateRead} from './privateRead20261124.ts';
+import {PlannedCandidatePicker} from './plannedVisitNegotiationPanel.tsx';
 import {checkDecision,checkPage,checkReceipt,checkVehicles,labels,supported,utc,type Filter,type Item,type Page,type Vehicle} from './plannedVisitIntentValidation.ts';
 
 const root='/api/planned-visits/intents';
 const fmt=new Intl.DateTimeFormat('ru-RU',{timeZone:'Europe/Moscow',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
 type Decision={id:string;version:number;allow:boolean};
-export function PlannedVisitIntentPanel(props:{userId:string;owner:boolean}){
+export function PlannedVisitIntentPanel(props:{userId:string;owner:boolean;onNegotiated?:()=>void}){
   return <ScopedPanel key={props.userId+':'+String(props.owner)} {...props}/>;
 }
-function ScopedPanel({userId,owner}:{userId:string;owner:boolean}){
+function ScopedPanel({userId,owner,onNegotiated}:{userId:string;owner:boolean;onNegotiated?:()=>void}){
   const [filter,setFilter]=useState<Filter>('all'),[page,setPage]=useState(1);
   const cars=usePrivateRead<Vehicle[]>(async()=>checkVehicles(await get('/api/vehicles')),'planned-cars:'+userId);
   const list=usePrivateRead<Page>(async()=>checkPage(await get<Page>(root+'?status='+filter+'&page='+page),page,filter),'planned:'+userId+':'+filter+':'+page);
@@ -90,6 +91,7 @@ function ScopedPanel({userId,owner}:{userId:string;owner:boolean}){
         <span>{fmt.format(new Date(item.starts_at))} — {fmt.format(new Date(item.ends_at))} МСК</span>
         <span>{labels[item.status]}</span>
         {item.requested_start_passed&&<span className="note">Желаемое начало уже наступило</span>}
+        {owner&&onNegotiated&&item.status==='owner_allowed'&&!item.requested_start_passed&&<PlannedCandidatePicker userId={userId} intentId={item.id} onSent={()=>{onNegotiated();void list.reload();}}/>}
         {owner&&item.status==='awaiting_owner'&&<div className="row" style={{flexWrap:'wrap'}}>
           <button type="button" className="btn" disabled={busy||pending||!!decision||!online||item.requested_start_passed} onClick={()=>void decide(item,true)}>Разрешить планирование</button>
           <button type="button" className="btn ghost" disabled={busy||pending||!!decision||!online} onClick={()=>void decide(item,false)}>Отклонить</button>
