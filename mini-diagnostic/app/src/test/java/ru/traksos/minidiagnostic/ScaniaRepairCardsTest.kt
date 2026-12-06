@@ -1,0 +1,46 @@
+package ru.traksos.minidiagnostic
+
+import org.junit.Assert.*
+import org.junit.Test
+
+class ScaniaRepairCardsTest {
+    @Test fun allScaniaRowsRetainExactSourceAndChecks(){
+        val rows=TruckBulletinCatalog.entries.filter{it.family.name.startsWith("SCANIA_")}
+        assertEquals(540,rows.size)
+        assertEquals(93,ScaniaRepairCards.structuredCount())
+        assertTrue(ScaniaRepairCards.structuredKeys().all{(family,code)->TruckBulletinCatalog.lookup(family,code)!=null})
+        rows.forEach{row->
+            val card=MiniFullRepairCatalog.bulletin(row.family,row.code)!!
+            assertTrue(card.checks.contains(row.description))
+            assertTrue(card.materials.any{it.url==row.source})
+            assertFalse(card.originalPageReviewed)
+        }
+    }
+    @Test fun identicalCodesDoNotTransferValuesOrPins(){
+        val optic=MiniFullRepairCatalog.bulletin(BulletinFamily.SCANIA_OPTICRUISE_1995,"E004")!!
+        val ems=MiniFullRepairCatalog.bulletin(BulletinFamily.SCANIA_EMS_S6,"E004")!!
+        assertTrue(optic.measurements.any{it.contains("+24 В")})
+        assertTrue(optic.wiring!!.contains("36"))
+        assertTrue(ems.measurements.isEmpty())
+        assertNull(ems.wiring)
+        val rail=MiniFullRepairCatalog.bulletin(BulletinFamily.SCANIA_EMS_RAIL_REF,"EMS 135")!!
+        val supply=MiniFullRepairCatalog.bulletin(BulletinFamily.SCANIA_EMS_SUPPLY_REF,"EMS 135")!!
+        assertTrue(rail.measurements.isEmpty())
+        assertTrue(supply.measurements.any{it.contains("7 с")})
+        assertNull(MiniFullRepairCatalog.bulletin(BulletinFamily.SCANIA_EMS_RAIL_REF,"135"))
+    }
+    @Test fun exactMeasurementsAndFormatReachSnapshotBridge(){
+        val row=TruckReferenceExport.rows().single{it.family=="bulletin:SCANIA_EBS2_BLINK"&&it.code=="3/2"}
+        val card=MiniRepairSnapshotBridge.forRow(row)!!
+        assertTrue(card.measurements.any{it.contains("4,55–5,45 В")})
+        assertTrue(card.wiring!!.contains("B-2/B-3"))
+        assertNull(MiniRepairSnapshotBridge.forRow(row.copy(format="spn_fmi")))
+        val wheel=MiniFullRepairCatalog.bulletin(BulletinFamily.SCANIA_EBS2_BLINK,"7/1")!!
+        assertTrue(wheel.measurements.any{it.contains("950–1930 Ом")})
+        assertNull(wheel.wiring)
+        val sensor=MiniFullRepairCatalog.bulletin(BulletinFamily.SCANIA_SMS_6_REF,"SMS 261")!!
+        assertTrue(sensor.measurements.any{it.contains("не нормой")||it.contains("не норм")})
+        val pde=MiniFullRepairCatalog.bulletin(BulletinFamily.SCANIA_EMS_PDE_R6,"EMS 50178")!!
+        assertTrue(pde.measurements.any{it.contains("0,4–0,6 Ом")})
+    }
+}
