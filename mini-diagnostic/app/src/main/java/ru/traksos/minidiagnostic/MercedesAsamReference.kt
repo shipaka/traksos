@@ -25,8 +25,14 @@ internal object MercedesAsamReference {
         return pins.filter{p->
             val address=p.connector+"/"+p.pin
             val full=p.connector+"."+p.cavities+"/"+p.pin
-            tokens.all{t->if(t.all{it.isDigit()})p.pin.toString()==t else
-                address.contains(t,true)||full.contains(t,true)||p.purpose.contains(t,true)}
+            tokens.all{t->
+                when{
+                    t.all{it.isDigit()} -> p.pin.toString()==t
+                    t.matches(Regex("(?i)X[0-9]+(?:\\.[0-9]+)?(?:/[0-9]+)?")) ->
+                        p.connector.equals(t,true)||address.equals(t,true)||full.equals(t,true)
+                    else -> p.purpose.contains(t,true)
+                }
+            }
         }
     }
     val pins=listOf(
