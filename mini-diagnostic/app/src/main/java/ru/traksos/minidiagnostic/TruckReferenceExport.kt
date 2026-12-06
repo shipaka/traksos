@@ -12,6 +12,13 @@ object TruckReferenceExport {
                 BulletinFamily.DAF_XF105_AUTOCOM_VDO,
                 BulletinFamily.DAF_XF105_AUTOCOM_STONERIDGE,
                 BulletinFamily.DAF_XF105_AUTOCOM_VIC3 -> "observed_autocom_report_code"
+                BulletinFamily.SCANIA_EMS_RAIL_REF,
+                BulletinFamily.SCANIA_EMS_SUPPLY_REF,
+                BulletinFamily.SCANIA_EMS_2098_AIR_REF,
+                BulletinFamily.SCANIA_EMS_2089_AIR_REF,
+                BulletinFamily.SCANIA_SMS_6_REF,
+                BulletinFamily.SCANIA_SMS_3_REF,
+                BulletinFamily.SCANIA_ICL_LEGACY_REF,
                 BulletinFamily.SCANIA_OPTICRUISE_1995,
                 BulletinFamily.SCANIA_GMS_1548413,
                 BulletinFamily.SCANIA_RET_1548413,
