@@ -6,6 +6,11 @@ data class TruckReferenceExportRow(val family: String, val format: String, val c
 
 object TruckReferenceExport {
     fun bulletinFormat(family:BulletinFamily):String = when(family) {
+                BulletinFamily.VOLVO_FH4_2014_AUTOCOM_EMS,
+                BulletinFamily.VOLVO_FH4_2014_AUTOCOM_VMCU,
+                BulletinFamily.VOLVO_FH4_2014_AUTOCOM_CIOM,
+                BulletinFamily.VOLVO_FH4_2014_AUTOCOM_RCIOM,
+                BulletinFamily.VOLVO_FH4_2014_AUTOCOM_TGW,
                 BulletinFamily.DAF_XF105_AUTOCOM_ENGINE,
                 BulletinFamily.DAF_XF105_AUTOCOM_EBS,
                 BulletinFamily.DAF_XF105_AUTOCOM_CDS3,
