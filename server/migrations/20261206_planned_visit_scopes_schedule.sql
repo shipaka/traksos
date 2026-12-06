@@ -23,13 +23,9 @@ CREATE INDEX planned_order_schedules_activation_idx ON planned_order_schedules(a
 -- Validate the final state of the future checkout transaction, not its
 -- intermediate insert order. The reservation's exclusion constraint remains
 -- the single hard guard against overlapping confirmed capacity.
-CREATE FUNCTION check_planned_order_schedule(p_order_id uuid) RETURNS void
-LANGUAGE plpgsql AS $$
-BEGIN
-  IF NOT EXISTS (SELECT 1 FROM orders WHERE id=p_order_id AND status='scheduled') THEN
-    RETURN;
-  END IF;
-  IF NOT EXISTS (
+CREATE FUNCTION planned_order_schedule_matches(p_order_id uuid) RETURNS boolean
+LANGUAGE sql STABLE AS $
+  SELECT EXISTS (
     SELECT 1 FROM orders o
     JOIN planned_order_schedules s ON s.order_id=o.id
     JOIN performer_time_reservations r ON r.id=s.reservation_id AND r.order_id=o.id
@@ -38,7 +34,7 @@ BEGIN
     JOIN planned_reservation_estimates est ON est.id=sc.estimate_id AND est.reservation_id=r.id
       AND est.reservation_version=sc.reservation_version
     JOIN planned_order_intents i ON i.id=r.planned_intent_id
-    WHERE o.id=p_order_id AND NOT o.is_sos AND o.performer_id=r.performer_id
+    WHERE o.id=p_order_id AND o.status='scheduled' AND NOT o.is_sos AND o.performer_id=r.performer_id
       AND o.client_id=r.client_id AND o.client_id=i.owner_id AND o.vehicle_id=i.vehicle_id
       AND o.created_by=i.created_by AND o.service=i.service
       AND i.status='owner_allowed' AND i.decided_by=o.client_id
@@ -68,7 +64,14 @@ BEGIN
       AND s.work_starts_at=(est.snapshot->>'startsAt')::timestamptz
       AND o.dispatch_started_at IS NULL AND o.accepted_at IS NULL
       AND NOT EXISTS (SELECT 1 FROM order_dispatch d WHERE d.order_id=o.id)
-  ) THEN
+  );
+$;
+
+CREATE FUNCTION check_planned_order_schedule(p_order_id uuid) RETURNS void
+LANGUAGE plpgsql AS $
+BEGIN
+  IF EXISTS (SELECT 1 FROM orders WHERE id=p_order_id AND status='scheduled')
+    AND NOT planned_order_schedule_matches(p_order_id) THEN
     RAISE EXCEPTION 'scheduled order requires exact reviewed scope, price and confirmed buffered reservation'
       USING ERRCODE='23514',CONSTRAINT='planned_order_schedule_exact';
   END IF;
