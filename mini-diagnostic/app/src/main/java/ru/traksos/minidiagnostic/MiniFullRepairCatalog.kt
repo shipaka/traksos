@@ -18,6 +18,7 @@ internal object MiniFullRepairCatalog {
     fun bulletin(family:BulletinFamily,code:String):MiniRepairReference? {
         if(TruckReferenceExport.bulletinFormat(family)=="observed_autocom_report_code")return null
         val row=TruckBulletinCatalog.lookup(family,code)?:return null
+        if(family.name.startsWith("SCANIA_"))return ScaniaRepairCards.forCode(family,row.code)
         return MiniRepairOrientation.reference(family.title+". "+family.scope,
             row.description.substringBefore(":"),row.description,row.source)
     }
