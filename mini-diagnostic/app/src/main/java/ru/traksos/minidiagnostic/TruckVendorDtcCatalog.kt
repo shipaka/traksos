@@ -27,7 +27,7 @@ enum class TruckVendorFamily(val title: String, val source: String, val scope: S
         "TRTS0980 EN-US, 07.2024-A; отдельное семейство КПП. Описание уровня FC, не установленная причина. Коды только Gen2 не включены до уточнения ревизии."),
     EATON_ENDURANT_XD("Eaton Cummins Endurant XD — TRTS0960",
         "https://productinfo.serviceranger4.com/books/TRTS0960/lang/en-us/section/TS0960FCIndex",
-        "TRTS0960 EN-US, 11.2026-B, индекс; только подтверждённое Endurant XD. Не переносить на HD; описание уровня FC."),
+        "TRTS0960 EN-US, 12.2026-A, индекс; только подтверждённое Endurant XD. Не переносить на HD; описание уровня FC."),
     EATON_ENDURANT_HD("Eaton Cummins Endurant HD — TRTS0950",
         "https://productinfo.serviceranger4.com/books/TRTS0950/lang/en-us/section/TS0950FCIndex",
         "TRTS0950 EN-US, 11.2026-B, индекс; только подтверждённое Endurant HD. Описание уровня FC, не точная причина. Не переносить на XD, UltraShift или Fuller."),

@@ -4,7 +4,7 @@ import org.junit.Test
 class TruckVendorDtcCatalogTest {
     @Test fun exactKeysAreUniqueAndSourced() {
         val rows=TruckVendorDtcCatalog.entries
-        assertEquals(2071,rows.size)
+        assertEquals(2073,rows.size)
         assertEquals(rows.size,rows.map { listOf(it.family,it.spn,it.fmi,it.sid) }.distinct().size)
         assertTrue(rows.all { it.family.source.startsWith("https://") })
     }
@@ -100,8 +100,8 @@ class TruckVendorDtcCatalogTest {
         val xd=TruckVendorFamily.EATON_ENDURANT_XD
         val hd=TruckVendorFamily.EATON_ENDURANT_HD
         val rows=c.entries.filter { it.family==xd }
-        assertEquals(875,rows.size)
-        assertEquals(142,rows.map { it.description.substringBefore(":") }.distinct().size)
+        assertEquals(877,rows.size)
+        assertEquals(143,rows.map { it.description.substringBefore(":") }.distinct().size)
         assertNotNull(c.lookup(xd,33,31,null))
         assertNull(c.lookup(hd,33,31,null))
         assertNull(c.lookup(xd,33,18,null))
@@ -110,6 +110,10 @@ class TruckVendorDtcCatalogTest {
         assertNotNull(c.lookup(xd,629,31,null))
         assertNull(c.lookup(xd,629,12,null))
         assertNull(c.lookup(xd,629,31,254))
+        assertTrue(c.lookup(xd,5052,7,null)!!.description.startsWith("FC 949:"))
+        assertTrue(c.lookup(xd,5052,14,null)!!.description.startsWith("FC 949:"))
+        assertTrue(c.lookup(xd,5052,0,null)!!.description.startsWith("FC 345:"))
+        assertNull(c.lookup(xd,5052,3,null))
         assertFalse(TruckCatalog.liveReadAllowed())
     }
     @Test fun ecasRequiresOriginalSid() {
