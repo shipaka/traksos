@@ -342,15 +342,14 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     // Restore only navigation and catalogue labels. Transport, confirmation dialogs,
     // recording state and permissions remain owned by their current controllers.
     LaunchedEffect(Unit){
-        if(maker==null){makerName=null;family=null}
-        else if(family !in maker.families)family=null
-        if(trailerMaker==null){trailerMakerName=null;trailerModel=null}
-        else if(trailerModel !in trailerMaker.models)trailerModel=null
-        if(tab==MiniMobileTab.DIAGNOSTICS &&
-            step in listOf(MiniMobileStep.SYSTEM,MiniMobileStep.FUNCTIONS,MiniMobileStep.DETAIL) &&
-            !MiniMobileFlow.canSelectSystem(kind,maker,family)){
-            step=MiniMobileStep.VEHICLE;system=TruckSystem.UNKNOWN;vehicleAlias=""
-        }
+        if(maker==null)makerName=null
+        val validFamily=MiniWorkspacePreferences.restoredLabel(family,maker?.families.orEmpty())
+        if(validFamily!=family){family=validFamily;vehicleAlias=""}
+        if(maker==null||family==null)vehicleAlias=""
+        if(trailerMaker==null)trailerMakerName=null
+        trailerModel=MiniWorkspacePreferences.restoredLabel(trailerModel,trailerMaker?.models.orEmpty())
+        val validStep=MiniWorkspacePreferences.restoredStep(step,MiniMobileFlow.canSelectSystem(kind,maker,family))
+        if(validStep!=step){step=validStep;system=TruckSystem.UNKNOWN;vehicleAlias=""}
     }
     val supportState=mapOf("tab" to tab.name,"step" to step.name,
         "adapter" to (adapterKind?.name ?: "NONE"),"bluetooth" to bluetoothHealth.name,
