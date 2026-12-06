@@ -1,0 +1,31 @@
+package ru.traksos.minidiagnostic
+
+import org.junit.Assert.*
+import org.junit.Test
+
+class AutocomConnectionReportTest {
+    @Test fun distinguishesUnavailableEmptyAndAbsentCache(){
+        assertEquals(AutocomSppCache.UNKNOWN,AutocomConnectionReport.cache(null))
+        assertEquals(AutocomSppCache.EMPTY,AutocomConnectionReport.cache(emptyList()))
+        assertEquals(AutocomSppCache.ABSENT,AutocomConnectionReport.cache(listOf("00001800-0000-1000-8000-00805f9b34fb")))
+        assertEquals(AutocomSppCache.PRESENT,AutocomConnectionReport.cache(listOf("00001101-0000-1000-8000-00805F9B34FB")))
+    }
+    @Test fun unknownDeviceTypeIsNotClassic(){
+        assertEquals(AutocomDeviceType.UNKNOWN,AutocomConnectionReport.type(null))
+        assertEquals(AutocomDeviceType.UNKNOWN,AutocomConnectionReport.type(99))
+        assertEquals(AutocomDeviceType.CLASSIC,AutocomConnectionReport.type(1))
+        assertEquals(AutocomDeviceType.LE,AutocomConnectionReport.type(2))
+        assertEquals(AutocomDeviceType.DUAL,AutocomConnectionReport.type(3))
+    }
+    @Test fun cachedSppDoesNotImplyLiveConnection(){
+        val r=AutocomConnectionReport.render(MiniBluetoothHealth.READY,MiniSppPhase.IDLE,true,true,
+            AutocomDeviceType.DUAL,AutocomSppCache.PRESENT,null,99,-1)
+        assertTrue(r.contains("SPP в кеше UUID: PRESENT"))
+        assertTrue(r.contains("Состояние владельца SPP: IDLE"))
+        assertTrue(r.contains("NOT_OBSERVED"))
+        assertTrue(r.contains("переподключения: 3"))
+        assertTrue(r.contains("Локальных сеансов: 0"))
+        assertTrue(r.contains("Связь с ЭБУ: не подтверждена"))
+        assertFalse(r.contains("00001101"))
+    }
+}
