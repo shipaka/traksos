@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {checkAction,checkCandidates,checkNegotiationPage,selectionSpan,localMoscow} from '../../web/src/screens/plannedVisitNegotiationValidation.ts';
 const id='00000000-0000-4000-8000-000000000001',intentId='00000000-0000-4000-8000-000000000002',performerId='00000000-0000-4000-8000-000000000003';
 const startsAt='2099-12-07T08:00:00.000Z',endsAt='2099-12-07T10:00:00.000Z';
-const row={kind:'planned_negotiation',id,intentId,status:'selected',version:2,startsAt,endsAt,requestedStartsAt:startsAt,requestedEndsAt:endsAt,bookingConfirmed:false,orderCreated:false};
+const row={kind:'planned_negotiation',id,intentId,performerId,status:'selected',version:2,startsAt,endsAt,requestedStartsAt:startsAt,requestedEndsAt:endsAt,bookingConfirmed:false,orderCreated:false};
 const page={kind:'planned_negotiations',page:1,pageSize:30,hasMore:false,items:[{...row,side:'owner',performerId,service:'diag'}]};
 const candidate={id:performerId,name:'Мастер',kind:'master',favorite:true};
 const list={kind:'planned_known_candidates',intentId,items:[candidate],truncated:false,availabilityVerified:false};
@@ -20,7 +20,7 @@ test('candidate list is tied to intent and never claims verified availability',(
   assert.throws(()=>checkCandidates({...list,items:[candidate,candidate]},intentId));
 });
 test('selection accepts exact revision and exact UTC interval only',()=>{
-  const expected={id,intentId,version:1,status:'selected' as const,startsAt,endsAt};
+  const expected={id,intentId,performerId,version:1,status:'selected' as const,startsAt,endsAt};
   assert.equal(checkAction(row,expected).version,2);
   assert.throws(()=>checkAction({...row,version:3},expected));
   assert.throws(()=>checkAction({...row,startsAt:'2099-12-07T09:00:00.000Z'},expected));
