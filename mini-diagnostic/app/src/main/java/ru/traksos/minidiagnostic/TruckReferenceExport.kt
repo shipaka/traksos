@@ -44,6 +44,7 @@ object TruckReferenceExport {
                 BulletinFamily.MB_MP4_CGW, BulletinFamily.MB_MP4_CLCS -> "manufacturer_display_hex"
                 BulletinFamily.MB_GSII_TEACH_930_934,
                 BulletinFamily.MB_PLD_SKN_1996,
+                BulletinFamily.MB_BS_ATEGO2_REFERENCE,
                 BulletinFamily.MB_LEGACY_ABS,
                 BulletinFamily.MB_LEGACY_INS,
                 BulletinFamily.MB_LEGACY_HZR,

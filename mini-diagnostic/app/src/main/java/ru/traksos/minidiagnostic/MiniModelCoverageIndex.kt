@@ -29,7 +29,8 @@ internal object MiniModelCoverageIndex {
                 BulletinFamily.entries.filter{it.name.startsWith("RENAULT_PREMIUM_")&&it.name.endsWith("_OBS")}.map{bulletin(it,true)}
             maker=="Mercedes-Benz" && model in listOf("Actros","Axor","Atego","Actros 1","Actros 2","Actros 3","Axor 1","Axor 2","Atego 1","Atego 2") ->
                 BulletinFamily.entries.filter { it.name.startsWith("MB_LEGACY_") }.map { bulletin(it) } +
-                    if(model=="Actros") BulletinFamily.entries.filter { (it.name.startsWith("MB_MP4_") || it.name.startsWith("MB_WIS_") || it==BulletinFamily.MB_GSII_TEACH_930_934) }.map { bulletin(it) } else emptyList()
+                    (if(model=="Actros") BulletinFamily.entries.filter { (it.name.startsWith("MB_MP4_") || it.name.startsWith("MB_WIS_") || it==BulletinFamily.MB_GSII_TEACH_930_934) }.map { bulletin(it) } else emptyList()) +
+                    (if(model=="Atego 2") listOf(bulletin(BulletinFamily.MB_BS_ATEGO2_REFERENCE)) else emptyList())
             maker=="Mercedes-Benz" && model=="Actros 4" ->
                 BulletinFamily.entries.filter { it.name.startsWith("MB_MP4_") || it.name.startsWith("MB_WIS_") }.map { bulletin(it) }
             maker=="Mercedes-Benz" && model in listOf("Arocs","Antos") ->
