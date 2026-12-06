@@ -218,6 +218,7 @@ test('planned visit course separates intent, estimated capacity and financial co
     assert.match(teaching,/не гарантирует свободный интервал/);
     assert.match(teaching,/не создаёт заказ/);
     assert.match(teaching,/реальная оплата недоступна/);
+    assert.match(teaching,/истечение планового интервала не доказывает выполнение или возврат денег/);
   }
   for(const role of ['service','insurer','inspection','courier','moderator','admin'] as const)
     assert.equal(allowedScenario(role,'planned-visit-precheckout'),null);
