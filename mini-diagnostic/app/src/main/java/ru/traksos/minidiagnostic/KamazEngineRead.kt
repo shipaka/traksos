@@ -79,7 +79,7 @@ fun KamazEngineReadDialog(onRawCapture: () -> Unit, onClose: () -> Unit) {
                     val output = "Ручной импорт. Статус активности и источник не подтверждены.\n" +
                         result.codes.joinToString("\n\n") { code ->
                             KamazEngineReport.describe(code) + if (m240Confirmed) {
-                                KamazM240Reference.lookup(code.spn, code.fmi)?.let { "\nМ240: " + it.pCode + " — " + it.label + " (справочник, стр. " + it.page + ")" } ?: "\nМ240: нет проверенного соответствия в текущей выборке"
+                                KamazM240Reference.lookup(code.spn, code.fmi)?.let { "\nМ240: " + KamazM240Reference.format(it) } ?: "\nМ240: нет проверенного соответствия в текущей выборке"
                             } else ""
                         } +
                         "\nНепринятых строк: " + result.rejectedLines
