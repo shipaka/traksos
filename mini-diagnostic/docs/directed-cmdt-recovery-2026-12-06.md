@@ -1,0 +1,3 @@
+# Directed CMDT recovery — 2026-12-06
+
+Reconcile the useful CTS hold/retransmission subset from #387 into the existing shared TruckJ1939Directed observer. Preserve address isolation, current 32-session/2000 ms observation bounds and EOMA checks. Holds require zero grant and no outstanding credit. Retransmissions require explicit grant at completed block boundaries, no forward gaps, byte-identical data, and at most two retransmission grants. Conflicts and incomplete exchanges remain incomplete. No second decoder, no transmission, no normative timer or hardware compatibility claim. Five regression tests added; CI pending. #387 remains open for remaining scope review.

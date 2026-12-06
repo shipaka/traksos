@@ -195,16 +195,21 @@ export class ProfilesService {
   onUnavailable?: (userId: string) => Promise<void>;
 
   async setLocation(userId: string, lat: number, lng: number): Promise<boolean> {
+    return (await this.setLocationReceipt(userId,lat,lng)) !== null;
+  }
+
+  /** Timestamp of the committed accepted sample, not the later broadcast time. */
+  async setLocationReceipt(userId: string, lat: number, lng: number): Promise<Date|null> {
     return this.db.tx(async q => {
       // Lock the previous point to prevent simultaneous updates from bypassing
       // the jump filter. Server receive time, not client clock, is authoritative.
       const previous = await q.one<any>(
         'select lat,lng,location_at from performer_profiles where user_id=$1 for update', [userId]);
-      if (!previous) return false;
+      if (!previous) return null;
       const now = new Date();
       const prior = previous.lat == null || previous.lng == null || !previous.location_at
         ? null : { lat: Number(previous.lat), lng: Number(previous.lng), at: previous.location_at };
-      if (!plausibleGpsStep(prior, { lat, lng }, now)) return false;
+      if (!plausibleGpsStep(prior, { lat, lng }, now)) return null;
       await q.query('update performer_profiles set lat=$2,lng=$3,location_at=$4 where user_id=$1',
         [userId, lat, lng, now]);
       // Persist only while a job is in progress. Keep an order-scoped audit
@@ -220,7 +225,7 @@ export class ProfilesService {
             where s.order_id=o.id and s.performer_id=$1 and s.accepted=true
               and s.received_at > $4::timestamptz - interval '10 seconds'
           )`, [userId, lat, lng, now]);
-      return true;
+      return now;
     });
   }
 

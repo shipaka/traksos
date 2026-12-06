@@ -281,3 +281,20 @@ test('garage trailer course separates live scope, recommendation and historical 
   for(const role of ['master','tow','service','insurer','inspection','courier','moderator','admin'] as const)
     assert.equal(allowedScenario(role,'garage-trailer-scope'),null);
 });
+
+
+test('active GPS privacy course distinguishes current assignment, stale position and payment',()=>{
+  for(const role of ['owner','driver','master','tow'] as const){
+    const item=allowedScenario(role,'active-order-gps-privacy');
+    assert.ok(item);
+    assert.equal(item.steps.length,3);
+    const teaching=item.steps.map(x=>x.situation+' '+x.why+' '+x.choices.map(c=>c.feedback).join(' ')).join(' ');
+    assert.match(teaching,/больше двух минут/);
+    assert.match(teaching,/не запускает оплату/);
+    assert.match(teaching,/прежнего мастера через историю не раскрываются/);
+    assert.match(teaching,/повторно проверяет права доступа/);
+    assert.equal(item.link,'/help');
+  }
+  for(const role of ['service','insurer','inspection','courier','moderator','admin'] as const)
+    assert.equal(allowedScenario(role,'active-order-gps-privacy'),null);
+});

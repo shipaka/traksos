@@ -874,14 +874,13 @@ export function createApp(d: Deps) {
   });
   r.post('/api/performer/location', performerRoles, async (c: AuthedCtx) => {
     const b = parse(z.object({ lat: z.number().min(-90).max(90), lng: z.number().min(-180).max(180) }), c.body);
-    const accepted = await profiles.setLocation(c.user.id, b.lat, b.lng);
-    if (!accepted) return { ok: true, accepted: false };
+    const receipt = await profiles.setLocationReceipt(c.user.id, b.lat, b.lng);
+    if (!receipt) return { ok: true, accepted: false };
     // Клиенту в заявке — только точка, прошедшая проверку скачков
-    const active = await d.db.query<{ id: string }>(
-      `select id from orders where performer_id=$1 and status in ('accepted','en_route')`, [c.user.id]);
+    const active = await orders.gpsBroadcastRecipients(c.user.id,receipt);
     for (const o of active) {
-      const recipients = await orders.customerRecipientsForOrder(o.id);
-      hub.send(recipients, { type: 'performer_location', orderId: o.id, lat: b.lat, lng: b.lng });
+      hub.send([o.client_id,o.driver_id], { type: 'performer_location', orderId: o.id, performerId: c.user.id,
+        receivedAt: receipt.toISOString(), lat: b.lat, lng: b.lng });
     }
     return { ok: true };
   });
@@ -2068,6 +2067,8 @@ export function createApp(d: Deps) {
     if (url.pathname.startsWith('/api/me/mini-') || url.pathname.startsWith('/api/admin/mini-subscriptions') || url.pathname.startsWith('/api/mini/subscription') || url.pathname==='/api/mini/garage' || url.pathname==='/api/mini/trailers' || url.pathname==='/api/mini/orders' || url.pathname.startsWith('/api/mini/private-reports')) cors['cache-control'] = 'no-store';
     if (url.pathname.startsWith('/api/admin/mini-research')) cors['cache-control'] = 'no-store';
     if (url.pathname === '/api/admin/users/primary-insurer-invite') cors['cache-control'] = 'no-store';
+    // Private order details can include an active performer's GPS. Never cache them.
+    if (req.method === 'GET' && /^\/api\/orders\/[^/]+$/.test(url.pathname)) cors['cache-control'] = 'no-store';
     // Only registered route metadata may enter diagnostic storage/logs.
     let diagnosticPath = '/unmatched';
     let diagnosticMethod = 'UNKNOWN';
