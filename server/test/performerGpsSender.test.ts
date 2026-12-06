@@ -88,3 +88,23 @@ test('stationary refresh asks for new fixes only after 30 seconds, without concu
   assert.equal(f.sender.needsRefresh(),true);
   f.sender.stop();assert.equal(f.sender.needsRefresh(),false);
 });
+
+
+test('late invalid GPS callback cannot downgrade an acknowledged fresh position',async()=>{
+  const f=fixture(),p=f.sample();f.sends[0].resolve({ok:true,accepted:true});await p;
+  f.advance(31000);
+  await f.sample({at:1_800_000_000_000});await f.sample({lat:NaN});
+  assert.equal(f.states.at(-1),'ok');assert.equal(f.sends.length,1);
+  f.advance(89001);f.sender.tick();assert.equal(f.states.at(-1),'stale');
+});
+
+test('malformed explicit acceptance and backwards clock cannot confirm fresh GPS',async()=>{
+  const f=fixture();
+  for(const accepted of ['false',0,null,{}]){
+    const p=f.sample();f.sends.at(-1)!.resolve({ok:true,accepted});await p;
+    assert.equal(f.states.at(-1),'rejected');f.advance(30000);
+  }
+  const p=f.sample();f.sends.at(-1)!.resolve({ok:true,accepted:true});await p;
+  assert.equal(f.states.at(-1),'ok');
+  f.advance(-6000);f.sender.tick();assert.equal(f.states.at(-1),'stale');
+});

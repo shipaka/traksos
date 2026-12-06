@@ -34,8 +34,12 @@ export function createPerformerGpsSender(options:SenderOptions) {
     confirmedAt=null;
     show('off');
   }
+  function confirmationFresh(now:number){
+    return confirmedAt!==null&&Number.isFinite(now)&&
+      confirmedAt<=now+5_000&&now-confirmedAt<=120_000;
+  }
   function tick(){
-    if(state==='ok'&&confirmedAt!==null&&options.now()-confirmedAt>120_000)show('stale');
+    if(state==='ok'&&!confirmationFresh(options.now()))show('stale');
   }
   // A stationary device need not trigger another watchPosition callback.
   // Ask for a NEW fix only when no recent send attempt is outstanding.
@@ -48,7 +52,9 @@ export function createPerformerGpsSender(options:SenderOptions) {
     const now=options.now();
     if(!validMapPoint(point)||!Number.isSafeInteger(point.at)||point.at<=0||
       point.at>now+5_000||now-point.at>30_000){
-      if(state!=='sending')show('stale');
+      // A late cached/error fix does not invalidate a different, still-fresh
+      // point already acknowledged by the server.
+      if(state!=='sending'&&!(state==='ok'&&confirmationFresh(now)))show('stale');
       return;
     }
     if(pending||point.at<=lastSample||now-lastAttempt<30_000)return;
@@ -61,11 +67,11 @@ export function createPerformerGpsSender(options:SenderOptions) {
       const answer=await options.send({lat:point.lat,lng:point.lng,sampledAt:point.at},request.signal);
       if(!alive()||pending!==request||request.signal.aborted)return;
       const response=answer as {ok?:unknown;accepted?:unknown}|null;
-      if(response?.ok!==true||response.accepted===false){
+      if(response?.ok!==true||(response.accepted!==undefined&&response.accepted!==true)){
         confirmedAt=null;show('rejected');return;
       }
       confirmedAt=point.at;
-      show(options.now()-point.at>120_000?'stale':'ok');
+      show(confirmationFresh(options.now())?'ok':'stale');
     }catch{
       if(alive()&&pending===request&&!request.signal.aborted){confirmedAt=null;show('network');}
     }finally{
