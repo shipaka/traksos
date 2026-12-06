@@ -104,6 +104,13 @@ test('pilot negotiates exact revisions without booking, charging or exposing oth
     assert.deepEqual(ok(await t.api('POST',scopePath+'/decision',decision,master.token)),accepted);
     assert.equal((await t.api('POST',scopePath+'/decision',{...decision,accept:false},master.token)).status,409);
     assert.equal(ok(await t.api('GET',readScope,undefined,owner.token)).decision,'accepted');
+    await t.app.plannedVisitMaintenance!.tick();
+    const scopeAlerts=await t.db.query<{event_type:string;outcome:string}>(`select e.event_type,a.outcome from performer_reservation_alerts a
+      join performer_time_reservation_events e on e.id=a.event_id
+      where a.reservation_id=$1 and e.event_type in ('planned_scope_shared','planned_scope_accepted') order by e.id`,[proposed.id]);
+    assert.deepEqual(scopeAlerts,[{event_type:'planned_scope_shared',outcome:'obsolete'},{event_type:'planned_scope_accepted',outcome:'stored'}]);
+    const notice=await t.db.query<{body:string;data:unknown}>("select body,data from notifications where kind='reservation' and data->>'reservationId'=$1",[proposed.id]);
+    assert.ok(!JSON.stringify(notice).includes(share.description));assert.ok(!JSON.stringify(notice).includes(site.address));
     assert.equal((await t.api('POST',root+'/'+proposed.id+'/confirm',{version:2},owner.token)).status,404);
     assert.equal(await t.app.orders.hasUpcomingReservation(t.db,master.id),false);
     const cancel={version:2,reason:'Выезд больше не требуется'};
