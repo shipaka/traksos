@@ -40,6 +40,7 @@ import java.util.UUID
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.launch
 
 // SPP transport probe. Explicit identity or isolated metadata mode only; no ECU commands.
 @SuppressLint("MissingPermission")
@@ -316,7 +317,13 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     var connectionDetails by remember { mutableStateOf(false) }
     var connectionSnapshot by remember { mutableStateOf<String?>(null) }
     var foreground by remember { mutableStateOf(true) }
-    var journalCount by remember { mutableStateOf(journal.count()) }
+    var journalCount by remember { mutableStateOf(0) }
+    var journalRevision by remember { mutableLongStateOf(0L) }
+    val journalScope = rememberCoroutineScope()
+    LaunchedEffect(journal, journalRevision) {
+        val count = withContext(Dispatchers.IO) { runCatching { journal.count() }.getOrNull() }
+        if (count != null) journalCount = count
+    }
     var journalMessage by remember { mutableStateOf("") }
     var journalExporting by remember { mutableStateOf(false) }
     var journalClearConfirm by remember { mutableStateOf(false) }
@@ -443,7 +450,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     fun cancelProbe(preserveRetry:Boolean=false) {
         if(!preserveRetry)reconnect=MiniReconnectPolicy()
         sppOpened=false
-        val saved=if(lastMode=="link")MiniSppSessionOwner.stop(context,"CANCELLED") else probe.stop(); journalCount=journal.count(); journalMessage=if(saved) "Отменённый сеанс сохранён" else "Ошибка записи журнала"; benchState=benchState.cancel(); busy=false
+        val saved=if(lastMode=="link")MiniSppSessionOwner.stop(context,"CANCELLED") else probe.stop(); journalRevision++; journalMessage=if(saved) "Отменённый сеанс сохранён" else "Ошибка записи журнала"; benchState=benchState.cancel(); busy=false
         lastReport = status + "\nПроверка отменена. Сокет закрыт."
         status = lastReport
     }
@@ -451,7 +458,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         reconnect=MiniReconnectPolicy()
         sppOpened=false
         val saved=MiniSppSessionOwner.stop(context,reason)
-        journalCount=journal.count()
+        journalRevision++
         journalMessage=if(saved) "Сеанс сохранён" else "Ошибка записи журнала"
         benchState=benchState.select(benchState.adapter)
         status="Bluetooth отключён"
@@ -483,7 +490,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             }) { reply ->
             val next = benchState.complete(token, MiniAdapterKind.AUTOCOM, reply)
             if (next != benchState) {
-                benchState = next; status = reply.message; lastReport = reply.message; sppOpened=mode=="link" && reply.outcome==MiniBenchOutcome.SPP_CONNECTED; busy = false; journalCount=journal.count()
+                benchState = next; status = reply.message; lastReport = reply.message; sppOpened=mode=="link" && reply.outcome==MiniBenchOutcome.SPP_CONNECTED; busy = false; journalRevision++
                 if(mode=="link" && reply.outcome==MiniBenchOutcome.SPP_CONNECTED && tab==MiniMobileTab.DIAGNOSTICS && step==MiniMobileStep.ADAPTER){
                     diagnosticArea=MiniDiagnosticArea.GENERAL
                     step=MiniMobileStep.VEHICLE
@@ -509,7 +516,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 selected=s.device;busy=false;sppOpened=true;status=s.message;lastReport=s.message
                 if(benchState.phase!=MiniBenchPhase.RUNNING)benchState=benchState.begin()
                 benchState=benchState.complete(benchState.epoch,MiniAdapterKind.AUTOCOM,MiniBenchResult(MiniBenchOutcome.SPP_CONNECTED,s.message))
-                journalCount=journal.count();reconnect=MiniReconnectPolicy()
+                journalRevision++;reconnect=MiniReconnectPolicy()
                 if(tab==MiniMobileTab.DIAGNOSTICS&&step==MiniMobileStep.ADAPTER){diagnosticArea=MiniDiagnosticArea.GENERAL;step=MiniMobileStep.VEHICLE}
             }
             MiniSppPhase.FAILED -> {
@@ -517,12 +524,12 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 busy=false;sppOpened=false;status=s.message;lastReport=s.message
                 if(benchState.phase!=MiniBenchPhase.RUNNING)benchState=benchState.begin()
                 benchState=benchState.complete(benchState.epoch,MiniAdapterKind.AUTOCOM,MiniBenchResult(MiniBenchOutcome.FAILED,s.message))
-                journalCount=journal.count()
+                journalRevision++
                 if(!s.message.startsWith("Не удалось начать локальный журнал"))reconnect=reconnect.afterFailure(SystemClock.elapsedRealtime())
             }
             MiniSppPhase.IDLE -> if(s.generation>0L){
                 busy=false;sppOpened=false;reconnect=MiniReconnectPolicy()
-                benchState=benchState.select(benchState.adapter);status=s.message;lastReport=s.message;journalCount=journal.count()
+                benchState=benchState.select(benchState.adapter);status=s.message;lastReport=s.message;journalRevision++
             }
         }
     }
@@ -626,7 +633,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 OutlinedButton(onClick={
                     adapterPicker=false
                     if(adapterKind!=option){
-                        MiniSppSessionOwner.stop(context,"ADAPTER_CHANGED");probe.stop("ADAPTER_CHANGED");journalCount=journal.count();reconnect=MiniReconnectPolicy();sppOpened=false;selected=null;devices=emptyList()
+                        MiniSppSessionOwner.stop(context,"ADAPTER_CHANGED");probe.stop("ADAPTER_CHANGED");journalRevision++;reconnect=MiniReconnectPolicy();sppOpened=false;selected=null;devices=emptyList()
                         manualSelection=false;savedAddress=null;manualPicker=false;status="Соединение не проверено"
                         ownBenchOpen=false;benchOpen=false;listenConfirm=false;metadataConfirm=false;identityConfirm=false
                         savedAdapter=option;benchState=benchState.select(option)
@@ -677,7 +684,14 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         confirmButton={TextButton(onClick={connectionDetails=false;demo=false;tab=MiniMobileTab.DIAGNOSTICS;step=MiniMobileStep.ADAPTER},
             enabled=!busy && !parameterRecording && benchState.phase!=MiniBenchPhase.RUNNING){Text("К подключению")}},
         dismissButton={TextButton(onClick={connectionDetails=false}){Text("Закрыть")}})
-    if(journalClearConfirm) AlertDialog(onDismissRequest={journalClearConfirm=false},title={MiniConnectionDialogTitle("Удалить журнал Autocom?")},text={Text("Все локальные записи будут удалены. Сначала сохраните файл, если он ещё нужен.")},confirmButton={TextButton(onClick={journalClearConfirm=false; val ok=runCatching{journal.clear()}.getOrDefault(false); journalCount=journal.count();journalMessage=if(ok) "Журнал очищен" else "Не удалось удалить все записи"}){Text("Удалить")}},dismissButton={TextButton(onClick={journalClearConfirm=false}){Text("Отмена")}})
+    if(journalClearConfirm) AlertDialog(onDismissRequest={journalClearConfirm=false},title={MiniConnectionDialogTitle("Удалить журнал Autocom?")},text={Text("Все локальные записи будут удалены. Сначала сохраните файл, если он ещё нужен.")},confirmButton={TextButton(onClick={journalClearConfirm=false; journalExporting=true; reconnect=MiniReconnectPolicy()
+        journalScope.launch {
+            try {
+                val ok=withContext(Dispatchers.IO){runCatching{journal.clear()}.getOrDefault(false)}
+                journalRevision++
+                journalMessage=if(ok) "Журнал очищен" else "Не удалось удалить все записи"
+            } finally { journalExporting=false }
+        }}){Text("Удалить")}},dismissButton={TextButton(onClick={journalClearConfirm=false}){Text("Отмена")}})
     if (kamazReferenceOpen) KamazModelReferenceDialog(family.orEmpty()) { kamazReferenceOpen=false }
     if(modelWorkshopOpen) MiniModelWorkshopDialog(kind,
         if(kind==VehicleKind.TRUCK)maker?.maker else trailerMaker?.maker,
@@ -919,7 +933,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 val deviceType=AutocomConnectionReport.type(if(allowed())runCatching{d?.type}.getOrNull() else null)
                 val cache=AutocomConnectionReport.cache(if(allowed())runCatching{d?.uuids?.map{it.uuid.toString()}}.getOrNull() else null)
                 connectionSnapshot=AutocomConnectionReport.render(currentHealth(),MiniSppSessionOwner.state.value.phase,
-                    d!=null,manualSelection,deviceType,cache,benchState.result?.outcome,reconnect.attempt,journal.count())
+                    d!=null,manualSelection,deviceType,cache,benchState.result?.outcome,reconnect.attempt,journalCount)
             },enabled=!busy,modifier=Modifier.fillMaxWidth()){Text("Отчёт о соединении (без идентификаторов)")}
             OutlinedButton(onClick={identityConfirm=true},enabled=selected?.let{CdpAdapterDiscovery.hint(runCatching{it.name}.getOrNull())!=CdpFamilyHint.UNKNOWN}==true&&!busy&&allowed(),modifier=Modifier.fillMaxWidth()){Text("Определить модель и прошивку CDP+ (эксперимент)")}
             OutlinedButton(onClick = { metadataConfirm = true },
