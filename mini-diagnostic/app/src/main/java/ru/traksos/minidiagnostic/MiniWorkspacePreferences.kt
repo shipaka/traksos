@@ -12,5 +12,19 @@ internal object MiniWorkspacePreferences {
         if(raw.length>1024)return defaults(system).filter{it in allowed}.toSet()
         return raw.split(',').filter{it in allowed}.distinct().take(6).toSet()
     }
+    fun restoredLabel(value:String?,allowed:List<String>):String? =
+        value?.takeIf{it in allowed}
+
+    fun restoredStep(step:MiniMobileStep,vehicleValid:Boolean):MiniMobileStep =
+        if(!vehicleValid && step in listOf(MiniMobileStep.SYSTEM,MiniMobileStep.FUNCTIONS,MiniMobileStep.DETAIL))
+            MiniMobileStep.VEHICLE else step
+
+    // A saved choice is only a preference. It must resolve uniquely in the
+    // current paired-device list, and cannot authorize a connection.
+    fun manualDeviceIndex(address:String?,paired:List<String?>):Int? {
+        if(address.isNullOrBlank())return null
+        return paired.indices.filter{paired[it]==address}.singleOrNull()
+    }
+
     fun duration(seconds:Int):Int=seconds.coerceIn(1,60)
 }
