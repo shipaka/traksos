@@ -17,6 +17,7 @@ internal object MercedesWis2012Repair {
     )
     private val cpcDoc=MiniRepairMaterial("CPC A3/A3a: устройство и расположение",BASE+"gf3035w4105h")
     private val tcmDoc=MiniRepairMaterial("TCM A5: устройство, расположение и X1/X2",BASE+"gf2621w3002h")
+    private val tcmPhoto=MiniRepairMaterial("WIS GF26.21-W-3002H · фото A5/Y900 на 715.371, W26.00-1033-11","https://asesor.kaufmann.cl/uploads/multimedium/name/20570/MANUAL_CODIGOS_DE_FALLA_AROCS_EURO_5.pdf#page=26")
     private val wiringDocuments=MercedesPowershiftComponentReference.circuits.map{it.material}
     private val cpcNames=mapOf("B44" to "датчик педали акселератора","B47" to "выключатель уровня ОЖ","B48" to "датчик воздушного фильтра","B87" to "датчик давления ОЖ (B3H)","B28" to "датчик хода сцепления (G5H)","B29" to "обороты промежуточного вала (G5H)","B79" to "температура масла КПП (G5H)","Y36" to "клапан делителя (G5H)","Y37" to "клапан помощи переключения (G5H)","Y53" to "клапан давления ОЖ (B3H)","S23" to "правый многофункциональный рычаг","A54" to "нижние жалюзи радиатора (M7K)","A55" to "верхние жалюзи радиатора (M7K)","G2" to "генератор","S24" to "переключатель делителя","S28" to "выключатель нейтрали","S29" to "выключатель заднего хода","S27" to "выключатель стоп-сигнала")
     private fun token(text:String,id:String)=Regex("(?<![A-Z0-9])"+Regex.escape(id)+"(?![A-Z0-9])").containsMatchIn(text)
@@ -32,7 +33,7 @@ internal object MercedesWis2012Repair {
         var wiring:String?=null
         if(tcm){
             checks+="Зафиксировать автомобиль, исключить самопроизвольное переключение. Не работать под неподпёртой машиной; не разбирать пневмосистему под давлением."
-            links+=listOf(tcmDoc)+wiringDocuments
+            links+=listOf(tcmDoc,tcmPhoto)+wiringDocuments
             wiring="У A5 X1 подключается к автомобилю, X2 — к трансмиссии. Выбрать схему по VIN, Wabco/Festo, дате и исполнению. Пины, цвета и допуски не перенесены."
             found.forEach { c->checks+=c.check;measurements+=c.signal;links+=MiniRepairMaterial(c.label,BASE+c.doc) }
             if(d.contains("Y900")){

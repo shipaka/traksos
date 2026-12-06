@@ -162,6 +162,7 @@ C7FBE1 C7FBE2|A18 питание: низкое напряжение
         if(d.contains("КЗ")||d.contains("обрыв",true))checks+="После обесточивания и отсоединения по WIS проверить целостность и межпроводные замыкания по подтверждённым контактам."
         return MiniRepairReference(row.family.scope+" Самостоятельная диагностическая ориентация, не заводская карта.",location,checks,values,
             "Разъём, номера контактов и цвета проводов определяются по VIN и установленному EAPU. Не использовать контакты другого поставщика.",
-            listOf(MiniRepairMaterial("WIS · таблица DTC",row.source),MiniRepairMaterial("Truck WIS · схема и нормы по VIN","https://service-info-int.mercedes-benz-trucks.com/eu/en/prd-xwis.html")),false)
+            listOf(MiniRepairMaterial("WIS · таблица DTC",row.source),MiniRepairMaterial("Truck WIS · схема и нормы по VIN","https://service-info-int.mercedes-benz-trucks.com/eu/en/prd-xwis.html"))+
+                (if(haldex)emptyList() else listOf(MiniRepairMaterial("WIS · Knorr Z1I, дополнительная таблица, стр. 56–57 (другая редакция)","https://asesor.kaufmann.cl/uploads/multimedium/name/20570/MANUAL_CODIGOS_DE_FALLA_AROCS_EURO_5.pdf#page=56"))),false)
     }
 }

@@ -77,7 +77,8 @@ internal object MercedesEngineComponentReference {
             BulletinFamily.MB_MP4_MCM->{
                 ids.remove("B44")
                 if(row.code=="7C0202")ids+=setOf("B600","B601")
-                if(row.code in setOf("35040E","35041F"))ids+=setOf("B622","B638")
+                if(row.code in setOf("35040E","35041F","9D000A","9D0010","9D0012","A40002","A70207"))ids+=setOf("B622","B638")
+                if(row.code=="AE0000")ids+="B602"
             }
             BulletinFamily.MB_WIS_CPC_2012->{ids.retainAll(setOf("B44"))}
             else->return emptyList()
