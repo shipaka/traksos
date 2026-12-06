@@ -29,7 +29,7 @@ class VolvoD16RegionalReferenceTest {
     }
     @Test fun modelScopedSources(){
         val rows=VolvoRegionalModelReference.entries
-        assertEquals(40,rows.size)
+        assertEquals(56,rows.size)
         assertEquals(rows.size,rows.map{it.id}.distinct().size)
         val c=TruckFamilyReferenceCatalog
         assertTrue(c.modelReferences("Volvo","VM",TruckSystem.ENGINE).any{it.name=="D8K 360"})
@@ -37,7 +37,7 @@ class VolvoD16RegionalReferenceTest {
         assertTrue(c.modelReferences("Volvo","FH13",TruckSystem.ENGINE).any{it.name.contains("D13K")})
         assertTrue(c.modelReferences("Volvo","VNR Electric",TruckSystem.ENGINE).isEmpty())
         assertFalse(c.modelReferences("Volvo","FH",TruckSystem.ENGINE).any{it.name=="D16K 550/650/750"})
-        assertEquals(46,VolvoModelReference.choices.count{MiniModelCoverageIndex.forTruck("Volvo",it).hasLinkedEvidence})
+        assertEquals(47,VolvoModelReference.choices.count{MiniModelCoverageIndex.forTruck("Volvo",it).hasLinkedEvidence})
         assertFalse(TruckCatalog.liveReadAllowed())
     }
 }
