@@ -64,3 +64,40 @@ test('expired request cannot be allowed even by owner, and failed audit rolls ba
   await assert.rejects(svc.decide(owner,a.id,1,true),code('planned_expired'));
   assert.equal((await svc.decide(owner,a.id,1,false)).status,'rejected');
 });
+
+test('planned inbox is scoped to the live fleet and never claims a confirmed booking',async()=>{
+  const planned={vehicleId:vehicle,service:'diag',startsAt:'2026-12-10T08:00:00Z',endsAt:'2026-12-10T10:00:00Z',requestKey:'planned_inbox_001'};
+  const a=await svc.request(other,planned);
+  const own=await svc.request(owner,{...planned,requestKey:'planned_inbox_002'});
+  const view=await svc.list(owner,'awaiting_owner');
+  assert.equal(view.kind,'planned_intents');
+  assert.equal(view.pageSize,30);
+  assert.ok(view.items.some(row=>row.id===a.id&&!row.submitted_by_me));
+  assert.ok(view.items.some(row=>row.id===own.id&&row.submitted_by_me));
+  const mine=await svc.list(other);
+  assert.deepEqual(mine.items.map(row=>row.id),[a.id]);
+  assert.equal((await svc.list(driver)).items.length,0);
+  assert.ok(!('request_key' in mine.items[0]!));
+  assert.ok(!('order_id' in mine.items[0]!));
+  await svc.decide(owner,a.id,1,true);
+  const allowed=await svc.list(other,'owner_allowed');
+  assert.equal(allowed.items[0]?.status,'owner_allowed');
+  assert.equal(allowed.items[0]?.version,2);
+  assert.equal(allowed.items[0]?.requested_start_passed,false);
+  await assert.rejects(svc.list(owner,'unknown' as any),code('bad_planned_filter'));
+  await assert.rejects(svc.list(owner,'all',0),code('bad_planned_page'));
+  await assert.rejects(svc.list(owner,'all',10001),code('bad_planned_page'));
+  ok(await t.api('POST',`/api/qr/${qr}/join`,{},driver.token));
+  assert.equal((await svc.list(other)).items.length,0);
+  assert.ok((await svc.list(owner)).items.some(row=>row.id===a.id));
+});
+test('planned inbox pages stay bounded and stable when times match',async()=>{
+  const planned={vehicleId:vehicle,service:'diag',startsAt:'2026-12-11T08:00:00Z',endsAt:'2026-12-11T10:00:00Z'};
+  for(let i=0;i<32;i++)await svc.request(owner,{...planned,requestKey:'planned_inbox_page_'+String(i).padStart(3,'0')});
+  const first=await svc.list(owner,'awaiting_owner',1),second=await svc.list(owner,'awaiting_owner',2);
+  assert.equal(first.items.length,30);
+  assert.equal(first.hasMore,true);
+  assert.ok(second.items.length>=2);
+  assert.equal(new Set([...first.items,...second.items].map(row=>row.id)).size,first.items.length+second.items.length);
+  assert.deepEqual((await svc.list(owner,'awaiting_owner',1)).items.map(row=>row.id),first.items.map(row=>row.id));
+});

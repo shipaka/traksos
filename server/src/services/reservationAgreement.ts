@@ -3,6 +3,9 @@ import { bad, conflict, forbidden, notFound } from '../http/router.ts';
 import type { OrdersService } from './orders.ts';
 import type { SettingsService } from './settings.ts';
 import { plannedEstimate, type PlannedEstimateSite, type PlannedEstimateSnapshot } from '../domain/plannedEstimate.ts';
+import {offerLimits} from '../domain/offers.ts';
+import {cappedPct} from '../domain/money.ts';
+import {bufferedVisit,visitPrice,type PlannedBuffers} from '../domain/plannedVisitPrice.ts';
 
 type Span={startsAt:string;endsAt:string};
 type Row={
@@ -40,7 +43,7 @@ function version(value:number){
 function same(a:Date|string|null,b:Date){return a!==null&&new Date(a).getTime()===b.getTime();}
 
 /**
- * Internal draft only: no HTTP routes, no order assignment, no financial
+ * Internal negotiation core: no order assignment, no financial
  * changes. Operates exclusively on managed, unlinked negotiation rows.
  * Future planned-order integration must authorize the real order/vehicle
  * and bind its ID before exposing these operations.
@@ -76,16 +79,16 @@ export class ReservationAgreement {
     await q.query(`insert into performer_reservation_alerts(event_id,reservation_id,user_id,agreement_version)
       values($1::bigint,$2,$3,$4)`,[event.id,row.id,recipient,row.agreement_version]);
   }
-  private async locked<T>(id:string,actor:Actor,side:'client'|'performer'|'either',work:(q:Queryable,row:Row)=>Promise<T>):Promise<T>{
+  private async locked<T>(id:string,actor:Actor,side:'client'|'performer'|'either',work:(q:Queryable,row:Row)=>Promise<T>,linkedOnly=false):Promise<T>{
     identifier(id);identifier(actor.id);
     return this.db.tx(async q=>{
       const pre=await q.one<Row>('select * from performer_time_reservations where id=$1',[id]);
-      if(!pre||pre.agreement_version===0||pre.order_id!==null)throw notFound('Запись не найдена');
+      if(!pre||pre.agreement_version===0||pre.order_id!==null||(linkedOnly&&!pre.planned_intent_id))throw notFound('Запись не найдена');
       if((side==='client'&&actor.id!==pre.client_id)||(side==='performer'&&actor.id!==pre.performer_id)||
         (side==='either'&&actor.id!==pre.client_id&&actor.id!==pre.performer_id))throw forbidden();
       await this.lockProfile(q,pre.performer_id);
       const row=await q.one<Row>('select * from performer_time_reservations where id=$1 for update',[id]);
-      if(!row||row.order_id!==null||row.agreement_version===0||row.performer_id!==pre.performer_id||row.client_id!==pre.client_id)
+      if(!row||row.order_id!==null||row.agreement_version===0||row.performer_id!==pre.performer_id||row.client_id!==pre.client_id||(linkedOnly&&row.planned_intent_id!==pre.planned_intent_id))
         throw conflict('reservation_changed','Обновите запись');
       return work(q,row);
     });
@@ -122,7 +125,36 @@ export class ReservationAgreement {
     if(!p)throw forbidden('Исполнитель не подходит для этой услуги');
     return i;
   }
-  async requestForIntent(actor:Actor,intentId:string,performerId:string,key:string){
+  /** Pilot suggestions are limited to previously used or favorited performers.
+   * This is relationship/specialty matching, not location or capacity evidence. */
+  async knownCandidates(actor:Actor,intentId:string){
+    identifier(actor.id);identifier(intentId);
+    const rows=await this.db.query<{id:string;name:string|null;kind:'master'|'tow';favorite:boolean}>(`
+      with eligible_intent as (
+        select i.* from planned_order_intents i
+        join vehicles v on v.id=i.vehicle_id and v.owner_id=i.owner_id
+        join users o on o.id=i.owner_id and o.status='active' and o.deleted_at is null
+          and o.owner_id is null and 'client'=any(o.roles) and not ('driver'=any(o.roles))
+        where i.id=$2 and i.owner_id=$1 and i.status='owner_allowed' and i.decided_by=$1
+          and i.starts_at>$3
+          and not exists(select 1 from performer_time_reservations r where r.planned_intent_id=i.id)
+          and (i.created_by=o.id or (v.driver_id=i.created_by
+            and coalesce(o.fleet->'allow'->>(case when i.service='tow' then 'tow' else 'repair' end),'true')<>'false'
+            and exists(select 1 from users d where d.id=i.created_by and d.owner_id=o.id
+              and d.status='active' and d.deleted_at is null and 'driver'=any(d.roles))))
+      )
+      select u.id,u.name,p.kind,coalesce(cp.pref='fav',false) as favorite
+      from eligible_intent i join performer_profiles p on p.kind=(case when i.service='tow' then 'tow' else 'master' end)
+        and (p.kind='tow' or i.service=any(p.specialties))
+      join users u on u.id=p.user_id and u.status='active' and u.deleted_at is null and p.kind=any(u.roles)
+      left join client_prefs cp on cp.client_id=i.owner_id and cp.performer_id=u.id
+      where u.id<>i.owner_id and coalesce(cp.pref,'')<>'hide'
+        and not exists(select 1 from performer_blocks b where b.client_id=i.owner_id and b.performer_id=u.id)
+        and (cp.pref='fav' or exists(select 1 from orders x where x.client_id=i.owner_id and x.performer_id=u.id and x.status='completed'))
+      order by favorite desc,u.id limit 31`,[actor.id,intentId,this.now()]);
+    return {kind:'planned_known_candidates' as const,intentId,items:rows.slice(0,30),truncated:rows.length>30,availabilityVerified:false};
+  }
+  async requestForIntent(actor:Actor,intentId:string,performerId:string,key:string,knownOnly=false){
     identifier(actor.id);identifier(intentId);identifier(performerId);
     if(typeof key!=='string'||! /^[A-Za-z0-9_-]{16,100}$/.test(key))
       throw bad('bad_reservation_key','Нужен ключ повторного запроса');
@@ -136,6 +168,11 @@ export class ReservationAgreement {
         if(old.client_id!==actor.id||old.performer_id!==performerId||old.request_key!==key)
           throw conflict('planned_reservation_exists','Для этого обращения уже создано предложение времени');
         return old;
+      }
+      if(knownOnly){
+        const known=await q.one(`select 1 where exists(select 1 from client_prefs where client_id=$1 and performer_id=$2 and pref='fav')
+          or exists(select 1 from orders where client_id=$1 and performer_id=$2 and status='completed')`,[actor.id,performerId]);
+        if(!known)throw forbidden('Выберите специалиста из ранее знакомых или избранных');
       }
       const start=new Date(i.starts_at),end=new Date(i.ends_at);
       this.future(start);
@@ -177,7 +214,7 @@ export class ReservationAgreement {
   }
   // Master's explicit acceptance of the offered interval or counteroffer.
   // A changed interval advances the version, invalidating the client's stale UI.
-  async select(actor:Actor,id:string,expected:number,input:Span){
+  async select(actor:Actor,id:string,expected:number,input:Span,linkedOnly=false){
     version(expected);const [start,end]=span(input);
     return this.locked(id,actor,'performer',async(q,row)=>{
       await this.parties(q,row.client_id,row.performer_id);
@@ -192,7 +229,7 @@ export class ReservationAgreement {
         agreement_version=agreement_version+1 where id=$1 returning *`,[id,start,end,actor.id,this.now()]))!;
       await this.event(q,next,actor.id,'performer_selected',row.status,{startsAt:start,endsAt:end});
       return next;
-    });
+    },linkedOnly);
   }
   /** Preliminary tariff acknowledgment only. It never authorizes a payment,
    * confirms capacity, creates an order or substitutes for current offers.
@@ -214,6 +251,12 @@ export class ReservationAgreement {
     version(expected);
     return this.locked(id,actor,'client',async(q,row)=>{
       const snapshot=await this.estimateContext(q,row,expected,site,settings);
+      // Same revision and identical canonical snapshot share one estimate.
+      // The reservation row is locked by locked(), including concurrent requests.
+      const existing=await q.one<{id:string;snapshot:PlannedEstimateSnapshot;reservation_version:number}>(
+        'select id,snapshot,reservation_version from planned_reservation_estimates where reservation_id=$1 and reservation_version=$2 and owner_id=$3 and snapshot=$4::jsonb order by created_at,id limit 1',
+        [row.id,expected,actor.id,JSON.stringify(snapshot)]);
+      if(existing)return existing;
       const quote=await q.one<{id:string;snapshot:PlannedEstimateSnapshot;reservation_version:number}>(
         `insert into planned_reservation_estimates(reservation_id,reservation_version,owner_id,snapshot)
           values($1,$2,$3,$4::jsonb) returning id,snapshot,reservation_version`,
@@ -238,6 +281,174 @@ export class ReservationAgreement {
       }
       return {id:quoteId,snapshot:current,acknowledged:true,financialConsent:false,orderCreated:false};
     });
+  }
+  /** Check only known platform commitments. No available/guaranteed slot is inferred. */
+  private async plannedCapacity(q:Queryable,row:Row,interval:{startsAt:Date|string;endsAt:Date|string}={startsAt:row.starts_at,endsAt:row.ends_at}){
+    const overlap=!!(await q.one(`select 1 from performer_time_reservations
+      where performer_id=$1 and status='confirmed' and id<>$2
+        and reserved_span && tstzrange($3::timestamptz,$4::timestamptz,'[)') limit 1`,
+      [row.performer_id,row.id,interval.startsAt,interval.endsAt]));
+    const activeJob=await this.orders.busyWith(q,row.performer_id,null);
+    return {overlap,activeJob,availabilityVerified:false,slotReserved:false};
+  }
+  private async sharedEstimate(q:Queryable,row:Row,expected:number,quoteId:string,settings:Pick<SettingsService,'all'>){
+    const quote=await q.one<{snapshot:PlannedEstimateSnapshot;acknowledged_at:Date|null}>(
+      'select snapshot,acknowledged_at from planned_reservation_estimates where id=$1 and reservation_id=$2 and reservation_version=$3 and owner_id=$4 for share',
+      [quoteId,row.id,expected,row.client_id]);
+    if(!quote)throw notFound('Расчёт не найден');
+    if(!quote.acknowledged_at)throw conflict('planned_estimate_unacknowledged','Сначала ознакомьтесь с расчётом');
+    const current=await this.estimateContext(q,row,expected,quote.snapshot.site,settings);
+    const same=await q.one<{same:boolean}>('select $1::jsonb=$2::jsonb as same',[JSON.stringify(current),JSON.stringify(quote.snapshot)]);
+    if(!same?.same)throw conflict('planned_estimate_changed','Тариф изменился — проверьте новый расчёт');
+    return current;
+  }
+  private async scopeView(q:Queryable,row:Row,scope:{id:string;estimate_id:string;description:string;decision:string},snapshot:PlannedEstimateSnapshot){
+    return {kind:'planned_scope' as const,reservationId:row.id,version:row.agreement_version,scopeId:scope.id,
+      quoteId:scope.estimate_id,description:scope.description,decision:scope.decision,snapshot,
+      capacity:await this.plannedCapacity(q,row),financialConsent:false,bookingConfirmed:false,orderCreated:false};
+  }
+  async sharePlannedScope(actor:Actor,id:string,expected:number,quoteId:string,description:string,settings:Pick<SettingsService,'all'>){
+    version(expected);identifier(quoteId);
+    if(typeof description!=='string'||description.trim().length<5||description.trim().length>1000)
+      throw bad('bad_planned_description','Опишите работы от 5 до 1000 символов');
+    const text=description.trim();
+    return this.locked(id,actor,'client',async(q,row)=>{
+      const snapshot=await this.sharedEstimate(q,row,expected,quoteId,settings);
+      const old=await q.one<{id:string;estimate_id:string;description:string;decision:string}>(
+        'select id,estimate_id,description,decision from planned_visit_scopes where reservation_id=$1 and reservation_version=$2',[id,expected]);
+      if(old){
+        if(old.estimate_id!==quoteId||old.description!==text)
+          throw conflict('planned_scope_exists','Условия уже отправлены. Запросите новую версию времени для их изменения');
+        return this.scopeView(q,row,old,snapshot);
+      }
+      const next=await q.one<{id:string;estimate_id:string;description:string;decision:string}>(
+        'insert into planned_visit_scopes(reservation_id,reservation_version,estimate_id,description) values($1,$2,$3,$4) returning id,estimate_id,description,decision',
+        [id,expected,quoteId,text]);
+      if(!next)throw Error('Planned scope was not persisted');
+      // Audit and outbox contain only opaque IDs, not the address or task.
+      await this.event(q,row,actor.id,'planned_scope_shared',row.status,{scopeId:next.id,version:expected});
+      return this.scopeView(q,row,next,snapshot);
+    },true);
+  }
+  async readPlannedScope(actor:Actor,id:string,expected:number,settings:Pick<SettingsService,'all'>){
+    version(expected);
+    return this.locked(id,actor,'either',async(q,row)=>{
+      this.changed(row,expected);
+      if(!row.planned_intent_id||row.status!=='selected')throw conflict('planned_scope_unavailable','Условия доступны только для актуального предложения');
+      await this.parties(q,row.client_id,row.performer_id);
+      await this.intentFor(q,row.planned_intent_id,row.client_id,row.performer_id);
+      this.future(new Date(row.starts_at));
+      const scope=await q.one<{id:string;estimate_id:string;description:string;decision:string}>(
+        'select id,estimate_id,description,decision from planned_visit_scopes where reservation_id=$1 and reservation_version=$2',[id,expected]);
+      if(!scope)return {kind:'planned_scope_empty' as const,reservationId:id,version:expected};
+      const snapshot=await this.sharedEstimate(q,row,expected,scope.estimate_id,settings);
+      return this.scopeView(q,row,scope,snapshot);
+    },true);
+  }
+  async decidePlannedScope(actor:Actor,id:string,expected:number,scopeId:string,accept:boolean,settings:Pick<SettingsService,'all'>){
+    version(expected);identifier(scopeId);
+    if(typeof accept!=='boolean')throw bad('bad_planned_decision','Укажите решение');
+    return this.locked(id,actor,'performer',async(q,row)=>{
+      this.changed(row,expected);
+      const scope=await q.one<{id:string;estimate_id:string;description:string;decision:string}>(
+        'select id,estimate_id,description,decision from planned_visit_scopes where id=$1 and reservation_id=$2 and reservation_version=$3 for update',
+        [scopeId,id,expected]);
+      if(!scope)throw notFound('Условия выезда не найдены');
+      const snapshot=await this.sharedEstimate(q,row,expected,scope.estimate_id,settings);
+      const decision=accept?'accepted':'declined';
+      if(scope.decision===decision)return this.scopeView(q,row,scope,snapshot);
+      if(scope.decision!=='pending')throw conflict('planned_scope_decided','Решение уже сохранено. Нужна новая версия предложения');
+      if(accept){
+        const capacity=await this.plannedCapacity(q,row);
+        if(capacity.overlap||capacity.activeJob)
+          throw conflict('planned_capacity_conflict','Есть подтверждённое пересечение или незавершённый выезд. Предложите другое время после проверки');
+      }
+      await q.query('update planned_visit_scopes set decision=$2,decided_at=$3,decided_by=$4 where id=$1',
+        [scope.id,decision,this.now(),actor.id]);
+      await this.event(q,row,actor.id,accept?'planned_scope_accepted':'planned_scope_declined',row.status,{scopeId:scope.id,version:expected});
+      return this.scopeView(q,row,{...scope,decision},snapshot);
+    },true);
+  }
+  private async priceContext(q:Queryable,row:Row,expected:number,settings:Pick<SettingsService,'all'>){
+    this.changed(row,expected);
+    const scope=await q.one<{id:string;estimate_id:string;decided_by:string}>(
+      "select id,estimate_id,decided_by from planned_visit_scopes where reservation_id=$1 and reservation_version=$2 and decision='accepted'",[row.id,expected]);
+    if(!scope||scope.decided_by!==row.performer_id)throw conflict('planned_scope_required','Сначала согласуйте условия с мастером');
+    const all=await settings.all();
+    const snapshot=await this.sharedEstimate(q,row,expected,scope.estimate_id,{all:async()=>all});
+    const p=await q.one<{hour_price:number|null;prep_minutes:number}>(
+      'select hour_price,prep_minutes from performer_profiles where user_id=$1',[row.performer_id]);
+    if(!p||!Number.isSafeInteger(p.prep_minutes)||p.prep_minutes<0)throw conflict('planned_profile_changed','Проверьте профиль исполнителя');
+    const limits=offerLimits(snapshot.tariff.callOut,all.dispatch.offerFloor,all.dispatch.offerCeil);
+    const hour=snapshot.service==='tow'?null:p.hour_price??snapshot.tariff.hour;
+    return {scope,snapshot,limits,hour,minPrep:p.prep_minutes};
+  }
+  private priceProposal(row:Row,ctx:Awaited<ReturnType<ReservationAgreement['priceContext']>>,callOut:number,buffers:PlannedBuffers){
+    try{
+      const interval=bufferedVisit(new Date(row.starts_at).toISOString(),new Date(row.ends_at).toISOString(),buffers,ctx.minPrep,this.now().getTime());
+      const amount=visitPrice(callOut,ctx.hour,cappedPct(callOut,ctx.snapshot.feePct),ctx.limits);
+      return {interval,amount,limits:ctx.limits,feePct:ctx.snapshot.feePct,minPrep:ctx.minPrep,currency:'RUB',unit:'kopecks',
+        service:ctx.snapshot.service,scopeId:ctx.scope.id,quoteId:ctx.scope.estimate_id,
+        workIncluded:false,partsIncluded:false};
+    }catch(e){if(e instanceof RangeError)throw bad('planned_price_invalid',e.message);throw e;}
+  }
+  private async priceView(q:Queryable,row:Row,ctx:Awaited<ReturnType<ReservationAgreement['priceContext']>>,stored:{id:string;proposal:any;proposed_by:string;reviewed_by:string|null}){
+    if(stored.proposed_by!==row.performer_id||stored.reviewed_by!==null&&stored.reviewed_by!==row.client_id)
+      throw conflict('planned_price_changed','Согласование цены недействительно');
+    const current=this.priceProposal(row,ctx,stored.proposal.amount.callOut,stored.proposal.interval);
+    const same=await q.one<{same:boolean}>('select $1::jsonb=$2::jsonb as same',[JSON.stringify(current),JSON.stringify(stored.proposal)]);
+    if(!same?.same)throw conflict('planned_price_changed','Цена или условия изменились. Требуется новая версия');
+    return {kind:'planned_price' as const,reservationId:row.id,version:row.agreement_version,priceId:stored.id,
+      proposal:current,reviewed:stored.reviewed_by===row.client_id,capacity:await this.plannedCapacity(q,row,current.interval),
+      bookingConfirmed:false,orderCreated:false,financialConsent:false};
+  }
+  async readPlannedPrice(actor:Actor,id:string,expected:number,settings:Pick<SettingsService,'all'>){
+    version(expected);
+    return this.locked(id,actor,'either',async(q,row)=>{
+      const ctx=await this.priceContext(q,row,expected,settings);
+      const stored=await q.one<{id:string;proposal:any;proposed_by:string;reviewed_by:string|null}>(
+        'select id,proposal,proposed_by,reviewed_by from planned_visit_scope_prices where scope_id=$1',[ctx.scope.id]);
+      if(!stored)return {kind:'planned_price_empty' as const,reservationId:id,version:expected,
+        scopeId:ctx.scope.id,limits:ctx.limits,hour:ctx.hour,minPrep:ctx.minPrep};
+      return this.priceView(q,row,ctx,stored);
+    },true);
+  }
+  async proposePlannedPrice(actor:Actor,id:string,expected:number,scopeId:string,callOut:number,buffers:PlannedBuffers,settings:Pick<SettingsService,'all'>){
+    version(expected);identifier(scopeId);
+    return this.locked(id,actor,'performer',async(q,row)=>{
+      const ctx=await this.priceContext(q,row,expected,settings);
+      if(ctx.scope.id!==scopeId)throw conflict('planned_scope_changed','Обновите условия');
+      const proposal=this.priceProposal(row,ctx,callOut,buffers);
+      const old=await q.one<{id:string;proposal:any;proposed_by:string;reviewed_by:string|null;identical:boolean}>(
+        'select id,proposal,proposed_by,reviewed_by,proposal=$2::jsonb as identical from planned_visit_scope_prices where scope_id=$1',[scopeId,JSON.stringify(proposal)]);
+      if(old){
+        if(!old.identical)throw conflict('planned_price_exists','Цена уже предложена. Для изменения нужна новая версия времени');
+        return this.priceView(q,row,ctx,old);
+      }
+      const capacity=await this.plannedCapacity(q,row,proposal.interval);
+      if(capacity.overlap||capacity.activeJob)throw conflict('planned_capacity_conflict','Интервал с буферами пересекается с известными обязательствами');
+      const stored=await q.one<{id:string;proposal:any;proposed_by:string;reviewed_by:string|null}>(
+        'insert into planned_visit_scope_prices(scope_id,proposal,proposed_by) values($1,$2::jsonb,$3) returning id,proposal,proposed_by,reviewed_by',
+        [scopeId,JSON.stringify(proposal),actor.id]);
+      if(!stored)throw Error('Planned price not persisted');
+      await this.event(q,row,actor.id,'planned_price_proposed',row.status,{priceId:stored.id,version:expected});
+      return this.priceView(q,row,ctx,stored);
+    },true);
+  }
+  async reviewPlannedPrice(actor:Actor,id:string,expected:number,priceId:string,settings:Pick<SettingsService,'all'>){
+    version(expected);identifier(priceId);
+    return this.locked(id,actor,'client',async(q,row)=>{
+      const ctx=await this.priceContext(q,row,expected,settings);
+      const stored=await q.one<{id:string;proposal:any;proposed_by:string;reviewed_by:string|null}>(
+        'select id,proposal,proposed_by,reviewed_by from planned_visit_scope_prices where id=$1 and scope_id=$2 for update',[priceId,ctx.scope.id]);
+      if(!stored)throw notFound('Предложение цены не найдено');
+      const view=await this.priceView(q,row,ctx,stored);
+      if(view.reviewed)return view;
+      if(view.capacity.overlap||view.capacity.activeJob)throw conflict('planned_capacity_conflict','Интервал с буферами пересекается с известными обязательствами');
+      await q.query('update planned_visit_scope_prices set reviewed_by=$2,reviewed_at=$3 where id=$1',[priceId,actor.id,this.now()]);
+      await this.event(q,row,actor.id,'planned_price_reviewed',row.status,{priceId,version:expected});
+      return {...view,reviewed:true};
+    },true);
   }
   // Final client confirmation of EXACTLY the version selected by the master.
   async confirm(actor:Actor,id:string,expected:number){
@@ -362,18 +573,28 @@ export class ReservationAgreement {
   }
 
   // Only this negotiation is released; a blocked pair may still cancel.
-  async cancel(actor:Actor,id:string,expected:number,reason:string){
+  async cancel(actor:Actor,id:string,expected:number,reason:string,linkedOnly=false){
     version(expected);
     if(typeof reason!=='string'||reason.trim().length<5||reason.trim().length>300)throw bad('bad_reservation_reason','Укажите причину от 5 до 300 символов');
     return this.locked(id,actor,'either',async(q,row)=>{
-      if(row.status==='cancelled'&&row.agreement_version===expected+1)return row;
+      if(linkedOnly){
+        // A stale JWT cannot act as a former participant. Cancellation does not require the pair to remain eligible for new work.
+        const live=await q.one(`select 1 from users where id=$1 and status='active' and deleted_at is null and
+          (($1=$2 and owner_id is null and 'client'=any(roles) and not ('driver'=any(roles))) or
+          ($1=$3 and roles && '{master,tow}'::text[])) for share`,[actor.id,row.client_id,row.performer_id]);
+        if(!live)throw forbidden();
+        if(row.status==='cancelled'&&row.agreement_version===expected+1){
+          const prior=await q.one(`select 1 from performer_time_reservation_events where reservation_id=$1 and actor_id=$2 and event_type='cancelled' and details->>'version'=$3 and details->>'reason'=$4`,[id,actor.id,String(expected+1),reason.trim()]);
+          if(prior)return row;
+        }
+      }else if(row.status==='cancelled'&&row.agreement_version===expected+1)return row;
       this.changed(row,expected);
       if(!['proposed','selected','confirmed'].includes(row.status))throw conflict('reservation_state','Запись уже завершена');
       const next=(await q.one<Row>(`update performer_time_reservations set status='cancelled',cancelled_at=$2,
         cancellation_reason=$3,updated_at=$2,move_state=null,move_starts_at=null,move_ends_at=null,move_actor_id=null,
         agreement_version=agreement_version+1 where id=$1 returning *`,[id,this.now(),reason.trim()]))!;
-      await this.event(q,next,actor.id,'cancelled',row.status,{reason:reason.trim()});
+      await this.event(q,next,actor.id,'cancelled',row.status,{reason:reason.trim(),version:next.agreement_version});
       return next;
-    });
+    },linkedOnly);
   }
 }

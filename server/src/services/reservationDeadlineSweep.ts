@@ -6,7 +6,7 @@ type Row={id:string;client_id:string;performer_id:string;status:string;agreement
 type Due='proposal_expired'|'move_expired'|'review_required';
 const expired=(value:Date|string|null,now:Date)=>value!==null&&new Date(value)<=now;
 
-/** Internal, unlinked draft only. No live order or financial side effects.
+/** Internal, explicitly scoped draft worker. No live order or financial side effects.
  * Lock each negotiation row and never wait for another worker's row.
  * Confirmation/transfer operations serialize on that same row; this sweep
  * does not create or extend any reserved span. A failed audit/outbox write
@@ -26,18 +26,19 @@ export class ReservationDeadlineSweep {
       select $1::bigint,$2,recipient,$3 from (select distinct unnest($4::uuid[]) as recipient) recipients`,
       [e.id,old.id,next.agreement_version,[old.client_id,old.performer_id]]);
   }
-  async sweep(limit=50):Promise<{expiredProposals:number;expiredMoves:number;reviewRequired:number}>{
+  async sweep(limit=50,scope:'unlinked'|'linked'='unlinked'):Promise<{expiredProposals:number;expiredMoves:number;reviewRequired:number}>{
     const bounded=Number.isFinite(limit)?Math.min(100,Math.max(1,Math.trunc(limit))):50;
     const now=this.now();
     return this.db.tx(async q=>{
       const rows=await q.query<Row>(`select * from performer_time_reservations
-        where agreement_version>0 and order_id is null and (
+        where agreement_version>0 and order_id is null
+          and (planned_intent_id is not null)=($3::text='linked') and (
           (status in ('proposed','selected') and starts_at<=$1) or
           (status='confirmed' and move_state is not null and
             (move_starts_at<=$1 or starts_at<=$1)) or
           (status='confirmed' and ends_at<=$1 and review_required_at is null))
         order by least(starts_at,coalesce(move_starts_at,starts_at)),id
-        limit $2 for update skip locked`,[now,bounded]);
+        limit $2 for update skip locked`,[now,bounded,scope]);
       const counts={expiredProposals:0,expiredMoves:0,reviewRequired:0};
       for(const row of rows){
         let type:Due;let next:Row|null;
