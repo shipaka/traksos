@@ -36,6 +36,7 @@ object TruckReferenceExport {
                 BulletinFamily.MB_WIS_DCMP_BM963_964,
                 BulletinFamily.MB_WIS_CGW_BM963_964,
                 BulletinFamily.MB_WIS_VRDU_BM963_964,
+                BulletinFamily.MB_WIS_PSM_BM963_964,
                 BulletinFamily.MB_WIS_BESO_BM963_964,
                 BulletinFamily.MB_WIS_ACM_BM963_964, BulletinFamily.MB_WIS_EBS_WABCO_BM963_964, BulletinFamily.MB_WIS_EBS_KNORR_BM963_964,
                 BulletinFamily.MB_WIS_EAPU_HALDEX_2020, BulletinFamily.MB_WIS_EAPU_KNORR_2020,
