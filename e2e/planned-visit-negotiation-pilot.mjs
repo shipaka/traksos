@@ -14,12 +14,13 @@ const bundle=await build({stdin:{sourcefile:'planned-negotiation-entry.tsx',load
  import {ClientCalendar} from './web/src/screens/clientCalendar.tsx';
  const root='/api/planned-visits/negotiations',intentId='00000000-0000-4000-8000-000000000001',id='00000000-0000-4000-8000-000000000002',performerId='00000000-0000-4000-8000-000000000003';
  const startsAt='2099-12-07T08:00:00.000Z',endsAt='2099-12-07T10:00:00.000Z';
- let row=null, quote=null, lostSelect=true;const calls=[],listeners=new Set();let negotiationReads=0;
+ let row=null, quote=null, scope=null, lostSelect=true;const calls=[],listeners=new Set();let negotiationReads=0;
  window.__pilot={calls,subscribe(fn){listeners.add(fn);return ()=>listeners.delete(fn)},emit(event){for(const fn of listeners)fn(event)},get negotiationReads(){return negotiationReads},async get(path){
   if(path==='/api/vehicles')return [{id:'car',brand:'DAF',model:'XF'}];
   if(path.includes('/calendar?'))return {items:[],truncated:false};
   if(path.startsWith('/api/planned-visits/intents?'))return {kind:'planned_intents',page:1,pageSize:30,hasMore:false,items:[{id:intentId,vehicle_id:'car',brand:'DAF',model:'XF',service:'diag',starts_at:startsAt,ends_at:endsAt,status:'owner_allowed',version:2,submitted_by_me:true,requested_start_passed:false}]};
   if(path===root+'/candidates/'+intentId)return {kind:'planned_known_candidates',intentId,items:row?[]:[{id:performerId,name:'Тестовый мастер',kind:'master',favorite:true}],truncated:false,availabilityVerified:false};
+  if(path.startsWith(root+'/'+id+'/scope?'))return scope??{kind:'planned_scope_empty',reservationId:id,version:row.version};
   if(path.startsWith(root+'?')){negotiationReads++;const q=new URLSearchParams(path.split('?')[1]);return {kind:'planned_negotiations',page:Number(q.get('page')),pageSize:30,hasMore:false,items:row?[{...row,side:q.get('side'),service:'diag'}]:[]};}
   throw Error('Unexpected read '+path);
  },async post(path,body){
@@ -34,6 +35,11 @@ const bundle=await build({stdin:{sourcefile:'planned-negotiation-entry.tsx',load
    quote={kind:'planned_estimate',reservationId:id,quoteId:'00000000-0000-4000-8000-000000000004',version:row.version,snapshot:{site:body.site,service:'diag',startsAt:row.startsAt,currency:'RUB',unit:'kopecks',tariff:{zoneId:body.site.zoneId,zoneName:'СПб',km:0,roadKm:0,base:100000,road:0,callOut:100000,hour:200000,night:false,group:false},feePct:5,clientFee:5000,callOutWithFee:105000,preliminary:true,includesWork:false,includesParts:false,financialConsent:false},financialConsent:false,bookingConfirmed:false,orderCreated:false};return quote;
   }
   if(path===root+'/'+id+'/estimate/acknowledge'){if(body.quoteId!==quote.quoteId)throw Error('wrong quote');return {...quote,kind:'planned_estimate_ack',acknowledged:true};}
+  if(path===root+'/'+id+'/scope'){
+   if(body.quoteId!==quote.quoteId)throw Error('wrong quote');
+   scope={kind:'planned_scope',reservationId:id,version:row.version,scopeId:'00000000-0000-4000-8000-000000000005',quoteId:quote.quoteId,description:body.description,decision:'pending',snapshot:quote.snapshot,capacity:{overlap:false,activeJob:false,availabilityVerified:false,slotReserved:false},financialConsent:false,bookingConfirmed:false,orderCreated:false};return scope;
+  }
+  if(path===root+'/'+id+'/scope/decision'){if(body.scopeId!==scope.scopeId)throw Error('wrong scope');scope={...scope,decision:body.accept?'accepted':'declined'};return scope;}
   if(path===root+'/'+id+'/cancel'){row={...row,status:'cancelled',version:3};return row;}
   throw Error('Unexpected write '+path);
  }};
@@ -84,6 +90,19 @@ try{
   await cost.getByText('Ознакомление с расчётом подтверждено. Брони, заказа и оплаты нет.').waitFor();
   await cost.getByLabel('Адрес выезда').fill('Санкт-Петербург, другой адрес');
   assert.equal(await cost.getByText('Ознакомление с расчётом подтверждено. Брони, заказа и оплаты нет.').count(),0);
+  await cost.getByRole('button',{name:'Получить расчёт'}).click();
+  await cost.getByRole('button',{name:'Ознакомился с расчётом'}).click();
+  await cost.getByLabel('Описание работ').fill('Проверить электрооборудование');
+  await cost.getByRole('checkbox',{name:'Передать выбранному мастеру адрес, описание и полный расчёт, включая сервисный сбор'}).check();
+  await cost.getByRole('button',{name:'Передать условия мастеру'}).click();
+  const terms=panel.getByRole('region',{name:'Условия планового выезда'});
+  await terms.getByText('Ожидается решение мастера',{exact:true}).waitFor();
+  await page.evaluate(()=>window.__render('performer',true));
+  await terms.getByText('Работы: Проверить электрооборудование',{exact:true}).waitFor();
+  await terms.getByRole('button',{name:'Согласен с предварительными условиями'}).click();
+  await terms.getByText('Мастер согласился с предварительными условиями',{exact:true}).waitFor();
+  await page.evaluate(()=>window.__render('owner',true));
+  await terms.getByText('Мастер согласился с предварительными условиями',{exact:true}).waitFor();
   await panel.getByLabel('Причина отмены').fill('Работа не требуется');
   await panel.getByRole('button',{name:'Отменить переговоры'}).click();
   await panel.getByText('Отмена подтверждена.').waitFor();
