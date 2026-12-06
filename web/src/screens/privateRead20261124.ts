@@ -1,7 +1,7 @@
 // Isolated reads for private account/order screens. Unlike the generic
 // useLoad, a failed request cannot keep showing previously fetched private
 // data, and a late response cannot cross user, order or filter boundaries.
-import {useCallback,useEffect,useRef,useState} from 'react';
+import {useCallback,useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {onEvent} from '../api.ts';
 
 type ReadState<T>={key:string;data:T|null;error:string|null;loading:boolean};
@@ -15,10 +15,12 @@ export function usePrivateRead<T>(
   const eventRef=useRef(refreshOn);
   eventRef.current=refreshOn;
   const requestRef=useRef(0);
+  const suspended=useRef(false);
   const [snapshot,setSnapshot]=useState<ReadState<T>>({
     key,data:null,error:null,loading:true,
   });
   const reload=useCallback(async()=>{
+    if(refreshOnResume&&suspended.current)return;
     const serial=++requestRef.current;
     // Only the staff discovery boundary opts in to retaining a same-key
     // snapshot during refresh. It hides the entire subtree while checking.
@@ -32,7 +34,7 @@ export function usePrivateRead<T>(
       if(serial===requestRef.current)
         setSnapshot({key,data:null,error:error instanceof Error?error.message:'Ошибка загрузки',loading:false});
     }
-  },[key,retainWhileChecking]);
+  },[key,retainWhileChecking,refreshOnResume]);
 
   useEffect(()=>{
     void reload();
@@ -49,15 +51,23 @@ export function usePrivateRead<T>(
   // the socket. Require a fresh authorized read on return, even if no order
   // event was delivered. One refresh per actual hidden/pagehide cycle; focus
   // by itself (e.g. closing a permission dialog) does not discard drafts.
-  useEffect(()=>{
-    if(!refreshOnResume)return;
-    let pending=document.visibilityState!=='visible';
-    const hidden=()=>{pending=true;};
+  useLayoutEffect(()=>{
+    if(!refreshOnResume){suspended.current=false;return;}
+    const hidden=()=>{
+      if(suspended.current)return;
+      suspended.current=true;
+      // Invalidate before any queued response can publish private data into
+      // the hidden or cached document. A background socket event must not
+      // start another read until the document is visible again.
+      requestRef.current++;
+      setSnapshot({key,data:null,error:null,loading:true});
+    };
     const resume=()=>{
-      if(!pending||document.visibilityState!=='visible')return;
-      pending=false;
+      if(!suspended.current||document.visibilityState!=='visible')return;
+      suspended.current=false;
       void reload();
     };
+    if(document.visibilityState!=='visible')hidden();
     const visibility=()=>{if(document.visibilityState==='visible')resume();else hidden();};
     const pageShown=(event:PageTransitionEvent)=>{if(event.persisted)resume();};
     document.addEventListener('visibilitychange',visibility);
@@ -68,7 +78,7 @@ export function usePrivateRead<T>(
       window.removeEventListener('pagehide',hidden);
       window.removeEventListener('pageshow',pageShown);
     };
-  },[reload,refreshOnResume]);
+  },[key,reload,refreshOnResume]);
 
   // A changed key hides a previous account's response even before the effects
   // run, so no one-frame leak occurs during a React route/session switch.

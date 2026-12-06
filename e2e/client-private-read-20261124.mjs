@@ -71,6 +71,10 @@ try{
   await page.getByRole('button',{name:'Повторить'}).click();
   await wait('B',3);await answer('B',2,'B before navigation');await isText('#private','B before navigation');
   await page.evaluate(()=>window.__visibility('hidden'));
+  await isText('#private','');
+  await page.evaluate(()=>window.__pm.events.forEach(cb=>cb({type:'order'})));
+  if(await page.evaluate(()=>window.__pm.calls.filter(x=>x.user==='B').length)!==3)
+    throw Error('Hidden document started a private read');
   await page.evaluate(()=>window.__visibility('visible'));
   await wait('B',4);await isText('#private','');
   await answer('B',3,'B after navigation');await isText('#private','B after navigation');
@@ -90,9 +94,12 @@ try{
   await wait('B',5);await isText('#private','');
   // No old data during a second hide/return while the previous GET is pending.
   await page.evaluate(()=>window.__visibility('hidden'));
-  await page.evaluate(()=>window.__visibility('visible'));
-  await wait('B',6);
   await answer('B',4,'LATE pre-resume B');await isText('#private','');
+  await page.evaluate(()=>window.__pm.events.forEach(cb=>cb({type:'order'})));
+  if(await page.evaluate(()=>window.__pm.calls.filter(x=>x.user==='B').length)!==5)
+    throw Error('Hidden document issued a replacement GET');
+  await page.evaluate(()=>window.__visibility('visible'));
+  await wait('B',6);await isText('#private','');
   await answer('B',5,'Access revoked',true);await isText('#error','Access revoked');await isText('#private','');
   // New account does not inherit the previous user's pending resume response.
   await page.evaluate(()=>window.__visibility('hidden'));
@@ -103,11 +110,12 @@ try{
   await answer('B',6,'LATE B');await isText('#private','C only');
   // Other private screens retain existing opt-out behavior.
   await page.evaluate(()=>window.__setResume(false));
-  await page.waitForFunction(()=>window.__pm.calls.filter(x=>x.user==='C').length===1);
+  await wait('C',2);await answer('C',1,'C opt-out');await isText('#private','C opt-out');
   await page.evaluate(()=>window.__visibility('hidden'));
   await page.evaluate(()=>window.__visibility('visible'));
-  if(await page.evaluate(()=>window.__pm.calls.filter(x=>x.user==='C').length)!==1)
+  if(await page.evaluate(()=>window.__pm.calls.filter(x=>x.user==='C').length)!==2)
     throw Error('Resume opt-out did not preserve existing behavior');
+  await isText('#private','C opt-out');
   if(errors.length)throw Error(errors.join('; '));
   console.log('PASS client-private-read: errors, session isolation, live events and navigator/BFCache resume');
 }finally{await browser.close();}
