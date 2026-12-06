@@ -16,6 +16,7 @@ object TruckReferenceExport {
                 BulletinFamily.MAN_EDC7_INJECTOR_PAIRS -> "manufacturer_spn_fmi"
                 BulletinFamily.MAN_FFR_DISPLAY_TYPE -> "manufacturer_display_code"
                 BulletinFamily.IVECO_STRALIS_2008_MS62_P142V63 -> "manufacturer_display_hex"
+                BulletinFamily.IVECO_EUROCARGO_TECTOR_EDC7_SW33_1,
                 BulletinFamily.IVECO_EDC_BLINK_MS62_REFERENCE -> "blink"
                 BulletinFamily.RENAULT_PREMIUM_DXI11_2009_ENGINE_OBS,
                 BulletinFamily.RENAULT_PREMIUM_2009_EBS_BASIC_OBS,
