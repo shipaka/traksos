@@ -71,9 +71,7 @@ fun AutocomRecordedRouteDialog(kind: VehicleKind, vehicleLabel: String, onClose:
             }
         }
     }
-    AlertDialog(onDismissRequest={if(!fileBusy)onClose()},title={MiniConnectionDialogTitle("Разбор по маршруту")},text={
-        Column(Modifier.heightIn(max=530.dp).verticalScroll(rememberScrollState()),
-            verticalArrangement=Arrangement.spacedBy(8.dp)) {
+    MiniScrollableDialog("Разбор по маршруту",onClose,canClose=!fileBusy,showConnection=true,spacing=8){
             Text(kind.title + " · " + vehicleLabel)
             Text("Ручной импорт. Выбор разъёма и формата не подтверждает совместимость. Не подключайте неподтверждённый кабель.")
             AutocomRecordedRouter.routes(kind).forEach { option ->
@@ -220,6 +218,5 @@ fun AutocomRecordedRouteDialog(kind: VehicleKind, vehicleLabel: String, onClose:
                 OutlinedButton(onClick={store.clear();history=emptyList();expandedId=null}) { Text("Очистить общую историю импорта") }
             }
             Text("До 30 сводок сохраняются только вручную на телефоне. Не вводите персональные данные. Исходная запись целиком не сохраняется. Никаких запросов к VCI или ЭБУ.")
-        }
-    },confirmButton={TextButton(enabled=!fileBusy,onClick=onClose){Text("Закрыть")}})
+    }
 }
