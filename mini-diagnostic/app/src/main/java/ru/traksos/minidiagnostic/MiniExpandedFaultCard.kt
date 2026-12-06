@@ -13,6 +13,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 
 // Every entry point keeps its exact scope, materials, image and downloaded key.
@@ -34,9 +35,8 @@ internal fun MiniExpandedFaultCard(help:MiniFaultHelp,contextLine:String?=null,
             }
             MiniFaultStateLabel(help.status)
             if(contextLine!=null)Text(contextLine,style=MaterialTheme.typography.bodySmall)
-            Text(help.meaning,style=MaterialTheme.typography.bodyMedium)
-            HorizontalDivider(color=MaterialTheme.colorScheme.outlineVariant)
-            Text("Расшифровка и рекомендации",color=MaterialTheme.colorScheme.primary,
+            Text(help.meaning,style=MaterialTheme.typography.bodyMedium,maxLines=2,overflow=TextOverflow.Ellipsis)
+            Text("Подробнее: проверки и рекомендации",color=MaterialTheme.colorScheme.primary,
                 style=MaterialTheme.typography.labelMedium,fontWeight=FontWeight.SemiBold)
         }
     }
