@@ -53,6 +53,7 @@ object TruckReferenceExport {
                 BulletinFamily.MB_LEGACY_MR, BulletinFamily.MB_LEGACY_FR,
                 BulletinFamily.MB_LEGACY_PSM, BulletinFamily.MB_LEGACY_BS -> "manufacturer_display_code"
                 BulletinFamily.MAN_FFR_DISPLAY_TYPE -> "manufacturer_display_code"
+                BulletinFamily.WABCO_ABS_C_TP94157_NA,
                 BulletinFamily.IVECO_EDC_BLINK_MS62_REFERENCE -> "blink"
                 BulletinFamily.RENAULT_PREMIUM_DXI11_2009_ENGINE_OBS,
                 BulletinFamily.RENAULT_PREMIUM_2009_EBS_BASIC_OBS,
