@@ -2,6 +2,7 @@ import {useEffect,useRef,useState} from 'react';
 import {get,post} from '../api.ts';
 import {usePrivateRead} from './privateRead20261124.ts';
 import {PlannedVisitEstimatePanel} from './plannedVisitEstimatePanel.tsx';
+import {PlannedVisitPricePanel} from './plannedVisitPricePanel.tsx';
 import {checkScope,checkScopeDecision,type Shared} from './plannedVisitScopeValidation.ts';
 import type {Negotiation} from './plannedVisitNegotiationValidation.ts';
 const root='/api/planned-visits/negotiations';
@@ -53,6 +54,7 @@ export function PlannedVisitScopePanel({row,userId,disabled}:{row:Negotiation;us
         <button type="button" className="btn ghost" disabled={disabled||busy||!!pending||expired} onClick={()=>void decide(scope,false)}>Отклонить условия</button>
       </>}
       <p className="note">Для изменения описания, адреса или стоимости потребуется новая версия предложения.</p>
+      {scope.decision==='accepted'&&<PlannedVisitPricePanel key={scope.scopeId} row={row} scope={scope} userId={userId} disabled={disabled||busy||!!pending}/>}
     </>}
   </section>;
 }
