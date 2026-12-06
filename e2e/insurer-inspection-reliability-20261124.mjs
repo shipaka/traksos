@@ -40,7 +40,7 @@ const bundle=await build({
       Object.assign(window,{__partnerSetMe:setMe,__partnerSetMode:setMode,
         __partnerSetRoute:setRoute,__partnerSetView:setView});
       return <C.Provider value={{me,mode,route}}>
-        {view==='chat'?<InsurerChats/>:<InsurerCabinet inspectionOnly={view==='inspection'}/>}
+        {view==='chat'?<InsurerChats/>:<InsurerCabinet inspectionOnly={view==='inspection'||view==='inspection-finance'} financeOnly={view==='inspection-finance'||view==='insurance-finance'}/>}
       </C.Provider>;
     }
     createRoot(document.getElementById('root')).render(<App/>);
@@ -209,6 +209,28 @@ try{
   await finish(HV,0,'resolve',{...result([{...visit('older-inspection','OLD-PLATE'),status:'completed'}]),active:1,action:1,history:105,completed:105,stages:{}});
   await page.getByText('Страница 1 из 4 · Всего: 105').waitFor();
   await page.getByText('OLD-PLATE',{exact:false}).waitFor();
+  // Dedicated finance route must not be interpreted as a case ID, or load
+  // queues; role changes with the same account invalidate the resource.
+  const beforeFinance=await n(F);
+  const marker=await page.evaluate(()=>window.__partnerMock.calls.length);
+  await page.evaluate(()=>{window.__partnerSetRoute(['inspections','finance']);window.__partnerSetView('inspection-finance');});
+  await wait(F,beforeFinance+1);
+  await finish(F,beforeFinance,'resolve',{entries:[
+    {id:'private',kind:'insurance',entry_type:'accrual',amount_kopecks:'999999',note:'SECRET-INSURANCE-FINANCE',created_at:'2026-01-01'},
+    {id:'visible',kind:'inspection',entry_type:'accrual',amount_kopecks:'5678',note:'INSPECT-FINANCE',created_at:'2026-01-01'}
+  ],totals:[{kind:'insurance',accrued:'999999',paid:'0',balance:'999999'},{kind:'inspection',accrued:'5678',paid:'0',balance:'5678'}]});
+  await page.getByText('INSPECT-FINANCE').waitFor();
+  assertion(await page.getByText('SECRET-INSURANCE-FINANCE').count()===0,'Inspector saw insurance finance');
+  assertion(await page.getByText(/9\\s*999,99/).count()===0,'Insurance balance leaked');
+  assertion(await page.getByRole('link',{name:'← К рабочему столу'}).getAttribute('href')==='#/inspections','Wrong return route');
+  assertion(await page.evaluate(marker=>window.__partnerMock.calls.slice(marker).every(x=>x.path==='/api/insurer/finance'),marker),'Finance opened a queue or case');
+  const switchF=await n(F);
+  await page.evaluate(()=>{window.__partnerSetMe({id:'inspector-B',roles:['insurer']});window.__partnerSetMode('insurer');window.__partnerSetRoute(['insurance','finance']);window.__partnerSetView('insurance-finance');});
+  await wait(F,switchF+1);
+  assertion(await page.getByText('INSPECT-FINANCE').count()===0,'Previous role finance survived');
+  await finish(F,switchF,'resolve',finance('1234'));
+  await page.getByText(/12,34\\s*₽/).first().waitFor();
+  assertion(await page.getByRole('link',{name:'← К рабочему столу'}).getAttribute('href')==='#/insurance','Wrong insurer return route');
   assertion(errors.length===0,'React exceptions: '+errors.join('; '));
   console.log('PASS: insurer finance/queues/chat isolation and actual inspector checklist');
 }finally{await browser.close();}

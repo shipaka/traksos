@@ -58,7 +58,7 @@ import './trakServicePremium20261123.css';
 // Authorised mobile cookie consent must sit above the fixed role navigation.
 import './mobileCookieSafeArea20261123.css';
 import { createRoot } from 'react-dom/client';
-import { Component, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Component, Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { get, post, getToken, connectWs, API_URL, onEvent, ApiError } from './api.ts';
 import { MeCtx, ToastProvider, useRoute, useToast, type Me } from './ui.tsx';
 import { native } from './native.ts';
@@ -75,6 +75,7 @@ import { AndroidDesignReview } from './screens/androidDesignReview.tsx';
 import { NavGlyph } from './navGlyph.tsx';
 import { MobileRoleMenu } from './mobileRoleMenu.tsx';
 import {AccountMenuDetails} from './accountMenuDetails.tsx';
+import {groupCabinetMenu} from './cabinetMenuGroups.ts';
 import { MobileSectionChrome } from './mobileSectionChrome.tsx';
 import { ApprovedInnerHero, ApprovedInnerRail } from './approvedInnerExperience.tsx';
 import { SandboxEnter, SandboxModeBadge } from './screens/isolatedSandbox.tsx';
@@ -480,7 +481,7 @@ function App() {
     case 'platform-staff': screen = 'platformStaffPilotEnabled' in me && me.platformStaffPilotEnabled===true ? <PlatformStaffPilot accountId={me.id}/> : <UnavailableRole label="Нет доступа к рабочему кабинету TrakSOS" />; break;
     case 'fleet-staff': screen = isCustomer && 'fleetStaffPilotEnabled' in me && me.fleetStaffPilotEnabled===true ? <FleetStaffPilot accountId={me.id} /> : <UnavailableRole label="Нет доступа к рабочему кабинету автопарка" />; break;
     case 'fleet': screen = isCustomer && !me.owner_id && !me.roles.includes('driver') ? <Fleet /> : <main><div className="empty">Парком управляет владелец</div></main>; break;
-    case 'inspections': screen = (isInspection || isInsurer) ? (b ? <InsurerCabinet inspectionOnly /> : <ApprovedPcDesk role="inspection" fallback={<InsurerCabinet inspectionOnly />} />) : <main><div className="empty">Нет прав оператора техосмотра</div></main>; break;
+    case 'inspections': screen = (isInspection || isInsurer) ? (b ? <InsurerCabinet inspectionOnly financeOnly={b==='finance'} /> : <ApprovedPcDesk role="inspection" fallback={<InsurerCabinet inspectionOnly />} />) : <main><div className="empty">Нет прав оператора техосмотра</div></main>; break;
     case 'courier': screen = !isCourier
       ? <main><div className="empty">Кабинет курьера доступен только назначенному курьеру.</div></main>
       : b === 'jobs' && route[2]
@@ -490,6 +491,7 @@ function App() {
       ? (route[2] === 'new' ? (isCustomer && effMode === 'client' ? <InsuranceApplication vehicleId={route[3]??''} /> : <UnavailableRole label="Оформление страховой заявки доступно только клиенту" />) : <InsuranceThread requestId={route[2]??''} />)
       : isInsurer
         ? b === 'chats' ? <InsurerChats />
+          : b === 'finance' ? <InsurerCabinet financeOnly />
           : b === 'requests' ? <InsurerCabinet />
           : <ApprovedPcDesk role="insurer" fallback={<InsurerCabinet />} />
         : <main><div className="empty">Нет доступа к кабинету страховщика</div></main>; break;
@@ -613,9 +615,9 @@ function Shell({ mode, selectedMode, me, children, reportOriginRef }: { mode: Mo
     : mode === 'service'
       ? [['/base', '▤', 'Рембаза'], ['/support', '?', 'Связь'], ['/shop', '🛍', 'Магазин']]
     : mode === 'inspection'
-      ? [['/inspections', '▣', 'Техосмотры'], ['/profile', '◉', 'Аккаунт']]
+      ? [['/inspections', '▣', 'Техосмотры'], ['/inspections/finance', '₽', 'Финансы'], ['/profile', '◉', 'Аккаунт']]
     : mode === 'insurer'
-      ? [['/insurance', '▣', 'Рабочий стол'], ['/profile', '◉', 'Аккаунт']]
+      ? [['/insurance', '▣', 'Рабочий стол'], ['/insurance/finance', '₽', 'Финансы'], ['/profile', '◉', 'Аккаунт']]
     : mode === 'moderator'
       ? [['/moderation', '▦', 'Рабочий стол'], ['/moderation/verify', '⚑', 'Проверки'], ['/support', '?', 'Обращения']]
     : mode === 'admin'
@@ -668,9 +670,9 @@ function Shell({ mode, selectedMode, me, children, reportOriginRef }: { mode: Mo
          ['/base/money', 'Финансы'], ['/shop', 'Магазин запчастей'], ['/profile', 'Аккаунт'],
          ['/invite', 'Пригласить партнёра']]
     : mode === 'inspection'
-      ? [['/inspections', 'Кабинет техосмотра'], ['/profile', 'Аккаунт']]
+      ? [['/inspections', 'Кабинет техосмотра'], ['/inspections/finance', 'Финансы'], ['/profile', 'Аккаунт']]
     : mode === 'insurer'
-      ? [['/insurance', 'Кабинет страхового партнёра'], ['/profile', 'Аккаунт']]
+      ? [['/insurance', 'Кабинет страхового партнёра'], ['/insurance/finance', 'Финансы'], ['/profile', 'Аккаунт']]
     : mode === 'moderator'
       ? [['/moderation', 'Очередь модерации'], ['/moderation/verify', 'Проверка мастеров'], ['/support', 'Поддержка'], ['/profile', 'Аккаунт']]
     : mode === 'admin'
@@ -770,6 +772,7 @@ function Shell({ mode, selectedMode, me, children, reportOriginRef }: { mode: Mo
     (mode === 'insurer' && route[0] === 'insurance' && !route[1]) ||
     (mode === 'inspection' && route[0] === 'inspections' && !route[1])
   );
+  const menuGroups=groupCabinetMenu(accountLinks,helpLinks);
   const safeLogout = () => {
     if (me?.roles.some(r => r === 'master' || r === 'tow') &&
       !window.confirm('При выходе из аккаунта статус «На линии» отключится. Просто сверните приложение, если хотите продолжать получать заявки. Выйти?')) return;
@@ -852,11 +855,14 @@ function Shell({ mode, selectedMode, me, children, reportOriginRef }: { mode: Mo
           {me && <AccountMenuDetails key={here}>
             <summary aria-label="Открыть меню кабинета"><span className="account-menu-desktop-glyph" aria-hidden="true">☰</span><span className="account-menu-desktop-label">Меню</span><span className="account-menu-mobile-glyph" aria-hidden="true"><NavGlyph glyph="◉" /></span></summary>
             <nav aria-label="Все разделы кабинета">
-              <span className="account-menu-heading">Мой кабинет</span>
-              {accountLinks.map(([href, label]) => <a key={href} href={shellHref(href)}>{label}</a>)}
-              <span className="account-menu-heading">Помощь и документы</span>
-              {<button type="button" className="account-menu-tour" onClick={() => window.dispatchEvent(new Event('traksos-tour-start'))}>Показать, где какие кнопки</button>}
-              {helpLinks.map(([href, label]) => <a key={href} href={shellHref(href)}>{label}</a>)}
+              {([
+                ['Мой кабинет',menuGroups.work],['Финансы',menuGroups.finance],['Аккаунт и настройки',menuGroups.settings],
+                ['История',menuGroups.history],['Помощь',menuGroups.guidance],['Документы',menuGroups.documents]
+              ] as const).map(([label,links])=>links.length>0&&<Fragment key={label}>
+                <span className="account-menu-heading">{label}</span>
+                {label==='Помощь'&&<button type="button" className="account-menu-tour" onClick={()=>window.dispatchEvent(new Event('traksos-tour-start'))}>Показать, где какие кнопки</button>}
+                {links.map(([href,text])=><a key={href} href={shellHref(href)}>{text}</a>)}
+              </Fragment>)}
               {<button type="button" className="account-menu-logout" onClick={safeLogout}>Выйти из аккаунта</button>}
             </nav>
           </AccountMenuDetails>}

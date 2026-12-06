@@ -618,8 +618,10 @@ expect((mobileMenuBlock.match(/\['\/menu', 'menu', 'Меню'\]/g)??[]).length =
   shell.includes("onLogout={safeLogout}") &&
   !shell.includes("mobileTabs.length > 0 && !(route[0] === 'work'") &&
   mobileRoleMenu.includes('quick.filter') &&
-  mobileRoleMenu.includes('uniqueEntries(account') &&
-  mobileRoleMenu.includes('uniqueEntries(help') &&
+  mobileRoleMenu.includes('groupCabinetMenu(account,help,') &&
+  mobileRoleMenu.includes('entries(groups.guidance)') &&
+  mobileRoleMenu.includes('entries(groups.documents)') &&
+  mobileRoleMenu.includes('entries(groups.settings)') &&
   mobileRoleMenu.includes('tr-mobile-menu-logout'),
   'All seven Android roles have a real accessible menu and section/account/help actions, including settings and documents');
 expect(shell.includes("import './androidInternalSections20261120.css';") &&

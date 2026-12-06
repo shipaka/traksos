@@ -174,16 +174,25 @@ try{
       // Capture the real fully-painted menu, not the first 0%-opacity frame
       // of the approved 180ms opening animation. Only screenshot timing changes.
       await page.screenshot({path:output+'/'+role+'-menu-android-390.png',fullPage:true,scale:'css',animations:'disabled'});
-      // The approved Account section is now a fourth, collapsed <details>.
-      // Locate Help by its accessible title, never by the fragile last() index.
+      // Help and legal documents have separate, initially collapsed sections.
       const helpDetails=page.locator('details.tr-mobile-menu-section').filter({
-        has:page.locator('summary[aria-label="Помощь и документы"]')
+        has:page.locator('summary[aria-label="Помощь"]')
       });
-      if(await helpDetails.count()!==1||await helpDetails.getAttribute('open')!==null)
-        throw Error(role+': help and documents must exist and be collapsed until requested');
+      const documentDetails=page.locator('details.tr-mobile-menu-section').filter({
+        has:page.locator('summary[aria-label="Документы"]')
+      });
+      if(await helpDetails.count()!==1||await helpDetails.getAttribute('open')!==null||
+         await documentDetails.count()!==1||await documentDetails.getAttribute('open')!==null)
+        throw Error(role+': help and documents must exist separately and start collapsed');
       await helpDetails.locator('summary').click();
       if(!await helpDetails.locator('a[href="#/help"]').isVisible())
         throw Error(role+': help menu failed to expand to the real section');
+      await documentDetails.locator('summary').click();
+      if(!await documentDetails.locator('a[href="#/rules"]').isVisible()||
+         !await documentDetails.locator('a[href="#/offer/privacy"]').isVisible()||
+         !await documentDetails.locator('a[href="#/privacy"]').isVisible())
+        throw Error(role+': documents menu failed to reveal rules and privacy routes');
+      await documentDetails.locator('summary').click();
       await assertClean(role+' Android help menu');
       await page.screenshot({path:output+'/'+role+'-menu-help-android-390.png',fullPage:true,scale:'css',animations:'disabled'});
       const accountDetails=page.locator('details.tr-mobile-menu-account');
