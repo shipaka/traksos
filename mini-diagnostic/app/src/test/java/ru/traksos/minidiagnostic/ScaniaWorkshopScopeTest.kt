@@ -16,7 +16,9 @@ class ScaniaWorkshopScopeTest {
         assertTrue(ScaniaWorkshopScope.candidates("135").isEmpty())
     }
     @Test fun formatsAndSystemArePreserved() {
-        assertTrue(ScaniaWorkshopScope.candidates("E004").any { it.family=="bulletin:SCANIA_OPTICRUISE_1995" })
+        assertEquals(setOf("bulletin:SCANIA_OPTICRUISE_1995","bulletin:SCANIA_EMS_S6"),ScaniaWorkshopScope.candidates("E004").map{it.family}.toSet())
+        assertEquals("bulletin:SCANIA_OPTICRUISE_1995",ScaniaWorkshopScope.candidates("E004",system=TruckSystem.TRANSMISSION).single().family)
+        assertEquals("bulletin:SCANIA_EMS_S6",ScaniaWorkshopScope.candidates("E004",system=TruckSystem.ENGINE).single().family)
         assertTrue(ScaniaWorkshopScope.candidates("3/2",system=TruckSystem.BRAKES).any { it.family=="bulletin:SCANIA_EBS2_BLINK" })
         assertTrue(ScaniaWorkshopScope.candidates("EMS 135",system=TruckSystem.BRAKES).isEmpty())
         assertTrue(ScaniaWorkshopScope.candidates("EMS\n135").isEmpty())
