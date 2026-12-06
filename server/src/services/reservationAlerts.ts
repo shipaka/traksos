@@ -3,6 +3,9 @@ import type {Notifier} from './notify.ts';
 
 const messages:Record<string,string>={
   requested:'Получено предложение времени. Оно ещё не подтверждено.',
+  planned_scope_shared:'Владелец передал условия планового выезда. Проверьте предложение в кабинете.',
+  planned_scope_accepted:'Мастер согласился с предварительными условиями. Брони и заказа пока нет.',
+  planned_scope_declined:'Мастер отклонил предварительные условия. Требуется новое согласование.' ,
   performer_selected:'Мастер предложил время. Требуется подтверждение клиента.',
   client_confirmed:'Время согласовано обеими сторонами.',
   move_client_requested:'Запрошен перенос. Исходная запись пока сохранена.',
@@ -39,7 +42,9 @@ export class ReservationAlerts {
         a.agreement_version as version,r.agreement_version as "currentVersion",
         (r.planned_intent_id is not null) as linked,
         e.event_type as "eventType",
-        (e.reservation_id=r.id and (
+        (e.reservation_id=r.id and (e.event_type not in ('planned_scope_shared','planned_scope_accepted','planned_scope_declined') or exists(
+          select 1 from planned_visit_scopes sc where sc.reservation_id=r.id and sc.reservation_version=r.agreement_version
+            and sc.id::text=e.details->>'scopeId' and sc.decision=case e.event_type when 'planned_scope_shared' then 'pending' when 'planned_scope_accepted' then 'accepted' else 'declined' end)) and (
          ((e.actor_id=r.client_id and a.user_id=r.performer_id) or
           (e.actor_id=r.performer_id and a.user_id=r.client_id))
          or (e.actor_id is null and e.event_type in ('proposal_expired','move_expired','review_required')
