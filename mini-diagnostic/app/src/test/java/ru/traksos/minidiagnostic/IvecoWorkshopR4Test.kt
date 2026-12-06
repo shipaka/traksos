@@ -14,7 +14,7 @@ class IvecoWorkshopR4Test {
         assertNull(TruckBulletinCatalog.lookup(f,"SPN 10061 FMI 02"))
         assertNull(TruckBulletinCatalog.lookup(f,"10061"))
         assertTrue(TruckBulletinCatalog.lookup(f,"HEX 100A3 FMI 12")!!.description.contains("не готов"))
-        assertTrue(TruckBulletinCatalog.lookup(f,"HEX 1001F FMI 12")!!.description.contains("катализатора"))
+        assertTrue(TruckBulletinCatalog.lookup(f,"HEX 1001F FMI 12")!!.description.contains("катализатором"))
         assertEquals("manufacturer_spn_fmi",TruckReferenceExport.bulletinFormat(f))
         assertEquals(TruckSystem.ENGINE,MiniModelWorkshopIndex.systemFor("bulletin:"+f.name))
         assertFalse(MiniModelWorkshopIndex.modelLinked("IVECO","Stralis").contains("bulletin:"+f.name))
