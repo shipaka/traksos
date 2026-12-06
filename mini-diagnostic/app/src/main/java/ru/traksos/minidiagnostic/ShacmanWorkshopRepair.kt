@@ -18,8 +18,8 @@ internal object ShacmanWorkshopRepair {
         100 to PinNote("Комбинированный датчик давления и температуры масла","A24 — опорное питание, A44 — давление, A57 — сигнальная масса, A59 — температура.","5 В — номинал линии питания давления."),
         175 to PinNote("Температурный канал датчика масла","A59 — температура, A57 — сигнальная масса; A24/A44 — соседний канал давления."),
         110 to PinNote("Датчик температуры охлаждающей жидкости","A28 — сигнал, A29 — сигнальная масса."),
-        190 to PinNote("Датчик оборотов коленвала","A39/A54 — цепь сигнала, A38 — дополнительная линия по схеме."),
-        723 to PinNote("Датчик фаз распредвала","A37/A52 — цепь сигнала, A53 — дополнительная линия по схеме."),
+        190 to PinNote("Датчик оборотов коленвала","A39 — сигнал, A54 — обратная линия CRSNEG, A38 — линия G_R_CRS по схеме."),
+        723 to PinNote("Датчик фаз распредвала","A37 — сигнал, A52 — обратная линия CASNEG, A53 — линия G_R_CAS по схеме."),
         1442 to PinNote("Дозатор топлива на ТНВД","A04/A05 — цепь дозатора по схеме; не подавать внешнее питание.")
     )
     private const val PIN_SCOPE = "Только WP12 E40 Евро IV с идентичной схемой разъёма A на стр. 41; сверить маркировку ЭБУ, жгут и руководство. Для WP10/WP13/WISE и других исполнений эти контакты не подтверждены."
@@ -208,7 +208,20 @@ internal object ShacmanWorkshopRepair {
         if(brake||suspension)checks.add("Работы с тормозами/подвеской — квалифицированным специалистом на зафиксированной машине; при критическом предупреждении не продолжать эксплуатацию.")
         checks.add(SAFE)
         // Do not attach a physical pinout to a communication or unrelated code.
-        val pin=if(family=="WEICHAI_EDC17"&&!communication&&!config)wp12Pins[spn] else null
+        // SPN alone is not sufficient when the source description names another component.
+        val componentMatch=when(spn){
+            157 -> has("рамп")
+            102 -> has("наддув","давлени воздуха")
+            105 -> has("интеркулер","температур")
+            100 -> has("масл","давлен")
+            175 -> has("масл","температур")
+            110 -> has("охлаждающ","ож")
+            190 -> has("коленвал","оборот")
+            723 -> has("распредвал","фаз")
+            1442 -> has("дозатор","тнвд")
+            else -> false
+        }
+        val pin=if(family=="WEICHAI_EDC17"&&!communication&&!config&&componentMatch)wp12Pins[spn] else null
         val materials=MiniRepairOrientation.links(row.source)+(if(pin!=null)listOf(
             MiniRepairMaterial("Weichai WP12 Euro IV — схема двигателя, стр. 41",WP12+"#page=41"),
             MiniRepairMaterial("Weichai WP12 Euro IV — схема автомобиля, стр. 42",WP12+"#page=42"))else emptyList())

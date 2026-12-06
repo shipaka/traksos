@@ -16,6 +16,7 @@ internal fun MiniModelWorkshopDialog(kind:VehicleKind,maker:String?,model:String
         MiniModelCoverageIndex.forTruck(maker,model) else null}
     var system by remember(initialSystem){mutableStateOf(initialSystem)}
     var showParameters by remember{mutableStateOf(false)}
+    var wp12Engine by remember(maker,model){mutableStateOf<String?>(null)}
     var importParameters by remember{mutableStateOf(false)}
     var query by remember{mutableStateOf("")}
     var onlyLinked by remember{mutableStateOf(false)}
@@ -45,6 +46,33 @@ internal fun MiniModelWorkshopDialog(kind:VehicleKind,maker:String?,model:String
         if(showParameters){
             Text("Система: "+system.title)
             Text("Стандартные параметры из сохранённой J1939-записи. Нормы, наличие на конкретном ЭБУ и связь через Autocom не установлены.")
+            if(kind==VehicleKind.TRUCK&&ShacmanWp12Manual.available(maker,system)){
+                HorizontalDivider()
+                Text("Заводские данные Weichai WP12 E40",style=MaterialTheme.typography.titleMedium)
+                Text("Выберите только двигатель, маркировку которого сверили на машине. Модель грузовика не подтверждает двигатель.")
+                ShacmanWp12Manual.variants.forEach{variant->
+                    Row{
+                        RadioButton(selected=wp12Engine==variant.model,onClick={wp12Engine=variant.model})
+                        Text(variant.model)
+                    }
+                }
+                ShacmanWp12Manual.find(wp12Engine)?.let{variant->
+                    Text(ShacmanWp12Manual.SCOPE)
+                    Text("Мощность: "+variant.powerKw+" кВт · момент: "+variant.torqueNm+" Н·м (стр. 12)")
+                    ShacmanWp12Manual.specs.forEach{fact->
+                        Text(fact.label+" — "+fact.value+" · стр. "+fact.page,style=MaterialTheme.typography.bodySmall)
+                    }
+                    Text("Контакты ЭБУ — только после сверки схемы",style=MaterialTheme.typography.titleSmall)
+                    Text("Не подключать питание к форсункам или выходам ЭБУ. Измерения по заводской процедуре специалистом.")
+                    ShacmanWp12Manual.circuits.forEach{fact->
+                        Text(fact.label+" — "+fact.value,style=MaterialTheme.typography.bodySmall)
+                    }
+                    Text("Технические параметры: "+ShacmanWp12Manual.pageUrl(11),style=MaterialTheme.typography.bodySmall)
+                    Text("Схема: "+ShacmanWp12Manual.pageUrl(41),style=MaterialTheme.typography.bodySmall)
+                    TextButton(onClick={wp12Engine=null}){Text("Сбросить выбор двигателя")}
+                }
+                HorizontalDivider()
+            }
             val rows=remember(system){MiniModelWorkshopIndex.parameters(system)}
             Text("Каналы: "+rows.size+" · декодеры записи J1939: "+rows.count{it.signal!=null})
             if(rows.isEmpty())Text("Для этой системы каталог каналов ещё не заполнен.")
