@@ -4,6 +4,7 @@ import {bad,parse,type Router,type AuthedCtx} from './router.ts';
 import {ReservationAgreement} from '../services/reservationAgreement.ts';
 import type {OrdersService} from '../services/orders.ts';
 import type {SettingsService} from '../services/settings.ts';
+import type {OffersService} from '../services/offers.ts';
 const root='/api/planned-visits/negotiations';
 const id=z.string().uuid();
 const version=z.number().int().positive().max(2147483646);
@@ -27,7 +28,7 @@ function receipt(row:Row){
     bookingConfirmed:false,orderCreated:false};
 }
 /** Explicit PG pilot only; no generic reservation endpoint or confirmation route. */
-export function registerPlannedVisitNegotiationRoutes(r:Router,db:Db,orders:Pick<OrdersService,'busyWith'>,enabled:boolean,now:()=>Date,settings:Pick<SettingsService,'all'>){
+export function registerPlannedVisitNegotiationRoutes(r:Router,db:Db,orders:Pick<OrdersService,'busyWith'|'fleetGate'>,enabled:boolean,now:()=>Date,settings:Pick<SettingsService,'all'|'plannedCheckoutSnapshot'>,offers:Pick<OffersService,'plannedCheckoutTerms'>){
   if(!enabled||db.driver!=='pg')return false;
   const svc=new ReservationAgreement(db,orders,now);
   const parties=['client','master','tow'];
@@ -108,6 +109,12 @@ export function registerPlannedVisitNegotiationRoutes(r:Router,db:Db,orders:Pick
   r.post(root+'/:id/price/review',['client'],async(c:AuthedCtx)=>{
     const b=parse(reviewPrice,c.body);
     return svc.reviewPlannedPrice(c.user,parse(id,c.params.id),b.version,b.priceId,settings);
+  });
+  r.get(root+'/:id/checkout-readiness',['client'],async(c:AuthedCtx)=>{
+    const revisions=c.query.getAll('version'),prices=c.query.getAll('priceId');
+    if(revisions.length!==1||prices.length!==1||Array.from(c.query.keys()).some(k=>!['version','priceId'].includes(k))||!/^[1-9][0-9]{0,9}$/.test(revisions[0]))
+      throw bad('bad_planned_query','Укажите точную версию и предложение цены');
+    return svc.plannedCheckoutReadiness(c.user,parse(id,c.params.id),parse(version,Number(revisions[0])),parse(id,prices[0]),settings,offers,orders);
   });
   r.post(root+'/:id/cancel',parties,async(c:AuthedCtx)=>{
     const b=parse(cancellation,c.body);
