@@ -49,9 +49,10 @@ export function registerPlannedVisitNegotiationRoutes(r:Router,db:Db,orders:Pick
       order by r.starts_at desc,r.id desc limit 31 offset $2`,[c.user.id,(page-1)*30]);
     return {kind:'planned_negotiations',page,pageSize:30,hasMore:rows.length>30,items:rows.slice(0,30).map(row=>({...receipt(row),side:row.side,performerId:row.performer_id,service:row.service}))};
   });
+  r.get(root+'/candidates/:id',['client'],(c:AuthedCtx)=>svc.knownCandidates(c.user,parse(id,c.params.id)));
   r.post(root,['client'],async(c:AuthedCtx)=>{
     const b=parse(request,c.body);
-    return receipt(await svc.requestForIntent(c.user,b.intentId,b.performerId,b.requestKey));
+    return receipt(await svc.requestForIntent(c.user,b.intentId,b.performerId,b.requestKey,true));
   });
   r.post(root+'/:id/select',['master','tow'],async(c:AuthedCtx)=>{
     const b=parse(selection,c.body);
