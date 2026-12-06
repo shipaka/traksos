@@ -4,6 +4,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -17,6 +18,7 @@ import kotlinx.coroutines.withContext
 @Composable
 internal fun MiniJournalStatistics(journal:AutocomLocalJournal,count:Int,generation:Long,phase:MiniSppPhase){
     var stats by remember{mutableStateOf<AutocomJournalStats?>(null)}
+    var expanded by rememberSaveable{mutableStateOf(false)}
     LaunchedEffect(journal,count,generation,phase){
         stats=withContext(Dispatchers.IO){journal.statistics()}
     }
@@ -52,6 +54,10 @@ internal fun MiniJournalStatistics(journal:AutocomLocalJournal,count:Int,generat
                 Text("Обрывы после открытия: ${s.drops} · отменено до открытия: ${s.cancelled}",style=MaterialTheme.typography.bodySmall)
                 if(s.other>0)Text("Незавершённые / прочие: ${s.other}",style=MaterialTheme.typography.bodySmall)
                 if(s.unreadable>0)Text("Не удалось разобрать записей: ${s.unreadable}",color=MaterialTheme.colorScheme.error,style=MaterialTheme.typography.bodySmall)
+                TextButton(onClick={expanded=!expanded},modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){
+                    Text(if(expanded)"Скрыть график подключения" else "График подключения")
+                }
+                if(expanded){
                 val times=s.attempts.mapNotNull{it.openedMs}.takeLast(20)
                 if(times.isEmpty())Text("График появится после успешного открытия SPP.",style=MaterialTheme.typography.bodySmall)
                 else{
@@ -81,6 +87,7 @@ internal fun MiniJournalStatistics(journal:AutocomLocalJournal,count:Int,generat
                     s.attempts.lastOrNull{it.durationMs!=null}?.durationMs?.let{
                         Text("Последний завершённый канал: "+it+" мс",style=MaterialTheme.typography.bodySmall)
                     }
+                }
                 }
                 Text("Только Bluetooth-транспорт. Не подтверждает чтение ЭБУ.",style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
             }
