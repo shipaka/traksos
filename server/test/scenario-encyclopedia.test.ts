@@ -207,3 +207,18 @@ test('active GPS privacy course distinguishes current assignment, stale position
   for(const role of ['service','insurer','inspection','courier','moderator','admin'] as const)
     assert.equal(allowedScenario(role,'active-order-gps-privacy'),null);
 });
+
+
+test('planned visit course separates intent, estimated capacity and financial consent',()=>{
+  for(const role of ['owner','driver','master','tow'] as const){
+    const item=allowedScenario(role,'planned-visit-precheckout');assert.ok(item);
+    assert.equal(item.steps.length,3);assert.equal(item.link,'/help');
+    const teaching=item.steps.map(x=>x.situation+' '+x.why+' '+x.choices.map(c=>c.feedback).join(' ')).join(' ');
+    assert.match(teaching,/не является финансовым согласием/);
+    assert.match(teaching,/не гарантирует свободный интервал/);
+    assert.match(teaching,/не создаёт заказ/);
+    assert.match(teaching,/реальная оплата недоступна/);
+  }
+  for(const role of ['service','insurer','inspection','courier','moderator','admin'] as const)
+    assert.equal(allowedScenario(role,'planned-visit-precheckout'),null);
+});
