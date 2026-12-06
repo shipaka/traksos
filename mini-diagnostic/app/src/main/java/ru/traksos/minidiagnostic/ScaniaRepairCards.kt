@@ -145,6 +145,15 @@ internal object ScaniaRepairCards {
         (BulletinFamily.SCANIA_BMS_2065508 to "BMS 86") to Detail(listOf("Сопротивление цепи датчика: около 1,2 кОм по таблице."),null),
         (BulletinFamily.SCANIA_BMS_2065508 to "BMS 87") to Detail(listOf("Зазор по данной таблице: не более 0,7 мм."),null),
         (BulletinFamily.SCANIA_BMS_2065508 to "BMS 88") to Detail(listOf("Не менее 16 с — условие регистрации, не диагностический тест."),null)
+,
+        (BulletinFamily.SCANIA_CCS_ACC_R11 to "CCS/ACC 10") to Detail(listOf("Порог для обрыва/замыкания на плюс: выше 4,9 В."),null),
+        (BulletinFamily.SCANIA_CCS_ACC_R11 to "CCS/ACC 12") to Detail(listOf("Порог для обрыва/замыкания на плюс: выше 4,9 В."),null),
+        (BulletinFamily.SCANIA_CCS_ACC_R11 to "CCS/ACC 19") to Detail(listOf("Справочный диапазон 4,52–5,5 В."),null),
+        (BulletinFamily.SCANIA_CCS_ACC_R11 to "CCS/ACC 20") to Detail(listOf("Условие записи: питание 21,5–30 В."),null),
+        (BulletinFamily.SCANIA_CCS_ACC_R11 to "CCS/ACC 21") to Detail(listOf("Условие записи: питание 21,5–30 В."),null),
+        (BulletinFamily.SCANIA_CCS_ACC_R11 to "CCS/ACC 24") to Detail(listOf("Для перечисленных кнопок более 2 мин суммарного нажатия — условие записи."),null),
+        (BulletinFamily.SCANIA_AHS_CTS_R11 to "AHS/CTS 17") to Detail(listOf("Условие записи: более 2 мин."),null),
+        (BulletinFamily.SCANIA_AHS_CTS_R11 to "AHS/CTS 19") to Detail(listOf("Условие записи: 5 с после команды включения."),null)
     )
     fun structuredCount()=details.size
     fun structuredKeys()=details.keys.toSet()
