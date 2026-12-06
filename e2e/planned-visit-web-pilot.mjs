@@ -19,7 +19,7 @@ const bundle=await build({stdin:{sourcefile:'planned-visit-entry.tsx',loader:'ts
  import {ClientCalendar} from './web/src/screens/clientCalendar.tsx';
  const root='/api/planned-visits/intents';
  const vehicle={id:'synthetic-car',brand:'DAF',model:'XF'};
- const rows=[],calls=[];
+ const rows=[],calls=[];let lostCreate=true,lostDecision=true;
  window.__planned={calls,async get(path){
    if(path==='/api/vehicles')return [vehicle];
    if(path.startsWith('/api/client/calendar'))return {items:[],truncated:false};
@@ -32,10 +32,12 @@ const bundle=await build({stdin:{sourcefile:'planned-visit-entry.tsx',loader:'ts
    calls.push({path,body});
    if(path===root){
      if(!rows.length)rows.push({id:'intent-a',vehicle_id:body.vehicleId,brand:'DAF',model:'XF',service:body.service,starts_at:body.startsAt,ends_at:body.endsAt,status:'awaiting_owner',version:1,submitted_by_me:true,requested_start_passed:false});
+     if(lostCreate){lostCreate=false;throw Error('Соединение прервано после сохранения');}
      return {kind:'planned_intent',id:'intent-a',status:rows[0].status,version:rows[0].version};
    }
    if(path===root+'/intent-a/decision'){
-     rows[0].status=body.allow?'owner_allowed':'rejected';rows[0].version++;
+     if(rows[0].version===body.version){rows[0].status=body.allow?'owner_allowed':'rejected';rows[0].version++;}
+     if(lostDecision){lostDecision=false;throw Error('Соединение прервано после решения');}
      return {kind:'planned_intent',id:'intent-a',status:rows[0].status,version:rows[0].version};
    }
    throw Error('Unexpected write '+path);
@@ -64,19 +66,23 @@ try{
   await panel.getByLabel('Начало желаемого интервала (МСК)').fill('2099-12-07T11:00');
   await panel.getByLabel('Конец желаемого интервала (МСК)').fill('2099-12-07T13:00');
   await panel.getByRole('button',{name:'Сохранить предварительное обращение'}).click();
+  await panel.getByText('Соединение прервано после сохранения',{exact:true}).waitFor();
+  await panel.getByRole('button',{name:'Повторить тот же запрос'}).click();
   await panel.getByText('Предварительное обращение сохранено. Выезд ещё не согласован.').waitFor();
   await panel.getByText('Ожидает решения владельца',{exact:true}).last().waitFor();
   assert.equal(await panel.getByRole('button',{name:'Разрешить планирование'}).count(),0);
   const calls=await page.evaluate(()=>window.__planned.calls);
-  assert.equal(calls.length,1);assert.equal(calls[0].path,'/api/planned-visits/intents');
+  assert.equal(calls.length,2);assert.deepEqual(calls[0],calls[1]);assert.equal(calls[0].path,'/api/planned-visits/intents');
   assert.equal(calls[0].body.startsAt,'2099-12-07T08:00:00.000Z');
   assert.equal(calls[0].body.endsAt,'2099-12-07T10:00:00.000Z');
   await page.evaluate(()=>window.__render(true,true));
   await panel.getByRole('button',{name:'Разрешить планирование'}).click();
+  await panel.getByRole('button',{name:'Повторить то же решение'}).waitFor();
+  await panel.getByRole('button',{name:'Повторить то же решение'}).click();
   await panel.getByText('Разрешено планирование. Брони пока нет.').waitFor();
-  assert.equal((await page.evaluate(()=>window.__planned.calls)).length,2);
+  const all=await page.evaluate(()=>window.__planned.calls);assert.equal(all.length,4);assert.deepEqual(all[2],all[3]);
   assert.deepEqual(errors,[]);
   await page.close();
  }
- console.log('PASS planned visit web pilot: 1440/390, default-off, driver request, owner decision, no order/charge');
+ console.log('PASS planned visit web pilot: 1440/390, default-off, driver request and owner decision with lost-response exact retries, no order/charge');
 }finally{await browser.close();}
