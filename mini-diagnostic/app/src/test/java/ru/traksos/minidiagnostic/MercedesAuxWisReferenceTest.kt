@@ -26,6 +26,9 @@ class MercedesAuxWisReferenceTest {
         assertTrue(MiniFullRepairCatalog.bulletin(BulletinFamily.MB_WIS_TPM_BM963_964,"FFF3E0")!!.checks.any{it.contains("остановиться")})
         assertTrue(MiniFullRepairCatalog.bulletin(BulletinFamily.MB_WIS_CLCS_BM963_964,"13F9E7")!!.checks.any{it.contains("фиксации")})
         assertTrue(MiniFullRepairCatalog.bulletin(BulletinFamily.MB_WIS_ITH_BM963_964,"0AF0E7")!!.checks.any{it.contains("не обходить")})
+        val circulation=MiniFullRepairCatalog.bulletin(BulletinFamily.MB_WIS_ITH_BM963_964,"1EF0E6")!!
+        assertTrue(circulation.measurements.any{it.contains("Циркуляция ОЖ")})
+        assertFalse(circulation.measurements.any{it.contains("подача топлива")})
         assertTrue(MiniFullRepairCatalog.bulletin(BulletinFamily.MB_WIS_TCO_BM963_964,"002452")!!.checks.any{it.contains("не нарушать пломбы")})
         assertFalse(MiniModelWorkshopIndex.modelLinked("Mercedes-Benz","Actros 5").contains("bulletin:MB_WIS_CLCS_BM963_964"))
     }
