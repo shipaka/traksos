@@ -32,6 +32,13 @@ internal object MiniManualFactsSnapshot {
                 Row(group.id,group.title,"Shacman",group.model,group.system.name,kind,
                     fact.label,fact.value,group.scope,fact.source)
             }
+        }+ShacmanModelProfiles.entries.flatMap{profile->
+            profile.facts.map{fact->
+                // Group metadata must have one system and identical scope.
+                val id="oem-"+profile.model.lowercase(java.util.Locale.ROOT)+"-"+fact.system.name.lowercase(java.util.Locale.ROOT).replace('_','-')
+                Row(id,profile.model+" — каталог изготовителя","Shacman",profile.model,fact.system.name,"reference",
+                    fact.label,fact.value,ShacmanModelProfiles.SCOPE,profile.source)
+            }
         }).sortedWith(compareBy({it.group},{it.label}))
         require(base.distinctBy{it.group to it.label}.size==base.size)
         return base

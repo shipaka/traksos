@@ -153,6 +153,16 @@ internal fun MiniModelWorkshopDialog(kind:VehicleKind,maker:String?,model:String
                         if(row.kamazNamed.isNotEmpty())Text("Дополнительные кандидаты КАМАЗ: "+row.kamazNamed.joinToString())
                     }
                 }
+                ShacmanModelProfiles.find(maker,model)?.let{profile->
+                    val facts=profile.facts.filter{system==TruckSystem.UNKNOWN||it.system==system}
+                    if(facts.isNotEmpty()){
+                        HorizontalDivider()
+                        Text("Комплектации по каталогу изготовителя",style=MaterialTheme.typography.titleSmall)
+                        Text(ShacmanModelProfiles.SCOPE,style=MaterialTheme.typography.bodySmall)
+                        facts.forEach{Text(it.label+" — "+it.value,style=MaterialTheme.typography.bodySmall)}
+                        Text(profile.source,style=MaterialTheme.typography.bodySmall)
+                    }
+                }
                 if(maker!=null)TruckOemSourceIndex.find(maker)?.let{ref->
                     Text("Документация изготовителя: "+ref.title)
                     Text(ref.url,style=MaterialTheme.typography.bodySmall)
