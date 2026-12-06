@@ -138,8 +138,34 @@ test('pilot negotiates exact revisions without booking, charging or exposing oth
     assert.equal((await t.api('POST',pricePath,{...priceBody,buffers:{...priceBody.buffers,afterMinutes:21}},master.token)).status,409);
     const review={version:2,priceId:price.priceId};
     assert.equal((await t.api('POST',pricePath+'/review',review,master.token)).status,403);
+    const readinessPath=root+'/'+proposed.id+'/checkout-readiness?version=2&priceId='+price.priceId;
+    assert.equal((await t.api('GET',readinessPath,undefined,master.token)).status,403);
+    assert.equal((await t.api('GET',readinessPath,undefined,driver.token)).status,403);
+    assert.equal((await t.api('GET',readinessPath+'&version=2',undefined,owner.token)).status,400);
+    const preReview=ok(await t.api('GET',readinessPath,undefined,owner.token));
+    assert.ok(preReview.blockers.includes('price_review_required'));
+    assert.equal(preReview.canCreateOrder,false);
+    assert.equal(preReview.livePaymentReady,false);
+    assert.equal(preReview.driverOrigin,true);
+    await t.db.query("update users set fleet=jsonb_set(fleet,'{mode}',to_jsonb('approve'::text),true) where id=$1",[owner.id]);
+    assert.equal(ok(await t.api('GET',readinessPath,undefined,owner.token)).approvalReason,'всё через владельца');
     const reviewed=ok(await t.api('POST',pricePath+'/review',review,owner.token));
     assert.equal(reviewed.reviewed,true);assert.equal(reviewed.financialConsent,false);
+    const readiness=ok(await t.api('GET',readinessPath,undefined,owner.token));
+    assert.equal(readiness.kind,'planned_checkout_readiness');
+    assert.equal(readiness.priceId,price.priceId);
+    assert.ok(!readiness.blockers.includes('price_review_required'));
+    for(const blocker of ['financial_consent_required','live_payment_unavailable','scheduled_checkout_unreleased'])
+      assert.ok(readiness.blockers.includes(blocker));
+    for(const flag of ['financialConsent','bookingConfirmed','orderCreated','canCreateOrder','livePaymentReady'])
+      assert.equal(readiness[flag],false);
+    // Warm normal settings cache, then change tariff through a separate DB
+    // session. Checkout reads the canonical transactional snapshot instead.
+    await t.app.settings.all();
+    await t.db.query("insert into settings(key,value) values('fees','{\"clientFeePct\":7}'::jsonb) on conflict(key) do update set value=excluded.value");
+    try{assert.equal((await t.api('GET',readinessPath,undefined,owner.token)).status,409);}
+    finally{await t.db.query("delete from settings where key='fees'");}
+
     assert.equal(reviewed.orderCreated,false);assert.equal(reviewed.bookingConfirmed,false);
     assert.deepEqual(ok(await t.api('POST',pricePath+'/review',review,owner.token)),reviewed);
     assert.equal((await t.db.one<{n:number}>('select count(*)::int as n from planned_visit_scope_prices where scope_id=$1',[scope.scopeId]))!.n,1);
