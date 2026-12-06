@@ -111,12 +111,45 @@ test('pilot negotiates exact revisions without booking, charging or exposing oth
     assert.deepEqual(scopeAlerts,[{event_type:'planned_scope_shared',outcome:'obsolete'},{event_type:'planned_scope_accepted',outcome:'stored'}]);
     const notice=await t.db.query<{body:string;data:unknown}>("select body,data from notifications where kind='reservation' and data->>'reservationId'=$1",[proposed.id]);
     assert.ok(!JSON.stringify(notice).includes(share.description));assert.ok(!JSON.stringify(notice).includes(site.address));
+    const pricePath=root+'/'+proposed.id+'/price',readPrice=pricePath+'?version=2';
+    const emptyPrice=ok(await t.api('GET',readPrice,undefined,master.token));
+    assert.equal(emptyPrice.kind,'planned_price_empty');assert.equal(emptyPrice.scopeId,scope.scopeId);
+    const priceBody={version:2,scopeId:scope.scopeId,callOut:emptyPrice.limits.usual,
+      buffers:{prepMinutes:emptyPrice.minPrep,travelMinutes:30,afterMinutes:20}};
+    assert.equal((await t.api('POST',pricePath,priceBody,owner.token)).status,403);
+    assert.equal((await t.api('GET',readPrice,undefined,other.token)).status,403);
+    assert.equal((await t.api('POST',pricePath,{...priceBody,callOut:emptyPrice.limits.ceil+1},master.token)).status,400);
+    assert.equal((await t.api('POST',pricePath,{...priceBody,buffers:{...priceBody.buffers,travelMinutes:0}},master.token)).status,400);
+    // Ends exactly at the chosen service start: the old unbuffered check
+    // sees no overlap, but travel/preparation must conflict.
+    const beforeStart=new Date(Date.parse(next.startsAt)-20*60000).toISOString();
+    const bufferConflict=await t.db.one<{id:string}>(`insert into performer_time_reservations
+      (performer_id,client_id,starts_at,ends_at,status,decided_by,decision_at)
+      values($1,$2,$3,$4,'confirmed',$2,$5) returning id`,[master.id,owner.id,beforeStart,next.startsAt,t.clock.now()]);
+    assert.equal(ok(await t.api('GET',readScope,undefined,master.token)).capacity.overlap,false);
+    assert.equal((await t.api('POST',pricePath,priceBody,master.token)).status,409);
+    await t.db.query("update performer_time_reservations set status='cancelled',cancelled_at=$2,cancellation_reason='Тест буферов завершён' where id=$1",[bufferConflict!.id,t.clock.now()]);
+    const [price1,price2]=await Promise.all([t.api('POST',pricePath,priceBody,master.token),t.api('POST',pricePath,priceBody,master.token)]);
+    const price=ok(price1);assert.deepEqual(ok(price2),price);
+    assert.equal(price.proposal.interval.startsAt,new Date(Date.parse(next.startsAt)-(emptyPrice.minPrep+30)*60000).toISOString());
+    assert.equal(price.proposal.interval.endsAt,new Date(Date.parse(next.endsAt)+20*60000).toISOString());
+    assert.equal(price.proposal.amount.callOutWithFee,price.proposal.amount.callOut+price.proposal.amount.clientFee);
+    assert.equal(price.reviewed,false);assert.equal(price.capacity.slotReserved,false);
+    assert.equal((await t.api('POST',pricePath,{...priceBody,buffers:{...priceBody.buffers,afterMinutes:21}},master.token)).status,409);
+    const review={version:2,priceId:price.priceId};
+    assert.equal((await t.api('POST',pricePath+'/review',review,master.token)).status,403);
+    const reviewed=ok(await t.api('POST',pricePath+'/review',review,owner.token));
+    assert.equal(reviewed.reviewed,true);assert.equal(reviewed.financialConsent,false);
+    assert.equal(reviewed.orderCreated,false);assert.equal(reviewed.bookingConfirmed,false);
+    assert.deepEqual(ok(await t.api('POST',pricePath+'/review',review,owner.token)),reviewed);
+    assert.equal((await t.db.one<{n:number}>('select count(*)::int as n from planned_visit_scope_prices where scope_id=$1',[scope.scopeId]))!.n,1);
     assert.equal((await t.api('POST',root+'/'+proposed.id+'/confirm',{version:2},owner.token)).status,404);
     assert.equal(await t.app.orders.hasUpcomingReservation(t.db,master.id),false);
     const cancel={version:2,reason:'Выезд больше не требуется'};
     const cancelled=ok(await t.api('POST',root+'/'+proposed.id+'/cancel',cancel,owner.token));
     assert.equal(cancelled.status,'cancelled');assert.equal(cancelled.version,3);
     assert.equal((await t.api('GET',readScope,undefined,master.token)).status,409);
+    assert.equal((await t.api('GET',readPrice,undefined,master.token)).status,409);
     assert.equal((await t.api('POST',estimatePath+'/acknowledge',ackBody,owner.token)).status,409);
     assert.deepEqual(ok(await t.api('POST',root+'/'+proposed.id+'/cancel',cancel,owner.token)),cancelled);
     assert.equal((await t.api('POST',root+'/'+proposed.id+'/cancel',cancel,master.token)).status,409);
@@ -126,6 +159,6 @@ test('pilot negotiates exact revisions without booking, charging or exposing oth
     assert.equal((await t.api('POST',root+'/'+generic.id+'/cancel',{...cancel,version:1},owner.token)).status,404);
     assert.equal(ok(await t.api('GET',root,undefined,master.token)).items.length,1);
     assert.deepEqual(await counts(),baseline);
-    assert.equal((await t.db.one<{n:number}>("select count(*)::int as n from performer_time_reservation_events where reservation_id=$1",[proposed.id]))!.n,5);
+    assert.equal((await t.db.one<{n:number}>("select count(*)::int as n from performer_time_reservation_events where reservation_id=$1",[proposed.id]))!.n,7);
   }finally{await t.close();}
 });
