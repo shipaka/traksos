@@ -229,7 +229,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 8.10.2
-      - name: Export both research snapshots from Android catalog
+      - name: Export DTC and manual-facts research snapshots from Android catalog
         working-directory: mini-diagnostic
         run: gradle --no-daemon :app:testDebugUnitTest --tests '*TechBaseSnapshotJsonTest' -PminiReferenceExport=true
       - uses: actions/setup-node@v4
@@ -251,10 +251,15 @@ jobs:
           done
           node --experimental-strip-types --test server/test/miniRepairCoverage.test.ts server/test/miniRepairExportParity.test.ts
           node --experimental-strip-types server/src/ops/checkMiniRepairExportParity.ts "$dir" | tee "$dir/mini-reference-parity.json"
+          node --experimental-strip-types --test server/test/miniManualFacts.test.ts
+          file="$dir/mini-manual-facts-v1.json"
+          node --experimental-strip-types server/src/ops/checkMiniManualFacts.ts "$file" "$(cat "$file.sha256")" | tee "$dir/mini-manual-facts-coverage.json"
       - uses: actions/upload-artifact@v4
         with:
           name: traksos-mini-reference-research
-          path: mini-diagnostic/app/build/exports/mini-reference-*
+          path: |
+            mini-diagnostic/app/build/exports/mini-reference-*
+            mini-diagnostic/app/build/exports/mini-manual-facts-*
           if-no-files-found: error
           retention-days: 7
   bench-firmware:

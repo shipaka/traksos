@@ -23,6 +23,10 @@ class TechBaseSnapshotJsonTest {
         val extended=TechBaseSnapshotJson.encodeWithRepair(rows)
         full.writeBytes(extended)
         File(full.path+".sha256").writeText(TechBaseSnapshotJson.sha256(extended)+"\n",Charsets.UTF_8)
+        val manual=File(file.parentFile,"mini-manual-facts-v1.json")
+        val facts=MiniManualFactsSnapshot.encode()
+        manual.writeBytes(facts)
+        File(manual.path+".sha256").writeText(TechBaseSnapshotJson.sha256(facts)+"\n",Charsets.UTF_8)
     }
 
     @Test fun extendedSnapshotKeepsScopesAndPartialGaps(){
@@ -39,6 +43,26 @@ class TechBaseSnapshotJsonTest {
         assertTrue(json.contains("\"repair\":null"))
         assertTrue(json.contains("1500–2500"))
         assertTrue(json.contains("\"originalPageReviewed\":true"))
+    }
+
+    @Test fun manualFactsRemainSeparateAndDeterministic(){
+        val rows=MiniManualFactsSnapshot.rows()
+        assertEquals(63,rows.size)
+        assertEquals(10,rows.map{it.group}.distinct().size)
+        assertEquals(14,rows.count{it.kind=="circuit"})
+        assertEquals(1,rows.count{it.kind=="conflict"})
+        assertEquals(2,rows.count{it.kind=="reference"})
+        assertEquals(rows.size,rows.distinctBy{it.group to it.label}.size)
+        assertTrue(rows.filter{it.group.startsWith("x6000-")}.all{it.model=="X6000"})
+        assertTrue(rows.filter{it.group=="wp12-e40"}.all{it.model==null&&it.scope.contains("WP12 E40")})
+        assertArrayEquals(MiniManualFactsSnapshot.encode(rows),MiniManualFactsSnapshot.encode(rows.reversed()))
+        val json=MiniManualFactsSnapshot.encode(rows).toString(Charsets.UTF_8)
+        assertTrue(json.contains("\"recordType\":\"manual_facts\""))
+        assertTrue(json.contains("35–41 л"))
+        assertFalse(json.contains("\"code\":"))
+        assertThrows(IllegalArgumentException::class.java){
+            MiniManualFactsSnapshot.encode(rows+rows.first())
+        }
     }
 
     @Test fun escapedTextAndLeadingZeros() {

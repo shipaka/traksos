@@ -222,7 +222,12 @@ internal object ShacmanWorkshopRepair {
             else -> false
         }
         val pin=if(family=="WEICHAI_EDC17"&&!communication&&!config&&componentMatch)wp12Pins[spn] else null
-        val materials=MiniRepairOrientation.links(row.source)+(if(pin!=null)listOf(
+        // Link the manual section only when the existing exact code card identifies a relevant component.
+        // Do not turn reference specifications into universal electrical or live-data thresholds.
+        val manualFacts=if(family=="WEICHAI_EDC17"&&!communication&&!config&&componentMatch&&spn in setOf(100,110,175,190,723)){
+            listOf(MiniRepairMaterial("Weichai WP12 E40 — условные заводские характеристики, стр. 11",ShacmanWp12Manual.pageUrl(11)))
+        }else emptyList()
+        val materials=MiniRepairOrientation.links(row.source)+manualFacts+(if(pin!=null)listOf(
             MiniRepairMaterial("Weichai WP12 Euro IV — схема двигателя, стр. 41",WP12+"#page=41"),
             MiniRepairMaterial("Weichai WP12 Euro IV — схема автомобиля, стр. 42",WP12+"#page=42"))else emptyList())
         return MiniRepairReference(row.family.title+". "+row.family.scope+" Ориентировочная проверка; не подтверждает применимость к установленному ЭБУ.",
