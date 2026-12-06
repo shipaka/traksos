@@ -308,6 +308,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     var demo by remember { mutableStateOf(false) }
     var offlineOpen by remember { mutableStateOf(false) }
     var benchOpen by remember { mutableStateOf(false) }
+    var usbProbeOpen by remember { mutableStateOf(false) }
     var listenConfirm by remember { mutableStateOf(false) }
     var metadataConfirm by remember { mutableStateOf(false) }
     var identityConfirm by remember { mutableStateOf(false) }
@@ -438,7 +439,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         lastReport=status
     }
     fun runProbe(mode: String, isRetry:Boolean=false) {
-        if (busy || journalExporting || journalClearConfirm || manualPicker || adapterPicker) return
+        if (busy || journalExporting || journalClearConfirm || manualPicker || adapterPicker || usbProbeOpen) return
         if (sppOpened && mode=="link") return
         if (sppOpened) disconnectLink("REPLACED")
         val device = selected ?: run { status = "Выберите сопряжённый Autocom."; return }
@@ -513,7 +514,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             // The foreground service monitors the actual retained link, including
             // while this Activity is stopped. Only isolated probes are screen-owned.
             if(busy && lastMode!="link" && bluetoothHealth !in listOf(MiniBluetoothHealth.READY,MiniBluetoothHealth.UNKNOWN))cancelProbe()
-            if(benchState.adapter==MiniAdapterKind.AUTOCOM && !journalExporting && !journalClearConfirm && !manualPicker && !adapterPicker &&
+            if(benchState.adapter==MiniAdapterKind.AUTOCOM && !journalExporting && !journalClearConfirm && !manualPicker && !adapterPicker && !usbProbeOpen &&
                 reconnect.ready(SystemClock.elapsedRealtime(),bluetoothHealth,foreground,busy,selected!=null)){
                 reconnect=reconnect.begin()
                 runProbe("link",isRetry=true)
@@ -710,6 +711,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         }) { ownBenchOpen=false;benchState=benchState.cancel() }
     }
     if (benchOpen) AutocomBenchDialog { benchOpen = false }
+    if(usbProbeOpen)AutocomUsbProbeDialog(isolated={MiniSppSessionOwner.state.value.phase !in listOf(MiniSppPhase.CONNECTING,MiniSppPhase.CONNECTED)},onClose={usbProbeOpen=false})
     if (miniAccountOpen) MiniAccountDialog { miniAccountOpen=false;accountLinked=MiniPrivateHistory.linked(context) }
     if (developerOpen) MiniDeveloperDialog { developerOpen=false }
     referencePage?.let{page->MiniHomeReferenceDialog(page,onNavigate={referencePage=it},onClose={referencePage=null})}
@@ -889,6 +891,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             OutlinedButton(onClick = { listenConfirm = true },
                 enabled = selected != null && !busy && allowed(), modifier = Modifier.fillMaxWidth()) { Text("Пассивный приём на стенде") }
             OutlinedButton(onClick = { benchOpen = true }, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text("Разбор записанного обмена Autocom") }
+            OutlinedButton(onClick={reconnect=MiniReconnectPolicy();usbProbeOpen=true},enabled=!busy&&!sppOpened&&!journalExporting&&!parameterRecording&&ownedLink.phase !in listOf(MiniSppPhase.CONNECTING,MiniSppPhase.CONNECTED),modifier=Modifier.fillMaxWidth()){Text("Autocom · USB OTG (стенд)")}
             if(lastMode in listOf("identity","metadata","passive")){
                 Card(Modifier.fillMaxWidth()){
                     Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
