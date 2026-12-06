@@ -3,6 +3,8 @@ import type {Notifier} from './notify.ts';
 
 const messages:Record<string,string>={
   requested:'Получено предложение времени. Оно ещё не подтверждено.',
+  planned_price_proposed:'Мастер предложил стоимость выезда и интервал с запасом. Проверьте условия.',
+  planned_price_reviewed:'Владелец ознакомился с предложением цены. Брони и заказа пока нет.',
   planned_scope_shared:'Владелец передал условия планового выезда. Проверьте предложение в кабинете.',
   planned_scope_accepted:'Мастер согласился с предварительными условиями. Брони и заказа пока нет.',
   planned_scope_declined:'Мастер отклонил предварительные условия. Требуется новое согласование.' ,
@@ -44,7 +46,12 @@ export class ReservationAlerts {
         e.event_type as "eventType",
         (e.reservation_id=r.id and (e.event_type not in ('planned_scope_shared','planned_scope_accepted','planned_scope_declined') or exists(
           select 1 from planned_visit_scopes sc where sc.reservation_id=r.id and sc.reservation_version=r.agreement_version
-            and sc.id::text=e.details->>'scopeId' and sc.decision=case e.event_type when 'planned_scope_shared' then 'pending' when 'planned_scope_accepted' then 'accepted' else 'declined' end)) and (
+            and sc.id::text=e.details->>'scopeId' and sc.decision=case e.event_type when 'planned_scope_shared' then 'pending' when 'planned_scope_accepted' then 'accepted' else 'declined' end)) and
+          (e.event_type not in ('planned_price_proposed','planned_price_reviewed') or exists(
+            select 1 from planned_visit_scope_prices pr join planned_visit_scopes sc on sc.id=pr.scope_id
+            where sc.reservation_id=r.id and sc.reservation_version=r.agreement_version and sc.decision='accepted'
+              and pr.id::text=e.details->>'priceId'
+              and (pr.reviewed_at is not null)=(e.event_type='planned_price_reviewed'))) and (
          ((e.actor_id=r.client_id and a.user_id=r.performer_id) or
           (e.actor_id=r.performer_id and a.user_id=r.client_id))
          or (e.actor_id is null and e.event_type in ('proposal_expired','move_expired','review_required')
