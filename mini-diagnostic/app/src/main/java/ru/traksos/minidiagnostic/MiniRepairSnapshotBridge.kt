@@ -23,7 +23,7 @@ internal object MiniRepairSnapshotBridge {
             }
             "bulletin" -> {
                 val e=BulletinFamily.entries.firstOrNull{it.name==family}?:return null
-                if(e==BulletinFamily.MAN_FFR_DISPLAY_TYPE)return null
+                if(e==BulletinFamily.MAN_FFR_DISPLAY_TYPE||row.format!=TruckReferenceExport.bulletinFormat(e))return null
                 MiniFullRepairCatalog.bulletin(e,row.code)
             }
             "trailer","auxiliary" -> {

@@ -85,3 +85,17 @@ test('observed Autocom code remains a scoped reference without repair',()=>{
   assert.deepEqual(index.lookup(observed.family,observed.format,observed.code),observed);
   assert.equal(index.lookup(observed.family,'literal',observed.code),undefined);
 });
+
+
+test('Mercedes six-digit manufacturer display codes retain exact ECU namespaces and leading zeros',()=>{
+  const cpc={...row,family:'bulletin:MB_WIS_CPC_2012',format:'manufacturer_display_hex',code:'00AB12'};
+  const tcm={...cpc,family:'bulletin:MB_WIS_TCM_2012'};
+  const index=createMiniReferenceIndex(parseMiniReferenceSnapshot(encode([cpc,tcm])));
+  assert.deepEqual(index.lookup(cpc.family,cpc.format,cpc.code),cpc);
+  assert.deepEqual(index.lookup(tcm.family,tcm.format,tcm.code),tcm);
+  assert.equal(index.lookup(tcm.family,tcm.format,'AB12'),undefined);
+  assert.equal(index.lookup(tcm.family,'manufacturer_display_code',tcm.code),undefined);
+  for(const code of ['AB12','000AB12','00ab12','00GB12','0xAB12']){
+    assert.throws(()=>parseMiniReferenceSnapshot(encode([{...cpc,code}])),/manufacturer display hex code/);
+  }
+});

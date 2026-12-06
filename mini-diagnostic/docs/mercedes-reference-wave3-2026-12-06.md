@@ -1,0 +1,5 @@
+# Mercedes wave 3
+
+Added 170 literal codes from secondary sources, and 41 selected ASAM connector assignments from public WIS text mirror GF54.21-W-0018-01F (2019). Scope BM963 V2B/V2F and BM964 V2J/V3L only. Source links in app. No sensor resistance thresholds, wire colours or connector face orientation confirmed. WIS illustration identifiers W54.21-A075-06 (module), A076-02 (X1), A085-02 (X10), A086-02 (X11), A087-02 (X12); images are not copied. Confirm VIN/option and drawing before measurement. No authorization to energize pins. ASAM cab CAN and exterior CAN distinct; LIN 12 V and pulsed 5 V not universal supply norms.
+
+DTC sources: https://procarmanuals.com/mercedes-trucks-nr-fault-codes/, https://truckmanualshub.com/mercedes-trucks-mr-fault-codes-list/, https://autogeriko.com/actros-mp4_mp5----------------------.html. Do not assume MP5 DTC applicability. Prior waves still need full row-level audit. CPC/TCM tables on secondary site are headings only, no codes invented. Merge base reconciled with Hino expansion: retain JapaneseDensoReferenceR2, its enum and tests, and Hino engine tags. CI must pass before merge.
