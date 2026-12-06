@@ -7,7 +7,7 @@ class MiniAllModelsCoverageTest {
     @Test fun registryPreservesEverySourceRowAndOriginalSelections(){
         assertEquals(1213,MiniTruckRegistry.observed.sumOf{it.families.size})
         assertEquals(111,MiniTruckRegistry.observed.size)
-        assertEquals(1382,TruckCatalog.candidates.sumOf{it.families.size})
+        assertEquals(1394,TruckCatalog.candidates.sumOf{it.families.size})
         assertEquals(120,TruckCatalog.candidates.size)
         TruckCatalog.curatedCandidates.forEach{old->
             val actual=TruckCatalog.candidates.single{it.maker==old.maker}
