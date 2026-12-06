@@ -248,6 +248,12 @@ export class ReservationAgreement {
     version(expected);
     return this.locked(id,actor,'client',async(q,row)=>{
       const snapshot=await this.estimateContext(q,row,expected,site,settings);
+      // Same revision and identical canonical snapshot share one estimate.
+      // The reservation row is locked by locked(), including concurrent requests.
+      const existing=await q.one<{id:string;snapshot:PlannedEstimateSnapshot;reservation_version:number}>(
+        'select id,snapshot,reservation_version from planned_reservation_estimates where reservation_id=$1 and reservation_version=$2 and owner_id=$3 and snapshot=$4::jsonb order by created_at,id limit 1',
+        [row.id,expected,actor.id,JSON.stringify(snapshot)]);
+      if(existing)return existing;
       const quote=await q.one<{id:string;snapshot:PlannedEstimateSnapshot;reservation_version:number}>(
         `insert into planned_reservation_estimates(reservation_id,reservation_version,owner_id,snapshot)
           values($1,$2,$3,$4::jsonb) returning id,snapshot,reservation_version`,
