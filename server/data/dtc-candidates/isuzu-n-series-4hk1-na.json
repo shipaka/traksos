@@ -3,7 +3,7 @@
   "origin": "TrakSOS editorial / Isuzu N-Series OEM bulletins, North America",
   "records": [
     {
-      "protocol": "OBD2",
+      "protocol": "OEM",
       "make": "ISUZU",
       "ecu": "ECM REFERENCE",
       "variant": "N-SERIES NA 2016 MY 4HK1 / V1602",
@@ -14,7 +14,7 @@
       "evidence": "candidate"
     },
     {
-      "protocol": "OBD2",
+      "protocol": "OEM",
       "make": "ISUZU",
       "ecu": "ECM REFERENCE",
       "variant": "N-SERIES NA 2011-2018 MY 4HK1 / SB18-N-001A",
@@ -25,7 +25,7 @@
       "evidence": "candidate"
     },
     {
-      "protocol": "OBD2",
+      "protocol": "OEM",
       "make": "ISUZU",
       "ecu": "ECM REFERENCE",
       "variant": "N-SERIES NA 2011 MY 4HK1 SCR / V1403",
@@ -36,7 +36,7 @@
       "evidence": "candidate"
     },
     {
-      "protocol": "OBD2",
+      "protocol": "OEM",
       "make": "ISUZU",
       "ecu": "DCU REFERENCE",
       "variant": "N-SERIES NA 2016-2019 MY 4HK1 / SB18-L-002C",
@@ -47,7 +47,7 @@
       "evidence": "candidate"
     },
     {
-      "protocol": "OBD2",
+      "protocol": "OEM",
       "make": "ISUZU",
       "ecu": "DCU REFERENCE",
       "variant": "N-SERIES NA 2011 MY 4HK1 SCR / V1403",
@@ -58,7 +58,7 @@
       "evidence": "candidate"
     },
     {
-      "protocol": "OBD2",
+      "protocol": "OEM",
       "make": "ISUZU",
       "ecu": "DCU REFERENCE",
       "variant": "N-SERIES NA 2011 MY 4HK1 SCR / V1403",
@@ -69,7 +69,7 @@
       "evidence": "candidate"
     },
     {
-      "protocol": "OBD2",
+      "protocol": "OEM",
       "make": "ISUZU",
       "ecu": "DCU REFERENCE",
       "variant": "N-SERIES NA 2011 MY 4HK1 SCR / V1403",
@@ -80,7 +80,7 @@
       "evidence": "candidate"
     },
     {
-      "protocol": "OBD2",
+      "protocol": "OEM",
       "make": "ISUZU",
       "ecu": "DCU REFERENCE",
       "variant": "N-SERIES NA 2011 MY 4HK1 SCR / V1403",
@@ -91,7 +91,7 @@
       "evidence": "candidate"
     },
     {
-      "protocol": "OBD2",
+      "protocol": "OEM",
       "make": "ISUZU",
       "ecu": "DCU REFERENCE",
       "variant": "N-SERIES NA 2011 MY 4HK1 SCR / V1403",
