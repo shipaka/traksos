@@ -33,7 +33,7 @@ function CandidateForm({userId,intentId,onSent}:{userId:string;intentId:string;o
     const exact=pending.current;lock.current=true;setBusy(true);setError('');
     try{
       const receipt=checkNegotiation(await post(root,exact));
-      if(receipt.intentId!==intentId)throw Error('Получен ответ на другое обращение');
+      if(receipt.intentId!==intentId||receipt.performerId!==exact.performerId)throw Error('Получен ответ на другое обращение');
       if(alive.current){pending.current=null;onSent();}
     }catch(e){if(alive.current)setError(e instanceof Error?e.message:'Результат не подтверждён');}
     finally{lock.current=false;if(alive.current)setBusy(false);}
@@ -76,7 +76,7 @@ export function PlannedNegotiationPanel({userId,side,revision=0}:{userId:string;
     lock.current=true;setBusy(true);setPending(action);setError('');setNotice('');
     try{
       checkAction(await post(root+'/'+encodeURIComponent(action.row.id)+'/'+action.type,action.body),
-        {id:action.row.id,intentId:action.row.intentId,version:action.body.version,status:action.type==='select'?'selected':'cancelled',startsAt:action.body.startsAt,endsAt:action.body.endsAt});
+        {id:action.row.id,intentId:action.row.intentId,performerId:action.row.performerId,version:action.body.version,status:action.type==='select'?'selected':'cancelled',startsAt:action.body.startsAt,endsAt:action.body.endsAt});
       if(alive.current){setPending(null);setNotice(action.type==='select'?'Предложение времени сохранено. Брони нет.':'Отмена подтверждена.');await list.reload();}
     }catch(e){if(alive.current)setError(e instanceof Error?e.message:'Результат не подтверждён');}
     finally{lock.current=false;if(alive.current)setBusy(false);}
