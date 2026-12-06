@@ -11,6 +11,7 @@ internal fun MiniModelWorkshopDialog(kind:VehicleKind,maker:String?,model:String
     val families=remember(kind){MiniModelWorkshopIndex.forKind(kind)}
     val linked=remember(kind,maker,model){if(kind==VehicleKind.TRUCK&&maker!=null&&model!=null)
         MiniModelWorkshopIndex.modelLinked(maker,model,families) else emptySet()}
+    val brandCandidates=remember(kind,maker,families){if(kind==VehicleKind.TRUCK)MiniModelWorkshopIndex.brandCandidates(maker,families) else emptySet()}
     val modelRefs=remember(kind,maker,model){if(kind==VehicleKind.TRUCK&&maker!=null&&model!=null)
         MiniModelCoverageIndex.forTruck(maker,model) else null}
     var system by remember(initialSystem){mutableStateOf(initialSystem)}
@@ -18,6 +19,7 @@ internal fun MiniModelWorkshopDialog(kind:VehicleKind,maker:String?,model:String
     var importParameters by remember{mutableStateOf(false)}
     var query by remember{mutableStateOf("")}
     var onlyLinked by remember{mutableStateOf(false)}
+    var onlyBrand by remember{mutableStateOf(false)}
     var chosen by remember{mutableStateOf<MiniWorkshopFamily?>(null)}
     var selected by remember{mutableStateOf<TruckReferenceExportRow?>(null)}
     var codeQuery by remember{mutableStateOf("")}
@@ -102,14 +104,18 @@ internal fun MiniModelWorkshopDialog(kind:VehicleKind,maker:String?,model:String
                 }
                 MiniReferenceFamilyPicker(TruckSystem.entries,system,{it.title}){system=it;resetFamily()}
                 if(system!=TruckSystem.UNKNOWN)OutlinedButton(onClick={showParameters=true},modifier=Modifier.fillMaxWidth()){Text("Параметры выбранной системы")}
-                Row{Checkbox(onlyLinked,{onlyLinked=it;resetFamily()});Text("Только справочники, связанные с моделью")}
+                Row{Checkbox(onlyLinked,{onlyLinked=it;if(it)onlyBrand=false;resetFamily()});Text("Только справочники, связанные с моделью")}
+                if(brandCandidates.isNotEmpty()){
+                    Text("Справочники марки и возможных агрегатов: "+brandCandidates.size+". Не подтверждают установленный блок.")
+                    Row{Checkbox(onlyBrand,{onlyBrand=it;if(it)onlyLinked=false;resetFamily()});Text("Только кандидаты марки")}
+                }
             }else Text("Прицеп: справочник выбирается по маркировке ABS/EBS или вспомогательного блока, а не по марке прицепа.")
             OutlinedTextField(query,{query=it.take(100);familyPage=0},label={Text("Поиск справочника / блока")},singleLine=true,modifier=Modifier.fillMaxWidth())
-            val filtered=remember(families,system,query,onlyLinked,linked){
+            val filtered=remember(families,system,query,onlyLinked,linked,onlyBrand,brandCandidates){
                 families.filter{f->
                     (kind==VehicleKind.TRAILER||system==TruckSystem.UNKNOWN||f.system==system)&&
-                    (!onlyLinked||f.key in linked)&&miniReferenceTitleMatches(f.title,query)
-                }.sortedWith(compareByDescending<MiniWorkshopFamily>{it.key in linked}.thenBy{it.title})
+                    (!onlyLinked||f.key in linked)&&(!onlyBrand||f.key in brandCandidates)&&miniReferenceTitleMatches(f.title,query)
+                }.sortedWith(compareByDescending<MiniWorkshopFamily>{it.key in linked}.thenByDescending{it.key in brandCandidates}.thenBy{it.title})
             }
             Text("Справочников: "+filtered.size+" · записей: "+filtered.sumOf{it.rows.size})
             if(filtered.isEmpty())Text("Нет совпадений. Для поиска всех семейств снимите фильтр модели или системы.")
@@ -117,7 +123,7 @@ internal fun MiniModelWorkshopDialog(kind:VehicleKind,maker:String?,model:String
                 OutlinedCard(onClick={chosen=f;selected=null;codeQuery="";page=0},modifier=Modifier.fillMaxWidth()){
                     Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(4.dp)){
                         Text(f.title,style=MaterialTheme.typography.titleSmall)
-                        Text(f.rows.size.toString()+" записей · "+if(f.key in linked)"Есть модельная ссылка" else "Отдельный справочник, применимость проверить",style=MaterialTheme.typography.bodySmall)
+                        Text(f.rows.size.toString()+" записей · "+if(f.key in linked)"Есть модельная ссылка" else if(f.key in brandCandidates)"Кандидат марки/агрегата — сверить ЭБУ" else "Отдельный справочник, применимость проверить",style=MaterialTheme.typography.bodySmall)
                     }
                 }
             }
