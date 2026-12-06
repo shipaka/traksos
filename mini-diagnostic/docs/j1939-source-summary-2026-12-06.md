@@ -1,0 +1,3 @@
+# J1939 source summary — 2026-12-06
+
+Reconcile the remaining #387 report grouping on the current shared decoder. Group observed DM messages by source address, retain order within each source and raw capture, distinguish DM1/DM2 counts and unique observed SPN/FMI pairs (legacy identifiers remain unresolved). Warn when any observed code set changes within the recording. Keep the existing unknownCount observation-count contract. Conflicting NAME evidence marks the report partial; Cannot Claim invalidates an earlier matching NAME in inventory. Show candump skipped-frame count. Three regression tests added. CI pending. No new vehicle commands, ECU identities or hardware coverage claims.
