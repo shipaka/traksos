@@ -59,10 +59,7 @@ fun TruckOfflineDialog(vehicleLabel:String,system:TruckSystem=TruckSystem.UNKNOW
         }else saveStatus="Не удалось сохранить запись"
     }
     if(vendorOpen) TruckVendorDtcDialog { vendorOpen=false }
-    AlertDialog(onDismissRequest={if(!processing)onClose()},title={MiniConnectionDialogTitle("Разбор записи грузовика")},
-        text={
-            Column(Modifier.heightIn(max=480.dp).verticalScroll(rememberScrollState()),
-                verticalArrangement=Arrangement.spacedBy(8.dp)) {
+    MiniScrollableDialog("Разбор записи грузовика",onClose,canClose=!processing,showConnection=true,spacing=8){
                 Text("Ручной импорт, не живая диагностика. "+vehicleLabel)
                 if(vehicleKey!=null && system!=TruckSystem.UNKNOWN)Text("Сохранение в сводку: "+system.title+" · указанный вручную источник.")
                 else Text("Без локального ID машины и выбранного блока записи не объединяются в сводку.")
@@ -164,6 +161,5 @@ fun TruckOfflineDialog(vehicleLabel:String,system:TruckSystem=TruckSystem.UNKNOW
                     }
                 }
                 Text("Хранятся до 20 последних записей только на телефоне. Не вводите VIN или персональные данные.")
-            }
-        },confirmButton={TextButton(enabled=!processing,onClick=onClose){Text("Закрыть")}})
+    }
 }
