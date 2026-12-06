@@ -15,7 +15,8 @@ object TruckReferenceExport {
                 BulletinFamily.MAN_EDC7_SPN_PARTIAL -> "spn_component_only"
                 BulletinFamily.MAN_EDC7_INJECTOR_PAIRS,
                 BulletinFamily.IVECO_LA_EDC7UC31_ET_TN_440_24,
-                BulletinFamily.IVECO_LA_DCU15_V74_ET_TN_440_24 -> "manufacturer_spn_fmi"
+                BulletinFamily.IVECO_LA_DCU15_V74_ET_TN_440_24,
+                BulletinFamily.IVECO_LA_WABCO_D_ET_TN_440_24 -> "manufacturer_spn_fmi"
                 BulletinFamily.MAN_FFR_DISPLAY_TYPE -> "manufacturer_display_code"
                 BulletinFamily.IVECO_STRALIS_2008_MS62_P142V63 -> "manufacturer_display_code"
                 BulletinFamily.IVECO_EUROCARGO_TECTOR_EDC7_SW33_1,
