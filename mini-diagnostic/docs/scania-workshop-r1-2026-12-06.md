@@ -62,3 +62,5 @@
 - Scania-only default in selected Scania workshop; other brands remain manually available by disabling the filter. Exact code and seven-digit part number narrow candidates, preserving full display format and overlapping families. 15 previously documented part-number-scoped families, 59 distinct ECU numbers. No new DTC or factual compatibility claims.
 - Click a candidate family to open the existing code card with scope, source and existing repair resolver; no automatic choice across families. ECU-profile screen shows matching reference families without changing the profile verification state. Unknown part gives no matches, and clearing the filter restores manual access to old unnumbered editions.
 - Tests cover EMS 135 rail versus supply, GMS/RET shared part, exact formats, invalid inputs, system isolation and existing repair bridge. Tests added, not executed; APK/UI runtime and CI unverified. No entitlement or live diagnostic changes.
+
+- Static cross-check exposed E004 in both Opticruise 1995 and EMS-S6; added explicit collision regression for both families and system separation. Candidate count label distinguishes additional filters.
