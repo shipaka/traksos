@@ -37,7 +37,7 @@ def record(exe,interface,path):
             while time.monotonic()<until:
                 if proc.poll() is not None:
                     return False
-                if header_present(path):
+                if header_present(path) and proc.poll() is None:
                     break
                 time.sleep(.2)
             else:
@@ -47,7 +47,7 @@ def record(exe,interface,path):
             print("start licensed Autocom and use its adapter-information/test function only.")
             print("No firmware update or connection to a vehicle. Let the recording finish.")
             status=proc.wait(timeout=DURATION+15)
-            return status==0 and header_present(path) and 28<path.stat().st_size<=128*1024*1024
+            return status==0 and header_present(path) and 28<path.stat().st_size<128*1024*1024
         finally:
             if proc.poll() is None:
                 proc.terminate()
