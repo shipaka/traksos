@@ -472,7 +472,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         status = "Подключаемся к адаптеру…"
         benchState = benchState.begin()
         if(mode=="link"){
-            MiniSppSessionOwner.connect(context,device)
+            MiniSppSessionOwner.connect(context,device,reconnect.attempt)
             return
         }
         val token = benchState.epoch
@@ -518,7 +518,8 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 if(benchState.phase!=MiniBenchPhase.RUNNING)benchState=benchState.begin()
                 benchState=benchState.complete(benchState.epoch,MiniAdapterKind.AUTOCOM,MiniBenchResult(MiniBenchOutcome.FAILED,s.message))
                 journalCount=journal.count()
-                if(!s.message.startsWith("Не удалось начать локальный журнал"))reconnect=reconnect.afterFailure(SystemClock.elapsedRealtime())
+                reconnect=if(!s.message.startsWith("Не удалось начать локальный журнал"))
+                    MiniReconnectPolicy(attempt=s.retryAttempt).afterFailure(SystemClock.elapsedRealtime()) else MiniReconnectPolicy()
             }
             MiniSppPhase.IDLE -> if(s.generation>0L){
                 busy=false;sppOpened=false;reconnect=MiniReconnectPolicy()
@@ -670,7 +671,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 if(sppOpened && !busy) OutlinedButton(onClick={disconnectLink()},modifier=Modifier.fillMaxWidth()){Text("Отключить адаптер")}
                 OutlinedButton(onClick={connectionDetails=false;runProbe("link")},enabled=!busy && !sppOpened && bluetoothHealth==MiniBluetoothHealth.READY && !journalExporting,modifier=Modifier.fillMaxWidth()){Text("Повторить связь здесь")}
                 if(reconnect.dueMs!=null || (busy && reconnect.attempt>0)){
-                    TextButton(onClick={if(busy)cancelProbe() else reconnect=MiniReconnectPolicy()}){Text("Отменить переподключение")}
+                    TextButton(onClick={if(busy)cancelProbe() else { reconnect=MiniReconnectPolicy(); MiniSppSessionOwner.stop(context,"CANCELLED") }}){Text("Отменить переподключение")}
                 }
             }
         }},
