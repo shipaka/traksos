@@ -47,10 +47,14 @@ internal object MercedesWave2Reference {
 5240|Датчик давления передней оси: обрыв
 5340|Питание датчиков давления: обрыв
 """) +
-        rows(BulletinFamily.MB_MP4_MCM,"https://xn--90abj1cm2d.xn--p1ai/kody-oshibok/mercedes-actros-mp4/", """
-35040E|Регулирование ТНВД: нарушение
-660012|Давление впуска: недостаточно
-2F0405|Клапан муфты вентилятора: обрыв
+        rows(BulletinFamily.MB_MP4_MCM,"https://asesor.kaufmann.cl/uploads/multimedium/name/20570/MANUAL_CODIGOS_DE_FALLA_AROCS_EURO_5.pdf#page=18", """
+2F0405|Y616 муфта вентилятора: обрыв
+""") +
+        rows(BulletinFamily.MB_MP4_MCM,"https://asesor.kaufmann.cl/uploads/multimedium/name/20570/MANUAL_CODIGOS_DE_FALLA_AROCS_EURO_5.pdf#page=19", """
+35040E|Чрезмерные утечки в контуре регулирования высокого давления
+""") +
+        rows(BulletinFamily.MB_MP4_MCM,"https://asesor.kaufmann.cl/uploads/multimedium/name/20570/MANUAL_CODIGOS_DE_FALLA_AROCS_EURO_5.pdf#page=21", """
+660012|Давление наддува ниже допуска
 """) +
         rows(BulletinFamily.MB_MP4_ACM,"https://xn--90abj1cm2d.xn--p1ai/kody-oshibok/mercedes-actros-mp4/", """
 A11A01|Малый расчётный остаток времени до исчерпания AdBlue
