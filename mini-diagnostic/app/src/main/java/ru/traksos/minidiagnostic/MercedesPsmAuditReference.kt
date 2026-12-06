@@ -313,7 +313,11 @@ F4F1E7|КОМ 2: отсутствует обратная связь
             }
         }
         if(has("КЗ","обрыв"))checks+="По разрешённой изготовителем процедуре проверить обесточенную изолированную цепь после отсоединения компонентов. Не запитывать выходы и не изменять защитные параметры."
-        val links=(MiniRepairOrientation.links(row.source)+MiniRepairMaterial("Truck WIS · схема и нормы по VIN",OEM)+(if(row.family==old)listOf(MiniRepairMaterial("PSM · сводный перечень вариантов",LEGACY),MiniRepairMaterial("DAS 05/2009 · отдельный пятизначный формат","https://www.scribd.com/document/507983688/PSM")) else listOf(MiniRepairMaterial("WIS · индекс электрических схем BM963/964","https://emdi.app/en/series/963/einpas/25/15/1")))).distinctBy{it.url}
+        if(row.family==modern){
+            checks+=MercedesPsmHardwareReference.guidance
+            if(has("CAN","X1.18","оборотов","скорости","PWM","PPM")) values+=MercedesPsmHardwareReference.measurements
+        }
+        val links=(MiniRepairOrientation.links(row.source)+MiniRepairMaterial("Truck WIS · схема и нормы по VIN",OEM)+(if(row.family==old)listOf(MiniRepairMaterial("PSM · сводный перечень вариантов",LEGACY),MiniRepairMaterial("DAS 05/2009 · отдельный пятизначный формат","https://www.scribd.com/document/507983688/PSM")) else listOf(MiniRepairMaterial("WIS · индекс электрических схем BM963/964","https://emdi.app/en/series/963/einpas/25/15/1"))+MercedesPsmHardwareReference.materials)).distinctBy{it.url}
         return MiniRepairReference(row.family.scope+" Самостоятельная диагностическая ориентация, не полная ремонтная карта.",d.substringBefore(":"),checks,values,wiring,links,false)
     }
 }
