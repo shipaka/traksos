@@ -696,7 +696,7 @@ object TruckFamilyReferenceCatalog {
             "VRDU",TruckReferenceType.CONTROL_UNIT_NAME,"Стороннее покрытие 4P10, 2012+; проверить оборудование.","https://www.jaltest.com/en/coverage/6/1/204/3678/truck/mitsubishi-fuso/canter/"),
         TruckFamilyReference("fuso-canter-dagw","Mitsubishi Fuso",setOf("Canter"),TruckSystem.VEHICLE_CONTROL,
             "DAGW (LDWS)",TruckReferenceType.CONTROL_UNIT_NAME,"Стороннее покрытие 4P10+, 2024+; проверить оборудование.","https://www.jaltest.com/en/coverage/6/1/204/18966/kamioni/mitsubishi-fuso/canter/")
-    ) + VolvoCurrentPowertrainReference.entries + VolvoHistoricModelReference.entries
+    ) + VolvoCurrentPowertrainReference.entries + VolvoHistoricModelReference.entries + VolvoRegionalModelReference.entries
     fun modelReferences(maker: String, family: String, system: TruckSystem) =
         entries.filter { it.maker==maker && family in it.families && it.system==system }
     fun manufacturerReferences(maker: String, system: TruckSystem) =

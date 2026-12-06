@@ -12,10 +12,10 @@ class MiniFullRepairCatalogTest {
         }
         TruckBulletinCatalog.entries.forEach{r->
             val help=MiniFullRepairCatalog.bulletin(r.family,r.code)
-            if(TruckReferenceExport.bulletinFormat(r.family)=="observed_autocom_report_code"){
+            if(TruckReferenceExport.bulletinFormat(r.family)=="observed_autocom_report_code" || VolvoD16RegionalReference.isObservation(r.family)){
                 assertNull(help)
                 assertNull(MiniRepairKey.bulletin(r.family,r.code))
-                val row=TruckReferenceExportRow("bulletin:"+r.family.name,"observed_autocom_report_code",r.code,r.description,r.source,r.family.scope)
+                val row=TruckReferenceExportRow("bulletin:"+r.family.name,TruckReferenceExport.bulletinFormat(r.family),r.code,r.description,r.source,r.family.scope)
                 assertNull(MiniRepairSnapshotBridge.forRow(row))
             }else assertNotNull(r.family.name+" "+r.code,help)
         }

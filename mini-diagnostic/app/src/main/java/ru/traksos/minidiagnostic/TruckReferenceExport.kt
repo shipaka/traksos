@@ -20,10 +20,16 @@ object TruckReferenceExport {
                 BulletinFamily.MAN_EDC7_SPN_PARTIAL -> "spn_component_only"
                 BulletinFamily.MAN_EDC7_INJECTOR_PAIRS -> "manufacturer_spn_fmi"
                 BulletinFamily.MAN_FFR_DISPLAY_TYPE -> "manufacturer_display_code"
+                BulletinFamily.VOLVO_D16A_EDC_SAMPLE,
                 BulletinFamily.VOLVO_D12A_BLINK_SECONDARY,
                 BulletinFamily.VOLVO_TD_EDC_SECONDARY,
                 BulletinFamily.VOLVO_TD122FS_EDC_SECONDARY,
                 BulletinFamily.IVECO_EDC_BLINK_MS62_REFERENCE -> "blink"
+                BulletinFamily.VOLVO_FH16_2010_OPUS_ENGINE,
+                BulletinFamily.VOLVO_FH16_2010_OPUS_INSTRUMENT,
+                BulletinFamily.VOLVO_FH16_2010_OPUS_TRANSMISSION,
+                BulletinFamily.VOLVO_FH16_2010_OPUS_LIGHTING,
+                BulletinFamily.VOLVO_FH16_2010_OPUS_VECU,
                 BulletinFamily.RENAULT_PREMIUM_DXI11_2009_ENGINE_OBS,
                 BulletinFamily.RENAULT_PREMIUM_2009_EBS_BASIC_OBS,
                 BulletinFamily.RENAULT_PREMIUM_2009_AIR_DRYER_OBS -> "observed_report_mid_code"

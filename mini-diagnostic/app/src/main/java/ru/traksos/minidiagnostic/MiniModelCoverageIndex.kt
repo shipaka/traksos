@@ -33,6 +33,7 @@ internal object MiniModelCoverageIndex {
                 listOf(bulletin(BulletinFamily.DAF_EBS2_DAVIE_XD))
             maker=="Isuzu" && model=="N series" ->
                 listOf(bulletin(BulletinFamily.ISUZU_N_4HK1_ECM_NA),bulletin(BulletinFamily.ISUZU_N_4HK1_DCU_NA),bulletin(BulletinFamily.ISUZU_N_4HK1_DENSO_2011))
+            maker=="Volvo" && model=="FH16" -> listOf(bulletin(BulletinFamily.VOLVO_D16A_EDC_SAMPLE))+BulletinFamily.entries.filter{VolvoD16RegionalReference.isObservation(it)}.map{bulletin(it,true)}
             maker=="Volvo" && model=="FH12" -> listOf(bulletin(BulletinFamily.VOLVO_D12A_BLINK_SECONDARY))
             maker=="Volvo" && model=="FL6" ->
                 listOf(bulletin(BulletinFamily.VOLVO_FL6_D6B_FST23104),bulletin(BulletinFamily.VOLVO_D6B_FUEL_SECONDARY))

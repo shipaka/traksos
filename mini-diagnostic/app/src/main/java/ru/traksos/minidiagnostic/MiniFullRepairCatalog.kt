@@ -16,9 +16,9 @@ internal object MiniFullRepairCatalog {
             else MiniRepairOrientation.reference(edition.title,row.component,row.condition,row.source)
     }
     fun bulletin(family:BulletinFamily,code:String):MiniRepairReference? {
-        if(TruckReferenceExport.bulletinFormat(family)=="observed_autocom_report_code")return null
+        if(TruckReferenceExport.bulletinFormat(family)=="observed_autocom_report_code" || VolvoD16RegionalReference.isObservation(family))return null
         val row=TruckBulletinCatalog.lookup(family,code)?:return null
-        return VolvoVectroReference.lookup(row) ?: VolvoD6bReference.lookup(row) ?: VolvoFuelEmsReference.lookup(row) ?: VolvoIShiftServiceReference.lookup(row) ?: VolvoIShift2012Reference.lookup(row) ?: VolvoModernReference.lookup(row) ?: VolvoAuxiliaryReference.lookup(row) ?: VolvoCabRetarderReference.lookup(row) ?: VolvoEcsLightingReference.lookup(row) ?: VolvoMid136Reference.lookup(row) ?: Volvo2008EngineReference.lookup(row) ?: VolvoLegacyEngineReference.lookup(row) ?: VolvoServiceRepair.lookup(row) ?: MiniRepairOrientation.reference(family.title+". "+family.scope,
+        return VolvoD16RegionalReference.lookup(row) ?: VolvoVectroReference.lookup(row) ?: VolvoD6bReference.lookup(row) ?: VolvoFuelEmsReference.lookup(row) ?: VolvoIShiftServiceReference.lookup(row) ?: VolvoIShift2012Reference.lookup(row) ?: VolvoModernReference.lookup(row) ?: VolvoAuxiliaryReference.lookup(row) ?: VolvoCabRetarderReference.lookup(row) ?: VolvoEcsLightingReference.lookup(row) ?: VolvoMid136Reference.lookup(row) ?: Volvo2008EngineReference.lookup(row) ?: VolvoLegacyEngineReference.lookup(row) ?: VolvoServiceRepair.lookup(row) ?: MiniRepairOrientation.reference(family.title+". "+family.scope,
             row.description.substringBefore(":"),row.description,row.source)
     }
     fun displayForTarget(targetId:String,code:String,component:String,condition:String):MiniRepairReference? {
