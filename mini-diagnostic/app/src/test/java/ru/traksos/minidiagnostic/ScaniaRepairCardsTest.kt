@@ -6,8 +6,8 @@ import org.junit.Test
 class ScaniaRepairCardsTest {
     @Test fun allScaniaRowsRetainExactSourceAndChecks(){
         val rows=TruckBulletinCatalog.entries.filter{it.family.name.startsWith("SCANIA_")}
-        assertEquals(540,rows.size)
-        assertEquals(93,ScaniaRepairCards.structuredCount())
+        assertEquals(602,rows.size)
+        assertEquals(139,ScaniaRepairCards.structuredCount())
         assertTrue(ScaniaRepairCards.structuredKeys().all{(family,code)->TruckBulletinCatalog.lookup(family,code)!=null})
         rows.forEach{row->
             val card=MiniFullRepairCatalog.bulletin(row.family,row.code)!!
@@ -15,6 +15,14 @@ class ScaniaRepairCardsTest {
             assertTrue(card.materials.any{it.url==row.source})
             assertFalse(card.originalPageReviewed)
         }
+    }
+    @Test fun bmsMeasurementsExcludeContradictoryValue(){
+        val b=BulletinFamily.SCANIA_BMS_2065508
+        assertTrue(MiniFullRepairCatalog.bulletin(b,"BMS 17")!!.measurements.any{it.contains("0,7 мм")})
+        assertTrue(MiniFullRepairCatalog.bulletin(b,"BMS 20")!!.measurements.any{it.contains("200 кОм")})
+        assertTrue(MiniFullRepairCatalog.bulletin(b,"BMS 21")!!.measurements.any{it.contains("1,2 кОм")})
+        assertTrue(MiniFullRepairCatalog.bulletin(b,"BMS 44")!!.measurements.isEmpty())
+        assertNull(MiniFullRepairCatalog.bulletin(b,"BMS 44")!!.wiring)
     }
     @Test fun identicalCodesDoNotTransferValuesOrPins(){
         val optic=MiniFullRepairCatalog.bulletin(BulletinFamily.SCANIA_OPTICRUISE_1995,"E004")!!
