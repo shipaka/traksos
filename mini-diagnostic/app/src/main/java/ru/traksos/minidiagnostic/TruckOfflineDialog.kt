@@ -25,6 +25,7 @@ fun TruckOfflineDialog(vehicleLabel:String,system:TruckSystem=TruckSystem.UNKNOW
     var source by remember { mutableStateOf("") }
     var result by remember { mutableStateOf<TruckReview?>(null) }
     var historyOpen by remember { mutableStateOf(false) }
+    var clearHistoryConfirm by remember { mutableStateOf(false) }
     var vendorOpen by remember { mutableStateOf(false) }
     var saveStatus by remember { mutableStateOf("") }
     val scope=rememberCoroutineScope()
@@ -59,10 +60,7 @@ fun TruckOfflineDialog(vehicleLabel:String,system:TruckSystem=TruckSystem.UNKNOW
         }else saveStatus="Не удалось сохранить запись"
     }
     if(vendorOpen) TruckVendorDtcDialog { vendorOpen=false }
-    AlertDialog(onDismissRequest={if(!processing)onClose()},title={MiniConnectionDialogTitle("Разбор записи грузовика")},
-        text={
-            Column(Modifier.heightIn(max=480.dp).verticalScroll(rememberScrollState()),
-                verticalArrangement=Arrangement.spacedBy(8.dp)) {
+    MiniScrollableDialog("Разбор записи грузовика",onClose,canClose=!processing,showConnection=true,spacing=8){
                 Text("Ручной импорт, не живая диагностика. "+vehicleLabel)
                 if(vehicleKey!=null && system!=TruckSystem.UNKNOWN)Text("Сохранение в сводку: "+system.title+" · указанный вручную источник.")
                 else Text("Без локального ID машины и выбранного блока записи не объединяются в сводку.")
@@ -84,7 +82,8 @@ fun TruckOfflineDialog(vehicleLabel:String,system:TruckSystem=TruckSystem.UNKNOW
                 }
                 // Cancel an outstanding picker/read when the protocol, edit or decode changes.
                 key(protocol,inputRevision,processing){
-                    MiniTextImportButton("Загрузить текстовый файл",TruckOfflineReview.MAX_INPUT,!processing){loaded->
+                    MiniTextImportButton("Загрузить текстовый файл",TruckOfflineReview.MAX_INPUT,!processing,
+                        validate=if(protocol==TruckOfflineProtocol.CAN_CAPTURE) TruckCanCapture::acceptsFile else { _ -> true }){loaded->
                         input=loaded;result=null;saveStatus=""
                     }
                 }
@@ -159,11 +158,18 @@ fun TruckOfflineDialog(vehicleLabel:String,system:TruckSystem=TruckSystem.UNKNOW
                             Text("Без подтверждённой расшифровки: "+row.optInt("unknownCount"))
                         }
                     }
-                    OutlinedButton(onClick={journal=emptyList();prefs.edit().remove("entries").apply();saveStatus=""}){
+                    OutlinedButton(onClick={clearHistoryConfirm=true},enabled=!processing&&journal.isNotEmpty(),
+                        modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){
                         Text("Очистить локальный журнал")
                     }
                 }
                 Text("Хранятся до 20 последних записей только на телефоне. Не вводите VIN или персональные данные.")
-            }
-        },confirmButton={TextButton(enabled=!processing,onClick=onClose){Text("Закрыть")}})
+    }
+    if(clearHistoryConfirm)AlertDialog(onDismissRequest={clearHistoryConfirm=false},title={Text("Очистить локальный журнал?")},
+        text={Text("Все сохранённые наблюдения этого журнала будут удалены с телефона.")},
+        confirmButton={TextButton(onClick={
+            clearHistoryConfirm=false
+            if(prefs.edit().remove("entries").commit()){journal=emptyList();saveStatus="Журнал очищен"}
+            else saveStatus="Не удалось очистить журнал"
+        }){Text("Очистить")}},dismissButton={TextButton(onClick={clearHistoryConfirm=false}){Text("Отмена")}})
 }

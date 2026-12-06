@@ -87,7 +87,7 @@ class MiniSppForegroundService:Service(){
     private val health=object:Runnable{
         override fun run(){
             val s=MiniSppSessionOwner.state.value
-            if(s.generation!=generation)return
+            if(s.generation!=generation||s.phase !in listOf(MiniSppPhase.CONNECTING,MiniSppPhase.CONNECTED))return
             val allowed=Build.VERSION.SDK_INT<31||checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT)==PackageManager.PERMISSION_GRANTED
             val ready=allowed&&runCatching{
                 val a=(getSystemService(Context.BLUETOOTH_SERVICE) as? android.bluetooth.BluetoothManager)?.adapter
@@ -99,17 +99,17 @@ class MiniSppForegroundService:Service(){
     }
     override fun onBind(intent:Intent?):IBinder?=null
     override fun onStartCommand(intent:Intent?,flags:Int,startId:Int):Int{
-        if(intent?.action=="ru.traksos.minidiagnostic.STOP_SPP"){
-            if(intent.getLongExtra("generation",-1)==MiniSppSessionOwner.state.value.generation){
-                MiniSppSessionOwner.stop(this);stopSelf()
-            }
-            return START_NOT_STICKY
-        }
         val id=intent?.getLongExtra("generation",-1)?:-1
         val s=MiniSppSessionOwner.state.value
-        if(id==generation&&s.phase in listOf(MiniSppPhase.CONNECTING,MiniSppPhase.CONNECTED))return START_NOT_STICKY
-        if(id!=s.generation||s.phase!=MiniSppPhase.CONNECTING){stopSelfResult(startId);return START_NOT_STICKY}
-        generation=id
+        when(MiniSppServiceGate.decide(id,generation,s.generation,s.phase,
+            intent?.action=="ru.traksos.minidiagnostic.STOP_SPP")){
+            MiniSppServiceAction.IGNORE -> return START_NOT_STICKY
+            MiniSppServiceAction.STOP_IDLE -> {stopSelfResult(startId);return START_NOT_STICKY}
+            MiniSppServiceAction.STOP_CURRENT -> {
+                MiniSppSessionOwner.stop(this);stopSelf();return START_NOT_STICKY
+            }
+            MiniSppServiceAction.START -> generation=id
+        }
         try{
             val nm=getSystemService(NotificationManager::class.java)
             if(Build.VERSION.SDK_INT>=26)nm.createNotificationChannel(NotificationChannel("mini_spp","Диагностический адаптер",NotificationManager.IMPORTANCE_LOW))
@@ -129,8 +129,9 @@ class MiniSppForegroundService:Service(){
         return START_NOT_STICKY
     }
     override fun onTaskRemoved(rootIntent:Intent?){
-        if(MiniSppSessionOwner.state.value.generation==generation)MiniSppSessionOwner.stop(this,"TASK_REMOVED")
-        stopSelf()
+        val s=MiniSppSessionOwner.state.value
+        if(s.generation==generation){MiniSppSessionOwner.stop(this,"TASK_REMOVED");stopSelf()}
+        else if(s.phase !in listOf(MiniSppPhase.CONNECTING,MiniSppPhase.CONNECTED))stopSelf()
         super.onTaskRemoved(rootIntent)
     }
     override fun onDestroy(){

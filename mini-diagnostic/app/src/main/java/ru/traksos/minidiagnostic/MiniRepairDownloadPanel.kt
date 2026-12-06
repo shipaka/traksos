@@ -26,6 +26,7 @@ internal fun MiniRepairDownloadPanel(enabled:Boolean){
     var busy by remember{mutableStateOf(false)}
     var note by remember{mutableStateOf("")}
     var open by remember{mutableStateOf(false)}
+    var options by remember{mutableStateOf(false)}
     val autoPrefs=remember(c){MiniRepairAutoUpdate.prefs(c)}
     var autoRevision by remember{mutableIntStateOf(0)}
     DisposableEffect(autoPrefs){
@@ -43,6 +44,10 @@ internal fun MiniRepairDownloadPanel(enabled:Boolean){
             Text(data?.let{"Пакет "+it.release.version+" · "+it.rows.length()+" записей"}?:"Встроенная база доступна без интернета")
             if(!MiniRepairDownload.enabled())Text("Канал подписанных справочников не настроен в этой сборке.")
             else{
+                TextButton(onClick={options=!options},enabled=!busy,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){
+                    Text(if(options)"Скрыть настройки загрузки" else "Настройки загрузки и ключ")
+                }
+                if(options||busy){
                 Text("Ключ только для загрузки пилотного справочника. Не активирует приложение и не отправляет историю.")
                 OutlinedTextField(token,{if(it.length<=64)token=it},label={Text("Ключ загрузки")},singleLine=true,
                     visualTransformation=PasswordVisualTransformation(),enabled=!busy,modifier=Modifier.fillMaxWidth())
@@ -82,6 +87,7 @@ internal fun MiniRepairDownloadPanel(enabled:Boolean){
                         Text(label,style=MaterialTheme.typography.bodySmall)
                     }
                 }
+            }
             }
             if(busy)MiniLoadingLine()
             if(note.isNotEmpty())Text(note)
