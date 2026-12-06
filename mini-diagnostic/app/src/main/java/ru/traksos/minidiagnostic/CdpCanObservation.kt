@@ -26,7 +26,8 @@ internal object CdpCanObservationParser {
 internal data class CdpTranscriptSummary(
     val frames:Int,val invalid:Int,val incomplete:Boolean,
     val counts:Map<AutocomWireKind,Int>,val canConfigurations:List<CdpCanObservation>,
-    val psaKwpObservations:List<CdpCommandVocabulary.KwpReadResult> = emptyList()
+    val psaKwpObservations:List<CdpCommandVocabulary.KwpReadResult> = emptyList(),
+    val contextualFindings:List<CdpExchangeFinding> = emptyList()
 )
 internal object CdpTranscriptReview {
     fun review(input:String):CdpTranscriptSummary? {
@@ -36,22 +37,26 @@ internal object CdpTranscriptReview {
         val wire=AutocomWireReview()
         val can=mutableListOf<CdpCanObservation>()
         val kwp=mutableListOf<CdpCommandVocabulary.KwpReadResult>()
+        val ordered=mutableListOf<Pair<Boolean,String>>()
         var preceding:String?=null
+        var overlap=false
         for(line in lines){
             val match=Regex("^(TX|RX) (\\*[ -~]{1,1023})$").matchEntire(line) ?: return null
             val tx=match.groupValues[1]=="TX"
             val frame=match.groupValues[2]
+            ordered.add(tx to frame)
             if(tx) {
                 CdpCanObservationParser.parse(frame)?.let{can.add(it)}
+                if(preceding!=null)overlap=true
                 preceding=frame
             } else {
-                if(preceding=="*608_17_FF_00")kwp.add(CdpCommandVocabulary.decodePsaKwpDtc(preceding!!,frame+"\r"))
-                preceding=null
+                if(!overlap && preceding=="*608_17_FF_00")kwp.add(CdpCommandVocabulary.decodePsaKwpDtc(preceding!!,frame+"\r"))
+                preceding=null;overlap=false
             }
             wire.feed(tx,(frame+"\r").toByteArray(Charsets.US_ASCII))
         }
         val r=wire.finish()
         return CdpTranscriptSummary(r.records.size,r.invalid,r.incomplete,
-            r.records.groupingBy{it.kind}.eachCount(),can.distinct(),kwp.toList())
+            r.records.groupingBy{it.kind}.eachCount(),can.distinct(),kwp.toList(),CdpContextualExchange.review(ordered))
     }
 }
