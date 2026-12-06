@@ -14,7 +14,16 @@ test('GPS history is scoped to an en-route order and rejects impossible jumps', 
     }, worker.token));
     ok(await t.api('POST', `/api/admin/performers/${worker.id}/verify`,
       { decision: 'approved' }, admin.token));
+    const initial=await t.db.one('select lat,lng,location_at,last_gps_capture_ms from performer_profiles where user_id=$1',[worker.id]);
+    const off=ok(await t.api('POST','/api/performer/location',{lat:59.9343,lng:30.3351,sampledAt:Date.now()},worker.token));
+    assert.equal(off.accepted,false,'new GPS contract must not accept off-line samples');
+    assert.deepEqual(await t.db.one('select lat,lng,location_at,last_gps_capture_ms from performer_profiles where user_id=$1',[worker.id]),initial);
     ok(await t.api('POST', '/api/performer/line', { lineStatus: 'online' }, worker.token));
+    await t.db.query('update performer_profiles set paused=true where user_id=$1',[worker.id]);
+    const paused=ok(await t.api('POST','/api/performer/location',{lat:59.9343,lng:30.3351,sampledAt:Date.now()},worker.token));
+    assert.equal(paused.accepted,false);
+    assert.deepEqual(await t.db.one('select lat,lng,location_at,last_gps_capture_ms from performer_profiles where user_id=$1',[worker.id]),initial);
+    await t.db.query('update performer_profiles set paused=false where user_id=$1',[worker.id]);
     // A location while idle is available for dispatch, but never becomes a
     // route-history entry for a future job.
     ok(await t.api('POST', '/api/performer/location',

@@ -71,7 +71,7 @@ test('foreground GPS scope requires real on-line worker and authorized workspace
   assert.equal(canSharePerformerGps({...base,roles:['tow'],kind:'tow',lineStatus:'on_job'}),true);
   for(const patch of [{demo:true},{mode:'client'},{roles:['admin','master']},{roles:['moderator','master']},
     {roles:['client']},{kind:'service'},{kind:'ecu'},{lineStatus:'offline'},{lineStatus:'busy'},
-    {routeSection:'preview'},{routeSection:'admin'},{routeSection:'privacy'}]){
+    {paused:true},{vacation:true},{routeSection:'preview'},{routeSection:'admin'},{routeSection:'privacy'}]){
     assert.equal(canSharePerformerGps({...base,...patch}),false,JSON.stringify(patch));
   }
 });

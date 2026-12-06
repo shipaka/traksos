@@ -467,7 +467,8 @@ export function PerformerGpsProvider({routeSection,children}:{routeSection?:stri
   const accountId=me?.id;
   const demo=gpsDemoMode();
   const enabled=canSharePerformerGps({mode,roles:me?.roles??[],kind:me?.performer?.kind,
-    lineStatus:me?.performer?.line_status,routeSection,demo});
+    lineStatus:me?.performer?.line_status,paused:me?.performer?.paused,
+    vacation:me?.performer?.extras?.vacation,routeSection,demo});
   const [snapshot,setSnapshot]=useState<{accountId:string|undefined;state:GpsSenderState}>({accountId,state:'off'});
   const token=getToken();
   // Clear a revoked watcher during the commit, before a queued browser callback.

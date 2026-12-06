@@ -203,8 +203,18 @@ export class ProfilesService {
       // Lock the previous point to prevent simultaneous updates from bypassing
       // the jump filter. Server receive time, not client clock, is authoritative.
       const previous = await q.one<any>(
-        'select lat,lng,location_at,last_gps_capture_ms from performer_profiles where user_id=$1 for update', [userId]);
+        `select p.lat,p.lng,p.location_at,p.last_gps_capture_ms,p.kind,p.line_status,p.paused,p.extras,
+          u.roles,u.status,u.deleted_at from performer_profiles p join users u on u.id=p.user_id
+          where p.user_id=$1 for update of p`, [userId]);
       if (!previous) return null;
+      // Timestamp-capable clients use the foreground mobile-worker contract.
+      // Legacy callers are still compatible until the old API is retired.
+      if(sampledAt!==undefined&&(
+        previous.status!=='active'||previous.deleted_at!=null||
+        !['master','tow'].includes(previous.kind)||!Array.isArray(previous.roles)||
+        !previous.roles.includes(previous.kind)||previous.roles.some((r:string)=>r==='admin'||r==='moderator')||
+        !['online','on_job','on_call'].includes(previous.line_status)||previous.paused||previous.extras?.vacation
+      ))return null;
       const now = new Date();
       const lastCapture=previous.last_gps_capture_ms==null?null:Number(previous.last_gps_capture_ms);
       if(!validGpsCaptureTime(sampledAt,now,lastCapture))return null;
