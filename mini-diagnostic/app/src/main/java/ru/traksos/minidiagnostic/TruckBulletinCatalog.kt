@@ -82,6 +82,7 @@ enum class BulletinFamily(val title: String, val scope: String) {
     MB_WIS_EAPU_KNORR_2020("Mercedes-Benz EAPU Knorr · WIS L/04/20","BM963/964, Z1I, без Z1J. AD00.19-W-5003-13HA, издание L/04/20; публичная текстовая копия. Сверить VIN и установленный блок."),
     MB_WIS_TCM_2012("Mercedes-Benz TCM · WIS 2012","BM 963/964, AD00.19-W-5003-35H, 22.09.2012. Только исходные шестизначные коды таблицы TCM; сверить ревизию, VIN и ПО. Не считать таблицей всех MP5."),
     MB_WIS_CPC_2012("Mercedes-Benz CPC · WIS 2012","BM 963/964, AD00.19-W-5003-10H, 22.09.2012. Только исходные коды A3; не переносить автоматически на CPC5/A3a. Сверить VIN, комплектацию и ПО."),
+    MB_GSII_TEACH_930_934("Mercedes-Benz GS II · сообщения обучения (Actros 930/934)","Двузначные сообщения GS с префиксом GS. Руководство Actros 934, печатная стр.182 / PDF-страница 184, и вторичный перечень GS II. Не сохраняются как обычные DTC; только соответствующее исполнение КПП и процедуры."),
     MB_LEGACY_GS("Mercedes-Benz GS/EPS — старый формат","Предварительная таблица Actros/Axor/Atego; только четырёхзначный код блока GS. Не переносить на PowerShift/TСM новых поколений без заводской сверки."),
     CUMMINS_J1939_IK1200101("Cummins B6.7 / L9 / X15 / ISX — IK1200101","Ред. 19, 03.07.2024, перечисленные исполнения EPA 2010/2013/2017/2021/2024 и Euro 4/5. Требуется SA 0, полный SPN/FMI."),
     ALLISON_3000_4000_GEN5_6("Allison 3000/4000 — 5/6 поколения","OM8491EN, таблица 6-2, стр. 119–131; P/C/U-коды. Проверять комплектацию и поколение управления, не переносить на WTEC III или 1000/2000."),
@@ -598,8 +599,8 @@ object TruckBulletinCatalog {
         TruckBulletinCode(BulletinFamily.MB_LEGACY_GS,"1301","Клемма 15: перенапряжение","https://procarmanuals.com/mercedes-actros-gs-fault-codes"),
         TruckBulletinCode(BulletinFamily.MB_LEGACY_GS,"1302","Клемма 15: низкое напряжение","https://procarmanuals.com/mercedes-actros-gs-fault-codes"),
         TruckBulletinCode(BulletinFamily.MB_LEGACY_GS,"1503","Обрыв питания селектора","https://procarmanuals.com/mercedes-actros-gs-fault-codes"),
-        TruckBulletinCode(BulletinFamily.MB_LEGACY_GS,"1504","Питание селектора/датчика: замыкание на массу","https://procarmanuals.com/mercedes-actros-gs-fault-codes"),
-        TruckBulletinCode(BulletinFamily.MB_LEGACY_GS,"1505","Питание селектора/датчика: замыкание на плюс","https://procarmanuals.com/mercedes-actros-gs-fault-codes"),
+        TruckBulletinCode(BulletinFamily.MB_LEGACY_GS,"1504","Питание селектора, в отдельных исполнениях также B57/B99: КЗ на массу","https://procarmanuals.com/mercedes-actros-gs-fault-codes"),
+        TruckBulletinCode(BulletinFamily.MB_LEGACY_GS,"1505","Питание селектора, в отдельных исполнениях также B57/B99: КЗ на плюс","https://procarmanuals.com/mercedes-actros-gs-fault-codes"),
         TruckBulletinCode(BulletinFamily.MB_LEGACY_GS,"2030","Сбой связи с селектором","https://procarmanuals.com/mercedes-actros-gs-fault-codes"),
         TruckBulletinCode(BulletinFamily.MB_LEGACY_GS,"2031","Обрыв массы селектора","https://procarmanuals.com/mercedes-actros-gs-fault-codes"),
         TruckBulletinCode(BulletinFamily.MB_LEGACY_GS,"2032","Обрыв аварийного переключателя","https://procarmanuals.com/mercedes-actros-gs-fault-codes"),
@@ -635,21 +636,21 @@ object TruckBulletinCatalog {
         TruckBulletinCode(BulletinFamily.MB_LEGACY_GS,"3423","MR2: КЗ на массу","https://procarmanuals.com/mercedes-actros-gs-fault-codes"),
         TruckBulletinCode(BulletinFamily.MB_LEGACY_GS,"3424","MR1: КЗ на плюс","https://procarmanuals.com/mercedes-actros-gs-fault-codes"),
         TruckBulletinCode(BulletinFamily.MB_LEGACY_GS,"3425","MR2: КЗ на плюс","https://procarmanuals.com/mercedes-actros-gs-fault-codes"),
-        TruckBulletinCode(BulletinFamily.MB_LEGACY_GS,"3803","Обрыв общей цепи клапанов","https://procarmanuals.com/mercedes-actros-gs-fault-codes"),
-        TruckBulletinCode(BulletinFamily.MB_LEGACY_GS,"3804","Общая цепь клапанов: КЗ на массу","https://procarmanuals.com/mercedes-actros-gs-fault-codes"),
-        TruckBulletinCode(BulletinFamily.MB_LEGACY_GS,"3805","Общая цепь клапанов: КЗ на плюс","https://procarmanuals.com/mercedes-actros-gs-fault-codes"),
-        TruckBulletinCode(BulletinFamily.MB_LEGACY_GS,"5040","Нет сигнала B57","https://procarmanuals.com/mercedes-actros-gs-fault-codes"),
-        TruckBulletinCode(BulletinFamily.MB_LEGACY_GS,"5043","Сбой B57","https://procarmanuals.com/mercedes-actros-gs-fault-codes"),
-        TruckBulletinCode(BulletinFamily.MB_LEGACY_GS,"5140","Нет сигнала/обрыв B3","https://procarmanuals.com/mercedes-actros-gs-fault-codes"),
-        TruckBulletinCode(BulletinFamily.MB_LEGACY_GS,"5141","B3: КЗ на массу","https://procarmanuals.com/mercedes-actros-gs-fault-codes"),
-        TruckBulletinCode(BulletinFamily.MB_LEGACY_GS,"5142","B3: обрыв либо КЗ на плюс","https://procarmanuals.com/mercedes-actros-gs-fault-codes"),
-        TruckBulletinCode(BulletinFamily.MB_LEGACY_GS,"5143","Сбой B3","https://procarmanuals.com/mercedes-actros-gs-fault-codes"),
+        TruckBulletinCode(BulletinFamily.MB_LEGACY_GS,"3803","Обрыв общей массы электромагнитных клапанов","https://procarmanuals.com/mercedes-actros-gs-fault-codes"),
+        TruckBulletinCode(BulletinFamily.MB_LEGACY_GS,"3804","Общая масса электромагнитных клапанов: КЗ на массу","https://procarmanuals.com/mercedes-actros-gs-fault-codes"),
+        TruckBulletinCode(BulletinFamily.MB_LEGACY_GS,"3805","Общая масса электромагнитных клапанов: КЗ на плюс","https://procarmanuals.com/mercedes-actros-gs-fault-codes"),
+        TruckBulletinCode(BulletinFamily.MB_LEGACY_GS,"5040","B57 датчик частоты вращения: нет сигнала","https://procarmanuals.com/mercedes-actros-gs-fault-codes"),
+        TruckBulletinCode(BulletinFamily.MB_LEGACY_GS,"5043","B57 датчик частоты вращения: сбой","https://procarmanuals.com/mercedes-actros-gs-fault-codes"),
+        TruckBulletinCode(BulletinFamily.MB_LEGACY_GS,"5140","B3 датчик частоты вращения промежуточного вала: нет сигнала или обрыв","https://procarmanuals.com/mercedes-actros-gs-fault-codes"),
+        TruckBulletinCode(BulletinFamily.MB_LEGACY_GS,"5141","B3 датчик частоты вращения промежуточного вала: КЗ на массу","https://procarmanuals.com/mercedes-actros-gs-fault-codes"),
+        TruckBulletinCode(BulletinFamily.MB_LEGACY_GS,"5142","B3 датчик частоты вращения промежуточного вала: обрыв либо КЗ на плюс","https://procarmanuals.com/mercedes-actros-gs-fault-codes"),
+        TruckBulletinCode(BulletinFamily.MB_LEGACY_GS,"5143","B3 датчик частоты вращения промежуточного вала: сбой","https://procarmanuals.com/mercedes-actros-gs-fault-codes"),
         TruckBulletinCode(BulletinFamily.MB_LEGACY_GS,"5240","Нет импульсов скорости C3","https://procarmanuals.com/mercedes-actros-gs-fault-codes"),
         TruckBulletinCode(BulletinFamily.MB_LEGACY_GS,"5243","Сбой импульсов C3","https://procarmanuals.com/mercedes-actros-gs-fault-codes"),
-        TruckBulletinCode(BulletinFamily.MB_LEGACY_GS,"5340","Нет сигнала B99","https://procarmanuals.com/mercedes-actros-gs-fault-codes"),
-        TruckBulletinCode(BulletinFamily.MB_LEGACY_GS,"5343","Сбой B99","https://procarmanuals.com/mercedes-actros-gs-fault-codes"),
+        TruckBulletinCode(BulletinFamily.MB_LEGACY_GS,"5340","B99 датчик частоты вращения: нет сигнала","https://procarmanuals.com/mercedes-actros-gs-fault-codes"),
+        TruckBulletinCode(BulletinFamily.MB_LEGACY_GS,"5343","B99 датчик частоты вращения: сбой","https://procarmanuals.com/mercedes-actros-gs-fault-codes"),
         TruckBulletinCode(BulletinFamily.MB_LEGACY_GS,"8091","Нет данных скорости","https://procarmanuals.com/mercedes-actros-gs-fault-codes"),
-        TruckBulletinCode(BulletinFamily.MB_LEGACY_GS,"8092","Параметры раздаточной коробки","https://procarmanuals.com/mercedes-actros-gs-fault-codes"),
+        TruckBulletinCode(BulletinFamily.MB_LEGACY_GS,"8092","Раздаточная коробка: параметры неверны или не заданы","https://procarmanuals.com/mercedes-actros-gs-fault-codes"),
         TruckBulletinCode(BulletinFamily.MB_LEGACY_GS,"8093","Несоответствие типа КПП","https://procarmanuals.com/mercedes-actros-gs-fault-codes"),
         TruckBulletinCode(BulletinFamily.MB_LEGACY_GS,"8094","Недостоверное направление движения","https://procarmanuals.com/mercedes-actros-gs-fault-codes"),
         TruckBulletinCode(BulletinFamily.MB_LEGACY_GS,"4040","Делитель: обрыв датчика","https://procarmanuals.com/mercedes-actros-gs-fault-codes"),
@@ -677,12 +678,16 @@ object TruckBulletinCatalog {
         TruckBulletinCode(BulletinFamily.MB_LEGACY_GS,"4442","Ход сцепления: КЗ на плюс","https://procarmanuals.com/mercedes-actros-gs-fault-codes"),
         TruckBulletinCode(BulletinFamily.MB_LEGACY_GS,"4443","Ход сцепления: сбой датчика","https://procarmanuals.com/mercedes-actros-gs-fault-codes"),
         TruckBulletinCode(BulletinFamily.MB_LEGACY_GS,"4444","Ход сцепления: вне допуска","https://procarmanuals.com/mercedes-actros-gs-fault-codes")
-    ) + CumminsAllisonReference.bulletinEntries + DafLegacyZfReference.entries + ManDafBodyBrakeReference.entries + ManZbrDafDmciReference.entries + ManEdcFfrReference.entries + IvecoRenaultReference.entries + DongfengCumminsChinaIvReference.entries + WeichaiReferenceExpansion.entries + ChineseExtendedDtcReference.entries + ChineseYuchaiEcasFastReference.entries + ChineseShacmanBrakeReference.entries + ChineseShacmanElectronicsReference.entries + WabcoAirRadarReference.entries + VolvoVecuReference.entries + VolvoDafAutocomReference.entries + IsuzuNReference.entries + JapaneseDensoReferenceR2.entries + MercedesLegacyReference.entries + MercedesWave2Reference.entries + MercedesWave3Reference.entries + MercedesWis2012Reference.entries + MercedesMcmWisReference.entries + MercedesEapuWisReference.entries + MercedesAcmEbsWisReference.entries + MercedesAuxWisReference.entries + MercedesCabWisReference.entries + MercedesSafetyServiceWisReference.entries + MercedesChassisWisReference.entries + MercedesNetworkWisReference.entries + MercedesOlderSystemsReference.entries + WabcoAbsCReference.entries + MercedesPld1996Reference.entries
-    init { require(entries.distinctBy{it.family to it.code}.size==entries.size) }
+    ) + CumminsAllisonReference.bulletinEntries + DafLegacyZfReference.entries + ManDafBodyBrakeReference.entries + ManZbrDafDmciReference.entries + ManEdcFfrReference.entries + IvecoRenaultReference.entries + DongfengCumminsChinaIvReference.entries + WeichaiReferenceExpansion.entries + ChineseExtendedDtcReference.entries + ChineseYuchaiEcasFastReference.entries + ChineseShacmanBrakeReference.entries + ChineseShacmanElectronicsReference.entries + WabcoAirRadarReference.entries + VolvoVecuReference.entries + VolvoDafAutocomReference.entries + IsuzuNReference.entries + JapaneseDensoReferenceR2.entries + MercedesLegacyReference.entries + MercedesWave2Reference.entries + MercedesWave3Reference.entries + MercedesWis2012Reference.entries + MercedesMcmWisReference.entries + MercedesEapuWisReference.entries + MercedesAcmEbsWisReference.entries + MercedesAuxWisReference.entries + MercedesCabWisReference.entries + MercedesSafetyServiceWisReference.entries + MercedesChassisWisReference.entries + MercedesNetworkWisReference.entries + MercedesOlderSystemsReference.entries + WabcoAbsCReference.entries + MercedesPld1996Reference.entries + MercedesGsTeachReference.entries
+    // Build once: exact scoped lookup used by each exported repair card.
+    private val byKey=entries.associateBy{it.family to it.code}
+    private val counts=entries.groupingBy{it.family}.eachCount()
+    init { require(byKey.size==entries.size) }
+    fun count(family:BulletinFamily):Int=counts[family]?:0
     // Preserve all code components. No conversion of P-code suffixes or MID/PID to SPN.
     fun lookup(family: BulletinFamily,input: String): TruckBulletinCode? {
         if(input.length>64 || input.any { it.isISOControl() }) return null
         val normalized=input.trim().uppercase(Locale.ROOT).replace(Regex(" +")," ")
-        return entries.singleOrNull { it.family==family && it.code==normalized }
+        return byKey[family to normalized]
     }
 }

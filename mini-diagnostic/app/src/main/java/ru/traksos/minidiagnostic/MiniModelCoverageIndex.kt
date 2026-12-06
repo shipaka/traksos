@@ -3,7 +3,7 @@ package ru.traksos.minidiagnostic
 // Exact named model/family links only. A manual scoped to one ECU variant is
 // a candidate, not an assignment to every vehicle carrying the model label.
 internal data class MiniScopedCodeReference(
-    val title:String,val scope:String,val count:Int,val observation:Boolean
+    val title:String,val scope:String,val count:Int,val observation:Boolean,val key:String
 )
 internal data class MiniModelCoverage(
     val maker:String,val model:String,val named:List<TruckFamilyReference>,
@@ -18,9 +18,9 @@ internal data class MiniModelCoverage(
 }
 internal object MiniModelCoverageIndex {
     private fun bulletin(family:BulletinFamily,observation:Boolean=false):MiniScopedCodeReference =
-        MiniScopedCodeReference(family.title,family.scope,TruckBulletinCatalog.entries.count{it.family==family},observation)
+        MiniScopedCodeReference(family.title,family.scope,TruckBulletinCatalog.count(family),observation,"bulletin:"+family.name)
     private fun vendor(family:TruckVendorFamily):MiniScopedCodeReference =
-        MiniScopedCodeReference(family.title,family.scope,TruckVendorDtcCatalog.entries.count{it.family==family},false)
+        MiniScopedCodeReference(family.title,family.scope,TruckVendorDtcCatalog.entries.count{it.family==family},false,"vendor:"+family.name)
     private fun codes(maker:String,model:String):List<MiniScopedCodeReference>{
         val rows=when {
             maker=="DAF" && model in listOf("XF 105","XF105") ->
@@ -29,7 +29,7 @@ internal object MiniModelCoverageIndex {
                 BulletinFamily.entries.filter{it.name.startsWith("RENAULT_PREMIUM_")&&it.name.endsWith("_OBS")}.map{bulletin(it,true)}
             maker=="Mercedes-Benz" && model in listOf("Actros","Axor","Atego","Actros 1","Actros 2","Actros 3","Axor 1","Axor 2","Atego 1","Atego 2") ->
                 BulletinFamily.entries.filter { it.name.startsWith("MB_LEGACY_") }.map { bulletin(it) } +
-                    if(model=="Actros") BulletinFamily.entries.filter { (it.name.startsWith("MB_MP4_") || it.name.startsWith("MB_WIS_")) }.map { bulletin(it) } else emptyList()
+                    if(model=="Actros") BulletinFamily.entries.filter { (it.name.startsWith("MB_MP4_") || it.name.startsWith("MB_WIS_") || it==BulletinFamily.MB_GSII_TEACH_930_934) }.map { bulletin(it) } else emptyList()
             maker=="Mercedes-Benz" && model=="Actros 4" ->
                 BulletinFamily.entries.filter { it.name.startsWith("MB_MP4_") || it.name.startsWith("MB_WIS_") }.map { bulletin(it) }
             maker=="Mercedes-Benz" && model in listOf("Arocs","Antos") ->
