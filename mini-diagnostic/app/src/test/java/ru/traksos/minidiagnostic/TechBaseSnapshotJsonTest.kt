@@ -49,11 +49,11 @@ class TechBaseSnapshotJsonTest {
 
     @Test fun manualFactsRemainSeparateAndDeterministic(){
         val rows=MiniManualFactsSnapshot.rows()
-        assertEquals(118,rows.size)
-        assertEquals(50,rows.map{it.group}.distinct().size)
+        assertEquals(127,rows.size)
+        assertEquals(54,rows.map{it.group}.distinct().size)
         assertEquals(14,rows.count{it.kind=="circuit"})
         assertEquals(1,rows.count{it.kind=="conflict"})
-        assertEquals(57,rows.count{it.kind=="reference"})
+        assertEquals(66,rows.count{it.kind=="reference"})
         assertEquals(rows.size,rows.distinctBy{it.group to it.label}.size)
         assertTrue(rows.filter{it.group.startsWith("x6000-")}.all{it.model=="X6000"})
         assertTrue(rows.filter{it.group=="wp12-e40"}.all{it.model==null&&it.scope.contains("WP12 E40")})

@@ -3,8 +3,10 @@ import org.junit.Assert.*
 import org.junit.Test
 class ShacmanModelProfilesTest {
     @Test fun exactModelCandidatesOnly(){
-        assertEquals(15,ShacmanModelProfiles.entries.size)
-        assertEquals(35,ShacmanModelProfiles.entries.sumOf{it.facts.size})
+        assertEquals(17,ShacmanModelProfiles.entries.size)
+        assertEquals(44,ShacmanModelProfiles.entries.sumOf{it.facts.size})
+        val candidates=TruckCatalog.candidates.single{it.maker=="Shacman"}.families.toSet()
+        assertEquals(candidates,ShacmanModelProfiles.entries.map{it.model}.toSet())
         assertNull(ShacmanModelProfiles.find("Volvo","X6000"))
         assertNull(ShacmanModelProfiles.find("Shacman","X6000E"))
         val ev=ShacmanModelProfiles.find("Shacman","H6000e")!!
@@ -15,7 +17,7 @@ class ShacmanModelProfilesTest {
     }
     @Test fun exportPreservesReferenceKind(){
         val rows=MiniManualFactsSnapshot.rows().filter{it.group.startsWith("oem-")}
-        assertEquals(35,rows.size)
+        assertEquals(44,rows.size)
         assertTrue(rows.all{it.kind=="reference"&&it.model!=null&&it.scope==ShacmanModelProfiles.SCOPE})
         assertTrue(rows.all{it.source.startsWith("https://")})
     }

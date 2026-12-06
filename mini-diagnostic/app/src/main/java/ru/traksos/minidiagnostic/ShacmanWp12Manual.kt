@@ -44,6 +44,9 @@ internal object ShacmanWp12Manual {
         Fact("Форсунка цилиндра 6","A32/A02",41),
         Fact("Форсунка цилиндра 4","A46/A03",41)
     )
+    // A user assertion controls manual display only, never ECU identification or live access.
+    fun circuitsFor(engine:String?,diagramConfirmed:Boolean):List<Fact> =
+        if(diagramConfirmed&&find(engine)!=null)circuits else emptyList()
     fun available(maker:String?,system:TruckSystem):Boolean =
         maker.equals("Shacman",ignoreCase=true)&&system==TruckSystem.ENGINE
     fun pageUrl(page:Int)=SOURCE+"#page="+page

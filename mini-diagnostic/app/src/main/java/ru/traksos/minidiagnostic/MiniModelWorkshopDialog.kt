@@ -18,6 +18,7 @@ internal fun MiniModelWorkshopDialog(kind:VehicleKind,maker:String?,model:String
     var showParameters by remember{mutableStateOf(false)}
     var serviceManualGroup by remember(maker,model,system){mutableStateOf<String?>(null)}
     var wp12Engine by remember(maker,model){mutableStateOf<String?>(null)}
+    var wp12DiagramConfirmed by remember(maker,model,wp12Engine){mutableStateOf(false)}
     var importParameters by remember{mutableStateOf(false)}
     var query by remember{mutableStateOf("")}
     var onlyLinked by remember{mutableStateOf(false)}
@@ -53,7 +54,7 @@ internal fun MiniModelWorkshopDialog(kind:VehicleKind,maker:String?,model:String
                 Text("Выберите только двигатель, маркировку которого сверили на машине. Модель грузовика не подтверждает двигатель.")
                 ShacmanWp12Manual.variants.forEach{variant->
                     Row{
-                        RadioButton(selected=wp12Engine==variant.model,onClick={wp12Engine=variant.model})
+                        RadioButton(selected=wp12Engine==variant.model,onClick={wp12DiagramConfirmed=false;wp12Engine=variant.model})
                         Text(variant.model)
                     }
                 }
@@ -65,12 +66,18 @@ internal fun MiniModelWorkshopDialog(kind:VehicleKind,maker:String?,model:String
                     }
                     Text("Контакты ЭБУ — только после сверки схемы",style=MaterialTheme.typography.titleSmall)
                     Text("Не подключать питание к форсункам или выходам ЭБУ. Измерения по заводской процедуре специалистом.")
-                    ShacmanWp12Manual.circuits.forEach{fact->
+                    Row{
+                        Checkbox(wp12DiagramConfirmed,{wp12DiagramConfirmed=it})
+                        Text("Сверены маркировка ЭБУ и схема разъёма A на стр. 41")
+                    }
+                    val circuitFacts=ShacmanWp12Manual.circuitsFor(wp12Engine,wp12DiagramConfirmed)
+                    if(circuitFacts.isEmpty())Text("Контакты скрыты до подтверждения схемы.",style=MaterialTheme.typography.bodySmall)
+                    else circuitFacts.forEach{fact->
                         Text(fact.label+" — "+fact.value,style=MaterialTheme.typography.bodySmall)
                     }
                     Text("Технические параметры: "+ShacmanWp12Manual.pageUrl(11),style=MaterialTheme.typography.bodySmall)
                     Text("Схема: "+ShacmanWp12Manual.pageUrl(41),style=MaterialTheme.typography.bodySmall)
-                    TextButton(onClick={wp12Engine=null}){Text("Сбросить выбор двигателя")}
+                    TextButton(onClick={wp12DiagramConfirmed=false;wp12Engine=null}){Text("Сбросить выбор двигателя")}
                 }
                 HorizontalDivider()
             }

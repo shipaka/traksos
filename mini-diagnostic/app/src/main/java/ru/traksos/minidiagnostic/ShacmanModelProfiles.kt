@@ -56,7 +56,20 @@ internal object ShacmanModelProfiles {
         Profile("L5000","https://www.shacman.com/upload/file/2025/02/19/a7fdba95bac74bff90e7756aff66743d.pdf#page=14",listOf(Fact("Сведения о семействе","Короткие маршруты; грузовое и строительное применение",TruckSystem.UNKNOWN))),
         Profile("M3000","https://www.global.shacman.com/development-history",listOf(Fact("Сведения о семействе","Начало выпуска семейства: 2011 год",TruckSystem.UNKNOWN))),
         Profile("M3000S","https://www.shacman-group.com/models/shacman-m3000/",listOf(Fact("Сведения о семействе","В каталоге поставщика присутствуют также электрические тягачи M3000S; не считать все машины дизельными",TruckSystem.UNKNOWN))),
-        Profile("X9","https://www.shacman-group.com/models/shacman-x9/",listOf(Fact("Сведения о семействе","Семейство присутствует в каталоге поставщика, включая автоцистерну; двигатель и ЭБУ требуют отдельной сверки",TruckSystem.UNKNOWN)))
+        Profile("X9","https://www.shacman-group.com/models/shacman-x9/",listOf(Fact("Сведения о семействе","Семейство присутствует в каталоге поставщика, включая автоцистерну; двигатель и ЭБУ требуют отдельной сверки",TruckSystem.UNKNOWN))),
+        Profile("F2000","https://m.en.weichai.com/products_and_service/our_business/vehicles_and_engines/shaanxi_automobile/201402/t20140218_2569.htm",listOf(
+            Fact("Варианты двигателя","Weichai Euro III/IV или Cummins Euro III/IV/V",TruckSystem.ENGINE),
+            Fact("Мощность в карточке Weichai","260–420 л.с.; диапазон каталога, не параметр конкретного двигателя",TruckSystem.ENGINE),
+            Fact("Крутящий момент в карточке Weichai","1100–1750 Н·м; не диагностический предел",TruckSystem.ENGINE),
+            Fact("Коробка передач в карточке Weichai","FAST, 12 передач вперёд и 2 назад",TruckSystem.TRANSMISSION)
+        )),
+        Profile("X3S","https://www.shacmangroup.com/x3s-product/",listOf(
+            Fact("Варианты двигателей по каталогу поставщика","Cummins / Yuchai; точное семейство и ЭБУ сверить",TruckSystem.ENGINE),
+            Fact("Мощность тягача 6×4","385–490 л.с. (перечисленные варианты)",TruckSystem.ENGINE),
+            Fact("Экологические исполнения","Тягач 6×4: Euro II/III/V; самосвалы: также Euro VI",TruckSystem.ENGINE),
+            Fact("КПП тягача 6×4","12JSD200T-B / 12JSDX220T-B",TruckSystem.TRANSMISSION),
+            Fact("КПП самосвала 8×4","FAST 10JSD180 / 12JSD200T-B",TruckSystem.TRANSMISSION)
+        ))
     )
     fun find(maker:String?,model:String?):Profile? =
         if(!maker.equals("Shacman",ignoreCase=true))null else entries.singleOrNull{it.model.equals(model,ignoreCase=true)}
