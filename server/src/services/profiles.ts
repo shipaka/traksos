@@ -4,7 +4,7 @@ import type { SettingsService } from './settings.ts';
 import { bad, conflict, forbidden, notFound, type AuthUser } from '../http/router.ts';
 import { slot, endOfMoscowDay, validSchedule, type Schedule } from '../domain/schedule.ts';
 import { normalizePhone } from '../util.ts';
-import { plausibleGpsStep } from '../domain/geo.ts';
+import { plausibleGpsStep, validGpsCaptureTime } from '../domain/geo.ts';
 import { assertRoleExtension, validateRoles } from '../domain/roles.ts';
 
 export interface PerformerInput {
@@ -198,7 +198,7 @@ export class ProfilesService {
   }
 
   /** Timestamp of the committed accepted sample, not the later broadcast time. */
-  async setLocationReceipt(userId: string, lat: number, lng: number): Promise<Date|null> {
+  async setLocationReceipt(userId: string, lat: number, lng: number, sampledAt?:number): Promise<Date|null> {
     return this.db.tx(async q => {
       // Lock the previous point to prevent simultaneous updates from bypassing
       // the jump filter. Server receive time, not client clock, is authoritative.
@@ -206,6 +206,7 @@ export class ProfilesService {
         'select lat,lng,location_at from performer_profiles where user_id=$1 for update', [userId]);
       if (!previous) return null;
       const now = new Date();
+      if(!validGpsCaptureTime(sampledAt,now))return null;
       const prior = previous.lat == null || previous.lng == null || !previous.location_at
         ? null : { lat: Number(previous.lat), lng: Number(previous.lng), at: previous.location_at };
       if (!plausibleGpsStep(prior, { lat, lng }, now)) return null;
@@ -218,7 +219,8 @@ export class ProfilesService {
       // concurrent requests from the same performer and prevents burst inserts.
       await q.query(`insert into performer_route_samples(order_id,performer_id,lat,lng,received_at)
         select o.id,$1,$2,$3,$4 from orders o
-        where o.performer_id=$1 and o.status='en_route'
+        where o.performer_id=$1 and o.status='en_route' and o.service<>'consult'
+          and o.accepted_at is not null and o.accepted_at<=$4::timestamptz
           and not exists (
             select 1 from performer_route_samples s
             where s.order_id=o.id and s.performer_id=$1 and s.accepted=true

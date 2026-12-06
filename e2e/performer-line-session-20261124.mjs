@@ -86,7 +86,7 @@ try{
  await page.evaluate(()=>window.__watchers[2].success({timestamp:Date.now(),coords:{latitude:60,longitude:31}}));
  await page.waitForFunction(()=>window.__gpsRequests.length===3);
  const latest=await page.evaluate(()=>window.__posts.filter(p=>p.path==='/api/performer/location').at(-1));
- check(latest.as==='master-2'&&latest.body.lat===60,'New GPS watcher submitted wrong account or coordinates');
+ check(latest.as==='master-2'&&latest.body.lat===60&&Number.isSafeInteger(latest.body.sampledAt),'New GPS watcher submitted wrong account or coordinates');
  await page.evaluate(()=>window.__gpsRequests[2].resolve({ok:true,accepted:false}));
  await page.getByText(/Сервер не подтвердил координаты/).waitFor();
  // Offline, wrong role, sandbox and non-work routes must not collect GPS.

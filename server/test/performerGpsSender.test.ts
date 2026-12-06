@@ -14,7 +14,7 @@ function fixture(){
 test('device location is not displayed as sent until actual server acknowledgment',async()=>{
   const f=fixture(),p=f.sample();
   assert.deepEqual(f.states,['sending']);
-  assert.deepEqual(f.sends[0].point,{lat:59,lng:30});
+  assert.deepEqual(f.sends[0].point,{lat:59,lng:30,sampledAt:1_800_000_000_000});
   f.sends[0].resolve({ok:true});
   await p;
   assert.equal(f.states.at(-1),'ok');

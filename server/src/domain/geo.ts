@@ -33,3 +33,13 @@ export function plausibleGpsStep(
   // 300m urban GPS noise + generous 180km/h travel limit.
   return km <= 0.3 + (elapsedMs / 3_600_000) * 180;
 }
+
+/** Optional device capture time is only a freshness hint, not trusted evidence.
+ * Legacy clients omit it. Server receive time still controls movement/audit.
+ * Allow bounded clock skew and transport latency, never replay old fixes. */
+export function validGpsCaptureTime(sampledAt:number|undefined,receivedAt:Date):boolean {
+  if(sampledAt===undefined)return true;
+  const now=receivedAt.getTime();
+  return Number.isSafeInteger(sampledAt)&&sampledAt>0&&Number.isFinite(now)&&
+    sampledAt>=now-90_000&&sampledAt<=now+30_000;
+}

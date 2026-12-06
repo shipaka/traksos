@@ -27,9 +27,18 @@ test('GPS history is scoped to an en-route order and rejects impossible jumps', 
     ok(await t.api('POST', `/api/orders/${id}/offers/${bids.offers[0].id}/choose`, {}, client.token));
     assert.equal((await t.db.query('select id from performer_route_samples where order_id=$1', [id])).length, 0);
     ok(await t.api('POST', `/api/orders/${id}/step`, { action: 'depart' }, worker.token));
+    const beforeCapture=await t.db.one<any>('select lat,lng,location_at from performer_profiles where user_id=$1',[worker.id]);
+    for(const sampledAt of [Date.now()-120_000,Date.now()+120_000]){
+      const denied=ok(await t.api('POST','/api/performer/location',{lat:59.9344,lng:30.3352,sampledAt},worker.token));
+      assert.equal(denied.accepted,false);
+      assert.deepEqual(await t.db.one('select lat,lng,location_at from performer_profiles where user_id=$1',[worker.id]),beforeCapture);
+      assert.equal((await t.db.query('select id from performer_route_samples where order_id=$1',[id])).length,0);
+    }
     const accepted = ok(await t.api('POST', '/api/performer/location',
-      { lat: 59.9344, lng: 30.3352 }, worker.token));
-    assert.notEqual(accepted.accepted, false);
+      { lat: 59.9344, lng: 30.3352,sampledAt:Date.now() }, worker.token));
+    assert.equal(accepted.accepted,true);
+    const received=await t.db.one<any>('select location_at from performer_profiles where user_id=$1',[worker.id]);
+    assert.equal(accepted.receivedAt,new Date(received.location_at).toISOString());
     // Bursty but plausible updates still refresh the live location without
     // filling the durable GPS audit with near-duplicate samples.
     const burst = ok(await t.api('POST', '/api/performer/location',

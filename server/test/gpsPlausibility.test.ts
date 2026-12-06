@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { plausibleGpsStep } from '../src/domain/geo.ts';
+import { plausibleGpsStep, validGpsCaptureTime } from '../src/domain/geo.ts';
 
 const now = new Date('2026-11-16T12:00:00.000Z');
 const origin = { lat: 59.9343, lng: 30.3351, at: new Date(now.getTime() - 10_000) };
@@ -23,4 +23,12 @@ test('GPS filter tolerates realistic travel and long offline gaps', () => {
 test('plausible GPS points do not prove route progress or arrival', () => {
   assert.equal(plausibleGpsStep(null, { lat: 59.9343, lng: 30.3351 }, now), true);
   // No financial decision is made by this filter.
+});
+
+
+test('optional GPS capture time accepts bounded latency and skew, never old or malformed timestamps',()=>{
+  const ms=now.getTime();
+  for(const at of [undefined,ms,ms-90_000,ms+30_000])assert.equal(validGpsCaptureTime(at,now),true);
+  for(const at of [ms-90_001,ms+30_001,0,-1,NaN,Infinity,ms+.5])assert.equal(validGpsCaptureTime(at,now),false);
+  assert.equal(validGpsCaptureTime(ms,new Date(NaN)),false);
 });

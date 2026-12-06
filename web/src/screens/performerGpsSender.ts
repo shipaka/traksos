@@ -5,7 +5,7 @@ export type DeviceSample = MapPoint & { at:number };
 type SenderOptions = {
   now:()=>number;
   isCurrent:()=>boolean;
-  send:(point:MapPoint,signal:AbortSignal)=>Promise<unknown>;
+  send:(point:MapPoint & {sampledAt:number},signal:AbortSignal)=>Promise<unknown>;
   notify:(state:GpsSenderState)=>void;
 };
 
@@ -51,7 +51,7 @@ export function createPerformerGpsSender(options:SenderOptions) {
     pending=request;
     show('sending');
     try{
-      const answer=await options.send({lat:point.lat,lng:point.lng},request.signal);
+      const answer=await options.send({lat:point.lat,lng:point.lng,sampledAt:point.at},request.signal);
       if(!alive()||pending!==request||request.signal.aborted)return;
       const response=answer as {ok?:unknown;accepted?:unknown}|null;
       if(response?.ok!==true||response.accepted===false){
