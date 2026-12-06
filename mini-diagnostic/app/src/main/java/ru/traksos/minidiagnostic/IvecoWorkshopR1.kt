@@ -22,6 +22,7 @@ internal object IvecoWorkshopR1 {
         "EuroTrakker MP Cursor",
         "EuroFire",
         "EuroMover",
+        "Stralis Multiplex 2008 (MS6.2 P142v63)",
         "Stralis AS Euro 3",
         "Stralis AS Euro 4/5",
         "Stralis AT/AD Euro 3",
