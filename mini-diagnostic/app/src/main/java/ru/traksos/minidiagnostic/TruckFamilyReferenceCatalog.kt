@@ -17,6 +17,18 @@ object TruckFamilyReferenceCatalog {
     private const val DAF = "https://startthefuture.daf.com/en-us/efficiency"
     private const val VOLVO_NA = "https://static.nhtsa.gov/odi/tsbs/2021/MC-10186467-0001.pdf"
     val entries = listOf(
+        TruckFamilyReference("mb-ec-025","Mercedes-Benz",setOf("Actros","Atego"),TruckSystem.SUSPENSION,
+            "ECAS CAN 446 170 025 0 · 3 датчика высоты",TruckReferenceType.CONTROL_UNIT_NAME,"WABCO 06.2007, кандидат по указанной модели и артикулу; не доказательство чтения Mini и не все поколения.","https://www.wabco-customercentre.com/catalog/docs/8150100273.pdf#page=34"),
+        TruckFamilyReference("mb-ec-026","Mercedes-Benz",setOf("Actros","Atego"),TruckSystem.SUSPENSION,
+            "ECAS CAN 446 170 026 0 · 2 датчика высоты",TruckReferenceType.CONTROL_UNIT_NAME,"WABCO 06.2007, кандидат по указанной модели и артикулу; не доказательство чтения Mini и не все поколения.","https://www.wabco-customercentre.com/catalog/docs/8150100273.pdf#page=34"),
+        TruckFamilyReference("mb-ec-055","Mercedes-Benz",setOf("Actros"),TruckSystem.SUSPENSION,
+            "ECAS CAN 446 170 055 0 · 1–3 датчика высоты, до 3 датчиков давления",TruckReferenceType.CONTROL_UNIT_NAME,"WABCO 06.2007, кандидат по указанной модели и артикулу; не доказательство чтения Mini и не все поколения.","https://www.wabco-customercentre.com/catalog/docs/8150100273.pdf#page=34"),
+        TruckFamilyReference("mb-es-001","Mercedes-Benz",setOf("Actros"),TruckSystem.SUSPENSION,
+            "ECAS/ESAC 446 171 001 0",TruckReferenceType.CONTROL_UNIT_NAME,"WABCO 06.2007, кандидат по указанной модели и артикулу; не доказательство чтения Mini и не все поколения.","https://www.wabco-customercentre.com/catalog/docs/8150100273.pdf#page=35"),
+        TruckFamilyReference("mb-es-003","Mercedes-Benz",setOf("Actros"),TruckSystem.SUSPENSION,
+            "ECAS/ESAC 446 171 003 0",TruckReferenceType.CONTROL_UNIT_NAME,"WABCO 06.2007, кандидат по указанной модели и артикулу; не доказательство чтения Mini и не все поколения.","https://www.wabco-customercentre.com/catalog/docs/8150100273.pdf#page=37"),
+        TruckFamilyReference("mb-es-004","Mercedes-Benz",setOf("Axor"),TruckSystem.SUSPENSION,
+            "ECAS/ESAC 446 171 004 0",TruckReferenceType.CONTROL_UNIT_NAME,"WABCO 06.2007, кандидат по указанной модели и артикулу; не доказательство чтения Mini и не все поколения.","https://www.wabco-customercentre.com/catalog/docs/8150100273.pdf#page=37"),
         TruckFamilyReference("mb-sk-abs-vehicle","Mercedes-Benz",setOf("SK"),TruckSystem.BRAKES,
             "ABS (диагностика через разъём автомобиля)",TruckReferenceType.CONTROL_UNIT_NAME,"Стороннее покрытие Jaltest, 1989–1998: кандидат по модели, сверить конкретный ЭБУ и комплектацию. Не подтверждает чтение Mini или применимость таблицы TP-94157.","https://www.jaltest.com/en/coverage/1/4/498/truck-diagnostics/mercedes-benz-diagnostics/sk/"),
         TruckFamilyReference("mb-sk-abs-c","Mercedes-Benz",setOf("SK"),TruckSystem.BRAKES,
