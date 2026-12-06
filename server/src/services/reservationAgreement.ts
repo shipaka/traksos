@@ -279,6 +279,93 @@ export class ReservationAgreement {
       return {id:quoteId,snapshot:current,acknowledged:true,financialConsent:false,orderCreated:false};
     });
   }
+  /** Check only known platform commitments. No available/guaranteed slot is inferred. */
+  private async plannedCapacity(q:Queryable,row:Row){
+    const overlap=!!(await q.one(`select 1 from performer_time_reservations
+      where performer_id=$1 and status='confirmed' and id<>$2
+        and reserved_span && tstzrange($3::timestamptz,$4::timestamptz,'[)') limit 1`,
+      [row.performer_id,row.id,row.starts_at,row.ends_at]));
+    const activeJob=await this.orders.busyWith(q,row.performer_id,null);
+    return {overlap,activeJob,availabilityVerified:false,slotReserved:false};
+  }
+  private async sharedEstimate(q:Queryable,row:Row,expected:number,quoteId:string,settings:Pick<SettingsService,'all'>){
+    const quote=await q.one<{snapshot:PlannedEstimateSnapshot;acknowledged_at:Date|null}>(
+      'select snapshot,acknowledged_at from planned_reservation_estimates where id=$1 and reservation_id=$2 and reservation_version=$3 and owner_id=$4 for share',
+      [quoteId,row.id,expected,row.client_id]);
+    if(!quote)throw notFound('Расчёт не найден');
+    if(!quote.acknowledged_at)throw conflict('planned_estimate_unacknowledged','Сначала ознакомьтесь с расчётом');
+    const current=await this.estimateContext(q,row,expected,quote.snapshot.site,settings);
+    const same=await q.one<{same:boolean}>('select $1::jsonb=$2::jsonb as same',[JSON.stringify(current),JSON.stringify(quote.snapshot)]);
+    if(!same?.same)throw conflict('planned_estimate_changed','Тариф изменился — проверьте новый расчёт');
+    return current;
+  }
+  private async scopeView(q:Queryable,row:Row,scope:{id:string;estimate_id:string;description:string;decision:string},snapshot:PlannedEstimateSnapshot){
+    return {kind:'planned_scope' as const,reservationId:row.id,version:row.agreement_version,scopeId:scope.id,
+      quoteId:scope.estimate_id,description:scope.description,decision:scope.decision,snapshot,
+      capacity:await this.plannedCapacity(q,row),financialConsent:false,bookingConfirmed:false,orderCreated:false};
+  }
+  async sharePlannedScope(actor:Actor,id:string,expected:number,quoteId:string,description:string,settings:Pick<SettingsService,'all'>){
+    version(expected);identifier(quoteId);
+    if(typeof description!=='string'||description.trim().length<5||description.trim().length>1000)
+      throw bad('bad_planned_description','Опишите работы от 5 до 1000 символов');
+    const text=description.trim();
+    return this.locked(id,actor,'client',async(q,row)=>{
+      const snapshot=await this.sharedEstimate(q,row,expected,quoteId,settings);
+      const old=await q.one<{id:string;estimate_id:string;description:string;decision:string}>(
+        'select id,estimate_id,description,decision from planned_visit_scopes where reservation_id=$1 and reservation_version=$2',[id,expected]);
+      if(old){
+        if(old.estimate_id!==quoteId||old.description!==text)
+          throw conflict('planned_scope_exists','Условия уже отправлены. Запросите новую версию времени для их изменения');
+        return this.scopeView(q,row,old,snapshot);
+      }
+      const next=await q.one<{id:string;estimate_id:string;description:string;decision:string}>(
+        'insert into planned_visit_scopes(reservation_id,reservation_version,estimate_id,description) values($1,$2,$3,$4) returning id,estimate_id,description,decision',
+        [id,expected,quoteId,text]);
+      if(!next)throw Error('Planned scope was not persisted');
+      // Audit and outbox contain only opaque IDs, not the address or task.
+      await this.event(q,row,actor.id,'planned_scope_shared',row.status,{scopeId:next.id,version:expected});
+      return this.scopeView(q,row,next,snapshot);
+    },true);
+  }
+  async readPlannedScope(actor:Actor,id:string,expected:number,settings:Pick<SettingsService,'all'>){
+    version(expected);
+    return this.locked(id,actor,'either',async(q,row)=>{
+      this.changed(row,expected);
+      if(!row.planned_intent_id||row.status!=='selected')throw conflict('planned_scope_unavailable','Условия доступны только для актуального предложения');
+      await this.parties(q,row.client_id,row.performer_id);
+      await this.intentFor(q,row.planned_intent_id,row.client_id,row.performer_id);
+      this.future(new Date(row.starts_at));
+      const scope=await q.one<{id:string;estimate_id:string;description:string;decision:string}>(
+        'select id,estimate_id,description,decision from planned_visit_scopes where reservation_id=$1 and reservation_version=$2',[id,expected]);
+      if(!scope)return {kind:'planned_scope_empty' as const,reservationId:id,version:expected};
+      const snapshot=await this.sharedEstimate(q,row,expected,scope.estimate_id,settings);
+      return this.scopeView(q,row,scope,snapshot);
+    },true);
+  }
+  async decidePlannedScope(actor:Actor,id:string,expected:number,scopeId:string,accept:boolean,settings:Pick<SettingsService,'all'>){
+    version(expected);identifier(scopeId);
+    if(typeof accept!=='boolean')throw bad('bad_planned_decision','Укажите решение');
+    return this.locked(id,actor,'performer',async(q,row)=>{
+      this.changed(row,expected);
+      const scope=await q.one<{id:string;estimate_id:string;description:string;decision:string}>(
+        'select id,estimate_id,description,decision from planned_visit_scopes where id=$1 and reservation_id=$2 and reservation_version=$3 for update',
+        [scopeId,id,expected]);
+      if(!scope)throw notFound('Условия выезда не найдены');
+      const snapshot=await this.sharedEstimate(q,row,expected,scope.estimate_id,settings);
+      const decision=accept?'accepted':'declined';
+      if(scope.decision===decision)return this.scopeView(q,row,scope,snapshot);
+      if(scope.decision!=='pending')throw conflict('planned_scope_decided','Решение уже сохранено. Нужна новая версия предложения');
+      if(accept){
+        const capacity=await this.plannedCapacity(q,row);
+        if(capacity.overlap||capacity.activeJob)
+          throw conflict('planned_capacity_conflict','Есть подтверждённое пересечение или незавершённый выезд. Предложите другое время после проверки');
+      }
+      await q.query('update planned_visit_scopes set decision=$2,decided_at=$3,decided_by=$4 where id=$1',
+        [scope.id,decision,this.now(),actor.id]);
+      await this.event(q,row,actor.id,accept?'planned_scope_accepted':'planned_scope_declined',row.status,{scopeId:scope.id,version:expected});
+      return this.scopeView(q,row,{...scope,decision},snapshot);
+    },true);
+  }
   // Final client confirmation of EXACTLY the version selected by the master.
   async confirm(actor:Actor,id:string,expected:number){
     version(expected);
