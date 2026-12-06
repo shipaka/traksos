@@ -44,3 +44,15 @@
 - Sources: https://procarmanuals.com/ems-scania-engine-control-unit-fault-codes-list-dtcs-11-642/ ; https://procarmanuals.com/ems-scania-engine-control-unit-fault-codes-list-4505-4942 ; https://procarmanuals.com/ems-scania-engine-control-unit-fault-codes-list-5120-6149 ; https://procarmanuals.com/ems-scania-engine-control-unit-fault-codes-list-50178-65532/ ; https://procarmanuals.com/ems-scania-engine-control-unit-fault-codes-list-11175-50177/ ; https://www.kodtruck.ru/sca%2047.htm.
 - Separate injector electrical and calibration DTCs; 0.4–0.6 ohm PDE coil only for listed blocks; EGR T124 8% fault threshold distinct from <1% adapted check. Informational NOx records are not component failures and are not manually erasable. No forced regeneration or emissions bypass.
 - Added regression assertions and source links. CI and production import unconfirmed.
+
+## R7 — modern model coverage (2022–2026)
+
+- 86 new model/system candidate references across six exact selection labels; six corresponding TechBase source links. R-series 2024+ TMS2 entry corrected to TMS3 as listed by current source. G-series 2024+ retains both TMS2/TMS3 candidates where explicitly listed.
+- Public catalogue documents ECU families, not exact installed blocks or DTC semantics. No new modern DTCs or measured limits claimed; total DTC candidates unchanged at 540. Editorial safe preliminary checks accompany each new model/system reference; no auto matching to old codes. Source URLs:
+  - R Euro 6 2024+: https://www.jaltest.com/en/coverage/1/6/23170/truck-diagnostics/scania-/r-series-euro-6/
+  - S Super Euro 6 2024+: https://www.jaltest.com/en/coverage/17/1/6/23206/kamioni/scania/s-series-super-euro-6/
+  - G Euro 6 2024+: https://www.jaltest.com/en/coverage/17/1/6/23169/cami%C3%A3o/scania/g-series-euro-6/
+  - G Super Euro 6 2024+: https://www.jaltest.com/en/coverage/29464/1/6/23204/camion/scania/g-series-super-euro-6/
+  - R420 Super 2022–2024: https://www.jaltest.com/en/coverage/17/1/6/18417/kamioni/scania/r-420-super-euro-6/
+  - G500 Super 2022–2024: https://www.jaltest.com/en/coverage/29464/1/6/18415/truck/scania/g-500-super-euro-6/
+- Updated regression tests; not executed. PR CI still not confirmed; no merge or production import.
