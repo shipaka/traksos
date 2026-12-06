@@ -6,8 +6,8 @@ import org.junit.Test
 class ScaniaRepairCardsTest {
     @Test fun allScaniaRowsRetainExactSourceAndChecks(){
         val rows=TruckBulletinCatalog.entries.filter{it.family.name.startsWith("SCANIA_")}
-        assertEquals(602,rows.size)
-        assertEquals(139,ScaniaRepairCards.structuredCount())
+        assertEquals(648,rows.size)
+        assertEquals(147,ScaniaRepairCards.structuredCount())
         assertTrue(ScaniaRepairCards.structuredKeys().all{(family,code)->TruckBulletinCatalog.lookup(family,code)!=null})
         rows.forEach{row->
             val card=MiniFullRepairCatalog.bulletin(row.family,row.code)!!
@@ -15,6 +15,12 @@ class ScaniaRepairCardsTest {
             assertTrue(card.materials.any{it.url==row.source})
             assertFalse(card.originalPageReviewed)
         }
+    }
+    @Test fun climateMeasurementScope(){
+        val a=BulletinFamily.SCANIA_CCS_ACC_R11
+        assertTrue(MiniFullRepairCatalog.bulletin(a,"CCS/ACC 19")!!.measurements.any{it.contains("4,52–5,5 В")})
+        assertTrue(MiniFullRepairCatalog.bulletin(a,"CCS/ACC 10")!!.measurements.none{it.contains("0,1 В")})
+        assertNull(MiniFullRepairCatalog.bulletin(BulletinFamily.SCANIA_AHS_CTS_R11,"CCS/ACC 19"))
     }
     @Test fun bmsMeasurementsExcludeContradictoryValue(){
         val b=BulletinFamily.SCANIA_BMS_2065508
