@@ -22,7 +22,7 @@ class TruckBulletinCatalogTest {
 
     @Test fun entriesUniqueAndSourced() {
         val rows=TruckBulletinCatalog.entries
-        assertEquals(2701,rows.size)
+        assertEquals(2773,rows.size)
         assertEquals(rows.size,rows.map { it.family to it.code }.distinct().size)
         val shacmanNewFamilies=setOf(BulletinFamily.SHACMAN_BCM_NBR_REFERENCE,BulletinFamily.SHACMAN_DCM_NBR_REFERENCE,BulletinFamily.SHACMAN_TPMS_NBR_REFERENCE,BulletinFamily.SHACMAN_ADAS_NBR_REFERENCE,BulletinFamily.WEICHAI_WISE11_NBR_REFERENCE,BulletinFamily.WEICHAI_WISE11_BOSCH_NBR_REFERENCE,BulletinFamily.WEICHAI_OH6_NBR_REFERENCE,BulletinFamily.SHACMAN_EVM_NBR_REFERENCE,BulletinFamily.SHACMAN_PEPS_NBR_REFERENCE,BulletinFamily.SHACMAN_CHASSIS_NBR_REFERENCE)
         assertTrue(rows.filter{it.family in shacmanNewFamilies}.all{it.source.startsWith("https://nbru.ru/diagnostika/sistemy/")})
@@ -288,7 +288,7 @@ class TruckBulletinCatalogTest {
         assertEquals(54,c.entries.count{it.family==a})
         // Original FAST source contributes 18; the next source adds 36.
         assertEquals(18,ChineseExtendedDtcReference.entries.count{it.family==f})
-        assertEquals(54,c.entries.count{it.family==f})
+        assertEquals(72,c.entries.count{it.family==f})
         assertNotNull(c.lookup(w,"p0645f0 SPN 519701 FMI 5"))
         assertNull(c.lookup(w,"P0645 SPN 519701 FMI 5"))
         assertNull(c.lookup(w,"SPN 519701 FMI 5"))
@@ -310,8 +310,8 @@ class TruckBulletinCatalogTest {
         assertEquals(36,c.entries.count{it.family==ce})
         assertEquals(18,c.entries.count{it.family==de})
         assertEquals(28,c.entries.count{it.family==ei})
-        assertEquals(36,c.entries.count{it.family==ec})
-        assertEquals(54,c.entries.count{it.family==f})
+        assertEquals(72,c.entries.count{it.family==ec})
+        assertEquals(72,c.entries.count{it.family==f})
         assertTrue(c.lookup(ce,"P0269 SPN 5360 FMI 13")!!.description.contains("четырёхцилиндрового"))
         assertNull(c.lookup(de,"P0269 SPN 5360 FMI 13"))
         assertNotNull(c.lookup(de,"P00BA SPN 1442 FMI 17"))
@@ -329,7 +329,7 @@ class TruckBulletinCatalogTest {
         val abs=BulletinFamily.SHACMAN_ABS_NBR_REFERENCE
         val ebs=BulletinFamily.SHACMAN_EBS_NBR_REFERENCE
         assertEquals(74,c.entries.count{it.family==abs})
-        assertEquals(54,c.entries.count{it.family==ebs})
+        assertEquals(72,c.entries.count{it.family==ebs})
         assertNotNull(c.lookup(abs,"C101011 SPN 795 FMI 6"))
         assertNull(c.lookup(abs,"C101011 SPN 795 FMI 4"))
         assertNull(c.lookup(abs,"C1010 SPN 795 FMI 6"))
@@ -337,7 +337,7 @@ class TruckBulletinCatalogTest {
         assertNotNull(c.lookup(abs,"U300617 SPN 627 FMI 3"))
         assertNotNull(c.lookup(ebs,"B1C0100 SPN 412 FMI 0"))
         assertNull(c.lookup(abs,"B1C0100 SPN 412 FMI 0"))
-        assertNull(c.lookup(ebs,"B1C8A00 SPN 35484 FMI 0"))
+        assertNotNull(c.lookup(ebs,"B1C8A00 SPN 35484 FMI 0")) // page 4 now reviewed
         assertTrue(c.lookup(ebs,"B178B00 SPN 35735 FMI 0")!!.source.endsWith("?pg=2"))
         assertTrue(TruckReferenceExport.rows().filter{it.family in setOf("bulletin:SHACMAN_ABS_NBR_REFERENCE","bulletin:SHACMAN_EBS_NBR_REFERENCE")}.all{it.format=="extended_dtc_spn_fmi"})
     }
