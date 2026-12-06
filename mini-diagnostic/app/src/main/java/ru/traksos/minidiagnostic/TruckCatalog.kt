@@ -28,7 +28,7 @@ object TruckCatalog {
         TruckCandidate("Isuzu", listOf("F series", "Giga", "N series", "FX series", "FY series", "GX series", "H series")),
         TruckCandidate("Hino", listOf("500", "700", "Dutro"))
     )
-    val candidates = MiniTruckRegistry.merge(curatedCandidates)
+    val candidates = MiniTruckRegistry.merge(MiniTruckRegistry.merge(curatedCandidates) + RussiaTruckSelection.candidates)
     // No physical profile is verified in this stage.
     fun liveReadAllowed(): Boolean = false
 }
