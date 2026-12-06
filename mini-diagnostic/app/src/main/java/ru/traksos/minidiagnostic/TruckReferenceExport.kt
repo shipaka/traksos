@@ -12,9 +12,14 @@ object TruckReferenceExport {
                 BulletinFamily.DAF_XF105_AUTOCOM_VDO,
                 BulletinFamily.DAF_XF105_AUTOCOM_STONERIDGE,
                 BulletinFamily.DAF_XF105_AUTOCOM_VIC3 -> "observed_autocom_report_code"
+                BulletinFamily.SCANIA_OPTICRUISE_1995,
+                BulletinFamily.SCANIA_GMS_1548413,
+                BulletinFamily.SCANIA_RET_1548413,
+                BulletinFamily.SCANIA_GMS_ALLISON_REF,
                 BulletinFamily.SCANIA_APS_LEGACY,
                 BulletinFamily.SCANIA_EEC3_LEGACY,
                 BulletinFamily.SCANIA_COO_LEGACY -> "manufacturer_display_code"
+                BulletinFamily.SCANIA_RET_4_BLINK,
                 BulletinFamily.SCANIA_EBS2_BLINK -> "blink"
                 BulletinFamily.MAN_EDC7_SPN_PARTIAL -> "spn_component_only"
                 BulletinFamily.MAN_EDC7_INJECTOR_PAIRS -> "manufacturer_spn_fmi"
