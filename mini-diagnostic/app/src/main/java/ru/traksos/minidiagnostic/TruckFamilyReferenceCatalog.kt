@@ -866,7 +866,7 @@ object TruckFamilyReferenceCatalog {
             "EDC D4GA",TruckReferenceType.CONTROL_UNIT_NAME,"Сторонний каталог Jaltest: название системы только для указанного семейства; не подтверждение связи через Autocom.","https://www.jaltest.com/en/coverage/17/1/160/11774/truck/hyundai/mighty/"),
         TruckFamilyReference("ru-r5-056","Hyundai",setOf("Mighty"),TruckSystem.BRAKES,
             "ABS (точная версия не указана)",TruckReferenceType.CONTROL_UNIT_NAME,"Сторонний каталог Jaltest: название системы только для указанного семейства; не подтверждение связи через Autocom.","https://www.jaltest.com/en/coverage/17/1/160/11774/truck/hyundai/mighty/")
-    )
+    ) + RussiaTruckReferencesR6.entries
     fun modelReferences(maker: String, family: String, system: TruckSystem) =
         entries.filter { it.maker==maker && family in it.families && it.system==system }
     fun manufacturerReferences(maker: String, system: TruckSystem) =
