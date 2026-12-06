@@ -63,4 +63,18 @@ class MiniWorkspaceRecoveryTest {
             assertTrue(store.files().isEmpty())
         }finally{dir.deleteRecursively()}
     }
+    @Test fun restoredModelMustBelongToCurrentCatalogue(){
+        val families=listOf("FH","FM")
+        assertEquals("FH",MiniWorkspacePreferences.restoredLabel("FH",families))
+        assertNull(MiniWorkspacePreferences.restoredLabel("Actros",families))
+        assertNull(MiniWorkspacePreferences.restoredLabel("FH",emptyList()))
+        assertNull(MiniWorkspacePreferences.restoredLabel(null,families))
+    }
+    @Test fun staleVehicleSelectionCannotRestoreDeepDiagnosticScreen(){
+        for(step in listOf(MiniMobileStep.SYSTEM,MiniMobileStep.FUNCTIONS,MiniMobileStep.DETAIL)){
+            assertEquals(MiniMobileStep.VEHICLE,MiniWorkspacePreferences.restoredStep(step,false))
+            assertEquals(step,MiniWorkspacePreferences.restoredStep(step,true))
+        }
+        assertEquals(MiniMobileStep.ADAPTER,MiniWorkspacePreferences.restoredStep(MiniMobileStep.ADAPTER,false))
+    }
 }
