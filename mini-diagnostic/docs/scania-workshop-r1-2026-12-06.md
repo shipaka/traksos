@@ -64,3 +64,9 @@
 - Tests cover EMS 135 rail versus supply, GMS/RET shared part, exact formats, invalid inputs, system isolation and existing repair bridge. Tests added, not executed; APK/UI runtime and CI unverified. No entitlement or live diagnostic changes.
 
 - Static cross-check exposed E004 in both Opticruise 1995 and EMS-S6; added explicit collision regression for both families and system separation. Candidate count label distinguishes additional filters.
+
+## R9 — Scania structured repair cards
+
+- All 540 existing Scania candidate rows retain their original code-specific description and editorial checks in the existing repair-card resolver. 93 exact family/code keys have structured measurement or contact fields; 82 with measurement/threshold fields, 34 with contact references. Remaining cards keep source-specific text and orientation; no invented numeric values or pins.
+- Values reorganized from R1–R6 catalogue entries. No new DTC, independent source verification, live vehicle, or factory original page review. Scope, source and threshold wording preserved. Duplicate code strings stay separate by family.
+- Integrated existing MiniFullRepairCatalog and MiniRepairSnapshotBridge with Scania format guard. Regression tests added, not executed. Server import and subscription presentation not verified or changed.
