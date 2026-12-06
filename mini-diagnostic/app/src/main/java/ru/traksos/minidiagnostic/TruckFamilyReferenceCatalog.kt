@@ -888,7 +888,7 @@ object TruckFamilyReferenceCatalog {
             "6HK1-TCS (FVZ34)",TruckReferenceType.POWERTRAIN_FAMILY,"Филиппинский FVZ34; рынок и год проверять.","https://www.isuzuphil.com/trucks/f-series"),
         TruckFamilyReference("isuzu-ph-gxz-6nx1","Isuzu",setOf("GX series"),TruckSystem.ENGINE,
             "6NX1-TCS (GXZ60N)",TruckReferenceType.POWERTRAIN_FAMILY,"Филиппинский GXZ60N; не все тягачи GX.","https://www.isuzuphil.com/trucks/f-series")
-    ) + RussiaTruckReferencesR6.entries + RussiaTruckReferencesR7.entries + RussiaTruckReferencesR8.entries
+    ) + RussiaTruckReferencesR6.entries + RussiaTruckReferencesR7.entries + RussiaTruckReferencesR8.entries + RussiaTruckReferencesR9.entries
     fun modelReferences(maker: String, family: String, system: TruckSystem) =
         entries.filter { it.maker==maker && family in it.families && it.system==system }
     fun manufacturerReferences(maker: String, system: TruckSystem) =
