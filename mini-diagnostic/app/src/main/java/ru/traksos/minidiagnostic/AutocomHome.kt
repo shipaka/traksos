@@ -44,7 +44,8 @@ import kotlinx.coroutines.withContext
 // SPP transport probe. Explicit identity or isolated metadata mode only; no ECU commands.
 @SuppressLint("MissingPermission")
 internal class SppProbe(context: Context, private val journal: AutocomLocalJournal) {
-    private val adapter = (context.applicationContext.getSystemService(Context.BLUETOOTH_SERVICE) as? BluetoothManager)?.adapter
+    private val appContext = context.applicationContext
+    private val adapter = (appContext.getSystemService(Context.BLUETOOTH_SERVICE) as? BluetoothManager)?.adapter
     private val handler = Handler(Looper.getMainLooper())
     private var active: BluetoothSocket? = null
     private var retained = false
@@ -114,6 +115,18 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
         handler.postDelayed(timeout, 15000L)
         Thread {
             val message = try {
+                // Android discovery is system-wide and competes with RFCOMM.
+                // SCAN may be denied independently of CONNECT on Android 12+.
+                if (token != epoch) return@Thread
+                val canCancelDiscovery = Build.VERSION.SDK_INT < 31 ||
+                    appContext.checkSelfPermission(Manifest.permission.BLUETOOTH_SCAN) == PackageManager.PERMISSION_GRANTED
+                if (canCancelDiscovery) {
+                    val cancelled = runCatching { adapter?.cancelDiscovery() == true }.getOrDefault(false)
+                    session.event(if (cancelled) "DISCOVERY_CANCELLED" else "DISCOVERY_CANCEL_UNCONFIRMED")
+                } else {
+                    session.event("DISCOVERY_CANCEL_PERMISSION_MISSING")
+                }
+                if (token != epoch) return@Thread
                 socket.connect()
                 if (token != epoch) return@Thread
                 if (holdLink && socket.isConnected) {
@@ -409,14 +422,14 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             else -> "Выберите диагностический адаптер вручную."
         }
     }
-    val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+    val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
         if (benchState.adapter == MiniAdapterKind.AUTOCOM) {
-            if (it) refresh() else { devices = emptyList(); selected = null; status = "Доступ к Bluetooth не разрешён. Разрешите «Ближайшие устройства» в настройках приложения." }
+            if (allowed()) refresh() else { devices = emptyList(); selected = null; status = "Доступ к Bluetooth не разрешён. Разрешите «Ближайшие устройства» в настройках приложения." }
         }
     }
     val settings = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
         if (benchState.adapter == MiniAdapterKind.AUTOCOM && !busy) {
-            if (allowed()) refresh() else permission.launch(Manifest.permission.BLUETOOTH_CONNECT)
+            if (allowed()) refresh() else permission.launch(arrayOf(Manifest.permission.BLUETOOTH_CONNECT, Manifest.permission.BLUETOOTH_SCAN))
         }
     }
     LaunchedEffect(adapterKind) {
@@ -818,7 +831,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                             }
                             Text("Подключение без команд ЭБУ. Используйте штатный кабель на неподвижной машине; закройте другие программы диагностики.",style=MaterialTheme.typography.bodySmall)
                         }else if(!allowed()){
-                            Button(onClick={permission.launch(Manifest.permission.BLUETOOTH_CONNECT)},modifier=Modifier.fillMaxWidth()){Text("Разрешить Bluetooth")}
+                            Button(onClick={permission.launch(arrayOf(Manifest.permission.BLUETOOTH_CONNECT, Manifest.permission.BLUETOOTH_SCAN))},modifier=Modifier.fillMaxWidth()){Text("Разрешить Bluetooth")}
                         }else if(bluetoothHealth==MiniBluetoothHealth.OFF || devices.isEmpty()){
                             Button(onClick={runCatching{settings.launch(Intent(Settings.ACTION_BLUETOOTH_SETTINGS))}.onFailure{status="Не удалось открыть настройки Bluetooth"}},modifier=Modifier.fillMaxWidth()){Text("Настроить Bluetooth")}
                         }
