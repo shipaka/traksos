@@ -374,8 +374,8 @@ export class ReservationAgreement {
   }
   private async priceContext(q:Queryable,row:Row,expected:number,settings:Pick<SettingsService,'all'>){
     this.changed(row,expected);
-    const scope=await q.one<{id:string;estimate_id:string;decided_by:string}>(
-      "select id,estimate_id,decided_by from planned_visit_scopes where reservation_id=$1 and reservation_version=$2 and decision='accepted'",[row.id,expected]);
+    const scope=await q.one<{id:string;estimate_id:string;decided_by:string;description:string}>(
+      "select id,estimate_id,decided_by,description from planned_visit_scopes where reservation_id=$1 and reservation_version=$2 and decision='accepted'",[row.id,expected]);
     if(!scope||scope.decided_by!==row.performer_id)throw conflict('planned_scope_required','Сначала согласуйте условия с мастером');
     const all=await settings.all();
     const snapshot=await this.sharedEstimate(q,row,expected,scope.estimate_id,{all:async()=>all});
@@ -514,7 +514,7 @@ export class ReservationAgreement {
       const snapshot={schema:1,reservationId:id,version:expected,priceId,ownerId:row.client_id,performerId:row.performer_id,
         intentId:intent.id,vehicleId:intent.vehicle_id,createdBy:intent.created_by,service:intent.service,
         workStartsAt:new Date(row.starts_at).toISOString(),workEndsAt:new Date(row.ends_at).toISOString(),
-        proposal:view.proposal,estimate:ctx.snapshot,documents,driverOrigin,approvalReason,
+        proposal:view.proposal,estimate:ctx.snapshot,description:ctx.scope.description,documents,driverOrigin,approvalReason,
         financialConsent:false,bookingConfirmed:false,orderCreated:false,livePaymentReady:false};
       const fingerprint=checkoutDraftFingerprint(snapshot);
       const expiry=checkoutDraftExpiry(at,view.proposal.interval.startsAt);
