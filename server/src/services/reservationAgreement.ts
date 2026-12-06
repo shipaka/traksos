@@ -40,7 +40,7 @@ function version(value:number){
 function same(a:Date|string|null,b:Date){return a!==null&&new Date(a).getTime()===b.getTime();}
 
 /**
- * Internal draft only: no HTTP routes, no order assignment, no financial
+ * Internal negotiation core: no order assignment, no financial
  * changes. Operates exclusively on managed, unlinked negotiation rows.
  * Future planned-order integration must authorize the real order/vehicle
  * and bind its ID before exposing these operations.
@@ -76,16 +76,16 @@ export class ReservationAgreement {
     await q.query(`insert into performer_reservation_alerts(event_id,reservation_id,user_id,agreement_version)
       values($1::bigint,$2,$3,$4)`,[event.id,row.id,recipient,row.agreement_version]);
   }
-  private async locked<T>(id:string,actor:Actor,side:'client'|'performer'|'either',work:(q:Queryable,row:Row)=>Promise<T>):Promise<T>{
+  private async locked<T>(id:string,actor:Actor,side:'client'|'performer'|'either',work:(q:Queryable,row:Row)=>Promise<T>,linkedOnly=false):Promise<T>{
     identifier(id);identifier(actor.id);
     return this.db.tx(async q=>{
       const pre=await q.one<Row>('select * from performer_time_reservations where id=$1',[id]);
-      if(!pre||pre.agreement_version===0||pre.order_id!==null)throw notFound('Запись не найдена');
+      if(!pre||pre.agreement_version===0||pre.order_id!==null||(linkedOnly&&!pre.planned_intent_id))throw notFound('Запись не найдена');
       if((side==='client'&&actor.id!==pre.client_id)||(side==='performer'&&actor.id!==pre.performer_id)||
         (side==='either'&&actor.id!==pre.client_id&&actor.id!==pre.performer_id))throw forbidden();
       await this.lockProfile(q,pre.performer_id);
       const row=await q.one<Row>('select * from performer_time_reservations where id=$1 for update',[id]);
-      if(!row||row.order_id!==null||row.agreement_version===0||row.performer_id!==pre.performer_id||row.client_id!==pre.client_id)
+      if(!row||row.order_id!==null||row.agreement_version===0||row.performer_id!==pre.performer_id||row.client_id!==pre.client_id||(linkedOnly&&row.planned_intent_id!==pre.planned_intent_id))
         throw conflict('reservation_changed','Обновите запись');
       return work(q,row);
     });
@@ -177,7 +177,7 @@ export class ReservationAgreement {
   }
   // Master's explicit acceptance of the offered interval or counteroffer.
   // A changed interval advances the version, invalidating the client's stale UI.
-  async select(actor:Actor,id:string,expected:number,input:Span){
+  async select(actor:Actor,id:string,expected:number,input:Span,linkedOnly=false){
     version(expected);const [start,end]=span(input);
     return this.locked(id,actor,'performer',async(q,row)=>{
       await this.parties(q,row.client_id,row.performer_id);
@@ -192,7 +192,7 @@ export class ReservationAgreement {
         agreement_version=agreement_version+1 where id=$1 returning *`,[id,start,end,actor.id,this.now()]))!;
       await this.event(q,next,actor.id,'performer_selected',row.status,{startsAt:start,endsAt:end});
       return next;
-    });
+    },linkedOnly);
   }
   /** Preliminary tariff acknowledgment only. It never authorizes a payment,
    * confirms capacity, creates an order or substitutes for current offers.
@@ -362,18 +362,28 @@ export class ReservationAgreement {
   }
 
   // Only this negotiation is released; a blocked pair may still cancel.
-  async cancel(actor:Actor,id:string,expected:number,reason:string){
+  async cancel(actor:Actor,id:string,expected:number,reason:string,linkedOnly=false){
     version(expected);
     if(typeof reason!=='string'||reason.trim().length<5||reason.trim().length>300)throw bad('bad_reservation_reason','Укажите причину от 5 до 300 символов');
     return this.locked(id,actor,'either',async(q,row)=>{
-      if(row.status==='cancelled'&&row.agreement_version===expected+1)return row;
+      if(linkedOnly){
+        // A stale JWT cannot act as a former participant. Cancellation does not require the pair to remain eligible for new work.
+        const live=await q.one(`select 1 from users where id=$1 and status='active' and deleted_at is null and
+          (($1=$2 and owner_id is null and 'client'=any(roles) and not ('driver'=any(roles))) or
+          ($1=$3 and roles && '{master,tow}'::text[])) for share`,[actor.id,row.client_id,row.performer_id]);
+        if(!live)throw forbidden();
+        if(row.status==='cancelled'&&row.agreement_version===expected+1){
+          const prior=await q.one(`select 1 from performer_time_reservation_events where reservation_id=$1 and actor_id=$2 and event_type='cancelled' and details->>'version'=$3 and details->>'reason'=$4`,[id,actor.id,String(expected+1),reason.trim()]);
+          if(prior)return row;
+        }
+      }else if(row.status==='cancelled'&&row.agreement_version===expected+1)return row;
       this.changed(row,expected);
       if(!['proposed','selected','confirmed'].includes(row.status))throw conflict('reservation_state','Запись уже завершена');
       const next=(await q.one<Row>(`update performer_time_reservations set status='cancelled',cancelled_at=$2,
         cancellation_reason=$3,updated_at=$2,move_state=null,move_starts_at=null,move_ends_at=null,move_actor_id=null,
         agreement_version=agreement_version+1 where id=$1 returning *`,[id,this.now(),reason.trim()]))!;
-      await this.event(q,next,actor.id,'cancelled',row.status,{reason:reason.trim()});
+      await this.event(q,next,actor.id,'cancelled',row.status,{reason:reason.trim(),version:next.agreement_version});
       return next;
-    });
+    },linkedOnly);
   }
 }
