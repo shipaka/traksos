@@ -18,14 +18,28 @@ internal fun MiniLinkedReferenceSearch(originalCode: String) {
     var query by remember(originalCode) {
         mutableStateOf(MiniLinkedReferenceIndex.initialCode(originalCode).take(64))
     }
-    var selected by remember(query) { mutableStateOf<TruckReferenceExportRow?>(null) }
-    var page by remember(query) { mutableIntStateOf(0) }
-    val hits = remember(query) { MiniLinkedReferenceIndex.bundled.candidates(query) }
+    var searchMode by remember(originalCode){mutableIntStateOf(0)}
+    var selected by remember(query,searchMode) { mutableStateOf<TruckReferenceExportRow?>(null) }
+    var page by remember(query,searchMode) { mutableIntStateOf(0) }
+    val hits = remember(query,searchMode) {
+        when(searchMode){
+            1->MiniShacmanCodeCandidates.bundled.pair(query)
+            2->MiniShacmanCodeCandidates.bundled.manufacturer(query)
+            else->MiniLinkedReferenceIndex.bundled.candidates(query)
+        }
+    }
     Text("Совпадение текста не подтверждает блок, формат или применимость. Сверьте маркировку ЭБУ и формат исходного отчёта. Выбор не изменяет диагностическую запись.")
+    listOf("Точное совпадение полного кода","SHACMAN / агрегаты: SPN и FMI","SHACMAN / агрегаты: заводской DTC").forEachIndexed{i,label->
+        Row{
+            RadioButton(selected=searchMode==i,onClick={searchMode=i})
+            Text(label,style=MaterialTheme.typography.bodySmall)
+        }
+    }
+    if(searchMode!=0)Text("Поиск кандидатов, а не автоматическая расшифровка. Сравните контроллер, полный код и источник.",style=MaterialTheme.typography.bodySmall)
     OutlinedTextField(query, { query = it.take(64) }, modifier = Modifier.fillMaxWidth(),
-        label = { Text("Полный код в формате справочника") }, singleLine = true)
+        label = { Text(when(searchMode){1->"SPN 157 FMI 4";2->"P0192";else->"Полный код в формате справочника"}) }, singleLine = true)
     Text("Совпадений: " + hits.size)
-    if (hits.isEmpty()) Text("Точного текста нет. Проверьте формат; неизвестная ошибка остаётся неизвестной.")
+    if (hits.isEmpty()) Text("Совпадений в выбранном режиме нет. Проверьте формат; неизвестная ошибка остаётся неизвестной.")
     hits.drop(page * 12).take(12).forEach { row ->
         OutlinedCard(onClick = { selected = row }, modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -52,6 +66,11 @@ internal fun MiniLinkedReferenceSearch(originalCode: String) {
         Text("Источник: " + row.source, style = MaterialTheme.typography.bodySmall)
         if (key == null) Text("Частичные или наблюдательные данные: точный диагноз и инструкция не установлены.")
         else {
+            val notes=ShacmanRepairAudit.notes(row,repair)
+            if(notes.isNotEmpty()){
+                Text("Полнота данных",style=MaterialTheme.typography.titleSmall)
+                notes.forEach{Text(it,style=MaterialTheme.typography.bodySmall)}
+            }
             MiniRepairDetails(repair)
             MiniDownloadedRepairSupplement(key, repair)
         }

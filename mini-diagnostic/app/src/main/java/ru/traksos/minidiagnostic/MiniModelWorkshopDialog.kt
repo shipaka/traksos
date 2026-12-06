@@ -135,6 +135,7 @@ internal fun MiniModelWorkshopDialog(kind:VehicleKind,maker:String?,model:String
             Text("Записей в справочнике: "+current.rows.size)
             Text("Ручной выбор справочника не подтверждает модель ЭБУ. Сверьте его номер, ПО и редакцию документа.")
             current.rows.firstOrNull()?.let{Text(it.scope)}
+            if(maker.equals("Shacman",ignoreCase=true))Text("Для поиска по SPN/FMI или заводскому DTC во всех справочниках используйте поиск в карточке считанной ошибки. Здесь поиск ограничен выбранным справочником.",style=MaterialTheme.typography.bodySmall)
             OutlinedTextField(codeQuery,{codeQuery=it.take(100);page=0},label={Text("Поиск по коду или описанию")},singleLine=true,modifier=Modifier.fillMaxWidth())
             val rows=remember(current,codeQuery){MiniModelWorkshopIndex.searchRows(current,codeQuery)}
             Text("Найдено: "+rows.size)
