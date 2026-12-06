@@ -43,6 +43,22 @@ class MiniModelWorkshopIndexTest {
         assertTrue(MiniModelWorkshopIndex.parameters(TruckSystem.UNKNOWN).isEmpty())
         assertFalse(TruckCatalog.liveReadAllowed())
     }
+    @Test fun volvoBrowsingIsBrandScopedAndPreservesExactCodes(){
+        val families=MiniModelWorkshopIndex.volvoFamilies()
+        assertTrue(families.isNotEmpty())
+        assertTrue(families.all{it.key.startsWith("bulletin:VOLVO_")||it.key.startsWith("vendor:VOLVO_")})
+        assertFalse(families.any{it.key.startsWith("bulletin:DAF_")})
+        val query="MID 128 SID 21 FMI 3"
+        val matches=families.flatMap{MiniModelWorkshopIndex.exactCodeRows(it,query)}
+        assertTrue(matches.size>=2)
+        assertTrue(matches.all{it.code==query})
+        assertTrue(matches.map{it.family}.distinct().size>=2)
+        assertTrue(families.all{MiniModelWorkshopIndex.exactCodeRows(it,"MID 128 SID 21").isEmpty()})
+        assertTrue(families.all{MiniModelWorkshopIndex.exactCodeRows(it,"").isEmpty()})
+        assertTrue(families.all{MiniModelWorkshopIndex.exactCodeRows(it,"MID 128\u0000").isEmpty()})
+        assertTrue(MiniModelWorkshopIndex.modelLinked("Volvo","FH Aero Electric").isEmpty())
+        assertFalse(TruckCatalog.liveReadAllowed())
+    }
     @Test fun browsingKeepsExactCodesAndOriginalNamespace(){
         val rows=MiniModelWorkshopIndex.bundled.single{it.key=="bulletin:DAF_EBS2_DAVIE_XD"}
         assertTrue(MiniModelWorkshopIndex.searchRows(rows,"13-18").any{it.code=="13-18"})

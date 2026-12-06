@@ -10,7 +10,7 @@ class VolvoHistoricReferenceTest {
         assertTrue(c.modelReferences("Volvo","F10",TruckSystem.ENGINE).any{it.name=="EDC"})
         assertTrue(c.modelReferences("Volvo","FS7",TruckSystem.TRANSMISSION).any{it.name=="R800"})
         assertTrue(c.modelReferences("Volvo","NH12",TruckSystem.ENGINE).any{it.name=="D12C / D12D"})
-        assertTrue(c.modelReferences("Volvo","NH",TruckSystem.ENGINE).isEmpty())
+        assertEquals(setOf("D12C340","D12C380","D12C420","D12D340","D12D380","D12D420","D12D460"),c.modelReferences("Volvo","NH",TruckSystem.ENGINE).map{it.name}.toSet())
         assertFalse(c.modelReferences("Volvo","FL7",TruckSystem.ENGINE).any{it.name.contains("VP44")})
         assertFalse(TruckCatalog.liveReadAllowed())
     }

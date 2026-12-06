@@ -42,6 +42,18 @@ internal object MiniModelWorkshopIndex {
         val refs=MiniModelCoverageIndex.forTruck(maker,model).scopedCodes
         return families.filter{f->refs.any{ref->ref.title==f.title && f.rows.any{it.scope==ref.scope}}}.map{it.key}.toSet()
     }
+    // A brand filter is a browsing aid, never a model/ECU compatibility claim.
+    fun volvoFamilies(families:List<MiniWorkshopFamily> = bundled):List<MiniWorkshopFamily> =
+        families.filter { f ->
+            val namespace=f.key.substringBefore(':')
+            (namespace=="bulletin"||namespace=="vendor") && f.key.substringAfter(':',"").startsWith("VOLVO_")
+        }
+    // Preserve the exact printed namespace, separator and subtype. No fuzzy conversion.
+    fun exactCodeRows(family:MiniWorkshopFamily,query:String):List<TruckReferenceExportRow>{
+        val q=query.trim()
+        if(q.isEmpty()||q.length>100||q.any{it.isISOControl()})return emptyList()
+        return family.rows.filter{it.code.equals(q,ignoreCase=true)}
+    }
     fun searchRows(family:MiniWorkshopFamily,query:String):List<TruckReferenceExportRow>{
         val q=query.trim()
         if(q.length>100||q.any{it.isISOControl()})return emptyList()
