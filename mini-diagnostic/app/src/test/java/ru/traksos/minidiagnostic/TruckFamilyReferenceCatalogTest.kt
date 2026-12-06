@@ -17,6 +17,8 @@ class TruckFamilyReferenceCatalogTest {
         assertTrue(c.modelReferences("Scania","R Euro 6 2024+",TruckSystem.ENGINE).any{it.name=="EMS10"})
         assertTrue(MiniModelCoverageIndex.forTruck("Scania","124").scopedCodes.none{it.title==BulletinFamily.SCANIA_EMS_S6.title})
         assertTrue(c.modelReferences("Scania","124",TruckSystem.BRAKES).any{it.name=="EBS 2.2"})
+        assertTrue(MiniModelCoverageIndex.forTruck("Scania","124").scopedCodes.any{it.title==BulletinFamily.SCANIA_EBS2_BLINK.title && it.count==72})
+        assertTrue(MiniModelCoverageIndex.forTruck("Scania","R Euro 6 2024+").scopedCodes.none{it.title==BulletinFamily.SCANIA_EBS2_BLINK.title})
         assertTrue(c.modelReferences("Scania","124",TruckSystem.SUSPENSION).any{it.name=="ELC gen 2.1"})
         assertTrue(c.modelReferences("Scania","R Euro 6 2024+",TruckSystem.BRAKES).none{it.name=="EBS 2.2"})
         assertTrue(MiniModelCoverageIndex.forTruck("Scania","R Euro 6 2024+").scopedCodes.none{it.title==BulletinFamily.SCANIA_EMS_S6.title})
