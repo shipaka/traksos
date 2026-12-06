@@ -135,9 +135,14 @@ internal object MercedesLegacyRepair {
             if(has("высот","ход","датчик")) measurements+=MercedesEcasComponentReference.heightValues
             if(has("давлен")) measurements+=MercedesEcasComponentReference.pressureValues
         }
+        val fuelReference=mr && has("давления топлива","насосный элемент","коррекц","цилиндр")
+        if(fuelReference){
+            checks+="Для соответствующего OM904/906 определить полное обозначение двигателя и его конечный номер до выбора гидравлической нормы. Приложены заводские документы по низконапорной части PLD; для прочих OM использовать их собственные нормы."
+            measurements+=MercedesPldFuelReference.measurements
+        }
         val wiring="Нужна VIN-специфичная схема: номер разъёма, вид со стороны контактов, номера пинов, цвет/сечение, тип сигнала. В этой записи нет подтверждённой распиновки; не подавать питание на неизвестные контакты."
         val exactLegacyNr=row.family==BulletinFamily.MB_LEGACY_NR
         return MiniRepairReference(row.family.title+". "+row.family.scope+" Ориентировочная процедура, не заводская карта.",location,checks,measurements,if(exactLegacyNr)wiring+"\n\n"+MercedesEcasComponentReference.conditionalWiring() else wiring,
-            MiniRepairOrientation.links(row.source)+MiniRepairMaterial("Truck WIS · схема и нормы по VIN",WIS)+(if(exactLegacyNr)MercedesEcasComponentReference.materials else emptyList()),false)
+            MiniRepairOrientation.links(row.source)+MiniRepairMaterial("Truck WIS · схема и нормы по VIN",WIS)+(if(exactLegacyNr)MercedesEcasComponentReference.materials else emptyList())+(if(fuelReference)MercedesPldFuelReference.materials else emptyList()),false)
     }
 }
