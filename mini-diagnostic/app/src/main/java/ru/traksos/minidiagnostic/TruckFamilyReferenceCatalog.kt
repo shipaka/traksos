@@ -695,7 +695,27 @@ object TruckFamilyReferenceCatalog {
         TruckFamilyReference("fuso-canter-vrdu","Mitsubishi Fuso",setOf("Canter"),TruckSystem.VEHICLE_CONTROL,
             "VRDU",TruckReferenceType.CONTROL_UNIT_NAME,"Стороннее покрытие 4P10, 2012+; проверить оборудование.","https://www.jaltest.com/en/coverage/6/1/204/3678/truck/mitsubishi-fuso/canter/"),
         TruckFamilyReference("fuso-canter-dagw","Mitsubishi Fuso",setOf("Canter"),TruckSystem.VEHICLE_CONTROL,
-            "DAGW (LDWS)",TruckReferenceType.CONTROL_UNIT_NAME,"Стороннее покрытие 4P10+, 2024+; проверить оборудование.","https://www.jaltest.com/en/coverage/6/1/204/18966/kamioni/mitsubishi-fuso/canter/")
+            "DAGW (LDWS)",TruckReferenceType.CONTROL_UNIT_NAME,"Стороннее покрытие 4P10+, 2024+; проверить оборудование.","https://www.jaltest.com/en/coverage/6/1/204/18966/kamioni/mitsubishi-fuso/canter/"),
+        TruckFamilyReference("fuso-canter-4m50-can","Mitsubishi Fuso",setOf("Canter"),TruckSystem.ENGINE,
+            "EDC 4M50 (CAN)",TruckReferenceType.CONTROL_UNIT_NAME,"Стороннее покрытие Canter 4M50; не устанавливает протокол верхнего уровня.","https://www.jaltest.com/en/coverage/17/1/204/2917/camion/mitsubishi-fuso/canter/"),
+        TruckFamilyReference("fuso-canter-4m50-k","Mitsubishi Fuso",setOf("Canter"),TruckSystem.ENGINE,
+            "EDC 4M50 (K-line)",TruckReferenceType.CONTROL_UNIT_NAME,"Стороннее покрытие Canter 4M50; распиновка не подтверждена.","https://www.jaltest.com/en/coverage/17/1/204/2917/camion/mitsubishi-fuso/canter/"),
+        TruckFamilyReference("fuso-canter-aisin465","Mitsubishi Fuso",setOf("Canter"),TruckSystem.TRANSMISSION,
+            "Aisin A465",TruckReferenceType.CONTROL_UNIT_NAME,"Стороннее покрытие 4M50; только вариант с указанной АКПП.","https://www.jaltest.com/en/coverage/17/1/204/2917/camion/mitsubishi-fuso/canter/"),
+        TruckFamilyReference("fuso-canter-tcm","Mitsubishi Fuso",setOf("Canter"),TruckSystem.TRANSMISSION,
+            "TCM 4M50",TruckReferenceType.CONTROL_UNIT_NAME,"Стороннее покрытие Canter 4M50; конкретная модель TCM неизвестна.","https://www.jaltest.com/en/coverage/17/1/204/2917/camion/mitsubishi-fuso/canter/"),
+        TruckFamilyReference("fuso-canter-4p10-t2","Mitsubishi Fuso",setOf("Canter"),TruckSystem.ENGINE,
+            "4P10T2",TruckReferenceType.POWERTRAIN_FAMILY,"Руководство 07.2011; конкретное исполнение проверить.","https://www.scribd.com/document/932565911/FUSO-4P10"),
+        TruckFamilyReference("fuso-canter-4p10-t4","Mitsubishi Fuso",setOf("Canter"),TruckSystem.ENGINE,
+            "4P10T4",TruckReferenceType.POWERTRAIN_FAMILY,"Руководство 07.2011; конкретное исполнение проверить.","https://www.scribd.com/document/932565911/FUSO-4P10"),
+        TruckFamilyReference("fuso-canter-4p10-t6","Mitsubishi Fuso",setOf("Canter"),TruckSystem.ENGINE,
+            "4P10T6",TruckReferenceType.POWERTRAIN_FAMILY,"Руководство 07.2011; конкретное исполнение проверить.","https://www.scribd.com/document/932565911/FUSO-4P10"),
+        TruckFamilyReference("fuso-canter-m038-duonic","Mitsubishi Fuso",setOf("Canter"),TruckSystem.TRANSMISSION,
+            "M038 DUONIC",TruckReferenceType.POWERTRAIN_FAMILY,"Руководство 4P10 07.2011, группа 22A/22E; не все Canter.","https://www.scribd.com/document/932565911/FUSO-4P10"),
+        TruckFamilyReference("fuso-canter-m038-manual","Mitsubishi Fuso",setOf("Canter"),TruckSystem.TRANSMISSION,
+            "M038",TruckReferenceType.POWERTRAIN_FAMILY,"Руководство 4P10 07.2011, группа 22B; вариант без DUONIC.","https://www.scribd.com/document/932565911/FUSO-4P10"),
+        TruckFamilyReference("fuso-canter-bosch-cp33","Mitsubishi Fuso",setOf("Canter"),TruckSystem.ENGINE,
+            "Bosch CP3.3 / MPROP",TruckReferenceType.POWERTRAIN_FAMILY,"TWDE0926 11.2009, 4M50T7/T8 EPA04 AU/NZ; не все 4M50.","https://www.scribd.com/document/932564459/FUSO-4M50")
     )
     fun modelReferences(maker: String, family: String, system: TruckSystem) =
         entries.filter { it.maker==maker && family in it.families && it.system==system }
