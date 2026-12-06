@@ -157,10 +157,22 @@ internal fun MiniModelWorkshopDialog(kind:VehicleKind,maker:String?,model:String
                     val facts=profile.facts.filter{system==TruckSystem.UNKNOWN||it.system==system}
                     if(facts.isNotEmpty()){
                         HorizontalDivider()
-                        Text("Комплектации по каталогу изготовителя",style=MaterialTheme.typography.titleSmall)
+                        Text("Каталожные сведения о комплектации",style=MaterialTheme.typography.titleSmall)
                         Text(ShacmanModelProfiles.SCOPE,style=MaterialTheme.typography.bodySmall)
                         facts.forEach{Text(it.label+" — "+it.value,style=MaterialTheme.typography.bodySmall)}
                         Text(profile.source,style=MaterialTheme.typography.bodySmall)
+                    }
+                }
+                if(system==TruckSystem.UNKNOWN||system==TruckSystem.ENGINE){
+                    val engineCandidates=ShacmanCumminsMReference.candidates(maker,model)
+                    if(engineCandidates.isNotEmpty()){
+                        Text("Варианты Cummins M",style=MaterialTheme.typography.titleSmall)
+                        Text(ShacmanCumminsMReference.SCOPE,style=MaterialTheme.typography.bodySmall)
+                        engineCandidates.forEach{engine->
+                            Text("Cummins "+engine.id)
+                            engine.facts.forEach{(label,value)->Text(label+" — "+value,style=MaterialTheme.typography.bodySmall)}
+                        }
+                        Text(ShacmanCumminsMReference.SOURCE,style=MaterialTheme.typography.bodySmall)
                     }
                 }
                 if(maker!=null)TruckOemSourceIndex.find(maker)?.let{ref->

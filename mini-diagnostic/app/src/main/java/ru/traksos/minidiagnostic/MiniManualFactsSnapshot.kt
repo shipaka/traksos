@@ -36,8 +36,20 @@ internal object MiniManualFactsSnapshot {
             profile.facts.map{fact->
                 // Group metadata must have one system and identical scope.
                 val id="oem-"+profile.model.lowercase(java.util.Locale.ROOT)+"-"+fact.system.name.lowercase(java.util.Locale.ROOT).replace('_','-')
-                Row(id,profile.model+" — каталог изготовителя","Shacman",profile.model,fact.system.name,"reference",
+                Row(id,profile.model+" — каталожные сведения","Shacman",profile.model,fact.system.name,"reference",
                     fact.label,fact.value,ShacmanModelProfiles.SCOPE,profile.source)
+            }
+        }+ShacmanCumminsMReference.entries.flatMap{engine->
+            val group="cummins-"+engine.id.lowercase(java.util.Locale.ROOT)
+            val title="Cummins "+engine.id
+            val specs=engine.facts.map{(label,value)->
+                Row(group,title,"Shacman",null,TruckSystem.ENGINE.name,"reference",
+                    label,value,ShacmanCumminsMReference.SCOPE,ShacmanCumminsMReference.SOURCE)
+            }
+            specs+engine.models.sorted().map{model->
+                Row(group+"-"+model.lowercase(java.util.Locale.ROOT),title+" — "+model,"Shacman",model,
+                    TruckSystem.ENGINE.name,"reference","Вариант двигателя",title,
+                    ShacmanCumminsMReference.SCOPE,ShacmanCumminsMReference.SOURCE)
             }
         }).sortedWith(compareBy({it.group},{it.label}))
         require(base.distinctBy{it.group to it.label}.size==base.size)
