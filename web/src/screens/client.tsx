@@ -1017,7 +1017,8 @@ export function Orders({as,calendarDate,calendarPeriod}:{as:'client'|'performer'
   if(calendarDate!==undefined)
     return <ClientCalendar key={(me?.id??'guest')+':'+as} userId={me?.id??'guest'} date={calendarDate} as={as} period={calendarPeriod}
       plannedVisitPilotEnabled={as==='client'&&(me as (typeof me & {plannedVisitPilotEnabled?:boolean}))?.plannedVisitPilotEnabled===true}
-      plannedVisitOwner={!!me&&!me.owner_id&&me.roles.includes('client')&&!me.roles.includes('driver')}/>;
+      plannedVisitOwner={!!me&&!me.owner_id&&me.roles.includes('client')&&!me.roles.includes('driver')}
+      plannedVisitNegotiationEnabled={(me as (typeof me & {plannedVisitNegotiationEnabled?:boolean}))?.plannedVisitNegotiationEnabled===true&&(as==='client'?!!me&&!me.owner_id&&me.roles.includes('client')&&!me.roles.includes('driver'):!!me&&me.roles.some(role=>role==='master'||role==='tow'))}/>;
   return <OrdersForAccount key={(me?.id??'guest')+':'+as} as={as} userId={me?.id??'guest'}/>;
 }
 function OrdersForAccount({as,userId}:{as:'client'|'performer';userId:string}) {
