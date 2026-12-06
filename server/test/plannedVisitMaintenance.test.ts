@@ -49,7 +49,21 @@ test('linked maintenance expires, persists and isolates alerts; no order or paym
     assert.ok((await inbox(b.id)).every(x=>x.body.includes('истекло')));
     assert.equal((await t.db.one<{status:string}>('select status from performer_time_reservations where id=$1',[legacy.id]))!.status,'proposed');
     assert.equal((await new ReservationAlerts(t.db,t.app.notifier,t.clock.now).flush()),0); // expired legacy request only
-    const c=await create(3,5);
+    const blocked=await create(3,5);
+    ok(await t.api('PUT','/api/my-performers/'+master.id,{pref:'hide'},owner.token));
+    assert.equal((await tick.tick()).storedAlerts,0);
+    assert.equal((await inbox(blocked.id)).length,0);
+    ok(await t.api('PUT','/api/my-performers/'+master.id,{pref:'fav'},owner.token));
+    const retry=await create(4,5);
+    await t.db.exec("alter table notifications add constraint test_planned_alert_failure check (kind<>'reservation') not valid");
+    try{
+      await assert.rejects(tick.tick());
+      assert.equal((await inbox(retry.id)).length,0);
+      assert.equal((await t.db.one<{handled_at:string|null}>('select handled_at from performer_reservation_alerts where reservation_id=$1',[retry.id]))!.handled_at,null);
+    }finally{await t.db.exec('alter table notifications drop constraint test_planned_alert_failure');}
+    assert.equal((await tick.tick()).storedAlerts,1);
+    assert.equal((await inbox(retry.id)).length,1);
+    const c=await create(5,5);
     ok(await t.api('POST','/api/fleet/vehicles/'+car+'/new-qr',{},owner.token));
     assert.equal((await tick.tick()).storedAlerts,0);
     assert.equal((await inbox(c.id)).length,0);
