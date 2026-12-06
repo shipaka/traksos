@@ -68,7 +68,9 @@ enum class BulletinFamily(val title: String, val scope: String) {
     ISUZU_N_4HK1_DCU_NA("Isuzu N-Series 4HK1 — DCU/DEF (NA)","Североамериканские CB14-L-001 и SB18-L-002C; применимость по году и комплектации. Код не подтверждает отказ компонента."),
     ISUZU_N_4HK1_DENSO_2011("Isuzu N-Series 4HK1 — Denso CRS 50000057E","Руководство Denso 11.2011, публичная копия, раздел 8.1. Выборочные коды; точную ревизию и применимость проверить. Номера выходов TWV в таблице не согласованы; не использовать как распиновку."),
     HINO_DENSO_2004_2007("Hino J05D/J08E — Denso CRS 2004/2007","Руководство Denso 00400041EB, ред. 05.2010, раздел 8.1(1), стр. 1-30–1-37. Североамериканские исполнения 2004/2007; номера цилиндров не переносить из таблицы 2010. Проверять вариант двигателя, ECU и DPF."),
-    HINO_DENSO_2010("Hino J08E — Denso CRS 2010","Руководство Denso 00400041EB, ред. 05.2010, раздел 8.1(2), стр. 1-38–1-44. Североамериканские Hino 238/258/268/338, модель 2010; порядок цилиндров по таблице, не универсальный OBD. Не применять к российскому Ranger/500 без подтверждения.")
+    HINO_DENSO_2010("Hino J08E — Denso CRS 2010","Руководство Denso 00400041EB, ред. 05.2010, раздел 8.1(2), стр. 1-38–1-44. Североамериканские Hino 238/258/268/338, модель 2010; порядок цилиндров по таблице, не универсальный OBD. Не применять к российскому Ranger/500 без подтверждения."),
+    FUSO_4M50_TWDE0926("Fuso 4M50T7/T8 — TWDE0926","Австралия/Новая Зеландия EPA04, редакция 11.2009, раздел 13, стр. 13-26–13-27. P-коды и блинк-коды не взаимозаменяемы; не применять автоматически к российскому FE85D."),
+    FUSO_4P10_2011_DISPLAY("Fuso 4P10T2/T4/T6 — 07.2011","Руководство 07.2011, раздел 13E, стр. 13E-22–13E-26. Точный код дисплея с дефисом; не преобразовывать в SPN/FMI. Порядок цилиндров строго по руководству, не все 4P10.")
 }
 data class TruckBulletinCode(val family: BulletinFamily,val code: String,val description: String,val source: String)
 object TruckBulletinCatalog {
@@ -628,7 +630,7 @@ object TruckBulletinCatalog {
         TruckBulletinCode(BulletinFamily.MB_LEGACY_GS,"4442","Ход сцепления: КЗ на плюс","https://procarmanuals.com/mercedes-actros-gs-fault-codes"),
         TruckBulletinCode(BulletinFamily.MB_LEGACY_GS,"4443","Ход сцепления: сбой датчика","https://procarmanuals.com/mercedes-actros-gs-fault-codes"),
         TruckBulletinCode(BulletinFamily.MB_LEGACY_GS,"4444","Ход сцепления: вне допуска","https://procarmanuals.com/mercedes-actros-gs-fault-codes")
-    ) + CumminsAllisonReference.bulletinEntries + DafLegacyZfReference.entries + ManDafBodyBrakeReference.entries + ManZbrDafDmciReference.entries + ManEdcFfrReference.entries + IvecoRenaultReference.entries + DongfengCumminsChinaIvReference.entries + WeichaiReferenceExpansion.entries + ChineseExtendedDtcReference.entries + ChineseYuchaiEcasFastReference.entries + ChineseShacmanBrakeReference.entries + ChineseShacmanElectronicsReference.entries + WabcoAirRadarReference.entries + VolvoVecuReference.entries + VolvoDafAutocomReference.entries + IsuzuNReference.entries + JapaneseDensoReferenceR2.entries
+    ) + CumminsAllisonReference.bulletinEntries + DafLegacyZfReference.entries + ManDafBodyBrakeReference.entries + ManZbrDafDmciReference.entries + ManEdcFfrReference.entries + IvecoRenaultReference.entries + DongfengCumminsChinaIvReference.entries + WeichaiReferenceExpansion.entries + ChineseExtendedDtcReference.entries + ChineseYuchaiEcasFastReference.entries + ChineseShacmanBrakeReference.entries + ChineseShacmanElectronicsReference.entries + WabcoAirRadarReference.entries + VolvoVecuReference.entries + VolvoDafAutocomReference.entries + IsuzuNReference.entries + JapaneseDensoReferenceR2.entries + FusoEngineReference.entries
     init { require(entries.distinctBy{it.family to it.code}.size==entries.size) }
     // Preserve all code components. No conversion of P-code suffixes or MID/PID to SPN.
     fun lookup(family: BulletinFamily,input: String): TruckBulletinCode? {
