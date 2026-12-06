@@ -21,6 +21,8 @@ internal object ScaniaWorkshopScope {
         BulletinFamily.SCANIA_BMS_2065508 to setOf("2065508", "1475154", "1475157"),
         BulletinFamily.SCANIA_CCS_ACC_R11 to setOf("1722700", "1736767", "1789786", "1850725", "1880086", "1891042"),
         BulletinFamily.SCANIA_AHS_CTS_R11 to setOf("1540419", "1540421", "1547542", "1758151"),
+        BulletinFamily.SCANIA_AHS_ATA_R12 to setOf("1444640", "1501010", "1544847", "1544849", "1724823"),
+        BulletinFamily.SCANIA_ICL2_R12 to setOf("1887264", "1887265", "1887266", "2020199", "2020262", "2052463"),
         BulletinFamily.SCANIA_APS_LEGACY to setOf("1477557", "1720000", "1770183", "1796172", "1897632", "1941956"),
         BulletinFamily.SCANIA_EEC3_LEGACY to setOf("1917610", "1946972", "2001560", "2058730", "2061658", "2093916"),
         BulletinFamily.SCANIA_COO_LEGACY to setOf("2082768", "1781256", "1729188", "1504488")
