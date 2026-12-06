@@ -25,6 +25,7 @@ fun TruckOfflineDialog(vehicleLabel:String,system:TruckSystem=TruckSystem.UNKNOW
     var source by remember { mutableStateOf("") }
     var result by remember { mutableStateOf<TruckReview?>(null) }
     var historyOpen by remember { mutableStateOf(false) }
+    var clearHistoryConfirm by remember { mutableStateOf(false) }
     var vendorOpen by remember { mutableStateOf(false) }
     var saveStatus by remember { mutableStateOf("") }
     val scope=rememberCoroutineScope()
@@ -156,10 +157,18 @@ fun TruckOfflineDialog(vehicleLabel:String,system:TruckSystem=TruckSystem.UNKNOW
                             Text("Без подтверждённой расшифровки: "+row.optInt("unknownCount"))
                         }
                     }
-                    OutlinedButton(onClick={journal=emptyList();prefs.edit().remove("entries").apply();saveStatus=""}){
+                    OutlinedButton(onClick={clearHistoryConfirm=true},enabled=!processing&&journal.isNotEmpty(),
+                        modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){
                         Text("Очистить локальный журнал")
                     }
                 }
                 Text("Хранятся до 20 последних записей только на телефоне. Не вводите VIN или персональные данные.")
     }
+    if(clearHistoryConfirm)AlertDialog(onDismissRequest={clearHistoryConfirm=false},title={Text("Очистить локальный журнал?")},
+        text={Text("Все сохранённые наблюдения этого журнала будут удалены с телефона.")},
+        confirmButton={TextButton(onClick={
+            clearHistoryConfirm=false
+            if(prefs.edit().remove("entries").commit()){journal=emptyList();saveStatus="Журнал очищен"}
+            else saveStatus="Не удалось очистить журнал"
+        }){Text("Очистить")}},dismissButton={TextButton(onClick={clearHistoryConfirm=false}){Text("Отмена")}})
 }
