@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { api, getToken, get, post, put, rub, onEvent } from '../api.ts';
 import { canSharePerformerGps, createPerformerGpsSender, type GpsSenderState } from './performerGpsSender.ts';
 import { BRANDS, BRAND_LEVELS, LINE, SERVICES } from '../dict.ts';
@@ -470,7 +470,8 @@ export function PerformerGpsProvider({routeSection,children}:{routeSection?:stri
     lineStatus:me?.performer?.line_status,routeSection,demo});
   const [snapshot,setSnapshot]=useState<{accountId:string|undefined;state:GpsSenderState}>({accountId,state:'off'});
   const token=getToken();
-  useEffect(()=>{
+  // Clear a revoked watcher during the commit, before a queued browser callback.
+  useLayoutEffect(()=>{
     const show=(state:GpsSenderState)=>setSnapshot({accountId,state});
     show('off');
     if(!enabled||!accountId||!token||!navigator.geolocation)return;
