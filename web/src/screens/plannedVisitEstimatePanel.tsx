@@ -18,7 +18,7 @@ export function PlannedVisitEstimatePanel({row,disabled,onShared}:{row:Negotiati
     if(lock.current||disabled||!navigator.onLine||Date.parse(row.startsAt)<=Date.now()||site.address.trim().length<3||(ack&&!quote))return;
     const exact={...site,address:site.address.trim()},prior=ack?quote!:undefined;
     lock.current=true;setBusy(true);setError('');
-    if(!ack)setQuote(null);
+    if(!ack){setQuote(null);setShareConfirmed(false);}
     try{
       const data=await post(root+'/'+encodeURIComponent(row.id)+'/estimate'+(ack?'/acknowledge':''),ack?{version:row.version,quoteId:prior!.quoteId}:{version:row.version,site:exact});
       const result=checkQuote(data,row,exact,prior);
