@@ -8,6 +8,7 @@ internal object IvecoWorkshopR1 {
         "TurboTech",
         "Eurocargo I",
         "Eurocargo ML Tector",
+        "Eurocargo Tector (EDC7 SW 3.3_1)",
         "Eurocargo Euro 4/5",
         "Eurocargo Euro 6 (2013–2021)",
         "Eurocargo Euro 6-E (2022–2024)",
