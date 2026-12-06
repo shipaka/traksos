@@ -12,6 +12,7 @@ object TruckReferenceExport {
                 BulletinFamily.DAF_XF105_AUTOCOM_VDO,
                 BulletinFamily.DAF_XF105_AUTOCOM_STONERIDGE,
                 BulletinFamily.DAF_XF105_AUTOCOM_VIC3 -> "observed_autocom_report_code"
+                BulletinFamily.SCANIA_COO_LEGACY -> "manufacturer_display_code"
                 BulletinFamily.MAN_EDC7_SPN_PARTIAL -> "spn_component_only"
                 BulletinFamily.MAN_EDC7_INJECTOR_PAIRS -> "manufacturer_spn_fmi"
                 BulletinFamily.MAN_FFR_DISPLAY_TYPE -> "manufacturer_display_code"
