@@ -16,6 +16,7 @@ class MercedesGsTeachReferenceTest {
         assertTrue(MiniFullRepairCatalog.bulletin(t,"GS 19")!!.checks.any{it.contains("не начинать обучение")})
         assertTrue(MiniFullRepairCatalog.bulletin(gs,"5142")!!.location.contains("B3"))
         val row=TruckReferenceExport.rows().single{it.family=="bulletin:"+t.name&&it.code=="GS 25"}
+        assertTrue(row.source.contains("manualslib.de"))
         assertNotNull(MiniRepairSnapshotBridge.forRow(row))
         assertNull(MiniRepairSnapshotBridge.forRow(row.copy(format="literal")))
         assertTrue(MiniModelWorkshopIndex.modelLinked("Mercedes-Benz","Actros").contains("bulletin:"+t.name))

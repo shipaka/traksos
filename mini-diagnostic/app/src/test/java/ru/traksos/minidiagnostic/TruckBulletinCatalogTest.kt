@@ -55,7 +55,7 @@ class TruckBulletinCatalogTest {
         val m=BulletinFamily.MB_LEGACY_GS
         assertEquals(45,c.entries.count { it.family==y })
         assertEquals(8,c.entries.count { it.family==e })
-        assertEquals(100,c.entries.count { it.family==m })
+        assertEquals(108,c.entries.count { it.family==m })
         assertNotNull(c.lookup(y,"1-1-2 SPN 190 FMI 12"))
         assertNull(c.lookup(y,"SPN 190 FMI 12"))
         assertNull(c.lookup(y,"1-1-2"))
@@ -65,7 +65,7 @@ class TruckBulletinCatalogTest {
         assertNotNull(c.lookup(m,"0160"))
         assertNull(c.lookup(m,"160"))
         assertNull(c.lookup(m,"GS 05"))
-        assertNull(c.lookup(m,"1080"))
+        assertTrue(c.lookup(m,"1080")!!.description.contains("Тест"))
         assertFalse(TruckCatalog.liveReadAllowed())
     }
     @Test fun cumminsSourceAddressAndAllisonLiteralCodes() {

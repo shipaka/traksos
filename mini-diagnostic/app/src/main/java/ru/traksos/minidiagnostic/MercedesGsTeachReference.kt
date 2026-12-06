@@ -10,7 +10,7 @@ internal object MercedesGsTeachReference {
     private val teach=BulletinFamily.MB_GSII_TEACH_930_934
     private fun rows(family:BulletinFamily,source:String,raw:String)=raw.trim().lines().map{line->
         val (key,description)=line.split("|",limit=2)
-        TruckBulletinCode(family,key,description,source)
+        TruckBulletinCode(family,key,description,if(family==teach&&key=="GS 25")MANUAL else source)
     }
     val entries=rows(gs,TABLE,"""
 1080|Тест электроники или программного обеспечения
