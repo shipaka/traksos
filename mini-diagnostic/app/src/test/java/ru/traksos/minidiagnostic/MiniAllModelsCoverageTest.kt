@@ -7,7 +7,7 @@ class MiniAllModelsCoverageTest {
     @Test fun registryPreservesEverySourceRowAndOriginalSelections(){
         assertEquals(1213,MiniTruckRegistry.observed.sumOf{it.families.size})
         assertEquals(111,MiniTruckRegistry.observed.size)
-        assertEquals(1424,TruckCatalog.candidates.sumOf{it.families.size})
+        assertEquals(1425,TruckCatalog.candidates.sumOf{it.families.size})
         assertEquals(120,TruckCatalog.candidates.size)
         TruckCatalog.curatedCandidates.forEach{old->
             val actual=TruckCatalog.candidates.single{it.maker==old.maker}
@@ -35,7 +35,7 @@ class MiniAllModelsCoverageTest {
         assertEquals(0,MiniModelCoverageIndex.forTruck("DAF","CF").scopedManualCodes)
         assertTrue(MiniModelCoverageIndex.forTruck("Volvo","VN").scopedManualCodes>0)
         assertTrue(MiniModelCoverageIndex.forTruck("International","Prostar").scopedManualCodes>0)
-        assertEquals(146,MiniModelCoverageIndex.allTrucks().count{it.hasLinkedEvidence})
+        assertEquals(149,MiniModelCoverageIndex.allTrucks().count{it.hasLinkedEvidence})
         assertTrue(MiniModelCoverageIndex.allTrucks().none{it.liveVerified})
     }
     @Test fun trailerModelsDoNotEstablishEcuSupport(){
