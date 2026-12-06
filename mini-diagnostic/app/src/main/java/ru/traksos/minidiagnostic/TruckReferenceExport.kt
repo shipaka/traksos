@@ -14,6 +14,14 @@ object TruckReferenceExport {
                 BulletinFamily.DAF_XF105_AUTOCOM_VIC3 -> "observed_autocom_report_code"
                 BulletinFamily.MAN_EDC7_SPN_PARTIAL -> "spn_component_only"
                 BulletinFamily.MAN_EDC7_INJECTOR_PAIRS -> "manufacturer_spn_fmi"
+                BulletinFamily.MB_WIS_CLCS_BM963_964,
+                BulletinFamily.MB_WIS_RCM_BM963_964,
+                BulletinFamily.MB_WIS_TCC_BM963_964,
+                BulletinFamily.MB_WIS_TCO_BM963_964,
+                BulletinFamily.MB_WIS_TPM_BM963_964,
+                BulletinFamily.MB_WIS_IAC_BM963_964,
+                BulletinFamily.MB_WIS_ITH_BM963_964,
+                BulletinFamily.MB_WIS_SAS_BM963_964,
                 BulletinFamily.MB_WIS_ACM_BM963_964, BulletinFamily.MB_WIS_EBS_WABCO_BM963_964, BulletinFamily.MB_WIS_EBS_KNORR_BM963_964,
                 BulletinFamily.MB_WIS_EAPU_HALDEX_2020, BulletinFamily.MB_WIS_EAPU_KNORR_2020,
                 BulletinFamily.MB_WIS_TCM_2012, BulletinFamily.MB_WIS_CPC_2012,
