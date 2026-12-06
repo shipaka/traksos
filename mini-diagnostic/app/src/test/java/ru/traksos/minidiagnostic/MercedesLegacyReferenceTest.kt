@@ -13,4 +13,16 @@ class MercedesLegacyReferenceTest {
         assertNull(TruckBulletinCatalog.lookup(BulletinFamily.MB_LEGACY_FR,"0308"))
         assertNull(TruckBulletinCatalog.lookup(BulletinFamily.MB_LEGACY_MR,"308"))
     }
+    @Test fun repairCardsAndExport() {
+        for(row in MercedesLegacyReference.entries) {
+            val card=MiniFullRepairCatalog.bulletin(row.family,row.code)!!
+            assertTrue(card.checks.isNotEmpty())
+            assertNotNull(card.wiring)
+            assertFalse(card.originalPageReviewed)
+            assertTrue(card.materials.any { it.url.contains("prd-xwis") })
+            assertEquals("manufacturer_display_code",TruckReferenceExport.bulletinFormat(row.family))
+        }
+        val oil=MiniFullRepairCatalog.bulletin(BulletinFamily.MB_LEGACY_MR,"2020")!!
+        assertTrue(oil.checks.any { it.contains("остановить двигатель") })
+    }
 }
