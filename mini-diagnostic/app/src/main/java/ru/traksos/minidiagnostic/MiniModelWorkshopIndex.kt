@@ -17,7 +17,7 @@ internal object MiniModelWorkshopIndex {
         listOf("WABCO_OPTIRIDE_12V", "SHACMAN_ECAS_NBR_REFERENCE").forEach{put(it,TruckSystem.SUSPENSION)}
         listOf("DAF_XF105_AUTOCOM_VDO", "DAF_XF105_AUTOCOM_STONERIDGE", "VOLVO_VN_MID140_FSB381014", "MAN_STONERIDGE_BASELINE_HIGHLINE", "SHACMAN_IC_NBR_REFERENCE").forEach{put(it,TruckSystem.INSTRUMENTS)}
         listOf("DAF_XF105_AUTOCOM_VIC3", "VOLVO_VECU_2007_NA", "WABCO_ONGUARD_MM1306", "DETROIT_CPC_GHG17", "MAN_FFR_DISPLAY_TYPE", "SHACMAN_VCU_NBR_REFERENCE", "SHACMAN_DMS_NBR_REFERENCE").forEach{put(it,TruckSystem.VEHICLE_CONTROL)}
-        listOf("DAF_XF105_AUTOCOM_CDS3", "MAN_ZBR_SOURCE_TYPE", "SHACMAN_GATEWAY_NBR_REFERENCE").forEach{put(it,TruckSystem.BODY)}
+        listOf("IVECO_LA_IBC2_ET_TN_440_24", "IVECO_LA_IBC3_ET_TN_440_24", "DAF_XF105_AUTOCOM_CDS3", "MAN_ZBR_SOURCE_TYPE", "SHACMAN_GATEWAY_NBR_REFERENCE").forEach{put(it,TruckSystem.BODY)}
         listOf("DAF_ZF_INTARDER_EST42").forEach{put(it,TruckSystem.RETARDER)}
     }
     fun systemFor(family:String):TruckSystem? = systems[family.substringAfter(':',family)]
