@@ -47,6 +47,14 @@ BEGIN
       AND sc.decision='accepted' AND sc.decided_by=o.performer_id
       AND est.owner_id=o.client_id AND est.acknowledged_at IS NOT NULL
       AND p.proposed_by=o.performer_id AND p.reviewed_by=o.client_id AND p.reviewed_at IS NOT NULL
+      AND o.payment_method IN ('online','invoice') AND NOT o.group_trip
+      AND o.address=est.snapshot->'site'->>'address'
+      AND o.zone_id=est.snapshot->'site'->>'zoneId'
+      AND o.tier=est.snapshot->'site'->>'tier'
+      AND o.location_region=est.snapshot->'site'->>'regionId'
+      AND o.description=sc.description
+      AND o.estimate->'hour'=p.proposal->'amount'->'hour'
+      AND o.estimate->'callOut'=est.snapshot->'tariff'->'callOut'
       AND o.call_out_amount=(p.proposal->'amount'->>'callOut')::integer
       AND o.client_fee_pct=(p.proposal->>'feePct')::numeric
       AND r.starts_at=s.activation_at AND r.ends_at=s.reserved_until
