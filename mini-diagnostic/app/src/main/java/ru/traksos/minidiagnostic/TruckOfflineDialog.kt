@@ -84,7 +84,8 @@ fun TruckOfflineDialog(vehicleLabel:String,system:TruckSystem=TruckSystem.UNKNOW
                 }
                 // Cancel an outstanding picker/read when the protocol, edit or decode changes.
                 key(protocol,inputRevision,processing){
-                    MiniTextImportButton("Загрузить текстовый файл",TruckOfflineReview.MAX_INPUT,!processing){loaded->
+                    MiniTextImportButton("Загрузить текстовый файл",TruckOfflineReview.MAX_INPUT,!processing,
+                        validate=if(protocol==TruckOfflineProtocol.CAN_CAPTURE) TruckCanCapture::acceptsFile else { _ -> true }){loaded->
                         input=loaded;result=null;saveStatus=""
                     }
                 }
