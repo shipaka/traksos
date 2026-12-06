@@ -14,6 +14,7 @@ object TruckReferenceExport {
                 BulletinFamily.DAF_XF105_AUTOCOM_VIC3 -> "observed_autocom_report_code"
                 BulletinFamily.MAN_EDC7_SPN_PARTIAL -> "spn_component_only"
                 BulletinFamily.MAN_EDC7_INJECTOR_PAIRS -> "manufacturer_spn_fmi"
+                BulletinFamily.MB_WIS_TCM_2012, BulletinFamily.MB_WIS_CPC_2012,
                 BulletinFamily.MB_MP4_MCM, BulletinFamily.MB_MP4_ACM, BulletinFamily.MB_MP4_EBS,
                 BulletinFamily.MB_MP4_CGW, BulletinFamily.MB_MP4_CLCS -> "manufacturer_display_hex"
                 BulletinFamily.MB_LEGACY_NR,
