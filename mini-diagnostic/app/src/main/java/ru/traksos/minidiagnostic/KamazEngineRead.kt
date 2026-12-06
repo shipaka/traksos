@@ -78,9 +78,11 @@ fun KamazEngineReadDialog(onRawCapture: () -> Unit, onClose: () -> Unit) {
                     if (result.codes.isEmpty()) Text("Нет распознанных кодов. Состояние ЭБУ неизвестно.")
                     val output = "Ручной импорт. Статус активности и источник не подтверждены.\n" +
                         result.codes.joinToString("\n\n") { code ->
-                            KamazEngineReport.describe(code) + if (m240Confirmed) {
-                                KamazM240Reference.lookup(code.spn, code.fmi)?.let { "\nМ240: " + it.pCode + " — " + it.label + " (справочник, стр. " + it.page + ")" } ?: "\nМ240: нет проверенного соответствия в текущей выборке"
-                            } else ""
+                            val exact=if(m240Confirmed)KamazM240Reference.lookup(code.spn,code.fmi) else null
+                            if(exact!=null) "SPN "+code.spn+" / FMI "+code.fmi+"\nМ240: "+KamazM240Reference.format(exact)
+                            else KamazEngineReport.describe(code)+"\n"+
+                                MiniFaultPresentation.j1939(code.spn,code.fmi,TruckSystem.ENGINE).next+
+                                if(m240Confirmed)"\nМ240: нет проверенного соответствия в текущей выборке" else ""
                         } +
                         "\nНепринятых строк: " + result.rejectedLines
                     SelectionContainer { Text(output) }
