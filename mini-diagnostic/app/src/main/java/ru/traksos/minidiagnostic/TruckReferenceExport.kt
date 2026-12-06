@@ -46,6 +46,8 @@ object TruckReferenceExport {
                 BulletinFamily.SHACMAN_EMBEDDED_NBR_REFERENCE,
                 BulletinFamily.SHACMAN_BMS_NBR_REFERENCE,
                 BulletinFamily.SHACMAN_BATTERY_COOLING_NBR_REFERENCE,
+                BulletinFamily.SHACMAN_MOTOR_CONTROLLER_NBR_REFERENCE,
+                BulletinFamily.SHACMAN_TEL_NBR_REFERENCE,
                 BulletinFamily.SHACMAN_DMS_NBR_REFERENCE -> "extended_dtc_spn_fmi"
                 BulletinFamily.YUCHAI_CE108_REFERENCE,
                 BulletinFamily.YUCHAI_DELPHI_REFERENCE,
