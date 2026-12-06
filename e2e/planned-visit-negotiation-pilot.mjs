@@ -20,6 +20,7 @@ const bundle=await build({stdin:{sourcefile:'planned-negotiation-entry.tsx',load
   if(path.includes('/calendar?'))return {items:[],truncated:false};
   if(path.startsWith('/api/planned-visits/intents?'))return {kind:'planned_intents',page:1,pageSize:30,hasMore:false,items:[{id:intentId,vehicle_id:'car',brand:'DAF',model:'XF',service:'diag',starts_at:startsAt,ends_at:endsAt,status:'owner_allowed',version:2,submitted_by_me:true,requested_start_passed:false}]};
   if(path===root+'/candidates/'+intentId)return {kind:'planned_known_candidates',intentId,items:row?[]:[{id:performerId,name:'Тестовый мастер',kind:'master',favorite:true}],truncated:false,availabilityVerified:false};
+  if(path.startsWith(root+'/'+id+'/checkout-readiness?'))return {kind:'planned_checkout_readiness',reservationId:id,version:row.version,priceId:price.priceId,blockers:['financial_consent_required','live_payment_unavailable','scheduled_checkout_unreleased'],driverOrigin:false,approvalReason:null,checkedAt:'2099-12-07T06:00:00Z',canCreateOrder:false,bookingConfirmed:false,orderCreated:false,financialConsent:false,livePaymentReady:false};
   if(path.startsWith(root+'/'+id+'/price?'))return price??{kind:'planned_price_empty',reservationId:id,version:row.version,scopeId:scope.scopeId,limits:{usual:100000,floor:85000,ceil:130000},hour:200000,minPrep:20};
   if(path.startsWith(root+'/'+id+'/scope?'))return scope??{kind:'planned_scope_empty',reservationId:id,version:row.version};
   if(path.startsWith(root+'?')){negotiationReads++;const q=new URLSearchParams(path.split('?')[1]);return {kind:'planned_negotiations',page:Number(q.get('page')),pageSize:30,hasMore:false,items:row?[{...row,side:q.get('side'),service:'diag'}]:[]};}
@@ -119,6 +120,11 @@ try{
   await terms.getByText('Мастер согласился с предварительными условиями',{exact:true}).waitFor();
   await pricing.getByRole('button',{name:'Ознакомился с ценой и интервалом'}).click();
   await pricing.getByText('Владелец ознакомился с ценой и интервалом. Брони, заказа и оплаты нет.',{exact:true}).waitFor();
+  await pricing.getByRole('button',{name:'Проверить готовность оформления'}).click();
+  const readiness=pricing.getByRole('region',{name:'Готовность оформления'});
+  await readiness.getByText('Реальная оплата пока недоступна.',{exact:true}).waitFor();
+  await readiness.getByText('Оформление планового заказа ещё не открыто.',{exact:true}).waitFor();
+  assert.equal(await readiness.getByRole('button',{name:'Оплатить'}).count(),0);
   await panel.getByLabel('Причина отмены').fill('Работа не требуется');
   await panel.getByRole('button',{name:'Отменить переговоры'}).click();
   await panel.getByText('Отмена подтверждена.').waitFor();
