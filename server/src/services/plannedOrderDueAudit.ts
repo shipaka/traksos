@@ -61,7 +61,10 @@ export function createPlannedOrderDueAudit(db:Db,orders:Pick<OrdersService,'busy
           where s.activation_at<=$1
             and ($2::timestamptz is null or (s.activation_at,o.id)>($2::timestamptz,$3::uuid))
           order by s.activation_at,o.id limit $4`,[at,cursor?.activationAt??null,cursor?.orderId??null,limit+1]);
-        const terms=await Promise.all(['client','performer','privacy'].map(a=>offers.current(a,q,at)));
+        if(!rows.length)return {checkedAt,items:[],next:null,livePaymentVerified:false,releaseEnabled:false};
+        // Use the same transaction connection and snapshot for all terms.
+        const terms=[await offers.current('client',q,at),await offers.current('performer',q,at),
+          await offers.current('privacy',q,at)];
         const items:DueItem[]=[];
         for(const row of rows.slice(0,limit)){
           const [client,performer,privacy]=terms;
@@ -77,6 +80,7 @@ export function createPlannedOrderDueAudit(db:Db,orders:Pick<OrdersService,'busy
             exactReservation:row.exact_reservation,currentAuthority:row.current_authority,currentTerms,
             verifiedLivePayment:false,performerBusy:await orders.busyWith(q,row.performer_id,row.order_id),
             overlappingReservation:row.overlap,releaseEnabled:false});
+          if(decision.mayActivate)throw Error('Dormant due audit cannot authorize release');
           items.push({orderId:row.order_id,activationAt,workStartsAt,reservedUntil,...decision});
         }
         const last=items[items.length-1];
