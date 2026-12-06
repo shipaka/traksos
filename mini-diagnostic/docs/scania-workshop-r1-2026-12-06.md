@@ -37,3 +37,10 @@
 - EMS https://td-truck.ru/ems-kody-neispravnostey-blokov-upravleniya-dvigatelem-scania/: codes 135/136 explicitly separate rail and supply-pressure variants; 151/152 specify approximately 2.5 kOhm at 20 C, and 151 approximately 5 V at disconnected connector. No guessed pressure targets or contacts; high-pressure safety.
 - SMS https://td-truck.ru/sms-kody-neispravnostey-blokov-upravleniya-pnevmaticheskoy-podveskoy-scani/: six-number and three-number variants kept separate; height-sensor signal bounds and open-circuit detection ranges identified, not universal norms. Mechanical chassis support required.
 - ICL https://td-truck.ru/icl-kody-neispravnostey-kombinacii-priborov-scania/: separate CAN communication faults, exact panel numbers. No automatic application by vehicle model. Regression tests and workshop tags, TechBase references added. CI and production import not confirmed.
+
+## R6 — injectors, EGR, NOx and DPF
+
+- 75 additional scoped records; total 540. Explicit source rows checked for nine-number rail EMS, five-number supply EMS, PDE four-number EMS, and EEC3. No new automatic model matching.
+- Sources: https://procarmanuals.com/ems-scania-engine-control-unit-fault-codes-list-dtcs-11-642/ ; https://procarmanuals.com/ems-scania-engine-control-unit-fault-codes-list-4505-4942 ; https://procarmanuals.com/ems-scania-engine-control-unit-fault-codes-list-5120-6149 ; https://procarmanuals.com/ems-scania-engine-control-unit-fault-codes-list-50178-65532/ ; https://procarmanuals.com/ems-scania-engine-control-unit-fault-codes-list-11175-50177/ ; https://www.kodtruck.ru/sca%2047.htm.
+- Separate injector electrical and calibration DTCs; 0.4–0.6 ohm PDE coil only for listed blocks; EGR T124 8% fault threshold distinct from <1% adapted check. Informational NOx records are not component failures and are not manually erasable. No forced regeneration or emissions bypass.
+- Added regression assertions and source links. CI and production import unconfirmed.
