@@ -6,7 +6,7 @@ import org.junit.Test
 class TruckFamilyReferenceCatalogTest {
     @Test fun allRowsAreUniqueAndSourced() {
         val all=TruckFamilyReferenceCatalog.entries+TruckFamilyReferenceCatalog.northAmericaVolvoExamples
-        assertEquals(345,all.size)
+        assertEquals(358,all.size)
         assertEquals(all.size,all.map { it.id }.distinct().size)
         assertTrue(all.all { it.source.startsWith("https://") && it.scope.isNotBlank() })
     }
@@ -15,7 +15,10 @@ class TruckFamilyReferenceCatalogTest {
         assertEquals(19,c.entries.count{it.id.startsWith("scania-r1-")})
         assertTrue(c.modelReferences("Scania","124",TruckSystem.ENGINE).any{it.name=="EDC S6 HPI"})
         assertTrue(c.modelReferences("Scania","R Euro 6 2024+",TruckSystem.ENGINE).any{it.name=="EMS10"})
-        assertTrue(MiniModelCoverageIndex.forTruck("Scania","124").scopedCodes.any{it.title==BulletinFamily.SCANIA_EMS_S6.title && it.count==146})
+        assertTrue(MiniModelCoverageIndex.forTruck("Scania","124").scopedCodes.none{it.title==BulletinFamily.SCANIA_EMS_S6.title})
+        assertTrue(c.modelReferences("Scania","124",TruckSystem.BRAKES).any{it.name=="EBS 2.2"})
+        assertTrue(c.modelReferences("Scania","124",TruckSystem.SUSPENSION).any{it.name=="ELC gen 2.1"})
+        assertTrue(c.modelReferences("Scania","R Euro 6 2024+",TruckSystem.BRAKES).none{it.name=="EBS 2.2"})
         assertTrue(MiniModelCoverageIndex.forTruck("Scania","R Euro 6 2024+").scopedCodes.none{it.title==BulletinFamily.SCANIA_EMS_S6.title})
         assertFalse(TruckCatalog.liveReadAllowed())
     }
