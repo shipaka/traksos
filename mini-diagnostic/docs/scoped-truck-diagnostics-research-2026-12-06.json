@@ -33,34 +33,6 @@
       "date": "2012-12",
       "kind": "OEM bulletin FSB 284-039",
       "scope": "Volvo VN/VHD/VAH D13H EPA2010"
-    },
-    "N1": {
-      "url": "https://static.nhtsa.gov/odi/tsbs/2014/SB-10097571-2280.pdf",
-      "page": 1,
-      "date": "2014-08-21",
-      "kind": "OEM bulletin IK1201190",
-      "scope": "Navistar N9/N10 EPA2014 SCR ESN >=3540000"
-    },
-    "N2": {
-      "url": "https://static.nhtsa.gov/odi/tsbs/2017/MC-10130895-9999.pdf",
-      "page": 1,
-      "date": "2017-09-22",
-      "kind": "OEM bulletin IK1201394",
-      "scope": "Navistar N9/N10"
-    },
-    "N3": {
-      "url": "https://msi.navistar.com/public/ned/4328482.pdf",
-      "page": 36,
-      "printedPage": 29,
-      "kind": "OEM NED user guide",
-      "scope": "User interface, not ECU coverage"
-    },
-    "P1": {
-      "url": "https://boschdiagnostics.com/sites/default/files/documents/bosch_esitruck_heavy_duty_truck_release_notes_details_2019-2_0_0.pdf",
-      "page": 16,
-      "date": "2019",
-      "kind": "Bosch tool release notes",
-      "scope": "MX PCI EPA13/GHG14/Euro6"
     }
   },
   "entries": [
@@ -169,59 +141,6 @@
         "V4"
       ],
       "firstCheckRu": "Установить вариант AHD и Data Set 2. Точное OEM описание SPN отсутствует в бюллетене.",
-      "status": "reference_candidate",
-      "hardwareVerified": false,
-      "connectorPins": null
-    },
-    {
-      "key": "navistar-n9n10-1569-31",
-      "manufacturer": [
-        "Navistar"
-      ],
-      "namespace": "spn-fmi",
-      "spn": 1569,
-      "fmi": 31,
-      "componentRu": "SCR",
-      "faultRu": "Строгое ограничение мощности системой защиты",
-      "sources": [
-        "N1",
-        "N2"
-      ],
-      "firstCheckRu": "При STOP безопасно прекратить эксплуатацию; искать первичные ошибки SCR. Не сбрасывать ограничение без ремонта.",
-      "status": "reference_candidate",
-      "hardwareVerified": false,
-      "connectorPins": null
-    },
-    {
-      "key": "paccar-mxpci-p1495",
-      "manufacturer": [
-        "PACCAR"
-      ],
-      "namespace": "pcode",
-      "code": "P1495",
-      "componentRu": "Защита двигателя",
-      "faultRu": "Ограничение мощности",
-      "sources": [
-        "P1"
-      ],
-      "firstCheckRu": "Проверить связанную неисправность P1496 и первичные коды.",
-      "status": "reference_candidate",
-      "hardwareVerified": false,
-      "connectorPins": null
-    },
-    {
-      "key": "paccar-mxpci-p1496",
-      "manufacturer": [
-        "PACCAR"
-      ],
-      "namespace": "pcode",
-      "code": "P1496",
-      "componentRu": "EGR",
-      "faultRu": "Связанная ошибка, предшествующая ограничению мощности",
-      "sources": [
-        "P1"
-      ],
-      "firstCheckRu": "Устранить первичные причины по документации. Точное описание OEM проверить.",
       "status": "reference_candidate",
       "hardwareVerified": false,
       "connectorPins": null
@@ -364,30 +283,6 @@
         "identified engine"
       ],
       "resultRu": "Сначала проверить версию ПО, не рекомендовать замену турбины автоматически."
-    },
-    {
-      "id": "R04",
-      "sources": [
-        "P1"
-      ],
-      "scope": "MX PCI EPA13/GHG14/Euro6",
-      "required": [
-        "P1496",
-        "documented active time >=10 engine hours"
-      ],
-      "resultRu": "Возможная каскадная связь с P1495; устранить причину P1496."
-    },
-    {
-      "id": "R05",
-      "sources": [
-        "N1"
-      ],
-      "scope": "N9/N10 EPA2014 SCR ESN>=3540000",
-      "required": [
-        "SPN1569 FMI31",
-        "exact engine and ESN"
-      ],
-      "resultRu": "Возможное следствие неисправности SCR; сначала первичные ошибки. При красном STOP безопасно остановиться."
     }
   ],
   "scenarios": [
@@ -488,68 +383,6 @@
       "input": "unknown engine",
       "expected": "insufficient",
       "origin": "synthetic scenario; not executable test"
-    },
-    {
-      "id": "T15",
-      "rule": "R04",
-      "input": "P1496; 10h; known MX PCI",
-      "expected": "candidate",
-      "origin": "synthetic scenario; not executable test"
-    },
-    {
-      "id": "T16",
-      "rule": "R04",
-      "input": "P1496; 9h",
-      "expected": "not matched",
-      "origin": "synthetic scenario; not executable test"
-    },
-    {
-      "id": "T17",
-      "rule": "R04",
-      "input": "unknown active duration",
-      "expected": "insufficient",
-      "origin": "synthetic scenario; not executable test"
-    },
-    {
-      "id": "T18",
-      "rule": "R05",
-      "input": "N9 EPA2014; ESN3540000; 1569/31",
-      "expected": "candidate",
-      "origin": "synthetic scenario; not executable test"
-    },
-    {
-      "id": "T19",
-      "rule": "R05",
-      "input": "unknown ESN",
-      "expected": "insufficient",
-      "origin": "synthetic scenario; not executable test"
-    },
-    {
-      "id": "T20",
-      "rule": "R05",
-      "input": "other manufacturer",
-      "expected": "not matched",
-      "origin": "synthetic scenario; not executable test"
     }
-  ],
-  "uiReference": {
-    "source": "N3",
-    "fields": [
-      "legacy DTC",
-      "SPN",
-      "FMI",
-      "status",
-      "freeze frame",
-      "message",
-      "occurrence count",
-      "module"
-    ],
-    "statuses": [
-      "active",
-      "previously active",
-      "pending",
-      "unknown"
-    ],
-    "note": "Legacy DTC number for pre-2010 Navistar engines; screenshot is UI example, not a verified diagnostic log."
-  }
+  ]
 }
