@@ -13,7 +13,7 @@ class MercedesWave3ReferenceTest {
     }
     @Test fun asamPinScope(){
         val pins=MercedesAsamReference.pins
-        assertEquals(41,pins.size)
+        assertEquals(189,pins.size)
         assertEquals(pins.size,pins.distinctBy{it.connector to it.pin}.size)
         assertTrue(pins.all{it.pin in 1..it.cavities})
         assertFalse(MercedesAsamReference.candidate("Mercedes-Benz","Actros 4"))
