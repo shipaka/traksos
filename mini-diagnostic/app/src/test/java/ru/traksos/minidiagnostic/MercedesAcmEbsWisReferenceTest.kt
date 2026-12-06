@@ -7,10 +7,10 @@ class MercedesAcmEbsWisReferenceTest {
         val acm=BulletinFamily.MB_WIS_ACM_BM963_964
         val w=BulletinFamily.MB_WIS_EBS_WABCO_BM963_964
         val k=BulletinFamily.MB_WIS_EBS_KNORR_BM963_964
-        assertEquals(634,rows.size)
+        assertEquals(880,rows.size)
         assertEquals(192,rows.count{it.family==acm})
-        assertEquals(264,rows.count{it.family==w})
-        assertEquals(178,rows.count{it.family==k})
+        assertEquals(269,rows.count{it.family==w})
+        assertEquals(419,rows.count{it.family==k})
         assertEquals(rows.size,rows.distinctBy{it.family to it.code}.size)
         assertTrue(rows.all{it.source.contains("kaufmann.cl")&&it.code.matches(Regex("[0-9A-F]{6}"))})
         assertTrue(TruckBulletinCatalog.lookup(w,"170305")!!.description.contains("обрыв"))
