@@ -1,0 +1,283 @@
+{
+  "schema": "traksos.mini.research-vectors.v1",
+  "origin": "synthetic",
+  "hardwareVerified": false,
+  "activeCommandsAllowed": false,
+  "description": "Offline candidate regression inputs, not executable commands or actual vehicle captures. Expected results describe target decoder behavior; not yet wired to CI.",
+  "source": "https://www.csselectronics.com/pages/j1939-73-dm1-diagnostic-message-dtc",
+  "vectors": [
+    {
+      "id": "dm1-empty",
+      "canId": "18FECA00",
+      "payload": "00 FF 00 00 00 00 FF FF",
+      "expected": {
+        "status": "decoded",
+        "active": [],
+        "sourceAddress": 0
+      }
+    },
+    {
+      "id": "dm1-coolant",
+      "canId": "18FECA00",
+      "payload": "04 FF 6F 00 03 02 FF FF",
+      "expected": {
+        "status": "decoded",
+        "sourceAddress": 0,
+        "active": [
+          {
+            "spn": 111,
+            "fmi": 3,
+            "oc": 2,
+            "cm": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "dm1-other-source",
+      "canId": "18FECA03",
+      "payload": "04 FF 6F 00 03 02 FF FF",
+      "expected": {
+        "status": "decoded",
+        "sourceAddress": 3,
+        "active": [
+          {
+            "spn": 111,
+            "fmi": 3,
+            "oc": 2,
+            "cm": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "dm1-high-spn",
+      "canId": "18FECA00",
+      "payload": "00 FF 45 23 25 7F FF FF",
+      "expected": {
+        "status": "decoded",
+        "active": [
+          {
+            "spn": 74565,
+            "fmi": 5,
+            "oc": null,
+            "cm": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "dm1-legacy-cm",
+      "canId": "18FECA00",
+      "payload": "00 FF 6F 00 03 82 FF FF",
+      "expected": {
+        "status": "unsupported_conversion",
+        "rawDtc": "6F 00 03 82"
+      }
+    },
+    {
+      "id": "dm1-truncated",
+      "canId": "18FECA00",
+      "payload": "00 FF 6F 00 03",
+      "expected": {
+        "status": "incomplete"
+      }
+    },
+    {
+      "id": "dm2-history",
+      "canId": "18FECB00",
+      "payload": "00 FF 6F 00 03 02 FF FF",
+      "expected": {
+        "status": "decoded",
+        "historical": [
+          {
+            "spn": 111,
+            "fmi": 3,
+            "oc": 2,
+            "cm": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "dm1-bam-complete",
+      "frames": [
+        {
+          "canId": "18ECFF00",
+          "payload": "20 0A 00 02 FF CA FE 00"
+        },
+        {
+          "canId": "18EBFF00",
+          "payload": "01 04 FF 6F 00 03 02 64"
+        },
+        {
+          "canId": "18EBFF00",
+          "payload": "02 00 01 01 FF FF FF FF"
+        }
+      ],
+      "expected": {
+        "status": "decoded",
+        "active": [
+          {
+            "spn": 111,
+            "fmi": 3,
+            "oc": 2,
+            "cm": 0
+          },
+          {
+            "spn": 100,
+            "fmi": 1,
+            "oc": 1,
+            "cm": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "dm1-bam-missing",
+      "frames": [
+        {
+          "canId": "18ECFF00",
+          "payload": "20 0A 00 02 FF CA FE 00"
+        },
+        {
+          "canId": "18EBFF00",
+          "payload": "01 04 FF 6F 00 03 02 64"
+        }
+      ],
+      "expected": {
+        "status": "incomplete",
+        "active": null
+      }
+    },
+    {
+      "id": "dm1-bam-wrong-source",
+      "frames": [
+        {
+          "canId": "18ECFF00",
+          "payload": "20 0A 00 02 FF CA FE 00"
+        },
+        {
+          "canId": "18EBFF00",
+          "payload": "01 04 FF 6F 00 03 02 64"
+        },
+        {
+          "canId": "18EBFF03",
+          "payload": "02 00 01 01 FF FF FF FF"
+        }
+      ],
+      "expected": {
+        "status": "incomplete",
+        "active": null
+      }
+    },
+    {
+      "id": "rpm",
+      "canId": "0CF00400",
+      "payload": "FF FF FF 80 25 FF FF FF",
+      "expected": {
+        "spn": 190,
+        "value": 1200,
+        "unit": "rpm"
+      }
+    },
+    {
+      "id": "rpm-na",
+      "canId": "0CF00400",
+      "payload": "FF FF FF FF FF FF FF FF",
+      "expected": {
+        "spn": 190,
+        "value": null,
+        "quality": "not_available"
+      }
+    },
+    {
+      "id": "rpm-error",
+      "canId": "0CF00400",
+      "payload": "FF FF FF 00 FE FF FF FF",
+      "expected": {
+        "spn": 190,
+        "value": null,
+        "quality": "error"
+      }
+    },
+    {
+      "id": "coolant",
+      "canId": "18FEEE00",
+      "payload": "82 FF FF FF FF FF FF FF",
+      "expected": {
+        "spn": 110,
+        "value": 90,
+        "unit": "C"
+      }
+    },
+    {
+      "id": "coolant-na",
+      "canId": "18FEEE00",
+      "payload": "FF FF FF FF FF FF FF FF",
+      "expected": {
+        "spn": 110,
+        "value": null,
+        "quality": "not_available"
+      }
+    },
+    {
+      "id": "coolant-error",
+      "canId": "18FEEE00",
+      "payload": "FE FF FF FF FF FF FF FF",
+      "expected": {
+        "spn": 110,
+        "value": null,
+        "quality": "error"
+      }
+    },
+    {
+      "id": "speed",
+      "canId": "18FEF100",
+      "payload": "FF 00 50 FF FF FF FF FF",
+      "expected": {
+        "spn": 84,
+        "value": 80,
+        "unit": "km/h"
+      }
+    },
+    {
+      "id": "fuel-rate",
+      "canId": "18FEF200",
+      "payload": "90 01 FF FF FF FF FF FF",
+      "expected": {
+        "spn": 183,
+        "value": 20,
+        "unit": "L/h"
+      }
+    },
+    {
+      "id": "engine-hours",
+      "canId": "18FEE500",
+      "payload": "20 4E 00 00 FF FF FF FF",
+      "expected": {
+        "spn": 247,
+        "value": 1000,
+        "unit": "h"
+      }
+    },
+    {
+      "id": "oil-pressure",
+      "canId": "18FEEF00",
+      "payload": "FF FF FF 4B FF FF FF FF",
+      "expected": {
+        "spn": 100,
+        "value": 300,
+        "unit": "kPa"
+      }
+    },
+    {
+      "id": "no-frames",
+      "frames": [],
+      "expected": {
+        "status": "no_data",
+        "active": null
+      }
+    }
+  ]
+}
