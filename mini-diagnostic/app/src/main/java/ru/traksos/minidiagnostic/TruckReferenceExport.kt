@@ -25,6 +25,7 @@ object TruckReferenceExport {
                 BulletinFamily.SCANIA_GMS_1548413,
                 BulletinFamily.SCANIA_RET_1548413,
                 BulletinFamily.SCANIA_GMS_ALLISON_REF,
+                BulletinFamily.SCANIA_BMS_2065508,
                 BulletinFamily.SCANIA_APS_LEGACY,
                 BulletinFamily.SCANIA_EEC3_LEGACY,
                 BulletinFamily.SCANIA_COO_LEGACY -> "manufacturer_display_code"
