@@ -518,11 +518,11 @@ export class ReservationAgreement {
         financialConsent:false,bookingConfirmed:false,orderCreated:false,livePaymentReady:false};
       const fingerprint=checkoutDraftFingerprint(snapshot);
       const expiry=checkoutDraftExpiry(at,view.proposal.interval.startsAt);
-      type Draft={id:string;reservation_id:string;reservation_version:number;price_id:string;owner_id:string;fingerprint:string;created_at:Date|string;expires_at:Date|string};
-      const read=()=>q.one<Draft>('select id,reservation_id,reservation_version,price_id,owner_id,fingerprint,created_at,expires_at from planned_checkout_drafts where owner_id=$1 and request_key=$2',[actor.id,requestKey]);
+      type Draft={id:string;reservation_id:string;reservation_version:number;price_id:string;owner_id:string;fingerprint:string;snapshot:unknown;created_at:Date|string;expires_at:Date|string};
+      const read=()=>q.one<Draft>('select id,reservation_id,reservation_version,price_id,owner_id,fingerprint,snapshot,created_at,expires_at from planned_checkout_drafts where owner_id=$1 and request_key=$2',[actor.id,requestKey]);
       const receipt=(draft:Draft)=>{
         if(draft.reservation_id!==id||draft.reservation_version!==expected||draft.price_id!==priceId||
-          draft.owner_id!==actor.id||draft.fingerprint!==fingerprint||new Date(draft.expires_at)<=at)
+          draft.owner_id!==actor.id||draft.fingerprint!==fingerprint||checkoutDraftFingerprint(draft.snapshot)!==fingerprint||new Date(draft.expires_at)<=at)
           throw conflict('planned_draft_changed','Черновик истёк или условия изменились. Подготовьте новый черновик');
         return {kind:'planned_checkout_draft' as const,draftId:draft.id,reservationId:id,version:expected,priceId,
           fingerprint,createdAt:new Date(draft.created_at).toISOString(),expiresAt:new Date(draft.expires_at).toISOString(),
@@ -536,7 +536,7 @@ export class ReservationAgreement {
       const draft=await q.one<Draft>(`insert into planned_checkout_drafts
         (reservation_id,reservation_version,price_id,owner_id,request_key,snapshot,fingerprint,created_at,expires_at)
         values($1,$2,$3,$4,$5,$6::jsonb,$7,$8,$9) on conflict(owner_id,request_key) do nothing
-        returning id,reservation_id,reservation_version,price_id,owner_id,fingerprint,created_at,expires_at`,
+        returning id,reservation_id,reservation_version,price_id,owner_id,fingerprint,snapshot,created_at,expires_at`,
         [id,expected,priceId,actor.id,requestKey,JSON.stringify(snapshot),fingerprint,at,expiry]);
       const result=draft??await read();if(!result)throw Error('Checkout draft not persisted');
       return receipt(result);
