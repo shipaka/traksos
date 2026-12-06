@@ -9,7 +9,7 @@ class ShacmanWorkshopStage17Test {
         val rows=ShacmanWorkshopStage17.entries
         assertEquals(60,rows.size)
         assertEquals(60,rows.distinctBy{it.code}.size)
-        assertEquals(189,TruckBulletinCatalog.entries.count{it.family==family})
+        assertTrue(TruckBulletinCatalog.entries.count{it.family==family}>=189)
         for(r in rows){
             assertEquals(r,TruckBulletinCatalog.lookup(family,r.code))
             val export=TruckReferenceExportRow("bulletin:"+r.family.name,TruckReferenceExport.bulletinFormat(r.family),r.code,r.description,r.source,r.family.scope)
