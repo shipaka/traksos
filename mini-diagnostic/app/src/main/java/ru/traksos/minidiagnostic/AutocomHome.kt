@@ -275,12 +275,16 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     var accountLinked by remember { mutableStateOf(MiniPrivateHistory.linked(context)) }
     var traceWarning by remember { mutableStateOf(false) }
     LaunchedEffect(Unit){founderActive=withContext(Dispatchers.IO){MiniFounderGrant.enabled()&&MiniFounderGrant.active(context)}}
-    var benchState by remember { mutableStateOf(MiniBenchState().select(MiniAdapterKind.AUTOCOM)) }
+    var savedAdapter by rememberSaveable { mutableStateOf(MiniAdapterKind.AUTOCOM) }
+    var savedAddress by rememberSaveable { mutableStateOf<String?>(null) }
+    val ownerActive=initialLink.phase in listOf(MiniSppPhase.CONNECTING,MiniSppPhase.CONNECTED)
+    var benchState by remember { mutableStateOf(MiniBenchState().select(
+        if(ownerActive)MiniAdapterKind.AUTOCOM else savedAdapter)) }
     val adapterKind=benchState.adapter
     var ownBenchOpen by remember { mutableStateOf(false) }
     var devices by remember { mutableStateOf(emptyList<BluetoothDevice>()) }
-    var selected by remember { mutableStateOf(initialLink.device) }
-    var manualSelection by remember { mutableStateOf(false) }
+    var selected by remember { mutableStateOf(initialLink.device.takeIf{ownerActive}) }
+    var manualSelection by rememberSaveable { mutableStateOf(false) }
     var manualPicker by remember { mutableStateOf(false) }
     var adapterPicker by remember { mutableStateOf(false) }
     var technicalHistory by remember { mutableStateOf(false) }
@@ -382,7 +386,6 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         bluetoothHealth=currentHealth()
         reconnect=MiniReconnectPolicy()
         benchState=benchState.select(benchState.adapter)
-        val old = selected
         selected = null
         devices = emptyList()
         if (!allowed()) { status = "Разрешите доступ к ближайшим устройствам"; return }
@@ -392,12 +395,14 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         }
         val found = runCatching { probe.paired() }
         devices = found.getOrDefault(emptyList())
-        selected = if(manualSelection) devices.firstOrNull { it == old }
+        selected = if(manualSelection) MiniWorkspacePreferences.manualDeviceIndex(savedAddress,
+            devices.map{runCatching{it.address}.getOrNull()})?.let{devices[it]}
             else CdpAdapterDiscovery.automaticIndex(devices.map{runCatching{it.name}.getOrNull()})?.let{devices[it]}
         status = when {
             found.isFailure -> "Не удалось получить устройства Bluetooth. Проверьте разрешение и повторите."
             devices.isEmpty() -> "Нет сопряжённых устройств. Включите Bluetooth и выполните сопряжение в настройках."
             selected != null -> "Адаптер выбран. Выполните проверку связи."
+            manualSelection -> "Ранее выбранный адаптер недоступен. Выберите его вручную или запустите автопоиск."
             else -> "Выберите диагностический адаптер вручную."
         }
     }
@@ -474,10 +479,12 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         val s=ownedLink
         when(s.phase){
             MiniSppPhase.CONNECTING -> {
+                savedAdapter=MiniAdapterKind.AUTOCOM
                 selected=s.device;busy=true;sppOpened=false;status=s.message
                 if(benchState.phase!=MiniBenchPhase.RUNNING)benchState=benchState.begin()
             }
             MiniSppPhase.CONNECTED -> {
+                savedAdapter=MiniAdapterKind.AUTOCOM
                 selected=s.device;busy=false;sppOpened=true;status=s.message;lastReport=s.message
                 if(benchState.phase!=MiniBenchPhase.RUNNING)benchState=benchState.begin()
                 benchState=benchState.complete(benchState.epoch,MiniAdapterKind.AUTOCOM,MiniBenchResult(MiniBenchOutcome.SPP_CONNECTED,s.message))
@@ -485,7 +492,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 if(tab==MiniMobileTab.DIAGNOSTICS&&step==MiniMobileStep.ADAPTER){diagnosticArea=MiniDiagnosticArea.GENERAL;step=MiniMobileStep.VEHICLE}
             }
             MiniSppPhase.FAILED -> {
-                selected=s.device;manualSelection=true
+                selected=s.device;manualSelection=true;savedAddress=runCatching{s.device?.address}.getOrNull()
                 busy=false;sppOpened=false;status=s.message;lastReport=s.message
                 if(benchState.phase!=MiniBenchPhase.RUNNING)benchState=benchState.begin()
                 benchState=benchState.complete(benchState.epoch,MiniAdapterKind.AUTOCOM,MiniBenchResult(MiniBenchOutcome.FAILED,s.message))
@@ -599,9 +606,9 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                     adapterPicker=false
                     if(adapterKind!=option){
                         MiniSppSessionOwner.stop(context,"ADAPTER_CHANGED");probe.stop("ADAPTER_CHANGED");journalCount=journal.count();reconnect=MiniReconnectPolicy();sppOpened=false;selected=null;devices=emptyList()
-                        manualSelection=false;manualPicker=false;status="Соединение не проверено"
+                        manualSelection=false;savedAddress=null;manualPicker=false;status="Соединение не проверено"
                         ownBenchOpen=false;benchOpen=false;listenConfirm=false;metadataConfirm=false;identityConfirm=false
-                        benchState=benchState.select(option)
+                        savedAdapter=option;benchState=benchState.select(option)
                     }
                 },enabled=!busy,modifier=Modifier.fillMaxWidth()){
                     Column(Modifier.fillMaxWidth().padding(vertical=6.dp),verticalArrangement=Arrangement.spacedBy(4.dp)){
@@ -621,7 +628,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 val known=CdpAdapterDiscovery.hint(name)!=CdpFamilyHint.UNKNOWN
                 OutlinedButton(onClick={
                     if(sppOpened)disconnectLink("ADAPTER_CHANGED")
-                    manualSelection=true;selected=device;reconnect=MiniReconnectPolicy()
+                    manualSelection=true;selected=device;savedAddress=runCatching{device.address}.getOrNull();reconnect=MiniReconnectPolicy()
                     benchState=benchState.select(MiniAdapterKind.AUTOCOM);status="Адаптер выбран";lastReport="";manualPicker=false
                 },enabled=!busy&&allowed(),modifier=Modifier.fillMaxWidth()){
                     Column(Modifier.fillMaxWidth()){
@@ -743,7 +750,6 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                     step=MiniMobileStep.ADAPTER
                     diagnosticArea=MiniDiagnosticArea.GENERAL
                     if(adapterKind==MiniAdapterKind.AUTOCOM && !sppOpened){
-                        manualSelection=false
                         refresh()
                     }
                 },
@@ -800,7 +806,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                             Button(onClick={runCatching{settings.launch(Intent(Settings.ACTION_BLUETOOTH_SETTINGS))}.onFailure{status="Не удалось открыть настройки Bluetooth"}},modifier=Modifier.fillMaxWidth()){Text("Настроить Bluetooth")}
                         }
                         if(!sppOpened)Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)){
-                             OutlinedButton(onClick={manualSelection=false;refresh()},enabled=!journalExporting&&!sppOpened,modifier=Modifier.weight(1f)){Text("Автопоиск")}
+                             OutlinedButton(onClick={manualSelection=false;savedAddress=null;refresh()},enabled=!journalExporting&&!sppOpened,modifier=Modifier.weight(1f)){Text("Автопоиск")}
                             OutlinedButton(onClick={reconnect=MiniReconnectPolicy();manualPicker=true},enabled=allowed()&&devices.isNotEmpty()&&!journalExporting,modifier=Modifier.weight(1f)){Text("Вручную")}
                         }
                     }
