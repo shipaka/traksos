@@ -24,7 +24,7 @@ CREATE INDEX planned_order_schedules_activation_idx ON planned_order_schedules(a
 -- intermediate insert order. The reservation's exclusion constraint remains
 -- the single hard guard against overlapping confirmed capacity.
 CREATE FUNCTION planned_order_schedule_matches(p_order_id uuid) RETURNS boolean
-LANGUAGE sql STABLE AS $
+LANGUAGE sql STABLE AS $$
   SELECT EXISTS (
     SELECT 1 FROM orders o
     JOIN planned_order_schedules s ON s.order_id=o.id
@@ -65,10 +65,10 @@ LANGUAGE sql STABLE AS $
       AND o.dispatch_started_at IS NULL AND o.accepted_at IS NULL
       AND NOT EXISTS (SELECT 1 FROM order_dispatch d WHERE d.order_id=o.id)
   );
-$;
+$$;
 
 CREATE FUNCTION check_planned_order_schedule(p_order_id uuid) RETURNS void
-LANGUAGE plpgsql AS $
+LANGUAGE plpgsql AS $$
 BEGIN
   IF EXISTS (SELECT 1 FROM orders WHERE id=p_order_id AND status='scheduled')
     AND NOT planned_order_schedule_matches(p_order_id) THEN
