@@ -226,7 +226,7 @@ internal object MercedesLegacyReference {
 9744|Цилиндр 8: предел коррекции холостого хода
 9745|Цилиндр 8: предел индивидуальной коррекции
 """) +
-        rows(BulletinFamily.MB_LEGACY_FR,"https://procarmanuals.com/mercedes-benz-actros-atego-axor-fr-fault-codes-dtc/", """
+        rows(BulletinFamily.MB_LEGACY_FR,"https://truckmanualshub.com/mercedes-trucks-fr-fault-codes-list/", """
 0110|CAN: сообщение ABS отсутствует или некорректно
 0111|GS: недостоверные данные
 0113|CAN: сообщение ретардера RS отсутствует или некорректно
@@ -302,7 +302,7 @@ internal object MercedesLegacyReference {
 7071|Адаптация передаточного числа делителя: ошибка
 7073|Адаптация датчика хода сцепления: ошибка
 """) +
-        rows(BulletinFamily.MB_LEGACY_PSM,"https://procarmanuals.com/mercedes-benz-actros-atego-axor-fr-fault-codes-dtc/", """
+        rows(BulletinFamily.MB_LEGACY_PSM,"https://procarmanuals.com/mercedes-trucks-psm-fault-codes/", """
 0160|CAN автомобиля: нарушение связи
 0161 0165|CAN ABS/BS: нарушение связи
 0162 0163 0168|CAN FR: нарушение связи
@@ -323,7 +323,7 @@ internal object MercedesLegacyReference {
 1201|Клемма 15: низкое напряжение
 1210|Клемма 15: обрыв
 """) +
-        rows(BulletinFamily.MB_LEGACY_BS,"https://truckmanualshub.com/mercedes-trucks-bs-fault-codes-list/", """
+        rows(BulletinFamily.MB_LEGACY_BS,"https://procarmanuals.com/mercedes-trucks-bs-fault-codes-list", """
 0160|CAN автомобиля: нарушение связи
 0162|CAN тахографа: сигнал скорости неисправен
 0163|CAN автомобиля: обрыв или КЗ

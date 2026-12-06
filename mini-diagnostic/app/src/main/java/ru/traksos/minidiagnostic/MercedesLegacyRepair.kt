@@ -6,12 +6,13 @@ import java.util.Locale
 internal object MercedesLegacyRepair {
     private const val WIS="https://service-info-int.mercedes-benz-trucks.com/eu/en/prd-xwis.html"
     fun reference(row:TruckBulletinCode):MiniRepairReference? {
-        if(!row.family.name.startsWith("MB_LEGACY_"))return null
+        if(!row.family.name.startsWith("MB_LEGACY_") && !row.family.name.startsWith("MB_MP4_"))return null
         val d=row.description.lowercase(Locale.ROOT)
         val code=row.code
         val subject=row.description.substringBefore(":")
         val mr=row.family==BulletinFamily.MB_LEGACY_MR
-        val bs=row.family==BulletinFamily.MB_LEGACY_BS
+        val bs=row.family==BulletinFamily.MB_LEGACY_BS || row.family==BulletinFamily.MB_MP4_EBS
+        val nr=row.family==BulletinFamily.MB_LEGACY_NR || row.family==BulletinFamily.MB_MP4_CLCS
         fun has(vararg terms:String)=terms.any { d.contains(it) }
         val checks=mutableListOf("Сохранить код, статус, сопутствующие ошибки, VIN, тип и номер блока. Подтвердить применимость таблицы в Truck WIS.")
         val measurements=mutableListOf<String>()
@@ -33,6 +34,18 @@ internal object MercedesLegacyRepair {
                 checks += "Установить тип датчика (индуктивный или активный) по номеру детали. При нарушении синхронизации сравнить обе осциллограммы с эталоном двигателя и проверить механические фазы."
                 measurements += "Обороты при прокрутке, наличие импульсов, фазовое соотношение CKP/CMP; напряжение/сопротивление только по типу датчика."
                 "Датчики частоты/фазы двигателя; точное место по OM"
+            }
+            nr && has("высоты","подъема","опускания","наполнения","давления") -> {
+                checks += "Зафиксировать автомобиль на рассчитанных опорах, не находиться под кузовом при управлении пневмоподвеской. Осмотреть тягу датчика высоты, крепление, разъёмы и пневмолинии указанной оси."
+                checks += "Сопоставить высоту рамы и значения каналов при одинаковой нагрузке; проверить фактическое давление только по безопасной процедуре изготовителя. Не калибровать наугад."
+                measurements += "Высота по контрольным точкам, давление, сигнал/сопротивление датчика — по VIN, исполнению оси и номеру детали."
+                subject
+            }
+            row.family==BulletinFamily.MB_MP4_MCM && code=="35040E" -> {
+                checks += "Сохранить связанные ошибки давления топлива и условия появления. Проверить низконапорную подачу, фильтры, наличие воздуха и внешних утечек."
+                checks += "Специалисту сравнить заданное и фактическое давление при штатной диагностике. Не ослаблять трубки высокого давления, не подавать питание на дозирующий клапан напрямую."
+                measurements += "Давление подачи и рампы: заводская норма конкретного двигателя OM и режима."
+                "Топливная система высокого давления"
             }
             has("скорости колеса") -> {
                 checks += "Идентифицировать указанный угол автомобиля по схеме BS. Осмотреть кабель у ступицы и подвески, разъёмы, крепление датчика, импульсное кольцо и люфт."
@@ -92,6 +105,7 @@ internal object MercedesLegacyRepair {
             }
         }
         if(has("обрыв","кз")) checks += "На обесточенной, изолированной цепи по подтверждённым контактам проверить целостность, межпроводное замыкание и замыкание на массу/питание; отключить ЭБУ и компонент по руководству."
+        if(nr) checks += "Пневмоподвеска: не работать под неподпёртой рамой и не разъединять магистрали под давлением."
         if(bs) checks += "Тормозная система: закрепить автомобиль; ремонт, проверки давления и исполнительных механизмов только квалифицированным специалистом. Не эксплуатировать автомобиль при опасном нарушении торможения."
         val wiring="Нужна VIN-специфичная схема: номер разъёма, вид со стороны контактов, номера пинов, цвет/сечение, тип сигнала. В этой записи нет подтверждённой распиновки; не подавать питание на неизвестные контакты."
         return MiniRepairReference(row.family.title+". "+row.family.scope+" Ориентировочная процедура, не заводская карта.",location,checks,measurements,wiring,

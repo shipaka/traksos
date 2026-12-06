@@ -14,6 +14,9 @@ object TruckReferenceExport {
                 BulletinFamily.DAF_XF105_AUTOCOM_VIC3 -> "observed_autocom_report_code"
                 BulletinFamily.MAN_EDC7_SPN_PARTIAL -> "spn_component_only"
                 BulletinFamily.MAN_EDC7_INJECTOR_PAIRS -> "manufacturer_spn_fmi"
+                BulletinFamily.MB_MP4_MCM, BulletinFamily.MB_MP4_ACM, BulletinFamily.MB_MP4_EBS,
+                BulletinFamily.MB_MP4_CGW, BulletinFamily.MB_MP4_CLCS -> "manufacturer_display_hex"
+                BulletinFamily.MB_LEGACY_NR,
                 BulletinFamily.MB_LEGACY_MR, BulletinFamily.MB_LEGACY_FR,
                 BulletinFamily.MB_LEGACY_PSM, BulletinFamily.MB_LEGACY_BS -> "manufacturer_display_code"
                 BulletinFamily.MAN_FFR_DISPLAY_TYPE -> "manufacturer_display_code"
