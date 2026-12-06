@@ -77,4 +77,11 @@ class MiniWorkspaceRecoveryTest {
         }
         assertEquals(MiniMobileStep.ADAPTER,MiniWorkspacePreferences.restoredStep(MiniMobileStep.ADAPTER,false))
     }
+    @Test fun savedManualDeviceRequiresUniqueCurrentPairing(){
+        val paired=listOf("00:11:22:33:44:55","00:11:22:33:44:66",null)
+        assertEquals(1,MiniWorkspacePreferences.manualDeviceIndex("00:11:22:33:44:66",paired))
+        assertNull(MiniWorkspacePreferences.manualDeviceIndex("00:11:22:33:44:77",paired))
+        assertNull(MiniWorkspacePreferences.manualDeviceIndex(null,paired))
+        assertNull(MiniWorkspacePreferences.manualDeviceIndex(paired[0],listOf(paired[0],paired[0])))
+    }
 }
