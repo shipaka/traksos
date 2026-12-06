@@ -3,6 +3,11 @@ package ru.traksos.minidiagnostic
 import java.util.Locale
 
 enum class BulletinFamily(val title: String, val scope: String) {
+    VOLVO_MID146_GROUP87_NA("Volvo MID 146 — климат Group 87","Volvo VN/VHD Version 2, CU-BAS/MCC/ECC; текстовая копия руководства, стр. 9–46. Оригинальные рисунки не проверены. Не универсальный FH/FM."),
+    VOLVO_MID185_APM_SECONDARY("Volvo MID 185 — APM, вторичная таблица","Вторичный справочник; ревизия APM не указана. Сверить заводские процедуры по VIN, особенно тормозное давление и цепи клапанов."),
+    VOLVO_MID163_IMMO_SECONDARY("Volvo MID 163 — иммобилайзер, вторичная таблица","Ревизия неизвестна. Только диагностика неисправности, восстановление доступа через авторизованный сервис."),
+    VOLVO_MID220_TACHO_SECONDARY("Volvo MID 220 — тахограф, вторичная таблица","Ревизия и изготовитель тахографа неизвестны; не универсальная таблица VDO/Stoneridge. Не изменять учётные записи, пломбы или настройки."),
+    VOLVO_MID249_BBM_SECONDARY("Volvo MID 249 — BBM, вторичная таблица","Ревизия и конфигурация надстройки не указаны. Подтвердить схему и штатные блокировки, не универсальная распиновка."),
     VOLVO_MID140_GROUP28_NA("Volvo MID 140 — Group 28 NA, приборы","Volvo Trucks North America, визуально сверены печатные страницы 7–10. Панель 12 В; не переносить на FH/FM 24 В."),
     VOLVO_MID144_FH_SECONDARY("Volvo FH MID 144 — VECU, вторичная таблица","Ревизия FH не указана; не переносить распиновку и пороги на VECU NA 2007 или другие поколения."),
     VOLVO_MID216_LAMPS_SECONDARY("Volvo MID 216 — лампы и LCM, вторичная таблица","Ревизия LCM не указана; пороги контроля нагрузки не применимы универсально к LED и североамериканскому SLCM 12 В."),
@@ -644,7 +649,7 @@ object TruckBulletinCatalog {
         TruckBulletinCode(BulletinFamily.MB_LEGACY_GS,"4442","Ход сцепления: КЗ на плюс","https://procarmanuals.com/mercedes-actros-gs-fault-codes"),
         TruckBulletinCode(BulletinFamily.MB_LEGACY_GS,"4443","Ход сцепления: сбой датчика","https://procarmanuals.com/mercedes-actros-gs-fault-codes"),
         TruckBulletinCode(BulletinFamily.MB_LEGACY_GS,"4444","Ход сцепления: вне допуска","https://procarmanuals.com/mercedes-actros-gs-fault-codes")
-    ) + VolvoServiceRepair.entries + VolvoLegacyEngineReference.entries + Volvo2008EngineReference.entries + VolvoMid136Reference.entries + VolvoEcsLightingReference.entries + VolvoCabRetarderReference.entries + CumminsAllisonReference.bulletinEntries + DafLegacyZfReference.entries + ManDafBodyBrakeReference.entries + ManZbrDafDmciReference.entries + ManEdcFfrReference.entries + IvecoRenaultReference.entries + DongfengCumminsChinaIvReference.entries + WeichaiReferenceExpansion.entries + ChineseExtendedDtcReference.entries + ChineseYuchaiEcasFastReference.entries + ChineseShacmanBrakeReference.entries + ChineseShacmanElectronicsReference.entries + WabcoAirRadarReference.entries + VolvoVecuReference.entries + VolvoDafAutocomReference.entries + IsuzuNReference.entries + JapaneseDensoReferenceR2.entries
+    ) + VolvoServiceRepair.entries + VolvoLegacyEngineReference.entries + Volvo2008EngineReference.entries + VolvoMid136Reference.entries + VolvoEcsLightingReference.entries + VolvoCabRetarderReference.entries + VolvoAuxiliaryReference.entries + CumminsAllisonReference.bulletinEntries + DafLegacyZfReference.entries + ManDafBodyBrakeReference.entries + ManZbrDafDmciReference.entries + ManEdcFfrReference.entries + IvecoRenaultReference.entries + DongfengCumminsChinaIvReference.entries + WeichaiReferenceExpansion.entries + ChineseExtendedDtcReference.entries + ChineseYuchaiEcasFastReference.entries + ChineseShacmanBrakeReference.entries + ChineseShacmanElectronicsReference.entries + WabcoAirRadarReference.entries + VolvoVecuReference.entries + VolvoDafAutocomReference.entries + IsuzuNReference.entries + JapaneseDensoReferenceR2.entries
     init { require(entries.distinctBy{it.family to it.code}.size==entries.size) }
     // Preserve all code components. No conversion of P-code suffixes or MID/PID to SPN.
     fun lookup(family: BulletinFamily,input: String): TruckBulletinCode? {
