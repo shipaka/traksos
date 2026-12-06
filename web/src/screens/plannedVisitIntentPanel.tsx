@@ -3,51 +3,34 @@ import {get,post} from '../api.ts';
 import {SERVICES} from '../dict.ts';
 import {Loading} from '../ui.tsx';
 import {usePrivateRead} from './privateRead20261124.ts';
+import {checkDecision,checkPage,checkReceipt,checkVehicles,labels,supported,utc,type Filter,type Item,type Page,type Vehicle} from './plannedVisitIntentValidation.ts';
 
 const root='/api/planned-visits/intents';
-type Status='awaiting_owner'|'owner_allowed'|'rejected';
-type Filter='all'|Status;
-type Vehicle={id:string;brand:string;model:string|null;plate?:string|null};
-type Item={id:string;vehicle_id:string;brand:string;model:string|null;service:string;starts_at:string;ends_at:string;version:number;status:Status;submitted_by_me:boolean;requested_start_passed:boolean};
-type Page={kind:'planned_intents';page:number;pageSize:number;hasMore:boolean;items:Item[]};
-type Receipt={kind:'planned_intent';id:string;status:Status;version:number};
-const labels:Record<Status,string>={awaiting_owner:'Ожидает решения владельца',owner_allowed:'Разрешено планирование — не бронь',rejected:'Отклонено владельцем'};
-const supported=['electric','diag','air','autonomy','tyre','hydraulics','tow'];
 const fmt=new Intl.DateTimeFormat('ru-RU',{timeZone:'Europe/Moscow',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
-function utc(value:string){
-  if(!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value))return null;
-  const n=Date.parse(value+':00+03:00');
-  return Number.isFinite(n)&&new Date(n+10800000).toISOString().slice(0,16)===value?new Date(n).toISOString():null;
+type Decision={id:string;version:number;allow:boolean};
+export function PlannedVisitIntentPanel(props:{userId:string;owner:boolean}){
+  return <ScopedPanel key={props.userId+':'+String(props.owner)} {...props}/>;
 }
-function checkReceipt(value:Receipt){
-  if(value?.kind!=='planned_intent'||typeof value.id!=='string'||!Number.isSafeInteger(value.version)||value.version<1||!Object.prototype.hasOwnProperty.call(labels,value.status))
-    throw Error('Ответ не подтверждён. Повторите тот же запрос.');
-  return value;
-}
-function checkPage(value:Page,page:number){
-  if(value?.kind!=='planned_intents'||value.page!==page||value.pageSize!==30||typeof value.hasMore!=='boolean'||!Array.isArray(value.items)||value.items.length>30||
-    value.items.some(x=>!Object.prototype.hasOwnProperty.call(labels,x.status)||typeof x.id!=='string'||!Number.isSafeInteger(x.version)||!Number.isFinite(Date.parse(x.starts_at))||!Number.isFinite(Date.parse(x.ends_at))))
-    throw Error('Не удалось проверить список плановых обращений');
-  return value;
-}
-export function PlannedVisitIntentPanel({userId,owner}:{userId:string;owner:boolean}){
+function ScopedPanel({userId,owner}:{userId:string;owner:boolean}){
   const [filter,setFilter]=useState<Filter>('all'),[page,setPage]=useState(1);
-  const cars=usePrivateRead<Vehicle[]>(()=>get('/api/vehicles'),'planned-cars:'+userId);
-  const list=usePrivateRead<Page>(async()=>checkPage(await get<Page>(root+'?status='+filter+'&page='+page),page),'planned:'+userId+':'+filter+':'+page);
+  const cars=usePrivateRead<Vehicle[]>(async()=>checkVehicles(await get('/api/vehicles')),'planned-cars:'+userId);
+  const list=usePrivateRead<Page>(async()=>checkPage(await get<Page>(root+'?status='+filter+'&page='+page),page,filter),'planned:'+userId+':'+filter+':'+page);
   const [vehicle,setVehicle]=useState(''),[service,setService]=useState('diag'),[start,setStart]=useState(''),[end,setEnd]=useState('');
   const [busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('');
   const [pending,setPending]=useState(false);
+  const [decision,setDecision]=useState<Decision|null>(null);
+  const [online,setOnline]=useState(()=>navigator.onLine);
   const requestRef=useRef<{vehicleId:string;service:string;startsAt:string;endsAt:string;requestKey:string}|null>(null);
   const lock=useRef(false),alive=useRef(true);
-  useEffect(()=>{alive.current=true;return()=>{alive.current=false};},[]);
+  useEffect(()=>{alive.current=true;const sync=()=>setOnline(navigator.onLine);window.addEventListener('online',sync);window.addEventListener('offline',sync);sync();return()=>{alive.current=false;window.removeEventListener('online',sync);window.removeEventListener('offline',sync);};},[]);
   const startUtc=utc(start),endUtc=utc(end);
   const valid=!!vehicle&&!!cars.data?.some(x=>x.id===vehicle)&&!!startUtc&&!!endUtc&&
     Date.parse(startUtc)>Date.now()&&Date.parse(endUtc)>Date.parse(startUtc)&&Date.parse(endUtc)-Date.parse(startUtc)<=48*3600000;
   async function send(){
-    if(lock.current||!navigator.onLine||(!requestRef.current&&(!valid||!startUtc||!endUtc)))return;
+    if(lock.current||decision||!navigator.onLine||(!requestRef.current&&(!valid||!startUtc||!endUtc)))return;
     if(!requestRef.current){
       if(!startUtc||!endUtc)return;
-      if(typeof crypto.randomUUID!=='function'){setError('Для безопасного повтора нужен современный браузер с защищённым соединением.');return;}
+      if(typeof globalThis.crypto?.randomUUID!=='function'){setError('Для безопасного повтора нужен современный браузер с защищённым соединением.');return;}
       requestRef.current={vehicleId:vehicle,service,startsAt:startUtc,endsAt:endUtc,requestKey:crypto.randomUUID()};
     }
     lock.current=true;setBusy(true);setError('');setNotice('');setPending(true);
@@ -60,21 +43,23 @@ export function PlannedVisitIntentPanel({userId,owner}:{userId:string;owner:bool
     }catch(e){if(alive.current){setError(e instanceof Error?e.message:'Результат не подтверждён. Повторите тот же запрос.');await list.reload();}}
     finally{lock.current=false;if(alive.current)setBusy(false);}
   }
-  async function decide(item:Item,allow:boolean){
-    if(lock.current||pending||!owner||!navigator.onLine||item.status!=='awaiting_owner'||(allow&&item.requested_start_passed))return;
+  async function decide(item?:Item,allow?:boolean){
+    if(lock.current||pending||!owner||!navigator.onLine)return;
+    if(!decision&&(!item||typeof allow!=='boolean'||item.status!=='awaiting_owner'||(allow&&(item.requested_start_passed||Date.parse(item.starts_at)<=Date.now()))))return;
+    const exact=decision??{id:item!.id,version:item!.version,allow:allow!};
+    setDecision(exact);
     lock.current=true;setBusy(true);setError('');setNotice('');
     try{
-      const result=checkReceipt(await post(root+'/'+encodeURIComponent(item.id)+'/decision',{version:item.version,allow}));
-      if(result.id!==item.id||result.status!==(allow?'owner_allowed':'rejected')||result.version!==item.version+1)throw Error('Решение не подтверждено');
-      if(alive.current)setNotice(allow?'Разрешено планирование. Брони пока нет.':'Обращение отклонено.');
+      checkDecision(await post(root+'/'+encodeURIComponent(exact.id)+'/decision',{version:exact.version,allow:exact.allow}),exact);
+      if(alive.current){setDecision(null);setNotice(exact.allow?'Разрешено планирование. Брони пока нет.':'Обращение отклонено.');}
     }catch(e){if(alive.current)setError(e instanceof Error?e.message:'Решение не подтверждено');}
-    finally{if(alive.current){await list.reload();setBusy(false);}lock.current=false;}
+    finally{if(alive.current){await list.reload();if(alive.current)setBusy(false);}lock.current=false;}
   }
   return <section className="card stack" aria-label="Плановые обращения">
     <h2>Записаться на время</h2>
     <p className="note">Пилот предварительного планирования. Пока запрос доступен только клиенту и владельцу автопарка; специалисту не отправляется. Не является бронью или платной заявкой. Для срочной помощи используйте SOS.</p>
     <form className="stack" onSubmit={e=>{e.preventDefault();void send();}}>
-      <fieldset disabled={busy||pending} className="stack" style={{minWidth:0,border:0,padding:0,margin:0}}>
+      <fieldset disabled={busy||pending||!!decision} className="stack" style={{minWidth:0,border:0,padding:0,margin:0}}>
         <label className="stack">Машина<select className="field" required value={vehicle} onChange={e=>setVehicle(e.currentTarget.value)}>
           <option value="">Выберите машину из гаража</option>
           {(cars.data??[]).map(v=><option key={v.id} value={v.id}>{[v.brand,v.model,v.plate].filter(Boolean).join(' · ')}</option>)}
@@ -87,12 +72,14 @@ export function PlannedVisitIntentPanel({userId,owner}:{userId:string;owner:bool
         <label className="stack">Конец желаемого интервала (МСК)<input className="field" type="datetime-local" value={end} onChange={e=>setEnd(e.currentTarget.value)} required style={{minWidth:0,maxWidth:'100%'}}/></label>
         <p className="note">Укажите будущий интервал до 48 часов. Это желаемое окно, не подтверждённая длительность работ.</p>
       </fieldset>
-      <button className="btn" type="submit" disabled={busy||(!valid&&!pending)}>{pending?'Повторить тот же запрос':'Сохранить предварительное обращение'}</button>
+      <button className="btn" type="submit" disabled={busy||!online||!!decision||(!valid&&!pending)}>{pending?'Повторить тот же запрос':'Сохранить предварительное обращение'}</button>
       {pending&&!busy&&<p className="note">Результат предыдущего запроса не подтверждён. Повтор использует тот же ключ; не создавайте новый запрос, пока не проверите список.</p>}
     </form>
+    {!online&&<p role="status">Нет сети. Отправка станет доступна после восстановления соединения.</p>}
+    {decision&&!busy&&<div className="stack"><p className="note">Результат решения не подтверждён. Повтор отправит тот же вариант и версию обращения.</p><button className="btn" type="button" disabled={!online} onClick={()=>void decide()}>Повторить то же решение</button><button className="btn ghost small" type="button" onClick={()=>{setDecision(null);setError('Решение не подтверждено. Проверьте текущий статус перед новым действием.');void list.reload();}}>Проверить статус без повтора</button></div>}
     {notice&&<p role="status">{notice}</p>}{error&&<p role="alert">{error}</p>}
     <h3>Мои плановые обращения</h3>
-    <label className="stack">Статус<select className="field" value={filter} onChange={e=>{setFilter(e.currentTarget.value as Filter);setPage(1);}}>
+    <label className="stack">Статус<select className="field" value={filter} disabled={busy} onChange={e=>{setFilter(e.currentTarget.value as Filter);setPage(1);}}>
       <option value="all">Все</option>{Object.entries(labels).map(([v,label])=><option value={v} key={v}>{label}</option>)}
     </select></label>
     <button className="btn ghost small" type="button" disabled={busy} onClick={()=>void list.reload()}>Обновить список</button>
@@ -104,14 +91,14 @@ export function PlannedVisitIntentPanel({userId,owner}:{userId:string;owner:bool
         <span>{labels[item.status]}</span>
         {item.requested_start_passed&&<span className="note">Желаемое начало уже наступило</span>}
         {owner&&item.status==='awaiting_owner'&&<div className="row" style={{flexWrap:'wrap'}}>
-          <button type="button" className="btn" disabled={busy||pending||item.requested_start_passed} onClick={()=>void decide(item,true)}>Разрешить планирование</button>
-          <button type="button" className="btn ghost" disabled={busy||pending} onClick={()=>void decide(item,false)}>Отклонить</button>
+          <button type="button" className="btn" disabled={busy||pending||!!decision||!online||item.requested_start_passed} onClick={()=>void decide(item,true)}>Разрешить планирование</button>
+          <button type="button" className="btn ghost" disabled={busy||pending||!!decision||!online} onClick={()=>void decide(item,false)}>Отклонить</button>
         </div>}
       </article>)}
       <div className="row" style={{flexWrap:'wrap'}}>
         <button type="button" className="btn ghost small" disabled={busy||page===1} onClick={()=>setPage(p=>p-1)}>Назад</button>
         <span>Страница {page}</span>
-        <button type="button" className="btn ghost small" disabled={busy||!list.data.hasMore} onClick={()=>setPage(p=>p+1)}>Далее</button>
+        <button type="button" className="btn ghost small" disabled={busy||page>=10000||!list.data.hasMore} onClick={()=>setPage(p=>p+1)}>Далее</button>
       </div>
     </>}
   </section>;
