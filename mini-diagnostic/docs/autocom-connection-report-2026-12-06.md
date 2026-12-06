@@ -1,0 +1,3 @@
+# Autocom connection snapshot — 2026-12-06
+
+Reconcile the useful advisory device-type and SPP UUID-cache scope from #385, without restoring obsolete SPP probe code. Current owner phase, Bluetooth health, selection mode, last UI probe outcome, retry count and local journal count are exposed in a separate explicit snapshot under technical settings. The report renderer accepts enums and counters only; no free-form probe summaries, names, MAC, serial, raw UUID lists or packet data. Android cache is queried only after user action and permission check; no active discovery. Copy is manual. Historical outcome is distinct from current owner phase. Three regression tests added. CI and physical UI tests pending. No new vehicle commands or compatibility claims.
