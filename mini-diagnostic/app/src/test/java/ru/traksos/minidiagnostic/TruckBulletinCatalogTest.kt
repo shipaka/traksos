@@ -163,7 +163,7 @@ class TruckBulletinCatalogTest {
     @Test fun scaniaCoordinatorPreservesNamespaceAndScope() {
         val c=TruckBulletinCatalog
         val f=BulletinFamily.SCANIA_COO_LEGACY
-        assertEquals(39,c.entries.count{it.family==f})
+        assertEquals(46,c.entries.count{it.family==f})
         assertTrue(c.lookup(f,"COO 4")!!.description.contains("CAN"))
         assertTrue(c.lookup(f,"COO 27")!!.description.contains("5 минут"))
         assertTrue(c.lookup(f,"COO 41")!!.description.contains("заднего"))
