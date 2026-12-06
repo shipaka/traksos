@@ -386,7 +386,7 @@ export function createApp(d: Deps) {
   // Профиль ------------------------------------------------------------------
   r.get('/api/me', true, async (c: AuthedCtx) => {
     const profile=await profiles.me(c.user);
-    return {...profile,...(fleetStaffPilotEnabled?{fleetStaffPilotEnabled:true}:{}),...(platformStaffPilotEnabled?{platformStaffPilotEnabled:true}:{}),...(plannedVisitPilotEnabled&&c.user.roles.some(role=>role==='client'||role==='driver')?{plannedVisitPilotEnabled:true}:{})};
+    return {...profile,...(fleetStaffPilotEnabled?{fleetStaffPilotEnabled:true}:{}),...(platformStaffPilotEnabled?{platformStaffPilotEnabled:true}:{}),...(plannedVisitPilotEnabled&&c.user.roles.some(role=>role==='client'||role==='driver')?{plannedVisitPilotEnabled:true}:{}),...(plannedVisitPilotEnabled&&((c.user.roles.includes('client')&&!c.user.roles.includes('driver')&&!c.user.owner_id)||c.user.roles.some(role=>role==='master'||role==='tow'))?{plannedVisitNegotiationEnabled:true}:{})};
   });
   r.patch('/api/me', true, async (c: AuthedCtx) => {
     await profiles.updateMe(c.user.id, parse(z.object({
