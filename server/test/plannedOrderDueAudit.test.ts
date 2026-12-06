@@ -23,6 +23,7 @@ test('scheduled queue audit is opt-in and reports due rows without changing the 
     async function fixture(n:number,h:number){
       const time={startsAt:iso(h),endsAt:iso(h+1)};
       const intent=ok(await t.api('POST',intents,{vehicleId:car,service:'electric',requestKey:'due_audit_intent_00'+n,...time},owner.token));
+      ok(await t.api('POST',intents+'/'+intent.id+'/decision',{version:intent.version,allow:true},owner.token));
       const proposed=ok(await t.api('POST',root,{intentId:intent.id,performerId:master.id,requestKey:'due_audit_request_00'+n},owner.token));
       const path=root+'/'+proposed.id;
       const selected=ok(await t.api('POST',path+'/select',{version:1,...time},master.token));
