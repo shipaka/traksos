@@ -70,7 +70,7 @@ export function PlannedNegotiationPanel({userId,side,revision=0}:{userId:string;
   const [page,setPage]=useState(1),[busy,setBusy]=useState(false),[pending,setPending]=useState<Action|null>(null),[error,setError]=useState(''),[notice,setNotice]=useState('');
   const lock=useRef(false),alive=useRef(true),online=useOnline();
   useEffect(()=>{alive.current=true;return()=>{alive.current=false;};},[]);
-  const list=usePrivateRead(async()=>checkNegotiationPage(await get(root+'?page='+page+'&side='+side),page,side),'planned-negotiations:'+userId+':'+side+':'+page+':'+revision);
+  const list=usePrivateRead(async()=>checkNegotiationPage(await get(root+'?page='+page+'&side='+side),page,side),'planned-negotiations:'+userId+':'+side+':'+page+':'+revision,e=>e?.type==='reservation');
   async function send(action:Action){
     if(lock.current||!navigator.onLine)return;
     lock.current=true;setBusy(true);setPending(action);setError('');setNotice('');
