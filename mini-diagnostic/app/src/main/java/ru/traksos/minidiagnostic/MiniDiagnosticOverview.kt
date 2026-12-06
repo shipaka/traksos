@@ -26,21 +26,16 @@ internal fun miniDiagnosticAreaArt(item:MiniDiagnosticArea):String=when(item){
     MiniDiagnosticArea.PARAMETERS -> "DATA"
     MiniDiagnosticArea.REPORT -> "REPORT"
 }
+// Mode selection is a control, not a second gallery of illustrations.
 @Composable
 internal fun MiniDiagnosticAreas(selected:MiniDiagnosticArea,enabled:Boolean,onSelect:(MiniDiagnosticArea)->Unit){
     val columns=miniAdaptiveColumns()
     MiniDiagnosticArea.entries.chunked(columns).forEach{pair->
         Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min),horizontalArrangement=Arrangement.spacedBy(8.dp)){
             pair.forEach{item->
-                val active=item==selected
-                val art=miniDiagnosticAreaArt(item)
-                OutlinedCard(onClick={onSelect(item)},enabled=enabled,
-                    modifier=Modifier.weight(1f).fillMaxHeight(),
-                    border=androidx.compose.foundation.BorderStroke(if(active)2.dp else 1.dp,
-                        if(active)MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant)){
-                    MiniIllustratedTile(art,item.title,status=if(active)"Выбрано" else null,
-                        selected=active,compact=true)
-                }
+                FilterChip(selected=item==selected,onClick={onSelect(item)},enabled=enabled,
+                    modifier=Modifier.weight(1f).fillMaxHeight().heightIn(min=48.dp),
+                    label={Text(item.title,style=MaterialTheme.typography.labelLarge)})
             }
             if(columns==2&&pair.size==1)Spacer(Modifier.weight(1f))
         }
