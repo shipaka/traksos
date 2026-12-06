@@ -15,6 +15,7 @@ internal fun MiniModelWorkshopDialog(kind:VehicleKind,maker:String?,model:String
         MiniModelCoverageIndex.forTruck(maker,model) else null}
     var system by remember(initialSystem){mutableStateOf(initialSystem)}
     var showParameters by remember{mutableStateOf(false)}
+    var showAsam by remember{mutableStateOf(false)}
     var importParameters by remember{mutableStateOf(false)}
     var query by remember{mutableStateOf("")}
     var onlyLinked by remember{mutableStateOf(false)}
@@ -34,13 +35,25 @@ internal fun MiniModelWorkshopDialog(kind:VehicleKind,maker:String?,model:String
         when{
             currentRow!=null -> selected=null
             current!=null -> resetFamily()
+            showAsam -> showAsam=false
             showParameters -> showParameters=false
             else -> onClose()
         }
     }
-    MiniReferenceScreen(if(showParameters)"Параметры и источники" else if(currentRow!=null)"Карточка кода" else if(current!=null)current.title else "Техническая база модели",back){
+    MiniReferenceScreen(if(showAsam)"Mercedes ASAM · контакты" else if(showParameters)"Параметры и источники" else if(currentRow!=null)"Карточка кода" else if(current!=null)current.title else "Техническая база модели",back){
         Text(listOfNotNull(maker,model).joinToString(" · ").ifBlank{kind.title},style=MaterialTheme.typography.titleMedium)
-        if(showParameters){
+        if(showAsam){
+            Text(MercedesAsamReference.scope)
+            Text("Расположение: электронный отсек со стороны пассажира.")
+            Text(MercedesAsamReference.caution)
+            Text("WIS: "+MercedesAsamReference.source,style=MaterialTheme.typography.bodySmall)
+            Text("Расположение и функции: "+MercedesAsamReference.locationSource,style=MaterialTheme.typography.bodySmall)
+            MercedesAsamReference.pins.groupBy{it.connector}.forEach{(connector,pins)->
+                Text("A7 "+connector+" · "+pins.first().cavities+" контактов",style=MaterialTheme.typography.titleSmall)
+                pins.forEach{pin->Text(pin.pin.toString()+" — "+pin.purpose,style=MaterialTheme.typography.bodySmall)}
+                HorizontalDivider()
+            }
+        }else if(showParameters){
             Text("Система: "+system.title)
             Text("Стандартные параметры из сохранённой J1939-записи. Нормы, наличие на конкретном ЭБУ и связь через Autocom не установлены.")
             val rows=remember(system){MiniModelWorkshopIndex.parameters(system)}
@@ -100,6 +113,7 @@ internal fun MiniModelWorkshopDialog(kind:VehicleKind,maker:String?,model:String
                     Text("Документация изготовителя: "+ref.title)
                     Text(ref.url,style=MaterialTheme.typography.bodySmall)
                 }
+                if(MercedesAsamReference.candidate(maker,model))OutlinedButton(onClick={showAsam=true},modifier=Modifier.fillMaxWidth()){Text("ASAM поколение 5 · справочник контактов")}
                 MiniReferenceFamilyPicker(TruckSystem.entries,system,{it.title}){system=it;resetFamily()}
                 if(system!=TruckSystem.UNKNOWN)OutlinedButton(onClick={showParameters=true},modifier=Modifier.fillMaxWidth()){Text("Параметры выбранной системы")}
                 Row{Checkbox(onlyLinked,{onlyLinked=it;resetFamily()});Text("Только справочники, связанные с моделью")}
