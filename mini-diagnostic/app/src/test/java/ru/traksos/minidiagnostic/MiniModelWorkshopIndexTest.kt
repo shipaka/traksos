@@ -33,7 +33,7 @@ class MiniModelWorkshopIndexTest {
         assertFalse("bulletin:DAF_XF105_AUTOCOM_ENGINE" in MiniModelWorkshopIndex.modelLinked("DAF","XF"))
         assertTrue(MiniModelWorkshopIndex.modelLinked("Volvo","FL").isEmpty())
         assertTrue("bulletin:MB_LEGACY_GS" in MiniModelWorkshopIndex.modelLinked("Mercedes-Benz","Axor"))
-        assertEquals(setOf("bulletin:MB_WIS_TCM_2012","bulletin:MB_WIS_CPC_2012"),MiniModelWorkshopIndex.modelLinked("Mercedes-Benz","Arocs"))
+        assertEquals(setOf("bulletin:MB_WIS_TCM_2012","bulletin:MB_WIS_CPC_2012","bulletin:MB_WIS_EAPU_HALDEX_2020","bulletin:MB_WIS_EAPU_KNORR_2020"),MiniModelWorkshopIndex.modelLinked("Mercedes-Benz","Arocs"))
     }
     @Test fun parameterDecoderAvailabilityDoesNotInventValues(){
         val engine=MiniModelWorkshopIndex.parameters(TruckSystem.ENGINE)
