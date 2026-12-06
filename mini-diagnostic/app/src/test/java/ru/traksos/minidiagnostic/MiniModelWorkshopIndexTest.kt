@@ -21,6 +21,10 @@ class MiniModelWorkshopIndexTest {
         assertTrue(BulletinFamily.entries.all{MiniModelWorkshopIndex.systemFor("bulletin:"+it.name)!=null})
         assertTrue(TruckVendorFamily.entries.all{MiniModelWorkshopIndex.systemFor("vendor:"+it.name)!=null})
         assertEquals(TruckSystem.BRAKES,MiniModelWorkshopIndex.systemFor("bulletin:DAF_EBS2_DAVIE_XD"))
+        assertEquals(TruckSystem.TRANSMISSION,MiniModelWorkshopIndex.systemFor("vendor:EATON_ENDURANT_XD"))
+        val xd=MiniModelWorkshopIndex.bundled.single{it.key=="vendor:EATON_ENDURANT_XD"}
+        assertEquals(877,xd.rows.size)
+        assertEquals(TruckSystem.TRANSMISSION,xd.system)
         assertNull(MiniModelWorkshopIndex.systemFor("vendor:UNKNOWN"))
     }
     @Test fun modelSuggestionsOnlyUseExplicitScope(){
