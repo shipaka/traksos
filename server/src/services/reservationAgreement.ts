@@ -2,6 +2,8 @@ import type { Db, Queryable } from '../db/index.ts';
 import { bad, conflict, forbidden, notFound } from '../http/router.ts';
 import type { OrdersService } from './orders.ts';
 import type { SettingsService } from './settings.ts';
+import type { OffersService } from './offers.ts';
+import {plannedCheckoutBlockers} from '../domain/plannedCheckoutReadiness.ts';
 import { plannedEstimate, type PlannedEstimateSite, type PlannedEstimateSnapshot } from '../domain/plannedEstimate.ts';
 import {offerLimits} from '../domain/offers.ts';
 import {cappedPct} from '../domain/money.ts';
@@ -448,6 +450,32 @@ export class ReservationAgreement {
       await q.query('update planned_visit_scope_prices set reviewed_by=$2,reviewed_at=$3 where id=$1',[priceId,actor.id,this.now()]);
       await this.event(q,row,actor.id,'planned_price_reviewed',row.status,{priceId,version:expected});
       return {...view,reviewed:true};
+    },true);
+  }
+  /** Owner-only read-only checkpoint; never authorizes or reserves anything.
+   * Recheck exact price and scope, live ACL, buffered capacity, published
+   * terms and driver approval rules on the same connection. */
+  async plannedCheckoutReadiness(actor:Actor,id:string,expected:number,priceId:string,
+    settings:Pick<SettingsService,'plannedCheckoutSnapshot'>,
+    offers:Pick<OffersService,'plannedCheckoutTerms'>,orders:Pick<OrdersService,'fleetGate'>){
+    version(expected);identifier(priceId);
+    return this.locked(id,actor,'client',async(q,row)=>{
+      const all=await settings.plannedCheckoutSnapshot(q);
+      const ctx=await this.priceContext(q,row,expected,{all:async()=>all});
+      const stored=await q.one<{id:string;proposal:any;proposed_by:string;reviewed_by:string|null}>(
+        'select id,proposal,proposed_by,reviewed_by from planned_visit_scope_prices where id=$1 and scope_id=$2 for share',[priceId,ctx.scope.id]);
+      if(!stored)throw notFound('Предложение цены не найдено');
+      const view=await this.priceView(q,row,ctx,stored);
+      const intent=await this.intentFor(q,row.planned_intent_id!,row.client_id,row.performer_id);
+      const driverOrigin=intent.created_by!==row.client_id;
+      // Existing fleet policy measures the call-out amount, not the unknown
+      // full repair cost. The owner review of price is not financial approval.
+      const approvalReason=driverOrigin?await orders.fleetGate({id:intent.created_by,owner_id:row.client_id},intent.service,view.proposal.amount.callOut,q):null;
+      const terms=await offers.plannedCheckoutTerms(q,row.client_id,row.performer_id,this.now());
+      const blockers=plannedCheckoutBlockers({reviewed:view.reviewed,capacity:view.capacity,terms});
+      return {kind:'planned_checkout_readiness' as const,reservationId:id,version:expected,priceId,
+        blockers,driverOrigin,approvalReason,checkedAt:this.now().toISOString(),
+        canCreateOrder:false,bookingConfirmed:false,orderCreated:false,financialConsent:false,livePaymentReady:false};
     },true);
   }
   // Final client confirmation of EXACTLY the version selected by the master.
