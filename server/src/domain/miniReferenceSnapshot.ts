@@ -5,7 +5,7 @@ import { TextDecoder } from 'node:util';
 export const MINI_REFERENCE_MAX_BYTES = 32 * 1024 * 1024;
 const MAX_ROWS = 100000;
 const FORMATS = new Set([
-  'spn_fmi','literal','spn_component_only','manufacturer_spn_fmi','manufacturer_display_code',
+  'spn_fmi','literal','spn_component_only','manufacturer_spn_fmi','manufacturer_display_code','manufacturer_display_hex',
   'blink','observed_report_mid_code','observed_autocom_report_code','manufacturer_fc_spn_fmi','extended_dtc_spn_fmi',
   'manufacturer_dtc_spn_fmi','sid_fmi','internal_hex','display_alarm','heater_can_code','heater_lin_code',
   'display_reference','display_reference_partial','display_component_only','display_fault_type_only',
@@ -98,6 +98,7 @@ export function parseMiniReferenceSnapshot(raw: Uint8Array, expectedSha256?: str
     if(!FORMATS.has(format)) fail('unknown format');
     const code=bounded(obj.code,64,'code');
     if(code!==code.trim()) fail('noncanonical code');
+    if(format==='manufacturer_display_hex' && !/^[0-9A-F]{6}$/.test(code)) fail('invalid manufacturer display hex code');
     const row=Object.freeze({
       family,format,code,description:bounded(obj.description,8192,'description',true),
       source:sourceUrl(obj.source),scope:bounded(obj.scope,8192,'scope',true),
