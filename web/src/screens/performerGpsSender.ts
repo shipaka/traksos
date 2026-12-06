@@ -15,6 +15,7 @@ type SenderOptions = {
 export function createPerformerGpsSender(options:SenderOptions) {
   let stopped=false, state:GpsSenderState='wait', lastAttempt=-Infinity,
     lastSample=-Infinity, confirmedAt:number|null=null, pending:AbortController|null=null;
+  const startedAt=options.now();
   const alive=()=>!stopped&&options.isCurrent();
   function show(next:GpsSenderState) {
     if(!alive()||next===state)return;
@@ -36,10 +37,16 @@ export function createPerformerGpsSender(options:SenderOptions) {
   function tick(){
     if(state==='ok'&&confirmedAt!==null&&options.now()-confirmedAt>120_000)show('stale');
   }
+  // A stationary device need not trigger another watchPosition callback.
+  // Ask for a NEW fix only when no recent send attempt is outstanding.
+  function needsRefresh(){
+    const since=Number.isFinite(lastAttempt)?lastAttempt:startedAt;
+    return alive()&&!pending&&options.now()-since>=30_000;
+  }
   async function sample(point:DeviceSample){
     if(!alive())return;
     const now=options.now();
-    if(!validMapPoint(point)||!Number.isFinite(point.at)||point.at<=0||
+    if(!validMapPoint(point)||!Number.isSafeInteger(point.at)||point.at<=0||
       point.at>now+5_000||now-point.at>30_000){
       if(state!=='sending')show('stale');
       return;
@@ -65,7 +72,7 @@ export function createPerformerGpsSender(options:SenderOptions) {
       if(pending===request)pending=null;
     }
   }
-  return {sample,tick,unavailable,stop};
+  return {sample,tick,unavailable,needsRefresh,stop};
 }
 
 /** Restrict the single foreground watcher to an actual mobile worker's

@@ -39,7 +39,7 @@ test('network failure is visible and a fresh later fix can recover',async()=>{
 test('cached, future, malformed, duplicate and concurrent device samples are not sent',async()=>{
   const f=fixture();
   await f.sample({at:1_799_999_969_999});await f.sample({at:1_800_000_005_001});
-  await f.sample({lat:91});await f.sample({lng:NaN});
+  await f.sample({lat:91});await f.sample({lng:NaN});await f.sample({at:1_800_000_000_000.5});
   assert.equal(f.sends.length,0);
   const p=f.sample();await f.sample();f.advance(30000);await f.sample();
   assert.equal(f.sends.length,1);
@@ -74,4 +74,17 @@ test('foreground GPS scope requires real on-line worker and authorized workspace
     {routeSection:'preview'},{routeSection:'admin'},{routeSection:'privacy'}]){
     assert.equal(canSharePerformerGps({...base,...patch}),false,JSON.stringify(patch));
   }
+});
+
+
+test('stationary refresh asks for new fixes only after 30 seconds, without concurrent sends',async()=>{
+  const f=fixture();
+  assert.equal(f.sender.needsRefresh(),false);
+  f.advance(29999);assert.equal(f.sender.needsRefresh(),false);
+  f.advance(1);assert.equal(f.sender.needsRefresh(),true);
+  const sent=f.sample();assert.equal(f.sender.needsRefresh(),false);
+  f.advance(31000);assert.equal(f.sender.needsRefresh(),false);
+  f.sends[0].resolve({ok:true});await sent;
+  assert.equal(f.sender.needsRefresh(),true);
+  f.sender.stop();assert.equal(f.sender.needsRefresh(),false);
 });
