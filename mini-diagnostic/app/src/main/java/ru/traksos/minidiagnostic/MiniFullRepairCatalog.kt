@@ -18,6 +18,7 @@ internal object MiniFullRepairCatalog {
     fun bulletin(family:BulletinFamily,code:String):MiniRepairReference? {
         if(TruckReferenceExport.bulletinFormat(family)=="observed_autocom_report_code")return null
         val row=TruckBulletinCatalog.lookup(family,code)?:return null
+        MercedesSafetyServiceWisReference.repair(row)?.let { return it }
         MercedesCabWisReference.repair(row)?.let { return it }
         MercedesAuxWisReference.repair(row)?.let { return it }
         MercedesAcmEbsWisReference.repair(row)?.let { return it }
