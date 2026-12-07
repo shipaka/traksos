@@ -1,0 +1,1761 @@
+{
+  "schema": "research-staging-v1",
+  "date": "2026-12-07",
+  "scope": "Legacy C&E 2005 EC Governor and 2006-era CR; Japanese GIGA correction index",
+  "sources": {
+    "gov": {
+      "url": "https://djvu.online/file/chxJqZtT3LJ9T",
+      "scope": "C&E MY2005 6WF1-TC EC Governor 6E",
+      "review": "HTML contents text, not original pages"
+    },
+    "cr": {
+      "url": "https://www.scribd.com/document/582673569/1",
+      "scope": "C&E 6WF1/6WG1-TC Common Rail section 1A",
+      "review": "HTML text sections 1A-126–129, 1A-137–141, 1A-317–320; no original page images"
+    },
+    "crindex": {
+      "url": "https://www.scribd.com/document/1017836207/Isuzu-6wf1-and-6wg1",
+      "scope": "C&E MY2006 Common Rail",
+      "review": "HTML TOC OCR; inconsistent with detailed text page numbers; use chapter not OCR page anchors"
+    },
+    "bulletins": {
+      "url": "https://autocd.info/IsuzuWorkShopManuals/IsuzuJapan/IsuzuJ_2_GIGA_Bulletins.html",
+      "scope": "Japanese GIGA bulletin index",
+      "review": "Index metadata only, individual bulletin content not inspected"
+    },
+    "catalog": {
+      "url": "https://www.autocd.info/IsuzuWorkShopManuals/IsuzuJapan/IsuzuJ_2_GIGA_Workshop.html",
+      "scope": "Japanese GIGA manuals",
+      "review": "Index corroborates revised 305-314 listing L-284; not proof English manual incorporates it"
+    }
+  },
+  "publish": false,
+  "import": false,
+  "governor_pointers": [
+    {
+      "id": "gov05:10",
+      "scope": "C&E MY2005 6WF1-TC EC Governor 6E",
+      "code": "10",
+      "namespace": "OEM_numeric",
+      "section": "4-6",
+      "source": "gov",
+      "card": "rack",
+      "topic_ru": "Датчик положения рейки",
+      "verification": "TOC pointer, not production definition",
+      "publish": false
+    },
+    {
+      "id": "gov05:11",
+      "scope": "C&E MY2005 6WF1-TC EC Governor 6E",
+      "code": "11",
+      "namespace": "OEM_numeric",
+      "section": "4-10",
+      "source": "gov",
+      "card": "governor",
+      "topic_ru": "Сервосистема регулятора",
+      "verification": "TOC pointer, not production definition",
+      "publish": false
+    },
+    {
+      "id": "gov05:14",
+      "scope": "C&E MY2005 6WF1-TC EC Governor 6E",
+      "code": "14",
+      "namespace": "OEM_numeric",
+      "section": "4-16",
+      "source": "gov",
+      "card": "sync",
+      "topic_ru": "Резервный датчик N",
+      "verification": "TOC pointer, not production definition",
+      "publish": false
+    },
+    {
+      "id": "gov05:15",
+      "scope": "C&E MY2005 6WF1-TC EC Governor 6E",
+      "code": "15",
+      "namespace": "OEM_numeric",
+      "section": "4-24",
+      "source": "gov",
+      "card": "sync",
+      "topic_ru": "Датчик N-TDC",
+      "verification": "TOC pointer, not production definition",
+      "publish": false
+    },
+    {
+      "id": "gov05:211",
+      "scope": "C&E MY2005 6WF1-TC EC Governor 6E",
+      "code": "211",
+      "namespace": "OEM_numeric",
+      "section": "4-32",
+      "source": "gov",
+      "card": "temp",
+      "topic_ru": "Температура топлива",
+      "verification": "TOC pointer, not production definition",
+      "publish": false
+    },
+    {
+      "id": "gov05:22",
+      "scope": "C&E MY2005 6WF1-TC EC Governor 6E",
+      "code": "22",
+      "namespace": "OEM_numeric",
+      "section": "4-38",
+      "source": "gov",
+      "card": "temp",
+      "topic_ru": "Температура окружающего воздуха",
+      "verification": "TOC pointer, not production definition",
+      "publish": false
+    },
+    {
+      "id": "gov05:23",
+      "scope": "C&E MY2005 6WF1-TC EC Governor 6E",
+      "code": "23",
+      "namespace": "OEM_numeric",
+      "section": "4-44",
+      "source": "gov",
+      "card": "temp",
+      "topic_ru": "Температура охлаждающей жидкости",
+      "verification": "TOC pointer, not production definition",
+      "publish": false
+    },
+    {
+      "id": "gov05:24",
+      "scope": "C&E MY2005 6WF1-TC EC Governor 6E",
+      "code": "24",
+      "namespace": "OEM_numeric",
+      "section": "4-52",
+      "source": "gov",
+      "card": "pedal",
+      "topic_ru": "Положение педали",
+      "verification": "TOC pointer, not production definition",
+      "publish": false
+    },
+    {
+      "id": "gov05:241",
+      "scope": "C&E MY2005 6WF1-TC EC Governor 6E",
+      "code": "241",
+      "namespace": "OEM_numeric",
+      "section": "4-60",
+      "source": "gov",
+      "card": "pedal",
+      "topic_ru": "Выключатель педали, состояние OFF",
+      "verification": "TOC pointer, not production definition",
+      "publish": false
+    },
+    {
+      "id": "gov05:242",
+      "scope": "C&E MY2005 6WF1-TC EC Governor 6E",
+      "code": "242",
+      "namespace": "OEM_numeric",
+      "section": "4-66",
+      "source": "gov",
+      "card": "pedal",
+      "topic_ru": "Выключатель педали, состояние ON",
+      "verification": "TOC pointer, not production definition",
+      "publish": false
+    },
+    {
+      "id": "gov05:25",
+      "scope": "C&E MY2005 6WF1-TC EC Governor 6E",
+      "code": "25",
+      "namespace": "OEM_numeric",
+      "section": "4-72",
+      "source": "gov",
+      "card": "speed",
+      "topic_ru": "Сигнал скорости",
+      "verification": "TOC pointer, not production definition",
+      "publish": false
+    },
+    {
+      "id": "gov05:29",
+      "scope": "C&E MY2005 6WF1-TC EC Governor 6E",
+      "code": "29",
+      "namespace": "OEM_numeric",
+      "section": "4-80",
+      "source": "gov",
+      "card": "prestroke",
+      "topic_ru": "Сервопривод предварительного хода",
+      "verification": "TOC pointer, not production definition",
+      "publish": false
+    },
+    {
+      "id": "gov05:291",
+      "scope": "C&E MY2005 6WF1-TC EC Governor 6E",
+      "code": "291",
+      "namespace": "OEM_numeric",
+      "section": "4-88",
+      "source": "gov",
+      "card": "prestroke",
+      "topic_ru": "Датчик предварительного хода",
+      "verification": "TOC pointer, not production definition",
+      "publish": false
+    },
+    {
+      "id": "gov05:292",
+      "scope": "C&E MY2005 6WF1-TC EC Governor 6E",
+      "code": "292",
+      "namespace": "OEM_numeric",
+      "section": "4-94",
+      "source": "gov",
+      "card": "prestroke",
+      "topic_ru": "Обучение предварительного хода",
+      "verification": "TOC pointer, not production definition",
+      "publish": false
+    },
+    {
+      "id": "gov05:32",
+      "scope": "C&E MY2005 6WF1-TC EC Governor 6E",
+      "code": "32",
+      "namespace": "OEM_numeric",
+      "section": "4-100",
+      "source": "gov",
+      "card": "boost",
+      "topic_ru": "Датчик наддува",
+      "verification": "TOC pointer, not production definition",
+      "publish": false
+    },
+    {
+      "id": "gov05:33",
+      "scope": "C&E MY2005 6WF1-TC EC Governor 6E",
+      "code": "33",
+      "namespace": "OEM_numeric",
+      "section": "4-106",
+      "source": "gov",
+      "card": "ecu",
+      "topic_ru": "Оперативная память",
+      "verification": "TOC pointer, not production definition",
+      "publish": false
+    },
+    {
+      "id": "gov05:423",
+      "scope": "C&E MY2005 6WF1-TC EC Governor 6E",
+      "code": "423",
+      "namespace": "OEM_numeric",
+      "section": "4-108",
+      "source": "gov",
+      "card": "prestroke",
+      "topic_ru": "Питание предварительного хода",
+      "verification": "TOC pointer, not production definition",
+      "publish": false
+    },
+    {
+      "id": "gov05:518",
+      "scope": "C&E MY2005 6WF1-TC EC Governor 6E",
+      "code": "518",
+      "namespace": "OEM_numeric",
+      "section": "4-114",
+      "source": "gov",
+      "card": "ecu",
+      "topic_ru": "Конфигурационные данные EOL",
+      "verification": "TOC pointer, not production definition",
+      "publish": false
+    },
+    {
+      "id": "gov05:543",
+      "scope": "C&E MY2005 6WF1-TC EC Governor 6E",
+      "code": "543",
+      "namespace": "OEM_numeric",
+      "section": "4-116",
+      "source": "gov",
+      "card": "overspeed",
+      "topic_ru": "Превышение оборотов",
+      "verification": "TOC pointer, not production definition",
+      "publish": false
+    },
+    {
+      "id": "gov05:571",
+      "scope": "C&E MY2005 6WF1-TC EC Governor 6E",
+      "code": "571",
+      "namespace": "OEM_numeric",
+      "section": "4-118",
+      "source": "gov",
+      "card": "reverse",
+      "topic_ru": "Обратное вращение",
+      "verification": "TOC pointer, not production definition",
+      "publish": false
+    },
+    {
+      "id": "gov05:71",
+      "scope": "C&E MY2005 6WF1-TC EC Governor 6E",
+      "code": "71",
+      "namespace": "OEM_numeric",
+      "section": "4-120",
+      "source": "gov",
+      "card": "baro",
+      "topic_ru": "Атмосферное давление",
+      "verification": "TOC pointer, not production definition",
+      "publish": false
+    }
+  ],
+  "common_rail_pointers": [
+    {
+      "id": "cr06:P0014",
+      "scope": "C&E 6WF1/6WG1-TC CR section 1A",
+      "namespace": "OEM_P_legacy",
+      "code": "P0014",
+      "flash": 14,
+      "section": "1A-126",
+      "source": "cr",
+      "card": "sync",
+      "topic_ru": "CMP",
+      "verification": "HTML candidate, not confirmed production DTC",
+      "publish": false
+    },
+    {
+      "id": "cr06:P0015",
+      "scope": "C&E 6WF1/6WG1-TC CR section 1A",
+      "namespace": "OEM_P_legacy",
+      "code": "P0015",
+      "flash": 15,
+      "section": "1A-126",
+      "source": "cr",
+      "card": "sync",
+      "topic_ru": "CKP",
+      "verification": "HTML candidate, not confirmed production DTC",
+      "publish": false,
+      "hold": "В HTML повторно ошибочно указан рядом с P0115; сверять оригинальную страницу, не менять тему CKP."
+    },
+    {
+      "id": "cr06:P0022",
+      "scope": "C&E 6WF1/6WG1-TC CR section 1A",
+      "namespace": "OEM_P_legacy",
+      "code": "P0022",
+      "flash": 22,
+      "section": "1A-126",
+      "source": "cr",
+      "card": "temp",
+      "topic_ru": "Температура воздуха",
+      "verification": "HTML candidate, not confirmed production DTC",
+      "publish": false
+    },
+    {
+      "id": "cr06:P0023",
+      "scope": "C&E 6WF1/6WG1-TC CR section 1A",
+      "namespace": "OEM_P_legacy",
+      "code": "P0023",
+      "flash": 23,
+      "section": "1A-126",
+      "source": "cr",
+      "card": "temp",
+      "topic_ru": "Температура охлаждающей жидкости",
+      "verification": "HTML candidate, not confirmed production DTC",
+      "publish": false
+    },
+    {
+      "id": "cr06:P0024",
+      "scope": "C&E 6WF1/6WG1-TC CR section 1A",
+      "namespace": "OEM_P_legacy",
+      "code": "P0024",
+      "flash": 24,
+      "section": "1A-126",
+      "source": "cr",
+      "card": "pedal",
+      "topic_ru": "Положение акселератора",
+      "verification": "HTML candidate, not confirmed production DTC",
+      "publish": false
+    },
+    {
+      "id": "cr06:P0025",
+      "scope": "C&E 6WF1/6WG1-TC CR section 1A",
+      "namespace": "OEM_P_legacy",
+      "code": "P0025",
+      "flash": 25,
+      "section": "1A-126",
+      "source": "cr",
+      "card": "speed",
+      "topic_ru": "Скорость",
+      "verification": "HTML candidate, not confirmed production DTC",
+      "publish": false
+    },
+    {
+      "id": "cr06:P0032",
+      "scope": "C&E 6WF1/6WG1-TC CR section 1A",
+      "namespace": "OEM_P_legacy",
+      "code": "P0032",
+      "flash": 32,
+      "section": "1A-126",
+      "source": "cr",
+      "card": "boost",
+      "topic_ru": "Цепь наддува или избыточный наддув",
+      "verification": "HTML candidate, not confirmed production DTC",
+      "publish": false,
+      "hold": "Два сценария; текст смешивает давление и температуру наддува."
+    },
+    {
+      "id": "cr06:P0033",
+      "scope": "C&E 6WF1/6WG1-TC CR section 1A",
+      "namespace": "OEM_P_legacy",
+      "code": "P0033",
+      "flash": 33,
+      "section": "1A-126",
+      "source": "cr",
+      "card": "ecu",
+      "topic_ru": "Контроль процессора",
+      "verification": "HTML candidate, not confirmed production DTC",
+      "publish": false
+    },
+    {
+      "id": "cr06:P0035",
+      "scope": "C&E 6WF1/6WG1-TC CR section 1A",
+      "namespace": "OEM_P_legacy",
+      "code": "P0035",
+      "flash": 35,
+      "section": "1A-126",
+      "source": "cr",
+      "card": "power",
+      "topic_ru": "Зарядная цепь, значение требует сверки",
+      "verification": "HTML candidate, not confirmed production DTC",
+      "publish": false,
+      "hold": "Неоднозначный перевод charging; не считать автоматически неисправностью генератора."
+    },
+    {
+      "id": "cr06:P0042",
+      "scope": "C&E 6WF1/6WG1-TC CR section 1A",
+      "namespace": "OEM_P_legacy",
+      "code": "P0042",
+      "flash": 42,
+      "section": "1A-126",
+      "source": "cr",
+      "card": "boost",
+      "topic_ru": "Избыточный наддув",
+      "verification": "HTML candidate, not confirmed production DTC",
+      "publish": false
+    },
+    {
+      "id": "cr06:P0051",
+      "scope": "C&E 6WF1/6WG1-TC CR section 1A",
+      "namespace": "OEM_P_legacy",
+      "code": "P0051",
+      "flash": 51,
+      "section": "1A-126",
+      "source": "cr",
+      "card": "ecu",
+      "topic_ru": "Процессор",
+      "verification": "HTML candidate, not confirmed production DTC",
+      "publish": false
+    },
+    {
+      "id": "cr06:P0071",
+      "scope": "C&E 6WF1/6WG1-TC CR section 1A",
+      "namespace": "OEM_P_legacy",
+      "code": "P0071",
+      "flash": 71,
+      "section": "1A-127",
+      "source": "cr",
+      "card": "baro",
+      "topic_ru": "Атмосферное давление",
+      "verification": "HTML candidate, not confirmed production DTC",
+      "publish": false,
+      "hold": "Заголовок давление, описание температура; нужен оригинал."
+    },
+    {
+      "id": "cr06:P0072",
+      "scope": "C&E 6WF1/6WG1-TC CR section 1A",
+      "namespace": "OEM_P_legacy",
+      "code": "P0072",
+      "flash": 72,
+      "section": "1A-127",
+      "source": "cr",
+      "card": "sync",
+      "topic_ru": "Одновременный отказ CKP и CMP",
+      "verification": "HTML candidate, not confirmed production DTC",
+      "publish": false
+    },
+    {
+      "id": "cr06:P0115",
+      "scope": "C&E 6WF1/6WG1-TC CR section 1A",
+      "namespace": "OEM_P_legacy",
+      "code": "P0115",
+      "flash": 115,
+      "section": "1A-127",
+      "source": "cr",
+      "card": "rail",
+      "topic_ru": "Сигнал давления топлива не изменяется",
+      "verification": "HTML candidate, not confirmed production DTC",
+      "publish": false
+    },
+    {
+      "id": "cr06:P0118",
+      "scope": "C&E 6WF1/6WG1-TC CR section 1A",
+      "namespace": "OEM_P_legacy",
+      "code": "P0118",
+      "flash": 118,
+      "section": "1A-127",
+      "source": "cr",
+      "card": "rail",
+      "topic_ru": "Давление топлива, два уровня отказа",
+      "verification": "HTML candidate, not confirmed production DTC",
+      "publish": false,
+      "hold": "Два уровня, не публиковать порог и не применять обычный OBD P0118."
+    },
+    {
+      "id": "cr06:P0151",
+      "scope": "C&E 6WF1/6WG1-TC CR section 1A",
+      "namespace": "OEM_P_legacy",
+      "code": "P0151",
+      "flash": 151,
+      "section": "1A-127",
+      "source": "cr",
+      "card": "rail",
+      "topic_ru": "Избыточная подача давления",
+      "verification": "HTML candidate, not confirmed production DTC",
+      "publish": false,
+      "hold": "TOC OCR P0161 против таблицы P0151; уточнить оригинал."
+    },
+    {
+      "id": "cr06:P0158",
+      "scope": "C&E 6WF1/6WG1-TC CR section 1A",
+      "namespace": "OEM_P_legacy",
+      "code": "P0158",
+      "flash": 158,
+      "section": "1A-127",
+      "source": "cr",
+      "card": "injector",
+      "topic_ru": "Общая цепь форсунок 1",
+      "verification": "HTML candidate, not confirmed production DTC",
+      "publish": false
+    },
+    {
+      "id": "cr06:P0159",
+      "scope": "C&E 6WF1/6WG1-TC CR section 1A",
+      "namespace": "OEM_P_legacy",
+      "code": "P0159",
+      "flash": 159,
+      "section": "1A-127",
+      "source": "cr",
+      "card": "injector",
+      "topic_ru": "Общая цепь форсунок 2",
+      "verification": "HTML candidate, not confirmed production DTC",
+      "publish": false
+    },
+    {
+      "id": "cr06:P0211",
+      "scope": "C&E 6WF1/6WG1-TC CR section 1A",
+      "namespace": "OEM_P_legacy",
+      "code": "P0211",
+      "flash": 211,
+      "section": "1A-127",
+      "source": "cr",
+      "card": "temp",
+      "topic_ru": "Температура топлива, 6WG1",
+      "verification": "HTML candidate, not confirmed production DTC",
+      "publish": false,
+      "hold": "В таблице ограничен 6WG1; не переносить на 6WF1."
+    },
+    {
+      "id": "cr06:P0217",
+      "scope": "C&E 6WF1/6WG1-TC CR section 1A",
+      "namespace": "OEM_P_legacy",
+      "code": "P0217",
+      "flash": 217,
+      "section": "1A-127",
+      "source": "cr",
+      "card": "pcv",
+      "topic_ru": "Цепь PCV1",
+      "verification": "HTML candidate, not confirmed production DTC",
+      "publish": false
+    },
+    {
+      "id": "cr06:P0218",
+      "scope": "C&E 6WF1/6WG1-TC CR section 1A",
+      "namespace": "OEM_P_legacy",
+      "code": "P0218",
+      "flash": 218,
+      "section": "1A-127",
+      "source": "cr",
+      "card": "pcv",
+      "topic_ru": "Цепь PCV2",
+      "verification": "HTML candidate, not confirmed production DTC",
+      "publish": false
+    },
+    {
+      "id": "cr06:P0226",
+      "scope": "C&E 6WF1/6WG1-TC CR section 1A",
+      "namespace": "OEM_P_legacy",
+      "code": "P0226",
+      "flash": 226,
+      "section": "1A-127",
+      "source": "cr",
+      "card": "rail",
+      "topic_ru": "Недостаточная подача давления",
+      "verification": "HTML candidate, not confirmed production DTC",
+      "publish": false
+    },
+    {
+      "id": "cr06:P0227",
+      "scope": "C&E 6WF1/6WG1-TC CR section 1A",
+      "namespace": "OEM_P_legacy",
+      "code": "P0227",
+      "flash": 227,
+      "section": "1A-127",
+      "source": "cr",
+      "card": "rail",
+      "topic_ru": "Возможная потеря давления топлива",
+      "verification": "HTML candidate, not confirmed production DTC",
+      "publish": false
+    },
+    {
+      "id": "cr06:P0241",
+      "scope": "C&E 6WF1/6WG1-TC CR section 1A",
+      "namespace": "OEM_P_legacy",
+      "code": "P0241",
+      "flash": 241,
+      "section": "1A-127",
+      "source": "cr",
+      "card": "pedal",
+      "topic_ru": "Выключатель педали OFF",
+      "verification": "HTML candidate, not confirmed production DTC",
+      "publish": false,
+      "hold": "Есть в таблице, отдельная глава поиском не подтверждена."
+    },
+    {
+      "id": "cr06:P0242",
+      "scope": "C&E 6WF1/6WG1-TC CR section 1A",
+      "namespace": "OEM_P_legacy",
+      "code": "P0242",
+      "flash": 242,
+      "section": "1A-128",
+      "source": "cr",
+      "card": "pedal",
+      "topic_ru": "Выключатель педали ON",
+      "verification": "HTML candidate, not confirmed production DTC",
+      "publish": false
+    },
+    {
+      "id": "cr06:P0245",
+      "scope": "C&E 6WF1/6WG1-TC CR section 1A",
+      "namespace": "OEM_P_legacy",
+      "code": "P0245",
+      "flash": 245,
+      "section": "1A-128",
+      "source": "cr",
+      "card": "rail",
+      "topic_ru": "Датчик давления топлива",
+      "verification": "HTML candidate, not confirmed production DTC",
+      "publish": false
+    },
+    {
+      "id": "cr06:P0247",
+      "scope": "C&E 6WF1/6WG1-TC CR section 1A",
+      "namespace": "OEM_P_legacy",
+      "code": "P0247",
+      "flash": 247,
+      "section": "1A-128",
+      "source": "cr",
+      "card": "pcv",
+      "topic_ru": "Цепь PCV1",
+      "verification": "HTML candidate, not confirmed production DTC",
+      "publish": false
+    },
+    {
+      "id": "cr06:P0248",
+      "scope": "C&E 6WF1/6WG1-TC CR section 1A",
+      "namespace": "OEM_P_legacy",
+      "code": "P0248",
+      "flash": 248,
+      "section": "1A-128",
+      "source": "cr",
+      "card": "pcv",
+      "topic_ru": "Цепь PCV2",
+      "verification": "HTML candidate, not confirmed production DTC",
+      "publish": false
+    },
+    {
+      "id": "cr06:P0271",
+      "scope": "C&E 6WF1/6WG1-TC CR section 1A",
+      "namespace": "OEM_P_legacy",
+      "code": "P0271",
+      "flash": 271,
+      "section": "1A-128",
+      "source": "cr",
+      "card": "injector",
+      "topic_ru": "Цилиндр 1",
+      "verification": "HTML candidate, not confirmed production DTC",
+      "publish": false,
+      "hold": "Номер цилиндра отличается от номера TWV в тексте. Не применять распиновку по номеру канала."
+    },
+    {
+      "id": "cr06:P0272",
+      "scope": "C&E 6WF1/6WG1-TC CR section 1A",
+      "namespace": "OEM_P_legacy",
+      "code": "P0272",
+      "flash": 272,
+      "section": "1A-128",
+      "source": "cr",
+      "card": "injector",
+      "topic_ru": "Цилиндр 2",
+      "verification": "HTML candidate, not confirmed production DTC",
+      "publish": false,
+      "hold": "Номер цилиндра отличается от номера TWV в тексте. Не применять распиновку по номеру канала."
+    },
+    {
+      "id": "cr06:P0273",
+      "scope": "C&E 6WF1/6WG1-TC CR section 1A",
+      "namespace": "OEM_P_legacy",
+      "code": "P0273",
+      "flash": 273,
+      "section": "1A-128",
+      "source": "cr",
+      "card": "injector",
+      "topic_ru": "Цилиндр 3",
+      "verification": "HTML candidate, not confirmed production DTC",
+      "publish": false,
+      "hold": "Номер цилиндра отличается от номера TWV в тексте. Не применять распиновку по номеру канала."
+    },
+    {
+      "id": "cr06:P0274",
+      "scope": "C&E 6WF1/6WG1-TC CR section 1A",
+      "namespace": "OEM_P_legacy",
+      "code": "P0274",
+      "flash": 274,
+      "section": "1A-128",
+      "source": "cr",
+      "card": "injector",
+      "topic_ru": "Цилиндр 4",
+      "verification": "HTML candidate, not confirmed production DTC",
+      "publish": false,
+      "hold": "Номер цилиндра отличается от номера TWV в тексте. Не применять распиновку по номеру канала."
+    },
+    {
+      "id": "cr06:P0275",
+      "scope": "C&E 6WF1/6WG1-TC CR section 1A",
+      "namespace": "OEM_P_legacy",
+      "code": "P0275",
+      "flash": 275,
+      "section": "1A-128",
+      "source": "cr",
+      "card": "injector",
+      "topic_ru": "Цилиндр 5",
+      "verification": "HTML candidate, not confirmed production DTC",
+      "publish": false,
+      "hold": "Номер цилиндра отличается от номера TWV в тексте. Не применять распиновку по номеру канала."
+    },
+    {
+      "id": "cr06:P0276",
+      "scope": "C&E 6WF1/6WG1-TC CR section 1A",
+      "namespace": "OEM_P_legacy",
+      "code": "P0276",
+      "flash": 276,
+      "section": "1A-128",
+      "source": "cr",
+      "card": "injector",
+      "topic_ru": "Цилиндр 6",
+      "verification": "HTML candidate, not confirmed production DTC",
+      "publish": false,
+      "hold": "Номер цилиндра отличается от номера TWV в тексте. Не применять распиновку по номеру канала."
+    },
+    {
+      "id": "cr06:P0277",
+      "scope": "C&E 6WF1/6WG1-TC CR section 1A",
+      "namespace": "OEM_P_legacy",
+      "code": "P0277",
+      "flash": 277,
+      "section": "1A-128",
+      "source": "cr",
+      "card": "injector",
+      "topic_ru": "Общая цепь 1, обрыв",
+      "verification": "HTML candidate, not confirmed production DTC",
+      "publish": false,
+      "hold": "Номер цилиндра отличается от номера TWV в тексте. Не применять распиновку по номеру канала."
+    },
+    {
+      "id": "cr06:P0278",
+      "scope": "C&E 6WF1/6WG1-TC CR section 1A",
+      "namespace": "OEM_P_legacy",
+      "code": "P0278",
+      "flash": 278,
+      "section": "1A-128",
+      "source": "cr",
+      "card": "injector",
+      "topic_ru": "Общая цепь 2, обрыв",
+      "verification": "HTML candidate, not confirmed production DTC",
+      "publish": false,
+      "hold": "Номер цилиндра отличается от номера TWV в тексте. Не применять распиновку по номеру канала."
+    },
+    {
+      "id": "cr06:P0411",
+      "scope": "C&E 6WF1/6WG1-TC CR section 1A",
+      "namespace": "OEM_P_legacy",
+      "code": "P0411",
+      "flash": 411,
+      "section": "1A-128",
+      "source": "cr",
+      "card": "vgs",
+      "topic_ru": "Клапан VGS 1",
+      "verification": "HTML candidate, not confirmed production DTC",
+      "publish": false
+    },
+    {
+      "id": "cr06:P0412",
+      "scope": "C&E 6WF1/6WG1-TC CR section 1A",
+      "namespace": "OEM_P_legacy",
+      "code": "P0412",
+      "flash": 412,
+      "section": "1A-128",
+      "source": "cr",
+      "card": "vgs",
+      "topic_ru": "Клапан VGS 2",
+      "verification": "HTML candidate, not confirmed production DTC",
+      "publish": false
+    },
+    {
+      "id": "cr06:P0413",
+      "scope": "C&E 6WF1/6WG1-TC CR section 1A",
+      "namespace": "OEM_P_legacy",
+      "code": "P0413",
+      "flash": 413,
+      "section": "1A-128",
+      "source": "cr",
+      "card": "vgs",
+      "topic_ru": "Клапан VGS 3",
+      "verification": "HTML candidate, not confirmed production DTC",
+      "publish": false
+    },
+    {
+      "id": "cr06:P0416",
+      "scope": "C&E 6WF1/6WG1-TC CR section 1A",
+      "namespace": "OEM_P_legacy",
+      "code": "P0416",
+      "flash": 416,
+      "section": "1A-128",
+      "source": "cr",
+      "card": "power",
+      "topic_ru": "Главное реле",
+      "verification": "HTML candidate, not confirmed production DTC",
+      "publish": false
+    },
+    {
+      "id": "cr06:P0418",
+      "scope": "C&E 6WF1/6WG1-TC CR section 1A",
+      "namespace": "OEM_P_legacy",
+      "code": "P0418",
+      "flash": 418,
+      "section": "1A-128",
+      "source": "cr",
+      "card": "vgs",
+      "topic_ru": "Реле VGS",
+      "verification": "HTML candidate, not confirmed production DTC",
+      "publish": false
+    },
+    {
+      "id": "cr06:P0421",
+      "scope": "C&E 6WF1/6WG1-TC CR section 1A",
+      "namespace": "OEM_P_legacy",
+      "code": "P0421",
+      "flash": 421,
+      "section": "1A-129",
+      "source": "cr",
+      "card": "pcv",
+      "topic_ru": "Обе цепи PCV",
+      "verification": "HTML candidate, not confirmed production DTC",
+      "publish": false
+    },
+    {
+      "id": "cr06:P0424",
+      "scope": "C&E 6WF1/6WG1-TC CR section 1A",
+      "namespace": "OEM_P_legacy",
+      "code": "P0424",
+      "flash": 424,
+      "section": "1A-129",
+      "source": "cr",
+      "card": "egr",
+      "topic_ru": "Реле EGR",
+      "verification": "HTML candidate, not confirmed production DTC",
+      "publish": false
+    },
+    {
+      "id": "cr06:P0441",
+      "scope": "C&E 6WF1/6WG1-TC CR section 1A",
+      "namespace": "OEM_P_legacy",
+      "code": "P0441",
+      "flash": 441,
+      "section": "1A-129",
+      "source": "cr",
+      "card": "egr",
+      "topic_ru": "Клапан EGR 1",
+      "verification": "HTML candidate, not confirmed production DTC",
+      "publish": false
+    },
+    {
+      "id": "cr06:P0442",
+      "scope": "C&E 6WF1/6WG1-TC CR section 1A",
+      "namespace": "OEM_P_legacy",
+      "code": "P0442",
+      "flash": 442,
+      "section": "1A-129",
+      "source": "cr",
+      "card": "egr",
+      "topic_ru": "Клапан EGR 2",
+      "verification": "HTML candidate, not confirmed production DTC",
+      "publish": false
+    },
+    {
+      "id": "cr06:P0446",
+      "scope": "C&E 6WF1/6WG1-TC CR section 1A",
+      "namespace": "OEM_P_legacy",
+      "code": "P0446",
+      "flash": 446,
+      "section": "1A-129",
+      "source": "cr",
+      "card": "egr",
+      "topic_ru": "EGR 1, закрытие",
+      "verification": "HTML candidate, not confirmed production DTC",
+      "publish": false
+    },
+    {
+      "id": "cr06:P0447",
+      "scope": "C&E 6WF1/6WG1-TC CR section 1A",
+      "namespace": "OEM_P_legacy",
+      "code": "P0447",
+      "flash": 447,
+      "section": "1A-129",
+      "source": "cr",
+      "card": "egr",
+      "topic_ru": "EGR 1, открытие",
+      "verification": "HTML candidate, not confirmed production DTC",
+      "publish": false
+    },
+    {
+      "id": "cr06:P0448",
+      "scope": "C&E 6WF1/6WG1-TC CR section 1A",
+      "namespace": "OEM_P_legacy",
+      "code": "P0448",
+      "flash": 448,
+      "section": "1A-129",
+      "source": "cr",
+      "card": "egr",
+      "topic_ru": "EGR 2, закрытие",
+      "verification": "HTML candidate, not confirmed production DTC",
+      "publish": false
+    },
+    {
+      "id": "cr06:P0449",
+      "scope": "C&E 6WF1/6WG1-TC CR section 1A",
+      "namespace": "OEM_P_legacy",
+      "code": "P0449",
+      "flash": 449,
+      "section": "1A-129",
+      "source": "cr",
+      "card": "egr",
+      "topic_ru": "EGR 2, открытие",
+      "verification": "HTML candidate, not confirmed production DTC",
+      "publish": false
+    },
+    {
+      "id": "cr06:P0518",
+      "scope": "C&E 6WF1/6WG1-TC CR section 1A",
+      "namespace": "OEM_P_legacy",
+      "code": "P0518",
+      "flash": 518,
+      "section": "1A-129",
+      "source": "cr",
+      "card": "ecu",
+      "topic_ru": "Память ROM",
+      "verification": "HTML candidate, not confirmed production DTC",
+      "publish": false,
+      "hold": "TOC другого HTML содержит P0516; подробный раздел подтверждает P0518, не создавать второй код."
+    },
+    {
+      "id": "cr06:P0543",
+      "scope": "C&E 6WF1/6WG1-TC CR section 1A",
+      "namespace": "OEM_P_legacy",
+      "code": "P0543",
+      "flash": 543,
+      "section": "1A-129",
+      "source": "cr",
+      "card": "overspeed",
+      "topic_ru": "Превышение оборотов",
+      "verification": "HTML candidate, not confirmed production DTC",
+      "publish": false
+    }
+  ],
+  "reference_points": [
+    {
+      "id": "egt:50",
+      "component": "EGR gas temperature sensor",
+      "temperature_c": 50,
+      "min": 64.1,
+      "max": 96.2,
+      "unit": "kOhm",
+      "section": "1A-316–317",
+      "source": "cr",
+      "card": "egr",
+      "publish": false,
+      "verification": "HTML reference band, sensor part/visual table not verified"
+    },
+    {
+      "id": "egt:100",
+      "component": "EGR gas temperature sensor",
+      "temperature_c": 100,
+      "min": 11.2,
+      "max": 15.3,
+      "unit": "kOhm",
+      "section": "1A-316–317",
+      "source": "cr",
+      "card": "egr",
+      "publish": false,
+      "verification": "HTML reference band, sensor part/visual table not verified"
+    },
+    {
+      "id": "egt:150",
+      "component": "EGR gas temperature sensor",
+      "temperature_c": 150,
+      "min": 2.7,
+      "max": 3.8,
+      "unit": "kOhm",
+      "section": "1A-316–317",
+      "source": "cr",
+      "card": "egr",
+      "publish": false,
+      "verification": "HTML reference band, sensor part/visual table not verified"
+    }
+  ],
+  "symptom_pointers": [
+    {
+      "id": "sym:0",
+      "source": "gov",
+      "section": "3-2",
+      "card": "lamp",
+      "title": "Нет индикации Service Engine Soon",
+      "publish": false
+    },
+    {
+      "id": "sym:1",
+      "source": "gov",
+      "section": "3-8",
+      "card": "lamp",
+      "title": "Индикатор не мигает",
+      "publish": false
+    },
+    {
+      "id": "sym:2",
+      "source": "gov",
+      "section": "3-14",
+      "card": "network",
+      "title": "Нет связи Tech2",
+      "publish": false
+    },
+    {
+      "id": "sym:3",
+      "source": "gov",
+      "section": "3-18",
+      "card": "nostart",
+      "title": "Пуск",
+      "publish": false
+    },
+    {
+      "id": "sym:4",
+      "source": "gov",
+      "section": "3-22",
+      "card": "power",
+      "title": "Питание",
+      "publish": false
+    },
+    {
+      "id": "sym:5",
+      "source": "gov",
+      "section": "3-28",
+      "card": "power",
+      "title": "Масса ЭБУ",
+      "publish": false
+    },
+    {
+      "id": "sym:6",
+      "source": "gov",
+      "section": "3-30",
+      "card": "rail",
+      "title": "Топливная система (тип насоса уточнить)",
+      "publish": false
+    },
+    {
+      "id": "sym:7",
+      "source": "gov",
+      "section": "3-32",
+      "card": "boost",
+      "title": "Впуск",
+      "publish": false
+    },
+    {
+      "id": "sym:8",
+      "source": "gov",
+      "section": "3-42",
+      "card": "pto",
+      "title": "PTO",
+      "publish": false
+    },
+    {
+      "id": "sym:9",
+      "source": "gov",
+      "section": "3-46",
+      "card": "pto",
+      "title": "Переключатель PTO",
+      "publish": false
+    },
+    {
+      "id": "sym:10",
+      "source": "gov",
+      "section": "3-50",
+      "card": "pedal",
+      "title": "Внешний акселератор",
+      "publish": false
+    },
+    {
+      "id": "sym:11",
+      "source": "gov",
+      "section": "3-54",
+      "card": "idle",
+      "title": "Не регулируется холостой ход",
+      "publish": false
+    },
+    {
+      "id": "sym:12",
+      "source": "gov",
+      "section": "5-2",
+      "card": "stop",
+      "title": "Не выключается двигатель",
+      "publish": false
+    },
+    {
+      "id": "sym:13",
+      "source": "gov",
+      "section": "5-4",
+      "card": "nostart",
+      "title": "Не запускается",
+      "publish": false
+    },
+    {
+      "id": "sym:14",
+      "source": "gov",
+      "section": "5-6",
+      "card": "nostart",
+      "title": "Глохнет",
+      "publish": false
+    },
+    {
+      "id": "sym:15",
+      "source": "gov",
+      "section": "5-10",
+      "card": "idle",
+      "title": "Плавающие обороты",
+      "publish": false
+    },
+    {
+      "id": "sym:16",
+      "source": "gov",
+      "section": "5-12",
+      "card": "boost",
+      "title": "Недостаточная мощность",
+      "publish": false
+    },
+    {
+      "id": "sym:17",
+      "source": "gov",
+      "section": "5-16",
+      "card": "smoke",
+      "title": "Белый дым",
+      "publish": false
+    },
+    {
+      "id": "sym:18",
+      "source": "gov",
+      "section": "5-18",
+      "card": "smoke",
+      "title": "Чёрный дым",
+      "publish": false
+    },
+    {
+      "id": "sym:19",
+      "source": "cr",
+      "section": "1A-100–103",
+      "card": "network",
+      "title": "Диагностический разъём",
+      "publish": false
+    },
+    {
+      "id": "sym:20",
+      "source": "cr",
+      "section": "1A-105",
+      "card": "nostart",
+      "title": "Пуск",
+      "publish": false
+    },
+    {
+      "id": "sym:21",
+      "source": "cr",
+      "section": "1A-125",
+      "card": "pto",
+      "title": "PTO",
+      "publish": false
+    },
+    {
+      "id": "sym:22",
+      "source": "cr",
+      "section": "1A-321",
+      "card": "idle",
+      "title": "Перечень симптомов",
+      "publish": false
+    }
+  ],
+  "bulletin_pointers": [
+    {
+      "id": "bulletin:L-386",
+      "number": "L-386",
+      "edition_label": "00.0-",
+      "system": "injector",
+      "topic_ru": "Обслуживание форсунок CR",
+      "source": "bulletins",
+      "market": "Japan index only",
+      "verification": "bibliographic metadata; correction content unread",
+      "publish": false
+    },
+    {
+      "id": "bulletin:L-327",
+      "number": "L-327",
+      "edition_label": "00.0",
+      "system": "engine",
+      "topic_ru": "6SD1 исправление",
+      "source": "bulletins",
+      "market": "Japan index only",
+      "verification": "bibliographic metadata; correction content unread",
+      "publish": false
+    },
+    {
+      "id": "bulletin:L-310",
+      "number": "L-310",
+      "edition_label": "07.0",
+      "system": "engine",
+      "topic_ru": "6UZ1 и 6WG1 исправление",
+      "source": "bulletins",
+      "market": "Japan index only",
+      "verification": "bibliographic metadata; correction content unread",
+      "publish": false
+    },
+    {
+      "id": "bulletin:L-306",
+      "number": "L-306",
+      "edition_label": "05.0-07.0",
+      "system": "brakes",
+      "topic_ru": "EBS IESC и тормоза исправление",
+      "source": "bulletins",
+      "market": "Japan index only",
+      "verification": "bibliographic metadata; correction content unread",
+      "publish": false
+    },
+    {
+      "id": "bulletin:L-290",
+      "number": "L-290",
+      "edition_label": "02.0-04.0",
+      "system": "gearbox",
+      "topic_ru": "GSU Smoother G обслуживание",
+      "source": "bulletins",
+      "market": "Japan index only",
+      "verification": "bibliographic metadata; correction content unread",
+      "publish": false
+    },
+    {
+      "id": "bulletin:L-284",
+      "number": "L-284",
+      "edition_label": "05.0",
+      "system": "engine",
+      "topic_ru": "6WF1 и 6WG1 CR исправление",
+      "source": "bulletins",
+      "market": "Japan index only",
+      "verification": "bibliographic metadata; correction content unread",
+      "publish": false
+    },
+    {
+      "id": "bulletin:L-279",
+      "number": "L-279",
+      "edition_label": "07.0",
+      "system": "vehicle_control",
+      "topic_ru": "Исправление управления ТС",
+      "source": "bulletins",
+      "market": "Japan index only",
+      "verification": "bibliographic metadata; correction content unread",
+      "publish": false
+    },
+    {
+      "id": "bulletin:L-272",
+      "number": "L-272",
+      "edition_label": "07.0",
+      "system": "engine",
+      "topic_ru": "6UZ1 исправление",
+      "source": "bulletins",
+      "market": "Japan index only",
+      "verification": "bibliographic metadata; correction content unread",
+      "publish": false
+    },
+    {
+      "id": "bulletin:L-270",
+      "number": "L-270",
+      "edition_label": "05.0",
+      "system": "wiring",
+      "topic_ru": "Электросхемы тягача исправление",
+      "source": "bulletins",
+      "market": "Japan index only",
+      "verification": "bibliographic metadata; correction content unread",
+      "publish": false
+    },
+    {
+      "id": "bulletin:L-269",
+      "number": "L-269",
+      "edition_label": "07.0",
+      "system": "brakes",
+      "topic_ru": "Исправление тормозов",
+      "source": "bulletins",
+      "market": "Japan index only",
+      "verification": "bibliographic metadata; correction content unread",
+      "publish": false
+    },
+    {
+      "id": "bulletin:L-268",
+      "number": "L-268",
+      "edition_label": "07.0",
+      "system": "brakes",
+      "topic_ru": "Исправление тормозов",
+      "source": "bulletins",
+      "market": "Japan index only",
+      "verification": "bibliographic metadata; correction content unread",
+      "publish": false
+    },
+    {
+      "id": "bulletin:L-267",
+      "number": "L-267",
+      "edition_label": "07.0",
+      "system": "engine_wiring",
+      "topic_ru": "Дополнение двигатель и электрика",
+      "source": "bulletins",
+      "market": "Japan index only",
+      "verification": "bibliographic metadata; correction content unread",
+      "publish": false
+    },
+    {
+      "id": "bulletin:L-266",
+      "number": "L-266",
+      "edition_label": "all",
+      "system": "brakes",
+      "topic_ru": "ABS и ходовая",
+      "source": "bulletins",
+      "market": "Japan index only",
+      "verification": "bibliographic metadata; correction content unread",
+      "publish": false
+    },
+    {
+      "id": "bulletin:L-259",
+      "number": "L-259",
+      "edition_label": "07.0",
+      "system": "wiring",
+      "topic_ru": "Электросхемы исправление",
+      "source": "bulletins",
+      "market": "Japan index only",
+      "verification": "bibliographic metadata; correction content unread",
+      "publish": false
+    },
+    {
+      "id": "bulletin:L-245",
+      "number": "L-245",
+      "edition_label": "03.0-05.0",
+      "system": "wiring",
+      "topic_ru": "Электросхемы исправление",
+      "source": "bulletins",
+      "market": "Japan index only",
+      "verification": "bibliographic metadata; correction content unread",
+      "publish": false
+    },
+    {
+      "id": "bulletin:L-239",
+      "number": "L-239",
+      "edition_label": "07.0",
+      "system": "engine",
+      "topic_ru": "Дополнение двигателя",
+      "source": "bulletins",
+      "market": "Japan index only",
+      "verification": "bibliographic metadata; correction content unread",
+      "publish": false
+    },
+    {
+      "id": "bulletin:L-238",
+      "number": "L-238",
+      "edition_label": "07.0",
+      "system": "wiring",
+      "topic_ru": "Исправление электрики",
+      "source": "bulletins",
+      "market": "Japan index only",
+      "verification": "bibliographic metadata; correction content unread",
+      "publish": false
+    },
+    {
+      "id": "bulletin:L-232",
+      "number": "L-232",
+      "edition_label": "05.0",
+      "system": "wiring",
+      "topic_ru": "Электросхемы исправление",
+      "source": "bulletins",
+      "market": "Japan index only",
+      "verification": "bibliographic metadata; correction content unread",
+      "publish": false
+    },
+    {
+      "id": "bulletin:L-225",
+      "number": "L-225",
+      "edition_label": "05.0-07.0",
+      "system": "gearbox",
+      "topic_ru": "GSU Smoother G жгут",
+      "source": "bulletins",
+      "market": "Japan index only",
+      "verification": "bibliographic metadata; correction content unread",
+      "publish": false
+    },
+    {
+      "id": "bulletin:L-224",
+      "number": "L-224",
+      "edition_label": "05.0-07.0",
+      "system": "mixed",
+      "topic_ru": "Исправления нескольких руководств",
+      "source": "bulletins",
+      "market": "Japan index only",
+      "verification": "bibliographic metadata; correction content unread",
+      "publish": false
+    },
+    {
+      "id": "bulletin:L-220",
+      "number": "L-220",
+      "edition_label": "05.0-06.0",
+      "system": "wiring",
+      "topic_ru": "Электросхемы грузовика",
+      "source": "bulletins",
+      "market": "Japan index only",
+      "verification": "bibliographic metadata; correction content unread",
+      "publish": false
+    },
+    {
+      "id": "bulletin:L-214",
+      "number": "L-214",
+      "edition_label": "00.0-05.0",
+      "system": "brakes",
+      "topic_ru": "Указатель кампании тормозных камер 1689",
+      "source": "bulletins",
+      "market": "Japan index only",
+      "verification": "bibliographic metadata; correction content unread",
+      "publish": false
+    },
+    {
+      "id": "bulletin:L-206",
+      "number": "L-206",
+      "edition_label": "07.0",
+      "system": "diagnostic",
+      "topic_ru": "Tech2 адаптер 24V THA-10",
+      "source": "bulletins",
+      "market": "Japan index only",
+      "verification": "bibliographic metadata; correction content unread",
+      "publish": false
+    },
+    {
+      "id": "bulletin:L-192",
+      "number": "L-192",
+      "edition_label": "unspecified",
+      "system": "engine",
+      "topic_ru": "Каталог форсунок и насоса",
+      "source": "bulletins",
+      "market": "Japan index only",
+      "verification": "bibliographic metadata; correction content unread",
+      "publish": false
+    },
+    {
+      "id": "bulletin:L-190",
+      "number": "L-190",
+      "edition_label": "03.0",
+      "system": "brakes",
+      "topic_ru": "Исправление документации",
+      "source": "bulletins",
+      "market": "Japan index only",
+      "verification": "bibliographic metadata; correction content unread",
+      "publish": false
+    },
+    {
+      "id": "bulletin:L-189",
+      "number": "L-189",
+      "edition_label": "05.0-05.5",
+      "system": "diagnostic",
+      "topic_ru": "Tech2 Mimamori",
+      "source": "bulletins",
+      "market": "Japan index only",
+      "verification": "bibliographic metadata; correction content unread",
+      "publish": false
+    },
+    {
+      "id": "bulletin:L-187",
+      "number": "L-187",
+      "edition_label": "05.0-05.5",
+      "system": "engine",
+      "topic_ru": "Исправления руководства двигателя",
+      "source": "bulletins",
+      "market": "Japan index only",
+      "verification": "bibliographic metadata; correction content unread",
+      "publish": false
+    },
+    {
+      "id": "bulletin:L-184",
+      "number": "L-184",
+      "edition_label": "04.0",
+      "system": "engine",
+      "topic_ru": "Исправление руководства",
+      "source": "bulletins",
+      "market": "Japan index only",
+      "verification": "bibliographic metadata; correction content unread",
+      "publish": false
+    },
+    {
+      "id": "bulletin:L-183",
+      "number": "L-183",
+      "edition_label": "05.0",
+      "system": "wiring",
+      "topic_ru": "Электросхемы исправление",
+      "source": "bulletins",
+      "market": "Japan index only",
+      "verification": "bibliographic metadata; correction content unread",
+      "publish": false
+    },
+    {
+      "id": "bulletin:L-181",
+      "number": "L-181",
+      "edition_label": "unspecified",
+      "system": "gearbox",
+      "topic_ru": "HSA ACT Smoother-G датчик сцепления",
+      "source": "bulletins",
+      "market": "Japan index only",
+      "verification": "bibliographic metadata; correction content unread",
+      "publish": false
+    },
+    {
+      "id": "bulletin:L-178",
+      "number": "L-178",
+      "edition_label": "97.0-05.0",
+      "system": "engine",
+      "topic_ru": "6WF1 и 6WG1 исправление",
+      "source": "bulletins",
+      "market": "Japan index only",
+      "verification": "bibliographic metadata; correction content unread",
+      "publish": false
+    }
+  ],
+  "namespace_comparisons": [
+    {
+      "id": "compare:14",
+      "g": "gov05:14",
+      "c": "cr06:P0014",
+      "status": "same digits, independent namespace; no equivalence inferred",
+      "publish": false
+    },
+    {
+      "id": "compare:15",
+      "g": "gov05:15",
+      "c": "cr06:P0015",
+      "status": "same digits, independent namespace; no equivalence inferred",
+      "publish": false
+    },
+    {
+      "id": "compare:211",
+      "g": "gov05:211",
+      "c": "cr06:P0211",
+      "status": "same digits, independent namespace; no equivalence inferred",
+      "publish": false
+    },
+    {
+      "id": "compare:22",
+      "g": "gov05:22",
+      "c": "cr06:P0022",
+      "status": "same digits, independent namespace; no equivalence inferred",
+      "publish": false
+    },
+    {
+      "id": "compare:23",
+      "g": "gov05:23",
+      "c": "cr06:P0023",
+      "status": "same digits, independent namespace; no equivalence inferred",
+      "publish": false
+    },
+    {
+      "id": "compare:24",
+      "g": "gov05:24",
+      "c": "cr06:P0024",
+      "status": "same digits, independent namespace; no equivalence inferred",
+      "publish": false
+    },
+    {
+      "id": "compare:241",
+      "g": "gov05:241",
+      "c": "cr06:P0241",
+      "status": "same digits, independent namespace; no equivalence inferred",
+      "publish": false
+    },
+    {
+      "id": "compare:242",
+      "g": "gov05:242",
+      "c": "cr06:P0242",
+      "status": "same digits, independent namespace; no equivalence inferred",
+      "publish": false
+    },
+    {
+      "id": "compare:25",
+      "g": "gov05:25",
+      "c": "cr06:P0025",
+      "status": "same digits, independent namespace; no equivalence inferred",
+      "publish": false
+    },
+    {
+      "id": "compare:32",
+      "g": "gov05:32",
+      "c": "cr06:P0032",
+      "status": "same digits, independent namespace; no equivalence inferred",
+      "publish": false
+    },
+    {
+      "id": "compare:33",
+      "g": "gov05:33",
+      "c": "cr06:P0033",
+      "status": "same digits, independent namespace; no equivalence inferred",
+      "publish": false
+    },
+    {
+      "id": "compare:518",
+      "g": "gov05:518",
+      "c": "cr06:P0518",
+      "status": "same digits, independent namespace; no equivalence inferred",
+      "publish": false
+    },
+    {
+      "id": "compare:543",
+      "g": "gov05:543",
+      "c": "cr06:P0543",
+      "status": "same digits, independent namespace; no equivalence inferred",
+      "publish": false
+    },
+    {
+      "id": "compare:71",
+      "g": "gov05:71",
+      "c": "cr06:P0071",
+      "status": "same digits, independent namespace; no equivalence inferred",
+      "publish": false
+    }
+  ],
+  "triage_cards": {
+    "rack": [
+      "Зафиксировать показания положения рейки и обратной связи, если доступны.",
+      "Осмотреть разъём, жгут и наружные признаки заедания; регулировку топливного насоса поручить профильному специалисту."
+    ],
+    "governor": [
+      "Сохранить параметры регулятора и условия отказа.",
+      "Сверить исполнение насоса; не подавать питание на сервопривод и не менять регулировки без штатной процедуры."
+    ],
+    "sync": [
+      "Сохранить обороты при прокрутке, статус синхронизации и сопутствующие коды.",
+      "Проверить крепление датчиков, проводку и экраны; сравнить осциллограмму только с эталоном конкретного насоса и двигателя."
+    ],
+    "temp": [
+      "Сравнить показания на остывшем двигателе с фактической температурой.",
+      "Проверить разъём и изменение показаний при прогреве, сопротивление сверить с характеристикой точного датчика."
+    ],
+    "pedal": [
+      "На неподвижной машине наблюдать плавное изменение сигнала и дискретного статуса.",
+      "Проверить разъём и жгут, не замыкать выключатели и не обходить блокировки."
+    ],
+    "speed": [
+      "На стоянке проверить нулевое значение скорости.",
+      "Уточнить источник сигнала и сравнить данные смежных блоков."
+    ],
+    "prestroke": [
+      "Сохранить заданное и фактическое положение механизма, если доступно.",
+      "Установить точную модификацию TICS; не выполнять настройку или обучение по чужой версии насоса."
+    ],
+    "boost": [
+      "Проверить герметичность впуска и состояние фильтра.",
+      "Сопоставить команду и фактическое давление; тип датчика уточнить по комплектации."
+    ],
+    "ecu": [
+      "Сохранить идентификатор ЭБУ, калибровку и напряжение питания.",
+      "Проверить питание и массу прежде чем считать блок неисправным; не перезаписывать конфигурацию по одному коду."
+    ],
+    "power": [
+      "Проверить клеммы, предохранители и падение напряжения под нагрузкой.",
+      "Установить, какая цепь затронута, по точной схеме; не подавать питание на неизвестные выводы."
+    ],
+    "overspeed": [
+      "При опасном превышении оборотов прекратить эксплуатацию.",
+      "Сохранить событие и проверить трансмиссию, сигналы оборотов и состояние двигателя по руководству."
+    ],
+    "reverse": [
+      "При признаках неправильного направления вращения немедленно прекратить эксплуатацию.",
+      "Не пытаться повторить отказ; проверить синхронизацию, стартер и механику у специалиста."
+    ],
+    "baro": [
+      "Сравнить данные атмосферного давления с независимым источником с учётом высоты.",
+      "Уточнить, встроенный датчик или внешний; не назначать выводы без схемы."
+    ],
+    "rail": [
+      "Сохранить давление заданное/фактическое и условия появления ошибки.",
+      "Проверить низкую сторону подачи и фильтр; при подозрении на утечку высокого давления остановить двигатель, не вскрывать рампу."
+    ],
+    "pcv": [
+      "Различать клапаны дозирования 1 и 2 и соответствующие цепи.",
+      "Проверить состояние разъёма и сопоставить управление с давлением. Не подавать питание напрямую."
+    ],
+    "injector": [
+      "Идентифицировать группу питания и соответствие каналов цилиндрам по руководству.",
+      "Проверять цепь обесточенной; не применять контрольную лампу и внешнее питание к форсунке."
+    ],
+    "vgs": [
+      "Сохранить состояние управляющих клапанов и доступные параметры наддува.",
+      "Проверить питание и жгут по схеме, не принуждать исполнительные механизмы."
+    ],
+    "egr": [
+      "После остывания проверить разъёмы, трубки и наружные признаки заедания.",
+      "Сопоставить команду с доступной обратной связью. Не отключать экологическую систему."
+    ],
+    "pto": [
+      "Зафиксировать автомобиль, штатно отключить рабочее оборудование.",
+      "Проверить статус переключателя и положение педали без запуска рабочего механизма."
+    ],
+    "lamp": [
+      "Проверить штатную индикацию и доступность ЭБУ.",
+      "Не отключать предупреждения; проверить цепь по схеме."
+    ],
+    "network": [
+      "При отсутствии связи проверить питание диагностического интерфейса и ЭБУ.",
+      "Определить физическую линию по документации; не подбирать активный протокол вслепую."
+    ],
+    "nostart": [
+      "Сохранить данные прокрутки, питание, ошибки и разрешение запуска.",
+      "Проверить низкую сторону подачи топлива и условия запуска, не ослаблять трубки высокого давления."
+    ],
+    "smoke": [
+      "Записать цвет дыма, температуру двигателя и нагрузку.",
+      "Проверить впуск, уровень жидкостей и сопутствующие ошибки. При опасных симптомах прекратить эксплуатацию."
+    ],
+    "idle": [
+      "Сопоставить холостой ход, параметры педали и разрешающие условия.",
+      "Проверить питание и внешние признаки неисправности подачи топлива."
+    ],
+    "stop": [
+      "Если двигатель не останавливается штатно, соблюдать безопасную процедуру аварийной остановки изготовителя.",
+      "Не экспериментировать с топливными магистралями; обратиться к специалисту."
+    ]
+  },
+  "notes": [
+    "Do not use SAE generic P-code meanings in legacy OEM CR namespace; P0118 relates to rail pressure in this edition, not ECT.",
+    "Do not equate numeric governor DTC with Common Rail flash codes, or with modern OBD P codes.",
+    "Original PDF page images unavailable; HTML OCR discrepancies retained. 2006 date based on second TOC source; precise edition identity must be verified.",
+    "The Japanese bulletin index identifies corrections but not their contents; verify revisions before publication. 305-314 revised listing notes L-284; English manual correction status unknown.",
+    "No industrial 6UZ1 applicability inferred from commercial listing labeled Cummins.",
+    "All records publish=false; no exact vehicle ECU identity, RU fitment, runtime import, live TX, universal tolerances or safety acceptance."
+  ],
+  "counts": {
+    "governor": 21,
+    "common_rail": 51,
+    "distinct_literals": 72,
+    "numeric": 3,
+    "symptoms": 23,
+    "bulletins": 31,
+    "comparisons": 14,
+    "cards": 25,
+    "held": 17
+  }
+}
