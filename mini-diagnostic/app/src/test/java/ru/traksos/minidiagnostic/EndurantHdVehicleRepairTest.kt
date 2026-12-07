@@ -23,7 +23,7 @@ class EndurantHdVehicleRepairTest {
             assertTrue(card.checks.any{it.contains("индекс",ignoreCase=true)})
         }
         assertNull(MiniRepairCatalog.truck(hd,752,31))
-        assertNull(EndurantHdVehicleRepair.lookup(TruckVendorDtcCatalog.lookup(TruckVendorFamily.EATON_ENDURANT_XD,158,2)!!))
+        assertNull(EndurantHdVehicleRepair.lookup(TruckVendorDtcCatalog.lookup(TruckVendorFamily.EATON_ENDURANT_XD,158,2,null)!!))
     }
     @Test fun specificConditionsAndSafetyRemainScoped(){
         assertTrue(get(158,2).measurements.single().contains("10 об/мин"))

@@ -23,7 +23,7 @@ class EndurantHdActuatorRepairTest {
             assertNull(card.wiring)
         }
         assertNull(MiniRepairCatalog.truck(hd,161,31))
-        assertNull(EndurantHdActuatorRepair.lookup(TruckVendorDtcCatalog.lookup(TruckVendorFamily.EATON_ENDURANT_XD,161,6)!!))
+        assertNull(EndurantHdActuatorRepair.lookup(TruckVendorDtcCatalog.lookup(TruckVendorFamily.EATON_ENDURANT_XD,161,6,null)!!))
     }
     @Test fun measurementsAreSpecificToShaftAndFmi(){
         assertTrue(get(161,6).measurements.first().contains("54–55"))

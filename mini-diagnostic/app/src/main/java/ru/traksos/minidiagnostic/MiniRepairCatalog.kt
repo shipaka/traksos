@@ -22,6 +22,7 @@ internal object MiniRepairCatalog {
     private val mbspFmis=setOf(1,3,4,5,6,7,8,11)
     fun truck(family:TruckVendorFamily,spn:Int,fmi:Int,sid:Int?=null):MiniRepairReference? {
         val row=TruckVendorDtcCatalog.lookup(family,spn,fmi,sid)?:return null
+        if(family==TruckVendorFamily.EATON_ULTRASHIFT_PLUS||family==TruckVendorFamily.EATON_FULLER_ADVANTAGE)EatonLegacyRepair.lookup(row)?.let{return it}
         if(family==TruckVendorFamily.EATON_ENDURANT_XD)EndurantXdRepair.lookup(row)?.let{return it}
         if(family==TruckVendorFamily.EATON_ENDURANT_HD)EndurantHdVehicleRepair.lookup(row)?.let{return it}
         if(family==TruckVendorFamily.EATON_ENDURANT_HD)EndurantHdActuatorRepair.lookup(row)?.let{return it}
