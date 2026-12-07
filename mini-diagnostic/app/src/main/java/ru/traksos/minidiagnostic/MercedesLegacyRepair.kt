@@ -208,9 +208,27 @@ internal object MercedesLegacyRepair {
             checks+="Для соответствующего OM904/906 определить полное обозначение двигателя и его конечный номер до выбора гидравлической нормы. Приложены заводские документы по низконапорной части PLD; для прочих OM использовать их собственные нормы."
             measurements+=MercedesPldFuelReference.measurements
         }
+        // KontAct training 10/2003, models 930–934 only. Network labels are not pinouts.
+        val trailerBs=row.family==BulletinFamily.MB_LEGACY_BS && code in setOf("0260","0263","0275","0276")
+        val trailerPsm=row.family==BulletinFamily.MB_LEGACY_PSM && code in setOf("0370","0371","0372","0375","0376")
+        val trailerValve=row.family==BulletinFamily.MB_LEGACY_BS && code in setOf("7500","7512","7596","7606","7742","7743")
+        val trailerNetwork=trailerBs || trailerPsm || trailerValve
+        if(trailerBs){
+            checks+="Для подтверждённого Actros BM930–934 с сетью KontAct издания 2003: A11 — BS, CAN 11 — связь тормозов прицепа, X12 — семиконтактная розетка ABS. X11 — отдельная 15-контактная световая розетка. CAN 7 относится к PSM, не к BS."
+            checks+="Сохранить статус ошибки; при выключенном зажигании осмотреть разъёмы X12 и соединительный кабель. Сравнить доступность ЭБУ с заведомо исправным совместимым прицепом на безопасном посту, затем локализовать тягач или прицеп. Не замыкать контакты и не подавать питание на CAN."
+            measurements+="Питание и массы по подтверждённой VIN-схеме; форма CAN 11 и состояние связи. Номиналы и номера контактов этой схемой не подтверждены."
+        }
+        if(trailerPsm){
+            checks+="Для подтверждённого Actros BM930–934 KontAct 2003: A22 PSM использует CAN 7 прицепа, это не CAN 11 тормозного блока A11. Установить фактическую комплектацию и назначение сети до поиска проводов; не переносить контакты X12 на CAN 7."
+            measurements+="Доступность A22, ошибки других узлов, сигнал и электрические параметры только по схеме соответствующей комплектации."
+        }
+        if(trailerValve){
+            checks+="Отдельно различать клапан управления тормозами прицепа на тягаче, его питание и датчик давления и ЭБУ самого прицепа. Не заменять клапан только по ошибке CAN или сигналу давления."
+            measurements+="Команда/факт давления и штатные статусы на оборудованном посту; точные допуски по типу клапана. Не разъединять магистрали под давлением."
+        }
         val wiring="Нужна VIN-специфичная схема: номер разъёма, вид со стороны контактов, номера пинов, цвет/сечение, тип сигнала. В этой записи нет подтверждённой распиновки; не подавать питание на неизвестные контакты."
         val exactLegacyNr=row.family==BulletinFamily.MB_LEGACY_NR
         return MiniRepairReference(row.family.title+". "+row.family.scope+" Ориентировочная процедура, не заводская карта.",location,checks,measurements,if(exactLegacyNr)wiring+"\n\n"+MercedesEcasComponentReference.conditionalWiring() else wiring,
-            MiniRepairOrientation.links(row.source)+MiniRepairMaterial("Truck WIS · схема и нормы по VIN",WIS)+(if(exactLegacyNr)MercedesEcasComponentReference.materials else emptyList())+(if(fuelReference)MercedesPldFuelReference.materials else emptyList()),false)
+            MiniRepairOrientation.links(row.source)+MiniRepairMaterial("Truck WIS · схема и нормы по VIN",WIS)+(if(exactLegacyNr)MercedesEcasComponentReference.materials else emptyList())+(if(fuelReference)MercedesPldFuelReference.materials else emptyList())+(if(trailerNetwork)listOf(MiniRepairMaterial("KontAct 2003 · BM930–934, схема W00.19-1011-79, стр. 6–7","https://manualmachine.com/mercedes/ags/4535701-service-manual/")) else emptyList()),false)
     }
 }
