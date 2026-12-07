@@ -23,7 +23,7 @@ class CdpJ1939BenchDriverTest {
             reply?.toByteArray(Charsets.US_ASCII)?.forEach{rx.add(it)}
         }
         override fun receive(maxBytes:Int)=ByteArray(minOf(maxBytes,rx.size,3)){rx.removeFirst()}
-        fun run(pilot:Boolean=false,route:CdpJ1939Route=CdpJ1939Route.CAN_6_14_250)=CdpJ1939BenchDriver.run(this,{time},{time+=it},{enabled},activeDm1Only=pilot,route=route)
+        fun run(pilot:Boolean=false,route:CdpJ1939Route=CdpJ1939Route.CAN_6_14_250,stored:Boolean=false)=CdpJ1939BenchDriver.run(this,{time},{time+=it},{enabled},activeDm1Only=pilot,route=route,includeStored=stored)
     }
     @Test fun boundedSameSocketIdentityAndSyntheticExchange() {
         val p=Fake()
@@ -88,5 +88,31 @@ class CdpJ1939BenchDriverTest {
     @Test fun cancelledScanDoesNotStart() {
         val r=CdpJ1939AutoScan.run(setOf(CdpJ1939Route.CAN_6_14_250),{false}){error("must not exchange")}
         check(!r.complete && r.entries.isEmpty())
+    }
+    @Test fun storedReadIsSeparateAndOnlyAfterDm1Data() {
+        val p=Fake(replies=listOf("*1\r","*2\r","*00 00 FF 6E 00 03 02 FF FF\r","*03 00 FF BE 00 00 01\r","*1\r"))
+        val r=p.run(pilot=true,stored=true)
+        check(r.transportFailure==null && r.reference?.closeConfirmed==true)
+        val results=checkNotNull(r.reference).results
+        check((results[CdpEmissionRead.DM1] as CdpJ1939Reply.Data).ecus.single().codes.single().spn==110)
+        check((results[CdpEmissionRead.DM2] as CdpJ1939Reply.Data).ecus.single().codes.single().spn==190)
+        check(p.sent.takeLast(3)==listOf("*608V00_FE_CA\r","*608V00_FE_CB\r","*607\r"))
+    }
+    @Test fun noDm2AfterNoDataOrInvalidDm1() {
+        for(reply in listOf("*#\r","*FF\r","*2\r")) {
+            val p=Fake(replies=listOf("*1\r","*2\r",reply,"*1\r"))
+            val r=p.run(pilot=true,stored=true)
+            check(r.reference?.closeConfirmed==true)
+            check("*608V00_FE_CB\r" !in p.sent)
+        }
+    }
+    @Test fun dm2TimeoutRetainsDm1AndStopsOtherRoutes() {
+        val p=Fake(replies=listOf("*1\r","*2\r","*00 00 FF 6E 00 03 02 FF FF\r",null))
+        val scan=CdpJ1939AutoScan.run(CdpJ1939Route.entries.toSet(),{p.enabled}){p.run(true,it,true)}
+        check(!scan.complete && scan.entries.size==1)
+        val ref=checkNotNull(scan.entries.single().report.reference)
+        check(ref.results[CdpEmissionRead.DM1] is CdpJ1939Reply.Data)
+        check(ref.results[CdpEmissionRead.DM2]==null && !ref.closeConfirmed)
+        check(p.sent.last()=="*608V00_FE_CB\r")
     }
 }
