@@ -31,6 +31,9 @@ internal object KwpVehicleRouteReference {
     const val VOLVO_NA="https://www.scribd.com/document/373418167/Volvo-J1939-J1708-Datalink-Fault-Tracing"
     const val MB_GM_2008="https://www.scribd.com/document/958271959/Mercedes-Benz-Actros-2646-electric-manual"
     const val MB_963="https://de.scribd.com/document/747034461/Truckmanualshub-com-Mercedes-Benz-Actros-Electronic-Systems-Model-963"
+    const val X6000="https://shacmanafrica.co.za/wp-content/uploads/2025/02/1.X6000-Basic-Electrical-Harness-positions.pdf#page=5"
+    const val RENAULT_E4_200603="https://www.scribd.com/document/895880299/03-TEA-VECU"
+    const val RENAULT_E4_MAGNUM="https://www.scribd.com/document/735915479/Multiplexing-Architexture-and-the-Vecu-Euro-4"
     val editions=listOf(
         Edition("mb-mp2-x13","Mercedes-Benz",listOf("Actros MP2"),"X13 · 16 контактов",2002,
             "Учебное руководство MP2 от 14.11.2002, стр. 40. Не переносить на MP3 без схемы.",
@@ -179,7 +182,26 @@ internal object KwpVehicleRouteReference {
         Edition("mb-actros963-gateway-partial","Mercedes-Benz",listOf("Actros MP4","Actros 963 (2011)","Arocs 964 (2011)"),"X100.16 · CGW A2 · частичная схема",2011,
             "Electronic systems Actros 963, редакция 09/2011, стр. 477, 549–550. Диагностическая колодка подключает прибор к A2 через CAN 10; расположена справа в ногах пассажира. Схема назначения отдельных пинов не получена.",
             emptyList(),"K-Line и номера CAN H/L, питания и массы данным разделом не подтверждены. Не переносить X13 старых Actros и не подключаться к внутренним CAN вместо штатной диагностической колодки.",
-            MB_963)
+            MB_963),
+        Edition("shacman-x6000-obd","SHACMAN",listOf("X6000"),"OBD · 16-pin · X6000",2025,
+            "Учебное руководство X6000, раздел I.3, слайд 5; 2025 — год размещения. Русское руководство X6000 §1.1.2 подтверждает три из четырёх пар. Пара Cummins 2/10 указана только в учебном документе; сверить комплектацию. Полярность H/L в таблице не обозначена.",
+            emptyList(),"Разъём слева от панели приборов у колен водителя. K-Line, питание и масса в этой таблице не определены. Не переносить на X3000/X5000. Не подключать трансивер к неизвестным контактам, не объединять CAN-шины.",
+            X6000,listOf(Bus(BusKind.CAN,"6","14","Диагностический шлюз и телематика",500),
+                Bus(BusKind.CAN,"1","9","Weichai · прямой резервный интерфейс",1000),
+                Bus(BusKind.CAN,"2","10","Cummins · только соответствующая комплектация",250),
+                Bus(BusKind.CAN,"3","11","TCU · прямой интерфейс",500))),
+        Edition("renault-euro4-bb06021","Renault",listOf("Midlum Euro 4","Premium Distribution Euro 4","Kerax Euro 4","Lander Euro 4"),"EOBD · 16-pin · BB06021",2006,
+            "Учебный документ Renault Trucks BB06021/745AN от 03.03.2006, стр. 13–14. Только архитектура Euro 4 описанных моделей. KWP на линии 851: 10,4 кбит/с, 24 В. Контакт 8 не используется в этой редакции.",
+            listOf(Line(7,"KWP2000 · автономный отопитель ACH / гидравлический ретардер Intarder","851")),
+            "1 — +APC (22); 4/5 — масса (1); 16 — +APIG (452). 17/18 в документе относятся к цепям оконечного резистора, не к доступным контактам 16-pin. Не подменять J1708 трансивером CAN или K-Line.",
+            RENAULT_E4_200603,listOf(Bus(BusKind.CAN,"6","14","J1939 двигателя H/L · 0462/0463"),
+                Bus(BusKind.J1708,"12","13","J1587-1 +/− · 0010/0011"))),
+        Edition("renault-magnum-euro4-bb06052","Renault",listOf("Magnum Euro 4"),"EOBD · 16-pin · BB06052",2006,
+            "Учебный документ Renault Trucks BB06052/745AN, стр. 15–16. В этой редакции KWP на 7 и дополнительная линия климата Magnum на 8. KWP 10,4 кбит/с при 24 В. Не переносить контакт 8 на другие Euro 4.",
+            listOf(Line(7,"KWP2000 · автономный отопитель ACH / Intarder","851"),Line(8,"KWP · автоматический климат Magnum","041")),
+            "1 — +APC (22); 4/5 — масса (1); 16 — +APIG (452). 17/18 — указанные в документе цепи резистора, не доступные контакты 16-pin. Не соединять линии KWP между собой.",
+            RENAULT_E4_MAGNUM,listOf(Bus(BusKind.CAN,"6","14","J1939 двигателя H/L · 0462/0463"),
+                Bus(BusKind.J1708,"12","13","J1587-1 +/− · 0010/0011")))
     )
     val makes = (editions.map{it.make}+listOf("Scania","Volvo","Renault","КамАЗ","МАЗ","SHACMAN","HOWO","FAW","Другие")).distinct()
     private val knownModels = mapOf(
