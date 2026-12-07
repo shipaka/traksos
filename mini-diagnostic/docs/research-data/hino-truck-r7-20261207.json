@@ -139,20 +139,24 @@
       "scope": "J05E engine ECU 250k",
       "locator": "2–45/46 cases 1–5",
       "code": "U010A",
-      "description": "Нарушение связи с контроллером VNT",
+      "description": "Утрата связи с контроллером EGR/VNT; назначение спорное, не использовать для выбора узла",
       "check_group": "network",
       "publish": false,
-      "evidence": "topology_context"
+      "evidence": "conflict_hold",
+      "prior_description": "Нарушение связи с контроллером VNT",
+      "conflict_locator": "S7-LXJE03C-1 2–41 table vs 2–45/46 topology"
     },
     {
       "source": "N",
       "scope": "J05E engine ECU 250k",
       "locator": "2–45/46 cases 1–5",
       "code": "U010C",
-      "description": "Нарушение связи с контроллером EGR",
+      "description": "Утрата связи с контроллером EGR/VNT; назначение спорное, не использовать для выбора узла",
       "check_group": "network",
       "publish": false,
-      "evidence": "topology_context"
+      "evidence": "conflict_hold",
+      "prior_description": "Нарушение связи с контроллером EGR",
+      "conflict_locator": "S7-LXJE03C-1 2–41 table vs 2–45/46 topology"
     },
     {
       "source": "N",
@@ -1109,6 +1113,7 @@
     "250k and 500k are distinct CAN networks for this J05E manual, not Autocom routing commands. No pinout or transmission support inferred. Multiple U codes are context, not proof of a wiring defect.",
     "Existing main has WabcoAbsCReference.kt, WabcoEExactReference.kt, WabcoCdBulletinReference.kt etc.; no new generic WABCO duplication. TT-23-018 strictly VIN/option-specific; do not advise disabling brake connectors.",
     "HV ECU records separate TC detail where verified; same P3001/P0810 not counted as separate literal DTC. Some TC values intentionally absent; not full hybrid table. No HV service or test procedures, no hybrid support claim.",
-    "Full meter/body controller DTC tables and exact ECAS part number remain missing; symptom cases are not DTCs. Rights, ECU identity, physical validation and CI pending."
+    "Full meter/body controller DTC tables and exact ECAS part number remain missing; symptom cases are not DTCs. Rights, ECU identity, physical validation and CI pending.",
+    "R8 cross-check: U010A/U010C assignments in table 2–41 reverse R7 topology interpretation. Both held; preserve previous interpretation as provenance, no automatic lookup or repair target."
   ]
 }
