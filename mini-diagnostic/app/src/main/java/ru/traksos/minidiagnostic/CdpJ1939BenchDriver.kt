@@ -60,7 +60,11 @@ internal object CdpJ1939BenchDriver {
                             val available = port.available()
                             if(available < 0) { fail("INVALID_AVAILABLE"); break }
                             if(available > 0) {
-                                if(completedAt != null) { fail("EXTRA_INPUT"); break }
+                                if(completedAt != null) {
+                                    val extra = minOf(available,256,MAX_REPLY-received)
+                                    if(extra>0) port.receive(extra)
+                                    fail("EXTRA_INPUT"); break
+                                }
                                 val max = minOf(available,256,MAX_REPLY-received)
                                 if(max <= 0) { fail("REPLY_LIMIT"); break }
                                 val chunk = port.receive(max)
