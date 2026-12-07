@@ -12,6 +12,31 @@ object TruckReferenceExport {
                 BulletinFamily.DAF_XF105_AUTOCOM_VDO,
                 BulletinFamily.DAF_XF105_AUTOCOM_STONERIDGE,
                 BulletinFamily.DAF_XF105_AUTOCOM_VIC3 -> "observed_autocom_report_code"
+                BulletinFamily.SCANIA_EMS_PDE_R6,
+                BulletinFamily.SCANIA_EMS_NOX_INFO_R6,
+                BulletinFamily.SCANIA_EMS_RAIL_REF,
+                BulletinFamily.SCANIA_EMS_SUPPLY_REF,
+                BulletinFamily.SCANIA_EMS_2098_AIR_REF,
+                BulletinFamily.SCANIA_EMS_2089_AIR_REF,
+                BulletinFamily.SCANIA_SMS_6_REF,
+                BulletinFamily.SCANIA_SMS_3_REF,
+                BulletinFamily.SCANIA_ICL_LEGACY_REF,
+                BulletinFamily.SCANIA_OPTICRUISE_1995,
+                BulletinFamily.SCANIA_GMS_1548413,
+                BulletinFamily.SCANIA_RET_1548413,
+                BulletinFamily.SCANIA_GMS_ALLISON_REF,
+                BulletinFamily.SCANIA_BMS_2065508,
+                BulletinFamily.SCANIA_CCS_ACC_R11,
+                BulletinFamily.SCANIA_AHS_CTS_R11,
+                BulletinFamily.SCANIA_AHS_ATA_R12,
+                BulletinFamily.SCANIA_ICL2_R12,
+                BulletinFamily.SCANIA_BWS_R13,
+                BulletinFamily.SCANIA_VIS_CUV_R13,
+                BulletinFamily.SCANIA_APS_LEGACY,
+                BulletinFamily.SCANIA_EEC3_LEGACY,
+                BulletinFamily.SCANIA_COO_LEGACY -> "manufacturer_display_code"
+                BulletinFamily.SCANIA_RET_4_BLINK,
+                BulletinFamily.SCANIA_EBS2_BLINK -> "blink"
                 BulletinFamily.MAN_EDC7_SPN_PARTIAL -> "spn_component_only"
                 BulletinFamily.MAN_EDC7_INJECTOR_PAIRS -> "manufacturer_spn_fmi"
                 BulletinFamily.MB_WIS_CLCS_BM963_964,

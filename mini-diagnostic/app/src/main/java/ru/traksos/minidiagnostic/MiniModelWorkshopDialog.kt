@@ -27,6 +27,10 @@ internal fun MiniModelWorkshopDialog(kind:VehicleKind,maker:String?,model:String
     var query by remember{mutableStateOf("")}
     var onlyLinked by remember{mutableStateOf(false)}
     var onlyBrand by remember{mutableStateOf(false)}
+    val isScania = kind==VehicleKind.TRUCK && maker=="Scania"
+    var scaniaOnly by remember(kind,maker,model){mutableStateOf(isScania)}
+    var ecuPart by remember(kind,maker,model){mutableStateOf("")}
+    var exactCode by remember(kind,maker,model){mutableStateOf("")}
     var chosen by remember{mutableStateOf<MiniWorkshopFamily?>(null)}
     var selected by remember{mutableStateOf<TruckReferenceExportRow?>(null)}
     var codeQuery by remember{mutableStateOf("")}
@@ -237,21 +241,41 @@ internal fun MiniModelWorkshopDialog(kind:VehicleKind,maker:String?,model:String
                     Text("Справочники марки и возможных агрегатов: "+brandCandidates.size+". Не подтверждают установленный блок.")
                     Row{Checkbox(onlyBrand,{onlyBrand=it;if(it)onlyLinked=false;resetFamily()});Text("Только кандидаты марки")}
                 }
+                if(isScania){
+                    Row{Checkbox(scaniaOnly,{scaniaOnly=it;ecuPart="";exactCode="";resetFamily()});Text("Только справочники Scania")}
+                    if(scaniaOnly){
+                        Text("Укажите номер ЭБУ с маркировки или отчёта. Это фильтр справочников, не подтверждение установленного блока.")
+                        OutlinedTextField(ecuPart,{ecuPart=it.take(24);onlyLinked=false;onlyBrand=false;resetFamily()},label={Text("Номер ЭБУ (7 цифр)")},singleLine=true,modifier=Modifier.fillMaxWidth())
+                        if(ecuPart.isNotBlank()&&ScaniaWorkshopScope.normalizePart(ecuPart)==null)Text("Введите полный семизначный номер.")
+                        OutlinedTextField(exactCode,{exactCode=it.take(64);onlyLinked=false;onlyBrand=false;resetFamily()},label={Text("Точный код: EMS 135, E004, 3/2")},singleLine=true,modifier=Modifier.fillMaxWidth())
+                        if(exactCode.isNotBlank()){
+                            val hits=remember(exactCode,ecuPart,system,families){ScaniaWorkshopScope.candidates(exactCode,ecuPart,system,families)}
+                            Text("Точных совпадений по номеру, коду и системе (до дополнительных фильтров): "+hits.size)
+                            if(hits.size>1)Text("Несколько вариантов. Выберите семейство только после сверки ЭБУ и ПО.")
+                        }
+                        if(ecuPart.isNotBlank()||exactCode.isNotBlank())TextButton(onClick={ecuPart="";exactCode="";resetFamily()}){Text("Сбросить номер и код")}
+                    }
+                }
             }else Text("Прицеп: справочник выбирается по маркировке ABS/EBS или вспомогательного блока, а не по марке прицепа.")
             OutlinedTextField(query,{query=it.take(100);familyPage=0},label={Text("Поиск справочника / блока")},singleLine=true,modifier=Modifier.fillMaxWidth())
-            val filtered=remember(families,system,query,onlyLinked,linked,onlyBrand,brandCandidates){
+            val filtered=remember(families,system,query,onlyLinked,linked,onlyBrand,brandCandidates,scaniaOnly,ecuPart,exactCode){
                 families.filter{f->
                     (kind==VehicleKind.TRAILER||system==TruckSystem.UNKNOWN||f.system==system)&&
-                    (!onlyLinked||f.key in linked)&&(!onlyBrand||f.key in brandCandidates)&&miniReferenceTitleMatches(f.title,query)
+                    (!onlyLinked||f.key in linked)&&(!onlyBrand||f.key in brandCandidates)&&miniReferenceTitleMatches(f.title,query)&&
+                    (!scaniaOnly||ScaniaWorkshopScope.isScania(f))&&
+                    (!scaniaOnly||ecuPart.isBlank()||ScaniaWorkshopScope.matchesPart(f,ecuPart))&&
+                    (!scaniaOnly||exactCode.isBlank()||ScaniaWorkshopScope.exactRows(f,exactCode).isNotEmpty())
                 }.sortedWith(compareByDescending<MiniWorkshopFamily>{it.key in linked}.thenByDescending{it.key in brandCandidates}.thenBy{it.title})
             }
             Text("Справочников: "+filtered.size+" · записей: "+filtered.sumOf{it.rows.size})
-            if(filtered.isEmpty())Text("Нет совпадений. Для поиска всех семейств снимите фильтр модели или системы.")
+            if(filtered.isEmpty())Text("Нет совпадений. Проверьте код, номер ЭБУ, систему и фильтры. Отсутствие записи не означает отсутствие неисправности.")
             filtered.drop(familyPage*12).take(12).forEach{f->
-                OutlinedCard(onClick={chosen=f;selected=null;codeQuery="";page=0},modifier=Modifier.fillMaxWidth()){
+                OutlinedCard(onClick={chosen=f;selected=if(scaniaOnly&&exactCode.isNotBlank())ScaniaWorkshopScope.exactRows(f,exactCode).singleOrNull() else null;codeQuery="";page=0},modifier=Modifier.fillMaxWidth()){
                     Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(4.dp)){
                         Text(f.title,style=MaterialTheme.typography.titleSmall)
                         Text(f.rows.size.toString()+" записей · "+if(f.key in linked)"Есть модельная ссылка" else if(f.key in brandCandidates)"Кандидат марки/агрегата — сверить ЭБУ" else "Отдельный справочник, применимость проверить",style=MaterialTheme.typography.bodySmall)
+                        if(scaniaOnly&&ecuPart.isNotBlank()&&ScaniaWorkshopScope.matchesPart(f,ecuPart))Text("Совпадает номер в источнике; ПО не проверено",style=MaterialTheme.typography.bodySmall)
+                        if(scaniaOnly&&exactCode.isNotBlank())ScaniaWorkshopScope.exactRows(f,exactCode).forEach{row->Text(row.code+" · "+row.description,style=MaterialTheme.typography.bodySmall)}
                     }
                 }
             }

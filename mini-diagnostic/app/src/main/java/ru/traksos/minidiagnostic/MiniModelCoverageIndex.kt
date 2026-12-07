@@ -28,6 +28,10 @@ internal object MiniModelCoverageIndex {
         MiniScopedCodeReference(family.title,family.scope,vendorCounts[family]?:0,false,"vendor:"+family.name)
     private fun codes(maker:String,model:String):List<MiniScopedCodeReference>{
         val rows=when {
+            maker=="Scania" && model=="4 series" ->
+                listOf(bulletin(BulletinFamily.SCANIA_RET_4_BLINK))
+            maker=="Scania" && model=="124" ->
+                listOf(bulletin(BulletinFamily.SCANIA_EBS2_BLINK))
             maker=="DAF" && model in listOf("XF 105","XF105") ->
                 BulletinFamily.entries.filter{it.name.startsWith("DAF_XF105_AUTOCOM_")}.map{bulletin(it,true)}
             maker=="Renault Trucks" && model=="Premium" ->
