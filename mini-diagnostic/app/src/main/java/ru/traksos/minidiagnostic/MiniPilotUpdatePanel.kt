@@ -17,6 +17,15 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+// A completed network check is not the same as an available compatible APK.
+internal fun miniUpdateStatusText(status:String,hasRelease:Boolean):String=when{
+    status=="SIGNER_MISMATCH" -> "Новая версия несовместима с подписью установленного приложения. Не удаляйте приложение."
+    hasRelease -> "Доступно совместимое обновление."
+    status=="CURRENT" -> "Новых версий нет."
+    status=="AVAILABLE" -> "Не удалось подтвердить совместимость сохранённого обновления. Проверьте ещё раз."
+    else -> "Проверка обновлений ещё не выполнена."
+}
+
 @Composable
 internal fun MiniPilotUpdatePanel(enabled:Boolean,settings:Boolean=false){
     if(!BuildConfig.MINI_PILOT_BUILD)return
@@ -34,9 +43,9 @@ internal fun MiniPilotUpdatePanel(enabled:Boolean,settings:Boolean=false){
         onDispose{prefs.unregisterOnSharedPreferenceChangeListener(listener)}
     }
     LaunchedEffect(revision){
-        val cached=withContext(Dispatchers.IO){MiniPilotUpdate.cached(context)}
-        release=cached
-        status=prefs.getString("status","").orEmpty()
+        val snapshot=withContext(Dispatchers.IO){MiniPilotUpdate.cached(context) to prefs.getString("status","").orEmpty()}
+        release=snapshot.first
+        status=snapshot.second
     }
     val permission=rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()){
         MiniPilotUpdate.schedule(context);revision++
@@ -45,30 +54,45 @@ internal fun MiniPilotUpdatePanel(enabled:Boolean,settings:Boolean=false){
     OutlinedCard(Modifier.fillMaxWidth()){
         Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(6.dp)){
             Text(if(release!=null)"Доступно обновление "+release!!.versionName else "Обновления приложения",style=MaterialTheme.typography.titleMedium)
-            if(settings)Text("Установлено: "+BuildConfig.VERSION_NAME+" · "+BuildConfig.VERSION_CODE+(if(BuildConfig.MINI_FOUNDER_REQUIRED)" · закрытая версия" else " · без активации"))
+            if(settings){
+                Text("Установленная версия: "+BuildConfig.VERSION_NAME)
+                Text("Сборка "+BuildConfig.VERSION_CODE+(if(BuildConfig.MINI_FOUNDER_REQUIRED)" · закрытая версия" else " · без активации"),
+                    style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
+            }
             if(release!=null) {
-                Text("Обновление поверх приложения, без удаления истории. Android запросит подтверждение.")
-                Button(onClick={if(!MiniPilotUpdate.open(context,release!!))message="Не удалось открыть загрузку"},
-                    enabled=enabled&&!busy,modifier=Modifier.fillMaxWidth()){Text("Скачать обновление")}
+                Text("Устанавливайте поверх приложения. Не удаляйте текущую версию. Android запросит подтверждение.")
+                Button(onClick={
+                    val candidate=release
+                    if(candidate==null||!MiniPilotUpdate.open(context,candidate))message="Не удалось открыть загрузку. Проверьте обновления ещё раз."
+                },enabled=enabled&&!busy,modifier=Modifier.fillMaxWidth().heightIn(min=52.dp)){Text("Скачать обновление")}
             }
             if(settings){
-                if(!MiniPilotUpdate.enabled())Text("Адрес HTTPS сервера не настроен в этой сборке.")
+                if(!MiniPilotUpdate.enabled())Text("Обновления недоступны в этой сборке.")
                 else{
+                    if(!busy)Text(miniUpdateStatusText(status,release!=null),
+                        style=MaterialTheme.typography.bodyMedium,
+                        color=if(status=="SIGNER_MISMATCH")MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant)
                     OutlinedButton(onClick={
                         busy=true;message=""
                         scope.launch{try{
-                            val ok=withContext(Dispatchers.IO){MiniPilotUpdate.check(context)}
-                            message=if(ok)"Проверка завершена" else "Не удалось сохранить результат"
+                            val checked=withContext(Dispatchers.IO){
+                                val ok=MiniPilotUpdate.check(context)
+                                Triple(ok,MiniPilotUpdate.cached(context),prefs.getString("status","").orEmpty())
+                            }
+                            if(checked.first){
+                                release=checked.second;status=checked.third
+                                message=""
+                            }else message="Не удалось сохранить результат. Повторите проверку."
                             revision++
                         }catch(e:CancellationException){throw e}
-                        catch(_:Exception){message="Сервер обновлений недоступен"}
+                        catch(_:Exception){message="Не удалось связаться с сервером. Состояние новой версии не проверено."}
                         finally{busy=false}}
-                    },enabled=enabled&&!busy,modifier=Modifier.fillMaxWidth()){Text(if(busy)"Проверяем…" else "Проверить обновления")}
+                    },enabled=enabled&&!busy,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text(if(busy)"Проверяем…" else "Проверить обновления")}
                     if(Build.VERSION.SDK_INT>=33&&context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED)
                         TextButton(onClick={permission.launch(Manifest.permission.POST_NOTIFICATIONS)},enabled=enabled&&!busy){Text("Разрешить уведомления об обновлениях")}
                 }
                 if(busy)MiniLoadingLine()
-                if(status=="SIGNER_MISMATCH")Text("Подпись новой сборки отличается. Не удаляйте приложение: требуется согласовать переход на постоянный сертификат.",color=MaterialTheme.colorScheme.error)
+                if(status=="SIGNER_MISMATCH")Text("Обратитесь к администратору для перехода на совместимую сборку.",style=MaterialTheme.typography.bodySmall)
             }
             if(message.isNotEmpty())Text(message)
         }
