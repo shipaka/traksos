@@ -66,6 +66,11 @@ internal object MiniFullRepairCatalog {
     // Symptom reference only. Generation and transmission must be explicitly confirmed.
     fun mercedesPowerShift12(series:Int?,gearbox:String?,options:Set<String>,symptomId:String):MiniRepairReference? =
         MercedesPowerShift12Reference.repair(series,gearbox,options,symptomId)
+    // Explicit retarder or WSK edition; never collapse the leading Voith group.
+    fun mercedesRetarderWsk(edition:String?,series:Int?,hardware:String?,code:String):MiniRepairReference? =
+        MercedesRetarderWskReference.repair(edition,series,hardware,code)
+    fun mercedesRetarderThermal(edition:String?,hardware:String?):MiniRepairReference? =
+        MercedesRetarderWskReference.thermalCard(edition,hardware)
     fun displayForTarget(targetId:String,code:String,component:String,condition:String):MiniRepairReference? {
         val matches=ReferenceSelection.forTarget(targetId).filter{edition->
             val row=DisplayReferenceLookup.find(edition,code)
