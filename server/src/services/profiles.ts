@@ -160,7 +160,8 @@ export class ProfilesService {
     const outside = s.lineStatus === 'online' && slot(p.schedule, this.now()) !== 'work';
     await this.db.query(
       `update performer_profiles set line_status = coalesce($2::text, line_status),
-         busy_until = case when $2::text = 'busy' then $3::timestamptz else null end,
+         -- Pausing is independent of the timed break; a partial update must retain its deadline.
+         busy_until = case when $2::text is null then busy_until when $2::text = 'busy' then $3::timestamptz else null end,
          off_schedule_until = case when $2::text = 'online' then $5::timestamptz when $2::text = 'offline' then null else off_schedule_until end,
          paused = coalesce($4::boolean, paused), missed_in_row = case when $2::text = 'online' then 0 else missed_in_row end, updated_at = now()
        where user_id=$1`,
@@ -294,16 +295,16 @@ export class ProfilesService {
               coalesce(o.call_out_amount, 0) + coalesce(o.work_amount, 0) as amount,
               o.call_out_amount, o.work_amount, o.bill, o.client_fee_pct, o.discount_amount, o.discount_reason, o.points_fee
          from orders o left join users u on u.id = o.performer_id
-        where o.vehicle_id=$1 ${user.owner_id ? 'and o.created_by=$2' : ''}
+        where o.vehicle_id=$1 and o.client_id=$2 ${user.owner_id ? 'and o.created_by=$3' : ''}
         order by o.created_at desc limit 100`,
-      user.owner_id ? [id, user.id] : [id]);
+      user.owner_id ? [id, ownerId, user.id] : [id, ownerId]);
     // Записи в сервис-партнёр — в той же истории, с меткой «Ремонт на рембазе»
     const bookings = await this.db.query(
       `select b.id, b.number, b.status, b.need, b.works, b.created_at, b.closed_at, b.amount, b.discount, c.name as center_name
          from service_bookings b join service_centers c on c.id=b.center_id
-        where b.vehicle_id=$1 and b.status not in ('cancelled','declined') ${user.owner_id ? 'and b.created_by=$2' : ''}
+        where b.vehicle_id=$1 and b.client_id=$2 and b.status not in ('cancelled','declined') ${user.owner_id ? 'and b.created_by=$3' : ''}
         order by b.created_at desc limit 100`,
-      user.owner_id ? [id, user.id] : [id]);
+      user.owner_id ? [id, ownerId, user.id] : [id, ownerId]);
     for (const b of bookings) {
       rows.push({
         id: b.id, number: b.number, kind: 'service', service: 'service', status: b.status === 'closed' ? 'completed' : b.status,
@@ -365,6 +366,13 @@ export class ProfilesService {
         'select id from vehicle_service_requests where vehicle_id=$1 limit 1', [id]);
       if (serviceHistory)
         throw conflict('vehicle_service_history_retained', 'Машину нельзя удалить: сохранена история страхования или техосмотра. Обратитесь в поддержку.');
+      // Preserve consent and grant evidence until an explicit archival policy exists.
+      // The existing vehicle FOR UPDATE lock also serializes the staged writers.
+      const history = await q.one<{ retained: boolean }>(`select
+        exists(select 1 from fleet_organization_vehicle_scopes where vehicle_id=$1)
+        or exists(select 1 from fleet_vehicle_transfer_proposals where vehicle_id=$1) as retained`, [id]);
+      if (history?.retained)
+        throw conflict('vehicle_history_retained', 'Машину нельзя удалить: сохранена история полномочий или передачи. Обратитесь в поддержку.');
       await q.query('update garage_couplings set ended_at=greatest(now(),started_at) where truck_id=$1 and owner_id=$2 and ended_at is null',[id,user.id]);
       await q.query('delete from vehicles where id=$1 and owner_id=$2', [id, user.id]);
       if (car.driver_id) {
