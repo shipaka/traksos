@@ -5,7 +5,7 @@ package ru.traksos.minidiagnostic
 internal object Iveco30RouteEvidence {
     const val ENGINE_K = 2
     const val ABS_K = 4
-    const val VCM_K = 12
+    const val IMMOBILIZER_K = 12
     const val CAN_H = 21
     const val CAN_L = 22
 
