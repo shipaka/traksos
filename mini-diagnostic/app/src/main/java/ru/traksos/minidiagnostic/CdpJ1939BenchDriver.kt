@@ -1,8 +1,8 @@
 package ru.traksos.minidiagnostic
 
-// Experimental isolated bench only. Caller must guarantee that VCI is NOT
-// connected to any vehicle or real ECU. The identity gate is compatibility
-// filtering, not proof of physical isolation or of the selected CAN route.
+// Restricted CDP+ driver. The caller must enforce either physical isolation
+// or the explicit, independently documented J1939 250k / pin 6/14 pilot route.
+// Identity filtering does not establish a physical route.
 internal data class CdpJ1939BenchReport(
     val identity: AutocomDriverReport,
     val reference: CdpJ1939ReferenceReport?,
@@ -12,7 +12,7 @@ internal object CdpJ1939BenchDriver {
     private const val MAX_REPLY = 16386
     private const val QUIET_MS = 100L
     fun run(port: AutocomMetadataPort, clock: () -> Long, pause: (Long) -> Unit,
-        active: () -> Boolean, stage: (String) -> Unit = {}): CdpJ1939BenchReport {
+        active: () -> Boolean, activeDm1Only: Boolean = false, stage: (String) -> Unit = {}): CdpJ1939BenchReport {
         val identity = AutocomMetadataDriver.run(port,clock,pause,active,identityOnly=true)
         val model = identity.observations.singleOrNull { it.key == BenchMetaKey.DEVICE }?.value
         val firmware = identity.observations.singleOrNull { it.key == BenchMetaKey.FIRMWARE }?.value
@@ -89,7 +89,7 @@ internal object CdpJ1939BenchDriver {
                     }
                 }
             } catch(_: Exception) { fail("IO_CLOCK_OR_JOURNAL") }
-        }, { transportFailure == null && active() })
+        }, { transportFailure == null && active() },activeDm1Only=activeDm1Only)
         return CdpJ1939BenchReport(identity,reference,transportFailure)
     }
 }
