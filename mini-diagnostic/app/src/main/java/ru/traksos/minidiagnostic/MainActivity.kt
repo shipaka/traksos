@@ -270,7 +270,7 @@ private fun MiniApp() {
                         Button(onClick={
                             off(); manualTargetId=null; scan=0; detail=-1; scanning=true
                         },enabled=!scanning && electrical.canRunDemo,modifier=Modifier.fillMaxWidth().heightIn(min=52.dp)) {
-                            Text("Автопоиск · ДЕМО",fontWeight=FontWeight.Bold)
+                            Text("Автопоиск",fontWeight=FontWeight.Bold)
                         }
                         OutlinedButton(onClick={
                             off(); scanning=false; scan=0; detail=-1; modulePickerOpen=true
@@ -315,8 +315,8 @@ private fun MiniApp() {
                     if(history.isEmpty() && legacyHistory.isEmpty()) MiniEmptyState("Отчётов пока нет","Здесь появятся результаты демонстрационной диагностики прицепа.")
                     val total=history.size+legacyHistory.size
                     val safePage=historyPage.coerceIn(0,miniReferenceLastPage(total))
-                    val first=safePage*MINI_REFERENCE_PAGE_SIZE
-                    history.drop(first).take(MINI_REFERENCE_PAGE_SIZE).forEach { report ->
+                    val (reportPage,legacyPage)=miniTrailerHistoryPage(history,legacyHistory,safePage)
+                    reportPage.forEach { report ->
                         Card(Modifier.fillMaxWidth().clickable { openedReport=report },colors=CardDefaults.cardColors(containerColor=Panel)) {
                             Row(Modifier.padding(12.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
                                 MiniTileScene("REPORT",Modifier.size(52.dp))
@@ -329,8 +329,7 @@ private fun MiniApp() {
                             }
                         }
                     }
-                    val modernOnPage=(history.size-first).coerceIn(0,MINI_REFERENCE_PAGE_SIZE)
-                    legacyHistory.drop((first-history.size).coerceAtLeast(0)).take(MINI_REFERENCE_PAGE_SIZE-modernOnPage).forEach { old ->
+                    legacyPage.forEach { old ->
                         OutlinedButton(onClick={ openedLegacy=old },modifier=Modifier.fillMaxWidth()) {
                             Text(old+" · старый формат",fontSize=12.sp)
                         }
