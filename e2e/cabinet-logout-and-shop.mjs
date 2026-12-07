@@ -29,7 +29,10 @@ try{
     if(via==='mobile'){
       await page.locator('.tabbar a[href="#/menu"]').click();
       const menu=page.locator('main.tr-mobile-menu-page');
-      await menu.getByRole('button',{name:'Выйти из аккаунта',exact:true}).click();
+      const account=menu.locator('details.tr-mobile-menu-account');
+      await account.locator('summary[aria-label="Аккаунт и настройки"]').click();
+      if(!(await account.evaluate(el=>el.open)))throw Error('Mobile account menu did not expand');
+      await account.getByRole('button',{name:'Выйти из аккаунта',exact:true}).click();
     }else{
       await page.locator('.account-menu > summary').click();
       const menu=page.getByRole('navigation',{name:'Все разделы кабинета'});
