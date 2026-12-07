@@ -12,7 +12,8 @@ internal object CdpJ1939BenchDriver {
     private const val MAX_REPLY = 16386
     private const val QUIET_MS = 100L
     fun run(port: AutocomMetadataPort, clock: () -> Long, pause: (Long) -> Unit,
-        active: () -> Boolean, activeDm1Only: Boolean = false, stage: (String) -> Unit = {}): CdpJ1939BenchReport {
+        active: () -> Boolean, activeDm1Only: Boolean = false, route: CdpJ1939Route = CdpJ1939Route.CAN_6_14_250, stage: (String) -> Unit = {}): CdpJ1939BenchReport {
+        require(activeDm1Only || route == CdpJ1939Route.CAN_6_14_250)
         val identity = AutocomMetadataDriver.run(port,clock,pause,active,identityOnly=true)
         val model = identity.observations.singleOrNull { it.key == BenchMetaKey.DEVICE }?.value
         val firmware = identity.observations.singleOrNull { it.key == BenchMetaKey.FIRMWARE }?.value
@@ -41,7 +42,7 @@ internal object CdpJ1939BenchDriver {
                 else if(port.available() != 0) fail("UNEXPECTED_INPUT")
                 else {
                     val command = frame.toString(Charsets.US_ASCII).removeSuffix("\r")
-                    val exact = CdpJ1939Envelope.wire(command)
+                    val exact = CdpJ1939Envelope.wire(command,route)
                     if(exact == null || !frame.contentEquals(exact)) fail("TX_NOT_ALLOWED")
                     else {
                         stage(command)
@@ -89,7 +90,7 @@ internal object CdpJ1939BenchDriver {
                     }
                 }
             } catch(_: Exception) { fail("IO_CLOCK_OR_JOURNAL") }
-        }, { transportFailure == null && active() },activeDm1Only=activeDm1Only)
+        }, { transportFailure == null && active() },activeDm1Only=activeDm1Only,route=route)
         return CdpJ1939BenchReport(identity,reference,transportFailure)
     }
 }

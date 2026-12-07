@@ -15,6 +15,16 @@ internal sealed interface CdpJ1939Reply {
     object Invalid: CdpJ1939Reply
     object AdapterError: CdpJ1939Reply
 }
+// Firmware-derived candidates; vehicle/cable applicability must be established separately.
+internal enum class CdpJ1939Route(val routeCode: String, val pins: String, val kbps: Int) {
+    CAN_6_14_250("6E","6/14",250),
+    CAN_6_14_500("6E","6/14",500),
+    CAN_3_11_250("3B","3/11",250),
+    CAN_3_11_500("3B","3/11",500);
+    val label: String get() = "$pins · $kbps кбит/с"
+    val initCommand: String get() = "*65B_" + routeCode + "_" + kbps
+}
+
 internal object CdpJ1939Envelope {
     const val RESET_OR_CLOSE = "*607"
     const val INIT_250 = "*65B_6E_250"
@@ -26,8 +36,8 @@ internal object CdpJ1939Envelope {
     fun request(read: CdpEmissionRead): String = "*608V" + listOf(
         read.pgn shr 16, (read.pgn shr 8) and 255, read.pgn and 255
     ).joinToString("_") { hexByte(it) }
-    fun wire(command: String): ByteArray? = if(command == RESET_OR_CLOSE ||
-        command == INIT_250 || CdpEmissionRead.entries.any { request(it) == command })
+    fun wire(command: String, route: CdpJ1939Route = CdpJ1939Route.CAN_6_14_250): ByteArray? = if(command == RESET_OR_CLOSE ||
+        command == route.initCommand || CdpEmissionRead.entries.any { request(it) == command })
         (command + "\r").toByteArray(Charsets.US_ASCII) else null
 
     // Source-address + hex payload, grouped by '&'. Only strict unambiguous
@@ -84,14 +94,14 @@ internal object CdpJ1939ReferenceSession {
     // 3200/3201 firmware dispatcher and reply literals establish ACKs 1/2.
     // This is static evidence, not a physical validation of a truck or cable.
     fun run(port: CdpJ1939ReferencePort, active: () -> Boolean = { true },
-        activeDm1Only: Boolean = false): CdpJ1939ReferenceReport {
+        activeDm1Only: Boolean = false, route: CdpJ1939Route = CdpJ1939Route.CAN_6_14_250): CdpJ1939ReferenceReport {
         val steps = mutableListOf<CdpJ1939ReferenceStep>()
         val results = linkedMapOf<CdpEmissionRead,CdpJ1939Reply>()
         var failure: String? = null
         var initAttempted = false
         var closed = false
         fun step(command: String, timeout: Long): String? {
-            val response = try { port.exchange(checkNotNull(CdpJ1939Envelope.wire(command)),timeout) }
+            val response = try { port.exchange(checkNotNull(CdpJ1939Envelope.wire(command,route)),timeout) }
                 catch(_: Exception) { null }
             val bounded = response?.takeIf { it.length <= 16384 }
             steps.add(CdpJ1939ReferenceStep(command,bounded))
@@ -103,7 +113,7 @@ internal object CdpJ1939ReferenceSession {
             else if(!active()) failure = "CANCELLED"
             else {
                 initAttempted = true
-                if(step(CdpJ1939Envelope.INIT_250,10000)?.trim() != "2") failure = "INIT_UNCONFIRMED"
+                if(step(route.initCommand,10000)?.trim() != "2") failure = "INIT_UNCONFIRMED"
                 else for(read in if(activeDm1Only) listOf(CdpEmissionRead.DM1) else CdpEmissionRead.entries.filter{it!=CdpEmissionRead.DM1}) {
                     if(!active()) { failure = "CANCELLED"; break }
                     val raw = step(CdpJ1939Envelope.request(read),10000)
