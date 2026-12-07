@@ -28,6 +28,22 @@ internal object MiniModelCoverageIndex {
         MiniScopedCodeReference(family.title,family.scope,vendorCounts[family]?:0,false,"vendor:"+family.name)
     private fun codes(maker:String,model:String):List<MiniScopedCodeReference>{
         val rows=when {
+            maker=="IVECO" && model=="Eurocargo Tector (EDC7 SW 3.3_1)" ->
+                listOf(bulletin(BulletinFamily.IVECO_EUROCARGO_TECTOR_EDC7_SW33_1))
+            maker=="IVECO" && model=="Stralis Multiplex 2008 (MS6.2 P142v63)" ->
+                listOf(bulletin(BulletinFamily.IVECO_STRALIS_2008_MS62_P142V63))
+            maker=="IVECO" && model in listOf("EuroStar LD Cursor","EuroTrakker MP Cursor","EuroTech MP/MH Cursor") ->
+                listOf(bulletin(BulletinFamily.IVECO_EDC_BLINK_MS62_REFERENCE))
+            maker=="Scania" && model=="4 series" ->
+                listOf(bulletin(BulletinFamily.SCANIA_RET_4_BLINK))
+            maker=="Scania" && model=="124" ->
+                listOf(bulletin(BulletinFamily.SCANIA_EBS2_BLINK))
+            maker=="Volvo" && model=="FH16" -> listOf(bulletin(BulletinFamily.VOLVO_D16A_EDC_SAMPLE))+BulletinFamily.entries.filter{VolvoD16RegionalReference.isObservation(it)}.map{bulletin(it,true)}
+            maker=="Volvo" && model=="FH12" -> listOf(bulletin(BulletinFamily.VOLVO_D12A_BLINK_SECONDARY))
+            maker=="Volvo" && model=="FL6" ->
+                listOf(bulletin(BulletinFamily.VOLVO_FL6_D6B_FST23104),bulletin(BulletinFamily.VOLVO_D6B_FUEL_SECONDARY))
+            maker=="Volvo" && model=="FH" ->
+                BulletinFamily.entries.filter{it.name.startsWith("VOLVO_FH4_2014_AUTOCOM_")}.map{bulletin(it,true)}
             maker=="DAF" && model in listOf("XF 105","XF105") ->
                 BulletinFamily.entries.filter{it.name.startsWith("DAF_XF105_AUTOCOM_")}.map{bulletin(it,true)}
             maker=="Renault Trucks" && model=="Premium" ->

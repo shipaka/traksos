@@ -43,6 +43,34 @@ class MiniModelWorkshopIndexTest {
         assertTrue(MiniModelWorkshopIndex.parameters(TruckSystem.UNKNOWN).isEmpty())
         assertFalse(TruckCatalog.liveReadAllowed())
     }
+    @Test fun volvoBrowsingIsBrandScopedAndPreservesExactCodes(){
+        val families=MiniModelWorkshopIndex.volvoFamilies()
+        assertTrue(families.isNotEmpty())
+        assertTrue(families.all{it.key.startsWith("bulletin:VOLVO_")||it.key.startsWith("vendor:VOLVO_")})
+        assertFalse(families.any{it.key.startsWith("bulletin:DAF_")})
+        val query="MID 128 SID 21 FMI 3"
+        val matches=families.flatMap{MiniModelWorkshopIndex.exactCodeRows(it,query)}
+        assertTrue(matches.size>=2)
+        assertTrue(matches.all{it.code==query})
+        assertTrue(matches.map{it.family}.distinct().size>=2)
+        assertTrue(families.all{MiniModelWorkshopIndex.exactCodeRows(it,"MID 128 SID 21").isEmpty()})
+        assertTrue(families.all{MiniModelWorkshopIndex.exactCodeRows(it,"").isEmpty()})
+        assertTrue(families.all{MiniModelWorkshopIndex.exactCodeRows(it,"MID 128"+0.toChar()).isEmpty()})
+        assertTrue(MiniModelWorkshopIndex.modelLinked("Volvo","FH Aero Electric").isEmpty())
+        assertFalse(TruckCatalog.liveReadAllowed())
+    }
+    @Test fun openingExactSearchRetainsMultipleScopedMatchesWithoutFuzzyRows(){
+        val query="MID 128 SID 21 FMI 3"
+        val family=MiniModelWorkshopIndex.volvoFamilies().first{MiniModelWorkshopIndex.exactCodeRows(it,query).isNotEmpty()}
+        val first=MiniModelWorkshopIndex.exactCodeRows(family,query).first()
+        val second=first.copy(scope=first.scope+" (other scope)")
+        val fuzzy=first.copy(code=query+"0")
+        val sample=family.copy(rows=listOf(first,second,fuzzy))
+        assertEquals(listOf(first,second),MiniModelWorkshopIndex.openedFamilyRows(sample,query,query))
+        assertEquals(sample.rows,MiniModelWorkshopIndex.openedFamilyRows(sample,"",query))
+        assertEquals(sample.rows,MiniModelWorkshopIndex.openedFamilyRows(sample,query,null))
+        assertEquals(listOf(fuzzy),MiniModelWorkshopIndex.openedFamilyRows(sample,query+"0",query))
+    }
     @Test fun browsingKeepsExactCodesAndOriginalNamespace(){
         val rows=MiniModelWorkshopIndex.bundled.single{it.key=="bulletin:DAF_EBS2_DAVIE_XD"}
         assertTrue(MiniModelWorkshopIndex.searchRows(rows,"13-18").any{it.code=="13-18"})

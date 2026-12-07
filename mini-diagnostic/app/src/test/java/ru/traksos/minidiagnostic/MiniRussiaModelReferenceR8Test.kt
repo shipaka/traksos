@@ -13,7 +13,9 @@ class MiniRussiaModelReferenceR8Test {
         assertEquals(rows.size,rows.map{listOf(it.maker,it.families.single(),it.system.name,it.name)}.distinct().size)
         val keys=rows.flatMap{r->r.families.map{r.maker to it}}.toSet()
         assertEquals(46,keys.size)
-        val priorKeys=TruckFamilyReferenceCatalog.entries.filterNot{it.id.startsWith("ru-r8-") || it.id.startsWith("ru-r9-")}
+        // Compare with the original R8 baseline, before independent Volvo workshop stages.
+        // Later scoped references can legitimately enrich these same four Volvo model keys.
+        val priorKeys=TruckFamilyReferenceCatalog.entries.filterNot{it.id.startsWith("ru-r8-") || it.id.startsWith("ru-r9-") || it.id.startsWith("volvo-current-") || it.id.startsWith("volvo-historic-") || it.id.startsWith("volvo-regional-")}
             .flatMap{r->r.families.map{r.maker to it}}.toSet()
         assertTrue(keys.intersect(priorKeys).isEmpty())
         assertTrue(rows.all{it.id.startsWith("ru-r8-") && it.families.size==1 &&

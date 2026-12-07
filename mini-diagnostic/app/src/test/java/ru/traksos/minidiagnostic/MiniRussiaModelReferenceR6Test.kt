@@ -10,7 +10,9 @@ class MiniRussiaModelReferenceR6Test {
         assertEquals(210,rows.flatMap{r->r.families.map{r.maker to it}}.distinct().size)
         assertEquals(rows.size,rows.map{it.id}.distinct().size)
         assertEquals(rows.size,rows.map{listOf(it.maker,it.families.single(),it.system.name,it.name)}.distinct().size)
-        val old=TruckFamilyReferenceCatalog.entries.filterNot{it.id.startsWith("ru-r6-") || it.id.startsWith("ru-r7-") || it.id.startsWith("ru-r8-") || it.id.startsWith("ru-r9-")}
+        // The R6 historical delta predates the independent Scania R1–R13 workshop package.
+        // Current membership and uniqueness are still checked below.
+        val old=TruckFamilyReferenceCatalog.entries.filterNot{it.id.startsWith("ru-r6-") || it.id.startsWith("ru-r7-") || it.id.startsWith("ru-r8-") || it.id.startsWith("ru-r9-") || it.id.startsWith("scania-r")}
         val oldKeys=old.flatMap{r->r.families.map{r.maker to it}}.toSet()
         val r6Keys=rows.flatMap{r->r.families.map{r.maker to it}}.toSet()
         val specialKeys=r6Keys.filter{(maker,model)->maker=="КамАЗ" && KamazModelReference.documentedModelCandidates(model).isNotEmpty()}.toSet()
