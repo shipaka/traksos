@@ -9,7 +9,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import org.json.JSONArray
 import org.json.JSONObject
 
 // Owner-pilot ONLY. This is a manual source browser, not DTC fitment or an ECU operation.
@@ -55,7 +54,6 @@ internal object MiniPilotWorkshopResearch {
             s("minExclusive").takeIf { it.isNotBlank() }?.let { "выше $it" },
             s("maxExclusive").takeIf { it.isNotBlank() }?.let { "ниже $it" }).joinToString(" ")
     }
-    private fun nonempty(vararg values: String) = values.filter { it.isNotBlank() }
 
     // Only bundled, explicitly allowlisted inputs. No network or import.
     fun load(context: Context, source: PilotWorkshopSource): List<PilotWorkshopCard> {
@@ -126,7 +124,7 @@ internal object MiniPilotWorkshopResearch {
         val source = root.getJSONObject("sources").getJSONObject("denso").getString("url")
         val pins = root.objects("pins").associateBy { it.getString("id") }
         fun group(engine: String) = "$engine · Denso 00400056E · 2004"
-        fun scope(engine: String) = "$engine · Denso 00400056E, 2004-02, 154-контактный ЭБУ. Сверить артикул и вид разъёма. Не DLC; не переносить на 2009 и позднее."
+        fun scope(engine: String) = (if (engine == "both") "4HK1 и 6HK1" else engine) + " · Denso 00400056E, 2004-02, 154-контактный ЭБУ. Сверить артикул и вид разъёма. Не DLC; не переносить на 2009 и позднее."
         fun pinText(p: JSONObject) = p.s("pin") + " — " + p.s("label") + " · стр. " + p.s("page") +
             if (p.s("status") == "listed") "" else " · " + p.s("status") + " (не использовать для измерений)"
         val cards = root.objects("triage_cards").map { row ->
@@ -203,8 +201,9 @@ internal fun MiniPilotWorkshopResearchContent(maker: String?, system: TruckSyste
         }
     }
     val chosen = selected ?: return
-    val result by produceState<Result<List<PilotWorkshopCard>>?>(null, chosen, context) {
-        value = withContext(Dispatchers.IO) { runCatching { MiniPilotWorkshopResearch.load(context, chosen) } }
+    var result by remember(chosen, context) { mutableStateOf<Result<List<PilotWorkshopCard>>?>(null) }
+    LaunchedEffect(chosen, context) {
+        result = withContext(Dispatchers.IO) { runCatching { MiniPilotWorkshopResearch.load(context, chosen) } }
     }
     val cards = result?.getOrNull()
     if (cards == null) {
