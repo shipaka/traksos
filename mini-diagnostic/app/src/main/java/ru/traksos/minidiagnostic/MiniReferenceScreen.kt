@@ -49,10 +49,29 @@ internal fun MiniReferenceScreen(title:String,onBack:()->Unit,content:@Composabl
 internal fun miniReferenceTitleMatches(title:String,query:String):Boolean =
     query.trim().split(Regex("\\s+")).all{title.contains(it,ignoreCase=true)}
 
+internal const val MINI_REFERENCE_PAGE_SIZE=12
+internal fun miniReferenceLastPage(count:Int,size:Int=MINI_REFERENCE_PAGE_SIZE):Int =
+    (count.coerceAtLeast(1)-1)/size.coerceAtLeast(1)
+
+@Composable
+internal fun MiniReferencePager(page:Int,count:Int,size:Int=MINI_REFERENCE_PAGE_SIZE,onPage:(Int)->Unit){
+    val last=miniReferenceLastPage(count,size)
+    if(last==0)return
+    val current=page.coerceIn(0,last)
+    Text("Страница "+(current+1)+" / "+(last+1),style=MaterialTheme.typography.labelMedium)
+    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)){
+        OutlinedButton(onClick={onPage(current-1)},enabled=current>0,
+            modifier=Modifier.weight(1f).heightIn(min=48.dp)){Text("Назад")}
+        OutlinedButton(onClick={onPage(current+1)},enabled=current<last,
+            modifier=Modifier.weight(1f).heightIn(min=48.dp)){Text("Далее")}
+    }
+}
+
 @Composable
 internal fun <T> MiniReferenceFamilyPicker(options:List<T>,selected:T?,title:(T)->String,onSelect:(T)->Unit){
     var query by remember{mutableStateOf("")}
     var choosing by remember(selected){mutableStateOf(selected==null)}
+    var page by remember(options,query){mutableIntStateOf(0)}
     if(selected!=null){
         OutlinedCard(Modifier.fillMaxWidth()){
             Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(6.dp)){
@@ -64,11 +83,13 @@ internal fun <T> MiniReferenceFamilyPicker(options:List<T>,selected:T?,title:(T)
     }
     if(choosing){
         OutlinedTextField(query,{query=it.take(100)},modifier=Modifier.fillMaxWidth(),
-            label={Text("Поиск по названию семейства")},singleLine=true)
-        val filtered=options.filter{miniReferenceTitleMatches(title(it),query)}
+            label={Text("Поиск по названию семейства")},singleLine=true,
+            trailingIcon={if(query.isNotEmpty())TextButton(onClick={query=""}){Text("Сброс")}})
+        val filtered=remember(options,query){options.filter{miniReferenceTitleMatches(title(it),query)}}
+        val safePage=page.coerceIn(0,miniReferenceLastPage(filtered.size))
         Text("Семейств: "+filtered.size,style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.onSurfaceVariant)
         if(filtered.isEmpty())MiniEmptyState("Не найдено","Уточните производителя или обозначение блока.")
-        filtered.forEach{item->
+        filtered.drop(safePage*MINI_REFERENCE_PAGE_SIZE).take(MINI_REFERENCE_PAGE_SIZE).forEach{item->
             val active=selected==item
             OutlinedCard(onClick={onSelect(item);choosing=false;query=""},modifier=Modifier.fillMaxWidth().heightIn(min=48.dp),
                 border=androidx.compose.foundation.BorderStroke(if(active)2.dp else 1.dp,
@@ -79,5 +100,6 @@ internal fun <T> MiniReferenceFamilyPicker(options:List<T>,selected:T?,title:(T)
                 }
             }
         }
+        MiniReferencePager(safePage,filtered.size){page=it}
     }
 }
