@@ -889,7 +889,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                         Checkbox(checked=route in confirmedRoutes,onCheckedChange={ checked ->
                             confirmedRoutes=if(checked) confirmedRoutes+route else confirmedRoutes-route
                         })
-                        Text(route.label)
+                        Text(route.label + if (route.routeCode == "BC") " · новый, только подтверждённый кабель" else "")
                     }
                 }
                 Row(verticalAlignment=Alignment.CenterVertically) {
