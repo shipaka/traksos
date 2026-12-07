@@ -913,7 +913,7 @@ function NewOrderForAccount({service}:{service:string}) {
             <button key={k} type="button" className="seg" aria-pressed={(site.when ?? 'now') === k} onClick={() => { setSite({ ...site, when: k, time: k === 'now' ? undefined : site.time }); setAgree(false); }}>{n}</button>
           ))}</div>
           {site.when && site.when !== 'now' && <input className="field" placeholder="Примерно к … (например, 14:00)" value={site.time ?? ''} onChange={(e) => { setSite({ ...site, time: e.target.value }); setAgree(false); }} />}
-          {plannedTime && <div role="alert" className="banner warn">Запись на время пока недоступна. Заявка не будет отправлена и оплата не начнётся. Для помощи сейчас выберите «Сейчас»; для будущей записи можно сохранить черновик на устройстве.</div>}
+          {plannedTime && <div role="alert" className="banner warn">Запись на время пока недоступна. Заявка не будет отправлена и оплата не начнётся. Для помощи сейчас выберите «Сейчас»; для будущей записи можно сохранить черновик на устройстве. {(me as (typeof me & {plannedVisitPilotEnabled?:boolean}))?.plannedVisitPilotEnabled===true&&<a className="btn ghost small" href="#/orders/calendar">Открыть предварительное планирование</a>}</div>}
         </Step>
       )}
 
@@ -1015,7 +1015,10 @@ function NewOrderForAccount({service}:{service:string}) {
 export function Orders({as,calendarDate,calendarPeriod}:{as:'client'|'performer';calendarDate?:string;calendarPeriod?:'day'|'week'}) {
   const {me}=useMe();
   if(calendarDate!==undefined)
-    return <ClientCalendar key={(me?.id??'guest')+':'+as} userId={me?.id??'guest'} date={calendarDate} as={as} period={calendarPeriod}/>;
+    return <ClientCalendar key={(me?.id??'guest')+':'+as} userId={me?.id??'guest'} date={calendarDate} as={as} period={calendarPeriod}
+      plannedVisitPilotEnabled={as==='client'&&(me as (typeof me & {plannedVisitPilotEnabled?:boolean}))?.plannedVisitPilotEnabled===true}
+      plannedVisitOwner={!!me&&!me.owner_id&&me.roles.includes('client')&&!me.roles.includes('driver')}
+      plannedVisitNegotiationEnabled={(me as (typeof me & {plannedVisitNegotiationEnabled?:boolean}))?.plannedVisitNegotiationEnabled===true&&(as==='client'?!!me&&!me.owner_id&&me.roles.includes('client')&&!me.roles.includes('driver'):!!me&&me.roles.some(role=>role==='master'||role==='tow'))}/>;
   return <OrdersForAccount key={(me?.id??'guest')+':'+as} as={as} userId={me?.id??'guest'}/>;
 }
 function OrdersForAccount({as,userId}:{as:'client'|'performer';userId:string}) {

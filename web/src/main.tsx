@@ -87,7 +87,7 @@ import { MasterWorkTemplates } from './screens/masterWorkTemplates.tsx';
 import { Consult, Home, Sos, NewOrder, Orders, Garage, Profile, logout } from './screens/client.tsx';
 import { Order } from './screens/order.tsx';
 import { EcuHandoffPage } from './screens/ecuHandoffs.tsx';
-import { Work,  IncomingCall } from './screens/performer.tsx';
+import { Work, IncomingCall, PerformerGpsProvider } from './screens/performer.tsx';
 import { AndroidMasterChats, useMobileWorkspace } from './screens/androidWorkspaces.tsx';
 import { PerformerOrderWindow } from './screens/performerOrderWindow.tsx';
 import { Admin } from './screens/admin.tsx';
@@ -525,11 +525,13 @@ function App() {
 
   return (
     <MeCtx.Provider value={{ me, reload, mode: effMode, setMode }}>
+      <PerformerGpsProvider routeSection={a}>
       <ScreenErrorBoundary key={route.join('/')}>
         <Shell mode={effMode} selectedMode={allowedMode} me={me} reportOriginRef={reportOriginRef}>{screen}</Shell>
         {!(a === 'admin' && b === 'test-center' && isAdmin) && <IncomingCall />}
         {!(a === 'admin' && b === 'test-center' && isAdmin) && <OfferGate />}
       </ScreenErrorBoundary>
+      </PerformerGpsProvider>
     </MeCtx.Provider>
   );
 }

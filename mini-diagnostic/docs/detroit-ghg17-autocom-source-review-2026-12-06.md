@@ -1,0 +1,9 @@
+# Detroit GHG17 and Autocom source review — 2026-12-06
+
+Nine new scoped pairs from Detroit 16 TS-11 (2016-05-12) and 01 17-17 (2017); original sources: https://static.nhtsa.gov/odi/tsbs/2016/MC-10130378-9999.pdf ; https://static.nhtsa.gov/odi/tsbs/2017/MC-10133569-9999.pdf. 16 TS-11 describes GHG17 engine codes in the context of auxiliary heating and MCM calibration, not proof of the reporting source address. No SA assignment or inference for other engines. Verify true coolant temperature before attributing to calibration. 01 17-17 section 3 table and heading disagree with step 7; preserve the discrepancy, no pin instructions. FMI 5 here concerns bridge output shorting, not a generic FMI description. No direct repair or derate override. No source artwork copied. Candidate JSON uses identical wording and source locators, not an automatic production import.
+
+## Additional research
+- CM2150 secondary reference: https://www.dieselmotors.info/cummins/4021570/4021570-08-fc559cl.html (ISC/ISL FC559 SPN157 FMI18); https://www.blog-teknisi.com/2017/06/spn-157-fmi-2-fault-code-554.html (CM2150 FC554). Await application and rights cross-check before new family import; Dongfeng China IV already has its own separate table.
+- Autocom: https://github.com/smooker/obd/blob/main/HOWTO.md confirms custom ASCII over FTDI in one experimental project, not universal VCI protocol. https://github.com/autocom-diagnostics/autocom-vehicle-diagnostic/blob/main/README.md explicitly does not establish CDP+ hardware compatibility. No GPL source reused. No new active commands, relay operations, clearing or hardware support. Next evidence: paired passive trace of same known read-only operation over USB/SPP and independent vehicle bus recording; exact VCI firmware and ECU ID required.
+
+CI required. No release changes.

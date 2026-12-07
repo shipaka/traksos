@@ -61,6 +61,9 @@ import { PgNightAgreementStore, type VersionedNightPolicy, type NightInboxOption
 import { registerStoNightAgreementRoutes } from './http/stoNightAgreementRoutes.ts';
 import { PublicPartnerMap } from './services/publicPartnerMap.ts';
 import { FleetService } from './services/fleet.ts';
+import {registerPlannedVisitIntentRoutes} from './http/plannedVisitIntentRoutes.ts';
+import {registerPlannedVisitNegotiationRoutes} from './http/plannedVisitNegotiationRoutes.ts';
+import {createPlannedVisitMaintenance} from './services/plannedVisitMaintenance.ts';
 import { registerFleetStaffPilotRoutes } from './http/fleetStaffPilotRoutes.ts';
 import { registerPlatformStaffCabinetPilotRoutes } from './http/platformStaffCabinetPilotRoutes.ts';
 import { clientCalendar, performerCalendar } from './services/clientCalendar.ts';
@@ -128,6 +131,8 @@ export interface Deps {
   fleetStaffPilotEnabled?: boolean;
   /** Explicit isolated staff pilot, never enabled by production entrypoint. */
   platformStaffPilotEnabled?: boolean;
+  /** PG-only planned visit negotiation pilot; disabled unless explicitly enabled. */
+  plannedVisitPilotEnabled?: boolean;
   /** Explicit approved policy and schema attestation; absent by default. */
   stoNightAgreement?: {schemaReady:true; policy:VersionedNightPolicy; inbox?:NightInboxOptions};
 }
@@ -227,6 +232,9 @@ export function createApp(d: Deps) {
   // Explicit opt-in; absence or malformed configuration leaves the library unavailable.
   const masterWorkTemplatesEnabled = d.db.driver === 'pg' && process.env.TRAKSOS_MASTER_WORK_TEMPLATES_ENABLED === 'true';
   if (masterWorkTemplatesEnabled) registerMasterWorkTemplateRoutes(r,d.db);
+  const plannedVisitPilotEnabled=registerPlannedVisitIntentRoutes(r,d.db,d.plannedVisitPilotEnabled===true,now);
+  registerPlannedVisitNegotiationRoutes(r,d.db,orders,plannedVisitPilotEnabled,now,settings,offers);
+  const plannedVisitMaintenance=createPlannedVisitMaintenance(d.db,notifier,now,plannedVisitPilotEnabled);
   const fleetStaffPilotEnabled=registerFleetStaffPilotRoutes(r,d.db,d.fleetStaffPilotEnabled===true,notifier);
   const platformStaffPilotEnabled=registerPlatformStaffCabinetPilotRoutes(r,d.db,d.platformStaffPilotEnabled===true,notifier);
   const roadConnectivityRegistered=registerRoadConnectivityRoutes(r,d.db,d.roadConnectivityPolicy,now);
@@ -405,7 +413,7 @@ export function createApp(d: Deps) {
   // Профиль ------------------------------------------------------------------
   const profileWithTemplateCapability = async (c: AuthedCtx) => {
     const baseProfile = await profiles.me(c.user);
-    const profile = {...baseProfile,...(fleetStaffPilotEnabled?{fleetStaffPilotEnabled:true}:{}),...(platformStaffPilotEnabled?{platformStaffPilotEnabled:true}:{})};
+    const profile = {...baseProfile,...(fleetStaffPilotEnabled?{fleetStaffPilotEnabled:true}:{}),...(platformStaffPilotEnabled?{platformStaffPilotEnabled:true}:{}),...(plannedVisitPilotEnabled&&c.user.roles.some(role=>role==='client'||role==='driver')?{plannedVisitPilotEnabled:true}:{}),...(plannedVisitPilotEnabled&&((c.user.roles.includes('client')&&!c.user.roles.includes('driver')&&!c.user.owner_id)||c.user.roles.some(role=>role==='master'||role==='tow'))?{plannedVisitNegotiationEnabled:true}:{})};
     if (!masterWorkTemplatesEnabled || !c.user.roles.includes('master') || profile.performer?.kind !== 'master') return profile;
     const eligible = await d.db.one("select id from users where id=$1 and status='active' and 'master'=any(roles) and deleted_at is null and delete_requested_at is null and admin_preview_until is null",[c.user.id]);
     return eligible ? {...profile,masterWorkTemplatesEnabled:true} : profile;
@@ -873,17 +881,16 @@ export function createApp(d: Deps) {
     return result;
   });
   r.post('/api/performer/location', performerRoles, async (c: AuthedCtx) => {
-    const b = parse(z.object({ lat: z.number().min(-90).max(90), lng: z.number().min(-180).max(180) }), c.body);
-    const accepted = await profiles.setLocation(c.user.id, b.lat, b.lng);
-    if (!accepted) return { ok: true, accepted: false };
+    const b = parse(z.object({ lat: z.number().min(-90).max(90), lng: z.number().min(-180).max(180), sampledAt:z.number().int().positive().max(Number.MAX_SAFE_INTEGER).optional() }), c.body);
+    const receipt = await profiles.setLocationReceipt(c.user.id, b.lat, b.lng,b.sampledAt);
+    if (!receipt) return { ok: true, accepted: false };
     // Клиенту в заявке — только точка, прошедшая проверку скачков
-    const active = await d.db.query<{ id: string }>(
-      `select id from orders where performer_id=$1 and status in ('accepted','en_route')`, [c.user.id]);
+    const active = await orders.gpsBroadcastRecipients(c.user.id,receipt);
     for (const o of active) {
-      const recipients = await orders.customerRecipientsForOrder(o.id);
-      hub.send(recipients, { type: 'performer_location', orderId: o.id, lat: b.lat, lng: b.lng });
+      hub.send([o.client_id,o.driver_id], { type: 'performer_location', orderId: o.id, performerId: c.user.id,
+        receivedAt: receipt.toISOString(), lat: b.lat, lng: b.lng });
     }
-    return { ok: true };
+    return { ok: true, accepted:true, receivedAt:receipt.toISOString() };
   });
   // Проверка: фото документов и машины
   r.get('/api/performer/documents', true, (c: AuthedCtx) => documents.mine(c.user));
@@ -2072,6 +2079,8 @@ export function createApp(d: Deps) {
     let diagnosticPath = '/unmatched';
     let diagnosticMethod = 'UNKNOWN';
     if (/^\/api\/orders\/[^/]+\/parts-recommendation(?:\/|$)/.test(url.pathname)) cors['cache-control'] = 'no-store';
+    // Private order details can include an active performer's GPS. Never cache them.
+    if (req.method === 'GET' && /^\/api\/orders\/[^/]+$/.test(url.pathname)) cors['cache-control'] = 'no-store';
     try {
       const m = r.match(req.method ?? 'GET', url.pathname);
       if (!m) throw notFound('Нет такого адреса');
@@ -2130,7 +2139,7 @@ export function createApp(d: Deps) {
     }
   }
 
-  return { handle, hub, auth, settings, orders, orderPhotos, payments, auction, documents, admin, support, unilateral, developerReportDelivery, warranty, warrantyRemediation, warrantyRecourse, profiles, chat, reviews, offers, notifier, privacy, ops, orderSla, router: r };
+  return { handle, hub, auth, settings, orders, orderPhotos, payments, auction, documents, admin, support, unilateral, developerReportDelivery, warranty, warrantyRemediation, warrantyRecourse, profiles, chat, reviews, offers, notifier, privacy, ops, orderSla, plannedVisitMaintenance, router: r };
 }
 
 export type App = ReturnType<typeof createApp>;

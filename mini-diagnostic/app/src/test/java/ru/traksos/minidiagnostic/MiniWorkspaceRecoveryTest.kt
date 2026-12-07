@@ -63,4 +63,25 @@ class MiniWorkspaceRecoveryTest {
             assertTrue(store.files().isEmpty())
         }finally{dir.deleteRecursively()}
     }
+    @Test fun restoredModelMustBelongToCurrentCatalogue(){
+        val families=listOf("FH","FM")
+        assertEquals("FH",MiniWorkspacePreferences.restoredLabel("FH",families))
+        assertNull(MiniWorkspacePreferences.restoredLabel("Actros",families))
+        assertNull(MiniWorkspacePreferences.restoredLabel("FH",emptyList()))
+        assertNull(MiniWorkspacePreferences.restoredLabel(null,families))
+    }
+    @Test fun staleVehicleSelectionCannotRestoreDeepDiagnosticScreen(){
+        for(step in listOf(MiniMobileStep.SYSTEM,MiniMobileStep.FUNCTIONS,MiniMobileStep.DETAIL)){
+            assertEquals(MiniMobileStep.VEHICLE,MiniWorkspacePreferences.restoredStep(step,false))
+            assertEquals(step,MiniWorkspacePreferences.restoredStep(step,true))
+        }
+        assertEquals(MiniMobileStep.ADAPTER,MiniWorkspacePreferences.restoredStep(MiniMobileStep.ADAPTER,false))
+    }
+    @Test fun savedManualDeviceRequiresUniqueCurrentPairing(){
+        val paired=listOf("00:11:22:33:44:55","00:11:22:33:44:66",null)
+        assertEquals(1,MiniWorkspacePreferences.manualDeviceIndex("00:11:22:33:44:66",paired))
+        assertNull(MiniWorkspacePreferences.manualDeviceIndex("00:11:22:33:44:77",paired))
+        assertNull(MiniWorkspacePreferences.manualDeviceIndex(null,paired))
+        assertNull(MiniWorkspacePreferences.manualDeviceIndex(paired[0],listOf(paired[0],paired[0])))
+    }
 }

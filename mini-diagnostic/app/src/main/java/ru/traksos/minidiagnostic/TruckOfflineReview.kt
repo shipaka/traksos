@@ -95,7 +95,6 @@ object TruckOfflineReview {
         val frames=parsed.frames
         val claims=TruckClaimEvidence()
         frames.forEach{claims.accept(it.id,it.payload)}
-        val namedSources=mutableSetOf<Int>()
         val events=TruckCanCapture.observe(frames)
         val details=mutableListOf<String>()
         parsed.skippedStandard?.let{details.add("Импорт candump: пропущено стандартных кадров 11 бит: "+it+
@@ -105,7 +104,27 @@ object TruckOfflineReview {
         var unknown=0
         var incomplete=0
         var complete=0
-        for(event in events) when(event) {
+        // Preserve the observations; count distinct pairs separately for each SA and DM kind.
+        fun codeKey(code:TruckDtc):String =
+            code.spn?.let{"SPN:$it:${code.fmi}"} ?: "LEGACY:"+hex(code.raw.take(3))+":"+code.fmi
+        val bySource=events.groupBy{event->when(event){
+            is TruckCaptureEvent.Complete->event.report.sourceAddress
+            is TruckCaptureEvent.Incomplete->event.sourceAddress
+        }}.toSortedMap()
+        if(claims.hasAmbiguity())details.add("Конфликт или неполнота заявок NAME; принадлежность кодов не подтверждена.")
+        for((sa,sourceEvents) in bySource){
+            val reports=sourceEvents.filterIsInstance<TruckCaptureEvent.Complete>().map{it.report}
+            val active=reports.filter{it.kind==TruckDmKind.ACTIVE}
+            val previous=reports.filter{it.kind==TruckDmKind.PREVIOUS}
+            fun distinctCodes(items:List<TruckDm>)=items.flatMap{it.codes}.map(::codeKey).distinct().size
+            details.add("Источник SA $sa — модель ЭБУ не подтверждена")
+            details.add("DM1: сообщений ${active.size}, различных наблюдаемых кодов ${distinctCodes(active)}; DM2: сообщений ${previous.size}, различных наблюдаемых кодов ${distinctCodes(previous)}; неполных: "+sourceEvents.count{it is TruckCaptureEvent.Incomplete})
+            details.addAll(claims.lines(sa))
+            if(active.map{dm->dm.codes.map(::codeKey).toSet()}.distinct().size>1)
+                details.add("Список DM1 менялся внутри записи. Текущее состояние не установлено.")
+            if(previous.map{dm->dm.codes.map(::codeKey).toSet()}.distinct().size>1)
+                details.add("Список DM2 менялся внутри записи; история не является единым снимком.")
+            for(event in sourceEvents) when(event) {
             is TruckCaptureEvent.Incomplete -> {
                 incomplete++
                 details.add("SA "+event.sourceAddress+" / PGN "+event.pgn+" / неполный: "+event.reason)
@@ -113,7 +132,6 @@ object TruckOfflineReview {
             is TruckCaptureEvent.Complete -> {
                 complete++
                 val report=event.report
-                if(namedSources.add(report.sourceAddress))details.addAll(claims.lines(report.sourceAddress))
                 MiniDiagnosticHints.j1939(report).forEach{if(hints.size<MiniDiagnosticHints.LIMIT)hints.add(it)}
                 details.add("SA "+report.sourceAddress+" / "+report.kind.name+" / "+event.transport+" / лампы: "+hex(report.lampBytes))
                 details.addAll(TruckStatusEvidence.lampLines(report))
@@ -129,14 +147,16 @@ object TruckOfflineReview {
                 }
             }
         }
+        }
         val outcome=when {
-            incomplete>0 -> TruckReviewOutcome.PARTIAL
+            incomplete>0 || claims.hasAmbiguity() -> TruckReviewOutcome.PARTIAL
             unknown>0 -> TruckReviewOutcome.RECORDS
             complete>0 -> TruckReviewOutcome.EMPTY_OBSERVATION
             else -> TruckReviewOutcome.NO_OBSERVATION
         }
         return TruckReview(protocol,outcome,null,null,
-            listOf("Кадров: "+frames.size+"; полных ответов: "+complete+"; неполных: "+incomplete)+details,
+            listOf("Кадров: "+frames.size+"; полных ответов: "+complete+"; неполных: "+incomplete+"; источников: "+bySource.size,
+                "Исторические наблюдения по адресам, не подтверждение моделей ЭБУ и не перечень всех неисправностей.")+details,
             unknown,frames.joinToString("\n"){it.normalized},hints.toList())
     }
 }
