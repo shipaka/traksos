@@ -23,7 +23,8 @@ class EndurantHdRepairTest {
         assertNull(EndurantHdRepair.lookup(TruckVendorDtcCatalog.lookup(TruckVendorFamily.EATON_ENDURANT_XD,168,0,null)!!))
         assertNull(MiniRepairCatalog.truck(hd,168,31))
         assertNull(MiniRepairCatalog.truck(hd,168,0,1))
-        assertNull(MiniRepairCatalog.truck(hd,3651,2))
+        assertNull(EndurantHdRepair.lookup(TruckVendorDtcCatalog.lookup(hd,3651,2,null)!!))
+        assertNotNull(MiniRepairCatalog.truck(hd,3651,2))
     }
     @Test fun conditionsAndNetworksAreNotInterchangeable(){
         assertTrue(MiniRepairCatalog.truck(hd,168,0)!!.measurements.single().contains("16,5"))
