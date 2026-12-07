@@ -68,7 +68,7 @@ internal data class KwpReadReport(val state: KwpReadState, val payload: List<Int
     val closeConfirmed: Boolean)
 internal object KwpReadSession {
     fun run(port: KwpReadPort, profile: KwpReadProfile, active: () -> Boolean = { true }): KwpReadReport {
-        if (!active()) return KwpReadReport(KwpReadState.CANCELLED, emptyList(), false)
+        if (!active()) return KwpReadReport(KwpReadState.CANCELLED, emptyList(), runCatching { port.close() }.getOrDefault(false))
         var state = KwpReadState.INIT_FAILED
         var payload = emptyList<Int>()
         var closed: Boolean
