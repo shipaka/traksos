@@ -207,3 +207,34 @@ test('active GPS privacy course distinguishes current assignment, stale position
   for(const role of ['service','insurer','inspection','courier','moderator','admin'] as const)
     assert.equal(allowedScenario(role,'active-order-gps-privacy'),null);
 });
+
+
+test('planned visit course separates intent, estimated capacity and financial consent',()=>{
+  for(const role of ['owner','driver','master','tow'] as const){
+    const item=allowedScenario(role,'planned-visit-precheckout');assert.ok(item);
+    assert.equal(item.steps.length,3);assert.equal(item.link,'/help');
+    const teaching=item.steps.map(x=>x.situation+' '+x.why+' '+x.choices.map(c=>c.feedback).join(' ')).join(' ');
+    assert.match(teaching,/не является финансовым согласием/);
+    assert.match(teaching,/не гарантирует свободный интервал/);
+    assert.match(teaching,/не создаёт заказ/);
+    assert.match(teaching,/реальная оплата недоступна/);
+    assert.match(teaching,/истечение планового интервала не доказывает выполнение или возврат денег/);
+  }
+  for(const role of ['service','insurer','inspection','courier','moderator','admin'] as const)
+    assert.equal(allowedScenario(role,'planned-visit-precheckout'),null);
+});
+
+
+test('GPS delivery course is limited to mobile workers and does not promise background tracking or arrival',()=>{
+  for(const role of ['master','tow'] as const){
+    const item=allowedScenario(role,'performer-gps-acknowledgment');assert.ok(item);
+    assert.equal(item.steps.length,3);
+    assert.match(item.steps[0].why,/свежую точку/);
+    assert.match(item.steps[1].why,/фоновая передача Android не подтверждена/);
+    assert.match(item.steps[0].choices[2].feedback,/не является доказательством прибытия или оплаты/);
+    assert.match(item.steps[2].choices[1].feedback,/не запускают оплату/);
+    assert.match(item.steps[2].choices[0].feedback,/действующая заявка/);
+  }
+  for(const role of ['owner','driver','service','insurer','inspection','courier','moderator','admin'] as const)
+    assert.equal(allowedScenario(role,'performer-gps-acknowledgment'),null);
+});

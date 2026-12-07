@@ -75,8 +75,7 @@ fun MiniGapDialog(kind:VehicleKind,initialRoute:AutocomRecordedRoute?=null,
                 }finally{busy=false}
             }
         }){Text("Удалить")}},dismissButton={TextButton(onClick={pendingRemove=null}){Text("Отмена")}})
-    AlertDialog(onDismissRequest={if(!busy)onClose()},title={MiniConnectionDialogTitle("Журнал неизвестных ответов")},text={
-        Column(Modifier.heightIn(max=530.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(6.dp)){
+    MiniScrollableDialog("Журнал неизвестных ответов",onClose,canClose=!busy,showConnection=true,spacing=6){
             Text(kind.title)
             Text("Отправка на сервер TrakSOS: "+(if(syncEnabled)"включена" else "выключена")+" · ожидают: "+pending)
             Text("При включении отправляются только поля исследовательского журнала, не весь трафик. Удаление на телефоне не удаляет серверную копию.")
@@ -156,8 +155,7 @@ fun MiniGapDialog(kind:VehicleKind,initialRoute:AutocomRecordedRoute?=null,
             }
             Text("Исследовательская очередь. Запись не подтверждает совместимость; полный трафик не сохраняется.")
             if(kind==VehicleKind.TRAILER){HorizontalDivider();MiniDisplayGapJournal()}
-        }
-    },confirmButton={TextButton(onClick=onClose,enabled=!busy){Text("Закрыть")}})
+    }
 }
 @Composable
 private fun GapField(label:String,value:String,enabled:Boolean,onChange:(String)->Unit){

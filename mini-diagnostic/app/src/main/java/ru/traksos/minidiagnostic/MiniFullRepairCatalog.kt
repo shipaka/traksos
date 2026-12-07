@@ -25,6 +25,23 @@ internal object MiniFullRepairCatalog {
         IvecoWorkshopR4.repair(family,row.code)?.let{return it}
         IvecoWorkshopR3.repair(family,row.code)?.let{return it}
         IvecoWorkshopR2.repair(family,row.code)?.let{return it}
+        MercedesRemainingWisReference.repair(row)?.let { return it }
+        MercedesPsmAuditReference.repair(row)?.let { return it }
+        MercedesBsNrAuditReference.repair(row)?.let { return it }
+        MercedesMrFrAuditReference.frRepair(row)?.let { return it }
+        MercedesGsTeachReference.repair(row)?.let { return it }
+        MercedesPld1996Reference.repair(row)?.let { return it }
+        WabcoAbsCReference.repair(row)?.let { return it }
+        MercedesOlderSystemsReference.repair(row)?.let { return it }
+        MercedesNetworkWisReference.repair(row)?.let { return it }
+        MercedesChassisWisReference.repair(row)?.let { return it }
+        MercedesSafetyServiceWisReference.repair(row)?.let { return it }
+        MercedesCabWisReference.repair(row)?.let { return it }
+        MercedesAuxWisReference.repair(row)?.let { return it }
+        MercedesAcmEbsWisReference.repair(row)?.let { return it }
+        MercedesEapuWisReference.repair(row)?.let { return it }
+        MercedesWis2012Repair.reference(row)?.let { return MercedesEngineComponentReference.supplement(row,it) }
+        MercedesLegacyRepair.reference(row)?.let { return MercedesEngineComponentReference.supplement(row,it) }
         return MiniRepairOrientation.reference(family.title+". "+family.scope,
             row.description.substringBefore(":"),row.description,row.source)
     }

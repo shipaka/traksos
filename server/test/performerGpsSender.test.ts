@@ -14,7 +14,7 @@ function fixture(){
 test('device location is not displayed as sent until actual server acknowledgment',async()=>{
   const f=fixture(),p=f.sample();
   assert.deepEqual(f.states,['sending']);
-  assert.deepEqual(f.sends[0].point,{lat:59,lng:30});
+  assert.deepEqual(f.sends[0].point,{lat:59,lng:30,sampledAt:1_800_000_000_000});
   f.sends[0].resolve({ok:true});
   await p;
   assert.equal(f.states.at(-1),'ok');
@@ -39,7 +39,7 @@ test('network failure is visible and a fresh later fix can recover',async()=>{
 test('cached, future, malformed, duplicate and concurrent device samples are not sent',async()=>{
   const f=fixture();
   await f.sample({at:1_799_999_969_999});await f.sample({at:1_800_000_005_001});
-  await f.sample({lat:91});await f.sample({lng:NaN});
+  await f.sample({lat:91});await f.sample({lng:NaN});await f.sample({at:1_800_000_000_000.5});
   assert.equal(f.sends.length,0);
   const p=f.sample();await f.sample();f.advance(30000);await f.sample();
   assert.equal(f.sends.length,1);
@@ -71,7 +71,40 @@ test('foreground GPS scope requires real on-line worker and authorized workspace
   assert.equal(canSharePerformerGps({...base,roles:['tow'],kind:'tow',lineStatus:'on_job'}),true);
   for(const patch of [{demo:true},{mode:'client'},{roles:['admin','master']},{roles:['moderator','master']},
     {roles:['client']},{kind:'service'},{kind:'ecu'},{lineStatus:'offline'},{lineStatus:'busy'},
-    {routeSection:'preview'},{routeSection:'admin'},{routeSection:'privacy'}]){
+    {paused:true},{vacation:true},{routeSection:'preview'},{routeSection:'admin'},{routeSection:'privacy'}]){
     assert.equal(canSharePerformerGps({...base,...patch}),false,JSON.stringify(patch));
   }
+});
+
+
+test('stationary refresh asks for new fixes only after 30 seconds, without concurrent sends',async()=>{
+  const f=fixture();
+  assert.equal(f.sender.needsRefresh(),false);
+  f.advance(29999);assert.equal(f.sender.needsRefresh(),false);
+  f.advance(1);assert.equal(f.sender.needsRefresh(),true);
+  const sent=f.sample();assert.equal(f.sender.needsRefresh(),false);
+  f.advance(31000);assert.equal(f.sender.needsRefresh(),false);
+  f.sends[0].resolve({ok:true});await sent;
+  assert.equal(f.sender.needsRefresh(),true);
+  f.sender.stop();assert.equal(f.sender.needsRefresh(),false);
+});
+
+
+test('late invalid GPS callback cannot downgrade an acknowledged fresh position',async()=>{
+  const f=fixture(),p=f.sample();f.sends[0].resolve({ok:true,accepted:true});await p;
+  f.advance(31000);
+  await f.sample({at:1_800_000_000_000});await f.sample({lat:NaN});
+  assert.equal(f.states.at(-1),'ok');assert.equal(f.sends.length,1);
+  f.advance(89001);f.sender.tick();assert.equal(f.states.at(-1),'stale');
+});
+
+test('malformed explicit acceptance and backwards clock cannot confirm fresh GPS',async()=>{
+  const f=fixture();
+  for(const accepted of ['false',0,null,{}]){
+    const p=f.sample();f.sends.at(-1)!.resolve({ok:true,accepted});await p;
+    assert.equal(f.states.at(-1),'rejected');f.advance(30000);
+  }
+  const p=f.sample();f.sends.at(-1)!.resolve({ok:true,accepted:true});await p;
+  assert.equal(f.states.at(-1),'ok');
+  f.advance(-6000);f.sender.tick();assert.equal(f.states.at(-1),'stale');
 });

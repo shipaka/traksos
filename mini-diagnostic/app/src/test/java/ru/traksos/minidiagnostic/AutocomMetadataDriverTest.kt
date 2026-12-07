@@ -22,6 +22,36 @@ class AutocomMetadataDriverTest {
         return AutocomMetadataDriver.run(fake, { time }, { time += it }, active)
     }
     private fun bytes(s: String) = s.toByteArray(Charsets.US_ASCII)
+    @Test fun failedSendIsUnconfirmedAndNeverRetried() {
+        var attempts=0
+        val p=object:AutocomMetadataPort {
+            override fun connected()=true
+            override fun available()=0
+            override fun send(bytes:ByteArray){attempts++;throw java.io.IOException()}
+            override fun receive(maxBytes:Int):ByteArray?=error("Unexpected read")
+        }
+        var time=0L
+        val r=AutocomMetadataDriver.run(p,{time},{time+=it},{true})
+        assertEquals("TX_FAILED_OR_UNCONFIRMED",r.failure)
+        assertEquals(1,attempts)
+        assertTrue(r.observations.isEmpty())
+        assertTrue(r.frames.isEmpty())
+    }
+    @Test fun failedReceiveDoesNotBecomeNoFaults() {
+        var attempts=0
+        val p=object:AutocomMetadataPort {
+            override fun connected()=true
+            override fun available()=if(attempts==0)0 else 1
+            override fun send(bytes:ByteArray){attempts++}
+            override fun receive(maxBytes:Int):ByteArray?=throw java.io.IOException()
+        }
+        var time=0L
+        val r=AutocomMetadataDriver.run(p,{time},{time+=it},{true})
+        assertEquals("RX_IO",r.failure)
+        assertEquals(1,attempts)
+        assertTrue(r.observations.isEmpty())
+        assertEquals(1,r.frames.size)
+    }
     @Test fun fragmentedMetadata() {
         val p = Fake(listOf(bytes("*CDP+\r"), bytes("*1 1234\r"), bytes("*1622\r"), bytes("*1 2400\r")))
         val r = execute(p)

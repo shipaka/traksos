@@ -53,6 +53,9 @@ import { PgNightAgreementStore, type VersionedNightPolicy, type NightInboxOption
 import { registerStoNightAgreementRoutes } from './http/stoNightAgreementRoutes.ts';
 import { PublicPartnerMap } from './services/publicPartnerMap.ts';
 import { FleetService } from './services/fleet.ts';
+import {registerPlannedVisitIntentRoutes} from './http/plannedVisitIntentRoutes.ts';
+import {registerPlannedVisitNegotiationRoutes} from './http/plannedVisitNegotiationRoutes.ts';
+import {createPlannedVisitMaintenance} from './services/plannedVisitMaintenance.ts';
 import { registerFleetStaffPilotRoutes } from './http/fleetStaffPilotRoutes.ts';
 import { registerPlatformStaffCabinetPilotRoutes } from './http/platformStaffCabinetPilotRoutes.ts';
 import { clientCalendar, performerCalendar } from './services/clientCalendar.ts';
@@ -103,6 +106,8 @@ export interface Deps {
   fleetStaffPilotEnabled?: boolean;
   /** Explicit isolated staff pilot, never enabled by production entrypoint. */
   platformStaffPilotEnabled?: boolean;
+  /** PG-only planned visit negotiation pilot; disabled unless explicitly enabled. */
+  plannedVisitPilotEnabled?: boolean;
   /** Explicit approved policy and schema attestation; absent by default. */
   stoNightAgreement?: {schemaReady:true; policy:VersionedNightPolicy; inbox?:NightInboxOptions};
 }
@@ -195,6 +200,9 @@ export function createApp(d: Deps) {
   centers.onDispute = (p) => moderation.open({ kind: 'dispute', title: p.title, text: p.text, openedBy: p.userId, targetId: p.targetId, bookingId: p.bookingId, ticketId: p.ticketId, priority: 1 });
 
   const r = new Router();
+  const plannedVisitPilotEnabled=registerPlannedVisitIntentRoutes(r,d.db,d.plannedVisitPilotEnabled===true,now);
+  registerPlannedVisitNegotiationRoutes(r,d.db,orders,plannedVisitPilotEnabled,now,settings,offers);
+  const plannedVisitMaintenance=createPlannedVisitMaintenance(d.db,notifier,now,plannedVisitPilotEnabled);
   const fleetStaffPilotEnabled=registerFleetStaffPilotRoutes(r,d.db,d.fleetStaffPilotEnabled===true,notifier);
   const platformStaffPilotEnabled=registerPlatformStaffCabinetPilotRoutes(r,d.db,d.platformStaffPilotEnabled===true,notifier);
   const roadConnectivityRegistered=registerRoadConnectivityRoutes(r,d.db,d.roadConnectivityPolicy,now);
@@ -380,7 +388,7 @@ export function createApp(d: Deps) {
   // Профиль ------------------------------------------------------------------
   r.get('/api/me', true, async (c: AuthedCtx) => {
     const profile=await profiles.me(c.user);
-    return {...profile,...(fleetStaffPilotEnabled?{fleetStaffPilotEnabled:true}:{}),...(platformStaffPilotEnabled?{platformStaffPilotEnabled:true}:{})};
+    return {...profile,...(fleetStaffPilotEnabled?{fleetStaffPilotEnabled:true}:{}),...(platformStaffPilotEnabled?{platformStaffPilotEnabled:true}:{}),...(plannedVisitPilotEnabled&&c.user.roles.some(role=>role==='client'||role==='driver')?{plannedVisitPilotEnabled:true}:{}),...(plannedVisitPilotEnabled&&((c.user.roles.includes('client')&&!c.user.roles.includes('driver')&&!c.user.owner_id)||c.user.roles.some(role=>role==='master'||role==='tow'))?{plannedVisitNegotiationEnabled:true}:{})};
   });
   r.patch('/api/me', true, async (c: AuthedCtx) => {
     await profiles.updateMe(c.user.id, parse(z.object({
@@ -794,8 +802,8 @@ export function createApp(d: Deps) {
     return profiles.setLine(c.user.id, b);
   });
   r.post('/api/performer/location', performerRoles, async (c: AuthedCtx) => {
-    const b = parse(z.object({ lat: z.number().min(-90).max(90), lng: z.number().min(-180).max(180) }), c.body);
-    const receipt = await profiles.setLocationReceipt(c.user.id, b.lat, b.lng);
+    const b = parse(z.object({ lat: z.number().min(-90).max(90), lng: z.number().min(-180).max(180), sampledAt:z.number().int().positive().max(Number.MAX_SAFE_INTEGER).optional() }), c.body);
+    const receipt = await profiles.setLocationReceipt(c.user.id, b.lat, b.lng,b.sampledAt);
     if (!receipt) return { ok: true, accepted: false };
     // Клиенту в заявке — только точка, прошедшая проверку скачков
     const active = await orders.gpsBroadcastRecipients(c.user.id,receipt);
@@ -803,7 +811,7 @@ export function createApp(d: Deps) {
       hub.send([o.client_id,o.driver_id], { type: 'performer_location', orderId: o.id, performerId: c.user.id,
         receivedAt: receipt.toISOString(), lat: b.lat, lng: b.lng });
     }
-    return { ok: true };
+    return { ok: true, accepted:true, receivedAt:receipt.toISOString() };
   });
   // Проверка: фото документов и машины
   r.get('/api/performer/documents', true, (c: AuthedCtx) => documents.mine(c.user));
@@ -1968,7 +1976,7 @@ export function createApp(d: Deps) {
     }
   }
 
-  return { handle, hub, auth, settings, orders, orderPhotos, payments, auction, documents, admin, support, unilateral, developerReportDelivery, warranty, warrantyRemediation, warrantyRecourse, profiles, chat, reviews, offers, notifier, privacy, ops, orderSla, router: r };
+  return { handle, hub, auth, settings, orders, orderPhotos, payments, auction, documents, admin, support, unilateral, developerReportDelivery, warranty, warrantyRemediation, warrantyRecourse, profiles, chat, reviews, offers, notifier, privacy, ops, orderSla, plannedVisitMaintenance, router: r };
 }
 
 export type App = ReturnType<typeof createApp>;
