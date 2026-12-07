@@ -1,0 +1,10 @@
+# CDP+ K-line EOBD selection — original host evidence
+
+Refs #447, #718, #432. Source owner-provided diagnosis.dll SHA256 773f2b097d47bdcd23cea0d964daea6d7eba93b40f37159f68df67e673eebd67. PE/CLR metadata and method bodies inspected locally, not merely strings.
+
+- Enum_ObdProtocolRequested .cctor token 0x06002CAA: offsets 22/29 assign selector 1; offsets 222/231 assign decimal 11 to slow initialization; 246/255 decimal 12 to fast; 270/279 decimal 101 to ISO9141; 294/303 decimal 102 to ISO14230. Constructor 0x06002CA7 stores the third argument in field 0x04001B15; 0x06002CA6 reads it and calls memberref 0x0A00004F toHexString (lowercase hexadecimal). Thus selectors 1,b,c,65,66.
+- CarInterface.buildConnectCommand 0x0600010A appends underscore and getVCIConnectionType for each requested mode. This establishes host strings *652_1, *652_b, *652_c, *652_65, *652_66. No direct physical pin argument here.
+- openEOBD 0x06000187 calls getAdpStatus then *650. Exact 0 goes to *651; exact 1 constructs selection via 0x0600010A. Original timeout argument 540 for selection, not a measured physical response time. Branches may fall back to functional addressing depending on property; do not model those as successful K-line init.
+- EobdProtocolData .cctor 0x06001C0E offsets 36,56 stores exact logical names ISO 9141-2 (CARB) and ISO 14230-4 (KW2000). This generic map does not prove which init mode succeeded. *607 close is observed separately in v6 logs; do not infer physical relay state from ACK.
+
+Implementation: bounded offline review of already normalized complete status/prepare/select/close transcript, exact command order, protocol identity and separate closure state. Six synthetic tests. No active Android TX, no new relay state, no manufacturer-specific K-line pin selection or UDS transport. Need firmware dispatch and exact native vehicle profile for EDC7 UC31. This generic EOBD selection is not evidence that Iveco 30-pin K-line pin 2 is selected. User's two Autocom PC failures with same cable remain an independent physical blocker. No APK or CI claim.
