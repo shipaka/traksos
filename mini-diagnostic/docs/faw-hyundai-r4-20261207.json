@@ -1,0 +1,1595 @@
+{
+  "schema": "research-only-v1",
+  "date": "2026-12-07",
+  "issue": 394,
+  "master": 432,
+  "publication": false,
+  "rights": "Index of factual identifiers, selected independent Russian summaries, source pointers and selected measurement facts; no full manual reproduction. Rights review required.",
+  "sources": {
+    "tiger9": {
+      "url": "https://www.faw-tiger.ru/images/pdf/FAW_Tiger_6G_9.pdf#page=2",
+      "locator": "PDF page 2 visually checked"
+    },
+    "tiger12": {
+      "url": "https://www.faw-tiger.ru/images/pdf/FAW_Tiger_6G_12.pdf#page=2",
+      "locator": "PDF page 2 visually checked"
+    },
+    "j6dump": {
+      "url": "https://faw-trucks.ru/models/samosvaly/samosval-j6-6h4-.html",
+      "locator": "model CA3250 specifications"
+    },
+    "j6tractor": {
+      "url": "https://faw-trucks.ru/models/tjagachi/sedelnyj-tjagach-faw-j6.html",
+      "locator": "CA4250 P66K24T1E5 table and narrative"
+    },
+    "hyundai": {
+      "url": "https://hyundai21.ru/cars/index.html",
+      "locator": "Russian dealer model catalogue"
+    },
+    "hyundai2018": {
+      "url": "https://www.zr.ru/content/articles/915468-gruzoviki-hyundai-rossijskoj-sborki/",
+      "locator": "2018 Russian assembly Euro V model comparison"
+    },
+    "manual": {
+      "url": "https://manualplace.com/lib/hyundai-d4dd-dtc-county-enbs-eg77d-shop-manual-sample.pdf",
+      "locator": "D4DD County ENBS EG77D, FL-16–19; PDF pages 16–19 visually checked"
+    },
+    "manualIndex": {
+      "url": "https://www.hyundai-petersburg.ru/instruktion",
+      "locator": "dealer manual index"
+    }
+  },
+  "rows": [
+    {
+      "id": "faw-tiger9-3300",
+      "brand": "FAW",
+      "model": "Tiger 6G 9",
+      "market": "RU catalogue or documented configuration",
+      "source": "tiger9",
+      "facts": {
+        "engine": "CA4DH1-16EV-30",
+        "kw": 118,
+        "nm": 500,
+        "gb": "WANLIYANG 6G55",
+        "massKg": 8900,
+        "wheelbaseMm": 3300,
+        "emissions": "Euro V",
+        "axles": "4x2",
+        "brakes": "pneumatic drum/drum",
+        "suspension": "leaf"
+      },
+      "status": "CANDIDATE",
+      "ecuVerified": false,
+      "routeVerified": false
+    },
+    {
+      "id": "faw-tiger9-3900",
+      "brand": "FAW",
+      "model": "Tiger 6G 9",
+      "market": "RU catalogue or documented configuration",
+      "source": "tiger9",
+      "facts": {
+        "engine": "CA4DH1-16EV-30",
+        "kw": 118,
+        "nm": 500,
+        "gb": "WANLIYANG 6G55",
+        "massKg": 8900,
+        "wheelbaseMm": 3900,
+        "emissions": "Euro V",
+        "axles": "4x2",
+        "brakes": "pneumatic drum/drum",
+        "suspension": "leaf"
+      },
+      "status": "CANDIDATE",
+      "ecuVerified": false,
+      "routeVerified": false
+    },
+    {
+      "id": "faw-tiger9-4200",
+      "brand": "FAW",
+      "model": "Tiger 6G 9",
+      "market": "RU catalogue or documented configuration",
+      "source": "tiger9",
+      "facts": {
+        "engine": "CA4DH1-16EV-30",
+        "kw": 118,
+        "nm": 500,
+        "gb": "WANLIYANG 6G55",
+        "massKg": 8900,
+        "wheelbaseMm": 4200,
+        "emissions": "Euro V",
+        "axles": "4x2",
+        "brakes": "pneumatic drum/drum",
+        "suspension": "leaf"
+      },
+      "status": "CANDIDATE",
+      "ecuVerified": false,
+      "routeVerified": false
+    },
+    {
+      "id": "faw-tiger9-4700",
+      "brand": "FAW",
+      "model": "Tiger 6G 9",
+      "market": "RU catalogue or documented configuration",
+      "source": "tiger9",
+      "facts": {
+        "engine": "CA4DH1-16EV-30",
+        "kw": 118,
+        "nm": 500,
+        "gb": "WANLIYANG 6G55",
+        "massKg": 8900,
+        "wheelbaseMm": 4700,
+        "emissions": "Euro V",
+        "axles": "4x2",
+        "brakes": "pneumatic drum/drum",
+        "suspension": "leaf"
+      },
+      "status": "CANDIDATE",
+      "ecuVerified": false,
+      "routeVerified": false
+    },
+    {
+      "id": "faw-tiger9-5300",
+      "brand": "FAW",
+      "model": "Tiger 6G 9",
+      "market": "RU catalogue or documented configuration",
+      "source": "tiger9",
+      "facts": {
+        "engine": "CA4DH1-16EV-30",
+        "kw": 118,
+        "nm": 500,
+        "gb": "WANLIYANG 6G55",
+        "massKg": 8900,
+        "wheelbaseMm": 5300,
+        "emissions": "Euro V",
+        "axles": "4x2",
+        "brakes": "pneumatic drum/drum",
+        "suspension": "leaf"
+      },
+      "status": "CANDIDATE",
+      "ecuVerified": false,
+      "routeVerified": false
+    },
+    {
+      "id": "faw-tiger12-3600",
+      "brand": "FAW",
+      "model": "Tiger 6G 12",
+      "market": "RU catalogue or documented configuration",
+      "source": "tiger12",
+      "facts": {
+        "engine": "CA4DH1-18EV",
+        "kw": 132,
+        "nm": 650,
+        "gb": "WANLIYANG 6G70",
+        "massKg": 11950,
+        "wheelbaseMm": 3600,
+        "emissions": "Euro V",
+        "axles": "4x2",
+        "brakes": "pneumatic drum/drum",
+        "suspension": "leaf"
+      },
+      "status": "CANDIDATE",
+      "ecuVerified": false,
+      "routeVerified": false
+    },
+    {
+      "id": "faw-tiger12-3900",
+      "brand": "FAW",
+      "model": "Tiger 6G 12",
+      "market": "RU catalogue or documented configuration",
+      "source": "tiger12",
+      "facts": {
+        "engine": "CA4DH1-18EV",
+        "kw": 132,
+        "nm": 650,
+        "gb": "WANLIYANG 6G70",
+        "massKg": 11950,
+        "wheelbaseMm": 3900,
+        "emissions": "Euro V",
+        "axles": "4x2",
+        "brakes": "pneumatic drum/drum",
+        "suspension": "leaf"
+      },
+      "status": "CANDIDATE",
+      "ecuVerified": false,
+      "routeVerified": false
+    },
+    {
+      "id": "faw-tiger12-4200",
+      "brand": "FAW",
+      "model": "Tiger 6G 12",
+      "market": "RU catalogue or documented configuration",
+      "source": "tiger12",
+      "facts": {
+        "engine": "CA4DH1-18EV",
+        "kw": 132,
+        "nm": 650,
+        "gb": "WANLIYANG 6G70",
+        "massKg": 11950,
+        "wheelbaseMm": 4200,
+        "emissions": "Euro V",
+        "axles": "4x2",
+        "brakes": "pneumatic drum/drum",
+        "suspension": "leaf"
+      },
+      "status": "CANDIDATE",
+      "ecuVerified": false,
+      "routeVerified": false
+    },
+    {
+      "id": "faw-tiger12-4700",
+      "brand": "FAW",
+      "model": "Tiger 6G 12",
+      "market": "RU catalogue or documented configuration",
+      "source": "tiger12",
+      "facts": {
+        "engine": "CA4DH1-18EV",
+        "kw": 132,
+        "nm": 650,
+        "gb": "WANLIYANG 6G70",
+        "massKg": 11950,
+        "wheelbaseMm": 4700,
+        "emissions": "Euro V",
+        "axles": "4x2",
+        "brakes": "pneumatic drum/drum",
+        "suspension": "leaf"
+      },
+      "status": "CANDIDATE",
+      "ecuVerified": false,
+      "routeVerified": false
+    },
+    {
+      "id": "faw-tiger12-5300",
+      "brand": "FAW",
+      "model": "Tiger 6G 12",
+      "market": "RU catalogue or documented configuration",
+      "source": "tiger12",
+      "facts": {
+        "engine": "CA4DH1-18EV",
+        "kw": 132,
+        "nm": 650,
+        "gb": "WANLIYANG 6G70",
+        "massKg": 11950,
+        "wheelbaseMm": 5300,
+        "emissions": "Euro V",
+        "axles": "4x2",
+        "brakes": "pneumatic drum/drum",
+        "suspension": "leaf"
+      },
+      "status": "CANDIDATE",
+      "ecuVerified": false,
+      "routeVerified": false
+    },
+    {
+      "id": "faw-ca3250-ca6dl2-37e5",
+      "brand": "FAW",
+      "model": "J6 CA3250P66K2T1E5",
+      "market": "RU catalogue or documented configuration",
+      "source": "j6dump",
+      "facts": {
+        "engine": "CA6DL2-37E5",
+        "hp": 375,
+        "nm": 1550,
+        "liters": 8.6,
+        "gb": "FAST 12JSD160T",
+        "axles": "6x4",
+        "emissions": "Euro V",
+        "aftertreatment": "SCR without DPF per dealer table"
+      },
+      "status": "CANDIDATE",
+      "ecuVerified": false,
+      "routeVerified": false
+    },
+    {
+      "id": "faw-ca3250-ca6dm2-39e51",
+      "brand": "FAW",
+      "model": "J6 CA3250P66K2T1E5",
+      "market": "RU catalogue or documented configuration",
+      "source": "j6dump",
+      "facts": {
+        "engine": "CA6DM2-39E51",
+        "hp": 390,
+        "nm": 1900,
+        "liters": 11.05,
+        "gb": "FAST 12JSD160T",
+        "axles": "6x4",
+        "emissions": "Euro V",
+        "aftertreatment": "SCR without DPF per dealer table"
+      },
+      "status": "CANDIDATE",
+      "ecuVerified": false,
+      "routeVerified": false
+    },
+    {
+      "id": "faw-ca3250-ca6dm2-42e51",
+      "brand": "FAW",
+      "model": "J6 CA3250P66K2T1E5",
+      "market": "RU catalogue or documented configuration",
+      "source": "j6dump",
+      "facts": {
+        "engine": "CA6DM2-42E51",
+        "hp": 420,
+        "nm": 2100,
+        "liters": 11.05,
+        "gb": "FAST 12JSD160T",
+        "axles": "6x4",
+        "emissions": "Euro V",
+        "aftertreatment": "SCR without DPF per dealer table"
+      },
+      "status": "CANDIDATE",
+      "ecuVerified": false,
+      "routeVerified": false
+    },
+    {
+      "id": "faw-ca4250",
+      "brand": "FAW",
+      "model": "J6 CA4250 P66K24T1E5",
+      "market": "RU catalogue or documented configuration",
+      "source": "j6tractor",
+      "facts": {
+        "engine": "CA6DM2-42E5",
+        "hp": 420,
+        "nm": 2100,
+        "axles": "6x4",
+        "gbCandidates": [
+          "ZF 16S2230TO",
+          "FAST 12JSD160T"
+        ],
+        "gbConflict": true,
+        "litersConflict": [
+          11.5,
+          11.05
+        ],
+        "emissions": "Euro V"
+      },
+      "status": "CANDIDATE",
+      "ecuVerified": false,
+      "routeVerified": false
+    },
+    {
+      "id": "hyundai-hd35",
+      "brand": "Hyundai",
+      "model": "HD35",
+      "market": "RU catalogue or documented configuration",
+      "source": "hyundai",
+      "facts": {
+        "catalogueOnly": true,
+        "engineFitmentUnconfirmed": true
+      },
+      "status": "CANDIDATE",
+      "ecuVerified": false,
+      "routeVerified": false
+    },
+    {
+      "id": "hyundai-hd65",
+      "brand": "Hyundai",
+      "model": "HD65",
+      "market": "RU catalogue or documented configuration",
+      "source": "hyundai",
+      "facts": {
+        "catalogueOnly": true,
+        "engineFitmentUnconfirmed": true
+      },
+      "status": "CANDIDATE",
+      "ecuVerified": false,
+      "routeVerified": false
+    },
+    {
+      "id": "hyundai-hd78",
+      "brand": "Hyundai",
+      "model": "HD78",
+      "market": "RU catalogue or documented configuration",
+      "source": "hyundai",
+      "facts": {
+        "catalogueOnly": true,
+        "engineFitmentUnconfirmed": true
+      },
+      "status": "CANDIDATE",
+      "ecuVerified": false,
+      "routeVerified": false
+    },
+    {
+      "id": "hyundai-hd120",
+      "brand": "Hyundai",
+      "model": "HD120",
+      "market": "RU catalogue or documented configuration",
+      "source": "hyundai",
+      "facts": {
+        "catalogueOnly": true,
+        "engineFitmentUnconfirmed": true
+      },
+      "status": "CANDIDATE",
+      "ecuVerified": false,
+      "routeVerified": false
+    },
+    {
+      "id": "hyundai-hd170",
+      "brand": "Hyundai",
+      "model": "HD170",
+      "market": "RU catalogue or documented configuration",
+      "source": "hyundai",
+      "facts": {
+        "catalogueOnly": true,
+        "engineFitmentUnconfirmed": true
+      },
+      "status": "CANDIDATE",
+      "ecuVerified": false,
+      "routeVerified": false
+    },
+    {
+      "id": "hyundai-xcient-truck",
+      "brand": "Hyundai",
+      "model": "Xcient Truck",
+      "market": "RU catalogue or documented configuration",
+      "source": "hyundai",
+      "facts": {
+        "catalogueOnly": true,
+        "engineFitmentUnconfirmed": true
+      },
+      "status": "CANDIDATE",
+      "ecuVerified": false,
+      "routeVerified": false
+    },
+    {
+      "id": "hyundai-xcient-dump",
+      "brand": "Hyundai",
+      "model": "Xcient Dump",
+      "market": "RU catalogue or documented configuration",
+      "source": "hyundai",
+      "facts": {
+        "catalogueOnly": true,
+        "engineFitmentUnconfirmed": true
+      },
+      "status": "CANDIDATE",
+      "ecuVerified": false,
+      "routeVerified": false
+    },
+    {
+      "id": "hyundai-xcient-cargo",
+      "brand": "Hyundai",
+      "model": "Xcient Cargo",
+      "market": "RU catalogue or documented configuration",
+      "source": "hyundai",
+      "facts": {
+        "catalogueOnly": true,
+        "engineFitmentUnconfirmed": true
+      },
+      "status": "CANDIDATE",
+      "ecuVerified": false,
+      "routeVerified": false
+    },
+    {
+      "id": "hyundai-hd35city-ru2018",
+      "brand": "Hyundai",
+      "model": "HD35City 2018 RU Euro V",
+      "market": "RU catalogue or documented configuration",
+      "source": "hyundai2018",
+      "facts": {
+        "cc": 2497,
+        "kw": 95.62,
+        "nm": 255,
+        "cylinders": 4,
+        "emissions": "Euro V",
+        "engineCodeUnconfirmed": true
+      },
+      "status": "CANDIDATE",
+      "ecuVerified": false,
+      "routeVerified": false
+    },
+    {
+      "id": "hyundai-hd78-ru2018",
+      "brand": "Hyundai",
+      "model": "HD78 2018 RU Euro V",
+      "market": "RU catalogue or documented configuration",
+      "source": "hyundai2018",
+      "facts": {
+        "cc": 3933,
+        "kw": 125,
+        "nm": 608,
+        "cylinders": 4,
+        "emissions": "Euro V",
+        "engineCodeUnconfirmed": true
+      },
+      "status": "CANDIDATE",
+      "ecuVerified": false,
+      "routeVerified": false
+    },
+    {
+      "id": "hyundai-hd120-ru2018",
+      "brand": "Hyundai",
+      "model": "HD120 2018 RU Euro V",
+      "market": "RU catalogue or documented configuration",
+      "source": "hyundai2018",
+      "facts": {
+        "cc": 5899,
+        "kw": 183.88,
+        "nm": 853,
+        "cylinders": 6,
+        "emissions": "Euro V",
+        "engineCodeUnconfirmed": true
+      },
+      "status": "CANDIDATE",
+      "ecuVerified": false,
+      "routeVerified": false
+    }
+  ],
+  "codePointers": [
+    {
+      "id": "hyundai-d4dd-eg77d-p0088",
+      "code": "P0088",
+      "format": "P-code",
+      "engine": "D4DD",
+      "documentScope": "County ENBS EG77D, FL-16/17; actual calibration unverified",
+      "source": "manual",
+      "tablePage": 16,
+      "row": 1,
+      "procedurePage": 18,
+      "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
+      "publish": false
+    },
+    {
+      "id": "hyundai-d4dd-eg77d-p0093",
+      "code": "P0093",
+      "format": "P-code",
+      "engine": "D4DD",
+      "documentScope": "County ENBS EG77D, FL-16/17; actual calibration unverified",
+      "source": "manual",
+      "tablePage": 16,
+      "row": 2,
+      "procedurePage": 32,
+      "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
+      "publish": false
+    },
+    {
+      "id": "hyundai-d4dd-eg77d-p0107",
+      "code": "P0107",
+      "format": "P-code",
+      "engine": "D4DD",
+      "documentScope": "County ENBS EG77D, FL-16/17; actual calibration unverified",
+      "source": "manual",
+      "tablePage": 16,
+      "row": 3,
+      "procedurePage": 46,
+      "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
+      "publish": false
+    },
+    {
+      "id": "hyundai-d4dd-eg77d-p0108",
+      "code": "P0108",
+      "format": "P-code",
+      "engine": "D4DD",
+      "documentScope": "County ENBS EG77D, FL-16/17; actual calibration unverified",
+      "source": "manual",
+      "tablePage": 16,
+      "row": 4,
+      "procedurePage": 49,
+      "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
+      "publish": false
+    },
+    {
+      "id": "hyundai-d4dd-eg77d-p0112",
+      "code": "P0112",
+      "format": "P-code",
+      "engine": "D4DD",
+      "documentScope": "County ENBS EG77D, FL-16/17; actual calibration unverified",
+      "source": "manual",
+      "tablePage": 16,
+      "row": 5,
+      "procedurePage": 53,
+      "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
+      "publish": false
+    },
+    {
+      "id": "hyundai-d4dd-eg77d-p0113",
+      "code": "P0113",
+      "format": "P-code",
+      "engine": "D4DD",
+      "documentScope": "County ENBS EG77D, FL-16/17; actual calibration unverified",
+      "source": "manual",
+      "tablePage": 16,
+      "row": 6,
+      "procedurePage": 64,
+      "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
+      "publish": false
+    },
+    {
+      "id": "hyundai-d4dd-eg77d-p0117",
+      "code": "P0117",
+      "format": "P-code",
+      "engine": "D4DD",
+      "documentScope": "County ENBS EG77D, FL-16/17; actual calibration unverified",
+      "source": "manual",
+      "tablePage": 16,
+      "row": 7,
+      "procedurePage": 74,
+      "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
+      "publish": false
+    },
+    {
+      "id": "hyundai-d4dd-eg77d-p0118",
+      "code": "P0118",
+      "format": "P-code",
+      "engine": "D4DD",
+      "documentScope": "County ENBS EG77D, FL-16/17; actual calibration unverified",
+      "source": "manual",
+      "tablePage": 16,
+      "row": 8,
+      "procedurePage": 81,
+      "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
+      "publish": false
+    },
+    {
+      "id": "hyundai-d4dd-eg77d-p0120",
+      "code": "P0120",
+      "format": "P-code",
+      "engine": "D4DD",
+      "documentScope": "County ENBS EG77D, FL-16/17; actual calibration unverified",
+      "source": "manual",
+      "tablePage": 16,
+      "row": 9,
+      "procedurePage": 87,
+      "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
+      "publish": false
+    },
+    {
+      "id": "hyundai-d4dd-eg77d-p0121",
+      "code": "P0121",
+      "format": "P-code",
+      "engine": "D4DD",
+      "documentScope": "County ENBS EG77D, FL-16/17; actual calibration unverified",
+      "source": "manual",
+      "tablePage": 16,
+      "row": 10,
+      "procedurePage": 102,
+      "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
+      "publish": false
+    },
+    {
+      "id": "hyundai-d4dd-eg77d-p0122",
+      "code": "P0122",
+      "format": "P-code",
+      "engine": "D4DD",
+      "documentScope": "County ENBS EG77D, FL-16/17; actual calibration unverified",
+      "source": "manual",
+      "tablePage": 16,
+      "row": 11,
+      "procedurePage": 117,
+      "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
+      "publish": false
+    },
+    {
+      "id": "hyundai-d4dd-eg77d-p0123",
+      "code": "P0123",
+      "format": "P-code",
+      "engine": "D4DD",
+      "documentScope": "County ENBS EG77D, FL-16/17; actual calibration unverified",
+      "source": "manual",
+      "tablePage": 16,
+      "row": 12,
+      "procedurePage": 130,
+      "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
+      "publish": false
+    },
+    {
+      "id": "hyundai-d4dd-eg77d-p0182",
+      "code": "P0182",
+      "format": "P-code",
+      "engine": "D4DD",
+      "documentScope": "County ENBS EG77D, FL-16/17; actual calibration unverified",
+      "source": "manual",
+      "tablePage": 16,
+      "row": 13,
+      "procedurePage": 141,
+      "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
+      "publish": false
+    },
+    {
+      "id": "hyundai-d4dd-eg77d-p0183",
+      "code": "P0183",
+      "format": "P-code",
+      "engine": "D4DD",
+      "documentScope": "County ENBS EG77D, FL-16/17; actual calibration unverified",
+      "source": "manual",
+      "tablePage": 16,
+      "row": 14,
+      "procedurePage": 148,
+      "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
+      "publish": false
+    },
+    {
+      "id": "hyundai-d4dd-eg77d-p0192",
+      "code": "P0192",
+      "format": "P-code",
+      "engine": "D4DD",
+      "documentScope": "County ENBS EG77D, FL-16/17; actual calibration unverified",
+      "source": "manual",
+      "tablePage": 16,
+      "row": 15,
+      "procedurePage": 155,
+      "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
+      "publish": false
+    },
+    {
+      "id": "hyundai-d4dd-eg77d-p0193",
+      "code": "P0193",
+      "format": "P-code",
+      "engine": "D4DD",
+      "documentScope": "County ENBS EG77D, FL-16/17; actual calibration unverified",
+      "source": "manual",
+      "tablePage": 16,
+      "row": 16,
+      "procedurePage": 168,
+      "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
+      "publish": false
+    },
+    {
+      "id": "hyundai-d4dd-eg77d-p0194",
+      "code": "P0194",
+      "format": "P-code",
+      "engine": "D4DD",
+      "documentScope": "County ENBS EG77D, FL-16/17; actual calibration unverified",
+      "source": "manual",
+      "tablePage": 16,
+      "row": 17,
+      "procedurePage": 179,
+      "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
+      "publish": false
+    },
+    {
+      "id": "hyundai-d4dd-eg77d-p0201",
+      "code": "P0201",
+      "format": "P-code",
+      "engine": "D4DD",
+      "documentScope": "County ENBS EG77D, FL-16/17; actual calibration unverified",
+      "source": "manual",
+      "tablePage": 16,
+      "row": 18,
+      "procedurePage": 193,
+      "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
+      "publish": false
+    },
+    {
+      "id": "hyundai-d4dd-eg77d-p0202",
+      "code": "P0202",
+      "format": "P-code",
+      "engine": "D4DD",
+      "documentScope": "County ENBS EG77D, FL-16/17; actual calibration unverified",
+      "source": "manual",
+      "tablePage": 16,
+      "row": 19,
+      "procedurePage": 203,
+      "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
+      "publish": false
+    },
+    {
+      "id": "hyundai-d4dd-eg77d-p0203",
+      "code": "P0203",
+      "format": "P-code",
+      "engine": "D4DD",
+      "documentScope": "County ENBS EG77D, FL-16/17; actual calibration unverified",
+      "source": "manual",
+      "tablePage": 16,
+      "row": 20,
+      "procedurePage": 213,
+      "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
+      "publish": false
+    },
+    {
+      "id": "hyundai-d4dd-eg77d-p0204",
+      "code": "P0204",
+      "format": "P-code",
+      "engine": "D4DD",
+      "documentScope": "County ENBS EG77D, FL-16/17; actual calibration unverified",
+      "source": "manual",
+      "tablePage": 16,
+      "row": 21,
+      "procedurePage": 223,
+      "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
+      "publish": false
+    },
+    {
+      "id": "hyundai-d4dd-eg77d-p0217",
+      "code": "P0217",
+      "format": "P-code",
+      "engine": "D4DD",
+      "documentScope": "County ENBS EG77D, FL-16/17; actual calibration unverified",
+      "source": "manual",
+      "tablePage": 16,
+      "row": 22,
+      "procedurePage": 233,
+      "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
+      "publish": false
+    },
+    {
+      "id": "hyundai-d4dd-eg77d-p0219",
+      "code": "P0219",
+      "format": "P-code",
+      "engine": "D4DD",
+      "documentScope": "County ENBS EG77D, FL-16/17; actual calibration unverified",
+      "source": "manual",
+      "tablePage": 16,
+      "row": 23,
+      "procedurePage": 237,
+      "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
+      "publish": false
+    },
+    {
+      "id": "hyundai-d4dd-eg77d-p0220",
+      "code": "P0220",
+      "format": "P-code",
+      "engine": "D4DD",
+      "documentScope": "County ENBS EG77D, FL-16/17; actual calibration unverified",
+      "source": "manual",
+      "tablePage": 16,
+      "row": 24,
+      "procedurePage": 248,
+      "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
+      "publish": false
+    },
+    {
+      "id": "hyundai-d4dd-eg77d-p0221",
+      "code": "P0221",
+      "format": "P-code",
+      "engine": "D4DD",
+      "documentScope": "County ENBS EG77D, FL-16/17; actual calibration unverified",
+      "source": "manual",
+      "tablePage": 16,
+      "row": 25,
+      "procedurePage": 263,
+      "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
+      "publish": false
+    },
+    {
+      "id": "hyundai-d4dd-eg77d-p0222",
+      "code": "P0222",
+      "format": "P-code",
+      "engine": "D4DD",
+      "documentScope": "County ENBS EG77D, FL-16/17; actual calibration unverified",
+      "source": "manual",
+      "tablePage": 16,
+      "row": 26,
+      "procedurePage": 278,
+      "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
+      "publish": false
+    },
+    {
+      "id": "hyundai-d4dd-eg77d-p0223",
+      "code": "P0223",
+      "format": "P-code",
+      "engine": "D4DD",
+      "documentScope": "County ENBS EG77D, FL-16/17; actual calibration unverified",
+      "source": "manual",
+      "tablePage": 16,
+      "row": 27,
+      "procedurePage": 291,
+      "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
+      "publish": false
+    },
+    {
+      "id": "hyundai-d4dd-eg77d-p0225",
+      "code": "P0225",
+      "format": "P-code",
+      "engine": "D4DD",
+      "documentScope": "County ENBS EG77D, FL-16/17; actual calibration unverified",
+      "source": "manual",
+      "tablePage": 16,
+      "row": 28,
+      "procedurePage": 302,
+      "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
+      "publish": false
+    },
+    {
+      "id": "hyundai-d4dd-eg77d-p0226",
+      "code": "P0226",
+      "format": "P-code",
+      "engine": "D4DD",
+      "documentScope": "County ENBS EG77D, FL-16/17; actual calibration unverified",
+      "source": "manual",
+      "tablePage": 16,
+      "row": 29,
+      "procedurePage": 311,
+      "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
+      "publish": false
+    },
+    {
+      "id": "hyundai-d4dd-eg77d-p0236",
+      "code": "P0236",
+      "format": "P-code",
+      "engine": "D4DD",
+      "documentScope": "County ENBS EG77D, FL-16/17; actual calibration unverified",
+      "source": "manual",
+      "tablePage": 16,
+      "row": 30,
+      "procedurePage": 320,
+      "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
+      "publish": false
+    },
+    {
+      "id": "hyundai-d4dd-eg77d-p0237",
+      "code": "P0237",
+      "format": "P-code",
+      "engine": "D4DD",
+      "documentScope": "County ENBS EG77D, FL-16/17; actual calibration unverified",
+      "source": "manual",
+      "tablePage": 16,
+      "row": 31,
+      "procedurePage": 332,
+      "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
+      "publish": false
+    },
+    {
+      "id": "hyundai-d4dd-eg77d-p0238",
+      "code": "P0238",
+      "format": "P-code",
+      "engine": "D4DD",
+      "documentScope": "County ENBS EG77D, FL-16/17; actual calibration unverified",
+      "source": "manual",
+      "tablePage": 16,
+      "row": 32,
+      "procedurePage": 342,
+      "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
+      "publish": false
+    },
+    {
+      "id": "hyundai-d4dd-eg77d-p0301",
+      "code": "P0301",
+      "format": "P-code",
+      "engine": "D4DD",
+      "documentScope": "County ENBS EG77D, FL-16/17; actual calibration unverified",
+      "source": "manual",
+      "tablePage": 16,
+      "row": 33,
+      "procedurePage": 352,
+      "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
+      "publish": false
+    },
+    {
+      "id": "hyundai-d4dd-eg77d-p0302",
+      "code": "P0302",
+      "format": "P-code",
+      "engine": "D4DD",
+      "documentScope": "County ENBS EG77D, FL-16/17; actual calibration unverified",
+      "source": "manual",
+      "tablePage": 16,
+      "row": 34,
+      "procedurePage": 362,
+      "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
+      "publish": false
+    },
+    {
+      "id": "hyundai-d4dd-eg77d-p0303",
+      "code": "P0303",
+      "format": "P-code",
+      "engine": "D4DD",
+      "documentScope": "County ENBS EG77D, FL-16/17; actual calibration unverified",
+      "source": "manual",
+      "tablePage": 16,
+      "row": 35,
+      "procedurePage": 372,
+      "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
+      "publish": false
+    },
+    {
+      "id": "hyundai-d4dd-eg77d-p0304",
+      "code": "P0304",
+      "format": "P-code",
+      "engine": "D4DD",
+      "documentScope": "County ENBS EG77D, FL-16/17; actual calibration unverified",
+      "source": "manual",
+      "tablePage": 16,
+      "row": 36,
+      "procedurePage": 382,
+      "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
+      "publish": false
+    },
+    {
+      "id": "hyundai-d4dd-eg77d-p0335",
+      "code": "P0335",
+      "format": "P-code",
+      "engine": "D4DD",
+      "documentScope": "County ENBS EG77D, FL-16/17; actual calibration unverified",
+      "source": "manual",
+      "tablePage": 16,
+      "row": 37,
+      "procedurePage": 392,
+      "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
+      "publish": false
+    },
+    {
+      "id": "hyundai-d4dd-eg77d-p0340",
+      "code": "P0340",
+      "format": "P-code",
+      "engine": "D4DD",
+      "documentScope": "County ENBS EG77D, FL-16/17; actual calibration unverified",
+      "source": "manual",
+      "tablePage": 17,
+      "row": 38,
+      "procedurePage": 404,
+      "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
+      "publish": false
+    },
+    {
+      "id": "hyundai-d4dd-eg77d-p0385",
+      "code": "P0385",
+      "format": "P-code",
+      "engine": "D4DD",
+      "documentScope": "County ENBS EG77D, FL-16/17; actual calibration unverified",
+      "source": "manual",
+      "tablePage": 17,
+      "row": 39,
+      "procedurePage": 416,
+      "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
+      "publish": false
+    },
+    {
+      "id": "hyundai-d4dd-eg77d-p0501",
+      "code": "P0501",
+      "format": "P-code",
+      "engine": "D4DD",
+      "documentScope": "County ENBS EG77D, FL-16/17; actual calibration unverified",
+      "source": "manual",
+      "tablePage": 17,
+      "row": 40,
+      "procedurePage": 421,
+      "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
+      "publish": false
+    },
+    {
+      "id": "hyundai-d4dd-eg77d-p0502",
+      "code": "P0502",
+      "format": "P-code",
+      "engine": "D4DD",
+      "documentScope": "County ENBS EG77D, FL-16/17; actual calibration unverified",
+      "source": "manual",
+      "tablePage": 17,
+      "row": 41,
+      "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
+      "publish": false
+    },
+    {
+      "id": "hyundai-d4dd-eg77d-p0503",
+      "code": "P0503",
+      "format": "P-code",
+      "engine": "D4DD",
+      "documentScope": "County ENBS EG77D, FL-16/17; actual calibration unverified",
+      "source": "manual",
+      "tablePage": 17,
+      "row": 42,
+      "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
+      "publish": false
+    },
+    {
+      "id": "hyundai-d4dd-eg77d-p0562",
+      "code": "P0562",
+      "format": "P-code",
+      "engine": "D4DD",
+      "documentScope": "County ENBS EG77D, FL-16/17; actual calibration unverified",
+      "source": "manual",
+      "tablePage": 17,
+      "row": 43,
+      "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
+      "publish": false
+    },
+    {
+      "id": "hyundai-d4dd-eg77d-p0563",
+      "code": "P0563",
+      "format": "P-code",
+      "engine": "D4DD",
+      "documentScope": "County ENBS EG77D, FL-16/17; actual calibration unverified",
+      "source": "manual",
+      "tablePage": 17,
+      "row": 44,
+      "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
+      "publish": false
+    },
+    {
+      "id": "hyundai-d4dd-eg77d-p0601",
+      "code": "P0601",
+      "format": "P-code",
+      "engine": "D4DD",
+      "documentScope": "County ENBS EG77D, FL-16/17; actual calibration unverified",
+      "source": "manual",
+      "tablePage": 17,
+      "row": 45,
+      "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
+      "publish": false
+    },
+    {
+      "id": "hyundai-d4dd-eg77d-p0602",
+      "code": "P0602",
+      "format": "P-code",
+      "engine": "D4DD",
+      "documentScope": "County ENBS EG77D, FL-16/17; actual calibration unverified",
+      "source": "manual",
+      "tablePage": 17,
+      "row": 46,
+      "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
+      "publish": false
+    },
+    {
+      "id": "hyundai-d4dd-eg77d-p0606",
+      "code": "P0606",
+      "format": "P-code",
+      "engine": "D4DD",
+      "documentScope": "County ENBS EG77D, FL-16/17; actual calibration unverified",
+      "source": "manual",
+      "tablePage": 17,
+      "row": 47,
+      "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
+      "publish": false
+    },
+    {
+      "id": "hyundai-d4dd-eg77d-p0607",
+      "code": "P0607",
+      "format": "P-code",
+      "engine": "D4DD",
+      "documentScope": "County ENBS EG77D, FL-16/17; actual calibration unverified",
+      "source": "manual",
+      "tablePage": 17,
+      "row": 48,
+      "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
+      "publish": false
+    },
+    {
+      "id": "hyundai-d4dd-eg77d-p0615",
+      "code": "P0615",
+      "format": "P-code",
+      "engine": "D4DD",
+      "documentScope": "County ENBS EG77D, FL-16/17; actual calibration unverified",
+      "source": "manual",
+      "tablePage": 17,
+      "row": 49,
+      "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
+      "publish": false
+    },
+    {
+      "id": "hyundai-d4dd-eg77d-p0627",
+      "code": "P0627",
+      "format": "P-code",
+      "engine": "D4DD",
+      "documentScope": "County ENBS EG77D, FL-16/17; actual calibration unverified",
+      "source": "manual",
+      "tablePage": 17,
+      "row": 50,
+      "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
+      "publish": false
+    },
+    {
+      "id": "hyundai-d4dd-eg77d-p0629",
+      "code": "P0629",
+      "format": "P-code",
+      "engine": "D4DD",
+      "documentScope": "County ENBS EG77D, FL-16/17; actual calibration unverified",
+      "source": "manual",
+      "tablePage": 17,
+      "row": 51,
+      "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
+      "publish": false
+    },
+    {
+      "id": "hyundai-d4dd-eg77d-p0704",
+      "code": "P0704",
+      "format": "P-code",
+      "engine": "D4DD",
+      "documentScope": "County ENBS EG77D, FL-16/17; actual calibration unverified",
+      "source": "manual",
+      "tablePage": 17,
+      "row": 52,
+      "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
+      "publish": false
+    },
+    {
+      "id": "hyundai-d4dd-eg77d-p0850",
+      "code": "P0850",
+      "format": "P-code",
+      "engine": "D4DD",
+      "documentScope": "County ENBS EG77D, FL-16/17; actual calibration unverified",
+      "source": "manual",
+      "tablePage": 17,
+      "row": 53,
+      "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
+      "publish": false
+    },
+    {
+      "id": "hyundai-d4dd-eg77d-p1091",
+      "code": "P1091",
+      "format": "P-code",
+      "engine": "D4DD",
+      "documentScope": "County ENBS EG77D, FL-16/17; actual calibration unverified",
+      "source": "manual",
+      "tablePage": 17,
+      "row": 54,
+      "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
+      "publish": false
+    },
+    {
+      "id": "hyundai-d4dd-eg77d-p1092",
+      "code": "P1092",
+      "format": "P-code",
+      "engine": "D4DD",
+      "documentScope": "County ENBS EG77D, FL-16/17; actual calibration unverified",
+      "source": "manual",
+      "tablePage": 17,
+      "row": 55,
+      "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
+      "publish": false
+    },
+    {
+      "id": "hyundai-d4dd-eg77d-p1093",
+      "code": "P1093",
+      "format": "P-code",
+      "engine": "D4DD",
+      "documentScope": "County ENBS EG77D, FL-16/17; actual calibration unverified",
+      "source": "manual",
+      "tablePage": 17,
+      "row": 56,
+      "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
+      "publish": false
+    },
+    {
+      "id": "hyundai-d4dd-eg77d-p1094",
+      "code": "P1094",
+      "format": "P-code",
+      "engine": "D4DD",
+      "documentScope": "County ENBS EG77D, FL-16/17; actual calibration unverified",
+      "source": "manual",
+      "tablePage": 17,
+      "row": 57,
+      "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
+      "publish": false
+    },
+    {
+      "id": "hyundai-d4dd-eg77d-p1120",
+      "code": "P1120",
+      "format": "P-code",
+      "engine": "D4DD",
+      "documentScope": "County ENBS EG77D, FL-16/17; actual calibration unverified",
+      "source": "manual",
+      "tablePage": 17,
+      "row": 58,
+      "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
+      "publish": false
+    },
+    {
+      "id": "hyundai-d4dd-eg77d-p1190",
+      "code": "P1190",
+      "format": "P-code",
+      "engine": "D4DD",
+      "documentScope": "County ENBS EG77D, FL-16/17; actual calibration unverified",
+      "source": "manual",
+      "tablePage": 17,
+      "row": 59,
+      "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
+      "publish": false
+    },
+    {
+      "id": "hyundai-d4dd-eg77d-p1217",
+      "code": "P1217",
+      "format": "P-code",
+      "engine": "D4DD",
+      "documentScope": "County ENBS EG77D, FL-16/17; actual calibration unverified",
+      "source": "manual",
+      "tablePage": 17,
+      "row": 60,
+      "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
+      "publish": false
+    },
+    {
+      "id": "hyundai-d4dd-eg77d-p1218",
+      "code": "P1218",
+      "format": "P-code",
+      "engine": "D4DD",
+      "documentScope": "County ENBS EG77D, FL-16/17; actual calibration unverified",
+      "source": "manual",
+      "tablePage": 17,
+      "row": 61,
+      "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
+      "publish": false
+    },
+    {
+      "id": "hyundai-d4dd-eg77d-p1219",
+      "code": "P1219",
+      "format": "P-code",
+      "engine": "D4DD",
+      "documentScope": "County ENBS EG77D, FL-16/17; actual calibration unverified",
+      "source": "manual",
+      "tablePage": 17,
+      "row": 62,
+      "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
+      "publish": false
+    },
+    {
+      "id": "hyundai-d4dd-eg77d-p1231",
+      "code": "P1231",
+      "format": "P-code",
+      "engine": "D4DD",
+      "documentScope": "County ENBS EG77D, FL-16/17; actual calibration unverified",
+      "source": "manual",
+      "tablePage": 17,
+      "row": 63,
+      "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
+      "publish": false
+    },
+    {
+      "id": "hyundai-d4dd-eg77d-p1232",
+      "code": "P1232",
+      "format": "P-code",
+      "engine": "D4DD",
+      "documentScope": "County ENBS EG77D, FL-16/17; actual calibration unverified",
+      "source": "manual",
+      "tablePage": 17,
+      "row": 64,
+      "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
+      "publish": false
+    },
+    {
+      "id": "hyundai-d4dd-eg77d-p1383",
+      "code": "P1383",
+      "format": "P-code",
+      "engine": "D4DD",
+      "documentScope": "County ENBS EG77D, FL-16/17; actual calibration unverified",
+      "source": "manual",
+      "tablePage": 17,
+      "row": 65,
+      "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
+      "publish": false
+    },
+    {
+      "id": "hyundai-d4dd-eg77d-p1384",
+      "code": "P1384",
+      "format": "P-code",
+      "engine": "D4DD",
+      "documentScope": "County ENBS EG77D, FL-16/17; actual calibration unverified",
+      "source": "manual",
+      "tablePage": 17,
+      "row": 66,
+      "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
+      "publish": false
+    },
+    {
+      "id": "hyundai-d4dd-eg77d-p1616",
+      "code": "P1616",
+      "format": "P-code",
+      "engine": "D4DD",
+      "documentScope": "County ENBS EG77D, FL-16/17; actual calibration unverified",
+      "source": "manual",
+      "tablePage": 17,
+      "row": 67,
+      "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
+      "publish": false
+    },
+    {
+      "id": "hyundai-d4dd-eg77d-p2146",
+      "code": "P2146",
+      "format": "P-code",
+      "engine": "D4DD",
+      "documentScope": "County ENBS EG77D, FL-16/17; actual calibration unverified",
+      "source": "manual",
+      "tablePage": 17,
+      "row": 68,
+      "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
+      "publish": false
+    },
+    {
+      "id": "hyundai-d4dd-eg77d-p2147",
+      "code": "P2147",
+      "format": "P-code",
+      "engine": "D4DD",
+      "documentScope": "County ENBS EG77D, FL-16/17; actual calibration unverified",
+      "source": "manual",
+      "tablePage": 17,
+      "row": 69,
+      "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
+      "publish": false
+    },
+    {
+      "id": "hyundai-d4dd-eg77d-p2148",
+      "code": "P2148",
+      "format": "P-code",
+      "engine": "D4DD",
+      "documentScope": "County ENBS EG77D, FL-16/17; actual calibration unverified",
+      "source": "manual",
+      "tablePage": 17,
+      "row": 70,
+      "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
+      "publish": false
+    },
+    {
+      "id": "hyundai-d4dd-eg77d-p2149",
+      "code": "P2149",
+      "format": "P-code",
+      "engine": "D4DD",
+      "documentScope": "County ENBS EG77D, FL-16/17; actual calibration unverified",
+      "source": "manual",
+      "tablePage": 17,
+      "row": 71,
+      "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
+      "publish": false
+    },
+    {
+      "id": "hyundai-d4dd-eg77d-p2150",
+      "code": "P2150",
+      "format": "P-code",
+      "engine": "D4DD",
+      "documentScope": "County ENBS EG77D, FL-16/17; actual calibration unverified",
+      "source": "manual",
+      "tablePage": 17,
+      "row": 72,
+      "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
+      "publish": false
+    },
+    {
+      "id": "hyundai-d4dd-eg77d-p2151",
+      "code": "P2151",
+      "format": "P-code",
+      "engine": "D4DD",
+      "documentScope": "County ENBS EG77D, FL-16/17; actual calibration unverified",
+      "source": "manual",
+      "tablePage": 17,
+      "row": 73,
+      "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
+      "publish": false
+    },
+    {
+      "id": "hyundai-d4dd-eg77d-p2293",
+      "code": "P2293",
+      "format": "P-code",
+      "engine": "D4DD",
+      "documentScope": "County ENBS EG77D, FL-16/17; actual calibration unverified",
+      "source": "manual",
+      "tablePage": 17,
+      "row": 74,
+      "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
+      "publish": false
+    },
+    {
+      "id": "hyundai-d4dd-eg77d-p2503",
+      "code": "P2503",
+      "format": "P-code",
+      "engine": "D4DD",
+      "documentScope": "County ENBS EG77D, FL-16/17; actual calibration unverified",
+      "source": "manual",
+      "tablePage": 17,
+      "row": 75,
+      "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
+      "publish": false
+    },
+    {
+      "id": "hyundai-d4dd-eg77d-p2504",
+      "code": "P2504",
+      "format": "P-code",
+      "engine": "D4DD",
+      "documentScope": "County ENBS EG77D, FL-16/17; actual calibration unverified",
+      "source": "manual",
+      "tablePage": 17,
+      "row": 76,
+      "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
+      "publish": false
+    }
+  ],
+  "selected": [
+    {
+      "code": "P0088",
+      "meaning": "Избыточное давление топлива в рампе.",
+      "source": "manual",
+      "scope": "D4DD EG77D only"
+    },
+    {
+      "code": "P0192",
+      "meaning": "Низкий сигнал датчика давления рампы.",
+      "source": "manual",
+      "scope": "D4DD EG77D only"
+    },
+    {
+      "code": "P0335",
+      "meaning": "Нет импульсов датчика коленвала.",
+      "source": "manual",
+      "scope": "D4DD EG77D only"
+    },
+    {
+      "code": "P0385",
+      "meaning": "Нет импульсов обоих датчиков синхронизации, коленвала и распредвала.",
+      "source": "manual",
+      "scope": "D4DD EG77D only"
+    },
+    {
+      "code": "P0602",
+      "meaning": "Ошибка QR-кода в данном руководстве; не подменять общим описанием программирования.",
+      "source": "manual",
+      "scope": "D4DD EG77D only"
+    },
+    {
+      "code": "P1190",
+      "meaning": "Заклинивание клапана SCV насоса подачи.",
+      "source": "manual",
+      "scope": "D4DD EG77D only"
+    },
+    {
+      "code": "P1616",
+      "meaning": "Неисправность главного реле.",
+      "source": "manual",
+      "scope": "D4DD EG77D only"
+    }
+  ],
+  "measurement": {
+    "id": "d4dd-p0088-fact-card",
+    "code": "P0088",
+    "source": "manual",
+    "locator": "FL-18–19",
+    "scope": "D4DD County EG77D only; verify installed sensor and calibration",
+    "component": "Датчик давления на топливной рампе",
+    "idleRailPressureBar": [
+      350,
+      500
+    ],
+    "warmedIdleSignalUpperV": 1.7,
+    "faultThresholdBar": 2000,
+    "faultSignalAboveV": 4.2,
+    "faultDurationMs": 2097.1,
+    "failSafePressureBar": 450,
+    "connector": {
+      "1": "питание",
+      "2": "сигнал",
+      "3": "масса",
+      "warning": "Номера относятся к рисунку датчика FL-19, не к разъёму ЭБУ или диагностическому порту. Не подавать питание извне; ориентировать разъём по оригинальному рисунку."
+    },
+    "safety": "Не проверять высокое давление ослаблением трубок; при подозрении на утечку остановить двигатель. Сравнить измерение сканера с заданным давлением. Значение срабатывания не является целевым испытательным давлением."
+  },
+  "cards": [
+    {
+      "id": "faw-variant",
+      "scope": "FAW Tiger",
+      "text": "Проверить суффикс CA4DH1 и коробку: 6G55 и 6G70 не смешивать.",
+      "status": "GENERAL_TRIAGE"
+    },
+    {
+      "id": "faw-scr",
+      "scope": "FAW J6 CA3250",
+      "text": "По конкретному шасси проверить наличие SCR и отсутствие/наличие DPF, не использовать общий шаблон регенерации.",
+      "status": "GENERAL_TRIAGE"
+    },
+    {
+      "id": "faw-transmission",
+      "scope": "FAW J6 CA4250",
+      "text": "Сверить табличку КПП: дилер приводит несовместимые обозначения ZF и FAST.",
+      "status": "GENERAL_TRIAGE"
+    },
+    {
+      "id": "d4dd-sync",
+      "scope": "D4DD EG77D",
+      "text": "При кодах синхронизации проверить сохранённые обороты, разъёмы и жгут; сверить сигналы по регламенту.",
+      "status": "GENERAL_TRIAGE"
+    },
+    {
+      "id": "d4dd-pedal",
+      "scope": "D4DD EG77D",
+      "text": "Проверить два канала педали и состояние выключателя холостого хода; не менять педаль без подтверждения.",
+      "status": "GENERAL_TRIAGE"
+    },
+    {
+      "id": "d4dd-scv",
+      "scope": "D4DD EG77D",
+      "text": "Проверить питание и жгут SCV, подачу низкого давления и заданное/фактическое давление; без вмешательства в высоконапорные трубки.",
+      "status": "GENERAL_TRIAGE"
+    },
+    {
+      "id": "d4dd-power",
+      "scope": "D4DD EG77D",
+      "text": "Проверить питание, массы и главное реле под нагрузкой по схеме конкретного ЭБУ.",
+      "status": "GENERAL_TRIAGE"
+    },
+    {
+      "id": "d4dd-qr",
+      "scope": "D4DD EG77D",
+      "text": "При P0602 сверить историю замены форсунок и ЭБУ; не выполнять кодирование без штатного регламента.",
+      "status": "GENERAL_TRIAGE"
+    }
+  ],
+  "conflicts": [
+    "FAW J6 CA4250 gearbox and displacement conflict; retain candidates",
+    "FAW CA3250 CA6DL2 torque 1500 narrative vs 1550 table; recorded table, verify build",
+    "D4DD EG77D cannot automatically cover D4GA or all HD models",
+    "Tiger wheelbase rows not independent ECU profiles"
+  ],
+  "limits": "No new verified live protocol, no automatic fitment, no production DTC publication; dedup against existing #583/#592 and common DTC before import."
+}
