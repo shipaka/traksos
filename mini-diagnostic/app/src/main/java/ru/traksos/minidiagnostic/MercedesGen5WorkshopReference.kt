@@ -9,6 +9,12 @@ import androidx.compose.ui.Modifier
 // No DTC, pin assignment, active command, or claim of 2026 Actros L coverage.
 internal object MercedesGen5WorkshopReference {
     private const val BASE="https://emdi.app/en-us/documents/"
+    private fun sourceUrl(id:String)=when(id){
+        "gf5421w0018a"->"https://emdi.app/fi/documents/"+id
+        "gf5410w0007f","gf5410w2100f","gf5421w6004f"->"https://emdi.app/nl/documents/"+id
+        "gf2621w000201f"->"https://emdi.app/en/documents/"+id
+        else->BASE+id
+    }
     private val heavy=setOf("470.9","471.9","473.9")
     private val medium=setOf("936.9")
     private val gearboxes=setOf("715.352","715.360","715.371","715.381")
@@ -31,7 +37,7 @@ internal object MercedesGen5WorkshopReference {
                 (if(required.isEmpty())"" else " · "+required.sorted().joinToString())
             return PilotWorkshopCard(group,scope,title,listOf("Устройство: "+fact,"Проверки: "+checks,
                 "Точные контакты, допуски и актуальная применимость — по VIN и установленной аппаратуре. Только справочник."),
-                BASE+source,id)
+                sourceUrl(source),id)
         }
     }
     private fun e(id:String,group:String,system:TruckSystem,title:String,fact:String,checks:String,source:String,
