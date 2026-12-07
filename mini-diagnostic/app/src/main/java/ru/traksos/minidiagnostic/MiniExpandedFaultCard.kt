@@ -1,5 +1,8 @@
 package ru.traksos.minidiagnostic
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.ui.platform.LocalContext
@@ -23,6 +26,8 @@ internal fun MiniExpandedFaultCard(help:MiniFaultHelp,contextLine:String?=null,
     extra:@Composable ()->Unit={},image:@Composable ()->Unit={},repair:MiniRepairReference?=null,
     materials:List<MiniRepairMaterial> = emptyList(),downloadedKey:MiniRepairKey?=null){
     var expanded by rememberSaveable(help.code,contextLine){mutableStateOf(false)}
+    val context=LocalContext.current
+    var copyNotice by remember(help.code,contextLine,expanded){mutableStateOf("")}
     OutlinedCard(onClick={expanded=true},modifier=Modifier.fillMaxWidth(),shape=RoundedCornerShape(16.dp)){
         Column(Modifier.fillMaxWidth().padding(14.dp),verticalArrangement=Arrangement.spacedBy(7.dp)){
             Row(verticalAlignment=Alignment.CenterVertically){
@@ -59,9 +64,15 @@ internal fun MiniExpandedFaultCard(help:MiniFaultHelp,contextLine:String?=null,
                                 Text(help.title,style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
                                 MiniFaultStateLabel(help.status)
                                 if(contextLine!=null)Text(contextLine,style=MaterialTheme.typography.bodySmall)
+                                OutlinedButton(onClick={
+                                    copyNotice=runCatching{
+                                        val clipboard=context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                                        clipboard.setPrimaryClip(ClipData.newPlainText("Код неисправности",help.code))
+                                    }.fold({"Код скопирован"},{"Не удалось скопировать код"})
+                                },modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text("Копировать код")}
+                                if(copyNotice.isNotEmpty())Text(copyNotice,style=MaterialTheme.typography.bodySmall)
                             }
                         }
-                        image()
                         MiniFaultSection("Расшифровка"){
                             Text(help.meaning)
                             Text(help.plain,style=MaterialTheme.typography.bodyMedium)
@@ -74,6 +85,7 @@ internal fun MiniExpandedFaultCard(help:MiniFaultHelp,contextLine:String?=null,
                         MiniRepairDetails(repair,materials)
                         MiniDownloadedRepairSupplement(downloadedKey,repair)
                         if(downloadedKey==null)MiniLinkedReferenceSearch(help.code)
+                        image()
                         MiniFaultSection("Источники и материалы"){
                             Text(help.source?:"Точная заводская инструкция или схема для этого кода не подключена.",
                                 style=MaterialTheme.typography.bodySmall)
@@ -112,10 +124,11 @@ internal fun MiniImportedFaultCards(cards:List<MiniFaultHelp>,details:List<Strin
     var page by remember(cards){mutableIntStateOf(0)}
     if(cards.isNotEmpty()){
         Text("Коды из сохранённой записи",fontWeight=FontWeight.Bold)
-        cards.drop(page*12).take(12).forEachIndexed{i,help->
-            key(page*12+i,help.code){MiniExpandedFaultCard(help)}
+        val safePage=miniObservedFaultPage(page,cards.size,12)
+        cards.drop(safePage*12).take(12).forEachIndexed{i,help->
+            key(safePage*12+i,help.code){MiniExpandedFaultCard(help)}
         }
-        MiniReferencePager(page,cards.size){page=it}
+        MiniReferencePager(safePage,cards.size){page=it}
     }else{
         Text("Отдельные карточки для этого формата пока не сформированы. Доступен исходный результат разбора.")
     }
@@ -131,6 +144,10 @@ internal fun MiniRepairDetails(repair:MiniRepairReference?,materials:List<MiniRe
     val context=LocalContext.current
     var notice by remember(repair,materials){mutableStateOf("")}
     if(repair!=null){
+        MiniFaultSection("Применимость инструкции"){
+            Text(repair.scope)
+            Text(if(repair.originalPageReviewed)"Таблицы оригинального руководства визуально сверены. Перед измерениями подтвердите исполнение и конфигурацию." else "Справочная ориентировка; точные заводские страницы требуют дополнительной сверки. Перед измерениями откройте руководство и подтвердите конфигурацию.",style=MaterialTheme.typography.bodySmall)
+        }
         MiniFaultSection("Где искать"){Text(repair.location)}
         MiniFaultSection("Что проверить"){
             repair.checks.forEachIndexed{i,check->Text("${i+1}. "+check)}
@@ -144,8 +161,6 @@ internal fun MiniRepairDetails(repair:MiniRepairReference?,materials:List<MiniRe
             }
         }
         MiniFaultSection("Цепь и проводка"){Text(repair.wiring?:"Распиновка не подтверждена.")}
-        Text(repair.scope,style=MaterialTheme.typography.bodySmall)
-        Text(if(repair.originalPageReviewed)"Таблицы оригинального руководства визуально сверены. Перед измерениями подтвердите исполнение и конфигурацию." else "Справочная ориентировка; точные заводские страницы требуют дополнительной сверки. Перед измерениями откройте руководство и подтвердите конфигурацию.",style=MaterialTheme.typography.bodySmall)
     }else{
         Text("Точные контрольные значения и контакты для этой ошибки ещё не внесены.",style=MaterialTheme.typography.bodySmall)
     }
@@ -157,7 +172,7 @@ internal fun MiniRepairDetails(repair:MiniRepairReference?,materials:List<MiniRe
             OutlinedButton(onClick={
                 runCatching{context.startActivity(Intent(Intent.ACTION_VIEW,Uri.parse(item.url)))}
                     .onFailure{notice="Не удалось открыть документ. Проверьте интернет или PDF-просмотрщик."}
-            },modifier=Modifier.fillMaxWidth()){Text(item.title)}
+            },modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text(item.title)}
         }
         if(notice.isNotEmpty())Text(notice,style=MaterialTheme.typography.bodySmall)
     }

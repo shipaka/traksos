@@ -25,7 +25,9 @@ internal fun MiniSettingsAction(title:String,description:String,enabled:Boolean,
                 Text(title,fontWeight=FontWeight.SemiBold,style=MaterialTheme.typography.titleMedium)
                 Text(description,style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            Text("›",color=MaterialTheme.colorScheme.primary,style=MaterialTheme.typography.titleLarge)
+            if(enabled)Text("›",color=MaterialTheme.colorScheme.primary,style=MaterialTheme.typography.titleLarge)
+            else Text("Недоступно",color=MaterialTheme.colorScheme.onSurfaceVariant,
+                style=MaterialTheme.typography.labelSmall)
         }
     }
 }
