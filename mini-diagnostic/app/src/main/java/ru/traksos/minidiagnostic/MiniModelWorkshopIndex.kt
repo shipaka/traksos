@@ -54,6 +54,9 @@ internal object MiniModelWorkshopIndex {
         if(q.isEmpty()||q.length>100||q.any{it.isISOControl()})return emptyList()
         return family.rows.filter{it.code.equals(q,ignoreCase=true)}
     }
+    // Opening an exact-code result must preserve all exact matches, not fall back to a full or fuzzy list.
+    fun openedFamilyRows(family:MiniWorkshopFamily,query:String,exactEntryQuery:String?):List<TruckReferenceExportRow> =
+        if(exactEntryQuery!=null&&query==exactEntryQuery)exactCodeRows(family,query) else searchRows(family,query)
     fun searchRows(family:MiniWorkshopFamily,query:String):List<TruckReferenceExportRow>{
         val q=query.trim()
         if(q.length>100||q.any{it.isISOControl()})return emptyList()

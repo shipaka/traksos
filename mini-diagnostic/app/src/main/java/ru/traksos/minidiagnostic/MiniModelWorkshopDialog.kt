@@ -75,13 +75,15 @@ internal fun MiniModelWorkshopDialog(kind:VehicleKind,maker:String?,model:String
             Text("Ручной выбор справочника не подтверждает модель ЭБУ. Сверьте его номер, ПО и редакцию документа.")
             current.rows.firstOrNull()?.let{Text(it.scope)}
             OutlinedTextField(codeQuery,{codeQuery=it.take(100);page=0},label={Text("Поиск по коду или описанию")},singleLine=true,modifier=Modifier.fillMaxWidth())
-            val rows=remember(current,codeQuery){MiniModelWorkshopIndex.searchRows(current,codeQuery)}
+            val exactEntryQuery=exactCode.takeIf{volvoBrowsing&&it.isNotBlank()}
+            val rows=remember(current,codeQuery,exactEntryQuery){MiniModelWorkshopIndex.openedFamilyRows(current,codeQuery,exactEntryQuery)}
             Text("Найдено: "+rows.size)
             rows.drop(page*15).take(15).forEach{row->
                 OutlinedCard(onClick={selected=row},modifier=Modifier.fillMaxWidth()){
                     Column(Modifier.padding(12.dp)){
                         Text(row.code,style=MaterialTheme.typography.titleSmall)
                         Text(row.description,style=MaterialTheme.typography.bodySmall)
+                        if(exactEntryQuery!=null&&codeQuery==exactEntryQuery)Text(row.scope,style=MaterialTheme.typography.bodySmall)
                     }
                 }
             }
@@ -110,7 +112,7 @@ internal fun MiniModelWorkshopDialog(kind:VehicleKind,maker:String?,model:String
                     Row{Checkbox(volvoOnly,{volvoOnly=it;resetFamily()});Text("Только справочники Volvo")}
                     Text("Справочники без модельной ссылки — кандидаты для ручного выбора по маркировке ЭБУ. Дизельные, электрические и региональные версии не взаимозаменяемы.",style=MaterialTheme.typography.bodySmall)
                     OutlinedTextField(exactCode,{exactCode=it.take(100);familyPage=0},label={Text("Полный код во всех справочниках")},singleLine=true,modifier=Modifier.fillMaxWidth())
-                    if(exactCode.isNotBlank())Text("Совпадения разных блоков показываются отдельно. Код не подтверждает применимость.",style=MaterialTheme.typography.bodySmall)
+                    if(exactCode.isNotBlank())Text("Поиск точного кода с подтипом; совпадения разных блоков показываются отдельно. Код не подтверждает применимость.",style=MaterialTheme.typography.bodySmall)
                 }
             }else Text("Прицеп: справочник выбирается по маркировке ABS/EBS или вспомогательного блока, а не по марке прицепа.")
             OutlinedTextField(query,{query=it.take(100);familyPage=0},label={Text("Поиск справочника / блока")},singleLine=true,modifier=Modifier.fillMaxWidth())
@@ -128,7 +130,7 @@ internal fun MiniModelWorkshopDialog(kind:VehicleKind,maker:String?,model:String
                 OutlinedCard(onClick={
                     chosen=f
                     val match=if(volvoBrowsing)MiniModelWorkshopIndex.exactCodeRows(f,exactCode).singleOrNull() else null
-                    selected=match;codeQuery=match?.code.orEmpty();page=0
+                    selected=match;codeQuery=if(volvoBrowsing)exactCode else "";page=0
                 },modifier=Modifier.fillMaxWidth()){
                     Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(4.dp)){
                         Text(f.title,style=MaterialTheme.typography.titleSmall)
