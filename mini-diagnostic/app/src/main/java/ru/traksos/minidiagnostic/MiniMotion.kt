@@ -1,10 +1,8 @@
 package ru.traksos.minidiagnostic
 
-import android.graphics.BitmapFactory
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.LinearProgressIndicator
@@ -14,10 +12,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.FilterQuality
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 
 // Animate only the new screen. Do not retain two diagnostic compositions or
@@ -45,11 +41,6 @@ internal fun MiniLoadingLine(modifier:Modifier=Modifier){
 // every launch. The original source and approved launcher icon are untouched.
 @Composable
 internal fun MiniLogo(modifier:Modifier=Modifier){
-    val resources=LocalContext.current.resources
-    val logo=remember(resources){
-        BitmapFactory.decodeResource(resources,R.drawable.traksos_logo_transparent,
-            BitmapFactory.Options().apply{inScaled=false}).asImageBitmap()
-    }
-    Image(bitmap=logo,contentDescription="TrakSOS",modifier=modifier,
+    MiniRasterImage(R.drawable.traksos_logo_transparent,"TrakSOS",modifier,
         contentScale=ContentScale.Fit,filterQuality=FilterQuality.High)
 }
