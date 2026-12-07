@@ -24,6 +24,9 @@ internal object KwpVehicleRouteReference {
     const val TRAKKER="https://s7609befdab33e790.jimcontent.com/download/version/1631823452/module/7046723913/name/Iveco%20EURO%20TRAKKER%20-%20REPAIR%20MANUAL%20-%20ELECTRICAL.pdf"
     const val FOTON="https://online.flipbuilder.com/smqd/cyky/files/basic-html/page458.html"
     const val MB_TRAINING="https://es.scribd.com/document/1076089590/T0244f-Instructor"
+    const val STRALIS="https://www.passeidireto.com/arquivo/104439206/iveco-stralis-bc-2-circuit-diagrams-1"
+    const val NEW682="https://www.scribd.com/document/1040229331/Shop-Manual-IVECO-682"
+    const val EUROCARGO2008="https://www.forum-macchine.it/filedata/fetch?id=1086201"
     val editions=listOf(
         Edition("mb-mp2-x13","Mercedes-Benz",listOf("Actros MP2"),"X13 · 16 контактов",2002,
             "Учебное руководство MP2 от 14.11.2002, стр. 40. Не переносить на MP3 без схемы.",
@@ -123,7 +126,39 @@ internal object KwpVehicleRouteReference {
             "Учебный документ T0244f, NEBN-ME263, раздел X13. Указаны Atego2/Axor2 и Actros2; точный год машины не установлен. Испанский текст дважды обозначает CAN High; полярность сверить по оригиналу.",
             listOf(Line(7,"Диагностическая K-Line")),
             "4/5 — масса; 8 — клемма 15; 16 — клемма 30; 9 — MR; 10/15 — опциональные AGS2/Allison только Atego2; 12/13 — производственные сигналы.",
-            MB_TRAINING,listOf(Bus(BusKind.CAN,"6","14","EOBD к Z3 · полярность текста неоднозначна")),SourceLevel.SECONDARY_CONFLICTING)
+            MB_TRAINING,listOf(Bus(BusKind.CAN,"6","14","EOBD к Z3 · полярность текста неоднозначна")),SourceLevel.SECONDARY_CONFLICTING),
+        Edition("iveco-stralis-bc2-72021","Iveco",listOf("Stralis BC2"),"72021 · круглый 30-pin",2007,
+            "Print 603.93.746, март 2007, стр. 11. Только Stralis с BC2; скорость VDB 250 кбит/с по стр. 5. Не переносить на все Stralis.",
+            listOf(Line(2,"EDC","2298"),Line(4,"ABS/EBS и ECAS","2299"),
+                Line(6,"Intarder / EM","2293"),Line(8,"Мультиплексные блоки","2295"),
+                Line(10,"Отопитель / климат","2296"),Line(12,"VCM","2292"),
+                Line(14,"Панель приборов / тахограф","2994"),Line(16,"SCR","2257"),Line(18,"Eurotronic","2297")),
+            "11 — клемма 15 (8802); 20 — программирование ретардера; 25 — пуск; 26/29 — сигнальная масса; 28 — скорость; 30 — плюс (7772). При отсутствии питания проверить предохранитель 2, 10 А в чёрной колодке 70601, по стр. 21. Не подавать внешнее напряжение.",
+            STRALIS,listOf(Bus(BusKind.CAN,"21","22","VDB H/L",250))),
+        Edition("iveco-stralis-bc2-blue","Iveco",listOf("Stralis BC2"),"Синий OBD · 16-pin",2007,
+            "Print 603.93.746, март 2007, стр. 12. Здесь отдельная CAN ECB, не VDB; K-Line не назначена.",
+            emptyList(),"4 — масса 0000; 5 — сигнальная масса 0050; 16 — плюс АКБ 7721. Контакт 7 свободен по таблице.",
+            STRALIS,listOf(Bus(BusKind.CAN,"6","14","ECB H/L · белый/зелёный"))),
+        Edition("iveco-682-round-72021","Iveco",listOf("New 682"),"72021 · круглый 30-pin",2012,
+            "Print 603.95.397, июль 2012, стр. 86, рис. 77. На некоторых колодках расположение надписей 27–30 отличается; сверить номера на корпусе.",
+            listOf(Line(2,"EDC","2298"),Line(4,"ABS","2299"),Line(14,"Тахограф / приборная панель","2994/2997")),
+            "11 — клемма 15 (8802); 25 — сигнал пуска 9905; 26/29 — масса 0000; 28 — скорость 5542; 30 — плюс 7772. Остальные контакты обозначены резервом.",
+            NEW682,listOf(Bus(BusKind.CAN,"21","22","VDB H/L · белый/зелёный"))),
+        Edition("iveco-682-blue-72069","Iveco",listOf("New 682"),"72069 · синий 16-pin OBD",2012,
+            "Print 603.95.397, июль 2012, стр. 87, рис. 78. Вид со стороны кабеля, а не контактов.",
+            listOf(Line(7,"K-Line","2298")),
+            "4 — масса 0000; 16 — плюс 7772. Контакт 5 не назначен. Не путать с синим OBD Stralis BC2, где K-Line отсутствует.",
+            NEW682,listOf(Bus(BusKind.CAN,"6","14","VDB H/L · белый/зелёный"))),
+        Edition("iveco-682-seven","Iveco",listOf("New 682"),"Диагностический · 7-pin (72XXX)",2012,
+            "Print 603.95.397, июль 2012, стр. 88, рис. 79. Вид со стороны кабеля; это не розетка ISO7638 прицепа.",
+            listOf(Line(5,"K-Line","2298")),
+            "1 — плюс 7772; 4/7 — масса 0000; 6 — плюс 8879 (обозначение +315 в оригинале, уточнить). Не соединять с тормозным разъёмом прицепа.",
+            NEW682,listOf(Bus(BusKind.CAN,"2","3","VDB H/L · белый/зелёный"))),
+        Edition("iveco-eurocargo-2008-cluster-partial","Iveco",listOf("Eurocargo 12–18 т (2008)"),"Диагностическая колодка · частичная схема",2008,
+            "Print 603.93.853, апрель 2008, стр. 142, рис. 153. Только связь панели приборов с контактом 14; тип и остальные контакты колодки по этой странице не установлены.",
+            listOf(Line(14,"Приборная панель (Cluster)","2994","Чёрный разъём B:1")),
+            "На самой панели (не диагностической колодке): синий A:2 CAN-H, A:3 CAN-L, A:18 +15 (8871), A:19 масса (0000), A:20 +30 (8879). Не использовать номера A как пины диагностической колодки.",
+            EUROCARGO2008)
     )
     val makes = (editions.map{it.make}+listOf("Scania","Volvo","Renault","КамАЗ","МАЗ","SHACMAN","HOWO","FAW","Другие")).distinct()
     private val knownModels = mapOf(
