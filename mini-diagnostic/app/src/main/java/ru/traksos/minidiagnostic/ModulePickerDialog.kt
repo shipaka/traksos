@@ -159,7 +159,7 @@ fun ModelPhoto(item:ResearchTarget,modifier:Modifier) {
     }
     Box(modifier.background(MaterialTheme.colorScheme.surfaceVariant,RoundedCornerShape(10.dp)).padding(6.dp),
         contentAlignment=Alignment.Center) {
-        if(resource!=0) Image(painterResource(resource),item.model+" · пример исполнения",Modifier.fillMaxSize(),contentScale=ContentScale.Fit)
+        if(resource!=0) MiniRasterImage(resource,item.model+" · пример исполнения",Modifier.fillMaxSize(),contentScale=ContentScale.Fit)
         else Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(4.dp)){
             MiniSystemSymbol(TruckSystem.BRAKES)
             Text("Нет фото",style=MaterialTheme.typography.labelSmall,color=MaterialTheme.colorScheme.onSurfaceVariant,

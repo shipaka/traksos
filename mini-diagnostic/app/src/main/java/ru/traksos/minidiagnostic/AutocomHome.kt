@@ -33,6 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -421,6 +422,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     var system by rememberSaveable { mutableStateOf(TruckSystem.UNKNOWN) }
     var feature by rememberSaveable { mutableStateOf(MiniDiagnosticFunction.ERRORS) }
     var parameterRecording by remember { mutableStateOf(false) }
+    var recordingBackNotice by remember { mutableStateOf(false) }
     var parameterDemo by remember { mutableStateOf(false) }
     var parameterQuality by remember { mutableStateOf<MiniSampleQuality?>(null) }
     var makerMenu by remember { mutableStateOf(false) }
@@ -624,7 +626,15 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         if(tab!=MiniMobileTab.DIAGNOSTICS || step==MiniMobileStep.ADAPTER)tab=MiniMobileTab.HOME
         else previousStep()
     }
+    BackHandler(enabled = parameterRecording && !busy) { recordingBackNotice=true }
     BackHandler(enabled = busy) { cancelProbe() }
+    if(recordingBackNotice && parameterRecording){
+        AlertDialog(onDismissRequest={recordingBackNotice=false},
+            title={Text("Идёт запись параметров")},
+            text={Text("Вернитесь к записи и нажмите «Остановить и сохранить», прежде чем покидать экран.")},
+            confirmButton={TextButton(onClick={recordingBackNotice=false}){Text("Вернуться к записи")}})
+    }
+    LaunchedEffect(parameterRecording){if(!parameterRecording)recordingBackNotice=false}
     DisposableEffect(probe) {
         val lifecycle=(context as? ComponentActivity)?.lifecycle
         val observer=LifecycleEventObserver { _,event ->
@@ -859,6 +869,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             Box(Modifier.weight(1f)) { trailerDemo() }
         }
     } else {
+    val keyboardVisible=WindowInsets.ime.getBottom(LocalDensity.current)>0
     Column(Modifier.fillMaxSize().safeDrawingPadding()) {
       MiniConnectionBanner(connectionUi.clientView(),{connectionDetails=true},compact=true)
       key(tab,step) {
@@ -886,10 +897,20 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 },
                 onFaults={referencePage=MiniReferencePage.FAULTS},
                 onReferences={referencePage=MiniReferencePage.REFERENCES})
+            val resume=MiniWorkspacePreferences.resumeStep(step,MiniMobileFlow.canSelectSystem(kind,maker,family),sppOpened)
+            if(resume!=null){
+                OutlinedButton(onClick={step=resume;tab=MiniMobileTab.DIAGNOSTICS},enabled=!busy&&!parameterRecording,
+                    modifier=Modifier.fillMaxWidth().heightIn(min=52.dp)){
+                    Text(if(resume==MiniMobileStep.VEHICLE)"Продолжить выбор техники" else "Продолжить диагностику")
+                }
+                if(resume!=MiniMobileStep.VEHICLE)Text(
+                    if(kind==VehicleKind.TRUCK)listOfNotNull(maker?.maker,family).joinToString(" · ") else kind.title,
+                    style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
+            }
         }
         if(tab==MiniMobileTab.DIAGNOSTICS)MiniStepHeader(step)
         if(tab==MiniMobileTab.DIAGNOSTICS && step!=MiniMobileStep.ADAPTER){
-            TextButton(onClick={previousStep()},enabled=!busy && !parameterRecording){Text("‹ Назад")}
+            TextButton(onClick={previousStep()},enabled=!busy && !parameterRecording,modifier=Modifier.heightIn(min=48.dp)){Text("‹ Назад")}
         }
         if(tab==MiniMobileTab.DIAGNOSTICS && step==MiniMobileStep.ADAPTER){
         Text("Подключение",style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
@@ -956,7 +977,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 }
             }
         }
-        if(!sppOpened) OutlinedButton(onClick={step=MiniMobileStep.VEHICLE},enabled=!busy,modifier=Modifier.fillMaxWidth().heightIn(min=52.dp)){Text("Открыть справочный режим")}
+        if(!sppOpened) OutlinedButton(onClick={step=MiniMobileStep.VEHICLE},enabled=!busy&&!journalExporting,modifier=Modifier.fillMaxWidth().heightIn(min=52.dp)){Text("Открыть справочный режим")}
         Text("Подключение адаптера не означает связь с ЭБУ.",style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
         }
         if(tab==MiniMobileTab.HISTORY){
@@ -979,7 +1000,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         Text("Записи параметров",style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.SemiBold)
         if(cloudHistoryOpen)MiniCloudHistoryDialog{cloudHistoryOpen=false}
         MiniParameterHistory()
-        TextButton(onClick={technicalHistory=!technicalHistory},enabled=!busy&&!journalExporting){
+        TextButton(onClick={technicalHistory=!technicalHistory},enabled=!busy&&!journalExporting,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){
             Text(if(technicalHistory)"Скрыть технические данные" else "Дополнительные технические данные")
         }
         if(technicalHistory){
@@ -1099,8 +1120,6 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             OutlinedTextField(vehicleAlias,{if(it.length<=48 && it.none{c->c.isISOControl()||c=='|'})vehicleAlias=it},singleLine=true,label={Text("Локальный ID машины (не VIN)")},modifier=Modifier.fillMaxWidth())
             Text("Для истории укажите своё обозначение, например «Тягач 1». Не вводите VIN или госномер.",style=MaterialTheme.typography.bodySmall)
             Text("Список систем справочный. Совместимость с ЭБУ пока не подтверждена.",style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
-            TextButton(onClick={registryCreditsOpen=true}){Text("Vehicle data by VehiclesDB (vehiclesdb.com) · CC BY 4.0")}
-            Text("Включены регистрационные записи категории truck, возможна спецтехника. Название не устанавливает год выпуска и тип ЭБУ.",style=MaterialTheme.typography.bodySmall)
         } else {
             OutlinedCard(Modifier.fillMaxWidth()){
                 Column(Modifier.fillMaxWidth().padding(14.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
@@ -1129,6 +1148,12 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         Button(onClick={step=MiniMobileStep.SYSTEM},enabled=!busy && MiniMobileFlow.canSelectSystem(kind,maker,family),modifier=Modifier.fillMaxWidth().heightIn(min=52.dp)){Text("Открыть диагностику")}
         TextButton(onClick={vehicleExtras=!vehicleExtras},enabled=!busy,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){
             Text(if(vehicleExtras)"Скрыть справочники модели" else "Справочники и поиск ЭБУ")
+        }
+        if(kind==VehicleKind.TRUCK){
+            TextButton(onClick={registryCreditsOpen=true},modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){
+                Text("Vehicle data by VehiclesDB (vehiclesdb.com) · CC BY 4.0")
+            }
+            Text("Включены регистрационные записи категории truck, возможна спецтехника. Название не устанавливает год выпуска и тип ЭБУ.",style=MaterialTheme.typography.bodySmall)
         }
         if(vehicleExtras){
             OutlinedButton(onClick={modelCoverageOpen=true},enabled=!busy,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text("Покрытие диагностики: где есть данные")}
@@ -1199,7 +1224,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         }
       }
       }
-      MiniMobileNav(tab,!busy && !parameterRecording){tab=it}
+      if(!keyboardVisible)MiniMobileNav(tab,!busy && !parameterRecording && !journalExporting){tab=it}
     }
     }
     }

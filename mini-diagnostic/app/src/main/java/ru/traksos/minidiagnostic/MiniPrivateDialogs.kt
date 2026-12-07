@@ -40,18 +40,7 @@ fun MiniAccountDialog(onClose:()->Unit){
     var count by remember{mutableIntStateOf(MiniPrivateHistory.pending(context))}
     var founder by remember{mutableStateOf(false)}
     LaunchedEffect(Unit){founder=withContext(Dispatchers.IO){MiniFounderGrant.enabled()&&MiniFounderGrant.active(context)}}
-    Dialog(onDismissRequest={if(!busy)onClose()},
-        properties=DialogProperties(usePlatformDefaultWidth=false,decorFitsSystemWindows=false)){
-        Surface(Modifier.fillMaxSize(),color=MaterialTheme.colorScheme.background){
-            Column(Modifier.fillMaxSize().safeDrawingPadding().imePadding()){
-                Row(Modifier.fillMaxWidth().padding(8.dp),verticalAlignment=Alignment.CenterVertically){
-                    TextButton(onClick=onClose,enabled=!busy,modifier=Modifier.heightIn(min=48.dp)){Text("‹ Назад")}
-                    Text("Личный кабинет",modifier=Modifier.weight(1f).padding(horizontal=8.dp),
-                        style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
-                }
-                HorizontalDivider()
-                Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp),
-                    verticalArrangement=Arrangement.spacedBy(12.dp)){
+    MiniScrollableDialog("Личный кабинет",onClose,canClose=!busy,spacing=12){
             Text(if(founder)"Доступ владельца: профессиональный, бессрочный. Телефон активирован." else if(!BuildConfig.MINI_FOUNDER_REQUIRED)"Тестовая сборка: вход по персональному коду владельца не предусмотрен. Для него нужна подписанная сборка с активацией." else "Доступ владельца не подтверждён.",style=MaterialTheme.typography.bodyMedium)
             OutlinedCard(Modifier.fillMaxWidth()){
                 Column(Modifier.fillMaxWidth().padding(14.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
@@ -90,9 +79,6 @@ fun MiniAccountDialog(onClose:()->Unit){
             }
             if(busy)MiniLoadingLine()
             if(message.isNotEmpty())Text(message,style=MaterialTheme.typography.bodySmall)
-        }
-            }
-        }
     }
     if(unlinkConfirm)AlertDialog(onDismissRequest={unlinkConfirm=false},title={Text("Отключить кабинет?")},
         text={Text("Подписка будет отвязана от этого приложения. Неотправленные отчёты нужно сначала синхронизировать.")},
