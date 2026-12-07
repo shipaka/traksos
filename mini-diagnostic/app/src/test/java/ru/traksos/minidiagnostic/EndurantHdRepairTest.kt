@@ -20,7 +20,7 @@ class EndurantHdRepairTest {
         }
     }
     @Test fun noCrossFamilyOrInventedKey(){
-        assertNull(MiniRepairCatalog.truck(TruckVendorFamily.EATON_ENDURANT_XD,168,0))
+        assertNull(EndurantHdRepair.lookup(TruckVendorDtcCatalog.lookup(TruckVendorFamily.EATON_ENDURANT_XD,168,0)!!))
         assertNull(MiniRepairCatalog.truck(hd,168,31))
         assertNull(MiniRepairCatalog.truck(hd,168,0,1))
         assertNull(MiniRepairCatalog.truck(hd,3651,2))
