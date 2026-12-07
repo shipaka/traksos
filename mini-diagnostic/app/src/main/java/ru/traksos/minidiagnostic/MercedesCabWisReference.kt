@@ -457,7 +457,7 @@ FFF1E5 FFF1F4 FFF1F5 FFF1F6|E6e5/E51e2 правый ДХО: обрыв
         fun has(vararg words:String)=words.any { d.contains(it,ignoreCase=true) }
         val checks=mutableListOf("Сохранить код целиком, статус, VIN, номер блока и ПО. Сверить комплектацию и применимость WIS.")
         val values=mutableListOf<String>()
-        val links=listOf(MiniRepairMaterial("WIS · таблица DTC",row.source),
+        val links=mutableListOf(MiniRepairMaterial("WIS · таблица DTC",row.source),
             MiniRepairMaterial("Truck WIS · ремонт и схемы по VIN","https://service-info-int.mercedes-benz-trucks.com/eu/en/prd-xwis.html"))
         var wiring="Вид разъёма, цвета, сечение проводов и допустимые значения — по VIN и установленному блоку. Не запитывать неизвестные контакты."
         val place=when(row.family){
@@ -510,6 +510,7 @@ FFF1E5 FFF1F4 FFF1F5 FFF1F6|E6e5/E51e2 правый ДХО: обрыв
             }
             BulletinFamily.MB_WIS_SCA_BM963_964 -> {
                 checks+="Подтвердить именно A7 SCA без Z3L. Схемы SSAM и ASAM сюда не применять."
+                checks+="A7 расположен в электроотсеке со стороны пассажира; по GF54.21-W-0007H ранний A7 связан с CAN 2 и резервной LIN 6 до A8. Не путать эти сети."
                 val pin=Regex("A7\\.(?:X[0-9]+\\.[0-9]+/[0-9]+|B\\+\\.1/1)").find(d)?.value
                 if(pin!=null)wiring="В DTC указан "+pin+". Назначение, вид контакта и метод измерения сверить с VIN-схемой. "+wiring
                 when{
@@ -525,6 +526,12 @@ FFF1E5 FFF1F4 FFF1F5 FFF1F6|E6e5/E51e2 правый ДХО: обрыв
                     has("износ колодок")->{
                         checks+="Проверить реальную толщину колодок, состояние механизма и сигнал соответствующего датчика B1–B6. При опасном износе не эксплуатировать автомобиль."
                         values+="Фактическая толщина и показания обеих сторон оси; пределы по тормозному механизму."
+                    }
+                    row.code in MercedesBatterySensorReference.scaIbsCodes->{
+                        checks+=MercedesBatterySensorReference.scaChecks(row.code)
+                        values+="Напряжение, ток, температура АКБ, расчётный заряд, параметризованная ёмкость, доступность LIN 2."
+                        wiring="Для подтверждённого раннего SCA: G1a — LIN 2 — A7. Номер контакта только по VIN. Для ASAM поколение 5 отдельный источник GF54.10-W-0007F; старый DTC на него автоматически не переносить."
+                        links+=MercedesBatterySensorReference.materials
                     }
                     has("G1a","IBS","управление АКБ","заряда АКБ","генератор","BESO","A33")->{
                         checks+="Проверить состояние батарей, силовые соединения и питание, сравнить параметры IBS G1a и генератора. Для A33 BESO проверить штатные статусы и условия управления, не обходить выключатель батареи или защиту ADR."
