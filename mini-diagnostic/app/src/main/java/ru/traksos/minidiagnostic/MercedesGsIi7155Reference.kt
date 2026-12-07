@@ -133,6 +133,7 @@ internal object MercedesGsIi7155Reference {
     fun select(edition:String?,series:Int?,code:String):Entry? =
         if(edition==EDITION&&series in setOf(930,932,933,934))entries.singleOrNull{it.code==code}else null
 
+    fun source(entry:Entry)=PDF+"#page="+entry.page
     data class Parameter(val name:String,val label:String)
     // DAS 04/2009, sample Actros 932.314. Display labels, not PIDs or query commands.
     val parameters="""
