@@ -1,0 +1,1381 @@
+{
+  "schema": "traksos-research-hino-r4",
+  "status": "research_only_not_importable",
+  "as_of": "2026-12-07",
+  "sources": {
+    "A": {
+      "url": "https://pdfcoffee.com/engine-a09c-service-pdf-free.html",
+      "scope": "A09C workshop text, dated 2008-11-24 in page footer; exact market/ECU unresolved",
+      "locator": "DN01–22/23 and DN02–19/21",
+      "evidence": "HTML text; table row order may be distorted; rights unresolved"
+    },
+    "B": {
+      "url": "https://static.nhtsa.gov/odi/tsbs/2019/MC-10160764-0001.pdf",
+      "scope": "SB-19-017, 2019-05-17, US 20MY XL A09",
+      "evidence": "PDF visual pages 1,3,11,28,29,42,43 (one-based); rights unresolved"
+    },
+    "C": {
+      "url": "https://www.autocd.ru/HinoManuals/Workshop_Manual_Chassis_500_Series_FD7JJMA-HAH.html",
+      "scope": "FD7JJMA-HAH chassis workshop index only; DJVU targets inaccessible"
+    }
+  },
+  "counts": {
+    "index_records": 98,
+    "fuel": 81,
+    "vehicle": 17,
+    "cards": 4,
+    "thresholds": 3,
+    "manual_index": 10,
+    "groups": 15
+  },
+  "records": [
+    {
+      "source": "A",
+      "ecu": "vehicle control",
+      "code": "P0704",
+      "monitor_codes": [
+        41
+      ],
+      "group": "switch",
+      "locator": "DN01–22–27",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "A",
+      "ecu": "vehicle control",
+      "code": "P1565",
+      "monitor_codes": [
+        43
+      ],
+      "group": "switch",
+      "locator": "DN01–22–27",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "A",
+      "ecu": "vehicle control",
+      "code": "P0850",
+      "monitor_codes": [
+        47
+      ],
+      "group": "switch",
+      "locator": "DN01–22–27",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "A",
+      "ecu": "vehicle control",
+      "code": "P0501",
+      "monitor_codes": [
+        24
+      ],
+      "group": "speed",
+      "locator": "DN01–22–27",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "A",
+      "ecu": "vehicle control",
+      "code": "P0500",
+      "monitor_codes": [
+        24
+      ],
+      "group": "speed",
+      "locator": "DN01–22–27",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "A",
+      "ecu": "vehicle control",
+      "code": "P0617",
+      "monitor_codes": [
+        45
+      ],
+      "group": "switch",
+      "locator": "DN01–22–27",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "A",
+      "ecu": "vehicle control",
+      "code": "P0563",
+      "monitor_codes": [
+        5
+      ],
+      "group": "supply",
+      "locator": "DN01–22–27",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "A",
+      "ecu": "vehicle control",
+      "code": "P0562",
+      "monitor_codes": [
+        5
+      ],
+      "group": "supply",
+      "locator": "DN01–22–27",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "A",
+      "ecu": "vehicle control",
+      "code": "P1143",
+      "monitor_codes": [
+        44
+      ],
+      "group": "switch",
+      "locator": "DN01–22–27",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "A",
+      "ecu": "vehicle control",
+      "code": "P1142",
+      "monitor_codes": [
+        44
+      ],
+      "group": "switch",
+      "locator": "DN01–22–27",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "A",
+      "ecu": "vehicle control",
+      "code": "P0605",
+      "monitor_codes": [
+        2
+      ],
+      "group": "ecu",
+      "locator": "DN01–22–27",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "A",
+      "ecu": "vehicle control",
+      "code": "U0121",
+      "monitor_codes": [],
+      "group": "network",
+      "locator": "DN01–22–27",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "A",
+      "ecu": "vehicle control",
+      "code": "U0104",
+      "monitor_codes": [],
+      "group": "network",
+      "locator": "DN01–22–27",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "A",
+      "ecu": "vehicle control",
+      "code": "U0132",
+      "monitor_codes": [],
+      "group": "network",
+      "locator": "DN01–22–27",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "A",
+      "ecu": "vehicle control",
+      "code": "U0101",
+      "monitor_codes": [],
+      "group": "network",
+      "locator": "DN01–22–27",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "A",
+      "ecu": "vehicle control",
+      "code": "U0155",
+      "monitor_codes": [],
+      "group": "network",
+      "locator": "DN01–22–27",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "A",
+      "ecu": "vehicle control",
+      "code": "U0105",
+      "monitor_codes": [
+        23
+      ],
+      "group": "network",
+      "locator": "DN01–22–27",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "A",
+      "ecu": "fuel control",
+      "code": "P0093",
+      "monitor_codes": [
+        78
+      ],
+      "group": "fuel",
+      "locator": "DN02–19",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "A",
+      "ecu": "fuel control",
+      "code": "P0335",
+      "monitor_codes": [
+        13
+      ],
+      "group": "sync",
+      "locator": "DN02–19",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "A",
+      "ecu": "fuel control",
+      "code": "P0606",
+      "monitor_codes": [
+        3
+      ],
+      "group": "ecu",
+      "locator": "DN02–19",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "A",
+      "ecu": "fuel control",
+      "code": "P0607",
+      "monitor_codes": [
+        3
+      ],
+      "group": "ecu",
+      "locator": "DN02–19",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "A",
+      "ecu": "fuel control",
+      "code": "P2120",
+      "monitor_codes": [
+        22
+      ],
+      "group": "pedal",
+      "locator": "DN02–19",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "A",
+      "ecu": "fuel control",
+      "code": "P0217",
+      "monitor_codes": [
+        6
+      ],
+      "group": "stop",
+      "locator": "DN02–19",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "A",
+      "ecu": "fuel control",
+      "code": "P0049",
+      "monitor_codes": [
+        39
+      ],
+      "group": "turbo",
+      "locator": "DN02–19",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "A",
+      "ecu": "fuel control",
+      "code": "P0234",
+      "monitor_codes": [
+        39
+      ],
+      "group": "turbo",
+      "locator": "DN02–19",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "A",
+      "ecu": "fuel control",
+      "code": "P0629",
+      "monitor_codes": [
+        74
+      ],
+      "group": "fuel",
+      "locator": "DN02–19",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "A",
+      "ecu": "fuel control",
+      "code": "P0628",
+      "monitor_codes": [
+        75
+      ],
+      "group": "fuel",
+      "locator": "DN02–19",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "A",
+      "ecu": "fuel control",
+      "code": "P1211",
+      "monitor_codes": [
+        57
+      ],
+      "group": "injector",
+      "locator": "DN02–19",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "A",
+      "ecu": "fuel control",
+      "code": "P1214",
+      "monitor_codes": [
+        58
+      ],
+      "group": "injector",
+      "locator": "DN02–19",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "A",
+      "ecu": "fuel control",
+      "code": "P1212",
+      "monitor_codes": [
+        57
+      ],
+      "group": "injector",
+      "locator": "DN02–19",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "A",
+      "ecu": "fuel control",
+      "code": "P1215",
+      "monitor_codes": [
+        58
+      ],
+      "group": "injector",
+      "locator": "DN02–19",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "A",
+      "ecu": "fuel control",
+      "code": "P0102",
+      "monitor_codes": [
+        17
+      ],
+      "group": "sensor",
+      "locator": "DN02–19",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "A",
+      "ecu": "fuel control",
+      "code": "P0103",
+      "monitor_codes": [
+        17
+      ],
+      "group": "sensor",
+      "locator": "DN02–19",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "A",
+      "ecu": "fuel control",
+      "code": "P0201",
+      "monitor_codes": [
+        51
+      ],
+      "group": "injector",
+      "locator": "DN02–19",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "A",
+      "ecu": "fuel control",
+      "code": "P0202",
+      "monitor_codes": [
+        52
+      ],
+      "group": "injector",
+      "locator": "DN02–19",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "A",
+      "ecu": "fuel control",
+      "code": "P0203",
+      "monitor_codes": [
+        53
+      ],
+      "group": "injector",
+      "locator": "DN02–19",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "A",
+      "ecu": "fuel control",
+      "code": "P0204",
+      "monitor_codes": [
+        54
+      ],
+      "group": "injector",
+      "locator": "DN02–19",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "A",
+      "ecu": "fuel control",
+      "code": "P0205",
+      "monitor_codes": [
+        55
+      ],
+      "group": "injector",
+      "locator": "DN02–19",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "A",
+      "ecu": "fuel control",
+      "code": "P0206",
+      "monitor_codes": [
+        56
+      ],
+      "group": "injector",
+      "locator": "DN02–19",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "A",
+      "ecu": "fuel control",
+      "code": "P0336",
+      "monitor_codes": [
+        13
+      ],
+      "group": "sync",
+      "locator": "DN02–19",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "A",
+      "ecu": "fuel control",
+      "code": "P0045",
+      "monitor_codes": [
+        35,
+        36
+      ],
+      "group": "turbo",
+      "locator": "DN02–19",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "A",
+      "ecu": "fuel control",
+      "code": "P1458",
+      "monitor_codes": [
+        81
+      ],
+      "group": "egr",
+      "locator": "DN02–20",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "A",
+      "ecu": "fuel control",
+      "code": "P1459",
+      "monitor_codes": [
+        81
+      ],
+      "group": "egr",
+      "locator": "DN02–20",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "A",
+      "ecu": "fuel control",
+      "code": "P0088",
+      "monitor_codes": [
+        76,
+        68,
+        69
+      ],
+      "group": "fuel",
+      "locator": "DN02–20",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "A",
+      "ecu": "fuel control",
+      "code": "P0192",
+      "monitor_codes": [
+        67
+      ],
+      "group": "fuel",
+      "locator": "DN02–20",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "A",
+      "ecu": "fuel control",
+      "code": "P0193",
+      "monitor_codes": [
+        67
+      ],
+      "group": "fuel",
+      "locator": "DN02–20",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "A",
+      "ecu": "fuel control",
+      "code": "P0191",
+      "monitor_codes": [
+        67
+      ],
+      "group": "fuel",
+      "locator": "DN02–20",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "A",
+      "ecu": "fuel control",
+      "code": "P1266",
+      "monitor_codes": [
+        77
+      ],
+      "group": "fuel",
+      "locator": "DN02–20",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "A",
+      "ecu": "fuel control",
+      "code": "P0237",
+      "monitor_codes": [
+        37
+      ],
+      "group": "turbo",
+      "locator": "DN02–20",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "A",
+      "ecu": "fuel control",
+      "code": "P0108",
+      "monitor_codes": [
+        37
+      ],
+      "group": "turbo",
+      "locator": "DN02–20",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "A",
+      "ecu": "fuel control",
+      "code": "U1122",
+      "monitor_codes": [
+        8
+      ],
+      "group": "network",
+      "locator": "DN02–20",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "A",
+      "ecu": "fuel control",
+      "code": "U1123",
+      "monitor_codes": [
+        8
+      ],
+      "group": "network",
+      "locator": "DN02–20",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "A",
+      "ecu": "fuel control",
+      "code": "P2122",
+      "monitor_codes": [
+        22
+      ],
+      "group": "pedal",
+      "locator": "DN02–20",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "A",
+      "ecu": "fuel control",
+      "code": "P2123",
+      "monitor_codes": [
+        22
+      ],
+      "group": "pedal",
+      "locator": "DN02–20",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "A",
+      "ecu": "fuel control",
+      "code": "P2127",
+      "monitor_codes": [
+        22
+      ],
+      "group": "pedal",
+      "locator": "DN02–20",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "A",
+      "ecu": "fuel control",
+      "code": "P2128",
+      "monitor_codes": [
+        22
+      ],
+      "group": "pedal",
+      "locator": "DN02–20",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "A",
+      "ecu": "fuel control",
+      "code": "P2121",
+      "monitor_codes": [
+        22
+      ],
+      "group": "pedal",
+      "locator": "DN02–20",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "A",
+      "ecu": "fuel control",
+      "code": "P2126",
+      "monitor_codes": [
+        22
+      ],
+      "group": "pedal",
+      "locator": "DN02–20",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "A",
+      "ecu": "fuel control",
+      "code": "P2228",
+      "monitor_codes": [
+        15
+      ],
+      "group": "sensor",
+      "locator": "DN02–20",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "A",
+      "ecu": "fuel control",
+      "code": "P2229",
+      "monitor_codes": [
+        15
+      ],
+      "group": "sensor",
+      "locator": "DN02–20",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "A",
+      "ecu": "fuel control",
+      "code": "P0117",
+      "monitor_codes": [
+        11
+      ],
+      "group": "temp",
+      "locator": "DN02–20",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "A",
+      "ecu": "fuel control",
+      "code": "P0118",
+      "monitor_codes": [
+        11
+      ],
+      "group": "temp",
+      "locator": "DN02–20",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "A",
+      "ecu": "fuel control",
+      "code": "P0187",
+      "monitor_codes": [
+        14
+      ],
+      "group": "temp",
+      "locator": "DN02–20",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "A",
+      "ecu": "fuel control",
+      "code": "P0188",
+      "monitor_codes": [
+        14
+      ],
+      "group": "temp",
+      "locator": "DN02–20",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "A",
+      "ecu": "fuel control",
+      "code": "P0610",
+      "monitor_codes": [
+        8
+      ],
+      "group": "ecu",
+      "locator": "DN02–20",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "A",
+      "ecu": "fuel control",
+      "code": "P0112",
+      "monitor_codes": [
+        16
+      ],
+      "group": "temp",
+      "locator": "DN02–20",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "A",
+      "ecu": "fuel control",
+      "code": "P0113",
+      "monitor_codes": [
+        16
+      ],
+      "group": "temp",
+      "locator": "DN02–20",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "A",
+      "ecu": "fuel control",
+      "code": "P0340",
+      "monitor_codes": [
+        12
+      ],
+      "group": "sync",
+      "locator": "DN02–20",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "A",
+      "ecu": "fuel control",
+      "code": "P0341",
+      "monitor_codes": [
+        12
+      ],
+      "group": "sync",
+      "locator": "DN02–20",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "A",
+      "ecu": "fuel control",
+      "code": "P0686",
+      "monitor_codes": [
+        5
+      ],
+      "group": "ecu",
+      "locator": "DN02–20",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "A",
+      "ecu": "fuel control",
+      "code": "P1601",
+      "monitor_codes": [
+        2
+      ],
+      "group": "injector",
+      "locator": "DN02–20",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "A",
+      "ecu": "fuel control",
+      "code": "P0501",
+      "monitor_codes": [
+        21
+      ],
+      "group": "speed",
+      "locator": "DN02–21",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "A",
+      "ecu": "fuel control",
+      "code": "P0500",
+      "monitor_codes": [
+        21
+      ],
+      "group": "speed",
+      "locator": "DN02–21",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "A",
+      "ecu": "fuel control",
+      "code": "P0510",
+      "monitor_codes": [
+        42
+      ],
+      "group": "switch",
+      "locator": "DN02–21",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "A",
+      "ecu": "fuel control",
+      "code": "P1133",
+      "monitor_codes": [
+        23
+      ],
+      "group": "pedal",
+      "locator": "DN02–21",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "A",
+      "ecu": "fuel control",
+      "code": "P1417",
+      "monitor_codes": [
+        19
+      ],
+      "group": "temp",
+      "locator": "DN02–21",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "A",
+      "ecu": "fuel control",
+      "code": "P1418",
+      "monitor_codes": [
+        19
+      ],
+      "group": "temp",
+      "locator": "DN02–21",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "A",
+      "ecu": "fuel control",
+      "code": "P1462",
+      "monitor_codes": [
+        26
+      ],
+      "group": "retarder",
+      "locator": "DN02–21",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "A",
+      "ecu": "fuel control",
+      "code": "P1463",
+      "monitor_codes": [
+        26
+      ],
+      "group": "retarder",
+      "locator": "DN02–21",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "A",
+      "ecu": "fuel control",
+      "code": "P1467",
+      "monitor_codes": [
+        27
+      ],
+      "group": "retarder",
+      "locator": "DN02–21",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "A",
+      "ecu": "fuel control",
+      "code": "P1468",
+      "monitor_codes": [
+        27
+      ],
+      "group": "retarder",
+      "locator": "DN02–21",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "A",
+      "ecu": "fuel control",
+      "code": "P0850",
+      "monitor_codes": [
+        47
+      ],
+      "group": "switch",
+      "locator": "DN02–21",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "A",
+      "ecu": "fuel control",
+      "code": "P0263",
+      "monitor_codes": [
+        61
+      ],
+      "group": "injector",
+      "locator": "DN02–21",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "A",
+      "ecu": "fuel control",
+      "code": "P0266",
+      "monitor_codes": [
+        62
+      ],
+      "group": "injector",
+      "locator": "DN02–21",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "A",
+      "ecu": "fuel control",
+      "code": "P0269",
+      "monitor_codes": [
+        63
+      ],
+      "group": "injector",
+      "locator": "DN02–21",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "A",
+      "ecu": "fuel control",
+      "code": "P0272",
+      "monitor_codes": [
+        64
+      ],
+      "group": "injector",
+      "locator": "DN02–21",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "A",
+      "ecu": "fuel control",
+      "code": "P0275",
+      "monitor_codes": [
+        65
+      ],
+      "group": "injector",
+      "locator": "DN02–21",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "A",
+      "ecu": "fuel control",
+      "code": "P0278",
+      "monitor_codes": [
+        66
+      ],
+      "group": "injector",
+      "locator": "DN02–21",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "A",
+      "ecu": "fuel control",
+      "code": "P0219",
+      "monitor_codes": [
+        7
+      ],
+      "group": "stop",
+      "locator": "DN02–21",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "A",
+      "ecu": "fuel control",
+      "code": "P1416",
+      "monitor_codes": [
+        85
+      ],
+      "group": "stop",
+      "locator": "DN02–21",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "A",
+      "ecu": "fuel control",
+      "code": "P0617",
+      "monitor_codes": [
+        45
+      ],
+      "group": "switch",
+      "locator": "DN02–21",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "A",
+      "ecu": "fuel control",
+      "code": "U0101",
+      "monitor_codes": [
+        9
+      ],
+      "group": "network",
+      "locator": "DN02–21",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "A",
+      "ecu": "fuel control",
+      "code": "U0121",
+      "monitor_codes": [
+        9
+      ],
+      "group": "network",
+      "locator": "DN02–21",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "A",
+      "ecu": "fuel control",
+      "code": "U0104",
+      "monitor_codes": [
+        9
+      ],
+      "group": "network",
+      "locator": "DN02–21",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "A",
+      "ecu": "fuel control",
+      "code": "U0155",
+      "monitor_codes": [
+        9
+      ],
+      "group": "network",
+      "locator": "DN02–21",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "A",
+      "ecu": "fuel control",
+      "code": "U0132",
+      "monitor_codes": [
+        9
+      ],
+      "group": "network",
+      "locator": "DN02–21",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "A",
+      "ecu": "fuel control",
+      "code": "U0073",
+      "monitor_codes": [
+        8
+      ],
+      "group": "network",
+      "locator": "DN02–21",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "A",
+      "ecu": "fuel control",
+      "code": "U110A",
+      "monitor_codes": [
+        8
+      ],
+      "group": "network",
+      "locator": "DN02–21",
+      "evidence": "numeric_index_only",
+      "publish": false
+    }
+  ],
+  "editorial_checks": {
+    "switch": "На неподвижной машине сравнить вход ЭБУ с положением выключателя, проверить жгут; не замыкать защитные цепи.",
+    "speed": "Сопоставить записанные скорости разных блоков, проверить разъёмы и источник скорости; не имитировать сигнал на дороге.",
+    "supply": "Проверить аккумуляторы, зарядку, падение напряжения и массы по схеме конкретного ЭБУ.",
+    "ecu": "Сохранить идентификаторы ПО и все DTC, исключить внешнее питание/сеть до замены ЭБУ.",
+    "network": "Определить отсутствующий блок и источник сообщения; проверить его питание и топологию CAN по OEM. Не подавать питание на шину.",
+    "fuel": "Сопоставить требуемое и фактическое давление; при утечке остановить двигатель; не вскрывать рампу под давлением.",
+    "sync": "Сравнить обороты и синхронизацию при прокрутке; проверить жгут и эталон формы импульсов.",
+    "pedal": "На стоянке сопоставить каналы педали, плавность и корреляцию; не перемыкать сигналы.",
+    "stop": "При перегреве или превышении оборотов безопасно остановить машину, не нагружать двигатель.",
+    "turbo": "На остывшем двигателе проверить впуск и соединения, сравнить запрос и фактический наддув.",
+    "injector": "Проверить коррекции и доступные отключённые разъёмы; не подавать батарейное питание на форсунки.",
+    "sensor": "Проверить правдоподобие параметра, питание и массу только по точной схеме.",
+    "egr": "Сопоставить запрос и обратную связь EGR, проверить соединения; не отключать систему.",
+    "temp": "Сравнить холодные показания с окружающей средой; точное сопротивление только по артикулу и температуре.",
+    "retarder": "При нарушении тормозной функции прекратить эксплуатацию, проверять привод только в безопасных условиях по OEM."
+  },
+  "bulletin_cards": [
+    {
+      "code": "P0027",
+      "locator": "printed 4–93; PDF p.3",
+      "description": "Заедание клапана управления выхлопом",
+      "orientation": "Сначала проверить сопутствующие DTC, герметичность и свободное движение привода на остывшем агрегате; не запускать регенерацию при неизвестной причине.",
+      "source": "B",
+      "ecu": "XL 20MY A09 engine ECU",
+      "evidence": "visual_source_candidate",
+      "publish": false
+    },
+    {
+      "code": "P0421",
+      "locator": "printed 4–565; PDF p.11",
+      "description": "Недостаточный нагрев окислительного катализатора ATC",
+      "orientation": "Сравнить историю температур, проверить датчики и утечки; не заменять катализатор без исключения других причин.",
+      "source": "B",
+      "ecu": "XL 20MY A09 engine ECU",
+      "evidence": "visual_source_candidate",
+      "publish": false
+    },
+    {
+      "code": "P2458",
+      "locator": "printed 4–1386–1387; PDF pp.28–29",
+      "description": "Неудачный прогрев при ручной регенерации DPR",
+      "orientation": "Проверить датчики температуры, подачу топлива и герметичность; не повторять регенерацию до устранения причины.",
+      "source": "B",
+      "ecu": "XL 20MY A09 engine ECU",
+      "evidence": "visual_source_candidate",
+      "publish": false
+    },
+    {
+      "code": "P24A2",
+      "locator": "printed 4–1444–1445; PDF pp.42–43",
+      "description": "Избыточное накопленное количество поствпрыска",
+      "orientation": "Проверить уровень и состояние масла, сопутствующие ошибки, историю регенераций; не сбрасывать защиту и не принуждать регенерацию.",
+      "source": "B",
+      "ecu": "XL 20MY A09 engine ECU",
+      "evidence": "visual_source_candidate",
+      "publish": false
+    }
+  ],
+  "threshold_candidates": [
+    {
+      "code": "P24A2",
+      "quantity": "accumulated_post_injection_cc",
+      "comparison": ">",
+      "value": 2000,
+      "context": "engine running; DTC detection not service target",
+      "locator": "4–1444",
+      "source": "B",
+      "publish": false
+    },
+    {
+      "code": "P2458",
+      "quantity": "DOC_temperature_c",
+      "comparison": "<",
+      "value": 200,
+      "context": "both DOC and ATC criteria after 30 minutes of manual regeneration; not instruction to run regeneration",
+      "locator": "4–1387",
+      "source": "B",
+      "publish": false
+    },
+    {
+      "code": "P2458",
+      "quantity": "ATC_temperature_c",
+      "comparison": "<",
+      "value": 230,
+      "context": "same combined criterion",
+      "locator": "4–1387",
+      "source": "B",
+      "publish": false
+    }
+  ],
+  "manual_index": [
+    {
+      "source": "C",
+      "document": "S7-MFCE01G-0322",
+      "system": "J07E/J08E engine",
+      "url": "https://www.autocd.ru/HinoManuals/S7-MFCE01G-0322.djvu",
+      "status": "fetch_failed",
+      "publish": false
+    },
+    {
+      "source": "C",
+      "document": "S7-MFCE01G-0340",
+      "system": "A09C engine",
+      "url": "https://www.autocd.ru/HinoManuals/S7-MFCE01G-0340.djvu",
+      "status": "fetch_failed",
+      "publish": false
+    },
+    {
+      "source": "C",
+      "document": "S7-MFCE01G-0360",
+      "system": "engine common",
+      "url": "https://www.autocd.ru/HinoManuals/S7-MFCE01G-0360.djvu",
+      "status": "index_only",
+      "publish": false
+    },
+    {
+      "source": "C",
+      "document": "S7-MFCE01G-0500",
+      "system": "transmission",
+      "url": "https://www.autocd.ru/HinoManuals/S7-MFCE01G-0500.djvu",
+      "status": "fetch_failed",
+      "publish": false
+    },
+    {
+      "source": "C",
+      "document": "S7-MFCE01G-0600",
+      "system": "clutch",
+      "url": "https://www.autocd.ru/HinoManuals/S7-MFCE01G-0600.djvu",
+      "status": "index_only",
+      "publish": false
+    },
+    {
+      "source": "C",
+      "document": "S7-MFCE01G-1000",
+      "system": "brake",
+      "url": "https://www.autocd.ru/HinoManuals/S7-MFCE01G-1000.djvu",
+      "status": "fetch_failed",
+      "publish": false
+    },
+    {
+      "source": "C",
+      "document": "S7-MFCE01G-1200",
+      "system": "suspension",
+      "url": "https://www.autocd.ru/HinoManuals/S7-MFCE01G-1200.djvu",
+      "status": "index_only",
+      "publish": false
+    },
+    {
+      "source": "C",
+      "document": "S7-MFCE01G-1900",
+      "system": "HVAC",
+      "url": "https://www.autocd.ru/HinoManuals/S7-MFCE01G-1900.djvu",
+      "status": "index_only",
+      "publish": false
+    },
+    {
+      "source": "C",
+      "document": "S7-MFCE01G-2000",
+      "system": "electrical",
+      "url": "https://www.autocd.ru/HinoManuals/S7-MFCE01G-2000.djvu",
+      "status": "index_only",
+      "publish": false
+    },
+    {
+      "source": "C",
+      "document": "S7-MFCE01G-2100",
+      "system": "control system",
+      "url": "https://www.autocd.ru/HinoManuals/S7-MFCE01G-2100.djvu",
+      "status": "index_only",
+      "publish": false
+    }
+  ],
+  "holds": [
+    "All publish=false. Numeric index is not individual exact descriptions. Same code P0500/P0501 has MC24 in vehicle ECU and MC21 in fuel ECU; U0105 belongs to vehicle controller in this manual, do not generalize.",
+    "P0045 MC35 and MC36, P0088 MC76/68/69 preserved as one code per controller with multiple conditions; no inflated count.",
+    "A09C 2008 and North American XL 20MY are different scopes. PDF p.28 gives unusual 10–16V detection criterion; held out, not nominal supply. No wiring pins, diagrams or active commands promoted.",
+    "J07E/A05C and transmission/brake code tables not recovered. Source rights and exact ECU/market fitment remain unresolved."
+  ]
+}
