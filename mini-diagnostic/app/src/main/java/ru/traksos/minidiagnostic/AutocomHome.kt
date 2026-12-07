@@ -67,13 +67,13 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
         retained = false
         return session?.let { journal.end(it,outcome,detail) } ?: true
     }
-    fun start(device: BluetoothDevice, listen: Boolean = false, metadata: Boolean = false, identityOnly: Boolean = false, onOpened: () -> Unit = {}, onLinkLost: (MiniBenchResult) -> Unit = {}, progress: (String) -> Unit = {}, result: (MiniBenchResult) -> Unit) {
-        require(listOf(listen,metadata,identityOnly).count { it } <= 1)
+    fun start(device: BluetoothDevice, listen: Boolean = false, metadata: Boolean = false, identityOnly: Boolean = false, truckRead: Boolean = false, onOpened: () -> Unit = {}, onLinkLost: (MiniBenchResult) -> Unit = {}, progress: (String) -> Unit = {}, result: (MiniBenchResult) -> Unit) {
+        require(listOf(listen,metadata,identityOnly,truckRead).count { it } <= 1)
         stop("REPLACED")
-        val holdLink = !listen && !metadata && !identityOnly
+        val holdLink = !listen && !metadata && !identityOnly && !truckRead
         val token = epoch
         val session = try {
-            journal.begin(when { identityOnly -> "identity"; metadata -> "metadata"; listen -> "passive"; else -> "link" }, System.currentTimeMillis(), { SystemClock.elapsedRealtime() })
+            journal.begin(when { truckRead -> "truck"; identityOnly -> "identity"; metadata -> "metadata"; listen -> "passive"; else -> "link" }, System.currentTimeMillis(), { SystemClock.elapsedRealtime() })
         } catch (_: Exception) {
             result(MiniBenchResult(MiniBenchOutcome.FAILED,"Не удалось начать локальный журнал. Проверьте свободное место и лимит журнала (1000 сеансов или 64 МиБ). Экспортируйте записи и при необходимости очистите журнал. Команды не отправлялись.")); return
         }
@@ -180,18 +180,18 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
                     if (token == epoch) {
                         if(socket.isConnected) onOpened()
                         handler.removeCallbacks(timeout)
-                        handler.postDelayed(timeout, if (metadata || identityOnly) 12000L else 5000L)
+                        handler.postDelayed(timeout, if (truckRead) 41000L else if (metadata || identityOnly) 12000L else 5000L)
                     }
                 }
                 session.event("SPP_CONNECTED")
                 report("Bluetooth SPP подключён.")
-                if (metadata || identityOnly) metadataReceive(socket, { token == epoch }, identityOnly, session, ::report)
+                if (truckRead || metadata || identityOnly) metadataReceive(socket, { token == epoch }, identityOnly, session, ::report, truckRead)
                 else if (!listen) MiniBenchResult(MiniBenchOutcome.FAILED,"SPP не удалось удержать открытым.")
                 else MiniBenchResult(MiniBenchOutcome.SPP_PASSIVE,passiveReceive(socket,session))
             } catch (_: SecurityException) {
                 MiniBenchResult(MiniBenchOutcome.FAILED,"Разрешение Bluetooth отозвано. Сокет закрыт.")
             } catch (e: Exception) {
-                MiniBenchResult(MiniBenchOutcome.FAILED,(if (metadata || identityOnly) "Ошибка SPP; запрос метаданных мог быть отправлен. Сокет закрыт." else "Ошибка соединения или чтения SPP; команды не отправлялись") + " (" + e.javaClass.simpleName + ")")
+                MiniBenchResult(MiniBenchOutcome.FAILED,(if (truckRead || metadata || identityOnly) "Ошибка обмена SPP. Сокет закрыт." else "Ошибка соединения или чтения SPP; команды не отправлялись") + " (" + e.javaClass.simpleName + ")")
             }
             handler.post { finish(message) }
         }.start()
@@ -199,7 +199,7 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
 
     // Experimental identity-only requests over SPP, or full metadata on isolated VCI.
     // No handshake, relay, bus configuration, arbitrary TX, ECU request or retry.
-    private fun metadataReceive(socket: BluetoothSocket, current: () -> Boolean, identityOnly: Boolean, session: AutocomLocalJournal.Session, report: (String) -> Unit): MiniBenchResult {
+    private fun metadataReceive(socket: BluetoothSocket, current: () -> Boolean, identityOnly: Boolean, session: AutocomLocalJournal.Session, report: (String) -> Unit, truckRead: Boolean): MiniBenchResult {
         val traceStart = SystemClock.elapsedRealtime()
         val input = socket.inputStream
         val output = socket.outputStream
@@ -217,6 +217,10 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
                 val n = input.read(b)
                 return if (n <= 0) null else b.copyOf(n).also { session.bytes("RX",it) }
             }
+        }
+        if (truckRead) {
+            val channel = AutocomAsciiChannel(port, SystemClock::elapsedRealtime, Thread::sleep, current)
+            return AutocomJ1939Scan.run(channel::exchange, report)
         }
         fun render(r: AutocomDriverReport): String {
             val lines = mutableListOf(if(identityOnly) "Идентификация Autocom: SPP подключён" else "Стенд Autocom: SPP подключён")
@@ -484,7 +488,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             return
         }
         val token = benchState.epoch
-        probe.start(device, listen = mode == "passive", metadata = mode == "metadata", identityOnly = mode == "identity",
+        probe.start(device, listen = mode == "passive", metadata = mode == "metadata", identityOnly = mode == "identity", truckRead = mode == "truck",
             onOpened = { if(busy && benchState.epoch==token) sppOpened=true },
             progress = { message ->
                 if (busy && benchState.epoch == token) status = message
@@ -831,12 +835,17 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                             "Выберите диагностический адаптер"
                         else "Адаптер не найден",style=MaterialTheme.typography.titleMedium)
                     Text(if(manualSelection)"Ручной выбор" else "Автоматический выбор Autocom / CDP+",style=MaterialTheme.typography.bodySmall)
+                    if (selected != null && allowed() && bluetoothHealth == MiniBluetoothHealth.READY) {
+                        Button(onClick = { runProbe("truck") }, enabled = !busy && !journalExporting,
+                            modifier = Modifier.fillMaxWidth()) { Text("Прочитать ошибки J1939 · 250 кбит/с") }
+                        if (lastMode == "truck") SelectionContainer { Text(status) }
+                    }
                     if(busy){
                         MiniProbeActivity(sppOpened)
                         OutlinedButton(onClick={cancelProbe()},modifier=Modifier.fillMaxWidth()){Text("Отменить")}
                     }else{
                         val result=benchState.result?.outcome
-                        if(result!=null&&!sppOpened)Text(when(result){
+                        if(result!=null&&!sppOpened&&lastMode!="truck")Text(when(result){
                             MiniBenchOutcome.SPP_CONNECTED -> if(sppOpened) "Bluetooth подключён" else "Связь с адаптером проверена"
                             MiniBenchOutcome.FAILED -> "Не удалось подключиться"
                             MiniBenchOutcome.CANCELLED -> "Подключение отменено"

@@ -54,10 +54,10 @@ internal object AutocomFieldJournalReview {
             if(ended){reject(Rejection.TRAILING_DATA);return}
             if(mode==null){
                 mode=start.matchEntire(line)?.groupValues?.get(1)
-                if(mode !in setOf("identity","metadata","link","passive"))reject(Rejection.INVALID_START)
+                if(mode !in setOf("identity","metadata","link","passive","truck"))reject(Rejection.INVALID_START)
                 return
             }
-            if(mode=="link" || mode=="passive")return
+            if(mode=="link" || mode=="passive" || mode=="truck")return
             val match=timed.matchEntire(line)?:run{reject(Rejection.INVALID_EVENT);return}
             val t=match.groupValues[1].toLongOrNull()?:run{reject(Rejection.INVALID_EVENT);return}
             if(t<last){reject(Rejection.OUT_OF_ORDER);return};last=t
@@ -135,7 +135,7 @@ internal object AutocomFieldJournalReview {
         var header=false;var state:State?=null
         fun finish(){
             val s=state?:return
-            if(s.failure==null && s.mode in setOf("link","passive"))skipped++
+            if(s.failure==null && s.mode in setOf("link","passive","truck"))skipped++
             else if(s.failure!=null || !s.ended || s.mode==null)failures.add(RejectedSession(count,s.failure?:Rejection.INCOMPLETE))
             else sessions.add(Session(s.mode!!,s.observations.toList()))
             state=null
