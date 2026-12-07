@@ -5,8 +5,8 @@ package ru.traksos.minidiagnostic
 internal object Cdp3201NativeKlineEvidence {
     enum class Family { NATIVE_FIVE_BAUD, FIRMWARE_SWITCH, UNSUPPORTED_SELECTION, UNKNOWN }
     enum class Variant(val opcode: String, val handler: Int, val mode: Int, val readOffsets: List<Int>) {
-        V654("654",0x0800F0CE,1,listOf(4,7,13,16)),
-        V655("655",0x0800F0DC,0,listOf(4,7,10,13)),
+        V656("656",0x0800F0CE,1,listOf(4,7,13,16)),
+        V657("657",0x0800F0DC,0,listOf(4,7,10,13)),
         V65A("65A",0x0800F102,2,listOf(4,7,10,13))
     }
     data class Observation(val variant: Variant, val fieldsByOffset: Map<Int,Int>)
@@ -18,7 +18,7 @@ internal object Cdp3201NativeKlineEvidence {
         return when (recordedCommand.substring(1,4).uppercase(java.util.Locale.ROOT)) {
             "650","651" -> Family.FIRMWARE_SWITCH
             "652","653" -> Family.UNSUPPORTED_SELECTION
-            "654","655","65A" -> Family.NATIVE_FIVE_BAUD
+            "656","657","65A" -> Family.NATIVE_FIVE_BAUD
             else -> Family.UNKNOWN
         }
     }
