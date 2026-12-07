@@ -187,8 +187,8 @@ try{
         if(await groups.nth(i).evaluate(el=>el.open)!==(i===0))
           throw Error(role+': incorrect initial disclosure state '+labels[i]);
       }
-      const destinations=await groups.locator('a[href]').evaluateAll(nodes=>nodes.map(el=>el.getAttribute('href')));
-      if(new Set(destinations).size!==destinations.length)
+      const menuDestinations=await groups.locator('a[href]').evaluateAll(nodes=>nodes.map(el=>el.getAttribute('href')));
+      if(new Set(menuDestinations).size!==menuDestinations.length)
         throw Error(role+': duplicate mobile menu destinations');
       const section=name=>groups.filter({has:page.locator('summary[aria-label="'+name+'"]')});
       const helpDetails=section('Помощь');

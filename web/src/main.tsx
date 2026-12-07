@@ -661,7 +661,7 @@ function Shell({ mode, selectedMode, me, children, reportOriginRef }: { mode: Mo
   // Все дополнительные функции доступны в шапке, даже когда они не в нижних вкладках.
   // Не показываем чужие роли и не создаём несуществующие страницы.
   const accountLinks: [string, string][] = mode === 'courier'
-    ? [['/courier','Рабочий стол курьера'], ['/courier/jobs','Мои доставки'], ['/support','Обращения в поддержку'], ['/profile','Профиль и настройки']]
+    ? [['/courier','Рабочий стол курьера'], ['/courier/jobs','Мои доставки'], ['/invite','Пригласить в TrakSOS'], ['/support','Обращения в поддержку'], ['/profile','Профиль и настройки']]
     : mode === 'performer'
     ? [...(me?.roles.includes('service') ? [['/base', 'Моя СТО — стационарный ремонт']] as [string, string][] : []),
        ['/work/me', 'Профиль исполнителя'], ['/work/me/about', 'Личные сведения'],
@@ -677,11 +677,11 @@ function Shell({ mode, selectedMode, me, children, reportOriginRef }: { mode: Mo
          ['/base/money', 'Финансы'], ['/shop', 'Магазин запчастей'], ['/profile', 'Аккаунт'],
          ['/invite', 'Пригласить партнёра']]
     : mode === 'inspection'
-      ? [['/inspections', 'Кабинет техосмотра'], ['/profile', 'Аккаунт']]
+      ? [['/inspections', 'Кабинет техосмотра'], ['/invite', 'Пригласить в TrakSOS'], ['/profile', 'Аккаунт']]
     : mode === 'insurer'
-      ? [['/insurance', 'Кабинет страхового партнёра'], ['/profile', 'Аккаунт']]
+      ? [['/insurance', 'Кабинет страхового партнёра'], ['/invite', 'Пригласить партнёра'], ['/profile', 'Аккаунт']]
     : mode === 'moderator'
-      ? [['/moderation', 'Очередь модерации'], ['/moderation/verify', 'Проверка мастеров'], ['/support', 'Поддержка'], ['/profile', 'Аккаунт']]
+      ? [['/moderation', 'Очередь модерации'], ['/moderation/verify', 'Проверка мастеров'], ['/invite', 'Пригласить в TrakSOS'], ['/support', 'Поддержка'], ['/profile', 'Аккаунт']]
     : mode === 'admin'
       ? [['/admin/section/queue', 'Модерация — очередь'],
          ['/admin', 'Административная сводка'],
@@ -702,6 +702,7 @@ function Shell({ mode, selectedMode, me, children, reportOriginRef }: { mode: Mo
          ['/admin/section/offers', 'Оферты площадки'],
          ['/admin/section/flagged', 'Подозрительные действия'],
          ['/admin/section/settings', 'Настройки площадки'],
+         ['/invite', 'Пригласить в TrakSOS'],
          ['/admin/mini-research', 'Mini Diagnostic — журнал исследований'],
          ['/pricing-lab', 'Калькулятор прибыльности · проект'],
          ['/profile', 'Аккаунт']]
