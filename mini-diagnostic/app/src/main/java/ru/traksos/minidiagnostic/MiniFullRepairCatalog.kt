@@ -34,7 +34,7 @@ internal object MiniFullRepairCatalog {
         MercedesRemainingWisReference.repair(row)?.let { return it }
         MercedesPsmAuditReference.repair(row)?.let { return it }
         MercedesBsNrAuditReference.repair(row)?.let { return it }
-        MercedesMrFrAuditReference.frRepair(row)?.let { return it }
+        MercedesMrFrAuditReference.frRepair(row)?.let { return MercedesFrTrainingReference.supplement(row,it) }
         MercedesGsTeachReference.repair(row)?.let { return it }
         MercedesPld1996Reference.repair(row)?.let { return MercedesMrD21Reference.supplement(row,it) }
         WabcoAbsCReference.repair(row)?.let { return it }
