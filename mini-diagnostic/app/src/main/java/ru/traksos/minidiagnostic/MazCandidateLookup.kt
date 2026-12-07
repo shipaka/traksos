@@ -23,7 +23,10 @@ internal enum class MazCandidateTable(val title: String, val system: String, val
         "Только указанная таблица Б2, стр. 111 и 124, с бортовой диагностикой. Не Б1 и не EDC17. Четыре спорных сопоставления SPN 175 исключены."),
     YAMZ650_2009("ЯМЗ-650 · руководство по ремонту (2009)", "ENGINE",
         "https://mymotorlist.com/wp-content/uploads/manuals/ymz650-remont.pdf",
-        "Первое издание 2009, стр. 85–92 и 99. Не переносить на ЯМЗ-651/653 и другие редакции. Все варианты значения сохраняются.")
+        "Первое издание 2009, стр. 85–92 и 99. Не переносить на ЯМЗ-651/653 и другие редакции. Все варианты значения сохраняются."),
+    YAMZ651_2012("ЯМЗ-651 · руководство по ремонту (2012)", "ENGINE",
+        "https://sdsyar.ru/yamz/production/yamz-650/rukovodstvo651/rukovodstvo-rem-yamz-651-2012g.pdf#page=80",
+        "Раздел 7, индексированный текст; изображение таблицы не проверено. Не переносить на ЯМЗ-650 (2009), ЯМЗ-530 или другой ЭБУ. Сверить точную редакцию; неоднозначные значения перечислены.")
 }
 
 internal data class MazCandidateRow(val table: MazCandidateTable, val code: String, val description: String, val isFault: Boolean)
@@ -35,9 +38,11 @@ internal object MazCandidateLookup {
     private val blinkPattern = Regex("[0-9]+-[0-9]+")
     private val spnPattern = Regex("SPN [0-9]+ FMI [0-9]+")
     private val puPattern = Regex("[PU][0-9A-F]{4}")
+    private val pPattern = Regex("P[0-9A-F]{4}")
     private fun validCode(table: MazCandidateTable, code: String): Boolean = when(table) {
         MazCandidateTable.YAMZ530_B2 -> spnPattern.matches(code)
         MazCandidateTable.YAMZ650_2009 -> puPattern.matches(code)
+        MazCandidateTable.YAMZ651_2012 -> pPattern.matches(code)
         else -> blinkPattern.matches(code)
     }
     fun configurationsFor(data: MazCandidateData, maker: String, family: String): List<MazConfigurationRow> =
@@ -144,6 +149,7 @@ internal fun MazCandidateLookupContent(maker: String, family: String, system: Tr
         label={Text(when(table) {
             MazCandidateTable.YAMZ530_B2 -> "SPN 171 FMI 3"
             MazCandidateTable.YAMZ650_2009 -> "P1509 или U-код"
+            MazCandidateTable.YAMZ651_2012 -> "P0118"
             else -> "Две группы вспышек, например 2-1"
         })}, singleLine=true,
         enabled=confirmed && (table != MazCandidateTable.WABCO_ABS || variant.isNotEmpty()),
