@@ -69,7 +69,7 @@ internal fun MiniPilotUpdatePanel(enabled:Boolean,settings:Boolean=false){
             if(settings){
                 if(!MiniPilotUpdate.enabled())Text("Обновления недоступны в этой сборке.")
                 else{
-                    if(!busy)Text(miniUpdateStatusText(status,release!=null),
+                    if(!busy)Text((if(message.isNotEmpty())"Последний сохранённый результат: " else "")+miniUpdateStatusText(status,release!=null),
                         style=MaterialTheme.typography.bodyMedium,
                         color=if(status=="SIGNER_MISMATCH")MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant)
                     OutlinedButton(onClick={
