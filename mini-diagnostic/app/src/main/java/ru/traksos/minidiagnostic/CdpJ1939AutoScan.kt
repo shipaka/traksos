@@ -14,10 +14,19 @@ internal object CdpJ1939AutoScan {
             entries.add(CdpJ1939ScanEntry(route,report))
             val ref = report.reference
             val reply = ref?.results?.get(CdpEmissionRead.DM1)
-            // A valid no-data reply is not a transport timeout. Never advance
-            // after uncertain teardown, malformed reply or cancelled transport.
-            if (report.transportFailure != null || ref == null || ref.failure != null ||
-                !ref.closeConfirmed || (reply !is CdpJ1939Reply.Data && reply != CdpJ1939Reply.NoData))
+            // Only a fully framed, explicitly rejected init with exact reset
+            // and close ACKs can advance to another independently confirmed
+            // route. No additional read after rejection, no retry of this route.
+            if (report.transportFailure != null || ref == null || !ref.closeConfirmed || !active())
+                return CdpJ1939ScanReport(entries.toList(),false)
+            val rejectedCleanly = ref.failure == "INIT_UNCONFIRMED" &&
+                ref.results.isEmpty() && ref.parameters.isEmpty() &&
+                ref.steps == listOf(
+                    CdpJ1939ReferenceStep(CdpJ1939Envelope.RESET_OR_CLOSE,"1"),
+                    CdpJ1939ReferenceStep(route.initCommand,"!"),
+                    CdpJ1939ReferenceStep(CdpJ1939Envelope.RESET_OR_CLOSE,"1"))
+            if (rejectedCleanly) continue
+            if (ref.failure != null || (reply !is CdpJ1939Reply.Data && reply != CdpJ1939Reply.NoData))
                 return CdpJ1939ScanReport(entries.toList(),false)
         }
         return CdpJ1939ScanReport(entries.toList(),active())
