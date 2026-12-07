@@ -134,11 +134,17 @@ try{
       assert.equal(await payment.getByText(/Выезд оплачивается сейчас/).count(),0,'no misleading payment promise');
       assert.match(await page.locator('.callbar').innerText(),/безналичный способ оплаты/);
       if(name==='mobile'){
+        // The first-use cookie notice is intentionally fixed above the tabbar.
+        // Acknowledge it through the real UI before measuring the normal order action.
+        const notice=page.locator('.site-footer > .banner').filter({hasText:'Используем только необходимые cookie'});
+        await notice.waitFor({state:'visible'});
+        await notice.getByRole('button',{name:'Понятно',exact:true}).click();
+        await notice.waitFor({state:'detached'});
         await page.setViewportSize({width:640,height:320});
         const bar=page.locator('.callbar-in');
         assert.equal(await bar.evaluate(el=>getComputedStyle(el).position),'static','short screen must not cover order form with fixed call bar');
         await bar.locator('button').evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
-        const geo=await bar.locator('button').evaluate(el=>{const r=el.getBoundingClientRect();const hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return {height:r.height,hit:hit===el||el.contains(hit)};});
+        const geo=await bar.locator('button').evaluate(el=>{const r=el.getBoundingClientRect();const hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return {height:r.height,hit:hit===el||el.contains(hit),blocker:hit?{tag:hit.tagName,classes:String(hit.className),text:hit.textContent?.trim().slice(0,100)}:null,rect:{x:r.x,y:r.y,w:r.width,h:r.height},viewport:{w:innerWidth,h:innerHeight}};});
         assert.ok(geo.height>=44&&geo.hit,'landscape order CTA not accessible '+JSON.stringify(geo));
         await page.setViewportSize({width:320,height:640});
         const size=await page.evaluate(()=>({w:document.documentElement.clientWidth,s:document.documentElement.scrollWidth}));
