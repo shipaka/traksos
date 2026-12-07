@@ -20,7 +20,7 @@ class MercedesLegacyElectricalBrowseTest{
     }
     @Test fun disputedPositionsAndVariants(){
         val fr=r.cards(MercedesLegacyElectricalSection.FR,true)
-        assertEquals(74,fr.size)
+        assertEquals(76,fr.size)
         assertTrue(fr.single{it.title.startsWith("X3.15/13 ·")}.title.contains("Спорное"))
         val bts=r.cards(MercedesLegacyElectricalSection.BTS,true)
         assertEquals(49,bts.size)
