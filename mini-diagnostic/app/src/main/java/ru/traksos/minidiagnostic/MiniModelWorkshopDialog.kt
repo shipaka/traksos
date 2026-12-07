@@ -26,6 +26,8 @@ internal fun MiniModelWorkshopDialog(kind:VehicleKind,maker:String?,model:String
     var importParameters by remember{mutableStateOf(false)}
     var query by remember{mutableStateOf("")}
     var onlyLinked by remember{mutableStateOf(false)}
+    val modelBrowsing=kind==VehicleKind.TRUCK&&maker!=null&&model!=null
+    var showAllFamilies by remember(kind,maker,model){mutableStateOf(false)}
     var onlyBrand by remember{mutableStateOf(false)}
     val isScania = kind==VehicleKind.TRUCK && maker=="Scania"
     var scaniaOnly by remember(kind,maker,model){mutableStateOf(isScania)}
@@ -243,6 +245,19 @@ internal fun MiniModelWorkshopDialog(kind:VehicleKind,maker:String?,model:String
                     MazCandidateLookupContent(maker,model,system)
                 }
                 if(system!=TruckSystem.UNKNOWN)OutlinedButton(onClick={showParameters=true},modifier=Modifier.fillMaxWidth()){Text("Параметры выбранной системы")}
+                if(modelBrowsing){
+                    Text("Сведения по модели: "+linked.size+" справочников · по марке/агрегатам: "+brandCandidates.size,
+                        style=MaterialTheme.typography.titleSmall)
+                    if(linked.isEmpty())Text("Точная связь с моделью пока не подтверждена. Справочники марки — только кандидаты.")
+                    Row{
+                        Checkbox(showAllFamilies,{all->
+                            showAllFamilies=all;onlyLinked=false;onlyBrand=false
+                            scaniaOnly=isScania&&!all;volvoOnly=volvoBrowsing&&!all
+                            ecuPart="";exactCode="";resetFamily()
+                        })
+                        Text("Показать также справочники других марок и общих блоков")
+                    }
+                }
                 Row{Checkbox(onlyLinked,{onlyLinked=it;if(it)onlyBrand=false;resetFamily()});Text("Только справочники, связанные с моделью")}
                 if(brandCandidates.isNotEmpty()){
                     Text("Справочники марки и возможных агрегатов: "+brandCandidates.size+". Не подтверждают установленный блок.")
@@ -271,10 +286,11 @@ internal fun MiniModelWorkshopDialog(kind:VehicleKind,maker:String?,model:String
                 }
             }else Text("Прицеп: справочник выбирается по маркировке ABS/EBS или вспомогательного блока, а не по марке прицепа.")
             OutlinedTextField(query,{query=it.take(100);familyPage=0},label={Text("Блок, код или описание (необязательно)")},singleLine=true,modifier=Modifier.fillMaxWidth())
-            val filtered=remember(families,system,query,onlyLinked,linked,onlyBrand,brandCandidates,scaniaOnly,ecuPart,exactCode,volvoBrowsing,volvoOnly){
+            val filtered=remember(families,system,query,onlyLinked,linked,onlyBrand,brandCandidates,scaniaOnly,ecuPart,exactCode,volvoBrowsing,volvoOnly,modelBrowsing,showAllFamilies){
                 val pool=if(volvoBrowsing&&volvoOnly)MiniModelWorkshopIndex.volvoFamilies(families) else families
                 pool.filter{f->
                     (kind==VehicleKind.TRAILER||system==TruckSystem.UNKNOWN||f.system==system)&&
+                    (!modelBrowsing||MiniModelWorkshopIndex.inVehicleScope(f,linked,brandCandidates,showAllFamilies))&&
                     (!onlyLinked||f.key in linked)&&(!onlyBrand||f.key in brandCandidates)&&(miniReferenceTitleMatches(f.title,query)||MiniModelWorkshopIndex.searchRows(f,query).isNotEmpty())&&
                     (!scaniaOnly||ScaniaWorkshopScope.isScania(f))&&
                     (!scaniaOnly||ecuPart.isBlank()||ScaniaWorkshopScope.matchesPart(f,ecuPart))&&
