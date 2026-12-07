@@ -1,0 +1,4 @@
+# IVECO R8 — MET, CLC, ZF EST42
+- Source https://device.report/m/5dfa7dc066df9925437400d8b18cacd33155cbcb9b62a865ac9dd8683be31b1e.pdf, ET-TN-440-24v32 LA, original page images 4–5 reviewed. 51 MET, 38 CLC, 38 EST42 (Intarder, not gearbox), 127 exact edition-key pairs with authored checks and mirrored candidates.
+- Six MET rows (26D57, 26D6A, 26DA1, 26DC0, 26DC1, 26DC5) excluded: DEC/HEX FMI 05 conflicts with textual 06. CLC 41916 decimal 25 is not 19 decimal. EST42 uses its own fault types; 41001 FMI 05 means ground short in this table. No generic SAE translation.
+- MET diagnostic thresholds (40 mA, 18–32 V, temperature, position) retained as detection context, not normal measurements. Output labels not verified physical pinouts. EST42 MUX restrictions preserved. No European model mapping, no verified measurements, no direct vehicle operations, no production import or APK. Source rights and actual installed ECU applicability review required.

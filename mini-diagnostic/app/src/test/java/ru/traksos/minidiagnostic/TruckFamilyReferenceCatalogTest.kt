@@ -6,9 +6,36 @@ import org.junit.Test
 class TruckFamilyReferenceCatalogTest {
     @Test fun allRowsAreUniqueAndSourced() {
         val all=TruckFamilyReferenceCatalog.entries+TruckFamilyReferenceCatalog.northAmericaVolvoExamples
-        assertEquals(1429,all.size)
+        assertEquals(1722,all.size)
         assertEquals(all.size,all.map { it.id }.distinct().size)
         assertTrue(all.all { it.source.startsWith("https://") && it.scope.isNotBlank() })
+    }
+    @Test fun scaniaReferenceScopeAndCatalog() {
+        val c=TruckFamilyReferenceCatalog
+        assertEquals(19,c.entries.count{it.id.startsWith("scania-r1-")})
+        assertTrue(c.modelReferences("Scania","124",TruckSystem.ENGINE).any{it.name=="EDC S6 HPI"})
+        assertTrue(c.modelReferences("Scania","R Euro 6 2024+",TruckSystem.ENGINE).any{it.name=="EMS10"})
+        assertTrue(MiniModelCoverageIndex.forTruck("Scania","124").scopedCodes.none{it.title==BulletinFamily.SCANIA_EMS_S6.title})
+        assertTrue(c.modelReferences("Scania","124",TruckSystem.BRAKES).any{it.name=="EBS 2.2"})
+        assertTrue(MiniModelCoverageIndex.forTruck("Scania","4 series").scopedCodes.any{it.title==BulletinFamily.SCANIA_RET_4_BLINK.title && it.count==17})
+        assertTrue(MiniModelCoverageIndex.forTruck("Scania","R Euro 6 2024+").scopedCodes.none{it.title==BulletinFamily.SCANIA_RET_4_BLINK.title})
+        assertTrue(MiniModelCoverageIndex.forTruck("Scania","124").scopedCodes.any{it.title==BulletinFamily.SCANIA_EBS2_BLINK.title && it.count==72})
+        assertTrue(MiniModelCoverageIndex.forTruck("Scania","R Euro 6 2024+").scopedCodes.none{it.title==BulletinFamily.SCANIA_EBS2_BLINK.title})
+        assertTrue(c.modelReferences("Scania","124",TruckSystem.SUSPENSION).any{it.name=="ELC gen 2.1"})
+        assertTrue(c.modelReferences("Scania","R Euro 6 2024+",TruckSystem.BRAKES).none{it.name=="EBS 2.2"})
+        assertTrue(MiniModelCoverageIndex.forTruck("Scania","R Euro 6 2024+").scopedCodes.none{it.title==BulletinFamily.SCANIA_EMS_S6.title})
+        assertFalse(TruckCatalog.liveReadAllowed())
+    }
+    @Test fun scaniaR7ModernReferencesRemainCandidates() {
+        val c=TruckFamilyReferenceCatalog
+        assertEquals(86,c.entries.count{it.id.startsWith("scania-r7-")})
+        assertTrue(c.modelReferences("Scania","R Euro 6 2024+",TruckSystem.TRANSMISSION).any{it.name=="TMS3"})
+        assertTrue(c.modelReferences("Scania","G Euro 6 2024+",TruckSystem.TRANSMISSION).map{it.name}.containsAll(listOf("TMS2","TMS3")))
+        assertTrue(c.modelReferences("Scania","G Super Euro 6 2024+",TruckSystem.BRAKES).map{it.name}.containsAll(listOf("BMS EBS7","BMS EBS9")))
+        assertTrue(c.modelReferences("Scania","S Super Euro 6 2024+",TruckSystem.SUSPENSION).any{it.name=="SMS - ELC4"})
+        assertTrue(c.modelReferences("Scania","124",TruckSystem.TRANSMISSION).none{it.name=="TMS3"})
+        assertTrue(MiniModelCoverageIndex.forTruck("Scania","S Super Euro 6 2024+").scopedCodes.isEmpty())
+        assertFalse(TruckCatalog.liveReadAllowed())
     }
     @Test fun documentedFamiliesAreExactCatalogEntries() {
         for(row in TruckFamilyReferenceCatalog.entries) {
@@ -51,7 +78,7 @@ class TruckFamilyReferenceCatalogTest {
     }
     @Test fun newMarketReferencesAreNotEcuSignatures() {
         val ids=setOf("КамАЗ","МАЗ","IVECO","SITRAK","HOWO","FAW","Shacman")
-        val rows=TruckFamilyReferenceCatalog.entries.filter { it.maker in ids && !it.id.startsWith("r3-") && !it.id.startsWith("ru-r") && it.id !in setOf("sitrak-c7h-edc17","sitrak-c7h-md1","sitrak-c7h-ebs3","sitrak-c7h-cbcu","sitrak-c7h-ecas","sitrak-c7h-traxon","shacman-x3000-edc7","shacman-x3000-edc17","shacman-x3000-ebs-kwp","shacman-x3000-ebs-uds","shacman-x3000-ecas2") }
+        val rows=TruckFamilyReferenceCatalog.entries.filter { it.maker in ids && !it.id.startsWith("r3-") && !it.id.startsWith("ru-r") && !it.id.startsWith("iveco-r1-") && !it.id.startsWith("iveco-r2-") && !it.id.startsWith("iveco-r3-") && it.id !in setOf("sitrak-c7h-edc17","sitrak-c7h-md1","sitrak-c7h-ebs3","sitrak-c7h-cbcu","sitrak-c7h-ecas","sitrak-c7h-traxon","shacman-x3000-edc7","shacman-x3000-edc17","shacman-x3000-ebs-kwp","shacman-x3000-ebs-uds","shacman-x3000-ecas2") }
         assertEquals(23,rows.size)
         assertTrue(rows.all { it.type==TruckReferenceType.POWERTRAIN_FAMILY })
         assertFalse(TruckCatalog.liveReadAllowed())
