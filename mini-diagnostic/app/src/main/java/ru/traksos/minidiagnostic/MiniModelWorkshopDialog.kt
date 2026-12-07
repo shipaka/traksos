@@ -270,6 +270,7 @@ internal fun MiniModelWorkshopDialog(kind:VehicleKind,maker:String?,model:String
                     MiniPilotWorkshopResearchContent(maker, system)
                     MercedesWorkshopBrowseContent(maker, system)
                     MercedesLegacyWorkshopBrowseContent(maker, system)
+                    MercedesPldWiringBrowseContent(maker, system)
                 }
                 if(maker=="МАЗ"&&model!=null&&system!=TruckSystem.UNKNOWN){
                     MazCandidateLookupContent(maker,model,system)

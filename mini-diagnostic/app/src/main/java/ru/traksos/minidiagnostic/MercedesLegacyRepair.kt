@@ -210,7 +210,7 @@ internal object MercedesLegacyRepair {
         }
         val wiring="Нужна VIN-специфичная схема: номер разъёма, вид со стороны контактов, номера пинов, цвет/сечение, тип сигнала. В этой записи нет подтверждённой распиновки; не подавать питание на неизвестные контакты."
         val exactLegacyNr=row.family==BulletinFamily.MB_LEGACY_NR
-        return MiniRepairReference(row.family.title+". "+row.family.scope+" Ориентировочная процедура, не заводская карта.",location,checks,measurements,if(exactLegacyNr)wiring+"\n\n"+MercedesEcasComponentReference.conditionalWiring() else wiring,
-            MiniRepairOrientation.links(row.source)+MiniRepairMaterial("Truck WIS · схема и нормы по VIN",WIS)+(if(exactLegacyNr)MercedesEcasComponentReference.materials else emptyList())+(if(fuelReference)MercedesPldFuelReference.materials else emptyList()),false)
+        return MercedesAtegoMrFrWiringReference.supplement(row,MiniRepairReference(row.family.title+". "+row.family.scope+" Ориентировочная процедура, не заводская карта.",location,checks,measurements,if(exactLegacyNr)wiring+"\n\n"+MercedesEcasComponentReference.conditionalWiring() else wiring,
+            MiniRepairOrientation.links(row.source)+MiniRepairMaterial("Truck WIS · схема и нормы по VIN",WIS)+(if(exactLegacyNr)MercedesEcasComponentReference.materials else emptyList())+(if(fuelReference)MercedesPldFuelReference.materials else emptyList()),false))
     }
 }
