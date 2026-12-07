@@ -1,0 +1,579 @@
+{
+  "schema": 1,
+  "kind": "measurement_reference_staging",
+  "origin": "Denso 00400058E 2003-11 and 00400061E 2004-02; selected factual measurements, original editorial notes",
+  "source_scope": "Exact historical ECU variant only; no contemporary chassis compatibility, no tolerance assumed",
+  "records": [
+    {
+      "id": "hino-n04c-tf-rail-main",
+      "variant": "N04C-TF / DENSO 101758-6580 / HINO 89660-37460 / 00400058E 2003-11",
+      "signal": "PCR1 (19)",
+      "unit": "V",
+      "reference": "30 MPa: 1.88; 180 MPa: 4.28",
+      "linked_codes": [
+        "P0087",
+        "P0190",
+        "P0191",
+        "P0192",
+        "P0193"
+      ],
+      "source": "https://manuals.plus/m/33e97c5ffb7cabeab01ad1be73fd98989e2030a00e811a4e280d4cb6837f35de_optim.pdf",
+      "locator": "printed p.34",
+      "evidence": "candidate_visual_source",
+      "note": "Характеристика датчика, не заданное давление двигателя."
+    },
+    {
+      "id": "hino-n04c-tf-rail-backup",
+      "variant": "N04C-TF / DENSO 101758-6580 / HINO 89660-37460 / 00400058E 2003-11",
+      "signal": "PCR2 (29)",
+      "unit": "V",
+      "reference": "30 MPa: 1.33; 180 MPa: 3.73",
+      "linked_codes": [
+        "P0087",
+        "P0190",
+        "P0191",
+        "P0192",
+        "P0193"
+      ],
+      "source": "https://manuals.plus/m/33e97c5ffb7cabeab01ad1be73fd98989e2030a00e811a4e280d4cb6837f35de_optim.pdf",
+      "locator": "printed p.34",
+      "evidence": "candidate_visual_source",
+      "note": "Второй канал: смещение относительно PCR1 штатное."
+    },
+    {
+      "id": "hino-n04c-tf-pump-coil",
+      "variant": "N04C-TF / DENSO 101758-6580 / HINO 89660-37460 / 00400058E 2003-11",
+      "signal": "PCV+ (6), PCV- (7)",
+      "unit": "ohm",
+      "reference": "20 °C: 7.9",
+      "linked_codes": [
+        "P0627",
+        "P1229"
+      ],
+      "source": "https://manuals.plus/m/33e97c5ffb7cabeab01ad1be73fd98989e2030a00e811a4e280d4cb6837f35de_optim.pdf",
+      "locator": "printed p.34",
+      "evidence": "candidate_visual_source",
+      "note": "Измерять отключённую катушку, не подавать внешнее питание."
+    },
+    {
+      "id": "hino-n04c-tf-iat-fast",
+      "variant": "N04C-TF / DENSO 101758-6580 / HINO 89660-37460 / 00400058E 2003-11",
+      "signal": "THIA (25)",
+      "unit": "ohm",
+      "reference": "20 °C: 2430; 60 °C: 584.1; 100 °C: 183.6",
+      "linked_codes": [
+        "P0095",
+        "P0097",
+        "P0098"
+      ],
+      "source": "https://manuals.plus/m/33e97c5ffb7cabeab01ad1be73fd98989e2030a00e811a4e280d4cb6837f35de_optim.pdf",
+      "locator": "printed p.34",
+      "evidence": "candidate_visual_source",
+      "note": "Отдельный быстрый датчик, не путать с THA."
+    },
+    {
+      "id": "hino-n04c-tf-coolant",
+      "variant": "N04C-TF / DENSO 101758-6580 / HINO 89660-37460 / 00400058E 2003-11",
+      "signal": "THW (26)",
+      "unit": "ohm",
+      "reference": "-20 °C: 15040; 20 °C: 2450; 80 °C: 318",
+      "linked_codes": [
+        "P0115",
+        "P0117",
+        "P0118"
+      ],
+      "source": "https://manuals.plus/m/33e97c5ffb7cabeab01ad1be73fd98989e2030a00e811a4e280d4cb6837f35de_optim.pdf",
+      "locator": "printed p.34",
+      "evidence": "candidate_visual_source",
+      "note": "Температуру сверять независимым измерением."
+    },
+    {
+      "id": "hino-n04c-tf-sensor-supply",
+      "variant": "N04C-TF / DENSO 101758-6580 / HINO 89660-37460 / 00400058E 2003-11",
+      "signal": "VC (27)",
+      "unit": "V",
+      "reference": "номинал 5",
+      "linked_codes": [
+        "P0190",
+        "P0192",
+        "P0193",
+        "P0105",
+        "P0107",
+        "P0108"
+      ],
+      "source": "https://manuals.plus/m/33e97c5ffb7cabeab01ad1be73fd98989e2030a00e811a4e280d4cb6837f35de_optim.pdf",
+      "locator": "printed p.34",
+      "evidence": "candidate_visual_source",
+      "note": "Не считать отсутствие 5 В доказательством отказа ЭБУ."
+    },
+    {
+      "id": "hino-n04c-tf-crank",
+      "variant": "N04C-TF / DENSO 101758-6580 / HINO 89660-37460 / 00400058E 2003-11",
+      "signal": "NE+ (18), NE- (28)",
+      "unit": "teeth",
+      "reference": "36-2 / 360° коленвала",
+      "linked_codes": [
+        "P0335",
+        "P0339"
+      ],
+      "source": "https://manuals.plus/m/33e97c5ffb7cabeab01ad1be73fd98989e2030a00e811a4e280d4cb6837f35de_optim.pdf",
+      "locator": "printed p.34",
+      "evidence": "candidate_visual_source",
+      "note": "Сравнить форму сигнала при прокрутке; амплитуда здесь не указана."
+    },
+    {
+      "id": "hino-n04c-tf-iat-maf",
+      "variant": "N04C-TF / DENSO 101758-6580 / HINO 89660-37460 / 00400058E 2003-11",
+      "signal": "THA (31)",
+      "unit": "ohm",
+      "reference": "-20 °C: 14700; 20 °C: 2430; 60 °C: 590",
+      "linked_codes": [
+        "P0110",
+        "P0112",
+        "P0113"
+      ],
+      "source": "https://manuals.plus/m/33e97c5ffb7cabeab01ad1be73fd98989e2030a00e811a4e280d4cb6837f35de_optim.pdf",
+      "locator": "printed p.34",
+      "evidence": "candidate_visual_source",
+      "note": "Датчик внутри расходомера."
+    },
+    {
+      "id": "hino-n04c-tf-fuel-temp",
+      "variant": "N04C-TF / DENSO 101758-6580 / HINO 89660-37460 / 00400058E 2003-11",
+      "signal": "THF (33)",
+      "unit": "ohm",
+      "reference": "-20 °C: 15040; 20 °C: 2450; 80 °C: 318",
+      "linked_codes": [
+        "P0168",
+        "P0180",
+        "P0182",
+        "P0183"
+      ],
+      "source": "https://manuals.plus/m/33e97c5ffb7cabeab01ad1be73fd98989e2030a00e811a4e280d4cb6837f35de_optim.pdf",
+      "locator": "printed p.35",
+      "evidence": "candidate_visual_source",
+      "note": "Сверять температуру; измерять отключённый датчик."
+    },
+    {
+      "id": "hino-n04c-tf-sensor-return",
+      "variant": "N04C-TF / DENSO 101758-6580 / HINO 89660-37460 / 00400058E 2003-11",
+      "signal": "E2 (34)",
+      "unit": "identity",
+      "reference": "масса датчиков",
+      "linked_codes": [
+        "P0190",
+        "P0105"
+      ],
+      "source": "https://manuals.plus/m/33e97c5ffb7cabeab01ad1be73fd98989e2030a00e811a4e280d4cb6837f35de_optim.pdf",
+      "locator": "printed p.35",
+      "evidence": "candidate_visual_source",
+      "note": "Нельзя заменять сигнальную массу произвольной кузовной точкой."
+    },
+    {
+      "id": "hino-n04c-tf-exhaust-brake-coil",
+      "variant": "N04C-TF / DENSO 101758-6580 / HINO 89660-37460 / 00400058E 2003-11",
+      "signal": "EXB (53)",
+      "unit": "ohm",
+      "reference": "20 °C: 50",
+      "linked_codes": [
+        "P1674"
+      ],
+      "source": "https://manuals.plus/m/33e97c5ffb7cabeab01ad1be73fd98989e2030a00e811a4e280d4cb6837f35de_optim.pdf",
+      "locator": "printed p.35",
+      "evidence": "candidate_visual_source",
+      "note": "Только отключённая катушка, без принудительного включения тормоза."
+    },
+    {
+      "id": "hino-n04c-tf-egr-coil",
+      "variant": "N04C-TF / DENSO 101758-6580 / HINO 89660-37460 / 00400058E 2003-11",
+      "signal": "EGRS (39)",
+      "unit": "ohm",
+      "reference": "20 °C: 28",
+      "linked_codes": [
+        "P0400"
+      ],
+      "source": "https://manuals.plus/m/33e97c5ffb7cabeab01ad1be73fd98989e2030a00e811a4e280d4cb6837f35de_optim.pdf",
+      "locator": "printed p.35",
+      "evidence": "candidate_visual_source",
+      "note": "Не активировать клапан внешним напряжением."
+    },
+    {
+      "id": "hino-n04c-tf-work-pedal",
+      "variant": "N04C-TF / DENSO 101758-6580 / HINO 89660-37460 / 00400058E 2003-11",
+      "signal": "VAP (55)",
+      "unit": "V",
+      "reference": "5°: 0.2; 45°: 2.5; 85°: 4.7",
+      "linked_codes": [
+        "P1133"
+      ],
+      "source": "https://manuals.plus/m/33e97c5ffb7cabeab01ad1be73fd98989e2030a00e811a4e280d4cb6837f35de_optim.pdf",
+      "locator": "printed p.35",
+      "evidence": "candidate_visual_source",
+      "note": "Внешний акселератор, не основной канал педали."
+    },
+    {
+      "id": "hino-n04c-tf-maf",
+      "variant": "N04C-TF / DENSO 101758-6580 / HINO 89660-37460 / 00400058E 2003-11",
+      "signal": "VG (57), EVG (65)",
+      "unit": "V",
+      "reference": "1.6 g/s: 1; 170 g/s: 4.4",
+      "linked_codes": [
+        "P0100",
+        "P0102",
+        "P0103"
+      ],
+      "source": "https://manuals.plus/m/33e97c5ffb7cabeab01ad1be73fd98989e2030a00e811a4e280d4cb6837f35de_optim.pdf",
+      "locator": "printed p.35",
+      "evidence": "candidate_visual_source",
+      "note": "Точки характеристики, не норма расхода на холостом ходу."
+    },
+    {
+      "id": "hino-n04c-tf-phase",
+      "variant": "N04C-TF / DENSO 101758-6580 / HINO 89660-37460 / 00400058E 2003-11",
+      "signal": "G+ (58), G- (66)",
+      "unit": "teeth",
+      "reference": "4+1 / 720° коленвала",
+      "linked_codes": [
+        "P0340"
+      ],
+      "source": "https://manuals.plus/m/33e97c5ffb7cabeab01ad1be73fd98989e2030a00e811a4e280d4cb6837f35de_optim.pdf",
+      "locator": "printed p.35",
+      "evidence": "candidate_visual_source",
+      "note": "Сверять синхронизацию с NE."
+    },
+    {
+      "id": "hino-n04c-tf-phase-supply",
+      "variant": "N04C-TF / DENSO 101758-6580 / HINO 89660-37460 / 00400058E 2003-11",
+      "signal": "VCG (59)",
+      "unit": "V",
+      "reference": "номинал 5",
+      "linked_codes": [
+        "P0340"
+      ],
+      "source": "https://manuals.plus/m/33e97c5ffb7cabeab01ad1be73fd98989e2030a00e811a4e280d4cb6837f35de_optim.pdf",
+      "locator": "printed p.35",
+      "evidence": "candidate_visual_source",
+      "note": "Проверить питание и массу, затем сигнал."
+    },
+    {
+      "id": "hino-n04c-tf-work-pedal-supply",
+      "variant": "N04C-TF / DENSO 101758-6580 / HINO 89660-37460 / 00400058E 2003-11",
+      "signal": "VCP (62), E2P (63)",
+      "unit": "V",
+      "reference": "номинал 5",
+      "linked_codes": [
+        "P1133"
+      ],
+      "source": "https://manuals.plus/m/33e97c5ffb7cabeab01ad1be73fd98989e2030a00e811a4e280d4cb6837f35de_optim.pdf",
+      "locator": "printed p.35",
+      "evidence": "candidate_visual_source",
+      "note": "Не соединять с цепями другого канала."
+    },
+    {
+      "id": "hino-n04c-tf-egr-position",
+      "variant": "N04C-TF / DENSO 101758-6580 / HINO 89660-37460 / 00400058E 2003-11",
+      "signal": "EGLS (64)",
+      "unit": "V",
+      "reference": "закрыт: 4; открыт: 1.3",
+      "linked_codes": [
+        "P0405",
+        "P0406"
+      ],
+      "source": "https://manuals.plus/m/33e97c5ffb7cabeab01ad1be73fd98989e2030a00e811a4e280d4cb6837f35de_optim.pdf",
+      "locator": "printed p.35",
+      "evidence": "candidate_visual_source",
+      "note": "Обратная характеристика; не принуждать клапан к движению."
+    },
+    {
+      "id": "hino-n04c-tf-boost",
+      "variant": "N04C-TF / DENSO 101758-6580 / HINO 89660-37460 / 00400058E 2003-11",
+      "signal": "PIM (69)",
+      "unit": "V",
+      "reference": "93 kPa: 0.345; 370 kPa: 4.5",
+      "linked_codes": [
+        "P0105",
+        "P0107",
+        "P0108",
+        "P0234",
+        "P0299"
+      ],
+      "source": "https://manuals.plus/m/33e97c5ffb7cabeab01ad1be73fd98989e2030a00e811a4e280d4cb6837f35de_optim.pdf",
+      "locator": "printed p.36",
+      "evidence": "candidate_visual_source",
+      "note": "Точки характеристики, не рабочие пределы наддува."
+    },
+    {
+      "id": "hino-n04c-tf-neutral",
+      "variant": "N04C-TF / DENSO 101758-6580 / HINO 89660-37460 / 00400058E 2003-11",
+      "signal": "NUSW (76)",
+      "unit": "logic",
+      "reference": "L вне нейтрали",
+      "linked_codes": [],
+      "source": "https://manuals.plus/m/33e97c5ffb7cabeab01ad1be73fd98989e2030a00e811a4e280d4cb6837f35de_optim.pdf",
+      "locator": "printed p.36",
+      "evidence": "candidate_visual_source",
+      "note": "Только наблюдение состояния на неподвижном автомобиле."
+    },
+    {
+      "id": "hino-n04c-tf-idle-dial",
+      "variant": "N04C-TF / DENSO 101758-6580 / HINO 89660-37460 / 00400058E 2003-11",
+      "signal": "VICM (80)",
+      "unit": "V",
+      "reference": "20°: 0.71; 300°: 4.28",
+      "linked_codes": [
+        "P1143"
+      ],
+      "source": "https://manuals.plus/m/33e97c5ffb7cabeab01ad1be73fd98989e2030a00e811a4e280d4cb6837f35de_optim.pdf",
+      "locator": "printed p.36",
+      "evidence": "candidate_visual_source",
+      "note": "Проверка положения штатного регулятора."
+    },
+    {
+      "id": "hino-n04c-tf-clutch",
+      "variant": "N04C-TF / DENSO 101758-6580 / HINO 89660-37460 / 00400058E 2003-11",
+      "signal": "CLSW (83)",
+      "unit": "logic",
+      "reference": "H при отпущенной педали",
+      "linked_codes": [],
+      "source": "https://manuals.plus/m/33e97c5ffb7cabeab01ad1be73fd98989e2030a00e811a4e280d4cb6837f35de_optim.pdf",
+      "locator": "printed p.36",
+      "evidence": "candidate_visual_source",
+      "note": "Не замыкать выключатель."
+    },
+    {
+      "id": "hino-n04c-tf-tach",
+      "variant": "N04C-TF / DENSO 101758-6580 / HINO 89660-37460 / 00400058E 2003-11",
+      "signal": "TAC (106)",
+      "unit": "pulses",
+      "reference": "3 / 360° коленвала",
+      "linked_codes": [],
+      "source": "https://manuals.plus/m/33e97c5ffb7cabeab01ad1be73fd98989e2030a00e811a4e280d4cb6837f35de_optim.pdf",
+      "locator": "printed p.37",
+      "evidence": "candidate_visual_source",
+      "note": "Сигнал тахометра; не сигнал NE."
+    },
+    {
+      "id": "hino-n04c-tf-stop-low",
+      "variant": "N04C-TF / DENSO 101758-6580 / HINO 89660-37460 / 00400058E 2003-11",
+      "signal": "ST1- (121)",
+      "unit": "logic",
+      "reference": "L при торможении",
+      "linked_codes": [
+        "P0504"
+      ],
+      "source": "https://manuals.plus/m/33e97c5ffb7cabeab01ad1be73fd98989e2030a00e811a4e280d4cb6837f35de_optim.pdf",
+      "locator": "printed p.37",
+      "evidence": "candidate_visual_source",
+      "note": "Сверить с другим каналом, без подачи питания."
+    },
+    {
+      "id": "hino-n04c-tf-stop-high",
+      "variant": "N04C-TF / DENSO 101758-6580 / HINO 89660-37460 / 00400058E 2003-11",
+      "signal": "STP (129)",
+      "unit": "logic",
+      "reference": "H при торможении",
+      "linked_codes": [
+        "P0504"
+      ],
+      "source": "https://manuals.plus/m/33e97c5ffb7cabeab01ad1be73fd98989e2030a00e811a4e280d4cb6837f35de_optim.pdf",
+      "locator": "printed p.37",
+      "evidence": "candidate_visual_source",
+      "note": "Противоположная логика канала ST1-."
+    },
+    {
+      "id": "hino-n04c-tf-pedal-main",
+      "variant": "N04C-TF / DENSO 101758-6580 / HINO 89660-37460 / 00400058E 2003-11",
+      "signal": "VPA (125), VCPA (127), EPA (133)",
+      "unit": "V",
+      "reference": "0.27°: 0.8; далее 0.153 V/°; питание 5",
+      "linked_codes": [
+        "P2120",
+        "P2121",
+        "P2122",
+        "P2123",
+        "P2138"
+      ],
+      "source": "https://manuals.plus/m/33e97c5ffb7cabeab01ad1be73fd98989e2030a00e811a4e280d4cb6837f35de_optim.pdf",
+      "locator": "printed p.37",
+      "evidence": "candidate_visual_source",
+      "note": "Печатная характеристика; не экстраполировать за указанный диапазон."
+    },
+    {
+      "id": "hino-n04c-tf-pedal-secondary",
+      "variant": "N04C-TF / DENSO 101758-6580 / HINO 89660-37460 / 00400058E 2003-11",
+      "signal": "VPA2 (124), VCP2 (126), EPA2 (132)",
+      "unit": "V",
+      "reference": "0.27°: 0.8; далее 0.153 V/°; питание 5",
+      "linked_codes": [
+        "P2125",
+        "P2127",
+        "P2128",
+        "P2138"
+      ],
+      "source": "https://manuals.plus/m/33e97c5ffb7cabeab01ad1be73fd98989e2030a00e811a4e280d4cb6837f35de_optim.pdf",
+      "locator": "printed p.37",
+      "evidence": "candidate_visual_source",
+      "note": "Независимый канал, сравнить плавность."
+    },
+    {
+      "id": "hino-n04c-tf-vehicle-speed",
+      "variant": "N04C-TF / DENSO 101758-6580 / HINO 89660-37460 / 00400058E 2003-11",
+      "signal": "SPD (128)",
+      "unit": "pulses",
+      "reference": "4/оборот датчика",
+      "linked_codes": [
+        "P0500"
+      ],
+      "source": "https://manuals.plus/m/33e97c5ffb7cabeab01ad1be73fd98989e2030a00e811a4e280d4cb6837f35de_optim.pdf",
+      "locator": "printed p.37",
+      "evidence": "candidate_visual_source",
+      "note": "Не использовать как универсальный коэффициент скорости."
+    },
+    {
+      "id": "hino-n04c-tf-glow-relay",
+      "variant": "N04C-TF / DENSO 101758-6580 / HINO 89660-37460 / 00400058E 2003-11",
+      "signal": "SREL (114)",
+      "unit": "A",
+      "reference": "20 °C: 0.37",
+      "linked_codes": [],
+      "source": "https://manuals.plus/m/33e97c5ffb7cabeab01ad1be73fd98989e2030a00e811a4e280d4cb6837f35de_optim.pdf",
+      "locator": "printed p.37",
+      "evidence": "candidate_visual_source",
+      "note": "Ток катушки, не ток свечей."
+    },
+    {
+      "id": "hino-n04c-tf-edu-relay",
+      "variant": "N04C-TF / DENSO 101758-6580 / HINO 89660-37460 / 00400058E 2003-11",
+      "signal": "IREL (115)",
+      "unit": "A",
+      "reference": "20 °C: 0.086",
+      "linked_codes": [
+        "P0200"
+      ],
+      "source": "https://manuals.plus/m/33e97c5ffb7cabeab01ad1be73fd98989e2030a00e811a4e280d4cb6837f35de_optim.pdf",
+      "locator": "printed p.37",
+      "evidence": "candidate_visual_source",
+      "note": "Ток катушки; цепь EDU высоковольтная, не зондировать выходы форсунок."
+    },
+    {
+      "id": "hino-n04c-tf-main-relay",
+      "variant": "N04C-TF / DENSO 101758-6580 / HINO 89660-37460 / 00400058E 2003-11",
+      "signal": "MREL (116)",
+      "unit": "A",
+      "reference": "20 °C: 0.086",
+      "linked_codes": [],
+      "source": "https://manuals.plus/m/33e97c5ffb7cabeab01ad1be73fd98989e2030a00e811a4e280d4cb6837f35de_optim.pdf",
+      "locator": "printed p.37",
+      "evidence": "candidate_visual_source",
+      "note": "Ток катушки, не ток нагрузки."
+    },
+    {
+      "id": "hino-e13c-phase-supply",
+      "variant": "E13C general countries / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02",
+      "signal": "G: VCC/GND",
+      "unit": "V",
+      "reference": "номинал 5",
+      "linked_codes": [
+        "P0340"
+      ],
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20E13C%20Type%20Engine%202.pdf",
+      "locator": "printed p.10",
+      "evidence": "candidate_visual_source",
+      "note": "Активный MRE; не проверять как пассивную индуктивную катушку."
+    },
+    {
+      "id": "hino-e13c-phase-output",
+      "variant": "E13C general countries / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02",
+      "signal": "G: OUT/GND",
+      "unit": "V",
+      "reference": "примерно 1 и 5",
+      "linked_codes": [
+        "P0340"
+      ],
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20E13C%20Type%20Engine%202.pdf",
+      "locator": "printed p.10",
+      "evidence": "candidate_visual_source",
+      "note": "Осциллограмма при вращении, не постоянное напряжение."
+    },
+    {
+      "id": "hino-e13c-phase-count",
+      "variant": "E13C general countries / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02",
+      "signal": "G: OUT/GND",
+      "unit": "pulses",
+      "reference": "7 за оборот ТНВД / 720° коленвала; 6 равномерных и 1 опорный",
+      "linked_codes": [
+        "P0340"
+      ],
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20E13C%20Type%20Engine%202.pdf",
+      "locator": "printed p.10",
+      "evidence": "candidate_visual_source",
+      "note": "Не путать градусы вала ТНВД с градусами коленвала."
+    },
+    {
+      "id": "hino-e13c-crank-phase-sync",
+      "variant": "E13C general countries / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02",
+      "signal": "NE/G",
+      "unit": "reference",
+      "reference": "см. Q000740E; дополнительный импульс G для цилиндра 1",
+      "linked_codes": [
+        "P0335",
+        "P0340"
+      ],
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20E13C%20Type%20Engine%202.pdf",
+      "locator": "printed p.11",
+      "evidence": "candidate_visual_source",
+      "note": "Фазу оценивать по точной осциллограмме; не переносить с N04C."
+    },
+    {
+      "id": "hino-e13c-pedal-supply",
+      "variant": "E13C general countries / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02",
+      "signal": "VC/EC",
+      "unit": "V",
+      "reference": "номинал 5",
+      "linked_codes": [
+        "P2120",
+        "P2121",
+        "P2122",
+        "P2123",
+        "P2126",
+        "P2127",
+        "P2128"
+      ],
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20E13C%20Type%20Engine%202.pdf",
+      "locator": "printed p.12",
+      "evidence": "candidate_visual_source",
+      "note": "Проверить целостность питания и массы."
+    },
+    {
+      "id": "hino-e13c-pedal-output",
+      "variant": "E13C general countries / DENSO 102758-3001 / HINO 89560-6530A / 00400061E 2004-02",
+      "signal": "VA/VAS, EC",
+      "unit": "V",
+      "reference": "0%: 1.05; 100%: 3.5",
+      "linked_codes": [
+        "P2120",
+        "P2121",
+        "P2122",
+        "P2123",
+        "P2126",
+        "P2127",
+        "P2128"
+      ],
+      "source": "https://www.service-engine.com.ua/webroot/pdf/HINO%20E13C%20Type%20Engine%202.pdf",
+      "locator": "printed p.12",
+      "evidence": "candidate_visual_source",
+      "note": "На графике показана общая характеристика; индивидуальные допуски каналов не приведены."
+    }
+  ],
+  "safety": [
+    "Qualified personnel only. Confirm installed ECU and connector orientation against manufacturer wiring before measurements.",
+    "Resistance measurements only with power off, disconnected component; voltage via approved high-impedance test equipment. No external voltage, no shorting pins, no active control commands.",
+    "Never loosen pressurized common-rail fittings. No probing high-voltage EDU outputs. Stop safely for suspected leak or overheating.",
+    "No physical acceptance, no source redistribution approval, no runtime import. Links indicate diagnostic relevance, not confirmed root cause."
+  ],
+  "review_hold": [
+    "N04C VLU 13.5 value printed without explicit angle unit; no inferred measurement.",
+    "E13C full ECU pinout references a separate J05D/J08E 2003 manual pp44–47; not copied or inferred from N04C.",
+    "N04C nominal sensor points are not OEM pass/fail tolerance bands. E13C pedal graph does not specify separate VA/VAS tolerances."
+  ]
+}
