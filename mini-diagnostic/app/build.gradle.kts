@@ -114,6 +114,13 @@ if (providers.gradleProperty("miniReferenceExport").orNull == "true") {
     tasks.withType<org.gradle.api.tasks.testing.Test>().configureEach {
         if (name == "testDebugUnitTest") {
             systemProperty("traksos.mini.snapshot.output", referenceOutput.get().asFile.absolutePath)
+            testLogging {
+                events("failed")
+                exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+                showExceptions = true
+                showCauses = true
+                showStackTraces = true
+            }
             outputs.file(referenceOutput)
             outputs.file(layout.buildDirectory.file("exports/mini-reference-v1.json.sha256"))
             outputs.file(layout.buildDirectory.file("exports/mini-reference-v2.json"))
