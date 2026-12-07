@@ -353,7 +353,8 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
             }
             lines.add(if(scan.complete) "Проверка выбранных маршрутов завершена; это не полная диагностика."
                 else "Поиск остановлен; оставшиеся маршруты не проверялись. На неподвижном автомобиле отсоедините адаптер, если завершение не подтверждено.")
-            return MiniBenchResult(if(scan.complete) MiniBenchOutcome.SPP_CONNECTED else MiniBenchOutcome.FAILED,lines.joinToString("\n"))
+            if(!scan.hasEcuData) lines.add("Данные ЭБУ не получены. Отсутствие ошибок не подтверждено.")
+            return MiniBenchResult(if(scan.complete && scan.hasEcuData) MiniBenchOutcome.SPP_CONNECTED else MiniBenchOutcome.FAILED,lines.joinToString("\n"))
         }
         val label="Изолированный стенд J1939"
         report(label+": определяем CDP+ и прошивку…")
