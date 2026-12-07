@@ -1,0 +1,259 @@
+{
+  "schema": 1,
+  "origin": "TrakSOS editorial / Hino manufacturer bulletin observations (NHTSA IDs; North American scope only, not universal code definitions)",
+  "records": [
+    {
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "ENGINE BULLETIN REFERENCE",
+      "variant": "NA Conventional 2011-2017 / COE 2013-2017 / TT-16-007",
+      "code": "P0087",
+      "description": "При этом коде бюллетень предписывает исключить загрязнение топлива.",
+      "source": "https://oemdtc.com/tsb/10119453/",
+      "locator": "TT-16-007, 2016-05-24; NHTSA 10119453; bulletin condition, not full code table",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "ENGINE BULLETIN REFERENCE",
+      "variant": "NA Conventional 2011-2017 / COE 2013-2017 / TT-16-007",
+      "code": "P016F",
+      "description": "Возможна связь с загрязнением топлива; проверять по процедуре применимого ЭБУ.",
+      "source": "https://oemdtc.com/tsb/10119453/",
+      "locator": "TT-16-007, 2016-05-24; NHTSA 10119453; bulletin condition, not full code table",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "ENGINE BULLETIN REFERENCE",
+      "variant": "NA Conventional 2011-2017 / COE 2013-2017 / TT-16-007",
+      "code": "P20DE",
+      "description": "Возможное ограничение подачи топлива к форсунке системы очистки выхлопа.",
+      "source": "https://oemdtc.com/tsb/10119453/",
+      "locator": "TT-16-007, 2016-05-24; NHTSA 10119453; bulletin condition, not full code table",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "ENGINE BULLETIN REFERENCE",
+      "variant": "NA Conventional 2011-2017 / COE 2013-2017 / TT-16-007",
+      "code": "P20DF",
+      "description": "Возможное ограничение подачи топлива к форсунке системы очистки выхлопа.",
+      "source": "https://oemdtc.com/tsb/10119453/",
+      "locator": "TT-16-007, 2016-05-24; NHTSA 10119453; bulletin condition, not full code table",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "ENGINE BULLETIN REFERENCE",
+      "variant": "NA Conventional J08 2011-2021 / WP-23-001 NOx",
+      "code": "P2201",
+      "description": "Нарушение характеристик датчика NOx перед SCR.",
+      "source": "https://oemdtc.com/tsb/10231440/",
+      "locator": "NHTSA 10231440; certain vehicles, 2023; VIN eligibility separately",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "ENGINE BULLETIN REFERENCE",
+      "variant": "NA Conventional J08 2011-2021 / WP-23-001 NOx",
+      "code": "P229F",
+      "description": "Нарушение характеристик датчика NOx после SCR.",
+      "source": "https://oemdtc.com/tsb/10231440/",
+      "locator": "NHTSA 10231440; certain vehicles, 2023; VIN eligibility separately",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "ENGINE BULLETIN REFERENCE",
+      "variant": "NA Conventional J08 2011-2021 / WP-23-001 NOx",
+      "code": "P20EE",
+      "description": "Сниженная эффективность удаления NOx в SCR.",
+      "source": "https://oemdtc.com/tsb/10231440/",
+      "locator": "NHTSA 10231440; certain vehicles, 2023; VIN eligibility separately",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "ENGINE BULLETIN REFERENCE",
+      "variant": "NA Conventional J08 2011-2021 / WP-23-001 NOx",
+      "code": "P2BAE",
+      "description": "Ошибка обратной связи регулирования подачи DEF.",
+      "source": "https://oemdtc.com/tsb/10231440/",
+      "locator": "NHTSA 10231440; certain vehicles, 2023; VIN eligibility separately",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "ENGINE BULLETIN REFERENCE",
+      "variant": "NA Conventional J08 2011-2021 / WP-23-001 DPF",
+      "code": "P2002",
+      "description": "Нарушение эффективности фильтрации DPF.",
+      "source": "https://oemdtc.com/tsb/10231442/",
+      "locator": "NHTSA 10231442; 2023-01-18, DPF warranty bulletin; certain VIN only",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "ENGINE BULLETIN REFERENCE",
+      "variant": "NA Conventional J08 2011-2021 / WP-23-001 DPF",
+      "code": "P244B",
+      "description": "В бюллетене отмечена незавершённая регенерация; проверять определение в руководстве данной калибровки.",
+      "source": "https://oemdtc.com/tsb/10231442/",
+      "locator": "NHTSA 10231442; 2023-01-18, DPF warranty bulletin; certain VIN only",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "ENGINE BULLETIN REFERENCE",
+      "variant": "NA Conventional J08E / COE J05E / SB-18-019",
+      "code": "P2458",
+      "description": "Для этого кода выпущено исправление процедуры поиска неисправности с проверкой углеродистых отложений.",
+      "source": "https://oemdtc.com/tsb/10145228/",
+      "locator": "SB-18-019, 2018-09-05; NHTSA 10145228; workshop correction",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "ENGINE BULLETIN REFERENCE",
+      "variant": "NA COE MY2015-2020 / SB 26-004",
+      "code": "P0299",
+      "description": "Недостаточное давление наддува.",
+      "source": "https://oemdtc.com/tsb/11035969/",
+      "locator": "SB 26-004, 2026-07-16; NHTSA 11035969; CAC inlet hose",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "ENGINE BULLETIN REFERENCE",
+      "variant": "NA COE MY2015-2020 / SB 26-004",
+      "code": "P0046",
+      "description": "Обратная связь VNT вне допустимого диапазона.",
+      "source": "https://oemdtc.com/tsb/11035969/",
+      "locator": "SB 26-004, 2026-07-16; NHTSA 11035969; CAC inlet hose",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "ENGINE BULLETIN REFERENCE",
+      "variant": "NA COE MY2015-2020 / SB 26-004",
+      "code": "P2002",
+      "description": "Снижение эффективности сажевого фильтра.",
+      "source": "https://oemdtc.com/tsb/11035969/",
+      "locator": "SB 26-004, 2026-07-16; NHTSA 11035969; CAC inlet hose",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "ENGINE BULLETIN REFERENCE",
+      "variant": "NA COE MY2015-2020 / SB 26-004",
+      "code": "P2459",
+      "description": "Слишком частые циклы регенерации DPR.",
+      "source": "https://oemdtc.com/tsb/11035969/",
+      "locator": "SB 26-004, 2026-07-16; NHTSA 11035969; CAC inlet hose",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "ENGINE BULLETIN REFERENCE",
+      "variant": "NA COE MY2015-2020 / SB 26-004",
+      "code": "P2463",
+      "description": "Нарушение работы регенерации DPR по данному бюллетеню.",
+      "source": "https://oemdtc.com/tsb/11035969/",
+      "locator": "SB 26-004, 2026-07-16; NHTSA 11035969; CAC inlet hose",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "ENGINE BULLETIN REFERENCE",
+      "variant": "NA Conventional J08 NE8J/NJ8J/NV8J MY2015 / SB-14-012",
+      "code": "P0421",
+      "description": "Эффективность катализатора ниже порога; для части автомобилей существует обновление калибровки.",
+      "source": "https://oemdtc.com/tsb/10116083/",
+      "locator": "SB-14-012; NHTSA 10116083; software update subject to VIN/calibration",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "ENGINE BULLETIN REFERENCE",
+      "variant": "NA Conventional J08 MY2016 / NHTSA 10117700",
+      "code": "P2148",
+      "description": "Бюллетень допускает ложную регистрацию данного кода.",
+      "source": "https://oemdtc.com/tsb/10117700/",
+      "locator": "Bulletin 2015-04-13, false DTCs, MY2016 only",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "ENGINE BULLETIN REFERENCE",
+      "variant": "NA Conventional J08 MY2016 / NHTSA 10117700",
+      "code": "P2151",
+      "description": "Бюллетень допускает ложную регистрацию данного кода.",
+      "source": "https://oemdtc.com/tsb/10117700/",
+      "locator": "Bulletin 2015-04-13, false DTCs, MY2016 only",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "ENGINE BULLETIN REFERENCE",
+      "variant": "NA Conventional J08 MY2016 / NHTSA 10117700",
+      "code": "P026C",
+      "description": "Бюллетень допускает ложную регистрацию данного кода.",
+      "source": "https://oemdtc.com/tsb/10117700/",
+      "locator": "Bulletin 2015-04-13, false DTCs, MY2016 only",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "ENGINE BULLETIN REFERENCE",
+      "variant": "NA Conventional J08 MY2016 / NHTSA 10117700",
+      "code": "P026D",
+      "description": "Бюллетень допускает ложную регистрацию данного кода.",
+      "source": "https://oemdtc.com/tsb/10117700/",
+      "locator": "Bulletin 2015-04-13, false DTCs, MY2016 only",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "ENGINE BULLETIN REFERENCE",
+      "variant": "NA S-Series 4HK1 MY2022-2024 / IE1 / campaign 167-R2408-1",
+      "code": "P2201",
+      "description": "Кампания описывает ошибку калибровки контроля датчика NOx.",
+      "source": "https://oemdtc.com/tsb/11006074/",
+      "locator": "NHTSA 11006074; certain S-Series, 5.2 L 4HK1, option IE1",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "OEM",
+      "make": "HINO",
+      "ecu": "ENGINE BULLETIN REFERENCE",
+      "variant": "NA S-Series 4HK1 MY2022-2024 / IE1 / campaign 167-R2408-1",
+      "code": "P20EE",
+      "description": "Кампания описывает ошибку калибровки контроля эффективности снижения NOx.",
+      "source": "https://oemdtc.com/tsb/11006074/",
+      "locator": "NHTSA 11006074; certain S-Series, 5.2 L 4HK1, option IE1",
+      "evidence": "candidate"
+    }
+  ]
+}
