@@ -20,6 +20,7 @@ internal object KwpVehicleRouteReference {
     const val SCANMATIK="https://www.scanmatik.ru/downloads/Scanmatik2.pdf"
     const val RENAULT="https://pinoutguide.com/CarElectronics/Renault_Magnum_Midlum_Pre_pinout.shtml"
     const val VOLVO="https://pinoutguide.com/CarElectronics/Volvo_truck_8_pole_diagno_pinout.shtml"
+    const val SCANIA="https://pinoutguide.com/CarElectronics/Scania_D-94_R-94_R-114_R_pinout.shtml"
     val editions=listOf(
         Edition("mb-mp2-x13","Mercedes-Benz",listOf("Actros MP2"),"X13 · 16 контактов",2002,
             "Учебное руководство MP2 от 14.11.2002, стр. 40. Не переносить на MP3 без схемы.",
@@ -92,7 +93,11 @@ internal object KwpVehicleRouteReference {
         Edition("volvo-8-can","Volvo",listOf("FH12","FH16"),"8-pin · вариант CAN",2018,
             "Вторичный справочник: 4/7 CAN, полярность не приведена. Конфликтует с J1708; требуется заводская схема по шасси.",
             emptyList(),"1 — масса; 8 — плюс 24 В; K-Line не установлена.",
-            VOLVO,listOf(Bus(BusKind.CAN,"4","7","CAN · полярность не подтверждена")),SourceLevel.SECONDARY_CONFLICTING)
+            VOLVO,listOf(Bus(BusKind.CAN,"4","7","CAN · полярность не подтверждена")),SourceLevel.SECONDARY_CONFLICTING),
+        Edition("scania-4-16-secondary","Scania",listOf("D-94","R-94","R-114","R-124","R-164"),"16-pin · исследовательский вариант",2018,
+            "Вторичный справочник перечисляет только эти модели, без годов, отзывов и подтверждённой схемы. Напряжение питания требует отдельной сверки. Не применять к P/R/T или всем 4-series.",
+            listOf(Line(8,"K-Line, блок не уточнён")),"Назначение остальных контактов и напряжение не подтверждены для конкретной машины.",
+            SCANIA,level=SourceLevel.SECONDARY_UNCONFIRMED)
     )
     val makes = (editions.map{it.make}+listOf("Scania","Volvo","Renault","КамАЗ","МАЗ","Другие")).distinct()
     private val knownModels = mapOf(
