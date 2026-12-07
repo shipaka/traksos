@@ -1,0 +1,4117 @@
+{
+  "schema": "research-pointer-index-v1",
+  "publish": false,
+  "status": "research_only_not_importable",
+  "base": "1be43d8b522fb0683e889c0bfbd2a2ca69c51bc9",
+  "sources": [
+    {
+      "id": "e4",
+      "scope": "4JJ1 N workshop manual Euro4 / except Euro4",
+      "url": "https://www.manualslib.com/manual/3915848/Isuzu-4jj1.html",
+      "pages": [
+        "1A-6",
+        "1A-7",
+        "1A-8"
+      ],
+      "verification": "indexed HTML text; no page images; exact edition/market unresolved"
+    },
+    {
+      "id": "e5",
+      "scope": "4JJ1 N-series Euro5 with DPD (title of hosted copy)",
+      "url": "https://www.scribd.com/document/377918836/isuzu-n-series-4jj1-engine-control-system-lg4jjed-we-4jj1-euro-5-with-dpd",
+      "pages": [
+        "1A-3",
+        "1A-4",
+        "1A-6",
+        "1A-7",
+        "1A-8",
+        "1A-12",
+        "1A-13",
+        "1A-14",
+        "1A-15",
+        "1A-16",
+        "1A-17"
+      ],
+      "verification": "indexed HTML text, OCR caveats; no page images; exact edition/market unresolved"
+    },
+    {
+      "id": "denso2007",
+      "scope": "ELF 4HK1/4JJ1 June 2007",
+      "url": "https://www.manualzz.com/doc/6354796/denso-isuzu-elf-4hk1--4jj1-engine-service-manual",
+      "pages": [
+        "1-8",
+        "1-12",
+        "1-17"
+      ],
+      "verification": "indexed HTML text; explicit separate non-DENSO 4JJ1 ECM; no universal extrapolation"
+    }
+  ],
+  "counts": {
+    "records": 208,
+    "e4": 103,
+    "e5": 105,
+    "literal_codes": 108,
+    "shared": 100,
+    "flash_collision_groups": 48,
+    "holds": 3,
+    "triage_cards": 23,
+    "model_refs": 5,
+    "components": 30
+  },
+  "records": [
+    {
+      "id": "isuzu:4jj1:e4:P0016",
+      "scope": "e4",
+      "engine": "4JJ1",
+      "code": "P0016",
+      "flash": 16,
+      "source_id": "e4",
+      "pages": [
+        "1A-6"
+      ],
+      "triage_id": "sync",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e4:P0045",
+      "scope": "e4",
+      "engine": "4JJ1",
+      "code": "P0045",
+      "flash": 33,
+      "source_id": "e4",
+      "pages": [
+        "1A-6"
+      ],
+      "triage_id": "boost",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e4:P0079",
+      "scope": "e4",
+      "engine": "4JJ1",
+      "code": "P0079",
+      "flash": 38,
+      "source_id": "e4",
+      "pages": [
+        "1A-6"
+      ],
+      "triage_id": "exhaust",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e4:P0080",
+      "scope": "e4",
+      "engine": "4JJ1",
+      "code": "P0080",
+      "flash": 38,
+      "source_id": "e4",
+      "pages": [
+        "1A-6"
+      ],
+      "triage_id": "exhaust",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e4:P0087",
+      "scope": "e4",
+      "engine": "4JJ1",
+      "code": "P0087",
+      "flash": 225,
+      "source_id": "e4",
+      "pages": [
+        "1A-6"
+      ],
+      "triage_id": "rail",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e4:P0088",
+      "scope": "e4",
+      "engine": "4JJ1",
+      "code": "P0088",
+      "flash": 118,
+      "source_id": "e4",
+      "pages": [
+        "1A-6"
+      ],
+      "triage_id": "rail",
+      "publish": false,
+      "status": "hold_for_disambiguation"
+    },
+    {
+      "id": "isuzu:4jj1:e4:P0089",
+      "scope": "e4",
+      "engine": "4JJ1",
+      "code": "P0089",
+      "flash": 151,
+      "source_id": "e4",
+      "pages": [
+        "1A-6"
+      ],
+      "triage_id": "rail",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e4:P0091",
+      "scope": "e4",
+      "engine": "4JJ1",
+      "code": "P0091",
+      "flash": 247,
+      "source_id": "e4",
+      "pages": [
+        "1A-6"
+      ],
+      "triage_id": "rail",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e4:P0092",
+      "scope": "e4",
+      "engine": "4JJ1",
+      "code": "P0092",
+      "flash": 247,
+      "source_id": "e4",
+      "pages": [
+        "1A-6"
+      ],
+      "triage_id": "rail",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e4:P0093",
+      "scope": "e4",
+      "engine": "4JJ1",
+      "code": "P0093",
+      "flash": 227,
+      "source_id": "e4",
+      "pages": [
+        "1A-6"
+      ],
+      "triage_id": "rail",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e4:P0101",
+      "scope": "e4",
+      "engine": "4JJ1",
+      "code": "P0101",
+      "flash": 92,
+      "source_id": "e4",
+      "pages": [
+        "1A-6"
+      ],
+      "triage_id": "maf",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e4:P0102",
+      "scope": "e4",
+      "engine": "4JJ1",
+      "code": "P0102",
+      "flash": 91,
+      "source_id": "e4",
+      "pages": [
+        "1A-6"
+      ],
+      "triage_id": "maf",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e4:P0103",
+      "scope": "e4",
+      "engine": "4JJ1",
+      "code": "P0103",
+      "flash": 91,
+      "source_id": "e4",
+      "pages": [
+        "1A-6"
+      ],
+      "triage_id": "maf",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e4:P0107",
+      "scope": "e4",
+      "engine": "4JJ1",
+      "code": "P0107",
+      "flash": 32,
+      "source_id": "e4",
+      "pages": [
+        "1A-6"
+      ],
+      "triage_id": "boost",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e4:P0108",
+      "scope": "e4",
+      "engine": "4JJ1",
+      "code": "P0108",
+      "flash": 32,
+      "source_id": "e4",
+      "pages": [
+        "1A-6"
+      ],
+      "triage_id": "boost",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e4:P0112",
+      "scope": "e4",
+      "engine": "4JJ1",
+      "code": "P0112",
+      "flash": 22,
+      "source_id": "e4",
+      "pages": [
+        "1A-6"
+      ],
+      "triage_id": "temperature",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e4:P0113",
+      "scope": "e4",
+      "engine": "4JJ1",
+      "code": "P0113",
+      "flash": 22,
+      "source_id": "e4",
+      "pages": [
+        "1A-6"
+      ],
+      "triage_id": "temperature",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e4:P0116",
+      "scope": "e4",
+      "engine": "4JJ1",
+      "code": "P0116",
+      "flash": 23,
+      "source_id": "e4",
+      "pages": [
+        "1A-6"
+      ],
+      "triage_id": "temperature",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e4:P0117",
+      "scope": "e4",
+      "engine": "4JJ1",
+      "code": "P0117",
+      "flash": 23,
+      "source_id": "e4",
+      "pages": [
+        "1A-6"
+      ],
+      "triage_id": "temperature",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e4:P0118",
+      "scope": "e4",
+      "engine": "4JJ1",
+      "code": "P0118",
+      "flash": 23,
+      "source_id": "e4",
+      "pages": [
+        "1A-6"
+      ],
+      "triage_id": "temperature",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e4:P0122",
+      "scope": "e4",
+      "engine": "4JJ1",
+      "code": "P0122",
+      "flash": 43,
+      "source_id": "e4",
+      "pages": [
+        "1A-6"
+      ],
+      "triage_id": "throttle",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e4:P0123",
+      "scope": "e4",
+      "engine": "4JJ1",
+      "code": "P0123",
+      "flash": 43,
+      "source_id": "e4",
+      "pages": [
+        "1A-6"
+      ],
+      "triage_id": "throttle",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e4:P0182",
+      "scope": "e4",
+      "engine": "4JJ1",
+      "code": "P0182",
+      "flash": 211,
+      "source_id": "e4",
+      "pages": [
+        "1A-6"
+      ],
+      "triage_id": "temperature",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e4:P0183",
+      "scope": "e4",
+      "engine": "4JJ1",
+      "code": "P0183",
+      "flash": 211,
+      "source_id": "e4",
+      "pages": [
+        "1A-6"
+      ],
+      "triage_id": "temperature",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e4:P0192",
+      "scope": "e4",
+      "engine": "4JJ1",
+      "code": "P0192",
+      "flash": 245,
+      "source_id": "e4",
+      "pages": [
+        "1A-6"
+      ],
+      "triage_id": "rail_sensor",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e4:P0193",
+      "scope": "e4",
+      "engine": "4JJ1",
+      "code": "P0193",
+      "flash": 245,
+      "source_id": "e4",
+      "pages": [
+        "1A-6"
+      ],
+      "triage_id": "rail_sensor",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e4:P0201",
+      "scope": "e4",
+      "engine": "4JJ1",
+      "code": "P0201",
+      "flash": 271,
+      "source_id": "e4",
+      "pages": [
+        "1A-6"
+      ],
+      "triage_id": "injector",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e4:P0202",
+      "scope": "e4",
+      "engine": "4JJ1",
+      "code": "P0202",
+      "flash": 272,
+      "source_id": "e4",
+      "pages": [
+        "1A-6"
+      ],
+      "triage_id": "injector",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e4:P0203",
+      "scope": "e4",
+      "engine": "4JJ1",
+      "code": "P0203",
+      "flash": 273,
+      "source_id": "e4",
+      "pages": [
+        "1A-6"
+      ],
+      "triage_id": "injector",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e4:P0204",
+      "scope": "e4",
+      "engine": "4JJ1",
+      "code": "P0204",
+      "flash": 274,
+      "source_id": "e4",
+      "pages": [
+        "1A-6"
+      ],
+      "triage_id": "injector",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e4:P0217",
+      "scope": "e4",
+      "engine": "4JJ1",
+      "code": "P0217",
+      "flash": 542,
+      "source_id": "e4",
+      "pages": [
+        "1A-6"
+      ],
+      "triage_id": "event",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e4:P0219",
+      "scope": "e4",
+      "engine": "4JJ1",
+      "code": "P0219",
+      "flash": 543,
+      "source_id": "e4",
+      "pages": [
+        "1A-6"
+      ],
+      "triage_id": "event",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e4:P0234",
+      "scope": "e4",
+      "engine": "4JJ1",
+      "code": "P0234",
+      "flash": 42,
+      "source_id": "e4",
+      "pages": [
+        "1A-6"
+      ],
+      "triage_id": "boost",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e4:P0299",
+      "scope": "e4",
+      "engine": "4JJ1",
+      "code": "P0299",
+      "flash": 65,
+      "source_id": "e4",
+      "pages": [
+        "1A-6"
+      ],
+      "triage_id": "boost",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e4:P0335",
+      "scope": "e4",
+      "engine": "4JJ1",
+      "code": "P0335",
+      "flash": 15,
+      "source_id": "e4",
+      "pages": [
+        "1A-6"
+      ],
+      "triage_id": "sync",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e4:P0336",
+      "scope": "e4",
+      "engine": "4JJ1",
+      "code": "P0336",
+      "flash": 15,
+      "source_id": "e4",
+      "pages": [
+        "1A-7"
+      ],
+      "triage_id": "sync",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e4:P0340",
+      "scope": "e4",
+      "engine": "4JJ1",
+      "code": "P0340",
+      "flash": 14,
+      "source_id": "e4",
+      "pages": [
+        "1A-7"
+      ],
+      "triage_id": "sync",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e4:P0341",
+      "scope": "e4",
+      "engine": "4JJ1",
+      "code": "P0341",
+      "flash": 14,
+      "source_id": "e4",
+      "pages": [
+        "1A-7"
+      ],
+      "triage_id": "sync",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e4:P0380",
+      "scope": "e4",
+      "engine": "4JJ1",
+      "code": "P0380",
+      "flash": 66,
+      "source_id": "e4",
+      "pages": [
+        "1A-7"
+      ],
+      "triage_id": "glow",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e4:P0381",
+      "scope": "e4",
+      "engine": "4JJ1",
+      "code": "P0381",
+      "flash": 67,
+      "source_id": "e4",
+      "pages": [
+        "1A-7"
+      ],
+      "triage_id": "glow",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e4:P0401",
+      "scope": "e4",
+      "engine": "4JJ1",
+      "code": "P0401",
+      "flash": 93,
+      "source_id": "e4",
+      "pages": [
+        "1A-7"
+      ],
+      "triage_id": "egr",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e4:P0404",
+      "scope": "e4",
+      "engine": "4JJ1",
+      "code": "P0404",
+      "flash": 45,
+      "source_id": "e4",
+      "pages": [
+        "1A-7"
+      ],
+      "triage_id": "egr",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e4:P0409",
+      "scope": "e4",
+      "engine": "4JJ1",
+      "code": "P0409",
+      "flash": 44,
+      "source_id": "e4",
+      "pages": [
+        "1A-7"
+      ],
+      "triage_id": "egr",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e4:P0426",
+      "scope": "e4",
+      "engine": "4JJ1",
+      "code": "P0426",
+      "flash": 143,
+      "source_id": "e4",
+      "pages": [
+        "1A-7"
+      ],
+      "triage_id": "egt",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e4:P0427",
+      "scope": "e4",
+      "engine": "4JJ1",
+      "code": "P0427",
+      "flash": 48,
+      "source_id": "e4",
+      "pages": [
+        "1A-7"
+      ],
+      "triage_id": "egt",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e4:P0428",
+      "scope": "e4",
+      "engine": "4JJ1",
+      "code": "P0428",
+      "flash": 48,
+      "source_id": "e4",
+      "pages": [
+        "1A-7"
+      ],
+      "triage_id": "egt",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e4:P042B",
+      "scope": "e4",
+      "engine": "4JJ1",
+      "code": "P042B",
+      "flash": 145,
+      "source_id": "e4",
+      "pages": [
+        "1A-7"
+      ],
+      "triage_id": "egt",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e4:P042C",
+      "scope": "e4",
+      "engine": "4JJ1",
+      "code": "P042C",
+      "flash": 49,
+      "source_id": "e4",
+      "pages": [
+        "1A-7"
+      ],
+      "triage_id": "egt",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e4:P042D",
+      "scope": "e4",
+      "engine": "4JJ1",
+      "code": "P042D",
+      "flash": 49,
+      "source_id": "e4",
+      "pages": [
+        "1A-7"
+      ],
+      "triage_id": "egt",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e4:P0477",
+      "scope": "e4",
+      "engine": "4JJ1",
+      "code": "P0477",
+      "flash": 46,
+      "source_id": "e4",
+      "pages": [
+        "1A-7"
+      ],
+      "triage_id": "exhaust",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e4:P0478",
+      "scope": "e4",
+      "engine": "4JJ1",
+      "code": "P0478",
+      "flash": 46,
+      "source_id": "e4",
+      "pages": [
+        "1A-7"
+      ],
+      "triage_id": "exhaust",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e4:P0500",
+      "scope": "e4",
+      "engine": "4JJ1",
+      "code": "P0500",
+      "flash": 25,
+      "source_id": "e4",
+      "pages": [
+        "1A-7"
+      ],
+      "triage_id": "speed",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e4:P0502",
+      "scope": "e4",
+      "engine": "4JJ1",
+      "code": "P0502",
+      "flash": 25,
+      "source_id": "e4",
+      "pages": [
+        "1A-7"
+      ],
+      "triage_id": "speed",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e4:P0503",
+      "scope": "e4",
+      "engine": "4JJ1",
+      "code": "P0503",
+      "flash": 25,
+      "source_id": "e4",
+      "pages": [
+        "1A-7"
+      ],
+      "triage_id": "speed",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e4:P0560",
+      "scope": "e4",
+      "engine": "4JJ1",
+      "code": "P0560",
+      "flash": 155,
+      "source_id": "e4",
+      "pages": [
+        "1A-7"
+      ],
+      "triage_id": "supply",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e4:P0563",
+      "scope": "e4",
+      "engine": "4JJ1",
+      "code": "P0563",
+      "flash": 35,
+      "source_id": "e4",
+      "pages": [
+        "1A-7"
+      ],
+      "triage_id": "supply",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e4:P0601",
+      "scope": "e4",
+      "engine": "4JJ1",
+      "code": "P0601",
+      "flash": 53,
+      "source_id": "e4",
+      "pages": [
+        "1A-7"
+      ],
+      "triage_id": "ecu",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e4:P0602",
+      "scope": "e4",
+      "engine": "4JJ1",
+      "code": "P0602",
+      "flash": 154,
+      "source_id": "e4",
+      "pages": [
+        "1A-7"
+      ],
+      "triage_id": "ecu",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e4:P0604",
+      "scope": "e4",
+      "engine": "4JJ1",
+      "code": "P0604",
+      "flash": 153,
+      "source_id": "e4",
+      "pages": [
+        "1A-7"
+      ],
+      "triage_id": "ecu",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e4:P0606",
+      "scope": "e4",
+      "engine": "4JJ1",
+      "code": "P0606",
+      "flash": 51,
+      "source_id": "e4",
+      "pages": [
+        "1A-7"
+      ],
+      "triage_id": "ecu",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e4:P060B",
+      "scope": "e4",
+      "engine": "4JJ1",
+      "code": "P060B",
+      "flash": 36,
+      "source_id": "e4",
+      "pages": [
+        "1A-7"
+      ],
+      "triage_id": "ecu",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e4:P0633",
+      "scope": "e4",
+      "engine": "4JJ1",
+      "code": "P0633",
+      "flash": 176,
+      "source_id": "e4",
+      "pages": [
+        "1A-7"
+      ],
+      "triage_id": "immobilizer",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e4:P0638",
+      "scope": "e4",
+      "engine": "4JJ1",
+      "code": "P0638",
+      "flash": 61,
+      "source_id": "e4",
+      "pages": [
+        "1A-7"
+      ],
+      "triage_id": "throttle",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e4:P0641",
+      "scope": "e4",
+      "engine": "4JJ1",
+      "code": "P0641",
+      "flash": 55,
+      "source_id": "e4",
+      "pages": [
+        "1A-7"
+      ],
+      "triage_id": "supply",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e4:P0650",
+      "scope": "e4",
+      "engine": "4JJ1",
+      "code": "P0650",
+      "flash": 77,
+      "source_id": "e4",
+      "pages": [
+        "1A-7"
+      ],
+      "triage_id": "lamps",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e4:P0651",
+      "scope": "e4",
+      "engine": "4JJ1",
+      "code": "P0651",
+      "flash": 56,
+      "source_id": "e4",
+      "pages": [
+        "1A-7"
+      ],
+      "triage_id": "supply",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e4:P0685",
+      "scope": "e4",
+      "engine": "4JJ1",
+      "code": "P0685",
+      "flash": 416,
+      "source_id": "e4",
+      "pages": [
+        "1A-7"
+      ],
+      "triage_id": "supply",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e4:P0687",
+      "scope": "e4",
+      "engine": "4JJ1",
+      "code": "P0687",
+      "flash": 416,
+      "source_id": "e4",
+      "pages": [
+        "1A-7"
+      ],
+      "triage_id": "supply",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e4:P0697",
+      "scope": "e4",
+      "engine": "4JJ1",
+      "code": "P0697",
+      "flash": 57,
+      "source_id": "e4",
+      "pages": [
+        "1A-7"
+      ],
+      "triage_id": "supply",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e4:P1093",
+      "scope": "e4",
+      "engine": "4JJ1",
+      "code": "P1093",
+      "flash": 227,
+      "source_id": "e4",
+      "pages": [
+        "1A-7"
+      ],
+      "triage_id": "rail",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e4:P1261",
+      "scope": "e4",
+      "engine": "4JJ1",
+      "code": "P1261",
+      "flash": 34,
+      "source_id": "e4",
+      "pages": [
+        "1A-7"
+      ],
+      "triage_id": "injector",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e4:P1262",
+      "scope": "e4",
+      "engine": "4JJ1",
+      "code": "P1262",
+      "flash": 34,
+      "source_id": "e4",
+      "pages": [
+        "1A-7"
+      ],
+      "triage_id": "injector",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e4:P1404",
+      "scope": "e4",
+      "engine": "4JJ1",
+      "code": "P1404",
+      "flash": 45,
+      "source_id": "e4",
+      "pages": [
+        "1A-7",
+        "1A-8"
+      ],
+      "triage_id": "egr",
+      "publish": false,
+      "status": "hold_for_disambiguation"
+    },
+    {
+      "id": "isuzu:4jj1:e4:P1455",
+      "scope": "e4",
+      "engine": "4JJ1",
+      "code": "P1455",
+      "flash": 132,
+      "source_id": "e4",
+      "pages": [
+        "1A-8"
+      ],
+      "triage_id": "dpd",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e4:P1471",
+      "scope": "e4",
+      "engine": "4JJ1",
+      "code": "P1471",
+      "flash": 149,
+      "source_id": "e4",
+      "pages": [
+        "1A-8"
+      ],
+      "triage_id": "dpd",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e4:P161B",
+      "scope": "e4",
+      "engine": "4JJ1",
+      "code": "P161B",
+      "flash": 179,
+      "source_id": "e4",
+      "pages": [
+        "1A-8"
+      ],
+      "triage_id": "immobilizer",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e4:P1621",
+      "scope": "e4",
+      "engine": "4JJ1",
+      "code": "P1621",
+      "flash": 54,
+      "source_id": "e4",
+      "pages": [
+        "1A-8"
+      ],
+      "triage_id": "ecu",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e4:P1664",
+      "scope": "e4",
+      "engine": "4JJ1",
+      "code": "P1664",
+      "flash": 76,
+      "source_id": "e4",
+      "pages": [
+        "1A-8"
+      ],
+      "triage_id": "lamps",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e4:P1669",
+      "scope": "e4",
+      "engine": "4JJ1",
+      "code": "P1669",
+      "flash": 75,
+      "source_id": "e4",
+      "pages": [
+        "1A-8"
+      ],
+      "triage_id": "lamps",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e4:P2122",
+      "scope": "e4",
+      "engine": "4JJ1",
+      "code": "P2122",
+      "flash": 121,
+      "source_id": "e4",
+      "pages": [
+        "1A-8"
+      ],
+      "triage_id": "pedal",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e4:P2123",
+      "scope": "e4",
+      "engine": "4JJ1",
+      "code": "P2123",
+      "flash": 121,
+      "source_id": "e4",
+      "pages": [
+        "1A-8"
+      ],
+      "triage_id": "pedal",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e4:P2127",
+      "scope": "e4",
+      "engine": "4JJ1",
+      "code": "P2127",
+      "flash": 122,
+      "source_id": "e4",
+      "pages": [
+        "1A-8"
+      ],
+      "triage_id": "pedal",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e4:P2128",
+      "scope": "e4",
+      "engine": "4JJ1",
+      "code": "P2128",
+      "flash": 122,
+      "source_id": "e4",
+      "pages": [
+        "1A-8"
+      ],
+      "triage_id": "pedal",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e4:P2138",
+      "scope": "e4",
+      "engine": "4JJ1",
+      "code": "P2138",
+      "flash": 124,
+      "source_id": "e4",
+      "pages": [
+        "1A-8"
+      ],
+      "triage_id": "pedal",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e4:P2146",
+      "scope": "e4",
+      "engine": "4JJ1",
+      "code": "P2146",
+      "flash": 158,
+      "source_id": "e4",
+      "pages": [
+        "1A-8"
+      ],
+      "triage_id": "injector",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e4:P2149",
+      "scope": "e4",
+      "engine": "4JJ1",
+      "code": "P2149",
+      "flash": 159,
+      "source_id": "e4",
+      "pages": [
+        "1A-8"
+      ],
+      "triage_id": "injector",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e4:P2227",
+      "scope": "e4",
+      "engine": "4JJ1",
+      "code": "P2227",
+      "flash": 71,
+      "source_id": "e4",
+      "pages": [
+        "1A-8"
+      ],
+      "triage_id": "baro",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e4:P2228",
+      "scope": "e4",
+      "engine": "4JJ1",
+      "code": "P2228",
+      "flash": 71,
+      "source_id": "e4",
+      "pages": [
+        "1A-8"
+      ],
+      "triage_id": "baro",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e4:P2229",
+      "scope": "e4",
+      "engine": "4JJ1",
+      "code": "P2229",
+      "flash": 71,
+      "source_id": "e4",
+      "pages": [
+        "1A-8"
+      ],
+      "triage_id": "baro",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e4:P242F",
+      "scope": "e4",
+      "engine": "4JJ1",
+      "code": "P242F",
+      "flash": 131,
+      "source_id": "e4",
+      "pages": [
+        "1A-8"
+      ],
+      "triage_id": "dpd",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e4:P2452",
+      "scope": "e4",
+      "engine": "4JJ1",
+      "code": "P2452",
+      "flash": 142,
+      "source_id": "e4",
+      "pages": [
+        "1A-8"
+      ],
+      "triage_id": "dpd",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e4:P2453",
+      "scope": "e4",
+      "engine": "4JJ1",
+      "code": "P2453",
+      "flash": 141,
+      "source_id": "e4",
+      "pages": [
+        "1A-8"
+      ],
+      "triage_id": "dpd",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e4:P2454",
+      "scope": "e4",
+      "engine": "4JJ1",
+      "code": "P2454",
+      "flash": 47,
+      "source_id": "e4",
+      "pages": [
+        "1A-8"
+      ],
+      "triage_id": "dpd",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e4:P2455",
+      "scope": "e4",
+      "engine": "4JJ1",
+      "code": "P2455",
+      "flash": 47,
+      "source_id": "e4",
+      "pages": [
+        "1A-8"
+      ],
+      "triage_id": "dpd",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e4:P2456",
+      "scope": "e4",
+      "engine": "4JJ1",
+      "code": "P2456",
+      "flash": 47,
+      "source_id": "e4",
+      "pages": [
+        "1A-8"
+      ],
+      "triage_id": "dpd",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e4:P2458",
+      "scope": "e4",
+      "engine": "4JJ1",
+      "code": "P2458",
+      "flash": 139,
+      "source_id": "e4",
+      "pages": [
+        "1A-8"
+      ],
+      "triage_id": "dpd",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e4:P2527",
+      "scope": "e4",
+      "engine": "4JJ1",
+      "code": "P2527",
+      "flash": 233,
+      "source_id": "e4",
+      "pages": [
+        "1A-8"
+      ],
+      "triage_id": "boost",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e4:P2528",
+      "scope": "e4",
+      "engine": "4JJ1",
+      "code": "P2528",
+      "flash": 233,
+      "source_id": "e4",
+      "pages": [
+        "1A-8"
+      ],
+      "triage_id": "boost",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e4:P253A",
+      "scope": "e4",
+      "engine": "4JJ1",
+      "code": "P253A",
+      "flash": 28,
+      "source_id": "e4",
+      "pages": [
+        "1A-8"
+      ],
+      "triage_id": "pto",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e4:P256A",
+      "scope": "e4",
+      "engine": "4JJ1",
+      "code": "P256A",
+      "flash": 31,
+      "source_id": "e4",
+      "pages": [
+        "1A-8"
+      ],
+      "triage_id": "pto",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e4:U0073",
+      "scope": "e4",
+      "engine": "4JJ1",
+      "code": "U0073",
+      "flash": 84,
+      "source_id": "e4",
+      "pages": [
+        "1A-8"
+      ],
+      "triage_id": "network",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e4:U0101",
+      "scope": "e4",
+      "engine": "4JJ1",
+      "code": "U0101",
+      "flash": 85,
+      "source_id": "e4",
+      "pages": [
+        "1A-8"
+      ],
+      "triage_id": "network",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e4:U0167",
+      "scope": "e4",
+      "engine": "4JJ1",
+      "code": "U0167",
+      "flash": 177,
+      "source_id": "e4",
+      "pages": [
+        "1A-8"
+      ],
+      "triage_id": "immobilizer",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e5:P0016",
+      "scope": "e5",
+      "engine": "4JJ1",
+      "code": "P0016",
+      "flash": 16,
+      "source_id": "e5",
+      "pages": [
+        "1A-6"
+      ],
+      "triage_id": "sync",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e5:P0045",
+      "scope": "e5",
+      "engine": "4JJ1",
+      "code": "P0045",
+      "flash": 33,
+      "source_id": "e5",
+      "pages": [
+        "1A-6"
+      ],
+      "triage_id": "boost",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e5:P0079",
+      "scope": "e5",
+      "engine": "4JJ1",
+      "code": "P0079",
+      "flash": 38,
+      "source_id": "e5",
+      "pages": [
+        "1A-6"
+      ],
+      "triage_id": "exhaust",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e5:P0080",
+      "scope": "e5",
+      "engine": "4JJ1",
+      "code": "P0080",
+      "flash": 38,
+      "source_id": "e5",
+      "pages": [
+        "1A-6"
+      ],
+      "triage_id": "exhaust",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e5:P0087",
+      "scope": "e5",
+      "engine": "4JJ1",
+      "code": "P0087",
+      "flash": 225,
+      "source_id": "e5",
+      "pages": [
+        "1A-6"
+      ],
+      "triage_id": "rail",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e5:P0088",
+      "scope": "e5",
+      "engine": "4JJ1",
+      "code": "P0088",
+      "flash": 118,
+      "source_id": "e5",
+      "pages": [
+        "1A-6"
+      ],
+      "triage_id": "rail",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e5:P0089",
+      "scope": "e5",
+      "engine": "4JJ1",
+      "code": "P0089",
+      "flash": 151,
+      "source_id": "e5",
+      "pages": [
+        "1A-6"
+      ],
+      "triage_id": "rail",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e5:P0091",
+      "scope": "e5",
+      "engine": "4JJ1",
+      "code": "P0091",
+      "flash": 247,
+      "source_id": "e5",
+      "pages": [
+        "1A-6"
+      ],
+      "triage_id": "rail",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e5:P0092",
+      "scope": "e5",
+      "engine": "4JJ1",
+      "code": "P0092",
+      "flash": 247,
+      "source_id": "e5",
+      "pages": [
+        "1A-6"
+      ],
+      "triage_id": "rail",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e5:P0093",
+      "scope": "e5",
+      "engine": "4JJ1",
+      "code": "P0093",
+      "flash": 227,
+      "source_id": "e5",
+      "pages": [
+        "1A-6"
+      ],
+      "triage_id": "rail",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e5:P0101",
+      "scope": "e5",
+      "engine": "4JJ1",
+      "code": "P0101",
+      "flash": 92,
+      "source_id": "e5",
+      "pages": [
+        "1A-6"
+      ],
+      "triage_id": "maf",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e5:P0102",
+      "scope": "e5",
+      "engine": "4JJ1",
+      "code": "P0102",
+      "flash": 91,
+      "source_id": "e5",
+      "pages": [
+        "1A-6"
+      ],
+      "triage_id": "maf",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e5:P0103",
+      "scope": "e5",
+      "engine": "4JJ1",
+      "code": "P0103",
+      "flash": 91,
+      "source_id": "e5",
+      "pages": [
+        "1A-6"
+      ],
+      "triage_id": "maf",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e5:P0112",
+      "scope": "e5",
+      "engine": "4JJ1",
+      "code": "P0112",
+      "flash": 22,
+      "source_id": "e5",
+      "pages": [
+        "1A-6"
+      ],
+      "triage_id": "temperature",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e5:P0113",
+      "scope": "e5",
+      "engine": "4JJ1",
+      "code": "P0113",
+      "flash": 22,
+      "source_id": "e5",
+      "pages": [
+        "1A-6"
+      ],
+      "triage_id": "temperature",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e5:P0116",
+      "scope": "e5",
+      "engine": "4JJ1",
+      "code": "P0116",
+      "flash": 23,
+      "source_id": "e5",
+      "pages": [
+        "1A-6"
+      ],
+      "triage_id": "temperature",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e5:P0117",
+      "scope": "e5",
+      "engine": "4JJ1",
+      "code": "P0117",
+      "flash": 23,
+      "source_id": "e5",
+      "pages": [
+        "1A-6"
+      ],
+      "triage_id": "temperature",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e5:P0118",
+      "scope": "e5",
+      "engine": "4JJ1",
+      "code": "P0118",
+      "flash": 23,
+      "source_id": "e5",
+      "pages": [
+        "1A-6"
+      ],
+      "triage_id": "temperature",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e5:P0122",
+      "scope": "e5",
+      "engine": "4JJ1",
+      "code": "P0122",
+      "flash": 43,
+      "source_id": "e5",
+      "pages": [
+        "1A-6"
+      ],
+      "triage_id": "throttle",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e5:P0123",
+      "scope": "e5",
+      "engine": "4JJ1",
+      "code": "P0123",
+      "flash": 43,
+      "source_id": "e5",
+      "pages": [
+        "1A-6"
+      ],
+      "triage_id": "throttle",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e5:P0182",
+      "scope": "e5",
+      "engine": "4JJ1",
+      "code": "P0182",
+      "flash": 211,
+      "source_id": "e5",
+      "pages": [
+        "1A-6"
+      ],
+      "triage_id": "temperature",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e5:P0183",
+      "scope": "e5",
+      "engine": "4JJ1",
+      "code": "P0183",
+      "flash": 211,
+      "source_id": "e5",
+      "pages": [
+        "1A-6"
+      ],
+      "triage_id": "temperature",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e5:P0192",
+      "scope": "e5",
+      "engine": "4JJ1",
+      "code": "P0192",
+      "flash": 245,
+      "source_id": "e5",
+      "pages": [
+        "1A-6"
+      ],
+      "triage_id": "rail_sensor",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e5:P0193",
+      "scope": "e5",
+      "engine": "4JJ1",
+      "code": "P0193",
+      "flash": 245,
+      "source_id": "e5",
+      "pages": [
+        "1A-6"
+      ],
+      "triage_id": "rail_sensor",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e5:P0201",
+      "scope": "e5",
+      "engine": "4JJ1",
+      "code": "P0201",
+      "flash": 271,
+      "source_id": "e5",
+      "pages": [
+        "1A-6"
+      ],
+      "triage_id": "injector",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e5:P0202",
+      "scope": "e5",
+      "engine": "4JJ1",
+      "code": "P0202",
+      "flash": 272,
+      "source_id": "e5",
+      "pages": [
+        "1A-6"
+      ],
+      "triage_id": "injector",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e5:P0203",
+      "scope": "e5",
+      "engine": "4JJ1",
+      "code": "P0203",
+      "flash": 273,
+      "source_id": "e5",
+      "pages": [
+        "1A-6"
+      ],
+      "triage_id": "injector",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e5:P0204",
+      "scope": "e5",
+      "engine": "4JJ1",
+      "code": "P0204",
+      "flash": 274,
+      "source_id": "e5",
+      "pages": [
+        "1A-6"
+      ],
+      "triage_id": "injector",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e5:P0217",
+      "scope": "e5",
+      "engine": "4JJ1",
+      "code": "P0217",
+      "flash": 542,
+      "source_id": "e5",
+      "pages": [
+        "1A-6"
+      ],
+      "triage_id": "event",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e5:P0219",
+      "scope": "e5",
+      "engine": "4JJ1",
+      "code": "P0219",
+      "flash": 543,
+      "source_id": "e5",
+      "pages": [
+        "1A-6"
+      ],
+      "triage_id": "event",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e5:P0234",
+      "scope": "e5",
+      "engine": "4JJ1",
+      "code": "P0234",
+      "flash": 42,
+      "source_id": "e5",
+      "pages": [
+        "1A-6"
+      ],
+      "triage_id": "boost",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e5:P0237",
+      "scope": "e5",
+      "engine": "4JJ1",
+      "code": "P0237",
+      "flash": 32,
+      "source_id": "e5",
+      "pages": [
+        "1A-6"
+      ],
+      "triage_id": "boost",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e5:P0238",
+      "scope": "e5",
+      "engine": "4JJ1",
+      "code": "P0238",
+      "flash": 32,
+      "source_id": "e5",
+      "pages": [
+        "1A-6"
+      ],
+      "triage_id": "boost",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e5:P0299",
+      "scope": "e5",
+      "engine": "4JJ1",
+      "code": "P0299",
+      "flash": 65,
+      "source_id": "e5",
+      "pages": [
+        "1A-6"
+      ],
+      "triage_id": "boost",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e5:P0335",
+      "scope": "e5",
+      "engine": "4JJ1",
+      "code": "P0335",
+      "flash": 15,
+      "source_id": "e5",
+      "pages": [
+        "1A-6"
+      ],
+      "triage_id": "sync",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e5:P0336",
+      "scope": "e5",
+      "engine": "4JJ1",
+      "code": "P0336",
+      "flash": 15,
+      "source_id": "e5",
+      "pages": [
+        "1A-6"
+      ],
+      "triage_id": "sync",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e5:P0340",
+      "scope": "e5",
+      "engine": "4JJ1",
+      "code": "P0340",
+      "flash": 14,
+      "source_id": "e5",
+      "pages": [
+        "1A-6"
+      ],
+      "triage_id": "sync",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e5:P0341",
+      "scope": "e5",
+      "engine": "4JJ1",
+      "code": "P0341",
+      "flash": 14,
+      "source_id": "e5",
+      "pages": [
+        "1A-7"
+      ],
+      "triage_id": "sync",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e5:P0380",
+      "scope": "e5",
+      "engine": "4JJ1",
+      "code": "P0380",
+      "flash": 66,
+      "source_id": "e5",
+      "pages": [
+        "1A-7"
+      ],
+      "triage_id": "glow",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e5:P0381",
+      "scope": "e5",
+      "engine": "4JJ1",
+      "code": "P0381",
+      "flash": 67,
+      "source_id": "e5",
+      "pages": [
+        "1A-7"
+      ],
+      "triage_id": "glow",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e5:P0401",
+      "scope": "e5",
+      "engine": "4JJ1",
+      "code": "P0401",
+      "flash": 93,
+      "source_id": "e5",
+      "pages": [
+        "1A-7"
+      ],
+      "triage_id": "egr",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e5:P0404",
+      "scope": "e5",
+      "engine": "4JJ1",
+      "code": "P0404",
+      "flash": 45,
+      "source_id": "e5",
+      "pages": [
+        "1A-7"
+      ],
+      "triage_id": "egr",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e5:P0409",
+      "scope": "e5",
+      "engine": "4JJ1",
+      "code": "P0409",
+      "flash": 44,
+      "source_id": "e5",
+      "pages": [
+        "1A-7"
+      ],
+      "triage_id": "egr",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e5:P0426",
+      "scope": "e5",
+      "engine": "4JJ1",
+      "code": "P0426",
+      "flash": 143,
+      "source_id": "e5",
+      "pages": [
+        "1A-7"
+      ],
+      "triage_id": "egt",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e5:P0427",
+      "scope": "e5",
+      "engine": "4JJ1",
+      "code": "P0427",
+      "flash": 48,
+      "source_id": "e5",
+      "pages": [
+        "1A-7"
+      ],
+      "triage_id": "egt",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e5:P0428",
+      "scope": "e5",
+      "engine": "4JJ1",
+      "code": "P0428",
+      "flash": 48,
+      "source_id": "e5",
+      "pages": [
+        "1A-7"
+      ],
+      "triage_id": "egt",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e5:P042B",
+      "scope": "e5",
+      "engine": "4JJ1",
+      "code": "P042B",
+      "flash": 145,
+      "source_id": "e5",
+      "pages": [
+        "1A-7"
+      ],
+      "triage_id": "egt",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e5:P042C",
+      "scope": "e5",
+      "engine": "4JJ1",
+      "code": "P042C",
+      "flash": 49,
+      "source_id": "e5",
+      "pages": [
+        "1A-7"
+      ],
+      "triage_id": "egt",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e5:P042D",
+      "scope": "e5",
+      "engine": "4JJ1",
+      "code": "P042D",
+      "flash": 49,
+      "source_id": "e5",
+      "pages": [
+        "1A-7"
+      ],
+      "triage_id": "egt",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e5:P0477",
+      "scope": "e5",
+      "engine": "4JJ1",
+      "code": "P0477",
+      "flash": 46,
+      "source_id": "e5",
+      "pages": [
+        "1A-7"
+      ],
+      "triage_id": "exhaust",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e5:P0478",
+      "scope": "e5",
+      "engine": "4JJ1",
+      "code": "P0478",
+      "flash": 46,
+      "source_id": "e5",
+      "pages": [
+        "1A-7"
+      ],
+      "triage_id": "exhaust",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e5:P0500",
+      "scope": "e5",
+      "engine": "4JJ1",
+      "code": "P0500",
+      "flash": 25,
+      "source_id": "e5",
+      "pages": [
+        "1A-7"
+      ],
+      "triage_id": "speed",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e5:P0502",
+      "scope": "e5",
+      "engine": "4JJ1",
+      "code": "P0502",
+      "flash": 25,
+      "source_id": "e5",
+      "pages": [
+        "1A-7"
+      ],
+      "triage_id": "speed",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e5:P0503",
+      "scope": "e5",
+      "engine": "4JJ1",
+      "code": "P0503",
+      "flash": 25,
+      "source_id": "e5",
+      "pages": [
+        "1A-7"
+      ],
+      "triage_id": "speed",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e5:P0560",
+      "scope": "e5",
+      "engine": "4JJ1",
+      "code": "P0560",
+      "flash": 155,
+      "source_id": "e5",
+      "pages": [
+        "1A-7"
+      ],
+      "triage_id": "supply",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e5:P0563",
+      "scope": "e5",
+      "engine": "4JJ1",
+      "code": "P0563",
+      "flash": 35,
+      "source_id": "e5",
+      "pages": [
+        "1A-7"
+      ],
+      "triage_id": "supply",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e5:P0601",
+      "scope": "e5",
+      "engine": "4JJ1",
+      "code": "P0601",
+      "flash": 53,
+      "source_id": "e5",
+      "pages": [
+        "1A-7"
+      ],
+      "triage_id": "ecu",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e5:P0602",
+      "scope": "e5",
+      "engine": "4JJ1",
+      "code": "P0602",
+      "flash": 154,
+      "source_id": "e5",
+      "pages": [
+        "1A-7"
+      ],
+      "triage_id": "ecu",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e5:P0604",
+      "scope": "e5",
+      "engine": "4JJ1",
+      "code": "P0604",
+      "flash": 153,
+      "source_id": "e5",
+      "pages": [
+        "1A-7"
+      ],
+      "triage_id": "ecu",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e5:P0606",
+      "scope": "e5",
+      "engine": "4JJ1",
+      "code": "P0606",
+      "flash": 51,
+      "source_id": "e5",
+      "pages": [
+        "1A-7"
+      ],
+      "triage_id": "ecu",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e5:P060B",
+      "scope": "e5",
+      "engine": "4JJ1",
+      "code": "P060B",
+      "flash": 36,
+      "source_id": "e5",
+      "pages": [
+        "1A-7"
+      ],
+      "triage_id": "ecu",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e5:P0633",
+      "scope": "e5",
+      "engine": "4JJ1",
+      "code": "P0633",
+      "flash": 176,
+      "source_id": "e5",
+      "pages": [
+        "1A-7"
+      ],
+      "triage_id": "immobilizer",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e5:P0638",
+      "scope": "e5",
+      "engine": "4JJ1",
+      "code": "P0638",
+      "flash": 61,
+      "source_id": "e5",
+      "pages": [
+        "1A-7"
+      ],
+      "triage_id": "throttle",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e5:P0641",
+      "scope": "e5",
+      "engine": "4JJ1",
+      "code": "P0641",
+      "flash": 55,
+      "source_id": "e5",
+      "pages": [
+        "1A-7"
+      ],
+      "triage_id": "supply",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e5:P0650",
+      "scope": "e5",
+      "engine": "4JJ1",
+      "code": "P0650",
+      "flash": 77,
+      "source_id": "e5",
+      "pages": [
+        "1A-7"
+      ],
+      "triage_id": "lamps",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e5:P0651",
+      "scope": "e5",
+      "engine": "4JJ1",
+      "code": "P0651",
+      "flash": 56,
+      "source_id": "e5",
+      "pages": [
+        "1A-7"
+      ],
+      "triage_id": "supply",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e5:P0685",
+      "scope": "e5",
+      "engine": "4JJ1",
+      "code": "P0685",
+      "flash": 416,
+      "source_id": "e5",
+      "pages": [
+        "1A-7"
+      ],
+      "triage_id": "supply",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e5:P0687",
+      "scope": "e5",
+      "engine": "4JJ1",
+      "code": "P0687",
+      "flash": 416,
+      "source_id": "e5",
+      "pages": [
+        "1A-7"
+      ],
+      "triage_id": "supply",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e5:P0697",
+      "scope": "e5",
+      "engine": "4JJ1",
+      "code": "P0697",
+      "flash": 57,
+      "source_id": "e5",
+      "pages": [
+        "1A-7"
+      ],
+      "triage_id": "supply",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e5:P0700",
+      "scope": "e5",
+      "engine": "4JJ1",
+      "code": "P0700",
+      "flash": 185,
+      "source_id": "e5",
+      "pages": [
+        "1A-7"
+      ],
+      "triage_id": "network",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e5:P1093",
+      "scope": "e5",
+      "engine": "4JJ1",
+      "code": "P1093",
+      "flash": 227,
+      "source_id": "e5",
+      "pages": [
+        "1A-7"
+      ],
+      "triage_id": "rail",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e5:P1261",
+      "scope": "e5",
+      "engine": "4JJ1",
+      "code": "P1261",
+      "flash": 34,
+      "source_id": "e5",
+      "pages": [
+        "1A-7"
+      ],
+      "triage_id": "injector",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e5:P1262",
+      "scope": "e5",
+      "engine": "4JJ1",
+      "code": "P1262",
+      "flash": 34,
+      "source_id": "e5",
+      "pages": [
+        "1A-7"
+      ],
+      "triage_id": "injector",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e5:P1404",
+      "scope": "e5",
+      "engine": "4JJ1",
+      "code": "P1404",
+      "flash": 45,
+      "source_id": "e5",
+      "pages": [
+        "1A-7"
+      ],
+      "triage_id": "egr",
+      "publish": false,
+      "status": "hold_for_disambiguation"
+    },
+    {
+      "id": "isuzu:4jj1:e5:P1455",
+      "scope": "e5",
+      "engine": "4JJ1",
+      "code": "P1455",
+      "flash": 132,
+      "source_id": "e5",
+      "pages": [
+        "1A-7"
+      ],
+      "triage_id": "dpd",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e5:P1471",
+      "scope": "e5",
+      "engine": "4JJ1",
+      "code": "P1471",
+      "flash": 149,
+      "source_id": "e5",
+      "pages": [
+        "1A-8"
+      ],
+      "triage_id": "dpd",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e5:P161B",
+      "scope": "e5",
+      "engine": "4JJ1",
+      "code": "P161B",
+      "flash": 179,
+      "source_id": "e5",
+      "pages": [
+        "1A-8"
+      ],
+      "triage_id": "immobilizer",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e5:P1621",
+      "scope": "e5",
+      "engine": "4JJ1",
+      "code": "P1621",
+      "flash": 54,
+      "source_id": "e5",
+      "pages": [
+        "1A-8"
+      ],
+      "triage_id": "ecu",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e5:P1664",
+      "scope": "e5",
+      "engine": "4JJ1",
+      "code": "P1664",
+      "flash": 76,
+      "source_id": "e5",
+      "pages": [
+        "1A-8"
+      ],
+      "triage_id": "lamps",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e5:P1669",
+      "scope": "e5",
+      "engine": "4JJ1",
+      "code": "P1669",
+      "flash": 75,
+      "source_id": "e5",
+      "pages": [
+        "1A-8"
+      ],
+      "triage_id": "lamps",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e5:P2002",
+      "scope": "e5",
+      "engine": "4JJ1",
+      "code": "P2002",
+      "flash": 127,
+      "source_id": "e5",
+      "pages": [
+        "1A-8"
+      ],
+      "triage_id": "dpd",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e5:P2122",
+      "scope": "e5",
+      "engine": "4JJ1",
+      "code": "P2122",
+      "flash": 121,
+      "source_id": "e5",
+      "pages": [
+        "1A-8"
+      ],
+      "triage_id": "pedal",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e5:P2123",
+      "scope": "e5",
+      "engine": "4JJ1",
+      "code": "P2123",
+      "flash": 121,
+      "source_id": "e5",
+      "pages": [
+        "1A-8"
+      ],
+      "triage_id": "pedal",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e5:P2127",
+      "scope": "e5",
+      "engine": "4JJ1",
+      "code": "P2127",
+      "flash": 122,
+      "source_id": "e5",
+      "pages": [
+        "1A-8"
+      ],
+      "triage_id": "pedal",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e5:P2128",
+      "scope": "e5",
+      "engine": "4JJ1",
+      "code": "P2128",
+      "flash": 122,
+      "source_id": "e5",
+      "pages": [
+        "1A-8"
+      ],
+      "triage_id": "pedal",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e5:P2138",
+      "scope": "e5",
+      "engine": "4JJ1",
+      "code": "P2138",
+      "flash": 124,
+      "source_id": "e5",
+      "pages": [
+        "1A-8"
+      ],
+      "triage_id": "pedal",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e5:P2146",
+      "scope": "e5",
+      "engine": "4JJ1",
+      "code": "P2146",
+      "flash": 158,
+      "source_id": "e5",
+      "pages": [
+        "1A-8"
+      ],
+      "triage_id": "injector",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e5:P2149",
+      "scope": "e5",
+      "engine": "4JJ1",
+      "code": "P2149",
+      "flash": 159,
+      "source_id": "e5",
+      "pages": [
+        "1A-8"
+      ],
+      "triage_id": "injector",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e5:P215A",
+      "scope": "e5",
+      "engine": "4JJ1",
+      "code": "P215A",
+      "flash": 25,
+      "source_id": "e5",
+      "pages": [
+        "1A-8"
+      ],
+      "triage_id": "speed",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e5:P2227",
+      "scope": "e5",
+      "engine": "4JJ1",
+      "code": "P2227",
+      "flash": 71,
+      "source_id": "e5",
+      "pages": [
+        "1A-8"
+      ],
+      "triage_id": "baro",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e5:P2228",
+      "scope": "e5",
+      "engine": "4JJ1",
+      "code": "P2228",
+      "flash": 71,
+      "source_id": "e5",
+      "pages": [
+        "1A-8"
+      ],
+      "triage_id": "baro",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e5:P2229",
+      "scope": "e5",
+      "engine": "4JJ1",
+      "code": "P2229",
+      "flash": 71,
+      "source_id": "e5",
+      "pages": [
+        "1A-8"
+      ],
+      "triage_id": "baro",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e5:P242F",
+      "scope": "e5",
+      "engine": "4JJ1",
+      "code": "P242F",
+      "flash": 131,
+      "source_id": "e5",
+      "pages": [
+        "1A-8"
+      ],
+      "triage_id": "dpd",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e5:P2453",
+      "scope": "e5",
+      "engine": "4JJ1",
+      "code": "P2453",
+      "flash": 141,
+      "source_id": "e5",
+      "pages": [
+        "1A-8"
+      ],
+      "triage_id": "dpd",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e5:P2454",
+      "scope": "e5",
+      "engine": "4JJ1",
+      "code": "P2454",
+      "flash": 47,
+      "source_id": "e5",
+      "pages": [
+        "1A-8"
+      ],
+      "triage_id": "dpd",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e5:P2455",
+      "scope": "e5",
+      "engine": "4JJ1",
+      "code": "P2455",
+      "flash": 47,
+      "source_id": "e5",
+      "pages": [
+        "1A-8"
+      ],
+      "triage_id": "dpd",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e5:P2456",
+      "scope": "e5",
+      "engine": "4JJ1",
+      "code": "P2456",
+      "flash": 47,
+      "source_id": "e5",
+      "pages": [
+        "1A-8"
+      ],
+      "triage_id": "dpd",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e5:P2458",
+      "scope": "e5",
+      "engine": "4JJ1",
+      "code": "P2458",
+      "flash": 139,
+      "source_id": "e5",
+      "pages": [
+        "1A-8"
+      ],
+      "triage_id": "dpd",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e5:P2527",
+      "scope": "e5",
+      "engine": "4JJ1",
+      "code": "P2527",
+      "flash": 233,
+      "source_id": "e5",
+      "pages": [
+        "1A-8"
+      ],
+      "triage_id": "boost",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e5:P2528",
+      "scope": "e5",
+      "engine": "4JJ1",
+      "code": "P2528",
+      "flash": 233,
+      "source_id": "e5",
+      "pages": [
+        "1A-8"
+      ],
+      "triage_id": "boost",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e5:P253A",
+      "scope": "e5",
+      "engine": "4JJ1",
+      "code": "P253A",
+      "flash": 28,
+      "source_id": "e5",
+      "pages": [
+        "1A-8"
+      ],
+      "triage_id": "pto",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e5:P256A",
+      "scope": "e5",
+      "engine": "4JJ1",
+      "code": "P256A",
+      "flash": 31,
+      "source_id": "e5",
+      "pages": [
+        "1A-8"
+      ],
+      "triage_id": "pto",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e5:U0073",
+      "scope": "e5",
+      "engine": "4JJ1",
+      "code": "U0073",
+      "flash": 84,
+      "source_id": "e5",
+      "pages": [
+        "1A-8"
+      ],
+      "triage_id": "network",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e5:U0101",
+      "scope": "e5",
+      "engine": "4JJ1",
+      "code": "U0101",
+      "flash": 85,
+      "source_id": "e5",
+      "pages": [
+        "1A-8"
+      ],
+      "triage_id": "network",
+      "publish": false,
+      "status": "source_pointer_only"
+    },
+    {
+      "id": "isuzu:4jj1:e5:U0167",
+      "scope": "e5",
+      "engine": "4JJ1",
+      "code": "U0167",
+      "flash": 177,
+      "source_id": "e5",
+      "pages": [
+        "1A-8"
+      ],
+      "triage_id": "immobilizer",
+      "publish": false,
+      "status": "source_pointer_only"
+    }
+  ],
+  "holds": [
+    {
+      "scope": "e4",
+      "code": "P0088",
+      "reason": "Две стадии, один flash; не выбирать стадию без подстатуса."
+    },
+    {
+      "scope": "e4",
+      "code": "P1404",
+      "reason": "Две строки на разных страницах; уточнить условие."
+    },
+    {
+      "scope": "e5",
+      "code": "P1404",
+      "reason": "Различаются закрытое и обученное положение."
+    }
+  ],
+  "crosswalk": {
+    "shared": [
+      "P0016",
+      "P0045",
+      "P0079",
+      "P0080",
+      "P0087",
+      "P0088",
+      "P0089",
+      "P0091",
+      "P0092",
+      "P0093",
+      "P0101",
+      "P0102",
+      "P0103",
+      "P0112",
+      "P0113",
+      "P0116",
+      "P0117",
+      "P0118",
+      "P0122",
+      "P0123",
+      "P0182",
+      "P0183",
+      "P0192",
+      "P0193",
+      "P0201",
+      "P0202",
+      "P0203",
+      "P0204",
+      "P0217",
+      "P0219",
+      "P0234",
+      "P0299",
+      "P0335",
+      "P0336",
+      "P0340",
+      "P0341",
+      "P0380",
+      "P0381",
+      "P0401",
+      "P0404",
+      "P0409",
+      "P0426",
+      "P0427",
+      "P0428",
+      "P042B",
+      "P042C",
+      "P042D",
+      "P0477",
+      "P0478",
+      "P0500",
+      "P0502",
+      "P0503",
+      "P0560",
+      "P0563",
+      "P0601",
+      "P0602",
+      "P0604",
+      "P0606",
+      "P060B",
+      "P0633",
+      "P0638",
+      "P0641",
+      "P0650",
+      "P0651",
+      "P0685",
+      "P0687",
+      "P0697",
+      "P1093",
+      "P1261",
+      "P1262",
+      "P1404",
+      "P1455",
+      "P1471",
+      "P161B",
+      "P1621",
+      "P1664",
+      "P1669",
+      "P2122",
+      "P2123",
+      "P2127",
+      "P2128",
+      "P2138",
+      "P2146",
+      "P2149",
+      "P2227",
+      "P2228",
+      "P2229",
+      "P242F",
+      "P2453",
+      "P2454",
+      "P2455",
+      "P2456",
+      "P2458",
+      "P2527",
+      "P2528",
+      "P253A",
+      "P256A",
+      "U0073",
+      "U0101",
+      "U0167"
+    ],
+    "e4_only_in_reviewed_table": [
+      "P0107",
+      "P0108",
+      "P2452"
+    ],
+    "e5_only_in_reviewed_table": [
+      "P0237",
+      "P0238",
+      "P0700",
+      "P2002",
+      "P215A"
+    ],
+    "same_flash_ambiguous": [
+      {
+        "scope": "e4",
+        "flash": 38,
+        "codes": [
+          "P0079",
+          "P0080"
+        ]
+      },
+      {
+        "scope": "e4",
+        "flash": 247,
+        "codes": [
+          "P0091",
+          "P0092"
+        ]
+      },
+      {
+        "scope": "e4",
+        "flash": 227,
+        "codes": [
+          "P0093",
+          "P1093"
+        ]
+      },
+      {
+        "scope": "e4",
+        "flash": 91,
+        "codes": [
+          "P0102",
+          "P0103"
+        ]
+      },
+      {
+        "scope": "e4",
+        "flash": 32,
+        "codes": [
+          "P0107",
+          "P0108"
+        ]
+      },
+      {
+        "scope": "e4",
+        "flash": 22,
+        "codes": [
+          "P0112",
+          "P0113"
+        ]
+      },
+      {
+        "scope": "e4",
+        "flash": 23,
+        "codes": [
+          "P0116",
+          "P0117",
+          "P0118"
+        ]
+      },
+      {
+        "scope": "e4",
+        "flash": 43,
+        "codes": [
+          "P0122",
+          "P0123"
+        ]
+      },
+      {
+        "scope": "e4",
+        "flash": 211,
+        "codes": [
+          "P0182",
+          "P0183"
+        ]
+      },
+      {
+        "scope": "e4",
+        "flash": 245,
+        "codes": [
+          "P0192",
+          "P0193"
+        ]
+      },
+      {
+        "scope": "e4",
+        "flash": 15,
+        "codes": [
+          "P0335",
+          "P0336"
+        ]
+      },
+      {
+        "scope": "e4",
+        "flash": 14,
+        "codes": [
+          "P0340",
+          "P0341"
+        ]
+      },
+      {
+        "scope": "e4",
+        "flash": 45,
+        "codes": [
+          "P0404",
+          "P1404"
+        ]
+      },
+      {
+        "scope": "e4",
+        "flash": 48,
+        "codes": [
+          "P0427",
+          "P0428"
+        ]
+      },
+      {
+        "scope": "e4",
+        "flash": 49,
+        "codes": [
+          "P042C",
+          "P042D"
+        ]
+      },
+      {
+        "scope": "e4",
+        "flash": 46,
+        "codes": [
+          "P0477",
+          "P0478"
+        ]
+      },
+      {
+        "scope": "e4",
+        "flash": 25,
+        "codes": [
+          "P0500",
+          "P0502",
+          "P0503"
+        ]
+      },
+      {
+        "scope": "e4",
+        "flash": 416,
+        "codes": [
+          "P0685",
+          "P0687"
+        ]
+      },
+      {
+        "scope": "e4",
+        "flash": 34,
+        "codes": [
+          "P1261",
+          "P1262"
+        ]
+      },
+      {
+        "scope": "e4",
+        "flash": 121,
+        "codes": [
+          "P2122",
+          "P2123"
+        ]
+      },
+      {
+        "scope": "e4",
+        "flash": 122,
+        "codes": [
+          "P2127",
+          "P2128"
+        ]
+      },
+      {
+        "scope": "e4",
+        "flash": 71,
+        "codes": [
+          "P2227",
+          "P2228",
+          "P2229"
+        ]
+      },
+      {
+        "scope": "e4",
+        "flash": 47,
+        "codes": [
+          "P2454",
+          "P2455",
+          "P2456"
+        ]
+      },
+      {
+        "scope": "e4",
+        "flash": 233,
+        "codes": [
+          "P2527",
+          "P2528"
+        ]
+      },
+      {
+        "scope": "e5",
+        "flash": 38,
+        "codes": [
+          "P0079",
+          "P0080"
+        ]
+      },
+      {
+        "scope": "e5",
+        "flash": 247,
+        "codes": [
+          "P0091",
+          "P0092"
+        ]
+      },
+      {
+        "scope": "e5",
+        "flash": 227,
+        "codes": [
+          "P0093",
+          "P1093"
+        ]
+      },
+      {
+        "scope": "e5",
+        "flash": 91,
+        "codes": [
+          "P0102",
+          "P0103"
+        ]
+      },
+      {
+        "scope": "e5",
+        "flash": 22,
+        "codes": [
+          "P0112",
+          "P0113"
+        ]
+      },
+      {
+        "scope": "e5",
+        "flash": 23,
+        "codes": [
+          "P0116",
+          "P0117",
+          "P0118"
+        ]
+      },
+      {
+        "scope": "e5",
+        "flash": 43,
+        "codes": [
+          "P0122",
+          "P0123"
+        ]
+      },
+      {
+        "scope": "e5",
+        "flash": 211,
+        "codes": [
+          "P0182",
+          "P0183"
+        ]
+      },
+      {
+        "scope": "e5",
+        "flash": 245,
+        "codes": [
+          "P0192",
+          "P0193"
+        ]
+      },
+      {
+        "scope": "e5",
+        "flash": 32,
+        "codes": [
+          "P0237",
+          "P0238"
+        ]
+      },
+      {
+        "scope": "e5",
+        "flash": 15,
+        "codes": [
+          "P0335",
+          "P0336"
+        ]
+      },
+      {
+        "scope": "e5",
+        "flash": 14,
+        "codes": [
+          "P0340",
+          "P0341"
+        ]
+      },
+      {
+        "scope": "e5",
+        "flash": 45,
+        "codes": [
+          "P0404",
+          "P1404"
+        ]
+      },
+      {
+        "scope": "e5",
+        "flash": 48,
+        "codes": [
+          "P0427",
+          "P0428"
+        ]
+      },
+      {
+        "scope": "e5",
+        "flash": 49,
+        "codes": [
+          "P042C",
+          "P042D"
+        ]
+      },
+      {
+        "scope": "e5",
+        "flash": 46,
+        "codes": [
+          "P0477",
+          "P0478"
+        ]
+      },
+      {
+        "scope": "e5",
+        "flash": 25,
+        "codes": [
+          "P0500",
+          "P0502",
+          "P0503",
+          "P215A"
+        ]
+      },
+      {
+        "scope": "e5",
+        "flash": 416,
+        "codes": [
+          "P0685",
+          "P0687"
+        ]
+      },
+      {
+        "scope": "e5",
+        "flash": 34,
+        "codes": [
+          "P1261",
+          "P1262"
+        ]
+      },
+      {
+        "scope": "e5",
+        "flash": 121,
+        "codes": [
+          "P2122",
+          "P2123"
+        ]
+      },
+      {
+        "scope": "e5",
+        "flash": 122,
+        "codes": [
+          "P2127",
+          "P2128"
+        ]
+      },
+      {
+        "scope": "e5",
+        "flash": 71,
+        "codes": [
+          "P2227",
+          "P2228",
+          "P2229"
+        ]
+      },
+      {
+        "scope": "e5",
+        "flash": 47,
+        "codes": [
+          "P2454",
+          "P2455",
+          "P2456"
+        ]
+      },
+      {
+        "scope": "e5",
+        "flash": 233,
+        "codes": [
+          "P2527",
+          "P2528"
+        ]
+      }
+    ]
+  },
+  "cards": [
+    {
+      "id": "sync",
+      "system": "Синхронизация",
+      "codes": [
+        "P0016",
+        "P0335",
+        "P0336",
+        "P0340",
+        "P0341"
+      ],
+      "first_check_ru": "При неудачном запуске проверить доступные обороты и статус синхронизации, разъёмы CKP/CMP; механическую фазировку проверять по руководству. Не считать P0016 автоматически отказом одного датчика.",
+      "publish": false,
+      "editorial": true
+    },
+    {
+      "id": "boost",
+      "system": "Наддув",
+      "codes": [
+        "P0045",
+        "P0107",
+        "P0108",
+        "P0234",
+        "P0237",
+        "P0238",
+        "P0299",
+        "P2527",
+        "P2528"
+      ],
+      "first_check_ru": "Сопоставить показания давления и атмосферного давления при остановленном моторе, осмотреть воздуховоды, вакуумную магистраль и жгут; различать абсолютное и избыточное давление.",
+      "publish": false,
+      "editorial": true
+    },
+    {
+      "id": "rail",
+      "system": "Common Rail — регулирование",
+      "codes": [
+        "P0087",
+        "P0088",
+        "P0089",
+        "P0091",
+        "P0092",
+        "P0093",
+        "P1093"
+      ],
+      "first_check_ru": "Сохранить параметры заданного и измеренного давления, проверить фильтрацию и внешние утечки без вскрытия магистрали высокого давления. При признаках утечки остановить двигатель.",
+      "publish": false,
+      "editorial": true
+    },
+    {
+      "id": "rail_sensor",
+      "system": "Датчик давления топлива",
+      "codes": [
+        "P0192",
+        "P0193"
+      ],
+      "first_check_ru": "Установить точную схему и опорное питание, оценить правдоподобие сигнала в параметрах сканера; не ослаблять топливные соединения.",
+      "publish": false,
+      "editorial": true
+    },
+    {
+      "id": "maf",
+      "system": "Расходомер воздуха",
+      "codes": [
+        "P0101",
+        "P0102",
+        "P0103"
+      ],
+      "first_check_ru": "Осмотреть воздухозабор, фильтр, уплотнения и жгут MAF. Проверять сигнал относительно его собственной массы только после идентификации выводов.",
+      "publish": false,
+      "editorial": true
+    },
+    {
+      "id": "temperature",
+      "system": "Температура воздуха, ОЖ и топлива",
+      "codes": [
+        "P0112",
+        "P0113",
+        "P0116",
+        "P0117",
+        "P0118",
+        "P0182",
+        "P0183"
+      ],
+      "first_check_ru": "До холодного запуска сопоставить температурные каналы; при несогласованности проверить разъёмы и сопротивление отключённого пассивного элемента по его таблице.",
+      "publish": false,
+      "editorial": true
+    },
+    {
+      "id": "throttle",
+      "system": "Дроссель",
+      "codes": [
+        "P0122",
+        "P0123",
+        "P0638"
+      ],
+      "first_check_ru": "При остановленном двигателе проверить контакты и доступное положение, не двигать механизм силой и не запускать адаптацию без OEM процедуры.",
+      "publish": false,
+      "editorial": true
+    },
+    {
+      "id": "injector",
+      "system": "Форсунки и драйверы",
+      "codes": [
+        "P0201",
+        "P0202",
+        "P0203",
+        "P0204",
+        "P1261",
+        "P1262",
+        "P2146",
+        "P2149"
+      ],
+      "first_check_ru": "Сопоставить отдельный цилиндр или группу с точным руководством; проверить жгут при выключенном зажигании по безопасной процедуре. Не подавать питание на драйвер.",
+      "publish": false,
+      "editorial": true
+    },
+    {
+      "id": "event",
+      "system": "Перегрев / превышение оборотов",
+      "codes": [
+        "P0217",
+        "P0219"
+      ],
+      "first_check_ru": "Оценить событие и freeze frame; при текущем перегреве, потере давления масла или необычном шуме остановить двигатель. Не воспроизводить аварийное состояние.",
+      "publish": false,
+      "editorial": true
+    },
+    {
+      "id": "glow",
+      "system": "Подогрев",
+      "codes": [
+        "P0380",
+        "P0381"
+      ],
+      "first_check_ru": "Проверить предохранители и соединения, установить тип свечей и напряжение системы. Не перемыкать силовые цепи.",
+      "publish": false,
+      "editorial": true
+    },
+    {
+      "id": "egr",
+      "system": "EGR",
+      "codes": [
+        "P0401",
+        "P0404",
+        "P0409",
+        "P1404"
+      ],
+      "first_check_ru": "После остывания проверить жгут, доступное фактическое положение и заданное значение; отдельно проверить механическое состояние по OEM. Не обходить экологическую систему.",
+      "publish": false,
+      "editorial": true
+    },
+    {
+      "id": "egt",
+      "system": "Температура выхлопа",
+      "codes": [
+        "P0426",
+        "P0427",
+        "P0428",
+        "P042B",
+        "P042C",
+        "P042D"
+      ],
+      "first_check_ru": "На полностью остывшем автомобиле сравнить каналы температуры, проверить обозначение датчика и прокладку проводки. Не применять таблицу сопротивления другого датчика.",
+      "publish": false,
+      "editorial": true
+    },
+    {
+      "id": "exhaust",
+      "system": "Клапаны выхлопа",
+      "codes": [
+        "P0079",
+        "P0080",
+        "P0477",
+        "P0478"
+      ],
+      "first_check_ru": "Проверить источник питания, жгут и тип установленного клапана после остывания. Не выполнять принудительные тесты без безопасной процедуры.",
+      "publish": false,
+      "editorial": true
+    },
+    {
+      "id": "speed",
+      "system": "Скорость",
+      "codes": [
+        "P0500",
+        "P0502",
+        "P0503",
+        "P215A"
+      ],
+      "first_check_ru": "Определить источник скорости (ABS или отдельный VSS), сохранить коды ABS/TCM; не проводить дорожный тест при неисправности тормозов.",
+      "publish": false,
+      "editorial": true
+    },
+    {
+      "id": "supply",
+      "system": "Питание, реле, опора",
+      "codes": [
+        "P0560",
+        "P0563",
+        "P0641",
+        "P0651",
+        "P0697",
+        "P0685",
+        "P0687"
+      ],
+      "first_check_ru": "Проверить аккумуляторы, массы, предохранители и общие цепи; сравнить параметры с точным руководством, не перемыкать реле.",
+      "publish": false,
+      "editorial": true
+    },
+    {
+      "id": "ecu",
+      "system": "Контроллер",
+      "codes": [
+        "P0601",
+        "P0602",
+        "P0604",
+        "P0606",
+        "P060B",
+        "P1621"
+      ],
+      "first_check_ru": "Сохранить идентификаторы ECM и данные питания, выяснить историю ремонта и программирования. Не перепрошивать ЭБУ только по одному коду.",
+      "publish": false,
+      "editorial": true
+    },
+    {
+      "id": "immobilizer",
+      "system": "Иммобилайзер",
+      "codes": [
+        "P0633",
+        "P161B",
+        "U0167"
+      ],
+      "first_check_ru": "Проверить штатные ключи, питание и доступность модулей, использовать авторизованную OEM процедуру; обход не предусмотрен.",
+      "publish": false,
+      "editorial": true
+    },
+    {
+      "id": "lamps",
+      "system": "Индикаторы",
+      "codes": [
+        "P0650",
+        "P1664",
+        "P1669"
+      ],
+      "first_check_ru": "Проверить работу штатной индикации, доступные ошибки панели и соединения. Не гасить контрольные лампы обходом цепи.",
+      "publish": false,
+      "editorial": true
+    },
+    {
+      "id": "dpd",
+      "system": "DPD/DPF",
+      "codes": [
+        "P1455",
+        "P1471",
+        "P2002",
+        "P242F",
+        "P2452",
+        "P2453",
+        "P2454",
+        "P2455",
+        "P2456",
+        "P2458"
+      ],
+      "first_check_ru": "Считать статус накопления, перепад давления и температурные каналы; после остывания осмотреть трубки датчика. Не инициировать прожиг при неустановленной причине или опасной загрузке.",
+      "publish": false,
+      "editorial": true
+    },
+    {
+      "id": "pedal",
+      "system": "Педаль газа",
+      "codes": [
+        "P2122",
+        "P2123",
+        "P2127",
+        "P2128",
+        "P2138"
+      ],
+      "first_check_ru": "На неподвижной машине сопоставить два канала APP и плавность изменения доступных показаний; проверить общую опору и жгут по схеме.",
+      "publish": false,
+      "editorial": true
+    },
+    {
+      "id": "baro",
+      "system": "Атмосферное давление",
+      "codes": [
+        "P2227",
+        "P2228",
+        "P2229"
+      ],
+      "first_check_ru": "Сравнить абсолютное давление с местным атмосферным с учётом высоты, не с приведённым к уровню моря; проверить цепь по OEM.",
+      "publish": false,
+      "editorial": true
+    },
+    {
+      "id": "pto",
+      "system": "PTO/регулятор холостого хода",
+      "codes": [
+        "P253A",
+        "P256A"
+      ],
+      "first_check_ru": "При обездвиженной машине подтвердить комплектацию и положение штатного переключателя; не включать оборудование дистанционно.",
+      "publish": false,
+      "editorial": true
+    },
+    {
+      "id": "network",
+      "system": "Связь ECM/TCM",
+      "codes": [
+        "U0073",
+        "U0101",
+        "P0700"
+      ],
+      "first_check_ru": "Сохранить список отвечающих блоков и ошибки TCM, проверить питание и фактическую сеть по схеме. Не назначать протокол и сопротивление шины по одному коду.",
+      "publish": false,
+      "editorial": true
+    }
+  ],
+  "model_refs": [
+    {
+      "model": "NLR",
+      "scope": "e5",
+      "engine": "4JJ1",
+      "source_id": "e5",
+      "page": "1A-16",
+      "evidence": "model label in component locator; not proof of Russian vehicle ECU fitment",
+      "publish": false
+    },
+    {
+      "model": "NMR",
+      "scope": "e5",
+      "engine": "4JJ1",
+      "source_id": "e5",
+      "page": "1A-16",
+      "evidence": "model label in component locator; not proof of Russian vehicle ECU fitment",
+      "publish": false
+    },
+    {
+      "model": "NNR",
+      "scope": "e5",
+      "engine": "4JJ1",
+      "source_id": "e5",
+      "page": "1A-16",
+      "evidence": "model label in component locator; not proof of Russian vehicle ECU fitment",
+      "publish": false
+    },
+    {
+      "model": "NPR",
+      "scope": "e5",
+      "engine": "4JJ1",
+      "source_id": "e5",
+      "page": "1A-16",
+      "evidence": "model label in component locator; not proof of Russian vehicle ECU fitment",
+      "publish": false
+    },
+    {
+      "model": "NLS",
+      "scope": "e5",
+      "engine": "4JJ1",
+      "source_id": "e5",
+      "page": "1A-17",
+      "evidence": "model label in component locator; not proof of Russian vehicle ECU fitment",
+      "publish": false
+    }
+  ],
+  "components": [
+    {
+      "component": "BARO",
+      "page": "1A-12",
+      "scope": "e5",
+      "source_id": "e5",
+      "publish": false,
+      "verification": "locator caption text only; position and pinout not visually verified"
+    },
+    {
+      "component": "APP",
+      "page": "1A-12",
+      "scope": "e5",
+      "source_id": "e5",
+      "publish": false,
+      "verification": "locator caption text only; position and pinout not visually verified"
+    },
+    {
+      "component": "injector_1",
+      "page": "1A-12",
+      "scope": "e5",
+      "source_id": "e5",
+      "publish": false,
+      "verification": "locator caption text only; position and pinout not visually verified"
+    },
+    {
+      "component": "injector_2",
+      "page": "1A-12",
+      "scope": "e5",
+      "source_id": "e5",
+      "publish": false,
+      "verification": "locator caption text only; position and pinout not visually verified"
+    },
+    {
+      "component": "injector_3",
+      "page": "1A-12",
+      "scope": "e5",
+      "source_id": "e5",
+      "publish": false,
+      "verification": "locator caption text only; position and pinout not visually verified"
+    },
+    {
+      "component": "injector_4",
+      "page": "1A-12",
+      "scope": "e5",
+      "source_id": "e5",
+      "publish": false,
+      "verification": "locator caption text only; position and pinout not visually verified"
+    },
+    {
+      "component": "EGR",
+      "page": "1A-12",
+      "scope": "e5",
+      "source_id": "e5",
+      "publish": false,
+      "verification": "locator caption text only; position and pinout not visually verified"
+    },
+    {
+      "component": "intake_throttle",
+      "page": "1A-12",
+      "scope": "e5",
+      "source_id": "e5",
+      "publish": false,
+      "verification": "locator caption text only; position and pinout not visually verified"
+    },
+    {
+      "component": "turbo_solenoid",
+      "page": "1A-12",
+      "scope": "e5",
+      "source_id": "e5",
+      "publish": false,
+      "verification": "locator caption text only; position and pinout not visually verified"
+    },
+    {
+      "component": "boost_sensor",
+      "page": "1A-12",
+      "scope": "e5",
+      "source_id": "e5",
+      "publish": false,
+      "verification": "locator caption text only; position and pinout not visually verified"
+    },
+    {
+      "component": "VNT_vacuum_sensor",
+      "page": "1A-13",
+      "scope": "e5",
+      "source_id": "e5",
+      "publish": false,
+      "verification": "locator caption text only; position and pinout not visually verified"
+    },
+    {
+      "component": "ECT",
+      "page": "1A-13",
+      "scope": "e5",
+      "source_id": "e5",
+      "publish": false,
+      "verification": "locator caption text only; position and pinout not visually verified"
+    },
+    {
+      "component": "CMP",
+      "page": "1A-13",
+      "scope": "e5",
+      "source_id": "e5",
+      "publish": false,
+      "verification": "locator caption text only; position and pinout not visually verified"
+    },
+    {
+      "component": "FRP_regulator",
+      "page": "1A-13",
+      "scope": "e5",
+      "source_id": "e5",
+      "publish": false,
+      "verification": "locator caption text only; position and pinout not visually verified"
+    },
+    {
+      "component": "FT",
+      "page": "1A-13",
+      "scope": "e5",
+      "source_id": "e5",
+      "publish": false,
+      "verification": "locator caption text only; position and pinout not visually verified"
+    },
+    {
+      "component": "pressure_limiter",
+      "page": "1A-13",
+      "scope": "e5",
+      "source_id": "e5",
+      "publish": false,
+      "verification": "locator caption text only; position and pinout not visually verified"
+    },
+    {
+      "component": "FRP_sensor",
+      "page": "1A-13",
+      "scope": "e5",
+      "source_id": "e5",
+      "publish": false,
+      "verification": "locator caption text only; position and pinout not visually verified"
+    },
+    {
+      "component": "oil_pressure_switch",
+      "page": "1A-13",
+      "scope": "e5",
+      "source_id": "e5",
+      "publish": false,
+      "verification": "locator caption text only; position and pinout not visually verified"
+    },
+    {
+      "component": "CKP",
+      "page": "1A-13",
+      "scope": "e5",
+      "source_id": "e5",
+      "publish": false,
+      "verification": "locator caption text only; position and pinout not visually verified"
+    },
+    {
+      "component": "oil_level_switch",
+      "page": "1A-13",
+      "scope": "e5",
+      "source_id": "e5",
+      "publish": false,
+      "verification": "locator caption text only; position and pinout not visually verified"
+    },
+    {
+      "component": "exhaust_brake_valve",
+      "page": "1A-14",
+      "scope": "e5",
+      "source_id": "e5",
+      "publish": false,
+      "verification": "locator caption text only; position and pinout not visually verified"
+    },
+    {
+      "component": "EGT_2",
+      "page": "1A-14",
+      "scope": "e5",
+      "source_id": "e5",
+      "publish": false,
+      "verification": "locator caption text only; position and pinout not visually verified"
+    },
+    {
+      "component": "EGT_1",
+      "page": "1A-14",
+      "scope": "e5",
+      "source_id": "e5",
+      "publish": false,
+      "verification": "locator caption text only; position and pinout not visually verified"
+    },
+    {
+      "component": "DPD_pressure",
+      "page": "1A-14",
+      "scope": "e5",
+      "source_id": "e5",
+      "publish": false,
+      "verification": "locator caption text only; position and pinout not visually verified"
+    },
+    {
+      "component": "exhaust_throttle",
+      "page": "1A-14",
+      "scope": "e5",
+      "source_id": "e5",
+      "publish": false,
+      "verification": "locator caption text only; position and pinout not visually verified"
+    },
+    {
+      "component": "DPD",
+      "page": "1A-14",
+      "scope": "e5",
+      "source_id": "e5",
+      "publish": false,
+      "verification": "locator caption text only; position and pinout not visually verified"
+    },
+    {
+      "component": "MAF_IAT",
+      "page": "1A-14",
+      "scope": "e5",
+      "source_id": "e5",
+      "publish": false,
+      "verification": "locator caption text only; position and pinout not visually verified"
+    },
+    {
+      "component": "VSS_without_ABS",
+      "page": "1A-15",
+      "scope": "e5",
+      "source_id": "e5",
+      "publish": false,
+      "verification": "locator caption text only; position and pinout not visually verified"
+    },
+    {
+      "component": "CAN_resistor_LHD_immobilizer",
+      "page": "1A-15",
+      "scope": "e5",
+      "source_id": "e5",
+      "publish": false,
+      "verification": "locator caption text only; position and pinout not visually verified"
+    },
+    {
+      "component": "CAN_resistor_RHD_immobilizer",
+      "page": "1A-15",
+      "scope": "e5",
+      "source_id": "e5",
+      "publish": false,
+      "verification": "locator caption text only; position and pinout not visually verified"
+    }
+  ],
+  "scope_rules": [
+    "No extrapolation between e4 and e5 tables. e4 is one document with multiple applicability columns; each row is document-level presence, not evidence for both emissions variants.",
+    "4JJ1 ECU is not the 4HK1 DENSO ECU in the 2007 ELF source. Never reuse that pinout or fault definitions on 4JJ1 by engine name alone.",
+    "Absence from a reviewed table is not proof of unsupported ECU behavior.",
+    "Flash code is not a unique identifier; require full DTC and exact ECU.",
+    "No Russian VIN/year fitment, numerical thresholds, pinouts, active commands or licensing established. Only text mirrors reviewed. Rights and canonical dedup required before import. #688 and #689 overlap each other, not included in this stage."
+  ]
+}
