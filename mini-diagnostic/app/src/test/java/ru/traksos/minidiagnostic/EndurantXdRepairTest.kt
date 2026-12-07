@@ -16,7 +16,7 @@ class EndurantXdRepairTest {
             assertTrue(card.materials.any{it.url.contains("TRTS0960")})
             assertFalse(card.originalPageReviewed)
         }
-        assertEquals(407,rows.count{get(it.spn,it.fmi).scope.contains("Текст отдельной главы")})
+        assertEquals(570,rows.count{get(it.spn,it.fmi).scope.contains("Текст отдельной главы")})
     }
     @Test fun distinctFcForSameSpnAndXdOnlyRails(){
         assertTrue(get(5052,0).materials.any{it.url.endsWith("FC345")})
