@@ -16,6 +16,7 @@ import { ShutdownWork } from './http/shutdownWork.ts';
 import { ReleaseReadiness } from './http/releaseReadiness.ts';
 import { IncidentOperationJournal } from './services/incidentOperationJournal.ts';
 import { createIncidentDeadlinePilot } from './services/incidentDeadlinePilot.ts';
+import { observeInsuranceReminderCycle } from './services/incidentInsuranceSource.ts';
 
 const db = await createDb(config.databaseUrl);
 const applied = await migrate(db);
@@ -30,9 +31,10 @@ const payments = config.sandboxInstance
   : new MockProvider(config.publicUrl);
 
 // The existing shutdown-tracked scheduler owns this pilot; no independent timer.
+const incidentJournal=new IncidentOperationJournal(db);
 const incidentDeadlinePilot=createIncidentDeadlinePilot({
   sandbox:config.sandboxInstance,driver:db.driver,enabled:config.incidentDeadlinePilot,
-},new IncidentOperationJournal(db));
+},incidentJournal);
 const app = createApp({ db, sms: createSms(), push: createPush(), payments,
   incidentDeadlineStatus:incidentDeadlinePilot?.status });
 
@@ -119,7 +121,9 @@ periodic('[unilateral-sla]', 60_000, () => app.unilateral.tickSla(), true);
 periodic('[developer-delivery]', 30_000, () => app.developerReportDelivery.tick()
   .catch(() => console.error('[developer-delivery] retry scheduled')), true);
 periodic('[privacy]', 3_600_000, () => app.privacy.processDeletions());
-periodic('[insurance reminders]', 3_600_000, () => sendInsuranceReminders(db, app.notifier));
+periodic('[insurance reminders]', 3_600_000, () => incidentDeadlinePilot
+  ? observeInsuranceReminderCycle(incidentJournal,()=>sendInsuranceReminders(db,app.notifier))
+  : sendInsuranceReminders(db,app.notifier));
 periodic('[sms-quota-cleanup]', 3_600_000, () => db.query("delete from auth_sms_limits where bucket < now() - interval '48 hours'"));
 periodic('[login-quota-cleanup]', 3_600_000, () => db.query("delete from auth_login_attempts where window_start < now() - interval '24 hours'"));
 periodic('[ws-ticket-cleanup]', 3_600_000, () => db.query("delete from realtime_ws_tickets where expires_at < now() - interval '1 minute'"));

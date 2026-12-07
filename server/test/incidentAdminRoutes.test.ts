@@ -69,10 +69,16 @@ test('incident HTTP rejects ambiguous filters, non-admins and revoked admin acce
       '?actorId='+client.id,'?component=orders&component=sms','/bad','/'+id+'?scope=history','/'+id+'?limit=1&limit=2']){
       assert.equal((await get(query,admin.token)).status,400,query);
     }
-    await t.db.query("update users set roles=array['moderator']::text[] where id=$1",[admin.id]);
+    // A valid client session has no admin permission; a non-allowlisted
+    // staff identity or expired preview is rejected earlier by authenticateHash.
+    await t.db.query("update users set roles=array['client']::text[] where id=$1",[admin.id]);
     assert.equal((await get('',admin.token)).status,403);
     assert.equal((await get('/'+id,admin.token)).status,403);
+    await t.db.query("update users set roles=array['moderator']::text[] where id=$1",[admin.id]);
+    assert.equal((await get('',admin.token)).status,401);
+    assert.equal((await get('/'+id,admin.token)).status,401);
     await t.db.query("update users set roles=array['admin']::text[],admin_preview_until=now()-interval '1 minute' where id=$1",[admin.id]);
-    assert.equal((await get('',admin.token)).status,403);
+    assert.equal((await get('',admin.token)).status,401);
+    assert.equal((await get('/'+id,admin.token)).status,401);
   }finally{await t.close();}
 });
