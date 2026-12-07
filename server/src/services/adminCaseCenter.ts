@@ -51,7 +51,8 @@ export class AdminCaseCenter {
     const scope = ['all','active','closed','moderated'].includes(rawScope) ? rawScope : 'all';
     const multiMatch = /^(?:М|M)-?0*(\d+)$/i.exec(q);
     const multiNumber = multiMatch ? Number(multiMatch[1]) : null;
-    const search = multiNumber != null ? '' : q.replace(/[%_\\]/g,'');
+    // Keep literal punctuation: stripping it can turn a filter into an unrestricted list.
+    const search = multiNumber != null ? '' : q.replace(/[%_\\]/g,'\\$&');
     const sql = [
       'with cases as (select r.id,r.number,r.client_id,r.vehicle_id,r.status as first_status,',
       'r.created_at as opened_at,r.completed_at as first_completed_at,cr.multi_number,',
