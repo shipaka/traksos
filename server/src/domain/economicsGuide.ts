@@ -16,6 +16,8 @@ export interface FinanceGuide {
   examples:FeeExample[];
   /** UI-only reading guidance; not part of the versioned contractual annex. */
   referralHistoryNote:string;
+  /** Informational pilot boundary only; not part of a contractual annex. */
+  plannedVisitNote?:string;
   rules:{clientSharePct:number;referralDays:number;welcome:number;clientSpendCapPct:number;spendCapPct:number;performerReward:number;performerJobs:number;serviceReward:number;ttlDays:number};
 }
 const show=(k:number)=>new Intl.NumberFormat('ru-RU',{style:'currency',currency:'RUB',maximumFractionDigits:2}).format(k/100);
@@ -25,6 +27,7 @@ export function financeGuide(s:Settings,role:FinanceRole):FinanceGuide {
   const f=s.fees, r=s.referral;
   const base={role,title:'Как считаются деньги',cap:PER_SIDE_FEE_CAP,
     referralHistoryNote:'В личном разделе приглашений счётчик отражает общее количество; до 100 записей на странице. Новые регистрации могут сдвигать страницы. История баллов показывает последние 50 операций. Количество и роли приглашённых не гарантируют начисление.',
+    ...(['owner','driver','master','tow'].includes(role)?{plannedVisitNote:'В закрытом пилоте плановых выездов ознакомление с ценой и интервалом не является финансовым согласием, заказом или бронью. Цена выезда не включает фактическую работу и запчасти. Реальное оформление и оплата пока недоступны.'}:{}),
     rules:{clientSharePct:r.clientSharePct,referralDays:r.days,welcome:r.welcome,
       clientSpendCapPct:r.clientSpendCapPct,spendCapPct:r.spendCapPct,
       performerReward:r.performerReward,performerJobs:r.performerJobs,

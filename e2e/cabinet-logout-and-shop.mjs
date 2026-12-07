@@ -12,23 +12,38 @@ async function login(phone,password){
 }
 const browser=await chromium.launch();
 try{
-  for(const width of [390,1440]){
+  for(const {width,via} of [{width:390,via:'account'},{width:1440,via:'account'},{width:390,via:'mobile'}]){
     const token=await login('+79990000141','Test-Role-Only-2026!');
     const ctx=await browser.newContext({viewport:{width,height:900},locale:'ru-RU'});
     const page=await ctx.newPage();
     const jsErrors=[];
     page.on('pageerror',e=>jsErrors.push(e.message));
     await page.addInitScript(t=>{
+      // Seed once only: a reload after logout must not restore the fixture token.
+      if(sessionStorage.getItem('cabinetLogoutFixtureSeeded'))return;
+      sessionStorage.setItem('cabinetLogoutFixtureSeeded','1');
       localStorage.setItem('traksos.token',t);
       localStorage.setItem('traksos.mode','client');
     },token);
     await page.goto(BASE+'/#/profile');
-    await page.locator('.account-menu > summary').click();
-    const menu=page.getByRole('navigation',{name:'Все разделы кабинета'});
-    await menu.getByRole('button',{name:'Выйти из аккаунта'}).click();
+    if(via==='mobile'){
+      await page.locator('.tabbar a[href="#/menu"]').click();
+      const menu=page.locator('main.tr-mobile-menu-page');
+      const account=menu.locator('details.tr-mobile-menu-account');
+      await account.locator('summary[aria-label="Аккаунт и настройки"]').click();
+      if(!(await account.evaluate(el=>el.open)))throw Error('Mobile account menu did not expand');
+      await account.getByRole('button',{name:'Выйти из аккаунта',exact:true}).click();
+    }else{
+      await page.locator('.account-menu > summary').click();
+      const menu=page.getByRole('navigation',{name:'Все разделы кабинета'});
+      await menu.getByRole('button',{name:'Выйти из аккаунта',exact:true}).click();
+    }
     await page.waitForURL(/#\/login$/,{timeout:15000});
     await page.waitForFunction(()=>localStorage.getItem('traksos.token')===null);
-    if(jsErrors.length)throw Error(width+'px JS: '+jsErrors.join('; '));
+    await page.reload();
+    await page.waitForURL(/#\/login$/,{timeout:15000});
+    if(await page.evaluate(()=>localStorage.getItem('traksos.token')!==null))throw Error('Token restored after logout/reload');
+    if(jsErrors.length)throw Error(width+'px '+via+' JS: '+jsErrors.join('; '));
     await ctx.close();
   }
   for(const role of [

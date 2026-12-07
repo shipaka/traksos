@@ -14,6 +14,13 @@ internal data class MiniReconnectPolicy(val attempt:Int=0,val dueMs:Long?=null) 
     }
     companion object {
         val DELAYS=listOf(2000L,4000L,8000L)
+        // A brief transport open must not renew an exhausted retry budget.
+        const val STABLE_LINK_MS=60_000L
+        fun attemptAfterLinkLoss(attempt:Int,openedAtMs:Long?,nowMs:Long):Int {
+            val bounded=attempt.coerceIn(0,DELAYS.size)
+            return if(openedAtMs!=null && openedAtMs>=0 && nowMs>=openedAtMs &&
+                nowMs-openedAtMs>=STABLE_LINK_MS) 0 else bounded
+        }
     }
 }
 

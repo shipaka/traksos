@@ -15,7 +15,11 @@ fun MiniPartCatalogDialog(kind:VehicleKind,onClose:()->Unit) {
     var input by remember(kind){mutableStateOf("")}
     var maker by remember(kind){mutableStateOf<String?>(null)}
     var showList by remember(kind){mutableStateOf(false)}
-    val scoped=MiniPartCatalog.entries.filter{it.vehicle==kind}
+    var catalogQuery by remember(kind,maker){mutableStateOf("")}
+    var catalogPage by remember(kind,maker,catalogQuery){mutableIntStateOf(0)}
+    val scoped=remember(kind){MiniPartCatalog.entries.filter{it.vehicle==kind}}
+    val makers=remember(scoped){scoped.map{it.maker}.distinct().sorted()}
+    val makerCounts=remember(scoped){scoped.groupingBy{it.maker}.eachCount()}
     val hits=MiniPartCatalog.lookup(kind,input)
     val aliasHits=MiniPartApplications.byPrintedLabel(kind,input)
     val accessory=if(kind==VehicleKind.TRAILER) ChinaLabelResearch.accessory(input) else null
@@ -33,7 +37,8 @@ fun MiniPartCatalogDialog(kind:VehicleKind,onClose:()->Unit) {
             }
             Text("Введите полный номер с шильдика. Пробелы допустимы, ведущие нули и суффиксы обязательны.")
             OutlinedTextField(input,{if(it.length<=96)input=it},label={Text("Артикул")},singleLine=true,
-                modifier=Modifier.fillMaxWidth())
+                modifier=Modifier.fillMaxWidth(),
+                trailingIcon={if(input.isNotEmpty())TextButton(onClick={input=""}){Text("Сброс")}})
             if(input.isNotBlank()) {
                 Text("Результаты поиска",style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.Bold)
                 if(accessory!=null) {
@@ -67,10 +72,24 @@ fun MiniPartCatalogDialog(kind:VehicleKind,onClose:()->Unit) {
             HorizontalDivider()
             TextButton(onClick={showList=!showList}){Text(if(showList)"Скрыть каталог" else "Открыть каталог")}
             if(showList) {
-                MiniReferenceFamilyPicker(scoped.map{it.maker}.distinct().sorted(),maker,
-                    {m->m+" · "+scoped.count{it.maker==m}}){m->maker=m}
-                scoped.filter{it.maker==maker}.forEach{r->
-                    TextButton(onClick={input=r.part;showList=false}){Text(r.part+" · "+r.family+" · "+r.role.title)}
+                MiniReferenceFamilyPicker(makers,maker,{m->m+" · "+(makerCounts[m]?:0)}){m->maker=m}
+                if(maker!=null){
+                    OutlinedTextField(catalogQuery,{catalogQuery=it.take(100)},singleLine=true,
+                        label={Text("Фильтр по артикулу или семейству")},modifier=Modifier.fillMaxWidth())
+                    val rows=remember(scoped,maker,catalogQuery){scoped.filter{it.maker==maker&&
+                        miniReferenceTitleMatches(it.part+" "+it.family+" "+it.role.title,catalogQuery)}}
+                    val safePage=catalogPage.coerceIn(0,miniReferenceLastPage(rows.size))
+                    Text("Найдено: "+rows.size,style=MaterialTheme.typography.labelMedium)
+                    if(rows.isEmpty())MiniEmptyState("Нет совпадений","Уточните артикул или семейство.")
+                    rows.drop(safePage*MINI_REFERENCE_PAGE_SIZE).take(MINI_REFERENCE_PAGE_SIZE).forEach{r->
+                        OutlinedCard(onClick={input=r.part;showList=false},modifier=Modifier.fillMaxWidth().heightIn(min=56.dp)){
+                            Column(Modifier.fillMaxWidth().padding(12.dp),verticalArrangement=Arrangement.spacedBy(4.dp)){
+                                Text(r.part,fontWeight=FontWeight.Bold)
+                                Text(r.family+" · "+r.role.title,style=MaterialTheme.typography.bodySmall)
+                            }
+                        }
+                    }
+                    MiniReferencePager(safePage,rows.size){catalogPage=it}
                 }
             }
             Surface(color=MaterialTheme.colorScheme.surfaceVariant,shape=MaterialTheme.shapes.medium,modifier=Modifier.fillMaxWidth()){

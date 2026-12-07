@@ -166,6 +166,97 @@ test('calendar training separates pending proposals, reservations and actual ava
     assert.equal(allowedScenario(role,'calendar-reservation-conflict'),null);
 });
 
+test('owner and driver learn that monthly limits do not transfer between employers',()=>{
+  for(const role of ['owner','driver'] as const){
+    const item=allowedScenario(role,'driver-limit');
+    assert.ok(item);
+    const step=item.steps.find(s=>s.situation.includes('сменил автопарк'));
+    assert.ok(step);
+    const recommended=step.choices.filter(c=>c.recommended);
+    assert.equal(recommended.length,1);
+    assert.match(recommended[0]!.label,/только заявки за счёт нового владельца/);
+    assert.match(recommended[0]!.feedback,/исходного плательщика/);
+  }
+  assert.equal(allowedScenario('master','driver-limit'),null);
+});
+
+
+test('technical support course explains consent and uncertainty without pretending the feature is always enabled',()=>{
+  for(const role of roles){
+    const item=allowedScenario(role,'app-not-working');
+    assert.ok(item,role+' needs a technical support course');
+    assert.equal(item.steps.length,3);
+    const text=item.steps.map(step=>[step.situation,step.where,step.why,...step.choices.map(c=>c.label+' '+c.feedback)].join(' ')).join(' ');
+    assert.match(text,/Сообщить о проблеме/);
+    assert.match(text,/явное согласие/);
+    assert.match(text,/только при включённой функции/);
+    assert.match(text,/после перезагрузки проверить список обращений/);
+    assert.match(text,/Не меняйте текст/);
+    assert.equal(item.link,'/support/new');
+  }
+});
+
+test('optional parts recommendation training preserves revision and payment boundaries',()=>{
+  for(const role of ['owner','master'] as const){
+    const item=allowedScenario(role,'parts-recommendation-review');
+    assert.ok(item);assert.equal(item.steps.length,3);
+    const text=item.steps.map(step=>step.why+' '+step.choices.map(choice=>choice.feedback).join(' ')).join(' ');
+    assert.match(text,/по умолчанию отключён/);
+    assert.match(text,/Новая редакция требует отдельного решения/);
+    assert.match(text,/неизменённый запрос/);
+    assert.match(text,/не создаёт платёж/);
+  }
+  for(const role of ['driver','tow','service','insurer','inspection','courier','moderator','admin'] as const)
+    assert.equal(allowedScenario(role,'parts-recommendation-review'),null);
+});
+
+test('STO training distinguishes a page filter from the complete financial history',()=>{
+  const item=allowedScenario('service','sto-invoice-history');
+  assert.ok(item);
+  assert.equal(item.link,'/base/money');
+  assert.equal(item.steps.length,3);
+  const text=item.steps.map(step=>[step.situation,step.why,...step.choices.map(c=>c.feedback)].join(' ')).join(' ');
+  assert.match(text,/не ограничена текущей страницей/);
+  assert.match(text,/только к текущей странице/);
+  assert.match(text,/не является подтверждённым нулём/);
+  assert.match(text,/не заменяет сверку банковских документов/);
+  assert.ok(scenariosForRole('service','старые счета').some(s=>s.id===item.id));
+  for(const role of roles.filter(r=>r!=='service'))assert.equal(allowedScenario(role,item.id),null);
+});
+
+test('order chat course teaches explicit same-key recovery, archive and current participant access',()=>{
+  for(const role of ['owner','driver','master','tow','service'] as const){
+    const item=allowedScenario(role,'order-chat-send-recovery');
+    assert.ok(item);
+    assert.equal(item.steps.length,3);
+    assert.equal(item.link,'/help');
+    const text=item.steps.map(s=>s.situation+' '+s.why+' '+s.choices.filter(c=>c.recommended).map(c=>c.label+' '+c.feedback).join(' ')).join(' ');
+    assert.match(text,/тот же идентификатор/);
+    assert.match(text,/точный прежний текст/);
+    assert.match(text,/повторный запрос отправки не нужен/);
+    assert.match(text,/в архиве только читать/);
+    assert.match(text,/Прежний водитель после утраты привязки не получает доступ/);
+    assert.match(text,/отпечаток, а не исходный текст/);
+  }
+  for(const role of ['insurer','inspection','courier','moderator','admin'] as const)
+    assert.equal(allowedScenario(role,'order-chat-send-recovery'),null);
+});
+
+
+test('station admission course keeps existing repairs and verification separate',()=>{
+  const item=allowedScenario('service','station-admission-pause');
+  assert.ok(item);
+  assert.equal(item.steps.length,3);
+  assert.equal(item.link,'/help');
+  const text=item.steps.map(s=>s.why+' '+s.choices.filter(c=>c.recommended).map(c=>c.feedback).join(' ')).join(' ');
+  assert.match(text,/текущие записи и ремонты сохраняются/);
+  assert.match(text,/проверить фактический статус/);
+  assert.match(text,/не заменяет проверку СТО и график/);
+  assert.match(text,/не гарантирует свободное время/);
+  for(const role of ['owner','driver','master','tow','insurer','inspection','courier','moderator','admin'] as const)
+    assert.equal(allowedScenario(role,'station-admission-pause'),null);
+});
+
 test('STO revision course requires current payer approval and separate invoice components',()=>{
   for(const role of ['owner','service'] as const){
     const item=allowedScenario(role,'sto-current-invoice-revision');
@@ -206,4 +297,35 @@ test('active GPS privacy course distinguishes current assignment, stale position
   }
   for(const role of ['service','insurer','inspection','courier','moderator','admin'] as const)
     assert.equal(allowedScenario(role,'active-order-gps-privacy'),null);
+});
+
+
+test('planned visit course separates intent, estimated capacity and financial consent',()=>{
+  for(const role of ['owner','driver','master','tow'] as const){
+    const item=allowedScenario(role,'planned-visit-precheckout');assert.ok(item);
+    assert.equal(item.steps.length,3);assert.equal(item.link,'/help');
+    const teaching=item.steps.map(x=>x.situation+' '+x.why+' '+x.choices.map(c=>c.feedback).join(' ')).join(' ');
+    assert.match(teaching,/не является финансовым согласием/);
+    assert.match(teaching,/не гарантирует свободный интервал/);
+    assert.match(teaching,/не создаёт заказ/);
+    assert.match(teaching,/реальная оплата недоступна/);
+    assert.match(teaching,/истечение планового интервала не доказывает выполнение или возврат денег/);
+  }
+  for(const role of ['service','insurer','inspection','courier','moderator','admin'] as const)
+    assert.equal(allowedScenario(role,'planned-visit-precheckout'),null);
+});
+
+
+test('GPS delivery course is limited to mobile workers and does not promise background tracking or arrival',()=>{
+  for(const role of ['master','tow'] as const){
+    const item=allowedScenario(role,'performer-gps-acknowledgment');assert.ok(item);
+    assert.equal(item.steps.length,3);
+    assert.match(item.steps[0].why,/свежую точку/);
+    assert.match(item.steps[1].why,/фоновая передача Android не подтверждена/);
+    assert.match(item.steps[0].choices[2].feedback,/не является доказательством прибытия или оплаты/);
+    assert.match(item.steps[2].choices[1].feedback,/не запускают оплату/);
+    assert.match(item.steps[2].choices[0].feedback,/действующая заявка/);
+  }
+  for(const role of ['owner','driver','service','insurer','inspection','courier','moderator','admin'] as const)
+    assert.equal(allowedScenario(role,'performer-gps-acknowledgment'),null);
 });

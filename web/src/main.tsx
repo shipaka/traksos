@@ -58,7 +58,7 @@ import './trakServicePremium20261123.css';
 // Authorised mobile cookie consent must sit above the fixed role navigation.
 import './mobileCookieSafeArea20261123.css';
 import { createRoot } from 'react-dom/client';
-import { Component, useCallback, useEffect, useRef, useState } from 'react';
+import { Component, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { get, post, getToken, connectWs, API_URL, onEvent, ApiError } from './api.ts';
 import { MeCtx, ToastProvider, useRoute, useToast, type Me } from './ui.tsx';
 import { native } from './native.ts';
@@ -74,6 +74,8 @@ import { DemoPreviewGate } from './screens/demoPreview.tsx';
 import { AndroidDesignReview } from './screens/androidDesignReview.tsx';
 import { NavGlyph } from './navGlyph.tsx';
 import { MobileRoleMenu } from './mobileRoleMenu.tsx';
+import { CABINET_LANDINGS, canOpenCabinetMode, fallbackCabinetMode, hybridCabinetChoices, type CabinetMode } from './cabinetMode.ts';
+import { HybridCabinetSwitch } from './hybridCabinetSwitch.tsx';
 import {AccountMenuDetails} from './accountMenuDetails.tsx';
 import { MobileSectionChrome } from './mobileSectionChrome.tsx';
 import { ApprovedInnerHero, ApprovedInnerRail } from './approvedInnerExperience.tsx';
@@ -83,6 +85,7 @@ import { GuestCompany, GuestOffers } from './screens/guestInfo.tsx';
 import { SiteQuickSearch } from './screens/siteQuickSearch.tsx';
 import { Invite } from './screens/invite.tsx';
 import { PerformerHub, ScheduleSection, AboutSection, PhoneSection, CarsSection, TaxSection, MoneySection, FilterSection, LevelSection } from './screens/performerCabinet.tsx';
+import { MasterWorkTemplates } from './screens/masterWorkTemplates.tsx';
 import { Consult, Home, Sos, NewOrder, Orders, Garage, Profile, logout } from './screens/client.tsx';
 import { Order } from './screens/order.tsx';
 import { EcuHandoffPage } from './screens/ecuHandoffs.tsx';
@@ -120,6 +123,7 @@ import { ModCase, Appeal, MyReviews } from './screens/moderation.tsx';
 import { ModeratorDesk } from './screens/moderatorDesk.tsx';
 import { AdminTestCenter } from './screens/adminTestCenter.tsx';
 import { SupportList, SupportNew, SupportThread, Notifications, useUnread } from './screens/support.tsx';
+import { classifyDiagnosticOrigin, diagnosticOriginQuery, type DiagnosticOrigin } from './screens/supportDiagnosticOrigin.ts';
 import { InsurerCabinet, InsurerChats } from './screens/insurer.tsx';
 import { CourierDesk, CourierDelivery } from './screens/courier.tsx';
 import { ApprovedPcDesk, type ApprovedPCRole } from './screens/approvedPcCabinets20261120.tsx';
@@ -162,15 +166,18 @@ function UnavailableRole({label}:{label:string}) {
     <a href="#/" className="btn">Вернуться в свой рабочий кабинет</a>
   </main>;
 }
-type Mode = 'client' | 'performer' | 'admin' | 'moderator' | 'service' | 'insurer' | 'inspection' | 'courier';
+type Mode = CabinetMode;
 const PERFORMER_ROLES = ['master', 'tow', 'service'];
 
 
 
 // Every public catalogue route opens the same browser auth sheet.
 // Only About and published legal documents remain readable to guests.
+type ReportOriginMemory = {account:string;selectedMode:Mode;token:string;origin:DiagnosticOrigin};
 function App() {
   const route = useRoute();
+  // Survive the keyed screen error boundary, but never persist across reloads.
+  const reportOriginRef=useRef<ReportOriginMemory|null>(null);
   const toast = useToast();
   const [me, setMe] = useState<Me | null>(null);
   const [ready, setReady] = useState(false);
@@ -329,10 +336,17 @@ function App() {
   // #/as/client, #/as/performer, #/as/admin — переключить кабинет и открыть его главную
   useEffect(() => {
     const [x, m] = route;
-    if (x !== 'as') return;
-    if (m === 'client' || m === 'performer' || m === 'admin' || m === 'moderator' || m === 'service' || m === 'insurer' || m === 'inspection' || m === 'courier') setMode(m);
-    location.replace('#/' + (m === 'performer' ? 'work' : m === 'admin' ? 'admin' : m === 'moderator' ? 'moderation' : m === 'service' ? 'base' : m === 'insurer' ? 'insurance' : m === 'inspection' ? 'inspections' : m === 'courier' ? 'courier' : ''));
-  }, [route.join('/')]); // eslint-disable-line
+    if (x !== 'as' || !ready) return;
+    // useRoute updates on hashchange; a newer navigation must win over
+    // a render still carrying the old role-switch route.
+    const liveRoute = location.hash.replace(/^#\/?/, '').split('?')[0].split('/').filter(Boolean);
+    if (liveRoute[0] !== 'as' || liveRoute[1] !== m) return;
+    if (!me) { location.replace('#/login'); return; }
+    const target = canOpenCabinetMode(me.roles, m) ? m
+      : canOpenCabinetMode(me.roles, mode) ? mode : fallbackCabinetMode(me.roles);
+    setMode(target);
+    location.replace('#/' + CABINET_LANDINGS[target]);
+  }, [route.join('/'), ready, me?.id, me?.roles.join(','), mode]); // eslint-disable-line
   useEffect(() => {
     if (!ready) return; // Keep the native token until the initial auth check finishes.
     if (!me) {
@@ -351,7 +365,7 @@ function App() {
   useEffect(() => onEvent((e) => {
     if (e.type === 'verification') { toast(e.decision === 'approved' ? 'Проверка пройдена — выходите на линию' : 'Проверка не пройдена'); reload(); }
     // Админ поменял цену, бонусы или баланс — профиль обновляется сам, без перезагрузки
-    if (e.type === 'pricing' || e.type === 'balance' || e.type === 'line_status') reload();
+    if (e.type === 'pricing' || e.type === 'balance' || e.type === 'line_status' || e.type === 'performer_availability_changed' || e.type === 'rating_changed' || e.type === 'connection_restored') reload();
     if (e.type === 'order' && e.status === 'accepted' && modeRef.current !== 'performer' && !location.hash.startsWith('#/work')) toast('Исполнитель найден');
   }), [reload, toast]);
 
@@ -397,7 +411,7 @@ function App() {
   if (!me) {
     return (
       <MeCtx.Provider value={{ me: null, reload, mode: 'client', setMode }}>
-        <Shell mode="client" me={null}>{(route[0] === 'admin' && route[1] === 'test-center') || route[0] === 'preview' ? <DemoPreviewGate roleId={route[0]==='admin' ? route[2] : undefined} /> : route[0] === 'offer' ? <OfferPage audience={route[1] ?? 'client'} /> : route[0] === 'privacy' ? <OfferPage audience="privacy" /> : route[0] === 'qr' && route[1] ? <QrJoin code={route[1]} /> : route[0] === 'rules' ? <Rules /> : route[0] === 'help' ? <Login key="guest-help-login" entry="login" /> : route[0] === 'explore' ? <Login key={route.join('/')} entry="login" serviceContext={route[1]} /> : route[0] === 'company' ? <GuestCompany /> : route[0] === 'offers' ? <GuestOffers /> : <>{route[0] === 'r' && <div className="banner good" style={{ margin: '12px 16px 0' }}><span>Вас пригласили в TrakSOS — после входа на счёт придут подарочные баллы.</span></div>}<Login key={route[0] ?? 'public'} entry={route[0] === 'login' ? 'login' : route[0] === 'register' ? 'register' : route[0] === 'join' ? 'join' : route[0] === 'reset' ? 'reset' : route[0] === 'activate' ? 'activate' : route[0] && route[0] !== 'r' ? 'login' : undefined} /></>}</Shell>
+        <Shell mode="client" selectedMode="client" me={null} reportOriginRef={reportOriginRef}>{(route[0] === 'admin' && route[1] === 'test-center') || route[0] === 'preview' ? <DemoPreviewGate roleId={route[0]==='admin' ? route[2] : undefined} /> : route[0] === 'offer' ? <OfferPage audience={route[1] ?? 'client'} /> : route[0] === 'privacy' ? <OfferPage audience="privacy" /> : route[0] === 'qr' && route[1] ? <QrJoin code={route[1]} /> : route[0] === 'rules' ? <Rules /> : route[0] === 'help' ? <Login key="guest-help-login" entry="login" /> : route[0] === 'explore' ? <Login key={route.join('/')} entry="login" serviceContext={route[1]} /> : route[0] === 'company' ? <GuestCompany /> : route[0] === 'offers' ? <GuestOffers /> : <>{route[0] === 'r' && <div className="banner good" style={{ margin: '12px 16px 0' }}><span>Вас пригласили в TrakSOS — после входа на счёт придут подарочные баллы.</span></div>}<Login key={route[0] ?? 'public'} entry={route[0] === 'login' ? 'login' : route[0] === 'register' ? 'register' : route[0] === 'join' ? 'join' : route[0] === 'reset' ? 'reset' : route[0] === 'activate' ? 'activate' : route[0] && route[0] !== 'r' ? 'login' : undefined} /></>}</Shell>
       </MeCtx.Provider>
     );
   }
@@ -414,12 +428,8 @@ function App() {
   const isInspection = me.roles.includes('inspection_operator');
   const isCourier = me.roles.includes('courier');
   // A saved/forced mode must never expose navigation for a role the account lacks.
-  const fallback: Mode = isCourier ? 'courier' : isInsurer ? 'insurer' : isInspection ? 'inspection'
-    : isCustomer ? 'client' : isPerformer ? 'performer'
-    : isService ? 'service' : isAdmin ? 'admin' : isModerator ? 'moderator' : 'client';
-  const permitted = mode === 'courier' ? isCourier : mode === 'insurer' ? isInsurer : mode === 'inspection' ? isInspection : mode === 'admin' ? isAdmin : mode === 'moderator' ? isModerator
-    : mode === 'performer' ? isPerformer : mode === 'service' ? isService
-    : isCustomer;
+  const fallback: Mode = fallbackCabinetMode(me.roles);
+  const permitted = canOpenCabinetMode(me.roles,mode);
   const allowedMode: Mode = permitted ? mode : fallback;
   const effMode: Mode = a === 'work' && isPerformer ? 'performer'
     : a === 'admin' && isAdmin ? 'admin' : a === 'moderation' && isModerator ? 'moderator'
@@ -455,6 +465,12 @@ function App() {
         // existing real performer onboarding; no fake ninth UI shell.
         screen = isService && (b === 'profile' || b === 'me')
           ? <PerformerHub /> : <UnavailableRole label="Кабинет выездного мастера недоступен" />;
+        break;
+      }
+      if (b === 'me' && route[2] === 'work-templates') {
+        screen = me.roles.includes('master') && me.performer?.kind === 'master' && 'masterWorkTemplatesEnabled' in me && me.masterWorkTemplatesEnabled === true
+          ? <main className="performer-workspace stack"><a className="note" href="#/work/me">← Профиль</a><MasterWorkTemplates /></main>
+          : <UnavailableRole label="Личные шаблоны работ пока недоступны" />;
         break;
       }
       screen = !me.performer || b === 'profile' || (b === 'me' && !route[2]) ? <PerformerHub />
@@ -516,7 +532,7 @@ function App() {
     <MeCtx.Provider value={{ me, reload, mode: effMode, setMode }}>
       <PerformerGpsProvider routeSection={a}>
       <ScreenErrorBoundary key={route.join('/')}>
-        <Shell mode={effMode} me={me}>{screen}</Shell>
+        <Shell mode={effMode} selectedMode={allowedMode} me={me} reportOriginRef={reportOriginRef}>{screen}</Shell>
         {!(a === 'admin' && b === 'test-center' && isAdmin) && <IncomingCall />}
         {!(a === 'admin' && b === 'test-center' && isAdmin) && <OfferGate />}
       </ScreenErrorBoundary>
@@ -525,7 +541,7 @@ function App() {
   );
 }
 
-function Shell({ mode, me, children }: { mode: Mode; me: Me | null; children: React.ReactNode }) {
+function Shell({ mode, selectedMode, me, children, reportOriginRef }: { mode: Mode; selectedMode: Mode; me: Me | null; children: React.ReactNode; reportOriginRef: {current:ReportOriginMemory|null} }) {
   const route = useRoute();
   const platformStaffLink=usePlatformStaffLink(me && 'platformStaffPilotEnabled' in me && me.platformStaffPilotEnabled===true ? me.id : null);
   const fleetStaffLink = useFleetStaffLink(me && 'fleetStaffPilotEnabled' in me && me.fleetStaffPilotEnabled===true && me.roles.some(r=>r==='client'||r==='driver') ? me.id : null);
@@ -594,6 +610,7 @@ function Shell({ mode, me, children }: { mode: Mode; me: Me | null; children: Re
     </div>
   );
   const here = '/'+route.join('/');
+  const hasHybridSwitch = !!me && hybridCabinetChoices(me.roles,me.performer?.kind).some(choice=>choice.mode===mode);
   const shellHref=(href:string)=>'#'+href;
   // На телефоне оставляем только рабочие действия. Все прежние маршруты
   // сохраняются через меню; компьютерная боковая навигация остаётся полной.
@@ -694,7 +711,20 @@ function Shell({ mode, me, children }: { mode: Mode; me: Me | null; children: Re
        ['/services', 'СТО и запись'],
        ['/reviews', 'Мои отзывы'], ['/invite', 'Пригласить друга'],
        ['/shop', 'Магазин запчастей'], ['/profile', 'Профиль и настройки']];
+  // A route may temporarily select another permitted cabinet (e.g. moderation
+  // for a master). Opening Menu returns to the selected cabinet. Scope the
+  // coarse source label to that selection, not the route-derived mode.
+  const reportToken=getToken();
+  const reportOrigin=route[0]==='menu'&&me&&reportToken&&reportOriginRef.current?.account===me.id&&
+    reportOriginRef.current.selectedMode===selectedMode&&reportOriginRef.current.token===reportToken
+    ? reportOriginRef.current.origin : classifyDiagnosticOrigin(route,mode,me?.performer?.kind,me?.roles);
+  useLayoutEffect(()=>{
+    if(!me||!reportToken){reportOriginRef.current=null;return;}
+    if(route[0]!=='menu')reportOriginRef.current={account:me.id,selectedMode,token:reportToken,origin:reportOrigin};
+    else if(reportOriginRef.current?.account!==me.id||reportOriginRef.current?.selectedMode!==selectedMode||reportOriginRef.current?.token!==reportToken)reportOriginRef.current=null;
+  },[me?.id,selectedMode,route[0],reportOrigin,reportToken,reportOriginRef]);
   const helpLinks: [string, string][] = [
+    ...(me ? [['/support/new'+diagnosticOriginQuery(reportOrigin),'Сообщить о проблеме'] as [string,string]] : []),
     ...(me?.roles.some(r => ['master','service','admin','moderator'].includes(r))
       ? [['/techbase/master','ТехБаза специалиста'] as [string,string]] : []),
     ...(me?.roles.some(r => ['client','driver','tow'].includes(r))
@@ -805,12 +835,14 @@ function Shell({ mode, me, children }: { mode: Mode; me: Me | null; children: Re
           {me && <SandboxModeBadge />}
           {!me && native.isPreviewBuild && <a href="#/android-review/client" className="and19-review-entry" style={{color:'#ffad70',fontSize:12}}>Посмотреть кабинеты APK</a>}
           {!me && !isAuthEntry && !(native.isApp && route.length === 0) && <div className="guest-header-actions"><a href="#/login">Войти</a><a href="#/register" className="register">Зарегистрироваться</a></div>}
-          {me && mode === 'performer' && <span className="pill accent">исполнитель</span>}
-          {me && mode === 'admin' && <span className="pill accent">админ</span>}
-          {me && mode === 'moderator' && <span className="pill accent">модерация</span>}
-          {me && mode === 'insurer' && <span className="pill accent">страхование</span>}
-          {me && mode === 'service' && <span className="pill accent">рембаза</span>}
-          {me && me.roles.includes('insurer') && me.roles.includes('inspection_operator') &&
+          {me && !hasHybridSwitch && mode === 'performer' && <span className="pill accent">исполнитель</span>}
+          {me && !hasHybridSwitch && mode === 'admin' && <span className="pill accent">админ</span>}
+          {me && !hasHybridSwitch && mode === 'moderator' && <span className="pill accent">модерация</span>}
+          {me && !hasHybridSwitch && mode === 'insurer' && <span className="pill accent">страхование</span>}
+          {me && !hasHybridSwitch && mode === 'service' && <span className="pill accent">рембаза</span>}
+          {me && hasHybridSwitch && <HybridCabinetSwitch roles={me.roles} mode={mode} performerKind={me.performer?.kind}
+            onChoose={next=>{location.hash='#/as/'+next;}} />}
+          {me && !hasHybridSwitch && me.roles.includes('insurer') && me.roles.includes('inspection_operator') &&
             (mode === 'insurer' || mode === 'inspection') &&
             <nav className="cabinet-role-switch" aria-label="Рабочее направление партнёра">
               <a href="#/as/insurer" aria-label="Кабинет страхования"
@@ -818,7 +850,7 @@ function Shell({ mode, me, children }: { mode: Mode; me: Me | null; children: Re
               <a href="#/as/inspection" aria-label="Кабинет техосмотра"
                 aria-current={mode === 'inspection' ? 'page' : undefined}>Техосмотр</a>
             </nav>}
-          {me && me.roles.some(r => r === 'master' || r === 'tow') && me.roles.some(r => r === 'admin' || r === 'moderator') &&
+          {me && !hasHybridSwitch && me.roles.some(r => r === 'master' || r === 'tow') && me.roles.some(r => r === 'admin' || r === 'moderator') &&
             <nav className="cabinet-role-switch" aria-label="Режим кабинета">
               <a href="#/as/performer" aria-label="Выездной мастер" aria-current={mode === 'performer' ? 'page' : undefined}>Мастер</a>
               {me.roles.includes('admin')

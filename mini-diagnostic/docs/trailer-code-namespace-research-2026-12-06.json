@@ -1,0 +1,467 @@
+{
+  "schema": "traksos.mini.trailer-reference.v1",
+  "origin": "public-reference",
+  "runtimeImportAllowed": false,
+  "hardwareVerified": false,
+  "activeCommandsAllowed": false,
+  "sourceDocuments": {
+    "H": {
+      "url": "https://www.haldex.com/globalassets/europe/61.-documents/ebs-system/006300018_en.pdf#page=109",
+      "revision": "2021",
+      "pages": [
+        109,
+        110,
+        112,
+        113
+      ],
+      "review": "parsed text; page screenshots requested but unavailable"
+    },
+    "W": {
+      "url": "https://www.wabco-customercentre.com/catalog/docs/8150101363.pdf",
+      "document": "815 010 136 3",
+      "pages": [
+        50,
+        51,
+        52
+      ],
+      "review": "page images checked"
+    }
+  },
+  "haldex": {
+    "family": "EB+ Gen3",
+    "namespace": "info-centre-1-display-text",
+    "entries": [
+      {
+        "code": "S1A CONT",
+        "componentRu": "Датчик ABS 1A",
+        "failureRu": "Обрыв/КЗ",
+        "measurementIds": [
+          "H01"
+        ],
+        "page": 110
+      },
+      {
+        "code": "S1A SIGNAL",
+        "componentRu": "Датчик ABS 1A",
+        "failureRu": "Нестабильный сигнал",
+        "measurementIds": [
+          "H01",
+          "H02"
+        ],
+        "page": 110
+      },
+      {
+        "code": "S1A OUTPUT",
+        "componentRu": "Датчик ABS 1A",
+        "failureRu": "Слабый сигнал",
+        "measurementIds": [
+          "H01",
+          "H02"
+        ],
+        "page": 110
+      },
+      {
+        "code": "S1B CONT",
+        "componentRu": "Датчик ABS 1B",
+        "failureRu": "Обрыв/КЗ",
+        "measurementIds": [
+          "H01"
+        ],
+        "page": 110
+      },
+      {
+        "code": "S1B SIGNAL",
+        "componentRu": "Датчик ABS 1B",
+        "failureRu": "Нестабильный сигнал",
+        "measurementIds": [
+          "H01",
+          "H02"
+        ],
+        "page": 110
+      },
+      {
+        "code": "S1B OUTPUT",
+        "componentRu": "Датчик ABS 1B",
+        "failureRu": "Слабый сигнал",
+        "measurementIds": [
+          "H01",
+          "H02"
+        ],
+        "page": 110
+      },
+      {
+        "code": "S2A CONT",
+        "componentRu": "Датчик ABS 2A",
+        "failureRu": "Обрыв/КЗ",
+        "measurementIds": [
+          "H01"
+        ],
+        "page": 110
+      },
+      {
+        "code": "S2A SIGNAL",
+        "componentRu": "Датчик ABS 2A",
+        "failureRu": "Нестабильный сигнал",
+        "measurementIds": [
+          "H01",
+          "H02"
+        ],
+        "page": 110
+      },
+      {
+        "code": "S2A OUTPUT",
+        "componentRu": "Датчик ABS 2A",
+        "failureRu": "Слабый сигнал",
+        "measurementIds": [
+          "H01",
+          "H02"
+        ],
+        "page": 110
+      },
+      {
+        "code": "S2B CONT",
+        "componentRu": "Датчик ABS 2B",
+        "failureRu": "Обрыв/КЗ",
+        "measurementIds": [
+          "H01"
+        ],
+        "page": 110
+      },
+      {
+        "code": "S2B SIGNAL",
+        "componentRu": "Датчик ABS 2B",
+        "failureRu": "Нестабильный сигнал",
+        "measurementIds": [
+          "H01",
+          "H02"
+        ],
+        "page": 110
+      },
+      {
+        "code": "S2B OUTPUT",
+        "componentRu": "Датчик ABS 2B",
+        "failureRu": "Слабый сигнал",
+        "measurementIds": [
+          "H01",
+          "H02"
+        ],
+        "page": 110
+      },
+      {
+        "code": "RESR SC",
+        "componentRu": "Давление ресивера",
+        "failureRu": "КЗ",
+        "page": 110,
+        "measurementIds": []
+      },
+      {
+        "code": "RESR OC",
+        "componentRu": "Давление ресивера",
+        "failureRu": "Обрыв",
+        "page": 110,
+        "measurementIds": []
+      },
+      {
+        "code": "LAT ACC OC",
+        "componentRu": "Поперечное ускорение",
+        "failureRu": "Обрыв",
+        "page": 110,
+        "measurementIds": []
+      },
+      {
+        "code": "LAT ACC SC",
+        "componentRu": "Поперечное ускорение",
+        "failureRu": "КЗ",
+        "page": 110,
+        "measurementIds": []
+      },
+      {
+        "code": "LAT ACC SIGNAL",
+        "componentRu": "Поперечное ускорение",
+        "failureRu": "Ошибка сигнала",
+        "page": 110,
+        "measurementIds": []
+      },
+      {
+        "code": "PWR ISO 7638 FAIL",
+        "componentRu": "Питание ISO 7638",
+        "failureRu": "Нет питания",
+        "page": 112,
+        "measurementIds": []
+      },
+      {
+        "code": "PWR LO VOLT",
+        "componentRu": "Питание ЭБУ",
+        "failureRu": "Низкое напряжение",
+        "page": 112,
+        "measurementIds": [
+          "H05"
+        ]
+      },
+      {
+        "code": "PWR HI VOLT",
+        "componentRu": "Питание ЭБУ",
+        "failureRu": "Высокое напряжение",
+        "page": 112,
+        "measurementIds": [
+          "H06"
+        ]
+      },
+      {
+        "code": "TOWED CAN DEMAND LOSS",
+        "componentRu": "ISO 11992",
+        "failureRu": "Ошибка связи",
+        "page": 113,
+        "measurementIds": []
+      },
+      {
+        "code": "TOWED CAN CONTROL LOSS",
+        "componentRu": "ISO 11992",
+        "failureRu": "Ошибка данных",
+        "page": 113,
+        "measurementIds": []
+      },
+      {
+        "code": "ECU EE ERR",
+        "componentRu": "ЭБУ",
+        "failureRu": "Ошибка памяти/конфигурации",
+        "page": 113,
+        "measurementIds": []
+      },
+      {
+        "code": "ECU PARAM ERR",
+        "componentRu": "ЭБУ",
+        "failureRu": "Ошибка параметров",
+        "page": 113,
+        "measurementIds": []
+      }
+    ],
+    "measurementConditions": [
+      {
+        "id": "H01",
+        "unit": "ohm",
+        "min": 1000,
+        "max": 2400,
+        "bounds": "exclusive",
+        "condition": "Sensor disconnected from ECU; A–B",
+        "page": 109
+      },
+      {
+        "id": "H02",
+        "unit": "V AC",
+        "min": 0.2,
+        "bounds": "min inclusive",
+        "condition": "Sensor disconnected; A–B; wheel 30 rpm; qualified secured workshop only",
+        "page": 109
+      },
+      {
+        "id": "H03",
+        "unit": "ohm",
+        "min": 180,
+        "max": 215,
+        "bounds": "exclusive",
+        "condition": "COLAS coil; cable disconnected",
+        "page": 109
+      },
+      {
+        "id": "H04",
+        "unit": "ohm",
+        "min": 180,
+        "max": 215,
+        "bounds": "exclusive",
+        "condition": "ILAS-E coil; cable disconnected",
+        "page": 109
+      },
+      {
+        "id": "H05",
+        "unit": "V",
+        "threshold": 8,
+        "operator": "<",
+        "condition": "Observed ECU supply while brake apply solenoid energized; fault trigger only; do not activate from Mini",
+        "page": 112
+      },
+      {
+        "id": "H06",
+        "unit": "V",
+        "threshold": 32,
+        "operator": ">",
+        "condition": "Observed ECU supply; fault trigger only",
+        "page": 112
+      }
+    ],
+    "transportNotes": [
+      "Info Centre 1 text is not raw ECU DTC. Unknown numeric mapping remains null.",
+      "Loss of communication is not an ECU fault code or a clean scan. Never assert brake safety from this list."
+    ]
+  },
+  "wabco": {
+    "namespace": "smartboard-display-component-fault",
+    "components": [
+      {
+        "family": "TEBS D",
+        "component": "007",
+        "componentRu": "Модулятор",
+        "page": 50
+      },
+      {
+        "family": "TEBS E",
+        "component": "007",
+        "componentRu": "Управление релейным клапаном",
+        "page": 50
+      },
+      {
+        "family": "TEBS D",
+        "component": "009",
+        "componentRu": "Управление модулятором",
+        "page": 50
+      },
+      {
+        "family": "TEBS E",
+        "component": "009",
+        "componentRu": "Клапан H2",
+        "page": 50
+      },
+      {
+        "family": "TEBS D",
+        "component": "010",
+        "componentRu": "Релейный клапан",
+        "page": 50
+      },
+      {
+        "family": "TEBS E",
+        "component": "010",
+        "componentRu": "Клапан H1",
+        "page": 50
+      },
+      {
+        "family": "TEBS D",
+        "component": "058",
+        "componentRu": "Модулятор",
+        "page": 50
+      },
+      {
+        "family": "TEBS E",
+        "component": "058",
+        "componentRu": "Резервирование релейного клапана",
+        "page": 50
+      },
+      {
+        "family": "TEBS D",
+        "component": "059",
+        "componentRu": "Модулятор",
+        "page": 50
+      },
+      {
+        "family": "TEBS E",
+        "component": "059",
+        "componentRu": "Датчик давления релейного клапана",
+        "page": 50
+      },
+      {
+        "family": "TEBS D",
+        "component": "061",
+        "componentRu": "Релейный клапан",
+        "page": 50
+      },
+      {
+        "family": "TEBS E",
+        "component": "061",
+        "componentRu": "Резервирование модулятора",
+        "page": 50
+      },
+      {
+        "family": "TEBS D",
+        "component": "062",
+        "componentRu": "Датчик давления релейного клапана",
+        "page": 50
+      },
+      {
+        "family": "TEBS E",
+        "component": "062",
+        "componentRu": "Датчики давления H1/H2",
+        "page": 50
+      },
+      {
+        "family": "TEBS D",
+        "component": "069",
+        "componentRu": "Датчик нагрузки",
+        "page": 50
+      },
+      {
+        "family": "TEBS E",
+        "component": "069",
+        "componentRu": "Внутренний датчик нагрузки",
+        "page": 50
+      }
+    ],
+    "explicitExample": {
+      "family": "TEBS E",
+      "component": "002",
+      "faultType": "05",
+      "componentRu": "Датчик колеса b",
+      "failureRu": "Обрыв питающей линии (пример OEM)",
+      "page": 50
+    },
+    "conflicts": [
+      {
+        "family": "TEBS D",
+        "faultType": "05",
+        "status": "ambiguous",
+        "reason": "Printed table contains two different rows with identical code 05; do not silently correct."
+      },
+      {
+        "family": "TEBS E",
+        "faultType": "05",
+        "status": "ambiguous",
+        "reason": "Generic table p51 and specific example p50 use different descriptions; no global mapping inferred."
+      },
+      {
+        "family": "TEBS E",
+        "faultType": "11/12/14",
+        "status": "needs-context",
+        "reason": "Specific fault details required."
+      }
+    ],
+    "notes": [
+      "No Cartesian product of components and fault types. Preserve leading zeros and generation.",
+      "Do not equate SmartBoard fault type to J1939 FMI."
+    ]
+  },
+  "officialAcquisition": [
+    {
+      "brand": "MAN",
+      "url": "https://public.man.eu/portal/asp/en/98221",
+      "scope": "SPN, DTC, repair steps via MAN service portal",
+      "status": "portal only; data not acquired"
+    },
+    {
+      "brand": "Scania",
+      "url": "https://www.scania.com/group/en/home/products-and-services/services/rmi/diagnostics.html",
+      "scope": "SDP3/SWS",
+      "status": "portal only; data not acquired"
+    },
+    {
+      "brand": "Mercedes-Benz Trucks",
+      "url": "https://service-info-int.mercedes-benz-trucks.com/eu/en/technical-publishing.html",
+      "scope": "technical publisher data licensing",
+      "status": "no license acquired"
+    },
+    {
+      "brand": "Knorr-Bremse",
+      "url": "https://truckservices.knorr-bremse.com/en/gb/services/technical-documentation/",
+      "scope": "technical manuals incl. iTEBS X",
+      "status": "portal only; data not acquired"
+    },
+    {
+      "brand": "ZF",
+      "url": "https://www.zf.com/products/en/cv/emea/footer/downloads/downloads.html",
+      "scope": "maintenance manuals and wheel sensor troubleshooting",
+      "status": "index only"
+    }
+  ],
+  "acceptance": [
+    "Confirm exact applicability, current revision and duplicates before runtime import into both catalogs.",
+    "Never generate DTCs from independent component dictionaries.",
+    "Keep measurement condition and source with value; no live tests or actuation from these records."
+  ]
+}

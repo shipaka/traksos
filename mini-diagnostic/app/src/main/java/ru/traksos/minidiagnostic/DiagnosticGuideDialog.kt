@@ -46,9 +46,12 @@ fun DiagnosticGuideDialog(targetId:String?=null,onClose:()->Unit) {
                     Text("Реестр разработки, не список поддержанных прибором блоков.",color=MaterialTheme.colorScheme.error)
                     OutlinedTextField(value=search,onValueChange={ search=it.take(80) },
                         label={ Text("Производитель или система") },singleLine=true,modifier=Modifier.fillMaxWidth())
-                    val rows=TrailerDiagnosticScope.prioritized(ModuleSearch.find(search))
+                    val rows=remember(search){TrailerDiagnosticScope.prioritized(ModuleSearch.find(search))}
+                    var page by remember(search){mutableIntStateOf(0)}
+                    val safePage=page.coerceIn(0,miniReferenceLastPage(rows.size))
                     Text("Найдено: ${rows.size}",fontSize=12.sp)
-                    rows.forEach { row ->
+                    if(rows.isEmpty())MiniEmptyState("Нет совпадений","Уточните производителя или систему.")
+                    rows.drop(safePage*MINI_REFERENCE_PAGE_SIZE).take(MINI_REFERENCE_PAGE_SIZE).forEach { row ->
                         HorizontalDivider()
                         Text(row.maker+" · "+row.model,fontWeight=FontWeight.Bold)
                         Text(TrailerDiagnosticScope.priority(row).title,fontSize=12.sp)
@@ -59,20 +62,25 @@ fun DiagnosticGuideDialog(targetId:String?=null,onClose:()->Unit) {
                         },fontSize=12.sp)
                         Text("Реальное чтение и очистка не подтверждены.",color=MaterialTheme.colorScheme.error,fontSize=12.sp)
                     }
+                    MiniReferencePager(safePage,rows.size){page=it}
                 } else if(showCables) {
                     Text("Реестр кабелей и интерфейсов",fontWeight=FontWeight.Bold)
                     Text("Исследовательский список. Ни один кабель пока не разрешён для работы нашим прибором.",color=MaterialTheme.colorScheme.error)
                     OutlinedTextField(value=search,onValueChange={ search=it.take(80) },
                         label={ Text("Производитель или модель") },singleLine=true,modifier=Modifier.fillMaxWidth())
-                    val rows=CableResearch.search(search).filter { TrailerDiagnosticScope.isPhysicalPlace(it.place) }
+                    val rows=remember(search){CableResearch.search(search).filter { TrailerDiagnosticScope.isPhysicalPlace(it.place) }}
+                    var page by remember(search){mutableIntStateOf(0)}
+                    val safePage=page.coerceIn(0,miniReferenceLastPage(rows.size))
                     Text("Найдено: ${rows.size}",fontSize=12.sp)
-                    rows.forEach { row ->
+                    if(rows.isEmpty())MiniEmptyState("Нет совпадений","Уточните производителя или модель.")
+                    rows.drop(safePage*MINI_REFERENCE_PAGE_SIZE).take(MINI_REFERENCE_PAGE_SIZE).forEach { row ->
                         HorizontalDivider()
                         Text(row.name,fontWeight=FontWeight.Bold)
                         Text(row.place.title + " · " + (row.path?.title ?: "Интерфейс уточняется"),fontSize=12.sp)
                         Text(row.note)
                         Text("Не проверено на приборе",color=MaterialTheme.colorScheme.error,fontSize=12.sp)
                     }
+                    MiniReferencePager(safePage,rows.size){page=it}
                 } else if(entry==null) {
                     MiniTileScene("CONNECT",Modifier.fillMaxWidth().height(116.dp))
                     Text("Подключение ABS/EBS прицепов",style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)

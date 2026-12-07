@@ -17,6 +17,10 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -28,55 +32,101 @@ import kotlin.coroutines.resume
 fun MiniAccountDialog(onClose:()->Unit){
     val context=LocalContext.current;val scope=rememberCoroutineScope()
     var key by remember{mutableStateOf("")};var busy by remember{mutableStateOf(false)}
+    var showKey by remember{mutableStateOf(false)}
+    var unlinkConfirm by remember{mutableStateOf(false)}
     var message by remember{mutableStateOf("")}
-    var expiry by remember{mutableLongStateOf(MiniPrivateHistory.expiry(context))}
-    var linked by remember{mutableStateOf(MiniPrivateHistory.linked(context))}
-    var count by remember{mutableIntStateOf(MiniPrivateHistory.pending(context))}
-    var founder by remember{mutableStateOf(false)}
+    var expiry by remember{mutableLongStateOf(0L)}
+    var linked by remember{mutableStateOf(false)}
+    var count by remember{mutableIntStateOf(0)}
+    var founder by remember{mutableStateOf<Boolean?>(null)}
+    var accountLoaded by remember{mutableStateOf(false)}
+    var revision by remember{mutableIntStateOf(0)}
+    val accountPrefs=remember(context){context.getSharedPreferences("mini_private_history_v1",Context.MODE_PRIVATE)}
+    DisposableEffect(accountPrefs){
+        val listener=android.content.SharedPreferences.OnSharedPreferenceChangeListener{_,_->revision++}
+        accountPrefs.registerOnSharedPreferenceChangeListener(listener)
+        onDispose{accountPrefs.unregisterOnSharedPreferenceChangeListener(listener)}
+    }
+    LaunchedEffect(revision){
+        val snapshot=withContext(Dispatchers.IO){
+            Triple(MiniPrivateHistory.linked(context),MiniPrivateHistory.expiry(context),MiniPrivateHistory.pending(context))
+        }
+        linked=snapshot.first;expiry=snapshot.second;count=snapshot.third
+        accountLoaded=true
+    }
     LaunchedEffect(Unit){founder=withContext(Dispatchers.IO){MiniFounderGrant.enabled()&&MiniFounderGrant.active(context)}}
-    AlertDialog(onDismissRequest={if(!busy)onClose()},title={Text("Личный кабинет и доступ")},text={
-        Column(Modifier.fillMaxWidth().heightIn(max=480.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(12.dp)){
-            Text(if(founder)"Доступ владельца: профессиональный, бессрочный. Телефон активирован." else if(!BuildConfig.MINI_FOUNDER_REQUIRED)"Тестовая сборка: вход по персональному коду владельца не предусмотрен. Для него нужна подписанная сборка с активацией." else "Доступ владельца не подтверждён.",style=MaterialTheme.typography.bodyMedium)
+    MiniScrollableDialog("Личный кабинет",onClose,canClose=!busy,spacing=12){
+            OutlinedCard(Modifier.fillMaxWidth()){
+                Column(Modifier.padding(14.dp),verticalArrangement=Arrangement.spacedBy(4.dp)){
+                    Text("Активация приложения",style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.Bold)
+                    Text(when{
+                        founder==null -> "Проверка доступа…"
+                        founder==true -> "Телефон активирован · доступ владельца"
+                        !BuildConfig.MINI_FOUNDER_REQUIRED -> "Тестовая сборка без активации"
+                        else -> "Доступ владельца не подтверждён"
+                    })
+                    if(founder==true)Text("Профессиональный доступ владельца бессрочный. Подключение личной истории выполняется отдельно.",style=MaterialTheme.typography.bodySmall)
+                }
+            }
+            if(!accountLoaded){MiniLoadingLine();return@MiniScrollableDialog}
             OutlinedCard(Modifier.fillMaxWidth()){
                 Column(Modifier.fillMaxWidth().padding(14.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
-                    Text("Личный кабинет",style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.Bold)
-                    Text(if(linked)"Подключён" else "Не подключён",fontWeight=FontWeight.SemiBold,
-                        color=if(linked)MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text(if(linked)"Срок действия: "+java.text.DateFormat.getDateTimeInstance().format(java.util.Date(expiry)) else "Получите ключ в личном кабинете TrakSOS.",style=MaterialTheme.typography.bodyMedium)
+                    Text("Подписка и личная история",style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.Bold)
+                    val subscription=miniAccountSubscriptionStatus(linked,expiry,System.currentTimeMillis())
+                    Text(subscription,fontWeight=FontWeight.SemiBold,
+                        color=if(linked&&expiry>System.currentTimeMillis())MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
+                    if(linked&&expiry>0)Text("Срок действия: "+java.text.DateFormat.getDateTimeInstance().format(java.util.Date(expiry)),style=MaterialTheme.typography.bodyMedium)
+                    if(!linked)Text("Получите ключ в личном кабинете TrakSOS.",style=MaterialTheme.typography.bodyMedium)
                     HorizontalDivider()
-                    Text("Ожидают отправки: "+count,style=MaterialTheme.typography.bodyMedium)
+                    Text(if(count==0)"Нет отчётов в очереди отправки" else "Ожидают отправки: "+count,style=MaterialTheme.typography.bodyMedium)
                 }
             }
             if(!linked){
             Text("Вход по ключу подписки",fontWeight=FontWeight.SemiBold)
             Text("Это отдельный 64-символьный ключ кабинета, не персональный код активации телефона.",style=MaterialTheme.typography.bodySmall)
-            OutlinedTextField(key,{if(it.length<=64)key=it},label={Text("Ключ подписки")},singleLine=true,visualTransformation=PasswordVisualTransformation(),enabled=!busy,modifier=Modifier.fillMaxWidth())
+            OutlinedTextField(key,{if(it.length<=64)key=it},label={Text("Ключ подписки")},singleLine=true,
+                visualTransformation=if(showKey)VisualTransformation.None else PasswordVisualTransformation(),
+                enabled=!busy,modifier=Modifier.fillMaxWidth(),supportingText={Text(key.length.toString()+" / 64")},
+                trailingIcon={TextButton(onClick={showKey=!showKey},enabled=!busy){Text(if(showKey)"Скрыть" else "Показать")}})
             Button(enabled=!busy&&key.matches(Regex("[0-9a-f]{64}")),modifier=Modifier.fillMaxWidth().heightIn(min=48.dp),onClick={
-                busy=true;scope.launch{
+                busy=true;message=""
+                val entered=key.trim()
+                scope.launch{
                     try{
-                        val ok=withContext(Dispatchers.IO){MiniPrivateHistory.activate(context,key.trim())}
+                        val ok=withContext(Dispatchers.IO){MiniPrivateHistory.activate(context,entered)}
                         message=if(ok)"Кабинет подключён" else "Подписка неактивна или есть очередь другого аккаунта"
-                        if(ok){key="";linked=true;expiry=MiniPrivateHistory.expiry(context)}
+                        if(ok){key="";showKey=false;linked=true;expiry=MiniPrivateHistory.expiry(context)}
                     }catch(e:CancellationException){throw e}
                     catch(_:Exception){message="Не удалось проверить ключ"}
                     finally{busy=false;count=MiniPrivateHistory.pending(context)}
                 }
-            }){Text("Войти по ключу")}
+            }){Text(if(busy)"Проверяем ключ…" else "Войти по ключу")}
             }else{
             OutlinedButton(enabled=linked&&!busy,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp),onClick={
                 MiniPrivateHistory.schedule(context);count=MiniPrivateHistory.pending(context);expiry=MiniPrivateHistory.expiry(context)
-                message="Синхронизация запрошена"
+                message="Отправка запланирована. Отчёты останутся в очереди до подтверждения сервера."
+                revision++
             }){Text("Синхронизировать")}
-            OutlinedButton(enabled=linked&&!busy,onClick={
-                if(MiniPrivateHistory.unlink(context)){linked=false;expiry=0;message="Кабинет отключён"}
-                else message="Сначала отправьте накопленные отчёты"
-            }){Text("Отключить кабинет")}
+            OutlinedButton(enabled=linked&&!busy,onClick={unlinkConfirm=true},modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text("Отключить кабинет")}
             }
             if(busy)MiniLoadingLine()
             if(message.isNotEmpty())Text(message,style=MaterialTheme.typography.bodySmall)
-        }
-    },confirmButton={TextButton(enabled=!busy,onClick=onClose){Text("Закрыть")}})
+    }
+    if(unlinkConfirm)AlertDialog(onDismissRequest={unlinkConfirm=false},title={Text("Отключить кабинет?")},
+        text={Text("Подписка будет отвязана от этого приложения. Неотправленные отчёты нужно сначала синхронизировать.")},
+        confirmButton={TextButton(onClick={
+            unlinkConfirm=false
+            if(MiniPrivateHistory.unlink(context)){linked=false;expiry=0;message="Кабинет отключён"}
+            else message="Сначала отправьте накопленные отчёты"
+        }){Text("Отключить")}},dismissButton={TextButton(onClick={unlinkConfirm=false}){Text("Отмена")}})
 }
+internal fun miniAccountSubscriptionStatus(linked:Boolean,expiry:Long,now:Long):String=when{
+    !linked -> "Кабинет не подключён"
+    expiry<=0L -> "Кабинет подключён · срок не подтверждён"
+    expiry<=now -> "Кабинет подключён · срок истёк"
+    else -> "Кабинет подключён · подписка действует"
+}
+
 private val trailerChoices=listOf(
     TruckCandidate("Schmitz Cargobull",listOf("S.CS","S.KO","S.KI")),
     TruckCandidate("Krone",listOf("Profi Liner","Cool Liner","Mega Liner")),
@@ -200,8 +250,8 @@ fun MiniPrivateReportDialog(kind:VehicleKind,route:AutocomRecordedRoute,format:A
                 TextButton(onClick={model="";chooseModel=false}){Text("Модель неизвестна")}
                 choices.firstOrNull{it.maker==maker}?.families.orEmpty().forEach{m->TextButton(onClick={model=m;chooseModel=false}){Text(m)}}
             }
-            OutlinedTextField(block,{if(it.length<=120)block=it},label={Text("Название ЭБУ (если известно)")},enabled=!busy,singleLine=true)
-            OutlinedTextField(part,{if(it.length<=120)part=it},label={Text("Артикул ЭБУ (не серийный номер)")},enabled=!busy,singleLine=true)
+            OutlinedTextField(block,{if(it.length<=120)block=it},label={Text("Название ЭБУ (если известно)")},enabled=!busy,singleLine=true,modifier=Modifier.fillMaxWidth())
+            OutlinedTextField(part,{if(it.length<=120)part=it},label={Text("Артикул ЭБУ (не серийный номер)")},enabled=!busy,singleLine=true,modifier=Modifier.fillMaxWidth())
             Text("Все сохранённые сведения будут доступны в вашей истории в личном кабинете TrakSOS после подключения к интернету. Место необязательно; в исследовательский журнал оно не передаётся.")
             OutlinedButton(enabled=!busy&&!locating&&!loadingGarage&&!loadingOrders,onClick={
                 if(context.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION)==PackageManager.PERMISSION_GRANTED)locate()
