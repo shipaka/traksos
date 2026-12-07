@@ -199,9 +199,14 @@ const gpsReceipt=m.waitForResponse(async response=>{
   return body?.ok===true&&body.accepted!==false;
 },{timeout:30_000});
 await m.goto(BASE + '/#/work');
-const availabilitySwitch = m.getByRole('switch', { name: 'Принимать новые заявки' });
-await availabilitySwitch.waitFor({ timeout: 10000 });
-if (await availabilitySwitch.getAttribute('aria-checked') !== 'true') await availabilitySwitch.click();
+// The shared availability control uses the approved status picker, not the retired binary switch.
+const availabilityPicker = m.getByRole('button', { name: /^Статус ·/ });
+await availabilityPicker.waitFor({ timeout: 10000 });
+if (!/^Статус · На линии(?:\s|$)/.test(await availabilityPicker.innerText())) {
+  await availabilityPicker.click();
+  await m.getByRole('button', { name: 'На линии', exact: true }).click();
+}
+await m.getByRole('button', { name: /^Статус · На линии(?:\s|$)/ }).waitFor();
 await m.getByRole('searchbox', { name: /Поиск по своим заявкам/ }).waitFor();
 await gpsReceipt;
 await m.getByText(/Геолокация получена сервером/).waitFor();

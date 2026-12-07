@@ -1,0 +1,50 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
+import { setup,ok } from './helpers.ts';
+import { FleetVehicleTransferProposals } from '../src/services/fleetVehicleTransferProposals.ts';
+
+test('bilateral transfer consent is scoped, revocable and never executes a transfer',{timeout:60000},async()=>{
+  const t=await setup();
+  try{
+    const a=await t.login('+79996664301'),b=await t.login('+79996664302'),c=await t.login('+79996664303');
+    const driver=await t.login('+79996664304','driver');
+    const v=ok(await t.api('POST','/api/vehicles',{brand:'DAF',model:'XF'},a.token));
+    const s=new FleetVehicleTransferProposals(t.db),id=randomUUID();
+    await assert.rejects(s.propose(c.id,b.id,v.id,id,3600));
+    await assert.rejects(s.propose(a.id,driver.id,v.id,id,3600));
+    const first=await s.propose(a.id,b.id,v.id,id,3600);
+    assert.equal(first.acceptedAt,null);
+    assert.equal(first.transferAuthorized,false);
+    assert.equal((await s.propose(a.id,b.id,v.id,id,3600)).replayed,true);
+    await assert.rejects(s.propose(a.id,c.id,v.id,id,3600));
+    await assert.rejects(s.accept(a.id,id));
+    await assert.rejects(s.accept(c.id,id));
+    await assert.rejects(s.withdraw(c.id,id));
+    await t.db.query('update vehicles set driver_id=$2 where id=$1',[v.id,driver.id]);
+    await assert.rejects(s.accept(b.id,id));
+    await t.db.query('update vehicles set driver_id=null where id=$1',[v.id]);
+    const accepted=await Promise.all([s.accept(b.id,id),s.accept(b.id,id)]);
+    assert.equal(accepted.filter(x=>x.replayed).length,1);
+    assert.ok(accepted.every(x=>x.acceptedAt&&x.transferAuthorized===false));
+    assert.deepEqual(await t.db.one('select owner_id from vehicles where id=$1',[v.id]),{owner_id:a.id});
+    assert.ok((await s.withdraw(a.id,id)).withdrawnAt);
+    await assert.rejects(s.accept(b.id,id));
+    const expired=randomUUID();
+    await s.propose(a.id,b.id,v.id,expired,60);
+    await t.db.query("update fleet_vehicle_transfer_proposals set created_at=now()-interval '2 hours',expires_at=now()-interval '1 hour' where id=$1",[expired]);
+    await assert.rejects(s.accept(b.id,expired));
+    const stale=randomUUID();
+    await s.propose(a.id,b.id,v.id,stale,3600);
+    await t.db.query('update vehicles set owner_id=$2 where id=$1',[v.id,b.id]);
+    await t.db.query('update vehicles set owner_id=$2 where id=$1',[v.id,a.id]);
+    await assert.rejects(s.accept(b.id,stale));
+    const replay=await s.propose(a.id,b.id,v.id,stale,3600);
+    assert.ok(replay.invalidatedAt);
+    assert.equal(replay.transferAuthorized,false);
+    const fresh=randomUUID();
+    await s.propose(a.id,b.id,v.id,fresh,3600);
+    assert.ok((await s.accept(b.id,fresh)).acceptedAt);
+    assert.deepEqual(await t.db.one('select owner_id from vehicles where id=$1',[v.id]),{owner_id:a.id});
+  }finally{await t.close();}
+});
