@@ -7,7 +7,7 @@ class KwpVehicleRouteReferenceTest {
         check(r.candidates("Mercedes-Benz","Actros MP3",2009).isEmpty())
         check(r.candidates("MAN","TGA",null).isEmpty())
         check(r.candidates("MAN","TGA",1989).isEmpty())
-        check(r.candidates("Volvo","FH",2010).isEmpty())
+        check(r.candidates("Volvo","FE",2010).isEmpty())
     }
     @Test fun manConnectorChangesPin(){
         val e=r.candidates("MAN","TGA",2005)
