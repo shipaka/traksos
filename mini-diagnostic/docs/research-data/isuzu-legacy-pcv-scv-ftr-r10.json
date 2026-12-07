@@ -1,0 +1,1302 @@
+{
+  "schema": "research-pointer-index-v1",
+  "status": "research_only_not_importable",
+  "publish": false,
+  "base": "e0451d94b2866a569f25322a8bf79d7896fd1479",
+  "sources": [
+    {
+      "id": "d03",
+      "doc": "00400018 E-03-02",
+      "date": "2003-06",
+      "url": "https://www.manualzz.com/doc/6280361/denso-6hk1--6sd1--6wg1-diesel-injection-system-service-ma...",
+      "verification": "HTML transcription; original figures not reviewed",
+      "rights": "not cleared; factual code references only"
+    },
+    {
+      "id": "scv",
+      "doc": "SB12-J-005",
+      "date": "2012-09",
+      "url": "https://static.nhtsa.gov/odi/tsbs/2012/SB-10046799-8603.pdf",
+      "visual_pages": [
+        1,
+        2,
+        3
+      ],
+      "supersedes": "SB08-J-003H"
+    },
+    {
+      "id": "egr",
+      "doc": "SB20-J-001",
+      "date": "2020-07",
+      "url": "https://static.nhtsa.gov/odi/tsbs/2020/MC-10178751-9999.pdf",
+      "visual_pages": [
+        1
+      ]
+    },
+    {
+      "id": "dpf",
+      "doc": "CB23-J-002",
+      "date": "2023-10",
+      "url": "https://static.nhtsa.gov/odi/tsbs/2023/MC-10244943-0001.pdf",
+      "visual_pages": [
+        1
+      ]
+    }
+  ],
+  "counts": {
+    "flash_pointers": 41,
+    "bulletin_associations": 21,
+    "part_associations": 14,
+    "distinct_kits": 6,
+    "triage_cards": 16,
+    "component_refs": 6,
+    "holds": 5,
+    "visual_pdf_pages": 5
+  },
+  "records": [
+    {
+      "id": "isuzu:d03:flash:15",
+      "namespace": "DENSO_00400018_flash",
+      "code": "15",
+      "source_id": "d03",
+      "printed_pages": [
+        19
+      ],
+      "triage_id": "sync",
+      "scope": "document-level 6HK1/6SD1; 6WG1 listed in introductory table only; ECU variant unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:d03:flash:14",
+      "namespace": "DENSO_00400018_flash",
+      "code": "14",
+      "source_id": "d03",
+      "printed_pages": [
+        19
+      ],
+      "triage_id": "sync",
+      "scope": "document-level 6HK1/6SD1; 6WG1 listed in introductory table only; ECU variant unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:d03:flash:245",
+      "namespace": "DENSO_00400018_flash",
+      "code": "245",
+      "source_id": "d03",
+      "printed_pages": [
+        19
+      ],
+      "triage_id": "rail",
+      "scope": "document-level 6HK1/6SD1; 6WG1 listed in introductory table only; ECU variant unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:d03:flash:115",
+      "namespace": "DENSO_00400018_flash",
+      "code": "115",
+      "source_id": "d03",
+      "printed_pages": [
+        19
+      ],
+      "triage_id": "rail",
+      "scope": "document-level 6HK1/6SD1; 6WG1 listed in introductory table only; ECU variant unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:d03:flash:151",
+      "namespace": "DENSO_00400018_flash",
+      "code": "151",
+      "source_id": "d03",
+      "printed_pages": [
+        19
+      ],
+      "triage_id": "rail",
+      "scope": "document-level 6HK1/6SD1; 6WG1 listed in introductory table only; ECU variant unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:d03:flash:118",
+      "namespace": "DENSO_00400018_flash",
+      "code": "118",
+      "source_id": "d03",
+      "printed_pages": [
+        19
+      ],
+      "triage_id": "rail",
+      "scope": "document-level 6HK1/6SD1; 6WG1 listed in introductory table only; ECU variant unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:d03:flash:226",
+      "namespace": "DENSO_00400018_flash",
+      "code": "226",
+      "source_id": "d03",
+      "printed_pages": [
+        19
+      ],
+      "triage_id": "rail",
+      "scope": "document-level 6HK1/6SD1; 6WG1 listed in introductory table only; ECU variant unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:d03:flash:227",
+      "namespace": "DENSO_00400018_flash",
+      "code": "227",
+      "source_id": "d03",
+      "printed_pages": [
+        19
+      ],
+      "triage_id": "rail",
+      "scope": "document-level 6HK1/6SD1; 6WG1 listed in introductory table only; ECU variant unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:d03:flash:34",
+      "namespace": "DENSO_00400018_flash",
+      "code": "34",
+      "source_id": "d03",
+      "printed_pages": [
+        19
+      ],
+      "triage_id": "adjust",
+      "scope": "document-level 6HK1/6SD1; 6WG1 listed in introductory table only; ECU variant unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:d03:flash:23",
+      "namespace": "DENSO_00400018_flash",
+      "code": "23",
+      "source_id": "d03",
+      "printed_pages": [
+        19
+      ],
+      "triage_id": "temp",
+      "scope": "document-level 6HK1/6SD1; 6WG1 listed in introductory table only; ECU variant unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:d03:flash:211",
+      "namespace": "DENSO_00400018_flash",
+      "code": "211",
+      "source_id": "d03",
+      "printed_pages": [
+        19
+      ],
+      "triage_id": "temp",
+      "scope": "document-level 6HK1/6SD1; 6WG1 listed in introductory table only; ECU variant unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:d03:flash:22",
+      "namespace": "DENSO_00400018_flash",
+      "code": "22",
+      "source_id": "d03",
+      "printed_pages": [
+        19
+      ],
+      "triage_id": "temp",
+      "scope": "document-level 6HK1/6SD1; 6WG1 listed in introductory table only; ECU variant unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:d03:flash:24",
+      "namespace": "DENSO_00400018_flash",
+      "code": "24",
+      "source_id": "d03",
+      "printed_pages": [
+        19,
+        20
+      ],
+      "triage_id": "pedal",
+      "scope": "document-level 6HK1/6SD1; 6WG1 listed in introductory table only; ECU variant unresolved",
+      "status": "hold_for_disambiguation",
+      "publish": false
+    },
+    {
+      "id": "isuzu:d03:flash:28",
+      "namespace": "DENSO_00400018_flash",
+      "code": "28",
+      "source_id": "d03",
+      "printed_pages": [
+        19
+      ],
+      "triage_id": "pedal",
+      "scope": "document-level 6HK1/6SD1; 6WG1 listed in introductory table only; ECU variant unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:d03:flash:71",
+      "namespace": "DENSO_00400018_flash",
+      "code": "71",
+      "source_id": "d03",
+      "printed_pages": [
+        19
+      ],
+      "triage_id": "baro",
+      "scope": "document-level 6HK1/6SD1; 6WG1 listed in introductory table only; ECU variant unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:d03:flash:417",
+      "namespace": "DENSO_00400018_flash",
+      "code": "417",
+      "source_id": "d03",
+      "printed_pages": [
+        19
+      ],
+      "triage_id": "starter",
+      "scope": "document-level 6HK1/6SD1; 6WG1 listed in introductory table only; ECU variant unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:d03:flash:261",
+      "namespace": "DENSO_00400018_flash",
+      "code": "261",
+      "source_id": "d03",
+      "printed_pages": [
+        19
+      ],
+      "triage_id": "injector",
+      "scope": "document-level 6HK1/6SD1; 6WG1 listed in introductory table only; ECU variant unresolved",
+      "status": "hold_for_disambiguation",
+      "publish": false
+    },
+    {
+      "id": "isuzu:d03:flash:262",
+      "namespace": "DENSO_00400018_flash",
+      "code": "262",
+      "source_id": "d03",
+      "printed_pages": [
+        19
+      ],
+      "triage_id": "injector",
+      "scope": "document-level 6HK1/6SD1; 6WG1 listed in introductory table only; ECU variant unresolved",
+      "status": "hold_for_disambiguation",
+      "publish": false
+    },
+    {
+      "id": "isuzu:d03:flash:263",
+      "namespace": "DENSO_00400018_flash",
+      "code": "263",
+      "source_id": "d03",
+      "printed_pages": [
+        19
+      ],
+      "triage_id": "injector",
+      "scope": "document-level 6HK1/6SD1; 6WG1 listed in introductory table only; ECU variant unresolved",
+      "status": "hold_for_disambiguation",
+      "publish": false
+    },
+    {
+      "id": "isuzu:d03:flash:264",
+      "namespace": "DENSO_00400018_flash",
+      "code": "264",
+      "source_id": "d03",
+      "printed_pages": [
+        19
+      ],
+      "triage_id": "injector",
+      "scope": "document-level 6HK1/6SD1; 6WG1 listed in introductory table only; ECU variant unresolved",
+      "status": "hold_for_disambiguation",
+      "publish": false
+    },
+    {
+      "id": "isuzu:d03:flash:265",
+      "namespace": "DENSO_00400018_flash",
+      "code": "265",
+      "source_id": "d03",
+      "printed_pages": [
+        19
+      ],
+      "triage_id": "injector",
+      "scope": "document-level 6HK1/6SD1; 6WG1 listed in introductory table only; ECU variant unresolved",
+      "status": "hold_for_disambiguation",
+      "publish": false
+    },
+    {
+      "id": "isuzu:d03:flash:266",
+      "namespace": "DENSO_00400018_flash",
+      "code": "266",
+      "source_id": "d03",
+      "printed_pages": [
+        19
+      ],
+      "triage_id": "injector",
+      "scope": "document-level 6HK1/6SD1; 6WG1 listed in introductory table only; ECU variant unresolved",
+      "status": "hold_for_disambiguation",
+      "publish": false
+    },
+    {
+      "id": "isuzu:d03:flash:271",
+      "namespace": "DENSO_00400018_flash",
+      "code": "271",
+      "source_id": "d03",
+      "printed_pages": [
+        19
+      ],
+      "triage_id": "injector",
+      "scope": "document-level 6HK1/6SD1; 6WG1 listed in introductory table only; ECU variant unresolved",
+      "status": "hold_for_disambiguation",
+      "publish": false
+    },
+    {
+      "id": "isuzu:d03:flash:272",
+      "namespace": "DENSO_00400018_flash",
+      "code": "272",
+      "source_id": "d03",
+      "printed_pages": [
+        19
+      ],
+      "triage_id": "injector",
+      "scope": "document-level 6HK1/6SD1; 6WG1 listed in introductory table only; ECU variant unresolved",
+      "status": "hold_for_disambiguation",
+      "publish": false
+    },
+    {
+      "id": "isuzu:d03:flash:273",
+      "namespace": "DENSO_00400018_flash",
+      "code": "273",
+      "source_id": "d03",
+      "printed_pages": [
+        19
+      ],
+      "triage_id": "injector",
+      "scope": "document-level 6HK1/6SD1; 6WG1 listed in introductory table only; ECU variant unresolved",
+      "status": "hold_for_disambiguation",
+      "publish": false
+    },
+    {
+      "id": "isuzu:d03:flash:274",
+      "namespace": "DENSO_00400018_flash",
+      "code": "274",
+      "source_id": "d03",
+      "printed_pages": [
+        19
+      ],
+      "triage_id": "injector",
+      "scope": "document-level 6HK1/6SD1; 6WG1 listed in introductory table only; ECU variant unresolved",
+      "status": "hold_for_disambiguation",
+      "publish": false
+    },
+    {
+      "id": "isuzu:d03:flash:275",
+      "namespace": "DENSO_00400018_flash",
+      "code": "275",
+      "source_id": "d03",
+      "printed_pages": [
+        19
+      ],
+      "triage_id": "injector",
+      "scope": "document-level 6HK1/6SD1; 6WG1 listed in introductory table only; ECU variant unresolved",
+      "status": "hold_for_disambiguation",
+      "publish": false
+    },
+    {
+      "id": "isuzu:d03:flash:276",
+      "namespace": "DENSO_00400018_flash",
+      "code": "276",
+      "source_id": "d03",
+      "printed_pages": [
+        19
+      ],
+      "triage_id": "injector",
+      "scope": "document-level 6HK1/6SD1; 6WG1 listed in introductory table only; ECU variant unresolved",
+      "status": "hold_for_disambiguation",
+      "publish": false
+    },
+    {
+      "id": "isuzu:d03:flash:158",
+      "namespace": "DENSO_00400018_flash",
+      "code": "158",
+      "source_id": "d03",
+      "printed_pages": [
+        19
+      ],
+      "triage_id": "injector",
+      "scope": "document-level 6HK1/6SD1; 6WG1 listed in introductory table only; ECU variant unresolved",
+      "status": "hold_for_disambiguation",
+      "publish": false
+    },
+    {
+      "id": "isuzu:d03:flash:159",
+      "namespace": "DENSO_00400018_flash",
+      "code": "159",
+      "source_id": "d03",
+      "printed_pages": [
+        19
+      ],
+      "triage_id": "injector",
+      "scope": "document-level 6HK1/6SD1; 6WG1 listed in introductory table only; ECU variant unresolved",
+      "status": "hold_for_disambiguation",
+      "publish": false
+    },
+    {
+      "id": "isuzu:d03:flash:217",
+      "namespace": "DENSO_00400018_flash",
+      "code": "217",
+      "source_id": "d03",
+      "printed_pages": [
+        19
+      ],
+      "triage_id": "pcv",
+      "scope": "document-level 6HK1/6SD1; 6WG1 listed in introductory table only; ECU variant unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:d03:flash:218",
+      "namespace": "DENSO_00400018_flash",
+      "code": "218",
+      "source_id": "d03",
+      "printed_pages": [
+        19
+      ],
+      "triage_id": "pcv",
+      "scope": "document-level 6HK1/6SD1; 6WG1 listed in introductory table only; ECU variant unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:d03:flash:247",
+      "namespace": "DENSO_00400018_flash",
+      "code": "247",
+      "source_id": "d03",
+      "printed_pages": [
+        19
+      ],
+      "triage_id": "pcv",
+      "scope": "document-level 6HK1/6SD1; 6WG1 listed in introductory table only; ECU variant unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:d03:flash:248",
+      "namespace": "DENSO_00400018_flash",
+      "code": "248",
+      "source_id": "d03",
+      "printed_pages": [
+        19
+      ],
+      "triage_id": "pcv",
+      "scope": "document-level 6HK1/6SD1; 6WG1 listed in introductory table only; ECU variant unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:d03:flash:421",
+      "namespace": "DENSO_00400018_flash",
+      "code": "421",
+      "source_id": "d03",
+      "printed_pages": [
+        19
+      ],
+      "triage_id": "pcv",
+      "scope": "document-level 6HK1/6SD1; 6WG1 listed in introductory table only; ECU variant unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:d03:flash:35",
+      "namespace": "DENSO_00400018_flash",
+      "code": "35",
+      "source_id": "d03",
+      "printed_pages": [
+        19,
+        20
+      ],
+      "triage_id": "ecu",
+      "scope": "document-level 6HK1/6SD1; 6WG1 listed in introductory table only; ECU variant unresolved",
+      "status": "hold_for_disambiguation",
+      "publish": false
+    },
+    {
+      "id": "isuzu:d03:flash:416",
+      "namespace": "DENSO_00400018_flash",
+      "code": "416",
+      "source_id": "d03",
+      "printed_pages": [
+        20
+      ],
+      "triage_id": "relay",
+      "scope": "document-level 6HK1/6SD1; 6WG1 listed in introductory table only; ECU variant unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:d03:flash:32",
+      "namespace": "DENSO_00400018_flash",
+      "code": "32",
+      "source_id": "d03",
+      "printed_pages": [
+        20
+      ],
+      "triage_id": "boost",
+      "scope": "document-level 6HK1/6SD1; 6WG1 listed in introductory table only; ECU variant unresolved",
+      "status": "hold_for_disambiguation",
+      "publish": false
+    },
+    {
+      "id": "isuzu:d03:flash:42",
+      "namespace": "DENSO_00400018_flash",
+      "code": "42",
+      "source_id": "d03",
+      "printed_pages": [
+        20
+      ],
+      "triage_id": "boost",
+      "scope": "document-level 6HK1/6SD1; 6WG1 listed in introductory table only; ECU variant unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:d03:flash:65",
+      "namespace": "DENSO_00400018_flash",
+      "code": "65",
+      "source_id": "d03",
+      "printed_pages": [
+        20
+      ],
+      "triage_id": "boost",
+      "scope": "document-level 6HK1/6SD1; 6WG1 listed in introductory table only; ECU variant unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:d03:flash:543",
+      "namespace": "DENSO_00400018_flash",
+      "code": "543",
+      "source_id": "d03",
+      "printed_pages": [
+        20
+      ],
+      "triage_id": "speed",
+      "scope": "document-level 6HK1/6SD1; 6WG1 listed in introductory table only; ECU variant unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    }
+  ],
+  "observations": [
+    {
+      "id": "scv:n:P1093",
+      "scope": {
+        "id": "n",
+        "vehicle": "N-Series",
+        "engine": "4HK1-TC",
+        "years": [
+          2005,
+          2010
+        ]
+      },
+      "code": "P1093",
+      "source_id": "scv",
+      "page": 1,
+      "observation": "Возможна нестабильная работа SCV/FRP; сначала диагностика, замена только после подтверждения.",
+      "publish": false
+    },
+    {
+      "id": "scv:n:P0087",
+      "scope": {
+        "id": "n",
+        "vehicle": "N-Series",
+        "engine": "4HK1-TC",
+        "years": [
+          2005,
+          2010
+        ]
+      },
+      "code": "P0087",
+      "source_id": "scv",
+      "page": 1,
+      "observation": "Возможна нестабильная работа SCV/FRP; сначала диагностика, замена только после подтверждения.",
+      "publish": false
+    },
+    {
+      "id": "scv:n:P1087",
+      "scope": {
+        "id": "n",
+        "vehicle": "N-Series",
+        "engine": "4HK1-TC",
+        "years": [
+          2005,
+          2010
+        ]
+      },
+      "code": "P1087",
+      "source_id": "scv",
+      "page": 1,
+      "observation": "Возможна нестабильная работа SCV/FRP; сначала диагностика, замена только после подтверждения.",
+      "publish": false
+    },
+    {
+      "id": "scv:n:P0088",
+      "scope": {
+        "id": "n",
+        "vehicle": "N-Series",
+        "engine": "4HK1-TC",
+        "years": [
+          2005,
+          2010
+        ]
+      },
+      "code": "P0088",
+      "source_id": "scv",
+      "page": 1,
+      "observation": "Возможна нестабильная работа SCV/FRP; сначала диагностика, замена только после подтверждения.",
+      "publish": false
+    },
+    {
+      "id": "scv:n:P1088",
+      "scope": {
+        "id": "n",
+        "vehicle": "N-Series",
+        "engine": "4HK1-TC",
+        "years": [
+          2005,
+          2010
+        ]
+      },
+      "code": "P1088",
+      "source_id": "scv",
+      "page": 1,
+      "observation": "Возможна нестабильная работа SCV/FRP; сначала диагностика, замена только после подтверждения.",
+      "publish": false
+    },
+    {
+      "id": "scv:n:P1259",
+      "scope": {
+        "id": "n",
+        "vehicle": "N-Series",
+        "engine": "4HK1-TC",
+        "years": [
+          2005,
+          2010
+        ]
+      },
+      "code": "P1259",
+      "source_id": "scv",
+      "page": 1,
+      "observation": "Возможна нестабильная работа SCV/FRP; сначала диагностика, замена только после подтверждения.",
+      "publish": false
+    },
+    {
+      "id": "scv:f:P1093",
+      "scope": {
+        "id": "f",
+        "vehicle": "F-Series",
+        "engine": "6HK1",
+        "years": [
+          2004,
+          2009
+        ]
+      },
+      "code": "P1093",
+      "source_id": "scv",
+      "page": 1,
+      "observation": "Возможна нестабильная работа SCV/FRP; сначала диагностика, замена только после подтверждения.",
+      "publish": false
+    },
+    {
+      "id": "scv:f:P0087",
+      "scope": {
+        "id": "f",
+        "vehicle": "F-Series",
+        "engine": "6HK1",
+        "years": [
+          2004,
+          2009
+        ]
+      },
+      "code": "P0087",
+      "source_id": "scv",
+      "page": 1,
+      "observation": "Возможна нестабильная работа SCV/FRP; сначала диагностика, замена только после подтверждения.",
+      "publish": false
+    },
+    {
+      "id": "scv:f:P1087",
+      "scope": {
+        "id": "f",
+        "vehicle": "F-Series",
+        "engine": "6HK1",
+        "years": [
+          2004,
+          2009
+        ]
+      },
+      "code": "P1087",
+      "source_id": "scv",
+      "page": 1,
+      "observation": "Возможна нестабильная работа SCV/FRP; сначала диагностика, замена только после подтверждения.",
+      "publish": false
+    },
+    {
+      "id": "scv:f:P0088",
+      "scope": {
+        "id": "f",
+        "vehicle": "F-Series",
+        "engine": "6HK1",
+        "years": [
+          2004,
+          2009
+        ]
+      },
+      "code": "P0088",
+      "source_id": "scv",
+      "page": 1,
+      "observation": "Возможна нестабильная работа SCV/FRP; сначала диагностика, замена только после подтверждения.",
+      "publish": false
+    },
+    {
+      "id": "scv:f:P1088",
+      "scope": {
+        "id": "f",
+        "vehicle": "F-Series",
+        "engine": "6HK1",
+        "years": [
+          2004,
+          2009
+        ]
+      },
+      "code": "P1088",
+      "source_id": "scv",
+      "page": 1,
+      "observation": "Возможна нестабильная работа SCV/FRP; сначала диагностика, замена только после подтверждения.",
+      "publish": false
+    },
+    {
+      "id": "scv:f:P1259",
+      "scope": {
+        "id": "f",
+        "vehicle": "F-Series",
+        "engine": "6HK1",
+        "years": [
+          2004,
+          2009
+        ]
+      },
+      "code": "P1259",
+      "source_id": "scv",
+      "page": 1,
+      "observation": "Возможна нестабильная работа SCV/FRP; сначала диагностика, замена только после подтверждения.",
+      "publish": false
+    },
+    {
+      "id": "scv:h:P1093",
+      "scope": {
+        "id": "h",
+        "vehicle": "H-Series",
+        "engine": "6HK1",
+        "years": [
+          2005,
+          2007
+        ]
+      },
+      "code": "P1093",
+      "source_id": "scv",
+      "page": 1,
+      "observation": "Возможна нестабильная работа SCV/FRP; сначала диагностика, замена только после подтверждения.",
+      "publish": false
+    },
+    {
+      "id": "scv:h:P0087",
+      "scope": {
+        "id": "h",
+        "vehicle": "H-Series",
+        "engine": "6HK1",
+        "years": [
+          2005,
+          2007
+        ]
+      },
+      "code": "P0087",
+      "source_id": "scv",
+      "page": 1,
+      "observation": "Возможна нестабильная работа SCV/FRP; сначала диагностика, замена только после подтверждения.",
+      "publish": false
+    },
+    {
+      "id": "scv:h:P1087",
+      "scope": {
+        "id": "h",
+        "vehicle": "H-Series",
+        "engine": "6HK1",
+        "years": [
+          2005,
+          2007
+        ]
+      },
+      "code": "P1087",
+      "source_id": "scv",
+      "page": 1,
+      "observation": "Возможна нестабильная работа SCV/FRP; сначала диагностика, замена только после подтверждения.",
+      "publish": false
+    },
+    {
+      "id": "scv:h:P0088",
+      "scope": {
+        "id": "h",
+        "vehicle": "H-Series",
+        "engine": "6HK1",
+        "years": [
+          2005,
+          2007
+        ]
+      },
+      "code": "P0088",
+      "source_id": "scv",
+      "page": 1,
+      "observation": "Возможна нестабильная работа SCV/FRP; сначала диагностика, замена только после подтверждения.",
+      "publish": false
+    },
+    {
+      "id": "scv:h:P1088",
+      "scope": {
+        "id": "h",
+        "vehicle": "H-Series",
+        "engine": "6HK1",
+        "years": [
+          2005,
+          2007
+        ]
+      },
+      "code": "P1088",
+      "source_id": "scv",
+      "page": 1,
+      "observation": "Возможна нестабильная работа SCV/FRP; сначала диагностика, замена только после подтверждения.",
+      "publish": false
+    },
+    {
+      "id": "scv:h:P1259",
+      "scope": {
+        "id": "h",
+        "vehicle": "H-Series",
+        "engine": "6HK1",
+        "years": [
+          2005,
+          2007
+        ]
+      },
+      "code": "P1259",
+      "source_id": "scv",
+      "page": 1,
+      "observation": "Возможна нестабильная работа SCV/FRP; сначала диагностика, замена только после подтверждения.",
+      "publish": false
+    },
+    {
+      "id": "ftr-egr:P0402",
+      "code": "P0402",
+      "scope": {
+        "vehicle": "FTR",
+        "years": [
+          2018,
+          2020
+        ]
+      },
+      "source_id": "egr",
+      "page": 1,
+      "observation": "Проверить герметичность стыка трубы EGR с выпускным коллектором при характерном свисте; не считать неисправность клапана доказанной.",
+      "publish": false
+    },
+    {
+      "id": "ftr-egr:P2457",
+      "code": "P2457",
+      "scope": {
+        "vehicle": "FTR",
+        "years": [
+          2018,
+          2020
+        ]
+      },
+      "source_id": "egr",
+      "page": 1,
+      "observation": "Проверить герметичность стыка трубы EGR с выпускным коллектором при характерном свисте; не считать неисправность клапана доказанной.",
+      "publish": false
+    },
+    {
+      "id": "ftr-dpf:P0420",
+      "code": "P0420",
+      "scope": {
+        "vehicle": "F-Series",
+        "engine": "4HK1",
+        "years": [
+          2018,
+          2021
+        ]
+      },
+      "source_id": "dpf",
+      "page": 1,
+      "observation": "Возможен отказ отдельной форсунки подачи топлива в DPF. Требуется штатная диагностика причины; не заменять фильтр по одному коду.",
+      "publish": false
+    }
+  ],
+  "parts": [
+    {
+      "id": "scv:8-97328-886-*",
+      "engine": "4HK1",
+      "variant": "without DPF",
+      "pump": "8-97328-886-*",
+      "kit": "8-98043-686-0",
+      "adapter": false,
+      "source_id": "scv",
+      "page": 3,
+      "scope": "NA bulletin only; verify installed pump and current supersession",
+      "publish": false
+    },
+    {
+      "id": "scv:8-97386-558-0",
+      "engine": "4HK1",
+      "variant": "DPF",
+      "pump": "8-97386-558-0",
+      "kit": "8-98145-485-1",
+      "adapter": true,
+      "source_id": "scv",
+      "page": 3,
+      "scope": "NA bulletin only; verify installed pump and current supersession",
+      "publish": false
+    },
+    {
+      "id": "scv:8-97386-558-1",
+      "engine": "4HK1",
+      "variant": "DPF",
+      "pump": "8-97386-558-1",
+      "kit": "8-98145-485-1",
+      "adapter": true,
+      "source_id": "scv",
+      "page": 3,
+      "scope": "NA bulletin only; verify installed pump and current supersession",
+      "publish": false
+    },
+    {
+      "id": "scv:8-97386-558-2",
+      "engine": "4HK1",
+      "variant": "DPF",
+      "pump": "8-97386-558-2",
+      "kit": "8-98145-502-1",
+      "adapter": false,
+      "source_id": "scv",
+      "page": 3,
+      "scope": "NA bulletin only; verify installed pump and current supersession",
+      "publish": false
+    },
+    {
+      "id": "scv:8-97386-558-3",
+      "engine": "4HK1",
+      "variant": "DPF",
+      "pump": "8-97386-558-3",
+      "kit": "8-98145-502-1",
+      "adapter": false,
+      "source_id": "scv",
+      "page": 3,
+      "scope": "NA bulletin only; verify installed pump and current supersession",
+      "publish": false
+    },
+    {
+      "id": "scv:8-97602-049-*",
+      "engine": "6HK1",
+      "variant": "LG4",
+      "pump": "8-97602-049-*",
+      "kit": "8-98043-735-0",
+      "adapter": false,
+      "source_id": "scv",
+      "page": 3,
+      "scope": "NA bulletin only; verify installed pump and current supersession",
+      "publish": false
+    },
+    {
+      "id": "scv:8-97605-106-0",
+      "engine": "6HK1",
+      "variant": "LF8",
+      "pump": "8-97605-106-0",
+      "kit": "8-98145-481-1",
+      "adapter": true,
+      "source_id": "scv",
+      "page": 3,
+      "scope": "NA bulletin only; verify installed pump and current supersession",
+      "publish": false
+    },
+    {
+      "id": "scv:8-97605-106-1",
+      "engine": "6HK1",
+      "variant": "LF8",
+      "pump": "8-97605-106-1",
+      "kit": "8-98145-481-1",
+      "adapter": true,
+      "source_id": "scv",
+      "page": 3,
+      "scope": "NA bulletin only; verify installed pump and current supersession",
+      "publish": false
+    },
+    {
+      "id": "scv:8-97605-106-2",
+      "engine": "6HK1",
+      "variant": "LF8",
+      "pump": "8-97605-106-2",
+      "kit": "8-98145-481-1",
+      "adapter": true,
+      "source_id": "scv",
+      "page": 3,
+      "scope": "NA bulletin only; verify installed pump and current supersession",
+      "publish": false
+    },
+    {
+      "id": "scv:8-97605-106-3",
+      "engine": "6HK1",
+      "variant": "LF8",
+      "pump": "8-97605-106-3",
+      "kit": "8-98145-481-1",
+      "adapter": true,
+      "source_id": "scv",
+      "page": 3,
+      "scope": "NA bulletin only; verify installed pump and current supersession",
+      "publish": false
+    },
+    {
+      "id": "scv:8-97605-106-4",
+      "engine": "6HK1",
+      "variant": "LF8",
+      "pump": "8-97605-106-4",
+      "kit": "8-98145-489-0",
+      "adapter": false,
+      "source_id": "scv",
+      "page": 3,
+      "scope": "NA bulletin only; verify installed pump and current supersession",
+      "publish": false
+    },
+    {
+      "id": "scv:8-97605-106-5",
+      "engine": "6HK1",
+      "variant": "LF8",
+      "pump": "8-97605-106-5",
+      "kit": "8-98145-489-0",
+      "adapter": false,
+      "source_id": "scv",
+      "page": 3,
+      "scope": "NA bulletin only; verify installed pump and current supersession",
+      "publish": false
+    },
+    {
+      "id": "scv:8-97605-106-6",
+      "engine": "6HK1",
+      "variant": "LF8",
+      "pump": "8-97605-106-6",
+      "kit": "8-98145-489-0",
+      "adapter": false,
+      "source_id": "scv",
+      "page": 3,
+      "scope": "NA bulletin only; verify installed pump and current supersession",
+      "publish": false
+    },
+    {
+      "id": "scv:8-97605-106-7",
+      "engine": "6HK1",
+      "variant": "LF8",
+      "pump": "8-97605-106-7",
+      "kit": "8-98145-489-0",
+      "adapter": false,
+      "source_id": "scv",
+      "page": 3,
+      "scope": "NA bulletin only; verify installed pump and current supersession",
+      "publish": false
+    }
+  ],
+  "cards": [
+    {
+      "id": "sync",
+      "title": "Синхронизация",
+      "first_check_ru": "Сохранить параметры прокрутки, осмотреть разъёмы и проверить фактическую конструкцию датчиков NE/TDC. Не использовать распиновку позднего активного MRE.",
+      "editorial": true,
+      "publish": false
+    },
+    {
+      "id": "rail",
+      "title": "Рампа и давление",
+      "first_check_ru": "Сравнить заданное и фактическое давление; проверить обслуживание и внешние утечки. Не вскрывать магистраль высокого давления и не пытаться воспроизвести аварийное давление.",
+      "editorial": true,
+      "publish": false
+    },
+    {
+      "id": "adjust",
+      "title": "Коррекция подачи",
+      "first_check_ru": "Проверить идентификацию агрегатов и наличие соответствующего элемента коррекции. Не заменять его резистором произвольного номинала.",
+      "editorial": true,
+      "publish": false
+    },
+    {
+      "id": "temp",
+      "title": "Температуры",
+      "first_check_ru": "Сравнить холодные температуры с окружающей средой, проверить цепь конкретного датчика. Номиналы по идентифицированному элементу.",
+      "editorial": true,
+      "publish": false
+    },
+    {
+      "id": "pedal",
+      "title": "Педаль газа",
+      "first_check_ru": "На неподвижной машине сопоставить каналы педали. Код 24 не определяет конкретный канал.",
+      "editorial": true,
+      "publish": false
+    },
+    {
+      "id": "baro",
+      "title": "Атмосферное давление",
+      "first_check_ru": "Сравнить абсолютное давление с местным; уточнить наличие встроенного в ЭБУ датчика.",
+      "editorial": true,
+      "publish": false
+    },
+    {
+      "id": "starter",
+      "title": "Запрос пуска",
+      "first_check_ru": "Проверить питание и отображаемый статус штатного выключателя, не перемыкать блокировки.",
+      "editorial": true,
+      "publish": false
+    },
+    {
+      "id": "injector",
+      "title": "Форсунки / демпферы",
+      "first_check_ru": "Сначала идентифицировать номер цилиндра по заводской схеме. Цепи драйвера высоковольтные, не проверять лампой и не подавать внешнее питание.",
+      "editorial": true,
+      "publish": false
+    },
+    {
+      "id": "pcv",
+      "title": "Клапаны ТНВД",
+      "first_check_ru": "Подтвердить двухклапанную систему PCV по номеру ТНВД, проверить питание и разъёмы по схеме. Не использовать SCV комплект по одному названию двигателя.",
+      "editorial": true,
+      "publish": false
+    },
+    {
+      "id": "ecu",
+      "title": "ЭБУ и силовая часть",
+      "first_check_ru": "Проверить питание, массы и дополнительные коды; один flash не различает несколько внутренних неисправностей.",
+      "editorial": true,
+      "publish": false
+    },
+    {
+      "id": "relay",
+      "title": "Главное реле",
+      "first_check_ru": "Проверить питание и штатное управление по схеме, не перемыкать контакты.",
+      "editorial": true,
+      "publish": false
+    },
+    {
+      "id": "boost",
+      "title": "Наддув",
+      "first_check_ru": "Сопоставить давление и параметры воздуха, осмотреть впуск. Код 32 неоднозначен, не выбирать датчик автоматически.",
+      "editorial": true,
+      "publish": false
+    },
+    {
+      "id": "speed",
+      "title": "Превышение оборотов",
+      "first_check_ru": "Сохранить историю события, не воспроизводить превышение оборотов; при шуме, утечке или потере давления масла остановить мотор.",
+      "editorial": true,
+      "publish": false
+    },
+    {
+      "id": "scv-kit",
+      "title": "Подбор SCV",
+      "first_check_ru": "Сверить полный номер ТНВД на табличке с таблицей бюллетеня, актуальность артикула и комплекта. При отсутствии точного совпадения запросить OEM каталог.",
+      "editorial": true,
+      "publish": false
+    },
+    {
+      "id": "ftr-egr",
+      "title": "Утечка выхлопа EGR",
+      "first_check_ru": "Осмотреть стык после остывания при выключенном двигателе. При утечке устранить её по OEM процедуре; не отключать EGR.",
+      "editorial": true,
+      "publish": false
+    },
+    {
+      "id": "ftr-dpf",
+      "title": "Форсунка регенерации",
+      "first_check_ru": "Установить наличие отдельной форсунки, проверить коды и историю регенераций. Не инициировать прожиг при неясной неисправности.",
+      "editorial": true,
+      "publish": false
+    }
+  ],
+  "references": [
+    {
+      "id": "pcv-architecture",
+      "page": 6,
+      "source_id": "d03",
+      "fact": "Два насосных элемента для шести цилиндров; 3-кулачковый привод",
+      "publish": false
+    },
+    {
+      "id": "baro-integrated",
+      "page": 3,
+      "source_id": "d03",
+      "fact": "BARO показан внутри ЭБУ",
+      "publish": false
+    },
+    {
+      "id": "ne-passive",
+      "page": 14,
+      "source_id": "d03",
+      "fact": "NE индуктивный, переменный сигнал; не MRE",
+      "publish": false
+    },
+    {
+      "id": "tdc-passive",
+      "page": 14,
+      "source_id": "d03",
+      "fact": "TDC индуктивный; не MRE",
+      "publish": false
+    },
+    {
+      "id": "twv-hazard",
+      "page": 13,
+      "source_id": "d03",
+      "fact": "COMMON/TWV высоковольтные цепи",
+      "publish": false
+    },
+    {
+      "id": "rail-supply",
+      "page": 10,
+      "source_id": "d03",
+      "value": 5,
+      "unit": "V",
+      "fact": "Номинальная опора на схеме датчика; не тестовая команда",
+      "publish": false
+    }
+  ],
+  "holds": [
+    {
+      "topic": "document scope",
+      "reason": "Cover 6HK1/6SD1, intro also lists 6WG1; do not generate model-specific records."
+    },
+    {
+      "topic": "flash 24/35/32/158/159",
+      "reason": "Several distinct failure conditions share a literal."
+    },
+    {
+      "topic": "261–276",
+      "reason": "HTML table alignment and cylinder/channel mapping require original visual check."
+    },
+    {
+      "topic": "SCV versus PCV",
+      "reason": "Different system families; do not map SCV kits to early PCV by engine name."
+    },
+    {
+      "topic": "P0420",
+      "reason": "Separate F-series bulletin does not prove DPF injector on other markets."
+    }
+  ],
+  "limitations": [
+    "No original visual review of 2003 flash table; source rights not cleared. NA bulletin observations do not imply Russian fitment. No new verified DTC definitions, runtime or live traffic. Original figures not copied. Reconcile against #689, #696 and #584 before import."
+  ]
+}
