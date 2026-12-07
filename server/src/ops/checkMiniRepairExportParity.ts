@@ -1,6 +1,6 @@
 import { open,readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { parseMiniReferenceSnapshot,MINI_REFERENCE_MAX_BYTES } from '../domain/miniReferenceSnapshot.ts';
+import { parseMiniResearchExport,MINI_REFERENCE_MAX_BYTES,MINI_RESEARCH_EXPORT_MAX_BYTES } from '../domain/miniReferenceSnapshot.ts';
 import { checkMiniRepairExportParity } from '../domain/miniRepairExportParity.ts';
 
 async function read(dir:string,version:number){
@@ -8,7 +8,8 @@ async function read(dir:string,version:number){
   const fd=await open(path,'r');
   try{
     const stat=await fd.stat();
-    if(!stat.isFile()||stat.size<1||stat.size>MINI_REFERENCE_MAX_BYTES)throw Error('Invalid snapshot size');
+    const maxBytes=version===2?MINI_RESEARCH_EXPORT_MAX_BYTES:MINI_REFERENCE_MAX_BYTES;
+    if(!stat.isFile()||stat.size<1||stat.size>maxBytes)throw Error('Invalid snapshot size');
     const buf=Buffer.alloc(stat.size+1);
     let offset=0;
     while(offset<buf.length){
@@ -18,7 +19,7 @@ async function read(dir:string,version:number){
     if(offset!==stat.size)throw Error('Snapshot changed');
     const checksum=await readFile(path+'.sha256','utf8');
     if(!/^[a-f0-9]{64}\n?$/.test(checksum))throw Error('Invalid checksum file');
-    return parseMiniReferenceSnapshot(buf.subarray(0,offset),checksum.trim());
+    return parseMiniResearchExport(buf.subarray(0,offset),checksum.trim());
   }finally{await fd.close();}
 }
 async function main(){
