@@ -9,7 +9,11 @@ internal data class KwpApprovedRoute(val id: String, val connection: KwpConnecti
     val vehiclePin: Int, val cdpPin: Int, val evidenceId: String)
 internal data class KwpApprovedTarget(val id: String, val route: KwpApprovedRoute,
     val profile: KwpReadProfile, val nativeBindingId: String)
-internal enum class KwpScanStop { NO_VERIFIED_PROFILE, INVALID_CATALOG, CANCELLED,
+// Connection-scoped electrical proof from a trusted source, not a user-entered
+// pin or a voltage-only guess. Must refer to the current vehicle connector.
+internal data class KwpVehicleLineEvidence(val connection: KwpConnectionKey,
+    val routeId: String, val vehiclePin: Int, val cdpPin: Int, val evidenceId: String)
+internal enum class KwpScanStop { NO_VERIFIED_PROFILE, NO_VERIFIED_VEHICLE_LINE, INVALID_CATALOG, CANCELLED,
     PORT_UNAVAILABLE, SESSION_UNCERTAIN, COMPLETED }
 internal data class KwpScanEntry(val id: String, val routeId: String, val report: KwpReadReport)
 internal data class KwpScanResult(val stop: KwpScanStop, val entries: List<KwpScanEntry>) {
@@ -33,6 +37,7 @@ internal object KwpSafeAutoScan {
     // Compiled allow-list only. Neither manufacturer nor ECU need be entered
     // by the user; cable/board/voltage identity must already be established.
     fun run(connection: KwpConnectionKey, approved: List<KwpApprovedTarget>,
+        verifiedLines: Set<KwpVehicleLineEvidence>,
         active: () -> Boolean, open: (KwpApprovedTarget) -> KwpReadPort?): KwpScanResult {
         val entries = mutableListOf<KwpScanEntry>()
         fun stop(reason: KwpScanStop) = KwpScanResult(reason,entries.toList())
@@ -50,6 +55,12 @@ internal object KwpSafeAutoScan {
             targets.groupBy { it.route.vehiclePin }.values.any { group ->
                 group.map { it.route.cdpPin }.distinct().size != 1
             }) return stop(KwpScanStop.INVALID_CATALOG)
+        // A cable may fit multiple vehicles with different pin assignments.
+        // Confirm every route against the current connection before any I/O.
+        if (targets.any { t ->
+            val route=t.route
+            KwpVehicleLineEvidence(connection,route.id,route.vehiclePin,route.cdpPin,route.evidenceId) !in verifiedLines
+        }) return stop(KwpScanStop.NO_VERIFIED_VEHICLE_LINE)
         for (target in targets) {
             if (!active()) return stop(KwpScanStop.CANCELLED)
             val port = try { open(target) } catch (_: Exception) { null }
