@@ -10,7 +10,7 @@ object TruckCatalog {
         TruckCandidate("Volvo", listOf("FH", "FM", "FMX", "FL", "FE")),
         TruckCandidate("MAN", listOf("TGX", "TGS", "TGM", "TGL", "TGA")),
         TruckCandidate("Scania", listOf("R", "S", "G", "P", "L", "4 series")),
-        TruckCandidate("Mercedes-Benz", listOf("Actros", "Arocs", "Axor", "Atego", "Antos")),
+        TruckCandidate("Mercedes-Benz", listOf("Actros", "Arocs", "Axor", "Atego", "Antos", "Actros 1", "Actros 2", "Actros 3", "Actros 4", "Actros 5", "Actros L", "Actros F", "Axor 1", "Axor 2", "Atego 1", "Atego 2", "Atego 3", "Econic", "Unimog", "Zetros", "SK", "MK", "LK/LN2", "NG", "Accelo", "eActros", "eEconic")),
         TruckCandidate("Renault Trucks", listOf("T", "C", "K", "D", "Premium", "Magnum", "Midlum")),
         TruckCandidate("DAF", listOf("XF", "XG", "XG+", "CF", "LF", "XD", "XB", "XF 105")),
         TruckCandidate("IVECO", listOf("S-Way", "X-Way", "T-Way", "Stralis", "Trakker", "Eurocargo")),

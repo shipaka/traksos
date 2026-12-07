@@ -19,8 +19,9 @@ internal fun MiniModelCoverageDialog(kind:VehicleKind,maker:String?,model:String
     var search by remember{mutableStateOf(maker.orEmpty())}
     var opened by remember{mutableStateOf<Pair<String,String>?>(null)}
     val rows=remember(all,search,onlyGaps){all.filter{(!onlyGaps||!it.hasLinkedEvidence)&&miniSelectionMatches(it.maker+" "+it.model,search)}}
-    AlertDialog(onDismissRequest=onClose,title={Text("Покрытие данных по моделям")},text={
-        LazyColumn(Modifier.fillMaxWidth().heightIn(max=450.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
+    MiniFullscreenDialog("Покрытие данных по моделям",onClose){
+        LazyColumn(Modifier.weight(1f).fillMaxWidth(),contentPadding=PaddingValues(16.dp),
+            verticalArrangement=Arrangement.spacedBy(8.dp)){
             if(kind==VehicleKind.TRAILER){
                 item{
                     Text(listOfNotNull(maker,model).joinToString(" · ").ifBlank{"Прицеп не выбран"})
@@ -56,7 +57,7 @@ internal fun MiniModelCoverageDialog(kind:VehicleKind,maker:String?,model:String
                 }
             }
         }
-    },confirmButton={TextButton(onClick=onClose){Text("Закрыть")}})
+    }
 }
 
 @Composable

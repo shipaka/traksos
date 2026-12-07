@@ -19,6 +19,9 @@ internal fun MiniModelWorkshopDialog(kind:VehicleKind,maker:String?,model:String
     var serviceManualGroup by remember(maker,model,system){mutableStateOf<String?>(null)}
     var wp12Engine by remember(maker,model){mutableStateOf<String?>(null)}
     var wp12DiagramConfirmed by remember(maker,model,wp12Engine){mutableStateOf(false)}
+    var showAsam by remember{mutableStateOf(false)}
+    var asamQuery by remember{mutableStateOf("")}
+    var asamPage by remember{mutableIntStateOf(0)}
     var importParameters by remember{mutableStateOf(false)}
     var query by remember{mutableStateOf("")}
     var onlyLinked by remember{mutableStateOf(false)}
@@ -39,13 +42,31 @@ internal fun MiniModelWorkshopDialog(kind:VehicleKind,maker:String?,model:String
         when{
             currentRow!=null -> selected=null
             current!=null -> resetFamily()
+            showAsam -> showAsam=false
             showParameters -> showParameters=false
             else -> onClose()
         }
     }
-    MiniReferenceScreen(if(showParameters)"Параметры и источники" else if(currentRow!=null)"Карточка кода" else if(current!=null)current.title else "Техническая база модели",back){
+    MiniReferenceScreen(if(showAsam)"Mercedes ASAM · контакты" else if(showParameters)"Параметры и источники" else if(currentRow!=null)"Карточка кода" else if(current!=null)current.title else "Техническая база модели",back){
         Text(listOfNotNull(maker,model).joinToString(" · ").ifBlank{kind.title},style=MaterialTheme.typography.titleMedium)
-        if(showParameters){
+        if(showAsam){
+            Text(MercedesAsamReference.scope)
+            Text("Расположение: электронный отсек со стороны пассажира.")
+            Text(MercedesAsamReference.caution)
+            Text("WIS: "+MercedesAsamReference.source,style=MaterialTheme.typography.bodySmall)
+            Text("Расположение и функции: "+MercedesAsamReference.locationSource,style=MaterialTheme.typography.bodySmall)
+            OutlinedTextField(asamQuery,{asamQuery=it.take(100);asamPage=0},label={Text("Разъём, контакт или компонент")},singleLine=true,modifier=Modifier.fillMaxWidth())
+            val matches=remember(asamQuery){MercedesAsamReference.search(asamQuery)}
+            Text("Найдено: "+matches.size+" из "+MercedesAsamReference.pins.size)
+            if(matches.isEmpty())Text("Нет подтверждённого назначения в выборке. Сверьте WIS.")
+            matches.drop(asamPage*15).take(15).groupBy{it.connector}.forEach{(connector,pins)->
+                Text("A7 "+connector+" · "+pins.first().cavities+" контактов",style=MaterialTheme.typography.titleSmall)
+                pins.forEach{pin->Text(pin.pin.toString()+" — "+pin.purpose,style=MaterialTheme.typography.bodySmall)}
+                HorizontalDivider()
+            }
+            MiniWorkshopPages(asamPage,matches.size,15,{asamPage--},{asamPage++})
+            MercedesAsamReference.guidance.forEach{Text(it,style=MaterialTheme.typography.bodySmall)}
+        }else if(showParameters){
             Text("Система: "+system.title)
             Text("Стандартные параметры из сохранённой J1939-записи. Нормы, наличие на конкретном ЭБУ и связь через Autocom не установлены.")
             if(kind==VehicleKind.TRUCK&&ShacmanWp12Manual.available(maker,system)){
@@ -187,6 +208,20 @@ internal fun MiniModelWorkshopDialog(kind:VehicleKind,maker:String?,model:String
                     Text("Документация изготовителя: "+ref.title)
                     Text(ref.url,style=MaterialTheme.typography.bodySmall)
                 }
+                if(MercedesEngineComponentReference.candidate(maker,model)&&(system==TruckSystem.ENGINE||system==TruckSystem.UNKNOWN)){
+                    Text("Датчики OM470/471/473 · справочные компоненты",style=MaterialTheme.typography.titleSmall)
+                    Text("Не подтверждение установки. Для OM471 важен конечный номер двигателя; для B611 — Euro VI.",style=MaterialTheme.typography.bodySmall)
+                    MercedesEngineComponentReference.entries.groupBy{it.id}.forEach{(id,variants)->
+                        Text(id+" · "+variants.first().name.substringBefore(" ("),style=MaterialTheme.typography.bodySmall)
+                        variants.forEach{v->Text(v.scope+" · "+v.material.url,style=MaterialTheme.typography.bodySmall)}
+                    }
+                }
+                if(MercedesEngineComponentReference.networkCandidate(maker,model)&&(system in setOf(TruckSystem.ENGINE,TruckSystem.TRANSMISSION,TruckSystem.VEHICLE_CONTROL,TruckSystem.UNKNOWN))){
+                    Text("Поколение 5 · документы по сетям и CPC",style=MaterialTheme.typography.titleSmall)
+                    Text("BM963 V2B/V2F, BM964 V2J/V3L. Схемы A3 и A3a различать; изображения и распиновки CPC5 пока не проверены.",style=MaterialTheme.typography.bodySmall)
+                    MercedesEngineComponentReference.networkMaterials.forEach{v->Text(v.title+" · "+v.url,style=MaterialTheme.typography.bodySmall)}
+                }
+                if(MercedesAsamReference.candidate(maker,model))OutlinedButton(onClick={asamQuery="";asamPage=0;showAsam=true},modifier=Modifier.fillMaxWidth()){Text("ASAM поколение 5 · справочник контактов")}
                 MiniReferenceFamilyPicker(TruckSystem.entries,system,{it.title}){system=it;resetFamily()}
                 if(system!=TruckSystem.UNKNOWN)OutlinedButton(onClick={showParameters=true},modifier=Modifier.fillMaxWidth()){Text("Параметры выбранной системы")}
                 Row{Checkbox(onlyLinked,{onlyLinked=it;if(it)onlyBrand=false;resetFamily()});Text("Только справочники, связанные с моделью")}

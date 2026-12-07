@@ -374,22 +374,22 @@ export class OrdersService {
   }
 
   /** null — можно сразу; строка — почему нужно подтверждение владельца; запрещено — ошибка */
-  async fleetGate(user: AuthUser, service: string, amount: number): Promise<string | null> {
-    const owner = await this.db.one<{ fleet: any }>('select fleet from users where id=$1', [user.owner_id]);
+  async fleetGate(user: Pick<AuthUser,'id'|'owner_id'>, service: string, amount: number, q:Queryable=this.db): Promise<string | null> {
+    const owner = await q.one<{ fleet: any }>('select fleet from users where id=$1', [user.owner_id]);
     const f = owner?.fleet ?? {};
     const kind = service === 'consult' ? 'consult' : service === 'tow' ? 'tow' : 'repair';
     if (f.allow?.[kind] === false) throw forbidden(kind === 'tow' ? 'Владелец не разрешил вызывать эвакуатор — только SOS' : kind === 'consult' ? 'Владелец не разрешил консультации' : 'Владелец не разрешил вызывать мастера — только SOS');
     if (f.mode === 'approve') return 'всё через владельца';
     if (f.perOrder != null && amount > f.perOrder) return `дороже лимита на заказ ${(f.perOrder / 100).toLocaleString('ru-RU')} ₽`;
     if (f.perMonth != null) {
-      const spent = await this.monthSpent(user.id);
+      const spent = await this.monthSpent(user.id,q);
       if (spent + amount > f.perMonth) return `сверх лимита на месяц ${(f.perMonth / 100).toLocaleString('ru-RU')} ₽`;
     }
     return null;
   }
 
-  async monthSpent(driverId: string) {
-    const r = await this.db.one<{ s: number }>(
+  async monthSpent(driverId: string,q:Queryable=this.db) {
+    const r = await q.one<{ s: number }>(
       `select coalesce(sum(coalesce(call_out_amount, (estimate->>'callOut')::int, 0) + coalesce(work_amount, 0)), 0)::int as s from orders
         where created_by=$1 and status not in ('cancelled','no_performer','awaiting_owner')
           and created_at >= date_trunc('month', now() at time zone 'Europe/Moscow') at time zone 'Europe/Moscow'`, [driverId]);

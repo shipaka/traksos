@@ -31,6 +31,20 @@ class CdpContextualExchangeTest {
         assertEquals(CdpExchangeMeaning.ADAPTER_ID,meaning("*201","*3201"))
         assertEquals(CdpExchangeMeaning.ADAPTER_ERROR,meaning("*607","*Wrong cable!"))
     }
+    @Test fun udsIdentifierMustMatchAndContainPayload(){
+        val tx="*608_22_F1_90"
+        assertEquals(CdpExchangeMeaning.IDENTIFIER_MATCH,meaning(tx,"*98 241 144 65"))
+        assertEquals(CdpExchangeMeaning.IDENTIFIER_MISMATCH,meaning(tx,"*98 241 145 65"))
+        assertEquals(CdpExchangeMeaning.UNKNOWN,meaning(tx,"*98 241 144"))
+        assertEquals(CdpExchangeMeaning.UNKNOWN,meaning(tx,"*98 241 144 256"))
+        assertEquals(CdpExchangeMeaning.UNKNOWN,meaning("*608_22_F1","*98 241 144 65"))
+        assertEquals(CdpExchangeMeaning.NEGATIVE,meaning(tx,"*127 34 49"))
+    }
+    @Test fun noResponseMarkerRemainsProfileDependent(){
+        assertEquals(CdpExchangeMeaning.NO_REPLY_CANDIDATE,meaning("*608_21_FE","*255"))
+        assertEquals(CdpExchangeMeaning.NO_REPLY_CANDIDATE,meaning("*608_19_02_FF","*255"))
+        assertEquals(CdpExchangeMeaning.ADAPTER_ID,meaning("*201","*255"))
+    }
     @Test fun transcriptIntegrationRejectsOverlapAndMissingReply(){
         val summary=CdpTranscriptReview.review("TX *201\nTX *608_17_FF_00\nRX *87 0\nRX *121\nTX *607")!!
         assertTrue(summary.psaKwpObservations.isEmpty())

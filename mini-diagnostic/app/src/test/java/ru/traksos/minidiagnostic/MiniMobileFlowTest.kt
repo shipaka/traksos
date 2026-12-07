@@ -22,6 +22,12 @@ class MiniMobileFlowTest {
         assertEquals(6,MiniDiagnosticFunction.entries.size)
         assertTrue(MiniDiagnosticFunction.entries.none{it.liveAllowed()})
     }
+    @Test fun primaryFunctionsExcludeUnimplementedOperations(){
+        assertEquals(listOf(MiniDiagnosticFunction.ERRORS,MiniDiagnosticFunction.PARAMETERS,MiniDiagnosticFunction.IDENTITY),miniPrimaryFunctions())
+        assertEquals(setOf(MiniDiagnosticFunction.CALIBRATION,MiniDiagnosticFunction.ACTUATORS,MiniDiagnosticFunction.CLEAR),
+            MiniDiagnosticFunction.entries.filterNot{it in miniPrimaryFunctions()}.toSet())
+        assertTrue(miniPrimaryFunctions().none{it.liveAllowed()})
+    }
     @Test fun backReturnsOneStep(){
         assertNull(MiniMobileFlow.previous(MiniMobileStep.ADAPTER))
         assertEquals(MiniMobileStep.ADAPTER,MiniMobileFlow.previous(MiniMobileStep.VEHICLE))
