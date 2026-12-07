@@ -52,6 +52,26 @@ test('insurer and admin queues count all scoped rows and do not hide older activ
   const found=await get(endpoint+'?q='+encodeURIComponent('А502АА178'));
   assert.equal(found.active,1);assert.equal(found.history,0);
   assert.equal(found.items[0].id,preparing);
+  // Literal search must not widen to the whole queue or silently drop punctuation.
+  await t.db.query('update vehicle_service_requests set comment=$2 where id=$1',
+    [preparing,'Скидка 10%_\\ доп.']);
+  for(const query of ['%','_','\\','10%_\\']){
+    const literal=await get(endpoint+'?q='+encodeURIComponent(query));
+    assert.equal(literal.active,1);
+    assert.equal(literal.history,0);
+    assert.deepEqual(literal.items.map((x:any)=>x.id),[preparing]);
+  }
+  for(const query of ['10%X','10X_','А502%АА178']){
+    const missing=await get(endpoint+'?q='+encodeURIComponent(query));
+    assert.equal(missing.active,0);
+    assert.equal(missing.history,0);
+    assert.deepEqual(missing.items,[]);
+  }
+  // Staff search retains its existing fields and must not broaden a literal %.
+  const staffLiteral=await get(staff+'?q='+encodeURIComponent('%'),admin.token);
+  assert.equal(staffLiteral.active,0);
+  assert.equal(staffLiteral.history,0);
+  assert.deepEqual(staffLiteral.items,[]);
   const noForeign=await get(endpoint+'?q='+outsider);
   assert.equal(noForeign.active,0);assert.deepEqual(noForeign.items,[]);
   const ownOther=await get(endpoint,other.token);
