@@ -1,0 +1,1119 @@
+{
+  "schema": "traksos-research-hino-r9",
+  "status": "research_only_not_importable",
+  "as_of": "2026-12-07",
+  "sources": {
+    "P": {
+      "url": "https://krutilvertel.com/pdf/demo/motorist/service-manual-hino-p11c-demo.pdf",
+      "scope": "P11C sample W5-16, ECU part and calibration unresolved",
+      "evidence": "PDF pp13–14 visually inspected"
+    },
+    "U": {
+      "url": "https://www.scribd.com/document/683213358/S7-UNAE10C-3",
+      "scope": "S7-UNAE10C-3, BCU and VCS chapters; exact market/year/ECU identity unresolved",
+      "evidence": "HTML tables, numeric pointers only for BCU, selected VCS editorial descriptions"
+    },
+    "M": {
+      "url": "https://www.autocd.ru/Hino700SeriesWorkshopManuals.html",
+      "scope": "regional workshop manual index; not verified content or vehicle fitment"
+    },
+    "L": {
+      "url": "https://www.manualslib.com/manual/3694621/Hino-P11c-Up.html",
+      "scope": "P11C-UP manual index, application unresolved"
+    }
+  },
+  "counts": {
+    "records": 76,
+    "p11c": 1,
+    "bcu_index": 62,
+    "vcs": 13,
+    "measurements": 5,
+    "manual_groups": 16,
+    "cases": 2
+  },
+  "records": [
+    {
+      "source": "P",
+      "scope": "P11C W5-16 engine ECU",
+      "code": "P0088",
+      "monitor_code": 76,
+      "locator": "W5-16-33 (PDF p14)",
+      "description": "Избыточное давление рампы либо чрезмерная подача насоса",
+      "check_group": "fuel",
+      "publish": false,
+      "evidence": "visual_candidate"
+    },
+    {
+      "source": "U",
+      "scope": "S7-UNAE10C-3 burner BCU",
+      "code": "P018C",
+      "locator": "table 6–11 through 6–18, procedure 6-18",
+      "engine_reporting_code": "P141F",
+      "check_group": "burner",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "U",
+      "scope": "S7-UNAE10C-3 burner BCU",
+      "code": "P018D",
+      "locator": "table 6–11 through 6–18, procedure 6-23",
+      "engine_reporting_code": "P141F",
+      "check_group": "burner",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "U",
+      "scope": "S7-UNAE10C-3 burner BCU",
+      "code": "P0351",
+      "locator": "table 6–11 through 6–18, procedure 6-29",
+      "engine_reporting_code": "P141F",
+      "check_group": "burner",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "U",
+      "scope": "S7-UNAE10C-3 burner BCU",
+      "code": "P0413",
+      "locator": "table 6–11 through 6–18, procedure 6-39",
+      "engine_reporting_code": "P141F",
+      "check_group": "burner",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "U",
+      "scope": "S7-UNAE10C-3 burner BCU",
+      "code": "P0414",
+      "locator": "table 6–11 through 6–18, procedure 6-46",
+      "engine_reporting_code": "P141F",
+      "check_group": "burner",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "U",
+      "scope": "S7-UNAE10C-3 burner BCU",
+      "code": "P0416",
+      "locator": "table 6–11 through 6–18, procedure 6-52",
+      "engine_reporting_code": "P141F",
+      "check_group": "burner",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "U",
+      "scope": "S7-UNAE10C-3 burner BCU",
+      "code": "P0417",
+      "locator": "table 6–11 through 6–18, procedure 6-57",
+      "engine_reporting_code": "P141F",
+      "check_group": "burner",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "U",
+      "scope": "S7-UNAE10C-3 burner BCU",
+      "code": "P0545",
+      "locator": "table 6–11 through 6–18, procedure 6-61",
+      "engine_reporting_code": "P141F",
+      "check_group": "burner",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "U",
+      "scope": "S7-UNAE10C-3 burner BCU",
+      "code": "P0546",
+      "locator": "table 6–11 through 6–18, procedure 6-67",
+      "engine_reporting_code": "P141F",
+      "check_group": "burner",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "U",
+      "scope": "S7-UNAE10C-3 burner BCU",
+      "code": "P0562",
+      "locator": "table 6–11 through 6–18, procedure 6-73",
+      "engine_reporting_code": "P141F",
+      "check_group": "burner",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "U",
+      "scope": "S7-UNAE10C-3 burner BCU",
+      "code": "P0563",
+      "locator": "table 6–11 through 6–18, procedure 6-76",
+      "engine_reporting_code": "P141F",
+      "check_group": "burner",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "U",
+      "scope": "S7-UNAE10C-3 burner BCU",
+      "code": "P060C",
+      "locator": "table 6–11 through 6–18, procedure 6-79",
+      "engine_reporting_code": "P141F",
+      "check_group": "burner",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "U",
+      "scope": "S7-UNAE10C-3 burner BCU",
+      "code": "P062F",
+      "locator": "table 6–11 through 6–18, procedure 6-82",
+      "engine_reporting_code": "P141F",
+      "check_group": "burner",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "U",
+      "scope": "S7-UNAE10C-3 burner BCU",
+      "code": "P0642",
+      "locator": "table 6–11 through 6–18, procedure 6-85",
+      "engine_reporting_code": "P141F",
+      "check_group": "burner",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "U",
+      "scope": "S7-UNAE10C-3 burner BCU",
+      "code": "P0643",
+      "locator": "table 6–11 through 6–18, procedure 6-91",
+      "engine_reporting_code": "P141F",
+      "check_group": "burner",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "U",
+      "scope": "S7-UNAE10C-3 burner BCU",
+      "code": "P1400",
+      "locator": "table 6–11 through 6–18, procedure 6-97",
+      "engine_reporting_code": "P141F",
+      "check_group": "burner",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "U",
+      "scope": "S7-UNAE10C-3 burner BCU",
+      "code": "P1401",
+      "locator": "table 6–11 through 6–18, procedure 6-141",
+      "engine_reporting_code": "P141F",
+      "check_group": "burner",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "U",
+      "scope": "S7-UNAE10C-3 burner BCU",
+      "code": "P1402",
+      "locator": "table 6–11 through 6–18, procedure 6-146",
+      "engine_reporting_code": "P141F",
+      "check_group": "burner",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "U",
+      "scope": "S7-UNAE10C-3 burner BCU",
+      "code": "P1403",
+      "locator": "table 6–11 through 6–18, procedure 6-151",
+      "engine_reporting_code": "P141F",
+      "check_group": "burner",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "U",
+      "scope": "S7-UNAE10C-3 burner BCU",
+      "code": "P1404",
+      "locator": "table 6–11 through 6–18, procedure 6-159",
+      "engine_reporting_code": "P141F",
+      "check_group": "burner",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "U",
+      "scope": "S7-UNAE10C-3 burner BCU",
+      "code": "P1405",
+      "locator": "table 6–11 through 6–18, procedure 6-166",
+      "engine_reporting_code": "P141F",
+      "check_group": "burner",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "U",
+      "scope": "S7-UNAE10C-3 burner BCU",
+      "code": "P1406",
+      "locator": "table 6–11 through 6–18, procedure 6-176",
+      "engine_reporting_code": "P141F",
+      "check_group": "burner",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "U",
+      "scope": "S7-UNAE10C-3 burner BCU",
+      "code": "P1407",
+      "locator": "table 6–11 through 6–18, procedure 6-190",
+      "engine_reporting_code": "P141F",
+      "check_group": "burner",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "U",
+      "scope": "S7-UNAE10C-3 burner BCU",
+      "code": "P1408",
+      "locator": "table 6–11 through 6–18, procedure 6-202",
+      "engine_reporting_code": "P141F",
+      "check_group": "burner",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "U",
+      "scope": "S7-UNAE10C-3 burner BCU",
+      "code": "P1409",
+      "locator": "table 6–11 through 6–18, procedure 6-207",
+      "engine_reporting_code": "P141F",
+      "check_group": "burner",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "U",
+      "scope": "S7-UNAE10C-3 burner BCU",
+      "code": "P140A",
+      "locator": "table 6–11 through 6–18, procedure 6-212",
+      "engine_reporting_code": "P141F",
+      "check_group": "burner",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "U",
+      "scope": "S7-UNAE10C-3 burner BCU",
+      "code": "P140B",
+      "locator": "table 6–11 through 6–18, procedure 6-218",
+      "engine_reporting_code": "P141F",
+      "check_group": "burner",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "U",
+      "scope": "S7-UNAE10C-3 burner BCU",
+      "code": "P140C",
+      "locator": "table 6–11 through 6–18, procedure 6-231",
+      "engine_reporting_code": "P141F",
+      "check_group": "burner",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "U",
+      "scope": "S7-UNAE10C-3 burner BCU",
+      "code": "P140D",
+      "locator": "table 6–11 through 6–18, procedure 6-243",
+      "engine_reporting_code": "P141F",
+      "check_group": "burner",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "U",
+      "scope": "S7-UNAE10C-3 burner BCU",
+      "code": "P140E",
+      "locator": "table 6–11 through 6–18, procedure 6-291",
+      "engine_reporting_code": "P141F",
+      "check_group": "burner",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "U",
+      "scope": "S7-UNAE10C-3 burner BCU",
+      "code": "P140F",
+      "locator": "table 6–11 through 6–18, procedure 6-337",
+      "engine_reporting_code": "P141F",
+      "check_group": "burner",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "U",
+      "scope": "S7-UNAE10C-3 burner BCU",
+      "code": "P141B",
+      "locator": "table 6–11 through 6–18, procedure 6-370",
+      "engine_reporting_code": "P141F",
+      "check_group": "burner",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "U",
+      "scope": "S7-UNAE10C-3 burner BCU",
+      "code": "P141C",
+      "locator": "table 6–11 through 6–18, procedure 6-377",
+      "engine_reporting_code": "P141F",
+      "check_group": "burner",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "U",
+      "scope": "S7-UNAE10C-3 burner BCU",
+      "code": "P141D",
+      "locator": "table 6–11 through 6–18, procedure 6-383",
+      "engine_reporting_code": "P141F",
+      "check_group": "burner",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "U",
+      "scope": "S7-UNAE10C-3 burner BCU",
+      "code": "P2029",
+      "locator": "table 6–11 through 6–18, procedure 6-391",
+      "engine_reporting_code": "P141F",
+      "check_group": "burner",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "U",
+      "scope": "S7-UNAE10C-3 burner BCU",
+      "code": "P2032",
+      "locator": "table 6–11 through 6–18, procedure 6-406",
+      "engine_reporting_code": "P141F",
+      "check_group": "burner",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "U",
+      "scope": "S7-UNAE10C-3 burner BCU",
+      "code": "P2033",
+      "locator": "table 6–11 through 6–18, procedure 6-413",
+      "engine_reporting_code": "P141F",
+      "check_group": "burner",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "U",
+      "scope": "S7-UNAE10C-3 burner BCU",
+      "code": "P2080",
+      "locator": "table 6–11 through 6–18, procedure 6-419",
+      "engine_reporting_code": "P141F",
+      "check_group": "burner",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "U",
+      "scope": "S7-UNAE10C-3 burner BCU",
+      "code": "P2084",
+      "locator": "table 6–11 through 6–18, procedure 6-426",
+      "engine_reporting_code": "P141F",
+      "check_group": "burner",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "U",
+      "scope": "S7-UNAE10C-3 burner BCU",
+      "code": "P20D3",
+      "locator": "table 6–11 through 6–18, procedure 6-433",
+      "engine_reporting_code": "P141F",
+      "check_group": "burner",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "U",
+      "scope": "S7-UNAE10C-3 burner BCU",
+      "code": "P20D4",
+      "locator": "table 6–11 through 6–18, procedure 6-437",
+      "engine_reporting_code": "P141F",
+      "check_group": "burner",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "U",
+      "scope": "S7-UNAE10C-3 burner BCU",
+      "code": "P2300",
+      "locator": "table 6–11 through 6–18, procedure 6-441",
+      "engine_reporting_code": "P141F",
+      "check_group": "burner",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "U",
+      "scope": "S7-UNAE10C-3 burner BCU",
+      "code": "P2301",
+      "locator": "table 6–11 through 6–18, procedure 6-452",
+      "engine_reporting_code": "P141F",
+      "check_group": "burner",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "U",
+      "scope": "S7-UNAE10C-3 burner BCU",
+      "code": "P2302",
+      "locator": "table 6–11 through 6–18, procedure 6-458",
+      "engine_reporting_code": "P141F",
+      "check_group": "burner",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "U",
+      "scope": "S7-UNAE10C-3 burner BCU",
+      "code": "P2430",
+      "locator": "table 6–11 through 6–18, procedure 6-461",
+      "engine_reporting_code": "P141F",
+      "check_group": "burner",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "U",
+      "scope": "S7-UNAE10C-3 burner BCU",
+      "code": "P2431",
+      "locator": "table 6–11 through 6–18, procedure 6-467",
+      "engine_reporting_code": "P141F",
+      "check_group": "burner",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "U",
+      "scope": "S7-UNAE10C-3 burner BCU",
+      "code": "P2432",
+      "locator": "table 6–11 through 6–18, procedure 6-472",
+      "engine_reporting_code": "P141F",
+      "check_group": "burner",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "U",
+      "scope": "S7-UNAE10C-3 burner BCU",
+      "code": "P2433",
+      "locator": "table 6–11 through 6–18, procedure 6-477",
+      "engine_reporting_code": "P141F",
+      "check_group": "burner",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "U",
+      "scope": "S7-UNAE10C-3 burner BCU",
+      "code": "P2437",
+      "locator": "table 6–11 through 6–18, procedure 6-483",
+      "engine_reporting_code": "P141F",
+      "check_group": "burner",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "U",
+      "scope": "S7-UNAE10C-3 burner BCU",
+      "code": "P2438",
+      "locator": "table 6–11 through 6–18, procedure 6-488",
+      "engine_reporting_code": "P141F",
+      "check_group": "burner",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "U",
+      "scope": "S7-UNAE10C-3 burner BCU",
+      "code": "P2440",
+      "locator": "table 6–11 through 6–18, procedure 6-494",
+      "engine_reporting_code": "P141F",
+      "check_group": "burner",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "U",
+      "scope": "S7-UNAE10C-3 burner BCU",
+      "code": "P2441",
+      "locator": "table 6–11 through 6–18, procedure 6-497",
+      "engine_reporting_code": "P141F",
+      "check_group": "burner",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "U",
+      "scope": "S7-UNAE10C-3 burner BCU",
+      "code": "P2506",
+      "locator": "table 6–11 through 6–18, procedure 6-508",
+      "engine_reporting_code": "P141F",
+      "check_group": "burner",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "U",
+      "scope": "S7-UNAE10C-3 burner BCU",
+      "code": "P2507",
+      "locator": "table 6–11 through 6–18, procedure 6-514",
+      "engine_reporting_code": "P141F",
+      "check_group": "burner",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "U",
+      "scope": "S7-UNAE10C-3 burner BCU",
+      "code": "P2508",
+      "locator": "table 6–11 through 6–18, procedure 6-519",
+      "engine_reporting_code": "P141F",
+      "check_group": "burner",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "U",
+      "scope": "S7-UNAE10C-3 burner BCU",
+      "code": "P2531",
+      "locator": "table 6–11 through 6–18, procedure 6-524",
+      "engine_reporting_code": "P141F",
+      "check_group": "burner",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "U",
+      "scope": "S7-UNAE10C-3 burner BCU",
+      "code": "P2532",
+      "locator": "table 6–11 through 6–18, procedure 6-527",
+      "engine_reporting_code": "P141F",
+      "check_group": "burner",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "U",
+      "scope": "S7-UNAE10C-3 burner BCU",
+      "code": "P2633",
+      "locator": "table 6–11 through 6–18, procedure 6-530",
+      "engine_reporting_code": "P141F",
+      "check_group": "burner",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "U",
+      "scope": "S7-UNAE10C-3 burner BCU",
+      "code": "P2634",
+      "locator": "table 6–11 through 6–18, procedure 6-534",
+      "engine_reporting_code": "P141F",
+      "check_group": "burner",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "U",
+      "scope": "S7-UNAE10C-3 burner BCU",
+      "code": "P3040",
+      "locator": "table 6–11 through 6–18, procedure 6-539",
+      "engine_reporting_code": "P141F",
+      "check_group": "burner",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "U",
+      "scope": "S7-UNAE10C-3 burner BCU",
+      "code": "P3041",
+      "locator": "table 6–11 through 6–18, procedure 6-543",
+      "engine_reporting_code": "P141F",
+      "check_group": "burner",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "U",
+      "scope": "S7-UNAE10C-3 burner BCU",
+      "code": "U0100",
+      "locator": "table 6–11 through 6–18, procedure 6-548",
+      "engine_reporting_code": "P141F",
+      "check_group": "burner",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "U",
+      "scope": "S7-UNAE10C-3 vehicle VCS",
+      "code": "P0704",
+      "description": "Нарушение сигнала выключателя сцепления",
+      "check_group": "switch",
+      "locator": "11–22, EN01H16F04100F03001006",
+      "publish": false,
+      "evidence": "text_candidate"
+    },
+    {
+      "source": "U",
+      "scope": "S7-UNAE10C-3 vehicle VCS",
+      "code": "P1565",
+      "description": "Неисправность входа круиз-контроля",
+      "check_group": "switch",
+      "locator": "11–22, EN01H16F04100F03001006",
+      "publish": false,
+      "evidence": "text_candidate"
+    },
+    {
+      "source": "U",
+      "scope": "S7-UNAE10C-3 vehicle VCS",
+      "code": "P0850",
+      "description": "Недостоверный сигнал нейтрали",
+      "check_group": "switch",
+      "locator": "11–22, EN01H16F04100F03001006",
+      "publish": false,
+      "evidence": "text_candidate"
+    },
+    {
+      "source": "U",
+      "scope": "S7-UNAE10C-3 vehicle VCS",
+      "code": "P0501",
+      "description": "Некорректный сигнал скорости",
+      "check_group": "speed",
+      "locator": "11–22, EN01H16F04100F03001006",
+      "publish": false,
+      "evidence": "text_candidate"
+    },
+    {
+      "source": "U",
+      "scope": "S7-UNAE10C-3 vehicle VCS",
+      "code": "P0500",
+      "description": "Нарушение цепи сигнала скорости",
+      "check_group": "speed",
+      "locator": "11–22, EN01H16F04100F03001006",
+      "publish": false,
+      "evidence": "text_candidate"
+    },
+    {
+      "source": "U",
+      "scope": "S7-UNAE10C-3 vehicle VCS",
+      "code": "P0617",
+      "description": "Вход стартера замкнут на питание",
+      "check_group": "switch",
+      "locator": "11–22, EN01H16F04100F03001006",
+      "publish": false,
+      "evidence": "text_candidate"
+    },
+    {
+      "source": "U",
+      "scope": "S7-UNAE10C-3 vehicle VCS",
+      "code": "P0563",
+      "description": "Избыточное питание VCS",
+      "check_group": "power",
+      "locator": "11–22, EN01H16F04100F03001006",
+      "publish": false,
+      "evidence": "text_candidate"
+    },
+    {
+      "source": "U",
+      "scope": "S7-UNAE10C-3 vehicle VCS",
+      "code": "P0562",
+      "description": "Недостаточное питание VCS",
+      "check_group": "power",
+      "locator": "11–22, EN01H16F04100F03001006",
+      "publish": false,
+      "evidence": "text_candidate"
+    },
+    {
+      "source": "U",
+      "scope": "S7-UNAE10C-3 vehicle VCS",
+      "code": "P1143",
+      "description": "Высокий уровень VIMC",
+      "check_group": "sensor",
+      "locator": "11–22, EN01H16F04100F03001006",
+      "publish": false,
+      "evidence": "text_candidate"
+    },
+    {
+      "source": "U",
+      "scope": "S7-UNAE10C-3 vehicle VCS",
+      "code": "P1142",
+      "description": "Низкий уровень VIMC",
+      "check_group": "sensor",
+      "locator": "11–22, EN01H16F04100F03001006",
+      "publish": false,
+      "evidence": "text_candidate"
+    },
+    {
+      "source": "U",
+      "scope": "S7-UNAE10C-3 vehicle VCS",
+      "code": "U0101",
+      "description": "Потеря обмена VCS с КПП",
+      "check_group": "network",
+      "locator": "11–22, EN01H16F04100F03001006",
+      "publish": false,
+      "evidence": "text_candidate"
+    },
+    {
+      "source": "U",
+      "scope": "S7-UNAE10C-3 vehicle VCS",
+      "code": "U0155",
+      "description": "Потеря обмена VCS с панелью приборов",
+      "check_group": "network",
+      "locator": "11–22, EN01H16F04100F03001006",
+      "publish": false,
+      "evidence": "text_candidate"
+    },
+    {
+      "source": "U",
+      "scope": "S7-UNAE10C-3 vehicle VCS",
+      "code": "U0105",
+      "description": "Отказ обмена VCS с сетью двигателя",
+      "check_group": "network",
+      "locator": "11–22, EN01H16F04100F03001006",
+      "publish": false,
+      "evidence": "text_candidate"
+    }
+  ],
+  "editorial_checks": {
+    "fuel": "Сохранить параметры фактического и заданного давления, проверить сопутствующие ошибки синхронизации, подачу и внешние признаки утечки. Не вскрывать тракт высокого давления; проверка насоса и датчика только по процедуре идентифицированного двигателя.",
+    "burner": "Не запускать регенерацию при невыясненной причине, утечке топлива или перегреве. После остывания проверить доступные соединения и сохранить коды горелки; дальнейшая диагностика у специалиста.",
+    "power": "Проверить низковольтное питание, состояние аккумуляторов, массы и соединения по точной схеме; не переносить нормы на другую сеть.",
+    "network": "Сохранить коды всех блоков, проверить питание отсутствующего узла и связь по документированной топологии; не перемыкать CAN.",
+    "speed": "Сопоставить записанные скорости в двигателе, VCS и приборной панели. Проверить доступные соединения и сигнал по точной схеме, без дорожного теста при опасном отказе.",
+    "switch": "На стоянке сопоставить статус входа с положением педали или переключателя, проверить соединения; не обходить блокировки.",
+    "sensor": "Проверить достоверность параметра и соединения, нормы только по точному номеру компонента."
+  },
+  "measurement_candidates": [
+    {
+      "source": "P",
+      "scope": "P11C W5-16 engine ECU",
+      "code": "P0088",
+      "locator": "W5-16-33",
+      "quantity": "rail_pressure_target_mpa",
+      "value": 25,
+      "approximate": true,
+      "conditions": "прогретый двигатель, холостой ход, только данная процедура; не универсальная норма",
+      "publish": false
+    },
+    {
+      "source": "P",
+      "scope": "P11C W5-16 engine ECU",
+      "code": "P0088",
+      "locator": "W5-16-33",
+      "quantity": "rail_pressure_sensor_signal_v",
+      "max": 1.56,
+      "conditions": "прогретый двигатель, холостой ход, штатный измерительный адаптер, точная распиновка подтверждается по ECU",
+      "publish": false
+    },
+    {
+      "source": "U",
+      "scope": "S7-UNAE10C-3 vehicle VCS",
+      "locator": "11–15/16",
+      "quantity": "reported_supply_v",
+      "min": 10,
+      "max": 16,
+      "conditions": "ON, диагностический параметр Voltage; только указанный VCS, не переносить на 24 В",
+      "publish": false
+    },
+    {
+      "source": "U",
+      "scope": "S7-UNAE10C-3 vehicle VCS",
+      "locator": "11–16/17",
+      "quantity": "ground_circuit_resistance_ohm",
+      "max_exclusive": 1,
+      "conditions": "LOCK, ECU отсоединён, штатный измерительный жгут; схема обязательна",
+      "publish": false
+    },
+    {
+      "source": "U",
+      "scope": "S7-UNAE10C-3 vehicle VCS",
+      "code": "P0500",
+      "locator": "11–26/27",
+      "quantity": "speed_signal_wire_resistance_ohm",
+      "max_exclusive": 1,
+      "conditions": "LOCK, панель и ECU отключены, измерение целостности конкретной линии",
+      "publish": false
+    }
+  ],
+  "regional_manual_groups": [
+    {
+      "source": "M",
+      "manual": "S5-HE13E08A",
+      "market": "Russia",
+      "engines": [
+        "E13C-WR"
+      ],
+      "chassis": null,
+      "system": "engine",
+      "relation": "manual index only; no cross-product fitment",
+      "publish": false
+    },
+    {
+      "source": "M",
+      "manual": "S7-HFSE05A",
+      "market": "Russia",
+      "engines": [
+        "E13C-WR"
+      ],
+      "chassis": "FS1E",
+      "system": "troubleshooting",
+      "relation": "manual index only; no cross-product fitment",
+      "publish": false
+    },
+    {
+      "source": "M",
+      "manual": "S5-HP11E01D",
+      "market": "China",
+      "engines": [
+        "P11C-UJ",
+        "P11C-UR",
+        "P11C-VA",
+        "P11C-VB"
+      ],
+      "chassis": null,
+      "system": "engine",
+      "relation": "manual index only; no cross-product fitment",
+      "publish": false
+    },
+    {
+      "source": "M",
+      "manual": "S5-HP11E02H",
+      "market": "China",
+      "engines": [
+        "P11C-VJ",
+        "P11C-VK",
+        "P11C-VL",
+        "P11C-VM",
+        "P11C-WB",
+        "P11C-WC",
+        "P11C-WD",
+        "P11C-WE"
+      ],
+      "chassis": null,
+      "system": "engine",
+      "relation": "manual index only; no cross-product fitment",
+      "publish": false
+    },
+    {
+      "source": "M",
+      "manual": "S5-HP11E03C",
+      "market": "Colombia/Philippines/Vietnam",
+      "engines": [
+        "P11C-VJ",
+        "P11C-VK",
+        "P11C-VL",
+        "P11C-VM",
+        "P11C-WB",
+        "P11C-WC",
+        "P11C-WD",
+        "P11C-WE"
+      ],
+      "chassis": null,
+      "system": "engine",
+      "relation": "manual index only; no cross-product fitment",
+      "publish": false
+    },
+    {
+      "source": "M",
+      "manual": "S5-HU11E01D",
+      "market": "China",
+      "engines": [
+        "U11C-TC",
+        "U11C-TB",
+        "U11C-TA"
+      ],
+      "chassis": null,
+      "system": "engine",
+      "relation": "manual index only; no cross-product fitment",
+      "publish": false
+    },
+    {
+      "source": "M",
+      "manual": "S7-HFSE04D",
+      "market": "China Euro5",
+      "engines": [
+        "E13C-AH",
+        "P11C-WB",
+        "P11C-WC",
+        "P11C-WD",
+        "J08E-WY",
+        "J08E-YA"
+      ],
+      "chassis": null,
+      "system": "troubleshooting",
+      "relation": "manual index only; no cross-product fitment",
+      "publish": false
+    },
+    {
+      "source": "M",
+      "manual": "S7-HSSE06E",
+      "market": "China",
+      "engines": [
+        "P11C-WD",
+        "P11C-WE",
+        "E13C-YU"
+      ],
+      "chassis": null,
+      "system": "troubleshooting",
+      "relation": "manual index only; no cross-product fitment",
+      "publish": false
+    },
+    {
+      "source": "M",
+      "manual": "S7-HSSE07A",
+      "market": "Philippines",
+      "engines": [
+        "P11C-WD",
+        "P11C-WE",
+        "E13C-YU"
+      ],
+      "chassis": null,
+      "system": "troubleshooting",
+      "relation": "manual index only; no cross-product fitment",
+      "publish": false
+    },
+    {
+      "source": "M",
+      "manual": "S7-HSSE08D",
+      "market": "China",
+      "engines": [
+        "J08E-YH",
+        "J08E-YJ",
+        "U11C-TA",
+        "U11C-TB",
+        "U11C-TC"
+      ],
+      "chassis": null,
+      "system": "troubleshooting",
+      "relation": "manual index only; no cross-product fitment",
+      "publish": false
+    },
+    {
+      "source": "M",
+      "manual": "S7-HFSE10A",
+      "market": "Taiwan Euro6",
+      "engines": [
+        "E13C-AU",
+        "E13C-BA"
+      ],
+      "chassis": null,
+      "system": "troubleshooting",
+      "relation": "manual index only; no cross-product fitment",
+      "publish": false
+    },
+    {
+      "source": "M",
+      "manual": "S7-HFSE11B",
+      "market": "New Zealand",
+      "engines": [
+        "A09C-VP",
+        "A09C-VN",
+        "E13C-BG",
+        "E13C-BK",
+        "E13C-BN",
+        "E13C-BL",
+        "E13C-BF"
+      ],
+      "chassis": null,
+      "system": "troubleshooting",
+      "relation": "manual index only; no cross-product fitment",
+      "publish": false
+    },
+    {
+      "source": "M",
+      "manual": "S7-HFSE12A",
+      "market": "Taiwan",
+      "engines": [
+        "A09C-VN",
+        "E13C-BN",
+        "E13C-BM",
+        "E13C-BP"
+      ],
+      "chassis": null,
+      "system": "troubleshooting",
+      "relation": "manual index only; no cross-product fitment",
+      "publish": false
+    },
+    {
+      "source": "M",
+      "manual": "S7-HSSE04E",
+      "market": "Australia/Hong Kong/Singapore",
+      "engines": [
+        "E13C-VG",
+        "E13C-VF",
+        "E13C-WA",
+        "E13C-WB",
+        "A09C-UE"
+      ],
+      "chassis": null,
+      "system": "troubleshooting",
+      "relation": "manual index only; no cross-product fitment",
+      "publish": false
+    },
+    {
+      "source": "M",
+      "manual": "S7-HSSE09C",
+      "market": "unresolved",
+      "engines": [],
+      "chassis": null,
+      "system": "Knorr-Bremse systems",
+      "relation": "manual index only; no cross-product fitment",
+      "publish": false
+    },
+    {
+      "source": "M",
+      "manual": "S7-HZYE01C-S1",
+      "market": "unresolved",
+      "engines": [],
+      "chassis": null,
+      "system": "ZF Traxon/Intarder3",
+      "relation": "manual index only; no cross-product fitment",
+      "publish": false
+    }
+  ],
+  "repair_contexts": [
+    {
+      "source": "U",
+      "scope": "S7-UNAE10C-3 vehicle VCS",
+      "code": "P0500",
+      "locator": "11–23–27",
+      "orientation": "Если скорость отсутствует одновременно в двигателе и VCS, сначала искать общую причину. Если двигатель видит скорость, а VCS нет — проверять путь сигнала через комбинацию приборов. Отказ круиза и моторного тормоза может сопутствовать.",
+      "publish": false
+    },
+    {
+      "source": "U",
+      "scope": "S7-UNAE10C-3 burner BCU",
+      "code": null,
+      "engine_reporting_code": "P141F",
+      "locator": "6–11–18",
+      "orientation": "Общий код двигателя P141F не определяет конкретный элемент. Сохранить внутренний код BCU; не запускать горелку при подозрении на утечку или перегрев.",
+      "publish": false
+    }
+  ],
+  "holds": [
+    "All publish=false. P11C sample confirms P0088/76 and measurement, not full table; ECU connector layout visible W5-16-14, not reproduced. P11C-UP manual index does not establish road vehicle fitment.",
+    "BCU numeric index only, shared engine P141F is a reporting relation not 62 different engine codes. BCU P1402/P1403 not E13C EGR codes. No copied manual procedures or illustrations.",
+    "VCS VIMC exact signal identity unresolved; do not generalize voltage or pinout. Source S7-UNAE10C-3 exact year/market/ECU unknown; overlap with A09C vehicle codes is possible, not proven distinct ECU.",
+    "Russia FS1E/E13C-WR manual identity found from index; actual contents not verified. J07E/A05C and P11C full DTC tables not yet obtained. Rights/CI/fitment pending."
+  ]
+}
