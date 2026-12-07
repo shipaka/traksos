@@ -5,9 +5,11 @@ package ru.traksos.minidiagnostic
 // A future VCI binding must provide a documented per-ECU initialization profile.
 internal enum class KwpInitMode { FAST, FIVE_BAUD }
 internal data class KwpReadProfile(val tester: Int, val ecu: Int, val init: KwpInitMode,
-    val dtcRequest: List<Int>) {
+    val dtcRequest: List<Int>, val expectedKeywords: Pair<Int,Int>, val slowAddress: Int? = null) {
     init {
         require(tester in 0..255 && ecu in 0..255 && tester != ecu)
+        require(expectedKeywords.first in 0..255 && expectedKeywords.second in 0..255)
+        require(init != KwpInitMode.FIVE_BAUD || (slowAddress != null && slowAddress in 0..255))
         require(dtcRequest.size in 1..16 && dtcRequest.all { it in 0..255 })
         require(dtcRequest.first() in setOf(0x13, 0x17, 0x18))
     }
@@ -22,9 +24,39 @@ internal object KwpPhysicalFrame {
         return (body + (body.sum() and 255)).map { it.toByte() }.toByteArray()
     }
 }
+// Evidence from an explicitly associated single ECU bus exchange.
+// Full physical fast-init response or complete slow-init byte handshake.
+// No timing/voltage guarantee: a real binding must verify those independently.
+internal sealed interface KwpInitEvidence {
+    data class Fast(val request: ByteArray, val response: ByteArray): KwpInitEvidence
+    data class Slow(val address: Int, val sync: Int, val key1: Int, val key2: Int,
+        val invertedKeySent: Int, val invertedAddressReceived: Int): KwpInitEvidence
+}
+internal object KwpInitVerifier {
+    fun matches(profile: KwpReadProfile, evidence: KwpInitEvidence?): Boolean =
+        when (evidence) {
+            is KwpInitEvidence.Fast -> {
+                val tx = KwpFrameDecoder.decode(evidence.request) as? KwpFrameResult.Frame
+                val rx = KwpFrameDecoder.decode(evidence.response) as? KwpFrameResult.Frame
+                profile.init == KwpInitMode.FAST && tx != null && rx != null &&
+                    !tx.separateLength && KwpResponseAddress.matches(tx,profile.ecu,profile.tester) &&
+                    tx.payload == listOf(0x81) &&
+                    KwpResponseAddress.matches(rx,profile.tester,profile.ecu) &&
+                    rx.payload == listOf(0xC1,profile.expectedKeywords.first,profile.expectedKeywords.second)
+            }
+            is KwpInitEvidence.Slow -> profile.init == KwpInitMode.FIVE_BAUD &&
+                listOf(evidence.address,evidence.sync,evidence.key1,evidence.key2,
+                    evidence.invertedKeySent,evidence.invertedAddressReceived).all { it in 0..255 } &&
+                evidence.address == profile.slowAddress && evidence.sync == 0x55 &&
+                (evidence.key1 to evidence.key2) == profile.expectedKeywords &&
+                evidence.invertedKeySent == (evidence.key2 xor 0xFF) &&
+                evidence.invertedAddressReceived == (evidence.address xor 0xFF)
+            null -> false
+        }
+}
 internal interface KwpReadPort {
     // Successful init requires positive ECU-level confirmation, not only VCI ACK.
-    fun initialize(profile: KwpReadProfile): Boolean
+    fun initialize(profile: KwpReadProfile): KwpInitEvidence?
     fun exchange(frame: ByteArray, timeoutMs: Long): ByteArray?
     // Called even after rejected initialization; implementation must distinguish
     // safe local teardown from sending a new frame on an uncertain bus.
@@ -41,7 +73,7 @@ internal object KwpReadSession {
         var payload = emptyList<Int>()
         var closed: Boolean
         try {
-            if (port.initialize(profile)) {
+            if (KwpInitVerifier.matches(profile,port.initialize(profile))) {
                 if (!active()) state = KwpReadState.CANCELLED
                 else {
                     val raw = port.exchange(KwpPhysicalFrame.encode(profile.ecu,profile.tester,profile.dtcRequest),5000)
