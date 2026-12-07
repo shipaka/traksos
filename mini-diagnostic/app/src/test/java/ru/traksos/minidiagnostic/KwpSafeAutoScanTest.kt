@@ -63,6 +63,13 @@ class KwpSafeAutoScanTest {
         }
         check(r.stop==KwpScanStop.COMPLETED && !r.hasMatchedReadReply && r.entries.size==2)
     }
+    @Test fun cancellationAfterOpeningStillClosesPort() {
+        var active=true
+        val t=target("a")
+        val p=Port(t.profile)
+        val r=KwpSafeAutoScan.run(key,listOf(t),{active}){active=false;p}
+        check(r.stop==KwpScanStop.CANCELLED && p.sent==0 && p.closed==1)
+    }
     @Test fun cancellationAndPortFailureAreNotSuccess() {
         check(KwpSafeAutoScan.run(key,listOf(target("a")),{false}){error("must not open")}.stop==KwpScanStop.CANCELLED)
         check(KwpSafeAutoScan.run(key,listOf(target("a")),{true}){null}.stop==KwpScanStop.PORT_UNAVAILABLE)
