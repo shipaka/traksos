@@ -6,10 +6,16 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
 fail() { echo "ERROR: $*" >&2; exit 1; }
+# Cooperative, host-wide lock, acquired before any release checks or Docker writes.
+source "$ROOT/deploy/release-lock.sh" || fail "Release lock helper unavailable"
+umask 077
+acquire_release_lock /run/lock/traksos-release.lock ||
+  fail "Another release is running or host lock is unavailable. No deployment started."
 command -v docker >/dev/null || fail "Docker unavailable"
 docker compose version >/dev/null 2>&1 || fail "Docker Compose unavailable"
 [[ "$(git branch --show-current)" == main ]] || fail "Expected the main branch"
-[[ -z "$(git status --porcelain --untracked-files=no)" ]] || fail "Tracked local changes detected. Resolve them before release."
+checkout_status="$(git status --porcelain --untracked-files=no)" || fail "Cannot verify checkout status"
+[[ -z "$checkout_status" ]] || fail "Tracked local changes detected. Resolve them before release."
 # Fail BEFORE a database dump or container replacement if a stale main checkout
 # lacks the exact approved owner PC / Android sources and bundled photographs.
 # These are source-presence gates; full screenshot acceptance is still CI-only.
@@ -58,7 +64,8 @@ db="$(docker compose ps -q db)"
   fail "Database container is not running. Do not deploy."
 mkdir -p backups
 umask 077
-backup="backups/pre-release-$(date -u +%Y%m%d-%H%M%S).dump"
+backup="$(mktemp "backups/pre-release-$(date -u +%Y%m%d-%H%M%S)-XXXXXXXX.dump")" ||
+  fail "Cannot reserve a unique backup file. App has not been touched."
 # A pg_dump --custom archive is required before a release that has schema migrations.
 echo "Creating PostgreSQL backup (contents are never shown) ..."
 if ! docker compose exec -T db pg_dump -U traksos -Fc traksos > "$backup"; then

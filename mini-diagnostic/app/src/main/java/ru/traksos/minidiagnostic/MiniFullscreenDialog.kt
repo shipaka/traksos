@@ -9,6 +9,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 
@@ -26,15 +30,7 @@ internal fun MiniFullscreenDialog(
         Surface(Modifier.fillMaxSize(),color=MaterialTheme.colorScheme.background){
             Column(Modifier.fillMaxSize().miniDialogSafeArea()){
                 if(showConnection)LocalMiniConnectionUi.current?.let{MiniConnectionBanner(it,compact=true)}
-                Row(Modifier.fillMaxWidth().padding(horizontal=8.dp,vertical=4.dp),
-                    verticalAlignment=Alignment.CenterVertically){
-                    TextButton(onClick=onClose,enabled=canClose,modifier=Modifier.heightIn(min=48.dp)){
-                        Text("‹ Назад")
-                    }
-                    Text(title,modifier=Modifier.weight(1f).padding(horizontal=8.dp),
-                        style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.Bold)
-                }
-                HorizontalDivider()
+                MiniDialogHeader(title,onClose,canClose)
                 content()
             }
         }
@@ -50,4 +46,27 @@ internal fun MiniScrollableDialog(
         Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement=Arrangement.spacedBy(spacing.dp),content=content)
     }
+}
+
+internal fun miniCompactDialogBack(widthDp:Float,fontScale:Float):Boolean =
+    widthDp/fontScale.coerceAtLeast(1f)<290f
+
+// Keep the full title readable in large-font and narrow-window configurations.
+@Composable
+internal fun MiniDialogHeader(title:String,onBack:()->Unit,enabled:Boolean=true){
+    BoxWithConstraints(Modifier.fillMaxWidth()){
+        val compact=miniCompactDialogBack(maxWidth.value,LocalDensity.current.fontScale)
+        Row(Modifier.fillMaxWidth().padding(horizontal=8.dp,vertical=4.dp),
+            verticalAlignment=Alignment.CenterVertically){
+            TextButton(onClick=onBack,enabled=enabled,modifier=Modifier.heightIn(min=48.dp).widthIn(min=48.dp),
+                contentPadding=PaddingValues(horizontal=if(compact)8.dp else 12.dp,vertical=8.dp)){
+                Text(if(compact)"‹" else "‹ Назад",modifier=Modifier.semantics{
+                    if(compact)contentDescription="Назад"
+                },style=if(compact)MaterialTheme.typography.titleLarge else MaterialTheme.typography.labelLarge)
+            }
+            Text(title,modifier=Modifier.weight(1f).padding(horizontal=8.dp).semantics{heading()},
+                style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.Bold)
+        }
+    }
+    HorizontalDivider()
 }

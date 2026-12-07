@@ -5,7 +5,8 @@ import android.net.Uri
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.*
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -49,6 +50,10 @@ fun MiniReleaseButton(enabled:Boolean){
     var checking by remember{mutableStateOf(false)}
     var message by remember{mutableStateOf("")}
     var release by remember{mutableStateOf<MiniRelease?>(null)}
+    OutlinedCard(Modifier.fillMaxWidth()){
+        Column(Modifier.fillMaxWidth().padding(12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
+    Text("Обновления приложения",style=MaterialTheme.typography.titleMedium)
+    Text("Установленная версия: "+BuildConfig.VERSION_NAME,style=MaterialTheme.typography.bodyMedium)
     OutlinedButton(enabled=enabled&&!checking,onClick={
         checking=true;release=null;message=""
         scope.launch{
@@ -57,14 +62,16 @@ fun MiniReleaseButton(enabled:Boolean){
                 if(latest!=null&&latest.versionCode>BuildConfig.VERSION_CODE){release=latest;message="Доступна версия "+latest.versionName}
                 else message=if(latest==null)"Опубликованный релиз пока не указан" else "Новая версия не требуется"
             }catch(e:CancellationException){throw e}
-            catch(_:Exception){message="Не удалось проверить обновление"}
+            catch(_:Exception){message="Не удалось проверить обновление. Повторите при доступном интернете."}
             finally{checking=false}
         }
-    },modifier=Modifier.fillMaxWidth()){Text(if(checking)"Проверка обновлений…" else "Проверить обновление APK")}
+    },modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text(if(checking)"Проверка обновлений…" else "Проверить обновления")}
     if(checking)MiniLoadingLine()
     if(message.isNotEmpty())Text(message,style=MaterialTheme.typography.bodySmall)
     if(release!=null)OutlinedButton(enabled=enabled,onClick={
         runCatching{context.startActivity(Intent(Intent.ACTION_VIEW,Uri.parse(MiniReleaseCheck.STORE)))}
             .onFailure{message="Не удалось открыть RuStore"}
-    },modifier=Modifier.fillMaxWidth()){Text("Открыть RuStore")}
+    },modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text("Открыть RuStore")}
+        }
+    }
 }
