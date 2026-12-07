@@ -4,9 +4,7 @@ import org.junit.Test
 import org.junit.Assert.*
 
 class MercedesTrailerNetworkRepairTest {
-    private fun card(family:BulletinFamily,code:String)=MercedesLegacyRepair.reference(
-        MercedesLegacyReference.entries.single{it.family==family&&it.code==code}
-    )!!
+    private fun card(family:BulletinFamily,code:String)=MiniFullRepairCatalog.bulletin(family,code)!!
     @Test fun bsNetworkDoesNotConfuseLightingAndTrailerPsm() {
         for(code in listOf("0260","0263","0275","0276")){
             val c=card(BulletinFamily.MB_LEGACY_BS,code)
