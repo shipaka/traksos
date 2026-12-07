@@ -1,0 +1,1878 @@
+{
+  "schema": "traksos-research-hino-r8",
+  "status": "research_only_not_importable",
+  "as_of": "2026-12-07",
+  "sources": {
+    "J": {
+      "url": "https://www.scribd.com/document/381895309/S7-LXJE03C-1",
+      "document": "S7-LXJE03C-1 Hino 155/195 J05E engine 2014 COE",
+      "evidence": "HTML text; original diagrams not verified; rights pending"
+    },
+    "B": {
+      "url": "https://static.nhtsa.gov/odi/tsbs/2015/MC-10184823-9999.pdf",
+      "document": "SB-15-021 2015-03-23, MY2015–2016 US, 155/155h/195/195h/238/258/268/338/358",
+      "evidence": "all nine pages visually inspected; rights pending"
+    },
+    "M": {
+      "url": "https://www.autocd.info/Hino500SeriesWorkshopManuals.html",
+      "document": "Hino 500 regional workshop manual index",
+      "evidence": "index only, not fitment proof"
+    },
+    "I": {
+      "url": "https://manualzz.com/doc/75131049/hino-j05e-th-workshop-manual",
+      "document": "J05E-TH workshop manual",
+      "evidence": "industrial-style mechatronic controller and emergency accelerator references; application unresolved, excluded from truck code counts"
+    }
+  },
+  "counts": {
+    "records": 153,
+    "j05e": 150,
+    "bulletin": 3,
+    "refinements": 8,
+    "net_new_research_rows": 145,
+    "measurement_candidates": 5,
+    "regional_manual_groups": 12
+  },
+  "records": [
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P0148",
+      "locator": "2–24",
+      "description": "Нарушение дополнительного впрыска",
+      "check_group": "fuel",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P016E",
+      "locator": "2–24",
+      "description": "Регулирование давления топлива: высокое",
+      "check_group": "fuel",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P016F",
+      "locator": "2–24",
+      "description": "Регулирование давления топлива: низкое",
+      "check_group": "fuel",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P0204",
+      "locator": "2–26–27",
+      "description": "Обрыв цепи форсунки цилиндра 4",
+      "check_group": "injector",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P026C",
+      "locator": "2–26–27",
+      "description": "Нарушение количества или момента впрыска всех цилиндров",
+      "check_group": "injector",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P026D",
+      "locator": "2–26–27",
+      "description": "Нарушение количества или момента впрыска всех цилиндров",
+      "check_group": "injector",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P0272",
+      "locator": "2–26–27",
+      "description": "Отклонение впрыска цилиндра 4",
+      "check_group": "injector",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P0300",
+      "locator": "2–26–27",
+      "description": "Пропуски воспламенения по группе цилиндров",
+      "check_group": "injector",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P0301",
+      "locator": "2–26–27",
+      "description": "Пропуски воспламенения цилиндра 1",
+      "check_group": "injector",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P0302",
+      "locator": "2–26–27",
+      "description": "Пропуски воспламенения цилиндра 2",
+      "check_group": "injector",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P0303",
+      "locator": "2–26–27",
+      "description": "Пропуски воспламенения цилиндра 3",
+      "check_group": "injector",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P0304",
+      "locator": "2–26–27",
+      "description": "Пропуски воспламенения цилиндра 4",
+      "check_group": "injector",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P0217",
+      "locator": "2–26",
+      "description": "Перегрев охлаждающей жидкости",
+      "check_group": "stop",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P0219",
+      "locator": "2–26",
+      "description": "Превышение оборотов",
+      "check_group": "stop",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P0222",
+      "locator": "2–26",
+      "description": "Низкий выход второго датчика положения впускной заслонки",
+      "check_group": "throttle",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P0223",
+      "locator": "2–26",
+      "description": "Высокий выход второго датчика положения впускной заслонки",
+      "check_group": "throttle",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P0234",
+      "locator": "2–26",
+      "description": "Избыточное давление наддува",
+      "check_group": "turbo",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P0237",
+      "locator": "2–26",
+      "description": "Низкий выход датчика наддува",
+      "check_group": "turbo",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P0335",
+      "locator": "2–27–28",
+      "description": "Разрыв цепи датчика коленвала",
+      "check_group": "sync",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P0336",
+      "locator": "2–27–28",
+      "description": "Недостоверный сигнал коленвала",
+      "check_group": "sync",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P0340",
+      "locator": "2–27–28",
+      "description": "Разрыв цепи датчика распредвала",
+      "check_group": "sync",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P0341",
+      "locator": "2–27–28",
+      "description": "Недостоверный сигнал распредвала",
+      "check_group": "sync",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P0381",
+      "locator": "2–28",
+      "description": "Цепь контрольной лампы предпускового подогрева",
+      "check_group": "heater",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P0401",
+      "locator": "2–28–29",
+      "description": "Недостаточный поток EGR",
+      "check_group": "egr",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P0404",
+      "locator": "2–28–29",
+      "description": "Заедание клапана EGR",
+      "check_group": "egr",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P0405",
+      "locator": "2–28–29",
+      "description": "Низкий выход датчика положения EGR",
+      "check_group": "egr",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P0406",
+      "locator": "2–28–29",
+      "description": "Высокий выход датчика положения EGR",
+      "check_group": "egr",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P041B",
+      "locator": "2–28–29",
+      "description": "Недостоверная температура газа после охладителя EGR",
+      "check_group": "egr",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P041C",
+      "locator": "2–28–29",
+      "description": "Низкий сигнал температуры EGR",
+      "check_group": "egr",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P041D",
+      "locator": "2–28–29",
+      "description": "Высокий сигнал температуры EGR",
+      "check_group": "egr",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P0420",
+      "locator": "2–29",
+      "description": "Предварительный признак деградации ATC",
+      "check_group": "dpf",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P0421",
+      "locator": "2–29",
+      "description": "Признак деградации ATC",
+      "check_group": "dpf",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P0422",
+      "locator": "2–29",
+      "description": "Деградация DOC",
+      "check_group": "dpf",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P0500",
+      "locator": "2–29",
+      "description": "Низкий сигнал скорости",
+      "check_group": "switch",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P0501",
+      "locator": "2–29",
+      "description": "Высокий сигнал скорости",
+      "check_group": "switch",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P0504",
+      "locator": "2–29",
+      "description": "Несогласованность сигнала выключателя тормоза",
+      "check_group": "switch",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P0519",
+      "locator": "2–29",
+      "description": "Нарушение регулирования холостого хода",
+      "check_group": "switch",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P0521",
+      "locator": "2–29–30",
+      "description": "Недостоверный сигнал давления масла",
+      "check_group": "stop",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P0524",
+      "locator": "2–29–30",
+      "description": "Недостаточное давление масла",
+      "check_group": "stop",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P0545",
+      "locator": "2–30",
+      "description": "Низкий сигнал температуры выхлопа DOC1",
+      "check_group": "dpf",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P0546",
+      "locator": "2–30",
+      "description": "Высокий сигнал температуры выхлопа DOC1",
+      "check_group": "dpf",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P0562",
+      "locator": "2–30",
+      "description": "Недостаточное напряжение питания",
+      "check_group": "power",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P0563",
+      "locator": "2–30",
+      "description": "Избыточное напряжение питания",
+      "check_group": "power",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P05F1",
+      "locator": "2–30",
+      "description": "Нарушение соединения вентиляции картера с впуском",
+      "check_group": "sensor",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P0605",
+      "locator": "2–30",
+      "description": "Ошибка флеш-памяти ЭБУ",
+      "check_group": "ecu",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P0606",
+      "locator": "2–30",
+      "description": "Сбой процессора ЭБУ",
+      "check_group": "ecu",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P0607",
+      "locator": "2–30",
+      "description": "Нарушение работы ЭБУ",
+      "check_group": "ecu",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P0610",
+      "locator": "2–30",
+      "description": "Ошибка данных VIN",
+      "check_group": "ecu",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P0628",
+      "locator": "2–31",
+      "description": "Низкий сигнал цепи SCV",
+      "check_group": "fuel",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P0629",
+      "locator": "2–31",
+      "description": "Высокий сигнал цепи SCV",
+      "check_group": "fuel",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P062F",
+      "locator": "2–31",
+      "description": "Ошибка сохранённых данных привода VNT",
+      "check_group": "turbo",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P0642",
+      "locator": "2–31",
+      "description": "Низкое напряжение первой группы питания датчиков",
+      "check_group": "power",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P0643",
+      "locator": "2–31",
+      "description": "Высокое напряжение первой группы питания датчиков",
+      "check_group": "power",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P0652",
+      "locator": "2–31",
+      "description": "Низкое напряжение второй группы питания датчиков",
+      "check_group": "power",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P0653",
+      "locator": "2–31",
+      "description": "Высокое напряжение второй группы питания датчиков",
+      "check_group": "power",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P064C",
+      "locator": "2–31–32",
+      "description": "Неисправность питания или перегрев контроллера свечей",
+      "check_group": "heater",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P0671",
+      "locator": "2–31–32",
+      "description": "Неисправность цепи свечи цилиндра 1",
+      "check_group": "heater",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P0672",
+      "locator": "2–31–32",
+      "description": "Неисправность цепи свечи цилиндра 2",
+      "check_group": "heater",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P0673",
+      "locator": "2–31–32",
+      "description": "Неисправность цепи свечи цилиндра 3",
+      "check_group": "heater",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P0674",
+      "locator": "2–31–32",
+      "description": "Неисправность цепи свечи цилиндра 4",
+      "check_group": "heater",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P0683",
+      "locator": "2–31–32",
+      "description": "Неисправность питания или обмена с контроллером свечей",
+      "check_group": "heater",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P1133",
+      "locator": "2–32",
+      "description": "Высокий сигнал акселератора PTO",
+      "check_group": "pedal",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P119F",
+      "locator": "2–32",
+      "description": "Недостоверный сигнал давления рампы",
+      "check_group": "fuel",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P1426",
+      "locator": "2–33",
+      "description": "Недостоверный перепад давления",
+      "check_group": "dpf",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P1427",
+      "locator": "2–33",
+      "description": "Низкий сигнал перепада давления",
+      "check_group": "dpf",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P1428",
+      "locator": "2–33",
+      "description": "Высокий сигнал перепада давления",
+      "check_group": "dpf",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P1458",
+      "locator": "2–33",
+      "description": "Предупреждение о перегреве привода EGR",
+      "check_group": "egr",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P1459",
+      "locator": "2–33",
+      "description": "Критический перегрев привода EGR",
+      "check_group": "egr",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P14B0",
+      "locator": "2–33",
+      "description": "Ошибка данных привода EGR",
+      "check_group": "egr",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P14B2",
+      "locator": "2–33",
+      "description": "Обрыв питания контроллера EGR",
+      "check_group": "egr",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P14B3",
+      "locator": "2–33",
+      "description": "Избыточное питание контроллера EGR",
+      "check_group": "egr",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P14B4",
+      "locator": "2–33",
+      "description": "Недостаточное питание контроллера EGR",
+      "check_group": "egr",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P14B7",
+      "locator": "2–33",
+      "description": "Низкий сигнал первого датчика температуры привода EGR",
+      "check_group": "egr",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P14B8",
+      "locator": "2–33",
+      "description": "Высокий сигнал первого датчика температуры привода EGR",
+      "check_group": "egr",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P1530",
+      "locator": "2–34",
+      "description": "Неисправность выключателя остановки двигателя",
+      "check_group": "switch",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P1601",
+      "locator": "2–34",
+      "description": "Ошибка данных коррекции форсунок",
+      "check_group": "injector",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P200C",
+      "locator": "2–34–35",
+      "description": "Перегрев DPF",
+      "check_group": "dpf",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P2032",
+      "locator": "2–34–35",
+      "description": "Низкий сигнал температуры на входе DOC2",
+      "check_group": "dpf",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P2033",
+      "locator": "2–34–35",
+      "description": "Высокий сигнал температуры на входе DOC2",
+      "check_group": "dpf",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P2080",
+      "locator": "2–34–35",
+      "description": "Недостоверная температура DOC1",
+      "check_group": "dpf",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P2084",
+      "locator": "2–34–35",
+      "description": "Недостоверная температура DOC2",
+      "check_group": "dpf",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P203F",
+      "locator": "2–34–35",
+      "description": "Пустой бак DEF",
+      "check_group": "scr",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P204F",
+      "locator": "2–34–35",
+      "description": "Нарушение работы системы DEF",
+      "check_group": "scr",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P207F",
+      "locator": "2–34–35",
+      "description": "Недостоверное качество реагента",
+      "check_group": "scr",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P20EE",
+      "locator": "2–34–35",
+      "description": "Недостаточная эффективность преобразования NOx",
+      "check_group": "scr",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P20CD",
+      "locator": "2–35",
+      "description": "Замыкание цепи клапана дополнительной подачи топлива",
+      "check_group": "fuel",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P20CE",
+      "locator": "2–35",
+      "description": "Замыкание цепи клапана на плюс",
+      "check_group": "fuel",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P20CF",
+      "locator": "2–35",
+      "description": "Непрерывная подача через клапан дозирования топлива",
+      "check_group": "fuel",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P20DE",
+      "locator": "2–35",
+      "description": "Недостоверный сигнал давления топлива нейтрализации",
+      "check_group": "fuel",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P20DF",
+      "locator": "2–35",
+      "description": "Низкий сигнал давления топлива нейтрализации",
+      "check_group": "fuel",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P20E0",
+      "locator": "2–35",
+      "description": "Высокий сигнал давления топлива нейтрализации",
+      "check_group": "fuel",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P2100",
+      "locator": "2–35–36",
+      "description": "Обрыв цепи привода впускной заслонки",
+      "check_group": "throttle",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P2101",
+      "locator": "2–35–36",
+      "description": "Нарушение работы впускной заслонки",
+      "check_group": "throttle",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P2103",
+      "locator": "2–35–36",
+      "description": "Замыкание цепи привода впускной заслонки на плюс",
+      "check_group": "throttle",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P2135",
+      "locator": "2–35–36",
+      "description": "Недостоверное положение впускной заслонки",
+      "check_group": "throttle",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P2120",
+      "locator": "2–36",
+      "description": "Неисправность цепи датчика положения педали/заслонки D",
+      "check_group": "pedal",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P2122",
+      "locator": "2–36",
+      "description": "Низкий сигнал канала педали 1",
+      "check_group": "pedal",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P2123",
+      "locator": "2–36",
+      "description": "Высокий сигнал канала педали 1",
+      "check_group": "pedal",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P2127",
+      "locator": "2–36",
+      "description": "Низкий сигнал канала педали 2",
+      "check_group": "pedal",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P2128",
+      "locator": "2–36",
+      "description": "Высокий сигнал канала педали 2",
+      "check_group": "pedal",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P2138",
+      "locator": "2–36",
+      "description": "Недостоверное положение педали",
+      "check_group": "pedal",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P2146",
+      "locator": "2–36",
+      "description": "Обрыв общей цепи форсунок 1",
+      "check_group": "injector",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P2147",
+      "locator": "2–36",
+      "description": "Низкий сигнал общей цепи 1",
+      "check_group": "injector",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P2148",
+      "locator": "2–36",
+      "description": "Высокий сигнал общей цепи 1",
+      "check_group": "injector",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P2149",
+      "locator": "2–36",
+      "description": "Обрыв общей цепи форсунок 2",
+      "check_group": "injector",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P2150",
+      "locator": "2–36",
+      "description": "Низкий сигнал общей цепи 2",
+      "check_group": "injector",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P2151",
+      "locator": "2–36",
+      "description": "Высокий сигнал общей цепи 2",
+      "check_group": "injector",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P2184",
+      "locator": "2–36–37",
+      "description": "Низкий сигнал второго датчика ОЖ",
+      "check_group": "sensor",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P2185",
+      "locator": "2–36–37",
+      "description": "Высокий сигнал второго датчика ОЖ",
+      "check_group": "sensor",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P2227",
+      "locator": "2–36–37",
+      "description": "Недостоверное атмосферное давление",
+      "check_group": "sensor",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P2228",
+      "locator": "2–36–37",
+      "description": "Низкий сигнал атмосферного давления",
+      "check_group": "sensor",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P2229",
+      "locator": "2–36–37",
+      "description": "Высокий сигнал атмосферного давления",
+      "check_group": "sensor",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P2214",
+      "locator": "2–37",
+      "description": "Нарушение работы NOx-датчика после SCR",
+      "check_group": "scr",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P2269",
+      "locator": "2–37",
+      "description": "Вода в топливе",
+      "check_group": "fuel",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P226C",
+      "locator": "2–37",
+      "description": "Замедленная реакция наддува",
+      "check_group": "turbo",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P22D3",
+      "locator": "2–37",
+      "description": "Заедание механизма VNT",
+      "check_group": "turbo",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P240F",
+      "locator": "2–37–38",
+      "description": "Замедленная реакция EGR",
+      "check_group": "egr",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P2457",
+      "locator": "2–37–38",
+      "description": "Недостаточная эффективность охладителя EGR",
+      "check_group": "egr",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P2428",
+      "locator": "2–37–39",
+      "description": "Недопустимая температура ATC",
+      "check_group": "dpf",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P242B",
+      "locator": "2–37–39",
+      "description": "Недостоверная температура на входе DPF",
+      "check_group": "dpf",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P242C",
+      "locator": "2–37–39",
+      "description": "Низкий сигнал температуры на входе DPF",
+      "check_group": "dpf",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P242D",
+      "locator": "2–37–39",
+      "description": "Высокий сигнал температуры на входе DPF",
+      "check_group": "dpf",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P244A",
+      "locator": "2–37–39",
+      "description": "Нарушение фильтрации, возможное отсутствие субстрата",
+      "check_group": "dpf",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P244B",
+      "locator": "2–37–39",
+      "description": "Незавершённая регенерация",
+      "check_group": "dpf",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P2458",
+      "locator": "2–37–39",
+      "description": "Сбой ручной регенерации",
+      "check_group": "dpf",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P2459",
+      "locator": "2–37–39",
+      "description": "Слишком частая регенерация",
+      "check_group": "dpf",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P2463",
+      "locator": "2–37–39",
+      "description": "Засорение DPF",
+      "check_group": "dpf",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P246F",
+      "locator": "2–37–39",
+      "description": "Недостоверная температура на выходе DPF",
+      "check_group": "dpf",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P2470",
+      "locator": "2–37–39",
+      "description": "Низкий сигнал температуры на выходе DPF",
+      "check_group": "dpf",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P2471",
+      "locator": "2–37–39",
+      "description": "Высокий сигнал температуры на выходе DPF",
+      "check_group": "dpf",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P24A0",
+      "locator": "2–37–39",
+      "description": "Недостаточная температура при регулировании регенерации",
+      "check_group": "dpf",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P24A1",
+      "locator": "2–37–39",
+      "description": "Избыточная температура при регулировании регенерации",
+      "check_group": "dpf",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P24A2",
+      "locator": "2–37–39",
+      "description": "Избыточная добавочная подача топлива DPR",
+      "check_group": "dpf",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P2562",
+      "locator": "2–39–40",
+      "description": "Недостоверное положение привода VNT",
+      "check_group": "turbo",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P259E",
+      "locator": "2–39–40",
+      "description": "Слишком малый диапазон движения VNT",
+      "check_group": "turbo",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P259F",
+      "locator": "2–39–40",
+      "description": "Слишком большой диапазон движения VNT",
+      "check_group": "turbo",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P2635",
+      "locator": "2–40",
+      "description": "Недостаточная подача топлива насосом",
+      "check_group": "fuel",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P268A",
+      "locator": "2–40",
+      "description": "Ошибка данных коррекции форсунок",
+      "check_group": "injector",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P2696",
+      "locator": "2–40",
+      "description": "Ошибка данных коррекции форсунок",
+      "check_group": "injector",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P26C8",
+      "locator": "2–40",
+      "description": "Неисправность системы автомобиля",
+      "check_group": "ecu",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "P2BA9",
+      "locator": "2–40",
+      "description": "Недостаточное качество реагента",
+      "check_group": "scr",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "U0073",
+      "locator": "2–40–41",
+      "description": "Отказ CAN системы нейтрализации",
+      "check_group": "network",
+      "relationship": "refines_R7_network",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "U010A",
+      "locator": "2–40–41",
+      "description": "Спорная идентификация EGR/VNT, требуется сверка",
+      "check_group": "network",
+      "relationship": "refines_R7_network",
+      "publish": false,
+      "evidence": "conflict_hold",
+      "table_mapping": "EGR",
+      "topology_mapping": "VNT"
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "U010C",
+      "locator": "2–40–41",
+      "description": "Спорная идентификация EGR/VNT, требуется сверка",
+      "check_group": "network",
+      "relationship": "refines_R7_network",
+      "publish": false,
+      "evidence": "conflict_hold",
+      "table_mapping": "VNT",
+      "topology_mapping": "EGR"
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "U010E",
+      "locator": "2–40–41",
+      "description": "Нет связи с DCU",
+      "check_group": "network",
+      "relationship": "refines_R7_network",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "U0293",
+      "locator": "2–40–41",
+      "description": "Нарушение связи с гибридной системой",
+      "check_group": "network",
+      "relationship": "refines_R7_network",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "U029D",
+      "locator": "2–40–41",
+      "description": "Нет связи с NOx до SCR",
+      "check_group": "network",
+      "relationship": "refines_R7_network",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "U029E",
+      "locator": "2–40–41",
+      "description": "Нет связи с NOx после SCR",
+      "check_group": "network",
+      "relationship": "refines_R7_network",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "U02A2",
+      "locator": "2–40–41",
+      "description": "Нет связи с датчиком бака DEF",
+      "check_group": "network",
+      "relationship": "refines_R7_network",
+      "publish": false
+    },
+    {
+      "source": "J",
+      "scope": "J05E 2014 COE engine ECU",
+      "code": "U0301",
+      "locator": "2–40–41",
+      "description": "Несовместимость ПО блока DeNOx",
+      "check_group": "network",
+      "relationship": "extends_J05E",
+      "publish": false
+    },
+    {
+      "source": "B",
+      "scope": "MY2015–2016 DCU SB-15-021",
+      "code": "P20BD",
+      "locator": "PDF p.2",
+      "description": "Обрыв или низкий уровень цепи нагревателя DEF 1",
+      "check_group": "heater",
+      "relationship": "new_bulletin_scope",
+      "publish": false
+    },
+    {
+      "source": "B",
+      "scope": "MY2015–2016 DCU SB-15-021",
+      "code": "P20B9",
+      "locator": "PDF p.2",
+      "description": "Обрыв или низкий уровень цепи нагревателя DEF 2",
+      "check_group": "heater",
+      "relationship": "new_bulletin_scope",
+      "publish": false
+    },
+    {
+      "source": "B",
+      "scope": "MY2015–2016 DCU SB-15-021",
+      "code": "P20C1",
+      "locator": "PDF p.2",
+      "description": "Обрыв или низкий уровень цепи нагревателя DEF 3",
+      "check_group": "heater",
+      "relationship": "new_bulletin_scope",
+      "publish": false
+    }
+  ],
+  "editorial_checks": {
+    "fuel": "Сопоставить давление, топливоподачу и сохранённые параметры; не вскрывать рампу под давлением.",
+    "sensor": "Проверить правдоподобие параметра, соединения и питание по идентифицированной схеме.",
+    "stop": "При критическом давлении масла или перегреве прекратить эксплуатацию безопасным способом; не открывать горячую систему.",
+    "dpf": "Проверить соседние коды и измерения перепада давления/температуры; исключить утечки. Не запускать регенерацию при неизвестной причине.",
+    "scr": "Проверить качество и уровень DEF, разъёмы, температурные данные и сопутствующие коды; не обходить систему.",
+    "turbo": "На остывшем двигателе проверить впуск, соединения и сопоставить целевой и фактический наддув.",
+    "egr": "Сопоставить команду EGR и обратную связь, проверить доступные соединения; не отключать систему.",
+    "injector": "Сохранить цилиндр и коррекции; проверить отключённые цепи по OEM, не подавать внешнее питание на форсунки.",
+    "ecu": "Проверить питание, массы и сеть; не заменять или программировать блок по одному коду.",
+    "power": "Проверить батареи, зарядку, предохранители и падение напряжения; не перемыкать цепи.",
+    "pedal": "На стоянке сопоставить каналы педали, положение и корреляцию; не перемыкать защитные цепи.",
+    "sync": "Проверить обороты и синхронизацию при прокрутке, состояние разъёмов; эталон импульсов только по точному двигателю.",
+    "throttle": "На остановленной машине сравнить запрос и положение заслонки, проверить жгут; не принуждать электропривод.",
+    "network": "Сохранить коды всех блоков и проверить питание и связь по точной топологии; не угадывать целевой узел.",
+    "heater": "Осмотреть предохранитель, реле, доступные разъёмы, следы течи DEF; проверять цепи при обесточивании согласно документации, не подавать питание на нагреватель напрямую.",
+    "switch": "На неподвижной машине сопоставить показания входов с фактическим положением; не обходить блокировки.",
+    "brake": "При нарушении торможения остановить эксплуатацию; проверять выпускной тормоз у специалиста."
+  },
+  "measurement_candidates": [
+    {
+      "component": "DEF heater relay",
+      "quantity": "resistance_ohm",
+      "value": 320,
+      "locator": "p.4",
+      "condition": "снятое реле; первая пара по рисунку",
+      "source": "B",
+      "codes": [
+        "P20BD",
+        "P20B9",
+        "P20C1"
+      ],
+      "publish": false
+    },
+    {
+      "component": "DEF heater relay",
+      "quantity": "continuity",
+      "value": "open",
+      "locator": "p.4",
+      "condition": "снятое реле; вторая пара по рисунку",
+      "source": "B",
+      "codes": [
+        "P20BD",
+        "P20B9",
+        "P20C1"
+      ],
+      "publish": false
+    },
+    {
+      "component": "DEF heater relay power",
+      "quantity": "voltage_v",
+      "min": 10,
+      "locator": "p.5",
+      "condition": "ON, реле снято, питание относительно массы; нижний предел, не номинал сети",
+      "source": "B",
+      "codes": [
+        "P20BD",
+        "P20B9",
+        "P20C1"
+      ],
+      "publish": false
+    },
+    {
+      "component": "DEF heater",
+      "quantity": "continuity",
+      "value": "continuous",
+      "locator": "p.8",
+      "condition": "LOCK, разъём отключён; числового сопротивления источник не устанавливает",
+      "source": "B",
+      "codes": [
+        "P20BD",
+        "P20B9",
+        "P20C1"
+      ],
+      "publish": false
+    },
+    {
+      "component": "DCU heater FET",
+      "quantity": "detection_voltage_difference_v",
+      "max_exclusive": 2,
+      "locator": "p.2",
+      "condition": "внутренний критерий DTC, не контрольное напряжение на разъёме; наружная температура выше −5°C",
+      "source": "B",
+      "codes": [
+        "P20BD",
+        "P20B9",
+        "P20C1"
+      ],
+      "publish": false
+    }
+  ],
+  "regional_manual_groups": [
+    {
+      "source": "M",
+      "manual": "S7-MFCE02B",
+      "market": "Taiwan",
+      "chassis": [
+        "FC7J",
+        "FD7J",
+        "FG8J",
+        "GH8J"
+      ],
+      "engines": [
+        "J07E-TR",
+        "J07E-TP",
+        "J08E-VD"
+      ],
+      "relation": "group only, not cross product",
+      "publish": false
+    },
+    {
+      "source": "M",
+      "manual": "S7-MFCE05B",
+      "market": "Mexico",
+      "chassis": [
+        "FC9J"
+      ],
+      "engines": [
+        "J05E-US"
+      ],
+      "relation": "group only, not cross product",
+      "publish": false
+    },
+    {
+      "source": "M",
+      "manual": "S7-MFCE06C",
+      "market": "Chile/Ecuador",
+      "chassis": [
+        "FC9J",
+        "FD8J",
+        "FD9J",
+        "GD8J"
+      ],
+      "engines": [
+        "J05E-TY",
+        "J05E-VF",
+        "J05E-VE",
+        "J05E-VC",
+        "J08E-WJ",
+        "J08E-WF",
+        "J08E-TY",
+        "J08E-VE",
+        "J08E-WH"
+      ],
+      "relation": "group only, not cross product",
+      "publish": false
+    },
+    {
+      "source": "M",
+      "manual": "S7-MFCE07A",
+      "market": "Thailand",
+      "chassis": [
+        "FC9J"
+      ],
+      "engines": [
+        "J05E-TD",
+        "J05E-VC",
+        "J05E-UT"
+      ],
+      "relation": "group only, not cross product",
+      "publish": false
+    },
+    {
+      "source": "M",
+      "manual": "S7-MFCE09A",
+      "market": "Mexico",
+      "chassis": [
+        "FC1A"
+      ],
+      "engines": [
+        "A05C-TM"
+      ],
+      "relation": "group only, not cross product",
+      "publish": false
+    },
+    {
+      "source": "M",
+      "manual": "S7-MFCE10A",
+      "market": "Taiwan",
+      "chassis": [
+        "FC1A",
+        "FD2A"
+      ],
+      "engines": [
+        "A05C-TM"
+      ],
+      "relation": "group only, not cross product",
+      "publish": false
+    },
+    {
+      "source": "M",
+      "manual": "S7-MFDE02D",
+      "market": "Hong Kong",
+      "chassis": [
+        "FD9J",
+        "FE8J"
+      ],
+      "engines": [
+        "J05E-UL",
+        "J08E-WT"
+      ],
+      "relation": "group only, not cross product",
+      "publish": false
+    },
+    {
+      "source": "M",
+      "manual": "S7-MFGE01A",
+      "market": "Korea",
+      "chassis": [
+        "FG8J",
+        "GH8J"
+      ],
+      "engines": [
+        "J08E-TI"
+      ],
+      "relation": "group only, not cross product",
+      "publish": false
+    },
+    {
+      "source": "M",
+      "manual": "S7-MFGE02B",
+      "market": "Indonesia",
+      "chassis": [
+        "FG8J",
+        "FL8J",
+        "FM2P",
+        "FM8J",
+        "GY2P",
+        "SG8J"
+      ],
+      "engines": [
+        "J08E",
+        "P11C"
+      ],
+      "relation": "group only, not cross product",
+      "publish": false
+    },
+    {
+      "source": "M",
+      "manual": "S7-MFGE03B",
+      "market": "Pakistan",
+      "chassis": [
+        "FG8J",
+        "FL8J",
+        "FM8J",
+        "GT8J",
+        "SG8J"
+      ],
+      "engines": [
+        "J08E"
+      ],
+      "relation": "group only, not cross product",
+      "publish": false
+    },
+    {
+      "source": "M",
+      "manual": "S7-MFGE04A",
+      "market": "Thailand",
+      "chassis": [
+        "FG8J",
+        "FL1A",
+        "FL8J",
+        "FM1A",
+        "FM2P",
+        "FM8J",
+        "GY2P"
+      ],
+      "engines": [
+        "A09C",
+        "J08E",
+        "P11C"
+      ],
+      "relation": "group only, not cross product",
+      "publish": false
+    },
+    {
+      "source": "M",
+      "manual": "S7-MFGE05D",
+      "market": "Chile",
+      "chassis": [
+        "FG8J",
+        "FM1A",
+        "FM8J",
+        "GH1A",
+        "GH8J",
+        "SG1A",
+        "SG8J"
+      ],
+      "engines": [
+        "J08E-WA",
+        "J08E-WB",
+        "A09C-UR"
+      ],
+      "relation": "group only, not cross product",
+      "publish": false
+    }
+  ],
+  "holds": [
+    "All publish=false. Numeric DTC facts and original editorial descriptions; no copied manual procedure or figures. Exact hardware IDs and rights unresolved.",
+    "J05E same 2014 COE scope as R2 H; R7 engine ECU network contexts refined not double counted. Different reporting controllers remain separate.",
+    "U010A/U010C source table and topology disagree; R7 corrected to conflict_hold, both must not select target ECU.",
+    "R1–R7 total 904 raw source entries incl 20 same-source refinements =884; this remains a research count, includes 65 generic Allison pointers and hybrid TC variants; not global unique DTCs.",
+    "J05E-TH manual contains mechatronic-controller references; not established truck scope, excluded. P11C/J07E/A05C and meter/body exact code tables still missing; manual group only. No active CAN, regeneration, electrical bypass or publication."
+  ]
+}
