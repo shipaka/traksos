@@ -121,15 +121,15 @@ export function Login({ driver, entry, serviceContext }: {
     q.addEventListener('change',update);
     return () => q.removeEventListener('change',update);
   }, []);
-  // Preserve only an explicitly entered login phone while the user
-  // switches to client registration. A direct new registration starts blank.
+  // Preserve only the explicitly entered phone during an auth form transition.
+  // Direct login or registration visits start blank.
   useEffect(() => {
     if (!serviceContext || !Object.prototype.hasOwnProperty.call(GUEST_SERVICE_NAMES, serviceContext)) return;
     rememberGuestAction(serviceContext as GuestAction);
   }, [serviceContext]);
   const [phone, setPhone] = useState(() => {
     try {
-      if (entry !== 'register' || sessionStorage.getItem('traksos.authTransition') !== 'register') return '+7 ';
+      if ((entry !== 'register' && entry !== 'login') || sessionStorage.getItem('traksos.authTransition') !== entry) return '+7 ';
       const draft = sessionStorage.getItem('traksos.authPhoneDraft') || '+7 ';
       sessionStorage.removeItem('traksos.authTransition');
       sessionStorage.removeItem('traksos.authPhoneDraft');
@@ -226,6 +226,21 @@ export function Login({ driver, entry, serviceContext }: {
     setCodeStatus('');
     setCodeError('');
     setInsurerOnly(false);
+  };
+
+  // Keep the reverse transition in sync with the route, just like registration.
+  // Same-route or embedded driver forms retain their existing local behavior.
+  const startPasswordLogin = () => {
+    otherAuthNumber();
+    if (!entry || driver || location.hash === '#/login') {
+      setIntent('login');
+      return;
+    }
+    try {
+      sessionStorage.setItem('traksos.authTransition', 'login');
+      sessionStorage.setItem('traksos.authPhoneDraft', phone);
+    } catch { /* Strict private browsing */ }
+    go('login');
   };
 
   // A routed auth form must clear its URL as well as local state on Back.
@@ -742,7 +757,7 @@ export function Login({ driver, entry, serviceContext }: {
           {codeError && <div className="card" role="alert" style={{ borderColor: 'var(--danger, #e25b69)' }}>{codeError}</div>}
           {codeStatus && <div className="note" role="status">{codeStatus}</div>}
           <button className="btn" disabled={busy}>{busy ? 'Отправляем…' : 'Получить код'}</button>
-          {intent !== 'login' && <button type="button" className="btn ghost" onClick={() => { authGeneration.current += 1; setIntent('login'); otherAuthNumber(); }}>Уже есть аккаунт? Войти по паролю</button>}
+          {intent !== 'login' && <button type="button" className="btn ghost" onClick={startPasswordLogin}>Уже есть аккаунт? Войти по паролю</button>}
           {!driver && <button type="button" className="btn ghost" onClick={backToPublic}>Назад</button>}
         </form>
       ) : (
