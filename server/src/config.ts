@@ -16,6 +16,8 @@ export const config = {
   publicUrl: env.PUBLIC_URL ?? 'http://localhost:8080',
   /** Full-fidelity role preview runs on another origin AND another PostgreSQL database. */
   sandboxInstance: env.SANDBOX_INSTANCE === 'true',
+  /** Explicit isolated PostgreSQL pilot only; runtime rejects production even if set. */
+  incidentDeadlinePilot: env.TRAKSOS_INCIDENT_DEADLINE_PILOT === 'true',
   sandboxUrl: (env.SANDBOX_URL ?? '').replace(/\/+$/, ''),
   sandboxSharedSecret: env.SANDBOX_SHARED_SECRET ?? '',
 

@@ -58,7 +58,7 @@ import './trakServicePremium20261123.css';
 // Authorised mobile cookie consent must sit above the fixed role navigation.
 import './mobileCookieSafeArea20261123.css';
 import { createRoot } from 'react-dom/client';
-import { Component, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Component, Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { get, post, getToken, connectWs, API_URL, onEvent, ApiError } from './api.ts';
 import { MeCtx, ToastProvider, useRoute, useToast, type Me } from './ui.tsx';
 import { native } from './native.ts';
@@ -77,6 +77,7 @@ import { MobileRoleMenu } from './mobileRoleMenu.tsx';
 import { CABINET_LANDINGS, canOpenCabinetMode, fallbackCabinetMode, hybridCabinetChoices, type CabinetMode } from './cabinetMode.ts';
 import { HybridCabinetSwitch } from './hybridCabinetSwitch.tsx';
 import {AccountMenuDetails} from './accountMenuDetails.tsx';
+import {groupCabinetMenu} from './cabinetMenuGroups.ts';
 import { MobileSectionChrome } from './mobileSectionChrome.tsx';
 import { ApprovedInnerHero, ApprovedInnerRail } from './approvedInnerExperience.tsx';
 import { SandboxEnter, SandboxModeBadge } from './screens/isolatedSandbox.tsx';
@@ -660,7 +661,7 @@ function Shell({ mode, selectedMode, me, children, reportOriginRef }: { mode: Mo
   // Все дополнительные функции доступны в шапке, даже когда они не в нижних вкладках.
   // Не показываем чужие роли и не создаём несуществующие страницы.
   const accountLinks: [string, string][] = mode === 'courier'
-    ? [['/courier','Рабочий стол курьера'], ['/courier/jobs','Мои доставки'], ['/support','Обращения в поддержку'], ['/profile','Профиль и настройки']]
+    ? [['/courier','Рабочий стол курьера'], ['/courier/jobs','Мои доставки'], ['/invite','Пригласить в TrakSOS'], ['/support','Обращения в поддержку'], ['/profile','Профиль и настройки']]
     : mode === 'performer'
     ? [...(me?.roles.includes('service') ? [['/base', 'Моя СТО — стационарный ремонт']] as [string, string][] : []),
        ['/work/me', 'Профиль исполнителя'], ['/work/me/about', 'Личные сведения'],
@@ -676,11 +677,11 @@ function Shell({ mode, selectedMode, me, children, reportOriginRef }: { mode: Mo
          ['/base/money', 'Финансы'], ['/shop', 'Магазин запчастей'], ['/profile', 'Аккаунт'],
          ['/invite', 'Пригласить партнёра']]
     : mode === 'inspection'
-      ? [['/inspections', 'Кабинет техосмотра'], ['/profile', 'Аккаунт']]
+      ? [['/inspections', 'Кабинет техосмотра'], ['/invite', 'Пригласить в TrakSOS'], ['/profile', 'Аккаунт']]
     : mode === 'insurer'
-      ? [['/insurance', 'Кабинет страхового партнёра'], ['/profile', 'Аккаунт']]
+      ? [['/insurance', 'Кабинет страхового партнёра'], ['/invite', 'Пригласить партнёра'], ['/profile', 'Аккаунт']]
     : mode === 'moderator'
-      ? [['/moderation', 'Очередь модерации'], ['/moderation/verify', 'Проверка мастеров'], ['/support', 'Поддержка'], ['/profile', 'Аккаунт']]
+      ? [['/moderation', 'Очередь модерации'], ['/moderation/verify', 'Проверка мастеров'], ['/invite', 'Пригласить в TrakSOS'], ['/support', 'Поддержка'], ['/profile', 'Аккаунт']]
     : mode === 'admin'
       ? [['/admin/section/queue', 'Модерация — очередь'],
          ['/admin', 'Административная сводка'],
@@ -701,6 +702,7 @@ function Shell({ mode, selectedMode, me, children, reportOriginRef }: { mode: Mo
          ['/admin/section/offers', 'Оферты площадки'],
          ['/admin/section/flagged', 'Подозрительные действия'],
          ['/admin/section/settings', 'Настройки площадки'],
+         ['/invite', 'Пригласить в TrakSOS'],
          ['/admin/mini-research', 'Mini Diagnostic — журнал исследований'],
          ['/pricing-lab', 'Калькулятор прибыльности · проект'],
          ['/profile', 'Аккаунт']]
@@ -778,6 +780,7 @@ function Shell({ mode, selectedMode, me, children, reportOriginRef }: { mode: Mo
     (mode === 'insurer' && route[0] === 'insurance' && !route[1]) ||
     (mode === 'inspection' && route[0] === 'inspections' && !route[1])
   );
+  const menuGroups=groupCabinetMenu(accountLinks,helpLinks);
   const safeLogout = () => {
     if (me?.roles.some(r => r === 'master' || r === 'tow') &&
       !window.confirm('При выходе из аккаунта статус «На линии» отключится. Просто сверните приложение, если хотите продолжать получать заявки. Выйти?')) return;
@@ -862,11 +865,14 @@ function Shell({ mode, selectedMode, me, children, reportOriginRef }: { mode: Mo
           {me && <AccountMenuDetails key={here}>
             <summary aria-label="Открыть меню кабинета"><span className="account-menu-desktop-glyph" aria-hidden="true">☰</span><span className="account-menu-desktop-label">Меню</span><span className="account-menu-mobile-glyph" aria-hidden="true"><NavGlyph glyph="◉" /></span></summary>
             <nav aria-label="Все разделы кабинета">
-              <span className="account-menu-heading">Мой кабинет</span>
-              {accountLinks.map(([href, label]) => <a key={href} href={shellHref(href)}>{label}</a>)}
-              <span className="account-menu-heading">Помощь и документы</span>
-              {<button type="button" className="account-menu-tour" onClick={() => window.dispatchEvent(new Event('traksos-tour-start'))}>Показать, где какие кнопки</button>}
-              {helpLinks.map(([href, label]) => <a key={href} href={shellHref(href)}>{label}</a>)}
+              {([
+                ['Мой кабинет',menuGroups.work],['Финансы',menuGroups.finance],['Аккаунт и настройки',menuGroups.settings],
+                ['История',menuGroups.history],['Помощь',menuGroups.guidance],['Документы',menuGroups.documents]
+              ] as const).map(([label,links])=>links.length>0&&<Fragment key={label}>
+                <span className="account-menu-heading">{label}</span>
+                {label==='Помощь'&&<button type="button" className="account-menu-tour" onClick={()=>window.dispatchEvent(new Event('traksos-tour-start'))}>Показать, где какие кнопки</button>}
+                {links.map(([href,text])=><a key={href} href={shellHref(href)}>{text}</a>)}
+              </Fragment>)}
               {<button type="button" className="account-menu-logout" onClick={safeLogout}>Выйти из аккаунта</button>}
             </nav>
           </AccountMenuDetails>}

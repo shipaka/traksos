@@ -1,4 +1,5 @@
 import { NavGlyph } from './navGlyph.tsx';
+import {groupCabinetMenu} from './cabinetMenuGroups.ts';
 
 type MenuLink = [path: string, label: string];
 type MenuEntry = {href:string; label:string};
@@ -48,8 +49,8 @@ export function MobileRoleMenu({mode,quick,account,help,onLogout}:{
     quick.filter(([href])=>href!=='/menu' && href!=='/profile').map(([href,,label])=>[href,label]),
     new Set<string>()
   );
-  const workEntries=uniqueEntries(account,new Set([...quick.map(([href])=>href),'/profile']));
-  const helpEntries=uniqueEntries(help,new Set([...quick.map(([href])=>href),...account.map(([href])=>href)]));
+  const groups=groupCabinetMenu(account,help,[...quick.map(([href])=>href),'/profile']);
+  const entries=(links:MenuLink[])=>uniqueEntries(links,new Set());
   const roleTitle:{[key:string]:string}={
     client:'Владелец / водитель',performer:'Выездной специалист',
     service:'СТО и рембаза',insurer:'Страховой партнёр',courier:'Курьер доставки',
@@ -65,8 +66,8 @@ export function MobileRoleMenu({mode,quick,account,help,onLogout}:{
       <NavGlyph glyph="▦"/>
     </div>
     <MenuSection title="Быстрый доступ" caption="Основные рабочие действия" entries={quickEntries} icon="⌂" initiallyOpen/>
-    <MenuSection title="Разделы кабинета" caption="Заявки, техника, финансы и настройки по вашей роли" entries={workEntries} icon="▣"/>
-    <MenuSection title="Помощь и документы" caption="Обучение, связь с поддержкой и правила" entries={helpEntries} icon="?"/>
+    <MenuSection title="Разделы кабинета" caption="Заявки, техника и рабочие инструменты" entries={entries(groups.work)} icon="▣"/>
+    <MenuSection title="Финансы" caption="Начисления и выплаты" entries={entries(groups.finance)} icon="₽"/>
     <details className="tr-mobile-menu-section tr-mobile-menu-account">
       <summary className="tr-mobile-menu-section-head" aria-label="Аккаунт и настройки">
         <span className="tr-mobile-menu-section-icon"><NavGlyph glyph="◉"/></span>
@@ -75,9 +76,13 @@ export function MobileRoleMenu({mode,quick,account,help,onLogout}:{
       </summary>
       <div className="tr-mobile-menu-links">
         <a href="#/profile"><span>Профиль и настройки</span><span className="tr-mobile-menu-chevron" aria-hidden="true">›</span></a>
+        {entries(groups.settings).map(item=><a key={item.href} href={item.href}><span>{item.label}</span><span className="tr-mobile-menu-chevron" aria-hidden="true">›</span></a>)}
         <button type="button" className="tr-mobile-menu-logout" onClick={onLogout}>Выйти из аккаунта</button>
       </div>
     </details>
+    <MenuSection title="История" caption="Предыдущие заявки и отзывы" entries={entries(groups.history)} icon="☷"/>
+    <MenuSection title="Помощь" caption="Обучение и поддержка" entries={entries(groups.guidance)} icon="?"/>
+    <MenuSection title="Документы" caption="Оферты, правила и персональные данные" entries={entries(groups.documents)} icon="▤"/>
     <a className="tr-mobile-menu-home" href={'#'+home}><NavGlyph glyph="⌂"/> Вернуться на рабочий стол</a>
   </main>;
 }

@@ -1,8 +1,6 @@
 package ru.traksos.minidiagnostic
 
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -18,26 +16,31 @@ import org.json.JSONObject
 import java.text.DateFormat
 import java.util.Date
 
-private data class MiniHistoryChoice(val scope:String,val id:String,val label:String)
 @Composable
 internal fun MiniCloudHistoryDialog(onClose:()->Unit){
     val context=LocalContext.current
     val coroutine=rememberCoroutineScope()
+    var category by remember{mutableStateOf<MiniCloudHistoryCategory?>(null)}
     var choices by remember{mutableStateOf(emptyList<MiniHistoryChoice>())}
     var selected by remember{mutableStateOf<MiniHistoryChoice?>(null)}
     var response by remember{mutableStateOf<JSONObject?>(null)}
     var busy by remember{mutableStateOf(false)}
     var message by remember{mutableStateOf("")}
     var expanded by remember{mutableIntStateOf(-1)}
-    fun load(scope:String){
-        busy=true;choices=emptyList();selected=null;response=null;message="";expanded=-1
+    var query by remember{mutableStateOf("")}
+    var page by remember{mutableIntStateOf(0)}
+    var codePage by remember{mutableIntStateOf(0)}
+    fun load(item:MiniCloudHistoryCategory){
+        if(busy)return
+        busy=true;category=item;choices=emptyList();selected=null;response=null
+        message="";expanded=-1;query="";page=0;codePage=0
         coroutine.launch{
             try{
                 choices=withContext(Dispatchers.IO){
-                    when(scope){
-                        "orderId"->MiniPrivateHistory.orders(context).map{MiniHistoryChoice(scope,it.id,"Заявка №"+it.number+" · "+it.brand+" "+it.model)}
-                        else->MiniPrivateHistory.garage(context,if(scope=="trailerId")VehicleKind.TRAILER else VehicleKind.TRUCK)
-                            .map{MiniHistoryChoice(scope,it.id,listOf(it.brand,it.model,it.plate).filter(String::isNotBlank).joinToString(" · "))}
+                    when(item){
+                        MiniCloudHistoryCategory.ORDERS->MiniPrivateHistory.orders(context).map{MiniHistoryChoice(item.scope,it.id,"Заявка №"+it.number+" · "+it.brand+" "+it.model)}
+                        else->MiniPrivateHistory.garage(context,if(item==MiniCloudHistoryCategory.TRAILERS)VehicleKind.TRAILER else VehicleKind.TRUCK)
+                            .map{MiniHistoryChoice(item.scope,it.id,listOf(it.brand,it.model,it.plate).filter(String::isNotBlank).joinToString(" · "))}
                     }
                 }
                 if(choices.isEmpty())message="Нет доступной техники или заявок."
@@ -47,23 +50,60 @@ internal fun MiniCloudHistoryDialog(onClose:()->Unit){
         }
     }
     fun open(item:MiniHistoryChoice){
-        busy=true;response=null;selected=item;message="";expanded=-1;choices=emptyList()
+        if(busy||item.scope!=category?.scope||item !in choices)return
+        busy=true;response=null;selected=item;message="";expanded=-1;codePage=0
         coroutine.launch{
-            try{response=withContext(Dispatchers.IO){MiniPrivateHistory.historySummary(context,item.scope,item.id)}}
-            catch(e:CancellationException){throw e}
-            catch(_:Exception){message="История недоступна. Нет разрешения, сети или сервер ещё не обновлён."}
+            try{
+                response=withContext(Dispatchers.IO){
+                    MiniPrivateHistory.historySummary(context,item.scope,item.id).also{r->
+                        val groups=r.getJSONArray("groups")
+                        for(i in 0 until groups.length()){
+                            val group=groups.getJSONObject(i)
+                            group.getJSONObject("context")
+                            val codes=group.getJSONArray("codes")
+                            require(codes.length()<=50)
+                            for(j in 0 until codes.length())codes.getJSONObject(j).getString("code")
+                        }
+                    }
+                }
+            }catch(e:CancellationException){throw e}
+            catch(_:Exception){message="История недоступна или ответ неполный. Проверьте разрешение, сеть и версию сервера."}
             finally{busy=false}
         }
     }
+    fun back(){
+        if(busy)return
+        when{
+            selected!=null->{selected=null;response=null;message="";expanded=-1;codePage=0}
+            category!=null->{category=null;choices=emptyList();query="";page=0;message=""}
+            else->onClose()
+        }
+    }
     fun date(at:Long)=if(at>=0)DateFormat.getDateTimeInstance(DateFormat.SHORT,DateFormat.SHORT).format(Date(at)) else "нет данных"
-    MiniScrollableDialog("История диагностики TrakSOS",onClose,canClose=!busy,showConnection=true,spacing=8){
+    MiniScrollableDialog(
+        if(selected!=null)"Отчёты по технике" else category?.title?:"История диагностики TrakSOS",
+        {back()},canClose=!busy,showConnection=true,spacing=8){
+        if(!MiniPrivateHistory.linked(context)){
+            MiniEmptyState("Личный кабинет не подключён","Подключите личный кабинет в настройках.")
+        }else if(category==null){
             Text("Ваши сохранённые отчёты по технике или заявке. Для доступа к чужой истории требуется отдельное разрешение.")
-            if(!MiniPrivateHistory.linked(context))Text("Подключите личный кабинет в настройках.")
-            else{
-                listOf("vehicleId" to "Мои грузовики","trailerId" to "Мои прицепы","orderId" to "Мои заявки").forEach{(scope,label)->
-                    OutlinedButton(onClick={load(scope)},enabled=!busy,modifier=Modifier.fillMaxWidth()){Text(label)}
-                }
-                choices.forEach{item->
+            MiniCloudHistoryCategory.entries.forEach{item->
+                OutlinedButton(onClick={load(item)},enabled=!busy,modifier=Modifier.fillMaxWidth().heightIn(min=52.dp)){Text(item.title)}
+            }
+        }else if(selected==null){
+            val current=category!!
+            OutlinedTextField(query,{query=it.take(100);page=0},label={Text("Поиск по названию или номеру")},
+                singleLine=true,enabled=!busy,modifier=Modifier.fillMaxWidth(),
+                trailingIcon={if(query.isNotEmpty())TextButton(onClick={query="";page=0},enabled=!busy){Text("Сброс")}})
+            OutlinedButton(onClick={load(current)},enabled=!busy,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text("Обновить список")}
+            val visible=remember(choices,current,query){miniCloudHistoryChoices(choices,current.scope,query)}
+            val safePage=miniCloudHistoryPage(page,visible.size)
+            if(!busy && choices.isNotEmpty()){
+                Text("Найдено: "+visible.size+" из "+choices.size,style=MaterialTheme.typography.labelMedium)
+                if(visible.isEmpty())MiniEmptyState("Нет совпадений","Измените поисковый запрос.")
+            }
+            visible.drop(safePage*12).take(12).forEachIndexed{i,item->
+                key(safePage*12+i,item.scope,item.id){
                     OutlinedCard(onClick={open(item)},enabled=!busy,modifier=Modifier.fillMaxWidth()){
                         Row(Modifier.fillMaxWidth().heightIn(min=64.dp).padding(12.dp),
                             horizontalArrangement=Arrangement.spacedBy(12.dp),verticalAlignment=Alignment.CenterVertically){
@@ -77,9 +117,12 @@ internal fun MiniCloudHistoryDialog(onClose:()->Unit){
                     }
                 }
             }
-            if(busy)MiniLoadingLine()
-            selected?.let{Text(it.label,fontWeight=FontWeight.Bold)}
-            if(message.isNotEmpty())Text(message,color=MaterialTheme.colorScheme.onSurfaceVariant)
+            MiniReferencePager(safePage,visible.size,12){page=it}
+        }else{
+            selected?.let{item->
+                Text(item.label,fontWeight=FontWeight.Bold,style=MaterialTheme.typography.titleMedium)
+                OutlinedButton(onClick={open(item)},enabled=!busy,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text("Обновить отчёты")}
+            }
             response?.let{r->
                 Text("Ручные наблюдения · идентичность ЭБУ не подтверждена",color=MaterialTheme.colorScheme.primary)
                 Text("Отчётов в выборке: "+r.optInt("scannedReports")+" / "+r.optInt("windowLimit"))
@@ -89,33 +132,42 @@ internal fun MiniCloudHistoryDialog(onClose:()->Unit){
                 if(groups.length()==0)MiniEmptyState("Отчётов пока нет","Структурированных записей пока нет. Это не означает отсутствия неисправностей.")
                 if(r.optInt("groupCount")>groups.length())Text("Показаны первые "+groups.length()+" групп.")
                 for(i in 0 until groups.length()){
-                    val group=groups.optJSONObject(i)?:continue
-                    val c=group.optJSONObject("context")?:continue
+                    val group=groups.getJSONObject(i)
+                    val c=group.getJSONObject("context")
                     val name=listOf(c.optString("system"),c.optString("protocol"),
                         c.optString("address").takeUnless{it=="null"}.orEmpty()).filter{it.isNotBlank()}.joinToString(" · ")
-                    OutlinedCard(onClick={expanded=if(expanded==i)-1 else i},modifier=Modifier.fillMaxWidth()){
+                    OutlinedCard(onClick={expanded=if(expanded==i)-1 else i;codePage=0},modifier=Modifier.fillMaxWidth()){
                         Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(4.dp)){
-                            Text(name,fontWeight=FontWeight.Bold)
+                            Text(name.ifBlank{"Контекст не указан"},fontWeight=FontWeight.Bold)
                             Text("Отчётов: "+group.optInt("reportCount")+" · кодов: "+group.optInt("codeCount"))
                             Text(if(expanded==i)"Свернуть" else "Открыть",color=MaterialTheme.colorScheme.primary)
                         }
                     }
                     if(expanded==i){
-                        val codes=group.optJSONArray("codes")
-                        for(j in 0 until (codes?.length()?:0)){
-                            val row=codes?.optJSONObject(j)?:continue
-                            val status=when(row.optString("lastStatus")){"ACTIVE"->"Активная в последнем наблюдении";"STORED"->"Сохранённая в последнем наблюдении";else->"Статус неизвестен"}
+                        val codes=group.getJSONArray("codes")
+                        val safePage=miniCloudHistoryPage(codePage,codes.length())
+                        if(codes.length()==0)Text("В этой группе нет отображаемых кодов. Состояние ЭБУ не подтверждено.")
+                        for(j in safePage*12 until minOf((safePage+1)*12,codes.length())){
+                            val row=codes.getJSONObject(j)
+                            val status=miniCloudHistoryStatus(row.optString("lastStatus"))
                             key(i,j,row.optString("code")){
-                                MiniExpandedFaultCard(MiniFaultPresentation.serverCode(row.optString("code"),status),extra={
+                                MiniExpandedFaultCard(MiniFaultPresentation.serverCode(row.optString("code"),status),contextLine=name,extra={
                                     Text("Чтений: "+row.optInt("readCount")+" · счётчик ЭБУ: "+if(row.isNull("ecuOccurrence"))"нет" else row.optInt("ecuOccurrence").toString())
                                     Text("Первое в выборке: "+date(row.optLong("firstObservedAt",-1)))
                                     Text("Последнее: "+date(row.optLong("lastObservedAt",-1)))
                                 })
                             }
                         }
-                        if(group.optInt("codeCount")>(codes?.length()?:0))Text("Сводка ограничена 50 кодами.")
+                        MiniReferencePager(safePage,codes.length(),12){codePage=it}
+                        if(group.optInt("codeCount")>codes.length())Text("Сводка ограничена 50 кодами.")
                     }
                 }
             }
+        }
+        if(busy)MiniLoadingLine()
+        if(message.isNotEmpty())Text(message,color=MaterialTheme.colorScheme.onSurfaceVariant)
+        if(category!=null)TextButton(onClick={back()},enabled=!busy,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){
+            Text(if(selected!=null)"К списку техники" else "К разделам истории")
+        }
     }
 }

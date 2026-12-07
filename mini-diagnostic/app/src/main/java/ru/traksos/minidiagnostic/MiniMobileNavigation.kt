@@ -190,26 +190,44 @@ internal fun MiniFunctionStatus(fn:MiniDiagnosticFunction){
     }
 }
 
-// Preserve the approved portrait artwork while reserving space for actions.
+// Preserve the approved artwork; prioritize controls on short windows.
+internal fun miniHomeCompact(heightDp:Int,fontScale:Float):Boolean =
+    heightDp<480 || heightDp/fontScale.coerceAtLeast(1f)<400f
+
 internal fun miniHomeHeroHeight(heightDp:Int,fontScale:Float):Int =
-    if(heightDp<480 || heightDp/fontScale.coerceAtLeast(1f)<400f)80 else 132
+    if(miniHomeCompact(heightDp,fontScale))80 else 132
 
 @Composable
 internal fun MiniHomeDashboard(enabled:Boolean,onConnect:()->Unit,onFaults:()->Unit,onReferences:()->Unit,
     resumeAction:@Composable ()->Unit={}){
-    val heroHeight=miniHomeHeroHeight(LocalConfiguration.current.screenHeightDp,LocalDensity.current.fontScale)
-    // Approved service-bay category scene; no claim of an exact truck model.
-    Card(Modifier.fillMaxWidth(),shape=RoundedCornerShape(20.dp)){
-        Box(Modifier.fillMaxWidth().height(heroHeight.dp)){
-            MiniTileScene("SERVICE_HERO",Modifier.fillMaxSize().background(Color(0xFF11171E)))
-            // The product name already appears beside the logo in the header.
+    val height=LocalConfiguration.current.screenHeightDp
+    val scale=LocalDensity.current.fontScale
+    val compact=miniHomeCompact(height,scale)
+    val heroHeight=miniHomeHeroHeight(height,scale)
+    val artwork:@Composable ()->Unit={
+        // Approved service-bay category scene, not an exact model photo.
+        Card(Modifier.fillMaxWidth(),shape=RoundedCornerShape(20.dp)){
+            Box(Modifier.fillMaxWidth().height(heroHeight.dp)){
+                MiniTileScene("SERVICE_HERO",Modifier.fillMaxSize().background(Color(0xFF11171E)))
+            }
         }
     }
-    Button(onClick=onConnect,enabled=enabled,modifier=Modifier.fillMaxWidth().heightIn(min=56.dp),
-        colors=ButtonDefaults.buttonColors(containerColor=Color(0xFFFFAD32),contentColor=Color(0xFF15191E))){
-        Text("Подключение",fontWeight=FontWeight.Bold,style=MaterialTheme.typography.titleMedium)
+    val connectionAction:@Composable ()->Unit={
+        Button(onClick=onConnect,enabled=enabled,modifier=Modifier.fillMaxWidth().heightIn(min=56.dp),
+            colors=ButtonDefaults.buttonColors(containerColor=Color(0xFFFFAD32),contentColor=Color(0xFF15191E))){
+            Text("Подключение",fontWeight=FontWeight.Bold,style=MaterialTheme.typography.titleMedium)
+        }
+        resumeAction()
     }
-    resumeAction()
+    // Never force scrolling past a decorative image to reach the main action
+    // on a short or large-text screen. No new destinations or live commands.
+    if(compact){
+        connectionAction()
+        artwork()
+    }else{
+        artwork()
+        connectionAction()
+    }
     Text("Доступно без подключения",style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.SemiBold)
     listOf(true,false).chunked(miniAdaptiveColumns()).forEach{pair->
         Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min),horizontalArrangement=Arrangement.spacedBy(10.dp)){

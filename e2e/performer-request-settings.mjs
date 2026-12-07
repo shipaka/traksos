@@ -95,19 +95,31 @@ try{
         const menu=page.locator('.tr-mobile-menu-page');
         await menu.waitFor({state:'visible'});
         const groups=menu.locator('details.tr-mobile-menu-section');
-        assert.equal(await groups.count(),4,'mobile menu must have four semantic sections');
+        const groupLabels=await groups.locator('summary').evaluateAll(nodes=>nodes.map(el=>el.getAttribute('aria-label')));
+        assert.deepEqual(groupLabels,['Быстрый доступ','Разделы кабинета','Финансы','Аккаунт и настройки','История','Помощь','Документы'],
+          'master menu must expose seven ordered semantic sections');
         assert.equal(await groups.nth(0).evaluate(e=>e.open),true,
           'quick actions should be visible first');
-        for(const i of [1,2,3])assert.equal(await groups.nth(i).evaluate(e=>e.open),false,
+        for(let i=1;i<groupLabels.length;i++)assert.equal(await groups.nth(i).evaluate(e=>e.open),false,
           'secondary mobile groups must stay collapsed until requested');
-        await groups.nth(3).locator('summary').click();
-        assert.ok(await groups.nth(3).getByRole('link',{name:/Профиль и настройки/}).isVisible(),
+        const section=name=>groups.filter({has:page.locator('summary[aria-label="'+name+'"]')});
+        const account=section('Аккаунт и настройки');
+        await account.locator('summary').click();
+        assert.ok(await account.getByRole('link',{name:/Профиль и настройки/}).isVisible(),
           'account settings must open on tap');
-        assert.ok(await groups.nth(3).getByRole('button',{name:'Выйти из аккаунта'}).isVisible(),
+        assert.ok(await account.getByRole('button',{name:'Выйти из аккаунта'}).isVisible(),
           'logout must remain accessible inside the account menu');
-        await groups.nth(1).locator('summary').click();
-        assert.ok(await groups.nth(1).getByRole('navigation',{name:'Разделы кабинета'}).isVisible(),
+        const work=section('Разделы кабинета');
+        await work.locator('summary').click();
+        assert.ok(await work.getByRole('navigation',{name:'Разделы кабинета'}).isVisible(),
           'work sections must expand on tap');
+        for(const [name,href] of [['Финансы','#/work/me/money'],['История','#/reviews'],['Помощь','#/help'],['Документы','#/work/docs']]){
+          const group=section(name);
+          await group.locator('summary').click();
+          assert.ok(await group.locator('a[href="'+href+'"]').isVisible(),name+' must reveal the real role destination');
+        }
+        const destinations=await groups.locator('a[href]').evaluateAll(nodes=>nodes.map(el=>el.getAttribute('href')));
+        assert.equal(new Set(destinations).size,destinations.length,'mobile menu destinations must not be duplicated');
         await page.screenshot({path:OUT+'/menu-accordion-phone.png'});
       }
     } finally {await context.close();}
