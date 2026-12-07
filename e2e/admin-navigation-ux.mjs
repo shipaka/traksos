@@ -97,6 +97,35 @@ try {
       }
       if (await page.locator('.admin-command-hero').count() !== 0)
         throw Error(id + ': obsolete admin landing hero repeated above the actual section');
+      if(id==='diagnostics') {
+        // Existing journal navigation stays intact. Observe only synthetic
+        // local traffic, and exercise the new optional panel on demand.
+        let overviewCalls=0;
+        const endpoint='**/api/admin/technical-overview';
+        await page.route(endpoint,route=>{
+          overviewCalls++;
+          return route.fulfill({status:200,json:{
+            coverage:'partial_sources_only',overallHealth:'unknown',evaluatedAtMs:10000,
+            alerts:{coverage:'registered_series_only',truncated:false,items:[]},
+            http:{state:'not_configured',value:null},
+            httpHistoryWriter:{state:'not_configured',value:null},
+            providers:['sms_send','push_batch','payment_lookup','refund_lookup','invoice_lookup']
+              .map(operation=>({operation,state:'not_configured',value:null})),
+            otherSources:{queues:'unknown',backups:'unknown',certificates:'unknown',externalObserver:'unknown',hostResourceLimits:'unknown'}
+          }});
+        });
+        await page.getByText('Техническое состояние платформы',{exact:true}).click();
+        const overview=page.getByRole('region',{name:'Технический мониторинг'});
+        const refresh=overview.getByRole('button',{name:'Обновить технический обзор'});
+        await refresh.waitFor();
+        if(overviewCalls!==0)throw Error('Technical overview loaded without explicit action');
+        await refresh.click();
+        await overview.getByText('Нет зарегистрированных серий в выборке.',{exact:true}).waitFor();
+        if(overviewCalls!==1)throw Error('Technical overview did not perform exactly one GET');
+        await page.getByRole('button',{name:'Показать ошибки'}).waitFor();
+        await checkLayout('technical overview inside diagnostics');
+        await page.unroute(endpoint);
+      }
       if(id==='dispatch') {
         await page.getByRole('heading',{name:'Диспетчерская'}).waitFor();
         await page.getByRole('button',{name:'Обновить данные'}).waitFor();
@@ -133,8 +162,15 @@ try {
           chat:[{id:'msg-one',order_id:root,kind:'text',body:'Проверка связи',
           sender_name:'Учебный клиент',created_at:'2026-11-18T11:03:00Z'}],
           payments:[],payouts:[],moderation:[],notes:[],document_status:'Демо без реального чека'};
-        await page.route('**/api/admin/cases?**',route=>route.fulfill({status:200,json:[caseRow]}));
+        await page.route('**/api/admin/cases?**',route=>route.fulfill({status:200,json:{items:[{...caseRow,is_multi:true}],hasMore:false,nextBefore:null}}));
         await page.route('**/api/admin/cases/'+root,route=>route.fulfill({status:200,json:caseDetail}));
+        await page.route('**/api/admin/cases/'+root+'/history?**',route=>{
+          const kind=new URL(route.request().url()).searchParams.get('kind');
+          const items=kind==='events'?caseDetail.events.map((e,i)=>({...e,id:'event-'+i})):
+            kind==='chat'?caseDetail.chat:kind==='vehicle_orders'?caseDetail.vehicle_history:kind==='vehicle_bookings'?caseDetail.vehicle_history_bookings:null;
+          if(!items)throw Error('Unexpected history kind '+kind);
+          return route.fulfill({status:200,json:{rootId:root,kind,items,hasMore:false,nextBefore:null}});
+        });
         await page.reload({waitUntil:'domcontentloaded'});
         await page.getByRole('button',{name:'Открыть М-000011'}).click();
         const modal=page.getByRole('dialog',{name:'Подробности заявки'});
