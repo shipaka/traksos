@@ -4,7 +4,7 @@ class KwpVehicleRouteReferenceTest {
     private val r=KwpVehicleRouteReference
     @Test fun exactModelYearAndNoFallback(){
         check(r.candidates("Mercedes-Benz","Actros MP2",2003).single().lines.single().pin==7)
-        check(r.candidates("Mercedes-Benz","Actros MP3",2009).isEmpty())
+        check(r.candidates("Mercedes-Benz","Actros MP3",2009).single().lines.isEmpty())
         check(r.candidates("MAN","TGA",null).isEmpty())
         check(r.candidates("MAN","TGA",1989).isEmpty())
         check(r.candidates("Volvo","FE",2010).isEmpty())
@@ -52,7 +52,7 @@ class KwpVehicleRouteReferenceTest {
         val e=r.candidates("Scania","R-124",2003).single()
         check(e.level==KwpVehicleRouteReference.SourceLevel.SECONDARY_UNCONFIRMED)
         check(e.lines.single().pin==8 && r.liveProfilesForReference(e.id).isEmpty())
-        check(r.candidates("Scania","R",2008).isEmpty())
+        check(r.candidates("Scania","R",2008).single().lines.isEmpty())
     }
     @Test fun trakkerTwoSocketsDoNotShareKline(){
         val e=r.candidates("Iveco","Trakker",2007)
@@ -76,7 +76,7 @@ class KwpVehicleRouteReferenceTest {
         val e=r.candidates("Mercedes-Benz","Axor 2",2011).single()
         check(e.lines.single().pin==7 && e.buses.single().pinB=="14")
         check(e.level==KwpVehicleRouteReference.SourceLevel.SECONDARY_CONFLICTING)
-        check(r.candidates("Mercedes-Benz","Actros MP3",2010).isEmpty())
+        check(r.candidates("Mercedes-Benz","Actros MP3",2010).all{it.lines.isEmpty() && it.buses.isEmpty()})
     }
     @Test fun stralisBc2RoutesAreNotGeneralStralis(){
         val e=r.candidates("Iveco","Stralis BC2",2007)
@@ -100,8 +100,28 @@ class KwpVehicleRouteReferenceTest {
         check(e.buses.isEmpty() && r.liveProfilesForReference(e.id).isEmpty())
         check(r.candidates("Iveco","Eurocargo MY2008",2008).isEmpty())
     }
+    @Test fun scaniaConnectorFamiliesRemainSeparate(){
+        val old=r.candidates("Scania","R-124",2003).single()
+        val modern=r.candidates("Scania","R",2008).single()
+        check(old.lines.single().pin==8 && old.buses.isEmpty())
+        check(modern.lines.isEmpty() && modern.buses.single().pinA=="6" && modern.buses.single().pinB=="14")
+        check(modern.level==KwpVehicleRouteReference.SourceLevel.SECONDARY_UNCONFIRMED)
+        check(r.liveProfilesForReference(modern.id).isEmpty())
+    }
+    @Test fun northAmericanVolvoDoesNotMatchEuropeanFH(){
+        val na=r.candidates("Volvo","North America — бюллетень 371/44",2004).single()
+        check(na.buses.map{it.pinA to it.pinB}==listOf("C" to "D","F" to "G"))
+        check(r.candidates("Volvo","FH",2004).none{it.id==na.id})
+    }
+    @Test fun mercedesPartialConnectorAndGatewayDoNotInferSocketPins(){
+        val gm=r.candidates("Mercedes-Benz","Actros MP3",2009).single()
+        val cgw=r.candidates("Mercedes-Benz","Actros MP4",2012).single()
+        check(gm.excluded.contains("F25-A7") && gm.excluded.contains("F17-A7"))
+        check(cgw.scope.contains("CAN 10") && cgw.scope.contains("A2"))
+        check(listOf(gm,cgw).all{it.lines.isEmpty() && it.buses.isEmpty() && r.liveProfilesForReference(it.id).isEmpty()})
+    }
     @Test fun referenceCountsAndDistinctPins(){
-        check(r.editions.size==27 && r.editions.sumOf{it.lines.size}==61 && r.editions.sumOf{it.buses.size}==21)
+        check(r.editions.size==31 && r.editions.sumOf{it.lines.size}==61 && r.editions.sumOf{it.buses.size}==24)
         check(r.editions.all{it.lines.map{l->l.pin}.distinct().size==it.lines.size})
     }
 }
