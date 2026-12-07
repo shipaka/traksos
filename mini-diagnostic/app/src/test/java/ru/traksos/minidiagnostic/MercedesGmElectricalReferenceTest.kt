@@ -6,7 +6,9 @@ import org.junit.Test
 class MercedesGmElectricalReferenceTest {
     private val ref = MercedesGmElectricalReference
     @Test fun contactKeysAreUniqueAndTrailerComplete() {
-        assertEquals(58,ref.contacts.size)
+        assertEquals(336,ref.contacts.size)
+        assertEquals(278,ref.additionalGm.size)
+        assertEquals(321,ref.contacts.count { it.connector.startsWith("A7 ") })
         assertEquals(ref.contacts.size,ref.contacts.map { it.connector to it.pin }.distinct().size)
         assertEquals((1..15).toList(),ref.trailer.map { it.pin })
         assertNull(ref.lookup("X12.7",6))
@@ -27,5 +29,27 @@ class MercedesGmElectricalReferenceTest {
         assertEquals("BS",ref.lookup("A7 X11",9)?.destination)
         assertEquals(10,ref.cards.size)
         assertEquals(4,ref.materials.size)
+    }
+    @Test fun historicalSocketConflictCannotProduceDirectRoute() {
+        for (pin in listOf(1,2,5,6)) {
+            val row=ref.lookup("X11.15",pin)!!
+            assertNull(row.destination)
+            assertNull(row.historicalLoadA)
+            assertTrue(row.function.contains("конфликт"))
+        }
+        for (pin in listOf(1,4,10,13)) assertNull(ref.lookup("A7 X25",pin)?.destination)
+        assertTrue(ref.lookup("A7 X20",5)!!.function.contains("Конфликт"))
+        assertNull(ref.lookup("A7 X20",5)?.destination)
+    }
+    @Test fun independentPowerBranchesAndConnectorGroups() {
+        assertEquals("F29 10 A",ref.lookup("A7 X17",7)?.fuse)
+        assertEquals("F19 15 A",ref.lookup("A7 X17",12)?.fuse)
+        assertEquals("F11 15 A",ref.lookup("A7 X17",14)?.fuse)
+        assertEquals("F21 10 A",ref.lookup("A7 X23",9)?.fuse)
+        assertEquals("F7 30 A",ref.lookup("A7 X15",3)?.fuse)
+        assertEquals("F26 30 A",ref.lookup("A7 X16",2)?.fuse)
+        assertEquals("FM",ref.lookup("A7 X24",2)?.destination)
+        assertEquals("HM",ref.lookup("A7 X20",2)?.destination)
+        assertEquals(19,ref.allCards.size)
     }
 }
