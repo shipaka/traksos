@@ -6,6 +6,7 @@ internal object MiniFullRepairCatalog {
     fun truck(family:TruckVendorFamily,spn:Int,fmi:Int,sid:Int?=null):MiniRepairReference? {
         val row=TruckVendorDtcCatalog.lookup(family,spn,fmi,sid)?:return null
         return MiniRepairCatalog.truck(family,spn,fmi,sid)
+            ?:MiniChassisRepair.lookup(row)
             ?:MiniRepairOrientation.reference(family.title+". "+family.scope,
                 row.description.substringBefore(":"),row.description,family.source)
     }
