@@ -1,0 +1,956 @@
+{
+  "schema": "research-vehicle-configuration-index-v1",
+  "status": "research_only_not_importable",
+  "publish": false,
+  "base": "e0451d94b2866a569f25322a8bf79d7896fd1479",
+  "sources": [
+    {
+      "id": "elf35",
+      "url": "https://isuzu.dakar-auto.ru/lineup/elf35.html",
+      "kind": "Russian_dealer_HTML",
+      "review": "text inspected",
+      "retrieved": "2026-12-07"
+    },
+    {
+      "id": "elf55",
+      "url": "https://isuzu.dakar-auto.ru/lineup/elf55.html",
+      "kind": "Russian_dealer_HTML",
+      "review": "text inspected",
+      "retrieved": "2026-12-07"
+    },
+    {
+      "id": "elf75",
+      "url": "https://isuzu.dakar-auto.ru/lineup/elf75.html",
+      "kind": "Russian_dealer_HTML",
+      "review": "text inspected",
+      "retrieved": "2026-12-07"
+    },
+    {
+      "id": "elf95",
+      "url": "https://isuzu.dakar-auto.ru/lineup/elf95.html",
+      "kind": "Russian_dealer_HTML",
+      "review": "text inspected",
+      "retrieved": "2026-12-07"
+    },
+    {
+      "id": "fsr",
+      "url": "https://isuzu.dakar-auto.ru/lineup/forward12.html",
+      "kind": "Russian_dealer_HTML",
+      "review": "text inspected",
+      "retrieved": "2026-12-07"
+    },
+    {
+      "id": "fvr",
+      "url": "https://isuzu.dakar-auto.ru/lineup/forward18.html",
+      "kind": "Russian_dealer_HTML",
+      "review": "text inspected",
+      "retrieved": "2026-12-07"
+    },
+    {
+      "id": "spb",
+      "url": "https://www.isuzu-petersburg.ru/elf",
+      "kind": "Russian_dealer_HTML",
+      "review": "text inspected",
+      "retrieved": "2026-12-07"
+    },
+    {
+      "id": "historic",
+      "url": "https://reis.zr.ru/article/avtobaza/ekspluatatsiya/malotonnazhnye_gruzoviki_isuzu_elf_/",
+      "kind": "trade_press_2015",
+      "review": "text inspected",
+      "retrieved": "2026-12-07"
+    },
+    {
+      "id": "fsr2",
+      "url": "https://www.isuzu-petersburg.ru/euro-5/forward12-euro5/tech-harakteristiki-forward-12-euro5",
+      "kind": "Russian_dealer_HTML",
+      "review": "text inspected",
+      "retrieved": "2026-12-07"
+    },
+    {
+      "id": "fvr2",
+      "url": "https://www.isuzu-petersburg.ru/euro-5/forward18-euro5/tech-harakteristiki-forward18-euro5",
+      "kind": "Russian_dealer_HTML",
+      "review": "text inspected",
+      "retrieved": "2026-12-07"
+    },
+    {
+      "id": "production",
+      "url": "https://www.isuzu-petersburg.ru/news/v-uljanovske-nachalos-proizvodstvo-gruzovyh-avtomobilej-isuzu-forward-f-serii",
+      "kind": "Russian_dealer_HTML",
+      "review": "text inspected",
+      "retrieved": "2026-12-07"
+    }
+  ],
+  "counts": {
+    "configurations": 36,
+    "exact_certification_rows": 29,
+    "family_and_historical_rows": 7,
+    "profiles": 9,
+    "conflicts": 6,
+    "triage_cards": 10,
+    "sources": 11
+  },
+  "profiles": [
+    {
+      "id": "4jj1_e5ld_2wd",
+      "engine": "4JJ1E5LD",
+      "family": "4JJ1",
+      "fuel": "diesel",
+      "emissions": "Euro 5",
+      "aftertreatment_catalog": "EGR+POC",
+      "gearbox": "MYY5M",
+      "brake": "hydraulic ESC/ABS/ASR",
+      "drive": "4x2",
+      "wheel_brakes": "disc/disc",
+      "source_ids": [
+        "elf35",
+        "elf55"
+      ],
+      "ecu_part": null,
+      "protocol": null,
+      "publish": false,
+      "fitment_status": "catalog_evidence_only"
+    },
+    {
+      "id": "4jj1_e5ld_4wd",
+      "engine": "4JJ1E5LD",
+      "family": "4JJ1",
+      "fuel": "diesel",
+      "emissions": "Euro 5",
+      "aftertreatment_catalog": "EGR+POC",
+      "gearbox": "MYY5M",
+      "brake": "hydraulic ABS",
+      "drive": "4x4",
+      "wheel_brakes": "disc/drum",
+      "source_ids": [
+        "elf35",
+        "elf55"
+      ],
+      "ecu_part": null,
+      "protocol": null,
+      "publish": false,
+      "fitment_status": "catalog_evidence_only"
+    },
+    {
+      "id": "4hk1_e5nc_2wd",
+      "engine": "4HK1E5NC",
+      "family": "4HK1",
+      "fuel": "diesel",
+      "emissions": "Euro 5",
+      "aftertreatment_catalog": "EGR+DOC",
+      "gearbox": "MYY6S",
+      "brake": "hydraulic ESC/ABS/ASR",
+      "drive": "4x2",
+      "wheel_brakes": "disc/disc",
+      "source_ids": [
+        "elf75"
+      ],
+      "ecu_part": null,
+      "protocol": null,
+      "publish": false,
+      "fitment_status": "catalog_evidence_only"
+    },
+    {
+      "id": "4hk1_e5nc_4wd",
+      "engine": "4HK1E5NC",
+      "family": "4HK1",
+      "fuel": "diesel",
+      "emissions": "Euro 5",
+      "aftertreatment_catalog": "EGR+DOC",
+      "gearbox": "MYY5T",
+      "brake": "hydraulic ABS",
+      "drive": "4x4",
+      "wheel_brakes": "drum/drum",
+      "source_ids": [
+        "elf75"
+      ],
+      "ecu_part": null,
+      "protocol": null,
+      "publish": false,
+      "fitment_status": "catalog_evidence_only"
+    },
+    {
+      "id": "4hk1_e5cc",
+      "engine": "4HK1E5CC",
+      "family": "4HK1",
+      "fuel": "diesel",
+      "emissions": "Euro 5",
+      "aftertreatment_catalog": null,
+      "gearbox": "MZZ6F",
+      "brake": "pneumatic ESC/ABS/ASR",
+      "drive": "4x2",
+      "wheel_brakes": "drum/drum",
+      "source_ids": [
+        "elf95"
+      ],
+      "ecu_part": null,
+      "protocol": null,
+      "publish": false,
+      "fitment_status": "catalog_evidence_only"
+    },
+    {
+      "id": "6hk1_e5nc",
+      "engine": "6HK1E5NC",
+      "family": "6HK1",
+      "fuel": "diesel",
+      "emissions": "Euro 5",
+      "aftertreatment_catalog": null,
+      "gearbox": "MZW6P",
+      "brake": "pneumatic ESC/ABS/ASR",
+      "drive": "4x2",
+      "wheel_brakes": "drum/drum",
+      "source_ids": [
+        "fsr",
+        "fsr2"
+      ],
+      "ecu_part": null,
+      "protocol": null,
+      "publish": false,
+      "fitment_status": "catalog_evidence_only"
+    },
+    {
+      "id": "6hk1_e5cc",
+      "engine": "6HK1E5CC",
+      "family": "6HK1",
+      "fuel": "diesel",
+      "emissions": "Euro 5",
+      "aftertreatment_catalog": null,
+      "gearbox": "ZF 9S1110",
+      "brake": "pneumatic ESC/ABS/ASR",
+      "drive": "4x2",
+      "wheel_brakes": "drum/drum",
+      "source_ids": [
+        "fvr",
+        "fvr2"
+      ],
+      "ecu_part": null,
+      "protocol": null,
+      "publish": false,
+      "fitment_status": "catalog_evidence_only"
+    },
+    {
+      "id": "4hv1_cng",
+      "engine": "4HV1",
+      "family": "4HV1",
+      "fuel": "CNG",
+      "emissions": null,
+      "aftertreatment_catalog": null,
+      "gearbox": null,
+      "brake": null,
+      "drive": "4x2",
+      "source_ids": [
+        "spb"
+      ],
+      "ecu_part": null,
+      "protocol": null,
+      "publish": false,
+      "fitment_status": "catalog_evidence_only"
+    },
+    {
+      "id": "4jj1_tc_legacy",
+      "engine": "4JJ1-TC",
+      "family": "4JJ1",
+      "fuel": "diesel",
+      "emissions": "Euro 4 per 2015 article, earlier variants not established",
+      "aftertreatment_catalog": "EGR; article reports no DPF or urea",
+      "gearbox": "MYY5M",
+      "brake": "hydraulic",
+      "drive": "4x2",
+      "source_ids": [
+        "historic"
+      ],
+      "ecu_part": null,
+      "protocol": null,
+      "publish": false,
+      "fitment_status": "catalog_evidence_only"
+    }
+  ],
+  "records": [
+    {
+      "id": "ru-isuzu:elf35:NMR85E:ELF-3.5-SHORT",
+      "chassis": "NMR85E",
+      "commercial": "ELF 3.5 SHORT",
+      "profile_id": "4jj1_e5ld_2wd",
+      "source_id": "elf35",
+      "market": "RU",
+      "model_year": null,
+      "publish": false,
+      "ecu_verified": false,
+      "wheelbase_mm": 2475,
+      "gross_mass_kg": 3500,
+      "declared_commercial_mass_kg": 3500,
+      "mass_hold": null
+    },
+    {
+      "id": "ru-isuzu:elf35:NMR85H:ELF-3.5-LONG",
+      "chassis": "NMR85H",
+      "commercial": "ELF 3.5 LONG",
+      "profile_id": "4jj1_e5ld_2wd",
+      "source_id": "elf35",
+      "market": "RU",
+      "model_year": null,
+      "publish": false,
+      "ecu_verified": false,
+      "wheelbase_mm": 3345,
+      "gross_mass_kg": 3500,
+      "declared_commercial_mass_kg": 3500,
+      "mass_hold": null
+    },
+    {
+      "id": "ru-isuzu:elf35:NMS85E:ELF-3.5-SHORT-4x4",
+      "chassis": "NMS85E",
+      "commercial": "ELF 3.5 SHORT 4x4",
+      "profile_id": "4jj1_e5ld_4wd",
+      "source_id": "elf35",
+      "market": "RU",
+      "model_year": null,
+      "publish": false,
+      "ecu_verified": false,
+      "wheelbase_mm": 2490,
+      "gross_mass_kg": 3500,
+      "declared_commercial_mass_kg": 3500,
+      "mass_hold": null
+    },
+    {
+      "id": "ru-isuzu:elf35:NMS85H:ELF-3.5-LONG-4x4",
+      "chassis": "NMS85H",
+      "commercial": "ELF 3.5 LONG 4x4",
+      "profile_id": "4jj1_e5ld_4wd",
+      "source_id": "elf35",
+      "market": "RU",
+      "model_year": null,
+      "publish": false,
+      "ecu_verified": false,
+      "wheelbase_mm": 3360,
+      "gross_mass_kg": 3500,
+      "declared_commercial_mass_kg": 3500,
+      "mass_hold": null
+    },
+    {
+      "id": "ru-isuzu:elf55:NMR85E:ELF-5.5-SHORT",
+      "chassis": "NMR85E",
+      "commercial": "ELF 5.5 SHORT",
+      "profile_id": "4jj1_e5ld_2wd",
+      "source_id": "elf55",
+      "market": "RU",
+      "model_year": null,
+      "publish": false,
+      "ecu_verified": false,
+      "wheelbase_mm": 2475,
+      "gross_mass_kg": null,
+      "declared_commercial_mass_kg": 5500,
+      "mass_hold": "dealer 5.5 page contradictory: mass row 3500; use vehicle documents; SPB overview 5500"
+    },
+    {
+      "id": "ru-isuzu:elf55:NMR85H:ELF-5.5-LONG",
+      "chassis": "NMR85H",
+      "commercial": "ELF 5.5 LONG",
+      "profile_id": "4jj1_e5ld_2wd",
+      "source_id": "elf55",
+      "market": "RU",
+      "model_year": null,
+      "publish": false,
+      "ecu_verified": false,
+      "wheelbase_mm": 3345,
+      "gross_mass_kg": null,
+      "declared_commercial_mass_kg": 5500,
+      "mass_hold": "dealer 5.5 page contradictory: mass row 3500; use vehicle documents; SPB overview 5500"
+    },
+    {
+      "id": "ru-isuzu:elf55:NMS85E:ELF-5.5-SHORT-4x4",
+      "chassis": "NMS85E",
+      "commercial": "ELF 5.5 SHORT 4x4",
+      "profile_id": "4jj1_e5ld_4wd",
+      "source_id": "elf55",
+      "market": "RU",
+      "model_year": null,
+      "publish": false,
+      "ecu_verified": false,
+      "wheelbase_mm": 2490,
+      "gross_mass_kg": null,
+      "declared_commercial_mass_kg": 5500,
+      "mass_hold": "dealer 5.5 page contradictory: mass row 3500; use vehicle documents; SPB overview 5500"
+    },
+    {
+      "id": "ru-isuzu:elf55:NMS85H:ELF-5.5-LONG-4x4",
+      "chassis": "NMS85H",
+      "commercial": "ELF 5.5 LONG 4x4",
+      "profile_id": "4jj1_e5ld_4wd",
+      "source_id": "elf55",
+      "market": "RU",
+      "model_year": null,
+      "publish": false,
+      "ecu_verified": false,
+      "wheelbase_mm": 3360,
+      "gross_mass_kg": null,
+      "declared_commercial_mass_kg": 5500,
+      "mass_hold": "dealer 5.5 page contradictory: mass row 3500; use vehicle documents; SPB overview 5500"
+    },
+    {
+      "id": "ru-isuzu:elf75:NPR75L-H:ELF-7.5-SHORT",
+      "chassis": "NPR75L-H",
+      "commercial": "ELF 7.5 SHORT",
+      "profile_id": "4hk1_e5nc_2wd",
+      "source_id": "elf75",
+      "market": "RU",
+      "model_year": null,
+      "publish": false,
+      "ecu_verified": false,
+      "wheelbase_mm": 3365,
+      "gross_mass_kg": 7500
+    },
+    {
+      "id": "ru-isuzu:elf75:NPR75L-K:ELF-7.5-NORMAL",
+      "chassis": "NPR75L-K",
+      "commercial": "ELF 7.5 NORMAL",
+      "profile_id": "4hk1_e5nc_2wd",
+      "source_id": "elf75",
+      "market": "RU",
+      "model_year": null,
+      "publish": false,
+      "ecu_verified": false,
+      "wheelbase_mm": 3815,
+      "gross_mass_kg": 7500
+    },
+    {
+      "id": "ru-isuzu:elf75:NPR75L-L:ELF-7.5-LONG",
+      "chassis": "NPR75L-L",
+      "commercial": "ELF 7.5 LONG",
+      "profile_id": "4hk1_e5nc_2wd",
+      "source_id": "elf75",
+      "market": "RU",
+      "model_year": null,
+      "publish": false,
+      "ecu_verified": false,
+      "wheelbase_mm": 4175,
+      "gross_mass_kg": 7500
+    },
+    {
+      "id": "ru-isuzu:elf75:NPR75L-M:ELF-7.5-EXTRALONG",
+      "chassis": "NPR75L-M",
+      "commercial": "ELF 7.5 EXTRALONG",
+      "profile_id": "4hk1_e5nc_2wd",
+      "source_id": "elf75",
+      "market": "RU",
+      "model_year": null,
+      "publish": false,
+      "ecu_verified": false,
+      "wheelbase_mm": 4475,
+      "gross_mass_kg": 7500
+    },
+    {
+      "id": "ru-isuzu:elf75:NPS75L-H:ELF-7.5-SHORT-4x4",
+      "chassis": "NPS75L-H",
+      "commercial": "ELF 7.5 SHORT 4x4",
+      "profile_id": "4hk1_e5nc_4wd",
+      "source_id": "elf75",
+      "market": "RU",
+      "model_year": null,
+      "publish": false,
+      "ecu_verified": false,
+      "wheelbase_mm": 3395,
+      "gross_mass_kg": 7500
+    },
+    {
+      "id": "ru-isuzu:elf75:NPS75L-K:ELF-7.5-NORMAL-4x4",
+      "chassis": "NPS75L-K",
+      "commercial": "ELF 7.5 NORMAL 4x4",
+      "profile_id": "4hk1_e5nc_4wd",
+      "source_id": "elf75",
+      "market": "RU",
+      "model_year": null,
+      "publish": false,
+      "ecu_verified": false,
+      "wheelbase_mm": 3845,
+      "gross_mass_kg": 7500
+    },
+    {
+      "id": "ru-isuzu:elf95:NQR90L-H:ELF-9.5-SHORT",
+      "chassis": "NQR90L-H",
+      "commercial": "ELF 9.5 SHORT",
+      "profile_id": "4hk1_e5cc",
+      "source_id": "elf95",
+      "market": "RU",
+      "model_year": null,
+      "publish": false,
+      "ecu_verified": false,
+      "wheelbase_mm": 3365,
+      "gross_mass_kg": 9500
+    },
+    {
+      "id": "ru-isuzu:elf95:NQR90L-K:ELF-9.5-NORMAL",
+      "chassis": "NQR90L-K",
+      "commercial": "ELF 9.5 NORMAL",
+      "profile_id": "4hk1_e5cc",
+      "source_id": "elf95",
+      "market": "RU",
+      "model_year": null,
+      "publish": false,
+      "ecu_verified": false,
+      "wheelbase_mm": 3815,
+      "gross_mass_kg": 9500
+    },
+    {
+      "id": "ru-isuzu:elf95:NQR90L-L:ELF-9.5-LONG",
+      "chassis": "NQR90L-L",
+      "commercial": "ELF 9.5 LONG",
+      "profile_id": "4hk1_e5cc",
+      "source_id": "elf95",
+      "market": "RU",
+      "model_year": null,
+      "publish": false,
+      "ecu_verified": false,
+      "wheelbase_mm": 4175,
+      "gross_mass_kg": 9500
+    },
+    {
+      "id": "ru-isuzu:elf95:NQR90L-M:ELF-9.5-EXTRALONG",
+      "chassis": "NQR90L-M",
+      "commercial": "ELF 9.5 EXTRALONG",
+      "profile_id": "4hk1_e5cc",
+      "source_id": "elf95",
+      "market": "RU",
+      "model_year": null,
+      "publish": false,
+      "ecu_verified": false,
+      "wheelbase_mm": 4475,
+      "gross_mass_kg": 9500
+    },
+    {
+      "id": "ru-isuzu:fsr:FSR34UL-LCUN:FORWARD-12.0-NORMAL",
+      "chassis": "FSR34UL-LCUN",
+      "commercial": "FORWARD 12.0 NORMAL",
+      "profile_id": "6hk1_e5nc",
+      "source_id": "fsr",
+      "market": "RU",
+      "model_year": null,
+      "publish": false,
+      "ecu_verified": false,
+      "wheelbase_mm": 4360,
+      "gross_mass_kg": 12000,
+      "rear_elc": false,
+      "secondary_source": "fsr2"
+    },
+    {
+      "id": "ru-isuzu:fsr:FSR34UL-NCUN:FORWARD-12.0-LONG",
+      "chassis": "FSR34UL-NCUN",
+      "commercial": "FORWARD 12.0 LONG",
+      "profile_id": "6hk1_e5nc",
+      "source_id": "fsr",
+      "market": "RU",
+      "model_year": null,
+      "publish": false,
+      "ecu_verified": false,
+      "wheelbase_mm": 4860,
+      "gross_mass_kg": 12000,
+      "rear_elc": false,
+      "secondary_source": "fsr2"
+    },
+    {
+      "id": "ru-isuzu:fsr:FSR34VL-NCUN:FORWARD-12.0-LONG-AIR-SUSP",
+      "chassis": "FSR34VL-NCUN",
+      "commercial": "FORWARD 12.0 LONG AIR SUSP",
+      "profile_id": "6hk1_e5nc",
+      "source_id": "fsr",
+      "market": "RU",
+      "model_year": null,
+      "publish": false,
+      "ecu_verified": false,
+      "wheelbase_mm": 4860,
+      "gross_mass_kg": 12000,
+      "rear_elc": true,
+      "secondary_source": "fsr2"
+    },
+    {
+      "id": "ru-isuzu:fsr:FSR34UL-PCUN:FORWARD-12.0-EXTRALONG",
+      "chassis": "FSR34UL-PCUN",
+      "commercial": "FORWARD 12.0 EXTRALONG",
+      "profile_id": "6hk1_e5nc",
+      "source_id": "fsr",
+      "market": "RU",
+      "model_year": null,
+      "publish": false,
+      "ecu_verified": false,
+      "wheelbase_mm": 5160,
+      "gross_mass_kg": 12000,
+      "rear_elc": false,
+      "secondary_source": "fsr2"
+    },
+    {
+      "id": "ru-isuzu:fsr:FSR34VL-PCUN:FORWARD-12.0-EXTRALONG-AIR-SUSP",
+      "chassis": "FSR34VL-PCUN",
+      "commercial": "FORWARD 12.0 EXTRALONG AIR SUSP",
+      "profile_id": "6hk1_e5nc",
+      "source_id": "fsr",
+      "market": "RU",
+      "model_year": null,
+      "publish": false,
+      "ecu_verified": false,
+      "wheelbase_mm": 5160,
+      "gross_mass_kg": 12000,
+      "rear_elc": true,
+      "secondary_source": "fsr2"
+    },
+    {
+      "id": "ru-isuzu:fvr:FVR34UL-MDUC:FORWARD-18.0-NORMAL",
+      "chassis": "FVR34UL-MDUC",
+      "commercial": "FORWARD 18.0 NORMAL",
+      "profile_id": "6hk1_e5cc",
+      "source_id": "fvr",
+      "market": "RU",
+      "model_year": null,
+      "publish": false,
+      "ecu_verified": false,
+      "wheelbase_mm": 4650,
+      "gross_mass_kg": 18000,
+      "rear_elc": false,
+      "secondary_source": "fvr2"
+    },
+    {
+      "id": "ru-isuzu:fvr:FVR34VL-MDUC:FORWARD-18.0-NORMAL-AIR-SUSP",
+      "chassis": "FVR34VL-MDUC",
+      "commercial": "FORWARD 18.0 NORMAL AIR SUSP",
+      "profile_id": "6hk1_e5cc",
+      "source_id": "fvr",
+      "market": "RU",
+      "model_year": null,
+      "publish": false,
+      "ecu_verified": false,
+      "wheelbase_mm": 4650,
+      "gross_mass_kg": 18000,
+      "rear_elc": true,
+      "secondary_source": "fvr2"
+    },
+    {
+      "id": "ru-isuzu:fvr:FVR34UL-QDUC:FORWARD-18.0-LONG",
+      "chassis": "FVR34UL-QDUC",
+      "commercial": "FORWARD 18.0 LONG",
+      "profile_id": "6hk1_e5cc",
+      "source_id": "fvr",
+      "market": "RU",
+      "model_year": null,
+      "publish": false,
+      "ecu_verified": false,
+      "wheelbase_mm": 5550,
+      "gross_mass_kg": 18000,
+      "rear_elc": false,
+      "secondary_source": "fvr2"
+    },
+    {
+      "id": "ru-isuzu:fvr:FVR34VL-QDUC:FORWARD-18.0-LONG-AIR-SUSP",
+      "chassis": "FVR34VL-QDUC",
+      "commercial": "FORWARD 18.0 LONG AIR SUSP",
+      "profile_id": "6hk1_e5cc",
+      "source_id": "fvr",
+      "market": "RU",
+      "model_year": null,
+      "publish": false,
+      "ecu_verified": false,
+      "wheelbase_mm": 5550,
+      "gross_mass_kg": 18000,
+      "rear_elc": true,
+      "secondary_source": "fvr2"
+    },
+    {
+      "id": "ru-isuzu:fvr:FVR34UL-SDUC:FORWARD-18.0-EXTRALONG",
+      "chassis": "FVR34UL-SDUC",
+      "commercial": "FORWARD 18.0 EXTRALONG",
+      "profile_id": "6hk1_e5cc",
+      "source_id": "fvr",
+      "market": "RU",
+      "model_year": null,
+      "publish": false,
+      "ecu_verified": false,
+      "wheelbase_mm": 6050,
+      "gross_mass_kg": 18000,
+      "rear_elc": false,
+      "secondary_source": "fvr2"
+    },
+    {
+      "id": "ru-isuzu:fvr:FVR34VL-SDUC:FORWARD-18.0-EXTRALONG-AIR-SUSP",
+      "chassis": "FVR34VL-SDUC",
+      "commercial": "FORWARD 18.0 EXTRALONG AIR SUSP",
+      "profile_id": "6hk1_e5cc",
+      "source_id": "fvr",
+      "market": "RU",
+      "model_year": null,
+      "publish": false,
+      "ecu_verified": false,
+      "wheelbase_mm": 6050,
+      "gross_mass_kg": 18000,
+      "rear_elc": true,
+      "secondary_source": "fvr2"
+    },
+    {
+      "id": "ru-isuzu:spb:NPR82:ELF-8.0-CNG",
+      "chassis": "NPR82",
+      "commercial": "ELF 8.0 CNG",
+      "profile_id": "4hv1_cng",
+      "source_id": "spb",
+      "market": "RU",
+      "model_year": null,
+      "publish": false,
+      "ecu_verified": false,
+      "gross_mass_kg": 8000,
+      "scope": "family only",
+      "engine_power_hp": 130,
+      "displacement_l": 4.6
+    },
+    {
+      "id": "ru-isuzu:spb:NPR75:ELF-8.0",
+      "chassis": "NPR75",
+      "commercial": "ELF 8.0",
+      "profile_id": null,
+      "source_id": "spb",
+      "market": "RU",
+      "model_year": null,
+      "publish": false,
+      "ecu_verified": false,
+      "gross_mass_kg": 8000,
+      "scope": "family only",
+      "engine_family": "4HK1",
+      "engine_power_hp": 155,
+      "drive": "4x2",
+      "gearbox_options": "manual or automatic 6-speed; exact type unknown"
+    },
+    {
+      "id": "ru-isuzu:spb:NPS75:ELF-8.0-4x4",
+      "chassis": "NPS75",
+      "commercial": "ELF 8.0 4x4",
+      "profile_id": null,
+      "source_id": "spb",
+      "market": "RU",
+      "model_year": null,
+      "publish": false,
+      "ecu_verified": false,
+      "gross_mass_kg": 8000,
+      "scope": "family only",
+      "engine_family": "4HK1",
+      "engine_power_hp": 155,
+      "drive": "4x4"
+    },
+    {
+      "id": "ru-isuzu:historic:NLR85A:ELF-historic",
+      "chassis": "NLR85A",
+      "commercial": "ELF historic",
+      "profile_id": "4jj1_tc_legacy",
+      "source_id": "historic",
+      "market": "RU",
+      "model_year": null,
+      "publish": false,
+      "ecu_verified": false,
+      "scope": "historical family",
+      "wheelbase_mm": 2490,
+      "market_observation": "discontinued early 2015 per article"
+    },
+    {
+      "id": "ru-isuzu:historic:NMR85:ELF-historic",
+      "chassis": "NMR85",
+      "commercial": "ELF historic",
+      "profile_id": "4jj1_tc_legacy",
+      "source_id": "historic",
+      "market": "RU",
+      "model_year": null,
+      "publish": false,
+      "ecu_verified": false,
+      "scope": "historical family",
+      "market_observation": "production from late 2008 per article"
+    },
+    {
+      "id": "ru-isuzu:historic:NQR71:ELF-historic",
+      "chassis": "NQR71",
+      "commercial": "ELF historic",
+      "profile_id": null,
+      "source_id": "historic",
+      "market": "RU",
+      "model_year": null,
+      "publish": false,
+      "ecu_verified": false,
+      "scope": "historical family",
+      "market_observation": "Russian assembly from 2006; engine/ECU not established"
+    },
+    {
+      "id": "ru-isuzu:historic:NKR55E:ELF-historic",
+      "chassis": "NKR55E",
+      "commercial": "ELF historic",
+      "profile_id": null,
+      "source_id": "historic",
+      "market": "RU",
+      "model_year": null,
+      "publish": false,
+      "ecu_verified": false,
+      "scope": "historical family",
+      "market_observation": "Russian assembly 2007; engine/ECU not established"
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "mass55",
+      "sources": [
+        "elf55",
+        "spb"
+      ],
+      "reason": "5.5 t commercial label but 3500 kg mass field on Dakar page. Actual certified mass from registration/approval, never infer from chassis code."
+    },
+    {
+      "id": "mass75_80",
+      "sources": [
+        "elf75",
+        "spb"
+      ],
+      "reason": "NPR75/NPS75 listed at 7.5 t and 8.0 t in separate dealer editions; no automatic equivalence of powertrain configuration."
+    },
+    {
+      "id": "fvr_power",
+      "sources": [
+        "fvr",
+        "production"
+      ],
+      "reason": "FVR34 260 hp in Euro5 specification versus 280 hp launch article; distinct historical scope."
+    },
+    {
+      "id": "e4_vs_e5",
+      "sources": [
+        "historic",
+        "elf35"
+      ],
+      "reason": "Early 4JJ1-TC E4 versus 4JJ1E5LD E5. Same family not same ECU or emissions devices."
+    },
+    {
+      "id": "auto_vs_manual",
+      "sources": [
+        "elf35",
+        "spb"
+      ],
+      "reason": "Dealer detailed MYY5M manual versus overview also lists automatic; no TCM automatic assignment by NMR85."
+    },
+    {
+      "id": "poc_doc_dpd",
+      "sources": [
+        "elf35",
+        "elf75"
+      ],
+      "reason": "POC and DOC not proof of DPD/DPF or SCR. Confirm equipment and controller before showing regeneration or SCR codes."
+    }
+  ],
+  "routes": [
+    {
+      "id": "engine_ident",
+      "label": "Идентификация двигателя и ЭБУ",
+      "applies": "all",
+      "check": "Считать VIN и маркировку ЭБУ штатным способом, записать номер блока, ПО, экологический класс и тип топлива. Не назначать протокол из названия модели.",
+      "publish": false,
+      "editorial": true
+    },
+    {
+      "id": "hyd_abs",
+      "label": "Гидравлические ABS/ESC",
+      "applies": "hydraulic",
+      "check": "При тормозной неисправности не выполнять дорожный тест. Установить маркировку ABS, считать коды и проверить проводку и питание по схеме блока.",
+      "publish": false,
+      "editorial": true
+    },
+    {
+      "id": "air_abs",
+      "label": "Пневматические ABS/ESC",
+      "applies": "pneumatic",
+      "check": "При низком давлении воздуха остановить эксплуатацию. Проверить состояние системы по руководству, установить производителя ЭБУ; не применять нормы гидравлического ABS.",
+      "publish": false,
+      "editorial": true
+    },
+    {
+      "id": "elc",
+      "label": "Пневмоподвеска ELC",
+      "applies": "rear_elc=true",
+      "check": "Зафиксировать автомобиль, не находиться под неподдерживаемой рамой. Считать состояние ELC, проверить датчик высоты и магистрали без калибровки и активного управления.",
+      "publish": false,
+      "editorial": true
+    },
+    {
+      "id": "cng",
+      "label": "Газовый 4HV1",
+      "applies": "4hv1_cng",
+      "check": "При запахе газа прекратить эксплуатацию, исключить источники воспламенения и обратиться к специалисту. Не использовать дизельные карты Common Rail и не вскрывать газовое оборудование.",
+      "publish": false,
+      "editorial": true
+    },
+    {
+      "id": "transmission",
+      "label": "Трансмиссия",
+      "applies": "all",
+      "check": "Сверить табличку КПП, наличие электронного блока и фактическую комплектацию. Механическая КПП не доказывает наличие TCM; Smoother/Aisin не выбирать без идентификации.",
+      "publish": false,
+      "editorial": true
+    },
+    {
+      "id": "emission",
+      "label": "Очистка выхлопа",
+      "applies": "diesel",
+      "check": "Проверить установленное оборудование POC/DOC/DPD/SCR и маркировку блока; не предлагать прожиг по названию Euro 5.",
+      "publish": false,
+      "editorial": true
+    },
+    {
+      "id": "fourwd",
+      "label": "Подключаемый полный привод",
+      "applies": "4x4",
+      "check": "Установить вариант раздаточной коробки и способ управления; проверять состояние переключателя без включения под нагрузкой.",
+      "publish": false,
+      "editorial": true
+    },
+    {
+      "id": "supply",
+      "label": "Питание",
+      "applies": "all",
+      "check": "Номинальное напряжение стартера/генератора не равно напряжению вывода ЭБУ; подтвердить по схеме и измерить штатным методом.",
+      "publish": false,
+      "editorial": true
+    },
+    {
+      "id": "legacy",
+      "label": "Ранние и импортные шасси",
+      "applies": "historical family",
+      "check": "Сверить номер шасси, WMI, двигатель и установленную систему. Российское торговое имя и импортный японский код не доказывают совместимость.",
+      "publish": false,
+      "editorial": true
+    }
+  ],
+  "guardrails": {
+    "required_before_dtc_mapping": [
+      "VIN/chassis",
+      "engine suffix",
+      "market/model year",
+      "ECU part and software",
+      "actual fuel and emissions hardware"
+    ],
+    "prior_packs": [
+      {
+        "pr": 691,
+        "status": "4JJ1 document pointers only; POC fitment not confirmed"
+      },
+      {
+        "pr": 693,
+        "status": "2009 sensor references only, exact part match required"
+      },
+      {
+        "pr": 696,
+        "status": "Mexico/NA scope; no direct Russia inference"
+      },
+      {
+        "pr": 689,
+        "status": "historical 2004/GIGA/ABS/TCM scope; no direct Russia inference"
+      },
+      {
+        "pr": 592,
+        "status": "existing catalog candidate, dedup before import"
+      }
+    ],
+    "live_tx": false,
+    "autocom_supported": null
+  },
+  "limitations": [
+    "Dealer catalogue text is not a type approval or a physical ECU identification. Do not treat 36 rows as new models or DTCs.",
+    "No exact model-year or ECU identifiers verified, no runtime, no rights clearance, no claims of physical support. All entries remain publish=false."
+  ]
+}
