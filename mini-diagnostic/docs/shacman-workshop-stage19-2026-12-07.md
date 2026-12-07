@@ -1,0 +1,3 @@
+# SHACMAN stage 19 — mixed-system research references
+
+54 exact identifiers from pages 1–3 of https://nbru.ru/diagnostika/sistemy/prochie-sistemy-i-bloki/. Source explicitly describes mixed systems and uncertain machine translation, not a single controller. Independent short Russian descriptions from the mixed Chinese/Russian labels. All records retain UNKNOWN system classification and exact composite keys; no vehicle fitment, numerical thresholds, pinouts, active commands or universal fuse mapping. Safety checks cover critical ECU power, relay, lighting and climate circuits. EBS dealer pages 12–14 and ECAS page 5 unavailable in this retrieval. Rights to redistribute source data remain unconfirmed. Stage 18 CI in progress; stage 19 separate branch.
