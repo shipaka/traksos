@@ -63,6 +63,9 @@ internal object MiniFullRepairCatalog {
         MercedesAgsGe1Reference.card(edition,options,code)
     fun mercedesAgsGe1Learning(edition:String?,options:Set<String>,message:String):MiniRepairReference? =
         MercedesAgsGe1Reference.learningCard(edition,options,message)
+    // Symptom reference only. Generation and transmission must be explicitly confirmed.
+    fun mercedesPowerShift12(series:Int?,gearbox:String?,options:Set<String>,symptomId:String):MiniRepairReference? =
+        MercedesPowerShift12Reference.repair(series,gearbox,options,symptomId)
     fun displayForTarget(targetId:String,code:String,component:String,condition:String):MiniRepairReference? {
         val matches=ReferenceSelection.forTarget(targetId).filter{edition->
             val row=DisplayReferenceLookup.find(edition,code)
