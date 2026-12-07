@@ -13,7 +13,8 @@ class MazCandidateLookupTest {
     }
 
     @Test fun exactCountsAndDistinctNamespaces() {
-        assertEquals(215, data.rows.count { it.isFault })
+        assertEquals(319, data.rows.count { it.isFault })
+        assertEquals(104, data.rows.count { it.isFault && it.table == MazCandidateTable.YAMZ651_2012 })
         assertEquals(51, data.configurations.size)
         assertEquals(27, data.rows.count { it.isFault && it.table == MazCandidateTable.YAMZ530_B2 })
         assertEquals(119, data.rows.count { it.isFault && it.table == MazCandidateTable.YAMZ650_2009 })
@@ -54,6 +55,10 @@ class MazCandidateLookupTest {
         assertTrue(find(MazCandidateTable.YAMZ650_2009,"P0000")!!.description.contains("EBC1"))
         assertTrue(find(MazCandidateTable.YAMZ650_2009,"P2530")!!.description.contains("Клемма 50"))
         assertNull(find(MazCandidateTable.YAMZ650_2009,"P1621"))
+        assertNull(find(MazCandidateTable.YAMZ651_2012,"P161F"))
+        assertNull(find(MazCandidateTable.YAMZ651_2012,"SPN 171 FMI 3"))
+        assertTrue(find(MazCandidateTable.YAMZ651_2012,"P1018")!!.description.contains("Дозатор ТНВД"))
+        assertTrue(find(MazCandidateTable.YAMZ650_2009,"P1018")!!.description.contains("Фильтр тонкой очистки"))
     }
     @Test fun configurationsAreExactReferencesNotEcuAssignments() {
         val models = MazCandidateLookup.configurationsFor(data,"МАЗ","5440")
