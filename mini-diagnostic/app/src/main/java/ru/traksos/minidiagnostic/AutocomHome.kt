@@ -413,6 +413,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     var developerOpen by remember { mutableStateOf(false) }
     var referencePage by remember { mutableStateOf<MiniReferencePage?>(null) }
     var advanced by remember { mutableStateOf(false) }
+    var knowledgeExpanded by rememberSaveable { mutableStateOf(false) }
     var tab by rememberSaveable { mutableStateOf(MiniMobileTab.HOME) }
     var diagnosticArea by rememberSaveable { mutableStateOf(MiniDiagnosticArea.GENERAL) }
     var vehicleAlias by rememberSaveable { mutableStateOf("") }
@@ -752,15 +753,18 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             Text("Технические данные сохраняются в журнале и доступны для экспорта в истории.")
             if(adapterKind==MiniAdapterKind.AUTOCOM && selected!=null){
                 Text("Bluetooth-соединение не зависит от выбора автомобиля. Команды ЭБУ не отправляются.")
-                if(sppOpened && !busy) OutlinedButton(onClick={disconnectLink()},modifier=Modifier.fillMaxWidth()){Text("Отключить адаптер")}
-                OutlinedButton(onClick={connectionDetails=false;runProbe("link")},enabled=!busy && !sppOpened && bluetoothHealth==MiniBluetoothHealth.READY && !journalExporting,modifier=Modifier.fillMaxWidth()){Text("Повторить связь здесь")}
+                if(sppOpened && !busy) OutlinedButton(onClick={disconnectLink()},
+                    enabled=miniSettingsCanNavigate(busy,parameterRecording,journalExporting),
+                    modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text("Отключить адаптер")}
+                if(parameterRecording||journalExporting)Text("Завершите запись или сохранение файла перед изменением соединения.",style=MaterialTheme.typography.bodySmall)
+                OutlinedButton(onClick={connectionDetails=false;runProbe("link")},enabled=miniSettingsCanNavigate(busy,parameterRecording,journalExporting) && !sppOpened && bluetoothHealth==MiniBluetoothHealth.READY,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text("Повторить связь здесь")}
                 if(reconnect.dueMs!=null || (busy && reconnect.attempt>0)){
                     TextButton(onClick={if(busy)cancelProbe() else { reconnect=MiniReconnectPolicy(); MiniSppSessionOwner.stop(context,"CANCELLED") }}){Text("Отменить переподключение")}
                 }
             }
         }},
         confirmButton={TextButton(onClick={connectionDetails=false;demo=false;tab=MiniMobileTab.DIAGNOSTICS;step=MiniMobileStep.ADAPTER},
-            enabled=!busy && !parameterRecording && benchState.phase!=MiniBenchPhase.RUNNING){Text("К подключению")}},
+            enabled=miniSettingsCanNavigate(busy,parameterRecording,journalExporting) && benchState.phase!=MiniBenchPhase.RUNNING){Text("К подключению")}},
         dismissButton={TextButton(onClick={connectionDetails=false}){Text("Закрыть")}})
     if(journalClearConfirm) AlertDialog(onDismissRequest={journalClearConfirm=false},title={MiniConnectionDialogTitle("Удалить журнал Autocom?")},text={Text("Все локальные записи будут удалены. Сначала сохраните файл, если он ещё нужен.")},confirmButton={TextButton(onClick={journalClearConfirm=false; journalExporting=true; reconnect=MiniReconnectPolicy()
         journalScope.launch {
@@ -1029,20 +1033,23 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         }
         if(tab==MiniMobileTab.SETTINGS){
         Text("Настройки",style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
-        Text("Учётная запись",style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.SemiBold)
-        OutlinedButton(onClick={miniAccountOpen=true},enabled=!busy,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text(if(accountLinked||founderActive)"Личный кабинет" else "Войти в личный кабинет")}
-        Text("Журнал и отчёты",style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.SemiBold)
-        OutlinedButton(onClick={tab=MiniMobileTab.HISTORY},enabled=!busy&&!parameterRecording,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text("Перейти к журналу")}
-        HorizontalDivider()
-        Text("Подключение",style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.SemiBold)
-        OutlinedCard(onClick={tab=MiniMobileTab.DIAGNOSTICS;step=MiniMobileStep.ADAPTER},enabled=!busy,modifier=Modifier.fillMaxWidth()){
-            MiniIllustratedTile("SETTINGS","Адаптер и Bluetooth",compact=true)
+        val settingsEnabled=miniSettingsCanNavigate(busy,parameterRecording,journalExporting)
+        MiniSettingsHeading("Учётная запись")
+        MiniSettingsAction("Личный кабинет",
+            if(founderActive)"Доступ владельца · личная история отдельно" else if(accountLinked)"Кабинет подключён" else "Вход по ключу подписки",
+            settingsEnabled){miniAccountOpen=true}
+        MiniSettingsAction("Журнал и отчёты","История, сохранение и отправка",settingsEnabled){tab=MiniMobileTab.HISTORY}
+        MiniSettingsHeading("Подключение")
+        MiniSettingsAction("Адаптер и Bluetooth",connectionUi.clientView().link,settingsEnabled){
+            tab=MiniMobileTab.DIAGNOSTICS;step=MiniMobileStep.ADAPTER
         }
         if(adapterKind==MiniAdapterKind.AUTOCOM){
-        TextButton(onClick = { advanced = !advanced }, enabled = !busy) {
-            Text(if (advanced) "Скрыть технический раздел" else "Технический раздел")
-        }
+        MiniSettingsAction("Технический раздел",
+            if(advanced)"Скрыть инструменты" else "Отчёт о соединении и экспериментальные инструменты",
+            settingsEnabled){advanced=!advanced}
         if (advanced) {
+            Text("Стендовые инструменты. Не используйте экспериментальные операции как подтверждение диагностики автомобиля.",
+                style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
             OutlinedButton(onClick={
                 val d=selected
                 val deviceType=AutocomConnectionReport.type(if(allowed())runCatching{d?.type}.getOrNull() else null)
@@ -1071,20 +1078,15 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             }
         }
         }
-        HorizontalDivider()
-        Text("Справочники и данные",style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.SemiBold)
-        MiniOfflineKnowledgePanel()
-        MiniRepairDownloadPanel(enabled=!busy&&!parameterRecording)
-        HorizontalDivider()
-        Text("Приложение",style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.SemiBold)
-        OutlinedCard(onClick={developerOpen=true},enabled=!busy,modifier=Modifier.fillMaxWidth()){
-            Column(Modifier.fillMaxWidth().padding(14.dp),verticalArrangement=Arrangement.spacedBy(4.dp)){
-                Text("О разработчике",fontWeight=FontWeight.Bold)
-                Text("Реквизиты и информация о приложении",style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
-                Text("Открыть ›",style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.primary)
-            }
-        }
-        if(BuildConfig.MINI_PILOT_BUILD)MiniPilotUpdatePanel(enabled=!busy,settings=true) else MiniReleaseButton(enabled=!busy)
+        MiniSettingsHeading("Справочники и данные")
+        MiniSettingsAction("Встроенная техническая база",
+            if(knowledgeExpanded)"Скрыть сведения" else "Сведения о локальных данных",settingsEnabled){knowledgeExpanded=!knowledgeExpanded}
+        if(knowledgeExpanded)MiniOfflineKnowledgePanel()
+        MiniRepairDownloadPanel(enabled=settingsEnabled)
+        MiniSettingsHeading("Приложение")
+        if(BuildConfig.MINI_PILOT_BUILD)MiniPilotUpdatePanel(enabled=settingsEnabled,settings=true)
+        else MiniReleaseButton(enabled=settingsEnabled)
+        MiniSettingsAction("О разработчике","Реквизиты и информация о приложении",settingsEnabled){developerOpen=true}
         }
         if(tab==MiniMobileTab.DIAGNOSTICS && step==MiniMobileStep.VEHICLE){
         Text("Выберите технику",style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
