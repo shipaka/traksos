@@ -29,9 +29,9 @@ import { RoadConnectivitySharing } from './RoadConnectivitySharing.tsx';
 
 type PerformerOrderTab = 'order' | 'client' | 'finance' | 'chat' | 'history' | 'vehicle';
 export function Order({id,initialTab='order'}:{id:string;initialTab?:PerformerOrderTab}) {
-  const {me}=useMe();
-  // Every account and request has isolated actions, chat drafts and cached data.
-  return <OrderForSession key={(me?.id??'guest')+':'+id}
+  const {me,mode}=useMe();
+  // A role, account, token or order change discards even in-memory chat resume data.
+  return <OrderForSession key={JSON.stringify([me?.id??'guest',mode,id,getToken()])}
     id={id} initialTab={initialTab} userId={me?.id??'guest'}/>;
 }
 function OrderForSession({id,initialTab,userId}:{
@@ -59,9 +59,13 @@ function OrderForSession({id,initialTab,userId}:{
   }, [id, !!o.data]); // eslint-disable-line
   const { mode } = useMe();
   const [ptab, setPtab] = useState<PerformerOrderTab>(initialTab);
-  // Keep only the panel's open/closed preference across a same-order refresh.
-  // Private data and drafts still unmount while authorization is rechecked.
-  // OrderForSession is keyed by account and order, so this cannot cross either.
+  // Preserve only local draft and history boundary in this keyed session.
+  // All server data and controls unmount during parent authorization refresh.
+  // No chat bodies or draft are persisted to storage.
+  const chatResume=useRef<ChatResume>({draft:'',oldest:null});
+  useEffect(()=>{
+    if(o.error)chatResume.current={draft:'',oldest:null};
+  },[o.error]);
   const [chatOpen, setChatOpen] = useState(() => new URLSearchParams(location.hash.split('?')[1] || '').get('chat') === '1');
   useEffect(() => { setPtab(initialTab); }, [id, initialTab]);
   const backTo = mode === 'admin' ? 'admin' : mode === 'performer' ? 'work' : 'orders';
@@ -103,7 +107,7 @@ function OrderForSession({id,initialTab,userId}:{
       {(isPerformer || d.you === 'candidate') && (ptab === 'client' || ptab === 'vehicle')
         ? <ClientTab id={id} canEdit={isPerformer} historyOnly={ptab === 'vehicle'} />
         : isPerformer && ptab === 'finance' ? <Money d={d} />
-        : isPerformer && ptab === 'chat' ? <Chat id={id} status={d.status} open={chatOpen} setOpen={setChatOpen} />
+        : isPerformer && ptab === 'chat' ? <Chat id={id} status={d.status} open={chatOpen} setOpen={setChatOpen} resume={chatResume} authorizationSnapshot={d} />
         : isPerformer && ptab === 'history'
           ? <OrderTimeline events={d.events ?? []} createdAt={d.createdAt}
               acceptedAt={d.acceptedAt} arrivedAt={d.arrivedAt}
@@ -167,7 +171,7 @@ function OrderForSession({id,initialTab,userId}:{
       <OrderPhotoGallery orderId={id}/>
       {d.status === 'completed' && <Review id={id} you={d.you} />}
 
-      {!isPerformer && d.status !== 'searching' && d.status !== 'no_performer' && <section id="order-chat"><Chat id={id} status={d.status} open={chatOpen} setOpen={setChatOpen} /></section>}
+      {!isPerformer && d.status !== 'searching' && d.status !== 'no_performer' && <section id="order-chat"><Chat id={id} status={d.status} open={chatOpen} setOpen={setChatOpen} resume={chatResume} authorizationSnapshot={d} /></section>}
       </>}
 
       {d.you !== 'admin' && d.you !== 'candidate' && !(d.you === 'client' && d.status === 'no_performer') &&
@@ -1252,20 +1256,23 @@ function WorksCheck({ id }: { id: string }) {
 
 // Чат -----------------------------------------------------------------------
 
-type ChatPanelProps = {id:string;status:string;open:boolean;setOpen:(open:boolean)=>void};
-function Chat({id,status,open,setOpen}:ChatPanelProps) {
+type ChatResume = {draft:string;oldest:number|null};
+type ChatPanelProps = {id:string;status:string;open:boolean;setOpen:(open:boolean)=>void;
+  resume:{current:ChatResume};authorizationSnapshot:object};
+function Chat({id,status,open,setOpen,resume,authorizationSnapshot}:ChatPanelProps) {
   const {me,mode}=useMe();
   return <AccountOrderChat key={(me?.id??'guest')+':'+mode+':'+id+':'+(getToken()??'')}
-    id={id} status={status} open={open} setOpen={setOpen}/>;
+    id={id} status={status} open={open} setOpen={setOpen} resume={resume} authorizationSnapshot={authorizationSnapshot}/>;
 }
-function AccountOrderChat({id,status,open,setOpen}:ChatPanelProps) {
+function AccountOrderChat({id,status,open,setOpen,resume,authorizationSnapshot}:ChatPanelProps) {
   const archived = ['completed', 'cancelled', 'no_performer'].includes(status);
   const { me } = useMe();
   const toast = useToast();
   const [msgs, setMsgs] = useState<any[]>([]);
   const [quick, setQuick] = useState<string[]>([]);
   const [people, setPeople] = useState<any[]>([]);
-  const [text, setText] = useState('');
+  const [text,setText]=useState(()=>resume.current.draft);
+  const setDraft=(draft:string)=>{resume.current.draft=draft;setText(draft);};
   const [seen, setSeen] = useState(0);
   const [serverClosed, setServerClosed] = useState(false);
   const [loading,setLoading]=useState(true);
@@ -1320,7 +1327,6 @@ function AccountOrderChat({id,status,open,setOpen}:ChatPanelProps) {
   const [historyTrimmed,setHistoryTrimmed]=useState(false);
   const AUTO_REFRESH_PAGE_LIMIT=10;
   const loaded=useRef<any[]>([]);
-  const targetOldest=useRef<number|null>(null);
   const scrollDistance=useRef<number|null>(null);
   const refreshRef=useRef<()=>void>(()=>{});
   const olderRef=useRef<()=>void>(()=>{});
@@ -1345,7 +1351,7 @@ function AccountOrderChat({id,status,open,setOpen}:ChatPanelProps) {
     const publish=(rows:any[],r:any,next:number|null)=>{
       if(!alive||!currentSession())return;
       loaded.current=rows;
-      targetOldest.current=rows[0]?.id??null;
+      resume.current.oldest=rows[0]?.id??null;
       cursor=next;setOlder(next);
       setMsgs(rows);
       setQuick(Array.isArray(r.quickReplies)?r.quickReplies:[]);
@@ -1367,7 +1373,7 @@ function AccountOrderChat({id,status,open,setOpen}:ChatPanelProps) {
       if(!alive||!currentSession())return;
       if(busy||followup!==null){queued=true;setLoading(true);setPeople([]);setQuick([]);return;}
       queued=false;busy=true;
-      const old=targetOldest.current;
+      const old=resume.current.oldest;
       const node=box.current;
       if(node&&node.scrollHeight-node.scrollTop-node.clientHeight>48)
         scrollDistance.current=node.scrollHeight-node.scrollTop;
@@ -1420,8 +1426,9 @@ function AccountOrderChat({id,status,open,setOpen}:ChatPanelProps) {
     refreshRef.current=()=>{void refresh();};
     olderRef.current=()=>{void loadEarlier();};
     const off=onEvent(e=>{
-      if(e.type==='connection_restored'||(e.type==='chat'&&String(e.message?.order_id)===String(id)))
-        void refresh();
+      // The parent handles connection_restored, rechecking order access first.
+      // Its new authorized snapshot (or remount) starts the chat refresh.
+      if(e.type==='chat'&&String(e.message?.order_id)===String(id))void refresh();
     });
     const foreground=()=>{if(document.visibilityState==='visible')void refresh();};
     window.addEventListener('online',foreground);
@@ -1430,7 +1437,7 @@ function AccountOrderChat({id,status,open,setOpen}:ChatPanelProps) {
     return ()=>{alive=false;if(followup!==null)clearTimeout(followup);off();window.removeEventListener('online',foreground);
       document.removeEventListener('visibilitychange',foreground);
       refreshRef.current=()=>{};olderRef.current=()=>{};};
-  },[id,status,retryVersion]);
+  },[id,status,retryVersion,authorizationSnapshot]);
   useEffect(()=>{
     if(loading||loadError||!open)return;
     const node=box.current;
@@ -1518,7 +1525,7 @@ function AccountOrderChat({id,status,open,setOpen}:ChatPanelProps) {
       remember(null);
       refreshRef.current();
       // An edited/new draft is never overwritten by completion of an old send.
-      if(request.kind==='text')setText(current=>current===request.body?'':current);
+      if(request.kind==='text'&&resume.current.draft===request.body)setDraft('');
     } catch (e) {
       if(!currentSession())return;
       const error=e as {code?:string;status?:number;message?:string};
@@ -1602,7 +1609,7 @@ function AccountOrderChat({id,status,open,setOpen}:ChatPanelProps) {
           <div className="scroll-x">{quick.map((q) => <button key={q} type="button"
             className="chip" disabled={sending||!!pending||!!recovery} onClick={() => {void send(q,'quick');}}>{q}</button>)}</div>
           <form className="compose" onSubmit={(e) => { e.preventDefault();void send(text); }}>
-            <input className="field" placeholder="Сообщение" value={text} onChange={(e) => setText(e.target.value)} maxLength={2000} />
+            <input className="field" placeholder="Сообщение" value={text} onChange={(e) => setDraft(e.target.value)} maxLength={2000} />
             <button className="btn small" disabled={!text.trim()||sending||!!pending||!!recovery}>{sending?'…':'➤'}</button>
           </form>
         </>
