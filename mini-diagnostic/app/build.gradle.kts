@@ -106,6 +106,17 @@ val generateMiniSourceManifest = tasks.register("generateMiniSourceManifest") {
 android.sourceSets.getByName("main").assets.srcDir(miniManifestDir)
 tasks.named("preBuild").configure { dependsOn(generateMiniSourceManifest) }
 
+// Internal owner pilot only. Never package candidate data in a normal release.
+if (pilotBuild && founderRequired) {
+    val mazFounderAssetsDir = layout.buildDirectory.dir("generated/mazFounderAssets")
+    val copyMazFounderAssets = tasks.register<Sync>("copyMazFounderAssets") {
+        from(layout.projectDirectory.file("src/debug/assets/maz-candidate-lookup.tsv"))
+        into(mazFounderAssetsDir)
+    }
+    android.sourceSets.getByName("release").assets.srcDir(mazFounderAssetsDir)
+    tasks.named("preBuild").configure { dependsOn(copyMazFounderAssets) }
+}
+
 
 // Opt-in research snapshot export from the same Kotlin data used by the app.
 // Run :app:testDebugUnitTest --tests '*TechBaseSnapshotJsonTest' -PminiReferenceExport=true

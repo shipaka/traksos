@@ -38,6 +38,9 @@ internal data class MazConfigurationRow(val family: String, val model: String, v
 internal data class MazCandidateData(val rows: List<MazCandidateRow>, val ecus: List<MazEcuIndexRow>, val configurations: List<MazConfigurationRow>)
 
 internal object MazCandidateLookup {
+    fun available(debug: Boolean, pilot: Boolean, founderRequired: Boolean, founderActive: Boolean): Boolean =
+        debug || (pilot && founderRequired && founderActive)
+
     private val blinkPattern = Regex("[0-9]+-[0-9]+")
     private val spnPattern = Regex("SPN [0-9]+ FMI [0-9]+")
     private val puPattern = Regex("[PU][0-9A-F]{4}")
@@ -98,8 +101,15 @@ internal object MazCandidateLookup {
 
 @Composable
 internal fun MazCandidateLookupContent(maker: String, family: String, system: TruckSystem) {
-    if (!BuildConfig.DEBUG || maker != "МАЗ" || system == TruckSystem.UNKNOWN) return
+    if (maker != "МАЗ" || system == TruckSystem.UNKNOWN) return
     val context = LocalContext.current
+    val founderActive by produceState(false, context) {
+        if (!BuildConfig.DEBUG && BuildConfig.MINI_PILOT_BUILD && MiniFounderGrant.enabled()) {
+            value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { MiniFounderGrant.active(context) }
+        }
+    }
+    if (!MazCandidateLookup.available(BuildConfig.DEBUG, BuildConfig.MINI_PILOT_BUILD,
+            MiniFounderGrant.enabled(), founderActive)) return
     val data = remember(context) {
         runCatching { context.assets.open("maz-candidate-lookup.tsv").bufferedReader().use { MazCandidateLookup.parse(it.readText()) } }.getOrNull()
     }
@@ -109,7 +119,8 @@ internal fun MazCandidateLookupContent(maker: String, family: String, system: Tr
     val configs = if(system == TruckSystem.ENGINE || system.name == "TRANSMISSION") data?.let { MazCandidateLookup.configurationsFor(it,maker,family) }.orEmpty() else emptyList()
     if (tables.isEmpty() && ecus.isEmpty() && configs.isEmpty()) return
     OutlinedButton(onClick={ expanded = !expanded }, modifier=Modifier.fillMaxWidth()) {
-        Text(if(expanded) "Скрыть справочник МАЗ (тест)" else "Справочник МАЗ (тест)")
+        val label = if (BuildConfig.DEBUG) "Справочник МАЗ (тест)" else "Справочник МАЗ"
+        Text(if (expanded) "Скрыть: $label" else label)
     }
     if (!expanded) return
     Text("Предварительный справочник. Не результаты чтения ЭБУ. Применимость проверяется вручную.", style=MaterialTheme.typography.bodySmall)

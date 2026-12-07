@@ -12,6 +12,13 @@ class MazCandidateLookupTest {
         MazCandidateLookup.parse(file.readText())
     }
 
+    @Test fun ownerPilotAccessRequiresVerifiedFounderGrant() {
+        for (pilot in listOf(false, true)) for (required in listOf(false, true)) for (active in listOf(false, true)) {
+            assertEquals(pilot && required && active, MazCandidateLookup.available(false, pilot, required, active))
+            assertTrue(MazCandidateLookup.available(true, pilot, required, active))
+        }
+    }
+
     @Test fun exactCountsAndDistinctNamespaces() {
         assertEquals(418, data.rows.count { it.isFault })
         assertEquals(99, data.rows.count { it.isFault && it.table == MazCandidateTable.MMZ_D245E4_2014 })
