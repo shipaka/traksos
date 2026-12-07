@@ -1,0 +1,123 @@
+package ru.traksos.minidiagnostic
+
+// Static interoperability profile, not an approved vehicle route. The reply
+// grammar is the ORIGINAL application's normalized logical response, not a
+// Bluetooth framing specification. No Android or hardware I/O here.
+internal enum class CdpEmissionRead(val pgn: Int) {
+    DM12(0xFED4), DM42(0xFD5E), DM45(0xFD5B), DM48(0xFD58)
+}
+internal data class CdpJ1939DtcCandidate(val spn: Int, val fmi: Int, val occurrences: Int?)
+internal data class CdpJ1939EcuReply(val source: Int, val bytes: List<Int>,
+    val codes: List<CdpJ1939DtcCandidate>, val unresolvedRecords: Int)
+internal sealed interface CdpJ1939Reply {
+    data class Data(val ecus: List<CdpJ1939EcuReply>, val noDataSegments: Int): CdpJ1939Reply
+    object NoData: CdpJ1939Reply
+    object Invalid: CdpJ1939Reply
+    object AdapterError: CdpJ1939Reply
+}
+internal object CdpJ1939Envelope {
+    const val RESET_OR_CLOSE = "*607"
+    const val INIT_250 = "*65B_6E_250"
+    private val byte = Regex("[0-9A-Fa-f]{2}")
+    private val hex = "0123456789ABCDEF"
+    private fun hexByte(n: Int) = "${hex[n shr 4]}${hex[n and 15]}"
+    // Fixed source-backed emissions-related operations only. DM1/DM2, writes,
+    // arbitrary PGNs and alternative EOBD mode are deliberately not encoded.
+    fun request(read: CdpEmissionRead): String = "*608V" + listOf(
+        read.pgn shr 16, (read.pgn shr 8) and 255, read.pgn and 255
+    ).joinToString("_") { hexByte(it) }
+    fun wire(command: String): ByteArray? = if(command == RESET_OR_CLOSE ||
+        command == INIT_250 || CdpEmissionRead.entries.any { request(it) == command })
+        (command + "\r").toByteArray(Charsets.US_ASCII) else null
+
+    // Source-address + hex payload, grouped by '&'. Only strict unambiguous
+    // subset of the observed static parser; no raw '*' prefix or CR stripping.
+    fun parseLogical(reply: String): CdpJ1939Reply {
+        if(reply.length !in 1..16384 || reply.any { it.code !in 32..126 }) return CdpJ1939Reply.Invalid
+        val text = reply.trim()
+        if(text == "FF" || text.startsWith("!")) return CdpJ1939Reply.AdapterError
+        val pieces = text.split('&')
+        if(pieces.size > 64) return CdpJ1939Reply.Invalid
+        val ecus = mutableListOf<CdpJ1939EcuReply>()
+        var missing = 0
+        for(piece in pieces) {
+            val part = piece.trim()
+            if(part == "#") { missing++; continue }
+            // Accept only an optional trailing hash, never strip embedded ones.
+            val fields = part.removeSuffix("#").trimEnd().split(Regex(" +"))
+            if(fields.size !in 3..1790 || fields.any { !byte.matches(it) }) return CdpJ1939Reply.Invalid
+            val values = fields.map { it.toInt(16) }
+            val source = values.first()
+            if(source !in 0..253) return CdpJ1939Reply.Invalid
+            val payload = values.drop(1)
+            if(ecus.any { it.source == source }) return CdpJ1939Reply.Invalid
+            // DTC groups: two lamp bytes then four-byte records. Accept single
+            // CAN frame padding only if exactly two trailing FF bytes.
+            val body = if(payload.size == 8 && payload.takeLast(2) == listOf(255,255))
+                payload.dropLast(2) else payload
+            if((body.size - 2) % 4 != 0) return CdpJ1939Reply.Invalid
+            val codes = mutableListOf<CdpJ1939DtcCandidate>()
+            var unresolved = 0
+            for(d in body.drop(2).chunked(4)) {
+                // No DTC records / reserved padding are not a whole-vehicle verdict.
+                if(d.all { it == 0 } || d.all { it == 255 }) continue
+                if(d[3] and 128 != 0) { unresolved++; continue }
+                val spn = d[0] or (d[1] shl 8) or ((d[2] and 224) shl 11)
+                if(spn == 0x7FFFF) { unresolved++; continue }
+                codes.add(CdpJ1939DtcCandidate(spn,d[2] and 31,(d[3] and 127).takeUnless { it == 127 }))
+            }
+            ecus.add(CdpJ1939EcuReply(source,payload,codes,unresolved))
+        }
+        return if(ecus.isEmpty()) CdpJ1939Reply.NoData else CdpJ1939Reply.Data(ecus,missing)
+    }
+}
+
+// A reference transport must supply the complete, already normalized response
+// and retain raw wire bytes separately. No production transport implements it.
+internal fun interface CdpJ1939ReferencePort {
+    fun exchange(frame: ByteArray, timeoutMs: Long): String?
+}
+internal data class CdpJ1939ReferenceStep(val command: String, val logicalReply: String?)
+internal data class CdpJ1939ReferenceReport(val steps: List<CdpJ1939ReferenceStep>,
+    val results: Map<CdpEmissionRead,CdpJ1939Reply>, val failure: String?, val closeConfirmed: Boolean)
+internal object CdpJ1939ReferenceSession {
+    // Conservative synthetic/reference acceptance tokens, NOT established raw
+    // device ACKs. Only a verified isolated reference transport may use this.
+    fun run(port: CdpJ1939ReferencePort, active: () -> Boolean = { true }): CdpJ1939ReferenceReport {
+        val steps = mutableListOf<CdpJ1939ReferenceStep>()
+        val results = linkedMapOf<CdpEmissionRead,CdpJ1939Reply>()
+        var failure: String? = null
+        var initAttempted = false
+        var closed = false
+        fun step(command: String, timeout: Long): String? {
+            val response = try { port.exchange(checkNotNull(CdpJ1939Envelope.wire(command)),timeout) }
+                catch(_: Exception) { null }
+            val bounded = response?.takeIf { it.length <= 16384 }
+            steps.add(CdpJ1939ReferenceStep(command,bounded))
+            return bounded
+        }
+        try {
+            if(!active()) failure = "CANCELLED"
+            else if(step(CdpJ1939Envelope.RESET_OR_CLOSE,2200)?.trim() != "Sub") failure = "RESET_UNCONFIRMED"
+            else if(!active()) failure = "CANCELLED"
+            else {
+                initAttempted = true
+                if(step(CdpJ1939Envelope.INIT_250,2200)?.trim() != "2") failure = "INIT_UNCONFIRMED"
+                else for(read in CdpEmissionRead.entries) {
+                    if(!active()) { failure = "CANCELLED"; break }
+                    val raw = step(CdpJ1939Envelope.request(read),10000)
+                    if(raw == null) { failure = "READ_NO_RESPONSE"; break }
+                    val decoded = CdpJ1939Envelope.parseLogical(raw)
+                    results[read] = decoded
+                    if(decoded == CdpJ1939Reply.Invalid || decoded == CdpJ1939Reply.AdapterError) {
+                        failure = "READ_INVALID_OR_ADAPTER_ERROR"; break
+                    }
+                }
+            }
+        } finally {
+            if(initAttempted) closed = step(CdpJ1939Envelope.RESET_OR_CLOSE,2200)?.trim() == "Sub"
+        }
+        if(initAttempted && !closed && failure == null) failure = "CLOSE_UNCONFIRMED"
+        return CdpJ1939ReferenceReport(steps.toList(),results.toMap(),failure,closed)
+    }
+}
