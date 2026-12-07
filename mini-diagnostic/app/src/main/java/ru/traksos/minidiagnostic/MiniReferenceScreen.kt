@@ -32,11 +32,7 @@ internal fun MiniReferenceScreen(title:String,onBack:()->Unit,content:@Composabl
     Dialog(onDismissRequest=onBack,properties=DialogProperties(usePlatformDefaultWidth=false,decorFitsSystemWindows=false)){
         Surface(Modifier.fillMaxSize(),color=MaterialTheme.colorScheme.background){
             Column(Modifier.fillMaxSize().miniDialogSafeArea()){
-                Row(Modifier.fillMaxWidth().padding(horizontal=12.dp,vertical=4.dp),verticalAlignment=Alignment.CenterVertically){
-                    TextButton(onClick=onBack,modifier=Modifier.heightIn(min=48.dp)){Text("‹ Назад")}
-                    Text(title,Modifier.weight(1f).padding(start=8.dp),style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.Bold)
-                }
-                HorizontalDivider()
+                MiniDialogHeader(title,onBack)
                 val scroll=key(title){rememberScrollState()}
                 Column(Modifier.weight(1f).fillMaxWidth().miniScreenEnter().verticalScroll(scroll).padding(16.dp),
                     verticalArrangement=Arrangement.spacedBy(12.dp),content=content)
