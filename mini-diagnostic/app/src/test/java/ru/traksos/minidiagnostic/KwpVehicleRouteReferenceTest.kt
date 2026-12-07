@@ -120,8 +120,34 @@ class KwpVehicleRouteReferenceTest {
         check(cgw.scope.contains("CAN 10") && cgw.scope.contains("A2"))
         check(listOf(gm,cgw).all{it.lines.isEmpty() && it.buses.isEmpty() && r.liveProfilesForReference(it.id).isEmpty()})
     }
+    @Test fun x6000HasFourDistinctCanNetworksWithDocumentedSpeeds(){
+        val e=r.candidates("SHACMAN","X6000",2025).single()
+        check(e.lines.isEmpty())
+        check(e.buses.map{Triple(it.pinA,it.pinB,it.bitrateKbps)}==
+            listOf(Triple("6","14",500),Triple("1","9",1000),Triple("2","10",250),Triple("3","11",500)))
+        check(e.buses.flatMap{listOf(it.pinA,it.pinB)}.distinct().size==8)
+        check(e.scope.contains("Полярность"))
+        check(r.liveProfilesForReference(e.id).isEmpty())
+        check(r.candidates("SHACMAN","X3000",2025).isEmpty())
+    }
+    @Test fun renaultEuro4ClimatePinIsSpecificToMagnum(){
+        val p=r.candidates("Renault","Premium Distribution Euro 4",2006).single()
+        val m=r.candidates("Renault","Magnum Euro 4",2006).single()
+        check(p.lines.map{it.pin}==listOf(7))
+        check(m.lines.map{it.pin}==listOf(7,8))
+        check(m.lines.single{it.pin==8}.wire=="041")
+        check(p.lines.single().wire=="851")
+        for(e in listOf(p,m)){
+            check(e.buses.map{it.kind to (it.pinA to it.pinB)}==listOf(
+                KwpVehicleRouteReference.BusKind.CAN to ("6" to "14"),
+                KwpVehicleRouteReference.BusKind.J1708 to ("12" to "13")))
+            check(r.liveProfilesForReference(e.id).isEmpty())
+            check(e.lines.none{it.pin in setOf(1,4,5,16,17,18)})
+        }
+        check(r.candidates("Renault","Magnum",2006).none{it.id==m.id})
+    }
     @Test fun referenceCountsAndDistinctPins(){
-        check(r.editions.size==31 && r.editions.sumOf{it.lines.size}==61 && r.editions.sumOf{it.buses.size}==24)
+        check(r.editions.size==34 && r.editions.sumOf{it.lines.size}==64 && r.editions.sumOf{it.buses.size}==32)
         check(r.editions.all{it.lines.map{l->l.pin}.distinct().size==it.lines.size})
     }
 }
