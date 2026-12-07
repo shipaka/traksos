@@ -47,6 +47,13 @@ html.traksos-browser .app[class*="role-"] .tr-inner-hero-art {
   background:#102f3c!important;
 }
 .trakbot-dock .trakbot-dock-close:hover {background:#22495a!important}
+@media (max-width:899px) {
+  /* The final visual layer must not shrink the phone's close touch target. */
+  .trakbot-dock .trakbot-dock-close {
+    box-sizing:border-box;flex:0 0 44px;width:44px!important;height:44px!important;
+    min-width:44px;min-height:44px;
+  }
+}
 .trakbot-dock-launcher .trakbot-mascot-original,
 .trakbot-dock-brand .trakbot-mascot-original {
   /* Background shorthand erased the approved image. Remove only the matte. */
