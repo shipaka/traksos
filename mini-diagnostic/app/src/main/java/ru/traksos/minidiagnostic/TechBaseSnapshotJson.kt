@@ -4,7 +4,7 @@ import java.security.MessageDigest
 
 // Deterministic transport of research data, never a publication approval or a signature.
 object TechBaseSnapshotJson {
-    private fun quote(value: String): String = buildString {
+    internal fun quote(value: String): String = buildString {
         append('"')
         for (c in value) when(c) {
             '"' -> append("\\\"")

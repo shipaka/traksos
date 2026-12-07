@@ -38,13 +38,7 @@ fun AutocomRecordedRouteDialog(kind: VehicleKind, vehicleLabel: String, onClose:
     var autoKeys by remember { mutableStateOf(emptyList<MiniGapKey>()) }
     var autoSaved by remember { mutableStateOf(false) }
     var autoMessage by remember { mutableStateOf("") }
-    if(privateOpen) result?.let { current ->
-        MiniPrivateReportDialog(kind,route,format,origin,current,resultTime,vehicleLabel,
-            onSaved={privateOpen=false;privateSaved=true},onClose={privateOpen=false},
-            diagnosticEvidence=if(current.outcome==AutocomRecordedOutcome.DECODED)MiniImportedDmEvidence.parse(format,input,source) else null)
-    }
     var gapsOpen by remember { mutableStateOf(false) }
-    if(gapsOpen) MiniGapDialog(kind,route,format,origin,if(autoSaved)emptyList() else result?.researchHints.orEmpty()){gapsOpen=false}
     val scope=rememberCoroutineScope()
     var fileBusy by remember { mutableStateOf(false) }
     var fileMessage by remember { mutableStateOf("") }
@@ -196,7 +190,7 @@ fun AutocomRecordedRouteDialog(kind: VehicleKind, vehicleLabel: String, onClose:
                     }finally{fileBusy=false}}
                 },enabled=!saved&&!fileBusy,modifier=Modifier.fillMaxWidth()) { Text("Сохранить сводку в общую историю") }
                 if(saveMessage.isNotEmpty()) Text(saveMessage)
-                OutlinedButton(onClick={privateOpen=true},enabled=!privateSaved,modifier=Modifier.fillMaxWidth()){Text("Сохранить в личном кабинете TrakSOS")}
+                OutlinedButton(onClick={privateOpen=true},enabled=!privateSaved&&!fileBusy,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text("Сохранить в личном кабинете TrakSOS")}
                 if(privateSaved)Text("Отчёт сохранён в очередь личной истории; будет отправлен при наличии интернета.")
             }
             OutlinedButton(onClick={gapsOpen=true},enabled=!fileBusy,modifier=Modifier.fillMaxWidth()){Text("Журнал неизвестных ответов")}
@@ -221,6 +215,12 @@ fun AutocomRecordedRouteDialog(kind: VehicleKind, vehicleLabel: String, onClose:
             }
             Text("До 30 сводок сохраняются только вручную на телефоне. Не вводите персональные данные. Исходная запись целиком не сохраняется. Никаких запросов к VCI или ЭБУ.")
     }
+    if(privateOpen) result?.let { current ->
+        MiniPrivateReportDialog(kind,route,format,origin,current,resultTime,vehicleLabel,
+            onSaved={privateOpen=false;privateSaved=true},onClose={privateOpen=false},
+            diagnosticEvidence=if(current.outcome==AutocomRecordedOutcome.DECODED)MiniImportedDmEvidence.parse(format,input,source) else null)
+    }
+    if(gapsOpen) MiniGapDialog(kind,route,format,origin,if(autoSaved)emptyList() else result?.researchHints.orEmpty()){gapsOpen=false}
     if(clearHistoryConfirm)AlertDialog(onDismissRequest={clearHistoryConfirm=false},title={Text("Очистить историю импорта?")},
         text={Text("Локальные сводки импорта будут удалены. Отдельно сохранённые файлы и отчёты кабинета не затрагиваются.")},
         confirmButton={TextButton(onClick={clearHistoryConfirm=false;store.clear();history=store.read();expandedId=null}){Text("Очистить")}},

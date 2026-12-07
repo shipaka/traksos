@@ -8,6 +8,7 @@
  */
 import { build } from 'esbuild';
 import { chromium } from 'playwright';
+import { readFile } from 'node:fs/promises';
 
 const assert=(ok,message)=>{if(!ok)throw new Error(message)};
 const snippets={
@@ -32,8 +33,10 @@ const snippets={
       if(!window.__authToken)throw Error('No bearer token');
       if(window.__photoFailures-->0)throw Error('Temporary private photo error');
       if(options.signal?.aborted)throw Error('Request aborted');
-      const bytes=Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='),x=>x.charCodeAt(0));
-      const url=URL.createObjectURL(new Blob([bytes],{type:'image/png'}));
+      const canvas=document.createElement('canvas');canvas.width=640;canvas.height=1200;
+      const ctx=canvas.getContext('2d');ctx.fillStyle='#254454';ctx.fillRect(0,0,640,1200);
+      const image=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+      const url=URL.createObjectURL(image);
       window.__loadedUrls.push(url);
       return url;
     }
@@ -107,6 +110,7 @@ try{
     const nativeRevoke=URL.revokeObjectURL.bind(URL);
     URL.revokeObjectURL=url=>{window.__revokedUrls.push(url);nativeRevoke(url)};
   });
+  await page.addStyleTag({content:await readFile('web/src/screens/orderPhotos.css','utf8')});
   await page.addScriptTag({content:compiled.outputFiles[0].text});
   await page.getByRole('img',{name:/только демонстрация/}).waitFor();
   assert(await page.getByRole('button',{name:/Фото заявки — безопасное демо/}).count()===0,
@@ -127,8 +131,21 @@ try{
   const previewImage=preview.getByRole('img',{name:'Фотография ремонта, прикреплённая к заявке'});
   await previewImage.evaluate(async img=>{
     await img.decode();
-    if(img.naturalWidth!==1||img.naturalHeight!==1)throw Error('Synthetic photo did not decode to its expected dimensions');
+    if(img.naturalWidth!==640||img.naturalHeight!==1200)throw Error('Synthetic photo did not decode to its expected dimensions');
   });
+  for(const [width,height] of [[320,640],[640,320],[390,844]]){
+    await page.setViewportSize({width,height});
+    const geometry=await preview.evaluate(el=>{
+      const box=el.getBoundingClientRect(),button=el.querySelector('button').getBoundingClientRect(),img=el.querySelector('img').getBoundingClientRect();
+      const point=document.elementFromPoint(button.left+button.width/2,button.top+button.height/2);
+      return {boxTop:box.top,boxBottom:box.bottom,boxLeft:box.left,boxRight:box.right,
+        buttonTop:button.top,buttonBottom:button.bottom,buttonHeight:button.height,imgTop:img.top,imgBottom:img.bottom,imgHeight:img.height,
+        hit:!!point&&el.querySelector('button').contains(point)};
+    });
+    assert(geometry.boxTop>=-1&&geometry.boxBottom<=height+1&&geometry.boxLeft>=-1&&geometry.boxRight<=width+1&&
+      geometry.buttonHeight>=44&&geometry.buttonTop>=0&&geometry.buttonBottom<=height&&geometry.imgHeight>0&&geometry.imgTop>=geometry.buttonBottom-1&&geometry.imgBottom<=geometry.boxBottom+1&&geometry.hit,
+      'Photo preview overflows or hides close control '+width+'x'+height+' '+JSON.stringify(geometry));
+  }
   await page.keyboard.press('Escape');
   assert(await page.getByRole('dialog',{name:'Фото ремонта'}).count()===0,
     'Escape did not close photo preview');

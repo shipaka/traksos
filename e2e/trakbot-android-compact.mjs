@@ -60,7 +60,7 @@ try {
     await page.route('**/api/me/notifications/read', route => route.fulfill({
       status:200,contentType:'application/json',body:JSON.stringify({ok:true}),
     }));
-    await page.route('**/api/me/notifications', route => route.fulfill({
+    await page.route(url=>url.pathname==='/api/me/notifications'&&(!url.search||url.search==='?limit=1'), route => route.fulfill({
       status:200,contentType:'application/json',
       body:JSON.stringify({unread:0,items:[]}),
     }));
@@ -95,6 +95,8 @@ try {
     // order/pricing traffic; the independent compact-chat test stays opt-in.
     await page.goto(BASE+'/#/menu',{waitUntil:'domcontentloaded'});
     const launch = page.getByRole('button',{name:'Открыть TrakBot'});
+    await page.locator('.account-menu > summary').waitFor({timeout:15000});
+    assert(!unauthorized.length,'Synthetic session received 401 before compact chat: '+JSON.stringify(unauthorized));
     await launch.waitFor({timeout:15000});
     await launch.click();
     const dialog=page.getByRole('dialog',{name:'TrakBot — личный помощник'});

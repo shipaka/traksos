@@ -409,12 +409,35 @@ try{
        // A fictitious assigned case is served ONLY to this local Chromium page.
        // It exercises the exact detail link that was broken on the approved PC.
        const assignedId='00000000-0000-4000-8000-000000000999';
-       const assignedInspection={id:assignedId,number:'LOCAL-TO-999',status:'sent_to_partner',
+       const assignedInspection={id:assignedId,kind:'inspection',number:'LOCAL-TO-999',status:'sent_to_partner',
          brand:'Scania',model:'R440',year:2014,plate:'ТЕСТ',client_name:'Локальный клиент CI',
          comment:'Учебный осмотр — никаких реальных документов',created_at:new Date().toISOString()};
        await page.route(url=>url.pathname==='/api/insurer/inspections',
          route=>route.fulfill({status:200,contentType:'application/json',
            body:JSON.stringify([assignedInspection])}));
+       // The current UI reads an authoritative page and an independently
+       // authorized detail. Keep the legacy list for the approved PC desk.
+       await page.route(url=>url.pathname==='/api/insurer/inspections/page',
+         route=>{
+           const query=new URL(route.request().url()).searchParams;
+           const page=Number(query.get('page')||'1');
+           const search=(query.get('q')||'').trim().toLowerCase();
+           const matches=!search||JSON.stringify(assignedInspection).toLowerCase().includes(search);
+           const items=page===1&&query.get('view')!=='history'&&matches?[assignedInspection]:[];
+           const active=matches?1:0;
+           return route.fulfill({status:200,contentType:'application/json',
+             body:JSON.stringify({items,active,history:0,action:active,working:0,completed:0,
+               stages:active?{sent_to_partner:1}:{},page,pageSize:30})});
+         });
+       const detailRequests=[];
+       await page.route(url=>url.pathname.startsWith('/api/insurer/inspections/')&&url.pathname!=='/api/insurer/inspections/page',
+         route=>{
+           const id=new URL(route.request().url()).pathname.split('/').at(-1);
+           detailRequests.push(id);
+           if(route.request().method()!=='GET')return route.continue();
+           return route.fulfill({status:id===assignedId?200:404,contentType:'application/json',
+             body:JSON.stringify(id===assignedId?assignedInspection:{error:'not_found',message:'Назначенный техосмотр не найден'})});
+         });
        await page.goto(BASE+'/#/inspections',{waitUntil:'domcontentloaded'});
        await page.locator('.account-menu > summary').waitFor({timeout:14000});
        if(await page.getByText('Нет прав оператора техосмотра').count())
@@ -430,6 +453,7 @@ try{
        await assignedLink.waitFor({state:'visible',timeout:14000});
        await assignedLink.click();
        await page.locator('.and20-inspection-detail h1').getByText(/LOCAL-TO-999/).waitFor({timeout:14000});
+       if(!detailRequests.includes(assignedId))throw Error('Assigned detail was not read independently');
        if(await page.locator('.approved-pc').count())
          throw Error('Selected inspection was not opened as its case detail');
        await assertClean(c.id+' '+width+' inspection detail');
@@ -437,12 +461,14 @@ try{
        // than the general approved dashboard or a fake missing inspection.
        await page.goto(BASE+'/#/inspections/processing',{waitUntil:'domcontentloaded'});
        await page.locator('.partner-workspaces').waitFor({state:'visible',timeout:14000});
-       if(await page.getByText('Техосмотр не найден среди назначенных вам заявок.').count())
+       if(await page.locator('.and20-inspection-detail').count())
          throw Error('Inspection processing list was parsed as an inspection ID');
        await assertClean(c.id+' '+width+' inspection processing');
        const unknownId='00000000-0000-4000-8000-000000000001';
        await page.goto(BASE+'/#/inspections/'+unknownId,{waitUntil:'domcontentloaded'});
-       await page.getByText('Техосмотр не найден среди назначенных вам заявок.').waitFor({timeout:14000});
+       await page.locator('.and20-inspection-detail [role="alert"]').getByText(/Назначенный техосмотр не найден/).waitFor({timeout:14000});
+       if(!detailRequests.includes(unknownId))throw Error('Unknown detail was not checked by the scoped endpoint');
+       if(await page.locator('.and20-inspection-detail h1').count())throw Error('Unknown detail rendered a case heading');
        if(await page.locator('.approved-pc').count())
          throw Error('A direct inspection detail route incorrectly showed the generic desktop dashboard');
      }

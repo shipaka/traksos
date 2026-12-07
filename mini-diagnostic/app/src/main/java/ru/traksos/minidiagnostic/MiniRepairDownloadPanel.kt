@@ -104,23 +104,27 @@ private fun DownloadedRepairLookup(data:MiniRepairDownloaded,onClose:()->Unit){
     var searched by remember{mutableStateOf(false)}
     var busy by remember{mutableStateOf(false)}
     val scope=rememberCoroutineScope()
-    AlertDialog(onDismissRequest=onClose,title={Text("Загруженная база · "+data.release.version)},text={
-        Column(Modifier.heightIn(max=530.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(8.dp)){
+    var error by remember{mutableStateOf("")}
+    MiniScrollableDialog("Загруженная база · "+data.release.version,onClose,canClose=!busy,spacing=8){
             Text("Исследовательская справка. Точный код и семейство обязательны; не подтверждает неисправность или применимость.")
-            OutlinedTextField(family,{if(it.length<=128)family=it},label={Text("Семейство, например trailer:HALDEX_GEN2_INFO1")},singleLine=true)
-            OutlinedTextField(code,{if(it.length<=64)code=it},label={Text("Точный код")},singleLine=true)
+            OutlinedTextField(family,{if(it.length<=128){family=it;matches=emptyList();searched=false;error=""}},label={Text("Семейство, например trailer:HALDEX_GEN2_INFO1")},singleLine=true,enabled=!busy,modifier=Modifier.fillMaxWidth())
+            OutlinedTextField(code,{if(it.length<=64){code=it;matches=emptyList();searched=false;error=""}},label={Text("Точный код")},singleLine=true,enabled=!busy,modifier=Modifier.fillMaxWidth())
             Button(onClick={
-                val f=family.trim();val k=code.trim();busy=true;searched=false
+                val f=family.trim();val k=code.trim();busy=true;searched=false;matches=emptyList();error=""
                 scope.launch{
                     try{matches=withContext(Dispatchers.Default){
                         buildList{for(i in 0 until data.rows.length()){
                             val row=data.rows.getJSONObject(i)
                             if(row.getString("family")==f&&row.getString("code")==k)add(row)
                         }}
-                    };searched=true}finally{busy=false}
+                    };searched=true}
+                    catch(e:kotlinx.coroutines.CancellationException){throw e}
+                    catch(_:Exception){error="Не удалось прочитать загруженный справочник. Повторите поиск."}
+                    finally{busy=false}
                 }
             },enabled=!busy&&family.isNotBlank()&&code.isNotBlank(),modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text(if(busy)"Поиск…" else "Найти")}
             if(busy)MiniLoadingLine()
+            if(error.isNotEmpty())Text(error,color=MaterialTheme.colorScheme.error)
             if(searched&&matches.isEmpty())MiniEmptyState("Код не найден","Проверьте точное семейство и обозначение ошибки.")
             matches.take(25).forEach{row->
                 val repair=MiniRepairLocal.help(row)
@@ -128,6 +132,5 @@ private fun DownloadedRepairLookup(data:MiniRepairDownloaded,onClose:()->Unit){
                     "Справочная запись из подписанного пилотного пакета.","Сверьте установленный ЭБУ и заводское руководство.",
                     row.getString("source"),"Исследовательская справка · "+row.getString("format")),repair=repair)
             }
-        }
-    },confirmButton={TextButton(onClick=onClose){Text("Закрыть")}})
+    }
 }
