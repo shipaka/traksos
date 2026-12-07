@@ -42,8 +42,8 @@ class MercedesGmElectricalReferenceTest {
         assertNull(ref.lookup("A7 X20",5)?.destination)
     }
     @Test fun independentPowerBranchesAndConnectorGroups() {
-        assertEquals("F29 10 A",ref.lookup("A7 X17",7)?.fuse)
-        assertEquals("F19 15 A",ref.lookup("A7 X17",12)?.fuse)
+        assertEquals("F29 (номинал зависит от исполнения)",ref.lookup("A7 X17",7)?.fuse)
+        assertEquals("F19 (номинал зависит от исполнения)",ref.lookup("A7 X17",12)?.fuse)
         assertEquals("F11 15 A",ref.lookup("A7 X17",14)?.fuse)
         assertEquals("F21 10 A",ref.lookup("A7 X23",9)?.fuse)
         assertEquals("F7 30 A",ref.lookup("A7 X15",3)?.fuse)

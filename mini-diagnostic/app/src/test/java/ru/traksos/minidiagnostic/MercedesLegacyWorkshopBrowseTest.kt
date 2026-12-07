@@ -25,7 +25,7 @@ class MercedesLegacyWorkshopBrowseTest {
     }
     @Test fun gmContactGroupsDoNotMixNetworks() {
         val rows=MercedesLegacyWorkshopBrowse.gmCards()
-        assertEquals(355,rows.size)
+        assertEquals(433,rows.size)
         assertEquals(15,rows.count{it.group=="X11.15"})
         assertEquals(321,rows.count{it.group.startsWith("A7 ")})
         assertEquals(19,rows.count{it.group=="Неисправности · GM и прицеп"})
@@ -67,5 +67,14 @@ class MercedesLegacyWorkshopBrowseTest {
             assertFalse(c.details.any{it.startsWith("Сопоставление по функции:")})
             assertFalse(c.details.any{it.startsWith("Историческая учебная нагрузка:")})
         }
+    }
+    @Test fun fuseRatingsAndUnknownValuesRemainExplicit() {
+        val rows=MercedesLegacyWorkshopBrowse.gmCards()
+        assertEquals(60,rows.count{it.group.startsWith("Предохранители · ")})
+        assertEquals(6,rows.count{it.group.startsWith("Реле · ")})
+        assertEquals(12,rows.count{it.group=="Неисправности · питание"})
+        val f9=rows.single{it.title.startsWith("A7/F9 ·")}
+        assertTrue(f9.details.any{it.contains("Расхождение источников")})
+        assertTrue(rows.single{it.title.startsWith("A1/F1 ·")}.details.any{it.contains("Номинал не установлен")})
     }
 }

@@ -74,7 +74,22 @@ internal object MercedesLegacyWorkshopBrowse {
         }
         val symptoms=r.allCards.map{c->PilotWorkshopCard("Неисправности · GM и прицеп",r.scope,c.title,c.checks+listOf(r.safety),
             r.materials.take(3).joinToString(" · "){it.url})}
-        return contacts+symptoms
+
+        val f=MercedesGmFuseReference
+        val sources=f.materials.take(3).joinToString(" · "){it.url}
+        val fuses=f.fuses.map{row->
+            PilotWorkshopCard("Предохранители · "+row.block,f.scope,row.id+" · "+row.consumer,
+                listOfNotNull(row.terminal?.let{"Клемма: "+it},row.ratingNote,f.safety),sources,row.id)
+        }
+        val relays=f.relays.map{row->
+            PilotWorkshopCard("Реле · "+row.block,f.scope,row.block+"/K"+row.number+" · "+row.function,
+                listOf(row.locationNote,f.safety),f.materials.take(4).joinToString(" · "){it.url})
+        }
+        val triage=f.triage.map{row->
+            PilotWorkshopCard("Неисправности · питание",f.scope,row.title,
+                listOf("Цепи по справочнику: "+row.refs.joinToString(),row.action,f.safety),sources)
+        }
+        return contacts+symptoms+fuses+relays+triage
     }
 }
 
