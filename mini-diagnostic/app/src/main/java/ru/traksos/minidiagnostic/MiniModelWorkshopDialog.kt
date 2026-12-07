@@ -16,6 +16,7 @@ internal fun MiniModelWorkshopDialog(kind:VehicleKind,maker:String?,model:String
         MiniModelCoverageIndex.forTruck(maker,model) else null}
     var system by remember(initialSystem){mutableStateOf(initialSystem)}
     var showParameters by remember{mutableStateOf(false)}
+    var showModelSources by remember(kind,maker,model){mutableStateOf(false)}
     var serviceManualGroup by remember(maker,model,system){mutableStateOf<String?>(null)}
     var wp12Engine by remember(maker,model){mutableStateOf<String?>(null)}
     var wp12DiagramConfirmed by remember(maker,model,wp12Engine){mutableStateOf(false)}
@@ -32,6 +33,7 @@ internal fun MiniModelWorkshopDialog(kind:VehicleKind,maker:String?,model:String
     var page by remember{mutableIntStateOf(0)}
     var familyPage by remember{mutableIntStateOf(0)}
     fun resetFamily(){chosen=null;selected=null;codeQuery="";page=0;familyPage=0}
+    fun backToFamilies(){chosen=null;selected=null;codeQuery="";page=0}
     if(importParameters){
         MiniJ1939ParameterDialog{importParameters=false}
         return
@@ -41,7 +43,7 @@ internal fun MiniModelWorkshopDialog(kind:VehicleKind,maker:String?,model:String
     val back:()->Unit={
         when{
             currentRow!=null -> selected=null
-            current!=null -> resetFamily()
+            current!=null -> backToFamilies()
             showAsam -> showAsam=false
             showParameters -> showParameters=false
             else -> onClose()
@@ -160,6 +162,7 @@ internal fun MiniModelWorkshopDialog(kind:VehicleKind,maker:String?,model:String
             OutlinedTextField(codeQuery,{codeQuery=it.take(100);page=0},label={Text("Поиск по коду или описанию")},singleLine=true,modifier=Modifier.fillMaxWidth())
             val rows=remember(current,codeQuery){MiniModelWorkshopIndex.searchRows(current,codeQuery)}
             Text("Найдено: "+rows.size)
+            if(rows.isEmpty())MiniEmptyState("Код не найден","Проверьте код или измените поиск.")
             rows.drop(page*15).take(15).forEach{row->
                 OutlinedCard(onClick={selected=row},modifier=Modifier.fillMaxWidth()){
                     Column(Modifier.padding(12.dp)){
@@ -172,6 +175,10 @@ internal fun MiniModelWorkshopDialog(kind:VehicleKind,maker:String?,model:String
         }else{
             Text("Офлайн-справочник. Подключение к ЭБУ не требуется. Никаких команд или очистки ошибок.")
             if(kind==VehicleKind.TRUCK){
+                TextButton(onClick={showModelSources=!showModelSources},modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){
+                    Text(if(showModelSources)"Скрыть сведения и источники модели" else "Сведения и источники модели")
+                }
+                if(showModelSources){
                 modelRefs?.let{row->
                     Text("Модельные сведения: "+row.blockNames+" блоков · "+row.powertrainNames+" агрегатов · "+linked.size+" связанных справочников")
                     val refs=row.named.filter{system==TruckSystem.UNKNOWN||it.system==system}
@@ -221,6 +228,7 @@ internal fun MiniModelWorkshopDialog(kind:VehicleKind,maker:String?,model:String
                     Text("BM963 V2B/V2F, BM964 V2J/V3L. Схемы A3 и A3a различать; изображения и распиновки CPC5 пока не проверены.",style=MaterialTheme.typography.bodySmall)
                     MercedesEngineComponentReference.networkMaterials.forEach{v->Text(v.title+" · "+v.url,style=MaterialTheme.typography.bodySmall)}
                 }
+                }
                 if(MercedesAsamReference.candidate(maker,model))OutlinedButton(onClick={asamQuery="";asamPage=0;showAsam=true},modifier=Modifier.fillMaxWidth()){Text("ASAM поколение 5 · справочник контактов")}
                 MiniReferenceFamilyPicker(TruckSystem.entries,system,{it.title}){system=it;resetFamily()}
                 if(system!=TruckSystem.UNKNOWN)OutlinedButton(onClick={showParameters=true},modifier=Modifier.fillMaxWidth()){Text("Параметры выбранной системы")}
@@ -253,10 +261,7 @@ internal fun MiniModelWorkshopDialog(kind:VehicleKind,maker:String?,model:String
 }
 @Composable
 private fun MiniWorkshopPages(page:Int,count:Int,size:Int,onPrev:()->Unit,onNext:()->Unit){
-    if(count<=size)return
-    Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){
-        OutlinedButton(onClick=onPrev,enabled=page>0){Text("Назад")}
-        OutlinedButton(onClick=onNext,enabled=(page+1)*size<count){Text("Далее")}
+    MiniReferencePager(page,count,size){next->
+        if(next<page)onPrev() else if(next>page)onNext()
     }
-    Text("Страница "+(page+1)+" / "+((count+size-1)/size))
 }

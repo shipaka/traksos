@@ -218,15 +218,18 @@ internal fun MiniHomeDashboard(enabled:Boolean,onConnect:()->Unit,onFaults:()->U
 }
 @Composable
 internal fun MiniSystemTiles(kind:VehicleKind,maker:String?,enabled:Boolean,onSelect:(TruckSystem)->Unit){
-    val columns=miniAdaptiveColumns()
-    MiniMobileFlow.systems(kind).chunked(columns).forEach{pair->
-        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min),horizontalArrangement=Arrangement.spacedBy(10.dp)){
-            pair.forEach{system->
-                OutlinedCard(onClick={onSelect(system)},enabled=enabled,modifier=Modifier.weight(1f).heightIn(min=104.dp).fillMaxHeight()){
-                    MiniIllustratedTile(miniSystemLabel(system),system.title,MiniOemBlockLabels.hint(maker,system))
+    MiniMobileFlow.systems(kind).forEach{system->
+        OutlinedCard(onClick={onSelect(system)},enabled=enabled,modifier=Modifier.fillMaxWidth().heightIn(min=64.dp)){
+            Row(Modifier.fillMaxWidth().padding(12.dp),horizontalArrangement=Arrangement.spacedBy(12.dp),
+                verticalAlignment=Alignment.CenterVertically){
+                MiniTileScene(miniSystemLabel(system),Modifier.size(48.dp))
+                Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)){
+                    Text(system.title,style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.SemiBold)
+                    Text(MiniOemBlockLabels.hint(maker,system).orEmpty(),style=MaterialTheme.typography.bodySmall,
+                        color=MaterialTheme.colorScheme.onSurfaceVariant)
                 }
+                Text("›",color=MaterialTheme.colorScheme.primary)
             }
-            if(columns==2 && pair.size==1)Spacer(Modifier.weight(1f))
         }
     }
 }

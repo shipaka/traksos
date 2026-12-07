@@ -5,6 +5,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 // Search is opt-in. The original captured code and status remain unchanged.
 // User selects one exact export row after checking the actual ECU/format.
@@ -22,15 +24,18 @@ internal fun MiniLinkedReferenceSearch(originalCode: String) {
     var selectedFamily by remember(query,searchMode){mutableStateOf<String?>(null)}
     var selected by remember(query,searchMode,selectedFamily) { mutableStateOf<TruckReferenceExportRow?>(null) }
     var page by remember(query,searchMode,selectedFamily) { mutableIntStateOf(0) }
-    val allHits = remember(query,searchMode) {
-        when(searchMode){
-            1->MiniShacmanCodeCandidates.bundled.pair(query)
-            2->MiniShacmanCodeCandidates.bundled.manufacturer(query)
-            else->MiniLinkedReferenceIndex.bundled.candidates(query)
-        }
+    val loaded by produceState<Pair<Pair<String,Int>,Result<List<TruckReferenceExportRow>>>?>(null,query,searchMode){
+        value=null
+        val currentQuery=query
+        val currentMode=searchMode
+        value=(currentQuery to currentMode) to withContext(Dispatchers.Default){runCatching{
+            when(currentMode){
+                1->MiniShacmanCodeCandidates.bundled.pair(currentQuery)
+                2->MiniShacmanCodeCandidates.bundled.manufacturer(currentQuery)
+                else->MiniLinkedReferenceIndex.bundled.candidates(currentQuery)
+            }
+        }}
     }
-    val families=remember(allHits){allHits.map{it.family}.distinct().sorted()}
-    val hits=remember(allHits,selectedFamily){if(selectedFamily==null)allHits else allHits.filter{it.family==selectedFamily}}
     Text("Совпадение текста не подтверждает блок, формат или применимость. Сверьте маркировку ЭБУ и формат исходного отчёта. Выбор не изменяет диагностическую запись.")
     listOf("Точное совпадение полного кода","SHACMAN / агрегаты: SPN и FMI","SHACMAN / агрегаты: заводской DTC").forEachIndexed{i,label->
         Row{
@@ -41,6 +46,19 @@ internal fun MiniLinkedReferenceSearch(originalCode: String) {
     if(searchMode!=0)Text("Поиск кандидатов, а не автоматическая расшифровка. Сравните контроллер, полный код и источник.",style=MaterialTheme.typography.bodySmall)
     OutlinedTextField(query, { query = it.take(64) }, modifier = Modifier.fillMaxWidth(),
         label = { Text(when(searchMode){1->"SPN 157 FMI 4";2->"P0192";else->"Полный код в формате справочника"}) }, singleLine = true)
+    val result=loaded?.takeIf{it.first==(query to searchMode)}?.second
+    if(result==null){
+        MiniLoadingLine()
+        Text("Поиск по встроенной базе…",style=MaterialTheme.typography.bodySmall)
+        return
+    }
+    if(result.isFailure){
+        MiniEmptyState("Справочник недоступен","Не удалось загрузить индекс. Повторите поиск позже.")
+        return
+    }
+    val allHits=result.getOrThrow()
+    val families=remember(allHits){allHits.map{it.family}.distinct().sorted()}
+    val hits=remember(allHits,selectedFamily){if(selectedFamily==null)allHits else allHits.filter{it.family==selectedFamily}}
     if(searchMode!=0&&families.size>1){
         var expanded by remember(query,searchMode){mutableStateOf(false)}
         Text("Совпадения в "+families.size+" справочниках. Выберите семейство только после сверки ЭБУ.",style=MaterialTheme.typography.bodySmall)
