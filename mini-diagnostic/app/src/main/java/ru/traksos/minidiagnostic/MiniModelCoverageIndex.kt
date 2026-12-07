@@ -37,6 +37,8 @@ internal object MiniModelCoverageIndex {
                 BulletinFamily.entries.filter { it.name.startsWith("MB_WIS_") || (model=="Arocs" && it==BulletinFamily.MB_MP4_MCM) }.map { bulletin(it) }
             maker=="DAF" && model in listOf("CF65","CF75","CF85") ->
                 listOf(bulletin(BulletinFamily.DAF_EBS2_DAVIE_XD))
+            maker=="Mitsubishi Fuso" && model=="Canter" ->
+                listOf(bulletin(BulletinFamily.FUSO_4M50_TWDE0926),bulletin(BulletinFamily.FUSO_4P10_2011_DISPLAY))
             maker=="Isuzu" && model=="N series" ->
                 listOf(bulletin(BulletinFamily.ISUZU_N_4HK1_ECM_NA),bulletin(BulletinFamily.ISUZU_N_4HK1_DCU_NA),bulletin(BulletinFamily.ISUZU_N_4HK1_DENSO_2011))
             maker=="Volvo" && model=="VN" ->
