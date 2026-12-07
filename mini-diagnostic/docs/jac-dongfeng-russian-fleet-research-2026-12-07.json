@@ -1,0 +1,1865 @@
+{
+  "schema": "research-only-v1",
+  "date": "2026-12-07",
+  "issue": 394,
+  "master": 432,
+  "publication": false,
+  "rights": "Facts, code identifiers, group-level original topic pointers only; no verbatim manual table or images. Rights and scope review before import.",
+  "sources": {
+    "jacN35": {
+      "url": "https://ttmavto62.ru/wp-content/uploads/2024/08/N-35__.pdf#page=2",
+      "locator": "PDF p2 screenshot verified"
+    },
+    "jac2020": {
+      "url": "https://jac-jt.ru/images/pdf/reis-10-2020.pdf#page=1",
+      "locator": "Рейс Oct 2020 p15 screenshot verified"
+    },
+    "jacAmur": {
+      "url": "https://jac-amur.ru/auto/",
+      "locator": "model specifications"
+    },
+    "jacNvz": {
+      "url": "https://holding-nvz.ru/katalog/harakteristiki-shassi-jac",
+      "locator": "N90L, N120XL"
+    },
+    "jacNvz2": {
+      "url": "https://holding-nvz.ru/katalog/harakteristiki-shassi-jac/page/2",
+      "locator": "N90LS, N120XL, N350"
+    },
+    "jacNvz3": {
+      "url": "https://holding-nvz.ru/katalog/harakteristiki-shassi-jac/page/3",
+      "locator": "N200LP, N56, N200"
+    },
+    "jacNvz4": {
+      "url": "https://holding-nvz.ru/katalog/harakteristiki-shassi-jac/page/4",
+      "locator": "N35, N90, N120L"
+    },
+    "dfOfficial": {
+      "url": "https://dongfeng.ru/",
+      "locator": "GX/KX/KC equipment tables"
+    },
+    "dfVt": {
+      "url": "https://dongfeng-vt.ru/tech/",
+      "locator": "GX Pro and GX"
+    },
+    "dfCaptain": {
+      "url": "https://avt-dongfeng.ru/%D0%BC%D0%BE%D0%B4%D0%B5%D0%BB%D1%8C%D0%BD%D1%8B%D0%B9-%D1%80%D1%8F%D0%B4/captain-t/",
+      "locator": "DFA1030S specifications"
+    },
+    "dfC120": {
+      "url": "https://all-dongfeng.ru/wp-content/uploads/2023/09/c120_booklet.pdf#page=2",
+      "locator": "PDF p2 screenshot verified; merged table cells"
+    },
+    "dfNvz": {
+      "url": "https://holding-nvz.ru/katalog/harakteristiki-shassi-dongfeng",
+      "locator": "C80N and C120N"
+    },
+    "dfNvz2": {
+      "url": "https://holding-nvz.ru/tolyatti/katalog/avtofurgony-dongfeng/page/4",
+      "locator": "Z80N, C80L"
+    },
+    "jacManualRu": {
+      "url": "https://st-spares.ru/image/catalog/Remont/jac/rukovodstvopoeksplataciijacn56.pdf",
+      "locator": "HFC4DA1-2C China IV, printed pp100,102–104,159,186; indexed text; screenshot inaccessible"
+    },
+    "jacManualEn": {
+      "url": "https://s7609befdab33e790.jimcontent.com/download/version/1631823988/module/7046727013/name/JAC%20HFC4DA1-2C%20Engine%20Workshop%20Manual.pdf",
+      "locator": "Sunray HFC4DA1-2C China IV manual; indexed text; screenshot inaccessible"
+    },
+    "jacDemo": {
+      "url": "https://krutilvertel.com/pdf/demo/motorist/service-manual-jac-hfc4da1-2c-demo.pdf#page=15",
+      "locator": "English demo p15, indexed only; screenshot unavailable"
+    }
+  },
+  "rows": [
+    {
+      "id": "jac-n25",
+      "brand": "JAC",
+      "market": "RU",
+      "model": "N25",
+      "source": [
+        "jacAmur"
+      ],
+      "facts": {
+        "gvwKg": 2495,
+        "engineCcSource": 1990,
+        "powerKw": 95,
+        "gearbox": "6-speed",
+        "emissions": "Euro V"
+      },
+      "status": "CANDIDATE",
+      "ecuVerified": false,
+      "routeVerified": false
+    },
+    {
+      "id": "jac-n35",
+      "brand": "JAC",
+      "market": "RU",
+      "model": "N35",
+      "source": [
+        "jacN35"
+      ],
+      "facts": {
+        "engine": "HFC4DB2-1D",
+        "cc": 1999,
+        "powerKw": 95,
+        "gearbox": "LC6T32",
+        "gvwKg": 3490,
+        "wheelbaseMm": 2640,
+        "emissions": "Euro V",
+        "aftertreatment": "EGR+DOC+DPF",
+        "brakes": "hydraulic ABS"
+      },
+      "status": "CANDIDATE",
+      "ecuVerified": false,
+      "routeVerified": false
+    },
+    {
+      "id": "jac-n56-e4",
+      "brand": "JAC",
+      "market": "RU",
+      "model": "N56 Euro IV",
+      "source": [
+        "jacAmur"
+      ],
+      "facts": {
+        "cc": 2771,
+        "powerKw": 85,
+        "torqueNm": 250,
+        "emissions": "Euro IV",
+        "engineCodeUnconfirmed": true
+      },
+      "status": "CANDIDATE",
+      "ecuVerified": false,
+      "routeVerified": false
+    },
+    {
+      "id": "jac-n56-e5",
+      "brand": "JAC",
+      "market": "RU",
+      "model": "N56 Euro V",
+      "source": [
+        "jacNvz3",
+        "jacAmur"
+      ],
+      "facts": {
+        "engine": "HFC4DE1-1D",
+        "cc": 2746,
+        "powerKw": 110,
+        "torqueNm": 355,
+        "gearbox": "ML642A",
+        "gvwKg": 5600,
+        "wheelbaseMm": 3360,
+        "emissions": "Euro V"
+      },
+      "status": "CANDIDATE",
+      "ecuVerified": false,
+      "routeVerified": false
+    },
+    {
+      "id": "jac-n80-2020-short",
+      "brand": "JAC",
+      "market": "RU",
+      "model": "N80 Short (2020)",
+      "source": [
+        "jac2020"
+      ],
+      "facts": {
+        "engine": "ISF3.8S5154",
+        "cc": 3760,
+        "powerHp": 152,
+        "gearbox": "6MT",
+        "gvwKg": 7950,
+        "wheelbaseMm": 3365,
+        "emissions": "Euro V",
+        "aftertreatment": "SCR",
+        "brakes": "pneumatic"
+      },
+      "status": "CANDIDATE",
+      "ecuVerified": false,
+      "routeVerified": false
+    },
+    {
+      "id": "jac-n80-2020-normal",
+      "brand": "JAC",
+      "market": "RU",
+      "model": "N80 Normal (2020)",
+      "source": [
+        "jac2020"
+      ],
+      "facts": {
+        "engine": "ISF3.8S5154",
+        "cc": 3760,
+        "powerHp": 152,
+        "gearbox": "6MT",
+        "gvwKg": 7950,
+        "wheelbaseMm": 3845,
+        "emissions": "Euro V",
+        "aftertreatment": "SCR",
+        "brakes": "pneumatic"
+      },
+      "status": "CANDIDATE",
+      "ecuVerified": false,
+      "routeVerified": false
+    },
+    {
+      "id": "jac-n80-2020-long",
+      "brand": "JAC",
+      "market": "RU",
+      "model": "N80 Long (2020)",
+      "source": [
+        "jac2020"
+      ],
+      "facts": {
+        "engine": "ISF3.8S5154",
+        "cc": 3760,
+        "powerHp": 152,
+        "gearbox": "6MT",
+        "gvwKg": 7950,
+        "wheelbaseMm": 4475,
+        "emissions": "Euro V",
+        "aftertreatment": "SCR",
+        "brakes": "pneumatic"
+      },
+      "status": "CANDIDATE",
+      "ecuVerified": false,
+      "routeVerified": false
+    },
+    {
+      "id": "jac-n90-3845",
+      "brand": "JAC",
+      "market": "RU",
+      "model": "N90",
+      "source": [
+        "jacNvz4"
+      ],
+      "facts": {
+        "engine": "ISF3.8S5168",
+        "gvwKg": 9030,
+        "wheelbaseMm": 3845,
+        "brakes": "pneumatic"
+      },
+      "status": "CANDIDATE",
+      "ecuVerified": false,
+      "routeVerified": false
+    },
+    {
+      "id": "jac-n90l-4475",
+      "brand": "JAC",
+      "market": "RU",
+      "model": "N90L",
+      "source": [
+        "jacNvz"
+      ],
+      "facts": {
+        "engine": "ISF3.8S5168",
+        "gvwKg": 9030,
+        "wheelbaseMm": 4475,
+        "gearbox": "6MT"
+      },
+      "status": "CANDIDATE",
+      "ecuVerified": false,
+      "routeVerified": false
+    },
+    {
+      "id": "jac-n90ls-4475",
+      "brand": "JAC",
+      "market": "RU",
+      "model": "N90LS",
+      "source": [
+        "jacNvz2"
+      ],
+      "facts": {
+        "engine": "ISF3.8S5154",
+        "gvwKg": 9030,
+        "wheelbaseMm": 4475,
+        "emissions": "Euro V",
+        "gearbox": "manual"
+      },
+      "status": "CANDIDATE",
+      "ecuVerified": false,
+      "routeVerified": false
+    },
+    {
+      "id": "jac-n120-2020-short",
+      "brand": "JAC",
+      "market": "RU",
+      "model": "N120 Short (2020)",
+      "source": [
+        "jac2020"
+      ],
+      "facts": {
+        "engine": "ISF3.8S5168",
+        "cc": 3760,
+        "powerHp": 166,
+        "gearbox": "6MT",
+        "gvwKg": 11980,
+        "wheelbaseMm": 3845,
+        "emissions": "Euro V",
+        "aftertreatment": "SCR",
+        "brakes": "pneumatic"
+      },
+      "status": "CANDIDATE",
+      "ecuVerified": false,
+      "routeVerified": false
+    },
+    {
+      "id": "jac-n120-2020-normal",
+      "brand": "JAC",
+      "market": "RU",
+      "model": "N120 Normal (2020)",
+      "source": [
+        "jac2020"
+      ],
+      "facts": {
+        "engine": "ISF3.8S5168",
+        "cc": 3760,
+        "powerHp": 166,
+        "gearbox": "6MT",
+        "gvwKg": 11980,
+        "wheelbaseMm": 4700,
+        "emissions": "Euro V",
+        "aftertreatment": "SCR",
+        "brakes": "pneumatic"
+      },
+      "status": "CANDIDATE",
+      "ecuVerified": false,
+      "routeVerified": false
+    },
+    {
+      "id": "jac-n120-2020-long",
+      "brand": "JAC",
+      "market": "RU",
+      "model": "N120 Long (2020)",
+      "source": [
+        "jac2020"
+      ],
+      "facts": {
+        "engine": "ISF3.8S5168",
+        "cc": 3760,
+        "powerHp": 166,
+        "gearbox": "6MT",
+        "gvwKg": 11980,
+        "wheelbaseMm": 5300,
+        "emissions": "Euro V",
+        "aftertreatment": "SCR",
+        "brakes": "pneumatic"
+      },
+      "status": "CANDIDATE",
+      "ecuVerified": false,
+      "routeVerified": false
+    },
+    {
+      "id": "jac-n120xs",
+      "brand": "JAC",
+      "market": "RU",
+      "model": "N120XS",
+      "source": [
+        "jacNvz3",
+        "jacAmur"
+      ],
+      "facts": {
+        "engineFamily": "4.46 L / 206 hp",
+        "engineSuffixUnverified": true,
+        "gvwKg": 11980,
+        "wheelbaseMm": 3845,
+        "aftertreatment": "SCR",
+        "gearbox": "manual"
+      },
+      "status": "CANDIDATE",
+      "ecuVerified": false,
+      "routeVerified": false
+    },
+    {
+      "id": "jac-n120xl",
+      "brand": "JAC",
+      "market": "RU",
+      "model": "N120XL",
+      "source": [
+        "jacNvz2"
+      ],
+      "facts": {
+        "engine": "B4.5EV210",
+        "gearbox": "C6J76T",
+        "gvwKg": 11980,
+        "wheelbaseMm": 5300,
+        "brakes": "pneumatic"
+      },
+      "status": "CANDIDATE",
+      "ecuVerified": false,
+      "routeVerified": false
+    },
+    {
+      "id": "jac-n200-4x2",
+      "brand": "JAC",
+      "market": "RU",
+      "model": "N200",
+      "source": [
+        "jacNvz3"
+      ],
+      "facts": {
+        "engine": "ISD285 50",
+        "powerHp": 271,
+        "gearbox": "FAST 8MT",
+        "gvwKg": 19980,
+        "wheelbaseMmMax": 6300,
+        "axles": "4x2",
+        "emissions": "Euro V"
+      },
+      "status": "CANDIDATE",
+      "ecuVerified": false,
+      "routeVerified": false
+    },
+    {
+      "id": "jac-n200lp",
+      "brand": "JAC",
+      "market": "RU",
+      "model": "N200LP",
+      "source": [
+        "jacNvz3"
+      ],
+      "facts": {
+        "engine": "ISD285 50",
+        "gearbox": "8JS118TA-B",
+        "gvwKg": 19980,
+        "wheelbaseMm": 6300,
+        "axles": "6x2",
+        "liftAxle": true,
+        "emissions": "Euro V"
+      },
+      "status": "CANDIDATE",
+      "ecuVerified": false,
+      "routeVerified": false
+    },
+    {
+      "id": "jac-n350",
+      "brand": "JAC",
+      "market": "RU",
+      "model": "N350",
+      "source": [
+        "jacNvz2"
+      ],
+      "facts": {
+        "engine": "WP10.350E53",
+        "powerHp": 343,
+        "gearbox": "12JSD180T",
+        "gvwKg": 35000,
+        "axles": "6x4",
+        "wheelbaseMm": [
+          4100,
+          1350
+        ]
+      },
+      "status": "CANDIDATE",
+      "ecuVerified": false,
+      "routeVerified": false
+    },
+    {
+      "id": "jac-n350-amkar",
+      "brand": "JAC",
+      "market": "RU",
+      "model": "N350 AMKAR",
+      "source": [
+        "jacAmur"
+      ],
+      "facts": {
+        "gvwKg": 35000,
+        "powerKw": 252,
+        "torqueNm": 1600,
+        "bodyVariantOnly": true,
+        "ecuSameAsBaseUnconfirmed": true
+      },
+      "status": "CANDIDATE",
+      "ecuVerified": false,
+      "routeVerified": false
+    },
+    {
+      "id": "jac-n350-mixer",
+      "brand": "JAC",
+      "market": "RU",
+      "model": "N350 MIXER",
+      "source": [
+        "jacAmur"
+      ],
+      "facts": {
+        "gvwKg": 35000,
+        "powerKw": 252,
+        "torqueNm": 1600,
+        "bodyVariantOnly": true,
+        "ecuSameAsBaseUnconfirmed": true
+      },
+      "status": "CANDIDATE",
+      "ecuVerified": false,
+      "routeVerified": false
+    },
+    {
+      "id": "jac-n410",
+      "brand": "JAC",
+      "market": "RU",
+      "model": "N410",
+      "source": [
+        "jacAmur"
+      ],
+      "facts": {
+        "gvwKg": 41000,
+        "torqueNm": 2060,
+        "engineCodeUnconfirmed": true
+      },
+      "status": "CANDIDATE",
+      "ecuVerified": false,
+      "routeVerified": false
+    },
+    {
+      "id": "dongfeng-captain-t-1",
+      "brand": "Dongfeng",
+      "market": "RU",
+      "model": "Captain-T DFA1030S-1",
+      "source": [
+        "dfCaptain"
+      ],
+      "facts": {
+        "engine": "Q23-132E60",
+        "cc": 2237,
+        "powerKw": 94,
+        "torqueNm": 315,
+        "gearbox": "5MT",
+        "gvwKg": 2490,
+        "wheelbaseMm": 2800,
+        "emissions": "Euro V per distributor",
+        "brakes": "hydraulic"
+      },
+      "status": "CANDIDATE",
+      "ecuVerified": false,
+      "routeVerified": false
+    },
+    {
+      "id": "dongfeng-captain-t-2",
+      "brand": "Dongfeng",
+      "market": "RU",
+      "model": "Captain-T DFA1030S-2",
+      "source": [
+        "dfCaptain"
+      ],
+      "facts": {
+        "engine": "Q23-132E60",
+        "cc": 2237,
+        "powerKw": 94,
+        "torqueNm": 315,
+        "gearbox": "5MT",
+        "gvwKg": 3490,
+        "wheelbaseMm": 2800,
+        "emissions": "Euro V per distributor",
+        "brakes": "hydraulic"
+      },
+      "status": "CANDIDATE",
+      "ecuVerified": false,
+      "routeVerified": false
+    },
+    {
+      "id": "dongfeng-c120t",
+      "brand": "Dongfeng",
+      "market": "RU",
+      "model": "C120T",
+      "source": [
+        "dfC120"
+      ],
+      "facts": {
+        "engine": "ISF3.8s5154",
+        "powerKw": 112,
+        "torqueNm": 491,
+        "gearbox": "8JS75TC",
+        "gvwKg": 11900,
+        "wheelbaseMm": 3308,
+        "emissions": "Euro V",
+        "brakes": "pneumatic drum/drum ABS ESC"
+      },
+      "status": "CANDIDATE",
+      "ecuVerified": false,
+      "routeVerified": false
+    },
+    {
+      "id": "dongfeng-c120s",
+      "brand": "Dongfeng",
+      "market": "RU",
+      "model": "C120S",
+      "source": [
+        "dfC120"
+      ],
+      "facts": {
+        "engine": "ISF3.8s5154",
+        "powerKw": 112,
+        "torqueNm": 491,
+        "gearbox": "8JS75TC",
+        "gvwKg": 11900,
+        "wheelbaseMm": 3800,
+        "emissions": "Euro V",
+        "brakes": "pneumatic drum/drum ABS ESC"
+      },
+      "status": "CANDIDATE",
+      "ecuVerified": false,
+      "routeVerified": false
+    },
+    {
+      "id": "dongfeng-c120m",
+      "brand": "Dongfeng",
+      "market": "RU",
+      "model": "C120M",
+      "source": [
+        "dfC120"
+      ],
+      "facts": {
+        "engine": "ISF3.8s5154",
+        "powerKw": 112,
+        "torqueNm": 491,
+        "gearbox": "8JS75TC",
+        "gvwKg": 11900,
+        "wheelbaseMm": 4400,
+        "emissions": "Euro V",
+        "brakes": "pneumatic drum/drum ABS ESC"
+      },
+      "status": "CANDIDATE",
+      "ecuVerified": false,
+      "routeVerified": false
+    },
+    {
+      "id": "dongfeng-c120n",
+      "brand": "Dongfeng",
+      "market": "RU",
+      "model": "C120N",
+      "source": [
+        "dfC120"
+      ],
+      "facts": {
+        "engine": "ISF3.8S5168",
+        "powerKw": 122,
+        "torqueNm": 592,
+        "gearbox": "8JS75TC",
+        "gvwKg": 11900,
+        "wheelbaseMm": 4700,
+        "emissions": "Euro V",
+        "brakes": "pneumatic drum/drum ABS ESC"
+      },
+      "status": "CANDIDATE",
+      "ecuVerified": false,
+      "routeVerified": false
+    },
+    {
+      "id": "dongfeng-c120l",
+      "brand": "Dongfeng",
+      "market": "RU",
+      "model": "C120L",
+      "source": [
+        "dfC120"
+      ],
+      "facts": {
+        "engine": "ISF3.8S5168",
+        "powerKw": 122,
+        "torqueNm": 592,
+        "gearbox": "8JS75TC",
+        "gvwKg": 11900,
+        "wheelbaseMm": 5200,
+        "emissions": "Euro V",
+        "brakes": "pneumatic drum/drum ABS ESC"
+      },
+      "status": "CANDIDATE",
+      "ecuVerified": false,
+      "routeVerified": false
+    },
+    {
+      "id": "dongfeng-c80n",
+      "brand": "Dongfeng",
+      "market": "RU",
+      "model": "C80N",
+      "source": [
+        "dfNvz"
+      ],
+      "facts": {
+        "engine": "ISF3.8s5154",
+        "gearbox": "C6J55T",
+        "gvwKg": 7990,
+        "wheelbaseMmMax": 3850
+      },
+      "status": "CANDIDATE",
+      "ecuVerified": false,
+      "routeVerified": false
+    },
+    {
+      "id": "dongfeng-c80l",
+      "brand": "Dongfeng",
+      "market": "RU",
+      "model": "C80L",
+      "source": [
+        "dfNvz2"
+      ],
+      "facts": {
+        "engine": "ISF3.8s5154",
+        "gearbox": "C6J55",
+        "gvwKg": 7990,
+        "emissions": "Euro V"
+      },
+      "status": "CANDIDATE",
+      "ecuVerified": false,
+      "routeVerified": false
+    },
+    {
+      "id": "dongfeng-z80n",
+      "brand": "Dongfeng",
+      "market": "RU",
+      "model": "Z80N",
+      "source": [
+        "dfNvz2"
+      ],
+      "facts": {
+        "engine": "ZD30D15-5N",
+        "gearbox": "8J45TA",
+        "gvwKg": 7990
+      },
+      "status": "CANDIDATE",
+      "ecuVerified": false,
+      "routeVerified": false
+    },
+    {
+      "id": "dongfeng-gx-4x2",
+      "brand": "Dongfeng",
+      "market": "RU",
+      "model": "GX 4x2",
+      "source": [
+        "dfOfficial"
+      ],
+      "facts": {
+        "engine": "ISZ520",
+        "powerHpSource": 508,
+        "torqueNm": 2430,
+        "gearbox": "ZF 12TX2620",
+        "axles": "4x2"
+      },
+      "status": "CANDIDATE",
+      "ecuVerified": false,
+      "routeVerified": false
+    },
+    {
+      "id": "dongfeng-kx-4x2",
+      "brand": "Dongfeng",
+      "market": "RU",
+      "model": "KX 4x2",
+      "source": [
+        "dfOfficial"
+      ],
+      "facts": {
+        "engine": "ISZ520",
+        "powerHpSource": 508,
+        "torqueNm": 2430,
+        "gearbox": "ZF 12TX2620",
+        "axles": "4x2"
+      },
+      "status": "CANDIDATE",
+      "ecuVerified": false,
+      "routeVerified": false
+    },
+    {
+      "id": "dongfeng-gx-6x4",
+      "brand": "Dongfeng",
+      "market": "RU",
+      "model": "GX 6x4",
+      "source": [
+        "dfOfficial"
+      ],
+      "facts": {
+        "engine": "ISZ520",
+        "powerHpSource": 508,
+        "torqueNm": 2430,
+        "gearbox": "ZF12TX2620 AMT",
+        "axles": "6x4"
+      },
+      "status": "CANDIDATE",
+      "ecuVerified": false,
+      "routeVerified": false
+    },
+    {
+      "id": "dongfeng-gx-pro",
+      "brand": "Dongfeng",
+      "market": "RU",
+      "model": "GX Pro DFH4180",
+      "source": [
+        "dfVt"
+      ],
+      "facts": {
+        "powerHpSource": 520,
+        "axles": "4x2",
+        "gearbox": "Eaton automatic per dealer",
+        "engineCodeUnconfirmed": true
+      },
+      "status": "CANDIDATE",
+      "ecuVerified": false,
+      "routeVerified": false
+    },
+    {
+      "id": "dongfeng-kc-6x4",
+      "brand": "Dongfeng",
+      "market": "RU",
+      "model": "KC 6x4",
+      "source": [
+        "dfOfficial"
+      ],
+      "facts": {
+        "engine": "dCi420-51",
+        "powerHp": 420,
+        "torqueNm": 2000,
+        "gearbox": "12JSDX220T-B DD",
+        "axles": "6x4"
+      },
+      "status": "CANDIDATE",
+      "ecuVerified": false,
+      "routeVerified": false
+    },
+    {
+      "id": "dongfeng-kc-8x4",
+      "brand": "Dongfeng",
+      "market": "RU",
+      "model": "KC 8x4",
+      "source": [
+        "dfOfficial"
+      ],
+      "facts": {
+        "engine": "dCi450-51",
+        "powerHp": 450,
+        "torqueNm": 2100,
+        "gearbox": "12JSDX240TB DD",
+        "axles": "8x4"
+      },
+      "status": "CANDIDATE",
+      "ecuVerified": false,
+      "routeVerified": false
+    }
+  ],
+  "codePointers": [
+    {
+      "id": "jac-hfc4da1-2c-chinaiv-p0030",
+      "engine": "HFC4DA1-2C",
+      "emissions": "China IV",
+      "vehicleScope": "Sunray engine manual; N-series fitment not assumed",
+      "format": "P-code",
+      "code": "P0030",
+      "source": "jacManualRu",
+      "printedPage": 100,
+      "topic": "Нагрев кислородного датчика",
+      "status": "HOLD_INDEXED_TEXT_ONLY",
+      "publish": false
+    },
+    {
+      "id": "jac-hfc4da1-2c-chinaiv-p0031",
+      "engine": "HFC4DA1-2C",
+      "emissions": "China IV",
+      "vehicleScope": "Sunray engine manual; N-series fitment not assumed",
+      "format": "P-code",
+      "code": "P0031",
+      "source": "jacManualRu",
+      "printedPage": 100,
+      "topic": "Нагрев кислородного датчика",
+      "status": "HOLD_INDEXED_TEXT_ONLY",
+      "publish": false
+    },
+    {
+      "id": "jac-hfc4da1-2c-chinaiv-p0032",
+      "engine": "HFC4DA1-2C",
+      "emissions": "China IV",
+      "vehicleScope": "Sunray engine manual; N-series fitment not assumed",
+      "format": "P-code",
+      "code": "P0032",
+      "source": "jacManualRu",
+      "printedPage": 100,
+      "topic": "Нагрев кислородного датчика",
+      "status": "HOLD_INDEXED_TEXT_ONLY",
+      "publish": false
+    },
+    {
+      "id": "jac-hfc4da1-2c-chinaiv-p0045",
+      "engine": "HFC4DA1-2C",
+      "emissions": "China IV",
+      "vehicleScope": "Sunray engine manual; N-series fitment not assumed",
+      "format": "P-code",
+      "code": "P0045",
+      "source": "jacManualRu",
+      "printedPage": 100,
+      "topic": "Управление EGR; проверить необычное значение относительно универсальной OBD таблицы",
+      "status": "HOLD_INDEXED_TEXT_ONLY",
+      "publish": false
+    },
+    {
+      "id": "jac-hfc4da1-2c-chinaiv-p0046",
+      "engine": "HFC4DA1-2C",
+      "emissions": "China IV",
+      "vehicleScope": "Sunray engine manual; N-series fitment not assumed",
+      "format": "P-code",
+      "code": "P0046",
+      "source": "jacManualRu",
+      "printedPage": 100,
+      "topic": "Управление EGR; проверить необычное значение относительно универсальной OBD таблицы",
+      "status": "HOLD_INDEXED_TEXT_ONLY",
+      "publish": false
+    },
+    {
+      "id": "jac-hfc4da1-2c-chinaiv-p0047",
+      "engine": "HFC4DA1-2C",
+      "emissions": "China IV",
+      "vehicleScope": "Sunray engine manual; N-series fitment not assumed",
+      "format": "P-code",
+      "code": "P0047",
+      "source": "jacManualRu",
+      "printedPage": 100,
+      "topic": "Управление EGR; проверить необычное значение относительно универсальной OBD таблицы",
+      "status": "HOLD_INDEXED_TEXT_ONLY",
+      "publish": false
+    },
+    {
+      "id": "jac-hfc4da1-2c-chinaiv-p0048",
+      "engine": "HFC4DA1-2C",
+      "emissions": "China IV",
+      "vehicleScope": "Sunray engine manual; N-series fitment not assumed",
+      "format": "P-code",
+      "code": "P0048",
+      "source": "jacManualRu",
+      "printedPage": 100,
+      "topic": "Управление EGR; проверить необычное значение относительно универсальной OBD таблицы",
+      "status": "HOLD_INDEXED_TEXT_ONLY",
+      "publish": false
+    },
+    {
+      "id": "jac-hfc4da1-2c-chinaiv-p0069",
+      "engine": "HFC4DA1-2C",
+      "emissions": "China IV",
+      "vehicleScope": "Sunray engine manual; N-series fitment not assumed",
+      "format": "P-code",
+      "code": "P0069",
+      "source": "jacManualRu",
+      "printedPage": 100,
+      "topic": "Правдоподобие давления и температуры окружающей среды",
+      "status": "HOLD_INDEXED_TEXT_ONLY",
+      "publish": false
+    },
+    {
+      "id": "jac-hfc4da1-2c-chinaiv-p0070",
+      "engine": "HFC4DA1-2C",
+      "emissions": "China IV",
+      "vehicleScope": "Sunray engine manual; N-series fitment not assumed",
+      "format": "P-code",
+      "code": "P0070",
+      "source": "jacManualRu",
+      "printedPage": 100,
+      "topic": "Правдоподобие давления и температуры окружающей среды",
+      "status": "HOLD_INDEXED_TEXT_ONLY",
+      "publish": false
+    },
+    {
+      "id": "jac-hfc4da1-2c-chinaiv-p0072",
+      "engine": "HFC4DA1-2C",
+      "emissions": "China IV",
+      "vehicleScope": "Sunray engine manual; N-series fitment not assumed",
+      "format": "P-code",
+      "code": "P0072",
+      "source": "jacManualRu",
+      "printedPage": 100,
+      "topic": "Правдоподобие давления и температуры окружающей среды",
+      "status": "HOLD_INDEXED_TEXT_ONLY",
+      "publish": false
+    },
+    {
+      "id": "jac-hfc4da1-2c-chinaiv-p0073",
+      "engine": "HFC4DA1-2C",
+      "emissions": "China IV",
+      "vehicleScope": "Sunray engine manual; N-series fitment not assumed",
+      "format": "P-code",
+      "code": "P0073",
+      "source": "jacManualRu",
+      "printedPage": 100,
+      "topic": "Правдоподобие давления и температуры окружающей среды",
+      "status": "HOLD_INDEXED_TEXT_ONLY",
+      "publish": false
+    },
+    {
+      "id": "jac-hfc4da1-2c-chinaiv-p0087",
+      "engine": "HFC4DA1-2C",
+      "emissions": "China IV",
+      "vehicleScope": "Sunray engine manual; N-series fitment not assumed",
+      "format": "P-code",
+      "code": "P0087",
+      "source": "jacManualRu",
+      "printedPage": 100,
+      "topic": "Контроль давления топлива",
+      "status": "HOLD_INDEXED_TEXT_ONLY",
+      "publish": false
+    },
+    {
+      "id": "jac-hfc4da1-2c-chinaiv-p0088",
+      "engine": "HFC4DA1-2C",
+      "emissions": "China IV",
+      "vehicleScope": "Sunray engine manual; N-series fitment not assumed",
+      "format": "P-code",
+      "code": "P0088",
+      "source": "jacManualRu",
+      "printedPage": 100,
+      "topic": "Контроль давления топлива",
+      "status": "HOLD_INDEXED_TEXT_ONLY",
+      "publish": false
+    },
+    {
+      "id": "jac-hfc4da1-2c-chinaiv-p00be",
+      "engine": "HFC4DA1-2C",
+      "emissions": "China IV",
+      "vehicleScope": "Sunray engine manual; N-series fitment not assumed",
+      "format": "P-code",
+      "code": "P00BE",
+      "source": "jacManualRu",
+      "printedPage": 100,
+      "topic": "Контроль давления топлива",
+      "status": "HOLD_INDEXED_TEXT_ONLY",
+      "publish": false
+    },
+    {
+      "id": "jac-hfc4da1-2c-chinaiv-p0097",
+      "engine": "HFC4DA1-2C",
+      "emissions": "China IV",
+      "vehicleScope": "Sunray engine manual; N-series fitment not assumed",
+      "format": "P-code",
+      "code": "P0097",
+      "source": "jacManualRu",
+      "printedPage": 100,
+      "topic": "Воздушный тракт и температурные датчики",
+      "status": "HOLD_INDEXED_TEXT_ONLY",
+      "publish": false
+    },
+    {
+      "id": "jac-hfc4da1-2c-chinaiv-p0098",
+      "engine": "HFC4DA1-2C",
+      "emissions": "China IV",
+      "vehicleScope": "Sunray engine manual; N-series fitment not assumed",
+      "format": "P-code",
+      "code": "P0098",
+      "source": "jacManualRu",
+      "printedPage": 100,
+      "topic": "Воздушный тракт и температурные датчики",
+      "status": "HOLD_INDEXED_TEXT_ONLY",
+      "publish": false
+    },
+    {
+      "id": "jac-hfc4da1-2c-chinaiv-p0100",
+      "engine": "HFC4DA1-2C",
+      "emissions": "China IV",
+      "vehicleScope": "Sunray engine manual; N-series fitment not assumed",
+      "format": "P-code",
+      "code": "P0100",
+      "source": "jacManualRu",
+      "printedPage": 100,
+      "topic": "Воздушный тракт и температурные датчики",
+      "status": "HOLD_INDEXED_TEXT_ONLY",
+      "publish": false
+    },
+    {
+      "id": "jac-hfc4da1-2c-chinaiv-p0101",
+      "engine": "HFC4DA1-2C",
+      "emissions": "China IV",
+      "vehicleScope": "Sunray engine manual; N-series fitment not assumed",
+      "format": "P-code",
+      "code": "P0101",
+      "source": "jacManualRu",
+      "printedPage": 100,
+      "topic": "Воздушный тракт и температурные датчики",
+      "status": "HOLD_INDEXED_TEXT_ONLY",
+      "publish": false
+    },
+    {
+      "id": "jac-hfc4da1-2c-chinaiv-p0102",
+      "engine": "HFC4DA1-2C",
+      "emissions": "China IV",
+      "vehicleScope": "Sunray engine manual; N-series fitment not assumed",
+      "format": "P-code",
+      "code": "P0102",
+      "source": "jacManualRu",
+      "printedPage": 100,
+      "topic": "Воздушный тракт и температурные датчики",
+      "status": "HOLD_INDEXED_TEXT_ONLY",
+      "publish": false
+    },
+    {
+      "id": "jac-hfc4da1-2c-chinaiv-p0103",
+      "engine": "HFC4DA1-2C",
+      "emissions": "China IV",
+      "vehicleScope": "Sunray engine manual; N-series fitment not assumed",
+      "format": "P-code",
+      "code": "P0103",
+      "source": "jacManualRu",
+      "printedPage": 100,
+      "topic": "Воздушный тракт и температурные датчики",
+      "status": "HOLD_INDEXED_TEXT_ONLY",
+      "publish": false
+    },
+    {
+      "id": "jac-hfc4da1-2c-chinaiv-p010c",
+      "engine": "HFC4DA1-2C",
+      "emissions": "China IV",
+      "vehicleScope": "Sunray engine manual; N-series fitment not assumed",
+      "format": "P-code",
+      "code": "P010C",
+      "source": "jacManualRu",
+      "printedPage": 100,
+      "topic": "Воздушный тракт и температурные датчики",
+      "status": "HOLD_INDEXED_TEXT_ONLY",
+      "publish": false
+    },
+    {
+      "id": "jac-hfc4da1-2c-chinaiv-p010d",
+      "engine": "HFC4DA1-2C",
+      "emissions": "China IV",
+      "vehicleScope": "Sunray engine manual; N-series fitment not assumed",
+      "format": "P-code",
+      "code": "P010D",
+      "source": "jacManualRu",
+      "printedPage": 100,
+      "topic": "Воздушный тракт и температурные датчики",
+      "status": "HOLD_INDEXED_TEXT_ONLY",
+      "publish": false
+    },
+    {
+      "id": "jac-hfc4da1-2c-chinaiv-p0112",
+      "engine": "HFC4DA1-2C",
+      "emissions": "China IV",
+      "vehicleScope": "Sunray engine manual; N-series fitment not assumed",
+      "format": "P-code",
+      "code": "P0112",
+      "source": "jacManualRu",
+      "printedPage": 100,
+      "topic": "Воздушный тракт и температурные датчики",
+      "status": "HOLD_INDEXED_TEXT_ONLY",
+      "publish": false
+    },
+    {
+      "id": "jac-hfc4da1-2c-chinaiv-p0113",
+      "engine": "HFC4DA1-2C",
+      "emissions": "China IV",
+      "vehicleScope": "Sunray engine manual; N-series fitment not assumed",
+      "format": "P-code",
+      "code": "P0113",
+      "source": "jacManualRu",
+      "printedPage": 100,
+      "topic": "Воздушный тракт и температурные датчики",
+      "status": "HOLD_INDEXED_TEXT_ONLY",
+      "publish": false
+    },
+    {
+      "id": "jac-hfc4da1-2c-chinaiv-p0116",
+      "engine": "HFC4DA1-2C",
+      "emissions": "China IV",
+      "vehicleScope": "Sunray engine manual; N-series fitment not assumed",
+      "format": "P-code",
+      "code": "P0116",
+      "source": "jacManualRu",
+      "printedPage": 100,
+      "topic": "Воздушный тракт и температурные датчики",
+      "status": "HOLD_INDEXED_TEXT_ONLY",
+      "publish": false
+    },
+    {
+      "id": "jac-hfc4da1-2c-chinaiv-p0222",
+      "engine": "HFC4DA1-2C",
+      "emissions": "China IV",
+      "vehicleScope": "Sunray engine manual; N-series fitment not assumed",
+      "format": "P-code",
+      "code": "P0222",
+      "source": "jacManualRu",
+      "printedPage": 102,
+      "topic": "Второй канал педали акселератора",
+      "status": "HOLD_INDEXED_TEXT_ONLY",
+      "publish": false
+    },
+    {
+      "id": "jac-hfc4da1-2c-chinaiv-p0223",
+      "engine": "HFC4DA1-2C",
+      "emissions": "China IV",
+      "vehicleScope": "Sunray engine manual; N-series fitment not assumed",
+      "format": "P-code",
+      "code": "P0223",
+      "source": "jacManualRu",
+      "printedPage": 102,
+      "topic": "Второй канал педали акселератора",
+      "status": "HOLD_INDEXED_TEXT_ONLY",
+      "publish": false
+    },
+    {
+      "id": "jac-hfc4da1-2c-chinaiv-p022a",
+      "engine": "HFC4DA1-2C",
+      "emissions": "China IV",
+      "vehicleScope": "Sunray engine manual; N-series fitment not assumed",
+      "format": "P-code",
+      "code": "P022A",
+      "source": "jacManualRu",
+      "printedPage": 102,
+      "topic": "Клапан и обход охлаждения EGR",
+      "status": "HOLD_INDEXED_TEXT_ONLY",
+      "publish": false
+    },
+    {
+      "id": "jac-hfc4da1-2c-chinaiv-p022b",
+      "engine": "HFC4DA1-2C",
+      "emissions": "China IV",
+      "vehicleScope": "Sunray engine manual; N-series fitment not assumed",
+      "format": "P-code",
+      "code": "P022B",
+      "source": "jacManualRu",
+      "printedPage": 102,
+      "topic": "Клапан и обход охлаждения EGR",
+      "status": "HOLD_INDEXED_TEXT_ONLY",
+      "publish": false
+    },
+    {
+      "id": "jac-hfc4da1-2c-chinaiv-p022c",
+      "engine": "HFC4DA1-2C",
+      "emissions": "China IV",
+      "vehicleScope": "Sunray engine manual; N-series fitment not assumed",
+      "format": "P-code",
+      "code": "P022C",
+      "source": "jacManualRu",
+      "printedPage": 102,
+      "topic": "Клапан и обход охлаждения EGR",
+      "status": "HOLD_INDEXED_TEXT_ONLY",
+      "publish": false
+    },
+    {
+      "id": "jac-hfc4da1-2c-chinaiv-p022e",
+      "engine": "HFC4DA1-2C",
+      "emissions": "China IV",
+      "vehicleScope": "Sunray engine manual; N-series fitment not assumed",
+      "format": "P-code",
+      "code": "P022E",
+      "source": "jacManualRu",
+      "printedPage": 102,
+      "topic": "Клапан и обход охлаждения EGR",
+      "status": "HOLD_INDEXED_TEXT_ONLY",
+      "publish": false
+    },
+    {
+      "id": "jac-hfc4da1-2c-chinaiv-p022f",
+      "engine": "HFC4DA1-2C",
+      "emissions": "China IV",
+      "vehicleScope": "Sunray engine manual; N-series fitment not assumed",
+      "format": "P-code",
+      "code": "P022F",
+      "source": "jacManualRu",
+      "printedPage": 102,
+      "topic": "Клапан и обход охлаждения EGR",
+      "status": "HOLD_INDEXED_TEXT_ONLY",
+      "publish": false
+    },
+    {
+      "id": "jac-hfc4da1-2c-chinaiv-p023d",
+      "engine": "HFC4DA1-2C",
+      "emissions": "China IV",
+      "vehicleScope": "Sunray engine manual; N-series fitment not assumed",
+      "format": "P-code",
+      "code": "P023D",
+      "source": "jacManualRu",
+      "printedPage": 102,
+      "topic": "Клапан и обход охлаждения EGR",
+      "status": "HOLD_INDEXED_TEXT_ONLY",
+      "publish": false
+    },
+    {
+      "id": "jac-hfc4da1-2c-chinaiv-p023e",
+      "engine": "HFC4DA1-2C",
+      "emissions": "China IV",
+      "vehicleScope": "Sunray engine manual; N-series fitment not assumed",
+      "format": "P-code",
+      "code": "P023E",
+      "source": "jacManualRu",
+      "printedPage": 102,
+      "topic": "Клапан и обход охлаждения EGR",
+      "status": "HOLD_INDEXED_TEXT_ONLY",
+      "publish": false
+    },
+    {
+      "id": "jac-hfc4da1-2c-chinaiv-p024a",
+      "engine": "HFC4DA1-2C",
+      "emissions": "China IV",
+      "vehicleScope": "Sunray engine manual; N-series fitment not assumed",
+      "format": "P-code",
+      "code": "P024A",
+      "source": "jacManualRu",
+      "printedPage": 102,
+      "topic": "Клапан и обход охлаждения EGR",
+      "status": "HOLD_INDEXED_TEXT_ONLY",
+      "publish": false
+    },
+    {
+      "id": "jac-hfc4da1-2c-chinaiv-p024e",
+      "engine": "HFC4DA1-2C",
+      "emissions": "China IV",
+      "vehicleScope": "Sunray engine manual; N-series fitment not assumed",
+      "format": "P-code",
+      "code": "P024E",
+      "source": "jacManualRu",
+      "printedPage": 102,
+      "topic": "Клапан и обход охлаждения EGR",
+      "status": "HOLD_INDEXED_TEXT_ONLY",
+      "publish": false
+    },
+    {
+      "id": "jac-hfc4da1-2c-chinaiv-p024f",
+      "engine": "HFC4DA1-2C",
+      "emissions": "China IV",
+      "vehicleScope": "Sunray engine manual; N-series fitment not assumed",
+      "format": "P-code",
+      "code": "P024F",
+      "source": "jacManualRu",
+      "printedPage": 102,
+      "topic": "Клапан и обход охлаждения EGR",
+      "status": "HOLD_INDEXED_TEXT_ONLY",
+      "publish": false
+    },
+    {
+      "id": "jac-hfc4da1-2c-chinaiv-p0234",
+      "engine": "HFC4DA1-2C",
+      "emissions": "China IV",
+      "vehicleScope": "Sunray engine manual; N-series fitment not assumed",
+      "format": "P-code",
+      "code": "P0234",
+      "source": "jacManualRu",
+      "printedPage": 102,
+      "topic": "Расход/давление воздуха, OEM трактовка требует сверки",
+      "status": "HOLD_INDEXED_TEXT_ONLY",
+      "publish": false
+    },
+    {
+      "id": "jac-hfc4da1-2c-chinaiv-p0237",
+      "engine": "HFC4DA1-2C",
+      "emissions": "China IV",
+      "vehicleScope": "Sunray engine manual; N-series fitment not assumed",
+      "format": "P-code",
+      "code": "P0237",
+      "source": "jacManualRu",
+      "printedPage": 102,
+      "topic": "Расход/давление воздуха, OEM трактовка требует сверки",
+      "status": "HOLD_INDEXED_TEXT_ONLY",
+      "publish": false
+    },
+    {
+      "id": "jac-hfc4da1-2c-chinaiv-p0238",
+      "engine": "HFC4DA1-2C",
+      "emissions": "China IV",
+      "vehicleScope": "Sunray engine manual; N-series fitment not assumed",
+      "format": "P-code",
+      "code": "P0238",
+      "source": "jacManualRu",
+      "printedPage": 102,
+      "topic": "Расход/давление воздуха, OEM трактовка требует сверки",
+      "status": "HOLD_INDEXED_TEXT_ONLY",
+      "publish": false
+    },
+    {
+      "id": "jac-hfc4da1-2c-chinaiv-p0251",
+      "engine": "HFC4DA1-2C",
+      "emissions": "China IV",
+      "vehicleScope": "Sunray engine manual; N-series fitment not assumed",
+      "format": "P-code",
+      "code": "P0251",
+      "source": "jacManualRu",
+      "printedPage": 102,
+      "topic": "Управление дозированием топлива, терминология перевода неоднозначна",
+      "status": "HOLD_INDEXED_TEXT_ONLY",
+      "publish": false
+    },
+    {
+      "id": "jac-hfc4da1-2c-chinaiv-p0252",
+      "engine": "HFC4DA1-2C",
+      "emissions": "China IV",
+      "vehicleScope": "Sunray engine manual; N-series fitment not assumed",
+      "format": "P-code",
+      "code": "P0252",
+      "source": "jacManualRu",
+      "printedPage": 102,
+      "topic": "Управление дозированием топлива, терминология перевода неоднозначна",
+      "status": "HOLD_INDEXED_TEXT_ONLY",
+      "publish": false
+    },
+    {
+      "id": "jac-hfc4da1-2c-chinaiv-p0253",
+      "engine": "HFC4DA1-2C",
+      "emissions": "China IV",
+      "vehicleScope": "Sunray engine manual; N-series fitment not assumed",
+      "format": "P-code",
+      "code": "P0253",
+      "source": "jacManualRu",
+      "printedPage": 102,
+      "topic": "Управление дозированием топлива, терминология перевода неоднозначна",
+      "status": "HOLD_INDEXED_TEXT_ONLY",
+      "publish": false
+    },
+    {
+      "id": "jac-hfc4da1-2c-chinaiv-p0254",
+      "engine": "HFC4DA1-2C",
+      "emissions": "China IV",
+      "vehicleScope": "Sunray engine manual; N-series fitment not assumed",
+      "format": "P-code",
+      "code": "P0254",
+      "source": "jacManualRu",
+      "printedPage": 102,
+      "topic": "Управление дозированием топлива, терминология перевода неоднозначна",
+      "status": "HOLD_INDEXED_TEXT_ONLY",
+      "publish": false
+    },
+    {
+      "id": "jac-hfc4da1-2c-chinaiv-p0255",
+      "engine": "HFC4DA1-2C",
+      "emissions": "China IV",
+      "vehicleScope": "Sunray engine manual; N-series fitment not assumed",
+      "format": "P-code",
+      "code": "P0255",
+      "source": "jacManualRu",
+      "printedPage": 102,
+      "topic": "Управление дозированием топлива, терминология перевода неоднозначна",
+      "status": "HOLD_INDEXED_TEXT_ONLY",
+      "publish": false
+    },
+    {
+      "id": "jac-hfc4da1-2c-chinaiv-p025c",
+      "engine": "HFC4DA1-2C",
+      "emissions": "China IV",
+      "vehicleScope": "Sunray engine manual; N-series fitment not assumed",
+      "format": "P-code",
+      "code": "P025C",
+      "source": "jacManualRu",
+      "printedPage": 102,
+      "topic": "Управление дозированием топлива, терминология перевода неоднозначна",
+      "status": "HOLD_INDEXED_TEXT_ONLY",
+      "publish": false
+    },
+    {
+      "id": "jac-hfc4da1-2c-chinaiv-p025d",
+      "engine": "HFC4DA1-2C",
+      "emissions": "China IV",
+      "vehicleScope": "Sunray engine manual; N-series fitment not assumed",
+      "format": "P-code",
+      "code": "P025D",
+      "source": "jacManualRu",
+      "printedPage": 102,
+      "topic": "Управление дозированием топлива, терминология перевода неоднозначна",
+      "status": "HOLD_INDEXED_TEXT_ONLY",
+      "publish": false
+    },
+    {
+      "id": "jac-hfc4da1-2c-chinaiv-p0335",
+      "engine": "HFC4DA1-2C",
+      "emissions": "China IV",
+      "vehicleScope": "Sunray engine manual; N-series fitment not assumed",
+      "format": "P-code",
+      "code": "P0335",
+      "source": "jacManualRu",
+      "printedPage": 103,
+      "topic": "Сигналы коленвала и распредвала",
+      "status": "HOLD_INDEXED_TEXT_ONLY",
+      "publish": false
+    },
+    {
+      "id": "jac-hfc4da1-2c-chinaiv-p0336",
+      "engine": "HFC4DA1-2C",
+      "emissions": "China IV",
+      "vehicleScope": "Sunray engine manual; N-series fitment not assumed",
+      "format": "P-code",
+      "code": "P0336",
+      "source": "jacManualRu",
+      "printedPage": 103,
+      "topic": "Сигналы коленвала и распредвала",
+      "status": "HOLD_INDEXED_TEXT_ONLY",
+      "publish": false
+    },
+    {
+      "id": "jac-hfc4da1-2c-chinaiv-p0339",
+      "engine": "HFC4DA1-2C",
+      "emissions": "China IV",
+      "vehicleScope": "Sunray engine manual; N-series fitment not assumed",
+      "format": "P-code",
+      "code": "P0339",
+      "source": "jacManualRu",
+      "printedPage": 103,
+      "topic": "Сигналы коленвала и распредвала",
+      "status": "HOLD_INDEXED_TEXT_ONLY",
+      "publish": false
+    },
+    {
+      "id": "jac-hfc4da1-2c-chinaiv-p0340",
+      "engine": "HFC4DA1-2C",
+      "emissions": "China IV",
+      "vehicleScope": "Sunray engine manual; N-series fitment not assumed",
+      "format": "P-code",
+      "code": "P0340",
+      "source": "jacManualRu",
+      "printedPage": 103,
+      "topic": "Сигналы коленвала и распредвала",
+      "status": "HOLD_INDEXED_TEXT_ONLY",
+      "publish": false
+    },
+    {
+      "id": "jac-hfc4da1-2c-chinaiv-p0341",
+      "engine": "HFC4DA1-2C",
+      "emissions": "China IV",
+      "vehicleScope": "Sunray engine manual; N-series fitment not assumed",
+      "format": "P-code",
+      "code": "P0341",
+      "source": "jacManualRu",
+      "printedPage": 103,
+      "topic": "Сигналы коленвала и распредвала",
+      "status": "HOLD_INDEXED_TEXT_ONLY",
+      "publish": false
+    },
+    {
+      "id": "jac-hfc4da1-2c-chinaiv-p0380",
+      "engine": "HFC4DA1-2C",
+      "emissions": "China IV",
+      "vehicleScope": "Sunray engine manual; N-series fitment not assumed",
+      "format": "P-code",
+      "code": "P0380",
+      "source": "jacManualRu",
+      "printedPage": 103,
+      "topic": "Индикатор предпускового подогрева",
+      "status": "HOLD_INDEXED_TEXT_ONLY",
+      "publish": false
+    },
+    {
+      "id": "jac-hfc4da1-2c-chinaiv-p0382",
+      "engine": "HFC4DA1-2C",
+      "emissions": "China IV",
+      "vehicleScope": "Sunray engine manual; N-series fitment not assumed",
+      "format": "P-code",
+      "code": "P0382",
+      "source": "jacManualRu",
+      "printedPage": 103,
+      "topic": "Индикатор предпускового подогрева",
+      "status": "HOLD_INDEXED_TEXT_ONLY",
+      "publish": false
+    },
+    {
+      "id": "jac-hfc4da1-2c-chinaiv-p0401",
+      "engine": "HFC4DA1-2C",
+      "emissions": "China IV",
+      "vehicleScope": "Sunray engine manual; N-series fitment not assumed",
+      "format": "P-code",
+      "code": "P0401",
+      "source": "jacManualRu",
+      "printedPage": 103,
+      "topic": "EGR и отклонения расхода воздуха, проверить направление отклонения по OEM",
+      "status": "HOLD_INDEXED_TEXT_ONLY",
+      "publish": false
+    },
+    {
+      "id": "jac-hfc4da1-2c-chinaiv-p0402",
+      "engine": "HFC4DA1-2C",
+      "emissions": "China IV",
+      "vehicleScope": "Sunray engine manual; N-series fitment not assumed",
+      "format": "P-code",
+      "code": "P0402",
+      "source": "jacManualRu",
+      "printedPage": 103,
+      "topic": "EGR и отклонения расхода воздуха, проверить направление отклонения по OEM",
+      "status": "HOLD_INDEXED_TEXT_ONLY",
+      "publish": false
+    },
+    {
+      "id": "jac-hfc4da1-2c-chinaiv-p0403",
+      "engine": "HFC4DA1-2C",
+      "emissions": "China IV",
+      "vehicleScope": "Sunray engine manual; N-series fitment not assumed",
+      "format": "P-code",
+      "code": "P0403",
+      "source": "jacManualRu",
+      "printedPage": 103,
+      "topic": "EGR и отклонения расхода воздуха, проверить направление отклонения по OEM",
+      "status": "HOLD_INDEXED_TEXT_ONLY",
+      "publish": false
+    },
+    {
+      "id": "jac-hfc4da1-2c-chinaiv-p0404",
+      "engine": "HFC4DA1-2C",
+      "emissions": "China IV",
+      "vehicleScope": "Sunray engine manual; N-series fitment not assumed",
+      "format": "P-code",
+      "code": "P0404",
+      "source": "jacManualRu",
+      "printedPage": 103,
+      "topic": "EGR и отклонения расхода воздуха, проверить направление отклонения по OEM",
+      "status": "HOLD_INDEXED_TEXT_ONLY",
+      "publish": false
+    },
+    {
+      "id": "jac-hfc4da1-2c-chinaiv-p0405",
+      "engine": "HFC4DA1-2C",
+      "emissions": "China IV",
+      "vehicleScope": "Sunray engine manual; N-series fitment not assumed",
+      "format": "P-code",
+      "code": "P0405",
+      "source": "jacManualRu",
+      "printedPage": 103,
+      "topic": "EGR и отклонения расхода воздуха, проверить направление отклонения по OEM",
+      "status": "HOLD_INDEXED_TEXT_ONLY",
+      "publish": false
+    },
+    {
+      "id": "jac-hfc4da1-2c-chinaiv-p0406",
+      "engine": "HFC4DA1-2C",
+      "emissions": "China IV",
+      "vehicleScope": "Sunray engine manual; N-series fitment not assumed",
+      "format": "P-code",
+      "code": "P0406",
+      "source": "jacManualRu",
+      "printedPage": 103,
+      "topic": "EGR и отклонения расхода воздуха, проверить направление отклонения по OEM",
+      "status": "HOLD_INDEXED_TEXT_ONLY",
+      "publish": false
+    },
+    {
+      "id": "jac-hfc4da1-2c-chinaiv-p0409",
+      "engine": "HFC4DA1-2C",
+      "emissions": "China IV",
+      "vehicleScope": "Sunray engine manual; N-series fitment not assumed",
+      "format": "P-code",
+      "code": "P0409",
+      "source": "jacManualRu",
+      "printedPage": 104,
+      "topic": "EGR и температура входа DOC; уточнить границу страниц",
+      "status": "HOLD_INDEXED_TEXT_ONLY",
+      "publish": false
+    },
+    {
+      "id": "jac-hfc4da1-2c-chinaiv-p040c",
+      "engine": "HFC4DA1-2C",
+      "emissions": "China IV",
+      "vehicleScope": "Sunray engine manual; N-series fitment not assumed",
+      "format": "P-code",
+      "code": "P040C",
+      "source": "jacManualRu",
+      "printedPage": 104,
+      "topic": "EGR и температура входа DOC; уточнить границу страниц",
+      "status": "HOLD_INDEXED_TEXT_ONLY",
+      "publish": false
+    },
+    {
+      "id": "jac-hfc4da1-2c-chinaiv-p040d",
+      "engine": "HFC4DA1-2C",
+      "emissions": "China IV",
+      "vehicleScope": "Sunray engine manual; N-series fitment not assumed",
+      "format": "P-code",
+      "code": "P040D",
+      "source": "jacManualRu",
+      "printedPage": 104,
+      "topic": "EGR и температура входа DOC; уточнить границу страниц",
+      "status": "HOLD_INDEXED_TEXT_ONLY",
+      "publish": false
+    },
+    {
+      "id": "jac-hfc4da1-2c-chinaiv-p0426",
+      "engine": "HFC4DA1-2C",
+      "emissions": "China IV",
+      "vehicleScope": "Sunray engine manual; N-series fitment not assumed",
+      "format": "P-code",
+      "code": "P0426",
+      "source": "jacManualRu",
+      "printedPage": 104,
+      "topic": "EGR и температура входа DOC; уточнить границу страниц",
+      "status": "HOLD_INDEXED_TEXT_ONLY",
+      "publish": false
+    },
+    {
+      "id": "jac-hfc4da1-2c-chinaiv-p0427",
+      "engine": "HFC4DA1-2C",
+      "emissions": "China IV",
+      "vehicleScope": "Sunray engine manual; N-series fitment not assumed",
+      "format": "P-code",
+      "code": "P0427",
+      "source": "jacManualRu",
+      "printedPage": 104,
+      "topic": "EGR и температура входа DOC; уточнить границу страниц",
+      "status": "HOLD_INDEXED_TEXT_ONLY",
+      "publish": false
+    },
+    {
+      "id": "jac-hfc4da1-2c-chinaiv-p0428",
+      "engine": "HFC4DA1-2C",
+      "emissions": "China IV",
+      "vehicleScope": "Sunray engine manual; N-series fitment not assumed",
+      "format": "P-code",
+      "code": "P0428",
+      "source": "jacManualRu",
+      "printedPage": 104,
+      "topic": "EGR и температура входа DOC; уточнить границу страниц",
+      "status": "HOLD_INDEXED_TEXT_ONLY",
+      "publish": false
+    },
+    {
+      "id": "jac-hfc4da1-2c-chinaiv-p0686",
+      "engine": "HFC4DA1-2C",
+      "emissions": "China IV",
+      "vehicleScope": "Sunray engine manual; N-series fitment not assumed",
+      "format": "P-code",
+      "code": "P0686",
+      "source": "jacManualRu",
+      "printedPage": 159,
+      "topic": "Время отключения главного реле",
+      "status": "HOLD_INDEXED_TEXT_ONLY",
+      "publish": false
+    },
+    {
+      "id": "jac-hfc4da1-2c-chinaiv-p0687",
+      "engine": "HFC4DA1-2C",
+      "emissions": "China IV",
+      "vehicleScope": "Sunray engine manual; N-series fitment not assumed",
+      "format": "P-code",
+      "code": "P0687",
+      "source": "jacManualRu",
+      "printedPage": 159,
+      "topic": "Время отключения главного реле",
+      "status": "HOLD_INDEXED_TEXT_ONLY",
+      "publish": false
+    },
+    {
+      "id": "jac-hfc4da1-2c-chinaiv-p2264",
+      "engine": "HFC4DA1-2C",
+      "emissions": "China IV",
+      "vehicleScope": "Sunray engine manual; N-series fitment not assumed",
+      "format": "P-code",
+      "code": "P2264",
+      "source": "jacManualRu",
+      "printedPage": 186,
+      "topic": "Вода в топливном фильтре; таблица и процедура расходятся",
+      "status": "HOLD_INDEXED_TEXT_ONLY",
+      "publish": false
+    },
+    {
+      "id": "jac-hfc4da1-2c-chinaiv-p2267",
+      "engine": "HFC4DA1-2C",
+      "emissions": "China IV",
+      "vehicleScope": "Sunray engine manual; N-series fitment not assumed",
+      "format": "P-code",
+      "code": "P2267",
+      "source": "jacManualRu",
+      "printedPage": 186,
+      "topic": "Вода в топливном фильтре; таблица и процедура расходятся",
+      "status": "HOLD_INDEXED_TEXT_ONLY",
+      "publish": false
+    }
+  ],
+  "cards": [
+    {
+      "id": "jac-n35-dpf",
+      "scope": "JAC N35 HFC4DB2-1D",
+      "text": "При жалобе на очистку выхлопа проверить наличие DOC/DPF, показания перепада и температуры; не применять SCR-рекомендации без подтверждения оснащения.",
+      "status": "GENERAL_TRIAGE",
+      "pinout": null,
+      "threshold": null
+    },
+    {
+      "id": "jac-n120-engine",
+      "scope": "JAC N120/N120X",
+      "text": "Сверить маркировку двигателя и калибровку: ISF3.8 и B4.5 не являются одним диагностическим профилем.",
+      "status": "GENERAL_TRIAGE",
+      "pinout": null,
+      "threshold": null
+    },
+    {
+      "id": "jac-n200-lift",
+      "scope": "JAC N200LP",
+      "text": "При ошибке подъёмной оси определить контроллер и условия блокировки, осмотреть пневмолинии с безопасно закреплённой машиной.",
+      "status": "GENERAL_TRIAGE",
+      "pinout": null,
+      "threshold": null
+    },
+    {
+      "id": "df-captain-brake",
+      "scope": "Captain-T DFA1030S",
+      "text": "Гидравлический привод: при красном предупреждении не продолжать движение; мастер идентифицирует ABS и проверяет систему по его документации.",
+      "status": "GENERAL_TRIAGE",
+      "pinout": null,
+      "threshold": null
+    },
+    {
+      "id": "df-c120-brake",
+      "scope": "Dongfeng C120",
+      "text": "Пневматический привод: оценить штатные предупреждения давления; при недостаточном давлении не двигаться. Схема ABS зависит от установленного блока.",
+      "status": "GENERAL_TRIAGE",
+      "pinout": null,
+      "threshold": null
+    },
+    {
+      "id": "df-gx-gearbox",
+      "scope": "GX/KX/GX Pro",
+      "text": "Определить точную КПП (ZF или Eaton) и TCM; не запускать обучение сцепления по другой платформе.",
+      "status": "GENERAL_TRIAGE",
+      "pinout": null,
+      "threshold": null
+    },
+    {
+      "id": "df-kc-engine",
+      "scope": "KC dCi420/450",
+      "text": "Идентифицировать двигатель и калибровку, не применять Cummins FC автоматически.",
+      "status": "GENERAL_TRIAGE",
+      "pinout": null,
+      "threshold": null
+    },
+    {
+      "id": "hfc-rail",
+      "scope": "HFC4DA1-2C China IV",
+      "text": "При ошибке давления проверить фильтры, низкую подачу и сравнить целевое/фактическое давление; не вскрывать высоконапорные трубки.",
+      "status": "GENERAL_TRIAGE",
+      "pinout": null,
+      "threshold": null
+    },
+    {
+      "id": "hfc-sync",
+      "scope": "HFC4DA1-2C China IV",
+      "text": "При P0335/P0340 сначала проверить разъёмы, жгут, обороты при прокрутке и синхронизацию по точному регламенту.",
+      "status": "GENERAL_TRIAGE",
+      "pinout": null,
+      "threshold": null
+    },
+    {
+      "id": "hfc-relay",
+      "scope": "HFC4DA1-2C China IV",
+      "text": "При P0686/P0687 проверить сохранённые события питания, АКБ, массу и цепь реле по схеме ЭБУ; контакт K47 только кандидат до сверки рисунка.",
+      "status": "GENERAL_TRIAGE",
+      "pinout": null,
+      "threshold": null
+    },
+    {
+      "id": "hfc-water",
+      "scope": "HFC4DA1-2C China IV",
+      "text": "Проверить сепаратор и наличие воды по инструкции. P2264/P2267 держать на карантине: общее описание и индивидуальная процедура различаются.",
+      "status": "GENERAL_TRIAGE",
+      "pinout": null,
+      "threshold": null
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "df-c120m",
+      "source": "dfC120",
+      "note": "Visual table merged across T/S/M: ISF3.8s5154, 112 kW; machine extraction incorrectly assigns M to 5168. Keep visual evidence priority; confirm actual engine."
+    },
+    {
+      "id": "jac-n35-torque",
+      "source": "jacN35",
+      "note": "PDF has two torque figures 355 and 285 Nm without scope; hold value."
+    },
+    {
+      "id": "jac-hfc-scope",
+      "source": "jacManualRu",
+      "note": "Manual title China IV HFC4DA1-2C; filename N56 is not fitment proof; no transfer to HFC4DE1-1D or HFC4DB2-1D."
+    },
+    {
+      "id": "jac-hfc-water",
+      "source": "jacManualEn",
+      "note": "P2264/P2267 generic table EGR wording conflicts with water separator procedure; hold both."
+    },
+    {
+      "id": "df-gx-power",
+      "source": "dfOfficial",
+      "note": "508 hp distributor vs 520 hp dealer; retain distinct source facts, no calibration inference."
+    }
+  ],
+  "existing": "Preserve #409 153 China IV Cummins references and #583/#592; deduplicate before import. No new verified DTC count, no live routes."
+}
