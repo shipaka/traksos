@@ -13,7 +13,10 @@ class MazCandidateLookupTest {
     }
 
     @Test fun exactCountsAndDistinctNamespaces() {
-        assertEquals(69, data.rows.count { it.isFault })
+        assertEquals(215, data.rows.count { it.isFault })
+        assertEquals(51, data.configurations.size)
+        assertEquals(27, data.rows.count { it.isFault && it.table == MazCandidateTable.YAMZ530_B2 })
+        assertEquals(119, data.rows.count { it.isFault && it.table == MazCandidateTable.YAMZ650_2009 })
         assertEquals(3, data.rows.count { !it.isFault })
         assertEquals(29, data.ecus.size)
         assertEquals(27, data.rows.count { it.isFault && it.table == MazCandidateTable.WABCO_ABS })
@@ -37,5 +40,27 @@ class MazCandidateLookupTest {
         assertNull(find(code="SPN 2 FMI 1"))
         assertNull(find(code="21"))
         assertFalse(find(code="1-1")!!.isFault)
+    }
+
+    @Test fun engineFormatsAndHeldCodesRemainScoped() {
+        fun find(table: MazCandidateTable, code: String, confirmed:Boolean=true) =
+            MazCandidateLookup.lookup(data,"МАЗ","5440","ENGINE",table,code,"",confirmed)
+        assertTrue(find(MazCandidateTable.YAMZ530_B2,"SPN 171 FMI 3")!!.description.contains("Датчик наружного воздуха"))
+        assertNull(find(MazCandidateTable.YAMZ530_B2,"SPN 175 FMI 4"))
+        assertNull(find(MazCandidateTable.YAMZ530_B2,"P1509"))
+        assertNull(find(MazCandidateTable.YAMZ650_2009,"SPN 171 FMI 3"))
+        assertNull(find(MazCandidateTable.YAMZ650_2009,"P1509",false))
+        assertTrue(find(MazCandidateTable.YAMZ650_2009,"p0000")!!.isFault)
+        assertTrue(find(MazCandidateTable.YAMZ650_2009,"P0000")!!.description.contains("EBC1"))
+        assertTrue(find(MazCandidateTable.YAMZ650_2009,"P2530")!!.description.contains("Клемма 50"))
+        assertNull(find(MazCandidateTable.YAMZ650_2009,"P1621"))
+    }
+    @Test fun configurationsAreExactReferencesNotEcuAssignments() {
+        val models = MazCandidateLookup.configurationsFor(data,"МАЗ","5440")
+        assertEquals(17,models.size)
+        assertTrue(models.any { it.model == "5440C5-8520-000" && it.description.contains("ЯМЗ-53603.10") })
+        assertEquals(1,MazCandidateLookup.configurationsFor(data,"МАЗ","5440C5-8520-000").size)
+        assertTrue(MazCandidateLookup.configurationsFor(data,"КамАЗ","5440").isEmpty())
+        assertTrue(MazCandidateLookup.configurationsFor(data,"МАЗ","544").isEmpty())
     }
 }
