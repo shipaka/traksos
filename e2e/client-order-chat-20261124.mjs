@@ -367,7 +367,7 @@ try{
     await wait(path,2);
     await settle(path,1,{...order(id,number),paymentMethod:'cash',status:'cancelled',
       statusLabel:'Отменена',cancelReason:'Долго ждать',actions:[]});
-    await page.getByText('Заявка отменена',{exact:true}).waitFor();
+    await page.getByRole('heading',{name:'Заявка отменена',exact:true}).waitFor();
     if(await open.count())throw Error('Cancellation still exposed after confirmed cancellation');
     const denied=id+'-denied';
     await navigate(denied,'U1');
