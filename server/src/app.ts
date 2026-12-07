@@ -10,6 +10,7 @@ import type { TechnicalOverviewOptions } from './services/technicalOverview.ts';
 import type { TechnicalHttpMetrics } from './services/technicalHttpMetrics.ts';
 import type { ProviderObserver } from './services/technicalProviderObserver.ts';
 import { registerPaymentLedgerExceptionRoutes } from './http/paymentLedgerExceptionRoutes.ts';
+import { registerIncidentAdminRoutes } from './http/incidentAdminRoutes.ts';
 import { registerStoRepairRevisionRoutes } from './http/stoRepairRevisionRoutes.ts';
 import { Hub } from './realtime/hub.ts';
 import type { SmsProvider } from './providers/sms.ts';
@@ -1932,6 +1933,7 @@ export function createApp(d: Deps) {
   r.post('/api/admin/payments/:id/refunds/:refundId/reconcile', ['admin'],
     (c: AuthedCtx) => admin.reconcileRefund(c.user, c.params.id, c.params.refundId));
   registerPaymentLedgerExceptionRoutes(r,d.db);
+  registerIncidentAdminRoutes(r,d.db);
   // Read-only reconciliation of bank capture intents; no resend/refund/payment
   // can be initiated from these admin routes.
   r.get('/api/admin/payment-captures', ['admin'], () => d.db.query(
