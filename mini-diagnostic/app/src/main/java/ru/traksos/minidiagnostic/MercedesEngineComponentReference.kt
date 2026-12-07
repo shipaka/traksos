@@ -87,11 +87,11 @@ internal object MercedesEngineComponentReference {
     }
     fun supplement(row:TruckBulletinCode,card:MiniRepairReference):MiniRepairReference {
         val components=forRow(row)
-        if(components.isEmpty())return MercedesAirEgrReference.supplement(row,MercedesCommonRailReference.supplement(row,MercedesCoolingReference.supplement(row,card)))
+        if(components.isEmpty())return MercedesLubricationReference.supplement(row,MercedesAirEgrReference.supplement(row,MercedesCommonRailReference.supplement(row,MercedesCoolingReference.supplement(row,card))))
         val checks=components.map{"Условно, "+it.id+" ("+it.scope+"): "+it.location+". "+it.check}
         val values=components.map{it.id+" · "+it.technology+". "+it.measurement+" Применимость: "+it.scope}
-        return MercedesAirEgrReference.supplement(row,MercedesCommonRailReference.supplement(row,MercedesCoolingReference.supplement(row,card.copy(checks=card.checks+checks,measurements=card.measurements+values,
-            materials=(card.materials+components.map{it.material}).distinctBy{it.url}))))
+        return MercedesLubricationReference.supplement(row,MercedesAirEgrReference.supplement(row,MercedesCommonRailReference.supplement(row,MercedesCoolingReference.supplement(row,card.copy(checks=card.checks+checks,measurements=card.measurements+values,
+            materials=(card.materials+components.map{it.material}).distinctBy{it.url})))))
     }
     val networkMaterials=listOf(
         MiniRepairMaterial("WIS · двигатель 470.9/471.9/473.9, поколение 5; схемы W07.16-A008-79/A009-79",BASE+"gf0716w000301hf"),
