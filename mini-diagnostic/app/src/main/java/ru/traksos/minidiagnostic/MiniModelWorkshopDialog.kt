@@ -55,7 +55,7 @@ internal fun MiniModelWorkshopDialog(kind:VehicleKind,maker:String?,model:String
             else -> onClose()
         }
     }
-    MiniReferenceScreen(if(showAsam)"Mercedes ASAM · контакты" else if(showParameters)"Параметры и источники" else if(currentRow!=null)"Карточка кода" else if(current!=null)current.title else "Техническая база модели",back){
+    MiniReferenceScreen(if(showAsam)"Mercedes ASAM · контакты" else if(showParameters)"Параметры и источники" else if(currentRow!=null)"Карточка кода" else if(current!=null)current.title else if(maker==null) "Энциклопедия · блоки ЭБУ" else "Техническая база модели",back){
         Text(listOfNotNull(maker,model).joinToString(" · ").ifBlank{kind.title},style=MaterialTheme.typography.titleMedium)
         if(showAsam){
             Text(MercedesAsamReference.scope)
@@ -239,6 +239,9 @@ internal fun MiniModelWorkshopDialog(kind:VehicleKind,maker:String?,model:String
                 }
                 if(MercedesAsamReference.candidate(maker,model))OutlinedButton(onClick={asamQuery="";asamPage=0;showAsam=true},modifier=Modifier.fillMaxWidth()){Text("ASAM поколение 5 · справочник контактов")}
                 MiniReferenceFamilyPicker(TruckSystem.entries,system,{it.title}){system=it;resetFamily()}
+                if(maker=="МАЗ"&&model!=null&&system!=TruckSystem.UNKNOWN){
+                    MazCandidateLookupContent(maker,model,system)
+                }
                 if(system!=TruckSystem.UNKNOWN)OutlinedButton(onClick={showParameters=true},modifier=Modifier.fillMaxWidth()){Text("Параметры выбранной системы")}
                 Row{Checkbox(onlyLinked,{onlyLinked=it;if(it)onlyBrand=false;resetFamily()});Text("Только справочники, связанные с моделью")}
                 if(brandCandidates.isNotEmpty()){
@@ -267,12 +270,12 @@ internal fun MiniModelWorkshopDialog(kind:VehicleKind,maker:String?,model:String
                     if(exactCode.isNotBlank())Text("Поиск точного кода с подтипом; совпадения разных блоков показываются отдельно. Код не подтверждает применимость.",style=MaterialTheme.typography.bodySmall)
                 }
             }else Text("Прицеп: справочник выбирается по маркировке ABS/EBS или вспомогательного блока, а не по марке прицепа.")
-            OutlinedTextField(query,{query=it.take(100);familyPage=0},label={Text("Поиск справочника / блока")},singleLine=true,modifier=Modifier.fillMaxWidth())
+            OutlinedTextField(query,{query=it.take(100);familyPage=0},label={Text("Блок, код или описание (необязательно)")},singleLine=true,modifier=Modifier.fillMaxWidth())
             val filtered=remember(families,system,query,onlyLinked,linked,onlyBrand,brandCandidates,scaniaOnly,ecuPart,exactCode,volvoBrowsing,volvoOnly){
                 val pool=if(volvoBrowsing&&volvoOnly)MiniModelWorkshopIndex.volvoFamilies(families) else families
                 pool.filter{f->
                     (kind==VehicleKind.TRAILER||system==TruckSystem.UNKNOWN||f.system==system)&&
-                    (!onlyLinked||f.key in linked)&&(!onlyBrand||f.key in brandCandidates)&&miniReferenceTitleMatches(f.title,query)&&
+                    (!onlyLinked||f.key in linked)&&(!onlyBrand||f.key in brandCandidates)&&(miniReferenceTitleMatches(f.title,query)||MiniModelWorkshopIndex.searchRows(f,query).isNotEmpty())&&
                     (!scaniaOnly||ScaniaWorkshopScope.isScania(f))&&
                     (!scaniaOnly||ecuPart.isBlank()||ScaniaWorkshopScope.matchesPart(f,ecuPart))&&
                     (!scaniaOnly||exactCode.isBlank()||ScaniaWorkshopScope.exactRows(f,exactCode).isNotEmpty())&&
@@ -289,7 +292,7 @@ internal fun MiniModelWorkshopDialog(kind:VehicleKind,maker:String?,model:String
                         scaniaOnly&&exactCode.isNotBlank() -> ScaniaWorkshopScope.exactRows(f,exactCode).singleOrNull()
                         else -> null
                     }
-                    codeQuery=if(volvoBrowsing)exactCode else "";page=0
+                    codeQuery=if(volvoBrowsing&&exactCode.isNotBlank())exactCode else if(query.isNotBlank()&&!miniReferenceTitleMatches(f.title,query))query else "";page=0
                 },modifier=Modifier.fillMaxWidth()){
                     Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(4.dp)){
                         Text(f.title,style=MaterialTheme.typography.titleSmall)
