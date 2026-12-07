@@ -34,7 +34,9 @@ internal object MiniRepairSnapshotBridge {
         }?.let{help->
             // Keep source links as provenance, not fetch commands. Omit malformed
             // optional links; the original row.source remains independently validated.
-            help.copy(materials=help.materials.filter{validHttps(it.url)}.distinctBy{it.url})
+            // Snapshot schema v2 accepts at most 16 material links per repair. Keep original
+            // local repair detail and all source lists intact; only bound the export projection.
+            help.copy(materials=help.materials.filter{validHttps(it.url)}.distinctBy{it.url}.take(16))
         }
     }
     private fun validHttps(s:String):Boolean=runCatching{

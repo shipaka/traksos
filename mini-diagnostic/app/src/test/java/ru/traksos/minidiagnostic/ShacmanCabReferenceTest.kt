@@ -26,7 +26,10 @@ class ShacmanCabReferenceTest {
         assertTrue(candidates.contains("bulletin:SHACMAN_BCM_NBR_REFERENCE"))
         assertTrue(candidates.contains("bulletin:SHACMAN_TPMS_NBR_REFERENCE"))
         assertFalse(MiniModelWorkshopIndex.modelLinked("Shacman","X6000",families).contains("bulletin:SHACMAN_BCM_NBR_REFERENCE"))
-        assertTrue(MiniModelWorkshopIndex.brandCandidates("Volvo",families).isEmpty())
+        val volvo=MiniModelWorkshopIndex.brandCandidates("Volvo",families)
+        assertTrue(volvo.isNotEmpty())
+        assertTrue(volvo.all{it.startsWith("bulletin:VOLVO_")||it.startsWith("vendor:VOLVO_")})
+        assertTrue(volvo.intersect(candidates).isEmpty())
     }
     @Test fun tpmsAndAdasDoNotInventResistanceOrPressure(){
         val tpms=MiniFullRepairCatalog.bulletin(BulletinFamily.SHACMAN_TPMS_NBR_REFERENCE,"B100404 SPN 521083 FMI 4")!!
