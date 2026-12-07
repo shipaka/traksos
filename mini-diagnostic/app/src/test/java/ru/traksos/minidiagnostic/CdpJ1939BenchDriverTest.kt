@@ -84,7 +84,7 @@ class CdpJ1939BenchDriverTest {
         val p=Fake(replies=listOf("*1\r","*!\r","*1\r","*1\r","*2\r","*00 00 FF 6E 00 03 02 FF FF\r","*1\r"))
         val routes=setOf(CdpJ1939Route.CAN_6_14_250,CdpJ1939Route.CAN_11_12_250)
         val r=CdpJ1939AutoScan.run(routes,{p.enabled}){p.run(true,it)}
-        check(r.complete && r.entries.size==2)
+        check(r.complete && r.hasEcuData && r.entries.size==2)
         check(r.entries.first().report.reference?.failure=="INIT_UNCONFIRMED")
         check(r.entries.last().report.reference?.results?.get(CdpEmissionRead.DM1) is CdpJ1939Reply.Data)
         check(p.sent.filter{it.startsWith("*65B")}==listOf("*65B_6E_250\r","*65B_BC_250\r"))
@@ -94,7 +94,7 @@ class CdpJ1939BenchDriverTest {
         val p=Fake(replies=listOf("*1\r","*!\r","*1\r","*1\r","*!\r","*1\r"))
         val routes=setOf(CdpJ1939Route.CAN_6_14_250,CdpJ1939Route.CAN_11_12_250)
         val r=CdpJ1939AutoScan.run(routes,{p.enabled}){p.run(true,it)}
-        check(r.complete && r.entries.size==2 && r.entries.all{it.report.reference?.results?.isEmpty()==true})
+        check(r.complete && !r.hasEcuData && r.entries.size==2 && r.entries.all{it.report.reference?.results?.isEmpty()==true})
         check(p.sent.none{it.startsWith("*608")})
     }
     @Test fun unknownNegativeOrMissingCloseStopsScan() {
