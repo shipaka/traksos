@@ -159,3 +159,16 @@ test('referral history guidance distinguishes list count from reward entitlement
     assert.doesNotMatch(contractEconomyAnnex(defaultSettings,audience),/Новые регистрации могут сдвигать страницы/);
   }
 });
+
+
+test('planned visit learning explains preliminary price without changing the contractual annex',()=>{
+  for(const role of ['owner','driver','master','tow'] as const){
+    const note=financeGuide(defaultSettings,role).plannedVisitNote??'';
+    assert.match(note,/не является финансовым согласием, заказом или бронью/);
+    assert.match(note,/оплата пока недоступны/);
+  }
+  for(const role of ['service','insurer','inspection','moderator','admin'] as const)
+    assert.equal(financeGuide(defaultSettings,role).plannedVisitNote,undefined);
+  for(const audience of ['client','performer','insurer','inspection'] as const)
+    assert.doesNotMatch(contractEconomyAnnex(defaultSettings,audience),/закрытом пилоте плановых выездов/);
+});
