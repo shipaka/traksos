@@ -5,9 +5,11 @@ import org.junit.Test
 class CdpJ1939EnvelopeTest {
     @Test fun fixedRequestsAndFraming() {
         val e = CdpJ1939Envelope
-        check(CdpEmissionRead.entries.map(e::request) == listOf("*608V00_FE_D4","*608V00_FD_5E","*608V00_FD_5B","*608V00_FD_58","*608V00_FE_CA"))
+        check(CdpEmissionRead.entries.map(e::request) == listOf("*608V00_FE_D4","*608V00_FD_5E","*608V00_FD_5B","*608V00_FD_58","*608V00_FE_CA","*608V00_FE_CB"))
         check(e.wire("*608V00_FE_CA") != null && e.wire("*608_14_FF") == null && e.wire("*608V00_FE_CB") == null)
         check(e.wire(e.INIT_250)!!.decodeToString() == "*65B_6E_250\r")
+        check(e.wire("*608V00_FE_CB",includeStored=true) != null)
+        for(command in listOf("*608V00_FE_CC","*608V00_FE_D3","*608V00_EE_00")) check(e.wire(command,includeStored=true)==null)
     }
 
     @Test fun groupedEcusAndDtcCandidates() {
