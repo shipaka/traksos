@@ -34,6 +34,7 @@ internal object EndurantXdRepair {
     }
     fun lookup(row:TruckVendorDtc):MiniRepairReference? {
         if(row.family!=TruckVendorFamily.EATON_ENDURANT_XD||row.sid!=null)return null
+        EndurantXdSensorRepair.lookup(row)?.let{return it}
         val exact=TruckVendorDtcCatalog.lookup(row.family,row.spn,row.fmi,row.sid)?:return null
         val fc=exact.description.substringAfter("FC ","").substringBefore(":").toIntOrNull()?:return null
         val name=exact.description.substringAfter(": ").substringBefore(". Справочное")
