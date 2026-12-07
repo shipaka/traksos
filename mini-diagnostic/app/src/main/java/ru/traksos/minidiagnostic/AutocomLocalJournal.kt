@@ -53,7 +53,7 @@ internal class AutocomLocalJournal(private val directory:File) {
         AutocomJournalStats(rows.sortedBy{it.startedAt},snapshot.first.size,bytes,snapshot.first.size-rows.size)
     }
     @Synchronized fun begin(mode:String,wallTime:Long,monotonic:()->Long):Session {
-        require(mode in setOf("link","identity","metadata","passive","j1939bench"))
+        require(mode in setOf("link","identity","metadata","passive","j1939bench","j1939pilot"))
         check(active==null){"SESSION_ACTIVE"}
         check(directory.isDirectory || directory.mkdirs()){"JOURNAL_DIRECTORY"}
         val existing=files()
