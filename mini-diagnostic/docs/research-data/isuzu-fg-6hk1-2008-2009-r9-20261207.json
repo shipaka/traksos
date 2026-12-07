@@ -1,0 +1,2756 @@
+{
+  "schema": "research-staging-v1",
+  "date": "2026-12-07",
+  "scope": "F/G series 6HK1 2008/2009; not GIGA 6WG1 or 2004 6HK1",
+  "sources": {
+    "manual": {
+      "url": "https://www.scribd.com/document/545215555/Isuzu-Engine-Control-System-6HK1-Model-2008-2009-MY-F-G-Series-Workshop-Manual",
+      "document": "MG6HKED-WE-0871",
+      "edition": "July 2008 third edition",
+      "pages": "1A-1–8, 1A-11–17",
+      "review": "HTML extracted text; original PDF page images not inspected"
+    },
+    "mirror": {
+      "url": "https://pdfcoffee.com/isuzu-engine-control-system-6hk1-model-2008-2009-my-fampg-series-workshop-manual-pdf-free.html",
+      "document": "MG6HKED-WE-0871",
+      "review": "second HTML transcription of same manual, not independent evidence"
+    }
+  },
+  "publish": false,
+  "import": false,
+  "code_pointers": [
+    {
+      "id": "fg0809:P0016",
+      "scope": "MG6HKED-WE-0871:6HK1:F/G:2008-2009",
+      "code": "P0016",
+      "flash": 16,
+      "type_euro4": [
+        "A"
+      ],
+      "type_other": [
+        "A"
+      ],
+      "table_page": "1A-6",
+      "section": "1A-63",
+      "source": "manual",
+      "card": "sync",
+      "publish": false,
+      "verification": "HTML table and TOC pointer; no decoded production definition"
+    },
+    {
+      "id": "fg0809:P0045",
+      "scope": "MG6HKED-WE-0871:6HK1:F/G:2008-2009",
+      "code": "P0045",
+      "flash": 33,
+      "type_euro4": [
+        "A"
+      ],
+      "type_other": null,
+      "table_page": "1A-6",
+      "section": "1A-65",
+      "source": "manual",
+      "card": "boost",
+      "publish": false,
+      "verification": "HTML table and TOC pointer; no decoded production definition"
+    },
+    {
+      "id": "fg0809:P0079",
+      "scope": "MG6HKED-WE-0871:6HK1:F/G:2008-2009",
+      "code": "P0079",
+      "flash": 38,
+      "type_euro4": [
+        "A"
+      ],
+      "type_other": null,
+      "table_page": "1A-6",
+      "section": "1A-67",
+      "source": "manual",
+      "card": "exhaustvalve",
+      "publish": false,
+      "verification": "HTML table and TOC pointer; no decoded production definition"
+    },
+    {
+      "id": "fg0809:P0080",
+      "scope": "MG6HKED-WE-0871:6HK1:F/G:2008-2009",
+      "code": "P0080",
+      "flash": 38,
+      "type_euro4": [
+        "A"
+      ],
+      "type_other": null,
+      "table_page": "1A-6",
+      "section": "1A-67",
+      "source": "manual",
+      "card": "exhaustvalve",
+      "publish": false,
+      "verification": "HTML table and TOC pointer; no decoded production definition"
+    },
+    {
+      "id": "fg0809:P0087",
+      "scope": "MG6HKED-WE-0871:6HK1:F/G:2008-2009",
+      "code": "P0087",
+      "flash": 225,
+      "type_euro4": [
+        "A"
+      ],
+      "type_other": [
+        "A"
+      ],
+      "table_page": "1A-6",
+      "section": "1A-70",
+      "source": "manual",
+      "card": "rail",
+      "publish": false,
+      "verification": "HTML table and TOC pointer; no decoded production definition"
+    },
+    {
+      "id": "fg0809:P0088",
+      "scope": "MG6HKED-WE-0871:6HK1:F/G:2008-2009",
+      "code": "P0088",
+      "flash": 118,
+      "type_euro4": [
+        "D",
+        "A"
+      ],
+      "type_other": [
+        "A"
+      ],
+      "table_page": "1A-6",
+      "section": "1A-74",
+      "source": "manual",
+      "card": "rail",
+      "publish": false,
+      "verification": "HTML table and TOC pointer; no decoded production definition",
+      "hold": "Two source rows: stage 1 Euro4 D, stage 2 Euro4 A; other A in both. No single unqualified class."
+    },
+    {
+      "id": "fg0809:P0089",
+      "scope": "MG6HKED-WE-0871:6HK1:F/G:2008-2009",
+      "code": "P0089",
+      "flash": 151,
+      "type_euro4": [
+        "A"
+      ],
+      "type_other": [
+        "A"
+      ],
+      "table_page": "1A-6",
+      "section": "1A-78",
+      "source": "manual",
+      "card": "regulator",
+      "publish": false,
+      "verification": "HTML table and TOC pointer; no decoded production definition"
+    },
+    {
+      "id": "fg0809:P0091",
+      "scope": "MG6HKED-WE-0871:6HK1:F/G:2008-2009",
+      "code": "P0091",
+      "flash": 247,
+      "type_euro4": [
+        "A"
+      ],
+      "type_other": [
+        "A"
+      ],
+      "table_page": "1A-6",
+      "section": "1A-81",
+      "source": "manual",
+      "card": "regulator",
+      "publish": false,
+      "verification": "HTML table and TOC pointer; no decoded production definition"
+    },
+    {
+      "id": "fg0809:P0092",
+      "scope": "MG6HKED-WE-0871:6HK1:F/G:2008-2009",
+      "code": "P0092",
+      "flash": 247,
+      "type_euro4": [
+        "A"
+      ],
+      "type_other": [
+        "A"
+      ],
+      "table_page": "1A-6",
+      "section": "1A-81",
+      "source": "manual",
+      "card": "regulator",
+      "publish": false,
+      "verification": "HTML table and TOC pointer; no decoded production definition",
+      "hold": "Flash 247 here, different from 6WG1 R4 217 and legacy Denso. Scope required."
+    },
+    {
+      "id": "fg0809:P0093",
+      "scope": "MG6HKED-WE-0871:6HK1:F/G:2008-2009",
+      "code": "P0093",
+      "flash": 227,
+      "type_euro4": [
+        "A"
+      ],
+      "type_other": [
+        "A"
+      ],
+      "table_page": "1A-6",
+      "section": "1A-84",
+      "source": "manual",
+      "card": "rail",
+      "publish": false,
+      "verification": "HTML table and TOC pointer; no decoded production definition"
+    },
+    {
+      "id": "fg0809:P0101",
+      "scope": "MG6HKED-WE-0871:6HK1:F/G:2008-2009",
+      "code": "P0101",
+      "flash": 92,
+      "type_euro4": [
+        "B"
+      ],
+      "type_other": null,
+      "table_page": "1A-6",
+      "section": "1A-89",
+      "source": "manual",
+      "card": "airflow",
+      "publish": false,
+      "verification": "HTML table and TOC pointer; no decoded production definition"
+    },
+    {
+      "id": "fg0809:P0102",
+      "scope": "MG6HKED-WE-0871:6HK1:F/G:2008-2009",
+      "code": "P0102",
+      "flash": 91,
+      "type_euro4": [
+        "A"
+      ],
+      "type_other": null,
+      "table_page": "1A-6",
+      "section": "1A-92",
+      "source": "manual",
+      "card": "airflow",
+      "publish": false,
+      "verification": "HTML table and TOC pointer; no decoded production definition"
+    },
+    {
+      "id": "fg0809:P0103",
+      "scope": "MG6HKED-WE-0871:6HK1:F/G:2008-2009",
+      "code": "P0103",
+      "flash": 91,
+      "type_euro4": [
+        "A"
+      ],
+      "type_other": null,
+      "table_page": "1A-6",
+      "section": "1A-92",
+      "source": "manual",
+      "card": "airflow",
+      "publish": false,
+      "verification": "HTML table and TOC pointer; no decoded production definition"
+    },
+    {
+      "id": "fg0809:P0107",
+      "scope": "MG6HKED-WE-0871:6HK1:F/G:2008-2009",
+      "code": "P0107",
+      "flash": 32,
+      "type_euro4": [
+        "A"
+      ],
+      "type_other": [
+        "A"
+      ],
+      "table_page": "1A-6",
+      "section": "1A-96",
+      "source": "manual",
+      "card": "map",
+      "publish": false,
+      "verification": "HTML table and TOC pointer; no decoded production definition"
+    },
+    {
+      "id": "fg0809:P0108",
+      "scope": "MG6HKED-WE-0871:6HK1:F/G:2008-2009",
+      "code": "P0108",
+      "flash": 32,
+      "type_euro4": [
+        "A"
+      ],
+      "type_other": [
+        "A"
+      ],
+      "table_page": "1A-6",
+      "section": "1A-96",
+      "source": "manual",
+      "card": "map",
+      "publish": false,
+      "verification": "HTML table and TOC pointer; no decoded production definition"
+    },
+    {
+      "id": "fg0809:P0112",
+      "scope": "MG6HKED-WE-0871:6HK1:F/G:2008-2009",
+      "code": "P0112",
+      "flash": 22,
+      "type_euro4": [
+        "A"
+      ],
+      "type_other": [
+        "A"
+      ],
+      "table_page": "1A-6",
+      "section": "1A-100",
+      "source": "manual",
+      "card": "iat",
+      "publish": false,
+      "verification": "HTML table and TOC pointer; no decoded production definition"
+    },
+    {
+      "id": "fg0809:P0113",
+      "scope": "MG6HKED-WE-0871:6HK1:F/G:2008-2009",
+      "code": "P0113",
+      "flash": 22,
+      "type_euro4": [
+        "A"
+      ],
+      "type_other": [
+        "A"
+      ],
+      "table_page": "1A-6",
+      "section": "1A-100",
+      "source": "manual",
+      "card": "iat",
+      "publish": false,
+      "verification": "HTML table and TOC pointer; no decoded production definition"
+    },
+    {
+      "id": "fg0809:P0116",
+      "scope": "MG6HKED-WE-0871:6HK1:F/G:2008-2009",
+      "code": "P0116",
+      "flash": 23,
+      "type_euro4": [
+        "B"
+      ],
+      "type_other": null,
+      "table_page": "1A-6",
+      "section": "1A-104",
+      "source": "manual",
+      "card": "ect",
+      "publish": false,
+      "verification": "HTML table and TOC pointer; no decoded production definition"
+    },
+    {
+      "id": "fg0809:P0117",
+      "scope": "MG6HKED-WE-0871:6HK1:F/G:2008-2009",
+      "code": "P0117",
+      "flash": 23,
+      "type_euro4": [
+        "A"
+      ],
+      "type_other": [
+        "A"
+      ],
+      "table_page": "1A-6",
+      "section": "1A-106",
+      "source": "manual",
+      "card": "ect",
+      "publish": false,
+      "verification": "HTML table and TOC pointer; no decoded production definition"
+    },
+    {
+      "id": "fg0809:P0118",
+      "scope": "MG6HKED-WE-0871:6HK1:F/G:2008-2009",
+      "code": "P0118",
+      "flash": 23,
+      "type_euro4": [
+        "A"
+      ],
+      "type_other": [
+        "A"
+      ],
+      "table_page": "1A-6",
+      "section": "1A-106",
+      "source": "manual",
+      "card": "ect",
+      "publish": false,
+      "verification": "HTML table and TOC pointer; no decoded production definition"
+    },
+    {
+      "id": "fg0809:P0122",
+      "scope": "MG6HKED-WE-0871:6HK1:F/G:2008-2009",
+      "code": "P0122",
+      "flash": 43,
+      "type_euro4": [
+        "A"
+      ],
+      "type_other": [
+        "A"
+      ],
+      "table_page": "1A-6",
+      "section": "1A-110",
+      "source": "manual",
+      "card": "throttle",
+      "publish": false,
+      "verification": "HTML table and TOC pointer; no decoded production definition"
+    },
+    {
+      "id": "fg0809:P0123",
+      "scope": "MG6HKED-WE-0871:6HK1:F/G:2008-2009",
+      "code": "P0123",
+      "flash": 43,
+      "type_euro4": [
+        "A"
+      ],
+      "type_other": [
+        "A"
+      ],
+      "table_page": "1A-6",
+      "section": "1A-110",
+      "source": "manual",
+      "card": "throttle",
+      "publish": false,
+      "verification": "HTML table and TOC pointer; no decoded production definition"
+    },
+    {
+      "id": "fg0809:P0182",
+      "scope": "MG6HKED-WE-0871:6HK1:F/G:2008-2009",
+      "code": "P0182",
+      "flash": 211,
+      "type_euro4": [
+        "A"
+      ],
+      "type_other": [
+        "A"
+      ],
+      "table_page": "1A-6",
+      "section": "1A-114",
+      "source": "manual",
+      "card": "ft",
+      "publish": false,
+      "verification": "HTML table and TOC pointer; no decoded production definition"
+    },
+    {
+      "id": "fg0809:P0183",
+      "scope": "MG6HKED-WE-0871:6HK1:F/G:2008-2009",
+      "code": "P0183",
+      "flash": 211,
+      "type_euro4": [
+        "A"
+      ],
+      "type_other": [
+        "A"
+      ],
+      "table_page": "1A-6",
+      "section": "1A-114",
+      "source": "manual",
+      "card": "ft",
+      "publish": false,
+      "verification": "HTML table and TOC pointer; no decoded production definition"
+    },
+    {
+      "id": "fg0809:P0192",
+      "scope": "MG6HKED-WE-0871:6HK1:F/G:2008-2009",
+      "code": "P0192",
+      "flash": 245,
+      "type_euro4": [
+        "A"
+      ],
+      "type_other": [
+        "A"
+      ],
+      "table_page": "1A-6",
+      "section": "1A-118",
+      "source": "manual",
+      "card": "frp",
+      "publish": false,
+      "verification": "HTML table and TOC pointer; no decoded production definition"
+    },
+    {
+      "id": "fg0809:P0193",
+      "scope": "MG6HKED-WE-0871:6HK1:F/G:2008-2009",
+      "code": "P0193",
+      "flash": 245,
+      "type_euro4": [
+        "A"
+      ],
+      "type_other": [
+        "A"
+      ],
+      "table_page": "1A-6",
+      "section": "1A-118",
+      "source": "manual",
+      "card": "frp",
+      "publish": false,
+      "verification": "HTML table and TOC pointer; no decoded production definition"
+    },
+    {
+      "id": "fg0809:P0201",
+      "scope": "MG6HKED-WE-0871:6HK1:F/G:2008-2009",
+      "code": "P0201",
+      "flash": 271,
+      "type_euro4": [
+        "A"
+      ],
+      "type_other": [
+        "A"
+      ],
+      "table_page": "1A-6",
+      "section": "1A-122",
+      "source": "manual",
+      "card": "injector",
+      "publish": false,
+      "verification": "HTML table and TOC pointer; no decoded production definition",
+      "hold": "Individual cylinder described in this edition; do not transfer older Denso TWV pin mapping."
+    },
+    {
+      "id": "fg0809:P0202",
+      "scope": "MG6HKED-WE-0871:6HK1:F/G:2008-2009",
+      "code": "P0202",
+      "flash": 272,
+      "type_euro4": [
+        "A"
+      ],
+      "type_other": [
+        "A"
+      ],
+      "table_page": "1A-6",
+      "section": "1A-122",
+      "source": "manual",
+      "card": "injector",
+      "publish": false,
+      "verification": "HTML table and TOC pointer; no decoded production definition"
+    },
+    {
+      "id": "fg0809:P0203",
+      "scope": "MG6HKED-WE-0871:6HK1:F/G:2008-2009",
+      "code": "P0203",
+      "flash": 273,
+      "type_euro4": [
+        "A"
+      ],
+      "type_other": [
+        "A"
+      ],
+      "table_page": "1A-6",
+      "section": "1A-122",
+      "source": "manual",
+      "card": "injector",
+      "publish": false,
+      "verification": "HTML table and TOC pointer; no decoded production definition"
+    },
+    {
+      "id": "fg0809:P0204",
+      "scope": "MG6HKED-WE-0871:6HK1:F/G:2008-2009",
+      "code": "P0204",
+      "flash": 274,
+      "type_euro4": [
+        "A"
+      ],
+      "type_other": [
+        "A"
+      ],
+      "table_page": "1A-6",
+      "section": "1A-122",
+      "source": "manual",
+      "card": "injector",
+      "publish": false,
+      "verification": "HTML table and TOC pointer; no decoded production definition"
+    },
+    {
+      "id": "fg0809:P0205",
+      "scope": "MG6HKED-WE-0871:6HK1:F/G:2008-2009",
+      "code": "P0205",
+      "flash": 275,
+      "type_euro4": [
+        "A"
+      ],
+      "type_other": [
+        "A"
+      ],
+      "table_page": "1A-6",
+      "section": "1A-122",
+      "source": "manual",
+      "card": "injector",
+      "publish": false,
+      "verification": "HTML table and TOC pointer; no decoded production definition"
+    },
+    {
+      "id": "fg0809:P0206",
+      "scope": "MG6HKED-WE-0871:6HK1:F/G:2008-2009",
+      "code": "P0206",
+      "flash": 276,
+      "type_euro4": [
+        "A"
+      ],
+      "type_other": [
+        "A"
+      ],
+      "table_page": "1A-6",
+      "section": "1A-122",
+      "source": "manual",
+      "card": "injector",
+      "publish": false,
+      "verification": "HTML table and TOC pointer; no decoded production definition"
+    },
+    {
+      "id": "fg0809:P0217",
+      "scope": "MG6HKED-WE-0871:6HK1:F/G:2008-2009",
+      "code": "P0217",
+      "flash": 542,
+      "type_euro4": [
+        "D"
+      ],
+      "type_other": [
+        "D"
+      ],
+      "table_page": "1A-6",
+      "section": "1A-135",
+      "source": "manual",
+      "card": "ect",
+      "publish": false,
+      "verification": "HTML table and TOC pointer; no decoded production definition"
+    },
+    {
+      "id": "fg0809:P0219",
+      "scope": "MG6HKED-WE-0871:6HK1:F/G:2008-2009",
+      "code": "P0219",
+      "flash": 543,
+      "type_euro4": [
+        "D"
+      ],
+      "type_other": [
+        "A"
+      ],
+      "table_page": "1A-6",
+      "section": "1A-137",
+      "source": "manual",
+      "card": "overspeed",
+      "publish": false,
+      "verification": "HTML table and TOC pointer; no decoded production definition"
+    },
+    {
+      "id": "fg0809:P0234",
+      "scope": "MG6HKED-WE-0871:6HK1:F/G:2008-2009",
+      "code": "P0234",
+      "flash": 42,
+      "type_euro4": [
+        "A"
+      ],
+      "type_other": [
+        "A"
+      ],
+      "table_page": "1A-7",
+      "section": "1A-139",
+      "source": "manual",
+      "card": "boost",
+      "publish": false,
+      "verification": "HTML table and TOC pointer; no decoded production definition"
+    },
+    {
+      "id": "fg0809:P0299",
+      "scope": "MG6HKED-WE-0871:6HK1:F/G:2008-2009",
+      "code": "P0299",
+      "flash": 65,
+      "type_euro4": [
+        "B"
+      ],
+      "type_other": [
+        "A"
+      ],
+      "table_page": "1A-7",
+      "section": "1A-142",
+      "source": "manual",
+      "card": "boost",
+      "publish": false,
+      "verification": "HTML table and TOC pointer; no decoded production definition"
+    },
+    {
+      "id": "fg0809:P0335",
+      "scope": "MG6HKED-WE-0871:6HK1:F/G:2008-2009",
+      "code": "P0335",
+      "flash": 15,
+      "type_euro4": [
+        "A"
+      ],
+      "type_other": [
+        "A"
+      ],
+      "table_page": "1A-7",
+      "section": "1A-145",
+      "source": "manual",
+      "card": "sync",
+      "publish": false,
+      "verification": "HTML table and TOC pointer; no decoded production definition"
+    },
+    {
+      "id": "fg0809:P0336",
+      "scope": "MG6HKED-WE-0871:6HK1:F/G:2008-2009",
+      "code": "P0336",
+      "flash": 15,
+      "type_euro4": [
+        "A"
+      ],
+      "type_other": [
+        "A"
+      ],
+      "table_page": "1A-7",
+      "section": "1A-148",
+      "source": "manual",
+      "card": "sync",
+      "publish": false,
+      "verification": "HTML table and TOC pointer; no decoded production definition"
+    },
+    {
+      "id": "fg0809:P0340",
+      "scope": "MG6HKED-WE-0871:6HK1:F/G:2008-2009",
+      "code": "P0340",
+      "flash": 14,
+      "type_euro4": [
+        "A"
+      ],
+      "type_other": [
+        "A"
+      ],
+      "table_page": "1A-7",
+      "section": "1A-150",
+      "source": "manual",
+      "card": "sync",
+      "publish": false,
+      "verification": "HTML table and TOC pointer; no decoded production definition"
+    },
+    {
+      "id": "fg0809:P0341",
+      "scope": "MG6HKED-WE-0871:6HK1:F/G:2008-2009",
+      "code": "P0341",
+      "flash": 14,
+      "type_euro4": [
+        "A"
+      ],
+      "type_other": null,
+      "table_page": "1A-7",
+      "section": "1A-153",
+      "source": "manual",
+      "card": "sync",
+      "publish": false,
+      "verification": "HTML table and TOC pointer; no decoded production definition"
+    },
+    {
+      "id": "fg0809:P0380",
+      "scope": "MG6HKED-WE-0871:6HK1:F/G:2008-2009",
+      "code": "P0380",
+      "flash": 66,
+      "type_euro4": [
+        "C"
+      ],
+      "type_other": [
+        "A"
+      ],
+      "table_page": "1A-7",
+      "section": "1A-155",
+      "source": "manual",
+      "card": "glow",
+      "publish": false,
+      "verification": "HTML table and TOC pointer; no decoded production definition"
+    },
+    {
+      "id": "fg0809:P0381",
+      "scope": "MG6HKED-WE-0871:6HK1:F/G:2008-2009",
+      "code": "P0381",
+      "flash": 67,
+      "type_euro4": [
+        "C"
+      ],
+      "type_other": [
+        "A"
+      ],
+      "table_page": "1A-7",
+      "section": "1A-157",
+      "source": "manual",
+      "card": "glow",
+      "publish": false,
+      "verification": "HTML table and TOC pointer; no decoded production definition"
+    },
+    {
+      "id": "fg0809:P0401",
+      "scope": "MG6HKED-WE-0871:6HK1:F/G:2008-2009",
+      "code": "P0401",
+      "flash": 93,
+      "type_euro4": [
+        "A"
+      ],
+      "type_other": null,
+      "table_page": "1A-7",
+      "section": "1A-160",
+      "source": "manual",
+      "card": "egr",
+      "publish": false,
+      "verification": "HTML table and TOC pointer; no decoded production definition"
+    },
+    {
+      "id": "fg0809:P0404",
+      "scope": "MG6HKED-WE-0871:6HK1:F/G:2008-2009",
+      "code": "P0404",
+      "flash": 45,
+      "type_euro4": [
+        "A"
+      ],
+      "type_other": [
+        "A"
+      ],
+      "table_page": "1A-7",
+      "section": "1A-162",
+      "source": "manual",
+      "card": "egr",
+      "publish": false,
+      "verification": "HTML table and TOC pointer; no decoded production definition"
+    },
+    {
+      "id": "fg0809:P0409",
+      "scope": "MG6HKED-WE-0871:6HK1:F/G:2008-2009",
+      "code": "P0409",
+      "flash": 44,
+      "type_euro4": [
+        "A"
+      ],
+      "type_other": [
+        "A"
+      ],
+      "table_page": "1A-7",
+      "section": "1A-165",
+      "source": "manual",
+      "card": "egr",
+      "publish": false,
+      "verification": "HTML table and TOC pointer; no decoded production definition"
+    },
+    {
+      "id": "fg0809:P0426",
+      "scope": "MG6HKED-WE-0871:6HK1:F/G:2008-2009",
+      "code": "P0426",
+      "flash": 143,
+      "type_euro4": [
+        "C"
+      ],
+      "type_other": null,
+      "table_page": "1A-7",
+      "section": "1A-168",
+      "source": "manual",
+      "card": "egt",
+      "publish": false,
+      "verification": "HTML table and TOC pointer; no decoded production definition"
+    },
+    {
+      "id": "fg0809:P0427",
+      "scope": "MG6HKED-WE-0871:6HK1:F/G:2008-2009",
+      "code": "P0427",
+      "flash": 48,
+      "type_euro4": [
+        "A"
+      ],
+      "type_other": null,
+      "table_page": "1A-7",
+      "section": "1A-170",
+      "source": "manual",
+      "card": "egt",
+      "publish": false,
+      "verification": "HTML table and TOC pointer; no decoded production definition"
+    },
+    {
+      "id": "fg0809:P0428",
+      "scope": "MG6HKED-WE-0871:6HK1:F/G:2008-2009",
+      "code": "P0428",
+      "flash": 48,
+      "type_euro4": [
+        "A"
+      ],
+      "type_other": null,
+      "table_page": "1A-7",
+      "section": "1A-170",
+      "source": "manual",
+      "card": "egt",
+      "publish": false,
+      "verification": "HTML table and TOC pointer; no decoded production definition"
+    },
+    {
+      "id": "fg0809:P042B",
+      "scope": "MG6HKED-WE-0871:6HK1:F/G:2008-2009",
+      "code": "P042B",
+      "flash": 145,
+      "type_euro4": [
+        "C"
+      ],
+      "type_other": null,
+      "table_page": "1A-7",
+      "section": "1A-175",
+      "source": "manual",
+      "card": "egt",
+      "publish": false,
+      "verification": "HTML table and TOC pointer; no decoded production definition"
+    },
+    {
+      "id": "fg0809:P042C",
+      "scope": "MG6HKED-WE-0871:6HK1:F/G:2008-2009",
+      "code": "P042C",
+      "flash": 49,
+      "type_euro4": [
+        "C"
+      ],
+      "type_other": null,
+      "table_page": "1A-7",
+      "section": "1A-177",
+      "source": "manual",
+      "card": "egt",
+      "publish": false,
+      "verification": "HTML table and TOC pointer; no decoded production definition"
+    },
+    {
+      "id": "fg0809:P042D",
+      "scope": "MG6HKED-WE-0871:6HK1:F/G:2008-2009",
+      "code": "P042D",
+      "flash": 49,
+      "type_euro4": [
+        "C"
+      ],
+      "type_other": null,
+      "table_page": "1A-7",
+      "section": "1A-177",
+      "source": "manual",
+      "card": "egt",
+      "publish": false,
+      "verification": "HTML table and TOC pointer; no decoded production definition"
+    },
+    {
+      "id": "fg0809:P0500",
+      "scope": "MG6HKED-WE-0871:6HK1:F/G:2008-2009",
+      "code": "P0500",
+      "flash": 25,
+      "type_euro4": [
+        "B"
+      ],
+      "type_other": [
+        "A"
+      ],
+      "table_page": "1A-7",
+      "section": "1A-182",
+      "source": "manual",
+      "card": "speed",
+      "publish": false,
+      "verification": "HTML table and TOC pointer; no decoded production definition"
+    },
+    {
+      "id": "fg0809:P0502",
+      "scope": "MG6HKED-WE-0871:6HK1:F/G:2008-2009",
+      "code": "P0502",
+      "flash": 25,
+      "type_euro4": [
+        "A"
+      ],
+      "type_other": [
+        "A"
+      ],
+      "table_page": "1A-7",
+      "section": "1A-185",
+      "source": "manual",
+      "card": "speed",
+      "publish": false,
+      "verification": "HTML table and TOC pointer; no decoded production definition"
+    },
+    {
+      "id": "fg0809:P0503",
+      "scope": "MG6HKED-WE-0871:6HK1:F/G:2008-2009",
+      "code": "P0503",
+      "flash": 25,
+      "type_euro4": [
+        "A"
+      ],
+      "type_other": [
+        "A"
+      ],
+      "table_page": "1A-7",
+      "section": "1A-185",
+      "source": "manual",
+      "card": "speed",
+      "publish": false,
+      "verification": "HTML table and TOC pointer; no decoded production definition"
+    },
+    {
+      "id": "fg0809:P0560",
+      "scope": "MG6HKED-WE-0871:6HK1:F/G:2008-2009",
+      "code": "P0560",
+      "flash": 155,
+      "type_euro4": [
+        "A"
+      ],
+      "type_other": null,
+      "table_page": "1A-7",
+      "section": "1A-193",
+      "source": "manual",
+      "card": "power",
+      "publish": false,
+      "verification": "HTML table and TOC pointer; no decoded production definition"
+    },
+    {
+      "id": "fg0809:P0563",
+      "scope": "MG6HKED-WE-0871:6HK1:F/G:2008-2009",
+      "code": "P0563",
+      "flash": 35,
+      "type_euro4": [
+        "C"
+      ],
+      "type_other": [
+        "A"
+      ],
+      "table_page": "1A-7",
+      "section": "1A-196",
+      "source": "manual",
+      "card": "power",
+      "publish": false,
+      "verification": "HTML table and TOC pointer; no decoded production definition"
+    },
+    {
+      "id": "fg0809:P0571",
+      "scope": "MG6HKED-WE-0871:6HK1:F/G:2008-2009",
+      "code": "P0571",
+      "flash": 26,
+      "type_euro4": [
+        "C"
+      ],
+      "type_other": [
+        "A"
+      ],
+      "table_page": "1A-7",
+      "section": "1A-197",
+      "source": "manual",
+      "card": "brake",
+      "publish": false,
+      "verification": "HTML table and TOC pointer; no decoded production definition"
+    },
+    {
+      "id": "fg0809:P0601",
+      "scope": "MG6HKED-WE-0871:6HK1:F/G:2008-2009",
+      "code": "P0601",
+      "flash": 53,
+      "type_euro4": [
+        "A"
+      ],
+      "type_other": [
+        "A"
+      ],
+      "table_page": "1A-7",
+      "section": "1A-200",
+      "source": "manual",
+      "card": "ecu",
+      "publish": false,
+      "verification": "HTML table and TOC pointer; no decoded production definition"
+    },
+    {
+      "id": "fg0809:P0602",
+      "scope": "MG6HKED-WE-0871:6HK1:F/G:2008-2009",
+      "code": "P0602",
+      "flash": 154,
+      "type_euro4": [
+        "C"
+      ],
+      "type_other": [
+        "A"
+      ],
+      "table_page": "1A-7",
+      "section": "1A-201",
+      "source": "manual",
+      "card": "ecu",
+      "publish": false,
+      "verification": "HTML table and TOC pointer; no decoded production definition"
+    },
+    {
+      "id": "fg0809:P0604",
+      "scope": "MG6HKED-WE-0871:6HK1:F/G:2008-2009",
+      "code": "P0604",
+      "flash": 153,
+      "type_euro4": [
+        "A"
+      ],
+      "type_other": [
+        "A"
+      ],
+      "table_page": "1A-7",
+      "section": "1A-203",
+      "source": "manual",
+      "card": "ecu",
+      "publish": false,
+      "verification": "HTML table and TOC pointer; no decoded production definition"
+    },
+    {
+      "id": "fg0809:P0606",
+      "scope": "MG6HKED-WE-0871:6HK1:F/G:2008-2009",
+      "code": "P0606",
+      "flash": 51,
+      "type_euro4": [
+        "A"
+      ],
+      "type_other": [
+        "A"
+      ],
+      "table_page": "1A-7",
+      "section": "1A-203",
+      "source": "manual",
+      "card": "ecu",
+      "publish": false,
+      "verification": "HTML table and TOC pointer; no decoded production definition"
+    },
+    {
+      "id": "fg0809:P060B",
+      "scope": "MG6HKED-WE-0871:6HK1:F/G:2008-2009",
+      "code": "P060B",
+      "flash": 36,
+      "type_euro4": [
+        "A"
+      ],
+      "type_other": [
+        "A"
+      ],
+      "table_page": "1A-7",
+      "section": "1A-203",
+      "source": "manual",
+      "card": "ecu",
+      "publish": false,
+      "verification": "HTML table and TOC pointer; no decoded production definition"
+    },
+    {
+      "id": "fg0809:P0633",
+      "scope": "MG6HKED-WE-0871:6HK1:F/G:2008-2009",
+      "code": "P0633",
+      "flash": 176,
+      "type_euro4": [
+        "C"
+      ],
+      "type_other": [
+        "A"
+      ],
+      "table_page": "1A-7",
+      "section": "1A-204",
+      "source": "manual",
+      "card": "immobilizer",
+      "publish": false,
+      "verification": "HTML table and TOC pointer; no decoded production definition"
+    },
+    {
+      "id": "fg0809:P0638",
+      "scope": "MG6HKED-WE-0871:6HK1:F/G:2008-2009",
+      "code": "P0638",
+      "flash": 61,
+      "type_euro4": [
+        "B"
+      ],
+      "type_other": [
+        "A"
+      ],
+      "table_page": "1A-7",
+      "section": "1A-205",
+      "source": "manual",
+      "card": "throttle",
+      "publish": false,
+      "verification": "HTML table and TOC pointer; no decoded production definition"
+    },
+    {
+      "id": "fg0809:P0641",
+      "scope": "MG6HKED-WE-0871:6HK1:F/G:2008-2009",
+      "code": "P0641",
+      "flash": 55,
+      "type_euro4": [
+        "A"
+      ],
+      "type_other": [
+        "A"
+      ],
+      "table_page": "1A-7",
+      "section": "1A-208",
+      "source": "manual",
+      "card": "reference",
+      "publish": false,
+      "verification": "HTML table and TOC pointer; no decoded production definition"
+    },
+    {
+      "id": "fg0809:P0650",
+      "scope": "MG6HKED-WE-0871:6HK1:F/G:2008-2009",
+      "code": "P0650",
+      "flash": 77,
+      "type_euro4": [
+        "A"
+      ],
+      "type_other": [
+        "D"
+      ],
+      "table_page": "1A-7",
+      "section": "1A-211",
+      "source": "manual",
+      "card": "lamp",
+      "publish": false,
+      "verification": "HTML table and TOC pointer; no decoded production definition"
+    },
+    {
+      "id": "fg0809:P0651",
+      "scope": "MG6HKED-WE-0871:6HK1:F/G:2008-2009",
+      "code": "P0651",
+      "flash": 56,
+      "type_euro4": [
+        "A"
+      ],
+      "type_other": [
+        "A"
+      ],
+      "table_page": "1A-7",
+      "section": "1A-214",
+      "source": "manual",
+      "card": "reference",
+      "publish": false,
+      "verification": "HTML table and TOC pointer; no decoded production definition"
+    },
+    {
+      "id": "fg0809:P0685",
+      "scope": "MG6HKED-WE-0871:6HK1:F/G:2008-2009",
+      "code": "P0685",
+      "flash": 416,
+      "type_euro4": [
+        "C"
+      ],
+      "type_other": [
+        "A"
+      ],
+      "table_page": "1A-7",
+      "section": "1A-217",
+      "source": "manual",
+      "card": "power",
+      "publish": false,
+      "verification": "HTML table and TOC pointer; no decoded production definition"
+    },
+    {
+      "id": "fg0809:P0687",
+      "scope": "MG6HKED-WE-0871:6HK1:F/G:2008-2009",
+      "code": "P0687",
+      "flash": 416,
+      "type_euro4": [
+        "C"
+      ],
+      "type_other": [
+        "A"
+      ],
+      "table_page": "1A-7",
+      "section": "1A-217",
+      "source": "manual",
+      "card": "power",
+      "publish": false,
+      "verification": "HTML table and TOC pointer; no decoded production definition"
+    },
+    {
+      "id": "fg0809:P0697",
+      "scope": "MG6HKED-WE-0871:6HK1:F/G:2008-2009",
+      "code": "P0697",
+      "flash": 57,
+      "type_euro4": [
+        "A"
+      ],
+      "type_other": [
+        "A"
+      ],
+      "table_page": "1A-7",
+      "section": "1A-220",
+      "source": "manual",
+      "card": "reference",
+      "publish": false,
+      "verification": "HTML table and TOC pointer; no decoded production definition"
+    },
+    {
+      "id": "fg0809:P1093",
+      "scope": "MG6HKED-WE-0871:6HK1:F/G:2008-2009",
+      "code": "P1093",
+      "flash": 227,
+      "type_euro4": [
+        "A"
+      ],
+      "type_other": [
+        "A"
+      ],
+      "table_page": "1A-8",
+      "section": "1A-223",
+      "source": "manual",
+      "card": "rail",
+      "publish": false,
+      "verification": "HTML table and TOC pointer; no decoded production definition",
+      "hold": "Same flash 227 as P0093; also differs from 6WG1 R4 flash 226. Do not infer cross-ECU equivalence."
+    },
+    {
+      "id": "fg0809:P1261",
+      "scope": "MG6HKED-WE-0871:6HK1:F/G:2008-2009",
+      "code": "P1261",
+      "flash": 34,
+      "type_euro4": [
+        "A"
+      ],
+      "type_other": [
+        "A"
+      ],
+      "table_page": "1A-8",
+      "section": "1A-227",
+      "source": "manual",
+      "card": "injector",
+      "publish": false,
+      "verification": "HTML table and TOC pointer; no decoded production definition"
+    },
+    {
+      "id": "fg0809:P1262",
+      "scope": "MG6HKED-WE-0871:6HK1:F/G:2008-2009",
+      "code": "P1262",
+      "flash": 34,
+      "type_euro4": [
+        "A"
+      ],
+      "type_other": [
+        "A"
+      ],
+      "table_page": "1A-8",
+      "section": "1A-227",
+      "source": "manual",
+      "card": "injector",
+      "publish": false,
+      "verification": "HTML table and TOC pointer; no decoded production definition"
+    },
+    {
+      "id": "fg0809:P1404",
+      "scope": "MG6HKED-WE-0871:6HK1:F/G:2008-2009",
+      "code": "P1404",
+      "flash": 45,
+      "type_euro4": [
+        "A"
+      ],
+      "type_other": [
+        "A"
+      ],
+      "table_page": "1A-8",
+      "section": "1A-228",
+      "source": "manual",
+      "card": "egr",
+      "publish": false,
+      "verification": "HTML table and TOC pointer; no decoded production definition",
+      "hold": "Two source rows (closed and learned position); exact subtype not determined from literal."
+    },
+    {
+      "id": "fg0809:P1455",
+      "scope": "MG6HKED-WE-0871:6HK1:F/G:2008-2009",
+      "code": "P1455",
+      "flash": 132,
+      "type_euro4": [
+        "A"
+      ],
+      "type_other": null,
+      "table_page": "1A-8",
+      "section": "1A-230",
+      "source": "manual",
+      "card": "dpd",
+      "publish": false,
+      "verification": "HTML table and TOC pointer; no decoded production definition"
+    },
+    {
+      "id": "fg0809:P1471",
+      "scope": "MG6HKED-WE-0871:6HK1:F/G:2008-2009",
+      "code": "P1471",
+      "flash": 149,
+      "type_euro4": [
+        "A"
+      ],
+      "type_other": null,
+      "table_page": "1A-8",
+      "section": "1A-232",
+      "source": "manual",
+      "card": "dpd",
+      "publish": false,
+      "verification": "HTML table and TOC pointer; no decoded production definition"
+    },
+    {
+      "id": "fg0809:P161B",
+      "scope": "MG6HKED-WE-0871:6HK1:F/G:2008-2009",
+      "code": "P161B",
+      "flash": 179,
+      "type_euro4": [
+        "C"
+      ],
+      "type_other": [
+        "A"
+      ],
+      "table_page": "1A-8",
+      "section": "1A-235",
+      "source": "manual",
+      "card": "immobilizer",
+      "publish": false,
+      "verification": "HTML table and TOC pointer; no decoded production definition"
+    },
+    {
+      "id": "fg0809:P1621",
+      "scope": "MG6HKED-WE-0871:6HK1:F/G:2008-2009",
+      "code": "P1621",
+      "flash": 54,
+      "type_euro4": [
+        "A"
+      ],
+      "type_other": [
+        "A"
+      ],
+      "table_page": "1A-8",
+      "section": "1A-237",
+      "source": "manual",
+      "card": "ecu",
+      "publish": false,
+      "verification": "HTML table and TOC pointer; no decoded production definition"
+    },
+    {
+      "id": "fg0809:P1664",
+      "scope": "MG6HKED-WE-0871:6HK1:F/G:2008-2009",
+      "code": "P1664",
+      "flash": 76,
+      "type_euro4": [
+        "C"
+      ],
+      "type_other": null,
+      "table_page": "1A-8",
+      "section": "1A-238",
+      "source": "manual",
+      "card": "lamp",
+      "publish": false,
+      "verification": "HTML table and TOC pointer; no decoded production definition"
+    },
+    {
+      "id": "fg0809:P1669",
+      "scope": "MG6HKED-WE-0871:6HK1:F/G:2008-2009",
+      "code": "P1669",
+      "flash": 75,
+      "type_euro4": [
+        "C"
+      ],
+      "type_other": null,
+      "table_page": "1A-8",
+      "section": "1A-241",
+      "source": "manual",
+      "card": "lamp",
+      "publish": false,
+      "verification": "HTML table and TOC pointer; no decoded production definition"
+    },
+    {
+      "id": "fg0809:P2122",
+      "scope": "MG6HKED-WE-0871:6HK1:F/G:2008-2009",
+      "code": "P2122",
+      "flash": 121,
+      "type_euro4": [
+        "B"
+      ],
+      "type_other": [
+        "A"
+      ],
+      "table_page": "1A-8",
+      "section": "1A-246",
+      "source": "manual",
+      "card": "pedal",
+      "publish": false,
+      "verification": "HTML table and TOC pointer; no decoded production definition"
+    },
+    {
+      "id": "fg0809:P2123",
+      "scope": "MG6HKED-WE-0871:6HK1:F/G:2008-2009",
+      "code": "P2123",
+      "flash": 121,
+      "type_euro4": [
+        "B"
+      ],
+      "type_other": [
+        "A"
+      ],
+      "table_page": "1A-8",
+      "section": "1A-246",
+      "source": "manual",
+      "card": "pedal",
+      "publish": false,
+      "verification": "HTML table and TOC pointer; no decoded production definition"
+    },
+    {
+      "id": "fg0809:P2127",
+      "scope": "MG6HKED-WE-0871:6HK1:F/G:2008-2009",
+      "code": "P2127",
+      "flash": 122,
+      "type_euro4": [
+        "B"
+      ],
+      "type_other": [
+        "A"
+      ],
+      "table_page": "1A-8",
+      "section": "1A-250",
+      "source": "manual",
+      "card": "pedal",
+      "publish": false,
+      "verification": "HTML table and TOC pointer; no decoded production definition"
+    },
+    {
+      "id": "fg0809:P2128",
+      "scope": "MG6HKED-WE-0871:6HK1:F/G:2008-2009",
+      "code": "P2128",
+      "flash": 122,
+      "type_euro4": [
+        "B"
+      ],
+      "type_other": [
+        "A"
+      ],
+      "table_page": "1A-8",
+      "section": "1A-250",
+      "source": "manual",
+      "card": "pedal",
+      "publish": false,
+      "verification": "HTML table and TOC pointer; no decoded production definition"
+    },
+    {
+      "id": "fg0809:P2138",
+      "scope": "MG6HKED-WE-0871:6HK1:F/G:2008-2009",
+      "code": "P2138",
+      "flash": 124,
+      "type_euro4": [
+        "B"
+      ],
+      "type_other": [
+        "A"
+      ],
+      "table_page": "1A-8",
+      "section": "1A-254",
+      "source": "manual",
+      "card": "pedal",
+      "publish": false,
+      "verification": "HTML table and TOC pointer; no decoded production definition"
+    },
+    {
+      "id": "fg0809:P2146",
+      "scope": "MG6HKED-WE-0871:6HK1:F/G:2008-2009",
+      "code": "P2146",
+      "flash": 158,
+      "type_euro4": [
+        "A"
+      ],
+      "type_other": [
+        "A"
+      ],
+      "table_page": "1A-8",
+      "section": "1A-256",
+      "source": "manual",
+      "card": "injector",
+      "publish": false,
+      "verification": "HTML table and TOC pointer; no decoded production definition"
+    },
+    {
+      "id": "fg0809:P2149",
+      "scope": "MG6HKED-WE-0871:6HK1:F/G:2008-2009",
+      "code": "P2149",
+      "flash": 159,
+      "type_euro4": [
+        "A"
+      ],
+      "type_other": [
+        "A"
+      ],
+      "table_page": "1A-8",
+      "section": "1A-256",
+      "source": "manual",
+      "card": "injector",
+      "publish": false,
+      "verification": "HTML table and TOC pointer; no decoded production definition"
+    },
+    {
+      "id": "fg0809:P215A",
+      "scope": "MG6HKED-WE-0871:6HK1:F/G:2008-2009",
+      "code": "P215A",
+      "flash": 25,
+      "type_euro4": [
+        "A"
+      ],
+      "type_other": null,
+      "table_page": "1A-8",
+      "section": "1A-262",
+      "source": "manual",
+      "card": "speed",
+      "publish": false,
+      "verification": "HTML table and TOC pointer; no decoded production definition"
+    },
+    {
+      "id": "fg0809:P2227",
+      "scope": "MG6HKED-WE-0871:6HK1:F/G:2008-2009",
+      "code": "P2227",
+      "flash": 71,
+      "type_euro4": [
+        "B"
+      ],
+      "type_other": null,
+      "table_page": "1A-8",
+      "section": "1A-264",
+      "source": "manual",
+      "card": "baro",
+      "publish": false,
+      "verification": "HTML table and TOC pointer; no decoded production definition"
+    },
+    {
+      "id": "fg0809:P2228",
+      "scope": "MG6HKED-WE-0871:6HK1:F/G:2008-2009",
+      "code": "P2228",
+      "flash": 71,
+      "type_euro4": [
+        "A"
+      ],
+      "type_other": [
+        "A"
+      ],
+      "table_page": "1A-8",
+      "section": "1A-267",
+      "source": "manual",
+      "card": "baro",
+      "publish": false,
+      "verification": "HTML table and TOC pointer; no decoded production definition"
+    },
+    {
+      "id": "fg0809:P2229",
+      "scope": "MG6HKED-WE-0871:6HK1:F/G:2008-2009",
+      "code": "P2229",
+      "flash": 71,
+      "type_euro4": [
+        "A"
+      ],
+      "type_other": [
+        "A"
+      ],
+      "table_page": "1A-8",
+      "section": "1A-267",
+      "source": "manual",
+      "card": "baro",
+      "publish": false,
+      "verification": "HTML table and TOC pointer; no decoded production definition"
+    },
+    {
+      "id": "fg0809:P242F",
+      "scope": "MG6HKED-WE-0871:6HK1:F/G:2008-2009",
+      "code": "P242F",
+      "flash": 131,
+      "type_euro4": [
+        "A"
+      ],
+      "type_other": null,
+      "table_page": "1A-8",
+      "section": "1A-271",
+      "source": "manual",
+      "card": "dpd",
+      "publish": false,
+      "verification": "HTML table and TOC pointer; no decoded production definition"
+    },
+    {
+      "id": "fg0809:P2452",
+      "scope": "MG6HKED-WE-0871:6HK1:F/G:2008-2009",
+      "code": "P2452",
+      "flash": 142,
+      "type_euro4": [
+        "A"
+      ],
+      "type_other": null,
+      "table_page": "1A-8",
+      "section": "1A-273",
+      "source": "manual",
+      "card": "dpd",
+      "publish": false,
+      "verification": "HTML table and TOC pointer; no decoded production definition"
+    },
+    {
+      "id": "fg0809:P2453",
+      "scope": "MG6HKED-WE-0871:6HK1:F/G:2008-2009",
+      "code": "P2453",
+      "flash": 141,
+      "type_euro4": [
+        "A"
+      ],
+      "type_other": null,
+      "table_page": "1A-8",
+      "section": "1A-276",
+      "source": "manual",
+      "card": "dpd",
+      "publish": false,
+      "verification": "HTML table and TOC pointer; no decoded production definition"
+    },
+    {
+      "id": "fg0809:P2454",
+      "scope": "MG6HKED-WE-0871:6HK1:F/G:2008-2009",
+      "code": "P2454",
+      "flash": 47,
+      "type_euro4": [
+        "A"
+      ],
+      "type_other": null,
+      "table_page": "1A-8",
+      "section": "1A-279",
+      "source": "manual",
+      "card": "dpd",
+      "publish": false,
+      "verification": "HTML table and TOC pointer; no decoded production definition"
+    },
+    {
+      "id": "fg0809:P2455",
+      "scope": "MG6HKED-WE-0871:6HK1:F/G:2008-2009",
+      "code": "P2455",
+      "flash": 47,
+      "type_euro4": [
+        "A"
+      ],
+      "type_other": null,
+      "table_page": "1A-8",
+      "section": "1A-279",
+      "source": "manual",
+      "card": "dpd",
+      "publish": false,
+      "verification": "HTML table and TOC pointer; no decoded production definition"
+    },
+    {
+      "id": "fg0809:P2456",
+      "scope": "MG6HKED-WE-0871:6HK1:F/G:2008-2009",
+      "code": "P2456",
+      "flash": 47,
+      "type_euro4": [
+        "A"
+      ],
+      "type_other": null,
+      "table_page": "1A-8",
+      "section": "1A-284",
+      "source": "manual",
+      "card": "dpd",
+      "publish": false,
+      "verification": "HTML table and TOC pointer; no decoded production definition"
+    },
+    {
+      "id": "fg0809:P2458",
+      "scope": "MG6HKED-WE-0871:6HK1:F/G:2008-2009",
+      "code": "P2458",
+      "flash": 139,
+      "type_euro4": [
+        "A"
+      ],
+      "type_other": null,
+      "table_page": "1A-8",
+      "section": "1A-286",
+      "source": "manual",
+      "card": "dpd",
+      "publish": false,
+      "verification": "HTML table and TOC pointer; no decoded production definition"
+    },
+    {
+      "id": "fg0809:P253A",
+      "scope": "MG6HKED-WE-0871:6HK1:F/G:2008-2009",
+      "code": "P253A",
+      "flash": 28,
+      "type_euro4": [
+        "C"
+      ],
+      "type_other": [
+        "A"
+      ],
+      "table_page": "1A-8",
+      "section": "1A-289",
+      "source": "manual",
+      "card": "pto",
+      "publish": false,
+      "verification": "HTML table and TOC pointer; no decoded production definition"
+    },
+    {
+      "id": "fg0809:P256A",
+      "scope": "MG6HKED-WE-0871:6HK1:F/G:2008-2009",
+      "code": "P256A",
+      "flash": 31,
+      "type_euro4": [
+        "C"
+      ],
+      "type_other": [
+        "A"
+      ],
+      "table_page": "1A-8",
+      "section": "1A-292",
+      "source": "manual",
+      "card": "idle",
+      "publish": false,
+      "verification": "HTML table and TOC pointer; no decoded production definition"
+    },
+    {
+      "id": "fg0809:U0073",
+      "scope": "MG6HKED-WE-0871:6HK1:F/G:2008-2009",
+      "code": "U0073",
+      "flash": 84,
+      "type_euro4": [
+        "B"
+      ],
+      "type_other": [
+        "A"
+      ],
+      "table_page": "1A-8",
+      "section": "1A-296",
+      "source": "manual",
+      "card": "network",
+      "publish": false,
+      "verification": "HTML table and TOC pointer; no decoded production definition"
+    },
+    {
+      "id": "fg0809:U0101",
+      "scope": "MG6HKED-WE-0871:6HK1:F/G:2008-2009",
+      "code": "U0101",
+      "flash": 85,
+      "type_euro4": [
+        "C"
+      ],
+      "type_other": [
+        "A"
+      ],
+      "table_page": "1A-8",
+      "section": "1A-300",
+      "source": "manual",
+      "card": "network",
+      "publish": false,
+      "verification": "HTML table and TOC pointer; no decoded production definition"
+    },
+    {
+      "id": "fg0809:U0110",
+      "scope": "MG6HKED-WE-0871:6HK1:F/G:2008-2009",
+      "code": "U0110",
+      "flash": 87,
+      "type_euro4": [
+        "A"
+      ],
+      "type_other": [
+        "A"
+      ],
+      "table_page": "1A-8",
+      "section": "1A-302",
+      "source": "manual",
+      "card": "network",
+      "publish": false,
+      "verification": "HTML table and TOC pointer; no decoded production definition",
+      "hold": "VNT context in this edition, not a universal U0110 meaning."
+    },
+    {
+      "id": "fg0809:U0167",
+      "scope": "MG6HKED-WE-0871:6HK1:F/G:2008-2009",
+      "code": "U0167",
+      "flash": 177,
+      "type_euro4": [
+        "C"
+      ],
+      "type_other": [
+        "A"
+      ],
+      "table_page": "1A-8",
+      "section": "1A-304",
+      "source": "manual",
+      "card": "immobilizer",
+      "publish": false,
+      "verification": "HTML table and TOC pointer; no decoded production definition"
+    }
+  ],
+  "triage_cards": {
+    "sync": [
+      "Сохранить обороты при прокрутке и признаки синхронизации.",
+      "Проверить крепление датчиков, жгут и экраны; сравнивать форму сигналов и механические метки с эталоном именно этой версии."
+    ],
+    "boost": [
+      "Сопоставить команду и фактический наддув.",
+      "Проверить воздуховоды, герметичность и питание привода. Не активировать VNT принудительно по одному коду."
+    ],
+    "exhaustvalve": [
+      "Проверить состояние выключателя и доступную обратную связь на стоянке.",
+      "Осмотреть разъём и проводку после остывания; не подавать питание на привод напрямую."
+    ],
+    "rail": [
+      "Сохранить заданное и фактическое давление и условия отказа.",
+      "Проверить фильтр и низкую сторону подачи. При подозрении на утечку высокого давления остановить двигатель; не ослаблять трубки рампы."
+    ],
+    "regulator": [
+      "Проверить питание ЭБУ и внешнее состояние разъёма регулятора.",
+      "Сопоставить управление клапаном с показаниями давления; не подключать внешнее питание к клапану."
+    ],
+    "airflow": [
+      "Проверить воздушный фильтр и герметичность впуска.",
+      "Сопоставить показания расхода и нагрузку; проверить проводку, не заменять датчик по одному коду."
+    ],
+    "map": [
+      "При неработающем двигателе сравнить абсолютное давление во впуске с атмосферным.",
+      "Уточнить единицы измерения и проверить опорную цепь по схеме."
+    ],
+    "iat": [
+      "После длительной стоянки сравнить температуру с окружающей средой.",
+      "Уточнить Euro 2 или другую версию датчика; измерять сопротивление на отключённой цепи, по соответствующей характеристике."
+    ],
+    "ect": [
+      "При перегреве прекратить эксплуатацию, дать двигателю остыть.",
+      "Проверить уровень жидкости только безопасным способом; после остывания сравнить показания ECT с фактической температурой."
+    ],
+    "throttle": [
+      "Сохранить заданное и фактическое положение заслонки.",
+      "Проверить разъём и механику на остывшем двигателе; не принуждать привод."
+    ],
+    "ft": [
+      "Сравнить температуру топлива с температурой на стоянке.",
+      "Проверить разъём и изменение показаний; сопротивление сравнивать только с характеристикой этого датчика."
+    ],
+    "frp": [
+      "Уточнить номер датчика и расположение выводов по схеме.",
+      "Проверить питание, массу и сигнал штатным методом; не разбирать систему под давлением."
+    ],
+    "injector": [
+      "Сохранить номер цилиндра или группы, номер ЭБУ и сопутствующие ошибки.",
+      "Проверять цепь обесточенной по документации; не подавать внешнее напряжение на форсунки и не пользоваться контрольной лампой."
+    ],
+    "overspeed": [
+      "Сохранить обороты и условия возникновения события.",
+      "При опасном превышении оборотов прекратить эксплуатацию до проверки причины."
+    ],
+    "glow": [
+      "Проверить предохранитель, питание и состояние цепи управления подогревом.",
+      "Номинал свечей уточнить по комплектации; не подключать их напрямую."
+    ],
+    "egr": [
+      "Сопоставить требуемое и фактическое положение EGR.",
+      "Проверить разъём и механику после остывания; не выполнять обход экологической системы."
+    ],
+    "egt": [
+      "Определить датчик по заводской схеме до замены.",
+      "На остывшей системе проверить разъём, жгут и характеристику; не путать позицию датчика с порядком расположения."
+    ],
+    "speed": [
+      "На стоянке сравнить нулевые показания скорости.",
+      "Проверить источник сигнала и согласованность с тормозным блоком; не выполнять дорожную проверку при небезопасных тормозах."
+    ],
+    "power": [
+      "Проверить заряд, клеммы, предохранители и падение напряжения под нагрузкой.",
+      "Не отключать аккумуляторы при работающем двигателе."
+    ],
+    "brake": [
+      "На зафиксированном автомобиле проверить изменение входа при штатном нажатии педали.",
+      "Не замыкать выключатели и не отключать блокировки; при опасном торможении прекратить эксплуатацию."
+    ],
+    "ecu": [
+      "Сохранить аппаратный номер, калибровку и напряжение питания.",
+      "Проверить питание и массу перед выводом о неисправности ЭБУ; программирование только по OEM процедуре."
+    ],
+    "immobilizer": [
+      "Проверить зарегистрированный ключ и идентификацию связанных блоков штатным способом.",
+      "Не обходить иммобилайзер; обратиться к авторизованному сервису при необходимости кодирования."
+    ],
+    "reference": [
+      "Найти связанные датчики конкретной опорной цепи по схеме.",
+      "Проверить массу и питание без подачи внешнего напряжения; не соединять отдельные опорные цепи."
+    ],
+    "lamp": [
+      "Проверить штатную самопроверку индикатора и команду ЭБУ.",
+      "Не отключать аварийные предупреждения; проверить проводку по схеме."
+    ],
+    "dpd": [
+      "Сохранить дифференциальное давление, температуры, состояние и причины отмены регенерации.",
+      "Проверить трубки датчика и герметичность после остывания. Не запускать принудительную регенерацию без заводских условий безопасности."
+    ],
+    "pedal": [
+      "На неподвижной машине сравнить две дорожки педали при плавном ходе.",
+      "Проверить проводку и опорные цепи; не применять универсальные пределы корреляции."
+    ],
+    "baro": [
+      "Сравнить атмосферное давление с независимым источником, учитывая высоту и погоду.",
+      "Проверить цепи конкретного датчика; диапазон из таблицы ориентировочный."
+    ],
+    "pto": [
+      "Зафиксировать автомобиль, отключить рабочее оборудование по штатной процедуре.",
+      "Проверить статус переключателя, положение и проводку; не включать PTO принудительно."
+    ],
+    "idle": [
+      "На стоянке сравнить заданный и фактический холостой ход.",
+      "Проверить вход регулятора и связанные разрешающие условия."
+    ],
+    "network": [
+      "Определить, какой блок потерял связь, проверить его питание и топологию по схеме.",
+      "Не измерять сопротивление включённой сети и не подбирать активный протокол вслепую."
+    ]
+  },
+  "resistance_points": [
+    {
+      "id": "curve:ECT:all:0",
+      "sensor": "ECT",
+      "variant": "all",
+      "temperature_c": 0,
+      "resistance_ohm": 5800,
+      "section": "1A-3",
+      "source": "manual",
+      "card": "ect",
+      "publish": false,
+      "verification": "selected approximate point, multi-column HTML alignment to be visually checked"
+    },
+    {
+      "id": "curve:ECT:all:20",
+      "sensor": "ECT",
+      "variant": "all",
+      "temperature_c": 20,
+      "resistance_ohm": 2450,
+      "section": "1A-3",
+      "source": "manual",
+      "card": "ect",
+      "publish": false,
+      "verification": "selected approximate point, multi-column HTML alignment to be visually checked"
+    },
+    {
+      "id": "curve:ECT:all:40",
+      "sensor": "ECT",
+      "variant": "all",
+      "temperature_c": 40,
+      "resistance_ohm": 1150,
+      "section": "1A-3",
+      "source": "manual",
+      "card": "ect",
+      "publish": false,
+      "verification": "selected approximate point, multi-column HTML alignment to be visually checked"
+    },
+    {
+      "id": "curve:ECT:all:80",
+      "sensor": "ECT",
+      "variant": "all",
+      "temperature_c": 80,
+      "resistance_ohm": 320,
+      "section": "1A-3",
+      "source": "manual",
+      "card": "ect",
+      "publish": false,
+      "verification": "selected approximate point, multi-column HTML alignment to be visually checked"
+    },
+    {
+      "id": "curve:ECT:all:100",
+      "sensor": "ECT",
+      "variant": "all",
+      "temperature_c": 100,
+      "resistance_ohm": 190,
+      "section": "1A-3",
+      "source": "manual",
+      "card": "ect",
+      "publish": false,
+      "verification": "selected approximate point, multi-column HTML alignment to be visually checked"
+    },
+    {
+      "id": "curve:FT:all:0",
+      "sensor": "FT",
+      "variant": "all",
+      "temperature_c": 0,
+      "resistance_ohm": 5740,
+      "section": "1A-3",
+      "source": "manual",
+      "card": "ft",
+      "publish": false,
+      "verification": "selected approximate point, multi-column HTML alignment to be visually checked"
+    },
+    {
+      "id": "curve:FT:all:20",
+      "sensor": "FT",
+      "variant": "all",
+      "temperature_c": 20,
+      "resistance_ohm": 2450,
+      "section": "1A-3",
+      "source": "manual",
+      "card": "ft",
+      "publish": false,
+      "verification": "selected approximate point, multi-column HTML alignment to be visually checked"
+    },
+    {
+      "id": "curve:FT:all:40",
+      "sensor": "FT",
+      "variant": "all",
+      "temperature_c": 40,
+      "resistance_ohm": 1150,
+      "section": "1A-3",
+      "source": "manual",
+      "card": "ft",
+      "publish": false,
+      "verification": "selected approximate point, multi-column HTML alignment to be visually checked"
+    },
+    {
+      "id": "curve:FT:all:80",
+      "sensor": "FT",
+      "variant": "all",
+      "temperature_c": 80,
+      "resistance_ohm": 310,
+      "section": "1A-3",
+      "source": "manual",
+      "card": "ft",
+      "publish": false,
+      "verification": "selected approximate point, multi-column HTML alignment to be visually checked"
+    },
+    {
+      "id": "curve:FT:all:100",
+      "sensor": "FT",
+      "variant": "all",
+      "temperature_c": 100,
+      "resistance_ohm": 180,
+      "section": "1A-3",
+      "source": "manual",
+      "card": "ft",
+      "publish": false,
+      "verification": "selected approximate point, multi-column HTML alignment to be visually checked"
+    },
+    {
+      "id": "curve:IAT:except Euro 2:0",
+      "sensor": "IAT",
+      "variant": "except Euro 2",
+      "temperature_c": 0,
+      "resistance_ohm": 5550,
+      "section": "1A-3–4",
+      "source": "manual",
+      "card": "iat",
+      "publish": false,
+      "verification": "selected approximate point, multi-column HTML alignment to be visually checked"
+    },
+    {
+      "id": "curve:IAT:except Euro 2:20",
+      "sensor": "IAT",
+      "variant": "except Euro 2",
+      "temperature_c": 20,
+      "resistance_ohm": 2430,
+      "section": "1A-3–4",
+      "source": "manual",
+      "card": "iat",
+      "publish": false,
+      "verification": "selected approximate point, multi-column HTML alignment to be visually checked"
+    },
+    {
+      "id": "curve:IAT:except Euro 2:40",
+      "sensor": "IAT",
+      "variant": "except Euro 2",
+      "temperature_c": 40,
+      "resistance_ohm": 1150,
+      "section": "1A-3–4",
+      "source": "manual",
+      "card": "iat",
+      "publish": false,
+      "verification": "selected approximate point, multi-column HTML alignment to be visually checked"
+    },
+    {
+      "id": "curve:IAT:except Euro 2:80",
+      "sensor": "IAT",
+      "variant": "except Euro 2",
+      "temperature_c": 80,
+      "resistance_ohm": 320,
+      "section": "1A-3–4",
+      "source": "manual",
+      "card": "iat",
+      "publish": false,
+      "verification": "selected approximate point, multi-column HTML alignment to be visually checked"
+    },
+    {
+      "id": "curve:IAT:except Euro 2:100",
+      "sensor": "IAT",
+      "variant": "except Euro 2",
+      "temperature_c": 100,
+      "resistance_ohm": 190,
+      "section": "1A-3–4",
+      "source": "manual",
+      "card": "iat",
+      "publish": false,
+      "verification": "selected approximate point, multi-column HTML alignment to be visually checked"
+    },
+    {
+      "id": "curve:IAT:Euro 2:0",
+      "sensor": "IAT",
+      "variant": "Euro 2",
+      "temperature_c": 0,
+      "resistance_ohm": 6000,
+      "section": "1A-4",
+      "source": "manual",
+      "card": "iat",
+      "publish": false,
+      "verification": "selected approximate point, multi-column HTML alignment to be visually checked"
+    },
+    {
+      "id": "curve:IAT:Euro 2:20",
+      "sensor": "IAT",
+      "variant": "Euro 2",
+      "temperature_c": 20,
+      "resistance_ohm": 2560,
+      "section": "1A-4",
+      "source": "manual",
+      "card": "iat",
+      "publish": false,
+      "verification": "selected approximate point, multi-column HTML alignment to be visually checked"
+    },
+    {
+      "id": "curve:IAT:Euro 2:40",
+      "sensor": "IAT",
+      "variant": "Euro 2",
+      "temperature_c": 40,
+      "resistance_ohm": 1200,
+      "section": "1A-4",
+      "source": "manual",
+      "card": "iat",
+      "publish": false,
+      "verification": "selected approximate point, multi-column HTML alignment to be visually checked"
+    },
+    {
+      "id": "curve:IAT:Euro 2:80",
+      "sensor": "IAT",
+      "variant": "Euro 2",
+      "temperature_c": 80,
+      "resistance_ohm": 330,
+      "section": "1A-4",
+      "source": "manual",
+      "card": "iat",
+      "publish": false,
+      "verification": "selected approximate point, multi-column HTML alignment to be visually checked"
+    },
+    {
+      "id": "curve:IAT:Euro 2:100",
+      "sensor": "IAT",
+      "variant": "Euro 2",
+      "temperature_c": 100,
+      "resistance_ohm": 190,
+      "section": "1A-4",
+      "source": "manual",
+      "card": "iat",
+      "publish": false,
+      "verification": "selected approximate point, multi-column HTML alignment to be visually checked"
+    },
+    {
+      "id": "curve:EGT:all:100",
+      "sensor": "EGT",
+      "variant": "all",
+      "temperature_c": 100,
+      "resistance_ohm": 33600,
+      "section": "1A-3",
+      "source": "manual",
+      "card": "egt",
+      "publish": false,
+      "verification": "selected approximate point, multi-column HTML alignment to be visually checked"
+    },
+    {
+      "id": "curve:EGT:all:300",
+      "sensor": "EGT",
+      "variant": "all",
+      "temperature_c": 300,
+      "resistance_ohm": 2580,
+      "section": "1A-3",
+      "source": "manual",
+      "card": "egt",
+      "publish": false,
+      "verification": "selected approximate point, multi-column HTML alignment to be visually checked"
+    },
+    {
+      "id": "curve:EGT:all:500",
+      "sensor": "EGT",
+      "variant": "all",
+      "temperature_c": 500,
+      "resistance_ohm": 675,
+      "section": "1A-3",
+      "source": "manual",
+      "card": "egt",
+      "publish": false,
+      "verification": "selected approximate point, multi-column HTML alignment to be visually checked"
+    },
+    {
+      "id": "curve:EGT:all:800",
+      "sensor": "EGT",
+      "variant": "all",
+      "temperature_c": 800,
+      "resistance_ohm": 205,
+      "section": "1A-3",
+      "source": "manual",
+      "card": "egt",
+      "publish": false,
+      "verification": "selected approximate point, multi-column HTML alignment to be visually checked"
+    },
+    {
+      "id": "curve:EGT:all:1000",
+      "sensor": "EGT",
+      "variant": "all",
+      "temperature_c": 1000,
+      "resistance_ohm": 120,
+      "section": "1A-3",
+      "source": "manual",
+      "card": "egt",
+      "publish": false,
+      "verification": "selected approximate point, multi-column HTML alignment to be visually checked"
+    }
+  ],
+  "barometric_bands": [
+    {
+      "id": "baro:0",
+      "altitude_m": 0,
+      "minimum_kpa": 96,
+      "maximum_kpa": 104,
+      "section": "1A-4",
+      "source": "manual",
+      "card": "baro",
+      "publish": false,
+      "verification": "reference band; not sensor electrical acceptance criterion"
+    },
+    {
+      "id": "baro:305",
+      "altitude_m": 305,
+      "minimum_kpa": 94,
+      "maximum_kpa": 102,
+      "section": "1A-4",
+      "source": "manual",
+      "card": "baro",
+      "publish": false,
+      "verification": "reference band; not sensor electrical acceptance criterion"
+    },
+    {
+      "id": "baro:914",
+      "altitude_m": 914,
+      "minimum_kpa": 87,
+      "maximum_kpa": 95,
+      "section": "1A-4",
+      "source": "manual",
+      "card": "baro",
+      "publish": false,
+      "verification": "reference band; not sensor electrical acceptance criterion"
+    },
+    {
+      "id": "baro:1829",
+      "altitude_m": 1829,
+      "minimum_kpa": 77,
+      "maximum_kpa": 85,
+      "section": "1A-4",
+      "source": "manual",
+      "card": "baro",
+      "publish": false,
+      "verification": "reference band; not sensor electrical acceptance criterion"
+    },
+    {
+      "id": "baro:3048",
+      "altitude_m": 3048,
+      "minimum_kpa": 66,
+      "maximum_kpa": 74,
+      "section": "1A-4",
+      "source": "manual",
+      "card": "baro",
+      "publish": false,
+      "verification": "reference band; not sensor electrical acceptance criterion"
+    },
+    {
+      "id": "baro:4267",
+      "altitude_m": 4267,
+      "minimum_kpa": 56,
+      "maximum_kpa": 64,
+      "section": "1A-4",
+      "source": "manual",
+      "card": "baro",
+      "publish": false,
+      "verification": "reference band; not sensor electrical acceptance criterion"
+    }
+  ],
+  "component_locators": [
+    {
+      "id": "locator:1",
+      "component": "APP",
+      "section": "1A-12",
+      "card": "pedal",
+      "source": "manual",
+      "publish": false,
+      "verification": "caption pointer; figure not copied or visually inspected"
+    },
+    {
+      "id": "locator:2",
+      "component": "BARO",
+      "section": "1A-12",
+      "card": "baro",
+      "source": "manual",
+      "publish": false,
+      "verification": "caption pointer; figure not copied or visually inspected"
+    },
+    {
+      "id": "locator:3",
+      "component": "boost",
+      "section": "1A-12",
+      "card": "map",
+      "source": "manual",
+      "publish": false,
+      "verification": "caption pointer; figure not copied or visually inspected"
+    },
+    {
+      "id": "locator:4",
+      "component": "rail pressure",
+      "section": "1A-12",
+      "card": "frp",
+      "source": "manual",
+      "publish": false,
+      "verification": "caption pointer; figure not copied or visually inspected"
+    },
+    {
+      "id": "locator:5",
+      "component": "limiter",
+      "section": "1A-12",
+      "card": "rail",
+      "source": "manual",
+      "publish": false,
+      "verification": "caption pointer; figure not copied or visually inspected"
+    },
+    {
+      "id": "locator:6",
+      "component": "CMP",
+      "section": "1A-13",
+      "card": "sync",
+      "source": "manual",
+      "publish": false,
+      "verification": "caption pointer; figure not copied or visually inspected"
+    },
+    {
+      "id": "locator:7",
+      "component": "turbo actuator",
+      "section": "1A-13",
+      "card": "boost",
+      "source": "manual",
+      "publish": false,
+      "verification": "caption pointer; figure not copied or visually inspected"
+    },
+    {
+      "id": "locator:8",
+      "component": "intake throttle",
+      "section": "1A-13",
+      "card": "throttle",
+      "source": "manual",
+      "publish": false,
+      "verification": "caption pointer; figure not copied or visually inspected"
+    },
+    {
+      "id": "locator:9",
+      "component": "EGR",
+      "section": "1A-13",
+      "card": "egr",
+      "source": "manual",
+      "publish": false,
+      "verification": "caption pointer; figure not copied or visually inspected"
+    },
+    {
+      "id": "locator:10",
+      "component": "ECT",
+      "section": "1A-13",
+      "card": "ect",
+      "source": "manual",
+      "publish": false,
+      "verification": "caption pointer; figure not copied or visually inspected"
+    },
+    {
+      "id": "locator:11",
+      "component": "FT",
+      "section": "1A-14",
+      "card": "ft",
+      "source": "manual",
+      "publish": false,
+      "verification": "caption pointer; figure not copied or visually inspected"
+    },
+    {
+      "id": "locator:12",
+      "component": "rail regulator",
+      "section": "1A-14",
+      "card": "regulator",
+      "source": "manual",
+      "publish": false,
+      "verification": "caption pointer; figure not copied or visually inspected"
+    },
+    {
+      "id": "locator:13",
+      "component": "CKP",
+      "section": "1A-14",
+      "card": "sync",
+      "source": "manual",
+      "publish": false,
+      "verification": "caption pointer; figure not copied or visually inspected"
+    },
+    {
+      "id": "locator:14",
+      "component": "injectors",
+      "section": "1A-14",
+      "card": "injector",
+      "source": "manual",
+      "publish": false,
+      "verification": "caption pointer; figure not copied or visually inspected"
+    },
+    {
+      "id": "locator:15",
+      "component": "exhaust brake",
+      "section": "1A-15",
+      "card": "exhaustvalve",
+      "source": "manual",
+      "publish": false,
+      "verification": "caption pointer; figure not copied or visually inspected"
+    },
+    {
+      "id": "locator:16",
+      "component": "EGT1/2",
+      "section": "1A-15",
+      "card": "egt",
+      "source": "manual",
+      "publish": false,
+      "verification": "caption pointer; figure not copied or visually inspected"
+    },
+    {
+      "id": "locator:17",
+      "component": "DPD differential pressure",
+      "section": "1A-15",
+      "card": "dpd",
+      "source": "manual",
+      "publish": false,
+      "verification": "caption pointer; figure not copied or visually inspected"
+    },
+    {
+      "id": "locator:18",
+      "component": "DPD assembly",
+      "section": "1A-15",
+      "card": "dpd",
+      "source": "manual",
+      "publish": false,
+      "verification": "caption pointer; figure not copied or visually inspected"
+    },
+    {
+      "id": "locator:19",
+      "component": "MAF/IAT",
+      "section": "1A-15",
+      "card": "airflow",
+      "source": "manual",
+      "publish": false,
+      "verification": "caption pointer; figure not copied or visually inspected"
+    },
+    {
+      "id": "locator:20",
+      "component": "VSS",
+      "section": "1A-16",
+      "card": "speed",
+      "source": "manual",
+      "publish": false,
+      "verification": "caption pointer; figure not copied or visually inspected"
+    },
+    {
+      "id": "locator:21",
+      "component": "CAN resistor",
+      "section": "1A-16",
+      "card": "network",
+      "source": "manual",
+      "publish": false,
+      "verification": "caption pointer; figure not copied or visually inspected"
+    },
+    {
+      "id": "locator:22",
+      "component": "ECM",
+      "section": "1A-17",
+      "card": "ecu",
+      "source": "manual",
+      "publish": false,
+      "verification": "caption pointer; figure not copied or visually inspected"
+    }
+  ],
+  "flash_collisions": [
+    {
+      "flash": 14,
+      "codes": [
+        "P0340",
+        "P0341"
+      ]
+    },
+    {
+      "flash": 15,
+      "codes": [
+        "P0335",
+        "P0336"
+      ]
+    },
+    {
+      "flash": 22,
+      "codes": [
+        "P0112",
+        "P0113"
+      ]
+    },
+    {
+      "flash": 23,
+      "codes": [
+        "P0116",
+        "P0117",
+        "P0118"
+      ]
+    },
+    {
+      "flash": 25,
+      "codes": [
+        "P0500",
+        "P0502",
+        "P0503",
+        "P215A"
+      ]
+    },
+    {
+      "flash": 32,
+      "codes": [
+        "P0107",
+        "P0108"
+      ]
+    },
+    {
+      "flash": 34,
+      "codes": [
+        "P1261",
+        "P1262"
+      ]
+    },
+    {
+      "flash": 38,
+      "codes": [
+        "P0079",
+        "P0080"
+      ]
+    },
+    {
+      "flash": 43,
+      "codes": [
+        "P0122",
+        "P0123"
+      ]
+    },
+    {
+      "flash": 45,
+      "codes": [
+        "P0404",
+        "P1404"
+      ]
+    },
+    {
+      "flash": 47,
+      "codes": [
+        "P2454",
+        "P2455",
+        "P2456"
+      ]
+    },
+    {
+      "flash": 48,
+      "codes": [
+        "P0427",
+        "P0428"
+      ]
+    },
+    {
+      "flash": 49,
+      "codes": [
+        "P042C",
+        "P042D"
+      ]
+    },
+    {
+      "flash": 71,
+      "codes": [
+        "P2227",
+        "P2228",
+        "P2229"
+      ]
+    },
+    {
+      "flash": 91,
+      "codes": [
+        "P0102",
+        "P0103"
+      ]
+    },
+    {
+      "flash": 121,
+      "codes": [
+        "P2122",
+        "P2123"
+      ]
+    },
+    {
+      "flash": 122,
+      "codes": [
+        "P2127",
+        "P2128"
+      ]
+    },
+    {
+      "flash": 211,
+      "codes": [
+        "P0182",
+        "P0183"
+      ]
+    },
+    {
+      "flash": 227,
+      "codes": [
+        "P0093",
+        "P1093"
+      ]
+    },
+    {
+      "flash": 245,
+      "codes": [
+        "P0192",
+        "P0193"
+      ]
+    },
+    {
+      "flash": 247,
+      "codes": [
+        "P0091",
+        "P0092"
+      ]
+    },
+    {
+      "flash": 416,
+      "codes": [
+        "P0685",
+        "P0687"
+      ]
+    }
+  ],
+  "cross_scope_flash_differences": [
+    {
+      "id": "compare:P0092",
+      "current_id": "fg0809:P0092",
+      "prior_id": "6wg1-manual:P0092",
+      "current_flash": 247,
+      "prior_flash": 217,
+      "status": "different_engine_edition_not_equivalent",
+      "publish": false
+    },
+    {
+      "id": "compare:P1093",
+      "current_id": "fg0809:P1093",
+      "prior_id": "6wg1-manual:P1093",
+      "current_flash": 227,
+      "prior_flash": 226,
+      "status": "different_engine_edition_not_equivalent",
+      "publish": false
+    }
+  ],
+  "protocol_document_pointers": [
+    {
+      "id": "protocol:e4",
+      "scope": "Euro 4",
+      "section": "1A-51",
+      "label": "CAN device",
+      "source": "manual",
+      "publish": false
+    },
+    {
+      "id": "protocol:other",
+      "scope": "Except Euro 4",
+      "section": "1A-54",
+      "label": "Keyword device",
+      "source": "manual",
+      "publish": false
+    }
+  ],
+  "notes": [
+    "The two HTML mirrors are the same manual, not independent corroboration. No original PDF or figure image was accessible in this turn.",
+    "Dash in type column retained as null; do not infer support for absent entries.",
+    "P0088 and P1404 have distinct subtypes; do not collapse into one diagnostic class/definition.",
+    "All cards are original preliminary checks, not OEM repair procedures. Selected resistance observations are approximate and must be visually verified against original table and exact sensor.",
+    "Protocol chapter titles do not prove physical pinout, initialization or adapter compatibility.",
+    "Cross-scope differences are comparison flags only, no dedup or inferred interchangeability.",
+    "License, precise ECU and Russia-market fitment, canonical import, CI and physical acceptance remain unresolved. No live TX or new runtime behavior."
+  ],
+  "counts": {
+    "code_pointers": 104,
+    "distinct_literal_codes": 104,
+    "unique_flash_values": 77,
+    "triage_cards": 30,
+    "resistance_points": 25,
+    "barometric_bands": 6,
+    "component_locators": 22,
+    "flash_collision_groups": 22,
+    "cross_scope_flash_differences": 2,
+    "held_codes": 6
+  }
+}
