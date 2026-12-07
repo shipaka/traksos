@@ -38,7 +38,7 @@ internal object MiniFullRepairCatalog {
         MercedesGsTeachReference.repair(row)?.let { return MercedesGsIi7155Reference.supplement(row,it) }
         MercedesPld1996Reference.repair(row)?.let { return MercedesMrD21Reference.supplement(row,it) }
         WabcoAbsCReference.repair(row)?.let { return it }
-        MercedesOlderSystemsReference.repair(row)?.let { return it }
+        MercedesOlderSystemsReference.repair(row)?.let { return MercedesHeaterWorkshopReference.supplement(row,it) }
         MercedesNetworkWisReference.repair(row)?.let { return it }
         MercedesChassisWisReference.repair(row)?.let { return it }
         MercedesSafetyServiceWisReference.repair(row)?.let { return it }
@@ -71,6 +71,9 @@ internal object MiniFullRepairCatalog {
         MercedesRetarderWskReference.repair(edition,series,hardware,code)
     fun mercedesRetarderThermal(edition:String?,hardware:String?):MiniRepairReference? =
         MercedesRetarderWskReference.thermalCard(edition,hardware)
+    // The supplier code format is intentionally independent of Mercedes ZHE.
+    fun mercedesHeater(scope:MercedesHeaterWorkshopReference.Scope,code:String):MiniRepairReference? =
+        MercedesHeaterWorkshopReference.card(scope,code)
     fun displayForTarget(targetId:String,code:String,component:String,condition:String):MiniRepairReference? {
         val matches=ReferenceSelection.forTarget(targetId).filter{edition->
             val row=DisplayReferenceLookup.find(edition,code)
