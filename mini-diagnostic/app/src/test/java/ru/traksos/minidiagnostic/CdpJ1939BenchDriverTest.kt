@@ -43,6 +43,15 @@ class CdpJ1939BenchDriverTest {
         check(r.reference?.results?.keys==setOf(CdpEmissionRead.DM1))
     }
 
+    @Test fun ivecoCandidateRoutesUseExactCommandsAndStopOnNegative() {
+        for (route in listOf(CdpJ1939Route.CAN_11_12_250, CdpJ1939Route.CAN_11_12_500)) {
+            val p=Fake(replies=listOf("*1\r","*!\r","*1\r"))
+            val r=p.run(pilot=true,route=route)
+            check(p.sent==listOf("*20A\r","*201\r","*607\r","*65B_BC_${route.kbps}\r","*607\r"))
+            check(r.reference?.failure=="INIT_UNCONFIRMED" && r.reference.closeConfirmed)
+            check(r.reference.results.isEmpty())
+        }
+    }
     @Test fun wrongFirmwareNoBusCommands() {
         val p=Fake("1622")
         val r=p.run()
