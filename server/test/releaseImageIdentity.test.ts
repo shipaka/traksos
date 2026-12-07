@@ -60,12 +60,7 @@ test('release script verifies sandbox before production replacement and disallow
   assert.equal(syntax.status, 0, syntax.stderr);
   const sandbox = source.indexOf('up -d --no-deps --no-build --pull never sandbox-app');
   const production = source.indexOf('docker compose up -d --no-deps --no-build --pull never app');
-  const verify = source.indexOf('assert_release_image "$("' + ');
-  const checkout = source.indexOf('Checkout revision changed during release');
-  assert.ok(sandbox >= 0 && verify > sandbox && checkout > verify && production > checkout);
-  assert.ok(source.indexOf('assert_release_image "$(docker compose ps -q app)"') > production);
-});
- + '{sandbox_compose[@]}" ps -q sandbox-app)"');
+  const verify = source.indexOf('assert_release_image "$("' + '$' + '{sandbox_compose[@]}" ps -q sandbox-app)"');
   const checkout = source.indexOf('Checkout revision changed during release');
   assert.ok(sandbox >= 0 && verify > sandbox && checkout > verify && production > checkout);
   assert.ok(source.indexOf('assert_release_image "$(docker compose ps -q app)"') > production);
