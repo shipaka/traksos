@@ -476,7 +476,7 @@ export class AdminService {
   async search(q: string) {
     const s = q.trim();
     if (!s) return { users: [], orders: [] };
-    const like = `%${s.replace(/[%_]/g, '')}%`;
+    const like = `%${s.replace(/[%_\\]/g, '\\$&')}%`;
     const digits = s.replace(/\D/g, '');
     const users = await this.db.query(
       `select u.id, u.phone, u.name, u.roles, u.status, u.company_name, p.kind, p.verification
