@@ -2,7 +2,12 @@ package ru.traksos.minidiagnostic
 
 // Bounded sequential scan. No guessed routes, writes, silent-mode claim or retries.
 internal data class CdpJ1939ScanEntry(val route: CdpJ1939Route, val report: CdpJ1939BenchReport)
-internal data class CdpJ1939ScanReport(val entries: List<CdpJ1939ScanEntry>, val complete: Boolean)
+internal data class CdpJ1939ScanReport(val entries: List<CdpJ1939ScanEntry>, val complete: Boolean) {
+    // All selected routes attempted is not a successful diagnostic read.
+    val hasEcuData: Boolean get() = entries.any {
+        it.report.reference?.results?.get(CdpEmissionRead.DM1) is CdpJ1939Reply.Data
+    }
+}
 internal object CdpJ1939AutoScan {
     fun run(confirmedRoutes: Set<CdpJ1939Route>, active: () -> Boolean,
         exchange: (CdpJ1939Route) -> CdpJ1939BenchReport): CdpJ1939ScanReport {
