@@ -48,6 +48,23 @@ export class OffersService {
          from offers where audience=$1 and effective_at <= $2 order by effective_at desc, published_at desc limit 1`, [audience, at]);
   }
 
+  /** Read-only planned checkout preflight. Existing acceptance/publication
+   * lock order is reused; missing documents are a release blocker, not
+   * a change to the legacy require() behavior. No consent is inserted. */
+  async plannedCheckoutTerms(q:Queryable,ownerId:string,performerId:string,at:Date){
+    for(const audience of ['client','performer','privacy'])await this.lockAudience(q,audience);
+    let published=true,ownerAccepted=true,performerAccepted=true;
+    for(const audience of ['client','performer','privacy']){
+      const current=await this.current(audience,q,at);
+      if(!current){published=false;continue;}
+      if(audience!=='performer'&&!await q.one('select 1 from consents where user_id=$1 and offer_id=$2',[ownerId,current.id]))
+        ownerAccepted=false;
+      if(audience!=='client'&&!await q.one('select 1 from consents where user_id=$1 and offer_id=$2',[performerId,current.id]))
+        performerAccepted=false;
+    }
+    return {published,ownerAccepted,performerAccepted};
+  }
+
   /** По каждой нужной человеку оферте: действующая редакция, принял ли он её, что вступит позже */
   async status(user: AuthUser) {
     const out = [];

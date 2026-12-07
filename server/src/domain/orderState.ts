@@ -6,7 +6,7 @@
 
 export type OrderStatus =
   | 'searching' | 'accepted' | 'en_route' | 'arrived' | 'working'
-  | 'awaiting_confirmation' | 'completed' | 'cancelled' | 'no_performer' | 'awaiting_owner';
+  | 'awaiting_confirmation' | 'completed' | 'cancelled' | 'no_performer' | 'awaiting_owner' | 'scheduled';
 
 export type Actor = 'client' | 'performer' | 'system' | 'admin';
 
@@ -14,6 +14,9 @@ export type Action =
   | 'accept' | 'depart' | 'arrive' | 'start_work' | 'propose_amount'
   | 'confirm_amount' | 'dispute_amount' | 'cancel' | 'expire' | 'retry' | 'finish_consult' | 'owner_approve';
 
+// Scheduled orders are not ordinary accepted orders. No legacy transition,
+// including generic cancellation/owner approval, is allowed until the dedicated
+// financial release and cancellation adapters are implemented and accepted.
 const table: Record<Action, { from: OrderStatus[]; to: OrderStatus; by: Actor[] }> = {
   accept: { from: ['searching'], to: 'accepted', by: ['performer'] },
   depart: { from: ['accepted'], to: 'en_route', by: ['performer'] },
@@ -61,4 +64,5 @@ export const statusLabels: Record<OrderStatus, string> = {
   cancelled: 'Отменена',
   no_performer: 'Никто не взял заявку',
   awaiting_owner: 'Ждёт подтверждения владельца',
+  scheduled: 'Запланирован выезд',
 };

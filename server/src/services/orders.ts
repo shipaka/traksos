@@ -11,6 +11,7 @@ import { cancelStage, cancelSplit, cappedPct, commissionPct } from '../domain/mo
 import { legacyCashFixtureEnabled } from '../domain/paymentPolicy.ts';
 import { slot } from '../domain/schedule.ts';
 import { rub } from '../util.ts';
+import {currentChatPeople,redactChatSystemBody} from '../domain/chatVisibility.ts';
 import type { AuctionService } from './auction.ts';
 import type { OrderContinuationService } from './orderContinuation.ts';
 const SERVICE_TITLE: Record<string, string> = { consult: 'Консультация', electric: 'Электрик', air: 'Пневматика', autonomy: 'Автономка', tyre: 'Шиномонтаж', hydraulics: 'Гидравлика', diag: 'Диагност', ecu: 'Блоки управления', tow: 'Эвакуатор' };
@@ -374,25 +375,27 @@ export class OrdersService {
   }
 
   /** null — можно сразу; строка — почему нужно подтверждение владельца; запрещено — ошибка */
-  async fleetGate(user: AuthUser, service: string, amount: number): Promise<string | null> {
-    const owner = await this.db.one<{ fleet: any }>('select fleet from users where id=$1', [user.owner_id]);
+  async fleetGate(user: Pick<AuthUser,'id'|'owner_id'>, service: string, amount: number, q:Queryable=this.db): Promise<string | null> {
+    if (!user.owner_id) throw forbidden('Нет действующей привязки к автопарку');
+    const owner = await q.one<{ fleet: any }>('select fleet from users where id=$1', [user.owner_id]);
     const f = owner?.fleet ?? {};
     const kind = service === 'consult' ? 'consult' : service === 'tow' ? 'tow' : 'repair';
     if (f.allow?.[kind] === false) throw forbidden(kind === 'tow' ? 'Владелец не разрешил вызывать эвакуатор — только SOS' : kind === 'consult' ? 'Владелец не разрешил консультации' : 'Владелец не разрешил вызывать мастера — только SOS');
     if (f.mode === 'approve') return 'всё через владельца';
     if (f.perOrder != null && amount > f.perOrder) return `дороже лимита на заказ ${(f.perOrder / 100).toLocaleString('ru-RU')} ₽`;
     if (f.perMonth != null) {
-      const spent = await this.monthSpent(user.id);
+      const spent = await this.monthSpent(user.id,user.owner_id,q);
       if (spent + amount > f.perMonth) return `сверх лимита на месяц ${(f.perMonth / 100).toLocaleString('ru-RU')} ₽`;
     }
     return null;
   }
 
-  async monthSpent(driverId: string) {
-    const r = await this.db.one<{ s: number }>(
+  /** The payer stays on the original order even after the driver changes fleets. */
+  async monthSpent(driverId: string, ownerId: string,q:Queryable=this.db) {
+    const r = await q.one<{ s: number }>(
       `select coalesce(sum(coalesce(call_out_amount, (estimate->>'callOut')::int, 0) + coalesce(work_amount, 0)), 0)::int as s from orders
-        where created_by=$1 and status not in ('cancelled','no_performer','awaiting_owner')
-          and created_at >= date_trunc('month', now() at time zone 'Europe/Moscow') at time zone 'Europe/Moscow'`, [driverId]);
+        where created_by=$1 and client_id=$2 and status not in ('cancelled','no_performer','awaiting_owner')
+          and created_at >= date_trunc('month', now() at time zone 'Europe/Moscow') at time zone 'Europe/Moscow'`, [driverId, ownerId]);
     return r?.s ?? 0;
   }
 
@@ -1505,7 +1508,15 @@ export class OrdersService {
       `insert into chat_messages(order_id, sender_id, kind, body) values ($1, null, 'system', $2) returning id, order_id, sender_id, kind, body, created_at`,
       [orderId, body],
     );
-    this.notifier.live(await this.participants(orderId), { type: 'chat', message: m });
+    if(!m)return;
+    // Retain the event shape used by installed clients, but never send
+    // customer-only financial text to a performer or obsolete participant.
+    const people=await currentChatPeople(this.db,orderId);
+    const performers=new Set(people.filter(p=>p.who==='performer').map(p=>p.id));
+    const customers=people.filter(p=>!performers.has(p.id)).map(p=>p.id);
+    if(customers.length)this.notifier.live(customers,{type:'chat',message:m});
+    if(performers.size)this.notifier.live([...performers],{type:'chat',message:{...m,body:redactChatSystemBody(body)}});
+
   }
 }
 

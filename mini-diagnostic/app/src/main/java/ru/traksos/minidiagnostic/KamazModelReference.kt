@@ -6,7 +6,9 @@ internal object KamazModelReference {
     val euro5Models = listOf("4308", "43118", "43253", "43255", "43265", "43501", "43502", "5308", "5325", "53504", "5350", "53605", "5490", "63501", "65111", "65115", "65116", "65117", "65201", "65206", "65207", "65208", "65209", "6520", "65221", "65222", "65224", "65225", "6522", "6540", "6560", "65801", "65802", "65806", "6580")
     val currentModels = listOf("54901", "54902", "53251", "65656", "65657", "65658", "65659", "6595", "65951", "65952", "65954", "65955", "65956", "65958", "65959")
     val compassModels = listOf("Компас 5", "Компас 6", "Компас 9", "Компас 12")
-    val models = euro5Models + currentModels + compassModels
+    // Chassis and tractor model index, KAMAZ export catalogue, p.114.
+    val historicalModels = listOf("5460","4326","54115","6460","44108","53215","53229","55111","43114","65226","65228","53228")
+    val models = euro5Models + currentModels + compassModels + historicalModels
     val choices = generations + models
 
     // Scanmatik 2.22.4 coverage is evidence of named block families, not CDP+ support.

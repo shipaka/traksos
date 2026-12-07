@@ -1,0 +1,388 @@
+{
+  "schema": "traksos.mini.scoped-research.v1",
+  "origin": "public-reference",
+  "runtimeImportAllowed": false,
+  "hardwareVerified": false,
+  "activeCommandsAllowed": false,
+  "review": "Source page images inspected. Historical publications, exact current revision and duplicates require review. No physical diagnostics, reset, programming or emissions bypass.",
+  "sources": {
+    "V1": {
+      "url": "https://static.nhtsa.gov/odi/tsbs/2022/MC-10215287-0001.pdf",
+      "page": 1,
+      "date": "2022-06-30",
+      "kind": "OEM article",
+      "scope": "Volvo/Mack US10 J1939-7"
+    },
+    "V2": {
+      "url": "https://static.nhtsa.gov/odi/tsbs/2021/MC-10204023-0001.pdf",
+      "page": 1,
+      "date": "2021-11-30",
+      "kind": "OEM article",
+      "scope": "Mack MP7/MP8/MP10 US10, production between 2010-01-01 and 2013-01-01"
+    },
+    "V3": {
+      "url": "https://static.nhtsa.gov/odi/tsbs/2022/MC-10208538-0001.pdf",
+      "page": 2,
+      "date": "2014-02-12",
+      "kind": "OEM bulletin SNM14-003",
+      "scope": "Mack MP7/MP8/MP10 EPA2010"
+    },
+    "V4": {
+      "url": "https://static.nhtsa.gov/odi/tsbs/2012/MC-10126540-9999.pdf",
+      "page": 1,
+      "date": "2012-12",
+      "kind": "OEM bulletin FSB 284-039",
+      "scope": "Volvo VN/VHD/VAH D13H EPA2010"
+    }
+  },
+  "entries": [
+    {
+      "key": "volvo-mack-us10-1231-9",
+      "manufacturer": [
+        "Volvo",
+        "Mack"
+      ],
+      "namespace": "spn-fmi",
+      "spn": 1231,
+      "fmi": 9,
+      "componentRu": "Подсеть двигателя и нейтрализации",
+      "faultRu": "Нарушение обмена J1939-7",
+      "sources": [
+        "V1"
+      ],
+      "firstCheckRu": "Проверить применимость схемы, питание ACM, массу и состояние жгута; см. измерения M01–M07.",
+      "status": "reference_candidate",
+      "hardwareVerified": false,
+      "connectorPins": null
+    },
+    {
+      "key": "mack-us10-u010e",
+      "manufacturer": [
+        "Mack"
+      ],
+      "namespace": "pcode",
+      "code": "U010E",
+      "componentRu": "ACM",
+      "faultRu": "Потеря связи с блоком нейтрализации",
+      "sources": [
+        "V2"
+      ],
+      "firstCheckRu": "Уточнить статус, число повторений и дату производства до выводов о блоке.",
+      "status": "reference_candidate",
+      "hardwareVerified": false,
+      "connectorPins": null
+    },
+    {
+      "key": "mack-us10-mid128-psid229-9",
+      "manufacturer": [
+        "Mack"
+      ],
+      "namespace": "mid-psid-fmi",
+      "mid": 128,
+      "psid": 229,
+      "fmi": 9,
+      "componentRu": "Сеть двигателя",
+      "faultRu": "Нарушение обмена",
+      "sources": [
+        "V2"
+      ],
+      "firstCheckRu": "Сопоставить со SPN 1231 FMI 9 только в области применимости V2.",
+      "status": "reference_candidate",
+      "hardwareVerified": false,
+      "connectorPins": null
+    },
+    {
+      "key": "mack-epa10-641-7",
+      "manufacturer": [
+        "Mack"
+      ],
+      "namespace": "spn-fmi",
+      "spn": 641,
+      "fmi": 7,
+      "componentRu": "Привод геометрии турбины",
+      "faultRu": "Механизм не отрабатывает требуемое положение",
+      "sources": [
+        "V3"
+      ],
+      "firstCheckRu": "Сверить ПО и актуальную сервисную процедуру; не назначать замену по одному коду.",
+      "status": "reference_candidate",
+      "hardwareVerified": false,
+      "connectorPins": null
+    },
+    {
+      "key": "volvo-d13h-4811-1",
+      "manufacturer": [
+        "Volvo"
+      ],
+      "namespace": "spn-fmi",
+      "spn": 4811,
+      "fmi": 1,
+      "componentRu": "Система дозирования углеводородов AHD (контекст бюллетеня)",
+      "faultRu": "Параметр ниже предела (общая семантика FMI)",
+      "sources": [
+        "V4"
+      ],
+      "firstCheckRu": "Установить вариант AHD и Data Set 2. Точное OEM описание SPN отсутствует в бюллетене.",
+      "status": "reference_candidate",
+      "hardwareVerified": false,
+      "connectorPins": null
+    },
+    {
+      "key": "volvo-d13h-4811-2",
+      "manufacturer": [
+        "Volvo"
+      ],
+      "namespace": "spn-fmi",
+      "spn": 4811,
+      "fmi": 2,
+      "componentRu": "Система дозирования углеводородов AHD (контекст бюллетеня)",
+      "faultRu": "Недостоверные данные (общая семантика FMI)",
+      "sources": [
+        "V4"
+      ],
+      "firstCheckRu": "Установить вариант AHD и Data Set 2. Точное OEM описание SPN отсутствует в бюллетене.",
+      "status": "reference_candidate",
+      "hardwareVerified": false,
+      "connectorPins": null
+    }
+  ],
+  "measurements": [
+    {
+      "id": "M01",
+      "source": "V1",
+      "network": "J1939-7",
+      "points": "H-L",
+      "unit": "ohm",
+      "min": 50,
+      "max": 70,
+      "battery": "disconnected",
+      "ignition": "off",
+      "method": "OEM breakout harness at ACM/EMS/EI; exact pinout not supplied",
+      "note": "OEM stated interval"
+    },
+    {
+      "id": "M02",
+      "source": "V1",
+      "network": "J1939-7",
+      "points": "H-ground",
+      "unit": "ohm",
+      "min": 14000,
+      "max": 14000,
+      "battery": "disconnected",
+      "ignition": "off",
+      "method": "OEM breakout harness at ACM/EMS/EI; exact pinout not supplied",
+      "note": "Nominal value; no tolerance stated"
+    },
+    {
+      "id": "M03",
+      "source": "V1",
+      "network": "J1939-7",
+      "points": "L-ground",
+      "unit": "ohm",
+      "min": 14000,
+      "max": 14000,
+      "battery": "disconnected",
+      "ignition": "off",
+      "method": "OEM breakout harness at ACM/EMS/EI; exact pinout not supplied",
+      "note": "Nominal value; no tolerance stated"
+    },
+    {
+      "id": "M04",
+      "source": "V1",
+      "network": "J1939-7",
+      "points": "H-L",
+      "unit": "V DC",
+      "min": 1,
+      "max": 5,
+      "battery": "connected",
+      "ignition": "on",
+      "method": "OEM breakout harness at ACM/EMS/EI; exact pinout not supplied",
+      "note": "OEM stated interval"
+    },
+    {
+      "id": "M05",
+      "source": "V1",
+      "network": "J1939-7",
+      "points": "H-L",
+      "unit": "V DC",
+      "min": 0,
+      "max": 0,
+      "battery": "connected",
+      "ignition": "off",
+      "method": "OEM breakout harness at ACM/EMS/EI; exact pinout not supplied",
+      "note": "Nominal value; no tolerance stated"
+    },
+    {
+      "id": "M06",
+      "source": "V1",
+      "network": "J1939-7",
+      "points": "H-ground",
+      "unit": "V DC",
+      "min": 2,
+      "max": 5,
+      "battery": "connected",
+      "ignition": "on",
+      "method": "OEM breakout harness at ACM/EMS/EI; exact pinout not supplied",
+      "note": "OEM stated interval"
+    },
+    {
+      "id": "M07",
+      "source": "V1",
+      "network": "J1939-7",
+      "points": "L-ground",
+      "unit": "V DC",
+      "min": 1,
+      "max": 3,
+      "battery": "connected",
+      "ignition": "on",
+      "method": "OEM breakout harness at ACM/EMS/EI; exact pinout not supplied",
+      "note": "OEM stated interval"
+    }
+  ],
+  "rules": [
+    {
+      "id": "R01",
+      "sources": [
+        "V2"
+      ],
+      "scope": "Mack US10 MP7/MP8/MP10; production strictly inside stated date interval (boundary review)",
+      "required": [
+        "exact engine",
+        "production date",
+        "inactive code SPN1231/9 or U010E",
+        "positive occurrence count divisible by 3"
+      ],
+      "resultRu": "Возможна задержка обмена при работе Tech Tool; проверить актуальность EMS через сервис.",
+      "otherwiseRu": "Обычная диагностика сети; неизвестные условия не дают совпадения."
+    },
+    {
+      "id": "R02",
+      "sources": [
+        "V4"
+      ],
+      "scope": "D13H EPA2010 VN/VHD/VAH",
+      "required": [
+        "SPN4811 FMI1 or FMI2",
+        "AHD variant",
+        "Data Set 2"
+      ],
+      "thresholds": {
+        "nonIntegrated": 21913320,
+        "integrated": 21963785
+      },
+      "resultRu": "При значении не выше порога сверить актуальность заводского бюллетеня и ПО через сервис; выше порога нужна дальнейшая диагностика."
+    },
+    {
+      "id": "R03",
+      "sources": [
+        "V3"
+      ],
+      "scope": "Mack EPA2010 MP7/MP8/MP10",
+      "required": [
+        "SPN641 FMI7",
+        "identified engine"
+      ],
+      "resultRu": "Сначала проверить версию ПО, не рекомендовать замену турбины автоматически."
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "T1",
+      "rule": "R01",
+      "input": "matching engine; inactive; count 6; 2011 build",
+      "expected": "candidate",
+      "origin": "synthetic scenario; not executable test"
+    },
+    {
+      "id": "T2",
+      "rule": "R01",
+      "input": "active; count 6",
+      "expected": "not matched",
+      "origin": "synthetic scenario; not executable test"
+    },
+    {
+      "id": "T3",
+      "rule": "R01",
+      "input": "inactive; count unknown",
+      "expected": "insufficient",
+      "origin": "synthetic scenario; not executable test"
+    },
+    {
+      "id": "T4",
+      "rule": "R01",
+      "input": "inactive; count 4",
+      "expected": "not matched",
+      "origin": "synthetic scenario; not executable test"
+    },
+    {
+      "id": "T5",
+      "rule": "R01",
+      "input": "inactive; count 0",
+      "expected": "not matched",
+      "origin": "synthetic scenario; not executable test"
+    },
+    {
+      "id": "T6",
+      "rule": "R01",
+      "input": "unknown engine",
+      "expected": "insufficient",
+      "origin": "synthetic scenario; not executable test"
+    },
+    {
+      "id": "T7",
+      "rule": "R02",
+      "input": "nonIntegrated; dataset 21913320",
+      "expected": "candidate",
+      "origin": "synthetic scenario; not executable test"
+    },
+    {
+      "id": "T8",
+      "rule": "R02",
+      "input": "nonIntegrated; dataset 21913321",
+      "expected": "further diagnostics",
+      "origin": "synthetic scenario; not executable test"
+    },
+    {
+      "id": "T9",
+      "rule": "R02",
+      "input": "integrated; dataset 21963785",
+      "expected": "candidate",
+      "origin": "synthetic scenario; not executable test"
+    },
+    {
+      "id": "T10",
+      "rule": "R02",
+      "input": "integrated; dataset 21963786",
+      "expected": "further diagnostics",
+      "origin": "synthetic scenario; not executable test"
+    },
+    {
+      "id": "T11",
+      "rule": "R02",
+      "input": "unknown AHD",
+      "expected": "insufficient",
+      "origin": "synthetic scenario; not executable test"
+    },
+    {
+      "id": "T12",
+      "rule": "R02",
+      "input": "D13K",
+      "expected": "not matched",
+      "origin": "synthetic scenario; not executable test"
+    },
+    {
+      "id": "T13",
+      "rule": "R03",
+      "input": "MP8 EPA2010; SPN641/7",
+      "expected": "candidate",
+      "origin": "synthetic scenario; not executable test"
+    },
+    {
+      "id": "T14",
+      "rule": "R03",
+      "input": "unknown engine",
+      "expected": "insufficient",
+      "origin": "synthetic scenario; not executable test"
+    }
+  ]
+}
