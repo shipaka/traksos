@@ -398,7 +398,25 @@ export class AuctionService {
         // Never notify the requester about a superseded terminal search.
         const current = row.status === 'no_performer' &&
           row.latestEventId === row.eventId && row.stillRecipient === true;
-        if (current) {
+        // The durable intent may be older than an account block, deletion or
+        // fleet reassignment. Recheck the live recipient on this transaction's
+        // connection, with the order already locked by the batch query.
+        const liveUser = current ? await q.one<{ id: string }>(
+          "select id from users where id=$1 and status='active' and deleted_at is null for share",
+          [row.userId]) : null;
+        const liveRecipient = liveUser ? await q.one<{ id: string }>(
+          `select u.id from orders o join users u on u.id=$2
+             where o.id=$1 and u.id=o.client_id
+             union all
+             select u.id from orders o join users u on u.id=$2
+             where o.id=$1 and u.id=o.created_by and u.id<>o.client_id
+               and 'driver'=any(u.roles) and u.owner_id=o.client_id
+               and exists(select 1 from vehicles v where v.owner_id=u.owner_id
+                 and v.driver_id=u.id and (o.vehicle_id is null or v.id=o.vehicle_id)
+                 for share of v)`,
+          [row.orderId,row.userId]) : null;
+        const eligible = current && !!liveRecipient;
+        if (eligible) {
           const data = JSON.stringify({
             orderId: row.orderId, terminalEventId: row.eventId,
           });
@@ -414,7 +432,7 @@ export class AuctionService {
           `update order_no_performer_alerts
               set handled_at=now(),outcome=$3
             where event_id=$1::bigint and user_id=$2`,
-          [row.eventId,row.userId,current?'stored':'obsolete']);
+          [row.eventId,row.userId,eligible?'stored':'obsolete']);
       }
       return stored;
     });
