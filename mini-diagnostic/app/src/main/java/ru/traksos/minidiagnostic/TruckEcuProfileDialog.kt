@@ -61,6 +61,7 @@ fun TruckEcuProfileDialog(maker: String, family: String, initialSystem: TruckSys
                     Text(ref.source,style=MaterialTheme.typography.bodySmall)
                 }
             }
+            MazCandidateLookupContent(maker,family,system)
             ProfileField("Артикул ЭБУ",part,{part=it})
             if(part.isNotBlank()) {
                 val matches=MiniPartCatalog.lookup(VehicleKind.TRUCK,part)
