@@ -268,6 +268,7 @@ internal fun MiniModelWorkshopDialog(kind:VehicleKind,maker:String?,model:String
                 MiniReferenceFamilyPicker(TruckSystem.entries,system,{it.title}){system=it;resetFamily()}
                 if(kind==VehicleKind.TRUCK && technicalAllowed){
                     MiniPilotWorkshopResearchContent(maker, system)
+                    MercedesWorkshopBrowseContent(maker, system)
                 }
                 if(maker=="МАЗ"&&model!=null&&system!=TruckSystem.UNKNOWN){
                     MazCandidateLookupContent(maker,model,system)
