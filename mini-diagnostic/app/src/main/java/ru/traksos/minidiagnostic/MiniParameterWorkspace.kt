@@ -482,24 +482,45 @@ internal fun MiniParameterFileActions(file:File){
 internal const val MINI_HISTORY_PAGE_SIZE=8
 internal fun miniHistoryLastPage(count:Int):Int = ((count.coerceAtLeast(1)-1)/MINI_HISTORY_PAGE_SIZE)
 
+// Restore only an exact entry from the current validated store listing, never
+// a path supplied by saved state and never an active recording or permission.
+internal fun miniRestoreParameterFile(files:List<File>,name:String?):File? =
+    name?.let{wanted->files.singleOrNull{it.name==wanted}}
+
 @Composable
 internal fun MiniParameterHistory(){
     val context=LocalContext.current
     val store=remember(context){MiniParameterStore(File(context.noBackupFilesDir,"parameter-recordings-v1"))}
-    var files by remember{mutableStateOf(store.files())}
+    var files by remember{mutableStateOf<List<File>>(emptyList())}
+    var loaded by remember{mutableStateOf(false)}
+    var refresh by remember{mutableIntStateOf(0)}
     var page by rememberSaveable{mutableIntStateOf(0)}
+    var openedName by rememberSaveable{mutableStateOf<String?>(null)}
     val currentPage=page.coerceIn(0,miniHistoryLastPage(files.size))
-    var opened by remember{mutableStateOf<File?>(null)}
+    val opened=miniRestoreParameterFile(files,openedName)
     var remove by remember{mutableStateOf<File?>(null)}
     var message by remember{mutableStateOf("")}
+    DisposableEffect(context){
+        val lifecycle=(context as? ComponentActivity)?.lifecycle
+        val observer=LifecycleEventObserver{_,event->if(event==Lifecycle.Event.ON_START)refresh++}
+        lifecycle?.addObserver(observer)
+        onDispose{lifecycle?.removeObserver(observer)}
+    }
+    LaunchedEffect(store,refresh){
+        files=withContext(Dispatchers.IO){store.files()}
+        page=page.coerceIn(0,miniHistoryLastPage(files.size))
+        if(openedName!=null && miniRestoreParameterFile(files,openedName)==null)openedName=null
+        loaded=true
+    }
     OutlinedCard(Modifier.fillMaxWidth()){
         Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
-            Text("Записи параметров · "+files.size+" / 50",fontWeight=FontWeight.Bold)
-            if(files.isEmpty())MiniEmptyState("Записей пока нет","Сохранённые графики и CSV появятся здесь после записи параметров.")
+            Text(if(loaded)"Записи параметров · "+files.size+" / 50" else "Записи параметров",fontWeight=FontWeight.Bold)
+            if(!loaded)MiniLoadingLine()
+            if(loaded&&files.isEmpty())MiniEmptyState("Записей пока нет","Сохранённые графики и CSV появятся здесь после записи параметров.")
             files.drop(currentPage*MINI_HISTORY_PAGE_SIZE).take(MINI_HISTORY_PAGE_SIZE).forEach{file->
                 key(file.name){
                     val label=if(file.name.startsWith("params-DEMO-"))"DEMO" else "ЭБУ"
-                    OutlinedCard(onClick={opened=if(opened==file)null else file},modifier=Modifier.fillMaxWidth()){
+                    OutlinedCard(onClick={openedName=if(opened==file)null else file.name},modifier=Modifier.fillMaxWidth()){
                         Row(Modifier.fillMaxWidth().padding(12.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)){
                             MiniTileScene("DATA",Modifier.size(52.dp))
                             Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)){
@@ -521,9 +542,9 @@ internal fun MiniParameterHistory(){
                 Text("Страница "+(currentPage+1)+" / "+(miniHistoryLastPage(files.size)+1),
                     style=MaterialTheme.typography.labelMedium)
                 Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)){
-                    OutlinedButton(onClick={page=currentPage-1;opened=null},enabled=currentPage>0,
+                    OutlinedButton(onClick={page=currentPage-1;openedName=null},enabled=currentPage>0,
                         modifier=Modifier.weight(1f).heightIn(min=48.dp)){Text("Назад")}
-                    OutlinedButton(onClick={page=currentPage+1;opened=null},enabled=currentPage<miniHistoryLastPage(files.size),
+                    OutlinedButton(onClick={page=currentPage+1;openedName=null},enabled=currentPage<miniHistoryLastPage(files.size),
                         modifier=Modifier.weight(1f).heightIn(min=48.dp)){Text("Далее")}
                 }
             }
@@ -535,7 +556,7 @@ internal fun MiniParameterHistory(){
             text={Text("Будет удалена только локальная копия. Сохранённые внешние CSV останутся.")},
             confirmButton={TextButton(onClick={
                 message=if(store.delete(file))"Запись удалена" else "Не удалось удалить запись"
-                files=store.files();page=currentPage.coerceAtMost(miniHistoryLastPage(files.size));opened=null;remove=null
+                openedName=null;remove=null;refresh++
             }){Text("Удалить")}},
             dismissButton={TextButton(onClick={remove=null}){Text("Отмена")}})
     }

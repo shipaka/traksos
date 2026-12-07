@@ -1083,6 +1083,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                             makerMenu=false
                         },onClose={makerMenu=false})
                     Text("2. Модель / семейство",fontWeight=FontWeight.Bold)
+                    if(maker?.maker=="КамАЗ")Text("Моделей: "+KamazModelReference.models.size+" · поколения отдельно. В поиске введите номер модели.",style=MaterialTheme.typography.bodySmall)
                     OutlinedButton(onClick={familyMenu=true},enabled=!busy&&maker!=null,
                         modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){
                         Text(family ?: if(maker==null)"Сначала выберите марку" else "Выбрать семейство")
