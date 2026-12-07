@@ -153,6 +153,10 @@ try {
       for(const key of ['sos','air','sto','ecu','parts','insurance']){
         await guestAuth(page,key,'.public-service-tile.public-service-'+key,landing);
       }
+      // The secondary insurance CTA must use the same contextual login as the main tile.
+      await guestAuth(page,'insurance','.public-track-insurance',landing);
+      check(await page.getByRole('dialog',{name:'Вход по номеру телефона'}).getByText('Вы выбрали: Страхование',{exact:true}).isVisible(),
+        'Secondary mobile insurance CTA lost its selected-service context');
       for(const [key,selector] of [
         ['parts','.public-track-parts'],['inspection','.public-track-inspection'],
         ['tech','.public-track-techbase']

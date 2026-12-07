@@ -332,6 +332,10 @@ function App() {
   useEffect(() => {
     const [x, m] = route;
     if (x !== 'as' || !ready) return;
+    // useRoute updates on hashchange; a newer navigation must win over
+    // a render still carrying the old role-switch route.
+    const liveRoute = location.hash.replace(/^#\/?/, '').split('?')[0].split('/').filter(Boolean);
+    if (liveRoute[0] !== 'as' || liveRoute[1] !== m) return;
     if (!me) { location.replace('#/login'); return; }
     const target = canOpenCabinetMode(me.roles, m) ? m
       : canOpenCabinetMode(me.roles, mode) ? mode : fallbackCabinetMode(me.roles);

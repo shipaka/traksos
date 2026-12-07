@@ -175,7 +175,13 @@ try {
 }
 // Approved admin verification is a protected work section, not the retired homepage tab.
 await a.goto(BASE + '/#/admin/section/verify');
-await a.getByRole('heading', { name: 'Проверка', exact: true }).waitFor();
+try {
+  await a.getByRole('heading', { name: 'Проверка', exact: true }).waitFor();
+} catch (error) {
+  const route = new URL(a.url()).hash.split('?')[0];
+  const section = await a.locator('.admin-stage').getAttribute('aria-label').catch(() => null);
+  throw new Error('Admin verification navigation failed: ' + JSON.stringify({route, section}), {cause:error});
+}
 await a.getByText('Отправил').waitFor();
 for (let i = 0; i < n; i++) {
   await a.getByRole('button', { name: 'Принять' }).first().click();
