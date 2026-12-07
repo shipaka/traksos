@@ -4,7 +4,7 @@ import org.junit.Test
 
 class CdpJ1939BenchDriverTest {
     private class Fake(private val firmware:String="3201",private val replies:List<String?> =
-        listOf("*Sub\r","*2\r","*00 00 FF 6E 00 03 02\r","*#\r","*#\r","*#\r","*Sub\r")) : AutocomMetadataPort {
+        listOf("*1\r","*2\r","*00 00 FF 6E 00 03 02\r","*#\r","*#\r","*#\r","*1\r")) : AutocomMetadataPort {
         var time=0L
         var enabled=true
         val sent=mutableListOf<String>()
@@ -23,7 +23,7 @@ class CdpJ1939BenchDriverTest {
             reply?.toByteArray(Charsets.US_ASCII)?.forEach{rx.add(it)}
         }
         override fun receive(maxBytes:Int)=ByteArray(minOf(maxBytes,rx.size,3)){rx.removeFirst()}
-        fun run()=CdpJ1939BenchDriver.run(this,{time},{time+=it},{enabled})
+        fun run(pilot:Boolean=false)=CdpJ1939BenchDriver.run(this,{time},{time+=it},{enabled},activeDm1Only=pilot)
     }
     @Test fun boundedSameSocketIdentityAndSyntheticExchange() {
         val p=Fake()
@@ -35,6 +35,14 @@ class CdpJ1939BenchDriverTest {
         check(p.sent.size==9 && p.sent.last()=="*607\r")
         check((session.results[CdpEmissionRead.DM12] as CdpJ1939Reply.Data).ecus.single().codes.single().spn==110)
     }
+    @Test fun pilotOneReadOnlyAndStop() {
+        val p=Fake(replies=listOf("*1\r","*2\r","*00 00 FF 6E 00 03 02 FF FF\r","*1\r"))
+        val r=p.run(pilot=true)
+        check(r.transportFailure==null && r.reference?.closeConfirmed==true)
+        check(p.sent==listOf("*20A\r","*201\r","*607\r","*65B_6E_250\r","*608V00_FE_CA\r","*607\r"))
+        check(r.reference?.results?.keys==setOf(CdpEmissionRead.DM1))
+    }
+
     @Test fun wrongFirmwareNoBusCommands() {
         val p=Fake("1622")
         val r=p.run()
@@ -43,14 +51,14 @@ class CdpJ1939BenchDriverTest {
     }
     @Test fun timeoutAndMalformedLatchPreventMoreWrites() {
         for (reply in listOf(null,"*2\n","*2\r*2\r")) {
-            val p=Fake(replies=listOf("*Sub\r",reply))
+            val p=Fake(replies=listOf("*1\r",reply))
             val r=p.run()
             check(r.transportFailure!=null && r.reference?.closeConfirmed==false)
             check(p.sent==listOf("*20A\r","*201\r","*607\r","*65B_6E_250\r"))
         }
     }
     @Test fun noRetryAfterUnexpectedLogicalInit() {
-        val p=Fake(replies=listOf("*Sub\r","*12\r","*Sub\r"))
+        val p=Fake(replies=listOf("*1\r","*12\r","*1\r"))
         val r=p.run()
         check(r.reference?.failure=="INIT_UNCONFIRMED")
         check(p.sent.last()=="*607\r" && p.sent.size==5)
