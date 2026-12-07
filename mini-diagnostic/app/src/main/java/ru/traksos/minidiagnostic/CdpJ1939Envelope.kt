@@ -4,7 +4,7 @@ package ru.traksos.minidiagnostic
 // grammar is the ORIGINAL application's normalized logical response, not a
 // Bluetooth framing specification. No Android or hardware I/O here.
 internal enum class CdpEmissionRead(val pgn: Int) {
-    DM12(0xFED4), DM42(0xFD5E), DM45(0xFD5B), DM48(0xFD58), DM1(0xFECA)
+    DM12(0xFED4), DM42(0xFD5E), DM45(0xFD5B), DM48(0xFD58), DM1(0xFECA), DM2(0xFECB)
 }
 internal data class CdpJ1939DtcCandidate(val spn: Int, val fmi: Int, val occurrences: Int?)
 internal data class CdpJ1939EcuReply(val source: Int, val bytes: List<Int>,
@@ -15,19 +15,30 @@ internal sealed interface CdpJ1939Reply {
     object Invalid: CdpJ1939Reply
     object AdapterError: CdpJ1939Reply
 }
+// Firmware-derived candidates; vehicle/cable applicability must be established separately.
+internal enum class CdpJ1939Route(val routeCode: String, val pins: String, val kbps: Int) {
+    CAN_6_14_250("6E","6/14",250),
+    CAN_6_14_500("6E","6/14",500),
+    CAN_3_11_250("3B","3/11",250),
+    CAN_3_11_500("3B","3/11",500);
+    val label: String get() = "$pins · $kbps кбит/с"
+    val initCommand: String get() = "*65B_" + routeCode + "_" + kbps
+}
+
 internal object CdpJ1939Envelope {
     const val RESET_OR_CLOSE = "*607"
     const val INIT_250 = "*65B_6E_250"
     private val byte = Regex("[0-9A-Fa-f]{2}")
     private val hex = "0123456789ABCDEF"
     private fun hexByte(n: Int) = "${hex[n shr 4]}${hex[n and 15]}"
-    // Fixed source-backed reads only. DM1 is restricted to the explicit pilot;
-    // DM2, writes, arbitrary PGNs and alternative EOBD mode are not encoded.
+    // Fixed reads only. DM2 is opt-in in the vehicle pilot after a DM1 data reply.
+    // No writes, arbitrary PGNs or alternative EOBD mode.
     fun request(read: CdpEmissionRead): String = "*608V" + listOf(
         read.pgn shr 16, (read.pgn shr 8) and 255, read.pgn and 255
     ).joinToString("_") { hexByte(it) }
-    fun wire(command: String): ByteArray? = if(command == RESET_OR_CLOSE ||
-        command == INIT_250 || CdpEmissionRead.entries.any { request(it) == command })
+    fun wire(command: String, route: CdpJ1939Route = CdpJ1939Route.CAN_6_14_250, includeStored: Boolean = false, includeParameters: Boolean = false): ByteArray? = if(command == RESET_OR_CLOSE ||
+        command == route.initCommand || CdpEmissionRead.entries.any { (it != CdpEmissionRead.DM2 || includeStored) && request(it) == command } ||
+        (includeParameters && CdpJ1939ParameterRead.entries.any{it.command==command}))
         (command + "\r").toByteArray(Charsets.US_ASCII) else null
 
     // Source-address + hex payload, grouped by '&'. Only strict unambiguous
@@ -79,19 +90,23 @@ internal fun interface CdpJ1939ReferencePort {
 }
 internal data class CdpJ1939ReferenceStep(val command: String, val logicalReply: String?)
 internal data class CdpJ1939ReferenceReport(val steps: List<CdpJ1939ReferenceStep>,
-    val results: Map<CdpEmissionRead,CdpJ1939Reply>, val failure: String?, val closeConfirmed: Boolean)
+    val results: Map<CdpEmissionRead,CdpJ1939Reply>, val failure: String?, val closeConfirmed: Boolean,
+    val parameters: Map<CdpJ1939ParameterRead,CdpJ1939ParameterReply> = emptyMap())
 internal object CdpJ1939ReferenceSession {
     // 3200/3201 firmware dispatcher and reply literals establish ACKs 1/2.
     // This is static evidence, not a physical validation of a truck or cable.
     fun run(port: CdpJ1939ReferencePort, active: () -> Boolean = { true },
-        activeDm1Only: Boolean = false): CdpJ1939ReferenceReport {
+        activeDm1Only: Boolean = false, route: CdpJ1939Route = CdpJ1939Route.CAN_6_14_250,
+        includeStored: Boolean = false, includeParameters: Boolean = false): CdpJ1939ReferenceReport {
+        require(!(includeStored || includeParameters) || activeDm1Only)
         val steps = mutableListOf<CdpJ1939ReferenceStep>()
         val results = linkedMapOf<CdpEmissionRead,CdpJ1939Reply>()
+        val parameters = linkedMapOf<CdpJ1939ParameterRead,CdpJ1939ParameterReply>()
         var failure: String? = null
         var initAttempted = false
         var closed = false
         fun step(command: String, timeout: Long): String? {
-            val response = try { port.exchange(checkNotNull(CdpJ1939Envelope.wire(command)),timeout) }
+            val response = try { port.exchange(checkNotNull(CdpJ1939Envelope.wire(command,route,includeStored,includeParameters)),timeout) }
                 catch(_: Exception) { null }
             val bounded = response?.takeIf { it.length <= 16384 }
             steps.add(CdpJ1939ReferenceStep(command,bounded))
@@ -103,9 +118,12 @@ internal object CdpJ1939ReferenceSession {
             else if(!active()) failure = "CANCELLED"
             else {
                 initAttempted = true
-                if(step(CdpJ1939Envelope.INIT_250,10000)?.trim() != "2") failure = "INIT_UNCONFIRMED"
-                else for(read in if(activeDm1Only) listOf(CdpEmissionRead.DM1) else CdpEmissionRead.entries.filter{it!=CdpEmissionRead.DM1}) {
+                if(step(route.initCommand,10000)?.trim() != "2") failure = "INIT_UNCONFIRMED"
+                else for(read in if(activeDm1Only) {
+                    if(includeStored) listOf(CdpEmissionRead.DM1,CdpEmissionRead.DM2) else listOf(CdpEmissionRead.DM1)
+                } else listOf(CdpEmissionRead.DM12,CdpEmissionRead.DM42,CdpEmissionRead.DM45,CdpEmissionRead.DM48)) {
                     if(!active()) { failure = "CANCELLED"; break }
+                    if(read==CdpEmissionRead.DM2 && results[CdpEmissionRead.DM1] !is CdpJ1939Reply.Data) break
                     val raw = step(CdpJ1939Envelope.request(read),10000)
                     if(raw == null) { failure = "READ_NO_RESPONSE"; break }
                     val decoded = CdpJ1939Envelope.parseLogical(raw)
@@ -114,11 +132,25 @@ internal object CdpJ1939ReferenceSession {
                         failure = "READ_INVALID_OR_ADAPTER_ERROR"; break
                     }
                 }
+                val dm1=results[CdpEmissionRead.DM1] as? CdpJ1939Reply.Data
+                if(includeParameters && failure==null && dm1!=null) {
+                    val sources=dm1.ecus.map{it.source}.toSet()
+                    for(read in CdpJ1939ParameterRead.entries) {
+                        if(!active()) { failure="CANCELLED"; break }
+                        val raw=step(read.command,10000)
+                        if(raw==null) { failure="PARAMETER_NO_RESPONSE"; break }
+                        val decoded=CdpJ1939ParameterParser.parse(read,raw,sources)
+                        parameters[read]=decoded
+                        if(decoded==CdpJ1939ParameterReply.Invalid || decoded==CdpJ1939ParameterReply.AdapterError) {
+                            failure="PARAMETER_INVALID_OR_ADAPTER_ERROR"; break
+                        }
+                    }
+                }
             }
         } finally {
             if(initAttempted) closed = step(CdpJ1939Envelope.RESET_OR_CLOSE,2200)?.trim() == "1"
         }
         if(initAttempted && !closed && failure == null) failure = "CLOSE_UNCONFIRMED"
-        return CdpJ1939ReferenceReport(steps.toList(),results.toMap(),failure,closed)
+        return CdpJ1939ReferenceReport(steps.toList(),results.toMap(),failure,closed,parameters.toMap())
     }
 }
