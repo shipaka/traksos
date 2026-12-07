@@ -85,13 +85,15 @@ fun ModulePickerDialog(currentId:String?,onSelect:(String?)->Unit,onClose:()->Un
                     }
                 } else {
                     OutlinedTextField(value=query,onValueChange={ query=it.take(80); manufacturer=null },
-                        modifier=Modifier.fillMaxWidth(),singleLine=true,label={ Text("Модель или номер детали") })
+                        modifier=Modifier.fillMaxWidth(),singleLine=true,label={ Text("Модель или номер детали") },
+                        trailingIcon={if(query.isNotEmpty())TextButton(onClick={query="";manufacturer=null}){Text("Сброс")}})
                     val listScroll=rememberScrollState()
                     LaunchedEffect(manufacturer,query,safePage){listScroll.scrollTo(0)}
                     Column(Modifier.weight(1f).verticalScroll(listScroll),verticalArrangement=Arrangement.spacedBy(10.dp)) {
                         if(query.isBlank() && manufacturer==null) {
                             Text("Выберите производителя",fontSize=14.sp)
-                            CoverageRoadmap.targets.map { it.maker }.distinct().forEach { maker ->
+                            val makers=remember{CoverageRoadmap.targets.map { it.maker }.distinct()}
+                            makers.forEach { maker ->
                                 OutlinedCard(onClick={manufacturer=maker},modifier=Modifier.fillMaxWidth(),shape=RoundedCornerShape(14.dp)) {
                                     Row(Modifier.fillMaxWidth().padding(18.dp),verticalAlignment=Alignment.CenterVertically) {
                                         Text(maker,fontSize=17.sp,fontWeight=FontWeight.Bold,modifier=Modifier.weight(1f))
