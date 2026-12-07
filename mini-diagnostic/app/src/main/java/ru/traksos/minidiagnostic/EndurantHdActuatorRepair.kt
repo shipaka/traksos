@@ -49,7 +49,7 @@ internal object EndurantHdActuatorRepair {
         val fmi=row.fmi
         val materials=listOf(MiniRepairMaterial("TRTS0950 · FC $fc",base+fc))
         if(fmi !in g.fmis) return MiniRepairReference(scope+" КОНФЛИКТ ИСТОЧНИКА.",g.location,
-            listOf(report,"Этот FMI присутствует в накопленной базе, но отсутствует в текущем OEM индексе и главе FC $fc. Не использовать как подтверждённую расшифровку; сверить оригинальный отчёт и редакцию."),emptyList(),null,materials,false)
+            listOf(report,"Этот FMI присутствует в накопленной базе, но указан в OEM индексе, но отсутствует в подробной главе FC $fc. Не использовать как подтверждённую расшифровку; сверить оригинальный отчёт и редакцию."),emptyList(),null,materials,false)
         val location=when(fc){
             350,370->g.location+" внутри КПП, на MTM."
             375->g.location+" снаружи КПП, у корпуса MTM, 3-контактное подключение."
