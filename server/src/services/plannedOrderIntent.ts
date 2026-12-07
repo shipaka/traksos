@@ -49,6 +49,43 @@ export class PlannedOrderIntentService{
     await q.query('insert into planned_order_intent_events(intent_id,actor_id,version,event_type) values($1,$2,$3,$4)',
       [row.id,actor,row.version,type]);
   }
+  /** A personal list of requests, never evidence of a booked performer.
+   * Owner sees current fleet vehicles, including requests from former drivers.
+   * Driver sees only their own requests for a currently assigned vehicle.
+   * One SQL snapshot rechecks live membership, independently of JWT roles.
+   */
+  async list(actor:Actor,filter:'all'|Intent['status']='all',page=1){
+    id(actor.id);
+    if(!['all','awaiting_owner','owner_allowed','rejected'].includes(filter))
+      throw bad('bad_planned_filter','Выберите статус обращения');
+    if(!Number.isSafeInteger(page)||page<1||page>10000)
+      throw bad('bad_planned_page','Выберите страницу обращений');
+    const pageSize=30;
+    const rows=await this.db.query<{
+      id:string;vehicle_id:string;brand:string;model:string|null;service:string;
+      starts_at:Date|string;ends_at:Date|string;version:number;status:Intent['status'];
+      submitted_by_me:boolean;requested_start_passed:boolean;
+    }>(`
+      with actor as (
+        select id,roles,owner_id from users
+        where id=$1 and status='active' and deleted_at is null
+          and roles && '{client,driver}'::text[]
+      )
+      select i.id,i.vehicle_id,v.brand,v.model,i.service,i.starts_at,i.ends_at,i.version,i.status,
+        (i.created_by=a.id) as submitted_by_me,(i.starts_at<=$4::timestamptz) as requested_start_passed
+      from planned_order_intents i
+      join vehicles v on v.id=i.vehicle_id and v.owner_id=i.owner_id
+      join users o on o.id=i.owner_id and o.status='active' and o.deleted_at is null
+        and o.owner_id is null and 'client'=any(o.roles) and not ('driver'=any(o.roles))
+      cross join actor a
+      where ($2::text='all' or i.status=$2)
+        and ((a.id=i.owner_id and a.owner_id is null and 'client'=any(a.roles) and not ('driver'=any(a.roles)))
+          or (i.created_by=a.id and 'driver'=any(a.roles) and a.owner_id=i.owner_id and v.driver_id=a.id))
+      order by i.starts_at desc,i.id desc
+      limit 31 offset $3`,[actor.id,filter,(page-1)*pageSize,this.now()]);
+    return {kind:'planned_intents' as const,page,pageSize,hasMore:rows.length>pageSize,items:rows.slice(0,pageSize)};
+  }
+
   async request(actor:Actor,input:Input){
     id(actor.id);id(input.vehicleId);
     if(!allowedServices.has(input.service))throw bad('bad_planned_service','Услуга не поддерживает плановый выезд');

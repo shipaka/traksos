@@ -12,6 +12,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.unit.dp
@@ -31,6 +32,7 @@ internal fun MiniFounderGate(content:@Composable ()->Unit){
     if(access==true){Box(Modifier.fillMaxSize().miniScreenEnter()){content()};return}
     var phone by remember{mutableStateOf("+7")}
     var code by remember{mutableStateOf("")}
+    var showCode by remember{mutableStateOf(false)}
     var busy by remember{mutableStateOf(false)}
     var error by remember{mutableStateOf(false)}
     val scope=rememberCoroutineScope()
@@ -48,19 +50,22 @@ internal fun MiniFounderGate(content:@Composable ()->Unit){
         }
         Spacer(Modifier.height(4.dp))
         Text("Вход в Mini Diagnostic",style=MaterialTheme.typography.headlineMedium,fontWeight=FontWeight.Bold)
-        Text("Введите номер телефона и выданный персональный код владельца. SMS не требуется. Ключ подписки для личного кабинета вводится отдельно после входа.",style=MaterialTheme.typography.bodyMedium,color=MaterialTheme.colorScheme.onSurfaceVariant)
+        Text("Введите номер телефона и персональный код активации. SMS не требуется.",style=MaterialTheme.typography.bodyMedium,color=MaterialTheme.colorScheme.onSurfaceVariant)
         OutlinedCard(Modifier.fillMaxWidth(),shape=RoundedCornerShape(20.dp)){
         Column(Modifier.padding(16.dp),verticalArrangement=Arrangement.spacedBy(12.dp)){
         OutlinedTextField(phone,{phone=it.take(16);error=false},label={Text("Номер телефона")},singleLine=true,
             enabled=!busy,keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Phone),modifier=Modifier.fillMaxWidth())
         OutlinedTextField(code,{code=it.take(28);error=false},label={Text("Код активации")},singleLine=true,
-            enabled=!busy,visualTransformation=PasswordVisualTransformation(),modifier=Modifier.fillMaxWidth())
+            enabled=!busy,visualTransformation=if(showCode)VisualTransformation.None else PasswordVisualTransformation(),
+            modifier=Modifier.fillMaxWidth(),
+            trailingIcon={TextButton(onClick={showCode=!showCode},enabled=!busy){Text(if(showCode)"Скрыть" else "Показать")}},
+            supportingText={Text("20 символов без дефисов · не ключ подписки")})
         val normalized=phone.filter{it=='+'||it.isDigit()}
         val clean=code.trim().replace("-","").uppercase(java.util.Locale.ROOT)
         Button(onClick={
             busy=true;error=false
             scope.launch{
-                try{withContext(Dispatchers.IO){MiniFounderGrant.activate(context,normalized,clean)};code="";access=true}
+                try{withContext(Dispatchers.IO){MiniFounderGrant.activate(context,normalized,clean)};code="";showCode=false;access=true}
                 catch(e:CancellationException){throw e}
                 catch(_:Exception){error=true}
                 finally{busy=false}

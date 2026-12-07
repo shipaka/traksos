@@ -11,6 +11,7 @@ import { cancelStage, cancelSplit, cappedPct, commissionPct } from '../domain/mo
 import { legacyCashFixtureEnabled } from '../domain/paymentPolicy.ts';
 import { slot } from '../domain/schedule.ts';
 import { rub } from '../util.ts';
+import {currentChatPeople,redactChatSystemBody} from '../domain/chatVisibility.ts';
 import type { AuctionService } from './auction.ts';
 import type { OrderContinuationService } from './orderContinuation.ts';
 const SERVICE_TITLE: Record<string, string> = { consult: 'Консультация', electric: 'Электрик', air: 'Пневматика', autonomy: 'Автономка', tyre: 'Шиномонтаж', hydraulics: 'Гидравлика', diag: 'Диагност', ecu: 'Блоки управления', tow: 'Эвакуатор' };
@@ -374,25 +375,27 @@ export class OrdersService {
   }
 
   /** null — можно сразу; строка — почему нужно подтверждение владельца; запрещено — ошибка */
-  async fleetGate(user: AuthUser, service: string, amount: number): Promise<string | null> {
-    const owner = await this.db.one<{ fleet: any }>('select fleet from users where id=$1', [user.owner_id]);
+  async fleetGate(user: Pick<AuthUser,'id'|'owner_id'>, service: string, amount: number, q:Queryable=this.db): Promise<string | null> {
+    if (!user.owner_id) throw forbidden('Нет действующей привязки к автопарку');
+    const owner = await q.one<{ fleet: any }>('select fleet from users where id=$1', [user.owner_id]);
     const f = owner?.fleet ?? {};
     const kind = service === 'consult' ? 'consult' : service === 'tow' ? 'tow' : 'repair';
     if (f.allow?.[kind] === false) throw forbidden(kind === 'tow' ? 'Владелец не разрешил вызывать эвакуатор — только SOS' : kind === 'consult' ? 'Владелец не разрешил консультации' : 'Владелец не разрешил вызывать мастера — только SOS');
     if (f.mode === 'approve') return 'всё через владельца';
     if (f.perOrder != null && amount > f.perOrder) return `дороже лимита на заказ ${(f.perOrder / 100).toLocaleString('ru-RU')} ₽`;
     if (f.perMonth != null) {
-      const spent = await this.monthSpent(user.id);
+      const spent = await this.monthSpent(user.id,user.owner_id,q);
       if (spent + amount > f.perMonth) return `сверх лимита на месяц ${(f.perMonth / 100).toLocaleString('ru-RU')} ₽`;
     }
     return null;
   }
 
-  async monthSpent(driverId: string) {
-    const r = await this.db.one<{ s: number }>(
+  /** The payer stays on the original order even after the driver changes fleets. */
+  async monthSpent(driverId: string, ownerId: string,q:Queryable=this.db) {
+    const r = await q.one<{ s: number }>(
       `select coalesce(sum(coalesce(call_out_amount, (estimate->>'callOut')::int, 0) + coalesce(work_amount, 0)), 0)::int as s from orders
-        where created_by=$1 and status not in ('cancelled','no_performer','awaiting_owner')
-          and created_at >= date_trunc('month', now() at time zone 'Europe/Moscow') at time zone 'Europe/Moscow'`, [driverId]);
+        where created_by=$1 and client_id=$2 and status not in ('cancelled','no_performer','awaiting_owner')
+          and created_at >= date_trunc('month', now() at time zone 'Europe/Moscow') at time zone 'Europe/Moscow'`, [driverId, ownerId]);
     return r?.s ?? 0;
   }
 
@@ -1079,6 +1082,52 @@ export class OrdersService {
     return order ? this.customerRecipients(order) : [];
   }
 
+  /** A GPS broadcast is more restrictive than an ordinary order notification.
+   * Check the committed sample, current assignment, journey and live recipients
+   * together. A concurrent newer sample supersedes this one. This is a read
+   * snapshot, not an atomic guarantee against revocation after socket send. */
+  async gpsBroadcastRecipients(performerId: string, receivedAt: Date) {
+    return this.db.query<{id:string;client_id:string;driver_id:string|null}>(
+      `select o.id,o.client_id,
+        case when driver.id is not null and ${this.liveDriverLink('o','driver.id')}
+          then driver.id else null end as driver_id
+        from orders o
+        join performer_profiles p on p.user_id=o.performer_id
+        join users worker on worker.id=o.performer_id
+        join users owner on owner.id=o.client_id
+        left join users driver on driver.id=o.created_by and driver.id<>o.client_id
+          and driver.status='active' and driver.deleted_at is null
+        where o.performer_id=$1 and p.location_at=$2::timestamptz
+          and o.status in ('accepted','en_route') and o.service<>'consult'
+          and o.accepted_at is not null and p.location_at>=o.accepted_at
+          and worker.status='active' and worker.deleted_at is null
+          and worker.roles && '{master,tow,service}'::text[]
+          and owner.status='active' and owner.deleted_at is null and 'client'=any(owner.roles)`,
+      [performerId,receivedAt]);
+  }
+
+  /** Current profile GPS is not historical order data. Keep it out of old
+   * orders, consultation/candidate views and revoked customer access. */
+  private async currentOrderGps(orderId: string, performerId: string, viewerId: string) {
+    return this.db.one<{lat:number;lng:number;location_at:string}>(
+      `select p.lat,p.lng,p.location_at from orders o
+        join performer_profiles p on p.user_id=o.performer_id
+        join users worker on worker.id=o.performer_id
+        join users viewer on viewer.id=$3
+        join users owner on owner.id=o.client_id
+        where o.id=$1 and o.performer_id=$2 and o.status in ('accepted','en_route')
+          and o.service<>'consult'
+          and p.location_at is not null and o.accepted_at is not null
+          and p.location_at>=o.accepted_at
+          and worker.status='active' and worker.deleted_at is null
+          and worker.roles && '{master,tow,service}'::text[]
+          and viewer.status='active' and viewer.deleted_at is null
+          and (viewer.roles && '{admin,moderator}'::text[]
+            or (owner.status='active' and owner.deleted_at is null and 'client'=any(owner.roles)
+              and (viewer.id=o.client_id or (viewer.id=o.created_by and ${this.liveDriverLink('o','viewer.id')}))))`,
+      [orderId,performerId,viewerId]);
+  }
+
   async participants(orderId: string) {
     const o = await this.db.one<any>(
       `select o.client_id,
@@ -1107,8 +1156,8 @@ export class OrdersService {
       'select order_id,reason,note,quote_total,status,created_at,answered_at,answer_reason '+
       'from order_unilateral_closures where order_id=$1',[orderId]) : null;
     const performer = o.performer_id
-      ? await this.db.one(
-          `select u.id, u.name, u.rating::float as rating, u.rating_count, p.car, p.kind, p.lat, p.lng, p.location_at, (p.extras->>'waitRate')::int as wait_rate
+      ? await this.db.one<any>(
+          `select u.id, u.name, u.rating::float as rating, u.rating_count, p.car, p.kind, (p.extras->>'waitRate')::int as wait_rate
              from users u left join performer_profiles p on p.user_id=u.id where u.id=$1`, [o.performer_id])
       : null;
     const client = actor === 'performer' || actor === 'admin'
@@ -1253,7 +1302,10 @@ export class OrdersService {
         plannedRefund: cancellationPayment.planned_refund,
       } : null,
       createdAt: o.created_at, acceptedAt: o.accepted_at, arrivedAt: o.arrived_at, completedAt: o.completed_at,
-      performer, client,
+      performer: performer ? { ...performer, lat:null, lng:null, location_at:null,
+        ...((actor==='client'||actor==='admin') && ['accepted','en_route'].includes(o.status) && o.service!=='consult'
+          ? await this.currentOrderGps(o.id,o.performer_id,user.id) : null) } : null,
+      client,
       events: actor === 'client' || actor === 'admin'
         ? events : events.map((e: any) => ({ type: e.type, actor_id: e.actor_id, created_at: e.created_at })),
       you: actor ?? 'candidate',
@@ -1456,7 +1508,15 @@ export class OrdersService {
       `insert into chat_messages(order_id, sender_id, kind, body) values ($1, null, 'system', $2) returning id, order_id, sender_id, kind, body, created_at`,
       [orderId, body],
     );
-    this.notifier.live(await this.participants(orderId), { type: 'chat', message: m });
+    if(!m)return;
+    // Retain the event shape used by installed clients, but never send
+    // customer-only financial text to a performer or obsolete participant.
+    const people=await currentChatPeople(this.db,orderId);
+    const performers=new Set(people.filter(p=>p.who==='performer').map(p=>p.id));
+    const customers=people.filter(p=>!performers.has(p.id)).map(p=>p.id);
+    if(customers.length)this.notifier.live(customers,{type:'chat',message:m});
+    if(performers.size)this.notifier.live([...performers],{type:'chat',message:{...m,body:redactChatSystemBody(body)}});
+
   }
 }
 

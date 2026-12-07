@@ -52,7 +52,7 @@ function CourierProgress({status}:{status:CourierStatus}){
   </ol>;
 }
 function CourierStatusSwitch(){
-  const p=useLoad<{online:boolean}>(()=>get('/api/courier/presence'),[]);
+  const p=useLoad<{online:boolean}>(()=>get('/api/courier/presence'),[],e=>e.type==='courier_presence_changed'||e.type==='connection_restored');
   const {busy,run}=useAction();
   const [retrying,setRetrying]=useState(false);
   // A failed presence GET must not impersonate "offline" indefinitely.

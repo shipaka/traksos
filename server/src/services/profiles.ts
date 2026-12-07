@@ -4,7 +4,7 @@ import type { SettingsService } from './settings.ts';
 import { bad, conflict, forbidden, notFound, type AuthUser } from '../http/router.ts';
 import { slot, endOfMoscowDay, validSchedule, type Schedule } from '../domain/schedule.ts';
 import { normalizePhone } from '../util.ts';
-import { plausibleGpsStep } from '../domain/geo.ts';
+import { plausibleGpsStep, validGpsCaptureTime } from '../domain/geo.ts';
 import { assertRoleExtension, validateRoles } from '../domain/roles.ts';
 
 export interface PerformerInput {
@@ -160,7 +160,8 @@ export class ProfilesService {
     const outside = s.lineStatus === 'online' && slot(p.schedule, this.now()) !== 'work';
     await this.db.query(
       `update performer_profiles set line_status = coalesce($2::text, line_status),
-         busy_until = case when $2::text = 'busy' then $3::timestamptz else null end,
+         -- Pausing is independent of the timed break; a partial update must retain its deadline.
+         busy_until = case when $2::text is null then busy_until when $2::text = 'busy' then $3::timestamptz else null end,
          off_schedule_until = case when $2::text = 'online' then $5::timestamptz when $2::text = 'offline' then null else off_schedule_until end,
          paused = coalesce($4::boolean, paused), missed_in_row = case when $2::text = 'online' then 0 else missed_in_row end, updated_at = now()
        where user_id=$1`,
@@ -194,18 +195,37 @@ export class ProfilesService {
   onUnavailable?: (userId: string) => Promise<void>;
 
   async setLocation(userId: string, lat: number, lng: number): Promise<boolean> {
+    return (await this.setLocationReceipt(userId,lat,lng)) !== null;
+  }
+
+  /** Timestamp of the committed accepted sample, not the later broadcast time. */
+  async setLocationReceipt(userId: string, lat: number, lng: number, sampledAt?:number): Promise<Date|null> {
     return this.db.tx(async q => {
       // Lock the previous point to prevent simultaneous updates from bypassing
       // the jump filter. Server receive time, not client clock, is authoritative.
       const previous = await q.one<any>(
-        'select lat,lng,location_at from performer_profiles where user_id=$1 for update', [userId]);
-      if (!previous) return false;
+        `select p.lat,p.lng,p.location_at,p.last_gps_capture_ms,p.kind,p.line_status,p.paused,p.extras,
+          u.roles,u.status,u.deleted_at from performer_profiles p join users u on u.id=p.user_id
+          where p.user_id=$1 for update of p`, [userId]);
+      if (!previous) return null;
+      // Timestamp-capable clients use the foreground mobile-worker contract.
+      // Legacy callers are still compatible until the old API is retired.
+      if(sampledAt!==undefined&&(
+        previous.status!=='active'||previous.deleted_at!=null||
+        !['master','tow'].includes(previous.kind)||!Array.isArray(previous.roles)||
+        !previous.roles.includes(previous.kind)||previous.roles.some((r:string)=>r==='admin'||r==='moderator')||
+        !['online','on_job','on_call'].includes(previous.line_status)||previous.paused||previous.extras?.vacation
+      ))return null;
       const now = new Date();
+      const lastCapture=previous.last_gps_capture_ms==null?null:Number(previous.last_gps_capture_ms);
+      if(!validGpsCaptureTime(sampledAt,now,lastCapture))return null;
       const prior = previous.lat == null || previous.lng == null || !previous.location_at
         ? null : { lat: Number(previous.lat), lng: Number(previous.lng), at: previous.location_at };
-      if (!plausibleGpsStep(prior, { lat, lng }, now)) return false;
-      await q.query('update performer_profiles set lat=$2,lng=$3,location_at=$4 where user_id=$1',
-        [userId, lat, lng, now]);
+      if (!plausibleGpsStep(prior, { lat, lng }, now)) return null;
+      // A legacy sample may refresh the live point but cannot erase the replay watermark.
+      await q.query(`update performer_profiles set lat=$2,lng=$3,location_at=$4,
+        last_gps_capture_ms=coalesce($5::bigint,last_gps_capture_ms) where user_id=$1`,
+        [userId, lat, lng, now, sampledAt??null]);
       // Persist only while a job is in progress. Keep an order-scoped audit
       // trail, not a general history of the performer's movements.
       // Location updates remain live, but cap persisted audit sampling to one
@@ -213,13 +233,14 @@ export class ProfilesService {
       // concurrent requests from the same performer and prevents burst inserts.
       await q.query(`insert into performer_route_samples(order_id,performer_id,lat,lng,received_at)
         select o.id,$1,$2,$3,$4 from orders o
-        where o.performer_id=$1 and o.status='en_route'
+        where o.performer_id=$1 and o.status='en_route' and o.service<>'consult'
+          and o.accepted_at is not null and o.accepted_at<=$4::timestamptz
           and not exists (
             select 1 from performer_route_samples s
             where s.order_id=o.id and s.performer_id=$1 and s.accepted=true
               and s.received_at > $4::timestamptz - interval '10 seconds'
           )`, [userId, lat, lng, now]);
-      return true;
+      return now;
     });
   }
 
@@ -274,16 +295,16 @@ export class ProfilesService {
               coalesce(o.call_out_amount, 0) + coalesce(o.work_amount, 0) as amount,
               o.call_out_amount, o.work_amount, o.bill, o.client_fee_pct, o.discount_amount, o.discount_reason, o.points_fee
          from orders o left join users u on u.id = o.performer_id
-        where o.vehicle_id=$1 ${user.owner_id ? 'and o.created_by=$2' : ''}
+        where o.vehicle_id=$1 and o.client_id=$2 ${user.owner_id ? 'and o.created_by=$3' : ''}
         order by o.created_at desc limit 100`,
-      user.owner_id ? [id, user.id] : [id]);
+      user.owner_id ? [id, ownerId, user.id] : [id, ownerId]);
     // Записи в сервис-партнёр — в той же истории, с меткой «Ремонт на рембазе»
     const bookings = await this.db.query(
       `select b.id, b.number, b.status, b.need, b.works, b.created_at, b.closed_at, b.amount, b.discount, c.name as center_name
          from service_bookings b join service_centers c on c.id=b.center_id
-        where b.vehicle_id=$1 and b.status not in ('cancelled','declined') ${user.owner_id ? 'and b.created_by=$2' : ''}
+        where b.vehicle_id=$1 and b.client_id=$2 and b.status not in ('cancelled','declined') ${user.owner_id ? 'and b.created_by=$3' : ''}
         order by b.created_at desc limit 100`,
-      user.owner_id ? [id, user.id] : [id]);
+      user.owner_id ? [id, ownerId, user.id] : [id, ownerId]);
     for (const b of bookings) {
       rows.push({
         id: b.id, number: b.number, kind: 'service', service: 'service', status: b.status === 'closed' ? 'completed' : b.status,
@@ -345,6 +366,13 @@ export class ProfilesService {
         'select id from vehicle_service_requests where vehicle_id=$1 limit 1', [id]);
       if (serviceHistory)
         throw conflict('vehicle_service_history_retained', 'Машину нельзя удалить: сохранена история страхования или техосмотра. Обратитесь в поддержку.');
+      // Preserve consent and grant evidence until an explicit archival policy exists.
+      // The existing vehicle FOR UPDATE lock also serializes the staged writers.
+      const history = await q.one<{ retained: boolean }>(`select
+        exists(select 1 from fleet_organization_vehicle_scopes where vehicle_id=$1)
+        or exists(select 1 from fleet_vehicle_transfer_proposals where vehicle_id=$1) as retained`, [id]);
+      if (history?.retained)
+        throw conflict('vehicle_history_retained', 'Машину нельзя удалить: сохранена история полномочий или передачи. Обратитесь в поддержку.');
       await q.query('update garage_couplings set ended_at=greatest(now(),started_at) where truck_id=$1 and owner_id=$2 and ended_at is null',[id,user.id]);
       await q.query('delete from vehicles where id=$1 and owner_id=$2', [id, user.id]);
       if (car.driver_id) {
