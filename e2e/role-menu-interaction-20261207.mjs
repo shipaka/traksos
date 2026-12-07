@@ -7,6 +7,11 @@ export async function verifyRoleMenuGeometry(page,role){
   if(await sections.count()<2)throw Error(role+': missing role menu groups');
   for(const width of [320,390]){
     await page.setViewportSize({width,height:844});
+    // Measure final geometry, not the enlarged bounding box of a rotating arrow.
+    await sections.locator('.tr-mobile-menu-disclosure').evaluateAll(async nodes=>{
+      await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+      await Promise.all(nodes.flatMap(el=>el.getAnimations()).map(animation=>animation.finished.catch(()=>{})));
+    });
     const heads=await sections.locator('summary').evaluateAll(nodes=>nodes.map(el=>{
       const rect=el.getBoundingClientRect();
       const copy=el.querySelector('.tr-mobile-menu-section-copy').getBoundingClientRect();
