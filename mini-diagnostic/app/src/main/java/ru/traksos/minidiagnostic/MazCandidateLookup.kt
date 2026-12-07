@@ -17,15 +17,31 @@ internal enum class MazCandidateTable(val title: String, val system: String, val
         "Вторичный справочник; заводская страница и ревизия ЭБУ требуют проверки. Не переносить на все системы ECAS."),
     EKRAN_ECAS("Экран ECAS · двухгрупповые коды", "SUSPENSION",
         "https://mazprice.ru/articles/diagnostika-i-vozmozhnye-povrezhdeniya-ecas",
-        "Вторичный справочник; заводская страница и ревизия ЭБУ требуют проверки. Не использовать таблицу WABCO.")
+        "Вторичный справочник; заводская страница и ревизия ЭБУ требуют проверки. Не использовать таблицу WABCO."),
+    YAMZ530_B2("ЯМЗ-5340/536 · OBD, таблица Б2 (2015)", "ENGINE",
+        "https://vk-sto.by/DOC/MAZ/instr_diag_yamz5340-536.pdf",
+        "Только указанная таблица Б2, стр. 111 и 124, с бортовой диагностикой. Не Б1 и не EDC17. Четыре спорных сопоставления SPN 175 исключены."),
+    YAMZ650_2009("ЯМЗ-650 · руководство по ремонту (2009)", "ENGINE",
+        "https://mymotorlist.com/wp-content/uploads/manuals/ymz650-remont.pdf",
+        "Первое издание 2009, стр. 85–92 и 99. Не переносить на ЯМЗ-651/653 и другие редакции. Все варианты значения сохраняются.")
 }
 
 internal data class MazCandidateRow(val table: MazCandidateTable, val code: String, val description: String, val isFault: Boolean)
 internal data class MazEcuIndexRow(val system: String, val id: String, val name: String)
-internal data class MazCandidateData(val rows: List<MazCandidateRow>, val ecus: List<MazEcuIndexRow>)
+internal data class MazConfigurationRow(val family: String, val model: String, val description: String)
+internal data class MazCandidateData(val rows: List<MazCandidateRow>, val ecus: List<MazEcuIndexRow>, val configurations: List<MazConfigurationRow>)
 
 internal object MazCandidateLookup {
-    private val codePattern = Regex("[0-9]+-[0-9]+")
+    private val blinkPattern = Regex("[0-9]+-[0-9]+")
+    private val spnPattern = Regex("SPN [0-9]+ FMI [0-9]+")
+    private val puPattern = Regex("[PU][0-9A-F]{4}")
+    private fun validCode(table: MazCandidateTable, code: String): Boolean = when(table) {
+        MazCandidateTable.YAMZ530_B2 -> spnPattern.matches(code)
+        MazCandidateTable.YAMZ650_2009 -> puPattern.matches(code)
+        else -> blinkPattern.matches(code)
+    }
+    fun configurationsFor(data: MazCandidateData, maker: String, family: String): List<MazConfigurationRow> =
+        if(maker != "МАЗ") emptyList() else data.configurations.filter { it.family == family || it.model == family }
     private val absVariants = listOf("437040", "437041", "437043", "437141", "437143")
     fun variantsFor(family: String): List<String> = absVariants.filter {
         it == family || (family in setOf("4370", "4371") && it.startsWith(family))
@@ -37,28 +53,35 @@ internal object MazCandidateLookup {
     fun parse(text: String): MazCandidateData {
         val rows = mutableListOf<MazCandidateRow>()
         val ecus = mutableListOf<MazEcuIndexRow>()
+        val configs = mutableListOf<MazConfigurationRow>()
         text.lineSequence().filter { it.isNotBlank() }.forEach { line ->
             val cells = line.split('\t', limit = 4)
             require(cells.size == 4 && cells.all { it.isNotBlank() })
             when(cells[0]) {
                 "FAULT", "STATUS" -> {
-                    require(codePattern.matches(cells[2]))
-                    rows += MazCandidateRow(MazCandidateTable.valueOf(cells[1]), cells[2], cells[3], cells[0] == "FAULT")
+                    val table = MazCandidateTable.valueOf(cells[1])
+                    require(validCode(table,cells[2]))
+                    rows += MazCandidateRow(table, cells[2], cells[3], cells[0] == "FAULT")
                 }
                 "ECU" -> ecus += MazEcuIndexRow(cells[1], cells[2], cells[3])
+                "CONFIG" -> {
+                    require(Regex("[0-9]{4}").matches(cells[1]) && cells[2].startsWith(cells[1]))
+                    configs += MazConfigurationRow(cells[1], cells[2], cells[3])
+                }
                 else -> error("Unknown candidate record kind")
             }
         }
         require(rows.map { it.table to it.code }.distinct().size == rows.size)
         require(ecus.map { it.id }.distinct().size == ecus.size)
-        return MazCandidateData(rows.toList(), ecus.toList())
+        require(configs.map { it.model }.distinct().size == configs.size)
+        return MazCandidateData(rows.toList(), ecus.toList(), configs.toList())
     }
     fun lookup(data: MazCandidateData, maker: String, family: String, system: String,
                table: MazCandidateTable, code: String, variant: String, confirmed: Boolean): MazCandidateRow? {
         if (!confirmed || table !in tablesFor(maker, family, system)) return null
         if (table == MazCandidateTable.WABCO_ABS && variant !in variantsFor(family)) return null
-        val normalized = code.trim()
-        if (!codePattern.matches(normalized)) return null
+        val normalized = code.trim().uppercase(java.util.Locale.ROOT)
+        if (!validCode(table,normalized)) return null
         return data.rows.singleOrNull { it.table == table && it.code == normalized }
     }
 }
@@ -73,7 +96,8 @@ internal fun MazCandidateLookupContent(maker: String, family: String, system: Tr
     var expanded by remember(maker, family, system) { mutableStateOf(false) }
     val tables = MazCandidateLookup.tablesFor(maker, family, system.name)
     val ecus = data?.ecus.orEmpty().filter { it.system == system.name }
-    if (tables.isEmpty() && ecus.isEmpty()) return
+    val configs = if(system == TruckSystem.ENGINE || system.name == "TRANSMISSION") data?.let { MazCandidateLookup.configurationsFor(it,maker,family) }.orEmpty() else emptyList()
+    if (tables.isEmpty() && ecus.isEmpty() && configs.isEmpty()) return
     OutlinedButton(onClick={ expanded = !expanded }, modifier=Modifier.fillMaxWidth()) {
         Text(if(expanded) "Скрыть справочник МАЗ (тест)" else "Справочник МАЗ (тест)")
     }
@@ -87,6 +111,14 @@ internal fun MazCandidateLookupContent(maker: String, family: String, system: Tr
         Text("Названия блоков по производителю (не привязка к этой машине)")
         ecus.forEach { Text(it.name, style=MaterialTheme.typography.bodySmall) }
         Text("Источник: https://www.scanmatik.ru/applicability/scanmatik2/MAZ_2.pdf · 2.22.4", style=MaterialTheme.typography.bodySmall)
+    }
+    if (configs.isNotEmpty()) {
+        var showConfigs by remember(maker, family, system) { mutableStateOf(false) }
+        TextButton(onClick={showConfigs = !showConfigs}) { Text("Комплектации по каталогу ("+configs.size+")") }
+        if(showConfigs) {
+            Text("Сведения о вариантах, не определение установленного ЭБУ.")
+            configs.forEach { Text(it.model + " · " + it.description, style=MaterialTheme.typography.bodySmall) }
+        }
     }
     var chosen by remember(maker, family, system) { mutableStateOf<MazCandidateTable?>(null) }
     tables.forEach { table ->
@@ -105,11 +137,15 @@ internal fun MazCandidateLookupContent(maker: String, family: String, system: Tr
     var confirmed by remember(table, variant) { mutableStateOf(false) }
     Row {
         Checkbox(checked=confirmed, onCheckedChange={confirmed=it})
-        Text("Сверил тип блока и таблицу по документации")
+        Text("Сверил двигатель, тип блока и таблицу по документации")
     }
     var code by remember(table, variant) { mutableStateOf("") }
-    OutlinedTextField(code, { if(it.length <= 16) code = it },
-        label={Text("Две группы вспышек, например 2-1")}, singleLine=true,
+    OutlinedTextField(code, { if(it.length <= 32) code = it },
+        label={Text(when(table) {
+            MazCandidateTable.YAMZ530_B2 -> "SPN 171 FMI 3"
+            MazCandidateTable.YAMZ650_2009 -> "P1509 или U-код"
+            else -> "Две группы вспышек, например 2-1"
+        })}, singleLine=true,
         enabled=confirmed && (table != MazCandidateTable.WABCO_ABS || variant.isNotEmpty()),
         modifier=Modifier.fillMaxWidth())
     if (code.isNotBlank() && confirmed) {
@@ -117,7 +153,7 @@ internal fun MazCandidateLookupContent(maker: String, family: String, system: Tr
         if (hit == null) Text("Нет точного совпадения в выбранной таблице.")
         else {
             Text(if(hit.isFault) "Справочная расшифровка: " + hit.description else "Справочный статус: " + hit.description)
-            Text("Не является подтверждением исправности или неисправности машины. SPN/FMI не преобразуются.",style=MaterialTheme.typography.bodySmall)
+            Text("Не является подтверждением исправности или неисправности машины. Форматы кодов не преобразуются.",style=MaterialTheme.typography.bodySmall)
         }
     }
     HorizontalDivider()
