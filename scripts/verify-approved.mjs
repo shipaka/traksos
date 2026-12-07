@@ -605,6 +605,7 @@ expect(liveOrderUi.includes("ptab === 'vehicle'") &&
 // the approved home language: a real menu, real role routes and restrained
 // animation. Source checks supplement, not replace, actual APK screenshots.
 const mobileRoleMenu = await read('web/src/mobileRoleMenu.tsx');
+const cabinetMenuGroups = await read('web/src/cabinetMenuGroups.ts');
 const innerAndroidStyle = await read('web/src/androidInternalSections20261120.css');
 const androidRealScreens = await read('e2e/android-approved-real-screens.mjs');
 const mobileMenuBlock = shell.slice(shell.indexOf('const mobileTabs:'),shell.indexOf('const accountLinks:'));
@@ -618,8 +619,17 @@ expect((mobileMenuBlock.match(/\['\/menu', 'menu', 'Меню'\]/g)??[]).length =
   shell.includes("onLogout={safeLogout}") &&
   !shell.includes("mobileTabs.length > 0 && !(route[0] === 'work'") &&
   mobileRoleMenu.includes('quick.filter') &&
-  mobileRoleMenu.includes('uniqueEntries(account') &&
-  mobileRoleMenu.includes('uniqueEntries(help') &&
+  mobileRoleMenu.includes("groupCabinetMenu(account,help,[...quick.map(([href])=>href),'/profile'])") &&
+  mobileRoleMenu.includes('uniqueEntries(links,new Set())') &&
+  ['work','finance','settings','history','guidance','documents'].every(group=>mobileRoleMenu.includes('entries(groups.'+group+')')) &&
+  mobileRoleMenu.includes('href="#/profile"') &&
+  mobileRoleMenu.includes('aria-label={title}') &&
+  cabinetMenuGroups.includes('new Set(omit)') &&
+  cabinetMenuGroups.includes('[...account,...help]') &&
+  cabinetMenuGroups.includes('seen.has(path)') &&
+  cabinetMenuGroups.includes('seen.add(path)') &&
+  cabinetMenuGroups.includes('helpPaths.has(path)') &&
+  cabinetMenuGroups.includes('isDocument(path)') &&
   mobileRoleMenu.includes('tr-mobile-menu-logout'),
   'All seven Android roles have a real accessible menu and section/account/help actions, including settings and documents');
 expect(shell.includes("import './androidInternalSections20261120.css';") &&
