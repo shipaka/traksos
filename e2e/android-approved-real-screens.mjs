@@ -174,18 +174,37 @@ try{
       // Capture the real fully-painted menu, not the first 0%-opacity frame
       // of the approved 180ms opening animation. Only screenshot timing changes.
       await page.screenshot({path:output+'/'+role+'-menu-android-390.png',fullPage:true,scale:'css',animations:'disabled'});
-      // The approved Account section is now a fourth, collapsed <details>.
-      // Locate Help by its accessible title, never by the fragile last() index.
-      const helpDetails=page.locator('details.tr-mobile-menu-section').filter({
-        has:page.locator('summary[aria-label="Помощь и документы"]')
-      });
-      if(await helpDetails.count()!==1||await helpDetails.getAttribute('open')!==null)
-        throw Error(role+': help and documents must exist and be collapsed until requested');
+      // Optional groups depend on existing role routes; help and legal
+      // documents are separate collapsed sections at the end of the menu.
+      const groups=menu.locator('details.tr-mobile-menu-section');
+      const labels=await groups.locator('summary').evaluateAll(nodes=>nodes.map(el=>el.getAttribute('aria-label')));
+      const ordered=['Быстрый доступ','Разделы кабинета','Финансы','Аккаунт и настройки','История','Помощь','Документы'];
+      const expected=ordered.filter(label=>labels.includes(label));
+      if(JSON.stringify(labels)!==JSON.stringify(expected)||
+         !['Быстрый доступ','Аккаунт и настройки','Помощь','Документы'].every(label=>labels.includes(label)))
+        throw Error(role+': menu group order/uniqueness broken '+JSON.stringify(labels));
+      for(let i=0;i<labels.length;i++){
+        if(await groups.nth(i).evaluate(el=>el.open)!==(i===0))
+          throw Error(role+': incorrect initial disclosure state '+labels[i]);
+      }
+      const destinations=await groups.locator('a[href]').evaluateAll(nodes=>nodes.map(el=>el.getAttribute('href')));
+      if(new Set(destinations).size!==destinations.length)
+        throw Error(role+': duplicate mobile menu destinations');
+      const section=name=>groups.filter({has:page.locator('summary[aria-label="'+name+'"]')});
+      const helpDetails=section('Помощь');
       await helpDetails.locator('summary').click();
       if(!await helpDetails.locator('a[href="#/help"]').isVisible())
         throw Error(role+': help menu failed to expand to the real section');
       await assertClean(role+' Android help menu');
       await page.screenshot({path:output+'/'+role+'-menu-help-android-390.png',fullPage:true,scale:'css',animations:'disabled'});
+      const documentsDetails=section('Документы');
+      await documentsDetails.locator('summary').click();
+      for(const href of ['#/rules','#/offer/privacy','#/privacy',...(role==='master'?['#/work/docs']:[])]){
+        if(!await documentsDetails.locator('a[href="'+href+'"]').isVisible())
+          throw Error(role+': legal documents menu lost '+href);
+      }
+      await assertClean(role+' Android documents menu');
+      await page.screenshot({path:output+'/'+role+'-menu-documents-android-390.png',fullPage:true,scale:'css',animations:'disabled'});
       const accountDetails=page.locator('details.tr-mobile-menu-account');
       if(await accountDetails.count()!==1||await accountDetails.getAttribute('open')!==null)
         throw Error(role+': approved Account section must start collapsed');
@@ -203,7 +222,12 @@ try{
         throw Error(role+': bottom Menu vanished inside profile/settings');
       await assertClean(role+' Android profile');
       if(role==='master') {
-        await page.goto(BASE+'/#/work/docs',{waitUntil:'domcontentloaded'});
+        await page.locator('.tabbar a[href="#/menu"]').click();
+        await menu.waitFor({state:'visible'});
+        const docs=menu.locator('details.tr-mobile-menu-section').filter({has:page.locator('summary[aria-label="Документы"]')});
+        if(!await docs.evaluate(el=>el.open))await docs.locator('summary').click();
+        await docs.locator('a[href="#/work/docs"]').click();
+        await page.waitForURL(url=>url.hash==='#/work/docs',{timeout:10000});
         await page.locator('.tabbar a[href="#/menu"]').waitFor({state:'visible'});
         await assertClean(role+' Android documents');
       }
