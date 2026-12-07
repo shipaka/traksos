@@ -1,0 +1,72 @@
+package ru.traksos.minidiagnostic
+
+// Driver-independent active scan orchestration. The production catalogue
+// must be code-reviewed from verified electrical and native VCI evidence.
+// No UI-provided pin numbers, arbitrary addresses, or raw command strings.
+internal data class KwpConnectionKey(val adapter: String, val firmware: String,
+    val boardRevision: String, val cableId: String, val nominalVoltage: Int)
+internal data class KwpApprovedRoute(val id: String, val connection: KwpConnectionKey,
+    val vehiclePin: Int, val cdpPin: Int, val evidenceId: String)
+internal data class KwpApprovedTarget(val id: String, val route: KwpApprovedRoute,
+    val profile: KwpReadProfile, val nativeBindingId: String)
+internal enum class KwpScanStop { NO_VERIFIED_PROFILE, INVALID_CATALOG, CANCELLED,
+    PORT_UNAVAILABLE, SESSION_UNCERTAIN, COMPLETED }
+internal data class KwpScanEntry(val id: String, val routeId: String, val report: KwpReadReport)
+internal data class KwpScanResult(val stop: KwpScanStop, val entries: List<KwpScanEntry>) {
+    val hasMatchedReadReply: Boolean get() = entries.any {
+        it.report.state == KwpReadState.READ_REPLY && it.report.closeConfirmed
+    }
+}
+internal object KwpSafeAutoScan {
+    // Limit per invocation, never an exhaustive 0..255 address sweep.
+    const val MAX_TARGETS = 8
+    private fun validKey(k: KwpConnectionKey): Boolean =
+        k.adapter == "CDP+" && k.firmware in setOf("3200","3201") &&
+            k.boardRevision.isNotBlank() && k.cableId.isNotBlank() &&
+            k.nominalVoltage in setOf(12,24)
+    private fun validTarget(t: KwpApprovedTarget): Boolean =
+        t.id.isNotBlank() && t.route.id.isNotBlank() && t.route.evidenceId.isNotBlank() &&
+            t.nativeBindingId.isNotBlank() && t.route.vehiclePin in 1..64 &&
+            t.route.cdpPin in 1..15 && t.route.cdpPin !in setOf(4,5) &&
+            validKey(t.route.connection)
+
+    // Compiled allow-list only. Neither manufacturer nor ECU need be entered
+    // by the user; cable/board/voltage identity must already be established.
+    fun run(connection: KwpConnectionKey, approved: List<KwpApprovedTarget>,
+        active: () -> Boolean, open: (KwpApprovedTarget) -> KwpReadPort?): KwpScanResult {
+        val entries = mutableListOf<KwpScanEntry>()
+        fun stop(reason: KwpScanStop) = KwpScanResult(reason,entries.toList())
+        if (!active()) return stop(KwpScanStop.CANCELLED)
+        if (!validKey(connection)) return stop(KwpScanStop.NO_VERIFIED_PROFILE)
+        val targets = approved.filter { it.route.connection == connection }
+        if (targets.isEmpty()) return stop(KwpScanStop.NO_VERIFIED_PROFILE)
+        if (targets.size > MAX_TARGETS || targets.any { !validTarget(it) } ||
+            targets.map { it.id }.distinct().size != targets.size ||
+            targets.map { Triple(it.route.id,it.profile.ecu,it.profile.init) }.distinct().size != targets.size ||
+            targets.groupBy { it.route.id }.values.any { group -> group.map { it.route }.distinct().size != 1 } ||
+            targets.groupBy { it.route.cdpPin }.values.any { group ->
+                group.map { it.route.vehiclePin }.distinct().size != 1
+            } ||
+            targets.groupBy { it.route.vehiclePin }.values.any { group ->
+                group.map { it.route.cdpPin }.distinct().size != 1
+            }) return stop(KwpScanStop.INVALID_CATALOG)
+        for (target in targets) {
+            if (!active()) return stop(KwpScanStop.CANCELLED)
+            val port = try { open(target) } catch (_: Exception) { null }
+                ?: return stop(KwpScanStop.PORT_UNAVAILABLE)
+            val report = KwpReadSession.run(port,target.profile,active)
+            entries.add(KwpScanEntry(target.id,target.route.id,report))
+            if (!active() || report.state == KwpReadState.CANCELLED) return stop(KwpScanStop.CANCELLED)
+            // An unconfirmed initialization is NOT a clean ECU rejection.
+            // Never change a relay after an ambiguous reply or teardown.
+            if (!report.closeConfirmed || report.state !in setOf(KwpReadState.READ_REPLY,KwpReadState.ECU_NEGATIVE))
+                return stop(KwpScanStop.SESSION_UNCERTAIN)
+        }
+        return stop(KwpScanStop.COMPLETED)
+    }
+}
+// No native physical K-Line profile has passed acceptance yet. In particular
+// historical MP2 pin 7 and Iveco 30-pin pin 2 are NOT sufficient authorization.
+internal object CdpApprovedKwpProfiles {
+    val entries: List<KwpApprovedTarget> = emptyList()
+}
