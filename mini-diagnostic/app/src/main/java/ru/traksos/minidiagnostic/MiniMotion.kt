@@ -23,13 +23,13 @@ import androidx.compose.ui.unit.dp
 // Animate only the new screen. Do not retain two diagnostic compositions or
 // duplicate Bluetooth effects during a visual transition.
 internal fun Modifier.miniScreenEnter():Modifier = composed {
-    val progress=remember { Animatable(0f) }
+    val progress=remember { Animatable(0.65f) }
     LaunchedEffect(Unit){
-        progress.animateTo(1f,tween(durationMillis=260,delayMillis=24,easing=FastOutSlowInEasing))
+        progress.animateTo(1f,tween(durationMillis=150,easing=FastOutSlowInEasing))
     }
     graphicsLayer {
         alpha=progress.value
-        translationY=8.dp.toPx()*(1f-progress.value)
+        translationY=4.dp.toPx()*(1f-progress.value)
     }
 }
 
