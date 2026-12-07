@@ -170,7 +170,7 @@ internal object MercedesMrFrAuditReference {
             }
         }
         if(has("КЗ","обрыв"))checks+="После безопасного обесточивания и отсоединения компонентов по заводской схеме проверить указанную цепь."
-        return MiniRepairReference(row.family.scope+" Самостоятельная диагностическая ориентация, не заводская карта.",d.substringBefore(":"),checks,values,wiring,
-            listOf(MiniRepairMaterial("Вторичный перечень FR",row.source),MiniRepairMaterial("Truck WIS · ремонт по VIN","https://service-info-int.mercedes-benz-trucks.com/eu/en/prd-xwis.html")),false)
+        return MercedesAtegoMrFrWiringReference.supplement(row,MiniRepairReference(row.family.scope+" Самостоятельная диагностическая ориентация, не заводская карта.",d.substringBefore(":"),checks,values,wiring,
+            listOf(MiniRepairMaterial("Вторичный перечень FR",row.source),MiniRepairMaterial("Truck WIS · ремонт по VIN","https://service-info-int.mercedes-benz-trucks.com/eu/en/prd-xwis.html")),false))
     }
 }
