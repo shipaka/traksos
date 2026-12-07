@@ -1,0 +1,715 @@
+{
+  "schema": "traksos-research-hino-electrical-r5",
+  "status": "research_only_not_importable",
+  "rights": "unresolved; selected numeric facts and editorial checks only; no source diagrams",
+  "warning": "ECU terminal numbers, not sensor connector pin numbering. Verify exact hardware, connector view and full OEM procedure. No thresholds, tolerances or automatic actions inferred.",
+  "records": [
+    {
+      "id": "fuel-pcv",
+      "scope": "Hino Dutro / Toyota Dyna N04C-TF, Denso 00400058E November 2003, 135-pin ECU only; exact installed ECU unverified",
+      "source": {
+        "url": "https://manuals.plus/m/33e97c5ffb7cabeab01ad1be73fd98989e2030a00e811a4e280d4cb6837f35de_optim.pdf",
+        "printedPage": 34,
+        "pdfIndex": 35
+      },
+      "ecuTerminals": [
+        6,
+        7
+      ],
+      "component": "Управляющий клапан ТНВД",
+      "referencePoints": [
+        {
+          "value": 7.9,
+          "unit": "ohm",
+          "condition": "20 °C; обмотка",
+          "kind": "reference_not_dtc_threshold"
+        }
+      ],
+      "firstCheck": "Проверить обесточенную цепь и разъём, затем сопротивление изолированной обмотки. Не подавать питание напрямую.",
+      "publish": false
+    },
+    {
+      "id": "rail-primary",
+      "scope": "Hino Dutro / Toyota Dyna N04C-TF, Denso 00400058E November 2003, 135-pin ECU only; exact installed ECU unverified",
+      "source": {
+        "url": "https://manuals.plus/m/33e97c5ffb7cabeab01ad1be73fd98989e2030a00e811a4e280d4cb6837f35de_optim.pdf",
+        "printedPage": 34,
+        "pdfIndex": 35
+      },
+      "ecuTerminals": [
+        19,
+        27,
+        34
+      ],
+      "component": "Основной сигнал давления рампы",
+      "referencePoints": [
+        {
+          "value": 1.88,
+          "unit": "V",
+          "condition": "30 MPa",
+          "kind": "reference_not_dtc_threshold"
+        },
+        {
+          "value": 4.28,
+          "unit": "V",
+          "condition": "180 MPa",
+          "kind": "reference_not_dtc_threshold"
+        }
+      ],
+      "firstCheck": "Сопоставить показания с давлением по диагностике и резервным каналом; не создавать давление для проверки вручную.",
+      "publish": false
+    },
+    {
+      "id": "rail-secondary",
+      "scope": "Hino Dutro / Toyota Dyna N04C-TF, Denso 00400058E November 2003, 135-pin ECU only; exact installed ECU unverified",
+      "source": {
+        "url": "https://manuals.plus/m/33e97c5ffb7cabeab01ad1be73fd98989e2030a00e811a4e280d4cb6837f35de_optim.pdf",
+        "printedPage": 34,
+        "pdfIndex": 35
+      },
+      "ecuTerminals": [
+        29,
+        27,
+        34
+      ],
+      "component": "Резервный канал давления рампы",
+      "referencePoints": [
+        {
+          "value": 1.33,
+          "unit": "V",
+          "condition": "30 MPa",
+          "kind": "reference_not_dtc_threshold"
+        },
+        {
+          "value": 3.73,
+          "unit": "V",
+          "condition": "180 MPa",
+          "kind": "reference_not_dtc_threshold"
+        }
+      ],
+      "firstCheck": "Сравнить оба канала по их отдельным характеристикам; разные напряжения при одном давлении предусмотрены.",
+      "publish": false
+    },
+    {
+      "id": "sensor-supply",
+      "scope": "Hino Dutro / Toyota Dyna N04C-TF, Denso 00400058E November 2003, 135-pin ECU only; exact installed ECU unverified",
+      "source": {
+        "url": "https://manuals.plus/m/33e97c5ffb7cabeab01ad1be73fd98989e2030a00e811a4e280d4cb6837f35de_optim.pdf",
+        "printedPage": 34,
+        "pdfIndex": 35
+      },
+      "ecuTerminals": [
+        27,
+        34
+      ],
+      "component": "Опорное питание датчиков",
+      "referencePoints": [
+        {
+          "value": 5,
+          "unit": "V",
+          "condition": "номинал, не допуск",
+          "kind": "reference_not_dtc_threshold"
+        }
+      ],
+      "firstCheck": "Проверить опорное питание относительно сигнальной массы, не замыкать контакты и не подавать внешнее напряжение.",
+      "publish": false
+    },
+    {
+      "id": "crank",
+      "scope": "Hino Dutro / Toyota Dyna N04C-TF, Denso 00400058E November 2003, 135-pin ECU only; exact installed ECU unverified",
+      "source": {
+        "url": "https://manuals.plus/m/33e97c5ffb7cabeab01ad1be73fd98989e2030a00e811a4e280d4cb6837f35de_optim.pdf",
+        "printedPage": 34,
+        "pdfIndex": 35
+      },
+      "ecuTerminals": [
+        18,
+        28
+      ],
+      "component": "Датчик коленвала",
+      "referencePoints": [
+        {
+          "value": 34,
+          "unit": "teeth",
+          "condition": "36−2 зубца за 360° поворота коленвала",
+          "kind": "reference_not_dtc_threshold"
+        }
+      ],
+      "firstCheck": "Проверить наличие оборотов в потоке данных и целостность цепи; осциллограмма только штатным методом.",
+      "publish": false
+    },
+    {
+      "id": "intake-fast",
+      "scope": "Hino Dutro / Toyota Dyna N04C-TF, Denso 00400058E November 2003, 135-pin ECU only; exact installed ECU unverified",
+      "source": {
+        "url": "https://manuals.plus/m/33e97c5ffb7cabeab01ad1be73fd98989e2030a00e811a4e280d4cb6837f35de_optim.pdf",
+        "printedPage": 34,
+        "pdfIndex": 35
+      },
+      "ecuTerminals": [
+        25
+      ],
+      "component": "Быстродействующий датчик температуры впуска",
+      "referencePoints": [
+        {
+          "value": 2430,
+          "unit": "ohm",
+          "condition": "20 °C",
+          "kind": "reference_not_dtc_threshold"
+        },
+        {
+          "value": 584.1,
+          "unit": "ohm",
+          "condition": "60 °C",
+          "kind": "reference_not_dtc_threshold"
+        },
+        {
+          "value": 183.6,
+          "unit": "ohm",
+          "condition": "100 °C",
+          "kind": "reference_not_dtc_threshold"
+        }
+      ],
+      "firstCheck": "На отключённом датчике сравнить сопротивление с известной температурой; не нагревать жгут.",
+      "publish": false
+    },
+    {
+      "id": "coolant",
+      "scope": "Hino Dutro / Toyota Dyna N04C-TF, Denso 00400058E November 2003, 135-pin ECU only; exact installed ECU unverified",
+      "source": {
+        "url": "https://manuals.plus/m/33e97c5ffb7cabeab01ad1be73fd98989e2030a00e811a4e280d4cb6837f35de_optim.pdf",
+        "printedPage": 34,
+        "pdfIndex": 35
+      },
+      "ecuTerminals": [
+        26
+      ],
+      "component": "Датчик температуры ОЖ",
+      "referencePoints": [
+        {
+          "value": 15040,
+          "unit": "ohm",
+          "condition": "−20 °C",
+          "kind": "reference_not_dtc_threshold"
+        },
+        {
+          "value": 2450,
+          "unit": "ohm",
+          "condition": "20 °C",
+          "kind": "reference_not_dtc_threshold"
+        },
+        {
+          "value": 318,
+          "unit": "ohm",
+          "condition": "80 °C",
+          "kind": "reference_not_dtc_threshold"
+        }
+      ],
+      "firstCheck": "Сопоставить температуру холодного двигателя с окружающей средой; измерить сопротивление только при выключенном питании.",
+      "publish": false
+    },
+    {
+      "id": "intake-maf-temp",
+      "scope": "Hino Dutro / Toyota Dyna N04C-TF, Denso 00400058E November 2003, 135-pin ECU only; exact installed ECU unverified",
+      "source": {
+        "url": "https://manuals.plus/m/33e97c5ffb7cabeab01ad1be73fd98989e2030a00e811a4e280d4cb6837f35de_optim.pdf",
+        "printedPage": 34,
+        "pdfIndex": 35
+      },
+      "ecuTerminals": [
+        31
+      ],
+      "component": "Датчик температуры внутри расходомера",
+      "referencePoints": [
+        {
+          "value": 14700,
+          "unit": "ohm",
+          "condition": "−20 °C",
+          "kind": "reference_not_dtc_threshold"
+        },
+        {
+          "value": 2430,
+          "unit": "ohm",
+          "condition": "20 °C",
+          "kind": "reference_not_dtc_threshold"
+        },
+        {
+          "value": 590,
+          "unit": "ohm",
+          "condition": "60 °C",
+          "kind": "reference_not_dtc_threshold"
+        }
+      ],
+      "firstCheck": "Не путать с отдельным быстродействующим датчиком THIA; проверить разъём расходомера.",
+      "publish": false
+    },
+    {
+      "id": "fuel-temp",
+      "scope": "Hino Dutro / Toyota Dyna N04C-TF, Denso 00400058E November 2003, 135-pin ECU only; exact installed ECU unverified",
+      "source": {
+        "url": "https://manuals.plus/m/33e97c5ffb7cabeab01ad1be73fd98989e2030a00e811a4e280d4cb6837f35de_optim.pdf",
+        "printedPage": 35,
+        "pdfIndex": 36
+      },
+      "ecuTerminals": [
+        33,
+        34
+      ],
+      "component": "Температура топлива",
+      "referencePoints": [
+        {
+          "value": 15040,
+          "unit": "ohm",
+          "condition": "−20 °C",
+          "kind": "reference_not_dtc_threshold"
+        },
+        {
+          "value": 2450,
+          "unit": "ohm",
+          "condition": "20 °C",
+          "kind": "reference_not_dtc_threshold"
+        },
+        {
+          "value": 318,
+          "unit": "ohm",
+          "condition": "80 °C",
+          "kind": "reference_not_dtc_threshold"
+        }
+      ],
+      "firstCheck": "Проверить разъём на насосе и соответствие температуры окружающим условиям; не вскрывать топливопровод.",
+      "publish": false
+    },
+    {
+      "id": "egr-solenoid",
+      "scope": "Hino Dutro / Toyota Dyna N04C-TF, Denso 00400058E November 2003, 135-pin ECU only; exact installed ECU unverified",
+      "source": {
+        "url": "https://manuals.plus/m/33e97c5ffb7cabeab01ad1be73fd98989e2030a00e811a4e280d4cb6837f35de_optim.pdf",
+        "printedPage": 35,
+        "pdfIndex": 36
+      },
+      "ecuTerminals": [
+        39
+      ],
+      "component": "Линейный соленоид EGR",
+      "referencePoints": [
+        {
+          "value": 28,
+          "unit": "ohm",
+          "condition": "20 °C; обмотка",
+          "kind": "reference_not_dtc_threshold"
+        }
+      ],
+      "firstCheck": "Проверить обмотку отдельно от ЭБУ, осмотреть разъём; не изменять работу экологической системы.",
+      "publish": false
+    },
+    {
+      "id": "exhaust-brake",
+      "scope": "Hino Dutro / Toyota Dyna N04C-TF, Denso 00400058E November 2003, 135-pin ECU only; exact installed ECU unverified",
+      "source": {
+        "url": "https://manuals.plus/m/33e97c5ffb7cabeab01ad1be73fd98989e2030a00e811a4e280d4cb6837f35de_optim.pdf",
+        "printedPage": 35,
+        "pdfIndex": 36
+      },
+      "ecuTerminals": [
+        53
+      ],
+      "component": "Электромагнитный клапан моторного тормоза",
+      "referencePoints": [
+        {
+          "value": 50,
+          "unit": "ohm",
+          "condition": "20 °C; обмотка",
+          "kind": "reference_not_dtc_threshold"
+        }
+      ],
+      "firstCheck": "Проверять обесточенную обмотку на неподвижном автомобиле; без принудительного включения.",
+      "publish": false
+    },
+    {
+      "id": "work-accelerator",
+      "scope": "Hino Dutro / Toyota Dyna N04C-TF, Denso 00400058E November 2003, 135-pin ECU only; exact installed ECU unverified",
+      "source": {
+        "url": "https://manuals.plus/m/33e97c5ffb7cabeab01ad1be73fd98989e2030a00e811a4e280d4cb6837f35de_optim.pdf",
+        "printedPage": 35,
+        "pdfIndex": 36
+      },
+      "ecuTerminals": [
+        55,
+        62,
+        63
+      ],
+      "component": "Дополнительный датчик акселератора",
+      "referencePoints": [
+        {
+          "value": 0.2,
+          "unit": "V",
+          "condition": "5°",
+          "kind": "reference_not_dtc_threshold"
+        },
+        {
+          "value": 2.5,
+          "unit": "V",
+          "condition": "45°",
+          "kind": "reference_not_dtc_threshold"
+        },
+        {
+          "value": 4.7,
+          "unit": "V",
+          "condition": "85°",
+          "kind": "reference_not_dtc_threshold"
+        },
+        {
+          "value": 5,
+          "unit": "V",
+          "condition": "питание",
+          "kind": "reference_not_dtc_threshold"
+        }
+      ],
+      "firstCheck": "Только если установлена соответствующая комплектация; не смешивать с основной педалью.",
+      "publish": false
+    },
+    {
+      "id": "maf",
+      "scope": "Hino Dutro / Toyota Dyna N04C-TF, Denso 00400058E November 2003, 135-pin ECU only; exact installed ECU unverified",
+      "source": {
+        "url": "https://manuals.plus/m/33e97c5ffb7cabeab01ad1be73fd98989e2030a00e811a4e280d4cb6837f35de_optim.pdf",
+        "printedPage": 35,
+        "pdfIndex": 36
+      },
+      "ecuTerminals": [
+        57,
+        65
+      ],
+      "component": "Расходомер воздуха",
+      "referencePoints": [
+        {
+          "value": 1,
+          "unit": "V",
+          "condition": "1.6 g/s",
+          "kind": "reference_not_dtc_threshold"
+        },
+        {
+          "value": 4.4,
+          "unit": "V",
+          "condition": "170 g/s",
+          "kind": "reference_not_dtc_threshold"
+        }
+      ],
+      "firstCheck": "Сопоставить сигнал с показанием расхода, проверить воздуховод и разъём. Это опорные точки, не пороги неисправности.",
+      "publish": false
+    },
+    {
+      "id": "cam",
+      "scope": "Hino Dutro / Toyota Dyna N04C-TF, Denso 00400058E November 2003, 135-pin ECU only; exact installed ECU unverified",
+      "source": {
+        "url": "https://manuals.plus/m/33e97c5ffb7cabeab01ad1be73fd98989e2030a00e811a4e280d4cb6837f35de_optim.pdf",
+        "printedPage": 35,
+        "pdfIndex": 36
+      },
+      "ecuTerminals": [
+        58,
+        59,
+        66
+      ],
+      "component": "Датчик распознавания цилиндра",
+      "referencePoints": [
+        {
+          "value": 5,
+          "unit": "V",
+          "condition": "опорное питание",
+          "kind": "reference_not_dtc_threshold"
+        },
+        {
+          "value": 5,
+          "unit": "teeth",
+          "condition": "4+1 зубец за 720° коленвала",
+          "kind": "reference_not_dtc_threshold"
+        }
+      ],
+      "firstCheck": "Проверить синхронизацию с NE, питание и жгут; не заключать о фазах по одному коду.",
+      "publish": false
+    },
+    {
+      "id": "intake-throttle",
+      "scope": "Hino Dutro / Toyota Dyna N04C-TF, Denso 00400058E November 2003, 135-pin ECU only; exact installed ECU unverified",
+      "source": {
+        "url": "https://manuals.plus/m/33e97c5ffb7cabeab01ad1be73fd98989e2030a00e811a4e280d4cb6837f35de_optim.pdf",
+        "printedPage": 35,
+        "pdfIndex": 36
+      },
+      "ecuTerminals": [
+        61
+      ],
+      "component": "Датчик положения дросселя D",
+      "referencePoints": [
+        {
+          "value": 0.69,
+          "unit": "V",
+          "condition": "13.5°",
+          "kind": "reference_not_dtc_threshold"
+        },
+        {
+          "value": 0.04,
+          "unit": "V/degree",
+          "condition": "наклон после 13.5°",
+          "kind": "reference_not_dtc_threshold"
+        }
+      ],
+      "firstCheck": "Проверить согласованность положения и сигнала без ручного перемещения электрического привода.",
+      "publish": false
+    },
+    {
+      "id": "egr-lift",
+      "scope": "Hino Dutro / Toyota Dyna N04C-TF, Denso 00400058E November 2003, 135-pin ECU only; exact installed ECU unverified",
+      "source": {
+        "url": "https://manuals.plus/m/33e97c5ffb7cabeab01ad1be73fd98989e2030a00e811a4e280d4cb6837f35de_optim.pdf",
+        "printedPage": 35,
+        "pdfIndex": 36
+      },
+      "ecuTerminals": [
+        64
+      ],
+      "component": "Датчик подъёма EGR",
+      "referencePoints": [
+        {
+          "value": 4,
+          "unit": "V",
+          "condition": "полностью закрыто",
+          "kind": "reference_not_dtc_threshold"
+        },
+        {
+          "value": 1.3,
+          "unit": "V",
+          "condition": "полностью открыто",
+          "kind": "reference_not_dtc_threshold"
+        }
+      ],
+      "firstCheck": "Сравнить заданное и фактическое положение; напряжение уменьшается при открытии.",
+      "publish": false
+    },
+    {
+      "id": "boost",
+      "scope": "Hino Dutro / Toyota Dyna N04C-TF, Denso 00400058E November 2003, 135-pin ECU only; exact installed ECU unverified",
+      "source": {
+        "url": "https://manuals.plus/m/33e97c5ffb7cabeab01ad1be73fd98989e2030a00e811a4e280d4cb6837f35de_optim.pdf",
+        "printedPage": 36,
+        "pdfIndex": 37
+      },
+      "ecuTerminals": [
+        69
+      ],
+      "component": "Датчик давления наддува",
+      "referencePoints": [
+        {
+          "value": 0.345,
+          "unit": "V",
+          "condition": "93 kPa",
+          "kind": "reference_not_dtc_threshold"
+        },
+        {
+          "value": 4.5,
+          "unit": "V",
+          "condition": "370 kPa",
+          "kind": "reference_not_dtc_threshold"
+        }
+      ],
+      "firstCheck": "Сопоставить с атмосферным давлением при остановленном моторе, проверить герметичность впуска; не считать точки характеристик пределами DTC.",
+      "publish": false
+    },
+    {
+      "id": "idle-adjust",
+      "scope": "Hino Dutro / Toyota Dyna N04C-TF, Denso 00400058E November 2003, 135-pin ECU only; exact installed ECU unverified",
+      "source": {
+        "url": "https://manuals.plus/m/33e97c5ffb7cabeab01ad1be73fd98989e2030a00e811a4e280d4cb6837f35de_optim.pdf",
+        "printedPage": 36,
+        "pdfIndex": 37
+      },
+      "ecuTerminals": [
+        80
+      ],
+      "component": "Регулятор холостого хода",
+      "referencePoints": [
+        {
+          "value": 0.71,
+          "unit": "V",
+          "condition": "20°",
+          "kind": "reference_not_dtc_threshold"
+        },
+        {
+          "value": 4.28,
+          "unit": "V",
+          "condition": "300°",
+          "kind": "reference_not_dtc_threshold"
+        }
+      ],
+      "firstCheck": "Если установлен, проверить изменение сигнала при штатном управлении; без обхода ограничений оборотов.",
+      "publish": false
+    },
+    {
+      "id": "glow-relay",
+      "scope": "Hino Dutro / Toyota Dyna N04C-TF, Denso 00400058E November 2003, 135-pin ECU only; exact installed ECU unverified",
+      "source": {
+        "url": "https://manuals.plus/m/33e97c5ffb7cabeab01ad1be73fd98989e2030a00e811a4e280d4cb6837f35de_optim.pdf",
+        "printedPage": 37,
+        "pdfIndex": 38
+      },
+      "ecuTerminals": [
+        114
+      ],
+      "component": "Реле свечей накаливания",
+      "referencePoints": [
+        {
+          "value": 0.37,
+          "unit": "A",
+          "condition": "20 °C; ток катушки",
+          "kind": "reference_not_dtc_threshold"
+        }
+      ],
+      "firstCheck": "Проверить питание и штатное управление; не подключать силовую цепь через диагностический адаптер.",
+      "publish": false
+    },
+    {
+      "id": "edu-relay",
+      "scope": "Hino Dutro / Toyota Dyna N04C-TF, Denso 00400058E November 2003, 135-pin ECU only; exact installed ECU unverified",
+      "source": {
+        "url": "https://manuals.plus/m/33e97c5ffb7cabeab01ad1be73fd98989e2030a00e811a4e280d4cb6837f35de_optim.pdf",
+        "printedPage": 37,
+        "pdfIndex": 38
+      },
+      "ecuTerminals": [
+        115
+      ],
+      "component": "Реле блока управления форсунками",
+      "referencePoints": [
+        {
+          "value": 0.086,
+          "unit": "A",
+          "condition": "20 °C; ток катушки",
+          "kind": "reference_not_dtc_threshold"
+        }
+      ],
+      "firstCheck": "Проверить предохранитель, питание и разъём; не касаться высоковольтной цепи EDU.",
+      "publish": false
+    },
+    {
+      "id": "main-relay",
+      "scope": "Hino Dutro / Toyota Dyna N04C-TF, Denso 00400058E November 2003, 135-pin ECU only; exact installed ECU unverified",
+      "source": {
+        "url": "https://manuals.plus/m/33e97c5ffb7cabeab01ad1be73fd98989e2030a00e811a4e280d4cb6837f35de_optim.pdf",
+        "printedPage": 37,
+        "pdfIndex": 38
+      },
+      "ecuTerminals": [
+        116
+      ],
+      "component": "Главное реле",
+      "referencePoints": [
+        {
+          "value": 0.086,
+          "unit": "A",
+          "condition": "20 °C; ток катушки",
+          "kind": "reference_not_dtc_threshold"
+        }
+      ],
+      "firstCheck": "Проверить питание ЭБУ и состояние реле по штатной схеме; не перемыкать силовые выводы.",
+      "publish": false
+    },
+    {
+      "id": "pedal-main",
+      "scope": "Hino Dutro / Toyota Dyna N04C-TF, Denso 00400058E November 2003, 135-pin ECU only; exact installed ECU unverified",
+      "source": {
+        "url": "https://manuals.plus/m/33e97c5ffb7cabeab01ad1be73fd98989e2030a00e811a4e280d4cb6837f35de_optim.pdf",
+        "printedPage": 37,
+        "pdfIndex": 38
+      },
+      "ecuTerminals": [
+        125,
+        127,
+        133
+      ],
+      "component": "Основной канал педали акселератора",
+      "referencePoints": [
+        {
+          "value": 0.8,
+          "unit": "V",
+          "condition": "0.27° согласно таблице; необычная опорная точка, сверить редакцию",
+          "kind": "reference_not_dtc_threshold"
+        },
+        {
+          "value": 0.153,
+          "unit": "V/degree",
+          "condition": "наклон далее",
+          "kind": "reference_not_dtc_threshold"
+        },
+        {
+          "value": 5,
+          "unit": "V",
+          "condition": "опорное питание",
+          "kind": "reference_not_dtc_threshold"
+        }
+      ],
+      "firstCheck": "Сравнить оба канала по штатным параметрам; не использовать необычную угловую точку как критерий замены.",
+      "publish": false
+    },
+    {
+      "id": "pedal-secondary",
+      "scope": "Hino Dutro / Toyota Dyna N04C-TF, Denso 00400058E November 2003, 135-pin ECU only; exact installed ECU unverified",
+      "source": {
+        "url": "https://manuals.plus/m/33e97c5ffb7cabeab01ad1be73fd98989e2030a00e811a4e280d4cb6837f35de_optim.pdf",
+        "printedPage": 37,
+        "pdfIndex": 38
+      },
+      "ecuTerminals": [
+        124,
+        126,
+        132
+      ],
+      "component": "Резервный канал педали акселератора",
+      "referencePoints": [
+        {
+          "value": 0.8,
+          "unit": "V",
+          "condition": "0.27° согласно таблице; необычная опорная точка, сверить редакцию",
+          "kind": "reference_not_dtc_threshold"
+        },
+        {
+          "value": 0.153,
+          "unit": "V/degree",
+          "condition": "наклон далее",
+          "kind": "reference_not_dtc_threshold"
+        },
+        {
+          "value": 5,
+          "unit": "V",
+          "condition": "опорное питание",
+          "kind": "reference_not_dtc_threshold"
+        }
+      ],
+      "firstCheck": "Проверить независимую опору и массу канала, сравнить с основным; не замыкать каналы.",
+      "publish": false
+    },
+    {
+      "id": "speed",
+      "scope": "Hino Dutro / Toyota Dyna N04C-TF, Denso 00400058E November 2003, 135-pin ECU only; exact installed ECU unverified",
+      "source": {
+        "url": "https://manuals.plus/m/33e97c5ffb7cabeab01ad1be73fd98989e2030a00e811a4e280d4cb6837f35de_optim.pdf",
+        "printedPage": 37,
+        "pdfIndex": 38
+      },
+      "ecuTerminals": [
+        128
+      ],
+      "component": "Датчик скорости автомобиля MRE",
+      "referencePoints": [
+        {
+          "value": 4,
+          "unit": "pulse/rev",
+          "condition": "выход датчика",
+          "kind": "reference_not_dtc_threshold"
+        }
+      ],
+      "firstCheck": "Сравнить скорость с диагностическими данными при безопасном стендовом испытании; не проводить измерения на движущемся автомобиле.",
+      "publish": false
+    }
+  ]
+}
