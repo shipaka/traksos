@@ -23,12 +23,30 @@ internal object MercedesLegacyWorkshopBrowse {
         else if(system==TruckSystem.UNKNOWN)allFamilies
         else familiesBySystem[system].orEmpty()
 
+    private val modernBySystem = mapOf(
+        TruckSystem.ENGINE to listOf(BulletinFamily.MB_MP4_MCM),
+        TruckSystem.AFTERTREATMENT to listOf(BulletinFamily.MB_MP4_ACM,BulletinFamily.MB_WIS_ACM_BM963_964),
+        TruckSystem.TRANSMISSION to listOf(BulletinFamily.MB_WIS_TCM_2012),
+        TruckSystem.BRAKES to listOf(BulletinFamily.MB_MP4_EBS,BulletinFamily.MB_WIS_EBS_WABCO_BM963_964,BulletinFamily.MB_WIS_EBS_KNORR_BM963_964,BulletinFamily.MB_WIS_EAPU_HALDEX_2020,BulletinFamily.MB_WIS_EAPU_KNORR_2020,BulletinFamily.MB_WIS_TPM_BM963_964),
+        TruckSystem.SUSPENSION to listOf(BulletinFamily.MB_MP4_CLCS,BulletinFamily.MB_WIS_CLCS_BM963_964,BulletinFamily.MB_WIS_ASA_BM963_964),
+        TruckSystem.RETARDER to listOf(BulletinFamily.MB_WIS_RCM_BM963_964),
+        TruckSystem.INSTRUMENTS to listOf(BulletinFamily.MB_WIS_ICUC_BM963_964,BulletinFamily.MB_WIS_TCO_BM963_964,BulletinFamily.MB_WIS_MS_BM963_964,BulletinFamily.MB_WIS_TCC_BM963_964),
+        TruckSystem.VEHICLE_CONTROL to listOf(BulletinFamily.MB_MP4_CGW,BulletinFamily.MB_WIS_CGW_BM963_964,BulletinFamily.MB_WIS_CPC_2012,BulletinFamily.MB_WIS_PPC_BM963_964,BulletinFamily.MB_WIS_VRDU_BM963_964,BulletinFamily.MB_WIS_RDF_BM963_964,BulletinFamily.MB_WIS_SAS_BM963_964),
+        TruckSystem.BODY to listOf(BulletinFamily.MB_WIS_IAC_BM963_964,BulletinFamily.MB_WIS_ITH_BM963_964,BulletinFamily.MB_WIS_MSF_BM963_964,BulletinFamily.MB_WIS_DCMD_BM963_964,BulletinFamily.MB_WIS_HVAC_BM963_964,BulletinFamily.MB_WIS_SCA_BM963_964,BulletinFamily.MB_WIS_SRS_BM963_964,BulletinFamily.MB_WIS_SCH_BM963_964,BulletinFamily.MB_WIS_DCMP_BM963_964,BulletinFamily.MB_WIS_EIS_BM963_964,BulletinFamily.MB_WIS_ATA_BM963_964,BulletinFamily.MB_WIS_TP_BM963_964,BulletinFamily.MB_WIS_COM_BM963_964,BulletinFamily.MB_WIS_PSM_BM963_964,BulletinFamily.MB_WIS_BESO_BM963_964)
+    )
+    private val modernFamilies=modernBySystem.values.flatten().distinct()
+    private val supportedFamilies=allFamilies+modernFamilies
+    fun modernFamilies(maker:String?,system:TruckSystem):List<BulletinFamily> =
+        if(maker!=null && maker!="Mercedes-Benz")emptyList()
+        else if(system==TruckSystem.UNKNOWN)modernFamilies
+        else modernBySystem[system].orEmpty()
+
     fun gmAvailable(maker:String?,system:TruckSystem):Boolean =
         (maker==null || maker=="Mercedes-Benz") && system in setOf(TruckSystem.UNKNOWN,TruckSystem.BODY,
             TruckSystem.VEHICLE_CONTROL,TruckSystem.BRAKES)
 
     fun rows(family:BulletinFamily,query:String):List<TruckBulletinCode> {
-        if(family !in allFamilies)return emptyList()
+        if(family !in supportedFamilies)return emptyList()
         val q=query.trim()
         if(q.length>100||q.any{it.isISOControl()})return emptyList()
         return TruckBulletinCatalog.entries.filter { it.family==family &&
@@ -36,7 +54,7 @@ internal object MercedesLegacyWorkshopBrowse {
     }
 
     fun repair(family:BulletinFamily,code:String):MiniRepairReference? {
-        if(family !in allFamilies)return null
+        if(family !in supportedFamilies)return null
         val row=TruckBulletinCatalog.lookup(family,code)?:return null
         return MiniFullRepairCatalog.bulletin(family,row.code)
     }
@@ -47,13 +65,14 @@ internal object MercedesLegacyWorkshopBrowse {
             val isTrailer=c.connector=="X11.15"
             val details=mutableListOf("Назначение: "+c.function)
             c.destination?.let{details+="Сопоставление по функции: "+it+" (не подтверждённый непрерывный маршрут провода)."}
-            c.fuse?.let{details+="Защита по исторической таблице: "+it+". Сверить наклейку и схему исполнения."}
+            // Fuse amperage is withheld here pending source-specific fuse reconciliation.
             c.historicalLoadA?.let{details+="Историческая учебная нагрузка: "+it+" А; не номинал защиты и не допуск проверки."}
+            if(isTrailer)details+=r.trailerScope else details+=r.layout
             details+=r.safety
-            PilotWorkshopCard(c.connector,r.scope,c.connector+"/"+c.pin+" · "+c.function,details,
-                r.materials[if(isTrailer)1 else 0].url,c.connector+"/"+c.pin)
+            PilotWorkshopCard(c.connector,if(isTrailer)r.scope+"; "+r.trailerScope else r.scope,c.connector+"/"+c.pin+" · "+c.function,details,
+                if(isTrailer)r.materials[3].url+" · "+r.materials[1].url else r.materials[0].url,c.connector+"/"+c.pin)
         }
-        val symptoms=r.cards.map{c->PilotWorkshopCard("Неисправности · GM и прицеп",r.scope,c.title,c.checks+listOf(r.safety),
+        val symptoms=r.allCards.map{c->PilotWorkshopCard("Неисправности · GM и прицеп",r.scope,c.title,c.checks+listOf(r.safety),
             r.materials.take(3).joinToString(" · "){it.url})}
         return contacts+symptoms
     }
@@ -63,21 +82,29 @@ internal object MercedesLegacyWorkshopBrowse {
 internal fun MercedesLegacyWorkshopBrowseContent(maker:String?,system:TruckSystem) {
     val families=MercedesLegacyWorkshopBrowse.families(maker,system)
     val gmAvailable=MercedesLegacyWorkshopBrowse.gmAvailable(maker,system)
-    if(families.isEmpty()&&!gmAvailable)return
+    val modern=MercedesLegacyWorkshopBrowse.modernFamilies(maker,system)
+    if(families.isEmpty()&&modern.isEmpty()&&!gmAvailable)return
     var expanded by remember(maker,system){mutableStateOf(false)}
     var family by remember(maker,system){mutableStateOf<BulletinFamily?>(null)}
     var gm by remember(maker,system){mutableStateOf(false)}
+    var generation by remember(maker,system){mutableStateOf(if(families.isEmpty()&&!gmAvailable)1 else 0)}
     OutlinedButton(onClick={expanded=!expanded},modifier=Modifier.fillMaxWidth()){
-        Text(if(expanded)"Скрыть старые Mercedes" else "Mercedes · Actros MP1–MP3 / Axor / Atego")
+        Text(if(expanded)"Скрыть таблицы Mercedes" else "Mercedes · блоки и ремонт по поколениям")
     }
     if(!expanded)return
     Text("Выберите именно установленный блок и редакцию таблицы. Название модели не гарантирует применимость.",style=MaterialTheme.typography.bodySmall)
-    families.forEach { f ->
+    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween){
+        TextButton(onClick={generation=0;family=null;gm=false},enabled=(families.isNotEmpty()||gmAvailable)&&generation!=0){Text("MP1–MP3 / Axor / Atego")}
+        TextButton(onClick={generation=1;family=null;gm=false},enabled=modern.isNotEmpty()&&generation!=1){Text("BM963/964 · MP4 и др.")}
+    }
+    if(generation==1)Text("Редакции MP4/WIS не являются полной таблицей MP5, Actros L или всех Antos/Arocs.",style=MaterialTheme.typography.bodySmall)
+    val displayed=if(generation==0)families else modern
+    displayed.forEach { f ->
         TextButton(onClick={family=f;gm=false},modifier=Modifier.fillMaxWidth()){
             Text(f.title+" ("+TruckBulletinCatalog.count(f)+")")
         }
     }
-    if(gmAvailable)TextButton(onClick={gm=true;family=null},modifier=Modifier.fillMaxWidth()){
+    if(generation==0&&gmAvailable)TextButton(onClick={gm=true;family=null},modifier=Modifier.fillMaxWidth()){
         Text("Actros MP2/MP3 930–934 · GM, свет прицепа и питание")
     }
     if(gm){
@@ -103,6 +130,7 @@ internal fun MercedesLegacyWorkshopBrowseContent(maker:String?,system:TruckSyste
         if(card==null)Text("Отдельная ремонтная карточка не найдена. Не выводить распиновку по описанию кода.")
         else{
             Text(card.scope,style=MaterialTheme.typography.bodySmall)
+            if(!card.originalPageReviewed)Text("Оригинальная страница ремонтной процедуры не подтверждена; ориентир для проверки.",style=MaterialTheme.typography.bodySmall)
             Text("Компонент: "+card.location)
             Text("Проверки",style=MaterialTheme.typography.titleSmall)
             card.checks.forEach{Text(it,style=MaterialTheme.typography.bodySmall)}

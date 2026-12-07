@@ -25,14 +25,47 @@ class MercedesLegacyWorkshopBrowseTest {
     }
     @Test fun gmContactGroupsDoNotMixNetworks() {
         val rows=MercedesLegacyWorkshopBrowse.gmCards()
-        assertEquals(68,rows.size)
+        assertEquals(355,rows.size)
         assertEquals(15,rows.count{it.group=="X11.15"})
-        assertEquals(43,rows.count{it.group.startsWith("A7 ")})
-        assertEquals(10,rows.count{it.group=="Неисправности · GM и прицеп"})
+        assertEquals(321,rows.count{it.group.startsWith("A7 ")})
+        assertEquals(19,rows.count{it.group=="Неисправности · GM и прицеп"})
         val x25=rows.single{it.title.startsWith("A7 X25/14 ·")}
         val x11=rows.single{it.title.startsWith("X11.15/14 ·")}
         assertTrue(x25.title.contains("не CAN"))
         assertTrue(x11.title.contains("CAN-H"))
         assertFalse(MercedesLegacyWorkshopBrowse.gmAvailable("Volvo",TruckSystem.BODY))
+    }
+    @Test fun modernFamiliesAreSeparateAndComplete() {
+        val all=MercedesLegacyWorkshopBrowse.modernFamilies("Mercedes-Benz",TruckSystem.UNKNOWN)
+        val expected=BulletinFamily.entries.filter { it.name.startsWith("MB_WIS_")||it.name.startsWith("MB_MP4_") }
+        assertEquals(expected.toSet(),all.toSet())
+        assertEquals(40,all.size)
+        assertTrue(MercedesLegacyWorkshopBrowse.modernFamilies("MAN",TruckSystem.UNKNOWN).isEmpty())
+        assertTrue(all.intersect(MercedesLegacyWorkshopBrowse.families(null,TruckSystem.UNKNOWN).toSet()).isEmpty())
+        for(f in all){
+            val rows=MercedesLegacyWorkshopBrowse.rows(f,"")
+            assertEquals(TruckBulletinCatalog.count(f),rows.size)
+            assertTrue(rows.isNotEmpty())
+            assertTrue(rows.all{it.family==f})
+        }
+    }
+    @Test fun modernSuppliersKeepExactRepairKeys() {
+        val w=BulletinFamily.MB_WIS_EBS_WABCO_BM963_964
+        val k=BulletinFamily.MB_WIS_EBS_KNORR_BM963_964
+        val brakes=MercedesLegacyWorkshopBrowse.modernFamilies(null,TruckSystem.BRAKES)
+        assertTrue(brakes.containsAll(listOf(w,k,BulletinFamily.MB_WIS_EAPU_HALDEX_2020,BulletinFamily.MB_WIS_EAPU_KNORR_2020)))
+        for(f in listOf(w,k)){
+            val row=MercedesLegacyWorkshopBrowse.rows(f,"").first()
+            assertEquals(MiniFullRepairCatalog.bulletin(f,row.code),MercedesLegacyWorkshopBrowse.repair(f,row.code))
+        }
+    }
+    @Test fun disputedSocketContactsDoNotDisplayAssumedRoutes() {
+        val rows=MercedesLegacyWorkshopBrowse.gmCards()
+        for(pin in listOf(1,2,5,6)){
+            val c=rows.single{it.title.startsWith("X11.15/"+pin+" ·")}
+            assertTrue(c.title.contains("конфликт"))
+            assertFalse(c.details.any{it.startsWith("Сопоставление по функции:")})
+            assertFalse(c.details.any{it.startsWith("Историческая учебная нагрузка:")})
+        }
     }
 }
