@@ -111,6 +111,7 @@ if (pilotBuild && founderRequired) {
     val mazFounderAssetsDir = layout.buildDirectory.dir("generated/mazFounderAssets")
     val copyMazFounderAssets = tasks.register<Sync>("copyMazFounderAssets") {
         from(layout.projectDirectory.file("src/debug/assets/maz-candidate-lookup.tsv"))
+        from(layout.projectDirectory.file("src/debug/assets/maz-repair-reference.tsv"))
         into(mazFounderAssetsDir)
     }
     android.sourceSets.getByName("release").assets.srcDir(mazFounderAssetsDir)
