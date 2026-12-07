@@ -1,0 +1,2387 @@
+{
+  "schema": "research-pointer-index-v1",
+  "status": "research_only_not_importable",
+  "publish": false,
+  "base": "e0451d94b2866a569f25322a8bf79d7896fd1479",
+  "source": {
+    "id": "denso2011",
+    "document": "50000057E",
+    "date": "2011-11",
+    "url": "https://www.service-engine.com.ua/webroot/pdf/ISUZU%20N-Series%204HK1%20Engine.pdf",
+    "printed_pages": [
+      "1-21",
+      "1-22",
+      "1-23",
+      "1-24",
+      "1-25",
+      "1-26"
+    ],
+    "visual_pdf_indices": [
+      24,
+      25,
+      26,
+      27,
+      28,
+      29
+    ],
+    "rights": "Explicit reproduction restriction; factual code/page index and original general checks only, no copied descriptions or figures."
+  },
+  "counts": {
+    "table_literals": 190,
+    "new_edition_pointers": 166,
+    "existing_links": 24,
+    "holds_new": 32,
+    "triage_cards": 31,
+    "cross_edition_common": 139,
+    "only_2011_in_tables": 51,
+    "mx_only_in_tables": 5
+  },
+  "records": [
+    {
+      "id": "isuzu:50000057E:P0027",
+      "code": "P0027",
+      "page": "1-21",
+      "triage_id": "exhaust_valves",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "hold_for_disambiguation",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P0079",
+      "code": "P0079",
+      "page": "1-21",
+      "triage_id": "exhaust_valves",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P007C",
+      "code": "P007C",
+      "page": "1-21",
+      "triage_id": "air",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P007D",
+      "code": "P007D",
+      "page": "1-21",
+      "triage_id": "air",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P0080",
+      "code": "P0080",
+      "page": "1-21",
+      "triage_id": "exhaust_valves",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P0091",
+      "code": "P0091",
+      "page": "1-21",
+      "triage_id": "fuel",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "hold_for_disambiguation",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P0092",
+      "code": "P0092",
+      "page": "1-21",
+      "triage_id": "fuel",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "hold_for_disambiguation",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P0097",
+      "code": "P0097",
+      "page": "1-21",
+      "triage_id": "air",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P0098",
+      "code": "P0098",
+      "page": "1-21",
+      "triage_id": "air",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P00AF",
+      "code": "P00AF",
+      "page": "1-21",
+      "triage_id": "vgt",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P0101",
+      "code": "P0101",
+      "page": "1-21",
+      "triage_id": "air",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "hold_for_disambiguation",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P0102",
+      "code": "P0102",
+      "page": "1-21",
+      "triage_id": "air",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P0103",
+      "code": "P0103",
+      "page": "1-21",
+      "triage_id": "air",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P0112",
+      "code": "P0112",
+      "page": "1-21",
+      "triage_id": "air",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P0113",
+      "code": "P0113",
+      "page": "1-21",
+      "triage_id": "air",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P0116",
+      "code": "P0116",
+      "page": "1-21",
+      "triage_id": "coolant",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P0117",
+      "code": "P0117",
+      "page": "1-21",
+      "triage_id": "coolant",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P0118",
+      "code": "P0118",
+      "page": "1-21",
+      "triage_id": "coolant",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P011C",
+      "code": "P011C",
+      "page": "1-21",
+      "triage_id": "air",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P0126",
+      "code": "P0126",
+      "page": "1-21",
+      "triage_id": "coolant",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P0128",
+      "code": "P0128",
+      "page": "1-22",
+      "triage_id": "coolant",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P0181",
+      "code": "P0181",
+      "page": "1-22",
+      "triage_id": "fuel_temp",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P0182",
+      "code": "P0182",
+      "page": "1-22",
+      "triage_id": "fuel_temp",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P0183",
+      "code": "P0183",
+      "page": "1-22",
+      "triage_id": "fuel_temp",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P018C",
+      "code": "P018C",
+      "page": "1-22",
+      "triage_id": "rail_sensors",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P018D",
+      "code": "P018D",
+      "page": "1-22",
+      "triage_id": "rail_sensors",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P0192",
+      "code": "P0192",
+      "page": "1-22",
+      "triage_id": "rail_sensors",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P0193",
+      "code": "P0193",
+      "page": "1-22",
+      "triage_id": "rail_sensors",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P0201",
+      "code": "P0201",
+      "page": "1-22",
+      "triage_id": "injectors",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "hold_for_disambiguation",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P0204",
+      "code": "P0204",
+      "page": "1-22",
+      "triage_id": "injectors",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "hold_for_disambiguation",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P020A",
+      "code": "P020A",
+      "page": "1-22",
+      "triage_id": "injectors",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "hold_for_disambiguation",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P020B",
+      "code": "P020B",
+      "page": "1-22",
+      "triage_id": "injectors",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "hold_for_disambiguation",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P020C",
+      "code": "P020C",
+      "page": "1-22",
+      "triage_id": "injectors",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "hold_for_disambiguation",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P020D",
+      "code": "P020D",
+      "page": "1-22",
+      "triage_id": "injectors",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "hold_for_disambiguation",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P0219",
+      "code": "P0219",
+      "page": "1-22",
+      "triage_id": "overspeed",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "hold_for_disambiguation",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P0234",
+      "code": "P0234",
+      "page": "1-22",
+      "triage_id": "vgt",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P0237",
+      "code": "P0237",
+      "page": "1-22",
+      "triage_id": "vgt",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P0238",
+      "code": "P0238",
+      "page": "1-22",
+      "triage_id": "vgt",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P0261",
+      "code": "P0261",
+      "page": "1-22",
+      "triage_id": "injectors",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "hold_for_disambiguation",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P02E2",
+      "code": "P02E2",
+      "page": "1-22",
+      "triage_id": "throttle",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P02E3",
+      "code": "P02E3",
+      "page": "1-23",
+      "triage_id": "throttle",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P02E7",
+      "code": "P02E7",
+      "page": "1-23",
+      "triage_id": "throttle",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "hold_for_disambiguation",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P02E8",
+      "code": "P02E8",
+      "page": "1-23",
+      "triage_id": "throttle",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P02E9",
+      "code": "P02E9",
+      "page": "1-23",
+      "triage_id": "throttle",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P0300",
+      "code": "P0300",
+      "page": "1-23",
+      "triage_id": "misfire",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P0301",
+      "code": "P0301",
+      "page": "1-23",
+      "triage_id": "misfire",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P0302",
+      "code": "P0302",
+      "page": "1-23",
+      "triage_id": "misfire",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P0303",
+      "code": "P0303",
+      "page": "1-23",
+      "triage_id": "misfire",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P0304",
+      "code": "P0304",
+      "page": "1-23",
+      "triage_id": "misfire",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P0335",
+      "code": "P0335",
+      "page": "1-23",
+      "triage_id": "sync",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P0336",
+      "code": "P0336",
+      "page": "1-23",
+      "triage_id": "sync",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P0340",
+      "code": "P0340",
+      "page": "1-23",
+      "triage_id": "sync",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P0341",
+      "code": "P0341",
+      "page": "1-23",
+      "triage_id": "sync",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P0381",
+      "code": "P0381",
+      "page": "1-23",
+      "triage_id": "glow",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "hold_for_disambiguation",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P0401",
+      "code": "P0401",
+      "page": "1-23",
+      "triage_id": "egr",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P0402",
+      "code": "P0402",
+      "page": "1-23",
+      "triage_id": "egr",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P0403",
+      "code": "P0403",
+      "page": "1-23",
+      "triage_id": "egr",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "hold_for_disambiguation",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P0404",
+      "code": "P0404",
+      "page": "1-23",
+      "triage_id": "egr",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P0405",
+      "code": "P0405",
+      "page": "1-23",
+      "triage_id": "egr",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P0406",
+      "code": "P0406",
+      "page": "1-23",
+      "triage_id": "egr",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P040B",
+      "code": "P040B",
+      "page": "1-23",
+      "triage_id": "egr",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P040C",
+      "code": "P040C",
+      "page": "1-23",
+      "triage_id": "egr",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P040D",
+      "code": "P040D",
+      "page": "1-23",
+      "triage_id": "egr",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P041B",
+      "code": "P041B",
+      "page": "1-23",
+      "triage_id": "egr",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P041C",
+      "code": "P041C",
+      "page": "1-23",
+      "triage_id": "egr",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P041D",
+      "code": "P041D",
+      "page": "1-23",
+      "triage_id": "egr",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P0420",
+      "code": "P0420",
+      "page": "1-23",
+      "triage_id": "dpf",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P042E",
+      "code": "P042E",
+      "page": "1-23",
+      "triage_id": "egr",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P046C",
+      "code": "P046C",
+      "page": "1-23",
+      "triage_id": "egr",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P0500",
+      "code": "P0500",
+      "page": "1-23",
+      "triage_id": "speed",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P0506",
+      "code": "P0506",
+      "page": "1-23",
+      "triage_id": "idle",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P0507",
+      "code": "P0507",
+      "page": "1-23",
+      "triage_id": "idle",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P0512",
+      "code": "P0512",
+      "page": "1-24",
+      "triage_id": "start",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P0522",
+      "code": "P0522",
+      "page": "1-24",
+      "triage_id": "oil",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P0523",
+      "code": "P0523",
+      "page": "1-24",
+      "triage_id": "oil",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P0545",
+      "code": "P0545",
+      "page": "1-24",
+      "triage_id": "egt",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P0546",
+      "code": "P0546",
+      "page": "1-24",
+      "triage_id": "egt",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P0562",
+      "code": "P0562",
+      "page": "1-24",
+      "triage_id": "power",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P0563",
+      "code": "P0563",
+      "page": "1-24",
+      "triage_id": "power",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P0567",
+      "code": "P0567",
+      "page": "1-24",
+      "triage_id": "cruise",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P0568",
+      "code": "P0568",
+      "page": "1-24",
+      "triage_id": "cruise",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P0571",
+      "code": "P0571",
+      "page": "1-24",
+      "triage_id": "cruise",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P0602",
+      "code": "P0602",
+      "page": "1-24",
+      "triage_id": "ecu",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P0606",
+      "code": "P0606",
+      "page": "1-24",
+      "triage_id": "ecu",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "hold_for_disambiguation",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P062F",
+      "code": "P062F",
+      "page": "1-24",
+      "triage_id": "ecu",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P0642",
+      "code": "P0642",
+      "page": "1-24",
+      "triage_id": "power",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P0643",
+      "code": "P0643",
+      "page": "1-24",
+      "triage_id": "power",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P064C",
+      "code": "P064C",
+      "page": "1-24",
+      "triage_id": "glow",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "hold_for_disambiguation",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P0650",
+      "code": "P0650",
+      "page": "1-24",
+      "triage_id": "mil",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "hold_for_disambiguation",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P0652",
+      "code": "P0652",
+      "page": "1-24",
+      "triage_id": "power",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P0653",
+      "code": "P0653",
+      "page": "1-24",
+      "triage_id": "power",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P0671",
+      "code": "P0671",
+      "page": "1-24",
+      "triage_id": "glow",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P0672",
+      "code": "P0672",
+      "page": "1-24",
+      "triage_id": "glow",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P0673",
+      "code": "P0673",
+      "page": "1-24",
+      "triage_id": "glow",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P0674",
+      "code": "P0674",
+      "page": "1-24",
+      "triage_id": "glow",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P0687",
+      "code": "P0687",
+      "page": "1-24",
+      "triage_id": "power",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P0698",
+      "code": "P0698",
+      "page": "1-24",
+      "triage_id": "power",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P0699",
+      "code": "P0699",
+      "page": "1-24",
+      "triage_id": "power",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P0700",
+      "code": "P0700",
+      "page": "1-24",
+      "triage_id": "tcm",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P1072",
+      "code": "P1072",
+      "page": "1-24",
+      "triage_id": "air",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P1073",
+      "code": "P1073",
+      "page": "1-24",
+      "triage_id": "air",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P1076",
+      "code": "P1076",
+      "page": "1-24",
+      "triage_id": "air",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P1077",
+      "code": "P1077",
+      "page": "1-24",
+      "triage_id": "air",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P1078",
+      "code": "P1078",
+      "page": "1-24",
+      "triage_id": "air",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P1085",
+      "code": "P1085",
+      "page": "1-24",
+      "triage_id": "fuel",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "hold_for_disambiguation",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P1102",
+      "code": "P1102",
+      "page": "1-24",
+      "triage_id": "rail_sensors",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P1125",
+      "code": "P1125",
+      "page": "1-25",
+      "triage_id": "pedal",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P113A",
+      "code": "P113A",
+      "page": "1-25",
+      "triage_id": "scr",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P1236",
+      "code": "P1236",
+      "page": "1-25",
+      "triage_id": "air",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P1259",
+      "code": "P1259",
+      "page": "1-25",
+      "triage_id": "fuel",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P1261",
+      "code": "P1261",
+      "page": "1-25",
+      "triage_id": "injectors",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "hold_for_disambiguation",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P1463",
+      "code": "P1463",
+      "page": "1-25",
+      "triage_id": "scr",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P1470",
+      "code": "P1470",
+      "page": "1-25",
+      "triage_id": "dpf",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P1471",
+      "code": "P1471",
+      "page": "1-25",
+      "triage_id": "dpf",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P160B",
+      "code": "P160B",
+      "page": "1-25",
+      "triage_id": "ecu",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P2002",
+      "code": "P2002",
+      "page": "1-25",
+      "triage_id": "dpf",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P2032",
+      "code": "P2032",
+      "page": "1-25",
+      "triage_id": "egt",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P2033",
+      "code": "P2033",
+      "page": "1-25",
+      "triage_id": "egt",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P20C9",
+      "code": "P20C9",
+      "page": "1-25",
+      "triage_id": "scr",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P20CB",
+      "code": "P20CB",
+      "page": "1-25",
+      "triage_id": "exhaust_injector",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P20CC",
+      "code": "P20CC",
+      "page": "1-25",
+      "triage_id": "exhaust_injector",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "hold_for_disambiguation",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P20CF",
+      "code": "P20CF",
+      "page": "1-25",
+      "triage_id": "exhaust_injector",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P20DE",
+      "code": "P20DE",
+      "page": "1-25",
+      "triage_id": "exhaust_injector",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "hold_for_disambiguation",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P20DF",
+      "code": "P20DF",
+      "page": "1-25",
+      "triage_id": "exhaust_injector",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P20E0",
+      "code": "P20E0",
+      "page": "1-25",
+      "triage_id": "exhaust_injector",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P20E2",
+      "code": "P20E2",
+      "page": "1-25",
+      "triage_id": "egt",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P2122",
+      "code": "P2122",
+      "page": "1-25",
+      "triage_id": "pedal",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P2123",
+      "code": "P2123",
+      "page": "1-25",
+      "triage_id": "pedal",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P2127",
+      "code": "P2127",
+      "page": "1-25",
+      "triage_id": "pedal",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P2128",
+      "code": "P2128",
+      "page": "1-25",
+      "triage_id": "pedal",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P2138",
+      "code": "P2138",
+      "page": "1-25",
+      "triage_id": "pedal",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P2146",
+      "code": "P2146",
+      "page": "1-25",
+      "triage_id": "injectors",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "hold_for_disambiguation",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P2147",
+      "code": "P2147",
+      "page": "1-25",
+      "triage_id": "injectors",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "hold_for_disambiguation",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P2148",
+      "code": "P2148",
+      "page": "1-25",
+      "triage_id": "injectors",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "hold_for_disambiguation",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P2149",
+      "code": "P2149",
+      "page": "1-25",
+      "triage_id": "injectors",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "hold_for_disambiguation",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P2150",
+      "code": "P2150",
+      "page": "1-25",
+      "triage_id": "injectors",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "hold_for_disambiguation",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P2151",
+      "code": "P2151",
+      "page": "1-25",
+      "triage_id": "injectors",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "hold_for_disambiguation",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P2199",
+      "code": "P2199",
+      "page": "1-25",
+      "triage_id": "air",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P2227",
+      "code": "P2227",
+      "page": "1-25",
+      "triage_id": "baro",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P2228",
+      "code": "P2228",
+      "page": "1-25",
+      "triage_id": "baro",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P2229",
+      "code": "P2229",
+      "page": "1-25",
+      "triage_id": "baro",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P2262",
+      "code": "P2262",
+      "page": "1-25",
+      "triage_id": "vgt",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P2263",
+      "code": "P2263",
+      "page": "1-26",
+      "triage_id": "vgt",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "hold_for_disambiguation",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P226B",
+      "code": "P226B",
+      "page": "1-26",
+      "triage_id": "vgt",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P2413",
+      "code": "P2413",
+      "page": "1-26",
+      "triage_id": "egr",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "hold_for_disambiguation",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P2428",
+      "code": "P2428",
+      "page": "1-26",
+      "triage_id": "egt",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "hold_for_disambiguation",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P244C",
+      "code": "P244C",
+      "page": "1-26",
+      "triage_id": "dpf",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P244D",
+      "code": "P244D",
+      "page": "1-26",
+      "triage_id": "egt",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "hold_for_disambiguation",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P2453",
+      "code": "P2453",
+      "page": "1-26",
+      "triage_id": "dpf",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P2454",
+      "code": "P2454",
+      "page": "1-26",
+      "triage_id": "dpf",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P2455",
+      "code": "P2455",
+      "page": "1-26",
+      "triage_id": "dpf",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P2457",
+      "code": "P2457",
+      "page": "1-26",
+      "triage_id": "egr",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P2459",
+      "code": "P2459",
+      "page": "1-26",
+      "triage_id": "dpf",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P254C",
+      "code": "P254C",
+      "page": "1-26",
+      "triage_id": "aux_speed",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P254D",
+      "code": "P254D",
+      "page": "1-26",
+      "triage_id": "aux_speed",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P2564",
+      "code": "P2564",
+      "page": "1-26",
+      "triage_id": "vgt",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P2565",
+      "code": "P2565",
+      "page": "1-26",
+      "triage_id": "vgt",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P256C",
+      "code": "P256C",
+      "page": "1-26",
+      "triage_id": "idle",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P256D",
+      "code": "P256D",
+      "page": "1-26",
+      "triage_id": "idle",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:P268A",
+      "code": "P268A",
+      "page": "1-26",
+      "triage_id": "ecu",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:U0001",
+      "code": "U0001",
+      "page": "1-26",
+      "triage_id": "network",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:U0073",
+      "code": "U0073",
+      "page": "1-26",
+      "triage_id": "network",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:U0101",
+      "code": "U0101",
+      "page": "1-26",
+      "triage_id": "tcm",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:U0106",
+      "code": "U0106",
+      "page": "1-26",
+      "triage_id": "glow",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:U0121",
+      "code": "U0121",
+      "page": "1-26",
+      "triage_id": "network",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    },
+    {
+      "id": "isuzu:50000057E:U0307",
+      "code": "U0307",
+      "page": "1-26",
+      "triage_id": "glow",
+      "source_id": "denso2011",
+      "scope": "N-Series 4HK1 50000057E Nov 2011; exact ECU/market unresolved",
+      "status": "source_pointer_only",
+      "publish": false
+    }
+  ],
+  "existing_links": [
+    {
+      "code": "P000F",
+      "page": "1-21",
+      "triage_id": "fuel",
+      "hold": false,
+      "path": "server/data/dtc-candidates/isuzu-n-4hk1-denso-2011.json",
+      "not_new": true
+    },
+    {
+      "code": "P0016",
+      "page": "1-21",
+      "triage_id": "sync",
+      "hold": false,
+      "path": "server/data/dtc-candidates/isuzu-n-4hk1-denso-2011.json",
+      "not_new": true
+    },
+    {
+      "code": "P003A",
+      "page": "1-21",
+      "triage_id": "vgt",
+      "hold": false,
+      "path": "server/data/dtc-candidates/isuzu-n-4hk1-denso-2011.json",
+      "not_new": true
+    },
+    {
+      "code": "P0045",
+      "page": "1-21",
+      "triage_id": "vgt",
+      "hold": true,
+      "path": "server/data/dtc-candidates/isuzu-n-4hk1-denso-2011.json",
+      "not_new": true
+    },
+    {
+      "code": "P0046",
+      "page": "1-21",
+      "triage_id": "vgt",
+      "hold": false,
+      "path": "server/data/dtc-candidates/isuzu-n-4hk1-denso-2011.json",
+      "not_new": true
+    },
+    {
+      "code": "P006E",
+      "page": "1-21",
+      "triage_id": "vgt",
+      "hold": false,
+      "path": "server/data/dtc-candidates/isuzu-n-4hk1-denso-2011.json",
+      "not_new": true
+    },
+    {
+      "code": "P0087",
+      "page": "1-21",
+      "triage_id": "fuel",
+      "hold": false,
+      "path": "server/data/dtc-candidates/isuzu-n-4hk1-denso-2011.json",
+      "not_new": true
+    },
+    {
+      "code": "P0088",
+      "page": "1-21",
+      "triage_id": "fuel",
+      "hold": true,
+      "path": "server/data/dtc-candidates/isuzu-n-4hk1-denso-2011.json",
+      "not_new": true
+    },
+    {
+      "code": "P0089",
+      "page": "1-21",
+      "triage_id": "fuel",
+      "hold": false,
+      "path": "server/data/dtc-candidates/isuzu-n-4hk1-denso-2011.json",
+      "not_new": true
+    },
+    {
+      "code": "P0093",
+      "page": "1-21",
+      "triage_id": "fuel",
+      "hold": false,
+      "path": "server/data/dtc-candidates/isuzu-n-4hk1-denso-2011.json",
+      "not_new": true
+    },
+    {
+      "code": "P0171",
+      "page": "1-22",
+      "triage_id": "injectors",
+      "hold": false,
+      "path": "server/data/dtc-candidates/isuzu-n-4hk1-denso-2011.json",
+      "not_new": true
+    },
+    {
+      "code": "P0172",
+      "page": "1-22",
+      "triage_id": "injectors",
+      "hold": false,
+      "path": "server/data/dtc-candidates/isuzu-n-4hk1-denso-2011.json",
+      "not_new": true
+    },
+    {
+      "code": "P018B",
+      "page": "1-22",
+      "triage_id": "rail_sensors",
+      "hold": true,
+      "path": "server/data/dtc-candidates/isuzu-n-4hk1-denso-2011.json",
+      "not_new": true
+    },
+    {
+      "code": "P0191",
+      "page": "1-22",
+      "triage_id": "rail_sensors",
+      "hold": true,
+      "path": "server/data/dtc-candidates/isuzu-n-4hk1-denso-2011.json",
+      "not_new": true
+    },
+    {
+      "code": "P0202",
+      "page": "1-22",
+      "triage_id": "injectors",
+      "hold": true,
+      "path": "server/data/dtc-candidates/isuzu-n-4hk1-denso-2011.json",
+      "not_new": true
+    },
+    {
+      "code": "P0203",
+      "page": "1-22",
+      "triage_id": "injectors",
+      "hold": true,
+      "path": "server/data/dtc-candidates/isuzu-n-4hk1-denso-2011.json",
+      "not_new": true
+    },
+    {
+      "code": "P0264",
+      "page": "1-22",
+      "triage_id": "injectors",
+      "hold": true,
+      "path": "server/data/dtc-candidates/isuzu-n-4hk1-denso-2011.json",
+      "not_new": true
+    },
+    {
+      "code": "P0267",
+      "page": "1-22",
+      "triage_id": "injectors",
+      "hold": true,
+      "path": "server/data/dtc-candidates/isuzu-n-4hk1-denso-2011.json",
+      "not_new": true
+    },
+    {
+      "code": "P0270",
+      "page": "1-22",
+      "triage_id": "injectors",
+      "hold": true,
+      "path": "server/data/dtc-candidates/isuzu-n-4hk1-denso-2011.json",
+      "not_new": true
+    },
+    {
+      "code": "P0299",
+      "page": "1-22",
+      "triage_id": "vgt",
+      "hold": false,
+      "path": "server/data/dtc-candidates/isuzu-n-4hk1-denso-2011.json",
+      "not_new": true
+    },
+    {
+      "code": "P244B",
+      "page": "1-26",
+      "triage_id": "dpf",
+      "hold": false,
+      "path": "server/data/dtc-candidates/isuzu-n-4hk1-denso-2011.json",
+      "not_new": true
+    },
+    {
+      "code": "P2463",
+      "page": "1-26",
+      "triage_id": "dpf",
+      "hold": false,
+      "path": "server/data/dtc-candidates/isuzu-n-4hk1-denso-2011.json",
+      "not_new": true
+    },
+    {
+      "code": "U010C",
+      "page": "1-26",
+      "triage_id": "network",
+      "hold": false,
+      "path": "server/data/dtc-candidates/isuzu-n-4hk1-denso-2011.json",
+      "not_new": true
+    },
+    {
+      "code": "U010E",
+      "page": "1-26",
+      "triage_id": "scr",
+      "hold": false,
+      "path": "server/data/dtc-candidates/isuzu-n-4hk1-denso-2011.json",
+      "not_new": true
+    }
+  ],
+  "cards": [
+    {
+      "id": "fuel",
+      "title": "Топливное давление",
+      "check_ru": "Сохранить freeze frame, сравнить запрос и фактическое давление, проверить историю фильтрации и видимые утечки; не вскрывать магистраль высокого давления.",
+      "editorial": true,
+      "publish": false
+    },
+    {
+      "id": "rail_sensors",
+      "title": "Два канала давления рампы",
+      "check_ru": "Сопоставить оба канала сканером. Проверить номера датчиков, общие опорные цепи и массы по точной схеме; не считать один канал заведомо исправным.",
+      "editorial": true,
+      "publish": false
+    },
+    {
+      "id": "sync",
+      "title": "Синхронизация двигателя",
+      "check_ru": "Проверить наличие оборотов и фазовой синхронизации, состояние разъёмов; при недавнем ремонте проверить установку фаз по OEM.",
+      "editorial": true,
+      "publish": false
+    },
+    {
+      "id": "exhaust_valves",
+      "title": "Клапаны выхлопа",
+      "check_ru": "Идентифицировать фактический клапан и комплектацию, осмотреть проводку после остывания. Не активировать привод без безопасных условий.",
+      "editorial": true,
+      "publish": false
+    },
+    {
+      "id": "vgt",
+      "title": "Электронное управление турбиной",
+      "check_ru": "Проверить питание VGT, проводку, доступные заданные и фактические параметры; осмотреть впуск. Не двигать механизм принудительно.",
+      "editorial": true,
+      "publish": false
+    },
+    {
+      "id": "air",
+      "title": "Воздух, интеркулер и MAF",
+      "check_ru": "Сопоставить температуры до пуска, осмотреть воздуховоды, фильтр, уплотнения. Определить канал по схеме, а не только по общему названию IAT.",
+      "editorial": true,
+      "publish": false
+    },
+    {
+      "id": "coolant",
+      "title": "Охлаждение",
+      "check_ru": "На холодной машине проверить уровень жидкости и правдоподобие температуры; не открывать горячую систему.",
+      "editorial": true,
+      "publish": false
+    },
+    {
+      "id": "fuel_temp",
+      "title": "Температура топлива",
+      "check_ru": "Сравнить показания при холодном пуске, проверить разъём и точную схему.",
+      "editorial": true,
+      "publish": false
+    },
+    {
+      "id": "injectors",
+      "title": "Форсунки и силовые каналы",
+      "check_ru": "Сохранить данные коррекции и ошибки, сверить цилиндр и канал по заводской схеме. Не подавать внешнее питание на форсунки и не проверять драйвер контрольной лампой.",
+      "editorial": true,
+      "publish": false
+    },
+    {
+      "id": "overspeed",
+      "title": "Превышение оборотов",
+      "check_ru": "Сохранить параметры события; не воспроизводить превышение оборотов. При механическом шуме или потере давления масла остановить двигатель.",
+      "editorial": true,
+      "publish": false
+    },
+    {
+      "id": "throttle",
+      "title": "Впускная заслонка",
+      "check_ru": "Сопоставить команду и обратную связь, осмотреть разъём на остановленном моторе. Не двигать заслонку силой.",
+      "editorial": true,
+      "publish": false
+    },
+    {
+      "id": "misfire",
+      "title": "Неравномерность сгорания",
+      "check_ru": "Проверить данные коррекции, топливо и воздух; не считать код доказательством отказа форсунки.",
+      "editorial": true,
+      "publish": false
+    },
+    {
+      "id": "glow",
+      "title": "Подогрев",
+      "check_ru": "Сверить питание, тип модуля и свечей, осмотреть разъёмы. Не перемыкать силовые цепи.",
+      "editorial": true,
+      "publish": false
+    },
+    {
+      "id": "egr",
+      "title": "EGR и температуры",
+      "check_ru": "После остывания проверить жгут, сопоставить запрос и положение клапана с MAF и температурами; не отключать экологические устройства.",
+      "editorial": true,
+      "publish": false
+    },
+    {
+      "id": "dpf",
+      "title": "Фильтр частиц и давление выхлопа",
+      "check_ru": "Сохранить историю регенераций и перепад давления, осмотреть трубки после остывания. Не инициировать прожиг при неясной причине.",
+      "editorial": true,
+      "publish": false
+    },
+    {
+      "id": "speed",
+      "title": "Скорость",
+      "check_ru": "Уточнить источник скорости и ошибки ABS/TCM; не проводить дорожный тест при неисправности тормозов.",
+      "editorial": true,
+      "publish": false
+    },
+    {
+      "id": "idle",
+      "title": "Холостой ход",
+      "check_ru": "Сопоставить заданные и фактические обороты, нагрузку потребителей и штатные переключатели.",
+      "editorial": true,
+      "publish": false
+    },
+    {
+      "id": "start",
+      "title": "Запуск",
+      "check_ru": "Проверить статус штатного запроса запуска, питание и разрешение пуска, не обходить блокировки.",
+      "editorial": true,
+      "publish": false
+    },
+    {
+      "id": "oil",
+      "title": "Давление масла",
+      "check_ru": "При предупреждении о низком давлении остановить двигатель. Проверить уровень и фактическое давление штатной процедурой.",
+      "editorial": true,
+      "publish": false
+    },
+    {
+      "id": "egt",
+      "title": "Температуры выхлопа",
+      "check_ru": "На холодном двигателе сравнить показания, определить позицию и номер датчика.",
+      "editorial": true,
+      "publish": false
+    },
+    {
+      "id": "power",
+      "title": "Питание и опорные цепи",
+      "check_ru": "Проверить аккумуляторы, массы, предохранители и общие цепи по схеме. Не подавать напряжение на сигнальные выводы.",
+      "editorial": true,
+      "publish": false
+    },
+    {
+      "id": "cruise",
+      "title": "Круиз и выключатель тормоза",
+      "check_ru": "На неподвижной машине сравнить состояния выключателей; не обходить тормозную блокировку.",
+      "editorial": true,
+      "publish": false
+    },
+    {
+      "id": "ecu",
+      "title": "ЭБУ и коррекционные данные",
+      "check_ru": "Сохранить идентификаторы, проверить историю программирования и питания. Не перепрошивать ЭБУ или записывать коррекции автоматически.",
+      "editorial": true,
+      "publish": false
+    },
+    {
+      "id": "mil",
+      "title": "Контрольная лампа",
+      "check_ru": "Проверить штатную индикацию и цепь панели, не гасить контрольную лампу обходом.",
+      "editorial": true,
+      "publish": false
+    },
+    {
+      "id": "tcm",
+      "title": "Запрос трансмиссии",
+      "check_ru": "Сохранить ошибки TCM, определить реальную комплектацию КПП, проверить питание и связь по схеме.",
+      "editorial": true,
+      "publish": false
+    },
+    {
+      "id": "scr",
+      "title": "Связь с SCR/DeNOx",
+      "check_ru": "Считать отдельный контроллер очистки выхлопа и сверить комплектацию. Не подменять код запроса индикатора кодом неисправности датчика.",
+      "editorial": true,
+      "publish": false
+    },
+    {
+      "id": "exhaust_injector",
+      "title": "Дозирование топлива в выхлоп",
+      "check_ru": "Проверить наличие отдельной топливной форсунки и её датчика давления, проводку после остывания. Не путать с дозатором мочевины и не активировать впрыск.",
+      "editorial": true,
+      "publish": false
+    },
+    {
+      "id": "pedal",
+      "title": "Педаль газа",
+      "check_ru": "Сопоставить каналы педали на неподвижной машине, осмотреть разъём и общую опору по схеме.",
+      "editorial": true,
+      "publish": false
+    },
+    {
+      "id": "baro",
+      "title": "Атмосферное давление",
+      "check_ru": "Сравнить местное абсолютное давление с показанием, не использовать приведённое к уровню моря значение.",
+      "editorial": true,
+      "publish": false
+    },
+    {
+      "id": "aux_speed",
+      "title": "Дополнительные обороты",
+      "check_ru": "Подтвердить комплектацию и источник сигнала, не включать оборудование дистанционно.",
+      "editorial": true,
+      "publish": false
+    },
+    {
+      "id": "network",
+      "title": "CAN и связь контроллеров",
+      "check_ru": "Сохранить перечень отвечающих блоков и ошибки каждого, проверить питание и фактическую топологию. Не делать вывод о распиновке по коду.",
+      "editorial": true,
+      "publish": false
+    }
+  ],
+  "conflicts": [
+    {
+      "codes": [
+        "P0264",
+        "P0267",
+        "P0270"
+      ],
+      "reason": "Cylinder assignment in source differs from generic OBD numbering. Do not select cylinder from generic code."
+    },
+    {
+      "codes": [
+        "P0202",
+        "P0203",
+        "P0204",
+        "P0264",
+        "P0267",
+        "P0270"
+      ],
+      "reason": "TWV channel labels for open and short cases do not align; no pin mapping inferred."
+    },
+    {
+      "codes": [
+        "P2146",
+        "P2147",
+        "P2148",
+        "P2149",
+        "P2150",
+        "P2151"
+      ],
+      "reason": "Four-cylinder manual uses generic group wording including 5/6; no extrapolation."
+    },
+    {
+      "codes": [
+        "P0420",
+        "P244C"
+      ],
+      "reason": "Do not reuse 2011 DPF-specific interpretation for MX2020 catalyst/regeneration index."
+    },
+    {
+      "codes": [
+        "P20CB",
+        "P20CC",
+        "P20CF",
+        "P20DE",
+        "P20DF",
+        "P20E0"
+      ],
+      "reason": "Exhaust fuel injector context here; not automatically DEF dosing."
+    },
+    {
+      "codes": [
+        "P0602",
+        "P268A"
+      ],
+      "reason": "QR data issue in this document; not a blanket ECU programming instruction."
+    },
+    {
+      "codes": [
+        "P254C",
+        "P254D"
+      ],
+      "reason": "Auxiliary speed sensor context; cannot infer PTO equipment from code."
+    }
+  ],
+  "cross_edition": {
+    "mx_head": "d5878afd07941c61453cd758261aa229c31ab997",
+    "shared": [
+      "P0016",
+      "P0027",
+      "P003A",
+      "P0045",
+      "P0079",
+      "P0080",
+      "P0087",
+      "P0088",
+      "P0089",
+      "P0091",
+      "P0092",
+      "P0093",
+      "P0097",
+      "P0098",
+      "P0101",
+      "P0102",
+      "P0103",
+      "P0112",
+      "P0113",
+      "P0116",
+      "P0117",
+      "P0118",
+      "P0126",
+      "P0128",
+      "P0181",
+      "P0182",
+      "P0183",
+      "P0191",
+      "P0192",
+      "P0193",
+      "P0201",
+      "P0202",
+      "P0203",
+      "P0204",
+      "P0219",
+      "P0234",
+      "P0237",
+      "P0238",
+      "P0261",
+      "P0264",
+      "P0267",
+      "P0270",
+      "P0299",
+      "P02E2",
+      "P02E3",
+      "P02E7",
+      "P02E8",
+      "P02E9",
+      "P0300",
+      "P0301",
+      "P0302",
+      "P0303",
+      "P0304",
+      "P0335",
+      "P0336",
+      "P0340",
+      "P0341",
+      "P0381",
+      "P0401",
+      "P0402",
+      "P0403",
+      "P0404",
+      "P0405",
+      "P0406",
+      "P040B",
+      "P040C",
+      "P040D",
+      "P041B",
+      "P041C",
+      "P041D",
+      "P0420",
+      "P042E",
+      "P0500",
+      "P0506",
+      "P0507",
+      "P0512",
+      "P0522",
+      "P0523",
+      "P0545",
+      "P0546",
+      "P0562",
+      "P0563",
+      "P0567",
+      "P0568",
+      "P0571",
+      "P0602",
+      "P0606",
+      "P062F",
+      "P0642",
+      "P0643",
+      "P064C",
+      "P0650",
+      "P0652",
+      "P0653",
+      "P0671",
+      "P0672",
+      "P0673",
+      "P0674",
+      "P0687",
+      "P1085",
+      "P1125",
+      "P1259",
+      "P1471",
+      "P160B",
+      "P2002",
+      "P2032",
+      "P2033",
+      "P20E2",
+      "P2122",
+      "P2123",
+      "P2127",
+      "P2128",
+      "P2138",
+      "P2146",
+      "P2147",
+      "P2148",
+      "P2149",
+      "P2150",
+      "P2151",
+      "P2199",
+      "P2227",
+      "P2228",
+      "P2229",
+      "P244B",
+      "P244C",
+      "P2453",
+      "P2454",
+      "P2455",
+      "P2457",
+      "P2463",
+      "P254D",
+      "P2564",
+      "P2565",
+      "P256C",
+      "P256D",
+      "P268A",
+      "U0073",
+      "U0106",
+      "U010C"
+    ],
+    "only_2011": [
+      "P000F",
+      "P0046",
+      "P006E",
+      "P007C",
+      "P007D",
+      "P00AF",
+      "P011C",
+      "P0171",
+      "P0172",
+      "P018B",
+      "P018C",
+      "P018D",
+      "P020A",
+      "P020B",
+      "P020C",
+      "P020D",
+      "P046C",
+      "P0698",
+      "P0699",
+      "P0700",
+      "P1072",
+      "P1073",
+      "P1076",
+      "P1077",
+      "P1078",
+      "P1102",
+      "P113A",
+      "P1236",
+      "P1261",
+      "P1463",
+      "P1470",
+      "P20C9",
+      "P20CB",
+      "P20CC",
+      "P20CF",
+      "P20DE",
+      "P20DF",
+      "P20E0",
+      "P2262",
+      "P2263",
+      "P226B",
+      "P2413",
+      "P2428",
+      "P244D",
+      "P2459",
+      "P254C",
+      "U0001",
+      "U0101",
+      "U010E",
+      "U0121",
+      "U0307"
+    ],
+    "only_mx": [
+      "P1093",
+      "P1293",
+      "P2080",
+      "P2084",
+      "U0294"
+    ],
+    "note": "Presence only; not equivalent meanings or actual support."
+  },
+  "limitations": [
+    "No publication or full translated table; exact ECU identification, market fitment, rights review, canonical reconciliation and CI remain pending.",
+    "Do not sum existing links as new data. No runtime, hardware commands, pinouts or numerical limits."
+  ]
+}
