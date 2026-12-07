@@ -11,6 +11,12 @@ export function GuestCompany() {
         <a href="#/register">Зарегистрироваться</a><a href="#/join">Стать партнёром</a>
       </div>
     </section>
+    <section className="guest-info-section guest-info-company-note" aria-labelledby="guest-app-info-title">
+      <h2 id="guest-app-info-title">Приложение TrakSOS</h2>
+      <p>Заявки, специалисты, документы и связь с мастером — в одном приложении.</p>
+      <p>Скоро в RuStore. Ссылка на скачивание появится после публикации приложения.</p>
+      <p>До публикации вы можете пользоваться доступными сервисами через сайт.</p>
+    </section>
     <section className="guest-info-section guest-info-company-note">
       <h2>О платформе</h2>
       <p>TrakSOS помогает владельцам грузового транспорта, водителям и профессиональным исполнителям взаимодействовать в единой системе. Для просмотра условий заказа, комиссий и работы сервисов необходим вход в личный кабинет.</p>
