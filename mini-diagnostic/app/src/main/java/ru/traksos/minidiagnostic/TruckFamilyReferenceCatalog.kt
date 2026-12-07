@@ -1040,7 +1040,7 @@ object TruckFamilyReferenceCatalog {
             "M038",TruckReferenceType.POWERTRAIN_FAMILY,"Руководство 4P10 07.2011, группа 22B; вариант без DUONIC.","https://www.scribd.com/document/932565911/FUSO-4P10"),
         TruckFamilyReference("fuso-canter-bosch-cp33","Mitsubishi Fuso",setOf("Canter"),TruckSystem.ENGINE,
             "Bosch CP3.3 / MPROP",TruckReferenceType.POWERTRAIN_FAMILY,"TWDE0926 11.2009, 4M50T7/T8 EPA04 AU/NZ; не все 4M50.","https://www.scribd.com/document/932564459/FUSO-4M50")
-    ) + RussiaTruckReferencesR6.entries + RussiaTruckReferencesR7.entries + RussiaTruckReferencesR8.entries + RussiaTruckReferencesR9.entries
+    ) + RussiaTruckReferencesR6.entries + RussiaTruckReferencesR7.entries + RussiaTruckReferencesR8.entries + RussiaTruckReferencesR9.entries + VolvoCurrentPowertrainReference.entries + VolvoHistoricModelReference.entries + VolvoRegionalModelReference.entries
     fun modelReferences(maker: String, family: String, system: TruckSystem) =
         entries.filter { it.maker==maker && family in it.families && it.system==system }
     fun manufacturerReferences(maker: String, system: TruckSystem) =

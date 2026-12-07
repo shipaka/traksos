@@ -6,6 +6,11 @@ data class TruckReferenceExportRow(val family: String, val format: String, val c
 
 object TruckReferenceExport {
     fun bulletinFormat(family:BulletinFamily):String = when(family) {
+                BulletinFamily.VOLVO_FH4_2014_AUTOCOM_EMS,
+                BulletinFamily.VOLVO_FH4_2014_AUTOCOM_VMCU,
+                BulletinFamily.VOLVO_FH4_2014_AUTOCOM_CIOM,
+                BulletinFamily.VOLVO_FH4_2014_AUTOCOM_RCIOM,
+                BulletinFamily.VOLVO_FH4_2014_AUTOCOM_TGW,
                 BulletinFamily.DAF_XF105_AUTOCOM_ENGINE,
                 BulletinFamily.DAF_XF105_AUTOCOM_EBS,
                 BulletinFamily.DAF_XF105_AUTOCOM_CDS3,
@@ -63,7 +68,16 @@ object TruckReferenceExport {
                 BulletinFamily.FUSO_4P10_2011_DISPLAY,
                 BulletinFamily.MAN_FFR_DISPLAY_TYPE -> "manufacturer_display_code"
                 BulletinFamily.WABCO_ABS_C_TP94157_NA,
+                BulletinFamily.VOLVO_D16A_EDC_SAMPLE,
+                BulletinFamily.VOLVO_D12A_BLINK_SECONDARY,
+                BulletinFamily.VOLVO_TD_EDC_SECONDARY,
+                BulletinFamily.VOLVO_TD122FS_EDC_SECONDARY,
                 BulletinFamily.IVECO_EDC_BLINK_MS62_REFERENCE -> "blink"
+                BulletinFamily.VOLVO_FH16_2010_OPUS_ENGINE,
+                BulletinFamily.VOLVO_FH16_2010_OPUS_INSTRUMENT,
+                BulletinFamily.VOLVO_FH16_2010_OPUS_TRANSMISSION,
+                BulletinFamily.VOLVO_FH16_2010_OPUS_LIGHTING,
+                BulletinFamily.VOLVO_FH16_2010_OPUS_VECU,
                 BulletinFamily.RENAULT_PREMIUM_DXI11_2009_ENGINE_OBS,
                 BulletinFamily.RENAULT_PREMIUM_2009_EBS_BASIC_OBS,
                 BulletinFamily.RENAULT_PREMIUM_2009_AIR_DRYER_OBS -> "observed_report_mid_code"

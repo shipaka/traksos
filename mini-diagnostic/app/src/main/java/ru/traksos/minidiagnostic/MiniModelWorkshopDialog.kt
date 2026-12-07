@@ -27,6 +27,9 @@ internal fun MiniModelWorkshopDialog(kind:VehicleKind,maker:String?,model:String
     var query by remember{mutableStateOf("")}
     var onlyLinked by remember{mutableStateOf(false)}
     var onlyBrand by remember{mutableStateOf(false)}
+    val volvoBrowsing=kind==VehicleKind.TRUCK&&maker=="Volvo"
+    var volvoOnly by remember(kind,maker){mutableStateOf(volvoBrowsing)}
+    var exactCode by remember(kind,maker,model){mutableStateOf("")}
     var chosen by remember{mutableStateOf<MiniWorkshopFamily?>(null)}
     var selected by remember{mutableStateOf<TruckReferenceExportRow?>(null)}
     var codeQuery by remember{mutableStateOf("")}
@@ -160,7 +163,8 @@ internal fun MiniModelWorkshopDialog(kind:VehicleKind,maker:String?,model:String
             current.rows.firstOrNull()?.let{Text(it.scope)}
             if(maker.equals("Shacman",ignoreCase=true))Text("Для поиска по SPN/FMI или заводскому DTC во всех справочниках используйте поиск в карточке считанной ошибки. Здесь поиск ограничен выбранным справочником.",style=MaterialTheme.typography.bodySmall)
             OutlinedTextField(codeQuery,{codeQuery=it.take(100);page=0},label={Text("Поиск по коду или описанию")},singleLine=true,modifier=Modifier.fillMaxWidth())
-            val rows=remember(current,codeQuery){MiniModelWorkshopIndex.searchRows(current,codeQuery)}
+            val exactEntryQuery=exactCode.takeIf{volvoBrowsing&&it.isNotBlank()}
+            val rows=remember(current,codeQuery,exactEntryQuery){MiniModelWorkshopIndex.openedFamilyRows(current,codeQuery,exactEntryQuery)}
             Text("Найдено: "+rows.size)
             if(rows.isEmpty())MiniEmptyState("Код не найден","Проверьте код или измените поиск.")
             rows.drop(page*15).take(15).forEach{row->
@@ -168,6 +172,7 @@ internal fun MiniModelWorkshopDialog(kind:VehicleKind,maker:String?,model:String
                     Column(Modifier.padding(12.dp)){
                         Text(row.code,style=MaterialTheme.typography.titleSmall)
                         Text(row.description,style=MaterialTheme.typography.bodySmall)
+                        if(exactEntryQuery!=null&&codeQuery==exactEntryQuery)Text(row.scope,style=MaterialTheme.typography.bodySmall)
                     }
                 }
             }
@@ -237,21 +242,39 @@ internal fun MiniModelWorkshopDialog(kind:VehicleKind,maker:String?,model:String
                     Text("Справочники марки и возможных агрегатов: "+brandCandidates.size+". Не подтверждают установленный блок.")
                     Row{Checkbox(onlyBrand,{onlyBrand=it;if(it)onlyLinked=false;resetFamily()});Text("Только кандидаты марки")}
                 }
+                if(volvoBrowsing){
+                    Row{Checkbox(volvoOnly,{volvoOnly=it;resetFamily()});Text("Только справочники Volvo")}
+                    Text("Справочники без модельной ссылки — кандидаты для ручного выбора по маркировке ЭБУ. Дизельные, электрические и региональные версии не взаимозаменяемы.",style=MaterialTheme.typography.bodySmall)
+                    OutlinedTextField(exactCode,{exactCode=it.take(100);familyPage=0},label={Text("Полный код во всех справочниках")},singleLine=true,modifier=Modifier.fillMaxWidth())
+                    if(exactCode.isNotBlank())Text("Поиск точного кода с подтипом; совпадения разных блоков показываются отдельно. Код не подтверждает применимость.",style=MaterialTheme.typography.bodySmall)
+                }
             }else Text("Прицеп: справочник выбирается по маркировке ABS/EBS или вспомогательного блока, а не по марке прицепа.")
             OutlinedTextField(query,{query=it.take(100);familyPage=0},label={Text("Поиск справочника / блока")},singleLine=true,modifier=Modifier.fillMaxWidth())
-            val filtered=remember(families,system,query,onlyLinked,linked,onlyBrand,brandCandidates){
-                families.filter{f->
+            val filtered=remember(families,system,query,onlyLinked,linked,onlyBrand,brandCandidates,volvoBrowsing,volvoOnly,exactCode){
+                val pool=if(volvoBrowsing&&volvoOnly)MiniModelWorkshopIndex.volvoFamilies(families) else families
+                pool.filter{f->
                     (kind==VehicleKind.TRAILER||system==TruckSystem.UNKNOWN||f.system==system)&&
-                    (!onlyLinked||f.key in linked)&&(!onlyBrand||f.key in brandCandidates)&&miniReferenceTitleMatches(f.title,query)
+                    (!onlyLinked||f.key in linked)&&(!onlyBrand||f.key in brandCandidates)&&miniReferenceTitleMatches(f.title,query)&&
+                    (!volvoBrowsing||exactCode.isBlank()||MiniModelWorkshopIndex.exactCodeRows(f,exactCode).isNotEmpty())
                 }.sortedWith(compareByDescending<MiniWorkshopFamily>{it.key in linked}.thenByDescending{it.key in brandCandidates}.thenBy{it.title})
             }
             Text("Справочников: "+filtered.size+" · записей: "+filtered.sumOf{it.rows.size})
-            if(filtered.isEmpty())Text("Нет совпадений. Для поиска всех семейств снимите фильтр модели или системы.")
+            if(filtered.isEmpty())Text(if(volvoBrowsing)"Нет совпадений. Проверьте полный код, снимите фильтр системы, модели или Volvo." else "Нет совпадений. Для поиска всех семейств снимите фильтр модели или системы.")
             filtered.drop(familyPage*12).take(12).forEach{f->
-                OutlinedCard(onClick={chosen=f;selected=null;codeQuery="";page=0},modifier=Modifier.fillMaxWidth()){
+                OutlinedCard(onClick={
+                    chosen=f
+                    val match=if(volvoBrowsing)MiniModelWorkshopIndex.exactCodeRows(f,exactCode).singleOrNull() else null
+                    selected=match;codeQuery=if(volvoBrowsing)exactCode else "";page=0
+                },modifier=Modifier.fillMaxWidth()){
                     Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(4.dp)){
                         Text(f.title,style=MaterialTheme.typography.titleSmall)
                         Text(f.rows.size.toString()+" записей · "+if(f.key in linked)"Есть модельная ссылка" else if(f.key in brandCandidates)"Кандидат марки/агрегата — сверить ЭБУ" else "Отдельный справочник, применимость проверить",style=MaterialTheme.typography.bodySmall)
+                        if(volvoBrowsing&&exactCode.isNotBlank()){
+                            MiniModelWorkshopIndex.exactCodeRows(f,exactCode).forEach{hit->
+                                Text(hit.code+" · "+hit.description,style=MaterialTheme.typography.bodySmall)
+                                Text(hit.scope,style=MaterialTheme.typography.bodySmall)
+                            }
+                        }
                     }
                 }
             }

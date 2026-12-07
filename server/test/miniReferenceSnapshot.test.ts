@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { parseMiniReferenceSnapshot, createMiniReferenceIndex } from '../src/domain/miniReferenceSnapshot.ts';
+import { parseMiniReferenceSnapshot, parseMiniResearchExport, MINI_REFERENCE_MAX_BYTES, MINI_RESEARCH_EXPORT_MAX_BYTES, createMiniReferenceIndex } from '../src/domain/miniReferenceSnapshot.ts';
 
 const row={family:'auxiliary:CARRIER_ADVANCE_REV_D',format:'display_alarm',code:'00068',
   description:'Пример "A" \\ путь\nстрока',source:'https://example.com/ref',scope:'Только пример'};
@@ -98,4 +98,17 @@ test('Mercedes six-digit manufacturer display codes retain exact ECU namespaces 
   for(const code of ['AB12','000AB12','00ab12','00GB12','0xAB12']){
     assert.throws(()=>parseMiniReferenceSnapshot(encode([{...cpc,code}])),/manufacturer display hex code/);
   }
+});
+
+
+test('expanded local research export remains separate from signed package limit',()=>{
+  const v2=encode([{...row,repair}],{schema:2});
+  const padded=Buffer.alloc(MINI_REFERENCE_MAX_BYTES+1,0x20);
+  v2.copy(padded);
+  assert.throws(()=>parseMiniReferenceSnapshot(padded),/payload size/);
+  assert.equal(parseMiniResearchExport(padded).rowCount,1);
+  const v1=encode([row]);
+  padded.fill(0x20);v1.copy(padded);
+  assert.throws(()=>parseMiniResearchExport(padded),/schema 1 payload size/);
+  assert.throws(()=>parseMiniResearchExport(Buffer.alloc(MINI_RESEARCH_EXPORT_MAX_BYTES+1)),/payload size/);
 });
