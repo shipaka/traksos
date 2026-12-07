@@ -3,12 +3,20 @@ package ru.traksos.minidiagnostic
 import org.junit.Test
 
 class KwpReadSessionTest {
-    private val profile = KwpReadProfile(0xF1,0x01,KwpInitMode.FAST,listOf(0x18,0,0xFF,0))
-    private class Port(val reply: ByteArray?,val ready:Boolean=true,val teardown:Boolean=true): KwpReadPort {
+    private val profile = KwpReadProfile(0xF1,0x01,KwpInitMode.FAST,listOf(0x18,0,0xFF,0),0xEF to 0x8F,slowAddress=1)
+    private class Port(val reply: ByteArray?,val ready:Boolean=true,val teardown:Boolean=true,val initEvidence: ((KwpReadProfile)->KwpInitEvidence?)?=null): KwpReadPort {
         var mode: KwpInitMode?=null
         var sent=0
         var closed=0
-        override fun initialize(profile: KwpReadProfile):Boolean { mode=profile.init; return ready }
+        override fun initialize(profile: KwpReadProfile):KwpInitEvidence? {
+            mode=profile.init
+            if(!ready)return null
+            if(initEvidence!=null)return initEvidence.invoke(profile)
+            return if(profile.init==KwpInitMode.FAST)
+                KwpInitEvidence.Fast(KwpPhysicalFrame.encode(1,0xF1,listOf(0x81)),
+                    KwpPhysicalFrame.encode(0xF1,1,listOf(0xC1,0xEF,0x8F)))
+            else KwpInitEvidence.Slow(1,0x55,0xEF,0x8F,0x70,0xFE)
+        }
         override fun exchange(frame:ByteArray,timeoutMs:Long):ByteArray? {
             sent++
             check(timeoutMs==5000L)
@@ -32,6 +40,31 @@ class KwpReadSessionTest {
             check(p.mode==mode && p.sent==1 && p.closed==1)
             check(r.state==KwpReadState.READ_REPLY && r.payload==listOf(0x58,0) && r.closeConfirmed)
         }
+    }
+    @Test fun fastInitRejectsAdapterAckWrongEcuAndUnexpectedKeywords() {
+        val request=KwpPhysicalFrame.encode(1,0xF1,listOf(0x81))
+        val bad=listOf("*1\r".toByteArray(),
+            KwpPhysicalFrame.encode(0xF1,2,listOf(0xC1,0xEF,0x8F)),
+            KwpPhysicalFrame.encode(0xF1,1,listOf(0xC1,0x01,0x02)),
+            KwpPhysicalFrame.encode(0xF1,1,listOf(0xC1,0xEF)))
+        for(response in bad) {
+            val p=Port(null,initEvidence={KwpInitEvidence.Fast(request,response)})
+            val r=KwpReadSession.run(p,profile)
+            check(r.state==KwpReadState.INIT_FAILED && p.sent==0 && p.closed==1)
+        }
+    }
+    @Test fun slowInitRequiresSyncBothComplementsAndProfileKeywords() {
+        val slow=profile.copy(init=KwpInitMode.FIVE_BAUD)
+        val good=KwpInitEvidence.Slow(1,0x55,0xEF,0x8F,0x70,0xFE)
+        check(KwpInitVerifier.matches(slow,good))
+        for(e in listOf(good.copy(sync=0),good.copy(invertedKeySent=0),
+            good.copy(invertedAddressReceived=0),good.copy(key1=0),
+            good.copy(address=2,invertedAddressReceived=0xFD))) {
+            val p=Port(null,initEvidence={e})
+            check(KwpReadSession.run(p,slow).state==KwpReadState.INIT_FAILED && p.sent==0)
+        }
+        check(!KwpInitVerifier.matches(profile,good))
+        check(runCatching{slow.copy(slowAddress=null)}.isFailure)
     }
     @Test fun noReadAfterFailedInitialization() {
         val p=Port(null,false)
