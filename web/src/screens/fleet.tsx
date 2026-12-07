@@ -6,6 +6,7 @@ import { useLoad, useAction, useMe, go, Loading, Field, Back, RubInput } from '.
 import { qrSvg } from '../qr.ts';
 import { Login } from './login.tsx';
 import { VehicleModelPhoto, vehicleReferencePhoto } from '../vehicleVisual.tsx';
+import { FleetMaintenanceDatesPanel, FleetMaintenanceReminderPanel } from './fleetMaintenancePanel.tsx';
 
 const ALLOW: [string, string, string][] = [
   ['repair', 'Вызов мастера', 'электрик, пневматика, автономка, шиномонтаж'],
@@ -113,7 +114,7 @@ export function Fleet() {
           {expandedCar===c.id?'Свернуть данные':'Характеристики, ремонты, запчасти'}
           <span aria-hidden="true">{expandedCar===c.id?'⌃':'›'}</span>
         </button>
-        {expandedCar===c.id&&<FleetVehicleDetails car={c}/>}
+        {expandedCar===c.id&&<FleetVehicleDetails key={`${me?.id}:${c.id}`} car={c}/>}
         <div className="fleet-mobile-actions">
           <button className="btn ghost small" type="button"
             onClick={()=>setQrFor(qrFor===c.id?null:c.id)}>{qrFor===c.id?'Скрыть QR':'QR-наклейка'}</button>
@@ -154,6 +155,10 @@ export function Fleet() {
     <details className="fleet-mobile-settings">
       <summary>Напоминания о страховке <span aria-hidden="true">⌄</span></summary>
       <div className="fleet-mobile-settings-body"><InsuranceReminderSettings/></div>
+    </details>
+    <details className="fleet-mobile-settings">
+      <summary>Сроки ТО и техосмотра <span aria-hidden="true">⌄</span></summary>
+      <div className="fleet-mobile-settings-body"><FleetMaintenanceReminderPanel key={me?.id}/></div>
     </details>
     <details className="fleet-mobile-settings">
       <summary>Документы и ЭДО <span aria-hidden="true">⌄</span></summary>
@@ -205,6 +210,7 @@ function FleetVehicleDetails({ car }: { car:any }) {
       <div><span>Полуприцеп</span><b>{car.trailerPlate||'Не указан'}</b></div>
       <p className="note">Марку, модель и год выбирают в «Моём гараже». Важные технические сведения должны подтверждаться по документам автомобиля.</p>
       <a className="btn ghost small" href="#/garage">Мой гараж · изменить транспорт</a>
+      <FleetMaintenanceDatesPanel vehicleId={car.id}/>
     </div>}
     {tab==='history'&&<div className="fleet-repair-history stack">
       {!history.data?<Loading error={history.error}/>:history.data.items.length===0
