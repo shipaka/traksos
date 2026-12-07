@@ -225,7 +225,7 @@ internal fun MiniSystemTiles(kind:VehicleKind,maker:String?,enabled:Boolean,onSe
                 MiniTileScene(miniSystemLabel(system),Modifier.size(48.dp))
                 Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)){
                     Text(system.title,style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.SemiBold)
-                    Text(MiniOemBlockLabels.hint(maker,system),style=MaterialTheme.typography.bodySmall,
+                    Text(MiniOemBlockLabels.hint(maker,system).orEmpty(),style=MaterialTheme.typography.bodySmall,
                         color=MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 Text("›",color=MaterialTheme.colorScheme.primary)
