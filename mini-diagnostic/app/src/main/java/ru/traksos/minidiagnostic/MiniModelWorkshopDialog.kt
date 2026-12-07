@@ -275,6 +275,7 @@ internal fun MiniModelWorkshopDialog(kind:VehicleKind,maker:String?,model:String
                     MercedesLegacyElectricalBrowseContent(maker, system)
                     MercedesEngineWorkshopContent(maker, system)
                     MercedesAirAftertreatmentContent(maker, system)
+                    MercedesTransmissionWorkshopContent(maker, system)
                 }
                 if(maker=="МАЗ"&&model!=null&&system!=TruckSystem.UNKNOWN){
                     MazCandidateLookupContent(maker,model,system)
