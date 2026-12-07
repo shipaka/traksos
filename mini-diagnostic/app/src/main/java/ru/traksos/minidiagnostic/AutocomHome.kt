@@ -300,6 +300,7 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
                 r.identity.failure?.let{lines.add("Идентификация: " + it)}
                 r.transportFailure?.let{lines.add("Транспорт: " + it)}
                 ref?.failure?.let{lines.add("Сеанс: " + it)}
+                if (ref != null) lines.addAll(Iveco30RouteEvidence.failureLines(ref, entry.route))
                 for(read in if(includeStored) listOf(CdpEmissionRead.DM1,CdpEmissionRead.DM2) else listOf(CdpEmissionRead.DM1)) {
                     lines.add(if(read==CdpEmissionRead.DM1) "Активные ошибки (DM1)" else "Ранее активные ошибки (DM2)")
                     when(val reply = ref?.results?.get(read)) {
