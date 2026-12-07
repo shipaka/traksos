@@ -1,0 +1,3444 @@
+{
+  "schema": "research-pointer-index-v1",
+  "status": "research_only_not_importable",
+  "publish": false,
+  "project": "Mini Diagnostic / canonical TechBase #394",
+  "base": "1be43d8b522fb0683e889c0bfbd2a2ca69c51bc9",
+  "source": {
+    "id": "denso-00400056E",
+    "issuer": "DENSO",
+    "edition": "2004-02",
+    "document": "00400056E",
+    "url": "https://manuals-free.com/uploads/files/2021-04/1618908127_isuzu-4hk1-6hk1-type-engine.pdf",
+    "printed_pages": [
+      31,
+      32,
+      33,
+      34,
+      35,
+      36
+    ],
+    "visually_checked": true,
+    "rights": "unverified; no reproduced descriptions or diagrams; code/page fact pointers only"
+  },
+  "scopes": [
+    {
+      "engine": "4HK1",
+      "vehicle_family": "ELF per introduction",
+      "pump_family": "HP3/HP4 system family; exact part unverified"
+    },
+    {
+      "engine": "6HK1",
+      "vehicle_family": "GM 560 per introduction; Russian fitment not established",
+      "pump_family": "HP3/HP4 system family; exact part unverified"
+    }
+  ],
+  "limitations": [
+    "Not a verified vehicle-year, ECU part number or diagnostic protocol map.",
+    "No universal decoding, no fault thresholds, no live TX, no importer changes.",
+    "Compare with merged #584 2011 N-Series and #636 archive; cross-pack canonical dedup and licensing pending.",
+    "Cards are original general first-check suggestions, not source procedures, and require matching ECU before use."
+  ],
+  "counts": {
+    "scoped_pointers": 161,
+    "literal_codes": 123,
+    "by_engine": {
+      "4HK1": 75,
+      "6HK1": 86
+    },
+    "held": 33,
+    "editorial_triage_cards": 19
+  },
+  "records": [
+    {
+      "id": "isuzu:00400056E:4HK1:P0643",
+      "engine": "4HK1",
+      "code": "P0643",
+      "printed_pages": [
+        31
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "reference"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:4HK1:P0642",
+      "engine": "4HK1",
+      "code": "P0642",
+      "printed_pages": [
+        31
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "reference"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:4HK1:P0653",
+      "engine": "4HK1",
+      "code": "P0653",
+      "printed_pages": [
+        31
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "reference"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:4HK1:P0652",
+      "engine": "4HK1",
+      "code": "P0652",
+      "printed_pages": [
+        31
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "reference"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:4HK1:P0699",
+      "engine": "4HK1",
+      "code": "P0699",
+      "printed_pages": [
+        31
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "reference"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:4HK1:P0698",
+      "engine": "4HK1",
+      "code": "P0698",
+      "printed_pages": [
+        31
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "reference"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:4HK1:P0118",
+      "engine": "4HK1",
+      "code": "P0118",
+      "printed_pages": [
+        31
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "temperature"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:4HK1:P0117",
+      "engine": "4HK1",
+      "code": "P0117",
+      "printed_pages": [
+        31
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "temperature"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:4HK1:P0113",
+      "engine": "4HK1",
+      "code": "P0113",
+      "printed_pages": [
+        31
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "hold_for_disambiguation",
+      "triage_ids": [
+        "temperature"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:4HK1:P0112",
+      "engine": "4HK1",
+      "code": "P0112",
+      "printed_pages": [
+        31
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "hold_for_disambiguation",
+      "triage_ids": [
+        "temperature"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:4HK1:P0183",
+      "engine": "4HK1",
+      "code": "P0183",
+      "printed_pages": [
+        31
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "temperature"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:4HK1:P0182",
+      "engine": "4HK1",
+      "code": "P0182",
+      "printed_pages": [
+        31
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "temperature"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:4HK1:P0193",
+      "engine": "4HK1",
+      "code": "P0193",
+      "printed_pages": [
+        31
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "rail_sensor"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:4HK1:P0192",
+      "engine": "4HK1",
+      "code": "P0192",
+      "printed_pages": [
+        31
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "rail_sensor"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:4HK1:P2229",
+      "engine": "4HK1",
+      "code": "P2229",
+      "printed_pages": [
+        31
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "air"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:4HK1:P2228",
+      "engine": "4HK1",
+      "code": "P2228",
+      "printed_pages": [
+        31
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "air"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:4HK1:P0238",
+      "engine": "4HK1",
+      "code": "P0238",
+      "printed_pages": [
+        31
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "air"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:4HK1:P0237",
+      "engine": "4HK1",
+      "code": "P0237",
+      "printed_pages": [
+        31
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "air"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:4HK1:P0563",
+      "engine": "4HK1",
+      "code": "P0563",
+      "printed_pages": [
+        31
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "power"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:4HK1:P0562",
+      "engine": "4HK1",
+      "code": "P0562",
+      "printed_pages": [
+        31
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "power"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:4HK1:P0103",
+      "engine": "4HK1",
+      "code": "P0103",
+      "printed_pages": [
+        31
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "air"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:4HK1:P0102",
+      "engine": "4HK1",
+      "code": "P0102",
+      "printed_pages": [
+        31
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "air"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:4HK1:P1597",
+      "engine": "4HK1",
+      "code": "P1597",
+      "printed_pages": [
+        31
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "pedal"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:4HK1:P1594",
+      "engine": "4HK1",
+      "code": "P1594",
+      "printed_pages": [
+        31
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "pedal"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:4HK1:P1593",
+      "engine": "4HK1",
+      "code": "P1593",
+      "printed_pages": [
+        31
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "pedal"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:4HK1:P0406",
+      "engine": "4HK1",
+      "code": "P0406",
+      "printed_pages": [
+        31
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "egr"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:4HK1:P0405",
+      "engine": "4HK1",
+      "code": "P0405",
+      "printed_pages": [
+        31
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "egr"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:4HK1:P0571",
+      "engine": "4HK1",
+      "code": "P0571",
+      "printed_pages": [
+        31
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "switch"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:4HK1:P0567",
+      "engine": "4HK1",
+      "code": "P0567",
+      "printed_pages": [
+        31
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "switch"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:4HK1:P0568",
+      "engine": "4HK1",
+      "code": "P0568",
+      "printed_pages": [
+        31
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "switch"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:4HK1:P0335",
+      "engine": "4HK1",
+      "code": "P0335",
+      "printed_pages": [
+        31
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "sync"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:4HK1:P0340",
+      "engine": "4HK1",
+      "code": "P0340",
+      "printed_pages": [
+        31
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "sync"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:4HK1:P0092",
+      "engine": "4HK1",
+      "code": "P0092",
+      "printed_pages": [
+        31
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "rail_control"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:4HK1:P0091",
+      "engine": "4HK1",
+      "code": "P0091",
+      "printed_pages": [
+        32
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "rail_control"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:4HK1:P1264",
+      "engine": "4HK1",
+      "code": "P1264",
+      "printed_pages": [
+        32
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "injector"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:4HK1:P1263",
+      "engine": "4HK1",
+      "code": "P1263",
+      "printed_pages": [
+        32
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "injector"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:4HK1:P2152",
+      "engine": "4HK1",
+      "code": "P2152",
+      "printed_pages": [
+        32
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "injector"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:4HK1:P1266",
+      "engine": "4HK1",
+      "code": "P1266",
+      "printed_pages": [
+        32
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "injector"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:4HK1:P1265",
+      "engine": "4HK1",
+      "code": "P1265",
+      "printed_pages": [
+        32
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "injector"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:4HK1:P2155",
+      "engine": "4HK1",
+      "code": "P2155",
+      "printed_pages": [
+        32
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "injector"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:4HK1:P0201",
+      "engine": "4HK1",
+      "code": "P0201",
+      "printed_pages": [
+        32
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "injector"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:4HK1:P0202",
+      "engine": "4HK1",
+      "code": "P0202",
+      "printed_pages": [
+        32
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "hold_for_disambiguation",
+      "triage_ids": [
+        "injector"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:4HK1:P0203",
+      "engine": "4HK1",
+      "code": "P0203",
+      "printed_pages": [
+        32
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "hold_for_disambiguation",
+      "triage_ids": [
+        "injector"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:4HK1:P0204",
+      "engine": "4HK1",
+      "code": "P0204",
+      "printed_pages": [
+        32
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "hold_for_disambiguation",
+      "triage_ids": [
+        "injector"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:4HK1:P1261",
+      "engine": "4HK1",
+      "code": "P1261",
+      "printed_pages": [
+        32
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "hold_for_disambiguation",
+      "triage_ids": [
+        "injector"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:4HK1:P0088",
+      "engine": "4HK1",
+      "code": "P0088",
+      "printed_pages": [
+        32
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "hold_for_disambiguation",
+      "triage_ids": [
+        "rail_control"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:4HK1:P0382",
+      "engine": "4HK1",
+      "code": "P0382",
+      "printed_pages": [
+        32
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "hold_for_disambiguation",
+      "triage_ids": [
+        "glow"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:4HK1:P1094",
+      "engine": "4HK1",
+      "code": "P1094",
+      "printed_pages": [
+        32
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "rail_control"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:4HK1:P0087",
+      "engine": "4HK1",
+      "code": "P0087",
+      "printed_pages": [
+        32
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "hold_for_disambiguation",
+      "triage_ids": [
+        "rail_control"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:4HK1:P1404",
+      "engine": "4HK1",
+      "code": "P1404",
+      "printed_pages": [
+        32
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "egr"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:4HK1:P0400",
+      "engine": "4HK1",
+      "code": "P0400",
+      "printed_pages": [
+        32
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "egr"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:4HK1:P0500",
+      "engine": "4HK1",
+      "code": "P0500",
+      "printed_pages": [
+        32
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "speed"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:4HK1:P0606",
+      "engine": "4HK1",
+      "code": "P0606",
+      "printed_pages": [
+        32
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "hold_for_disambiguation",
+      "triage_ids": [
+        "ecu"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:4HK1:P0602",
+      "engine": "4HK1",
+      "code": "P0602",
+      "printed_pages": [
+        32,
+        33
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "hold_for_disambiguation",
+      "triage_ids": [
+        "ecu"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:4HK1:P0219",
+      "engine": "4HK1",
+      "code": "P0219",
+      "printed_pages": [
+        32
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "overspeed"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:4HK1:P0512",
+      "engine": "4HK1",
+      "code": "P0512",
+      "printed_pages": [
+        32
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "power"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:4HK1:P0686",
+      "engine": "4HK1",
+      "code": "P0686",
+      "printed_pages": [
+        33
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "power"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:4HK1:P0089",
+      "engine": "4HK1",
+      "code": "P0089",
+      "printed_pages": [
+        33
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "rail_control"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:4HK1:P0299",
+      "engine": "4HK1",
+      "code": "P0299",
+      "printed_pages": [
+        33
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "air"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:4HK1:P0234",
+      "engine": "4HK1",
+      "code": "P0234",
+      "printed_pages": [
+        33
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "air"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:4HK1:P2293",
+      "engine": "4HK1",
+      "code": "P2293",
+      "printed_pages": [
+        33
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "rail_control"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:4HK1:P2294",
+      "engine": "4HK1",
+      "code": "P2294",
+      "printed_pages": [
+        33
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "rail_control"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:4HK1:P1093",
+      "engine": "4HK1",
+      "code": "P1093",
+      "printed_pages": [
+        33
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "rail_control"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:4HK1:P2122",
+      "engine": "4HK1",
+      "code": "P2122",
+      "printed_pages": [
+        33
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "pedal"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:4HK1:P2123",
+      "engine": "4HK1",
+      "code": "P2123",
+      "printed_pages": [
+        33
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "pedal"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:4HK1:P2127",
+      "engine": "4HK1",
+      "code": "P2127",
+      "printed_pages": [
+        33
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "pedal"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:4HK1:P2128",
+      "engine": "4HK1",
+      "code": "P2128",
+      "printed_pages": [
+        33
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "pedal"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:4HK1:P2132",
+      "engine": "4HK1",
+      "code": "P2132",
+      "printed_pages": [
+        33
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "pedal"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:4HK1:P2133",
+      "engine": "4HK1",
+      "code": "P2133",
+      "printed_pages": [
+        33
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "pedal"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:4HK1:P1125",
+      "engine": "4HK1",
+      "code": "P1125",
+      "printed_pages": [
+        33
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "pedal"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:4HK1:P2138",
+      "engine": "4HK1",
+      "code": "P2138",
+      "printed_pages": [
+        33
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "pedal"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:4HK1:P2140",
+      "engine": "4HK1",
+      "code": "P2140",
+      "printed_pages": [
+        33
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "pedal"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:4HK1:P2139",
+      "engine": "4HK1",
+      "code": "P2139",
+      "printed_pages": [
+        33
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "pedal"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:4HK1:U2104",
+      "engine": "4HK1",
+      "code": "U2104",
+      "printed_pages": [
+        33
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "network"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:4HK1:U2106",
+      "engine": "4HK1",
+      "code": "U2106",
+      "printed_pages": [
+        33
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "network"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:6HK1:P0641",
+      "engine": "6HK1",
+      "code": "P0641",
+      "printed_pages": [
+        34
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "hold_for_disambiguation",
+      "triage_ids": [
+        "reference"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:6HK1:P0651",
+      "engine": "6HK1",
+      "code": "P0651",
+      "printed_pages": [
+        34
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "hold_for_disambiguation",
+      "triage_ids": [
+        "reference"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:6HK1:P1646",
+      "engine": "6HK1",
+      "code": "P1646",
+      "printed_pages": [
+        34
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "hold_for_disambiguation",
+      "triage_ids": [
+        "reference"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:6HK1:P0118",
+      "engine": "6HK1",
+      "code": "P0118",
+      "printed_pages": [
+        34
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "temperature"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:6HK1:P0117",
+      "engine": "6HK1",
+      "code": "P0117",
+      "printed_pages": [
+        34
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "temperature"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:6HK1:P0113",
+      "engine": "6HK1",
+      "code": "P0113",
+      "printed_pages": [
+        34
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "temperature"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:6HK1:P0112",
+      "engine": "6HK1",
+      "code": "P0112",
+      "printed_pages": [
+        34
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "temperature"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:6HK1:P0183",
+      "engine": "6HK1",
+      "code": "P0183",
+      "printed_pages": [
+        34
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "temperature"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:6HK1:P0182",
+      "engine": "6HK1",
+      "code": "P0182",
+      "printed_pages": [
+        34
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "temperature"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:6HK1:P0523",
+      "engine": "6HK1",
+      "code": "P0523",
+      "printed_pages": [
+        34
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "oil"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:6HK1:P0522",
+      "engine": "6HK1",
+      "code": "P0522",
+      "printed_pages": [
+        34
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "oil"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:6HK1:P0463",
+      "engine": "6HK1",
+      "code": "P0463",
+      "printed_pages": [
+        34
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "level"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:6HK1:P0462",
+      "engine": "6HK1",
+      "code": "P0462",
+      "printed_pages": [
+        34
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "level"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:6HK1:P1433",
+      "engine": "6HK1",
+      "code": "P1433",
+      "printed_pages": [
+        34
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "level"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:6HK1:P1432",
+      "engine": "6HK1",
+      "code": "P1432",
+      "printed_pages": [
+        34
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "level"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:6HK1:P0193",
+      "engine": "6HK1",
+      "code": "P0193",
+      "printed_pages": [
+        34
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "rail_sensor"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:6HK1:P0192",
+      "engine": "6HK1",
+      "code": "P0192",
+      "printed_pages": [
+        34
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "rail_sensor"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:6HK1:P0190",
+      "engine": "6HK1",
+      "code": "P0190",
+      "printed_pages": [
+        34
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "rail_sensor"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:6HK1:P0108",
+      "engine": "6HK1",
+      "code": "P0108",
+      "printed_pages": [
+        34
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "air"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:6HK1:P0107",
+      "engine": "6HK1",
+      "code": "P0107",
+      "printed_pages": [
+        34
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "air"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:6HK1:P0238",
+      "engine": "6HK1",
+      "code": "P0238",
+      "printed_pages": [
+        34
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "air"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:6HK1:P0237",
+      "engine": "6HK1",
+      "code": "P0237",
+      "printed_pages": [
+        34
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "air"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:6HK1:P0563",
+      "engine": "6HK1",
+      "code": "P0563",
+      "printed_pages": [
+        34
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "power"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:6HK1:P0562",
+      "engine": "6HK1",
+      "code": "P0562",
+      "printed_pages": [
+        34
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "power"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:6HK1:P2003",
+      "engine": "6HK1",
+      "code": "P2003",
+      "printed_pages": [
+        34
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "hold_for_disambiguation",
+      "triage_ids": [
+        "air"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:6HK1:P2004",
+      "engine": "6HK1",
+      "code": "P2004",
+      "printed_pages": [
+        34
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "hold_for_disambiguation",
+      "triage_ids": [
+        "air"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:6HK1:P2005",
+      "engine": "6HK1",
+      "code": "P2005",
+      "printed_pages": [
+        34
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "hold_for_disambiguation",
+      "triage_ids": [
+        "pedal"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:6HK1:P2007",
+      "engine": "6HK1",
+      "code": "P2007",
+      "printed_pages": [
+        34
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "hold_for_disambiguation",
+      "triage_ids": [
+        "vnt"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:6HK1:P2008",
+      "engine": "6HK1",
+      "code": "P2008",
+      "printed_pages": [
+        34
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "hold_for_disambiguation",
+      "triage_ids": [
+        "vnt"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:6HK1:P0704",
+      "engine": "6HK1",
+      "code": "P0704",
+      "printed_pages": [
+        34
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "switch"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:6HK1:P0571",
+      "engine": "6HK1",
+      "code": "P0571",
+      "printed_pages": [
+        34
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "switch"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:6HK1:P0567",
+      "engine": "6HK1",
+      "code": "P0567",
+      "printed_pages": [
+        34
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "switch"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:6HK1:P0568",
+      "engine": "6HK1",
+      "code": "P0568",
+      "printed_pages": [
+        34
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "switch"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:6HK1:P0335",
+      "engine": "6HK1",
+      "code": "P0335",
+      "printed_pages": [
+        34
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "sync"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:6HK1:P0385",
+      "engine": "6HK1",
+      "code": "P0385",
+      "printed_pages": [
+        34
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "hold_for_disambiguation",
+      "triage_ids": [
+        "sync"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:6HK1:P0092",
+      "engine": "6HK1",
+      "code": "P0092",
+      "printed_pages": [
+        35
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "rail_control"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:6HK1:P0091",
+      "engine": "6HK1",
+      "code": "P0091",
+      "printed_pages": [
+        35
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "rail_control"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:6HK1:P1264",
+      "engine": "6HK1",
+      "code": "P1264",
+      "printed_pages": [
+        35
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "injector"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:6HK1:P1263",
+      "engine": "6HK1",
+      "code": "P1263",
+      "printed_pages": [
+        35
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "injector"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:6HK1:P2011",
+      "engine": "6HK1",
+      "code": "P2011",
+      "printed_pages": [
+        35
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "hold_for_disambiguation",
+      "triage_ids": [
+        "injector"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:6HK1:P1266",
+      "engine": "6HK1",
+      "code": "P1266",
+      "printed_pages": [
+        35
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "injector"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:6HK1:P1265",
+      "engine": "6HK1",
+      "code": "P1265",
+      "printed_pages": [
+        35
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "injector"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:6HK1:P2012",
+      "engine": "6HK1",
+      "code": "P2012",
+      "printed_pages": [
+        35
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "hold_for_disambiguation",
+      "triage_ids": [
+        "injector"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:6HK1:P0201",
+      "engine": "6HK1",
+      "code": "P0201",
+      "printed_pages": [
+        35
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "injector"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:6HK1:P0202",
+      "engine": "6HK1",
+      "code": "P0202",
+      "printed_pages": [
+        35
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "hold_for_disambiguation",
+      "triage_ids": [
+        "injector"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:6HK1:P0203",
+      "engine": "6HK1",
+      "code": "P0203",
+      "printed_pages": [
+        35
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "injector"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:6HK1:P0204",
+      "engine": "6HK1",
+      "code": "P0204",
+      "printed_pages": [
+        35
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "hold_for_disambiguation",
+      "triage_ids": [
+        "injector"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:6HK1:P0205",
+      "engine": "6HK1",
+      "code": "P0205",
+      "printed_pages": [
+        35
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "hold_for_disambiguation",
+      "triage_ids": [
+        "injector"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:6HK1:P0206",
+      "engine": "6HK1",
+      "code": "P0206",
+      "printed_pages": [
+        35
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "hold_for_disambiguation",
+      "triage_ids": [
+        "injector"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:6HK1:P1261",
+      "engine": "6HK1",
+      "code": "P1261",
+      "printed_pages": [
+        35
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "hold_for_disambiguation",
+      "triage_ids": [
+        "injector"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:6HK1:P1088",
+      "engine": "6HK1",
+      "code": "P1088",
+      "printed_pages": [
+        35
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "rail_control"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:6HK1:P0382",
+      "engine": "6HK1",
+      "code": "P0382",
+      "printed_pages": [
+        35
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "hold_for_disambiguation",
+      "triage_ids": [
+        "glow"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:6HK1:P0500",
+      "engine": "6HK1",
+      "code": "P0500",
+      "printed_pages": [
+        35
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "speed"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:6HK1:P0087",
+      "engine": "6HK1",
+      "code": "P0087",
+      "printed_pages": [
+        35
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "hold_for_disambiguation",
+      "triage_ids": [
+        "rail_control"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:6HK1:P1087",
+      "engine": "6HK1",
+      "code": "P1087",
+      "printed_pages": [
+        35
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "rail_control"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:6HK1:P2565",
+      "engine": "6HK1",
+      "code": "P2565",
+      "printed_pages": [
+        35
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "vnt"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:6HK1:P2564",
+      "engine": "6HK1",
+      "code": "P2564",
+      "printed_pages": [
+        35
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "vnt"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:6HK1:P2900",
+      "engine": "6HK1",
+      "code": "P2900",
+      "printed_pages": [
+        35
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "vnt"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:6HK1:P2901",
+      "engine": "6HK1",
+      "code": "P2901",
+      "printed_pages": [
+        35
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "egr"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:6HK1:P2902",
+      "engine": "6HK1",
+      "code": "P2902",
+      "printed_pages": [
+        35
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "egr"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:6HK1:P2903",
+      "engine": "6HK1",
+      "code": "P2903",
+      "printed_pages": [
+        36
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "egr"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:6HK1:P0606",
+      "engine": "6HK1",
+      "code": "P0606",
+      "printed_pages": [
+        36
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "hold_for_disambiguation",
+      "triage_ids": [
+        "ecu"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:6HK1:P1621",
+      "engine": "6HK1",
+      "code": "P1621",
+      "printed_pages": [
+        36
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "ecu"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:6HK1:P0219",
+      "engine": "6HK1",
+      "code": "P0219",
+      "printed_pages": [
+        36
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "overspeed"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:6HK1:P0512",
+      "engine": "6HK1",
+      "code": "P0512",
+      "printed_pages": [
+        36
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "power"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:6HK1:P2920",
+      "engine": "6HK1",
+      "code": "P2920",
+      "printed_pages": [
+        36
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "power"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:6HK1:P0088",
+      "engine": "6HK1",
+      "code": "P0088",
+      "printed_pages": [
+        36
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "hold_for_disambiguation",
+      "triage_ids": [
+        "rail_control"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:6HK1:P0234",
+      "engine": "6HK1",
+      "code": "P0234",
+      "printed_pages": [
+        36
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "hold_for_disambiguation",
+      "triage_ids": [
+        "air"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:6HK1:P2921",
+      "engine": "6HK1",
+      "code": "P2921",
+      "printed_pages": [
+        36
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "rail_control"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:6HK1:P2922",
+      "engine": "6HK1",
+      "code": "P2922",
+      "printed_pages": [
+        36
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "rail_control"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:6HK1:P2923",
+      "engine": "6HK1",
+      "code": "P2923",
+      "printed_pages": [
+        36
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "rail_control"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:6HK1:P1277",
+      "engine": "6HK1",
+      "code": "P1277",
+      "printed_pages": [
+        36
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "pedal"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:6HK1:P1278",
+      "engine": "6HK1",
+      "code": "P1278",
+      "printed_pages": [
+        36
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "pedal"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:6HK1:P1282",
+      "engine": "6HK1",
+      "code": "P1282",
+      "printed_pages": [
+        36
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "pedal"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:6HK1:P1283",
+      "engine": "6HK1",
+      "code": "P1283",
+      "printed_pages": [
+        36
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "pedal"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:6HK1:P1287",
+      "engine": "6HK1",
+      "code": "P1287",
+      "printed_pages": [
+        36
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "pedal"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:6HK1:P1288",
+      "engine": "6HK1",
+      "code": "P1288",
+      "printed_pages": [
+        36
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "pedal"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:6HK1:P1125",
+      "engine": "6HK1",
+      "code": "P1125",
+      "printed_pages": [
+        36
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "pedal"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:6HK1:P1271",
+      "engine": "6HK1",
+      "code": "P1271",
+      "printed_pages": [
+        36
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "pedal"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:6HK1:P1272",
+      "engine": "6HK1",
+      "code": "P1272",
+      "printed_pages": [
+        36
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "pedal"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:6HK1:P1273",
+      "engine": "6HK1",
+      "code": "P1273",
+      "printed_pages": [
+        36
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "pedal"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:6HK1:U1300",
+      "engine": "6HK1",
+      "code": "U1300",
+      "printed_pages": [
+        36
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "network"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:6HK1:U1301",
+      "engine": "6HK1",
+      "code": "U1301",
+      "printed_pages": [
+        36
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "network"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:6HK1:U2104",
+      "engine": "6HK1",
+      "code": "U2104",
+      "printed_pages": [
+        36
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "network"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:6HK1:P0461",
+      "engine": "6HK1",
+      "code": "P0461",
+      "printed_pages": [
+        36
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "source_pointer_only",
+      "triage_ids": [
+        "level"
+      ]
+    },
+    {
+      "id": "isuzu:00400056E:6HK1:P0602",
+      "engine": "6HK1",
+      "code": "P0602",
+      "printed_pages": [
+        36
+      ],
+      "publish": false,
+      "source_id": "denso-00400056E",
+      "status": "hold_for_disambiguation",
+      "triage_ids": [
+        "ecu"
+      ]
+    }
+  ],
+  "conflicts": [
+    {
+      "engine": "4HK1",
+      "code": "P0113",
+      "reason": "В таблице несколько температурных контекстов; не выбирать конкретный датчик автоматически."
+    },
+    {
+      "engine": "4HK1",
+      "code": "P0112",
+      "reason": "В таблице несколько температурных контекстов; не выбирать конкретный датчик автоматически."
+    },
+    {
+      "engine": "4HK1",
+      "code": "P0202",
+      "reason": "Нумерация каналов драйвера не совпадает с обычной нумерацией цилиндров; необходима точная схема."
+    },
+    {
+      "engine": "4HK1",
+      "code": "P0203",
+      "reason": "Нумерация каналов драйвера не совпадает с обычной нумерацией цилиндров; необходима точная схема."
+    },
+    {
+      "engine": "4HK1",
+      "code": "P0204",
+      "reason": "Нумерация каналов драйвера не совпадает с обычной нумерацией цилиндров; необходима точная схема."
+    },
+    {
+      "engine": "6HK1",
+      "code": "P0202",
+      "reason": "Нумерация канала и цилиндра различается; требуется подтверждение по конкретной проводке."
+    },
+    {
+      "engine": "6HK1",
+      "code": "P0204",
+      "reason": "Нумерация канала и цилиндра различается; требуется подтверждение по конкретной проводке."
+    },
+    {
+      "engine": "6HK1",
+      "code": "P0205",
+      "reason": "Нумерация канала и цилиндра различается; требуется подтверждение по конкретной проводке."
+    },
+    {
+      "engine": "6HK1",
+      "code": "P0206",
+      "reason": "Нумерация канала и цилиндра различается; требуется подтверждение по конкретной проводке."
+    },
+    {
+      "engine": "4HK1",
+      "code": "P0602",
+      "reason": "Несколько разных условий на двух страницах; нельзя выбрать единственную причину."
+    },
+    {
+      "engine": "6HK1",
+      "code": "P0641",
+      "reason": "Один код объединяет противоположные отклонения; без подстатуса направление неизвестно."
+    },
+    {
+      "engine": "6HK1",
+      "code": "P0651",
+      "reason": "Один код объединяет противоположные отклонения; без подстатуса направление неизвестно."
+    },
+    {
+      "engine": "6HK1",
+      "code": "P1646",
+      "reason": "Один код объединяет противоположные отклонения; без подстатуса направление неизвестно."
+    },
+    {
+      "engine": "6HK1",
+      "code": "P0602",
+      "reason": "Несколько условий идентификации; не предлагать программирование автоматически."
+    },
+    {
+      "engine": "4HK1",
+      "code": "P0087",
+      "reason": "Отдельная ранняя редакция, не переносить позднее общее OBD толкование."
+    },
+    {
+      "engine": "4HK1",
+      "code": "P0088",
+      "reason": "Отдельная ранняя редакция, не переносить позднее общее OBD толкование."
+    },
+    {
+      "engine": "6HK1",
+      "code": "P0087",
+      "reason": "Существенный риск несовпадения с общими OBD описаниями и другими ECU; обязательное подтверждение."
+    },
+    {
+      "engine": "6HK1",
+      "code": "P0088",
+      "reason": "Существенный риск несовпадения с общими OBD описаниями и другими ECU; обязательное подтверждение."
+    },
+    {
+      "engine": "6HK1",
+      "code": "P2011",
+      "reason": "Существенный риск несовпадения с общими OBD описаниями и другими ECU; обязательное подтверждение."
+    },
+    {
+      "engine": "6HK1",
+      "code": "P2012",
+      "reason": "Существенный риск несовпадения с общими OBD описаниями и другими ECU; обязательное подтверждение."
+    },
+    {
+      "engine": "6HK1",
+      "code": "P2003",
+      "reason": "Существенный риск несовпадения с общими OBD описаниями и другими ECU; обязательное подтверждение."
+    },
+    {
+      "engine": "6HK1",
+      "code": "P2004",
+      "reason": "Существенный риск несовпадения с общими OBD описаниями и другими ECU; обязательное подтверждение."
+    },
+    {
+      "engine": "6HK1",
+      "code": "P2005",
+      "reason": "Существенный риск несовпадения с общими OBD описаниями и другими ECU; обязательное подтверждение."
+    },
+    {
+      "engine": "6HK1",
+      "code": "P2007",
+      "reason": "Существенный риск несовпадения с общими OBD описаниями и другими ECU; обязательное подтверждение."
+    },
+    {
+      "engine": "6HK1",
+      "code": "P2008",
+      "reason": "Существенный риск несовпадения с общими OBD описаниями и другими ECU; обязательное подтверждение."
+    },
+    {
+      "engine": "6HK1",
+      "code": "P0385",
+      "reason": "Существенный риск несовпадения с общими OBD описаниями и другими ECU; обязательное подтверждение."
+    },
+    {
+      "engine": "4HK1",
+      "code": "P1261",
+      "reason": "Несколько вариантов условия под одним кодом."
+    },
+    {
+      "engine": "4HK1",
+      "code": "P0382",
+      "reason": "Несколько вариантов условия под одним кодом."
+    },
+    {
+      "engine": "4HK1",
+      "code": "P0606",
+      "reason": "Несколько вариантов условия под одним кодом."
+    },
+    {
+      "engine": "6HK1",
+      "code": "P1261",
+      "reason": "Несколько вариантов условия под одним кодом."
+    },
+    {
+      "engine": "6HK1",
+      "code": "P0382",
+      "reason": "Несколько вариантов условия под одним кодом."
+    },
+    {
+      "engine": "6HK1",
+      "code": "P0606",
+      "reason": "Несколько вариантов условия под одним кодом."
+    },
+    {
+      "engine": "6HK1",
+      "code": "P0234",
+      "reason": "Несколько вариантов условия под одним кодом."
+    }
+  ],
+  "cards": [
+    {
+      "id": "reference",
+      "system": "Опорные цепи питания датчиков",
+      "code_pointers": [
+        {
+          "code": "P0643",
+          "engines": [
+            "4HK1"
+          ]
+        },
+        {
+          "code": "P0642",
+          "engines": [
+            "4HK1"
+          ]
+        },
+        {
+          "code": "P0653",
+          "engines": [
+            "4HK1"
+          ]
+        },
+        {
+          "code": "P0652",
+          "engines": [
+            "4HK1"
+          ]
+        },
+        {
+          "code": "P0699",
+          "engines": [
+            "4HK1"
+          ]
+        },
+        {
+          "code": "P0698",
+          "engines": [
+            "4HK1"
+          ]
+        },
+        {
+          "code": "P0641",
+          "engines": [
+            "6HK1"
+          ]
+        },
+        {
+          "code": "P0651",
+          "engines": [
+            "6HK1"
+          ]
+        },
+        {
+          "code": "P1646",
+          "engines": [
+            "6HK1"
+          ]
+        }
+      ],
+      "first_check_ru": "Сначала сопоставить ошибки нескольких датчиков, осмотреть общие участки жгута, проверить опору и массу только по схеме конкретного ЭБУ. Не подавать внешнее питание на сигнальные выводы.",
+      "editorial": true,
+      "publish": false,
+      "limits": null
+    },
+    {
+      "id": "temperature",
+      "system": "Температурные цепи",
+      "code_pointers": [
+        {
+          "code": "P0118",
+          "engines": [
+            "4HK1",
+            "6HK1"
+          ]
+        },
+        {
+          "code": "P0117",
+          "engines": [
+            "4HK1",
+            "6HK1"
+          ]
+        },
+        {
+          "code": "P0113",
+          "engines": [
+            "4HK1",
+            "6HK1"
+          ]
+        },
+        {
+          "code": "P0112",
+          "engines": [
+            "4HK1",
+            "6HK1"
+          ]
+        },
+        {
+          "code": "P0183",
+          "engines": [
+            "4HK1",
+            "6HK1"
+          ]
+        },
+        {
+          "code": "P0182",
+          "engines": [
+            "4HK1",
+            "6HK1"
+          ]
+        }
+      ],
+      "first_check_ru": "На остывшем двигателе сравнить доступные температуры с окружающей средой; осмотреть контакты и жгут, исключить обрыв и замыкание. Не считать напряжение прямым показанием температуры.",
+      "editorial": true,
+      "publish": false,
+      "limits": null
+    },
+    {
+      "id": "rail_sensor",
+      "system": "Измерение давления топлива",
+      "code_pointers": [
+        {
+          "code": "P0193",
+          "engines": [
+            "4HK1",
+            "6HK1"
+          ]
+        },
+        {
+          "code": "P0192",
+          "engines": [
+            "4HK1",
+            "6HK1"
+          ]
+        },
+        {
+          "code": "P0190",
+          "engines": [
+            "6HK1"
+          ]
+        }
+      ],
+      "first_check_ru": "Сохранить freeze frame, сравнить доступное заданное и фактическое давление. Электрические проверки только по подходящей схеме. Не разъединять трубки Common Rail под давлением.",
+      "editorial": true,
+      "publish": false,
+      "limits": null
+    },
+    {
+      "id": "rail_control",
+      "system": "Регулирование топлива",
+      "code_pointers": [
+        {
+          "code": "P0091",
+          "engines": [
+            "4HK1",
+            "6HK1"
+          ]
+        },
+        {
+          "code": "P0092",
+          "engines": [
+            "4HK1",
+            "6HK1"
+          ]
+        },
+        {
+          "code": "P0087",
+          "engines": [
+            "4HK1",
+            "6HK1"
+          ]
+        },
+        {
+          "code": "P0088",
+          "engines": [
+            "4HK1",
+            "6HK1"
+          ]
+        },
+        {
+          "code": "P0089",
+          "engines": [
+            "4HK1"
+          ]
+        },
+        {
+          "code": "P1087",
+          "engines": [
+            "6HK1"
+          ]
+        },
+        {
+          "code": "P1088",
+          "engines": [
+            "6HK1"
+          ]
+        },
+        {
+          "code": "P1093",
+          "engines": [
+            "4HK1"
+          ]
+        },
+        {
+          "code": "P1094",
+          "engines": [
+            "4HK1"
+          ]
+        },
+        {
+          "code": "P2293",
+          "engines": [
+            "4HK1"
+          ]
+        },
+        {
+          "code": "P2294",
+          "engines": [
+            "4HK1"
+          ]
+        },
+        {
+          "code": "P2921",
+          "engines": [
+            "6HK1"
+          ]
+        },
+        {
+          "code": "P2922",
+          "engines": [
+            "6HK1"
+          ]
+        },
+        {
+          "code": "P2923",
+          "engines": [
+            "6HK1"
+          ]
+        }
+      ],
+      "first_check_ru": "Проверить сервисную историю, фильтр, внешние признаки утечек и доступные параметры. При утечке заглушить двигатель и передать квалифицированному специалисту; не ослаблять магистраль высокого давления.",
+      "editorial": true,
+      "publish": false,
+      "limits": null
+    },
+    {
+      "id": "air",
+      "system": "Воздух и наддув",
+      "code_pointers": [
+        {
+          "code": "P2229",
+          "engines": [
+            "4HK1"
+          ]
+        },
+        {
+          "code": "P2228",
+          "engines": [
+            "4HK1"
+          ]
+        },
+        {
+          "code": "P0108",
+          "engines": [
+            "6HK1"
+          ]
+        },
+        {
+          "code": "P0107",
+          "engines": [
+            "6HK1"
+          ]
+        },
+        {
+          "code": "P0238",
+          "engines": [
+            "4HK1",
+            "6HK1"
+          ]
+        },
+        {
+          "code": "P0237",
+          "engines": [
+            "4HK1",
+            "6HK1"
+          ]
+        },
+        {
+          "code": "P0103",
+          "engines": [
+            "4HK1"
+          ]
+        },
+        {
+          "code": "P0102",
+          "engines": [
+            "4HK1"
+          ]
+        },
+        {
+          "code": "P2003",
+          "engines": [
+            "6HK1"
+          ]
+        },
+        {
+          "code": "P2004",
+          "engines": [
+            "6HK1"
+          ]
+        },
+        {
+          "code": "P0299",
+          "engines": [
+            "4HK1"
+          ]
+        },
+        {
+          "code": "P0234",
+          "engines": [
+            "4HK1",
+            "6HK1"
+          ]
+        }
+      ],
+      "first_check_ru": "Сверить доступные данные давления при заглушенном двигателе; осмотреть воздуховоды, разъёмы и следы повреждений. Сначала подтвердить семантику кода для данной редакции.",
+      "editorial": true,
+      "publish": false,
+      "limits": null
+    },
+    {
+      "id": "vnt",
+      "system": "Управление турбиной",
+      "code_pointers": [
+        {
+          "code": "P2007",
+          "engines": [
+            "6HK1"
+          ]
+        },
+        {
+          "code": "P2008",
+          "engines": [
+            "6HK1"
+          ]
+        },
+        {
+          "code": "P2565",
+          "engines": [
+            "6HK1"
+          ]
+        },
+        {
+          "code": "P2564",
+          "engines": [
+            "6HK1"
+          ]
+        },
+        {
+          "code": "P2900",
+          "engines": [
+            "6HK1"
+          ]
+        }
+      ],
+      "first_check_ru": "Проверить разъём и состояние проводки при остановленном остывшем двигателе. Не двигать исполнительный механизм принудительно; сравнение заданного и фактического положения только по OEM процедуре.",
+      "editorial": true,
+      "publish": false,
+      "limits": null
+    },
+    {
+      "id": "egr",
+      "system": "Система EGR",
+      "code_pointers": [
+        {
+          "code": "P0406",
+          "engines": [
+            "4HK1"
+          ]
+        },
+        {
+          "code": "P0405",
+          "engines": [
+            "4HK1"
+          ]
+        },
+        {
+          "code": "P1404",
+          "engines": [
+            "4HK1"
+          ]
+        },
+        {
+          "code": "P0400",
+          "engines": [
+            "4HK1"
+          ]
+        },
+        {
+          "code": "P2901",
+          "engines": [
+            "6HK1"
+          ]
+        },
+        {
+          "code": "P2902",
+          "engines": [
+            "6HK1"
+          ]
+        },
+        {
+          "code": "P2903",
+          "engines": [
+            "6HK1"
+          ]
+        }
+      ],
+      "first_check_ru": "После остывания осмотреть разъёмы и проводку; сопоставить заданное и фактическое положение, если доступны. Не отключать экологическую систему.",
+      "editorial": true,
+      "publish": false,
+      "limits": null
+    },
+    {
+      "id": "power",
+      "system": "Питание, реле и пуск",
+      "code_pointers": [
+        {
+          "code": "P0563",
+          "engines": [
+            "4HK1",
+            "6HK1"
+          ]
+        },
+        {
+          "code": "P0562",
+          "engines": [
+            "4HK1",
+            "6HK1"
+          ]
+        },
+        {
+          "code": "P0686",
+          "engines": [
+            "4HK1"
+          ]
+        },
+        {
+          "code": "P2920",
+          "engines": [
+            "6HK1"
+          ]
+        },
+        {
+          "code": "P0512",
+          "engines": [
+            "4HK1",
+            "6HK1"
+          ]
+        }
+      ],
+      "first_check_ru": "Проверить аккумуляторы, клеммы, предохранители и массы; номиналы и испытания под нагрузкой выбирать по конкретной машине. Не перемыкать реле.",
+      "editorial": true,
+      "publish": false,
+      "limits": null
+    },
+    {
+      "id": "injector",
+      "system": "Цепи форсунок",
+      "code_pointers": [
+        {
+          "code": "P1264",
+          "engines": [
+            "4HK1",
+            "6HK1"
+          ]
+        },
+        {
+          "code": "P1263",
+          "engines": [
+            "4HK1",
+            "6HK1"
+          ]
+        },
+        {
+          "code": "P2152",
+          "engines": [
+            "4HK1"
+          ]
+        },
+        {
+          "code": "P1266",
+          "engines": [
+            "4HK1",
+            "6HK1"
+          ]
+        },
+        {
+          "code": "P1265",
+          "engines": [
+            "4HK1",
+            "6HK1"
+          ]
+        },
+        {
+          "code": "P2155",
+          "engines": [
+            "4HK1"
+          ]
+        },
+        {
+          "code": "P2011",
+          "engines": [
+            "6HK1"
+          ]
+        },
+        {
+          "code": "P2012",
+          "engines": [
+            "6HK1"
+          ]
+        },
+        {
+          "code": "P0201",
+          "engines": [
+            "4HK1",
+            "6HK1"
+          ]
+        },
+        {
+          "code": "P0202",
+          "engines": [
+            "4HK1",
+            "6HK1"
+          ]
+        },
+        {
+          "code": "P0203",
+          "engines": [
+            "4HK1",
+            "6HK1"
+          ]
+        },
+        {
+          "code": "P0204",
+          "engines": [
+            "4HK1",
+            "6HK1"
+          ]
+        },
+        {
+          "code": "P0205",
+          "engines": [
+            "6HK1"
+          ]
+        },
+        {
+          "code": "P0206",
+          "engines": [
+            "6HK1"
+          ]
+        },
+        {
+          "code": "P1261",
+          "engines": [
+            "4HK1",
+            "6HK1"
+          ]
+        }
+      ],
+      "first_check_ru": "Сохранить код без автоматического выбора цилиндра, установить маркировку ЭБУ и схему. Цепи драйвера могут иметь повышенное напряжение; не проверять лампой и не подавать питание на форсунку.",
+      "editorial": true,
+      "publish": false,
+      "limits": null
+    },
+    {
+      "id": "pedal",
+      "system": "Педаль и дополнительные органы управления",
+      "code_pointers": [
+        {
+          "code": "P2122",
+          "engines": [
+            "4HK1"
+          ]
+        },
+        {
+          "code": "P2123",
+          "engines": [
+            "4HK1"
+          ]
+        },
+        {
+          "code": "P2127",
+          "engines": [
+            "4HK1"
+          ]
+        },
+        {
+          "code": "P2128",
+          "engines": [
+            "4HK1"
+          ]
+        },
+        {
+          "code": "P2132",
+          "engines": [
+            "4HK1"
+          ]
+        },
+        {
+          "code": "P2133",
+          "engines": [
+            "4HK1"
+          ]
+        },
+        {
+          "code": "P1125",
+          "engines": [
+            "4HK1",
+            "6HK1"
+          ]
+        },
+        {
+          "code": "P2138",
+          "engines": [
+            "4HK1"
+          ]
+        },
+        {
+          "code": "P2140",
+          "engines": [
+            "4HK1"
+          ]
+        },
+        {
+          "code": "P2139",
+          "engines": [
+            "4HK1"
+          ]
+        },
+        {
+          "code": "P1277",
+          "engines": [
+            "6HK1"
+          ]
+        },
+        {
+          "code": "P1278",
+          "engines": [
+            "6HK1"
+          ]
+        },
+        {
+          "code": "P1282",
+          "engines": [
+            "6HK1"
+          ]
+        },
+        {
+          "code": "P1283",
+          "engines": [
+            "6HK1"
+          ]
+        },
+        {
+          "code": "P1287",
+          "engines": [
+            "6HK1"
+          ]
+        },
+        {
+          "code": "P1288",
+          "engines": [
+            "6HK1"
+          ]
+        },
+        {
+          "code": "P1271",
+          "engines": [
+            "6HK1"
+          ]
+        },
+        {
+          "code": "P1272",
+          "engines": [
+            "6HK1"
+          ]
+        },
+        {
+          "code": "P1273",
+          "engines": [
+            "6HK1"
+          ]
+        },
+        {
+          "code": "P1597",
+          "engines": [
+            "4HK1"
+          ]
+        },
+        {
+          "code": "P1594",
+          "engines": [
+            "4HK1"
+          ]
+        },
+        {
+          "code": "P1593",
+          "engines": [
+            "4HK1"
+          ]
+        },
+        {
+          "code": "P2005",
+          "engines": [
+            "6HK1"
+          ]
+        }
+      ],
+      "first_check_ru": "На неподвижной машине сравнить доступные каналы педали по OEM условиям, осмотреть разъём. Не калибровать и не менять настройки по одному DTC.",
+      "editorial": true,
+      "publish": false,
+      "limits": null
+    },
+    {
+      "id": "switch",
+      "system": "Сигналы выключателей",
+      "code_pointers": [
+        {
+          "code": "P0571",
+          "engines": [
+            "4HK1",
+            "6HK1"
+          ]
+        },
+        {
+          "code": "P0567",
+          "engines": [
+            "4HK1",
+            "6HK1"
+          ]
+        },
+        {
+          "code": "P0568",
+          "engines": [
+            "4HK1",
+            "6HK1"
+          ]
+        },
+        {
+          "code": "P0704",
+          "engines": [
+            "6HK1"
+          ]
+        }
+      ],
+      "first_check_ru": "На неподвижном автомобиле проверить изменение статуса выключателей сканером, осмотреть крепление и жгут. Не обходить блокировки тормоза или сцепления.",
+      "editorial": true,
+      "publish": false,
+      "limits": null
+    },
+    {
+      "id": "sync",
+      "system": "Синхронизация двигателя",
+      "code_pointers": [
+        {
+          "code": "P0335",
+          "engines": [
+            "4HK1",
+            "6HK1"
+          ]
+        },
+        {
+          "code": "P0340",
+          "engines": [
+            "4HK1"
+          ]
+        },
+        {
+          "code": "P0385",
+          "engines": [
+            "6HK1"
+          ]
+        }
+      ],
+      "first_check_ru": "Сохранить данные прокрутки, проверить доступность оборотов и синхронизации, разъёмы и механическую целостность по OEM. Не измерять сопротивление неизвестного активного датчика.",
+      "editorial": true,
+      "publish": false,
+      "limits": null
+    },
+    {
+      "id": "speed",
+      "system": "Скорость автомобиля",
+      "code_pointers": [
+        {
+          "code": "P0500",
+          "engines": [
+            "4HK1",
+            "6HK1"
+          ]
+        }
+      ],
+      "first_check_ru": "Сопоставить конфигурацию источника скорости и ошибки других блоков. Проверки проводить по схеме машины; не выполнять дорожный тест при неисправных тормозах.",
+      "editorial": true,
+      "publish": false,
+      "limits": null
+    },
+    {
+      "id": "glow",
+      "system": "Предпусковой подогрев",
+      "code_pointers": [
+        {
+          "code": "P0382",
+          "engines": [
+            "4HK1",
+            "6HK1"
+          ]
+        }
+      ],
+      "first_check_ru": "При выключенном зажигании осмотреть разъёмы и силовую цепь. Не перемыкать силовые выводы; использовать номиналы конкретной системы.",
+      "editorial": true,
+      "publish": false,
+      "limits": null
+    },
+    {
+      "id": "ecu",
+      "system": "ЭБУ и конфигурация",
+      "code_pointers": [
+        {
+          "code": "P0602",
+          "engines": [
+            "4HK1",
+            "6HK1"
+          ]
+        },
+        {
+          "code": "P0606",
+          "engines": [
+            "4HK1",
+            "6HK1"
+          ]
+        },
+        {
+          "code": "P1621",
+          "engines": [
+            "6HK1"
+          ]
+        }
+      ],
+      "first_check_ru": "Сохранить идентификаторы блока и параметры питания, проверить массы и историю программирования. Не перепрошивать и не заменять ЭБУ по одному коду.",
+      "editorial": true,
+      "publish": false,
+      "limits": null
+    },
+    {
+      "id": "network",
+      "system": "Сеть",
+      "code_pointers": [
+        {
+          "code": "U2104",
+          "engines": [
+            "4HK1",
+            "6HK1"
+          ]
+        },
+        {
+          "code": "U2106",
+          "engines": [
+            "4HK1"
+          ]
+        },
+        {
+          "code": "U1300",
+          "engines": [
+            "6HK1"
+          ]
+        },
+        {
+          "code": "U1301",
+          "engines": [
+            "6HK1"
+          ]
+        }
+      ],
+      "first_check_ru": "Сохранить список отвечающих блоков и определить фактическую шину по схеме. Не переносить распиновку CAN на Class 2; не подавать напряжение на линии данных.",
+      "editorial": true,
+      "publish": false,
+      "limits": null
+    },
+    {
+      "id": "oil",
+      "system": "Сигнал давления масла",
+      "code_pointers": [
+        {
+          "code": "P0523",
+          "engines": [
+            "6HK1"
+          ]
+        },
+        {
+          "code": "P0522",
+          "engines": [
+            "6HK1"
+          ]
+        }
+      ],
+      "first_check_ru": "При предупреждении о низком давлении остановить двигатель; проверить уровень согласно руководству, затем измерить фактическое давление по OEM процедуре. Не считать код доказательством отказа датчика.",
+      "editorial": true,
+      "publish": false,
+      "limits": null
+    },
+    {
+      "id": "level",
+      "system": "Уровень топлива",
+      "code_pointers": [
+        {
+          "code": "P0463",
+          "engines": [
+            "6HK1"
+          ]
+        },
+        {
+          "code": "P0462",
+          "engines": [
+            "6HK1"
+          ]
+        },
+        {
+          "code": "P1433",
+          "engines": [
+            "6HK1"
+          ]
+        },
+        {
+          "code": "P1432",
+          "engines": [
+            "6HK1"
+          ]
+        },
+        {
+          "code": "P0461",
+          "engines": [
+            "6HK1"
+          ]
+        }
+      ],
+      "first_check_ru": "Проверить конфигурацию одного или двух баков, разъёмы датчиков и правдоподобие показаний. Не вскрывать бак рядом с источниками воспламенения.",
+      "editorial": true,
+      "publish": false,
+      "limits": null
+    },
+    {
+      "id": "overspeed",
+      "system": "Превышение оборотов",
+      "code_pointers": [
+        {
+          "code": "P0219",
+          "engines": [
+            "4HK1",
+            "6HK1"
+          ]
+        }
+      ],
+      "first_check_ru": "Сохранить freeze frame и историю события. Не воспроизводить превышение оборотов; при посторонних звуках или потере давления остановить двигатель.",
+      "editorial": true,
+      "publish": false,
+      "limits": null
+    }
+  ]
+}
