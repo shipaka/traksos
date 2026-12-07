@@ -1,0 +1,1114 @@
+{
+  "schema": "traksos-research-hino-r7",
+  "status": "research_only_not_importable",
+  "as_of": "2026-12-07",
+  "sources": {
+    "S": {
+      "url": "https://en.ppt-online.org/480045",
+      "scope": "HINO 500 Euro 4, electronic suspension level control, presentation attributed to Hino Motors Sales",
+      "evidence": "secondary mirror, slides 13–15; exact ECU identity unresolved"
+    },
+    "D": {
+      "url": "https://www.scribd.com/document/862875510/2017-Conv-Troubleshooting-1-Elec-Eng-Dpf",
+      "scope": "2017 North American conventional chassis, air suspension and dump circuit",
+      "evidence": "HTML text sections 2–53/55"
+    },
+    "N": {
+      "url": "https://www.scribd.com/document/381895309/S7-LXJE03C-1",
+      "scope": "Hino 155/195 J05E, S7-LXJE03C-1, CAN topology pp2–45–48",
+      "evidence": "HTML table and extracted diagram labels; no pinout authority"
+    },
+    "B": {
+      "url": "https://static.nhtsa.gov/odi/tsbs/2023/MC-10235345-0001.pdf",
+      "scope": "TT-23-018 2023-04-03, US L-series MY2022–2024 B6.7 air brakes",
+      "evidence": "PDF page 2 visual"
+    },
+    "H": {
+      "url": "https://www.manualslib.com/manual/1540338/Hino-Series-155.html",
+      "scope": "S7-LXJE03C 4/7 USA / S7-LXJE04C 4/7 Canada, Hino 155h/195h hybrid chapter 3",
+      "evidence": "HTML code table pp26–33; HV safety hold"
+    }
+  },
+  "counts": {
+    "records": 78,
+    "by_source": {
+      "S": 9,
+      "N": 16,
+      "B": 1,
+      "H": 52
+    },
+    "distinct_scope_code": 71,
+    "symptoms": 13,
+    "network_patterns": 4,
+    "networks": 2,
+    "hardware": 2
+  },
+  "records": [
+    {
+      "source": "S",
+      "scope": "500 Euro4 suspension blink",
+      "locator": "slide 15",
+      "code": "2",
+      "description": "Питание блока",
+      "check_group": "power",
+      "publish": false,
+      "evidence": "secondary_candidate"
+    },
+    {
+      "source": "S",
+      "scope": "500 Euro4 suspension blink",
+      "locator": "slide 15",
+      "code": "11",
+      "description": "Питание датчиков уровня",
+      "check_group": "power",
+      "publish": false,
+      "evidence": "secondary_candidate"
+    },
+    {
+      "source": "S",
+      "scope": "500 Euro4 suspension blink",
+      "locator": "slide 15",
+      "code": "6",
+      "description": "Задний левый датчик высоты",
+      "check_group": "level",
+      "publish": false,
+      "evidence": "secondary_candidate"
+    },
+    {
+      "source": "S",
+      "scope": "500 Euro4 suspension blink",
+      "locator": "slide 15",
+      "code": "9",
+      "description": "Задний правый датчик высоты",
+      "check_group": "level",
+      "publish": false,
+      "evidence": "secondary_candidate"
+    },
+    {
+      "source": "S",
+      "scope": "500 Euro4 suspension blink",
+      "locator": "slide 15",
+      "code": "28",
+      "description": "Нарушение поддержания высоты в движении",
+      "check_group": "level",
+      "publish": false,
+      "evidence": "secondary_candidate"
+    },
+    {
+      "source": "S",
+      "scope": "500 Euro4 suspension blink",
+      "locator": "slide 15",
+      "code": "12",
+      "description": "Левая секция удержания уровня",
+      "check_group": "air",
+      "publish": false,
+      "evidence": "secondary_candidate"
+    },
+    {
+      "source": "S",
+      "scope": "500 Euro4 suspension blink",
+      "locator": "slide 15",
+      "code": "13",
+      "description": "Секция подачи/выпуска воздуха",
+      "check_group": "air",
+      "publish": false,
+      "evidence": "secondary_candidate"
+    },
+    {
+      "source": "S",
+      "scope": "500 Euro4 suspension blink",
+      "locator": "slide 15",
+      "code": "14",
+      "description": "Правая секция удержания уровня",
+      "check_group": "air",
+      "publish": false,
+      "evidence": "secondary_candidate"
+    },
+    {
+      "source": "S",
+      "scope": "500 Euro4 suspension blink",
+      "locator": "slide 15",
+      "code": "16",
+      "description": "Неисправность блока регулирования высоты",
+      "check_group": "ecu",
+      "publish": false,
+      "evidence": "secondary_candidate"
+    },
+    {
+      "source": "N",
+      "scope": "J05E engine ECU 250k",
+      "locator": "2–45/46 cases 1–5",
+      "code": "U010A",
+      "description": "Нарушение связи с контроллером VNT",
+      "check_group": "network",
+      "publish": false,
+      "evidence": "topology_context"
+    },
+    {
+      "source": "N",
+      "scope": "J05E engine ECU 250k",
+      "locator": "2–45/46 cases 1–5",
+      "code": "U010C",
+      "description": "Нарушение связи с контроллером EGR",
+      "check_group": "network",
+      "publish": false,
+      "evidence": "topology_context"
+    },
+    {
+      "source": "N",
+      "scope": "J05E engine ECU 250k",
+      "locator": "2–45/46 cases 1–5",
+      "code": "U029E",
+      "description": "Нарушение связи с NOx 2",
+      "check_group": "network",
+      "publish": false,
+      "evidence": "topology_context"
+    },
+    {
+      "source": "N",
+      "scope": "J05E engine ECU 250k",
+      "locator": "2–45/46 cases 1–5",
+      "code": "U029D",
+      "description": "Нарушение связи с NOx 1",
+      "check_group": "network",
+      "publish": false,
+      "evidence": "topology_context"
+    },
+    {
+      "source": "N",
+      "scope": "J05E engine ECU 250k",
+      "locator": "2–45/46 cases 1–5",
+      "code": "U02A2",
+      "description": "Нарушение связи с датчиком DEF",
+      "check_group": "network",
+      "publish": false,
+      "evidence": "topology_context"
+    },
+    {
+      "source": "N",
+      "scope": "J05E engine ECU 250k",
+      "locator": "2–46 cases 6–12",
+      "code": "U0073",
+      "description": "В составе набора кодов общего отказа сети",
+      "check_group": "network",
+      "publish": false,
+      "evidence": "topology_context"
+    },
+    {
+      "source": "N",
+      "scope": "J05E engine ECU 250k",
+      "locator": "2–46 cases 6–12",
+      "code": "U010E",
+      "description": "В составе набора кодов общего отказа сети",
+      "check_group": "network",
+      "publish": false,
+      "evidence": "topology_context"
+    },
+    {
+      "source": "N",
+      "scope": "J05E DCU 250k",
+      "locator": "2–46 cases 3–5",
+      "code": "U029E",
+      "description": "Связь с NOx 2",
+      "check_group": "network",
+      "publish": false,
+      "evidence": "topology_context"
+    },
+    {
+      "source": "N",
+      "scope": "J05E DCU 250k",
+      "locator": "2–46 cases 3–5",
+      "code": "U029D",
+      "description": "Связь с NOx 1",
+      "check_group": "network",
+      "publish": false,
+      "evidence": "topology_context"
+    },
+    {
+      "source": "N",
+      "scope": "J05E DCU 250k",
+      "locator": "2–46 cases 3–5",
+      "code": "U02A2",
+      "description": "Связь с датчиком DEF",
+      "check_group": "network",
+      "publish": false,
+      "evidence": "topology_context"
+    },
+    {
+      "source": "N",
+      "scope": "J05E DCU 250k",
+      "locator": "2–46 cases 6–12",
+      "code": "U0029",
+      "description": "В составе набора кодов отказа общей сети",
+      "check_group": "network",
+      "publish": false,
+      "evidence": "topology_context"
+    },
+    {
+      "source": "N",
+      "scope": "J05E DCU 250k",
+      "locator": "2–46 cases 6–12",
+      "code": "U0100",
+      "description": "В составе набора кодов отказа общей сети",
+      "check_group": "network",
+      "publish": false,
+      "evidence": "topology_context"
+    },
+    {
+      "source": "N",
+      "scope": "J05E engine ECU 500k",
+      "locator": "2–47/48",
+      "code": "U1001",
+      "description": "Нарушение связи с VCU или общий отказ сети",
+      "check_group": "network",
+      "publish": false,
+      "evidence": "topology_context"
+    },
+    {
+      "source": "N",
+      "scope": "J05E engine ECU 500k",
+      "locator": "2–47/48",
+      "code": "U110A",
+      "description": "Нарушение связи с VCU или общий отказ сети",
+      "check_group": "network",
+      "publish": false,
+      "evidence": "topology_context"
+    },
+    {
+      "source": "N",
+      "scope": "J05E engine ECU 500k",
+      "locator": "2–47/48",
+      "code": "U0293",
+      "description": "В составе набора кодов отказа сети",
+      "check_group": "network",
+      "publish": false,
+      "evidence": "topology_context"
+    },
+    {
+      "source": "N",
+      "scope": "J05E DCU 500k",
+      "locator": "2–48",
+      "code": "U0038",
+      "description": "Сопутствует отказу диагностической сети",
+      "check_group": "network",
+      "publish": false,
+      "evidence": "topology_context"
+    },
+    {
+      "source": "B",
+      "scope": "L-series WABCO ABS TT-23-018",
+      "locator": "PDF p.2",
+      "code": "SPN807/FMI13",
+      "description": "Нарушение калибровки клапана передней оси; бюллетень требует сверки наличия TCS/ESC и соответствия установленного жгута комплектации",
+      "check_group": "brake",
+      "publish": false,
+      "evidence": "visual_bulletin_candidate"
+    },
+    {
+      "source": "H",
+      "scope": "155h/195h HV ECU",
+      "locator": "printed 3–22; mirror page=26",
+      "code": "P0500",
+      "description": "Нет сигнала скорости",
+      "subcode": "51",
+      "check_group": "speed",
+      "publish": false,
+      "evidence": "text_candidate"
+    },
+    {
+      "source": "H",
+      "scope": "155h/195h HV ECU",
+      "locator": "printed 3–22; mirror page=26",
+      "code": "P0501",
+      "description": "Недостоверная скорость",
+      "subcode": "5B",
+      "check_group": "speed",
+      "publish": false,
+      "evidence": "text_candidate"
+    },
+    {
+      "source": "H",
+      "scope": "155h/195h HV ECU",
+      "locator": "printed 3–22; mirror page=26",
+      "code": "P0562",
+      "description": "Падение низковольтного питания управления",
+      "subcode": "71",
+      "check_group": "power",
+      "publish": false,
+      "evidence": "text_candidate"
+    },
+    {
+      "source": "H",
+      "scope": "155h/195h HV ECU",
+      "locator": "printed 3–22; mirror page=26",
+      "code": "P0617",
+      "description": "Вход стартера зафиксирован в высоком состоянии",
+      "subcode": "59",
+      "check_group": "power",
+      "publish": false,
+      "evidence": "text_candidate"
+    },
+    {
+      "source": "H",
+      "scope": "155h/195h HV ECU",
+      "locator": "printed 3–22; mirror page=26",
+      "code": "P060B",
+      "description": "Сбой АЦП",
+      "subcode": "B2",
+      "check_group": "ecu",
+      "publish": false,
+      "evidence": "text_candidate"
+    },
+    {
+      "source": "H",
+      "scope": "155h/195h HV ECU",
+      "locator": "printed 3–22; mirror page=26",
+      "code": "P062F",
+      "description": "Ошибка EEPROM",
+      "subcode": "B3",
+      "check_group": "ecu",
+      "publish": false,
+      "evidence": "text_candidate"
+    },
+    {
+      "source": "H",
+      "scope": "155h/195h HV ECU",
+      "locator": "printed 3–22; mirror page=26",
+      "code": "P0810",
+      "description": "Сбой управления сцеплением, запрет idle stop",
+      "subcode": "9C",
+      "check_group": "clutch",
+      "publish": false,
+      "evidence": "text_candidate"
+    },
+    {
+      "source": "H",
+      "scope": "155h/195h HV ECU",
+      "locator": "printed 3–23; mirror page=27",
+      "code": "P0810",
+      "description": "Сбой управления сцеплением, idle stop разрешён",
+      "subcode": "9D",
+      "check_group": "clutch",
+      "publish": false,
+      "evidence": "text_candidate"
+    },
+    {
+      "source": "H",
+      "scope": "155h/195h HV ECU",
+      "locator": "printed 3–23; mirror page=27",
+      "code": "P0A01",
+      "description": "Недостоверная температура жидкости инвертора",
+      "subcode": "7B",
+      "check_group": "hv",
+      "publish": false,
+      "evidence": "text_candidate"
+    },
+    {
+      "source": "H",
+      "scope": "155h/195h HV ECU",
+      "locator": "printed 3–23; mirror page=27",
+      "code": "P0A02",
+      "description": "Низкий сигнал температуры жидкости инвертора",
+      "subcode": "78",
+      "check_group": "hv",
+      "publish": false,
+      "evidence": "text_candidate"
+    },
+    {
+      "source": "H",
+      "scope": "155h/195h HV ECU",
+      "locator": "printed 3–23; mirror page=27",
+      "code": "P0A03",
+      "description": "Высокий сигнал температуры жидкости инвертора",
+      "subcode": "79",
+      "check_group": "hv",
+      "publish": false,
+      "evidence": "text_candidate"
+    },
+    {
+      "source": "H",
+      "scope": "155h/195h HV ECU",
+      "locator": "printed 3–23; mirror page=27",
+      "code": "P0A06",
+      "description": "Низкий сигнал управления насосом охлаждения",
+      "subcode": "7F",
+      "check_group": "hv",
+      "publish": false,
+      "evidence": "text_candidate"
+    },
+    {
+      "source": "H",
+      "scope": "155h/195h HV ECU",
+      "locator": "printed 3–23; mirror page=27",
+      "code": "P0A07",
+      "description": "Высокий сигнал управления насосом охлаждения",
+      "subcode": "7E",
+      "check_group": "hv",
+      "publish": false,
+      "evidence": "text_candidate"
+    },
+    {
+      "source": "H",
+      "scope": "155h/195h HV ECU",
+      "locator": "printed 3–23; mirror page=27",
+      "code": "P0A0F",
+      "description": "Нарушение запуска двигателя гибридной системой",
+      "subcode": "31",
+      "check_group": "hv",
+      "publish": false,
+      "evidence": "text_candidate"
+    },
+    {
+      "source": "H",
+      "scope": "155h/195h HV ECU",
+      "locator": "printed 3–23; mirror page=27",
+      "code": "P0A1D",
+      "description": "Сбой регистра control CAN в HV ECU",
+      "subcode": "12",
+      "check_group": "hv",
+      "publish": false,
+      "evidence": "text_candidate"
+    },
+    {
+      "source": "H",
+      "scope": "155h/195h HV ECU",
+      "locator": "printed 3–24; mirror page=28",
+      "code": "P0A7E",
+      "description": "Перегрев тяговой батареи",
+      "subcode": "48",
+      "check_group": "hv",
+      "publish": false,
+      "evidence": "text_candidate"
+    },
+    {
+      "source": "H",
+      "scope": "155h/195h HV ECU",
+      "locator": "printed 3–24; mirror page=28",
+      "code": "P0A82",
+      "description": "Нарушение работы вентилятора батареи",
+      "subcode": "67",
+      "check_group": "hv",
+      "publish": false,
+      "evidence": "text_candidate"
+    },
+    {
+      "source": "H",
+      "scope": "155h/195h HV ECU",
+      "locator": "printed 3–24; mirror page=28",
+      "code": "P0A84",
+      "description": "Низкий сигнал управления вентилятором батареи",
+      "check_group": "hv",
+      "publish": false,
+      "evidence": "text_candidate"
+    },
+    {
+      "source": "H",
+      "scope": "155h/195h HV ECU",
+      "locator": "printed 3–24; mirror page=28",
+      "code": "P0A85",
+      "description": "Высокий сигнал управления вентилятором батареи",
+      "check_group": "hv",
+      "publish": false,
+      "evidence": "text_candidate"
+    },
+    {
+      "source": "H",
+      "scope": "155h/195h HV ECU",
+      "locator": "printed 3–25; mirror page=29",
+      "code": "P0A90",
+      "description": "Нарушение работы электромотора",
+      "subcode": "2A",
+      "check_group": "hv",
+      "publish": false,
+      "evidence": "text_candidate"
+    },
+    {
+      "source": "H",
+      "scope": "155h/195h HV ECU",
+      "locator": "printed 3–25; mirror page=29",
+      "code": "P0A92",
+      "description": "Нарушение мощности зарядки батареи",
+      "subcode": "29",
+      "check_group": "hv",
+      "publish": false,
+      "evidence": "text_candidate"
+    },
+    {
+      "source": "H",
+      "scope": "155h/195h HV ECU",
+      "locator": "printed 3–25; mirror page=29",
+      "code": "P0A93",
+      "description": "Перегрев жидкости инвертора",
+      "subcode": "7A",
+      "check_group": "hv",
+      "publish": false,
+      "evidence": "text_candidate"
+    },
+    {
+      "source": "H",
+      "scope": "155h/195h HV ECU",
+      "locator": "printed 3–25; mirror page=29",
+      "code": "P0AFD",
+      "description": "Слишком низкая температура батареи",
+      "subcode": "6B",
+      "check_group": "hv",
+      "publish": false,
+      "evidence": "text_candidate"
+    },
+    {
+      "source": "H",
+      "scope": "155h/195h HV ECU",
+      "locator": "printed 3–25; mirror page=29",
+      "code": "P0BCA",
+      "description": "Высокий сигнал оборотов вентилятора батареи",
+      "subcode": "68",
+      "check_group": "hv",
+      "publish": false,
+      "evidence": "text_candidate"
+    },
+    {
+      "source": "H",
+      "scope": "155h/195h HV ECU",
+      "locator": "printed 3–25; mirror page=29",
+      "code": "P0C73",
+      "description": "Нарушение работы насоса охлаждения",
+      "subcode": "80",
+      "check_group": "hv",
+      "publish": false,
+      "evidence": "text_candidate"
+    },
+    {
+      "source": "H",
+      "scope": "155h/195h HV ECU",
+      "locator": "printed 3–25; mirror page=29",
+      "code": "P3000",
+      "description": "Нарушение статуса IG блока батареи",
+      "subcode": "42",
+      "check_group": "hv",
+      "publish": false,
+      "evidence": "text_candidate"
+    },
+    {
+      "source": "H",
+      "scope": "155h/195h HV ECU",
+      "locator": "printed 3–26; mirror page=30",
+      "code": "P3001",
+      "description": "Неисправность системы батареи",
+      "subcode": "43",
+      "check_group": "hv",
+      "publish": false,
+      "evidence": "text_candidate"
+    },
+    {
+      "source": "H",
+      "scope": "155h/195h HV ECU",
+      "locator": "printed 3–26; mirror page=30",
+      "code": "P3001",
+      "description": "Неисправность системы батареи",
+      "subcode": "44",
+      "check_group": "hv",
+      "publish": false,
+      "evidence": "text_candidate"
+    },
+    {
+      "source": "H",
+      "scope": "155h/195h HV ECU",
+      "locator": "printed 3–26; mirror page=30",
+      "code": "P3001",
+      "description": "Обрыв высоковольтного предохранителя",
+      "subcode": "45",
+      "check_group": "hv",
+      "publish": false,
+      "evidence": "text_candidate"
+    },
+    {
+      "source": "H",
+      "scope": "155h/195h HV ECU",
+      "locator": "printed 3–26; mirror page=30",
+      "code": "P3001",
+      "description": "Запрос прекращения разряда",
+      "subcode": "46",
+      "check_group": "hv",
+      "publish": false,
+      "evidence": "text_candidate"
+    },
+    {
+      "source": "H",
+      "scope": "155h/195h HV ECU",
+      "locator": "printed 3–27; mirror page=31",
+      "code": "P3001",
+      "description": "Внешняя перегрузка батареи",
+      "subcode": "4A",
+      "check_group": "hv",
+      "publish": false,
+      "evidence": "text_candidate"
+    },
+    {
+      "source": "H",
+      "scope": "155h/195h HV ECU",
+      "locator": "printed 3–27; mirror page=31",
+      "code": "P3001",
+      "description": "Нарушение измерения напряжения батареи",
+      "subcode": "4B",
+      "check_group": "hv",
+      "publish": false,
+      "evidence": "text_candidate"
+    },
+    {
+      "source": "H",
+      "scope": "155h/195h HV ECU",
+      "locator": "printed 3–27; mirror page=31",
+      "code": "P3001",
+      "description": "Запрос прекращения зарядки",
+      "subcode": "4C",
+      "check_group": "hv",
+      "publish": false,
+      "evidence": "text_candidate"
+    },
+    {
+      "source": "H",
+      "scope": "155h/195h HV ECU",
+      "locator": "printed 3–27; mirror page=31",
+      "code": "P3009",
+      "description": "Нарушение изоляции",
+      "subcode": "49",
+      "check_group": "hv",
+      "publish": false,
+      "evidence": "text_candidate"
+    },
+    {
+      "source": "H",
+      "scope": "155h/195h HV ECU",
+      "locator": "printed 3–27; mirror page=31",
+      "code": "P3128",
+      "description": "Низкий сигнал оборотов вентилятора радиатора HV",
+      "subcode": "7D",
+      "check_group": "hv",
+      "publish": false,
+      "evidence": "text_candidate"
+    },
+    {
+      "source": "H",
+      "scope": "155h/195h HV ECU",
+      "locator": "printed 3–27; mirror page=31",
+      "code": "P3129",
+      "description": "Высокий сигнал оборотов вентилятора радиатора HV",
+      "subcode": "7C",
+      "check_group": "hv",
+      "publish": false,
+      "evidence": "text_candidate"
+    },
+    {
+      "source": "H",
+      "scope": "155h/195h HV ECU",
+      "locator": "printed 3–27; mirror page=31",
+      "code": "P314C",
+      "description": "Низкий сигнал оборотов насоса охлаждения",
+      "check_group": "hv",
+      "publish": false,
+      "evidence": "text_candidate"
+    },
+    {
+      "source": "H",
+      "scope": "155h/195h HV ECU",
+      "locator": "printed 3–28; mirror page=32",
+      "code": "P314D",
+      "description": "Высокий сигнал оборотов насоса охлаждения",
+      "subcode": "81",
+      "check_group": "hv",
+      "publish": false,
+      "evidence": "text_candidate"
+    },
+    {
+      "source": "H",
+      "scope": "155h/195h HV ECU",
+      "locator": "printed 3–28; mirror page=32",
+      "code": "P324B",
+      "description": "Низкий сигнал реле запуска инвертора",
+      "subcode": "62",
+      "check_group": "hv",
+      "publish": false,
+      "evidence": "text_candidate"
+    },
+    {
+      "source": "H",
+      "scope": "155h/195h HV ECU",
+      "locator": "printed 3–28; mirror page=32",
+      "code": "P324C",
+      "description": "Высокий сигнал реле запуска инвертора",
+      "subcode": "61",
+      "check_group": "hv",
+      "publish": false,
+      "evidence": "text_candidate"
+    },
+    {
+      "source": "H",
+      "scope": "155h/195h HV ECU",
+      "locator": "printed 3–28; mirror page=32",
+      "code": "P33B1",
+      "description": "Низкий сигнал реле запуска ЭБУ батареи",
+      "subcode": "64",
+      "check_group": "hv",
+      "publish": false,
+      "evidence": "text_candidate"
+    },
+    {
+      "source": "H",
+      "scope": "155h/195h HV ECU",
+      "locator": "printed 3–28; mirror page=32",
+      "code": "P33B2",
+      "description": "Высокий сигнал реле запуска ЭБУ батареи",
+      "check_group": "hv",
+      "publish": false,
+      "evidence": "text_candidate"
+    },
+    {
+      "source": "H",
+      "scope": "155h/195h HV ECU",
+      "locator": "printed 3–28; mirror page=32",
+      "code": "U0073",
+      "description": "Нарушение сети control CAN HV",
+      "check_group": "network",
+      "publish": false,
+      "evidence": "text_candidate"
+    },
+    {
+      "source": "H",
+      "scope": "155h/195h HV ECU",
+      "locator": "printed 3–28; mirror page=32",
+      "code": "U0074",
+      "description": "Нарушение сети DIAG CAN HV",
+      "check_group": "network",
+      "publish": false,
+      "evidence": "text_candidate"
+    },
+    {
+      "source": "H",
+      "scope": "155h/195h HV ECU",
+      "locator": "printed 3–29; mirror page=33",
+      "code": "U0100",
+      "description": "Нет связи с двигателем",
+      "subcode": "13",
+      "check_group": "network",
+      "publish": false,
+      "evidence": "text_candidate"
+    },
+    {
+      "source": "H",
+      "scope": "155h/195h HV ECU",
+      "locator": "printed 3–29; mirror page=33",
+      "code": "U0101",
+      "description": "Нет связи с КПП",
+      "subcode": "18",
+      "check_group": "network",
+      "publish": false,
+      "evidence": "text_candidate"
+    },
+    {
+      "source": "H",
+      "scope": "155h/195h HV ECU",
+      "locator": "printed 3–29; mirror page=33",
+      "code": "U0110",
+      "description": "Нет связи с инвертором",
+      "subcode": "14",
+      "check_group": "network",
+      "publish": false,
+      "evidence": "text_candidate"
+    },
+    {
+      "source": "H",
+      "scope": "155h/195h HV ECU",
+      "locator": "printed 3–29; mirror page=33",
+      "code": "U0111",
+      "description": "Нет связи с батареей",
+      "subcode": "15",
+      "check_group": "network",
+      "publish": false,
+      "evidence": "text_candidate"
+    },
+    {
+      "source": "H",
+      "scope": "155h/195h HV ECU",
+      "locator": "printed 3–29; mirror page=33",
+      "code": "U0121",
+      "description": "Нет связи с ABS",
+      "subcode": "24",
+      "check_group": "network",
+      "publish": false,
+      "evidence": "text_candidate"
+    },
+    {
+      "source": "H",
+      "scope": "155h/195h HV ECU",
+      "locator": "printed 3–29; mirror page=33",
+      "code": "U0155",
+      "description": "Нет связи с комбинацией приборов",
+      "subcode": "25",
+      "check_group": "network",
+      "publish": false,
+      "evidence": "text_candidate"
+    },
+    {
+      "source": "H",
+      "scope": "155h/195h HV ECU",
+      "locator": "printed 3–29; mirror page=33",
+      "code": "U110A",
+      "description": "Нет связи с VCU",
+      "subcode": "26",
+      "check_group": "network",
+      "publish": false,
+      "evidence": "text_candidate"
+    },
+    {
+      "source": "H",
+      "scope": "155h/195h HV ECU",
+      "locator": "printed 3–29; mirror page=33",
+      "code": "U1136",
+      "description": "Нет связи с блоком сцепления",
+      "subcode": "27",
+      "check_group": "network",
+      "publish": false,
+      "evidence": "text_candidate"
+    }
+  ],
+  "editorial_checks": {
+    "level": "Не находиться под кузовом без механических опор; проверить доступные снаружи тяги датчиков уровня, разъёмы и перекос. Не калибровать наугад.",
+    "air": "При перекосе или потере высоты остановить эксплуатацию; пневмоподвеску и клапаны проверяет специалист на безопасно зафиксированной машине.",
+    "power": "Проверить низковольтное питание и массы по схеме идентифицированного блока; исключить общую просадку.",
+    "ecu": "Сохранить идентификаторы и коды, проверить питание/сеть до замены блока.",
+    "network": "Сравнить коды разных ЭБУ и наличие связи. Разделить сети по схеме автомобиля, не подавать питание на CAN, не использовать догадки о выводах.",
+    "brake": "При нарушении торможения прекратить эксплуатацию. Проверить комплектацию по VIN и штатную проводку у специалиста; не отключать защитные функции.",
+    "hv": "При предупреждении гибридной системы безопасно остановить машину, не вскрывать батарею или инвертор, не касаться высоковольтных кабелей. Диагностика только квалифицированным специалистом.",
+    "clutch": "Сопоставить статус сцепления и сопутствующие ошибки на стоянке; ремонт и калибровка только по конкретному руководству.",
+    "speed": "Сопоставить показания скорости в доступных блоках, проверить связь и сохранённые коды без дорожного теста при опасной неисправности."
+  },
+  "symptoms": [
+    {
+      "source": "D",
+      "id": "s01",
+      "locator": "2–53",
+      "symptom": "Шум подвески",
+      "orientation": "Проверить состояние втулок и креплений амортизатора",
+      "code": null,
+      "publish": false
+    },
+    {
+      "source": "D",
+      "id": "s02",
+      "locator": "2–53",
+      "symptom": "Раскачивание кузова",
+      "orientation": "Проверить амортизаторы, втулки и регулятор высоты",
+      "code": null,
+      "publish": false
+    },
+    {
+      "source": "D",
+      "id": "s03",
+      "locator": "2–53",
+      "symptom": "Вибрация рулевого колеса",
+      "orientation": "Проверить поперечную тягу и её крепления",
+      "code": null,
+      "publish": false
+    },
+    {
+      "source": "D",
+      "id": "s04",
+      "locator": "2–53",
+      "symptom": "Неверная высота",
+      "orientation": "Проверить регулятор уровня",
+      "code": null,
+      "publish": false
+    },
+    {
+      "source": "D",
+      "id": "s05",
+      "locator": "2–55",
+      "symptom": "Не опускается кузов",
+      "orientation": "Проверить клапан сброса и цепь реле/стояночного тормоза",
+      "code": null,
+      "publish": false
+    },
+    {
+      "source": "D",
+      "id": "s06",
+      "locator": "2–55",
+      "symptom": "Не возвращается транспортная высота",
+      "orientation": "Проверить цепь реле сброса",
+      "code": null,
+      "publish": false
+    },
+    {
+      "source": "D",
+      "id": "s07",
+      "locator": "2–55",
+      "symptom": "Не удерживается высота",
+      "orientation": "Проверить герметичность и клапан сброса",
+      "code": null,
+      "publish": false
+    },
+    {
+      "source": "D",
+      "id": "s08",
+      "locator": "2–55",
+      "symptom": "После возврата высота не меняется",
+      "orientation": "Проверить реле сброса",
+      "code": null,
+      "publish": false
+    },
+    {
+      "source": "D",
+      "id": "s09",
+      "locator": "2–55",
+      "symptom": "При включении зажигания сброс отменяется",
+      "orientation": "Проверить цепи ACC/IG и диод 2",
+      "code": null,
+      "publish": false
+    },
+    {
+      "source": "D",
+      "id": "s10",
+      "locator": "2–55",
+      "symptom": "Кнопка сброса не действует",
+      "orientation": "Проверить выключатель и цепи управления клапаном",
+      "code": null,
+      "publish": false
+    },
+    {
+      "source": "D",
+      "id": "s11",
+      "locator": "2–55",
+      "symptom": "Сброс возможен без стояночного тормоза",
+      "orientation": "Опасная неисправность; проверить реле 3/4, не обходить блокировку",
+      "code": null,
+      "publish": false
+    },
+    {
+      "source": "D",
+      "id": "s12",
+      "locator": "2–55",
+      "symptom": "Не горит индикатор на панели",
+      "orientation": "Проверить цепь IG, лампу/панель и датчик низкого давления",
+      "code": null,
+      "publish": false
+    },
+    {
+      "source": "D",
+      "id": "s13",
+      "locator": "2–55",
+      "symptom": "Не горит подсветка выключателя",
+      "orientation": "Проверить цепь IG, лампу и датчик низкого давления",
+      "code": null,
+      "publish": false
+    }
+  ],
+  "network_patterns": [
+    {
+      "scope": "J05E engine ECU 250k",
+      "locator": "2–46",
+      "codes": [
+        "U010A",
+        "U010C",
+        "U029D",
+        "U029E",
+        "U0073",
+        "U010E",
+        "U02A2"
+      ],
+      "note": "Common network fault cases 6–12, not an exact wire determination",
+      "source": "N",
+      "publish": false
+    },
+    {
+      "scope": "J05E DCU 250k",
+      "locator": "2–46",
+      "codes": [
+        "U029D",
+        "U029E",
+        "U0029",
+        "U0100"
+      ],
+      "note": "Common network fault cases 6–12",
+      "source": "N",
+      "publish": false
+    },
+    {
+      "scope": "J05E engine ECU 500k",
+      "locator": "2–48",
+      "codes": [
+        "U1001",
+        "U110A"
+      ],
+      "note": "VCU case 2",
+      "source": "N",
+      "publish": false
+    },
+    {
+      "scope": "J05E engine ECU 500k",
+      "locator": "2–48",
+      "codes": [
+        "U0293",
+        "U1001",
+        "U110A"
+      ],
+      "note": "Cases 4–8, diagnostic communication failure may coexist",
+      "source": "N",
+      "publish": false
+    }
+  ],
+  "networks": [
+    {
+      "source": "N",
+      "locator": "2–45",
+      "bitrate": 250000,
+      "role": "engine peripherals/aftertreatment",
+      "nodes": [
+        "VNT",
+        "EGR",
+        "NOx1",
+        "NOx2",
+        "DEF sensor",
+        "engine ECU",
+        "DCU"
+      ],
+      "publish": false
+    },
+    {
+      "source": "N",
+      "locator": "2–47",
+      "bitrate": 500000,
+      "role": "engine control/diagnostic",
+      "nodes": [
+        "engine ECU",
+        "DCU",
+        "ATM ECU",
+        "VCS ECU",
+        "ABS ECU",
+        "DLC"
+      ],
+      "publish": false
+    }
+  ],
+  "hardware": [
+    {
+      "source": "S",
+      "locator": "slides 13–14",
+      "component": "diagnostic monitor",
+      "part": "S0963-01370",
+      "publish": false
+    },
+    {
+      "source": "S",
+      "locator": "slide 14",
+      "component": "OPT:AIR SUS adapter cable",
+      "part": "S0963-02300",
+      "publish": false
+    }
+  ],
+  "holds": [
+    "All publish=false. Hino 500 Euro4 presentation identifies additive long=5, short=1 blink notation; normal code 1 excluded. Exact ECU/model fitment unresolved; no jumper/clear instruction.",
+    "250k and 500k are distinct CAN networks for this J05E manual, not Autocom routing commands. No pinout or transmission support inferred. Multiple U codes are context, not proof of a wiring defect.",
+    "Existing main has WabcoAbsCReference.kt, WabcoEExactReference.kt, WabcoCdBulletinReference.kt etc.; no new generic WABCO duplication. TT-23-018 strictly VIN/option-specific; do not advise disabling brake connectors.",
+    "HV ECU records separate TC detail where verified; same P3001/P0810 not counted as separate literal DTC. Some TC values intentionally absent; not full hybrid table. No HV service or test procedures, no hybrid support claim.",
+    "Full meter/body controller DTC tables and exact ECAS part number remain missing; symptom cases are not DTCs. Rights, ECU identity, physical validation and CI pending."
+  ]
+}
