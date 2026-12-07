@@ -26,9 +26,9 @@ const bundle=await build({
     Object.defineProperty(navigator,'onLine',{configurable:true,get:()=>window.__airTest.online});
     createRoot(document.getElementById('root')).render(<DriverAir/>);
   `},
-  bundle:true,write:false,platform:'browser',format:'iife',jsx:'automatic',
+  bundle:true,write:false,outfile:'air-foreground.js',platform:'browser',format:'iife',jsx:'automatic',
   plugins:[{name:'air-isolated-api',setup(b){
-    b.onResolve({filter:/./},a=>Object.hasOwn(stubs,a.path)?{path:a.path,namespace:'air-stub'}:undefined);
+    b.onResolve({filter:/./},a=>a.importer.endsWith('/web/src/screens/driverAir.tsx')&&Object.hasOwn(stubs,a.path)?{path:a.path,namespace:'air-stub'}:undefined);
     b.onLoad({filter:/./,namespace:'air-stub'},a=>({contents:stubs[a.path],loader:'tsx'}));
   }}]
 });
@@ -38,7 +38,18 @@ try{
   const errors=[];
   page.on('pageerror',e=>errors.push(e.message));
   await page.setContent('<!doctype html><html lang="ru"><body><div id="root"></div></body></html>');
-  await page.clock.install();
+  // Control the production polling interval without freezing browser render frames.
+  await page.evaluate(()=>{
+    const nativeSet=window.setInterval.bind(window),nativeClear=window.clearInterval.bind(window);
+    const callbacks=new Map();let next=-1;
+    window.__airPolls=callbacks;
+    window.setInterval=(callback,delay,...args)=>{
+      if(delay!==12000||typeof callback!=='function')return nativeSet(callback,delay,...args);
+      const id=next--;callbacks.set(id,()=>callback(...args));return id;
+    };
+    window.clearInterval=id=>{if(callbacks.has(id)){callbacks.delete(id);return;}nativeClear(id);};
+  });
+  const tick=()=>page.evaluate(()=>window.__airPolls.forEach(callback=>callback()));
   await page.addScriptTag({content:bundle.outputFiles[0].text});
   const log=page.getByRole('log',{name:'Сообщения эфира'});
   const composer=page.getByRole('textbox',{name:'Сообщение в эфир'});
@@ -74,7 +85,7 @@ try{
   await waitBottom();
 
   // The bounded feed stays at 21 rows. A new tail must still follow the end.
-  await page.clock.fastForward(12000);
+  await tick();
   await waitCount(2);
   await answer(1,snapshot('tail-b','Новый хвост '+('длинная строка '.repeat(70))));
   await log.getByText(/^Новый хвост/).waitFor();
@@ -84,7 +95,7 @@ try{
   // A reader deliberately scrolled up must not be thrown to the newest row.
   await log.evaluate(el=>{el.scrollTop=0;el.dispatchEvent(new Event('scroll'));});
   assert.ok(await gap()>96,'Fixture must have an independently scrollable log');
-  await page.clock.fastForward(12000);
+  await tick();
   await waitCount(3);
   await answer(2,snapshot('tail-c','Хвост при чтении старых сообщений'));
   await log.getByText('Хвост при чтении старых сообщений',{exact:true}).waitFor();
@@ -92,25 +103,25 @@ try{
 
   // Suspend a pending poll, resume immediately without waiting another 12s,
   // resolve the newer response first, then release the obsolete permissions.
-  await page.clock.fastForward(12000);
+  await tick();
   await waitCount(4);
   await visibility(false);
   await composer.waitFor({state:'hidden'});
-  await page.clock.fastForward(12000);
+  await tick();
   assert.equal(await count(),4,'Hidden tab started a background poll');
   await visibility(true);
   await waitCount(5);
   await answer(4,snapshot('fresh','Свежий снимок',false));
   await log.getByText('Свежий снимок',{exact:true}).waitFor();
   await answer(3,snapshot('obsolete','Устаревший снимок',true));
-  await page.clock.runFor(50);
+  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
   assert.equal(await log.getByText('Устаревший снимок',{exact:true}).count(),0);
   assert.equal(await log.getByText('Свежий снимок',{exact:true}).count(),1);
   assert.equal(await composer.count(),0,'Stale response restored revoked compose permission');
 
   await connectivity(false);
   await page.getByRole('alert').getByText(/Нет связи с сервером/).waitFor();
-  await page.clock.fastForward(12000);
+  await tick();
   assert.equal(await count(),5,'Offline tab started a poll');
   await connectivity(true);
   await waitCount(6);
