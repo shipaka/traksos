@@ -78,8 +78,30 @@ class KwpVehicleRouteReferenceTest {
         check(e.level==KwpVehicleRouteReference.SourceLevel.SECONDARY_CONFLICTING)
         check(r.candidates("Mercedes-Benz","Actros MP3",2010).isEmpty())
     }
+    @Test fun stralisBc2RoutesAreNotGeneralStralis(){
+        val e=r.candidates("Iveco","Stralis BC2",2007)
+        check(e.size==2 && r.candidates("Iveco","Stralis",2007).isEmpty())
+        val round=e.single{it.id=="iveco-stralis-bc2-72021"}
+        check(round.lines.size==9 && round.buses.single().bitrateKbps==250)
+        check(e.single{it.id=="iveco-stralis-bc2-blue"}.lines.isEmpty())
+    }
+    @Test fun new682ThreeConnectorsHaveDistinctAssignments(){
+        val e=r.candidates("Iveco","New 682",2012)
+        check(e.size==3)
+        check(e.single{it.id=="iveco-682-round-72021"}.lines.map{it.pin}==listOf(2,4,14))
+        check(e.single{it.id=="iveco-682-blue-72069"}.lines.single().pin==7)
+        val seven=e.single{it.id=="iveco-682-seven"}
+        check(seven.lines.single().pin==5 && seven.buses.single().pinA=="2" && seven.buses.single().pinB=="3")
+        check(e.all{r.liveProfilesForReference(it.id).isEmpty()})
+    }
+    @Test fun eurocargoPartialDoesNotInferSocketCan(){
+        val e=r.candidates("Iveco","Eurocargo 12–18 т (2008)",2008).single()
+        check(e.lines.single().pin==14 && e.lines.single().endpoint=="Чёрный разъём B:1")
+        check(e.buses.isEmpty() && r.liveProfilesForReference(e.id).isEmpty())
+        check(r.candidates("Iveco","Eurocargo MY2008",2008).isEmpty())
+    }
     @Test fun referenceCountsAndDistinctPins(){
-        check(r.editions.size==21 && r.editions.sumOf{it.lines.size}==46 && r.editions.sumOf{it.buses.size}==16)
+        check(r.editions.size==27 && r.editions.sumOf{it.lines.size}==61 && r.editions.sumOf{it.buses.size}==21)
         check(r.editions.all{it.lines.map{l->l.pin}.distinct().size==it.lines.size})
     }
 }
