@@ -483,6 +483,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     var identityConfirm by remember { mutableStateOf(false) }
     var j1939BenchConfirm by remember { mutableStateOf(false) }
     var j1939PilotConfirm by remember { mutableStateOf(false) }
+    var kwpVehicleSearchOpen by remember { mutableStateOf(false) }
     var confirmedRoutes by remember { mutableStateOf(emptySet<CdpJ1939Route>()) }
     var includeStoredPilot by remember { mutableStateOf(false) }
     var includeParameterPilot by remember { mutableStateOf(false) }
@@ -879,6 +880,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         confirmButton = { TextButton(onClick = { identityConfirm = false; runProbe("identity") }) { Text("Подтверждаю, определить") } },
         dismissButton = { TextButton(onClick = { identityConfirm = false }) { Text("Отмена") } }
     )
+    if (kwpVehicleSearchOpen) KwpVehicleSearchDialog { kwpVehicleSearchOpen=false }
     if (j1939PilotConfirm) AlertDialog(
         onDismissRequest = { j1939PilotConfirm = false },
         title = { MiniConnectionDialogTitle("Автоматический поиск J1939") },
@@ -1062,6 +1064,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                             if(selected?.let{CdpAdapterDiscovery.hint(runCatching{it.name}.getOrNull())!=CdpFamilyHint.UNKNOWN}==true){
                                 Button(onClick={confirmedRoutes=emptySet();includeStoredPilot=false;includeParameterPilot=false;j1939PilotConfirm=true},enabled=!journalExporting&&!parameterRecording&&ownedLink.phase !in listOf(MiniSppPhase.CONNECTING,MiniSppPhase.CONNECTED),modifier=Modifier.fillMaxWidth().heightIn(min=52.dp)){Text("Автоматический поиск J1939")}
                                 Text("Пробное чтение по подтверждённым маршрутам; марка и год не обязательны.",style=MaterialTheme.typography.bodySmall)
+                                OutlinedButton(onClick={kwpVehicleSearchOpen=true},enabled=!journalExporting&&!parameterRecording,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text("Поиск по K-Line · справочно")}
                             }
                             OutlinedButton(onClick={runProbe("link")},enabled=!journalExporting,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){
                                 Text("Подключить адаптер без диагностики")
@@ -1172,6 +1175,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             }
             OutlinedButton(onClick = { listenConfirm = true },
                 enabled = selected != null && settingsEnabled && allowed(), modifier = Modifier.fillMaxWidth()) { Text("Пассивный приём на стенде") }
+            OutlinedButton(onClick = { kwpVehicleSearchOpen=true }, enabled=settingsEnabled, modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text("K-Line · подбор автомобиля и контактов")}
             OutlinedButton(onClick = { benchOpen = true }, enabled = settingsEnabled, modifier = Modifier.fillMaxWidth().heightIn(min=48.dp)) { Text("Разбор записанного обмена Autocom") }
             OutlinedButton(onClick={reconnect=MiniReconnectPolicy();usbProbeOpen=true},enabled=!busy&&!sppOpened&&!journalExporting&&!parameterRecording&&ownedLink.phase !in listOf(MiniSppPhase.CONNECTING,MiniSppPhase.CONNECTED),modifier=Modifier.fillMaxWidth()){Text("Autocom · USB OTG (стенд)")}
             if(lastMode in listOf("identity","metadata","passive","j1939bench","j1939pilot")){
