@@ -27,6 +27,10 @@ internal object KwpVehicleRouteReference {
     const val STRALIS="https://www.passeidireto.com/arquivo/104439206/iveco-stralis-bc-2-circuit-diagrams-1"
     const val NEW682="https://www.scribd.com/document/1040229331/Shop-Manual-IVECO-682"
     const val EUROCARGO2008="https://www.forum-macchine.it/filedata/fetch?id=1086201"
+    const val SCANIA_SOCKET="https://ru.scribd.com/document/794240019"
+    const val VOLVO_NA="https://www.scribd.com/document/373418167/Volvo-J1939-J1708-Datalink-Fault-Tracing"
+    const val MB_GM_2008="https://www.scribd.com/document/958271959/Mercedes-Benz-Actros-2646-electric-manual"
+    const val MB_963="https://de.scribd.com/document/747034461/Truckmanualshub-com-Mercedes-Benz-Actros-Electronic-Systems-Model-963"
     val editions=listOf(
         Edition("mb-mp2-x13","Mercedes-Benz",listOf("Actros MP2"),"X13 · 16 контактов",2002,
             "Учебное руководство MP2 от 14.11.2002, стр. 40. Не переносить на MP3 без схемы.",
@@ -100,9 +104,9 @@ internal object KwpVehicleRouteReference {
             "Вторичный справочник: 4/7 CAN, полярность не приведена. Конфликтует с J1708; требуется заводская схема по шасси.",
             emptyList(),"1 — масса; 8 — плюс 24 В; K-Line не установлена.",
             VOLVO,listOf(Bus(BusKind.CAN,"4","7","CAN · полярность не подтверждена")),SourceLevel.SECONDARY_CONFLICTING),
-        Edition("scania-4-16-secondary","Scania",listOf("D-94","R-94","R-114","R-124","R-164"),"16-pin · исследовательский вариант",2018,
-            "Вторичный справочник перечисляет только эти модели, без годов, отзывов и подтверждённой схемы. Напряжение питания требует отдельной сверки. Не применять к P/R/T или всем 4-series.",
-            listOf(Line(8,"K-Line, блок не уточнён")),"Назначение остальных контактов и напряжение не подтверждены для конкретной машины.",
+        Edition("scania-4-16-secondary","Scania",listOf("D-94","R-94","R-114","R-124","R-164"),"Круглый 16-pin · исследовательский вариант",2018,
+            "Два вторичных справочника согласуются по контакту 8; второй описывает круглый разъём обычно до 2004 г., но с исключениями. Это не заводская привязка модели или года. Не переносить на трапециевидный разъём.",
+            listOf(Line(8,"K-Line двигателя")),"Вторая таблица: 1 — постоянный плюс; 2 — масса; 10 — L-Line двигателя. Напряжение и назначение прочих контактов сверять по шасси.",
             SCANIA,level=SourceLevel.SECONDARY_UNCONFIRMED),
         Edition("iveco-trakker-72021","Iveco",listOf("Trakker"),"72021 · круглый 30-pin",2006,
             "Trakker Euro 4/5, Print 603.93.641, стр. 77, рис. 106. Не переносить на Eurocargo Tector: назначения 12/14/16 отличаются.",
@@ -158,7 +162,24 @@ internal object KwpVehicleRouteReference {
             "Print 603.93.853, апрель 2008, стр. 142, рис. 153. Только связь панели приборов с контактом 14; тип и остальные контакты колодки по этой странице не установлены.",
             listOf(Line(14,"Приборная панель (Cluster)","2994","Чёрный разъём B:1")),
             "На самой панели (не диагностической колодке): синий A:2 CAN-H, A:3 CAN-L, A:18 +15 (8871), A:19 масса (0000), A:20 +30 (8879). Не использовать номера A как пины диагностической колодки.",
-            EUROCARGO2008)
+            EUROCARGO2008),
+        Edition("scania-prt-obd-secondary","Scania",listOf("P","R","T"),"Трапециевидный 16-pin · CAN",2004,
+            "Вторичная таблица разъёмов: ориентировочно с 2004 г. Заводское руководство P/R/T 16:07-01 (2005) подтверждает прямую связь VCI с зелёной CAN, но не номера этих контактов. Проверять конкретное шасси.",
+            emptyList(),"4 — масса кузова; 5 — сигнальная масса; 16 — плюс АКБ по вторичной таблице. K-Line не указана; не переносить с круглого разъёма.",
+            SCANIA_SOCKET,listOf(Bus(BusKind.CAN,"6","14","Диагностическая CAN H/L · вторичная таблица")),SourceLevel.SECONDARY_UNCONFIRMED),
+        Edition("volvo-na-2004-deutsch9","Volvo",listOf("North America — бюллетень 371/44"),"Deutsch-9 · североамериканское исполнение",2004,
+            "Volvo Trucks North America, Service Bulletin 371/44, 12.2004, стр. 9 и 12. Не относится автоматически к европейским FH/FM. Конкретный модельный ряд бюллетенем в таблице не указан.",
+            emptyList(),"A — масса 0Z; B — плюс 402; J — зажигание 196DR; E/H — не подключены. K-Line не указана. При отключённом питании по заводской процедуре между C/D номинально 60 Ом, если обе оконечные нагрузки подключены.",
+            VOLVO_NA,listOf(Bus(BusKind.CAN,"C","D","J1939 H/L · 406C жёлтый / 407C зелёный"),
+                Bus(BusKind.J1708,"F","G","J1708 A/B · 400G/401G"))),
+        Edition("mb-actros-gm-2008-partial","Mercedes-Benz",listOf("Actros MP3","Actros MP2"),"GM A7 → диагностическая колодка · частичная схема",2008,
+            "Manuel Carrossier, октябрь 2008, E17. Таблица контактов GM A7, а не самой колодки. Применимость по VIN проверить. Не считать номер 11 контактом диагностической розетки.",
+            emptyList(),"На GM X13 (15-pin): 11 — диагностический провод серый/чёрный/белый; 12 — масса коричневая; 14 — +15 через F25-A7 10 А; 15 — +30 через F17-A7 10 А. Проверить питание и массу, затем целостность линии по схеме конкретного автомобиля при отключённом питании. Пины самой розетки этим источником не подтверждены.",
+            MB_GM_2008),
+        Edition("mb-actros963-gateway-partial","Mercedes-Benz",listOf("Actros MP4","Actros 963 (2011)","Arocs 964 (2011)"),"X100.16 · CGW A2 · частичная схема",2011,
+            "Electronic systems Actros 963, редакция 09/2011, стр. 477, 549–550. Диагностическая колодка подключает прибор к A2 через CAN 10; расположена справа в ногах пассажира. Схема назначения отдельных пинов не получена.",
+            emptyList(),"K-Line и номера CAN H/L, питания и массы данным разделом не подтверждены. Не переносить X13 старых Actros и не подключаться к внутренним CAN вместо штатной диагностической колодки.",
+            MB_963)
     )
     val makes = (editions.map{it.make}+listOf("Scania","Volvo","Renault","КамАЗ","МАЗ","SHACMAN","HOWO","FAW","Другие")).distinct()
     private val knownModels = mapOf(
