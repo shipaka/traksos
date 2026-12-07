@@ -317,7 +317,12 @@ F4F1E7|КОМ 2: отсутствует обратная связь
             checks+=MercedesPsmHardwareReference.guidance
             if(has("CAN","X1.18","оборотов","скорости","PWM","PPM")) values+=MercedesPsmHardwareReference.measurements
         }
+        val trailerPsm=row.family==old && code in setOf("0370","0371","0372","0375","0376")
+        if(trailerPsm){
+            checks+="Для подтверждённого Actros BM930–934 KontAct 2003: A22 PSM использует CAN 7 прицепа, это не CAN 11 тормозного блока A11. Установить фактическую комплектацию и назначение сети до поиска проводов; не переносить контакты X12 на CAN 7."
+            values+="Доступность A22, ошибки других узлов, сигнал и электрические параметры только по схеме соответствующей комплектации."
+        }
         val links=(MiniRepairOrientation.links(row.source)+MiniRepairMaterial("Truck WIS · схема и нормы по VIN",OEM)+(if(row.family==old)listOf(MiniRepairMaterial("PSM · сводный перечень вариантов",LEGACY),MiniRepairMaterial("DAS 05/2009 · отдельный пятизначный формат","https://www.scribd.com/document/507983688/PSM")) else listOf(MiniRepairMaterial("WIS · индекс электрических схем BM963/964","https://emdi.app/en/series/963/einpas/25/15/1"))+MercedesPsmHardwareReference.materials)).distinctBy{it.url}
-        return MiniRepairReference(row.family.scope+" Самостоятельная диагностическая ориентация, не полная ремонтная карта.",d.substringBefore(":"),checks,values,wiring,links,false)
+        return MiniRepairReference(row.family.scope+" Самостоятельная диагностическая ориентация, не полная ремонтная карта.",d.substringBefore(":"),checks,values,wiring,links+(if(trailerPsm)listOf(MiniRepairMaterial("KontAct 2003 · BM930–934, W00.19-1011-79, стр. 6–7","https://manualmachine.com/mercedes/ags/4535701-service-manual/")) else emptyList()),false)
     }
 }
