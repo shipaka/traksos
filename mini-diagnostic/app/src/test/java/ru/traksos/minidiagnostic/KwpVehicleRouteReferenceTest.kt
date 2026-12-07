@@ -54,8 +54,32 @@ class KwpVehicleRouteReferenceTest {
         check(e.lines.single().pin==8 && r.liveProfilesForReference(e.id).isEmpty())
         check(r.candidates("Scania","R",2008).isEmpty())
     }
+    @Test fun trakkerTwoSocketsDoNotShareKline(){
+        val e=r.candidates("Iveco","Trakker",2007)
+        val round=e.single{it.id=="iveco-trakker-72021"}
+        val blue=e.single{it.id=="iveco-trakker-obd-blue"}
+        check(round.lines.map{it.pin}==listOf(2,4,6,8,10,12,14,16,18))
+        check(round.lines.single{it.pin==12}.name=="VCM")
+        check(blue.lines.isEmpty() && blue.buses.single().pinA=="6")
+        check(round.buses.single().pinA=="21")
+        check(r.candidates("Iveco","Eurocargo MY2008",2008).isEmpty())
+    }
+    @Test fun fotonPolarityConflictAndExactModels(){
+        val e=r.candidates("Foton","Auman EST-M",2022).single()
+        check(e.lines.map{it.pin}==listOf(7,9))
+        check(e.level==KwpVehicleRouteReference.SourceLevel.SECONDARY_CONFLICTING)
+        check(r.liveProfilesForReference(e.id).isEmpty())
+        check(r.candidates("Foton","Auman EST",2022).isEmpty())
+        check(r.candidates("SHACMAN","X3000",2022).isEmpty())
+    }
+    @Test fun mercedesTrainingDoesNotAuthorizeMP3(){
+        val e=r.candidates("Mercedes-Benz","Axor 2",2011).single()
+        check(e.lines.single().pin==7 && e.buses.single().pinB=="14")
+        check(e.level==KwpVehicleRouteReference.SourceLevel.SECONDARY_CONFLICTING)
+        check(r.candidates("Mercedes-Benz","Actros MP3",2010).isEmpty())
+    }
     @Test fun referenceCountsAndDistinctPins(){
-        check(r.editions.size==17 && r.editions.sumOf{it.lines.size}==34 && r.editions.sumOf{it.buses.size}==12)
+        check(r.editions.size==21 && r.editions.sumOf{it.lines.size}==46 && r.editions.sumOf{it.buses.size}==16)
         check(r.editions.all{it.lines.map{l->l.pin}.distinct().size==it.lines.size})
     }
 }
