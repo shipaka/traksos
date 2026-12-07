@@ -13,6 +13,11 @@ export function AccountMenuDetails({children}:{children:ReactNode}) {
     cancel();
     if(menu.current)menu.current.open=false;
   };
+  const hasKeyboardFocus=(current:HTMLDetailsElement)=>{
+    const active=document.activeElement;
+    return active instanceof HTMLElement && current.contains(active) &&
+      active.matches(':focus-visible');
+  };
   useEffect(()=>{
     const outside=(event:PointerEvent)=>{
       if(menu.current?.open && event.target instanceof Node &&
@@ -26,6 +31,7 @@ export function AccountMenuDetails({children}:{children:ReactNode}) {
   },[]);
   return <details ref={menu} className="account-menu"
     onPointerEnter={cancel}
+    onFocus={cancel}
     onPointerLeave={event=>{
       if(event.pointerType!=='mouse' ||
         !window.matchMedia('(hover: hover) and (pointer: fine)').matches ||
@@ -34,7 +40,7 @@ export function AccountMenuDetails({children}:{children:ReactNode}) {
       pending.current=window.setTimeout(()=>{
         pending.current=null;
         const current=menu.current;
-        if(current?.open && !current.matches(':hover'))current.open=false;
+        if(current?.open && !current.matches(':hover') && !hasKeyboardFocus(current))current.open=false;
       },350);
     }}
     onToggle={()=>{if(!menu.current?.open)cancel();}}
