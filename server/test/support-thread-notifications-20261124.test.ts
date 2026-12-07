@@ -107,15 +107,33 @@ test('support UI guard: real topics and 60-minute policy; unread state resets pe
   assert.match(code, /Повторить загрузку тем/);
   assert.match(code, /maxLength=\{2000\}/,
     'UI must match the server 2000-character limit');
-  assert.match(code, /setN\(0\)/,
-    'unread badge must clear immediately when the user identity changes');
+  assert.match(code, /setCount\(\{actor,n:0\}\)/,
+    'unread badge must reset when the user identity changes');
+  assert.match(code, /return count\.actor===actor\?count\.n:0/,
+    'badge must hide a previous actor count before the effect runs');
   assert.match(code, /generation/,
     'a stale previous-account response must not repopulate unread badges');
   assert.match(code, /\[me\?\.id\]/,
     'user-specific lists must follow actual authentication identity');
-  assert.match(code, /sendingRef\.current = true/);
-  assert.match(code, /if \(sendingRef\.current\) return;/,
-    'rapid taps may not create two standalone support tickets');
-  assert.match(code, /if \(r && alive\.current\) location\.replace/,
-    'navigate to real ticket only after persisted server response');
+  // Scope this guard to the new-ticket form, not the unrelated reply composer.
+  const start=code.indexOf('function SupportNewSession(');
+  const end=code.indexOf('export function SupportThread(',start);
+  assert.ok(start>=0 && end>start,'new-ticket session must exist');
+  const form=code.slice(start,end);
+  const admission=form.indexOf('if (sendingRef.current || !sessionToken.current || getToken()!==sessionToken.current) return;');
+  const lock=form.indexOf('sendingRef.current = true;',admission);
+  const request=form.indexOf('const r = await run(',lock);
+  assert.ok(admission>=0 && lock>admission && request>lock,
+    'rapid taps and stale sessions must be rejected before the synchronous lock and network call');
+  assert.doesNotMatch(form.slice(admission,lock),/\bawait\b/,
+    'no asynchronous gap between admission and lock');
+  assert.match(form,/useRef\(getToken\(\)\)/,'bind form to the original authentication session');
+  const responseGuard=form.indexOf('if (!alive.current || getToken()!==sessionToken.current) return;',request);
+  const confirmed=form.indexOf("if(r && typeof r.id==='string' && /^[0-9a-f-]{36}$/.test(r.id)){",responseGuard);
+  const navigate=form.indexOf('location.replace(',confirmed);
+  const unlock=form.indexOf('finally { sendingRef.current = false; }',navigate);
+  assert.ok(responseGuard>request && confirmed>responseGuard && navigate>confirmed && unlock>navigate,
+    'navigate only after a confirmed ticket identifier in the live original session and release lock on all outcomes');
+  assert.equal((form.match(/location\.replace\(/g)??[]).length,1,
+    'no alternate navigation path may bypass confirmed response');
 });

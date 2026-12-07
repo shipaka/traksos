@@ -42,7 +42,7 @@ internal object MiniFullRepairCatalog {
         MercedesEapuWisReference.repair(row)?.let { return it }
         MercedesWis2012Repair.reference(row)?.let { return MercedesEngineComponentReference.supplement(row,it) }
         MercedesLegacyRepair.reference(row)?.let { return MercedesEngineComponentReference.supplement(row,it) }
-        return MiniRepairOrientation.reference(family.title+". "+family.scope,
+        return ShacmanWorkshopRepair.find(row) ?: MiniRepairOrientation.reference(family.title+". "+family.scope,
             row.description.substringBefore(":"),row.description,row.source)
     }
     fun displayForTarget(targetId:String,code:String,component:String,condition:String):MiniRepairReference? {

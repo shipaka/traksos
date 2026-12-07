@@ -20,7 +20,7 @@ object TruckCatalog {
         TruckCandidate("SITRAK", listOf("C7H", "C9H")),
         TruckCandidate("HOWO", listOf("TX", "TH7", "T7H", "MAX", "TX7", "MATE", "NX")),
         TruckCandidate("FAW", listOf("J6", "J7", "J6P", "CA4180", "CA4250", "CA3250", "JH6", "J6M")),
-        TruckCandidate("Shacman", listOf("F3000", "X3000", "X5000", "X6000", "H3000", "M3000", "L3000", "F2000", "X3S")),
+        TruckCandidate("Shacman", listOf("F3000", "X3000", "X5000", "X6000", "H3000", "M3000", "L3000", "F2000", "X3S", "H3000S", "M3000S", "L5000", "X9", "H6000", "M6000", "L6000", "H6000e")),
         TruckCandidate("Dongfeng", listOf("KL", "KC", "GX", "DFL")),
         TruckCandidate("Foton", listOf("Auman", "Auman EST", "Auman D", "Aumark S", "eAUMAN", "eAUMARK", "eMILER", "Atlas", "Auman Galaxy", "Auman Latin America", "Auman R", "Auman ST", "Auman TL", "Auman GTL", "Auman TX", "Auman ETX", "Citytruck 10-16")),
         TruckCandidate("JAC", listOf("K7", "N series", "K3", "X-Series", "SPV", "N45", "N55", "N75", "N90", "N120")),

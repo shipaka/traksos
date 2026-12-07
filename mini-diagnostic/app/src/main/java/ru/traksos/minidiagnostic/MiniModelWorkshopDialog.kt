@@ -11,22 +11,29 @@ internal fun MiniModelWorkshopDialog(kind:VehicleKind,maker:String?,model:String
     val families=remember(kind){MiniModelWorkshopIndex.forKind(kind)}
     val linked=remember(kind,maker,model){if(kind==VehicleKind.TRUCK&&maker!=null&&model!=null)
         MiniModelWorkshopIndex.modelLinked(maker,model,families) else emptySet()}
+    val brandCandidates=remember(kind,maker,families){if(kind==VehicleKind.TRUCK)MiniModelWorkshopIndex.brandCandidates(maker,families) else emptySet()}
     val modelRefs=remember(kind,maker,model){if(kind==VehicleKind.TRUCK&&maker!=null&&model!=null)
         MiniModelCoverageIndex.forTruck(maker,model) else null}
     var system by remember(initialSystem){mutableStateOf(initialSystem)}
     var showParameters by remember{mutableStateOf(false)}
+    var showModelSources by remember(kind,maker,model){mutableStateOf(false)}
+    var serviceManualGroup by remember(maker,model,system){mutableStateOf<String?>(null)}
+    var wp12Engine by remember(maker,model){mutableStateOf<String?>(null)}
+    var wp12DiagramConfirmed by remember(maker,model,wp12Engine){mutableStateOf(false)}
     var showAsam by remember{mutableStateOf(false)}
     var asamQuery by remember{mutableStateOf("")}
     var asamPage by remember{mutableIntStateOf(0)}
     var importParameters by remember{mutableStateOf(false)}
     var query by remember{mutableStateOf("")}
     var onlyLinked by remember{mutableStateOf(false)}
+    var onlyBrand by remember{mutableStateOf(false)}
     var chosen by remember{mutableStateOf<MiniWorkshopFamily?>(null)}
     var selected by remember{mutableStateOf<TruckReferenceExportRow?>(null)}
     var codeQuery by remember{mutableStateOf("")}
     var page by remember{mutableIntStateOf(0)}
     var familyPage by remember{mutableIntStateOf(0)}
     fun resetFamily(){chosen=null;selected=null;codeQuery="";page=0;familyPage=0}
+    fun backToFamilies(){chosen=null;selected=null;codeQuery="";page=0}
     if(importParameters){
         MiniJ1939ParameterDialog{importParameters=false}
         return
@@ -36,7 +43,7 @@ internal fun MiniModelWorkshopDialog(kind:VehicleKind,maker:String?,model:String
     val back:()->Unit={
         when{
             currentRow!=null -> selected=null
-            current!=null -> resetFamily()
+            current!=null -> backToFamilies()
             showAsam -> showAsam=false
             showParameters -> showParameters=false
             else -> onClose()
@@ -64,6 +71,58 @@ internal fun MiniModelWorkshopDialog(kind:VehicleKind,maker:String?,model:String
         }else if(showParameters){
             Text("Система: "+system.title)
             Text("Стандартные параметры из сохранённой J1939-записи. Нормы, наличие на конкретном ЭБУ и связь через Autocom не установлены.")
+            if(kind==VehicleKind.TRUCK&&ShacmanWp12Manual.available(maker,system)){
+                HorizontalDivider()
+                Text("Заводские данные Weichai WP12 E40",style=MaterialTheme.typography.titleMedium)
+                Text("Выберите только двигатель, маркировку которого сверили на машине. Модель грузовика не подтверждает двигатель.")
+                ShacmanWp12Manual.variants.forEach{variant->
+                    Row{
+                        RadioButton(selected=wp12Engine==variant.model,onClick={wp12DiagramConfirmed=false;wp12Engine=variant.model})
+                        Text(variant.model)
+                    }
+                }
+                ShacmanWp12Manual.find(wp12Engine)?.let{variant->
+                    Text(ShacmanWp12Manual.SCOPE)
+                    Text("Мощность: "+variant.powerKw+" кВт · момент: "+variant.torqueNm+" Н·м (стр. 12)")
+                    ShacmanWp12Manual.specs.forEach{fact->
+                        Text(fact.label+" — "+fact.value+" · стр. "+fact.page,style=MaterialTheme.typography.bodySmall)
+                    }
+                    Text("Контакты ЭБУ — только после сверки схемы",style=MaterialTheme.typography.titleSmall)
+                    Text("Не подключать питание к форсункам или выходам ЭБУ. Измерения по заводской процедуре специалистом.")
+                    Row{
+                        Checkbox(wp12DiagramConfirmed,{wp12DiagramConfirmed=it})
+                        Text("Сверены маркировка ЭБУ и схема разъёма A на стр. 41")
+                    }
+                    val circuitFacts=ShacmanWp12Manual.circuitsFor(wp12Engine,wp12DiagramConfirmed)
+                    if(circuitFacts.isEmpty())Text("Контакты скрыты до подтверждения схемы.",style=MaterialTheme.typography.bodySmall)
+                    else circuitFacts.forEach{fact->
+                        Text(fact.label+" — "+fact.value,style=MaterialTheme.typography.bodySmall)
+                    }
+                    Text("Технические параметры: "+ShacmanWp12Manual.pageUrl(11),style=MaterialTheme.typography.bodySmall)
+                    Text("Схема: "+ShacmanWp12Manual.pageUrl(41),style=MaterialTheme.typography.bodySmall)
+                    TextButton(onClick={wp12DiagramConfirmed=false;wp12Engine=null}){Text("Сбросить выбор двигателя")}
+                }
+                HorizontalDivider()
+            }
+            if(kind==VehicleKind.TRUCK){
+                val manualGroups=remember(maker,model,system){ShacmanServiceManualFacts.available(maker,model,system)}
+                if(manualGroups.isNotEmpty()){
+                    HorizontalDivider()
+                    Text("Справочные данные из руководств",style=MaterialTheme.typography.titleMedium)
+                    Text("Открывайте раздел только после сверки агрегата и исполнения.")
+                    manualGroups.forEach{group->
+                        OutlinedButton(onClick={serviceManualGroup=if(serviceManualGroup==group.id)null else group.id},modifier=Modifier.fillMaxWidth()){Text(group.title)}
+                        if(serviceManualGroup==group.id){
+                            Text(group.scope,style=MaterialTheme.typography.bodySmall)
+                            group.facts.forEach{fact->
+                                Text(fact.label+" — "+fact.value)
+                                Text(fact.source,style=MaterialTheme.typography.bodySmall)
+                            }
+                        }
+                    }
+                    HorizontalDivider()
+                }
+            }
             val rows=remember(system){MiniModelWorkshopIndex.parameters(system)}
             Text("Каналы: "+rows.size+" · декодеры записи J1939: "+rows.count{it.signal!=null})
             if(rows.isEmpty())Text("Для этой системы каталог каналов ещё не заполнен.")
@@ -85,6 +144,13 @@ internal fun MiniModelWorkshopDialog(kind:VehicleKind,maker:String?,model:String
             val repair=remember(currentRow){if(key==null)null else MiniRepairSnapshotBridge.forRow(currentRow)}
             if(key==null)Text("Наблюдательная или частичная запись: точный диагноз не установлен.")
             else{
+                if(kind==VehicleKind.TRUCK&&maker.equals("Shacman",ignoreCase=true)){
+                    val notes=ShacmanRepairAudit.notes(currentRow,repair)
+                    if(notes.isNotEmpty()){
+                        Text("Полнота данных",style=MaterialTheme.typography.titleSmall)
+                        notes.forEach{Text(it,style=MaterialTheme.typography.bodySmall)}
+                    }
+                }
                 MiniRepairDetails(repair)
                 MiniDownloadedRepairSupplement(key,repair)
             }
@@ -92,9 +158,11 @@ internal fun MiniModelWorkshopDialog(kind:VehicleKind,maker:String?,model:String
             Text("Записей в справочнике: "+current.rows.size)
             Text("Ручной выбор справочника не подтверждает модель ЭБУ. Сверьте его номер, ПО и редакцию документа.")
             current.rows.firstOrNull()?.let{Text(it.scope)}
+            if(maker.equals("Shacman",ignoreCase=true))Text("Для поиска по SPN/FMI или заводскому DTC во всех справочниках используйте поиск в карточке считанной ошибки. Здесь поиск ограничен выбранным справочником.",style=MaterialTheme.typography.bodySmall)
             OutlinedTextField(codeQuery,{codeQuery=it.take(100);page=0},label={Text("Поиск по коду или описанию")},singleLine=true,modifier=Modifier.fillMaxWidth())
             val rows=remember(current,codeQuery){MiniModelWorkshopIndex.searchRows(current,codeQuery)}
             Text("Найдено: "+rows.size)
+            if(rows.isEmpty())MiniEmptyState("Код не найден","Проверьте код или измените поиск.")
             rows.drop(page*15).take(15).forEach{row->
                 OutlinedCard(onClick={selected=row},modifier=Modifier.fillMaxWidth()){
                     Column(Modifier.padding(12.dp)){
@@ -107,6 +175,10 @@ internal fun MiniModelWorkshopDialog(kind:VehicleKind,maker:String?,model:String
         }else{
             Text("Офлайн-справочник. Подключение к ЭБУ не требуется. Никаких команд или очистки ошибок.")
             if(kind==VehicleKind.TRUCK){
+                TextButton(onClick={showModelSources=!showModelSources},modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){
+                    Text(if(showModelSources)"Скрыть сведения и источники модели" else "Сведения и источники модели")
+                }
+                if(showModelSources){
                 modelRefs?.let{row->
                     Text("Модельные сведения: "+row.blockNames+" блоков · "+row.powertrainNames+" агрегатов · "+linked.size+" связанных справочников")
                     val refs=row.named.filter{system==TruckSystem.UNKNOWN||it.system==system}
@@ -115,6 +187,28 @@ internal fun MiniModelWorkshopDialog(kind:VehicleKind,maker:String?,model:String
                     }
                     if(system==TruckSystem.UNKNOWN||system==TruckSystem.ENGINE){
                         if(row.kamazNamed.isNotEmpty())Text("Дополнительные кандидаты КАМАЗ: "+row.kamazNamed.joinToString())
+                    }
+                }
+                ShacmanModelProfiles.find(maker,model)?.let{profile->
+                    val facts=profile.facts.filter{system==TruckSystem.UNKNOWN||it.system==system}
+                    if(facts.isNotEmpty()){
+                        HorizontalDivider()
+                        Text("Каталожные сведения о комплектации",style=MaterialTheme.typography.titleSmall)
+                        Text(ShacmanModelProfiles.SCOPE,style=MaterialTheme.typography.bodySmall)
+                        facts.forEach{Text(it.label+" — "+it.value,style=MaterialTheme.typography.bodySmall)}
+                        Text(profile.source,style=MaterialTheme.typography.bodySmall)
+                    }
+                }
+                if(system==TruckSystem.UNKNOWN||system==TruckSystem.ENGINE){
+                    val engineCandidates=ShacmanCumminsMReference.candidates(maker,model)
+                    if(engineCandidates.isNotEmpty()){
+                        Text("Варианты Cummins M",style=MaterialTheme.typography.titleSmall)
+                        Text(ShacmanCumminsMReference.SCOPE,style=MaterialTheme.typography.bodySmall)
+                        engineCandidates.forEach{engine->
+                            Text("Cummins "+engine.id)
+                            engine.facts.forEach{(label,value)->Text(label+" — "+value,style=MaterialTheme.typography.bodySmall)}
+                        }
+                        Text(ShacmanCumminsMReference.SOURCE,style=MaterialTheme.typography.bodySmall)
                     }
                 }
                 if(maker!=null)TruckOemSourceIndex.find(maker)?.let{ref->
@@ -134,17 +228,22 @@ internal fun MiniModelWorkshopDialog(kind:VehicleKind,maker:String?,model:String
                     Text("BM963 V2B/V2F, BM964 V2J/V3L. Схемы A3 и A3a различать; изображения и распиновки CPC5 пока не проверены.",style=MaterialTheme.typography.bodySmall)
                     MercedesEngineComponentReference.networkMaterials.forEach{v->Text(v.title+" · "+v.url,style=MaterialTheme.typography.bodySmall)}
                 }
+                }
                 if(MercedesAsamReference.candidate(maker,model))OutlinedButton(onClick={asamQuery="";asamPage=0;showAsam=true},modifier=Modifier.fillMaxWidth()){Text("ASAM поколение 5 · справочник контактов")}
                 MiniReferenceFamilyPicker(TruckSystem.entries,system,{it.title}){system=it;resetFamily()}
                 if(system!=TruckSystem.UNKNOWN)OutlinedButton(onClick={showParameters=true},modifier=Modifier.fillMaxWidth()){Text("Параметры выбранной системы")}
-                Row{Checkbox(onlyLinked,{onlyLinked=it;resetFamily()});Text("Только справочники, связанные с моделью")}
+                Row{Checkbox(onlyLinked,{onlyLinked=it;if(it)onlyBrand=false;resetFamily()});Text("Только справочники, связанные с моделью")}
+                if(brandCandidates.isNotEmpty()){
+                    Text("Справочники марки и возможных агрегатов: "+brandCandidates.size+". Не подтверждают установленный блок.")
+                    Row{Checkbox(onlyBrand,{onlyBrand=it;if(it)onlyLinked=false;resetFamily()});Text("Только кандидаты марки")}
+                }
             }else Text("Прицеп: справочник выбирается по маркировке ABS/EBS или вспомогательного блока, а не по марке прицепа.")
             OutlinedTextField(query,{query=it.take(100);familyPage=0},label={Text("Поиск справочника / блока")},singleLine=true,modifier=Modifier.fillMaxWidth())
-            val filtered=remember(families,system,query,onlyLinked,linked){
+            val filtered=remember(families,system,query,onlyLinked,linked,onlyBrand,brandCandidates){
                 families.filter{f->
                     (kind==VehicleKind.TRAILER||system==TruckSystem.UNKNOWN||f.system==system)&&
-                    (!onlyLinked||f.key in linked)&&miniReferenceTitleMatches(f.title,query)
-                }.sortedWith(compareByDescending<MiniWorkshopFamily>{it.key in linked}.thenBy{it.title})
+                    (!onlyLinked||f.key in linked)&&(!onlyBrand||f.key in brandCandidates)&&miniReferenceTitleMatches(f.title,query)
+                }.sortedWith(compareByDescending<MiniWorkshopFamily>{it.key in linked}.thenByDescending{it.key in brandCandidates}.thenBy{it.title})
             }
             Text("Справочников: "+filtered.size+" · записей: "+filtered.sumOf{it.rows.size})
             if(filtered.isEmpty())Text("Нет совпадений. Для поиска всех семейств снимите фильтр модели или системы.")
@@ -152,7 +251,7 @@ internal fun MiniModelWorkshopDialog(kind:VehicleKind,maker:String?,model:String
                 OutlinedCard(onClick={chosen=f;selected=null;codeQuery="";page=0},modifier=Modifier.fillMaxWidth()){
                     Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(4.dp)){
                         Text(f.title,style=MaterialTheme.typography.titleSmall)
-                        Text(f.rows.size.toString()+" записей · "+if(f.key in linked)"Есть модельная ссылка" else "Отдельный справочник, применимость проверить",style=MaterialTheme.typography.bodySmall)
+                        Text(f.rows.size.toString()+" записей · "+if(f.key in linked)"Есть модельная ссылка" else if(f.key in brandCandidates)"Кандидат марки/агрегата — сверить ЭБУ" else "Отдельный справочник, применимость проверить",style=MaterialTheme.typography.bodySmall)
                     }
                 }
             }
@@ -162,10 +261,7 @@ internal fun MiniModelWorkshopDialog(kind:VehicleKind,maker:String?,model:String
 }
 @Composable
 private fun MiniWorkshopPages(page:Int,count:Int,size:Int,onPrev:()->Unit,onNext:()->Unit){
-    if(count<=size)return
-    Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){
-        OutlinedButton(onClick=onPrev,enabled=page>0){Text("Назад")}
-        OutlinedButton(onClick=onNext,enabled=(page+1)*size<count){Text("Далее")}
+    MiniReferencePager(page,count,size){next->
+        if(next<page)onPrev() else if(next>page)onNext()
     }
-    Text("Страница "+(page+1)+" / "+((count+size-1)/size))
 }

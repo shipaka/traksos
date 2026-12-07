@@ -1,0 +1,3 @@
+# SHACMAN stage 23 — explicit component search
+
+Add an independent, opt-in candidate index for existing SHACMAN and shared aggregate full composite reference keys. Supports exact numeric SPN/FMI pair and exact manufacturer token; preserve leading zeros in manufacturer token, reject incomplete/out-of-range/control-character inputs. No automatic repair selection, code rewrite, scope loss, new DTC, or live reading. Exact existing global search unchanged by default. Display evidence-gap notes in captured-code reference view too. Stage 21 Android demo and export jobs succeeded; full previous CI still pending. Stage 22 and 23 kept on preparation branch.

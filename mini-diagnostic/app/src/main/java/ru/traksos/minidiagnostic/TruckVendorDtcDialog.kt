@@ -5,17 +5,18 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
 @Composable
 fun TruckVendorDtcDialog(onClose:()->Unit) {
-    var family by remember { mutableStateOf<TruckVendorFamily?>(null) }
-    var bulletinOpen by remember { mutableStateOf(false) }
-    var spn by remember { mutableStateOf("") }
-    var fmi by remember { mutableStateOf("") }
-    var sid by remember { mutableStateOf("") }
-    val selected=family
+    var familyName by rememberSaveable { mutableStateOf<String?>(null) }
+    var bulletinOpen by rememberSaveable { mutableStateOf(false) }
+    var spn by rememberSaveable { mutableStateOf("") }
+    var fmi by rememberSaveable { mutableStateOf("") }
+    var sid by rememberSaveable { mutableStateOf("") }
+    val selected=TruckVendorFamily.entries.firstOrNull{it.name==familyName}
     val needsSid=selected==TruckVendorFamily.WABCO_OPTIRIDE_12V
     val n=spn.toIntOrNull()?.takeIf { it in 0..524287 }
     val m=fmi.toIntOrNull()?.takeIf { it in 0..31 }
@@ -29,7 +30,7 @@ fun TruckVendorDtcDialog(onClose:()->Unit) {
             Text("Выбирайте семейство только по маркировке и документации. Справочник не устанавливает личность ЭБУ.")
             OutlinedButton(onClick={bulletinOpen=true},modifier=Modifier.fillMaxWidth()) { Text("Коды из сервисных бюллетеней") }
             MiniReferenceFamilyPicker(TruckVendorFamily.entries,selected,{it.title}){option->
-                if(family!=option){family=option;spn="";fmi="";sid=""}
+                if(selected!=option){familyName=option.name;spn="";fmi="";sid=""}
             }
             if(selected!=null) {
                 Text(selected.scope)

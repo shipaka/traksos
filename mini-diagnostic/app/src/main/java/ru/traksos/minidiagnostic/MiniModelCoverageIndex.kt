@@ -17,10 +17,15 @@ internal data class MiniModelCoverage(
     val liveVerified get()=false
 }
 internal object MiniModelCoverageIndex {
+    private val byMaker by lazy { TruckFamilyReferenceCatalog.entries.groupBy{it.maker} }
+    private val vendorCounts by lazy { TruckVendorDtcCatalog.entries.groupingBy{it.family}.eachCount() }
+    private val bundledTrucks:List<MiniModelCoverage> by lazy {
+        java.util.Collections.unmodifiableList(TruckCatalog.candidates.flatMap{m->m.families.map{forTruck(m.maker,it)}})
+    }
     private fun bulletin(family:BulletinFamily,observation:Boolean=false):MiniScopedCodeReference =
         MiniScopedCodeReference(family.title,family.scope,TruckBulletinCatalog.count(family),observation,"bulletin:"+family.name)
     private fun vendor(family:TruckVendorFamily):MiniScopedCodeReference =
-        MiniScopedCodeReference(family.title,family.scope,TruckVendorDtcCatalog.entries.count{it.family==family},false,"vendor:"+family.name)
+        MiniScopedCodeReference(family.title,family.scope,vendorCounts[family]?:0,false,"vendor:"+family.name)
     private fun codes(maker:String,model:String):List<MiniScopedCodeReference>{
         val rows=when {
             maker=="IVECO" && model=="Eurocargo Tector (EDC7 SW 3.3_1)" ->
@@ -58,12 +63,12 @@ internal object MiniModelCoverageIndex {
         return rows.filter{it.count>0}
     }
     fun forTruck(maker:String,model:String):MiniModelCoverage {
-        val records=TruckFamilyReferenceCatalog.entries
+        val records=byMaker[maker].orEmpty()
         return MiniModelCoverage(maker,model,
-            records.filter{it.maker==maker && model in it.families},
-            records.count{it.maker==maker && it.families.isEmpty()},
+            records.filter{model in it.families},
+            records.count{it.families.isEmpty()},
             if(maker=="КамАЗ")KamazModelReference.documentedModelCandidates(model) else emptyList(),
             codes(maker,model))
     }
-    fun allTrucks()=TruckCatalog.candidates.flatMap{m->m.families.map{forTruck(m.maker,it)}}
+    fun allTrucks():List<MiniModelCoverage> = bundledTrucks
 }

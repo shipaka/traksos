@@ -190,11 +190,17 @@ internal fun MiniFunctionStatus(fn:MiniDiagnosticFunction){
     }
 }
 
+// Preserve the approved portrait artwork while reserving space for actions.
+internal fun miniHomeHeroHeight(heightDp:Int,fontScale:Float):Int =
+    if(heightDp<480 || heightDp/fontScale.coerceAtLeast(1f)<400f)80 else 132
+
 @Composable
-internal fun MiniHomeDashboard(enabled:Boolean,onConnect:()->Unit,onFaults:()->Unit,onReferences:()->Unit){
+internal fun MiniHomeDashboard(enabled:Boolean,onConnect:()->Unit,onFaults:()->Unit,onReferences:()->Unit,
+    resumeAction:@Composable ()->Unit={}){
+    val heroHeight=miniHomeHeroHeight(LocalConfiguration.current.screenHeightDp,LocalDensity.current.fontScale)
     // Approved service-bay category scene; no claim of an exact truck model.
     Card(Modifier.fillMaxWidth(),shape=RoundedCornerShape(20.dp)){
-        Box(Modifier.fillMaxWidth().height(132.dp)){
+        Box(Modifier.fillMaxWidth().height(heroHeight.dp)){
             MiniTileScene("SERVICE_HERO",Modifier.fillMaxSize().background(Color(0xFF11171E)))
             // The product name already appears beside the logo in the header.
         }
@@ -203,6 +209,7 @@ internal fun MiniHomeDashboard(enabled:Boolean,onConnect:()->Unit,onFaults:()->U
         colors=ButtonDefaults.buttonColors(containerColor=Color(0xFFFFAD32),contentColor=Color(0xFF15191E))){
         Text("Подключение",fontWeight=FontWeight.Bold,style=MaterialTheme.typography.titleMedium)
     }
+    resumeAction()
     Text("Доступно без подключения",style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.SemiBold)
     listOf(true,false).chunked(miniAdaptiveColumns()).forEach{pair->
         Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min),horizontalArrangement=Arrangement.spacedBy(10.dp)){
@@ -218,15 +225,19 @@ internal fun MiniHomeDashboard(enabled:Boolean,onConnect:()->Unit,onFaults:()->U
 }
 @Composable
 internal fun MiniSystemTiles(kind:VehicleKind,maker:String?,enabled:Boolean,onSelect:(TruckSystem)->Unit){
-    val columns=miniAdaptiveColumns()
-    MiniMobileFlow.systems(kind).chunked(columns).forEach{pair->
-        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min),horizontalArrangement=Arrangement.spacedBy(10.dp)){
-            pair.forEach{system->
-                OutlinedCard(onClick={onSelect(system)},enabled=enabled,modifier=Modifier.weight(1f).heightIn(min=104.dp).fillMaxHeight()){
-                    MiniIllustratedTile(miniSystemLabel(system),system.title,MiniOemBlockLabels.hint(maker,system))
+    MiniMobileFlow.systems(kind).forEach{system->
+        OutlinedCard(onClick={onSelect(system)},enabled=enabled,modifier=Modifier.fillMaxWidth().heightIn(min=64.dp)){
+            Row(Modifier.fillMaxWidth().padding(12.dp),horizontalArrangement=Arrangement.spacedBy(12.dp),
+                verticalAlignment=Alignment.CenterVertically){
+                MiniTileScene(miniSystemLabel(system),Modifier.size(48.dp))
+                Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)){
+                    Text(system.title,style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.SemiBold)
+                    MiniOemBlockLabels.hint(maker,system)?.takeIf{it.isNotBlank()}?.let{hint->
+                        Text(hint,style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
                 }
+                Text("›",color=MaterialTheme.colorScheme.primary)
             }
-            if(columns==2 && pair.size==1)Spacer(Modifier.weight(1f))
         }
     }
 }
