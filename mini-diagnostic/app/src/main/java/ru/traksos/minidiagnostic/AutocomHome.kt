@@ -43,7 +43,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.launch
 
-// SPP transport probe. Identity or isolated bench operations only; no vehicle ECU commands.
+// SPP transport. Vehicle pilot restricted to documented fixed J1939 DM1 route.
 @SuppressLint("MissingPermission")
 internal class SppProbe(context: Context, private val journal: AutocomLocalJournal) {
     private val appContext = context.applicationContext
@@ -68,13 +68,13 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
         retained = false
         return session?.let { journal.end(it,outcome,detail) } ?: true
     }
-    fun start(device: BluetoothDevice, listen: Boolean = false, metadata: Boolean = false, identityOnly: Boolean = false, j1939Bench: Boolean = false, onOpened: () -> Unit = {}, onLinkLost: (MiniBenchResult) -> Unit = {}, progress: (String) -> Unit = {}, result: (MiniBenchResult) -> Unit) {
-        require(listOf(listen,metadata,identityOnly,j1939Bench).count { it } <= 1)
+    fun start(device: BluetoothDevice, listen: Boolean = false, metadata: Boolean = false, identityOnly: Boolean = false, j1939Bench: Boolean = false, j1939Pilot: Boolean = false, onOpened: () -> Unit = {}, onLinkLost: (MiniBenchResult) -> Unit = {}, progress: (String) -> Unit = {}, result: (MiniBenchResult) -> Unit) {
+        require(listOf(listen,metadata,identityOnly,j1939Bench,j1939Pilot).count { it } <= 1)
         stop("REPLACED")
-        val holdLink = !listen && !metadata && !identityOnly && !j1939Bench
+        val holdLink = !listen && !metadata && !identityOnly && !j1939Bench && !j1939Pilot
         val token = epoch
         val session = try {
-            journal.begin(when { j1939Bench -> "j1939bench"; identityOnly -> "identity"; metadata -> "metadata"; listen -> "passive"; else -> "link" }, System.currentTimeMillis(), { SystemClock.elapsedRealtime() })
+            journal.begin(when { j1939Pilot -> "j1939pilot"; j1939Bench -> "j1939bench"; identityOnly -> "identity"; metadata -> "metadata"; listen -> "passive"; else -> "link" }, System.currentTimeMillis(), { SystemClock.elapsedRealtime() })
         } catch (_: Exception) {
             result(MiniBenchResult(MiniBenchOutcome.FAILED,"Не удалось начать локальный журнал. Проверьте свободное место и лимит журнала (1000 сеансов или 64 МиБ). Экспортируйте записи и при необходимости очистите журнал. Команды не отправлялись.")); return
         }
@@ -181,19 +181,19 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
                     if (token == epoch) {
                         if(socket.isConnected) onOpened()
                         handler.removeCallbacks(timeout)
-                        handler.postDelayed(timeout, if (j1939Bench) 60000L else if (metadata || identityOnly) 12000L else 5000L)
+                        handler.postDelayed(timeout, if (j1939Bench || j1939Pilot) 60000L else if (metadata || identityOnly) 12000L else 5000L)
                     }
                 }
                 session.event("SPP_CONNECTED")
                 report("Bluetooth SPP подключён.")
-                if (j1939Bench) j1939BenchReceive(socket, { token == epoch }, session, ::report)
+                if (j1939Bench || j1939Pilot) j1939BenchReceive(socket, { token == epoch }, session, j1939Pilot, ::report)
                 else if (metadata || identityOnly) metadataReceive(socket, { token == epoch }, identityOnly, session, ::report)
                 else if (!listen) MiniBenchResult(MiniBenchOutcome.FAILED,"SPP не удалось удержать открытым.")
                 else MiniBenchResult(MiniBenchOutcome.SPP_PASSIVE,passiveReceive(socket,session))
             } catch (_: SecurityException) {
                 MiniBenchResult(MiniBenchOutcome.FAILED,"Разрешение Bluetooth отозвано. Сокет закрыт.")
             } catch (e: Exception) {
-                MiniBenchResult(MiniBenchOutcome.FAILED,(if (j1939Bench) "Ошибка стенда J1939; команда могла быть отправлена. Завершение CAN-сеанса не подтверждено. Сокет закрыт." else if (metadata || identityOnly) "Ошибка SPP; запрос метаданных мог быть отправлен. Сокет закрыт." else "Ошибка соединения или чтения SPP; команды не отправлялись") + " (" + e.javaClass.simpleName + ")")
+                MiniBenchResult(MiniBenchOutcome.FAILED,(if (j1939Bench || j1939Pilot) "Ошибка J1939; команда могла быть отправлена. Завершение CAN-сеанса не подтверждено. Сокет закрыт. На неподвижном автомобиле отсоедините адаптер." else if (metadata || identityOnly) "Ошибка SPP; запрос метаданных мог быть отправлен. Сокет закрыт." else "Ошибка соединения или чтения SPP; команды не отправлялись") + " (" + e.javaClass.simpleName + ")")
             }
             handler.post { finish(message) }
         }.start()
@@ -256,12 +256,12 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
                 "Сокет закрыт. Это данные адаптера, не диагностика ЭБУ.")
     }
 
-    // Separate exclusive socket, on an explicitly confirmed isolated bench.
+    // Separate exclusive socket; bench or explicitly confirmed documented vehicle route.
     private fun j1939BenchReceive(socket: BluetoothSocket, current: () -> Boolean,
-        session: AutocomLocalJournal.Session, report: (String) -> Unit): MiniBenchResult {
+        session: AutocomLocalJournal.Session, pilot: Boolean, report: (String) -> Unit): MiniBenchResult {
         val input = socket.inputStream
         val output = socket.outputStream
-        session.event("J1939_ISOLATED_BENCH")
+        session.event(if(pilot) "J1939_DM1_FIXED_ROUTE_USER_CONFIRMED" else "J1939_ISOLATED_BENCH")
         val port = object : AutocomMetadataPort {
             override fun connected() = socket.isConnected
             override fun available() = input.available()
@@ -278,12 +278,13 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
                 return if(n<=0) null else b.copyOf(n).also { session.bytes("RX",it) }
             }
         }
-        report("Изолированный стенд J1939: определяем CDP+ и прошивку…")
-        val r = CdpJ1939BenchDriver.run(port,{SystemClock.elapsedRealtime()},{Thread.sleep(it)},current) {
-            report("Изолированный стенд J1939: "+it+" · ожидаем ответ…")
+        val label=if(pilot) "J1939 DM1 · пробное чтение" else "Изолированный стенд J1939"
+        report(label+": определяем CDP+ и прошивку…")
+        val r = CdpJ1939BenchDriver.run(port,{SystemClock.elapsedRealtime()},{Thread.sleep(it)},current,activeDm1Only=pilot) {
+            report(label+": "+it+" · ожидаем ответ…")
         }
         val ref = r.reference
-        val lines = mutableListOf("J1939: экспериментальный изолированный стенд. Не диагностика автомобиля.")
+        val lines = mutableListOf(if(pilot) "Пробное чтение активных ошибок DM1. Только подтверждённый маршрут J1939 250 кбит/с, контакты CDP+ 6/14. Не полный скан автомобиля." else "J1939: экспериментальный изолированный стенд. Не диагностика автомобиля.")
         for(o in r.identity.observations) lines.add(o.key.name+": "+o.value)
         r.identity.failure?.let{lines.add("Идентификация: "+it)}
         r.transportFailure?.let{lines.add("Транспорт: "+it)}
@@ -312,7 +313,7 @@ internal class SppProbe(context: Context, private val journal: AutocomLocalJourn
         }
         if(shown>=40)lines.add("Предпросмотр ограничен; см. сырой журнал.")
         lines.add(if(ref?.closeConfirmed==true) "Получен ожидаемый кандидат ответа завершения." else "Завершение CAN-сеанса не подтверждено.")
-        lines.add("Сокет закрывается. Не подключайте к автомобилю по результатам этой проверки.")
+        lines.add(if(pilot) "Сокет закрывается. Результаты предварительные; при неподтверждённом завершении на неподвижном автомобиле отсоедините адаптер. Сохраните журнал." else "Сокет закрывается. Не подключайте к автомобилю по результатам этой проверки.")
         val complete = r.transportFailure==null && ref!=null && ref.failure==null && ref.closeConfirmed
         return MiniBenchResult(if(complete) MiniBenchOutcome.SPP_CONNECTED else MiniBenchOutcome.FAILED,lines.joinToString("\n"))
     }
@@ -403,6 +404,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     var metadataConfirm by remember { mutableStateOf(false) }
     var identityConfirm by remember { mutableStateOf(false) }
     var j1939BenchConfirm by remember { mutableStateOf(false) }
+    var j1939PilotConfirm by remember { mutableStateOf(false) }
     var routeReviewOpen by remember { mutableStateOf(false) }
     var profileOpen by remember { mutableStateOf(false) }
     var partCatalogOpen by remember { mutableStateOf(false) }
@@ -532,7 +534,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
     }
     fun runProbe(mode: String, isRetry:Boolean=false) {
         if (busy || journalExporting || journalClearConfirm || manualPicker || adapterPicker || usbProbeOpen) return
-        if (mode=="j1939bench" && (sppOpened || MiniSppSessionOwner.state.value.phase in listOf(MiniSppPhase.CONNECTING,MiniSppPhase.CONNECTED))) { status="Сначала отключите существующий Bluetooth-сеанс."; return }
+        if (mode in listOf("j1939bench","j1939pilot") && (sppOpened || MiniSppSessionOwner.state.value.phase in listOf(MiniSppPhase.CONNECTING,MiniSppPhase.CONNECTED))) { status="Сначала отключите существующий Bluetooth-сеанс."; return }
         if (sppOpened && mode=="link") return
         if (sppOpened) disconnectLink("REPLACED")
         val device = selected ?: run { status = "Выберите сопряжённый Autocom."; return }
@@ -550,7 +552,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
             return
         }
         val token = benchState.epoch
-        probe.start(device, listen = mode == "passive", metadata = mode == "metadata", identityOnly = mode == "identity", j1939Bench = mode == "j1939bench",
+        probe.start(device, listen = mode == "passive", metadata = mode == "metadata", identityOnly = mode == "identity", j1939Bench = mode == "j1939bench", j1939Pilot = mode == "j1939pilot",
             onOpened = { if(busy && benchState.epoch==token) sppOpened=true },
             progress = { message ->
                 if (busy && benchState.epoch == token) status = message
@@ -711,7 +713,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                     if(adapterKind!=option){
                         MiniSppSessionOwner.stop(context,"ADAPTER_CHANGED");probe.stop("ADAPTER_CHANGED");journalRevision++;reconnect=MiniReconnectPolicy();sppOpened=false;selected=null;devices=emptyList()
                         manualSelection=false;savedAddress=null;manualPicker=false;status="Соединение не проверено"
-                        ownBenchOpen=false;benchOpen=false;listenConfirm=false;metadataConfirm=false;identityConfirm=false;j1939BenchConfirm=false
+                        ownBenchOpen=false;benchOpen=false;listenConfirm=false;metadataConfirm=false;identityConfirm=false;j1939BenchConfirm=false;j1939PilotConfirm=false
                         savedAdapter=option;benchState=benchState.select(option)
                     }
                 },enabled=!busy,modifier=Modifier.fillMaxWidth()){
@@ -791,6 +793,13 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
         text = { Text("Экспериментальная проверка только известных адаптеров CDP+/DS150E. Автомобиль должен стоять, двигатель выключен; используйте штатный кабель и питание, завершите все диагностические сеансы и закройте другие программы. Запрашиваются только модель и прошивка адаптера; CAN-сеанс не открывается. Если не уверены в модели или состоянии сеанса, отмените проверку. Ответы сохраняются локально в журнале. Это не чтение ЭБУ.") },
         confirmButton = { TextButton(onClick = { identityConfirm = false; runProbe("identity") }) { Text("Подтверждаю, определить") } },
         dismissButton = { TextButton(onClick = { identityConfirm = false }) { Text("Отмена") } }
+    )
+    if (j1939PilotConfirm) AlertDialog(
+        onDismissRequest = { j1939PilotConfirm = false },
+        title = { MiniConnectionDialogTitle("Диагностика J1939 · пробное чтение") },
+        text = { Text("Только если документация именно этого грузовика и штатного кабеля подтверждает SAE J1939 250 кбит/с на контактах 6/14 разъёма CDP+. Не выбирайте наугад. Автомобиль неподвижен, стояночный тормоз включён, двигатель выключен, зажигание по инструкции производителя. Другие диагностические программы закрыты. После проверки CDP+ 3200/3201 — один запрос активных ошибок DM1 без очистки, записи настроек и перебора шин. При непонятном ответе сеанс прекращается. Если завершение не подтверждено, на неподвижном автомобиле отсоедините адаптер. Все TX/RX сохраняются в журнале. Это эксперимент, не полный скан. Если маршрут не подтверждён — отмените.") },
+        confirmButton = { TextButton(onClick = { j1939PilotConfirm = false; runProbe("j1939pilot") }) { Text("Маршрут подтверждён · читать DM1") } },
+        dismissButton = { TextButton(onClick = { j1939PilotConfirm = false }) { Text("Отмена") } }
     )
     if (j1939BenchConfirm) AlertDialog(
         onDismissRequest = { j1939BenchConfirm = false },
@@ -943,6 +952,9 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                                 Text("Подключить адаптер")
                             }
                             Text("Подключение без команд ЭБУ. Используйте штатный кабель на неподвижной машине; закройте другие программы диагностики.",style=MaterialTheme.typography.bodySmall)
+                             if(selected?.let{CdpAdapterDiscovery.hint(runCatching{it.name}.getOrNull())!=CdpFamilyHint.UNKNOWN}==true){
+                                 OutlinedButton(onClick={j1939PilotConfirm=true},enabled=!journalExporting&&!parameterRecording&&ownedLink.phase !in listOf(MiniSppPhase.CONNECTING,MiniSppPhase.CONNECTED),modifier=Modifier.fillMaxWidth().heightIn(min=52.dp)){Text("Диагностика J1939 · пробное чтение")}
+                             }
                         }else if(!allowed()){
                             Button(onClick={permission.launch(arrayOf(Manifest.permission.BLUETOOTH_CONNECT, Manifest.permission.BLUETOOTH_SCAN))},modifier=Modifier.fillMaxWidth()){Text("Разрешить Bluetooth")}
                         }else if(bluetoothHealth==MiniBluetoothHealth.OFF || devices.isEmpty()){
@@ -953,6 +965,15 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                             OutlinedButton(onClick={reconnect=MiniReconnectPolicy();manualPicker=true},enabled=allowed()&&devices.isNotEmpty()&&!journalExporting,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text("Выбрать вручную")}
                         }
                     }
+                }
+            }
+        }
+        if(lastMode=="j1939pilot"){
+            Card(Modifier.fillMaxWidth()){
+                Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
+                    SelectionContainer{Text(status)}
+                    if(!busy) OutlinedButton(onClick={saveJournal(true)},enabled=!journalExporting&&!parameterRecording,modifier=Modifier.fillMaxWidth()){Text("Сохранить журнал диагностики")}
+                    if(journalMessage.isNotBlank())Text(journalMessage)
                 }
             }
         }
@@ -1039,7 +1060,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 enabled = selected != null && !busy && allowed(), modifier = Modifier.fillMaxWidth()) { Text("Пассивный приём на стенде") }
             OutlinedButton(onClick = { benchOpen = true }, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text("Разбор записанного обмена Autocom") }
             OutlinedButton(onClick={reconnect=MiniReconnectPolicy();usbProbeOpen=true},enabled=!busy&&!sppOpened&&!journalExporting&&!parameterRecording&&ownedLink.phase !in listOf(MiniSppPhase.CONNECTING,MiniSppPhase.CONNECTED),modifier=Modifier.fillMaxWidth()){Text("Autocom · USB OTG (стенд)")}
-            if(lastMode in listOf("identity","metadata","passive","j1939bench")){
+            if(lastMode in listOf("identity","metadata","passive","j1939bench","j1939pilot")){
                 Card(Modifier.fillMaxWidth()){
                     Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
                         if(busy) LinearProgressIndicator(Modifier.fillMaxWidth())

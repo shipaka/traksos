@@ -4,7 +4,7 @@ package ru.traksos.minidiagnostic
 // grammar is the ORIGINAL application's normalized logical response, not a
 // Bluetooth framing specification. No Android or hardware I/O here.
 internal enum class CdpEmissionRead(val pgn: Int) {
-    DM12(0xFED4), DM42(0xFD5E), DM45(0xFD5B), DM48(0xFD58)
+    DM12(0xFED4), DM42(0xFD5E), DM45(0xFD5B), DM48(0xFD58), DM1(0xFECA)
 }
 internal data class CdpJ1939DtcCandidate(val spn: Int, val fmi: Int, val occurrences: Int?)
 internal data class CdpJ1939EcuReply(val source: Int, val bytes: List<Int>,
@@ -21,8 +21,8 @@ internal object CdpJ1939Envelope {
     private val byte = Regex("[0-9A-Fa-f]{2}")
     private val hex = "0123456789ABCDEF"
     private fun hexByte(n: Int) = "${hex[n shr 4]}${hex[n and 15]}"
-    // Fixed source-backed emissions-related operations only. DM1/DM2, writes,
-    // arbitrary PGNs and alternative EOBD mode are deliberately not encoded.
+    // Fixed source-backed reads only. DM1 is restricted to the explicit pilot;
+    // DM2, writes, arbitrary PGNs and alternative EOBD mode are not encoded.
     fun request(read: CdpEmissionRead): String = "*608V" + listOf(
         read.pgn shr 16, (read.pgn shr 8) and 255, read.pgn and 255
     ).joinToString("_") { hexByte(it) }
@@ -81,9 +81,10 @@ internal data class CdpJ1939ReferenceStep(val command: String, val logicalReply:
 internal data class CdpJ1939ReferenceReport(val steps: List<CdpJ1939ReferenceStep>,
     val results: Map<CdpEmissionRead,CdpJ1939Reply>, val failure: String?, val closeConfirmed: Boolean)
 internal object CdpJ1939ReferenceSession {
-    // Conservative synthetic/reference acceptance tokens, NOT established raw
-    // device ACKs. Only a verified isolated reference transport may use this.
-    fun run(port: CdpJ1939ReferencePort, active: () -> Boolean = { true }): CdpJ1939ReferenceReport {
+    // 3200/3201 firmware dispatcher and reply literals establish ACKs 1/2.
+    // This is static evidence, not a physical validation of a truck or cable.
+    fun run(port: CdpJ1939ReferencePort, active: () -> Boolean = { true },
+        activeDm1Only: Boolean = false): CdpJ1939ReferenceReport {
         val steps = mutableListOf<CdpJ1939ReferenceStep>()
         val results = linkedMapOf<CdpEmissionRead,CdpJ1939Reply>()
         var failure: String? = null
@@ -98,12 +99,12 @@ internal object CdpJ1939ReferenceSession {
         }
         try {
             if(!active()) failure = "CANCELLED"
-            else if(step(CdpJ1939Envelope.RESET_OR_CLOSE,2200)?.trim() != "Sub") failure = "RESET_UNCONFIRMED"
+            else if(step(CdpJ1939Envelope.RESET_OR_CLOSE,2200)?.trim() != "1") failure = "RESET_UNCONFIRMED"
             else if(!active()) failure = "CANCELLED"
             else {
                 initAttempted = true
-                if(step(CdpJ1939Envelope.INIT_250,2200)?.trim() != "2") failure = "INIT_UNCONFIRMED"
-                else for(read in CdpEmissionRead.entries) {
+                if(step(CdpJ1939Envelope.INIT_250,10000)?.trim() != "2") failure = "INIT_UNCONFIRMED"
+                else for(read in if(activeDm1Only) listOf(CdpEmissionRead.DM1) else CdpEmissionRead.entries.filter{it!=CdpEmissionRead.DM1}) {
                     if(!active()) { failure = "CANCELLED"; break }
                     val raw = step(CdpJ1939Envelope.request(read),10000)
                     if(raw == null) { failure = "READ_NO_RESPONSE"; break }
@@ -115,7 +116,7 @@ internal object CdpJ1939ReferenceSession {
                 }
             }
         } finally {
-            if(initAttempted) closed = step(CdpJ1939Envelope.RESET_OR_CLOSE,2200)?.trim() == "Sub"
+            if(initAttempted) closed = step(CdpJ1939Envelope.RESET_OR_CLOSE,2200)?.trim() == "1"
         }
         if(initAttempted && !closed && failure == null) failure = "CLOSE_UNCONFIRMED"
         return CdpJ1939ReferenceReport(steps.toList(),results.toMap(),failure,closed)

@@ -6,8 +6,8 @@ class CdpJ1939RawReplyTest {
     private fun b(s:String)=s.toByteArray(Charsets.US_ASCII)
     private val response="*00 00 FF 6E 00 03 02 FF FF&03 00 FF BE 00 00 01\r"
     private fun fixture(): List<CdpJ1939RecordedExchange> {
-        val commands=listOf("*607","*65B_6E_250")+CdpEmissionRead.entries.map(CdpJ1939Envelope::request)+"*607"
-        val replies=listOf("*Sub\r","*2\r",response,"*#\r","*#\r","*#\r","*Sub\r")
+        val commands=listOf("*607","*65B_6E_250")+CdpEmissionRead.entries.filter{it!=CdpEmissionRead.DM1}.map(CdpJ1939Envelope::request)+"*607"
+        val replies=listOf("*1\r","*2\r",response,"*#\r","*#\r","*#\r","*1\r")
         return commands.zip(replies).map { (t,r) -> CdpJ1939RecordedExchange(b(t+"\r"),r.map{b(it.toString())}) }
     }
     @Test fun everySplitBoundary() {
