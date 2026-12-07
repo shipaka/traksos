@@ -24,7 +24,9 @@
   max-width: none !important;
   min-width: 0 !important;
   min-height: 0 !important;
-  max-height: calc(100dvh - 88px) !important;
+  max-height: calc(100vh - clamp(66px, 9vh, 105px) - 16px) !important;
+  max-height: calc(100dvh - clamp(66px, 9vh, 105px) - 16px) !important;
+  scroll-padding-block: 12px;
   display: block !important;
   overflow-x: hidden !important;
   overflow-y: auto !important;
@@ -82,7 +84,7 @@
 .tr-auth-panel .auth-desktop-form::before {
   content: 'TRAKSOS · ЛИЧНЫЙ ДОСТУП';
   display: block;
-  padding-right: 40px;
+  padding-right: 52px;
   color: #ff9c66;
   font-size: 10px;
   font-weight: 850;
@@ -94,7 +96,8 @@
   line-height: 1.17 !important;
   font-weight: 800 !important;
   letter-spacing: -.7px;
-  margin: 0 40px 8px 0 !important;
+  margin: 0 52px 8px 0 !important;
+  overflow-wrap: anywhere;
 }
 .tr-auth-panel .sub,
 .tr-auth-panel .note { color: #b7cbd4 !important; line-height: 1.5 !important; }
@@ -132,8 +135,16 @@
   border: 1px solid rgba(143, 181, 190, .27) !important;
   background: rgba(26, 52, 63, .34) !important;
   border-radius: 11px !important;
-  min-height: 40px;
+  min-height: 44px;
 }
+.tr-auth-panel :is(.btn,.seg,.auth-entry-options button,.guest-signup-kind a) {
+  box-sizing:border-box;min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;min-height:44px;
+}
+.tr-auth-panel :is(.guest-signup-kind a,.auth-entry-options button) {
+  display:inline-flex;align-items:center;justify-content:center;text-align:center;
+}
+.tr-auth-panel .guest-master-specialties summary {min-height:44px;cursor:pointer;overflow-wrap:anywhere;}
+.tr-auth-panel .auth-desktop-form :is(.row,.stack,.grid2) > * {min-width:0;}
 .tr-auth-panel .btn:disabled { opacity: .6; cursor: wait; }
 .tr-auth-panel .btn:focus-visible,
 .tr-auth-panel .tr-auth-close:focus-visible,
@@ -143,8 +154,9 @@
   top: -5px;
   right: 0;
   z-index: 3;
-  width: 35px;
-  height: 35px;
+  box-sizing: border-box;
+  width: 44px;
+  height: 44px;
   background: rgba(116, 144, 156, .13);
   color: #f1f8fa;
   border: 1px solid rgba(143, 181, 190, .25);
@@ -204,11 +216,12 @@
   .auth-desktop-layout.tr-auth-panel,
   .auth-desktop-layout.tr-auth-panel:is(.tr-auth-panel--register,.tr-auth-panel--join) {
     top: max(12px, env(safe-area-inset-top)) !important;
-    right: 12px !important;
-    left: 12px !important;
+    right: max(12px, env(safe-area-inset-right)) !important;
+    left: max(12px, env(safe-area-inset-left)) !important;
     bottom: auto !important;
     width: auto !important;
-    max-height: calc(100dvh - 24px - env(safe-area-inset-top)) !important;
+    max-height: calc(100vh - 24px) !important;
+    max-height: calc(100dvh - max(12px, env(safe-area-inset-top)) - max(12px, env(safe-area-inset-bottom))) !important;
     padding: 24px 20px 21px !important;
     border-radius: 20px !important;
   }
@@ -223,6 +236,16 @@
   }
   .tr-auth-panel .guest-partner-roles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .tr-auth-panel .guest-partner-role { min-width: 0; }
+  .tr-auth-panel .guest-signup-kind a { flex: 1 1 125px; }
+}
+@media (max-width: 350px) {
+  .auth-desktop-layout.tr-auth-panel {padding-inline: 14px !important;}
+  .tr-auth-panel .guest-signup-kind a {flex-basis:100%;}
+  .tr-auth-panel .auth-entry-options button {flex:1 1 100%;}
+  .tr-auth-panel .guest-partner-role {overflow-wrap:anywhere;}
+}
+@media (max-height: 480px) {
+  .auth-desktop-layout.tr-auth-panel {padding-block: 16px !important;}
 }
 @media (prefers-reduced-motion: reduce) {
   .tr-auth-backdrop, .auth-desktop-layout.tr-auth-panel,

@@ -133,6 +133,19 @@ try{
       assert.equal(await payment.getByRole('button',{name:'СБП / карта'}).isDisabled(),true);
       assert.equal(await payment.getByText(/Выезд оплачивается сейчас/).count(),0,'no misleading payment promise');
       assert.match(await page.locator('.callbar').innerText(),/безналичный способ оплаты/);
+      if(name==='mobile'){
+        await page.setViewportSize({width:640,height:320});
+        const bar=page.locator('.callbar-in');
+        assert.equal(await bar.evaluate(el=>getComputedStyle(el).position),'static','short screen must not cover order form with fixed call bar');
+        await bar.locator('button').evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+        const geo=await bar.locator('button').evaluate(el=>{const r=el.getBoundingClientRect();const hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return {height:r.height,hit:hit===el||el.contains(hit)};});
+        assert.ok(geo.height>=44&&geo.hit,'landscape order CTA not accessible '+JSON.stringify(geo));
+        await page.setViewportSize({width:320,height:640});
+        const size=await page.evaluate(()=>({w:document.documentElement.clientWidth,s:document.documentElement.scrollWidth}));
+        assert.ok(size.s<=size.w+3,'narrow order form overflows '+JSON.stringify(size));
+        assert.equal(await bar.evaluate(el=>getComputedStyle(el).position),'fixed','normal portrait must retain approved call bar');
+        await page.setViewportSize({width:w,height:h});
+      }
     }finally{await ctx.close()}
   }
   console.log('PASS: no SPb default; distinct region/zone; manual quote outside coverage; no stale price on change; location and payment stage consistency; renewed consent.');
