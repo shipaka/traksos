@@ -53,6 +53,16 @@ try {
     if (!await landing.isVisible()) throw Error(width + ': signup replaced public landing');
     await page.screenshot({ path: 'e2e/shots/auth-overlay/register-' + width + '.png', animations: 'disabled' });
 
+    await signup.getByRole('button', { name: 'Уже есть аккаунт? Войти по паролю' }).click();
+    await page.waitForURL('**/#/login');
+    await dialog.waitFor();
+    if ((await dialog.locator('input[type=tel]').inputValue()).replace(/\D/g,'') !== '79991112233' ||
+        await dialog.locator('input[type=password]').inputValue() !== '')
+      throw Error(width + ': reverse registration transition lost phone or restored credentials');
+    await dialog.getByRole('button', { name: 'Нет аккаунта? Зарегистрироваться' }).click();
+    await page.waitForURL('**/#/register');
+    await signup.waitFor();
+
     await page.getByRole('navigation', { name: 'Тип регистрации' })
       .getByRole('link', { name: 'Зарегистрироваться как партнёр' }).click();
     await page.waitForURL('**/#/join');
@@ -64,6 +74,18 @@ try {
     if (!await partner.getByRole('button', { name: 'Автономщик', exact: true }).isVisible())
       throw Error(width + ': master specialties unavailable in partner dialog');
     await page.screenshot({ path: 'e2e/shots/auth-overlay/partner-' + width + '.png', animations: 'disabled' });
+
+    await partner.locator('input[type=tel]').fill('+7 999 222 33 44');
+    await partner.getByRole('button', { name: 'Уже есть аккаунт? Войти по паролю' }).click();
+    await page.waitForURL('**/#/login');
+    await dialog.waitFor();
+    if ((await dialog.locator('input[type=tel]').inputValue()).replace(/\D/g,'') !== '79992223344' ||
+        await dialog.locator('input[type=password]').inputValue() !== '')
+      throw Error(width + ': reverse partner transition lost phone or restored credentials');
+    await page.reload();
+    await dialog.waitFor();
+    if (await dialog.locator('input[type=tel]').inputValue() !== '+7 ')
+      throw Error(width + ': one-shot login draft was not consumed');
 
     await page.keyboard.press('Escape');
     await page.waitForURL('**/#/');
