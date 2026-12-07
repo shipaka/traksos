@@ -36,8 +36,9 @@ internal object CdpJ1939Envelope {
     fun request(read: CdpEmissionRead): String = "*608V" + listOf(
         read.pgn shr 16, (read.pgn shr 8) and 255, read.pgn and 255
     ).joinToString("_") { hexByte(it) }
-    fun wire(command: String, route: CdpJ1939Route = CdpJ1939Route.CAN_6_14_250, includeStored: Boolean = false): ByteArray? = if(command == RESET_OR_CLOSE ||
-        command == route.initCommand || CdpEmissionRead.entries.any { (it != CdpEmissionRead.DM2 || includeStored) && request(it) == command })
+    fun wire(command: String, route: CdpJ1939Route = CdpJ1939Route.CAN_6_14_250, includeStored: Boolean = false, includeParameters: Boolean = false): ByteArray? = if(command == RESET_OR_CLOSE ||
+        command == route.initCommand || CdpEmissionRead.entries.any { (it != CdpEmissionRead.DM2 || includeStored) && request(it) == command } ||
+        (includeParameters && CdpJ1939ParameterRead.entries.any{it.command==command}))
         (command + "\r").toByteArray(Charsets.US_ASCII) else null
 
     // Source-address + hex payload, grouped by '&'. Only strict unambiguous
@@ -89,21 +90,23 @@ internal fun interface CdpJ1939ReferencePort {
 }
 internal data class CdpJ1939ReferenceStep(val command: String, val logicalReply: String?)
 internal data class CdpJ1939ReferenceReport(val steps: List<CdpJ1939ReferenceStep>,
-    val results: Map<CdpEmissionRead,CdpJ1939Reply>, val failure: String?, val closeConfirmed: Boolean)
+    val results: Map<CdpEmissionRead,CdpJ1939Reply>, val failure: String?, val closeConfirmed: Boolean,
+    val parameters: Map<CdpJ1939ParameterRead,CdpJ1939ParameterReply> = emptyMap())
 internal object CdpJ1939ReferenceSession {
     // 3200/3201 firmware dispatcher and reply literals establish ACKs 1/2.
     // This is static evidence, not a physical validation of a truck or cable.
     fun run(port: CdpJ1939ReferencePort, active: () -> Boolean = { true },
         activeDm1Only: Boolean = false, route: CdpJ1939Route = CdpJ1939Route.CAN_6_14_250,
-        includeStored: Boolean = false): CdpJ1939ReferenceReport {
-        require(!includeStored || activeDm1Only)
+        includeStored: Boolean = false, includeParameters: Boolean = false): CdpJ1939ReferenceReport {
+        require(!(includeStored || includeParameters) || activeDm1Only)
         val steps = mutableListOf<CdpJ1939ReferenceStep>()
         val results = linkedMapOf<CdpEmissionRead,CdpJ1939Reply>()
+        val parameters = linkedMapOf<CdpJ1939ParameterRead,CdpJ1939ParameterReply>()
         var failure: String? = null
         var initAttempted = false
         var closed = false
         fun step(command: String, timeout: Long): String? {
-            val response = try { port.exchange(checkNotNull(CdpJ1939Envelope.wire(command,route,includeStored)),timeout) }
+            val response = try { port.exchange(checkNotNull(CdpJ1939Envelope.wire(command,route,includeStored,includeParameters)),timeout) }
                 catch(_: Exception) { null }
             val bounded = response?.takeIf { it.length <= 16384 }
             steps.add(CdpJ1939ReferenceStep(command,bounded))
@@ -129,11 +132,25 @@ internal object CdpJ1939ReferenceSession {
                         failure = "READ_INVALID_OR_ADAPTER_ERROR"; break
                     }
                 }
+                val dm1=results[CdpEmissionRead.DM1] as? CdpJ1939Reply.Data
+                if(includeParameters && failure==null && dm1!=null) {
+                    val sources=dm1.ecus.map{it.source}.toSet()
+                    for(read in CdpJ1939ParameterRead.entries) {
+                        if(!active()) { failure="CANCELLED"; break }
+                        val raw=step(read.command,10000)
+                        if(raw==null) { failure="PARAMETER_NO_RESPONSE"; break }
+                        val decoded=CdpJ1939ParameterParser.parse(read,raw,sources)
+                        parameters[read]=decoded
+                        if(decoded==CdpJ1939ParameterReply.Invalid || decoded==CdpJ1939ParameterReply.AdapterError) {
+                            failure="PARAMETER_INVALID_OR_ADAPTER_ERROR"; break
+                        }
+                    }
+                }
             }
         } finally {
             if(initAttempted) closed = step(CdpJ1939Envelope.RESET_OR_CLOSE,2200)?.trim() == "1"
         }
         if(initAttempted && !closed && failure == null) failure = "CLOSE_UNCONFIRMED"
-        return CdpJ1939ReferenceReport(steps.toList(),results.toMap(),failure,closed)
+        return CdpJ1939ReferenceReport(steps.toList(),results.toMap(),failure,closed,parameters.toMap())
     }
 }

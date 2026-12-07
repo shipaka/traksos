@@ -23,7 +23,7 @@ class CdpJ1939BenchDriverTest {
             reply?.toByteArray(Charsets.US_ASCII)?.forEach{rx.add(it)}
         }
         override fun receive(maxBytes:Int)=ByteArray(minOf(maxBytes,rx.size,3)){rx.removeFirst()}
-        fun run(pilot:Boolean=false,route:CdpJ1939Route=CdpJ1939Route.CAN_6_14_250,stored:Boolean=false)=CdpJ1939BenchDriver.run(this,{time},{time+=it},{enabled},activeDm1Only=pilot,route=route,includeStored=stored)
+        fun run(pilot:Boolean=false,route:CdpJ1939Route=CdpJ1939Route.CAN_6_14_250,stored:Boolean=false,parameters:Boolean=false)=CdpJ1939BenchDriver.run(this,{time},{time+=it},{enabled},activeDm1Only=pilot,route=route,includeStored=stored,includeParameters=parameters)
     }
     @Test fun boundedSameSocketIdentityAndSyntheticExchange() {
         val p=Fake()
@@ -114,5 +114,34 @@ class CdpJ1939BenchDriverTest {
         check(ref.results[CdpEmissionRead.DM1] is CdpJ1939Reply.Data)
         check(ref.results[CdpEmissionRead.DM2]==null && !ref.closeConfirmed)
         check(p.sent.last()=="*608V00_FE_CB\r")
+    }
+    @Test fun parameterSnapshotUsesSeparateParserAndRetainsDtc() {
+        val p=Fake(replies=listOf("*1\r","*2\r","*00 00 FF 6E 00 03 02 FF FF\r",
+            "*00 FF FF FF 00 32 FF FF FF\r","*#\r","*#\r","*1\r"))
+        val r=p.run(pilot=true,parameters=true)
+        val ref=checkNotNull(r.reference)
+        check(ref.failure==null && ref.closeConfirmed)
+        check(ref.results.keys==setOf(CdpEmissionRead.DM1))
+        val data=ref.parameters[CdpJ1939ParameterRead.EEC1] as CdpJ1939ParameterReply.Data
+        check(data.readings.single().values["rpm"]==1600.0)
+        check(p.sent.takeLast(4)==listOf("*608V00_F0_04\r","*608V00_FE_EE\r","*608V00_FE_EF\r","*607\r"))
+    }
+    @Test fun parameterSnapshotStopsAfterUnknownFormat() {
+        val p=Fake(replies=listOf("*1\r","*2\r","*00 00 FF 6E 00 03 02 FF FF\r","*00 00 FF\r","*1\r"))
+        val r=p.run(pilot=true,parameters=true)
+        val ref=checkNotNull(r.reference)
+        check(ref.failure=="PARAMETER_INVALID_OR_ADAPTER_ERROR" && ref.closeConfirmed)
+        check(ref.results[CdpEmissionRead.DM1] is CdpJ1939Reply.Data)
+        check("*608V00_FE_EE\r" !in p.sent)
+    }
+    @Test fun noParametersWithoutDm1DataOrOptIn() {
+        val p=Fake(replies=listOf("*1\r","*2\r","*#\r","*1\r"))
+        check(p.run(pilot=true,parameters=true).reference?.parameters?.isEmpty()==true)
+        check(CdpJ1939ParameterRead.entries.none{read->p.sent.contains(read.command+"\r")})
+        for(read in CdpJ1939ParameterRead.entries) {
+            check(CdpJ1939Envelope.wire(read.command)==null)
+            check(CdpJ1939Envelope.wire(read.command,includeParameters=true)!=null)
+        }
+        check(CdpJ1939Envelope.wire("*608V00_FE_CC",includeParameters=true)==null)
     }
 }
