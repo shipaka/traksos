@@ -36,7 +36,7 @@ internal object MiniFullRepairCatalog {
         MercedesBsNrAuditReference.repair(row)?.let { return it }
         MercedesMrFrAuditReference.frRepair(row)?.let { return it }
         MercedesGsTeachReference.repair(row)?.let { return it }
-        MercedesPld1996Reference.repair(row)?.let { return it }
+        MercedesPld1996Reference.repair(row)?.let { return MercedesMrD21Reference.supplement(row,it) }
         WabcoAbsCReference.repair(row)?.let { return it }
         MercedesOlderSystemsReference.repair(row)?.let { return it }
         MercedesNetworkWisReference.repair(row)?.let { return it }
@@ -47,7 +47,7 @@ internal object MiniFullRepairCatalog {
         MercedesAcmEbsWisReference.repair(row)?.let { return it }
         MercedesEapuWisReference.repair(row)?.let { return it }
         MercedesWis2012Repair.reference(row)?.let { return MercedesEngineComponentReference.supplement(row,it) }
-        MercedesLegacyRepair.reference(row)?.let { return MercedesHeavyPldReference.supplement(row,MercedesEngineComponentReference.supplement(row,it)) }
+        MercedesLegacyRepair.reference(row)?.let { return MercedesMrD21Reference.supplement(row,MercedesHeavyPldReference.supplement(row,MercedesEngineComponentReference.supplement(row,it))) }
         return ShacmanWorkshopRepair.find(row) ?: MiniRepairOrientation.reference(family.title+". "+family.scope,
             row.description.substringBefore(":"),row.description,row.source)
     }
