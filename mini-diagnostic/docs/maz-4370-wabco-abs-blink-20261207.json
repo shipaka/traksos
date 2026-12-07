@@ -1,0 +1,374 @@
+{
+  "schema": "research-only-v1",
+  "date": "2026-12-07",
+  "master": 432,
+  "issue": 394,
+  "brand": "МАЗ",
+  "modelScope": [
+    "437040",
+    "437041",
+    "437043",
+    "437141",
+    "437143"
+  ],
+  "scope": "Only listed manual vehicles with the matching WABCO ABS execution. Wheel labels are OEM A/B/C/D; physical axle placement is not established by this table.",
+  "source": {
+    "url": "https://mazcom.ru/upload/iblock/1e3/1e34914a5b08f1119dce748fad96ef15.pdf",
+    "document": "437040-3902002 РЭ (Минск, 2011)",
+    "printedPage": 139,
+    "pdfPageIndex": 138,
+    "table": "4.5",
+    "section": "4.6.2.7",
+    "visualReview": true
+  },
+  "publication": false,
+  "runtimeImportAllowed": false,
+  "hardwareVerified": false,
+  "activeCommandsAllowed": false,
+  "rights": "Factual identifiers and independent troubleshooting only; source rights and applicability review required before release.",
+  "rows": [
+    {
+      "code": "2-1",
+      "component": "Модулятор",
+      "wheelLabel": "B",
+      "meaning": "Разрыв цепи или контакт с массой",
+      "card": "modulator",
+      "namespace": "MAZ_437040_2011_WABCO_ABS_BLINK_TABLE_4_5",
+      "publish": false,
+      "observedOnVehicle": false
+    },
+    {
+      "code": "2-2",
+      "component": "Модулятор",
+      "wheelLabel": "A",
+      "meaning": "Разрыв цепи или контакт с массой",
+      "card": "modulator",
+      "namespace": "MAZ_437040_2011_WABCO_ABS_BLINK_TABLE_4_5",
+      "publish": false,
+      "observedOnVehicle": false
+    },
+    {
+      "code": "2-3",
+      "component": "Модулятор",
+      "wheelLabel": "D",
+      "meaning": "Разрыв цепи или контакт с массой",
+      "card": "modulator",
+      "namespace": "MAZ_437040_2011_WABCO_ABS_BLINK_TABLE_4_5",
+      "publish": false,
+      "observedOnVehicle": false
+    },
+    {
+      "code": "2-4",
+      "component": "Модулятор",
+      "wheelLabel": "C",
+      "meaning": "Разрыв цепи или контакт с массой",
+      "card": "modulator",
+      "namespace": "MAZ_437040_2011_WABCO_ABS_BLINK_TABLE_4_5",
+      "publish": false,
+      "observedOnVehicle": false
+    },
+    {
+      "code": "3-1",
+      "component": "Датчик скорости",
+      "wheelLabel": "B",
+      "meaning": "Избыточное расстояние до ротора",
+      "card": "gap",
+      "namespace": "MAZ_437040_2011_WABCO_ABS_BLINK_TABLE_4_5",
+      "publish": false,
+      "observedOnVehicle": false
+    },
+    {
+      "code": "3-2",
+      "component": "Датчик скорости",
+      "wheelLabel": "A",
+      "meaning": "Избыточное расстояние до ротора",
+      "card": "gap",
+      "namespace": "MAZ_437040_2011_WABCO_ABS_BLINK_TABLE_4_5",
+      "publish": false,
+      "observedOnVehicle": false
+    },
+    {
+      "code": "3-3",
+      "component": "Датчик скорости",
+      "wheelLabel": "D",
+      "meaning": "Избыточное расстояние до ротора",
+      "card": "gap",
+      "namespace": "MAZ_437040_2011_WABCO_ABS_BLINK_TABLE_4_5",
+      "publish": false,
+      "observedOnVehicle": false
+    },
+    {
+      "code": "3-4",
+      "component": "Датчик скорости",
+      "wheelLabel": "C",
+      "meaning": "Избыточное расстояние до ротора",
+      "card": "gap",
+      "namespace": "MAZ_437040_2011_WABCO_ABS_BLINK_TABLE_4_5",
+      "publish": false,
+      "observedOnVehicle": false
+    },
+    {
+      "code": "4-1",
+      "component": "Датчик скорости",
+      "wheelLabel": "B",
+      "meaning": "Замыкание либо разрыв электрической цепи",
+      "card": "circuit",
+      "namespace": "MAZ_437040_2011_WABCO_ABS_BLINK_TABLE_4_5",
+      "publish": false,
+      "observedOnVehicle": false
+    },
+    {
+      "code": "4-2",
+      "component": "Датчик скорости",
+      "wheelLabel": "A",
+      "meaning": "Замыкание либо разрыв электрической цепи",
+      "card": "circuit",
+      "namespace": "MAZ_437040_2011_WABCO_ABS_BLINK_TABLE_4_5",
+      "publish": false,
+      "observedOnVehicle": false
+    },
+    {
+      "code": "4-3",
+      "component": "Датчик скорости",
+      "wheelLabel": "D",
+      "meaning": "Замыкание либо разрыв электрической цепи",
+      "card": "circuit",
+      "namespace": "MAZ_437040_2011_WABCO_ABS_BLINK_TABLE_4_5",
+      "publish": false,
+      "observedOnVehicle": false
+    },
+    {
+      "code": "4-4",
+      "component": "Датчик скорости",
+      "wheelLabel": "C",
+      "meaning": "Замыкание либо разрыв электрической цепи",
+      "card": "circuit",
+      "namespace": "MAZ_437040_2011_WABCO_ABS_BLINK_TABLE_4_5",
+      "publish": false,
+      "observedOnVehicle": false
+    },
+    {
+      "code": "5-1",
+      "component": "Датчик скорости",
+      "wheelLabel": "B",
+      "meaning": "Нестабильное поступление импульсов",
+      "card": "intermittent",
+      "namespace": "MAZ_437040_2011_WABCO_ABS_BLINK_TABLE_4_5",
+      "publish": false,
+      "observedOnVehicle": false
+    },
+    {
+      "code": "5-2",
+      "component": "Датчик скорости",
+      "wheelLabel": "A",
+      "meaning": "Нестабильное поступление импульсов",
+      "card": "intermittent",
+      "namespace": "MAZ_437040_2011_WABCO_ABS_BLINK_TABLE_4_5",
+      "publish": false,
+      "observedOnVehicle": false
+    },
+    {
+      "code": "5-3",
+      "component": "Датчик скорости",
+      "wheelLabel": "D",
+      "meaning": "Нестабильное поступление импульсов",
+      "card": "intermittent",
+      "namespace": "MAZ_437040_2011_WABCO_ABS_BLINK_TABLE_4_5",
+      "publish": false,
+      "observedOnVehicle": false
+    },
+    {
+      "code": "5-4",
+      "component": "Датчик скорости",
+      "wheelLabel": "C",
+      "meaning": "Нестабильное поступление импульсов",
+      "card": "intermittent",
+      "namespace": "MAZ_437040_2011_WABCO_ABS_BLINK_TABLE_4_5",
+      "publish": false,
+      "observedOnVehicle": false
+    },
+    {
+      "code": "6-1",
+      "component": "Ротор / датчик скорости",
+      "wheelLabel": "B",
+      "meaning": "Неисправность зубчатого кольца либо датчика",
+      "card": "rotor",
+      "namespace": "MAZ_437040_2011_WABCO_ABS_BLINK_TABLE_4_5",
+      "publish": false,
+      "observedOnVehicle": false
+    },
+    {
+      "code": "6-2",
+      "component": "Ротор / датчик скорости",
+      "wheelLabel": "A",
+      "meaning": "Неисправность зубчатого кольца либо датчика",
+      "card": "rotor",
+      "namespace": "MAZ_437040_2011_WABCO_ABS_BLINK_TABLE_4_5",
+      "publish": false,
+      "observedOnVehicle": false
+    },
+    {
+      "code": "6-3",
+      "component": "Ротор / датчик скорости",
+      "wheelLabel": "D",
+      "meaning": "Неисправность зубчатого кольца либо датчика",
+      "card": "rotor",
+      "namespace": "MAZ_437040_2011_WABCO_ABS_BLINK_TABLE_4_5",
+      "publish": false,
+      "observedOnVehicle": false
+    },
+    {
+      "code": "6-4",
+      "component": "Ротор / датчик скорости",
+      "wheelLabel": "C",
+      "meaning": "Неисправность зубчатого кольца либо датчика",
+      "card": "rotor",
+      "namespace": "MAZ_437040_2011_WABCO_ABS_BLINK_TABLE_4_5",
+      "publish": false,
+      "observedOnVehicle": false
+    },
+    {
+      "code": "7-1",
+      "component": "ЭБУ",
+      "meaning": "Нарушена связь",
+      "card": "communication",
+      "namespace": "MAZ_437040_2011_WABCO_ABS_BLINK_TABLE_4_5",
+      "publish": false,
+      "observedOnVehicle": false
+    },
+    {
+      "code": "7-4",
+      "component": "Индикатор ABS",
+      "meaning": "Разрыв либо замыкание цепи лампы",
+      "card": "lamp",
+      "namespace": "MAZ_437040_2011_WABCO_ABS_BLINK_TABLE_4_5",
+      "publish": false,
+      "observedOnVehicle": false
+    },
+    {
+      "code": "8-1",
+      "component": "Питание ЭБУ",
+      "meaning": "Напряжение ниже допустимого",
+      "card": "supply",
+      "namespace": "MAZ_437040_2011_WABCO_ABS_BLINK_TABLE_4_5",
+      "publish": false,
+      "observedOnVehicle": false
+    },
+    {
+      "code": "8-2",
+      "component": "Питание ЭБУ",
+      "meaning": "Напряжение выше допустимого",
+      "card": "supply",
+      "namespace": "MAZ_437040_2011_WABCO_ABS_BLINK_TABLE_4_5",
+      "publish": false,
+      "observedOnVehicle": false
+    },
+    {
+      "code": "8-3",
+      "component": "ЭБУ",
+      "meaning": "Сбой внутренней диагностики",
+      "card": "internal",
+      "namespace": "MAZ_437040_2011_WABCO_ABS_BLINK_TABLE_4_5",
+      "publish": false,
+      "observedOnVehicle": false
+    },
+    {
+      "code": "8-4",
+      "component": "Конфигурация",
+      "meaning": "Несоответствие конфигурации",
+      "card": "configuration",
+      "namespace": "MAZ_437040_2011_WABCO_ABS_BLINK_TABLE_4_5",
+      "publish": false,
+      "observedOnVehicle": false
+    },
+    {
+      "code": "8-5",
+      "component": "Масса ЭБУ",
+      "meaning": "Неисправность подключения массы",
+      "card": "ground",
+      "namespace": "MAZ_437040_2011_WABCO_ABS_BLINK_TABLE_4_5",
+      "publish": false,
+      "observedOnVehicle": false
+    }
+  ],
+  "cards": {
+    "modulator": "При неподвижном автомобиле проверить идентификацию модулятора по схеме, разъёмы, следы влаги и повреждения жгута. Сопротивление цепи проверять только по документации конкретного исполнения на обесточенной цепи. Работы с пневматикой — после безопасного сброса давления.",
+    "gap": "Проверить монтаж датчика, крепление, люфт ступицы и состояние зубчатого кольца; величину зазора брать из руководства конкретной ступицы и датчика.",
+    "circuit": "Отсоединить питание согласно инструкции. Проверить целостность жгута, контактные соединения, замыкание проводов. Не подавать внешнее напряжение на датчик без подтверждённой схемы.",
+    "intermittent": "Осмотреть трассу кабеля и крепления; при неподвижном автомобиле проверить разъёмы на повреждения. Сопоставить результаты измерений и сигналов колёс на разрешённом стенде.",
+    "rotor": "Проверить зубчатое кольцо на повреждения, загрязнение, коррозию, биение и датчик на механический дефект. Не считать код автоматическим основанием для замены датчика.",
+    "communication": "Проверить питание ЭБУ и кабель диагностики, идентифицировать фактический протокол по маркировке и документации.",
+    "lamp": "Проверить цепь индикатора, разъёмы и монтаж по схеме. Не отключать контрольную лампу для сокрытия ошибки.",
+    "supply": "Проверить напряжение АКБ и падение напряжения на цепи питания ЭБУ под нагрузкой, предохранители и регулятор. Допустимые границы брать из документации конкретного блока.",
+    "internal": "Проверить питание, массу и разъёмы, исключить внешнюю неисправность; сверить артикул и обратиться к процедуре производителя, не менять кодирование наугад.",
+    "configuration": "Сверить установленный артикул, исполнение автомобиля и заводскую конфигурацию. Не записывать конфигурацию автоматически.",
+    "ground": "Проверить крепление массы, коррозию, состояние жгута и падение напряжения по заводской процедуре."
+  },
+  "nonFault": [
+    {
+      "code": "1-1",
+      "meaning": "Нет зарегистрированных неисправностей в данном режиме",
+      "publish": false
+    }
+  ],
+  "held": [
+    {
+      "sourcePage": 144,
+      "table": "4.6",
+      "reason": "Ekran ABS table rendered blank, no data transcribed"
+    },
+    {
+      "sourcePage": 145,
+      "table": "4.7",
+      "reason": "Rendered blank"
+    },
+    {
+      "sourcePage": 146,
+      "table": "4.7 continued",
+      "reason": "Rendered blank"
+    }
+  ],
+  "nextSourceIndex": [
+    {
+      "family": "ЯМЗ-651",
+      "url": "https://din76.ru/upload/medialibrary/7fa/rukovodstvo_po_remontu_dvigateley_yamz_651.pdf",
+      "locator": "651.01.01 chapter 7, indexed pages 83–100+",
+      "status": "PDF_OPEN_FAILED_NO_TRANSCRIPTION"
+    },
+    {
+      "family": "ЯМЗ-651",
+      "url": "https://sdsyar.ru/yamz/production/yamz-650/rukovodstvo651/rukovodstvo-rem-yamz-651-2012g.pdf",
+      "locator": "2012 repair manual ch7",
+      "status": "PDF_OPEN_FAILED_NO_TRANSCRIPTION"
+    },
+    {
+      "family": "ЯМЗ",
+      "url": "https://www.ymzdiesel.ru/info/page/tech",
+      "locator": "OEM technical documentation index",
+      "status": "SEARCH_INDEX_ONLY"
+    },
+    {
+      "family": "ММЗ / ЯМЗ / АБИТ",
+      "url": "https://www.abit.spb.ru/diagnostics/askan-10/diagnosticheskie-pakety/",
+      "locator": "diagnostic software package list; identifiers only",
+      "status": "SOURCE_LEAD"
+    },
+    {
+      "family": "МАЗ various model families",
+      "url": "https://eltroll2.ru/truck/MAZ.php",
+      "locator": "manual index for 6430/5440/5340/6312 variants",
+      "status": "SOURCE_LEAD"
+    },
+    {
+      "family": "Экран ABS",
+      "url": "https://autoruk.ru/maz/diagnostika-sistemy-abs-ekran-maz",
+      "locator": "secondary manual article; no-fault behavior differs from 437040 manual; do not merge namespaces",
+      "status": "HOLD_ECU_REVISION"
+    }
+  ],
+  "limits": [
+    "Do not use as SPN/FMI mapping, EBS or trailer code table.",
+    "No pin numbers or universal resistance/voltage thresholds inferred.",
+    "Braking safety: do not use code clearing or test drive as a substitute for inspection by qualified technician."
+  ]
+}

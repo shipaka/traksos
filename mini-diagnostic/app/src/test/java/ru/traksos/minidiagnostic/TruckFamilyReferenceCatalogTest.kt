@@ -6,7 +6,7 @@ import org.junit.Test
 class TruckFamilyReferenceCatalogTest {
     @Test fun allRowsAreUniqueAndSourced() {
         val all=TruckFamilyReferenceCatalog.entries+TruckFamilyReferenceCatalog.northAmericaVolvoExamples
-        assertEquals(446,all.size)
+        assertEquals(1473,all.size)
         assertEquals(all.size,all.map { it.id }.distinct().size)
         assertTrue(all.all { it.source.startsWith("https://") && it.scope.isNotBlank() })
     }
@@ -33,7 +33,7 @@ class TruckFamilyReferenceCatalogTest {
         assertEquals(listOf("КАМАЗ-910"),c.modelReferences("КамАЗ","К5",TruckSystem.ENGINE).map { it.name })
         assertTrue(c.modelReferences("КамАЗ","К3",TruckSystem.ENGINE).isEmpty())
         assertEquals(3,c.modelReferences("FAW","J6",TruckSystem.ENGINE).size)
-        assertTrue(c.modelReferences("FAW","J7",TruckSystem.ENGINE).isEmpty())
+        assertEquals(setOf("CA6DM3-55E52","CA6SM4B51E61N (LNG)"),c.modelReferences("FAW","J7",TruckSystem.ENGINE).map{it.name}.toSet())
         assertEquals(listOf("MC13A"),c.modelReferences("SITRAK","C9H",TruckSystem.ENGINE).map{it.name})
         assertEquals(setOf("EBS 5.X (KWP)","EBS 5.X (UDS)"),c.modelReferences("Shacman","X3000",TruckSystem.BRAKES).map{it.name}.toSet())
     }
@@ -41,7 +41,7 @@ class TruckFamilyReferenceCatalogTest {
         val c=TruckFamilyReferenceCatalog
         assertEquals(setOf("CA12TAX160M","CA12TAX210M","CA12TAX230M"),
             c.modelReferences("FAW","J6",TruckSystem.TRANSMISSION).map{it.name}.toSet())
-        assertTrue(c.modelReferences("FAW","J7",TruckSystem.TRANSMISSION).isEmpty())
+        assertEquals(setOf("CA12TAX265AR","ZF 12TX2621TD"),c.modelReferences("FAW","J7",TruckSystem.TRANSMISSION).map{it.name}.toSet())
         for(f in listOf("F3000","X5000","X6000")){
             assertEquals("Weichai / Cummins",c.modelReferences("Shacman",f,TruckSystem.ENGINE).single{it.type==TruckReferenceType.POWERTRAIN_FAMILY}.name)
             assertTrue(c.modelReferences("Shacman",f,TruckSystem.BRAKES).isEmpty())
@@ -51,7 +51,7 @@ class TruckFamilyReferenceCatalogTest {
     }
     @Test fun newMarketReferencesAreNotEcuSignatures() {
         val ids=setOf("КамАЗ","МАЗ","IVECO","SITRAK","HOWO","FAW","Shacman")
-        val rows=TruckFamilyReferenceCatalog.entries.filter { it.maker in ids && !it.id.startsWith("r3-") && !it.id.startsWith("iveco-r1-") && !it.id.startsWith("iveco-r2-") && !it.id.startsWith("iveco-r3-") && it.id !in setOf("sitrak-c7h-edc17","sitrak-c7h-md1","sitrak-c7h-ebs3","sitrak-c7h-cbcu","sitrak-c7h-ecas","sitrak-c7h-traxon","shacman-x3000-edc7","shacman-x3000-edc17","shacman-x3000-ebs-kwp","shacman-x3000-ebs-uds","shacman-x3000-ecas2") }
+        val rows=TruckFamilyReferenceCatalog.entries.filter { it.maker in ids && !it.id.startsWith("r3-") && !it.id.startsWith("ru-r") && !it.id.startsWith("iveco-r1-") && !it.id.startsWith("iveco-r2-") && !it.id.startsWith("iveco-r3-") && it.id !in setOf("sitrak-c7h-edc17","sitrak-c7h-md1","sitrak-c7h-ebs3","sitrak-c7h-cbcu","sitrak-c7h-ecas","sitrak-c7h-traxon","shacman-x3000-edc7","shacman-x3000-edc17","shacman-x3000-ebs-kwp","shacman-x3000-ebs-uds","shacman-x3000-ecas2") }
         assertEquals(23,rows.size)
         assertTrue(rows.all { it.type==TruckReferenceType.POWERTRAIN_FAMILY })
         assertFalse(TruckCatalog.liveReadAllowed())
