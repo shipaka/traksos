@@ -1,6 +1,6 @@
 // Рембаза (сервис-партнёр): кабинет сервиса и запись клиента в сервис.
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { get, post, put, rub, fmtTime, onEvent } from '../api.ts';
+import { get, post, put, rub, fmtTime, onEvent, getToken } from '../api.ts';
 import { BRANDS, FEE_PURPOSE, PLACES } from '../dict.ts';
 import { useAction, useMe, go, Loading, Field, Back, RubInput } from '../ui.tsx';
 import { WorkerNotices } from './ops.tsx';
@@ -143,6 +143,64 @@ function InvoicePoints({ amount, value, onChange }: { amount: number | null; val
   );
 }
 
+export function StationAvailability(){
+  const {me}=useMe();
+  const token=getToken();
+  return <StationAvailabilitySession key={JSON.stringify([me?.id,token])} token={token}/>;
+}
+function StationAvailabilitySession({token}:{token:string|null}){
+  const state=useBaseLoad<{paused:boolean;verification:string;hours:string}>(
+    ()=>baseGet('/api/base/availability'),[token],
+    e=>e.type==='service_availability_changed'||e.type==='connection_restored');
+  const [open,setOpen]=useState(false);
+  const [saving,setSaving]=useState(false);
+  const [error,setError]=useState(false);
+  const pending=useRef(false),mounted=useRef(true);
+  useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;};},[]);
+  const current=()=>mounted.current&&getToken()===token;
+  useEffect(()=>{
+    const refresh=()=>{if(current()&&!pending.current)void state.reload();};
+    const visible=()=>{if(document.visibilityState==='visible')refresh();};
+    window.addEventListener('online',refresh);
+    document.addEventListener('visibilitychange',visible);
+    return()=>{window.removeEventListener('online',refresh);document.removeEventListener('visibilitychange',visible);};
+  },[state.reload,token]);
+  const confirmed=!state.loading&&!state.error&&typeof state.data?.paused==='boolean';
+  async function choose(paused:boolean){
+    if(!confirmed||pending.current||!current())return;
+    if(state.data!.paused===paused){setOpen(false);return;}
+    pending.current=true;setSaving(true);setError(false);
+    let failed=false;
+    try{await basePut('/api/base/availability',{paused});}
+    catch{failed=true;if(current())setError(true);}
+    finally{
+      if(current()){
+        await state.reload();
+        if(current()){setSaving(false);if(!failed)setOpen(false);}
+      }
+      pending.current=false;
+    }
+  }
+  return <div className="stack" aria-label="Доступность СТО для новых записей">
+    <button className="opt" type="button" disabled={!confirmed||saving} aria-expanded={open&&confirmed}
+      onClick={()=>{setOpen(v=>!v);setError(false);}}>
+      <span className={'dot '+(confirmed&&!state.data!.paused&&state.data!.verification==='approved'?'on':'')} aria-hidden="true"/>
+      Статус · {confirmed?(state.data!.paused?'Приём приостановлен':'Приём разрешён'):'Уточняется'} ⌄
+    </button>
+    {confirmed&&state.data!.verification!=='approved'&&<small>Приём клиентов доступен только после проверки СТО.</small>}
+    {confirmed&&<small>Часы работы: {state.data!.hours}. Запись зависит также от графика.</small>}
+    {state.error&&<div role="alert">Не удалось проверить статус. <button type="button" onClick={()=>void state.reload()}>Повторить</button></div>}
+    {saving&&<small role="status">Проверяем сохранённый статус…</small>}
+    {error&&<small role="alert">Не удалось подтвердить изменение. Проверьте статус и повторите при необходимости.</small>}
+    {open&&confirmed&&<div className="stack">
+      <button className="opt" type="button" disabled={saving} aria-pressed={!state.data!.paused} onClick={()=>void choose(false)}>Разрешить новые записи</button>
+      <button className="opt" type="button" disabled={saving} aria-pressed={state.data!.paused} onClick={()=>void choose(true)}>Приостановить приём</button>
+      <small>Текущие записи и ремонты сохраняются.</small>
+    </div>}
+    <a className="note" href="#/base/me">Настройки графика и приёма →</a>
+  </div>;
+}
+
 type StationTab = 'req' | 'cars' | 'expected' | 'ready' | 'done';
 export function BaseHome({ initialTab='req' }: { initialTab?: StationTab } = {}) {
   const { me } = useMe();
@@ -204,7 +262,7 @@ function BaseHomePanel({ initialTab }: { initialTab: StationTab }) {
           <a className="btn ghost small" href="#/support/new">Написать модератору</a>
         </div>
       )}
-      {center.paused && <div className="banner warn col"><b>Приём временно закрыт</b><span className="note">Клиенты видят «приём закрыт». Включить — в карточке сервиса.</span></div>}
+      <StationAvailability/>
       {center.closedToday && <div className="banner col"><b>Сегодня вы закрыты</b><span className="note">Записаться на сегодня нельзя — только на другие дни.</span></div>}
       {center.confirmDue && (
         <div className="card">
@@ -1353,20 +1411,35 @@ const monthName = (m: string) => { const [y, mm] = m.split('-').map(Number); ret
 /** Финансы рембазы: сверху — сколько придёт и когда, ниже — по месяцам, потом — каждый счёт со своей разбивкой. */
 export function BaseMoney() {
   const { me } = useMe();
-  return <BaseMoneyPanel key={me?.id ?? 'guest'} />;
+  return <BaseMoneyPanel key={(me?.id ?? 'guest')+':'+[...(me?.roles??[])].sort().join(',')} />;
 }
 function BaseMoneyPanel() {
-  const m = useBaseLoad(() => baseGet('/api/base/money'), [], isBookingEvent);
+  // Each cursor identifies a separate private server snapshot; never merge
+  // invoices from different reads or compute financial totals in the browser.
+  const [trail,setTrail]=useState<(string|null)[]>([null]);
+  const before=trail[trail.length-1];
+  const m = useBaseLoad(() => baseGet('/api/base/money'+(before?'?before='+encodeURIComponent(before):'')), [before],
+    e=>isBookingEvent(e)||e.type==='connection_restored');
   const pts = useBaseLoad(() => baseGet('/api/me/referral'), [], (e) => e.type === 'points');
   const [filter, setFilter] = useState<'all' | 'to_pay' | 'unpaid' | 'awaiting' | 'paid' | 'disputed'>('all');
-  if (!m.data) return <main><StationLoading error={m.error} reload={m.reload} /></main>;
+  const first=()=>setTrail([null]);
+  const previous=()=>setTrail(old=>old===trail&&old.length>1?old.slice(0,-1):old);
+  if (!m.data) return <main><StationLoading error={m.error} reload={m.reload} />
+    {trail.length>1&&<div className="row"><button type="button" className="btn ghost small" onClick={previous}>Предыдущая страница</button>
+      <button type="button" className="btn ghost small" onClick={first}>К первым счетам</button></div>}
+  </main>;
   const { summary: s, months, items, rule } = m.data;
+  const paged=Number.isSafeInteger(m.data.totalCount)&&m.data.totalCount>=items.length&&typeof m.data.hasMore==='boolean';
+  const nextCursor=paged&&m.data.hasMore&&typeof m.data.nextBefore==='string'&&m.data.nextBefore&&
+    !trail.includes(m.data.nextBefore)?m.data.nextBefore:null;
+  const next=()=>{if(nextCursor)setTrail(old=>old===trail?[...old,nextCursor]:old);};
   const shown = items.filter((x: any) => filter === 'all' || x.state === filter);
   return (
     <main>
       <div>
         <h1>Финансы</h1>
         <div className="sub">Каждый счёт — с работами, комиссией и выплатой. Непонятно — задайте вопрос по счёту.</div>
+        {!paged&&<p className="note" role="status">Полнота финансовой истории не подтверждена текущей версией сервера.</p>}
       </div>
 
       <div className="card">
@@ -1395,6 +1468,7 @@ function BaseMoneyPanel() {
 
       {months.length > 0 && <details className="card">
         <summary><b>По месяцам</b></summary>
+        {paged&&<span className="note">По московскому времени. {m.data.undatedCount>0?`Без даты в разбивке: ${m.data.undatedCount} сч.`:""}</span>}
         <div className="stack" style={{ marginTop: 8 }}>
           {months.map((x: any) => (
             <details key={x.month} className="card flat" style={{ gap: 4 }}>
@@ -1410,11 +1484,12 @@ function BaseMoneyPanel() {
       </details>}
 
       <span className="label">Счета</span>
+      {paged&&<p className="note" role="status">Всего счетов: {m.data.totalCount} · страница {trail.length} · на странице: {items.length}. Фильтр применяется к текущей странице.</p>}
       <div className="scroll-x">
         {([['all', 'Все'], ['to_pay', 'К выплате'], ['unpaid', 'Ждут оплаты'], ['awaiting', 'Ждут сверки'], ['paid', 'Выплачено'], ['disputed', 'Споры']] as const).map(([k, n]) =>
           <button key={k} className="chip" aria-pressed={filter === k} onClick={() => setFilter(k)}>{n}</button>)}
       </div>
-      {!shown.length ? <div className="empty">{items.length ? 'Здесь пусто' : 'Счетов пока нет — появятся после «Выставить счёт»'}</div> : (
+      {!shown.length ? <div className="empty">{items.length ? 'На этой странице нет счетов с выбранным статусом' : paged&&m.data.totalCount===0 ? 'Счетов пока нет — появятся после «Выставить счёт»' : 'На этой странице счетов нет'}</div> : (
         <div className="stack">
           {shown.map((x: any) => (
             <details key={x.id} className="card" style={{ gap: 6 }}>
@@ -1443,6 +1518,12 @@ function BaseMoneyPanel() {
           ))}
         </div>
       )}
+      {(trail.length>1||nextCursor)&&<div className="row" aria-label="Страницы счетов">
+        {trail.length>1&&<><button type="button" className="btn ghost small" onClick={previous}>Предыдущая страница</button>
+          <button type="button" className="btn ghost small" onClick={first}>К первым счетам</button></>}
+        {nextCursor&&<button type="button" className="btn ghost small" onClick={next}>Более ранние счета</button>}
+      </div>}
+      {paged&&m.data.hasMore&&!nextCursor&&<p className="note" role="alert">Не удалось открыть следующую страницу. <button className="btn ghost small" type="button" onClick={m.reload}>Обновить счета</button></p>}
     </main>
   );
 }

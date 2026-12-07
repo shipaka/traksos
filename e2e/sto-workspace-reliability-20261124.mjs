@@ -11,6 +11,9 @@ export const requests=()=>window.__sto.pending;
 // The mounted night-agreement component shares this same synthetic session.
 export const getToken=()=>window.__sto.me?'ci-sto:'+window.__sto.me.id:null;
 export function get(path) {
+  // Availability is a separate read; keep it independent of the queued
+  // station snapshot responses exercised below.
+  if(path==='/api/base/availability')return Promise.resolve({paused:false,verification:'approved',hours:'08:00–20:00'});
   return new Promise((resolve,reject)=>{
     window.__sto.pending.push({method:'GET',path,resolve,reject});
   });
@@ -155,6 +158,11 @@ try{
   await page.addScriptTag({content:js.text});
   const waitGet=(path,count=1)=>page.waitForFunction(({path,count})=>
     window.__sto.pending.filter(x=>x.method==='GET' && x.path===path).length>=count,{path,count});
+  const baseIndex=async(occurrence)=>page.evaluate(n=>{
+    const matches=window.__sto.pending.map((x,index)=>({x,index})).filter(({x})=>x.method==='GET'&&x.path==='/api/base');
+    if(!matches[n-1])throw Error('Missing station GET occurrence '+n);
+    return matches[n-1].index;
+  },occurrence);
   const answer=async(index,data)=>page.evaluate(({index,data})=>window.__sto.pending[index].resolve(data),{index,data});
   const reject=async(index,err)=>page.evaluate(({index,err})=>window.__sto.pending[index].reject(Error(err)),{index,err});
   const change=async(view,user)=>page.evaluate(({view,user})=>{
@@ -162,21 +170,22 @@ try{
     if(view)window.__sto.changeView(view);
   },{view,user});
   await waitGet('/api/base');
-  await answer(0,center('СТО A'));
+  await answer(await baseIndex(1),center('СТО A'));
   await page.getByRole('heading',{name:'Рембаза «СТО A»'}).waitFor();
+  await page.getByRole('button',{name:/Статус · Приём разрешён/}).waitFor();
   // A WebSocket refresh invalidates the old private snapshot immediately.
   await page.evaluate(()=>window.__sto.listeners.forEach(fn=>fn({type:'booking'})));
   await waitGet('/api/base',2);
   await page.getByRole('status').filter({hasText:'Загрузка…'}).waitFor({timeout:2000});
   assert(await page.getByText('Рембаза «СТО A»').count()===0,
     'Old station still visible while refreshed data is unverified');
-  await reject(1,'Эфирная сеть отключена');
+  await reject(await baseIndex(2),'Эфирная сеть отключена');
   await page.getByRole('alert').getByRole('button',{name:'Повторить загрузку'}).waitFor();
   assert(await page.getByText('Рембаза «СТО A»').count()===0,
     'Prior station data visible after a failed GET');
   await page.getByRole('button',{name:'Повторить загрузку'}).click();
   await waitGet('/api/base',3);
-  await answer(2,center('СТО A актуальная'));
+  await answer(await baseIndex(3),center('СТО A актуальная'));
   await page.getByRole('heading',{name:'Рембаза «СТО A актуальная»'}).waitFor();
 
   // Old A request returns after A->B login; it cannot render an A company,
@@ -188,13 +197,13 @@ try{
   await page.getByRole('status').filter({hasText:'Загрузка…'}).waitFor({timeout:2000});
   assert(await page.getByText('Рембаза «СТО A актуальная»').count()===0,
     'Account swap retained private old station data');
-  await answer(4,center('СТО B'));
+  await answer(await baseIndex(5),center('СТО B'));
   await page.getByRole('heading',{name:'Рембаза «СТО B»'}).waitFor();
   await page.screenshot({path:'e2e/shots/sto-reliability/sto-cabinet-390.png',fullPage:true});
   await page.setViewportSize({width:1440,height:900});
   await page.screenshot({path:'e2e/shots/sto-reliability/sto-cabinet-1440.png',fullPage:true});
   await page.setViewportSize({width:390,height:844});
-  await answer(3,center('Старое A НЕ показывать'));
+  await answer(await baseIndex(4),center('Старое A НЕ показывать'));
   await page.waitForTimeout(70);
   assert(await page.getByText('Старое A НЕ показывать').count()===0,
     'Late A response displaced the new B cabinet');
@@ -228,6 +237,52 @@ try{
   await answer(financeThird,money(200000));
   await page.getByRole('heading',{name:'Финансы'}).waitFor();
   await page.screenshot({path:'e2e/shots/sto-reliability/sto-finance-390.png',fullPage:true});
+
+  // The existing finance screen must traverse older invoices without
+  // misrepresenting a page filter as a filter of all historical records.
+  const inv=(id,number,state)=>({id,number,state,status:state==='paid'?'closed':'invoiced',
+    works:[],vehicle:null,client:'Синтетический клиент',amount:10000,discount:0,
+    commission:500,commissionFull:500,points:0,payout:9500,invoicedAt:'2026-11-20T00:00:00Z'});
+  const pageOne={...money(200000),totalCount:301,hasMore:true,nextBefore:'cursor-A',monthTimezone:'Europe/Moscow',
+    items:[inv('new',7001,'awaiting')]};
+  const pageTwo={...money(200000),totalCount:301,hasMore:false,nextBefore:null,monthTimezone:'Europe/Moscow',
+    items:[inv('old',7002,'paid')]};
+  await page.evaluate(()=>window.__sto.listeners.forEach(fn=>fn({type:'booking'})));
+  await waitGet('/api/base/money',4);
+  const lastIndex=path=>page.evaluate(path=>window.__sto.pending.findLastIndex(x=>x.path===path),path);
+  await answer(await lastIndex('/api/base/money'),pageOne);
+  await page.getByText('Счёт №7001',{exact:true}).waitFor();
+  await page.getByRole('button',{name:'Выплачено',exact:true}).click();
+  await page.getByText('На этой странице нет счетов с выбранным статусом').waitFor();
+  await page.getByText(/Фильтр применяется к текущей странице/).waitFor();
+  // Two synchronous presses must advance only one cursor.
+  await page.getByRole('button',{name:'Более ранние счета'}).evaluate(el=>{el.click();el.click();});
+  const older='/api/base/money?before=cursor-A';
+  await waitGet(older);
+  await page.getByRole('status').filter({hasText:'Загрузка…'}).waitFor();
+  assert(await page.getByText('Счёт №7001',{exact:true}).count()===0,'Old page remained during new read');
+  await reject(await lastIndex(older),'Ошибка старой страницы');
+  await page.getByRole('alert').getByRole('button',{name:'Повторить загрузку'}).click();
+  await waitGet(older,2);
+  await answer(await lastIndex(older),pageTwo);
+  await page.getByText('Счёт №7002',{exact:true}).waitFor();
+  await page.getByText(/Всего счетов: 301 · страница 2/).waitFor();
+  assert(await page.getByRole('button',{name:'Более ранние счета'}).count()===0,'Final page offers a next cursor');
+  await page.getByRole('button',{name:'Предыдущая страница'}).click();
+  await waitGet('/api/base/money',5);
+  await answer(await lastIndex('/api/base/money'),pageOne);
+  await page.getByText(/Всего счетов: 301 · страница 1/).waitFor();
+  await page.getByRole('button',{name:'Все',exact:true}).click();
+  await page.getByText('Счёт №7001',{exact:true}).waitFor();
+  await page.getByRole('button',{name:'Более ранние счета'}).click();
+  await waitGet(older,3);
+  const staleFinance=await lastIndex(older);
+  // Route departure invalidates the pending read. The original account
+  // remains in use for the existing search-preference regression below.
+  await change('search');
+  await answer(staleFinance,pageTwo);
+  await page.getByRole('heading',{name:'Найти рембазу'}).waitFor();
+  assert(await page.getByText('Счёт №7002',{exact:true}).count()===0,'Late finance page leaked into another screen');
 
   // Search preferences are scoped by actual identity and fully validated.
   await change('search');
