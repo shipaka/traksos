@@ -63,12 +63,13 @@
   position: absolute;
   pointer-events: none;
   z-index: -1;
-  top: -125px;
-  right: -98px;
-  width: 330px;
-  height: 340px;
-  border-radius: 50%;
-  background: radial-gradient(circle at center, rgba(255, 122, 55, .17) 0%, rgba(251, 112, 48, .08) 35%, transparent 71%);
+  /* Keep the same visible glow inside the panel's scrollable bounds. The
+     previous negative right inset added 98px to scrollWidth on 320px phones. */
+  top: 0;
+  right: 0;
+  width: min(232px, 100%);
+  height: 215px;
+  background: radial-gradient(circle 235px at calc(100% - 67px) 45px, rgba(255, 122, 55, .17) 0%, rgba(251, 112, 48, .08) 35%, transparent 71%);
   opacity: .62;
   animation: tr-auth-glow-arrive .9s ease-out both;
 }
