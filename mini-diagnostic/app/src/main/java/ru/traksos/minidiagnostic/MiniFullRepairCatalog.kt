@@ -11,6 +11,7 @@ internal object MiniFullRepairCatalog {
     }
     fun display(edition:DisplayReferenceEdition,code:String):MiniRepairReference? {
         val row=DisplayReferenceLookup.find(edition,code.trim())?.takeIf{it.exactPair}?:return null
+        MiniHaldexModalRepair.lookup(edition,code)?.let{return it}
         return MiniRepairCatalog.display(edition,code)
             ?:if(edition==DisplayReferenceEdition.HALDEX_GEN2_INFO1)MiniHaldexGen2Repair.find(code.trim(),row)
             else MiniRepairOrientation.reference(edition.title,row.component,row.condition,row.source)
