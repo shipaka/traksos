@@ -525,7 +525,9 @@
       "row": 1,
       "procedurePage": 18,
       "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
-      "publish": false
+      "publish": false,
+      "procedureLocatorSource": "manual contents page 1, FL-16/17 code table",
+      "procedureBodyReviewed": "FL-18–19 only; rest not reviewed"
     },
     {
       "id": "hyundai-d4dd-eg77d-p0093",
@@ -538,7 +540,9 @@
       "row": 2,
       "procedurePage": 32,
       "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
-      "publish": false
+      "publish": false,
+      "procedureLocatorSource": "manual contents page 1, FL-16/17 code table",
+      "procedureBodyReviewed": false
     },
     {
       "id": "hyundai-d4dd-eg77d-p0107",
@@ -551,7 +555,9 @@
       "row": 3,
       "procedurePage": 46,
       "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
-      "publish": false
+      "publish": false,
+      "procedureLocatorSource": "manual contents page 1, FL-16/17 code table",
+      "procedureBodyReviewed": false
     },
     {
       "id": "hyundai-d4dd-eg77d-p0108",
@@ -564,7 +570,9 @@
       "row": 4,
       "procedurePage": 49,
       "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
-      "publish": false
+      "publish": false,
+      "procedureLocatorSource": "manual contents page 1, FL-16/17 code table",
+      "procedureBodyReviewed": false
     },
     {
       "id": "hyundai-d4dd-eg77d-p0112",
@@ -577,7 +585,9 @@
       "row": 5,
       "procedurePage": 53,
       "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
-      "publish": false
+      "publish": false,
+      "procedureLocatorSource": "manual contents page 1, FL-16/17 code table",
+      "procedureBodyReviewed": false
     },
     {
       "id": "hyundai-d4dd-eg77d-p0113",
@@ -590,7 +600,9 @@
       "row": 6,
       "procedurePage": 64,
       "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
-      "publish": false
+      "publish": false,
+      "procedureLocatorSource": "manual contents page 1, FL-16/17 code table",
+      "procedureBodyReviewed": false
     },
     {
       "id": "hyundai-d4dd-eg77d-p0117",
@@ -603,7 +615,9 @@
       "row": 7,
       "procedurePage": 74,
       "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
-      "publish": false
+      "publish": false,
+      "procedureLocatorSource": "manual contents page 1, FL-16/17 code table",
+      "procedureBodyReviewed": false
     },
     {
       "id": "hyundai-d4dd-eg77d-p0118",
@@ -616,7 +630,9 @@
       "row": 8,
       "procedurePage": 81,
       "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
-      "publish": false
+      "publish": false,
+      "procedureLocatorSource": "manual contents page 1, FL-16/17 code table",
+      "procedureBodyReviewed": false
     },
     {
       "id": "hyundai-d4dd-eg77d-p0120",
@@ -629,7 +645,9 @@
       "row": 9,
       "procedurePage": 87,
       "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
-      "publish": false
+      "publish": false,
+      "procedureLocatorSource": "manual contents page 1, FL-16/17 code table",
+      "procedureBodyReviewed": false
     },
     {
       "id": "hyundai-d4dd-eg77d-p0121",
@@ -642,7 +660,9 @@
       "row": 10,
       "procedurePage": 102,
       "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
-      "publish": false
+      "publish": false,
+      "procedureLocatorSource": "manual contents page 1, FL-16/17 code table",
+      "procedureBodyReviewed": false
     },
     {
       "id": "hyundai-d4dd-eg77d-p0122",
@@ -655,7 +675,9 @@
       "row": 11,
       "procedurePage": 117,
       "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
-      "publish": false
+      "publish": false,
+      "procedureLocatorSource": "manual contents page 1, FL-16/17 code table",
+      "procedureBodyReviewed": false
     },
     {
       "id": "hyundai-d4dd-eg77d-p0123",
@@ -668,7 +690,9 @@
       "row": 12,
       "procedurePage": 130,
       "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
-      "publish": false
+      "publish": false,
+      "procedureLocatorSource": "manual contents page 1, FL-16/17 code table",
+      "procedureBodyReviewed": false
     },
     {
       "id": "hyundai-d4dd-eg77d-p0182",
@@ -681,7 +705,9 @@
       "row": 13,
       "procedurePage": 141,
       "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
-      "publish": false
+      "publish": false,
+      "procedureLocatorSource": "manual contents page 1, FL-16/17 code table",
+      "procedureBodyReviewed": false
     },
     {
       "id": "hyundai-d4dd-eg77d-p0183",
@@ -694,7 +720,9 @@
       "row": 14,
       "procedurePage": 148,
       "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
-      "publish": false
+      "publish": false,
+      "procedureLocatorSource": "manual contents page 1, FL-16/17 code table",
+      "procedureBodyReviewed": false
     },
     {
       "id": "hyundai-d4dd-eg77d-p0192",
@@ -707,7 +735,9 @@
       "row": 15,
       "procedurePage": 155,
       "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
-      "publish": false
+      "publish": false,
+      "procedureLocatorSource": "manual contents page 1, FL-16/17 code table",
+      "procedureBodyReviewed": false
     },
     {
       "id": "hyundai-d4dd-eg77d-p0193",
@@ -720,7 +750,9 @@
       "row": 16,
       "procedurePage": 168,
       "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
-      "publish": false
+      "publish": false,
+      "procedureLocatorSource": "manual contents page 1, FL-16/17 code table",
+      "procedureBodyReviewed": false
     },
     {
       "id": "hyundai-d4dd-eg77d-p0194",
@@ -733,7 +765,9 @@
       "row": 17,
       "procedurePage": 179,
       "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
-      "publish": false
+      "publish": false,
+      "procedureLocatorSource": "manual contents page 1, FL-16/17 code table",
+      "procedureBodyReviewed": false
     },
     {
       "id": "hyundai-d4dd-eg77d-p0201",
@@ -746,7 +780,9 @@
       "row": 18,
       "procedurePage": 193,
       "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
-      "publish": false
+      "publish": false,
+      "procedureLocatorSource": "manual contents page 1, FL-16/17 code table",
+      "procedureBodyReviewed": false
     },
     {
       "id": "hyundai-d4dd-eg77d-p0202",
@@ -759,7 +795,9 @@
       "row": 19,
       "procedurePage": 203,
       "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
-      "publish": false
+      "publish": false,
+      "procedureLocatorSource": "manual contents page 1, FL-16/17 code table",
+      "procedureBodyReviewed": false
     },
     {
       "id": "hyundai-d4dd-eg77d-p0203",
@@ -772,7 +810,9 @@
       "row": 20,
       "procedurePage": 213,
       "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
-      "publish": false
+      "publish": false,
+      "procedureLocatorSource": "manual contents page 1, FL-16/17 code table",
+      "procedureBodyReviewed": false
     },
     {
       "id": "hyundai-d4dd-eg77d-p0204",
@@ -785,7 +825,9 @@
       "row": 21,
       "procedurePage": 223,
       "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
-      "publish": false
+      "publish": false,
+      "procedureLocatorSource": "manual contents page 1, FL-16/17 code table",
+      "procedureBodyReviewed": false
     },
     {
       "id": "hyundai-d4dd-eg77d-p0217",
@@ -798,7 +840,9 @@
       "row": 22,
       "procedurePage": 233,
       "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
-      "publish": false
+      "publish": false,
+      "procedureLocatorSource": "manual contents page 1, FL-16/17 code table",
+      "procedureBodyReviewed": false
     },
     {
       "id": "hyundai-d4dd-eg77d-p0219",
@@ -811,7 +855,9 @@
       "row": 23,
       "procedurePage": 237,
       "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
-      "publish": false
+      "publish": false,
+      "procedureLocatorSource": "manual contents page 1, FL-16/17 code table",
+      "procedureBodyReviewed": false
     },
     {
       "id": "hyundai-d4dd-eg77d-p0220",
@@ -824,7 +870,9 @@
       "row": 24,
       "procedurePage": 248,
       "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
-      "publish": false
+      "publish": false,
+      "procedureLocatorSource": "manual contents page 1, FL-16/17 code table",
+      "procedureBodyReviewed": false
     },
     {
       "id": "hyundai-d4dd-eg77d-p0221",
@@ -837,7 +885,9 @@
       "row": 25,
       "procedurePage": 263,
       "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
-      "publish": false
+      "publish": false,
+      "procedureLocatorSource": "manual contents page 1, FL-16/17 code table",
+      "procedureBodyReviewed": false
     },
     {
       "id": "hyundai-d4dd-eg77d-p0222",
@@ -850,7 +900,9 @@
       "row": 26,
       "procedurePage": 278,
       "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
-      "publish": false
+      "publish": false,
+      "procedureLocatorSource": "manual contents page 1, FL-16/17 code table",
+      "procedureBodyReviewed": false
     },
     {
       "id": "hyundai-d4dd-eg77d-p0223",
@@ -863,7 +915,9 @@
       "row": 27,
       "procedurePage": 291,
       "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
-      "publish": false
+      "publish": false,
+      "procedureLocatorSource": "manual contents page 1, FL-16/17 code table",
+      "procedureBodyReviewed": false
     },
     {
       "id": "hyundai-d4dd-eg77d-p0225",
@@ -876,7 +930,9 @@
       "row": 28,
       "procedurePage": 302,
       "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
-      "publish": false
+      "publish": false,
+      "procedureLocatorSource": "manual contents page 1, FL-16/17 code table",
+      "procedureBodyReviewed": false
     },
     {
       "id": "hyundai-d4dd-eg77d-p0226",
@@ -889,7 +945,9 @@
       "row": 29,
       "procedurePage": 311,
       "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
-      "publish": false
+      "publish": false,
+      "procedureLocatorSource": "manual contents page 1, FL-16/17 code table",
+      "procedureBodyReviewed": false
     },
     {
       "id": "hyundai-d4dd-eg77d-p0236",
@@ -902,7 +960,9 @@
       "row": 30,
       "procedurePage": 320,
       "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
-      "publish": false
+      "publish": false,
+      "procedureLocatorSource": "manual contents page 1, FL-16/17 code table",
+      "procedureBodyReviewed": false
     },
     {
       "id": "hyundai-d4dd-eg77d-p0237",
@@ -915,7 +975,9 @@
       "row": 31,
       "procedurePage": 332,
       "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
-      "publish": false
+      "publish": false,
+      "procedureLocatorSource": "manual contents page 1, FL-16/17 code table",
+      "procedureBodyReviewed": false
     },
     {
       "id": "hyundai-d4dd-eg77d-p0238",
@@ -928,7 +990,9 @@
       "row": 32,
       "procedurePage": 342,
       "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
-      "publish": false
+      "publish": false,
+      "procedureLocatorSource": "manual contents page 1, FL-16/17 code table",
+      "procedureBodyReviewed": false
     },
     {
       "id": "hyundai-d4dd-eg77d-p0301",
@@ -941,7 +1005,9 @@
       "row": 33,
       "procedurePage": 352,
       "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
-      "publish": false
+      "publish": false,
+      "procedureLocatorSource": "manual contents page 1, FL-16/17 code table",
+      "procedureBodyReviewed": false
     },
     {
       "id": "hyundai-d4dd-eg77d-p0302",
@@ -954,7 +1020,9 @@
       "row": 34,
       "procedurePage": 362,
       "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
-      "publish": false
+      "publish": false,
+      "procedureLocatorSource": "manual contents page 1, FL-16/17 code table",
+      "procedureBodyReviewed": false
     },
     {
       "id": "hyundai-d4dd-eg77d-p0303",
@@ -967,7 +1035,9 @@
       "row": 35,
       "procedurePage": 372,
       "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
-      "publish": false
+      "publish": false,
+      "procedureLocatorSource": "manual contents page 1, FL-16/17 code table",
+      "procedureBodyReviewed": false
     },
     {
       "id": "hyundai-d4dd-eg77d-p0304",
@@ -980,7 +1050,9 @@
       "row": 36,
       "procedurePage": 382,
       "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
-      "publish": false
+      "publish": false,
+      "procedureLocatorSource": "manual contents page 1, FL-16/17 code table",
+      "procedureBodyReviewed": false
     },
     {
       "id": "hyundai-d4dd-eg77d-p0335",
@@ -993,7 +1065,9 @@
       "row": 37,
       "procedurePage": 392,
       "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
-      "publish": false
+      "publish": false,
+      "procedureLocatorSource": "manual contents page 1, FL-16/17 code table",
+      "procedureBodyReviewed": false
     },
     {
       "id": "hyundai-d4dd-eg77d-p0340",
@@ -1006,7 +1080,9 @@
       "row": 38,
       "procedurePage": 404,
       "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
-      "publish": false
+      "publish": false,
+      "procedureLocatorSource": "manual contents page 1, FL-16/17 code table",
+      "procedureBodyReviewed": false
     },
     {
       "id": "hyundai-d4dd-eg77d-p0385",
@@ -1019,7 +1095,9 @@
       "row": 39,
       "procedurePage": 416,
       "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
-      "publish": false
+      "publish": false,
+      "procedureLocatorSource": "manual contents page 1, FL-16/17 code table",
+      "procedureBodyReviewed": false
     },
     {
       "id": "hyundai-d4dd-eg77d-p0501",
@@ -1032,7 +1110,9 @@
       "row": 40,
       "procedurePage": 421,
       "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
-      "publish": false
+      "publish": false,
+      "procedureLocatorSource": "manual contents page 1, FL-16/17 code table",
+      "procedureBodyReviewed": false
     },
     {
       "id": "hyundai-d4dd-eg77d-p0502",
@@ -1044,7 +1124,10 @@
       "tablePage": 17,
       "row": 41,
       "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
-      "publish": false
+      "publish": false,
+      "procedurePage": 432,
+      "procedureLocatorSource": "manual contents page 1, FL-16/17 code table",
+      "procedureBodyReviewed": false
     },
     {
       "id": "hyundai-d4dd-eg77d-p0503",
@@ -1056,7 +1139,10 @@
       "tablePage": 17,
       "row": 42,
       "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
-      "publish": false
+      "publish": false,
+      "procedurePage": 443,
+      "procedureLocatorSource": "manual contents page 1, FL-16/17 code table",
+      "procedureBodyReviewed": false
     },
     {
       "id": "hyundai-d4dd-eg77d-p0562",
@@ -1068,7 +1154,10 @@
       "tablePage": 17,
       "row": 43,
       "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
-      "publish": false
+      "publish": false,
+      "procedurePage": 454,
+      "procedureLocatorSource": "manual contents page 1, FL-16/17 code table",
+      "procedureBodyReviewed": false
     },
     {
       "id": "hyundai-d4dd-eg77d-p0563",
@@ -1080,7 +1169,10 @@
       "tablePage": 17,
       "row": 44,
       "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
-      "publish": false
+      "publish": false,
+      "procedurePage": 460,
+      "procedureLocatorSource": "manual contents page 1, FL-16/17 code table",
+      "procedureBodyReviewed": false
     },
     {
       "id": "hyundai-d4dd-eg77d-p0601",
@@ -1092,7 +1184,10 @@
       "tablePage": 17,
       "row": 45,
       "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
-      "publish": false
+      "publish": false,
+      "procedurePage": 466,
+      "procedureLocatorSource": "manual contents page 1, FL-16/17 code table",
+      "procedureBodyReviewed": false
     },
     {
       "id": "hyundai-d4dd-eg77d-p0602",
@@ -1104,7 +1199,10 @@
       "tablePage": 17,
       "row": 46,
       "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
-      "publish": false
+      "publish": false,
+      "procedurePage": 468,
+      "procedureLocatorSource": "manual contents page 1, FL-16/17 code table",
+      "procedureBodyReviewed": false
     },
     {
       "id": "hyundai-d4dd-eg77d-p0606",
@@ -1116,7 +1214,10 @@
       "tablePage": 17,
       "row": 47,
       "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
-      "publish": false
+      "publish": false,
+      "procedurePage": 470,
+      "procedureLocatorSource": "manual contents page 1, FL-16/17 code table",
+      "procedureBodyReviewed": false
     },
     {
       "id": "hyundai-d4dd-eg77d-p0607",
@@ -1128,7 +1229,10 @@
       "tablePage": 17,
       "row": 48,
       "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
-      "publish": false
+      "publish": false,
+      "procedurePage": 472,
+      "procedureLocatorSource": "manual contents page 1, FL-16/17 code table",
+      "procedureBodyReviewed": false
     },
     {
       "id": "hyundai-d4dd-eg77d-p0615",
@@ -1140,7 +1244,10 @@
       "tablePage": 17,
       "row": 49,
       "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
-      "publish": false
+      "publish": false,
+      "procedurePage": 474,
+      "procedureLocatorSource": "manual contents page 1, FL-16/17 code table",
+      "procedureBodyReviewed": false
     },
     {
       "id": "hyundai-d4dd-eg77d-p0627",
@@ -1152,7 +1259,10 @@
       "tablePage": 17,
       "row": 50,
       "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
-      "publish": false
+      "publish": false,
+      "procedurePage": 478,
+      "procedureLocatorSource": "manual contents page 1, FL-16/17 code table",
+      "procedureBodyReviewed": false
     },
     {
       "id": "hyundai-d4dd-eg77d-p0629",
@@ -1164,7 +1274,10 @@
       "tablePage": 17,
       "row": 51,
       "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
-      "publish": false
+      "publish": false,
+      "procedurePage": 488,
+      "procedureLocatorSource": "manual contents page 1, FL-16/17 code table",
+      "procedureBodyReviewed": false
     },
     {
       "id": "hyundai-d4dd-eg77d-p0704",
@@ -1176,7 +1289,10 @@
       "tablePage": 17,
       "row": 52,
       "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
-      "publish": false
+      "publish": false,
+      "procedurePage": 498,
+      "procedureLocatorSource": "manual contents page 1, FL-16/17 code table",
+      "procedureBodyReviewed": false
     },
     {
       "id": "hyundai-d4dd-eg77d-p0850",
@@ -1188,7 +1304,10 @@
       "tablePage": 17,
       "row": 53,
       "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
-      "publish": false
+      "publish": false,
+      "procedurePage": 505,
+      "procedureLocatorSource": "manual contents page 1, FL-16/17 code table",
+      "procedureBodyReviewed": false
     },
     {
       "id": "hyundai-d4dd-eg77d-p1091",
@@ -1200,7 +1319,10 @@
       "tablePage": 17,
       "row": 54,
       "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
-      "publish": false
+      "publish": false,
+      "procedurePage": 512,
+      "procedureLocatorSource": "manual contents page 1, FL-16/17 code table",
+      "procedureBodyReviewed": false
     },
     {
       "id": "hyundai-d4dd-eg77d-p1092",
@@ -1212,7 +1334,10 @@
       "tablePage": 17,
       "row": 55,
       "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
-      "publish": false
+      "publish": false,
+      "procedurePage": 522,
+      "procedureLocatorSource": "manual contents page 1, FL-16/17 code table",
+      "procedureBodyReviewed": false
     },
     {
       "id": "hyundai-d4dd-eg77d-p1093",
@@ -1224,7 +1349,10 @@
       "tablePage": 17,
       "row": 56,
       "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
-      "publish": false
+      "publish": false,
+      "procedurePage": 532,
+      "procedureLocatorSource": "manual contents page 1, FL-16/17 code table",
+      "procedureBodyReviewed": false
     },
     {
       "id": "hyundai-d4dd-eg77d-p1094",
@@ -1236,7 +1364,10 @@
       "tablePage": 17,
       "row": 57,
       "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
-      "publish": false
+      "publish": false,
+      "procedurePage": 542,
+      "procedureLocatorSource": "manual contents page 1, FL-16/17 code table",
+      "procedureBodyReviewed": false
     },
     {
       "id": "hyundai-d4dd-eg77d-p1120",
@@ -1248,7 +1379,10 @@
       "tablePage": 17,
       "row": 58,
       "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
-      "publish": false
+      "publish": false,
+      "procedurePage": 552,
+      "procedureLocatorSource": "manual contents page 1, FL-16/17 code table",
+      "procedureBodyReviewed": false
     },
     {
       "id": "hyundai-d4dd-eg77d-p1190",
@@ -1260,7 +1394,10 @@
       "tablePage": 17,
       "row": 59,
       "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
-      "publish": false
+      "publish": false,
+      "procedurePage": 567,
+      "procedureLocatorSource": "manual contents page 1, FL-16/17 code table",
+      "procedureBodyReviewed": false
     },
     {
       "id": "hyundai-d4dd-eg77d-p1217",
@@ -1272,7 +1409,10 @@
       "tablePage": 17,
       "row": 60,
       "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
-      "publish": false
+      "publish": false,
+      "procedurePage": 576,
+      "procedureLocatorSource": "manual contents page 1, FL-16/17 code table",
+      "procedureBodyReviewed": false
     },
     {
       "id": "hyundai-d4dd-eg77d-p1218",
@@ -1284,7 +1424,10 @@
       "tablePage": 17,
       "row": 61,
       "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
-      "publish": false
+      "publish": false,
+      "procedurePage": 586,
+      "procedureLocatorSource": "manual contents page 1, FL-16/17 code table",
+      "procedureBodyReviewed": false
     },
     {
       "id": "hyundai-d4dd-eg77d-p1219",
@@ -1296,7 +1439,10 @@
       "tablePage": 17,
       "row": 62,
       "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
-      "publish": false
+      "publish": false,
+      "procedurePage": 596,
+      "procedureLocatorSource": "manual contents page 1, FL-16/17 code table",
+      "procedureBodyReviewed": false
     },
     {
       "id": "hyundai-d4dd-eg77d-p1231",
@@ -1308,7 +1454,10 @@
       "tablePage": 17,
       "row": 63,
       "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
-      "publish": false
+      "publish": false,
+      "procedurePage": 602,
+      "procedureLocatorSource": "manual contents page 1, FL-16/17 code table",
+      "procedureBodyReviewed": false
     },
     {
       "id": "hyundai-d4dd-eg77d-p1232",
@@ -1320,7 +1469,10 @@
       "tablePage": 17,
       "row": 64,
       "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
-      "publish": false
+      "publish": false,
+      "procedurePage": 609,
+      "procedureLocatorSource": "manual contents page 1, FL-16/17 code table",
+      "procedureBodyReviewed": false
     },
     {
       "id": "hyundai-d4dd-eg77d-p1383",
@@ -1332,7 +1484,10 @@
       "tablePage": 17,
       "row": 65,
       "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
-      "publish": false
+      "publish": false,
+      "procedurePage": 621,
+      "procedureLocatorSource": "manual contents page 1, FL-16/17 code table",
+      "procedureBodyReviewed": false
     },
     {
       "id": "hyundai-d4dd-eg77d-p1384",
@@ -1344,7 +1499,10 @@
       "tablePage": 17,
       "row": 66,
       "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
-      "publish": false
+      "publish": false,
+      "procedurePage": 615,
+      "procedureLocatorSource": "manual contents page 1, FL-16/17 code table",
+      "procedureBodyReviewed": false
     },
     {
       "id": "hyundai-d4dd-eg77d-p1616",
@@ -1356,7 +1514,10 @@
       "tablePage": 17,
       "row": 67,
       "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
-      "publish": false
+      "publish": false,
+      "procedurePage": 628,
+      "procedureLocatorSource": "manual contents page 1, FL-16/17 code table",
+      "procedureBodyReviewed": false
     },
     {
       "id": "hyundai-d4dd-eg77d-p2146",
@@ -1368,7 +1529,10 @@
       "tablePage": 17,
       "row": 68,
       "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
-      "publish": false
+      "publish": false,
+      "procedurePage": 639,
+      "procedureLocatorSource": "manual contents page 1, FL-16/17 code table",
+      "procedureBodyReviewed": false
     },
     {
       "id": "hyundai-d4dd-eg77d-p2147",
@@ -1380,7 +1544,10 @@
       "tablePage": 17,
       "row": 69,
       "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
-      "publish": false
+      "publish": false,
+      "procedurePage": 648,
+      "procedureLocatorSource": "manual contents page 1, FL-16/17 code table",
+      "procedureBodyReviewed": false
     },
     {
       "id": "hyundai-d4dd-eg77d-p2148",
@@ -1392,7 +1559,10 @@
       "tablePage": 17,
       "row": 70,
       "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
-      "publish": false
+      "publish": false,
+      "procedurePage": 657,
+      "procedureLocatorSource": "manual contents page 1, FL-16/17 code table",
+      "procedureBodyReviewed": false
     },
     {
       "id": "hyundai-d4dd-eg77d-p2149",
@@ -1404,7 +1574,10 @@
       "tablePage": 17,
       "row": 71,
       "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
-      "publish": false
+      "publish": false,
+      "procedurePage": 666,
+      "procedureLocatorSource": "manual contents page 1, FL-16/17 code table",
+      "procedureBodyReviewed": false
     },
     {
       "id": "hyundai-d4dd-eg77d-p2150",
@@ -1416,7 +1589,10 @@
       "tablePage": 17,
       "row": 72,
       "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
-      "publish": false
+      "publish": false,
+      "procedurePage": 675,
+      "procedureLocatorSource": "manual contents page 1, FL-16/17 code table",
+      "procedureBodyReviewed": false
     },
     {
       "id": "hyundai-d4dd-eg77d-p2151",
@@ -1428,7 +1604,10 @@
       "tablePage": 17,
       "row": 73,
       "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
-      "publish": false
+      "publish": false,
+      "procedurePage": 684,
+      "procedureLocatorSource": "manual contents page 1, FL-16/17 code table",
+      "procedureBodyReviewed": false
     },
     {
       "id": "hyundai-d4dd-eg77d-p2293",
@@ -1440,7 +1619,10 @@
       "tablePage": 17,
       "row": 74,
       "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
-      "publish": false
+      "publish": false,
+      "procedurePage": 693,
+      "procedureLocatorSource": "manual contents page 1, FL-16/17 code table",
+      "procedureBodyReviewed": false
     },
     {
       "id": "hyundai-d4dd-eg77d-p2503",
@@ -1452,7 +1634,10 @@
       "tablePage": 17,
       "row": 75,
       "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
-      "publish": false
+      "publish": false,
+      "procedurePage": 698,
+      "procedureLocatorSource": "manual contents page 1, FL-16/17 code table",
+      "procedureBodyReviewed": false
     },
     {
       "id": "hyundai-d4dd-eg77d-p2504",
@@ -1464,7 +1649,10 @@
       "tablePage": 17,
       "row": 76,
       "status": "SOURCE_INDEX_VISUALLY_CHECKED_RIGHTS_AND_APPLICABILITY_PENDING",
-      "publish": false
+      "publish": false,
+      "procedurePage": 700,
+      "procedureLocatorSource": "manual contents page 1, FL-16/17 code table",
+      "procedureBodyReviewed": false
     }
   ],
   "selected": [
@@ -1591,5 +1779,826 @@
     "D4DD EG77D cannot automatically cover D4GA or all HD models",
     "Tiger wheelbase rows not independent ECU profiles"
   ],
-  "limits": "No new verified live protocol, no automatic fitment, no production DTC publication; dedup against existing #583/#592 and common DTC before import."
+  "limits": "No new verified live protocol, no automatic fitment, no production DTC publication; dedup against existing #583/#592 and common DTC before import.",
+  "electricalR9": {
+    "scope": "Hyundai County D4DD, EG77D sample only; not generic HD truck pinout",
+    "source": "manual",
+    "reviewedPages": [
+      1,
+      4,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19
+    ],
+    "endpoints": [
+      {
+        "id": "d4dd-electrical-dlc-switched",
+        "source": "manual",
+        "printedPage": 10,
+        "component": "M48",
+        "terminal": 1,
+        "endpoints": [
+          "Fuse 11 / 5 A"
+        ],
+        "role": "питание при включённом зажигании",
+        "status": "DOCUMENTED_SCHEMATIC_CANDIDATE",
+        "publish": false
+      },
+      {
+        "id": "d4dd-electrical-dlc-engine-k",
+        "source": "manual",
+        "printedPage": 10,
+        "component": "M48",
+        "terminal": 2,
+        "endpoints": [
+          "F39-4:19"
+        ],
+        "role": "K-line двигателя",
+        "status": "DOCUMENTED_SCHEMATIC_CANDIDATE",
+        "publish": false
+      },
+      {
+        "id": "d4dd-electrical-dlc-l",
+        "source": "manual",
+        "printedPage": 10,
+        "component": "M48",
+        "terminal": 3,
+        "endpoints": [
+          "F39-3:34"
+        ],
+        "role": "L-line",
+        "status": "DOCUMENTED_SCHEMATIC_CANDIDATE",
+        "publish": false
+      },
+      {
+        "id": "d4dd-electrical-dlc-memory",
+        "source": "manual",
+        "printedPage": 10,
+        "component": "M48",
+        "terminal": 9,
+        "endpoints": [
+          "Fuse 27 / 20 A"
+        ],
+        "role": "постоянное питание памяти",
+        "status": "DOCUMENTED_SCHEMATIC_CANDIDATE",
+        "publish": false
+      },
+      {
+        "id": "d4dd-electrical-dlc-abs",
+        "source": "manual",
+        "printedPage": 10,
+        "component": "M48",
+        "terminal": 11,
+        "endpoints": [
+          "M25-3:16"
+        ],
+        "role": "K-line ABS по подписи; ветвь ETACM, не прямое соединение с ABS D4DD",
+        "status": "DOCUMENTED_SCHEMATIC_CANDIDATE",
+        "publish": false
+      },
+      {
+        "id": "d4dd-electrical-dlc-ground",
+        "source": "manual",
+        "printedPage": 10,
+        "component": "M48",
+        "terminal": 16,
+        "endpoints": [
+          "G01"
+        ],
+        "role": "масса",
+        "status": "DOCUMENTED_SCHEMATIC_CANDIDATE",
+        "publish": false
+      },
+      {
+        "id": "d4dd-electrical-can-high",
+        "source": "manual",
+        "printedPage": 14,
+        "component": "F40",
+        "terminal": 2,
+        "endpoints": [
+          "F39-1:21"
+        ],
+        "role": "CAN H, отдельный разъём",
+        "status": "DOCUMENTED_SCHEMATIC_CANDIDATE",
+        "publish": false
+      },
+      {
+        "id": "d4dd-electrical-can-low",
+        "source": "manual",
+        "printedPage": 14,
+        "component": "F40",
+        "terminal": 1,
+        "endpoints": [
+          "F39-1:22"
+        ],
+        "role": "CAN L, отдельный разъём",
+        "status": "DOCUMENTED_SCHEMATIC_CANDIDATE",
+        "publish": false
+      },
+      {
+        "id": "d4dd-electrical-rail-power",
+        "source": "manual",
+        "printedPage": 15,
+        "component": "E13",
+        "terminal": 1,
+        "endpoints": [
+          "F39-2:25"
+        ],
+        "role": "питание",
+        "status": "DOCUMENTED_SCHEMATIC_CANDIDATE",
+        "publish": false
+      },
+      {
+        "id": "d4dd-electrical-rail-signal",
+        "source": "manual",
+        "printedPage": 15,
+        "component": "E13",
+        "terminal": 2,
+        "endpoints": [
+          "F39-2:31",
+          "F39-2:20"
+        ],
+        "role": "сигнал",
+        "status": "DOCUMENTED_SCHEMATIC_CANDIDATE",
+        "publish": false
+      },
+      {
+        "id": "d4dd-electrical-rail-ground",
+        "source": "manual",
+        "printedPage": 15,
+        "component": "E13",
+        "terminal": 3,
+        "endpoints": [
+          "F39-2:33"
+        ],
+        "role": "масса",
+        "status": "DOCUMENTED_SCHEMATIC_CANDIDATE",
+        "publish": false
+      },
+      {
+        "id": "d4dd-electrical-cam-power",
+        "source": "manual",
+        "printedPage": 15,
+        "component": "E03",
+        "terminal": 1,
+        "endpoints": [
+          "F39-2:32"
+        ],
+        "role": "питание",
+        "status": "DOCUMENTED_SCHEMATIC_CANDIDATE",
+        "publish": false
+      },
+      {
+        "id": "d4dd-electrical-cam-ground",
+        "source": "manual",
+        "printedPage": 15,
+        "component": "E03",
+        "terminal": 2,
+        "endpoints": [
+          "F39-2:30"
+        ],
+        "role": "масса",
+        "status": "DOCUMENTED_SCHEMATIC_CANDIDATE",
+        "publish": false
+      },
+      {
+        "id": "d4dd-electrical-cam-signal",
+        "source": "manual",
+        "printedPage": 15,
+        "component": "E03",
+        "terminal": 3,
+        "endpoints": [
+          "F39-2:19"
+        ],
+        "role": "сигнал",
+        "status": "DOCUMENTED_SCHEMATIC_CANDIDATE",
+        "publish": false
+      },
+      {
+        "id": "d4dd-electrical-crank-neg",
+        "source": "manual",
+        "printedPage": 14,
+        "component": "E12",
+        "terminal": 1,
+        "endpoints": [
+          "F39-3:7"
+        ],
+        "role": "NE −",
+        "status": "DOCUMENTED_SCHEMATIC_CANDIDATE",
+        "publish": false
+      },
+      {
+        "id": "d4dd-electrical-crank-pos",
+        "source": "manual",
+        "printedPage": 14,
+        "component": "E12",
+        "terminal": 2,
+        "endpoints": [
+          "F39-3:6"
+        ],
+        "role": "NE +",
+        "status": "DOCUMENTED_SCHEMATIC_CANDIDATE",
+        "publish": false
+      },
+      {
+        "id": "d4dd-electrical-crank-shield",
+        "source": "manual",
+        "printedPage": 14,
+        "component": "E12",
+        "terminal": "shield",
+        "endpoints": [
+          "F39-3:5"
+        ],
+        "role": "экран, не сигнальная масса",
+        "status": "DOCUMENTED_SCHEMATIC_CANDIDATE",
+        "publish": false
+      },
+      {
+        "id": "d4dd-electrical-pedal-power",
+        "source": "manual",
+        "printedPage": 12,
+        "component": "C08",
+        "terminal": 1,
+        "endpoints": [
+          "F39-2:24"
+        ],
+        "role": "питание",
+        "status": "DOCUMENTED_SCHEMATIC_CANDIDATE",
+        "publish": false
+      },
+      {
+        "id": "d4dd-electrical-pedal-signal",
+        "source": "manual",
+        "printedPage": 12,
+        "component": "C08",
+        "terminal": 2,
+        "endpoints": [
+          "F39-4:21",
+          "F39-4:22"
+        ],
+        "role": "сигнал",
+        "status": "DOCUMENTED_SCHEMATIC_CANDIDATE",
+        "publish": false
+      },
+      {
+        "id": "d4dd-electrical-pedal-ground",
+        "source": "manual",
+        "printedPage": 12,
+        "component": "C08",
+        "terminal": 3,
+        "endpoints": [
+          "F39-4:34",
+          "F39-4:35"
+        ],
+        "role": "масса",
+        "status": "DOCUMENTED_SCHEMATIC_CANDIDATE",
+        "publish": false
+      },
+      {
+        "id": "d4dd-electrical-pedal-idle",
+        "source": "manual",
+        "printedPage": 12,
+        "component": "C08",
+        "terminal": 6,
+        "endpoints": [
+          "F39-3:24"
+        ],
+        "role": "выключатель холостого хода",
+        "status": "DOCUMENTED_SCHEMATIC_CANDIDATE",
+        "publish": false
+      },
+      {
+        "id": "d4dd-electrical-scv-low",
+        "source": "manual",
+        "printedPage": 15,
+        "component": "E15",
+        "terminal": 1,
+        "endpoints": [
+          "F39-1:8",
+          "F39-1:9"
+        ],
+        "role": "управление SCV low",
+        "status": "DOCUMENTED_SCHEMATIC_CANDIDATE",
+        "publish": false
+      },
+      {
+        "id": "d4dd-electrical-scv-high",
+        "source": "manual",
+        "printedPage": 15,
+        "component": "E15",
+        "terminal": 2,
+        "endpoints": [
+          "F39-1:10",
+          "F39-1:11"
+        ],
+        "role": "управление SCV high",
+        "status": "DOCUMENTED_SCHEMATIC_CANDIDATE",
+        "publish": false
+      },
+      {
+        "id": "d4dd-electrical-inj1-1",
+        "source": "manual",
+        "printedPage": 15,
+        "component": "E11-1",
+        "terminal": 1,
+        "endpoints": [
+          "F39-2:2"
+        ],
+        "role": "форсунка, цепь 1",
+        "status": "DOCUMENTED_SCHEMATIC_CANDIDATE",
+        "publish": false
+      },
+      {
+        "id": "d4dd-electrical-inj1-2",
+        "source": "manual",
+        "printedPage": 15,
+        "component": "E11-1",
+        "terminal": 2,
+        "endpoints": [
+          "F39-2:5"
+        ],
+        "role": "форсунка, цепь 2",
+        "status": "DOCUMENTED_SCHEMATIC_CANDIDATE",
+        "publish": false
+      },
+      {
+        "id": "d4dd-electrical-inj2-1",
+        "source": "manual",
+        "printedPage": 15,
+        "component": "E11-2",
+        "terminal": 1,
+        "endpoints": [
+          "F39-1:2"
+        ],
+        "role": "форсунка, цепь 1",
+        "status": "DOCUMENTED_SCHEMATIC_CANDIDATE",
+        "publish": false
+      },
+      {
+        "id": "d4dd-electrical-inj2-2",
+        "source": "manual",
+        "printedPage": 15,
+        "component": "E11-2",
+        "terminal": 2,
+        "endpoints": [
+          "F39-1:7"
+        ],
+        "role": "форсунка, цепь 2",
+        "status": "DOCUMENTED_SCHEMATIC_CANDIDATE",
+        "publish": false
+      },
+      {
+        "id": "d4dd-electrical-inj3-1",
+        "source": "manual",
+        "printedPage": 15,
+        "component": "E11-3",
+        "terminal": 1,
+        "endpoints": [
+          "F39-1:1"
+        ],
+        "role": "форсунка, цепь 1",
+        "status": "DOCUMENTED_SCHEMATIC_CANDIDATE",
+        "publish": false
+      },
+      {
+        "id": "d4dd-electrical-inj3-2",
+        "source": "manual",
+        "printedPage": 15,
+        "component": "E11-3",
+        "terminal": 2,
+        "endpoints": [
+          "F39-1:6"
+        ],
+        "role": "форсунка, цепь 2",
+        "status": "DOCUMENTED_SCHEMATIC_CANDIDATE",
+        "publish": false
+      },
+      {
+        "id": "d4dd-electrical-inj4-1",
+        "source": "manual",
+        "printedPage": 15,
+        "component": "E11-4",
+        "terminal": 1,
+        "endpoints": [
+          "F39-2:3"
+        ],
+        "role": "форсунка, цепь 1",
+        "status": "DOCUMENTED_SCHEMATIC_CANDIDATE",
+        "publish": false
+      },
+      {
+        "id": "d4dd-electrical-inj4-2",
+        "source": "manual",
+        "printedPage": 15,
+        "component": "E11-4",
+        "terminal": 2,
+        "endpoints": [
+          "F39-2:6"
+        ],
+        "role": "форсунка, цепь 2",
+        "status": "DOCUMENTED_SCHEMATIC_CANDIDATE",
+        "publish": false
+      },
+      {
+        "id": "d4dd-electrical-fuel-temp-signal",
+        "source": "manual",
+        "printedPage": 15,
+        "component": "E16",
+        "terminal": 1,
+        "endpoints": [
+          "F39-1:27"
+        ],
+        "role": "сигнал температуры топлива",
+        "status": "DOCUMENTED_SCHEMATIC_CANDIDATE",
+        "publish": false
+      },
+      {
+        "id": "d4dd-electrical-fuel-temp-ground",
+        "source": "manual",
+        "printedPage": 15,
+        "component": "E16",
+        "terminal": 2,
+        "endpoints": [
+          "F39-3:21"
+        ],
+        "role": "общая масса датчиков",
+        "status": "DOCUMENTED_SCHEMATIC_CANDIDATE",
+        "publish": false
+      },
+      {
+        "id": "d4dd-electrical-coolant-signal",
+        "source": "manual",
+        "printedPage": 15,
+        "component": "E07",
+        "terminal": 3,
+        "endpoints": [
+          "F39-1:19"
+        ],
+        "role": "температура ОЖ, вход ЭБУ",
+        "status": "DOCUMENTED_SCHEMATIC_CANDIDATE",
+        "publish": false
+      },
+      {
+        "id": "d4dd-electrical-coolant-ground",
+        "source": "manual",
+        "printedPage": 15,
+        "component": "E07",
+        "terminal": 1,
+        "endpoints": [
+          "F39-3:21"
+        ],
+        "role": "общая масса датчиков",
+        "status": "DOCUMENTED_SCHEMATIC_CANDIDATE",
+        "publish": false
+      },
+      {
+        "id": "d4dd-electrical-coolant-gauge",
+        "source": "manual",
+        "printedPage": 15,
+        "component": "E07",
+        "terminal": 2,
+        "endpoints": [
+          "M41-1:2"
+        ],
+        "role": "датчик указателя панели, отдельная цепь",
+        "status": "DOCUMENTED_SCHEMATIC_CANDIDATE",
+        "publish": false
+      },
+      {
+        "id": "d4dd-electrical-boost-signal",
+        "source": "manual",
+        "printedPage": 14,
+        "component": "E14",
+        "terminal": 1,
+        "endpoints": [
+          "F39-2:27"
+        ],
+        "role": "давление наддува",
+        "status": "DOCUMENTED_SCHEMATIC_CANDIDATE",
+        "publish": false
+      },
+      {
+        "id": "d4dd-electrical-boost-power",
+        "source": "manual",
+        "printedPage": 14,
+        "component": "E14",
+        "terminal": 2,
+        "endpoints": [
+          "F39-3:23"
+        ],
+        "role": "питание датчика наддува",
+        "status": "DOCUMENTED_SCHEMATIC_CANDIDATE",
+        "publish": false
+      },
+      {
+        "id": "d4dd-electrical-boost-ground",
+        "source": "manual",
+        "printedPage": 14,
+        "component": "E14",
+        "terminal": 4,
+        "endpoints": [
+          "F39-3:20"
+        ],
+        "role": "масса",
+        "status": "DOCUMENTED_SCHEMATIC_CANDIDATE",
+        "publish": false
+      },
+      {
+        "id": "d4dd-electrical-intake-temp",
+        "source": "manual",
+        "printedPage": 14,
+        "component": "E14",
+        "terminal": 3,
+        "endpoints": [
+          "F39-4:32"
+        ],
+        "role": "температура воздуха",
+        "status": "DOCUMENTED_SCHEMATIC_CANDIDATE",
+        "publish": false
+      },
+      {
+        "id": "d4dd-electrical-clutch",
+        "source": "manual",
+        "printedPage": 13,
+        "component": "M46",
+        "terminal": 2,
+        "endpoints": [
+          "F39-5:8"
+        ],
+        "role": "выключатель сцепления",
+        "status": "DOCUMENTED_SCHEMATIC_CANDIDATE",
+        "publish": false
+      },
+      {
+        "id": "d4dd-electrical-neutral",
+        "source": "manual",
+        "printedPage": 13,
+        "component": "F47",
+        "terminal": 2,
+        "endpoints": [
+          "F39-3:32"
+        ],
+        "role": "выключатель нейтрали",
+        "status": "DOCUMENTED_SCHEMATIC_CANDIDATE",
+        "publish": false
+      },
+      {
+        "id": "d4dd-electrical-brake-switch",
+        "source": "manual",
+        "printedPage": 13,
+        "component": "ECM",
+        "terminal": "F39-3:19",
+        "endpoints": [
+          "MF11:7"
+        ],
+        "role": "сигнал выключателя тормоза",
+        "status": "DOCUMENTED_SCHEMATIC_CANDIDATE",
+        "publish": false
+      }
+    ],
+    "groups": [
+      {
+        "id": "d4dd-group-rail",
+        "codes": [
+          "hyundai-d4dd-eg77d-p0088",
+          "hyundai-d4dd-eg77d-p0093",
+          "hyundai-d4dd-eg77d-p0192",
+          "hyundai-d4dd-eg77d-p0193",
+          "hyundai-d4dd-eg77d-p0194"
+        ],
+        "endpointIds": [
+          "d4dd-electrical-rail-power",
+          "d4dd-electrical-rail-signal",
+          "d4dd-electrical-rail-ground"
+        ],
+        "triage": "Сначала сравнить целевое и измеренное давление; проверить разъём и питание по подтверждённой схеме. При утечке остановить двигатель; не ослаблять трубки.",
+        "status": "ORIGINAL_TRIAGE_NOT_OEM_PROCEDURE"
+      },
+      {
+        "id": "d4dd-group-boost",
+        "codes": [
+          "hyundai-d4dd-eg77d-p0236",
+          "hyundai-d4dd-eg77d-p0237",
+          "hyundai-d4dd-eg77d-p0238"
+        ],
+        "endpointIds": [
+          "d4dd-electrical-boost-signal",
+          "d4dd-electrical-boost-power",
+          "d4dd-electrical-boost-ground"
+        ],
+        "triage": "Сопоставить показания с условиями работы; осмотреть патрубки, соединения и разъём. Порог сигнала для этих кодов не проверен.",
+        "status": "ORIGINAL_TRIAGE_NOT_OEM_PROCEDURE"
+      },
+      {
+        "id": "d4dd-group-intake",
+        "codes": [
+          "hyundai-d4dd-eg77d-p0112",
+          "hyundai-d4dd-eg77d-p0113"
+        ],
+        "endpointIds": [
+          "d4dd-electrical-intake-temp",
+          "d4dd-electrical-boost-ground"
+        ],
+        "triage": "На остывшем двигателе оценить правдоподобие температуры относительно окружающей среды. Не считать общий провод отдельным датчиком.",
+        "status": "ORIGINAL_TRIAGE_NOT_OEM_PROCEDURE"
+      },
+      {
+        "id": "d4dd-group-coolant",
+        "codes": [
+          "hyundai-d4dd-eg77d-p0117",
+          "hyundai-d4dd-eg77d-p0118",
+          "hyundai-d4dd-eg77d-p0217"
+        ],
+        "endpointIds": [
+          "d4dd-electrical-coolant-signal",
+          "d4dd-electrical-coolant-ground"
+        ],
+        "triage": "При перегреве остановиться безопасно и дать двигателю остыть. Сравнить холодное показание и осмотреть цепь; датчик панели и вход ЭБУ различаются.",
+        "status": "ORIGINAL_TRIAGE_NOT_OEM_PROCEDURE"
+      },
+      {
+        "id": "d4dd-group-fuel-temp",
+        "codes": [
+          "hyundai-d4dd-eg77d-p0182",
+          "hyundai-d4dd-eg77d-p0183"
+        ],
+        "endpointIds": [
+          "d4dd-electrical-fuel-temp-signal",
+          "d4dd-electrical-fuel-temp-ground"
+        ],
+        "triage": "Сравнить холодные температуры и проверить цепь при снятом питании; номиналы терморезистора ещё не установлены.",
+        "status": "ORIGINAL_TRIAGE_NOT_OEM_PROCEDURE"
+      },
+      {
+        "id": "d4dd-group-pedal",
+        "codes": [
+          "hyundai-d4dd-eg77d-p0120",
+          "hyundai-d4dd-eg77d-p0121",
+          "hyundai-d4dd-eg77d-p0122",
+          "hyundai-d4dd-eg77d-p0123",
+          "hyundai-d4dd-eg77d-p0220",
+          "hyundai-d4dd-eg77d-p0221",
+          "hyundai-d4dd-eg77d-p0222",
+          "hyundai-d4dd-eg77d-p0223",
+          "hyundai-d4dd-eg77d-p0225",
+          "hyundai-d4dd-eg77d-p0226",
+          "hyundai-d4dd-eg77d-p1120"
+        ],
+        "endpointIds": [
+          "d4dd-electrical-pedal-power",
+          "d4dd-electrical-pedal-signal",
+          "d4dd-electrical-pedal-ground",
+          "d4dd-electrical-pedal-idle"
+        ],
+        "triage": "Сопоставить данные каналов и выключателя с положением педали; не считать два контакта ЭБУ двумя независимыми датчиками без проверки схемы.",
+        "status": "ORIGINAL_TRIAGE_NOT_OEM_PROCEDURE"
+      },
+      {
+        "id": "d4dd-group-sync",
+        "codes": [
+          "hyundai-d4dd-eg77d-p0335",
+          "hyundai-d4dd-eg77d-p0340",
+          "hyundai-d4dd-eg77d-p0385"
+        ],
+        "endpointIds": [
+          "d4dd-electrical-crank-neg",
+          "d4dd-electrical-crank-pos",
+          "d4dd-electrical-crank-shield",
+          "d4dd-electrical-cam-power",
+          "d4dd-electrical-cam-ground",
+          "d4dd-electrical-cam-signal"
+        ],
+        "triage": "Проверить наличие оборотов и синхронизации, состояние разъёмов и экрана. Эталонные осциллограммы не просмотрены.",
+        "status": "ORIGINAL_TRIAGE_NOT_OEM_PROCEDURE"
+      },
+      {
+        "id": "d4dd-group-scv",
+        "codes": [
+          "hyundai-d4dd-eg77d-p1190",
+          "hyundai-d4dd-eg77d-p1217",
+          "hyundai-d4dd-eg77d-p1218",
+          "hyundai-d4dd-eg77d-p1219",
+          "hyundai-d4dd-eg77d-p2293"
+        ],
+        "endpointIds": [
+          "d4dd-electrical-scv-low",
+          "d4dd-electrical-scv-high"
+        ],
+        "triage": "Проверить низкую подачу, ошибки питания и жгут дозатора; не подавать внешнее питание на клапан или выводы ЭБУ.",
+        "status": "ORIGINAL_TRIAGE_NOT_OEM_PROCEDURE"
+      },
+      {
+        "id": "d4dd-group-injectors",
+        "codes": [
+          "hyundai-d4dd-eg77d-p0201",
+          "hyundai-d4dd-eg77d-p0202",
+          "hyundai-d4dd-eg77d-p0203",
+          "hyundai-d4dd-eg77d-p0204",
+          "hyundai-d4dd-eg77d-p0301",
+          "hyundai-d4dd-eg77d-p0302",
+          "hyundai-d4dd-eg77d-p0303",
+          "hyundai-d4dd-eg77d-p0304",
+          "hyundai-d4dd-eg77d-p1091",
+          "hyundai-d4dd-eg77d-p1092",
+          "hyundai-d4dd-eg77d-p1093",
+          "hyundai-d4dd-eg77d-p1094",
+          "hyundai-d4dd-eg77d-p2146",
+          "hyundai-d4dd-eg77d-p2147",
+          "hyundai-d4dd-eg77d-p2148",
+          "hyundai-d4dd-eg77d-p2149",
+          "hyundai-d4dd-eg77d-p2150",
+          "hyundai-d4dd-eg77d-p2151"
+        ],
+        "endpointIds": [
+          "d4dd-electrical-inj1-1",
+          "d4dd-electrical-inj1-2",
+          "d4dd-electrical-inj2-1",
+          "d4dd-electrical-inj2-2",
+          "d4dd-electrical-inj3-1",
+          "d4dd-electrical-inj3-2",
+          "d4dd-electrical-inj4-1",
+          "d4dd-electrical-inj4-2"
+        ],
+        "triage": "Разделять электрические и топливные причины, локализовать цилиндр по коду. Не отсоединять форсунки на работающем двигателе и не подавать питание извне; высоковольтный драйвер требует заводской процедуры.",
+        "status": "ORIGINAL_TRIAGE_NOT_OEM_PROCEDURE"
+      },
+      {
+        "id": "d4dd-group-clutch",
+        "codes": [
+          "hyundai-d4dd-eg77d-p0704"
+        ],
+        "endpointIds": [
+          "d4dd-electrical-clutch"
+        ],
+        "triage": "Сверить положение педали и состояние выключателя, затем проверить жгут по схеме.",
+        "status": "ORIGINAL_TRIAGE_NOT_OEM_PROCEDURE"
+      },
+      {
+        "id": "d4dd-group-neutral",
+        "codes": [
+          "hyundai-d4dd-eg77d-p0850"
+        ],
+        "endpointIds": [
+          "d4dd-electrical-neutral"
+        ],
+        "triage": "Сравнить положение коробки и параметр нейтрали; не обходить блокировки запуска.",
+        "status": "ORIGINAL_TRIAGE_NOT_OEM_PROCEDURE"
+      }
+    ],
+    "measurementAdditions": [
+      {
+        "id": "rail-r12",
+        "terminals": [
+          1,
+          2
+        ],
+        "ohms": 3000,
+        "page": 19
+      },
+      {
+        "id": "rail-r13",
+        "terminals": [
+          1,
+          3
+        ],
+        "ohms": 13000,
+        "page": 19
+      },
+      {
+        "id": "rail-r23",
+        "terminals": [
+          2,
+          3
+        ],
+        "ohms": 16400,
+        "page": 19
+      },
+      {
+        "id": "resistance-ambient",
+        "temperatureC": 20,
+        "page": 4,
+        "scope": "general reference unless other conditions specified"
+      },
+      {
+        "id": "p0088-fail-safe-fuel",
+        "upperExclusive": 60,
+        "unit": "mm3/stroke",
+        "page": 19
+      }
+    ],
+    "constraints": [
+      "Reference only. Confirm exact ECU, harness and connector orientation against original manual and actual vehicle.",
+      "M48 is not a generic OBD-II pinout. Separate F40 CAN does not prove a specific transport or supported session.",
+      "No signal injection, jumper, active test or connection command authorized. Resistance measurements only de-energized and isolated under applicable procedure.",
+      "Do not infer allowable resistance tolerance, actual connector viewing side or full circuit from isolated endpoints.",
+      "Public sample ends at FL-20; all other procedure pages are bibliographic pointers, not reviewed procedures."
+    ]
+  }
 }
