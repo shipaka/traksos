@@ -60,8 +60,10 @@ object TechBaseSnapshotJson {
             }
             append("]}\n")
         }.toByteArray(Charsets.UTF_8)
-        require(result.size <= 32 * 1024 * 1024) {
-            "Snapshot schema ${if(includeRepair)2 else 1}: ${result.size} bytes for ${sorted.size} rows exceeds 33554432-byte bound"
+        // Local research v2 includes authored repair guidance. The signed/download package limit is separate.
+        val maxBytes = (if (includeRepair) 64 else 32) * 1024 * 1024
+        require(result.size <= maxBytes) {
+            "Snapshot schema ${if(includeRepair)2 else 1}: ${result.size} bytes for ${sorted.size} rows exceeds $maxBytes-byte bound"
         }
         return result
     }
