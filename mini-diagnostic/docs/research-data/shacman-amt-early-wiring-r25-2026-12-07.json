@@ -1,0 +1,1980 @@
+{
+  "schema": "traksos-research-shacman-amt-r25",
+  "scope": "Legacy Chinese AMT fault table hosted at 360che, URL path 20110529; exact OEM/TCU revision and SHACMAN fitment unverified. Not interchangeable with FAST integrated generation 2.",
+  "status": "research_only_not_importable",
+  "sources": {
+    "legacy": {
+      "url": "https://www.360che.com/topic/20110529/AMTguzhangdaima.pdf",
+      "format": "12-page PDF",
+      "visually_inspected_pdf_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        9,
+        11
+      ],
+      "unavailable": [
+        8,
+        10
+      ],
+      "rights": "unresolved"
+    },
+    "comparison": {
+      "url": "https://createk-center.ru/skhemy/shacman/kody-kpp",
+      "scope": "secondary catalogue; gen1/gen2/ZF distinct; not independent fitment evidence"
+    }
+  },
+  "records": [
+    {
+      "spn": 520243,
+      "fmi": 14,
+      "group": "actuator",
+      "component": "VG1",
+      "system": "переключение",
+      "meaning": "специальный статус",
+      "pages": [
+        0
+      ],
+      "source": "legacy",
+      "status": "hold_scope",
+      "publish": false
+    },
+    {
+      "spn": 520243,
+      "fmi": 4,
+      "group": "actuator",
+      "component": "VG1",
+      "system": "переключение",
+      "meaning": "замыкание на массу / низкий сигнал",
+      "pages": [
+        0
+      ],
+      "source": "legacy",
+      "status": "hold_scope",
+      "publish": false
+    },
+    {
+      "spn": 520243,
+      "fmi": 3,
+      "group": "actuator",
+      "component": "VG1",
+      "system": "переключение",
+      "meaning": "замыкание на питание / высокий сигнал",
+      "pages": [
+        0
+      ],
+      "source": "legacy",
+      "status": "hold_scope",
+      "publish": false
+    },
+    {
+      "spn": 520243,
+      "fmi": 5,
+      "group": "actuator",
+      "component": "VG1",
+      "system": "переключение",
+      "meaning": "обрыв / низкий ток",
+      "pages": [
+        0
+      ],
+      "source": "legacy",
+      "status": "hold_scope",
+      "publish": false
+    },
+    {
+      "spn": 520243,
+      "fmi": 7,
+      "group": "actuator",
+      "component": "VG1",
+      "system": "переключение",
+      "meaning": "нет ожидаемого механического отклика",
+      "pages": [
+        0
+      ],
+      "source": "legacy",
+      "status": "hold_scope",
+      "publish": false
+    },
+    {
+      "spn": 520244,
+      "fmi": 14,
+      "group": "actuator",
+      "component": "VG2",
+      "system": "переключение",
+      "meaning": "специальный статус",
+      "pages": [
+        0
+      ],
+      "source": "legacy",
+      "status": "hold_scope",
+      "publish": false
+    },
+    {
+      "spn": 520244,
+      "fmi": 4,
+      "group": "actuator",
+      "component": "VG2",
+      "system": "переключение",
+      "meaning": "замыкание на массу / низкий сигнал",
+      "pages": [
+        0
+      ],
+      "source": "legacy",
+      "status": "hold_scope",
+      "publish": false
+    },
+    {
+      "spn": 520244,
+      "fmi": 3,
+      "group": "actuator",
+      "component": "VG2",
+      "system": "переключение",
+      "meaning": "замыкание на питание / высокий сигнал",
+      "pages": [
+        0
+      ],
+      "source": "legacy",
+      "status": "hold_scope",
+      "publish": false
+    },
+    {
+      "spn": 520244,
+      "fmi": 5,
+      "group": "actuator",
+      "component": "VG2",
+      "system": "переключение",
+      "meaning": "обрыв / низкий ток",
+      "pages": [
+        0
+      ],
+      "source": "legacy",
+      "status": "hold_scope",
+      "publish": false
+    },
+    {
+      "spn": 520244,
+      "fmi": 7,
+      "group": "actuator",
+      "component": "VG2",
+      "system": "переключение",
+      "meaning": "нет ожидаемого механического отклика",
+      "pages": [
+        0
+      ],
+      "source": "legacy",
+      "status": "hold_scope",
+      "publish": false
+    },
+    {
+      "spn": 520247,
+      "fmi": 14,
+      "group": "actuator",
+      "component": "VSE1",
+      "system": "выбор, выпуск",
+      "meaning": "специальный статус",
+      "pages": [
+        0,
+        1
+      ],
+      "source": "legacy",
+      "status": "hold_scope",
+      "publish": false
+    },
+    {
+      "spn": 520247,
+      "fmi": 4,
+      "group": "actuator",
+      "component": "VSE1",
+      "system": "выбор, выпуск",
+      "meaning": "замыкание на массу / низкий сигнал",
+      "pages": [
+        0,
+        1
+      ],
+      "source": "legacy",
+      "status": "hold_scope",
+      "publish": false
+    },
+    {
+      "spn": 520247,
+      "fmi": 3,
+      "group": "actuator",
+      "component": "VSE1",
+      "system": "выбор, выпуск",
+      "meaning": "замыкание на питание / высокий сигнал",
+      "pages": [
+        0,
+        1
+      ],
+      "source": "legacy",
+      "status": "hold_scope",
+      "publish": false
+    },
+    {
+      "spn": 520247,
+      "fmi": 5,
+      "group": "actuator",
+      "component": "VSE1",
+      "system": "выбор, выпуск",
+      "meaning": "обрыв / низкий ток",
+      "pages": [
+        0,
+        1
+      ],
+      "source": "legacy",
+      "status": "hold_scope",
+      "publish": false
+    },
+    {
+      "spn": 520247,
+      "fmi": 7,
+      "group": "actuator",
+      "component": "VSE1",
+      "system": "выбор, выпуск",
+      "meaning": "нет ожидаемого механического отклика",
+      "pages": [
+        0,
+        1
+      ],
+      "source": "legacy",
+      "status": "hold_scope",
+      "publish": false
+    },
+    {
+      "spn": 520248,
+      "fmi": 14,
+      "group": "actuator",
+      "component": "VSE2",
+      "system": "выбор, впуск",
+      "meaning": "специальный статус",
+      "pages": [
+        1
+      ],
+      "source": "legacy",
+      "status": "hold_scope",
+      "publish": false
+    },
+    {
+      "spn": 520248,
+      "fmi": 4,
+      "group": "actuator",
+      "component": "VSE2",
+      "system": "выбор, впуск",
+      "meaning": "замыкание на массу / низкий сигнал",
+      "pages": [
+        1
+      ],
+      "source": "legacy",
+      "status": "hold_scope",
+      "publish": false
+    },
+    {
+      "spn": 520248,
+      "fmi": 3,
+      "group": "actuator",
+      "component": "VSE2",
+      "system": "выбор, впуск",
+      "meaning": "замыкание на питание / высокий сигнал",
+      "pages": [
+        1
+      ],
+      "source": "legacy",
+      "status": "hold_scope",
+      "publish": false
+    },
+    {
+      "spn": 520248,
+      "fmi": 5,
+      "group": "actuator",
+      "component": "VSE2",
+      "system": "выбор, впуск",
+      "meaning": "обрыв / низкий ток",
+      "pages": [
+        1
+      ],
+      "source": "legacy",
+      "status": "hold_scope",
+      "publish": false
+    },
+    {
+      "spn": 520248,
+      "fmi": 7,
+      "group": "actuator",
+      "component": "VSE2",
+      "system": "выбор, впуск",
+      "meaning": "нет ожидаемого механического отклика",
+      "pages": [
+        1
+      ],
+      "source": "legacy",
+      "status": "hold_scope",
+      "publish": false
+    },
+    {
+      "spn": 520249,
+      "fmi": 14,
+      "group": "actuator",
+      "component": "VR1",
+      "system": "диапазон, впуск",
+      "meaning": "специальный статус",
+      "pages": [
+        1
+      ],
+      "source": "legacy",
+      "status": "hold_scope",
+      "publish": false
+    },
+    {
+      "spn": 520249,
+      "fmi": 4,
+      "group": "actuator",
+      "component": "VR1",
+      "system": "диапазон, впуск",
+      "meaning": "замыкание на массу / низкий сигнал",
+      "pages": [
+        1
+      ],
+      "source": "legacy",
+      "status": "hold_scope",
+      "publish": false
+    },
+    {
+      "spn": 520249,
+      "fmi": 3,
+      "group": "actuator",
+      "component": "VR1",
+      "system": "диапазон, впуск",
+      "meaning": "замыкание на питание / высокий сигнал",
+      "pages": [
+        1
+      ],
+      "source": "legacy",
+      "status": "hold_scope",
+      "publish": false
+    },
+    {
+      "spn": 520249,
+      "fmi": 5,
+      "group": "actuator",
+      "component": "VR1",
+      "system": "диапазон, впуск",
+      "meaning": "обрыв / низкий ток",
+      "pages": [
+        1
+      ],
+      "source": "legacy",
+      "status": "hold_scope",
+      "publish": false
+    },
+    {
+      "spn": 520249,
+      "fmi": 7,
+      "group": "actuator",
+      "component": "VR1",
+      "system": "диапазон, впуск",
+      "meaning": "нет ожидаемого механического отклика",
+      "pages": [
+        1
+      ],
+      "source": "legacy",
+      "status": "hold_scope",
+      "publish": false
+    },
+    {
+      "spn": 520250,
+      "fmi": 14,
+      "group": "actuator",
+      "component": "VR2",
+      "system": "диапазон, выпуск",
+      "meaning": "специальный статус",
+      "pages": [
+        1,
+        2
+      ],
+      "source": "legacy",
+      "status": "hold_scope",
+      "publish": false
+    },
+    {
+      "spn": 520250,
+      "fmi": 4,
+      "group": "actuator",
+      "component": "VR2",
+      "system": "диапазон, выпуск",
+      "meaning": "замыкание на массу / низкий сигнал",
+      "pages": [
+        1,
+        2
+      ],
+      "source": "legacy",
+      "status": "hold_scope",
+      "publish": false
+    },
+    {
+      "spn": 520250,
+      "fmi": 3,
+      "group": "actuator",
+      "component": "VR2",
+      "system": "диапазон, выпуск",
+      "meaning": "замыкание на питание / высокий сигнал",
+      "pages": [
+        1,
+        2
+      ],
+      "source": "legacy",
+      "status": "hold_scope",
+      "publish": false
+    },
+    {
+      "spn": 520250,
+      "fmi": 5,
+      "group": "actuator",
+      "component": "VR2",
+      "system": "диапазон, выпуск",
+      "meaning": "обрыв / низкий ток",
+      "pages": [
+        1,
+        2
+      ],
+      "source": "legacy",
+      "status": "hold_scope",
+      "publish": false
+    },
+    {
+      "spn": 520250,
+      "fmi": 7,
+      "group": "actuator",
+      "component": "VR2",
+      "system": "диапазон, выпуск",
+      "meaning": "нет ожидаемого механического отклика",
+      "pages": [
+        1,
+        2
+      ],
+      "source": "legacy",
+      "status": "hold_scope",
+      "publish": false
+    },
+    {
+      "spn": 520251,
+      "fmi": 14,
+      "group": "actuator",
+      "component": "VSP1",
+      "system": "делитель, впуск",
+      "meaning": "специальный статус",
+      "pages": [
+        2
+      ],
+      "source": "legacy",
+      "status": "hold_conflict_or_scope",
+      "publish": false
+    },
+    {
+      "spn": 520251,
+      "fmi": 4,
+      "group": "actuator",
+      "component": "VSP1",
+      "system": "делитель, впуск",
+      "meaning": "замыкание на массу / низкий сигнал",
+      "pages": [
+        2
+      ],
+      "source": "legacy",
+      "status": "hold_conflict_or_scope",
+      "publish": false
+    },
+    {
+      "spn": 520251,
+      "fmi": 3,
+      "group": "actuator",
+      "component": "VSP1",
+      "system": "делитель, впуск",
+      "meaning": "замыкание на питание / высокий сигнал",
+      "pages": [
+        2
+      ],
+      "source": "legacy",
+      "status": "hold_conflict_or_scope",
+      "publish": false
+    },
+    {
+      "spn": 520251,
+      "fmi": 5,
+      "group": "actuator",
+      "component": "VSP1",
+      "system": "делитель, впуск",
+      "meaning": "обрыв / низкий ток",
+      "pages": [
+        2
+      ],
+      "source": "legacy",
+      "status": "hold_conflict_or_scope",
+      "publish": false
+    },
+    {
+      "spn": 520251,
+      "fmi": 7,
+      "group": "actuator",
+      "component": "VSP1",
+      "system": "делитель, впуск",
+      "meaning": "нет ожидаемого механического отклика",
+      "pages": [
+        2
+      ],
+      "source": "legacy",
+      "status": "hold_conflict_or_scope",
+      "publish": false
+    },
+    {
+      "spn": 520252,
+      "fmi": 14,
+      "group": "actuator",
+      "component": "VSP2",
+      "system": "делитель, выпуск",
+      "meaning": "специальный статус",
+      "pages": [
+        2
+      ],
+      "source": "legacy",
+      "status": "hold_conflict_or_scope",
+      "publish": false
+    },
+    {
+      "spn": 520252,
+      "fmi": 4,
+      "group": "actuator",
+      "component": "VSP2",
+      "system": "делитель, выпуск",
+      "meaning": "замыкание на массу / низкий сигнал",
+      "pages": [
+        2
+      ],
+      "source": "legacy",
+      "status": "hold_conflict_or_scope",
+      "publish": false
+    },
+    {
+      "spn": 520252,
+      "fmi": 3,
+      "group": "actuator",
+      "component": "VSP2",
+      "system": "делитель, выпуск",
+      "meaning": "замыкание на питание / высокий сигнал",
+      "pages": [
+        2
+      ],
+      "source": "legacy",
+      "status": "hold_conflict_or_scope",
+      "publish": false
+    },
+    {
+      "spn": 520252,
+      "fmi": 5,
+      "group": "actuator",
+      "component": "VSP2",
+      "system": "делитель, выпуск",
+      "meaning": "обрыв / низкий ток",
+      "pages": [
+        2
+      ],
+      "source": "legacy",
+      "status": "hold_conflict_or_scope",
+      "publish": false
+    },
+    {
+      "spn": 520252,
+      "fmi": 7,
+      "group": "actuator",
+      "component": "VSP2",
+      "system": "делитель, выпуск",
+      "meaning": "нет ожидаемого механического отклика",
+      "pages": [
+        2
+      ],
+      "source": "legacy",
+      "status": "hold_conflict_or_scope",
+      "publish": false
+    },
+    {
+      "spn": 520253,
+      "fmi": 14,
+      "group": "actuator",
+      "component": "VCE2",
+      "system": "сцепление, быстрый выпуск",
+      "meaning": "специальный статус",
+      "pages": [
+        2,
+        3
+      ],
+      "source": "legacy",
+      "status": "hold_scope",
+      "publish": false
+    },
+    {
+      "spn": 520253,
+      "fmi": 4,
+      "group": "actuator",
+      "component": "VCE2",
+      "system": "сцепление, быстрый выпуск",
+      "meaning": "замыкание на массу / низкий сигнал",
+      "pages": [
+        2,
+        3
+      ],
+      "source": "legacy",
+      "status": "hold_scope",
+      "publish": false
+    },
+    {
+      "spn": 520253,
+      "fmi": 3,
+      "group": "actuator",
+      "component": "VCE2",
+      "system": "сцепление, быстрый выпуск",
+      "meaning": "замыкание на питание / высокий сигнал",
+      "pages": [
+        2,
+        3
+      ],
+      "source": "legacy",
+      "status": "hold_scope",
+      "publish": false
+    },
+    {
+      "spn": 520253,
+      "fmi": 5,
+      "group": "actuator",
+      "component": "VCE2",
+      "system": "сцепление, быстрый выпуск",
+      "meaning": "обрыв / низкий ток",
+      "pages": [
+        2,
+        3
+      ],
+      "source": "legacy",
+      "status": "hold_scope",
+      "publish": false
+    },
+    {
+      "spn": 520253,
+      "fmi": 7,
+      "group": "actuator",
+      "component": "VCE2",
+      "system": "сцепление, быстрый выпуск",
+      "meaning": "нет ожидаемого механического отклика",
+      "pages": [
+        2,
+        3
+      ],
+      "source": "legacy",
+      "status": "hold_scope",
+      "publish": false
+    },
+    {
+      "spn": 520254,
+      "fmi": 14,
+      "group": "actuator",
+      "component": "VCD2",
+      "system": "сцепление, быстрый впуск",
+      "meaning": "специальный статус",
+      "pages": [
+        3
+      ],
+      "source": "legacy",
+      "status": "hold_conflict_or_scope",
+      "publish": false
+    },
+    {
+      "spn": 520254,
+      "fmi": 4,
+      "group": "actuator",
+      "component": "VCD2",
+      "system": "сцепление, быстрый впуск",
+      "meaning": "замыкание на массу / низкий сигнал",
+      "pages": [
+        3
+      ],
+      "source": "legacy",
+      "status": "hold_conflict_or_scope",
+      "publish": false
+    },
+    {
+      "spn": 520254,
+      "fmi": 3,
+      "group": "actuator",
+      "component": "VCD2",
+      "system": "сцепление, быстрый впуск",
+      "meaning": "замыкание на питание / высокий сигнал",
+      "pages": [
+        3
+      ],
+      "source": "legacy",
+      "status": "hold_conflict_or_scope",
+      "publish": false
+    },
+    {
+      "spn": 520254,
+      "fmi": 5,
+      "group": "actuator",
+      "component": "VCD2",
+      "system": "сцепление, быстрый впуск",
+      "meaning": "обрыв / низкий ток",
+      "pages": [
+        3
+      ],
+      "source": "legacy",
+      "status": "hold_conflict_or_scope",
+      "publish": false
+    },
+    {
+      "spn": 520254,
+      "fmi": 7,
+      "group": "actuator",
+      "component": "VCD2",
+      "system": "сцепление, быстрый впуск",
+      "meaning": "нет ожидаемого механического отклика",
+      "pages": [
+        3
+      ],
+      "source": "legacy",
+      "status": "hold_conflict_or_scope",
+      "publish": false
+    },
+    {
+      "spn": 520255,
+      "fmi": 14,
+      "group": "actuator",
+      "component": "VCE1",
+      "system": "сцепление, медленный выпуск",
+      "meaning": "специальный статус",
+      "pages": [
+        3
+      ],
+      "source": "legacy",
+      "status": "hold_conflict_or_scope",
+      "publish": false
+    },
+    {
+      "spn": 520255,
+      "fmi": 4,
+      "group": "actuator",
+      "component": "VCE1",
+      "system": "сцепление, медленный выпуск",
+      "meaning": "замыкание на массу / низкий сигнал",
+      "pages": [
+        3
+      ],
+      "source": "legacy",
+      "status": "hold_conflict_or_scope",
+      "publish": false
+    },
+    {
+      "spn": 520255,
+      "fmi": 3,
+      "group": "actuator",
+      "component": "VCE1",
+      "system": "сцепление, медленный выпуск",
+      "meaning": "замыкание на питание / высокий сигнал",
+      "pages": [
+        3
+      ],
+      "source": "legacy",
+      "status": "hold_conflict_or_scope",
+      "publish": false
+    },
+    {
+      "spn": 520255,
+      "fmi": 5,
+      "group": "actuator",
+      "component": "VCE1",
+      "system": "сцепление, медленный выпуск",
+      "meaning": "обрыв / низкий ток",
+      "pages": [
+        3
+      ],
+      "source": "legacy",
+      "status": "hold_conflict_or_scope",
+      "publish": false
+    },
+    {
+      "spn": 520255,
+      "fmi": 7,
+      "group": "actuator",
+      "component": "VCE1",
+      "system": "сцепление, медленный выпуск",
+      "meaning": "нет ожидаемого механического отклика",
+      "pages": [
+        3
+      ],
+      "source": "legacy",
+      "status": "hold_conflict_or_scope",
+      "publish": false
+    },
+    {
+      "spn": 520256,
+      "fmi": 14,
+      "group": "actuator",
+      "component": "VCD1",
+      "system": "сцепление, медленный впуск",
+      "meaning": "специальный статус",
+      "pages": [
+        3,
+        4
+      ],
+      "source": "legacy",
+      "status": "hold_conflict_or_scope",
+      "publish": false
+    },
+    {
+      "spn": 520256,
+      "fmi": 4,
+      "group": "actuator",
+      "component": "VCD1",
+      "system": "сцепление, медленный впуск",
+      "meaning": "замыкание на массу / низкий сигнал",
+      "pages": [
+        3,
+        4
+      ],
+      "source": "legacy",
+      "status": "hold_conflict_or_scope",
+      "publish": false
+    },
+    {
+      "spn": 520256,
+      "fmi": 3,
+      "group": "actuator",
+      "component": "VCD1",
+      "system": "сцепление, медленный впуск",
+      "meaning": "замыкание на питание / высокий сигнал",
+      "pages": [
+        3,
+        4
+      ],
+      "source": "legacy",
+      "status": "hold_conflict_or_scope",
+      "publish": false
+    },
+    {
+      "spn": 520256,
+      "fmi": 5,
+      "group": "actuator",
+      "component": "VCD1",
+      "system": "сцепление, медленный впуск",
+      "meaning": "обрыв / низкий ток",
+      "pages": [
+        3,
+        4
+      ],
+      "source": "legacy",
+      "status": "hold_conflict_or_scope",
+      "publish": false
+    },
+    {
+      "spn": 520256,
+      "fmi": 2,
+      "group": "actuator",
+      "component": "VCD1",
+      "system": "сцепление, медленный впуск",
+      "meaning": "недостоверный или прерывистый сигнал",
+      "pages": [
+        3,
+        4
+      ],
+      "source": "legacy",
+      "status": "hold_conflict_or_scope",
+      "publish": false
+    },
+    {
+      "spn": 520257,
+      "fmi": 14,
+      "group": "actuator",
+      "component": "VTB",
+      "system": "тормоз трансмиссии",
+      "meaning": "специальный статус",
+      "pages": [
+        4
+      ],
+      "source": "legacy",
+      "status": "hold_conflict_or_scope",
+      "publish": false
+    },
+    {
+      "spn": 520257,
+      "fmi": 4,
+      "group": "actuator",
+      "component": "VTB",
+      "system": "тормоз трансмиссии",
+      "meaning": "замыкание на массу / низкий сигнал",
+      "pages": [
+        4
+      ],
+      "source": "legacy",
+      "status": "hold_conflict_or_scope",
+      "publish": false
+    },
+    {
+      "spn": 520257,
+      "fmi": 3,
+      "group": "actuator",
+      "component": "VTB",
+      "system": "тормоз трансмиссии",
+      "meaning": "замыкание на питание / высокий сигнал",
+      "pages": [
+        4
+      ],
+      "source": "legacy",
+      "status": "hold_conflict_or_scope",
+      "publish": false
+    },
+    {
+      "spn": 520257,
+      "fmi": 5,
+      "group": "actuator",
+      "component": "VTB",
+      "system": "тормоз трансмиссии",
+      "meaning": "обрыв / низкий ток",
+      "pages": [
+        4
+      ],
+      "source": "legacy",
+      "status": "hold_conflict_or_scope",
+      "publish": false
+    },
+    {
+      "spn": 520257,
+      "fmi": 7,
+      "group": "actuator",
+      "component": "VTB",
+      "system": "тормоз трансмиссии",
+      "meaning": "нет ожидаемого механического отклика",
+      "pages": [
+        4
+      ],
+      "source": "legacy",
+      "status": "hold_conflict_or_scope",
+      "publish": false
+    },
+    {
+      "spn": 520193,
+      "fmi": 31,
+      "group": "system",
+      "meaning": "общий сбой привода",
+      "pages": [
+        0
+      ],
+      "source": "legacy",
+      "status": "hold_scope",
+      "publish": false
+    },
+    {
+      "spn": 520202,
+      "fmi": 0,
+      "group": "power",
+      "meaning": "питание выше диапазона",
+      "pages": [
+        0
+      ],
+      "source": "legacy",
+      "status": "hold_scope",
+      "publish": false
+    },
+    {
+      "spn": 520202,
+      "fmi": 1,
+      "group": "power",
+      "meaning": "питание ниже диапазона",
+      "pages": [
+        0
+      ],
+      "source": "legacy",
+      "status": "hold_scope",
+      "publish": false
+    },
+    {
+      "spn": 520432,
+      "fmi": 14,
+      "group": "clutch_input",
+      "meaning": "нет данных: текущий момент двигателя",
+      "pages": [
+        4
+      ],
+      "source": "legacy",
+      "status": "hold_scope",
+      "publish": false
+    },
+    {
+      "spn": 520433,
+      "fmi": 14,
+      "group": "clutch_input",
+      "meaning": "нет данных: запрос момента водителя",
+      "pages": [
+        4
+      ],
+      "source": "legacy",
+      "status": "hold_scope",
+      "publish": false
+    },
+    {
+      "spn": 520434,
+      "fmi": 14,
+      "group": "clutch_input",
+      "meaning": "нет данных: обороты двигателя",
+      "pages": [
+        4
+      ],
+      "source": "legacy",
+      "status": "hold_scope",
+      "publish": false
+    },
+    {
+      "spn": 520435,
+      "fmi": 14,
+      "group": "clutch_input",
+      "meaning": "нет данных: обороты промежуточного вала",
+      "pages": [
+        4
+      ],
+      "source": "legacy",
+      "status": "hold_scope",
+      "publish": false
+    },
+    {
+      "spn": 520436,
+      "fmi": 14,
+      "group": "clutch_input",
+      "meaning": "нет данных: обороты выходного вала",
+      "pages": [
+        5
+      ],
+      "source": "legacy",
+      "status": "hold_scope",
+      "publish": false
+    },
+    {
+      "spn": 520437,
+      "fmi": 14,
+      "group": "clutch_input",
+      "meaning": "нет данных: текущее передаточное отношение",
+      "pages": [
+        5
+      ],
+      "source": "legacy",
+      "status": "hold_scope",
+      "publish": false
+    },
+    {
+      "spn": 520438,
+      "fmi": 14,
+      "group": "clutch_input",
+      "meaning": "нет данных: целевое передаточное отношение",
+      "pages": [
+        5
+      ],
+      "source": "legacy",
+      "status": "hold_scope",
+      "publish": false
+    },
+    {
+      "spn": 520439,
+      "fmi": 14,
+      "group": "clutch_input",
+      "meaning": "нет данных: скорость автомобиля",
+      "pages": [
+        5
+      ],
+      "source": "legacy",
+      "status": "hold_scope",
+      "publish": false
+    },
+    {
+      "spn": 520440,
+      "fmi": 14,
+      "group": "clutch_input",
+      "meaning": "нет данных: направление движения",
+      "pages": [
+        5
+      ],
+      "source": "legacy",
+      "status": "hold_scope",
+      "publish": false
+    },
+    {
+      "spn": 520441,
+      "fmi": 14,
+      "group": "clutch_input",
+      "meaning": "нет данных: доступный момент двигателя",
+      "pages": [
+        5
+      ],
+      "source": "legacy",
+      "status": "hold_scope",
+      "publish": false
+    },
+    {
+      "spn": 520442,
+      "fmi": 14,
+      "group": "clutch_input",
+      "meaning": "нет данных: положение сцепления",
+      "pages": [
+        5
+      ],
+      "source": "legacy",
+      "status": "hold_scope",
+      "publish": false
+    },
+    {
+      "spn": 520443,
+      "fmi": 14,
+      "group": "clutch_input",
+      "meaning": "нет данных: статус стояночного тормоза",
+      "pages": [
+        5
+      ],
+      "source": "legacy",
+      "status": "hold_scope",
+      "publish": false
+    },
+    {
+      "spn": 520444,
+      "fmi": 14,
+      "group": "clutch_input",
+      "meaning": "нет данных: положение педали",
+      "pages": [
+        5
+      ],
+      "source": "legacy",
+      "status": "hold_scope",
+      "publish": false
+    },
+    {
+      "spn": 520445,
+      "fmi": 14,
+      "group": "clutch_input",
+      "meaning": "нет данных: обороты холостого хода",
+      "pages": [
+        6
+      ],
+      "source": "legacy",
+      "status": "hold_scope",
+      "publish": false
+    },
+    {
+      "spn": 520446,
+      "fmi": 14,
+      "group": "clutch_control",
+      "meaning": "несогласованные параметры",
+      "pages": [
+        6
+      ],
+      "source": "legacy",
+      "status": "hold_scope",
+      "publish": false
+    },
+    {
+      "spn": 520447,
+      "fmi": 14,
+      "group": "clutch_control",
+      "meaning": "ошибка калибровки",
+      "pages": [
+        6
+      ],
+      "source": "legacy",
+      "status": "hold_scope",
+      "publish": false
+    },
+    {
+      "spn": 520448,
+      "fmi": 14,
+      "group": "clutch_control",
+      "meaning": "перегрузка",
+      "pages": [
+        6
+      ],
+      "source": "legacy",
+      "status": "hold_scope",
+      "publish": false
+    },
+    {
+      "spn": 520449,
+      "fmi": 14,
+      "group": "clutch_control",
+      "meaning": "нет оборотов входного/выходного вала",
+      "pages": [
+        6
+      ],
+      "source": "legacy",
+      "status": "hold_scope",
+      "publish": false
+    },
+    {
+      "spn": 520450,
+      "fmi": 14,
+      "group": "clutch_control",
+      "meaning": "несогласованное отношение оборотов",
+      "pages": [
+        6
+      ],
+      "source": "legacy",
+      "status": "hold_scope",
+      "publish": false
+    },
+    {
+      "spn": 520451,
+      "fmi": 14,
+      "group": "clutch_control",
+      "meaning": "тайм-аут направления движения",
+      "pages": [
+        6
+      ],
+      "source": "legacy",
+      "status": "hold_scope",
+      "publish": false
+    },
+    {
+      "spn": 520393,
+      "fmi": 14,
+      "group": "clutch_motion",
+      "meaning": "не достигнуто включение",
+      "pages": [
+        6
+      ],
+      "source": "legacy",
+      "status": "hold_scope",
+      "publish": false
+    },
+    {
+      "spn": 520394,
+      "fmi": 14,
+      "group": "clutch_motion",
+      "meaning": "не достигнуто выключение",
+      "pages": [
+        6
+      ],
+      "source": "legacy",
+      "status": "hold_scope",
+      "publish": false
+    },
+    {
+      "spn": 520395,
+      "fmi": 14,
+      "group": "clutch_motion",
+      "meaning": "положение не изменяется",
+      "pages": [
+        6
+      ],
+      "source": "legacy",
+      "status": "hold_scope",
+      "publish": false
+    },
+    {
+      "spn": 520396,
+      "fmi": 14,
+      "group": "clutch_motion",
+      "meaning": "неожиданное выключение",
+      "pages": [
+        6
+      ],
+      "source": "legacy",
+      "status": "hold_scope",
+      "publish": false
+    },
+    {
+      "spn": 520397,
+      "fmi": 14,
+      "group": "clutch_motion",
+      "meaning": "неожиданное включение",
+      "pages": [
+        6
+      ],
+      "source": "legacy",
+      "status": "hold_scope",
+      "publish": false
+    },
+    {
+      "spn": 520398,
+      "fmi": 14,
+      "group": "clutch_motion",
+      "meaning": "расхождение обученного и фактического положения",
+      "pages": [
+        6
+      ],
+      "source": "legacy",
+      "status": "hold_scope",
+      "publish": false
+    },
+    {
+      "spn": 520284,
+      "fmi": 3,
+      "group": "shaft",
+      "meaning": "выходной датчик 2: замыкание питания",
+      "pages": [
+        7
+      ],
+      "source": "legacy",
+      "status": "hold_scope",
+      "publish": false
+    },
+    {
+      "spn": 520284,
+      "fmi": 4,
+      "group": "shaft",
+      "meaning": "выходной датчик 2: масса/обрыв (по таблице)",
+      "pages": [
+        7
+      ],
+      "source": "legacy",
+      "status": "hold_scope",
+      "publish": false
+    },
+    {
+      "spn": 520284,
+      "fmi": 5,
+      "group": "shaft",
+      "meaning": "выходной датчик 2: обрыв",
+      "pages": [
+        11
+      ],
+      "source": "legacy",
+      "status": "hold_scope",
+      "publish": false
+    },
+    {
+      "spn": 520283,
+      "fmi": 5,
+      "group": "shaft",
+      "meaning": "выходной датчик 1: обрыв",
+      "pages": [
+        11
+      ],
+      "source": "legacy",
+      "status": "hold_scope",
+      "publish": false
+    },
+    {
+      "spn": 520285,
+      "fmi": 14,
+      "group": "shaft",
+      "meaning": "недостоверные выходные обороты",
+      "pages": [
+        11
+      ],
+      "source": "legacy",
+      "status": "hold_scope",
+      "publish": false
+    },
+    {
+      "spn": 520492,
+      "fmi": 14,
+      "group": "adaptation",
+      "meaning": "обучение трансмиссии или сцепления",
+      "pages": [
+        11
+      ],
+      "source": "legacy",
+      "status": "hold_scope",
+      "publish": false
+    },
+    {
+      "spn": 520542,
+      "fmi": 2,
+      "group": "brake_network",
+      "meaning": "недостоверные данные ABS",
+      "pages": [
+        11
+      ],
+      "source": "legacy",
+      "status": "hold_scope",
+      "publish": false
+    },
+    {
+      "spn": 520572,
+      "fmi": 7,
+      "group": "gearbox_brake",
+      "meaning": "низкая эффективность тормоза КПП",
+      "pages": [
+        11
+      ],
+      "source": "legacy",
+      "status": "hold_scope",
+      "publish": false
+    },
+    {
+      "spn": 520573,
+      "fmi": 7,
+      "group": "range",
+      "meaning": "промежуточное положение диапазона",
+      "pages": [
+        11
+      ],
+      "source": "legacy",
+      "status": "hold_scope",
+      "publish": false
+    },
+    {
+      "spn": 520342,
+      "fmi": 2,
+      "group": "memory",
+      "meaning": "ошибка контрольной суммы CA",
+      "pages": [
+        11
+      ],
+      "source": "legacy",
+      "status": "hold_scope",
+      "publish": false
+    },
+    {
+      "spn": 520343,
+      "fmi": 2,
+      "group": "memory",
+      "meaning": "ошибка контрольной суммы GA",
+      "pages": [
+        11
+      ],
+      "source": "legacy",
+      "status": "hold_scope",
+      "publish": false
+    },
+    {
+      "spn": 520344,
+      "fmi": 2,
+      "group": "memory",
+      "meaning": "ошибка контрольной суммы NSC",
+      "pages": [
+        11
+      ],
+      "source": "legacy",
+      "status": "hold_scope",
+      "publish": false
+    },
+    {
+      "spn": 520346,
+      "fmi": 2,
+      "group": "memory",
+      "meaning": "ошибка контрольной суммы CS",
+      "pages": [
+        11
+      ],
+      "source": "legacy",
+      "status": "hold_scope",
+      "publish": false
+    },
+    {
+      "spn": 520347,
+      "fmi": 2,
+      "group": "memory",
+      "meaning": "ошибка контрольной суммы AGD",
+      "pages": [
+        11
+      ],
+      "source": "legacy",
+      "status": "hold_scope",
+      "publish": false
+    },
+    {
+      "spn": 520348,
+      "fmi": 2,
+      "group": "memory",
+      "meaning": "ошибка контрольной суммы TBC",
+      "pages": [
+        11
+      ],
+      "source": "legacy",
+      "status": "hold_scope",
+      "publish": false
+    },
+    {
+      "spn": 520592,
+      "fmi": 9,
+      "group": "network",
+      "meaning": "EEC1 — тайм-аут",
+      "pages": [
+        7
+      ],
+      "source": "legacy",
+      "status": "hold_scope",
+      "publish": false
+    },
+    {
+      "spn": 520593,
+      "fmi": 9,
+      "group": "network",
+      "meaning": "EEC2 — тайм-аут",
+      "pages": [
+        7
+      ],
+      "source": "legacy",
+      "status": "hold_scope",
+      "publish": false
+    },
+    {
+      "spn": 520594,
+      "fmi": 9,
+      "group": "network",
+      "meaning": "EEC3 — тайм-аут",
+      "pages": [
+        7
+      ],
+      "source": "legacy",
+      "status": "hold_scope",
+      "publish": false
+    },
+    {
+      "spn": 520594,
+      "fmi": 2,
+      "group": "network",
+      "meaning": "EEC3 — некорректные данные",
+      "pages": [
+        9
+      ],
+      "source": "legacy",
+      "status": "hold_scope",
+      "publish": false
+    },
+    {
+      "spn": 520595,
+      "fmi": 9,
+      "group": "network",
+      "meaning": "CCVS — тайм-аут",
+      "pages": [
+        7
+      ],
+      "source": "legacy",
+      "status": "hold_scope",
+      "publish": false
+    },
+    {
+      "spn": 520595,
+      "fmi": 2,
+      "group": "network",
+      "meaning": "CCVS — некорректные данные",
+      "pages": [
+        9
+      ],
+      "source": "legacy",
+      "status": "hold_scope",
+      "publish": false
+    },
+    {
+      "spn": 520596,
+      "fmi": 9,
+      "group": "network",
+      "meaning": "PTO — тайм-аут",
+      "pages": [
+        7
+      ],
+      "source": "legacy",
+      "status": "hold_scope",
+      "publish": false
+    },
+    {
+      "spn": 520596,
+      "fmi": 2,
+      "group": "network",
+      "meaning": "PTO — некорректные данные",
+      "pages": [
+        9
+      ],
+      "source": "legacy",
+      "status": "hold_scope",
+      "publish": false
+    },
+    {
+      "spn": 520597,
+      "fmi": 9,
+      "group": "network",
+      "meaning": "EBC1 — тайм-аут",
+      "pages": [
+        7
+      ],
+      "source": "legacy",
+      "status": "hold_scope",
+      "publish": false
+    },
+    {
+      "spn": 520597,
+      "fmi": 2,
+      "group": "network",
+      "meaning": "EBC1 — некорректные данные",
+      "pages": [
+        9
+      ],
+      "source": "legacy",
+      "status": "hold_scope",
+      "publish": false
+    },
+    {
+      "spn": 520598,
+      "fmi": 9,
+      "group": "network",
+      "meaning": "EBC2 — тайм-аут",
+      "pages": [
+        7
+      ],
+      "source": "legacy",
+      "status": "hold_scope",
+      "publish": false
+    },
+    {
+      "spn": 520598,
+      "fmi": 2,
+      "group": "network",
+      "meaning": "EBC2 — некорректные данные",
+      "pages": [
+        9
+      ],
+      "source": "legacy",
+      "status": "hold_scope",
+      "publish": false
+    },
+    {
+      "spn": 520599,
+      "fmi": 2,
+      "group": "network",
+      "meaning": "ERC1 #1 — некорректные данные",
+      "pages": [
+        9
+      ],
+      "source": "legacy",
+      "status": "hold_scope",
+      "publish": false
+    },
+    {
+      "spn": 520600,
+      "fmi": 2,
+      "group": "network",
+      "meaning": "ERC1 #2 — некорректные данные",
+      "pages": [
+        9
+      ],
+      "source": "legacy",
+      "status": "hold_scope",
+      "publish": false
+    },
+    {
+      "spn": 520601,
+      "fmi": 2,
+      "group": "network",
+      "meaning": "TC1 — некорректные данные",
+      "pages": [
+        9
+      ],
+      "source": "legacy",
+      "status": "hold_scope",
+      "publish": false
+    }
+  ],
+  "circuits": [
+    {
+      "spn": 520243,
+      "component": "VG1",
+      "system": "переключение",
+      "tcuTerminal": "X1.7",
+      "componentTerminal": "X3.2",
+      "pages": [
+        0
+      ],
+      "notes": [],
+      "usableForMeasurement": false,
+      "publish": false
+    },
+    {
+      "spn": 520244,
+      "component": "VG2",
+      "system": "переключение",
+      "tcuTerminal": "X1.8",
+      "componentTerminal": "X3.3",
+      "pages": [
+        0
+      ],
+      "notes": [],
+      "usableForMeasurement": false,
+      "publish": false
+    },
+    {
+      "spn": 520247,
+      "component": "VSE1",
+      "system": "выбор, выпуск",
+      "tcuTerminal": "X1.65",
+      "componentTerminal": "X1.2",
+      "pages": [
+        0,
+        1
+      ],
+      "notes": [],
+      "usableForMeasurement": false,
+      "publish": false
+    },
+    {
+      "spn": 520248,
+      "component": "VSE2",
+      "system": "выбор, впуск",
+      "tcuTerminal": "X1.66",
+      "componentTerminal": "X1.3",
+      "pages": [
+        1
+      ],
+      "notes": [],
+      "usableForMeasurement": false,
+      "publish": false
+    },
+    {
+      "spn": 520249,
+      "component": "VR1",
+      "system": "диапазон, впуск",
+      "tcuTerminal": "X1.85",
+      "componentTerminal": "2",
+      "pages": [
+        1
+      ],
+      "notes": [],
+      "usableForMeasurement": false,
+      "publish": false
+    },
+    {
+      "spn": 520250,
+      "component": "VR2",
+      "system": "диапазон, выпуск",
+      "tcuTerminal": "X1.86",
+      "componentTerminal": "3",
+      "pages": [
+        1,
+        2
+      ],
+      "notes": [],
+      "usableForMeasurement": false,
+      "publish": false
+    },
+    {
+      "spn": 520251,
+      "component": "VSP1",
+      "system": "делитель, впуск",
+      "tcuTerminal": "X1.25",
+      "componentTerminal": "2",
+      "pages": [
+        2
+      ],
+      "notes": [
+        "FMI 7: обозначение X2 неоднозначно; подтвердить разъём"
+      ],
+      "usableForMeasurement": false,
+      "publish": false
+    },
+    {
+      "spn": 520252,
+      "component": "VSP2",
+      "system": "делитель, выпуск",
+      "tcuTerminal": null,
+      "componentTerminal": "3",
+      "pages": [
+        2
+      ],
+      "notes": [
+        "FMI 14: X1.25; остальные строки X1.26; не выбирать контакт автоматически"
+      ],
+      "usableForMeasurement": false,
+      "publish": false
+    },
+    {
+      "spn": 520253,
+      "component": "VCE2",
+      "system": "сцепление, быстрый выпуск",
+      "tcuTerminal": "X1.48",
+      "componentTerminal": "5",
+      "pages": [
+        2,
+        3
+      ],
+      "notes": [],
+      "usableForMeasurement": false,
+      "publish": false
+    },
+    {
+      "spn": 520254,
+      "component": "VCD2",
+      "system": "сцепление, быстрый впуск",
+      "tcuTerminal": "X1.68",
+      "componentTerminal": "6",
+      "pages": [
+        3
+      ],
+      "notes": [
+        "В русском вторичном индексе FMI 4/5 переставлены; китайская таблица даёт 4 масса, 5 обрыв."
+      ],
+      "usableForMeasurement": false,
+      "publish": false
+    },
+    {
+      "spn": 520255,
+      "component": "VCE1",
+      "system": "сцепление, медленный выпуск",
+      "tcuTerminal": "X1.47",
+      "componentTerminal": "3",
+      "pages": [
+        3
+      ],
+      "notes": [
+        "Строка FMI 5 упоминает VCD2 в колонке ремонта; идентификация требует подтверждения"
+      ],
+      "usableForMeasurement": false,
+      "publish": false
+    },
+    {
+      "spn": 520256,
+      "component": "VCD1",
+      "system": "сцепление, медленный впуск",
+      "tcuTerminal": "X1.67",
+      "componentTerminal": "4",
+      "pages": [
+        3,
+        4
+      ],
+      "notes": [
+        "FMI 2 вместо 7; строка FMI 5 в рекомендациях упоминает VCD2"
+      ],
+      "usableForMeasurement": false,
+      "publish": false
+    },
+    {
+      "spn": 520257,
+      "component": "VTB",
+      "system": "тормоз трансмиссии",
+      "tcuTerminal": null,
+      "componentTerminal": "2",
+      "pages": [
+        4
+      ],
+      "notes": [
+        "FMI 14/4: X1.45; FMI 3/5/7: X1.48. Не использовать как распиновку"
+      ],
+      "usableForMeasurement": false,
+      "publish": false
+    }
+  ],
+  "canMessageReferences": [
+    {
+      "spn": 520592,
+      "message": "EEC1",
+      "canId": "0CF00400",
+      "sourceIntervalMs": 60,
+      "sourcePage": 7,
+      "passiveOnly": true,
+      "notes": "Historical table observation only; interval is source-specific, not universal timeout threshold. No transmit."
+    },
+    {
+      "spn": 520593,
+      "message": "EEC2",
+      "canId": "0CF00300",
+      "sourceIntervalMs": 60,
+      "sourcePage": 7,
+      "passiveOnly": true,
+      "notes": "Historical table observation only; interval is source-specific, not universal timeout threshold. No transmit."
+    },
+    {
+      "spn": 520594,
+      "message": "EEC3",
+      "canId": "18FEDF00",
+      "sourceIntervalMs": 60,
+      "sourcePage": 7,
+      "passiveOnly": true,
+      "notes": "Historical table observation only; interval is source-specific, not universal timeout threshold. No transmit."
+    },
+    {
+      "spn": 520595,
+      "message": "CCVS",
+      "canId": "18FEF100",
+      "sourceIntervalMs": 300,
+      "sourcePage": 7,
+      "passiveOnly": true,
+      "notes": "Historical table observation only; interval is source-specific, not universal timeout threshold. No transmit."
+    },
+    {
+      "spn": 520596,
+      "message": "PTO",
+      "canId": "18FEF000",
+      "sourceIntervalMs": null,
+      "sourcePage": 7,
+      "passiveOnly": true,
+      "notes": "Historical table observation only; interval is source-specific, not universal timeout threshold. No transmit."
+    },
+    {
+      "spn": 520597,
+      "message": "EBC1",
+      "canId": "18F0010B",
+      "sourceIntervalMs": 300,
+      "sourcePage": 7,
+      "passiveOnly": true,
+      "notes": "Historical table observation only; interval is source-specific, not universal timeout threshold. No transmit."
+    },
+    {
+      "spn": 520598,
+      "message": "EBC2",
+      "canId": "18FEBF0B",
+      "sourceIntervalMs": 300,
+      "sourcePage": 7,
+      "passiveOnly": true,
+      "notes": "Historical table observation only; interval is source-specific, not universal timeout threshold. No transmit."
+    },
+    {
+      "spn": 520599,
+      "message": "ERC1 #1",
+      "canId": "18F0000F",
+      "sourceIntervalMs": null,
+      "sourcePage": 9,
+      "passiveOnly": true,
+      "notes": "Historical table observation only; interval is source-specific, not universal timeout threshold. No transmit."
+    },
+    {
+      "spn": 520600,
+      "message": "ERC1 #2",
+      "canId": "18F00021",
+      "sourceIntervalMs": null,
+      "sourcePage": 9,
+      "passiveOnly": true,
+      "notes": "Historical table observation only; interval is source-specific, not universal timeout threshold. No transmit."
+    },
+    {
+      "spn": 520601,
+      "message": "TC1",
+      "canId": "0C010317",
+      "sourceIntervalMs": null,
+      "sourcePage": 9,
+      "passiveOnly": true,
+      "notes": "Historical table observation only; interval is source-specific, not universal timeout threshold. No transmit."
+    }
+  ],
+  "deferred": [
+    {
+      "literal": "520351 / possible 52035 + line break 1",
+      "page": 11,
+      "reason": "ambiguous printed grouping; no correction by inference"
+    },
+    {
+      "spn": 520252,
+      "reason": "conflicting X1.25/X1.26"
+    },
+    {
+      "spn": 520257,
+      "reason": "conflicting X1.45/X1.48"
+    }
+  ],
+  "workshopGroups": {
+    "actuator": "Сохранить коды, проверить табличку КПП и модель TCU, сопоставить точную схему. На неподвижном автомобиле с зафиксированными колёсами осмотреть жгут; электрические измерения только по подтверждённой схеме и с изолированной цепью. Не подавать питание на клапаны.",
+    "power": "Проверить состояние аккумуляторов, клемм и массы по документации конкретного TCU. Не использовать универсальный порог.",
+    "clutch_input": "Сопоставить отсутствующий параметр с данными двигателя, ABS и TCU; проверить сопутствующие ошибки. Не имитировать CAN.",
+    "clutch_control": "Зафиксировать текущие параметры и статус обучения. Не запускать адаптацию без штатной процедуры.",
+    "clutch_motion": "При самопроизвольном сцеплении или невозможности удержать нейтраль не эксплуатировать автомобиль; проверка на оборудованном стенде.",
+    "shaft": "Сопоставить доступные обороты валов и статус передачи. Не испытывать на дороге с неисправным переключением.",
+    "network": "Проверить наличие сообщения в пассивной записи, адрес отправителя и статус данных. Не подменять кадры.",
+    "adaptation": "Сохранить код и параметры; обучение только авторизованным инструментом по точной процедуре.",
+    "brake_network": "Проверить ошибки ABS/EBS и данные сети; при неисправности тормозов не продолжать эксплуатацию.",
+    "gearbox_brake": "Проверить симптомы и документацию установленной коробки; не вмешиваться в пневматику под давлением.",
+    "range": "Проверить статус диапазона на неподвижном автомобиле; без принудительного включения.",
+    "memory": "Сохранить коды и идентификацию ПО, проверить питание; не прошивать блок и не заменять его автоматически."
+  }
+}
