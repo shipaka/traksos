@@ -18,6 +18,7 @@ internal object MiniFullRepairCatalog {
     fun bulletin(family:BulletinFamily,code:String):MiniRepairReference? {
         if(TruckReferenceExport.bulletinFormat(family)=="observed_autocom_report_code" || VolvoD16RegionalReference.isObservation(family))return null
         val row=TruckBulletinCatalog.lookup(family,code)?:return null
+        MiniAllisonRepair.lookup(row)?.let{return it}
         IvecoWorkshopR8.repair(family,row.code)?.let{return it}
         IvecoWorkshopR7.repair(family,row.code)?.let{return it}
         IvecoWorkshopR6.repair(family,row.code)?.let{return it}
