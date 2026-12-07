@@ -15,12 +15,18 @@ import kotlinx.coroutines.withContext
 
 @Composable
 internal fun MiniModelCoverageDialog(kind:VehicleKind,maker:String?,model:String?,onClose:()->Unit){
-    val result by produceState<Result<List<MiniModelCoverage>>?>(null,kind){
+    val result by produceState<Result<Pair<List<MiniModelCoverage>,MiniModelCoverage?>>?>(null,kind,maker,model){
         value=null
-        if(kind==VehicleKind.TRUCK)value=withContext(Dispatchers.Default){runCatching{MiniModelCoverageIndex.allTrucks()}}
+        if(kind==VehicleKind.TRUCK)value=withContext(Dispatchers.Default){runCatching{
+            val rows=MiniModelCoverageIndex.allTrucks()
+            val selected=if(maker!=null&&model!=null)
+                rows.firstOrNull{it.maker==maker&&it.model==model}?:MiniModelCoverageIndex.forTruck(maker,model)
+            else null
+            rows to selected
+        }}
     }
-    val all=result?.getOrNull().orEmpty()
-    val selected=remember(all,maker,model){all.firstOrNull{it.maker==maker&&it.model==model}}
+    val all=result?.getOrNull()?.first.orEmpty()
+    val selected=result?.getOrNull()?.second
     val linkedCount=remember(all){all.count{it.hasLinkedEvidence}}
     var onlyGaps by remember{mutableStateOf(true)}
     var search by remember{mutableStateOf(maker.orEmpty())}
