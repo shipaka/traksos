@@ -896,7 +896,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                     }
                 },
                 onFaults={referencePage=MiniReferencePage.FAULTS},
-                onReferences={referencePage=MiniReferencePage.REFERENCES})
+                onReferences={referencePage=MiniReferencePage.REFERENCES}){
             val resume=MiniWorkspacePreferences.resumeStep(step,MiniMobileFlow.canSelectSystem(kind,maker,family),sppOpened)
             if(resume!=null){
                 OutlinedButton(onClick={step=resume;tab=MiniMobileTab.DIAGNOSTICS},enabled=!busy&&!parameterRecording,
@@ -906,6 +906,7 @@ fun AutocomHome(trailerDemo: @Composable () -> Unit) {
                 if(resume!=MiniMobileStep.VEHICLE)Text(
                     if(kind==VehicleKind.TRUCK)listOfNotNull(maker?.maker,family).joinToString(" · ") else kind.title,
                     style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
+            }
             }
         }
         if(tab==MiniMobileTab.DIAGNOSTICS)MiniStepHeader(step)
