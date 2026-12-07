@@ -13,7 +13,8 @@ class MazCandidateLookupTest {
     }
 
     @Test fun exactCountsAndDistinctNamespaces() {
-        assertEquals(319, data.rows.count { it.isFault })
+        assertEquals(418, data.rows.count { it.isFault })
+        assertEquals(99, data.rows.count { it.isFault && it.table == MazCandidateTable.MMZ_D245E4_2014 })
         assertEquals(104, data.rows.count { it.isFault && it.table == MazCandidateTable.YAMZ651_2012 })
         assertEquals(51, data.configurations.size)
         assertEquals(27, data.rows.count { it.isFault && it.table == MazCandidateTable.YAMZ530_B2 })
@@ -67,5 +68,18 @@ class MazCandidateLookupTest {
         assertEquals(1,MazCandidateLookup.configurationsFor(data,"МАЗ","5440C5-8520-000").size)
         assertTrue(MazCandidateLookup.configurationsFor(data,"КамАЗ","5440").isEmpty())
         assertTrue(MazCandidateLookup.configurationsFor(data,"МАЗ","544").isEmpty())
+    }
+
+    @Test fun mmzRequiresFullTupleAndRetainsAmbiguity() {
+        fun find(code:String, confirmed:Boolean=true) = MazCandidateLookup.lookup(
+            data,"МАЗ","4370","ENGINE",MazCandidateTable.MMZ_D245E4_2014,code,"",confirmed)
+        assertTrue(find("P1218 SPN 652 FMI 11")!!.description.contains("Цилиндр 2"))
+        assertTrue(find("P1218 SPN 653 FMI 11")!!.description.contains("Цилиндр 3"))
+        assertTrue(find("p060b spn 520192 fmi 3")!!.description.contains("выше"))
+        assertNull(find("P1218"))
+        assertNull(find("SPN 652 FMI 11"))
+        assertNull(find("P1218 SPN 654 FMI 11"))
+        assertNull(find("P1218 SPN 652 FMI 11",false))
+        assertNull(MazCandidateLookup.lookup(data,"МАЗ","4370","BRAKES",MazCandidateTable.MMZ_D245E4_2014,"P1218 SPN 652 FMI 11","",true))
     }
 }
