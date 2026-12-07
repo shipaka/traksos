@@ -48,8 +48,14 @@ class KwpVehicleRouteReferenceTest {
         check(e.all{it.level==KwpVehicleRouteReference.SourceLevel.SECONDARY_CONFLICTING})
         check(e.all{r.liveProfilesForReference(it.id).isEmpty()})
     }
+    @Test fun scaniaLegacyCandidateDoesNotAuthorizeLaterGenerations(){
+        val e=r.candidates("Scania","R-124",2003).single()
+        check(e.level==KwpVehicleRouteReference.SourceLevel.SECONDARY_UNCONFIRMED)
+        check(e.lines.single().pin==8 && r.liveProfilesForReference(e.id).isEmpty())
+        check(r.candidates("Scania","R",2008).isEmpty())
+    }
     @Test fun referenceCountsAndDistinctPins(){
-        check(r.editions.size==16 && r.editions.sumOf{it.lines.size}==33 && r.editions.sumOf{it.buses.size}==12)
+        check(r.editions.size==17 && r.editions.sumOf{it.lines.size}==34 && r.editions.sumOf{it.buses.size}==12)
         check(r.editions.all{it.lines.map{l->l.pin}.distinct().size==it.lines.size})
     }
 }
