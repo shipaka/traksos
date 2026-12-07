@@ -27,6 +27,7 @@ test('incident HTTP list and detail expose only registered incident history', {t
     const open=ok(await get());
     assert.equal(open.scope,'open');
     assert.equal(open.coverage,'registered_operations_only');
+    assert.deepEqual(open.monitor,{state:'not_configured',inFlight:false,last:null});
     assert.deepEqual(open.items.map((x:any)=>x.correlationId),[payment.correlationId,sms.correlationId]);
     assert.equal(open.items[0].outcome,'unknown');
     assert.equal(open.items[0].disposition,'reconcile');

@@ -14,6 +14,8 @@ import { PublicWeatherService } from './services/publicWeather.ts';
 import { attachRealtimeGateway } from './realtime/gateway.ts';
 import { ShutdownWork } from './http/shutdownWork.ts';
 import { ReleaseReadiness } from './http/releaseReadiness.ts';
+import { IncidentOperationJournal } from './services/incidentOperationJournal.ts';
+import { createIncidentDeadlinePilot } from './services/incidentDeadlinePilot.ts';
 
 const db = await createDb(config.databaseUrl);
 const applied = await migrate(db);
@@ -27,7 +29,12 @@ const payments = config.sandboxInstance
   ? new PersistentSandboxMockProvider(db, config.publicUrl)
   : new MockProvider(config.publicUrl);
 
-const app = createApp({ db, sms: createSms(), push: createPush(), payments });
+// The existing shutdown-tracked scheduler owns this pilot; no independent timer.
+const incidentDeadlinePilot=createIncidentDeadlinePilot({
+  sandbox:config.sandboxInstance,driver:db.driver,enabled:config.incidentDeadlinePilot,
+},new IncidentOperationJournal(db));
+const app = createApp({ db, sms: createSms(), push: createPush(), payments,
+  incidentDeadlineStatus:incidentDeadlinePilot?.status });
 
 const serveWeb = staticHandler(config.webRoot);
 const publicWeather = new PublicWeatherService();
@@ -104,6 +111,8 @@ function periodic(label: string, interval: number, fn: () => Promise<unknown>, i
 periodic('[tick]', 2_000, () => app.orders.tick());
 periodic('[auction]', 2_000, () => app.auction.tick());
 periodic('[order-sla]', 60_000, () => app.orderSla.tick(), true);
+if(incidentDeadlinePilot)
+  periodic('[incident-deadline-pilot]',30_000,incidentDeadlinePilot.tick,true);
 periodic('[no-performer-alerts]', 30_000, () => app.auction.flushPendingNoPerformerAlerts(), true);
 periodic('[support-sla]', 30_000, () => app.support.tickSla(), true);
 periodic('[unilateral-sla]', 60_000, () => app.unilateral.tickSla(), true);

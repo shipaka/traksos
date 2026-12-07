@@ -66,6 +66,16 @@ function IncidentSession({token}:{token:string}){
     <button type="button" className="btn ghost" onClick={()=>void load()} disabled={busy}>{busy&&!selected?'Загрузка…':'Обновить список инцидентов'}</button>
     {error&&<div className="banner warn" role="alert">{error}</div>}
     {list&&<p className="note" role="status">В выборке: {list.items.length}. {list.truncated?'Есть ещё записи; уточните фильтры.':'Лимит не превышен.'} Запрос: {time(fetchedAt)}.</p>}
+    {list&&<div className="card stack">
+      <b>Контроль сроков операций</b>
+      <span className="note">Состояние только ответившего процесса на момент запроса, не всей платформы.</span>
+      <span>{list.monitor.state==='sandbox_pilot'?'Пилот в изолированной песочнице':list.monitor.state==='not_configured'?'Планировщик не подключён':'Состояние неизвестно'}</span>
+      {list.monitor.inFlight&&<span>Выполняется проверка.</span>}
+      {list.monitor.last?<><span>{list.monitor.last.label}</span>
+        <span>Отмечено просроченных операций: {list.monitor.last.processed} · завершено пакетов: {list.monitor.last.completedBatches}</span>
+        <small>Время наблюдения: {list.monitor.last.observedAtMs===null?'Не определено':time(new Date(list.monitor.last.observedAtMs).toISOString())}</small>
+      </>:<span className="note">Результата проверки пока нет.</span>}
+    </div>}
     {list&&!list.items.length&&<p className="note">Для этих фильтров зарегистрированных инцидентов не найдено.</p>}
     {list?.items.map(op=><div className="card stack" key={op.correlationId}>
       <OperationSummary op={op}/>

@@ -43,3 +43,17 @@ test('mounted read-only incident UI fences old sessions and keeps coverage expli
   assert.match(src,/traksos-auth-external-change/);
   assert.match(src,/Пустая выборка не означает отсутствие сбоев/);
 });
+
+test('monitor status never converts absent or incomplete evidence into global health',()=>{
+  const parsed=(monitor:unknown)=>parseIncidentList({...list,monitor},initialIncidentFilters).monitor;
+  assert.equal(parsed(undefined).state,'unknown');
+  assert.equal(parsed({state:'not_configured',inFlight:false,last:null}).state,'not_configured');
+  assert.equal(parsed({state:'sandbox_pilot',inFlight:true,last:null}).inFlight,true);
+  const last={state:'short_batch',processed:1,completedBatches:1,observedAtMs:1000};
+  assert.equal(parsed({state:'sandbox_pilot',inFlight:false,last}).last?.processed,1);
+  for(const bad of [{state:'healthy',inFlight:false,last:null},{state:'not_configured',inFlight:true,last:null},
+    {state:'sandbox_pilot',inFlight:false,last:{...last,processed:101}},
+    {state:'sandbox_pilot',inFlight:false,last:{...last,state:'batch_budget'}},
+    {state:'sandbox_pilot',inFlight:false,last:{...last,observedAtMs:null}}])
+    assert.throws(()=>parsed(bad));
+});

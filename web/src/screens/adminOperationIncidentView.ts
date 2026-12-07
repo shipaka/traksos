@@ -53,6 +53,26 @@ export function incidentQuery(f:IncidentFilters){
   if(correlation){if(!uuid.test(correlation))throw Error('Введите полный UUID операции');q.set('correlationId',correlation);}
   return q.toString();
 }
+const monitorNames={short_batch:'Пакет обработан (не подтверждает отсутствие очереди)',
+  batch_budget:'Достигнут предел пакетов',failed:'Проверка завершилась ошибкой'} as const;
+function parseMonitor(raw:unknown){
+  if(raw===undefined)return {state:'unknown' as const,inFlight:false,last:null};
+  const x=obj(raw),inFlight=bool(x.inFlight);
+  if(x.state==='not_configured'){
+    if(inFlight||x.last!==null)return fail();
+    return {state:'not_configured' as const,inFlight:false,last:null};
+  }
+  if(x.state!=='sandbox_pilot')return fail();
+  if(x.last===null)return {state:'sandbox_pilot' as const,inFlight,last:null};
+  const last=obj(x.last),state=key(last.state,monitorNames),processed=count(last.processed),completedBatches=count(last.completedBatches);
+  if(completedBatches>3||processed>completedBatches*100||
+    (state==='batch_budget'&&(completedBatches!==3||processed!==300))||
+    (state==='short_batch'&&(completedBatches===0||processed>=completedBatches*100)))return fail();
+  const observedAtMs=last.observedAtMs===null?null:count(last.observedAtMs);
+  if((observedAtMs===null&&(state!=='failed'||processed!==0||completedBatches!==0))||
+    (observedAtMs!==null&&observedAtMs>253402300799999))return fail();
+  return {state:'sandbox_pilot' as const,inFlight,last:{label:monitorNames[state],processed,completedBatches,observedAtMs}};
+}
 export function parseIncidentList(raw:unknown,f:IncidentFilters){
   const x=obj(raw);const correlation=f.correlationId.trim().toLowerCase();
   if(x.scope!==f.scope||x.coverage!=='registered_operations_only')return fail();
@@ -62,7 +82,7 @@ export function parseIncidentList(raw:unknown,f:IncidentFilters){
       (correlation&&item.correlationId!==correlation)||(f.scope==='open'&&!openDispositions.has(item.disposition)))return fail();
     seen.add(item.correlationId);
   }
-  return {items,truncated:bool(x.truncated)};
+  return {items,truncated:bool(x.truncated),monitor:parseMonitor(x.monitor)};
 }
 export function parseIncidentDetail(raw:unknown,expectedId:string,limit=100){
   const x=obj(raw),op=operation(x.operation),seen=new Set<string>();
