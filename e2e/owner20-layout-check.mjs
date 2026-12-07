@@ -440,13 +440,18 @@ try {
       throw Error('Top menus overlap rather than switching');
     await menus.nth(1).locator('summary').press('Escape');
     if(await menus.nth(1).evaluate(el=>el.open)) throw Error('Escape did not close services menu');
-    for(const key of ['van','tow','sto','ecu','consult','tech','parts','insurance','inspection','air','club']){
+    for(const key of ['sos','van','tow','sto','ecu','consult','tech','parts','insurance','inspection','air','club']){
      await page.goto(BASE+'/#/',{waitUntil:'domcontentloaded'});
-     const link=page.locator('.owner20-home a[href="#/explore/'+key+'"]:visible').first();
+     const selector=key==='sos'?'.owner20-alert[href="#/explore/sos"]':key==='van'?'.owner20-quick-van[href="#/explore/van"]':'.owner20-home a[href="#/explore/'+key+'"]:visible';
+     const link=page.locator(selector).first();
      await link.waitFor();await link.click();
      await page.waitForURL('**/#/explore/'+key);
      await page.getByRole('dialog',{name:'Вход по номеру телефона'}).waitFor();
      if(!await page.locator('.owner20-home').isVisible())throw Error(key+': lost approved 617 home in service auth');
+     if(key==='sos'||key==='van'){
+       const context=key==='sos'?'Вы выбрали: Помощь SOS':'Вы выбрали: Выездной мастер';
+       if(!await page.getByRole('dialog',{name:'Вход по номеру телефона'}).getByText(context,{exact:true}).isVisible())throw Error(key+': incorrect service context');
+     }
     }
     for(const [selector,target] of [['.owner20-signin','#/login'],['.owner20-topnav a[href="#/join"]','#/join']]){
      await page.goto(BASE+'/#/');
@@ -456,5 +461,5 @@ try {
    }
   }finally{await ctx.close();}
  }
- console.log('Approved 20 Nov PC: 6 desktop widths, 5+5+4 content, no overflow, 11 working feature routes, real screenshots');
+ console.log('Approved 20 Nov PC: 6 desktop widths, 5+5+4 content, no overflow, 12 working service routes, real screenshots');
 }finally{await browser.close();}
