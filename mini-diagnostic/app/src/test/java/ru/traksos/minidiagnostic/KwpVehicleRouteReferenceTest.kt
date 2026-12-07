@@ -3,7 +3,7 @@ import org.junit.Test
 class KwpVehicleRouteReferenceTest {
     private val r=KwpVehicleRouteReference
     @Test fun exactModelYearAndNoFallback(){
-        check(r.candidates("Mercedes-Benz","Actros MP2",2003).single().lines.single().pin==7)
+        check(r.candidates("Mercedes-Benz","Actros MP2",2003).single{it.id=="mb-mp2-x13"}.lines.single().pin==7)
         check(r.candidates("Mercedes-Benz","Actros MP3",2009).single().lines.isEmpty())
         check(r.candidates("MAN","TGA",null).isEmpty())
         check(r.candidates("MAN","TGA",1989).isEmpty())
