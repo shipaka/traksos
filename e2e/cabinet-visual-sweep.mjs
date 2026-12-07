@@ -2,6 +2,7 @@
  // Captures both phone and desktop, then verifies a role-specific inner page.
 import { chromium } from 'playwright';
 import { mkdir } from 'node:fs/promises';
+import { verifyRoleMenuGeometry, verifyKeyboardAccountMenu } from './role-menu-interaction-20261207.mjs';
 
 const BASE = process.env.BASE_URL ?? 'http://127.0.0.1:8080';
 if (!['127.0.0.1','localhost'].includes(new URL(BASE).hostname))
@@ -102,6 +103,13 @@ try {
         await empty.waitFor();
       }
       await page.screenshot({path:'e2e/shots/cabinet-ux/'+entry.name+'-home-'+width+'.png',fullPage:true});
+      if(width===390){
+        await verifyRoleMenuGeometry(page,entry.name);
+        await page.goto(BASE+'/'+entry.home,{waitUntil:'domcontentloaded'});
+        await verify('menu-return');
+      }else{
+        await verifyKeyboardAccountMenu(page,entry.name);
+      }
       // Simulate a real user opening the cabinet menu and following a safe inner page.
       await page.locator('.account-menu > summary').click();
       const links=await page.locator('.account-menu nav a[href^="#/"]').count();

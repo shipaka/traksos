@@ -19,6 +19,12 @@ internal object MiniWorkspacePreferences {
         if(!vehicleValid && step in listOf(MiniMobileStep.SYSTEM,MiniMobileStep.FUNCTIONS,MiniMobileStep.DETAIL))
             MiniMobileStep.VEHICLE else step
 
+    // Resume UI navigation only. An open adapter is not an ECU session.
+    fun resumeStep(step:MiniMobileStep,vehicleValid:Boolean,linkOpen:Boolean):MiniMobileStep? =
+        if(step==MiniMobileStep.ADAPTER){
+            if(linkOpen)MiniMobileStep.VEHICLE else null
+        }else restoredStep(step,vehicleValid)
+
     // A saved choice is only a preference. It must resolve uniquely in the
     // current paired-device list, and cannot authorize a connection.
     fun manualDeviceIndex(address:String?,paired:List<String?>):Int? {

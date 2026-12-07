@@ -2,6 +2,7 @@
 // No production API, user data, orders, source documents or bank calls.
 import {build} from 'esbuild';
 import {chromium} from 'playwright';
+import {readFile} from 'node:fs/promises';
 
 const stubs={
   '../api.ts':`
@@ -90,6 +91,8 @@ try{
   const errors=[];
   page.on('pageerror',e=>errors.push(e.message));
   await page.setContent('<!doctype html><html lang="ru"><body><div id="root"></div></body></html>');
+  await page.addStyleTag({content:'*{box-sizing:border-box} body{margin:8px} .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px} .stack{display:flex;flex-direction:column;gap:8px} .between{display:flex;justify-content:space-between;align-items:center;gap:8px} .card{padding:10px} .btn{display:inline-flex;align-items:center;justify-content:center}'});
+  await page.addStyleTag({content:await readFile('web/src/techbase.css','utf8')});
   await page.addScriptTag({content:bundle.outputFiles[0].text});
   const pending=async(method,path,count)=>{
     await page.waitForFunction(({method,path,count})=>
@@ -113,9 +116,21 @@ try{
   await page.getByRole('button',{name:'Повторить загрузку каталога'}).click();
   await page.getByRole('button',{name:'Повторить загрузку гаража'}).click();
   await pending('GET',catalog,2);await pending('GET',garage,2);
-  await settle('GET',catalog,1,'resolve',{audiences:['driver'],documents:[doc('Документ владельца A','Scania')]});
+  await settle('GET',catalog,1,'resolve',{audiences:['driver','master'],documents:[{...doc('Документ владельца A','Scania'),source:'SyntheticLocalManufacturerReferenceWithVeryLongUnbrokenIdentifier01234567890123456789012345678901234567890123456789'}]});
   await settle('GET',garage,1,'resolve',[{id:'vehicle-A',brand:'Scania',model:'R450',year:2021,plate:'А111АА'}]);
   await page.getByRole('heading',{name:'Документ владельца A'}).waitFor();
+  for(const width of [320,390]){
+    await page.setViewportSize({width,height:844});
+    const report=await page.locator('.techbase-page').evaluate(el=>{
+      const root=el.getBoundingClientRect();
+      const targets=[...el.querySelectorAll('.techbase-hero-actions a,.techbase-filter .field,.techbase-document .btn')].map(node=>{
+        const r=node.getBoundingClientRect();return {left:r.left,right:r.right,height:r.height};
+      });
+      const doc=el.querySelector('.techbase-document');
+      return {width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth,rootLeft:root.left,rootRight:root.right,targets,docWidth:doc.clientWidth,docScroll:doc.scrollWidth};
+    });
+    ensure(report.targets.length>=6&&report.scroll<=report.width+1&&report.docScroll<=report.docWidth+1&&report.targets.every(t=>t.height>=44&&t.left>=report.rootLeft-1&&t.right<=report.rootRight+1), 'TechBase compact controls overflow or too small '+width+' '+JSON.stringify(report));
+  }
   await page.getByRole('option',{name:/А111АА/}).waitFor({state:'attached'});
   await page.getByRole('combobox',{name:'Машина из моего гаража'}).selectOption('vehicle-A');
   ensure(await page.getByRole('combobox',{name:'Машина из моего гаража'}).inputValue()==='vehicle-A','Garage vehicle A cannot be selected');

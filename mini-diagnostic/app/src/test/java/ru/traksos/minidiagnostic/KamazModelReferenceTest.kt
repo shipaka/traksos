@@ -5,11 +5,11 @@ import org.junit.Test
 class KamazModelReferenceTest {
     @Test fun exactModelsAreUniqueAndAvailableInSelector(){
         val models=KamazModelReference.models
-        assertEquals(54,models.size)
+        assertEquals(66,models.size)
         assertEquals(models.size,models.distinct().size)
         val choices=TruckCatalog.candidates.single{it.maker=="КамАЗ"}.families
         assertEquals(KamazModelReference.choices,choices)
-        assertTrue(choices.containsAll(listOf("К3","К4","К5","4308","65115","5490","54901","Компас 9","Компас 12")))
+        assertTrue(choices.containsAll(listOf("К3","К4","К5","4308","65115","5490","54901","Компас 9","Компас 12","54115","55111","65226")))
     }
     @Test fun namedBlocksAreNotTransportProfiles(){
         assertEquals(40,KamazModelReference.blockGroups.sumOf{it.second.size})

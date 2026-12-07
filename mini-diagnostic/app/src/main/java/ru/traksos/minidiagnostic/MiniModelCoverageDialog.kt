@@ -10,11 +10,24 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 @Composable
 internal fun MiniModelCoverageDialog(kind:VehicleKind,maker:String?,model:String?,onClose:()->Unit){
-    val all=remember{MiniModelCoverageIndex.allTrucks()}
-    val selected=remember(kind,maker,model){if(kind==VehicleKind.TRUCK && maker!=null && model!=null)MiniModelCoverageIndex.forTruck(maker,model) else null}
+    val result by produceState<Result<Pair<List<MiniModelCoverage>,MiniModelCoverage?>>?>(null,kind,maker,model){
+        value=null
+        if(kind==VehicleKind.TRUCK)value=withContext(Dispatchers.Default){runCatching{
+            val rows=MiniModelCoverageIndex.allTrucks()
+            val selected=if(maker!=null&&model!=null)
+                rows.firstOrNull{it.maker==maker&&it.model==model}?:MiniModelCoverageIndex.forTruck(maker,model)
+            else null
+            rows to selected
+        }}
+    }
+    val all=result?.getOrNull()?.first.orEmpty()
+    val selected=result?.getOrNull()?.second
+    val linkedCount=remember(all){all.count{it.hasLinkedEvidence}}
     var onlyGaps by remember{mutableStateOf(true)}
     var search by remember{mutableStateOf(maker.orEmpty())}
     var opened by remember{mutableStateOf<Pair<String,String>?>(null)}
@@ -36,9 +49,13 @@ internal fun MiniModelCoverageDialog(kind:VehicleKind,maker:String?,model:String
                     editions.forEach{Text(it.title,style=MaterialTheme.typography.bodySmall)}
                     HorizontalDivider()
                 }
+            }else if(result==null){
+                item{MiniLoadingLine();Text("Загрузка индекса моделей…")}
+            }else if(result?.isFailure==true){
+                item{MiniEmptyState("Индекс недоступен","Не удалось загрузить встроенную базу. Это не означает отсутствия сведений.")}
             }else{
                 item{
-                    Text("Грузовые позиции: "+all.size+" · есть привязанные сведения: "+all.count{it.hasLinkedEvidence}+" · без привязки: "+all.count{!it.hasLinkedEvidence})
+                    Text("Грузовые позиции: "+all.size+" · есть привязанные сведения: "+linkedCount+" · без привязки: "+(all.size-linkedCount))
                     selected?.let{row->
                         Text(row.maker+" · "+row.model,style=MaterialTheme.typography.titleSmall)
                         MiniModelCoverageDetails(row)
