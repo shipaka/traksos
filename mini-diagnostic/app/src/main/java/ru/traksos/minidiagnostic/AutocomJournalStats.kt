@@ -19,7 +19,7 @@ internal data class AutocomJournalStats(val rows:List<AutocomJournalRow>,val fil
         rows.forEach{r->append(listOf(r.startedAt,r.mode,r.openedMs?:"",r.durationMs?:"",r.outcome?:"INCOMPLETE",r.active).joinToString(",")).append('\n')}
     }
     companion object{
-        private val start=Regex("START UTC_EPOCH_MS=([0-9]{1,19}) MODE=(link|identity|metadata|passive)")
+        private val start=Regex("START UTC_EPOCH_MS=([0-9]{1,19}) MODE=(link|identity|metadata|passive|j1939bench)")
         private val timed=Regex("([0-9]{1,19}) (EVENT|TX_ATTEMPT|RX|END) (.+)")
         private val opened=Regex("([0-9]{1,19}) EVENT SPP_CONNECTED")
         private val end=Regex("([0-9]{1,19}) END ([A-Z0-9_]{1,64})(?: .*)?")
