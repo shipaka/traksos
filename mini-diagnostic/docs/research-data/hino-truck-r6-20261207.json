@@ -1,0 +1,1546 @@
+{
+  "schema": "traksos-research-hino-r6",
+  "status": "research_only_not_importable",
+  "as_of": "2026-12-07",
+  "sources": {
+    "A": {
+      "url": "https://www.scribd.com/document/950720925/2007-Chassis-Workshop-Manual",
+      "scope": "Hino 2007 chassis, AISIN 450-43LE, TR04–21–39, 2006-02-09 footer",
+      "evidence": "HTML text; original connector illustrations not verified"
+    },
+    "B": {
+      "url": "https://es.scribd.com/document/615312813/DTC-AT-300",
+      "scope": "S7-LXZS05C-0500 A465, revision 2019-05-13, Spanish index",
+      "evidence": "indexed headings, not full descriptions"
+    },
+    "C": {
+      "url": "https://www.scribd.com/document/475745523/S7-LXJE05A-5",
+      "scope": "Hino 155 workshop hydraulic ABS, 9–23–24; not WABCO pneumatic ABS",
+      "evidence": "HTML text table"
+    },
+    "D": {
+      "url": "https://capacitytrucks.com/wp-content/uploads/2026/01/Allison-5th-6th-gen-Controls-Manual_3000-and-4000-Series.pdf",
+      "scope": "Allison 3000/4000 5th/6th generation controls, table 6–2 pp119–123",
+      "evidence": "5 table pages visually checked; aggregate reference not Hino fitment"
+    },
+    "E": {
+      "url": "https://www.manualslib.com/manual/4126026/Hino-Fc6j-Series.html?page=368",
+      "scope": "Hino FC6J workshop TR04–2 Allison 3000RDS/3500RDS; generation unspecified"
+    },
+    "F": {
+      "url": "https://www.jaltest.com/en/coverage/17/1/203/3674/lkw/hino/dutro300-series/",
+      "scope": "Dutro/300 A465 third-party coverage, selection evidence only"
+    }
+  },
+  "counts": {
+    "by_source": {
+      "A": 11,
+      "B": 22,
+      "C": 37,
+      "D": 65
+    },
+    "total": 135,
+    "measurement_candidates": 5,
+    "applicability": 2
+  },
+  "records": [
+    {
+      "source": "A",
+      "locator": "TR04–21,25",
+      "code": "P0710",
+      "monitor_codes": [
+        38
+      ],
+      "description": "Цепь температуры ATF",
+      "check_group": "temp",
+      "evidence": "candidate_source_text",
+      "publish": false
+    },
+    {
+      "source": "A",
+      "locator": "TR04–21,27,30,38",
+      "code": "P0500",
+      "monitor_codes": [
+        42
+      ],
+      "description": "Сигнал скорости от панели приборов",
+      "check_group": "speed",
+      "evidence": "candidate_source_text",
+      "publish": false
+    },
+    {
+      "source": "A",
+      "locator": "TR04–21,27,30,38",
+      "code": "P1700",
+      "monitor_codes": [
+        61
+      ],
+      "description": "Второй датчик скорости",
+      "check_group": "speed",
+      "evidence": "candidate_source_text",
+      "publish": false
+    },
+    {
+      "source": "A",
+      "locator": "TR04–21,27,30,38",
+      "code": "P0725",
+      "monitor_codes": [
+        86
+      ],
+      "description": "Сигнал оборотов двигателя",
+      "check_group": "speed",
+      "evidence": "candidate_source_text",
+      "publish": false
+    },
+    {
+      "source": "A",
+      "locator": "TR04–21,32–37",
+      "code": "P0753",
+      "monitor_codes": [
+        62
+      ],
+      "description": "Цепь соленоида S1",
+      "check_group": "solenoid",
+      "evidence": "candidate_source_text",
+      "publish": false
+    },
+    {
+      "source": "A",
+      "locator": "TR04–21,32–37",
+      "code": "P0758",
+      "monitor_codes": [
+        63
+      ],
+      "description": "Цепь S2",
+      "check_group": "solenoid",
+      "evidence": "candidate_source_text",
+      "publish": false
+    },
+    {
+      "source": "A",
+      "locator": "TR04–21,32–37",
+      "code": "P0773",
+      "monitor_codes": [
+        64
+      ],
+      "description": "Цепь блокировки гидротрансформатора SDL",
+      "check_group": "solenoid",
+      "evidence": "candidate_source_text",
+      "publish": false
+    },
+    {
+      "source": "A",
+      "locator": "TR04–21,32–37",
+      "code": "P1790",
+      "monitor_codes": [
+        65
+      ],
+      "description": "Цепь клапана ST",
+      "check_group": "solenoid",
+      "evidence": "candidate_source_text",
+      "publish": false
+    },
+    {
+      "source": "A",
+      "locator": "TR04–21,32–37",
+      "code": "P1760",
+      "monitor_codes": [
+        77
+      ],
+      "description": "Цепь линейного клапана SLT",
+      "check_group": "solenoid",
+      "evidence": "candidate_source_text",
+      "publish": false
+    },
+    {
+      "source": "A",
+      "locator": "TR04–21,39",
+      "code": "P1810",
+      "monitor_codes": [
+        88
+      ],
+      "description": "Последовательный обмен CAN",
+      "check_group": "network",
+      "evidence": "candidate_source_text",
+      "publish": false
+    },
+    {
+      "source": "A",
+      "locator": "TR04–21,29",
+      "code": "P1780",
+      "monitor_codes": [
+        97
+      ],
+      "description": "Выключатель положения селектора NSW",
+      "check_group": "selector",
+      "evidence": "candidate_source_text",
+      "publish": false
+    },
+    {
+      "source": "B",
+      "locator": "heading HTML line 909",
+      "code": "P0705",
+      "monitor_codes": [
+        43
+      ],
+      "check_group": "unknown",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "B",
+      "locator": "heading HTML line 934",
+      "code": "P0706",
+      "monitor_codes": [
+        44
+      ],
+      "check_group": "unknown",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "B",
+      "locator": "heading HTML line 954",
+      "code": "P0710",
+      "monitor_codes": [
+        38
+      ],
+      "check_group": "unknown",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "B",
+      "locator": "heading HTML line 1024",
+      "code": "P0720",
+      "monitor_codes": [
+        61
+      ],
+      "check_group": "unknown",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "B",
+      "locator": "heading HTML line 1029",
+      "code": "P0725",
+      "monitor_codes": [
+        86
+      ],
+      "check_group": "unknown",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "B",
+      "locator": "heading HTML line 1049",
+      "code": "P0730",
+      "monitor_codes": [
+        37
+      ],
+      "check_group": "unknown",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "B",
+      "locator": "heading HTML line 1089",
+      "code": "P0746",
+      "monitor_codes": [
+        31
+      ],
+      "check_group": "unknown",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "B",
+      "locator": "heading HTML line 1204",
+      "code": "P0761",
+      "monitor_codes": [
+        47,
+        48
+      ],
+      "check_group": "unknown",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "B",
+      "locator": "heading HTML line 1209",
+      "code": "P0776",
+      "monitor_codes": [
+        32
+      ],
+      "check_group": "unknown",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "B",
+      "locator": "heading HTML line 1234",
+      "code": "P0778",
+      "monitor_codes": [
+        26
+      ],
+      "check_group": "unknown",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "B",
+      "locator": "heading HTML line 1254",
+      "code": "P0973",
+      "monitor_codes": [
+        62
+      ],
+      "check_group": "unknown",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "B",
+      "locator": "heading HTML line 1299",
+      "code": "P0976",
+      "monitor_codes": [
+        63
+      ],
+      "check_group": "unknown",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "B",
+      "locator": "heading HTML line 1314",
+      "code": "P0977",
+      "monitor_codes": [
+        63
+      ],
+      "check_group": "unknown",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "B",
+      "locator": "heading HTML line 1334",
+      "code": "P0979",
+      "monitor_codes": [
+        64
+      ],
+      "check_group": "unknown",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "B",
+      "locator": "heading HTML line 1354",
+      "code": "P0980",
+      "monitor_codes": [
+        64
+      ],
+      "check_group": "unknown",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "B",
+      "locator": "heading HTML line 1374",
+      "code": "P0985",
+      "monitor_codes": [
+        65
+      ],
+      "check_group": "unknown",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "B",
+      "locator": "heading HTML line 1394",
+      "code": "P0986",
+      "monitor_codes": [
+        65
+      ],
+      "check_group": "unknown",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "B",
+      "locator": "heading HTML line 1414 and 1434",
+      "code": "P1604",
+      "monitor_codes": [
+        24,
+        54
+      ],
+      "check_group": "unknown",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "B",
+      "locator": "heading HTML line 1454",
+      "code": "P2716",
+      "monitor_codes": [
+        28
+      ],
+      "check_group": "unknown",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "B",
+      "locator": "heading HTML line 1474",
+      "code": "P2740",
+      "monitor_codes": [
+        17
+      ],
+      "check_group": "unknown",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "B",
+      "locator": "heading HTML line 1489",
+      "code": "P2757",
+      "monitor_codes": [
+        33
+      ],
+      "check_group": "unknown",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "B",
+      "locator": "heading HTML line 1514",
+      "code": "P2759",
+      "monitor_codes": [
+        27
+      ],
+      "check_group": "unknown",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "C",
+      "locator": "9–23",
+      "code": "C1203",
+      "monitor_codes": [
+        59
+      ],
+      "description": "Некорректная конфигурация блока",
+      "check_group": "controller",
+      "evidence": "candidate_source_text",
+      "publish": false
+    },
+    {
+      "source": "C",
+      "locator": "9–23",
+      "code": "C1225",
+      "monitor_codes": [
+        25
+      ],
+      "description": "Неисправность гидроблока",
+      "check_group": "brake",
+      "evidence": "candidate_source_text",
+      "publish": false
+    },
+    {
+      "source": "C",
+      "locator": "9–23",
+      "code": "C1300",
+      "monitor_codes": [
+        62
+      ],
+      "description": "Неисправность гидроблока",
+      "check_group": "brake",
+      "evidence": "candidate_source_text",
+      "publish": false
+    },
+    {
+      "source": "C",
+      "locator": "9–23",
+      "code": "C1361",
+      "monitor_codes": [
+        91
+      ],
+      "description": "Неисправность гидроблока",
+      "check_group": "brake",
+      "evidence": "candidate_source_text",
+      "publish": false
+    },
+    {
+      "source": "C",
+      "locator": "9–23",
+      "code": "C1421",
+      "monitor_codes": [
+        46
+      ],
+      "description": "Неисправность гидроблока",
+      "check_group": "brake",
+      "evidence": "candidate_source_text",
+      "publish": false
+    },
+    {
+      "source": "C",
+      "locator": "9–23",
+      "code": "C1427",
+      "monitor_codes": [
+        51
+      ],
+      "description": "Неисправность гидроблока",
+      "check_group": "brake",
+      "evidence": "candidate_source_text",
+      "publish": false
+    },
+    {
+      "source": "C",
+      "locator": "9–23",
+      "code": "C1428",
+      "monitor_codes": [
+        51
+      ],
+      "description": "Неисправность гидроблока",
+      "check_group": "brake",
+      "evidence": "candidate_source_text",
+      "publish": false
+    },
+    {
+      "source": "C",
+      "locator": "9–23",
+      "code": "C1468",
+      "monitor_codes": [
+        21
+      ],
+      "description": "Неисправность гидроблока",
+      "check_group": "brake",
+      "evidence": "candidate_source_text",
+      "publish": false
+    },
+    {
+      "source": "C",
+      "locator": "9–23",
+      "code": "C1469",
+      "monitor_codes": [
+        22
+      ],
+      "description": "Неисправность гидроблока",
+      "check_group": "brake",
+      "evidence": "candidate_source_text",
+      "publish": false
+    },
+    {
+      "source": "C",
+      "locator": "9–23",
+      "code": "C146A",
+      "monitor_codes": [
+        23
+      ],
+      "description": "Неисправность гидроблока",
+      "check_group": "brake",
+      "evidence": "candidate_source_text",
+      "publish": false
+    },
+    {
+      "source": "C",
+      "locator": "9–23",
+      "code": "C146B",
+      "monitor_codes": [
+        24
+      ],
+      "description": "Неисправность гидроблока",
+      "check_group": "brake",
+      "evidence": "candidate_source_text",
+      "publish": false
+    },
+    {
+      "source": "C",
+      "locator": "9–23",
+      "code": "C146D",
+      "monitor_codes": [
+        14
+      ],
+      "description": "Неисправность гидроблока",
+      "check_group": "brake",
+      "evidence": "candidate_source_text",
+      "publish": false
+    },
+    {
+      "source": "C",
+      "locator": "9–24",
+      "code": "C146F",
+      "monitor_codes": [
+        12
+      ],
+      "description": "Неисправность гидроблока",
+      "check_group": "brake",
+      "evidence": "candidate_source_text",
+      "publish": false
+    },
+    {
+      "source": "C",
+      "locator": "9–24",
+      "code": "C146E",
+      "monitor_codes": [
+        11
+      ],
+      "description": "Разрыв цепи реле соленоидов",
+      "check_group": "brake",
+      "evidence": "candidate_source_text",
+      "publish": false
+    },
+    {
+      "source": "C",
+      "locator": "9–23",
+      "code": "C146C",
+      "monitor_codes": [
+        13
+      ],
+      "description": "Разрыв цепи реле двигателя ABS",
+      "check_group": "brake",
+      "evidence": "candidate_source_text",
+      "publish": false
+    },
+    {
+      "source": "C",
+      "locator": "9–23",
+      "code": "C1249",
+      "monitor_codes": [
+        49
+      ],
+      "description": "Залипание выключателя стоп-сигнала",
+      "check_group": "brake",
+      "evidence": "candidate_source_text",
+      "publish": false
+    },
+    {
+      "source": "C",
+      "locator": "9–23",
+      "code": "C1425",
+      "monitor_codes": [
+        49
+      ],
+      "description": "Разрыв цепи выключателя стоп-сигнала",
+      "check_group": "brake",
+      "evidence": "candidate_source_text",
+      "publish": false
+    },
+    {
+      "source": "C",
+      "locator": "9–23",
+      "code": "C1241",
+      "monitor_codes": [
+        41
+      ],
+      "description": "Падение питания",
+      "check_group": "power",
+      "evidence": "candidate_source_text",
+      "publish": false
+    },
+    {
+      "source": "C",
+      "locator": "9–23",
+      "code": "C1417",
+      "monitor_codes": [
+        41
+      ],
+      "description": "Повышение питания IG1",
+      "check_group": "power",
+      "evidence": "candidate_source_text",
+      "publish": false
+    },
+    {
+      "source": "C",
+      "locator": "9–23",
+      "code": "C1265",
+      "monitor_codes": [
+        65
+      ],
+      "description": "Датчик разрежения",
+      "check_group": "sensor",
+      "evidence": "candidate_source_text",
+      "publish": false
+    },
+    {
+      "source": "C",
+      "locator": "9–23",
+      "code": "C1422",
+      "monitor_codes": [
+        46
+      ],
+      "description": "Завышенная нулевая точка датчика давления ГТЦ",
+      "check_group": "sensor",
+      "evidence": "candidate_source_text",
+      "publish": false
+    },
+    {
+      "source": "C",
+      "locator": "9–23",
+      "code": "C1423",
+      "monitor_codes": [
+        46
+      ],
+      "description": "Заниженная нулевая точка датчика давления ГТЦ",
+      "check_group": "sensor",
+      "evidence": "candidate_source_text",
+      "publish": false
+    },
+    {
+      "source": "C",
+      "locator": "9–23",
+      "code": "C1424",
+      "monitor_codes": [
+        46
+      ],
+      "description": "Недостоверный сигнал датчика давления ГТЦ",
+      "check_group": "sensor",
+      "evidence": "candidate_source_text",
+      "publish": false
+    },
+    {
+      "source": "C",
+      "locator": "9–23",
+      "code": "C1337",
+      "monitor_codes": [
+        37
+      ],
+      "description": "Несоответствие размера шин",
+      "check_group": "wheel",
+      "evidence": "candidate_source_text",
+      "publish": false
+    },
+    {
+      "source": "C",
+      "locator": "9–23",
+      "code": "C1401",
+      "monitor_codes": [
+        31
+      ],
+      "description": "Несогласованность скорости: переднее правое",
+      "check_group": "wheel",
+      "evidence": "candidate_source_text",
+      "publish": false
+    },
+    {
+      "source": "C",
+      "locator": "9–23",
+      "code": "C1405",
+      "monitor_codes": [
+        31
+      ],
+      "description": "Обрыв/замыкание датчика: переднее правое",
+      "check_group": "wheel",
+      "evidence": "candidate_source_text",
+      "publish": false
+    },
+    {
+      "source": "C",
+      "locator": "9–23",
+      "code": "C1413",
+      "monitor_codes": [
+        35
+      ],
+      "description": "Недостоверный сигнал датчика: переднее правое",
+      "check_group": "wheel",
+      "evidence": "candidate_source_text",
+      "publish": false
+    },
+    {
+      "source": "C",
+      "locator": "9–23",
+      "code": "C1402",
+      "monitor_codes": [
+        32
+      ],
+      "description": "Несогласованность скорости: переднее левое",
+      "check_group": "wheel",
+      "evidence": "candidate_source_text",
+      "publish": false
+    },
+    {
+      "source": "C",
+      "locator": "9–23",
+      "code": "C1406",
+      "monitor_codes": [
+        32
+      ],
+      "description": "Обрыв/замыкание датчика: переднее левое",
+      "check_group": "wheel",
+      "evidence": "candidate_source_text",
+      "publish": false
+    },
+    {
+      "source": "C",
+      "locator": "9–23",
+      "code": "C1414",
+      "monitor_codes": [
+        36
+      ],
+      "description": "Недостоверный сигнал датчика: переднее левое",
+      "check_group": "wheel",
+      "evidence": "candidate_source_text",
+      "publish": false
+    },
+    {
+      "source": "C",
+      "locator": "9–23",
+      "code": "C1403",
+      "monitor_codes": [
+        33
+      ],
+      "description": "Несогласованность скорости: заднее правое",
+      "check_group": "wheel",
+      "evidence": "candidate_source_text",
+      "publish": false
+    },
+    {
+      "source": "C",
+      "locator": "9–23",
+      "code": "C1407",
+      "monitor_codes": [
+        33
+      ],
+      "description": "Обрыв/замыкание датчика: заднее правое",
+      "check_group": "wheel",
+      "evidence": "candidate_source_text",
+      "publish": false
+    },
+    {
+      "source": "C",
+      "locator": "9–23",
+      "code": "C1415",
+      "monitor_codes": [
+        38
+      ],
+      "description": "Недостоверный сигнал датчика: заднее правое",
+      "check_group": "wheel",
+      "evidence": "candidate_source_text",
+      "publish": false
+    },
+    {
+      "source": "C",
+      "locator": "9–23",
+      "code": "C1404",
+      "monitor_codes": [
+        34
+      ],
+      "description": "Несогласованность скорости: заднее левое",
+      "check_group": "wheel",
+      "evidence": "candidate_source_text",
+      "publish": false
+    },
+    {
+      "source": "C",
+      "locator": "9–23",
+      "code": "C1408",
+      "monitor_codes": [
+        34
+      ],
+      "description": "Обрыв/замыкание датчика: заднее левое",
+      "check_group": "wheel",
+      "evidence": "candidate_source_text",
+      "publish": false
+    },
+    {
+      "source": "C",
+      "locator": "9–23",
+      "code": "C1416",
+      "monitor_codes": [
+        39
+      ],
+      "description": "Недостоверный сигнал датчика: заднее левое",
+      "check_group": "wheel",
+      "evidence": "candidate_source_text",
+      "publish": false
+    },
+    {
+      "source": "C",
+      "locator": "9–24",
+      "code": "U0073",
+      "monitor_codes": [
+        94
+      ],
+      "description": "Сбой связи CAN",
+      "check_group": "network",
+      "evidence": "candidate_source_text",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "printed p.119 table 6–2",
+      "code": "C1312",
+      "monitor_codes": [],
+      "check_group": "unknown",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "printed p.119 table 6–2",
+      "code": "C1313",
+      "monitor_codes": [],
+      "check_group": "unknown",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "printed p.119 table 6–2",
+      "code": "P0122",
+      "monitor_codes": [],
+      "check_group": "unknown",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "printed p.119 table 6–2",
+      "code": "P0123",
+      "monitor_codes": [],
+      "check_group": "unknown",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "printed p.119 table 6–2",
+      "code": "P0218",
+      "monitor_codes": [],
+      "check_group": "unknown",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "printed p.119 table 6–2",
+      "code": "P0562",
+      "monitor_codes": [],
+      "check_group": "unknown",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "printed p.119 table 6–2",
+      "code": "P060C",
+      "monitor_codes": [],
+      "check_group": "unknown",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "printed p.119 table 6–2",
+      "code": "P0600",
+      "monitor_codes": [],
+      "check_group": "unknown",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "printed p.119 table 6–2",
+      "code": "P0602",
+      "monitor_codes": [],
+      "check_group": "unknown",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "printed p.119 table 6–2",
+      "code": "P0603",
+      "monitor_codes": [],
+      "check_group": "unknown",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "printed p.120 table 6–2",
+      "code": "P0604",
+      "monitor_codes": [],
+      "check_group": "unknown",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "printed p.120 table 6–2",
+      "code": "P0607",
+      "monitor_codes": [],
+      "check_group": "unknown",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "printed p.120 table 6–2",
+      "code": "P0610",
+      "monitor_codes": [],
+      "check_group": "unknown",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "printed p.120 table 6–2",
+      "code": "P0614",
+      "monitor_codes": [],
+      "check_group": "unknown",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "printed p.120 table 6–2",
+      "code": "P0634",
+      "monitor_codes": [],
+      "check_group": "unknown",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "printed p.120 table 6–2",
+      "code": "P0642",
+      "monitor_codes": [],
+      "check_group": "unknown",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "printed p.120 table 6–2",
+      "code": "P0652",
+      "monitor_codes": [],
+      "check_group": "unknown",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "printed p.120 table 6–2",
+      "code": "P0657",
+      "monitor_codes": [],
+      "check_group": "unknown",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "printed p.120 table 6–2",
+      "code": "P0658",
+      "monitor_codes": [],
+      "check_group": "unknown",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "printed p.120 table 6–2",
+      "code": "P0659",
+      "monitor_codes": [],
+      "check_group": "unknown",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "printed p.120 table 6–2",
+      "code": "P0702",
+      "monitor_codes": [],
+      "check_group": "unknown",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "printed p.120 table 6–2",
+      "code": "P0703",
+      "monitor_codes": [],
+      "check_group": "unknown",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "printed p.121 table 6–2",
+      "code": "P0708",
+      "monitor_codes": [],
+      "check_group": "unknown",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "printed p.121 table 6–2",
+      "code": "P070C",
+      "monitor_codes": [],
+      "check_group": "unknown",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "printed p.121 table 6–2",
+      "code": "P070D",
+      "monitor_codes": [],
+      "check_group": "unknown",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "printed p.121 table 6–2",
+      "code": "P0711",
+      "monitor_codes": [],
+      "check_group": "unknown",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "printed p.121 table 6–2",
+      "code": "P0712",
+      "monitor_codes": [],
+      "check_group": "unknown",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "printed p.121 table 6–2",
+      "code": "P0713",
+      "monitor_codes": [],
+      "check_group": "unknown",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "printed p.121 table 6–2",
+      "code": "P0715",
+      "monitor_codes": [],
+      "check_group": "unknown",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "printed p.121 table 6–2",
+      "code": "P0716",
+      "monitor_codes": [],
+      "check_group": "unknown",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "printed p.121 table 6–2",
+      "code": "P0717",
+      "monitor_codes": [],
+      "check_group": "unknown",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "printed p.121 table 6–2",
+      "code": "P071A",
+      "monitor_codes": [],
+      "check_group": "unknown",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "printed p.121 table 6–2",
+      "code": "P071D",
+      "monitor_codes": [],
+      "check_group": "unknown",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "printed p.121 table 6–2",
+      "code": "P0720",
+      "monitor_codes": [],
+      "check_group": "unknown",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "printed p.121 table 6–2",
+      "code": "P0721",
+      "monitor_codes": [],
+      "check_group": "unknown",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "printed p.122 table 6–2",
+      "code": "P0722",
+      "monitor_codes": [],
+      "check_group": "unknown",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "printed p.122 table 6–2",
+      "code": "P0725",
+      "monitor_codes": [],
+      "check_group": "unknown",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "printed p.122 table 6–2",
+      "code": "P0726",
+      "monitor_codes": [],
+      "check_group": "unknown",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "printed p.122 table 6–2",
+      "code": "P0727",
+      "monitor_codes": [],
+      "check_group": "unknown",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "printed p.122 table 6–2",
+      "code": "P0729",
+      "monitor_codes": [],
+      "check_group": "unknown",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "printed p.122 table 6–2",
+      "code": "P0731",
+      "monitor_codes": [],
+      "check_group": "unknown",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "printed p.122 table 6–2",
+      "code": "P0732",
+      "monitor_codes": [],
+      "check_group": "unknown",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "printed p.122 table 6–2",
+      "code": "P0733",
+      "monitor_codes": [],
+      "check_group": "unknown",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "printed p.122 table 6–2",
+      "code": "P0734",
+      "monitor_codes": [],
+      "check_group": "unknown",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "printed p.122 table 6–2",
+      "code": "P0735",
+      "monitor_codes": [],
+      "check_group": "unknown",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "printed p.122 table 6–2",
+      "code": "P0736",
+      "monitor_codes": [],
+      "check_group": "unknown",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "printed p.122 table 6–2",
+      "code": "P0741",
+      "monitor_codes": [],
+      "check_group": "unknown",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "printed p.122 table 6–2",
+      "code": "P0752",
+      "monitor_codes": [],
+      "check_group": "unknown",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "printed p.122 table 6–2",
+      "code": "P076F",
+      "monitor_codes": [],
+      "check_group": "unknown",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "printed p.122 table 6–2",
+      "code": "P0776",
+      "monitor_codes": [],
+      "check_group": "unknown",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "printed p.122 table 6–2",
+      "code": "P0777",
+      "monitor_codes": [],
+      "check_group": "unknown",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "printed p.123 table 6–2",
+      "code": "P077F",
+      "monitor_codes": [],
+      "check_group": "unknown",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "printed p.123 table 6–2",
+      "code": "P07CE",
+      "monitor_codes": [],
+      "check_group": "unknown",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "printed p.123 table 6–2",
+      "code": "P0796",
+      "monitor_codes": [],
+      "check_group": "unknown",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "printed p.123 table 6–2",
+      "code": "P0797",
+      "monitor_codes": [],
+      "check_group": "unknown",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "printed p.123 table 6–2",
+      "code": "P0842",
+      "monitor_codes": [],
+      "check_group": "unknown",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "printed p.123 table 6–2",
+      "code": "P0843",
+      "monitor_codes": [],
+      "check_group": "unknown",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "printed p.123 table 6–2",
+      "code": "P0847",
+      "monitor_codes": [],
+      "check_group": "unknown",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "printed p.123 table 6–2",
+      "code": "P0848",
+      "monitor_codes": [],
+      "check_group": "unknown",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "printed p.123 table 6–2",
+      "code": "P085D",
+      "monitor_codes": [],
+      "check_group": "unknown",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "printed p.123 table 6–2",
+      "code": "P085E",
+      "monitor_codes": [],
+      "check_group": "unknown",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "printed p.123 table 6–2",
+      "code": "P0880",
+      "monitor_codes": [],
+      "check_group": "unknown",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "printed p.123 table 6–2",
+      "code": "P0881",
+      "monitor_codes": [],
+      "check_group": "unknown",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "printed p.123 table 6–2",
+      "code": "P0882",
+      "monitor_codes": [],
+      "check_group": "unknown",
+      "evidence": "numeric_index_only",
+      "publish": false
+    },
+    {
+      "source": "D",
+      "locator": "printed p.123 table 6–2",
+      "code": "P0883",
+      "monitor_codes": [],
+      "check_group": "unknown",
+      "evidence": "numeric_index_only",
+      "publish": false
+    }
+  ],
+  "editorial_checks": {
+    "temp": "Проверить уровень жидкости только штатным методом и в условиях руководства, сопоставить показания температур; при перегреве прекратить нагрузку.",
+    "speed": "Сопоставить записанные обороты валов и двигателя, проверить разъёмы и проводку; не проводить дорожный тест при опасном отказе КПП.",
+    "solenoid": "При выключенном зажигании проверить доступные разъёмы и цепь по конкретной схеме; не подавать внешнее питание на клапаны.",
+    "network": "Сохранить коды всех блоков, проверить питание отсутствующего узла, состояние разъёмов и сеть по схеме. Не перемыкать CAN.",
+    "selector": "Зафиксировать автомобиль, сравнить запрос селектора с показанием TCM; не обходить блокировку запуска или движения.",
+    "power": "Проверить батареи, массы, предохранители и питание по документации; исключить просадку напряжения.",
+    "controller": "Сохранить идентификаторы блока и коды, проверить питание и сеть прежде чем заменять или программировать блок.",
+    "ratio": "При пробуксовке, непредсказуемом переключении или потере тяги прекратить эксплуатацию; проверить жидкость и записанные обороты, дальнейшие проверки в сервисе.",
+    "wheel": "При неисправности тормозов не эксплуатировать автомобиль; на стоянке проверить жгут датчика, крепление, загрязнение, состояние ротора. Тип датчика и зазор сверить по документации.",
+    "brake": "Зафиксировать автомобиль; при нарушении торможения прекратить эксплуатацию. Проверки гидравлики и исполнительных механизмов выполнять по OEM, не обходить защиту.",
+    "sensor": "Сопоставить данные с физическим состоянием, проверить доступные соединения; точные напряжения и сопротивления только по идентифицированному датчику.",
+    "unknown": "Найти полный раздел заводского руководства по точной коробке и коду; не назначать замену детали по номеру."
+  },
+  "measurement_candidates": [
+    {
+      "source": "A",
+      "code": "P0753",
+      "locator": "TR04–32",
+      "component": "S1",
+      "unit": "ohm",
+      "min": 11,
+      "max": 15,
+      "conditions": "Зажигание LOCK; измерение со стороны отключённого жгута TCM; точные контакты и схема требуют сверки оригинала.",
+      "publish": false
+    },
+    {
+      "source": "A",
+      "code": "P0758",
+      "locator": "TR04–33",
+      "component": "S2",
+      "unit": "ohm",
+      "min": 11,
+      "max": 15,
+      "conditions": "Зажигание LOCK; измерение со стороны отключённого жгута TCM; точные контакты и схема требуют сверки оригинала.",
+      "publish": false
+    },
+    {
+      "source": "A",
+      "code": "P0773",
+      "locator": "TR04–34",
+      "component": "SDL",
+      "unit": "ohm",
+      "min": 11,
+      "max": 15,
+      "conditions": "Зажигание LOCK; измерение со стороны отключённого жгута TCM; точные контакты и схема требуют сверки оригинала.",
+      "publish": false
+    },
+    {
+      "source": "A",
+      "code": "P1790",
+      "locator": "TR04–35",
+      "component": "ST",
+      "unit": "ohm",
+      "min": 11,
+      "max": 15,
+      "conditions": "Зажигание LOCK; измерение со стороны отключённого жгута TCM; точные контакты и схема требуют сверки оригинала.",
+      "publish": false
+    },
+    {
+      "source": "A",
+      "code": "P1760",
+      "locator": "TR04–37",
+      "component": "SLT",
+      "unit": "ohm",
+      "min": 4.2,
+      "max": 7.4,
+      "conditions": "Зажигание LOCK; измерение со стороны отключённого жгута TCM; точные контакты и схема требуют сверки оригинала.",
+      "publish": false
+    }
+  ],
+  "applicability": [
+    {
+      "source": "E",
+      "model": "FC6J",
+      "transmission": "Allison 3000RDS/3500RDS",
+      "controller_generation": "unknown",
+      "publish": false
+    },
+    {
+      "source": "F",
+      "model": "Dutro/300",
+      "transmission": "Aisin A465",
+      "market_year": "unknown",
+      "publish": false
+    }
+  ],
+  "holds": [
+    "No production import. A465 section headings and Allison numerical index only; meanings not asserted. P1604 has two monitor aliases 24/54 grouped, not two DTC. P1790 Aisin ST versus Allison selector calibration (later page, not included).",
+    "Hino 155 hydraulic ABS distinct from WABCO pneumatic brakes; do not generalize to all 300 models. No actuator tests or jumper procedures.",
+    "Allison aggregate may overlap existing shared catalog; count separately and deduplicate by generation against canonical #394 before publication. 3000RDS fitment does not prove 5th/6th generation. 4000 coverage not inferred for Hino.",
+    "Licenses, full connector illustrations, ECU/market fitment and CI pending. Suspension not covered by this slice."
+  ]
+}
