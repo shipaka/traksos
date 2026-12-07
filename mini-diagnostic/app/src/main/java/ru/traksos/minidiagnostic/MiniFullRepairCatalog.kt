@@ -58,6 +58,11 @@ internal object MiniFullRepairCatalog {
         val card=MiniRepairOrientation.reference("GS II AD00.19-N-9012GA · BM "+series,e.meaning.substringBefore(":"),e.meaning,row.source)
         return MercedesGsIi7155Reference.supplement(row,card)
     }
+    // Explicit confirmed GE1 option and secondary source edition; never dispatch by code alone.
+    fun mercedesAgsGe1(edition:String?,options:Set<String>,code:String):MiniRepairReference? =
+        MercedesAgsGe1Reference.card(edition,options,code)
+    fun mercedesAgsGe1Learning(edition:String?,options:Set<String>,message:String):MiniRepairReference? =
+        MercedesAgsGe1Reference.learningCard(edition,options,message)
     fun displayForTarget(targetId:String,code:String,component:String,condition:String):MiniRepairReference? {
         val matches=ReferenceSelection.forTarget(targetId).filter{edition->
             val row=DisplayReferenceLookup.find(edition,code)
