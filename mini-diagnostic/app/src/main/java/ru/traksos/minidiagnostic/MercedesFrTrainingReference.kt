@@ -132,6 +132,12 @@ CAN-H двигателя*
         }
         if(has("доливк","уровня масла"))checks+="В описанной системе доливки X3.15/6 выход, /8 обратная цепь, /12 вход уровня (в альтернативном исполнении ABS). Проверить реальный уровень и схему до проверки проводов."
         if(checks.isEmpty())return card
-        return card.copy(checks=card.checks+checks+conflict,measurements=card.measurements+values,materials=(card.materials+listOf(source,variantSource,changeSource)).distinctBy{it.url})
+        // The older FR 3130 text itself calls X3.15/13 supply. Do not retain it as an
+        // unconditional measurement instruction when the training table calls that CAN-H.
+        val existingChecks=if(row.code=="3130") card.checks.map{
+            if(it.contains("общую цепь питания X3.15/13")) "Проверить реальный уровень ОЖ на остывшем двигателе и состояние воздушного фильтра. Общая цепь питания и оба входа — только по подтверждённой VIN-схеме. X3.15/13 противоречит учебной таблице; не измерять его как питание до идентификации варианта."
+            else it
+        } else card.checks
+        return card.copy(checks=existingChecks+checks+conflict,measurements=card.measurements+values,materials=(card.materials+listOf(source,variantSource,changeSource)).distinctBy{it.url})
     }
 }
