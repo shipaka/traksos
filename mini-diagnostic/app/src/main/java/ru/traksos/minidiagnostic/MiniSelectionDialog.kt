@@ -50,9 +50,10 @@ internal fun <T> MiniSelectionDialog(title:String,items:List<T>,selected:T?,
     // Cache display strings on the UI thread, not arbitrary composable callbacks
     // on a worker. All subsequent token filtering runs on immutable strings.
     val entries=remember(title,items){items.mapIndexed{index,item->MiniSelectionEntry(index,item,label(item))}}
-    val snapshot by produceState<MiniSelectionSnapshot<T>?>(null,entries,query,selected){
-        val results=withContext(Dispatchers.Default){miniSelectionResults(entries,query,selected)}
-        value=MiniSelectionSnapshot(entries,query,selected,results)
+    val requestedQuery=query
+    val snapshot by produceState<MiniSelectionSnapshot<T>?>(null,entries,requestedQuery,selected){
+        val results=withContext(Dispatchers.Default){miniSelectionResults(entries,requestedQuery,selected)}
+        value=MiniSelectionSnapshot(entries,requestedQuery,selected,results)
     }
     // produceState retains its last value across key changes. Never let a tap
     // select an old result while a different query/catalog is being filtered.
