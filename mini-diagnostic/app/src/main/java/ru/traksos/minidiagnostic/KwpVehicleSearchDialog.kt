@@ -43,6 +43,7 @@ internal fun KwpVehicleSearchDialog(onDismiss:()->Unit) {
             }
             if(edition!=null){
                 Text(edition.scope,style=MaterialTheme.typography.bodySmall)
+                if(year.toIntOrNull()!=edition.sourceYear) Text("Выбранный год $year отличается от ориентира справочника ${edition.sourceYear}. Применимость не установлена.",color=MaterialTheme.colorScheme.error)
                 for(line in edition.lines){
                     Card(Modifier.fillMaxWidth()){
                         Column(Modifier.padding(10.dp),verticalArrangement=Arrangement.spacedBy(3.dp)){
