@@ -10,7 +10,7 @@ class Cdp3201NativeKlineEvidenceTest {
             check(Cdp3201NativeKlineEvidence.family(s)==Cdp3201NativeKlineEvidence.Family.UNSUPPORTED_SELECTION)
     }
     @Test fun nativeFamiliesDistinctFromCanAndGenericEobd() {
-        for (s in listOf("*654","*655","*65A","*65a"))
+        for (s in listOf("*656","*657","*65A","*65a"))
             check(Cdp3201NativeKlineEvidence.family(s)==Cdp3201NativeKlineEvidence.Family.NATIVE_FIVE_BAUD)
         check(Cdp3201NativeKlineEvidence.family("*65B_BC_250")==Cdp3201NativeKlineEvidence.Family.UNKNOWN)
     }
@@ -25,7 +25,7 @@ class Cdp3201NativeKlineEvidenceTest {
         }
     }
     @Test fun rejectsIncompleteAndNonHexFields() {
-        for (s in listOf("*654","*655_AA_BB","*654_AA_BB_CC_DD_ZZ","*655_AA_BB_CC_DD\n","*652_1"))
+        for (s in listOf("*656","*657_AA_BB","*656_AA_BB_CC_DD_ZZ","*657_AA_BB_CC_DD\n","*652_1"))
             check(Cdp3201NativeKlineEvidence.inspect(s)==null)
     }
 }
