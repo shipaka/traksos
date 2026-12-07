@@ -49,10 +49,14 @@ export async function readPaymentLedgerEvidence(db: Queryable, paymentId: string
   const details={...base,orderId:p.orderId,provider:p.provider,providerPaymentId:p.providerPaymentId};
   if(p.status!=='captured'||p.refunded!==0)return {...details,status:'unknown',reason:'capture_or_refund_not_covered'};
   if(!Number.isSafeInteger(p.total)||p.total<=0)return {...details,status:'inconsistent',reason:'invalid_recorded_total'};
+  const amounts={...details,grossRecordedMinor:p.grossClientDebit,linkedBalanceMinor:p.linkedBalance};
+  // An explicit posting to another order is contradictory evidence even if
+  // no client debit is available yet. Do not mask it as incomplete coverage.
+  if(p.wrongOrderRows!=='0')
+    return {...amounts,status:'inconsistent',reason:'linked_posting_mismatch'};
   if(p.linkedRows==='0'||p.clientDebitRows==='0')
     return {...details,status:'unknown',reason:p.unlinkedOrderRows!=='0'?'order_level_postings_not_allocated':'payment_postings_missing'};
-  const amounts={...details,grossRecordedMinor:p.grossClientDebit,linkedBalanceMinor:p.linkedBalance};
-  if(p.wrongOrderRows!=='0'||p.wrongDebitRows!=='0'||p.clientDebitRows!=='1'||
+  if(p.wrongDebitRows!=='0'||p.clientDebitRows!=='1'||
      BigInt(p.grossClientDebit)!==BigInt(p.total)||BigInt(p.linkedBalance)!==0n)
     return {...amounts,status:'inconsistent',reason:'linked_posting_mismatch'};
   return {...amounts,status:'internally_linked',reason:'recorded_gross_debit_only'};
