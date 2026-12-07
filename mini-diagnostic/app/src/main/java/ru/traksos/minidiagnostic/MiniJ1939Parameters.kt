@@ -5,11 +5,31 @@ package ru.traksos.minidiagnostic
 // AJMyers1991 broadcast reference; SAE J1939-71 for pressure semantics.
 // Reserved/error/not available codes are never interpreted as measurements.
 internal data class MiniJ1939Signal(val pgn:Int,val spn:Int,val channel:String,
-    val offset:Int,val length:Int,val scale:Double,val bias:Double=0.0,val maxRaw:Int=if(length==1)250 else 64255,
-    val bitShift:Int=0,val bitMask:Int=65535,val noxReady:Boolean=false)
+    val offset:Int,val length:Int,val scale:Double,val bias:Double=0.0,val maxRaw:Long=when(length){1->250L;2->64255L;4->0xFAFFFFFFL;else->error("Unsupported field length")},
+    val bitShift:Int=0,val bitMask:Long=if(length==4)0xFFFFFFFFL else 65535L,val noxReady:Boolean=false)
 internal data class MiniJ1939Observation(val source:Int,val pgn:Int,val values:Map<String,Double?>)
 internal object MiniJ1939Parameters {
     val signals=listOf(
+        // Additional standard fields: CANboat, DEIF and FMS cross-reference.
+        MiniJ1939Signal(61444,512,"driver_torque_demand",1,1,1.0,-125.0),
+        MiniJ1939Signal(65263,98,"engine_oil_level",2,1,0.4),
+        MiniJ1939Signal(65276,96,"fuel_level_1",1,1,0.4),
+        MiniJ1939Signal(65276,38,"fuel_level_2",6,1,0.4),
+        MiniJ1939Signal(65266,184,"fuel_economy_instant",2,2,1.0/512),
+        MiniJ1939Signal(65271,168,"battery_potential",4,2,0.05),
+        MiniJ1939Signal(65269,171,"ambient_air_temp",3,2,0.03125,-273.0),
+        MiniJ1939Signal(65253,247,"engine_total_hours",0,4,0.05),
+        MiniJ1939Signal(65253,249,"engine_total_revolutions",4,4,1000.0),
+        MiniJ1939Signal(65257,182,"engine_trip_fuel",0,4,0.5),
+        MiniJ1939Signal(65257,250,"engine_total_fuel",4,4,0.5),
+        MiniJ1939Signal(65248,244,"vehicle_trip_distance",0,4,0.125),
+        MiniJ1939Signal(65248,245,"vehicle_total_distance",4,4,0.125),
+        MiniJ1939Signal(65262,176,"turbo_oil_temp",4,2,0.03125,-273.0),
+        MiniJ1939Signal(65262,52,"intercooler_temp",6,1,1.0,-40.0),
+        MiniJ1939Signal(65262,1134,"intercooler_thermostat",7,1,0.4),
+        MiniJ1939Signal(65272,127,"gearbox_oil_pressure",3,1,0.16),
+        MiniJ1939Signal(65272,124,"gearbox_oil_level",1,1,0.4),
+        MiniJ1939Signal(65272,126,"gearbox_filter_delta",2,1,0.02),
         MiniJ1939Signal(61444,190,"rpm",3,2,0.125),
         MiniJ1939Signal(61443,91,"pedal",1,1,0.4),
         MiniJ1939Signal(61443,92,"engine_load",2,1,1.0),
@@ -66,8 +86,8 @@ internal object MiniJ1939Parameters {
         val pgn=(id ushr 8) and 0x3FFFF
         val fields=byPgn[pgn]?:return null
         val values=fields.associate{f->
-            var raw=0
-            for(i in 0 until f.length)raw=raw or ((payload[f.offset+i].toInt() and 255) shl (8*i))
+            var raw=0L
+            for(i in 0 until f.length)raw=raw or ((payload[f.offset+i].toLong() and 255L) shl (8*i))
             raw=(raw ushr f.bitShift) and f.bitMask
             // Conservative NOx display: power, temperature and stable reading must be
             // affirmative; heater and NOx preliminary FMI must report no failure.
@@ -85,25 +105,16 @@ internal object MiniJ1939ParameterImport {
     // Entire malformed input is rejected, not silently turned into valid data.
     fun parse(input:String,source:Int):MiniJ1939Import{
         fun bad(reason:String)=MiniJ1939Import(emptyList(),0,reason)
-        if(source !in 0..253 || input.length>16384)return bad("Неверный источник или размер")
-        val lines=input.lineSequence().map{it.trim()}.filter{it.isNotEmpty()}.toList()
-        if(lines.size !in 1..512)return bad("Нужно от 1 до 512 кадров")
-        var previous=-1L
+        if(source !in 0..253)return bad("Неверный источник")
+        val frames=when(val parsed=TruckCanCapture.parse(input)){
+            is TruckCanCapture.Parsed.Invalid -> return bad(parsed.reason)
+            is TruckCanCapture.Parsed.Valid -> parsed.frames
+        }
         var skipped=0
         val rows=mutableListOf<MiniJ1939ImportedRow>()
-        for((i,line) in lines.withIndex()){
-            val t=line.split(Regex("\\s+"))
-            fun invalid()=bad("Некорректная строка "+(i+1))
-            if(t.size !in 3..10)return invalid()
-            val time=t[0].takeIf{it.matches(Regex("[0-9]{1,15}"))}?.toLongOrNull()?:return invalid()
-            if(time<previous)return invalid()
-            previous=time
-            val id=t[1].takeIf{it.matches(Regex("[0-9A-Fa-f]{8}"))}?.toIntOrNull(16)
-                ?.takeIf{it in 0..0x1FFFFFFF}?:return invalid()
-            if(t.drop(2).any{!it.matches(Regex("[0-9A-Fa-f]{2}"))})return invalid()
-            val bytes=t.drop(2).map{it.toInt(16).toByte()}.toByteArray()
-            val reading=MiniJ1939Parameters.decode(id,true,bytes,source)
-            if(reading==null)skipped++ else rows.add(MiniJ1939ImportedRow(time,reading))
+        for(frame in frames){
+            val reading=MiniJ1939Parameters.decode(frame.id,true,frame.payload,source)
+            if(reading==null)skipped++ else rows.add(MiniJ1939ImportedRow(frame.timestamp,reading))
         }
         return MiniJ1939Import(rows.toList(),skipped)
     }

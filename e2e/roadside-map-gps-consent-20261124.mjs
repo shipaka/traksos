@@ -94,6 +94,15 @@ try{
  assert(await iframe.count()===0,'returning account revived revoked consent');
  assert(external.length===2,'returning account sent GPS without fresh consent');
 
+ // A stale timer must update even if no new GPS or parent render arrives.
+ const nearExpiry=await page.evaluate(()=>Date.now()-119_500);
+ await change({updatedAt:nearExpiry});
+ await page.getByText('Последняя точка может быть устаревшей').waitFor({timeout:5000});
+ assert(await iframe.count()===0,'GPS freshness tick reloaded external map');
+ assert(external.length===2,'GPS freshness tick sent coordinates without permission');
+ await change({updatedAt:0});
+ await page.getByText('Время получения координат недостоверно').waitFor();
+ await change({updatedAt:null});
  await change({point:null});
  await page.getByText('Нужна точка на карте').waitFor();
  assert(await iframe.count()===0,'missing GPS created external map');

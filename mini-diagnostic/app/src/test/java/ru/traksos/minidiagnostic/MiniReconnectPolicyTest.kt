@@ -28,6 +28,24 @@ class MiniReconnectPolicyTest {
         assertFalse(r.ready(3000,MiniBluetoothHealth.PAIRING_LOST,true,false,true))
         assertTrue(r.ready(3000,MiniBluetoothHealth.READY,true,false,true))
     }
+    @Test fun shortLinkOpensDoNotRenewRetryBudget(){
+        var attempt=0
+        var now=1000L
+        repeat(3){
+            val next=MiniReconnectPolicy(attempt=attempt).afterFailure(now).begin()
+            now+=10000L
+            attempt=MiniReconnectPolicy.attemptAfterLinkLoss(next.attempt,now-30L,now)
+            assertEquals(it+1,attempt)
+        }
+        assertNull(MiniReconnectPolicy(attempt=attempt).afterFailure(now).dueMs)
+    }
+    @Test fun onlyStableConnectionRenewsRetryBudget(){
+        assertEquals(3,MiniReconnectPolicy.attemptAfterLinkLoss(3,100L,60099L))
+        assertEquals(0,MiniReconnectPolicy.attemptAfterLinkLoss(3,100L,60100L))
+        assertEquals(3,MiniReconnectPolicy.attemptAfterLinkLoss(3,null,100000L))
+        assertEquals(2,MiniReconnectPolicy.attemptAfterLinkLoss(2,100L,99L))
+        assertEquals(3,MiniReconnectPolicy.attemptAfterLinkLoss(99,null,0L))
+    }
     @Test fun demoLossHasBoundedRecovery(){
         assertEquals(MiniSampleQuality.AVAILABLE,MiniParameterContinuity.demoQuality(0,null))
         assertEquals(MiniSampleQuality.LINK_LOST,MiniParameterContinuity.demoQuality(1000,1000))

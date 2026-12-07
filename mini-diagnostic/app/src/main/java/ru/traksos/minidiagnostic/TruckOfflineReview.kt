@@ -88,38 +88,43 @@ object TruckOfflineReview {
     private fun decodeCapture(input:String):TruckReview {
         val protocol=TruckOfflineProtocol.CAN_CAPTURE
         fun invalid(reason:String)=TruckReview(protocol,TruckReviewOutcome.INVALID,null,null,listOf(reason))
-        if(input.length>MAX_INPUT) return invalid("Слишком длинная запись CAN")
-        val lines=input.lineSequence().map { it.trim() }.filter { it.isNotEmpty() }.toList()
-        if(lines.isEmpty() || lines.size>512) return invalid("Нужно от 1 до 512 кадров")
-        val receiver=TruckJ1939Bam()
-        val directed=TruckJ1939Directed()
-        val events=mutableListOf<TruckCaptureEvent>()
-        var previous=-1L
-        val normalized=mutableListOf<String>()
-        for((index,line) in lines.withIndex()) {
-            val tokens=line.split(Regex("\\s+"))
-            fun bad()=invalid("Некорректный кадр CAN: строка "+(index+1))
-            if(tokens.size !in 3..10) return bad()
-            val timestamp=tokens[0].takeIf { it.matches(Regex("[0-9]{1,15}")) }?.toLongOrNull() ?: return bad()
-            if(timestamp<previous) return bad()
-            val id=tokens[1].takeIf { it.matches(Regex("[0-9A-Fa-f]{8}")) }?.toLongOrNull(16)
-                ?.takeIf { it<=0x1FFFFFFF }?.toInt() ?: return bad()
-            val bytes=tokens.drop(2)
-            if(bytes.any { !it.matches(Regex("[0-9A-Fa-f]{2}")) }) return bad()
-            val payload=bytes.map { it.toInt(16).toByte() }.toByteArray()
-            events.addAll(receiver.accept(id,true,true,payload,timestamp))
-            events.addAll(directed.accept(id,payload,timestamp))
-            previous=timestamp
-            normalized.add(tokens.joinToString(" ").uppercase(Locale.ROOT))
+        val parsed=when(val value=TruckCanCapture.parse(input)){
+            is TruckCanCapture.Parsed.Invalid -> return invalid(value.reason)
+            is TruckCanCapture.Parsed.Valid -> value
         }
-        events.addAll(receiver.finish())
-        events.addAll(directed.finish())
+        val frames=parsed.frames
+        val claims=TruckClaimEvidence()
+        frames.forEach{claims.accept(it.id,it.payload)}
+        val events=TruckCanCapture.observe(frames)
         val details=mutableListOf<String>()
+        parsed.skippedStandard?.let{details.add("Импорт candump: пропущено стандартных кадров 11 бит: "+it+
+            ". Сохранена нормализованная запись; исходный файл храните отдельно.")}
+        details.addAll(claims.globalLines())
         val hints=linkedSetOf<MiniGapHint>()
         var unknown=0
         var incomplete=0
         var complete=0
-        for(event in events) when(event) {
+        // Preserve the observations; count distinct pairs separately for each SA and DM kind.
+        fun codeKey(code:TruckDtc):String =
+            code.spn?.let{"SPN:$it:${code.fmi}"} ?: "LEGACY:"+hex(code.raw.take(3))+":"+code.fmi
+        val bySource=events.groupBy{event->when(event){
+            is TruckCaptureEvent.Complete->event.report.sourceAddress
+            is TruckCaptureEvent.Incomplete->event.sourceAddress
+        }}.toSortedMap()
+        if(claims.hasAmbiguity())details.add("Конфликт или неполнота заявок NAME; принадлежность кодов не подтверждена.")
+        for((sa,sourceEvents) in bySource){
+            val reports=sourceEvents.filterIsInstance<TruckCaptureEvent.Complete>().map{it.report}
+            val active=reports.filter{it.kind==TruckDmKind.ACTIVE}
+            val previous=reports.filter{it.kind==TruckDmKind.PREVIOUS}
+            fun distinctCodes(items:List<TruckDm>)=items.flatMap{it.codes}.map(::codeKey).distinct().size
+            details.add("Источник SA $sa — модель ЭБУ не подтверждена")
+            details.add("DM1: сообщений ${active.size}, различных наблюдаемых кодов ${distinctCodes(active)}; DM2: сообщений ${previous.size}, различных наблюдаемых кодов ${distinctCodes(previous)}; неполных: "+sourceEvents.count{it is TruckCaptureEvent.Incomplete})
+            details.addAll(claims.lines(sa))
+            if(active.map{dm->dm.codes.map(::codeKey).toSet()}.distinct().size>1)
+                details.add("Список DM1 менялся внутри записи. Текущее состояние не установлено.")
+            if(previous.map{dm->dm.codes.map(::codeKey).toSet()}.distinct().size>1)
+                details.add("Список DM2 менялся внутри записи; история не является единым снимком.")
+            for(event in sourceEvents) when(event) {
             is TruckCaptureEvent.Incomplete -> {
                 incomplete++
                 details.add("SA "+event.sourceAddress+" / PGN "+event.pgn+" / неполный: "+event.reason)
@@ -142,14 +147,16 @@ object TruckOfflineReview {
                 }
             }
         }
+        }
         val outcome=when {
-            incomplete>0 -> TruckReviewOutcome.PARTIAL
+            incomplete>0 || claims.hasAmbiguity() -> TruckReviewOutcome.PARTIAL
             unknown>0 -> TruckReviewOutcome.RECORDS
             complete>0 -> TruckReviewOutcome.EMPTY_OBSERVATION
             else -> TruckReviewOutcome.NO_OBSERVATION
         }
         return TruckReview(protocol,outcome,null,null,
-            listOf("Кадров: "+lines.size+"; полных ответов: "+complete+"; неполных: "+incomplete)+details,
-            unknown,normalized.joinToString("\n"),hints.toList())
+            listOf("Кадров: "+frames.size+"; полных ответов: "+complete+"; неполных: "+incomplete+"; источников: "+bySource.size,
+                "Исторические наблюдения по адресам, не подтверждение моделей ЭБУ и не перечень всех неисправностей.")+details,
+            unknown,frames.joinToString("\n"){it.normalized},hints.toList())
     }
 }

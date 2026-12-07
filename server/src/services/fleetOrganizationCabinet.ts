@@ -3,7 +3,7 @@ import type { Queryable } from '../db/index.ts';
 import { bad, forbidden } from '../http/router.ts';
 import { ids } from './fleetOrganizationInvitations.ts';
 
-type TechnicalVehicle={id:string;brand:string;model:string|null;year:number|null};
+type TechnicalVehicle={id:string;brand:string;model:string|null;year:number|null;scopeId:string};
 type Page={authorized:boolean;vehicles:TechnicalVehicle[]};
 
 export async function readFleetMechanicCabinet(q:Queryable,actor:string,org:string,limit:number,after:string|null=null){
@@ -28,8 +28,11 @@ export async function readFleetMechanicCabinet(q:Queryable,actor:string,org:stri
         and a.roles in (array['client']::text[],array['driver']::text[])
         and u.status='active' and u.deleted_at is null and u.delete_requested_at is null
         and u.admin_preview_until is null and u.owner_id is null and u.roles=array['client']::text[]
+        and (select count(*) from fleet_organizations sibling join fleet_organization_memberships sm
+          on sm.organization_id=sibling.id and sm.user_id=u.id and sm.member_role='owner' and sm.ended_at is null
+          where sibling.created_by=u.id)=1
     ), page as (
-      select v.id,v.brand,v.model,v.year from access a
+      select v.id,v.brand,v.model,v.year,s.id as "scopeId" from access a
       join fleet_organization_vehicle_scopes s on s.membership_id=a.membership_id
         and s.legacy_owner_id=a.owner_id and s.revoked_at is null and s.invalidated_at is null
       join vehicles v on v.id=s.vehicle_id and v.owner_id=a.owner_id

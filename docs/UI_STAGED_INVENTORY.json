@@ -10,13 +10,6 @@
       "blockedBy": "Confirm session epoch, authenticated logout ACK, native lifecycle and cross-account cleanup."
     },
     {
-      "path": "screens/CounterpartyReviewPanel.tsx",
-      "blob": "f4a20b634a516160c88f6ccbdbeba104a491546c",
-      "group": "counterparty-review",
-      "evidence": "docs/COUNTERPARTY_REVIEW_VIEW.md",
-      "blockedBy": "Document-scoped permission, canonical signed evidence and live authority/provider."
-    },
-    {
       "path": "screens/adminAuditGrantBrowserTransport.ts",
       "blob": "7c854cf62726643de3dc95a02feaa3f50f95296f",
       "group": "admin-audit",
@@ -73,11 +66,60 @@
       "blockedBy": "Independent owner grant, revocation lifecycle, durable budget and browser/device acceptance."
     },
     {
+      "path": "screens/CounterpartyReviewPanel.tsx",
+      "blob": "f4a20b634a516160c88f6ccbdbeba104a491546c",
+      "group": "counterparty-review",
+      "evidence": "docs/COUNTERPARTY_REVIEW_VIEW.md",
+      "blockedBy": "Document-scoped permission, canonical signed evidence and live authority/provider."
+    },
+    {
       "path": "screens/counterpartyReviewView.ts",
       "blob": "9b614df57b942771f1d4aa6bd465bc18e1904d81",
       "group": "counterparty-review",
       "evidence": "docs/COUNTERPARTY_REVIEW_VIEW.md",
       "blockedBy": "Document-scoped permission, canonical signed evidence and live authority/provider."
+    },
+    {
+      "path": "screens/CustomerSuppliedPartsEntry.tsx",
+      "blob": "e16ef242268e2bf598a51c20ea77517eb6320514",
+      "group": "customer-supplied-parts",
+      "evidence": "docs/CUSTOMER_SUPPLIED_PARTS_ROOT_HANDOFF.md",
+      "blockedBy": "Canonical authority, reviewed schema, trusted ingress, photo runtime and end-to-end acceptance; root routes and UI remain inactive."
+    },
+    {
+      "path": "screens/CustomerSuppliedPartsPanel.tsx",
+      "blob": "5ee2a5bb3ff27e7900c24793b3d2b7d044218cac",
+      "group": "customer-supplied-parts",
+      "evidence": "docs/CUSTOMER_SUPPLIED_PARTS_ROOT_HANDOFF.md",
+      "blockedBy": "Canonical authority, reviewed schema, trusted ingress, photo runtime and end-to-end acceptance; root routes and UI remain inactive."
+    },
+    {
+      "path": "screens/customerSuppliedPartsPhotos.css",
+      "blob": "0c9f3e54061e716f7922ee91816b5a431f16eb6d",
+      "group": "customer-supplied-parts",
+      "evidence": "docs/CUSTOMER_SUPPLIED_PARTS_ROOT_HANDOFF.md",
+      "blockedBy": "Canonical authority, reviewed schema, trusted ingress, photo runtime and end-to-end acceptance; root routes and UI remain inactive."
+    },
+    {
+      "path": "screens/customerSuppliedPartsPhotoView.ts",
+      "blob": "5ec7f978f1ab7137cfb589d401ad36194b00b9a7",
+      "group": "customer-supplied-parts",
+      "evidence": "docs/CUSTOMER_SUPPLIED_PARTS_ROOT_HANDOFF.md",
+      "blockedBy": "Canonical authority, reviewed schema, trusted ingress, photo runtime and end-to-end acceptance; root routes and UI remain inactive."
+    },
+    {
+      "path": "screens/CustomerSuppliedPartsPhotoViewer.tsx",
+      "blob": "97deeb341d7f0a7553959535414d5e57468f653e",
+      "group": "customer-supplied-parts",
+      "evidence": "docs/CUSTOMER_SUPPLIED_PARTS_ROOT_HANDOFF.md",
+      "blockedBy": "Canonical authority, reviewed schema, trusted ingress, photo runtime and end-to-end acceptance; root routes and UI remain inactive."
+    },
+    {
+      "path": "screens/customerSuppliedPartsView.ts",
+      "blob": "b535aace9132368dcbf7c8fa21887bbb7c63f615",
+      "group": "customer-supplied-parts",
+      "evidence": "docs/CUSTOMER_SUPPLIED_PARTS_ROOT_HANDOFF.md",
+      "blockedBy": "Canonical authority, reviewed schema, trusted ingress, photo runtime and end-to-end acceptance; root routes and UI remain inactive."
     },
     {
       "path": "screens/featureUsageReviewPanel.tsx",
@@ -92,6 +134,27 @@
       "group": "feature-usage",
       "evidence": "docs/FEATURE_USAGE_REVIEW_PANEL.md",
       "blockedBy": "Immutable release, disclosure budget, live analytics capability and lifecycle."
+    },
+    {
+      "path": "screens/fleetDefectSheetModel.ts",
+      "blob": "588cfdb2a22f5ec658d0d7bd3eeeb53780958226",
+      "group": "fleet-defect-sheet",
+      "evidence": "docs/FLEET_DEFECT_SHEET_WEB.md",
+      "blockedBy": "Canonical organization and vehicle ACL, photo/privacy and retention acceptance, live capability, cabinet placement and browser/Android verification."
+    },
+    {
+      "path": "screens/FleetDefectSheetPanel.tsx",
+      "blob": "d2bb53eaf48322a2235ccedf9f4d5a9d69843904",
+      "group": "fleet-defect-sheet",
+      "evidence": "docs/FLEET_DEFECT_SHEET_WEB.md",
+      "blockedBy": "Canonical organization and vehicle ACL, photo/privacy and retention acceptance, live capability, cabinet placement and browser/Android verification."
+    },
+    {
+      "path": "screens/fleetDefectSheetTransport.ts",
+      "blob": "42dba8e2a9529d8058c3a59d66ecaebd76f2b16c",
+      "group": "fleet-defect-sheet",
+      "evidence": "docs/FLEET_DEFECT_SHEET_WEB.md",
+      "blockedBy": "Canonical organization and vehicle ACL, photo/privacy and retention acceptance, live capability, cabinet placement and browser/Android verification."
     },
     {
       "path": "screens/fleetLeaseCalendarLifecycle.ts",
@@ -134,6 +197,20 @@
       "group": "fleet-repair-cost",
       "evidence": "docs/FLEET_REPAIR_COST_CABINET.md",
       "blockedBy": "Historical ACL, verified cost source, cohort policy and durable budget."
+    },
+    {
+      "path": "screens/FleetRepairMileagePanel.tsx",
+      "blob": "37e67999265dff17016e0ea88804efc08ecbd3bc",
+      "group": "fleet-repair-mileage",
+      "evidence": "docs/FLEET_REPAIR_COST_PER_KM.md",
+      "blockedBy": "Canonical reconciled repair expenses and odometer source, historical financial ACL, existing report/session binding and browser/Android acceptance."
+    },
+    {
+      "path": "screens/fleetRepairMileageView.ts",
+      "blob": "17c52f9b9e7883d904feb1ce525168d54f443fc4",
+      "group": "fleet-repair-mileage",
+      "evidence": "docs/FLEET_REPAIR_COST_PER_KM.md",
+      "blockedBy": "Canonical reconciled repair expenses and odometer source, historical financial ACL, existing report/session binding and browser/Android acceptance."
     },
     {
       "path": "screens/regionalAdvertisingReviewCard.tsx",

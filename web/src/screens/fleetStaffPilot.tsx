@@ -1,6 +1,7 @@
 import {useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {get,post,getToken,onEvent} from '../api.ts';
-import {usePrivateRead} from './privateRead20261124.ts';
+import {StaffRefreshBoundary,useStaffRead} from './staffCabinetRefresh.tsx';
+import {FleetMechanicTaskPanel,FleetMechanicTaskArchive} from './fleetMechanicTaskPanel.tsx';
 
 const root='/api/fleet/staff';
 type EmployeeRole='mechanic'|'accountant';
@@ -51,7 +52,7 @@ export function FleetStaffPilot({accountId}:{accountId:string}){
   return <Session key={accountId+':'+token} token={token}/>;
 }
 function Session({token}:{token:string}){
-  const [epoch,setEpoch]=useState(0),[invalid,setInvalid]=useState(false),[hidden,setHidden]=useState(document.visibilityState==='hidden'||!navigator.onLine);
+  const [epoch,setEpoch]=useState(0),[pulse,setPulse]=useState(0),[invalid,setInvalid]=useState(false),[hidden,setHidden]=useState(document.visibilityState==='hidden'||!navigator.onLine);
   useLayoutEffect(()=>{
     const reset=()=>setEpoch(v=>v+1);
     const invalidate=()=>setInvalid(true);
@@ -59,15 +60,15 @@ function Session({token}:{token:string}){
     const off=onEvent(e=>{if(e.type==='fleet_staff')reset();});
     for(const e of authEvents)window.addEventListener(e,invalidate);
     document.addEventListener('visibilitychange',visibility);window.addEventListener('focus',reset);window.addEventListener('online',visibility);window.addEventListener('offline',visibility);
-    const timer=window.setInterval(reset,20000);
+    const timer=window.setInterval(()=>setPulse(n=>n+1),20000);
     return()=>{off();window.clearInterval(timer);document.removeEventListener('visibilitychange',visibility);
       window.removeEventListener('focus',reset);window.removeEventListener('online',visibility);window.removeEventListener('offline',visibility);for(const e of authEvents)window.removeEventListener(e,invalidate);};
   },[]);
   if(invalid||hidden||getToken()!==token)return null;
-  return <Workspace key={epoch} token={token}/>;
+  return <StaffRefreshBoundary pulse={pulse}><Workspace key={epoch} token={token}/></StaffRefreshBoundary>;
 }
 function Workspace({token}:{token:string}){
-  const read=usePrivateRead(()=>get<Snapshot>(root),'staff');
+  const read=useStaffRead(()=>get<Snapshot>(root),'staff',true);
   const [busy,setBusy]=useState(false),[error,setError]=useState('');
   const alive=useRef(true),lock=useRef(false);
   useEffect(()=>{alive.current=true;return()=>{alive.current=false};},[]);
@@ -82,24 +83,24 @@ function Workspace({token}:{token:string}){
     <a href="#/menu">‹ В меню личного аккаунта</a><h1>Рабочее пространство автопарка</h1>
     <p className="note">Назначения работодателя. Личный аккаунт сохраняется. Рабочие права определяются действующим назначением.</p>
     <button className="btn ghost" type="button" onClick={()=>void read.reload()}>Обновить доступ</button>
-    {read.loading?<p role="status">Проверяем назначения…</p>:read.error?<p role="alert">{read.error}</p>:
-    !read.data?.enabled?<p className="empty">Рабочие пространства пока недоступны.</p>:
-    <>
+    {read.loading&&<p role="status">Проверяем назначения…</p>}
+    {read.error?<p role="alert">{read.error}</p>:!read.data?.enabled?(!read.loading&&<p className="empty">Рабочие пространства пока недоступны.</p>):
+    <div hidden={read.loading} style={read.loading?{display:'none'}:undefined}>
       {!visible(read.data)&&<p className="empty">Нет действующих назначений. Попросите владельца автопарка пригласить ваш личный аккаунт.</p>}
       {read.data.invitations.map(i=><section className="card stack" key={i.id}>
         <b>{i.name} · приглашение: {roleNames[i.role]}</b><span>Действует до {new Date(i.expiresAt).toLocaleString('ru-RU')}</span>
         <button className="btn" disabled={busy} onClick={()=>void action(root+'/invitations/'+i.id+'/accept',{})}>Принять приглашение</button>
       </section>)}
-      {read.data.contexts.map(c=>c.role==='owner'?<Owner key={c.membershipId} context={c} token={token}/>:
-        c.role==='accountant'?<Accountant key={c.membershipId} context={c} leave={()=>void action(endpoint(c.organizationId)+'/members/'+c.membershipId+'/end',{reason:'Выход сотрудника'})} busy={busy}/>:
-        <Mechanic key={c.membershipId} context={c} leave={()=>void action(endpoint(c.organizationId)+'/members/'+c.membershipId+'/end',{reason:'Выход сотрудника'})} busy={busy}/>)}
-    </>}
+      {read.data.contexts.map(c=>c.role==='owner'?<Owner key={c.organizationId+':'+c.membershipId+':'+c.role} context={c} token={token}/>:
+        c.role==='accountant'?<Accountant key={c.organizationId+':'+c.membershipId+':'+c.role} context={c} leave={()=>void action(endpoint(c.organizationId)+'/members/'+c.membershipId+'/end',{reason:'Выход сотрудника'})} busy={busy}/>:
+        <Mechanic key={c.organizationId+':'+c.membershipId+':'+c.role} context={c} leave={()=>void action(endpoint(c.organizationId)+'/members/'+c.membershipId+'/end',{reason:'Выход сотрудника'})} busy={busy}/>)}
+    </div>}
     {error&&<p role="alert">{error}</p>}
   </main>;
 }
 function Owner({context,token}:{context:Context;token:string}){
   const p=endpoint(context.organizationId);
-  const read=usePrivateRead(()=>get<Manage>(p+'/manage'),context.membershipId);
+  const read=useStaffRead(()=>get<Manage>(p+'/manage'),context.membershipId,true);
   const [role,setRole]=useState<EmployeeRole>('mechanic');
   const [phone,setPhone]=useState(''),[member,setMember]=useState(''),[vehicle,setVehicle]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState('');
   const alive=useRef(true),lock=useRef(false);
@@ -112,7 +113,8 @@ function Owner({context,token}:{context:Context;token:string}){
     finally{lock.current=false;if(alive.current)setBusy(false);}
   };
   return <section className="card stack"><h2>{context.name} · Сотрудники</h2>
-    {read.loading?<p role="status">Загружаем сотрудников…</p>:read.error?<p role="alert">{read.error}</p>:read.data&&<>
+    {read.loading&&<p role="status">Загружаем сотрудников…</p>}
+    {read.error?<p role="alert">{read.error}</p>:read.data&&<div className="stack" hidden={read.loading} style={read.loading?{display:"none"}:undefined}>
       <form className="stack" onSubmit={e=>{e.preventDefault();void run('/invite',{phone,role});}}>
         <label>Телефон существующего личного аккаунта<input className="field" type="tel" value={phone} onChange={e=>setPhone(e.currentTarget.value)} required/></label>
         <label>Рабочее назначение<select className="field" value={role} onChange={e=>setRole(e.currentTarget.value==='accountant'?'accountant':'mechanic')}><option value="mechanic">Механик</option><option value="accountant">Бухгалтер</option></select></label>
@@ -124,8 +126,9 @@ function Owner({context,token}:{context:Context;token:string}){
         <button className="btn ghost small" disabled={busy} onClick={()=>void run('/invitations/'+i.id+'/revoke',{})}>Отозвать</button></div>)}
       <h3>Сотрудники</h3>{read.data.employees.length===0&&<p>Нет назначенных сотрудников.</p>}
       {read.data.employees.map(m=><div className="card stack" key={m.id}><b>{m.name} · {roleNames[m.role]}</b>
-        {read.data!.grants.filter(g=>g.membershipId===m.id).map(g=><div className="row" key={g.id}>
+        {read.data!.grants.filter(g=>g.membershipId===m.id).map(g=><div className="card stack" key={g.id}>
           <span>{read.data!.vehicles.find(v=>v.id===g.vehicleId)?caption(read.data!.vehicles.find(v=>v.id===g.vehicleId)!):'Назначенная техника'}</span>
+          <FleetMechanicTaskPanel path={p+'/grants/'+g.id+'/tasks'} role="owner"/>
           <button className="btn ghost small" disabled={busy} onClick={()=>void run('/grants/'+g.id+'/revoke',{})}>Снять назначение</button></div>)}
         <button className="btn ghost" disabled={busy} onClick={()=>{if(confirm('Прекратить доступ сотрудника к этому автопарку?'))void run('/members/'+m.id+'/end',{reason:'Отзыв владельцем'});}}>Прекратить доступ</button>
       </div>)}
@@ -134,24 +137,90 @@ function Owner({context,token}:{context:Context;token:string}){
         <label>Техника<select className="field" value={vehicle} onChange={e=>setVehicle(e.currentTarget.value)} required><option value="">Выберите машину</option>{read.data.vehicles.map(v=><option key={v.id} value={v.id}>{caption(v)}</option>)}</select></label>
         <button type="submit" className="btn" disabled={busy||!member||!vehicle}>Закрепить технику</button>
       </form>}
+      <FleetMechanicTaskArchive path={p+'/tasks/archive'}/>
       <p className="note">В пилоте показано до 100 сотрудников, машин и приглашений. Техника — только для механика; бухгалтер — отдельный реестр разрешённых счетов.</p>
-    </>}
+    </div>}
     {error&&<p role="alert">{error}</p>}
   </section>;
 }
 function Mechanic({context,leave,busy}:{context:Context;leave:()=>void;busy:boolean}){
   const [after,setAfter]=useState<string|null>(null);
+  const [selected,setSelected]=useState<string|null>(null);
   const p=endpoint(context.organizationId);
-  const read=usePrivateRead(()=>get<{vehicles:Vehicle[];nextCursor:string|null}>(p+'/vehicles'+(after?'?after='+encodeURIComponent(after):'')),context.membershipId+':'+(after??''));
+  const read=useStaffRead(()=>get<{vehicles:(Vehicle&{scopeId:string})[];nextCursor:string|null}>(p+'/vehicles'+(after?'?after='+encodeURIComponent(after):'')),context.membershipId+':'+(after??''),true);
   return <section className="card stack"><h2>{context.name} · Кабинет механика</h2><h3>Закреплённая техника</h3>
-    {read.loading?<p role="status">Загружаем технику…</p>:read.error?<p role="alert">{read.error}</p>:
-      read.data&&<>{!read.data.vehicles.length&&<p>Техника ещё не назначена.</p>}
-        {read.data.vehicles.map(v=><div className="card" key={v.id}><b>{caption(v)}</b></div>)}
+    {read.loading&&<p role="status">Загружаем технику…</p>}
+    {read.error?<p role="alert">{read.error}</p>:
+      read.data&&<div className="stack" hidden={read.loading} style={read.loading?{display:"none"}:undefined}>{!read.data.vehicles.length&&<p>Техника ещё не назначена.</p>}
+        {read.data.vehicles.map(v=><div className="card stack" key={v.scopeId}><b>{caption(v)}</b>
+          <span className="note">Назначение · {v.scopeId.slice(-8)}</span>
+          <button className="btn ghost" type="button" aria-expanded={selected===v.scopeId} onClick={()=>setSelected(selected===v.scopeId?null:v.scopeId)}>{selected===v.scopeId?'Закрыть карточку':'Открыть карточку техники'}</button>
+          {selected===v.scopeId&&<MechanicVehicleCard key={v.scopeId} path={p+'/vehicles/'+encodeURIComponent(v.id)} scopeId={v.scopeId}/>}
+        </div>)}
         {after&&<button className="btn ghost" onClick={()=>setAfter(null)}>К первой странице</button>}
         {read.data.nextCursor&&<button className="btn ghost" onClick={()=>setAfter(read.data!.nextCursor)}>Следующая страница</button>}
-      </>}
-    <p className="note">Доступны только назначенные машины и их технические характеристики. Ремонты, ТО, задания и финансовые действия в этом пилоте не подключены.</p>
+      </div>}
+    <p className="note">Доступны назначенные машины и заявки с даты текущего закрепления. Это история обращений, не подтверждение фактического ремонта, ТО или выдачи диагностической карты. Внутренние задания не являются актом ремонта или допуском машины к эксплуатации. Дефектные ведомости и финансовые действия пока не подключены.</p>
     <button className="btn ghost" disabled={busy} onClick={()=>{if(confirm('Прекратить назначение в автопарке? Для возвращения потребуется новое приглашение. Обычный выход в меню не прекращает доступ.'))leave();}}>Прекратить рабочее назначение</button>
+  </section>;
+}
+
+type VehicleOverview={
+  scopeId:string;
+  tasks:{assigned:number;inProgress:number;awaitingOwner:number;accepted:number;cancelled:number;nextDueOn:string|null};
+  history:{orders:number;inspections:number;latestAt:string|null};
+};
+function MechanicVehicleCard({path,scopeId}:{path:string;scopeId:string}){
+  const read=useStaffRead(()=>get<VehicleOverview>(path+'/overview'),scopeId,true);
+  const [historyOpen,setHistoryOpen]=useState(false),[historyAfter,setHistoryAfter]=useState<string|null>(null);
+  const data=read.data?.scopeId===scopeId?read.data:null;
+  return <section className="stack" aria-label="Карточка техники">
+    {read.loading&&<p role="status">Проверяем карточку техники…</p>}
+    {read.error?<div role="alert">{read.error}<button className="btn ghost" onClick={()=>void read.reload()}>Повторить загрузку карточки</button></div>:
+      !data?(!read.loading&&<p role="alert">Назначение изменилось. Обновите список техники.</p>):
+      <div className="stack" hidden={read.loading} style={read.loading?{display:'none'}:undefined}>
+        <h3>Состояние рабочих заданий</h3>
+        <div className="card stack">
+          <div className="row"><span>Назначено</span><b>{data.tasks.assigned}</b></div>
+          <div className="row"><span>В работе</span><b>{data.tasks.inProgress}</b></div>
+          <div className="row"><span>Ожидают подтверждения</span><b>{data.tasks.awaitingOwner}</b></div>
+          <div className="row"><span>Принято владельцем</span><b>{data.tasks.accepted}</b></div>
+          <div className="row"><span>Отменено</span><b>{data.tasks.cancelled}</b></div>
+          <p>Ближайший срок открытого задания: {data.tasks.nextDueOn??'Не указан'}</p>
+        </div>
+        <FleetMechanicTaskPanel path={path+'/tasks'} role="mechanic" expectedScope={scopeId} onChanged={()=>void read.reload()}/>
+        <h3>Технические обращения</h3>
+        <div className="card stack">
+          <div className="row"><span>Заявки на сервис</span><b>{data.history.orders}</b></div>
+          <div className="row"><span>Заявки на техосмотр</span><b>{data.history.inspections}</b></div>
+          <p>Последнее обращение: {data.history.latestAt?new Date(data.history.latestAt).toLocaleString('ru-RU'):'Нет обращений'}</p>
+        </div>
+        <button className="btn ghost" type="button" aria-expanded={historyOpen} onClick={()=>{setHistoryOpen(!historyOpen);setHistoryAfter(null);}}>{historyOpen?'Скрыть заявки':'Заявки и техосмотры'}</button>
+        {historyOpen&&<MechanicHistory path={path+'/history'} scopeId={scopeId} after={historyAfter} setAfter={setHistoryAfter}/>}
+        <p className="note">Сроки ТО, дефектные ведомости и состояние допуска к эксплуатации в этой карточке пока недоступны. Срок задания — не срок ТО.</p>
+        <button className="btn ghost" onClick={()=>void read.reload()}>Обновить карточку</button>
+      </div>}
+  </section>;
+}
+
+type TechnicalHistory={id:string;source:'order'|'inspection';number:number|null;service:string;status:string;result:string|null;createdAt:string};
+const technicalService:Record<string,string>={electric:'Электрика',diag:'Диагностика',air:'Пневматика',autonomy:'Автономный отопитель',tyre:'Шиномонтаж',tow:'Эвакуация',consult:'Консультация',inspection:'Техосмотр',other:'Другое обращение'};
+const technicalStatus:Record<string,string>={searching:'Поиск исполнителя',accepted:'Принята',en_route:'В пути',arrived:'На месте',working:'В работе',awaiting_confirmation:'Ожидает подтверждения',awaiting_owner:'Ожидает владельца',completed:'Завершена',cancelled:'Отменена',no_performer:'Исполнитель не найден',submitted:'Подана',in_review:'На проверке',need_documents:'Ожидает документов',sent_to_partner:'Передана партнёру',rejected:'Отклонена'};
+const technicalResult:Record<string,string>={solved:'Проблема решена',cause_found:'Причина найдена',not_found:'Причина не найдена'};
+function MechanicHistory({path,scopeId,after,setAfter}:{path:string;scopeId:string;after:string|null;setAfter:(cursor:string|null)=>void}){
+  const read=useStaffRead(async()=>{const result=await get<{scopeId:string;items:TechnicalHistory[];nextCursor:string|null}>(path+(after?'?after='+encodeURIComponent(after):''));if(result.scopeId!==scopeId)throw Error('Назначение изменилось. Обновите список техники.');return result;},scopeId+':'+(after??''));
+  return <section className="stack" aria-label="Технические обращения">
+    <h3>История технических обращений</h3>
+    {read.loading?<p role="status">Загружаем обращения…</p>:read.error?<div role="alert">{read.error}<button className="btn ghost" onClick={()=>void read.reload()}>Повторить загрузку</button></div>:read.data&&<>
+      {!read.data.items.length&&<p>Нет обращений за период текущего назначения.</p>}
+      {read.data.items.map(row=><article className="card stack" key={row.source+':'+row.id}>
+        <b>{technicalService[row.service]??'Другое обращение'}{row.number!=null?' № '+row.number:''}</b>
+        <span>{technicalStatus[row.status]??'Статус недоступен'} · {new Date(row.createdAt).toLocaleString('ru-RU')}</span>
+        {row.result&&technicalResult[row.result]&&<span>{technicalResult[row.result]}</span>}
+      </article>)}
+      {read.data.nextCursor&&<button className="btn ghost" onClick={()=>setAfter(read.data!.nextCursor)}>Следующая страница обращений</button>}
+    </>}
+    {after&&<button className="btn ghost" onClick={()=>setAfter(null)}>К первой странице обращений</button>}
   </section>;
 }
 
@@ -165,7 +234,7 @@ function money(k:string){
 function Accountant({context,leave,busy}:{context:Context;leave:()=>void;busy:boolean}){
   const [after,setAfter]=useState<string|null>(null);
   const p=endpoint(context.organizationId);
-  const read=usePrivateRead(()=>get<{invoices:Invoice[];nextCursor:string|null}>(p+'/accounting/invoices'+(after?'?after='+encodeURIComponent(after):'')),context.membershipId+':'+(after??''));
+  const read=useStaffRead(()=>get<{invoices:Invoice[];nextCursor:string|null}>(p+'/accounting/invoices'+(after?'?after='+encodeURIComponent(after):'')),context.membershipId+':'+(after??''));
   return <section className="card stack"><h2>{context.name} · Кабинет бухгалтера</h2><h3>Реестр счетов</h3>
     <p className="note">Только документы, явно привязанные к этой компании. Статус документа и статус оплаты показываются отдельно. Редактирование и движение денег недоступны.</p>
     {read.loading?<p role="status">Загружаем счета…</p>:read.error?<p role="alert">{read.error}</p>:

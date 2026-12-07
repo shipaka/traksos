@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
-import { get, post, put, rub, onEvent } from '../api.ts';
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { api, getToken, get, post, put, rub, onEvent } from '../api.ts';
+import { canSharePerformerGps, createPerformerGpsSender, type GpsSenderState } from './performerGpsSender.ts';
 import { BRANDS, BRAND_LEVELS, LINE, SERVICES } from '../dict.ts';
 import { useLoad, useAction, useMe, go, Loading, Field, RubInput, Back, LiveStrip } from '../ui.tsx';
 import { native } from '../native.ts';
@@ -12,6 +13,8 @@ import './performerMobileWork.css';
 import { VehiclePhotoLink } from '../vehicleVisual.tsx';
 import { AndroidPerformerWorkspace, useMobileWorkspace } from './androidWorkspaces.tsx';
 import { PerformerHub } from './performerCabinet.tsx';
+import { PcPerformerAvailability } from './pcPerformerAvailability.tsx';
+import { ownRatingLabel } from '../ownRating.ts';
 
 // Линия: статус, геолокация, входящие ---------------------------------------
 
@@ -25,9 +28,9 @@ function WorkForAccount({background=false}:{background?:boolean}={}) {
   const { me, reload } = useMe();
   const mobileWorkspace = useMobileWorkspace();
   const { busy, run } = useAction();
-  const [compact, setCompact] = useState(() => window.matchMedia('(max-width: 820px)').matches);
+  const [compact, setCompact] = useState(() => window.matchMedia('(max-width: 899px)').matches);
   useEffect(() => {
-    const mq = window.matchMedia('(max-width: 820px)');
+    const mq = window.matchMedia('(max-width: 899px)');
     const sync = () => setCompact(mq.matches);
     mq.addEventListener('change', sync);
     return () => mq.removeEventListener('change', sync);
@@ -65,16 +68,16 @@ function WorkForAccount({background=false}:{background?:boolean}={}) {
   if (mobileWorkspace && native.isApp && !background) return <main className="work-live-dashboard">
     <WorkerNotices />
     <AndroidPerformerWorkspace performer={p} active={active} auctions={auctions.data ?? []} online={online}
-      busy={busy} setLine={setLine} balance={balance.data} reloadAuctions={auctions.reload}
-      reloadJobs={jobs.reload} todayCount={todayCount} pendingReview={toReview.length}/>
+      busy={busy} balance={balance.data} reloadAuctions={auctions.reload}
+      reloadJobs={jobs.reload} todayCount={todayCount} pendingReview={toReview.length} accountRating={me}/>
     <LiveStrip who={p.kind === 'tow' ? 'tow' : 'master'} />
     {online && <LocationSharing />}
   </main>;
 
-  if (compact && !background) return <MobilePerformerWork p={p} personName={me?.name ?? undefined}
+  if (compact && !background) return <MobilePerformerWork p={p} personName={me?.name ?? undefined} ratingLabel={ownRatingLabel(me)}
     active={active} awaiting={toReview} jobs={jobs.data ?? []} incoming={auctions.data ?? []}
     onOfferDone={auctions.reload} balance={balance.data} online={online}
-    busy={busy} setLine={setLine} />;
+    />;
 
   return (
     <main className="work-live-dashboard">
@@ -88,6 +91,7 @@ function WorkForAccount({background=false}:{background?:boolean}={}) {
             : online ? 'Вы на линии. Новые заявки, предложения и рабочие уведомления появятся на этом экране.'
               : 'Ваш рабочий стол. Выберите статус доступности ниже, чтобы управлять приёмом заявок.'}</p>
           <div className="work-command-tags">
+            <a className="work-command-status" href="#/work/me/level" aria-label={'Мой рейтинг: '+ownRatingLabel(me)}>{ownRatingLabel(me)}</a>
             <span className="work-command-status"><span className={'dot ' + (online ? 'on' : '')} />{LINE[p.line_status] ?? 'Статус не указан'}</span>
             {p.verification === 'approved' ? <VerifiedBadge verified kind={p.kind === 'tow' ? 'tow' : 'specialist'} /> : <button type="button" className="traksos-verify-invite" onClick={() => go('work/docs')}>◇ Подтвердить профиль · узнать преимущества ›</button>}
           </div>
@@ -240,16 +244,13 @@ function MobileWorkSearch({jobs,incoming,onOfferDone,intent}:{
  * All numbers, orders and offers are read from exactly the same authenticated API
  * responses as the desktop. No fake progress, no offline status mutations.
  */
-function MobilePerformerWork({p, personName, active, awaiting, jobs, incoming, onOfferDone,
-  balance, online, busy, setLine}: {
-  p:any; personName?:string; active:any[]; awaiting:any[]; jobs:any[]; incoming:any[];
-  onOfferDone:()=>void; balance:any; online:boolean; busy:boolean;
-  setLine:(line:string, until?:string)=>void;
+function MobilePerformerWork({p, personName, ratingLabel, active, awaiting, jobs, incoming, onOfferDone,
+  balance, online}: {
+  p:any; personName?:string; ratingLabel:string; active:any[]; awaiting:any[]; jobs:any[]; incoming:any[];
+  onOfferDone:()=>void; balance:any; online:boolean;
 }) {
   const first = active[0];
   const [searchIntent,setSearchIntent] = useState<{scope:'incoming'|'mine'|'archive';count:number}>({scope:'mine',count:0});
-  const [lineOptionsOpen,setLineOptionsOpen] = useState(false);
-  const switchable = ['online','offline'].includes(p.line_status);
   const stage:Record<string,string> = {
     accepted:'Принята — пора выезжать', en_route:'Вы в пути', arrived:'Вы на месте',
     working:'Идёт работа', awaiting_confirmation:'Ждём подтверждения клиента',
@@ -260,18 +261,9 @@ function MobilePerformerWork({p, personName, active, awaiting, jobs, incoming, o
       <h1>Рабочая смена</h1>
       <div className="work-mobile-person">
         <span>{personName || (p.kind==='tow' ? 'Эвакуаторщик' : 'Мастер')}</span>
-        <div className="work-mobile-presence">
-          <span className="work-mobile-state"><span className={'dot '+(online?'on':'')}/>
-            {p.line_status==='online'?'На линии':LINE[p.line_status] || 'Доступность не указана'}</span>
-          {switchable && <button type="button" role="switch"
-            className={'work-mobile-switch'+(p.line_status==='online'?' is-on':'')}
-            aria-label="Принимать новые заявки" aria-checked={p.line_status==='online'}
-            title={p.line_status==='online'?'Уйти с линии':'Выйти на линию'}
-            disabled={busy} onClick={()=>setLine(p.line_status==='online'?'offline':'online')}>
-            <span aria-hidden="true"/>
-          </button>}
-        </div>
       </div>
+      <a className="work-mobile-state" href="#/work/me/level" aria-label={'Мой рейтинг: '+ratingLabel}>{ratingLabel}</a>
+      <PcPerformerAvailability mobile onChanged={onOfferDone}/>
     </header>
     <WorkerNotices />
     <MobileWorkSearch jobs={jobs} incoming={incoming} onOfferDone={onOfferDone} intent={searchIntent}/>
@@ -292,12 +284,7 @@ function MobilePerformerWork({p, personName, active, awaiting, jobs, incoming, o
       <a className="btn ghost" href="#/work/docs">Проверка и документы</a>
     </section>}
     {<div className="work-mobile-extra-presence">
-      <button className="work-mobile-extra-button" type="button"
-        aria-expanded={lineOptionsOpen} onClick={()=>setLineOptionsOpen(v=>!v)}>
-        {p.line_status==='on_job'?'Статус: на выезде · настройки заблокированы':'Перерыв, статус звонка и настройки заявок'} 
-        <span aria-hidden="true">{lineOptionsOpen?'⌃':'⌄'}</span>
-      </button>
-      {lineOptionsOpen && <LineCard p={p} busy={busy} setLine={setLine} online={online} shareLocation={false}/>}
+      <SearchSettingsLink p={p}/>
       {online && <div className="work-mobile-location"><LocationSharing/></div>}
     </div>}
     {first ? <section className="work-mobile-current card" aria-label="Активная заявка">
@@ -450,38 +437,120 @@ export function scheduleSlot(s: any, now: Date, offUntil?: string | null): 'work
   return 'off';
 }
 
-/** Отправляем координаты раз в 30 секунд, пока экран открыт (в приложении — и в фоне) */
+const GpsContext=createContext<{state:GpsSenderState;demo:boolean}>({state:'off',demo:false});
+
+function gpsDemoMode(){
+  // If isolation cannot be checked, do not collect physical location.
+  try{return sessionStorage.getItem('traksos.sandboxMode')==='1'||
+    location.hash.startsWith('#/admin/test-center/');}catch{return true;}
+}
+
+/** One foreground watcher above the route-keyed workspace boundary. Navigation
+ * between authorized work screens no longer starts another GPS watcher.
+ * This is not a native Android background location service. */
+export function PerformerGpsProvider({routeSection,children}:{routeSection?:string;children:ReactNode}){
+  const {me,mode}=useMe();
+  const accountId=me?.id;
+  const demo=gpsDemoMode();
+  const enabled=canSharePerformerGps({mode,roles:me?.roles??[],kind:me?.performer?.kind,
+    lineStatus:me?.performer?.line_status,paused:me?.performer?.paused,
+    vacation:me?.performer?.extras?.vacation,routeSection,demo});
+  const [snapshot,setSnapshot]=useState<{accountId:string|undefined;state:GpsSenderState}>({accountId,state:'off'});
+  const token=getToken();
+  // Clear a revoked watcher during the commit, before a queued browser callback.
+  useLayoutEffect(()=>{
+    const show=(state:GpsSenderState)=>setSnapshot({accountId,state});
+    show('off');
+    if(!enabled||!accountId||!token||!navigator.geolocation)return;
+    let active=true;
+    let stopWatch:(()=>void)|null=null;
+    const stop=()=>{stopWatch?.();stopWatch=null;};
+    const endSession=()=>{active=false;stop();show('off');};
+    const visible=()=>document.visibilityState==='visible';
+    const allowed=()=>active&&getToken()===token&&!gpsDemoMode()&&visible();
+    const sync=()=>{
+      if(!allowed()){stop();show('off');return;}
+      if(stopWatch)return;
+      show('wait');
+      const sender=createPerformerGpsSender({
+        now:Date.now,isCurrent:allowed,notify:show,
+        send:(point,signal)=>api('POST','/api/performer/location',point,{signal}),
+      });
+      let watch:number|null=null;
+      let running=true,fixPending=false,denied=false,watchRevision=0;
+      let lastFixRequest=Date.now();
+      const fixOptions={enableHighAccuracy:false,maximumAge:0,timeout:20_000};
+      const current=()=>running&&allowed();
+      const submit=(pos:GeolocationPosition)=>{
+        if(!current())return;
+        denied=false;
+        void sender.sample({lat:pos.coords.latitude,lng:pos.coords.longitude,at:pos.timestamp});
+      };
+      const unavailable=(error?:GeolocationPositionError)=>{
+        if(!current())return;
+        if(error?.code===1)denied=true;
+        sender.unavailable();
+      };
+      const refresh=()=>{
+        sender.tick();
+        if(!current()||denied||fixPending||!sender.needsRefresh()||
+          Date.now()-lastFixRequest<30_000||typeof navigator.geolocation.getCurrentPosition!=='function')return;
+        lastFixRequest=Date.now();
+        fixPending=true;
+        const revision=watchRevision;
+        try{
+          navigator.geolocation.getCurrentPosition(pos=>{
+            fixPending=false;
+            submit(pos);
+          },error=>{
+            fixPending=false;
+            // Do not overwrite a newer successful watch callback with an
+            // older one-shot timeout. A permission denial is authoritative.
+            if(error.code===1||revision===watchRevision)unavailable(error);
+          },fixOptions);
+        }catch{
+          fixPending=false;
+          if(revision===watchRevision)unavailable();
+        }
+      };
+      const timer=window.setInterval(refresh,1000);
+      stopWatch=()=>{
+        running=false;
+        sender.stop();
+        window.clearInterval(timer);
+        if(watch!==null)navigator.geolocation.clearWatch(watch);
+      };
+      try{
+        watch=navigator.geolocation.watchPosition(
+          pos=>{watchRevision++;submit(pos);},
+          unavailable,fixOptions);
+      }catch{unavailable();}
+    };
+    window.addEventListener('traksos-auth-session-change',endSession);
+    document.addEventListener('visibilitychange',sync);
+    sync();
+    return ()=>{
+      active=false;stop();
+      window.removeEventListener('traksos-auth-session-change',endSession);
+      document.removeEventListener('visibilitychange',sync);
+    };
+  },[enabled,accountId,token]);
+  return <GpsContext.Provider value={{state:enabled&&snapshot.accountId===accountId?snapshot.state:'off',demo}}>{children}</GpsContext.Provider>;
+}
+
 export function LocationSharing() {
-  const { me } = useMe();
-  const accountId = me?.id;
-  const [state, setState] = useState<'wait' | 'ok' | 'off'>('wait');
-  let sandbox=false;
-  try {sandbox=sessionStorage.getItem('traksos.sandboxMode')==='1';}catch{/* */ }
-  const demo=sandbox||location.hash.startsWith('#/admin/test-center/');
-  useEffect(() => {
-    setState('wait');
-    // A test role must NEVER request the administrator's physical GPS location.
-    if (demo) return;
-    if (!accountId || !navigator.geolocation) { setState('off'); return; }
-    let last = 0;
-    let active = true;
-    const id = navigator.geolocation.watchPosition(
-      (pos) => {
-        // watchPosition callbacks may already be queued when React clears the
-        // old user's watcher. Never send previous-user GPS under a new token.
-        if (!active) return;
-        setState('ok');
-        if (Date.now() - last < 30_000) return;
-        last = Date.now();
-        post('/api/performer/location', { lat: pos.coords.latitude, lng: pos.coords.longitude }).catch(() => {});
-      },
-      () => { if (active) setState('off'); },
-      { enableHighAccuracy: false, maximumAge: 60_000 },
-    );
-    return () => { active = false; navigator.geolocation.clearWatch(id); };
-  }, [demo, accountId]);
-  if(demo)return <span className="note">Тестовый режим: GPS устройства отключён, заявки и координаты только вымышленные.</span>;
-  return <span className="note">{state === 'ok' ? '✓ Геолокация включена — заявки рядом приходят вам первыми' : state === 'off' ? 'Геолокация выключена — без неё подбор хуже. Разрешите доступ к местоположению.' : 'Определяю место…'}</span>;
+  const {state,demo}=useContext(GpsContext);
+  if(demo||gpsDemoMode())return <span className="note">Тестовый режим: GPS устройства отключён, заявки и координаты только вымышленные.</span>;
+  const labels:Record<GpsSenderState,string>={
+    wait:'Определяю место…',
+    sending:'Передаю свежие координаты серверу…',
+    ok:'Геолокация получена сервером. Подбор ближайших заявок зависит от доступности и настроек.',
+    off:'Геолокация недоступна или отключена. Проверьте разрешение и настройки GPS.',
+    stale:'Нет свежих координат. Ожидаю новую GPS-точку.',
+    rejected:'Сервер не подтвердил координаты. Ожидаю новую GPS-точку.',
+    network:'Координаты не переданы: нет подтверждения сервера. Проверьте связь.',
+  };
+  return <span className="note" role="status">{labels[state]}</span>;
 }
 
 // Входящий вызов на весь экран ------------------------------------------------

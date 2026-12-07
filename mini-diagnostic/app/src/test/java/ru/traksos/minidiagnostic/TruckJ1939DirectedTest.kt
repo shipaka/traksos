@@ -62,4 +62,48 @@ class TruckJ1939DirectedTest {
         assertEquals(TruckReviewOutcome.PARTIAL,
             AutocomTruckReadCore.decodeCan(text.substringBeforeLast("\n")).outcome)
     }
+    private fun grant(count:Int,next:Int)=b(17,count,next,255,255,0xCB,0xFE,0)
+    private fun firstBlock(r:TruckJ1939Directed){
+        r.accept(0x1CECF900,rts,0)
+        r.accept(0x1CEC00F9,grant(1,1),1)
+        r.accept(0x1CEBF900,dt1,2)
+    }
+    @Test fun holdThenResumeAtBlockBoundary(){
+        val r=TruckJ1939Directed();firstBlock(r)
+        assertTrue(r.accept(0x1CEC00F9,grant(0,255),3).isEmpty())
+        assertTrue(r.accept(0x1CEC00F9,grant(1,2),4).isEmpty())
+        assertTrue(r.accept(0x1CEBF900,dt2,5).isEmpty())
+        val result=r.accept(0x1CEC00F9,ack,6).single() as TruckCaptureEvent.Complete
+        assertEquals(listOf(100,110),result.report.codes.map{it.spn})
+    }
+    @Test fun identicalRetransmissionDoesNotDuplicateCodes(){
+        val r=TruckJ1939Directed();firstBlock(r)
+        assertTrue(r.accept(0x1CEC00F9,grant(2,1),3).isEmpty())
+        assertTrue(r.accept(0x1CEBF900,dt1,4).isEmpty())
+        assertTrue(r.accept(0x1CEBF900,dt2,5).isEmpty())
+        val result=r.accept(0x1CEC00F9,ack,6).single() as TruckCaptureEvent.Complete
+        assertEquals(listOf(100,110),result.report.codes.map{it.spn})
+    }
+    @Test fun conflictingRetransmissionIsIncomplete(){
+        val r=TruckJ1939Directed();firstBlock(r)
+        r.accept(0x1CEC00F9,grant(1,1),3)
+        val changed=dt1.copyOf().also{it[3]=101.toByte()}
+        val result=r.accept(0x1CEBF900,changed,4).single() as TruckCaptureEvent.Incomplete
+        assertTrue(result.reason.contains("RETRANSMIT_CONFLICT"))
+        assertTrue(r.accept(0x1CEC00F9,ack,5).isEmpty())
+    }
+    @Test fun repeatedGrantsAreBounded(){
+        val r=TruckJ1939Directed();firstBlock(r)
+        for(i in 0..1){
+            assertTrue(r.accept(0x1CEC00F9,grant(1,1),3L+i*2).isEmpty())
+            assertTrue(r.accept(0x1CEBF900,dt1,4L+i*2).isEmpty())
+        }
+        val result=r.accept(0x1CEC00F9,grant(1,1),7).single() as TruckCaptureEvent.Incomplete
+        assertTrue(result.reason.contains("RETRANSMIT_LIMIT"))
+    }
+    @Test fun dataWithoutGrantDuringHoldIsRejected(){
+        val r=TruckJ1939Directed();firstBlock(r)
+        r.accept(0x1CEC00F9,grant(0,255),3)
+        assertTrue(r.accept(0x1CEBF900,dt2,4).single() is TruckCaptureEvent.Incomplete)
+    }
 }

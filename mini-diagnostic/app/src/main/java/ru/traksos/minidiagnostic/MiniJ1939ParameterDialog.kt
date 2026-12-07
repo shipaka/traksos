@@ -1,5 +1,7 @@
 package ru.traksos.minidiagnostic
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -7,6 +9,10 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.platform.LocalContext
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.util.Locale
 
 @Composable
@@ -14,21 +20,77 @@ internal fun MiniJ1939ParameterDialog(onClose:()->Unit){
     var source by remember{mutableStateOf("")}
     var input by remember{mutableStateOf("")}
     var result by remember{mutableStateOf<MiniJ1939Import?>(null)}
+    val context=LocalContext.current
+    val scope=rememberCoroutineScope()
+    var pendingExport by remember{mutableStateOf<MiniJ1939Import?>(null)}
+    var exporting by remember{mutableStateOf(false)}
+    var parsing by remember{mutableStateOf(false)}
+    var message by remember{mutableStateOf("")}
+    val picker=rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")){uri->
+        val snapshot=pendingExport
+        pendingExport=null
+        if(uri!=null&&snapshot!=null){
+            scope.launch{
+                exporting=true
+                try{
+                    val ok=withContext(Dispatchers.IO){
+                        runCatching{
+                            val csv=MiniJ1939ParameterReport.csv(snapshot)
+                            requireNotNull(context.contentResolver.openOutputStream(uri,"wt")).use{
+                                it.write(csv.toByteArray(Charsets.UTF_8))
+                            }
+                        }.isSuccess
+                    }
+                    message=if(ok)"CSV сохранён" else "Не удалось сохранить CSV"
+                }finally{exporting=false}
+            }
+        }
+    }
     val channels=remember{TruckSystem.values().flatMap{MiniParameterCatalog.graphs(it)}.flatMap{it.channels}.associateBy{it.id}}
-    AlertDialog(onDismissRequest=onClose,title={MiniConnectionDialogTitle("Параметры из CAN-записи")},text={
-        Column(Modifier.heightIn(max=480.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(8.dp)){
+    MiniScrollableDialog("Параметры из CAN-записи",onClose,canClose=!parsing&&!exporting&&pendingExport==null,showConnection=true,spacing=8){
             Text("Офлайн-разбор нормализованной записи одной шины. Не живой сеанс Autocom. Числовые поля не подтверждают точность датчиков или исправность системы.")
             Text("Укажите подтверждённый адрес источника нужного блока (десятичный). Для разных блоков разберите запись отдельно. Не определяйте ЭБУ только по адресу.")
-            OutlinedTextField(source,{if(it.length<=3 && it.all{c->c in '0'..'9'}){source=it;result=null}},label={Text("SA 0–253")},singleLine=true)
+            OutlinedTextField(source,{if(it.length<=3 && it.all{c->c in '0'..'9'}){source=it;result=null}},label={Text("SA 0–253")},singleLine=true,enabled=!parsing&&!exporting&&pendingExport==null,modifier=Modifier.fillMaxWidth())
             Text("Формат: время в мс, 8 HEX-цифр CAN ID, байты. Пример: 0 0CF00400 FF FF FF 00 32 FF FF FF")
-            OutlinedTextField(input,{if(it.length<=16384){input=it;result=null}},label={Text("CAN-кадры")},minLines=3,maxLines=5,modifier=Modifier.fillMaxWidth())
-            Button(onClick={result=MiniJ1939ParameterImport.parse(input,source.toIntOrNull()?:-1)},
-                enabled=(source.toIntOrNull()?:-1) in 0..253 && input.isNotBlank(),modifier=Modifier.fillMaxWidth()){Text("Разобрать параметры")}
+            OutlinedTextField(input,{if(it.length<=16384){input=it;result=null}},label={Text("CAN-кадры")},minLines=3,maxLines=5,enabled=!parsing&&!exporting&&pendingExport==null,modifier=Modifier.fillMaxWidth())
+            Button(onClick={
+                val captured=input
+                val address=source.toIntOrNull()?:-1
+                parsing=true;result=null;message=""
+                scope.launch{
+                    try{result=withContext(Dispatchers.Default){MiniJ1939ParameterImport.parse(captured,address)}}
+                    catch(e:kotlinx.coroutines.CancellationException){throw e}
+                    catch(_:Exception){message="Не удалось разобрать запись. Исходный текст сохранён."}
+                    finally{parsing=false}
+                }
+            },enabled=!parsing&&!exporting&&pendingExport==null&&(source.toIntOrNull()?:-1) in 0..253&&input.isNotBlank(),
+                modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text(if(parsing)"Разбор…" else "Разобрать параметры")}
+            if(parsing)MiniLoadingLine()
+            if(result==null&&message.isNotEmpty())Text(message,color=MaterialTheme.colorScheme.error)
             result?.let{r->
                 if(r.error!=null)Text(r.error,color=MaterialTheme.colorScheme.error)
                 else {
                     Text("Подходящих кадров: "+r.rows.size+" · пропущено: "+r.skipped)
                     if(r.rows.isEmpty())Text("Нет поддерживаемых кадров указанного источника.")
+                    if(r.rows.isNotEmpty()){
+                        Text("Сводка по всей записи",style=MaterialTheme.typography.titleSmall)
+                        remember(r){MiniJ1939ParameterReport.summarize(r)}.forEach{s->
+                            val unit=s.unit
+                            fun show(v:Double?)=v?.let{MiniJ1939ParameterReport.number(it)+" "+unit}?:"нет значения"
+                            Text(MiniJ1939ParameterReport.title(s.signal.channel)+" · SPN "+s.signal.spn+
+                                ": "+s.available+" значений, "+s.unavailable+" недоступно")
+                            Text("Мин: "+show(s.minimum)+" · Макс: "+show(s.maximum)+" · Последнее: "+show(s.latest),
+                                style=MaterialTheme.typography.bodySmall)
+                        }
+                        Text("Минимум и максимум — наблюдения записи, не нормативы производителя.")
+                        OutlinedButton(onClick={
+                            pendingExport=r
+                            runCatching{picker.launch("mini-offline-can-parameters.csv")}.onFailure{
+                                pendingExport=null;message="Не удалось открыть сохранение"
+                            }
+                        },enabled=!exporting&&pendingExport==null,modifier=Modifier.fillMaxWidth()){Text("Сохранить все параметры CSV")}
+                        if(message.isNotEmpty())Text(message)
+                    }
                     r.rows.takeLast(40).forEach{row->
                         Text(row.timeMs.toString()+" мс · PGN "+row.observation.pgn,style=MaterialTheme.typography.labelLarge)
                         row.observation.values.forEach{(id,value)->
@@ -40,6 +102,5 @@ internal fun MiniJ1939ParameterDialog(onClose:()->Unit){
                     if(r.rows.size>40)Text("Показаны последние 40 кадров. Исходный текст сохранён на экране.")
                 }
             }
-        }
-    },confirmButton={TextButton(onClick=onClose){Text("Закрыть")}})
+    }
 }

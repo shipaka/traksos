@@ -1,0 +1,7 @@
+# Autocom link outcome integrity (2026-12-06)
+
+Audit after integration of PR 613. In SppProbe.start the non-retained path recorded SPP_CONNECTED before checking socket.isConnected. A failed connection could therefore count as an open link. The connection preflight only caught SecurityException; other platform exceptions could escape a main-thread call. Terminal classification also labelled all pre-retention service failures CANCELLED. Fix these three paths; maintain existing deadlines and explicit close semantics. No new transmission, no ECU command changes.
+
+Field test: stationary vehicle or isolated VCI; test denied permissions, powered-off adapter, connecting during discovery, user cancellation before open, normal open and 60-second idle, then remote disconnect and explicit stop. Check that failed-open rows have no SPP_CONNECTED event, that actual system failure is not counted as voluntary cancellation, and that no stale connected state remains. The socket status alone still does not establish ECU communication.
+
+Tests cover classification of pre-open failure, voluntary cancellation, retained link stop. Android CI and physical field test are pending. Existing synchronous journal disk writes on the main thread during start/stop merit profiling; this patch does not change durability or concurrency guarantees. Do not equate any current connection fix with verified live ECU reads.

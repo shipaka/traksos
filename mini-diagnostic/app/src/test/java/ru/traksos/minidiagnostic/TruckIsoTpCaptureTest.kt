@@ -32,4 +32,23 @@ class TruckIsoTpCaptureTest {
         assertEquals(AutocomRecordedOutcome.UNRECOGNIZED,TruckIsoTpCapture.review(first+"\n"+last,"7E9").outcome)
         assertEquals(AutocomRecordedOutcome.REJECTED,TruckIsoTpCapture.review(first+"\n"+last.replace("10 ","-1 "),"7E8").outcome)
     }
+    @Test fun missingSelectedAddressPreventsCompleteCombinedReview(){
+        val r=TruckIsoTpCapture.review(first+"\n"+last,"7E8,7E9")
+        assertEquals(AutocomRecordedOutcome.PARTIAL,r.outcome)
+        assertTrue(r.details.any{it.contains("CAN 7E9 · кадров: 0")&&it.contains("адрес отсутствует")})
+        assertTrue(r.details.any{it.contains("CAN 7E8 · кадров: 2; списков DTC: 1")})
+        assertTrue(r.details.any{it.contains("123456")})
+    }
+    @Test fun standardAndExtendedIdsAreDistinct(){
+        val r=TruckIsoTpCapture.review("0 7E8 03 59 02 FF","7E8,000007E8")
+        assertEquals(AutocomRecordedOutcome.PARTIAL,r.outcome)
+        assertTrue(r.details.any{it.contains("CAN 000007E8 · кадров: 0")})
+        assertTrue(r.details.any{it.contains("CAN 7E8 · кадров: 1; списков DTC: 1")})
+    }
+    @Test fun pendingAndCountOnlyAreNotDtcLists(){
+        val r=TruckIsoTpCapture.review("0 7E8 03 7F 19 78\n1 7E9 06 59 01 FF 01 00 01","7E8,7E9")
+        assertEquals(AutocomRecordedOutcome.PARTIAL,r.outcome)
+        assertTrue(r.details.any{it.contains("CAN 7E8 · кадров: 1; списков DTC: 0; неполных/иных результатов: 1")})
+        assertTrue(r.details.any{it.contains("CAN 7E9 · кадров: 1; списков DTC: 0; неполных/иных результатов: 1")})
+    }
 }

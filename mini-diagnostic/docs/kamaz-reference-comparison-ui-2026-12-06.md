@@ -1,0 +1,3 @@
+# КамАЗ — сравнение записей, 2026-12-06
+
+Reconcile missing UI from #387 on current main. Preserve M240 reference lookup. Mount the existing KamazReferenceCompare core in the engine fault import dialog. Add bounded local UTF-8 file selection for explicit SPN/FMI and CAN/candump data. Require confirmation of one comparable ECU/session/DM scope; invalidate confirmation and prior result when input changes. Present matching, differing and incomplete observations separately. Existing comparison and file-parser regression suites are retained; Android CI and physical UI interaction remain unverified. No new vehicle commands, ECU compatibility or release claims.

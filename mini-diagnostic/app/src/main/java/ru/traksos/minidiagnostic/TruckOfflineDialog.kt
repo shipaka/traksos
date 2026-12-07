@@ -21,9 +21,11 @@ fun TruckOfflineDialog(vehicleLabel:String,system:TruckSystem=TruckSystem.UNKNOW
     val prefs=remember { context.getSharedPreferences("truck_offline_observations_v1",0) }
     var protocol by remember { mutableStateOf(TruckOfflineProtocol.DM1) }
     var input by remember { mutableStateOf("") }
+    var inputRevision by remember { mutableStateOf(0) }
     var source by remember { mutableStateOf("") }
     var result by remember { mutableStateOf<TruckReview?>(null) }
     var historyOpen by remember { mutableStateOf(false) }
+    var clearHistoryConfirm by remember { mutableStateOf(false) }
     var vendorOpen by remember { mutableStateOf(false) }
     var saveStatus by remember { mutableStateOf("") }
     val scope=rememberCoroutineScope()
@@ -40,6 +42,8 @@ fun TruckOfflineDialog(vehicleLabel:String,system:TruckSystem=TruckSystem.UNKNOW
             }
         }.getOrDefault(emptyList()))
     }
+    var recordSaved by remember(result){mutableStateOf(false)}
+    var clearMessage by remember{mutableStateOf("")}
     fun save(r:TruckReview) {
         val row=JSONObject().put("time",System.currentTimeMillis())
             .put("vehicleLabel",vehicleLabel).put("origin","MANUAL_IMPORT_UNVERIFIED")
@@ -54,18 +58,15 @@ fun TruckOfflineDialog(vehicleLabel:String,system:TruckSystem=TruckSystem.UNKNOW
         if(a.toString().length>400000){saveStatus="Лимит журнала: сохранение не выполнено";return}
         if(prefs.edit().putString("entries",a.toString()).commit()){
             journal=next
+            recordSaved=true
             saveStatus="Запись добавлена в локальный журнал"
         }else saveStatus="Не удалось сохранить запись"
     }
-    if(vendorOpen) TruckVendorDtcDialog { vendorOpen=false }
-    AlertDialog(onDismissRequest={if(!processing)onClose()},title={MiniConnectionDialogTitle("Разбор записи грузовика")},
-        text={
-            Column(Modifier.heightIn(max=480.dp).verticalScroll(rememberScrollState()),
-                verticalArrangement=Arrangement.spacedBy(8.dp)) {
+    MiniScrollableDialog("Разбор записи грузовика",onClose,canClose=!processing,showConnection=true,spacing=8){
                 Text("Ручной импорт, не живая диагностика. "+vehicleLabel)
                 if(vehicleKey!=null && system!=TruckSystem.UNKNOWN)Text("Сохранение в сводку: "+system.title+" · указанный вручную источник.")
                 else Text("Без локального ID машины и выбранного блока записи не объединяются в сводку.")
-                OutlinedButton(onClick={vendorOpen=true},modifier=Modifier.fillMaxWidth()) { Text("Справочник конкретного блока") }
+                OutlinedButton(onClick={vendorOpen=true},enabled=!processing,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)) { Text("Справочник конкретного блока") }
                 TruckOfflineProtocol.entries.forEach { p ->
                     OutlinedButton(onClick={ protocol=p;result=null;saveStatus="" },enabled=!processing,modifier=Modifier.fillMaxWidth()) {
                         Text((if(protocol==p) "✓ " else "")+p.title)
@@ -79,8 +80,16 @@ fun TruckOfflineDialog(vehicleLabel:String,system:TruckSystem=TruckSystem.UNKNOW
                 if(protocol==TruckOfflineProtocol.CAN_CAPTURE) {
                     Text("Нормализованная запись одной шины: время в мс, 8 HEX-цифр CAN ID (29 бит), затем байты. Не исходный формат Autocom.")
                     Text("Пример: 0 18FECA03 00 FF 9D 00 03 01 FF FF")
+                    Text("Также принимается классическая запись candump одной шины, до 512 кадров.")
                 }
-                OutlinedTextField(input,{ if(it.length<=TruckOfflineReview.MAX_INPUT){input=it;result=null;saveStatus=""} },
+                // Cancel an outstanding picker/read when the protocol, edit or decode changes.
+                key(protocol,inputRevision,processing){
+                    MiniTextImportButton("Загрузить текстовый файл",TruckOfflineReview.MAX_INPUT,!processing,
+                        validate=if(protocol==TruckOfflineProtocol.CAN_CAPTURE) TruckCanCapture::acceptsFile else { _ -> true }){loaded->
+                        input=loaded;result=null;saveStatus=""
+                    }
+                }
+                OutlinedTextField(input,{ if(it.length<=TruckOfflineReview.MAX_INPUT){input=it;inputRevision++;result=null;saveStatus=""} },
                     label={Text(if(protocol==TruckOfflineProtocol.CAN_CAPTURE) "Строки записи CAN" else "HEX-данные ответа")},enabled=!processing,minLines=2,maxLines=5,modifier=Modifier.fillMaxWidth())
                 Button(onClick={
                     val chosen=protocol;val raw=input;val sa=source
@@ -127,8 +136,8 @@ fun TruckOfflineDialog(vehicleLabel:String,system:TruckSystem=TruckSystem.UNKNOW
                     }
                     MiniImportedFaultCards(cards,r.details)
                     Text("Кодов без подтверждённой расшифровки: "+r.unknownCount)
-                    OutlinedButton(onClick={save(r)},enabled=saveStatus.isEmpty(),modifier=Modifier.fillMaxWidth()){
-                        Text("Сохранить в журнал")
+                    OutlinedButton(onClick={save(r)},enabled=!recordSaved&&!processing,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){
+                        Text(if(recordSaved)"Сохранено в журнал" else "Сохранить в журнал")
                     }
                     if(saveStatus.isNotEmpty()) Text(saveStatus)
                 }
@@ -151,11 +160,20 @@ fun TruckOfflineDialog(vehicleLabel:String,system:TruckSystem=TruckSystem.UNKNOW
                             Text("Без подтверждённой расшифровки: "+row.optInt("unknownCount"))
                         }
                     }
-                    OutlinedButton(onClick={journal=emptyList();prefs.edit().remove("entries").apply();saveStatus=""}){
+                    OutlinedButton(onClick={clearHistoryConfirm=true},enabled=!processing&&journal.isNotEmpty(),
+                        modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){
                         Text("Очистить локальный журнал")
                     }
                 }
+                if(clearMessage.isNotEmpty())Text(clearMessage)
                 Text("Хранятся до 20 последних записей только на телефоне. Не вводите VIN или персональные данные.")
-            }
-        },confirmButton={TextButton(enabled=!processing,onClick=onClose){Text("Закрыть")}})
+    }
+    if(vendorOpen) TruckVendorDtcDialog { vendorOpen=false }
+    if(clearHistoryConfirm)AlertDialog(onDismissRequest={clearHistoryConfirm=false},title={Text("Очистить локальный журнал?")},
+        text={Text("Все сохранённые наблюдения этого журнала будут удалены с телефона.")},
+        confirmButton={TextButton(onClick={
+            clearHistoryConfirm=false
+            if(prefs.edit().remove("entries").commit()){journal=emptyList();clearMessage="Журнал очищен"}
+            else clearMessage="Не удалось очистить журнал"
+        }){Text("Очистить")}},dismissButton={TextButton(onClick={clearHistoryConfirm=false}){Text("Отмена")}})
 }

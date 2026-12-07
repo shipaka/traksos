@@ -42,9 +42,11 @@ fun ModulePickerDialog(currentId:String?,onSelect:(String?)->Unit,onClose:()->Un
     var selected by remember { mutableStateOf<ResearchTarget?>(null) }
     val context=LocalContext.current
     val all=remember(query) { ModuleSearch.find(query) }
-    val visible=all.filter { manufacturer==null || it.maker==manufacturer }.let {
+    val visible=remember(all,manufacturer,query){all.filter { manufacturer==null || it.maker==manufacturer }.let {
         if(query.isBlank()) TrailerDiagnosticScope.prioritized(it) else it
-    }
+    }}
+    var page by remember(query,manufacturer){mutableIntStateOf(0)}
+    val safePage=page.coerceIn(0,miniReferenceLastPage(visible.size))
     fun back() {
         if(selected!=null) selected=null
         else if(manufacturer!=null || query.isNotBlank()) { manufacturer=null; query="" }
@@ -54,9 +56,9 @@ fun ModulePickerDialog(currentId:String?,onSelect:(String?)->Unit,onClose:()->Un
         Surface(Modifier.fillMaxSize().miniDialogSafeArea(),color=MaterialTheme.colorScheme.background) {
             Column(Modifier.fillMaxSize().padding(16.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
                 Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
-                    TextButton(onClick={ back() }) { Text("‹ Назад") }
+                    TextButton(onClick={ back() },modifier=Modifier.heightIn(min=48.dp)) { Text("‹ Назад") }
                     Spacer(Modifier.weight(1f))
-                    TextButton(onClick=onClose) { Text("Закрыть") }
+                    TextButton(onClick=onClose,modifier=Modifier.heightIn(min=48.dp)) { Text("Закрыть") }
                 }
                 Text(if(selected!=null) "Модулятор" else if(manufacturer==null) "Ручной поиск" else manufacturer.orEmpty(),
                     style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
@@ -75,6 +77,7 @@ fun ModulePickerDialog(currentId:String?,onSelect:(String?)->Unit,onClose:()->Un
                             fontSize=13.sp)
                         if(item.scope==ScopeGroup.FUTURE_MARKET)
                             Text("Другой рынок или интерфейс; подключение не предусмотрено.",color=MaterialTheme.colorScheme.error,fontSize=13.sp)
+                        MiniModuleReferenceLinks(item)
                         Text("Демонстрационный выбор · реальная связь не подтверждена",fontSize=12.sp,color=MaterialTheme.colorScheme.primary)
                     }
                     Button(onClick={ onSelect(item.id) },modifier=Modifier.fillMaxWidth().heightIn(min=54.dp)) {
@@ -82,13 +85,15 @@ fun ModulePickerDialog(currentId:String?,onSelect:(String?)->Unit,onClose:()->Un
                     }
                 } else {
                     OutlinedTextField(value=query,onValueChange={ query=it.take(80); manufacturer=null },
-                        modifier=Modifier.fillMaxWidth(),singleLine=true,label={ Text("Модель или номер детали") })
+                        modifier=Modifier.fillMaxWidth(),singleLine=true,label={ Text("Модель или номер детали") },
+                        trailingIcon={if(query.isNotEmpty())TextButton(onClick={query="";manufacturer=null}){Text("Сброс")}})
                     val listScroll=rememberScrollState()
-                    LaunchedEffect(manufacturer){listScroll.scrollTo(0)}
+                    LaunchedEffect(manufacturer,query,safePage){listScroll.scrollTo(0)}
                     Column(Modifier.weight(1f).verticalScroll(listScroll),verticalArrangement=Arrangement.spacedBy(10.dp)) {
                         if(query.isBlank() && manufacturer==null) {
                             Text("Выберите производителя",fontSize=14.sp)
-                            CoverageRoadmap.targets.map { it.maker }.distinct().forEach { maker ->
+                            val makers=remember{CoverageRoadmap.targets.map { it.maker }.distinct()}
+                            makers.forEach { maker ->
                                 OutlinedCard(onClick={manufacturer=maker},modifier=Modifier.fillMaxWidth(),shape=RoundedCornerShape(14.dp)) {
                                     Row(Modifier.fillMaxWidth().padding(18.dp),verticalAlignment=Alignment.CenterVertically) {
                                         Text(maker,fontSize=17.sp,fontWeight=FontWeight.Bold,modifier=Modifier.weight(1f))
@@ -99,7 +104,7 @@ fun ModulePickerDialog(currentId:String?,onSelect:(String?)->Unit,onClose:()->Un
                         } else {
                             if(query.isNotBlank()) Text("Найдено: "+visible.size,fontSize=13.sp)
                             else Text("Выберите поколение или модель",fontSize=14.sp)
-                            visible.forEach { row ->
+                            visible.drop(safePage*MINI_REFERENCE_PAGE_SIZE).take(MINI_REFERENCE_PAGE_SIZE).forEach { row ->
                                 OutlinedCard(onClick={selected=row},modifier=Modifier.fillMaxWidth(),shape=RoundedCornerShape(14.dp)) {
                                     if(miniAdaptiveColumns()==1){
                                         Column(Modifier.fillMaxWidth().padding(12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
@@ -116,6 +121,7 @@ fun ModulePickerDialog(currentId:String?,onSelect:(String?)->Unit,onClose:()->Un
                                     }
                                 }
                             }
+                            MiniReferencePager(safePage,visible.size){page=it}
                             if(visible.isEmpty()) {
                                 val accessory=ChinaLabelResearch.accessory(query)
                                 if(accessory!=null) {
@@ -155,7 +161,7 @@ fun ModelPhoto(item:ResearchTarget,modifier:Modifier) {
     }
     Box(modifier.background(MaterialTheme.colorScheme.surfaceVariant,RoundedCornerShape(10.dp)).padding(6.dp),
         contentAlignment=Alignment.Center) {
-        if(resource!=0) Image(painterResource(resource),item.model+" · пример исполнения",Modifier.fillMaxSize(),contentScale=ContentScale.Fit)
+        if(resource!=0) MiniRasterImage(resource,item.model+" · пример исполнения",Modifier.fillMaxSize(),contentScale=ContentScale.Fit)
         else Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(4.dp)){
             MiniSystemSymbol(TruckSystem.BRAKES)
             Text("Нет фото",style=MaterialTheme.typography.labelSmall,color=MaterialTheme.colorScheme.onSurfaceVariant,

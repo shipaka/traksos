@@ -58,7 +58,7 @@ import './trakServicePremium20261123.css';
 // Authorised mobile cookie consent must sit above the fixed role navigation.
 import './mobileCookieSafeArea20261123.css';
 import { createRoot } from 'react-dom/client';
-import { Component, useCallback, useEffect, useRef, useState } from 'react';
+import { Component, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { get, post, getToken, connectWs, API_URL, onEvent, ApiError } from './api.ts';
 import { MeCtx, ToastProvider, useRoute, useToast, type Me } from './ui.tsx';
 import { native } from './native.ts';
@@ -74,6 +74,7 @@ import { DemoPreviewGate } from './screens/demoPreview.tsx';
 import { AndroidDesignReview } from './screens/androidDesignReview.tsx';
 import { NavGlyph } from './navGlyph.tsx';
 import { MobileRoleMenu } from './mobileRoleMenu.tsx';
+import {AccountMenuDetails} from './accountMenuDetails.tsx';
 import { MobileSectionChrome } from './mobileSectionChrome.tsx';
 import { ApprovedInnerHero, ApprovedInnerRail } from './approvedInnerExperience.tsx';
 import { SandboxEnter, SandboxModeBadge } from './screens/isolatedSandbox.tsx';
@@ -82,10 +83,11 @@ import { GuestCompany, GuestOffers } from './screens/guestInfo.tsx';
 import { SiteQuickSearch } from './screens/siteQuickSearch.tsx';
 import { Invite } from './screens/invite.tsx';
 import { PerformerHub, ScheduleSection, AboutSection, PhoneSection, CarsSection, TaxSection, MoneySection, FilterSection, LevelSection } from './screens/performerCabinet.tsx';
+import { MasterWorkTemplates } from './screens/masterWorkTemplates.tsx';
 import { Consult, Home, Sos, NewOrder, Orders, Garage, Profile, logout } from './screens/client.tsx';
 import { Order } from './screens/order.tsx';
 import { EcuHandoffPage } from './screens/ecuHandoffs.tsx';
-import { Work,  IncomingCall } from './screens/performer.tsx';
+import { Work, IncomingCall, PerformerGpsProvider } from './screens/performer.tsx';
 import { AndroidMasterChats, useMobileWorkspace } from './screens/androidWorkspaces.tsx';
 import { PerformerOrderWindow } from './screens/performerOrderWindow.tsx';
 import { Admin } from './screens/admin.tsx';
@@ -119,6 +121,7 @@ import { ModCase, Appeal, MyReviews } from './screens/moderation.tsx';
 import { ModeratorDesk } from './screens/moderatorDesk.tsx';
 import { AdminTestCenter } from './screens/adminTestCenter.tsx';
 import { SupportList, SupportNew, SupportThread, Notifications, useUnread } from './screens/support.tsx';
+import { classifyDiagnosticOrigin, diagnosticOriginQuery, type DiagnosticOrigin } from './screens/supportDiagnosticOrigin.ts';
 import { InsurerCabinet, InsurerChats } from './screens/insurer.tsx';
 import { CourierDesk, CourierDelivery } from './screens/courier.tsx';
 import { ApprovedPcDesk, type ApprovedPCRole } from './screens/approvedPcCabinets20261120.tsx';
@@ -168,8 +171,11 @@ const PERFORMER_ROLES = ['master', 'tow', 'service'];
 
 // Every public catalogue route opens the same browser auth sheet.
 // Only About and published legal documents remain readable to guests.
+type ReportOriginMemory = {account:string;selectedMode:Mode;token:string;origin:DiagnosticOrigin};
 function App() {
   const route = useRoute();
+  // Survive the keyed screen error boundary, but never persist across reloads.
+  const reportOriginRef=useRef<ReportOriginMemory|null>(null);
   const toast = useToast();
   const [me, setMe] = useState<Me | null>(null);
   const [ready, setReady] = useState(false);
@@ -350,7 +356,7 @@ function App() {
   useEffect(() => onEvent((e) => {
     if (e.type === 'verification') { toast(e.decision === 'approved' ? 'Проверка пройдена — выходите на линию' : 'Проверка не пройдена'); reload(); }
     // Админ поменял цену, бонусы или баланс — профиль обновляется сам, без перезагрузки
-    if (e.type === 'pricing' || e.type === 'balance' || e.type === 'line_status') reload();
+    if (e.type === 'pricing' || e.type === 'balance' || e.type === 'line_status' || e.type === 'performer_availability_changed' || e.type === 'rating_changed' || e.type === 'connection_restored') reload();
     if (e.type === 'order' && e.status === 'accepted' && modeRef.current !== 'performer' && !location.hash.startsWith('#/work')) toast('Исполнитель найден');
   }), [reload, toast]);
 
@@ -396,7 +402,7 @@ function App() {
   if (!me) {
     return (
       <MeCtx.Provider value={{ me: null, reload, mode: 'client', setMode }}>
-        <Shell mode="client" me={null}>{(route[0] === 'admin' && route[1] === 'test-center') || route[0] === 'preview' ? <DemoPreviewGate roleId={route[0]==='admin' ? route[2] : undefined} /> : route[0] === 'offer' ? <OfferPage audience={route[1] ?? 'client'} /> : route[0] === 'privacy' ? <OfferPage audience="privacy" /> : route[0] === 'qr' && route[1] ? <QrJoin code={route[1]} /> : route[0] === 'rules' ? <Rules /> : route[0] === 'help' ? <Login key="guest-help-login" entry="login" /> : route[0] === 'explore' ? <Login key={route.join('/')} entry="login" serviceContext={route[1]} /> : route[0] === 'company' ? <GuestCompany /> : route[0] === 'offers' ? <GuestOffers /> : <>{route[0] === 'r' && <div className="banner good" style={{ margin: '12px 16px 0' }}><span>Вас пригласили в TrakSOS — после входа на счёт придут подарочные баллы.</span></div>}<Login key={route[0] ?? 'public'} entry={route[0] === 'login' ? 'login' : route[0] === 'register' ? 'register' : route[0] === 'join' ? 'join' : route[0] === 'reset' ? 'reset' : route[0] === 'activate' ? 'activate' : route[0] && route[0] !== 'r' ? 'login' : undefined} /></>}</Shell>
+        <Shell mode="client" selectedMode="client" me={null} reportOriginRef={reportOriginRef}>{(route[0] === 'admin' && route[1] === 'test-center') || route[0] === 'preview' ? <DemoPreviewGate roleId={route[0]==='admin' ? route[2] : undefined} /> : route[0] === 'offer' ? <OfferPage audience={route[1] ?? 'client'} /> : route[0] === 'privacy' ? <OfferPage audience="privacy" /> : route[0] === 'qr' && route[1] ? <QrJoin code={route[1]} /> : route[0] === 'rules' ? <Rules /> : route[0] === 'help' ? <Login key="guest-help-login" entry="login" /> : route[0] === 'explore' ? <Login key={route.join('/')} entry="login" serviceContext={route[1]} /> : route[0] === 'company' ? <GuestCompany /> : route[0] === 'offers' ? <GuestOffers /> : <>{route[0] === 'r' && <div className="banner good" style={{ margin: '12px 16px 0' }}><span>Вас пригласили в TrakSOS — после входа на счёт придут подарочные баллы.</span></div>}<Login key={route[0] ?? 'public'} entry={route[0] === 'login' ? 'login' : route[0] === 'register' ? 'register' : route[0] === 'join' ? 'join' : route[0] === 'reset' ? 'reset' : route[0] === 'activate' ? 'activate' : route[0] && route[0] !== 'r' ? 'login' : undefined} /></>}</Shell>
       </MeCtx.Provider>
     );
   }
@@ -456,6 +462,12 @@ function App() {
           ? <PerformerHub /> : <UnavailableRole label="Кабинет выездного мастера недоступен" />;
         break;
       }
+      if (b === 'me' && route[2] === 'work-templates') {
+        screen = me.roles.includes('master') && me.performer?.kind === 'master' && 'masterWorkTemplatesEnabled' in me && me.masterWorkTemplatesEnabled === true
+          ? <main className="performer-workspace stack"><a className="note" href="#/work/me">← Профиль</a><MasterWorkTemplates /></main>
+          : <UnavailableRole label="Личные шаблоны работ пока недоступны" />;
+        break;
+      }
       screen = !me.performer || b === 'profile' || (b === 'me' && !route[2]) ? <PerformerHub />
         : b === 'me' ? ({ about: <AboutSection />, phone: <PhoneSection />, schedule: <ScheduleSection />, cars: <CarsSection />, tax: <TaxSection />, money: <MoneySection />, level: <LevelSection /> } as Record<string, JSX.Element>)[route[2]] ?? <PerformerHub />
         : b === 'filter' ? <FilterSection /> : b === 'jobs' ? <Orders as="performer" calendarDate={route[2]==='calendar' ? (route[3]??'') : undefined} calendarPeriod={route[4]==='day'?'day':'week'} /> : b === 'chats' ? <AndroidMasterChats /> : b === 'docs' ? <Documents /> : me.performer?.kind === 'ecu' ? <Work /> : <ApprovedPcDesk role={me.performer?.kind === 'tow' ? 'tow' : 'master'} fallback={<Work />} />;
@@ -513,16 +525,18 @@ function App() {
 
   return (
     <MeCtx.Provider value={{ me, reload, mode: effMode, setMode }}>
+      <PerformerGpsProvider routeSection={a}>
       <ScreenErrorBoundary key={route.join('/')}>
-        <Shell mode={effMode} me={me}>{screen}</Shell>
+        <Shell mode={effMode} selectedMode={allowedMode} me={me} reportOriginRef={reportOriginRef}>{screen}</Shell>
         {!(a === 'admin' && b === 'test-center' && isAdmin) && <IncomingCall />}
         {!(a === 'admin' && b === 'test-center' && isAdmin) && <OfferGate />}
       </ScreenErrorBoundary>
+      </PerformerGpsProvider>
     </MeCtx.Provider>
   );
 }
 
-function Shell({ mode, me, children }: { mode: Mode; me: Me | null; children: React.ReactNode }) {
+function Shell({ mode, selectedMode, me, children, reportOriginRef }: { mode: Mode; selectedMode: Mode; me: Me | null; children: React.ReactNode; reportOriginRef: {current:ReportOriginMemory|null} }) {
   const route = useRoute();
   const platformStaffLink=usePlatformStaffLink(me && 'platformStaffPilotEnabled' in me && me.platformStaffPilotEnabled===true ? me.id : null);
   const fleetStaffLink = useFleetStaffLink(me && 'fleetStaffPilotEnabled' in me && me.fleetStaffPilotEnabled===true && me.roles.some(r=>r==='client'||r==='driver') ? me.id : null);
@@ -691,7 +705,20 @@ function Shell({ mode, me, children }: { mode: Mode; me: Me | null; children: Re
        ['/services', 'СТО и запись'],
        ['/reviews', 'Мои отзывы'], ['/invite', 'Пригласить друга'],
        ['/shop', 'Магазин запчастей'], ['/profile', 'Профиль и настройки']];
+  // A route may temporarily select another permitted cabinet (e.g. moderation
+  // for a master). Opening Menu returns to the selected cabinet. Scope the
+  // coarse source label to that selection, not the route-derived mode.
+  const reportToken=getToken();
+  const reportOrigin=route[0]==='menu'&&me&&reportToken&&reportOriginRef.current?.account===me.id&&
+    reportOriginRef.current.selectedMode===selectedMode&&reportOriginRef.current.token===reportToken
+    ? reportOriginRef.current.origin : classifyDiagnosticOrigin(route,mode,me?.performer?.kind,me?.roles);
+  useLayoutEffect(()=>{
+    if(!me||!reportToken){reportOriginRef.current=null;return;}
+    if(route[0]!=='menu')reportOriginRef.current={account:me.id,selectedMode,token:reportToken,origin:reportOrigin};
+    else if(reportOriginRef.current?.account!==me.id||reportOriginRef.current?.selectedMode!==selectedMode||reportOriginRef.current?.token!==reportToken)reportOriginRef.current=null;
+  },[me?.id,selectedMode,route[0],reportOrigin,reportToken,reportOriginRef]);
   const helpLinks: [string, string][] = [
+    ...(me ? [['/support/new'+diagnosticOriginQuery(reportOrigin),'Сообщить о проблеме'] as [string,string]] : []),
     ...(me?.roles.some(r => ['master','service','admin','moderator'].includes(r))
       ? [['/techbase/master','ТехБаза специалиста'] as [string,string]] : []),
     ...(me?.roles.some(r => ['client','driver','tow'].includes(r))
@@ -757,7 +784,7 @@ function Shell({ mode, me, children }: { mode: Mode; me: Me | null; children: Re
       {/* The approved 617 artwork finishes above this *existing* legal footer.
           Keep sign-in dialogs modal: no tabbable footer behind their overlay. */}
       {route.length === 0 && <SiteFooter standalone />}
-      <TrakBotDock authenticated={false} />
+      {!isAuthEntry && <TrakBotDock authenticated={false} />}
     </div>
   );
   return (
@@ -824,37 +851,9 @@ function Shell({ mode, me, children }: { mode: Mode; me: Me | null; children: Re
             </nav>}
           {me && <a href="#/help" className="bell" aria-label="Справка">?</a>}
           {me && <Bell />}
-          {me && <details className="account-menu" key={here}
-            onPointerLeave={event=>{
-              // Close desktop flyouts when the pointer actually leaves; don't
-              // treat touch scrolling/taps as a hover exit on Android.
-              if(event.pointerType==='mouse' &&
-                 window.matchMedia('(hover: hover) and (pointer: fine)').matches)
-                event.currentTarget.open=false;
-            }}
-            onBlur={event=>{
-              if(!event.currentTarget.contains(event.relatedTarget as Node | null))
-                event.currentTarget.open=false;
-            }}
-            onKeyDown={event=>{
-              if(event.key==='Escape' && event.currentTarget.open){
-                event.currentTarget.open=false;
-                (event.currentTarget.querySelector('summary') as HTMLElement | null)?.focus();
-                event.preventDefault();
-              }
-            }}>
+          {me && <AccountMenuDetails key={here}>
             <summary aria-label="Открыть меню кабинета"><span className="account-menu-desktop-glyph" aria-hidden="true">☰</span><span className="account-menu-desktop-label">Меню</span><span className="account-menu-mobile-glyph" aria-hidden="true"><NavGlyph glyph="◉" /></span></summary>
-            <nav aria-label="Все разделы кабинета"
-              onClick={event=>{
-                // A link may point to the current route, so keyed remounting
-                // alone cannot close native <details>. Close on any real
-                // action, including Help and "show tour", before it obscures
-                // the destination screen. Plain whitespace doesn't dismiss.
-                if((event.target as Element).closest('a,button')){
-                  const menu=event.currentTarget.closest('details') as HTMLDetailsElement | null;
-                  if(menu)menu.open=false;
-                }
-              }}>
+            <nav aria-label="Все разделы кабинета">
               <span className="account-menu-heading">Мой кабинет</span>
               {accountLinks.map(([href, label]) => <a key={href} href={shellHref(href)}>{label}</a>)}
               <span className="account-menu-heading">Помощь и документы</span>
@@ -862,7 +861,7 @@ function Shell({ mode, me, children }: { mode: Mode; me: Me | null; children: Re
               {helpLinks.map(([href, label]) => <a key={href} href={shellHref(href)}>{label}</a>)}
               {<button type="button" className="account-menu-logout" onClick={safeLogout}>Выйти из аккаунта</button>}
             </nav>
-          </details>}
+          </AccountMenuDetails>}
         </div>
       </header>
       <NetworkStatus />

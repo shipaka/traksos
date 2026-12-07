@@ -71,24 +71,32 @@ object MiniGapQueue {
                 if(h.kind==MiniGapTokenKind.UDS_NRC)MiniGapReason.MEMORY_UNAVAILABLE else MiniGapReason.NO_DICTIONARY,
                 "","","","",h.kind,h.token)}
             .filter{valid(it)}.distinct().toList()
-    // Atomic planning: one increment per distinct technical observation in this batch.
-    // Return null rather than silently dropping a new key at capacity.
+    // Atomic planning: validate the entire previous snapshot and capacity before
+    // constructing any changes. Never discard corrupt or duplicate stored rows.
+    // Use one index per batch instead of rescanning every row for every key.
     fun addBatch(existing:List<MiniGapEntry>,keys:List<MiniGapKey>,now:Long):List<MiniGapEntry>? {
         if(keys.isEmpty()||keys.size>MiniDiagnosticHints.LIMIT+1||now<0||keys.any{!valid(it)})return null
-        var rows=existing
-        for(key in keys.distinct())rows=add(rows,key,now)?:return null
-        return rows
+        if(existing.size>LIMIT)return null
+        val old=LinkedHashMap<MiniGapKey,MiniGapEntry>(existing.size)
+        for(row in existing){
+            if(!valid(row)||old.put(row.key,row)!=null)return null
+        }
+        val distinct=keys.distinct()
+        if(old.size+distinct.count{it !in old}>LIMIT)return null
+        val changed=distinct.map{key->
+            val row=old.remove(key)
+            if(row==null)MiniGapEntry(key,now,now)
+            else row.copy(firstSeen=minOf(row.firstSeen,now),lastSeen=maxOf(row.lastSeen,now),
+                occurrences=(row.occurrences.toLong()+1).coerceAtMost(Int.MAX_VALUE.toLong()).toInt())
+        }
+        // Keep the same newest-first ordering as sequential insertion.
+        return changed.asReversed()+old.values
     }
     fun valid(row:MiniGapEntry)=valid(row.key)&&row.firstSeen>=0&&row.lastSeen>=row.firstSeen&&row.occurrences>0
-    // Do not silently evict unresolved cases. Existing keys may still accumulate at capacity.
+    // Existing keys may still accumulate at capacity; new ones must not evict them.
     fun add(existing:List<MiniGapEntry>,key:MiniGapKey,now:Long):List<MiniGapEntry>? {
         require(valid(key)&&now>=0)
-        val rows=existing.filter{valid(it)}.distinctBy{it.key}.take(LIMIT)
-        val old=rows.firstOrNull{it.key==key}
-        if(old==null&&rows.size>=LIMIT)return null
-        val next=if(old==null)MiniGapEntry(key,now,now)
-            else old.copy(firstSeen=minOf(old.firstSeen,now),lastSeen=maxOf(old.lastSeen,now),
-                occurrences=(old.occurrences.toLong()+1).coerceAtMost(Int.MAX_VALUE.toLong()).toInt())
-        return listOf(next)+rows.filterNot{it.key==key}
+        return addBatch(existing,listOf(key),now)
     }
+
 }

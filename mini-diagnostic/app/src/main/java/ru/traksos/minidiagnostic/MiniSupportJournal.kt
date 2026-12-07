@@ -41,6 +41,7 @@ internal class MiniSupportJournal(private val context:Context) {
                 "Reports, gaps and parameters reflect retained local records and their storage limits.\n")
             entry("autocom.txt"){wire.exportTo(zip)}
             text("autocom-statistics.csv",wire.statistics().csv())
+            text("android-process-exits.csv",MiniProcessExitReport.collect(context))
             text("imported-reports.txt",MiniReportStore(context).read().joinToString("\n\n"){r->
                 listOf("utcMs="+r.createdAt,"vehicle="+r.vehicle.name,"route="+r.route.name,
                     "format="+r.format.name,"origin="+r.origin.name,"outcome="+r.outcome.name,

@@ -1,0 +1,105 @@
+{
+  "schema": 1,
+  "origin": "TrakSOS editorial / Detroit 16 TS-11 and 01 17-17",
+  "records": [
+    {
+      "protocol": "J1939",
+      "make": "DETROIT",
+      "ecu": "ENGINE MCM REFERENCE",
+      "variant": "GHG17 DD PLATFORM / BULLETINS 16 TS-11 AND 01 17-17",
+      "code": "521018:0",
+      "description": "Недостоверное сочетание показаний датчиков группы 1.",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2016/MC-10130378-9999.pdf",
+      "locator": "16 TS-11, 12.05.2016, p.1",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "J1939",
+      "make": "DETROIT",
+      "ecu": "ENGINE MCM REFERENCE",
+      "variant": "GHG17 DD PLATFORM / BULLETINS 16 TS-11 AND 01 17-17",
+      "code": "110:9",
+      "description": "Не поступает сигнал температуры охлаждающей жидкости по CAN.",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2016/MC-10130378-9999.pdf",
+      "locator": "16 TS-11, 12.05.2016, p.1",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "J1939",
+      "make": "DETROIT",
+      "ecu": "ENGINE MCM REFERENCE",
+      "variant": "GHG17 DD PLATFORM / BULLETINS 16 TS-11 AND 01 17-17",
+      "code": "1637:2",
+      "description": "Недостоверна температура ОЖ на выходе двигателя.",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2016/MC-10130378-9999.pdf",
+      "locator": "16 TS-11, 12.05.2016, p.1",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "J1939",
+      "make": "DETROIT",
+      "ecu": "ENGINE MCM REFERENCE",
+      "variant": "GHG17 DD PLATFORM / BULLETINS 16 TS-11 AND 01 17-17",
+      "code": "110:0",
+      "description": "Повышена температура охлаждающей жидкости.",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2016/MC-10130378-9999.pdf",
+      "locator": "16 TS-11, 12.05.2016, p.1",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "J1939",
+      "make": "DETROIT",
+      "ecu": "ENGINE MCM REFERENCE",
+      "variant": "GHG17 DD PLATFORM / BULLETINS 16 TS-11 AND 01 17-17",
+      "code": "3563:16",
+      "description": "Расхождение атмосферного давления и давления во впускном коллекторе.",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2016/MC-10130378-9999.pdf",
+      "locator": "16 TS-11, 12.05.2016, p.1",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "J1939",
+      "make": "DETROIT",
+      "ecu": "ENGINE MCM REFERENCE",
+      "variant": "GHG17 DD PLATFORM / BULLETINS 16 TS-11 AND 01 17-17",
+      "code": "5928:3",
+      "description": "Привод EGR, H-мост 2: замыкание цепи на питание.",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2017/MC-10133569-9999.pdf",
+      "locator": "01 17-17, section 2, Table 1",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "J1939",
+      "make": "DETROIT",
+      "ecu": "ENGINE MCM REFERENCE",
+      "variant": "GHG17 DD PLATFORM / BULLETINS 16 TS-11 AND 01 17-17",
+      "code": "5928:4",
+      "description": "Привод EGR, H-мост 2: по заголовку и таблице замыкание на массу; шаг проверки противоречит им. Сверить актуальную редакцию.",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2017/MC-10133569-9999.pdf",
+      "locator": "01 17-17, section 3, Table 2 and step 7",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "J1939",
+      "make": "DETROIT",
+      "ecu": "ENGINE MCM REFERENCE",
+      "variant": "GHG17 DD PLATFORM / BULLETINS 16 TS-11 AND 01 17-17",
+      "code": "5928:5",
+      "description": "Привод EGR, H-мост 2: замыкание между выходными цепями; не трактовать по общему FMI.",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2017/MC-10133569-9999.pdf",
+      "locator": "01 17-17, section 4, Table 3",
+      "evidence": "candidate"
+    },
+    {
+      "protocol": "J1939",
+      "make": "DETROIT",
+      "ecu": "ENGINE MCM REFERENCE",
+      "variant": "GHG17 DD PLATFORM / BULLETINS 16 TS-11 AND 01 17-17",
+      "code": "5928:14",
+      "description": "Привод EGR, H-мост 2: обрыв цепи нагрузки.",
+      "source": "https://static.nhtsa.gov/odi/tsbs/2017/MC-10133569-9999.pdf",
+      "locator": "01 17-17, section 5, Table 4",
+      "evidence": "candidate"
+    }
+  ]
+}

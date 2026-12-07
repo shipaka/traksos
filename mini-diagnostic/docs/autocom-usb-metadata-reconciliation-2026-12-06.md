@@ -1,0 +1,3 @@
+# Autocom USB metadata import — 2026-12-06
+
+Recover strict standalone USB metadata importer from #385 and mount it in the current offline comparison dialog. Android document picker opens one local stream, bounded to 8192 ASCII bytes; reject binary, missing required identity fields, duplicate observations, unsupported commands and malformed replies. Imported observations stay in memory and are not printed as raw serial values by the import status. Compare using existing AutocomBenchComparison, with explicit manually supplied Bluetooth excerpt. Reset previous comparison on replacement or failure. Three legacy regression tests restored. No live communication, automatic transmission, device authentication or hardware compatibility claim. CI and device UI testing pending.

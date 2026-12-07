@@ -37,4 +37,25 @@ class MiniGapBatchTest {
         assertNotNull(MiniGapQueue.addBatch(existing,listOf(r[0]),2))
         assertNull(MiniGapQueue.addBatch(existing,listOf(r[0].copy(token="bad")),2))
     }
+    @Test fun corruptStoredRowsAreNotSilentlyDropped(){
+        val k=keys(listOf(a)).single()
+        val row=MiniGapEntry(k,1,1)
+        assertNull(MiniGapQueue.addBatch(listOf(row,row),listOf(k),2))
+        assertNull(MiniGapQueue.addBatch(listOf(row.copy(occurrences=0)),listOf(k),2))
+        assertNull(MiniGapQueue.addBatch(listOf(row.copy(lastSeen=0)),listOf(k),2))
+        assertNull(MiniGapQueue.addBatch(listOf(row.copy(key=k.copy(token="bad"))),listOf(k),2))
+    }
+    @Test fun fullBatchKeepsOrderingAndSaturatesCounts(){
+        val k=keys(listOf(a)).single()
+        val old=(0 until MiniGapQueue.LIMIT).map{
+            MiniGapEntry(k.copy(part="P"+it),10,20,Int.MAX_VALUE)
+        }
+        val update=old.take(128).map{it.key}
+        val result=MiniGapQueue.addBatch(old,update,5)!!
+        assertEquals(MiniGapQueue.LIMIT,result.size)
+        assertEquals(update.reversed(),result.take(128).map{it.key})
+        assertTrue(result.take(128).all{it.firstSeen==5L&&it.lastSeen==20L&&it.occurrences==Int.MAX_VALUE})
+        assertEquals(old.drop(128),result.drop(128))
+        assertNull(MiniGapQueue.addBatch(old,listOf(update.first(),k),30))
+    }
 }
