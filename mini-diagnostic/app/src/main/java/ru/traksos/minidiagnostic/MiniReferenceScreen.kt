@@ -5,6 +5,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -36,8 +37,7 @@ internal fun MiniReferenceScreen(title:String,onBack:()->Unit,content:@Composabl
                     Text(title,Modifier.weight(1f).padding(start=8.dp),style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.Bold)
                 }
                 HorizontalDivider()
-                val scroll=rememberScrollState()
-                LaunchedEffect(title){scroll.scrollTo(0)}
+                val scroll=key(title){rememberScrollState()}
                 Column(Modifier.weight(1f).fillMaxWidth().miniScreenEnter().verticalScroll(scroll).padding(16.dp),
                     verticalArrangement=Arrangement.spacedBy(12.dp),content=content)
             }
@@ -69,9 +69,9 @@ internal fun MiniReferencePager(page:Int,count:Int,size:Int=MINI_REFERENCE_PAGE_
 
 @Composable
 internal fun <T> MiniReferenceFamilyPicker(options:List<T>,selected:T?,title:(T)->String,onSelect:(T)->Unit){
-    var query by remember{mutableStateOf("")}
+    var query by rememberSaveable{mutableStateOf("")}
     var choosing by remember(selected){mutableStateOf(selected==null)}
-    var page by remember(options,query){mutableIntStateOf(0)}
+    var page by rememberSaveable(query){mutableIntStateOf(0)}
     if(selected!=null){
         OutlinedCard(Modifier.fillMaxWidth()){
             Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(6.dp)){
