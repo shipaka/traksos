@@ -44,13 +44,28 @@ internal fun KwpVehicleSearchDialog(onDismiss:()->Unit) {
             if(edition!=null){
                 Text(edition.scope,style=MaterialTheme.typography.bodySmall)
                 if(year.toIntOrNull()!=edition.sourceYear) Text("Выбранный год $year отличается от ориентира справочника ${edition.sourceYear}. Применимость не установлена.",color=MaterialTheme.colorScheme.error)
-                for(line in edition.lines){
+                Text(when(edition.level){
+                    KwpVehicleRouteReference.SourceLevel.OEM_REFERENCE -> "Заводская справочная таблица"
+                    KwpVehicleRouteReference.SourceLevel.SCANNER_REFERENCE -> "Руководство диагностического прибора · сверить с конкретным шасси"
+                    KwpVehicleRouteReference.SourceLevel.SECONDARY_CONFLICTING -> "Противоречивые вторичные данные · только исследование"
+                    KwpVehicleRouteReference.SourceLevel.SECONDARY_UNCONFIRMED -> "Неподтверждённый вторичный источник · только исследование"
+                },style=MaterialTheme.typography.bodySmall)
+                val lines=KwpVehicleRouteReference.linesForYear(edition,year.toIntOrNull() ?: 0)
+                if(lines.isEmpty()) Text("K-Line в данном варианте не подтверждена.")
+                for(line in lines){
                     Card(Modifier.fillMaxWidth()){
                         Column(Modifier.padding(10.dp),verticalArrangement=Arrangement.spacedBy(3.dp)){
                             Text("Контакт "+line.pin+" · "+line.name,fontWeight=FontWeight.Bold)
                             line.wire?.let{Text("Провод: "+it)}
                             line.endpoint?.let{Text("По схеме: "+it)}
                         }
+                    }
+                }
+                if(edition.buses.isNotEmpty()){
+                    Text("Другие диагностические шины",fontWeight=FontWeight.Bold)
+                    for(bus in edition.buses){
+                        Text(bus.kind.name+" · "+bus.pinA+"/"+bus.pinB+" · "+bus.label+
+                            (bus.bitrateKbps?.let{" · "+it+" кбит/с"} ?: ""))
                     }
                 }
                 Text(edition.excluded,style=MaterialTheme.typography.bodySmall)
