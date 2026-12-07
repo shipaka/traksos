@@ -7,7 +7,7 @@ class MiniAllModelsCoverageTest {
     @Test fun registryPreservesEverySourceRowAndOriginalSelections(){
         assertEquals(1213,MiniTruckRegistry.observed.sumOf{it.families.size})
         assertEquals(111,MiniTruckRegistry.observed.size)
-        assertEquals(1400,TruckCatalog.candidates.sumOf{it.families.size})
+        assertEquals(1436,TruckCatalog.candidates.sumOf{it.families.size})
         assertEquals(120,TruckCatalog.candidates.size)
         TruckCatalog.curatedCandidates.forEach{old->
             val actual=TruckCatalog.candidates.single{it.maker==old.maker}
@@ -31,11 +31,17 @@ class MiniAllModelsCoverageTest {
         assertTrue(MiniModelCoverageIndex.forTruck("DAF","XF 105").scopedCodeObservations>0)
         assertEquals(0,MiniModelCoverageIndex.forTruck("DAF","XF").scopedCodeObservations)
         assertTrue(MiniModelCoverageIndex.forTruck("Mercedes-Benz","Axor").scopedManualCodes>0)
+        listOf("Actros 1","Actros 2","Actros 3","Actros 4","Axor 1","Axor 2","Atego 1","Atego 2","Arocs","Antos").forEach { model ->
+            assertTrue(model, MiniModelCoverageIndex.forTruck("Mercedes-Benz",model).scopedManualCodes>0)
+        }
+        listOf("Actros 5","Actros L","Atego 3","eActros","eEconic").forEach { model ->
+            assertEquals(model,0,MiniModelCoverageIndex.forTruck("Mercedes-Benz",model).scopedManualCodes)
+        }
         assertTrue(MiniModelCoverageIndex.forTruck("DAF","CF65").scopedManualCodes>0)
         assertEquals(0,MiniModelCoverageIndex.forTruck("DAF","CF").scopedManualCodes)
         assertTrue(MiniModelCoverageIndex.forTruck("Volvo","VN").scopedManualCodes>0)
         assertTrue(MiniModelCoverageIndex.forTruck("International","Prostar").scopedManualCodes>0)
-        assertEquals(178,MiniModelCoverageIndex.allTrucks().count{it.hasLinkedEvidence})
+        assertEquals(192,MiniModelCoverageIndex.allTrucks().count{it.hasLinkedEvidence})
         assertTrue(MiniModelCoverageIndex.allTrucks().none{it.liveVerified})
     }
     @Test fun trailerModelsDoNotEstablishEcuSupport(){

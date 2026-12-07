@@ -13,6 +13,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 
 // Every entry point keeps its exact scope, materials, image and downloaded key.
@@ -34,9 +35,8 @@ internal fun MiniExpandedFaultCard(help:MiniFaultHelp,contextLine:String?=null,
             }
             MiniFaultStateLabel(help.status)
             if(contextLine!=null)Text(contextLine,style=MaterialTheme.typography.bodySmall)
-            Text(help.meaning,style=MaterialTheme.typography.bodyMedium)
-            HorizontalDivider(color=MaterialTheme.colorScheme.outlineVariant)
-            Text("Расшифровка и рекомендации",color=MaterialTheme.colorScheme.primary,
+            Text(help.meaning,style=MaterialTheme.typography.bodyMedium,maxLines=2,overflow=TextOverflow.Ellipsis)
+            Text("Подробнее: проверки и рекомендации",color=MaterialTheme.colorScheme.primary,
                 style=MaterialTheme.typography.labelMedium,fontWeight=FontWeight.SemiBold)
         }
     }
@@ -45,13 +45,7 @@ internal fun MiniExpandedFaultCard(help:MiniFaultHelp,contextLine:String?=null,
             properties=androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth=false,decorFitsSystemWindows=false)){
             Surface(Modifier.fillMaxSize(),color=MaterialTheme.colorScheme.background){
                 Column(Modifier.fillMaxSize().miniDialogSafeArea()){
-                    Row(Modifier.fillMaxWidth().padding(horizontal=12.dp,vertical=4.dp),
-                        verticalAlignment=Alignment.CenterVertically){
-                        TextButton(onClick={expanded=false},modifier=Modifier.heightIn(min=48.dp)){Text("‹ Назад")}
-                        Text("Неисправность",modifier=Modifier.weight(1f).padding(start=8.dp),
-                            style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.SemiBold)
-                    }
-                    HorizontalDivider()
+                    MiniDialogHeader("Неисправность",{expanded=false})
                     Column(Modifier.weight(1f).fillMaxWidth().miniScreenEnter()
                         .verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(16.dp),
                         verticalArrangement=Arrangement.spacedBy(14.dp)){
@@ -121,13 +115,7 @@ internal fun MiniImportedFaultCards(cards:List<MiniFaultHelp>,details:List<Strin
         cards.drop(page*12).take(12).forEachIndexed{i,help->
             key(page*12+i,help.code){MiniExpandedFaultCard(help)}
         }
-        if(cards.size>12){
-            Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)){
-                OutlinedButton(onClick={page--},enabled=page>0,modifier=Modifier.weight(1f)){Text("Назад")}
-                OutlinedButton(onClick={page++},enabled=(page+1)*12<cards.size,modifier=Modifier.weight(1f)){Text("Далее")}
-            }
-            Text("Страница "+(page+1)+" / "+((cards.size+11)/12))
-        }
+        MiniReferencePager(page,cards.size){page=it}
     }else{
         Text("Отдельные карточки для этого формата пока не сформированы. Доступен исходный результат разбора.")
     }

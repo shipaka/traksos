@@ -1,0 +1,3 @@
+# CAN file acceptance — 2026-12-06
+
+Reconcile the strict file acceptance behavior from legacy #385, without restoring its duplicate ASCII parser or outdated history dialog. Add an opt-in validator to the existing bounded UTF-8 picker while retaining its original signature. CAN file validation uses the current shared normalized/candump parser off the UI thread, before replacing the previous input. Unsupported or malformed input leaves previous evidence unchanged. Existing cancellation on protocol/edit/decode changes is preserved. Valid traffic without DTC observations remains importable and is not interpreted as a clean vehicle. Three regression tests added. CI and physical file-picker verification pending. No new ECU communication.

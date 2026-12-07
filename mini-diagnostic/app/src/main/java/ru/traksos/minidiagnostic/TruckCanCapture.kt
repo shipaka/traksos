@@ -13,6 +13,8 @@ internal object TruckCanCapture {
     private val timestampPattern=Regex("[0-9]{1,15}")
     private val idPattern=Regex("[0-9A-Fa-f]{8}")
     private val bytePattern=Regex("[0-9A-Fa-f]{2}")
+    // Import validation checks framing, not whether the recording proves a diagnosis.
+    fun acceptsFile(input:String):Boolean = parse(input) is Parsed.Valid
     fun parse(input:String):Parsed {
         if(input.length>TruckOfflineReview.MAX_INPUT)return Parsed.Invalid("Слишком длинная запись CAN")
         if(input.lineSequence().firstOrNull{it.isNotBlank()}?.trimStart()?.startsWith("(")==true){

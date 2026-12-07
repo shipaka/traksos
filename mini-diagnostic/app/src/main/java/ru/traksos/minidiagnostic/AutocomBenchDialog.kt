@@ -154,10 +154,24 @@ fun AutocomBenchDialog(onClose: () -> Unit) {
                         Text("Ответов состояния адаптера: "+(summary.counts[AutocomWireKind.ADAPTER_STATUS]?:0))
                         Text("Ответов параметров: "+(summary.counts[AutocomWireKind.PARAMETER_REPLY]?:0))
                         Text("Сообщений ошибок адаптера: "+(summary.counts[AutocomWireKind.ADAPTER_ERROR]?:0))
+                        val psaAcks=CdpPsaAcknowledgementEvidence.review(capture)
+                        if(psaAcks.isNotEmpty()){
+                            Text("Сравнение с опубликованным USB-профилем PSA")
+                            psaAcks.forEach{(kind,count)->Text(kind.label+" · "+count)}
+                            Text("Совпадение отдельного ответа не подтверждает маршрут, прошивку или завершение сеанса. Другие ревизии могут отвечать иначе.")
+                        }
                         for(c in summary.canConfigurations) {
                             Text("Наблюдаемая настройка: "+(if(c.extendedCandidate) "29 бит" else "11 бит")+
                                 " / "+c.bitrateKbps+" кбит/с")
                             if(c.publishedObdExample) Text("Известный пример OBD, не подтверждение J1939.")
+                        }
+                        if(summary.contextualFindings.isNotEmpty()){
+                            Text("Разбор запросов и ответов")
+                            summary.contextualFindings.groupingBy{it.meaning}.eachCount().forEach{(meaning,count)->
+                                Text(meaning.label+" · "+count)
+                            }
+                            summary.contextualFindings.map{it.detail}.filter{it.isNotBlank()}.distinct().take(12).forEach{Text(it)}
+                            Text("Соседние кадры — только кандидаты связи запроса с ответом. Показания ЭБУ и отсутствие ошибок не подтверждены.")
                         }
                         Text("Настройки только распознаны в записи, не отправлены.")
                     }

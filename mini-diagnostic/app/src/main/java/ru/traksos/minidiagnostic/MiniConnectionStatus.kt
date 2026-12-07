@@ -144,7 +144,7 @@ internal fun MiniConnectionBanner(ui:MiniConnectionUi,onDetails:(()->Unit)?=null
                         Text(labels.adapter,color=MaterialTheme.colorScheme.onSurfaceVariant,style=MaterialTheme.typography.labelSmall)
                     }
                     if(showIcons)Text("· · ·",color=ecuColor,style=MaterialTheme.typography.labelMedium)
-                    Canvas(Modifier.size(20.dp)){
+                    if(showIcons)Canvas(Modifier.size(20.dp)){
                         val w=size.width;val h=size.height;val sw=1.5.dp.toPx()
                         drawRect(ecuColor,Offset(w*.22f,h*.22f),Size(w*.56f,h*.56f),style=Stroke(sw))
                         for(v in listOf(.34f,.5f,.66f)){

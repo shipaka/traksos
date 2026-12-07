@@ -211,12 +211,12 @@ export class MiniPg {
   }
 
   /** Транзакция — на отдельном соединении, как в пуле pg, чтобы остальные запросы не ждали её */
-  async transaction<T>(fn: (q: (sql: string, params?: unknown[]) => Promise<any[]>) => Promise<T>): Promise<T> {
+  async transaction<T>(fn: (q: (sql: string, params?: unknown[]) => Promise<any[]>, exec: (sql: string) => Promise<void>) => Promise<T>): Promise<T> {
     const c = await MiniPg.connect(this.url);
     try {
       await c.rawQuery('begin');
       try {
-        const r = await fn(c.rawQuery);
+        const r = await fn(c.rawQuery, sql => c.exec(sql));
         await c.rawQuery('commit');
         return r;
       } catch (e) {
