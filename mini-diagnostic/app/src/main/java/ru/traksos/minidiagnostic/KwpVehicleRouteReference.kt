@@ -42,7 +42,18 @@ internal object KwpVehicleRouteReference {
             "1/16 — питание; 4/5 — масса; 6/14 — CAN; 7/9 не назначены.",DAF)
     )
     val makes = (editions.map{it.make}+listOf("Scania","Volvo","Renault","КамАЗ","МАЗ","Другие")).distinct()
-    fun models(make:String):List<String> = editions.filter{it.make==make}.flatMap{it.models}.distinct()
+    private val knownModels = mapOf(
+        "Mercedes-Benz" to listOf("Actros MP1","Actros MP2","Actros MP3","Actros MP4","Actros MP5","Axor","Atego"),
+        "Iveco" to listOf("Eurocargo Tector","Eurocargo MY2008","Stralis","Trakker","S-Way"),
+        "DAF" to listOf("LF","CF65","CF75","CF85","XF","XF95","XF105","XF106"),
+        "Scania" to listOf("4 series","P","G","R","S"),
+        "Volvo" to listOf("FH","FM","FL","FE"),
+        "Renault" to listOf("Magnum","Premium","Midlum","T","C","K"),
+        "КамАЗ" to listOf("5490","54901","Классический"),
+        "МАЗ" to listOf("5440","6430","5340","6312")
+    )
+    fun models(make:String):List<String> =
+        (knownModels[make].orEmpty()+editions.filter{it.make==make}.flatMap{it.models}).distinct()
     // Year is mandatory for the operator workflow, but cannot prove fitment.
     // Unknown or unsupported model returns no candidates; no fallback to another make.
     fun candidates(make:String,model:String,year:Int?):List<Edition> =
