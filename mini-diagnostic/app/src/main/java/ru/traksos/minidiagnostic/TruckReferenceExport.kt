@@ -60,6 +60,7 @@ object TruckReferenceExport {
                 BulletinFamily.MB_LEGACY_NR,
                 BulletinFamily.MB_LEGACY_MR, BulletinFamily.MB_LEGACY_FR,
                 BulletinFamily.MB_LEGACY_PSM, BulletinFamily.MB_LEGACY_BS -> "manufacturer_display_code"
+                BulletinFamily.FUSO_4P10_2011_DISPLAY,
                 BulletinFamily.MAN_FFR_DISPLAY_TYPE -> "manufacturer_display_code"
                 BulletinFamily.WABCO_ABS_C_TP94157_NA,
                 BulletinFamily.IVECO_EDC_BLINK_MS62_REFERENCE -> "blink"
