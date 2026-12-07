@@ -26,8 +26,30 @@ class KwpVehicleRouteReferenceTest {
         check(e.lines.first{it.pin==12}.name.startsWith("Иммобилайзер"))
         check(r.editions.all{r.liveProfilesForReference(it.id).isEmpty()})
     }
+    @Test fun kamazAbsPinOneOnlyAfter2020(){
+        val e=r.editions.single{it.id=="kamaz-j1962-sm"}
+        check(r.linesForYear(e,2020).map{it.pin}==listOf(7,9))
+        check(r.linesForYear(e,2021).map{it.pin}==listOf(7,9,1))
+        check(e.buses.map{it.pinA to it.pinB}==listOf("6" to "14","12" to "13"))
+    }
+    @Test fun mazAbsVariantsAndConnectorTypesRemainDistinct(){
+        val e=r.editions.single{it.id=="maz-j1962-sm"}
+        check(e.lines.single{it.pin==3}.name=="WABCO ABS")
+        check(e.lines.single{it.pin==9}.name.contains("Knorr"))
+        val round=r.editions.single{it.id=="maz-206-benz14"}
+        check(round.lines.map{it.pin}==listOf(5,14) && round.buses.isEmpty())
+        val iso=r.editions.single{it.id=="maz-iso16-knorr"}
+        check(iso.lines.single().pin==8)
+    }
+    @Test fun volvoSamePinsDifferentProtocolsCannotAuthorizeLive(){
+        val e=r.candidates("Volvo","FH12",2003)
+        check(e.size==2 && e.all{it.lines.isEmpty()})
+        check(e.map{it.buses.single().kind}.toSet()==setOf(KwpVehicleRouteReference.BusKind.CAN,KwpVehicleRouteReference.BusKind.J1708))
+        check(e.all{it.level==KwpVehicleRouteReference.SourceLevel.SECONDARY_CONFLICTING})
+        check(e.all{r.liveProfilesForReference(it.id).isEmpty()})
+    }
     @Test fun referenceCountsAndDistinctPins(){
-        check(r.editions.size==6 && r.editions.sumOf{it.lines.size}==22)
+        check(r.editions.size==16 && r.editions.sumOf{it.lines.size}==33 && r.editions.sumOf{it.buses.size}==12)
         check(r.editions.all{it.lines.map{l->l.pin}.distinct().size==it.lines.size})
     }
 }
