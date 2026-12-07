@@ -113,6 +113,9 @@ internal fun MazCandidateLookupContent(maker: String, family: String, system: Tr
     val data = remember(context) {
         runCatching { context.assets.open("maz-candidate-lookup.tsv").bufferedReader().use { MazCandidateLookup.parse(it.readText()) } }.getOrNull()
     }
+    val repairReference = remember(context) {
+        runCatching { context.assets.open("maz-repair-reference.tsv").bufferedReader().use { MazRepairReference.parse(it.readText()) } }.getOrNull()
+    }
     var expanded by remember(maker, family, system) { mutableStateOf(false) }
     val tables = MazCandidateLookup.tablesFor(maker, family, system.name)
     val ecus = data?.ecus.orEmpty().filter { it.system == system.name }
@@ -139,6 +142,15 @@ internal fun MazCandidateLookupContent(maker: String, family: String, system: Tr
         if(showConfigs) {
             Text("Сведения о вариантах, не определение установленного ЭБУ.")
             configs.forEach { Text(it.model + " · " + it.description, style=MaterialTheme.typography.bodySmall) }
+        }
+    }
+    val exactWiring = repairReference?.wiringForExactModel(maker, family).orEmpty()
+    if (exactWiring.isNotEmpty()) {
+        var showWiring by remember(maker, family, system) { mutableStateOf(false) }
+        TextButton(onClick = { showWiring = !showWiring }) { Text("Указатель схем (" + exactWiring.size + ")") }
+        if (showWiring) {
+            Text("Индекс документов; схемы и распиновки не проверены.", style = MaterialTheme.typography.bodySmall)
+            exactWiring.forEach { Text(it, style = MaterialTheme.typography.bodySmall) }
         }
     }
     var chosen by remember(maker, family, system) { mutableStateOf<MazCandidateTable?>(null) }
@@ -176,6 +188,14 @@ internal fun MazCandidateLookupContent(maker: String, family: String, system: Tr
         if (hit == null) Text("Нет точного совпадения в выбранной таблице.")
         else {
             Text(if(hit.isFault) "Справочная расшифровка: " + hit.description else "Справочный статус: " + hit.description)
+            if (hit.isFault) {
+                val recommendations = repairReference?.forFault(hit).orEmpty()
+                if (recommendations.isNotEmpty()) {
+                    Text("Рекомендации по проверке (предварительные)")
+                    recommendations.forEach { Text(it, style = MaterialTheme.typography.bodySmall) }
+                    Text("Нормативы и распиновки сверяйте по артикулу и заводской документации.", style = MaterialTheme.typography.bodySmall)
+                }
+            }
             Text("Не является подтверждением исправности или неисправности машины. Форматы кодов не преобразуются.",style=MaterialTheme.typography.bodySmall)
         }
     }
