@@ -21,6 +21,9 @@ internal object KwpVehicleRouteReference {
     const val RENAULT="https://pinoutguide.com/CarElectronics/Renault_Magnum_Midlum_Pre_pinout.shtml"
     const val VOLVO="https://pinoutguide.com/CarElectronics/Volvo_truck_8_pole_diagno_pinout.shtml"
     const val SCANIA="https://pinoutguide.com/CarElectronics/Scania_D-94_R-94_R-114_R_pinout.shtml"
+    const val TRAKKER="https://s7609befdab33e790.jimcontent.com/download/version/1631823452/module/7046723913/name/Iveco%20EURO%20TRAKKER%20-%20REPAIR%20MANUAL%20-%20ELECTRICAL.pdf"
+    const val FOTON="https://online.flipbuilder.com/smqd/cyky/files/basic-html/page458.html"
+    const val MB_TRAINING="https://es.scribd.com/document/1076089590/T0244f-Instructor"
     val editions=listOf(
         Edition("mb-mp2-x13","Mercedes-Benz",listOf("Actros MP2"),"X13 · 16 контактов",2002,
             "Учебное руководство MP2 от 14.11.2002, стр. 40. Не переносить на MP3 без схемы.",
@@ -97,9 +100,32 @@ internal object KwpVehicleRouteReference {
         Edition("scania-4-16-secondary","Scania",listOf("D-94","R-94","R-114","R-124","R-164"),"16-pin · исследовательский вариант",2018,
             "Вторичный справочник перечисляет только эти модели, без годов, отзывов и подтверждённой схемы. Напряжение питания требует отдельной сверки. Не применять к P/R/T или всем 4-series.",
             listOf(Line(8,"K-Line, блок не уточнён")),"Назначение остальных контактов и напряжение не подтверждены для конкретной машины.",
-            SCANIA,level=SourceLevel.SECONDARY_UNCONFIRMED)
+            SCANIA,level=SourceLevel.SECONDARY_UNCONFIRMED),
+        Edition("iveco-trakker-72021","Iveco",listOf("Trakker"),"72021 · круглый 30-pin",2006,
+            "Trakker Euro 4/5, Print 603.93.641, стр. 77, рис. 106. Не переносить на Eurocargo Tector: назначения 12/14/16 отличаются.",
+            listOf(Line(2,"EDC","2298"),Line(4,"ABS/EBS и ECAS","2299"),
+                Line(6,"Intarder / EM","2293"),Line(8,"Кузовной контроллер / двери","2295"),
+                Line(10,"Отопитель / климат","2296"),Line(12,"VCM","2292"),
+                Line(14,"Панель приборов / тахограф","2994"),Line(16,"SCR","2257"),
+                Line(18,"Eurotronic / Allison","2297")),
+            "11 — клемма 15; 20 — программирование ретардера; 25 — пуск; 26/29 — сигнальная масса; 28 — скорость; 30 — плюс. Не использовать неуказанные контакты.",
+            TRAKKER+"#page=77",listOf(Bus(BusKind.CAN,"21","22","VDB · белый/белый, зелёный/жёлтый"))),
+        Edition("iveco-trakker-obd-blue","Iveco",listOf("Trakker"),"Синий OBD · 16-pin",2006,
+            "Trakker Euro 4/5, Print 603.93.641, стр. 78, рис. 107. Отдельная колодка CAN ECB, не VDB.",
+            emptyList(),"4 — масса; 5 — сигнальная масса; 16 — плюс АКБ; 7 и прочие не назначены в таблице.",
+            TRAKKER+"#page=78",listOf(Bus(BusKind.CAN,"6","14","ECB · белый/зелёный"))),
+        Edition("foton-est-m-b018","Foton",listOf("Auman EST-M"),"B018 · 16-pin",2026,
+            "Руководство Auman EST-M, DI-404. Год издания не установлен; 2026 — дата исследования. EL-227 противоречит DI-404 по полярности контакта 6. Сверить схему и жгут конкретной машины.",
+            listOf(Line(7,"K-Line","белый","B061:20 — кузовной контроллер (DI-347)"),Line(9,"Приборная панель")),
+            "4 — масса питания; 5 — сигнальная масса; 16 — плюс АКБ. F21 (10 A) в блоке панели по DI-120, питание через F/L5 по EL-227. При отключённом приборе и по процедуре изготовителя проверить питание и массу.",
+            FOTON,listOf(Bus(BusKind.CAN,"6","14","DI-404: H/L; EL-227: контакт 6 назван L, противоречие")),SourceLevel.SECONDARY_CONFLICTING),
+        Edition("mb-ateGo-axor2-eobd","Mercedes-Benz",listOf("Atego 2","Axor 2"),"X13 · 16-pin EOBD",2011,
+            "Учебный документ T0244f, NEBN-ME263, раздел X13. Указаны Atego2/Axor2 и Actros2; точный год машины не установлен. Испанский текст дважды обозначает CAN High; полярность сверить по оригиналу.",
+            listOf(Line(7,"Диагностическая K-Line")),
+            "4/5 — масса; 8 — клемма 15; 16 — клемма 30; 9 — MR; 10/15 — опциональные AGS2/Allison только Atego2; 12/13 — производственные сигналы.",
+            MB_TRAINING,listOf(Bus(BusKind.CAN,"6","14","EOBD к Z3 · полярность текста неоднозначна")),SourceLevel.SECONDARY_CONFLICTING)
     )
-    val makes = (editions.map{it.make}+listOf("Scania","Volvo","Renault","КамАЗ","МАЗ","Другие")).distinct()
+    val makes = (editions.map{it.make}+listOf("Scania","Volvo","Renault","КамАЗ","МАЗ","SHACMAN","HOWO","FAW","Другие")).distinct()
     private val knownModels = mapOf(
         "Mercedes-Benz" to listOf("Actros MP1","Actros MP2","Actros MP3","Actros MP4","Actros MP5","Axor","Atego"),
         "Iveco" to listOf("Eurocargo Tector","Eurocargo MY2008","Stralis","Trakker","S-Way"),
@@ -107,6 +133,10 @@ internal object KwpVehicleRouteReference {
         "Scania" to listOf("4 series","P","G","R","S"),
         "Volvo" to listOf("FH","FM","FL","FE"),
         "Renault" to listOf("Magnum","Premium","Midlum","T","C","K"),
+        "SHACMAN" to listOf("F2000","F3000","X3000","X5000","X6000"),
+        "HOWO" to listOf("A7","T5G","T7H","TX"),
+        "FAW" to listOf("J5","J6","J7"),
+        "Foton" to listOf("Auman EST","Auman EST-M","Auman GTL"),
         "КамАЗ" to listOf("5490","54901","Классический"),
         "МАЗ" to listOf("5440","6430","5340","6312")
     )
