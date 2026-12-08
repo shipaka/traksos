@@ -105,14 +105,11 @@ private fun MiniApp() {
     val prefs = remember { context.getSharedPreferences("mini_demo_history", 0) }
     var history by remember { mutableStateOf(emptyList<DemoReport>()) }
     var legacyHistory by remember { mutableStateOf(emptyList<String>()) }
-    var currentReport by remember { mutableStateOf<DemoReport?>(null) }
     var openedReport by remember { mutableStateOf<DemoReport?>(null) }
     var openedLegacy by remember { mutableStateOf<String?>(null) }
-    var scan by remember { mutableIntStateOf(0) }
-    var scanning by remember { mutableStateOf(false) }
+    var scan by remember { mutableStateOf(MiniTrailerScan.idle<DemoReport>()) }
     var historyOpen by remember { mutableStateOf(false) }
     var historyPage by remember { mutableIntStateOf(0) }
-    var detail by remember { mutableIntStateOf(-1) }
     var bleProbeOpen by remember { mutableStateOf(false) }
     var connectionGuideOpen by remember { mutableStateOf(false) }
     var modulePickerOpen by remember { mutableStateOf(false) }
@@ -128,6 +125,12 @@ private fun MiniApp() {
         message = if (reply.code == ResultCode.OK) "" else "Команда отклонена: ${reply.code}"
     }
     fun off() { state = session.allOff(now()).state }
+    fun startScan() {
+        if (scan.running || !electrical.canRunDemo) return
+        off()
+        historyOpen = false
+        scan = scan.start()
+    }
     LaunchedEffect(Unit) {
         // Read local report index asynchronously. No artificial delay or network connection.
         val saved = withContext(Dispatchers.IO) {
@@ -148,18 +151,25 @@ private fun MiniApp() {
             delay(if(tab==0)40L else 250L)
         }
     }
-    LaunchedEffect(scanning,state.connected,electricalCase) {
-        if (scanning && !electrical.canRunDemo) { scanning=false; scan=0; detail=-1 }
-        else if (scanning) {
-            // Explicitly demo-only scan. Never submits CAN requests.
-            for (i in 1..20) { delay(90); scan = i * 5 }
-            val report=DemoReports.make(java.util.UUID.randomUUID().toString(),System.currentTimeMillis(),manualTargetId,electrical)
-            currentReport=report
-            history=(listOf(report)+history).take(50)
-            historyPage=0
-            prefs.edit().putString("reports_v2",DemoReportCodec.encode(history)).apply()
-            scanning = false
+    LaunchedEffect(scan.generation,scan.running,state.connected,electricalCase) {
+        if (!scan.running) return@LaunchedEffect
+        if (!electrical.canRunDemo) {
+            scan = scan.cancel()
+            return@LaunchedEffect
         }
+        // Explicitly demo-only scan. Never submits CAN requests.
+        val token = scan.generation
+        for (i in 1..20) {
+            delay(90)
+            if (!scan.accepts(token)) return@LaunchedEffect
+            scan = scan.advance(token, i * 5)
+        }
+        if (!scan.accepts(token)) return@LaunchedEffect
+        val report=DemoReports.make(java.util.UUID.randomUUID().toString(),System.currentTimeMillis(),manualTargetId,electrical)
+        history=(listOf(report)+history).take(50)
+        historyPage=0
+        prefs.edit().putString("reports_v2",DemoReportCodec.encode(history)).apply()
+        scan = scan.finish(token,report)
     }
     if (!ready) {
         Box(Modifier.fillMaxSize(),contentAlignment=Alignment.Center){
@@ -185,7 +195,13 @@ private fun MiniApp() {
     if (bleProbeOpen) BenchBleDialog { bleProbeOpen = false }
     if (connectionGuideOpen) DiagnosticGuideDialog(manualTargetId) { connectionGuideOpen = false }
     if (modulePickerOpen) ModulePickerDialog(manualTargetId,
-        onSelect={ manualTargetId=it; modulePickerOpen=false; scan=0; detail=-1 },
+        onSelect={
+            if (manualTargetId != it) {
+                manualTargetId=it
+                scan=scan.reset()
+            }
+            modulePickerOpen=false
+        },
         onClose={ modulePickerOpen=false })
     // The host AutocomHome already applies the system safe drawing insets.
     Column(Modifier.fillMaxSize()) {
@@ -193,7 +209,7 @@ private fun MiniApp() {
             verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Brand(if (tab == 0) "Проверка освещения" else "Диагностика прицепа")
             Row(Modifier.fillMaxWidth().border(1.dp, if(state.connected) Green else Line, RoundedCornerShape(10.dp))
-                .clickable { off(); scanning = false; if (scan < 100) scan = 0; bleProbeOpen = true }
+                .clickable { off(); scan = scan.cancel(); bleProbeOpen = true }
                 .heightIn(min=48.dp).padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(if (state.connected) "● Виртуальный адаптер" else "○ Демо отключено",
                     color = if(state.connected) Green else Muted, modifier = Modifier.weight(1f), fontSize = 13.sp)
@@ -246,70 +262,87 @@ private fun MiniApp() {
                 ElectricalStatusPanel(electrical,electricalCase,electricalExpanded,
                     onExpand={ electricalExpanded=!electricalExpanded },
                     onScenario={ next ->
-                        scanning=false; scan=0; detail=-1; electricalCase=next
+                        if (next != electricalCase) {
+                            scan=scan.reset()
+                            electricalCase=next
+                        }
                     })
-                OutlinedCard(Modifier.fillMaxWidth()){
-                    Row(Modifier.fillMaxWidth().heightIn(min=64.dp).padding(12.dp),
-                        horizontalArrangement=Arrangement.spacedBy(12.dp),verticalAlignment=Alignment.CenterVertically){
-                        MiniTileScene("TRAILER",Modifier.size(64.dp))
-                        Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)){
-                            Text("ABS / EBS",style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.Bold)
-                            Text(when{
-                                scanning -> "ДЕМО · поиск блока"
-                                scan==100 && currentReport!=null -> "ДЕМО · отчёт готов"
-                                else -> "ДЕМО · готов к запуску"
-                            },style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.primary)
+                Card(modifier = Modifier.fillMaxWidth(),colors = CardDefaults.cardColors(containerColor = Panel)) {
+                    Column(Modifier.fillMaxWidth().padding(14.dp),verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Row(horizontalArrangement=Arrangement.spacedBy(12.dp),verticalAlignment=Alignment.CenterVertically){
+                            MiniTileScene("TRAILER",Modifier.size(56.dp))
+                            Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)){
+                                Text("ABS / EBS",style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
+                                Text(when{
+                                    scan.running -> "ДЕМО · поиск блока"
+                                    scan.report!=null -> "ДЕМО · отчёт готов"
+                                    !electrical.canRunDemo -> "ДЕМО · нет связи"
+                                    else -> "Демонстрационная диагностика"
+                                },style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.primary)
+                            }
                         }
-                    }
-                }
-                Card(colors = CardDefaults.cardColors(containerColor = Panel)) {
-                    Column(Modifier.padding(14.dp),verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                        Text("Диагностика системы тормозов",fontSize = 18.sp,fontWeight = FontWeight.Bold)
-                        Text("Демонстрационный режим",color = Orange,fontSize = 12.sp)
                         val chosen = manualTargetId?.let(CoverageRoadmap::byId)
-                        Button(onClick={
-                            off(); manualTargetId=null; scan=0; detail=-1; scanning=true
-                        },enabled=!scanning && electrical.canRunDemo,modifier=Modifier.fillMaxWidth().heightIn(min=52.dp)) {
-                            Text("Автопоиск",fontWeight=FontWeight.Bold)
+                        Surface(color=MaterialTheme.colorScheme.surfaceVariant,shape=MaterialTheme.shapes.medium,modifier=Modifier.fillMaxWidth()){
+                            Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(4.dp)){
+                                Text("Режим поиска",style=MaterialTheme.typography.labelMedium,color=Muted)
+                                Text(if(chosen!=null) chosen.maker+" · "+chosen.model else "Автоматический поиск",
+                                    style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.Bold)
+                                Text(if(chosen!=null) "Блок выбран вручную" else "Симулятор подберёт пример блока",
+                                    style=MaterialTheme.typography.bodySmall,color=Muted)
+                            }
                         }
-                        OutlinedButton(onClick={
-                            off(); scanning=false; scan=0; detail=-1; modulePickerOpen=true
-                        },enabled=!scanning,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)) {
-                            Text("Ручной поиск")
-                        }
-                        if(chosen!=null) {
-                            Text(chosen.maker+" · "+chosen.model,fontWeight=FontWeight.Bold)
-                            Text("Выбрано вручную · ДЕМО",color=Muted,fontSize=11.sp)
-                        }
-                        if(scanning) {
-                            Text(when { scan < 25 -> "Подключение симулятора"; scan < 60 -> "Идентификация (демо)"; else -> "Чтение примеров ошибок" })
-                            val progress by animateFloatAsState(scan / 100f,tween(140),label="scan-progress")
+                        if(scan.running) {
+                            Text(when { scan.progress < 25 -> "Подключение симулятора"; scan.progress < 60 -> "Идентификация (демо)"; else -> "Чтение примеров ошибок" },
+                                style=MaterialTheme.typography.bodyMedium)
+                            val progress by animateFloatAsState(scan.progress / 100f,tween(140),label="scan-progress")
                             LinearProgressIndicator(progress = { progress },modifier = Modifier.fillMaxWidth(),color = Orange)
-                            Text("$scan% · демонстрационный прогресс",color = Muted,fontSize = 12.sp)
-                            OutlinedButton(onClick = { scanning = false; scan = 0 }) { Text("Отменить") }
+                            Text("${scan.progress}% · демонстрационный прогресс",color = Muted,style=MaterialTheme.typography.labelMedium)
+                            OutlinedButton(onClick = { scan = scan.cancel() },modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)) { Text("Отменить") }
                         } else {
-                            androidx.compose.animation.AnimatedVisibility(visible=scan==100 && currentReport!=null) {
-                                Column(verticalArrangement=Arrangement.spacedBy(9.dp)) { currentReport?.let { ReportContent(it) } }
+                            val completed=scan.report
+                            if(completed!=null) {
+                                Surface(color=Graphite,shape=MaterialTheme.shapes.medium,modifier=Modifier.fillMaxWidth()){
+                                    Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(6.dp)){
+                                        Text("Результат симуляции",style=MaterialTheme.typography.labelMedium,color=Orange)
+                                        Text(completed.maker+" · "+completed.model,style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.Bold)
+                                        Text("Кодов: "+completed.faults.size+" · Активных: "+completed.faults.count{it.active},
+                                            style=MaterialTheme.typography.bodyMedium)
+                                        Text("Не является результатом проверки реального прицепа.",style=MaterialTheme.typography.bodySmall,color=Muted)
+                                    }
+                                }
+                                Button(onClick={openedReport=completed},modifier=Modifier.fillMaxWidth().heightIn(min=52.dp)) {
+                                    Text("Открыть отчёт",fontWeight=FontWeight.Bold)
+                                }
+                                OutlinedButton(onClick={startScan()},enabled=electrical.canRunDemo,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)) {
+                                    Text("Повторить демо")
+                                }
+                            } else {
+                                Button(onClick={startScan()},enabled=electrical.canRunDemo,modifier=Modifier.fillMaxWidth().heightIn(min=52.dp)) {
+                                    Text(if(chosen==null) "Автопоиск" else "Начать демо-диагностику",fontWeight=FontWeight.Bold)
+                                }
                             }
-                            if(chosen!=null || scan==100) Button(onClick = { scan = 0; detail = -1; scanning = true },enabled=electrical.canRunDemo,
-                                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
-                                Text(if(scan == 100) "Повторить демо" else "Начать демо-диагностику",fontWeight = FontWeight.Bold)
+                            OutlinedButton(onClick={modulePickerOpen=true},modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)) {
+                                Text(if(chosen==null) "Выбрать блок вручную" else "Сменить блок")
                             }
-                            if(scan==100) Text("Очистка ошибок недоступна: это демонстрационный отчёт.",
-                                style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
+                            if(chosen!=null) {
+                                TextButton(onClick={manualTargetId=null;scan=scan.reset()},modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){
+                                    Text("Вернуться к автопоиску")
+                                }
+                            }
+                            if(!electrical.canRunDemo) Text("Запуск недоступен. Проверьте демонстрационный сценарий связи выше.",
+                                style=MaterialTheme.typography.bodySmall,color=Red)
                         }
                     }
                 }
                 OutlinedButton(onClick = {
                     off()
-                    scanning = false
-                    if (scan < 100) scan = 0
+                    scan = scan.cancel()
                     connectionGuideOpen = true
                 },modifier = Modifier.fillMaxWidth()) {
                     Text("Справка: как подключиться")
                 }
-                OutlinedButton(onClick = { historyOpen = !historyOpen },modifier = Modifier.fillMaxWidth()) {
-                    Text(if(historyOpen) "Скрыть историю" else "История диагностики")
+                OutlinedButton(onClick = { historyOpen = !historyOpen },enabled=!scan.running,modifier = Modifier.fillMaxWidth().heightIn(min=48.dp)) {
+                    Text(if(historyOpen) "Скрыть историю" else "История демо-диагностики")
                 }
                 if(historyOpen) {
                     if(history.isEmpty() && legacyHistory.isEmpty()) MiniEmptyState("Отчётов пока нет","Здесь появятся результаты демонстрационной диагностики прицепа.")

@@ -196,7 +196,15 @@ try {
     await page.locator('.trakbot-dock-panel').waitFor({state:'visible'});
     assert(!await page.locator('.trakbot-dock--editing').count(),
       width+'×'+height+': reopened bot retained stale keyboard-editing state');
-    await page.locator('.trakbot-dock-close').click();
+    const closeButton=page.locator('.trakbot-dock-close');
+    const closeGeometry=await closeButton.evaluate(el=>{
+      const box=el.getBoundingClientRect(),head=el.closest('.trakbot-dock-head').getBoundingClientRect();
+      const hit=document.elementFromPoint(box.left+box.width/2,box.top+box.height/2);
+      return {width:box.width,height:box.height,inside:box.left>=head.left-.5&&box.right<=head.right+.5&&box.top>=head.top-.5&&box.bottom<=head.bottom+.5,hit:hit===el||el.contains(hit)};
+    });
+    assert(closeGeometry.width>=44&&closeGeometry.height>=44&&closeGeometry.inside&&closeGeometry.hit,
+      width+'×'+height+': close touch target inaccessible '+JSON.stringify(closeGeometry));
+    await closeButton.click();
     assert(await page.locator('.trakbot-dock-panel').count()===0,
       width+'×'+height+': close blocked');
     assert(!errors.length, width+'×'+height+': runtime errors '+errors.join(' | '));

@@ -180,6 +180,7 @@ jobs:
           node e2e/public-service-routing.mjs
           node e2e/legacy-guest-deeplinks.mjs
           node e2e/api-session-race.mjs
+          node e2e/session-logout-reliability.mjs
           # Real React admin CSV import, partial-batch retry and account-change isolation (synthetic API only).
           node e2e/catalog-import-browser-20261124.mjs
           # Local, synthetic, real IndexedDB; two concurrent tabs must not roll back the index.
@@ -261,6 +262,8 @@ jobs:
           node e2e/hybrid-cabinet-switch-20261125.mjs
           node e2e/staff-security.mjs
           node e2e/cabinet-navigation-audit.mjs
+          node e2e/account-menu-pointer-20261125.mjs
+          node e2e/cabinet-menu-groups-current.mjs
           node e2e/admin-technical-overview-20261129.mjs
           node e2e/admin-navigation-ux.mjs
           node e2e/cabinet-visual-sweep.mjs
