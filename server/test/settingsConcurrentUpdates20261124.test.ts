@@ -179,3 +179,25 @@ test('settings: committed update is acknowledged despite unavailable post-commit
   assert.equal(audits.length,1);
  }finally{await t.close();}
 });
+
+
+test('nested consult and cancellation patches preserve siblings under the settings lock',{timeout:60000},async()=>{
+ const t=await setup();
+ try{
+  const admin=await t.login('+79990000001');
+  await Promise.all([
+   new SettingsService(t.db).set('pricing',{consult:{backHours:72}} as any,admin.id),
+   new SettingsService(t.db).set('pricing',{consult:{price:81000}} as any,admin.id),
+   new SettingsService(t.db).set('cancel',{scale:{accepted:0.3}} as any,admin.id),
+   new SettingsService(t.db).set('cancel',{scale:{arrived:0.9}} as any,admin.id),
+  ]);
+  const all=await new SettingsService(t.db).all();
+  assert.equal(all.pricing.consult.backHours,72);
+  assert.equal(all.pricing.consult.price,81000);
+  assert.equal(all.pricing.consult.backDiscount,20000);
+  assert.equal(all.cancel.scale.accepted,0.3);
+  assert.equal(all.cancel.scale.arrived,0.9);
+  assert.equal((await t.api('PUT','/api/admin/settings/dispatch',{ringSeconds:0},admin.token)).status,400);
+  assert.equal((await t.api('PUT','/api/admin/settings/legal',{email:'not-an-email'},admin.token)).status,400);
+ }finally{await t.close();}
+});

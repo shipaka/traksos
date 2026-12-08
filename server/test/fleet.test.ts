@@ -80,3 +80,15 @@ test('«всё через меня» и запреты: эвакуатор и з
   assert.equal(fs.settings.allow.repair, true);
   assert.equal((await t.api('GET', '/api/fleet', undefined, driver.token)).status, 400, 'парк видит только владелец');
 });
+
+
+test('independent fleet settings patches preserve other limits and accept kopecks',async()=>{
+ const account=await t.login('+79993334477');
+ await Promise.all([
+   t.api('PUT','/api/fleet',{perOrder:150050},account.token).then(ok),
+   t.api('PUT','/api/fleet',{perMonth:500000},account.token).then(ok),
+ ]);
+ const saved=ok(await t.api('GET','/api/fleet',undefined,account.token));
+ assert.equal(saved.settings.perOrder,150050);
+ assert.equal(saved.settings.perMonth,500000);
+});

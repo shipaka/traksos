@@ -40,7 +40,7 @@ const GROUPS: [string, Row[]][] = [
     ['cancel.scale', 'en_route_second_half', 'Отмена: почти на месте', 'share'],
     ['cancel.scale', 'arrived', 'Отмена: на месте', 'share'],
     ['dispatch', 'priorityFirst', 'Сначала звонить приоритетным', 'bool'],
-    ['dispatch', 'ringSeconds', 'Сколько секунд звонит заявка', 'num'],
+    ['dispatch', 'ringSeconds', 'Сколько секунд звонит заявка', 'num', 'Целое число секунд, не менее 1'],
     ['dispatch', 'auctionMinutes', 'Торги, минут', 'num'],
     ['dispatch', 'missedToOffline', 'Пропущенных вызовов до «не на линии»', 'num'],
   ]],
@@ -84,7 +84,7 @@ export function AdminSettings() {
   async function save(section:string,key:string,kind:Kind,input:any=val) {
     if(!admin||busy||!s.data)return;
     const startedAs=scope;
-    const result=parseAdminSetting(kind,input);
+    const result=parseAdminSetting(kind,input,section,key);
     if(!result.ok){setError(result.error);return;}
     const [top,sub]=section.split('.');
     if(sub&&(!s.data[top]||!s.data[top][sub]||
@@ -92,13 +92,13 @@ export function AdminSettings() {
       setError('Нет подтверждённого вложенного раздела настройки. Обновите параметры и попробуйте снова.');
       return;
     }
-    // Nested sub-objects (consult, cancel scale) are merged with a fresh copy
-    // of the displayed snapshot, so no unrelated fields are overwritten by
-    // an accidental undefined key in the editor.
-    const body=sub ? {[sub]:{...s.data[top]?.[sub],[key]:result.value}} :
-      {[key]:result.value};
-    if(['fees','payments','referral','cancel'].includes(top)&&
-      !window.confirm('Изменить действующий параметр площадки «'+key+'»? Изменение влияет на будущие действия.'))
+    // Send only the changed nested member. The server merges under its lock.
+    const body=sub ? {[sub]:{[key]:result.value}} : {[key]:result.value};
+    const row=GROUPS.flatMap(([,rows])=>rows).find(r=>r[0]===section&&r[1]===key);
+    const label=row?.[2]??key;
+    const consequence=key==='priorityFirst'?' Это изменит порядок поиска исполнителя для новых заявок.':' Изменение влияет на будущие действия.';
+    if(['fees','payments','referral','cancel','dispatch','pricing'].includes(top)&&
+      !window.confirm('«'+label+'»: '+show(path(s.data,section)?.[key],kind)+' → '+show(result.value,kind)+'.'+consequence))
       return;
     setError('');
     const updated=await run(()=>put(`/api/admin/settings/${top}`,body),
@@ -120,10 +120,10 @@ export function AdminSettings() {
       <span className="note">Выберите раздел. Остальные настройки останутся скрытыми. Новые условия применяются к новым заявкам.</span>
       {error&&<div className="banner warn" role="alert">{error}</div>}
       <button type="button" className="btn ghost small" disabled={busy}
-        onClick={()=>{setEdit(null);setVal(null);setError('');s.reload();}}>Сверить параметры с сервером</button>
+        onClick={()=>{if(edit&&!window.confirm('Сбросить несохранённое значение и перечитать настройки?'))return;setEdit(null);setVal(null);setError('');s.reload();}}>Сверить параметры с сервером</button>
       {GROUPS.map(([g, rows]) => (
         <div key={g} className="stack">
-          <button type="button" className="linkrow" aria-expanded={activeGroup === g} onClick={() => { setActiveGroup(activeGroup === g ? null : g); setEdit(null); }}>
+          <button type="button" className="linkrow" aria-expanded={activeGroup === g} onClick={() => { if(busy)return;if(edit&&!window.confirm('Закрыть раздел и сбросить несохранённое значение?'))return;setActiveGroup(activeGroup === g ? null : g); setEdit(null);setError(''); }}>
             <span><b>{g}</b><small>{rows.length} параметров</small></span><span aria-hidden="true">{activeGroup === g ? '−' : '›'}</span>
           </button>
           {activeGroup === g &&           <div className="rows">
@@ -135,13 +135,15 @@ export function AdminSettings() {
                   <button className="between" style={{ background: 'none', border: 0, color: 'inherit', padding: 0, font: 'inherit', textAlign: 'left' }}
                     onClick={() => {
                        if(busy)return;
+                       if(edit&&edit!==id&&!window.confirm('Сбросить несохранённое значение другого поля?'))return;
                        setError('');
                        if(kind==='bool'){
                          if(typeof cur!=='boolean'){setError('Переключатель недоступен: нет подтверждённого значения от сервера.');return;}
                          void save(section,key,kind,!cur);
                          return;
                        }
-                       setEdit(edit===id?null:id);
+                       if(edit===id){if(window.confirm('Закрыть редактор без сохранения?'))setEdit(null);return;}
+                       setEdit(id);
                        setVal(kind==='share'?(typeof cur==='number'?String(Number((cur*100).toFixed(2))): ''):cur??'');
                      }}>
                     <span className="stack" style={{ gap: 0 }}><span>{label}</span>{hint && <small className="note">{hint}</small>}</span>
@@ -149,7 +151,7 @@ export function AdminSettings() {
                   </button>
                   {edit === id && (
                     <div className="row" style={{ flexWrap: 'nowrap' }}>
-                      {kind === 'rub' ? <RubInput value={val} onChange={setVal} /> : <input className="field" value={val ?? ''} inputMode={kind === 'text' ? 'text' : 'decimal'} onChange={(e) => setVal(e.target.value)} placeholder={kind === 'share' || kind === 'pct' ? '%' : ''} />}
+                      {kind === 'rub' ? <RubInput value={val} onChange={setVal} /> : <input className="field" aria-label={label} type={section==='legal'&&key==='email'?'email':'text'} value={val ?? ''} inputMode={kind === 'text' ? 'text' : 'decimal'} onChange={(e) => setVal(e.target.value)} placeholder={kind === 'share' || kind === 'pct' ? '%' : ''} />}
                       <button className="btn small" disabled={busy} onClick={() => void save(section,key,kind)}>Сохранить</button>
                     </div>
                   )}

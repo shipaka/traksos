@@ -74,6 +74,13 @@ export class SettingsService {
         'select value from settings where key=$1 for update', [key]))?.value ?? {};
       const stored = current !== null && typeof current === 'object' && !Array.isArray(current) ? current : {};
       const value = { ...stored, ...patch };
+      // Only these documented nested editors have member-patch semantics.
+      // Preserve the existing/default siblings inside the same advisory lock.
+      const member=key==='pricing'?'consult':key==='cancel'?'scale':null;
+      if(member&&Object.hasOwn(patch,member)){
+        const object=(v:any)=>v!==null&&typeof v==='object'&&!Array.isArray(v)?v:{};
+        (value as any)[member]={...object((defaultSettings[key] as any)[member]),...object(stored[member]),...object((patch as any)[member])};
+      }
       if (key === 'legal') (value as { brand?: string }).brand = 'TrakSOS';
       if (key === 'payments') {
         const v = value as { cash?: boolean; online?: boolean; invoice?: boolean };

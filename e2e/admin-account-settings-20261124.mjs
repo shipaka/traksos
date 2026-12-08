@@ -155,6 +155,18 @@ try {
   await wait('GET',settings,4);
   await settle('GET',settings,3,'resolve',defaults(7));
 
+  await page.getByRole('button',{name:/Деньги/}).click();
+  await page.getByRole('button',{name:/Скидка действует, часов/}).click();
+  await page.getByRole('textbox',{name:'Скидка действует, часов'}).fill('72');
+  await page.getByRole('button',{name:'Сохранить'}).click();
+  const pricing='/api/admin/settings/pricing';
+  await wait('PUT',pricing,1);
+  const nested=await page.evaluate(path=>window.__adminStub.calls.find(x=>x.method==='PUT'&&x.path===path)?.body,pricing);
+  assert(JSON.stringify(nested)===JSON.stringify({consult:{backHours:72}}),'Nested settings write included stale siblings');
+  await settle('PUT',pricing,0,'resolve',{ok:true});
+  await wait('GET',settings,5);
+  await settle('GET',settings,4,'resolve',defaults(7));
+
   await page.evaluate(()=>window.__setAdminView('access'));
   const reports='/api/admin/developer-reports';
   await wait('GET',reports,1);
