@@ -25,14 +25,18 @@ window.__mode='owner';
 window.__hold=false;
 window.__pending=[];
 window.__calls=[];
+window.__failPath=null;
 const context=(role)=>({organizationId:'org-ci',membershipId:'member-'+role,name:'CI fleet',role});
 window.__get=path=>{
  window.__calls.push(path);
+ if(path===window.__failPath)return Promise.reject(Error('Временная ошибка HTTP 503'));
  let value;
  if(path==='/api/fleet/staff')value={enabled:true,contexts:window.__mode==='revoked'?[]:[context(window.__mode)],invitations:[]};
  else if(path.endsWith('/manage'))value=path.startsWith('/api/fleet')?{employees:[],vehicles:[],grants:[],pending:[]}:{items:[]};
  else if(path.includes('/accounting/invoices'))value=path.includes('?after=')?{invoices:[{id:'second',invoiceNumber:'PAGE-TWO',amountKopecks:'150',documentStatus:'issued',bankStatus:null,issuedAt:'2026-12-01'}],nextCursor:null}:{invoices:[{id:'first',invoiceNumber:'PAGE-ONE',amountKopecks:'100',documentStatus:'issued',bankStatus:null,issuedAt:'2026-12-01'}],nextCursor:'second'};
- else if(path==='/api/platform-staff/cabinet')value={enabled:true,canManage:window.__mode!=='revoked',assignments:[]};
+ else if(path.endsWith('/vehicles'))value={vehicles:[],nextCursor:null};
+ else if(path==='/api/platform-staff/cabinet')value={enabled:true,canManage:window.__mode==='owner',assignments:window.__mode.startsWith('platform_')?[{id:'assignment',role:window.__mode.slice(9),state:'active',expiresAt:'2026-12-31'}]:[]};
+ else if(path.includes('/assignment/report/'))value={role:path.split('/').at(-1),period:null,data:{entries:'1',orders:'12',activePromotions:'2'}};
  else throw Error('unexpected '+path);
  if(window.__hold&&(path==='/api/fleet/staff'||path==='/api/platform-staff/cabinet'))return new Promise(resolve=>window.__pending.push(()=>resolve(value)));
  return Promise.resolve(value);
@@ -42,6 +46,34 @@ window.__mount('fleet');
 `,resolveDir:process.cwd(),loader:'tsx'},bundle:true,write:false,platform:'browser',format:'iife',jsx:'automatic',plugins:[{name:'staff-synthetic',setup(b){b.onResolve({filter:/^\.\.\/api\.ts$/},()=>({path:'api',namespace:'stub'}));b.onLoad({filter:/.*/,namespace:'stub'},()=>({contents:api,loader:'js'}));}}]});
 const browser=await chromium.launch();
 const assert=(x,m)=>{if(!x)throw Error(m);};
+async function verifyOfflineBoundary(page,privateField,discovery,accessStatus){
+  const before=await page.evaluate(()=>window.__calls.length);
+  await page.evaluate(()=>{
+    Object.defineProperty(navigator,'onLine',{configurable:true,value:false});
+    window.dispatchEvent(new Event('offline'));
+  });
+  const notice=page.getByText('Рабочие данные скрыты без подключения.',{exact:true});
+  await notice.waitFor();
+  assert(await privateField.count()===0,'Protected staff data remained mounted offline');
+  await page.evaluate(()=>window.__tick());
+  assert(await page.evaluate(()=>window.__calls.length)===before,'Staff data requested while offline');
+  await page.evaluate(()=>{
+    window.__hold=true;
+    Object.defineProperty(navigator,'onLine',{configurable:true,value:true});
+    window.dispatchEvent(new Event('online'));
+  });
+  await page.getByText(accessStatus,{exact:true}).waitFor();
+  await page.waitForFunction(path=>window.__pending.length>0&&window.__calls.at(-1)===path,discovery);
+  assert(await privateField.count()===0,'Private staff data exposed before reconnect access check');
+  await page.evaluate(()=>{
+    window.__hold=false;
+    for(const done of window.__pending.splice(0))done();
+  });
+  await privateField.waitFor();
+  assert(await privateField.inputValue()==='','Stale private draft survived offline boundary');
+  assert(await notice.count()===0,'Offline notice survived reconnect');
+}
+
 try{
  const page=await browser.newPage({viewport:{width:390,height:844}});
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
@@ -54,6 +86,7 @@ try{
  await page.evaluate(()=>{window.__hold=false;for(const done of window.__pending.splice(0))done();});
  await input.waitFor();
  assert(await input.inputValue()==='79990000001','Fleet draft lost on routine refresh');
+ await verifyOfflineBoundary(page,input,'/api/fleet/staff','Проверяем назначения…');
  await page.evaluate(()=>{window.__mode='accountant';window.__event('fleet_staff');});
  await page.getByText('Счёт № PAGE-ONE').waitFor();
  await page.getByRole('button',{name:'Следующая страница'}).click();
@@ -74,9 +107,39 @@ try{
  await page.evaluate(()=>{window.__hold=false;for(const done of window.__pending.splice(0))done();});
  await employee.waitFor();
  assert(await employee.inputValue()==='79990000002','Platform draft lost on routine refresh');
+ await verifyOfflineBoundary(page,employee,'/api/platform-staff/cabinet','Проверяем доступ…');
  await page.evaluate(()=>{window.__mode='revoked';window.__event('platform_staff_cabinet');});
  await page.getByText('Нет действующих назначений.').waitFor();
  assert(await employee.count()===0,'Revocation kept platform draft');
+
+ // QA regression: a transient protected-data failure is distinct from
+ // access discovery. Retry the failed endpoint without refreshing the page.
+ for(const [kind,mode,path,label] of [
+   ['fleet','owner','/api/fleet/staff/organizations/org-ci/manage','Нет назначенных сотрудников.'],
+   ['platform','owner','/api/platform-staff/cabinet/manage','Нет назначений.'],
+   ['fleet','accountant','/api/fleet/staff/organizations/org-ci/accounting/invoices','Счёт № PAGE-ONE'],
+   ['fleet','mechanic','/api/fleet/staff/organizations/org-ci/vehicles','Техника ещё не назначена.'],
+   ['platform','platform_accountant','/api/platform-staff/cabinet/assignment/report/accountant','Сводка существующих проводок'],
+   ['platform','platform_analyst','/api/platform-staff/cabinet/assignment/report/analyst','Общая активность'],
+   ['platform','platform_advertiser','/api/platform-staff/cabinet/assignment/report/advertiser','Сводка по акциям комиссии']
+ ]){
+   await page.evaluate(({kind,mode,path})=>{
+     window.__mode=mode;window.__failPath=path;window.__mount(kind);
+     window.__event(kind==='fleet'?'fleet_staff':'platform_staff_cabinet');
+   },{kind,mode,path});
+   await page.getByRole('alert').filter({hasText:'Временная ошибка HTTP 503'}).waitFor();
+   assert(!await page.getByText(label,{exact:true}).count(),mode+': stale protected data survived error');
+   const discovery=kind==='fleet'?'/api/fleet/staff':'/api/platform-staff/cabinet';
+   const before=await page.evaluate(({path,discovery})=>{
+     window.__failPath=null;
+     return [window.__calls.filter(x=>x===path).length,window.__calls.filter(x=>x===discovery).length];
+   },{path,discovery});
+   await page.getByRole('alert').filter({hasText:'Временная ошибка HTTP 503'}).locator('..').getByRole('button',{name:'Повторить загрузку',exact:true}).click();
+   await page.getByText(label,{exact:true}).waitFor();
+   const after=await page.evaluate(({path,discovery})=>
+     [window.__calls.filter(x=>x===path).length,window.__calls.filter(x=>x===discovery).length],{path,discovery});
+   assert(after[0]===before[0]+1&&after[1]===before[1],mode+': retry did not target failed read only');
+ }
  assert(errors.length===0,'React errors: '+errors.join('; '));
- console.log('PASS: staff refresh preserves authorized drafts and pagination, hides pending access, clears revoked data');
+ console.log('PASS: staff refresh preserves authorized drafts and pagination, hides pending access, clears revoked data, rechecks offline access and retries targeted reads for seven workspaces');
 }finally{await browser.close();}
