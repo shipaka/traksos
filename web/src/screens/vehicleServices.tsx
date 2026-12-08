@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { get, post, patch, fmtTime, onEvent } from '../api.ts';
-import { useAction, useMe } from '../ui.tsx';
+import { useMe } from '../ui.tsx';
 import { insurancePresentation } from '../insurancePresentation.ts';
 
 const validFutureDate=(value:string):boolean=>{
@@ -99,14 +99,38 @@ function ScopedVehicleServiceHistory({id,isDriver,refreshVersion}:{id:string;isD
   const [renewing,setRenewing]=useState<string|null>(null);
   const [expiry,setExpiry]=useState('');
   const [savingError,setSavingError]=useState('');
-  const { busy, run } = useAction();
-  const reloadHistory=()=>{if(alive.current&&!ended.current)setReloadVersion(version=>version+1);};
+  const [writeMessage,setWriteMessage]=useState('');
+  const [busy,setBusy]=useState(false),[needsCheck,setNeedsCheck]=useState(false);
+  const writePending=useRef(false),checkRequired=useRef(false);
+  const reloadHistory=()=>{
+    if(!alive.current||ended.current)return;
+    pending.current=true;
+    setHistory({identity,items:null,error:'',loading:true});
+    setReloadVersion(version=>version+1);
+  };
+  // No shared toast: even a successful response belongs to its original
+  // account and vehicle. A rejected transport is not proof of no mutation.
+  const runWrite=async(fn:()=>Promise<unknown>,success:string,failure:string,onConfirmed?:()=>void)=>{
+    if(!alive.current||ended.current||pending.current||writePending.current||checkRequired.current)return;
+    writePending.current=true;setBusy(true);setWriteMessage('');
+    try{
+      await fn();
+      if(!alive.current||ended.current)return;
+      onConfirmed?.();setWriteMessage(success);reloadHistory();
+    }catch{
+      if(!alive.current||ended.current)return;
+      checkRequired.current=true;setNeedsCheck(true);setWriteMessage(failure);
+    }finally{
+      writePending.current=false;
+      if(alive.current&&!ended.current)setBusy(false);
+    }
+  };
   useLayoutEffect(()=>{
     alive.current=true;
     const invalidate=()=>{
       ended.current=true;serialRef.current++;pending.current=false;trailing.current=false;
       setHistory({identity,items:null,error:'',loading:false});
-      setOpen(false);setRenewing(null);setExpiry('');setSavingError('');setSessionEnded(true);
+      setOpen(false);setRenewing(null);setExpiry('');setSavingError('');setWriteMessage('');setBusy(false);setNeedsCheck(false);setSessionEnded(true);
     };
     window.addEventListener('traksos-auth-session-change',invalidate);
     return ()=>{alive.current=false;serialRef.current++;pending.current=false;trailing.current=false;
@@ -126,6 +150,10 @@ function ScopedVehicleServiceHistory({id,isDriver,refreshVersion}:{id:string;isD
         // Finish the in-flight GET instead of starving it with every event.
         // Do not publish a potentially obsolete intermediate snapshot.
         trailing.current=false;reloadHistory();return;
+      }
+      if(items!==null&&checkRequired.current){
+        checkRequired.current=false;setNeedsCheck(false);
+        setWriteMessage('История обновлена. Проверьте текущий результат перед повтором.');
       }
       setHistory({identity:requestedBy,items,error,loading:false});
     };
@@ -181,6 +209,8 @@ function ScopedVehicleServiceHistory({id,isDriver,refreshVersion}:{id:string;isD
             : 'Заявки, статусы и сроки полисов'}</small></span>
         <span aria-hidden="true">{open ? '˄' : '˅'}</span>
       </button>
+      {writeMessage&&<p role={needsCheck?'alert':'status'}>{writeMessage}</p>}
+      {needsCheck&&<button type="button" className="btn ghost small" disabled={busy} onClick={reloadHistory}>Проверить историю перед повтором</button>}
       {!open&&activeInsurance.length>0&&<section className="insurance-garage-active stack" aria-label="Активные страховые заявки">
         {activeInsurance.slice(0,2).map(r=>{
           const state=insurancePresentation(r.insurance_stage,r.status);
@@ -222,11 +252,11 @@ function ScopedVehicleServiceHistory({id,isDriver,refreshVersion}:{id:string;isD
             {r.kind === 'insurance' && r.insurance_stage && <a className="btn ghost small"
               href={`#/insurance/request/${r.id}`}>Открыть страховую переписку и предложения →</a>}
             {['submitted', 'in_review', 'need_documents'].includes(r.status) && (!isDriver || r.requested_by === me?.id) && (
-              <button type="button" className="btn ghost small" disabled={busy}
-                onClick={async () => {
+              <button type="button" className="btn ghost small" disabled={busy||needsCheck}
+                onClick={() => {
+                  if(writePending.current||pending.current||checkRequired.current||ended.current)return;
                   if (!window.confirm('Отменить заявку? После отмены её нельзя будет возобновить.')) return;
-                  const result = await run(() => post(`/api/vehicle-service-requests/${r.id}/cancel`), 'Заявка отменена');
-                  if (result && alive.current&&!ended.current&&identityRef.current === identity) reloadHistory();
+                  void runWrite(()=>post(`/api/vehicle-service-requests/${r.id}/cancel`),'Отмена принята. История обновляется.','Отмена не подтверждена. Проверьте историю заявки перед повторной отправкой.');
                 }}>
                 Отменить заявку
               </button>
@@ -251,7 +281,7 @@ function ScopedVehicleServiceHistory({id,isDriver,refreshVersion}:{id:string;isD
                 {renewing === r.id ? (
                   <div className="stack">
                     <label>Новая дата окончания полиса
-                      <input type="date" value={expiry} min={new Date(Date.now()+86400000).toISOString().slice(0, 10)}
+                      <input type="date" value={expiry} disabled={busy||needsCheck} min={new Date(Date.now()+86400000).toISOString().slice(0, 10)}
                         aria-invalid={!!expiry&&!validFutureDate(expiry)||undefined}
                         onChange={(e) => {setExpiry(e.target.value);setSavingError('');}} />
                     </label>
@@ -259,18 +289,17 @@ function ScopedVehicleServiceHistory({id,isDriver,refreshVersion}:{id:string;isD
                       <p className="note" role="alert">Новая дата должна быть корректной и позже сегодняшнего дня.</p>}
                     {savingError&&<div className="banner warn" role="alert">{savingError}</div>}
                     <div className="row">
-                      <button className="btn small" disabled={busy||!validFutureDate(expiry)} onClick={async () => {
-                        const result=await run(()=>patch(`/api/vehicle-service-requests/${r.id}/renewal`,
-                          {expiresOn:expiry}),'Срок полиса обновлён');
-                        if(!alive.current||ended.current||identityRef.current!==identity)return;
-                        if(result){setRenewing(null);setSavingError('');reloadHistory();}
-                        else setSavingError('Срок не подтверждён. Проверьте историю заявки перед повторной отправкой.');
+                      <button className="btn small" disabled={busy||needsCheck||!validFutureDate(expiry)} onClick={() => {
+                        if(!validFutureDate(expiry))return;
+                        void runWrite(()=>patch(`/api/vehicle-service-requests/${r.id}/renewal`,{expiresOn:expiry}),
+                          'Изменение срока принято. История обновляется.','Срок не подтверждён. Проверьте историю заявки перед повторной отправкой.',
+                          ()=>{setRenewing(null);setSavingError('');});
                       }}>Сохранить срок</button>
                       <button className="btn ghost small" disabled={busy}
                         onClick={()=>{setRenewing(null);setSavingError('');}}>Отмена</button>
                     </div>
                   </div>
-                ) : <button className="btn ghost small" onClick={() => { setExpiry(r.policy_expires_on?.slice(0, 10) ?? '');setSavingError('');setRenewing(r.id); }}>Указать новый срок полиса</button>}
+                ) : <button className="btn ghost small" disabled={busy||needsCheck} onClick={() => { setExpiry(r.policy_expires_on?.slice(0, 10) ?? '');setSavingError('');setRenewing(r.id); }}>Указать новый срок полиса</button>}
               </div>
             )}
           </div>

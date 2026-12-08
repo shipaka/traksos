@@ -133,28 +133,35 @@ try{
   assert(await page.getByRole('button',{name:'Сохранить срок'}).isDisabled(),
     'Expired renewal date must not reach the PATCH API');
   await expiry.fill('2035-12-31');
-  await page.getByRole('button',{name:'Сохранить срок'}).click();
+  await page.getByRole('button',{name:'Сохранить срок'}).evaluate(node=>{node.click();node.click();});
   const endpoint='/api/vehicle-service-requests/case-B/renewal';
   await pending('PATCH',endpoint,1);
+  assert(await page.evaluate(p=>window.__vehicleMock.calls.filter(x=>x.method==='PATCH'&&x.path===p).length,endpoint)===1,'Duplicate policy renewal');
   await settle('PATCH',endpoint,0,'reject','offline after patch');
   await page.getByText(/Срок не подтверждён/).waitFor();
   assert(await expiry.inputValue()==='2035-12-31',
     'Network failure erased manually entered policy expiry');
+  assert(await page.getByRole('button',{name:'Сохранить срок'}).isDisabled(),'Uncertain renewal can be repeated before reread');
+  await page.getByRole('button',{name:'Проверить историю перед повтором'}).click();
+  await pending('GET',a,4);
+  await settle('GET',a,3,'resolve',[history('case-B','completed','policy_sent','POLICY-B')]);
+  await page.getByText('История обновлена. Проверьте текущий результат перед повтором.').waitFor();
+  assert(await expiry.inputValue()==='2035-12-31','History reread erased renewal draft');
   await page.getByRole('button',{name:'Сохранить срок'}).click();
   await pending('PATCH',endpoint,2);
   await settle('PATCH',endpoint,1,'resolve',{ok:true});
-  await pending('GET',a,4);
-  await settle('GET',a,3,'resolve',[history('case-B','completed','policy_sent','POLICY-B')]);
+  await pending('GET',a,5);
+  await settle('GET',a,4,'resolve',[history('case-B','completed','policy_sent','POLICY-B')]);
   await page.getByRole('button',{name:'Указать новый срок полиса'}).waitFor();
 
   // An incoming WebSocket refresh for truck A may finish AFTER navigating
   // to another truck. It must never repopulate truck B/C history.
   await page.evaluate(()=>window.__emitVehicleEvent({type:'connection_restored'}));
-  await pending('GET',a,5);
+  await pending('GET',a,6);
   await page.evaluate(()=>window.__setVehicleId('truck-C'));
   const c='/api/vehicles/truck-C/service-history';
   await pending('GET',c,1);
-  await settle('GET',a,4,'resolve',[history('case-A','submitted','received','STALE-A')]);
+  await settle('GET',a,5,'resolve',[history('case-A','submitted','received','STALE-A')]);
   assert(await page.getByText('STALE-A',{exact:false}).count()===0,
     'Late old-vehicle GET repopulated a new vehicle');
   await settle('GET',c,0,'resolve',[]);
@@ -227,10 +234,18 @@ try{
   await settle('GET',e,0,'resolve',[history('old-E','submitted','received','INTERMEDIATE-E')]);
   await pending('GET',e,2);
   assert(await page.getByText('INTERMEDIATE-E',{exact:false}).count()===0,'Intermediate history was exposed');
-  await settle('GET',e,1,'resolve',[]);
-  await page.getByRole('button',{name:/Страхование и техосмотр · 0/}).waitFor();
+  await settle('GET',e,1,'resolve',[history('case-E','submitted','received','CASE-E')]);
+  await page.getByRole('button',{name:/Страхование и техосмотр · 1/}).click();
   assert(await reads()===2,'Event burst created extra trailing reads');
-  await page.evaluate(()=>window.__emitVehicleEvent({type:'connection_restored'}));
+  const cancelPath='/api/vehicle-service-requests/case-E/cancel';
+  const cancel=page.getByRole('button',{name:'Отменить заявку'});
+  await cancel.evaluate(node=>{node.click();node.click();});
+  await pending('POST',cancelPath,1);
+  assert(await page.evaluate(p=>window.__vehicleMock.calls.filter(x=>x.method==='POST'&&x.path===p).length,cancelPath)===1,'Duplicate cancellation');
+  await settle('POST',cancelPath,0,'reject','connection lost');
+  await page.getByText('Отмена не подтверждена.',{exact:false}).waitFor();
+  assert(await cancel.isDisabled(),'Uncertain cancellation allows repeat');
+  await page.getByRole('button',{name:'Проверить историю перед повтором'}).click();
   await pending('GET',e,3);
   await page.evaluate(()=>window.dispatchEvent(new Event('traksos-auth-session-change')));
   await page.getByText('Сессия изменилась. История услуг скрыта.').waitFor();
