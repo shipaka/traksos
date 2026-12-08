@@ -297,6 +297,9 @@ function SupportPagedList({staff}:{staff:boolean}){
   const [draft,setDraft]=useState(typeof saved?.draft==='string'?saved.draft:'');
   const [number,setNumber]=useState(typeof saved?.number==='string'?saved.number:'');
   const [overdue,setOverdue]=useState(saved?.overdue===true);
+  const [assignment,setAssignment]=useState<'all'|'mine'|'unassigned'>('all');
+  const [assigneeDraft,setAssigneeDraft]=useState('');
+  const [assigneeName,setAssigneeName]=useState('');
   useEffect(()=>{
     if(staff||!me?.id||!/^#\/support(?:\?|$)/.test(location.hash))return;
     history.replaceState({...history.state,supportList:{actor:me.id,status,page,draft,number,overdue}},'');
@@ -309,23 +312,25 @@ function SupportPagedList({staff}:{staff:boolean}){
     </div>
     {status==='open'&&<label className="row"><input type="checkbox" checked={overdue}
       onChange={e=>{setOverdue(e.target.checked);setPage(1);}}/> Просрочен первый ответ</label>}
-    <form className="stack" onSubmit={e=>{e.preventDefault();setNumber(draft);setPage(1);}}>
+    {staff && <label className="stack">Ответственный<select className="field" value={assignment} onChange={e=>{setAssignment(e.target.value as typeof assignment);setPage(1);}}><option value="all">Все обращения</option><option value="mine">Мои</option><option value="unassigned">Без ответственного</option></select></label>}
+    <form className="stack" onSubmit={e=>{e.preventDefault();setNumber(draft);setAssigneeName(assigneeDraft.trim());setPage(1);}}>
       <label className="stack">Номер обращения, заявки или доставки
         <input className="field" type="search" inputMode="numeric" value={draft}
           onChange={e=>setDraft(e.target.value.replace(/\D/g,'').slice(0,10))}/>
       </label>
+      {staff&&<label className="stack">Имя ответственного<input className="field" type="search" maxLength={120} value={assigneeDraft} onChange={e=>setAssigneeDraft(e.target.value)}/></label>}
       <div className="row"><button type="submit" className="btn ghost small">Найти</button>
-        {(draft||number)&&<button type="button" className="btn ghost small" onClick={()=>{setDraft('');setNumber('');setPage(1);}}>Сбросить</button>}</div>
+        {(draft||number||assigneeDraft||assigneeName)&&<button type="button" className="btn ghost small" onClick={()=>{setDraft('');setNumber('');setAssigneeDraft('');setAssigneeName('');setPage(1);}}>Сбросить</button>}</div>
     </form>
-    <SupportPageResults key={JSON.stringify([staff,status,page,number,overdue])}
-      staff={staff} status={status} page={page} number={number} overdue={overdue} move={setPage}/>
+    <SupportPageResults key={JSON.stringify([staff,status,page,number,overdue,assignment,assigneeName])}
+      staff={staff} status={status} page={page} number={number} overdue={overdue} assignment={assignment} assigneeName={assigneeName} move={setPage}/>
   </div>;
 }
 
-function SupportPageResults({staff,status,page,number,overdue,move}:{staff:boolean;status:SupportStatus;page:number;number:string;overdue:boolean;move:(n:number)=>void}){
+function SupportPageResults({staff,status,page,number,overdue,assignment,assigneeName,move}:{staff:boolean;status:SupportStatus;page:number;number:string;overdue:boolean;assignment:'all'|'mine'|'unassigned';assigneeName:string;move:(n:number)=>void}){
   const [revision,setRevision]=useState(0);
   const [result,setResult]=useState<{revision:number;data:SupportPage|null;error:boolean}|null>(null);
-  const path=(staff?'/api/admin/support/page':'/api/support/page')+'?'+new URLSearchParams({status,page:String(page),q:number,overdue:overdue?'1':'0'});
+  const path=(staff?'/api/admin/support/page':'/api/support/page')+'?'+new URLSearchParams({status,page:String(page),q:number,overdue:overdue?'1':'0',...(staff&&assignment!=='all'?{assignment}:{}),...(staff&&assigneeName?{assigneeName}:{})});
   useEffect(()=>{
     let live=true;
     get<SupportPage>(path).then(data=>{
