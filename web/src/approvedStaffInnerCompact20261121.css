@@ -75,3 +75,106 @@ html.traksos-browser .app.role-admin
  > main .tr-registry-intro h3 {
   display:none!important;
 }
+
+/* Direct support queue on short browser viewports: keep the canonical title,
+   navigation links and live controls, not two stacked decorative headers.
+   Native 618 screens and the other 617 sections are unchanged. */
+@media(max-height:700px){
+ html.traksos-browser .app.role-admin
+ .desktop-content:has(> .tr-inner-hero[data-route="admin/section/support"]){
+   gap:8px!important;padding-top:6px!important;
+ }
+ html.traksos-browser .app.role-admin
+ .desktop-content > .tr-inner-hero[data-route="admin/section/support"]{
+   display:block!important;min-height:0!important;height:auto!important;
+   padding:9px 14px!important;
+ }
+ html.traksos-browser .app.role-admin
+ .tr-inner-hero[data-route="admin/section/support"] .tr-inner-hero-copy{
+   display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;
+ }
+ html.traksos-browser .app.role-admin
+ .tr-inner-hero[data-route="admin/section/support"] .tr-inner-crumbs{
+   flex-basis:100%;margin:0!important;
+ }
+ html.traksos-browser .app.role-admin
+ .tr-inner-hero[data-route="admin/section/support"] :is(.tr-inner-hero-art,.tr-inner-overline){
+   display:none!important;
+ }
+ html.traksos-browser .app.role-admin
+ .tr-inner-hero[data-route="admin/section/support"] h1{
+   margin:0!important;font-size:clamp(19px,2.1vw,25px)!important;
+ }
+ html.traksos-browser .app.role-admin
+ .tr-inner-hero[data-route="admin/section/support"] p{
+   flex-basis:100%;order:1;font-size:11px;line-height:1.35;
+ }
+ html.traksos-browser .app.role-admin
+ .tr-inner-hero[data-route="admin/section/support"] .tr-inner-back{
+   margin:0!important;padding:5px 8px;min-height:32px;
+ }
+ html.traksos-browser .app.role-admin
+ .desktop-content:has(> .tr-inner-hero[data-route="admin/section/support"])
+ > main .admin-stage > .admin-stage-head{
+   display:none!important;
+ }
+ html.traksos-browser .app.role-admin
+ .desktop-content:has(> .tr-inner-hero[data-route="admin/section/support"])
+ > main.admin-workspace{
+   padding-top:0!important;margin-top:0!important;
+ }
+ html.traksos-browser .app.role-admin
+ .desktop-content:has(> .tr-inner-hero[data-route="admin/section/support"])
+ > main .admin-nav-toggle{
+   min-height:44px;padding:5px 12px;
+ }
+ html.traksos-browser .app.role-admin
+ .desktop-content:has(> .tr-inner-hero[data-route="admin/section/support"])
+ > main .admin-shell{
+   gap:8px;
+ }
+}
+@media(max-height:400px) and (max-width:950px){
+ html.traksos-browser .app.role-admin
+ .tr-inner-hero[data-route="admin/section/support"] p{
+   display:none!important;
+ }
+ html.traksos-browser .app.role-admin
+ .desktop-content:has(> .tr-inner-hero[data-route="admin/section/support"]) > .tr-inner-rail{
+   padding-bottom:0!important;
+ }
+}
+/* First-use cookie notice must not cover the support queue. Keep it accessible in the footer flow. */
+@media(max-width:899px) and (max-height:700px){
+ html.traksos-browser .app.role-admin:has(.tr-inner-hero[data-route="admin/section/support"]) .site-footer > .banner{
+   position:static!important;inset:auto!important;max-height:none;overflow:visible;
+ }
+}
+/* Landscape support work area: prioritize live queue above the auxiliary
+ * quick-action rail, which remains available below it. Keep the fixed
+ * navigation and 44px touch targets intact. */
+@media(max-height:400px) and (max-width:899px){
+ html.traksos-browser .app.role-admin .desktop-content:has(> .tr-inner-hero[data-route="admin/section/support"]){
+   display:flex!important;flex-direction:column;gap:4px!important;padding-top:2px!important;
+ }
+ html.traksos-browser .app.role-admin .desktop-content:has(> .tr-inner-hero[data-route="admin/section/support"]) > .tr-inner-rail{
+   order:3;
+ }
+ /* The legal footer is also a direct flex child. Its default order:0
+    otherwise moves the full footer above the reordered work area. */
+ html.traksos-browser .app.role-admin .desktop-content:has(> .tr-inner-hero[data-route="admin/section/support"]) > .site-footer{
+   order:4;
+ }
+ html.traksos-browser .app.role-admin .desktop-content:has(> .tr-inner-hero[data-route="admin/section/support"]) > main.admin-workspace{
+   order:2;padding-top:0!important;
+ }
+ html.traksos-browser .app.role-admin .tr-inner-hero[data-route="admin/section/support"]{
+   order:1;padding:4px 10px!important;
+ }
+ html.traksos-browser .app.role-admin .tr-inner-hero[data-route="admin/section/support"] .tr-inner-crumbs{
+   flex-basis:auto;min-width:0;
+ }
+ html.traksos-browser .app.role-admin .desktop-content:has(> .tr-inner-hero[data-route="admin/section/support"]) > main .admin-shell{
+   gap:4px!important;
+ }
+}
