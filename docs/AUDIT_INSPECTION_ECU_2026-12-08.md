@@ -15,4 +15,4 @@ Base: b31913c5e7bc4e12dd1066a50e1bf5c8eca4eeff
 - ECU-07 coded: dedicated paged active/archive API; selected expert history matches existing detail ACL, pending only when verified; old inbox API unchanged.
 - ECU-08 coded: explicit existing order or consultation paths, no automated paid order.
 
-Existing real React ECU browser test extended with selected→closed scenario. Not executed locally. No official inspection, production, payments, real vehicles, or new public data access. Exact-head CI required, plus reconciliation with shared main.tsx/app.ts branches.
+Existing real React ECU browser test extended with selected→closed scenario; existing database/API test extended for paging, access before verification, selection snapshot and archive access after revocation. Not executed locally. No official inspection, production, payments, real vehicles, or new public data access. Exact-head CI required, plus reconciliation with shared main.tsx/app.ts branches.

@@ -54,8 +54,6 @@ function ScopedVehicleServiceApplication({vehicleId,onCreated}:{vehicleId:string
               setDuplicate(true);setOpen(false);
               setMessage('По этой машине уже есть активный техосмотр. Откройте существующую заявку в истории.');
               onCreated();
-            }else if(typeof rejected?.status==='number'&&rejected.status>=400&&rejected.status<500){
-              setMessage(error instanceof Error?error.message:'Заявка отклонена. Проверьте данные.');
             }else{
               setUncertain(true);setMessage('Отправка не подтверждена. Проверьте историю заявок перед повтором.');
             }

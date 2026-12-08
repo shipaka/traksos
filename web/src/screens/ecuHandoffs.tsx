@@ -86,7 +86,7 @@ function EcuStationWorkspaceInner(){
     <button type="button" className="seg" aria-pressed={view==='active'} onClick={()=>{setView('active');setPage(1);}}>В работе</button>
     <button type="button" className="seg" aria-pressed={view==='history'} onClick={()=>{setView('history');setPage(1);}}>История</button>
    </div>
-   {!inbox.data ? <div className="stack"><Loading error={inbox.error}/>
+   {!inbox.data||!Array.isArray(inbox.data.items) ? <div className="stack"><Loading error={inbox.error??(inbox.data?'Некорректный ответ очереди':null)}/>
      {inbox.error&&<button className="btn ghost small" type="button"
        onClick={()=>void inbox.reload()}>Повторить загрузку передач</button>}
      </div> :
