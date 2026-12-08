@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { native } from '../native.ts';
 import { post, setToken, connectWs, ApiError } from '../api.ts';
 import { useAction, useMe, useToast, Field, go } from '../ui.tsx';
-import { PUBLIC_HOME_TILES, MASTER_SPECIALTIES, rememberGuestService, rememberGuestAction, guestCustomerDestination, type GuestAction } from '../guestCatalog.ts';
+import { PUBLIC_HOME_TILES, MASTER_SPECIALTIES, rememberGuestService, rememberGuestAction, guestCustomerDestination, guestMapStationChoice, type GuestAction } from '../guestCatalog.ts';
 import { OwnerDesktopHome20261120 } from './ownerDesktopHome20261120.tsx';
 import { GuestAuthSupport } from './guestInfo.tsx';
 import { PartnerNetworkMap } from './PartnerNetworkMap20261123.tsx';
@@ -106,8 +106,8 @@ const GUEST_SERVICE_NAMES: Record<string,string> = {
   air:'Эфир водителей',club:'Клуб TrakSOS',tech:'ТехБаза',
   garage:'Мой гараж',training:'Обучение',trakbot:'TrakBot'
 };
-export function Login({ driver, entry, serviceContext }: {
-  driver?: boolean; entry?: Intent; serviceContext?: string;
+export function Login({ driver, entry, serviceContext, mapStationId }: {
+  driver?: boolean; entry?: Intent; serviceContext?: string; mapStationId?:string;
 } = {}) {
   const { reload } = useMe();
   const { busy, run } = useAction();
@@ -141,8 +141,9 @@ export function Login({ driver, entry, serviceContext }: {
   // Direct login or registration visits start blank.
   useEffect(() => {
     if (!serviceContext || !Object.prototype.hasOwnProperty.call(GUEST_SERVICE_NAMES, serviceContext)) return;
-    rememberGuestAction(serviceContext as GuestAction);
-  }, [serviceContext]);
+    rememberGuestAction(serviceContext as GuestAction,
+      serviceContext==='sto'?guestMapStationChoice(mapStationId):undefined);
+  }, [serviceContext,mapStationId]);
   const [phone, setPhone] = useState(() => {
     try {
       if ((entry !== 'register' && entry !== 'login') || sessionStorage.getItem('traksos.authTransition') !== entry) return '+7 ';
@@ -431,8 +432,10 @@ export function Login({ driver, entry, serviceContext }: {
       // authenticated identity. React may render protected navigation during
       // reload(); a concurrent route effect must not steal or replay this hint.
       let pending: string | null = null;
+      let pendingChoice: string | null = null;
       try {
         pending = sessionStorage.getItem('traksos.pendingLandingAction');
+        pendingChoice = sessionStorage.getItem('traksos.pendingCatalogChoice');
         sessionStorage.removeItem('traksos.pendingLandingAction');
         sessionStorage.removeItem('traksos.pendingCatalogChoice');
       } catch { /* private browsing */ }
@@ -446,7 +449,7 @@ export function Login({ driver, entry, serviceContext }: {
       try { qr = sessionStorage.getItem('traksos.qr'); } catch { /* */ }
       const roles: string[] = r.user?.roles ?? [];
       const customer = roles.includes('client') || roles.includes('driver');
-      const selectedDestination = customer ? guestCustomerDestination(pending) : null;
+      const selectedDestination = customer ? guestCustomerDestination(pending,pendingChoice) : null;
       // Dual-role admins may choose a preferred workspace on their own device.
       // A new master registration still goes to the profile first.
       const preferredMode = (() => { try { return localStorage.getItem('traksos.mode'); } catch { return null; } })();
@@ -698,7 +701,9 @@ export function Login({ driver, entry, serviceContext }: {
         <h1 id="tr-auth-title">{title}</h1>
         <div className="sub">{serviceContext === 'sos' && intent === 'login'
           ? 'После входа выберите выездного мастера, эвакуатор или СТО. Переход на этот экран не отправляет заявку.'
-          : sub}</div>
+          : serviceContext==='sto' && guestMapStationChoice(mapStationId)
+            ? 'После входа проверим доступность выбранной СТО и откроем её карточку. Запись автоматически не создаётся.'
+            : sub}</div>
       </div>
 
       {appealToken ? (
