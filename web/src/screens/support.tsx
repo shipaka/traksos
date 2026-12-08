@@ -151,15 +151,15 @@ function SupportThreadSession({ id }: { id: string }) {
   useEffect(() => { box.current?.scrollTo(0, box.current.scrollHeight); }, [th.data?.messages.length]);
   // useLoad already owns the matching support event subscription. A second
   // subscription used to launch two competing GETs for each single event.
-  if (!th.data) return <main><Back to="support" /><div className="stack">
+  const staff = mode === 'admin' || mode === 'moderator';
+  const backTo = mode === 'moderator' ? 'moderation/support' : staff ? 'admin/section/support' : 'support';
+  if (!th.data) return <main><Back to={backTo} /><div className="stack">
     <Loading error={th.error} />
     {th.error && <button type="button" className="btn ghost small"
       onClick={() => void th.reload()}>Повторить загрузку переписки</button>}
   </div></main>;
   const t = th.data;
   const isOpen = t.status === 'open' && !closedConfirmed;
-  const staff = mode === 'admin' || mode === 'moderator';
-  const backTo = mode === 'moderator' ? 'moderation/support' : staff ? 'admin' : 'support';
   return (
     <main>
       <Back to={backTo} />

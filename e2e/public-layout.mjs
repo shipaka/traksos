@@ -77,6 +77,31 @@ async function verifyMobileBrowserHome(page,suffix,width,mobile){
       suffix + ': hero carousel too small for touch: '+JSON.stringify(heroGeometry));
   }
   await verifyPage(page, suffix + ':home');
+  // Preserve the post-close layout regression from the superseded map PR #781.
+  // Map behavior itself is covered in public-service-routing.mjs.
+  if (width === 320 || width === 390) {
+    const opener = page.getByRole('button', { name: 'Открыть карту партнёров', exact: true });
+    const dialog = page.getByRole('dialog', { name: 'Карта партнёров TrakSOS' });
+    await page.route('**/api/public/partner-map', route => route.fulfill({
+      json: { source: 'verified_stationary_opt_in', points: [] }
+    }));
+    await page.route('https://tile.openstreetmap.org/**', route => route.abort());
+    try {
+      await opener.click();
+      await dialog.getByText(/Пока нет СТО, разрешивших/).waitFor();
+      await dialog.getByRole('button', { name: 'Закрыть карту', exact: true }).click();
+      await dialog.waitFor({ state: 'detached' });
+      await verifyPage(page, suffix + ':map-return');
+      await opener.click();
+      await dialog.getByText(/Пока нет СТО, разрешивших/).waitFor();
+      await page.keyboard.press('Escape');
+      await dialog.waitFor({ state: 'detached' });
+      await verifyPage(page, suffix + ':map-escape-return');
+    } finally {
+      await page.unroute('**/api/public/partner-map');
+      await page.unroute('https://tile.openstreetmap.org/**');
+    }
+  }
   // Regression for the 20 Nov owner screenshot: benefits/insurance were
   // inline text and enormous icons even while the overall page did not scroll.
   if (width < 900) {

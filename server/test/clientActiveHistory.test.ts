@@ -15,7 +15,7 @@ test('client, fleet owner and live driver retain active orders outside the archi
     const qr = fleet.cars.find((v:any)=>v.id===vehicle.id)?.qrCode;
     assert.ok(qr);
     ok(await t.api('POST','/api/qr/'+qr+'/join',{},driver.token));
-    const fixtures = [];
+    const fixtures: {current:string;history:string[]}[] = [];
     for(const [payer,creator,vehicleId] of [[client,client,null],[owner,driver,vehicle.id]] as const) {
       const current = await t.db.one<{id:string}>(`
         insert into orders(client_id,created_by,vehicle_id,performer_id,service,zone_id,status,created_at,accepted_at)
@@ -29,7 +29,7 @@ test('client, fleet owner and live driver retain active orders outside the archi
           '2026-10-02T11:00:00Z'::timestamptz+n*interval '1 minute'
         from generate_series(1,103) s(n) returning id`,[payer.id,creator.id,vehicleId,worker.id]);
       assert.equal(old.length,103);
-      fixtures.push({payer,creator,current:current.id,history:old.map(x=>x.id)});
+      fixtures.push({current:current.id,history:old.map(x=>x.id)});
     }
     const waiting = await t.db.one<{id:string}>(`
       insert into orders(client_id,created_by,vehicle_id,service,zone_id,status,created_at)
