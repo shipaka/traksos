@@ -47,3 +47,27 @@
     word-break: normal;
   }
 }
+
+/* Keep all four work actions within reach on narrow performer dashboards.
+   The direct-order link is a full-width grid item, not a narrow photo column. */
+@media (max-width: 420px) {
+  .app.role-performer .and19-performer .and19-main-order .and19-order-open {
+    gap: 5px 8px;
+  }
+  .app.role-performer .and19-performer .and19-main-order .and19-order-open > .and19-row-link {
+    grid-column: 1 / -1;
+    min-width: 0;
+    min-height: 44px;
+    padding: 6px 10px;
+    line-height: 1.25;
+  }
+  .app.role-performer .and19-performer .and19-main-order .and19-client-contact {
+    margin-top: 0;
+  }
+  .app.role-performer .and19-performer .and19-main-order .and19-order-route {
+    margin-top: 0;
+  }
+  .app.role-performer .and19-performer .and19-main-order .and19-route-button {
+    min-height: 44px;
+  }
+}

@@ -1,6 +1,6 @@
-import {useCallback,useEffect,useRef,useState} from 'react';
+import {useCallback,useLayoutEffect,useRef,useState} from 'react';
 import {api} from '../api.ts';
-import {Field} from '../ui.tsx';
+import {Field,useMe} from '../ui.tsx';
 import {decodeMaintenanceDates,decodeReminderDays,maintenanceDateEdit,maintenanceKinds,parseReminderDays,
   type MaintenanceDate,type MaintenanceKind} from './fleetMaintenanceView.ts';
 
@@ -8,7 +8,7 @@ import {decodeMaintenanceDates,decodeReminderDays,maintenanceDateEdit,maintenanc
 // an uncertain write is never silently replayed. The API also fences auth epochs.
 function useOwnerResource<T>(path:string,decode:(value:unknown)=>T) {
   const [data,setData]=useState<T|null>(null);
-  const [busy,setBusy]=useState(false);
+  const [busy,setBusy]=useState(true);
   const [message,setMessage]=useState('');
   const [sessionEnded,setSessionEnded]=useState(false);
   const active=useRef(false);
@@ -41,7 +41,7 @@ function useOwnerResource<T>(path:string,decode:(value:unknown)=>T) {
       if(current()){operation.current=null;setBusy(false);}
     }
   },[path,decode]);
-  useEffect(()=>{
+  useLayoutEffect(()=>{
     active.current=true;setSessionEnded(false);
     const onSession=()=>{
       active.current=false;operation.current?.abort();operation.current=null;
@@ -65,6 +65,7 @@ function DateEditor({kind,current,onSave}:{kind:MaintenanceKind;current?:Mainten
   const unchanged=input===(current?.dueOn??'');
   return <form className="stack" onSubmit={e=>{
     e.preventDefault();
+    if(unchanged)return;
     try{const edit=maintenanceDateEdit(kind,input,current);setError('');onSave(edit);}
     catch(e){setError((e as Error).message);}
   }}>
@@ -77,6 +78,11 @@ function DateEditor({kind,current,onSave}:{kind:MaintenanceKind;current?:Mainten
 }
 
 export function FleetMaintenanceDatesPanel({vehicleId}:{vehicleId:string}){
+  const {me}=useMe();
+  if(!me?.id)return null;
+  return <ScopedMaintenanceDates key={JSON.stringify([me.id,vehicleId])} vehicleId={vehicleId}/>;
+}
+function ScopedMaintenanceDates({vehicleId}:{vehicleId:string}){
   const state=useOwnerResource('/api/vehicles/'+encodeURIComponent(vehicleId)+'/maintenance-dates',decodeMaintenanceDates);
   return <div className="card stack">
     <b>Плановое обслуживание</b>
@@ -92,8 +98,13 @@ export function FleetMaintenanceDatesPanel({vehicleId}:{vehicleId:string}){
 function ReminderEditor({days,onSave}:{days:number[];onSave:(body:unknown)=>void}){
   const [input,setInput]=useState(days.join(', '));
   const [error,setError]=useState('');
+  const unchanged=(()=>{
+    try{return JSON.stringify(parseReminderDays(input))===JSON.stringify(days);}
+    catch{return false;}
+  })();
   return <form className="stack" onSubmit={e=>{
     e.preventDefault();
+    if(unchanged)return;
     try{const leadDays=parseReminderDays(input);setError('');onSave({leadDays});}
     catch(e){setError((e as Error).message);}
   }}>
@@ -101,11 +112,16 @@ function ReminderEditor({days,onSave}:{days:number[];onSave:(body:unknown)=>void
       <input className="field" value={input} onChange={e=>{setInput(e.target.value);setError('');}}/>
     </Field>
     {error&&<span role="alert">{error}</span>}
-    <button className="btn ghost small" type="submit">Сохранить настройки</button>
+    <button className="btn ghost small" type="submit" disabled={unchanged}>Сохранить настройки</button>
   </form>;
 }
 
 export function FleetMaintenanceReminderPanel(){
+  const {me}=useMe();
+  if(!me?.id)return null;
+  return <ScopedMaintenanceReminders key={me.id}/>;
+}
+function ScopedMaintenanceReminders(){
   const state=useOwnerResource('/api/fleet/maintenance-reminders',decodeReminderDays);
   return <div className="card stack">
     <b>Настройка сроков напоминаний</b>

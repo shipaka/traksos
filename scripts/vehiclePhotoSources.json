@@ -176,10 +176,10 @@
       "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
       "sourcePage": "https://commons.wikimedia.org/wiki/File:SCANIA_R_440_A_4X2,_De_Koeijer.JPG",
       "crop": [
-        0.36,
-        0.1,
-        0.98,
-        0.96
+        0.04,
+        0.04,
+        0.975,
+        0.99
       ],
       "redact": [
         [
@@ -201,6 +201,156 @@
           0.23
         ]
       ]
+    },
+    {
+      "id": "daf-xf106-2018",
+      "brand": "daf",
+      "model": "xf106",
+      "yearMin": 2018,
+      "yearMax": 2020,
+      "sourceFile": "DAF XF Euro6 460 4X2 (XF 106).jpg",
+      "author": "Lav Ulv",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:DAF_XF_Euro6_460_4X2_(XF_106).jpg",
+      "crop": [
+        0.1,
+        0.22,
+        0.955,
+        0.968
+      ],
+      "redact": [
+        [
+          0.245,
+          0.824,
+          0.292,
+          0.871
+        ]
+      ]
+    },
+    {
+      "id": "mercedes-actros-mp3",
+      "brand": "mercedes-benz",
+      "model": "actrosmp3",
+      "yearMin": 2008,
+      "yearMax": 2013,
+      "sourceFile": "Sertrans Mercedes-Benz Actros.jpg",
+      "author": "NotrucksNolife",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Sertrans_Mercedes-Benz_Actros.jpg",
+      "crop": [
+        0.08,
+        0.14,
+        0.88,
+        0.92
+      ],
+      "redact": [
+        [
+          0.677,
+          0.705,
+          0.766,
+          0.772
+        ]
+      ]
+    },
+    {
+      "id": "man-tgs-18360",
+      "brand": "man",
+      "model": "tgs18360",
+      "yearMin": 2008,
+      "yearMax": 2016,
+      "sourceFile": "MAN TGS 18.360 4X2 BLS EEV, Compaxo.JPG",
+      "author": "Alf van Beem",
+      "license": "CC0 1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:MAN_TGS_18.360_4X2_BLS_EEV,_Compaxo.JPG",
+      "crop": [
+        0.08,
+        0.015,
+        0.86,
+        0.98
+      ],
+      "redact": [
+        [
+          0.279,
+          0.855,
+          0.402,
+          0.919
+        ],
+        [
+          0.837,
+          0.493,
+          0.885,
+          0.538
+        ],
+        [
+          0.401,
+          0.383,
+          0.45,
+          0.48
+        ],
+        [
+          0.205,
+          0.39,
+          0.244,
+          0.49
+        ]
+      ],
+      "framing": "contain"
+    },
+    {
+      "id": "kamaz-54901-k5",
+      "brand": "kamaz",
+      "model": "54901",
+      "yearMin": 2022,
+      "yearMax": 2026,
+      "sourceFile": "Auto KAMAZ-54901 Roshal Fridricha Engelsa Street 18 803ОМ797 2024-10 1729357345.tif",
+      "author": "Artem Svetlov",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Auto_KAMAZ-54901_Roshal_Fridricha_Engelsa_Street_18_803%D0%9E%D0%9C797_2024-10_1729357345.tif",
+      "crop": [
+        0.575,
+        0.455,
+        0.86,
+        0.81
+      ],
+      "redact": [
+        [
+          0.616,
+          0.707,
+          0.685,
+          0.755
+        ]
+      ]
+    },
+    {
+      "id": "renault-magnum-440-etech",
+      "brand": "renault",
+      "model": "magnum440etech",
+      "yearMin": 2001,
+      "yearMax": 2004,
+      "sourceFile": "Renault Magnum Mack 440.jpg",
+      "author": "Joost J. Bakker",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Renault_Magnum_Mack_440.jpg",
+      "crop": [
+        0.03,
+        0.02,
+        0.99,
+        0.99
+      ],
+      "redact": [
+        [
+          0.885,
+          0.798,
+          0.98,
+          0.878
+        ]
+      ],
+      "framing": "contain"
     }
   ]
 }

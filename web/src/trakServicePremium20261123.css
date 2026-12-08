@@ -39,3 +39,22 @@ html.traksos-browser .approved-pc-heading .approved-pc-heading-role-icon .trakso
 @media(prefers-reduced-motion:reduce){
   .traksos-service-icon{transition:none!important;animation:none!important;}
 }
+
+/* Guest SOS stays above the photo. The service catalog still lists all services. */
+.public-landing .public-guest-sos {
+  box-sizing:border-box;display:inline-flex;align-items:center;flex-shrink:0;
+  min-height:44px;padding:4px 8px;border:1px solid #d48784;border-radius:10px;
+  background:#341c25;color:#fff4f3;font-weight:800;font-size:12px;line-height:1.15;
+  max-width:100%;text-decoration:none;
+}
+.public-landing .public-guest-sos:focus-visible {
+  outline:2px solid #f4c27b;outline-offset:2px;
+}
+.public-guest-sos-badge {
+  margin-right:6px;border-radius:4px;padding:3px 4px;background:#a63340;color:#fff;font-size:10px;
+}
+.public-landing-head,.tr-native-welcome-top {flex-wrap:wrap}
+.tr-native-welcome-top {
+  display:flex;align-items:center;justify-content:space-between;gap:6px 10px;
+}
+.tr-native-welcome-top .tr-native-welcome-kicker {flex:1 1 98px}
