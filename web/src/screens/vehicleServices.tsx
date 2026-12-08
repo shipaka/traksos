@@ -79,13 +79,19 @@ function ScopedVehicleServiceApplication({vehicleId,onCreated}:{vehicleId:string
 }
 
 /** История страхования и техосмотра доступна прямо в карточке машины. */
-export function VehicleServiceHistory({ id, isDriver, refreshVersion }: { id: string; isDriver: boolean; refreshVersion: number }) {
+export function VehicleServiceHistory(props: { id: string; isDriver: boolean; refreshVersion: number }) {
+  const {me}=useMe();
+  return <ScopedVehicleServiceHistory key={JSON.stringify([me?.id??null,props.id,props.isDriver])} {...props}/>;
+}
+function ScopedVehicleServiceHistory({id,isDriver,refreshVersion}:{id:string;isDriver:boolean;refreshVersion:number}){
   const { me } = useMe();
   const [open, setOpen] = useState(false);
   const identity=(me?.id??'')+':'+id;
   const identityRef=useRef(identity);
   identityRef.current=identity;
   const serialRef=useRef(0);
+  const alive=useRef(false),ended=useRef(false),pending=useRef(false),trailing=useRef(false);
+  const [sessionEnded,setSessionEnded]=useState(false);
   const [reloadVersion,setReloadVersion]=useState(0);
   const [history,setHistory]=useState<{
     identity:string;items:any[]|null;error:string;loading:boolean;
@@ -94,27 +100,47 @@ export function VehicleServiceHistory({ id, isDriver, refreshVersion }: { id: st
   const [expiry,setExpiry]=useState('');
   const [savingError,setSavingError]=useState('');
   const { busy, run } = useAction();
-  const reloadHistory=()=>setReloadVersion(version=>version+1);
+  const reloadHistory=()=>{if(alive.current&&!ended.current)setReloadVersion(version=>version+1);};
+  useLayoutEffect(()=>{
+    alive.current=true;
+    const invalidate=()=>{
+      ended.current=true;serialRef.current++;pending.current=false;trailing.current=false;
+      setHistory({identity,items:null,error:'',loading:false});
+      setOpen(false);setRenewing(null);setExpiry('');setSavingError('');setSessionEnded(true);
+    };
+    window.addEventListener('traksos-auth-session-change',invalidate);
+    return ()=>{alive.current=false;serialRef.current++;pending.current=false;trailing.current=false;
+      window.removeEventListener('traksos-auth-session-change',invalidate);};
+  },[identity]);
   useEffect(()=>{
-    // Every GET belongs to exactly one account and vehicle; old requests
-    // can never publish old plates or histories into the next workspace.
+    if(ended.current)return;
     const serial=++serialRef.current;
     const requestedBy=identity;
+    pending.current=true;trailing.current=false;
     setHistory({identity,items:null,error:'',loading:true});
+    const current=()=>alive.current&&!ended.current&&serial===serialRef.current&&identityRef.current===requestedBy;
+    const publish=(items:any[]|null,error:string)=>{
+      if(!current())return;
+      pending.current=false;
+      if(trailing.current){
+        // Finish the in-flight GET instead of starving it with every event.
+        // Do not publish a potentially obsolete intermediate snapshot.
+        trailing.current=false;reloadHistory();return;
+      }
+      setHistory({identity:requestedBy,items,error,loading:false});
+    };
     get<any[]>(`/api/vehicles/${id}/service-history`).then(result=>{
-      if(serial!==serialRef.current||identityRef.current!==requestedBy)return;
       if(!Array.isArray(result))throw new Error('Некорректный ответ истории');
-      setHistory({identity:requestedBy,items:result,error:'',loading:false});
-    }).catch(e=>{
-      if(serial!==serialRef.current||identityRef.current!==requestedBy)return;
-      setHistory({identity:requestedBy,items:null,
-        error:e instanceof Error?e.message:'Не удалось получить историю',loading:false});
-    });
-    return ()=>{serialRef.current++;};
+      publish(result,'');
+    }).catch(e=>publish(null,e instanceof Error?e.message:'Не удалось получить историю'));
+    return ()=>{serialRef.current++;pending.current=false;trailing.current=false;};
   },[identity,refreshVersion,reloadVersion,id]);
   useEffect(()=>onEvent(event=>{
-    if(event.type==='connection_restored'||(event.type==='vehicle_service'&&event.vehicleId===id))
-      reloadHistory();
+    if(!alive.current||ended.current)return;
+    if(event.type==='connection_restored'||(event.type==='vehicle_service'&&event.vehicleId===id)){
+      if(pending.current)trailing.current=true;
+      else reloadHistory();
+    }
   }),[id]);
   useEffect(()=>{
     setOpen(false);setRenewing(null);setExpiry('');setSavingError('');
@@ -123,6 +149,7 @@ export function VehicleServiceHistory({ id, isDriver, refreshVersion }: { id: st
   const items=current&&!current.error?current.items:null;
   const activeInsurance=(items??[]).filter(r=>r.kind==='insurance'&&
     !['completed','cancelled','rejected'].includes(r.status));
+  if(sessionEnded)return <p role="status">Сессия изменилась. История услуг скрыта.</p>;
   if (!items) return <div className="stack" role="status">
     {current?.error ? <div className="banner warn" role="alert">
       Не удалось загрузить историю услуг: {current.error}
@@ -199,7 +226,7 @@ export function VehicleServiceHistory({ id, isDriver, refreshVersion }: { id: st
                 onClick={async () => {
                   if (!window.confirm('Отменить заявку? После отмены её нельзя будет возобновить.')) return;
                   const result = await run(() => post(`/api/vehicle-service-requests/${r.id}/cancel`), 'Заявка отменена');
-                  if (result && identityRef.current === identity) reloadHistory();
+                  if (result && alive.current&&!ended.current&&identityRef.current === identity) reloadHistory();
                 }}>
                 Отменить заявку
               </button>
@@ -235,7 +262,7 @@ export function VehicleServiceHistory({ id, isDriver, refreshVersion }: { id: st
                       <button className="btn small" disabled={busy||!validFutureDate(expiry)} onClick={async () => {
                         const result=await run(()=>patch(`/api/vehicle-service-requests/${r.id}/renewal`,
                           {expiresOn:expiry}),'Срок полиса обновлён');
-                        if(identityRef.current!==identity)return;
+                        if(!alive.current||ended.current||identityRef.current!==identity)return;
                         if(result){setRenewing(null);setSavingError('');reloadHistory();}
                         else setSavingError('Срок не подтверждён. Проверьте историю заявки перед повторной отправкой.');
                       }}>Сохранить срок</button>

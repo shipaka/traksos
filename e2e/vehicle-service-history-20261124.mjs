@@ -209,6 +209,35 @@ try{
   await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
   assert(await page.evaluate(()=>window.__vehicleMock.created)===0,'Late completion notified ended session');
   assert(await comment.count()===0,'Ended session retained private comment');
+  // New scope after the ended session: repeated events while a GET is
+  // pending must cause exactly one trailing read, not restart on each event.
+  await page.evaluate(()=>window.__setVehicleId('truck-E'));
+  const e='/api/vehicles/truck-E/service-history';
+  await pending('GET',e,1);
+  const burst=()=>page.evaluate(async()=>{
+    window.__emitVehicleEvent({type:'vehicle_service',vehicleId:'truck-E'});
+    await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+    window.__emitVehicleEvent({type:'connection_restored'});
+    await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+    window.__emitVehicleEvent({type:'vehicle_service',vehicleId:'truck-E'});
+  });
+  const reads=()=>page.evaluate(p=>window.__vehicleMock.calls.filter(x=>x.method==='GET'&&x.path===p).length,e);
+  await burst();
+  assert(await reads()===1,'Repeated events superseded a pending history read');
+  await settle('GET',e,0,'resolve',[history('old-E','submitted','received','INTERMEDIATE-E')]);
+  await pending('GET',e,2);
+  assert(await page.getByText('INTERMEDIATE-E',{exact:false}).count()===0,'Intermediate history was exposed');
+  await settle('GET',e,1,'resolve',[]);
+  await page.getByRole('button',{name:/Страхование и техосмотр · 0/}).waitFor();
+  assert(await reads()===2,'Event burst created extra trailing reads');
+  await page.evaluate(()=>window.__emitVehicleEvent({type:'connection_restored'}));
+  await pending('GET',e,3);
+  await page.evaluate(()=>window.dispatchEvent(new Event('traksos-auth-session-change')));
+  await page.getByText('Сессия изменилась. История услуг скрыта.').waitFor();
+  await settle('GET',e,2,'resolve',[history('late-E','submitted','received','LATE-E')]);
+  await burst();
+  assert(await reads()===3,'Ended session issued another private read');
+  assert(await page.getByText('LATE-E',{exact:false}).count()===0,'Late history repopulated ended session');
   assert(jsErrors.length===0,'Real React runtime errors: '+jsErrors.join('; '));
   console.log('PASS: private vehicle service history isolated; retry, renewal and form reset work');
 }finally{await browser.close();}
