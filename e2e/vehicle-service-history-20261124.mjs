@@ -41,7 +41,7 @@ const bundle=await build({
       import {createRoot} from 'react-dom/client';
       import {TestContext} from './web/src/ui.tsx';
       import {VehicleServiceApplication,VehicleServiceHistory} from './web/src/screens/vehicleServices.tsx';
-      window.__vehicleMock={pending:[],calls:[],listeners:[]};
+      window.__vehicleMock={pending:[],calls:[],listeners:[],created:0};
       window.confirm=()=>true;
       function TestApp(){
         const [me,setMe]=useState({id:'owner-A',roles:['client'],performer:null});
@@ -49,7 +49,7 @@ const bundle=await build({
         window.__setVehicleMe=setMe;window.__setVehicleId=setTruck;
         window.__emitVehicleEvent=e=>window.__vehicleMock.listeners.forEach(fn=>fn(e));
         return <TestContext.Provider value={{me}}>
-          <VehicleServiceApplication vehicleId={truck} onCreated={()=>{}}/>
+          <VehicleServiceApplication vehicleId={truck} onCreated={()=>{window.__vehicleMock.created++;}}/>
           <VehicleServiceHistory id={truck} isDriver={false} refreshVersion={0}/>
         </TestContext.Provider>;
       }
@@ -173,6 +173,42 @@ try{
   assert(await page.getByText('Draft from C').count()===0,
     'Old vehicle inspection comment was retained');
   await settle('GET','/api/vehicles/truck-D/service-history',0,'resolve',[]);
+  // Same truck, different owner: neither private draft nor old completion
+  // can be inherited. Double synchronous click sends exactly one request.
+  const submit=page.getByRole('button',{name:'Отправить заявку',exact:true});
+  const createPath='/api/vehicle-service-requests';
+  const d='/api/vehicles/truck-D/service-history';
+  await page.getByRole('combobox',{name:'Услуга'}).selectOption('inspection');
+  await page.getByRole('textbox',{name:'Комментарий к заявке'}).fill('Private D draft');
+  await submit.evaluate(node=>{node.click();node.click();});
+  await pending('POST',createPath,1);
+  assert(await page.evaluate(p=>window.__vehicleMock.calls.filter(x=>x.method==='POST'&&x.path===p).length,createPath)===1,'Double click submitted two inspections');
+  await page.evaluate(()=>window.__setVehicleMe({id:'owner-C',roles:['client'],performer:null}));
+  await pending('GET',d,2);
+  await page.getByRole('button',{name:'Страхование / техосмотр'}).click();
+  assert(await page.getByRole('combobox',{name:'Услуга'}).inputValue()==='insurance','Same vehicle inherited old owner form');
+  await page.getByRole('combobox',{name:'Услуга'}).selectOption('inspection');
+  const comment=page.getByRole('textbox',{name:'Комментарий к заявке'});
+  assert(await comment.inputValue()==='','Same vehicle inherited old owner comment');
+  await comment.fill('Replacement owner');
+  await settle('POST',createPath,0,'resolve',{ok:true});
+  await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+  assert(await comment.inputValue()==='Replacement owner','Late completion cleared replacement form');
+  assert(await page.evaluate(()=>window.__vehicleMock.created)===0,'Old completion notified replacement owner');
+  await settle('GET',d,1,'resolve',[]);
+  await submit.click();await pending('POST',createPath,2);
+  await settle('POST',createPath,1,'reject','connection lost');
+  await page.getByText('Отправка не подтверждена.',{exact:false}).waitFor();
+  assert(await submit.isDisabled(),'Unconfirmed request may be repeated without checking history');
+  assert(await comment.inputValue()==='Replacement owner','Failure erased inspection draft');
+  await page.getByRole('button',{name:'Я проверил историю, разрешить повтор'}).click();
+  await submit.click();await pending('POST',createPath,3);
+  await page.evaluate(()=>window.dispatchEvent(new Event('traksos-auth-session-change')));
+  await page.getByText('Сессия изменилась. Откройте карточку машины снова.').waitFor();
+  await settle('POST',createPath,2,'resolve',{ok:true});
+  await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+  assert(await page.evaluate(()=>window.__vehicleMock.created)===0,'Late completion notified ended session');
+  assert(await comment.count()===0,'Ended session retained private comment');
   assert(jsErrors.length===0,'Real React runtime errors: '+jsErrors.join('; '));
   console.log('PASS: private vehicle service history isolated; retry, renewal and form reset work');
 }finally{await browser.close();}
