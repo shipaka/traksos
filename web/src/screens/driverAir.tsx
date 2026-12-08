@@ -29,13 +29,20 @@ function AirRoom({club}:{club:boolean}) {
   const [supportHint,setSupportHint] = useState(false);
   const [refresh,setRefresh] = useState(0);
   const logRef = useRef<HTMLDivElement>(null);
+  const composeRef = useRef<HTMLInputElement>(null);
   const retryFocus = useRef(false);
   useLayoutEffect(()=>{
-    if(air&&retryFocus.current){retryFocus.current=false;logRef.current?.focus();}
+    if(air&&retryFocus.current){retryFocus.current=false;(air.canPost?composeRef.current:logRef.current)?.focus();}
   },[air]);
   const warnSupport=(event:React.MouseEvent<HTMLAnchorElement>)=>{
     if(text.trim()&&!window.confirm('Сообщение в Эфире не отправлено. При переходе в поддержку черновик будет потерян. Продолжить?'))event.preventDefault();
   };
+  useEffect(()=>{
+    if(!text.trim())return;
+    const warn=(event:BeforeUnloadEvent)=>{event.preventDefault();event.returnValue='';};
+    window.addEventListener('beforeunload',warn);
+    return ()=>window.removeEventListener('beforeunload',warn);
+  },[text]);
   const keepAtBottom = useRef(true);
   const lastTailId = useRef<string|null>(null);
 
@@ -170,7 +177,7 @@ function AirRoom({club}:{club:boolean}) {
           onClick={()=>{retryFocus.current=true;setRefresh(n=>n+1);}}>Повторить загрузку эфира</button>
       </div>}
       {air?.canPost ? <form className="compose" onSubmit={e=>{e.preventDefault();void send();}}>
-        <input className="field" value={text} maxLength={400} disabled={posting}
+        <input ref={composeRef} className="field" value={text} maxLength={400} disabled={posting}
           onChange={e=>setText(e.target.value)} aria-label="Сообщение в эфир"
           placeholder="Напиши водителям… или @TrakBot, расскажи шутку" />
         <button className="btn" type="submit" disabled={posting||!text.trim()}>Отправить</button>

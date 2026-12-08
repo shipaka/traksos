@@ -296,12 +296,17 @@ export function InsuranceThread({requestId}:{requestId:string}){
   },[dirtyOffers]);
   const canSendMessage=!!d&&(d.isClient||d.isPartner)&&!isClosed;
   const partnerReturn=insuranceReturnRoute(insuranceReturnScope(me?.id,mode),requestId);
-  const backHref=isStaffViewer?(me?.roles.includes('admin')?'#/admin/section/vehicleServices':'#/moderation')
-    :isAgent?partnerReturn:'#/garage';
-  const backLabel=isStaffViewer?'К страховым обращениям':isAgent?(partnerReturn==='#/insurance/chats'?'К списку чатов':'К списку страховых заявок'):'Мой гараж';
+  const staffReturn=isStaffViewer||(!d&&(mode==='admin'||mode==='moderator'));
+  const agentReturn=isAgent||(!d&&mode==='insurer');
+  const backHref=staffReturn?(me?.roles.includes('admin')?'#/admin/section/vehicleServices':'#/moderation')
+    :agentReturn?partnerReturn:'#/garage';
+  const backLabel=staffReturn?'К страховым обращениям':agentReturn?(partnerReturn==='#/insurance/chats'?'К списку чатов':'К списку страховых заявок'):'Мой гараж';
   const status=insurancePresentation(stage,r?.status,isAgent?'partner':'client');
   const activeIndex=insuranceStepIndex(stage);
   const notify=()=>source.reload();
+  const [retrying,setRetrying]=useState(false);
+  const retry=async()=>{if(retrying)return;setRetrying(true);try{await source.reload();}finally{setRetrying(false);}};
+  const openCorrectionChat=()=>{setChatExpanded(true);threadRef.current?.querySelector<HTMLTextAreaElement>('.insurance-chat-editor textarea')?.focus();};
   const send=async()=>{
     const m=message.trim();if(!m||!canSendMessage)return;
     const v=await run(()=>post('/api/insurance/requests/'+requestId+'/messages',{message:m}),'Сообщение отправлено');
@@ -384,7 +389,7 @@ export function InsuranceThread({requestId}:{requestId:string}){
     <a className="insurance-back" href={backHref} onClick={event=>{
       if(dirtyOffers&&!window.confirm('Предложения не сохранены. Уйти и потерять черновик?'))event.preventDefault();
     }}>← {backLabel}</a>
-    {!d?<Loading error={source.error}/>:
+    {!d?<section className="card stack"><Loading error={source.error}/>{source.error&&<button className="btn ghost" type="button" disabled={retrying} onClick={()=>void retry()}>{retrying?'Загружаю…':'Повторить загрузку дела'}</button>}</section>:
     <>
       <section className="insurance-workflow-hero">
         <span>TRAKSOS · СТРАХОВАЯ ПЕРЕПИСКА</span>
@@ -460,6 +465,7 @@ export function InsuranceThread({requestId}:{requestId:string}){
               </div>)}
             </>}
           </section>
+          {canSendMessage&&canChangeCase&&['offers_sent','selected','processing'].includes(stage)&&<button type="button" className="btn ghost small" onClick={openCorrectionChat}>Обсудить корректировку</button>}
           {canSendMessage?<div className="insurance-chat-editor">
             {canChangeCase&&<p className="note">Для досылки документов запросите у назначенного агента защищённый способ передачи в этой переписке. Вложения заявителя пока не поддерживаются; не публикуйте документы в Эфире и не вставляйте секретные реквизиты в текст.</p>}
             <label>Сообщение агенту / клиенту

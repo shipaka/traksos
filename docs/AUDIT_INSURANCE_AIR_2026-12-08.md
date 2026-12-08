@@ -11,3 +11,6 @@ Audit 7529507624; CLAIM 7529685960; base b31913c5e7bc4e12dd1066a50e1bf5c8eca4eef
 - AIR-03 coded: confirm before losing unsent draft on all private support links (no auto-send or browser persistence).
 - AIR-04 coded: manual retry success restores focus to live log.
 Existing backend and browser regressions extended. CI and acceptance pending, no live publication, policy, document upload, payment, production, or ACL expansion. Reconcile shared main.tsx/guestCatalog.ts and notification changes before integration.
+
+## Consolidation with #844 (claim 7529821311)
+Keep transaction-bound notices and Club route from #845, absorb #844 correction action/focus, Air retry composer focus and cancelled-navigation regression, and beforeunload warning. FALL-03/04: retry case GET in-place, infer safe partner/staff back route from active mode while data unavailable; browser 503→retry regression added. No automatic write retries. INS-01/03/06 and versioned requote remain limited as documented; no persistent private drafts. #844 app.ts notification changes intentionally excluded to avoid duplicate notices. Fresh exact-head CI required.

@@ -310,7 +310,14 @@ try{
   await inboxPage.getByText('Нет заявок в работе.',{exact:true}).waitFor();
   await api('POST','/api/insurance/requests/'+requestId+'/accept',{},partner.token);
   // Agent-side validation should stay inside the TrakSOS workdesk.
+  const casePath='**/api/insurance/requests/'+requestId;
+  const failCase=async route=>{if(route.request().method()==='GET')await route.fulfill({status:503,contentType:'application/json',body:JSON.stringify({error:'temporary',message:'Временная ошибка дела'})});else await route.continue();};
+  await inboxPage.route(casePath,failCase);
   await inboxPage.goto(BASE+'/#/insurance/request/'+requestId);
+  await inboxPage.getByRole('button',{name:'Повторить загрузку дела'}).waitFor();
+  await inboxPage.getByRole('link',{name:'К списку страховых заявок'}).waitFor();
+  await inboxPage.unroute(casePath,failCase);
+  await inboxPage.getByRole('button',{name:'Повторить загрузку дела'}).click();
   await inboxPage.getByRole('button',{name:'Отправить 1 предложений клиенту'}).click();
   await inboxPage.locator('.insurance-validation-alert').getByText(/Предложение 1/).waitFor();
   assert(await inboxPage.locator('[data-insurance-offer-field="0-company"]').evaluate(el=>document.activeElement===el),
@@ -346,6 +353,8 @@ try{
   await clientPage.getByText('Страховая А',{exact:true}).waitFor();
   await clientPage.getByText('Страховая Б',{exact:true}).waitFor();
   await clientPage.getByText('Предложения готовы — выберите вариант',{exact:true}).waitFor();
+  await clientPage.getByRole('button',{name:'Обсудить корректировку'}).click();
+  assert(await clientPage.locator('.insurance-chat-editor textarea').evaluate(el=>document.activeElement===el),'Correction action did not focus private thread');
   await clientPage.screenshot({path:OUT+'/client-offers.png',fullPage:true});
   // After the agent's quote arrives, the homepage must explicitly call for choice.
   await clientPage.goto(BASE+'/#/');
