@@ -348,6 +348,34 @@ try{
        await notice.waitFor({state:'detached'});
        if(await floatingBot.count())await floatingBot.waitFor({state:'visible'});
      }
+     // Desktop primary links must lead to the same working sections as mobile.
+     const workLinks={
+       master:[['#/work/chats','Чат']],
+       tow:[['#/work/chats','Чат']],
+       service:[['#/base/inbox','Входящие заявки']],
+       master_service:[['#/base/inbox','Входящие заявки']],
+       insurer:[['#/insurance/requests','Заявки'],['#/insurance/chats','Чат']]
+     }[c.id]??[];
+     for(const [href,label] of workLinks){
+       const nav=page.locator(width>=1440?'.desktop-sidebar':'.tabbar');
+       const link=nav.locator('a[href="'+href+'"]');
+       if(await link.count()!==1 || !await link.isVisible())
+         throw Error(c.id+' '+width+': missing or duplicate primary work link '+href);
+       if(width>=1440 && !(await link.textContent()).includes(label))
+         throw Error(c.id+' '+width+': ambiguous desktop work link '+href);
+       await link.click();
+       await page.waitForURL(url=>url.hash===href);
+       await page.locator('main').first().waitFor({state:'visible'});
+       // Hash navigation precedes React's route commit. Wait for the real
+       // selected class rather than sampling the previous screen immediately.
+       if(width>=1440)
+         await nav.locator('a.active[href="'+href+'"]').waitFor({state:'visible',timeout:12000});
+       if(await page.getByText('Не удалось открыть раздел',{exact:true}).count())
+         throw Error(c.id+' '+width+': work route crashed '+href);
+       await assertClean(c.id+' '+width+' '+href);
+       await page.goto(BASE+'/'+c.url,{waitUntil:'domcontentloaded'});
+       await page.locator('.account-menu > summary').waitFor({timeout:12000});
+     }
      await assertClean(c.id+' '+width+' workdesk interactions');
      await page.goto(BASE+'/'+c.inside,{waitUntil:'domcontentloaded'});
      await page.locator('.account-menu > summary').waitFor({timeout:12000});
