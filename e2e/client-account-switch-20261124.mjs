@@ -199,8 +199,23 @@ try {
  await page.getByRole('button',{name:'Повторить загрузку транспорта'}).waitFor();
  await page.getByRole('button',{name:'Повторить загрузку транспорта'}).click();
  await wait('/api/vehicles','B',2);
- await answer('/api/vehicles','B',1,[]);
- await page.getByText('Ваш автопарк пока пуст').waitFor();
+ await answer('/api/vehicles','B',1,Array.from({length:31},(_,i)=>({id:'truck-'+i,brand:i===30?'Scania':'DAF',model:i===30?'R440':'XF',year:2018,plate:i===30?'А123ВС77':'Т'+String(i).padStart(3,'0')+'ММ77'})));
+ await page.getByText('Показано машин: 31 из 31').waitFor();
+ const search=page.getByRole('searchbox',{name:'Найти машину'});
+ const historyReads=()=>page.evaluate(()=>window.__clientMock.calls.filter(x=>x.user==='B'&&/^\\/api\\/vehicles\\/truck-.*\\/history$/.test(x.path)).length);
+ if(await historyReads()!==0)throw Error('Closed garage cards requested all vehicle histories');
+ await page.getByRole('button',{name:'Добавить машину',exact:true}).click();
+ await page.getByRole('button',{name:'Прицепы',exact:true}).click();
+ await search.fill('а123 вс77');
+ await page.getByText('Показано машин: 1 из 31').waitFor();
+ const truck=page.getByRole('button',{name:/Scania R440.*А123ВС77/});
+ await truck.click();await wait('/api/vehicles/truck-30/history','B',1);
+ if(await historyReads()!==1)throw Error('Opening one garage card loaded unrelated vehicle history');
+ await truck.click();await search.fill('Несуществующая');
+ await page.getByText('Машины по этому запросу не найдены.').waitFor();
+ await page.getByRole('button',{name:'Сбросить поиск'}).click();
+ await page.getByText('Показано машин: 31 из 31').waitFor();
+ if(await historyReads()!==1)throw Error('Clearing garage search triggered hidden histories');
 
  // Profile password fields are ephemeral, not shared across users.
  await nav('profile','A');
