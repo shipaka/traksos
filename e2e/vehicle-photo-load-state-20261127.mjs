@@ -27,6 +27,9 @@ try{
       await page.route('http://photo-test.invalid/**',async route=>{
         const path=new URL(route.request().url()).pathname;
         if(path==='/')return route.fulfill({contentType:'text/html',body:'<!doctype html><html lang="ru"><body><div id="root"></div></body></html>'});
+        if(path.endsWith('/kamaz-54901-k5.webp'))return route.fulfill({
+          contentType:'image/webp',path:new URL('../web/public/vehicles/models/kamaz-54901-k5.webp',import.meta.url).pathname
+        });
         if(path.endsWith('/scania-r520-2016.webp'))return route.fulfill({status:404,body:''});
         if(path.endsWith('/renault-premium-2006.webp'))return route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12"><rect width="12" height="12" fill="black"/></svg>'});
         return route.fulfill({status:404,body:''});
@@ -41,10 +44,18 @@ try{
       assert.match(await caption.innerText(),/Не удалось загрузить/);
       assert.equal(await credit.count(),0);
       assert.equal(await linked.getByRole('link').getAttribute('href'),'#/garage/truck-test');
-      await page.evaluate(()=>window.setVehicle({brand:'КАМАЗ',model:'54901',year:2024}));
+      // Same model outside the verified generation: the link must not show a later truck.
+      await page.evaluate(()=>window.setVehicle({brand:'КАМАЗ',model:'54901',year:2021}));
       await linked.getByText('Точное фото модели пока не добавлено',{exact:true}).waitFor();
       assert.match(await caption.innerText(),/Фото для этой модели пока нет/);
       assert.equal(await credit.count(),0);
+      await page.evaluate(()=>window.setVehicle({brand:'КАМАЗ',model:'54901',year:2024}));
+      await page.waitForFunction(()=>{
+        const img=document.querySelector('#linked img');
+        return img?.complete && img.naturalWidth>0 && img.src.endsWith('/kamaz-54901-k5.webp');
+      });
+      await credit.waitFor();
+      assert.match(await caption.innerText(),/Фото соответствующей модели/);
       await page.evaluate(()=>window.setVehicle({brand:'Renault',model:'Premium',year:2010}));
       await credit.waitFor();
       assert.match(await caption.innerText(),/Фото соответствующей модели/);
