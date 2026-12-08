@@ -69,7 +69,7 @@ const bundled=await build({
     contents:`
       import React,{useState} from 'react';
       import {createRoot} from 'react-dom/client';
-      import {BaseHome,BaseMoney,ServicesList,BookingPage,RequestCard} from './web/src/screens/base.tsx';
+      import {BaseHome,BaseCar,BaseMoney,ServicesList,BookingPage,RequestCard} from './web/src/screens/base.tsx';
       function TestApp(){
         const [user,setUser]=useState('sto-A');
         const [view,setView]=useState('base');
@@ -79,6 +79,7 @@ const bundled=await build({
         window.__sto.changeView=setView;
         window.__sto.changeBooking=setBookingId;
         if(view==='base')return React.createElement(BaseHome);
+        if(view==='station-car')return React.createElement(BaseCar,{id:bookingId});
         if(view==='money')return React.createElement(BaseMoney);
         if(view==='search')return React.createElement(ServicesList);
         if(view==='booking')return React.createElement(BookingPage,{id:bookingId});
@@ -197,8 +198,25 @@ try{
   await page.getByRole('status').filter({hasText:'Загрузка…'}).waitFor({timeout:2000});
   assert(await page.getByText('Рембаза «СТО A актуальная»').count()===0,
     'Account swap retained private old station data');
-  await answer(await baseIndex(5),center('СТО B'));
+  const deliveryFixture=center('СТО B');
+  deliveryFixture.groups.ready=[
+    {id:'ready-one',status:'ready',statusName:'Готова',vehicle:{brand:'READY-CI'},client:{name:'Клиент CI'}},
+    {id:'invoice-one',status:'invoiced',statusName:'Счёт выставлен',vehicle:{brand:'INVOICE-CI'},client:{name:'Клиент CI'}},
+    {id:'dispute-one',status:'disputed',statusName:'Спор по работам',vehicle:{brand:'DISPUTE-CI'},client:{name:'Клиент CI'}}
+  ];
+  await answer(await baseIndex(5),deliveryFixture);
   await page.getByRole('heading',{name:'Рембаза «СТО B»'}).waitFor();
+  await page.getByRole('button',{name:'Выдача и расчёт · 3',exact:true}).click();
+  const states=page.getByRole('group',{name:'Состояние выдачи и расчёта'});
+  const selectedRow=id=>page.locator('a.list-item[href="#/base/car/'+id+'"]');
+  await selectedRow('ready-one').waitFor();
+  assert(await selectedRow('invoice-one').count()===0&&await selectedRow('dispute-one').count()===0,'Non-ready bookings included in ready filter');
+  await states.getByRole('button',{name:'Ждёт расчёта · 1',exact:true}).click();
+  await selectedRow('invoice-one').waitFor();
+  assert(await selectedRow('ready-one').count()===0&&await selectedRow('dispute-one').count()===0,'Invoice filter mixed states');
+  await states.getByRole('button',{name:'Спор по работам · 1',exact:true}).click();
+  await selectedRow('dispute-one').waitFor();
+  assert(await selectedRow('invoice-one').count()===0&&await selectedRow('ready-one').count()===0,'Dispute filter mixed states');
   await page.screenshot({path:'e2e/shots/sto-reliability/sto-cabinet-390.png',fullPage:true});
   await page.setViewportSize({width:1440,height:900});
   await page.screenshot({path:'e2e/shots/sto-reliability/sto-cabinet-1440.png',fullPage:true});
@@ -207,6 +225,18 @@ try{
   await page.waitForTimeout(70);
   assert(await page.getByText('Старое A НЕ показывать').count()===0,
     'Late A response displaced the new B cabinet');
+
+  // A disputed case must explain the state even when no amount was supplied.
+  await page.evaluate(()=>window.__sto.changeBooking('dispute-one'));
+  await change('station-car');
+  const disputePath='/api/bookings/dispute-one';
+  await waitGet(disputePath);
+  const disputeIndex=await page.evaluate(path=>window.__sto.pending.findIndex(x=>x.path===path),disputePath);
+  await answer(disputeIndex,{...booking('СТО B'),status:'disputed',statusName:'Спор по работам',amount:null});
+  const disputeBanner=page.getByRole('region',{name:'Состояние выдачи и расчёта'});
+  await disputeBanner.getByText('Спор по работам',{exact:true}).waitFor();
+  await disputeBanner.getByText(/Ожидайте решения модератора/).waitFor();
+  assert(await page.getByRole('button',{name:'Выставить счёт',exact:true}).count()===0,'Disputed case offered invoice');
 
   // Real finance component: errors revoke amounts; retry fetches live data,
   // and a failed points call cannot invent a percentage limit.
