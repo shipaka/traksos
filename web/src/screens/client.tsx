@@ -1,3 +1,4 @@
+import { OrderVehiclePicker } from './orderVehiclePicker.tsx';
 import { GarageTrailers } from './garageTrailers.tsx';
 import { DiagnosticTimelineContent,type DiagnosticTimelineItem } from './miniTimeline.tsx';
 import { useEffect, useState, type ReactNode } from 'react';
@@ -790,10 +791,9 @@ function NewOrderForAccount({service}:{service:string}) {
 
       <Step n={1} id="f-car" title="Машина" req done={need.car} missing={tried && !need.car}>
         {vehicles.data?.length ? (
-          <select className="field" value={vehicleId} onChange={(e) => {setVehicleId(e.target.value);if(!fromConsult&&!parallelWith&&!continueFrom)setGarageTrailerId('');}}>
-            {vehicles.data.map((v: any) => <option key={v.id} value={v.id}>{v.brand} {v.model ?? ''} {v.year ?? ''} {v.plate ?? ''}</option>)}
-            <option value="">Другая машина</option>
-          </select>
+          <OrderVehiclePicker vehicles={vehicles.data} value={vehicleId} onChange={id => {
+            setVehicleId(id);if(!fromConsult&&!parallelWith&&!continueFrom)setGarageTrailerId('');
+          }} />
         ) : null}
         {(() => { const v = vehicles.data?.find((x: any) => x.id === vehicleId); const h = v ? seriesHint(v.brand, v.year) : seriesHint(car.brand, car.year); return h ? <span className="note" style={{ color: 'var(--accent)' }}>{h}</span> : null; })()}
         {!vehicleId && <VehicleFields value={car} onChange={setCar} />}
@@ -1224,6 +1224,25 @@ function GarageForAccount({focusVehicleId,userId}:{
   const [driverPhone, setDriverPhone] = useState('+7 ');
   const isDriver = !!me?.owner_id;
   const [serviceHistoryVersion, setServiceHistoryVersion] = useState(0);
+  const [vehicleQuery, setVehicleQuery] = useState('');
+  const [expandedVehicleId, setExpandedVehicleId] = useState<string|null>(focusVehicleId ?? null);
+  useEffect(() => {
+    if (focusVehicleId) { setVehicleQuery(''); setExpandedVehicleId(focusVehicleId); }
+  }, [focusVehicleId]);
+  const trucks = list.data ?? [];
+  // One account-scoped summary preserves active insurance visibility without
+  // mounting each vehicle's private service history in a large garage.
+  const multipleTrucks=trucks.length>1;
+  const garageServices=usePrivateRead<any[]>(()=>multipleTrucks?get('/api/vehicle-service-requests'):Promise.resolve([]),
+    'garage-active-services:'+userId+':'+multipleTrucks+':'+serviceHistoryVersion,
+    e=>e.type==='vehicle_service'||e.type==='connection_restored');
+  const garageInsurance=(garageServices.data??[]).filter(r=>r.kind==='insurance'&&isOpenInsuranceRequest(r.status));
+  const normalized = (value: unknown) => String(value ?? '').toLocaleLowerCase('ru-RU').replace(/[\s-]+/g, '');
+  const query = normalized(vehicleQuery);
+  const visibleTrucks = trucks.filter(v => !query || normalized([v.brand, v.model, v.year, v.plate, v.trailer_plate].join(' ')).includes(query));
+  const scrollToSection = (id: string) => {
+    document.getElementById(id)?.scrollIntoView({block:'start',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+  };
   useEffect(() => {
     const refresh = () => { if (document.visibilityState === 'visible' && navigator.onLine) setServiceHistoryVersion(v => v + 1); };
     document.addEventListener('visibilitychange', refresh);
@@ -1245,12 +1264,38 @@ function GarageForAccount({focusVehicleId,userId}:{
         <h1>Мой гараж</h1>
         <div className="sub">Машина сохраняется один раз и выбирается одним нажатием во всех заявках.</div>
       </div>
+      {multipleTrucks&&garageServices.error&&<section className="card stack" role="alert">
+        <b>Не удалось загрузить активные страховые заявки</b>
+        <button type="button" className="btn ghost small" onClick={()=>void garageServices.reload()}>Повторить загрузку страховых заявок</button>
+      </section>}
+      {multipleTrucks&&garageInsurance.length>0&&<section className="insurance-garage-active stack" aria-label="Активные страховые заявки">
+        {garageInsurance.map(r=>{
+          const state=insurancePresentation(r.insurance_stage,r.status);
+          const vehicle=trucks.find(v=>v.id===r.vehicle_id);
+          return <article className={'insurance-garage-live tone-'+state.tone} key={r.id}>
+            <span className="insurance-step-title">{[r.brand??vehicle?.brand,r.model??vehicle?.model,r.plate??vehicle?.plate].filter(Boolean).join(' · ')||'Активная страховка'}</span>
+            <strong>{state.label}</strong><p>{state.next}</p>
+            {r.insurance_stage?<a className="btn small" href={'#/insurance/request/'+encodeURIComponent(r.id)}>Открыть заявку и предложения →</a>
+              :vehicle?<button className="btn ghost small" type="button" onClick={()=>{setVehicleQuery('');setExpandedVehicleId(vehicle.id);}}>Открыть машину</button>:null}
+          </article>;
+        })}
+      </section>}
+      {list.data && trucks.length > 0 && <section className="card flat stack" aria-label="Поиск транспорта">
+        <label className="stack" style={{gap:4}}><span className="label">Найти машину</span>
+          <input className="field" type="search" value={vehicleQuery} onChange={e=>setVehicleQuery(e.target.value)} placeholder="Марка, модель, год или госномер" />
+        </label>
+        <div className="row" style={{flexWrap:'wrap',gap:8}}>
+          {!isDriver && <button type="button" className="btn ghost small" onClick={()=>scrollToSection('garage-add-form')}>Добавить машину</button>}
+          {(isDriver || me?.roles.includes('client')) && <button type="button" className="btn ghost small" onClick={()=>scrollToSection('garage-trailers-section')}>Прицепы</button>}
+          {vehicleQuery && <button type="button" className="btn ghost small" onClick={()=>setVehicleQuery('')}>Сбросить поиск</button>}
+        </div>
+        <span className="note" role="status">Показано машин: {visibleTrucks.length} из {trucks.length}</span>
+      </section>}
       {!isDriver && (
         <button className="linkrow" onClick={() => go('fleet')}>
           <span><b>Мой парк</b><small>водители и лимиты, QR-наклейки, подтверждение заказов, ЭДО</small></span><span aria-hidden="true">›</span>
         </button>
       )}
-      {(isDriver || me?.roles.includes("client")) && <GarageTrailers trucks={list.data??[]} readOnly={isDriver||!!me?.roles.includes("driver")} />}
       {list.data?.length===0 && <section className="tr-approved-garage-compact" aria-label="Транспорт пока не добавлен" role="status">
         <span className="tr-approved-garage-compact-symbol" aria-hidden="true">▤</span>
         <div className="tr-approved-garage-compact-copy">
@@ -1266,8 +1311,15 @@ function GarageForAccount({focusVehicleId,userId}:{
       {!list.data ? <div className="stack"><Loading error={list.error} />
         {list.error&&<button type="button" className="btn ghost small"
           onClick={()=>{void list.reload();}}>Повторить загрузку транспорта</button>}</div>
-        : list.data.map((v: any) => (
-        <div key={v.id} id={`garage-vehicle-${v.id}`} className="card">
+        : visibleTrucks.map((v: any) => {
+        const expanded = trucks.length === 1 || expandedVehicleId === v.id;
+        return <div key={v.id} id={`garage-vehicle-${v.id}`} className="card">
+          {trucks.length > 1 && <button type="button" className="linkrow" aria-expanded={expanded}
+            onClick={()=>{setExpandedVehicleId(expanded?null:v.id);setDriverFor(null);}}>
+            <span><b>{v.brand} {v.model ?? ''}{v.year ? `, ${v.year}` : ''}</b><small>{v.plate || 'без номера'}{v.trailer_plate ? ` · Прицеп ${v.trailer_plate}` : ''} · Машина {trucks.findIndex(t=>t.id===v.id)+1} в списке</small></span>
+            <span>{expanded?'Свернуть':'Открыть'}</span>
+          </button>}
+          {expanded && <>
           <VehiclePhotoLink brand={v.brand} model={v.model} year={v.year} plate={v.plate} href={`#/garage/${v.id}`}/>
           <div className="between"><b>{v.brand} {v.model ?? ''}{v.year ? `, ${v.year}` : ''}</b><span className="pill">{v.plate ?? 'без номера'}</span></div>
           {v.trailer_plate && <span className="note">Прицеп {v.trailer_plate}</span>}
@@ -1279,7 +1331,7 @@ function GarageForAccount({focusVehicleId,userId}:{
           </div>
           <VehicleExtendedDetails vehicle={v} isDriver={isDriver} onSaved={()=>list.reload()} />
           <VehicleServiceApplication vehicleId={v.id} onCreated={() => setServiceHistoryVersion(v => v + 1)} />
-          <VehicleServiceHistory id={v.id} isDriver={isDriver} refreshVersion={serviceHistoryVersion} />
+          <VehicleServiceHistory id={v.id} isDriver={isDriver} refreshVersion={serviceHistoryVersion} hideActivePreview={multipleTrucks&&!garageServices.error&&!garageServices.loading} />
           <VehicleHistory id={v.id} initialOpen={focusVehicleId===v.id} />
           <a className="btn ghost small" href={'#/mini-diagnostic/'+encodeURIComponent(v.id)}>Мои диагностики этой машины</a>
 
@@ -1301,8 +1353,11 @@ function GarageForAccount({focusVehicleId,userId}:{
               <button className="btn bad small" onClick={async () => { if (confirmDelete() && await run(() => del(`/api/vehicles/${v.id}`))) list.reload(); }}>Удалить</button>
             </div>
           ))}
-        </div>
-      ))}
+          </>}
+        </div>;
+      })}
+      {list.data && trucks.length > 0 && visibleTrucks.length === 0 && <p className="note" role="status">Машины по этому запросу не найдены.</p>}
+      {(isDriver || me?.roles.includes('client')) && <div id="garage-trailers-section"><GarageTrailers trucks={trucks} readOnly={isDriver||!!me?.roles.includes('driver')} /></div>}
 
       {!isDriver && (
         <form id="garage-add-form" className="card" onSubmit={(e) => { e.preventDefault(); add(); }}>

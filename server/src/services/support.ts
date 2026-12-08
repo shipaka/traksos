@@ -7,7 +7,7 @@ import { bad, conflict, forbidden, notFound, type AuthUser } from '../http/route
 import { maskPhones } from '../util.ts';
 import { createSupportTechnicalReport } from './supportTechnicalReport.ts';
 
-export const TOPICS = ['Мастер не приехал', 'Не согласен с суммой', 'Проблема с оплатой', 'Отказ от оплаты', 'Вернуть деньги', 'Жалоба на исполнителя', 'Жалоба на клиента', 'Не работает приложение', 'Другое'];
+export const TOPICS = ['Мастер не приехал', 'Не согласен с суммой', 'Проблема с оплатой', 'Отказ от оплаты', 'Вернуть деньги', 'Жалоба на исполнителя', 'Жалоба на клиента', 'Не работает приложение', 'Проблема с доставкой', 'Другое'];
 
 const isStaff = (u: AuthUser) => u.roles.includes('admin') || u.roles.includes('moderator');
 
@@ -81,11 +81,13 @@ export class SupportService {
       (ids,notice)=>this.notifier.deliverStored(ids,{type:'support',ticketId:notice.data.ticketId},notice));
   }
 
-  async open(user: AuthUser, p: { topic: string; text: string; orderId?: string; ledgerEntryId?: number }) {
+  async open(user: AuthUser, p: { topic: string; text: string; orderId?: string; ledgerEntryId?: number; deliveryId?: string }) {
     const text = p.text.trim();
     if (text.length < 3) throw bad('empty', 'Опишите, что случилось');
     // The stored body and notification preview share one redacted version.
     const safeText = maskPhones(text).text;
+    if (p.deliveryId && (p.orderId || p.ledgerEntryId !== undefined)) throw bad('context', 'Выберите один контекст обращения');
+    if (p.deliveryId) return this.openDelivery(user, p.deliveryId, p.topic, safeText);
     let number: number | null = null;
     // Вопрос по конкретной операции: начисление, списание, выплата — поддержка увидит её целиком
     if (p.ledgerEntryId) {
@@ -173,6 +175,32 @@ export class SupportService {
     return this.thread(user, t!.id);
   }
 
+  private async openDelivery(user: AuthUser, deliveryId: string, topic: string, safeText: string) {
+    // The assignment and ticket creation share a transaction; reassignment
+    // cannot occur between the ownership check and the initial message.
+    const result = await this.db.tx(async q => {
+      const delivery = await q.one<{ number: number }>(
+        `select o.number from shop_courier_deliveries d join shop_orders o on o.id=d.shop_order_id
+          where d.id=$1 and d.courier_id=$2 and exists(
+            select 1 from users u where u.id=$2 and u.status='active' and u.deleted_at is null
+              and u.delete_requested_at is null and u.admin_preview_until is null and 'courier'=any(u.roles))
+          for update of d`, [deliveryId, user.id]);
+      if (!user.roles.includes('courier') || !delivery) throw notFound('Доставка не назначена этому курьеру');
+      const created = await q.one<{ id: string; number: number }>(
+        `insert into support_tickets(user_id, delivery_id, delivery_number, topic, sla_deadline_at)
+          values ($1,$2,$3,$4,$5) returning id, number`,
+        [user.id, deliveryId, delivery.number, topic.slice(0, 80), new Date(this.now().getTime() + 3_600_000)]);
+      await q.query('insert into support_messages(ticket_id, sender_id, body) values ($1,$2,$3)',
+        [created!.id, user.id, safeText]);
+      return created!;
+    });
+    await this.notifier.notify(await this.intakeStaffIds(), { type: 'support', ticketId: result.id }, {
+      kind: 'normal', title: maskPhones(`Обращение №${result.number}: ${topic}`).text,
+      body: safeText.slice(0, 100), data: { ticketId: result.id },
+    });
+    return this.thread(user, result.id);
+  }
+
   async post(user: AuthUser, ticketId: string, body: string) {
     await this.mustSee(user, ticketId);
     const text = body.trim();
@@ -258,7 +286,7 @@ export class SupportService {
 
   async mine(user: AuthUser) {
     return this.db.query(
-      `select t.id, t.number, t.topic, t.status, t.order_id, o.number as order_number, t.created_at, t.updated_at,
+      `select t.id, t.number, t.topic, t.status, t.order_id, o.number as order_number, t.delivery_id, t.delivery_number, t.created_at, t.updated_at,
               (select body from support_messages m where m.ticket_id=t.id order by m.id desc limit 1) as last
          from support_tickets t left join orders o on o.id=t.order_id where t.user_id=$1 order by t.updated_at desc limit 50`, [user.id]);
   }
@@ -266,7 +294,7 @@ export class SupportService {
   /** Неотвеченные обращения — по ближайшему сроку первого ответа; затем ожидающие сотрудника. */
   async queue(status: 'open' | 'closed' = 'open') {
     return this.db.query(
-      `select t.id, t.number, t.topic, t.status, t.order_id, o.number as order_number, t.created_at, t.updated_at,
+      `select t.id, t.number, t.topic, t.status, t.order_id, o.number as order_number, t.delivery_id, t.delivery_number, t.created_at, t.updated_at,
               u.id as user_id, u.name, u.phone, a.name as assignee_name,
               t.sla_deadline_at, t.first_staff_reply_at, t.sla_overdue_at,
               (select body from support_messages m where m.ticket_id=t.id order by m.id desc limit 1) as last,
@@ -276,6 +304,43 @@ export class SupportService {
         order by case when t.status='open' and t.first_staff_reply_at is null and t.sla_deadline_at is not null then 0 else 1 end,
           case when t.status='open' and t.first_staff_reply_at is null then t.sla_deadline_at end asc nulls last,
           waiting desc nulls last, t.updated_at desc, t.id asc limit 200`, [status]);
+  }
+
+  /** Paged read model. Legacy array routes keep their installed-client contract.
+   * Count, SLA classification and rows come from the same statement snapshot. */
+  async page(user: AuthUser, staff: boolean, status: 'open' | 'closed', page: number, number: string, overdueOnly: boolean) {
+    if (staff && !isStaff(user)) throw forbidden('Недоступная очередь');
+    const size = 30;
+    const now = this.now();
+    const ordering = status==='open'
+      ? 'first_pending desc, priority_deadline asc nulls last, waiting desc nulls last, updated_at desc, id desc'
+      : 'updated_at desc, id desc';
+    const result = await this.db.one<{ total: number; rows: any[] }>(`
+      with scoped as (
+        select t.id,t.number,t.topic,t.status,t.order_id,o.number as order_number,t.delivery_id,t.delivery_number,
+          t.created_at,t.updated_at,t.sla_deadline_at,t.first_staff_reply_at,t.sla_overdue_at,
+          ${staff ? 'u.id as user_id,u.name,u.phone,a.name as assignee_name,' : ''}
+          (select body from support_messages m where m.ticket_id=t.id order by m.id desc limit 1) as last,
+          (select not from_staff from support_messages m where m.ticket_id=t.id and m.sender_id is not null order by m.id desc limit 1) as waiting,
+          (t.status='open' and t.first_staff_reply_at is null) as first_pending,
+          case when t.status='open' and t.first_staff_reply_at is null then t.sla_deadline_at end as priority_deadline,
+          (t.status='open' and t.first_staff_reply_at is null and t.sla_deadline_at is not null and t.sla_deadline_at<=$5) as overdue
+        from support_tickets t left join orders o on o.id=t.order_id
+        ${staff ? 'join users u on u.id=t.user_id left join users a on a.id=t.assignee_id' : ''}
+        where t.status=$2 and ($3::text='' or t.number::text=$3 or o.number::text=$3 or t.delivery_number::text=$3)
+          and exists(select 1 from users actor where actor.id=$1 and actor.status='active'
+            and actor.deleted_at is null and actor.delete_requested_at is null
+            ${staff ? "and actor.admin_preview_until is null and actor.roles && '{admin,moderator}'::text[]" : ''})
+          ${staff ? '' : 'and t.user_id=$1'}
+      ), filtered as (
+        select * from scoped where not $4::boolean or overdue
+      ), page_rows as (
+        select * from filtered order by ${ordering} limit $6 offset $7
+      )
+      select (select count(*)::int from filtered) as total,
+        coalesce(jsonb_agg(to_jsonb(p) order by ${ordering}),'[]'::jsonb) as rows from page_rows p
+    `,[user.id,status,number,overdueOnly,now,size,(page-1)*size]);
+    return {status,page,pageSize:size,total:result?.total??0,items:result?.rows??[],serverNow:now.toISOString()};
   }
 
   async thread(user: AuthUser, ticketId: string, diagnosticsEnabled = false) {
@@ -307,7 +372,8 @@ export class SupportService {
       ...(diagnosticCapability ? { diagnosticCapability } : {}),
       createdAt: t.created_at, slaDeadlineAt: t.sla_deadline_at,
       firstStaffReplyAt: t.first_staff_reply_at, slaOverdueAt: t.sla_overdue_at,
-      order, author, messages, entry };
+      order, author, messages, entry,
+      ...(t.delivery_number != null ? { delivery: { id: t.delivery_id, number: t.delivery_number } } : {}) };
   }
 
   private async mustSee(user: AuthUser, ticketId: string) {

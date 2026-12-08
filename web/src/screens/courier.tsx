@@ -251,7 +251,7 @@ function CourierDeliveryForJob({id}:{id:string}){
         {job.receivedAt&&Number.isFinite(Date.parse(job.receivedAt))&&<p>Получено: {new Date(job.receivedAt).toLocaleString('ru-RU',{timeZone:'Europe/Moscow',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})} МСК</p>}
       </section>}
       {job.status==='cancelled'&&<section className="courier-trip courier-waiting"><strong>Доставка отменена</strong><p>Дальнейшие действия по доставке недоступны.</p></section>}
-      <a href="#/support" className="courier-support">Связаться с поддержкой по доставке</a>
+      <a href={job.status==='received'||job.status==='cancelled'?'#/support':'#/support/new?delivery='+encodeURIComponent(job.id)} className="courier-support">Связаться с поддержкой по доставке</a>
     </>}
   </main>;
 }
