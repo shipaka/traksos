@@ -65,7 +65,7 @@ function Session({token}:{token:string}){
       window.removeEventListener('focus',reset);window.removeEventListener('online',visibility);window.removeEventListener('offline',visibility);for(const e of authEvents)window.removeEventListener(e,invalidate);};
   },[]);
   if(invalid||hidden||getToken()!==token)return null;
-  if(offline)return <div className="tr-staff-workspace stack"><StaffWorkspaceHeader title="Рабочее пространство автопарка"/><p role="status">Рабочие данные скрыты без подключения.</p></div>;
+  if(offline)return <div className="tr-staff-workspace stack"><StaffWorkspaceHeader title="Рабочее пространство автопарка"/><p role="status">Рабочие данные скрыты без подключения.</p><p className="note">После восстановления сети кабинет заново проверит ваш рабочий доступ и загрузит актуальные данные.</p></div>;
   return <StaffRefreshBoundary pulse={pulse}><Workspace key={epoch} token={token}/></StaffRefreshBoundary>;
 }
 function Workspace({token}:{token:string}){
@@ -113,7 +113,7 @@ function Owner({context,token}:{context:Context;token:string}){
   };
   return <section className="card stack"><h2>{context.name} · Сотрудники</h2>
     {read.loading&&<p role="status">Загружаем сотрудников…</p>}
-    {read.error?<p role="alert">{read.error}</p>:read.data&&<div className="stack" hidden={read.loading} style={read.loading?{display:"none"}:undefined}>
+    {read.error?<StaffReadError message={read.error} reload={read.reload}/>:read.data&&<div className="stack" hidden={read.loading} style={read.loading?{display:"none"}:undefined}>
       <form className="stack" onSubmit={e=>{e.preventDefault();void run('/invite',{phone,role});}}>
         <label>Телефон существующего личного аккаунта<input className="field" type="tel" value={phone} onChange={e=>setPhone(e.currentTarget.value)} required/></label>
         <label>Рабочее назначение<select className="field" value={role} onChange={e=>setRole(e.currentTarget.value==='accountant'?'accountant':'mechanic')}><option value="mechanic">Механик</option><option value="accountant">Бухгалтер</option></select></label>
