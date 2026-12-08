@@ -60,7 +60,7 @@ import './mobileCookieSafeArea20261123.css';
 import { createRoot } from 'react-dom/client';
 import { Component, Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { get, post, getToken, connectWs, API_URL, onEvent, ApiError } from './api.ts';
-import { MeCtx, ToastProvider, useRoute, useToast, type Me } from './ui.tsx';
+import { MeCtx, ToastProvider, useMe, useRoute, useToast, type Me } from './ui.tsx';
 import { native } from './native.ts';
 import { guestCustomerDestination, guestMapStationChoice } from './guestCatalog.ts';
 // Native bridge is present before the bundled application starts.
