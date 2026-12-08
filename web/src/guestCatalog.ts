@@ -16,7 +16,7 @@ export const PUBLIC_HOME_TILES = [
   { id:'air', icon:'◉', title:'Эфир', hint:'Общение и помощь водителей', href:'#/explore/air' },
   { id:'sto', icon:'⚒', title:'СТО', hint:'Проверенные сервисы и ремонт', href:'#/explore/sto' },
   { id:'ecu', icon:'▣', title:'ЭБУ', hint:'Диагностика и решения', href:'#/explore/ecu' },
-  { id:'parts', icon:'⚙', title:'Запчасти', hint:'Поиск и подбор деталей', href:'#/explore/parts' },
+  { id:'parts', icon:'⚙', title:'Запчасти', hint:'Доступность каталога и история покупок после входа', href:'#/explore/parts' },
   { id:'insurance', icon:'◇', title:'Страхование', hint:'Подбор полиса для грузовика', href:'#/explore/insurance' },
 ] as const;
 

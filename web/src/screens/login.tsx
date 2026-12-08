@@ -80,7 +80,9 @@ type Intent = 'help' | 'login' | 'register' | 'join' | 'reset' | 'activate';
 function authErrorMessage(error: unknown, fallback: string): string {
   if (!(error instanceof ApiError)) return fallback;
   const requestId = error.data?.requestId;
-  return error.message + (typeof requestId === 'string' && requestId ? ' · Код обращения: ' + requestId : '');
+  const message = error.code === 'sms_rejected' || (error.status >= 500 && /SMS\.ru/i.test(error.message))
+    ? 'Не удалось отправить код. Повторите попытку позже или обратитесь в поддержку.' : error.message;
+  return message + (typeof requestId === 'string' && requestId ? ' · Код обращения: ' + requestId : '');
 }
 
 /** Куда вести после входа: по ролям из ответа сервера */
@@ -146,7 +148,7 @@ export function Login({ driver, entry, serviceContext, mapStationId }: {
   }, [serviceContext,mapStationId]);
   const [phone, setPhone] = useState(() => {
     try {
-      if ((entry !== 'register' && entry !== 'login') || sessionStorage.getItem('traksos.authTransition') !== entry) return '+7 ';
+      if ((entry !== 'register' && entry !== 'login' && entry !== 'reset') || sessionStorage.getItem('traksos.authTransition') !== entry) return '+7 ';
       const draft = sessionStorage.getItem('traksos.authPhoneDraft') || '+7 ';
       sessionStorage.removeItem('traksos.authTransition');
       sessionStorage.removeItem('traksos.authPhoneDraft');
@@ -171,6 +173,24 @@ export function Login({ driver, entry, serviceContext, mapStationId }: {
   const [inviteNewPassword, setInviteNewPassword] = useState('');
   const [loginError, setLoginError] = useState('');
   const [codeError, setCodeError] = useState('');
+  const [verifyError, setVerifyError] = useState('');
+  const [passwordError, setPasswordError] = useState('');
+  const codeInput = useRef<HTMLInputElement>(null);
+  const passwordInput = useRef<HTMLInputElement>(null);
+  const resendDeadlines = useRef(new Map<string, number>());
+  const [clock, setClock] = useState(Date.now);
+  const smsPhoneKey = phone.replace(/\D/g, '').replace(/^8/, '7');
+  const resendRemaining = Math.max(0, Math.ceil(((resendDeadlines.current.get(smsPhoneKey) ?? 0) - clock) / 1000));
+  useEffect(() => {
+    if (!resendRemaining) return;
+    const timer = window.setInterval(() => setClock(Date.now()), 250);
+    return () => window.clearInterval(timer);
+  }, [resendRemaining > 0]);
+  const startResendWait = (key: string) => {
+    const now = Date.now();
+    resendDeadlines.current.set(key, now + 60_000);
+    setClock(now);
+  };
   const [codeStatus, setCodeStatus] = useState('');
   const [loginBusy, setLoginBusy] = useState(false);
   const [devCode, setDevCode] = useState<string | null>(null);
@@ -227,6 +247,7 @@ export function Login({ driver, entry, serviceContext, mapStationId }: {
     setCode('');
     setDevCode(null);
     setCodeError('');
+    setVerifyError(''); setPasswordError('');
     setCodeStatus('');
     setInsurerOnly(false);
     cancelPendingLogin();
@@ -242,6 +263,7 @@ export function Login({ driver, entry, serviceContext, mapStationId }: {
     setInviteChange(false); setInviteNewPassword('');
     setCodeStatus('');
     setCodeError('');
+    setVerifyError(''); setPasswordError('');
     setInsurerOnly(false);
   };
 
@@ -258,6 +280,16 @@ export function Login({ driver, entry, serviceContext, mapStationId }: {
       sessionStorage.setItem('traksos.authPhoneDraft', phone);
     } catch { /* Strict private browsing */ }
     go('login');
+  };
+
+  const startPasswordReset = () => {
+    otherAuthNumber();
+    if (!entry || driver) { setIntent('reset'); return; }
+    try {
+      sessionStorage.setItem('traksos.authTransition', 'reset');
+      sessionStorage.setItem('traksos.authPhoneDraft', phone);
+    } catch { /* strict private browsing */ }
+    go('reset');
   };
 
   // A routed auth form must clear its URL as well as local state on Back.
@@ -322,9 +354,9 @@ export function Login({ driver, entry, serviceContext, mapStationId }: {
   const partnerAccountType = intent === 'join' && (role === 'master' || role === 'service') && hybridMasterService
     ? 'master_service' : role;
   async function sendCode() {
-    if (busy) return;
+    if (busy || (resendDeadlines.current.get(smsPhoneKey) ?? 0) > Date.now()) return;
     const generation = ++authGeneration.current;
-    setCodeError('');
+    setCodeError(''); setVerifyError('');
     const digits = phone.replace(/\D/g, '');
     if (digits.length !== 11 || !/^[78]/.test(digits)) {
       setCodeError('Введите номер полностью: +7 и 10 цифр.');
@@ -353,13 +385,16 @@ export function Login({ driver, entry, serviceContext, mapStationId }: {
         // not overwrite the current form with an error from the old number.
         if (generation !== authGeneration.current) return null;
         if (e instanceof ApiError && e.code === 'insurer_only') setInsurerOnly(true);
+        if (e instanceof ApiError && e.code === 'too_often') startResendWait(smsPhoneKey);
         setCodeError(authErrorMessage(e, 'Не удалось связаться с сервером. Проверьте интернет и повторите попытку.'));
-        throw e;
+        return null;
       }
     }, null);
     if (generation !== authGeneration.current) return;
     setCodeStatus('');
     if (r?.sent === true) {
+      startResendWait(smsPhoneKey);
+      setCode('');
       setDevCode(r.devCode ?? null);
       setStep('code');
       setCodeError('');
@@ -382,6 +417,7 @@ export function Login({ driver, entry, serviceContext, mapStationId }: {
         setLoginError('Введите пароль. Если забыли его, нажмите «Забыли пароль?».');
         return;
       }
+      if (password.length > 128) { setPasswordError('Пароль не может быть длиннее 128 символов.'); return; }
       if (inviteChange && inviteNewPassword.length < 10) { setLoginError('Введите новый пароль (не менее 10 символов).'); return; }
       loginPending.current = generation;
       setLoginBusy(true);
@@ -397,6 +433,10 @@ export function Login({ driver, entry, serviceContext, mapStationId }: {
         if (loginPending.current === generation) cancelPendingLogin();
       }
       return;
+    }
+    setVerifyError(''); setPasswordError('');
+    if (password.length < 10 || password.length > 128) {
+      setPasswordError('Пароль должен содержать от 10 до 128 символов.'); passwordInput.current?.focus(); return;
     }
     const generation = ++authGeneration.current;
     const r = await run(async () => {
@@ -414,9 +454,14 @@ export function Login({ driver, entry, serviceContext, mapStationId }: {
           setAppealToken(e.data.appealToken);
           return null;
         }
-        if (generation === authGeneration.current && e instanceof ApiError && e.code === 'insurer_only')
-          setInsurerOnly(true);
-        throw e;
+        if (e instanceof ApiError && e.code === 'insurer_only') setInsurerOnly(true);
+        if (e instanceof ApiError && e.code === 'weak_password') {
+          setPasswordError(authErrorMessage(e, 'Проверьте пароль.')); passwordInput.current?.focus();
+        } else {
+          setVerifyError(authErrorMessage(e, 'Не удалось подтвердить код. Повторите попытку.'));
+          if (e instanceof ApiError && e.code === 'wrong_code') codeInput.current?.focus();
+        }
+        return null;
       }
     }, null);
     if (r && generation === authGeneration.current) await signedIn(r, generation);
@@ -701,7 +746,9 @@ export function Login({ driver, entry, serviceContext, mapStationId }: {
         <h1 id="tr-auth-title">{title}</h1>
         <div className="sub">{serviceContext === 'sos' && intent === 'login'
           ? 'После входа выберите выездного мастера, эвакуатор или СТО. Переход на этот экран не отправляет заявку.'
-          : serviceContext==='sto' && guestMapStationChoice(mapStationId)
+          : serviceContext==='parts' && intent==='login'
+             ? 'После входа покажем текущую доступность каталога и историю покупок.'
+             : serviceContext==='sto' && guestMapStationChoice(mapStationId)
             ? 'После входа проверим доступность выбранной СТО и откроем её карточку. Запись автоматически не создаётся.'
             : sub}</div>
       </div>
@@ -718,12 +765,12 @@ export function Login({ driver, entry, serviceContext, mapStationId }: {
       ) : intent === 'login' ? (
         <form className="stack" onSubmit={(e) => { e.preventDefault(); verify(); }}>
           <Field label="Телефон"><input className="field" type="tel" autoComplete="username" value={phone} onChange={(e) => { changeAuthPhone(e.target.value); setLoginError(''); }} /></Field>
-          <Field label="Пароль"><input className="field" type="password" autoComplete="current-password" value={password} onChange={(e) => { authGeneration.current += 1; cancelPendingLogin(); setPassword(e.target.value); setInviteChange(false); setInviteNewPassword(''); setLoginError(''); }} /></Field>
+          <Field label="Пароль"><input className="field" type="password" autoComplete="current-password" maxLength={128} value={password} aria-invalid={!!passwordError} aria-describedby={passwordError ? "auth-password-error" : undefined} onChange={(e) => { authGeneration.current += 1; cancelPendingLogin(); setPassword(e.target.value); setPasswordError(''); setInviteChange(false); setInviteNewPassword(''); setLoginError(''); }} />{passwordError && <span id="auth-password-error" role="alert">{passwordError}</span>}</Field>
           {inviteChange && <Field label="Придумайте свой пароль (от 10 символов)"><input className="field" type="password" autoComplete="new-password" minLength={10} maxLength={128} value={inviteNewPassword} onChange={e=>{authGeneration.current+=1;cancelPendingLogin();setInviteNewPassword(e.target.value);}} /></Field>}
           {loginError && <div role="alert" className="card" style={{ borderColor: 'var(--danger, #e25b69)' }}>{loginError}</div>}
           <button className="btn" disabled={loginBusy}>{loginBusy ? 'Входим…' : inviteChange ? 'Установить пароль и войти' : 'Войти'}</button>
           <button type="button" className="btn ghost" onClick={startClientRegistration}>Нет аккаунта? Зарегистрироваться</button>
-          <button type="button" className="btn ghost" onClick={() => { authGeneration.current += 1; cancelPendingLogin(); setIntent('reset'); setStep('phone'); setCode(''); setDevCode(null); }}>Забыли пароль?</button>
+          <button type="button" className="btn ghost" onClick={startPasswordReset}>Забыли пароль?</button>
           <button type="button" className="btn ghost" onClick={backToPublic}>Назад</button>
         </form>
       ) : step === 'phone' ? (
@@ -796,25 +843,31 @@ export function Login({ driver, entry, serviceContext, mapStationId }: {
           </label>}
           {codeError && <div className="card" role="alert" style={{ borderColor: 'var(--danger, #e25b69)' }}>{codeError}</div>}
           {codeStatus && <div className="note" role="status">{codeStatus}</div>}
-          <button className="btn" disabled={busy}>{busy ? 'Отправляем…' : 'Получить код'}</button>
+          <button className="btn" disabled={busy || resendRemaining > 0}>{busy ? 'Отправляем…' : resendRemaining > 0 ? `Получить код через ${resendRemaining} с` : 'Получить код'}</button>
           {intent !== 'login' && <button type="button" className="btn ghost" onClick={startPasswordLogin}>Уже есть аккаунт? Войти по паролю</button>}
           {!driver && <button type="button" className="btn ghost" onClick={backToPublic}>Назад</button>}
         </form>
       ) : (
         <form className="stack" onSubmit={(e) => { e.preventDefault(); verify(); }}>
           <Field label={`Код из SMS на ${phone}`} hint={devCode ? `Тестовый режим: код ${devCode}` : undefined}>
-            <input className="field" inputMode="numeric" autoComplete="one-time-code" autoFocus maxLength={6} value={code}
-              onChange={(e) => { authGeneration.current += 1; setCode(e.target.value.replace(/\D/g, '')); }} style={{ fontSize: 24, letterSpacing: 8, textAlign: 'center' }} />
+            <input ref={codeInput} className="field" inputMode="numeric" autoComplete="one-time-code" autoFocus maxLength={6} value={code} aria-invalid={!!verifyError} aria-describedby={verifyError ? "auth-code-error" : undefined}
+              onChange={(e) => { authGeneration.current += 1; setVerifyError(''); setCode(e.target.value.replace(/\D/g, '')); }} style={{ fontSize: 24, letterSpacing: 8, textAlign: 'center' }} />
+            {verifyError && <span id="auth-code-error" role="alert">{verifyError}</span>}
           </Field>
           <Field label={intent === 'reset' || intent === 'activate' ? 'Новый пароль' : 'Придумайте пароль (минимум 10 символов)'}>
-            <input className="field" type="password" autoComplete="new-password" value={password} onChange={(e) => { authGeneration.current += 1; setPassword(e.target.value); }} minLength={10} />
+            <input ref={passwordInput} className="field" type="password" autoComplete="new-password" value={password} aria-invalid={!!passwordError} aria-describedby="auth-password-limits" onChange={(e) => { authGeneration.current += 1; setPasswordError(''); setPassword(e.target.value); }} minLength={10} maxLength={128} />
+            <span id="auth-password-limits" className="note">От 10 до 128 символов.</span>
+            {passwordError && <span id="auth-password-error" role="alert">{passwordError}</span>}
           </Field>
-          <button className="btn" disabled={busy || code.length < 4 || password.length < 10}>{intent === 'reset' ? 'Изменить пароль' : intent === 'activate' ? 'Активировать аккаунт' : 'Зарегистрироваться'}</button>
+          <button className="btn" disabled={busy || code.length < 4 || password.length < 10 || password.length > 128}>{intent === 'reset' ? 'Изменить пароль' : intent === 'activate' ? 'Активировать аккаунт' : 'Зарегистрироваться'}</button>
           {insurerOnly && <button type="button" className="btn" onClick={() => { setStep('phone'); setCode(''); setRole('insurer'); setIntent('join'); setInsurerOnly(false); }}>Перейти к страховому кабинету</button>}
+          {codeError && <p role="alert" className="note">{codeError}</p>}
+          {codeStatus && <p role="status" className="note">{codeStatus}</p>}
+          <button type="button" className="btn ghost" disabled={busy || resendRemaining > 0} onClick={sendCode}>{resendRemaining > 0 ? `Отправить ещё раз через ${resendRemaining} с` : 'Отправить код ещё раз'}</button>
           <button type="button" className="btn ghost" onClick={otherAuthNumber}>Другой номер</button>
         </form>
       )}
-      {showOverlay && !appealToken && (intent === 'login' || intent === 'reset') && <GuestAuthSupport />}
+      {!appealToken && <GuestAuthSupport />}
       </section>
       {!showOverlay && <aside className={'auth-desktop-showcase partner-showcase partner-art-'+partnerShowcaseKey}
         aria-label="Иллюстрация выбранного направления партнёрства TrakSOS">

@@ -196,7 +196,7 @@ function ClientHomeForAccount() {
           <div className="desktop-section-heading"><h2>Сервисы TrakSOS</h2></div>
           <section className="client-dashboard-hubs" aria-label="Разделы кабинета">
             <FleetShortcut href="#/garage" locked={restricted("insurance") && restricted("inspection")} className="client-dashboard-hub"><span className="client-dashboard-hub-icon">◇</span><b>Страхование и техосмотр</b><small>{restricted("insurance") && restricted("inspection") ? restrictionCopy : "Документы и оформление для вашей техники"}</small><em>К автомобилям →</em></FleetShortcut>
-            <FleetShortcut href="#/shop" locked={restricted("shop")} className="client-dashboard-hub"><span className="client-dashboard-hub-icon">▧</span><b>Грузовые запчасти</b><small>{restricted("shop") ? restrictionCopy : "Поиск, аналоги и история покупок. Магазин пока закрыт"}</small><em>Открыть раздел →</em></FleetShortcut>
+            <FleetShortcut href="#/shop" locked={restricted("shop")} className="client-dashboard-hub"><span className="client-dashboard-hub-icon">▧</span><b>Грузовые запчасти</b><small>{restricted("shop") ? restrictionCopy : "Доступность каталога и история покупок"}</small><em>Открыть раздел →</em></FleetShortcut>
             <a href="#/garage"><span className="client-dashboard-hub-icon">▤</span><b>Мой транспорт</b><small>Грузовики, прицепы и история обслуживания</small><em>Мой гараж →</em></a>
             <a href="#/support"><span className="client-dashboard-hub-icon">☏</span><b>Поддержка</b><small>Обращения и помощь по вашим заявкам</small><em>Написать →</em></a>
           </section>
@@ -1326,7 +1326,7 @@ function GarageForAccount({focusVehicleId,userId}:{
           {v.fixed_at && <span className="pill good" style={{ alignSelf: 'flex-start' }}>уточнено мастером · {fmtTime(v.fixed_at)}</span>}
           {seriesHint(v.brand, v.year) && <span className="note" style={{ color: 'var(--accent)' }}>{seriesHint(v.brand, v.year)}</span>}
           <div className="row" style={{gap:8, flexWrap:'wrap'}}>
-            <a className="btn ghost small" href={`#/shop?vehicleId=${encodeURIComponent(v.id)}`}>Подобрать запчасти для этой машины</a>
+            <a className="btn ghost small" href={`#/shop?vehicleId=${encodeURIComponent(v.id)}`}>Запчасти для этой машины</a>
             <a className="btn ghost small" href={`#/shop/history/${v.id}`}>История покупок</a>
           </div>
           <VehicleExtendedDetails vehicle={v} isDriver={isDriver} onSaved={()=>list.reload()} />

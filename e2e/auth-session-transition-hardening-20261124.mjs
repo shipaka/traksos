@@ -6,7 +6,7 @@ const stubs={
   '../trakAppPhone.tsx':'export function TrakAppPhone(){return null}',
   '../native.ts':'export const native={isApp:false}',
   '../api.ts':[
-    'export class ApiError extends Error {}',
+    'export class ApiError extends Error {constructor(status,code,message,data){super(message);this.status=status;this.code=code;this.data=data}}',
     'export function setToken(t){window.mock.tokens.push(t)}',
     'export function connectWs(){}',
     // GuestAuthSupport is a real transitive dependency of Login. Keep its
@@ -85,6 +85,8 @@ try{
       await page.waitForFunction(()=>window.mock.requests.length===2);
       await resolve(1,{sent:true,devCode:'5678'});
       await page.locator('input[autocomplete="one-time-code"]').waitFor();
+      if(!await form.getByRole('button',{name:/Отправить ещё раз через/}).isDisabled())throw Error('Resend cooldown missing');
+      if(await form.locator('input[autocomplete="new-password"]').getAttribute('maxlength')!=='128')throw Error('Password length guard missing');
       await page.locator('input[autocomplete="one-time-code"]').fill('5678');
       await page.locator('input[autocomplete="new-password"]').fill('Password12345');
       await form.getByRole('button',{name:'Зарегистрироваться'}).click();
@@ -133,7 +135,8 @@ try{
       // login. Returning to login must not retain its busy state.
       await form.getByRole('button',{name:'Забыли пароль?'}).click();
       await page.getByRole('heading',{name:'Восстановить пароль'}).waitFor();
-      if(new URL(page.url()).hash!=='#/login')throw Error('Local reset unexpectedly changed the canonical login route');
+      await page.waitForURL('**/#/reset');
+      if((await page.locator('form').last().locator('input[type=tel]').inputValue()).replace(/\D/g,'')!=='79996660032')throw Error('Recovery did not preserve the explicitly entered number');
       await resolve(5,{token:'STALE_BEFORE_RESET',user:{roles:['client']}});
       await settle();
       if(await page.evaluate(()=>window.mock.tokens.length))

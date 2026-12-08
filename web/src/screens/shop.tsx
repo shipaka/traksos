@@ -151,24 +151,30 @@ export function Shop() {
   const contextVehicleId = params.get('vehicleId');
   const contextTrailerId=params.get('trailerId');
   const contextSuffix = partsContextSuffix(params);
-  const contextualVehicle = useShopPrivateLoad<any>(() =>
+  const contextualVehicle = useShopPrivateLoad<{vehicle:any}>(async () => ({vehicle: await (
     contextBookingId ? get('/api/bookings/' + encodeURIComponent(contextBookingId)).then((b:any) => b?.vehicle ?? null)
       : contextTrailerId ? get('/api/me/mini-trailers').then((r:any)=>r.items?.find((t:any)=>t.id===contextTrailerId&&!t.archived_at)??null)
       : contextVehicleId ? get('/api/vehicles').then((fleet:any) =>
         Array.isArray(fleet) ? fleet.find((v:any) => v.id === contextVehicleId) ?? null : null)
-      : Promise.resolve(null), [contextBookingId, contextVehicleId,contextTrailerId]);
-  const vehicleLabel = [contextualVehicle.data?.brand, contextualVehicle.data?.model, contextualVehicle.data?.year].filter(Boolean).join(' ');
+      : Promise.resolve(null))}), [contextBookingId, contextVehicleId,contextTrailerId]);
+  const vehicle = contextualVehicle.data?.vehicle;
+  const vehicleLabel = [vehicle?.brand, vehicle?.model, vehicle?.year].filter(Boolean).join(' ');
+  const c = useShopPrivateLoad<any>(() => get('/api/shop?light=1'), []);
+  const historyHref = '#/shop/history' + (contextTrailerId ? '/trailer-' + encodeURIComponent(contextTrailerId) : contextVehicleId ? '/' + encodeURIComponent(contextVehicleId) : '');
+  const garageHref = contextVehicleId ? '#/garage/' + encodeURIComponent(contextVehicleId) : '#/garage';
   const contextualBanner = (contextBookingId || contextVehicleId || contextTrailerId) && (
-    <section className="card col" aria-label="Подбор запчастей для техники">
-      <b>{contextBookingId ? 'Подбор для ремонтной заявки СТО' : 'Подбор для моей техники'}</b>
-      <span className="note">{contextualVehicle.error
-        ? 'Не удалось проверить данные машины. Уточните автомобиль в заявке перед подбором.'
+    <section className="card col" aria-label="Запчасти для техники">
+      <b>{contextBookingId ? 'Запчасти для ремонтной заявки СТО' : 'Запчасти для моей техники'}</b>
+      <span className="note" role="status">{contextualVehicle.error
+        ? 'Не удалось проверить данные техники. Повторите загрузку.'
         : !contextualVehicle.data ? 'Проверяем данные автомобиля…'
-        : vehicleLabel || 'Автомобиль из заявки'}</span>
-      <span className="note">Поиск не подтверждает совместимость и не добавляет деталь автоматически в ремонт. Проверяйте применяемость по VIN и агрегату.</span>
+        : !vehicle ? 'Машина недоступна.' : vehicleLabel || 'Автомобиль из заявки'}</span>
+      {contextualVehicle.error && <button className="btn ghost small" onClick={contextualVehicle.reload}>Повторить проверку</button>}
+      {!contextBookingId && <a className="linkrow" href={vehicle ? garageHref : "#/garage"}>{vehicle ? 'Вернуться в гараж' : 'Выбрать машину из гаража'}</a>}
+      {vehicle && c.data?.enabled === true && <span className="note">Поиск не подтверждает совместимость и не добавляет деталь автоматически в ремонт. Проверяйте применяемость по VIN и агрегату.</span>}
+      {vehicle && !contextBookingId && c.data?.enabled === false && <a className="linkrow" href={historyHref}>История покупок этой техники</a>}
     </section>
   );
-  const c = useShopPrivateLoad<any>(() => get('/api/shop?light=1'), []);
   const [cart, setCart] = useCart();
   const [cat, setCat] = useState('all');
   const [term, setTerm] = useState('');
@@ -202,14 +208,14 @@ export function Shop() {
   const add = (id: string) => setCart({ ...cart, [id]: Math.min(99, (cart[id] ?? 0) + 1) });
   if (!d.enabled) return (
     <main className="track-shop-home">
-      <div className="track-shop-hero"><span className="track-shop-eyebrow">TRAKSOS · ЗАПЧАСТИ ДЛЯ ГРУЗОВИКОВ</span><h1>Каталог запчастей</h1><p>Оригиналы, проверенные аналоги и история заказов вашей техники.</p><span className="track-shop-gear" aria-hidden="true"/></div>
-      {contextualBanner}
-      <div className="card hi" style={{ alignItems: 'center', textAlign: 'center', padding: '32px 20px' }}>
+      <h1>Магазин запчастей</h1>
+      <div className="card hi" role="status" style={{ alignItems: 'center', textAlign: 'center', padding: '16px 12px' }}>
         <span style={{ fontSize: 40 }} aria-hidden="true">🛒</span>
         <b style={{ fontSize: 20 }}>{d.closedTitle}</b>
         <span className="note">{d.closedText}</span>
       </div>
-      <a className="linkrow" href="#/shop/history"><span><b>История покупок</b><small>Просмотреть предыдущие заказы</small></span><span aria-hidden="true">›</span></a>
+      <a className="linkrow" href={historyHref}><span><b>История покупок</b><small>Просмотреть предыдущие заказы</small></span><span aria-hidden="true">›</span></a>
+      {contextualBanner}
     </main>
   );
   const kits = d.products.filter((p: any) => p.isKit);
@@ -432,12 +438,16 @@ export function ShopHistory({ vehicleId }: { vehicleId?: string }) {
   const {me}=useMe();
   const [page, setPage] = useState(0);
   const c = useShopPrivateLoad(() => get('/api/shop?light=1'), []);
+  const selected = useShopPrivateLoad<{vehicle:any}>(async () => ({vehicle: !vehicleId ? null : vehicleId.startsWith('trailer-')
+    ? await get('/api/me/mini-trailers').then((r:any)=>r.items?.find((t:any)=>t.id===vehicleId.slice(8))??null)
+    : await get('/api/vehicles').then((rows:any)=>Array.isArray(rows)?rows.find((v:any)=>v.id===vehicleId)??null:null)}), [vehicleId]);
   const history = useShopPrivateLoad(() => get(`/api/shop/history?page=${page}${vehicleId ? (vehicleId.startsWith('trailer-')?'&trailerId='+encodeURIComponent(vehicleId.slice(8)):'&vehicleId='+encodeURIComponent(vehicleId)) : ''}`),
     [page, vehicleId], (e) => e.type === 'shop');
   useEffect(()=>setPage(0),[vehicleId,me?.id]);
   return <main>
-    <Back to={vehicleId ? 'garage' : 'shop'} label={vehicleId ? 'Мой гараж' : 'Магазин'} />
+    {vehicleId && !vehicleId.startsWith('trailer-') ? <a className="note" href={'#/garage/'+encodeURIComponent(vehicleId)}>← К машине в гараже</a> : <Back to={vehicleId ? 'garage' : 'shop'} label={vehicleId ? 'Мой гараж' : 'Магазин'} />}
     <h1>История покупок</h1>
+    {vehicleId && <p role="status" className="note">{selected.error ? 'Не удалось проверить выбранную технику.' : !selected.data ? 'Проверяем выбранную технику…' : selected.data.vehicle ? 'Фильтр: '+[selected.data.vehicle.brand,selected.data.vehicle.model,selected.data.vehicle.year].filter(Boolean).join(' ') : 'Фильтр: выбранная техника недоступна.'}</p>}
     {!history.data ? <div className="stack">
       <Loading error={history.error} />
       {history.error && <button className="btn ghost small" onClick={history.reload}>
