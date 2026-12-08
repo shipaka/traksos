@@ -33,7 +33,7 @@ export class TechnicalCasesService {
 
   private async liveRoles(q: Queryable, user: AuthUser): Promise<string[]> {
     const current = await q.one<{roles:string[]}>(
-      "select roles from users where id=$1 and status='active' for share", [user.id]);
+      "select roles from users where id=$1 and status='active' and deleted_at is null for share", [user.id]);
     return current ? user.roles.filter(role => current.roles.includes(role)) : [];
   }
 

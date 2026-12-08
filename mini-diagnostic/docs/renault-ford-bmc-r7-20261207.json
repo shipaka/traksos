@@ -1,0 +1,1833 @@
+{
+  "schema": "research-only-v1",
+  "date": "2026-12-07",
+  "master": 432,
+  "issue": 394,
+  "publication": false,
+  "rights": "Public source pointers, factual identifiers, original short summaries and triage; no source tables or images reproduced. Rights review required before production import.",
+  "sources": {
+    "renLong": {
+      "url": "https://www.renault-trucks.com/en/long-haul-range",
+      "locator": "T/T High engine range"
+    },
+    "renConstruction": {
+      "url": "https://www.renault-trucks.com/en/construction-range",
+      "locator": "C/K engine range"
+    },
+    "renDistribution": {
+      "url": "https://www.renault-trucks.com/en/distribution-range",
+      "locator": "D/D Wide engine range"
+    },
+    "ren2027": {
+      "url": "https://www.renault-trucks.com/en/newsroom/press-releases/new-powertrain",
+      "locator": "OEM release 2026-06-04; 2027 model year"
+    },
+    "renHistory": {
+      "url": "https://www.jaltest.com/en/coverage/1/5/truck/renault/",
+      "locator": "independent coverage index; not Mini compatibility"
+    },
+    "renReport": {
+      "url": "https://www.truckspares365.co.uk/hub/wp-content/uploads/2022/08/Renault-Trucks-Premium-dxi-Engine-Control-Error-Codes-MID128.pdf",
+      "locator": "Delphi DS150E HD 2014 Release 2, report Premium DXi 2009, printed pp1–4 visually checked; later pages unavailable"
+    },
+    "fordRU": {
+      "url": "https://www.fordtrucks.ru/Uploads/Pdf/f_max_rus_euro5-web-Ze69TkSf.pdf",
+      "locator": "Russian F-MAX Euro 5 datasheet, indexed text pp1; screenshot failed"
+    },
+    "fordRoad": {
+      "url": "https://www.fordtrucks.ru/road-truck",
+      "locator": "indexed catalogue text; direct open failed"
+    },
+    "fordTractor": {
+      "url": "https://www.fordtrucks.ru/tractor",
+      "locator": "indexed catalogue text; direct open failed"
+    },
+    "fordGen2": {
+      "url": "https://www.fordtrucksglobal.com/ecotorqgen2motor",
+      "locator": "OEM Gen2 announcement"
+    },
+    "fordIndex": {
+      "url": "https://www.jaltest.com/en/coverage/6/1/165/truck/ford/",
+      "locator": "independent model index, not verified dates or Russian fitment"
+    },
+    "ford1848": {
+      "url": "https://www.jaltest.com/en/coverage/6/1/165/10255/truck/ford/cargo-1848t/",
+      "locator": "FLC20 and FLR21 system names"
+    },
+    "bmcIndex": {
+      "url": "https://www.bmc.com.tr/kamyon",
+      "locator": "civilian truck catalogue, Turkey"
+    },
+    "bmcDelivery": {
+      "url": "https://www.bmc.com.tr/en/news-all/deliveries-of-new-legendary",
+      "locator": "TGR 1829 and other domestic deliveries"
+    },
+    "bmc1846": {
+      "url": "https://www.bmc-truck.de/download/pdf/content/trucks/tractor/Tractor-TGR-1846-Standart-Roof.pdf",
+      "locator": "October 2018 brochure page 2 screenshot verified"
+    },
+    "bmc3540": {
+      "url": "https://bmctugra.com/upload/files/construction-truck-br-tgr-3540-br-6x4-_2019-02-20_15-59-49.pdf",
+      "locator": "October 2018 brochure indexed page 2; screenshot failed"
+    },
+    "bmcSystems": {
+      "url": "https://www.jaltest.com/en/coverage/6/1/56/10439/truck/bmc/tugra/",
+      "locator": "OnGuard Plus, OnLane 2 LDW system names"
+    }
+  },
+  "rows": [
+    {
+      "id": "renault-t-de11",
+      "brand": "Renault Trucks",
+      "model": "T",
+      "source": "renLong",
+      "facts": {
+        "engine": "DE11",
+        "powerHpOptions": [
+          380,
+          430,
+          460
+        ],
+        "engineDesignationOnly": true
+      },
+      "market": "global catalogue; RU fitment unconfirmed",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "renault-t-de13",
+      "brand": "Renault Trucks",
+      "model": "T",
+      "source": "renLong",
+      "facts": {
+        "engine": "DE13",
+        "powerHpOptions": [
+          440,
+          480,
+          520
+        ],
+        "engineDesignationOnly": true
+      },
+      "market": "global catalogue; RU fitment unconfirmed",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "renault-t-de13-tc",
+      "brand": "Renault Trucks",
+      "model": "T",
+      "source": "renLong",
+      "facts": {
+        "engine": "DE13 TC",
+        "powerHpOptions": [
+          440,
+          480
+        ],
+        "engineDesignationOnly": true
+      },
+      "market": "global catalogue; RU fitment unconfirmed",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "renault-t-high-de13",
+      "brand": "Renault Trucks",
+      "model": "T High",
+      "source": "renLong",
+      "facts": {
+        "engine": "DE13",
+        "powerHpOptions": [
+          440,
+          480,
+          520
+        ],
+        "engineDesignationOnly": true
+      },
+      "market": "global catalogue; RU fitment unconfirmed",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "renault-t-high-de13-tc",
+      "brand": "Renault Trucks",
+      "model": "T High",
+      "source": "renLong",
+      "facts": {
+        "engine": "DE13 TC",
+        "powerHpOptions": [
+          440,
+          480
+        ],
+        "engineDesignationOnly": true
+      },
+      "market": "global catalogue; RU fitment unconfirmed",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "renault-c-de11",
+      "brand": "Renault Trucks",
+      "model": "C",
+      "source": "renConstruction",
+      "facts": {
+        "engine": "DE11",
+        "powerHpOptions": [
+          380,
+          430,
+          460
+        ],
+        "engineDesignationOnly": true
+      },
+      "market": "global catalogue; RU fitment unconfirmed",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "renault-c-de13",
+      "brand": "Renault Trucks",
+      "model": "C",
+      "source": "renConstruction",
+      "facts": {
+        "engine": "DE13",
+        "powerHpOptions": [
+          440,
+          480,
+          520
+        ],
+        "engineDesignationOnly": true
+      },
+      "market": "global catalogue; RU fitment unconfirmed",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "renault-c-de13-tc",
+      "brand": "Renault Trucks",
+      "model": "C",
+      "source": "renConstruction",
+      "facts": {
+        "engine": "DE13 TC",
+        "powerHpOptions": [
+          440,
+          480
+        ],
+        "engineDesignationOnly": true
+      },
+      "market": "global catalogue; RU fitment unconfirmed",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "renault-k-de11",
+      "brand": "Renault Trucks",
+      "model": "K",
+      "source": "renConstruction",
+      "facts": {
+        "engine": "DE11",
+        "powerHpOptions": [
+          380,
+          430,
+          460
+        ],
+        "engineDesignationOnly": true
+      },
+      "market": "global catalogue; RU fitment unconfirmed",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "renault-k-de13",
+      "brand": "Renault Trucks",
+      "model": "K",
+      "source": "renConstruction",
+      "facts": {
+        "engine": "DE13",
+        "powerHpOptions": [
+          440,
+          480,
+          520
+        ],
+        "engineDesignationOnly": true
+      },
+      "market": "global catalogue; RU fitment unconfirmed",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "renault-d-dti-5",
+      "brand": "Renault Trucks",
+      "model": "D",
+      "source": "renDistribution",
+      "facts": {
+        "engine": "DTi 5",
+        "powerHpOptions": [
+          210,
+          240
+        ],
+        "engineDesignationOnly": true
+      },
+      "market": "global catalogue; RU fitment unconfirmed",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "renault-d-dti-8",
+      "brand": "Renault Trucks",
+      "model": "D",
+      "source": "renDistribution",
+      "facts": {
+        "engine": "DTi 8",
+        "powerHpOptions": [
+          250,
+          280
+        ],
+        "engineDesignationOnly": true
+      },
+      "market": "global catalogue; RU fitment unconfirmed",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "renault-d-wide-dti-8",
+      "brand": "Renault Trucks",
+      "model": "D Wide",
+      "source": "renDistribution",
+      "facts": {
+        "engine": "DTi 8",
+        "powerHpOptions": [
+          250,
+          280,
+          320
+        ],
+        "engineDesignationOnly": true
+      },
+      "market": "global catalogue; RU fitment unconfirmed",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "renault-d-wide-de11",
+      "brand": "Renault Trucks",
+      "model": "D Wide",
+      "source": "renDistribution",
+      "facts": {
+        "engine": "DE11",
+        "powerHpOptions": [
+          380,
+          430
+        ],
+        "engineDesignationOnly": true
+      },
+      "market": "global catalogue; RU fitment unconfirmed",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "renault-d-wide-cng",
+      "brand": "Renault Trucks",
+      "model": "D Wide",
+      "source": "renDistribution",
+      "facts": {
+        "engine": "CNG",
+        "powerHpOptions": [
+          320
+        ],
+        "engineDesignationOnly": true
+      },
+      "market": "global catalogue; RU fitment unconfirmed",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "renault-t-de13r-my2027",
+      "brand": "Renault Trucks",
+      "model": "T",
+      "source": "ren2027",
+      "facts": {
+        "engine": "DE13 R",
+        "maxHp": 540,
+        "maxTorqueNm": 2800,
+        "gearbox": "new-generation Optidriver",
+        "engineBrake": "Optibrake+",
+        "announced": "2026-06-04",
+        "modelYear": 2027,
+        "productionFitmentUnconfirmed": true
+      },
+      "market": "global catalogue; RU fitment unconfirmed",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "renault-t-high-de13r-my2027",
+      "brand": "Renault Trucks",
+      "model": "T High",
+      "source": "ren2027",
+      "facts": {
+        "engine": "DE13 R",
+        "maxHp": 540,
+        "maxTorqueNm": 2800,
+        "gearbox": "new-generation Optidriver",
+        "engineBrake": "Optibrake+",
+        "announced": "2026-06-04",
+        "modelYear": 2027,
+        "productionFitmentUnconfirmed": true
+      },
+      "market": "global catalogue; RU fitment unconfirmed",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "renault-c-de13r-my2027",
+      "brand": "Renault Trucks",
+      "model": "C",
+      "source": "ren2027",
+      "facts": {
+        "engine": "DE13 R",
+        "maxHp": 540,
+        "maxTorqueNm": 2800,
+        "gearbox": "new-generation Optidriver",
+        "engineBrake": "Optibrake+",
+        "announced": "2026-06-04",
+        "modelYear": 2027,
+        "productionFitmentUnconfirmed": true
+      },
+      "market": "global catalogue; RU fitment unconfirmed",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "renault-k-de13r-my2027",
+      "brand": "Renault Trucks",
+      "model": "K",
+      "source": "ren2027",
+      "facts": {
+        "engine": "DE13 R",
+        "maxHp": 540,
+        "maxTorqueNm": 2800,
+        "gearbox": "new-generation Optidriver",
+        "engineBrake": "Optibrake+",
+        "announced": "2026-06-04",
+        "modelYear": 2027,
+        "productionFitmentUnconfirmed": true
+      },
+      "market": "global catalogue; RU fitment unconfirmed",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "renault-legacy-kerax",
+      "brand": "Renault Trucks",
+      "model": "Kerax",
+      "source": "renHistory",
+      "facts": {
+        "catalogueOnly": true,
+        "yearRangeNotInferred": true
+      },
+      "market": "global catalogue; RU fitment unconfirmed",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "renault-legacy-kerax-dxi",
+      "brand": "Renault Trucks",
+      "model": "Kerax DXi",
+      "source": "renHistory",
+      "facts": {
+        "catalogueOnly": true,
+        "yearRangeNotInferred": true
+      },
+      "market": "global catalogue; RU fitment unconfirmed",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "renault-legacy-magnum",
+      "brand": "Renault Trucks",
+      "model": "Magnum",
+      "source": "renHistory",
+      "facts": {
+        "catalogueOnly": true,
+        "yearRangeNotInferred": true
+      },
+      "market": "global catalogue; RU fitment unconfirmed",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "renault-legacy-magnum-dxi",
+      "brand": "Renault Trucks",
+      "model": "Magnum DXi",
+      "source": "renHistory",
+      "facts": {
+        "catalogueOnly": true,
+        "yearRangeNotInferred": true
+      },
+      "market": "global catalogue; RU fitment unconfirmed",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "renault-legacy-midlum",
+      "brand": "Renault Trucks",
+      "model": "Midlum",
+      "source": "renHistory",
+      "facts": {
+        "catalogueOnly": true,
+        "yearRangeNotInferred": true
+      },
+      "market": "global catalogue; RU fitment unconfirmed",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "renault-legacy-midlum-dxi",
+      "brand": "Renault Trucks",
+      "model": "Midlum DXi",
+      "source": "renHistory",
+      "facts": {
+        "catalogueOnly": true,
+        "yearRangeNotInferred": true
+      },
+      "market": "global catalogue; RU fitment unconfirmed",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "renault-legacy-premium",
+      "brand": "Renault Trucks",
+      "model": "Premium",
+      "source": "renHistory",
+      "facts": {
+        "catalogueOnly": true,
+        "yearRangeNotInferred": true
+      },
+      "market": "global catalogue; RU fitment unconfirmed",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "renault-legacy-premium-dxi",
+      "brand": "Renault Trucks",
+      "model": "Premium DXi",
+      "source": "renHistory",
+      "facts": {
+        "catalogueOnly": true,
+        "yearRangeNotInferred": true
+      },
+      "market": "global catalogue; RU fitment unconfirmed",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "renault-legacy-premium-dxi-lander",
+      "brand": "Renault Trucks",
+      "model": "Premium DXi Lander",
+      "source": "renHistory",
+      "facts": {
+        "catalogueOnly": true,
+        "yearRangeNotInferred": true
+      },
+      "market": "global catalogue; RU fitment unconfirmed",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "renault-legacy-maxity",
+      "brand": "Renault Trucks",
+      "model": "Maxity",
+      "source": "renHistory",
+      "facts": {
+        "catalogueOnly": true,
+        "yearRangeNotInferred": true
+      },
+      "market": "global catalogue; RU fitment unconfirmed",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "renault-legacy-g",
+      "brand": "Renault Trucks",
+      "model": "G",
+      "source": "renHistory",
+      "facts": {
+        "catalogueOnly": true,
+        "yearRangeNotInferred": true
+      },
+      "market": "global catalogue; RU fitment unconfirmed",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "renault-legacy-r",
+      "brand": "Renault Trucks",
+      "model": "R",
+      "source": "renHistory",
+      "facts": {
+        "catalogueOnly": true,
+        "yearRangeNotInferred": true
+      },
+      "market": "global catalogue; RU fitment unconfirmed",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "ford-fmax-ru-euro5",
+      "brand": "Ford Trucks",
+      "model": "F-MAX",
+      "source": "fordRU",
+      "facts": {
+        "engine": "Ecotorq 12.7",
+        "cc": 12740,
+        "hp": 500,
+        "kw": 368,
+        "torqueNm": 2500,
+        "axles": "4x2",
+        "gearbox": "ZF 12 TX 2620",
+        "wheelbaseMm": 3600,
+        "emissions": "Euro V",
+        "boardNominalV": 24,
+        "brakes": "pneumatic dual-circuit disc",
+        "rearSuspension": "air",
+        "verification": "INDEXED_TEXT_ONLY"
+      },
+      "market": "RU specification",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "ford-ru-road-1833",
+      "brand": "Ford Trucks",
+      "model": "Cargo 1833",
+      "source": "fordRoad",
+      "facts": {
+        "catalogueOnly": true,
+        "verification": "INDEXED_TEXT_ONLY"
+      },
+      "market": "RU catalogue",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "ford-ru-road-2533",
+      "brand": "Ford Trucks",
+      "model": "Cargo 2533",
+      "source": "fordRoad",
+      "facts": {
+        "catalogueOnly": true,
+        "verification": "INDEXED_TEXT_ONLY"
+      },
+      "market": "RU catalogue",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "ford-ru-road-3542",
+      "brand": "Ford Trucks",
+      "model": "Cargo 3542",
+      "source": "fordRoad",
+      "facts": {
+        "catalogueOnly": true,
+        "verification": "INDEXED_TEXT_ONLY"
+      },
+      "market": "RU catalogue",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "ford-ru-road-4142",
+      "brand": "Ford Trucks",
+      "model": "Cargo 4142",
+      "source": "fordRoad",
+      "facts": {
+        "catalogueOnly": true,
+        "verification": "INDEXED_TEXT_ONLY"
+      },
+      "market": "RU catalogue",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "ford-ru-tractor-1848t",
+      "brand": "Ford Trucks",
+      "model": "Cargo 1848T",
+      "source": "fordTractor",
+      "facts": {
+        "catalogueOnly": true,
+        "verification": "INDEXED_TEXT_ONLY"
+      },
+      "market": "RU catalogue",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "ford-ru-tractor-3542t",
+      "brand": "Ford Trucks",
+      "model": "Cargo 3542T",
+      "source": "fordTractor",
+      "facts": {
+        "catalogueOnly": true,
+        "verification": "INDEXED_TEXT_ONLY"
+      },
+      "market": "RU catalogue",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "ford-coverage-1833",
+      "brand": "Ford Trucks",
+      "model": "Cargo 1833",
+      "source": "fordIndex",
+      "facts": {
+        "engineFamily": "Ecotorq",
+        "emissionLabel": "Euro 5/6",
+        "sourceYearLabel": "2015+",
+        "coverageLeadOnly": true
+      },
+      "market": "global catalogue; RU fitment unconfirmed",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "ford-coverage-1833d",
+      "brand": "Ford Trucks",
+      "model": "Cargo 1833D",
+      "source": "fordIndex",
+      "facts": {
+        "engineFamily": "Ecotorq",
+        "emissionLabel": "Euro 5/6",
+        "sourceYearLabel": "2015+",
+        "coverageLeadOnly": true
+      },
+      "market": "global catalogue; RU fitment unconfirmed",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "ford-coverage-1842",
+      "brand": "Ford Trucks",
+      "model": "Cargo 1842",
+      "source": "fordIndex",
+      "facts": {
+        "engineFamily": "Ecotorq",
+        "emissionLabel": "Euro 6",
+        "sourceYearLabel": "2019+",
+        "coverageLeadOnly": true
+      },
+      "market": "global catalogue; RU fitment unconfirmed",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "ford-coverage-1842t",
+      "brand": "Ford Trucks",
+      "model": "Cargo 1842T",
+      "source": "fordIndex",
+      "facts": {
+        "engineFamily": "Ecotorq",
+        "emissionLabel": "Euro 5/6",
+        "sourceYearLabel": "2015+",
+        "coverageLeadOnly": true
+      },
+      "market": "global catalogue; RU fitment unconfirmed",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "ford-coverage-1843t",
+      "brand": "Ford Trucks",
+      "model": "Cargo 1843T",
+      "source": "fordIndex",
+      "facts": {
+        "engineFamily": "Ecotorq",
+        "emissionLabel": "Euro 3",
+        "sourceYearLabel": null,
+        "coverageLeadOnly": true
+      },
+      "market": "global catalogue; RU fitment unconfirmed",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "ford-coverage-1848t",
+      "brand": "Ford Trucks",
+      "model": "Cargo 1848T",
+      "source": "fordIndex",
+      "facts": {
+        "engineFamily": "Ecotorq",
+        "emissionLabel": "Euro 5/6",
+        "sourceYearLabel": "2015+",
+        "coverageLeadOnly": true
+      },
+      "market": "global catalogue; RU fitment unconfirmed",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "ford-coverage-1943t",
+      "brand": "Ford Trucks",
+      "model": "Cargo 1943T",
+      "source": "fordIndex",
+      "facts": {
+        "engineFamily": "Ecotorq",
+        "emissionLabel": "Euro 3",
+        "sourceYearLabel": null,
+        "coverageLeadOnly": true
+      },
+      "market": "global catalogue; RU fitment unconfirmed",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "ford-coverage-2533",
+      "brand": "Ford Trucks",
+      "model": "Cargo 2533",
+      "source": "fordIndex",
+      "facts": {
+        "engineFamily": "Ecotorq",
+        "emissionLabel": "Euro 5/6",
+        "sourceYearLabel": "2015+",
+        "coverageLeadOnly": true
+      },
+      "market": "global catalogue; RU fitment unconfirmed",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "ford-coverage-2533d",
+      "brand": "Ford Trucks",
+      "model": "Cargo 2533D",
+      "source": "fordIndex",
+      "facts": {
+        "engineFamily": "Ecotorq",
+        "emissionLabel": "Euro 5/6",
+        "sourceYearLabel": "2015+",
+        "coverageLeadOnly": true
+      },
+      "market": "global catalogue; RU fitment unconfirmed",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "ford-coverage-2542",
+      "brand": "Ford Trucks",
+      "model": "Cargo 2542",
+      "source": "fordIndex",
+      "facts": {
+        "engineFamily": "Ecotorq",
+        "emissionLabel": "Euro 5/6",
+        "sourceYearLabel": "2015+",
+        "coverageLeadOnly": true
+      },
+      "market": "global catalogue; RU fitment unconfirmed",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "ford-coverage-2542d",
+      "brand": "Ford Trucks",
+      "model": "Cargo 2542D",
+      "source": "fordIndex",
+      "facts": {
+        "engineFamily": "Ecotorq",
+        "emissionLabel": "Euro 6",
+        "sourceYearLabel": "2019+",
+        "coverageLeadOnly": true
+      },
+      "market": "global catalogue; RU fitment unconfirmed",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "ford-coverage-2633",
+      "brand": "Ford Trucks",
+      "model": "Cargo 2633",
+      "source": "fordIndex",
+      "facts": {
+        "engineFamily": "Ecotorq",
+        "emissionLabel": "Euro 6",
+        "sourceYearLabel": "2019+",
+        "coverageLeadOnly": true
+      },
+      "market": "global catalogue; RU fitment unconfirmed",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "ford-coverage-2642",
+      "brand": "Ford Trucks",
+      "model": "Cargo 2642",
+      "source": "fordIndex",
+      "facts": {
+        "engineFamily": "Ecotorq",
+        "emissionLabel": "Euro 6",
+        "sourceYearLabel": "2019+",
+        "coverageLeadOnly": true
+      },
+      "market": "global catalogue; RU fitment unconfirmed",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "ford-coverage-3233-sd",
+      "brand": "Ford Trucks",
+      "model": "Cargo 3233 SD",
+      "source": "fordIndex",
+      "facts": {
+        "engineFamily": "Ecotorq",
+        "emissionLabel": "Euro 5/6",
+        "sourceYearLabel": "2015+",
+        "coverageLeadOnly": true
+      },
+      "market": "global catalogue; RU fitment unconfirmed",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "ford-coverage-3233s",
+      "brand": "Ford Trucks",
+      "model": "Cargo 3233S",
+      "source": "fordIndex",
+      "facts": {
+        "engineFamily": "Ecotorq",
+        "emissionLabel": "Euro 5/6",
+        "sourceYearLabel": "2015+",
+        "coverageLeadOnly": true
+      },
+      "market": "global catalogue; RU fitment unconfirmed",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "ford-coverage-3242",
+      "brand": "Ford Trucks",
+      "model": "Cargo 3242",
+      "source": "fordIndex",
+      "facts": {
+        "engineFamily": "Ecotorq",
+        "emissionLabel": "Euro 5/6",
+        "sourceYearLabel": "2015+",
+        "coverageLeadOnly": true
+      },
+      "market": "global catalogue; RU fitment unconfirmed",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "ford-coverage-3242cd",
+      "brand": "Ford Trucks",
+      "model": "Cargo 3242CD",
+      "source": "fordIndex",
+      "facts": {
+        "engineFamily": "Ecotorq",
+        "emissionLabel": "Euro 6",
+        "sourceYearLabel": "2019+",
+        "coverageLeadOnly": true
+      },
+      "market": "global catalogue; RU fitment unconfirmed",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "ford-coverage-3333",
+      "brand": "Ford Trucks",
+      "model": "Cargo 3333",
+      "source": "fordIndex",
+      "facts": {
+        "engineFamily": "Ecotorq",
+        "emissionLabel": "Euro 3",
+        "sourceYearLabel": null,
+        "coverageLeadOnly": true
+      },
+      "market": "global catalogue; RU fitment unconfirmed",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "ford-coverage-3542",
+      "brand": "Ford Trucks",
+      "model": "Cargo 3542",
+      "source": "fordIndex",
+      "facts": {
+        "engineFamily": "Ecotorq",
+        "emissionLabel": "Euro 5/6",
+        "sourceYearLabel": "2015+",
+        "coverageLeadOnly": true
+      },
+      "market": "global catalogue; RU fitment unconfirmed",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "ford-coverage-3542-dc",
+      "brand": "Ford Trucks",
+      "model": "Cargo 3542 DC",
+      "source": "fordIndex",
+      "facts": {
+        "engineFamily": "Ecotorq",
+        "emissionLabel": "Euro 6",
+        "sourceYearLabel": "2019+",
+        "coverageLeadOnly": true
+      },
+      "market": "global catalogue; RU fitment unconfirmed",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "ford-coverage-3542t",
+      "brand": "Ford Trucks",
+      "model": "Cargo 3542T",
+      "source": "fordIndex",
+      "facts": {
+        "engineFamily": "Ecotorq",
+        "emissionLabel": "Euro 5/6",
+        "sourceYearLabel": "2015+",
+        "coverageLeadOnly": true
+      },
+      "market": "global catalogue; RU fitment unconfirmed",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "ford-coverage-3543d",
+      "brand": "Ford Trucks",
+      "model": "Cargo 3543D",
+      "source": "fordIndex",
+      "facts": {
+        "engineFamily": "Ecotorq",
+        "emissionLabel": "Euro 3",
+        "sourceYearLabel": null,
+        "coverageLeadOnly": true
+      },
+      "market": "global catalogue; RU fitment unconfirmed",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "ford-coverage-3543t",
+      "brand": "Ford Trucks",
+      "model": "Cargo 3543T",
+      "source": "fordIndex",
+      "facts": {
+        "engineFamily": "Ecotorq",
+        "emissionLabel": "Euro 3",
+        "sourceYearLabel": null,
+        "coverageLeadOnly": true
+      },
+      "market": "global catalogue; RU fitment unconfirmed",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "ford-coverage-3548t",
+      "brand": "Ford Trucks",
+      "model": "Cargo 3548T",
+      "source": "fordIndex",
+      "facts": {
+        "engineFamily": "Ecotorq",
+        "emissionLabel": "Euro 6",
+        "sourceYearLabel": "2017+",
+        "coverageLeadOnly": true
+      },
+      "market": "global catalogue; RU fitment unconfirmed",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "ford-coverage-4142",
+      "brand": "Ford Trucks",
+      "model": "Cargo 4142",
+      "source": "fordIndex",
+      "facts": {
+        "engineFamily": "Ecotorq",
+        "emissionLabel": "Euro 6",
+        "sourceYearLabel": "2019+",
+        "coverageLeadOnly": true
+      },
+      "market": "global catalogue; RU fitment unconfirmed",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "ford-coverage-4142d",
+      "brand": "Ford Trucks",
+      "model": "Cargo 4142D",
+      "source": "fordIndex",
+      "facts": {
+        "engineFamily": "Ecotorq",
+        "emissionLabel": "Euro 5/6",
+        "sourceYearLabel": "2015+",
+        "coverageLeadOnly": true
+      },
+      "market": "global catalogue; RU fitment unconfirmed",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "ford-coverage-4143-8x4",
+      "brand": "Ford Trucks",
+      "model": "Cargo 4143 8x4",
+      "source": "fordIndex",
+      "facts": {
+        "engineFamily": "Ecotorq",
+        "emissionLabel": "Euro 3",
+        "sourceYearLabel": null,
+        "coverageLeadOnly": true
+      },
+      "market": "global catalogue; RU fitment unconfirmed",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "ford-coverage-4148",
+      "brand": "Ford Trucks",
+      "model": "Cargo 4148",
+      "source": "fordIndex",
+      "facts": {
+        "engineFamily": "Ecotorq",
+        "emissionLabel": "Euro 6",
+        "sourceYearLabel": "2019+",
+        "coverageLeadOnly": true
+      },
+      "market": "global catalogue; RU fitment unconfirmed",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "ford-fmax-2019-24-euro6d",
+      "brand": "Ford Trucks",
+      "model": "F-MAX",
+      "source": "fordIndex",
+      "facts": {
+        "engineFamily": "Ecotorq",
+        "emissionLabel": "Euro 6-D",
+        "sourceYearLabel": "2019–2024",
+        "coverageLeadOnly": true
+      },
+      "market": "global catalogue; RU fitment unconfirmed",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "ford-f-max-gen2",
+      "brand": "Ford Trucks",
+      "model": "F-MAX",
+      "source": "fordGen2",
+      "facts": {
+        "engine": "Ecotorq GEN2",
+        "liters": 12.7,
+        "emissions": "Euro 6",
+        "newGeneration": true
+      },
+      "market": "global catalogue; RU fitment unconfirmed",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "ford-f-line-gen2",
+      "brand": "Ford Trucks",
+      "model": "F-LINE",
+      "source": "fordGen2",
+      "facts": {
+        "engine": "Ecotorq GEN2",
+        "liters": 12.7,
+        "emissions": "Euro 6",
+        "newGeneration": true
+      },
+      "market": "global catalogue; RU fitment unconfirmed",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "bmc-pro-l-1852",
+      "brand": "BMC",
+      "model": "PRO L 1852",
+      "source": "bmcIndex",
+      "facts": {
+        "axles": "4x2",
+        "catalogueOnly": true
+      },
+      "market": "Turkey catalogue; RU fitment unconfirmed",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "bmc-tgr-1846-high-roof",
+      "brand": "BMC",
+      "model": "TGR 1846 High Roof",
+      "source": "bmcIndex",
+      "facts": {
+        "axles": "4x2",
+        "catalogueOnly": true
+      },
+      "market": "Turkey catalogue; RU fitment unconfirmed",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "bmc-tgr-3232",
+      "brand": "BMC",
+      "model": "TGR 3232",
+      "source": "bmcIndex",
+      "facts": {
+        "axles": "8x2",
+        "catalogueOnly": true
+      },
+      "market": "Turkey catalogue; RU fitment unconfirmed",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "bmc-tgr-2532",
+      "brand": "BMC",
+      "model": "TGR 2532",
+      "source": "bmcIndex",
+      "facts": {
+        "axles": "6x2",
+        "catalogueOnly": true
+      },
+      "market": "Turkey catalogue; RU fitment unconfirmed",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "bmc-tgr-1832",
+      "brand": "BMC",
+      "model": "TGR 1832",
+      "source": "bmcIndex",
+      "facts": {
+        "axles": "4x2",
+        "catalogueOnly": true
+      },
+      "market": "Turkey catalogue; RU fitment unconfirmed",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "bmc-tgr-4340",
+      "brand": "BMC",
+      "model": "TGR 4340",
+      "source": "bmcIndex",
+      "facts": {
+        "axles": "8x4",
+        "catalogueOnly": true
+      },
+      "market": "Turkey catalogue; RU fitment unconfirmed",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "bmc-bmc-417",
+      "brand": "BMC",
+      "model": "BMC 417",
+      "source": "bmcIndex",
+      "facts": {
+        "axles": null,
+        "catalogueOnly": true
+      },
+      "market": "Turkey catalogue; RU fitment unconfirmed",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "bmc-bmc-417-ev",
+      "brand": "BMC",
+      "model": "BMC 417 EV",
+      "source": "bmcIndex",
+      "facts": {
+        "axles": null,
+        "catalogueOnly": true,
+        "electric": true,
+        "highVoltageDiagnosticNotSupported": true
+      },
+      "market": "Turkey catalogue; RU fitment unconfirmed",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "bmc-tgr1829",
+      "brand": "BMC",
+      "model": "TGR 1829",
+      "source": "bmcDelivery",
+      "facts": {
+        "axles": "4x2",
+        "deliveryEvidence": true
+      },
+      "market": "Turkey delivery",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "bmc-tgr1846-standard-amt",
+      "brand": "BMC",
+      "model": "TGR 1846 Standard Roof",
+      "source": "bmc1846",
+      "facts": {
+        "engine": "FPT Cursor 11 ENT VI",
+        "emissions": "Euro 6 Step C",
+        "liters": 11.1,
+        "kw": 338,
+        "ps": 460,
+        "torqueNm": 2150,
+        "gearbox": "ZF 12 TX 2210 TO",
+        "gearboxOption": false,
+        "axles": "4x2",
+        "boardNominalV": 24,
+        "wheelbaseMm": 3700,
+        "brakeSystems": [
+          "EBS",
+          "ESC",
+          "AEBS"
+        ],
+        "retarderOptional": "Intarder"
+      },
+      "market": "European brochure 2018; RU fitment unconfirmed",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "bmc-tgr1846-standard-mt",
+      "brand": "BMC",
+      "model": "TGR 1846 Standard Roof",
+      "source": "bmc1846",
+      "facts": {
+        "engine": "FPT Cursor 11 ENT VI",
+        "emissions": "Euro 6 Step C",
+        "liters": 11.1,
+        "kw": 338,
+        "ps": 460,
+        "torqueNm": 2150,
+        "gearbox": "ZF 16 S 2230 TO",
+        "gearboxOption": true,
+        "axles": "4x2",
+        "boardNominalV": 24,
+        "wheelbaseMm": 3700,
+        "brakeSystems": [
+          "EBS",
+          "ESC",
+          "AEBS"
+        ],
+        "retarderOptional": "Intarder"
+      },
+      "market": "European brochure 2018; RU fitment unconfirmed",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    },
+    {
+      "id": "bmc-tgr3540",
+      "brand": "BMC",
+      "model": "TGR 3540",
+      "source": "bmc3540",
+      "facts": {
+        "engine": "Cummins ISL9E6C 400",
+        "liters": 8.9,
+        "ps": 400,
+        "kw": 298,
+        "torqueNm": 1700,
+        "emissions": "Euro 6 Step C",
+        "gearbox": "ZF 16S1830 TO",
+        "axles": "6x4",
+        "boardNominalV": 24,
+        "verification": "INDEXED_TEXT_ONLY"
+      },
+      "market": "Export brochure 2018; RU fitment unconfirmed",
+      "status": "RESEARCH_CANDIDATE",
+      "ecuObserved": false,
+      "routeVerified": false
+    }
+  ],
+  "observations": [
+    {
+      "id": "renault-premium-dxi11-2009-128-psid162-2",
+      "scope": "Premium DXi 2009; report-selected DXi11 engine / Basic+ rigid 4x2 EBS / electronic air dryer",
+      "mid": 128,
+      "identifierType": "PSID",
+      "identifier": 162,
+      "fmi": 2,
+      "printedPage": 1,
+      "topic": "VIN data",
+      "source": "renReport",
+      "status": "THIRD_PARTY_CASE_OBSERVATION",
+      "publish": false,
+      "transportUnverified": true
+    },
+    {
+      "id": "renault-premium-dxi11-2009-128-pid111-1",
+      "scope": "Premium DXi 2009; report-selected DXi11 engine / Basic+ rigid 4x2 EBS / electronic air dryer",
+      "mid": 128,
+      "identifierType": "PID",
+      "identifier": 111,
+      "fmi": 1,
+      "printedPage": 2,
+      "topic": "coolant level",
+      "source": "renReport",
+      "status": "THIRD_PARTY_CASE_OBSERVATION",
+      "publish": false,
+      "transportUnverified": true
+    },
+    {
+      "id": "renault-premium-dxi11-2009-128-sid231-2",
+      "scope": "Premium DXi 2009; report-selected DXi11 engine / Basic+ rigid 4x2 EBS / electronic air dryer",
+      "mid": 128,
+      "identifierType": "SID",
+      "identifier": 231,
+      "fmi": 2,
+      "printedPage": 2,
+      "topic": "J1939 data link",
+      "source": "renReport",
+      "status": "THIRD_PARTY_CASE_OBSERVATION",
+      "publish": false,
+      "transportUnverified": true
+    },
+    {
+      "id": "renault-premium-dxi11-2009-128-psid201-9",
+      "scope": "Premium DXi 2009; report-selected DXi11 engine / Basic+ rigid 4x2 EBS / electronic air dryer",
+      "mid": 128,
+      "identifierType": "PSID",
+      "identifier": 201,
+      "fmi": 9,
+      "printedPage": 2,
+      "topic": "vehicle controller communication",
+      "source": "renReport",
+      "status": "THIRD_PARTY_CASE_OBSERVATION",
+      "publish": false,
+      "transportUnverified": true
+    },
+    {
+      "id": "renault-premium-dxi11-2009-136-sid9-2",
+      "scope": "Premium DXi 2009; report-selected DXi11 engine / Basic+ rigid 4x2 EBS / electronic air dryer",
+      "mid": 136,
+      "identifierType": "SID",
+      "identifier": 9,
+      "fmi": 2,
+      "printedPage": 2,
+      "topic": "axle 2 left pressure modulator",
+      "source": "renReport",
+      "status": "THIRD_PARTY_CASE_OBSERVATION",
+      "publish": false,
+      "transportUnverified": true
+    },
+    {
+      "id": "renault-premium-dxi11-2009-136-sid10-2",
+      "scope": "Premium DXi 2009; report-selected DXi11 engine / Basic+ rigid 4x2 EBS / electronic air dryer",
+      "mid": 136,
+      "identifierType": "SID",
+      "identifier": 10,
+      "fmi": 2,
+      "printedPage": 2,
+      "topic": "axle 2 right pressure modulator",
+      "source": "renReport",
+      "status": "THIRD_PARTY_CASE_OBSERVATION",
+      "publish": false,
+      "transportUnverified": true
+    },
+    {
+      "id": "renault-premium-dxi11-2009-136-sid67-14",
+      "scope": "Premium DXi 2009; report-selected DXi11 engine / Basic+ rigid 4x2 EBS / electronic air dryer",
+      "mid": 136,
+      "identifierType": "SID",
+      "identifier": 67,
+      "fmi": 14,
+      "printedPage": 3,
+      "topic": "trailer pneumatic backup pressure",
+      "source": "renReport",
+      "status": "THIRD_PARTY_CASE_OBSERVATION",
+      "publish": false,
+      "transportUnverified": true
+    },
+    {
+      "id": "renault-premium-dxi11-2009-136-sid231-2",
+      "scope": "Premium DXi 2009; report-selected DXi11 engine / Basic+ rigid 4x2 EBS / electronic air dryer",
+      "mid": 136,
+      "identifierType": "SID",
+      "identifier": 231,
+      "fmi": 2,
+      "printedPage": 3,
+      "topic": "J1939 data link",
+      "source": "renReport",
+      "status": "THIRD_PARTY_CASE_OBSERVATION",
+      "publish": false,
+      "transportUnverified": true
+    },
+    {
+      "id": "renault-premium-dxi11-2009-136-sid254-14",
+      "scope": "Premium DXi 2009; report-selected DXi11 engine / Basic+ rigid 4x2 EBS / electronic air dryer",
+      "mid": 136,
+      "identifierType": "SID",
+      "identifier": 254,
+      "fmi": 14,
+      "printedPage": 3,
+      "topic": "controller 1",
+      "source": "renReport",
+      "status": "THIRD_PARTY_CASE_OBSERVATION",
+      "publish": false,
+      "transportUnverified": true
+    },
+    {
+      "id": "renault-premium-dxi11-2009-136-sid7-14",
+      "scope": "Premium DXi 2009; report-selected DXi11 engine / Basic+ rigid 4x2 EBS / electronic air dryer",
+      "mid": 136,
+      "identifierType": "SID",
+      "identifier": 7,
+      "fmi": 14,
+      "printedPage": 3,
+      "topic": "axle 1 left pressure modulator",
+      "source": "renReport",
+      "status": "THIRD_PARTY_CASE_OBSERVATION",
+      "publish": false,
+      "transportUnverified": true
+    },
+    {
+      "id": "renault-premium-dxi11-2009-136-psid201-9",
+      "scope": "Premium DXi 2009; report-selected DXi11 engine / Basic+ rigid 4x2 EBS / electronic air dryer",
+      "mid": 136,
+      "identifierType": "PSID",
+      "identifier": 201,
+      "fmi": 9,
+      "printedPage": 3,
+      "topic": "vehicle controller communication",
+      "source": "renReport",
+      "status": "THIRD_PARTY_CASE_OBSERVATION",
+      "publish": false,
+      "transportUnverified": true
+    },
+    {
+      "id": "renault-premium-dxi11-2009-136-psid227-9",
+      "scope": "Premium DXi 2009; report-selected DXi11 engine / Basic+ rigid 4x2 EBS / electronic air dryer",
+      "mid": 136,
+      "identifierType": "PSID",
+      "identifier": 227,
+      "fmi": 9,
+      "printedPage": 3,
+      "topic": "unrecognized control message",
+      "source": "renReport",
+      "status": "THIRD_PARTY_CASE_OBSERVATION",
+      "publish": false,
+      "transportUnverified": true
+    },
+    {
+      "id": "renault-premium-dxi11-2009-136-psid200-9",
+      "scope": "Premium DXi 2009; report-selected DXi11 engine / Basic+ rigid 4x2 EBS / electronic air dryer",
+      "mid": 136,
+      "identifierType": "PSID",
+      "identifier": 200,
+      "fmi": 9,
+      "printedPage": 4,
+      "topic": "engine controller communication",
+      "source": "renReport",
+      "status": "THIRD_PARTY_CASE_OBSERVATION",
+      "publish": false,
+      "transportUnverified": true
+    },
+    {
+      "id": "renault-premium-dxi11-2009-136-psid202-9",
+      "scope": "Premium DXi 2009; report-selected DXi11 engine / Basic+ rigid 4x2 EBS / electronic air dryer",
+      "mid": 136,
+      "identifierType": "PSID",
+      "identifier": 202,
+      "fmi": 9,
+      "printedPage": 4,
+      "topic": "instrument cluster communication",
+      "source": "renReport",
+      "status": "THIRD_PARTY_CASE_OBSERVATION",
+      "publish": false,
+      "transportUnverified": true
+    },
+    {
+      "id": "renault-premium-dxi11-2009-136-psid210-9",
+      "scope": "Premium DXi 2009; report-selected DXi11 engine / Basic+ rigid 4x2 EBS / electronic air dryer",
+      "mid": 136,
+      "identifierType": "PSID",
+      "identifier": 210,
+      "fmi": 9,
+      "printedPage": 4,
+      "topic": "exterior lighting controller communication",
+      "source": "renReport",
+      "status": "THIRD_PARTY_CASE_OBSERVATION",
+      "publish": false,
+      "transportUnverified": true
+    },
+    {
+      "id": "renault-premium-dxi11-2009-136-psid30-1",
+      "scope": "Premium DXi 2009; report-selected DXi11 engine / Basic+ rigid 4x2 EBS / electronic air dryer",
+      "mid": 136,
+      "identifierType": "PSID",
+      "identifier": 30,
+      "fmi": 1,
+      "printedPage": 4,
+      "topic": "low brake supply pressure",
+      "source": "renReport",
+      "status": "THIRD_PARTY_CASE_OBSERVATION",
+      "publish": false,
+      "transportUnverified": true
+    },
+    {
+      "id": "renault-premium-dxi11-2009-185-pid70-0",
+      "scope": "Premium DXi 2009; report-selected DXi11 engine / Basic+ rigid 4x2 EBS / electronic air dryer",
+      "mid": 185,
+      "identifierType": "PID",
+      "identifier": 70,
+      "fmi": 0,
+      "printedPage": 4,
+      "topic": "parking brake switch",
+      "source": "renReport",
+      "status": "THIRD_PARTY_CASE_OBSERVATION",
+      "publish": false,
+      "transportUnverified": true
+    },
+    {
+      "id": "renault-premium-dxi11-2009-185-ppid306-0",
+      "scope": "Premium DXi 2009; report-selected DXi11 engine / Basic+ rigid 4x2 EBS / electronic air dryer",
+      "mid": 185,
+      "identifierType": "PPID",
+      "identifier": 306,
+      "fmi": 0,
+      "printedPage": 4,
+      "topic": "rear service brake circuit",
+      "source": "renReport",
+      "status": "THIRD_PARTY_CASE_OBSERVATION",
+      "publish": false,
+      "transportUnverified": true
+    }
+  ],
+  "components": [
+    {
+      "id": "ford-cargo1848t-flc20",
+      "scope": "Ford Cargo 1848T",
+      "name": "FLC20",
+      "system": "driver assistance camera",
+      "source": "ford1848",
+      "status": "THIRD_PARTY_COVERAGE_LEAD",
+      "hardwareIdentityUnverified": true
+    },
+    {
+      "id": "ford-cargo1848t-flr21",
+      "scope": "Ford Cargo 1848T",
+      "name": "FLR21",
+      "system": "front radar",
+      "source": "ford1848",
+      "status": "THIRD_PARTY_COVERAGE_LEAD",
+      "hardwareIdentityUnverified": true
+    },
+    {
+      "id": "bmc-tugra-onguard",
+      "scope": "BMC Tugra",
+      "name": "OnGuard Plus",
+      "system": "emergency braking assistance",
+      "source": "bmcSystems",
+      "status": "THIRD_PARTY_COVERAGE_LEAD",
+      "hardwareIdentityUnverified": true
+    },
+    {
+      "id": "bmc-tugra-onlane",
+      "scope": "BMC Tugra",
+      "name": "OnLane 2 LDW",
+      "system": "lane departure warning",
+      "source": "bmcSystems",
+      "status": "THIRD_PARTY_COVERAGE_LEAD",
+      "hardwareIdentityUnverified": true
+    }
+  ],
+  "cards": [
+    {
+      "id": "triage-ren-dxi-data",
+      "scope": "Premium DXi 11 MID128",
+      "text": "Сохранить коды и идентификацию блоков. При нарушении обмена проверить питание, массу и состояние жгута, сопоставить ошибки других ЭБУ. Не считать упоминание J1939 доказательством формата ответа диагностического прибора.",
+      "status": "GENERAL_TRIAGE",
+      "threshold": null,
+      "pinout": null
+    },
+    {
+      "id": "triage-ren-dxi-coolant",
+      "scope": "Premium DXi 11 PID111 FMI1",
+      "text": "При безопасно остывшем двигателе проверить уровень охлаждающей жидкости и утечки; сверить сигнал датчика по схеме, не открывать горячую систему.",
+      "status": "GENERAL_TRIAGE",
+      "threshold": null,
+      "pinout": null
+    },
+    {
+      "id": "triage-ren-dxi-ebs",
+      "scope": "Premium DXi EBS Basic+",
+      "text": "При критической ошибке тормозов или недостаточном давлении не продолжать движение. Проверить штатные предупреждения, идентификацию EBS и питание; работы с модуляторами только по инструкции конкретного блока.",
+      "status": "GENERAL_TRIAGE",
+      "threshold": null,
+      "pinout": null
+    },
+    {
+      "id": "triage-ren-dxi-dryer",
+      "scope": "Premium DXi MID185",
+      "text": "Сопоставить штатные показания давления и состояние стояночного тормоза; проверка электрического осушителя требует точного артикула и документации.",
+      "status": "GENERAL_TRIAGE",
+      "threshold": null,
+      "pinout": null
+    },
+    {
+      "id": "triage-ren-de13r",
+      "scope": "Renault DE13 R",
+      "text": "Новое поколение с другой топливной системой и трансмиссией. Не переносить контрольные параметры и коды DE13 или DTI13 без подтверждения калибровки.",
+      "status": "GENERAL_TRIAGE",
+      "threshold": null,
+      "pinout": null
+    },
+    {
+      "id": "triage-ren-dti",
+      "scope": "Renault D/D Wide",
+      "text": "DTi5, DTi8, DE11 и газовый вариант выбирать раздельно; при неизвестном двигателе сохранять исходный код без OEM-расшифровки.",
+      "status": "GENERAL_TRIAGE",
+      "threshold": null,
+      "pinout": null
+    },
+    {
+      "id": "triage-ford-gen2",
+      "scope": "Ford F-MAX / F-LINE",
+      "text": "Различать Ecotorq Gen1.5 и Gen2. Сверить номер и версию ЭБУ перед чтением расширенного справочника.",
+      "status": "GENERAL_TRIAGE",
+      "threshold": null,
+      "pinout": null
+    },
+    {
+      "id": "triage-ford-euro",
+      "scope": "Ford Cargo / F-MAX",
+      "text": "Не объединять Euro III, V и VI по общему названию Ecotorq. Определить фактическое оборудование нейтрализации и калибровку.",
+      "status": "GENERAL_TRIAGE",
+      "threshold": null,
+      "pinout": null
+    },
+    {
+      "id": "triage-ford-transmission",
+      "scope": "Ford F-MAX Euro V",
+      "text": "Идентифицировать коробку и контроллер по табличке; не применять процедуры ZF другого семейства. Не запускать активную калибровку без штатных условий.",
+      "status": "GENERAL_TRIAGE",
+      "threshold": null,
+      "pinout": null
+    },
+    {
+      "id": "triage-ford-power",
+      "scope": "Ford F-MAX RU Euro V",
+      "text": "24 В — номинал бортовой сети, не напряжение любого диагностического контакта. Для измерения нужен точный разъём и схема.",
+      "status": "GENERAL_TRIAGE",
+      "threshold": null,
+      "pinout": null
+    },
+    {
+      "id": "triage-bmc-fpt",
+      "scope": "BMC TGR 1846",
+      "text": "Сверить исполнение FPT Cursor 11 ENT VI, версию ЭБУ и установленную КПП; не переносить все коды IVECO только по названию Cursor.",
+      "status": "GENERAL_TRIAGE",
+      "threshold": null,
+      "pinout": null
+    },
+    {
+      "id": "triage-bmc-cummins",
+      "scope": "BMC TGR 3540",
+      "text": "По табличке подтвердить ISL9E6C и ESN, затем выбрать калибровку Cummins. Не подменять кодами FPT.",
+      "status": "GENERAL_TRIAGE",
+      "threshold": null,
+      "pinout": null
+    },
+    {
+      "id": "triage-bmc-adas",
+      "scope": "BMC Tugra",
+      "text": "Определить установленный радар или камеру, сохранить идентификаторы; калибровку выполняет специалист с оборудованием, если требуется.",
+      "status": "GENERAL_TRIAGE",
+      "threshold": null,
+      "pinout": null
+    },
+    {
+      "id": "triage-all-unknown",
+      "scope": "Все марки",
+      "text": "Если точный ЭБУ или диагностический формат неизвестен, сохранять сырые коды и параметры для проверки; не угадывать пины, напряжения и процедуры.",
+      "status": "GENERAL_TRIAGE",
+      "threshold": null,
+      "pinout": null
+    }
+  ],
+  "conflicts": [
+    "Renault DE13 R is a 2027 model-year announcement, not proof of Russian delivery or a diagnostic profile.",
+    "Ford index labels are third-party coverage leads, not confirmed production years; anomalous F-MAX 2015–2018 listing omitted.",
+    "Ford RU datasheet screenshot failed: facts marked indexed text only.",
+    "BMC TGR3540 screenshot failed; indexed text only. BMC 1846 page 2 visually confirmed.",
+    "Delphi report shows a single case, not a normative fault dictionary or observed Mini hardware session. MID/PID/SID labels not proof of J1587 wire protocol.",
+    "Ford RU catalogue entries and coverage leads can refer to the same chassis; do not count as unique models."
+  ],
+  "limits": "No new verified DTC publication, no live routes, no guessed measurement values. Dedup against #408 and current vehicle/aggregate catalogs before import."
+}

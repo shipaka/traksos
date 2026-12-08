@@ -6,18 +6,26 @@ internal object MiniFullRepairCatalog {
     fun truck(family:TruckVendorFamily,spn:Int,fmi:Int,sid:Int?=null):MiniRepairReference? {
         val row=TruckVendorDtcCatalog.lookup(family,spn,fmi,sid)?:return null
         return MiniRepairCatalog.truck(family,spn,fmi,sid)
+            ?:MiniChassisRepair.lookup(row)
             ?:MiniRepairOrientation.reference(family.title+". "+family.scope,
                 row.description.substringBefore(":"),row.description,family.source)
     }
     fun display(edition:DisplayReferenceEdition,code:String):MiniRepairReference? {
         val row=DisplayReferenceLookup.find(edition,code.trim())?.takeIf{it.exactPair}?:return null
+        MiniHaldexEb4Repair.lookup(edition,code)?.let{return it}
+        MiniHaldexModalRepair.lookup(edition,code)?.let{return it}
+        MiniKnorrTebs4Repair.lookup(edition,code)?.let{return it}
+        MiniKnorrG2Repair.lookup(edition,code)?.let{return it}
+        MiniWabcoAuxRepair.lookup(edition,code)?.let{return it}
         return MiniRepairCatalog.display(edition,code)
+            ?:MiniHaldexGen1Repair.lookup(edition,code)
             ?:if(edition==DisplayReferenceEdition.HALDEX_GEN2_INFO1)MiniHaldexGen2Repair.find(code.trim(),row)
             else MiniRepairOrientation.reference(edition.title,row.component,row.condition,row.source)
     }
     fun bulletin(family:BulletinFamily,code:String):MiniRepairReference? {
         if(TruckReferenceExport.bulletinFormat(family)=="observed_autocom_report_code" || VolvoD16RegionalReference.isObservation(family))return null
         val row=TruckBulletinCatalog.lookup(family,code)?:return null
+        MiniAllisonRepair.lookup(row)?.let{return it}
         IvecoWorkshopR8.repair(family,row.code)?.let{return it}
         IvecoWorkshopR7.repair(family,row.code)?.let{return it}
         IvecoWorkshopR6.repair(family,row.code)?.let{return it}

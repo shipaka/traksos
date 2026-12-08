@@ -83,6 +83,16 @@ try {
       }
 
       await page.goto(BASE+'/#/');
+      const appCard=page.getByRole('link',{name:'Приложение TrakSOS — информация о публикации'});
+      check(await appCard.count()===1,'Desktop app card must have one accessible information link');
+      await appCard.click();
+      await page.waitForURL('**/#/company');
+      const appInfo=page.getByRole('region',{name:'Приложение TrakSOS'});
+      await appInfo.waitFor({state:'visible'});
+      check(await appInfo.getByText('Ссылка на скачивание появится после публикации приложения.',{exact:false}).isVisible(),
+        'Public app status must not promise a published download');
+      check(await appInfo.locator('a').count()===0,'Unconfirmed app download link exposed');
+      await page.goto(BASE+'/#/');
       const top=page.locator('.owner20-topnav');
       const menus=top.locator('details');
       const summary=menus.nth(0).locator('summary');
