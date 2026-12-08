@@ -38,6 +38,12 @@ try {
     if ($status -ne 0 -or -not (Test-Path -LiteralPath $partial) -or (Get-Item -LiteralPath $partial).Length -le 28) {
         throw "Capture failed/incomplete. Partial file, if any, remains private at $folder"
     }
+    # PCAPNG metadata alone can exceed the minimum header size.
+    # Verify an actual frame is readable before publishing the local capture.
+    $firstFrame = @(& $tshark -n -r $partial -c 1 -T fields -e frame.number)
+    if ($LASTEXITCODE -ne 0 -or $firstFrame.Count -ne 1 -or ([string]$firstFrame[0]).Trim() -ne '1') {
+        throw "No readable captured frame. Partial file remains private at $folder"
+    }
     Move-Item -LiteralPath $partial -Destination $final
     $context = @(
         ('Time: ' + (Get-Date -Format o)),
