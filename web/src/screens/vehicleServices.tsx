@@ -140,6 +140,10 @@ function ScopedVehicleServiceHistory({id,isDriver,refreshVersion}:{id:string;isD
     if(ended.current)return;
     const serial=++serialRef.current;
     const requestedBy=identity;
+    // A read already in flight when a mutation becomes uncertain cannot
+    // establish its outcome. Only a read started after that failure may
+    // release the retry fence.
+    const startedAfterUncertainWrite=checkRequired.current;
     pending.current=true;trailing.current=false;
     setHistory({identity,items:null,error:'',loading:true});
     const current=()=>alive.current&&!ended.current&&serial===serialRef.current&&identityRef.current===requestedBy;
@@ -151,7 +155,7 @@ function ScopedVehicleServiceHistory({id,isDriver,refreshVersion}:{id:string;isD
         // Do not publish a potentially obsolete intermediate snapshot.
         trailing.current=false;reloadHistory();return;
       }
-      if(items!==null&&checkRequired.current){
+      if(items!==null&&checkRequired.current&&startedAfterUncertainWrite){
         checkRequired.current=false;setNeedsCheck(false);
         setWriteMessage('История обновлена. Проверьте текущий результат перед повтором.');
       }
