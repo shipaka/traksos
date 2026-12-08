@@ -90,7 +90,7 @@ read_focus_dump() {
 # mFocusedApp = ru.traksos.app.preview/MainActivity.
 # Do not dismiss another app's dialog or weaken the DOM/pixel verification.
 recover_launcher_anr() {
-  local context="$1" windows dimensions focus_line app_line
+  local context="$1" windows dimensions focus_line
   windows="$(read_focus_dump "$context-launcher-recovery")" || return 1
   # Here-strings avoid SIGPIPE false negatives under set -o pipefail: the
   # full dumpsys window dump may exceed a pipe buffer on Android 15.
@@ -98,9 +98,8 @@ recover_launcher_anr() {
   if [[ "$focus_line" != *'Application Not Responding: com.google.android.apps.nexuslauncher'* ]]; then
     return 0
   fi
-  app_line="$(grep -m1 -F 'mFocusedApp=' <<< "$windows" || true)"
-  if [[ "$app_line" != *'ru.traksos.app.preview'* ]]; then
-    echo "FAIL: launcher ANR is not over the TrakSOS Activity ($context)"
+  if ! has_launcher_anr_over_traksos <<< "$windows"; then
+    echo "FAIL: launcher ANR focus is ambiguous or not over the TrakSOS Activity ($context)"
     return 1
   fi
   dimensions="$(adb shell wm size | tr -d '\r')"
