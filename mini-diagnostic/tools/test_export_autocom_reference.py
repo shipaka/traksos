@@ -2,7 +2,8 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
-from export_autocom_reference import iter_records, export_rows
+from unittest.mock import patch
+from export_autocom_reference import iter_records, export_rows, select_address, export_capture
 
 class ExportAutocomReferenceTest(unittest.TestCase):
     def test_fragmented_and_binary_payload_preserved(self):
