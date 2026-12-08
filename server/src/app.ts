@@ -1160,6 +1160,7 @@ export function createApp(d: Deps) {
     vehicleId: z.string().uuid().nullable().optional(),garageTrailerId:z.string().uuid().nullable().optional(),
   }), c.body)));
   r.get('/api/shop/orders', true, (c: AuthedCtx) => shop.myOrders(c.user));
+  r.get('/api/shop/orders/:id', true, (c: AuthedCtx) => shop.myOrder(c.user,parse(z.string().uuid(),c.params.id)));
   r.post('/api/shop/orders/:id/cancel', true, (c: AuthedCtx) => shop.cancelMine(c.user, c.params.id));
   // Courier: courier credentials never expose other buyers, order codes or
   // admin controls. A buyer separately confirms delivery after code verification.
@@ -1186,6 +1187,7 @@ export function createApp(d: Deps) {
       {view:c.query.get('view')??undefined,page:c.query.get('page')??undefined,q:c.query.get('q')??undefined});
     return deliveries.page(c.user,b.view,b.page,b.q);
   });
+  r.get('/api/courier/shop-order/:id', ['courier'], (c:AuthedCtx) => deliveries.resolveShopOrder(c.user,parse(z.string().uuid(),c.params.id)));
   r.get('/api/courier/jobs/:id', ['courier'], (c:AuthedCtx) => deliveries.one(c.user,c.params.id));
   r.post('/api/courier/jobs/:id/stage', ['courier'], (c:AuthedCtx) =>
     deliveries.progress(c.user,c.params.id,parse(z.object({

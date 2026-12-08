@@ -2,6 +2,7 @@ import { TrakServiceIcon, type TrakServiceIconKind } from '../trakServiceIcon.ts
 import { TrakAppPhone } from '../trakAppPhone.tsx';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { native } from '../native.ts';
+import { nativeNoticeDestination } from '../nativeNoticeRoute.ts';
 import { post, setToken, connectWs, ApiError } from '../api.ts';
 import { useAction, useMe, useToast, Field, go } from '../ui.tsx';
 import { PUBLIC_HOME_TILES, MASTER_SPECIALTIES, rememberGuestService, rememberGuestAction, guestCustomerDestination, guestMapStationChoice, type GuestAction } from '../guestCatalog.ts';
@@ -439,12 +440,19 @@ export function Login({ driver, entry, serviceContext, mapStationId }: {
         sessionStorage.removeItem('traksos.pendingLandingAction');
         sessionStorage.removeItem('traksos.pendingCatalogChoice');
       } catch { /* private browsing */ }
+      // The exact protected hash already mounted the login form. Capture it
+      // before reload publishes the identity; do not persist a cross-account
+      // navigation intent. Its page will re-read the server with the new token.
+      const notice = native.isApp && intent === 'login' ? nativeNoticeDestination(location.hash) : null;
       setToken(r.token);
       connectWs();
       // Publishing the authenticated profile naturally unmounts this guest
       // form. Navigation after reload is part of the successful login, so do
       // not treat that intentional unmount as cancellation.
       await reload();
+      // The protected page (or its permission error) is already the active
+      // route. If a newer navigation happened during reload, do not overwrite it.
+      if (notice) return;
       let qr: string | null = null;
       try { qr = sessionStorage.getItem('traksos.qr'); } catch { /* */ }
       const roles: string[] = r.user?.roles ?? [];

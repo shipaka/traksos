@@ -118,7 +118,8 @@ import { ContextHelp } from './screens/contextHelp.tsx';
 import { PricingLaboratory } from './screens/pricingLaboratory.tsx';
 import { RoleTour } from './screens/roleTour.tsx';
 import { Rules } from './screens/rules.tsx';
-import { Shop, ShopCart, ShopHistory } from './screens/shop.tsx';
+import { Shop, ShopCart, ShopHistory, ShopNoticeOrder } from './screens/shop.tsx';
+import { CourierNoticeOrder } from './screens/courierNoticeOrder.tsx';
 import { Privacy } from './screens/privacy.tsx';
 import { ModCase, Appeal, MyReviews } from './screens/moderation.tsx';
 import { ModeratorDesk } from './screens/moderatorDesk.tsx';
@@ -517,6 +518,10 @@ function App() {
     case 'practice': screen = <TrainingPractice chapter={b} />; break;
     case 'pricing-lab': screen = isAdmin ? <PricingLaboratory /> : <main><div className="empty">Нет доступа</div></main>; break;
     case 'rules': screen = <Rules />; break;
+    case 'shop-notice': screen = isCourier ? <CourierNoticeOrder key={me.id+':'+b} shopOrderId={b??''}/>
+      : isAdmin ? <main className="stack"><h1>Уведомление магазина</h1><p>Откройте реестр заказов магазина. Прямой вход в отдельную административную карточку пока недоступен.</p><a className="btn" href="#/admin/section/shop">Открыть управление магазином</a></main>
+      : (isCustomer||isPerformer||isService) ? <ShopNoticeOrder key={me.id+':'+b} orderId={b??''}/>
+      : <UnavailableRole label="Заказ магазина недоступен текущему кабинету"/>; break;
     case 'shop': screen = ((effMode === 'client' && isCustomer) || (effMode === 'performer' && isPerformer) || (effMode === 'service' && isService))
       ? (b === 'cart' ? <ShopCart /> : b === 'history' ? <ShopHistory vehicleId={route[2]} /> : <Shop />)
       : <main><div className="empty">Магазин доступен в клиентском кабинете или кабинете исполнителя.</div></main>; break;
