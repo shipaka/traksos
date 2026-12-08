@@ -15,6 +15,7 @@ import { VehiclePhotoLink } from '../vehicleVisual.tsx';
 import { AndroidPerformerWorkspace, useMobileWorkspace } from './androidWorkspaces.tsx';
 import { PerformerHub } from './performerCabinet.tsx';
 import { PcPerformerAvailability } from './pcPerformerAvailability.tsx';
+import { NavGlyph } from '../navGlyph.tsx';
 import { ownRatingLabel } from '../ownRating.ts';
 
 // Линия: статус, геолокация, входящие ---------------------------------------
@@ -266,31 +267,16 @@ function MobilePerformerWork({p, personName, ratingLabel, active, awaiting, jobs
       <a className="work-mobile-state" href="#/work/me/level" aria-label={'Мой рейтинг: '+ratingLabel}>{ratingLabel}</a>
       <PcPerformerAvailability mobile onChanged={onOfferDone}/>
     </header>
-    <WorkerNotices />
-    <MobileWorkSearch jobs={jobs} incoming={incoming} onOfferDone={onOfferDone} intent={searchIntent}/>
-    <nav className="work-mobile-launcher" aria-label="Быстрые рабочие действия">
-      <button type="button" className="work-mobile-launcher-new"
-        onClick={()=>setSearchIntent(v=>({scope:'incoming',count:v.count+1}))}>
-        <span className="work-mobile-launcher-icon" aria-hidden="true">⚡</span>
-        <span>Новые вызовы</span>
-        {incoming.length>0 && <b className="work-mobile-launcher-count">{incoming.length}</b>}
-      </button>
-      <a href="#/work/jobs"><span className="work-mobile-launcher-icon" aria-hidden="true">☷</span><span>Мои заявки</span></a>
-      <a href="#/work/me/schedule"><span className="work-mobile-launcher-icon" aria-hidden="true">▦</span><span>График</span></a>
-      <a href="#/work/me/money"><span className="work-mobile-launcher-icon" aria-hidden="true">₽</span><span>Финансы</span></a>
-    </nav>
-    {p.verification !== 'approved' && <section className="card stack" aria-label="Проверка исполнителя">
-      <strong>{p.verification==='rejected'?'Проверка не пройдена':p.submitted_at?'Профиль на проверке':'Подтвердите профиль'}</strong>
-      <span className="note">{p.verification_note || 'Подтверждение добровольное: оно даёт отметку доверия, но не блокирует выход на линию и получение заявок.'}</span>
-      <a className="btn ghost" href="#/work/docs">Проверка и документы</a>
-    </section>}
-    {<div className="work-mobile-extra-presence">
-      <SearchSettingsLink p={p}/>
-      {online && <div className="work-mobile-location"><LocationSharing/></div>}
-    </div>}
     {first ? <section className="work-mobile-current card" aria-label="Активная заявка">
         <span className="work-mobile-kicker">СЕЙЧАС В РАБОТЕ</span>
         <h2>№{first.number} · {SERVICES[first.service]?.name || first.service}</h2>
+        <a className="btn work-mobile-primary" href={`#/order/${first.id}`}>{({
+          accepted:'Открыть · подтвердить выезд',
+          en_route:'Открыть · отметить прибытие',
+          arrived:'Открыть · начать работу',
+          working:'Оформить результат и расчёт',
+          awaiting_confirmation:'Проверить подтверждение клиента',
+        } as Record<string,string>)[first.status] ?? 'Открыть заявку'}</a>
         <VehiclePhotoLink compact brand={first.v_brand || first.brand}
           model={first.v_model} year={first.v_year} plate={first.v_plate}
           href={`#/order/${first.id}/vehicle`}/>
@@ -307,13 +293,6 @@ function MobilePerformerWork({p, personName, ratingLabel, active, awaiting, jobs
             </div>;
           })}
         </div>
-        <a className="btn work-mobile-primary" href={`#/order/${first.id}`}>{({
-          accepted:'Открыть · подтвердить выезд',
-          en_route:'Открыть · отметить прибытие',
-          arrived:'Открыть · начать работу',
-          working:'Оформить результат и расчёт',
-          awaiting_confirmation:'Проверить подтверждение клиента',
-        } as Record<string,string>)[first.status] ?? 'Открыть заявку'}</a>
         <span className="work-mobile-action-hint">Действие выполняется внутри заявки и подтверждается сервером.</span>
         <div className="work-mobile-jobtools" role="group" aria-label="Быстрые действия по заявке">
           <a href={`#/order/${first.id}/chat`}>Чат</a>
@@ -327,6 +306,28 @@ function MobilePerformerWork({p, personName, ratingLabel, active, awaiting, jobs
           <h2>{online?'Ожидаем подходящий вызов':'Включите доступность, когда готовы'}</h2>
           <p className="note">Входящие предложения появятся здесь, когда их отправит сервер. Статус меняется выше.</p>
         </section>}
+    <WorkerNotices />
+    <MobileWorkSearch jobs={jobs} incoming={incoming} onOfferDone={onOfferDone} intent={searchIntent}/>
+    <nav className="work-mobile-launcher" aria-label="Быстрые рабочие действия">
+      <button type="button" className="work-mobile-launcher-new"
+        onClick={()=>setSearchIntent(v=>({scope:'incoming',count:v.count+1}))}>
+        <span className="work-mobile-launcher-icon"><NavGlyph glyph="⚡"/></span>
+        <span>Новые вызовы</span>
+        {incoming.length>0 && <b className="work-mobile-launcher-count">{incoming.length}</b>}
+      </button>
+      <a href="#/work/jobs"><span className="work-mobile-launcher-icon"><NavGlyph glyph="clipboard"/></span><span>Мои заявки</span></a>
+      <a href="#/work/me/schedule"><span className="work-mobile-launcher-icon"><NavGlyph glyph="clock"/></span><span>График</span></a>
+      <a href="#/work/me/money"><span className="work-mobile-launcher-icon"><NavGlyph glyph="wallet"/></span><span>Финансы</span></a>
+    </nav>
+    {p.verification !== 'approved' && <section className="card stack" aria-label="Проверка исполнителя">
+      <strong>{p.verification==='rejected'?'Проверка не пройдена':p.submitted_at?'Профиль на проверке':'Подтвердите профиль'}</strong>
+      <span className="note">{p.verification_note || 'Подтверждение добровольное: оно даёт отметку доверия, но не блокирует выход на линию и получение заявок.'}</span>
+      <a className="btn ghost" href="#/work/docs">Проверка и документы</a>
+    </section>}
+    {<div className="work-mobile-extra-presence">
+      <SearchSettingsLink p={p}/>
+      {online && <div className="work-mobile-location"><LocationSharing/></div>}
+    </div>}
     {active.length > 1 && <section className="work-mobile-list" aria-label="Другие активные работы">
       <h2>Остальные работы</h2>
       {active.slice(1).map((o:any)=><a className="work-mobile-list-item" href={`#/order/${o.id}`} key={o.id}>

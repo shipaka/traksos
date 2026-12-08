@@ -15,6 +15,7 @@ import { NavGlyph } from '../navGlyph.tsx';
 import { OrderPhotoCapture } from './orderPhotos.tsx';
 import { PcPerformerAvailability } from './pcPerformerAvailability.tsx';
 import { ownRatingLabel, type OwnRating } from '../ownRating.ts';
+import './workdeskPriorities.css';
 
 /** Render a single role dashboard per viewport, rather than hiding a live component tree with CSS. */
 export function useMobileWorkspace() {
@@ -31,7 +32,19 @@ export function useMobileWorkspace() {
   return mobile;
 }
 
-const IN_PROGRESS = ['searching', 'accepted', 'en_route', 'arrived', 'working', 'awaiting_confirmation'];
+const IN_PROGRESS = new Set(['searching', 'accepted', 'en_route', 'arrived', 'working', 'awaiting_confirmation']);
+
+export function OwnerPendingOrders({ orders, owner }: { orders: any[]; owner: boolean }) {
+  if (!orders.length) return null;
+  return <section className="desk-owner-pending" aria-label="Ждут подтверждения владельца">
+    <h2><NavGlyph glyph="clock"/> Ждут подтверждения владельца · {orders.length}</h2>
+    <p>{owner ? 'Откройте заявку водителя, чтобы принять решение.' : 'Поиск исполнителя начнётся только после подтверждения.'}</p>
+    {orders.slice(0, 3).map(o => <a key={o.id} href={'#/order/' + o.id}>
+      №{o.number ?? o.id} · {SERVICES[o.service]?.name || 'Заявка'} <span aria-hidden="true">›</span>
+    </a>)}
+    {orders.length > 3 && <a href="#/orders">Все заявки →</a>}
+  </section>;
+}
 const MILESTONES = ['Получено', 'Принято', 'В пути', 'На месте', 'Завершено'];
 
 function stage(status: string) {
@@ -148,7 +161,9 @@ export function AndroidClientWorkspace({ orders, loading, error, me, retry, insu
   insuranceInProgress: any[];
   disabledServices?: {repair:boolean; tow:boolean; service:boolean; consult:boolean; shop:boolean};
 }) {
-  const current = orders.find(o => IN_PROGRESS.includes(o.status));
+  const current = orders.find(o => IN_PROGRESS.has(o.status) && o.status !== 'searching')
+    ?? orders.find(o => o.status === 'searching');
+  const pendingOwner = orders.filter(o => o.status === 'awaiting_owner');
   const isDriver = !!me?.owner_id || me?.roles?.includes('driver');
   const vehicleBrand = current?.vehicle?.brand || current?.v_brand || current?.brand;
   const vehicleModel = current?.vehicle?.model || current?.v_model || current?.model;
@@ -162,29 +177,6 @@ export function AndroidClientWorkspace({ orders, loading, error, me, retry, insu
       <span className="and19-role-chevron" aria-hidden="true">⌄</span>
     </a>
     <div className="and19-cover"><h1>Рабочий стол</h1></div>
-    <div className="and19-services" aria-label="Вызвать помощь">
-      <a href={disabledServices?.repair ? undefined : '#/sos'} aria-disabled={disabledServices?.repair || undefined}><span className="and19-service-symbol"><NavGlyph glyph="wrench"/></span><span className="and19-service-label">Выездной мастер</span><ApprovedServiceIllustration kind="repair" /></a>
-      <a href={disabledServices?.tow ? undefined : '#/new/tow'} aria-disabled={disabledServices?.tow || undefined}><span className="and19-service-symbol"><NavGlyph glyph="tow"/></span><span className="and19-service-label">Эвакуатор</span><ApprovedServiceIllustration kind="tow" /></a>
-      <a href={disabledServices?.service ? undefined : '#/services'} aria-disabled={disabledServices?.service || undefined}><span className="and19-service-symbol"><NavGlyph glyph="garage"/></span><span className="and19-service-label">СТО</span><ApprovedServiceIllustration kind="service" /></a>
-      <a href={disabledServices?.consult ? undefined : '#/new/consult'} aria-disabled={disabledServices?.consult || undefined}><span className="and19-service-symbol"><NavGlyph glyph="headset"/></span><span className="and19-service-label">Консультация</span><ApprovedServiceIllustration kind="consult" /></a>
-    </div>
-    {insuranceInProgress.length > 0 && <section className="and19-insurance" role="region"
-      aria-label="Мои активные страховые заявки">
-      <div className="and19-insurance-header"><strong>Активные страховые заявки</strong><a href="#/garage">Все страховки ›</a></div>
-      {insuranceInProgress.slice(0, 3).map(request => {
-        const presentation = insurancePresentation(request.insurance_stage, request.status);
-        return <a className={'and19-insurance-card tone-' + presentation.tone} key={request.id}
-          href={request.insurance_stage ? '#/insurance/request/' + request.id : '#/garage'}>
-          <small>СТРАХОВАНИЕ · {[request.brand, request.model].filter(Boolean).join(' ') || 'Транспорт'}</small>
-          <strong>{presentation.label}</strong>
-          <span>{presentation.next}</span>
-          <em>Открыть заявку ›</em>
-        </a>;
-      })}
-      {insuranceInProgress.length > 3 && <a className="and19-insurance-more" href="#/garage">
-        Остальные {insuranceInProgress.length - 3} — в разделе «Моя техника» ›
-      </a>}
-    </section>}
     {loading ? <MobileLoading label="Проверяем активные заявки" /> : error && !current
       ? <section className="and19-panel" role="alert"><strong>Не удалось обновить заявки</strong><p>{error}</p><button className="and19-action" onClick={retry}>Повторить</button></section>
       : current ? <section className="and19-panel and19-main-order">
@@ -192,6 +184,9 @@ export function AndroidClientWorkspace({ orders, loading, error, me, retry, insu
           <a className="and19-order-heading-link" href={'#/order/' + current.id}
             aria-label={'Открыть заявку №' + current.number}>
             <OrderTitle order={current} client />
+          </a>
+          <a className="and19-row-link" href={'#/order/' + current.id}>
+            {current.status === 'searching' ? 'Открыть отклики' : 'Открыть текущую заявку'} ›
           </a>
           {current.service!=='consult' && <a className="and19-order-photo-link"
             href={current.vehicle_id ? '#/garage/' + current.vehicle_id : '#/order/' + current.id}
@@ -206,7 +201,7 @@ export function AndroidClientWorkspace({ orders, loading, error, me, retry, insu
         </div>
 
       </section>
-      : <section className="and19-panel and19-empty"><strong>Активных заявок нет</strong><ApprovedEmptyScene kind="orders" /><p>Выберите необходимую помощь — здесь появятся только реальные этапы поиска и отклики в заявке.</p></section>}
+      : null}
     {current?.performer_name && <div className="and19-assigned-performer">
       <span className="and19-assigned-icon" aria-hidden="true"><NavGlyph glyph="◉"/></span>
       <span className="and19-assigned-copy">
@@ -235,6 +230,34 @@ export function AndroidClientWorkspace({ orders, loading, error, me, retry, insu
         <strong>{rub(current.money.total)}</strong>
       </div>}
     {orders.length > 1 && <a href="#/orders" className="and19-row-link">Все мои заявки <span>{orders.length} ›</span></a>}
+    <OwnerPendingOrders orders={pendingOwner} owner={!isDriver} />
+    <div className="and19-services" aria-label="Вызвать помощь">
+      <a href={disabledServices?.repair ? undefined : '#/sos'} aria-disabled={disabledServices?.repair || undefined}><span className="and19-service-symbol"><NavGlyph glyph="wrench"/></span><span className="and19-service-label">Выездной мастер</span><ApprovedServiceIllustration kind="repair" /></a>
+      <a href={disabledServices?.tow ? undefined : '#/new/tow'} aria-disabled={disabledServices?.tow || undefined}><span className="and19-service-symbol"><NavGlyph glyph="tow"/></span><span className="and19-service-label">Эвакуатор</span><ApprovedServiceIllustration kind="tow" /></a>
+      <a href={disabledServices?.service ? undefined : '#/services'} aria-disabled={disabledServices?.service || undefined}><span className="and19-service-symbol"><NavGlyph glyph="garage"/></span><span className="and19-service-label">СТО</span><ApprovedServiceIllustration kind="service" /></a>
+      <a href={disabledServices?.consult ? undefined : '#/new/consult'} aria-disabled={disabledServices?.consult || undefined}><span className="and19-service-symbol"><NavGlyph glyph="headset"/></span><span className="and19-service-label">Консультация</span><ApprovedServiceIllustration kind="consult" /></a>
+    </div>
+    {insuranceInProgress.length > 0 && <section className="and19-insurance" role="region"
+      aria-label="Мои активные страховые заявки">
+      <div className="and19-insurance-header"><strong>Активные страховые заявки</strong><a href="#/garage">Все страховки ›</a></div>
+      {insuranceInProgress.slice(0, 3).map(request => {
+        const presentation = insurancePresentation(request.insurance_stage, request.status);
+        return <a className={'and19-insurance-card tone-' + presentation.tone} key={request.id}
+          href={request.insurance_stage ? '#/insurance/request/' + request.id : '#/garage'}>
+          <small>СТРАХОВАНИЕ · {[request.brand, request.model].filter(Boolean).join(' ') || 'Транспорт'}</small>
+          <strong>{presentation.label}</strong>
+          <span>{presentation.next}</span>
+          <em>Открыть заявку ›</em>
+        </a>;
+      })}
+      {insuranceInProgress.length > 3 && <a className="and19-insurance-more" href="#/garage">
+        Остальные {insuranceInProgress.length - 3} — в разделе «Моя техника» ›
+      </a>}
+    </section>}
+    {!loading && !error && !current && !pendingOwner.length && <section className="and19-panel and19-empty">
+      <strong>Активных заявок нет</strong><ApprovedEmptyScene kind="orders" />
+      <p>Выберите необходимую помощь — здесь появятся этапы поиска и отклики.</p>
+    </section>}
     <a href={current?.vehicle_id ? '#/garage/'+current.vehicle_id : '#/garage'} className="and19-equipment and19-equipment-vehicle">
       {currentVehiclePhoto ? <img className="and19-equipment-model" src={currentVehiclePhoto.src}
         alt={currentVehiclePhoto.description} loading="lazy" />
@@ -283,20 +306,11 @@ export function AndroidPerformerWorkspace({ performer, active, auctions, online,
       </div> : <PcPerformerAvailability mobile onChanged={reloadAuctions}/>}
     </div>
     <div className="and19-cover"><h1>Рабочий стол</h1></div>
-    <div className="and19-metrics">
-      <a href="#/work/jobs"><NavGlyph glyph="clipboard"/><span><small>Сегодня</small><strong>{todayCount} заяв.</strong></span></a>
-      <a href="#/work/me/level"><NavGlyph glyph="star"/><span><small>Рейтинг</small><strong>{ownRatingLabel(accountRating)}</strong></span></a>
-      <a href="#/work/me/money"><NavGlyph glyph="coins"/><span><small>К выплате</small><strong>{balance?.to_pay != null ? rub(balance.to_pay) : '—'}</strong></span></a>
-    </div>
     {active.length ? <section className="and19-panel and19-main-order">
       <div className="and19-order-open">
         <a href={'#/order/'+current.id} className="and19-order-heading-link"
           aria-label={'Открыть заявку №'+current.number}><OrderTitle order={current}/></a>
-        {current.service!=='consult' && <a className="and19-order-photo-link"
-          href={'#/order/'+current.id+'/vehicle'} aria-label="Открыть технику и историю работ по заявке">
-          <ApprovedOrderTruck order={current} />
-        </a>}
-        <OrderFacts order={current} />
+        <a className="and19-row-link" href={'#/order/'+current.id}>Открыть текущую заявку ›</a>
         {current.client_name && <div className="and19-assigned-performer and19-client-contact">
           <span className="and19-assigned-icon" aria-hidden="true"><NavGlyph glyph="◉"/></span>
           <span className="and19-assigned-copy"><strong>{current.client_name}</strong>
@@ -305,6 +319,11 @@ export function AndroidPerformerWorkspace({ performer, active, auctions, online,
           <a href={'#/order/'+current.id+'/chat'} aria-label="Открыть чат заявки"><NavGlyph glyph="chat"/></a>
         </div>}
         <OrderRoute order={current} role="performer"/>
+        {current.service!=='consult' && <a className="and19-order-photo-link"
+          href={'#/order/'+current.id+'/vehicle'} aria-label="Открыть технику и историю работ по заявке">
+          <ApprovedOrderTruck order={current} />
+        </a>}
+        <OrderFacts order={current} />
         <MobileTimeline order={current}/>
       </div>
       <div className="and19-stage-actions">
@@ -332,6 +351,11 @@ export function AndroidPerformerWorkspace({ performer, active, auctions, online,
       <p>{online ? 'Когда заявка поступит, вы получите входящий вызов. Приложение не нужно держать открытым.' : 'Включите статус «На линии», чтобы получать заявки. При необходимости настройте график.'}</p>
       <a href="#/work/filter" className="and19-link">Настройки заявок ›</a>
     </section>}
+    <div className="and19-metrics">
+      <a href="#/work/jobs"><NavGlyph glyph="clipboard"/><span><small>Сегодня</small><strong>{todayCount} заяв.</strong></span></a>
+      <a href="#/work/me/level"><NavGlyph glyph="star"/><span><small>Рейтинг</small><strong>{ownRatingLabel(accountRating)}</strong></span></a>
+      <a href="#/work/me/money"><NavGlyph glyph="coins"/><span><small>К выплате</small><strong>{balance?.to_pay != null ? rub(balance.to_pay) : '—'}</strong></span></a>
+    </div>
     {current && current.money && Number.isFinite(current.money.amount) &&
       <a href={'#/order/'+current.id+'/finance'} className="and19-performer-finance"
         aria-label="Открыть реальный расчёт стоимости, комиссии и выплаты">

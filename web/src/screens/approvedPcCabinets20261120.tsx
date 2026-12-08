@@ -22,6 +22,7 @@ import {OrderPhotoGallery, OrderPhotoCapture} from './orderPhotos.tsx';
 import {BaseHome, RequestCard, StationAvailability} from './base.tsx';
 import {useStoRecentHistory} from './stoRecentHistory.tsx';
 import {native} from '../native.ts';
+import {OwnerPendingOrders} from './androidWorkspaces.tsx';
 import {PcPerformerAvailability} from './pcPerformerAvailability.tsx';
 import {ownRatingLabel} from '../ownRating.ts';
 import {ApprovedPcCourier} from './approvedPcCourier20261120.tsx';
@@ -210,8 +211,9 @@ function CustomerDesk({owner}:{owner:boolean}){
   const orders=useLoad(()=>get<any[]>('/api/orders'),[],e=>e.type==='order');
   const fleet=useLoad(()=>owner?get<any>('/api/fleet'):Promise.resolve(null),[owner],e=>e.type==='fleet'||e.type==='order');
   const active=(orders.data||[]).filter((o:any)=>activeStates.has(o.status));
+  const pendingOwner=(orders.data||[]).filter((o:any)=>o.status==='awaiting_owner');
   const [chosen,setChosen]=useState<string>('');
-  const selected=active.find((o:any)=>String(o.id)===chosen)||active[0];
+  const selected=active.find((o:any)=>String(o.id)===chosen)||active.find((o:any)=>o.status!=='searching')||active[0];
   const cars=owner?(fleet.data?.cars||[]):[];
   return <main className="approved-pc approved-pc-client">
     <Heading title={owner?'Владелец автопарка':'Водитель'} roleArt={owner?'owner':'driver'} description={owner?'Заявки, ремонт и состояние техники вашего автопарка':'Вся информация о помощи по выбранной заявке, без лишних сервисов'}/>
@@ -221,13 +223,15 @@ function CustomerDesk({owner}:{owner:boolean}){
       {active.length>0&&<Tabs active={String(selected?.id||'')} onChange={setChosen}
         items={active.map((o:any)=>[String(o.id),'№'+text(o.number||o.id)+' · '+(SERVICES[o.service]?.name||text(o.service)),null])}/>}
     </div>
+    {selected&&<a className="approved-pc-primary desk-priority-action" href={'#/order/'+selected.id}>Открыть заявку №{text(selected.number||selected.id)} →</a>}
+    <OwnerPendingOrders orders={pendingOwner} owner={owner}/>
     {orders.error&&<LoadingBlock error={orders.error} retry={orders.reload}/>}
     <WorkLayout left={<>
       <Pane title="Мои заявки">
         {!orders.data?<LoadingBlock error={orders.error} retry={orders.reload}/>:active.length?
           active.map((o:any)=><RowItem key={o.id} label={'№'+text(o.number||o.id)} info={text(o.address||o.description, statusName(o))}
             active={selected?.id===o.id} onClick={()=>setChosen(String(o.id))} badge={statusName(o)} v={transport(o)}/>)
-          :<Empty>Нет активных заявок. Создать новую можно через меню.</Empty>}
+          :pendingOwner.length ? null : <Empty>Нет активных заявок. Создать новую можно через меню.</Empty>}
       </Pane>
       {owner&&<Pane title="Техника автопарка">
         {!fleet.data&&<LoadingBlock error={fleet.error} retry={fleet.reload}/>}
@@ -237,7 +241,7 @@ function CustomerDesk({owner}:{owner:boolean}){
         <a className="approved-pc-small-link" href="#/fleet">Весь автопарк →</a>
       </Pane>}
     </>} center={selected?<RealCase o={selected} owner={owner}/>:<Pane title="Рабочий стол">
-        {!orders.data?<LoadingBlock error={orders.error} retry={orders.reload}/>:<><h3>Помощь грузовому транспорту</h3><p>Активных заявок сейчас нет. Выберите необходимую услугу или откройте историю.</p>
+        {!orders.data?<LoadingBlock error={orders.error} retry={orders.reload}/>:<><h3>Помощь грузовому транспорту</h3><p>{pendingOwner.length ? 'Ожидающие подтверждения заявки показаны отдельно.' : 'Активных заявок сейчас нет. Выберите необходимую услугу или откройте историю.'}</p>
         <div className="approved-pc-case-actions"><a className="approved-pc-primary" href="#/sos">Вызвать специалиста</a>
           <a href="#/new/tow">Эвакуатор</a><a href="#/services">СТО</a><a href="#/orders/history">История заявок</a></div></>}
       </Pane>}
@@ -400,6 +404,8 @@ function PerformDesk({tow}:{tow:boolean}){
     <Heading title={tow?'Эвакуаторщик':'Выездной мастер'} roleArt={tow?'tow':'master'} roleIcon={tow?'tow':'master'} description={tow?'Эвакуации, погрузка, доставка и передача автомобиля':'Выезды, техника клиента, этапы работ и расписание'} ratingLabel={ownRatingLabel(me)}/>
     <Tabs items={[[ 'work','Текущая работа · '+(jobs.data?current.length:'—')+'  |  Запланировано · '+(jobs.data?planned.length:'—'),null ],
       ['offers','Новые предложения',auctions.data?offers.length:null]]} active={mode} onChange={(id)=>setMode(id as 'work'|'offers')}/>
+    {mode==='work'&&current.length>0&&selected&&current.includes(selected)&&
+      <a className="approved-pc-primary desk-priority-action" href={'#/order/'+selected.id}>Открыть текущую заявку №{text(selected.number||selected.id)} →</a>}
     {mode==='offers'?<WorkLayout left={<Pane title="Параметры и доступность">
       <PcPerformerAvailability key={me?.id} onChanged={auctions.reload}/>
       <p>Предложения отобраны сервером по доступным специализациям и зоне работы.</p>
@@ -538,6 +544,8 @@ function ServiceDeskAccount(){
       badge={b.statusName} active={selected?.id===b.id} onClick={()=>setChosen(String(b.id))} v={b.vehicle}/>;
   return <main className="approved-pc approved-pc-service">
     <Heading title="СТО / рембаза" roleArt="service" roleIcon="service" description={data.data?.center?.name||'Входящие обращения, ремонт, ожидание и выдача транспорта'}/>
+    {g&&buckets.req.length>0&&mode!=='req'&&<button type="button" className="approved-pc-primary desk-priority-action"
+      onClick={()=>{setMode('req');setChosen('')}}>Требуют ответа · {buckets.req.length} →</button>}
     <Tabs active={mode} onChange={(id)=>{setMode(id as typeof mode);setChosen('')}} items={[
       ['req','Входящие',g?buckets.req.length:null],['repair','В ремонте',g?buckets.repair.length:null],
       ['ready','Выдача и расчёт',g?buckets.ready.length:null],['done','История',g?buckets.done.length:null]]}/>
