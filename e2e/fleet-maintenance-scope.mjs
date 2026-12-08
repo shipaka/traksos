@@ -59,11 +59,16 @@ try{
  await settle('PUT',r,0,{ok:true});await tick();assert.equal(await count('GET',r),2);
  await settle('GET',b,1,dates('3','2033-04-05'));await settle('GET',r,1,{leadDays:[1]});
  await date.waitFor();await reminder.waitFor();assert.equal(await date.inputValue(),'2033-04-05');assert.equal(await reminder.inputValue(),'1');
+ const inspection=page.getByLabel('Следующий техосмотр',{exact:true});
+ await inspection.fill('2035-01-01');
  await date.fill('2034-05-06');await saveDate.click();await wait('PUT',b,1);
  await settle('PUT',b,0,'offline',true);await wait('GET',b,3);
  await settle('GET',b,2,dates('3','2033-04-05'));await date.waitFor();
- assert.equal(await date.inputValue(),'2033-04-05');
+ assert.equal(await date.inputValue(),'2034-05-06','Uncertain write retains proposed date');
+ assert.equal(await inspection.inputValue(),'2035-01-01','Other unsaved date survives read');
  await page.getByText('Сохранение не подтверждено.',{exact:false}).waitFor();
+ await page.getByText('Текущий срок на сервере: 2033-04-05',{exact:false}).waitFor();
+ assert.equal(await count('PUT',b),1,'No automatic retry');
  await date.fill('2034-05-06');await saveDate.click();await wait('PUT',b,2);
  await page.evaluate(()=>window.dispatchEvent(new Event('traksos-auth-session-change')));await tick();
  await settle('PUT',b,1,{ok:true});await tick();
