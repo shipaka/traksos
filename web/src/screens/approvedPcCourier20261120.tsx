@@ -6,7 +6,8 @@
  */
 import {useState} from 'react';
 import {get,put} from '../api.ts';
-import {useAction,useLoad} from '../ui.tsx';
+import {useAction,useLoad,useMe} from '../ui.tsx';
+import {useCourierQueueRead} from './courierQueueRead.ts';
 import {APPROVED_VISUALS} from '../approvedVisuals.ts';
 import './approvedPcCourier20261120.css';
 
@@ -33,14 +34,19 @@ function Progress({stage}:{stage:Stage}){
   </ol>;
 }
 export function ApprovedPcCourier(){
-  const jobs=useLoad<Job[]>(()=>get('/api/courier/jobs'),[],e=>e.type==='shop');
+  const {me}=useMe();
+  return <ApprovedPcCourierAccount key={me?.id??'guest'}/>;
+}
+function ApprovedPcCourierAccount(){
+  const jobs=useCourierQueueRead<Job>('active',1,'');
   const presence=useLoad<{online:boolean}>(()=>get('/api/courier/presence'),[]);
   const {busy,run}=useAction();
   const [selected,setSelected]=useState<string|null>(null);
-  const all=jobs.data||[];
+  const all=jobs.data?.items??[];
   const active=all.filter(j=>LIVE.has(j.status));
   const current=active.find(j=>j.id===selected)||active[0]||null;
-  const itemCount=active.reduce((n,j)=>n+j.items.reduce((k,x)=>k+(x.qty||0),0),0);
+  const itemCount=jobs.data?.totalUnits??null;
+  const activeCount=jobs.data?.total??null;
   const address=current?.deliveryAddress||null;
   const nav=navigate(address);
   return <main className="approved-pc courier-pc" aria-label="Рабочий кабинет курьера">
@@ -59,9 +65,9 @@ export function ApprovedPcCourier(){
     <div className="courier-pc-grid">
       <div className="courier-pc-primary">
         <div className="courier-pc-stats">
-          <a className="orange" href="#/courier/jobs"><span>▣</span><small>Активные рейсы</small><strong>{jobs.data?active.length:'—'}</strong></a>
-          <a className="teal" href="#/courier/jobs"><span>⬡</span><small>Посылки</small><strong>{jobs.data?itemCount:'—'}</strong></a>
-          <a className="blue" href="#/courier/jobs"><span>⌖</span><small>Остановки</small><strong>{jobs.data?active.length:'—'}</strong></a>
+          <a className="orange" href="#/courier/jobs"><span>▣</span><small>Активные рейсы</small><strong>{activeCount??'—'}</strong></a>
+          <a className="teal" href="#/courier/jobs"><span>⬡</span><small>Посылки</small><strong>{itemCount??'—'}</strong></a>
+          <a className="blue" href="#/courier/jobs"><span>⌖</span><small>Остановки</small><strong>{activeCount??'—'}</strong></a>
         </div>
         <section className={"courier-pc-trip"+(jobs.data&&active.length===0?" courier-pc-trip--empty":"")}>
           <header><div><span className="courier-pc-trip-icon">▣</span>
@@ -82,6 +88,7 @@ export function ApprovedPcCourier(){
                 className={current?.id===job.id?'selected':''} onClick={()=>setSelected(job.id)}>
                 <b>{i+1}</b><span><strong>Заказ №{job.orderNumber}</strong>
                 <small>{job.deliveryAddress||'Адрес ещё не указан'}</small></span></button>)}
+              {(activeCount??0)>5&&<a href="#/courier/jobs">Все активные доставки · {activeCount}</a>}
             </div>
           </div>
           {current?<><Progress stage={current.status}/>
@@ -110,7 +117,7 @@ export function ApprovedPcCourier(){
             {current&&<em>{STATUS[current.status]}</em>}</header>
           {current?<><div className="courier-pc-items"><span className="courier-pc-package">⬡</span>
             <div><strong>{current.items[0]?.name||'Запчасти'}</strong>
-              <small>{current.items.reduce((n,it)=>n+(it.qty||0),0)} шт. · {current.items.length} позиций</small>
+              <small>{current.items.reduce((n,it)=>n+(it.qty||0),0)} шт. · Позиций: {current.items.length}</small>
               {current.items.length>1&&<small>Остальное — в карточке доставки</small>}</div></div>
             <p><b>Адрес доставки</b><span>{address||'Не указан'}</span></p>
             <div className="courier-pc-actions">

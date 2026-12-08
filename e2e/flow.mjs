@@ -288,6 +288,7 @@ await k.waitForTimeout(600);
 await shot(k, '06b-client-offers');
 await k.getByRole('button', { name: /Выбрать за/ }).click();
 await m.waitForURL(/order\//, { timeout: 10000 });
+const acceptedOrderPath=new URL(m.url()).hash;
 await k.getByText('Иван').first().waitFor({ timeout: 10000 });
 await shot(k, '07-client-accepted');
 // Tap the actual truck photo, not a dummy image: it opens this order's
@@ -375,7 +376,12 @@ await a.getByRole('link', { name: 'Вернуться в админку' }).clic
 await a.locator((await a.evaluate(() => window.innerWidth)) < 900
   ? 'main.admin-workspace' : 'main.approved-pc-admin').waitFor();
 await m.goto(BASE + '/#/work/jobs');
-await m.locator('a.list-item').first().click();
+await m.getByRole('group',{name:'Раздел заявок'}).getByRole('button',{name:'История',exact:true}).click();
+const completedOrderLink=m.locator('a.list-item').filter({hasText:/№/});
+await completedOrderLink.first().waitFor();
+const completedHref=await completedOrderLink.evaluateAll((links,hash)=>links.find(link=>link.getAttribute('href')===hash)?.getAttribute('href')??null,acceptedOrderPath);
+if(!completedHref)throw Error('Completed fixture order missing from history');
+await m.locator('a.list-item[href="'+completedHref+'"]').click();
 await m.getByText('← Назад').click();
 await m.waitForURL(/#\/work\/jobs$/);
 await clickCabinetLink(m, 'Профиль исполнителя');

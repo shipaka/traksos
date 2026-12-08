@@ -1161,6 +1161,13 @@ export function createApp(d: Deps) {
     return result;
   });
   r.get('/api/courier/jobs', ['courier'], (c:AuthedCtx) => deliveries.list(c.user));
+  r.get('/api/courier/jobs/page', ['courier'], (c:AuthedCtx) => {
+    const b=parse(z.object({view:z.enum(['active','history']).default('active'),
+      page:z.coerce.number().int().min(1).max(1000000).default(1),
+      q:z.string().regex(/^\d{0,10}$/).default('')}),
+      {view:c.query.get('view')??undefined,page:c.query.get('page')??undefined,q:c.query.get('q')??undefined});
+    return deliveries.page(c.user,b.view,b.page,b.q);
+  });
   r.get('/api/courier/jobs/:id', ['courier'], (c:AuthedCtx) => deliveries.one(c.user,c.params.id));
   r.post('/api/courier/jobs/:id/stage', ['courier'], (c:AuthedCtx) =>
     deliveries.progress(c.user,c.params.id,parse(z.object({

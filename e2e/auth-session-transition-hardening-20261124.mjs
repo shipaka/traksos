@@ -26,7 +26,8 @@ const stubs={
     'export const MASTER_SPECIALTIES=[]',
     'export function rememberGuestAction(){}',
     'export function rememberGuestService(){}',
-    'export function guestCustomerDestination(){return null}'
+    'export function guestCustomerDestination(){return null}',
+    'export function guestMapStationChoice(){return undefined}'
   ].join('\n'),
   './ownerDesktopHome20261120.tsx':'export function OwnerDesktopHome20261120(){return <div>Desktop background</div>}'
 };
