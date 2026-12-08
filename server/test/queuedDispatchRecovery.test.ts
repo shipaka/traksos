@@ -7,16 +7,18 @@ test('persisted priority queue recovers once, preserves capacity and excludes in
   try{
     const customer=await t.login('+79996733801');
     const workers:{id:string;token:string}[]=[];
-    for(const suffix of ['02','03','04','05']){
+    for(const suffix of ['02','03','04','05','06']){
       const worker=await t.login('+799967338'+suffix,'master');
       workers.push(worker);
       ok(await t.api('PUT','/api/performer/profile',{kind:'master',specialties:['electric']},worker.token));
       await t.db.query("update performer_profiles set line_status='online' where user_id=$1",[worker.id]);
     }
-    const [missed,blocked,first,second]=workers;
-    await t.app.settings.set('dispatch',{parallel:1},null);
-    const order=await t.db.one<{id:string}>(`insert into orders(client_id,created_by,service,zone_id,status,estimate,dispatch_started_at)
-      values($1,$1,'consult','spb','searching',$2::jsonb,$3) returning id`,
+    const [missed,blocked,far,first,second]=workers;
+    await t.app.settings.set('dispatch',{parallel:1,radiusKm:20},null);
+    await t.db.query("update performer_profiles set lat=59.94,lng=30.34 where user_id=any($1::uuid[])",[workers.map(w=>w.id)]);
+    await t.db.query("update performer_profiles set lat=60.5 where user_id=$1",[far.id]);
+    const order=await t.db.one<{id:string}>(`insert into orders(client_id,created_by,service,zone_id,status,estimate,dispatch_started_at,lat,lng)
+      values($1,$1,'consult','spb','searching',$2::jsonb,$3,59.94,30.34) returning id`,
       [customer.id,JSON.stringify({callOut:150000,zoneName:'Санкт-Петербург'}),t.clock.now()]);
     assert.ok(order);
     for(const [rank,worker] of workers.entries()){
@@ -44,6 +46,7 @@ test('persisted priority queue recovers once, preserves capacity and excludes in
     await Promise.all(Array.from({length:6},()=>t.app.orders.ringNext(order.id)));
     assert.equal(await status(missed.id),'missed');
     assert.equal(await status(blocked.id),'queued');
+    assert.equal(await status(far.id),'queued');
     assert.equal(await status(first.id),'ringing');
     assert.equal(await status(second.id),'queued');
     assert.equal(await eventCount(),1);
@@ -58,6 +61,7 @@ test('persisted priority queue recovers once, preserves capacity and excludes in
     await t.app.orders.resumeQueuedDispatch();
     assert.equal(await status(blocked.id),'queued');
     assert.equal(await eventCount(),2);
+    assert.equal(await status(far.id),'queued');
     // Cancellation with stale queue rows never authorizes recovery.
     await t.db.query("update orders set status='cancelled' where id=$1",[order.id]);
     await t.db.query("update users set status='active' where id=$1",[blocked.id]);

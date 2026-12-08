@@ -536,8 +536,11 @@ export class OrdersService {
       const now = this.now(), until = new Date(now.getTime() + all.dispatch.ringSeconds * 1000);
       // Revalidate stored queue entries against current performer eligibility;
       // keep original queue rank rather than silently reranking the search.
-      const queued = await q.query<Candidate & {dispatch_id:string; roles:string[]; deleted_at:Date|null}>(
-        `select p.*,u.rating,u.status as user_status,u.roles,u.deleted_at,d.id as dispatch_id,
+      const stages=this.auction.stages(order,all.dispatch);
+      const stage=stages?.[Number(order.sos_dispatch_stage??0)]??null;
+      if(stages && (!stage || !this.auction.roadEta))return null;
+      const queued = await q.query<Candidate & {dispatch_id:string; roles:string[]; deleted_at:Date|null; road_eta_minutes:number|null}>(
+        `select p.*,u.rating,u.status as user_status,u.roles,u.deleted_at,d.id as dispatch_id,d.road_eta_minutes,
           (select coalesce(-sum(amount),0)::int from ledger_entries l where l.performer_id=p.user_id
             and l.kind in ('cash_commission','cash_commission_paid')) as cash_debt
          from order_dispatch d join performer_profiles p on p.user_id=d.performer_id
@@ -553,11 +556,22 @@ export class OrdersService {
            and not exists(select 1 from performer_blocks b where b.performer_id=d.performer_id and b.client_id=$3)
            and not exists(select 1 from client_prefs b where b.performer_id=d.performer_id and b.client_id=$3 and b.pref='hide')
          order by d.rank,d.id`, [orderId,now,order.client_id]);
-      const ids = queued.filter(p => !p.deleted_at && Array.isArray(p.roles) &&
-        p.roles.includes(p.kind==='ecu'?'master':p.kind) &&
-        p.user_id!==order.client_id && p.user_id!==order.created_by &&
-        rankCandidates(order as any,[p],{radiusKm:Infinity,maxCandidates:1,cashDebtLimit:all.fees.cashDebtLimit,now}).length===1
-      ).slice(0,free).map(p=>p.dispatch_id);
+      const ids = queued.filter(p => {
+        if(p.deleted_at || !Array.isArray(p.roles) ||
+          !p.roles.includes(p.kind==='ecu'?'master':p.kind) ||
+          p.user_id===order.client_id || p.user_id===order.created_by)return false;
+        const ranked=rankCandidates(order as any,[p],{radiusKm:stage?.radiusKm??all.dispatch.radiusKm,
+          maxCandidates:1,cashDebtLimit:all.fees.cashDebtLimit,now})[0];
+        if(!ranked)return false;
+        // A persisted road-verified invitation must not silently become an
+        // ordinary distance-only invitation when the staged policy disappears.
+        // No network request inside the order transaction; stored ETA is
+        // evidence of the original ranking, not a fresh route-time promise.
+        if(!stage)return p.road_eta_minutes==null;
+        return ranked.distanceKm!==null && typeof p.road_eta_minutes==='number' &&
+          Number.isFinite(p.road_eta_minutes) && p.road_eta_minutes>=0 &&
+          p.road_eta_minutes<=stage.maxRoadEtaMinutes;
+      }).slice(0,free).map(p=>p.dispatch_id);
       const next = await q.query<{id:string;performer_id:string;distance_km:number|null}>(
         "update order_dispatch set status='ringing',ring_until=$2,sent_at=$3 where id=any($1::uuid[]) and status='queued' returning id,performer_id,distance_km",
         [ids,until,now]);
