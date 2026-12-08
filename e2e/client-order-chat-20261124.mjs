@@ -384,6 +384,43 @@ try{
     await page.getByText('№'+(number+1)+' · Электрик').waitFor();
     if(await open.count())throw Error('Cancel exposed without server action permission at '+width);
   }
+  // Departure before/during connection loss: the only write is the
+  // deliberate click, and a fresh server snapshot decides the next stage.
+  const depId='departure-ui',depPath='/api/orders/'+depId;
+  await navigate(depId,'U1');
+  await wait(depPath,1);
+  await settle(depPath,0,{...order(depId,1901),you:'performer'});
+  const departed=page.getByRole('button',{name:'Выехал',exact:true});
+  await departed.waitFor();
+  await page.evaluate(()=>{Object.defineProperty(navigator,'onLine',{configurable:true,value:false});window.dispatchEvent(new Event('offline'));});
+  await page.getByText('Нет связи. Отметка выезда не отправлена',{exact:false}).waitFor();
+  if(await departed.count())throw Error('Offline departure control still enabled');
+  if(await page.evaluate(p=>window.__orderMock.posts.some(x=>x.path===p+'/step'),depPath))throw Error('Offline stage sent a POST');
+  await page.evaluate(()=>{Object.defineProperty(navigator,'onLine',{configurable:true,value:true});window.dispatchEvent(new Event('online'));});
+  await departed.click();
+  await page.waitForFunction(p=>window.__orderMock.posts.some(x=>x.path===p+'/step'),depPath);
+  await page.evaluate(p=>window.__orderMock.posts.find(x=>x.path===p+'/step').reject(Error('response lost')),depPath);
+  await wait(depPath,2);
+  await settle(depPath,1,{...order(depId,1901),you:'performer',status:'accepted'});
+  await page.getByRole('button',{name:'Проверить статус',exact:true}).click();
+  await wait(depPath,3);
+  await settle(depPath,2,{...order(depId,1901),you:'performer',status:'en_route'});
+  await page.getByRole('button',{name:'Подтвердить: я на месте'}).waitFor();
+  if(await departed.count())throw Error('Old departure action exposed after committed status');
+  if(await page.evaluate(p=>window.__orderMock.posts.filter(x=>x.path===p+'/step').length,depPath)!==1)throw Error('Departure was automatically replayed');
+
+  const retryId='retry-ui',retryPath='/api/orders/'+retryId;
+  await navigate(retryId,'U1');
+  await wait(retryPath,1);
+  const empty={...order(retryId,1902),status:'no_performer',absenceReason:'not_connected'};
+  await settle(retryPath,0,empty);
+  await page.getByRole('button',{name:'Искать ещё раз'}).click();
+  await page.waitForFunction(p=>window.__orderMock.posts.some(x=>x.path===p+'/retry'),retryPath);
+  await page.evaluate(p=>window.__orderMock.posts.find(x=>x.path===p+'/retry').resolve({ok:true}),retryPath);
+  await wait(retryPath,2);
+  await settle(retryPath,1,empty);
+  await page.getByText('Проверили ещё раз: по этому направлению пока нет партнёров.',{exact:false}).waitFor();
+
   const roadRequests=await page.evaluate(()=>[...window.__orderMock.gets,...window.__orderMock.posts].filter(x=>x.path.includes('/road-connectivity')));
   if(roadRequests.length)throw Error('Disabled road feature made API requests');
   if(errors.length)throw Error('Browser runtime error: '+errors.join('; '));

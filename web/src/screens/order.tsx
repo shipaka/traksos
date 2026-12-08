@@ -46,6 +46,10 @@ function OrderForSession({id,initialTab,userId}:{
   const [online,setOnline]=useState(()=>navigator.onLine);
   const [departure,setDeparture]=useState<'idle'|'sending'|'uncertain'|'checked'>('idle');
   const departureLock=useRef(false);
+  const departureSession=useRef(getToken());
+  const departureMounted=useRef(false);
+  useEffect(()=>{departureMounted.current=true;return()=>{departureMounted.current=false;};},[]);
+  const isCurrentDeparture=()=>departureMounted.current&&getToken()===departureSession.current;
   const toast=useToast();
   const [retriedSearch,setRetriedSearch]=useState(false);
   useEffect(()=>{
@@ -55,18 +59,18 @@ function OrderForSession({id,initialTab,userId}:{
   },[departure,o.reload]);
   useEffect(()=>{if(o.data&&o.data.status!=='accepted')setDeparture('idle');},[o.data?.status]);
   const depart=async()=>{
-    if(departureLock.current||!navigator.onLine||!o.data||o.data.you!=='performer'||o.data.status!=='accepted'||departure==='uncertain')return;
+    if(!isCurrentDeparture()||departureLock.current||!navigator.onLine||!o.data||o.data.you!=='performer'||o.data.status!=='accepted'||departure==='uncertain'||['pending_client','disputed'].includes(o.data.unilateralClosure?.status))return;
     departureLock.current=true;setDeparture('sending');
     try{
       await post('/api/orders/'+encodeURIComponent(id)+'/step',{action:'depart'});
-      setDeparture('uncertain');toast('Проверяем сохранённую отметку выезда');
-    }catch{setDeparture('uncertain');toast('Ответ не подтверждён. Проверяем, сохранилась ли отметка.');}
-    finally{departureLock.current=false;if(navigator.onLine)void o.reload();}
+      if(isCurrentDeparture()){setDeparture('uncertain');toast('Проверяем сохранённую отметку выезда');}
+    }catch{if(isCurrentDeparture()){setDeparture('uncertain');toast('Ответ не подтверждён. Проверяем, сохранилась ли отметка.');}}
+    finally{departureLock.current=false;if(isCurrentDeparture()&&navigator.onLine)void o.reload();}
   };
   const verifyDeparture=async()=>{
-    if(departureLock.current||!navigator.onLine)return;
+    if(!isCurrentDeparture()||departureLock.current||!navigator.onLine)return;
     departureLock.current=true;
-    try{await o.reload();setDeparture('checked');}finally{departureLock.current=false;}
+    try{await o.reload();if(isCurrentDeparture())setDeparture('checked');}finally{departureLock.current=false;}
   };
   const performerId = typeof o.data?.performer?.id==='string' && o.data?.service!=='consult'
     && ['accepted','en_route'].includes(o.data?.status) ? o.data.performer.id : null;
@@ -117,13 +121,57 @@ function OrderForSession({id,initialTab,userId}:{
           {d.statusLabel || STATUS[d.status]?.name}</span>
       </div>
 
+      {d.status === 'cancelled' && <section className="card stack" aria-label="Расчёт отменённой заявки">
+        <b>Заявка отменена</b>
+        {!d.cancelBreakdown&&<span className="note">Расчёт отмены пока не подтверждён. Обычная оплата выполненных работ не ожидается.</span>
+        <span className="note">{d.cancelReason}</span>
+        {d.cancelBreakdown && <div className="stack">
+          <b>Расчёт отмены</b>
+          <div className="between"><span>Этап</span><b>{({
+            searching: 'До назначения', accepted: 'Принята, до выезда',
+            en_route_first_half: 'Первая половина маршрута',
+            en_route_second_half: 'Вторая половина маршрута',
+            arrived: 'На месте', performer_fault: 'По вине исполнителя',
+          } as Record<string, string>)[d.cancelBreakdown.stage] ?? 'По условиям заявки'}</b></div>
+          <div className="between"><span>Удержание</span><b>{Math.round(Number(d.cancelBreakdown.share) * 100)}%</b></div>
+          <div className="between"><span>Исполнителю за выезд</span><b>{rub(d.cancelBreakdown.toPerformer)}</b></div>
+          <div className="between"><span>Сервисный сбор удержан</span><b>{rub(d.cancelBreakdown.platformKeeps)}</b></div>
+          <div className="between"><span>Расчётный возврат</span><b>{rub(d.cancelBreakdown.refund)}</b></div>
+          {d.cancelBreakdown.stageEvidence && <span className="note">Основание этапа: {d.cancelBreakdown.stageEvidence.source === 'performer_arrival_action'
+            ? 'исполнитель самостоятельно отметил прибытие; GPS-подтверждения нет'
+            : d.cancelBreakdown.stageEvidence.source === 'status_only'
+              ? 'статус «в пути»; прохождение половины маршрута по GPS не подтверждено'
+              : 'текущий статус заявки; GPS-подтверждения нет'}.</span>}
+          <span className="note">Расчётный возврат — не подтверждение банковского возврата.</span>
+        </div>}
+        {d.cancellationPayment && <div className="stack">
+          <b>Состояние оплаты и возврата</b>
+          <div className="between"><span>Платёж</span><b>{({
+            created: 'Создаётся', pending: 'Ожидает подтверждения',
+            held: 'Средства зарезервированы', captured: 'Оплачен',
+            cancelled: 'Отменён банком', refunded: 'Возвращён',
+            partially_refunded: 'Частично удержан',
+          } as Record<string, string>)[d.cancellationPayment.paymentStatus] ?? 'Проверяется'}</b></div>
+          {d.cancellationPayment.operationStatus && <div className="between"><span>Банковская операция</span><b>{({
+            prepared: 'Подготовлена', sending: 'В обработке',
+            needs_review: 'Нужна проверка администратором',
+            settled: 'Подтверждена банком',
+          } as Record<string, string>)[d.cancellationPayment.operationStatus] ?? 'Проверяется'}</b></div>}
+          {d.cancellationPayment.operationStatus === 'settled' && d.cancellationPayment.operationAction === 'capture' &&
+            <div className="between"><span>Фактически удержано</span><b>{rub(d.cancellationPayment.amountToCapture)}</b></div>}
+          {d.cancellationPayment.operationStatus === 'settled' && d.cancellationPayment.refundedAmount > 0 &&
+            <div className="between"><span>Не удержано из резерва</span><b>{rub(d.cancellationPayment.refundedAmount)}</b></div>}
+          <span className="note">Если средства были только зарезервированы, не удержанная сумма освобождается банком. Срок доступности зависит от банка.</span>
+        </div>}
+        {!d.cancellationPayment&&d.you!=='performer'&&d.paymentMethod!=='cash'&&<p className="note">Состояние резерва или возврата пока не подтверждено.</p>}
+      </section>}
       {d.you==='client'&&!done&&!['searching','no_performer','awaiting_owner'].includes(d.status)&&
         <button className="btn ghost small" type="button" onClick={()=>{setChatOpen(true);requestAnimationFrame(()=>document.getElementById('order-chat')?.scrollIntoView({block:'start'}));}}>Связаться по заявке</button>}
-      {isPerformer&&!isConsult&&!done&&['accepted','en_route','arrived','working'].includes(d.status)&&
+      {isPerformer&&!isConsult&&!done&&!['pending_client','disputed'].includes(d.unilateralClosure?.status)&&['accepted','en_route','arrived','working'].includes(d.status)&&
         <div className="stack" aria-label="Ближайшее действие по заявке">
           {d.status==='accepted'&&<>
             {!online?<p role="status">Нет связи. Отметка выезда не отправлена{departure==='uncertain'?' повторно':''}. Когда появится связь, проверьте статус.</p>:
-              departure==='uncertain'?<><p role="status">Проверяем, сохранилась ли отметка выезда. Не отправляйте её повторно без проверки.</p><button className="btn ghost" type="button" onClick={()=>void verifyDeparture()}>Проверить статус</button></>:
+              departure==='uncertain'?<><p role="status">Не удалось подтвердить отметку выезда. Проверьте статус перед повтором.</p><button className="btn ghost" type="button" onClick={()=>void verifyDeparture()}>Проверить статус</button></>:
               <button className="btn" type="button" disabled={departure==='sending'} onClick={()=>void depart()}>{departure==='sending'?'Отправляем…':departure==='checked'?'Повторить отметку выезда':'Выехал'}</button>}
           </>}
           {d.status!=='accepted'&&<button type="button" className="btn ghost small" onClick={()=>{setPtab('order');requestAnimationFrame(()=>document.getElementById('order-performer-actions')?.scrollIntoView({block:'start'}));}}>К следующему этапу</button>}
@@ -219,49 +267,6 @@ function OrderForSession({id,initialTab,userId}:{
       {d.you !== 'admin' && d.you !== 'candidate' && !(d.you === 'client' && d.status === 'no_performer') &&
         <a className="btn ghost" href={`#/support/new?order=${d.id}`}>Позвать поддержку</a>}
       {!done && d.status !== 'searching' && d.actions.includes('cancel') && !isPerformer && !(isConsult && d.status === 'awaiting_confirmation') && <Cancel id={id} status={d.status} consult={isConsult} onDone={o.reload} />}
-      {d.status === 'cancelled' && <div className="card stack">
-        <b>Заявка отменена</b>
-        <span className="note">{d.cancelReason}</span>
-        {d.cancelBreakdown && <div className="stack">
-          <b>Расчёт отмены</b>
-          <div className="between"><span>Этап</span><b>{({
-            searching: 'До назначения', accepted: 'Принята, до выезда',
-            en_route_first_half: 'Первая половина маршрута',
-            en_route_second_half: 'Вторая половина маршрута',
-            arrived: 'На месте', performer_fault: 'По вине исполнителя',
-          } as Record<string, string>)[d.cancelBreakdown.stage] ?? 'По условиям заявки'}</b></div>
-          <div className="between"><span>Удержание</span><b>{Math.round(Number(d.cancelBreakdown.share) * 100)}%</b></div>
-          <div className="between"><span>Исполнителю за выезд</span><b>{rub(d.cancelBreakdown.toPerformer)}</b></div>
-          <div className="between"><span>Сервисный сбор удержан</span><b>{rub(d.cancelBreakdown.platformKeeps)}</b></div>
-          <div className="between"><span>Расчётный возврат</span><b>{rub(d.cancelBreakdown.refund)}</b></div>
-          {d.cancelBreakdown.stageEvidence && <span className="note">Основание этапа: {d.cancelBreakdown.stageEvidence.source === 'performer_arrival_action'
-            ? 'исполнитель самостоятельно отметил прибытие; GPS-подтверждения нет'
-            : d.cancelBreakdown.stageEvidence.source === 'status_only'
-              ? 'статус «в пути»; прохождение половины маршрута по GPS не подтверждено'
-              : 'текущий статус заявки; GPS-подтверждения нет'}.</span>}
-          <span className="note">Расчётный возврат — не подтверждение банковского возврата.</span>
-        </div>}
-        {d.cancellationPayment && <div className="stack">
-          <b>Состояние оплаты и возврата</b>
-          <div className="between"><span>Платёж</span><b>{({
-            created: 'Создаётся', pending: 'Ожидает подтверждения',
-            held: 'Средства зарезервированы', captured: 'Оплачен',
-            cancelled: 'Отменён банком', refunded: 'Возвращён',
-            partially_refunded: 'Частично удержан',
-          } as Record<string, string>)[d.cancellationPayment.paymentStatus] ?? 'Проверяется'}</b></div>
-          {d.cancellationPayment.operationStatus && <div className="between"><span>Банковская операция</span><b>{({
-            prepared: 'Подготовлена', sending: 'В обработке',
-            needs_review: 'Нужна проверка администратором',
-            settled: 'Подтверждена банком',
-          } as Record<string, string>)[d.cancellationPayment.operationStatus] ?? 'Проверяется'}</b></div>}
-          {d.cancellationPayment.operationStatus === 'settled' && d.cancellationPayment.operationAction === 'capture' &&
-            <div className="between"><span>Фактически удержано</span><b>{rub(d.cancellationPayment.amountToCapture)}</b></div>}
-          {d.cancellationPayment.operationStatus === 'settled' && d.cancellationPayment.refundedAmount > 0 &&
-            <div className="between"><span>Не удержано из резерва</span><b>{rub(d.cancellationPayment.refundedAmount)}</b></div>}
-          <span className="note">Если средства были только зарезервированы, не удержанная сумма освобождается банком. Срок доступности зависит от банка.</span>
-        </div>}
-        {!d.cancellationPayment&&d.you!=='performer'&&d.paymentMethod!=='cash'&&<p className="note">Состояние резерва или возврата пока не подтверждено.</p>}
-      </div>}
     </main>
   );
 }
@@ -493,9 +498,7 @@ function BillRows({ b }: { b: any }) {
 
 function Money({ d }: { d: any }) {
   const m = d.money;
-  if(d.status==='cancelled')return <section className="card stack" aria-label="Расчёт отменённой заявки"><b>Заявка отменена</b>
-    <p className="note">{d.cancelBreakdown?'Подтверждённый расчёт отмены и фактическое состояние платежа приведены в отдельном блоке.':'Расчёт отмены пока не подтверждён. Обычная оплата выполненных работ не ожидается.'}</p>
-    </section>;
+  if(d.status==='cancelled')return null;
   const proposed = ['awaiting_confirmation', 'completed'].includes(d.status) || m.work > 0;
   if (d.you === 'performer') return (
     <div className="card" aria-label="Финансовый расчёт исполнителя">
