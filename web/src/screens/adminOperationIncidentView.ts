@@ -82,7 +82,13 @@ export function parseIncidentList(raw:unknown,f:IncidentFilters){
       (correlation&&item.correlationId!==correlation)||(f.scope==='open'&&!openDispositions.has(item.disposition)))return fail();
     seen.add(item.correlationId);
   }
-  return {items,truncated:bool(x.truncated),monitor:parseMonitor(x.monitor)};
+  const truncated=bool(x.truncated);
+  // Older compatible server versions do not provide a total; never infer it.
+  const matchingCount=x.matchingCount===undefined?null:count(x.matchingCount);
+  if(truncated&&items.length!==f.limit)return fail();
+  if(matchingCount!==null&&(items.length!==Math.min(matchingCount,f.limit)||
+    truncated!==(matchingCount>f.limit)))return fail();
+  return {items,truncated,matchingCount,monitor:parseMonitor(x.monitor)};
 }
 export function parseIncidentDetail(raw:unknown,expectedId:string,limit=100){
   const x=obj(raw),op=operation(x.operation),seen=new Set<string>();
