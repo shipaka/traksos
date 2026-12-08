@@ -1,3 +1,4 @@
+import './screens/staffWorkspaceDec8.css';
 import { APPROVED_VISUALS } from './approvedVisuals.ts';
 import { TrakBotMascot } from './trakbotMascot.tsx';
 
@@ -74,6 +75,8 @@ function metaFor(path:string[], fallback:string, mode:string):RouteMeta{
 }
 export function approvedInnerSectionCopy(route:string[],title:string,mode:string):RouteMeta { return metaFor(route,title,mode); }
 export function ApprovedInnerHero({mode,route,title}:{mode:string;route:string[];title:string}){
+  // Employee workspaces render their own compact header, not the generic illustrated hero.
+  if(route[0]==='fleet-staff'||route[0]==='platform-staff')return null;
   const role=roleFor(mode);
   const info=metaFor(route,title,mode);
   return <header className="tr-inner-hero" data-traksos-inner-ui="approved-617-618" data-route={route.join('/')} key={route.join('/')}>

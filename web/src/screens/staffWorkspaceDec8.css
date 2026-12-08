@@ -1,0 +1,24 @@
+.tr-staff-compact{display:flex;align-items:center;justify-content:space-between;gap:.45rem;flex-wrap:wrap}
+.tr-staff-workspace .tr-staff-compact h1{flex:1 0 100%;min-width:0;margin:.12rem 0 .25rem;font-size:clamp(1.3rem,4vw,1.9rem);line-height:1.16;overflow-wrap:anywhere}
+.tr-staff-workspace .tr-staff-compact .btn{width:auto;min-height:44px;padding:.4rem .65rem;font-size:.83rem}
+.tr-staff-workspace .tr-staff-read-error{display:flex;align-items:start;gap:.5rem;flex-wrap:wrap}
+.tr-staff-workspace .tr-staff-read-error .btn{width:auto}
+.tr-staff-workspace .tr-staff-read-error p{margin:0;min-width:0;overflow-wrap:anywhere}
+
+/* Keep both staff actions on one row even on a 320px phone. The title
+   owns a separate row; no generic full-width button rules may expand it. */
+.tr-staff-workspace{min-width:0;width:100%;box-sizing:border-box;padding:8px 12px}
+.tr-staff-workspace > .tr-staff-compact{
+ display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));
+ align-items:center;gap:6px;min-height:0!important;height:auto!important;
+ padding:0!important;margin:0!important;position:static!important;
+}
+.tr-staff-workspace > .tr-staff-compact > .btn{
+ width:100%!important;min-width:0;min-height:44px!important;
+ padding:5px 6px!important;font-size:12px!important;line-height:1.2;
+ white-space:normal;text-align:center;box-sizing:border-box;
+}
+.tr-staff-workspace > .tr-staff-compact > h1{
+ grid-column:1/-1;margin:2px 0 4px!important;
+ font-size:clamp(18px,4vw,25px)!important;line-height:1.16!important;
+}

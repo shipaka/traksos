@@ -52,7 +52,7 @@ async function verifyOfflineBoundary(page,privateField,discovery,accessStatus){
     Object.defineProperty(navigator,'onLine',{configurable:true,value:false});
     window.dispatchEvent(new Event('offline'));
   });
-  const notice=page.getByRole('heading',{name:'Рабочие данные скрыты без подключения'});
+  const notice=page.getByText('Рабочие данные скрыты без подключения.',{exact:true});
   await notice.waitFor();
   assert(await privateField.count()===0,'Protected staff data remained mounted offline');
   await page.evaluate(()=>window.__tick());
@@ -115,11 +115,13 @@ try{
  // QA regression: a transient protected-data failure is distinct from
  // access discovery. Retry the failed endpoint without refreshing the page.
  for(const [kind,mode,path,label] of [
+   ['fleet','owner','/api/fleet/staff/organizations/org-ci/manage','Нет назначенных сотрудников.'],
+   ['platform','owner','/api/platform-staff/cabinet/manage','Нет назначений.'],
    ['fleet','accountant','/api/fleet/staff/organizations/org-ci/accounting/invoices','Счёт № PAGE-ONE'],
    ['fleet','mechanic','/api/fleet/staff/organizations/org-ci/vehicles','Техника ещё не назначена.'],
    ['platform','platform_accountant','/api/platform-staff/cabinet/assignment/report/accountant','Сводка существующих проводок'],
    ['platform','platform_analyst','/api/platform-staff/cabinet/assignment/report/analyst','Общая активность'],
-   ['platform','platform_advertiser','/api/platform-staff/cabinet/assignment/report/advertiser','Акции платформы']
+   ['platform','platform_advertiser','/api/platform-staff/cabinet/assignment/report/advertiser','Сводка по акциям комиссии']
  ]){
    await page.evaluate(({kind,mode,path})=>{
      window.__mode=mode;window.__failPath=path;window.__mount(kind);
@@ -132,12 +134,12 @@ try{
      window.__failPath=null;
      return [window.__calls.filter(x=>x===path).length,window.__calls.filter(x=>x===discovery).length];
    },{path,discovery});
-   await page.getByRole('button',{name:'Повторить загрузку',exact:true}).click();
+   await page.getByRole('alert').filter({hasText:'Временная ошибка HTTP 503'}).locator('..').getByRole('button',{name:'Повторить загрузку',exact:true}).click();
    await page.getByText(label,{exact:true}).waitFor();
    const after=await page.evaluate(({path,discovery})=>
      [window.__calls.filter(x=>x===path).length,window.__calls.filter(x=>x===discovery).length],{path,discovery});
    assert(after[0]===before[0]+1&&after[1]===before[1],mode+': retry did not target failed read only');
  }
  assert(errors.length===0,'React errors: '+errors.join('; '));
- console.log('PASS: staff refresh preserves authorized drafts and pagination, hides pending access, clears revoked data');
+ console.log('PASS: staff refresh preserves authorized drafts and pagination, hides pending access, clears revoked data, rechecks offline access and retries targeted reads for seven workspaces');
 }finally{await browser.close();}

@@ -1,6 +1,6 @@
 import {useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {get,post,getToken,onEvent} from '../api.ts';
-import {StaffRefreshBoundary,StaffReadError,StaffOfflineNotice,useStaffRead} from './staffCabinetRefresh.tsx';
+import {StaffRefreshBoundary,StaffReadError,StaffOfflineNotice,StaffWorkspaceHeader,useStaffRead} from './staffCabinetRefresh.tsx';
 import {FleetMechanicTaskPanel,FleetMechanicTaskArchive} from './fleetMechanicTaskPanel.tsx';
 
 const root='/api/fleet/staff';
@@ -65,7 +65,7 @@ function Session({token}:{token:string}){
       window.removeEventListener('focus',reset);window.removeEventListener('online',visibility);window.removeEventListener('offline',visibility);for(const e of authEvents)window.removeEventListener(e,invalidate);};
   },[]);
   if(invalid||getToken()!==token)return null;
-  if(hidden)return !navigator.onLine&&document.visibilityState!=='hidden'?<StaffOfflineNotice/>:null;
+  if(hidden)return !navigator.onLine&&document.visibilityState!=='hidden'?<StaffOfflineNotice title="Рабочее пространство автопарка"/>:null;
   return <StaffRefreshBoundary pulse={pulse}><Workspace key={epoch} token={token}/></StaffRefreshBoundary>;
 }
 function Workspace({token}:{token:string}){
@@ -80,10 +80,8 @@ function Workspace({token}:{token:string}){
     catch(e){if(alive.current&&getToken()===token)setError(e instanceof Error?e.message:'Действие не выполнено');}
     finally{lock.current=false;if(alive.current)setBusy(false);}
   };
-  return <main className="stack">
-    <a href="#/menu">‹ В меню личного аккаунта</a><h1>Рабочее пространство автопарка</h1>
-    <p className="note">Назначения работодателя. Личный аккаунт сохраняется. Рабочие права определяются действующим назначением.</p>
-    <button className="btn ghost" type="button" onClick={()=>void read.reload()}>Обновить доступ</button>
+  return <div className="tr-staff-workspace stack">
+    <StaffWorkspaceHeader title="Рабочее пространство автопарка" reload={read.reload} checking={read.loading}/>
     {read.loading&&<p role="status">Проверяем назначения…</p>}
     {read.error?<StaffReadError error={read.error} reload={read.reload}/>:!read.data?.enabled?(!read.loading&&<p className="empty">Рабочие пространства пока недоступны.</p>):
     <div hidden={read.loading} style={read.loading?{display:'none'}:undefined}>
@@ -97,7 +95,7 @@ function Workspace({token}:{token:string}){
         <Mechanic key={c.organizationId+':'+c.membershipId+':'+c.role} context={c} leave={()=>void action(endpoint(c.organizationId)+'/members/'+c.membershipId+'/end',{reason:'Выход сотрудника'})} busy={busy}/>)}
     </div>}
     {error&&<p role="alert">{error}</p>}
-  </main>;
+  </div>;
 }
 function Owner({context,token}:{context:Context;token:string}){
   const p=endpoint(context.organizationId);
@@ -239,7 +237,7 @@ function Accountant({context,leave,busy}:{context:Context;leave:()=>void;busy:bo
   return <section className="card stack"><h2>{context.name} · Кабинет бухгалтера</h2><h3>Реестр счетов</h3>
     <p className="note">Только документы, явно привязанные к этой компании. Статус документа и статус оплаты показываются отдельно. Редактирование и движение денег недоступны.</p>
     {read.loading?<p role="status">Загружаем счета…</p>:read.error?<StaffReadError error={read.error} reload={read.reload}/>:
-      read.data&&<>{!read.data.invoices.length&&<p>Нет счетов с подтверждённой привязкой к этому автопарку.</p>}
+      read.data&&<>{!read.data.invoices.length&&<p className="empty">Нет счетов с подтверждённой привязкой к этому автопарку.</p>}
         {read.data.invoices.map(i=><article className="card stack" key={i.id}>
           <div className="row"><b>Счёт № {i.invoiceNumber}</b><b>{money(i.amountKopecks)}</b></div>
           <span>{documentLabels[i.documentStatus]??'Статус недоступен'} · {new Date(i.issuedAt).toLocaleDateString('ru-RU')}</span>

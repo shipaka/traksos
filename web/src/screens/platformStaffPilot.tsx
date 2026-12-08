@@ -1,6 +1,6 @@
 import {useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {get,post,getToken,onEvent} from '../api.ts';
-import {StaffRefreshBoundary,StaffReadError,StaffOfflineNotice,useStaffRead} from './staffCabinetRefresh.tsx';
+import {StaffRefreshBoundary,StaffReadError,StaffOfflineNotice,StaffWorkspaceHeader,useStaffRead} from './staffCabinetRefresh.tsx';
 const root='/api/platform-staff/cabinet';
 type Role='accountant'|'analyst'|'advertiser';
 const names:Record<Role,string>={accountant:'Бухгалтер',analyst:'Аналитик',advertiser:'Рекламщик'};
@@ -49,7 +49,7 @@ function Session({token}:{token:string}){
       for(const e of authEvents)window.removeEventListener(e,invalidate);};
   },[]);
   if(invalid||getToken()!==token)return null;
-  if(hidden)return !navigator.onLine&&document.visibilityState!=='hidden'?<StaffOfflineNotice/>:null;
+  if(hidden)return !navigator.onLine&&document.visibilityState!=='hidden'?<StaffOfflineNotice title="Рабочее пространство TrakSOS"/>:null;
   return <StaffRefreshBoundary pulse={pulse}><Desk key={epoch} token={token}/></StaffRefreshBoundary>;
 }
 function Desk({token}:{token:string}){
@@ -64,9 +64,8 @@ function Desk({token}:{token:string}){
     catch(e){if(alive.current&&getToken()===token)setError(e instanceof Error?e.message:'Действие не выполнено');}
     finally{lock.current=false;if(alive.current)setBusy(false);}
   };
-  return <main className="stack"><a href="#/menu">‹ В меню личного аккаунта</a><h1>Рабочее пространство TrakSOS</h1>
-    <p className="note">Внутренние назначения владельца платформы. Отдельная регистрация и права администратора не предоставляются.</p>
-    <button className="btn ghost" onClick={()=>void access.reload()}>Обновить доступ</button>
+  return <div className="tr-staff-workspace stack">
+    <StaffWorkspaceHeader title="Рабочее пространство TrakSOS" reload={access.reload} checking={access.loading}/>
     {access.loading&&<p role="status">Проверяем доступ…</p>}
     {access.error?<StaffReadError error={access.error} reload={access.reload}/>:!access.data?.enabled?(!access.loading&&<p className="empty">Рабочее пространство недоступно.</p>):<div hidden={access.loading} style={access.loading?{display:'none'}:undefined}>
       {access.data.canManage&&<Manage run={run} busy={busy}/>}
@@ -78,7 +77,7 @@ function Desk({token}:{token:string}){
         leave={()=>void run('/'+a.id+'/end',{},access.reload)}/>:null)}
     </div>}
     {error&&<p role="alert">{error}</p>}
-  </main>;
+  </div>;
 }
 type Run=(path:string,body:unknown,refresh:()=>Promise<void>)=>Promise<void>;
 function Manage({run,busy}:{run:Run;busy:boolean}){
@@ -111,6 +110,7 @@ function Workspace({assignment:a,leave,busy}:{assignment:Assignment;leave:()=>vo
     {report.loading?<p role="status">Загружаем рабочие данные…</p>:report.error?<StaffReadError error={report.error} reload={report.reload}/>:report.data&&<>
       {report.data.period&&<p className="note">Закрытый месяц UTC: {report.data.period.from} — {report.data.period.to} (не включая)</p>}
       {a.role==='accountant'?<><h3>Сводка существующих проводок</h3>
+        {report.data.data.entries==='0'?<p className="empty">За указанный месяц в реестре нет проводок.</p>:<>
         <div className="card"><small>Проводки</small><h2>{report.data.data.entries}</h2></div>
         <div className="card"><small>Сальдо проводок по счёту платформы</small><h2>{rub(report.data.data.platformNet)}</h2></div>
         <div className="card"><small>Платежи клиентов</small><h2>{rub(report.data.data.clientPayments)}</h2></div>
@@ -121,22 +121,24 @@ function Workspace({assignment:a,leave,busy}:{assignment:Assignment;leave:()=>vo
         <div className="card"><small>Количество проводок платформы</small><h2>{report.data.data.platformEntries??'Недоступно'}</h2></div>
         <div className="card"><small>Платёжные проводки клиентов</small><h2>{report.data.data.clientPaymentEntries??'Недоступно'}</h2></div>
         <div className="card"><small>Проводки возврата клиентам</small><h2>{report.data.data.clientRefundEntries??'Недоступно'}</h2></div>
+        </>}
         <p className="note">Это проводки, не банковский остаток и не налоговый отчёт. Количество проводок не равно числу отдельных банковских операций. Платежи и изменение реквизитов недоступны.</p>
-      </>:a.role==='analyst'?<><h3>Общая активность</h3><div className="card"><small>Заявки за закрытый месяц</small><h2>{report.data.data.orders??'Недостаточная выборка'}</h2></div>
-        <h3>Текущие результаты заявок этого периода</h3>
+      </>:a.role==='analyst'?<><h3>Общая активность</h3>{report.data.data.orders==null?<p className="empty">Итог скрыт: выборка слишком мала для безопасного показа. Это не означает, что заявок не было.</p>:<div className="card"><small>Заявки за закрытый месяц</small><h2>{report.data.data.orders}</h2></div>}
+        {report.data.data.orders!=null&&<><h3>Текущие результаты заявок этого периода</h3>
         {report.data.data.completedOrders==null||report.data.data.unfulfilledOrders==null||report.data.data.otherOrders==null
-          ?<p className="note">Разбивка скрыта: недостаточная выборка или данные недоступны.</p>
+          ?<p className="note">Разбивка скрыта для защиты данных клиентов: одна или несколько групп слишком малы для показа.</p>
           :<div className="stack">
             <div className="card"><small>Завершены</small><h2>{report.data.data.completedOrders}</h2></div>
             <div className="card"><small>Отменены / исполнитель не найден</small><h2>{report.data.data.unfulfilledOrders}</h2></div>
             <div className="card"><small>Другие статусы</small><h2>{report.data.data.otherOrders}</h2></div>
           </div>}
-        <p className="note">Статусы на момент отчёта, а не исторические статусы на конец месяца. Без персональных данных и детализации по клиентам.</p>
-      </>:<><h3>Акции платформы</h3><div className="card"><small>Действующие акции комиссии</small><h2>{report.data.data.activePromotions}</h2></div>
+        <p className="note">Статусы на момент отчёта, а не исторические статусы на конец месяца. Без персональных данных и детализации по клиентам.</p></>}
+      </>:<><h3>Сводка по акциям комиссии</h3><p className="note">Текущий срез: статусы акций на момент загрузки, без отчётного периода.</p>{['activePromotions','scheduledPromotions','endedPromotions','disabledPromotions'].every(k=>report.data!.data[k]==='0')?<p className="empty">В реестре пока нет акций комиссии.</p>:<><div className="card"><small>Действующие акции комиссии</small><h2>{report.data.data.activePromotions}</h2></div>
         <div className="card"><small>Запланированные включённые акции</small><h2>{report.data.data.scheduledPromotions??'Недоступно'}</h2></div>
         <div className="card"><small>Завершившиеся включённые акции</small><h2>{report.data.data.endedPromotions??'Недоступно'}</h2></div>
         <div className="card"><small>Отключённые акции</small><h2>{report.data.data.disabledPromotions??'Недоступно'}</h2></div>
-        <p className="note">Рекламная атрибуция, расходы и конверсия пока недоступны. Акции комиссии не являются рекламной статистикой.</p>
+        </>}
+        <p className="note">Рекламная атрибуция, расходы и конверсия не подключены. Эта сводка не показывает результаты рекламы.</p>
       </>}
     </>}
     <button className="btn ghost" disabled={busy} onClick={()=>{if(confirm('Прекратить своё рабочее назначение? Для возвращения потребуется новое приглашение. Обычный выход в меню сохраняет назначение.'))leave();}}>Прекратить рабочее назначение</button>
