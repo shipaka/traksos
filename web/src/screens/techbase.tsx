@@ -23,7 +23,8 @@ const MAKE_ALIASES:Record<string,string> = {
 };
 const makeKey=(s:string)=>MAKE_ALIASES[normalize(s)]||normalize(s);
 function sourceAction(d:TechDoc) {
-  if(/вторич|копи/i.test(d.source))return 'Открыть сторонний источник';
+  if(/копи/i.test(d.source))return 'Открыть стороннюю копию';
+  if(/вторич/i.test(d.source))return 'Открыть сторонний справочник';
   if(d.access==='portal')return 'Открыть портал (возможен вход)';
   return 'Открыть источник';
 }
@@ -99,8 +100,11 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
     (kind==='all'||kind===d.kind)&&(!selectedMake||makeKey(d.vehicleMake||d.componentMake||'')===makeKey(selectedMake)))
     .flatMap(d=>d.models))].sort();
   useEffect(()=>{
-    if(modelFocus)document.getElementById('techbase-model-context')?.focus();
-  },[modelFocus,view]);
+    if(!modelFocus)return;
+    const field=document.getElementById('techbase-model-context') as HTMLInputElement|null;
+    if(field?.disabled)document.getElementById('techbase-garage-context')?.focus();
+    else field?.focus();
+  },[modelFocus]);
   const matchingScope = useMemo(() => (payload?.documents ?? []).filter(d => {
     if (kind !== 'all' && d.kind !== kind) return false;
     if (documentType && d.type !== documentType) return false;
@@ -148,14 +152,14 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
       </div>}
       {!isMaster && vehicles.length>0 && <label className="stack">
         <b>Машина из моего гаража</b>
-        <select className="field" value={vehicleId} onChange={e=>{clearVehicle();setVehicleId(e.target.value);setKind(e.target.value?'truck':'all');}}>
+        <select id="techbase-garage-context" className="field" value={vehicleId} onChange={e=>{clearVehicle();setVehicleId(e.target.value);setKind(e.target.value?'truck':'all');}}>
           <option value="">Все машины / ручной поиск</option>
           {vehicles.map(v=><option key={v.id} value={v.id}>{v.brand} {v.model||''} {v.year||''} {v.plate?'· '+v.plate:''}</option>)}
         </select>
       </label>}
       <div className="grid2">
         <label className="stack"><b>Раздел техники</b>
-          <select className="field" value={kind} onChange={e=>{const next=e.target.value as typeof kind;setKind(next);setSystem('');if(chosen&&next!=='truck'||next==='component'||kind==='component')clearVehicle();}}>
+          <select className="field" value={kind} onChange={e=>{const next=e.target.value as typeof kind;setKind(next);setSystem('');if((chosen&&next!=='truck')||next==='component'||kind==='component')clearVehicle();}}>
             {Object.entries(KIND_LABELS).map(([v,n])=><option key={v} value={v}>{n}</option>)}
           </select>
         </label>
@@ -215,7 +219,7 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
         <button type="button" className="btn ghost small" onClick={resetFilters}>Сбросить все фильтры</button>
         {selectedMake&&kind!=='component'&&<button type="button" className="btn ghost small" onClick={()=>{clearVehicle();setKind('component');}}>Перейти к отдельным агрегатам</button>}
       </div>}
-      {isMaster&&makeKey(selectedMake)==='volvo'&&!docs.length&&<p className="note">В профессиональном разделе нет материалов Volvo по этим условиям. Для эксплуатации воспользуйтесь разделом водителя; ремонтную применимость проверяйте отдельно.</p>}
+      {isMaster&&makeKey(selectedMake)==='volvo'&&!docs.length&&<p className="note">В профессиональном разделе нет материалов Volvo по этим условиям. Для эксплуатации {payload.audiences.includes('driver')?<a href="#/techbase/driver">откройте раздел водителя</a>:'воспользуйтесь доступным руководством водителя'}; ремонтную применимость проверяйте отдельно.</p>}
       {groups.map(group => <details className="techbase-system" key={group.name} open={groups.length===1||undefined}>
         <summary className="techbase-system-title">{group.name} <span className="note">({group.entries.length})</span></summary>
         <div className="techbase-grid">
@@ -236,6 +240,6 @@ export function TechBase({ audience, initialVehicleId = '' }: { audience:Audienc
         audience={audience} initialMake={canonicalMake} initialModel={selectedModel} initialYear={selectedYear} initialKind={dtcKind} /> :
         <p role="status">{error?'Каталог недоступен. Повторите загрузку в разделе «Материалы».':'Проверяем доступ к ТехБазе…'}</p>}
     </div>
-    <div className="techbase-footer-note">TrakSOS показывает ссылки на публикации производителей, не хранит копии без разрешения и не подтверждает применимость автоматически. Инструкции по критически важным тормозным и электрическим системам предназначены для квалифицированных специалистов.</div>
+    <div className="techbase-footer-note">В этом разделе пока представлены справочные материалы и ссылки на источники, в том числе сторонние. TrakSOS не хранит копии без разрешения и не подтверждает применимость автоматически. Инструкции по критически важным тормозным и электрическим системам предназначены для квалифицированных специалистов.</div>
   </main>;
 }

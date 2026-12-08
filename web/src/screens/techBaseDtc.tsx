@@ -43,6 +43,17 @@ export function TechBaseDtc({audience,initialMake,initialModel,initialYear=null,
     return p.toString();
   }
   const dirty=!!search&&search.query!==queryParams();
+  // Keep the full published record and revision intact. Only label the
+  // associations satisfying this submitted scope; other variants are separate.
+  function associationMatches(a:Association){
+    if(!search||!filterVehicle)return true;
+    const p=new URLSearchParams(search.query);
+    const same=(x:string,y:string|null)=>!!y&&x.toLowerCase()===y.toLowerCase();
+    const y=p.get('year'),g=p.get('generation'),v=p.get('variant');
+    return a.vehicle_kind===p.get('kind')&&same(a.vehicle_make,p.get('make'))&&same(a.vehicle_model,p.get('model'))
+      &&(!g||same(a.generation,g))&&(!v||same(a.component_variant,v))
+      &&(!y||(a.year_from!==null&&a.year_to!==null&&Number(y)>=a.year_from&&Number(y)<=a.year_to));
+  }
   function submit(){
     setSearch(old=>({query:queryParams(),page:1,attempt:(old?.attempt??0)+1,group:''}));
   }
@@ -65,7 +76,7 @@ export function TechBaseDtc({audience,initialMake,initialModel,initialYear=null,
         <label className="stack"><b>Вариант ЭБУ (если известен)</b><input className="field" maxLength={120} value={variant} onChange={e=>setVariant(e.target.value)}/></label>
         <p className="note">При указании года или варианта ищем только записи с подтверждённой связью. Без уточнений это список кандидатов, а не подтверждение совместимости.</p>
       </div>}
-      <button type="submit" className="btn" disabled={!valid||loading}>Найти расшифровку</button>
+      <button type="submit" className="btn" disabled={!valid||(loading&&!dirty)}>Найти расшифровку</button>
     </form>
     {dirty&&<p role="status" className="note">Условия изменены. Нажмите «Найти расшифровку», чтобы обновить результаты.</p>}
     {loading&&!dirty&&<p role="status">Ищем в ТехБазе…</p>}
@@ -87,7 +98,7 @@ export function TechBaseDtc({audience,initialMake,initialModel,initialYear=null,
         <span className="note">{r.protocol} · {r.make} · {r.ecu||'Общий код'}</span>
         {(r.detail_ru||r.detail_en)&&<p>{r.detail_ru||r.detail_en}</p>}
         {r.applicability.length>0?<details><summary>Применимость по источнику ({r.applicability.length})</summary>
-          {r.applicability.map(a=><p key={a.id}>{a.vehicle_make} {a.vehicle_model} · {a.system_name}{a.generation?' · '+a.generation:''}{a.component_variant?' · ЭБУ '+a.component_variant:''}{a.year_from!==null||a.year_to!==null?' · '+(a.year_from??'?')+'–'+(a.year_to??'?'):''}</p>)}
+          {r.applicability.map(a=><p key={a.id}>{filterVehicle&&(associationMatches(a)?'Совпадает с условиями: ':'Другая применимость: ')}{a.vehicle_make} {a.vehicle_model} · {a.system_name}{a.generation?' · '+a.generation:''}{a.component_variant?' · ЭБУ '+a.component_variant:''}{a.year_from!==null||a.year_to!==null?' · '+(a.year_from??'?')+'–'+(a.year_to??'?'):''}</p>)}
         </details>:<p className="note">Привязка к конкретной модели не подтверждена.</p>}
         <span className="note">Источник: {r.source_url}</span>
       </article>)}
