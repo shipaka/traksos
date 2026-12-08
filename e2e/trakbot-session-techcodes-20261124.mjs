@@ -34,7 +34,7 @@ const bundle = await build({
         const [screen,setScreen]=useState('chat');
         window.__setBotMe=setMe; window.__setBotScreen=setScreen;
         return <C.Provider value={{me}}>
-          {screen==='chat'?<TrakBotChat/>:<TechCodes/>}
+          {screen==='chat'?<TrakBotChat key="full"/>:screen==='compact'?<TrakBotChat key="compact" compact/>:<TechCodes/>}
         </C.Provider>;
       }
       createRoot(document.getElementById('root')).render(<TestApp/>);
@@ -159,6 +159,39 @@ try {
   await settleRender();
   check(await page.getByText('PRIVATE-TRAKBOT-OWNER-C').count()===1,
     'Old deletion cleared a newer account');
+
+  // A consultation link belongs to its persisted message and never creates a request on render.
+  const savedAction={...bot('consult-C','Нет проверенной расшифровки'),action_path:'/new/consult',action_label:'Связаться с мастером'};
+  await page.evaluate(()=>window.__setBotScreen('compact'));
+  await wait('GET',H,6);
+  await finish('GET',H,5,'resolve',response([savedAction]));
+  const consult=page.getByRole('link',{name:'Связаться с мастером'});
+  await consult.waitFor();
+  check(await consult.getAttribute('href')==='#/new/consult','Consultation points to the wrong form');
+  await page.evaluate(()=>window.__setBotScreen('chat'));
+  await wait('GET',H,7);
+  await finish('GET',H,6,'resolve',response([savedAction]));
+  await consult.waitFor();
+  check(await consult.count()===1,'Duplicated persisted consultation action');
+  check(await count('POST',A)===2,'Rendering a saved action submitted a new request');
+  await page.evaluate(()=>window.__setBotMe({id:'owner-C',roles:['service'],performer:null}));
+  await wait('GET',H,8);
+  const oldDocs={...bot('docs-C','Старая ссылка на документы'),action_path:'/work/docs',action_label:'Проверка документов'};
+  const oldTech={...bot('tech-C','Старая ссылка на техбазу'),action_path:'/tech/codes',action_label:'Техническая база'};
+  const insurerAction={...bot('insurance-C','Ссылка на страховые заявки'),action_path:'/insurance/requests',action_label:'Страховые заявки'};
+  await finish('GET',H,7,'resolve',response([savedAction,oldDocs,oldTech,insurerAction]));
+  await page.getByText(savedAction.body).waitFor();
+  check(await consult.count()===0,'Consultation action leaked into specialist-only role');
+
+  check(await page.getByRole('link',{name:'Проверка документов'}).count()===0,'Old master documents link leaked into STO');
+  check(await page.getByRole('link',{name:'Техническая база',exact:true}).count()===0,'Unverified specialist sees protected link');
+  check(await page.getByRole('link',{name:'Страховые заявки'}).count()===0,'Insurance queue link leaked into STO');
+  await page.evaluate(()=>window.__setBotMe({id:'insurer-C',roles:['insurer'],performer:null}));
+  await wait('GET',H,9);
+  await finish('GET',H,8,'resolve',response([insurerAction]));
+  const insuranceLink=page.getByRole('link',{name:'Страховые заявки'});
+  await insuranceLink.waitFor();
+  check(await insuranceLink.getAttribute('href')==='#/insurance/requests','Insurance action points to wrong queue');
 
   // Tech codes: stale out-of-order lookups and changed specialist rights.
   await page.evaluate(()=>{

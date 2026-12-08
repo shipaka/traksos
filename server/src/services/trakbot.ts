@@ -4,7 +4,7 @@ import { bad, forbidden } from '../http/router.ts';
 import { config } from '../config.ts';
 import { maskPhones } from '../util.ts';
 import { resolveGuideDestination } from './trakbotGuide.ts';
-import { canUseGroundedAi, groundedAiAnswer, neutralAiAnswer } from './trakbotAi.ts';
+import { canUseGroundedAi, groundedAiAnswer, neutralAiAnswer, dtcProvenance } from './trakbotAi.ts';
 import { offlineSmallTalk } from './trakbotOfflineTalk.ts';
 
 export interface VehicleContext {
@@ -51,7 +51,7 @@ export function composeTrakBotReply(
   const incompatibleEcu = nonGenericDtcContext(input, context);
   const unsupportedProtocol = SPN_PATTERN.test(input) || /\bFMI\b/i.test(input);
   if (unsupportedProtocol) {
-    return 'Понял, это формат грузовой диагностики. Напиши SPN и FMI полностью, марку, двигатель и блок. В текущей базе нет подтверждённой расшифровки именно этой ошибки J1939 — наугад не дам. Если точной карточки нет, лучше подключить специалиста.' + safety;
+    return 'Понял, это формат грузовой диагностики. Напиши SPN и FMI полностью, марку, двигатель и блок. Расшифровка формата SPN/FMI (J1939) пока не поддерживается в этом чате; подтверждённой карточки именно этой ошибки не показано — наугад не дам. Если точной карточки нет, лучше подключить специалиста.' + safety;
   }
   if (codes.length) {
     if (incompatibleEcu) {
@@ -65,9 +65,7 @@ export function composeTrakBotReply(
       const name = row.title_ru || row.title_en;
       const description = row.detail_ru ||
         (row.detail_en ? 'Есть английское описание в источнике, но русский технический перевод ещё не проверен.' : '');
-      const verification = row.review_state === 'unverified'
-        ? ' Значение из внешнего справочника ещё не перепроверено.' : '';
-      return code + ' — ' + name + '. ' + description + verification;
+      return code + ' — ' + name + '. ' + description + '\n' + dtcProvenance(row);
     });
     const followup = expert
       ? 'Для дальнейшего разбора нужны версия блока, условия появления, текущие параметры и проведённые измерения. Назови их — отделим факты от предположений.'
@@ -195,8 +193,12 @@ export class TrakBotService {
       const p = await this.db.one<{ verification: string }>(
         'select verification from performer_profiles where user_id=$1', [user.id]);
       if (p?.verification !== 'approved') {
-        guide = { text: 'Техническая база откроется после подтверждения твоего профиля специалиста.',
-          destination: { path: '/work/docs', label: 'Проверка документов' } };
+        const hasFieldCabinet = user.roles.some(r => r === 'master' || r === 'tow');
+        guide = hasFieldCabinet
+          ? { text: 'Техническая база откроется после подтверждения твоего профиля специалиста.',
+              destination: { path: '/work/docs', label: 'Проверка документов' } }
+          : { text: 'Для технической базы требуется подтверждённый профиль специалиста. Кабинет выездного мастера недоступен для текущей роли СТО. Уточнить условия доступа можно в поддержке.',
+              destination: { path: '/support', label: 'Уточнить доступ к технической базе' } };
       }
     }
     const previousQuestions = prior.map((r) => r.body);
@@ -263,6 +265,11 @@ export class TrakBotService {
     const coverage = unsupported ? 'not_supported' : (mismatch && codes.length) ? 'mismatched_protocol'
       : codes.length ? (codes.every((code) => found.some((row) => row.code === code)) ? 'generic_found' : 'partial_or_missing')
       : 'initial_triage';
+    const handoffSuggested = coverage === 'partial_or_missing' || coverage === 'not_supported' || coverage === 'mismatched_protocol';
+    // Persist the authored action alongside the answer, not as transient UI state.
+    // Only customers may open the consultation form; a hybrid specialist keeps the existing specialist behavior.
+    const consultation = handoffSuggested && !specialist && user.roles.some(r => r === 'client' || r === 'driver');
+    const destination = guide?.destination ?? (consultation ? { path: '/new/consult', label: 'Связаться с мастером' } : null);
     // Billing is deliberately disabled. No authorization or capture is made for an unverified answer.
     return this.db.tx(async (q) => {
       // Clearing the thread while this response was being computed must
@@ -278,9 +285,9 @@ export class TrakBotService {
       );
       const [bot] = await q.query<{ id: string; role: string; body: string; action_path: string | null; action_label: string | null; created_at: string }>(
         "insert into trakbot_messages(user_id,role,body,action_path,action_label) values($1,'bot',$2,$3,$4) returning id::text as id,role,body,action_path,action_label,created_at",
-        [user.id, answer, guide?.destination.path ?? null, guide?.destination.label ?? null],
+        [user.id, answer, destination?.path ?? null, destination?.label ?? null],
       );
-      return { userMessage, message: bot, freePilot: true, aiUsed: !!generated, coverage, chargeAllowed: false, handoffSuggested: coverage === 'partial_or_missing' || coverage === 'not_supported' || coverage === 'mismatched_protocol' };
+      return { userMessage, message: bot, freePilot: true, aiUsed: !!generated, coverage, chargeAllowed: false, handoffSuggested };
     });
   }
 
