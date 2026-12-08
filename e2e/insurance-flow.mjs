@@ -256,6 +256,13 @@ try{
     const search=inboxPage.getByRole('searchbox',{name:'Найти автомобиль'});
     const filter=inboxPage.getByRole('button',{name:'Требуют действий',exact:true});
     await filter.click();
+    // The previous viewport deliberately leaves the same restored search.
+    // Clear it and wait for an applied unfiltered view before demanding a new
+    // GET for the same query. An unchanged search correctly does not refetch.
+    if(await search.inputValue()){
+      await inboxPage.getByRole('button',{name:'Сбросить поиск'}).click();
+      await inboxPage.getByText(/^Показано заявок:/).filter({hasNotText:'по поиску'}).waitFor();
+    }
     await search.fill(incoming.request.plate);
     const filteredRead=inboxPage.waitForResponse(response=>{
       const url=new URL(response.url());
@@ -266,7 +273,7 @@ try{
     assert(filteredBody.items.some(row=>row.id===requestId),'Applied search did not return the fixture insurance case');
     await inboxPage.getByText(/Показано заявок: .* по поиску/).waitFor();
     const card=inboxPage.locator('.insurer-case-card').filter({has:inboxPage.locator('a[href="#/insurance/request/'+requestId+'"]')});
-    await card.locator('summary').click();
+    if(await card.getAttribute('open')===null)await card.locator('summary').click();
     await card.getByRole('link',{name:/Открыть страховую заявку и чат/}).click();
     await inboxPage.waitForURL('**/#/insurance/request/'+requestId);
     await inboxPage.getByRole('link',{name:/К списку страховых заявок/}).click();
@@ -274,7 +281,8 @@ try{
     await search.waitFor();
     assert(await search.inputValue()===incoming.request.plate,'Search context lost on return at '+width);
     assert(await filter.getAttribute('aria-pressed')==='true','List filter lost on return at '+width);
-    await card.locator('summary').click();
+    await inboxPage.getByText(/Показано заявок: .* по поиску/).waitFor();
+    if(await card.getAttribute('open')===null)await card.locator('summary').click();
     await card.getByRole('link',{name:/Открыть страховую заявку и чат/}).click();
     await inboxPage.waitForURL('**/#/insurance/request/'+requestId);
     await inboxPage.goBack();
