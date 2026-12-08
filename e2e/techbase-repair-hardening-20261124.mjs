@@ -135,6 +135,20 @@ try{
   await page.getByRole('combobox',{name:'Машина из моего гаража'}).selectOption('vehicle-A');
   ensure(await page.getByRole('combobox',{name:'Машина из моего гаража'}).inputValue()==='vehicle-A','Garage vehicle A cannot be selected');
 
+  // WEB-01/02/04/05/06/07/11: visible navigation, independent aggregate scope,
+  // aliases, explicit year and a query snapshot rather than stale code cards.
+  await page.getByRole('button',{name:'Коды',exact:true}).click();
+  ensure(await page.getByRole('textbox',{name:'Год выпуска'}).inputValue()==='2021','Garage year not carried into code search');
+  await page.getByRole('textbox',{name:'Код ошибки'}).fill('P0087');
+  await page.getByRole('button',{name:'Найти расшифровку'}).click();
+  const dtc='/api/techbase/dtc?audience=driver&code=P0087&kind=truck&make=Scania&model=R450&year=2021&page=1';
+  await pending('GET',dtc,1);
+  await settle('GET',dtc,0,'resolve',{records:[],total:0,page:1,unfilteredTotal:0,groups:[],hasMore:false});
+  await page.getByText('Найдено: 0').waitFor();
+  await page.getByRole('textbox',{name:'Код ошибки'}).fill('P0101');
+  ensure(await page.getByText('Найдено: 0').count()===0,'Old result presented for edited code');
+  await page.getByRole('button',{name:'Материалы',exact:true}).click();
+
   // A signed-in account change must clear old owner plates and old catalog
   // while the new authenticated reads are pending or have failed.
   await page.evaluate(()=>window.__setTechMe({id:'owner-B',roles:['client'],performer:null}));
