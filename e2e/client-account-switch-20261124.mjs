@@ -202,7 +202,7 @@ try {
  await answer('/api/vehicles','B',1,Array.from({length:31},(_,i)=>({id:'truck-'+i,brand:i===30?'Scania':'DAF',model:i===30?'R440':'XF',year:2018,plate:i===30?'А123ВС77':'Т'+String(i).padStart(3,'0')+'ММ77'})));
  await page.getByText('Показано машин: 31 из 31').waitFor();
  const search=page.getByRole('searchbox',{name:'Найти машину'});
- const historyReads=()=>page.evaluate(()=>window.__clientMock.calls.filter(x=>x.user==='B'&&/^\\/api\\/vehicles\\/truck-.*\\/history$/.test(x.path)).length);
+ const historyReads=()=>page.evaluate(()=>window.__clientMock.calls.filter(x=>x.user==='B'&&x.path.startsWith('/api/vehicles/truck-')&&x.path.endsWith('/history')).length);
  if(await historyReads()!==0)throw Error('Closed garage cards requested all vehicle histories');
  await page.getByRole('button',{name:'Добавить машину',exact:true}).click();
  await page.getByRole('button',{name:'Прицепы',exact:true}).click();
