@@ -4,6 +4,7 @@ on:
     paths:
       - 'e2e/staff-workspace-ux-20261208.mjs'
       - 'e2e/workdesk-priorities-20261208.mjs'
+      - 'e2e/client-history-navigation-20261208.mjs'
       - 'web/src/screens/*StaffPilot.tsx'
       - 'web/src/screens/staffCabinetRefresh.tsx'
       - 'web/src/screens/workdeskPriorities.css'
@@ -80,4 +81,5 @@ jobs:
           trap 'kill "$pid" 2>/dev/null || true; wait "$pid" 2>/dev/null || true' EXIT
           bash scripts/ci-wait-health.sh "$pid" /tmp/workdesk.log 120 38125
           curl --fail --silent http://127.0.0.1:38125/api/health | jq -e '.sandbox == true and .db == true'
+          node --import tsx e2e/client-history-navigation-20261208.mjs
           node --import tsx e2e/workdesk-priorities-20261208.mjs
