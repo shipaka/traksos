@@ -65,7 +65,7 @@ export class TechnicalAlertDispatch {
       await this.queue.expire(o.batchLimit);
       await this.queue.enqueue(o.channelId, o.notBeforeMs, o.batchLimit);
       for (let i = 0; i < o.batchLimit; i++) {
-        const claim = await this.queue.claim(o.channelId, o.leaseMs);
+        const claim = await this.queue.claim(o.channelId, o.leaseMs, o.notBeforeMs);
         if (!claim) return {...result,state:'complete'};
         const sent = await this.send(claim);
         // Never retry a send or its ambiguous acknowledgement automatically.
