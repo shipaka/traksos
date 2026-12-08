@@ -10,6 +10,14 @@ for(const [mode,tabs] of Object.entries(expectedTabs)){
   const links=['#/profile','#/support','#/help'];
   const shop=['client','performer','service'].includes(mode);
   if(shop)links.push('#/shop');
+  if(mode==='moderator'){
+    const queue='#/moderation/support';
+    links.push(queue);
+    assert.throws(()=>assertRoleMenu(mode,links.filter(x=>x!==queue)),/missing or duplicate work support queue/);
+    assert.throws(()=>assertRoleMenu(mode,[...links,queue]),/missing or duplicate work support queue/);
+    assert.throws(()=>assertRoleMenu(mode,links.filter(x=>x!=='#/support')),/missing menu route/);
+    assert.throws(()=>assertRoleTabs(mode,tabs.map(x=>x===queue?'#/support':x)),/unexpected role tabs/);
+  }
   assertRoleMenu(mode,links);
   assert.throws(()=>assertRoleMenu(mode,links.filter(x=>x!=='#/profile')),/missing menu route/);
   assert.throws(()=>assertRoleMenu(mode,shop?links.filter(x=>x!=='#/shop'):[...links,'#/shop']),/wrong shop visibility/);
