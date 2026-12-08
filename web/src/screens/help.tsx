@@ -107,6 +107,7 @@ export function Help() {
   ];
   const specialistLessons:Item[] = courses[role].lessons.map(item=>
     [item.title,item.text+' '+item.tip]);
+  if(role==='admin'||role==='moderator') specialistLessons.push(['Приоритет первого ответа поддержки', 'В открытой очереди обращения без первого ответа сотрудника и с назначенным сроком идут по ближайшему сроку, даже если просрочка ещё не отмечена. Остальные — по ожиданию ответа и времени обновления. В прежнем списке до 200 записей; это не меняет срок ответа, эскалацию или права доступа и не гарантирует немедленный ответ.']);
   const sections: [string, Item[]][] = mode === 'service' ? [['Рембаза', service]]
     : mode === 'performer' ? [['Исполнителю', performer]]
     : ['insurer','inspection','moderator','admin'].includes(role) ? [[courses[role].label,specialistLessons]]
