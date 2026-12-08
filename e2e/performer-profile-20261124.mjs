@@ -82,6 +82,10 @@ try{
  await fillPeriod('2026-11-01','2026-11-02');
  await date('Сравнение: с').fill('2026-10-01');
  check(await show.isDisabled(),'Incomplete reference range accepted');
+ await page.getByText('Укажите конечную дату сравнения или уберите сравнение.').waitFor();
+ await page.getByRole('button',{name:'Убрать сравнение'}).click();
+ check(await date('Сравнение: с').inputValue()==='','Reference clear did not clear dates');
+ await date('Сравнение: с').fill('2026-10-01');
  await date('Сравнение: по').fill('2026-11-01');
  await show.click();
  await waitRequest(1);
@@ -107,6 +111,11 @@ try{
  await settle(2,{totalOrderGroups:'2',unallocated:group(null,'300'),groups:[group(id2,'200')],nextAfterOrderId:null});
  await page.locator('a[href="#/order/'+id2+'"]').waitFor();
  check(await page.getByText('Операции без привязки к заявке',{exact:true}).count()===0,'Unallocated duplicated on next page');
+ await page.getByRole('button',{name:'Скрыть статистику'}).click();
+ await financeButton.click();
+ check(await date('С').inputValue()==='2026-11-01','Period lost after collapse');
+ await page.locator('a[href="#/order/'+id2+'"]').waitFor();
+ check((await requests()).length===3,'Reopening report issued an extra read');
  await page.setViewportSize({width:390,height:844});
  await date('Сравнение: с').fill('');await date('Сравнение: по').fill('');
  await fillPeriod('2026-11-03','2026-11-04');
@@ -133,6 +142,10 @@ try{
  await settle(7,report('54321'));
  await page.getByText('543,21 ₽',{exact:true}).first().waitFor();
  check(await page.getByText('8 888,88 ₽',{exact:true}).count()===0,'Old account response leaked');
+ await fillPeriod('2026-11-03','2026-11-04');await show.click();await waitRequest(9);
+ await settle(8,{...report('0'),movements:{...movement('0'),entries:'0'}});
+ await page.getByText('За этот период проводок нет.',{exact:true}).waitFor();
+ check(await page.getByText('Начисления',{exact:true}).count()===0,'Empty period fabricated zero metrics');
  await page.evaluate(()=>{window.__users.service={...window.__users.first,id:'service-only',roles:['service']};});
  await render('MoneySection','service');
  await page.waitForFunction(()=>!document.body.textContent.includes('Статистика за период')&&!document.body.textContent.includes('Скрыть статистику'));
