@@ -10,6 +10,8 @@ const bridge = (window as any).TrakSOSNative as undefined | {
   setSession(apiUrl: string, token: string | null): void;
   pushToken(): string;
   performerOnline(): void;
+  notificationStatus?(): string;
+  openNotificationSettings?(): void;
   appLockEnabled(): boolean;
   setAppLockEnabled(enabled: boolean): boolean;
 };
@@ -43,6 +45,12 @@ export const native = {
     bridge?.performerOnline();
   },
 
+  notificationStatus(): string {
+    try { return bridge?.notificationStatus?.() ?? 'unknown'; } catch { return 'unknown'; }
+  },
+  openNotificationSettings() {
+    try { bridge?.openNotificationSettings?.(); } catch { /* Older APK: use system settings manually. */ }
+  },
   /** Android optionally unlocks the same saved session with fingerprint or system device PIN. */
   appLockEnabled(): boolean {
     try { return bridge?.appLockEnabled?.() === true; } catch { return false; }

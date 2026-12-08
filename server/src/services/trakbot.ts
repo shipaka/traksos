@@ -34,7 +34,7 @@ function parseDtcCodes(text: string) {
     ...[...new Set(tokens.filter(t => t.original.toUpperCase() !== t.code && !t.suffix)
       .map(t => 'Распознано: ' + t.original + ' → ' + t.code + '.'))],
     ...[...new Set(tokens.filter(t => t.suffix)
-      .map(t => 'Исходный код ' + t.original + ': найдена общая часть — ' + t.code + '; подтип ' + t.suffix + ' не расшифрован.'))],
+      .map(t => 'Исходный код ' + t.original + ': выделена общая часть — ' + t.code + '; подтип ' + t.suffix + ' не расшифрован.'))],
     ...(all.length > DTC_LIMIT ? ['За один вопрос разбираю не больше пяти разных кодов. Не разобраны: ' + all.slice(DTC_LIMIT).join(', ') + '. Пришлите их отдельно.'] : []),
   ];
   return { codes, notes, incomplete: tokens.some(t => !!t.suffix) || all.length > DTC_LIMIT };

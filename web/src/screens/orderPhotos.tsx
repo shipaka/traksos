@@ -106,6 +106,11 @@ export function OrderPhotoCapture({orderId,reviewOnly=false}:{
 function SecurePhoto({orderId,photo}:{orderId:string;photo:PhotoMeta}){
   const [src,setSrc]=useState('');
   const [expanded,setExpanded]=useState(false);
+  const thumbnail=useRef<HTMLButtonElement>(null);
+  const closePhoto=()=>{
+    setExpanded(false);
+    requestAnimationFrame(()=>thumbnail.current?.focus());
+  };
   const [failed,setFailed]=useState(false);
   const [attempt,setAttempt]=useState(0);
   // The file belongs to the current authenticated workspace only. A logout
@@ -121,9 +126,14 @@ function SecurePhoto({orderId,photo}:{orderId:string;photo:PhotoMeta}){
   },[]);
   useEffect(()=>{
     if(!expanded)return;
-    const close=(event:KeyboardEvent)=>{if(event.key==='Escape')setExpanded(false)};
+    const close=(event:KeyboardEvent)=>{if(event.key==='Escape'){event.preventDefault();closePhoto()}};
+    const back=(event:Event)=>{event.preventDefault();closePhoto()};
     document.addEventListener('keydown',close);
-    return ()=>document.removeEventListener('keydown',close);
+    window.addEventListener('traksos-native-back',back);
+    return ()=>{
+      document.removeEventListener('keydown',close);
+      window.removeEventListener('traksos-native-back',back);
+    };
   },[expanded]);
   useEffect(()=>{
     setSrc('');
@@ -149,7 +159,7 @@ function SecurePhoto({orderId,photo}:{orderId:string;photo:PhotoMeta}){
   },[orderId,photo.id,attempt]);
   const person=photo.uploader_name||'исполнителя';
   return <>
-    <button className="tr-order-photo" type="button" disabled={!src&&!failed}
+    <button ref={thumbnail} className="tr-order-photo" type="button" disabled={!src&&!failed}
       onClick={()=>{if(failed){setAttempt(value=>value+1);return;}setExpanded(true)}}
       aria-label={failed
         ? 'Повторить загрузку фото ремонта от '+person
@@ -158,10 +168,10 @@ function SecurePhoto({orderId,photo}:{orderId:string;photo:PhotoMeta}){
         <span className="tr-order-photo-loading">{failed?'Фото недоступно · Повторить':'Загружаем фото'}</span>}
       <small>{photo.uploader_name||'Исполнитель'} · {new Date(photo.created_at).toLocaleDateString('ru-RU')}</small>
     </button>
-    {expanded&&src&&<div className="tr-order-photo-backdrop" onClick={()=>setExpanded(false)}>
+    {expanded&&src&&<div className="tr-order-photo-backdrop" onClick={closePhoto}>
       <div className="tr-order-photo-modal" role="dialog" aria-modal="true"
         aria-label="Фото ремонта" onClick={e=>e.stopPropagation()}>
-        <button autoFocus type="button" onClick={()=>setExpanded(false)}>Закрыть фото</button>
+        <button autoFocus type="button" onClick={closePhoto}>Закрыть фото</button>
         <img src={src} alt="Фотография ремонта, прикреплённая к заявке"/>
       </div>
     </div>}

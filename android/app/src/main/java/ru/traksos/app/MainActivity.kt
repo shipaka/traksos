@@ -129,8 +129,8 @@ class MainActivity : AppCompatActivity() {
             val keyguard = getSystemService(KEYGUARD_SERVICE) as KeyguardManager
             val intent = keyguard.createConfirmDeviceCredentialIntent(
                 "Разблокировать TrakSOS", "Подтвердите код или пароль телефона")
-            if (intent == null) { unlockInProgress = false; return }
-            try { credentialLauncher.launch(intent) } catch (_: Exception) { unlockInProgress = false }
+            if (intent == null) { unlockInProgress = false; showCredentialRecovery(); return }
+            try { credentialLauncher.launch(intent) } catch (_: Exception) { unlockInProgress = false; showCredentialRecovery() }
             return
         }
         val prompt = BiometricPrompt(this, ContextCompat.getMainExecutor(this),
@@ -151,6 +151,17 @@ class MainActivity : AppCompatActivity() {
             .setAllowedAuthenticators(allowedAuthenticators)
             .build())
     }
+    private fun showCredentialRecovery() {
+        AlertDialog.Builder(this)
+            .setTitle("Не настроена блокировка телефона")
+            .setMessage("Настройте системный PIN или пароль, затем вернитесь и разблокируйте TrakSOS. Приложение остаётся закрытым.")
+            .setPositiveButton("Настройки безопасности") { _, _ ->
+                try { startActivity(Intent(Settings.ACTION_SECURITY_SETTINGS)) }
+                catch (_: Exception) { android.widget.Toast.makeText(this, "Откройте настройки безопасности телефона вручную", android.widget.Toast.LENGTH_LONG).show() }
+            }
+            .setNegativeButton("Закрыть", null).show()
+    }
+
     private lateinit var bundledAssets: WebViewAssetLoader
     private var startupOverlay: View? = null
     // Only the owner's actual 19 Nov clean loading art is shown; obsolete seasonal backgrounds were retired.
@@ -187,7 +198,14 @@ class MainActivity : AppCompatActivity() {
     private var geoOrigin: String? = null
     /** Страница не отозвалась как сайт TrakSOS — через 20 секунд покажем экран ошибки вместо белого */
     private var failed = false
-    private val watchdog = Runnable { showOffline(getString(R.string.server_timeout)) }
+    private var pageGeneration = 0
+    private var rendererGone = false
+    private var waitingForUi = false
+    private var lastTrustedPath: String? = null
+    private var backPending = false
+    private val watchdog = Runnable {
+        showOffline(if (waitingForUi) "Не удалось запустить интерфейс приложения. Повторите подключение." else getString(R.string.server_timeout))
+    }
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -295,43 +313,69 @@ class MainActivity : AppCompatActivity() {
                         try {
                             startActivity(Intent(Intent.ACTION_DIAL, Uri.fromParts("tel", number, null)))
                         } catch (_: android.content.ActivityNotFoundException) {
-                            // No dialer available: consume the link, never fall back to a direct call.
+                            showExternalFailure(number)
                         } catch (_: SecurityException) {
-                            // Device policy can restrict external activities.
+                            showExternalFailure(number)
                         }
                     }
                     return true
                 }
-                return try { startActivity(Intent(Intent.ACTION_VIEW, url)); true } catch (_: Exception) { true }
+                return try { startActivity(Intent(Intent.ACTION_VIEW, url)); true } catch (_: Exception) {
+                    if (req.isForMainFrame && req.hasGesture()) {
+                        showExternalFailure(if (url.scheme == "https" || url.scheme == "http") url.toString() else null)
+                    }
+                    true
+                }
             }
             override fun onPageStarted(view: WebView, url: String, favicon: android.graphics.Bitmap?) {
+                pageGeneration++
+                backPending = false
+                waitingForUi = false
                 web.removeCallbacks(watchdog)
                 if (url.startsWith("http")) { failed = false; web.postDelayed(watchdog, 20_000) }
             }
-            override fun onPageFinished(view: WebView, url: String) {
-                web.removeCallbacks(watchdog)
-                if (!url.startsWith("http") || failed) return
-                // По адресу может отвечать что угодно (пустой домен, заглушка) — проверяем, что это наш сайт
-                // Предупреждение Codespaces «Вы собираетесь получить доступ к порту…» — пропускаем, там кнопка «Продолжить»
-                view.evaluateJavascript("!!document.querySelector('meta[name=traksos-app]') || document.title.indexOf('Codespaces') === 0") { ok ->
-                    if (ok == "true") {
-                        // Page is ready, but avoid flashing the approved weather artwork.
-                        // Errors still dismiss it immediately in showOffline().
-                        val shown = SystemClock.elapsedRealtime() - startupShownAt
-                        val remaining = (startupMinimumVisibleMs - shown).coerceAtLeast(0L)
-                        startupOverlay?.postDelayed({
-                            if (!failed) {
-                                val wasVisible = startupOverlay?.visibility == View.VISIBLE
-                                hideStartupOverlay()
-                                if (BuildConfig.DEBUG && wasVisible) {
-                                    android.util.Log.i("TrakSOSRuntime",
-                                        "SPLASH_VISIBLE_MS=" + (SystemClock.elapsedRealtime() - startupShownAt))
-                                }
-                            }
-                        }, remaining)
-                        checkDebugRenderedUi()
-                    } else showOffline(getString(R.string.server_not_traksos))
+            override fun doUpdateVisitedHistory(view: WebView, url: String, isReload: Boolean) {
+                val uri = Uri.parse(url)
+                if (uri.scheme == "https" && uri.host.equals(Uri.parse(Session.server(this@MainActivity)).host, ignoreCase = true)) {
+                    // Restore navigation only, not a query, draft or pending write.
+                    lastTrustedPath = uri.fragment?.substringBefore('?')?.removePrefix("/")?.takeIf {
+                        it.length <= 160 && it.matches(Regex("[A-Za-z0-9_/-]+"))
+                    }
                 }
+            }
+            override fun onPageFinished(view: WebView, url: String) {
+                if (!url.startsWith("http") || failed || rendererGone) return
+                val generation = pageGeneration
+                view.evaluateJavascript("document.querySelector('meta[name=traksos-app]') ? 'app' : document.title.indexOf('Codespaces') === 0 ? 'codespaces' : 'other'") { result ->
+                    if (generation != pageGeneration || failed || rendererGone) return@evaluateJavascript
+                    when {
+                        result == "\"app\"" -> { waitingForUi = true; awaitRenderedUi(generation) }
+                        BuildConfig.DEBUG && result == "\"codespaces\"" -> finishRenderedUi(generation)
+                        else -> showOffline(getString(R.string.server_not_traksos))
+                    }
+                }
+            }
+            override fun onRenderProcessGone(view: WebView, detail: android.webkit.RenderProcessGoneDetail): Boolean {
+                rendererGone = true
+                failed = true
+                foreground = false
+                pageGeneration++
+                view.removeCallbacks(watchdog)
+                fileUploadCallback?.onReceiveValue(null)
+                fileUploadCallback = null
+                hideStartupOverlay()
+                (view.parent as? android.view.ViewGroup)?.removeView(view)
+                view.destroy()
+                AlertDialog.Builder(this@MainActivity)
+                    .setTitle("Интерфейс остановлен")
+                    .setMessage("Откройте приложение снова. Перед повтором незавершённого действия проверьте состояние заявки. Автоматической повторной отправки нет.")
+                    .setCancelable(false)
+                    .setPositiveButton("Открыть снова") { _, _ ->
+                        intent.putExtra(EXTRA_PATH, lastTrustedPath)
+                        recreate()
+                    }
+                    .setNegativeButton("Закрыть") { _, _ -> finish() }.show()
+                return true
             }
             override fun onReceivedError(view: WebView, req: WebResourceRequest, err: WebResourceError) {
                 if (req.isForMainFrame) showOffline(getString(R.string.no_connection) + " (" + err.description + ")")
@@ -415,7 +459,17 @@ class MainActivity : AppCompatActivity() {
         }
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
-                if (web.canGoBack()) web.goBack() else finish()
+                if (rendererGone || lockCover != null) { finish(); return }
+                if (backPending) return
+                backPending = true
+                val generation = pageGeneration
+                web.evaluateJavascript("window.dispatchEvent(new CustomEvent('traksos-native-back',{cancelable:true}))") { result ->
+                    backPending = false
+                    if (rendererGone || generation != pageGeneration || isFinishing) return@evaluateJavascript
+                    if (result != "false") {
+                        if (web.canGoBack()) web.goBack() else finish()
+                    }
+                }
             }
         })
 
@@ -426,6 +480,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        if (rendererGone) return
         intent.getStringExtra(EXTRA_PATH)?.let { path ->
             if (BuildConfig.DEBUG && path.startsWith("android-review/")) {
                 // Prefer SPA hash navigation when the genuine bundled React
@@ -453,7 +508,9 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        if (rendererGone) return
         foreground = true
+        evalEvent("notificationStatus", mapOf("status" to notificationStatus()))
         val elapsed = SystemClock.elapsedRealtime()
         if (appLockEnabled() && Session.token(this) != null &&
             (pausedAt == 0L || elapsed - pausedAt > 20_000L)) requireAppUnlock()
@@ -474,8 +531,8 @@ class MainActivity : AppCompatActivity() {
     }
 
     /** Открыть сайт заново — после «Повторить» или смены адреса сервера */
-    fun reload() = web.post {
-        web.loadUrl(urlFor(null))
+    fun reload() {
+        if (!rendererGone) web.post { if (!rendererGone) web.loadUrl(urlFor(null)) }
     }
 
     private fun urlFor(path: String?) = Session.server(this).trimEnd('/') + "/" + (path?.let { "#/$it" } ?: "")
@@ -483,6 +540,43 @@ class MainActivity : AppCompatActivity() {
     private fun hasLocation() =
         ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED ||
             ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
+
+    private fun showExternalFailure(value: String?) {
+        val dialog = AlertDialog.Builder(this)
+            .setTitle("Не удалось открыть приложение")
+            .setMessage("На устройстве нет доступного приложения для этого действия или оно запрещено настройками.")
+            .setNegativeButton("Закрыть", null)
+        if (!value.isNullOrBlank()) dialog.setPositiveButton("Копировать") { _, _ ->
+            val clipboard = getSystemService(android.content.ClipboardManager::class.java)
+            clipboard.setPrimaryClip(ClipData.newPlainText("TrakSOS", value))
+        }
+        dialog.show()
+    }
+
+    fun notificationStatus(): String {
+        if (Build.VERSION.SDK_INT >= 33 &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return "permission"
+        val nm = getSystemService(NotificationManager::class.java)
+        if (!nm.areNotificationsEnabled()) return "disabled"
+        if (Build.VERSION.SDK_INT >= 26) {
+            val channel = nm.getNotificationChannel(TrakSosApp.CHANNEL_CALLS) ?: return "unknown"
+            if (channel.importance == NotificationManager.IMPORTANCE_NONE) return "channel"
+        }
+        return "enabled"
+    }
+
+    fun openNotificationSettings() {
+        val action = if (Build.VERSION.SDK_INT >= 26) {
+            if (notificationStatus() == "channel") Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS)
+                .putExtra(Settings.EXTRA_CHANNEL_ID, TrakSosApp.CHANNEL_CALLS)
+            else Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+        } else Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))
+        action.putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
+        try { startActivity(action) }
+        catch (_: Exception) {
+            android.widget.Toast.makeText(this, "Откройте настройки уведомлений TrakSOS вручную", android.widget.Toast.LENGTH_LONG).show()
+        }
+    }
 
     fun askNotifications() {
         if (Build.VERSION.SDK_INT >= 33 &&
@@ -509,6 +603,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == REQ_NOTIFY) evalEvent("notificationStatus", mapOf("status" to notificationStatus()))
         if (requestCode == REQ_LOCATION) {
             geoCallback?.invoke(geoOrigin, grantResults.any { it == PackageManager.PERMISSION_GRANTED }, false)
             geoCallback = null
@@ -516,10 +611,34 @@ class MainActivity : AppCompatActivity() {
     }
 
 
+    private fun awaitRenderedUi(generation: Int) {
+        if (rendererGone || failed || generation != pageGeneration || !waitingForUi) return
+        web.evaluateJavascript("!!document.querySelector('#root main, #root [role=main], #root .tr-auth-panel') && !document.querySelector('#root .traksos-start-loading')") { rendered ->
+            if (rendererGone || failed || generation != pageGeneration || !waitingForUi) return@evaluateJavascript
+            if (rendered == "true") finishRenderedUi(generation)
+            else web.postDelayed({ awaitRenderedUi(generation) }, 250L)
+        }
+    }
+
+    private fun finishRenderedUi(generation: Int) {
+        if (rendererGone || failed || generation != pageGeneration) return
+        waitingForUi = false
+        web.removeCallbacks(watchdog)
+        val remaining = (startupMinimumVisibleMs - (SystemClock.elapsedRealtime() - startupShownAt)).coerceAtLeast(0L)
+        startupOverlay?.postDelayed({
+            if (!rendererGone && !failed && generation == pageGeneration) {
+                val wasVisible = startupOverlay?.visibility == View.VISIBLE
+                hideStartupOverlay()
+                if (BuildConfig.DEBUG && wasVisible) android.util.Log.i("TrakSOSRuntime", "SPLASH_VISIBLE_MS=" + (SystemClock.elapsedRealtime() - startupShownAt))
+            }
+        }, remaining)
+        checkDebugRenderedUi()
+    }
+
     /** CI-only proof that React rendered a public screen, not merely static HTML.
      * Never logs a user profile, token, or backend response. */
     private fun checkDebugRenderedUi(attempt: Int = 0) {
-        if (!BuildConfig.DEBUG || debugUiReadyLogged || failed || !::web.isInitialized) return
+        if (!BuildConfig.DEBUG || debugUiReadyLogged || failed || rendererGone || !::web.isInitialized) return
         web.evaluateJavascript(
             "!!((document.querySelector('main.tr-native-welcome') && " +
                 "document.querySelector('.tr-native-welcome-login') && " +
@@ -552,6 +671,7 @@ class MainActivity : AppCompatActivity() {
 
     /** No old mock dashboard: show an error and a real, bundled debug-only design review. */
     private fun showOffline(reason: String) {
+        if (rendererGone) return
         hideStartupOverlay()
         failed = true
         web.removeCallbacks(watchdog)
@@ -581,12 +701,14 @@ class MainActivity : AppCompatActivity() {
 
     /** Switch from a network error to the actual APK-packaged React workspace. */
     fun openDesignReview() {
-        if (BuildConfig.DEBUG) web.post { web.loadUrl(urlFor("android-review/client")) }
+        if (BuildConfig.DEBUG && !rendererGone) web.post { if (!rendererGone) web.loadUrl(urlFor("android-review/client")) }
     }
 
     fun evalEvent(name: String, data: Map<String, String>) {
+        if (rendererGone) return
         val detail = JSONObject(data as Map<*, *>).toString()
         web.post {
+            if (rendererGone) return@post
             web.evaluateJavascript(
                 "window.dispatchEvent(new CustomEvent('traksos-native',{detail:{name:${JSONObject.quote(name)},data:$detail}}))", null)
         }
@@ -679,6 +801,12 @@ class WebBridge(private val activity: MainActivity) {
 
     @JavascriptInterface
     fun setAppLockEnabled(value: Boolean): Boolean = activity.setAppLockEnabled(value)
+
+    @JavascriptInterface
+    fun notificationStatus(): String = activity.notificationStatus()
+
+    @JavascriptInterface
+    fun openNotificationSettings() { activity.runOnUiThread { activity.openNotificationSettings() } }
 
     /** Исполнитель вышел на линию — проверим, разрешён ли показ вызова на весь экран */
     @JavascriptInterface

@@ -90,7 +90,7 @@ try {
   check(await messages.isDisabled(),'Chat could send before private history is known');
   await finish('GET',H,0,'resolve',response([bot('bot-A','SECRET-TRAKBOT-OWNER-A')],true));
   await page.getByText('SECRET-TRAKBOT-OWNER-A').waitFor();
-  await page.getByRole('checkbox').check();
+  await page.getByRole('checkbox',{name:/Разрешаю/}).check();
   await page.getByRole('textbox',{name:'Марка'}).fill('SECRET-VEHICLE-A');
   await messages.fill('Диагностика А');
   await page.getByRole('button',{name:'Отправить'}).click();
@@ -104,7 +104,7 @@ try {
   // New chat must clear old vehicle input even if it is not rendered as text.
   check(await page.getByRole('textbox',{name:'Марка'}).inputValue()==='',
     'Old vehicle metadata was inherited by account B');
-  check(await page.getByRole('checkbox').count()===0,
+  check(await page.getByRole('checkbox',{name:/Разрешаю/}).count()===0,
     'Old AI consent was inherited by account B');
   check(await messages.isDisabled(),'Account B can send before loading B history');
   await finish('POST',A,0,'resolve',{
@@ -119,7 +119,7 @@ try {
   await wait('GET',H,3);
   await finish('GET',H,2,'resolve',response([bot('bot-B','PRIVATE-TRAKBOT-OWNER-B')],true));
   await page.getByText('PRIVATE-TRAKBOT-OWNER-B').waitFor();
-  check(!await page.getByRole('checkbox').isChecked(),
+  check(!await page.getByRole('checkbox',{name:/Разрешаю/}).isChecked(),
     'Account B inherited account A external AI processing consent');
 
   // POST can commit before transport timeout. The UI reconciles while keeping
