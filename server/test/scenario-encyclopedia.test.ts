@@ -329,3 +329,17 @@ test('GPS delivery course is limited to mobile workers and does not promise back
   for(const role of ['owner','driver','service','insurer','inspection','courier','moderator','admin'] as const)
     assert.equal(allowedScenario(role,'performer-gps-acknowledgment'),null);
 });
+
+
+test('scheduled line expiry course teaches current status and preserves accepted work',()=>{
+  const id='performer-scheduled-line-expiry';
+  const master=allowedScenario('master',id);
+  assert.ok(master);
+  assert.ok(allowedScenario('tow',id));
+  assert.equal(allowedScenario('owner',id),null);
+  assert.equal(allowedScenario('service',id),null);
+  assert.match(master.steps[0].why,/актуальный график и ручное продление/);
+  assert.match(master.steps[1].why,/не отменяет принятую работу/);
+  assert.match(master.steps[2].why,/Незакреплённые приглашения освобождаются/);
+  assert.match(master.steps[2].choices[0].feedback,/действующие приглашения/);
+});
