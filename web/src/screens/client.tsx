@@ -1173,6 +1173,18 @@ function GarageForAccount({focusVehicleId,userId}:{
   const [driverPhone, setDriverPhone] = useState('+7 ');
   const isDriver = !!me?.owner_id;
   const [serviceHistoryVersion, setServiceHistoryVersion] = useState(0);
+  const [vehicleQuery, setVehicleQuery] = useState('');
+  const [expandedVehicleId, setExpandedVehicleId] = useState<string|null>(focusVehicleId ?? null);
+  useEffect(() => {
+    if (focusVehicleId) { setVehicleQuery(''); setExpandedVehicleId(focusVehicleId); }
+  }, [focusVehicleId]);
+  const trucks = list.data ?? [];
+  const normalized = (value: unknown) => String(value ?? '').toLocaleLowerCase('ru-RU').replace(/[\s-]+/g, '');
+  const query = normalized(vehicleQuery);
+  const visibleTrucks = trucks.filter(v => !query || normalized([v.brand, v.model, v.year, v.plate, v.trailer_plate].join(' ')).includes(query));
+  const scrollToSection = (id: string) => {
+    document.getElementById(id)?.scrollIntoView({block:'start',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+  };
   useEffect(() => {
     const refresh = () => { if (document.visibilityState === 'visible' && navigator.onLine) setServiceHistoryVersion(v => v + 1); };
     document.addEventListener('visibilitychange', refresh);
@@ -1194,12 +1206,22 @@ function GarageForAccount({focusVehicleId,userId}:{
         <h1>Мой гараж</h1>
         <div className="sub">Машина сохраняется один раз и выбирается одним нажатием во всех заявках.</div>
       </div>
+      {list.data && trucks.length > 0 && <section className="card flat stack" aria-label="Поиск транспорта">
+        <label className="stack" style={{gap:4}}><span className="label">Найти машину</span>
+          <input className="field" type="search" value={vehicleQuery} onChange={e=>setVehicleQuery(e.target.value)} placeholder="Марка, модель, год или госномер" />
+        </label>
+        <div className="row" style={{flexWrap:'wrap',gap:8}}>
+          {!isDriver && <button type="button" className="btn ghost small" onClick={()=>scrollToSection('garage-add-form')}>Добавить машину</button>}
+          {(isDriver || me?.roles.includes('client')) && <button type="button" className="btn ghost small" onClick={()=>scrollToSection('garage-trailers-section')}>Прицепы</button>}
+          {vehicleQuery && <button type="button" className="btn ghost small" onClick={()=>setVehicleQuery('')}>Сбросить поиск</button>}
+        </div>
+        <span className="note" role="status">Показано машин: {visibleTrucks.length} из {trucks.length}</span>
+      </section>}
       {!isDriver && (
         <button className="linkrow" onClick={() => go('fleet')}>
           <span><b>Мой парк</b><small>водители и лимиты, QR-наклейки, подтверждение заказов, ЭДО</small></span><span aria-hidden="true">›</span>
         </button>
       )}
-      {(isDriver || me?.roles.includes("client")) && <GarageTrailers trucks={list.data??[]} readOnly={isDriver||!!me?.roles.includes("driver")} />}
       {list.data?.length===0 && <section className="tr-approved-garage-compact" aria-label="Транспорт пока не добавлен" role="status">
         <span className="tr-approved-garage-compact-symbol" aria-hidden="true">▤</span>
         <div className="tr-approved-garage-compact-copy">
@@ -1215,8 +1237,15 @@ function GarageForAccount({focusVehicleId,userId}:{
       {!list.data ? <div className="stack"><Loading error={list.error} />
         {list.error&&<button type="button" className="btn ghost small"
           onClick={()=>{void list.reload();}}>Повторить загрузку транспорта</button>}</div>
-        : list.data.map((v: any) => (
-        <div key={v.id} id={`garage-vehicle-${v.id}`} className="card">
+        : visibleTrucks.map((v: any) => {
+        const expanded = trucks.length === 1 || expandedVehicleId === v.id;
+        return <div key={v.id} id={`garage-vehicle-${v.id}`} className="card">
+          {trucks.length > 1 && <button type="button" className="linkrow" aria-expanded={expanded}
+            onClick={()=>{setExpandedVehicleId(expanded?null:v.id);setDriverFor(null);}}>
+            <span><b>{v.brand} {v.model ?? ''}{v.year ? `, ${v.year}` : ''}</b><small>{v.plate || 'без номера'}{v.trailer_plate ? ` · Прицеп ${v.trailer_plate}` : ''} · Машина {trucks.findIndex(t=>t.id===v.id)+1} в списке</small></span>
+            <span>{expanded?'Свернуть':'Открыть'}</span>
+          </button>}
+          {expanded && <>
           <VehiclePhotoLink brand={v.brand} model={v.model} year={v.year} plate={v.plate} href={`#/garage/${v.id}`}/>
           <div className="between"><b>{v.brand} {v.model ?? ''}{v.year ? `, ${v.year}` : ''}</b><span className="pill">{v.plate ?? 'без номера'}</span></div>
           {v.trailer_plate && <span className="note">Прицеп {v.trailer_plate}</span>}
@@ -1250,8 +1279,11 @@ function GarageForAccount({focusVehicleId,userId}:{
               <button className="btn bad small" onClick={async () => { if (confirmDelete() && await run(() => del(`/api/vehicles/${v.id}`))) list.reload(); }}>Удалить</button>
             </div>
           ))}
-        </div>
-      ))}
+          </>}
+        </div>;
+      })}
+      {list.data && trucks.length > 0 && visibleTrucks.length === 0 && <p className="note" role="status">Машины по этому запросу не найдены.</p>}
+      {(isDriver || me?.roles.includes('client')) && <div id="garage-trailers-section"><GarageTrailers trucks={trucks} readOnly={isDriver||!!me?.roles.includes('driver')} /></div>}
 
       {!isDriver && (
         <form id="garage-add-form" className="card" onSubmit={(e) => { e.preventDefault(); add(); }}>
