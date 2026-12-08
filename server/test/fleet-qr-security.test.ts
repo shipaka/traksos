@@ -203,3 +203,24 @@ test('fleet rules are visible only while the driver has a live assigned vehicle'
   const revoked=await t.api('GET','/api/fleet/rules',undefined,driver.token);
   assert.equal(revoked.body,null);
 });
+
+
+test('assignment and sticker revocation notify affected live accounts only', async () => {
+  const owner=await t.login(phone(1851));
+  const first=await t.login(phone(1852),'driver');
+  const second=await t.login(phone(1853),'driver');
+  const v=ok(await t.api('POST','/api/vehicles',car(85),owner.token));
+  const recipients=()=>[...new Set(t.app.hub.log.filter(x=>x.event.type==='fleet').map(x=>x.userId))].sort();
+  const reset=()=>{t.app.hub.log.length=0;};
+  reset();
+  ok(await t.api('POST',`/api/vehicles/${v.id}/driver`,{phone:phone(1852)},owner.token));
+  assert.deepEqual(recipients(),[owner.id,first.id].sort());
+  reset();
+  ok(await t.api('POST',`/api/vehicles/${v.id}/driver`,{phone:phone(1853)},owner.token));
+  assert.deepEqual(recipients(),[owner.id,first.id,second.id].sort());
+  assert.equal(ok(await t.api('GET','/api/vehicles',undefined,first.token)).length,0);
+  reset();
+  ok(await t.api('POST',`/api/fleet/vehicles/${v.id}/new-qr`,{},owner.token));
+  assert.deepEqual(recipients(),[owner.id,second.id].sort());
+  assert.equal(ok(await t.api('GET','/api/vehicles',undefined,second.token)).length,0);
+});

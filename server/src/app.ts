@@ -151,7 +151,7 @@ export function createApp(d: Deps) {
   const notifier = new Notifier(d.db, hub, d.push);
   const auth = new AuthService(d.db, d.sms, now, settings);
   const operatorDemo = new OperatorDemoAccess(d.db, now);
-  const profiles = new ProfilesService(d.db, settings, now);
+  const profiles = new ProfilesService(d.db, settings, now,ids=>notifier.live(ids,{type:'fleet'}));
   const orders = new OrdersService(d.db, settings, notifier, now);
   const orderPhotos = new OrderPhotosService(d.db, orders);
   const ecuHandoffs = new EcuHandoffService(d.db, notifier, now);
