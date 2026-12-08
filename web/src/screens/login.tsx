@@ -1,11 +1,12 @@
 import { TrakServiceIcon, type TrakServiceIconKind } from '../trakServiceIcon.tsx';
 import { TrakAppPhone } from '../trakAppPhone.tsx';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { native } from '../native.ts';
 import { post, setToken, connectWs, ApiError } from '../api.ts';
 import { useAction, useMe, useToast, Field, go } from '../ui.tsx';
 import { PUBLIC_HOME_TILES, MASTER_SPECIALTIES, rememberGuestService, rememberGuestAction, guestCustomerDestination, type GuestAction } from '../guestCatalog.ts';
 import { OwnerDesktopHome20261120 } from './ownerDesktopHome20261120.tsx';
+import { PartnerNetworkMap } from './PartnerNetworkMap20261123.tsx';
 
 const HERO_SLIDES = [
   { id: 'approved', label: 'Единая платформа TrakSOS', eyebrow: 'TRAKSOS · ПОМОЩЬ НА ДОРОГЕ И В ДЕЛЕ',
@@ -111,6 +112,8 @@ export function Login({ driver, entry, serviceContext }: {
   const { busy, run } = useAction();
   const [intent, setIntent] = useState<Intent | null>(driver ? 'login' : entry ?? null);
   const [heroSlide, setHeroSlide] = useState(0);
+  const [mobileMapOpen, setMobileMapOpen] = useState(false);
+  const mobileMapOpener = useRef<HTMLButtonElement>(null);
   // Even a wide/resizable Android WebView remains the approved app guest flow.
   // Only desktop browsers may show the independently approved 617.png page.
   const [desktopPublic, setDesktopPublic] = useState(() => !native.isApp && window.matchMedia('(min-width: 900px)').matches);
@@ -121,6 +124,17 @@ export function Login({ driver, entry, serviceContext }: {
     q.addEventListener('change',update);
     return () => q.removeEventListener('change',update);
   }, []);
+  const showMobileMap = mobileMapOpen && !intent && !desktopPublic && !native.isApp;
+  useLayoutEffect(() => {
+    if (mobileMapOpen && (intent || desktopPublic || native.isApp)) setMobileMapOpen(false);
+  }, [intent, desktopPublic, mobileMapOpen]);
+  function closeMobileMap() { setMobileMapOpen(false); }
+  useLayoutEffect(() => {
+    if (!showMobileMap && mobileMapOpener.current?.getAttribute('data-map-opened') === 'true') {
+      mobileMapOpener.current.removeAttribute('data-map-opened');
+      if (!intent && !desktopPublic) mobileMapOpener.current.focus();
+    }
+  }, [showMobileMap, intent, desktopPublic]);
   // Preserve only the explicitly entered phone during an auth form transition.
   // Direct login or registration visits start blank.
   useEffect(() => {
@@ -461,6 +475,11 @@ export function Login({ driver, entry, serviceContext }: {
       inert={showOverlay || undefined} aria-hidden={showOverlay || undefined}>
       <div className="public-landing-head">
         <span className="public-landing-region">◉ TrakSOS — вся Россия</span>
+        <button type="button" ref={mobileMapOpener} className="public-button public-button-outline"
+          aria-expanded={showMobileMap} onClick={event => {
+            event.currentTarget.setAttribute('data-map-opened', 'true');
+            setMobileMapOpen(true);
+          }}>Карта партнёров</button>
 
       </div>
 
@@ -640,7 +659,10 @@ export function Login({ driver, entry, serviceContext }: {
       <a href="#/join" className="tr-native-welcome-partner">Хотим работать с TrakSOS <span aria-hidden="true">›</span></a>
     </main>
   );
-  if (!intent) return native.isApp ? nativeLanding : desktopPublic ? <OwnerDesktopHome20261120 /> : mobileLanding;
+  if (!intent) return native.isApp ? nativeLanding : desktopPublic ? <OwnerDesktopHome20261120 /> : <>
+    {mobileLanding}
+    {showMobileMap && <PartnerNetworkMap onClose={closeMobileMap}/>}
+  </>;
 
   return (
     <>
