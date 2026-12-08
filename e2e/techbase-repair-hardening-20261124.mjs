@@ -138,10 +138,10 @@ try{
   await page.getByRole('heading',{name:'Документ владельца A'}).waitFor();
   ensure(await page.getByRole('heading',{name:'Carrier отдельно'}).count()===0,'Independent aggregate shown as selected vehicle');
   await page.getByLabel('Марка техники',{exact:true}).fill('Renault');
-  await page.getByLabel('Модель',{exact:true}).fill('T');
-  await page.getByLabel('Год выпуска',{exact:true}).fill('2020');
+  await page.getByRole('region',{name:'Поиск технических материалов'}).getByLabel('Модель',{exact:true}).fill('T');
+  await page.getByRole('region',{name:'Поиск технических материалов'}).getByLabel('Год выпуска',{exact:true}).fill('2020');
   await page.getByText('Для выбранных условий пока нет подтверждённых материалов.',{exact:false}).waitFor();
-  await page.getByLabel('Год выпуска',{exact:true}).fill('2023');
+  await page.getByRole('region',{name:'Поиск технических материалов'}).getByLabel('Год выпуска',{exact:true}).fill('2023');
   await page.getByRole('heading',{name:'Renault 2022+'}).waitFor();
   await page.getByRole('link',{name:/Открыть сторонний справочник/}).waitFor();
   await page.getByRole('button',{name:'Отдельные агрегаты',exact:true}).click();
