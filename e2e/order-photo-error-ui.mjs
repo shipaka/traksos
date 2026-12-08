@@ -164,6 +164,14 @@ try{
   assert(await page.getByRole('dialog',{name:'Фото ремонта'}).count()===0,
     'Escape did not close photo preview');
 
+  await page.getByRole('button',{name:/Посмотреть фото ремонта/}).click();
+  await preview.waitFor();
+  const intercepted=await page.evaluate(()=>!window.dispatchEvent(new Event('traksos-native-back',{cancelable:true})));
+  assert(intercepted,'Native Back was not consumed while repair photo open');
+  await preview.waitFor({state:'detached'});
+  assert(await page.getByRole('button',{name:/Посмотреть фото ремонта/}).evaluate(el=>el===document.activeElement),'Native Back did not restore focus');
+  assert(await page.evaluate(()=>window.dispatchEvent(new Event('traksos-native-back',{cancelable:true}))), 'Closed photo continued consuming Back');
+
   // Browser storage logout is an explicit token-boundary event. The old blob
   // must be released, never left visible in a second user's gallery.
   await page.evaluate(()=>{

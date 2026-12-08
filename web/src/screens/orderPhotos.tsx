@@ -127,7 +127,11 @@ function SecurePhoto({orderId,photo}:{orderId:string;photo:PhotoMeta}){
     const node=dialog.current;
     node.showModal();
     node.querySelector('button')?.focus();
+    // Same cancelable native Back contract as the Android audit branch.
+    const back=(event:Event)=>{event.preventDefault();setExpanded(false);};
+    window.addEventListener('traksos-native-back',back);
     return ()=>{
+      window.removeEventListener('traksos-native-back',back);
       if(node.open)node.close();
       if(trigger.current?.isConnected&&getToken())trigger.current.focus({preventScroll:true});
     };
