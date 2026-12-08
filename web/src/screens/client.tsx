@@ -362,10 +362,6 @@ function ConsultForAccount() {
   const [description, setDescription] = useState(sym ? sym.name + '. ' : '');
   const [agree, setAgree] = useState(false);
   useEffect(() => { if (vehicles.data?.length && !vehicleId) setVehicleId(vehicles.data[0].id); }, [vehicles.data]); // eslint-disable-line
-  async function deleteSavedDraft(){
-    if(!me?.id||!window.confirm('Удалить только локальную сохранённую копию? Текущие поля останутся.'))return;
-    await clearNewOrderDraft(me.id,service);setSavedDraft(await readNewOrderDraft(me.id,service));
-  }
   const [tried, setTried] = useState(false);
   const consultMethod = pricing?.payments?.online ? 'online' : pricing?.payments?.invoice ? 'invoice'
     : pricing?.payments?.cash ? 'cash' : null;
@@ -658,7 +654,7 @@ function NewOrderForAccount({service}:{service:string}) {
       } : undefined,
     }));
     if (!r) return;
-    if(me?.id)void clearNewOrderDraft(me.id,service);
+    if(me?.id)await clearNewOrderDraft(me.id,service);
     if (r.confirmationUrl) location.href = r.confirmationUrl;
     else go(`order/${r.order.id}`);
   }
@@ -710,6 +706,11 @@ function NewOrderForAccount({service}:{service:string}) {
     setRoadDirection(d.roadDirection);setRoadSide(d.roadSide);
     setGeo(null);setGeoState('idle'); // Never treat old GPS as a current fix.
     setAgree(false);setEst(null);setTried(false);
+  }
+
+  async function deleteSavedDraft(){
+    if(!me?.id||!window.confirm('Удалить только локальную сохранённую копию? Текущие поля останутся.'))return;
+    await clearNewOrderDraft(me.id,service);setSavedDraft(await readNewOrderDraft(me.id,service));
   }
 
   const [tried, setTried] = useState(false);
