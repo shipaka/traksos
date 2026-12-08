@@ -18,6 +18,9 @@ export const config = {
   sandboxInstance: env.SANDBOX_INSTANCE === 'true',
   /** Explicit isolated PostgreSQL pilot only; runtime rejects production even if set. */
   incidentDeadlinePilot: env.TRAKSOS_INCIDENT_DEADLINE_PILOT === 'true',
+  /** Staff pilots are independently opt-in; membership and permissions remain server-side. */
+  fleetStaffPilotEnabled: env.TRAKSOS_FLEET_STAFF_PILOT === 'true',
+  platformStaffPilotEnabled: env.TRAKSOS_PLATFORM_STAFF_PILOT === 'true',
   sandboxUrl: (env.SANDBOX_URL ?? '').replace(/\/+$/, ''),
   sandboxSharedSecret: env.SANDBOX_SHARED_SECRET ?? '',
 
