@@ -626,7 +626,7 @@ function Shell({ mode, selectedMode, me, children, reportOriginRef }: { mode: Mo
     : mode === 'insurer'
       ? [['/insurance', '▣', 'Рабочий стол'], ['/profile', '◉', 'Аккаунт']]
     : mode === 'moderator'
-      ? [['/moderation', '▦', 'Рабочий стол'], ['/moderation/verify', '⚑', 'Проверки'], ['/support', '?', 'Обращения']]
+      ? [['/moderation', '▦', 'Рабочий стол'], ['/moderation/verify', '⚑', 'Проверки'], ['/moderation/support', '?', 'Очередь поддержки']]
     : mode === 'admin'
       ? [['/admin', '▦', 'Рабочий стол'], ['/admin/section/orders', '☰', 'Заявки'], ['/admin/section/support', '?', 'Обращения']]
       : [['/', '⌂', 'Главная'], ['/orders', '☷', 'Заявки'], ['/sos', '✚', 'Помощь'], ['/shop', '⚙', 'Запчасти'], ['/profile', '◉', 'Профиль']];
@@ -644,7 +644,7 @@ function Shell({ mode, selectedMode, me, children, reportOriginRef }: { mode: Mo
     : mode === 'inspection'
       ? [['/inspections', '▣', 'Техосмотр'], ['/menu', 'menu', 'Меню']]
     : mode === 'moderator'
-      ? [['/moderation', '⌂', 'Главная'], ['/support', '?', 'Обращения'], ['/menu', 'menu', 'Меню']]
+      ? [['/moderation', '⌂', 'Главная'], ['/moderation/support', '?', 'Очередь поддержки'], ['/menu', 'menu', 'Меню']]
     : [['/admin', '⌂', 'Главная'], ['/admin/section/orders', 'clipboard', 'Заявки'],
        ['/admin/section/people', '▤', 'Пользователи'], ['/menu', 'menu', 'Меню']];
   // A nested route must highlight one real mobile tab, never both its parent
@@ -681,7 +681,7 @@ function Shell({ mode, selectedMode, me, children, reportOriginRef }: { mode: Mo
     : mode === 'insurer'
       ? [['/insurance', 'Кабинет страхового партнёра'], ['/invite', 'Пригласить партнёра'], ['/profile', 'Аккаунт']]
     : mode === 'moderator'
-      ? [['/moderation', 'Очередь модерации'], ['/moderation/verify', 'Проверка мастеров'], ['/invite', 'Пригласить в TrakSOS'], ['/support', 'Поддержка'], ['/profile', 'Аккаунт']]
+      ? [['/moderation', 'Очередь модерации'], ['/moderation/verify', 'Проверка мастеров'], ['/moderation/support', 'Очередь поддержки'], ['/invite', 'Пригласить в TrakSOS'], ['/support', 'Моя поддержка'], ['/profile', 'Аккаунт']]
     : mode === 'admin'
       ? [['/admin/section/queue', 'Модерация — очередь'],
          ['/admin', 'Административная сводка'],

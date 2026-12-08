@@ -272,7 +272,9 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
           if(event.key==='ArrowDown'){pan(0,95);event.preventDefault();}
         }} tabIndex={0}>
         <div className="tr-network-tiles" aria-hidden="true">
-          {tiles.map(t=><img key={t.key} src={t.src} alt="" loading="lazy" draggable={false}
+          {tiles.map(t=><img key={t.key+':'+t.src} src={t.src} alt="" loading="lazy" draggable={false}
+            ref={img=>{if(img?.complete && img.naturalWidth>0)img.dataset.ready='true';}}
+            onLoad={event=>{event.currentTarget.dataset.ready='true';}}
             style={{left:t.left,top:t.top}}/>)}
         </div>
         <div className="tr-network-zoom" aria-label="Масштаб карты">

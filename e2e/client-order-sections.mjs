@@ -4,6 +4,7 @@
 import assert from 'node:assert/strict';
 import {mkdir} from 'node:fs/promises';
 import {chromium} from 'playwright';
+import {verifyTowOrderCopy} from './tow-order-copy.mjs';
 
 const BASE=process.env.BASE_URL??'http://localhost:8080';
 const OUT=process.argv[2]??'e2e/shots';
@@ -42,8 +43,23 @@ const activeBookings=bookings.filter(isOpenBooking);
 const closedBookings=bookings.filter(x=>!isOpenBooking(x));
 assert.ok(archivedOrders.length>0,'the preceding E2E must produce a completed client order');
 
+// Use the full role-specific order detail, not the list summary, as fixture.
+const sharedRepair=archivedOrders.find(o=>o.status==='completed'&&o.service!=='tow'&&o.service!=='consult'&&workerOrders.some(w=>w.id===o.id&&w.service===o.service));
+assert.ok(sharedRepair,'flow.mjs must produce a shared completed repair order');
+const [workerOrder,clientOrder]=await Promise.all([
+  workerGet('/api/orders/'+sharedRepair.id),
+  get('/api/orders/'+sharedRepair.id),
+]);
+assert.equal(workerOrder.id,sharedRepair.id);
+assert.equal(clientOrder.id,sharedRepair.id);
+assert.equal(workerOrder.you,'performer');
+assert.equal(clientOrder.you,'client');
+assert.equal(workerOrder.service,sharedRepair.service);
+assert.equal(clientOrder.service,sharedRepair.service);
+
 const browser=await chromium.launch();
 try{
+  await verifyTowOrderCopy({browser,BASE,auth,workerAuth,workerOrder,clientOrder});
   for(const [width,height,device] of [[390,844,'mobile'],[1440,900,'desktop']]){
     const ctx=await browser.newContext({viewport:{width,height},locale:'ru-RU'});
     try{
