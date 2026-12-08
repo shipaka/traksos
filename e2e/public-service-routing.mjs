@@ -497,9 +497,10 @@ try {
       localStorage.setItem('traksos.token','CI-EXPIRED-FAKE-SESSION');
     });
     const expiredPage=await expiredContext.newPage();
-    let release401,releaseStaleProfile;
+    let release401;
     let sawTicket,sawStaleProfile;
-    let profileReads=0;
+    let profileReads=0,holdStaleProfile=false;
+    const staleProfiles=[];
     const ticketRequest=new Promise(resolve=>{sawTicket=resolve;});
     const staleProfileRequest=new Promise(resolve=>{sawStaleProfile=resolve;});
     const profileResponse=JSON.stringify({
@@ -511,9 +512,11 @@ try {
       const url=new URL(route.request().url());
       if(url.pathname==='/api/me'){
         profileReads++;
-        if(profileReads>1){
-          releaseStaleProfile=()=>route.fulfill({status:200,
-            contentType:'application/json',body:profileResponse});
+        // Startup can trigger more than one profile read (visibility/online).
+        // Do not block initialization while waiting for the workspace to mount.
+        if(holdStaleProfile){
+          staleProfiles.push(()=>route.fulfill({status:200,
+            contentType:'application/json',body:profileResponse}));
           sawStaleProfile();
           return;
         }
@@ -529,16 +532,19 @@ try {
       return route.fulfill({status:200,contentType:'application/json',body:'{}'});
     });
     await expiredPage.goto(BASE+'/#/',{waitUntil:'domcontentloaded'});
-    await expiredPage.locator('.app.role-courier').waitFor({state:'visible'});
+    await expiredPage.locator('.app.role-courier').waitFor({state:'visible'}).catch(error=>{
+      throw Error(`Expired-session fixture failed to mount (profile reads: ${profileReads})`,{cause:error});
+    });
     await Promise.race([ticketRequest,new Promise((_,reject)=>
       setTimeout(()=>reject(Error('Session ticket request did not start')),10000))]);
     check(typeof release401==='function','WebSocket ticket did not reach the protected API');
     // A profile refresh was already in flight when the old ticket expired.
     // Its delayed HTTP 200 must never resurrect the expired courier account.
+    holdStaleProfile=true;
     await expiredPage.evaluate(()=>window.dispatchEvent(new Event('online')));
     await Promise.race([staleProfileRequest,new Promise((_,reject)=>
       setTimeout(()=>reject(Error('Stale profile refresh did not start')),10000))]);
-    check(typeof releaseStaleProfile==='function','Missing delayed profile response');
+    check(staleProfiles.length>0,'Missing delayed profile response');
     await release401();
     await expiredPage.waitForURL('**/#/login');
     await expiredPage.locator('.app.role-courier').waitFor({state:'detached'});
@@ -547,7 +553,8 @@ try {
       '401 must clear the obsolete bearer token');
     check(await expiredPage.locator('.tr-approved-route-unavailable').count()===0,
       'Expired account must render sign-in, not a misleading already-signed-in page');
-    await releaseStaleProfile();
+    holdStaleProfile=false;
+    await Promise.all(staleProfiles.map(release=>release()));
     await expiredPage.waitForTimeout(200);
     check(await expiredPage.locator('.app.role-courier').count()===0,
       'A delayed previous-session profile re-mounted the expired workspace');
@@ -560,7 +567,8 @@ try {
   try {
     await refreshContext.addInitScript(()=>localStorage.setItem('traksos.token','CI-SAME-TOKEN'));
     const refreshPage=await refreshContext.newPage();
-    let profileCount=0,releaseOld,releaseLatest,oldSeen,latestSeen;
+    let profileCount=0,phase='initial',oldSeen,latestSeen;
+    const oldProfiles=[],latestProfiles=[];
     const oldStarted=new Promise(resolve=>{oldSeen=resolve;});
     const latestStarted=new Promise(resolve=>{latestSeen=resolve;});
     const profile=(id)=>JSON.stringify({
@@ -570,13 +578,14 @@ try {
     await refreshPage.route('**/api/**',async route=>{
       const pathname=new URL(route.request().url()).pathname;
       if(pathname==='/api/me'){
-        const number=++profileCount;
-        if(number===1)return route.fulfill({status:200,contentType:'application/json',
+        profileCount++;
+        // Model the deliberate refresh phases, not absolute request numbers.
+        if(phase==='initial')return route.fulfill({status:200,contentType:'application/json',
           body:profile('CI-INITIAL')});
-        if(number===2){releaseOld=()=>route.fulfill({status:200,
-          contentType:'application/json',body:profile('CI-STALE')});oldSeen();return;}
-        if(number===3){releaseLatest=()=>route.fulfill({status:200,
-          contentType:'application/json',body:profile('CI-LATEST')});latestSeen();return;}
+        if(phase==='old'){oldProfiles.push(()=>route.fulfill({status:200,
+          contentType:'application/json',body:profile('CI-STALE')}));oldSeen();return;}
+        if(phase==='latest'){latestProfiles.push(()=>route.fulfill({status:200,
+          contentType:'application/json',body:profile('CI-LATEST')}));latestSeen();return;}
         return route.fulfill({status:200,contentType:'application/json',
           body:profile('CI-LATEST')});
       }
@@ -586,19 +595,29 @@ try {
       return route.fulfill({status:200,contentType:'application/json',body:'{}'});
     });
     await refreshPage.goto(BASE+'/#/',{waitUntil:'domcontentloaded'});
-    await refreshPage.locator('.app.role-courier').waitFor({state:'visible'});
+    await refreshPage.locator('.app.role-courier').waitFor({state:'visible'}).catch(error=>{
+      throw Error(`Refresh fixture failed to mount (profile reads: ${profileCount})`,{cause:error});
+    });
+    await refreshPage.waitForFunction(()=>{
+      try{return JSON.parse(localStorage.getItem('traksos.offlineIdentity'))?.id==='CI-INITIAL';}
+      catch{return false;}
+    });
+    phase='old';
     await refreshPage.evaluate(()=>window.dispatchEvent(new Event('online')));
     await Promise.race([oldStarted,new Promise((_,reject)=>
       setTimeout(()=>reject(Error('first refresh did not start')),10000))]);
+    phase='latest';
     await refreshPage.evaluate(()=>window.dispatchEvent(new Event('online')));
     await Promise.race([latestStarted,new Promise((_,reject)=>
       setTimeout(()=>reject(Error('second refresh did not start')),10000))]);
-    await releaseLatest();
+    check(oldProfiles.length>0&&latestProfiles.length>0,'Both refresh phases must reach the API');
+    phase='settled';
+    await Promise.all(latestProfiles.map(release=>release()));
     await refreshPage.waitForFunction(()=>{
       try{return JSON.parse(localStorage.getItem('traksos.offlineIdentity'))?.id==='CI-LATEST';}
       catch{return false;}
     });
-    await releaseOld();
+    await Promise.all(oldProfiles.map(release=>release()));
     await refreshPage.waitForTimeout(150);
     check(await refreshPage.evaluate(()=>{
       try{return JSON.parse(localStorage.getItem('traksos.offlineIdentity'))?.id;}
