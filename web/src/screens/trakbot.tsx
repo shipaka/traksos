@@ -5,7 +5,7 @@ import { BOT_REACTIONS, botReactionFor, TrakBotMascot, TrakBotReactionGallery } 
 
 interface BotMessage { id: string; role: 'user'|'bot'; body: string; created_at: string; action_path?: string|null; action_label?: string|null; }
 const allowedRoutes = new Set(['/orders','/work/jobs','/base','/profile','/shop','/garage',
-  '/fleet','/economics','/tech/codes','/work/docs','/insurance/request/new','/support','/help','/rules',
+  '/fleet','/economics','/insurance/request/new','/support','/help','/rules',
   '/help/case/refuses-to-pay','/help/case/no-show','/help/case/bill-changed']);
 const advice = 'TrakBot даёт справочные рекомендации, не диагноз. Он может ошибаться: проверяй важное с мастером. При проблемах с тормозами, рулевым или подвеской не продолжай движение.';
 interface BotHistory { messages: BotMessage[]; freePilot: true; aiAvailable?: boolean; aiTransport?: 'api'|'local'; }
@@ -16,8 +16,8 @@ interface CodeRecord {
 const initialGreeting = 'Здорово! Что с машиной? Напиши код ошибки или просто расскажи, что происходит. По порядку разберёмся.';
 
 /** Only real bot messages receive the technician character; other chats stay untouched. */
-function BotBubble({ message, newest = false, onNavigate, canConsult = false }: {
-  message: BotMessage; newest?: boolean; onNavigate?: () => void; canConsult?: boolean;
+function BotBubble({ message, newest = false, onNavigate, canConsult = false, canUseTech = false, canUseFieldDocs = false, canUseInsurance = false }: {
+  message: BotMessage; newest?: boolean; onNavigate?: () => void; canConsult?: boolean; canUseTech?: boolean; canUseFieldDocs?: boolean; canUseInsurance?: boolean;
 }) {
   const reaction = botReactionFor(message.body);
   const label = BOT_REACTIONS.find((entry) => entry.id === reaction)?.label || 'Помогу разобраться';
@@ -30,7 +30,10 @@ function BotBubble({ message, newest = false, onNavigate, canConsult = false }: 
         </div>
         <span className="b">{message.body}</span>
         {message.action_path && (allowedRoutes.has(message.action_path) ||
-          (message.action_path === '/new/consult' && canConsult)) &&
+          (message.action_path === '/new/consult' && canConsult) ||
+          (message.action_path === '/tech/codes' && canUseTech) ||
+          (message.action_path === '/work/docs' && canUseFieldDocs) ||
+          (message.action_path === '/insurance/requests' && canUseInsurance)) &&
           <a className="btn ghost small trakbot-direction" href={'#' + message.action_path} onClick={onNavigate}>
             {message.action_label || 'Открыть раздел'}
           </a>}
@@ -94,6 +97,8 @@ function TrakBotChatSession({ compact = false, onNavigate, onComposerSubmit }: {
   const end = useRef<HTMLDivElement>(null);
   const msgBox = useRef<HTMLDivElement>(null);
   const isTech = !!me?.roles.some((role) => ['master','service','admin','moderator'].includes(role));
+  const canUseFieldDocs = !!me?.roles.some(role => role === 'master' || role === 'tow');
+  const canUseInsurance = !!me?.roles.includes('insurer');
   const canConsult = !isTech && !!me?.roles.some(role => role === 'client' || role === 'driver');
   const canUseTech = !!me?.roles.some((role) => ['admin','moderator'].includes(role)) ||
     (isTech && me?.performer?.verification === 'approved');
@@ -200,7 +205,7 @@ function TrakBotChatSession({ compact = false, onNavigate, onComposerSubmit }: {
         {historyLoading && <div className="note" role="status">Загружаю личную переписку…</div>}
         {historyLoaded && !messages.length && <BotBubble message={{ id: 'initial', role: 'bot', body: initialGreeting, created_at: '' }} onNavigate={onNavigate} />}
         {historyLoaded && messages.map((message) => message.role === 'bot'
-          ? <BotBubble key={message.id} message={message} newest={message.id === justAnsweredId} onNavigate={onNavigate} canConsult={canConsult} />
+          ? <BotBubble key={message.id} message={message} newest={message.id === justAnsweredId} onNavigate={onNavigate} canConsult={canConsult} canUseTech={canUseTech} canUseFieldDocs={canUseFieldDocs} canUseInsurance={canUseInsurance} />
           : <div key={message.id} className="msg me trakbot-message--user">
             <span className="b" style={{ whiteSpace: 'pre-wrap' }}>{message.body}</span>
           </div>)}
