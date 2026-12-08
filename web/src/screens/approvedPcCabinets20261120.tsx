@@ -19,6 +19,7 @@ import {VehicleModelPhoto} from '../vehicleVisual.tsx';
 import {OfferForm} from './search.tsx';
 import {OrderPhotoGallery, OrderPhotoCapture} from './orderPhotos.tsx';
 import {BaseHome, RequestCard, StationAvailability} from './base.tsx';
+import {useStoRecentHistory} from './stoRecentHistory.tsx';
 import {native} from '../native.ts';
 import {PcPerformerAvailability} from './pcPerformerAvailability.tsx';
 import {ownRatingLabel} from '../ownRating.ts';
@@ -516,13 +517,18 @@ function SelectedServiceCase({booking}:{booking:any}){
 }
 
 function ServiceDesk(){
+  const {me}=useMe();
+  return <ServiceDeskAccount key={me?.id??'guest'}/>;
+}
+function ServiceDeskAccount(){
   const data=useLoad(()=>get<any>('/api/base'),[],e=>e.type==='booking');
   const [mode,setMode]=useState<'req'|'repair'|'ready'|'done'>('repair');
   const [chosen,setChosen]=useState('');
   const [delivery,setDelivery]=useState<StoDeliveryState>('ready');
   const g=data.data?.groups;
   const buckets={req:g?.requests||[],repair:g?.repair||[],ready:g?.ready||[],done:g?.done||[]};
-  const list=mode==='ready'?stoDeliveryRows<any>(buckets.ready,delivery):buckets[mode];
+  const history=useStoRecentHistory<any>(buckets.done,()=>setChosen(''));
+  const list=mode==='ready'?stoDeliveryRows<any>(buckets.ready,delivery):mode==='done'?history.rows:buckets[mode];
   const selected=list.find((v:any)=>String(v.id)===chosen)||list[0];
   const expected=g?.expected||[];
   // A brand-new repair station must complete the real onboarding before its workdesk appears.
@@ -540,7 +546,8 @@ function ServiceDesk(){
           {STO_DELIVERY_STATES.map(state=><button key={state} type="button" className="chip" aria-pressed={delivery===state}
             onClick={()=>{setDelivery(state);setChosen('')}}>{STO_DELIVERY_LABELS[state]} · {stoDeliveryRows<any>(buckets.ready,state).length}</button>)}
         </div>}
-        {list.length?list.map(card):<Empty>Заявок в этом разделе нет.</Empty>}</Pane>
+        {mode==='done'&&history.controls}
+        {list.length?list.map(card):<Empty>{mode==='done'&&history.query?'По этому запросу в недавней истории ничего не найдено.':'Заявок в этом разделе нет.'}</Empty>}</Pane>
         <Pane title={'Ожидаем приезд · '+expected.length}>{expected.map((b:any)=>
           <RowItem key={b.id} label={vehicleLabel(b.vehicle)} info={text(b.needName)} v={b.vehicle}
             href={'#/base/car/'+b.id} badge={text(b.statusName,'Ожидаем')}/>)}
