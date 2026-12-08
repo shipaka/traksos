@@ -6,6 +6,7 @@ import { usePrices } from './client.tsx';
 import { learningRole, courses } from './platformIntro.tsx';
 import { EconomicsGuide } from './economicsGuide.tsx';
 import { ScenarioEncyclopedia } from './scenarioEncyclopedia.tsx';
+import { scenariosForRole } from './scenarioLibrary.ts';
 
 type Item = [string, string];
 
@@ -117,6 +118,7 @@ export function Help() {
     : isDriver ? [['Водителю', driver], ['Как всё устроено', client]]
     : [['Как всё устроено', client], ['Владельцу парка', owner]];
   const match = (it: Item) => !q.trim() || (it[0] + ' ' + it[1]).toLowerCase().includes(q.trim().toLowerCase());
+  const noMatches=!!q.trim()&&!sections.some(([,items])=>items.some(match))&&(!me||!scenariosForRole(role,q).length);
   return (
     <main>
       <Back to="" label="Назад" />
@@ -129,6 +131,7 @@ export function Help() {
       {me && <a className="btn" href="#/learn">Пройти знакомство с TrakSOS · по шагам</a>}
       <div className="stack">
         <input className="field" type="search" aria-label="Поиск по справке и ситуациям" placeholder="Поиск по справке и ситуациям" value={q} onChange={(e) => setQ(e.target.value)} />
+        {noMatches&&<p role="status" className="note">В вопросах и ситуациях совпадений нет. Попробуйте другое слово; отдельные справочники доступны ниже.</p>}
         {!!q.trim()&&<button className="btn ghost small" type="button" onClick={()=>setQ('')}>Очистить поиск</button>}
       </div>
       {me && <details className="card"><summary><b>Комиссии, баллы и рефералы</b></summary><EconomicsGuide /></details>}

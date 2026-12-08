@@ -15,8 +15,10 @@ export function notificationDestination(n:Notice,roles:string[],mode:string):str
   if(safeId(d?.bookingId))return 'booking/'+d.bookingId;
   if(safeId(d?.requestId)&&(n.kind==='insurance'||/полис/i.test(n.title??'')))return 'insurance/request/'+d.requestId;
   if(n.kind==='verification'){
-    if(roles.includes('service')&&(n.title==='Сервис проверен'||mode==='service'||!roles.some(r=>r==='master'||r==='tow')))return 'base/me';
-    if(roles.some(r=>r==='master'||r==='tow'))return 'work/docs';
+    if(roles.includes('service')&&n.title==='Сервис проверен')return 'base/me';
+    if(roles.includes('service')&&!roles.some(r=>r==='master'||r==='tow'))return 'base/me';
+    if(roles.some(r=>r==='master'||r==='tow')&&(!roles.includes('service')||mode==='performer'))return 'work/docs';
+    if(roles.includes('service')&&mode==='service')return 'base/me';
     return null;
   }
   if(n.kind==='balance')return 'work';

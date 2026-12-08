@@ -20,7 +20,10 @@ const stubs={
   './api.ts':apiStub, '../api.ts':apiStub,
   './dict.ts':'export const BRANDS=[]; export const MODELS={}; export const YEARS=[];',
   './screens/offers.tsx':'export function reportApiError() {}',
-  './platformIntro.tsx':"export function learningRole(mode) { return mode==='performer'?'master':'owner'; }",
+  './platformIntro.tsx':"export function learningRole(mode) { return mode==='performer'?'master':'owner'; } export const courses={owner:{label:'Владелец',lessons:[]},master:{label:'Мастер',lessons:[]}};",
+  './client.tsx':"export function usePrices(){return {pricing:null};}",
+  './scenarioEncyclopedia.tsx':"export function ScenarioEncyclopedia(){return null;}",
+  './scenarioLibrary.ts':"export function scenariosForRole(){return [];}",
 };
 const bundle=await build({
   stdin:{
@@ -30,6 +33,7 @@ const bundle=await build({
       import {MeCtx} from './web/src/ui.tsx';
       import {EconomicsGuide,EconomicsPage} from './web/src/screens/economicsGuide.tsx';
       import {Invite} from './web/src/screens/invite.tsx';
+      import {Help} from './web/src/screens/help.tsx';
       window.__economicsMock={paths:[],pending:[],token:'bearer-A'};
       function TestApp(){
         const [mode,setMode]=useState('client');
@@ -37,6 +41,8 @@ const bundle=await build({
         const [invite,setInvite]=useState(false);
         const [guest,setGuest]=useState(false);
         const [financePage,setFinancePage]=useState(false);
+        const [help,setHelp]=useState(false);
+        window.__showHelp=()=>{window.__economicsMock.token='bearer-help';setGuest(false);setMode('client');setHelp(true);};
         window.__showGuestFinance=()=>{window.__economicsMock.token=null;setGuest(true);};
         window.__changeFinanceSession=(id,token)=>{window.__economicsMock.token=token;setIdentity(id);};
         window.__showInvite=()=>setInvite(true);
@@ -47,7 +53,7 @@ const bundle=await build({
         if(guest)return React.createElement(EconomicsGuide,{inOffer:true});
         return React.createElement(MeCtx.Provider,{
           value:{me,mode,reload:async()=>{},setMode}
-        },React.createElement(invite?Invite:financePage?EconomicsPage:EconomicsGuide));
+        },React.createElement(help?Help:invite?Invite:financePage?EconomicsPage:EconomicsGuide));
       }
       createRoot(document.getElementById('root')).render(React.createElement(TestApp));
     `,
@@ -179,6 +185,21 @@ try{
   await link.waitFor({state:'detached'});
   if(await page.getByRole('region',{name:/Финансовые условия/}).count())throw Error('Guest rendered private finances');
   if(await page.evaluate(()=>window.__economicsMock.pending.length)!==9)throw Error('Guest triggered private finance request');
+  // Search an actual Help screen: unrelated reference panels must not
+  // automatically expand, even while the economics response is arriving.
+  await page.evaluate(()=>window.__showHelp());
+  await page.getByRole('heading',{name:'Справка',exact:true}).waitFor();
+  await page.waitForFunction(()=>window.__economicsMock.pending.length===10);
+  const search=page.getByRole('searchbox',{name:'Поиск по справке и ситуациям'});
+  await search.fill('zzzz-no-help-match');
+  await page.getByRole('status').filter({hasText:'В вопросах и ситуациях совпадений нет'}).waitFor();
+  await page.evaluate(data=>window.__economicsMock.pending[9].resolve(data),clientGuide);
+  const refs=page.locator('details.card').filter({has:page.locator('summary').filter({hasText:/История приглашений и баллов|Сообщить о проблеме · техническая поддержка/})});
+  if(await refs.count()!==2||await refs.evaluateAll(nodes=>nodes.some(n=>n.open)))throw Error('Empty help search opened unrelated references');
+  const finance=page.locator('details.card').filter({has:page.locator('summary').filter({hasText:'Комиссии, баллы и рефералы'})});
+  if(await finance.count()!==1||await finance.evaluate(n=>n.open))throw Error('Empty help search opened finance guide');
+  await page.getByRole('button',{name:'Очистить поиск'}).click();
+  if(await search.inputValue()!=='')throw Error('Help clear search failed');
   if(errors.length)throw Error('Browser runtime errors: '+errors.join('; '));
   console.log('PASS: live EconomicsGuide/Invite private-read retry, late response and account isolation');
 }finally{await browser.close();}
