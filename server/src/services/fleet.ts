@@ -69,7 +69,7 @@ export class FleetService {
   async newQr(owner: AuthUser, vehicleId: string) {
     if (owner.owner_id || !owner.roles.includes('client') || owner.roles.includes('driver'))
       throw forbidden('Парком управляет только владелец автопарка');
-    await this.db.tx(async (q) => {
+    const revoked=await this.db.tx(async (q) => {
       // Same vehicle lock as qrJoin: a revoked QR cannot win a stale race.
       const vehicle = await q.one<{ id: string; driver_id: string | null }>(
         'select id, driver_id from vehicles where id=$1 and owner_id=$2 for update', [vehicleId, owner.id]);
@@ -82,7 +82,9 @@ export class FleetService {
           and not exists (select 1 from vehicles where driver_id=$1)`,
           [vehicle.driver_id, owner.id]);
       }
+      return vehicle.driver_id;
     });
+    this.notifier.live([owner.id,revoked],{type:'fleet'});
     return this.get(owner);
   }
 
@@ -153,6 +155,7 @@ export class FleetService {
       return { v, prev };
     });
     const { v, prev } = result;
+    this.notifier.live([user.id],{type:'fleet'});
     await this.notifier.notify([v.owner_id], { type: 'fleet' },
       { kind: 'normal', title: 'Новый водитель вошёл по QR', body: `${v.brand} ${v.plate ?? ''}`.trim() + (prev ? ' · прежний водитель потерял доступ' : ''), data: {} });
     if (prev) await this.notifier.notify([prev], { type: 'fleet' }, { kind: 'normal', title: 'Доступ к машине закрыт', body: `${v.brand} ${v.plate ?? ''}: вошёл новый водитель`, data: {} });

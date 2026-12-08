@@ -26,7 +26,7 @@ export interface PerformerInput {
 }
 
 export class ProfilesService {
-  constructor(private db: Db, private settings: SettingsService, private now: () => Date = () => new Date()) {}
+  constructor(private db: Db, private settings: SettingsService, private now: () => Date = () => new Date(), private fleetChanged?: (ids:(string|null)[])=>void) {}
 
   async me(user: AuthUser) {
     const u = await this.db.one(
@@ -433,8 +433,9 @@ export class ProfilesService {
           and not exists (select 1 from vehicles where driver_id=$1)`,
           [vehicle.driver_id, owner.id]);
       }
-      return nextDriver;
+      return { nextDriver, previousDriver:vehicle.driver_id };
     });
-    return { driverId: driver };
+    this.fleetChanged?.([owner.id,driver.nextDriver,driver.previousDriver]);
+    return { driverId: driver.nextDriver };
   }
 }

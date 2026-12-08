@@ -367,7 +367,7 @@ function App() {
   useEffect(() => onEvent((e) => {
     if (e.type === 'verification') { toast(e.decision === 'approved' ? 'Проверка пройдена — выходите на линию' : 'Проверка не пройдена'); reload(); }
     // Админ поменял цену, бонусы или баланс — профиль обновляется сам, без перезагрузки
-    if (e.type === 'pricing' || e.type === 'balance' || e.type === 'line_status' || e.type === 'performer_availability_changed' || e.type === 'rating_changed' || e.type === 'connection_restored') reload();
+    if (e.type === 'fleet' || e.type === 'pricing' || e.type === 'balance' || e.type === 'line_status' || e.type === 'performer_availability_changed' || e.type === 'rating_changed' || e.type === 'connection_restored') reload();
     if (e.type === 'order' && e.status === 'accepted' && modeRef.current !== 'performer' && !location.hash.startsWith('#/work')) toast('Исполнитель найден');
   }), [reload, toast]);
 
@@ -529,7 +529,7 @@ function App() {
     case 'offer': screen = <OfferPage audience={b ?? 'client'} />; break;
     case 'support': screen = b === 'new' ? <SupportNew /> : b ? <SupportThread id={b} /> : <SupportList />; break;
     case 'notifications': screen = <Notifications />; break;
-    default: screen = <main><div className="empty">Такой страницы нет</div></main>;
+    default: screen = <main className="stack"><h1>Такой страницы нет</h1><p>Адрес устарел или раздел недоступен.</p><a className="btn" href="#/">Вернуться в свой рабочий кабинет</a></main>;
   }
 
   return (
@@ -754,7 +754,8 @@ function Shell({ mode, selectedMode, me, children, reportOriginRef }: { mode: Mo
     ? (me?.owner_id||me?.roles.includes('driver')?'driver':'owner') : innerRole;
   const workspaceHref = mobileTabs[0]?.[0] || '/';
   const sectionPath = here.split('?')[0];
-  const innerSection = !!me && native.isApp &&
+  const knownRoute=!route[0]||new Set('login sos new order ecu-handoff orders garage profile mini-diagnostic menu invite r work base services booking platform-staff fleet-staff fleet inspections courier insurance help economics learn trakbot air techbase tech training practice pricing-lab rules shop privacy qr appeal reviews admin moderation offer support notifications'.split(' ')).has(route[0]);
+  const innerSection = knownRoute && !!me && native.isApp &&
     !['/',workspaceHref,'/menu'].includes(sectionPath);
   const scopedSectionNames: [string,string][] = [
     ...mobileTabs.map(([path,,name])=>[path,name] as [string,string]),
@@ -766,7 +767,7 @@ function Shell({ mode, selectedMode, me, children, reportOriginRef }: { mode: Mo
     || (sectionPath.startsWith('/order/') ? 'Карточка заявки' : 'Рабочий раздел');
   // This is browser-only secondary-route chrome; real role dashboards and
   // authenticated Android 618 desks keep their owner-approved appearance.
-  const approvedInnerRoute = !!me && !native.isApp && route.length > 0 &&
+  const approvedInnerRoute = knownRoute && !!me && !native.isApp && route.length > 0 &&
     !['/','/work','/base','/insurance','/inspections','/courier','/moderation','/admin'].includes(sectionPath) &&
     !['menu','as','trakbot','android-review','preview'].includes(route[0] ?? '') &&
     !(route[0] === 'admin' && route[1] === 'test-center');
@@ -836,7 +837,7 @@ function Shell({ mode, selectedMode, me, children, reportOriginRef }: { mode: Mo
             <a href="#/login" onClick={() => setMobileCatalogOpen(false)}>Поддержка</a>
           </nav>
         </details>}
-        {!isAuthEntry && <SiteQuickSearch authenticated={!!me} />}
+        {!isAuthEntry && <SiteQuickSearch authenticated={!!me} mode={mode} roles={me?.roles} accountId={me?.id} ownerId={me?.owner_id} />}
         <div className="row" style={{ flexWrap: 'nowrap' }}>
           {me && <SandboxModeBadge />}
           {!me && native.isPreviewBuild && <a href="#/android-review/client" className="and19-review-entry" style={{color:'#ffad70',fontSize:12}}>Посмотреть кабинеты APK</a>}
@@ -994,7 +995,7 @@ function Shell({ mode, selectedMode, me, children, reportOriginRef }: { mode: Mo
       )}
       {/* 618.png has no overlapping floating robot. The same approved talking-truck
           TrakBot remains in Android Menu > TrakBot and on the desktop. */}
-      {!native.isApp && !isAuthEntry && route[0] !== 'trakbot' && mode !== 'moderator' && !approvedDeskHasTrakBot && !approvedInnerRoute && <TrakBotDock authenticated={!!me} />}
+      {!native.isApp && !isAuthEntry && route[0] !== 'trakbot' && mode !== 'moderator' && knownRoute && !approvedDeskHasTrakBot && !approvedInnerRoute && <TrakBotDock authenticated={!!me} />}
       {me && <RoleTour page={route[0] ?? ''} />}
     </div>
   );
