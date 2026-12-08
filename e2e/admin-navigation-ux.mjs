@@ -67,6 +67,18 @@ try {
     if(await navigation.locator('.admin-nav-item').count()!==sections.length)
       throw Error(width+'px: missing navigation section(s)');
     const search = navigation.getByRole('searchbox',{name:'Поиск раздела администрации'});
+    // Work vocabulary must find the canonical section, not create new routes.
+    for (const [query,label] of [['  ОСАГО  ','Страхование и ТО'],['КАСКО','Страхование и ТО'],['техосмотр','Страхование и ТО'],['выдать   права','Регистрация и доступы'],['назначение ролей','Регистрация и доступы']]) {
+      await search.fill(query);
+      if(await navigation.locator('.admin-nav-item').count()!==1 || !await navigation.getByRole('button',{name:label,exact:true}).isVisible())
+        throw Error(width+'px: incorrect admin section alias '+query);
+    }
+    await search.fill('несуществующий раздел 123');
+    if(await navigation.locator('.admin-nav-item').count()!==0 || !await navigation.getByText('Ничего не найдено. Попробуйте другое слово.',{exact:true}).isVisible())
+      throw Error(width+'px: unknown query should show no results');
+    await search.fill('');
+    if(await navigation.locator('.admin-nav-item').count()!==sections.length)
+      throw Error(width+'px: clearing search must restore all sections');
     await search.fill('страхование');
     if(await navigation.locator('.admin-nav-item').count()!==1)
       throw Error(width+'px: section filtering does not work');
