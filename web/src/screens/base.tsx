@@ -978,6 +978,30 @@ function prefillOrder(service: string, place: { address?: string; destination?: 
   go(`new/${service}`);
 }
 
+// Public-map intent is not a reservation or permission. Recheck the
+// current opted-in feed on entry; the normal detail and booking endpoints
+// remain the authority for station data and actual availability.
+export function PublicMapStation({id}:{id:string}){
+  const {me}=useMe();
+  return <PublicMapStationPanel key={(me?.id??'guest')+':'+id} id={id}/>;
+}
+function PublicMapStationPanel({id}:{id:string}){
+  const available=useBaseLoad(async()=>{
+    const feed=await get('/api/public/partner-map');
+    if(feed?.source!=='verified_stationary_opt_in'||!Array.isArray(feed.points))
+      throw new Error('Не удалось проверить публикацию СТО');
+    return {visible:feed.points.some((p:any)=>p?.kind==='service'&&p.id===id)};
+  },[id]);
+  if(available.loading||available.error)return <main><Back to="services" label="Сервисы"/>
+    <StationLoading error={available.error} reload={available.reload}/></main>;
+  if(!available.data?.visible)return <main><Back to="services" label="Сервисы"/>
+    <div className="card stack" role="status"><b>Выбранная СТО больше не доступна на публичной карте</b>
+      <span className="note">Публикация или доступность могла измениться. Выберите другой сервис.</span>
+      <a className="btn ghost" href="#/services">К списку сервисов</a>
+      <button className="btn ghost small" type="button" onClick={available.reload}>Проверить ещё раз</button></div></main>;
+  return <CenterPage id={id}/>;
+}
+
 export function CenterPage({ id }: { id: string }) {
   const { me } = useMe();
   return <CenterPagePanel key={(me?.id ?? 'guest')+':'+id} id={id} />;
