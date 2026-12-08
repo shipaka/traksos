@@ -241,6 +241,22 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
     return ()=>{ob?.disconnect();window.removeEventListener('resize',update);};
   },[]);
   const tiles=useMemo(()=>tileSet(view,size.width,size.height),[view,size]);
+  const [tileFailure,setTileFailure]=useState<'none'|'partial'|'unavailable'>('none');
+  // Inspect only tiles intersecting the current viewport, not prefetch margins.
+  // The DOM belongs to the current view: events for removed images cannot
+  // leave a stale failure badge after zooming or moving to a different area.
+  function refreshTileFailure(){
+    const node=surface.current;
+    if(!node)return;
+    const visible=[...node.querySelectorAll<HTMLImageElement>('.tr-network-tiles img')]
+      .filter(img=>{
+        const left=Number.parseFloat(img.style.left),top=Number.parseFloat(img.style.top);
+        return left<node.clientWidth&&left+TILE>0&&top<node.clientHeight&&top+TILE>0;
+      });
+    const failed=visible.filter(img=>img.dataset.failed==='true').length;
+    setTileFailure(failed===0?'none':failed===visible.length?'unavailable':'partial');
+  }
+  useLayoutEffect(refreshTileFailure,[tiles]);
   const clusters=useMemo(()=>clusterPoints(points,view,size.width,size.height),[points,view,size]);
   function pan(px:number,py:number){
     setView(v=>{
@@ -303,8 +319,20 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
         }} tabIndex={0}>
         <div className="tr-network-tiles" aria-hidden="true">
           {tiles.map(t=><img key={t.key+':'+t.src} src={t.src} alt="" loading="lazy" draggable={false}
-            ref={img=>{if(img?.complete && img.naturalWidth>0)img.dataset.ready='true';}}
-            onLoad={event=>{event.currentTarget.dataset.ready='true';}}
+            ref={img=>{
+              if(img?.complete){
+                if(img.naturalWidth>0){img.dataset.ready='true';delete img.dataset.failed;}
+                else if(img.currentSrc){img.dataset.failed='true';delete img.dataset.ready;}
+              }
+            }}
+            onLoad={event=>{
+              event.currentTarget.dataset.ready='true';delete event.currentTarget.dataset.failed;
+              refreshTileFailure();
+            }}
+            onError={event=>{
+              event.currentTarget.dataset.failed='true';delete event.currentTarget.dataset.ready;
+              refreshTileFailure();
+            }}
             style={{left:t.left,top:t.top}}/>)}
         </div>
         <div className="tr-network-zoom" aria-label="Масштаб карты">
@@ -394,7 +422,13 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
           Пока нет СТО, разрешивших показывать проверенное местоположение на публичной карте.
           Мы расширяем партнёрскую сеть; декоративные точки за реальные не выдаём.
         </div>}
-        <div className="tr-network-attribution">Карта © OpenStreetMap contributors ·
+        <div className="tr-network-attribution">
+          {state==='ready'&&points.length>0&&tileFailure!=='none'&&
+            <div className="tr-network-tile-status" role="status">
+              {tileFailure==='unavailable'?'Подложка карты не загрузилась.':'Часть подложки карты не загрузилась.'}
+              {' Список СТО доступен.'}
+            </div>}
+          Карта © OpenStreetMap contributors ·
           <span>жёлтые точки: подтверждённые СТО, не текущий GPS мастеров</span></div>
       </div>
     </section>

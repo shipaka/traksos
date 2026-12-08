@@ -178,3 +178,10 @@
   .tr-network-partner-list{max-height:100%;padding:5px;gap:3px}
   .tr-network-list-search{gap:0}
 }
+
+/* A failed external basemap is not a failed verified partner feed. Keep the
+   message separate from the feed retry, and do not cover the list control. */
+.tr-network-tile-status{
+  flex:0 0 100%;font-size:12px;line-height:1.35;color:#ffe0b0;font-weight:750;
+}
+.tr-network-tiles img[data-failed="true"]{visibility:hidden}

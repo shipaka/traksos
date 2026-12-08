@@ -434,9 +434,10 @@ try {
       check(await trigger.evaluate(el=>document.activeElement===el),'Mobile map trigger did not regain focus');
       check(await trigger.getAttribute('aria-expanded')==='false','Closing map did not reset expanded state');
       check(page.url()===originalMapUrl,'Closing map changed the guest route');
-      tilesUnavailable=false;
       await trigger.tap();
-      await dialog.locator('.tr-network-tiles img:visible').first().waitFor();
+      const tileStatus=dialog.locator('.tr-network-tile-status');
+      await tileStatus.getByText('Подложка карты не загрузилась. Список СТО доступен.',{exact:true}).waitFor();
+      check(await dialog.locator('.tr-network-tiles img:visible').count()===0,'Failed basemap displayed broken tiles');
       const directory=dialog.getByRole('button',{name:'Показать партнёров (2)',exact:true});
       await directory.tap();
       const list=dialog.getByRole('group',{name:'Список подтверждённых СТО'});
@@ -448,9 +449,14 @@ try {
       await list.getByText('Найдено: 1',{exact:true}).waitFor();
       await page.keyboard.press('Escape');
       await list.waitFor({state:'detached'});
-      check(await directory.evaluate(el=>document.activeElement===el),'Partner list Escape did not restore focus');
+      await page.waitForFunction(()=>document.activeElement?.classList.contains('tr-network-list-trigger'));
       await directory.tap();
+      // Selecting a western point changes the tile URLs. A recovered provider
+      // must clear the old view's failure without losing verified partner data.
+      tilesUnavailable=false;
       await list.getByRole('button',{name:'Западная тестовая СТО',exact:true}).tap();
+      await dialog.locator('.tr-network-tiles img:visible').first().waitFor();
+      await tileStatus.waitFor({state:'detached'});
       await dialog.getByRole('group',{name:'Список подтверждённых СТО'}).waitFor({state:'detached'});
       await dialog.getByText('Западная тестовая СТО',{exact:true}).waitFor();
       const west=dialog.getByRole('button',{name:'СТО Западная тестовая СТО',exact:true});
