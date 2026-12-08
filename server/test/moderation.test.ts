@@ -33,10 +33,17 @@ test('спор по сумме попадает в очередь; решени�
   ok(await t.api('POST', '/api/support', { topic: 'Не согласен с суммой', text: 'Прошу разобраться', orderId }, client.token));
   const q = ok(await t.api('GET', '/api/mod/cases', undefined, admin.token));
   assert.equal(q.counts.dispute, 1, 'повторный сигнал — в тот же случай');
+  const paged=ok(await t.api('GET','/api/mod/cases?kind=dispute&page=1',undefined,admin.token));
+  assert.equal(paged.total,1);
+  assert.equal(paged.hasMore,false);
+  assert.equal(paged.urgent,1);
+  assert.equal((await t.api('GET','/api/mod/cases?page=0',undefined,admin.token)).status,400);
+  assert.equal((await t.api('GET','/api/mod/cases?page=1',undefined,client.token)).status,403);
   const id = q.items[0].id;
   const c = ok(await t.api('GET', `/api/mod/cases/${id}`, undefined, admin.token));
   assert.equal(c.order.number > 0, true);
   assert.ok(c.chat.some((m: any) => m.body.includes('не согласен')), 'материалы: чат заявки');
+  assert.equal(c.chatTotal,c.chat.length);
   assert.match(c.text, /Прошу разобраться/);
   assert.equal((await t.api('GET', '/api/mod/cases', undefined, client.token)).status, 403);
   ok(await t.api('POST', `/api/mod/cases/${id}/enter-chat`, {}, admin.token));

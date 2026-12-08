@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useMe } from '../ui.tsx';
 import { get, post, fmtTime, rub } from '../api.ts';
 import { SERVICES, STATUS } from '../dict.ts';
+import {moderationDecisionLabel,moderationStatusLabel} from './moderationLabels.ts';
 import '../adminCaseCenter.css';
 
 type FocusCard = { kind:'order'|'vehicle'|'booking'|'person'; id:string }; 
@@ -558,8 +559,8 @@ export function AdminCaseCenter() {
             <h4>Модерация и редакции</h4>
             {!detail.moderation?.length?<p className="note">Связанных случаев модерации нет. Административные действия смотри во вкладке «Журнал».</p>
               :detail.moderation.map((m:any)=><article className="case-detail-stage" key={m.id}>
-                <div className="case-detail-between"><a className="case-inspect-text-link" href={'#/admin/case/'+m.id}>Случай №{m.number} · {m.title} ↗</a><span>{m.status}</span></div>
-                <small>Открыт: {date(m.created_at)} · Решение: {m.decision||'ожидается'}</small>
+                <div className="case-detail-between"><a className="case-inspect-text-link" href={'#/admin/case/'+m.id}>Случай №{m.number} · {m.title} ↗</a><span>{moderationStatusLabel(m.status)}</span></div>
+                <small>Открыт: {date(m.created_at)} · Решение: {moderationDecisionLabel(m.kind,m.decision)}</small>
                 {m.decision_note&&<p>{m.decision_note}</p>}
               </article>)}
             <a className="case-detail-link" href="#/admin/section/queue">Перейти в очередь модерации</a>

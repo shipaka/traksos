@@ -81,6 +81,12 @@ export class SupportService {
       (ids,notice)=>this.notifier.deliverStored(ids,{type:'support',ticketId:notice.data.ticketId},notice));
   }
 
+  async orderContext(user:AuthUser,id:string){
+    const order=await this.orders.mustSee(user,id);
+    if(!this.orders.actorOf(user,order))throw forbidden('Позвать поддержку могут участники заявки');
+    return {id:order.id,number:order.number};
+  }
+
   async open(user: AuthUser, p: { topic: string; text: string; orderId?: string; ledgerEntryId?: number; deliveryId?: string }) {
     const text = p.text.trim();
     if (text.length < 3) throw bad('empty', 'Опишите, что случилось');

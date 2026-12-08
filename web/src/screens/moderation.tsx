@@ -3,29 +3,38 @@ import { useState } from 'react';
 import { get, post, rub, fmtTime } from '../api.ts';
 import { SERVICES } from '../dict.ts';
 import { useLoad, useAction, useMe, go, Loading, Back } from '../ui.tsx';
+import {usePrivateRead} from './privateRead20261124.ts';
 
 const KINDS: [string, string][] = [['dispute', 'Споры'], ['appeal', 'Обжалования'], ['review', 'Отзывы и отметки']];
 const PRI: Record<number, [string, string]> = { 1: ['Срочно', 'bad'], 2: ['Обычно', 'warn'], 3: ['Не горит', ''] };
 
 export function ModQueue({initialKind='dispute'}:{initialKind?:'dispute'|'log'}={}) {
+  const {me}=useMe();
   const [kind, setKind] = useState<string>(initialKind);
+  const [page,setPage]=useState(1);
   const log = kind === 'log';
-  const q = useLoad(() => get(`/api/mod/cases?${log ? 'status=resolved' : `kind=${kind}`}`), [kind], (e) => e.type === 'mod_case');
+  const select=(next:string)=>{setKind(next);setPage(1);};
+  const q = usePrivateRead<any>(() => get(`/api/mod/cases?${log ? 'status=resolved' : `kind=${kind}`}&page=${page}`), (me?.id??'guest')+':'+kind+':'+page, (e) => e.type === 'mod_case');
   const counts = q.data?.counts ?? {};
-  const total = Object.values(counts as Record<string, number>).reduce((a, b) => a + b, 0);
-  const urgent = log ? null : (q.data?.items ?? []).filter((c: any) => c.priority === 1).length;
+  const total = q.data?.total ?? null;
+  const urgent = log ? null : q.data?.urgent ?? null;
   return (
     <div className="stack">
       <div className="grid2">
-        <div className="card tile"><span className="label">В очереди</span><span className="tile-value">{total}</span></div>
+        <div className="card tile"><span className="label">{log?'Всего решений':'В очереди'}</span><span className="tile-value">{total??'—'}</span></div>
         <div className="card tile"><span className="label">Срочно</span><span className="tile-value" style={{ color: urgent ? 'var(--bad)' : undefined }}>{urgent ?? '—'}</span><span className="note">в этой вкладке</span></div>
       </div>
       <span className="note">Срочные — сверху. Проверка исполнителей и подозрительное — в соседних разделах кабинета.</span>
       <div className="scroll-x" role="group" aria-label="Типы обращений">
-        {KINDS.map(([k, n]) => <button type="button" key={k} className="chip" aria-pressed={kind === k} onClick={() => setKind(k)}>{n}{counts[k] ? ` · ${counts[k]}` : ''}</button>)}
-        <button type="button" className="chip" aria-pressed={log} onClick={() => setKind('log')}>Журнал решений</button>
+        {KINDS.map(([k, n]) => <button type="button" key={k} className="chip" aria-pressed={kind === k} onClick={() => select(k)}>{n}{counts[k] ? ` · ${counts[k]}` : ''}</button>)}
+        <button type="button" className="chip" aria-pressed={log} onClick={() => select('log')}>Журнал решений</button>
       </div>
-      {!q.data ? <Loading error={q.error} /> : !q.data.items.length ? <div className="empty">{log ? 'Решений пока нет' : 'Очередь пуста'}</div> : (
+      {q.data&&<div className="between">
+        <span className="note">Страница {page} · показано {q.data.items.length} из {total??'—'}</span>
+        <div className="row"><button type="button" className="btn ghost small" disabled={page<=1} onClick={()=>setPage(p=>Math.max(1,p-1))}>Предыдущая</button>
+        <button type="button" className="btn ghost small" disabled={!q.data.hasMore||page>=1000000} onClick={()=>setPage(p=>p+1)}>Следующая</button></div>
+      </div>}
+      {!q.data ? <div className="stack"><Loading error={q.error}/>{q.error&&<button type="button" className="btn ghost small" onClick={()=>void q.reload()}>Повторить загрузку очереди</button>}</div> : !q.data.items.length ? <div className="empty">{log ? 'Решений пока нет' : 'Очередь пуста'}</div> : (
         <div className="rows">
           {q.data.items.map((c: any) => (
             <a key={c.id} href={`#/admin/case/${c.id}`} className="list-item">
@@ -48,8 +57,9 @@ export function ModCase({ id }: { id: string }) {
   const c = useLoad(() => get(`/api/mod/cases/${id}`), [id]);
   const { busy, run } = useAction();
   const [note, setNote] = useState('');
-  const d = c.data;
-  if (!d) return <main><Back to={backTo} label="Очередь" /><Loading error={c.error} /></main>;
+  const d = c.error?null:c.data;
+  if (!d) return <main><Back to={backTo} label="Очередь" /><Loading error={c.error} />
+    {c.error&&<button type="button" className="btn ghost small" onClick={()=>void c.reload()}>Повторить загрузку случая</button>}</main>;
   const act = async (path: string, body: any, okText: string) => { const r = await run(() => post(`/api/mod/cases/${id}/${path}`, body), okText); if (r) c.setData(r); return r; };
   return (
     <main>
@@ -77,7 +87,8 @@ export function ModCase({ id }: { id: string }) {
           </dl>
           {d.chat.length > 0 && (
             <details>
-              <summary className="note">Чат заявки · {d.chat.length} сообщ.</summary>
+              <summary className="note">Чат заявки · {d.chat.length} из {d.chatTotal??d.chat.length} сообщ.</summary>
+              {d.chatTotal>d.chat.length&&<p className="note">Показаны первые {d.chat.length} сообщений. Для остальной переписки используйте «Войти в чат заявки» — действие фиксируется в журнале.</p>}
               <div className="stack" style={{ gap: 4, marginTop: 8 }}>
                 {d.chat.map((m: any, i: number) => <span key={i} className="note"><b>{m.sender ?? 'TrakSOS'}</b> · {fmtTime(m.created_at)}: {m.body}</span>)}
               </div>
@@ -90,7 +101,10 @@ export function ModCase({ id }: { id: string }) {
         <div className="card">
           <span className="label">Ремонт в сервисе</span>
           <b>«{d.booking.center}» · счёт №{d.booking.number}</b>
+          <span className="note">Статус: {({new:'Новая',clarify:'Уточнение',expected:'Ожидается',arrived:'Прибыла',diagnostics:'Диагностика',in_work:'В работе',waiting_part:'Ожидает запчасть',agreeing:'Согласование',ready:'Готова',invoiced:'Выставлен счёт',disputed:'Спор',closed:'Закрыта',cancelled:'Отменена'} as Record<string,string>)[d.booking.status]??'Уточняется'}</span>
+          {d.booking.need&&<p>{d.booking.need}</p>}
           <span className="note">Работы: {(d.booking.works ?? []).join(', ') || '—'} · {rub(d.booking.amount)}{d.booking.discount ? ` · скидка ${rub(d.booking.discount)}` : ''}</span>
+          {d.booking.id&&<a className="btn ghost small" href={'#/booking/'+encodeURIComponent(d.booking.id)}>Открыть связанную запись СТО</a>}
         </div>
       )}
       {d.review && (

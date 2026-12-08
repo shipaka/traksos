@@ -51,9 +51,13 @@ export function SupportNew() {
 
 function SupportNewSession({ orderId,deliveryId,origin }: { orderId?: string;deliveryId?: string;origin:DiagnosticOrigin|null }) {
   const alive = useSupportSessionAlive();
+  const [general,setGeneral]=useState(false);
+  const effectiveOrderId=general?undefined:orderId;
+  const order=useLoad(()=>effectiveOrderId?get<{id:string;number:number}>('/api/support/order-context/'+encodeURIComponent(effectiveOrderId)):Promise.resolve(null),[effectiveOrderId]);
+  const confirmedOrder=!!effectiveOrderId&&!order.error&&order.data?.id===effectiveOrderId;
   const topics = useLoad(() => get('/api/support/topics'), []);
-  const capability = useLoad(() => orderId||deliveryId ? Promise.resolve({enabled:false}) :
-    get<{enabled:boolean}>('/api/support/technical-capability'), [orderId,deliveryId]);
+  const capability = useLoad(() => effectiveOrderId||deliveryId ? Promise.resolve({enabled:false}) :
+    get<{enabled:boolean}>('/api/support/technical-capability'), [effectiveOrderId,deliveryId]);
   const delivery=useLoad(()=>deliveryId?get<{id:string;orderNumber:number}>('/api/courier/jobs/'+encodeURIComponent(deliveryId)):Promise.resolve(null),[deliveryId]);
   const confirmedDelivery=!!deliveryId&&!delivery.error&&delivery.data?.id===deliveryId&&Number.isSafeInteger(delivery.data?.orderNumber)&&Number(delivery.data?.orderNumber)>0;
   const sessionToken = useRef(getToken());
@@ -67,12 +71,19 @@ function SupportNewSession({ orderId,deliveryId,origin }: { orderId?: string;del
   const sendingRef = useRef(false);
   const [topic, setTopic] = useState(deliveryId?'Проблема с доставкой':origin?'Не работает приложение':'');
   const [text, setText] = useState('');
-  const technical = !orderId && !deliveryId && topic==='Не работает приложение';
+  const technical = !effectiveOrderId && !deliveryId && topic==='Не работает приложение';
   const capabilityKnown = capability.data?.enabled===true || capability.data?.enabled===false;
   return (
     <main>
-      {deliveryId?<a className="note" href={'#/courier/jobs/'+encodeURIComponent(deliveryId)}>← Вернуться к доставке</a>:<Back to={orderId ? `order/${orderId}` : 'support'} />}
-      <h1>{orderId ? 'Позвать поддержку' : 'Написать в поддержку'}</h1>
+      {deliveryId?<a className="note" href={'#/courier/jobs/'+encodeURIComponent(deliveryId)}>← Вернуться к доставке</a>:(effectiveOrderId&&!confirmedOrder?<a className="note" href="#/support">← Мои обращения</a>:<Back to={effectiveOrderId ? `order/${effectiveOrderId}` : 'support'} />)}
+      <h1>{effectiveOrderId ? 'Позвать поддержку' : 'Написать в поддержку'}</h1>
+      {effectiveOrderId&&(confirmedOrder?<p className="note">Обращение по заявке №{order.data!.number}</p>:
+        <div className="stack" role={order.error?'alert':'status'}>
+          <span>{order.error?'Не удалось подтвердить доступ к заявке. Отправка с этой привязкой недоступна.':'Проверяем доступ к заявке…'}</span>
+          {order.error&&<button type="button" className="btn ghost small" onClick={()=>void order.reload()}>Повторить проверку заявки</button>}
+          <button type="button" className="btn ghost small" disabled={busy||uncertain} onClick={()=>setGeneral(true)}>Продолжить без привязки к заявке</button>
+        </div>)}
+      {general&&<p className="note">Общее обращение без привязки к заявке. Введённый текст сохранён; отправьте его сами.</p>}
       {deliveryId&&(confirmedDelivery?<p className="note">Обращение по доставке №{delivery.data!.orderNumber}</p>:
         <div className="stack" role={delivery.error||delivery.data?'alert':'status'}>
           <span>{delivery.error||delivery.data?'Не удалось подтвердить доступ к доставке. Отправка недоступна.':'Проверяем доставку…'}</span>
@@ -92,8 +103,8 @@ function SupportNewSession({ orderId,deliveryId,origin }: { orderId?: string;del
       </div>}
       {uncertain && <p className="note" role="alert">Ответ не подтверждён. Повторите отправку этого обращения. Не создавайте новое, пока не проверите список обращений.</p>}
       {localError && <p className="note" role="alert">{localError}</p>}
-      <button type="button" className="btn" disabled={busy || (!!deliveryId&&!confirmedDelivery) || !topics.data?.includes(topic) || text.trim().length < 3 || (technical&&!capabilityKnown&&!uncertain)} onClick={async () => {
-        if (sendingRef.current || (deliveryId&&!confirmedDelivery) || !sessionToken.current || getToken()!==sessionToken.current) return;
+      <button type="button" className="btn" disabled={busy || (!!effectiveOrderId&&!confirmedOrder) || (!!deliveryId&&!confirmedDelivery) || !topics.data?.includes(topic) || text.trim().length < 3 || (technical&&!capabilityKnown&&!uncertain)} onClick={async () => {
+        if (sendingRef.current || (effectiveOrderId&&!confirmedOrder) || (deliveryId&&!confirmedDelivery) || !sessionToken.current || getToken()!==sessionToken.current) return;
         sendingRef.current = true;
         setLocalError('');
         try {
@@ -109,7 +120,7 @@ function SupportNewSession({ orderId,deliveryId,origin }: { orderId?: string;del
           const payload=pending.current;
           const r = await run(() => useRetry && payload
             ? post('/api/support/technical-report',payload)
-            : post('/api/support',{topic,text:text.trim(),...(orderId ? {orderId} : {}),...(deliveryId ? {deliveryId} : {})}), 'Обращение зарегистрировано');
+            : post('/api/support',{topic,text:text.trim(),...(effectiveOrderId ? {orderId:effectiveOrderId} : {}),...(deliveryId ? {deliveryId} : {})}), 'Обращение зарегистрировано');
           if (!alive.current || getToken()!==sessionToken.current) return;
           if(r && typeof r.id==='string' && /^[0-9a-f-]{36}$/.test(r.id)){
             pending.current=null;

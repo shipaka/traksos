@@ -190,10 +190,17 @@ export function CourierDelivery({id}:{id:string}){
   return <CourierDeliveryForJob key={(me?.id??'guest')+':'+id} id={id}/>;
 }
 function CourierDeliveryForJob({id}:{id:string}){
-  const d=useLoad<CourierJob>(()=>get('/api/courier/jobs/'+encodeURIComponent(id)),[id],e=>e.type==='shop');
+  const d=useLoad<CourierJob|{unavailable:true}>(async()=>{
+    try{return await get<CourierJob>('/api/courier/jobs/'+encodeURIComponent(id));}
+    catch(error){const status=(error as {status?:number})?.status;
+      if(status===404||status===403)return {unavailable:true};
+      throw error;
+    }
+  },[id],e=>e.type==='shop');
   const {busy,run}=useAction();
   const [code,setCode]=useState('');
-  const job=d.error?null:d.data;
+  const unavailable=!d.error&&!!d.data&&'unavailable' in d.data;
+  const job=d.error||!d.data||'unavailable' in d.data?null:d.data;
   const next=job&&NEXT[job.status];
   const nav=job&&CURRENT.has(job.status)&&directions(job.deliveryAddress);
   const advance=async(status:CourierStatus)=>{
@@ -205,7 +212,8 @@ function CourierDeliveryForJob({id}:{id:string}){
   return <main className="courier-android courier-detail" aria-label="Карточка курьерской доставки">
     <a className="courier-back" href="#/courier/jobs">← К моим доставкам</a>
     {!job?<section className="courier-trip" role={d.error?'alert':'status'}>
-      <b>{d.error?'Не удалось обновить назначенную доставку':'Загружаем назначенную доставку…'}</b>
+      <b>{unavailable?'Доставка больше недоступна':d.error?'Не удалось обновить назначенную доставку':'Загружаем назначенную доставку…'}</b>
+      {unavailable&&<a className="courier-primary" href="#/courier/jobs">Открыть мои доставки</a>}
       {d.error&&<button className="courier-primary" type="button"
         onClick={()=>{void d.reload();}}>Повторить загрузку</button>}
     </section>:<>
