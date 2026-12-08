@@ -13,6 +13,7 @@ const api=`
    }));
  }
  export async function api(method,path){
+   if(method==='GET'&&path==='/api/public/shop-availability')return {enabled:false};
    if(method==='GET')return get(path);
    throw Error('No real write in UI regression: '+method+' '+path);
  }
@@ -104,6 +105,7 @@ const b=await build({
  outdir:'./e2e/.tmp-client-account-switch',
  plugins:[{name:'stub-external-and-preserve-private-read',setup(b){
    b.onResolve({filter:/./},a=>{
+     if(a.path==='./api.ts'&&a.importer.endsWith('/web/src/shopAvailability.ts'))return {path:'../api.ts',namespace:'client-stub'};
      if(Object.hasOwn(stubs,a.path))return {path:a.path,namespace:'client-stub'};
    });
    b.onLoad({filter:/./,namespace:'client-stub'},a=>({resolveDir:process.cwd(),
