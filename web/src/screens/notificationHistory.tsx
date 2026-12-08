@@ -24,6 +24,8 @@ function NotificationPage({before,pageNumber,older,newer,newest}:{
   const revision=useRef(0);
   const readLock=useRef(false);
   const loadingRef=useRef(true);
+  const pendingRead=useRef(false);
+  const refreshQueued=useRef(false);
   const navigationLock=useRef(false);
   const [data,setData]=useState<NoticePage|null>(null);
   const [loading,setLoading]=useState(true);
@@ -31,8 +33,12 @@ function NotificationPage({before,pageNumber,older,newer,newest}:{
   const [readError,setReadError]=useState('');
   const [markingAll,setMarkingAll]=useState(false);
   const [openingId,setOpeningId]=useState<number|null>(null);
-  const reload=async()=>{
+  const reload=async(eventRefresh=false):Promise<void>=>{
     if(!alive.current)return;
+    // Business-event bursts need one trailing read, not a series of
+    // superseded requests. Explicit retry/write refresh remains a fence.
+    if(eventRefresh&&pendingRead.current){refreshQueued.current=true;return;}
+    refreshQueued.current=false;pendingRead.current=true;
     const request=++revision.current;
     loadingRef.current=true;setLoading(true);setError(null);
     try{
@@ -43,7 +49,10 @@ function NotificationPage({before,pageNumber,older,newer,newest}:{
       if(!alive.current||request!==revision.current)return;
       setData(null);setError(e instanceof Error?e.message:String(e));
     }finally{
-      if(alive.current&&request===revision.current){loadingRef.current=false;setLoading(false);}
+      if(alive.current&&request===revision.current){
+        pendingRead.current=false;loadingRef.current=false;setLoading(false);
+        if(refreshQueued.current)void reload(true);
+      }
     }
   };
   useEffect(()=>{
@@ -56,14 +65,14 @@ function NotificationPage({before,pageNumber,older,newer,newest}:{
       if(timer!==undefined)return;
       timer=window.setTimeout(()=>{
         timer=undefined;
-        void reload();
+        void reload(true);
       },250);
     };
     const off=onEvent(schedule);
     window.addEventListener('online',schedule);
     window.addEventListener('focus',schedule);
     return ()=>{
-      alive.current=false;revision.current++;off();
+      alive.current=false;revision.current++;pendingRead.current=false;refreshQueued.current=false;off();
       if(timer!==undefined)window.clearTimeout(timer);
       window.removeEventListener('online',schedule);
       window.removeEventListener('focus',schedule);
@@ -124,7 +133,8 @@ function NotificationPage({before,pageNumber,older,newer,newest}:{
         onClick={()=>void markAll()}>Прочитать все</button>
     </div>
     {readError&&<p className="err" role="alert">{readError}</p>}
-    {loading||error||!data?<div className="stack">
+    {loading&&data&&!error&&<p className="note" role="status">Обновляем уведомления…</p>}
+    {error||!data?<div className="stack">
       <Loading error={error}/>
       {error&&<button type="button" className="btn ghost small" onClick={()=>void reload()}>Повторить загрузку уведомлений</button>}
     </div>:!data.items.length?<div className="empty">Пока ничего</div>:<div className="rows">
