@@ -52,7 +52,10 @@ export function ModQueue({initialKind='dispute'}:{initialKind?:'dispute'|'log'}=
 }
 
 export function ModCase({ id }: { id: string }) {
-  const { mode } = useMe();
+  const { mode,me } = useMe();
+  return <ModCaseForAccount key={(me?.id??'guest')+':'+id} id={id} mode={mode}/>;
+}
+function ModCaseForAccount({id,mode}:{id:string;mode:string}){
   const backTo = mode === 'moderator' ? 'moderation/cases' : 'admin';
   const c = useLoad(() => get(`/api/mod/cases/${id}`), [id]);
   const { busy, run } = useAction();
