@@ -1,0 +1,1985 @@
+{
+  "schema": 1,
+  "cards": [
+    {
+      "package": "iveco-eurocargo-edc7-sw33-r3.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "EDC7",
+      "variant": "EUROCARGO TECTOR / MR14 2002-05-31 / SW 3.3_1 BLINK",
+      "code": "1.1",
+      "expectedDescription": "Скорость автомобиля",
+      "sourceUrl": "https://www.todomecanica.com/component/k2/download/9952_854c44be5988f5f7671227f452886e6c.html#page=38",
+      "titleRu": "Скорость автомобиля",
+      "titleEn": "Vehicle speed",
+      "editorial": {
+        "sourceLocator": "MR14 pp.38–40; blink only; verify installed ECU/software",
+        "ru": {
+          "scope": "Iveco EuroCargo Tector, MR14 от 31.05.2002, EDC7 SW 3.3_1. Только мигающий код; не считать его кодом UDS, SPN или показанием Autocom. Проверить установленный блок.",
+          "meaning": "В таблице MR14 этот мигающий код относится к позиции «Скорость автомобиля». Вид электрического или механического отказа отдельно не установлен.",
+          "location": null,
+          "checks": "Сопоставить показание скорости в доступных блоках и на панели; проверить источник сигнала по схеме выбранной комплектации.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco EuroCargo Tector, MR14 dated 2002-05-31, EDC7 SW 3.3_1. Blink code only; no UDS, SPN or Autocom equivalence. Confirm installed ECU.",
+          "meaning": "MR14 blink-code table identifies Vehicle speed. The specific electrical or mechanical failure mode is not established by this entry.",
+          "location": null,
+          "checks": "Compare available controller and cluster speed readings; identify the signal source using the exact configuration diagram.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-eurocargo-edc7-sw33-r3.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "EDC7",
+      "variant": "EUROCARGO TECTOR / MR14 2002-05-31 / SW 3.3_1 BLINK",
+      "code": "1.2",
+      "expectedDescription": "Переключатель Econo Power",
+      "sourceUrl": "https://www.todomecanica.com/component/k2/download/9952_854c44be5988f5f7671227f452886e6c.html#page=38",
+      "titleRu": "Переключатель Econo Power",
+      "titleEn": "Econo Power switch",
+      "editorial": {
+        "sourceLocator": "MR14 pp.38–40; blink only; verify installed ECU/software",
+        "ru": {
+          "scope": "Iveco EuroCargo Tector, MR14 от 31.05.2002, EDC7 SW 3.3_1. Только мигающий код; не считать его кодом UDS, SPN или показанием Autocom. Проверить установленный блок.",
+          "meaning": "В таблице MR14 этот мигающий код относится к позиции «Переключатель Econo Power». Вид электрического или механического отказа отдельно не установлен.",
+          "location": null,
+          "checks": "На неподвижной машине сравнить состояние органа управления в диагностических параметрах при штатном воздействии. Проверить разъём по схеме, не перемыкать входы.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco EuroCargo Tector, MR14 dated 2002-05-31, EDC7 SW 3.3_1. Blink code only; no UDS, SPN or Autocom equivalence. Confirm installed ECU.",
+          "meaning": "MR14 blink-code table identifies Econo Power switch. The specific electrical or mechanical failure mode is not established by this entry.",
+          "location": null,
+          "checks": "With the vehicle stationary, compare the control state in diagnostic data during normal operation. Inspect connectors using the diagram; do not bridge inputs.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-eurocargo-edc7-sw33-r3.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "EDC7",
+      "variant": "EUROCARGO TECTOR / MR14 2002-05-31 / SW 3.3_1 BLINK",
+      "code": "1.3",
+      "expectedDescription": "Кнопки круиз-контроля",
+      "sourceUrl": "https://www.todomecanica.com/component/k2/download/9952_854c44be5988f5f7671227f452886e6c.html#page=38",
+      "titleRu": "Кнопки круиз-контроля",
+      "titleEn": "Cruise control buttons",
+      "editorial": {
+        "sourceLocator": "MR14 pp.38–40; blink only; verify installed ECU/software",
+        "ru": {
+          "scope": "Iveco EuroCargo Tector, MR14 от 31.05.2002, EDC7 SW 3.3_1. Только мигающий код; не считать его кодом UDS, SPN или показанием Autocom. Проверить установленный блок.",
+          "meaning": "В таблице MR14 этот мигающий код относится к позиции «Кнопки круиз-контроля». Вид электрического или механического отказа отдельно не установлен.",
+          "location": null,
+          "checks": "На неподвижной машине сравнить состояние органа управления в диагностических параметрах при штатном воздействии. Проверить разъём по схеме, не перемыкать входы.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco EuroCargo Tector, MR14 dated 2002-05-31, EDC7 SW 3.3_1. Blink code only; no UDS, SPN or Autocom equivalence. Confirm installed ECU.",
+          "meaning": "MR14 blink-code table identifies Cruise control buttons. The specific electrical or mechanical failure mode is not established by this entry.",
+          "location": null,
+          "checks": "With the vehicle stationary, compare the control state in diagnostic data during normal operation. Inspect connectors using the diagram; do not bridge inputs.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-eurocargo-edc7-sw33-r3.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "EDC7",
+      "variant": "EUROCARGO TECTOR / MR14 2002-05-31 / SW 3.3_1 BLINK",
+      "code": "1.4",
+      "expectedDescription": "Педаль акселератора",
+      "sourceUrl": "https://www.todomecanica.com/component/k2/download/9952_854c44be5988f5f7671227f452886e6c.html#page=38",
+      "titleRu": "Педаль акселератора",
+      "titleEn": "Accelerator pedal",
+      "editorial": {
+        "sourceLocator": "MR14 pp.38–40; blink only; verify installed ECU/software",
+        "ru": {
+          "scope": "Iveco EuroCargo Tector, MR14 от 31.05.2002, EDC7 SW 3.3_1. Только мигающий код; не считать его кодом UDS, SPN или показанием Autocom. Проверить установленный блок.",
+          "meaning": "В таблице MR14 этот мигающий код относится к позиции «Педаль акселератора». Вид электрического или механического отказа отдельно не установлен.",
+          "location": null,
+          "checks": "На неподвижной машине проверить согласованность параметров педали и её переключателей; не обходить блокировки тормоза или сцепления.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco EuroCargo Tector, MR14 dated 2002-05-31, EDC7 SW 3.3_1. Blink code only; no UDS, SPN or Autocom equivalence. Confirm installed ECU.",
+          "meaning": "MR14 blink-code table identifies Accelerator pedal. The specific electrical or mechanical failure mode is not established by this entry.",
+          "location": null,
+          "checks": "With vehicle stationary, check pedal and switch plausibility; do not bypass brake or clutch interlocks.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-eurocargo-edc7-sw33-r3.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "EDC7",
+      "variant": "EUROCARGO TECTOR / MR14 2002-05-31 / SW 3.3_1 BLINK",
+      "code": "1.5",
+      "expectedDescription": "Датчик педали сцепления",
+      "sourceUrl": "https://www.todomecanica.com/component/k2/download/9952_854c44be5988f5f7671227f452886e6c.html#page=38",
+      "titleRu": "Датчик педали сцепления",
+      "titleEn": "Clutch pedal sensor",
+      "editorial": {
+        "sourceLocator": "MR14 pp.38–40; blink only; verify installed ECU/software",
+        "ru": {
+          "scope": "Iveco EuroCargo Tector, MR14 от 31.05.2002, EDC7 SW 3.3_1. Только мигающий код; не считать его кодом UDS, SPN или показанием Autocom. Проверить установленный блок.",
+          "meaning": "В таблице MR14 этот мигающий код относится к позиции «Датчик педали сцепления». Вид электрического или механического отказа отдельно не установлен.",
+          "location": null,
+          "checks": "На неподвижной машине проверить согласованность параметров педали и её переключателей; не обходить блокировки тормоза или сцепления.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco EuroCargo Tector, MR14 dated 2002-05-31, EDC7 SW 3.3_1. Blink code only; no UDS, SPN or Autocom equivalence. Confirm installed ECU.",
+          "meaning": "MR14 blink-code table identifies Clutch pedal sensor. The specific electrical or mechanical failure mode is not established by this entry.",
+          "location": null,
+          "checks": "With vehicle stationary, check pedal and switch plausibility; do not bypass brake or clutch interlocks.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-eurocargo-edc7-sw33-r3.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "EDC7",
+      "variant": "EUROCARGO TECTOR / MR14 2002-05-31 / SW 3.3_1 BLINK",
+      "code": "1.6",
+      "expectedDescription": "Несогласованные сигналы тормозной педали",
+      "sourceUrl": "https://www.todomecanica.com/component/k2/download/9952_854c44be5988f5f7671227f452886e6c.html#page=38",
+      "titleRu": "Несогласованные сигналы тормозной педали",
+      "titleEn": "Inconsistent brake pedal signals",
+      "editorial": {
+        "sourceLocator": "MR14 pp.38–40; blink only; verify installed ECU/software",
+        "ru": {
+          "scope": "Iveco EuroCargo Tector, MR14 от 31.05.2002, EDC7 SW 3.3_1. Только мигающий код; не считать его кодом UDS, SPN или показанием Autocom. Проверить установленный блок.",
+          "meaning": "В таблице MR14 этот мигающий код относится к позиции «Несогласованные сигналы тормозной педали». Вид электрического или механического отказа отдельно не установлен.",
+          "location": null,
+          "checks": "На неподвижной машине проверить согласованность параметров педали и её переключателей; не обходить блокировки тормоза или сцепления.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco EuroCargo Tector, MR14 dated 2002-05-31, EDC7 SW 3.3_1. Blink code only; no UDS, SPN or Autocom equivalence. Confirm installed ECU.",
+          "meaning": "MR14 blink-code table identifies Inconsistent brake pedal signals. The specific electrical or mechanical failure mode is not established by this entry.",
+          "location": null,
+          "checks": "With vehicle stationary, check pedal and switch plausibility; do not bypass brake or clutch interlocks.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-eurocargo-edc7-sw33-r3.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "EDC7",
+      "variant": "EUROCARGO TECTOR / MR14 2002-05-31 / SW 3.3_1 BLINK",
+      "code": "1.7",
+      "expectedDescription": "Несогласованность тормоза и акселератора",
+      "sourceUrl": "https://www.todomecanica.com/component/k2/download/9952_854c44be5988f5f7671227f452886e6c.html#page=38",
+      "titleRu": "Несогласованность тормоза и акселератора",
+      "titleEn": "Brake and accelerator signal inconsistency",
+      "editorial": {
+        "sourceLocator": "MR14 pp.38–40; blink only; verify installed ECU/software",
+        "ru": {
+          "scope": "Iveco EuroCargo Tector, MR14 от 31.05.2002, EDC7 SW 3.3_1. Только мигающий код; не считать его кодом UDS, SPN или показанием Autocom. Проверить установленный блок.",
+          "meaning": "В таблице MR14 этот мигающий код относится к позиции «Несогласованность тормоза и акселератора». Вид электрического или механического отказа отдельно не установлен.",
+          "location": null,
+          "checks": "На неподвижной машине проверить согласованность параметров педали и её переключателей; не обходить блокировки тормоза или сцепления.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco EuroCargo Tector, MR14 dated 2002-05-31, EDC7 SW 3.3_1. Blink code only; no UDS, SPN or Autocom equivalence. Confirm installed ECU.",
+          "meaning": "MR14 blink-code table identifies Brake and accelerator signal inconsistency. The specific electrical or mechanical failure mode is not established by this entry.",
+          "location": null,
+          "checks": "With vehicle stationary, check pedal and switch plausibility; do not bypass brake or clutch interlocks.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-eurocargo-edc7-sw33-r3.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "EDC7",
+      "variant": "EUROCARGO TECTOR / MR14 2002-05-31 / SW 3.3_1 BLINK",
+      "code": "1.8",
+      "expectedDescription": "Контрольная лампа EDC7 на панели",
+      "sourceUrl": "https://www.todomecanica.com/component/k2/download/9952_854c44be5988f5f7671227f452886e6c.html#page=38",
+      "titleRu": "Контрольная лампа EDC7 на панели",
+      "titleEn": "EDC7 instrument warning lamp",
+      "editorial": {
+        "sourceLocator": "MR14 pp.38–40; blink only; verify installed ECU/software",
+        "ru": {
+          "scope": "Iveco EuroCargo Tector, MR14 от 31.05.2002, EDC7 SW 3.3_1. Только мигающий код; не считать его кодом UDS, SPN или показанием Autocom. Проверить установленный блок.",
+          "meaning": "В таблице MR14 этот мигающий код относится к позиции «Контрольная лампа EDC7 на панели». Вид электрического или механического отказа отдельно не установлен.",
+          "location": null,
+          "checks": "Сверить статус предупреждения в ЭБУ и индикацию панели; проверить связанные коды и цепь по точной схеме. Не отключать предупреждение.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco EuroCargo Tector, MR14 dated 2002-05-31, EDC7 SW 3.3_1. Blink code only; no UDS, SPN or Autocom equivalence. Confirm installed ECU.",
+          "meaning": "MR14 blink-code table identifies EDC7 instrument warning lamp. The specific electrical or mechanical failure mode is not established by this entry.",
+          "location": null,
+          "checks": "Compare ECU warning status with cluster indication; check related codes and exact circuit. Do not disable the warning.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-eurocargo-edc7-sw33-r3.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "EDC7",
+      "variant": "EUROCARGO TECTOR / MR14 2002-05-31 / SW 3.3_1 BLINK",
+      "code": "1.9",
+      "expectedDescription": "Селектор режима моторного тормоза",
+      "sourceUrl": "https://www.todomecanica.com/component/k2/download/9952_854c44be5988f5f7671227f452886e6c.html#page=38",
+      "titleRu": "Селектор режима моторного тормоза",
+      "titleEn": "Engine brake mode selector",
+      "editorial": {
+        "sourceLocator": "MR14 pp.38–40; blink only; verify installed ECU/software",
+        "ru": {
+          "scope": "Iveco EuroCargo Tector, MR14 от 31.05.2002, EDC7 SW 3.3_1. Только мигающий код; не считать его кодом UDS, SPN или показанием Autocom. Проверить установленный блок.",
+          "meaning": "В таблице MR14 этот мигающий код относится к позиции «Селектор режима моторного тормоза». Вид электрического или механического отказа отдельно не установлен.",
+          "location": null,
+          "checks": "На неподвижной машине сравнить состояние органа управления в диагностических параметрах при штатном воздействии. Проверить разъём по схеме, не перемыкать входы.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco EuroCargo Tector, MR14 dated 2002-05-31, EDC7 SW 3.3_1. Blink code only; no UDS, SPN or Autocom equivalence. Confirm installed ECU.",
+          "meaning": "MR14 blink-code table identifies Engine brake mode selector. The specific electrical or mechanical failure mode is not established by this entry.",
+          "location": null,
+          "checks": "With the vehicle stationary, compare the control state in diagnostic data during normal operation. Inspect connectors using the diagram; do not bridge inputs.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-eurocargo-edc7-sw33-r3.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "EDC7",
+      "variant": "EUROCARGO TECTOR / MR14 2002-05-31 / SW 3.3_1 BLINK",
+      "code": "2.1",
+      "expectedDescription": "Температура охлаждающей жидкости",
+      "sourceUrl": "https://www.todomecanica.com/component/k2/download/9952_854c44be5988f5f7671227f452886e6c.html#page=38",
+      "titleRu": "Температура охлаждающей жидкости",
+      "titleEn": "Coolant temperature",
+      "editorial": {
+        "sourceLocator": "MR14 pp.38–40; blink only; verify installed ECU/software",
+        "ru": {
+          "scope": "Iveco EuroCargo Tector, MR14 от 31.05.2002, EDC7 SW 3.3_1. Только мигающий код; не считать его кодом UDS, SPN или показанием Autocom. Проверить установленный блок.",
+          "meaning": "В таблице MR14 этот мигающий код относится к позиции «Температура охлаждающей жидкости». Вид электрического или механического отказа отдельно не установлен.",
+          "location": null,
+          "checks": "На холодном двигателе сравнить показание с окружающей средой и соседними температурами; проверить цепь по схеме.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco EuroCargo Tector, MR14 dated 2002-05-31, EDC7 SW 3.3_1. Blink code only; no UDS, SPN or Autocom equivalence. Confirm installed ECU.",
+          "meaning": "MR14 blink-code table identifies Coolant temperature. The specific electrical or mechanical failure mode is not established by this entry.",
+          "location": null,
+          "checks": "With engine cold, compare reading with ambient and related temperatures; inspect the circuit using the diagram.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-eurocargo-edc7-sw33-r3.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "EDC7",
+      "variant": "EUROCARGO TECTOR / MR14 2002-05-31 / SW 3.3_1 BLINK",
+      "code": "2.2",
+      "expectedDescription": "Температура наддувочного воздуха",
+      "sourceUrl": "https://www.todomecanica.com/component/k2/download/9952_854c44be5988f5f7671227f452886e6c.html#page=38",
+      "titleRu": "Температура наддувочного воздуха",
+      "titleEn": "Charge air temperature",
+      "editorial": {
+        "sourceLocator": "MR14 pp.38–40; blink only; verify installed ECU/software",
+        "ru": {
+          "scope": "Iveco EuroCargo Tector, MR14 от 31.05.2002, EDC7 SW 3.3_1. Только мигающий код; не считать его кодом UDS, SPN или показанием Autocom. Проверить установленный блок.",
+          "meaning": "В таблице MR14 этот мигающий код относится к позиции «Температура наддувочного воздуха». Вид электрического или механического отказа отдельно не установлен.",
+          "location": null,
+          "checks": "На холодном двигателе сравнить показание с окружающей средой и соседними температурами; проверить цепь по схеме.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco EuroCargo Tector, MR14 dated 2002-05-31, EDC7 SW 3.3_1. Blink code only; no UDS, SPN or Autocom equivalence. Confirm installed ECU.",
+          "meaning": "MR14 blink-code table identifies Charge air temperature. The specific electrical or mechanical failure mode is not established by this entry.",
+          "location": null,
+          "checks": "With engine cold, compare reading with ambient and related temperatures; inspect the circuit using the diagram.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-eurocargo-edc7-sw33-r3.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "EDC7",
+      "variant": "EUROCARGO TECTOR / MR14 2002-05-31 / SW 3.3_1 BLINK",
+      "code": "2.3",
+      "expectedDescription": "Температура топлива",
+      "sourceUrl": "https://www.todomecanica.com/component/k2/download/9952_854c44be5988f5f7671227f452886e6c.html#page=38",
+      "titleRu": "Температура топлива",
+      "titleEn": "Fuel temperature",
+      "editorial": {
+        "sourceLocator": "MR14 pp.38–40; blink only; verify installed ECU/software",
+        "ru": {
+          "scope": "Iveco EuroCargo Tector, MR14 от 31.05.2002, EDC7 SW 3.3_1. Только мигающий код; не считать его кодом UDS, SPN или показанием Autocom. Проверить установленный блок.",
+          "meaning": "В таблице MR14 этот мигающий код относится к позиции «Температура топлива». Вид электрического или механического отказа отдельно не установлен.",
+          "location": null,
+          "checks": "На холодном двигателе сравнить показание с окружающей средой и соседними температурами; проверить цепь по схеме.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco EuroCargo Tector, MR14 dated 2002-05-31, EDC7 SW 3.3_1. Blink code only; no UDS, SPN or Autocom equivalence. Confirm installed ECU.",
+          "meaning": "MR14 blink-code table identifies Fuel temperature. The specific electrical or mechanical failure mode is not established by this entry.",
+          "location": null,
+          "checks": "With engine cold, compare reading with ambient and related temperatures; inspect the circuit using the diagram.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-eurocargo-edc7-sw33-r3.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "EDC7",
+      "variant": "EUROCARGO TECTOR / MR14 2002-05-31 / SW 3.3_1 BLINK",
+      "code": "2.4",
+      "expectedDescription": "Давление наддува",
+      "sourceUrl": "https://www.todomecanica.com/component/k2/download/9952_854c44be5988f5f7671227f452886e6c.html#page=38",
+      "titleRu": "Давление наддува",
+      "titleEn": "Boost pressure",
+      "editorial": {
+        "sourceLocator": "MR14 pp.38–40; blink only; verify installed ECU/software",
+        "ru": {
+          "scope": "Iveco EuroCargo Tector, MR14 от 31.05.2002, EDC7 SW 3.3_1. Только мигающий код; не считать его кодом UDS, SPN или показанием Autocom. Проверить установленный блок.",
+          "meaning": "В таблице MR14 этот мигающий код относится к позиции «Давление наддува». Вид электрического или механического отказа отдельно не установлен.",
+          "location": null,
+          "checks": "Сравнить показания давления с условиями работы и связанными параметрами; проверить разъём и герметичность впуска по руководству.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco EuroCargo Tector, MR14 dated 2002-05-31, EDC7 SW 3.3_1. Blink code only; no UDS, SPN or Autocom equivalence. Confirm installed ECU.",
+          "meaning": "MR14 blink-code table identifies Boost pressure. The specific electrical or mechanical failure mode is not established by this entry.",
+          "location": null,
+          "checks": "Compare pressure reading with operating conditions and related parameters; inspect connector and intake sealing using the manual.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-eurocargo-edc7-sw33-r3.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "EDC7",
+      "variant": "EUROCARGO TECTOR / MR14 2002-05-31 / SW 3.3_1 BLINK",
+      "code": "2.5",
+      "expectedDescription": "Атмосферное давление",
+      "sourceUrl": "https://www.todomecanica.com/component/k2/download/9952_854c44be5988f5f7671227f452886e6c.html#page=38",
+      "titleRu": "Атмосферное давление",
+      "titleEn": "Atmospheric pressure",
+      "editorial": {
+        "sourceLocator": "MR14 pp.38–40; blink only; verify installed ECU/software",
+        "ru": {
+          "scope": "Iveco EuroCargo Tector, MR14 от 31.05.2002, EDC7 SW 3.3_1. Только мигающий код; не считать его кодом UDS, SPN или показанием Autocom. Проверить установленный блок.",
+          "meaning": "В таблице MR14 этот мигающий код относится к позиции «Атмосферное давление». Вид электрического или механического отказа отдельно не установлен.",
+          "location": null,
+          "checks": "Сравнить показания давления с условиями работы и связанными параметрами; проверить разъём и герметичность впуска по руководству.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco EuroCargo Tector, MR14 dated 2002-05-31, EDC7 SW 3.3_1. Blink code only; no UDS, SPN or Autocom equivalence. Confirm installed ECU.",
+          "meaning": "MR14 blink-code table identifies Atmospheric pressure. The specific electrical or mechanical failure mode is not established by this entry.",
+          "location": null,
+          "checks": "Compare pressure reading with operating conditions and related parameters; inspect connector and intake sealing using the manual.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-eurocargo-edc7-sw33-r3.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "EDC7",
+      "variant": "EUROCARGO TECTOR / MR14 2002-05-31 / SW 3.3_1 BLINK",
+      "code": "2.6",
+      "expectedDescription": "Давление масла",
+      "sourceUrl": "https://www.todomecanica.com/component/k2/download/9952_854c44be5988f5f7671227f452886e6c.html#page=38",
+      "titleRu": "Давление масла",
+      "titleEn": "Oil pressure",
+      "editorial": {
+        "sourceLocator": "MR14 pp.38–40; blink only; verify installed ECU/software",
+        "ru": {
+          "scope": "Iveco EuroCargo Tector, MR14 от 31.05.2002, EDC7 SW 3.3_1. Только мигающий код; не считать его кодом UDS, SPN или показанием Autocom. Проверить установленный блок.",
+          "meaning": "В таблице MR14 этот мигающий код относится к позиции «Давление масла». Вид электрического или механического отказа отдельно не установлен.",
+          "location": null,
+          "checks": "При предупреждении о давлении масла безопасно остановить двигатель; фактическое давление подтверждать штатным способом до вывода о датчике.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco EuroCargo Tector, MR14 dated 2002-05-31, EDC7 SW 3.3_1. Blink code only; no UDS, SPN or Autocom equivalence. Confirm installed ECU.",
+          "meaning": "MR14 blink-code table identifies Oil pressure. The specific electrical or mechanical failure mode is not established by this entry.",
+          "location": null,
+          "checks": "If oil pressure warning is present, stop the engine safely; verify actual pressure using the prescribed method before diagnosing the sensor.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-eurocargo-edc7-sw33-r3.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "EDC7",
+      "variant": "EUROCARGO TECTOR / MR14 2002-05-31 / SW 3.3_1 BLINK",
+      "code": "2.7",
+      "expectedDescription": "Температура масла",
+      "sourceUrl": "https://www.todomecanica.com/component/k2/download/9952_854c44be5988f5f7671227f452886e6c.html#page=38",
+      "titleRu": "Температура масла",
+      "titleEn": "Oil temperature",
+      "editorial": {
+        "sourceLocator": "MR14 pp.38–40; blink only; verify installed ECU/software",
+        "ru": {
+          "scope": "Iveco EuroCargo Tector, MR14 от 31.05.2002, EDC7 SW 3.3_1. Только мигающий код; не считать его кодом UDS, SPN или показанием Autocom. Проверить установленный блок.",
+          "meaning": "В таблице MR14 этот мигающий код относится к позиции «Температура масла». Вид электрического или механического отказа отдельно не установлен.",
+          "location": null,
+          "checks": "На холодном двигателе сравнить показание с окружающей средой и соседними температурами; проверить цепь по схеме.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco EuroCargo Tector, MR14 dated 2002-05-31, EDC7 SW 3.3_1. Blink code only; no UDS, SPN or Autocom equivalence. Confirm installed ECU.",
+          "meaning": "MR14 blink-code table identifies Oil temperature. The specific electrical or mechanical failure mode is not established by this entry.",
+          "location": null,
+          "checks": "With engine cold, compare reading with ambient and related temperatures; inspect the circuit using the diagram.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-eurocargo-edc7-sw33-r3.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "EDC7",
+      "variant": "EUROCARGO TECTOR / MR14 2002-05-31 / SW 3.3_1 BLINK",
+      "code": "2.8",
+      "expectedDescription": "Реле подогрева топливного фильтра",
+      "sourceUrl": "https://www.todomecanica.com/component/k2/download/9952_854c44be5988f5f7671227f452886e6c.html#page=38",
+      "titleRu": "Реле подогрева топливного фильтра",
+      "titleEn": "Fuel filter heater relay",
+      "editorial": {
+        "sourceLocator": "MR14 pp.38–40; blink only; verify installed ECU/software",
+        "ru": {
+          "scope": "Iveco EuroCargo Tector, MR14 от 31.05.2002, EDC7 SW 3.3_1. Только мигающий код; не считать его кодом UDS, SPN или показанием Autocom. Проверить установленный блок.",
+          "meaning": "В таблице MR14 этот мигающий код относится к позиции «Реле подогрева топливного фильтра». Вид электрического или механического отказа отдельно не установлен.",
+          "location": null,
+          "checks": "Сверить команду и состояние реле по точной схеме, проверить питание, предохранитель и соединения на обесточенной машине; не перемыкать защитные цепи.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco EuroCargo Tector, MR14 dated 2002-05-31, EDC7 SW 3.3_1. Blink code only; no UDS, SPN or Autocom equivalence. Confirm installed ECU.",
+          "meaning": "MR14 blink-code table identifies Fuel filter heater relay. The specific electrical or mechanical failure mode is not established by this entry.",
+          "location": null,
+          "checks": "Compare relay command and state using the exact diagram; inspect supply, fuse and connections on a de-energized vehicle; do not bypass protective circuits.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-eurocargo-edc7-sw33-r3.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "EDC7",
+      "variant": "EUROCARGO TECTOR / MR14 2002-05-31 / SW 3.3_1 BLINK",
+      "code": "2.9",
+      "expectedDescription": "Реле нагревателя холодного пуска",
+      "sourceUrl": "https://www.todomecanica.com/component/k2/download/9952_854c44be5988f5f7671227f452886e6c.html#page=38",
+      "titleRu": "Реле нагревателя холодного пуска",
+      "titleEn": "Cold-start heater relay",
+      "editorial": {
+        "sourceLocator": "MR14 pp.38–40; blink only; verify installed ECU/software",
+        "ru": {
+          "scope": "Iveco EuroCargo Tector, MR14 от 31.05.2002, EDC7 SW 3.3_1. Только мигающий код; не считать его кодом UDS, SPN или показанием Autocom. Проверить установленный блок.",
+          "meaning": "В таблице MR14 этот мигающий код относится к позиции «Реле нагревателя холодного пуска». Вид электрического или механического отказа отдельно не установлен.",
+          "location": null,
+          "checks": "Сверить команду и состояние реле по точной схеме, проверить питание, предохранитель и соединения на обесточенной машине; не перемыкать защитные цепи.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco EuroCargo Tector, MR14 dated 2002-05-31, EDC7 SW 3.3_1. Blink code only; no UDS, SPN or Autocom equivalence. Confirm installed ECU.",
+          "meaning": "MR14 blink-code table identifies Cold-start heater relay. The specific electrical or mechanical failure mode is not established by this entry.",
+          "location": null,
+          "checks": "Compare relay command and state using the exact diagram; inspect supply, fuse and connections on a de-energized vehicle; do not bypass protective circuits.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-eurocargo-edc7-sw33-r3.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "EDC7",
+      "variant": "EUROCARGO TECTOR / MR14 2002-05-31 / SW 3.3_1 BLINK",
+      "code": "3.1",
+      "expectedDescription": "Баланс цилиндра 1",
+      "sourceUrl": "https://www.todomecanica.com/component/k2/download/9952_854c44be5988f5f7671227f452886e6c.html#page=38",
+      "titleRu": "Баланс цилиндра 1",
+      "titleEn": "Cylinder 1 balance",
+      "editorial": {
+        "sourceLocator": "MR14 pp.38–40; blink only; verify installed ECU/software",
+        "ru": {
+          "scope": "Iveco EuroCargo Tector, MR14 от 31.05.2002, EDC7 SW 3.3_1. Только мигающий код; не считать его кодом UDS, SPN или показанием Autocom. Проверить установленный блок.",
+          "meaning": "В таблице MR14 этот мигающий код относится к позиции «Баланс цилиндра 1». Вид электрического или механического отказа отдельно не установлен.",
+          "location": null,
+          "checks": "Подтвердить номер цилиндра и сохранить доступные параметры баланса; проверять механическое состояние и топливную систему по заводской процедуре, без вывода о форсунке по одному коду.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco EuroCargo Tector, MR14 dated 2002-05-31, EDC7 SW 3.3_1. Blink code only; no UDS, SPN or Autocom equivalence. Confirm installed ECU.",
+          "meaning": "MR14 blink-code table identifies Cylinder 1 balance. The specific electrical or mechanical failure mode is not established by this entry.",
+          "location": null,
+          "checks": "Confirm cylinder number and save available balance data; assess mechanical and fuel system condition using the manufacturer procedure without diagnosing the injector from the code alone.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-eurocargo-edc7-sw33-r3.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "EDC7",
+      "variant": "EUROCARGO TECTOR / MR14 2002-05-31 / SW 3.3_1 BLINK",
+      "code": "3.2",
+      "expectedDescription": "Баланс цилиндра 2",
+      "sourceUrl": "https://www.todomecanica.com/component/k2/download/9952_854c44be5988f5f7671227f452886e6c.html#page=38",
+      "titleRu": "Баланс цилиндра 2",
+      "titleEn": "Cylinder 2 balance",
+      "editorial": {
+        "sourceLocator": "MR14 pp.38–40; blink only; verify installed ECU/software",
+        "ru": {
+          "scope": "Iveco EuroCargo Tector, MR14 от 31.05.2002, EDC7 SW 3.3_1. Только мигающий код; не считать его кодом UDS, SPN или показанием Autocom. Проверить установленный блок.",
+          "meaning": "В таблице MR14 этот мигающий код относится к позиции «Баланс цилиндра 2». Вид электрического или механического отказа отдельно не установлен.",
+          "location": null,
+          "checks": "Подтвердить номер цилиндра и сохранить доступные параметры баланса; проверять механическое состояние и топливную систему по заводской процедуре, без вывода о форсунке по одному коду.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco EuroCargo Tector, MR14 dated 2002-05-31, EDC7 SW 3.3_1. Blink code only; no UDS, SPN or Autocom equivalence. Confirm installed ECU.",
+          "meaning": "MR14 blink-code table identifies Cylinder 2 balance. The specific electrical or mechanical failure mode is not established by this entry.",
+          "location": null,
+          "checks": "Confirm cylinder number and save available balance data; assess mechanical and fuel system condition using the manufacturer procedure without diagnosing the injector from the code alone.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-eurocargo-edc7-sw33-r3.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "EDC7",
+      "variant": "EUROCARGO TECTOR / MR14 2002-05-31 / SW 3.3_1 BLINK",
+      "code": "3.3",
+      "expectedDescription": "Баланс цилиндра 3",
+      "sourceUrl": "https://www.todomecanica.com/component/k2/download/9952_854c44be5988f5f7671227f452886e6c.html#page=38",
+      "titleRu": "Баланс цилиндра 3",
+      "titleEn": "Cylinder 3 balance",
+      "editorial": {
+        "sourceLocator": "MR14 pp.38–40; blink only; verify installed ECU/software",
+        "ru": {
+          "scope": "Iveco EuroCargo Tector, MR14 от 31.05.2002, EDC7 SW 3.3_1. Только мигающий код; не считать его кодом UDS, SPN или показанием Autocom. Проверить установленный блок.",
+          "meaning": "В таблице MR14 этот мигающий код относится к позиции «Баланс цилиндра 3». Вид электрического или механического отказа отдельно не установлен.",
+          "location": null,
+          "checks": "Подтвердить номер цилиндра и сохранить доступные параметры баланса; проверять механическое состояние и топливную систему по заводской процедуре, без вывода о форсунке по одному коду.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco EuroCargo Tector, MR14 dated 2002-05-31, EDC7 SW 3.3_1. Blink code only; no UDS, SPN or Autocom equivalence. Confirm installed ECU.",
+          "meaning": "MR14 blink-code table identifies Cylinder 3 balance. The specific electrical or mechanical failure mode is not established by this entry.",
+          "location": null,
+          "checks": "Confirm cylinder number and save available balance data; assess mechanical and fuel system condition using the manufacturer procedure without diagnosing the injector from the code alone.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-eurocargo-edc7-sw33-r3.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "EDC7",
+      "variant": "EUROCARGO TECTOR / MR14 2002-05-31 / SW 3.3_1 BLINK",
+      "code": "3.4",
+      "expectedDescription": "Баланс цилиндра 4",
+      "sourceUrl": "https://www.todomecanica.com/component/k2/download/9952_854c44be5988f5f7671227f452886e6c.html#page=38",
+      "titleRu": "Баланс цилиндра 4",
+      "titleEn": "Cylinder 4 balance",
+      "editorial": {
+        "sourceLocator": "MR14 pp.38–40; blink only; verify installed ECU/software",
+        "ru": {
+          "scope": "Iveco EuroCargo Tector, MR14 от 31.05.2002, EDC7 SW 3.3_1. Только мигающий код; не считать его кодом UDS, SPN или показанием Autocom. Проверить установленный блок.",
+          "meaning": "В таблице MR14 этот мигающий код относится к позиции «Баланс цилиндра 4». Вид электрического или механического отказа отдельно не установлен.",
+          "location": null,
+          "checks": "Подтвердить номер цилиндра и сохранить доступные параметры баланса; проверять механическое состояние и топливную систему по заводской процедуре, без вывода о форсунке по одному коду.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco EuroCargo Tector, MR14 dated 2002-05-31, EDC7 SW 3.3_1. Blink code only; no UDS, SPN or Autocom equivalence. Confirm installed ECU.",
+          "meaning": "MR14 blink-code table identifies Cylinder 4 balance. The specific electrical or mechanical failure mode is not established by this entry.",
+          "location": null,
+          "checks": "Confirm cylinder number and save available balance data; assess mechanical and fuel system condition using the manufacturer procedure without diagnosing the injector from the code alone.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-eurocargo-edc7-sw33-r3.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "EDC7",
+      "variant": "EUROCARGO TECTOR / MR14 2002-05-31 / SW 3.3_1 BLINK",
+      "code": "3.5",
+      "expectedDescription": "Баланс цилиндра 5",
+      "sourceUrl": "https://www.todomecanica.com/component/k2/download/9952_854c44be5988f5f7671227f452886e6c.html#page=38",
+      "titleRu": "Баланс цилиндра 5",
+      "titleEn": "Cylinder 5 balance",
+      "editorial": {
+        "sourceLocator": "MR14 pp.38–40; blink only; verify installed ECU/software",
+        "ru": {
+          "scope": "Iveco EuroCargo Tector, MR14 от 31.05.2002, EDC7 SW 3.3_1. Только мигающий код; не считать его кодом UDS, SPN или показанием Autocom. Проверить установленный блок.",
+          "meaning": "В таблице MR14 этот мигающий код относится к позиции «Баланс цилиндра 5». Вид электрического или механического отказа отдельно не установлен.",
+          "location": null,
+          "checks": "Подтвердить номер цилиндра и сохранить доступные параметры баланса; проверять механическое состояние и топливную систему по заводской процедуре, без вывода о форсунке по одному коду.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco EuroCargo Tector, MR14 dated 2002-05-31, EDC7 SW 3.3_1. Blink code only; no UDS, SPN or Autocom equivalence. Confirm installed ECU.",
+          "meaning": "MR14 blink-code table identifies Cylinder 5 balance. The specific electrical or mechanical failure mode is not established by this entry.",
+          "location": null,
+          "checks": "Confirm cylinder number and save available balance data; assess mechanical and fuel system condition using the manufacturer procedure without diagnosing the injector from the code alone.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-eurocargo-edc7-sw33-r3.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "EDC7",
+      "variant": "EUROCARGO TECTOR / MR14 2002-05-31 / SW 3.3_1 BLINK",
+      "code": "3.6",
+      "expectedDescription": "Баланс цилиндра 6",
+      "sourceUrl": "https://www.todomecanica.com/component/k2/download/9952_854c44be5988f5f7671227f452886e6c.html#page=38",
+      "titleRu": "Баланс цилиндра 6",
+      "titleEn": "Cylinder 6 balance",
+      "editorial": {
+        "sourceLocator": "MR14 pp.38–40; blink only; verify installed ECU/software",
+        "ru": {
+          "scope": "Iveco EuroCargo Tector, MR14 от 31.05.2002, EDC7 SW 3.3_1. Только мигающий код; не считать его кодом UDS, SPN или показанием Autocom. Проверить установленный блок.",
+          "meaning": "В таблице MR14 этот мигающий код относится к позиции «Баланс цилиндра 6». Вид электрического или механического отказа отдельно не установлен.",
+          "location": null,
+          "checks": "Подтвердить номер цилиндра и сохранить доступные параметры баланса; проверять механическое состояние и топливную систему по заводской процедуре, без вывода о форсунке по одному коду.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco EuroCargo Tector, MR14 dated 2002-05-31, EDC7 SW 3.3_1. Blink code only; no UDS, SPN or Autocom equivalence. Confirm installed ECU.",
+          "meaning": "MR14 blink-code table identifies Cylinder 6 balance. The specific electrical or mechanical failure mode is not established by this entry.",
+          "location": null,
+          "checks": "Confirm cylinder number and save available balance data; assess mechanical and fuel system condition using the manufacturer procedure without diagnosing the injector from the code alone.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-eurocargo-edc7-sw33-r3.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "EDC7",
+      "variant": "EUROCARGO TECTOR / MR14 2002-05-31 / SW 3.3_1 BLINK",
+      "code": "3.7",
+      "expectedDescription": "Напряжение аккумуляторов",
+      "sourceUrl": "https://www.todomecanica.com/component/k2/download/9952_854c44be5988f5f7671227f452886e6c.html#page=38",
+      "titleRu": "Напряжение аккумуляторов",
+      "titleEn": "Battery voltage",
+      "editorial": {
+        "sourceLocator": "MR14 pp.38–40; blink only; verify installed ECU/software",
+        "ru": {
+          "scope": "Iveco EuroCargo Tector, MR14 от 31.05.2002, EDC7 SW 3.3_1. Только мигающий код; не считать его кодом UDS, SPN или показанием Autocom. Проверить установленный блок.",
+          "meaning": "В таблице MR14 этот мигающий код относится к позиции «Напряжение аккумуляторов». Вид электрического или механического отказа отдельно не установлен.",
+          "location": null,
+          "checks": "Сопоставить напряжение питания при выключенном зажигании и пуске; проверить АКБ, зарядку, соединения и массу согласно схеме.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco EuroCargo Tector, MR14 dated 2002-05-31, EDC7 SW 3.3_1. Blink code only; no UDS, SPN or Autocom equivalence. Confirm installed ECU.",
+          "meaning": "MR14 blink-code table identifies Battery voltage. The specific electrical or mechanical failure mode is not established by this entry.",
+          "location": null,
+          "checks": "Compare supply voltage with ignition off and during starting; check batteries, charging, connections and ground using the diagram.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-eurocargo-edc7-sw33-r3.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "EDC7",
+      "variant": "EUROCARGO TECTOR / MR14 2002-05-31 / SW 3.3_1 BLINK",
+      "code": "3.8",
+      "expectedDescription": "Лампа системы холодного пуска",
+      "sourceUrl": "https://www.todomecanica.com/component/k2/download/9952_854c44be5988f5f7671227f452886e6c.html#page=38",
+      "titleRu": "Лампа системы холодного пуска",
+      "titleEn": "Cold-start system lamp",
+      "editorial": {
+        "sourceLocator": "MR14 pp.38–40; blink only; verify installed ECU/software",
+        "ru": {
+          "scope": "Iveco EuroCargo Tector, MR14 от 31.05.2002, EDC7 SW 3.3_1. Только мигающий код; не считать его кодом UDS, SPN или показанием Autocom. Проверить установленный блок.",
+          "meaning": "В таблице MR14 этот мигающий код относится к позиции «Лампа системы холодного пуска». Вид электрического или механического отказа отдельно не установлен.",
+          "location": null,
+          "checks": "Сверить статус предупреждения в ЭБУ и индикацию панели; проверить связанные коды и цепь по точной схеме. Не отключать предупреждение.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco EuroCargo Tector, MR14 dated 2002-05-31, EDC7 SW 3.3_1. Blink code only; no UDS, SPN or Autocom equivalence. Confirm installed ECU.",
+          "meaning": "MR14 blink-code table identifies Cold-start system lamp. The specific electrical or mechanical failure mode is not established by this entry.",
+          "location": null,
+          "checks": "Compare ECU warning status with cluster indication; check related codes and exact circuit. Do not disable the warning.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-eurocargo-edc7-sw33-r3.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "EDC7",
+      "variant": "EUROCARGO TECTOR / MR14 2002-05-31 / SW 3.3_1 BLINK",
+      "code": "3.9",
+      "expectedDescription": "Нагреватель холодного пуска",
+      "sourceUrl": "https://www.todomecanica.com/component/k2/download/9952_854c44be5988f5f7671227f452886e6c.html#page=38",
+      "titleRu": "Нагреватель холодного пуска",
+      "titleEn": "Cold-start heater",
+      "editorial": {
+        "sourceLocator": "MR14 pp.38–40; blink only; verify installed ECU/software",
+        "ru": {
+          "scope": "Iveco EuroCargo Tector, MR14 от 31.05.2002, EDC7 SW 3.3_1. Только мигающий код; не считать его кодом UDS, SPN или показанием Autocom. Проверить установленный блок.",
+          "meaning": "В таблице MR14 этот мигающий код относится к позиции «Нагреватель холодного пуска». Вид электрического или механического отказа отдельно не установлен.",
+          "location": null,
+          "checks": "Проверить связанные коды холодного пуска и штатную команду; силовые цепи проверять по руководству, не включать нагреватель напрямую.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco EuroCargo Tector, MR14 dated 2002-05-31, EDC7 SW 3.3_1. Blink code only; no UDS, SPN or Autocom equivalence. Confirm installed ECU.",
+          "meaning": "MR14 blink-code table identifies Cold-start heater. The specific electrical or mechanical failure mode is not established by this entry.",
+          "location": null,
+          "checks": "Check related cold-start codes and normal command; inspect high-current circuits using the manual, without directly energizing the heater.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-eurocargo-edc7-sw33-r3.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "EDC7",
+      "variant": "EUROCARGO TECTOR / MR14 2002-05-31 / SW 3.3_1 BLINK",
+      "code": "5.1",
+      "expectedDescription": "Электромагнит форсунки цилиндра 1",
+      "sourceUrl": "https://www.todomecanica.com/component/k2/download/9952_854c44be5988f5f7671227f452886e6c.html#page=39",
+      "titleRu": "Электромагнит форсунки цилиндра 1",
+      "titleEn": "Cylinder 1 injector solenoid",
+      "editorial": {
+        "sourceLocator": "MR14 pp.38–40; blink only; verify installed ECU/software",
+        "ru": {
+          "scope": "Iveco EuroCargo Tector, MR14 от 31.05.2002, EDC7 SW 3.3_1. Только мигающий код; не считать его кодом UDS, SPN или показанием Autocom. Проверить установленный блок.",
+          "meaning": "В таблице MR14 этот мигающий код относится к позиции «Электромагнит форсунки цилиндра 1». Вид электрического или механического отказа отдельно не установлен.",
+          "location": null,
+          "checks": "Подтвердить нумерацию цилиндров и тип форсунок. На обесточенной системе проверить разъём и жгут по заводской процедуре; не подавать внешнее питание.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco EuroCargo Tector, MR14 dated 2002-05-31, EDC7 SW 3.3_1. Blink code only; no UDS, SPN or Autocom equivalence. Confirm installed ECU.",
+          "meaning": "MR14 blink-code table identifies Cylinder 1 injector solenoid. The specific electrical or mechanical failure mode is not established by this entry.",
+          "location": null,
+          "checks": "Confirm cylinder numbering and injector type. Inspect connectors and harness on a de-energized system using the manufacturer procedure; do not apply external power.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-eurocargo-edc7-sw33-r3.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "EDC7",
+      "variant": "EUROCARGO TECTOR / MR14 2002-05-31 / SW 3.3_1 BLINK",
+      "code": "5.2",
+      "expectedDescription": "Электромагнит форсунки цилиндра 2",
+      "sourceUrl": "https://www.todomecanica.com/component/k2/download/9952_854c44be5988f5f7671227f452886e6c.html#page=39",
+      "titleRu": "Электромагнит форсунки цилиндра 2",
+      "titleEn": "Cylinder 2 injector solenoid",
+      "editorial": {
+        "sourceLocator": "MR14 pp.38–40; blink only; verify installed ECU/software",
+        "ru": {
+          "scope": "Iveco EuroCargo Tector, MR14 от 31.05.2002, EDC7 SW 3.3_1. Только мигающий код; не считать его кодом UDS, SPN или показанием Autocom. Проверить установленный блок.",
+          "meaning": "В таблице MR14 этот мигающий код относится к позиции «Электромагнит форсунки цилиндра 2». Вид электрического или механического отказа отдельно не установлен.",
+          "location": null,
+          "checks": "Подтвердить нумерацию цилиндров и тип форсунок. На обесточенной системе проверить разъём и жгут по заводской процедуре; не подавать внешнее питание.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco EuroCargo Tector, MR14 dated 2002-05-31, EDC7 SW 3.3_1. Blink code only; no UDS, SPN or Autocom equivalence. Confirm installed ECU.",
+          "meaning": "MR14 blink-code table identifies Cylinder 2 injector solenoid. The specific electrical or mechanical failure mode is not established by this entry.",
+          "location": null,
+          "checks": "Confirm cylinder numbering and injector type. Inspect connectors and harness on a de-energized system using the manufacturer procedure; do not apply external power.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-eurocargo-edc7-sw33-r3.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "EDC7",
+      "variant": "EUROCARGO TECTOR / MR14 2002-05-31 / SW 3.3_1 BLINK",
+      "code": "5.3",
+      "expectedDescription": "Электромагнит форсунки цилиндра 3",
+      "sourceUrl": "https://www.todomecanica.com/component/k2/download/9952_854c44be5988f5f7671227f452886e6c.html#page=39",
+      "titleRu": "Электромагнит форсунки цилиндра 3",
+      "titleEn": "Cylinder 3 injector solenoid",
+      "editorial": {
+        "sourceLocator": "MR14 pp.38–40; blink only; verify installed ECU/software",
+        "ru": {
+          "scope": "Iveco EuroCargo Tector, MR14 от 31.05.2002, EDC7 SW 3.3_1. Только мигающий код; не считать его кодом UDS, SPN или показанием Autocom. Проверить установленный блок.",
+          "meaning": "В таблице MR14 этот мигающий код относится к позиции «Электромагнит форсунки цилиндра 3». Вид электрического или механического отказа отдельно не установлен.",
+          "location": null,
+          "checks": "Подтвердить нумерацию цилиндров и тип форсунок. На обесточенной системе проверить разъём и жгут по заводской процедуре; не подавать внешнее питание.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco EuroCargo Tector, MR14 dated 2002-05-31, EDC7 SW 3.3_1. Blink code only; no UDS, SPN or Autocom equivalence. Confirm installed ECU.",
+          "meaning": "MR14 blink-code table identifies Cylinder 3 injector solenoid. The specific electrical or mechanical failure mode is not established by this entry.",
+          "location": null,
+          "checks": "Confirm cylinder numbering and injector type. Inspect connectors and harness on a de-energized system using the manufacturer procedure; do not apply external power.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-eurocargo-edc7-sw33-r3.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "EDC7",
+      "variant": "EUROCARGO TECTOR / MR14 2002-05-31 / SW 3.3_1 BLINK",
+      "code": "5.4",
+      "expectedDescription": "Электромагнит форсунки цилиндра 4",
+      "sourceUrl": "https://www.todomecanica.com/component/k2/download/9952_854c44be5988f5f7671227f452886e6c.html#page=39",
+      "titleRu": "Электромагнит форсунки цилиндра 4",
+      "titleEn": "Cylinder 4 injector solenoid",
+      "editorial": {
+        "sourceLocator": "MR14 pp.38–40; blink only; verify installed ECU/software",
+        "ru": {
+          "scope": "Iveco EuroCargo Tector, MR14 от 31.05.2002, EDC7 SW 3.3_1. Только мигающий код; не считать его кодом UDS, SPN или показанием Autocom. Проверить установленный блок.",
+          "meaning": "В таблице MR14 этот мигающий код относится к позиции «Электромагнит форсунки цилиндра 4». Вид электрического или механического отказа отдельно не установлен.",
+          "location": null,
+          "checks": "Подтвердить нумерацию цилиндров и тип форсунок. На обесточенной системе проверить разъём и жгут по заводской процедуре; не подавать внешнее питание.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco EuroCargo Tector, MR14 dated 2002-05-31, EDC7 SW 3.3_1. Blink code only; no UDS, SPN or Autocom equivalence. Confirm installed ECU.",
+          "meaning": "MR14 blink-code table identifies Cylinder 4 injector solenoid. The specific electrical or mechanical failure mode is not established by this entry.",
+          "location": null,
+          "checks": "Confirm cylinder numbering and injector type. Inspect connectors and harness on a de-energized system using the manufacturer procedure; do not apply external power.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-eurocargo-edc7-sw33-r3.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "EDC7",
+      "variant": "EUROCARGO TECTOR / MR14 2002-05-31 / SW 3.3_1 BLINK",
+      "code": "5.5",
+      "expectedDescription": "Электромагнит форсунки цилиндра 5",
+      "sourceUrl": "https://www.todomecanica.com/component/k2/download/9952_854c44be5988f5f7671227f452886e6c.html#page=39",
+      "titleRu": "Электромагнит форсунки цилиндра 5",
+      "titleEn": "Cylinder 5 injector solenoid",
+      "editorial": {
+        "sourceLocator": "MR14 pp.38–40; blink only; verify installed ECU/software",
+        "ru": {
+          "scope": "Iveco EuroCargo Tector, MR14 от 31.05.2002, EDC7 SW 3.3_1. Только мигающий код; не считать его кодом UDS, SPN или показанием Autocom. Проверить установленный блок.",
+          "meaning": "В таблице MR14 этот мигающий код относится к позиции «Электромагнит форсунки цилиндра 5». Вид электрического или механического отказа отдельно не установлен.",
+          "location": null,
+          "checks": "Подтвердить нумерацию цилиндров и тип форсунок. На обесточенной системе проверить разъём и жгут по заводской процедуре; не подавать внешнее питание.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco EuroCargo Tector, MR14 dated 2002-05-31, EDC7 SW 3.3_1. Blink code only; no UDS, SPN or Autocom equivalence. Confirm installed ECU.",
+          "meaning": "MR14 blink-code table identifies Cylinder 5 injector solenoid. The specific electrical or mechanical failure mode is not established by this entry.",
+          "location": null,
+          "checks": "Confirm cylinder numbering and injector type. Inspect connectors and harness on a de-energized system using the manufacturer procedure; do not apply external power.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-eurocargo-edc7-sw33-r3.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "EDC7",
+      "variant": "EUROCARGO TECTOR / MR14 2002-05-31 / SW 3.3_1 BLINK",
+      "code": "5.6",
+      "expectedDescription": "Электромагнит форсунки цилиндра 6",
+      "sourceUrl": "https://www.todomecanica.com/component/k2/download/9952_854c44be5988f5f7671227f452886e6c.html#page=39",
+      "titleRu": "Электромагнит форсунки цилиндра 6",
+      "titleEn": "Cylinder 6 injector solenoid",
+      "editorial": {
+        "sourceLocator": "MR14 pp.38–40; blink only; verify installed ECU/software",
+        "ru": {
+          "scope": "Iveco EuroCargo Tector, MR14 от 31.05.2002, EDC7 SW 3.3_1. Только мигающий код; не считать его кодом UDS, SPN или показанием Autocom. Проверить установленный блок.",
+          "meaning": "В таблице MR14 этот мигающий код относится к позиции «Электромагнит форсунки цилиндра 6». Вид электрического или механического отказа отдельно не установлен.",
+          "location": null,
+          "checks": "Подтвердить нумерацию цилиндров и тип форсунок. На обесточенной системе проверить разъём и жгут по заводской процедуре; не подавать внешнее питание.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco EuroCargo Tector, MR14 dated 2002-05-31, EDC7 SW 3.3_1. Blink code only; no UDS, SPN or Autocom equivalence. Confirm installed ECU.",
+          "meaning": "MR14 blink-code table identifies Cylinder 6 injector solenoid. The specific electrical or mechanical failure mode is not established by this entry.",
+          "location": null,
+          "checks": "Confirm cylinder numbering and injector type. Inspect connectors and harness on a de-energized system using the manufacturer procedure; do not apply external power.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-eurocargo-edc7-sw33-r3.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "EDC7",
+      "variant": "EUROCARGO TECTOR / MR14 2002-05-31 / SW 3.3_1 BLINK",
+      "code": "5.7",
+      "expectedDescription": "Силовой каскад форсунок 1–3",
+      "sourceUrl": "https://www.todomecanica.com/component/k2/download/9952_854c44be5988f5f7671227f452886e6c.html#page=39",
+      "titleRu": "Силовой каскад форсунок 1–3",
+      "titleEn": "Injector power stage 1–3",
+      "editorial": {
+        "sourceLocator": "MR14 pp.38–40; blink only; verify installed ECU/software",
+        "ru": {
+          "scope": "Iveco EuroCargo Tector, MR14 от 31.05.2002, EDC7 SW 3.3_1. Только мигающий код; не считать его кодом UDS, SPN или показанием Autocom. Проверить установленный блок.",
+          "meaning": "В таблице MR14 этот мигающий код относится к позиции «Силовой каскад форсунок 1–3». Вид электрического или механического отказа отдельно не установлен.",
+          "location": null,
+          "checks": "Подтвердить нумерацию цилиндров и тип форсунок. На обесточенной системе проверить разъём и жгут по заводской процедуре; не подавать внешнее питание.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco EuroCargo Tector, MR14 dated 2002-05-31, EDC7 SW 3.3_1. Blink code only; no UDS, SPN or Autocom equivalence. Confirm installed ECU.",
+          "meaning": "MR14 blink-code table identifies Injector power stage 1–3. The specific electrical or mechanical failure mode is not established by this entry.",
+          "location": null,
+          "checks": "Confirm cylinder numbering and injector type. Inspect connectors and harness on a de-energized system using the manufacturer procedure; do not apply external power.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-eurocargo-edc7-sw33-r3.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "EDC7",
+      "variant": "EUROCARGO TECTOR / MR14 2002-05-31 / SW 3.3_1 BLINK",
+      "code": "5.8",
+      "expectedDescription": "Силовой каскад форсунок 4–6",
+      "sourceUrl": "https://www.todomecanica.com/component/k2/download/9952_854c44be5988f5f7671227f452886e6c.html#page=39",
+      "titleRu": "Силовой каскад форсунок 4–6",
+      "titleEn": "Injector power stage 4–6",
+      "editorial": {
+        "sourceLocator": "MR14 pp.38–40; blink only; verify installed ECU/software",
+        "ru": {
+          "scope": "Iveco EuroCargo Tector, MR14 от 31.05.2002, EDC7 SW 3.3_1. Только мигающий код; не считать его кодом UDS, SPN или показанием Autocom. Проверить установленный блок.",
+          "meaning": "В таблице MR14 этот мигающий код относится к позиции «Силовой каскад форсунок 4–6». Вид электрического или механического отказа отдельно не установлен.",
+          "location": null,
+          "checks": "Подтвердить нумерацию цилиндров и тип форсунок. На обесточенной системе проверить разъём и жгут по заводской процедуре; не подавать внешнее питание.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco EuroCargo Tector, MR14 dated 2002-05-31, EDC7 SW 3.3_1. Blink code only; no UDS, SPN or Autocom equivalence. Confirm installed ECU.",
+          "meaning": "MR14 blink-code table identifies Injector power stage 4–6. The specific electrical or mechanical failure mode is not established by this entry.",
+          "location": null,
+          "checks": "Confirm cylinder numbering and injector type. Inspect connectors and harness on a de-energized system using the manufacturer procedure; do not apply external power.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-eurocargo-edc7-sw33-r3.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "EDC7",
+      "variant": "EUROCARGO TECTOR / MR14 2002-05-31 / SW 3.3_1 BLINK",
+      "code": "6.1",
+      "expectedDescription": "Датчик коленчатого вала",
+      "sourceUrl": "https://www.todomecanica.com/component/k2/download/9952_854c44be5988f5f7671227f452886e6c.html#page=39",
+      "titleRu": "Датчик коленчатого вала",
+      "titleEn": "Crankshaft sensor",
+      "editorial": {
+        "sourceLocator": "MR14 pp.38–40; blink only; verify installed ECU/software",
+        "ru": {
+          "scope": "Iveco EuroCargo Tector, MR14 от 31.05.2002, EDC7 SW 3.3_1. Только мигающий код; не считать его кодом UDS, SPN или показанием Autocom. Проверить установленный блок.",
+          "meaning": "В таблице MR14 этот мигающий код относится к позиции «Датчик коленчатого вала». Вид электрического или механического отказа отдельно не установлен.",
+          "location": null,
+          "checks": "Сопоставить обороты и статус синхронизации при пуске; проверить разъёмы и сигналы ДПКВ/ДПРВ по руководству. Механические фазы проверяет специалист.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco EuroCargo Tector, MR14 dated 2002-05-31, EDC7 SW 3.3_1. Blink code only; no UDS, SPN or Autocom equivalence. Confirm installed ECU.",
+          "meaning": "MR14 blink-code table identifies Crankshaft sensor. The specific electrical or mechanical failure mode is not established by this entry.",
+          "location": null,
+          "checks": "Compare cranking speed and synchronization status; inspect crank/cam connectors and signals using the correct manual. Mechanical timing requires a specialist.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-eurocargo-edc7-sw33-r3.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "EDC7",
+      "variant": "EUROCARGO TECTOR / MR14 2002-05-31 / SW 3.3_1 BLINK",
+      "code": "6.2",
+      "expectedDescription": "Датчик распределительного вала",
+      "sourceUrl": "https://www.todomecanica.com/component/k2/download/9952_854c44be5988f5f7671227f452886e6c.html#page=39",
+      "titleRu": "Датчик распределительного вала",
+      "titleEn": "Camshaft sensor",
+      "editorial": {
+        "sourceLocator": "MR14 pp.38–40; blink only; verify installed ECU/software",
+        "ru": {
+          "scope": "Iveco EuroCargo Tector, MR14 от 31.05.2002, EDC7 SW 3.3_1. Только мигающий код; не считать его кодом UDS, SPN или показанием Autocom. Проверить установленный блок.",
+          "meaning": "В таблице MR14 этот мигающий код относится к позиции «Датчик распределительного вала». Вид электрического или механического отказа отдельно не установлен.",
+          "location": null,
+          "checks": "Сопоставить обороты и статус синхронизации при пуске; проверить разъёмы и сигналы ДПКВ/ДПРВ по руководству. Механические фазы проверяет специалист.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco EuroCargo Tector, MR14 dated 2002-05-31, EDC7 SW 3.3_1. Blink code only; no UDS, SPN or Autocom equivalence. Confirm installed ECU.",
+          "meaning": "MR14 blink-code table identifies Camshaft sensor. The specific electrical or mechanical failure mode is not established by this entry.",
+          "location": null,
+          "checks": "Compare cranking speed and synchronization status; inspect crank/cam connectors and signals using the correct manual. Mechanical timing requires a specialist.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-eurocargo-edc7-sw33-r3.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "EDC7",
+      "variant": "EUROCARGO TECTOR / MR14 2002-05-31 / SW 3.3_1 BLINK",
+      "code": "6.3",
+      "expectedDescription": "Несогласованные сигналы вращения двигателя",
+      "sourceUrl": "https://www.todomecanica.com/component/k2/download/9952_854c44be5988f5f7671227f452886e6c.html#page=39",
+      "titleRu": "Несогласованные сигналы вращения двигателя",
+      "titleEn": "Inconsistent engine rotation signals",
+      "editorial": {
+        "sourceLocator": "MR14 pp.38–40; blink only; verify installed ECU/software",
+        "ru": {
+          "scope": "Iveco EuroCargo Tector, MR14 от 31.05.2002, EDC7 SW 3.3_1. Только мигающий код; не считать его кодом UDS, SPN или показанием Autocom. Проверить установленный блок.",
+          "meaning": "В таблице MR14 этот мигающий код относится к позиции «Несогласованные сигналы вращения двигателя». Вид электрического или механического отказа отдельно не установлен.",
+          "location": null,
+          "checks": "Сопоставить обороты и статус синхронизации при пуске; проверить разъёмы и сигналы ДПКВ/ДПРВ по руководству. Механические фазы проверяет специалист.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco EuroCargo Tector, MR14 dated 2002-05-31, EDC7 SW 3.3_1. Blink code only; no UDS, SPN or Autocom equivalence. Confirm installed ECU.",
+          "meaning": "MR14 blink-code table identifies Inconsistent engine rotation signals. The specific electrical or mechanical failure mode is not established by this entry.",
+          "location": null,
+          "checks": "Compare cranking speed and synchronization status; inspect crank/cam connectors and signals using the correct manual. Mechanical timing requires a specialist.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-eurocargo-edc7-sw33-r3.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "EDC7",
+      "variant": "EUROCARGO TECTOR / MR14 2002-05-31 / SW 3.3_1 BLINK",
+      "code": "6.4",
+      "expectedDescription": "Превышение оборотов двигателя",
+      "sourceUrl": "https://www.todomecanica.com/component/k2/download/9952_854c44be5988f5f7671227f452886e6c.html#page=39",
+      "titleRu": "Превышение оборотов двигателя",
+      "titleEn": "Engine overspeed",
+      "editorial": {
+        "sourceLocator": "MR14 pp.38–40; blink only; verify installed ECU/software",
+        "ru": {
+          "scope": "Iveco EuroCargo Tector, MR14 от 31.05.2002, EDC7 SW 3.3_1. Только мигающий код; не считать его кодом UDS, SPN или показанием Autocom. Проверить установленный блок.",
+          "meaning": "В таблице MR14 этот мигающий код относится к позиции «Превышение оборотов двигателя». Вид электрического или механического отказа отдельно не установлен.",
+          "location": null,
+          "checks": "При фактическом превышении оборотов действовать по аварийной процедуре изготовителя; не запускать повторно до определения причины.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco EuroCargo Tector, MR14 dated 2002-05-31, EDC7 SW 3.3_1. Blink code only; no UDS, SPN or Autocom equivalence. Confirm installed ECU.",
+          "meaning": "MR14 blink-code table identifies Engine overspeed. The specific electrical or mechanical failure mode is not established by this entry.",
+          "location": null,
+          "checks": "If actual overspeed occurred, follow the manufacturer emergency procedure; do not restart until the cause is assessed.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-eurocargo-edc7-sw33-r3.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "EDC7",
+      "variant": "EUROCARGO TECTOR / MR14 2002-05-31 / SW 3.3_1 BLINK",
+      "code": "6.5",
+      "expectedDescription": "Реле стартера",
+      "sourceUrl": "https://www.todomecanica.com/component/k2/download/9952_854c44be5988f5f7671227f452886e6c.html#page=39",
+      "titleRu": "Реле стартера",
+      "titleEn": "Starter relay",
+      "editorial": {
+        "sourceLocator": "MR14 pp.38–40; blink only; verify installed ECU/software",
+        "ru": {
+          "scope": "Iveco EuroCargo Tector, MR14 от 31.05.2002, EDC7 SW 3.3_1. Только мигающий код; не считать его кодом UDS, SPN или показанием Autocom. Проверить установленный блок.",
+          "meaning": "В таблице MR14 этот мигающий код относится к позиции «Реле стартера». Вид электрического или механического отказа отдельно не установлен.",
+          "location": null,
+          "checks": "Сверить команду и состояние реле по точной схеме, проверить питание, предохранитель и соединения на обесточенной машине; не перемыкать защитные цепи.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco EuroCargo Tector, MR14 dated 2002-05-31, EDC7 SW 3.3_1. Blink code only; no UDS, SPN or Autocom equivalence. Confirm installed ECU.",
+          "meaning": "MR14 blink-code table identifies Starter relay. The specific electrical or mechanical failure mode is not established by this entry.",
+          "location": null,
+          "checks": "Compare relay command and state using the exact diagram; inspect supply, fuse and connections on a de-energized vehicle; do not bypass protective circuits.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-eurocargo-edc7-sw33-r3.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "EDC7",
+      "variant": "EUROCARGO TECTOR / MR14 2002-05-31 / SW 3.3_1 BLINK",
+      "code": "6.6",
+      "expectedDescription": "Сигнал тахометра",
+      "sourceUrl": "https://www.todomecanica.com/component/k2/download/9952_854c44be5988f5f7671227f452886e6c.html#page=39",
+      "titleRu": "Сигнал тахометра",
+      "titleEn": "Tachometer signal",
+      "editorial": {
+        "sourceLocator": "MR14 pp.38–40; blink only; verify installed ECU/software",
+        "ru": {
+          "scope": "Iveco EuroCargo Tector, MR14 от 31.05.2002, EDC7 SW 3.3_1. Только мигающий код; не считать его кодом UDS, SPN или показанием Autocom. Проверить установленный блок.",
+          "meaning": "В таблице MR14 этот мигающий код относится к позиции «Сигнал тахометра». Вид электрического или механического отказа отдельно не установлен.",
+          "location": null,
+          "checks": "Сопоставить показание скорости в доступных блоках и на панели; проверить источник сигнала по схеме выбранной комплектации.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco EuroCargo Tector, MR14 dated 2002-05-31, EDC7 SW 3.3_1. Blink code only; no UDS, SPN or Autocom equivalence. Confirm installed ECU.",
+          "meaning": "MR14 blink-code table identifies Tachometer signal. The specific electrical or mechanical failure mode is not established by this entry.",
+          "location": null,
+          "checks": "Compare available controller and cluster speed readings; identify the signal source using the exact configuration diagram.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-eurocargo-edc7-sw33-r3.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "EDC7",
+      "variant": "EUROCARGO TECTOR / MR14 2002-05-31 / SW 3.3_1 BLINK",
+      "code": "6.8",
+      "expectedDescription": "Синхронизация диагностического прибора",
+      "sourceUrl": "https://www.todomecanica.com/component/k2/download/9952_854c44be5988f5f7671227f452886e6c.html#page=39",
+      "titleRu": "Синхронизация диагностического прибора",
+      "titleEn": "Diagnostic tool synchronization",
+      "editorial": {
+        "sourceLocator": "MR14 pp.38–40; blink only; verify installed ECU/software",
+        "ru": {
+          "scope": "Iveco EuroCargo Tector, MR14 от 31.05.2002, EDC7 SW 3.3_1. Только мигающий код; не считать его кодом UDS, SPN или показанием Autocom. Проверить установленный блок.",
+          "meaning": "В таблице MR14 этот мигающий код относится к позиции «Синхронизация диагностического прибора». Вид электрического или механического отказа отдельно не установлен.",
+          "location": null,
+          "checks": "Сохранить отчёт всех доступных блоков; подтвердить наличие указанного модуля, проверить его питание и сеть по схеме.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco EuroCargo Tector, MR14 dated 2002-05-31, EDC7 SW 3.3_1. Blink code only; no UDS, SPN or Autocom equivalence. Confirm installed ECU.",
+          "meaning": "MR14 blink-code table identifies Diagnostic tool synchronization. The specific electrical or mechanical failure mode is not established by this entry.",
+          "location": null,
+          "checks": "Save a report of available controllers; confirm the specified module is fitted and check its power and network using the wiring diagram.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-eurocargo-edc7-sw33-r3.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "EDC7",
+      "variant": "EUROCARGO TECTOR / MR14 2002-05-31 / SW 3.3_1 BLINK",
+      "code": "7.1",
+      "expectedDescription": "Кнопка ограничителя скорости",
+      "sourceUrl": "https://www.todomecanica.com/component/k2/download/9952_854c44be5988f5f7671227f452886e6c.html#page=39",
+      "titleRu": "Кнопка ограничителя скорости",
+      "titleEn": "Speed limiter button",
+      "editorial": {
+        "sourceLocator": "MR14 pp.38–40; blink only; verify installed ECU/software",
+        "ru": {
+          "scope": "Iveco EuroCargo Tector, MR14 от 31.05.2002, EDC7 SW 3.3_1. Только мигающий код; не считать его кодом UDS, SPN или показанием Autocom. Проверить установленный блок.",
+          "meaning": "В таблице MR14 этот мигающий код относится к позиции «Кнопка ограничителя скорости». Вид электрического или механического отказа отдельно не установлен.",
+          "location": null,
+          "checks": "На неподвижной машине сравнить состояние органа управления в диагностических параметрах при штатном воздействии. Проверить разъём по схеме, не перемыкать входы.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco EuroCargo Tector, MR14 dated 2002-05-31, EDC7 SW 3.3_1. Blink code only; no UDS, SPN or Autocom equivalence. Confirm installed ECU.",
+          "meaning": "MR14 blink-code table identifies Speed limiter button. The specific electrical or mechanical failure mode is not established by this entry.",
+          "location": null,
+          "checks": "With the vehicle stationary, compare the control state in diagnostic data during normal operation. Inspect connectors using the diagram; do not bridge inputs.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-eurocargo-edc7-sw33-r3.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "EDC7",
+      "variant": "EUROCARGO TECTOR / MR14 2002-05-31 / SW 3.3_1 BLINK",
+      "code": "7.5",
+      "expectedDescription": "Лампа моторного тормоза",
+      "sourceUrl": "https://www.todomecanica.com/component/k2/download/9952_854c44be5988f5f7671227f452886e6c.html#page=39",
+      "titleRu": "Лампа моторного тормоза",
+      "titleEn": "Engine brake lamp",
+      "editorial": {
+        "sourceLocator": "MR14 pp.38–40; blink only; verify installed ECU/software",
+        "ru": {
+          "scope": "Iveco EuroCargo Tector, MR14 от 31.05.2002, EDC7 SW 3.3_1. Только мигающий код; не считать его кодом UDS, SPN или показанием Autocom. Проверить установленный блок.",
+          "meaning": "В таблице MR14 этот мигающий код относится к позиции «Лампа моторного тормоза». Вид электрического или механического отказа отдельно не установлен.",
+          "location": null,
+          "checks": "Сверить статус предупреждения в ЭБУ и индикацию панели; проверить связанные коды и цепь по точной схеме. Не отключать предупреждение.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco EuroCargo Tector, MR14 dated 2002-05-31, EDC7 SW 3.3_1. Blink code only; no UDS, SPN or Autocom equivalence. Confirm installed ECU.",
+          "meaning": "MR14 blink-code table identifies Engine brake lamp. The specific electrical or mechanical failure mode is not established by this entry.",
+          "location": null,
+          "checks": "Compare ECU warning status with cluster indication; check related codes and exact circuit. Do not disable the warning.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-eurocargo-edc7-sw33-r3.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "EDC7",
+      "variant": "EUROCARGO TECTOR / MR14 2002-05-31 / SW 3.3_1 BLINK",
+      "code": "7.6",
+      "expectedDescription": "Лампа давления масла",
+      "sourceUrl": "https://www.todomecanica.com/component/k2/download/9952_854c44be5988f5f7671227f452886e6c.html#page=39",
+      "titleRu": "Лампа давления масла",
+      "titleEn": "Oil pressure warning lamp",
+      "editorial": {
+        "sourceLocator": "MR14 pp.38–40; blink only; verify installed ECU/software",
+        "ru": {
+          "scope": "Iveco EuroCargo Tector, MR14 от 31.05.2002, EDC7 SW 3.3_1. Только мигающий код; не считать его кодом UDS, SPN или показанием Autocom. Проверить установленный блок.",
+          "meaning": "В таблице MR14 этот мигающий код относится к позиции «Лампа давления масла». Вид электрического или механического отказа отдельно не установлен.",
+          "location": null,
+          "checks": "При предупреждении о давлении масла безопасно остановить двигатель; фактическое давление подтверждать штатным способом до вывода о датчике.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco EuroCargo Tector, MR14 dated 2002-05-31, EDC7 SW 3.3_1. Blink code only; no UDS, SPN or Autocom equivalence. Confirm installed ECU.",
+          "meaning": "MR14 blink-code table identifies Oil pressure warning lamp. The specific electrical or mechanical failure mode is not established by this entry.",
+          "location": null,
+          "checks": "If oil pressure warning is present, stop the engine safely; verify actual pressure using the prescribed method before diagnosing the sensor.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-eurocargo-edc7-sw33-r3.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "EDC7",
+      "variant": "EUROCARGO TECTOR / MR14 2002-05-31 / SW 3.3_1 BLINK",
+      "code": "7.7",
+      "expectedDescription": "Указатель давления масла",
+      "sourceUrl": "https://www.todomecanica.com/component/k2/download/9952_854c44be5988f5f7671227f452886e6c.html#page=39",
+      "titleRu": "Указатель давления масла",
+      "titleEn": "Oil pressure gauge",
+      "editorial": {
+        "sourceLocator": "MR14 pp.38–40; blink only; verify installed ECU/software",
+        "ru": {
+          "scope": "Iveco EuroCargo Tector, MR14 от 31.05.2002, EDC7 SW 3.3_1. Только мигающий код; не считать его кодом UDS, SPN или показанием Autocom. Проверить установленный блок.",
+          "meaning": "В таблице MR14 этот мигающий код относится к позиции «Указатель давления масла». Вид электрического или механического отказа отдельно не установлен.",
+          "location": null,
+          "checks": "При предупреждении о давлении масла безопасно остановить двигатель; фактическое давление подтверждать штатным способом до вывода о датчике.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco EuroCargo Tector, MR14 dated 2002-05-31, EDC7 SW 3.3_1. Blink code only; no UDS, SPN or Autocom equivalence. Confirm installed ECU.",
+          "meaning": "MR14 blink-code table identifies Oil pressure gauge. The specific electrical or mechanical failure mode is not established by this entry.",
+          "location": null,
+          "checks": "If oil pressure warning is present, stop the engine safely; verify actual pressure using the prescribed method before diagnosing the sensor.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-eurocargo-edc7-sw33-r3.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "EDC7",
+      "variant": "EUROCARGO TECTOR / MR14 2002-05-31 / SW 3.3_1 BLINK",
+      "code": "7.8",
+      "expectedDescription": "Лампа температуры ОЖ",
+      "sourceUrl": "https://www.todomecanica.com/component/k2/download/9952_854c44be5988f5f7671227f452886e6c.html#page=39",
+      "titleRu": "Лампа температуры ОЖ",
+      "titleEn": "Coolant temperature warning lamp",
+      "editorial": {
+        "sourceLocator": "MR14 pp.38–40; blink only; verify installed ECU/software",
+        "ru": {
+          "scope": "Iveco EuroCargo Tector, MR14 от 31.05.2002, EDC7 SW 3.3_1. Только мигающий код; не считать его кодом UDS, SPN или показанием Autocom. Проверить установленный блок.",
+          "meaning": "В таблице MR14 этот мигающий код относится к позиции «Лампа температуры ОЖ». Вид электрического или механического отказа отдельно не установлен.",
+          "location": null,
+          "checks": "Сверить статус предупреждения в ЭБУ и индикацию панели; проверить связанные коды и цепь по точной схеме. Не отключать предупреждение.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco EuroCargo Tector, MR14 dated 2002-05-31, EDC7 SW 3.3_1. Blink code only; no UDS, SPN or Autocom equivalence. Confirm installed ECU.",
+          "meaning": "MR14 blink-code table identifies Coolant temperature warning lamp. The specific electrical or mechanical failure mode is not established by this entry.",
+          "location": null,
+          "checks": "Compare ECU warning status with cluster indication; check related codes and exact circuit. Do not disable the warning.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-eurocargo-edc7-sw33-r3.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "EDC7",
+      "variant": "EUROCARGO TECTOR / MR14 2002-05-31 / SW 3.3_1 BLINK",
+      "code": "7.9",
+      "expectedDescription": "Указатель температуры ОЖ",
+      "sourceUrl": "https://www.todomecanica.com/component/k2/download/9952_854c44be5988f5f7671227f452886e6c.html#page=39",
+      "titleRu": "Указатель температуры ОЖ",
+      "titleEn": "Coolant temperature gauge",
+      "editorial": {
+        "sourceLocator": "MR14 pp.38–40; blink only; verify installed ECU/software",
+        "ru": {
+          "scope": "Iveco EuroCargo Tector, MR14 от 31.05.2002, EDC7 SW 3.3_1. Только мигающий код; не считать его кодом UDS, SPN или показанием Autocom. Проверить установленный блок.",
+          "meaning": "В таблице MR14 этот мигающий код относится к позиции «Указатель температуры ОЖ». Вид электрического или механического отказа отдельно не установлен.",
+          "location": null,
+          "checks": "На холодном двигателе сравнить показание с окружающей средой и соседними температурами; проверить цепь по схеме.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco EuroCargo Tector, MR14 dated 2002-05-31, EDC7 SW 3.3_1. Blink code only; no UDS, SPN or Autocom equivalence. Confirm installed ECU.",
+          "meaning": "MR14 blink-code table identifies Coolant temperature gauge. The specific electrical or mechanical failure mode is not established by this entry.",
+          "location": null,
+          "checks": "With engine cold, compare reading with ambient and related temperatures; inspect the circuit using the diagram.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-eurocargo-edc7-sw33-r3.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "EDC7",
+      "variant": "EUROCARGO TECTOR / MR14 2002-05-31 / SW 3.3_1 BLINK",
+      "code": "8.1",
+      "expectedDescription": "Регулирование давления топлива",
+      "sourceUrl": "https://www.todomecanica.com/component/k2/download/9952_854c44be5988f5f7671227f452886e6c.html#page=40",
+      "titleRu": "Регулирование давления топлива",
+      "titleEn": "Fuel pressure regulation",
+      "editorial": {
+        "sourceLocator": "MR14 pp.38–40; blink only; verify installed ECU/software",
+        "ru": {
+          "scope": "Iveco EuroCargo Tector, MR14 от 31.05.2002, EDC7 SW 3.3_1. Только мигающий код; не считать его кодом UDS, SPN или показанием Autocom. Проверить установленный блок.",
+          "meaning": "В таблице MR14 этот мигающий код относится к позиции «Регулирование давления топлива». Вид электрического или механического отказа отдельно не установлен.",
+          "location": null,
+          "checks": "Сохранить параметры заданного и фактического давления, условия появления кода. Проверить низкую сторону подачи и разъёмы по документации; не вскрывать контур высокого давления.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco EuroCargo Tector, MR14 dated 2002-05-31, EDC7 SW 3.3_1. Blink code only; no UDS, SPN or Autocom equivalence. Confirm installed ECU.",
+          "meaning": "MR14 blink-code table identifies Fuel pressure regulation. The specific electrical or mechanical failure mode is not established by this entry.",
+          "location": null,
+          "checks": "Record commanded and actual rail pressure and fault conditions. Check low-pressure supply and connectors using service documentation; do not open the high-pressure circuit.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-eurocargo-edc7-sw33-r3.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "EDC7",
+      "variant": "EUROCARGO TECTOR / MR14 2002-05-31 / SW 3.3_1 BLINK",
+      "code": "8.2",
+      "expectedDescription": "Сигнал давления топлива",
+      "sourceUrl": "https://www.todomecanica.com/component/k2/download/9952_854c44be5988f5f7671227f452886e6c.html#page=40",
+      "titleRu": "Сигнал давления топлива",
+      "titleEn": "Fuel pressure signal",
+      "editorial": {
+        "sourceLocator": "MR14 pp.38–40; blink only; verify installed ECU/software",
+        "ru": {
+          "scope": "Iveco EuroCargo Tector, MR14 от 31.05.2002, EDC7 SW 3.3_1. Только мигающий код; не считать его кодом UDS, SPN или показанием Autocom. Проверить установленный блок.",
+          "meaning": "В таблице MR14 этот мигающий код относится к позиции «Сигнал давления топлива». Вид электрического или механического отказа отдельно не установлен.",
+          "location": null,
+          "checks": "Сохранить параметры заданного и фактического давления, условия появления кода. Проверить низкую сторону подачи и разъёмы по документации; не вскрывать контур высокого давления.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco EuroCargo Tector, MR14 dated 2002-05-31, EDC7 SW 3.3_1. Blink code only; no UDS, SPN or Autocom equivalence. Confirm installed ECU.",
+          "meaning": "MR14 blink-code table identifies Fuel pressure signal. The specific electrical or mechanical failure mode is not established by this entry.",
+          "location": null,
+          "checks": "Record commanded and actual rail pressure and fault conditions. Check low-pressure supply and connectors using service documentation; do not open the high-pressure circuit.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-eurocargo-edc7-sw33-r3.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "EDC7",
+      "variant": "EUROCARGO TECTOR / MR14 2002-05-31 / SW 3.3_1 BLINK",
+      "code": "8.3",
+      "expectedDescription": "Электромагнит регулятора давления",
+      "sourceUrl": "https://www.todomecanica.com/component/k2/download/9952_854c44be5988f5f7671227f452886e6c.html#page=40",
+      "titleRu": "Электромагнит регулятора давления",
+      "titleEn": "Pressure regulator solenoid",
+      "editorial": {
+        "sourceLocator": "MR14 pp.38–40; blink only; verify installed ECU/software",
+        "ru": {
+          "scope": "Iveco EuroCargo Tector, MR14 от 31.05.2002, EDC7 SW 3.3_1. Только мигающий код; не считать его кодом UDS, SPN или показанием Autocom. Проверить установленный блок.",
+          "meaning": "В таблице MR14 этот мигающий код относится к позиции «Электромагнит регулятора давления». Вид электрического или механического отказа отдельно не установлен.",
+          "location": null,
+          "checks": "Сохранить параметры заданного и фактического давления, условия появления кода. Проверить низкую сторону подачи и разъёмы по документации; не вскрывать контур высокого давления.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco EuroCargo Tector, MR14 dated 2002-05-31, EDC7 SW 3.3_1. Blink code only; no UDS, SPN or Autocom equivalence. Confirm installed ECU.",
+          "meaning": "MR14 blink-code table identifies Pressure regulator solenoid. The specific electrical or mechanical failure mode is not established by this entry.",
+          "location": null,
+          "checks": "Record commanded and actual rail pressure and fault conditions. Check low-pressure supply and connectors using service documentation; do not open the high-pressure circuit.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-eurocargo-edc7-sw33-r3.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "EDC7",
+      "variant": "EUROCARGO TECTOR / MR14 2002-05-31 / SW 3.3_1 BLINK",
+      "code": "8.4",
+      "expectedDescription": "Контроль клапана избыточного давления рампы",
+      "sourceUrl": "https://www.todomecanica.com/component/k2/download/9952_854c44be5988f5f7671227f452886e6c.html#page=40",
+      "titleRu": "Контроль клапана избыточного давления рампы",
+      "titleEn": "Rail overpressure valve monitoring",
+      "editorial": {
+        "sourceLocator": "MR14 pp.38–40; blink only; verify installed ECU/software",
+        "ru": {
+          "scope": "Iveco EuroCargo Tector, MR14 от 31.05.2002, EDC7 SW 3.3_1. Только мигающий код; не считать его кодом UDS, SPN или показанием Autocom. Проверить установленный блок.",
+          "meaning": "В таблице MR14 этот мигающий код относится к позиции «Контроль клапана избыточного давления рампы». Вид электрического или механического отказа отдельно не установлен.",
+          "location": null,
+          "checks": "Сохранить параметры заданного и фактического давления, условия появления кода. Проверить низкую сторону подачи и разъёмы по документации; не вскрывать контур высокого давления.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco EuroCargo Tector, MR14 dated 2002-05-31, EDC7 SW 3.3_1. Blink code only; no UDS, SPN or Autocom equivalence. Confirm installed ECU.",
+          "meaning": "MR14 blink-code table identifies Rail overpressure valve monitoring. The specific electrical or mechanical failure mode is not established by this entry.",
+          "location": null,
+          "checks": "Record commanded and actual rail pressure and fault conditions. Check low-pressure supply and connectors using service documentation; do not open the high-pressure circuit.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-eurocargo-edc7-sw33-r3.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "EDC7",
+      "variant": "EUROCARGO TECTOR / MR14 2002-05-31 / SW 3.3_1 BLINK",
+      "code": "8.5",
+      "expectedDescription": "Недостаточное давление в рампе",
+      "sourceUrl": "https://www.todomecanica.com/component/k2/download/9952_854c44be5988f5f7671227f452886e6c.html#page=40",
+      "titleRu": "Недостаточное давление в рампе",
+      "titleEn": "Insufficient rail pressure",
+      "editorial": {
+        "sourceLocator": "MR14 pp.38–40; blink only; verify installed ECU/software",
+        "ru": {
+          "scope": "Iveco EuroCargo Tector, MR14 от 31.05.2002, EDC7 SW 3.3_1. Только мигающий код; не считать его кодом UDS, SPN или показанием Autocom. Проверить установленный блок.",
+          "meaning": "В таблице MR14 этот мигающий код относится к позиции «Недостаточное давление в рампе». Вид электрического или механического отказа отдельно не установлен.",
+          "location": null,
+          "checks": "Сохранить параметры заданного и фактического давления, условия появления кода. Проверить низкую сторону подачи и разъёмы по документации; не вскрывать контур высокого давления.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco EuroCargo Tector, MR14 dated 2002-05-31, EDC7 SW 3.3_1. Blink code only; no UDS, SPN or Autocom equivalence. Confirm installed ECU.",
+          "meaning": "MR14 blink-code table identifies Insufficient rail pressure. The specific electrical or mechanical failure mode is not established by this entry.",
+          "location": null,
+          "checks": "Record commanded and actual rail pressure and fault conditions. Check low-pressure supply and connectors using service documentation; do not open the high-pressure circuit.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-eurocargo-edc7-sw33-r3.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "EDC7",
+      "variant": "EUROCARGO TECTOR / MR14 2002-05-31 / SW 3.3_1 BLINK",
+      "code": "8.6",
+      "expectedDescription": "Управляющий сигнал EGR",
+      "sourceUrl": "https://www.todomecanica.com/component/k2/download/9952_854c44be5988f5f7671227f452886e6c.html#page=40",
+      "titleRu": "Управляющий сигнал EGR",
+      "titleEn": "EGR control signal",
+      "editorial": {
+        "sourceLocator": "MR14 pp.38–40; blink only; verify installed ECU/software",
+        "ru": {
+          "scope": "Iveco EuroCargo Tector, MR14 от 31.05.2002, EDC7 SW 3.3_1. Только мигающий код; не считать его кодом UDS, SPN или показанием Autocom. Проверить установленный блок.",
+          "meaning": "В таблице MR14 этот мигающий код относится к позиции «Управляющий сигнал EGR». Вид электрического или механического отказа отдельно не установлен.",
+          "location": null,
+          "checks": "Проверить связанные коды и доступные заданные/фактические параметры EGR; подтвердить установленный тип управления, не отключать систему.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco EuroCargo Tector, MR14 dated 2002-05-31, EDC7 SW 3.3_1. Blink code only; no UDS, SPN or Autocom equivalence. Confirm installed ECU.",
+          "meaning": "MR14 blink-code table identifies EGR control signal. The specific electrical or mechanical failure mode is not established by this entry.",
+          "location": null,
+          "checks": "Check related codes and available commanded/actual EGR parameters; confirm installed control type, do not disable the system.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-eurocargo-edc7-sw33-r3.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "EDC7",
+      "variant": "EUROCARGO TECTOR / MR14 2002-05-31 / SW 3.3_1 BLINK",
+      "code": "8.7",
+      "expectedDescription": "Сигнал поступления воздуха",
+      "sourceUrl": "https://www.todomecanica.com/component/k2/download/9952_854c44be5988f5f7671227f452886e6c.html#page=40",
+      "titleRu": "Сигнал поступления воздуха",
+      "titleEn": "Incoming air signal",
+      "editorial": {
+        "sourceLocator": "MR14 pp.38–40; blink only; verify installed ECU/software",
+        "ru": {
+          "scope": "Iveco EuroCargo Tector, MR14 от 31.05.2002, EDC7 SW 3.3_1. Только мигающий код; не считать его кодом UDS, SPN или показанием Autocom. Проверить установленный блок.",
+          "meaning": "В таблице MR14 этот мигающий код относится к позиции «Сигнал поступления воздуха». Вид электрического или механического отказа отдельно не установлен.",
+          "location": null,
+          "checks": "Сопоставить параметр поступления воздуха с режимом работы, проверить впуск и соединения по схеме.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco EuroCargo Tector, MR14 dated 2002-05-31, EDC7 SW 3.3_1. Blink code only; no UDS, SPN or Autocom equivalence. Confirm installed ECU.",
+          "meaning": "MR14 blink-code table identifies Incoming air signal. The specific electrical or mechanical failure mode is not established by this entry.",
+          "location": null,
+          "checks": "Compare intake air parameter with operating conditions and inspect intake and connections using the diagram.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-eurocargo-edc7-sw33-r3.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "EDC7",
+      "variant": "EUROCARGO TECTOR / MR14 2002-05-31 / SW 3.3_1 BLINK",
+      "code": "8.8",
+      "expectedDescription": "Температура окружающего воздуха",
+      "sourceUrl": "https://www.todomecanica.com/component/k2/download/9952_854c44be5988f5f7671227f452886e6c.html#page=40",
+      "titleRu": "Температура окружающего воздуха",
+      "titleEn": "Ambient temperature",
+      "editorial": {
+        "sourceLocator": "MR14 pp.38–40; blink only; verify installed ECU/software",
+        "ru": {
+          "scope": "Iveco EuroCargo Tector, MR14 от 31.05.2002, EDC7 SW 3.3_1. Только мигающий код; не считать его кодом UDS, SPN или показанием Autocom. Проверить установленный блок.",
+          "meaning": "В таблице MR14 этот мигающий код относится к позиции «Температура окружающего воздуха». Вид электрического или механического отказа отдельно не установлен.",
+          "location": null,
+          "checks": "На холодном двигателе сравнить показание с окружающей средой и соседними температурами; проверить цепь по схеме.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco EuroCargo Tector, MR14 dated 2002-05-31, EDC7 SW 3.3_1. Blink code only; no UDS, SPN or Autocom equivalence. Confirm installed ECU.",
+          "meaning": "MR14 blink-code table identifies Ambient temperature. The specific electrical or mechanical failure mode is not established by this entry.",
+          "location": null,
+          "checks": "With engine cold, compare reading with ambient and related temperatures; inspect the circuit using the diagram.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-eurocargo-edc7-sw33-r3.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "EDC7",
+      "variant": "EUROCARGO TECTOR / MR14 2002-05-31 / SW 3.3_1 BLINK",
+      "code": "9.3",
+      "expectedDescription": "Обмен с иммобилайзером",
+      "sourceUrl": "https://www.todomecanica.com/component/k2/download/9952_854c44be5988f5f7671227f452886e6c.html#page=40",
+      "titleRu": "Обмен с иммобилайзером",
+      "titleEn": "Immobilizer communication",
+      "editorial": {
+        "sourceLocator": "MR14 pp.38–40; blink only; verify installed ECU/software",
+        "ru": {
+          "scope": "Iveco EuroCargo Tector, MR14 от 31.05.2002, EDC7 SW 3.3_1. Только мигающий код; не считать его кодом UDS, SPN или показанием Autocom. Проверить установленный блок.",
+          "meaning": "В таблице MR14 этот мигающий код относится к позиции «Обмен с иммобилайзером». Вид электрического или механического отказа отдельно не установлен.",
+          "location": null,
+          "checks": "Сохранить отчёт всех доступных блоков; подтвердить наличие указанного модуля, проверить его питание и сеть по схеме.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco EuroCargo Tector, MR14 dated 2002-05-31, EDC7 SW 3.3_1. Blink code only; no UDS, SPN or Autocom equivalence. Confirm installed ECU.",
+          "meaning": "MR14 blink-code table identifies Immobilizer communication. The specific electrical or mechanical failure mode is not established by this entry.",
+          "location": null,
+          "checks": "Save a report of available controllers; confirm the specified module is fitted and check its power and network using the wiring diagram.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-eurocargo-edc7-sw33-r3.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "EDC7",
+      "variant": "EUROCARGO TECTOR / MR14 2002-05-31 / SW 3.3_1 BLINK",
+      "code": "9.4",
+      "expectedDescription": "Главное реле EDC",
+      "sourceUrl": "https://www.todomecanica.com/component/k2/download/9952_854c44be5988f5f7671227f452886e6c.html#page=40",
+      "titleRu": "Главное реле EDC",
+      "titleEn": "EDC main relay",
+      "editorial": {
+        "sourceLocator": "MR14 pp.38–40; blink only; verify installed ECU/software",
+        "ru": {
+          "scope": "Iveco EuroCargo Tector, MR14 от 31.05.2002, EDC7 SW 3.3_1. Только мигающий код; не считать его кодом UDS, SPN или показанием Autocom. Проверить установленный блок.",
+          "meaning": "В таблице MR14 этот мигающий код относится к позиции «Главное реле EDC». Вид электрического или механического отказа отдельно не установлен.",
+          "location": null,
+          "checks": "Сверить команду и состояние реле по точной схеме, проверить питание, предохранитель и соединения на обесточенной машине; не перемыкать защитные цепи.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco EuroCargo Tector, MR14 dated 2002-05-31, EDC7 SW 3.3_1. Blink code only; no UDS, SPN or Autocom equivalence. Confirm installed ECU.",
+          "meaning": "MR14 blink-code table identifies EDC main relay. The specific electrical or mechanical failure mode is not established by this entry.",
+          "location": null,
+          "checks": "Compare relay command and state using the exact diagram; inspect supply, fuse and connections on a de-energized vehicle; do not bypass protective circuits.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-eurocargo-edc7-sw33-r3.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "EDC7",
+      "variant": "EUROCARGO TECTOR / MR14 2002-05-31 / SW 3.3_1 BLINK",
+      "code": "9.6",
+      "expectedDescription": "Внутренняя ошибка EDC",
+      "sourceUrl": "https://www.todomecanica.com/component/k2/download/9952_854c44be5988f5f7671227f452886e6c.html#page=40",
+      "titleRu": "Внутренняя ошибка EDC",
+      "titleEn": "Internal EDC fault",
+      "editorial": {
+        "sourceLocator": "MR14 pp.38–40; blink only; verify installed ECU/software",
+        "ru": {
+          "scope": "Iveco EuroCargo Tector, MR14 от 31.05.2002, EDC7 SW 3.3_1. Только мигающий код; не считать его кодом UDS, SPN или показанием Autocom. Проверить установленный блок.",
+          "meaning": "В таблице MR14 этот мигающий код относится к позиции «Внутренняя ошибка EDC». Вид электрического или механического отказа отдельно не установлен.",
+          "location": null,
+          "checks": "Сохранить отчёт, проверить питание, массу и идентификатор ЭБУ. Не перепрошивать и не заменять блок только по этому коду.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco EuroCargo Tector, MR14 dated 2002-05-31, EDC7 SW 3.3_1. Blink code only; no UDS, SPN or Autocom equivalence. Confirm installed ECU.",
+          "meaning": "MR14 blink-code table identifies Internal EDC fault. The specific electrical or mechanical failure mode is not established by this entry.",
+          "location": null,
+          "checks": "Save report, check ECU power, ground and identifier. Do not reflash or replace the controller solely because of the code.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "iveco-eurocargo-edc7-sw33-r3.json",
+      "protocol": "OEM",
+      "make": "IVECO",
+      "ecu": "EDC7",
+      "variant": "EUROCARGO TECTOR / MR14 2002-05-31 / SW 3.3_1 BLINK",
+      "code": "9.7",
+      "expectedDescription": "Питание датчиков",
+      "sourceUrl": "https://www.todomecanica.com/component/k2/download/9952_854c44be5988f5f7671227f452886e6c.html#page=40",
+      "titleRu": "Питание датчиков",
+      "titleEn": "Sensor supply",
+      "editorial": {
+        "sourceLocator": "MR14 pp.38–40; blink only; verify installed ECU/software",
+        "ru": {
+          "scope": "Iveco EuroCargo Tector, MR14 от 31.05.2002, EDC7 SW 3.3_1. Только мигающий код; не считать его кодом UDS, SPN или показанием Autocom. Проверить установленный блок.",
+          "meaning": "В таблице MR14 этот мигающий код относится к позиции «Питание датчиков». Вид электрического или механического отказа отдельно не установлен.",
+          "location": null,
+          "checks": "Подтвердить группы датчиков по схеме, проверить связанные ошибки и опорное питание штатным методом; не подавать внешнее напряжение.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Iveco EuroCargo Tector, MR14 dated 2002-05-31, EDC7 SW 3.3_1. Blink code only; no UDS, SPN or Autocom equivalence. Confirm installed ECU.",
+          "meaning": "MR14 blink-code table identifies Sensor supply. The specific electrical or mechanical failure mode is not established by this entry.",
+          "location": null,
+          "checks": "Identify sensor groups using the wiring diagram, check related codes and reference supply using the prescribed method; do not apply external voltage.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    }
+  ]
+}
