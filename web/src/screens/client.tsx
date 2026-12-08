@@ -1023,14 +1023,20 @@ export function Orders({as,calendarDate,calendarPeriod}:{as:'client'|'performer'
   return <OrdersForAccount key={(me?.id??'guest')+':'+as} as={as} userId={me?.id??'guest'}/>;
 }
 function OrdersForAccount({as,userId}:{as:'client'|'performer';userId:string}) {
-  const list=usePrivateRead<any[]>(()=>get(`/api/orders?as=${as}`),
-    'orders:'+userId+':'+as,e=>e.type==='order');
+  const [tab, setTab] = useState<'list' | 'black' | 'cars'>('list');
+  const list=usePrivateRead<any[]>(()=>as==='client'||tab==='cars'?get(`/api/orders?as=${as}`):Promise.resolve([]),
+    'orders:'+userId+':'+as+(as==='performer'?':'+tab:''),e=>e.type==='order');
   const bookings=usePrivateRead<any[]>(()=>as==='client'?get('/api/bookings'):Promise.resolve([]),
     'bookings:'+userId+':'+as,e=>e.type==='booking');
-  const [tab, setTab] = useState<'list' | 'black' | 'cars'>('list');
   const [ctab, setCtab] = useState<'now' | 'my' | 'hist' | 'black'>('now');
   if (as === 'performer' && tab === 'black') return <main><h1>История</h1><HistoryTabs tab={tab} setTab={setTab} /><PerformerBlacklist /></main>;
-  if (as === 'performer' && tab === 'cars') return <main><h1>История</h1><HistoryTabs tab={tab} setTab={setTab} />{list.data ? <JobsByCar orders={list.data} /> : <Loading error={list.error} />}</main>;
+  if (as === 'performer' && tab === 'cars') return <main><h1>История</h1><HistoryTabs tab={tab} setTab={setTab} />
+    <p className="note">Сводка по машинам: текущие заявки и до 100 недавних записей истории. Полный поиск и страницы — во вкладке «Все заявки».</p>
+    {list.data ? <JobsByCar orders={list.data} /> : <Loading error={list.error} />}</main>;
+  if (as === 'performer' && tab === 'list') return <main className="performer-orders-page"><h1>История</h1>
+    <HistoryTabs tab={tab} setTab={setTab} /><a className="btn ghost small" href="#/work/jobs/calendar">Календарь выездов</a>
+    <PerformerOrderPages userId={userId}/>
+  </main>;
   const live = (o: any) => !['completed', 'cancelled', 'no_performer'].includes(o.status);
   const shown = as === 'performer' ? list.data : (list.data ?? []).filter((o: any) => ctab === 'now' ? live(o) : !live(o));
   const activeBookings = (bookings.data ?? []).filter(isOpenBooking);
@@ -1121,6 +1127,51 @@ function MyPerformers({ black }: { black: boolean }) {
       ))}
     </div>
   );
+}
+
+function PerformerOrderPages({userId}:{userId:string}) {
+  const [view,setView]=useState<'active'|'history'>('active');
+  const [page,setPage]=useState(1);
+  const [input,setInput]=useState('');
+  const [query,setQuery]=useState('');
+  const valid=input.trim()===''||(/^[0-9]{1,10}$/.test(input.trim())&&Number(input.trim())>0&&Number(input.trim())<=2147483647);
+  const params=new URLSearchParams({view,page:String(page),q:query});
+  const path='/api/performer/orders/page?'+params;
+  const list=usePrivateRead<{items:any[];page:number;pageSize:number;hasNext:boolean}>(async()=>{
+    const result=await get(path);
+    if(!result||!Array.isArray(result.items)||result.page!==page||result.pageSize!==30||
+      result.items.length>30||typeof result.hasNext!=='boolean')throw new Error('Некорректный ответ списка заявок');
+    return result;
+  },'performer-orders:'+userId+':'+path,e=>e.type==='order'||e.type==='reconnect');
+  return <section className="stack" aria-label="Заявки исполнителя">
+    <div className="grid2" role="group" aria-label="Раздел заявок">
+      {(['active','history'] as const).map(v=><button type="button" className="seg" key={v}
+        aria-pressed={view===v} onClick={()=>{setView(v);setPage(1);}}>{v==='active'?'Активные':'История'}</button>)}
+    </div>
+    <form className="stack" onSubmit={e=>{e.preventDefault();if(valid){setQuery(input.trim());setPage(1);}}}>
+      <label className="stack" style={{gap:4}}><span className="label">Поиск по номеру в выбранном разделе</span>
+        <input inputMode="numeric" value={input} onChange={e=>setInput(e.target.value)} placeholder="Номер заявки" maxLength={10} aria-invalid={!valid}/>
+      </label>
+      {!valid&&<span className="err">Введите корректный номер заявки.</span>}
+      <div className="row" style={{flexWrap:'wrap'}}>
+        <button type="submit" className="btn small" disabled={!valid}>Найти</button>
+        {(input!==''||query!=='')&&<button type="button" className="btn ghost small" onClick={()=>{setInput('');setQuery('');setPage(1);}}>Сбросить</button>}
+      </div>
+    </form>
+    {list.error?<div className="card stack" role="alert"><b>Не удалось загрузить заявки</b>
+      <button type="button" className="btn ghost small" onClick={()=>{void list.reload();}}>Повторить загрузку заявок</button></div>
+      :!list.data?<Loading/>:list.data.items.length===0?<div className="empty">{query?'В этом разделе заявка с таким номером не найдена.':view==='active'?'Активных заявок сейчас нет.':'На этой странице нет завершённых заявок.'}</div>
+      :<div className="rows">{list.data.items.map(o=><a key={o.id} href={`#/order/${o.id}`} className="list-item">
+        <div className="stack" style={{gap:2}}><b>№{o.number} · {SERVICES[o.service]?.name??o.service}{o.is_sos?' · SOS':''}</b>
+          <span className="note">{fmtTime(o.created_at)} · {o.address??o.estimate?.zoneName}</span></div>
+        <span className={`pill ${STATUS[o.status]?.tone??''}`}>{o.unilateral_status==='disputed'?'Разбирательство':o.unilateral_status==='pending_client'?'На подтверждении':STATUS[o.status]?.name??o.status}</span>
+      </a>)}</div>}
+    <div className="row" style={{flexWrap:'wrap',alignItems:'center'}}>
+      <button type="button" className="btn ghost small" disabled={page===1||list.loading} onClick={()=>setPage(p=>Math.max(1,p-1))}>Назад</button>
+      <span className="note" aria-live="polite">Страница {page}</span>
+      <button type="button" className="btn ghost small" disabled={!list.data?.hasNext||list.loading||page>=100000} onClick={()=>setPage(p=>p+1)}>Далее</button>
+    </div>
+  </section>;
 }
 
 function HistoryTabs({ tab, setTab }: { tab: string; setTab: (t: any) => void }) {
@@ -1726,7 +1777,7 @@ function JobsByCar({ orders }: { orders: any[] }) {
           </div>
         );
       })}
-      <span className="note">Нажмите машину — откроются все ваши работы по ней.</span>
+      <span className="note">Нажмите машину — откроются работы по ней из этой сводки.</span>
     </div>
   );
 }
