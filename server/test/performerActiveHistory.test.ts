@@ -71,6 +71,10 @@ test('performer list retains older accepted jobs independently of the 100-row hi
     }
     assert.equal((await t.api('GET','/api/performer/orders/page',undefined,client.token)).status,403);
     const clientRows = ok(await t.api('GET','/api/orders',undefined,client.token));
-    assert.equal(clientRows.length,100,'client list preserves its existing limit');
+    // #825 deliberately limits only terminal history, not active client work.
+    assert.equal(clientRows.length,102,'client retains both active orders plus 100 history rows');
+    assert.equal(clientRows.filter((o:any)=>o.status==='completed').length,100);
+    assert.deepEqual(clientRows.filter((o:any)=>o.status==='accepted').map((o:any)=>o.id).sort(),fixtures.map(f=>f.active).sort(),'client retains both older assigned orders');
+    assert.ok(clientRows.every((o:any)=>['accepted','completed'].includes(o.status)));
   } finally { await t.close(); }
 });
