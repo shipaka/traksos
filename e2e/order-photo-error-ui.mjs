@@ -158,6 +158,7 @@ try{
   });
   const point=await page.evaluate(()=>document.elementFromPoint(10,innerHeight-5)?.id);
   assert(point!=='fake-background-navigation','Background navigation painted above modal');
+  await page.evaluate(()=>document.getElementById('fake-background-navigation')?.remove());
   await page.keyboard.press('Escape');
   await preview.waitFor({state:'detached'});
   assert(await page.getByRole('button',{name:/Посмотреть фото ремонта/}).evaluate(el=>el===document.activeElement),'Photo focus did not return');

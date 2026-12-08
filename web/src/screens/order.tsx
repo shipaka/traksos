@@ -123,7 +123,7 @@ function OrderForSession({id,initialTab,userId}:{
 
       {d.status === 'cancelled' && <section className="card stack" aria-label="Расчёт отменённой заявки">
         <b>Заявка отменена</b>
-        {!d.cancelBreakdown&&<span className="note">Расчёт отмены пока не подтверждён. Обычная оплата выполненных работ не ожидается.</span>
+        {!d.cancelBreakdown&&<span className="note">Расчёт отмены пока не подтверждён. Обычная оплата выполненных работ не ожидается.</span>}
         <span className="note">{d.cancelReason}</span>
         {d.cancelBreakdown && <div className="stack">
           <b>Расчёт отмены</b>
@@ -1576,6 +1576,8 @@ function AccountOrderChat({id,status,open,setOpen,resume,authorizationSnapshot}:
             clearRecovered(request.requestId);remember(null);setSendError('');
             setRecoveryStatus('Предыдущая отправка подтверждена сервером.');
             if(request.kind==='text'&&resume.current.draft===request.body)setDraft('');
+            refreshRef.current();
+            return;
           }else setSendError('Сервер пока не подтвердил отправку. Повторите именно эту отправку — новое сообщение не будет создано дважды.');
         }catch{if(currentSession())setSendError('Не удалось проверить отправку. Повторите именно эту отправку, когда появится связь.');}
       }
