@@ -65,7 +65,8 @@ try {
   await page.addScriptTag({content:js});
   const change=async(mode,view)=>{
     await page.evaluate(([m,v])=>window.__renderStaff(m,v),[mode,view]);
-    await page.getByTestId('staff-back').waitFor();
+    const expected=view==='case'?(mode==='admin'?'#/admin/section/queue':'#/moderation/cases'):(mode==='admin'?'#/admin/section/support':mode==='moderator'?'#/moderation/support':'#/support');
+    await page.locator('[data-testid="staff-back"][href="'+expected+'"]').waitFor();
   };
   await change('moderator','case');
   assert(await page.getByTestId('staff-back').getAttribute('href')==='#/moderation/cases',
@@ -73,8 +74,8 @@ try {
   assert(await page.locator('a[href="#/admin/user/target-1"]').count()===0,
     'Moderator offered inaccessible admin user card');
   await change('admin','case');
-  assert(await page.getByTestId('staff-back').getAttribute('href')==='#/admin',
-    'Admin case return route regressed');
+  assert(await page.getByTestId('staff-back').getAttribute('href')==='#/admin/section/queue',
+    'Admin case return must open the working queue');
   assert(await page.locator('a[href="#/admin/user/target-1"]').count()===1,
     'Admin user card lost legitimate shortcut');
 
