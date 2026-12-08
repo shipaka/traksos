@@ -49,7 +49,7 @@ function Session({token}:{token:string}){
       for(const e of authEvents)window.removeEventListener(e,invalidate);};
   },[]);
   if(invalid||hidden||getToken()!==token)return null;
-  if(offline)return <div className="tr-staff-workspace stack"><StaffWorkspaceHeader title="Рабочее пространство TrakSOS"/><p role="status">Рабочие данные скрыты без подключения.</p></div>;
+  if(offline)return <div className="tr-staff-workspace stack"><StaffWorkspaceHeader title="Рабочее пространство TrakSOS"/><p role="status">Рабочие данные скрыты без подключения.</p><p className="note">После восстановления сети кабинет заново проверит ваш рабочий доступ и загрузит актуальные данные.</p></div>;
   return <StaffRefreshBoundary pulse={pulse}><Desk key={epoch} token={token}/></StaffRefreshBoundary>;
 }
 function Desk({token}:{token:string}){
@@ -90,7 +90,7 @@ function Manage({run,busy}:{run:Run;busy:boolean}){
         <option value="accountant">Бухгалтер</option><option value="analyst">Аналитик</option><option value="advertiser">Рекламщик</option></select></label>
       <button className="btn" type="submit" disabled={busy||!phone.trim()}>Пригласить сотрудника</button>
     </form>
-    {data.loading?<p role="status">Загружаем сотрудников…</p>:data.error?<p role="alert">{data.error}</p>:data.data&&<>
+    {data.loading?<p role="status">Загружаем сотрудников…</p>:data.error?<StaffReadError message={data.error} reload={data.reload}/>:data.data&&<>
       {!data.data.items.length&&<p>Нет назначений.</p>}
       {data.data.items.map(a=><div className="card stack" key={a.id}><b>{a.name} · {names[a.role]}</b>
         <span>{a.state==='active'?'Доступ действует':a.state==='expired'?'Приглашение истекло':'Ожидает принятия'}</span>
