@@ -2,7 +2,7 @@ import { OrderVehiclePicker } from './orderVehiclePicker.tsx';
 import { GarageTrailers } from './garageTrailers.tsx';
 import { DiagnosticTimelineContent,type DiagnosticTimelineItem } from './miniTimeline.tsx';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { get, post, postOrder, put, patch, del, rub, fmtTime, fmtPhone } from '../api.ts';
+import { get, getSessionEpoch, post, postOrder, put, patch, del, rub, fmtTime, fmtPhone } from '../api.ts';
 import { SERVICES, SYMPTOMS, TIERS, STATUS, CONSULT_CONF, ON_SITE, seriesHint } from '../dict.ts';
 import { useLoad, useAction, useMe, go, Loading, Field, Chips, Back, VehicleFields, LiveStrip, type VehicleValue } from '../ui.tsx';
 import { BookingRows, BookingList, isOpenBooking } from './base.tsx';
@@ -418,7 +418,7 @@ function ConsultForAccount() {
           <li>В конце мастер оставляет подсказку: что подозревает и насколько уверен.</li>
           <li>Вы нажимаете «Вопрос решён» — или «Нужен выезд»: подсказка перейдёт мастеру на выезде, а вам скидка.</li>
           <li>Консультация — предварительное мнение, а не диагностика. Деньги вернём, только если помощи не было: мастер не ответил или бросил разговор.</li>
-          <li>Не нажали «Вопрос решён» — консультация закроется сама через сутки.</li>
+          <li>Консультация ждёт вашего подтверждения; без него автоматически не закрывается.</li>
         </ol>
       </div>
 
@@ -484,6 +484,9 @@ function SelfOrderWarning({ me }: { me: any }) {
 
 // Новая заявка --------------------------------------------------------------
 
+// One-shot same-session specialist handoff. No GPS or payment consent carried.
+let specialistHandoff:{epoch:number;userId:string;source:string;address:string;description:string;target:string;until:number}|null=null;
+
 export function NewOrder({service}:{service:string}) {
   const {me}=useMe();
   return <NewOrderForAccount key={(me?.id??'guest')+':'+service+':'+location.hash}
@@ -530,10 +533,15 @@ function NewOrderForAccount({service}:{service:string}) {
   const [garageTrailerId,setGarageTrailerId]=useState('');
   const availableTrailers=(trailers.data?.items??[]).filter(t=>!t.archived_at&&(!me?.owner_id||!vehicleId||t.truck_id===vehicleId));
   const [car, setCar] = useState<VehicleValue>({ brand: '', model: '', year: '' });
-  const [description, setDescription] = useState(sym ? sym.name : '');
+  const [handoff]=useState(()=>{
+    const h=specialistHandoff;
+    return h&&h.until>Date.now()&&h.epoch===getSessionEpoch()&&h.userId===me?.id&&h.source===fromConsult&&h.target===service?h:null;
+  });
+  useEffect(()=>{if(handoff&&specialistHandoff===handoff)specialistHandoff=null;},[handoff]);
+  const [description, setDescription] = useState(handoff?.description??(sym ? sym.name : ''));
   const [prefill] = useState(() => readOrderPrefill(me?.id));
   useEffect(() => { clearOrderPrefill(); }, []);
-  const [address, setAddress] = useState(prefill.address ?? '');
+  const [address, setAddress] = useState(handoff?.address??prefill.address??'');
   const [roadside, setRoadside] = useState(false);
   const [roadName, setRoadName] = useState('');
   const [roadKm, setRoadKm] = useState('');
@@ -557,7 +565,7 @@ function NewOrderForAccount({service}:{service:string}) {
     if (pricing.data && night === null) setNight(pricing.data.nightNow);
   }, [pricing.data]); // eslint-disable-line
   useEffect(() => {
-    if (vehicles.data?.length && !vehicleId) setVehicleId(vehicles.data[0].id);
+    if (!fromConsult&&vehicles.data?.length && !vehicleId) setVehicleId(vehicles.data[0].id);
   }, [vehicles.data]); // eslint-disable-line
   // A second tow must use the very same incident and car.
   useEffect(()=>{
@@ -577,10 +585,10 @@ function NewOrderForAccount({service}:{service:string}) {
   useEffect(() => {
     const c = consult.data;
     if (!c) return;
-    if (c.description && !description) setDescription(c.description);
+    if (c.description && !description && !handoff) setDescription(c.description);
     setGarageTrailerId(c.garageTrailerId??'');
     if (c.vehicleId) setVehicleId(c.vehicleId);
-    else if (!c.vehicle && c.brand) { setVehicleId(''); setCar({ brand: c.brand, model: c.model ?? '', year: c.year ? String(c.year) : '' }); }
+    else { setVehicleId(''); setCar({ brand: c.brand??'', model: c.model ?? '', year: c.year ? String(c.year) : '' }); }
   }, [consult.data]); // eslint-disable-line
   useEffect(() => {
     // Cancel stale previews when the declared region, address or GPS changes.
@@ -628,12 +636,12 @@ function NewOrderForAccount({service}:{service:string}) {
   }, [methods?.online, methods?.invoice, methods?.cash, method]);
 
   async function submit() {
-    if (!methods?.[method] || plannedTime) return;
+    if (!methods?.[method] || plannedTime || (fromConsult&&(!consult.data||vehicleId!==(consult.data.vehicleId??'')))) return;
     const r = await run(() => postOrder( {
       service, isSos: !!sos, problem: sos?.id, description: description || undefined, address: address || undefined,
       lat: geo?.lat, lng: geo?.lng, regionId: regionId || undefined, zoneId: zoneId || 'phone',
       tier: service === 'tow' ? undefined : tier, vehicleId: vehicleId || undefined, garageTrailerId:garageTrailerId||undefined,
-      ...carBody(vehicleId, car), groupTrip: groupAllowed && group, night: night ?? undefined, paymentMethod: method,
+      ...carBody(vehicleId,fromConsult&&consult.data?{brand:consult.data.brand??'',model:consult.data.model??'',year:consult.data.year?String(consult.data.year):''}:car), groupTrip: groupAllowed && group, night: night ?? undefined, paymentMethod: method,
       ...(isTow ? { destination: destination || undefined, cargo, loaded, driverOnSite } : {}),
       fromConsult: fromConsult || undefined,
       continueFrom: continueFrom || undefined,
@@ -704,6 +712,7 @@ function NewOrderForAccount({service}:{service:string}) {
     !isConsult && regionId !== 'other' && !zoneId && { id: 'f-where', name: 'тарифная зона' },
     !isConsult && regionId === 'other' && { id: 'f-where', name: 'индивидуальное согласование региона' },
     !est && { id: 'f-where', name: 'проверенная предварительная смета' },
+    !!fromConsult&&(!consult.data||vehicleId!==(consult.data.vehicleId??''))&&{id:'f-car',name:'проверенная исходная машина консультации'},
     !need.car && { id: 'f-car', name: 'марка машины' },
     !need.what && { id: 'f-what', name: 'описание задачи' },
     !need.where && { id: 'f-where', name: 'где машина' },
@@ -777,7 +786,7 @@ function NewOrderForAccount({service}:{service:string}) {
       {!isTow && !sos && (
         <div className="scroll-x" role="tablist" aria-label="Какой мастер нужен">
           {(['electric', 'air', 'autonomy', 'tyre', 'diag'] as const).map((k) => (
-            <button key={k} type="button" className="chip" role="tab" aria-pressed={service === k} onClick={() => { if (k !== service) go(`new/${k}${location.hash.includes('?') ? '?' + location.hash.split('?')[1] : ''}`); }}>{SERVICES[k].name}</button>
+            <button key={k} type="button" className="chip" role="tab" aria-pressed={service === k} onClick={() => { if (k !== service) {if(fromConsult&&me?.id){const h={epoch:getSessionEpoch(),userId:me.id,source:fromConsult,address,description,target:k,until:Date.now()+10000};specialistHandoff=h;window.setTimeout(()=>{if(specialistHandoff===h)specialistHandoff=null;},10000);}go(`new/${k}${location.hash.includes('?') ? '?' + location.hash.split('?')[1] : ''}`);} }}>{SERVICES[k].name}</button>
           ))}
         </div>
       )}
@@ -790,13 +799,13 @@ function NewOrderForAccount({service}:{service:string}) {
       )}
 
       <Step n={1} id="f-car" title="Машина" req done={need.car} missing={tried && !need.car}>
-        {vehicles.data?.length ? (
+        {fromConsult ? <div className="stack"><b>{consult.data?[consult.data.brand,consult.data.model,consult.data.year].filter(Boolean).join(' ')||'Исходная машина':'Проверяем исходную консультацию…'}</b><span className="note">Заключение относится только к этой машине.</span>{consult.error&&<button type="button" className="btn ghost small" onClick={()=>void consult.reload()}>Повторить загрузку консультации</button>}<a className="btn ghost small" href={'#/new/'+service}>Другая машина — отдельная заявка без заключения</a></div> : vehicles.data?.length ? (
           <OrderVehiclePicker vehicles={vehicles.data} value={vehicleId} onChange={id => {
             setVehicleId(id);if(!fromConsult&&!parallelWith&&!continueFrom)setGarageTrailerId('');
           }} />
         ) : null}
         {(() => { const v = vehicles.data?.find((x: any) => x.id === vehicleId); const h = v ? seriesHint(v.brand, v.year) : seriesHint(car.brand, car.year); return h ? <span className="note" style={{ color: 'var(--accent)' }}>{h}</span> : null; })()}
-        {!vehicleId && <VehicleFields value={car} onChange={setCar} />}
+        {!fromConsult&&!vehicleId && <VehicleFields value={car} onChange={setCar} />}
         <label>Обслуживаемый прицеп (необязательно)
           <select className="field" value={garageTrailerId} disabled={!!(fromConsult||parallelWith||continueFrom)||trailers.loading} onChange={e=>setGarageTrailerId(e.target.value)}>
             <option value="">Без привязки к прицепу</option>
@@ -987,9 +996,7 @@ function NewOrderForAccount({service}:{service:string}) {
             <div className="sum"><span>Запчасти и расходники</span><b>по чеку, отдельной строкой</b></div>
             <span className="note">{pricing.data?.billingStep === 30 ? 'Время работы считается по получасам: начатые полчаса — полные полчаса.' : 'Каждый начатый час работы считается полным — даже если работа заняла 10 минут.'} Сумму за работу мастер не вводит руками — её считает таймер.</span>
           </>}
-          {fromConsult && consult.data?.status && ['completed', 'awaiting_confirmation'].includes(consult.data.status) && (
-            <div className="sum" style={{ color: 'var(--good-fg)' }}><span>Скидка после консультации</span><b>−{rub(consult.data.consultBack?.backDiscount ?? 20_000)}</b></div>
-          )}
+          {fromConsult && <span className="note">{typeof consult.data?.consultDiscountAvailable==='number'?(consult.data.consultDiscountAvailable>0?`По последней проверке доступна скидка до ${rub(consult.data.consultDiscountAvailable)}. Сервер повторно проверит её при оформлении.`:'Скидка по этой консультации сейчас недоступна.'):'Доступность скидки пока не подтверждена сервером.'}</span>}
           {est.night && <span className="note">Ночной тариф уже учтён.</span>}
           {est.group && <span className="note">Совместный выезд: 70% от полной цены.</span>}
           <div className="hr" />
@@ -1060,7 +1067,7 @@ function OrdersForAccount({as,userId}:{as:'client'|'performer';userId:string}) {
         </button>
       </section>}
       {showingNow&&list.data&&<h2>Текущие обращения и заявки на подтверждении · {list.data.filter(live).length}</h2>}
-      {as === 'client' && ctab === 'hist' && list.data && <TaskArchive orders={list.data.filter((o: any) => !live(o))} />}
+      {as === 'client' && ctab === 'hist' && list.data && <TaskArchive orders={list.data} />}
       {as === 'client' && (ctab === 'my' || ctab === 'black') ? <MyPerformers black={ctab === 'black'} /> :
       as === 'client' && ctab === 'hist' ? null : !list.data ? <Loading error={list.error} /> : !shown!.length ?
         showingNow && (!bookings.data || activeBookings.length > 0)
@@ -1764,9 +1771,11 @@ function MastersNearby({ service, geo, brand, verifiedOnly }: { service: string;
 function TaskArchive({ orders }: { orders: any[] }) {
   const b = useLoad(() => get('/api/bookings'), []);
   const bookings = ((b.data ?? []) as any[]).filter((x) => !isOpenBooking(x));
-  const root = (o: any) => o.consult_of ?? o.id;
+  const root = (o: any) => o.case_root_id ?? o.consult_of ?? o.id;
+  const archived=(o:any)=>['completed','cancelled','no_performer'].includes(o.status);
+  const archiveRoots=new Set(orders.filter(archived).map(root));
   const groups = new Map<string, { orders: any[]; bookings: any[] }>();
-  for (const o of [...orders].sort((x, y) => +new Date(x.created_at) - +new Date(y.created_at))) {
+  for (const o of [...orders].filter(o=>archiveRoots.has(root(o))).sort((x, y) => +new Date(x.created_at) - +new Date(y.created_at))) {
     const k = root(o);
     if (!groups.has(k)) groups.set(k, { orders: [], bookings: [] });
     groups.get(k)!.orders.push(o);
@@ -1781,10 +1790,10 @@ function TaskArchive({ orders }: { orders: any[] }) {
   const sum = (o: any) => o.status === 'completed' ? (o.call_out_amount ?? 0) + (o.work_amount ?? 0) : 0;
   return (
     <div className="stack">
-      <span className="note">Одна поломка — одна задача: консультация, выезды, эвакуатор и сервис по ней собраны вместе.</span>
+      <span className="note">Здесь завершённые задачи и их известные активные продолжения. Суммы выездов — базовые, без сборов, скидок и возвратов; это не итог списаний.</span>
       {list.map((g) => {
         const first = g.orders[0];
-        const total = g.orders.reduce((a, o) => a + sum(o), 0) + g.bookings.reduce((a, x) => a + (x.status === 'closed' ? x.toPay ?? 0 : 0), 0);
+        const total = g.orders.reduce((a, o) => a + sum(o), 0);
         const steps = g.orders.length + g.bookings.length;
         const title = first.problem ? (SYMPTOMS.find((p) => p.id === first.problem)?.name ?? first.description) : first.description || SERVICES[first.service]?.name;
         if (steps === 1) return (
@@ -1795,7 +1804,7 @@ function TaskArchive({ orders }: { orders: any[] }) {
         );
         return (
           <div key={first.id} className="card">
-            <div className="between"><b>{title || 'Задача'}</b>{total > 0 && <span className="pill">{rub(total)}</span>}</div>
+            <div className="between"><b>{title || 'Задача'}</b>{total > 0 && <span className="pill">Базовые выезды: {rub(total)}</span>}</div>
             <span className="note">{fmtTime(first.created_at)} · {steps} шага</span>
             <ol className="tl">
               {g.orders.map((o) => (

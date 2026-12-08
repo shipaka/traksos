@@ -60,6 +60,10 @@ test('консультация: подсказка обязательна, «В�
 test('консультация → выезд: подсказка у мастера, скидка 200 ₽ один раз', async () => {
   const id = await takeConsult();
   ok(await t.api('POST', `/api/orders/${id}/consult-finish`, { hints: ['Проводка'], confidence: 'sure' }, master.token));
+  const before=ok(await t.api('GET', `/api/orders/${id}`, undefined, client.token));
+  assert.equal(before.consultDiscountAvailable,20_000);
+  const wrong=await t.api('POST','/api/orders',{service:'electric',zoneId:'spb',fromConsult:id,brand:'Volvo'},client.token);
+  assert.equal(wrong.body.error,'different_vehicle');
   const v = ok(await t.api('POST', '/api/orders', { service: 'electric', zoneId: 'spb', fromConsult: id, description: 'После консультации' }, client.token));
   assert.equal(v.order.money.discount, 20_000);
   assert.equal(v.order.discountReason, 'Скидка после консультации');
@@ -71,6 +75,7 @@ test('консультация → выезд: подсказка у масте�
   // в консультации видны выезды, вызванные после неё
   const c = ok(await t.api('GET', `/api/orders/${id}`, undefined, client.token));
   assert.equal(c.followUps.length, 2);
+  assert.equal(c.consultDiscountAvailable,0);
   // чужую консультацию не подставить
   const stranger = await t.login('+79994445566');
   assert.equal((await t.api('POST', '/api/orders', { service: 'electric', zoneId: 'spb', fromConsult: id }, stranger.token)).body.error, 'forbidden');

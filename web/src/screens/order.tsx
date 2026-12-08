@@ -1035,7 +1035,7 @@ function ConsultClient({ d }: { d: any }) {
         <a key={f.id} className="linkrow" href={`#/order/${f.id}`}><span><b>Выезд №{f.number} · {SERVICES[f.service]?.name}</b><small>{STATUS[f.status]?.name}</small></span><span aria-hidden="true">›</span></a>
       ))}
       {st !== 'completed' || (d.completedAt && Date.now() - new Date(d.completedAt).getTime() < (back?.backHours ?? 48) * 3600_000) ? (
-        <button className="btn ghost" onClick={() => go(`new/electric?from=${d.id}`)}>Нужен выезд{back && !d.followUps?.length && st !== 'accepted' ? ` · скидка ${rub(back.backDiscount)}` : ''}</button>
+        <button className="btn ghost" onClick={() => go(`new/electric?from=${d.id}`)}>Нужен выезд{typeof d.consultDiscountAvailable==='number'&&d.consultDiscountAvailable>0 ? ` · возможна скидка ${rub(d.consultDiscountAvailable)}` : ''}</button>
       ) : null}
     </div>
   );
@@ -1047,12 +1047,12 @@ function ConsultConfirm({ d, onDone }: { d: any; onDone: () => void }) {
   return (
     <div className="card hi">
       <b>Вопрос решён?</b>
-      <span className="note">Подтвердите консультацию — {rub(d.money.total)}. Если без выезда не обойтись, вызовите мастера: подсказка перейдёт к нему, а вам скидка {rub(d.consultBack?.backDiscount ?? 0)}.</span>
+      <span className="note">Подтвердите консультацию — {rub(d.money.total)}. Если без выезда не обойтись, вызовите мастера: подсказка перейдёт к нему, условия скидки будут повторно проверены при оформлении.</span>
       <button className="btn good" disabled={busy} onClick={() =>
         run(() => post(`/api/orders/${d.id}/confirm`, { total: d.money.total }), 'Спасибо! Консультация закрыта').then((r) => r && onDone())}>Вопрос решён · {rub(d.money.total)}</button>
       <button className="btn ghost" onClick={() => go(`new/electric?from=${d.id}`)}>Нужен выезд</button>
       <a className="btn ghost" href={`#/support/new?order=${d.id}`}>Помощи не было — в поддержку</a>
-      <span className="note">Не нажмёте — консультация закроется сама через сутки.</span>
+      <span className="note">Без вашего подтверждения консультация остаётся на согласовании.</span>
     </div>
   );
 }

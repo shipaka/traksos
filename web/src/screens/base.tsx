@@ -616,15 +616,25 @@ function BaseSetupPanel() {
   const cab = useBaseLoad(() => baseGet('/api/base'), []);
   const { busy, run } = useAction();
   const [f, setF] = useState<any>(null);
+  const originalName=useRef<string|null>(null);
   const [day, setDay] = useState('');
   const [gpsStatus, setGpsStatus] = useState<'idle'|'loading'|'ok'|'error'>('idle');
   const [gpsError, setGpsError] = useState('');
   useEffect(() => {
     if (!cab.data || f) return;
     const c = cab.data.center;
+    originalName.current=c?.name??'';
     setF(c ? { name: c.name, address: c.address, hours: c.hours, inn: c.inn ?? '', lat: c.lat, lng: c.lng, brands: c.brands, staff: c.staff, conditions: c.conditions, accepts: c.accepts, closedDays: (c.closed_days ?? []).map((x: string) => x.slice(0, 10)), paused: c.paused }
       : { name: '', address: '', hours: '08:00–20:00', inn: '', lat: null, lng: null, brands: [], staff: { electric: 'own' }, conditions: ['parking'], accepts: ['quick', 'day'], closedDays: [], paused: false });
   }, [cab.data]); // eslint-disable-line
+  const unsavedName=!!f&&originalName.current!==null&&f.name!==originalName.current;
+  useEffect(()=>{
+    if(!unsavedName)return;
+    const switchGuard=(event:Event)=>{if(!window.confirm('Название СТО не сохранено. Перейти в другой кабинет и потерять изменение?'))event.preventDefault();};
+    const unloadGuard=(event:BeforeUnloadEvent)=>{event.preventDefault();event.returnValue='';};
+    window.addEventListener('traksos:before-cabinet-switch',switchGuard);window.addEventListener('beforeunload',unloadGuard);
+    return()=>{window.removeEventListener('traksos:before-cabinet-switch',switchGuard);window.removeEventListener('beforeunload',unloadGuard);};
+  },[unsavedName]);
   if (!f) return <main><StationLoading error={cab.error} reload={cab.reload} /></main>;
   const first = !cab.data?.center;
   const set = (k: string, v: any) => setF({ ...f, [k]: v });
