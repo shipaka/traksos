@@ -1520,7 +1520,6 @@ export function Profile() {
 }
 function ProfileForAccount() {
   const { me, reload, mode } = useMe();
-  const { busy, run } = useAction();
   const [name, setName] = useState(me?.name ?? '');
   const [company, setCompany] = useState(me?.company_name ?? '');
   const [inn, setInn] = useState(me?.company_inn ?? '');
@@ -1630,7 +1629,7 @@ function ProfileForAccount() {
         )}
         {profileNotice&&<p role="status">{profileNotice}</p>}
         {needsCheck&&<button type="button" className="btn ghost" disabled={profileWorking} onClick={()=>void saveProfile(true)}>Проверить данные на сервере</button>}
-        <button className="btn" disabled={busy||profileWorking||needsCheck||nameInvalid||companyInvalid||innInvalid||clearingUnsupported||!Object.keys(changes).length}>Сохранить</button>
+        <button className="btn" disabled={profileWorking||needsCheck||nameInvalid||companyInvalid||innInvalid||clearingUnsupported||!Object.keys(changes).length}>Сохранить</button>
       </form>
       <div className="card stack">
         <b>Безопасность аккаунта</b>
