@@ -15,6 +15,7 @@ const stubs={
   export function Back(){return <a href="#/">Назад</a>;}
   export function Loading({error}){return <span role="status">{error??'Загрузка'}</span>;}
   export function go(path){window.mock.routes.push(path);}
+  export function useMe(){return {me:{roles:['courier']}};}
  `
 };
 const b=await build({
@@ -116,6 +117,13 @@ try{
  assert.equal(await button(/Уведомление: Чужой ответ/).count(),0);
  assert.equal(await button(/Уведомление: Промежуточный ответ/).count(),0);
  assert.equal(await page.getByText('Другой аккаунт',{exact:true}).count(),1);
+ await page.evaluate(()=>window.switchAccount('courier'));
+ await wait('gets',endpoint,6);
+ await settle('gets',endpoint,5,{unread:0,items:[{...notice(301,'Назначена доставка','2026-11-25'),kind:'shop',data:{shopOrderId:'shop-A',courierDeliveryId:'delivery-A'}}],nextBefore:null});
+ await button(/Уведомление: Назначена доставка/).click();
+ await wait('gets','/api/courier/jobs/delivery-A',1);
+ await settle('gets','/api/courier/jobs/delivery-A',0,{id:'delivery-A',shopOrderId:'shop-A'});
+ await page.waitForFunction(()=>window.mock.routes.includes('courier/jobs/delivery-A'));
  assert.deepEqual(errors,[]);
  console.log('notification history pagination: PASS');
 }finally{await browser.close();}
