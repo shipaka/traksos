@@ -63,6 +63,26 @@ try{
  await settle(6,{items:[archived,active]});
  await page.waitForFunction(()=>!Array.from(document.querySelectorAll('button')).find(b=>b.textContent==='Сохранить').disabled);
  assert.equal(await page.getByLabel('Марка',{exact:true}).inputValue(),'Kogel');
+ // A fresh revision must not silently overwrite changes from another device.
+ await button('Изменить').click();
+ await page.getByLabel('Марка',{exact:true}).fill('Draft edit');
+ await refresh.click();await wait(8);
+ await settle(7,{items:[archived,{...active,brand:'Server edit',revision:2}]});
+ await page.getByText('Карточка изменилась. Откройте редактирование заново.').waitFor();
+ assert.equal(await page.getByText('Редактировать прицеп',{exact:true}).count(),0);
+ assert.equal(await page.getByLabel('Марка',{exact:true}).inputValue(),'');
+ // Even if transport resolves after sign-out, no private snapshot or
+ // follow-up read can escape into the replacement session.
+ await page.getByLabel('Марка',{exact:true}).fill('New trailer');
+ await save.click();await wait(9);
+ await page.evaluate(()=>window.dispatchEvent(new Event('traksos-auth-session-change')));
+ await page.getByText('Сессия изменилась. Откройте раздел снова.').waitFor();
+ await settle(8,{ok:true});
+ await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+ assert.equal(await page.evaluate(()=>window.calls.length),9);
+ assert.equal(await page.getByText('Server edit 2015',{exact:true}).count(),0);
+ assert.equal(await page.getByLabel('Марка',{exact:true}).count(),0);
+ assert.equal(await refresh.count(),0);
  assert.deepEqual(errors,[]);
- console.log('PASS: trailer garage loading, archive filter, single write, refresh failure and explicit recovery');
+ console.log('PASS: trailer garage loading, archive filter, single write, refresh failure, revision and session isolation');
 }finally{await browser.close();}
