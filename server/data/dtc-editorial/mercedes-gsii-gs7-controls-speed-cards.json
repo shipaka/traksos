@@ -1,0 +1,1523 @@
+{
+  "schema": 1,
+  "cards": [
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "0160",
+      "expectedDescription": "Сбой CAN автомобиля",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=43",
+      "titleRu": "Неисправность общей шины автомобиля",
+      "titleEn": "Vehicle bus fault",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 43 / 0160",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Сверить исполнение КПП, код комплектации и ЭБУ; год, применимость по VIN, сторонние алиасы и распиновки не подтверждены.",
+          "meaning": "Не путать с отдельной шиной КПП из 0173: GS сообщает о сети автомобиля, а не об одном потерянном кадре INS.",
+          "location": null,
+          "checks": "Сопоставить время события с ошибками связи в FR и других блоках. Если ошибки общие, не начинать с замены GS.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "gsii-source-groups.svg: отличия сети автомобиля, сети КПП, входов оборотов и тахографа; не монтажная схема."
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Confirm transmission build, equipment and module. Year, VIN fitment, third-party aliases and pinouts are not established.",
+          "meaning": "Distinguish this vehicle network fault from the separate transmission bus in 0173 and the INS-specific signal in 0175.",
+          "location": null,
+          "checks": "Compare the timestamp with communication failures logged by FR and other units. Do not start with GS replacement if the event spans modules.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "gsii-source-groups.svg: distinguish vehicle CAN, transmission CAN, shaft-speed sources and tachograph; not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "0161",
+      "expectedDescription": "Нарушение обмена CAN автомобиля",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=43",
+      "titleRu": "Нарушение обмена по CAN автомобиля",
+      "titleEn": "Vehicle CAN communication disturbance",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 43 / 0161",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Сверить исполнение КПП, код комплектации и ЭБУ; год, применимость по VIN, сторонние алиасы и распиновки не подтверждены.",
+          "meaning": "Блок GS зарегистрировал нарушение обмена; код не указывает, оборван ли провод или исчезло сообщение другого блока.",
+          "location": null,
+          "checks": "Проверить, какие ещё блоки видели тот же эпизод и было ли падение питания. Оценивать подключение только по схеме конкретного ТС.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "gsii-source-groups.svg: отличия сети автомобиля, сети КПП, входов оборотов и тахографа; не монтажная схема."
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Confirm transmission build, equipment and module. Year, VIN fitment, third-party aliases and pinouts are not established.",
+          "meaning": "GS logged a communication disturbance; it does not identify a broken wire or prove that one module stopped transmitting.",
+          "location": null,
+          "checks": "Compare other modules' records and any supply interruption at the same time. Assess connections using the drawing for the fitted vehicle.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "gsii-source-groups.svg: distinguish vehicle CAN, transmission CAN, shaft-speed sources and tachograph; not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "0173",
+      "expectedDescription": "CAN КПП: однопроводный режим",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=43",
+      "titleRu": "CAN коробки работает в однопроводном режиме",
+      "titleEn": "Transmission CAN single-wire operation",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 43 / 0173",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Сверить исполнение КПП, код комплектации и ЭБУ; год, применимость по VIN, сторонние алиасы и распиновки не подтверждены.",
+          "meaning": "Запись относится к CAN коробки. Сохранение частичного обмена не означает, что физическая линия исправна.",
+          "location": null,
+          "checks": "Отделить события CAN коробки от 0160/0161. Проверять ветвь по схеме установленной коробки; не переносить контакты и параметры с CAN автомобиля.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "gsii-source-groups.svg: отличия сети автомобиля, сети КПП, входов оборотов и тахографа; не монтажная схема."
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Confirm transmission build, equipment and module. Year, VIN fitment, third-party aliases and pinouts are not established.",
+          "meaning": "This concerns the transmission CAN. Some communication continuing does not establish a healthy physical link.",
+          "location": null,
+          "checks": "Separate transmission CAN events from 0160/0161. Use the fitted transmission diagram; do not copy terminals or expected readings from the vehicle CAN.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "gsii-source-groups.svg: distinguish vehicle CAN, transmission CAN, shaft-speed sources and tachograph; not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "0175",
+      "expectedDescription": "INS: нет сигнала или сигнал недостоверен",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=43",
+      "titleRu": "Сигнал блока приборов INS отсутствует или неверен",
+      "titleEn": "INS signal missing or invalid",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 43 / 0175",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Сверить исполнение КПП, код комплектации и ЭБУ; год, применимость по VIN, сторонние алиасы и распиновки не подтверждены.",
+          "meaning": "GS не принял достоверный сигнал INS. Это не обязательно отказ всей сети автомобиля или неисправная приборная панель.",
+          "location": null,
+          "checks": "Сравнить время со штатным отчётом INS и проверить, затронут ли один источник или несколько. Не заменять панель по записи другого блока.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "gsii-source-groups.svg: отличия сети автомобиля, сети КПП, входов оборотов и тахографа; не монтажная схема."
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Confirm transmission build, equipment and module. Year, VIN fitment, third-party aliases and pinouts are not established.",
+          "meaning": "GS did not receive a valid INS signal. This does not automatically mean a failed instrument cluster or the whole vehicle network is down.",
+          "location": null,
+          "checks": "Check the corresponding INS report and whether one source or many are affected. Do not replace the cluster from another module's entry alone.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "gsii-source-groups.svg: distinguish vehicle CAN, transmission CAN, shaft-speed sources and tachograph; not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "1010",
+      "expectedDescription": "Внутренний сбой GS II",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=43",
+      "titleRu": "GS II сообщает о внутреннем сбое (1010)",
+      "titleEn": "GS II internal fault indication (1010)",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 43 / 1010",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Сверить исполнение КПП, код комплектации и ЭБУ; год, применимость по VIN, сторонние алиасы и распиновки не подтверждены.",
+          "meaning": "В таблице это внутренний сбой без уточнения узла. Совпадающее краткое описание с 1014/1403 не делает коды взаимозаменяемыми.",
+          "location": null,
+          "checks": "Записать полный идентификатор блока и сопутствующие ошибки питания. При устойчивой ошибке направить первичный отчёт на проверку блока, не угадывать компонент.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Confirm transmission build, equipment and module. Year, VIN fitment, third-party aliases and pinouts are not established.",
+          "meaning": "The table gives an internal fault without localizing the failed part. A similar label in 1014/1403 does not make these codes interchangeable.",
+          "location": null,
+          "checks": "Retain the complete module identification and supply-related faults. For a persistent issue, send the original diagnostic report for controller assessment rather than guessing a component.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "1011",
+      "expectedDescription": "Недействительные данные программирования",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=43",
+      "titleRu": "Не приняты данные программирования",
+      "titleEn": "Programming data invalid",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 43 / 1011",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Сверить исполнение КПП, код комплектации и ЭБУ; год, применимость по VIN, сторонние алиасы и распиновки не подтверждены.",
+          "meaning": "GS считает недействительными данные программирования, а не просто видит не ту опцию в комплектации (1012).",
+          "location": null,
+          "checks": "Выяснить, было ли недавнее программирование или прерывание питания. Сохранить версии до изменений и не подбирать прошивку по совпадению кода.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Confirm transmission build, equipment and module. Year, VIN fitment, third-party aliases and pinouts are not established.",
+          "meaning": "GS rejects programming data; that is distinct from a configuration mismatch in 1012.",
+          "location": null,
+          "checks": "Check for a recent programming session or interruption of supply. Record versions before making changes and do not select firmware by fault code.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "1012",
+      "expectedDescription": "Некорректная параметризация GS II",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=43",
+      "titleRu": "Параметризация GS II не соответствует",
+      "titleEn": "GS II configuration mismatch",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 43 / 1012",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Сверить исполнение КПП, код комплектации и ЭБУ; год, применимость по VIN, сторонние алиасы и распиновки не подтверждены.",
+          "meaning": "Ошибка касается параметров GS, а не подтверждённой механической поломки КПП.",
+          "location": null,
+          "checks": "Сверить установленный блок и штатную комплектацию, особенно после замены. Сохранить конфигурацию только для чтения перед согласованием исправления.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Confirm transmission build, equipment and module. Year, VIN fitment, third-party aliases and pinouts are not established.",
+          "meaning": "This concerns GS configuration rather than a demonstrated mechanical transmission failure.",
+          "location": null,
+          "checks": "Compare the fitted controller with the vehicle build, especially after replacement. Preserve a read-only record of the configuration before authorizing a correction.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "1013",
+      "expectedDescription": "Ошибка регулировки выжимного узла сцепления",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=43",
+      "titleRu": "Ошибка регулировки выжимного узла",
+      "titleEn": "Clutch release adjustment fault",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 43 / 1013",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Сверить исполнение КПП, код комплектации и ЭБУ; год, применимость по VIN, сторонние алиасы и распиновки не подтверждены.",
+          "meaning": "Не установлена корректная регулировка выжимного узла. Это не тождественно обрыву датчика хода B2.",
+          "location": null,
+          "checks": "Уточнить, был ли ремонт сцепления; сохранить результаты уже проведённой регулировки и коды B2. Не повторять обучение вслепую.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Confirm transmission build, equipment and module. Year, VIN fitment, third-party aliases and pinouts are not established.",
+          "meaning": "The release adjustment is not accepted. This does not establish an open B2 travel-sensor circuit.",
+          "location": null,
+          "checks": "Check recent clutch work and keep existing adjustment results and B2 faults. Do not repeat an adaptation blindly.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "1014",
+      "expectedDescription": "Внутренний сбой GS II",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=43",
+      "titleRu": "GS II сообщает о внутреннем сбое (1014)",
+      "titleEn": "GS II internal fault indication (1014)",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 43 / 1014",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Сверить исполнение КПП, код комплектации и ЭБУ; год, применимость по VIN, сторонние алиасы и распиновки не подтверждены.",
+          "meaning": "Самостоятельная запись GS II без раскрытия причины в этой редакции, не псевдоним другого внутреннего кода.",
+          "location": null,
+          "checks": "Сопоставить момент появления с запуском или недавней заменой блока, сохранить точную версию и полный список ошибок до каких-либо работ.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Confirm transmission build, equipment and module. Year, VIN fitment, third-party aliases and pinouts are not established.",
+          "meaning": "A distinct GS II entry with no root-cause detail in this edition, not an alias of another internal code.",
+          "location": null,
+          "checks": "Check whether it coincided with start-up or controller replacement, and retain exact version and full fault history before service.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "1080",
+      "expectedDescription": "Электронный тест",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=43",
+      "titleRu": "Отметка электронного теста",
+      "titleEn": "Electronic test entry",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 43 / 1080",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Сверить исполнение КПП, код комплектации и ЭБУ; год, применимость по VIN, сторонние алиасы и распиновки не подтверждены.",
+          "meaning": "Таблица не даёт интерпретировать эту запись как поломку отдельно от контекста теста.",
+          "location": null,
+          "checks": "Проверить, была ли штатная сессия проверки, и не выдавать 1080 клиенту как самостоятельный диагноз без других признаков.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Confirm transmission build, equipment and module. Year, VIN fitment, third-party aliases and pinouts are not established.",
+          "meaning": "The table does not establish a component fault independently of the test context.",
+          "location": null,
+          "checks": "Confirm whether a diagnostic test was in progress; do not report 1080 alone as a diagnosed failure.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "1082",
+      "expectedDescription": "Активен стендовый режим",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=43",
+      "titleRu": "Отмечен активный стендовый режим",
+      "titleEn": "Test bench mode reported active",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 43 / 1082",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Сверить исполнение КПП, код комплектации и ЭБУ; год, применимость по VIN, сторонние алиасы и распиновки не подтверждены.",
+          "meaning": "Это состояние, не электрический или механический диагноз. Карточка не описывает переключение режимов.",
+          "location": null,
+          "checks": "Уточнить происхождение отчёта, особенно если он получен на машине, а не на стенде. Проверку поручить сервису, не переключать режим по одному коду.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Confirm transmission build, equipment and module. Year, VIN fitment, third-party aliases and pinouts are not established.",
+          "meaning": "This is a mode indication, not an electrical or mechanical diagnosis. The card does not provide a procedure for changing modes.",
+          "location": null,
+          "checks": "Identify where the report was obtained, especially if from a vehicle rather than a bench. Have service verify it without changing settings on this code alone.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "1101",
+      "expectedDescription": "Клемма 30: перенапряжение",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=43",
+      "titleRu": "Высокое питание на клемме 30",
+      "titleEn": "Terminal 30 overvoltage",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 43 / 1101",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Сверить исполнение КПП, код комплектации и ЭБУ; год, применимость по VIN, сторонние алиасы и распиновки не подтверждены.",
+          "meaning": "Направление отклонения — вверх. В таблице нет числового предела для конкретной установки.",
+          "location": null,
+          "checks": "Сверить отчёт с моментом зарядки или внешнего питания; профиль проверки брать для установленного блока, не из универсальной таблицы.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Confirm transmission build, equipment and module. Year, VIN fitment, third-party aliases and pinouts are not established.",
+          "meaning": "The reported direction is above normal; this entry does not supply a numerical limit for the installation.",
+          "location": null,
+          "checks": "Check whether charging or external power coincided with the event. Use limits for the fitted unit, not a generic table.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "1102",
+      "expectedDescription": "Клемма 30: низкое напряжение",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=43",
+      "titleRu": "Низкое питание на клемме 30",
+      "titleEn": "Terminal 30 undervoltage",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 43 / 1102",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Сверить исполнение КПП, код комплектации и ЭБУ; год, применимость по VIN, сторонние алиасы и распиновки не подтверждены.",
+          "meaning": "GS сообщил о пониженном постоянном питании; это не подтверждает обрыв отдельной ветви 30A/30B.",
+          "location": null,
+          "checks": "Сверить время с пуском и просадками у других блоков. Проверить питание и обратный путь по схеме исполнения, не угадывая порог.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Confirm transmission build, equipment and module. Year, VIN fitment, third-party aliases and pinouts are not established.",
+          "meaning": "GS reported a low unswitched supply. It does not establish an open in 30A or 30B.",
+          "location": null,
+          "checks": "Compare timing with cranking and undervoltage in other modules. Have supply and return checked against the correct diagram, without guessing a threshold.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "1103",
+      "expectedDescription": "Обрыв цепи 30A или 30B",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=43",
+      "titleRu": "Обрыв ветви 30A или 30B",
+      "titleEn": "Open circuit on 30A or 30B",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 43 / 1103",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Сверить исполнение КПП, код комплектации и ЭБУ; год, применимость по VIN, сторонние алиасы и распиновки не подтверждены.",
+          "meaning": "Таблица не выбирает между 30A и 30B. Нельзя считать их контактами с одинаковым назначением во всех исполнениях.",
+          "location": null,
+          "checks": "Уточнить обе ветви по штатной схеме; не ставить перемычку и не увеличивать номинал защиты.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Confirm transmission build, equipment and module. Year, VIN fitment, third-party aliases and pinouts are not established.",
+          "meaning": "The table does not resolve 30A versus 30B. Do not assume identical terminals across different builds.",
+          "location": null,
+          "checks": "Identify both branches in the correct drawing; do not jumper them or raise the protection rating.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "1302",
+      "expectedDescription": "Клемма 15: низкое напряжение",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=43",
+      "titleRu": "Низкое питание на клемме 15",
+      "titleEn": "Terminal 15 undervoltage",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 43 / 1302",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Сверить исполнение КПП, код комплектации и ЭБУ; год, применимость по VIN, сторонние алиасы и распиновки не подтверждены.",
+          "meaning": "Затронута цепь коммутируемого питания, не клемма 30 из 1102.",
+          "location": null,
+          "checks": "Сопоставить событие с переключением зажигания. Использовать схему этой комплектации, чтобы отделить ветвь 15 от постоянного питания.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Confirm transmission build, equipment and module. Year, VIN fitment, third-party aliases and pinouts are not established.",
+          "meaning": "This concerns the switched supply rather than terminal 30 in 1102.",
+          "location": null,
+          "checks": "Correlate the event with ignition switching. Use the correct vehicle diagram to distinguish terminal 15 from the unswitched supply.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "1403",
+      "expectedDescription": "Внутренний сбой GS II",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=43",
+      "titleRu": "GS II сообщает о внутреннем сбое (1403)",
+      "titleEn": "GS II internal fault indication (1403)",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 43 / 1403",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Сверить исполнение КПП, код комплектации и ЭБУ; год, применимость по VIN, сторонние алиасы и распиновки не подтверждены.",
+          "meaning": "Документ оставляет причину внутри GS неопределённой. Запись не указывает элемент для замены.",
+          "location": null,
+          "checks": "Записать, был ли отказ единичным, нужна ли оценка питания и сохранился ли он в следующих штатных сеансах.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Confirm transmission build, equipment and module. Year, VIN fitment, third-party aliases and pinouts are not established.",
+          "meaning": "The document does not localize the internal issue in GS. It does not point to a replaceable part.",
+          "location": null,
+          "checks": "Record whether it was isolated, assess associated supply history and check whether it persisted in subsequent approved sessions.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "1504",
+      "expectedDescription": "Питание B57/B99: КЗ на массу",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=43",
+      "titleRu": "Питание B57/B99: замыкание на массу",
+      "titleEn": "B57/B99 sensor supply short to ground",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 43 / 1504",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Сверить исполнение КПП, код комплектации и ЭБУ; год, применимость по VIN, сторонние алиасы и распиновки не подтверждены.",
+          "meaning": "Задета цепь питания датчика оборотов, а не только отсутствие его выходного сигнала. Вариант B57 или B99 выясняется отдельно.",
+          "location": null,
+          "checks": "Подтвердить установленный датчик по комплектации; проверять питающую ветвь по схеме, без перемычек и подачи внешнего напряжения.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "gsii-source-groups.svg: отличия сети автомобиля, сети КПП, входов оборотов и тахографа; не монтажная схема."
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Confirm transmission build, equipment and module. Year, VIN fitment, third-party aliases and pinouts are not established.",
+          "meaning": "This is a sensor supply fault, not merely a missing output signal. Identify B57 versus B99 independently.",
+          "location": null,
+          "checks": "Confirm the fitted sensor from the build and use the correct supply drawing. Do not jumper the circuit or apply external voltage.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "gsii-source-groups.svg: distinguish vehicle CAN, transmission CAN, shaft-speed sources and tachograph; not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "1505",
+      "expectedDescription": "Питание B57/B99: КЗ на плюс",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=43",
+      "titleRu": "Питание B57/B99: замыкание на плюс",
+      "titleEn": "B57/B99 sensor supply short to positive",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 43 / 1505",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Сверить исполнение КПП, код комплектации и ЭБУ; год, применимость по VIN, сторонние алиасы и распиновки не подтверждены.",
+          "meaning": "Записан контакт цепи питания датчика с плюсом; код не доказывает неисправность обоих датчиков.",
+          "location": null,
+          "checks": "Выяснить вариант и сопряжённые коды 504x/534x, затем проверить участок по схеме на связь с другой питающей цепью.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "gsii-source-groups.svg: отличия сети автомобиля, сети КПП, входов оборотов и тахографа; не монтажная схема."
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Confirm transmission build, equipment and module. Year, VIN fitment, third-party aliases and pinouts are not established.",
+          "meaning": "The sensor supply circuit is reported shorted to positive; this does not establish failure of both sensors.",
+          "location": null,
+          "checks": "Identify the installed variant and related 504x/534x faults, then assess unintended contact with adjacent supply circuits using the applicable drawing.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "gsii-source-groups.svg: distinguish vehicle CAN, transmission CAN, shaft-speed sources and tachograph; not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "1803",
+      "expectedDescription": "Внутренний сбой GS II",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=43",
+      "titleRu": "GS II сообщает о внутреннем сбое (1803)",
+      "titleEn": "GS II internal fault indication (1803)",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 43 / 1803",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Сверить исполнение КПП, код комплектации и ЭБУ; год, применимость по VIN, сторонние алиасы и распиновки не подтверждены.",
+          "meaning": "Причину нельзя уточнить по короткой строке OEM. Не переносить трактовку похожих кодов других коробок.",
+          "location": null,
+          "checks": "Сохранить полный статус события и идентификатор контроллера; проверить связь с отключениями питания до решения о ремонте блока.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Confirm transmission build, equipment and module. Year, VIN fitment, third-party aliases and pinouts are not established.",
+          "meaning": "The short OEM label does not establish the cause. Do not use the meaning of a similar number from another transmission.",
+          "location": null,
+          "checks": "Preserve full fault status and controller ID. Check whether supply interruptions correlate before deciding on module repair.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "4540",
+      "expectedDescription": "Температура масла: КЗ на плюс или обрыв",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=45",
+      "titleRu": "Температура масла: обрыв либо замыкание на плюс",
+      "titleEn": "Oil temperature input open or short to positive",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 45 / 4540",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Сверить исполнение КПП, код комплектации и ЭБУ; год, применимость по VIN, сторонние алиасы и распиновки не подтверждены.",
+          "meaning": "Оба варианта допустимы в рамках одного кода; это не код фактического перегрева масла.",
+          "location": null,
+          "checks": "Сохранить показание температуры из отчёта. Различать обрыв и контакт с плюсом по схеме и проверке подходящей цепи, не по одному числу.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Confirm transmission build, equipment and module. Year, VIN fitment, third-party aliases and pinouts are not established.",
+          "meaning": "Both circuit conditions share this code; it is not an oil overtemperature diagnosis.",
+          "location": null,
+          "checks": "Retain the reported temperature reading. Distinguish an open from contact to positive using the correct circuit documentation, not that reading alone.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "4542",
+      "expectedDescription": "Температура масла: КЗ на массу",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=45",
+      "titleRu": "Температура масла: замыкание на массу",
+      "titleEn": "Oil temperature input short to ground",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 45 / 4542",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Сверить исполнение КПП, код комплектации и ЭБУ; год, применимость по VIN, сторонние алиасы и распиновки не подтверждены.",
+          "meaning": "Зарегистрирована электрическая неисправность входа температуры масла. Она не доказывает ошибку в системе охлаждения.",
+          "location": null,
+          "checks": "Проверить по схеме признаки контакта с массой и состояние разъёма на изолированной машине; не трактовать недостоверное значение как измеренную температуру.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Confirm transmission build, equipment and module. Year, VIN fitment, third-party aliases and pinouts are not established.",
+          "meaning": "The oil temperature input has an electrical fault indication. This does not establish an oil-cooling issue.",
+          "location": null,
+          "checks": "With the vehicle isolated, check the connector and unintended contact to ground using the drawing. Do not treat an invalid signal as measured temperature.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "5040",
+      "expectedDescription": "Нет сигнала B57",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=45",
+      "titleRu": "Нет сигнала датчика B57",
+      "titleEn": "B57 signal missing",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 45 / 5040",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Сверить исполнение КПП, код комплектации и ЭБУ; год, применимость по VIN, сторонние алиасы и распиновки не подтверждены.",
+          "meaning": "Отсутствует сигнал входа B57; B99 и тахограф P3 — отдельные источники, даже если на экране всё названо скоростью.",
+          "location": null,
+          "checks": "Подтвердить исполнение и сравнить с кодами питания 1504/1505. Проверять по исходному записанному сеансу, не крутить трансмиссию для этой карточки.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "gsii-source-groups.svg: отличия сети автомобиля, сети КПП, входов оборотов и тахографа; не монтажная схема."
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Confirm transmission build, equipment and module. Year, VIN fitment, third-party aliases and pinouts are not established.",
+          "meaning": "The B57 input is missing. B99 and tachograph P3 are separate sources even if a generic display calls them all speed.",
+          "location": null,
+          "checks": "Confirm the build and compare sensor supply codes 1504/1505. Use the recorded session; do not run the transmission to check this draft.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "gsii-source-groups.svg: distinguish vehicle CAN, transmission CAN, shaft-speed sources and tachograph; not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "5043",
+      "expectedDescription": "Функциональный сбой B57",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=45",
+      "titleRu": "Функциональный сбой датчика B57",
+      "titleEn": "B57 functional fault",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 45 / 5043",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Сверить исполнение КПП, код комплектации и ЭБУ; год, применимость по VIN, сторонние алиасы и распиновки не подтверждены.",
+          "meaning": "Проблема функции канала B57, а не доказанный обрыв или полное отсутствие сигнала, как 5040.",
+          "location": null,
+          "checks": "Сопоставить сохранённые значения с событиями коробки и проверить, не ошибочно ли выбран вариант B57 вместо B99.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "gsii-source-groups.svg: отличия сети автомобиля, сети КПП, входов оборотов и тахографа; не монтажная схема."
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Confirm transmission build, equipment and module. Year, VIN fitment, third-party aliases and pinouts are not established.",
+          "meaning": "A B57 functional issue, not a confirmed open circuit or necessarily complete absence as in 5040.",
+          "location": null,
+          "checks": "Correlate saved readings with transmission events and confirm the installed channel really is B57, not B99.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "gsii-source-groups.svg: distinguish vehicle CAN, transmission CAN, shaft-speed sources and tachograph; not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "5140",
+      "expectedDescription": "Нет сигнала B3 промежуточного вала",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=45",
+      "titleRu": "Нет сигнала B3 промежуточного вала",
+      "titleEn": "B3 countershaft signal missing",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 45 / 5140",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Сверить исполнение КПП, код комплектации и ЭБУ; год, применимость по VIN, сторонние алиасы и распиновки не подтверждены.",
+          "meaning": "B3 относится к промежуточному валу, а не к выходным датчикам B57/B99.",
+          "location": null,
+          "checks": "Сравнить запись B3 с ремаркой о скорости выходного вала и кодами 5141/5142. Не принимать 5140 за указание на один конкретный провод.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "gsii-source-groups.svg: отличия сети автомобиля, сети КПП, входов оборотов и тахографа; не монтажная схема."
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Confirm transmission build, equipment and module. Year, VIN fitment, third-party aliases and pinouts are not established.",
+          "meaning": "B3 relates to the countershaft, not the B57/B99 output channels.",
+          "location": null,
+          "checks": "Compare the B3 record with output speed and codes 5141/5142. Do not read 5140 as identifying one faulty conductor.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "gsii-source-groups.svg: distinguish vehicle CAN, transmission CAN, shaft-speed sources and tachograph; not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "5141",
+      "expectedDescription": "B3: КЗ на массу",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=45",
+      "titleRu": "B3: замыкание на массу",
+      "titleEn": "B3 short to ground",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 45 / 5141",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Сверить исполнение КПП, код комплектации и ЭБУ; год, применимость по VIN, сторонние алиасы и распиновки не подтверждены.",
+          "meaning": "Это конкретная электрическая запись B3, не потеря оборотов всех валов.",
+          "location": null,
+          "checks": "Уточнить ветвь B3 по схеме и проверить непредусмотренный контакт с массой на изолированной машине.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "gsii-source-groups.svg: отличия сети автомобиля, сети КПП, входов оборотов и тахографа; не монтажная схема."
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Confirm transmission build, equipment and module. Year, VIN fitment, third-party aliases and pinouts are not established.",
+          "meaning": "This is an electrical B3 entry, not an indication of missing speeds on all shafts.",
+          "location": null,
+          "checks": "Identify the B3 branch in the correct drawing and check unintended ground contact with the vehicle safely isolated.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "gsii-source-groups.svg: distinguish vehicle CAN, transmission CAN, shaft-speed sources and tachograph; not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "5142",
+      "expectedDescription": "B3: обрыв или КЗ на плюс",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=45",
+      "titleRu": "B3: обрыв либо замыкание на плюс",
+      "titleEn": "B3 open or short to positive",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 45 / 5142",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Сверить исполнение КПП, код комплектации и ЭБУ; год, применимость по VIN, сторонние алиасы и распиновки не подтверждены.",
+          "meaning": "Диагноз B3 различает этот совмещённый случай от 5141, но не отделяет обрыв от плюса.",
+          "location": null,
+          "checks": "Проверять разъём и цепь B3 по документации исполнения; не подавать тестовое питание в сигнальную жилу.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "gsii-source-groups.svg: отличия сети автомобиля, сети КПП, входов оборотов и тахографа; не монтажная схема."
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Confirm transmission build, equipment and module. Year, VIN fitment, third-party aliases and pinouts are not established.",
+          "meaning": "The table distinguishes this combined B3 condition from 5141 but does not decide between open and short to positive.",
+          "location": null,
+          "checks": "Use the fitted unit's drawing to assess the B3 circuit and connector. Do not apply test supply to the signal wire.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "gsii-source-groups.svg: distinguish vehicle CAN, transmission CAN, shaft-speed sources and tachograph; not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "5143",
+      "expectedDescription": "Функциональный сбой B3",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=45",
+      "titleRu": "Функциональный сбой B3",
+      "titleEn": "B3 functional fault",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 45 / 5143",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Сверить исполнение КПП, код комплектации и ЭБУ; год, применимость по VIN, сторонние алиасы и распиновки не подтверждены.",
+          "meaning": "Код о функции сигнала промежуточного вала, а не о конкретном типе КЗ.",
+          "location": null,
+          "checks": "Взять за основу сохранённый график оборотов и фазу события, сопоставить с электрическими кодами B3 до решения о замене.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "gsii-source-groups.svg: отличия сети автомобиля, сети КПП, входов оборотов и тахографа; не монтажная схема."
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Confirm transmission build, equipment and module. Year, VIN fitment, third-party aliases and pinouts are not established.",
+          "meaning": "The fault concerns the countershaft signal function; it is not a specified short-circuit diagnosis.",
+          "location": null,
+          "checks": "Use the saved speed trace and fault phase, and correlate the electrical B3 entries before considering replacement.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "gsii-source-groups.svg: distinguish vehicle CAN, transmission CAN, shaft-speed sources and tachograph; not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "5240",
+      "expectedDescription": "Нет сигнала тахографа P3",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=45",
+      "titleRu": "Нет сигнала тахографа P3",
+      "titleEn": "P3 tachograph signal missing",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 45 / 5240",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Сверить исполнение КПП, код комплектации и ЭБУ; год, применимость по VIN, сторонние алиасы и распиновки не подтверждены.",
+          "meaning": "GS сообщает об отсутствии входа от P3, а не о датчике промежуточного или выходного вала.",
+          "location": null,
+          "checks": "Сравнить отметки времени GS и P3. Работы с тахографом и защищёнными соединениями оставить уполномоченному сервису.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "gsii-source-groups.svg: отличия сети автомобиля, сети КПП, входов оборотов и тахографа; не монтажная схема."
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Confirm transmission build, equipment and module. Year, VIN fitment, third-party aliases and pinouts are not established.",
+          "meaning": "GS reports a missing P3 input, not a countershaft or output shaft sensor fault.",
+          "location": null,
+          "checks": "Compare GS and P3 logs by timestamp. Leave work on the tachograph or protected connections to an authorized service.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "gsii-source-groups.svg: distinguish vehicle CAN, transmission CAN, shaft-speed sources and tachograph; not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "5243",
+      "expectedDescription": "Недостоверный сигнал тахографа P3",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=45",
+      "titleRu": "Недостоверный сигнал тахографа P3",
+      "titleEn": "P3 tachograph signal invalid",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 45 / 5243",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Сверить исполнение КПП, код комплектации и ЭБУ; год, применимость по VIN, сторонние алиасы и распиновки не подтверждены.",
+          "meaning": "Затронуто качество сигнала P3; это не то же, что полное отсутствие сигнала в 5240.",
+          "location": null,
+          "checks": "Сохранить исходный отчёт скорости и сопутствующие коды, не корректировать калибровку тахографа по одному сообщению GS.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "gsii-source-groups.svg: отличия сети автомобиля, сети КПП, входов оборотов и тахографа; не монтажная схема."
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Confirm transmission build, equipment and module. Year, VIN fitment, third-party aliases and pinouts are not established.",
+          "meaning": "This concerns P3 signal validity, distinct from complete absence in 5240.",
+          "location": null,
+          "checks": "Retain the original speed report and accompanying codes. Do not adjust tachograph calibration based on this single GS entry.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "gsii-source-groups.svg: distinguish vehicle CAN, transmission CAN, shaft-speed sources and tachograph; not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "5340",
+      "expectedDescription": "Нет сигнала B99",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=45",
+      "titleRu": "Нет сигнала датчика B99",
+      "titleEn": "B99 signal missing",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 45 / 5340",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Сверить исполнение КПП, код комплектации и ЭБУ; год, применимость по VIN, сторонние алиасы и распиновки не подтверждены.",
+          "meaning": "Таблица прямо называет B99; применять трактовку B57 без проверки исполнения нельзя.",
+          "location": null,
+          "checks": "Сверить данные комплектации, коды питания 1504/1505 и сохранённый статус канала B99.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "gsii-source-groups.svg: отличия сети автомобиля, сети КПП, входов оборотов и тахографа; не монтажная схема."
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Confirm transmission build, equipment and module. Year, VIN fitment, third-party aliases and pinouts are not established.",
+          "meaning": "The source names B99. Do not apply B57 assumptions without confirming the build.",
+          "location": null,
+          "checks": "Check as-built equipment, supply faults 1504/1505 and the recorded B99 channel status.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "gsii-source-groups.svg: distinguish vehicle CAN, transmission CAN, shaft-speed sources and tachograph; not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "5343",
+      "expectedDescription": "Функциональный сбой B99",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=45",
+      "titleRu": "Функциональный сбой датчика B99",
+      "titleEn": "B99 functional fault",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 45 / 5343",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Сверить исполнение КПП, код комплектации и ЭБУ; год, применимость по VIN, сторонние алиасы и распиновки не подтверждены.",
+          "meaning": "Затронута функция B99. Эта строка не указывает полярность и не подтверждает неисправность самого датчика.",
+          "location": null,
+          "checks": "Сопоставить состояние B99 с выходными оборотами из исходного отчёта и исключить путаницу с соседним вариантом B57.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "gsii-source-groups.svg: отличия сети автомобиля, сети КПП, входов оборотов и тахографа; не монтажная схема."
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Confirm transmission build, equipment and module. Year, VIN fitment, third-party aliases and pinouts are not established.",
+          "meaning": "The B99 input function is affected. This row provides no fault polarity and does not prove a failed sensor.",
+          "location": null,
+          "checks": "Correlate B99 with recorded output speed and avoid confusing it with the B57 variant.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "gsii-source-groups.svg: distinguish vehicle CAN, transmission CAN, shaft-speed sources and tachograph; not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "6003",
+      "expectedDescription": "MKB: обрыв",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=45",
+      "titleRu": "Клапан MKB: обрыв",
+      "titleEn": "MKB valve circuit open",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 45 / 6003",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Сверить исполнение КПП, код комплектации и ЭБУ; год, применимость по VIN, сторонние алиасы и распиновки не подтверждены.",
+          "meaning": "Код электрической цепи клапана, не функционального отказа тормоза промежуточного вала 8090.",
+          "location": null,
+          "checks": "Сохранить сопутствующие записи; проверять цепь MKB по схеме исполнения только в безопасном изолированном состоянии, без принудительного включения.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Confirm transmission build, equipment and module. Year, VIN fitment, third-party aliases and pinouts are not established.",
+          "meaning": "This describes the valve circuit, not the countershaft brake performance failure in 8090.",
+          "location": null,
+          "checks": "Retain related entries. Use the correct diagram with the equipment safely isolated, without commanding the valve.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "6004",
+      "expectedDescription": "MKB: КЗ на массу",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=45",
+      "titleRu": "Клапан MKB: замыкание на массу",
+      "titleEn": "MKB valve short to ground",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 45 / 6004",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Сверить исполнение КПП, код комплектации и ЭБУ; год, применимость по VIN, сторонние алиасы и распиновки не подтверждены.",
+          "meaning": "Зарегистрирован контакт цепи MKB с массой, а не обрыв 6003.",
+          "location": null,
+          "checks": "Искать признаки повреждения изоляции в идентифицированной по схеме ветви; не активировать клапан для проверки.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Confirm transmission build, equipment and module. Year, VIN fitment, third-party aliases and pinouts are not established.",
+          "meaning": "MKB circuit short to ground is reported, not the open circuit in 6003.",
+          "location": null,
+          "checks": "Inspect the identified branch for damage to insulation; do not actuate the valve to test it.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "6005",
+      "expectedDescription": "MKB: КЗ на плюс",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=45",
+      "titleRu": "Клапан MKB: замыкание на плюс",
+      "titleEn": "MKB valve short to positive",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 45 / 6005",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Сверить исполнение КПП, код комплектации и ЭБУ; год, применимость по VIN, сторонние алиасы и распиновки не подтверждены.",
+          "meaning": "Зарегистрирован контакт цепи MKB с плюсом, не признак того, что привод механически заклинил.",
+          "location": null,
+          "checks": "Проверить по схеме непредусмотренную связь с питающей цепью, не подавать питание на клапан напрямую.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Confirm transmission build, equipment and module. Year, VIN fitment, third-party aliases and pinouts are not established.",
+          "meaning": "MKB is reported shorted to positive. This does not establish that the mechanism is jammed.",
+          "location": null,
+          "checks": "Use the drawing to assess unintended contact with a supply circuit; do not power the valve directly.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "7003",
+      "expectedDescription": "Внутренний сбой GS II",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=45",
+      "titleRu": "GS II сообщает о внутреннем сбое (7003)",
+      "titleEn": "GS II internal fault indication (7003)",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 45 / 7003",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Сверить исполнение КПП, код комплектации и ЭБУ; год, применимость по VIN, сторонние алиасы и распиновки не подтверждены.",
+          "meaning": "Отдельный код не локализован глубже в AD00.19-N-9012GA.",
+          "location": null,
+          "checks": "Сохранить номер блока, сохранённый статус и сопутствующие конфигурационные ошибки. Проверку начать до любых изменений параметров.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Confirm transmission build, equipment and module. Year, VIN fitment, third-party aliases and pinouts are not established.",
+          "meaning": "A separate code without further localization in AD00.19-N-9012GA.",
+          "location": null,
+          "checks": "Keep the module identifier, stored status and related configuration faults. Review before changing any coding.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "8090",
+      "expectedDescription": "Не действует тормоз промежуточного вала",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=46",
+      "titleRu": "Тормоз промежуточного вала не действует",
+      "titleEn": "Countershaft brake not functioning",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 46 / 8090",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Сверить исполнение КПП, код комплектации и ЭБУ; год, применимость по VIN, сторонние алиасы и распиновки не подтверждены.",
+          "meaning": "Запись оценивает функцию узла, в отличие от электрических 6003–6005. Это тормоз внутри КПП, не рабочая тормозная система автомобиля.",
+          "location": null,
+          "checks": "Сопоставить сохранённые записи по MKB и B3, передать сервису условия появления. Не включать привод или трансмиссию для пробы по этой карточке.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Confirm transmission build, equipment and module. Year, VIN fitment, third-party aliases and pinouts are not established.",
+          "meaning": "This is a component function fault rather than the electrical 6003–6005 group. It concerns a transmission brake, not the service brakes.",
+          "location": null,
+          "checks": "Correlate stored MKB and B3 entries and pass the fault conditions to service. Do not actuate the mechanism or run the transmission based on this card.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "8091",
+      "expectedDescription": "Нет оборотов выходного вала",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=46",
+      "titleRu": "Нет оборотов выходного вала в данных GS",
+      "titleEn": "No output shaft speed in GS data",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 46 / 8091",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Сверить исполнение КПП, код комплектации и ЭБУ; год, применимость по VIN, сторонние алиасы и распиновки не подтверждены.",
+          "meaning": "Не получены достоверные данные выходных оборотов; нельзя автоматически назначить B57 или B99.",
+          "location": null,
+          "checks": "Уточнить исполнение КПП и сравнить сохранённые события 504x/534x, не объявлять неподвижность вала доказанной по записи.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "gsii-source-groups.svg: отличия сети автомобиля, сети КПП, входов оборотов и тахографа; не монтажная схема."
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Confirm transmission build, equipment and module. Year, VIN fitment, third-party aliases and pinouts are not established.",
+          "meaning": "Output shaft speed information is absent. This does not automatically identify B57 or B99.",
+          "location": null,
+          "checks": "Confirm the build and compare recorded 504x/534x entries. Do not infer the physical shaft was stationary from this record alone.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": "gsii-source-groups.svg: distinguish vehicle CAN, transmission CAN, shaft-speed sources and tachograph; not a wiring diagram."
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "8092",
+      "expectedDescription": "Несоответствие или отсутствие параметризации раздаточной коробки",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=46",
+      "titleRu": "Раздаточная коробка не совпадает с параметрами",
+      "titleEn": "Transfer case configuration absent or inconsistent",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 46 / 8092",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Сверить исполнение КПП, код комплектации и ЭБУ; год, применимость по VIN, сторонние алиасы и распиновки не подтверждены.",
+          "meaning": "Речь о согласованности с комплектацией, а не о доказанном отказе механики раздатки.",
+          "location": null,
+          "checks": "Сопоставить установленный узел, заводскую комплектацию и данные после возможной замены. Не выбирать параметры по похожей модели.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Confirm transmission build, equipment and module. Year, VIN fitment, third-party aliases and pinouts are not established.",
+          "meaning": "A build configuration mismatch, not a demonstrated transfer case mechanical problem.",
+          "location": null,
+          "checks": "Compare the fitted assembly, vehicle build and any recent replacement history. Do not copy settings from a similar model.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "8093",
+      "expectedDescription": "Несоответствие типа КПП",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=46",
+      "titleRu": "Тип коробки передач не совпадает",
+      "titleEn": "Configured transmission type inconsistent",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 46 / 8093",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Сверить исполнение КПП, код комплектации и ЭБУ; год, применимость по VIN, сторонние алиасы и распиновки не подтверждены.",
+          "meaning": "Заявленный тип КПП не согласован с данными GS. Код не позволяет угадать настоящий тип коробки.",
+          "location": null,
+          "checks": "Зафиксировать маркировку КПП и текущий идентификатор GS. Перед исправлением сравнить с комплектацией и недавними заменами.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Confirm transmission build, equipment and module. Year, VIN fitment, third-party aliases and pinouts are not established.",
+          "meaning": "The transmission type does not match GS data. The entry does not identify the actual gearbox model.",
+          "location": null,
+          "checks": "Record the gearbox label and current GS identification. Compare vehicle build and replacement history before any correction.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "8094",
+      "expectedDescription": "Недостоверное направление движения",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=46",
+      "titleRu": "Недостоверные данные о направлении движения",
+      "titleEn": "Travel direction data implausible",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 46 / 8094",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Сверить исполнение КПП, код комплектации и ЭБУ; год, применимость по VIN, сторонние алиасы и распиновки не подтверждены.",
+          "meaning": "Оценка направления не согласовалась с данными GS. Код не доказывает дефект конкретного датчика.",
+          "location": null,
+          "checks": "Сохранить связанные записи скорости и конфигурации. Не воспроизводить проблему дорожной пробой только по этой карточке.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Confirm transmission build, equipment and module. Year, VIN fitment, third-party aliases and pinouts are not established.",
+          "meaning": "The direction inference disagrees with GS data. It does not identify a failed sensor.",
+          "location": null,
+          "checks": "Retain related speed and configuration records. Do not reproduce the fault by driving on the basis of this card.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "8095",
+      "expectedDescription": "Положение сцепления ниже обученного минимума",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=46",
+      "titleRu": "Положение сцепления ниже обученного минимума",
+      "titleEn": "Clutch position below learned minimum",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 46 / 8095",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Сверить исполнение КПП, код комплектации и ЭБУ; год, применимость по VIN, сторонние алиасы и распиновки не подтверждены.",
+          "meaning": "Сравнение с обученной нижней границей, не с универсальным числом хода.",
+          "location": null,
+          "checks": "Сохранить обученные значения и историю ремонта. Сравнить с B2 и состоянием выжимного узла у специалиста, не сбрасывая данные заранее.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Confirm transmission build, equipment and module. Year, VIN fitment, third-party aliases and pinouts are not established.",
+          "meaning": "A comparison with the learned lower limit, not a universal travel value.",
+          "location": null,
+          "checks": "Keep learned values and repair history. Have service compare B2 and the release assembly without clearing adaptation first.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "8096",
+      "expectedDescription": "Положение сцепления выше обученного максимума",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=46",
+      "titleRu": "Положение сцепления выше обученного максимума",
+      "titleEn": "Clutch position above learned maximum",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 46 / 8096",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Сверить исполнение КПП, код комплектации и ЭБУ; год, применимость по VIN, сторонние алиасы и распиновки не подтверждены.",
+          "meaning": "Сравнение с обученной верхней границей; направление отклонения обратное 8095.",
+          "location": null,
+          "checks": "Сохранить условия появления и верхний предел из имеющегося отчёта; сверить, было ли вмешательство в механизм или замена датчика.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Confirm transmission build, equipment and module. Year, VIN fitment, third-party aliases and pinouts are not established.",
+          "meaning": "This is the learned upper limit, opposite to the deviation in 8095.",
+          "location": null,
+          "checks": "Retain fault conditions and the saved upper limit. Check recent mechanical work or sensor replacement.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "8099",
+      "expectedDescription": "Сопротивление датчика хода вне допуска",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=46",
+      "titleRu": "Сопротивление датчика хода вне допуска",
+      "titleEn": "Travel sensor resistance out of tolerance",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 46 / 8099",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Сверить исполнение КПП, код комплектации и ЭБУ; год, применимость по VIN, сторонние алиасы и распиновки не подтверждены.",
+          "meaning": "Эта строка содержит вид проверки, но не сопротивление для любой модификации.",
+          "location": null,
+          "checks": "Идентифицировать датчик и применимую документацию. Не подставлять номиналы от других датчиков и не перемыкать вход.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Confirm transmission build, equipment and module. Year, VIN fitment, third-party aliases and pinouts are not established.",
+          "meaning": "The entry identifies the type of deviation, but does not provide a resistance specification for all builds.",
+          "location": null,
+          "checks": "Identify the fitted sensor and applicable service reference. Do not borrow specifications from other sensors or bridge the input.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "8185",
+      "expectedDescription": "Недостоверное заданное значение регулировки выжимного узла",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=46",
+      "titleRu": "Недостоверна уставка регулировки выжимного узла",
+      "titleEn": "Clutch release adjustment setpoint implausible",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 46 / 8185",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Сверить исполнение КПП, код комплектации и ЭБУ; год, применимость по VIN, сторонние алиасы и распиновки не подтверждены.",
+          "meaning": "Ошибка правдоподобия заданного значения; отличается от оценки действий размыкания и замыкания в 8186/8187.",
+          "location": null,
+          "checks": "Сохранить расчётную уставку и историю работ. Сопоставить конфигурацию блока и установленный узел до любых попыток обучения.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Confirm transmission build, equipment and module. Year, VIN fitment, third-party aliases and pinouts are not established.",
+          "meaning": "This concerns the requested adjustment value, not the opening or closing behavior covered by 8186/8187.",
+          "location": null,
+          "checks": "Retain the target value and maintenance history. Compare controller configuration and fitted hardware before adaptation.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "8186",
+      "expectedDescription": "Ошибка правдоподобия при размыкании сцепления",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=46",
+      "titleRu": "Недостоверное размыкание сцепления",
+      "titleEn": "Clutch opening implausible",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 46 / 8186",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Сверить исполнение КПП, код комплектации и ЭБУ; год, применимость по VIN, сторонние алиасы и распиновки не подтверждены.",
+          "meaning": "Отклонение от ожидаемого при размыкании, не при замыкании как в 8187.",
+          "location": null,
+          "checks": "Указать фазу появления и сохранить значения заданного и измеренного хода, если они уже записаны. Не активировать привод по этому черновику.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Confirm transmission build, equipment and module. Year, VIN fitment, third-party aliases and pinouts are not established.",
+          "meaning": "The mismatch occurred during opening, not closing as in 8187.",
+          "location": null,
+          "checks": "Record the event phase and preserve any already captured target and actual travel. Do not command the actuator based on this draft.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    },
+    {
+      "package": "mercedes-gsii-ad9012ga-w33.json",
+      "protocol": "OEM",
+      "make": "MERCEDES-BENZ",
+      "ecu": "GS",
+      "variant": "GSII_AD00.19-N-9012GA_BM930_932_933_934",
+      "code": "8187",
+      "expectedDescription": "Ошибка правдоподобия при замыкании сцепления",
+      "sourceUrl": "https://manuals-free.com/uploads/files/2021-10/1634883905_mercedes-benz-actros-932314-gs-manual-pdf.pdf#page=46",
+      "titleRu": "Недостоверное замыкание сцепления",
+      "titleEn": "Clutch closing implausible",
+      "editorial": {
+        "sourceLocator": "AD00.19-N-9012GA / PDF page 46 / 8187",
+        "ru": {
+          "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Сверить исполнение КПП, код комплектации и ЭБУ; год, применимость по VIN, сторонние алиасы и распиновки не подтверждены.",
+          "meaning": "Отклонение от ожидаемого при замыкании. Не означает автоматически, что датчик хода электрически неисправен.",
+          "location": null,
+          "checks": "Сопоставить с 8186, B2 и сохранёнными данными регулировки. Разделить фазу и вид неисправности до замены деталей.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        },
+        "en": {
+          "scope": "Actros BM930/932/933/934, OEM GS II, AD00.19-N-9012GA. Confirm transmission build, equipment and module. Year, VIN fitment, third-party aliases and pinouts are not established.",
+          "meaning": "The mismatch occurred during closing; this does not automatically establish an electrical travel sensor fault.",
+          "location": null,
+          "checks": "Compare 8186, B2 and stored adjustment data. Distinguish the phase from the type of failure before replacing parts.",
+          "measurements": null,
+          "wiring": null,
+          "illustrations": null
+        }
+      }
+    }
+  ]
+}
