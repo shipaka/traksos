@@ -37,3 +37,5 @@ try{
 
 // Owner maintenance panels: isolated browser scope and delayed writes.
 await import('./fleet-maintenance-scope.mjs');
+
+await import('./insurance-reminder-setting-scope.mjs');
