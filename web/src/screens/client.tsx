@@ -674,16 +674,13 @@ function NewOrderForAccount({service}:{service:string}) {
   async function saveDraftOnDevice(){
     if(!me?.id)return;
     if(!validDraftTime){setDraftNotice('Введите корректное время в формате ЧЧ:ММ (00:00–23:59).');return;}
-    const existing=await readNewOrderDraft(me.id);
-    const replaceOther=!!existing&&existing.data.service!==service;
-    if(replaceOther&&!window.confirm('На устройстве сохранён черновик другой услуги. Заменить его новым?'))return;
     setDraftNotice('');
     const saved=await run(()=>saveNewOrderDraft(me.id,{
       service,regionId,zoneId,tier,night,group,verifiedOnly,plannedDate:site.when==='today'||site.when==='tomorrow'?draftDate(site.when):undefined,vehicleId,garageTrailerId,car,description,address,
       destination,cargo,loaded,driverOnSite,method,site,
       roadside,roadName,roadKm,roadDirection,roadSide,
-    },replaceOther),'Черновик зашифрован и сохранён только на устройстве');
-    if(saved)setSavedDraft(saved);
+    },()=>window.confirm('На устройстве сохранён черновик другой услуги. Заменить его новым?')),null);
+    if(saved){setSavedDraft(saved);setDraftNotice('Черновик зашифрован и сохранён только на устройстве.');}
   }
   function restoreDraftFromDevice(){
     const d=savedDraft?.data;
