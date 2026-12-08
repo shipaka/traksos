@@ -50,7 +50,7 @@ export function RoleTour({ page }: { page:string }) {
   const nextButton = useRef<HTMLButtonElement>(null);
   const bubbleRef=useRef<HTMLElement>(null);
   const origin=useRef<HTMLElement|null>(null);
-  const restoreFocus=()=>requestAnimationFrame(()=>{const target=origin.current;if(target?.isConnected&&target.getClientRects().length)target.focus();else{const fallback=document.querySelector<HTMLElement>('main h1, header.top a, header.top button');if(fallback){if(!fallback.matches('a,button,input,[tabindex]'))fallback.tabIndex=-1;fallback.focus();}}});
+  const restoreFocus=()=>requestAnimationFrame(()=>{const target=origin.current;if(target?.isConnected&&target!==document.body&&target.getClientRects().length)target.focus();else{const fallback=document.querySelector<HTMLElement>('main h1, header.top a, header.top button');if(fallback){if(!fallback.matches('a,button,input,[tabindex]'))fallback.tabIndex=-1;fallback.focus();}}});
   const close=()=>{setOpen(false);restoreFocus();};
   const identity=(me?.id??'guest')+':'+mode+':'+role;
   const previousIdentity=useRef(identity);
@@ -76,7 +76,7 @@ export function RoleTour({ page }: { page:string }) {
         // Do not consume the pending tour while still on the public login:
         // it must open for the actual authenticated account.
         sessionStorage.removeItem('traksos.tour.pending');
-        setI(0);setOpen(true);
+        origin.current=null;setI(0);setOpen(true);
       }
     }catch{/* restricted storage */}
   },[page,me?.id]);
@@ -118,7 +118,7 @@ export function RoleTour({ page }: { page:string }) {
   if(!me||!open)return null;
   const step=steps[safeIndex];
   const box=rect;
-  const width=Math.min(360,Math.max(250,window.innerWidth-32));
+  const width=Math.min(360,Math.max(0,window.innerWidth-24));
   const left=box?Math.max(12,Math.min(window.innerWidth-width-12,box.x)):12;
   const idealTop=box?box.y+box.height+12:100;
   const top=idealTop+228>window.innerHeight&&box?Math.max(12,box.y-234):Math.max(12,Math.min(idealTop,window.innerHeight-240));

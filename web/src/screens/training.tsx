@@ -142,7 +142,7 @@ export function Training({ chapter }: { chapter?: string }) {
   const items = role==='owner'&&!admin&&!me?.roles.includes('owner')&&!me?.company_name?lessons.owner.filter(item=>item.title!=='Водители и ограничения'):lessons[role];
   const lesson = items[Math.min(index, items.length - 1)];
   const finish = () => { if (key) { try { localStorage.setItem(key, 'done'); } catch {} } setCompleted(true); };
-  const next = () => { if (index === items.length - 1) finish(); else setIndex(v => v + 1); };
+  const next = () => { if (index >= items.length - 1) finish(); else setIndex(v => v + 1); };
   const amountNote = !pricing
     ? 'Актуальные ставки загрузятся из настроек площадки. Окончательную сумму смотрите в заявке до подтверждения.'
     : role === 'owner' || role === 'driver'
@@ -182,7 +182,7 @@ export function Training({ chapter }: { chapter?: string }) {
       </div>
       <div className="tr-training-controls">
         <button type="button" className="btn ghost" disabled={index === 0} onClick={() => setIndex(v => Math.max(0, v - 1))}>Назад</button>
-        <button type="button" className="btn" onClick={next}>{index === items.length - 1 ? 'Отметить обзор завершённым' : 'Понятно, дальше'}</button>
+        <button type="button" className="btn" onClick={next}>{index >= items.length - 1 ? 'Отметить обзор завершённым' : 'Понятно, дальше'}</button>
       </div>
       <nav className="tr-training-step-links" aria-label="Все шаги">
         {items.map((item, i) => <button type="button" key={item.title} className={i === index ? 'active' : ''} aria-current={i === index ? 'step' : undefined} onClick={() => setIndex(i)}>{i + 1}. {item.title}</button>)}

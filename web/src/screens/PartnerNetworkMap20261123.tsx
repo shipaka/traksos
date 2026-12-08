@@ -199,6 +199,7 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
             const fresh=safe.find(p=>p.id===old.id);
             if(!fresh){
               revokedPanelFocus.current=true; // consent was withdrawn
+              selectedFromList.current=null;
               return null;
             }
             return samePartner(old,fresh)?old:fresh;
@@ -274,6 +275,7 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
     });
   }
   function zoom(delta:number){
+    selectedFromList.current=null;
     setPartnerListOpen(false);
     setSelected(null);
     setExpandedCluster(null);
@@ -346,7 +348,7 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
         <div className="tr-network-zoom" aria-label="Масштаб карты">
           <button type="button" aria-label="Приблизить карту" disabled={view.zoom===MAX_ZOOM} onClick={()=>zoom(1)}>+</button>
           <button type="button" aria-label="Отдалить карту" disabled={view.zoom===MIN_ZOOM} onClick={()=>zoom(-1)}>−</button>
-          <button type="button" aria-label="Показать Россию" onClick={()=>{setView({lat:60,lng:93,zoom:3});setPartnerListOpen(false);setSelected(null);setExpandedCluster(null);}}>Россия</button>
+          <button type="button" aria-label="Показать Россию" onClick={()=>{selectedFromList.current=null;setView({lat:60,lng:93,zoom:3});setPartnerListOpen(false);setSelected(null);setExpandedCluster(null);}}>Россия</button>
         </div>
         {state==='ready'&&points.length>0&&<button type="button" className="tr-network-list-trigger"
           ref={partnerListTrigger} hidden={!!selected||!!expandedCluster}
@@ -425,7 +427,7 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
           <span>{state==='loading'?'Получаем подтверждённые точки партнёров…'
             :'Данные сети временно недоступны. Не подставляем демонстрационные точки.'}</span>
           {state==='error'&&<button type="button" className="tr-network-retry"
-            onClick={()=>setRetryCount(n=>n+1)}>Повторить загрузку</button>}
+            onClick={()=>{closeRef.current?.focus();setRetryCount(n=>n+1);}}>Повторить загрузку</button>}
         </div>}
         {state==='ready'&&points.length===0&&<div className="tr-network-notice" role="status">
           Пока нет СТО, разрешивших показывать проверенное местоположение на публичной карте.

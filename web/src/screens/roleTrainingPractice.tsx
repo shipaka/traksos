@@ -108,7 +108,7 @@ export function TrainingPractice({ chapter }: { chapter?: string }) {
         : <div className="tr-training-lesson"><span className="label">ШАГ {current+1}</span><h2>{step.title}</h2>
           <p className="tr-training-purpose">{step.explanation}</p>
           {step.warning && <p className="tr-training-caution">{step.warning}</p>}
-          <div className="tr-training-instruction"><strong>Ожидаемый результат (ещё не выполнено)</strong><p>{step.result}</p></div>
+          <div className="tr-training-instruction"><strong>Что произойдёт после нажатия</strong><p>{step.result}</p><small className="note">Этот шаг ещё не выполнен.</small></div>
           <div className="row"><button className="btn ghost" type="button" disabled={current===0} onClick={()=>setCurrent(n=>Math.max(0,n-1))}>Предыдущий шаг</button><button className="btn" type="button" onClick={advance}>{step.action}</button></div>
         </div>}
       <nav className="tr-training-step-links" aria-label="Маршрут практики">
