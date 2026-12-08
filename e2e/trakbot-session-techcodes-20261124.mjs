@@ -122,8 +122,8 @@ try {
   check(!await page.getByRole('checkbox',{name:/Разрешаю/}).isChecked(),
     'Account B inherited account A external AI processing consent');
 
-  // POST can commit before transport timeout. The UI reconciles while keeping
-  // the original draft, and never silently posts the same body twice.
+  // POST can commit before transport timeout. An observed new matching pair
+  // clears the draft and never silently posts the same body twice.
   await messages.fill('Вопрос Б');
   await page.getByRole('button',{name:'Отправить'}).click();
   await wait('POST',A,2);
@@ -138,7 +138,8 @@ try {
     human('human-B','Вопрос Б'),bot('bot-B2','CONFIRMED-ANSWER-B'),
   ]));
   await page.getByText('CONFIRMED-ANSWER-B').waitFor();
-  check(await messages.inputValue()==='Вопрос Б','Timeout erased the unsent draft');
+  await page.getByText('В истории появился такой же вопрос и ответ.',{exact:false}).waitFor();
+  check(await messages.inputValue()==='','Observed matching pair left a duplicate-ready draft');
   check(await count('POST',A)===2,'POST silently retried after uncertain timeout');
 
   // Deletion is also isolated: a late DELETE from B cannot clear account C.
