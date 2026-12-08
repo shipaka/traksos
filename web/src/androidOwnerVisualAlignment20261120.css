@@ -993,3 +993,10 @@ html.traksos-reduced-motion .app.role-performer .and19-workspace *{
     word-break: normal;
   }
 }
+
+/* On narrow handsets the intrinsic consultation track needs the space saved
+ * between tiles, not space taken from the other three hit targets. */
+@media (max-width: 359px) {
+  html.traksos-browser .app.role-client .and19-services { gap: 2px; }
+  html.traksos-browser .app.role-client .and19-services > a:last-child { padding-inline: 1px; }
+}
