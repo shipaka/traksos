@@ -76,3 +76,27 @@ test('expired or ambiguous delivery stays unknown without automatic resend', asy
     await assert.rejects(delivery.claim(channel, 0), RangeError);
   } finally { await t.close(); }
 });
+
+test('current activation cutoff excludes previously queued older notices without deleting them', async () => {
+  const t = await setup();
+  try {
+    const channel = randomUUID(), older = randomUUID(), current = randomUUID();
+    const store = new TechnicalAlertStore(t.db);
+    await store.evaluate(older, metric, risk(1000), 1000, policy);
+    await store.evaluate(current, metric, risk(2000), 2000, policy);
+    const delivery = new TechnicalAlertDelivery(t.db);
+    assert.equal(await delivery.enqueue(channel, 1000, 10), 2);
+    for(const invalid of [-1, NaN, Infinity, 1.5])
+      await assert.rejects(delivery.claim(channel, 30000, invalid), RangeError);
+    const claim = await delivery.claim(channel, 30000, 2000);
+    assert.equal(claim?.seriesId, current);
+    assert.equal(claim?.atMs, 2000);
+    assert.equal(await delivery.finish(claim!.attemptToken, 'accepted'), true);
+    assert.equal(await delivery.claim(channel, 30000, 2000), null);
+    const rows = await t.db.query<{series_id:string;status:string}>(
+      'SELECT series_id,status FROM technical_alert_delivery WHERE channel_id=$1', [channel]);
+    assert.deepEqual(new Map(rows.map(r=>[r.series_id,r.status])),
+      new Map([[older,'pending'],[current,'accepted']]));
+    assert.equal(await delivery.enqueue(channel, 2000, 10), 0);
+  } finally { await t.close(); }
+});
