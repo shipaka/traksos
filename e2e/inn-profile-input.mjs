@@ -6,6 +6,14 @@ const bundle=await build({stdin:{sourcefile:'inn-entry.tsx',resolveDir:process.c
  import React,{useState} from 'react';
  import {createRoot} from 'react-dom/client';
  import {InnInput,validInnLength} from './web/src/innInput.tsx';
+ import {profilePatch,profileConflicts} from './web/src/profileRecovery.ts';
+ const original={name:'Old',company:'A',inn:'0123456789'};
+ const edited={...original,company:'B'};
+ const latest={...original,name:'New'};
+ if(JSON.stringify(profilePatch(original,edited,true))!==JSON.stringify({companyName:'B'}))throw Error('Stale name submitted');
+ if(profileConflicts(original,edited,latest,true).length)throw Error('Independent field falsely conflicts');
+ if(profileConflicts(original,{...original,name:'Other'},latest,true)[0]!=='name')throw Error('Same field conflict missed');
+ if(Object.keys(profilePatch(original,edited,false)).length)throw Error('Driver company write');
  function Form(){
    const [value,setValue]=useState('');
    const [personal,setPersonal]=useState(false);

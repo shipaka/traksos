@@ -32,12 +32,13 @@ const stubs={
     export function del(path) {
       if(path!=='/api/me/delete')throw Error('Unexpected DELETE '+path);
       window.__privacyMock.deletes.push({path,user:window.__privacyUser?.id});
+      if(window.__privacyMock.loseCancel)return Promise.reject(Error('response lost'));
       return Promise.resolve({deleteRequestedAt:null,deleteAt:null,graceDays:45});
     }
   `,
   '../ui.tsx': `
     export function useMe(){return {me:window.__privacyUser,reload:async()=>{}};}
-    export function useAction(){return {busy:false,run:async(fn)=>await fn()};}
+    export function useAction(){return {busy:false,run:async(fn)=>{try{return await fn()}catch{return undefined}}};}
     export function useToast(){return ()=>{};}
     export function Loading(){return <div>Загружаю…</div>;}
     export function go(){}
@@ -127,6 +128,16 @@ try{
   log=await page.evaluate(()=>window.__privacyMock.deletes);
   check(log.length===1&&log[0].user==='fixture-B',
     'Cancellation submitted for wrong account: '+JSON.stringify(log));
+  // Cancel succeeded on server but response was lost: re-read, never repeat DELETE.
+  await page.getByRole('button',{name:'Удалить аккаунт'}).click();
+  await page.getByText(/Запрос принят/).waitFor();
+  await page.evaluate(()=>{window.__privacyMock.loseCancel=true;window.__privacyMock.pending=null;});
+  await page.getByRole('button',{name:'Не удалять'}).click();
+  await page.waitForFunction(()=>!!window.__privacyMock.pending);
+  check(await page.getByText(/Плановая дата/).count()===0,'Stale deletion date shown after uncertain cancellation');
+  await page.evaluate(()=>window.__privacyMock.pending.resolve({deleteRequestedAt:null,deleteAt:null,graceDays:45}));
+  await page.getByText(/Через 45 дней аккаунт будет закрыт/).waitFor();
+  check(await page.evaluate(()=>window.__privacyMock.deletes.length)===2,'Cancellation automatically repeated');
   // Export completed after session switch must not trigger a download.
   await page.evaluate(()=>{window.__privacyDownloads=0;const original=HTMLAnchorElement.prototype.click;HTMLAnchorElement.prototype.click=function(){if(this.download)window.__privacyDownloads++;else original.call(this);};});
   await page.getByRole('button',{name:'Скачать мои данные'}).click();
