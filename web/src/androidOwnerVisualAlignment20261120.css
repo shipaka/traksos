@@ -980,3 +980,16 @@ html.traksos-reduced-motion .app.role-performer .and19-workspace *{
    opacity:.67;cursor:wait;
  }
 }
+
+/* Browser CAB-10/12: keep the full consultation title intact without
+ * changing the four approved service actions or the native APK layout. */
+@media (max-width: 430px) {
+  html.traksos-browser .app.role-client .and19-services {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(max-content, 1fr);
+  }
+  html.traksos-browser .app.role-client .and19-services > a:last-child > .and19-service-label {
+    white-space: nowrap;
+    overflow-wrap: normal;
+    word-break: normal;
+  }
+}
