@@ -9,6 +9,7 @@ import { DestinationCard } from './DestinationCard.tsx';
 import { VerifiedBadge } from '../verifiedBadge.tsx';
 import { VehicleModelPhoto } from '../vehicleVisual.tsx';
 import { StoNightAgreementPanel } from './stoNightAgreementPanel.tsx';
+import {useStoRecentHistory} from './stoRecentHistory.tsx';
 import {STO_DELIVERY_STATES,STO_DELIVERY_LABELS,STO_DELIVERY_NEXT,stoDeliveryState,stoDeliveryRows,type StoDeliveryState} from '../stoDeliveryStatus.ts';
 // The station workplace always calls the real API. Authorized sandbox accounts
 // use the same code on a separate origin and isolated database.
@@ -212,6 +213,7 @@ function BaseHomePanel({ initialTab }: { initialTab: StationTab }) {
   const cab = useBaseLoad(() => baseGet('/api/base'), [], isBookingEvent);
   const [tab, setTab] = useState<'req' | 'cars' | 'expected' | 'ready' | 'done'>(initialTab);
   const [delivery,setDelivery]=useState<StoDeliveryState>('ready');
+  const history=useStoRecentHistory<any>(cab.data?.groups?.done??[]);
   const { busy, run } = useAction();
   if (!cab.data) return <main>{<WorkerNotices audience="service" />}<StationLoading error={cab.error} reload={cab.reload} /></main>;
   const { center, groups } = cab.data;
@@ -349,16 +351,19 @@ function BaseHomePanel({ initialTab }: { initialTab: StationTab }) {
           ))}
         </div> : <div className="empty">В выбранном состоянии машин пока нет.</div>}
       </>}
-      {tab === 'done' && (groups.done.length ? (
+      {tab === 'done' && <>
+        {history.controls}
+        {history.rows.length ? (
         <div className="rows">
-          {groups.done.map((b: any) => (
+          {history.rows.map((b: any) => (
             <a key={b.id} href={baseRouteHref(`base/car/${b.id}`)} className="list-item">
               <div className="stack" style={{ gap: 2 }}><b>{carName(b.vehicle)} · {b.vehicle?.plate ?? ''}</b><span className="note">{fmtTime(b.createdAt)} · {b.needName}{b.amount ? ` · ${rub(b.amount)}` : ''}</span></div>
               <span className={`pill ${TONE[b.status]}`}>{b.statusName}</span>
             </a>
           ))}
         </div>
-      ) : <div className="empty">За 30 дней закрытых нет</div>)}
+      ) : <div className="empty">{history.query?'По этому запросу в недавней истории ничего не найдено.':'За 30 дней закрытых записей нет'}</div>)}
+      </>}
     </main>
   );
 }
