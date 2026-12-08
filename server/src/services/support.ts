@@ -309,7 +309,9 @@ export class SupportService {
     if (staff && !isStaff(user)) throw forbidden('Недоступная очередь');
     const size = 30;
     const now = this.now();
-    const ordering = 'first_pending desc, priority_deadline asc nulls last, waiting desc nulls last, updated_at desc, id desc';
+    const ordering = status==='open'
+      ? 'first_pending desc, priority_deadline asc nulls last, waiting desc nulls last, updated_at desc, id desc'
+      : 'updated_at desc, id desc';
     const result = await this.db.one<{ total: number; rows: any[] }>(`
       with scoped as (
         select t.id,t.number,t.topic,t.status,t.order_id,o.number as order_number,t.delivery_id,t.delivery_number,
