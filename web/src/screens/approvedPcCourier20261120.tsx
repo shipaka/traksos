@@ -110,7 +110,7 @@ export function ApprovedPcCourier(){
             {current&&<em>{STATUS[current.status]}</em>}</header>
           {current?<><div className="courier-pc-items"><span className="courier-pc-package">⬡</span>
             <div><strong>{current.items[0]?.name||'Запчасти'}</strong>
-              <small>{current.items.reduce((n,it)=>n+(it.qty||0),0)} шт. · {current.items.length} позиций</small>
+              <small>{current.items.reduce((n,it)=>n+(it.qty||0),0)} шт. · Позиций: {current.items.length}</small>
               {current.items.length>1&&<small>Остальное — в карточке доставки</small>}</div></div>
             <p><b>Адрес доставки</b><span>{address||'Не указан'}</span></p>
             <div className="courier-pc-actions">
