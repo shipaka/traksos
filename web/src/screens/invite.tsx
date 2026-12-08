@@ -1,11 +1,13 @@
 // «Пригласить»: личная ссылка и QR, баллы и за что они, кого пригласили. 1 балл = 1 ₽ скидки на сбор или комиссию TrakSOS.
 import { useLayoutEffect, useRef, useState } from 'react';
+import {listScope,peekListReturn,rememberListClick,restoreListRow} from '../listReturn.ts';
+import {formatReferralPoints,foreignReferral} from '../audit432AdminReferral.ts';
 import { get, getToken, fmtTime } from '../api.ts';
 import { useToast, Loading, useMe } from '../ui.tsx';
 import { usePrivateRead } from './privateRead20261124.ts';
 import { qrSvg } from '../qr.ts';
 
-const pts = (k: number) => Math.round(k / 100).toLocaleString('ru-RU');
+const pts=formatReferralPoints;
 const KIND: Record<string, string> = {
   welcome: 'Подарок за вход по приглашению', ref_client: 'За приглашённого клиента', ref_performer: 'За приглашённого исполнителя',
   ref_service: 'За приглашённую рембазу', spend: 'Погашено баллами', expire: 'Сгорело', admin: 'От TrakSOS',
@@ -17,18 +19,27 @@ export function Invite() {
   const token=getToken();
   if(!me||!token)return null;
   const scope=JSON.stringify([me.id,token]);
-  return <InviteAccount key={scope} scope={scope} mode={mode} token={token} />;
+  return <InviteAccount key={scope+':'+mode} scope={scope} returnScope={listScope(me.id,mode)} mode={mode} token={token} />;
 }
 
-function InviteAccount({scope,mode,token}:{scope:string;mode:string;token:string}) {
-  const [invitedPage,setInvitedPage]=useState(0);
-  const [invitedOpen,setInvitedOpen]=useState(false);
+function InviteAccount({scope,returnScope,mode,token}:{scope:string;returnScope:string;mode:string;token:string}) {
+  const [restored]=useState(()=>peekListReturn(returnScope,'referral'));
+  const saved=restored?.state as {page:number;open:boolean;query:string}|undefined;
+  const [invitedPage,setInvitedPage]=useState(saved?.page??0);
+  const [invitedOpen,setInvitedOpen]=useState(saved?.open??false);
+  const [invitedQuery,setInvitedQuery]=useState(saved?.query??'');
+  const didRestore=useRef(false);
   const d = usePrivateRead<any>(() => get('/api/me/referral'+(invitedPage?'?invitedPage='+invitedPage:'')), JSON.stringify([scope,invitedPage]), (e) => e.type === 'points' || e.type === 'order');
   const active=useRef(true);
   useLayoutEffect(()=>{active.current=true;return ()=>{active.current=false;};},[]);
   const current=()=>active.current && getToken()===token;
   const toast = useToast();
   const linkInput = useRef<HTMLInputElement>(null);
+  useLayoutEffect(()=>{
+    if(!d.data||d.error||!restored||didRestore.current)return;
+    const frame=requestAnimationFrame(()=>{didRestore.current=true;restoreListRow(restored);});
+    return ()=>cancelAnimationFrame(frame);
+  },[d.data,d.error,restored]);
   if (d.error) return <main><div className="card stack" role="alert"><span>Не удалось загрузить актуальные баллы и приглашения.</span><button type="button" className="btn small" onClick={()=>void d.reload()}>Повторить загрузку</button>{invitedPage>0&&<button type="button" className="btn ghost small" onClick={()=>setInvitedPage(n=>Math.max(0,n-1))}>К предыдущей странице</button>}</div></main>;
   if (!d.data) return <main><Loading /></main>;
   const r = d.data.rules;
@@ -36,6 +47,7 @@ function InviteAccount({scope,mode,token}:{scope:string;mode:string;token:string
   const pageSize = d.data.invitedPageSize === 100 ? 100 : null;
   const canNext = total !== null && pageSize !== null && (invitedPage+1)*pageSize < total;
   const link = `${location.origin}${location.pathname}#/r/${d.data.code}`;
+  const visibleInvited=d.data.invited.filter((x:any)=>String(x.name??'').toLocaleLowerCase('ru-RU').includes(invitedQuery.trim().toLocaleLowerCase('ru-RU')));
   async function share() {
     if(!current())return;
     // The Web Share API adds "url" itself. Do not repeat it inside "text".
@@ -71,6 +83,7 @@ function InviteAccount({scope,mode,token}:{scope:string;mode:string;token:string
         <div className="sub">Баллы за приглашения гасят сбор и комиссию TrakSOS. 1 балл = 1 ₽ скидки, в деньги не выводятся.</div>
       </div>
 
+      {foreignReferral(location.hash,d.data.code)&&<p className="banner" role="status">Вы уже вошли в TrakSOS. Чужое приглашение применяется только при регистрации нового аккаунта. Ниже показана ваша собственная ссылка.</p>}
       <div className="card" style={{ alignItems: 'center', textAlign: 'center' }}>
         <span className="label">Ваши баллы</span>
         <div style={{ fontFamily: 'var(--display)', fontWeight: 700, fontSize: 32 }}>{pts(d.data.balance)}</div>
@@ -107,12 +120,8 @@ function InviteAccount({scope,mode,token}:{scope:string;mode:string;token:string
       </details>
 
       <details className="card" open={invitedOpen} onToggle={e=>setInvitedOpen(e.currentTarget.open)}>
-        <summary><b>Кого пригласили · {total===null?'показано '+d.data.invited.length:total}</b></summary>
+        <summary data-list-return-row="referral:invited"><b>Кого пригласили · {total===null?'показано '+d.data.invited.length:total}</b></summary>
         <div className="stack" style={{ marginTop: 8, gap: 6 }}>
-          {!d.data.invited.length ? <span className="note">{invitedPage?'На этой странице нет записей. Вернитесь к предыдущей странице.':'Пока никого. Поделитесь ссылкой — с водителями на стоянке, в чате дальнобойщиков, с коллегами.'}</span>
-            : d.data.invited.map((x: any, i: number) => (
-              <div key={i} className="sum"><span>{x.name}<small className="note" style={{ display: 'block' }}>{WHO[x.who]??WHO.other} · с {fmtTime(x.at)}</small></span><b>+{pts(x.earned)}</b></div>
-            ))}
           {pageSize!==null&&total!==null&&<div className="stack">
             <span className="note">Страница {invitedPage+1} · показано {d.data.invited.length} из {total}. Список обновляется при загрузке.</span>
             <div className="row" role="group" aria-label="Страницы приглашённых">
@@ -120,6 +129,13 @@ function InviteAccount({scope,mode,token}:{scope:string;mode:string;token:string
               <button type="button" className="btn ghost small" disabled={!canNext} onClick={()=>setInvitedPage(n=>n+1)}>Следующая</button>
             </div>
           </div>}
+          <label className="stack">Поиск по имени на этой странице<input className="field" type="search" value={invitedQuery} onChange={e=>setInvitedQuery(e.target.value)}/></label>
+          {invitedQuery.trim()&&<button type="button" className="btn ghost small" onClick={()=>setInvitedQuery('')}>Очистить поиск</button>}
+          {d.data.invited.length>0&&visibleInvited.length===0&&<p role="status">На этой странице совпадений нет. Проверьте другие страницы.</p>}
+          {!d.data.invited.length ? <span className="note">{invitedPage?'На этой странице нет записей. Вернитесь к предыдущей странице.':'Пока никого. Поделитесь ссылкой — с водителями на стоянке, в чате дальнобойщиков, с коллегами.'}</span>
+            : visibleInvited.map((x: any, i: number) => (
+              <div key={i} className="sum"><span>{x.name}<small className="note" style={{ display: 'block' }}>{WHO[x.who]??WHO.other} · с {fmtTime(x.at)}</small></span><b>+{pts(x.earned)}</b></div>
+            ))}
         </div>
       </details>
 
@@ -134,7 +150,7 @@ function InviteAccount({scope,mode,token}:{scope:string;mode:string;token:string
           ))}
         </div>
       )}
-      <span className="note">Баллы — скидка на услуги площадки; ставки и примеры смотрите в разделе <a href="#/economics">«Комиссии, баллы и рефералы»</a>. Правовые условия — в оферте или договоре, относящемся к вашему кабинету.</span>
+      <span className="note">Баллы — скидка на услуги площадки; ставки и примеры смотрите в разделе <a href="#/economics" onClick={e=>rememberListClick(e,returnScope,'referral','#/economics',location.hash,'referral:invited',{page:invitedPage,open:invitedOpen,query:invitedQuery})}>«Комиссии, баллы и рефералы»</a>. Правовые условия — в оферте или договоре, относящемся к вашему кабинету.</span>
     </main>
   );
 }

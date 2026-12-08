@@ -8,7 +8,6 @@ const uiStub=`
   import {onEvent} from './web/src/api.ts';
   export const TestContext=createContext({me:null,mode:'client'});
   export const useMe=()=>useContext(TestContext);
-  export const useToast=()=>()=>{};
   export const go=path=>{location.hash='#/'+path;};
   export const Back=({to})=><a href={'#/'+to}>Назад</a>;
   export const Loading=({error})=><div role="status">{error||'Загружаю…'}</div>;

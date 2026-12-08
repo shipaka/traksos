@@ -13,12 +13,18 @@ const STAGE: Record<string, string> = {
 
 export function Stats() {
   const [days, setDays] = useState(30);
-  const s = useLoad(() => get(`/api/admin/stats?days=${days}`), [days]);
-  if (!s.data) return <Loading error={s.error} />;
-  const d = s.data;
+  return <div className="stack" style={{gap:14}}>
+    <div className="scroll-x">{[7,30,90].map(n=><button type="button" key={n} className="chip" aria-pressed={days===n} onClick={()=>setDays(n)}>{n} дней</button>)}</div>
+    <StatsPeriod key={days} days={days}/>
+  </div>;
+}
+function StatsPeriod({days}:{days:number}){
+  const s=useLoad(()=>get(`/api/admin/stats?days=${days}`),[days]);
+  if(s.error)return <div className="stack" role="alert"><Loading error={s.error}/><button type="button" className="btn ghost small" onClick={()=>void s.reload()}>Повторить загрузку статистики</button></div>;
+  if(!s.data)return <Loading/>;
+  const d=s.data;
   return (
-    <div className="stack" style={{ gap: 14 }}>
-      <div className="scroll-x">{[7, 30, 90].map((n) => <button key={n} className="chip" aria-pressed={days === n} onClick={() => setDays(n)}>{n} дней</button>)}</div>
+    <div className="stack" style={{gap:14}}>
 
       <div className="tiles">
         <Tile label="Заявок" value={String(d.totals.created)} hint={`SOS ${d.totals.sos} · ночью ${d.totals.night}`} />

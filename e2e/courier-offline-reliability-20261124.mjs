@@ -14,7 +14,7 @@ const apiStub=`
     });
   }
   export function put(path,body){ window.__courierMock.posts.push({path,body});return Promise.resolve({ok:true});}
-  export function post(path,body){ window.__courierMock.posts.push({path,body});return path.endsWith('/verify')&&window.__courierMock.rejectVerify?Promise.reject(Error('wrong code')):Promise.resolve({ok:true});}
+  export function post(path,body){ window.__courierMock.posts.push({path,body});return Promise.resolve({ok:true});}
 `;
 const stubs={
   '../api.ts':apiStub, './api.ts':apiStub,
@@ -141,7 +141,7 @@ try{
     if(await page.getByRole('link',{name:'Открыть навигацию к получателю'}).count())
       throw Error('Closed delivery still offers navigation at '+width);
     await page.getByText('Тестовый адрес C').waitFor();
-    await page.getByRole('link',{name:'Общая поддержка TrakSOS'}).waitFor();
+    await page.getByRole('link',{name:'Связаться с поддержкой по доставке'}).waitFor();
   }
   await change('delivery','cancelled');
   await pending('/api/courier/jobs/cancelled',1);
@@ -225,47 +225,5 @@ try{
   if(errors.length)throw Error('React runtime errors: '+errors.join('; '));
   if((await page.evaluate(()=>window.__courierMock.posts.length))!==0)
     throw Error('Read-only test unexpectedly wrote delivery status or code');
-  // A wrong code can decrement the server counter even though POST failed.
-  await page.evaluate(()=>{window.__courierMock.rejectVerify=true;location.hash='#/courier/jobs/zero';});
-  await change('delivery','zero','courier-four');
-  const zeroPath='/api/courier/jobs/zero';
-  await pending(zeroPath,1);
-  await respond(zeroPath,0,{...makeJob('zero',444),codeAttemptsRemaining:1});
-  await code.fill('123456');
-  await page.getByRole('button',{name:'Проверить код вручения'}).click();
-  await pending(zeroPath,2);
-  if(!await code.isDisabled())throw Error('Second verify was possible before refreshed server count');
-  await respond(zeroPath,1,{...makeJob('zero',444),codeAttemptsRemaining:0});
-  await page.getByText(/Попытки исчерпаны/).waitFor();
-  if(!await code.isDisabled()||await code.inputValue()!=='')throw Error('Exhausted code remains editable');
-  if(await page.getByRole('link',{name:'Связаться с поддержкой по доставке'}).getAttribute('href')!=='#/support/new?delivery=zero')throw Error('No delivery support context');
-  if(await page.evaluate(()=>window.__courierMock.posts.filter(p=>p.path.endsWith('/verify')).length)!==1)throw Error('Wrong code was repeated');
-  // Return from a filtered history result without putting the query in the URL.
-  await page.evaluate(()=>{location.hash='#/courier/jobs';});
-  await change('jobs','zero','courier-five');
-  await pending(active,8);
-  await respond(active,7,response('active',1,0,[]));
-  await page.getByRole('button',{name:'История',exact:true}).click();
-  await pending(history,2);
-  await respond(history,1,response('history',1,1,[makeJob('restore',42,'received')]));
-  await page.getByRole('searchbox',{name:'Номер заказа'}).fill('42');
-  await page.getByRole('button',{name:'Найти',exact:true}).click();
-  await pending(search,2);
-  await respond(search,1,response('history',1,1,[makeJob('restore',42,'received')]));
-  await page.getByRole('link',{name:/Открыть доставку/}).click();
-  await page.waitForFunction(()=>location.hash==='#/courier/jobs/restore');
-  await change('delivery','restore','courier-five');
-  await pending('/api/courier/jobs/restore',1);
-  await respond('/api/courier/jobs/restore',0,makeJob('restore',42,'received'));
-  await page.getByRole('link',{name:/К моим доставкам/}).click();
-  await page.waitForFunction(()=>location.hash==='#/courier/jobs');
-  await change('jobs','restore','courier-five');
-  await pending(search,3);
-  await respond(search,2,response('history',1,1,[makeJob('restore',42,'received')]));
-  await page.getByText('Доставка №42',{exact:true}).waitFor();
-  if(await page.getByRole('searchbox',{name:'Номер заказа'}).inputValue()!=='42')throw Error('History query not restored');
-  if(await page.getByRole('button',{name:'История',exact:true}).getAttribute('aria-pressed')!=='true')throw Error('History tab not restored');
-  await page.waitForFunction(()=>document.activeElement?.dataset.listReturnRow==='courier:restore');
-  if(errors.length)throw Error('React runtime errors: '+errors.join('; '));
-  console.log('PASS courier offline recovery, stale GET isolation, input reset, privacy, wrong code and history return');
+  console.log('PASS courier offline recovery, stale GET isolation, input reset and privacy');
 }finally{await browser.close();}

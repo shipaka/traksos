@@ -1,28 +1,32 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {noticeDestination} from '../../web/src/noticeDestination.ts';
 import {createListReturnStore} from '../../web/src/listReturn.ts';
+import {normalizeAdminLookup,dispatchMatches,formatReferralPoints,foreignReferral,isDispatchSearching} from '../../web/src/audit432AdminReferral.ts';
 
-test('notification opens exact booking and insurance policy, without routing other vehicle requests as insurance',()=>{
-  assert.equal(noticeDestination({kind:'booking',data:{bookingId:'b-1'}},['client']),'booking/b-1');
-  assert.equal(noticeDestination({kind:'vehicle_service',title:'Готовый страховой полис',data:{requestId:'r-1'}},['client']),'insurance/request/r-1');
-  assert.equal(noticeDestination({kind:'vehicle_service',title:'Осмотр',data:{requestId:'r-1'}},['client']),null);
-  assert.equal(noticeDestination({kind:'booking',data:{bookingId:'../wrong'}},['client']),null);
-  assert.equal(noticeDestination({kind:'booking',data:{bookingId:'..'}},['client']),null);
+test('dispatcher distinguishes owner approval from actual search and accepts visible number or service name',()=>{
+  assert.equal(isDispatchSearching('awaiting_owner'),false);
+  assert.equal(isDispatchSearching('searching'),true);
+  assert.equal(dispatchMatches('№ 99101',[99101,'tow','Эвакуатор']),true);
+  assert.equal(dispatchMatches('эвакуатор',[99101,'tow','Эвакуатор']),true);
+  assert.equal(dispatchMatches('99102',[99101,'tow','Эвакуатор']),false);
+  assert.equal(normalizeAdminLookup(' №99101 '),'99101');
+  assert.equal(normalizeAdminLookup('ООО №1'),'ООО №1');
 });
-test('service verification reaches service, not performer; normal order and support routes preserved',()=>{
-  assert.equal(noticeDestination({kind:'verification',title:'Сервис проверен'},['service']),'base');
-  assert.equal(noticeDestination({kind:'verification',data:{centerId:'s'}},['service','master']),'base');
-  assert.equal(noticeDestination({kind:'verification',title:'Проверка не пройдена'},['master']),'work/docs');
-  assert.equal(noticeDestination({kind:'verification'},['client']),null);
-  assert.equal(noticeDestination({kind:'order',data:{orderId:'o'}},['client']),'order/o');
-  assert.equal(noticeDestination({kind:'support',data:{ticketId:'t'}},['client']),'support/t');
+test('referral display preserves exact kopecks, including fractional expiry',()=>{
+  assert.equal(formatReferralPoints(49),'0,49');
+  assert.equal(formatReferralPoints(101),'1,01');
+  assert.equal(formatReferralPoints(100),'1');
+  assert.equal(formatReferralPoints(-49),'-0,49');
+  assert.equal(formatReferralPoints(NaN),'—');
+  assert.equal(foreignReferral('#/r/other','own'),true);
+  assert.equal(foreignReferral('#/r/own','own'),false);
+  assert.equal(foreignReferral('#/invite','own'),false);
+  assert.equal(foreignReferral('#/r/%E0','own'),true);
 });
 test('return snapshot only available to original account and role on originating route',()=>{
   const store=createListReturnStore();
   const value={scope:'a:moderator',key:'support-staff',source:'#/moderation',target:'#/support/t',back:'#/moderation/support',row:'support:t',state:{status:'closed',page:2,number:'15'}};
-  store.remember(value);
-  store.move(value.target);
+  store.remember(value);store.move(value.target);
   assert.equal(store.peek('b:moderator',value.key,value.back),null);
   assert.equal(store.peek('a:admin',value.key,value.back),null);
   assert.equal(store.peek(value.scope,value.key,value.target),null);
@@ -34,7 +38,7 @@ test('return snapshot only available to original account and role on originating
 });
 test('unrelated route and auth change discard return memory',()=>{
   const store=createListReturnStore();
-  const value={scope:'a:courier',key:'courier',source:'#/courier/jobs',target:'#/courier/jobs/1',back:'#/courier/jobs',row:'courier:1',state:{view:'history',page:2}};
+  const value={scope:'a:admin',key:'dispatch',source:'#/admin/section/dispatch',target:'#/order/1',back:'#/admin/section/dispatch',row:'dispatch:1',state:{query:'99101',view:'owner'}};
   store.remember(value);store.move('#/profile');
   assert.equal(store.peek(value.scope,value.key,value.back),null);
   store.remember(value);store.clear();

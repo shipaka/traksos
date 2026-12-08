@@ -1,34 +1,25 @@
 import {useEffect,useRef,useState} from 'react';
 import {get,post,fmtTime,onEvent} from '../api.ts';
-import {Back,go,Loading,useMe,useToast} from '../ui.tsx';
-import {listScope,peekListReturn,rememberListReturn,restoreListRow,type ListSnapshot} from '../listReturn.ts';
-import {noticeDestination} from '../noticeDestination.ts';
+import {Back,go,Loading} from '../ui.tsx';
 
-type Notice = {id:number;title?:string;body:string;kind:string;created_at:string;read_at:string|null;data?:{orderId?:string;ticketId?:string;bookingId?:string;requestId?:string;centerId?:string}};
+type Notice = {id:number;title?:string;body:string;kind:string;created_at:string;read_at:string|null;data?:{orderId?:string;ticketId?:string}};
 type NoticePage = {unread:number;items:Notice[];nextBefore?:number|null};
 const endpoint='/api/me/notifications';
 
 // The enclosing session is keyed by account; each cursor page is separately
 // keyed so old requests cannot update or navigate a different page.
 export function NotificationHistory(){
-  const {me,mode}=useMe();
-  const scope=listScope(me?.id,mode);
-  const [restored]=useState(()=>peekListReturn(scope,'notifications'));
-  const [cursors,setCursors]=useState<(number|null)[]>(()=>restored?(restored.state as (number|null)[]):[null]);
+  const [cursors,setCursors]=useState<(number|null)[]>([null]);
   const before=cursors[cursors.length-1];
-  return <NotificationPage key={String(before)} before={before} pageNumber={cursors.length} cursors={cursors} scope={scope} restored={restored?.state===cursors?restored:null}
+  return <NotificationPage key={String(before)} before={before} pageNumber={cursors.length}
     older={cursor=>setCursors(previous=>previous.includes(cursor)?previous:[...previous,cursor])}
     newer={()=>setCursors(previous=>previous.length>1?previous.slice(0,-1):previous)}
     newest={()=>setCursors([null])}/>;
 }
 
-function NotificationPage({before,pageNumber,older,newer,newest,cursors,scope,restored}:{
-  before:number|null;pageNumber:number;older:(cursor:number)=>void;newer:()=>void;newest:()=>void;
-  cursors:(number|null)[];scope:string;restored:ListSnapshot|null
+function NotificationPage({before,pageNumber,older,newer,newest}:{
+  before:number|null;pageNumber:number;older:(cursor:number)=>void;newer:()=>void;newest:()=>void
 }){
-  const {me}=useMe();
-  const toast=useToast();
-  const restoredRow=useRef(false);
   const alive=useRef(false);
   const revision=useRef(0);
   const readLock=useRef(false);
@@ -39,7 +30,7 @@ function NotificationPage({before,pageNumber,older,newer,newest,cursors,scope,re
   const [data,setData]=useState<NoticePage|null>(null);
   const [loading,setLoading]=useState(true);
   const [error,setError]=useState<string|null>(null);
-  const [readError,setReadError]=useState(restored?.readFailed?'Не удалось отметить уведомление прочитанным. Повторите после восстановления связи.':'');
+  const [readError,setReadError]=useState('');
   const [markingAll,setMarkingAll]=useState(false);
   const [openingId,setOpeningId]=useState<number|null>(null);
   const reload=async(eventRefresh=false):Promise<void>=>{
@@ -87,11 +78,6 @@ function NotificationPage({before,pageNumber,older,newer,newest,cursors,scope,re
       window.removeEventListener('focus',schedule);
     };
   },[before]);
-  useEffect(()=>{
-    if(!data||loading||!restored||restoredRow.current)return;
-    const frame=requestAnimationFrame(()=>{restoredRow.current=true;restoreListRow(restored);});
-    return ()=>cancelAnimationFrame(frame);
-  },[data,loading,restored]);
   const busy=loading||markingAll||openingId!==null;
   const nextBefore=data?.nextBefore;
   const canOlder=typeof nextBefore==='number'&&Number.isSafeInteger(nextBefore)&&nextBefore>0
@@ -103,7 +89,6 @@ function NotificationPage({before,pageNumber,older,newer,newest,cursors,scope,re
   const open=async(n:Notice)=>{
     if(readLock.current||navigationLock.current||loadingRef.current||busy||error)return;
     readLock.current=true;setOpeningId(n.id);setReadError('');
-    let readFailed=false;
     try{
       if(!n.read_at){
         try{
@@ -112,17 +97,15 @@ function NotificationPage({before,pageNumber,older,newer,newest,cursors,scope,re
           window.dispatchEvent(new Event('traksos:notifications-read'));
           void reload();
         }catch{
-          readFailed=true;
           if(alive.current)setReadError('Не удалось отметить уведомление прочитанным. Повторите после восстановления связи.');
         }
       }
       if(!alive.current)return;
-      const destination=noticeDestination(n,me?.roles??[]);
-      if(destination){
-        rememberListReturn(scope,'notifications','#/'+destination,'#/notifications','notice:'+n.id,cursors,readFailed);
-        if(readFailed)toast('Не удалось отметить уведомление прочитанным.');
-        go(destination);
-      }
+      if(n.data?.orderId)go('order/'+n.data.orderId);
+      else if(n.data?.ticketId)go('support/'+n.data.ticketId);
+      else if(n.kind==='verification')go('work/docs');
+      else if(n.kind==='balance')go('work');
+      else if(n.kind==='pricing')go('profile');
     }finally{
       readLock.current=false;
       if(alive.current)setOpeningId(null);
@@ -143,12 +126,6 @@ function NotificationPage({before,pageNumber,older,newer,newest,cursors,scope,re
       if(alive.current)setMarkingAll(false);
     }
   };
-  const pagination=(pageNumber>1||canOlder)&&<div className="row" aria-label="Страницы уведомлений">
-      <span className="note">Страница {pageNumber}</span>
-      {pageNumber>1&&<button type="button" className="btn ghost small" disabled={busy} onClick={()=>move(newer)}>Более новые</button>}
-      {pageNumber>2&&<button type="button" className="btn ghost small" disabled={busy} onClick={()=>move(newest)}>К последним уведомлениям</button>}
-      {canOlder&&<button type="button" className="btn ghost small" disabled={busy||!!error} onClick={()=>move(()=>older(nextBefore!))}>Более старые</button>}
-    </div>;
   return <main>
     <Back to=""/>
     <div className="between notifications-header"><h1>Уведомления</h1>
@@ -156,13 +133,12 @@ function NotificationPage({before,pageNumber,older,newer,newest,cursors,scope,re
         onClick={()=>void markAll()}>Прочитать все</button>
     </div>
     {readError&&<p className="err" role="alert">{readError}</p>}
-    {pagination}
     {loading&&data&&!error&&<p className="note" role="status">Обновляем уведомления…</p>}
     {error||!data?<div className="stack">
       <Loading error={error}/>
       {error&&<button type="button" className="btn ghost small" onClick={()=>void reload()}>Повторить загрузку уведомлений</button>}
     </div>:!data.items.length?<div className="empty">Пока ничего</div>:<div className="rows">
-      {data.items.map(n=><button type="button" key={n.id} data-list-return-row={'notice:'+n.id} className="list-item"
+      {data.items.map(n=><button type="button" key={n.id} className="list-item"
         aria-label={'Уведомление: '+(n.title??'TrakSOS')+'. '+(n.read_at?'Прочитано':'Не прочитано')}
         disabled={busy} style={{width:'100%',background:n.read_at?'transparent':'var(--accent-soft)',border:0,textAlign:'left',color:'inherit'}}
         onClick={()=>void open(n)}>
@@ -172,6 +148,15 @@ function NotificationPage({before,pageNumber,older,newer,newest,cursors,scope,re
           <span className="note">{fmtTime(n.created_at)}</span>
         </div>
       </button>)}
+    </div>}
+    {(pageNumber>1||canOlder)&&<div className="stack">
+      <span className="note">Страница {pageNumber}</span>
+      {pageNumber>1&&<button type="button" className="btn ghost small" disabled={busy}
+        onClick={()=>move(newer)}>Более новые</button>}
+      {pageNumber>2&&<button type="button" className="btn ghost small" disabled={busy}
+        onClick={()=>move(newest)}>К последним уведомлениям</button>}
+      {canOlder&&<button type="button" className="btn ghost small" disabled={busy||!!error}
+        onClick={()=>move(()=>older(nextBefore!))}>Более старые</button>}
     </div>}
   </main>;
 }

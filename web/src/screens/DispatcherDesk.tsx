@@ -1,6 +1,8 @@
 // Live admin command center. It ONLY reads server data; elapsed-time flags are
 // operational prompts, never proof of a worker's misconduct or road ETA.
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import {listScope,peekListReturn,rememberListClick,restoreListRow} from '../listReturn.ts';
+import {dispatchMatches,isDispatchSearching} from '../audit432AdminReferral.ts';
 import { get, fmtTime } from '../api.ts';
 import { SERVICES, STATUS } from '../dict.ts';
 import { useLoad, useMe, Loading } from '../ui.tsx';
@@ -13,18 +15,31 @@ function ageLabel(minutes: number) {
 type Incident = { id: string; number: number; service: string; status: string; is_sos: boolean;
   elapsed_minutes: number; address?: string | null; review_state?: string | null };
 type Demand = { incidents: Incident[] };
-type View = 'all' | 'alerts' | 'sos' | 'searching';
+type View = 'all' | 'alerts' | 'sos' | 'searching' | 'owner';
 
 const stage = (status: string) => STATUS[status]?.name ?? status;
 const service = (id: string) => SERVICES[id]?.name ?? id;
 
 export function DispatcherDesk() {
-  const { me } = useMe();
+  const {me,mode}=useMe();
+  return <DispatcherAccount key={listScope(me?.id,mode)}/>;
+}
+function DispatcherAccount(){
+  const {me,mode}=useMe();
+  const scope=listScope(me?.id,mode);
+  const [restored]=useState(()=>peekListReturn(scope,'dispatch'));
+  const saved=restored?.state as {view:View;query:string}|undefined;
+  const didRestore=useRef(false);
   const live = useLoad<LiveOrder[]>(() => get('/api/admin/live'), [me?.id], e => e.type === 'order');
   const demand = useLoad<Demand>(() => get('/api/admin/demand?days=7&waitMinutes=10'), [me?.id], e => e.type === 'order');
   const [now, setNow] = useState(() => Date.now());
-  const [view, setView] = useState<View>('all');
-  const [query, setQuery] = useState('');
+  const [view, setView] = useState<View>(saved?.view??'all');
+  const [query, setQuery] = useState(saved?.query??'');
+  useEffect(()=>{
+    if(!live.data||live.error||!restored||didRestore.current||view!==saved?.view||query!==saved.query)return;
+    const frame=requestAnimationFrame(()=>{didRestore.current=true;restoreListRow(restored);});
+    return ()=>cancelAnimationFrame(frame);
+  },[live.data,live.error,restored,view,query,saved]);
   // Last *attempt*, not a fake successful sync if one of two requests fails.
   const [lastAttempt, setLastAttempt] = useState<number | null>(null);
   const refresh = () => {
@@ -50,14 +65,13 @@ export function DispatcherDesk() {
   const rows = liveCurrent ? live.data! : [];
   const alerts = rows.filter(o => Boolean(attention(o, now)));
   const sos = rows.filter(o => o.is_sos);
-  const searching = rows.filter(o => o.status === 'searching' || o.status === 'awaiting_owner');
-  const needle = query.trim().toLocaleLowerCase('ru-RU');
+  const searching = rows.filter(o=>isDispatchSearching(o.status));
+  const ownerWaiting=rows.filter(o=>o.status==='awaiting_owner');
   const shown = rows
     .filter(o => (view === 'all' || (view === 'alerts' && !!attention(o, now))
       || (view === 'sos' && o.is_sos)
-      || (view === 'searching' && (o.status === 'searching' || o.status === 'awaiting_owner')))
-      && (!needle || [String(o.number), o.client_name, o.performer_name, o.address, o.zone, o.service]
-        .some(value => String(value ?? '').toLocaleLowerCase('ru-RU').includes(needle))))
+      || (view === 'searching' && isDispatchSearching(o.status)) || (view==='owner'&&o.status==='awaiting_owner'))
+      && dispatchMatches(query,[o.number,o.client_name,o.performer_name,o.address,o.zone,o.service,service(o.service)]))
     .sort((a,b) => Number(Boolean(attention(b,now))) - Number(Boolean(attention(a,now)))
       || Number(b.is_sos) - Number(a.is_sos) || new Date(a.created_at).getTime() - new Date(b.created_at).getTime());
   const unresolved = (demandCurrent ? demand.data!.incidents : []).filter(x =>
@@ -79,6 +93,7 @@ export function DispatcherDesk() {
         ['alerts','Проверить',alerts.length],
         ['sos','SOS',sos.length],
         ['searching','Ищут исполнителя',searching.length],
+        ['owner','Ждут решения владельца',ownerWaiting.length],
       ] as [View,string,number][]).map(([key,label,count]) =>
         <button type="button" key={key} className={'dispatcher-metric' + (key === view ? ' selected' : '')}
           aria-pressed={view === key} onClick={() => setView(key)}>
@@ -113,7 +128,8 @@ export function DispatcherDesk() {
                 {risk && <small className="dispatcher-warning-detail">{risk}</small>}
                 {o.events[0] && <small>Событие: {fmtTime(o.events[0].at)}</small>}</td>
               <td><strong>{ageLabel(ageMinutes(o.created_at, now))}</strong><small>с создания</small></td>
-              <td><a className="btn small" href={'#/order/' + o.id}>Открыть</a></td>
+              <td><a className="btn small" href={'#/order/'+encodeURIComponent(o.id)} data-list-return-row={'dispatch:'+o.id}
+                onClick={e=>rememberListClick(e,scope,'dispatch','#/order/'+encodeURIComponent(o.id),'#/admin/section/dispatch','dispatch:'+o.id,{view,query})}>Открыть</a></td>
             </tr>;
           })}</tbody>
         </table>
@@ -134,7 +150,10 @@ export function DispatcherDesk() {
       <section className="card stack">
         <b>Быстрые действия диспетчера</b>
         <a className="btn ghost" href="#/admin/section/search">Найти клиента или заявку</a>
-        <a className="btn ghost" href="#/admin/section/dispatch">Распределение вызовов</a>
+        <button type="button" className="btn ghost" onClick={()=>{
+          const details=document.getElementById('dispatch-settings') as HTMLDetailsElement|null;
+          if(details){details.open=true;const summary=details.querySelector('summary');summary?.focus();summary?.scrollIntoView({block:'center'});}
+        }}>Настройки распределения и торгов</button>
         <a className="btn ghost" href="#/admin/section/support">Обращения клиентов</a>
         <a className="btn ghost" href="#/admin/section/diagnostics">Журнал технических ошибок</a>
         <p className="note">Принудительное закрытие и отмена доступны из карточки заявки. Причина обязательна, действие сохраняется в журнале.</p>

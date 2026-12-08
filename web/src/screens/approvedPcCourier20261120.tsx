@@ -124,7 +124,7 @@ function ApprovedPcCourierAccount(){
               <a className="courier-pc-cta" href={'#/courier/jobs/'+encodeURIComponent(current.id)}>Открыть доставку</a>
               {nav&&<a className="courier-pc-secondary" href={nav} target="_blank" rel="noopener noreferrer">Навигация</a>}
             </div>
-            <a className="courier-pc-support" href={'#/support/new?delivery='+encodeURIComponent(current.id)}>Связаться с поддержкой по доставке</a>
+            <a className="courier-pc-support" href="#/support">Связаться с поддержкой</a>
             <small className="courier-pc-notice">Вручение завершает покупатель после проверки кода — не курьер.</small>
           </>:<p>Выберите назначенную доставку, когда она появится.</p>}
         </section>
