@@ -65,12 +65,17 @@ export class AuctionService {
     // An interrupted expansion must never turn into an ordinary radius search.
     if (recovery && (!stage || !this.roadEta || stageIndex!==recovery.stageIndex)) return;
     if (stages && !stage) return this.finishEmpty(order, all.dispatch);
-    // Only one tick/HTTP worker claims a given wave. Cancellation wins if the
-    // order has already left searching; a retry must clear auction_until first.
-    if (stage) {
-      const deadline=new Date(this.now().getTime()+stage.waitSeconds*1000);
-      const claimed=await this.db.query<any>(
-        `update orders set auction_until=$3,auto_pick=true,dispatch_started_at=coalesce(dispatch_started_at,$4)
+    const ms=stage?stage.waitSeconds*1000:
+      order.is_sos?all.dispatch.sosAuctionSeconds*1000:all.dispatch.auctionMinutes*60_000;
+    // Serialize the transition with ringNext's capacity check.
+    const claimed=await this.db.tx(async q=>{
+      const current=await q.one<any>('select * from orders where id=$1 for update',[orderId]);
+      if(!current||current.status!=='searching'||current.auction_until||
+         Number(current.sos_dispatch_stage??0)!==stageIndex)return null;
+      if(await q.one("select 1 from order_dispatch where order_id=$1 and status='ringing' limit 1",[orderId]))return null;
+      const now=this.now(),deadline=new Date(now.getTime()+ms);
+      return q.one<any>(
+        `update orders set auction_until=$3,auto_pick=$7,dispatch_started_at=coalesce(dispatch_started_at,$4)
           where id=$1 and status='searching' and sos_dispatch_stage=$2
             and auction_until is null
             and ($5::bigint is null or exists (
@@ -82,10 +87,11 @@ export class AuctionService {
                    where order_id=orders.id and type in ('retry','performer_dropped')),0)
                  and not exists(select 1 from bids b where b.order_id=orders.id and b.status='active')
             )) returning *`,
-        [orderId,stageIndex,deadline,this.now(),recovery?.eventId??null,JSON.stringify(stage)]);
-      if (!claimed.length) return;
-      order=claimed[0];
-    }
+        [orderId,stageIndex,deadline,now,recovery?.eventId??null,JSON.stringify(stage),!!current.is_sos]);
+    });
+    if(!claimed)return;
+    order=claimed;
+    const until=new Date(order.auction_until);
     const kind = performerKindFor(order.service);
     const list = await this.db.query<Candidate>(
       `select p.user_id, p.kind, p.specialties, p.brands, false as is_priority, p.paused, p.line_status, p.verification,
@@ -108,42 +114,43 @@ export class AuctionService {
       exclude: new Set([order.created_by, ...exclude, ...already.map((a) => a.performer_id), ...(await this.orders.blockedBy(order.client_id))]),
     });
     const eligible=await this.stagedCandidates(order,list,ranked,stage);
-    const ms = stage ? stage.waitSeconds*1000 :
-      order.is_sos ? all.dispatch.sosAuctionSeconds * 1000 : all.dispatch.auctionMinutes * 60_000;
-    const until = stage ? new Date(order.auction_until) : new Date(this.now().getTime() + ms);
-    if (!stage) await this.db.query(
-      'update orders set auction_until=$2, auto_pick=$3, dispatch_started_at=coalesce(dispatch_started_at,$4) where id=$1 and status=\'searching\'',
-      [orderId,until,!!order.is_sos,this.now()]);
     const invited: typeof eligible = [];
-    for (const [i, r] of eligible.entries()) {
-      if (stage && !(await this.db.one(
-        "select 1 from orders where id=$1 and status='searching' and sos_dispatch_stage=$2",
-        [orderId,stageIndex]))) break;
-      const ok = await this.orders.enlist(r.user_id,
-        stage
-          ? `insert into order_dispatch(order_id,performer_id,rank,distance_km,status,ring_until,sent_at,road_eta_minutes)
-             select $1,$2,$3,$4,'bidding',$5,$6,$7
-              from orders where id=$1 and status='searching' and sos_dispatch_stage=$8
-             on conflict (order_id,performer_id) do nothing returning id`
-          : `insert into order_dispatch(order_id, performer_id, rank, distance_km, status, ring_until, sent_at)
-             values ($1,$2,$3,$4,'bidding',$5,$6)
-             on conflict (order_id, performer_id) do update set status='bidding', ring_until=excluded.ring_until, sent_at=excluded.sent_at`,
-        stage?[orderId,r.user_id,100+i,r.distanceKm,until,this.now(),r.roadEtaMinutes,stageIndex]:
-          [orderId,r.user_id,100+i,r.distanceKm,until,this.now()],!!stage);
-      if (ok) invited.push(r);
+    for (const [i,r] of eligible.entries()) {
+      // The performer lock in enlist precedes this order lock. Recheck
+      // the exact wave so a cancelled or retried order gets no late rows.
+      const ok=await this.orders.enlist(r.user_id,
+        `with live_order as (
+          select id from orders where id=$1 and status='searching'
+            and sos_dispatch_stage=$8 and auction_until=$5
+            and (not auto_pick or auction_until >= $9) for update
+        )
+        insert into order_dispatch(order_id,performer_id,rank,distance_km,status,ring_until,sent_at,road_eta_minutes)
+        select id,$2,$3,$4,'bidding',$5,$6,$7 from live_order
+        on conflict(order_id,performer_id) ${stage?"do nothing":"do update set status='bidding',ring_until=excluded.ring_until,sent_at=excluded.sent_at where order_dispatch.status in ('queued','cancelled')"}
+        returning id`,
+        [orderId,r.user_id,100+i,r.distanceKm,until,this.now(),r.roadEtaMinutes,stageIndex,this.now()],true);
+      if(ok)invited.push(r);
     }
-    await this.orders.event(this.db, orderId, null, 'auction_started', { candidates: invited.length, until, sos: !!order.is_sos, wave: stage?stageIndex+1:null, waves: stages?.length??null });
-    this.notifier.live(await this.orders.customerRecipientsForOrder(orderId), { type: 'order', orderId, status: 'searching', auction: true });
-    if (!invited.length) return stage ? undefined : this.finishEmpty(order, all.dispatch);
+    const current=await this.db.tx(async q=>{
+      const live=await q.one(
+        "select 1 from orders where id=$1 and status='searching' and sos_dispatch_stage=$2 and auction_until=$3 for update",
+        [orderId,stageIndex,until]);
+      if(!live)return false;
+      await this.orders.event(q,orderId,null,'auction_started',{candidates:invited.length,until,sos:!!order.is_sos,wave:stage?stageIndex+1:null,waves:stages?.length??null});
+      return true;
+    });
+    if(!current)return;
+    this.notifier.live(await this.orders.customerRecipientsForOrder(orderId),{type:'order',orderId,status:'searching',auction:true});
+    if(!invited.length)return stage?undefined:this.finishEmpty(order,all.dispatch);
 
     const lim = this.limits(order, all.dispatch);
-    const ring = new Date(this.now().getTime() + Math.min(ms, all.dispatch.ringSeconds * 1000)).toISOString();
+    const ring = new Date(Math.min(until.getTime(),this.now().getTime()+all.dispatch.ringSeconds*1000)).toISOString();
     for (const r of invited) {
       // The customer may cancel while routes/push payloads are prepared.
       // Never send a new call for an already-cancelled or finished request.
       if (!(await this.db.one(
-        "select 1 from orders where id=$1 and status='searching'",
-        [orderId]))) break;
+        "select 1 from orders o join order_dispatch d on d.order_id=o.id where o.id=$1 and o.status='searching' and o.sos_dispatch_stage=$2 and o.auction_until=$3 and d.performer_id=$4 and d.status='bidding' and d.ring_until=$3 and o.auction_until >= $5",
+        [orderId,stageIndex,until,r.user_id,this.now()]))) continue;
       await this.notifier.notify([r.user_id], {
         type: 'auction', orderId, number: order.number, service: order.service, sos: order.is_sos, problem: order.problem,
         description: order.description, address: order.address, road: order.site?.road ?? null, destination: order.destination, cargo: order.cargo,
@@ -192,9 +199,17 @@ export class AuctionService {
       }
       if (await this.orders.hasUpcomingReservation(q, user.id))
         throw conflict('performer_reserved', 'У вас есть подтверждённая запись. Новый выезд пока нельзя принять.');
-      const still = await q.one(`select 1 from order_dispatch d join orders o on o.id=d.order_id
-          where d.order_id=$1 and d.performer_id=$2 and d.status='bidding' and o.status='searching'`, [orderId, user.id]);
-      if (!still) throw conflict('too_late', 'Клиент уже выбрал исполнителя');
+      // Serialize with the expansion/termination decision; the preflight
+      // invitation may belong to a superseded wave.
+      const current=await q.one<any>('select status,auction_until,auto_pick,sos_dispatch_stage from orders where id=$1 for update',[orderId]);
+      if(!current||current.status!=='searching'||!current.auction_until||
+         Number(current.sos_dispatch_stage??0)!==Number(order.sos_dispatch_stage??0)||
+         new Date(current.auction_until).getTime()!==new Date(order.auction_until).getTime())
+        throw conflict('too_late','Поиск изменился — обновите список');
+      if(current.auto_pick&&new Date(current.auction_until)<this.now())
+        throw conflict('auction_closed','Приём откликов закончился');
+      const still=await q.one("select 1 from order_dispatch where order_id=$1 and performer_id=$2 and status='bidding' and ring_until is not distinct from $3",[orderId,user.id,d.ring_until]);
+      if(!still)throw conflict('too_late','Предложение больше недоступно');
       return q.one(
         `insert into bids(order_id, performer_id, price, hour_price, eta_minutes) values ($1,$2,$3,$4,$5)
          on conflict (order_id, performer_id) do update set price=excluded.price, hour_price=excluded.hour_price,
@@ -496,7 +511,9 @@ export class AuctionService {
     // The requester can poll as soon as the status changes. Publish the status
     // and its immutable explanation in the same commit.
     const finished = await this.db.tx(async (q) => {
-      const r = await q.query(`update orders set status='no_performer' where id=$1 and status='searching' returning id`, [order.id]);
+      const locked=await q.one('select id from orders where id=$1 and status=\'searching\' and auction_until is not distinct from $2 and sos_dispatch_stage=$3 for update',[order.id,order.auction_until??null,Number(order.sos_dispatch_stage??0)]);
+      if(!locked||await q.one("select 1 from bids where order_id=$1 and status='active' limit 1",[order.id]))return false;
+      const r=await q.query("update orders set status='no_performer' where id=$1 and status='searching' returning id",[order.id]);
       if (!r.length) return false;
       await q.query(`update order_dispatch set status='missed' where order_id=$1 and status='bidding'`, [order.id]);
       // Snapshot ONLY the current search attempt: after an accepted worker
