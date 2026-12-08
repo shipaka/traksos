@@ -464,6 +464,8 @@ export function Login({ driver, entry, serviceContext }: {
 
       </div>
 
+      <a className="public-button public-button-sos public-guest-sos" href="#/explore/sos">SOS — помощь на дороге</a>
+
       <section className="public-hero public-brand-hero" aria-labelledby="public-main-title">
         <div className="public-hero-copy">
           <span className="public-eyebrow">{HERO_SLIDES[heroSlide].eyebrow}</span>
@@ -661,7 +663,10 @@ export function Login({ driver, entry, serviceContext }: {
       </nav>}
       <div>
         {serviceContext && GUEST_SERVICE_NAMES[serviceContext] &&
-          <span className="label" style={{display:'block',color:'var(--accent)',marginBottom:8}}>Вы выбрали: {GUEST_SERVICE_NAMES[serviceContext]}</span>}
+          <div>
+            <span className="label" style={{display:'block',color:'var(--accent)',marginBottom:8}}>Вы выбрали: {GUEST_SERVICE_NAMES[serviceContext]}</span>
+            {serviceContext === 'sos' && <p className="note">Войдите в клиентский аккаунт, чтобы оформить заявку SOS и отслеживать её статус. Если аккаунта нет, зарегистрируйтесь.</p>}
+          </div>}
         <h1 id="tr-auth-title">{title}</h1>
         <div className="sub">{sub}</div>
       </div>
