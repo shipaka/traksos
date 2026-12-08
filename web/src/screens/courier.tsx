@@ -201,7 +201,7 @@ function CourierDeliveryForJob({id}:{id:string}){
         <strong>Вручение подтверждено покупателем</strong>
         <p>Доставка закрыта. Подтверждение сохранено в истории заказа.</p>
       </section>}
-      <a href="#/support" className="courier-support">Связаться с поддержкой по доставке</a>
+      <a href={'#/support/new?delivery='+encodeURIComponent(job.id)} className="courier-support">Связаться с поддержкой по доставке</a>
     </>}
   </main>;
 }
