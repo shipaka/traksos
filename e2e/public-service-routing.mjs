@@ -548,7 +548,7 @@ try {
       ['van','#/sos/master'],['tow','#/new/tow'],['sto','#/services'],
       ['consult','#/new/consult'],['insurance','#/insurance/request/new'],
       ['parts','#/shop'],['inspection','#/garage'],['ecu','#/new/ecu'],
-      ['sos','#/sos'],['air','#/air'],['club','#/air'],
+      ['sos','#/sos'],['air','#/air'],['club','#/air/club'],
       ['tech','#/techbase/driver'],['garage','#/garage'],
       ['training','#/training'],['trakbot','#/trakbot']
     ]){

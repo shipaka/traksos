@@ -77,7 +77,9 @@ export class InsuranceQuoteFlow {
     const proposals=await q.query(`select id,company,product,premium_kopecks,description,coverage,created_at
       from insurance_proposals where request_id=$1 order by premium_kopecks asc,company,id`,[id]);
     const messages=await q.query(`select m.id,m.kind,m.body,m.created_at,
-      case when m.sender_id=$2 then 'you' when m.sender_id=$3 then 'agent' else 'system' end as sender
+      case when m.sender_id is null then 'system' when m.sender_id=$2 then 'you'
+        when m.sender_id=$3 then 'agent' when m.sender_id in (r.owner_id,r.requested_by) then 'client'
+        else 'participant' end as sender
       from insurance_thread_messages m
       join vehicle_service_requests r on r.id=m.request_id
       where m.request_id=$1 order by m.id`,[id,user.id,r.assigned_to]);
@@ -140,6 +142,10 @@ export class InsuranceQuoteFlow {
          where id=$1`,[id,proposalId]);
       await q.query(`insert into insurance_thread_messages(request_id,sender_id,kind,body)
         values ($1,$2,'selection',$3)`,[id,user.id,choice.company+' · '+choice.product+' — клиент выбрал «Оформить»']);
+      if(r.assigned_to)await q.query(
+        'insert into notifications(user_id,kind,title,body,data) values($1,$2,$3,$4,$5)',
+        [r.assigned_to,'vehicle_service','Клиент выбрал страховое предложение',
+         'Откройте страховую переписку для следующего шага.',{requestId:id,vehicleId:r.vehicle_id}]);
       return {stage:'selected',proposalId};
     });
   }
@@ -152,8 +158,15 @@ export class InsuranceQuoteFlow {
       const allowed=await this.access(q,user,r);
       if(!allowed.isClient&&!allowed.isPartner)throw forbidden('Сотрудник может наблюдать заявку, но не писать от имени агента или клиента');
       if(['cancelled','rejected'].includes(r.status))throw bad('closed','Заявка закрыта');
-      return q.one(`insert into insurance_thread_messages(request_id,sender_id,kind,body)
+      const saved=await q.one(`insert into insurance_thread_messages(request_id,sender_id,kind,body)
         values($1,$2,'message',$3) returning id,body,kind,created_at`,[id,user.id,message]);
+      // Only a generic inbox alert; never copy private message text or documents.
+      const recipient=allowed.isPartner?r.owner_id:r.assigned_to;
+      if(recipient&&recipient!==user.id)await q.query(
+        'insert into notifications(user_id,kind,title,body,data) values($1,$2,$3,$4,$5)',
+        [recipient,'vehicle_service','Новое сообщение по страхованию',
+         'Откройте свою страховую переписку.',{requestId:id,vehicleId:r.vehicle_id}]);
+      return saved;
     });
   }
 

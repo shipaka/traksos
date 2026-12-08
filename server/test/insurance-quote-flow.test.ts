@@ -55,6 +55,14 @@ test('manual insurance: owner -> assigned agent -> <=20 offers -> choice -> PDF 
     ok(await t.api('POST','/api/insurance/requests/'+id+'/messages',{message:'Спасибо'},client.token));
     assert.equal((await t.api('POST','/api/insurance/requests/'+id+'/messages',{
       message:'Перехват'},other.token)).status,403);
+    const agentThread=ok(await t.api('GET','/api/insurance/requests/'+id,undefined,agent.token));
+    assert.equal(agentThread.messages.find((m:any)=>m.body==='Спасибо').sender,'client');
+    assert.equal(agentThread.messages.find((m:any)=>m.body==='Документы проверены').sender,'you');
+    const alerts=await t.db.query<{title:string;body:string}>(
+      "select title,body from notifications where user_id=$1 and data->>'requestId'=$2",[agent.id,id]);
+    assert.ok(alerts.some(n=>n.title==='Клиент выбрал страховое предложение'));
+    assert.ok(alerts.some(n=>n.title==='Новое сообщение по страхованию'));
+    assert.ok(alerts.every(n=>!n.body.includes('Спасибо')),'private message copied into inbox');
     const bytes=Buffer.from('%PDF-1.4\n'+'test pdf content '.repeat(10));
     const dataUrl='data:application/pdf;base64,'+bytes.toString('base64');
     assert.equal((await t.api('POST','/api/insurance/requests/'+id+'/policy',{
