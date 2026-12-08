@@ -68,6 +68,16 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
   // Expose an explicit retry after a transient API failure; no fake pins.
   const [retryCount,setRetryCount]=useState(0);
   const [selected,setSelected]=useState<PartnerPoint|null>(null);
+  const [partnerListOpen,setPartnerListOpen]=useState(false);
+  const [partnerQuery,setPartnerQuery]=useState('');
+  const partnerListTrigger=useRef<HTMLButtonElement|null>(null);
+  const partnerListSearch=useRef<HTMLInputElement|null>(null);
+  const filteredPartners=useMemo(()=>{
+    const q=partnerQuery.trim().toLocaleLowerCase('ru');
+    return points.filter(p=>p.name.toLocaleLowerCase('ru').includes(q))
+      .sort((a,b)=>a.name.localeCompare(b.name,'ru')||a.id.localeCompare(b.id));
+  },[points,partnerQuery]);
+  useLayoutEffect(()=>{if(partnerListOpen)partnerListSearch.current?.focus();},[partnerListOpen]);
   const [expandedCluster,setExpandedCluster]=useState<Cluster|null>(null);
   const clusterTrigger=useRef<HTMLButtonElement|null>(null);
   const selectedTrigger=useRef<HTMLButtonElement|null>(null);
@@ -80,6 +90,12 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
   const modal=useRef<HTMLElement|null>(null);
   const surface=useRef<HTMLDivElement|null>(null);
   const closeRef=useRef<HTMLButtonElement|null>(null);
+  useLayoutEffect(()=>{
+    if(partnerListOpen && (state!=='ready'||points.length===0)){
+      setPartnerListOpen(false);
+      closeRef.current?.focus();
+    }
+  },[partnerListOpen,state,points.length]);
   // When consent is revoked while a details panel/cluster list owns focus,
   // its focused control unmounts. Move focus to a still-present modal control.
   // Ordinary voluntary close continues to restore focus to the map marker.
@@ -95,6 +111,17 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
     requestAnimationFrame(()=>{
       (marker?.isConnected?marker:closeRef.current)?.focus();
     });
+  }
+  function dismissPartnerList(){
+    setPartnerListOpen(false);
+    restoreMarkerFocus(partnerListTrigger.current);
+  }
+  function selectListedPartner(p:PartnerPoint){
+    selectedTrigger.current=partnerListTrigger.current;
+    setPartnerListOpen(false);
+    setExpandedCluster(null);
+    setView({lat:clamp(p.lat,-85.05,85.05),lng:p.lng,zoom:8});
+    setSelected(p);
   }
   function dismissSelected(){
     setSelected(null);
@@ -113,7 +140,9 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
     const onKey=(event:KeyboardEvent)=>{
       if(event.key==='Escape'){
         event.preventDefault();
-        if(expandedCluster){
+        if(partnerListOpen){
+          dismissPartnerList();
+        }else if(expandedCluster){
           setExpandedCluster(null);
           restoreMarkerFocus(clusterTrigger.current);
         }else if(selected){
@@ -133,7 +162,7 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
     };
     document.addEventListener('keydown',onKey);
     return ()=>document.removeEventListener('keydown',onKey);
-  },[onClose,selected,expandedCluster]);
+  },[onClose,selected,expandedCluster,partnerListOpen]);
   useEffect(()=>{
     let current:AbortController|null=null;
     setState('loading');
@@ -212,6 +241,22 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
     return ()=>{ob?.disconnect();window.removeEventListener('resize',update);};
   },[]);
   const tiles=useMemo(()=>tileSet(view,size.width,size.height),[view,size]);
+  const [tileFailure,setTileFailure]=useState<'none'|'partial'|'unavailable'>('none');
+  // Inspect only tiles intersecting the current viewport, not prefetch margins.
+  // The DOM belongs to the current view: events for removed images cannot
+  // leave a stale failure badge after zooming or moving to a different area.
+  function refreshTileFailure(){
+    const node=surface.current;
+    if(!node)return;
+    const visible=[...node.querySelectorAll<HTMLImageElement>('.tr-network-tiles img')]
+      .filter(img=>{
+        const left=Number.parseFloat(img.style.left),top=Number.parseFloat(img.style.top);
+        return left<node.clientWidth&&left+TILE>0&&top<node.clientHeight&&top+TILE>0;
+      });
+    const failed=visible.filter(img=>img.dataset.failed==='true').length;
+    setTileFailure(failed===0?'none':failed===visible.length?'unavailable':'partial');
+  }
+  useLayoutEffect(refreshTileFailure,[tiles]);
   const clusters=useMemo(()=>clusterPoints(points,view,size.width,size.height),[points,view,size]);
   function pan(px:number,py:number){
     setView(v=>{
@@ -221,6 +266,7 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
     });
   }
   function zoom(delta:number){
+    setPartnerListOpen(false);
     setSelected(null);
     setExpandedCluster(null);
     setView(v=>({...v,zoom:clamp(v.zoom+delta,MIN_ZOOM,MAX_ZOOM)}));
@@ -273,15 +319,51 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
         }} tabIndex={0}>
         <div className="tr-network-tiles" aria-hidden="true">
           {tiles.map(t=><img key={t.key+':'+t.src} src={t.src} alt="" loading="lazy" draggable={false}
-            ref={img=>{if(img?.complete && img.naturalWidth>0)img.dataset.ready='true';}}
-            onLoad={event=>{event.currentTarget.dataset.ready='true';}}
+            ref={img=>{
+              if(img?.complete){
+                if(img.naturalWidth>0){img.dataset.ready='true';delete img.dataset.failed;}
+                else if(img.currentSrc){img.dataset.failed='true';delete img.dataset.ready;}
+              }
+            }}
+            onLoad={event=>{
+              event.currentTarget.dataset.ready='true';delete event.currentTarget.dataset.failed;
+              refreshTileFailure();
+            }}
+            onError={event=>{
+              event.currentTarget.dataset.failed='true';delete event.currentTarget.dataset.ready;
+              refreshTileFailure();
+            }}
             style={{left:t.left,top:t.top}}/>)}
         </div>
         <div className="tr-network-zoom" aria-label="Масштаб карты">
           <button type="button" aria-label="Приблизить карту" disabled={view.zoom===MAX_ZOOM} onClick={()=>zoom(1)}>+</button>
           <button type="button" aria-label="Отдалить карту" disabled={view.zoom===MIN_ZOOM} onClick={()=>zoom(-1)}>−</button>
-          <button type="button" aria-label="Показать Россию" onClick={()=>{setView({lat:60,lng:93,zoom:3});setSelected(null);setExpandedCluster(null);}}>Россия</button>
+          <button type="button" aria-label="Показать Россию" onClick={()=>{setView({lat:60,lng:93,zoom:3});setPartnerListOpen(false);setSelected(null);setExpandedCluster(null);}}>Россия</button>
         </div>
+        {state==='ready'&&points.length>0&&<button type="button" className="tr-network-list-trigger"
+          ref={partnerListTrigger} hidden={!!selected||!!expandedCluster}
+          aria-expanded={partnerListOpen} aria-controls={partnerListOpen?'tr-network-partner-directory':undefined}
+          onClick={()=>{if(partnerListOpen){dismissPartnerList();return;}
+            setPartnerQuery('');setPartnerListOpen(true);}}>
+          Показать партнёров ({points.length})
+        </button>}
+        {partnerListOpen&&state==='ready'&&points.length>0&&
+          <aside id="tr-network-partner-directory" className="tr-network-cluster-list tr-network-partner-list"
+            role="group" aria-label="Список подтверждённых СТО">
+            <div className="tr-network-cluster-head"><b>Подтверждённые СТО</b>
+              <button type="button" aria-label="Скрыть список СТО" onClick={dismissPartnerList}>✕</button>
+            </div>
+            <label className="tr-network-list-search"><span>Поиск по названию</span>
+              <input ref={partnerListSearch} type="search" value={partnerQuery}
+                onChange={event=>setPartnerQuery(event.target.value)} />
+            </label>
+            <span className="tr-network-list-count" aria-live="polite">Найдено: {filteredPartners.length}</span>
+            <div className="tr-network-cluster-options">
+              {filteredPartners.map(p=><button type="button" key={p.id}
+                onClick={()=>selectListedPartner(p)}>{p.name}</button>)}
+              {!filteredPartners.length&&<small>СТО с таким названием не найдены.</small>}
+            </div>
+          </aside>}
         {clusters.map(cluster=><button key={cluster.key} type="button"
           className={'tr-network-marker'+(cluster.members.length>1?' is-cluster':'')}
           style={{left:cluster.x,top:cluster.y}}
@@ -291,6 +373,7 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
           title={cluster.members.length>1
             ?'Проверенных СТО: '+cluster.members.length:cluster.members[0].name}
           onClick={event=>{
+            setPartnerListOpen(false);
             if(cluster.members.length>1){
               if(mustExpandCluster(cluster.members,view.zoom,MAX_ZOOM)){
                 clusterTrigger.current=event.currentTarget;
@@ -327,7 +410,7 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
           <button type="button" ref={selectedDismiss} className="tr-network-dismiss" onClick={dismissSelected} aria-label="Скрыть карточку">✕</button>
           <b>{selected.name}</b><span>Проверенная стационарная СТО · партнёр сети</span>
           <small>Координаты опубликованы с согласия СТО. Наличие свободного времени уточняется при обращении.</small>
-          <a href="#/login" onClick={onClose}>Войти для выбора сервиса</a>
+          <a href={'#/explore/sto/'+encodeURIComponent(selected.id)} onClick={onClose}>Войти для выбора сервиса</a>
         </aside>}
         {state!=='ready'&&<div className="tr-network-notice" role="status">
           <span>{state==='loading'?'Получаем подтверждённые точки партнёров…'
@@ -339,7 +422,13 @@ export function PartnerNetworkMap({onClose}:{onClose:()=>void}){
           Пока нет СТО, разрешивших показывать проверенное местоположение на публичной карте.
           Мы расширяем партнёрскую сеть; декоративные точки за реальные не выдаём.
         </div>}
-        <div className="tr-network-attribution">Карта © OpenStreetMap contributors ·
+        <div className="tr-network-attribution">
+          {state==='ready'&&points.length>0&&tileFailure!=='none'&&
+            <div className="tr-network-tile-status" role="status">
+              {tileFailure==='unavailable'?'Подложка карты не загрузилась.':'Часть подложки карты не загрузилась.'}
+              {' Список СТО доступен.'}
+            </div>}
+          Карта © OpenStreetMap contributors ·
           <span>жёлтые точки: подтверждённые СТО, не текущий GPS мастеров</span></div>
       </div>
     </section>

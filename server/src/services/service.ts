@@ -156,7 +156,7 @@ export class ServiceCenters {
     if (!c) return { center: null, groups: null };
     const { accepts_current, ...center } = c;
     const rows = await this.db.query(
-      `select b.*, u.name as client_name, u.company_name, u.rating::float as client_rating
+      `select b.*, to_char(b.when_day, 'YYYY-MM-DD') as booking_day, u.name as client_name, u.company_name, u.rating::float as client_rating
          from service_bookings b join users u on u.id=b.client_id
         where b.center_id=$1 and (b.status not in ('closed','declined','cancelled') or b.updated_at > now() - interval '30 days')
         order by b.created_at desc`, [c.id]);
@@ -203,7 +203,7 @@ export class ServiceCenters {
     const notes = as === 'client' && !b.notes_public ? [] : b.notes;
     return {
       id: b.id, number: b.number, status: b.status, statusName: STATUS_NAME[b.status], need: b.need, needName: NEEDS[b.need] ?? b.need,
-      whenDay: b.when_day, whenTime: b.when_time, acceptTime: b.accept_time, arrival: b.arrival, comment: b.comment,
+      whenDay: b.booking_day, whenTime: b.when_time, acceptTime: b.accept_time, arrival: b.arrival, comment: b.comment,
       vehicle: b.vehicle, vehicleId: b.vehicle_id, garageTrailerId:b.garage_trailer_id??null,trailer:b.trailer_snapshot??null, clarifyQ: b.clarify_q, clientAnswer: b.client_answer, declineReason: b.decline_reason,
       partsAmount: b.amount == null ? null : Number(b.parts_amount ?? 0),
       feeBaseAmount: b.amount == null ? null : (b.payment_required ? Number(b.fee_base_amount ?? 0) : Number(b.amount)-Number(b.parts_amount ?? 0)),
@@ -272,7 +272,7 @@ export class ServiceCenters {
 
   async booking(user: AuthUser, id: string) {
     const b = await this.db.one(
-      `select b.*, u.name as client_name, u.company_name, u.rating::float as client_rating,
+      `select b.*, to_char(b.when_day, 'YYYY-MM-DD') as booking_day, u.name as client_name, u.company_name, u.rating::float as client_rating,
               c.owner_id, c.name as center_name, c.address as center_address,
               r.summary as continuation_summary, src.number as continuation_source_number,
               author.name as continuation_author_name
@@ -336,10 +336,10 @@ export class ServiceCenters {
       const time = p.time?.trim() || b.when_time || null;
       const updated = await this.db.one<any>(
         `update service_bookings set status='expected', accept_time=$2, updated_at=now()
-          where id=$1 and ${allowed} returning *`, [id, time]);
+          where id=$1 and ${allowed} returning *, to_char(when_day, 'YYYY-MM-DD') as booking_day`, [id, time]);
       if (!updated) throw conflict('bad_status', 'На запрос уже ответили');
       await this.tell(updated, 'Сервис ждёт вас',
-        `Ждём вас ${fmtDay(updated.when_day)}${time ? ` в ${time}` : ''}`);
+        `Ждём вас ${fmtDay(updated.booking_day)}${time ? ` в ${time}` : ''}`);
     } else if (p.action === 'clarify') {
       const q = p.q?.trim();
       if (!q) throw bad('empty', 'Что уточнить?');
@@ -807,7 +807,7 @@ export class ServiceCenters {
          )`
       : '';
     const rows = await this.db.query(
-      `select b.*, c.name as center_name, c.address as center_address
+      `select b.*, to_char(b.when_day, 'YYYY-MM-DD') as booking_day, c.name as center_name, c.address as center_address
          from service_bookings b join service_centers c on c.id=b.center_id
         where b.client_id=$1 ${filter} order by b.created_at desc limit 100`,
       user.owner_id ? [user.owner_id, user.id] : [user.id]);
@@ -1038,8 +1038,8 @@ export class ServiceCenters {
   }
 }
 
-function fmtDay(d: string | Date) {
-  const s = typeof d === 'string' ? d : msk(d);
-  const [y, m, day] = s.split('-').map(Number);
+function fmtDay(d: string) {
+  // SQL DATE is a civil day, not a local-midnight instant.
+  const [y, m, day] = d.split('-').map(Number);
   return new Date(Date.UTC(y, m - 1, day)).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', timeZone: 'UTC' });
 }

@@ -396,7 +396,8 @@ try {
         if(calls===1)return route.fulfill({status:503,json:{error:'unavailable'}});
         if(calls===2)return route.continue(); // Real empty local PostgreSQL.
         return route.fulfill({json:{source:'verified_stationary_opt_in',
-          points:[{id:'map-fixture',kind:'service',name:'Тестовая станция',lat:60,lng:93}]}});
+          points:[{id:'map-fixture',kind:'service',name:'Тестовая станция',lat:60,lng:93},
+             {id:'map-west-fixture',kind:'service',name:'Западная тестовая СТО',lat:59.93,lng:30.3}]}});
       });
       await page.goto(BASE+'/#/',{waitUntil:'domcontentloaded'});
       const trigger=page.getByRole('button',{name:'Открыть карту партнёров'});
@@ -433,9 +434,35 @@ try {
       check(await trigger.evaluate(el=>document.activeElement===el),'Mobile map trigger did not regain focus');
       check(await trigger.getAttribute('aria-expanded')==='false','Closing map did not reset expanded state');
       check(page.url()===originalMapUrl,'Closing map changed the guest route');
-      tilesUnavailable=false;
       await trigger.tap();
+      const tileStatus=dialog.locator('.tr-network-tile-status');
+      await tileStatus.getByText('Подложка карты не загрузилась. Список СТО доступен.',{exact:true}).waitFor();
+      check(await dialog.locator('.tr-network-tiles img:visible').count()===0,'Failed basemap displayed broken tiles');
+      const directory=dialog.getByRole('button',{name:'Показать партнёров (2)',exact:true});
+      await directory.tap();
+      const list=dialog.getByRole('group',{name:'Список подтверждённых СТО'});
+      const search=list.getByRole('searchbox',{name:'Поиск по названию'});
+      await search.waitFor();
+      await search.fill('несуществующая');
+      await list.getByText('СТО с таким названием не найдены.').waitFor();
+      await search.fill('западная');
+      await list.getByText('Найдено: 1',{exact:true}).waitFor();
+      await page.keyboard.press('Escape');
+      await list.waitFor({state:'detached'});
+      await page.waitForFunction(()=>document.activeElement?.classList.contains('tr-network-list-trigger'));
+      await directory.tap();
+      // Selecting a western point changes the tile URLs. A recovered provider
+      // must clear the old view's failure without losing verified partner data.
+      tilesUnavailable=false;
+      await list.getByRole('button',{name:'Западная тестовая СТО',exact:true}).tap();
       await dialog.locator('.tr-network-tiles img:visible').first().waitFor();
+      await tileStatus.waitFor({state:'detached'});
+      await dialog.getByRole('group',{name:'Список подтверждённых СТО'}).waitFor({state:'detached'});
+      await dialog.getByText('Западная тестовая СТО',{exact:true}).waitFor();
+      const west=dialog.getByRole('button',{name:'СТО Западная тестовая СТО',exact:true});
+      check(await west.isVisible(),'Chosen western partner did not move into viewport');
+      await dialog.getByRole('button',{name:'Скрыть карточку'}).tap();
+      await dialog.getByRole('button',{name:'Показать Россию'}).tap();
       await dialog.getByRole('button',{name:'СТО Тестовая станция'}).tap();
       await dialog.getByText('Проверенная стационарная СТО · партнёр сети',{exact:true}).waitFor();
       await dialog.getByRole('button',{name:'Скрыть карточку'}).tap();
@@ -449,6 +476,60 @@ try {
       console.log(width+'px verified partner map: tap, retry, real empty response, fixture pin, zoom and close');
     } finally {await ctx.close();}
   }
+
+  // A real public-map click must keep the station through isolated login,
+  // then recheck its opt-in before opening the normal authenticated detail.
+  const mapStationId='11111111-2222-4333-8444-555555555555';
+  const mapContext=await browser.newContext({viewport:{width:390,height:844},locale:'ru-RU'});
+  try{
+    const page=await mapContext.newPage();
+    let authenticated=false, published=true, detailReads=0, publicReads=0;
+    const mutations=[];
+    await page.route('https://tile.openstreetmap.org/**',r=>r.abort());
+    await page.route('**/api/**',async route=>{
+      const path=new URL(route.request().url()).pathname;
+      const method=route.request().method();
+      const user={id:'ci-map-client',name:'Тест',phone:'+79996669900',roles:['client'],owner_id:null,performer:null};
+      if(path==='/api/auth/login'&&method==='POST'){
+        authenticated=true;return route.fulfill({json:{token:'CI-MAP-LOGIN',user}});
+      }
+      if(!['GET','HEAD'].includes(method)){mutations.push(path);return route.fulfill({status:400,json:{error:'unexpected_write'}});}
+      if(path==='/api/me')return route.fulfill(authenticated?{json:user}:{status:401,json:{error:'unauthorized'}});
+      if(path==='/api/public/partner-map'){
+        publicReads++;
+        return route.fulfill({json:{source:'verified_stationary_opt_in',points:published?
+          [{id:mapStationId,kind:'service',name:'СТО для проверки перехода',lat:60,lng:93}]:[]}});
+      }
+      if(path==='/api/services/'+mapStationId){
+        detailReads++;
+        return route.fulfill({json:{id:mapStationId,name:'СТО для проверки перехода',address:'Тестовый адрес',
+          hours:'',accepts:[],reviews:[],rating:null,paused:false,lat:60,lng:93}});
+      }
+      return route.fulfill({json:{}});
+    });
+    await page.goto(BASE+'/#/',{waitUntil:'domcontentloaded'});
+    await page.getByRole('button',{name:'Открыть карту партнёров'}).click();
+    const dialog=page.getByRole('dialog',{name:'Карта партнёров TrakSOS'});
+    await dialog.getByRole('button',{name:'Показать партнёров (1)'}).click();
+    await dialog.getByRole('button',{name:'СТО для проверки перехода',exact:true}).click();
+    await dialog.getByRole('link',{name:'Войти для выбора сервиса'}).click();
+    const auth=page.getByRole('dialog',{name:'Вход по номеру телефона'});
+    await auth.getByText('После входа проверим доступность выбранной СТО',{exact:false}).waitFor();
+    await page.waitForFunction(id=>sessionStorage.getItem('traksos.pendingCatalogChoice')==='sto/map-'+id,mapStationId);
+    await auth.locator('input[type=tel]').fill('+79996669900');
+    await auth.locator('input[type=password]').fill('TestPassword123');
+    await auth.getByRole('button',{name:'Войти',exact:true}).click();
+    await page.waitForFunction(id=>location.hash==='#/services/'+id+'/public-map',mapStationId);
+    await page.getByRole('heading',{name:'СТО для проверки перехода'}).waitFor();
+    check(publicReads>=2&&detailReads>0,'Selected station was not rechecked after login');
+    check(await page.evaluate(()=>sessionStorage.getItem('traksos.pendingCatalogChoice'))===null,'Station hint was not consumed');
+    const before=detailReads;
+    published=false;
+    await page.reload();
+    await page.getByText('Выбранная СТО больше не доступна на публичной карте',{exact:true}).waitFor();
+    check(detailReads===before,'Revoked public station selection opened private detail');
+    check(!mutations.some(p=>p.includes('/book')||p.includes('/orders')||p.includes('/payments')),'Public map handoff created a booking or payment');
+  }finally{await mapContext.close();}
 
   // Signed-in customers following a public service bookmark should open the
   // existing working section immediately, not silently fall back to the desk.
@@ -570,9 +651,10 @@ try {
       localStorage.setItem('traksos.token','CI-EXPIRED-FAKE-SESSION');
     });
     const expiredPage=await expiredContext.newPage();
-    let release401,releaseStaleProfile;
+    let release401;
     let sawTicket,sawStaleProfile;
-    let profileReads=0;
+    let profileReads=0,holdStaleProfile=false;
+    const staleProfiles=[];
     const ticketRequest=new Promise(resolve=>{sawTicket=resolve;});
     const staleProfileRequest=new Promise(resolve=>{sawStaleProfile=resolve;});
     const profileResponse=JSON.stringify({
@@ -584,9 +666,11 @@ try {
       const url=new URL(route.request().url());
       if(url.pathname==='/api/me'){
         profileReads++;
-        if(profileReads>1){
-          releaseStaleProfile=()=>route.fulfill({status:200,
-            contentType:'application/json',body:profileResponse});
+        // Startup can trigger more than one profile read (visibility/online).
+        // Do not block initialization while waiting for the workspace to mount.
+        if(holdStaleProfile){
+          staleProfiles.push(()=>route.fulfill({status:200,
+            contentType:'application/json',body:profileResponse}));
           sawStaleProfile();
           return;
         }
@@ -602,16 +686,19 @@ try {
       return route.fulfill({status:200,contentType:'application/json',body:'{}'});
     });
     await expiredPage.goto(BASE+'/#/',{waitUntil:'domcontentloaded'});
-    await expiredPage.locator('.app.role-courier').waitFor({state:'visible'});
+    await expiredPage.locator('.app.role-courier').waitFor({state:'visible'}).catch(error=>{
+      throw Error(`Expired-session fixture failed to mount (profile reads: ${profileReads})`,{cause:error});
+    });
     await Promise.race([ticketRequest,new Promise((_,reject)=>
       setTimeout(()=>reject(Error('Session ticket request did not start')),10000))]);
     check(typeof release401==='function','WebSocket ticket did not reach the protected API');
     // A profile refresh was already in flight when the old ticket expired.
     // Its delayed HTTP 200 must never resurrect the expired courier account.
+    holdStaleProfile=true;
     await expiredPage.evaluate(()=>window.dispatchEvent(new Event('online')));
     await Promise.race([staleProfileRequest,new Promise((_,reject)=>
       setTimeout(()=>reject(Error('Stale profile refresh did not start')),10000))]);
-    check(typeof releaseStaleProfile==='function','Missing delayed profile response');
+    check(staleProfiles.length>0,'Missing delayed profile response');
     await release401();
     await expiredPage.waitForURL('**/#/login');
     await expiredPage.locator('.app.role-courier').waitFor({state:'detached'});
@@ -620,7 +707,8 @@ try {
       '401 must clear the obsolete bearer token');
     check(await expiredPage.locator('.tr-approved-route-unavailable').count()===0,
       'Expired account must render sign-in, not a misleading already-signed-in page');
-    await releaseStaleProfile();
+    holdStaleProfile=false;
+    await Promise.all(staleProfiles.map(release=>release()));
     await expiredPage.waitForTimeout(200);
     check(await expiredPage.locator('.app.role-courier').count()===0,
       'A delayed previous-session profile re-mounted the expired workspace');
@@ -633,7 +721,8 @@ try {
   try {
     await refreshContext.addInitScript(()=>localStorage.setItem('traksos.token','CI-SAME-TOKEN'));
     const refreshPage=await refreshContext.newPage();
-    let profileCount=0,releaseOld,releaseLatest,oldSeen,latestSeen;
+    let profileCount=0,phase='initial',oldSeen,latestSeen;
+    const oldProfiles=[],latestProfiles=[];
     const oldStarted=new Promise(resolve=>{oldSeen=resolve;});
     const latestStarted=new Promise(resolve=>{latestSeen=resolve;});
     const profile=(id)=>JSON.stringify({
@@ -643,13 +732,14 @@ try {
     await refreshPage.route('**/api/**',async route=>{
       const pathname=new URL(route.request().url()).pathname;
       if(pathname==='/api/me'){
-        const number=++profileCount;
-        if(number===1)return route.fulfill({status:200,contentType:'application/json',
+        profileCount++;
+        // Model the deliberate refresh phases, not absolute request numbers.
+        if(phase==='initial')return route.fulfill({status:200,contentType:'application/json',
           body:profile('CI-INITIAL')});
-        if(number===2){releaseOld=()=>route.fulfill({status:200,
-          contentType:'application/json',body:profile('CI-STALE')});oldSeen();return;}
-        if(number===3){releaseLatest=()=>route.fulfill({status:200,
-          contentType:'application/json',body:profile('CI-LATEST')});latestSeen();return;}
+        if(phase==='old'){oldProfiles.push(()=>route.fulfill({status:200,
+          contentType:'application/json',body:profile('CI-STALE')}));oldSeen();return;}
+        if(phase==='latest'){latestProfiles.push(()=>route.fulfill({status:200,
+          contentType:'application/json',body:profile('CI-LATEST')}));latestSeen();return;}
         return route.fulfill({status:200,contentType:'application/json',
           body:profile('CI-LATEST')});
       }
@@ -659,19 +749,29 @@ try {
       return route.fulfill({status:200,contentType:'application/json',body:'{}'});
     });
     await refreshPage.goto(BASE+'/#/',{waitUntil:'domcontentloaded'});
-    await refreshPage.locator('.app.role-courier').waitFor({state:'visible'});
+    await refreshPage.locator('.app.role-courier').waitFor({state:'visible'}).catch(error=>{
+      throw Error(`Refresh fixture failed to mount (profile reads: ${profileCount})`,{cause:error});
+    });
+    await refreshPage.waitForFunction(()=>{
+      try{return JSON.parse(localStorage.getItem('traksos.offlineIdentity'))?.id==='CI-INITIAL';}
+      catch{return false;}
+    });
+    phase='old';
     await refreshPage.evaluate(()=>window.dispatchEvent(new Event('online')));
     await Promise.race([oldStarted,new Promise((_,reject)=>
       setTimeout(()=>reject(Error('first refresh did not start')),10000))]);
+    phase='latest';
     await refreshPage.evaluate(()=>window.dispatchEvent(new Event('online')));
     await Promise.race([latestStarted,new Promise((_,reject)=>
       setTimeout(()=>reject(Error('second refresh did not start')),10000))]);
-    await releaseLatest();
+    check(oldProfiles.length>0&&latestProfiles.length>0,'Both refresh phases must reach the API');
+    phase='settled';
+    await Promise.all(latestProfiles.map(release=>release()));
     await refreshPage.waitForFunction(()=>{
       try{return JSON.parse(localStorage.getItem('traksos.offlineIdentity'))?.id==='CI-LATEST';}
       catch{return false;}
     });
-    await releaseOld();
+    await Promise.all(oldProfiles.map(release=>release()));
     await refreshPage.waitForTimeout(150);
     check(await refreshPage.evaluate(()=>{
       try{return JSON.parse(localStorage.getItem('traksos.offlineIdentity'))?.id;}
