@@ -562,25 +562,49 @@ export class OrdersService {
   /** Раз в пару секунд: истёкшие вызовы → пропущенные, звоним следующему */
   async tick() {
     const all = await this.settings.all();
-    const missed = await this.db.query<{ order_id: string; performer_id: string }>(
-      `update order_dispatch set status='missed', responded_at=$1 where status='ringing' and ring_until < $1 returning order_id, performer_id`,
-      [this.now()],
-    );
-    for (const m of missed) {
-      const p = await this.db.one<{ missed_in_row: number }>(
-        'update performer_profiles set missed_in_row = missed_in_row + 1 where user_id=$1 returning missed_in_row', [m.performer_id]);
-      this.notifier.live([m.performer_id], { type: 'call_missed', orderId: m.order_id });
-      if (p && p.missed_in_row >= all.dispatch.missedToOffline) {
-        await this.db.query(`update performer_profiles set line_status='offline' where user_id=$1`, [m.performer_id]);
-        await this.afterRelease(await this.release(this.db, m.performer_id, null));
-        await this.notifier.notify([m.performer_id], { type: 'line_status', lineStatus: 'offline' },
-          { kind: 'normal', title: 'Вы не на линии', body: `Пропущено ${p.missed_in_row} вызова подряд — заявки пока не приходят. Вернуться — одной кнопкой.`, data: {} });
+    const cutoff = this.now();
+    // Scan candidates without taking dispatch locks. Foreground accept takes
+    // the performer lock first; use the same order before changing dispatch.
+    const candidates = await this.db.query<{ performer_id: string }>(
+      `select distinct performer_id from order_dispatch
+        where status='ringing' and ring_until < $1 order by performer_id`, [cutoff]);
+    let missedCount = 0;
+    for (const candidate of candidates) {
+      const performerId = candidate.performer_id;
+      const result = await this.db.tx(async q => {
+        await q.one('select user_id from performer_profiles where user_id=$1 for update', [performerId]);
+        const rows = await q.query<{ order_id: string }>(
+          `update order_dispatch set status='missed', responded_at=$2
+            where performer_id=$1 and status='ringing' and ring_until < $2 returning order_id`,
+          [performerId, cutoff]);
+        if (!rows.length) return null;
+        const p = await q.one<{ missed_in_row: number }>(
+          'update performer_profiles set missed_in_row = missed_in_row + $2 where user_id=$1 returning missed_in_row',
+          [performerId, rows.length]);
+        let released: Awaited<ReturnType<OrdersService['release']>> | null = null;
+        if (p && p.missed_in_row >= all.dispatch.missedToOffline) {
+          // A stale invitation cannot take a current job or timed break offline.
+          const changed = await q.one(
+            `update performer_profiles set line_status='offline'
+              where user_id=$1 and line_status in ('online','on_call') returning user_id`, [performerId]);
+          if (changed) released = await this.release(q, performerId, null);
+        }
+        return { rows, missedInRow: p?.missed_in_row ?? 0, released };
+      });
+      if (!result) continue;
+      missedCount += result.rows.length;
+      for (const row of result.rows)
+        this.notifier.live([performerId], { type: 'call_missed', orderId: row.order_id });
+      if (result.released) {
+        await this.afterRelease(result.released);
+        await this.notifier.notify([performerId], { type: 'line_status', lineStatus: 'offline' },
+          { kind: 'normal', title: 'Вы не на линии', body: `Пропущено ${result.missedInRow} вызова подряд — заявки пока не приходят. Вернуться — одной кнопкой.`, data: {} });
       }
+      for (const orderId of new Set(result.rows.map(row => row.order_id))) await this.ringNext(orderId);
     }
-    for (const orderId of new Set(missed.map((m) => m.order_id))) await this.ringNext(orderId);
     // A consultation cannot be accepted or billed just because the owner is silent.
     await this.applyLineTimers();
-    return missed.length;
+    return missedCount;
   }
 
   /**
