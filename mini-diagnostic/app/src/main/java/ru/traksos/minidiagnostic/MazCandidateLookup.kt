@@ -89,6 +89,16 @@ internal object MazCandidateLookup {
         require(configs.map { it.model }.distinct().size == configs.size)
         return MazCandidateData(rows.toList(), ecus.toList(), configs.toList())
     }
+    // Browse within a manually selected source table, never infer ECU fitment.
+    fun browse(data:MazCandidateData,maker:String,family:String,system:String,
+               table:MazCandidateTable,query:String,variant:String,confirmed:Boolean):List<MazCandidateRow> {
+        if(!confirmed || table !in tablesFor(maker,family,system))return emptyList()
+        if(table==MazCandidateTable.WABCO_ABS && variant !in variantsFor(family))return emptyList()
+        val q=query.trim()
+        if(q.length>100 || q.any{it.isISOControl()})return emptyList()
+        return data.rows.filter{it.table==table && (q.isEmpty() ||
+            it.code.contains(q,ignoreCase=true) || it.description.contains(q,ignoreCase=true))}
+    }
     fun lookup(data: MazCandidateData, maker: String, family: String, system: String,
                table: MazCandidateTable, code: String, variant: String, confirmed: Boolean): MazCandidateRow? {
         if (!confirmed || table !in tablesFor(maker, family, system)) return null
@@ -172,31 +182,41 @@ internal fun MazCandidateLookupContent(maker: String, family: String, system: Tr
         Checkbox(checked=confirmed, onCheckedChange={confirmed=it})
         Text("Сверил двигатель, тип блока и таблицу по документации")
     }
-    var code by remember(table, variant) { mutableStateOf("") }
-    OutlinedTextField(code, { if(it.length <= 32) code = it },
-        label={Text(when(table) {
-            MazCandidateTable.YAMZ530_B2 -> "SPN 171 FMI 3"
-            MazCandidateTable.YAMZ650_2009 -> "P1509 или U-код"
-            MazCandidateTable.YAMZ651_2012 -> "P0118"
-            MazCandidateTable.MMZ_D245E4_2014 -> "P060B SPN 520192 FMI 3"
-            else -> "Две группы вспышек, например 2-1"
-        })}, singleLine=true,
-        enabled=confirmed && (table != MazCandidateTable.WABCO_ABS || variant.isNotEmpty()),
-        modifier=Modifier.fillMaxWidth())
-    if (code.isNotBlank() && confirmed) {
-        val hit = MazCandidateLookup.lookup(data,maker,family,system.name,table,code,variant,confirmed)
-        if (hit == null) Text("Нет точного совпадения в выбранной таблице.")
-        else {
-            Text(if(hit.isFault) "Справочная расшифровка: " + hit.description else "Справочный статус: " + hit.description)
-            if (hit.isFault) {
-                val recommendations = repairReference?.forFault(hit).orEmpty()
-                if (recommendations.isNotEmpty()) {
-                    Text("Рекомендации по проверке (предварительные)")
-                    recommendations.forEach { Text(it, style = MaterialTheme.typography.bodySmall) }
-                    Text("Нормативы и распиновки сверяйте по артикулу и заводской документации.", style = MaterialTheme.typography.bodySmall)
+    var query by remember(table,variant){mutableStateOf("")}
+    var page by remember(table,variant,query,confirmed){mutableIntStateOf(0)}
+    var selected by remember(table,variant,query,confirmed){mutableStateOf<MazCandidateRow?>(null)}
+    val canBrowse=confirmed && (table!=MazCandidateTable.WABCO_ABS || variant.isNotEmpty())
+    if(!canBrowse){
+        Text("Сверьте исполнение таблицы для просмотра. Подключать адаптер и вводить код не требуется.")
+    }else{
+        OutlinedTextField(query,{query=it.take(100)},label={Text("Поиск по коду или описанию (необязательно)")},
+            singleLine=true,modifier=Modifier.fillMaxWidth())
+        val rows=remember(data,maker,family,system,table,query,variant,confirmed){
+            MazCandidateLookup.browse(data,maker,family,system.name,table,query,variant,confirmed)
+        }
+        Text("Записей: "+rows.size)
+        if(rows.isEmpty())Text("Нет совпадений. Сбросьте поиск или выберите другую таблицу.")
+        val hit=selected
+        if(hit!=null){
+            TextButton(onClick={selected=null}){Text("К списку ошибок")}
+            Text(hit.code,style=MaterialTheme.typography.titleMedium)
+            Text(if(hit.isFault) "Справочная расшифровка: "+hit.description else "Справочный статус: "+hit.description)
+            val recommendations=repairReference?.forFault(hit).orEmpty()
+            if(recommendations.isNotEmpty()){
+                Text("Рекомендации по проверке (предварительные)")
+                recommendations.forEach{Text(it,style=MaterialTheme.typography.bodySmall)}
+            }
+            Text("Нормативы и распиновки сверяйте по артикулу и заводской документации. Справочник не подтверждает неисправность машины.",style=MaterialTheme.typography.bodySmall)
+        }else{
+            rows.drop(page*12).take(12).forEach{row->
+                OutlinedCard(onClick={selected=row},modifier=Modifier.fillMaxWidth()){
+                    Column(Modifier.padding(12.dp)){
+                        Text(row.code,style=MaterialTheme.typography.titleSmall)
+                        Text(row.description,style=MaterialTheme.typography.bodySmall)
+                    }
                 }
             }
-            Text("Не является подтверждением исправности или неисправности машины. Форматы кодов не преобразуются.",style=MaterialTheme.typography.bodySmall)
+            MiniReferencePager(page,rows.size,12){page=it}
         }
     }
     HorizontalDivider()

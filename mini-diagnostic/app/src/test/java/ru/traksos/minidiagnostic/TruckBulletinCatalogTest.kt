@@ -22,7 +22,7 @@ class TruckBulletinCatalogTest {
 
     @Test fun entriesUniqueAndSourced() {
         val rows=TruckBulletinCatalog.entries
-        assertEquals(12168,rows.size)
+        assertEquals(12175,rows.size) // Seven source-confirmed W28 DCMD keys.
         assertEquals(rows.size,rows.map { it.family to it.code }.distinct().size)
         val shacmanNewFamilies=setOf(BulletinFamily.SHACMAN_BCM_NBR_REFERENCE,BulletinFamily.SHACMAN_DCM_NBR_REFERENCE,BulletinFamily.SHACMAN_TPMS_NBR_REFERENCE,BulletinFamily.SHACMAN_ADAS_NBR_REFERENCE,BulletinFamily.WEICHAI_WISE11_NBR_REFERENCE,BulletinFamily.WEICHAI_WISE11_BOSCH_NBR_REFERENCE,BulletinFamily.WEICHAI_OH6_NBR_REFERENCE,BulletinFamily.SHACMAN_EVM_NBR_REFERENCE,BulletinFamily.SHACMAN_PEPS_NBR_REFERENCE,BulletinFamily.SHACMAN_CHASSIS_NBR_REFERENCE,BulletinFamily.SHACMAN_LKA_NBR_REFERENCE,BulletinFamily.SHACMAN_MMI_NBR_REFERENCE,BulletinFamily.SHACMAN_DCDC_NBR_REFERENCE,BulletinFamily.SHACMAN_EMBEDDED_NBR_REFERENCE,BulletinFamily.SHACMAN_BMS_NBR_REFERENCE,BulletinFamily.SHACMAN_BATTERY_COOLING_NBR_REFERENCE,BulletinFamily.SHACMAN_MOTOR_CONTROLLER_NBR_REFERENCE,BulletinFamily.SHACMAN_TEL_NBR_REFERENCE,BulletinFamily.SHACMAN_STEERING_NBR_REFERENCE,BulletinFamily.SHACMAN_MISC_NBR_REFERENCE)
         assertTrue(rows.filter{it.family in shacmanNewFamilies}.all{it.source.startsWith("https://nbru.ru/diagnostika/sistemy/")})
