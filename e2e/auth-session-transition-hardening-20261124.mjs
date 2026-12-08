@@ -133,7 +133,9 @@ try{
       // login. Returning to login must not retain its busy state.
       await form.getByRole('button',{name:'Забыли пароль?'}).click();
       await page.getByRole('heading',{name:'Восстановить пароль'}).waitFor();
-      if(new URL(page.url()).hash!=='#/login')throw Error('Local reset unexpectedly changed the canonical login route');
+      if(new URL(page.url()).hash!=='#/reset')throw Error('Recovery did not persist its dedicated route');
+      if((await page.locator('form').last().locator('input[type=tel]').inputValue()).replace(/\D/g,'')!=='79996660032')
+        throw Error('Recovery transition did not carry the current phone');
       await resolve(5,{token:'STALE_BEFORE_RESET',user:{roles:['client']}});
       await settle();
       if(await page.evaluate(()=>window.mock.tokens.length))

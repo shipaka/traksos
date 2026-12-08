@@ -111,6 +111,36 @@ try {
     if (await dialog.locator('input[type=tel]').inputValue() !== '+7 ')
       throw Error(width + ': one-shot login draft was not consumed');
 
+    // Recovery is a dedicated route; reload must not change it to login.
+    await dialog.locator('input[type=tel]').fill('+7 999 111 22 33');
+    await dialog.getByRole('button',{name:'Забыли пароль?'}).click();
+    await page.waitForURL('**/#/reset');
+    const reset=page.getByRole('dialog',{name:'Восстановить пароль'});
+    await reset.waitFor();
+    if((await reset.locator('input[type=tel]').inputValue()).replace(/\D/g,'')!=='79991112233')throw Error('Recovery lost transition phone');
+    await page.reload();
+    await reset.waitFor();
+    await reset.locator('input[type=tel]').fill('+7 999 111 22 33');
+    let smsCalls=0;
+    await page.route('**/api/auth/code',route=>{smsCalls++;return route.fulfill(smsCalls===1?{status:502,json:{error:'sms_rejected',message:'SMS.ru отклонил отправку. Проверьте баланс и ограничения SMS.ru; повторить можно после исправления.',requestId:'ci-auth'}}:{json:{sent:true}})});
+    await page.route('**/api/auth/verify',route=>route.fulfill({status:400,json:{error:'wrong_code',message:'Неверный код'}}));
+    try{
+      await reset.getByRole('button',{name:'Получить код',exact:true}).click();
+      await reset.getByRole('alert').filter({hasText:'Код обращения: ci-auth'}).waitFor();
+      if(await reset.getByText(/Проверьте баланс/).count())throw Error('SMS provider diagnostics exposed to customer');
+      await reset.getByRole('button',{name:'Получить код',exact:true}).click();
+      const code=reset.locator('input[autocomplete=one-time-code]');
+      await code.waitFor();
+      if(!await reset.getByRole('button',{name:/Отправить код ещё раз через/}).isDisabled())throw Error('Missing resend cooldown');
+      if(await reset.locator('input[type=password]').getAttribute('maxlength')!=='128')throw Error('Password bound missing');
+      await code.fill('123456');
+      await reset.locator('input[type=password]').fill('Synthetic-password-123');
+      await reset.getByRole('button',{name:'Изменить пароль'}).click();
+      await reset.locator('#auth-code-field-error').waitFor();
+      if(await code.getAttribute('aria-invalid')!=='true'||!await code.evaluate(el=>document.activeElement===el))throw Error('Wrong code not focused and marked');
+      if(await code.inputValue()!=='123456')throw Error('Wrong-code input lost');
+      if(smsCalls!==2)throw Error('Unexpected SMS retry');
+    }finally{await page.unroute('**/api/auth/code');await page.unroute('**/api/auth/verify');}
     await page.keyboard.press('Escape');
     await page.waitForURL('**/#/');
     if (await page.getByRole('dialog').count()) throw Error(width + ': Escape did not close modal');
