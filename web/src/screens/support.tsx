@@ -78,12 +78,12 @@ function SupportNewSession({ orderId,deliveryId,origin }: { orderId?: string;del
           <span>{delivery.error||delivery.data?'Не удалось подтвердить доступ к доставке. Отправка недоступна.':'Проверяем доставку…'}</span>
           {(delivery.error||delivery.data)&&<button type="button" className="btn ghost small" onClick={()=>void delivery.reload()}>Повторить проверку доставки</button>}
         </div>)}
-      {topics.error && <div className="stack" role="alert">
-        <span className="note">Не удалось загрузить темы обращений: {topics.error}</span>
+      {(topics.error || (topics.data && (!Array.isArray(topics.data) || topics.data.length === 0))) && <div className="stack" role="alert">
+        <span className="note">{topics.error ? `Не удалось загрузить темы обращений: ${topics.error}` : 'Доступных тем обращения пока нет. Попробуйте обновить список.'}</span>
         <button type="button" className="btn ghost small" onClick={() => void topics.reload()}>Повторить загрузку тем</button>
       </div>}
       {!topics.data && !topics.error && <span className="note" role="status">Получаем доступные темы поддержки…</span>}
-      <div className="row" role="group" aria-label="Тема обращения">{(topics.data ?? []).map((t: string) =>
+      <div className="row" role="group" aria-label="Тема обращения">{(Array.isArray(topics.data) ? topics.data : []).map((t: string) =>
         <button type="button" key={t} className="chip" disabled={busy || uncertain} aria-pressed={topic === t} onClick={() => setTopic(t)}>{t}</button>)}</div>
       <textarea className="field" aria-label="Описание проблемы" disabled={busy || uncertain} maxLength={2000} placeholder="Что случилось — коротко" value={text} onChange={(e) => setText(e.target.value)} />
       {technical && !capabilityKnown && !uncertain && <div className="stack" role="status">
@@ -92,7 +92,7 @@ function SupportNewSession({ orderId,deliveryId,origin }: { orderId?: string;del
       </div>}
       {uncertain && <p className="note" role="alert">Ответ не подтверждён. Повторите отправку этого обращения. Не создавайте новое, пока не проверите список обращений.</p>}
       {localError && <p className="note" role="alert">{localError}</p>}
-      <button type="button" className="btn" disabled={busy || (!!deliveryId&&!confirmedDelivery) || !topics.data?.includes(topic) || text.trim().length < 3 || (technical&&!capabilityKnown&&!uncertain)} onClick={async () => {
+      <button type="button" className="btn" disabled={busy || (!!deliveryId&&!confirmedDelivery) || !Array.isArray(topics.data) || !topics.data.includes(topic) || text.trim().length < 3 || (technical&&!capabilityKnown&&!uncertain)} onClick={async () => {
         if (sendingRef.current || (deliveryId&&!confirmedDelivery) || !sessionToken.current || getToken()!==sessionToken.current) return;
         sendingRef.current = true;
         setLocalError('');
@@ -141,7 +141,24 @@ function SupportThreadSession({ id }: { id: string }) {
   const sessionToken = useRef(getToken());
   const current = () => alive.current && !!sessionToken.current && getToken() === sessionToken.current;
   const box = useRef<HTMLDivElement>(null);
-  useEffect(() => { box.current?.scrollTo(0, box.current.scrollHeight); }, [th.data?.messages.length]);
+  const following = useRef(true);
+  const lastMessageCount = useRef(0);
+  const [newReply, setNewReply] = useState(false);
+  const [confirmClose, setConfirmClose] = useState(false);
+  const [closeUncertain, setCloseUncertain] = useState(false);
+  const [sendUncertain, setSendUncertain] = useState(false);
+  const [reviewedSend, setReviewedSend] = useState(false);
+  const messageCount = th.data?.messages?.length ?? 0;
+  useEffect(() => {
+    if (!box.current) return;
+    if (following.current || lastMessageCount.current === 0) {
+      box.current.scrollTo(0, box.current.scrollHeight);
+      setNewReply(false);
+    } else if (messageCount > lastMessageCount.current) {
+      setNewReply(true);
+    }
+    lastMessageCount.current = messageCount;
+  }, [messageCount]);
   // useLoad already owns the matching support event subscription. A second
   // subscription used to launch two competing GETs for each single event.
   const staff = mode === 'admin' || mode === 'moderator';
@@ -164,6 +181,10 @@ function SupportThreadSession({ id }: { id: string }) {
         </div>
         <span className={`pill ${isOpen ? 'accent' : ''}`}>{isOpen ? 'Открыто' : 'Закрыто'}</span>
       </div>
+      {staff && <div className="stack" style={{gap:4}}>
+        <span className="note">Ответственный: {t.assignee?.name || (t.assignee?.id ? 'Сотрудник поддержки' : 'Не назначен')}</span>
+        {t.firstStaffReplyAt ? <span className="note">Первый ответ: {fmtTime(t.firstStaffReplyAt)}</span> : isOpen && t.slaDeadlineAt ? <span className="note">Срок первого ответа: {fmtTime(t.slaDeadlineAt)}{t.slaOverdueAt ? ' · просрочен' : ''}</span> : null}
+      </div>
       {th.error && <div role="alert" className="stack">
         <span className="note">Не удалось обновить переписку. Показаны последние полученные сообщения.</span>
         <button type="button" className="btn ghost small" onClick={()=>void th.reload()}>Повторить обновление переписки</button>
@@ -182,7 +203,7 @@ function SupportThreadSession({ id }: { id: string }) {
         </div>
       )}
       <div className="card">
-        <div className="msgs" ref={box}>
+        <div className="msgs" ref={box} onScroll={()=>{const el=box.current;if(!el)return;following.current=el.scrollHeight-el.scrollTop-el.clientHeight<48;if(following.current)setNewReply(false);}}>
           {t.messages.map((m: any) => {
             const sys = !m.sender_id;
             const mine = m.sender_id === me?.id;
@@ -190,34 +211,51 @@ function SupportThreadSession({ id }: { id: string }) {
               <div key={m.id} className={`msg ${sys ? 'sys' : mine ? 'me' : ''}`}>
                 {!sys && !mine && <span className="n">{m.from_staff ? 'Поддержка' : m.sender_name ?? 'Пользователь'}</span>}
                 <span className="b">{m.body}</span>
+                {m.created_at && <time className="note" dateTime={m.created_at}>{fmtTime(m.created_at)}</time>}
               </div>
             );
           })}
         </div>
+        {newReply && <button type="button" className="btn ghost small" onClick={()=>{following.current=true;box.current?.scrollTo(0,box.current.scrollHeight);setNewReply(false);}}>Новый ответ — перейти вниз</button>}
         {isOpen && (
           <form className="compose" onSubmit={async (e) => {
             e.preventDefault();
-            if (sendingRef.current || closingRef.current || closedRef.current || !current() || busy || !text.trim()) return;
+            if (sendingRef.current || closingRef.current || closedRef.current || !current() || busy || (sendUncertain && !reviewedSend) || closeUncertain || !text.trim()) return;
             sendingRef.current = true;
             const submitted = text;
             try {
               const posted = await run(() => post(`/api/support/${id}/messages`, { body: submitted }), null);
               if (posted && current()) {
+                setSendUncertain(false);
+                setReviewedSend(false);
+                following.current=true;
                 setText(draft => draft === submitted ? '' : draft);
                 void th.reload();
+              } else if(current()) {
+                setSendUncertain(true);
+                setReviewedSend(false);
               }
               // On an uncertain timeout the original draft remains visible;
               // never auto-POST the same message a second time.
             } finally { sendingRef.current = false; }
           }}>
             <input className="field" aria-label="Сообщение поддержке" placeholder="Сообщение" value={text} onChange={(e) => setText(e.target.value)} />
-            <button type="submit" className="btn small" disabled={busy || !text.trim()}>➤</button>
+            <button type="submit" className="btn small" aria-label="Отправить сообщение" disabled={busy || closeUncertain || (sendUncertain && !reviewedSend) || !text.trim()}>➤</button>
           </form>
         )}
+        {isOpen && sendUncertain && <div className="stack" role="alert">
+          <span className="note">Отправка не подтверждена. Сверьте переписку: если сообщение уже есть, не отправляйте его повторно.</span>
+          <button type="button" className="btn ghost small" disabled={busy} onClick={async()=>{const fresh=await run(()=>get(`/api/support/${id}`),null);if(fresh&&current()){th.setData(fresh);setReviewedSend(true);}}}>Сверить переписку</button>
+          {reviewedSend && <span className="note">Проверьте ленту перед повтором. Автоматического повтора нет.</span>}
+        </div>}
       </div>
       {t.diagnosticCapability?.read === true && mode !== 'moderator' &&
         <SupportDiagnosticThreadPanel key={readDiagnosticOrigin(location.hash)??'support'} id={id} origin={readDiagnosticOrigin(location.hash)??undefined} canAttach={t.diagnosticCapability.attach === true && isOpen}/>}
-      {isOpen && <button type="button" className="btn ghost" disabled={busy} onClick={async () => {
+      {isOpen && !confirmClose && !closeUncertain && <button type="button" className="btn ghost" disabled={busy} onClick={()=>setConfirmClose(true)}>{staff ? 'Закрыть обращение' : 'Вопрос решён — закрыть'}</button>}
+      {isOpen && confirmClose && <div className="stack" role="group" aria-label="Подтверждение закрытия">
+      <span className="note">Закрыть обращение? Новые сообщения в нём станут недоступны.</span>
+      <button type="button" className="btn ghost" disabled={busy} onClick={()=>setConfirmClose(false)}>Отмена</button>
+      <button type="button" className="btn ghost" disabled={busy} onClick={async () => {
         if (closingRef.current || sendingRef.current || closedRef.current || !current() || busy) return;
         closingRef.current = true;
         try {
@@ -226,9 +264,13 @@ function SupportThreadSession({ id }: { id: string }) {
             closedRef.current = true;
             setClosedConfirmed(true);
             void th.reload();
+          } else if(current()) {
+            setCloseUncertain(true);
+            setConfirmClose(false);
           }
         } finally { closingRef.current = false; }
-      }}>{staff ? 'Закрыть обращение' : 'Вопрос решён — закрыть'}</button>}
+      }}>Подтвердить закрытие</button></div>}
+      {isOpen && closeUncertain && <div className="stack" role="alert"><span className="note">Закрытие не подтверждено. Сначала проверьте актуальное состояние.</span><button type="button" className="btn ghost small" disabled={busy} onClick={async()=>{const fresh=await run(()=>get(`/api/support/${id}`),null);if(fresh&&current()){th.setData(fresh);if(fresh.status==='closed'){closedRef.current=true;setClosedConfirmed(true);}setCloseUncertain(false);}}}>Проверить состояние обращения</button></div>}
       {(t.status === 'closed' || closedConfirmed) && <button className="btn" onClick={() => go(t.order ? `support/new?order=${t.order.id}` : courierDelivery?'support/new?delivery='+encodeURIComponent(courierDelivery):'support/new')}>Новое обращение</button>}
     </main>
   );
@@ -247,11 +289,18 @@ type SupportRow={id:string;number:number;topic:string;status:SupportStatus;order
 type SupportPage={status:SupportStatus;page:number;pageSize:number;total:number;items:SupportRow[];serverNow:string};
 
 function SupportPagedList({staff}:{staff:boolean}){
-  const [status,setStatus]=useState<SupportStatus>('open');
-  const [page,setPage]=useState(1);
-  const [draft,setDraft]=useState('');
-  const [number,setNumber]=useState('');
-  const [overdue,setOverdue]=useState(false);
+  const {me}=useMe();
+  // Back/forward restores only the list entry for the same signed-in actor.
+  const saved = !staff && me?.id && history.state?.supportList?.actor===me.id ? history.state.supportList : null;
+  const [status,setStatus]=useState<SupportStatus>(saved?.status==='closed'?'closed':'open');
+  const [page,setPage]=useState(Number.isSafeInteger(saved?.page)&&saved.page>0?saved.page:1);
+  const [draft,setDraft]=useState(typeof saved?.draft==='string'?saved.draft:'');
+  const [number,setNumber]=useState(typeof saved?.number==='string'?saved.number:'');
+  const [overdue,setOverdue]=useState(saved?.overdue===true);
+  useEffect(()=>{
+    if(staff||!me?.id||!/^#\/support(?:\?|$)/.test(location.hash))return;
+    history.replaceState({...history.state,supportList:{actor:me.id,status,page,draft,number,overdue}},'');
+  },[staff,me?.id,status,page,draft,number,overdue]);
   const select=(next:SupportStatus)=>{setStatus(next);setPage(1);setOverdue(false);};
   return <div className="stack">
     <div className="grid2">
@@ -259,10 +308,10 @@ function SupportPagedList({staff}:{staff:boolean}){
       <button type="button" className="seg" aria-pressed={status==='closed'} onClick={()=>select('closed')}>Закрытые</button>
     </div>
     {status==='open'&&<label className="row"><input type="checkbox" checked={overdue}
-      onChange={e=>{setOverdue(e.target.checked);setPage(1);}}/> Только просроченные</label>}
+      onChange={e=>{setOverdue(e.target.checked);setPage(1);}}/> Просрочен первый ответ</label>}
     <form className="stack" onSubmit={e=>{e.preventDefault();setNumber(draft);setPage(1);}}>
       <label className="stack">Номер обращения, заявки или доставки
-        <input className="field" type="search" inputMode="numeric" maxLength={10} value={draft}
+        <input className="field" type="search" inputMode="numeric" value={draft}
           onChange={e=>setDraft(e.target.value.replace(/\D/g,'').slice(0,10))}/>
       </label>
       <div className="row"><button type="submit" className="btn ghost small">Найти</button>
@@ -296,6 +345,8 @@ function SupportPageResults({staff,status,page,number,overdue,move}:{staff:boole
     return ()=>{stop();if(timer!==undefined)window.clearInterval(timer);};
   },[status]);
   const current=result?.revision===revision?result:null;
+  const lastPage=current?.data?Math.max(1,Math.ceil(current.data.total/current.data.pageSize)):null;
+  useEffect(()=>{if(lastPage!==null&&page>lastPage)move(lastPage);},[lastPage,page,move]);
   if(!current)return <Loading/>;
   if(current.error||!current.data)return <div className="stack" role="alert">
     Не удалось загрузить обращения
@@ -304,6 +355,7 @@ function SupportPageResults({staff,status,page,number,overdue,move}:{staff:boole
   const {total,items,pageSize,serverNow}=current.data;
   const pages=Math.max(1,Math.ceil(total/pageSize));
   const now=Date.parse(serverNow);
+  if(page>pages)return <p className="note" role="status">Список изменился. Открываем последнюю доступную страницу…</p>;
   return <>
     <p className="note" role="status">Найдено: {total} · страница {page} из {pages}</p>
     {items.length?<div className="rows">{items.map(t=>{
