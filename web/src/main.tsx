@@ -755,13 +755,13 @@ function Shell({ mode, selectedMode, me, children, reportOriginRef }: { mode: Mo
   const workspaceHref = mobileTabs[0]?.[0] || '/';
   const sectionPath = here.split('?')[0];
   const knownRoute=!route[0]||new Set('login sos new order ecu-handoff orders garage profile mini-diagnostic menu invite r work base services booking platform-staff fleet-staff fleet inspections courier insurance help economics learn trakbot air techbase tech training practice pricing-lab rules shop privacy qr appeal reviews admin moderation offer support notifications'.split(' ')).has(route[0]);
-  const innerSection = knownRoute && !!me && native.isApp &&
+  const innerSection = !!me && native.isApp &&
     !['/',workspaceHref,'/menu'].includes(sectionPath);
   const scopedSectionNames: [string,string][] = [
     ...mobileTabs.map(([path,,name])=>[path,name] as [string,string]),
     ...accountLinks,...helpLinks
   ];
-  const sectionLabel = scopedSectionNames
+  const sectionLabel = !knownRoute ? 'Страница не найдена' : scopedSectionNames
     .filter(([path])=>path !== '/' && (path === sectionPath || sectionPath.startsWith(path+'/')))
     .sort((a,b)=>b[0].length-a[0].length)[0]?.[1]
     || (sectionPath.startsWith('/order/') ? 'Карточка заявки' : 'Рабочий раздел');
