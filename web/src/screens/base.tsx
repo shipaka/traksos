@@ -6,6 +6,7 @@ import { useAction, useMe, go, Loading, Field, Back, RubInput } from '../ui.tsx'
 import { WorkerNotices } from './ops.tsx';
 import { RoadsideMap } from './roadsideMap.tsx';
 import { DestinationCard } from './DestinationCard.tsx';
+import { destinationActions } from './destinationPoint.ts';
 import { VerifiedBadge } from '../verifiedBadge.tsx';
 import { VehicleModelPhoto } from '../vehicleVisual.tsx';
 import { StoNightAgreementPanel } from './stoNightAgreementPanel.tsx';
@@ -1265,7 +1266,7 @@ function BookingPagePanel({ id }: { id: string }) {
       {d.status === 'expected' && d.center && <section className="card stack">
         <b>Сервис ждёт вас · {fmtDay(d.whenDay)}{d.acceptTime||d.whenTime?` к ${d.acceptTime||d.whenTime}`:''}</b>
         <span className="note">Опаздываете или передумали — отмените запись, чтобы место отдали другим.</span>
-        {d.center.lat!=null&&d.center.lng!=null
+        {destinationActions({lat:d.center.lat,lng:d.center.lng})
           ? <DestinationCard point={{lat:d.center.lat,lng:d.center.lng,name:d.center.name,address:d.center.address}} title="Маршрут к СТО"/>
           : <><p className="note">Точные координаты не указаны. Уточните въезд у СТО.</p>{d.center.address&&<button type="button" className="btn ghost" onClick={async()=>{try{await navigator.clipboard.writeText(d.center.address);}catch{window.prompt('Скопируйте адрес:',d.center.address);}}}>Скопировать адрес</button>}</>}
       </section>}

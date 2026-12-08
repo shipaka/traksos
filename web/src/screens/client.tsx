@@ -1643,7 +1643,7 @@ function ProfileForAccount() {
         {me.roles.includes('service') && mode !== 'service' && <button className="btn ghost" onClick={() => go('as/service')}>Кабинет СТО</button>}
         {me.roles.includes('insurer') && mode !== 'insurer' && <button className="btn ghost" onClick={() => go('as/insurer')}>Кабинет страхового партнёра</button>}
         {me.roles.includes('admin') && mode !== 'admin' && <button className="btn ghost" onClick={() => go('as/admin')}>Кабинет администратора</button>}
-        {!me.roles.includes('admin')&&me.roles.includes('moderator')&&mode!=='moderator'&&<button className="btn ghost" onClick={()=>go('moderation')}>Кабинет модератора</button>}
+        {!me.roles.includes('admin')&&me.roles.includes('moderator')&&mode!=='moderator'&&<button className="btn ghost" onClick={()=>go('as/moderator')}>Кабинет модератора</button>}
         <button className="btn ghost" onClick={() => go('support')}>Поддержка</button>
         <button className="btn ghost" onClick={() => go('help')}>Справка: как всё устроено</button>
         <button className="btn ghost" onClick={() => go('privacy')}>Персональные данные и удаление аккаунта</button>
