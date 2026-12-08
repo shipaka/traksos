@@ -83,11 +83,12 @@ export class AuctionService {
                where e.id=$5::bigint and e.order_id=orders.id and e.type='search_expanded'
                  and e.data->>'wave'=($2::int+1)::text
                  and e.data->'recoveryStage'=$6::jsonb
+                 and e.data->'recoveryPolicy'=$8::jsonb
                  and e.id>coalesce((select max(id) from order_events
                    where order_id=orders.id and type in ('retry','performer_dropped')),0)
                  and not exists(select 1 from bids b where b.order_id=orders.id and b.status='active')
             )) returning *`,
-        [orderId,stageIndex,deadline,now,recovery?.eventId??null,JSON.stringify(stage),!!current.is_sos]);
+        [orderId,stageIndex,deadline,now,recovery?.eventId??null,JSON.stringify(stage),!!current.is_sos,JSON.stringify(stages)]);
     });
     if(!claimed)return;
     order=claimed;
@@ -376,6 +377,7 @@ export class AuctionService {
           and o.sos_dispatch_stage>0 and o.auction_until is null
           and e.data->>'wave'=(o.sos_dispatch_stage+1)::text
           and e.data->'recoveryStage'=($2::jsonb -> o.sos_dispatch_stage::int)
+          and e.data->'recoveryPolicy'=$2::jsonb
           and not exists(select 1 from bids b where b.order_id=o.id and b.status='active')
         order by e.id limit $1`,[limit,JSON.stringify(all.dispatch.sosProgressive.stages)]);
     for (const row of rows) await this.start(row.id,[],{eventId:row.eventId,stageIndex:Number(row.stageIndex)});
@@ -399,17 +401,20 @@ export class AuctionService {
           // Atomic compare-and-set: concurrent timers advance a wave once.
           // A cancelled order or another tick must never restart dispatch.
           const event=await this.db.tx(async q=>{
+            // Take the same order lock as offer() before a separate fresh
+            // statement reads bids. A single UPDATE subquery may have an
+            // older snapshot if it waited on an uncommitted offer.
+            const locked=await q.one<{id:string}>(
+              `select id from orders where id=$1 and status='searching' and sos_dispatch_stage=$2
+                 and auction_until=$4 and auction_until<=$3 for update`,[o.id,index,this.now(),o.auction_until]);
+            if(!locked||await q.one("select 1 from bids where order_id=$1 and status='active' limit 1",[o.id]))return null;
             const next=await q.one<{id:string}>(
-              `update orders set sos_dispatch_stage=sos_dispatch_stage+1,auction_until=null
-                where id=$1 and status='searching' and sos_dispatch_stage=$2
-                  and auction_until=$4 and auction_until<=$3
-                  and not exists(select 1 from bids b where b.order_id=orders.id and b.status='active')
-                  returning id`,[o.id,index,this.now(),o.auction_until]);
+              "update orders set sos_dispatch_stage=sos_dispatch_stage+1,auction_until=null where id=$1 returning id",[o.id]);
             if (!next) return null;
             const recorded=await q.one<{id:string}>(
               "insert into order_events(order_id,actor_id,type,data) values($1,null,'search_expanded',$2::jsonb) returning id::text as id",
               [o.id,JSON.stringify({wave:index+2,waves:stages.length,maxRoadEtaMinutes:stages[index+1].maxRoadEtaMinutes,
-                recoveryStage:stages[index+1]})]);
+                recoveryStage:stages[index+1],recoveryPolicy:stages})]);
             if (!recorded) throw new Error('Search expansion event was not persisted');
             return recorded;
           });

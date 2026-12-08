@@ -18,9 +18,9 @@ test('expired call and missed counter commit together even if counter write fail
     await t.db.query("insert into order_dispatch(order_id,performer_id,rank,status,ring_until) values($1,$2,1,'ringing',$3) on conflict(order_id,performer_id) do update set status='ringing',ring_until=excluded.ring_until",
       [order.id,master.id,new Date(t.clock.now().getTime()-1000)]);
     t.app.orders.ringNext = async () => {};
-    await t.db.exec(`create function fixture_fail_missed() returns trigger language plpgsql as $$ begin
+    await t.db.exec(`create function fixture_fail_missed() returns trigger language plpgsql as $fixture$ begin
       if new.missed_in_row > old.missed_in_row then raise exception 'fixture counter failure'; end if;
-      return new; end $$;
+      return new; end; $fixture$;
       create trigger fixture_fail_missed before update on performer_profiles for each row execute function fixture_fail_missed();`);
     try {
       await assert.rejects(t.app.orders.tick(), /fixture counter failure/);

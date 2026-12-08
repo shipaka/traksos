@@ -31,9 +31,9 @@ test('persisted priority queue recovers once, preserves capacity and excludes in
       "select count(*)::int as c from order_events where order_id=$1 and type='ringing'",[order.id]))?.c??0);
     t.app.auction.start=async()=>{assert.fail('queue recovery must not start a fresh auction');};
     // A failed audit write must roll back the invitation transition.
-    await t.db.exec(`create function fixture_fail_ring_event() returns trigger language plpgsql as $$ begin
+    await t.db.exec(`create function fixture_fail_ring_event() returns trigger language plpgsql as $fixture$ begin
       if new.type='ringing' then raise exception 'fixture ring event failure'; end if;
-      return new; end $$;
+      return new; end; $fixture$;
       create trigger fixture_fail_ring_event before insert on order_events for each row execute function fixture_fail_ring_event();`);
     try{
       await assert.rejects(t.app.orders.resumeQueuedDispatch(),/fixture ring event failure/);

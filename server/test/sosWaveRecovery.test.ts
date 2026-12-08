@@ -17,9 +17,9 @@ test('a committed SOS expansion resumes once after an interruption before the ne
     const order=ok(await t.api('POST','/api/orders',{service:'electric',isSos:true,regionId:'spb',zoneId:'spb',lat:59.94,lng:30.34,brand:'Scania',paymentMethod:'cash'},client.token)).order;
     t.clock.advance(11);
     const before=await t.db.one('select sos_dispatch_stage,auction_until from orders where id=$1',[order.id]);
-    await t.db.exec(`create function fixture_fail_expansion() returns trigger language plpgsql as $ begin
+    await t.db.exec(`create function fixture_fail_expansion() returns trigger language plpgsql as $fixture$ begin
       if new.type='search_expanded' then raise exception 'fixture expansion failure'; end if;
-      return new; end $;
+      return new; end; $fixture$;
       create trigger fixture_fail_expansion before insert on order_events for each row execute function fixture_fail_expansion();`);
     try {
       await assert.rejects(t.app.auction.tick(),/fixture expansion failure/);
@@ -43,6 +43,13 @@ test('a committed SOS expansion resumes once after an interruption before the ne
     await t.app.auction.resumeExpandedWaves();
     assert.equal((await t.db.one('select auction_until from orders where id=$1',[order.id]))?.auction_until,null);
     assert.equal((await t.db.query('select id from order_dispatch where order_id=$1',[order.id])).length,0);
+    // A changed earlier wave is also a different policy, even when the
+    // pending wave itself is byte-identical.
+    const changedEarlier=[{...stages[0],waitSeconds:20},stages[1]];
+    ok(await t.api('PUT','/api/admin/settings/dispatch',{priorityFirst:false,sosProgressive:{enabled:true,stages:changedEarlier}},admin.token));
+    await t.app.auction.resumeExpandedWaves();
+    assert.equal((await t.db.one('select auction_until from orders where id=$1',[order.id]))?.auction_until,null);
+    assert.equal((await events()).length,1);
     ok(await t.api('PUT','/api/admin/settings/dispatch',{priorityFirst:false,sosProgressive:{enabled:true,stages}},admin.token));
     await Promise.all([t.app.auction.resumeExpandedWaves(),t.app.auction.resumeExpandedWaves()]);
     await t.app.auction.resumeExpandedWaves();
