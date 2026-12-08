@@ -8,7 +8,7 @@ test('performer list retains older accepted jobs independently of the 100-row hi
     const client = await t.login('+79996663801');
     const master = await t.login('+79996663802', 'master');
     const tow = await t.login('+79996663803', 'tow');
-    const fixtures = [];
+    const fixtures: {worker: typeof master; active: string}[] = [];
     for (const [worker, service] of [[master, 'electric'], [tow, 'tow']] as const) {
       const active = await t.db.one<{id:string}>(`
         insert into orders(client_id,created_by,performer_id,service,zone_id,status,created_at,accepted_at)
@@ -59,9 +59,11 @@ test('performer list retains older accepted jobs independently of the 100-row hi
       const search=ok(await t.api('GET',pageRoute+'?view=history&q='+oldest.number,undefined,worker.token));
       assert.deepEqual(search.items.map((o:any)=>o.id),[oldest.id]);
       assert.equal(search.hasNext,false);
-      const foreign=fixtures.find(x=>x.worker.id!==worker.id)!;
+      const foreign=fixtures.find(x=>x.worker.id!==worker.id);
+      assert.ok(foreign);
       const foreignRow=await t.db.one<{number:number}>('select number from orders where id=$1',[foreign.active]);
-      const hidden=ok(await t.api('GET',pageRoute+'?q='+foreignRow!.number,undefined,worker.token));
+      assert.ok(foreignRow);
+      const hidden=ok(await t.api('GET',pageRoute+'?q='+foreignRow.number,undefined,worker.token));
       assert.deepEqual(hidden.items,[]);
       for(const query of ['page=0','page=100001','page=1&page=2','view=bad','q=-1','q=2147483648','performerId='+foreign.worker.id])
         assert.equal((await t.api('GET',pageRoute+'?'+query,undefined,worker.token)).status,400);
