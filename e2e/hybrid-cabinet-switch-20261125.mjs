@@ -38,8 +38,12 @@ try{
     await choice.waitFor();
     assert(await choice.inputValue()==='performer','Initial role not shown');
     assert(await choice.locator('option').allTextContents().then(a=>a.join('|'))==='Выездной мастер|СТО','Incorrect role choices');
+    await page.evaluate(()=>window.addEventListener('traksos:before-cabinet-switch',e=>e.preventDefault(),{once:true}));
+    await choice.selectOption('service');
+    assert(await choice.inputValue()==='performer','Cancelled role change lost current mode');
     await choice.selectOption('service');
     await page.waitForFunction(()=>location.hash==='#/base');
+    await page.waitForFunction(()=>document.activeElement?.getAttribute('aria-label')==='Текущий рабочий кабинет');
     assert(await choice.inputValue()==='service','Service not active');
     await choice.selectOption('performer');
     await page.waitForFunction(()=>location.hash==='#/work');

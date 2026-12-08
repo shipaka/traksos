@@ -101,6 +101,13 @@ export class OrdersService {
 
   constructor(private db: Db, private settings: SettingsService, private notifier: Notifier, private now: () => Date = () => new Date()) {}
 
+  private async consultationDiscount(c:any, pricing:{backHours:number;backDiscount:number}) {
+    const ref=c.completed_at??c.accepted_at;
+    if(!ref||!['completed','awaiting_confirmation'].includes(c.status)||this.now().getTime()-new Date(ref).getTime()>pricing.backHours*3600_000)return 0;
+    const used=await this.db.one('select 1 from orders where consult_of=$1 and discount_reason=$2 and status<>$3',[c.id,CONSULT_DISCOUNT,'cancelled']);
+    return used?0:pricing.backDiscount;
+  }
+
   // Создание ---------------------------------------------------------------
 
   async create(user: AuthUser, i: CreateOrderInput, idempotencyKey?: string) {
@@ -204,6 +211,15 @@ export class OrdersService {
         description: i.description || previous.description || 'Эвакуация после выездного ремонта',
         site: i.site ?? previous.site ?? undefined };
     }
+    const sourceConsult=i.fromConsult&&i.service!=='consult'?await this.mustSee(user,i.fromConsult):null;
+    if(sourceConsult){
+      const c=sourceConsult;
+      if(c.service!=='consult'||c.client_id!==clientId||this.actorOf(user,c)!=='client')throw bad('bad_consult','Консультация не найдена');
+      const different=(given:unknown,original:unknown)=>given!=null&&original!=null&&String(given).trim().toLowerCase()!==String(original).trim().toLowerCase();
+      if((i.vehicleId&&i.vehicleId!==c.vehicle_id)||different(i.brand,c.brand)||different(i.model,c.model)||different(i.year,c.year))
+        throw bad('different_vehicle','Заключение относится к исходной машине. Для другой машины создайте отдельную заявку.');
+      i={...i,vehicleId:c.vehicle_id??undefined,brand:c.brand??i.brand,model:c.model??i.model,year:c.year??i.year};
+    }
     let brand = i.brand ?? null;
     let model = i.model ?? null;
     let year = i.year ?? null;
@@ -246,11 +262,8 @@ export class OrdersService {
     let consultOf: string | null = null;
     let consultRootId: string | null = null;
     let discount = 0;
-    if (i.fromConsult && !isConsult) {
-      const c = await this.mustSee(user, i.fromConsult);
-      if (c.service !== 'consult' || c.client_id !== clientId ||
-          this.actorOf(user, c) !== 'client')
-        throw bad('bad_consult', 'Консультация не найдена');
+    if (sourceConsult && !isConsult) {
+      const c=sourceConsult;
       if (i.garageTrailerId && i.garageTrailerId !== c.garage_trailer_id)
         throw bad('different_trailer','Продолжение относится к прицепу исходной консультации');
       i = {...i,garageTrailerId:c.garage_trailer_id??undefined};
@@ -258,10 +271,7 @@ export class OrdersService {
       // A phone consultation and the following visit are the same incident,
       // not two unrelated case timelines. Financial contracts stay separate.
       consultRootId = c.case_root_id ?? c.id;
-      const used = await this.db.one('select 1 from orders where consult_of=$1 and discount_reason=$2 and status<>$3', [c.id, CONSULT_DISCOUNT, 'cancelled']);
-      const ref = c.completed_at ?? c.accepted_at;
-      const fresh = ref && this.now().getTime() - new Date(ref).getTime() <= all.pricing.consult.backHours * 3600_000;
-      if (fresh && !used && ['completed', 'awaiting_confirmation'].includes(c.status)) discount = all.pricing.consult.backDiscount;
+      discount=await this.consultationDiscount(c,all.pricing.consult);
       brand = brand ?? c.brand;
       model = model ?? c.model;
       year = year ?? c.year;
@@ -1466,6 +1476,7 @@ export class OrdersService {
       recommendedCenter: o.recommended_center_id ? await this.db.one(`select id, name, address from service_centers where id=$1`, [o.recommended_center_id]) : null,
       followUps: o.service === 'consult' ? await this.db.query(`select id, number, service, status from orders where consult_of=$1 order by created_at`, [o.id]) : [],
       consultBack: o.service === 'consult' ? (await this.settings.get('pricing')).consult : null,
+      consultDiscountAvailable:o.service==='consult'&&actor==='client'?await this.consultationDiscount(o,(await this.settings.get('pricing')).consult):null,
       cancelReason: o.cancel_reason, cancelStage: o.cancel_stage,
       cancelBreakdown: actor === 'client' || actor === 'admin' ? cancelBreakdown : null,
       cancellationPayment: cancellationPayment ? {
