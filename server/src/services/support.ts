@@ -350,6 +350,7 @@ export class SupportService {
          from support_messages m left join users u on u.id=m.sender_id where m.ticket_id=$1 order by m.id`, [ticketId]);
     const order = t.order_id ? await this.db.one('select id, number, status, service from orders where id=$1', [t.order_id]) : null;
     const author = isStaff(user) ? await this.db.one('select id, name, phone from users where id=$1', [t.user_id]) : null;
+    const assignee = isStaff(user) && t.assignee_id ? await this.db.one('select id, name from users where id=$1', [t.assignee_id]) : null;
     // A moderator may answer a user's ticket but must not receive that user's
     // private ledger entry. The ticket owner and an administrator retain their
     // existing right to inspect the linked operation.
@@ -373,6 +374,7 @@ export class SupportService {
       createdAt: t.created_at, slaDeadlineAt: t.sla_deadline_at,
       firstStaffReplyAt: t.first_staff_reply_at, slaOverdueAt: t.sla_overdue_at,
       order, author, messages, entry,
+      ...(isStaff(user) ? { assignee } : {}),
       ...(t.delivery_number != null ? { delivery: { id: t.delivery_id, number: t.delivery_number } } : {}) };
   }
 
