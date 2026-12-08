@@ -434,6 +434,51 @@ try{
      // Verify the partner UI applies the SAME role policy on direct navigation.
      if(c.id==='insurer'){
        if(!identity.roles.includes('insurer'))throw Error('Insurer role was not seeded');
+       if(width>=1440){
+         // The last 100 closed records must not hide three older open cases.
+         const oldAction={id:'00000000-0000-4000-8000-000000000910',kind:'insurance',
+           number:'LOCAL-INS-ACTION',status:'sent_to_partner',insurance_stage:'sent_to_partner',
+           brand:'Scania',model:'R440',plate:'ТЕСТ',created_at:'2025-01-01T10:00:00Z'};
+         const secondAction={...oldAction,id:'00000000-0000-4000-8000-000000000911',number:'LOCAL-INS-ACTION-2'};
+         const working={...oldAction,id:'00000000-0000-4000-8000-000000000912',number:'LOCAL-INS-WORK',insurance_stage:'offers_sent'};
+         const history=Array.from({length:102},(_,i)=>({...oldAction,id:'local-ins-closed-'+i,
+           number:'LOCAL-INS-CLOSED-'+i,status:'completed',insurance_stage:'completed',created_at:'2026-01-01T10:00:00Z'}));
+         const reads=[];
+         const legacyMatch=url=>url.pathname==='/api/insurer/requests';
+         const pageMatch=url=>url.pathname==='/api/insurer/requests/page';
+         const detailMatch=url=>url.pathname.startsWith('/api/insurance/requests/');
+         await page.route(legacyMatch,route=>route.fulfill({json:history.slice(0,100)}));
+         await page.route(pageMatch,route=>{
+           const params=new URL(route.request().url()).searchParams;
+           const view=params.get('view'),group=params.get('group'),p=Number(params.get('page'));
+           reads.push({view,group,page:p});
+           const rows=view==='history'?history:view==='all'?[oldAction,secondAction,working,...history]:
+             group==='action'?[oldAction,secondAction]:group==='working'?[working]:[oldAction,secondAction,working];
+           return route.fulfill({json:{items:rows.slice((p-1)*30,p*30),active:3,history:102,action:2,working:1,
+             completed:102,stages:{sent_to_partner:2,offers_sent:1,completed:102},page:p,pageSize:30}});
+         });
+         await page.route(detailMatch,route=>route.fulfill({json:{request:oldAction,proposals:[]}}));
+         await page.goto(BASE+'/#/insurance',{waitUntil:'domcontentloaded'});
+         const desk=page.locator('.approved-pc-insurance');
+         await desk.locator('a[href="#/insurance/request/'+oldAction.id+'"]').first().waitFor({state:'visible'});
+         await desk.getByText('Страница 1 из 1 · Всего: 2',{exact:true}).waitFor();
+         await desk.getByRole('tab',{name:/В работе/}).click();
+         await desk.locator('a[href="#/insurance/request/'+working.id+'"]').first().waitFor({state:'visible'});
+         await desk.getByText('Страница 1 из 1 · Всего: 1',{exact:true}).waitFor();
+         await desk.getByRole('tab',{name:/Все/}).click();
+         await desk.getByText('Страница 1 из 4 · Всего: 105',{exact:true}).waitFor();
+         await desk.getByRole('tab',{name:/История/}).click();
+         await desk.getByText('Страница 1 из 4 · Всего: 102',{exact:true}).waitFor();
+         await desk.getByRole('button',{name:'Далее',exact:true}).click();
+         await desk.getByText('Страница 2 из 4 · Всего: 102',{exact:true}).waitFor();
+         await desk.getByRole('tab',{name:/Требуют действий/}).click();
+         await desk.getByText('Страница 1 из 1 · Всего: 2',{exact:true}).waitFor();
+         if(!reads.some(r=>r.group==='action'&&r.page===1)||!reads.some(r=>r.group==='working'&&r.page===1)||
+            !reads.some(r=>r.view==='all'&&r.page===1)||!reads.some(r=>r.view==='history'&&r.page===2))
+           throw Error('Desktop insurance queue did not use authoritative filters and pages');
+         await desk.getByText(/Календарь показывает только дела текущей страницы/).waitFor();
+         await page.unroute(legacyMatch);await page.unroute(pageMatch);await page.unroute(detailMatch);
+       }
        // A fictitious assigned case is served ONLY to this local Chromium page.
        // It exercises the exact detail link that was broken on the approved PC.
        const assignedId='00000000-0000-4000-8000-000000000999';

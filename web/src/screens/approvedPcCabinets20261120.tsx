@@ -6,7 +6,7 @@
  */
 import {useEffect, useState, type ReactNode} from 'react';
 import {get, onEvent, post} from '../api.ts';
-import {insurancePresentation, insuranceQueueGroup, inspectionStatusLabel, partnerCaseDisplayNumber, type InsuranceQueueGroup} from '../insurancePresentation.ts';
+import {insurancePresentation, inspectionStatusLabel, partnerCaseDisplayNumber, type InsuranceQueueGroup} from '../insurancePresentation.ts';
 import {RoadsideMap} from './roadsideMap.tsx';
 import {queuePath,readQueueForPath,pageCount,type ServiceQueuePage} from '../serviceQueuePage.ts';
 import {useAction, useLoad, useMe} from '../ui.tsx';
@@ -571,8 +571,8 @@ function InsuranceProposals({requestId}:{requestId:string}){
   </Pane>;
 }
 
-/** Only a response for the current authorized inspection page may be rendered. */
-function usePcInspectionPage(path:string,scope:string,enabled:boolean){
+/** Only a response for the current authorized partner queue page may be rendered. */
+function usePcPartnerPage(path:string,scope:string,enabled:boolean){
   const [revision,setRevision]=useState(0);
   const key=scope+':'+path+':'+revision;
   const [result,setResult]=useState<{key:string;data:ServiceQueuePage<any>|null;error:string}>({key:'',data:null,error:''});
@@ -603,21 +603,21 @@ function InsuranceDeskContent({inspection}:{inspection:boolean}){
   const [mode,setMode]=useState<InsuranceQueueGroup | 'all'>(inspection ? 'active' : 'action');
   const [chosen,setChosen]=useState('');
   const [page,setPage]=useState(1);
-  const allowed=!!me?.roles.some(role=>role==='insurer'||role==='inspection_operator');
-  const path=queuePath('/api/insurer/inspections',mode==='closed'?'history':'active',page,'');
-  const inspectionSource=usePcInspectionPage(path,(me?.id??'signed-out')+':'+accountMode,inspection&&allowed);
-  const insuranceSource=useLoad(()=>inspection?Promise.resolve([] as any[]):get<any[]>('/api/insurer/requests'),[inspection],e=>!inspection&&e.type==='vehicle_service');
-  const source=inspection?{data:inspectionSource.data?.items??null,error:inspectionSource.error,reload:inspectionSource.reload}:insuranceSource;
-  const all=source.data||[];
-  const totals=inspectionSource.data;
-  const count=totals?(mode==='closed'?totals.history:totals.active):0;
+  const allowed=!!me?.roles.some(role=>role==='insurer'||(inspection&&role==='inspection_operator'));
+  const path=queuePath(inspection?'/api/insurer/inspections':'/api/insurer/requests',
+    mode==='all'?'all':mode==='closed'?'history':'active',page,'',
+    inspection?{}:mode==='action'?{group:'action'}:mode==='active'?{group:'working'}:{});
+  const queue=usePcPartnerPage(path,(me?.id??'signed-out')+':'+accountMode,allowed);
+  const source={data:queue.data?.items??null,error:queue.error,reload:queue.reload};
+  const items=source.data??[];
+  const totals=queue.data;
+  const totalFor=(id:InsuranceQueueGroup|'all')=>!totals?null:
+    id==='closed'?totals.history:id==='all'?totals.active+totals.history:
+    id==='action'?totals.action:inspection?totals.active:totals.working;
+  const count=totalFor(mode)??0;
   const pages=totals?pageCount(count,totals.pageSize):1;
   const changePage=(next:number)=>{setPage(next);setChosen('');};
-  const group = (o:any):InsuranceQueueGroup => inspection
-    ? (['completed','rejected','cancelled'].includes(o.status) ? 'closed' : 'active')
-    : insuranceQueueGroup(o.insurance_stage,o.status);
   const stageLabel = (o:any) => insurancePresentation(o.insurance_stage,o.status,'partner').label;
-  const items=inspection?all:all.filter(o=>mode==='all' || group(o)===mode);
   const filters:[InsuranceQueueGroup | 'all',string][] = inspection
     ? [['active','Осмотры в работе'],['closed','История']]
     : [['action','Требуют действий'],['active','В работе'],['all','Все'],['closed','История']];
@@ -631,9 +631,9 @@ function InsuranceDeskContent({inspection}:{inspection:boolean}){
       description={inspection?'Назначенные проверки, результаты осмотра и документы':'Назначенные страховые дела, варианты полисов и документы'}/>
     {both&&<div className="approved-pc-partner-switch"><a className={!inspection?'selected':''} href="#/as/insurer">Страхование</a>
       <a className={inspection?'selected':''} href="#/as/inspection">Техосмотр</a></div>}
-    <Tabs items={filters.map(([id,label])=>[id,label,inspection?(totals?(id==='closed'?totals.history:totals.active):null):source.data ? all.filter(o=>id==='all' || group(o)===id).length : null])} active={mode} onChange={id=>{setMode(id as typeof mode);changePage(1)}}/>
+    <Tabs items={filters.map(([id,label])=>[id,label,totalFor(id)])} active={mode} onChange={id=>{setMode(id as typeof mode);changePage(1)}}/>
     <WorkLayout left={<Pane title={inspection?'Назначенные осмотры':'Страховые заявки'}>
-      {inspection&&totals&&<div className="row" role="group" aria-label="Страницы техосмотров">
+      {totals&&<div className="row" role="group" aria-label={inspection?"Страницы техосмотров":"Страницы страховых заявок"}>
         <button type="button" className="btn ghost small" disabled={page<=1} onClick={()=>changePage(page-1)}>Назад</button>
         <span>Страница {page} из {pages} · Всего: {count}</span>
         <button type="button" className="btn ghost small" disabled={page>=pages} onClick={()=>changePage(page+1)}>Далее</button>
@@ -660,7 +660,7 @@ function InsuranceDeskContent({inspection}:{inspection:boolean}){
       className={source.data ? 'approved-pc-insurance-empty-visual' : ''}>
       {!source.data?<LoadingBlock error={source.error} retry={source.reload}/>:<Empty>Пока нет открытого дела. Новые назначенные заявки появятся здесь.</Empty>}
     </Pane>}
-    right={<>{inspection?<Pane title="Календарь"><p className="approved-pc-caveat">Расписание визитов пока не подключено. Назначение осмотра оператору не означает запись на определённую дату.</p></Pane>:<Calendar kind="insurance" items={all}/>}<Pane title="Документы и следующее действие"><p>Проверяйте полноту документов в карточке выбранного дела.</p>
+    right={<>{inspection?<Pane title="Календарь"><p className="approved-pc-caveat">Расписание визитов пока не подключено. Назначение осмотра оператору не означает запись на определённую дату.</p></Pane>:<><Calendar kind="insurance" items={items}/><p className="approved-pc-caveat">Календарь показывает только дела текущей страницы, а не все назначенные заявки.</p></>}<Pane title="Документы и следующее действие"><p>Проверяйте полноту документов в карточке выбранного дела.</p>
       {selected&&!inspection&&<a className="approved-pc-small-link" href={'#/insurance/request/'+selected.id}>Документы и предложения →</a>}
       {inspection&&<p className="approved-pc-caveat">Официальные карты/ЕАИСТО пока не подключены.</p>}
       </Pane><Bot message={inspection?'Помогу с порядком осмотра и документами.':'Помогу со страховым делом и документами.'}/></>}/>
