@@ -40,6 +40,30 @@ try {
     if (!await dialog.locator('input[type=password]').isVisible())
       throw Error(width + ': password login missing');
     await page.screenshot({ path: 'e2e/shots/auth-overlay/login-' + width + '.png', animations: 'disabled' });
+    // Existing guest support stays behind sign-in for private tickets,
+    // but public operator contacts must be reachable without credentials.
+    const support=dialog.locator('.guest-auth-support');
+    let legalState='error';
+    await page.route('**/api/legal',route=>route.fulfill(legalState==='error'
+      ? {status:503,json:{error:'unavailable'}}
+      : {json:legalState==='empty'?{}:{phone:'+7 (999) 000-00-00',email:'help@example.test'}}));
+    try {
+      await support.locator('summary').click();
+      await support.getByText('Не удалось загрузить контакты.',{exact:true}).waitFor();
+      legalState='empty';
+      await support.getByRole('button',{name:'Повторить загрузку контактов'}).click();
+      await support.getByText('Контакты поддержки пока не опубликованы.',{exact:true}).waitFor();
+      await support.locator('summary').click();
+      legalState='ready';
+      await support.locator('summary').click();
+      await support.locator('a[href="mailto:help@example.test"]').waitFor();
+      if(await support.locator('a[href="tel:+79990000000"]').count()!==1)
+        throw Error(width+': public support phone not available');
+      if(await dialog.locator('input[type=password]').count()!==1)
+        throw Error(width+': guest assistance replaced the approved login form');
+      await support.locator('summary').click();
+    } finally { await page.unroute('**/api/legal'); }
+
 
     // Switching from login to client registration must not wipe the entered
     // phone, and must not accidentally send an SMS or start partner onboarding.

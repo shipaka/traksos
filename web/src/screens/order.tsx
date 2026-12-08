@@ -6,7 +6,7 @@ import { DestinationCard } from './DestinationCard.tsx';
 import { useEffect, useRef, useState } from 'react';
 import { get, post, rub, fmtTime, getToken } from '../api.ts';
 import {chatRecoveryKey,chatRecoveryDigest,readChatRecovery,writeChatRecovery,clearChatRecovery,type ChatRecovery} from '../chatRecovery.ts';
-import { SERVICES, STATUS, STEPS, STEP_NAMES, RESULTS, CONSULT_HINTS, CONSULT_CONF } from '../dict.ts';
+import { SERVICES, STATUS, STEPS, STEP_NAMES, CONSULT_HINTS, CONSULT_CONF } from '../dict.ts';
 import { go } from '../ui.tsx';
 import { saveOrderPrefill } from '../orderPrefill.ts';
 import { useLoad, useAction, useMe, Loading, Back, RubInput, Field, useToast, VehicleFields } from '../ui.tsx';
@@ -27,6 +27,7 @@ import { OrderPartsRecommendationPanel } from './orderPartsRecommendationPanel.t
 import { usePrivateRead } from './privateRead20261124.ts';
 import { RoadConnectivityEntry } from './RoadConnectivityEntry.tsx';
 import { RoadConnectivitySharing } from './RoadConnectivitySharing.tsx';
+import { orderResultOptions, orderResultLabel } from './orderServiceCopy.ts';
 
 type PerformerOrderTab = 'order' | 'client' | 'finance' | 'chat' | 'history' | 'vehicle';
 export function Order({id,initialTab='order'}:{id:string;initialTab?:PerformerOrderTab}) {
@@ -243,7 +244,7 @@ function OwnerApproval({ d, onDone }: { d: any; onDone: () => void }) {
   );
 }
 
-const TOW_STEP_NAMES: Record<string, string> = { ...STEP_NAMES, accepted: 'Эвакуатор выбран', arrived: 'На месте', working: 'Погрузил', awaiting_confirmation: 'Доставил · сумма' };
+const TOW_STEP_NAMES: Record<string, string> = { ...STEP_NAMES, accepted: 'Эвакуатор выбран', arrived: 'На месте', working: 'Эвакуация', awaiting_confirmation: 'Итог · сумма' };
 const CARGO: Record<string, string> = { tractor: 'Тягач', semitrailer: 'Полуприцеп', coupling: 'Сцепка целиком', truck12: 'Грузовик до 12 т', bus: 'Автобус', special: 'Спецтехника' };
 const LOADED: Record<string, string> = { empty: 'пустой', loaded: 'гружёный', adr: 'опасный груз ADR' };
 
@@ -488,9 +489,9 @@ function Money({ d }: { d: any }) {
       {proposed && <><div className="hr" /><div className="sum total"><span>Итого</span><span>{rub(m.total)}</span></div></>}
       {d.service !== 'tow' && d.estimate?.hour != null && !proposed && <span className="note">{billingRule(d.billingStep)}</span>}
       <span className="note">
-        {d.paymentMethod === 'cash' ? 'Оплата мастеру на месте. Сумму подтверждаете в приложении.' : d.paymentMethod === 'online' ? 'Оплата через TrakSOS, мастеру — после подтверждения.' : 'Оплата по счёту на компанию.'}
+        {d.paymentMethod === 'cash' ? (d.service === 'tow' ? 'Оплата эвакуаторщику на месте. Сумму подтверждаете в приложении.' : 'Оплата мастеру на месте. Сумму подтверждаете в приложении.') : d.paymentMethod === 'online' ? (d.service === 'tow' ? 'Оплата через TrakSOS, исполнителю — после подтверждения.' : 'Оплата через TrakSOS, мастеру — после подтверждения.') : 'Оплата по счёту на компанию.'}
       </span>
-      {d.result && <span className="pill">{RESULTS[d.result]}{d.resultNote ? ` · ${d.resultNote}` : ''}</span>}
+      {d.result && <span className="pill">{orderResultLabel(d.service, d.result)}{d.resultNote ? ` · ${d.resultNote}` : ''}</span>}
     </div>
   );
 }
@@ -515,6 +516,7 @@ function MasterTechbaseShortcut() {
 function PerformerActions({ d, onDone }: { d: any; onDone: () => void }) {
   const { me } = useMe();
   const { busy, run } = useAction();
+  const isTow = d.service === 'tow';
   const [extras, setExtras] = useState<{ name: string; amount: number | null }[]>(d.bill?.extras ?? []);
   const [now, setNow] = useState(Date.now());
   useEffect(() => { const t = setInterval(() => setNow(Date.now()), 15000); return () => clearInterval(t); }, []);
@@ -550,37 +552,37 @@ function PerformerActions({ d, onDone }: { d: any; onDone: () => void }) {
         <button className="btn" disabled={busy} onClick={() => step('arrive', 'Клиент получил вашу отметку о прибытии')}>Подтвердить: я на месте</button>
       </div>}
       {d.status === 'arrived' && <div className="master-arrival-tools">
-        <button className="btn" disabled={busy} onClick={() => step('start_work', 'Работа началась')}>Начать работу</button>
+        <button className="btn" disabled={busy} onClick={() => step('start_work', isTow ? 'Эвакуация началась' : 'Работа началась')}>{isTow ? 'Начать эвакуацию' : 'Начать работу'}</button>
         {techbaseEligible && <MasterTechbaseShortcut />}
       </div>}
       {d.status === 'working' && techbaseEligible && <div className="master-working-techbase"><MasterTechbaseShortcut /></div>}
 
       {['working', 'awaiting_confirmation'].includes(d.status) && (
         <div className="card">
-          <b>{d.status === 'awaiting_confirmation' ? 'Ждём подтверждения клиента' : 'Закрыть выезд'}</b>
+          <b>{d.status === 'awaiting_confirmation' ? 'Ждём подтверждения клиента' : isTow ? 'Завершить эвакуацию' : 'Закрыть выезд'}</b>
           <BillRows b={bill} />
           
           {bill.hour != null && <span className="note">Время идёт с «Я на месте» по цене часа {rub(bill.hour)}, о которой договорились до вызова, — его не изменить. {billingRule(bill.step)}</span>}
-          <b style={{ fontSize: 14 }}>Расходники и запчасти</b>
+          <b style={{ fontSize: 14 }}>{isTow ? 'Дополнительные расходы' : 'Расходники и запчасти'}</b>
           {extras.map((x, i) => (
             <div key={i} className="row" style={{ flexWrap: 'nowrap', gap: 6 }}>
-              <input className="field" placeholder="Что: предохранители, провод, блок…" value={x.name} maxLength={60} onChange={(e) => setExtra(i, { name: e.target.value })} style={{ flex: 2 }} />
+              <input className="field" placeholder={isTow ? 'Наименование расхода' : 'Что: предохранители, провод, блок…'} value={x.name} maxLength={60} onChange={(e) => setExtra(i, { name: e.target.value })} style={{ flex: 2 }} />
               <div style={{ flex: 1 }}><RubInput value={x.amount} onChange={(v) => setExtra(i, { amount: v })} /></div>
               <button type="button" className="btn ghost small" aria-label="Убрать строку" onClick={() => setExtras(extras.filter((_, j) => j !== i))}>×</button>
             </div>
           ))}
           {extras.length < 10 && <div className="row" style={{ gap: 6 }}>
-            {['Расходники', 'Запчасть по чеку'].map((n) => <button key={n} type="button" className="pill" onClick={() => setExtras([...extras, { name: n, amount: null }])}>+ {n}</button>)}
+            {(isTow ? ['Расходники', 'Расходы по чеку'] : ['Расходники', 'Запчасть по чеку']).map((n) => <button key={n} type="button" className="pill" onClick={() => setExtras([...extras, { name: n, amount: null }])}>+ {n}</button>)}
           </div>}
           <div className="hr" />
-          <div className="sum total"><span>За работу итого</span><span>{rub(bill.total)}</span></div>
+          <div className="sum total"><span>{isTow ? 'Дополнительные расходы итого' : 'За работу итого'}</span><span>{rub(bill.total)}</span></div>
           <span className="note">Плюс выезд {rub(d.money.callOut)}{d.money.clientFee ? ' и сервисный сбор' : ''}. Клиент увидит каждую строку.</span>
           <div className="stack">
-            {Object.entries(RESULTS).map(([k, v]) => (
+            {Object.entries(orderResultOptions(d.service)).map(([k, v]) => (
               <button key={k} type="button" className="opt" aria-pressed={result === k} onClick={() => setResult(k)}><b>{v}</b></button>
             ))}
           </div>
-          <input className="field" placeholder="Что сделали — одной строкой" value={note} onChange={(e) => setNote(e.target.value)} maxLength={300} />
+          <input className="field" placeholder={isTow ? 'Куда доставили машину или почему не удалось' : 'Что сделали — одной строкой'} value={note} onChange={(e) => setNote(e.target.value)} maxLength={300} />
           <button className="btn" disabled={busy} onClick={() =>
             run(() => post(`/api/orders/${d.id}/amount`, { extras: cleanExtras, result, note: note || undefined }), 'Клиенту отправлено на подтверждение').then((r) => r && onDone())}>
             {d.status === 'awaiting_confirmation' ? 'Исправить сумму' : 'Отправить клиенту'}
@@ -653,14 +655,14 @@ function WorkInProgress({ d }: { d: any }) {
   const due = d.money.callOut + b.time + b.wait;
   return (
     <div className="card flat" style={{ alignItems: 'center', textAlign: 'center' }}>
-      <span className="label" style={{ color: 'var(--accent)' }}>Мастер на месте · время идёт</span>
+      <span className="label" style={{ color: 'var(--accent)' }} >{d.service === 'tow' ? (d.status === 'working' ? 'Эвакуация выполняется' : 'Эвакуатор на месте') : 'Мастер на месте · время идёт'}</span>
       <div className="timer">{clock}</div>
       {b.hour != null && <>
         <div style={{ fontFamily: 'var(--display)', fontWeight: 700, fontSize: 22 }}>{rub(due)}</div>
         <span className="note">Сейчас к оплате: выезд {rub(d.money.callOut)} + {hrs(b.units, b.step)} × {rub(b.hour)}{b.wait ? ` + ожидание ${rub(b.wait)}` : ''}. Эта сумма не меняется задним числом — мастер может добавить только расходники и запчасти, отдельными строками.</span>
         <span className="note">{billingRule(d.billingStep)}</span>
       </>}
-      <div className="banner good" style={{ textAlign: 'left' }}><span>Гарантия на работу — <b>14 дней</b>: та же поломка снова — повторный выезд бесплатно.</span></div>
+      {d.service !== 'tow' && <div className="banner good" style={{ textAlign: 'left' }}><span>Гарантия на работу — <b>14 дней</b>: та же поломка снова — повторный выезд бесплатно.</span></div>}
     </div>
   );
 }
@@ -867,7 +869,7 @@ function ConfirmAmount({ d, onDone }: { d: any; onDone: () => void }) {
     <div className="card hi">
       <b>К оплате: {rub(d.money.total)}</b>
       <span className="note">Разбивка — в карточке «Сумма» выше.</span>
-      <span className="note">Выезд и время — по цене, о которой договорились до вызова. Оспорить можно только расходники и запчасти — и только если работа сделана. {d.paymentMethod === 'cash' ? 'Деньги отдайте мастеру.' : ''}</span>
+      <span className="note">{d.service === 'tow' ? 'Выезд — по согласованной цене. Если эвакуация выполнена, можно оспорить дополнительные строки расчёта.' : 'Выезд и время — по цене, о которой договорились до вызова. Оспорить можно только расходники и запчасти — и только если работа сделана.'} {d.paymentMethod === 'cash' ? (d.service === 'tow' ? 'Деньги отдайте эвакуаторщику.' : 'Деньги отдайте мастеру.') : ''}</span>
       {mode === null && pmax > 0 && (
         <div className="card flat" style={{ gap: 6 }}>
           <label style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}><input type="checkbox" checked={usePts} onChange={(e) => setUsePts(e.target.checked)} style={{ marginTop: 3 }} />
@@ -880,23 +882,23 @@ function ConfirmAmount({ d, onDone }: { d: any; onDone: () => void }) {
         <button className="btn ghost" onClick={() => setMode('menu')}>Не согласен</button>
       </>}
       {mode === 'menu' && <div className="stack">
-        {b?.extras?.length > 0 && <button className="opt" onClick={() => setMode('extras')}><b>Не согласен с расходниками</b><small>Работа сделана, но строки за материалы и запчасти — не те. Мастер исправит их, время не пересчитывается.</small></button>}
-        <button className="opt" onClick={() => setMode('not_done')}><b>Работа не выполнена</b><small>Поломка осталась или сделано не то. Подключим поддержку — разберёмся по чату и фото.</small></button>
+        {b?.extras?.length > 0 && <button className="opt" onClick={() => setMode('extras')}><b>{d.service === 'tow' ? 'Не согласен с дополнительными расходами' : 'Не согласен с расходниками'}</b><small>{d.service === 'tow' ? 'Эвакуация выполнена, но дополнительные строки расчёта неверны. Исполнитель сможет их исправить.' : 'Работа сделана, но строки за материалы и запчасти — не те. Мастер исправит их, время не пересчитывается.'}</small></button>}
+        <button className="opt" onClick={() => setMode('not_done')}><b>{d.service === 'tow' ? 'Эвакуация не выполнена' : 'Работа не выполнена'}</b><small>{d.service === 'tow' ? 'Машина не доставлена или доставлена не туда. Подключим поддержку — разберёмся по чату и фото.' : 'Поломка осталась или сделано не то. Подключим поддержку — разберёмся по чату и фото.'}</small></button>
         <button className="opt" onClick={() => setMode('refuse')}><b>Не буду платить</b><small>Без причины</small></button>
         <button className="btn ghost small" onClick={() => setMode(null)}>Назад</button>
       </div>}
       {(mode === 'extras' || mode === 'not_done') && <>
-        <textarea className="field" placeholder={mode === 'extras' ? 'Какая строка не так и почему' : 'Что не сделано: поломка осталась, сделали не то…'} value={reason} onChange={(e) => setReason(e.target.value)} maxLength={500} />
+        <textarea className="field" placeholder={mode === 'extras' ? 'Какая строка не так и почему' : (d.service === 'tow' ? 'Почему эвакуация не выполнена или куда доставили машину' : 'Что не сделано: поломка осталась, сделали не то…')} value={reason} onChange={(e) => setReason(e.target.value)} maxLength={500} />
         <button className="btn bad" disabled={busy || reason.trim().length < 5} onClick={() => mode === 'extras'
-          ? send('dispute', { reason }, 'Мастер получил ваше сообщение')
-          : send('nonpayment', { kind: 'not_done', reason }, 'Поддержка подключена')}>{mode === 'extras' ? 'Отправить мастеру' : 'Позвать поддержку'}</button>
+          ? send('dispute', { reason }, d.service === 'tow' ? 'Исполнитель получил ваше сообщение' : 'Мастер получил ваше сообщение')
+          : send('nonpayment', { kind: 'not_done', reason }, 'Поддержка подключена')}>{mode === 'extras' ? (d.service === 'tow' ? 'Отправить исполнителю' : 'Отправить мастеру') : 'Позвать поддержку'}</button>
         <button className="btn ghost small" onClick={() => setMode('menu')}>Назад</button>
       </>}
       {mode === 'refuse' && <div className="banner warn col">
         <b>Вы приняли оферту при входе</b>
         <span className="note">По <a href="#/offer/client" target="_blank" rel="noreferrer">оферте</a> выезд и время работы по согласованной цене оплачиваются, если работа выполнена. Отказ платить за выполненную работу — нарушение договора: долг могут взыскать по закону, а аккаунт — заблокировать до оплаты.</span>
-        <span className="note">Если работа не сделана — выберите «Работа не выполнена» и укажите причину.</span>
-        <button className="btn" onClick={() => setMode('not_done')}>Работа не выполнена — указать причину</button>
+        <span className="note">{d.service === 'tow' ? 'Если эвакуация не выполнена — выберите «Эвакуация не выполнена» и укажите причину.' : 'Если работа не сделана — выберите «Работа не выполнена» и укажите причину.'}</span>
+        <button className="btn" onClick={() => setMode('not_done')} >{d.service === 'tow' ? 'Эвакуация не выполнена — указать причину' : 'Работа не выполнена — указать причину'}</button>
         <button className="btn good" disabled={busy} onClick={() => send('confirm', { total: d.money.total, points: spend }, 'Сумма подтверждена')}>Подтвердить {rub(d.money.total - spend)}</button>
         <button className="btn bad small" disabled={busy} onClick={() => send('nonpayment', { kind: 'refuse' }, 'Поддержка подключена')}>Всё равно отказываюсь — позвать поддержку</button>
       </div>}
