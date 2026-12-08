@@ -8,10 +8,10 @@ function tourSteps(mode: string, role: string): TourStep[] {
     { selector: 'header.top', title: 'Это ваш TrakSOS', description: 'Здесь вход в основные разделы и уведомления. Все элементы управления настоящие; экскурсия их не нажимает.' },
   ];
   const byRole: Record<string, TourStep> = {
-    owner: { selector: '.desktop-quick-links', title: 'Начните с нужной услуги', description: 'Выездной мастер, эвакуатор, СТО или консультация. В срочной ситуации откройте SOS.' },
-    driver: { selector: '.desktop-quick-links', title: 'Помощь для вашей машины', description: 'Выберите проблему или SOS. Если сумма выше лимита, её подтверждает владелец.' },
-    master: { selector: '.work-command-hero', title: 'Управляйте рабочей линией', description: 'Здесь статус доступности, активные заявки и рабочая информация. Без выхода на линию новые заявки могут не поступать.' },
-    tow: { selector: '.work-command-hero', title: 'Ваши эвакуации', description: 'Сверьте возможность перевозки, стоимость и маршрут до принятия новой заявки.' },
+    owner: { selector: '.desktop-quick-links, main a[href="#/sos"]', title: 'Начните с нужной услуги', description: 'Выездной мастер, эвакуатор, СТО или консультация. В срочной ситуации откройте SOS.' },
+    driver: { selector: '.desktop-quick-links, main a[href="#/sos"]', title: 'Помощь для вашей машины', description: 'Выберите проблему или SOS. Если сумма выше лимита, её подтверждает владелец.' },
+    master: { selector: '.work-command-hero, main a[href="#/work"]', title: 'Управляйте рабочей линией', description: 'Здесь статус доступности, активные заявки и рабочая информация. Без выхода на линию новые заявки могут не поступать.' },
+    tow: { selector: '.work-command-hero, main a[href="#/work"]', title: 'Ваши эвакуации', description: 'Сверьте возможность перевозки, стоимость и маршрут до принятия новой заявки.' },
     service: { selector: '.base-command-hero', title: 'Рабочий стол СТО', description: 'Здесь новые обращения, машины в ремонте и финансы. Каждая смета согласуется с клиентом.' },
     insurer: { selector: '.partner-workspaces', title: 'Страхование по разделам', description: 'Запросы, техосмотры, финансы и настройки отделены друг от друга.' },
     inspection: { selector: '.partner-workspaces', title: 'Технические осмотры', description: 'Здесь учёт назначенных запросов. Отметка статуса — не выдача диагностической карты.' },
@@ -50,6 +50,7 @@ export function RoleTour({ page }: { page:string }) {
   const nextButton = useRef<HTMLButtonElement>(null);
   const bubbleRef=useRef<HTMLElement>(null);
   const origin=useRef<HTMLElement|null>(null);
+  const [viewport,setViewport]=useState(()=>({width:window.innerWidth,height:window.innerHeight}));
   const restoreFocus=()=>requestAnimationFrame(()=>{const target=origin.current;if(target?.isConnected&&target!==document.body&&target.getClientRects().length)target.focus();else{const fallback=document.querySelector<HTMLElement>('main h1, header.top a, header.top button');if(fallback){if(!fallback.matches('a,button,input,[tabindex]'))fallback.tabIndex=-1;fallback.focus();}}});
   const close=()=>{setOpen(false);restoreFocus();};
   const identity=(me?.id??'guest')+':'+mode+':'+role;
@@ -82,7 +83,7 @@ export function RoleTour({ page }: { page:string }) {
   },[page,me?.id]);
   useEffect(()=>{
     if(!open)return;
-    const update=()=>setRect(rectOf(steps[safeIndex].selector));
+    const update=()=>{setRect(rectOf(steps[safeIndex].selector));setViewport({width:window.innerWidth,height:window.innerHeight});};
     const target=[...document.querySelectorAll<HTMLElement>(steps[safeIndex].selector)].find(node=>node.getClientRects().length);
     if(target&&!rectOf(steps[safeIndex].selector))target.scrollIntoView({block:'center',inline:'nearest'});
     update();
@@ -118,17 +119,17 @@ export function RoleTour({ page }: { page:string }) {
   if(!me||!open)return null;
   const step=steps[safeIndex];
   const box=rect;
-  const width=Math.min(360,Math.max(0,window.innerWidth-24));
-  const left=box?Math.max(12,Math.min(window.innerWidth-width-12,box.x)):12;
-  const idealTop=box?box.y+box.height+12:100;
-  const top=idealTop+228>window.innerHeight&&box?Math.max(12,box.y-234):Math.max(12,Math.min(idealTop,window.innerHeight-240));
+  const width=Math.min(360,Math.max(0,viewport.width-24));
+  const left=box?Math.max(12,Math.min(viewport.width-width-12,box.x)):12;
+  const idealTop=box?box.y+box.height+12:12;
+  const top=Math.max(12,Math.min(idealTop,viewport.height-260));
   return <div className="tr-tour" role="dialog" aria-modal="true" aria-label="Короткая экскурсия по кабинету"
     onKeyDown={e=>{if(e.key==='Escape'){e.preventDefault();close();}}}>
     <div className="tr-tour-cover" />
     {box&&<div className="tr-tour-spot" aria-hidden="true" style={{left:box.x,top:box.y,width:box.width,height:box.height}} />}
-    <section ref={bubbleRef} className="tr-tour-bubble" style={{left,top,width,maxHeight:Math.max(80,window.innerHeight-top-12)}}>
+    <section ref={bubbleRef} className="tr-tour-bubble" style={{left,top,width,maxHeight:Math.max(0,viewport.height-top-12)}}>
       <span className="label">TRAKSOS · ШАГ {safeIndex+1} ИЗ {steps.length}</span>
-      <h2>{step.title}</h2><p>{step.description}</p>{!box&&<p className="note">Элемент не виден на этом экране. Можно перейти к следующему шагу.</p>}
+      <div className="tr-tour-copy"><h2>{step.title}</h2><p>{step.description}</p>{!box&&<p className="note">Элемент не виден на этом экране. Можно перейти к следующему шагу.</p>}</div>
       <div className="tr-tour-actions">
         <button type="button" className="btn ghost" onClick={close}>Закрыть</button>
         <div className="row">
