@@ -254,6 +254,8 @@ try{
     await inboxPage.setViewportSize({width,height:width===1440?900:844});
     await inboxPage.goto(BASE+'/#/insurance/requests');
     const search=inboxPage.getByRole('searchbox',{name:'Найти автомобиль'});
+    const filter=inboxPage.getByRole('button',{name:'Требуют действий',exact:true});
+    await filter.click();
     await search.fill(incoming.request.plate);
     await inboxPage.getByRole('button',{name:'Найти',exact:true}).click();
     const card=inboxPage.locator('.insurer-case-card').filter({has:inboxPage.locator('a[href="#/insurance/request/'+requestId+'"]')});
@@ -264,7 +266,15 @@ try{
     await inboxPage.waitForURL('**/#/insurance/requests');
     await search.waitFor();
     assert(await search.inputValue()===incoming.request.plate,'Search context lost on return at '+width);
-    await inboxPage.locator('.insurer-case-card').filter({has:inboxPage.locator('a[href="#/insurance/request/'+requestId+'"]')}).waitFor();
+    assert(await filter.getAttribute('aria-pressed')==='true','List filter lost on return at '+width);
+    await card.locator('summary').click();
+    await card.getByRole('link',{name:/Открыть страховую заявку и чат/}).click();
+    await inboxPage.waitForURL('**/#/insurance/request/'+requestId);
+    await inboxPage.goBack();
+    await inboxPage.waitForURL('**/#/insurance/requests');
+    await search.waitFor();
+    assert(await search.inputValue()===incoming.request.plate,'Browser Back lost search at '+width);
+    assert(await filter.getAttribute('aria-pressed')==='true','Browser Back lost filter at '+width);
   }
   await inboxPage.setViewportSize({width:1440,height:900});
   await inboxPage.goto(BASE+'/#/insurance/chats');
