@@ -1,7 +1,8 @@
 /* Real courier role: approved 20 Nov twin Android screens. Never fake stops,
  * codes, locations, contact numbers, payments or customer receipt.
  */
-import {useState} from 'react';
+import {useEffect,useRef,useState} from 'react';
+import {listScope,peekListReturn,rememberListClick,restoreListRow,listBack,type ListSnapshot} from '../listReturn.ts';
 import {get,put,post} from '../api.ts';
 import {useCourierQueueRead,type CourierQueueView} from './courierQueueRead.ts';
 import {useAction,useLoad,useMe} from '../ui.tsx';
@@ -77,7 +78,7 @@ function CourierStatusSwitch(){
     {p.data?(p.data.online?'На линии':'Не на линии'):'Проверяем статус…'} <span aria-hidden="true" className="courier-switch-track"/>
   </button>;
 }
-function CourierJobLink({job,focus=false}:{job:CourierJob;focus?:boolean}){
+function CourierJobLink({job,focus=false,onOpen}:{job:CourierJob;focus?:boolean;onOpen?:(event:React.MouseEvent<HTMLAnchorElement>)=>void}){
   const itemCount=job.items.reduce((n,i)=>n+(i.qty||0),0);
   const url='#/courier/jobs/'+encodeURIComponent(job.id);
   return <article className={'courier-trip'+(focus?' focus':'')}>
@@ -91,15 +92,19 @@ function CourierJobLink({job,focus=false}:{job:CourierJob;focus?:boolean}){
     </div>
     <div className="courier-trip-address"><b>⌖</b><span>{job.deliveryAddress||'Адрес в заявке ещё не указан'}</span></div>
     <CourierProgress status={job.status}/>
-    <a className="courier-primary" href={url}>Открыть доставку <span aria-hidden="true">›</span></a>
+    <a className="courier-primary" href={url} data-list-return-row={'courier:'+job.id} onClick={onOpen}>Открыть доставку <span aria-hidden="true">›</span></a>
   </article>;
 }
 type QueueView=CourierQueueView;
 function CourierQueue(){
-  const [view,setView]=useState<QueueView>('active');
-  const [page,setPage]=useState(1);
-  const [draft,setDraft]=useState('');
-  const [number,setNumber]=useState('');
+  const {me,mode}=useMe();
+  const scope=listScope(me?.id,mode);
+  const [restored]=useState(()=>peekListReturn(scope,'courier'));
+  const saved=restored?.state as {view:QueueView;page:number;draft:string;number:string}|undefined;
+  const [view,setView]=useState<QueueView>(saved?.view??'active');
+  const [page,setPage]=useState(saved?.page??1);
+  const [draft,setDraft]=useState(saved?.draft??'');
+  const [number,setNumber]=useState(saved?.number??'');
   const select=(next:QueueView)=>{setView(next);setPage(1);};
   return <main className="courier-android" aria-label="Рабочий кабинет курьера TrakSOS">
     <div className="courier-role"><b>Курьер TrakSOS</b><CourierStatusSwitch/></div>
@@ -114,11 +119,15 @@ function CourierQueue(){
       <div className="row"><button type="submit" className="btn ghost small">Найти</button>
         {(draft||number)&&<button type="button" className="btn ghost small" onClick={()=>{setDraft('');setNumber('');setPage(1);}}>Сбросить</button>}</div>
     </form>
-    <CourierQueuePage key={view+':'+page+':'+number} view={view} page={page} number={number} move={setPage}/>
+    <CourierQueuePage key={view+':'+page+':'+number} view={view} page={page} number={number} move={setPage}
+      restored={saved?.view===view&&saved.page===page&&saved.number===number?restored:null}
+      onOpen={(event,id)=>rememberListClick(event,scope,'courier','#/courier/jobs/'+encodeURIComponent(id),'#/courier/jobs','courier:'+id,{view,page,draft,number})}/>
   </main>;
 }
-function CourierQueuePage({view,page,number,move}:{view:QueueView;page:number;number:string;move:(page:number)=>void}){
+function CourierQueuePage({view,page,number,move,restored,onOpen}:{view:QueueView;page:number;number:string;move:(page:number)=>void;restored:ListSnapshot|null;onOpen:(event:React.MouseEvent<HTMLAnchorElement>,id:string)=>void}){
   const current=useCourierQueueRead<CourierJob>(view,page,number);
+  const didRestore=useRef(false);
+  useEffect(()=>{if(!current.data||current.error||!restored||didRestore.current)return;const frame=requestAnimationFrame(()=>{didRestore.current=true;restoreListRow(restored);});return ()=>cancelAnimationFrame(frame);},[current.data,current.error,restored]);
   if(current.error)return <section className="courier-trip" role="alert">
     Не удалось загрузить доставки
     <button className="courier-primary" type="button" onClick={current.reload}>Повторить</button>
@@ -128,7 +137,7 @@ function CourierQueuePage({view,page,number,move}:{view:QueueView;page:number;nu
   const pages=Math.max(1,Math.ceil(total/pageSize));
   return <>
     <p className="note" role="status">Найдено: {total} · страница {page} из {pages}</p>
-    {items.length?items.map(j=><CourierJobLink job={j} key={j.id}/>):
+    {items.length?items.map(j=><CourierJobLink job={j} key={j.id} onOpen={event=>onOpen(event,j.id)}/>):
       <section className="courier-trip">{page>pages?'Страница больше недоступна. Вернитесь к началу списка.':'В этом разделе доставок не найдено.'}</section>}
     <div className="row">
       <button type="button" className="btn ghost small" disabled={page===1} onClick={()=>move(Math.min(pages,page-1))}>Предыдущая страница</button>
@@ -190,9 +199,13 @@ export function CourierDelivery({id}:{id:string}){
   return <CourierDeliveryForJob key={(me?.id??'guest')+':'+id} id={id}/>;
 }
 function CourierDeliveryForJob({id}:{id:string}){
+  const {me,mode}=useMe();
+  const back=listBack(listScope(me?.id,mode),'#/courier/jobs');
   const d=useLoad<CourierJob>(()=>get('/api/courier/jobs/'+encodeURIComponent(id)),[id],e=>e.type==='shop');
   const {busy,run}=useAction();
   const [code,setCode]=useState('');
+  const [verifying,setVerifying]=useState(false);
+  const verifyLock=useRef(false);
   const job=d.error?null:d.data;
   const next=job&&NEXT[job.status];
   const nav=job&&CURRENT.has(job.status)&&directions(job.deliveryAddress);
@@ -203,7 +216,7 @@ function CourierDeliveryForJob({id}:{id:string}){
     if(result)d.reload();
   };
   return <main className="courier-android courier-detail" aria-label="Карточка курьерской доставки">
-    <a className="courier-back" href="#/courier/jobs">← К моим доставкам</a>
+    <a className="courier-back" href={back}>← К моим доставкам</a>
     {!job?<section className="courier-trip" role={d.error?'alert':'status'}>
       <b>{d.error?'Не удалось обновить назначенную доставку':'Загружаем назначенную доставку…'}</b>
       {d.error&&<button className="courier-primary" type="button"
@@ -230,15 +243,23 @@ function CourierDeliveryForJob({id}:{id:string}){
         <p>Попросите получателя открыть магазин TrakSOS → История покупок → Код вручения. Введите его шесть цифр.</p>
         <input type="text" className="courier-code-input" inputMode="numeric" pattern="[0-9]*"
           autoComplete="one-time-code" maxLength={6} aria-label="Шестизначный код вручения"
-          placeholder="• • • • • •" value={code}
+          placeholder="• • • • • •" value={code} disabled={busy||verifying||job.codeAttemptsRemaining<=0}
           onChange={e=>setCode(e.target.value.replace(/\D/g,'').slice(0,6))}/>
-        <button className="courier-primary courier-wide" type="button" disabled={busy||code.length!==6||job.codeAttemptsRemaining===0}
+        <button className="courier-primary courier-wide" type="button" disabled={busy||verifying||code.length!==6||job.codeAttemptsRemaining<=0}
           onClick={async()=>{
-            const result=await run(()=>post('/api/courier/jobs/'+encodeURIComponent(id)+'/verify',{code}),
-              'Код проверен — ожидаем подтверждение получателя');
-            setCode('');if(result)d.reload();
+            if(verifyLock.current||job.codeAttemptsRemaining<=0)return;
+            verifyLock.current=true;setVerifying(true);
+            try{
+              await run(()=>post('/api/courier/jobs/'+encodeURIComponent(id)+'/verify',{code}),
+                'Код проверен — ожидаем подтверждение получателя');
+              setCode('');
+              // The server may decrement attempts even when verification fails.
+              // Always refresh before enabling another submission.
+              await d.reload();
+            }finally{verifyLock.current=false;setVerifying(false);}
           }}>Проверить код вручения</button>
-        <small>Осталось попыток: {job.codeAttemptsRemaining}. Код не закрывает заказ автоматически.</small>
+        {job.codeAttemptsRemaining<=0?<p role="alert">Попытки исчерпаны. Не угадывайте код. Обратитесь в поддержку по этой доставке.</p>:
+          <small>Осталось попыток: {job.codeAttemptsRemaining}. Код не закрывает заказ автоматически.</small>}
       </section>}
       {job.status==='code_verified'&&<section className="courier-trip courier-waiting">
         <strong>Код проверен</strong>
@@ -251,7 +272,7 @@ function CourierDeliveryForJob({id}:{id:string}){
         {job.receivedAt&&Number.isFinite(Date.parse(job.receivedAt))&&<p>Получено: {new Date(job.receivedAt).toLocaleString('ru-RU',{timeZone:'Europe/Moscow',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})} МСК</p>}
       </section>}
       {job.status==='cancelled'&&<section className="courier-trip courier-waiting"><strong>Доставка отменена</strong><p>Дальнейшие действия по доставке недоступны.</p></section>}
-      <a href={job.status==='received'||job.status==='cancelled'?'#/support':'#/support/new?delivery='+encodeURIComponent(job.id)} className="courier-support">Связаться с поддержкой по доставке</a>
+      <a href={job.status==='received'||job.status==='cancelled'?'#/support':'#/support/new?delivery='+encodeURIComponent(job.id)} className="courier-support">{job.status==='received'||job.status==='cancelled'?'Общая поддержка TrakSOS':'Связаться с поддержкой по доставке'}</a>
     </>}
   </main>;
 }
