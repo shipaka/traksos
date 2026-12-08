@@ -257,7 +257,14 @@ try{
     const filter=inboxPage.getByRole('button',{name:'Требуют действий',exact:true});
     await filter.click();
     await search.fill(incoming.request.plate);
+    const filteredRead=inboxPage.waitForResponse(response=>{
+      const url=new URL(response.url());
+      return response.ok()&&url.pathname==='/api/insurer/requests/page'&&url.searchParams.get('q')===incoming.request.plate.trim()&&url.searchParams.get('group')==='action';
+    });
     await inboxPage.getByRole('button',{name:'Найти',exact:true}).click();
+    const filteredBody=await (await filteredRead).json();
+    assert(filteredBody.items.some(row=>row.id===requestId),'Applied search did not return the fixture insurance case');
+    await inboxPage.getByText(/Показано заявок: .* по поиску/).waitFor();
     const card=inboxPage.locator('.insurer-case-card').filter({has:inboxPage.locator('a[href="#/insurance/request/'+requestId+'"]')});
     await card.locator('summary').click();
     await card.getByRole('link',{name:/Открыть страховую заявку и чат/}).click();

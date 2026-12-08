@@ -9,6 +9,9 @@ const stubs={
     'export class ApiError extends Error {}',
     'export function setToken(t){window.mock.tokens.push(t)}',
     'export function connectWs(){}',
+    // GuestAuthSupport is a real transitive dependency of Login. Keep its
+    // public read separate from the deliberately indexed auth mutations.
+    'export async function api(method,path){if(method!=="GET"||path!=="/api/legal")throw Error("Unexpected guest API: "+method+" "+path);window.mock.legalReads++;return {}}',
     'export function post(path,body){return new Promise((resolve,reject)=>window.mock.requests.push({path,body,resolve,reject}))}'
   ].join('\n'),
   '../ui.tsx':[
@@ -23,7 +26,8 @@ const stubs={
     'export const MASTER_SPECIALTIES=[]',
     'export function rememberGuestAction(){}',
     'export function rememberGuestService(){}',
-    'export function guestCustomerDestination(){return null}'
+    'export function guestCustomerDestination(){return null}',
+    'export function guestMapStationChoice(){return undefined}'
   ].join('\n'),
   './ownerDesktopHome20261120.tsx':'export function OwnerDesktopHome20261120(){return <div>Desktop background</div>}'
 };
@@ -31,7 +35,7 @@ const result=await build({
   stdin:{contents:[
     "import React from 'react';import {createRoot} from 'react-dom/client';",
     "import {Login} from './web/src/screens/login.tsx';",
-    "window.mock={requests:[],tokens:[]};",
+    "window.mock={requests:[],tokens:[],legalReads:0};",
     "const root=createRoot(document.getElementById('root'));",
     "window.renderLogin=(entry,key)=>root.render(React.createElement(Login,{entry,key}));",
     "const renderRoute=()=>{const entry=location.hash.slice(2).split('?')[0];if(['login','register','join','reset'].includes(entry))window.renderLogin(entry,entry);};",
@@ -144,6 +148,8 @@ try{
       await page.waitForFunction(()=>window.mock.tokens.length===1);
       if(await page.evaluate(()=>window.mock.tokens[0])!=='CURRENT_LOGIN')
         throw Error('Wrong login token accepted');
+      if(await page.evaluate(()=>window.mock.legalReads)!==0)
+        throw Error(width+'px: closed guest assistance made an eager legal request');
       if(errors.length)throw Error(errors.join('; '));
       console.log('PASS actual Login auth request isolation '+width+'px');
     }finally{await page.close();}

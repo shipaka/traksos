@@ -19,6 +19,7 @@ must(r440Source?.model==='r440' && r440Source?.license==='CC0 1.0' &&
      r440Source?.redact?.length>=3,
   'approved model photo requires verified source and registration plate masks');
 must(catalog.includes('modelPattern:/^r520') &&
-     !catalog.includes("modelPattern:/^r440"),
-  'do not claim an R440 photograph before the licensed, plate-redacted asset exists');
-console.log('Android 618 source guards PASS: five tabs, real workspace, safe R440 fallback');
+     catalog.includes("modelPattern:/^r440") &&
+     readFileSync('web/public/vehicles/models/scania-r440-2010.webp').subarray(8,12).toString()==='WEBP',
+  'require the bundled and licensed R440 photograph, not the unrelated R520');
+console.log('Android 618 source guards PASS: five tabs, real workspace, bundled R440 model photo');

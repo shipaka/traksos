@@ -575,21 +575,26 @@ const garageUi=await read('web/src/screens/client.tsx');
 const fleetUi=await read('web/src/screens/fleet.tsx');
 const photoCatalog=await read('web/src/vehiclePhotoCatalog.ts');
 const photoSourceManifest=JSON.parse(await read('scripts/vehiclePhotoSources.json'));
-// Six image files are bundled now. A seventh CC0 R440 is merely a
-// plate-mask-checked SOURCE record until a reviewed WebP is actually imported.
-expect(photoSourceManifest.items.length===7 &&
-  photoSourceManifest.items.filter(x=>x.id!=='scania-r440-2010').length===6 &&
-  photoSourceManifest.items.filter(x=>x.id!=='scania-r440-2010').every(x=>photoCatalog.includes(x.id+'.webp')) &&
+const photoAssets=await Promise.all(photoSourceManifest.items.map(async item=>{
+  const file='web/public/vehicles/models/'+item.id+'.webp';
+  try{
+    const b=await readFile(file);
+    return b.length>5000 && b.length<150000 && b.subarray(0,4).toString()==='RIFF' &&
+      b.subarray(8,12).toString()==='WEBP';
+  }catch{return false;}
+}));
+expect(photoSourceManifest.items.length>=12 &&
+  photoSourceManifest.items.every(x=>photoCatalog.includes(x.id+'.webp') && x.redact?.length>0) &&
+  photoAssets.every(Boolean) &&
   photoSourceManifest.items.some(x=>x.id==='scania-r440-2010' && x.model==='r440' &&
-    x.license==='CC0 1.0' && Array.isArray(x.redact) && x.redact.length>=3) &&
-  !photoCatalog.includes('scania-r440-2010.webp') &&
+    x.license==='CC0 1.0' && x.redact.length>=3) &&
   vehicleVisual.includes('vehiclePhotoCatalog.ts') &&
   vehicleVisual.includes('Точное фото модели пока не добавлено') &&
   !vehicleVisual.includes('tracksos-hero-service-hq.webp') &&
   !vehicleVisual.includes('tracksos-photo-master.webp') &&
   fleetUi.includes('<VehicleModelPhoto brand={c.brand} model={c.model} year={c.year}/>') &&
   photoCatalog.includes('yearRequired:true'),
-  '19 Nov photo gate: six locally optimized model+generation WebPs; no unrelated fallback, wrong year or manufacturer');
+  '19 Nov photo gate: locally optimized model+generation WebPs; no unrelated fallback, wrong year or manufacturer');
 expect(performerUi.includes('<VehiclePhotoLink compact') &&
   performerUi.includes('/vehicle') &&
   shell.includes("'garage': screen = isCustomer ? <Garage focusVehicleId={b} />"),
