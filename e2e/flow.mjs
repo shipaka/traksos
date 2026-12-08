@@ -188,8 +188,10 @@ for (let i = 0; i < n; i++) {
   await a.waitForTimeout(400);
 }
 await shot(a, '01c-admin-verify');
+const reviewFlags=a.getByRole('checkbox',{name:'Я проверил указанные замечания'});
+if(await reviewFlags.count())await reviewFlags.check();
 await a.getByRole('button', { name: 'Одобрить' }).click();
-await a.getByText('Очередь пуста').waitFor();
+await a.getByText('Нет документов, ожидающих проверки',{exact:true}).waitFor();
 // Arm the response listener before opening the work screen or enabling the
 // line. The browser permission alone is not proof of server acceptance.
 const gpsReceipt=m.waitForResponse(async response=>{
