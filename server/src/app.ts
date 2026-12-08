@@ -1323,16 +1323,21 @@ export function createApp(d: Deps) {
     const b=parse(z.object({proposalId:z.string().uuid()}),c.body);
     const out=await insuranceFlow.choose(c.user,c.params.id,b.proposalId);
     const item=await insuranceFlow.detail(c.user,c.params.id);
-    notifier.live([item.request.owner_id,item.request.assigned_to].filter(Boolean),
-      {type:'vehicle_service',requestId:c.params.id});
+    const event={type:'vehicle_service' as const,requestId:c.params.id};
+    notifier.live([item.request.owner_id],event);
+    if(item.request.assigned_to) await notifier.notify([item.request.assigned_to],event,
+      {kind:'normal',title:'Клиент выбрал страховое предложение',body:'Откройте страховую заявку для дальнейшего оформления.',data:{requestId:c.params.id}}).catch(()=>{});
     return out;
   });
   r.post('/api/insurance/requests/:id/messages',true,async(c:AuthedCtx)=>{
     const b=parse(z.object({message:z.string().trim().min(1).max(2000)}),c.body);
     const out=await insuranceFlow.message(c.user,c.params.id,b.message);
     const item=await insuranceFlow.detail(c.user,c.params.id);
-    notifier.live([item.request.owner_id,item.request.assigned_to].filter(Boolean),
-      {type:'vehicle_service',requestId:c.params.id});
+    const event={type:'vehicle_service' as const,requestId:c.params.id};
+    notifier.live([item.request.owner_id,item.request.assigned_to].filter(Boolean),event);
+    if(item.isClient&&item.request.assigned_to&&item.request.assigned_to!==c.user.id)
+      await notifier.notify([item.request.assigned_to],event,
+        {kind:'normal',title:'Новое сообщение по страховой заявке',body:'Откройте переписку в страховом деле.',data:{requestId:c.params.id}}).catch(()=>{});
     return out;
   });
   r.post('/api/insurance/requests/:id/policy', ['insurer'],async(c:AuthedCtx)=>{

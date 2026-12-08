@@ -342,6 +342,8 @@ try{
   await clientPage.getByText('Страховая А',{exact:true}).waitFor();
   await clientPage.getByText('Страховая Б',{exact:true}).waitFor();
   await clientPage.getByText('Предложения готовы — выберите вариант',{exact:true}).waitFor();
+  await clientPage.getByRole('button',{name:'Обсудить корректировку'}).click();
+  assert(await clientPage.locator('.insurance-chat-editor textarea').evaluate(el=>document.activeElement===el),'Correction action did not focus private thread');
   await clientPage.screenshot({path:OUT+'/client-offers.png',fullPage:true});
   // After the agent's quote arrives, the homepage must explicitly call for choice.
   await clientPage.goto(BASE+'/#/');

@@ -55,6 +55,9 @@ test('manual insurance: owner -> assigned agent -> <=20 offers -> choice -> PDF 
     ok(await t.api('POST','/api/insurance/requests/'+id+'/messages',{message:'Спасибо'},client.token));
     assert.equal((await t.api('POST','/api/insurance/requests/'+id+'/messages',{
       message:'Перехват'},other.token)).status,403);
+    const partnerThread=ok(await t.api('GET','/api/insurance/requests/'+id,undefined,agent.token));
+    assert.equal(partnerThread.messages.find((m:any)=>m.body==='Спасибо')?.sender,'client');
+    assert.equal(partnerThread.messages.find((m:any)=>m.body==='Документы проверены')?.sender,'you');
     const bytes=Buffer.from('%PDF-1.4\n'+'test pdf content '.repeat(10));
     const dataUrl='data:application/pdf;base64,'+bytes.toString('base64');
     assert.equal((await t.api('POST','/api/insurance/requests/'+id+'/policy',{

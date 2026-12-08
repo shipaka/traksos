@@ -91,6 +91,9 @@ try{
   await page.getByText('Сообщение аккаунта A').waitFor();
   const compose=page.getByRole('textbox',{name:'Сообщение в эфир'});
   await compose.fill('Черновик аккаунта A');
+  page.once('dialog',dialog=>dialog.dismiss());
+  await page.getByRole('link',{name:'Личное обращение'}).click();
+  assert(await compose.inputValue()==='Черновик аккаунта A','Cancelling navigation lost the draft');
 
   // A slow poll owns the slot until it settles or its scope is invalidated.
   assert(await page.evaluate(()=>window.__airPolls.size)===1,'Room did not install one polling timer');
@@ -138,6 +141,7 @@ try{
   await page.getByText('Связь восстановлена').waitFor();
   assert(await page.getByRole('button',{name:'Повторить загрузку эфира'}).count()===0,
     'Retry button persisted after a successful GET');
+  assert(await compose.evaluate(el=>document.activeElement===el),'Retry did not restore keyboard focus');
 
   // POST failure could mean the server accepted the message but the reply
   // was lost. NEVER replay it; keep draft and refresh history for review.

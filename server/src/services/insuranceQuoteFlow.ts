@@ -77,7 +77,8 @@ export class InsuranceQuoteFlow {
     const proposals=await q.query(`select id,company,product,premium_kopecks,description,coverage,created_at
       from insurance_proposals where request_id=$1 order by premium_kopecks asc,company,id`,[id]);
     const messages=await q.query(`select m.id,m.kind,m.body,m.created_at,
-      case when m.sender_id=$2 then 'you' when m.sender_id=$3 then 'agent' else 'system' end as sender
+      case when m.sender_id=$2 then 'you' when m.sender_id=$3 then 'agent'
+           when m.sender_id in (r.owner_id,r.requested_by) then 'client' else 'system' end as sender
       from insurance_thread_messages m
       join vehicle_service_requests r on r.id=m.request_id
       where m.request_id=$1 order by m.id`,[id,user.id,r.assigned_to]);

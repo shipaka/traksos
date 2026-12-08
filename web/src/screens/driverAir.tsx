@@ -29,6 +29,22 @@ function AirRoom() {
   const [supportHint,setSupportHint] = useState(false);
   const [refresh,setRefresh] = useState(0);
   const logRef = useRef<HTMLDivElement>(null);
+  const composeRef = useRef<HTMLInputElement>(null);
+  const focusAfterRetry = useRef(false);
+  const confirmDraftLeave = (event: React.MouseEvent<HTMLAnchorElement>) => {
+    if (text.trim() && !window.confirm('Неотправленный текст эфира будет потерян. Перейти в личную поддержку?')) event.preventDefault();
+  };
+  useEffect(()=>{
+    if (!text.trim()) return;
+    const warn=(event:BeforeUnloadEvent)=>{event.preventDefault();event.returnValue='';};
+    window.addEventListener('beforeunload',warn);
+    return ()=>window.removeEventListener('beforeunload',warn);
+  },[text]);
+  useLayoutEffect(()=>{
+    if(!air||!focusAfterRetry.current)return;
+    focusAfterRetry.current=false;
+    (air.canPost?composeRef.current:logRef.current)?.focus();
+  },[air]);
   const keepAtBottom = useRef(true);
   const lastTailId = useRef<string|null>(null);
 
@@ -150,25 +166,22 @@ function AirRoom() {
   return <main className="stack" style={{maxWidth:840}}>
     <Back to="" />
     <div className="between" style={{gap:12,flexWrap:'wrap'}}>
-      <div><h1>Эфир TrakSOS</h1><p className="sub">Общий текстовый чат водителей и владельцев автопарков. Маршруты, жизнь в рейсе, полезный опыт и общение.</p></div>
-      <a className="btn ghost small" href="#/support/new">Личное обращение</a>
-    </div>
-    <div className="card flat">
-      <p className="note">Это публичная переписка для зарегистрированных участников. Не отправляй в эфир телефоны, VIN, номера документов, личные данные и подробности заявок. Для жалоб и обращений к сотрудникам используй личную поддержку.</p>
-      {air?.canConfigure && <label className="note" style={{display:'flex',alignItems:'center',gap:8}}>
-        <input type="checkbox" checked={air.botEnabled} disabled={posting} onChange={()=>void switchBot()} />
-        Разрешить редкие дружелюбные реплики TrakBot в эфире
-      </label>}
-      {air && !air.botEnabled && <span className="note">Самостоятельные сообщения TrakBot сейчас выключены. При вызове модератора или админа он подскажет, как оформить обращение приватно.</span>}
+      <div><h1>Эфир TrakSOS</h1><p className="sub">Общий чат водителей и владельцев автопарков. Раздел «Клуб TrakSOS» пока ведёт сюда; отдельный клуб не открыт.</p></div>
+      <a className="btn ghost small" href="#/support/new" onClick={confirmDraftLeave}>Личное обращение</a>
     </div>
     <section className="card" aria-label="Общий эфир водителей">
-      <div ref={logRef} role="log" aria-label="Сообщения эфира" aria-live="polite"
+      {error && <div className="stack" role="alert">
+        <p className="note">{error}</p>
+        <button className="btn ghost small" type="button" disabled={loading}
+          onClick={()=>{focusAfterRetry.current=true;setRefresh(n=>n+1);}}>Повторить загрузку эфира</button>
+      </div>}
+      <div ref={logRef} tabIndex={-1} role="log" aria-label="Сообщения эфира" aria-live="polite"
         onScroll={event=>{
           if(!air)return; // An empty placeholder is not a user scroll intent.
           const el=event.currentTarget;
           keepAtBottom.current=el.scrollHeight-el.scrollTop-el.clientHeight<96;
         }}
-        style={{height:'min(53vh,520px)',minHeight:260,overflowY:'auto'}}>
+        style={{height:'min(38vh,360px)',minHeight:100,overflowY:'auto'}}>
         {!air && <div className="empty">{loading ? 'Загружаю сообщения…' : 'Сообщения пока недоступны.'}</div>}
         {air && !air.messages.length && <div className="empty">{air.canPost ? 'Эфир открыт. Начни разговор — например, расскажи, как проходит рейс.' : 'Сообщений пока нет.'}</div>}
         {air?.messages.map(item=><div key={item.id} className="card flat" style={{margin:'8px 0',padding:12}}>
@@ -178,30 +191,34 @@ function AirRoom() {
           </div>
           <div style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere',marginTop:5}}>{item.body}</div>
           {item.isBot && /личн(?:ом|ое) обращени|личную поддержку|личной поддержке/i.test(item.body) &&
-            <a className="btn ghost small" style={{marginTop:8}} href="#/support/new">Описать вопрос приватно</a>}
+            <a className="btn ghost small" style={{marginTop:8}} href="#/support/new" onClick={confirmDraftLeave}>Описать вопрос приватно</a>}
           {air?.canModerate && <button className="btn ghost small" type="button" disabled={posting}
             style={{marginTop:8}} onClick={()=>void hide(item.id)}>Скрыть</button>}
         </div>)}
 
       </div>
-      {error && <div className="stack" role="alert">
-        <p className="note">{error}</p>
-        <button className="btn ghost small" type="button" disabled={loading}
-          onClick={()=>setRefresh(n=>n+1)}>Повторить загрузку эфира</button>
-      </div>}
       {actionError && <p className="note" role="alert">{actionError}</p>}
       {supportHint && <div className="card flat">
         <b>TrakBot уточняет обращение</b>
         <p className="note">Проблема по заявке, поведению участника или работе сервиса? Напиши подробности в личной поддержке. Это не создаст обращение до твоего подтверждения.</p>
-        <a className="btn ghost" href="#/support/new">Перейти к обращению</a>
+        <a className="btn ghost" href="#/support/new" onClick={confirmDraftLeave}>Перейти к обращению</a>
       </div>}
       {air?.canPost ? <form className="compose" onSubmit={e=>{e.preventDefault();void send();}}>
-        <input className="field" value={text} maxLength={400} disabled={posting}
+        <input ref={composeRef} className="field" value={text} maxLength={400} disabled={posting}
           onChange={e=>setText(e.target.value)} aria-label="Сообщение в эфир"
           placeholder="Напиши водителям… или @TrakBot, расскажи шутку" />
         <button className="btn" type="submit" disabled={posting||!text.trim()}>Отправить</button>
       </form> : air ? <p className="note">Режим наблюдения: писать в эфир могут только водители и владельцы автопарков. Модераторы и администраторы могут скрывать нарушения.</p> : null}
       {air?.canPost && <p className="note">Для вызова помощи напиши @модератор или @админ. TrakBot уточнит, как оформить вопрос без раскрытия деталей в публичном чате.</p>}
     </section>
+    <details className="card flat" open={air?.canConfigure||undefined}>
+      <summary>Правила общения и настройки эфира</summary>
+      <p className="note">Это публичная переписка для зарегистрированных участников. Не отправляй в эфир телефоны, VIN, номера документов, личные данные и подробности заявок. Для жалоб и обращений к сотрудникам используй личную поддержку.</p>
+      {air?.canConfigure && <label className="note" style={{display:'flex',alignItems:'center',gap:8}}>
+        <input type="checkbox" checked={air.botEnabled} disabled={posting} onChange={()=>void switchBot()} />
+        Разрешить редкие дружелюбные реплики TrakBot в эфире
+      </label>}
+      {air && !air.botEnabled && <span className="note">Самостоятельные сообщения TrakBot сейчас выключены. При вызове модератора или админа он подскажет, как оформить обращение приватно.</span>}
+    </details>
   </main>;
 }

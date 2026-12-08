@@ -21,7 +21,7 @@ type VehicleKey=typeof VEHICLE_FIELDS[number][0];
 type Offer={id:string;company:string;product:string;premium_kopecks:number;description:string;coverage:string};
 type CaseData={request:{id:string;owner_id:string;assigned_to:string;status:string;insurance_stage:string|null;insurance_details?:any;
   insurance_choice_id:string|null;brand:string;model:string;year:number;plate:string;agent_name:string;created_at:string;policy_expires_on:string|null},
-  proposals:Offer[];messages:{id:number;kind:string;body:string;created_at:string;sender:'you'|'agent'|'system'}[];
+  proposals:Offer[];messages:{id:number;kind:string;body:string;created_at:string;sender:'you'|'agent'|'client'|'system'}[];
   hasPolicy:boolean;isClient:boolean;isPartner:boolean};
 const stepLabels:Record<string,string>={
   received:'Получено',preparing:'Принято в работу · расчёт',
@@ -286,6 +286,15 @@ export function InsuranceThread({requestId}:{requestId:string}){
   // and assigned partner may SEND messages. Keep UI actions consistent with ACL.
   const isStaffViewer=!!d&&!d.isClient&&!d.isPartner;
   const isClosed=['cancelled','rejected'].includes(r?.status??'');
+  const canChangeCase=!!r&&r.status==='sent_to_partner';
+  const hasDraft=isAgent&&canChangeCase&&stage==='preparing'&&drafts.some(o=>Object.values(o).some(v=>v.trim()));
+  useEffect(()=>{
+    if(!hasDraft)return;
+    const warn=(event:BeforeUnloadEvent)=>{event.preventDefault();event.returnValue='';};
+    window.addEventListener('beforeunload',warn);
+    return ()=>window.removeEventListener('beforeunload',warn);
+  },[hasDraft]);
+  const openCorrectionChat=()=>{setChatExpanded(true);requestAnimationFrame(()=>threadRef.current?.querySelector<HTMLTextAreaElement>('.insurance-chat-editor textarea')?.focus());};
   const canSendMessage=!!d&&(d.isClient||d.isPartner)&&!isClosed;
   const partnerReturn=insuranceReturnRoute(insuranceReturnScope(me?.id,mode),requestId);
   const backHref=isStaffViewer?(me?.roles.includes('admin')?'#/admin/section/vehicleServices':'#/moderation')
@@ -300,6 +309,7 @@ export function InsuranceThread({requestId}:{requestId:string}){
     if(v){setMessage('');notify();}
   };
   const publish=async()=>{
+    if(!canChangeCase||!isAgent||stage!=='preparing')return;
     const data=drafts.map(o=>({company:o.company.trim(),product:o.product.trim(),
       premiumKopecks:quoteKopecks(o.price),
       description:o.description.trim(),coverage:o.coverage.trim()}));
@@ -316,6 +326,7 @@ export function InsuranceThread({requestId}:{requestId:string}){
     if(v)notify();
   };
   const upload=async()=>{
+    if(!canChangeCase||!isAgent||stage!=='processing')return;
     const file=pdf;
     if(!futurePolicyExpiry(expiresOn)){
       reportActionError('policy','Укажите корректную будущую дату окончания полиса.',
@@ -371,7 +382,7 @@ export function InsuranceThread({requestId}:{requestId:string}){
   };
   const updateDraft=(i:number,key:string,value:string)=>setDrafts(prev=>prev.map((q,n)=>n===i?{...q,[key]:value}:q));
   return <main ref={threadRef} className="insurance-workflow stack">
-    <a className="insurance-back" href={backHref}>← {backLabel}</a>
+    <a className="insurance-back" href={backHref} onClick={e=>{if(hasDraft&&!window.confirm('Черновик предложения не отправлен и будет потерян. Уйти?'))e.preventDefault();}}>← {backLabel}</a>
     {!d?<Loading error={source.error}/>:
     <>
       <section className="insurance-workflow-hero">
@@ -416,13 +427,13 @@ export function InsuranceThread({requestId}:{requestId:string}){
                 <span>Вариант {i+1}</span><h3>{o.company}</h3><b>{o.product}</b>
                 <strong>{rub(o.premium_kopecks)}</strong>
                 {o.coverage&&<p>{o.coverage}</p>}{o.description&&<small>{o.description}</small>}
-                {d.isClient&&stage==='offers_sent'&&
+                {d.isClient&&canChangeCase&&stage==='offers_sent'&&
                   <button className="btn ghost small" type="button" onClick={()=>setChoice(o.id)}
                     aria-pressed={choice===o.id}>{choice===o.id?'✓ Выбрано':'Выбрать'}</button>}
                 {r?.insurance_choice_id===o.id&&<span className="pill good">Выбран клиентом</span>}
               </div>)}
             </div>
-            {d.isClient&&stage==='offers_sent'&&
+            {d.isClient&&canChangeCase&&stage==='offers_sent'&&
               <button className="btn" disabled={busy||!choice} type="button"
                 onClick={async()=>{const v=await run(()=>post('/api/insurance/requests/'+requestId+'/choose',
                   {proposalId:choice}),'Выбор отправлен страховому агенту');if(v)notify();}}>Оформить выбранный вариант</button>}
@@ -442,11 +453,13 @@ export function InsuranceThread({requestId}:{requestId:string}){
             {chatExpanded&&<>
               {d.messages.length===0&&<div className="empty">Сообщений пока нет.</div>}
               {d.messages.map(m=><div key={m.id} className={'insurance-message '+(m.sender==='you'?'mine':'')}>
-                <small>{m.sender==='you'?'Вы':m.sender==='agent'?'Страховой агент':'Система'} · {fmtTime(m.created_at)}</small>
+                <small>{m.sender==='you'?'Вы':m.sender==='agent'?'Страховой агент':m.sender==='client'?'Клиент':'Система'} · {fmtTime(m.created_at)}</small>
                 <div>{m.body}</div>
               </div>)}
             </>}
           </section>
+          {canSendMessage&&d.isClient&&<p className="note">Если нужны дополнительные документы, согласуйте с назначенным агентом защищённый способ передачи через эту переписку. Вложения клиента пока недоступны; не отправляйте номера документов, VIN или сканы в публичный Эфир.</p>}
+          {canSendMessage&&canChangeCase&&['offers_sent','selected','processing'].includes(stage)&&<div className="card flat"><b>Нужно уточнить или изменить предложение?</b><p className="note">Напишите второй стороне. Выбранный вариант не меняется автоматически; повторное оформление и оплата не запускаются.</p><button type="button" className="btn ghost small" onClick={openCorrectionChat}>Обсудить корректировку</button></div>}
           {canSendMessage?<div className="insurance-chat-editor">
             <label>Сообщение агенту / клиенту
               <textarea className="field" maxLength={2000} rows={3} value={message}
@@ -460,6 +473,7 @@ export function InsuranceThread({requestId}:{requestId:string}){
           </div>}
         </section>
         <aside className="insurance-conversation-tools stack">
+          {isClosed ? <section className="card stack" aria-label="Закрытая заявка"><b>{status.label}</b><p className="note">История сохранена. Действия по оформлению недоступны.</p></section> : <>
           <section className="card stack insurance-desktop-stage-map">
             <span className="insurance-step-title">ЭТАП ЗАЯВКИ</span><h3>{insuranceStatus(stage)}</h3>
             <InsuranceStageTimeline stage={stage} activeIndex={activeIndex}/>
@@ -481,7 +495,8 @@ export function InsuranceThread({requestId}:{requestId:string}){
               <InsuranceStageTimeline stage={stage} activeIndex={activeIndex}/>
             </div>
           </details>
-          {isAgent&&['received','selected'].includes(stage)&&<section className="card stack">
+          </>}
+          {isAgent&&canChangeCase&&['received','selected'].includes(stage)&&<section className="card stack">
             <b>Следующий шаг</b>
             <p className="note">{stage==='received'?'Вы получили заявку. Примите её для подготовки предложений.':
               'Клиент выбрал вариант. Примите его в работу и оформите полис у страховой компании.'}</p>
@@ -489,9 +504,9 @@ export function InsuranceThread({requestId}:{requestId:string}){
               onClick={async()=>{const v=await run(()=>post('/api/insurance/requests/'+requestId+'/accept'),
                 'Принято в работу');if(v)notify();}}>Принято в работу</button>
           </section>}
-          {isAgent&&stage==='preparing'&&<section className="card stack">
+          {isAgent&&canChangeCase&&stage==='preparing'&&<section className="card stack">
             <b>Предложения от страховых компаний</b>
-            <p className="note">Можно отправить от 1 до 20 вариантов. Расчёт проводится агентом вне TrakSOS.</p>
+            <p className="note">Можно отправить от 1 до 20 вариантов. Расчёт проводится агентом вне TrakSOS. Черновик не сохраняется при уходе или перезагрузке страницы.</p>
             {actionError?.scope==='offers'&&
               <div className="insurance-validation-alert" role="alert">{actionError.message}</div>}
             {drafts.map((o,i)=><div className="insurance-quote-editor stack" key={i}>
@@ -512,7 +527,7 @@ export function InsuranceThread({requestId}:{requestId:string}){
               setDrafts(old=>[...old,{company:'',product:'',price:'',description:'',coverage:''}])}>+ Ещё предложение</button>}
             <button className="btn" disabled={busy} type="button" onClick={publish}>Отправить {drafts.length} предложений клиенту</button>
           </section>}
-          {isAgent&&stage==='processing'&&<section className="card stack">
+          {isAgent&&canChangeCase&&stage==='processing'&&<section className="card stack">
             <b>Отправить готовый полис</b>
             <p className="note">Оформите полис у страховой компании и прикрепите полученный PDF. Файл до 4 МБ хранится в защищённом виде.</p>
             <label>Дата окончания действия<input type="date" className="field" value={expiresOn}
