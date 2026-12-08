@@ -107,3 +107,29 @@ export function insuranceQueueGroup(
 export function isOpenInsuranceRequest(status: string | null | undefined): boolean {
   return status !== 'completed' && status !== 'rejected' && status !== 'cancelled';
 }
+
+
+/** Partner-facing inspection status, never an authorization or workflow rule. */
+export function inspectionStatusLabel(status: string | null | undefined): string {
+  switch (status) {
+    case 'submitted': return 'Заявка подана';
+    case 'in_review': return 'На рассмотрении';
+    case 'need_documents': return 'Нужны документы';
+    case 'sent_to_partner': return 'В обработке';
+    case 'completed': return 'Завершён';
+    case 'rejected': return 'Отклонён';
+    case 'cancelled': return 'Отменён';
+    default: return 'Статус не определён';
+  }
+}
+
+/** Prefer a real public number; abbreviate only UUID fallback identifiers.
+ * The caller must continue using the original ID for navigation and requests. */
+export function partnerCaseDisplayNumber(item: {number?: unknown; id?: unknown}): string {
+  const publicNumber = String(item.number ?? '').trim();
+  if (publicNumber) return publicNumber;
+  const id = String(item.id ?? '').trim();
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)
+    ? id.slice(0, 8) + '…' + id.slice(-4)
+    : id || '—';
+}
