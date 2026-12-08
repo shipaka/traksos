@@ -45,6 +45,18 @@ test('priority delivery recovers never-attempted invitations without replaying a
     assert.equal(await marker(blocked.id),true);
     assert.equal(events(blocked.orderId),0);
     await t.db.query("update users set status='active' where id=$1",[worker.id]);
+    const occupied=await fixture(true,future);
+    const active=await t.db.one<{id:string}>(`insert into orders(client_id,created_by,service,zone_id,status,performer_id,estimate)
+      values($1,$1,'electric','spb','working',$2,$3::jsonb) returning id`,
+      [client.id,worker.id,JSON.stringify({callOut:150000})]);
+    assert.ok(active);
+    await t.app.orders.flushPendingPriorityCalls();
+    assert.equal(await marker(occupied.id),true);
+    assert.equal(events(occupied.orderId),0,'active work prevents a new recovered call');
+    await t.db.query("update orders set status='cancelled' where id=$1",[active.id]);
+    await t.app.orders.flushPendingPriorityCalls();
+    assert.equal(await marker(occupied.id),false);
+    assert.equal(events(occupied.orderId),1);
     t.app.orders.ringNext=async()=>{};
     await t.app.orders.tick();
     const profile=await t.db.one<{missed_in_row:number}>('select missed_in_row from performer_profiles where user_id=$1',[worker.id]);

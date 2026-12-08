@@ -599,6 +599,7 @@ export class OrdersService {
         // performer for a call that was never attempted.
         return null;
       }
+      if(await this.busyWith(q,pending.performer_id,null)||await this.hasUpcomingReservation(q,pending.performer_id))return null;
       const n=await q.one<{order_id:string;performer_id:string;distance_km:number|null;ring_until:Date}>(
         `update order_dispatch d set priority_notify_pending=false from orders o
           where d.id=$1 and d.sent_at=$2 and d.status='ringing' and d.priority_notify_pending
