@@ -13,12 +13,12 @@ const rootDir=new URL('../',import.meta.url).pathname;
 const entry=[
   "import React,{useEffect,useState} from 'react';",
   "import {createRoot} from 'react-dom/client';",
-  "import {ShopCart,ShopHistory} from '../web/src/screens/shop.tsx';",
+  "import {Shop,ShopCart,ShopHistory} from '../web/src/screens/shop.tsx';",
   "function App(){const [screen,setScreen]=useState('cart');",
   " useEffect(()=>{const handler=()=>setScreen(window.__ciScreen);",
   " window.addEventListener('ci-screen-change',handler);",
   " return ()=>window.removeEventListener('ci-screen-change',handler)},[]);",
-  " return screen==='history'?React.createElement(ShopHistory):React.createElement(ShopCart);}",
+  " return screen==='history'?React.createElement(ShopHistory):screen==='history-filter'?React.createElement(ShopHistory,{vehicleId:window.__ciVehicle}):screen.startsWith('shop-')?React.createElement(Shop,{key:screen}):React.createElement(ShopCart);}",
   "createRoot(document.getElementById('root')).render(React.createElement(App));",
 ].join('\n');
 const mockApi=[
@@ -203,6 +203,22 @@ try{
   });
   await page.getByRole('heading',{name:'История покупок'}).waitFor();
   await page.getByText(/Заказ №B/).waitFor();
+  await page.evaluate(()=>{
+    const original=window.__ciGet;
+    window.__ciVehicle='00000000-0000-4000-8000-000000000033';
+    window.__ciGet=path=>path==='/api/shop?light=1'?Promise.resolve({enabled:false,closedTitle:'Магазин скоро откроется',closedText:'История доступна'}):path==='/api/vehicles'?Promise.resolve([{id:window.__ciVehicle,brand:'Scania',model:'R440',year:2013}]):original(path);
+    location.hash='#/shop?vehicleId=missing';window.__ciScreen='shop-missing';window.dispatchEvent(new Event('ci-screen-change'));
+  });
+  await page.getByText('Магазин скоро откроется',{exact:true}).waitFor();
+  await page.getByText('Машина недоступна.',{exact:true}).waitFor();
+  assert.equal(await page.getByText('Проверяем данные автомобиля…').count(),0);
+  await page.getByRole('link',{name:'Выбрать машину из гаража'}).waitFor();
+  await page.evaluate(()=>{location.hash='#/shop?vehicleId='+window.__ciVehicle;window.__ciScreen='shop-existing';window.dispatchEvent(new Event('ci-screen-change'))});
+  await page.getByText('Scania R440 2013',{exact:true}).waitFor();
+  assert.equal(await page.getByText(/Поиск не подтверждает совместимость/).count(),0);
+  await page.evaluate(()=>{window.__ciScreen='history-filter';window.dispatchEvent(new Event('ci-screen-change'))});
+  await page.getByText('Фильтр: Scania R440 2013',{exact:true}).waitFor();
+  assert.equal(await page.getByRole('link',{name:/К машине в гараже/}).getAttribute('href'),'#/garage/00000000-0000-4000-8000-000000000033');
   assert.deepEqual(pageErrors,[],'Unhandled React errors in cart/history');
   console.log('PASS: real ShopCart/ShopHistory React, account A→B, stale selection, failed POST no auto-repeat');
 }catch(error){

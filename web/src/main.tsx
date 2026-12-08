@@ -119,6 +119,7 @@ import { PricingLaboratory } from './screens/pricingLaboratory.tsx';
 import { RoleTour } from './screens/roleTour.tsx';
 import { Rules } from './screens/rules.tsx';
 import { Shop, ShopCart, ShopHistory } from './screens/shop.tsx';
+import { useShopAvailability, shopAvailabilityShort } from './shopAvailability.ts';
 import { Privacy } from './screens/privacy.tsx';
 import { ModCase, Appeal, MyReviews } from './screens/moderation.tsx';
 import { ModeratorDesk } from './screens/moderatorDesk.tsx';
@@ -547,6 +548,8 @@ function App() {
 
 function Shell({ mode, selectedMode, me, children, reportOriginRef }: { mode: Mode; selectedMode: Mode; me: Me | null; children: React.ReactNode; reportOriginRef: {current:ReportOriginMemory|null} }) {
   const route = useRoute();
+  const shopAvailable = useShopAvailability(!!me && ['client','performer','service'].includes(mode));
+  const shopStatus = shopAvailabilityShort(shopAvailable);
   const platformStaffLink=usePlatformStaffLink(me && 'platformStaffPilotEnabled' in me && me.platformStaffPilotEnabled===true ? me.id : null);
   const fleetStaffLink = useFleetStaffLink(me && 'fleetStaffPilotEnabled' in me && me.fleetStaffPilotEnabled===true && me.roles.some(r=>r==='client'||r==='driver') ? me.id : null);
   // The approved 618 phone shell keeps tips under Menu, not as a second top banner.
@@ -874,7 +877,7 @@ function Shell({ mode, selectedMode, me, children, reportOriginRef }: { mode: Mo
               ] as const).map(([label,links])=>links.length>0&&<Fragment key={label}>
                 <span className="account-menu-heading">{label}</span>
                 {label==='Помощь'&&<button type="button" className="account-menu-tour" onClick={()=>window.dispatchEvent(new Event('traksos-tour-start'))}>Показать, где какие кнопки</button>}
-                {links.map(([href,text])=><a key={href} href={shellHref(href)}>{text}</a>)}
+                {links.map(([href,text])=><a key={href} href={shellHref(href)}>{text}{href === '/shop' && <small className="note"> · {shopStatus}</small>}</a>)}
               </Fragment>)}
               {<button type="button" className="account-menu-logout" onClick={safeLogout}>Выйти из аккаунта</button>}
             </nav>
@@ -901,7 +904,7 @@ function Shell({ mode, selectedMode, me, children, reportOriginRef }: { mode: Mo
                       : mode === 'moderator' ? [...tabs, ['/profile', '◉', 'Аккаунт']]
                       : [...tabs, ['/profile', '◉', 'Аккаунт']]).map(([href, ic, name], _index, links) => (
                 <a key={href} href={shellHref(href)} className={`desktop-nav-link ${isDesktopPrimaryActive(href, links) ? 'active' : ''} ${href === '/sos' ? 'desktop-nav-sos' : ''}`}>
-                  <span aria-hidden="true"><NavGlyph glyph={ic}/></span><span>{name}</span>
+                  <span aria-hidden="true"><NavGlyph glyph={ic}/></span><span>{name}{href === '/shop' && <small className="note" style={{display:'block'}}>{shopStatus}</small>}</span>
                 </a>
               ))}
               {mode === 'performer' && <>
@@ -922,7 +925,7 @@ function Shell({ mode, selectedMode, me, children, reportOriginRef }: { mode: Mo
                   <div className="desktop-sidebar-title desktop-nav-section">{group}</div>
                   {links.map(([href,ic,name])=><a key={href} href={shellHref(href)}
                     className={`desktop-nav-link ${here===href?'active':''}`}>
-                    <span aria-hidden="true"><NavGlyph glyph={ic}/></span><span>{name}</span>
+                    <span aria-hidden="true"><NavGlyph glyph={ic}/></span><span>{name}{href === '/shop' && <small className="note" style={{display:'block'}}>{shopStatus}</small>}</span>
                   </a>)}
                 </div>)}
                 {me.roles.includes('service') && <a className="desktop-nav-link" href="#/base">
@@ -987,7 +990,7 @@ function Shell({ mode, selectedMode, me, children, reportOriginRef }: { mode: Mo
         <nav className="tabbar">
           {mobileTabs.map(([href, ic, name]) => (
             <a key={href} href={shellHref(href)} className={`${activeMobileTabHref === href ? 'on' : ''} ${href === '/sos' ? 'sosTab' : ''}`}>
-              {href === '/sos' ? <><span className="ic"><NavGlyph glyph="✚" /></span>{name}</> : <><span className="ic"><NavGlyph glyph={ic} /></span>{name}</>}
+              {href === '/sos' ? <><span className="ic"><NavGlyph glyph="✚" /></span>{name}</> : <><span className="ic"><NavGlyph glyph={ic} /></span>{href === '/shop' && shopAvailable === false ? 'Закрыт' : name}{href === '/shop' && <span className="sr-only"> · магазин: {shopStatus}</span>}</>}
             </a>
           ))}
         </nav>

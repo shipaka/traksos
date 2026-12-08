@@ -8,6 +8,7 @@ import { PUBLIC_HOME_TILES, MASTER_SPECIALTIES, rememberGuestService, rememberGu
 import { OwnerDesktopHome20261120 } from './ownerDesktopHome20261120.tsx';
 import { GuestAuthSupport } from './guestInfo.tsx';
 import { PartnerNetworkMap } from './PartnerNetworkMap20261123.tsx';
+import { useShopAvailability, shopAvailabilityText } from '../shopAvailability.ts';
 
 const HERO_SLIDES = [
   { id: 'approved', label: 'Единая платформа TrakSOS', eyebrow: 'TRAKSOS · ПОМОЩЬ НА ДОРОГЕ И В ДЕЛЕ',
@@ -118,6 +119,7 @@ export function Login({ driver, entry, serviceContext, mapStationId }: {
   // Even a wide/resizable Android WebView remains the approved app guest flow.
   // Only desktop browsers may show the independently approved 617.png page.
   const [desktopPublic, setDesktopPublic] = useState(() => !native.isApp && window.matchMedia('(min-width: 900px)').matches);
+  const shopAvailable = useShopAvailability((!intent && (!desktopPublic || native.isApp)) || serviceContext === 'parts');
   const [partnerMapOpen, setPartnerMapOpen] = useState(false);
   const partnerMapTrigger = useRef<HTMLButtonElement>(null);
   const restorePartnerMapFocus = useRef(false);
@@ -180,7 +182,7 @@ export function Login({ driver, entry, serviceContext, mapStationId }: {
   const resendDeadlines = useRef(new Map<string, number>());
   const [clock, setClock] = useState(Date.now);
   const smsPhoneKey = phone.replace(/\D/g, '').replace(/^8/, '7');
-  const resendRemaining = Math.max(0, Math.ceil(((resendDeadlines.current.get(smsPhoneKey) ?? 0) - clock) / 1000));
+  const resendRemaining = Math.max(0, Math.ceil(((resendDeadlines.current.get(smsPhoneKey) ?? 0) - Math.max(clock, Date.now())) / 1000));
   useEffect(() => {
     if (!resendRemaining) return;
     const timer = window.setInterval(() => setClock(Date.now()), 250);
@@ -587,7 +589,7 @@ export function Login({ driver, entry, serviceContext, mapStationId }: {
               <a href={href} className={'public-service-tile public-service-' + id}
                 key={id}>
                 <span className="public-service-icon" aria-hidden="true"><PublicTileIcon id={id}/></span>
-                <b>{title}</b><small>{hint}</small><span className="public-service-arrow">Далее <span aria-hidden="true">›</span></span>
+                <b>{title}</b><small>{id === 'parts' ? shopAvailabilityText(shopAvailable) : hint}</small><span className="public-service-arrow">Далее <span aria-hidden="true">›</span></span>
               </a>
             ))}
           </div>
@@ -710,7 +712,7 @@ export function Login({ driver, entry, serviceContext, mapStationId }: {
           {PUBLIC_HOME_TILES.map(({id,title,href}) => (
             <a key={id} href={href} className={'public-service-tile tr-native-welcome-service-'+id}>
               <span className="public-service-icon" aria-hidden="true"><PublicTileIcon id={id}/></span>
-              <strong>{title}</strong><span aria-hidden="true">›</span>
+              <strong>{title}{id === 'parts' && <small className="note" style={{display:'block'}}>{shopAvailabilityText(shopAvailable)}</small>}</strong><span aria-hidden="true">›</span>
             </a>
           ))}
         </nav>
@@ -747,7 +749,7 @@ export function Login({ driver, entry, serviceContext, mapStationId }: {
         <div className="sub">{serviceContext === 'sos' && intent === 'login'
           ? 'После входа выберите выездного мастера, эвакуатор или СТО. Переход на этот экран не отправляет заявку.'
           : serviceContext==='parts' && intent==='login'
-             ? 'После входа покажем текущую доступность каталога и историю покупок.'
+             ? shopAvailabilityText(shopAvailable) + '. После входа доступна история покупок.'
              : serviceContext==='sto' && guestMapStationChoice(mapStationId)
             ? 'После входа проверим доступность выбранной СТО и откроем её карточку. Запись автоматически не создаётся.'
             : sub}</div>
@@ -855,7 +857,7 @@ export function Login({ driver, entry, serviceContext, mapStationId }: {
             {verifyError && <span id="auth-code-error" role="alert">{verifyError}</span>}
           </Field>
           <Field label={intent === 'reset' || intent === 'activate' ? 'Новый пароль' : 'Придумайте пароль (минимум 10 символов)'}>
-            <input ref={passwordInput} className="field" type="password" autoComplete="new-password" value={password} aria-invalid={!!passwordError} aria-describedby="auth-password-limits" onChange={(e) => { authGeneration.current += 1; setPasswordError(''); setPassword(e.target.value); }} minLength={10} maxLength={128} />
+            <input ref={passwordInput} className="field" type="password" autoComplete="new-password" value={password} aria-invalid={!!passwordError} aria-describedby={passwordError ? 'auth-password-limits auth-password-error' : 'auth-password-limits'} onChange={(e) => { authGeneration.current += 1; setPasswordError(''); setPassword(e.target.value); }} minLength={10} maxLength={128} />
             <span id="auth-password-limits" className="note">От 10 до 128 символов.</span>
             {passwordError && <span id="auth-password-error" role="alert">{passwordError}</span>}
           </Field>

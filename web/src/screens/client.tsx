@@ -1,4 +1,5 @@
 import { OrderVehiclePicker } from './orderVehiclePicker.tsx';
+import { useShopAvailability } from '../shopAvailability.ts';
 import { GarageTrailers } from './garageTrailers.tsx';
 import { DiagnosticTimelineContent,type DiagnosticTimelineItem } from './miniTimeline.tsx';
 import { useEffect, useState, type ReactNode } from 'react';
@@ -52,6 +53,7 @@ export function Home() {
 }
 function ClientHomeForAccount() {
   const {me}=useMe();
+  const shopAvailable=useShopAvailability(!!me);
   const mobileWorkspace = useMobileWorkspace();
   const fleetRules = usePrivateRead<any>(()=>me?.owner_id?get('/api/fleet/rules'):Promise.resolve(null),
     'fleet-rules:'+(me?.id??'guest')+':'+(me?.owner_id??''));
@@ -196,7 +198,7 @@ function ClientHomeForAccount() {
           <div className="desktop-section-heading"><h2>Сервисы TrakSOS</h2></div>
           <section className="client-dashboard-hubs" aria-label="Разделы кабинета">
             <FleetShortcut href="#/garage" locked={restricted("insurance") && restricted("inspection")} className="client-dashboard-hub"><span className="client-dashboard-hub-icon">◇</span><b>Страхование и техосмотр</b><small>{restricted("insurance") && restricted("inspection") ? restrictionCopy : "Документы и оформление для вашей техники"}</small><em>К автомобилям →</em></FleetShortcut>
-            <FleetShortcut href="#/shop" locked={restricted("shop")} className="client-dashboard-hub"><span className="client-dashboard-hub-icon">▧</span><b>Грузовые запчасти</b><small>{restricted("shop") ? restrictionCopy : "Доступность каталога и история покупок"}</small><em>Открыть раздел →</em></FleetShortcut>
+            <FleetShortcut href="#/shop" locked={restricted("shop")} className="client-dashboard-hub"><span className="client-dashboard-hub-icon">▧</span><b>Грузовые запчасти</b><small>{restricted("shop") ? restrictionCopy : shopAvailable === false ? "Магазин закрыт · история покупок доступна" : shopAvailable === true ? "Каталог открыт · история покупок" : "Доступность каталога уточняется"}</small><em>Открыть раздел →</em></FleetShortcut>
             <a href="#/garage"><span className="client-dashboard-hub-icon">▤</span><b>Мой транспорт</b><small>Грузовики, прицепы и история обслуживания</small><em>Мой гараж →</em></a>
             <a href="#/support"><span className="client-dashboard-hub-icon">☏</span><b>Поддержка</b><small>Обращения и помощь по вашим заявкам</small><em>Написать →</em></a>
           </section>
@@ -1217,6 +1219,7 @@ function GarageForAccount({focusVehicleId,userId}:{
   focusVehicleId?:string;userId:string;
 }) {
   const {me}=useMe();
+  const shopAvailable=useShopAvailability(!!me);
   const list=usePrivateRead<any[]>(()=>get('/api/vehicles'),'garage:'+userId);
   const { busy, run } = useAction();
   const [form, setForm] = useState({ brand: '', model: '', year: '', plate: '', trailerPlate: '' });
@@ -1225,10 +1228,11 @@ function GarageForAccount({focusVehicleId,userId}:{
   const isDriver = !!me?.owner_id;
   const [serviceHistoryVersion, setServiceHistoryVersion] = useState(0);
   const [vehicleQuery, setVehicleQuery] = useState('');
-  const [expandedVehicleId, setExpandedVehicleId] = useState<string|null>(focusVehicleId ?? null);
+  const focusTrailerId=focusVehicleId?.startsWith('trailer-')?focusVehicleId.slice(8):undefined;
+  const [expandedVehicleId, setExpandedVehicleId] = useState<string|null>(focusTrailerId ? null : focusVehicleId ?? null);
   useEffect(() => {
-    if (focusVehicleId) { setVehicleQuery(''); setExpandedVehicleId(focusVehicleId); }
-  }, [focusVehicleId]);
+    if (focusVehicleId && !focusTrailerId) { setVehicleQuery(''); setExpandedVehicleId(focusVehicleId); }
+  }, [focusVehicleId,focusTrailerId]);
   const trucks = list.data ?? [];
   // One account-scoped summary preserves active insurance visibility without
   // mounting each vehicle's private service history in a large garage.
@@ -1326,7 +1330,8 @@ function GarageForAccount({focusVehicleId,userId}:{
           {v.fixed_at && <span className="pill good" style={{ alignSelf: 'flex-start' }}>уточнено мастером · {fmtTime(v.fixed_at)}</span>}
           {seriesHint(v.brand, v.year) && <span className="note" style={{ color: 'var(--accent)' }}>{seriesHint(v.brand, v.year)}</span>}
           <div className="row" style={{gap:8, flexWrap:'wrap'}}>
-            <a className="btn ghost small" href={`#/shop?vehicleId=${encodeURIComponent(v.id)}`}>Запчасти для этой машины</a>
+            {shopAvailable !== false && <a className="btn ghost small" href={`#/shop?vehicleId=${encodeURIComponent(v.id)}`}>{shopAvailable === true ? 'Подобрать запчасти для этой машины' : 'Проверить доступность запчастей'}</a>}
+            {shopAvailable === false && <span className="note">Магазин закрыт</span>}
             <a className="btn ghost small" href={`#/shop/history/${v.id}`}>История покупок</a>
           </div>
           <VehicleExtendedDetails vehicle={v} isDriver={isDriver} onSaved={()=>list.reload()} />
@@ -1357,7 +1362,7 @@ function GarageForAccount({focusVehicleId,userId}:{
         </div>;
       })}
       {list.data && trucks.length > 0 && visibleTrucks.length === 0 && <p className="note" role="status">Машины по этому запросу не найдены.</p>}
-      {(isDriver || me?.roles.includes('client')) && <div id="garage-trailers-section"><GarageTrailers trucks={trucks} readOnly={isDriver||!!me?.roles.includes('driver')} /></div>}
+      {(isDriver || me?.roles.includes('client')) && <div id="garage-trailers-section"><GarageTrailers trucks={trucks} readOnly={isDriver||!!me?.roles.includes('driver')} focusId={focusTrailerId} shopAvailable={shopAvailable} /></div>}
 
       {!isDriver && (
         <form id="garage-add-form" className="card" onSubmit={(e) => { e.preventDefault(); add(); }}>

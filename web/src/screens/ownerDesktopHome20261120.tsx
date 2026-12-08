@@ -8,6 +8,7 @@ import { ApprovedServiceIllustration } from '../approvedServiceIllustration.tsx'
 import { TrakAppPhone } from '../trakAppPhone.tsx';
 import { FeatureArtwork } from '../featureArtwork20261122.tsx';
 import { PartnerNetworkMap } from './PartnerNetworkMap20261123.tsx';
+import { useShopAvailability, shopAvailabilityText } from '../shopAvailability.ts';
 import './ownerDesktopHome20261120.css';
 
 function dismissOnMouseLeave(event: import('react').MouseEvent<HTMLDetailsElement>) {
@@ -53,16 +54,17 @@ function OwnerIcon({kind}:{kind:string}) {
   return <svg {...props}>{lines}</svg>;
 }
 
-function Feature({item}:{item:typeof features[number]}) {
+function Feature({item,shopAvailable}:{item:typeof features[number];shopAvailable:boolean|null}) {
   const [title,description,key,action] = item;
   return <a href={route(key)} className={'owner20-feature owner20-feature-'+key} onClick={() => rememberAllowed(key)}>
     <div className="owner20-feature-title"><span aria-hidden="true"><OwnerIcon kind={key}/></span><b>{title}</b></div>
-    <p>{description}</p>
+    <p>{key === 'parts' ? shopAvailabilityText(shopAvailable) : description}</p>
     <FeatureArtwork kind={key} />
     <span className="owner20-feature-cta">{action}　→</span>
   </a>;
 }
 export function OwnerDesktopHome20261120({ overlayBackground = false }: { overlayBackground?: boolean } = {}) {
+  const shopAvailable=useShopAvailability(!overlayBackground);
   const [mapOpen,setMapOpen]=useState(false);
   const mapReturnFocus=useRef<HTMLButtonElement|null>(null);
   // Restoring focus in a layout effect happens after React removes the modal
@@ -150,7 +152,7 @@ export function OwnerDesktopHome20261120({ overlayBackground = false }: { overla
         : <a href={route(key)} key={key} className={'owner20-quick-'+key} onClick={() => rememberAllowed(key)}><span className="owner20-quick-icon" aria-hidden="true"><OwnerIcon kind={key}/></span><span className="owner20-quick-copy"><b>{title}</b><small>{hint}</small></span><ApprovedServiceIllustration kind={key==='van'?'repair':key==='tow'?'tow':key==='sto'?'service':'consult'}/></a>)}
     </nav>
     <section className="owner20-features" aria-label="Дополнительные сервисы">
-      {features.map(item=><Feature key={item[2]} item={item}/>)}
+      {features.map(item=><Feature key={item[2]} item={item} shopAvailable={shopAvailable}/>)}
     </section>
     <section className="owner20-bottom" aria-label="Сообщество и приложение">
       <a href="#/explore/air" className="owner20-bottom-card owner20-bottom-air"><b>◉　Эфир TrakSOS</b><p>Живое сообщество водителей и специалистов. Регионы, маршруты, опыт и помощь в пути.</p><span>Войти в Эфир　→</span></a>

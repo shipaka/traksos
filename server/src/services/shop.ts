@@ -70,6 +70,12 @@ export class ShopService {
 
   private cols = 'id, category, name, spec, description, price, stock, lead_days, is_kit, active, sort, photo_mime, updated_at, brand, article, search_terms';
 
+  /** Public read: only a feature flag, never prices, delivery config or private history. */
+  async publicAvailability() {
+    const settings = await this.settings.get('shop');
+    return { enabled: settings.enabled === true };
+  }
+
   /** Витрина: выключен — только табличка «скоро» */
   async catalog(light = false) {
     const s = await this.settings.get('shop');

@@ -5,6 +5,7 @@ const stubs={
   '../trakServiceIcon.tsx':'export function TrakServiceIcon(){return <svg aria-hidden="true"/>}',
   '../trakAppPhone.tsx':'export function TrakAppPhone(){return null}',
   '../native.ts':'export const native={isApp:false}',
+  '../shopAvailability.ts':'export const useShopAvailability=()=>null;export const shopAvailabilityText=()=>"Доступность каталога уточняется"',
   '../api.ts':[
     'export class ApiError extends Error {constructor(status,code,message,data){super(message);this.status=status;this.code=code;this.data=data}}',
     'export function setToken(t){window.mock.tokens.push(t)}',
@@ -12,7 +13,7 @@ const stubs={
     // GuestAuthSupport is a real transitive dependency of Login. Keep its
     // public read separate from the deliberately indexed auth mutations.
     'export async function api(method,path){if(method!=="GET"||path!=="/api/legal")throw Error("Unexpected guest API: "+method+" "+path);window.mock.legalReads++;return {}}',
-    'export function post(path,body){return new Promise((resolve,reject)=>window.mock.requests.push({path,body,resolve,reject}))}'
+    'export function post(path,body){return new Promise((resolve,reject)=>window.mock.requests.push({path,body,resolve,reject:(status,code,message,data)=>reject(new ApiError(status,code,message,data))}))}'
   ].join('\n'),
   '../ui.tsx':[
     'export function useMe(){return {reload:async()=>{}}}',
@@ -153,6 +154,29 @@ try{
         throw Error('Wrong login token accepted');
       if(await page.evaluate(()=>window.mock.legalReads)!==0)
         throw Error(width+'px: closed guest assistance made an eager legal request');
+      // Separate synthetic recovery after the stale-response checks.
+      await page.evaluate(()=>{location.hash='#/register'});
+      await page.getByRole('heading',{name:'Регистрация в TrakSOS'}).waitFor();
+      form=page.locator('form').last();
+      await form.locator('input[type=tel]').fill('+79996660041');
+      await form.locator('input[type=checkbox]').check();
+      await form.getByRole('button',{name:'Получить код'}).click();
+      await page.waitForFunction(()=>window.mock.requests.length===8);
+      await page.evaluate(()=>window.mock.requests[7].reject(502,'sms_rejected','SMS.ru: проверьте баланс',{requestId:'ci-sms-502'}));
+      await form.getByRole('alert').filter({hasText:'Не удалось отправить код'}).waitFor();
+      if(await form.getByText('SMS.ru: проверьте баланс',{exact:false}).count())throw Error('Provider internals exposed');
+      await form.getByText(/Код обращения: ci-sms-502/).waitFor();
+      await form.getByRole('button',{name:'Получить код'}).click();
+      await page.waitForFunction(()=>window.mock.requests.length===9);
+      await resolve(8,{sent:true});
+      await form.locator('input[autocomplete="one-time-code"]').fill('1111');
+      await form.locator('input[autocomplete="new-password"]').fill('PasswordEEEEE');
+      await form.getByRole('button',{name:'Зарегистрироваться'}).click();
+      await page.waitForFunction(()=>window.mock.requests.length===10);
+      await page.evaluate(()=>window.mock.requests[9].reject(400,'wrong_code','Неверный код'));
+      await form.getByRole('alert').filter({hasText:'Неверный код'}).waitFor();
+      if(await form.locator('input[autocomplete="one-time-code"]').getAttribute('aria-invalid')!=='true')throw Error('Wrong code not marked');
+      if(!await form.locator('input[autocomplete="one-time-code"]').evaluate(el=>document.activeElement===el))throw Error('Wrong code focus missing');
       if(errors.length)throw Error(errors.join('; '));
       console.log('PASS actual Login auth request isolation '+width+'px');
     }finally{await page.close();}

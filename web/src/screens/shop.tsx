@@ -159,9 +159,9 @@ export function Shop() {
       : Promise.resolve(null))}), [contextBookingId, contextVehicleId,contextTrailerId]);
   const vehicle = contextualVehicle.data?.vehicle;
   const vehicleLabel = [vehicle?.brand, vehicle?.model, vehicle?.year].filter(Boolean).join(' ');
-  const c = useShopPrivateLoad<any>(() => get('/api/shop?light=1'), []);
+  const c = useShopPrivateLoad<any>(() => get('/api/shop?light=1'), [], event=>event.type==='shop');
   const historyHref = '#/shop/history' + (contextTrailerId ? '/trailer-' + encodeURIComponent(contextTrailerId) : contextVehicleId ? '/' + encodeURIComponent(contextVehicleId) : '');
-  const garageHref = contextVehicleId ? '#/garage/' + encodeURIComponent(contextVehicleId) : '#/garage';
+  const garageHref = contextVehicleId ? '#/garage/' + encodeURIComponent(contextVehicleId) : contextTrailerId ? '#/garage/trailer-' + encodeURIComponent(contextTrailerId) : '#/garage';
   const contextualBanner = (contextBookingId || contextVehicleId || contextTrailerId) && (
     <section className="card col" aria-label="Запчасти для техники">
       <b>{contextBookingId ? 'Запчасти для ремонтной заявки СТО' : 'Запчасти для моей техники'}</b>
@@ -172,7 +172,7 @@ export function Shop() {
       {contextualVehicle.error && <button className="btn ghost small" onClick={contextualVehicle.reload}>Повторить проверку</button>}
       {!contextBookingId && <a className="linkrow" href={vehicle ? garageHref : "#/garage"}>{vehicle ? 'Вернуться в гараж' : 'Выбрать машину из гаража'}</a>}
       {vehicle && c.data?.enabled === true && <span className="note">Поиск не подтверждает совместимость и не добавляет деталь автоматически в ремонт. Проверяйте применяемость по VIN и агрегату.</span>}
-      {vehicle && !contextBookingId && c.data?.enabled === false && <a className="linkrow" href={historyHref}>История покупок этой техники</a>}
+      {vehicle && !contextBookingId && c.data?.enabled === true && <a className="linkrow" href={historyHref}>История покупок этой техники</a>}
     </section>
   );
   const [cart, setCart] = useCart();
@@ -445,7 +445,7 @@ export function ShopHistory({ vehicleId }: { vehicleId?: string }) {
     [page, vehicleId], (e) => e.type === 'shop');
   useEffect(()=>setPage(0),[vehicleId,me?.id]);
   return <main>
-    {vehicleId && !vehicleId.startsWith('trailer-') ? <a className="note" href={'#/garage/'+encodeURIComponent(vehicleId)}>← К машине в гараже</a> : <Back to={vehicleId ? 'garage' : 'shop'} label={vehicleId ? 'Мой гараж' : 'Магазин'} />}
+    {vehicleId ? <a className="note" href={selected.data?.vehicle ? '#/garage/'+encodeURIComponent(vehicleId) : '#/garage'}>← {selected.data?.vehicle ? (vehicleId.startsWith('trailer-') ? 'К прицепу в гараже' : 'К машине в гараже') : 'В гараж'}</a> : <Back to="shop" label="Магазин" />}
     <h1>История покупок</h1>
     {vehicleId && <p role="status" className="note">{selected.error ? 'Не удалось проверить выбранную технику.' : !selected.data ? 'Проверяем выбранную технику…' : selected.data.vehicle ? 'Фильтр: '+[selected.data.vehicle.brand,selected.data.vehicle.model,selected.data.vehicle.year].filter(Boolean).join(' ') : 'Фильтр: выбранная техника недоступна.'}</p>}
     {!history.data ? <div className="stack">
