@@ -1059,7 +1059,7 @@ export class PaymentsService implements PaymentHooks {
               case when o.status='cancelled' then null else p.confirmation_url end as confirmation_url,
               p.refunded_amount,p.created_at,
               exists(select 1 from payment_refund_requests rr where rr.payment_id=p.id
-                and rr.status in ('processing','pending','needs_review')) as refund_under_review
+                and rr.status in ('processing','pending','needs_review','pending_manual_refund')) as refund_under_review
          from payments p join orders o on o.id=p.order_id
          where p.order_id=$1 order by p.created_at`, [orderId]);
   }
