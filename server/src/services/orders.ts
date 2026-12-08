@@ -1315,7 +1315,18 @@ export class OrdersService {
     };
   }
 
-  async list(user: AuthUser, scope: 'client' | 'performer', status?: string) {
+  async performerOrderPage(user: AuthUser, view: 'active' | 'history', page: number, number: number | null) {
+    if (!user.roles.some(role => ['master','tow','service'].includes(role))) throw forbidden('Нет доступа к заявкам исполнителя');
+    if (!['active','history'].includes(view) || !Number.isSafeInteger(page) || page < 1 || page > 100000 ||
+        (number !== null && (!Number.isSafeInteger(number) || number < 1 || number > 2147483647)))
+      throw bad('bad_order_page', 'Некорректные параметры списка заявок');
+    const pageSize = 30;
+    const rows = await this.list(user, 'performer', undefined, {view, page, number});
+    return {items: rows.slice(0,pageSize), page, pageSize, hasNext: rows.length > pageSize};
+  }
+
+  async list(user: AuthUser, scope: 'client' | 'performer', status?: string,
+    pageOptions?: {view:'active'|'history'; page:number; number:number|null}) {
     // The former creator must not receive the old fleet's address, location or
     // financial archive merely because created_by still references their UUID.
     const where = scope === 'performer' ? 'o.performer_id = $1'
@@ -1324,11 +1335,15 @@ export class OrdersService {
     // fills the archive. Keep the existing 100-row history budget separately
     // from active assigned stages, in the same SQL snapshot and owner scope.
     const activeStages = "('accepted','en_route','arrived','working','awaiting_confirmation')";
-    const includeAllActive = scope === 'performer' && !status;
+    const includeAllActive = scope === 'performer' && !status && !pageOptions;
+    // Keep an unresolved settlement visible in Active even after physical work ends.
+    const ongoing = `(o.status in ${activeStages} or coalesce(uc.status in ('pending_client','disputed'),false))`;
+    const pageFilter = pageOptions ? `and ${pageOptions.view === 'active' ? ongoing : 'not '+ongoing}
+      and ($2::integer is null or o.number=$2)` : '';
     const performerHistoryWindow = includeAllActive ? `and (o.status in ${activeStages} or o.id in (
       select h.id from orders h where h.performer_id=$1 and h.status not in ${activeStages}
       order by h.created_at desc, h.id desc limit 100))` : '';
-    const listLimit = includeAllActive ? '' : 'limit 100';
+    const listLimit = pageOptions ? 'limit 31 offset $3' : includeAllActive ? '' : 'limit 100';
     const items = await this.db.query<any>(
       `select o.id, o.number, o.status, o.service, o.is_sos, o.problem, o.description, o.address, o.lat, o.lng, o.brand, o.estimate, o.work_amount, o.call_out_amount,
               o.client_fee_pct, o.discount_amount, o.payment_method,
@@ -1350,8 +1365,8 @@ export class OrdersService {
               (select coalesce(company_name, name) from users where id=o.client_id) as client_name
          from orders o left join vehicles v on v.id=o.vehicle_id
          left join users perf on perf.id=o.performer_id
-         left join order_unilateral_closures uc on uc.order_id=o.id where ${where} ${status ? 'and o.status = $2' : ''}  ${performerHistoryWindow} order by o.created_at desc, o.id desc ${listLimit}`,
-      status ? [user.id, status] : [user.id],
+         left join order_unilateral_closures uc on uc.order_id=o.id where ${where} ${status ? 'and o.status = $2' : ''}  ${performerHistoryWindow} ${pageFilter} order by o.created_at desc, o.id desc ${listLimit}`,
+      pageOptions ? [user.id,pageOptions.number,(pageOptions.page-1)*30] : status ? [user.id, status] : [user.id],
     );
     // The archive and the order detail must use the same final price formula.
     // Do not recalculate totals from just call_out_amount + work_amount on the client.
