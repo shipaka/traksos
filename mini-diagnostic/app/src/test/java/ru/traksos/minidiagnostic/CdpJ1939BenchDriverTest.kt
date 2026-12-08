@@ -43,6 +43,15 @@ class CdpJ1939BenchDriverTest {
         check(r.reference?.results?.keys==setOf(CdpEmissionRead.DM1))
     }
 
+    @Test fun ivecoCandidateRoutesUseExactCommandsAndStopOnNegative() {
+        for (route in listOf(CdpJ1939Route.CAN_11_12_250, CdpJ1939Route.CAN_11_12_500)) {
+            val p=Fake(replies=listOf("*1\r","*!\r","*1\r"))
+            val r=p.run(pilot=true,route=route)
+            check(p.sent==listOf("*20A\r","*201\r","*607\r","*65B_BC_${route.kbps}\r","*607\r"))
+            check(r.reference?.failure=="INIT_UNCONFIRMED" && r.reference.closeConfirmed)
+            check(r.reference.results.isEmpty())
+        }
+    }
     @Test fun wrongFirmwareNoBusCommands() {
         val p=Fake("1622")
         val r=p.run()
@@ -70,6 +79,31 @@ class CdpJ1939BenchDriverTest {
         check(r.complete && r.entries.map{it.route}==listOf(CdpJ1939Route.CAN_6_14_250,CdpJ1939Route.CAN_3_11_500))
         check(p.sent.filter{it.startsWith("*65B")}==listOf("*65B_6E_250\r","*65B_3B_500\r"))
         check(p.sent.count{it=="*607\r"}==4)
+    }
+    @Test fun scanAdvancesAfterExactNegativeAndConfirmedClose() {
+        val p=Fake(replies=listOf("*1\r","*!\r","*1\r","*1\r","*2\r","*00 00 FF 6E 00 03 02 FF FF\r","*1\r"))
+        val routes=setOf(CdpJ1939Route.CAN_6_14_250,CdpJ1939Route.CAN_11_12_250)
+        val r=CdpJ1939AutoScan.run(routes,{p.enabled}){p.run(true,it)}
+        check(r.complete && r.hasEcuData && r.entries.size==2)
+        check(r.entries.first().report.reference?.failure=="INIT_UNCONFIRMED")
+        check(r.entries.last().report.reference?.results?.get(CdpEmissionRead.DM1) is CdpJ1939Reply.Data)
+        check(p.sent.filter{it.startsWith("*65B")}==listOf("*65B_6E_250\r","*65B_BC_250\r"))
+        check(p.sent.count{it=="*608V00_FE_CA\r"}==1)
+    }
+    @Test fun allRejectedRoutesAreNotSuccessfulReads() {
+        val p=Fake(replies=listOf("*1\r","*!\r","*1\r","*1\r","*!\r","*1\r"))
+        val routes=setOf(CdpJ1939Route.CAN_6_14_250,CdpJ1939Route.CAN_11_12_250)
+        val r=CdpJ1939AutoScan.run(routes,{p.enabled}){p.run(true,it)}
+        check(r.complete && !r.hasEcuData && r.entries.size==2 && r.entries.all{it.report.reference?.results?.isEmpty()==true})
+        check(p.sent.none{it.startsWith("*608")})
+    }
+    @Test fun unknownNegativeOrMissingCloseStopsScan() {
+        for(replies in listOf(listOf("*1\r","*!bad\r","*1\r"),listOf("*1\r","*!\r",null),listOf("*1\r","*!\r","*0\r"))) {
+            val p=Fake(replies=replies)
+            val r=CdpJ1939AutoScan.run(CdpJ1939Route.entries.toSet(),{p.enabled}){p.run(true,it)}
+            check(!r.complete && r.entries.size==1)
+            check(p.sent.count{it.startsWith("*65B")}==1)
+        }
     }
     @Test fun scanStopsAfterUnconfirmedTeardown() {
         val p=Fake(replies=listOf("*1\r","*2\r","*#\r",null))
