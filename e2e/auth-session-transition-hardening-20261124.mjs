@@ -5,6 +5,7 @@ const stubs={
   '../trakServiceIcon.tsx':'export function TrakServiceIcon(){return <svg aria-hidden="true"/>}',
   '../trakAppPhone.tsx':'export function TrakAppPhone(){return null}',
   '../native.ts':'export const native={isApp:false}',
+  '../shopAvailability.ts':'export const useShopAvailability=()=>null;export const shopAvailabilityText=()=>"Доступность каталога уточняется"',
   '../api.ts':[
     'export class ApiError extends Error {}',
     'export function setToken(t){window.mock.tokens.push(t)}',

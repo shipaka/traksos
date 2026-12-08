@@ -5,7 +5,7 @@ type Trailer={id:string,brand:string,model:string,year:number|null,plate:string,
 type Truck={id:string,brand:string,model?:string|null,plate?:string|null};
 type Coupling={id:string,truck_id:string,truck_label:string|null,started_at:string,ended_at:string|null};
 const blank={brand:'',model:'',year:'',plate:''};
-export function GarageTrailers({trucks=[],readOnly=false,focusTrailerId}:{trucks?:Truck[],readOnly?:boolean,focusTrailerId?:string}){
+export function GarageTrailers({trucks=[],readOnly=false,focusTrailerId,shopAvailable=null}:{trucks?:Truck[],readOnly?:boolean,focusTrailerId?:string,shopAvailable?:boolean|null}){
  const [rows,setRows]=useState<Trailer[]>([]),[loaded,setLoaded]=useState(false),[busy,setBusy]=useState(false),[msg,setMsg]=useState('');
  const [form,setForm]=useState(blank),[editing,setEditing]=useState<Trailer|null>(null),[archived,setArchived]=useState(false);
  const [coupling,setCoupling]=useState<Trailer|null>(null),[truckId,setTruckId]=useState(''),[history,setHistory]=useState<Coupling[]>([]),[historyId,setHistoryId]=useState('');
@@ -69,7 +69,7 @@ export function GarageTrailers({trucks=[],readOnly=false,focusTrailerId}:{trucks
   {loaded&&fresh&&!visibleRows.length&&<p>{rows.length?'Активных прицепов нет.': 'Прицепы ещё не добавлены.'}</p>}
   {visibleRows.map(t=><div key={t.id} id={'garage-trailer-'+t.id} className="card stack"><b>{t.brand} {t.model} {t.year??''}</b><span>{t.plate||'Без номера'} {t.archived_at?' · В архиве':''}</span>
     <a className="btn ghost small" href={'#/mini-diagnostic/trailer-'+encodeURIComponent(t.id)}>История диагностик прицепа</a>
-    {!readOnly&&<div className="row">{!t.archived_at&&<a className="btn ghost small" href={'#/shop?trailerId='+encodeURIComponent(t.id)}>Запчасти для прицепа</a>}<a className="btn ghost small" href={'#/shop/history/trailer-'+encodeURIComponent(t.id)}>История покупок</a></div>}
+    {!readOnly&&<div className="row">{!t.archived_at&&(shopAvailable===false?<span className="note">Магазин закрыт</span>:<a className="btn ghost small" href={'#/shop?trailerId='+encodeURIComponent(t.id)}>{shopAvailable===true?'Запчасти для прицепа':'Проверить доступность запчастей'}</a>)}<a className="btn ghost small" href={'#/shop/history/trailer-'+encodeURIComponent(t.id)}>История покупок</a></div>}
     {!t.archived_at&&<a className="btn ghost small" href={'#/services?trailerId='+encodeURIComponent(t.id)}>Записать прицеп на СТО</a>}
     <TrailerTimeline id={t.id}/>
     <p>{t.truck_label?'Сцепка: '+t.truck_label:'Без сцепки'}</p>
